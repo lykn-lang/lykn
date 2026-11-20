@@ -105,3 +105,14 @@ Root preserved the new [inputs](correction05-fixtures/) and
 [paired emitted modules](correction05-output/). The earlier eight corrected
 controls retain their exact inputs in [correction04-fixtures](correction04-fixtures/).
 The original isolated directory retains all stream and status files.
+
+## Root comparison with the accepted pre-activation compiler
+
+Root compiled both archived Source fixtures with the same copied
+`a170be58` release compiler used for S07's opening baseline, in
+`/private/tmp/lykn-s07-preactivation-catch.2a5SP1gj`. Both compile
+and offline Deno runs returned zero and printed `8 8`. The old spread
+module matches the held c6 module byte-for-byte. The paired rest
+module differs just in the catch local and its resolved console
+argument on c6, which now prints `100 8`. This confirms the spread
+case was already admitted and the unrepaired capture persists.
