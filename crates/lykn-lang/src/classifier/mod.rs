@@ -50,7 +50,11 @@ pub fn classify_with_options(
         } else {
             crate::protected_host::InputDialect::Surface
         };
-        let policy = crate::protected_host::validate_program(forms, dialect);
+        let policy = crate::protected_host::validate_program_with_root_mode(
+            forms,
+            dialect,
+            crate::protected_host::RootNameMode::ExactSource,
+        );
         if policy.is_empty() {
             Ok(results)
         } else {
