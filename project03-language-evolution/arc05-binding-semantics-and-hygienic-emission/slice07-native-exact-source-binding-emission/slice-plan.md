@@ -79,6 +79,13 @@ independent review and retrospective.
 
 ## Assignment history
 
+- 2026-11-19. CC test-only candidate `91e6df7b` reached five passing focused
+  tests and production exclusion. Independent source review found missed
+  implicit-if declaration and computed-callee roles plus incomplete operand
+  cardinality. Issue `cc-prompt-iteration01.md` for the scoped repair.
+  One formal refinement. Production activation and all final rows await
+  completion. Earlier initial assignment and both observations are preserved.
+
 - 2026-11-19. Initial `cc-prompt.md` prepares the private plan core from
   accepted a170. All S07 criteria remain open. Opening commit and dispatch
   record the handoff.

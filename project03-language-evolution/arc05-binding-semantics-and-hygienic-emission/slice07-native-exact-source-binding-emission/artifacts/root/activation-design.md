@@ -200,3 +200,17 @@ and a `Reflect!` free occurrence. Include an escaped root and actual compiler
 generated host reads next to a genuinely bound protected-root spelling.
 Test both visible body and pre/post checks after applying strip mode. Prove
 the actual failure class and no emitted artifact on a blocked compile.
+
+Use these additional distinctions in the implementation tests.
+
+| Role | A case that separates the intended behavior |
+| --- | --- |
+| Existing collision diagnostics | Two ordinary sibling Surface bindings with colliding normalization still get the DD-49 diagnostic. Exact duplicate syntax keeps its existing diagnostic where already rejected. Distinct escaped and unescaped raw parameter/outer names use exact lookup. |
+| Callable defaults and var | A default resolves a parameter or enclosing value before the body var exists. A body var with the same exact spelling as a parameter retains parameter initialization in the actual JS body. A differently spelled var whose physical preferred name matches the parameter is a distinct binding. |
+| Loops and switch | A for-of iterable referencing the exact loop binder sees TDZ, whereas a differently spelled exact outer reference remains usable. A case test can see the shared case lexical scope while the switch discriminant retains its outer scope. |
+| Catch and class | A same-spelled catch parameter shadows within the selected handler. An exact outer reference with colliding normalization survives. A var beneath a method does not bind at module level. Class extends sees the actual self binding and consumes only the writer's first base. |
+| Object key behavior | A shorthand uses the exact local but keeps its original JS key. If the key is `__proto__`, retain own-property semantics instead of selecting prototype setter syntax. A computed key evaluates its bound expression exactly once. |
+| Stable interfaces | An imported remote name and its renamed local keep their separate spellings. An exported live variable retains its API name and observes subsequent writes. Inline declaration order matters. The generated TypeScript declarations and imported namespace agree. |
+| Private boundaries | Keep raw writer's existing exact node/address protocols. Re-evaluate physical host shadowing after canonical rename. Run a protected runtime call with a live exact local named Reflect and the existing raw direct-eval fallback. |
+| Dispatch and JSON | A native Source binding named like a kernel form stays callable in output consumed by the public kernel compiler. Include a real form of the same name in a scope where expansion selected that form. Both output routes must execute. |
+| Escaped policy | An escaped callable/var introducer cannot make a nested name hide a module global write. A same-exact escaped local write stays legal. For write targets expressed with structured literal getters, compare actual static keys and retain the dynamic-key unknown disposition. |
