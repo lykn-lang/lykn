@@ -79,6 +79,12 @@ independent review and retrospective.
 
 ## Assignment history
 
+- 2026-11-20. The operator authorized one extra correction to the
+  held catch `spread` role. Issue [correction06](cc-prompt-iteration06.md)
+  from `c6baa989`. The explicit binding, executable default and
+  shorthand cases use paired `rest` controls. Sol checks these on
+  the immutable candidate before the full gate. All rows remain open.
+
 - 2026-11-20. The fifth formal pass pinned `c6baa989`.
   The CC's canonical full, citations, size and materialized
   checks passed. Sol reproduced one remaining exact binding
