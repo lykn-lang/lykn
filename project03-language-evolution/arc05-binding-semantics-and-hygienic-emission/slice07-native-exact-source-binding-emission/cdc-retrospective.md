@@ -2,8 +2,8 @@
 
 Root coordination and design review, 2026-11-20. S07 delivers exact
 native Source binding identity in the complete-unit emitter. The
-opening source was `a170be58`; the candidate for independent close
-is `698a6ecea1319e94df70a8cf22434384bf113992`. This record reads the
+opening source was `a170be58`. Independent acceptance is pinned at
+`698a6ecea1319e94df70a8cf22434384bf113992`. This record reads the
 issued assignments, held source/runtime reproductions, archived gates
 and final handoffs. Sol's [verification](cdc-verification.md) governs
 acceptance. The data points below describe this slice and its fixtures.

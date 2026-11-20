@@ -2,8 +2,8 @@
 project: project03-language-evolution
 arc: arc05-binding-semantics-and-hygienic-emission
 slice: slice07-native-exact-source-binding-emission
-status: active
-version: "0.2"
+status: closed
+version: "0.3"
 depends-on: [slice04-discard-aware-declarations, slice05-native-generated-name-hygiene, slice10-native-threading-keyword-occupancy]
 ---
 
@@ -81,8 +81,8 @@ independent review and retrospective.
 
 - 2026-11-20. Correction06 `698a6ece` independently passes
   the three archived spread/rest pairs and the canonical full gate,
-  materialized strict child, citations and size. NI-01–06 are done.
-  NI-07 and BS-07 await closing-metadata review. See
+  materialized strict child, citations and size. Sol reviewed the
+  closing metadata at `94750bfa`. All seven NI rows and BS-07 are done. See
   [verification](cdc-verification.md) and [retrospective](cdc-retrospective.md).
 
 - 2026-11-20. The operator authorized one extra correction to the

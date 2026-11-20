@@ -2,7 +2,7 @@
 project: project03-language-evolution
 arc: arc05-binding-semantics-and-hygienic-emission
 status: active
-version: "0.24"
+version: "0.25"
 planned-release: unassigned
 depends-on: []
 related: [arc04-qualified-adts, arc06-adt-modules-and-library-integration]
@@ -12,10 +12,10 @@ related: [arc04-qualified-adts, arc06-adt-modules-and-library-integration]
 
 ## Authority and outcome
 
-2026-11-20. S07 source and runtime independently pass at
-`698a6ece`, including the catch spread/rest contrasts and all
-delivery gates. NI-01–06 are done. NI-07 and BS-07 await root
-closing-metadata review. S08 and BS-09 retain their own scope.
+2026-11-20. S07 closed at `698a6ece` with all seven NI rows
+and BS-07 independently verified. The final correction restores
+the catch spread/rest boundary and clears the delivery gates.
+S08 and BS-09 retain their own scope.
 [S07 verification](slice07-native-exact-source-binding-emission/cdc-verification.md).
 
 2026-11-20. S07 is held at `c6baa989` after its fifth
@@ -349,7 +349,7 @@ affected delivery, necessary immediate documentation and independent review.
 | [S05 native compiler-generated name hygiene](slice05-native-generated-name-hygiene/slice-plan.md) — closed82f1b65b | Protect remaining compiler temporaries from source, foreign and generated-name collisions | Independent all8NH/fresh full/M670/14/cites/size, root retrospective/routing and separate NH-08 metadata PASS |
 | [S06 public compiler-generated name hygiene](slice06-public-generated-name-hygiene/slice-plan.md) — closed a44 | Protect actual public producers/late consumers while preserving private identities and legacy gensym/macro/fragment limits | Independent42/full1798/1586/482/M678/all15/cites/size; root retrospective/parent routing and separate PN-08 metadata PASS complete all8PN/BS-06 |
 | [S10 native threading-keyword occupancy](slice10-native-threading-keyword-occupancy/slice-plan.md) — closed a170 | Repair reproduced executable keyword-role census gap before enclosing native helpers, preserving ordinary keyword data and all current consumers | Independent7+6/32cells/full1809/1586/482/M678/all15/cites/size; root retrospective/parent routing and separate TK-06 metadata PASS complete all six rows. Numeric identity does not define execution order |
-| [S07 native exact source-binding emission](slice07-native-exact-source-binding-emission/slice-plan.md) — active | Resolve binding occurrences and allocate safe JS names while retaining hoisting, TDZ, data/API names, foreign targets and JSON behavior | S05 plus independently accepted S10 at a170. The seven NI rows cover the actual native writer roles, physical name identity, protected roots, and transport. |
+| [S07 native exact source-binding emission](slice07-native-exact-source-binding-emission/slice-plan.md) — closed at 698a6ece | Resolve binding occurrences and allocate safe JS names while retaining hoisting, TDZ, data/API names, foreign targets and JSON behavior | All seven NI rows verified, including the independent catch spread/rest proof, delivery gates and closing metadata. |
 | S08 public exact source-binding emission | Deliver equivalent behavior through normal/fragment/browser/materialized entrances | S06; same language contract; public lifecycle/consumer census |
 
 The two backends can share a reviewed contract without pretending their
@@ -403,7 +403,7 @@ early source-owner queries from the later runtime binding/name plan.
 
 ## Verification, handoff and limits
 
-The [ledger](ledger.md) carries BS-01–06 and BS-10 done, BS-07–09 open.
+The [ledger](ledger.md) carries BS-01–07 and BS-10 done, BS-08–09 open.
 Independent acceptance must
 cover actual changed consumers, meaningful negative controls, repository checks
 and embedded parity. Preserve final-source citations, existing size policy,
@@ -427,6 +427,10 @@ substitute helper-language exception. Reader RDEO/RDCL, Arc01 I4 and diagnostic
 work, whole-work audits and the separate book/human gates keep their owners.
 
 ## Version history
+
+- 2026-11-20 v0.25. Close S07 and BS-07 at `698a6ece` after independent
+  implementation and metadata review. Keep the public and composition
+  slices in their existing order and scope.
 
 - 2026-11-19 v0.24. Open S07 at accepted a170 and record the actual native
   capture baseline, the private binding-plan checkpoint and later activation gates.

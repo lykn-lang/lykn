@@ -188,3 +188,18 @@ and [15 comparison summaries](artifacts/cdc/correction06/m6-comparisons.txt)
 are archived here. The three direct command exits are preserved in the
 same directory. The [retrospective](cdc-retrospective.md) records the
 parent and downstream disposition.
+
+## Closing metadata verdict
+
+On 2026-11-20 Sol 6.2 High independently passed NI-07 at
+planning `94750bfa` (tree `a70f3120`) and verified source
+`698a6ece` (tree `bf6ef641`). The current prompt records the
+operator-authorized sixth pass and earlier holds remain intact.
+The CC focused receipts and the independent replay, M6, citation,
+size and aggregate archives byte-compare to the owned originals
+after decompression where applicable. The retrospective and routing
+carry the exact source range into LI-04. The original LC/QA rows
+retain their dispositions. BS-08, BS-09 and Project07 retain their
+separate criteria. Sol authorized NI-07 and BS-07 closure in the
+metadata successor and requested a code-span correction in NI-01.
+That correction is included in this close.

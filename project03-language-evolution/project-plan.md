@@ -12,8 +12,8 @@ related: ["project04-c-lang", "project07-core-library-research"]
 
 ## Current approved structure —2026-11-13
 
-2026-11-20. Arc05 S07 native exact binding passes independent source
-and runtime verification at `698a6ece`. Public Source parity,
+2026-11-20. Arc05 S07 native exact binding closes at `698a6ece`
+after independent source, runtime and closing-metadata review. Public Source parity,
 binding composition and qualified ADTs retain their existing work.
 [S07 independent record](arc05-binding-semantics-and-hygienic-emission/slice07-native-exact-source-binding-emission/cdc-verification.md).
 

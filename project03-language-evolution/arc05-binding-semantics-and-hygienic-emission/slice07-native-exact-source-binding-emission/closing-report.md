@@ -1,4 +1,12 @@
-# S07 correction06 CC handoff (proposed, pending independent review)
+# S07 closing report
+
+S07 closed after Sol independently verified source `698a6ece`
+and the closing metadata at `94750bfa`. All seven NI criteria are
+done. The original CC proposal and its focused receipts follow.
+[Independent verification](cdc-verification.md) and
+[retrospective](cdc-retrospective.md) record the final disposition.
+
+## Correction06 CC handoff
 
 ## Candidate and ownership
 
