@@ -3,7 +3,7 @@ project: project03-language-evolution
 arc: arc05-binding-semantics-and-hygienic-emission
 slice: slice07-native-exact-source-binding-emission
 status: active
-version: "0.1"
+version: "0.2"
 depends-on: [slice04-discard-aware-declarations, slice05-native-generated-name-hygiene, slice10-native-threading-keyword-occupancy]
 ---
 
@@ -78,6 +78,14 @@ consumer and comparisons, final citation and bundle-size checks, and
 independent review and retrospective.
 
 ## Assignment history
+
+- 2026-11-19. CC correction `44b158c9` passed the focused and exclusion
+  checks, independently reproduced by Sol. The review found one remaining
+  cardinality error introduced by the root prompt. A one-operand if reads
+  its condition. This is admitted by the actual native compiler for both
+  plain and escaped syntax. The preserved `cc-prompt-iteration02.md`
+  corrects that finding and issues the planned activation work. Two
+  formal passes counted. All NI rows remain open.
 
 - 2026-11-19. CC test-only candidate `91e6df7b` reached five passing focused
   tests and production exclusion. Independent source review found missed

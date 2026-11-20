@@ -51,6 +51,17 @@ Keep that command on the matching public policy until S08 if needed to avoid
 a mixed-policy rejection. Diagnose real Source writes before stripping
 assertions. Fixed string keys use their actual bytes.
 
+Native CLI `classifier_options_for` uses strictness to distinguish
+`.lykn` and `.lyk`, and sets `kernel_only: false` for both.
+The JS-backed `lykn test` preflight separately selects strict or kernel-only
+classification, then calls the JS compiler. If preserving compatibility
+requires separating its preflight from native exact host checking, use
+the existing per-expression strict/kernel-only admission functions and
+keep the JS compiler's unit host policy in charge of the subsequent
+output. Verify the actual test command's malformed-form and protected-write
+diagnostics before selecting that route. Keep syntax admission and the
+visible compile/check errors consistent within each consumed backend.
+
 ## Writer roles
 
 The live `codegen/emit.rs` determines cardinality and dispatch. This
@@ -119,6 +130,19 @@ fresh suffix where a same-physical alias is unsafe. Reserve positional
 literal names as well. A foreign expression call whose emitted head would
 redispatch still needs a plain-kernel transport spelling that preserves its
 actual foreign target. Keep private metadata out of public JSON.
+
+The reader's `undefined` atom can denote a valid lexical binding or a
+free identifier. Native lowering also explicitly constructs semantic
+undefined values in `emitter/forms.rs` for completion, null/async
+fallthrough, missing argument defaults and other compiler paths. Keep
+those compiler-owned values out of exact Source lookup. A private marker
+or an existing literal representation can carry that distinction until
+the planner can choose a capture-free serialized expression such as
+`(void 0)`. Retain ordinary `undefined` spelling when it has no physical
+shadowing if feasible. A positive fixture should give a Source parameter
+the exact name and exercise the compiler's own undefined fallback in
+the same scope. Scope the source-construction census to generated
+semantic values and preserve explicit user-supplied nodes.
 
 For ordinary member chains, visit the object root and preserve property
 suffixes. For structured `get`, dot receiver/arguments and computed keys,
