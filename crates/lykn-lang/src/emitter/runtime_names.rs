@@ -5,7 +5,7 @@
 //! physical names, and rewrites binding occurrences before host validation and
 //! invocation/reference materialization.
 
-use crate::ast::sexpr::SExpr;
+use crate::ast::sexpr::{NameRes, SExpr};
 use crate::diagnostics::{Diagnostic, Severity};
 use crate::reader::source_loc::Span;
 use std::collections::{HashMap, HashSet};
@@ -45,6 +45,7 @@ pub(super) struct NamePlan {
     scopes: Vec<Scope>,
     resolved: HashMap<Vec<usize>, BindingId>,
     foreign: HashMap<Vec<usize>, String>,
+    transported_foreign: HashMap<Vec<usize>, String>,
     roles: HashMap<Vec<usize>, OccurrenceRole>,
     occurrence_scopes: HashMap<Vec<usize>, ScopeId>,
     renamed: HashMap<BindingId, String>,
@@ -62,6 +63,7 @@ pub(super) struct NamePlan {
     live_exports: Vec<LiveExport>,
     bare_exports: Vec<BareExport>,
     shorthands: HashMap<Vec<usize>, ShorthandItem>,
+    catch_pattern_paths: Vec<Vec<usize>>,
     diagnostic: Option<Diagnostic>,
 }
 
@@ -148,6 +150,15 @@ impl NamePlan {
             let Some(declaration) = values.get(1).and_then(SExpr::as_list) else {
                 continue;
             };
+            let (declaration, declaration_path) =
+                if declaration.first().and_then(SExpr::as_form_head) == Some("async") {
+                    let Some(payload) = declaration.get(1).and_then(SExpr::as_list) else {
+                        continue;
+                    };
+                    (payload, vec![index, 1, 1])
+                } else {
+                    (declaration, vec![index, 1])
+                };
             let Some(head) = declaration.first().and_then(SExpr::as_form_head) else {
                 continue;
             };
@@ -157,7 +168,7 @@ impl NamePlan {
             ) {
                 continue;
             }
-            let names_path = child_path(&[index, 1], 1);
+            let names_path = child_path(&declaration_path, 1);
             let mut definitions: Vec<_> = self
                 .resolved
                 .iter()
@@ -494,6 +505,7 @@ impl NamePlan {
             let clause_path = child_path(path, index + 1);
             if let Some(binding) = clause.get(1) {
                 let binding_path = child_path(&clause_path, 1);
+                self.catch_pattern_paths.push(binding_path.clone());
                 self.collect_pattern_defs(binding, &binding_path, catch_scope)?;
                 self.visit_pattern_defaults(binding, &binding_path, catch_scope)?;
             }
@@ -642,6 +654,11 @@ impl NamePlan {
             return;
         };
         match values.first().and_then(SExpr::as_atom) {
+            Some("class") => {
+                if let Some(name) = values.get(1).and_then(SExpr::as_atom) {
+                    self.declare(scope, name, &child_path(path, 1));
+                }
+            }
             Some("function" | "function*") => {
                 if let Some(name) = values.get(1).and_then(SExpr::as_atom) {
                     self.declare_body_function(scope, name, &child_path(path, 1));
@@ -705,6 +722,11 @@ impl NamePlan {
                 self.predeclare_vars_sequence(values.get(2..).unwrap_or_default(), path, 2, scope)?
             }
             "for" => {
+                // emit_for ignores the complete form when any header clause
+                // is absent; do not let an un-emitted initializer declare.
+                if values.len() < 4 {
+                    return Ok(());
+                }
                 if let Some(init) = values.get(1) {
                     self.predeclare_vars(init, &child_path(path, 1), scope)?;
                 }
@@ -955,6 +977,11 @@ impl NamePlan {
                             if args.len() >= 2 {
                                 let loop_scope = self.new_scope(Some(scope), None, None);
                                 self.collect_pattern_defs(
+                                    &args[0],
+                                    &child_path(path, 1),
+                                    loop_scope,
+                                )?;
+                                self.visit_pattern_defaults(
                                     &args[0],
                                     &child_path(path, 1),
                                     loop_scope,
@@ -1979,6 +2006,25 @@ impl NamePlan {
             self.foreign.insert(path.to_vec(), root.to_owned());
             self.roles.insert(path.to_vec(), role);
             self.occurrence_scopes.insert(path.to_vec(), scope);
+            if role == OccurrenceRole::Callee
+                && atom.name_res() != NameRes::Unresolved
+                && (crate::classifier::dispatch::is_kernel_form(raw)
+                    || crate::classifier::dispatch::is_surface_form(raw))
+            {
+                let inert = format!("{raw}!");
+                if crate::codegen::names::emitted_identifier_key(&inert)
+                    == crate::codegen::names::emitted_identifier_key(raw)
+                {
+                    self.transported_foreign.insert(path.to_vec(), inert);
+                } else {
+                    self.diagnostic = Some(Diagnostic {
+                        severity: Severity::Error,
+                        message: format!("cannot preserve selected foreign call `{raw}` through public kernel JSON transport"),
+                        span: atom.span(),
+                        suggestion: Some("use an explicit identifier whose writer output does not collide with a structural form".to_owned()),
+                    });
+                }
+            }
         }
     }
 
@@ -2393,6 +2439,10 @@ impl NamePlan {
             let default = (matches!(shorthand.kind, ShorthandKind::ObjectPatternDefault))
                 .then(|| node.as_list().and_then(|values| values.get(2)).cloned())
                 .flatten();
+            let catch_pattern = self
+                .catch_pattern_paths
+                .iter()
+                .any(|pattern| path.starts_with(pattern));
             let replacement = match shorthand.kind {
                 ShorthandKind::ObjectValue if public_key == "__proto__" => SExpr::List {
                     values: vec![
@@ -2414,6 +2464,10 @@ impl NamePlan {
                     values: vec![SExpr::atom(public_key, span), local],
                     span,
                 },
+                ShorthandKind::ObjectPattern if catch_pattern => SExpr::List {
+                    values: vec![SExpr::atom(public_key, span), local],
+                    span,
+                },
                 ShorthandKind::ObjectPattern => SExpr::List {
                     values: vec![
                         SExpr::atom("alias".to_owned(), span),
@@ -2426,14 +2480,31 @@ impl NamePlan {
                     let Some(default) = default else {
                         continue;
                     };
-                    SExpr::List {
-                        values: vec![
-                            SExpr::atom("alias".to_owned(), span),
-                            SExpr::atom(public_key, span),
-                            local,
-                            default,
-                        ],
-                        span,
+                    if catch_pattern {
+                        SExpr::List {
+                            values: vec![
+                                SExpr::atom(public_key, span),
+                                SExpr::List {
+                                    values: vec![
+                                        SExpr::atom("default".to_owned(), span),
+                                        local,
+                                        default,
+                                    ],
+                                    span,
+                                },
+                            ],
+                            span,
+                        }
+                    } else {
+                        SExpr::List {
+                            values: vec![
+                                SExpr::atom("alias".to_owned(), span),
+                                SExpr::atom(public_key, span),
+                                local,
+                                default,
+                            ],
+                            span,
+                        }
                     }
                 }
                 ShorthandKind::Import => SExpr::List {
@@ -2566,6 +2637,10 @@ impl NamePlan {
     }
 
     fn rewrite_node(&self, node: &mut SExpr, path: &mut Vec<usize>) {
+        if let Some(name) = self.transported_foreign.get(path) {
+            node.rename_atom(name);
+            return;
+        }
         if let Some(name) = self.label_rewrites.get(path) {
             node.rename_atom(name);
             return;
@@ -2628,18 +2703,22 @@ impl NamePlan {
             }
         }
         if let Some(indices) = self.embedded_indices.get(path) {
-            for index in indices {
+            let emitted_indices =
+                simple_bracket_roots(&crate::codegen::names::emitted_identifier_key(original));
+            for (position, index) in indices.iter().enumerate() {
                 let Some(binding) = self.resolved.get(&index.occurrence) else {
                     continue;
                 };
-                let Some(name) = self.renamed.get(binding) else {
-                    continue;
-                };
-                if name != &self.bindings[binding.0].raw {
-                    edits.push((
-                        index.start..index.end,
-                        crate::codegen::names::emitted_identifier_key(name),
-                    ));
+                let name = self
+                    .renamed
+                    .get(binding)
+                    .map_or(self.bindings[binding.0].raw.as_str(), String::as_str);
+                let selected_key = crate::codegen::names::emitted_identifier_key(name);
+                if emitted_indices
+                    .get(position)
+                    .is_some_and(|(_, _, current)| current != &selected_key)
+                {
+                    edits.push((index.start..index.end, selected_key));
                 }
             }
         }
@@ -2713,13 +2792,13 @@ fn named_default_export(value: &SExpr) -> bool {
 
 fn parse_opaque_member(raw: &str) -> Option<(&str, Range<usize>, Vec<String>)> {
     let bracket = raw.find('[')?;
-    if !raw.ends_with(']') || bracket == 0 {
+    if bracket == 0 || bracket_contents(raw).is_empty() {
         return None;
     }
     let root = &raw[..bracket];
     let root_end = root.find(['.', ':']).unwrap_or(root.len());
     let root_ident = &root[..root_end];
-    if !is_js_identifier_fragment(root_ident) {
+    if !is_native_identifier_fragment(root_ident) {
         return None;
     }
     Some((root_ident, 0..root_ident.len(), opaque_names_for_atom(raw)))
@@ -2734,16 +2813,12 @@ fn embedded_occurrence_path(path: &[usize], slot: usize) -> Vec<usize> {
 
 fn simple_bracket_roots(raw: &str) -> Vec<(usize, usize, String)> {
     let mut roots = Vec::new();
-    let mut offset = 0;
-    for content in bracket_contents(raw) {
-        let Some(bracket) = raw[offset..].find('[').map(|index| index + offset) else {
-            break;
-        };
-        offset = bracket + content.len() + 2;
+    for range in bracket_ranges(raw) {
+        let content = &raw[range.clone()];
         let Some((root_len, root)) = simple_bracket_root(content) else {
             continue;
         };
-        roots.push((bracket + 1, bracket + 1 + root_len, root));
+        roots.push((range.start, range.start + root_len, root));
     }
     roots
 }
@@ -2785,8 +2860,15 @@ fn simple_bracket_root(contents: &str) -> Option<(usize, String)> {
 }
 
 fn bracket_contents(raw: &str) -> Vec<&str> {
+    bracket_ranges(raw)
+        .into_iter()
+        .map(|range| &raw[range])
+        .collect()
+}
+
+fn bracket_ranges(raw: &str) -> Vec<Range<usize>> {
     let mut contents = Vec::new();
-    let mut start = None;
+    let mut stack = Vec::new();
     let mut quote = None;
     let mut escaped = false;
     for (index, ch) in raw.char_indices() {
@@ -2803,13 +2885,14 @@ fn bracket_contents(raw: &str) -> Vec<&str> {
         if ch == '\'' || ch == '"' {
             quote = Some(ch);
         } else if ch == '[' {
-            start = Some(index + 1);
+            stack.push(index + 1);
         } else if ch == ']'
-            && let Some(begin) = start.take()
+            && let Some(begin) = stack.pop()
         {
-            contents.push(&raw[begin..index]);
+            contents.push(begin..index);
         }
     }
+    contents.sort_by_key(|range| range.start);
     contents
 }
 
@@ -2874,14 +2957,20 @@ fn opaque_identifier_runs(text: &str) -> Vec<String> {
     names
 }
 
-fn is_js_identifier_fragment(text: &str) -> bool {
+fn is_native_identifier_fragment(text: &str) -> bool {
     let mut chars = text.chars();
     let Some(first) = chars.next() else {
         return false;
     };
-    (first == '_' || first == '$' || first.is_ascii_alphabetic() || first == '\\')
+    (first == '_' || first == '$' || first.is_alphabetic() || first == '\\')
         && chars.all(|ch| {
-            ch == '_' || ch == '$' || ch.is_ascii_alphanumeric() || ch == '\\' || ch == 'u'
+            ch == '_'
+                || ch == '$'
+                || ch == '-'
+                || ch == '?'
+                || ch == '!'
+                || ch.is_alphanumeric()
+                || ch == '\\'
         })
 }
 
@@ -2919,6 +3008,43 @@ mod tests {
 
     fn stdout(output: &Output) -> String {
         String::from_utf8(output.stdout.clone()).expect("Deno stdout is UTF-8")
+    }
+
+    #[test]
+    fn tagged_foreign_dispatch_call_survives_plain_kernel_json() {
+        let mut forms =
+            crate::reader::read("(console:log (array 1)) (console:log (get (array 2) \"0\"))")
+                .expect("transport fixture parses");
+        let SExpr::List { values: outer, .. } = &mut forms[0] else {
+            panic!("first form is a list")
+        };
+        let SExpr::List { values: call, .. } = &mut outer[1] else {
+            panic!("first log argument is a call")
+        };
+        call[0] = call[0].clone().with_name_res(NameRes::BindingRef);
+
+        let plan = NamePlan::build(&forms).expect("selected foreign call is planned");
+        plan.rewrite(&mut forms);
+        let json = crate::emitter::json::emit_module_json(&forms)
+            .expect("plain public kernel schema serializes the rewritten AST");
+        assert!(json.contains("array!"), "{json}");
+        let encoded = serde_json::to_string(&json).expect("embed JSON source safely");
+        let script = format!(
+            "import {{ compile }} from './packages/lang/compiler.js';\nconst ast = JSON.parse({encoded});\nconst js = compile(ast);\nglobalThis.array = value => value + 40;\nawait import(`data:text/javascript;base64,${{btoa(js)}}`);"
+        );
+        let workspace = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
+        let output = Command::new("deno")
+            .current_dir(workspace)
+            .args(["eval", "--config", "project.json", "--ext=js", &script])
+            .output()
+            .expect("public compiler runs serialized AST");
+        assert!(
+            output.status.success(),
+            "{}",
+            String::from_utf8_lossy(&output.stderr)
+        );
+        assert_eq!(output.stdout, b"41\n2\n");
+        assert!(output.stderr.is_empty());
     }
 
     #[test]
