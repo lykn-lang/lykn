@@ -1,5 +1,8 @@
 # Binding semantics and hygienic emission ledger
 
+2026-11-19. S07 is active at a170. Its [ledger](slice07-native-exact-source-binding-emission/ledger.md)
+holds the seven open criteria that verify BS-07. S10 remains accepted.
+
 Final S10 close2026-11-14: all six TK/BS-10 independently accepted at a170,
 including separate root metadata PASS. BS-01–06/10 done; BS-07–09 remain open.
 S07 native occupancy prerequisite settled, exact binding/composition later;

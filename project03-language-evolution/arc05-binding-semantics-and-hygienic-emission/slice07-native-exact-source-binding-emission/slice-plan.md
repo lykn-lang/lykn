@@ -1,0 +1,77 @@
+---
+project: project03-language-evolution
+arc: arc05-binding-semantics-and-hygienic-emission
+slice: slice07-native-exact-source-binding-emission
+status: active
+version: "0.1"
+depends-on: [slice04-discard-aware-declarations, slice05-native-generated-name-hygiene, slice10-native-threading-keyword-occupancy]
+---
+
+# Exact native source-binding identity
+
+The 2026-11-19 operator opening authorizes local S07 implementation and
+independent acceptance in Autonomous Mode. CC is Luna 6 High and independent
+CDC is Sol 6.2 High. Root owns design, planning commits and integration of
+findings. CC owns product edits and local commits in the existing task checkout.
+The reviewer checks immutable source first and takes the build after CC hands
+it back. The source baseline is `a170be580888198ec7da1a99c4731a1d177157a1`
+on `codex/qualified-adt-core` in the existing `contract-predicate-lowering`
+worktree. The separate release baseline is `82f1b65b`.
+
+## Contract
+
+Distinct Lykn spellings denote distinct lexical bindings. The compiler
+resolves each value occurrence in the runtime region that owns it, then picks
+JavaScript names that preserve the resolved references. A free occurrence
+keeps its existing foreign target. Retain existing same-scope collision and
+duplicate diagnostics, function hoisting, lexical TDZ, parameter-default
+visibility, iteration lifetimes, source-facing diagnostics, property and
+module API names, and separate label lookup. Existing discard behavior and
+form-versus-call resolution are inputs to this work.
+
+S07 covers the native complete-unit source path, including checked and
+stripped modes, CLI, build, DTS correspondence and serialized kernel consumed
+by the public compiler. The existing raw writer API renders supplied kernel
+names literally. The one-form emitter only owns its supplied form. The public
+Source backend is S08. Typed nominal owner/case identity remains Arc04 work.
+
+## Baseline and implementation sequence
+
+An optimized build from clean a170 succeeded. With the real CLI and offline
+Deno, four fresh Source inputs compiled and executed. The earlier
+`some-name`/parameter `someName` fixture printed `2` instead of `1`.
+A string-keyed global `someName=41` beside `(bind some-name 1)` printed
+`1 1` instead of `41 1`. An outer `alpha=1` with the distinct parameter
+spelling `\u0061lpha` printed `2` instead of `1`. A function calling a
+later-defined helper printed `41`, as required. All four runtime exits were
+zero. See [baseline inputs and commands](artifacts/root/baseline.md).
+
+Use a private per-unit plan over completed native kernel occurrences. The
+[earlier writer/scope analysis](../../arc04-qualified-adts/slice03-local-qualified-nominal-core/artifacts/b2-native-runtime-name-plan.md)
+is design input. Scope and role selection must follow the live writer.
+The old analysis/binding and resolver walkers identify admitted binding sites
+and chosen dispatch. Their sequential Source environment cannot substitute for
+runtime hoist and TDZ regions. Reuse applicable lexical and property helpers
+only where their actual slot rules agree with the writer.
+
+The initial assignment develops the binding-plan core with executable kernel
+proof while leaving production activation for the next assignment. Then wire
+the complete writer role coverage, source and final-kernel protected-root
+checks, transport and product entrypoints. Root and CDC will reconcile the
+writer-role inventory before activation. All ledger criteria stay open until
+final delivery. Initial and subsequent assignments record their checkpoints
+here. Formal corrections to a failed assignment use the existing five-pass
+limit and preserve issued prompts.
+
+Store durable evidence under `artifacts/` when needed to preserve a failed
+observation, the tested source, or a verification result. Use existing tests
+and Make targets. The final slice gates include actual native CLI and
+kernel-JSON consumers, `make check` with docs once, the existing materialized
+consumer and comparisons, final citation and bundle-size checks, and
+independent review and retrospective.
+
+## Assignment history
+
+- 2026-11-19. Initial `cc-prompt.md` prepares the private plan core from
+  accepted a170. All S07 criteria remain open. Opening commit and dispatch
+  record the handoff.

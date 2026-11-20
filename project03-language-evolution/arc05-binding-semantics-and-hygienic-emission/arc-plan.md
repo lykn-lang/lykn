@@ -2,7 +2,7 @@
 project: project03-language-evolution
 arc: arc05-binding-semantics-and-hygienic-emission
 status: active
-version: "0.23"
+version: "0.24"
 planned-release: unassigned
 depends-on: []
 related: [arc04-qualified-adts, arc06-adt-modules-and-library-integration]
@@ -11,6 +11,14 @@ related: [arc04-qualified-adts, arc06-adt-modules-and-library-integration]
 # Binding semantics and hygienic emission
 
 ## Authority and outcome
+
+2026-11-19. The operator opens [S07](slice07-native-exact-source-binding-emission/slice-plan.md)
+for exact native source-binding identity in Autonomous Mode with Luna 6 High
+CC and separate Sol 6.2 High CDC. S07 consumes accepted S10 at a170be58.
+Actual native baseline reproduces normalized and escaped shadow capture plus
+foreign capture. The later helper still returns 41. Start with a private,
+test-only plan checkpoint, then activate only with complete semantic proof.
+BS-07 is open, as are the public and composition follow-through rows.
 
 Final S10 close2026-11-14: separate TK-06 metadata PASS completes all six
 criteria/BS-10 at a170. Root retrospective/history/parent routing independently
@@ -329,7 +337,7 @@ affected delivery, necessary immediate documentation and independent review.
 | [S05 native compiler-generated name hygiene](slice05-native-generated-name-hygiene/slice-plan.md) — closed82f1b65b | Protect remaining compiler temporaries from source, foreign and generated-name collisions | Independent all8NH/fresh full/M670/14/cites/size, root retrospective/routing and separate NH-08 metadata PASS |
 | [S06 public compiler-generated name hygiene](slice06-public-generated-name-hygiene/slice-plan.md) — closed a44 | Protect actual public producers/late consumers while preserving private identities and legacy gensym/macro/fragment limits | Independent42/full1798/1586/482/M678/all15/cites/size; root retrospective/parent routing and separate PN-08 metadata PASS complete all8PN/BS-06 |
 | [S10 native threading-keyword occupancy](slice10-native-threading-keyword-occupancy/slice-plan.md) — closed a170 | Repair reproduced executable keyword-role census gap before enclosing native helpers, preserving ordinary keyword data and all current consumers | Independent7+6/32cells/full1809/1586/482/M678/all15/cites/size; root retrospective/parent routing and separate TK-06 metadata PASS complete all six rows. Numeric identity does not define execution order |
-| S07 native exact source-binding emission | Resolve binding occurrences and allocate safe JS names while retaining hoisting, TDZ, data/API names, foreign targets and JSON behavior | S05 plus independently accepted S10 at a170; settled source-name policy; actual native writer scopes; explicitly assess escaped SOURCE binding identity/protected-root classification separately from private generated-name occupancy |
+| [S07 native exact source-binding emission](slice07-native-exact-source-binding-emission/slice-plan.md) — active | Resolve binding occurrences and allocate safe JS names while retaining hoisting, TDZ, data/API names, foreign targets and JSON behavior | S05 plus independently accepted S10 at a170. The seven NI rows cover the actual native writer roles, physical name identity, protected roots, and transport. |
 | S08 public exact source-binding emission | Deliver equivalent behavior through normal/fragment/browser/materialized entrances | S06; same language contract; public lifecycle/consumer census |
 
 The two backends can share a reviewed contract without pretending their
@@ -407,6 +415,9 @@ substitute helper-language exception. Reader RDEO/RDCL, Arc01 I4 and diagnostic
 work, whole-work audits and the separate book/human gates keep their owners.
 
 ## Version history
+
+- 2026-11-19 v0.24. Open S07 at accepted a170 and record the actual native
+  capture baseline, the private binding-plan checkpoint and later activation gates.
 
 - 2026-11-14 v0.23: S10 a170 independently passes source and fresh runtime;
   separate TK-06 metadata PASS completes all six criteria/BS-10, root retrospective

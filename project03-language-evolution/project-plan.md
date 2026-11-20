@@ -1,7 +1,7 @@
 ---
 project: project03-language-evolution
 status: research
-version: "1.76"
+version: "1.77"
 planned-release: "0.7.0"
 depends-on: ["project02-language-toolchain-alignment"]
 blocks: []
@@ -11,6 +11,12 @@ related: ["project04-c-lang", "project07-core-library-research"]
 # Language evolution
 
 ## Current approved structure —2026-11-13
+
+2026-11-19. Arc05 S07 opens at accepted a170be58 for exact native
+source-binding identity. Its initial plan checkpoint, activation and
+independent acceptance are tracked by the Arc05 ledger. The authorized
+roles are Luna 6 High CC and Sol 6.2 High independent CDC. The release
+baseline is 82f1b65b.
 
 Final S10 checkpoint2026-11-14: all six TK/BS-10 independently accepted at
 a170, including separate root-metadata PASS. BS-01–06/10 done; BS-07–09,
@@ -1177,6 +1183,9 @@ with their source and status distinctions. A future
 implementation definition of done is not established by this migration.
 
 ## Version history
+
+- 2026-11-19 v1.77. Open Arc05 S07 from the independently accepted S10
+  compiler with an actual capture baseline and staged native binding-plan proof.
 
 - 2026-11-14 v1.76: Arc05 S10 a170 independently validates native keyword
   prerequisite repair; separate root metadata PASS completes all six TK/BS-10
