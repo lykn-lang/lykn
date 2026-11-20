@@ -20,6 +20,13 @@ worktree. The separate release baseline is `82f1b65b`.
 
 ## Contract
 
+On 2026-11-19, the operator selected a diagnostic for opaque JavaScript
+interop whose binding access may change under a required physical rename.
+Point to the affected source and suggest an explicit Lykn form where
+available. Recognized executable references use exact lookup. Preserve
+opaque output where its visible physical bindings can be preserved. See
+[activation design](artifacts/root/activation-design.md).
+
 Distinct Lykn spellings denote distinct lexical bindings. The compiler
 resolves each value occurrence in the runtime region that owns it, then picks
 JavaScript names that preserve the resolved references. A free occurrence

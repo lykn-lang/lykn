@@ -40,3 +40,34 @@ Observed `1 1`. Both distinct occurrences currently emit `someName`.
 Observed `2`. The compiler reports that the escaped parameter spelling is
 unused. The JavaScript writer preserves the escape spelling and the runtime
 decodes it to the same physical name as the outer `alpha`.
+
+## Activation cases
+
+The same accepted optimized compiler was copied to the isolated temporary
+fixture directory and invoked there. This source compiled and executed with
+the same direct Deno profile, yielding `[1,7,7]`.
+
+```lykn
+(bind some-name 0)
+(bind box (array 41 7))
+(func read-box :args (:number someName) :body
+  (array some-name box[someName|0] (get box someName)))
+(console:log (JSON:stringify (read-box 1)))
+```
+
+The emitted `box[someName|0]` uses the physical parameter name. Under
+exact binding lookup the result must be `[0,7,7]` if the opaque index's
+physical binding can be preserved. Renaming the parameter while copying the
+opaque text could instead select 41. The compatible allocation keeps the
+parameter's physical name and renames the conflicting outer local.
+
+This separate Source input passed `lykn check` with exit 0 at a170.
+The current pre-strip policy treats both root spellings as the same local
+after normalization. Under exact resolution the write is to the free
+protected root and must be rejected. Only the compiler check was run.
+
+```lykn
+(func local :args (:any Reflect!) :returns :any :body
+  (set! Reflect:apply 9)
+  Reflect!:apply)
+```
