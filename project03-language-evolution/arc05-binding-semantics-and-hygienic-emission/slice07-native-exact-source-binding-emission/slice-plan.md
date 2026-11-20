@@ -79,6 +79,16 @@ independent review and retrospective.
 
 ## Assignment history
 
+- 2026-11-20. Correction04 `7ea1951d` passed all 17 CLI
+  hygiene cases. Warm-cache `make check` then exposed a real
+  `template` omission in the recursive package build.
+  Independent replay confirmed contextual quoted brackets and
+  canonical legacy object catches still fail outside the prior
+  focused inputs. Issue the fifth formal pass
+  `cc-prompt-iteration05.md`. See [CC evidence](artifacts/cc/correction04.md)
+  and [independent reproduction](artifacts/cdc/correction04.md).
+  All NI rows remain open.
+
 - 2026-11-20. Correction03 `6842de1f` covered the earlier
   runtime reproducers and passed the scoped checks. A cold Deno
   child stopped the full gate until a warm-cache targeted replay.

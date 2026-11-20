@@ -1,0 +1,1 @@
+(try (throw (object)) (catch (object (:value (default item 8))) (console:log item)))

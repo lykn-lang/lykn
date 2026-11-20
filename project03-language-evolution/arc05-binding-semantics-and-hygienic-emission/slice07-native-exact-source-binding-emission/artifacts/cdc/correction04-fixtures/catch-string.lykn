@@ -1,0 +1,1 @@
+(try (throw (object ("value" 8))) (catch (object ("value" item)) (console:log item)))

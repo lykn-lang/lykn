@@ -1,0 +1,1 @@
+(try (throw (array)) (catch (array (default item 8)) (console:log item)))

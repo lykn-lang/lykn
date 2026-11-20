@@ -1,0 +1,4 @@
+(set-symbol! globalThis "flagBANG" 1)
+(bind flag-BANG 0)
+(bind box (kernel:object ("]" (array 41 7))))
+(console:log box["]"][flag!] flag-BANG)

@@ -1,0 +1,2 @@
+(bind name "Lykn")
+(console:log (template "hello " name))
