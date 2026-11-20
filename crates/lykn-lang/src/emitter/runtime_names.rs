@@ -11,6 +11,117 @@ use crate::reader::source_loc::Span;
 use std::collections::{HashMap, HashSet};
 use std::ops::Range;
 
+// Census of `visit_expr` roles. The unit test below compares this set with the
+// raw Rust writer and public JS kernel dispatch tables.
+#[cfg(test)]
+const PLANNER_WRITER_HEADS: &[&str] = &[
+    "const",
+    "let",
+    "var",
+    "=>",
+    "lambda",
+    "function",
+    "function*",
+    "async",
+    "await",
+    "yield",
+    "yield*",
+    "return",
+    "if",
+    "block",
+    "while",
+    "do-while",
+    "for",
+    "for-of",
+    "for-in",
+    "for-await-of",
+    "switch",
+    "break",
+    "continue",
+    "label",
+    "throw",
+    "try",
+    "?",
+    "=",
+    "new",
+    "get",
+    ".",
+    "seq",
+    "++",
+    "--",
+    "!",
+    "~",
+    "typeof",
+    "void",
+    "delete",
+    "+=",
+    "-=",
+    "*=",
+    "/=",
+    "%=",
+    "**=",
+    "<<=",
+    ">>=",
+    ">>>=",
+    "&=",
+    "|=",
+    "^=",
+    "&&=",
+    "||=",
+    "??=",
+    "+",
+    "-",
+    "*",
+    "/",
+    "%",
+    "**",
+    "===",
+    "!==",
+    "==",
+    "!=",
+    "<",
+    ">",
+    "<=",
+    ">=",
+    "&&",
+    "||",
+    "??",
+    "&",
+    "|",
+    "^",
+    "<<",
+    ">>",
+    ">>>",
+    "in",
+    "instanceof",
+    "object",
+    "array",
+    "spread",
+    "template",
+    "tag",
+    "regex",
+    "default",
+    "rest",
+    "alias",
+    "class",
+    "class-expr",
+    "import",
+    "export",
+    "dynamic-import",
+    "debugger",
+];
+
+// The live JS compiler handles every raw writer head except the standalone
+// `alias` pattern form, and adds `do` and `assign` as public kernel handlers.
+const PUBLIC_KERNEL_EXTRA_HEADS: &[&str] = &["do", "assign"];
+const PUBLIC_KERNEL_WRITER_ONLY_HEADS: &[&str] = &["alias"];
+
+fn public_kernel_dispatches(head: &str) -> bool {
+    (crate::codegen::emit::RAW_WRITER_STRUCTURAL_HEADS.contains(&head)
+        && !PUBLIC_KERNEL_WRITER_ONLY_HEADS.contains(&head))
+        || PUBLIC_KERNEL_EXTRA_HEADS.contains(&head)
+}
+
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 struct ScopeId(usize);
 
@@ -64,6 +175,7 @@ pub(super) struct NamePlan {
     bare_exports: Vec<BareExport>,
     shorthands: HashMap<Vec<usize>, ShorthandItem>,
     catch_pattern_paths: Vec<Vec<usize>>,
+    ordinary_pattern_paths: Vec<Vec<usize>>,
     diagnostic: Option<Diagnostic>,
 }
 
@@ -506,8 +618,8 @@ impl NamePlan {
             if let Some(binding) = clause.get(1) {
                 let binding_path = child_path(&clause_path, 1);
                 self.catch_pattern_paths.push(binding_path.clone());
-                self.collect_pattern_defs(binding, &binding_path, catch_scope)?;
-                self.visit_pattern_defaults(binding, &binding_path, catch_scope)?;
+                self.collect_catch_pattern_defs(binding, &binding_path, catch_scope)?;
+                self.visit_catch_pattern_defaults(binding, &binding_path, catch_scope)?;
             }
             let catch_body_scope = self.new_scope(Some(catch_scope), None, None);
             self.declaration_regions
@@ -927,6 +1039,45 @@ impl NamePlan {
                             }
                         }
                         "object" => self.visit_object_values(args, path, scope)?,
+                        "template" => self.visit_template(args, path, scope)?,
+                        "tag" => self.visit_tag(args, path, scope)?,
+                        "regex" | "debugger" => {}
+                        "default" => {
+                            if args.len() >= 2 {
+                                self.visit_assignment_pattern(
+                                    &args[0],
+                                    &child_path(path, 1),
+                                    scope,
+                                )?;
+                                self.visit_expr(&args[1], &child_path(path, 2), scope, false)?;
+                            }
+                        }
+                        "rest" => {
+                            if let Some(pattern) = args.first() {
+                                self.visit_assignment_pattern(
+                                    pattern,
+                                    &child_path(path, 1),
+                                    scope,
+                                )?;
+                            }
+                        }
+                        "alias" => {
+                            if args.len() >= 2 {
+                                self.visit_assignment_pattern(
+                                    &args[1],
+                                    &child_path(path, 2),
+                                    scope,
+                                )?;
+                                if let Some(default) = args.get(2) {
+                                    self.visit_expr(default, &child_path(path, 3), scope, false)?;
+                                }
+                            }
+                        }
+                        "dynamic-import" => {
+                            if let Some(module) = args.first() {
+                                self.visit_expr(module, &child_path(path, 1), scope, false)?;
+                            }
+                        }
                         "export" => self.visit_export(args, path, scope)?,
                         "while" => {
                             if let Some(test) = args.first() {
@@ -1126,9 +1277,7 @@ impl NamePlan {
                         | ">>" | ">>>" | "in" | "instanceof" | "seq" => {
                             self.visit_all(args, path, 1, scope)?;
                         }
-                        _ if crate::classifier::dispatch::is_kernel_form(head)
-                            || crate::classifier::dispatch::is_kernel_only_form(head) =>
-                        {
+                        _ if crate::codegen::emit::RAW_WRITER_STRUCTURAL_HEADS.contains(&head) => {
                             return Err(format!(
                                 "unsupported structural role `{head}` at {path:?}"
                             ));
@@ -1155,6 +1304,48 @@ impl NamePlan {
             | SExpr::Bool { .. }
             | SExpr::Null { .. } => Ok(()),
         }
+    }
+
+    fn visit_template(
+        &mut self,
+        args: &[SExpr],
+        path: &[usize],
+        scope: ScopeId,
+    ) -> Result<(), String> {
+        let is_icu = args
+            .first()
+            .is_some_and(|first| matches!(first, SExpr::String { .. }))
+            && (args.len() == 1
+                || args
+                    .get(1)
+                    .is_some_and(|value| value.as_keyword().is_some()));
+        if is_icu {
+            for index in (2..args.len()).step_by(2) {
+                self.visit_expr(&args[index], &child_path(path, index + 1), scope, false)?;
+            }
+        } else {
+            self.visit_all(args, path, 1, scope)?;
+        }
+        Ok(())
+    }
+
+    fn visit_tag(&mut self, args: &[SExpr], path: &[usize], scope: ScopeId) -> Result<(), String> {
+        if args.len() < 2 {
+            return Ok(());
+        }
+        if let Some(tag) = args.first() {
+            self.visit_expr(tag, &child_path(path, 1), scope, false)?;
+        }
+        if let Some(template) = args.get(1) {
+            if let Some(values) = template.as_list()
+                && values.first().and_then(SExpr::as_atom) == Some("template")
+            {
+                self.visit_template(&values[1..], &child_path(path, 2), scope)?;
+            } else {
+                self.visit_expr(template, &child_path(path, 2), scope, false)?;
+            }
+        }
+        Ok(())
     }
 
     fn visit_assignment_pattern(
@@ -1771,17 +1962,200 @@ impl NamePlan {
                                 scope,
                             )?;
                         }
-                        _ => {
-                            return Err(format!(
-                                "unsupported object binding pattern at {item_path:?}"
-                            ));
-                        }
+                        // Incomplete known markers and unknown legacy pattern
+                        // members are writer-owned syntax. Preserve them so
+                        // the actual pattern emitter can keep its diagnostics.
+                        _ => {}
                     }
                 }
                 Ok(())
             }
             _ => Err(format!("unsupported binding pattern `{head}` at {path:?}")),
         }
+    }
+
+    fn collect_catch_pattern_defs(
+        &mut self,
+        pattern: &SExpr,
+        path: &[usize],
+        scope: ScopeId,
+    ) -> Result<(), String> {
+        if let Some(raw) = pattern.as_atom() {
+            self.declare(scope, raw, path);
+            return Ok(());
+        }
+        let Some(values) = pattern.as_list() else {
+            return Err(format!("unsupported catch binding at {path:?}"));
+        };
+        match values.first().and_then(SExpr::as_atom) {
+            Some("array") => {
+                for (index, item) in values.iter().enumerate().skip(1) {
+                    if item.as_atom() != Some("_") {
+                        self.collect_catch_pattern_defs(item, &child_path(path, index), scope)?;
+                    }
+                }
+                Ok(())
+            }
+            Some("object") => {
+                for (index, item) in values.iter().enumerate().skip(1) {
+                    let item_path = child_path(path, index);
+                    if item.is_atom() {
+                        self.declare(scope, item.as_atom().unwrap_or_default(), &item_path);
+                        self.remember_shorthand(&item_path, ShorthandKind::ObjectPattern);
+                        continue;
+                    }
+                    let Some(parts) = item.as_list() else {
+                        continue;
+                    };
+                    if parts.first().and_then(SExpr::as_atom) == Some("spread") {
+                        if let Some(value) = parts.get(1) {
+                            self.collect_catch_pattern_defs(
+                                value,
+                                &child_path(&item_path, 1),
+                                scope,
+                            )?;
+                        }
+                        continue;
+                    }
+                    if parts.len() < 2 {
+                        continue;
+                    }
+                    // The historical catch writer consumes key/value pairs as
+                    // raw object-pattern syntax, unlike emit_params' alias form.
+                    self.collect_catch_pattern_value(&parts[1], &child_path(&item_path, 1), scope)?;
+                }
+                Ok(())
+            }
+            Some("default") if values.len() >= 3 => {
+                self.ordinary_pattern_paths.push(child_path(path, 1));
+                self.collect_pattern_defs(&values[1], &child_path(path, 1), scope)
+            }
+            Some("default") => Ok(()),
+            Some("rest" | "spread") if values.len() >= 2 => {
+                self.ordinary_pattern_paths.push(child_path(path, 1));
+                self.collect_pattern_defs(&values[1], &child_path(path, 1), scope)
+            }
+            Some("alias") if values.len() >= 3 => {
+                self.ordinary_pattern_paths.push(child_path(path, 2));
+                self.collect_pattern_defs(&values[2], &child_path(path, 2), scope)
+            }
+            _ => self.collect_pattern_defs(pattern, path, scope),
+        }
+    }
+
+    fn collect_catch_pattern_value(
+        &mut self,
+        value: &SExpr,
+        path: &[usize],
+        scope: ScopeId,
+    ) -> Result<(), String> {
+        let Some(values) = value.as_list() else {
+            return self.collect_catch_pattern_defs(value, path, scope);
+        };
+        match values.first().and_then(SExpr::as_atom) {
+            Some("default" | "rest" | "spread" | "alias") => {
+                if values.first().and_then(SExpr::as_atom) == Some("spread") {
+                    self.collect_catch_pattern_defs(value, path, scope)
+                } else {
+                    self.ordinary_pattern_paths.push(path.to_vec());
+                    self.collect_pattern_defs(value, path, scope)
+                }
+            }
+            Some("object" | "array") => self.collect_catch_pattern_defs(value, path, scope),
+            _ => self.collect_pattern_defs(value, path, scope),
+        }
+    }
+
+    fn visit_catch_pattern_value_defaults(
+        &mut self,
+        value: &SExpr,
+        path: &[usize],
+        scope: ScopeId,
+    ) -> Result<(), String> {
+        let head = value
+            .as_list()
+            .and_then(|values| values.first())
+            .and_then(SExpr::as_atom);
+        match head {
+            Some("default" | "rest" | "alias") => self.visit_pattern_defaults(value, path, scope),
+            Some("object" | "array" | "spread") => {
+                self.visit_catch_pattern_defaults(value, path, scope)
+            }
+            _ => Ok(()),
+        }
+    }
+
+    fn visit_catch_pattern_defaults(
+        &mut self,
+        pattern: &SExpr,
+        path: &[usize],
+        scope: ScopeId,
+    ) -> Result<(), String> {
+        let Some(values) = pattern.as_list() else {
+            return Ok(());
+        };
+        match values.first().and_then(SExpr::as_atom) {
+            Some("default") if values.len() >= 3 => {
+                self.visit_pattern_defaults(pattern, path, scope)?;
+            }
+            Some("rest" | "spread") if values.len() >= 2 => {
+                self.visit_pattern_defaults(pattern, path, scope)?;
+            }
+            Some("array") => {
+                for (index, item) in values.iter().enumerate().skip(1) {
+                    self.visit_catch_pattern_defaults(item, &child_path(path, index), scope)?;
+                }
+            }
+            Some("object") => {
+                for (index, item) in values.iter().enumerate().skip(1) {
+                    let item_path = child_path(path, index);
+                    if let Some(parts) = item.as_list() {
+                        if parts.first().and_then(SExpr::as_atom) == Some("spread") {
+                            if let Some(value) = parts.get(1) {
+                                self.visit_catch_pattern_value_defaults(
+                                    value,
+                                    &child_path(&item_path, 1),
+                                    scope,
+                                )?;
+                            }
+                        } else if parts.len() >= 2 {
+                            if let Some(key) = parts.first()
+                                && key.as_list().is_some()
+                            {
+                                let key_path = child_path(&item_path, 0);
+                                if key
+                                    .as_list()
+                                    .and_then(|v| v.first())
+                                    .and_then(SExpr::as_atom)
+                                    == Some("computed")
+                                {
+                                    if let Some(computed) = key.as_list().and_then(|v| v.get(1)) {
+                                        self.visit_expr(
+                                            computed,
+                                            &child_path(&key_path, 1),
+                                            scope,
+                                            false,
+                                        )?;
+                                    }
+                                } else {
+                                    self.visit_expr(key, &key_path, scope, false)?;
+                                }
+                            }
+                            self.visit_catch_pattern_value_defaults(
+                                &parts[1],
+                                &child_path(&item_path, 1),
+                                scope,
+                            )?;
+                        }
+                    }
+                }
+            }
+            Some("alias") if values.len() >= 3 => {
+                self.visit_pattern_defaults(pattern, path, scope)?;
+            }
+            _ => self.visit_pattern_defaults(pattern, path, scope)?,
+        }
+        Ok(())
     }
 
     fn collect_var_defs(
@@ -2008,8 +2382,7 @@ impl NamePlan {
             self.occurrence_scopes.insert(path.to_vec(), scope);
             if role == OccurrenceRole::Callee
                 && atom.name_res() != NameRes::Unresolved
-                && (crate::classifier::dispatch::is_kernel_form(raw)
-                    || crate::classifier::dispatch::is_surface_form(raw))
+                && public_kernel_dispatches(raw)
             {
                 let inert = format!("{raw}!");
                 if crate::codegen::names::emitted_identifier_key(&inert)
@@ -2197,9 +2570,7 @@ impl NamePlan {
         for (path, binding_id) in &self.resolved {
             if self.roles.get(path) == Some(&OccurrenceRole::Callee) {
                 let raw = &self.bindings[binding_id.0].raw;
-                if crate::classifier::dispatch::is_kernel_form(raw)
-                    || crate::classifier::dispatch::is_surface_form(raw)
-                {
+                if public_kernel_dispatches(raw) {
                     let inert = format!("{raw}!");
                     let group = root(&mut parent, binding_id.0);
                     if crate::codegen::names::emitted_identifier_key(&inert)
@@ -2442,7 +2813,11 @@ impl NamePlan {
             let catch_pattern = self
                 .catch_pattern_paths
                 .iter()
-                .any(|pattern| path.starts_with(pattern));
+                .any(|pattern| path.starts_with(pattern))
+                && !self
+                    .ordinary_pattern_paths
+                    .iter()
+                    .any(|pattern| path.starts_with(pattern));
             let replacement = match shorthand.kind {
                 ShorthandKind::ObjectValue if public_key == "__proto__" => SExpr::List {
                     values: vec![
@@ -2908,11 +3283,14 @@ fn opaque_names_for_atom(raw: &str) -> Vec<String> {
 }
 
 fn contextual_bracket_root(full_raw: &str, start: usize) -> Option<String> {
-    let bracket_index = full_raw[..start].matches('[').count().checked_sub(1)?;
+    let bracket_index = bracket_ranges(full_raw)
+        .iter()
+        .position(|range| range.start == start)?;
     let emitted = crate::codegen::names::emitted_identifier_key(full_raw);
-    let contents = bracket_contents(&emitted);
+    let contents = bracket_ranges(&emitted);
     contents
         .get(bracket_index)
+        .and_then(|range| emitted.get(range.clone()))
         .and_then(|text| opaque_identifier_runs(text).into_iter().next())
 }
 
@@ -2987,6 +3365,24 @@ mod tests {
         execute_js(&js)
     }
 
+    fn execute_public_kernel_json(source: &str) -> Output {
+        let mut forms = crate::reader::read(source).expect("public fixture parses");
+        let plan = NamePlan::build(&forms).expect("public fixture roles are supported");
+        plan.rewrite(&mut forms);
+        let json = crate::emitter::json::emit_module_json(&forms)
+            .expect("public fixture serializes to plain kernel JSON");
+        let encoded = serde_json::to_string(&json).expect("JSON source embeds safely");
+        let script = format!(
+            "import {{ compile }} from './packages/lang/compiler.js';\nconst js = compile(JSON.parse({encoded}));\nawait import(`data:text/javascript;base64,${{btoa(js)}}`);"
+        );
+        let workspace = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
+        Command::new("deno")
+            .current_dir(workspace)
+            .args(["eval", "--config", "project.json", "--ext=js", &script])
+            .output()
+            .expect("public compiler consumes serialized AST")
+    }
+
     fn execute_js(js: &str) -> Output {
         let temp = tempfile::tempdir().expect("temporary module directory is created");
         let path = temp.path().join("fixture.mjs");
@@ -3012,9 +3408,10 @@ mod tests {
 
     #[test]
     fn tagged_foreign_dispatch_call_survives_plain_kernel_json() {
-        let mut forms =
-            crate::reader::read("(console:log (array 1)) (console:log (get (array 2) \"0\"))")
-                .expect("transport fixture parses");
+        let mut forms = crate::reader::read(
+            "(console:log (array 1)) (console:log (get (array 2) \"0\")) (console:log (-> 1))",
+        )
+        .expect("transport fixture parses");
         let SExpr::List { values: outer, .. } = &mut forms[0] else {
             panic!("first form is a list")
         };
@@ -3022,15 +3419,32 @@ mod tests {
             panic!("first log argument is a call")
         };
         call[0] = call[0].clone().with_name_res(NameRes::BindingRef);
+        let SExpr::List {
+            values: third_outer,
+            ..
+        } = &mut forms[2]
+        else {
+            panic!("third form is a list")
+        };
+        let SExpr::List {
+            values: thread_call,
+            ..
+        } = &mut third_outer[1]
+        else {
+            panic!("third log argument is a call")
+        };
+        thread_call[0] = thread_call[0].clone().with_name_res(NameRes::BindingRef);
 
         let plan = NamePlan::build(&forms).expect("selected foreign call is planned");
         plan.rewrite(&mut forms);
         let json = crate::emitter::json::emit_module_json(&forms)
             .expect("plain public kernel schema serializes the rewritten AST");
         assert!(json.contains("array!"), "{json}");
+        assert!(json.contains("\"->\""), "{json}");
+        assert!(!json.contains("->!"), "{json}");
         let encoded = serde_json::to_string(&json).expect("embed JSON source safely");
         let script = format!(
-            "import {{ compile }} from './packages/lang/compiler.js';\nconst ast = JSON.parse({encoded});\nconst js = compile(ast);\nglobalThis.array = value => value + 40;\nawait import(`data:text/javascript;base64,${{btoa(js)}}`);"
+            "import {{ compile }} from './packages/lang/compiler.js';\nconst ast = JSON.parse({encoded});\nconst js = compile(ast);\nglobalThis.array = value => value + 40;\nglobalThis.threadFirst = value => value + 40;\nawait import(`data:text/javascript;base64,${{btoa(js)}}`);"
         );
         let workspace = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
         let output = Command::new("deno")
@@ -3043,7 +3457,87 @@ mod tests {
             "{}",
             String::from_utf8_lossy(&output.stderr)
         );
-        assert_eq!(output.stdout, b"41\n2\n");
+        assert_eq!(output.stdout, b"41\n2\n41\n");
+        assert!(output.stderr.is_empty());
+    }
+
+    #[test]
+    fn writer_dispatch_census_matches_planner() {
+        let mut writer = crate::codegen::emit::RAW_WRITER_STRUCTURAL_HEADS.to_vec();
+        let mut planner = PLANNER_WRITER_HEADS.to_vec();
+        writer.sort_unstable();
+        planner.sort_unstable();
+        assert_eq!(planner, writer);
+        assert!(public_kernel_dispatches("array"));
+        assert!(public_kernel_dispatches("do"));
+        assert!(public_kernel_dispatches("assign"));
+        assert!(public_kernel_dispatches("rest"));
+        assert!(public_kernel_dispatches("class-expr"));
+        assert!(!public_kernel_dispatches("->"));
+        assert!(!public_kernel_dispatches("alias"));
+    }
+
+    #[test]
+    fn template_roles_and_legacy_catch_pairs_execute() {
+        let source = r#"
+            (= globalThis.someName "foreign")
+            (const some-name "Lykn")
+            (console:log someName (template "hello " some-name))
+            (console:log someName (template "Hello, {who}!" :who some-name))
+            (const tagger (lambda (strings value) (return value)))
+            (console:log (tag tagger (template some-name " tag")))
+            (console:log (regex "abc" "g"))
+            (regex "ignored" some-name)
+            (debugger some-name)
+            (console:log (typeof (await (dynamic-import "data:text/javascript,export%20const%20value%20%3D%2047" some-name))))
+            (try (throw (object (someName 41)))
+              (catch (object some-name) (console:log someName some-name)))
+            (try (throw (object (:someName 42)))
+              (catch (object (:someName item)) (console:log item)))
+            (try (throw (object ("someName" 43)))
+              (catch (object ("someName" item)) (console:log item)))
+            (try (throw (object (someName 44)))
+              (catch (object (someName (default item 8))) (console:log item)))
+            (try (throw (object (outer (object (someName 55)))))
+              (catch (object (:outer (default (object some-name) (object (someName 7)))))
+                (console:log someName some-name)))
+            (= globalThis.someName 100)
+            (try (throw (object (:outer (object (:someName 8)))))
+              (catch (object (:outer (object (:someName some-name))))
+                (console:log someName some-name)))
+            (try (throw (object (_ 45)))
+              (catch (object (_ privateStorage)) (console:log privateStorage)))
+            (try (throw (array 1 46))
+              (catch (array _ item) (console:log item)))
+            "#;
+        let mut forms = crate::reader::read(source).expect("role fixture parses");
+        let plan = NamePlan::build(&forms).expect("roles match writer");
+        plan.rewrite(&mut forms);
+        let js = crate::codegen::emit_module_js(&forms).expect("real writer emits fixture");
+        let output = execute_js(&js);
+        assert!(
+            output.status.success(),
+            "{}",
+            String::from_utf8_lossy(&output.stderr)
+        );
+        assert_eq!(
+            stdout(&output),
+            "foreign hello Lykn\nforeign Hello, Lykn!\nLykn\n/abc/g\nobject\nforeign 41\n42\n43\n44\nforeign 55\n100 8\n45\n46\n",
+            "emitted JS: {js}"
+        );
+    }
+
+    #[test]
+    fn serialized_legacy_catch_pairs_survive_public_kernel_consumer() {
+        let output = execute_public_kernel_json(
+            "(try (throw (object (someName 41))) (catch (object (someName item)) (console:log item)))",
+        );
+        assert!(
+            output.status.success(),
+            "{}",
+            String::from_utf8_lossy(&output.stderr)
+        );
+        assert_eq!(output.stdout, b"41\n");
         assert!(output.stderr.is_empty());
     }
 

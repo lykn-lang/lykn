@@ -273,6 +273,39 @@ fn actual_lyk_policy_and_test_preflight_use_exact_source_root_names() {
         assert!(stderr.contains("protected slot Reflect.apply"), "{stderr}");
     }
 
+    // The native source policy must reject the exact free protected root even
+    // though a differently spelled local has the same physical JS key. The
+    // public test preflight below intentionally exercises its separate kernel
+    // policy and runtime path on this identical fixture.
+    let native_checked = output(cli().current_dir(root()).arg("check").arg(&foreign));
+    let native_check_stderr = String::from_utf8_lossy(&native_checked.stderr);
+    assert!(
+        !native_checked.status.success(),
+        "native check accepted the protected free root"
+    );
+    assert!(
+        native_check_stderr.contains("protected slot Reflect.apply"),
+        "{native_check_stderr}"
+    );
+    let foreign_js = temp.path().join("foreign-native.mjs");
+    let native_compiled = output(
+        cli()
+            .current_dir(root())
+            .arg("compile")
+            .arg(&foreign)
+            .arg("-o")
+            .arg(&foreign_js),
+    );
+    let native_compile_stderr = String::from_utf8_lossy(&native_compiled.stderr);
+    assert!(
+        !native_compiled.status.success(),
+        "native compile accepted the protected free root"
+    );
+    assert!(
+        native_compile_stderr.contains("protected slot Reflect.apply"),
+        "{native_compile_stderr}"
+    );
+
     for (label, conditional) in [("bare-if", "if"), ("escaped-if", "kernel:if")] {
         let file = temp.path().join(format!("{label}.lyk"));
         fs::write(
@@ -349,7 +382,9 @@ fn actual_lyk_policy_and_test_preflight_use_exact_source_root_names() {
         String::from_utf8_lossy(&replay.stderr)
     );
     assert!(
-        String::from_utf8_lossy(&replay.stdout).contains("9"),
+        String::from_utf8_lossy(&replay.stdout)
+            .lines()
+            .any(|line| line.trim() == "9"),
         "normal object-backed JS test did not observe the assigned local property: {}",
         String::from_utf8_lossy(&replay.stdout)
     );
