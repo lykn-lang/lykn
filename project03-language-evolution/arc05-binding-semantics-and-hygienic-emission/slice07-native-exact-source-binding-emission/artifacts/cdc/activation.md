@@ -80,3 +80,47 @@ whose output files were retained untouched.
 Root preserved all 14 Source inputs byte-for-byte in
 [held-activation-fixtures](held-activation-fixtures/). The original isolated
 run directory contains the generated modules and process streams.
+
+### Root follow-through on the same held pin
+
+The copied held CLI also compiles an ordinary bare kernel export with
+the following provider.
+
+```lykn
+(set-symbol! globalThis "someName" 99)
+(bind some-name 41)
+(kernel:export some-name)
+(console:log someName)
+```
+
+A separate Source consumer imports `someName` from `./bare.mjs` and
+prints it. Provider and consumer compilation succeed. The writer emits
+`export { someName__lyknName0 };` and the consumer exits 1 with a
+missing `someName` export. The expected stdout is `99\n41\n`.
+The unmodified held compiler and ordinary offline Deno flags were used
+in `/private/tmp/lykn-s07-bare-export.xoaPZ0KU`. This is a root
+confirmation of a sibling stable-export role in correction03.
+
+The same isolated binary also accepted this protected-host scope
+negative in both `check` and `compile --strip-assertions`.
+
+```lykn
+(func probe :args () :returns :number
+  :pre (do (kernel:function local () (kernel:var Reflect 0))
+           (set! Reflect:apply 9)
+           true)
+  :body 1)
+(console:log (probe))
+```
+
+The nested function's var erroneously contributes a local root to the
+outer contract. The stripped output contains only the function's return
+and console call. A correct pre-strip check diagnoses the outer
+reference as a write to the protected root. Root ran only compile and
+check for this fixture in `/private/tmp/lykn-s07-escaped-scope.ld18Qp6A`.
+
+The held compiler also accepts the static computed target
+`:pre (do (kernel:= (kernel:get Reflect "apply") 9) true)` in
+`check` and stripped compile. The escaped get head denotes the same
+statically known path in the native Source projection. Root declared
+that opposite control for the same structural role correction.
