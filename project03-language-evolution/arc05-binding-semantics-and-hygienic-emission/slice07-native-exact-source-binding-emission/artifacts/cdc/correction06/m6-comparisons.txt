@@ -1,0 +1,16 @@
+File | Canonical = embedded | Canonical = materialized | Bytes
+binding.js | true | true | 35636
+classifier.js | true | true | 58364
+compiler-private-atoms.js | true | true | 1541
+compiler.js | true | true | 74629
+expander-core.js | true | true | 99445
+function-clauses.js | true | true | 1890
+host-invocation-kernel.js | true | true | 3747
+host-invocation.js | true | true | 8780
+identifier.js | true | true | 9489
+lexical-regions.js | true | true | 8064
+protected-host.js | true | true | 22819
+reserved-words.js | true | true | 1445
+surface-helpers.js | true | true | 27004
+surface-type-context.js | true | true | 423
+surface.js | true | true | 12158

@@ -79,6 +79,12 @@ independent review and retrospective.
 
 ## Assignment history
 
+- 2026-11-20. Correction06 `698a6ece` independently passes
+  the three archived spread/rest pairs and the canonical full gate,
+  materialized strict child, citations and size. NI-01–06 are done.
+  NI-07 and BS-07 await closing-metadata review. See
+  [verification](cdc-verification.md) and [retrospective](cdc-retrospective.md).
+
 - 2026-11-20. The operator authorized one extra correction to the
   held catch `spread` role. Issue [correction06](cc-prompt-iteration06.md)
   from `c6baa989`. The explicit binding, executable default and

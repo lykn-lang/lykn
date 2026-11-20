@@ -1,5 +1,10 @@
 # Binding semantics and hygienic emission ledger
 
+2026-11-20. S07 independently passes source and runtime at `698a6ece`.
+BS-07 awaits closing-metadata review. NI-01–06 are done and the
+[independent record](slice07-native-exact-source-binding-emission/cdc-verification.md)
+contains the held and final bindings evidence.
+
 2026-11-20. BS-07 remains open at held candidate `c6baa989`.
 The [independent replay](slice07-native-exact-source-binding-emission/artifacts/cdc/correction05.md)
 confirms a canonical array catch spread capture after five formal

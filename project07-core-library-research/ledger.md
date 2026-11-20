@@ -1,5 +1,11 @@
 # Project07 ledger
 
+2026-11-20. The native compiler binding prerequisite has independent
+source and runtime evidence at `698a6ece`. Public Source parity,
+qualified ADT composition, decoder re-pin, JSON/YAML research, guides,
+book and human review retain their existing Project07 obligations.
+[S07 verification](../project03-language-evolution/arc05-binding-semantics-and-hygienic-emission/slice07-native-exact-source-binding-emission/cdc-verification.md).
+
 Final2026-11-14: S10 all six TK/BS-10 independently accepted at a170 including
 separate root-metadata PASS; all Project07 rows/owners and release82 unchanged.
 Earlier pending records are history, no research/library trial resumes.

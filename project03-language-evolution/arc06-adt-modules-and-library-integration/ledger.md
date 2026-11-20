@@ -1,5 +1,13 @@
 # ADT modules and library integration ledger
 
+2026-11-20. LI-04 receives the exact S07 source range
+`a170be58..698a6ece` for the native complete-unit binding planner,
+generated JS names, protected interop, CLI diagnostics and preflight,
+stable interface names and public kernel-JSON consumption. Audit the
+applicable guides and book destinations in LI-04. LI-04 and LI-05
+retain their open criteria and existing owners.
+[S07 verification](../arc05-binding-semantics-and-hygienic-emission/slice07-native-exact-source-binding-emission/cdc-verification.md).
+
 Final2026-11-14: S10 separate TK-06 metadata PASS completes all six TK/BS-10
 at a170 and verifies this exact-range routing. All LI/QA/LC/later owners remain
 open; source a170/release82 distinct, earlier pending records historical.

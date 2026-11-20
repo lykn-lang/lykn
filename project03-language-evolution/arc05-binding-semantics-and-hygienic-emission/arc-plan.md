@@ -12,6 +12,12 @@ related: [arc04-qualified-adts, arc06-adt-modules-and-library-integration]
 
 ## Authority and outcome
 
+2026-11-20. S07 source and runtime independently pass at
+`698a6ece`, including the catch spread/rest contrasts and all
+delivery gates. NI-01–06 are done. NI-07 and BS-07 await root
+closing-metadata review. S08 and BS-09 retain their own scope.
+[S07 verification](slice07-native-exact-source-binding-emission/cdc-verification.md).
+
 2026-11-20. S07 is held at `c6baa989` after its fifth
 formal pass. The canonical CC and materialized gates passed.
 Independent replay still finds exact capture through the
