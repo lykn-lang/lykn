@@ -1,0 +1,2 @@
+(import "./export-index.mjs" (someName otherName))
+(console:log someName otherName)

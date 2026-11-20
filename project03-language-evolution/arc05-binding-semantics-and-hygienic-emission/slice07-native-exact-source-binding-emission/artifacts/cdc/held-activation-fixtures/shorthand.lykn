@@ -1,0 +1,4 @@
+(set-symbol! globalThis "someName" 99)
+(bind some-name 41)
+(bind record (kernel:object some-name))
+(console:log someName (get record "someName") (JSON:stringify record))

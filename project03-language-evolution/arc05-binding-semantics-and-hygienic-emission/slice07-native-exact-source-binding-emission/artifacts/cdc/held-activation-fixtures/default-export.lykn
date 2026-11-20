@@ -1,0 +1,3 @@
+(bind some-name 41)
+(kernel:export default (kernel:function someName () (return some-name)))
+(console:log (someName))

@@ -1,0 +1,4 @@
+(func probe :args () :returns :number
+  :pre (do (kernel:function local (Reflect) (set! Reflect:apply 9)) true)
+  :body 1)
+(console:log (probe))

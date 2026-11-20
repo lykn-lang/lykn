@@ -1,0 +1,3 @@
+(import "./provider.mjs" (some-name))
+(set-symbol! globalThis "someName" 99)
+(console:log someName some-name)

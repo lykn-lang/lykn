@@ -71,3 +71,89 @@ The generated JavaScript uses `return void 0;`, and Deno prints
 lookup. In the unshadowed control the generated fallback keeps its
 ordinary spelling. The independent native CLI and serialized consumer
 checks still await the immutable candidate.
+
+CC ran native `.lyk` compile and check on
+`(const Reflect! 1) (kernel:= Reflect:apply 9)`. Both reject the
+write to the free protected `Reflect.apply` slot. The paired
+`(const Reflect 1)` input passes both entrypoints. A first
+attempt to reach JS-backed `lykn test` discovered zero tests
+because the file name missed the test convention. With
+`foreign_test.lyk` the launcher reached its stale-binary guard.
+Selecting the current `LYKN_BIN` then reached actual preflight,
+which rejected the protected write and reported the DD-58 kernel-only
+validation failure. The integration test now selects
+`CARGO_BIN_EXE_lykn` to exercise the intended binary.
+
+The earlier lower-level probe used prefixed `kernel:const` and
+`(kernel:= (kernel:get Reflect "apply") 9)`. It returned `Ok`,
+and does not establish the behavior of the valid kernel fixture.
+The corrected classifier-level input uses bare `const` with
+`(kernel:set! Reflect:apply 9)` and distinguishes the free and
+bound roots as intended. CC continues to own live source and build.
+
+The durable test-runner assertion now uses `lykn test --compile-only`
+and a test-owned output directory. It reaches the same kernel-only
+classification preflight as the normal test command. The same focused
+test run also passed the native bare and escaped one-operand `if`
+controls and a raw `.lyk` callable witness.
+
+The first export witnesses exercised an unchanged inline declaration
+and a renamed local with an explicit public alias. The stronger test
+forced the exported binding itself to move and found an ABI mismatch:
+Source lowered an exported binding to a declaration followed by
+`(export (names some-name))`. The draft renamed the local and its
+public shorthand, while the declaration file still used `someName`.
+CC is repairing the shorthand export and checking actual post-import
+updates. The early inline and alias witnesses do not settle that check.
+
+CC reports the strengthened test now compiles both modules, checks the
+original JavaScript and declaration-file export name, and observes the
+same exported cell change from `41` to `42` through the importer.
+
+The actual `--kernel-json` public-writer consumer is still red in the
+next checkpoint. It prints `[1,2]\n[ 40 ] 41\n` instead of
+`[1,2]\n41 41\n`. The genuine early array form works and the bare
+callback alias still invokes the function. The bound `array` call is
+redispatched as array construction after serialization discards its
+private resolution tag. The plain-kernel spelling repair is in progress.
+
+## Candidate handoff
+
+Luna 6 High pinned `62229a8c85aaff332dd7249ebf995747f2976082`,
+tree `cd8cc2da37e4b01d36218e9e1e301c0db789fd05`. Parent
+`44b158c9`. The checkout was clean on `codex/qualified-adt-core`
+at transfer. The seven paths are the existing CLI
+`generated_name_hygiene.rs` test, and `ast/sexpr.rs`,
+`classifier/mod.rs`, `emitter/forms.rs`, `emitter/mod.rs`,
+`emitter/runtime_names.rs`, and `protected_host.rs` in the language
+crate. The actual message contains both co-author lines with an
+intervening blank. `git interpret-trailers --parse` sees only
+the final Billo line. Preserve the observed commit unchanged.
+
+The final CC focused suites passed planner 17/17, emitter 7/7,
+protected-host unit 18/18, CLI generated-name 11/11, and CLI
+protected-host 4/4. Formatting and diff checks returned zero.
+The standalone transport fixture now passes through native
+`--kernel-json` and the actual public writer with
+`[1,2]\n41 41\n`. It retains the genuine array form, callback alias
+and local array and lambda calls. The repair prefers a same-physical
+inert spelling when it can retain the JavaScript name. A first
+opaque-plus-callable fixture accidentally used the callable
+`array` again as the output constructor and recursed. The corrected
+control exercises an opaque index and return values `41` and `40`.
+The strengthened forced-rename test observed the exported cell via
+an importer and checked the original name in the declaration file.
+
+The canonical `make check` passed dependency and cited-path checks
+(64 documents and 601 historical citations) and built the release
+binary. It stopped in Clippy on five needless range loops in
+`runtime_names.rs` at 583, 715, 808, 929 and 942, a let-and-return
+at 2316–2329, and a single-element loop at 2539. A separate
+`make test` was interrupted at root's request to enable independent
+defect reproduction. It returned 130 after the 99 CLI library tests
+passed, while CLI main tests were beginning. Both logs are failed or
+incomplete for aggregate acceptance. Full corpus, docs, materialized
+consumer and size proof remain pending.
+
+All seven NI rows remain open. The independent review records the
+defects that block acceptance on this pin.

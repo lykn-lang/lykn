@@ -1,0 +1,5 @@
+(kernel:let someName 99)
+(kernel:export (kernel:const some-name 41))
+(kernel:let otherName 99)
+(bind other-name 17)
+(kernel:export (names other-name))

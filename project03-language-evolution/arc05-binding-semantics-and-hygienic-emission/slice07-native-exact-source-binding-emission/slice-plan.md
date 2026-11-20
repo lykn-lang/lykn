@@ -79,6 +79,15 @@ independent review and retrospective.
 
 ## Assignment history
 
+- 2026-11-19. Activation candidate `62229a8c` passed 57 focused
+  tests. The canonical gate stopped at seven Clippy findings, and
+  independent review reproduced remaining writer-role and scope
+  failures. The source tree is clean at the held candidate. The third
+  formal pass is `cc-prompt-iteration03.md`. It consolidates the
+  independently reviewed corrections and the aggregate gate. All NI
+  rows remain open. See the [CC activation report](artifacts/cc/activation.md)
+  and [independent activation report](artifacts/cdc/activation.md).
+
 - 2026-11-19. CC correction `44b158c9` passed the focused and exclusion
   checks, independently reproduced by Sol. The review found one remaining
   cardinality error introduced by the root prompt. A one-operand if reads

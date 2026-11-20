@@ -1,0 +1,5 @@
+(bind index-name 41)
+(kernel:function probe ()
+  (for (kernel:var indexName 0) false 0)
+  (return index-name))
+(console:log (probe))
