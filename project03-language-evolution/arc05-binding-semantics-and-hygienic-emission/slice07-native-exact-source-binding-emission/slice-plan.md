@@ -79,6 +79,15 @@ independent review and retrospective.
 
 ## Assignment history
 
+- 2026-11-20. Correction03 `6842de1f` covered the earlier
+  runtime reproducers and passed the scoped checks. A cold Deno
+  child stopped the full gate until a warm-cache targeted replay.
+  Independent execution still found exact interop, loop, module
+  and protected-loop defects. The fourth formal pass is
+  `cc-prompt-iteration04.md`. All NI rows remain open. See
+  [CC evidence](artifacts/cc/correction03.md) and
+  [independent reproduction](artifacts/cdc/correction03.md).
+
 - 2026-11-19. Activation candidate `62229a8c` passed 57 focused
   tests. The canonical gate stopped at seven Clippy findings, and
   independent review reproduced remaining writer-role and scope

@@ -1,0 +1,5 @@
+(set-symbol! globalThis "someName" 1)
+(bind box (array 41 7))
+(bind indices (array 0 1))
+(func probe :args (:number some-name) :body (array someName box[indices[some-name]]))
+(console:log (JSON:stringify (probe 0)))

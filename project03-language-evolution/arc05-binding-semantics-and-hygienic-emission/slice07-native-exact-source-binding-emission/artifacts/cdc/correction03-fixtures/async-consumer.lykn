@@ -1,0 +1,2 @@
+(import "./async-inline.mjs" (someName))
+(console:log (await (someName)))

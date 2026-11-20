@@ -1,0 +1,2 @@
+(kernel:let someName 99)
+(kernel:export (async (kernel:function some-name () (return 41))))

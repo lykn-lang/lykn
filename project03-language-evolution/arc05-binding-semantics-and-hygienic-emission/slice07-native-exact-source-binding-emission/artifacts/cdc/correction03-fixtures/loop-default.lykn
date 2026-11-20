@@ -1,0 +1,3 @@
+(set-symbol! globalThis "someName" 99)
+(bind some-name 41)
+(for-of (array (default item some-name)) (array (array)) (console:log item someName))

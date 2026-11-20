@@ -1,0 +1,3 @@
+(set-symbol! globalThis "someName" 41)
+(kernel:export default (class some-name))
+(console:log (typeof someName) (typeof some-name))

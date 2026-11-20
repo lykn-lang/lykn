@@ -1,0 +1,6 @@
+(set-symbol! globalThis "flagBANG" 1)
+(bind box (array 41 7))
+(bind target (obj :child (array (fn () 41) (fn () 7))))
+(func probe :args (:number flag!) :body
+  (array box[flag!] (some-> target :child[flag!]) (some-> target (:child[flag!]))))
+(console:log (JSON:stringify (probe 0)))

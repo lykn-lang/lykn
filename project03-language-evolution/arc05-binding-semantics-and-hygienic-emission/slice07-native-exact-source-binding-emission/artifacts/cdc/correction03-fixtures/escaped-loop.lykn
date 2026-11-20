@@ -1,0 +1,3 @@
+(kernel:for-of Reflect (array (obj :apply 0))
+  (set! Reflect:apply 9)
+  (console:log Reflect:apply))

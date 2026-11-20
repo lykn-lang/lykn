@@ -1,0 +1,5 @@
+(set-symbol! globalThis "indexName" 41)
+(kernel:function probe ()
+  (for (kernel:var indexName 0))
+  (return (array indexName index-name)))
+(console:log (JSON:stringify (probe)))
