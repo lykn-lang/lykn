@@ -982,11 +982,13 @@ fn compile_lykn_test_files(files: &[PathBuf], out_dir: Option<&Path>) -> Vec<Pat
             process::exit(1);
         }
 
-        // DD-58 classifier validation for test files:
+        // DD-58 syntax preflight for test files:
         // - .lykn files: strict-mode (M19-4) — rejects kernel-only forms
         //   without kernel: prefix
         // - .lyk files: kernel-only mode (M20-3) — rejects surface forms
-        //   at the top level
+        //   at the top level. The public JS compiler owns its source-name
+        //   policy, so this per-expression preflight does not select native
+        //   whole-unit host lookup.
         if let Ok(source) = std::fs::read_to_string(lykn_path)
             && let Ok(forms) = lykn_lang::reader::read(&source)
         {
@@ -997,11 +999,18 @@ fn compile_lykn_test_files(files: &[PathBuf], out_dir: Option<&Path>) -> Vec<Pat
                 lykn_lang::expander::expand(forms, Some(lykn_path.as_path()), imports.as_ref())
             {
                 let is_lyk = lykn_path.extension().is_some_and(|e| e == "lyk");
-                let opts = lykn_lang::classifier::ClassifierOptions {
-                    strict: !is_lyk,
-                    kernel_only: is_lyk,
-                };
-                if let Err(diags) = lykn_lang::classifier::classify_with_options(&expanded, opts) {
+                let diags = expanded
+                    .iter()
+                    .filter_map(|form| {
+                        let result = if is_lyk {
+                            lykn_lang::classifier::classify_expr_kernel_only(form)
+                        } else {
+                            lykn_lang::classifier::classify_expr_strict(form)
+                        };
+                        result.err()
+                    })
+                    .collect::<Vec<_>>();
+                if !diags.is_empty() {
                     for d in &diags {
                         eprintln!("{d}");
                     }

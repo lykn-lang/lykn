@@ -299,19 +299,45 @@ fn actual_lyk_policy_and_test_preflight_use_exact_source_root_names() {
     let preflight = output(
         cli()
             .current_dir(root())
+            .env("LYKN_BIN", root().join("target/release/lykn"))
             .arg("test")
             .arg("--compile-only")
             .arg("--out-dir")
             .arg(temp.path().join("test-output"))
-            .arg(&foreign),
+            .arg(
+                foreign
+                    .strip_prefix(root())
+                    .expect("test fixture under root"),
+            ),
     );
     let stderr = String::from_utf8_lossy(&preflight.stderr);
     assert!(
-        !preflight.status.success(),
-        "test preflight accepted: {stderr}"
+        preflight.status.success(),
+        "JS-backed syntax preflight rejected public-policy fixture: {stderr}"
     );
-    assert!(stderr.contains("protected slot Reflect.apply"), "{stderr}");
-    assert!(stderr.contains("DD-58 kernel-only validation"), "{stderr}");
+    let compiled_test = temp
+        .path()
+        .join("test-output")
+        .join(foreign.strip_prefix(root()).unwrap())
+        .with_extension("js");
+    assert!(
+        compiled_test.exists(),
+        "missing {}",
+        compiled_test.display()
+    );
+    let replay = output(
+        cli()
+            .current_dir(root())
+            .arg("test")
+            .arg("--out-dir")
+            .arg(temp.path().join("test-output"))
+            .arg(foreign.strip_prefix(root()).unwrap()),
+    );
+    assert!(
+        replay.status.success(),
+        "normal JS-backed test replay after fresh compile: {}",
+        String::from_utf8_lossy(&replay.stderr)
+    );
 
     let plain_kernel = temp.path().join("plain_kernel.lyk");
     fs::write(
@@ -778,4 +804,271 @@ fn kernel_form_binding_can_keep_physical_name_observed_by_opaque_member() {
     );
     assert_eq!(consumed.stdout, b"41\n40\n");
     assert!(consumed.stderr.is_empty());
+}
+
+#[test]
+fn cdc_held_scope_fixtures_execute_writer_lifetimes() {
+    let for_var = TempDir::new().expect("for-var fixture");
+    let (for_var_js, _) = compile_fixture(
+        &for_var,
+        "(bind index-name 41)\n(kernel:function probe ()\n  (for (kernel:var indexName 0) false 0)\n  (return index-name))\n(console:log (probe))\n",
+        "for-var",
+    );
+    assert_eq!(run_generated(&for_var_js).stdout, b"41\n");
+
+    let catch_var = TempDir::new().expect("catch-var fixture");
+    let (catch_var_js, _) = compile_fixture(
+        &catch_var,
+        "(bind item-name 41)\n(kernel:function probe ()\n  (try (throw 7)\n    (catch itemName\n      (kernel:var itemName 2)\n      (console:log itemName item-name)))\n  (console:log (typeof itemName)))\n(probe)\n",
+        "catch-var",
+    );
+    assert_eq!(run_generated(&catch_var_js).stdout, b"2 41\nundefined\n");
+
+    let catch_pattern = TempDir::new().expect("catch destructure fixture");
+    let (catch_pattern_js, _) = compile_fixture(
+        &catch_pattern,
+        "(bind item-name 41)\n(kernel:function probe ()\n  (try (throw (object (:itemName 2)))\n    (catch (object itemName)\n      (console:log itemName item-name))))\n(probe)\n",
+        "catch-pattern",
+    );
+    let catch_pattern_runtime = run_generated(&catch_pattern_js);
+    assert!(
+        catch_pattern_runtime.status.success(),
+        "{}",
+        String::from_utf8_lossy(&catch_pattern_runtime.stderr)
+    );
+    assert_eq!(catch_pattern_runtime.stdout, b"2 41\n");
+
+    let label_var = TempDir::new().expect("label var fixture");
+    let (label_var_js, _) = compile_fixture(
+        &label_var,
+        "(bind item-name 41)\n(kernel:function probe ()\n  (label scope (kernel:var itemName 2))\n  (return item-name))\n(console:log (probe))\n",
+        "label-var",
+    );
+    assert_eq!(run_generated(&label_var_js).stdout, b"41\n");
+
+    let default_export = TempDir::new().expect("default export fixture");
+    let (default_export_js, _) = compile_fixture(
+        &default_export,
+        "(bind some-name 41)\n(kernel:export default (kernel:function someName () (return some-name)))\n(console:log (someName))\n",
+        "default-export",
+    );
+    assert_eq!(run_generated(&default_export_js).stdout, b"41\n");
+}
+
+#[test]
+fn cdc_held_member_and_shorthand_fixtures_keep_exact_roles() {
+    let plain = TempDir::new().expect("plain index fixture");
+    let (plain_js, _) = compile_fixture(
+        &plain,
+        "(bind box (array 41 7))\n(set-symbol! globalThis \"someName\" 1)\n(func probe :args (:number some-name) :body (array someName box[some-name]))\n(console:log (JSON:stringify (probe 0)))\n",
+        "plain-index",
+    );
+    assert_eq!(run_generated(&plain_js).stdout, b"[1,41]\n");
+
+    let keyword = TempDir::new().expect("keyword index fixture");
+    let (keyword_js, _) = compile_fixture(
+        &keyword,
+        "(set-symbol! globalThis \"someName\" 1)\n(bind target (obj :child (array (fn () 41) (fn () 7))))\n(func probe :args (:number some-name) :body (array someName (some-> target :child[some-name]) (some-> target (:child[some-name]))))\n(console:log (JSON:stringify (probe 0)))\n",
+        "keyword-index",
+    );
+    assert_eq!(run_generated(&keyword_js).stdout, b"[1,41,41]\n");
+
+    let shorthand = TempDir::new().expect("object shorthand fixture");
+    let (shorthand_js, _) = compile_fixture(
+        &shorthand,
+        "(set-symbol! globalThis \"someName\" 99)\n(bind some-name 41)\n(bind record (kernel:object some-name))\n(console:log someName (get record \"someName\") (JSON:stringify record))\n",
+        "shorthand",
+    );
+    assert_eq!(
+        run_generated(&shorthand_js).stdout,
+        b"99 41 {\"someName\":41}\n"
+    );
+}
+
+#[test]
+fn cdc_held_module_shorthand_and_multiple_exports_keep_public_keys() {
+    let import = TempDir::new().expect("import shorthand fixture");
+    compile_fixture(&import, "(export (bind some-name 41))\n", "provider");
+    let (importer_js, _) = compile_fixture(
+        &import,
+        "(import \"./provider.mjs\" (some-name))\n(set-symbol! globalThis \"someName\" 99)\n(console:log someName some-name)\n",
+        "import-shorthand",
+    );
+    assert_eq!(run_generated(&importer_js).stdout, b"99 41\n");
+
+    let export = TempDir::new().expect("multiple export fixture");
+    compile_fixture(
+        &export,
+        "(kernel:let someName 99)\n(kernel:export (kernel:const some-name 41))\n(kernel:let otherName 99)\n(bind other-name 17)\n(kernel:export (names other-name))\n",
+        "export-index-raw",
+    );
+    let (consumer_js, _) = compile_fixture(
+        &export,
+        "(import \"./export-index-raw.mjs\" (someName otherName))\n(console:log someName otherName)\n",
+        "export-index-raw-consumer",
+    );
+    assert_eq!(run_generated(&consumer_js).stdout, b"41 17\n");
+
+    let bare_export = TempDir::new().expect("bare export fixture");
+    compile_fixture(
+        &bare_export,
+        "(bind some-name 41)\n(func untouched :args () :body someName)\n(kernel:export some-name)\n",
+        "bare-export",
+    );
+    let (consumer_js, _) = compile_fixture(
+        &bare_export,
+        "(import \"./bare-export.mjs\" (someName))\n(console:log someName)\n",
+        "bare-export-consumer",
+    );
+    assert_eq!(run_generated(&consumer_js).stdout, b"41\n");
+}
+
+#[test]
+fn cdc_held_escaped_host_scope_is_checked_before_stripping() {
+    let temp = TempDir::new().expect("escaped protected-host fixture");
+    let source = temp.path().join("escaped-host-pre.lykn");
+    fs::write(
+        &source,
+        "(func probe :args () :returns :number\n  :pre (do (kernel:function local (Reflect) (set! Reflect:apply 9)) true)\n  :body 1)\n(console:log (probe))\n",
+    )
+    .expect("write escaped host fixture");
+    let checked = output(cli().current_dir(temp.path()).arg("check").arg(&source));
+    assert!(
+        checked.status.success(),
+        "native exact-bound check: {}",
+        String::from_utf8_lossy(&checked.stderr)
+    );
+    let js = temp.path().join("escaped-host-pre.mjs");
+    let compiled = output(
+        cli()
+            .current_dir(temp.path())
+            .arg("compile")
+            .arg(&source)
+            .arg("--strip-assertions")
+            .arg("-o")
+            .arg(&js),
+    );
+    assert!(
+        compiled.status.success(),
+        "stripped compile: {}",
+        String::from_utf8_lossy(&compiled.stderr)
+    );
+    assert_eq!(run_generated(&js).stdout, b"1\n");
+
+    let escaped_var = temp.path().join("escaped-var-local.lykn");
+    fs::write(
+        &escaped_var,
+        "(func probe :args () :returns :number :pre (do (kernel:function local () (kernel:var Reflect 0) (set! Reflect:apply 9)) true) :body 1)\n(console:log (probe))\n",
+    )
+    .expect("write escaped local var fixture");
+    let checked = output(
+        cli()
+            .current_dir(temp.path())
+            .arg("check")
+            .arg(&escaped_var),
+    );
+    assert!(
+        checked.status.success(),
+        "escaped function-local var check: {}",
+        String::from_utf8_lossy(&checked.stderr)
+    );
+    let js = temp.path().join("escaped-var-local.mjs");
+    let compiled = output(
+        cli()
+            .current_dir(temp.path())
+            .arg("compile")
+            .arg(&escaped_var)
+            .arg("--strip-assertions")
+            .arg("-o")
+            .arg(&js),
+    );
+    assert!(
+        compiled.status.success(),
+        "escaped function-local var stripped compile: {}",
+        String::from_utf8_lossy(&compiled.stderr)
+    );
+    assert_eq!(run_generated(&js).stdout, b"1\n");
+
+    let negative = temp.path().join("escaped-host-negative.lykn");
+    fs::write(
+        &negative,
+        "(do (kernel:function local () (kernel:var Reflect 0)) (set! Reflect:apply 9) true)\n",
+    )
+    .expect("write out-of-scope escaped var fixture");
+    let checked = output(cli().current_dir(temp.path()).arg("check").arg(&negative));
+    assert!(
+        !checked.status.success(),
+        "nested escaped function var incorrectly hid free protected write"
+    );
+    assert!(
+        String::from_utf8_lossy(&checked.stderr).contains("protected slot Reflect.apply"),
+        "{}",
+        String::from_utf8_lossy(&checked.stderr)
+    );
+
+    let escaped_get = temp.path().join("escaped-get-target.lykn");
+    fs::write(
+        &escaped_get,
+        "(func probe :args () :pre (do (kernel:= (kernel:get Reflect \"apply\") 9) true) :body 1)\n",
+    )
+    .expect("write escaped static protected target fixture");
+    for command in ["check", "compile"] {
+        let mut invoke = cli();
+        invoke
+            .current_dir(temp.path())
+            .arg(command)
+            .arg(&escaped_get);
+        if command == "compile" {
+            invoke
+                .arg("--strip-assertions")
+                .arg("-o")
+                .arg(temp.path().join("escaped-get-target.mjs"));
+        }
+        let rejected = output(&mut invoke);
+        assert!(
+            !rejected.status.success(),
+            "{command} accepted escaped static protected target"
+        );
+        assert!(
+            String::from_utf8_lossy(&rejected.stderr).contains("protected slot Reflect.apply"),
+            "{}",
+            String::from_utf8_lossy(&rejected.stderr)
+        );
+    }
+}
+
+#[test]
+fn cdc_held_opaque_scans_actual_emitted_operand_names() {
+    let permitted = TempDir::new().expect("opaque emitted operand fixture");
+    let (js, _) = compile_fixture(
+        &permitted,
+        "(bind box (array 41 7))\n(set-symbol! globalThis \"someName\" 1)\n(set-symbol! globalThis \"firstPLUSSomeName\" 0)\n(func probe :args (:number some-name) :body (array someName box[first+someName]))\n(console:log (JSON:stringify (probe 0)))\n",
+        "opaque-emitted-name",
+    );
+    assert_eq!(run_generated(&js).stdout, b"[1,41]\n");
+
+    let ambiguous = TempDir::new().expect("opaque multi-name fixture");
+    let source = ambiguous.path().join("opaque-multiple.lykn");
+    fs::write(
+        &source,
+        "(bind box (array 41 7))\n(set-symbol! globalThis \"someName\" 1)\n(func probe :args (:number some-name) :body (array someName box[0|someName]))\n(console:log (probe 0))\n",
+    )
+    .expect("write multiple-position opaque fixture");
+    let checked = output(
+        cli()
+            .current_dir(ambiguous.path())
+            .arg("compile")
+            .arg(&source)
+            .arg("-o")
+            .arg(ambiguous.path().join("opaque-multiple.mjs")),
+    );
+    assert!(
+        !checked.status.success(),
+        "multi-position opaque access was admitted despite required binding rename"
+    );
+    assert!(
+        String::from_utf8_lossy(&checked.stderr).contains("opaque"),
+        "{}",
+        String::from_utf8_lossy(&checked.stderr)
+    );
 }

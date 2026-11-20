@@ -270,8 +270,9 @@ fn collect_var_hoists_mode(forms: &[SExpr], names: &mut HashSet<String>, raw_ker
         if matches!(head, "quote" | "quasiquote" | "syntax-quote") {
             continue;
         }
+        let structural_head = head.strip_prefix("kernel:").unwrap_or(head);
         if matches!(
-            head,
+            structural_head,
             "fn" | "lambda"
                 | "genfn"
                 | "func"
@@ -284,7 +285,7 @@ fn collect_var_hoists_mode(forms: &[SExpr], names: &mut HashSet<String>, raw_ker
         ) {
             continue;
         }
-        if head == "object" {
+        if structural_head == "object" {
             for child in args {
                 for expr in object_executable_children(child) {
                     collect_var_hoists_mode(std::slice::from_ref(expr), names, raw_kernel);
@@ -501,7 +502,13 @@ impl Walker {
         let Some(values) = expr.as_list() else {
             return RootProof::Unknown;
         };
-        if values.first().and_then(SExpr::as_form_head) == Some("get") && values.len() == 3 {
+        if values
+            .first()
+            .and_then(SExpr::as_form_head)
+            .map(|head| head.strip_prefix("kernel:").unwrap_or(head))
+            == Some("get")
+            && values.len() == 3
+        {
             let RootProof::GlobalKnown(mut path) = self.path(&values[1]) else {
                 return self.path(&values[1]);
             };
@@ -686,12 +693,13 @@ impl Walker {
 
     fn visit(&mut self, expr: &SExpr, dialect: InputDialect) {
         let Some(values) = expr.as_list() else { return };
-        let Some(head) = values.first().and_then(SExpr::as_form_head) else {
+        let Some(raw_head) = values.first().and_then(SExpr::as_form_head) else {
             for child in values {
                 self.visit(child, dialect);
             }
             return;
         };
+        let head = raw_head.strip_prefix("kernel:").unwrap_or(raw_head);
         let args = &values[1..];
         if matches!(head, "quote" | "quasiquote" | "syntax-quote") {
             return;
@@ -725,6 +733,7 @@ impl Walker {
             return;
         }
         if dialect == InputDialect::Surface
+            && raw_head == head
             && matches!(head, "func" | "genfunc" | "fn" | "lambda" | "genfn")
         {
             match crate::classifier::classify_expr(expr) {
@@ -1019,11 +1028,11 @@ impl Walker {
             self.scopes.pop();
             return;
         }
-        let explicit_dialect = head
+        let explicit_dialect = raw_head
             .strip_prefix("kernel:")
             .map(|_| InputDialect::Kernel)
             .unwrap_or(dialect);
-        let op = head.strip_prefix("kernel:").unwrap_or(head);
+        let op = head;
         match op {
             "set!" | "assign" | "++" | "--" | "+=" | "-=" | "*=" | "/=" | "%=" | "**=" | "<<="
             | ">>=" | ">>>=" | "&=" | "|=" | "^=" | "&&=" | "||=" | "??=" => {

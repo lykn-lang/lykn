@@ -1013,7 +1013,7 @@ fn emit_try(w: &mut JsWriter, args: &[SExpr]) -> Result<(), LyknError> {
         w.write(" catch");
         if let Some(binding) = catch_args.first() {
             w.write(" (");
-            emit_expr(w, binding, 0)?;
+            emit_pattern(w, binding)?;
             w.write(")");
         }
         w.write(" ");
@@ -1068,9 +1068,20 @@ fn emit_ternary(w: &mut JsWriter, args: &[SExpr], parent_prec: u8) -> Result<(),
 fn emit_assignment(w: &mut JsWriter, args: &[SExpr]) -> Result<(), LyknError> {
     // (= left right)
     if args.len() >= 2 {
+        let object_pattern = args[0]
+            .as_list()
+            .and_then(|values| values.first())
+            .and_then(SExpr::as_atom)
+            == Some("object");
+        if object_pattern {
+            w.write("(");
+        }
         emit_pattern(w, &args[0])?;
         w.write(" = ");
         emit_expr(w, &args[1], 0)?;
+        if object_pattern {
+            w.write(")");
+        }
     }
     Ok(())
 }
