@@ -1,10 +1,13 @@
-//! Test-only prototype for exact source-binding identity in completed kernels.
+//! Source-identity plan for emitted JavaScript binding names.
 //!
-//! This is deliberately not connected to the shipping emitter. The later S07
-//! integration must extend the role inventory and place activation after
-//! completion finalization, before host invocation/reference materialization.
+//! The completed kernel retains exact source spellings and binding marks. This
+//! plan resolves those identities using the live writer's structural roles,
+//! allocates safe physical names, and rewrites only binding occurrences before
+//! host invocation/reference materialization.
 
 use crate::ast::sexpr::SExpr;
+use crate::diagnostics::{Diagnostic, Severity};
+use crate::reader::source_loc::Span;
 use std::collections::{HashMap, HashSet};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
@@ -24,6 +27,7 @@ struct Scope {
 #[derive(Debug)]
 struct Binding {
     raw: String,
+    owner: ScopeId,
     sites: Vec<Vec<usize>>,
 }
 
@@ -35,22 +39,169 @@ enum OccurrenceRole {
 }
 
 #[derive(Debug, Default)]
-struct NamePlan {
+pub(super) struct NamePlan {
     bindings: Vec<Binding>,
     scopes: Vec<Scope>,
     resolved: HashMap<Vec<usize>, BindingId>,
     foreign: HashMap<Vec<usize>, String>,
     roles: HashMap<Vec<usize>, OccurrenceRole>,
-    renamed: HashMap<String, String>,
+    occurrence_scopes: HashMap<Vec<usize>, ScopeId>,
+    renamed: HashMap<BindingId, String>,
+    coupled: Vec<(BindingId, BindingId)>,
+    declaration_regions: Vec<(ScopeId, ScopeId)>,
+    embedded_roots: HashMap<Vec<usize>, (BindingId, String)>,
+    opaque: Vec<OpaqueObservation>,
+    semantic_undefined: HashMap<Vec<usize>, ScopeId>,
+    labels: Vec<LabelBinding>,
+    active_labels: Vec<usize>,
+    label_boundaries: Vec<usize>,
+    label_rewrites: HashMap<Vec<usize>, String>,
+    inline_exports: Vec<InlineExport>,
+    live_exports: Vec<LiveExport>,
+    diagnostic: Option<Diagnostic>,
+}
+
+#[derive(Debug)]
+struct OpaqueObservation {
+    scope: ScopeId,
+    physical_name: String,
+    span: Span,
+    direct_eval: bool,
+}
+
+#[derive(Debug)]
+struct LabelBinding {
+    raw: String,
+    sites: Vec<Vec<usize>>,
+    conflicts: HashSet<usize>,
+}
+
+#[derive(Debug)]
+struct InlineExport {
+    path: Vec<usize>,
+    bindings: Vec<BindingId>,
+}
+
+#[derive(Debug)]
+struct LiveExport {
+    form_index: usize,
+    specs: Vec<(usize, BindingId)>,
 }
 
 impl NamePlan {
-    fn build(forms: &[SExpr]) -> Result<Self, String> {
+    pub(super) fn build(forms: &[SExpr]) -> Result<Self, String> {
         let mut plan = Self::default();
         let module = plan.new_scope(None, None, None);
         plan.visit_sequence(forms, &[], 0, module)?;
+        plan.collect_inline_exports(forms);
+        plan.collect_live_exports(forms);
         plan.allocate_names();
+        plan.allocate_label_names();
+        plan.check_opaque_conflicts();
         Ok(plan)
+    }
+
+    pub(super) fn diagnostic(&self) -> Option<&Diagnostic> {
+        self.diagnostic.as_ref()
+    }
+
+    fn collect_inline_exports(&mut self, forms: &[SExpr]) {
+        for (index, form) in forms.iter().enumerate() {
+            let Some(values) = form.as_list() else {
+                continue;
+            };
+            if values.first().and_then(SExpr::as_form_head) != Some("export") {
+                continue;
+            }
+            let Some(declaration) = values.get(1).and_then(SExpr::as_list) else {
+                continue;
+            };
+            let Some(head) = declaration.first().and_then(SExpr::as_form_head) else {
+                continue;
+            };
+            if !matches!(
+                head,
+                "const" | "let" | "var" | "function" | "function*" | "class"
+            ) {
+                continue;
+            }
+            let names_path = child_path(&[index, 1], 1);
+            let mut definitions: Vec<_> = self
+                .resolved
+                .iter()
+                .filter_map(|(path, binding)| {
+                    (path.starts_with(&names_path)
+                        && self.roles.get(path) == Some(&OccurrenceRole::Definition))
+                    .then_some((path.clone(), *binding))
+                })
+                .collect();
+            definitions.sort_by(|left, right| left.0.cmp(&right.0));
+            let mut bindings = Vec::new();
+            for (_, binding) in definitions {
+                if !bindings.contains(&binding) {
+                    bindings.push(binding);
+                }
+            }
+            if !bindings.is_empty() {
+                self.inline_exports.push(InlineExport {
+                    path: vec![index],
+                    bindings,
+                });
+            }
+        }
+    }
+
+    fn collect_live_exports(&mut self, forms: &[SExpr]) {
+        for (form_index, form) in forms.iter().enumerate() {
+            let Some(values) = form.as_list() else {
+                continue;
+            };
+            if values.first().and_then(SExpr::as_form_head) != Some("export") {
+                continue;
+            }
+            let Some(names) = values.get(1).and_then(SExpr::as_list) else {
+                continue;
+            };
+            if names.first().and_then(SExpr::as_form_head) != Some("names") {
+                continue;
+            }
+            let specs = names
+                .iter()
+                .enumerate()
+                .skip(1)
+                .filter_map(|(spec_index, spec)| {
+                    if !spec.is_atom() {
+                        return None;
+                    }
+                    let path = vec![form_index, 1, spec_index];
+                    self.resolved
+                        .get(&path)
+                        .copied()
+                        .map(|binding| (spec_index, binding))
+                })
+                .collect::<Vec<_>>();
+            if !specs.is_empty() {
+                self.live_exports.push(LiveExport { form_index, specs });
+            }
+        }
+    }
+
+    #[cfg(test)]
+    fn selected_for_raw(&self, raw: &str) -> Option<&String> {
+        self.bindings
+            .iter()
+            .enumerate()
+            .find(|(_, binding)| binding.raw == raw)
+            .and_then(|(index, _)| self.renamed.get(&BindingId(index)))
+    }
+
+    fn couple(&mut self, left: BindingId, right: BindingId) {
+        if left != right
+            && !self.coupled.contains(&(left, right))
+            && !self.coupled.contains(&(right, left))
+        {
+            self.coupled.push((left, right));
+        }
     }
 
     fn new_scope(
@@ -95,6 +246,7 @@ impl NamePlan {
         let id = BindingId(self.bindings.len());
         self.bindings.push(Binding {
             raw: raw.to_owned(),
+            owner: scope,
             sites: vec![path.to_vec()],
         });
         self.scopes[scope.0].bindings.insert(raw.to_owned(), id);
@@ -114,11 +266,13 @@ impl NamePlan {
             return id;
         }
         if let Some(params) = self.scopes[env.0].parameter_parent {
-            if self.scopes[params.0].bindings.contains_key(raw) {
+            if let Some(parameter) = self.scopes[params.0].bindings.get(raw).copied() {
                 // A parameter-default expression creates the writer's separate
-                // body var environment. Keep a distinct identity; exact-raw
-                // allocation couples the emitted spelling.
-                return self.declare(env, raw, path);
+                // body var environment. Keep a distinct identity, but couple
+                // its emitted spelling to the parameter's implicit copy.
+                let body_binding = self.declare(env, raw, path);
+                self.couple(parameter, body_binding);
+                return body_binding;
             }
         } else if let Some(parent) = self.scopes[env.0].parent
             && let Some(id) = self.scopes[parent.0].bindings.get(raw).copied()
@@ -142,8 +296,10 @@ impl NamePlan {
         let env = self.scopes[scope.0].var_env;
         if env == scope {
             if let Some(params) = self.scopes[env.0].parameter_parent {
-                if self.scopes[params.0].bindings.contains_key(raw) {
-                    return self.declare(env, raw, path);
+                if let Some(parameter) = self.scopes[params.0].bindings.get(raw).copied() {
+                    let function_binding = self.declare(env, raw, path);
+                    self.couple(parameter, function_binding);
+                    return function_binding;
                 }
             } else if let Some(params) = self.scopes[env.0].parent
                 && let Some(id) = self.scopes[params.0].bindings.get(raw).copied()
@@ -166,6 +322,18 @@ impl NamePlan {
             }
             scope = self.scopes[scope.0].parent?;
         }
+    }
+
+    fn bindings_in_source_order(&self, scope: ScopeId) -> Vec<BindingId> {
+        let mut bindings: Vec<_> = self.scopes[scope.0].bindings.values().copied().collect();
+        bindings.sort_by(|left, right| {
+            self.bindings[left.0]
+                .sites
+                .iter()
+                .min()
+                .cmp(&self.bindings[right.0].sites.iter().min())
+        });
+        bindings
     }
 
     fn visit_sequence(
@@ -194,6 +362,90 @@ impl NamePlan {
         Ok(())
     }
 
+    fn predeclare_direct_sequence(
+        &mut self,
+        forms: &[SExpr],
+        prefix: &[usize],
+        start: usize,
+        scope: ScopeId,
+    ) -> Result<(), String> {
+        for (index, form) in forms.iter().enumerate() {
+            self.predeclare_direct(form, &child_path(prefix, start + index), scope)?;
+            self.predeclare_functions(form, &child_path(prefix, start + index), scope)?;
+        }
+        Ok(())
+    }
+
+    fn visit_body_block(
+        &mut self,
+        forms: &[SExpr],
+        prefix: &[usize],
+        start: usize,
+        parent: ScopeId,
+    ) -> Result<(), String> {
+        let body_scope = self.new_scope(Some(parent), None, None);
+        self.visit_sequence(forms, prefix, start, body_scope)
+    }
+
+    fn visit_try(&mut self, args: &[SExpr], path: &[usize], scope: ScopeId) -> Result<(), String> {
+        let mut body = Vec::new();
+        let mut catch = None;
+        let mut finally = None;
+        for (index, arg) in args.iter().enumerate() {
+            if let Some(values) = arg.as_list() {
+                match values.first().and_then(SExpr::as_atom) {
+                    Some("catch") => {
+                        catch = Some((index, values));
+                        continue;
+                    }
+                    Some("finally") => {
+                        finally = Some((index, values));
+                        continue;
+                    }
+                    _ => {}
+                }
+            }
+            body.push((index, arg));
+        }
+        let try_scope = self.new_scope(Some(scope), None, None);
+        for (index, form) in &body {
+            let form_path = child_path(path, index + 1);
+            self.predeclare_direct(form, &form_path, try_scope)?;
+            self.predeclare_functions(form, &form_path, try_scope)?;
+        }
+        for (index, form) in body {
+            self.visit_expr(form, &child_path(path, index + 1), try_scope, true)?;
+        }
+        if let Some((index, clause)) = catch {
+            let catch_scope = self.new_scope(Some(scope), None, None);
+            if let Some(binding) = clause.get(1).and_then(SExpr::as_atom) {
+                self.declare(
+                    catch_scope,
+                    binding,
+                    &child_path(&child_path(path, index + 1), 1),
+                );
+            }
+            let catch_body_scope = self.new_scope(Some(catch_scope), None, None);
+            self.declaration_regions
+                .push((catch_scope, catch_body_scope));
+            self.visit_sequence(
+                clause.get(2..).unwrap_or_default(),
+                &child_path(path, index + 1),
+                2,
+                catch_body_scope,
+            )?;
+        }
+        if let Some((index, clause)) = finally {
+            self.visit_body_block(
+                clause.get(1..).unwrap_or_default(),
+                &child_path(path, index + 1),
+                1,
+                scope,
+            )?;
+        }
+        Ok(())
+    }
+
     fn predeclare_direct(
         &mut self,
         form: &SExpr,
@@ -208,12 +460,46 @@ impl NamePlan {
         };
         let args = &values[1..];
         match head {
+            "export" => {
+                if let Some(declaration) = args.first().and_then(SExpr::as_list)
+                    && declaration.first().and_then(SExpr::as_form_head).is_some()
+                {
+                    self.predeclare_direct(&args[0], &child_path(path, 1), scope)?;
+                }
+            }
             "const" | "let" => {
-                if let Some(name) = args.first().and_then(SExpr::as_atom) {
+                if let Some(pattern) = args.first() {
                     let name_path = child_path(path, 1);
-                    self.declare(scope, name, &name_path);
-                } else if !args.is_empty() {
-                    return Err(format!("unsupported non-scalar {head} binding at {path:?}"));
+                    self.collect_pattern_defs(pattern, &name_path, scope)?;
+                }
+            }
+            "class" => {
+                if let Some(name) = args.first().and_then(SExpr::as_atom) {
+                    self.declare(scope, name, &child_path(path, 1));
+                }
+            }
+            "import" => {
+                if let Some(default) = args.get(1).filter(|item| item.is_atom()) {
+                    self.declare(scope, default.as_atom().unwrap(), &child_path(path, 2));
+                }
+                let named_index = if args.get(1).is_some_and(SExpr::is_atom) {
+                    2
+                } else {
+                    1
+                };
+                if let Some(specs) = args.get(named_index).and_then(SExpr::as_list) {
+                    for (index, spec) in specs.iter().enumerate() {
+                        let spec_path = child_path(&child_path(path, named_index + 1), index);
+                        if let Some(parts) = spec.as_list()
+                            && parts.first().and_then(SExpr::as_atom) == Some("alias")
+                        {
+                            if let Some(local) = parts.get(2).and_then(SExpr::as_atom) {
+                                self.declare(scope, local, &child_path(&spec_path, 2));
+                            }
+                        } else if let Some(local) = spec.as_atom() {
+                            self.declare(scope, local, &spec_path);
+                        }
+                    }
                 }
             }
             "block" => {}
@@ -236,6 +522,13 @@ impl NamePlan {
         };
         let args = &values[1..];
         match head {
+            "export" => {
+                if let Some(declaration) = args.first().and_then(SExpr::as_list)
+                    && declaration.first().and_then(SExpr::as_form_head).is_some()
+                {
+                    self.predeclare_functions(&args[0], &child_path(path, 1), scope)?;
+                }
+            }
             "function" | "function*" if args.first().is_some_and(SExpr::is_atom) => {
                 self.declare_body_function(scope, args[0].as_atom().unwrap(), &child_path(path, 1));
             }
@@ -270,11 +563,16 @@ impl NamePlan {
             return Ok(());
         };
         match head {
+            "export" => {
+                if let Some(declaration) = values.get(1).and_then(SExpr::as_list)
+                    && declaration.first().and_then(SExpr::as_form_head).is_some()
+                {
+                    self.predeclare_vars(&values[1], &child_path(path, 1), scope)?;
+                }
+            }
             "var" => {
-                if let Some(raw) = values.get(1).and_then(SExpr::as_atom) {
-                    self.declare_var(scope, raw, &child_path(path, 1));
-                } else if values.len() > 1 {
-                    return Err(format!("unsupported non-scalar var binding at {path:?}"));
+                if let Some(pattern) = values.get(1) {
+                    self.collect_var_defs(pattern, &child_path(path, 1), scope)?;
                 }
             }
             "block" => self.predeclare_vars_sequence(&values[1..], path, 1, scope)?,
@@ -285,6 +583,51 @@ impl NamePlan {
                 for index in 2..values.len().min(4) {
                     let branch_path = child_path(path, index);
                     self.predeclare_vars_branch(&values[index], &branch_path, scope)?;
+                }
+            }
+            "while" => {
+                self.predeclare_vars_sequence(values.get(2..).unwrap_or_default(), path, 2, scope)?
+            }
+            "do-while" => {
+                self.predeclare_vars_sequence(values.get(2..).unwrap_or_default(), path, 2, scope)?
+            }
+            "for" => {
+                self.predeclare_vars_sequence(values.get(4..).unwrap_or_default(), path, 4, scope)?
+            }
+            "for-of" | "for-in" | "for-await-of" => {
+                self.predeclare_vars_sequence(values.get(3..).unwrap_or_default(), path, 3, scope)?
+            }
+            "switch" => {
+                for (index, case) in values.iter().enumerate().skip(2) {
+                    if let Some(items) = case.as_list() {
+                        self.predeclare_vars_sequence(
+                            items.get(1..).unwrap_or_default(),
+                            &child_path(path, index),
+                            1,
+                            scope,
+                        )?;
+                    }
+                }
+            }
+            "try" => {
+                for (index, clause) in values.iter().enumerate().skip(1) {
+                    let Some(items) = clause.as_list() else {
+                        self.predeclare_vars(clause, &child_path(path, index), scope)?;
+                        continue;
+                    };
+                    if matches!(
+                        items.first().and_then(SExpr::as_atom),
+                        Some("catch" | "finally")
+                    ) {
+                        self.predeclare_vars_sequence(
+                            items.get(2..).unwrap_or_default(),
+                            &child_path(path, index),
+                            2,
+                            scope,
+                        )?;
+                    } else {
+                        self.predeclare_vars(clause, &child_path(path, index), scope)?;
+                    }
                 }
             }
             "function" | "function*" | "lambda" | "=>" | "async" => {}
@@ -341,6 +684,9 @@ impl NamePlan {
                     let args = &values[1..];
                     match head {
                         "const" | "let" | "var" => {
+                            if let Some(pattern) = args.first() {
+                                self.visit_pattern_defaults(pattern, &child_path(path, 1), scope)?;
+                            }
                             if let Some(init) = args.get(1) {
                                 self.visit_expr(init, &child_path(path, 2), scope, false)?;
                             }
@@ -352,17 +698,20 @@ impl NamePlan {
                         "function" | "function*" => {
                             self.visit_function(args, path, scope, statement, head == "function*")?;
                         }
+                        "class" => self.visit_class(args, path, scope, statement)?,
+                        "class-expr" => self.visit_class_expr(args, path, scope)?,
                         "lambda" | "=>" => {
                             self.visit_callable(args, path, scope, None, head == "lambda")?;
                         }
                         "async" => self.visit_async(args, path, scope, statement)?,
                         "if" => {
-                            if args.len() < 2 {
+                            if args.is_empty() {
                                 return Ok(());
                             }
-                            if let Some(test) = args.first() {
-                                self.visit_expr(test, &child_path(path, 1), scope, false)?;
-                            }
+                            // The writer emits the condition even when no arm is
+                            // present; in that shape the generated `if` guards the
+                            // following statement. Keep its lookup in the plan.
+                            self.visit_expr(&args[0], &child_path(path, 1), scope, false)?;
                             for index in 1..args.len().min(3) {
                                 self.visit_branch(
                                     &args[index],
@@ -377,6 +726,200 @@ impl NamePlan {
                             }
                         }
                         "await" => {
+                            if let Some(value) = args.first() {
+                                self.visit_expr(value, &child_path(path, 1), scope, false)?;
+                            }
+                        }
+                        "yield" | "yield*" => {
+                            if let Some(value) = args.first() {
+                                self.visit_expr(value, &child_path(path, 1), scope, false)?;
+                            }
+                        }
+                        "get" => {
+                            if args.len() >= 2 {
+                                self.visit_expr(&args[0], &child_path(path, 1), scope, false)?;
+                                self.visit_expr(&args[1], &child_path(path, 2), scope, false)?;
+                            }
+                        }
+                        "new" => {
+                            if !args.is_empty() {
+                                self.visit_all(args, path, 1, scope)?;
+                            }
+                        }
+                        "." => {
+                            if args.len() >= 2 {
+                                self.visit_expr(&args[0], &child_path(path, 1), scope, false)?;
+                                if !args[1].is_atom() {
+                                    self.visit_expr(&args[1], &child_path(path, 2), scope, false)?;
+                                }
+                                self.visit_all(&args[2..], path, 3, scope)?;
+                            }
+                        }
+                        "array" => {
+                            for (index, item) in args.iter().enumerate() {
+                                let item_path = child_path(path, index + 1);
+                                if let Some(parts) = item.as_list()
+                                    && parts.first().and_then(SExpr::as_atom) == Some("spread")
+                                {
+                                    if let Some(value) = parts.get(1) {
+                                        self.visit_expr(
+                                            value,
+                                            &child_path(&item_path, 1),
+                                            scope,
+                                            false,
+                                        )?;
+                                    }
+                                } else {
+                                    self.visit_expr(item, &item_path, scope, false)?;
+                                }
+                            }
+                        }
+                        "object" => self.visit_object_values(args, path, scope)?,
+                        "export" => self.visit_export(args, path, scope)?,
+                        "while" => {
+                            if let Some(test) = args.first() {
+                                self.visit_expr(test, &child_path(path, 1), scope, false)?;
+                            }
+                            self.visit_body_block(
+                                args.get(1..).unwrap_or_default(),
+                                path,
+                                2,
+                                scope,
+                            )?;
+                        }
+                        "do-while" => {
+                            if let Some(test) = args.first() {
+                                self.visit_expr(test, &child_path(path, 1), scope, false)?;
+                            }
+                            self.visit_body_block(
+                                args.get(1..).unwrap_or_default(),
+                                path,
+                                2,
+                                scope,
+                            )?;
+                        }
+                        "for" => {
+                            if args.len() >= 3 {
+                                let loop_scope = self.new_scope(Some(scope), None, None);
+                                if let Some(init) = args.first() {
+                                    self.predeclare_direct(init, &child_path(path, 1), loop_scope)?;
+                                    self.visit_expr(init, &child_path(path, 1), loop_scope, false)?;
+                                }
+                                for index in 1..3 {
+                                    self.visit_expr(
+                                        &args[index],
+                                        &child_path(path, index + 1),
+                                        loop_scope,
+                                        false,
+                                    )?;
+                                }
+                                self.visit_body_block(
+                                    args.get(3..).unwrap_or_default(),
+                                    path,
+                                    4,
+                                    loop_scope,
+                                )?;
+                            }
+                        }
+                        "for-of" | "for-in" | "for-await-of" => {
+                            if args.len() >= 2 {
+                                let loop_scope = self.new_scope(Some(scope), None, None);
+                                self.collect_pattern_defs(
+                                    &args[0],
+                                    &child_path(path, 1),
+                                    loop_scope,
+                                )?;
+                                self.visit_expr(&args[1], &child_path(path, 2), loop_scope, false)?;
+                                self.visit_body_block(
+                                    args.get(2..).unwrap_or_default(),
+                                    path,
+                                    3,
+                                    loop_scope,
+                                )?;
+                            }
+                        }
+                        "switch" => {
+                            if let Some(discriminant) = args.first() {
+                                self.visit_expr(discriminant, &child_path(path, 1), scope, false)?;
+                            }
+                            let switch_scope = self.new_scope(Some(scope), None, None);
+                            for (index, case) in args.iter().enumerate().skip(1) {
+                                if let Some(items) = case.as_list() {
+                                    self.predeclare_direct_sequence(
+                                        items.get(1..).unwrap_or_default(),
+                                        &child_path(path, index + 1),
+                                        1,
+                                        switch_scope,
+                                    )?;
+                                }
+                            }
+                            for (index, case) in args.iter().enumerate().skip(1) {
+                                if let Some(items) = case.as_list() {
+                                    if let Some(test) = items
+                                        .first()
+                                        .filter(|test| test.as_atom() != Some("default"))
+                                    {
+                                        self.visit_expr(
+                                            test,
+                                            &child_path(&child_path(path, index + 1), 0),
+                                            switch_scope,
+                                            false,
+                                        )?;
+                                    }
+                                    self.visit_sequence(
+                                        items.get(1..).unwrap_or_default(),
+                                        &child_path(path, index + 1),
+                                        1,
+                                        switch_scope,
+                                    )?;
+                                }
+                            }
+                        }
+                        "try" => self.visit_try(args, path, scope)?,
+                        "break" | "continue" => {
+                            if let Some(name) = args.first().and_then(SExpr::as_atom)
+                                && let Some(index) = self
+                                    .active_labels
+                                    .iter()
+                                    .skip(self.label_boundaries.last().copied().unwrap_or(0))
+                                    .rev()
+                                    .copied()
+                                    .find(|index| self.labels[*index].raw == name)
+                            {
+                                let path = child_path(path, 1);
+                                self.labels[index].sites.push(path);
+                            }
+                        }
+                        "label" => {
+                            if let (Some(name), Some(body)) =
+                                (args.first().and_then(SExpr::as_atom), args.get(1))
+                            {
+                                let index = self.labels.len();
+                                let physical = crate::codegen::names::emitted_identifier_key(name);
+                                let conflicts = self
+                                    .active_labels
+                                    .iter()
+                                    .skip(self.label_boundaries.last().copied().unwrap_or(0))
+                                    .copied()
+                                    .filter(|active| {
+                                        crate::codegen::names::emitted_identifier_key(
+                                            &self.labels[*active].raw,
+                                        ) == physical
+                                    })
+                                    .collect();
+                                let def_path = child_path(path, 1);
+                                self.labels.push(LabelBinding {
+                                    raw: name.to_owned(),
+                                    sites: vec![def_path.clone()],
+                                    conflicts,
+                                });
+                                self.active_labels.push(index);
+                                self.visit_expr(body, &child_path(path, 2), scope, true)?;
+                                self.active_labels.pop();
+                            }
+                        }
+                        "import" => self.visit_import(args, path, scope)?,
+                        "spread" => {
                             if let Some(value) = args.first() {
                                 self.visit_expr(value, &child_path(path, 1), scope, false)?;
                             }
@@ -425,12 +968,14 @@ impl NamePlan {
                         }
                         _ => {
                             // Unknown heads are ordinary calls in the live writer.
+                            self.record_direct_eval(&values[0], expr, path, scope);
                             self.visit_callee(&values[0], &child_path(path, 0), scope)?;
                             self.visit_all(args, path, 1, scope)?;
                         }
                     }
                 } else {
                     // Resolution-aware dispatch already selected the call path.
+                    self.record_direct_eval(&values[0], expr, path, scope);
                     self.visit_callee(&values[0], &child_path(path, 0), scope)?;
                     self.visit_all(&values[1..], path, 1, scope)?;
                 }
@@ -457,6 +1002,283 @@ impl NamePlan {
         } else {
             self.visit_expr(callee, path, scope, false)
         }
+    }
+
+    fn record_direct_eval(
+        &mut self,
+        callee: &SExpr,
+        expr: &SExpr,
+        _path: &[usize],
+        scope: ScopeId,
+    ) {
+        let Some(raw) = callee.as_atom() else { return };
+        let eval_key = crate::codegen::names::emitted_identifier_key("eval");
+        if crate::codegen::names::emitted_identifier_key(raw) == eval_key
+            && self.lookup(scope, raw).is_none()
+        {
+            self.opaque.push(OpaqueObservation {
+                scope,
+                physical_name: String::new(),
+                span: expr.span(),
+                direct_eval: true,
+            });
+        }
+    }
+
+    fn visit_object_values(
+        &mut self,
+        args: &[SExpr],
+        path: &[usize],
+        scope: ScopeId,
+    ) -> Result<(), String> {
+        for (index, item) in args.iter().enumerate() {
+            let item_path = child_path(path, index + 1);
+            if item.is_atom() {
+                self.visit_atom(item, &item_path, scope, OccurrenceRole::Value);
+            } else if let Some(parts) = item.as_list() {
+                if parts.first().and_then(SExpr::as_atom) == Some("spread") {
+                    if let Some(value) = parts.get(1) {
+                        self.visit_expr(value, &child_path(&item_path, 1), scope, false)?;
+                    }
+                } else if let Some(key) = parts.first() {
+                    // The object writer emits the property expression and,
+                    // when present, the value expression. Computed marker
+                    // syntax is structural and only its operand is executable.
+                    let key_path = child_path(&item_path, 0);
+                    if let Some(key_parts) = key.as_list()
+                        && key_parts.first().and_then(SExpr::as_atom) == Some("computed")
+                    {
+                        if let Some(value) = key_parts.get(1) {
+                            self.visit_expr(value, &child_path(&key_path, 1), scope, false)?;
+                        }
+                    } else if !key.is_atom() {
+                        // An explicit atom in property position is data. The
+                        // live object writer emits it as a key without source
+                        // binding lookup; only computed keys and values run as
+                        // expressions.
+                        self.visit_expr(key, &key_path, scope, false)?;
+                    }
+                    if let Some(value) = parts.get(1) {
+                        self.visit_expr(value, &child_path(&item_path, 1), scope, false)?;
+                    }
+                }
+            } else {
+                self.visit_expr(item, &item_path, scope, false)?;
+            }
+        }
+        Ok(())
+    }
+
+    fn visit_import(
+        &mut self,
+        args: &[SExpr],
+        path: &[usize],
+        scope: ScopeId,
+    ) -> Result<(), String> {
+        if let Some(module) = args.first() {
+            self.visit_expr(module, &child_path(path, 1), scope, false)?;
+        }
+        if args.get(1).is_some_and(SExpr::is_atom) {
+            self.visit_atom(
+                &args[1],
+                &child_path(path, 2),
+                scope,
+                OccurrenceRole::Definition,
+            );
+        }
+        let named_index = if args.get(1).is_some_and(SExpr::is_atom) {
+            2
+        } else {
+            1
+        };
+        if let Some(specs) = args.get(named_index).and_then(SExpr::as_list) {
+            let specs_path = child_path(path, named_index + 1);
+            for (index, spec) in specs.iter().enumerate() {
+                let spec_path = child_path(&specs_path, index);
+                if let Some(parts) = spec.as_list()
+                    && parts.first().and_then(SExpr::as_atom) == Some("alias")
+                {
+                    // Original/exported name is a property; local alias is a binding.
+                    if let Some(local) = parts.get(2) {
+                        self.visit_atom(
+                            local,
+                            &child_path(&spec_path, 2),
+                            scope,
+                            OccurrenceRole::Definition,
+                        );
+                    }
+                } else if spec.is_atom() {
+                    self.visit_atom(spec, &spec_path, scope, OccurrenceRole::Definition);
+                }
+            }
+        }
+        Ok(())
+    }
+
+    fn visit_class(
+        &mut self,
+        args: &[SExpr],
+        path: &[usize],
+        scope: ScopeId,
+        _statement: bool,
+    ) -> Result<(), String> {
+        if args.first().is_some_and(SExpr::is_atom) {
+            self.visit_atom(
+                &args[0],
+                &child_path(path, 1),
+                scope,
+                OccurrenceRole::Definition,
+            );
+        }
+        if let Some(superclass) = args
+            .get(1)
+            .and_then(SExpr::as_list)
+            .and_then(|items| items.first())
+        {
+            self.visit_expr(
+                superclass,
+                &child_path(&child_path(path, 2), 0),
+                scope,
+                false,
+            )?;
+        }
+        for (index, member) in args.iter().enumerate().skip(2) {
+            self.visit_class_member(member, &child_path(path, index + 1), scope)?;
+        }
+        Ok(())
+    }
+
+    fn visit_class_expr(
+        &mut self,
+        args: &[SExpr],
+        path: &[usize],
+        scope: ScopeId,
+    ) -> Result<(), String> {
+        if let Some(superclass) = args
+            .first()
+            .and_then(SExpr::as_list)
+            .and_then(|items| items.first())
+        {
+            self.visit_expr(
+                superclass,
+                &child_path(&child_path(path, 1), 0),
+                scope,
+                false,
+            )?;
+        }
+        for (index, member) in args.iter().enumerate().skip(1) {
+            self.visit_class_member(member, &child_path(path, index + 1), scope)?;
+        }
+        Ok(())
+    }
+
+    fn visit_class_member(
+        &mut self,
+        member: &SExpr,
+        path: &[usize],
+        outer: ScopeId,
+    ) -> Result<(), String> {
+        let Some(values) = member.as_list() else {
+            return Ok(());
+        };
+        let Some(head) = values.first().and_then(SExpr::as_atom) else {
+            return Ok(());
+        };
+        match head {
+            "static" | "async" => {
+                if let Some(inner) = values.get(1) {
+                    self.visit_class_member(inner, &child_path(path, 1), outer)?;
+                }
+            }
+            "field" => {
+                if let Some(value) = values.get(2) {
+                    self.visit_expr(value, &child_path(path, 2), outer, false)?;
+                }
+                if let Some(name) = values.get(1).and_then(SExpr::as_list)
+                    && name.first().and_then(SExpr::as_atom) == Some("computed")
+                    && let Some(expr) = name.get(1)
+                {
+                    self.visit_expr(expr, &child_path(&child_path(path, 1), 1), outer, false)?;
+                }
+            }
+            "get" | "set" => {
+                self.visit_class_method(values, path, outer, 2, 3)?;
+            }
+            "constructor" => {
+                self.visit_class_method(values, path, outer, 1, 2)?;
+            }
+            _ => self.visit_class_method(values, path, outer, 1, 2)?,
+        }
+        Ok(())
+    }
+
+    fn visit_class_method(
+        &mut self,
+        values: &[SExpr],
+        path: &[usize],
+        outer: ScopeId,
+        params_index: usize,
+        body_index: usize,
+    ) -> Result<(), String> {
+        let params_scope = self.new_scope(Some(outer), None, None);
+        if let Some(params) = values.get(params_index) {
+            self.collect_param_defs(params, &child_path(path, params_index), params_scope)?;
+            self.visit_param_defaults(params, &child_path(path, params_index), params_scope)?;
+        }
+        let body_scope = self.new_var_scope(params_scope, None);
+        self.declaration_regions.push((params_scope, body_scope));
+        self.label_boundaries.push(self.active_labels.len());
+        let result = self.visit_sequence(
+            values.get(body_index..).unwrap_or_default(),
+            path,
+            body_index,
+            body_scope,
+        );
+        self.label_boundaries.pop();
+        result
+    }
+
+    fn visit_export(
+        &mut self,
+        args: &[SExpr],
+        path: &[usize],
+        scope: ScopeId,
+    ) -> Result<(), String> {
+        let Some(first) = args.first() else {
+            return Ok(());
+        };
+        if first.as_atom() == Some("default") {
+            if let Some(value) = args.get(1) {
+                self.visit_expr(value, &child_path(path, 2), scope, false)?;
+            }
+            return Ok(());
+        }
+        if let Some(values) = first.as_list()
+            && values.first().and_then(SExpr::as_atom) == Some("names")
+        {
+            for (index, spec) in values.iter().enumerate().skip(1) {
+                let spec_path = child_path(&child_path(path, 1), index);
+                if let Some(parts) = spec.as_list()
+                    && parts.first().and_then(SExpr::as_atom) == Some("alias")
+                    && parts.len() >= 3
+                {
+                    self.visit_expr(&parts[1], &child_path(&spec_path, 1), scope, false)?;
+                } else {
+                    self.visit_expr(spec, &spec_path, scope, false)?;
+                }
+            }
+            return Ok(());
+        }
+        if let Some(values) = first.as_list()
+            && values.first().and_then(SExpr::as_form_head).is_some()
+        {
+            self.visit_expr(first, &child_path(path, 1), scope, true)?;
+            return Ok(());
+        }
+        if first.is_atom() {
+            self.visit_expr(first, &child_path(path, 1), scope, false)?;
+        }
+        Ok(())
     }
 
     fn visit_async(
@@ -545,8 +1367,12 @@ impl NamePlan {
         });
         let body_scope =
             self.new_var_scope(param_scope, split_parameter_env.then_some(param_scope));
+        self.declaration_regions.push((param_scope, body_scope));
         let body = args.get(body_index..).unwrap_or_default();
-        self.visit_sequence(body, path, body_index + 1, body_scope)
+        self.label_boundaries.push(self.active_labels.len());
+        let result = self.visit_sequence(body, path, body_index + 1, body_scope);
+        self.label_boundaries.pop();
+        result
     }
 
     fn visit_callable(
@@ -574,8 +1400,10 @@ impl NamePlan {
         });
         let body_scope =
             self.new_var_scope(param_scope, split_parameter_env.then_some(param_scope));
+        self.declaration_regions.push((param_scope, body_scope));
         let body = args.get(1..).unwrap_or_default();
-        if arrow
+        self.label_boundaries.push(self.active_labels.len());
+        let result = if arrow
             && body.len() == 1
             && body[0]
                 .as_list()
@@ -587,7 +1415,9 @@ impl NamePlan {
             self.visit_expr(&body[0], &child_path(path, 2), body_scope, false)
         } else {
             self.visit_sequence(body, path, 2, body_scope)
-        }
+        };
+        self.label_boundaries.pop();
+        result
     }
 
     fn collect_param_defs(
@@ -601,22 +1431,155 @@ impl NamePlan {
         };
         for (index, param) in items.iter().enumerate() {
             let param_path = child_path(path, index);
-            if let Some(raw) = param.as_atom() {
-                self.declare(scope, raw, &param_path);
-            } else if let Some(parts) = param.as_list()
-                && parts.first().and_then(SExpr::as_atom) == Some("default")
-            {
-                if parts.len() >= 3 {
-                    let Some(raw) = parts.get(1).and_then(SExpr::as_atom) else {
-                        return Err(format!("unsupported default parameter at {param_path:?}"));
-                    };
-                    self.declare(scope, raw, &child_path(&param_path, 1));
-                }
-            } else {
-                return Err(format!("unsupported parameter role at {param_path:?}"));
-            }
+            self.collect_pattern_defs(param, &param_path, scope)?;
         }
         Ok(())
+    }
+
+    fn collect_pattern_defs(
+        &mut self,
+        pattern: &SExpr,
+        path: &[usize],
+        scope: ScopeId,
+    ) -> Result<(), String> {
+        if let Some(raw) = pattern.as_atom() {
+            self.declare(scope, raw, path);
+            return Ok(());
+        }
+        let Some(values) = pattern.as_list() else {
+            return Err(format!("unsupported binding pattern at {path:?}"));
+        };
+        let Some(head) = values.first().and_then(SExpr::as_atom) else {
+            return Err(format!("unsupported binding pattern at {path:?}"));
+        };
+        match head {
+            "default" if values.len() >= 3 => {
+                self.collect_pattern_defs(&values[1], &child_path(path, 1), scope)
+            }
+            "default" => Ok(()),
+            "rest" | "spread" if values.len() >= 2 => {
+                self.collect_pattern_defs(&values[1], &child_path(path, 1), scope)
+            }
+            "alias" if values.len() >= 3 => {
+                self.collect_pattern_defs(&values[2], &child_path(path, 2), scope)
+            }
+            "array" => {
+                for (index, item) in values.iter().enumerate().skip(1) {
+                    if item.as_atom() == Some("_") {
+                        continue;
+                    }
+                    self.collect_pattern_defs(item, &child_path(path, index), scope)?;
+                }
+                Ok(())
+            }
+            "object" => {
+                for (index, item) in values.iter().enumerate().skip(1) {
+                    let item_path = child_path(path, index);
+                    if item.is_atom() {
+                        self.collect_pattern_defs(item, &item_path, scope)?;
+                        continue;
+                    }
+                    let Some(parts) = item.as_list() else {
+                        continue;
+                    };
+                    match parts.first().and_then(SExpr::as_atom) {
+                        Some("default") if parts.len() >= 3 => {
+                            self.collect_pattern_defs(
+                                &parts[1],
+                                &child_path(&item_path, 1),
+                                scope,
+                            )?;
+                        }
+                        Some("rest" | "spread") if parts.len() >= 2 => {
+                            self.collect_pattern_defs(
+                                &parts[1],
+                                &child_path(&item_path, 1),
+                                scope,
+                            )?;
+                        }
+                        Some("alias") if parts.len() >= 3 => {
+                            self.collect_pattern_defs(
+                                &parts[2],
+                                &child_path(&item_path, 2),
+                                scope,
+                            )?;
+                        }
+                        _ => {
+                            return Err(format!(
+                                "unsupported object binding pattern at {item_path:?}"
+                            ));
+                        }
+                    }
+                }
+                Ok(())
+            }
+            _ => Err(format!("unsupported binding pattern `{head}` at {path:?}")),
+        }
+    }
+
+    fn collect_var_defs(
+        &mut self,
+        pattern: &SExpr,
+        path: &[usize],
+        scope: ScopeId,
+    ) -> Result<(), String> {
+        if let Some(raw) = pattern.as_atom() {
+            self.declare_var(scope, raw, path);
+            return Ok(());
+        }
+        let Some(values) = pattern.as_list() else {
+            return Err(format!("unsupported var pattern at {path:?}"));
+        };
+        match values.first().and_then(SExpr::as_atom) {
+            Some("default") if values.len() >= 3 => {
+                self.collect_var_defs(&values[1], &child_path(path, 1), scope)
+            }
+            Some("default") => Ok(()),
+            Some("rest" | "spread") if values.len() >= 2 => {
+                self.collect_var_defs(&values[1], &child_path(path, 1), scope)
+            }
+            Some("alias") if values.len() >= 3 => {
+                self.collect_var_defs(&values[2], &child_path(path, 2), scope)
+            }
+            Some("array" | "object") => {
+                for (index, item) in values.iter().enumerate().skip(1) {
+                    let item_path = child_path(path, index);
+                    if values[0].as_atom() == Some("array") && item.as_atom() == Some("_") {
+                        continue;
+                    }
+                    if values[0].as_atom() == Some("object")
+                        && let Some(parts) = item.as_list()
+                    {
+                        match parts.first().and_then(SExpr::as_atom) {
+                            Some("alias") if parts.len() >= 3 => {
+                                self.collect_var_defs(
+                                    &parts[2],
+                                    &child_path(&item_path, 2),
+                                    scope,
+                                )?;
+                                continue;
+                            }
+                            Some("default" | "rest" | "spread") if parts.len() >= 2 => {
+                                self.collect_var_defs(
+                                    &parts[1],
+                                    &child_path(&item_path, 1),
+                                    scope,
+                                )?;
+                                continue;
+                            }
+                            _ => {
+                                return Err(format!(
+                                    "unsupported object var pattern at {item_path:?}"
+                                ));
+                            }
+                        }
+                    }
+                    self.collect_var_defs(item, &item_path, scope)?;
+                }
+                Ok(())
+            }
+            _ => Err(format!("unsupported var pattern at {path:?}")),
+        }
     }
 
     fn visit_param_defaults(
@@ -630,13 +1593,46 @@ impl NamePlan {
         };
         for (index, param) in items.iter().enumerate() {
             let param_path = child_path(path, index);
-            if let Some(parts) = param.as_list()
-                && parts.first().and_then(SExpr::as_atom) == Some("default")
-                && parts.len() >= 3
-                && let Some(value) = parts.get(2)
-            {
-                self.visit_expr(value, &child_path(&param_path, 2), scope, false)?;
+            self.visit_pattern_defaults(param, &param_path, scope)?;
+        }
+        Ok(())
+    }
+
+    fn visit_pattern_defaults(
+        &mut self,
+        pattern: &SExpr,
+        path: &[usize],
+        scope: ScopeId,
+    ) -> Result<(), String> {
+        let Some(values) = pattern.as_list() else {
+            return Ok(());
+        };
+        match values.first().and_then(SExpr::as_atom) {
+            Some("default") if values.len() >= 3 => {
+                self.visit_expr(&values[2], &child_path(path, 2), scope, false)?;
+                self.visit_pattern_defaults(&values[1], &child_path(path, 1), scope)?;
             }
+            Some("rest" | "spread") if values.len() >= 2 => {
+                self.visit_pattern_defaults(&values[1], &child_path(path, 1), scope)?;
+            }
+            Some("array" | "object") => {
+                for (index, item) in values.iter().enumerate().skip(1) {
+                    let item_path = child_path(path, index);
+                    if values[0].as_atom() == Some("object")
+                        && let Some(parts) = item.as_list()
+                        && parts.first().and_then(SExpr::as_atom) == Some("alias")
+                        && parts.len() >= 3
+                    {
+                        self.visit_pattern_defaults(&parts[2], &child_path(&item_path, 2), scope)?;
+                        if let Some(default) = parts.get(3) {
+                            self.visit_expr(default, &child_path(&item_path, 3), scope, false)?;
+                        }
+                    } else {
+                        self.visit_pattern_defaults(item, &item_path, scope)?;
+                    }
+                }
+            }
+            _ => {}
         }
         Ok(())
     }
@@ -684,20 +1680,94 @@ impl NamePlan {
     }
 
     fn visit_atom(&mut self, atom: &SExpr, path: &[usize], scope: ScopeId, role: OccurrenceRole) {
+        if atom.is_compiler_undefined() {
+            self.semantic_undefined.insert(path.to_vec(), scope);
+            return;
+        }
         let Some(raw) = atom.as_atom() else { return };
         if matches!(raw, "this" | "super" | "true" | "false" | "null") {
+            return;
+        }
+        if let Some((root, suffix, opaque_names)) = parse_opaque_member(raw) {
+            if let Some(binding) = self.lookup(scope, root) {
+                self.embedded_roots
+                    .insert(path.to_vec(), (binding, suffix.to_owned()));
+                self.resolved.insert(path.to_vec(), binding);
+                self.roles.insert(path.to_vec(), role);
+                self.occurrence_scopes.insert(path.to_vec(), scope);
+                if !self.bindings[binding.0].sites.contains(&path.to_vec()) {
+                    self.bindings[binding.0].sites.push(path.to_vec());
+                }
+            } else {
+                self.foreign.insert(path.to_vec(), root.to_owned());
+                self.roles.insert(path.to_vec(), role);
+                self.occurrence_scopes.insert(path.to_vec(), scope);
+            }
+            for index in opaque_names {
+                self.opaque.push(OpaqueObservation {
+                    scope,
+                    physical_name: crate::codegen::names::emitted_identifier_key(&index),
+                    span: atom.span(),
+                    direct_eval: false,
+                });
+            }
             return;
         }
         let root = raw.split_once(':').map_or(raw, |(root, _)| root);
         if let Some(binding) = self.lookup(scope, root) {
             self.resolved.insert(path.to_vec(), binding);
             self.roles.insert(path.to_vec(), role);
+            self.occurrence_scopes.insert(path.to_vec(), scope);
             if !self.bindings[binding.0].sites.contains(&path.to_vec()) {
                 self.bindings[binding.0].sites.push(path.to_vec());
             }
         } else {
             self.foreign.insert(path.to_vec(), root.to_owned());
             self.roles.insert(path.to_vec(), role);
+            self.occurrence_scopes.insert(path.to_vec(), scope);
+        }
+    }
+
+    fn check_opaque_conflicts(&mut self) {
+        for observation in &self.opaque {
+            let mut visible_keys = HashSet::new();
+            let mut scope = Some(observation.scope);
+            while let Some(scope_id) = scope {
+                let current = &self.scopes[scope_id.0];
+                for binding_id in self.bindings_in_source_order(scope_id) {
+                    let binding = &self.bindings[binding_id.0];
+                    let preferred = crate::codegen::names::emitted_identifier_key(&binding.raw);
+                    if !visible_keys.insert(preferred.clone()) {
+                        continue;
+                    }
+                    let selected = self
+                        .renamed
+                        .get(&binding_id)
+                        .map_or(binding.raw.as_str(), String::as_str);
+                    let relevant =
+                        observation.direct_eval || preferred == observation.physical_name;
+                    if relevant
+                        && crate::codegen::names::emitted_identifier_key(selected)
+                            != crate::codegen::names::emitted_identifier_key(&binding.raw)
+                    {
+                        self.diagnostic = Some(Diagnostic {
+                            severity: Severity::Error,
+                            message: format!(
+                                "opaque JavaScript reference may observe renamed binding `{}`",
+                                binding.raw
+                            ),
+                            span: observation.span,
+                            suggestion: Some(if observation.direct_eval {
+                                "use an explicit Lykn reference or remove the normalization collision".to_owned()
+                            } else {
+                                "use structural `get` or ordinary Lykn forms for this executable member reference".to_owned()
+                            }),
+                        });
+                        return;
+                    }
+                }
+                scope = current.parent;
+            }
         }
     }
 
@@ -706,68 +1776,415 @@ impl NamePlan {
         for raw in self.foreign.values() {
             foreign_keys.insert(crate::codegen::names::emitted_identifier_key(raw));
         }
-        let mut order: Vec<usize> = (0..self.bindings.len()).collect();
-        order.sort_by(|left, right| {
-            self.bindings[*left]
-                .sites
-                .iter()
-                .min()
-                .cmp(&self.bindings[*right].sites.iter().min())
-        });
+        let mut parent: Vec<usize> = (0..self.bindings.len()).collect();
+        fn root(parent: &mut [usize], index: usize) -> usize {
+            if parent[index] != index {
+                parent[index] = root(parent, parent[index]);
+            }
+            parent[index]
+        }
+        for (left, right) in &self.coupled {
+            let left_root = root(&mut parent, left.0);
+            let right_root = root(&mut parent, right.0);
+            if left_root != right_root {
+                parent[right_root] = left_root;
+            }
+        }
+        let mut pinned = HashSet::new();
+        let mut opaque_keys = HashSet::new();
+        for observation in &self.opaque {
+            if observation.direct_eval {
+                let mut visible_keys = HashSet::new();
+                let mut scope = Some(observation.scope);
+                while let Some(scope_id) = scope {
+                    let current = &self.scopes[scope_id.0];
+                    for binding_id in self.bindings_in_source_order(scope_id) {
+                        let key = crate::codegen::names::emitted_identifier_key(
+                            &self.bindings[binding_id.0].raw,
+                        );
+                        if visible_keys.insert(key) {
+                            pinned.insert(root(&mut parent, binding_id.0));
+                        }
+                    }
+                    scope = current.parent;
+                }
+            } else {
+                let mut scope = Some(observation.scope);
+                let mut found = false;
+                while let Some(scope_id) = scope {
+                    let current = &self.scopes[scope_id.0];
+                    if let Some(binding_id) =
+                        self.bindings_in_source_order(scope_id)
+                            .iter()
+                            .find(|binding_id| {
+                                crate::codegen::names::emitted_identifier_key(
+                                    &self.bindings[binding_id.0].raw,
+                                ) == observation.physical_name
+                            })
+                    {
+                        pinned.insert(root(&mut parent, binding_id.0));
+                        found = true;
+                        break;
+                    }
+                    scope = current.parent;
+                }
+                if !found {
+                    opaque_keys.insert(observation.physical_name.clone());
+                }
+            }
+        }
+        foreign_keys.extend(opaque_keys);
+        let mut must_move = HashSet::new();
+        let mut transport_inert = HashMap::new();
+        // The plain kernel JSON transport preserves only the public SExpr
+        // shape. A resolved callee head that collides with a JS writer form
+        // would become that form again after its binding mark is serialized
+        // away, so give that binding an inert emitted identifier.
+        for (path, binding_id) in &self.resolved {
+            if self.roles.get(path) == Some(&OccurrenceRole::Callee) {
+                let raw = &self.bindings[binding_id.0].raw;
+                if crate::classifier::dispatch::is_kernel_form(raw)
+                    || crate::classifier::dispatch::is_surface_form(raw)
+                {
+                    let inert = format!("{raw}!");
+                    let group = root(&mut parent, binding_id.0);
+                    if crate::codegen::names::emitted_identifier_key(&inert)
+                        == crate::codegen::names::emitted_identifier_key(raw)
+                    {
+                        transport_inert.insert(group, inert);
+                    } else {
+                        must_move.insert(group);
+                    }
+                }
+            }
+        }
+        for (path, binding_id) in &self.resolved {
+            let binding = &self.bindings[binding_id.0];
+            let key = crate::codegen::names::emitted_identifier_key(&binding.raw);
+            let mut scope = self.occurrence_scopes.get(path).copied();
+            while let Some(scope_id) = scope {
+                if scope_id == binding.owner {
+                    break;
+                }
+                let current = &self.scopes[scope_id.0];
+                for blocker_id in current.bindings.values() {
+                    let blocker = &self.bindings[blocker_id.0];
+                    if root(&mut parent, blocker_id.0) == root(&mut parent, binding_id.0)
+                        || crate::codegen::names::emitted_identifier_key(&blocker.raw) != key
+                    {
+                        continue;
+                    }
+                    let blocker_group = root(&mut parent, blocker_id.0);
+                    let binding_group = root(&mut parent, binding_id.0);
+                    if pinned.contains(&blocker_group) {
+                        must_move.insert(binding_group);
+                    } else {
+                        must_move.insert(blocker_group);
+                    }
+                }
+                scope = current.parent;
+            }
+        }
+        for (path, raw) in &self.foreign {
+            let key = crate::codegen::names::emitted_identifier_key(raw);
+            let mut scope = self.occurrence_scopes.get(path).copied();
+            while let Some(scope_id) = scope {
+                let current = &self.scopes[scope_id.0];
+                for binding_id in current.bindings.values() {
+                    if crate::codegen::names::emitted_identifier_key(
+                        &self.bindings[binding_id.0].raw,
+                    ) == key
+                    {
+                        must_move.insert(root(&mut parent, binding_id.0));
+                    }
+                }
+                scope = current.parent;
+            }
+        }
+        let mut same_owner_keys: HashMap<(ScopeId, String), Vec<usize>> = HashMap::new();
+        for (index, binding) in self.bindings.iter().enumerate() {
+            same_owner_keys
+                .entry((
+                    binding.owner,
+                    crate::codegen::names::emitted_identifier_key(&binding.raw),
+                ))
+                .or_default()
+                .push(index);
+        }
+        for group in same_owner_keys.values_mut() {
+            group.sort_by(|left, right| {
+                pinned
+                    .contains(&root(&mut parent, *right))
+                    .cmp(&pinned.contains(&root(&mut parent, *left)))
+                    .then_with(|| {
+                        self.bindings[*left]
+                            .sites
+                            .iter()
+                            .min()
+                            .cmp(&self.bindings[*right].sites.iter().min())
+                    })
+            });
+            let mut retained = None;
+            for binding_id in group.iter() {
+                let binding_group = root(&mut parent, *binding_id);
+                if retained == Some(binding_group) {
+                    continue;
+                }
+                if retained.is_some() {
+                    must_move.insert(binding_group);
+                } else {
+                    retained = Some(binding_group);
+                }
+            }
+        }
+        for (outer_region, body_region) in &self.declaration_regions {
+            let outer = &self.scopes[outer_region.0].bindings;
+            let body = &self.scopes[body_region.0].bindings;
+            for outer_id in outer.values() {
+                let outer_binding = &self.bindings[outer_id.0];
+                let key = crate::codegen::names::emitted_identifier_key(&outer_binding.raw);
+                for body_id in body.values() {
+                    if root(&mut parent, outer_id.0) == root(&mut parent, body_id.0)
+                        || crate::codegen::names::emitted_identifier_key(
+                            &self.bindings[body_id.0].raw,
+                        ) != key
+                    {
+                        continue;
+                    }
+                    let outer_group = root(&mut parent, outer_id.0);
+                    let body_group = root(&mut parent, body_id.0);
+                    if pinned.contains(&outer_group) {
+                        must_move.insert(body_group);
+                    } else if pinned.contains(&body_group) {
+                        must_move.insert(outer_group);
+                    } else {
+                        must_move.insert(body_group);
+                    }
+                }
+            }
+        }
         let mut preferred_keys = HashSet::new();
         for binding in &self.bindings {
             preferred_keys.insert(crate::codegen::names::emitted_identifier_key(&binding.raw));
         }
         let fallback_reserved: HashSet<String> =
             foreign_keys.iter().cloned().chain(preferred_keys).collect();
-        let mut occupied = foreign_keys;
-        let mut seen_raw = HashSet::new();
-        for index in order {
-            let raw = self.bindings[index].raw.clone();
-            if !seen_raw.insert(raw.clone()) {
-                continue;
-            }
-            let preferred_key = crate::codegen::names::emitted_identifier_key(&raw);
-            if occupied.insert(preferred_key) {
-                self.renamed.insert(raw.clone(), raw);
-                continue;
-            }
-            let mut suffix = 0usize;
-            loop {
-                let candidate = format!("{raw}__lyknName{suffix}");
-                suffix = suffix.checked_add(1).expect("finite test allocation");
-                let key = crate::codegen::names::emitted_identifier_key(&candidate);
-                if !fallback_reserved.contains(&key) && occupied.insert(key) {
-                    self.renamed.insert(raw.clone(), candidate);
-                    break;
+        let mut groups: HashMap<usize, Vec<usize>> = HashMap::new();
+        for index in 0..self.bindings.len() {
+            let group = root(&mut parent, index);
+            groups.entry(group).or_default().push(index);
+        }
+        let mut order: Vec<usize> = groups.keys().copied().collect();
+        order.sort_by(|left, right| {
+            pinned
+                .contains(right)
+                .cmp(&pinned.contains(left))
+                .then_with(|| {
+                    let left_site = groups[left]
+                        .iter()
+                        .flat_map(|index| self.bindings[*index].sites.iter())
+                        .min();
+                    let right_site = groups[right]
+                        .iter()
+                        .flat_map(|index| self.bindings[*index].sites.iter())
+                        .min();
+                    left_site.cmp(&right_site)
+                })
+        });
+        let mut fresh_taken = HashSet::new();
+        for group_id in order {
+            let indices = &groups[&group_id];
+            let first = indices[0];
+            let raw = &self.bindings[first].raw;
+            let selected = if must_move.contains(&group_id) {
+                let mut suffix = 0usize;
+                loop {
+                    let candidate = format!("{raw}__lyknName{suffix}");
+                    suffix = suffix.checked_add(1).expect("finite allocation");
+                    let key = crate::codegen::names::emitted_identifier_key(&candidate);
+                    if !fallback_reserved.contains(&key) && fresh_taken.insert(key) {
+                        break candidate;
+                    }
                 }
+            } else if let Some(inert) = transport_inert.get(&group_id) {
+                inert.clone()
+            } else {
+                raw.clone()
+            };
+            for index in indices {
+                self.renamed.insert(BindingId(*index), selected.clone());
             }
         }
     }
 
-    fn rewrite(&self, forms: &mut [SExpr]) {
+    fn allocate_label_names(&mut self) {
+        let preferred: HashSet<String> = self
+            .labels
+            .iter()
+            .map(|label| crate::codegen::names::emitted_identifier_key(&label.raw))
+            .collect();
+        let mut selected: Vec<String> = Vec::with_capacity(self.labels.len());
+        let mut taken = HashSet::new();
+        for label in &self.labels {
+            let key = crate::codegen::names::emitted_identifier_key(&label.raw);
+            let conflicts = label.conflicts.iter().any(|prior| {
+                crate::codegen::names::emitted_identifier_key(&selected[*prior]) == key
+            });
+            let name = if conflicts {
+                let mut suffix = 0usize;
+                loop {
+                    let candidate = format!("{}__lyknName{suffix}", label.raw);
+                    suffix = suffix.checked_add(1).expect("finite label allocation");
+                    let candidate_key = crate::codegen::names::emitted_identifier_key(&candidate);
+                    if !preferred.contains(&candidate_key) && taken.insert(candidate_key) {
+                        break candidate;
+                    }
+                }
+            } else {
+                taken.insert(key);
+                label.raw.clone()
+            };
+            for path in &label.sites {
+                if name != label.raw {
+                    self.label_rewrites.insert(path.clone(), name.clone());
+                }
+            }
+            selected.push(name);
+        }
+    }
+
+    pub(super) fn rewrite(&self, forms: &mut Vec<SExpr>) {
         for (index, form) in forms.iter_mut().enumerate() {
             self.rewrite_node(form, &mut vec![index]);
+        }
+        self.rewrite_inline_exports(forms);
+        self.rewrite_live_exports(forms);
+    }
+
+    fn rewrite_inline_exports(&self, forms: &mut Vec<SExpr>) {
+        let mut exports = self.inline_exports.iter().collect::<Vec<_>>();
+        exports.sort_by(|left, right| right.path.cmp(&left.path));
+        for export in exports {
+            let moved = export.bindings.iter().any(|binding| {
+                self.renamed
+                    .get(binding)
+                    .is_some_and(|name| name != &self.bindings[binding.0].raw)
+            });
+            if !moved {
+                continue;
+            }
+            let Some(index) = export.path.first().copied() else {
+                continue;
+            };
+            let Some(declaration) = forms
+                .get(index)
+                .and_then(SExpr::as_list)
+                .and_then(|values| values.get(1))
+                .cloned()
+            else {
+                continue;
+            };
+            let span = declaration.span();
+            let mut names = vec![SExpr::atom("names".to_owned(), span)];
+            for binding in &export.bindings {
+                let raw = &self.bindings[binding.0].raw;
+                let local = self
+                    .renamed
+                    .get(binding)
+                    .map_or(raw.as_str(), String::as_str);
+                names.push(SExpr::List {
+                    values: vec![
+                        SExpr::atom("alias".to_owned(), span),
+                        SExpr::atom(local.to_owned(), span),
+                        SExpr::atom(raw.clone(), span),
+                    ],
+                    span,
+                });
+            }
+            let export_names = SExpr::List {
+                values: vec![
+                    SExpr::atom("export".to_owned(), span),
+                    SExpr::List {
+                        values: names,
+                        span,
+                    },
+                ],
+                span,
+            };
+            forms.splice(index..=index, [declaration, export_names]);
+        }
+    }
+
+    fn rewrite_live_exports(&self, forms: &mut [SExpr]) {
+        for export in &self.live_exports {
+            let Some(form) = forms.get_mut(export.form_index) else {
+                continue;
+            };
+            let SExpr::List { values, .. } = form else {
+                continue;
+            };
+            let Some(SExpr::List { values: names, .. }) = values.get_mut(1) else {
+                continue;
+            };
+            for (spec_index, binding) in &export.specs {
+                let raw = &self.bindings[binding.0].raw;
+                let Some(local) = self.renamed.get(binding) else {
+                    continue;
+                };
+                if local == raw {
+                    continue;
+                }
+                let span = names[*spec_index].span();
+                names[*spec_index] = SExpr::List {
+                    values: vec![
+                        SExpr::atom("alias".to_owned(), span),
+                        SExpr::atom(local.clone(), span),
+                        SExpr::atom(raw.clone(), span),
+                    ],
+                    span,
+                };
+            }
         }
     }
 
     fn rewrite_node(&self, node: &mut SExpr, path: &mut Vec<usize>) {
+        if let Some(name) = self.label_rewrites.get(path) {
+            node.rename_atom(name);
+            return;
+        }
+        if let Some(scope) = self.semantic_undefined.get(path)
+            && self.semantic_undefined_is_shadowed(*scope)
+        {
+            let span = node.span();
+            *node = SExpr::List {
+                values: vec![
+                    SExpr::atom("void", span),
+                    SExpr::Number { value: 0.0, span },
+                ],
+                span,
+            };
+            return;
+        }
         if node.is_atom() && !self.roles.contains_key(path) {
             // Selected structural heads are dispatch, not value occurrences.
             return;
         }
         if let Some(binding) = self.resolved.get(path) {
             let raw = &self.bindings[binding.0].raw;
-            let Some(name) = self.renamed.get(raw) else {
+            let Some(name) = self.renamed.get(binding) else {
                 return;
             };
             let original = node.as_atom().unwrap_or(raw);
             let replacement = if let Some((_, suffix)) = original.split_once(':') {
-                format!("{name}:{suffix}")
+                let physical_root = crate::codegen::names::emitted_identifier_key(name);
+                format!("{physical_root}:{suffix}")
+            } else if let Some((_, suffix)) = self.embedded_roots.get(path) {
+                let physical_root = crate::codegen::names::emitted_identifier_key(name);
+                format!("{physical_root}{suffix}")
             } else {
                 name.clone()
             };
-            node.rename_atom_for_test(&replacement);
+            node.rename_atom(&replacement);
             return;
         }
         if let SExpr::List { values, .. } = node {
@@ -778,6 +2195,28 @@ impl NamePlan {
             }
         }
     }
+
+    fn semantic_undefined_is_shadowed(&self, mut scope: ScopeId) -> bool {
+        let key = crate::codegen::names::emitted_identifier_key("undefined");
+        loop {
+            for binding_id in self.scopes[scope.0].bindings.values() {
+                let binding = &self.bindings[binding_id.0];
+                if crate::codegen::names::emitted_identifier_key(&binding.raw) == key {
+                    let selected = self
+                        .renamed
+                        .get(binding_id)
+                        .map_or(binding.raw.as_str(), String::as_str);
+                    if crate::codegen::names::emitted_identifier_key(selected) == key {
+                        return true;
+                    }
+                }
+            }
+            let Some(parent) = self.scopes[scope.0].parent else {
+                return false;
+            };
+            scope = parent;
+        }
+    }
 }
 
 fn child_path(prefix: &[usize], child: usize) -> Vec<usize> {
@@ -786,11 +2225,81 @@ fn child_path(prefix: &[usize], child: usize) -> Vec<usize> {
     path
 }
 
+fn parse_opaque_member(raw: &str) -> Option<(&str, &str, Vec<String>)> {
+    let bracket = raw.find('[')?;
+    if !raw.ends_with(']') || bracket == 0 {
+        return None;
+    }
+    let root = &raw[..bracket];
+    let root_end = root.find(['.', ':']).unwrap_or(root.len());
+    let root_ident = &root[..root_end];
+    if !is_js_identifier_fragment(root_ident) {
+        return None;
+    }
+    let contents = &raw[bracket + 1..raw.len() - 1];
+    Some((
+        root_ident,
+        &raw[root_ident.len()..],
+        opaque_identifier_runs(contents),
+    ))
+}
+
+fn opaque_identifier_runs(text: &str) -> Vec<String> {
+    let mut names = Vec::new();
+    let mut start = None;
+    let mut quote = None;
+    let mut escaped = false;
+    for (index, ch) in text.char_indices() {
+        if let Some(delimiter) = quote {
+            if escaped {
+                escaped = false;
+            } else if ch == '\\' {
+                escaped = true;
+            } else if ch == delimiter {
+                quote = None;
+            }
+            continue;
+        }
+        if ch == '\'' || ch == '"' {
+            if let Some(begin) = start.take() {
+                names.push(text[begin..index].to_owned());
+            }
+            quote = Some(ch);
+            continue;
+        }
+        let ident_start = ch == '_' || ch == '$' || ch.is_alphabetic() || ch == '\\';
+        let ident_continue = ident_start || ch.is_ascii_digit();
+        match (start, ident_continue, ident_start) {
+            (None, _, true) => start = Some(index),
+            (Some(_), true, _) => {}
+            (Some(begin), false, _) => {
+                names.push(text[begin..index].to_owned());
+                start = None;
+            }
+            (None, _, false) => {}
+        }
+    }
+    if let Some(begin) = start {
+        names.push(text[begin..].to_owned());
+    }
+    names
+}
+
+fn is_js_identifier_fragment(text: &str) -> bool {
+    let mut chars = text.chars();
+    let Some(first) = chars.next() else {
+        return false;
+    };
+    (first == '_' || first == '$' || first.is_ascii_alphabetic() || first == '\\')
+        && chars.all(|ch| {
+            ch == '_' || ch == '$' || ch.is_ascii_alphanumeric() || ch == '\\' || ch == 'u'
+        })
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
     use std::process::{Command, Output};
-    use std::time::{SystemTime, UNIX_EPOCH};
 
     fn execute_kernel(source: &str) -> Output {
         let mut forms = crate::reader::read(source).expect("kernel fixture parses");
@@ -801,14 +2310,8 @@ mod tests {
     }
 
     fn execute_js(js: &str) -> Output {
-        let stamp = SystemTime::now()
-            .duration_since(UNIX_EPOCH)
-            .expect("system clock is after Unix epoch")
-            .as_nanos();
-        let path = std::env::temp_dir().join(format!(
-            "lykn-s07-kernel-{}-{stamp}.mjs",
-            std::process::id()
-        ));
+        let temp = tempfile::tempdir().expect("temporary module directory is created");
+        let path = temp.path().join("fixture.mjs");
         std::fs::write(&path, js).expect("temporary module writes");
         let output = Command::new("deno")
             .args([
@@ -823,7 +2326,6 @@ mod tests {
             .arg(&path)
             .output()
             .expect("Deno runs emitted kernel module");
-        let _ = std::fs::remove_file(path);
         output
     }
 
@@ -860,7 +2362,10 @@ mod tests {
                 .count(),
             2
         );
-        assert_eq!(plan.renamed.get("some-name"), Some(&"some-name".to_owned()));
+        assert_eq!(
+            plan.selected_for_raw("some-name").map(String::as_str),
+            Some("some-name")
+        );
     }
 
     #[test]
@@ -975,8 +2480,10 @@ mod tests {
         .unwrap();
         let collision_plan = NamePlan::build(&collision).unwrap();
         assert_eq!(
-            collision_plan.renamed.get("someName"),
-            Some(&"someName__lyknName1".to_owned())
+            collision_plan
+                .selected_for_raw("someName")
+                .map(String::as_str),
+            Some("someName__lyknName1")
         );
     }
 
@@ -1021,19 +2528,39 @@ mod tests {
         let mut inert_forms = crate::reader::read(inert_slots_source).unwrap();
         let inert_plan = NamePlan::build(&inert_forms).unwrap();
         assert_eq!(
-            inert_plan.renamed.get("some-name"),
-            Some(&"some-name".to_owned())
+            inert_plan.selected_for_raw("some-name").map(String::as_str),
+            Some("some-name")
         );
         inert_plan.rewrite(&mut inert_forms);
         let inert_js = crate::codegen::emit_module_js(&inert_forms).unwrap();
         assert!(inert_js.contains("const someName = 1;"), "{inert_js}");
         assert_eq!(stdout(&execute_js(&inert_js)), "1\n");
 
-        let incomplete_if = crate::reader::read("(const some-name 1) (if someName)").unwrap();
-        let incomplete_if_plan = NamePlan::build(&incomplete_if).unwrap();
+        for head in ["if"] {
+            let one_operand_if = execute_kernel(&format!(
+                "(const some-name 41) (= globalThis:someName false) ({head} someName) (console:log \"guarded\" some-name)"
+            ));
+            assert!(
+                one_operand_if.status.success(),
+                "{}",
+                String::from_utf8_lossy(&one_operand_if.stderr)
+            );
+            assert_eq!(stdout(&one_operand_if), "");
+        }
+        // `kernel:if` is classified into the native `if` head before this
+        // complete-kernel planner runs. Its raw writer API still treats the
+        // unclassified spelling as `kernel.if(...)`; keep its operand walk
+        // covered here and exercise emitted behavior through native admission.
+        let escaped_if = crate::reader::read("(const some-name 41) (kernel:if someName)").unwrap();
+        let escaped_plan = NamePlan::build(&escaped_if).unwrap();
+        assert!(escaped_plan.foreign.values().any(|name| name == "someName"));
+        let zero_operand_if = crate::reader::read("(const some-name 1) (if)").unwrap();
+        let zero_operand_plan = NamePlan::build(&zero_operand_if).unwrap();
         assert_eq!(
-            incomplete_if_plan.renamed.get("some-name"),
-            Some(&"some-name".to_owned())
+            zero_operand_plan
+                .selected_for_raw("some-name")
+                .map(String::as_str),
+            Some("some-name")
         );
 
         let partial_default =
@@ -1148,6 +2675,362 @@ mod tests {
     }
 
     #[test]
+    fn writer_loop_switch_and_catch_scopes_preserve_outer_reads() {
+        let loop_result = execute_kernel(
+            "(const outer-name 41) (for-of outerName (array 1) (console:log outer-name))",
+        );
+        assert!(
+            loop_result.status.success(),
+            "{}",
+            String::from_utf8_lossy(&loop_result.stderr)
+        );
+        assert_eq!(stdout(&loop_result), "41\n");
+
+        let switch_result = execute_kernel(
+            "(const outer-name 41) (switch 0 (0 (let outerName 1) (console:log outer-name)))",
+        );
+        assert!(
+            switch_result.status.success(),
+            "{}",
+            String::from_utf8_lossy(&switch_result.stderr)
+        );
+        assert_eq!(stdout(&switch_result), "41\n");
+
+        let catch_result = execute_kernel(
+            "(const outer-name 41) (try (throw 0) (catch outerName (console:log outer-name)))",
+        );
+        assert!(
+            catch_result.status.success(),
+            "{}",
+            String::from_utf8_lossy(&catch_result.stderr)
+        );
+        assert_eq!(stdout(&catch_result), "41\n");
+    }
+
+    #[test]
+    fn disjoint_physical_preferences_do_not_force_cross_region_renames() {
+        let forms = crate::reader::read(
+            "(= globalThis:someName 41) (function isolated (some-name) (return some-name)) (console:log someName) (function sibling (someName) (return someName))",
+        )
+        .unwrap();
+        let plan = NamePlan::build(&forms).unwrap();
+        assert_eq!(
+            plan.selected_for_raw("some-name").map(String::as_str),
+            Some("some-name")
+        );
+        assert_eq!(
+            plan.selected_for_raw("someName").map(String::as_str),
+            Some("someName")
+        );
+    }
+
+    #[test]
+    fn function_parameter_and_body_declaration_region_keys_are_separate() {
+        let mut forms = crate::reader::read(
+            "(function choose (some-name) (const someName 7) (return some-name)) (console:log (choose 41))",
+        )
+        .unwrap();
+        let plan = NamePlan::build(&forms).unwrap();
+        assert_eq!(
+            plan.selected_for_raw("some-name").map(String::as_str),
+            Some("some-name")
+        );
+        assert_eq!(
+            plan.selected_for_raw("someName").map(String::as_str),
+            Some("someName__lyknName0")
+        );
+        plan.rewrite(&mut forms);
+        let js = crate::codegen::emit_module_js(&forms).unwrap();
+        assert!(js.contains("const someName__lyknName0 = 7;"), "{js}");
+        assert_eq!(stdout(&execute_js(&js)), "41\n");
+    }
+
+    #[test]
+    fn compiler_undefined_fallback_avoids_a_source_binding_capture() {
+        let mut forms = crate::reader::read("(const undefined 9) (console:log undefined)").unwrap();
+        let span = crate::reader::source_loc::Span::default();
+        forms.push(SExpr::List {
+            values: vec![
+                SExpr::atom("console:log", span),
+                SExpr::compiler_undefined(span),
+            ],
+            span,
+        });
+        let plan = NamePlan::build(&forms).unwrap();
+        plan.rewrite(&mut forms);
+        let js = crate::codegen::emit_module_js(&forms).unwrap();
+        assert!(js.contains("console.log(void 0);"), "{js}");
+        assert_eq!(stdout(&execute_js(&js)), "9\nundefined\n");
+
+        let mut unshadowed = vec![SExpr::List {
+            values: vec![
+                SExpr::atom("console:log", span),
+                SExpr::compiler_undefined(span),
+            ],
+            span,
+        }];
+        let plan = NamePlan::build(&unshadowed).unwrap();
+        plan.rewrite(&mut unshadowed);
+        assert_eq!(
+            crate::codegen::emit_module_js(&unshadowed).unwrap(),
+            "console.log(undefined);\n"
+        );
+    }
+
+    #[test]
+    fn native_emitter_semantic_undefined_is_safe_beside_exact_source_parameter() {
+        use crate::ast::surface::{
+            FuncClause, ParamShape, SurfaceForm, TypeAnnotation, TypedParam,
+        };
+        let span = crate::reader::source_loc::Span::default();
+        let source = vec![
+            SurfaceForm::Func {
+                name: "empty".to_owned(),
+                name_span: span,
+                clauses: vec![FuncClause {
+                    args: vec![ParamShape::Simple(TypedParam {
+                        type_ann: TypeAnnotation {
+                            name: "any".to_owned(),
+                            span,
+                        },
+                        name: "undefined".to_owned(),
+                        name_span: span,
+                        default_value: None,
+                        is_rest: false,
+                    })],
+                    returns: None,
+                    pre: None,
+                    post: None,
+                    body: Vec::new(),
+                    span,
+                }],
+                span,
+            },
+            SurfaceForm::FunctionCall {
+                head: SExpr::atom("console:log", span),
+                args: vec![SExpr::List {
+                    values: vec![
+                        SExpr::atom("empty", span),
+                        SExpr::Number { value: 7.0, span },
+                    ],
+                    span,
+                }],
+                span,
+            },
+        ];
+        let unit = crate::analysis::analyze(source).expect("synthetic semantic source analyzes");
+        let kernel = crate::emitter::emit(&unit, false).expect("native emitter plans whole unit");
+        let js = crate::codegen::emit_module_js(&kernel).expect("writer emits planned unit");
+        assert!(js.contains("function empty(undefined)"), "{js}");
+        assert!(js.contains("return void 0;"), "{js}");
+        assert_eq!(stdout(&execute_js(&js)), "undefined\n");
+    }
+
+    #[test]
+    fn opaque_index_conflict_is_diagnosed_but_structural_and_quoted_reads_execute() {
+        let ambiguous = crate::reader::read(
+            "(= globalThis:someName 1) (const box (array 41 7)) (function read-box (some-name) (array someName box[someName|0]))",
+        )
+        .unwrap();
+        let ambiguous_plan = NamePlan::build(&ambiguous).unwrap();
+        let diagnostic = ambiguous_plan.diagnostic().expect("opaque rename conflict");
+        assert!(diagnostic.message.contains("opaque JavaScript reference"));
+        assert!(
+            diagnostic
+                .suggestion
+                .as_deref()
+                .unwrap_or_default()
+                .contains("structural `get`")
+        );
+
+        for opaque in ["box[0|someName]", "box[first+someName]"] {
+            let source = format!(
+                "(= globalThis:someName 1) (const box (array 41 7)) (function read-box (some-name) (return (array someName {opaque})))"
+            );
+            let forms = crate::reader::read(&source).unwrap();
+            let plan = NamePlan::build(&forms).unwrap();
+            assert!(
+                plan.diagnostic().is_some_and(|diagnostic| diagnostic
+                    .message
+                    .contains("opaque JavaScript reference")),
+                "opaque operand `{opaque}` must reserve its later identifier run"
+            );
+        }
+
+        let explicit = execute_kernel(
+            "(= globalThis:someName 1) (const box (array 41 7)) (function read-box (some-name) (console:log (JSON:stringify (array someName (get box some-name))))) (read-box 0)",
+        );
+        assert!(
+            explicit.status.success(),
+            "{}",
+            String::from_utf8_lossy(&explicit.stderr)
+        );
+        assert_eq!(stdout(&explicit), "[1,41]\n");
+
+        let quoted = execute_kernel(
+            "(= globalThis:someName 1) (const box (object (:someName 33))) (function read-box (some-name) (console:log (JSON:stringify (array someName some-name box[\"someName\"])))) (read-box 0)",
+        );
+        assert!(
+            quoted.status.success(),
+            "{}",
+            String::from_utf8_lossy(&quoted.stderr)
+        );
+        assert_eq!(stdout(&quoted), "[1,0,33]\n");
+
+        let keyword = execute_kernel(
+            "(const some-name 41) (const box (object (:someName 33))) (console:log (get box :some-name) some-name)",
+        );
+        assert!(
+            keyword.status.success(),
+            "{}",
+            String::from_utf8_lossy(&keyword.stderr)
+        );
+        assert_eq!(stdout(&keyword), "33 41\n");
+
+        let eval_free =
+            crate::reader::read("(function read-name (some-name) (return (eval \"someName\")))")
+                .unwrap();
+        let eval_plan = NamePlan::build(&eval_free).unwrap();
+        assert!(eval_plan.diagnostic().is_none());
+
+        let escaped_eval = crate::reader::read(
+            r#"(function read-name (some-name) (return (\u0065val "someName")))"#,
+        )
+        .unwrap();
+        assert!(
+            NamePlan::build(&escaped_eval)
+                .unwrap()
+                .diagnostic()
+                .is_none()
+        );
+
+        let normalized_eval =
+            crate::reader::read("(function read-name (eval!) (return (eval \"someName\")))")
+                .unwrap();
+        let normalized_eval_plan = NamePlan::build(&normalized_eval).unwrap();
+        assert!(normalized_eval_plan.diagnostic().is_some());
+
+        let eval_conflict = crate::reader::read(
+            "(= globalThis:someName 41) (function read-name (some-name) (array someName (eval \"someName\")))",
+        )
+        .unwrap();
+        let eval_plan = NamePlan::build(&eval_conflict).unwrap();
+        assert!(eval_plan.diagnostic().is_some_and(|diagnostic| {
+            diagnostic
+                .suggestion
+                .as_deref()
+                .unwrap_or_default()
+                .contains("explicit Lykn reference")
+        }));
+
+        let pinned = execute_kernel(
+            "(const some-name 0) (const box (array 41 7)) (function read-box (someName) (console:log (JSON:stringify (array some-name box[someName|0] (get box someName))))) (read-box 1)",
+        );
+        assert!(
+            pinned.status.success(),
+            "{}",
+            String::from_utf8_lossy(&pinned.stderr)
+        );
+        assert_eq!(stdout(&pinned), "[0,7,7]\n");
+    }
+
+    #[test]
+    fn explicit_object_keys_are_data_while_shorthand_tracks_its_binding() {
+        let output = execute_kernel(
+            "(= globalThis:someName 99) (const someName 41) (console:log (JSON:stringify (object (someName 7) someName))) (console:log some-name)",
+        );
+        assert!(
+            output.status.success(),
+            "{}",
+            String::from_utf8_lossy(&output.stderr)
+        );
+        let output = stdout(&output);
+        assert_eq!(output, "{\"someName\":7,\"someName__lyknName0\":41}\n99\n");
+
+        let proto = execute_kernel(
+            "(const --proto__ 7) (const __proto__ 41) (console:log (JSON:stringify (object __proto__)))",
+        );
+        assert!(
+            proto.status.success(),
+            "{}",
+            String::from_utf8_lossy(&proto.stderr)
+        );
+        assert_eq!(stdout(&proto), "{\"__proto____lyknName0\":41}\n");
+    }
+
+    #[test]
+    fn imports_and_class_method_locals_follow_their_writer_binding_slots() {
+        let mut imported = crate::reader::read(
+            "(import \"./dep.js\" ((alias exported someName))) (console:log some-name)",
+        )
+        .unwrap();
+        let plan = NamePlan::build(&imported).unwrap();
+        plan.rewrite(&mut imported);
+        let js = crate::codegen::emit_module_js(&imported).unwrap();
+        assert!(js.contains("exported as someName__lyknName0"), "{js}");
+        assert!(js.contains("console.log(someName)"), "{js}");
+
+        let mut class = crate::reader::read(
+            "(const someName 41) (class Thing () (run (someName) (return someName))) (console:log some-name)",
+        )
+        .unwrap();
+        let plan = NamePlan::build(&class).unwrap();
+        plan.rewrite(&mut class);
+        let js = crate::codegen::emit_module_js(&class).unwrap();
+        assert!(js.contains("const someName__lyknName0 = 41;"), "{js}");
+        assert!(js.contains("run(someName)"), "{js}");
+        assert!(js.contains("return someName;"), "{js}");
+        assert!(js.contains("console.log(someName)"), "{js}");
+    }
+
+    #[test]
+    fn inline_and_live_exports_rewrite_only_their_local_binding_slots() {
+        let inline = execute_kernel("(export (const some-name 41)) (console:log some-name)");
+        assert!(
+            inline.status.success(),
+            "{}",
+            String::from_utf8_lossy(&inline.stderr)
+        );
+        assert_eq!(stdout(&inline), "41\n");
+
+        let mut live = crate::reader::read(
+            "(= globalThis:someName 99) (const some-name 41) (export (names (alias some-name public-name))) (console:log someName some-name)",
+        )
+        .unwrap();
+        let plan = NamePlan::build(&live).unwrap();
+        plan.rewrite(&mut live);
+        let js = crate::codegen::emit_module_js(&live).unwrap();
+        assert!(
+            js.contains("export {someName__lyknName0 as publicName};"),
+            "{js}"
+        );
+        let runtime = execute_js(&js);
+        assert!(
+            runtime.status.success(),
+            "{}",
+            String::from_utf8_lossy(&runtime.stderr)
+        );
+        assert_eq!(stdout(&runtime), "99 41\n");
+    }
+
+    #[test]
+    fn source_declaration_names_stay_public_in_dts_when_kernel_locals_are_renamed() {
+        let parsed =
+            crate::reader::read("(export (bind some-name 41)) (bind someName 99)").unwrap();
+        let resolved = crate::resolver::resolve(&parsed);
+        let classified = crate::classifier::classify(&resolved).unwrap();
+        let unit = crate::analysis::analyze(classified).unwrap();
+        let (dts, warnings) = crate::emitter::dts::emit_dts_module(&unit, "fixture.lykn");
+        assert!(warnings.is_empty());
+        assert!(dts.contains("export const someName:"), "{dts}");
+        assert!(!dts.contains("lyknName"), "{dts}");
+
+        let kernel = crate::emitter::emit(&unit, false).unwrap();
+        let js = crate::codegen::emit_module_js(&kernel).unwrap();
+        assert!(js.contains("someName__lyknName0"), "{js}");
+    }
+
+    #[test]
     fn tagged_bound_callee_rewrites_and_fresh_plans_are_deterministic() {
         let source =
             "(const some-name 1) (function someName () (return 41)) (console:log (someName))";
@@ -1182,13 +3065,58 @@ mod tests {
             crate::codegen::emit_module_js(&rewritten_a).unwrap(),
             crate::codegen::emit_module_js(&rewritten_b).unwrap()
         );
+
+        let mut contextual =
+            crate::reader::read("(const get 1) (console:log (get 2) get:foo)").unwrap();
+        if let SExpr::List { values, .. } = &mut contextual[1]
+            && let SExpr::List { values: call, .. } = &mut values[1]
+        {
+            call[0] = call[0]
+                .clone()
+                .with_name_res(crate::ast::sexpr::NameRes::BindingRef);
+        }
+        NamePlan::build(&contextual)
+            .unwrap()
+            .rewrite(&mut contextual);
+        let contextual_js = crate::codegen::emit_module_js(&contextual).unwrap();
+        assert!(contextual_js.contains("const get = 1;"), "{contextual_js}");
+        assert!(
+            contextual_js.contains("console.log(get(2), get.foo);"),
+            "{contextual_js}"
+        );
     }
 
     #[test]
-    fn unsupported_recognized_structural_roles_fail_closed() {
-        let forms = crate::reader::read("(while true (break))").unwrap();
-        let error = NamePlan::build(&forms).unwrap_err();
-        assert!(error.contains("unsupported structural role `while`"));
+    fn label_control_slots_do_not_enter_the_value_binding_namespace() {
+        let mut forms = crate::reader::read("(const label 1) (label outer (break outer))").unwrap();
+        let plan = NamePlan::build(&forms).unwrap();
+        plan.rewrite(&mut forms);
+        let js = crate::codegen::emit_module_js(&forms).unwrap();
+        assert!(js.contains("const label = 1;"), "{js}");
+        assert!(js.contains("outer: break outer;"), "{js}");
+    }
+
+    #[test]
+    fn nested_normalized_labels_keep_distinct_break_and_continue_targets() {
+        let broken = execute_kernel(
+            "(= globalThis:result 0) (label some-name (label someName (block (= globalThis:result 1) (break some-name) (= globalThis:result 2)))) (console:log globalThis:result)",
+        );
+        assert!(
+            broken.status.success(),
+            "{}",
+            String::from_utf8_lossy(&broken.stderr)
+        );
+        assert_eq!(stdout(&broken), "1\n");
+
+        let continued = execute_kernel(
+            "(= globalThis:count 0) (label loop-name (while true (block (++ globalThis:count) (label loopName (block (if (=== globalThis:count 1) (continue loop-name) (break loopName)))) (break loop-name)))) (console:log globalThis:count)",
+        );
+        assert!(
+            continued.status.success(),
+            "{}",
+            String::from_utf8_lossy(&continued.stderr)
+        );
+        assert_eq!(stdout(&continued), "2\n");
     }
 
     #[test]

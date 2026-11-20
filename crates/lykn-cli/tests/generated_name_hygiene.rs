@@ -243,6 +243,129 @@ fn actual_lykn_lyk_check_compile_strip_and_kernel_json_compiler_consumer() {
 }
 
 #[test]
+fn actual_lyk_policy_and_test_preflight_use_exact_source_root_names() {
+    let temp = TempDir::new_in(root()).expect("temporary project inside repository");
+    let foreign = temp.path().join("foreign_test.lyk");
+    fs::write(&foreign, "(const Reflect! 1)\n(kernel:= Reflect:apply 9)\n")
+        .expect("write foreign-root kernel fixture");
+
+    for command in ["check", "compile"] {
+        let mut cli_command = cli();
+        cli_command.current_dir(root()).arg(command).arg(&foreign);
+        if command == "compile" {
+            cli_command.arg("-o").arg(temp.path().join("foreign.mjs"));
+        }
+        let result = output(&mut cli_command);
+        let stderr = String::from_utf8_lossy(&result.stderr);
+        assert!(
+            !result.status.success(),
+            "{command} unexpectedly accepted: {stderr}"
+        );
+        assert!(stderr.contains("protected slot Reflect.apply"), "{stderr}");
+    }
+
+    for (label, conditional) in [("bare-if", "if"), ("escaped-if", "kernel:if")] {
+        let file = temp.path().join(format!("{label}.lyk"));
+        fs::write(
+            &file,
+            format!(
+                "(const someName true)\n(const some-name 41)\n({conditional} someName)\n(console:log \"after\" some-name)\n"
+            ),
+        )
+        .expect("write one-operand kernel if fixture");
+        let js_path = temp.path().join(format!("{label}.mjs"));
+        let compiled = output(
+            cli()
+                .current_dir(root())
+                .arg("compile")
+                .arg(&file)
+                .arg("-o")
+                .arg(&js_path),
+        );
+        assert!(
+            compiled.status.success(),
+            "{label} compile: {}",
+            String::from_utf8_lossy(&compiled.stderr)
+        );
+        let runtime = run_generated(&js_path);
+        assert!(
+            runtime.status.success(),
+            "{label} runtime: {}",
+            String::from_utf8_lossy(&runtime.stderr)
+        );
+        assert_eq!(runtime.stdout, b"after 41\n");
+    }
+
+    let preflight = output(
+        cli()
+            .current_dir(root())
+            .arg("test")
+            .arg("--compile-only")
+            .arg("--out-dir")
+            .arg(temp.path().join("test-output"))
+            .arg(&foreign),
+    );
+    let stderr = String::from_utf8_lossy(&preflight.stderr);
+    assert!(
+        !preflight.status.success(),
+        "test preflight accepted: {stderr}"
+    );
+    assert!(stderr.contains("protected slot Reflect.apply"), "{stderr}");
+    assert!(stderr.contains("DD-58 kernel-only validation"), "{stderr}");
+
+    let plain_kernel = temp.path().join("plain_kernel.lyk");
+    fs::write(
+        &plain_kernel,
+        "(const some-name 41)\n(const someName 99)\n(function read-value () (return some-name))\n(console:log (read-value))\n",
+    )
+    .expect("write plain kernel callable fixture");
+    let plain_output = temp.path().join("plain-kernel.mjs");
+    let checked = output(cli().current_dir(root()).arg("check").arg(&plain_kernel));
+    assert!(
+        checked.status.success(),
+        "plain kernel check: {}",
+        String::from_utf8_lossy(&checked.stderr)
+    );
+    let compiled = output(
+        cli()
+            .current_dir(root())
+            .arg("compile")
+            .arg(&plain_kernel)
+            .arg("-o")
+            .arg(&plain_output),
+    );
+    assert!(
+        compiled.status.success(),
+        "plain kernel compile: {}",
+        String::from_utf8_lossy(&compiled.stderr)
+    );
+    let runtime = run_generated(&plain_output);
+    assert!(
+        runtime.status.success(),
+        "plain kernel runtime: {}",
+        String::from_utf8_lossy(&runtime.stderr)
+    );
+    assert_eq!(runtime.stdout, b"41\n");
+
+    let bound = temp.path().join("bound_test.lyk");
+    fs::write(&bound, "(const Reflect 1)\n(kernel:= Reflect:apply 9)\n")
+        .expect("write exact-bound kernel fixture");
+    for command in ["check", "compile"] {
+        let mut cli_command = cli();
+        cli_command.current_dir(root()).arg(command).arg(&bound);
+        if command == "compile" {
+            cli_command.arg("-o").arg(temp.path().join("bound.mjs"));
+        }
+        let result = output(&mut cli_command);
+        assert!(
+            result.status.success(),
+            "{command} rejected exact local root: {}",
+            String::from_utf8_lossy(&result.stderr)
+        );
+    }
+}
+
+#[test]
 fn actual_package_build_keeps_source_exports_and_overloaded_calls() {
     let temp = TempDir::new().expect("temporary package project");
     let package = temp.path().join("packages/hygiene");
@@ -364,6 +487,66 @@ fn escaped_keyword_alias_and_ordinary_atom_read_remain_live() {
 }
 
 #[test]
+fn opaque_member_reads_diagnose_required_rename_and_keep_structural_controls() {
+    let ambiguous_temp = TempDir::new().expect("opaque member source project");
+    let ambiguous_file = ambiguous_temp.path().join("opaque.lykn");
+    fs::write(
+        &ambiguous_file,
+        "(bind box (array 41 7))\n(set-symbol! globalThis \"someName\" 1)\n(func read-box :args (:number some-name) :returns :array :body (array someName box[someName|0]))\n(console:log (read-box 0))\n",
+    )
+    .expect("write opaque member fixture");
+    let output_path = ambiguous_temp.path().join("opaque.mjs");
+    let rejected = output(
+        cli()
+            .current_dir(ambiguous_temp.path())
+            .arg("compile")
+            .arg(&ambiguous_file)
+            .arg("-o")
+            .arg(&output_path),
+    );
+    let stderr = String::from_utf8_lossy(&rejected.stderr);
+    assert!(!rejected.status.success(), "{stderr}");
+    assert!(stderr.contains("opaque JavaScript reference"), "{stderr}");
+    assert!(stderr.contains("structural `get`"), "{stderr}");
+    assert!(
+        stderr.contains("3:"),
+        "diagnostic should point into the source: {stderr}"
+    );
+    assert!(
+        !output_path.exists(),
+        "blocked compile must not write an artifact"
+    );
+
+    let explicit_temp = TempDir::new().expect("structural member project");
+    let (explicit_path, _) = compile_fixture(
+        &explicit_temp,
+        "(bind box (array 41 7))\n(set-symbol! globalThis \"someName\" 1)\n(func read-box :args (:number some-name) :returns :string :body (JSON:stringify (array someName (get box some-name))))\n(console:log (read-box 0))\n",
+        "explicit-member",
+    );
+    let explicit_runtime = run_generated(&explicit_path);
+    assert!(
+        explicit_runtime.status.success(),
+        "{}",
+        String::from_utf8_lossy(&explicit_runtime.stderr)
+    );
+    assert_eq!(explicit_runtime.stdout, b"[1,41]\n");
+
+    let quoted_temp = TempDir::new().expect("quoted bracket-key project");
+    let (quoted_path, _) = compile_fixture(
+        &quoted_temp,
+        "(bind box (object (:someName 33)))\n(set-symbol! globalThis \"someName\" 1)\n(func read-box :args (:number some-name) :returns :string :body (JSON:stringify (array someName some-name box[\"someName\"])))\n(console:log (read-box 0))\n",
+        "quoted-member",
+    );
+    let quoted_runtime = run_generated(&quoted_path);
+    assert!(
+        quoted_runtime.status.success(),
+        "{}",
+        String::from_utf8_lossy(&quoted_runtime.stderr)
+    );
+    assert_eq!(quoted_runtime.stdout, b"[1,0,33]\n");
+}
+
+#[test]
 fn native_threading_preserves_null_order_and_once_only_effects() {
     let null_temp = TempDir::new().expect("null-safe Source project");
     let (null_path, _) = compile_fixture(
@@ -448,5 +631,151 @@ fn native_kernel_json_keyword_collision_reaches_actual_public_compiler() {
         String::from_utf8_lossy(&consumed.stderr)
     );
     assert_eq!(consumed.stdout, b"7\n");
+    assert!(consumed.stderr.is_empty());
+}
+
+#[test]
+fn kernel_json_keeps_bound_array_calls_and_bare_callback_aliases() {
+    let temp = TempDir::new().expect("bound kernel-call Source project");
+    let file = temp.path().join("array-shadow.lykn");
+    fs::write(
+        &file,
+        "(console:log (JSON:stringify (array 1 2)))\n(do\n  (func array :args (:number value) :returns :number :body (+ value 1))\n  (bind callback array)\n  (console:log (array 40) (callback 40)))\n(kernel:function lambda () (return 42))\n(console:log (lambda))\n",
+    )
+    .expect("write real-form and bound-call fixture");
+    let json = output(
+        cli()
+            .current_dir(temp.path())
+            .arg("compile")
+            .arg(&file)
+            .arg("--kernel-json"),
+    );
+    assert!(
+        json.status.success(),
+        "kernel JSON compile: {}",
+        String::from_utf8_lossy(&json.stderr)
+    );
+    let kernel_json = String::from_utf8(json.stdout).expect("kernel JSON is UTF-8");
+    let encoded = serde_json::to_string(&kernel_json).unwrap();
+    let script = format!(
+        "import {{ compile }} from \"./packages/lang/compiler.js\";\nconst kernel = JSON.parse({encoded});\nconst js = compile(kernel);\nawait import(`data:text/javascript;base64,${{btoa(js)}}`);"
+    );
+    let consumed = output(Command::new("deno").current_dir(root()).args([
+        "eval",
+        "--config",
+        "project.json",
+        "--ext=js",
+        &script,
+    ]));
+    assert!(
+        consumed.status.success(),
+        "public compiler: {}",
+        String::from_utf8_lossy(&consumed.stderr)
+    );
+    assert_eq!(consumed.stdout, b"[1,2]\n41 41\n42\n");
+    assert!(consumed.stderr.is_empty());
+}
+
+#[test]
+fn moved_live_export_keeps_public_name_dts_and_importer_observe_updates() {
+    let temp = TempDir::new().expect("temporary live-export project");
+    let module_source = temp.path().join("module.lykn");
+    fs::write(
+        &module_source,
+        "(kernel:let someName 99)\n(export (bind some-name (cell 41)))\n(export (func update :args (:number value) :returns :number :body (reset! some-name value)))\n",
+    )
+    .expect("write live-export module");
+    let module_js = temp.path().join("module.mjs");
+    let compiled_module = output(
+        cli()
+            .current_dir(temp.path())
+            .arg("compile")
+            .arg(&module_source)
+            .arg("-o")
+            .arg(&module_js),
+    );
+    assert!(
+        compiled_module.status.success(),
+        "compile exporting module: {}",
+        String::from_utf8_lossy(&compiled_module.stderr)
+    );
+    let generated_module = fs::read_to_string(&module_js).expect("generated export module");
+    assert!(
+        generated_module.contains("export {someName__lyknName0 as someName};"),
+        "moved local retains source export key: {generated_module}"
+    );
+    let dts = fs::read_to_string(module_js.with_extension("d.ts")).expect("generated DTS");
+    assert!(dts.contains("export const someName:"), "{dts}");
+    assert!(!dts.contains("lyknName"), "{dts}");
+
+    let importer_source = temp.path().join("importer.lykn");
+    fs::write(
+        &importer_source,
+        "(import \"./module.mjs\" ((alias someName exported-cell) update))\n(console:log exported-cell.value)\n(update 42)\n(console:log exported-cell.value)\n",
+    )
+    .expect("write importing module");
+    let importer_js = temp.path().join("importer.mjs");
+    let compiled_importer = output(
+        cli()
+            .current_dir(temp.path())
+            .arg("compile")
+            .arg(&importer_source)
+            .arg("-o")
+            .arg(&importer_js),
+    );
+    assert!(
+        compiled_importer.status.success(),
+        "compile importing module: {}",
+        String::from_utf8_lossy(&compiled_importer.stderr)
+    );
+    let runtime = run_generated(&importer_js);
+    assert!(
+        runtime.status.success(),
+        "run live import: {}",
+        String::from_utf8_lossy(&runtime.stderr)
+    );
+    assert_eq!(runtime.stdout, b"41\n42\n");
+    assert!(runtime.stderr.is_empty());
+}
+
+#[test]
+fn kernel_form_binding_can_keep_physical_name_observed_by_opaque_member() {
+    let temp = TempDir::new().expect("temporary dispatch and opaque project");
+    let file = temp.path().join("opaque-dispatch.lyk");
+    fs::write(
+        &file,
+        "(const box (array 41))\n(kernel:function array () (console:log box[array|0]) (return 40))\n(console:log (array))\n",
+    )
+    .expect("write bound form and opaque member fixture");
+    let json = output(
+        cli()
+            .current_dir(temp.path())
+            .arg("compile")
+            .arg(&file)
+            .arg("--kernel-json"),
+    );
+    assert!(
+        json.status.success(),
+        "compile bound opaque fixture: {}",
+        String::from_utf8_lossy(&json.stderr)
+    );
+    let kernel_json = String::from_utf8(json.stdout).expect("kernel JSON is UTF-8");
+    let encoded = serde_json::to_string(&kernel_json).unwrap();
+    let script = format!(
+        "import {{ compile }} from \"./packages/lang/compiler.js\";\nconst kernel = JSON.parse({encoded});\nconst js = compile(kernel);\nawait import(`data:text/javascript;base64,${{btoa(js)}}`);"
+    );
+    let consumed = output(Command::new("deno").current_dir(root()).args([
+        "eval",
+        "--config",
+        "project.json",
+        "--ext=js",
+        &script,
+    ]));
+    assert!(
+        consumed.status.success(),
+        "public compiler on opaque bound callee: {}",
+        String::from_utf8_lossy(&consumed.stderr)
+    );
+    assert_eq!(consumed.stdout, b"41\n40\n");
     assert!(consumed.stderr.is_empty());
 }

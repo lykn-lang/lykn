@@ -37,7 +37,11 @@ fn codegen_error(message: impl Into<String>, span: Span) -> LyknError {
 
 /// Create an `Atom` with a default span.
 pub fn atom(s: &str) -> SExpr {
-    SExpr::atom(s, Span::default())
+    if s == "undefined" {
+        SExpr::compiler_undefined(Span::default())
+    } else {
+        SExpr::atom(s, Span::default())
+    }
 }
 
 /// Create a `String` literal with a default span.
