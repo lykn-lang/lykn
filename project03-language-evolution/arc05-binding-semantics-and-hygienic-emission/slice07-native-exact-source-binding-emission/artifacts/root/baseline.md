@@ -71,3 +71,20 @@ protected root and must be rejected. Only the compiler check was run.
   (set! Reflect:apply 9)
   Reflect!:apply)
 ```
+
+Three additional inputs compiled and executed with the copied a170 CLI and
+the same Deno flags after the activation assignment was issued. All returned
+0. Each defined a parameter `some-name` passed 0 and set the string-keyed
+global `someName` to 1. The table distinguishes historical output from the
+required candidate behavior.
+
+| Box | Callable body | Actual a170 stdout | Required candidate |
+| --- | --- | --- | --- |
+| `(array 41 7)` | `(array someName box[someName\|0])` | `[0,41]` | Opaque-read diagnostic at the bracket expression |
+| `(array 41 7)` | `(array someName (get box some-name))` | `[0,41]` | `[1,41]` |
+| `(obj :someName 33)` | `(array someName some-name box["someName"])` | `[0,0,33]` | `[1,0,33]` |
+
+The opaque case would require renaming the parameter to free the global
+reference while the physical bracket read still observes that parameter.
+The explicit get keeps the parameter's exact reference. The quoted key
+exercises the same spelling as property data.
