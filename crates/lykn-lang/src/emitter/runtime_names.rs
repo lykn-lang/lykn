@@ -135,6 +135,30 @@ impl NamePlan {
         self.declare(env, raw, path)
     }
 
+    fn declare_body_function(&mut self, scope: ScopeId, raw: &str, path: &[usize]) -> BindingId {
+        if self.scopes[scope.0].bindings.contains_key(raw) {
+            return self.declare(scope, raw, path);
+        }
+        let env = self.scopes[scope.0].var_env;
+        if env == scope {
+            if let Some(params) = self.scopes[env.0].parameter_parent {
+                if self.scopes[params.0].bindings.contains_key(raw) {
+                    return self.declare(env, raw, path);
+                }
+            } else if let Some(params) = self.scopes[env.0].parent
+                && let Some(id) = self.scopes[params.0].bindings.get(raw).copied()
+            {
+                if !self.bindings[id.0].sites.contains(&path.to_vec()) {
+                    self.bindings[id.0].sites.push(path.to_vec());
+                }
+                self.resolved.insert(path.to_vec(), id);
+                self.roles.insert(path.to_vec(), OccurrenceRole::Definition);
+                return id;
+            }
+        }
+        self.declare(scope, raw, path)
+    }
+
     fn lookup(&self, mut scope: ScopeId, raw: &str) -> Option<BindingId> {
         loop {
             if let Some(id) = self.scopes[scope.0].bindings.get(raw) {
@@ -154,6 +178,13 @@ impl NamePlan {
         for (index, form) in forms.iter().enumerate() {
             let path = child_path(prefix, start_index + index);
             self.predeclare_direct(form, &path, scope)?;
+        }
+        for (index, form) in forms.iter().enumerate() {
+            let path = child_path(prefix, start_index + index);
+            self.predeclare_functions(form, &path, scope)?;
+        }
+        for (index, form) in forms.iter().enumerate() {
+            let path = child_path(prefix, start_index + index);
             self.predeclare_vars(form, &path, scope)?;
         }
         for (index, form) in forms.iter().enumerate() {
@@ -185,8 +216,28 @@ impl NamePlan {
                     return Err(format!("unsupported non-scalar {head} binding at {path:?}"));
                 }
             }
+            "block" => {}
+            _ => {}
+        }
+        Ok(())
+    }
+
+    fn predeclare_functions(
+        &mut self,
+        form: &SExpr,
+        path: &[usize],
+        scope: ScopeId,
+    ) -> Result<(), String> {
+        let Some(values) = form.as_list() else {
+            return Ok(());
+        };
+        let Some(head) = values.first().and_then(SExpr::as_form_head) else {
+            return Ok(());
+        };
+        let args = &values[1..];
+        match head {
             "function" | "function*" if args.first().is_some_and(SExpr::is_atom) => {
-                self.declare(scope, args[0].as_atom().unwrap(), &child_path(path, 1));
+                self.declare_body_function(scope, args[0].as_atom().unwrap(), &child_path(path, 1));
             }
             "async" => {
                 if let Some(payload) = args.first().and_then(SExpr::as_list)
@@ -194,14 +245,13 @@ impl NamePlan {
                     && matches!(kind, "function" | "function*")
                     && let Some(name) = payload.get(1).filter(|item| item.is_atom())
                 {
-                    self.declare(
+                    self.declare_body_function(
                         scope,
                         name.as_atom().unwrap(),
                         &child_path(&child_path(path, 1), 1),
                     );
                 }
             }
-            "block" => {}
             _ => {}
         }
         Ok(())
@@ -229,6 +279,9 @@ impl NamePlan {
             }
             "block" => self.predeclare_vars_sequence(&values[1..], path, 1, scope)?,
             "if" => {
+                if values.len() < 3 {
+                    return Ok(());
+                }
                 for index in 2..values.len().min(4) {
                     let branch_path = child_path(path, index);
                     self.predeclare_vars_branch(&values[index], &branch_path, scope)?;
@@ -304,6 +357,9 @@ impl NamePlan {
                         }
                         "async" => self.visit_async(args, path, scope, statement)?,
                         "if" => {
+                            if args.len() < 2 {
+                                return Ok(());
+                            }
                             if let Some(test) = args.first() {
                                 self.visit_expr(test, &child_path(path, 1), scope, false)?;
                             }
@@ -320,25 +376,34 @@ impl NamePlan {
                                 self.visit_expr(value, &child_path(path, 1), scope, false)?;
                             }
                         }
+                        "await" => {
+                            if let Some(value) = args.first() {
+                                self.visit_expr(value, &child_path(path, 1), scope, false)?;
+                            }
+                        }
                         "?" => {
-                            for index in 0..args.len().min(3) {
-                                self.visit_expr(
-                                    &args[index],
-                                    &child_path(path, index + 1),
-                                    scope,
-                                    false,
-                                )?;
+                            if args.len() >= 3 {
+                                for index in 0..3 {
+                                    self.visit_expr(
+                                        &args[index],
+                                        &child_path(path, index + 1),
+                                        scope,
+                                        false,
+                                    )?;
+                                }
                             }
                         }
                         "=" | "+=" | "-=" | "*=" | "/=" | "%=" | "**=" | "<<=" | ">>=" | ">>>="
                         | "&=" | "|=" | "^=" | "&&=" | "||=" | "??=" => {
-                            for index in 0..args.len().min(2) {
-                                self.visit_expr(
-                                    &args[index],
-                                    &child_path(path, index + 1),
-                                    scope,
-                                    false,
-                                )?;
+                            if args.len() >= 2 {
+                                for index in 0..2 {
+                                    self.visit_expr(
+                                        &args[index],
+                                        &child_path(path, index + 1),
+                                        scope,
+                                        false,
+                                    )?;
+                                }
                             }
                         }
                         "++" | "--" | "!" | "~" | "typeof" | "void" | "delete" => {
@@ -360,23 +425,13 @@ impl NamePlan {
                         }
                         _ => {
                             // Unknown heads are ordinary calls in the live writer.
-                            self.visit_atom(
-                                &values[0],
-                                &child_path(path, 0),
-                                scope,
-                                OccurrenceRole::Callee,
-                            );
+                            self.visit_callee(&values[0], &child_path(path, 0), scope)?;
                             self.visit_all(args, path, 1, scope)?;
                         }
                     }
                 } else {
                     // Resolution-aware dispatch already selected the call path.
-                    self.visit_atom(
-                        &values[0],
-                        &child_path(path, 0),
-                        scope,
-                        OccurrenceRole::Callee,
-                    );
+                    self.visit_callee(&values[0], &child_path(path, 0), scope)?;
                     self.visit_all(&values[1..], path, 1, scope)?;
                 }
                 Ok(())
@@ -387,6 +442,20 @@ impl NamePlan {
             | SExpr::Number { .. }
             | SExpr::Bool { .. }
             | SExpr::Null { .. } => Ok(()),
+        }
+    }
+
+    fn visit_callee(
+        &mut self,
+        callee: &SExpr,
+        path: &[usize],
+        scope: ScopeId,
+    ) -> Result<(), String> {
+        if callee.is_atom() {
+            self.visit_atom(callee, path, scope, OccurrenceRole::Callee);
+            Ok(())
+        } else {
+            self.visit_expr(callee, path, scope, false)
         }
     }
 
@@ -453,7 +522,7 @@ impl NamePlan {
         if let Some(index) = name_index {
             let name = args[index].as_atom().unwrap();
             if declaration {
-                self.declare(outer, name, &child_path(path, index + 1));
+                self.declare_body_function(outer, name, &child_path(path, index + 1));
             } else {
                 inner = self.new_scope(Some(outer), None, None);
                 self.declare(inner, name, &child_path(path, index + 1));
@@ -469,6 +538,7 @@ impl NamePlan {
                 params.iter().any(|param| {
                     param.as_list().is_some_and(|parts| {
                         parts.first().and_then(SExpr::as_atom) == Some("default")
+                            && parts.len() >= 3
                     })
                 })
             })
@@ -497,6 +567,7 @@ impl NamePlan {
                 params.iter().any(|param| {
                     param.as_list().is_some_and(|parts| {
                         parts.first().and_then(SExpr::as_atom) == Some("default")
+                            && parts.len() >= 3
                     })
                 })
             })
@@ -534,9 +605,13 @@ impl NamePlan {
                 self.declare(scope, raw, &param_path);
             } else if let Some(parts) = param.as_list()
                 && parts.first().and_then(SExpr::as_atom) == Some("default")
-                && let Some(raw) = parts.get(1).and_then(SExpr::as_atom)
             {
-                self.declare(scope, raw, &child_path(&param_path, 1));
+                if parts.len() >= 3 {
+                    let Some(raw) = parts.get(1).and_then(SExpr::as_atom) else {
+                        return Err(format!("unsupported default parameter at {param_path:?}"));
+                    };
+                    self.declare(scope, raw, &child_path(&param_path, 1));
+                }
             } else {
                 return Err(format!("unsupported parameter role at {param_path:?}"));
             }
@@ -557,6 +632,7 @@ impl NamePlan {
             let param_path = child_path(path, index);
             if let Some(parts) = param.as_list()
                 && parts.first().and_then(SExpr::as_atom) == Some("default")
+                && parts.len() >= 3
                 && let Some(value) = parts.get(2)
             {
                 self.visit_expr(value, &child_path(&param_path, 2), scope, false)?;
@@ -578,8 +654,20 @@ impl NamePlan {
             self.visit_sequence(&values[1..], path, 1, block)
         } else {
             let block = self.new_scope(Some(parent), None, None);
-            self.visit_expr(branch, path, block, true)
+            self.visit_single_sequence(branch, path, block)
         }
+    }
+
+    fn visit_single_sequence(
+        &mut self,
+        form: &SExpr,
+        path: &[usize],
+        scope: ScopeId,
+    ) -> Result<(), String> {
+        self.predeclare_direct(form, path, scope)?;
+        self.predeclare_functions(form, path, scope)?;
+        self.predeclare_vars(form, path, scope)?;
+        self.visit_expr(form, path, scope, true)
     }
 
     fn visit_all(
@@ -597,10 +685,7 @@ impl NamePlan {
 
     fn visit_atom(&mut self, atom: &SExpr, path: &[usize], scope: ScopeId, role: OccurrenceRole) {
         let Some(raw) = atom.as_atom() else { return };
-        if matches!(
-            raw,
-            "this" | "super" | "undefined" | "true" | "false" | "null"
-        ) {
+        if matches!(raw, "this" | "super" | "true" | "false" | "null") {
             return;
         }
         let root = raw.split_once(':').map_or(raw, |(root, _)| root);
@@ -893,6 +978,173 @@ mod tests {
             collision_plan.renamed.get("someName"),
             Some(&"someName__lyknName1".to_owned())
         );
+    }
+
+    #[test]
+    fn correction01_branch_callee_slots_function_identity_and_undefined() {
+        let implicit_arm = execute_kernel(
+            "(const some-name 41) (if true (const someName some-name)) (console:log some-name)",
+        );
+        assert!(
+            implicit_arm.status.success(),
+            "{}",
+            String::from_utf8_lossy(&implicit_arm.stderr)
+        );
+        assert_eq!(stdout(&implicit_arm), "41\n");
+
+        let explicit_arm = execute_kernel(
+            "(const some-name 41) (if true (block (const someName some-name))) (console:log some-name)",
+        );
+        assert!(
+            explicit_arm.status.success(),
+            "{}",
+            String::from_utf8_lossy(&explicit_arm.stderr)
+        );
+        assert_eq!(stdout(&explicit_arm), "41\n");
+
+        let arm_tdz = execute_kernel("(if true (const value value))");
+        assert!(!arm_tdz.status.success());
+        assert!(String::from_utf8_lossy(&arm_tdz.stderr).contains("ReferenceError"));
+
+        let computed_callee = execute_kernel(
+            "(= globalThis:someName 41) (const some-name 1) (console:log ((=> () someName)) some-name)",
+        );
+        assert!(
+            computed_callee.status.success(),
+            "{}",
+            String::from_utf8_lossy(&computed_callee.stderr)
+        );
+        assert_eq!(stdout(&computed_callee), "41 1\n");
+
+        let inert_slots_source =
+            "(const some-name 1) (? someName) (= someName) (+= someName) (console:log some-name)";
+        let mut inert_forms = crate::reader::read(inert_slots_source).unwrap();
+        let inert_plan = NamePlan::build(&inert_forms).unwrap();
+        assert_eq!(
+            inert_plan.renamed.get("some-name"),
+            Some(&"some-name".to_owned())
+        );
+        inert_plan.rewrite(&mut inert_forms);
+        let inert_js = crate::codegen::emit_module_js(&inert_forms).unwrap();
+        assert!(inert_js.contains("const someName = 1;"), "{inert_js}");
+        assert_eq!(stdout(&execute_js(&inert_js)), "1\n");
+
+        let incomplete_if = crate::reader::read("(const some-name 1) (if someName)").unwrap();
+        let incomplete_if_plan = NamePlan::build(&incomplete_if).unwrap();
+        assert_eq!(
+            incomplete_if_plan.renamed.get("some-name"),
+            Some(&"some-name".to_owned())
+        );
+
+        let partial_default =
+            crate::reader::read("(function partial ((default item)) (var item) (return item))")
+                .unwrap();
+        let partial_plan = NamePlan::build(&partial_default).unwrap();
+        assert_eq!(
+            partial_plan
+                .bindings
+                .iter()
+                .filter(|binding| binding.raw == "item")
+                .count(),
+            1
+        );
+        assert!(
+            !partial_plan
+                .scopes
+                .iter()
+                .any(|scope| scope.parameter_parent.is_some())
+        );
+
+        let simple_param_source =
+            "(function owner (item) (function item () (return 7)) (var item) (return (item)))";
+        let simple_param_forms = crate::reader::read(simple_param_source).unwrap();
+        let simple_param_plan = NamePlan::build(&simple_param_forms).unwrap();
+        assert_eq!(
+            simple_param_plan
+                .bindings
+                .iter()
+                .filter(|binding| binding.raw == "item")
+                .count(),
+            1
+        );
+        let simple_param = execute_kernel(
+            "(function owner (item) (function item () (return 7)) (var item) (return (item))) (console:log (owner 2))",
+        );
+        assert!(
+            simple_param.status.success(),
+            "{}",
+            String::from_utf8_lossy(&simple_param.stderr)
+        );
+        assert_eq!(stdout(&simple_param), "7\n");
+
+        let block_local_source =
+            "(function owner (item) (block (function item () (return 7))) (return item))";
+        let block_local_forms = crate::reader::read(block_local_source).unwrap();
+        let block_local_plan = NamePlan::build(&block_local_forms).unwrap();
+        assert_eq!(
+            block_local_plan
+                .bindings
+                .iter()
+                .filter(|binding| binding.raw == "item")
+                .count(),
+            2
+        );
+        assert_eq!(
+            stdout(&execute_kernel(
+                "(function owner (item) (block (function item () (return 7))) (return item)) (console:log (owner 5))",
+            )),
+            "5\n"
+        );
+
+        let async_declaration =
+            execute_kernel("(async (function later () (return 41))) (console:log (await (later)))");
+        assert!(
+            async_declaration.status.success(),
+            "{}",
+            String::from_utf8_lossy(&async_declaration.stderr)
+        );
+        assert_eq!(stdout(&async_declaration), "41\n");
+
+        let branch_var = execute_kernel(
+            "(function owner () (if true (block (var branch-name 41))) (return branch-name)) (console:log (owner))",
+        );
+        assert!(
+            branch_var.status.success(),
+            "{}",
+            String::from_utf8_lossy(&branch_var.stderr)
+        );
+        assert_eq!(stdout(&branch_var), "41\n");
+        let branch_var_forms = crate::reader::read(
+            "(function owner () (if true (block (var branch-name 41))) (return branch-name))",
+        )
+        .unwrap();
+        let branch_var_plan = NamePlan::build(&branch_var_forms).unwrap();
+        assert_eq!(
+            branch_var_plan
+                .bindings
+                .iter()
+                .filter(|binding| binding.raw == "branch-name")
+                .count(),
+            1
+        );
+
+        let undefined_local = execute_kernel(
+            "(const undefined! 41) (function pick (undefined) (return undefined)) (console:log (pick 2))",
+        );
+        assert!(
+            undefined_local.status.success(),
+            "{}",
+            String::from_utf8_lossy(&undefined_local.stderr)
+        );
+        assert_eq!(stdout(&undefined_local), "2\n");
+
+        let undefined_foreign = execute_kernel("(const undefined! 41) (console:log undefined)");
+        assert!(
+            undefined_foreign.status.success(),
+            "{}",
+            String::from_utf8_lossy(&undefined_foreign.stderr)
+        );
+        assert_eq!(stdout(&undefined_foreign), "undefined\n");
     }
 
     #[test]
