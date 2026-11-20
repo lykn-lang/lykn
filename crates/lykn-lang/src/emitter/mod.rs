@@ -10,6 +10,8 @@ pub mod dts;
 pub mod forms;
 pub mod gensym;
 pub mod json;
+#[cfg(test)]
+mod runtime_names;
 mod source_names;
 pub mod type_checks;
 

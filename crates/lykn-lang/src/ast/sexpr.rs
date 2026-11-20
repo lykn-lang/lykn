@@ -340,6 +340,17 @@ impl SExpr {
         self
     }
 
+    #[cfg(test)]
+    pub(crate) fn rename_atom_for_test(&mut self, value: &str) -> bool {
+        if let SExpr::Atom(atom) = self {
+            atom.value.clear();
+            atom.value.push_str(value);
+            true
+        } else {
+            false
+        }
+    }
+
     pub fn span(&self) -> Span {
         match self {
             SExpr::Atom(a) => a.span,
