@@ -88,3 +88,21 @@ The opaque case would require renaming the parameter to free the global
 reference while the physical bracket read still observes that parameter.
 The explicit get keeps the parameter's exact reference. The quoted key
 exercises the same spelling as property data.
+
+## Physical compound-atom control for correction 03
+
+Root used the same copied a170 compiler in an isolated temporary
+directory and compiled this Source file.
+
+```lykn
+(bind box (array 41 7))
+(bind firstPLUSSomeName 0)
+(bind someName 1)
+(console:log box[first+someName] box[0|someName])
+```
+
+The output contained `console.log(box[firstPLUSSomeName], box[0|someName]);`.
+Deno exited zero and printed `41 7`. Both compile and runtime ran
+without changing either worktree or build artifact. This demonstrates
+why opaque occupancy must use the actual emitted operand. Only the
+second of these two operands reads a physical `someName` binding.
