@@ -974,6 +974,85 @@ fn cdc_held_module_shorthand_and_multiple_exports_keep_public_keys() {
 }
 
 #[test]
+fn legacy_catch_spread_keeps_expression_role_while_rest_stays_pattern_role() {
+    // These are the preserved correction05 Source fixtures. The direct
+    // catch pair distinguishes the writer's emit_expr spread operand from
+    // the emit_pattern rest operand; defaults and shorthands exercise the
+    // same distinction below nested array/object forms.
+    let cases = [
+        (
+            "catch-array-spread",
+            "(set-symbol! globalThis \"someName\" 100)\n(try\n  (throw (array (object (:someName 8))))\n  (catch (array (spread (array (object (:someName some-name)))))\n    (console:log someName some-name)))\n",
+            b"100 8\n".as_slice(),
+        ),
+        (
+            "catch-array-rest-control",
+            "(set-symbol! globalThis \"someName\" 100)\n(try\n  (throw (array (object (:someName 8))))\n  (catch (array (rest (array (object (alias :someName some-name)))))\n    (console:log someName some-name)))\n",
+            b"100 8\n".as_slice(),
+        ),
+        (
+            "root-spread-default",
+            "(set-symbol! globalThis \"someName\" 100)\n(bind some-name 41)\n(try\n  (throw (array (object)))\n  (catch (array (spread (array (object (:value (default item some-name))))))\n    (console:log someName item)))\n",
+            b"100 41\n".as_slice(),
+        ),
+        (
+            "root-rest-default",
+            "(set-symbol! globalThis \"someName\" 100)\n(bind some-name 41)\n(try\n  (throw (array (object)))\n  (catch (array (rest (array (object (alias :value item some-name)))))\n    (console:log someName item)))\n",
+            b"100 41\n".as_slice(),
+        ),
+        (
+            "root-spread-shorthand",
+            "(set-symbol! globalThis \"someName\" 100)\n(try\n  (throw (array (object (:someName 8))))\n  (catch (array (spread (array (object some-name))))\n    (console:log someName some-name)))\n",
+            b"100 8\n".as_slice(),
+        ),
+        (
+            "root-rest-shorthand",
+            "(set-symbol! globalThis \"someName\" 100)\n(try\n  (throw (array (object (:someName 8))))\n  (catch (array (rest (array (object some-name))))\n    (console:log someName some-name)))\n",
+            b"100 8\n".as_slice(),
+        ),
+        (
+            "catch-nested-legacy",
+            "(set-symbol! globalThis \"someName\" 100)\n(try\n  (throw (object (:outer (object (:someName 8)))))\n  (catch (object (:outer (object (:someName some-name))))\n    (console:log someName some-name)))\n",
+            b"100 8\n".as_slice(),
+        ),
+        (
+            "catch-nested-ordinary",
+            "(set-symbol! globalThis \"someName\" 100)\n(try\n  (throw (object (:outer (object (:someName 8)))))\n  (catch (object (:outer (default (object some-name) (object (:someName 7)))))\n    (console:log someName some-name)))\n",
+            b"100 8\n".as_slice(),
+        ),
+    ];
+
+    let temp = TempDir::new().expect("fresh legacy catch regression project");
+    for (name, source, expected_stdout) in cases {
+        let file = temp.path().join(format!("{name}.lykn"));
+        let js_path = temp.path().join(format!("{name}.mjs"));
+        fs::write(&file, source).expect("write named legacy catch fixture");
+        let compiled = output(
+            cli()
+                .current_dir(temp.path())
+                .arg("compile")
+                .arg(&file)
+                .arg("-o")
+                .arg(&js_path),
+        );
+        assert!(
+            compiled.status.success(),
+            "native compile {name}: {}",
+            String::from_utf8_lossy(&compiled.stderr)
+        );
+
+        let runtime = run_generated(&js_path);
+        assert!(
+            runtime.status.success(),
+            "offline Deno {name}: {}",
+            String::from_utf8_lossy(&runtime.stderr)
+        );
+        assert_eq!(runtime.stdout, expected_stdout, "fixture {name}");
+        assert!(runtime.stderr.is_empty(), "fixture {name}: {runtime:?}");
+    }
+}
+
+#[test]
 fn cdc_held_escaped_host_scope_is_checked_before_stripping() {
     let temp = TempDir::new().expect("escaped protected-host fixture");
     let source = temp.path().join("escaped-host-pre.lykn");

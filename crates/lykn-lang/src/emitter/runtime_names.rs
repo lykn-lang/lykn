@@ -2031,7 +2031,10 @@ impl NamePlan {
                 self.collect_pattern_defs(&values[1], &child_path(path, 1), scope)
             }
             Some("default") => Ok(()),
-            Some("rest" | "spread") if values.len() >= 2 => {
+            Some("spread") if values.len() >= 2 => {
+                self.collect_catch_pattern_defs(&values[1], &child_path(path, 1), scope)
+            }
+            Some("rest") if values.len() >= 2 => {
                 self.ordinary_pattern_paths.push(child_path(path, 1));
                 self.collect_pattern_defs(&values[1], &child_path(path, 1), scope)
             }
@@ -2098,7 +2101,10 @@ impl NamePlan {
             Some("default") if values.len() >= 3 => {
                 self.visit_pattern_defaults(pattern, path, scope)?;
             }
-            Some("rest" | "spread") if values.len() >= 2 => {
+            Some("spread") if values.len() >= 2 => {
+                self.visit_catch_pattern_defaults(&values[1], &child_path(path, 1), scope)?;
+            }
+            Some("rest") if values.len() >= 2 => {
                 self.visit_pattern_defaults(pattern, path, scope)?;
             }
             Some("array") => {
