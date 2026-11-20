@@ -246,12 +246,21 @@ fn actual_lykn_lyk_check_compile_strip_and_kernel_json_compiler_consumer() {
 fn actual_lyk_policy_and_test_preflight_use_exact_source_root_names() {
     let temp = TempDir::new_in(root()).expect("temporary project inside repository");
     let foreign = temp.path().join("foreign_test.lyk");
-    fs::write(&foreign, "(const Reflect! 1)\n(kernel:= Reflect:apply 9)\n")
+    fs::write(
+        &foreign,
+        "(const Reflect! (obj :apply 0))\n(kernel:= Reflect:apply 9)\n(console:log Reflect:apply)\n",
+    )
         .expect("write foreign-root kernel fixture");
 
+    let native_free = temp.path().join("native_free.lyk");
+    fs::write(&native_free, "(kernel:= Reflect:apply 9)\n")
+        .expect("write native free protected-root fixture");
     for command in ["check", "compile"] {
         let mut cli_command = cli();
-        cli_command.current_dir(root()).arg(command).arg(&foreign);
+        cli_command
+            .current_dir(root())
+            .arg(command)
+            .arg(&native_free);
         if command == "compile" {
             cli_command.arg("-o").arg(temp.path().join("foreign.mjs"));
         }
@@ -328,6 +337,7 @@ fn actual_lyk_policy_and_test_preflight_use_exact_source_root_names() {
     let replay = output(
         cli()
             .current_dir(root())
+            .env("LYKN_BIN", root().join("target/release/lykn"))
             .arg("test")
             .arg("--out-dir")
             .arg(temp.path().join("test-output"))
@@ -337,6 +347,11 @@ fn actual_lyk_policy_and_test_preflight_use_exact_source_root_names() {
         replay.status.success(),
         "normal JS-backed test replay after fresh compile: {}",
         String::from_utf8_lossy(&replay.stderr)
+    );
+    assert!(
+        String::from_utf8_lossy(&replay.stdout).contains("9"),
+        "normal object-backed JS test did not observe the assigned local property: {}",
+        String::from_utf8_lossy(&replay.stdout)
     );
 
     let plain_kernel = temp.path().join("plain_kernel.lyk");
@@ -1071,4 +1086,153 @@ fn cdc_held_opaque_scans_actual_emitted_operand_names() {
         "{}",
         String::from_utf8_lossy(&checked.stderr)
     );
+}
+
+#[test]
+fn correction04_writer_roles_match_executed_kernels() {
+    let flag = TempDir::new().expect("bang index fixture");
+    let (flag_js, _) = compile_fixture(
+        &flag,
+        "(set-symbol! globalThis \"flagBANG\" 1)\n(bind box (array 41 7))\n(func probe :args (:number flag!) :body box[flag!])\n(console:log (probe 0))\n",
+        "flag-bang-index",
+    );
+    assert_eq!(run_generated(&flag_js).stdout, b"41\n");
+
+    let hyphen = TempDir::new().expect("hyphenated bracket root fixture");
+    let (hyphen_js, _) = compile_fixture(
+        &hyphen,
+        "(set-symbol! globalThis \"someName\" 1)\n(func probe :args (:array some-box :number some-name) :body some-box[some-name])\n(console:log (probe (array 41 7) 0))\n",
+        "hyphen-root-index",
+    );
+    assert_eq!(run_generated(&hyphen_js).stdout, b"41\n");
+
+    let suffix = TempDir::new().expect("bracket member suffix fixture");
+    let (suffix_js, _) = compile_fixture(
+        &suffix,
+        "(set-symbol! globalThis \"someName\" 1)\n(func probe :args (:array some-box :number some-name) :body some-box[some-name].value)\n(console:log (probe (array (obj :value 41) (obj :value 7)) 0))\n",
+        "suffix-member-index",
+    );
+    assert_eq!(run_generated(&suffix_js).stdout, b"41\n");
+
+    let nested = TempDir::new().expect("nested opaque bracket fixture");
+    let nested_source = nested.path().join("nested.lykn");
+    fs::write(
+        &nested_source,
+        "(bind box (array 41 7))\n(bind indices (array 0 1))\n(set-symbol! globalThis \"someName\" 1)\n(func probe :args (:number some-name) :body (array someName box[indices[some-name]]))\n(console:log (probe 0))\n",
+    )
+    .expect("write nested opaque index fixture");
+    let rejected = output(
+        cli()
+            .current_dir(nested.path())
+            .arg("compile")
+            .arg(&nested_source)
+            .arg("-o")
+            .arg(nested.path().join("nested.mjs")),
+    );
+    assert!(
+        !rejected.status.success(),
+        "nested opaque moved binding accepted"
+    );
+    assert!(String::from_utf8_lossy(&rejected.stderr).contains("opaque"));
+
+    let short_for = TempDir::new().expect("short inert for fixture");
+    let (short_for_js, _) = compile_fixture(
+        &short_for,
+        "(bind index-name 41)\n(kernel:function probe () (for (kernel:var indexName 0)) (return index-name))\n(console:log (probe))\n",
+        "short-for",
+    );
+    assert_eq!(run_generated(&short_for_js).stdout, b"41\n");
+
+    let loop_default = TempDir::new().expect("loop default fixture");
+    let (loop_js, _) = compile_fixture(
+        &loop_default,
+        "(set-symbol! globalThis \"someName\" 99)\n(bind some-name 41)\n(for-of (array (default item some-name)) (array (array)) (console:log item someName))\n",
+        "loop-default",
+    );
+    assert_eq!(run_generated(&loop_js).stdout, b"41 99\n");
+
+    let escaped_loop = TempDir::new_in(root()).expect("escaped loop protected-host fixture");
+    let local_loop = escaped_loop.path().join("local-loop.lykn");
+    fs::write(
+        &local_loop,
+        "(kernel:for-of Reflect (array (obj :apply 0)) (set! Reflect:apply 9) (console:log Reflect:apply))\n",
+    )
+    .expect("write escaped local loop fixture");
+    let checked = output(cli().current_dir(root()).arg("check").arg(&local_loop));
+    assert!(
+        checked.status.success(),
+        "escaped local loop rejected: {}",
+        String::from_utf8_lossy(&checked.stderr)
+    );
+    let local_loop_js = escaped_loop.path().join("local-loop.mjs");
+    let compiled = output(
+        cli()
+            .current_dir(root())
+            .arg("compile")
+            .arg(&local_loop)
+            .arg("-o")
+            .arg(&local_loop_js),
+    );
+    assert!(
+        compiled.status.success(),
+        "escaped local loop compile: {}",
+        String::from_utf8_lossy(&compiled.stderr)
+    );
+    assert_eq!(run_generated(&local_loop_js).stdout, b"9\n");
+
+    let iterable_tdz = escaped_loop.path().join("iterable-tdz.lykn");
+    fs::write(
+        &iterable_tdz,
+        "(kernel:for-of Reflect Reflect (set! Reflect:apply 9))\n",
+    )
+    .expect("write loop iterable TDZ fixture");
+    let tdz_checked = output(cli().current_dir(root()).arg("check").arg(&iterable_tdz));
+    assert!(
+        tdz_checked.status.success(),
+        "loop iterable local was mistaken for protected global Reflect: {}",
+        String::from_utf8_lossy(&tdz_checked.stderr)
+    );
+
+    let free_loop = escaped_loop.path().join("free-loop.lykn");
+    fs::write(
+        &free_loop,
+        "(kernel:for-of other (array (obj :apply 0)) (set! Reflect:apply 9))\n",
+    )
+    .expect("write escaped free loop control");
+    let rejected = output(cli().current_dir(root()).arg("check").arg(&free_loop));
+    assert!(
+        !rejected.status.success(),
+        "free protected root was accepted"
+    );
+    assert!(String::from_utf8_lossy(&rejected.stderr).contains("protected slot Reflect.apply"));
+
+    let default_class = TempDir::new().expect("named default class fixture");
+    let (class_js, _) = compile_fixture(
+        &default_class,
+        "(set-symbol! globalThis \"someName\" 41)\n(kernel:export default (class some-name ()))\n(console:log (typeof someName) (typeof some-name))\n",
+        "default-class",
+    );
+    assert_eq!(run_generated(&class_js).stdout, b"number function\n");
+    let (class_consumer_js, _) = compile_fixture(
+        &default_class,
+        "(import \"./default-class.mjs\" ImportedClass)\n(console:log (typeof ImportedClass) (typeof someName))\n",
+        "default-class-consumer",
+    );
+    assert_eq!(
+        run_generated(&class_consumer_js).stdout,
+        b"number function\nfunction number\n"
+    );
+
+    let asynchronous = TempDir::new().expect("inline async export fixture");
+    compile_fixture(
+        &asynchronous,
+        "(kernel:let someName 99)\n(kernel:export (async (kernel:function some-name () (return 41))))\n",
+        "async-provider",
+    );
+    let (consumer_js, _) = compile_fixture(
+        &asynchronous,
+        "(import \"./async-provider.mjs\" (someName))\n(console:log (await (someName)))\n",
+        "async-consumer",
+    );
+    assert_eq!(run_generated(&consumer_js).stdout, b"41\n");
 }

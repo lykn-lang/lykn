@@ -875,22 +875,25 @@ impl Walker {
             return;
         }
         if matches!(head, "for-of" | "for-in" | "for-await-of") {
+            let names: HashSet<String> =
+                if dialect == InputDialect::Kernel || raw_head.starts_with("kernel:") {
+                    let mut names = HashSet::new();
+                    if let Some(pattern) = args.first() {
+                        kernel_pattern_names(pattern, &mut names);
+                    }
+                    names
+                } else {
+                    bindings_introduced(expr)
+                        .into_iter()
+                        .map(|b| b.name)
+                        .collect()
+                };
+            self.scopes.push(names);
+            // The loop binding is in its TDZ while the iterable expression is
+            // evaluated, so a same-name root there is local as well.
             if let Some(iterable) = args.get(1) {
                 self.visit(iterable, dialect);
             }
-            let names: HashSet<String> = if dialect == InputDialect::Kernel {
-                let mut names = HashSet::new();
-                if let Some(pattern) = args.first() {
-                    kernel_pattern_names(pattern, &mut names);
-                }
-                names
-            } else {
-                bindings_introduced(expr)
-                    .into_iter()
-                    .map(|b| b.name)
-                    .collect()
-            };
-            self.scopes.push(names);
             if let Some(pattern) = args.first() {
                 self.visit(pattern, dialect);
             }
