@@ -1,14 +1,15 @@
-//! Source-identity plan for emitted JavaScript binding names.
+//! Private complete-unit name plan for native JavaScript emission.
 //!
-//! The completed kernel retains exact source spellings and binding marks. This
-//! plan resolves those identities using the live writer's structural roles,
-//! allocates safe physical names, and rewrites only binding occurrences before
-//! host invocation/reference materialization.
+//! After completion-marker finalization, this plan resolves exact lexical
+//! identities using the live writer's structural roles, allocates safe
+//! physical names, and rewrites binding occurrences before host validation and
+//! invocation/reference materialization.
 
 use crate::ast::sexpr::SExpr;
 use crate::diagnostics::{Diagnostic, Severity};
 use crate::reader::source_loc::Span;
 use std::collections::{HashMap, HashSet};
+use std::ops::Range;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 struct ScopeId(usize);
@@ -49,7 +50,8 @@ pub(super) struct NamePlan {
     renamed: HashMap<BindingId, String>,
     coupled: Vec<(BindingId, BindingId)>,
     declaration_regions: Vec<(ScopeId, ScopeId)>,
-    embedded_roots: HashMap<Vec<usize>, (BindingId, String)>,
+    embedded_roots: HashMap<Vec<usize>, Range<usize>>,
+    embedded_indices: HashMap<Vec<usize>, Vec<EmbeddedIndex>>,
     opaque: Vec<OpaqueObservation>,
     semantic_undefined: HashMap<Vec<usize>, ScopeId>,
     labels: Vec<LabelBinding>,
@@ -58,6 +60,8 @@ pub(super) struct NamePlan {
     label_rewrites: HashMap<Vec<usize>, String>,
     inline_exports: Vec<InlineExport>,
     live_exports: Vec<LiveExport>,
+    bare_exports: Vec<BareExport>,
+    shorthands: HashMap<Vec<usize>, ShorthandItem>,
     diagnostic: Option<Diagnostic>,
 }
 
@@ -67,6 +71,13 @@ struct OpaqueObservation {
     physical_name: String,
     span: Span,
     direct_eval: bool,
+}
+
+#[derive(Debug)]
+struct EmbeddedIndex {
+    start: usize,
+    end: usize,
+    occurrence: Vec<usize>,
 }
 
 #[derive(Debug)]
@@ -88,6 +99,26 @@ struct LiveExport {
     specs: Vec<(usize, BindingId)>,
 }
 
+#[derive(Debug)]
+struct BareExport {
+    form_index: usize,
+    binding: BindingId,
+}
+
+#[derive(Clone, Copy, Debug)]
+enum ShorthandKind {
+    ObjectValue,
+    ObjectPattern,
+    ObjectPatternDefault,
+    Import,
+}
+
+#[derive(Debug)]
+struct ShorthandItem {
+    binding: BindingId,
+    kind: ShorthandKind,
+}
+
 impl NamePlan {
     pub(super) fn build(forms: &[SExpr]) -> Result<Self, String> {
         let mut plan = Self::default();
@@ -95,6 +126,7 @@ impl NamePlan {
         plan.visit_sequence(forms, &[], 0, module)?;
         plan.collect_inline_exports(forms);
         plan.collect_live_exports(forms);
+        plan.collect_bare_exports(forms);
         plan.allocate_names();
         plan.allocate_label_names();
         plan.check_opaque_conflicts();
@@ -186,6 +218,26 @@ impl NamePlan {
         }
     }
 
+    fn collect_bare_exports(&mut self, forms: &[SExpr]) {
+        for (form_index, form) in forms.iter().enumerate() {
+            let Some(values) = form.as_list() else {
+                continue;
+            };
+            if values.first().and_then(SExpr::as_form_head) != Some("export") {
+                continue;
+            }
+            if !values.get(1).is_some_and(SExpr::is_atom) {
+                continue;
+            }
+            if let Some(binding) = self.resolved.get(&vec![form_index, 1]).copied() {
+                self.bare_exports.push(BareExport {
+                    form_index,
+                    binding,
+                });
+            }
+        }
+    }
+
     #[cfg(test)]
     fn selected_for_raw(&self, raw: &str) -> Option<&String> {
         self.bindings
@@ -202,6 +254,27 @@ impl NamePlan {
         {
             self.coupled.push((left, right));
         }
+    }
+
+    fn remember_shorthand(&mut self, path: &[usize], kind: ShorthandKind) {
+        let Some(binding) = self.resolved.get(path).copied() else {
+            return;
+        };
+        self.shorthands
+            .insert(path.to_vec(), ShorthandItem { binding, kind });
+    }
+
+    fn remember_pattern_default_shorthand(&mut self, item_path: &[usize], binding_path: &[usize]) {
+        let Some(binding) = self.resolved.get(binding_path).copied() else {
+            return;
+        };
+        self.shorthands.insert(
+            item_path.to_vec(),
+            ShorthandItem {
+                binding,
+                kind: ShorthandKind::ObjectPatternDefault,
+            },
+        );
     }
 
     fn new_scope(
@@ -418,22 +491,32 @@ impl NamePlan {
         }
         if let Some((index, clause)) = catch {
             let catch_scope = self.new_scope(Some(scope), None, None);
-            if let Some(binding) = clause.get(1).and_then(SExpr::as_atom) {
-                self.declare(
-                    catch_scope,
-                    binding,
-                    &child_path(&child_path(path, index + 1), 1),
-                );
+            let clause_path = child_path(path, index + 1);
+            if let Some(binding) = clause.get(1) {
+                let binding_path = child_path(&clause_path, 1);
+                self.collect_pattern_defs(binding, &binding_path, catch_scope)?;
+                self.visit_pattern_defaults(binding, &binding_path, catch_scope)?;
             }
             let catch_body_scope = self.new_scope(Some(catch_scope), None, None);
             self.declaration_regions
                 .push((catch_scope, catch_body_scope));
             self.visit_sequence(
                 clause.get(2..).unwrap_or_default(),
-                &child_path(path, index + 1),
+                &clause_path,
                 2,
                 catch_body_scope,
             )?;
+            let var_env = self.scopes[catch_body_scope.0].var_env;
+            let catch_bindings = self.scopes[catch_scope.0]
+                .bindings
+                .iter()
+                .map(|(raw, binding)| (raw.clone(), *binding))
+                .collect::<Vec<_>>();
+            for (raw, catch_binding) in catch_bindings {
+                if let Some(var_binding) = self.scopes[var_env.0].bindings.get(&raw).copied() {
+                    self.couple(catch_binding, var_binding);
+                }
+            }
         }
         if let Some((index, clause)) = finally {
             self.visit_body_block(
@@ -523,7 +606,11 @@ impl NamePlan {
         let args = &values[1..];
         match head {
             "export" => {
-                if let Some(declaration) = args.first().and_then(SExpr::as_list)
+                if args.first().and_then(SExpr::as_atom) == Some("default") {
+                    if let Some(value) = args.get(1) {
+                        self.predeclare_default_export(value, &child_path(path, 2), scope);
+                    }
+                } else if let Some(declaration) = args.first().and_then(SExpr::as_list)
                     && declaration.first().and_then(SExpr::as_form_head).is_some()
                 {
                     self.predeclare_functions(&args[0], &child_path(path, 1), scope)?;
@@ -548,6 +635,32 @@ impl NamePlan {
             _ => {}
         }
         Ok(())
+    }
+
+    fn predeclare_default_export(&mut self, value: &SExpr, path: &[usize], scope: ScopeId) {
+        let Some(values) = value.as_list() else {
+            return;
+        };
+        match values.first().and_then(SExpr::as_atom) {
+            Some("function" | "function*") => {
+                if let Some(name) = values.get(1).and_then(SExpr::as_atom) {
+                    self.declare_body_function(scope, name, &child_path(path, 1));
+                }
+            }
+            Some("async") => {
+                let Some(payload) = values.get(1).and_then(SExpr::as_list) else {
+                    return;
+                };
+                if matches!(
+                    payload.first().and_then(SExpr::as_atom),
+                    Some("function" | "function*")
+                ) && let Some(name) = payload.get(1).and_then(SExpr::as_atom)
+                {
+                    self.declare_body_function(scope, name, &child_path(&child_path(path, 1), 1));
+                }
+            }
+            _ => {}
+        }
     }
 
     fn predeclare_vars(
@@ -580,9 +693,9 @@ impl NamePlan {
                 if values.len() < 3 {
                     return Ok(());
                 }
-                for index in 2..values.len().min(4) {
+                for (index, branch) in values.iter().enumerate().take(4).skip(2) {
                     let branch_path = child_path(path, index);
-                    self.predeclare_vars_branch(&values[index], &branch_path, scope)?;
+                    self.predeclare_vars_branch(branch, &branch_path, scope)?;
                 }
             }
             "while" => {
@@ -592,6 +705,9 @@ impl NamePlan {
                 self.predeclare_vars_sequence(values.get(2..).unwrap_or_default(), path, 2, scope)?
             }
             "for" => {
+                if let Some(init) = values.get(1) {
+                    self.predeclare_vars(init, &child_path(path, 1), scope)?;
+                }
                 self.predeclare_vars_sequence(values.get(4..).unwrap_or_default(), path, 4, scope)?
             }
             "for-of" | "for-in" | "for-await-of" => {
@@ -610,24 +726,40 @@ impl NamePlan {
                 }
             }
             "try" => {
+                let mut catch = None;
+                let mut finally = None;
                 for (index, clause) in values.iter().enumerate().skip(1) {
-                    let Some(items) = clause.as_list() else {
-                        self.predeclare_vars(clause, &child_path(path, index), scope)?;
-                        continue;
-                    };
-                    if matches!(
-                        items.first().and_then(SExpr::as_atom),
-                        Some("catch" | "finally")
-                    ) {
-                        self.predeclare_vars_sequence(
-                            items.get(2..).unwrap_or_default(),
-                            &child_path(path, index),
-                            2,
-                            scope,
-                        )?;
-                    } else {
-                        self.predeclare_vars(clause, &child_path(path, index), scope)?;
+                    match clause.as_list().and_then(|items| {
+                        items
+                            .first()
+                            .and_then(SExpr::as_atom)
+                            .map(|head| (head, items))
+                    }) {
+                        Some(("catch", items)) => catch = Some((index, items)),
+                        Some(("finally", items)) => finally = Some((index, items)),
+                        _ => self.predeclare_vars(clause, &child_path(path, index), scope)?,
                     }
+                }
+                if let Some((index, items)) = catch {
+                    self.predeclare_vars_sequence(
+                        items.get(2..).unwrap_or_default(),
+                        &child_path(path, index),
+                        2,
+                        scope,
+                    )?;
+                }
+                if let Some((index, items)) = finally {
+                    self.predeclare_vars_sequence(
+                        items.get(1..).unwrap_or_default(),
+                        &child_path(path, index),
+                        1,
+                        scope,
+                    )?;
+                }
+            }
+            "label" => {
+                if let Some(body) = values.get(2) {
+                    self.predeclare_vars(body, &child_path(path, 2), scope)?;
                 }
             }
             "function" | "function*" | "lambda" | "=>" | "async" => {}
@@ -712,12 +844,8 @@ impl NamePlan {
                             // present; in that shape the generated `if` guards the
                             // following statement. Keep its lookup in the plan.
                             self.visit_expr(&args[0], &child_path(path, 1), scope, false)?;
-                            for index in 1..args.len().min(3) {
-                                self.visit_branch(
-                                    &args[index],
-                                    &child_path(path, index + 1),
-                                    scope,
-                                )?;
+                            for (index, branch) in args.iter().enumerate().take(3).skip(1) {
+                                self.visit_branch(branch, &child_path(path, index + 1), scope)?;
                             }
                         }
                         "return" | "throw" => {
@@ -749,7 +877,9 @@ impl NamePlan {
                         "." => {
                             if args.len() >= 2 {
                                 self.visit_expr(&args[0], &child_path(path, 1), scope, false)?;
-                                if !args[1].is_atom() {
+                                if args[1].is_atom() || args[1].as_keyword().is_some() {
+                                    self.visit_method_slot(&args[1], &child_path(path, 2), scope);
+                                } else {
                                     self.visit_expr(&args[1], &child_path(path, 2), scope, false)?;
                                 }
                                 self.visit_all(&args[2..], path, 3, scope)?;
@@ -805,9 +935,9 @@ impl NamePlan {
                                     self.predeclare_direct(init, &child_path(path, 1), loop_scope)?;
                                     self.visit_expr(init, &child_path(path, 1), loop_scope, false)?;
                                 }
-                                for index in 1..3 {
+                                for (index, clause) in args.iter().enumerate().take(3).skip(1) {
                                     self.visit_expr(
-                                        &args[index],
+                                        clause,
                                         &child_path(path, index + 1),
                                         loop_scope,
                                         false,
@@ -926,9 +1056,9 @@ impl NamePlan {
                         }
                         "?" => {
                             if args.len() >= 3 {
-                                for index in 0..3 {
+                                for (index, value) in args.iter().enumerate().take(3) {
                                     self.visit_expr(
-                                        &args[index],
+                                        value,
                                         &child_path(path, index + 1),
                                         scope,
                                         false,
@@ -936,12 +1066,22 @@ impl NamePlan {
                                 }
                             }
                         }
-                        "=" | "+=" | "-=" | "*=" | "/=" | "%=" | "**=" | "<<=" | ">>=" | ">>>="
+                        "=" => {
+                            if args.len() >= 2 {
+                                self.visit_assignment_pattern(
+                                    &args[0],
+                                    &child_path(path, 1),
+                                    scope,
+                                )?;
+                                self.visit_expr(&args[1], &child_path(path, 2), scope, false)?;
+                            }
+                        }
+                        "+=" | "-=" | "*=" | "/=" | "%=" | "**=" | "<<=" | ">>=" | ">>>="
                         | "&=" | "|=" | "^=" | "&&=" | "||=" | "??=" => {
                             if args.len() >= 2 {
-                                for index in 0..2 {
+                                for (index, value) in args.iter().enumerate().take(2) {
                                     self.visit_expr(
-                                        &args[index],
+                                        value,
                                         &child_path(path, index + 1),
                                         scope,
                                         false,
@@ -990,6 +1130,96 @@ impl NamePlan {
         }
     }
 
+    fn visit_assignment_pattern(
+        &mut self,
+        pattern: &SExpr,
+        path: &[usize],
+        scope: ScopeId,
+    ) -> Result<(), String> {
+        if pattern.is_atom() {
+            self.visit_atom(pattern, path, scope, OccurrenceRole::Value);
+            return Ok(());
+        }
+        let Some(values) = pattern.as_list() else {
+            return Ok(());
+        };
+        match values.first().and_then(SExpr::as_atom) {
+            Some("object") => {
+                for (index, item) in values.iter().enumerate().skip(1) {
+                    let item_path = child_path(path, index);
+                    if item.is_atom() {
+                        self.visit_atom(item, &item_path, scope, OccurrenceRole::Value);
+                        self.remember_shorthand(&item_path, ShorthandKind::ObjectPattern);
+                        continue;
+                    }
+                    let Some(parts) = item.as_list() else {
+                        continue;
+                    };
+                    match parts.first().and_then(SExpr::as_atom) {
+                        Some("alias") if parts.len() >= 3 => {
+                            self.visit_assignment_pattern(
+                                &parts[2],
+                                &child_path(&item_path, 2),
+                                scope,
+                            )?;
+                            if let Some(default) = parts.get(3) {
+                                self.visit_expr(default, &child_path(&item_path, 3), scope, false)?;
+                            }
+                        }
+                        Some("default") if parts.len() >= 3 => {
+                            self.visit_assignment_pattern(
+                                &parts[1],
+                                &child_path(&item_path, 1),
+                                scope,
+                            )?;
+                            if parts[1].is_atom() {
+                                self.remember_pattern_default_shorthand(
+                                    &item_path,
+                                    &child_path(&item_path, 1),
+                                );
+                            }
+                            self.visit_expr(&parts[2], &child_path(&item_path, 2), scope, false)?;
+                        }
+                        Some("rest" | "spread") if parts.len() >= 2 => {
+                            self.visit_assignment_pattern(
+                                &parts[1],
+                                &child_path(&item_path, 1),
+                                scope,
+                            )?;
+                        }
+                        _ => {
+                            return Err(format!(
+                                "unsupported assignment object pattern at {item_path:?}"
+                            ));
+                        }
+                    }
+                }
+            }
+            Some("array") => {
+                for (index, item) in values.iter().enumerate().skip(1) {
+                    if item.as_atom() != Some("_") {
+                        self.visit_assignment_pattern(item, &child_path(path, index), scope)?;
+                    }
+                }
+            }
+            Some("default") if values.len() >= 3 => {
+                self.visit_assignment_pattern(&values[1], &child_path(path, 1), scope)?;
+                self.visit_expr(&values[2], &child_path(path, 2), scope, false)?;
+            }
+            Some("rest" | "spread") if values.len() >= 2 => {
+                self.visit_assignment_pattern(&values[1], &child_path(path, 1), scope)?;
+            }
+            Some("alias") if values.len() >= 3 => {
+                self.visit_assignment_pattern(&values[2], &child_path(path, 2), scope)?;
+                if let Some(default) = values.get(3) {
+                    self.visit_expr(default, &child_path(path, 3), scope, false)?;
+                }
+            }
+            _ => self.visit_expr(pattern, path, scope, false)?,
+        }
+        Ok(())
+    }
+
     fn visit_callee(
         &mut self,
         callee: &SExpr,
@@ -1035,6 +1265,7 @@ impl NamePlan {
             let item_path = child_path(path, index + 1);
             if item.is_atom() {
                 self.visit_atom(item, &item_path, scope, OccurrenceRole::Value);
+                self.remember_shorthand(&item_path, ShorthandKind::ObjectValue);
             } else if let Some(parts) = item.as_list() {
                 if parts.first().and_then(SExpr::as_atom) == Some("spread") {
                     if let Some(value) = parts.get(1) {
@@ -1109,6 +1340,7 @@ impl NamePlan {
                     }
                 } else if spec.is_atom() {
                     self.visit_atom(spec, &spec_path, scope, OccurrenceRole::Definition);
+                    self.remember_shorthand(&spec_path, ShorthandKind::Import);
                 }
             }
         }
@@ -1249,7 +1481,8 @@ impl NamePlan {
         };
         if first.as_atom() == Some("default") {
             if let Some(value) = args.get(1) {
-                self.visit_expr(value, &child_path(path, 2), scope, false)?;
+                let declaration = named_default_export(value);
+                self.visit_expr(value, &child_path(path, 2), scope, declaration)?;
             }
             return Ok(());
         }
@@ -1477,6 +1710,7 @@ impl NamePlan {
                     let item_path = child_path(path, index);
                     if item.is_atom() {
                         self.collect_pattern_defs(item, &item_path, scope)?;
+                        self.remember_shorthand(&item_path, ShorthandKind::ObjectPattern);
                         continue;
                     }
                     let Some(parts) = item.as_list() else {
@@ -1489,6 +1723,12 @@ impl NamePlan {
                                 &child_path(&item_path, 1),
                                 scope,
                             )?;
+                            if parts[1].is_atom() {
+                                self.remember_pattern_default_shorthand(
+                                    &item_path,
+                                    &child_path(&item_path, 1),
+                                );
+                            }
                         }
                         Some("rest" | "spread") if parts.len() >= 2 => {
                             self.collect_pattern_defs(
@@ -1565,6 +1805,14 @@ impl NamePlan {
                                     &child_path(&item_path, 1),
                                     scope,
                                 )?;
+                                if parts.first().and_then(SExpr::as_atom) == Some("default")
+                                    && parts[1].is_atom()
+                                {
+                                    self.remember_pattern_default_shorthand(
+                                        &item_path,
+                                        &child_path(&item_path, 1),
+                                    );
+                                }
                                 continue;
                             }
                             _ => {
@@ -1575,6 +1823,9 @@ impl NamePlan {
                         }
                     }
                     self.collect_var_defs(item, &item_path, scope)?;
+                    if values[0].as_atom() == Some("object") && item.is_atom() {
+                        self.remember_shorthand(&item_path, ShorthandKind::ObjectPattern);
+                    }
                 }
                 Ok(())
             }
@@ -1688,10 +1939,9 @@ impl NamePlan {
         if matches!(raw, "this" | "super" | "true" | "false" | "null") {
             return;
         }
-        if let Some((root, suffix, opaque_names)) = parse_opaque_member(raw) {
+        if let Some((root, root_range, opaque_names)) = parse_opaque_member(raw) {
             if let Some(binding) = self.lookup(scope, root) {
-                self.embedded_roots
-                    .insert(path.to_vec(), (binding, suffix.to_owned()));
+                self.embedded_roots.insert(path.to_vec(), root_range);
                 self.resolved.insert(path.to_vec(), binding);
                 self.roles.insert(path.to_vec(), role);
                 self.occurrence_scopes.insert(path.to_vec(), scope);
@@ -1703,10 +1953,14 @@ impl NamePlan {
                 self.roles.insert(path.to_vec(), role);
                 self.occurrence_scopes.insert(path.to_vec(), scope);
             }
+            let simple_indices = simple_bracket_roots(raw);
+            for (index, (start, end, name)) in simple_indices.iter().enumerate() {
+                self.record_embedded_index(raw, path, scope, *start..*end, name, index);
+            }
             for index in opaque_names {
                 self.opaque.push(OpaqueObservation {
                     scope,
-                    physical_name: crate::codegen::names::emitted_identifier_key(&index),
+                    physical_name: index,
                     span: atom.span(),
                     direct_eval: false,
                 });
@@ -1725,6 +1979,60 @@ impl NamePlan {
             self.foreign.insert(path.to_vec(), root.to_owned());
             self.roles.insert(path.to_vec(), role);
             self.occurrence_scopes.insert(path.to_vec(), scope);
+        }
+    }
+
+    fn record_embedded_index(
+        &mut self,
+        full_raw: &str,
+        path: &[usize],
+        scope: ScopeId,
+        range: Range<usize>,
+        raw: &str,
+        slot: usize,
+    ) {
+        let start = range.start;
+        let end = range.end;
+        let occurrence = embedded_occurrence_path(path, slot);
+        if let Some(binding) = self.lookup(scope, raw) {
+            self.resolved.insert(occurrence.clone(), binding);
+            self.roles.insert(occurrence.clone(), OccurrenceRole::Value);
+            self.occurrence_scopes.insert(occurrence.clone(), scope);
+            if !self.bindings[binding.0].sites.contains(&occurrence) {
+                self.bindings[binding.0].sites.push(occurrence.clone());
+            }
+        } else {
+            let physical = contextual_bracket_root(full_raw, start)
+                .unwrap_or_else(|| crate::codegen::names::emitted_identifier_key(raw));
+            self.foreign.insert(occurrence.clone(), physical);
+            self.roles.insert(occurrence.clone(), OccurrenceRole::Value);
+            self.occurrence_scopes.insert(occurrence.clone(), scope);
+        }
+        self.embedded_indices
+            .entry(path.to_vec())
+            .or_default()
+            .push(EmbeddedIndex {
+                start,
+                end,
+                occurrence,
+            });
+    }
+
+    fn visit_method_slot(&mut self, method: &SExpr, path: &[usize], scope: ScopeId) {
+        let Some(raw) = method.as_atom().or_else(|| method.as_keyword()) else {
+            return;
+        };
+        let indices = simple_bracket_roots(raw);
+        for (slot, (start, end, name)) in indices.iter().enumerate() {
+            self.record_embedded_index(raw, path, scope, *start..*end, name, slot);
+        }
+        for physical_name in opaque_names_for_atom(raw) {
+            self.opaque.push(OpaqueObservation {
+                scope,
+                physical_name,
+                span: method.span(),
+                direct_eval: false,
+            });
         }
     }
 
@@ -2057,8 +2365,88 @@ impl NamePlan {
         for (index, form) in forms.iter_mut().enumerate() {
             self.rewrite_node(form, &mut vec![index]);
         }
-        self.rewrite_inline_exports(forms);
+        self.rewrite_shorthands(forms);
         self.rewrite_live_exports(forms);
+        self.rewrite_bare_exports(forms);
+        self.rewrite_inline_exports(forms);
+    }
+
+    fn rewrite_shorthands(&self, forms: &mut [SExpr]) {
+        let mut shorthands = self.shorthands.iter().collect::<Vec<_>>();
+        shorthands.sort_by(|left, right| left.0.cmp(right.0));
+        for (path, shorthand) in shorthands {
+            let raw = &self.bindings[shorthand.binding.0].raw;
+            let Some(local) = self.renamed.get(&shorthand.binding) else {
+                continue;
+            };
+            if crate::codegen::names::emitted_identifier_key(raw)
+                == crate::codegen::names::emitted_identifier_key(local)
+            {
+                continue;
+            }
+            let Some(node) = sexpr_at_path_mut(forms, path) else {
+                continue;
+            };
+            let span = node.span();
+            let public_key = crate::codegen::names::emitted_identifier_key(raw);
+            let local = SExpr::atom(local.clone(), span);
+            let default = (matches!(shorthand.kind, ShorthandKind::ObjectPatternDefault))
+                .then(|| node.as_list().and_then(|values| values.get(2)).cloned())
+                .flatten();
+            let replacement = match shorthand.kind {
+                ShorthandKind::ObjectValue if public_key == "__proto__" => SExpr::List {
+                    values: vec![
+                        SExpr::List {
+                            values: vec![
+                                SExpr::atom("computed".to_owned(), span),
+                                SExpr::String {
+                                    value: public_key,
+                                    span,
+                                },
+                            ],
+                            span,
+                        },
+                        local,
+                    ],
+                    span,
+                },
+                ShorthandKind::ObjectValue => SExpr::List {
+                    values: vec![SExpr::atom(public_key, span), local],
+                    span,
+                },
+                ShorthandKind::ObjectPattern => SExpr::List {
+                    values: vec![
+                        SExpr::atom("alias".to_owned(), span),
+                        SExpr::atom(public_key, span),
+                        local,
+                    ],
+                    span,
+                },
+                ShorthandKind::ObjectPatternDefault => {
+                    let Some(default) = default else {
+                        continue;
+                    };
+                    SExpr::List {
+                        values: vec![
+                            SExpr::atom("alias".to_owned(), span),
+                            SExpr::atom(public_key, span),
+                            local,
+                            default,
+                        ],
+                        span,
+                    }
+                }
+                ShorthandKind::Import => SExpr::List {
+                    values: vec![
+                        SExpr::atom("alias".to_owned(), span),
+                        SExpr::atom(public_key, span),
+                        local,
+                    ],
+                    span,
+                },
+            };
+            *node = replacement;
+        }
     }
 
     fn rewrite_inline_exports(&self, forms: &mut Vec<SExpr>) {
@@ -2147,6 +2535,36 @@ impl NamePlan {
         }
     }
 
+    fn rewrite_bare_exports(&self, forms: &mut [SExpr]) {
+        for export in &self.bare_exports {
+            let raw = &self.bindings[export.binding.0].raw;
+            let Some(local) = self.renamed.get(&export.binding) else {
+                continue;
+            };
+            let span = forms[export.form_index].span();
+            forms[export.form_index] = SExpr::List {
+                values: vec![
+                    SExpr::atom("export".to_owned(), span),
+                    SExpr::List {
+                        values: vec![
+                            SExpr::atom("names".to_owned(), span),
+                            SExpr::List {
+                                values: vec![
+                                    SExpr::atom("alias".to_owned(), span),
+                                    SExpr::atom(local.clone(), span),
+                                    SExpr::atom(raw.clone(), span),
+                                ],
+                                span,
+                            },
+                        ],
+                        span,
+                    },
+                ],
+                span,
+            };
+        }
+    }
+
     fn rewrite_node(&self, node: &mut SExpr, path: &mut Vec<usize>) {
         if let Some(name) = self.label_rewrites.get(path) {
             node.rename_atom(name);
@@ -2165,26 +2583,18 @@ impl NamePlan {
             };
             return;
         }
-        if node.is_atom() && !self.roles.contains_key(path) {
-            // Selected structural heads are dispatch, not value occurrences.
+        if let Some(rewritten) = self.rewritten_atom_text(node, path) {
+            match node {
+                SExpr::Atom(_) => {
+                    node.rename_atom(&rewritten);
+                }
+                SExpr::Keyword { value, .. } => *value = rewritten,
+                _ => {}
+            }
             return;
         }
-        if let Some(binding) = self.resolved.get(path) {
-            let raw = &self.bindings[binding.0].raw;
-            let Some(name) = self.renamed.get(binding) else {
-                return;
-            };
-            let original = node.as_atom().unwrap_or(raw);
-            let replacement = if let Some((_, suffix)) = original.split_once(':') {
-                let physical_root = crate::codegen::names::emitted_identifier_key(name);
-                format!("{physical_root}:{suffix}")
-            } else if let Some((_, suffix)) = self.embedded_roots.get(path) {
-                let physical_root = crate::codegen::names::emitted_identifier_key(name);
-                format!("{physical_root}{suffix}")
-            } else {
-                name.clone()
-            };
-            node.rename_atom(&replacement);
+        if node.is_atom() && !self.roles.contains_key(path) {
+            // Selected structural heads are dispatch, not value occurrences.
             return;
         }
         if let SExpr::List { values, .. } = node {
@@ -2194,6 +2604,51 @@ impl NamePlan {
                 path.pop();
             }
         }
+    }
+
+    fn rewritten_atom_text(&self, node: &SExpr, path: &[usize]) -> Option<String> {
+        let original = node.as_atom().or_else(|| node.as_keyword())?;
+        let mut edits = Vec::<(Range<usize>, String)>::new();
+        if let Some(binding) = self.resolved.get(path)
+            && let Some(name) = self.renamed.get(binding)
+        {
+            if let Some(root_range) = self.embedded_roots.get(path) {
+                edits.push((
+                    root_range.clone(),
+                    crate::codegen::names::emitted_identifier_key(name),
+                ));
+            } else if let Some((_, suffix)) = original.split_once(':') {
+                let root_end = original.len() - suffix.len() - 1;
+                edits.push((
+                    0..root_end,
+                    crate::codegen::names::emitted_identifier_key(name),
+                ));
+            } else if name != &self.bindings[binding.0].raw {
+                edits.push((0..original.len(), name.clone()));
+            }
+        }
+        if let Some(indices) = self.embedded_indices.get(path) {
+            for index in indices {
+                let Some(binding) = self.resolved.get(&index.occurrence) else {
+                    continue;
+                };
+                let Some(name) = self.renamed.get(binding) else {
+                    continue;
+                };
+                if name != &self.bindings[binding.0].raw {
+                    edits.push((
+                        index.start..index.end,
+                        crate::codegen::names::emitted_identifier_key(name),
+                    ));
+                }
+            }
+        }
+        let mut rewritten = original.to_owned();
+        edits.sort_by_key(|edit| std::cmp::Reverse(edit.0.start));
+        for (range, replacement) in edits {
+            rewritten.replace_range(range, &replacement);
+        }
+        (rewritten != original).then_some(rewritten)
     }
 
     fn semantic_undefined_is_shadowed(&self, mut scope: ScopeId) -> bool {
@@ -2225,7 +2680,38 @@ fn child_path(prefix: &[usize], child: usize) -> Vec<usize> {
     path
 }
 
-fn parse_opaque_member(raw: &str) -> Option<(&str, &str, Vec<String>)> {
+fn sexpr_at_path_mut<'a>(forms: &'a mut [SExpr], path: &[usize]) -> Option<&'a mut SExpr> {
+    let (root, tail) = path.split_first()?;
+    let mut node = forms.get_mut(*root)?;
+    for child in tail {
+        let SExpr::List { values, .. } = node else {
+            return None;
+        };
+        node = values.get_mut(*child)?;
+    }
+    Some(node)
+}
+
+fn named_default_export(value: &SExpr) -> bool {
+    let Some(values) = value.as_list() else {
+        return false;
+    };
+    match values.first().and_then(SExpr::as_atom) {
+        Some("function" | "function*") => values.get(1).is_some_and(SExpr::is_atom),
+        Some("async") => values
+            .get(1)
+            .and_then(SExpr::as_list)
+            .is_some_and(|payload| {
+                matches!(
+                    payload.first().and_then(SExpr::as_atom),
+                    Some("function" | "function*")
+                ) && payload.get(1).is_some_and(SExpr::is_atom)
+            }),
+        _ => false,
+    }
+}
+
+fn parse_opaque_member(raw: &str) -> Option<(&str, Range<usize>, Vec<String>)> {
     let bracket = raw.find('[')?;
     if !raw.ends_with(']') || bracket == 0 {
         return None;
@@ -2236,12 +2722,115 @@ fn parse_opaque_member(raw: &str) -> Option<(&str, &str, Vec<String>)> {
     if !is_js_identifier_fragment(root_ident) {
         return None;
     }
-    let contents = &raw[bracket + 1..raw.len() - 1];
-    Some((
-        root_ident,
-        &raw[root_ident.len()..],
-        opaque_identifier_runs(contents),
-    ))
+    Some((root_ident, 0..root_ident.len(), opaque_names_for_atom(raw)))
+}
+
+fn embedded_occurrence_path(path: &[usize], slot: usize) -> Vec<usize> {
+    let mut occurrence = path.to_vec();
+    occurrence.push(usize::MAX);
+    occurrence.push(slot);
+    occurrence
+}
+
+fn simple_bracket_roots(raw: &str) -> Vec<(usize, usize, String)> {
+    let mut roots = Vec::new();
+    let mut offset = 0;
+    for content in bracket_contents(raw) {
+        let Some(bracket) = raw[offset..].find('[').map(|index| index + offset) else {
+            break;
+        };
+        offset = bracket + content.len() + 2;
+        let Some((root_len, root)) = simple_bracket_root(content) else {
+            continue;
+        };
+        roots.push((bracket + 1, bracket + 1 + root_len, root));
+    }
+    roots
+}
+
+fn simple_bracket_root(contents: &str) -> Option<(usize, String)> {
+    let end = contents.find(['.', ':']).unwrap_or(contents.len());
+    let root = &contents[..end];
+    let mut chars = root.chars();
+    let first = chars.next()?;
+    let valid_start = first == '_' || first == '$' || first.is_alphabetic() || first == '\\';
+    if !valid_start
+        || !chars.all(|ch| {
+            ch == '_'
+                || ch == '$'
+                || ch == '-'
+                || ch == '?'
+                || ch == '!'
+                || ch.is_alphanumeric()
+                || ch == '\\'
+        })
+    {
+        return None;
+    }
+    let suffix = &contents[end..];
+    if suffix.chars().any(|ch| {
+        !(ch == '.'
+            || ch == ':'
+            || ch == '_'
+            || ch == '$'
+            || ch == '-'
+            || ch == '?'
+            || ch == '!'
+            || ch.is_alphanumeric()
+            || ch == '\\')
+    }) {
+        return None;
+    }
+    Some((root.len(), root.to_owned()))
+}
+
+fn bracket_contents(raw: &str) -> Vec<&str> {
+    let mut contents = Vec::new();
+    let mut start = None;
+    let mut quote = None;
+    let mut escaped = false;
+    for (index, ch) in raw.char_indices() {
+        if let Some(delimiter) = quote {
+            if escaped {
+                escaped = false;
+            } else if ch == '\\' {
+                escaped = true;
+            } else if ch == delimiter {
+                quote = None;
+            }
+            continue;
+        }
+        if ch == '\'' || ch == '"' {
+            quote = Some(ch);
+        } else if ch == '[' {
+            start = Some(index + 1);
+        } else if ch == ']'
+            && let Some(begin) = start.take()
+        {
+            contents.push(&raw[begin..index]);
+        }
+    }
+    contents
+}
+
+fn opaque_names_for_atom(raw: &str) -> Vec<String> {
+    let raw_contents = bracket_contents(raw);
+    let emitted = crate::codegen::names::emitted_identifier_key(raw);
+    bracket_contents(&emitted)
+        .into_iter()
+        .zip(raw_contents)
+        .filter(|(_, original)| simple_bracket_root(original).is_none())
+        .flat_map(|(physical, _)| opaque_identifier_runs(physical))
+        .collect()
+}
+
+fn contextual_bracket_root(full_raw: &str, start: usize) -> Option<String> {
+    let bracket_index = full_raw[..start].matches('[').count().checked_sub(1)?;
+    let emitted = crate::codegen::names::emitted_identifier_key(full_raw);
+    let contents = bracket_contents(&emitted);
+    contents
+        .get(bracket_index)
+        .and_then(|text| opaque_identifier_runs(text).into_iter().next())
 }
 
 fn opaque_identifier_runs(text: &str) -> Vec<String> {
@@ -2313,7 +2902,7 @@ mod tests {
         let temp = tempfile::tempdir().expect("temporary module directory is created");
         let path = temp.path().join("fixture.mjs");
         std::fs::write(&path, js).expect("temporary module writes");
-        let output = Command::new("deno")
+        Command::new("deno")
             .args([
                 "run",
                 "--no-config",
@@ -2325,8 +2914,7 @@ mod tests {
             ])
             .arg(&path)
             .output()
-            .expect("Deno runs emitted kernel module");
-        output
+            .expect("Deno runs emitted kernel module")
     }
 
     fn stdout(output: &Output) -> String {
@@ -2536,17 +3124,15 @@ mod tests {
         assert!(inert_js.contains("const someName = 1;"), "{inert_js}");
         assert_eq!(stdout(&execute_js(&inert_js)), "1\n");
 
-        for head in ["if"] {
-            let one_operand_if = execute_kernel(&format!(
-                "(const some-name 41) (= globalThis:someName false) ({head} someName) (console:log \"guarded\" some-name)"
-            ));
-            assert!(
-                one_operand_if.status.success(),
-                "{}",
-                String::from_utf8_lossy(&one_operand_if.stderr)
-            );
-            assert_eq!(stdout(&one_operand_if), "");
-        }
+        let one_operand_if = execute_kernel(
+            "(const some-name 41) (= globalThis:someName false) (if someName) (console:log \"guarded\" some-name)",
+        );
+        assert!(
+            one_operand_if.status.success(),
+            "{}",
+            String::from_utf8_lossy(&one_operand_if.stderr)
+        );
+        assert_eq!(stdout(&one_operand_if), "");
         // `kernel:if` is classified into the native `if` head before this
         // complete-kernel planner runs. Its raw writer API still treats the
         // unclassified spelling as `kernel.if(...)`; keep its operand walk
@@ -2843,19 +3429,28 @@ mod tests {
                 .contains("structural `get`")
         );
 
-        for opaque in ["box[0|someName]", "box[first+someName]"] {
-            let source = format!(
-                "(= globalThis:someName 1) (const box (array 41 7)) (function read-box (some-name) (return (array someName {opaque})))"
-            );
-            let forms = crate::reader::read(&source).unwrap();
-            let plan = NamePlan::build(&forms).unwrap();
-            assert!(
-                plan.diagnostic().is_some_and(|diagnostic| diagnostic
+        let multiple = crate::reader::read(
+            "(= globalThis:someName 1) (const box (array 41 7)) (function read-box (some-name) (return (array someName box[0|someName])))",
+        )
+        .unwrap();
+        let multiple_plan = NamePlan::build(&multiple).unwrap();
+        assert!(
+            multiple_plan
+                .diagnostic()
+                .is_some_and(|diagnostic| diagnostic
                     .message
-                    .contains("opaque JavaScript reference")),
-                "opaque operand `{opaque}` must reserve its later identifier run"
-            );
-        }
+                    .contains("opaque JavaScript reference"))
+        );
+
+        let emitted_operand = execute_kernel(
+            "(= globalThis:someName 1) (= globalThis:firstPLUSSomeName 0) (const box (array 41 7)) (function read-box (some-name) (console:log (JSON:stringify (array someName box[first+someName])))) (read-box 0)",
+        );
+        assert!(
+            emitted_operand.status.success(),
+            "{}",
+            String::from_utf8_lossy(&emitted_operand.stderr)
+        );
+        assert_eq!(stdout(&emitted_operand), "[1,41]\n");
 
         let explicit = execute_kernel(
             "(= globalThis:someName 1) (const box (array 41 7)) (function read-box (some-name) (console:log (JSON:stringify (array someName (get box some-name))))) (read-box 0)",
@@ -2937,7 +3532,7 @@ mod tests {
     #[test]
     fn explicit_object_keys_are_data_while_shorthand_tracks_its_binding() {
         let output = execute_kernel(
-            "(= globalThis:someName 99) (const someName 41) (console:log (JSON:stringify (object (someName 7) someName))) (console:log some-name)",
+            "(= globalThis:someName 99) (const someName 41) (console:log (JSON:stringify (object (someName 7)))) (console:log (JSON:stringify (object someName))) (console:log some-name)",
         );
         assert!(
             output.status.success(),
@@ -2945,17 +3540,57 @@ mod tests {
             String::from_utf8_lossy(&output.stderr)
         );
         let output = stdout(&output);
-        assert_eq!(output, "{\"someName\":7,\"someName__lyknName0\":41}\n99\n");
+        assert_eq!(output, "{\"someName\":7}\n{\"someName\":41}\n99\n");
 
         let proto = execute_kernel(
-            "(const --proto__ 7) (const __proto__ 41) (console:log (JSON:stringify (object __proto__)))",
+            "(const --proto__ 7) (const __proto__ 41) (const record (object __proto__)) (console:log (Object:hasOwn record \"__proto__\") (get record \"__proto__\") (JSON:stringify record))",
         );
         assert!(
             proto.status.success(),
             "{}",
             String::from_utf8_lossy(&proto.stderr)
         );
-        assert_eq!(stdout(&proto), "{\"__proto____lyknName0\":41}\n");
+        assert_eq!(stdout(&proto), "true 41 {\"__proto__\":41}\n");
+
+        let assignment = execute_kernel(
+            "(= globalThis:someName 99) (let someName 0) (= (object someName) (object (:someName 41))) (console:log some-name someName)",
+        );
+        assert!(
+            assignment.status.success(),
+            "{}",
+            String::from_utf8_lossy(&assignment.stderr)
+        );
+        assert_eq!(stdout(&assignment), "99 41\n");
+
+        let defaults = execute_kernel(
+            "(= globalThis:someName 99) (const (object (default someName 41)) (object)) (console:log some-name someName)",
+        );
+        assert!(
+            defaults.status.success(),
+            "{}",
+            String::from_utf8_lossy(&defaults.stderr)
+        );
+        assert_eq!(stdout(&defaults), "99 41\n");
+
+        let alias_default = execute_kernel(
+            "(= globalThis:someName 99) (const (object (alias someName some-name 41)) (object)) (console:log someName some-name)",
+        );
+        assert!(
+            alias_default.status.success(),
+            "{}",
+            String::from_utf8_lossy(&alias_default.stderr)
+        );
+        assert_eq!(stdout(&alias_default), "99 41\n");
+
+        let assignment_default = execute_kernel(
+            "(= globalThis:someName 99) (let someName 0) (= (object (default someName 41)) (object)) (console:log some-name someName)",
+        );
+        assert!(
+            assignment_default.status.success(),
+            "{}",
+            String::from_utf8_lossy(&assignment_default.stderr)
+        );
+        assert_eq!(stdout(&assignment_default), "99 41\n");
     }
 
     #[test]
@@ -2981,6 +3616,29 @@ mod tests {
         assert!(js.contains("run(someName)"), "{js}");
         assert!(js.contains("return someName;"), "{js}");
         assert!(js.contains("console.log(someName)"), "{js}");
+    }
+
+    #[test]
+    fn named_default_generator_and_async_wrappers_resolve_module_names() {
+        let generator = execute_kernel(
+            "(const some-name 41) (export default (function* genName () (yield some-name))) (console:log (get ((get (genName) \"next\")) \"value\"))",
+        );
+        assert!(
+            generator.status.success(),
+            "{}",
+            String::from_utf8_lossy(&generator.stderr)
+        );
+        assert_eq!(stdout(&generator), "41\n");
+
+        let asynchronous = execute_kernel(
+            "(const some-name 41) (export default (async (function asyncName () (return some-name)))) (console:log (await (asyncName)))",
+        );
+        assert!(
+            asynchronous.status.success(),
+            "{}",
+            String::from_utf8_lossy(&asynchronous.stderr)
+        );
+        assert_eq!(stdout(&asynchronous), "41\n");
     }
 
     #[test]
