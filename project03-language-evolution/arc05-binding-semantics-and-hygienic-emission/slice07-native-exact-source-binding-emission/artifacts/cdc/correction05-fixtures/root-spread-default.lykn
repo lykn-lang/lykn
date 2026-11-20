@@ -1,0 +1,6 @@
+(set-symbol! globalThis "someName" 100)
+(bind some-name 41)
+(try
+  (throw (array (object)))
+  (catch (array (spread (array (object (:value (default item some-name))))))
+    (console:log someName item)))

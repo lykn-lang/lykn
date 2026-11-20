@@ -116,3 +116,33 @@ module matches the held c6 module byte-for-byte. The paired rest
 module differs just in the catch local and its resolved console
 argument on c6, which now prints `100 8`. This confirms the spread
 case was already admitted and the unrepaired capture persists.
+
+## Root pre-correction double-check
+
+On 2026-11-20 root traced the catch operand through lowering, planning
+and JS emission. The catch binder uses expression emission. In that
+context array `spread` emits its child as an expression, while
+`rest` emits its child as an ordinary pattern. Canonical catch lowering
+already makes that distinction. The planner combines the two heads in
+definition collection and in the executable-default traversal. Its
+ordinary-pattern path marker also controls how it rewrites a shorthand
+key, so the same misclassification affects three observable behaviors.
+
+Root compiled and ran four additional Source inputs with the same
+`lykn-c6` binary and offline Deno command above. The binary checksum
+matched the independent receipt. All four compiles exited zero.
+
+| Inputs | Actual result on `c6baa989` | Required result |
+| --- | --- | --- |
+| [Spread default](correction05-fixtures/root-spread-default.lykn) | Exit 0, `100 100\n`. The default reads the foreign name after the enclosing local is renamed. | `100 41\n` |
+| [Rest default](correction05-fixtures/root-rest-default.lykn) | Exit 0, `100 41\n`. | `100 41\n` |
+| [Spread shorthand](correction05-fixtures/root-spread-shorthand.lykn) | Exit 1, empty stdout and a `ReferenceError`. The emitted catch has `{ alias: someName }` and the body reads an undeclared suffixed local. | `100 8\n` |
+| [Rest shorthand](correction05-fixtures/root-rest-shorthand.lykn) | Exit 0, `100 8\n`. | `100 8\n` |
+
+The exact source inputs are archived here. Emitted files from this check
+are in `/private/tmp/lykn-s07-catch-review.jdvLOfp7`. A bounded correction
+should keep the child of `spread` in legacy catch mode for both traversal
+passes and its shorthand output. The `rest` child continues to switch
+to ordinary pattern mode. The original explicit-pair case and these
+default and shorthand cases distinguish all three effects of the same
+mode boundary. No compiler source was edited during this check.
