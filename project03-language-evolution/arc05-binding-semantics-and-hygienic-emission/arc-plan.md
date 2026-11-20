@@ -12,6 +12,12 @@ related: [arc04-qualified-adts, arc06-adt-modules-and-library-integration]
 
 ## Authority and outcome
 
+2026-11-20. S07 is held at `c6baa989` after its fifth
+formal pass. The canonical CC and materialized gates passed.
+Independent replay still finds exact capture through the
+legacy array catch `spread` operand. BS-07 remains open.
+[Exact fixture and disposition](slice07-native-exact-source-binding-emission/artifacts/cdc/correction05.md).
+
 2026-11-19. The operator opens [S07](slice07-native-exact-source-binding-emission/slice-plan.md)
 for exact native source-binding identity in Autonomous Mode with Luna 6 High
 CC and separate Sol 6.2 High CDC. S07 consumes accepted S10 at a170be58.

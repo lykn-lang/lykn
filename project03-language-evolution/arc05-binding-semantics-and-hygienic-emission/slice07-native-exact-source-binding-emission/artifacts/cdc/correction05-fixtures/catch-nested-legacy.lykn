@@ -1,0 +1,5 @@
+(set-symbol! globalThis "someName" 100)
+(try
+  (throw (object (:outer (object (:someName 8)))))
+  (catch (object (:outer (object (:someName some-name))))
+    (console:log someName some-name)))

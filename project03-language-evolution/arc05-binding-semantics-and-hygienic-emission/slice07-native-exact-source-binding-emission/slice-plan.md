@@ -79,6 +79,18 @@ independent review and retrospective.
 
 ## Assignment history
 
+- 2026-11-20. The fifth formal pass pinned `c6baa989`.
+  The CC's canonical full, citations, size and materialized
+  checks passed. Sol reproduced one remaining exact binding
+  failure in canonical array catch `spread`. The emitted
+  module executes with `8 8`; the paired `rest` and nested
+  control produce `100 8`. All NI criteria remain open.
+  [CC gates](artifacts/cc/correction05.md) and
+  [independent HOLD](artifacts/cdc/correction05.md) preserve
+  the pinned evidence. The recorded five-pass limit is
+  reached, and root requested one further correction in
+  the same role family.
+
 - 2026-11-20. Correction04 `7ea1951d` passed all 17 CLI
   hygiene cases. Warm-cache `make check` then exposed a real
   `template` omission in the recursive package build.

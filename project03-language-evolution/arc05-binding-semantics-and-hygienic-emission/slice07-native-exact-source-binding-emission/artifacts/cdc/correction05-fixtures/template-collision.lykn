@@ -1,0 +1,6 @@
+(set-symbol! globalThis "someName" "foreign")
+(bind some-name "Lykn")
+(console:log someName (template "hello " some-name))
+(console:log someName (template "Hello, {who}!" :who some-name))
+(bind tagger (lambda (strings value) (return value)))
+(console:log someName (tag tagger (template some-name " tag")))

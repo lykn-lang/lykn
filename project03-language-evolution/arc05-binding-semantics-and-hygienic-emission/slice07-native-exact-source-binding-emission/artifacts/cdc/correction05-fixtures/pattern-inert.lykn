@@ -1,0 +1,4 @@
+(bind some-name 2)
+(default someName)
+(alias someName)
+(console:log some-name)

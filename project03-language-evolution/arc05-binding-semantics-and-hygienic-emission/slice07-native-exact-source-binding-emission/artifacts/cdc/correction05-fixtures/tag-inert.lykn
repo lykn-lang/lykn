@@ -1,0 +1,4 @@
+(set-symbol! globalThis "someName" 100)
+(bind some-name 8)
+(tag someName)
+(console:log some-name)

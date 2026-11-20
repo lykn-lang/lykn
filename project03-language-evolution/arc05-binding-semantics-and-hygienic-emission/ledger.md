@@ -1,5 +1,10 @@
 # Binding semantics and hygienic emission ledger
 
+2026-11-20. BS-07 remains open at held candidate `c6baa989`.
+The [independent replay](slice07-native-exact-source-binding-emission/artifacts/cdc/correction05.md)
+confirms a canonical array catch spread capture after five formal
+passes. The CC's green gates are recorded at the same pin.
+
 2026-11-19. S07 is active at a170. Its [ledger](slice07-native-exact-source-binding-emission/ledger.md)
 holds the seven open criteria that verify BS-07. S10 remains accepted.
 
