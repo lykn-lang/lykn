@@ -56,7 +56,9 @@ The [first correction](cc-prompt-iteration01.md) consumes those findings.
 Luna returned [correction 01 and its receipts](artifacts/cc/correction01/handoff.md)
 at `8898b5ee`. Separate candidate validation is active at that clean pin.
 
-Separate Sol confirms the first correction's previously held behavior,
+The [independent review](artifacts/cdc/correction01/review.md) and
+[replay packet](artifacts/cdc/correction01/independent-replay.tar.gz)
+confirm the first correction's previously held behavior,
 full repository gates and cold package with 83 tests. Review holds the
 whole-Source catch default and computed-key admission row. The actual
 fragment, Source and native checks distinguish the expansion issue
