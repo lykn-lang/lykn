@@ -2,8 +2,8 @@
 project: project03-language-evolution
 arc: arc05-binding-semantics-and-hygienic-emission
 slice: slice08-public-exact-source-binding-emission
-status: planned
-version: "0.1"
+status: active
+version: "0.2"
 depends-on: [slice06-public-generated-name-hygiene, slice07-native-exact-source-binding-emission, slice11-public-catch-grammar]
 blocks: []
 ---
@@ -16,9 +16,11 @@ native behavior as a contract. The public writer determines public runtime
 owners and child roles.
 
 The operator approved this work after the public catch grammar prerequisite.
-Source implementation waits for independent S11 acceptance and a clean
-source/build handoff. Use Luna 6 High for CC and Sol 6.2 High for CDC in
-Autonomous Mode. Root owns the design, numbered assignments, and handoff.
+[S11 closed independently](../slice11-public-catch-grammar/cdc-verification.md)
+at `83050baf` and returned the clean source/build handoff. The
+[first assignment](cc-prompt.md) opens implementation at that pin.
+Use Luna 6 High for CC and Sol 6.2 High for CDC in Autonomous Mode.
+Root owns the design, numbered assignments, and handoff.
 The [baseline](../artifacts/s08-readiness.md) and [writer contract](../artifacts/s08-writer-contract.md)
 retain the observed comparisons and the implementation recipe.
 
