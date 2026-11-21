@@ -13,7 +13,7 @@ import { classifySurfaceForm, emitSurfaceForm, emitMatchStatementMacro, funcBody
 import { KERNEL_FORMS, KERNEL_ONLY_FORMS, closestKernelForm, kernelOnlyMessage } from './kernel-forms.js';
 import { markKernel, isKernel } from './kernel-mark.js';
 import { markExpandedHostCall, materializeExpandedHostCalls } from './host-invocation-kernel.js';
-import { moduleBindsReflect, validateProtectedHost } from './protected-host.js';
+import { inspectCatchPattern, moduleBindsReflect, validateProtectedHost } from './protected-host.js';
 import { isStatementOnlyForm, prepareSourceDiscardBindings } from './surface-helpers.js';
 import {
   clearCompilerPrivateAtom,
@@ -1178,7 +1178,16 @@ function expandTryStatement(form, env, use = "Statement") {
   }
   if (hasCatch) {
     const catchEnv = extendEnv(env, bodyScopeNames(catcher));
-    out.push({ type: "list", values: [catcher.values[0], catcher.values[1], ...expandChildrenSeq(catcher.values.slice(2), catchEnv, use)] });
+    let values = catcher.values.slice();
+    if (catcher.values[1]) {
+      const layout = inspectCatchPattern(catcher.values[1], toJsIdentifier, formHead);
+      for (const slot of layout.expressions) {
+        if (slot.kind !== 'value') continue;
+        const expanded = expandSingle(slot.node, catchEnv, "Value", "catch pattern expression");
+        values = replaceArrayPath(values, [1, ...slot.path], expanded);
+      }
+    }
+    out.push({ type: "list", values: [values[0], values[1], ...expandChildrenSeq(catcher.values.slice(2), catchEnv, use)] });
   }
   if (hasFinally) {
     out.push({ type: "list", values: [finalizer.values[0], ...expandChildrenSeq(finalizer.values.slice(1), env, use)] });

@@ -101,9 +101,12 @@ function visitPatternDefaults(pattern, visit) {
   }
 }
 
-function inspectCatchPattern(root, toJsIdentifier, formHead) {
+export function inspectCatchPattern(root, toJsIdentifier, formHead) {
   const names = new Set();
   const expressions = [];
+  const addExpression = (node, path, kind = 'value') => {
+    expressions.push({ node, path, kind });
+  };
   const addAtom = (node) => {
     if (node?.type === 'atom' && node.value === '_') {
       names.add('_');
@@ -113,7 +116,7 @@ function inspectCatchPattern(root, toJsIdentifier, formHead) {
       names.add(toJsIdentifier(binding.name));
     }
   };
-  const pattern = (node) => {
+  const pattern = (node, path = []) => {
     if (node?.type === 'atom') {
       addAtom(node);
       return;
@@ -121,59 +124,60 @@ function inspectCatchPattern(root, toJsIdentifier, formHead) {
     if (node?.type !== 'list' || node.values.length === 0) return;
     const [head, ...parts] = node.values;
     if (head?.type !== 'atom') {
-      expressions.push(node);
+      addExpression(node, path, 'fallback');
       return;
     }
     // These roles mirror compilePattern/compileObjectPattern: marker atoms
     // and keys are data, while only default RHSs are executable.
     if (head.value === 'array') {
-      for (const part of parts) {
+      for (let index = 0; index < parts.length; index++) {
+        const part = parts[index];
         if (part?.type === 'atom' && part.value === '_') continue;
-        pattern(part);
+        pattern(part, [...path, index + 1]);
       }
     } else if (head.value === 'object') {
       for (let index = 0; index < parts.length; index++) {
         const member = parts[index];
         if (member?.type === 'atom') {
-          pattern(member);
+          pattern(member, [...path, index + 1]);
           continue;
         }
         if (member?.type !== 'list' || member.values.length === 0) continue;
         const [marker, ...fields] = member.values;
         if (marker?.type !== 'atom') continue;
         if (marker.value === 'rest' || marker.value === 'spread') {
-          if (fields.length === 1 && index === parts.length - 1) pattern(fields[0]);
+          if (fields.length === 1 && index === parts.length - 1) pattern(fields[0], [...path, index + 1, 1]);
         } else if (marker.value === 'default') {
           if (fields.length === 2) {
-            pattern(fields[0]);
-            expressions.push(fields[1]);
+            pattern(fields[0], [...path, index + 1, 1]);
+            addExpression(fields[1], [...path, index + 1, 2]);
           }
         } else if (marker.value === 'alias') {
           if (fields.length === 2 || fields.length === 3) {
-            pattern(fields[1]);
-            if (fields.length === 3) expressions.push(fields[2]);
+            pattern(fields[1], [...path, index + 1, 2]);
+            if (fields.length === 3) addExpression(fields[2], [...path, index + 1, 3]);
           }
         }
       }
     } else if (head.value === 'rest' || head.value === 'spread') {
-      if (parts.length === 1) pattern(parts[0]);
+      if (parts.length === 1) pattern(parts[0], [...path, 1]);
     } else if (head.value === 'default') {
       if (parts.length === 2) {
-        pattern(parts[0]);
-        expressions.push(parts[1]);
+        pattern(parts[0], [...path, 1]);
+        addExpression(parts[1], [...path, 2]);
       }
     } else if (formHead(head) === '=') {
       if (parts.length === 2) {
-        pattern(parts[0]);
-        expressions.push(parts[1]);
+        pattern(parts[0], [...path, 1]);
+        addExpression(parts[1], [...path, 2]);
       }
     } else {
       // compilePattern falls back to the ordinary expression writer for an
       // unrecognized raw pattern form. Preserve that expression's effects.
-      expressions.push(node);
+      addExpression(node, path, 'fallback');
     }
   };
-  const legacy = (node) => {
+  const legacy = (node, path = []) => {
     if (node?.type === 'atom') {
       addAtom(node);
       return;
@@ -183,45 +187,47 @@ function inspectCatchPattern(root, toJsIdentifier, formHead) {
     const head = formHead(headNode);
     if (head === 'array' || head === 'spread') {
       if (head === 'spread' && parts.length !== 1) return;
-      for (const part of parts) legacy(part);
+      for (let index = 0; index < parts.length; index++) legacy(parts[index], [...path, index + 1]);
     } else if (head === 'object') {
-      for (const member of parts) {
+      for (let index = 0; index < parts.length; index++) {
+        const member = parts[index];
+        const memberPath = [...path, index + 1];
         if (member?.type === 'atom') {
-          legacy(member);
+          legacy(member, memberPath);
           continue;
         }
         if (member?.type !== 'list' || member.values.length === 0) continue;
         const [key, value] = member.values;
         // The object writer recognizes spread and computed keys structurally.
         if (key?.type === 'atom' && key.value === 'spread') {
-          if (member.values.length === 2) legacy(value);
+          if (member.values.length === 2) legacy(value, [...memberPath, 1]);
         } else if (key?.type === 'list' && key.values.length === 2 &&
             key.values[0]?.type === 'atom' && key.values[0].value === 'computed') {
           if (member.values.length === 2) {
-            expressions.push(key.values[1]);
-            legacy(value);
+            addExpression(key.values[1], [...memberPath, 0, 1]);
+            legacy(value, [...memberPath, 1]);
           }
         } else if (member.values.length === 2) {
-          if (key?.type !== 'atom') expressions.push(key);
-          legacy(value);
+          if (key?.type !== 'atom') addExpression(key, [...memberPath, 0]);
+          legacy(value, [...memberPath, 1]);
         }
       }
     } else if (head === 'rest') {
-      if (parts.length === 1) pattern(parts[0]);
+      if (parts.length === 1) pattern(parts[0], [...path, 1]);
     } else if (head === 'default') {
       if (parts.length === 2) {
-        pattern(parts[0]);
-        expressions.push(parts[1]);
+        pattern(parts[0], [...path, 1]);
+        addExpression(parts[1], [...path, 2]);
       }
     } else if (head === '=') {
       if (parts.length === 2) {
-        pattern(parts[0]);
-        expressions.push(parts[1]);
+        pattern(parts[0], [...path, 1]);
+        addExpression(parts[1], [...path, 2]);
       }
     } else {
       // Non-writer forms do not inherit catch binding role. Their children are
       // ordinary expression positions and must still be checked for writes.
-      expressions.push(node);
+      addExpression(node, path, 'fallback');
     }
   };
   legacy(root);
@@ -541,7 +547,7 @@ export function validateProtectedHost(exprs, { toJsIdentifier, formHead }) {
       if (handler) {
         const catchPattern = inspectCatchPattern(handler[0], toJsIdentifier, formHead);
         const catchScopes = [...scopes.slice(0, -1), new Set([...locals, ...catchPattern.names])];
-        for (const expression of catchPattern.expressions) visit(expression, catchScopes, dialect);
+        for (const { node } of catchPattern.expressions) visit(node, catchScopes, dialect);
         visitBody(handler.slice(1), catchScopes, dialect);
       }
       if (finalizer) visitBody(finalizer, scopes, dialect);
