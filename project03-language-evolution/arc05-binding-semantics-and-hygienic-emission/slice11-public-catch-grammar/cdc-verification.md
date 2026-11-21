@@ -1,0 +1,44 @@
+# S11 independent verification
+
+## Opening readiness
+
+Separate Sol CDC replayed the opening package at `698a6ece` from a Git
+archive with the pinned native release binary. Fresh native kernel JSON
+matched all six archived inputs. Public compile rejected the three rest
+operands with the original three-/four-/three-element object diagnostics.
+The three opposing spread inputs reached Deno and printed `100 8`,
+`100 41`, and `100 8`. The canonical Source and actual fragment entrances
+reproduce the collision-free rest failure and a direct default whose LHS
+contains an ordinary alias. Both compilers still print `[ 7 ]` for the shared
+early catch-bound form selection witness.
+
+The independent primer also exercised existing nested object discard through
+rest and default, a computed key/default RHS, a raw catch underscore and
+same-process recovery. These are preservation oracles. Review compares the
+exact candidate with these results and the canonical source and delivery
+contracts.
+
+## Protected default proof
+
+Root found one additional guard at the newly admitted rest alias. A dormant
+function in native Source contains
+`(alias "value" captured (set! Reflect:apply 7))` in that position. At
+`698a6ece`, the native CLI emits ordinary kernel assignment
+`(= Reflect:apply 7)`. Its own host checker admits the dormant case.
+Public kernel compilation cannot emit it at that pin because the alias
+fails the object writer. The public checker currently skips the catch
+parameter's defaults and computed expressions. Ensure the admitted
+public role is checked and that an exact local `Reflect` remains legal
+under the existing physical kernel policy. This comparison is compile-only.
+The related native issue remains a separate finding. Source `=` is equality
+on the native side, so it does not serve as the write oracle.
+
+## Candidate review
+
+Pending CC's immutable candidate and terminal source/build handback. Recheck
+the actual code against the writer roles, source and raw diagnostics,
+and exact changed paths. Reproduce the six native inputs, public Source,
+fragment, the actual browser bundle and cold materialized package. Use
+fresh focused and repository gates, include opposing grammar and recovery
+controls, and record the exact head and receipts separately from the CC's
+evidence. Verify closing metadata and the S08 handoff after root's update.
