@@ -3,12 +3,17 @@ project: project03-language-evolution
 arc: arc05-binding-semantics-and-hygienic-emission
 slice: slice11-public-catch-grammar
 status: active
-version: "0.2"
+version: "0.3"
 depends-on: [slice06-public-generated-name-hygiene, slice07-native-exact-source-binding-emission]
 blocks: [slice08-public-exact-source-binding-emission]
 ---
 
 # Public catch grammar parity
+
+Independent review holds `8898b5ee` on whole-Source expansion of catch
+default and computed-key operands. The [second correction](cc-prompt-iteration02.md)
+extends the existing Source value expansion to those positions.
+All acceptance rows remain open, with two of five refinements issued.
 
 Independent review holds `996c3cf9`. The [first correction](cc-prompt-iteration01.md)
 addresses raw scalar and assignment binder roles. The [hold](artifacts/cdc/initial-hold.md)

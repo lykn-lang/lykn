@@ -56,6 +56,13 @@ The [first correction](cc-prompt-iteration01.md) consumes those findings.
 Luna returned [correction 01 and its receipts](artifacts/cc/correction01/handoff.md)
 at `8898b5ee`. Separate candidate validation is active at that clean pin.
 
+Separate Sol confirms the first correction's previously held behavior,
+full repository gates and cold package with 83 tests. Review holds the
+whole-Source catch default and computed-key admission row. The actual
+fragment, Source and native checks distinguish the expansion issue
+from literal kernel assignment. [Correction 02](cc-prompt-iteration02.md)
+consumes the scoped findings. BS-11 and all CG rows remain open.
+
 For the corrected candidate, recheck
 the actual code against the writer roles, source and raw diagnostics,
 and exact changed paths. Reproduce the six native inputs, public Source,
