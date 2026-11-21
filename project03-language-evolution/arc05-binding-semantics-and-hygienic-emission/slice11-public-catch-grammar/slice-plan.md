@@ -15,6 +15,10 @@ addresses raw scalar and assignment binder roles. The [hold](artifacts/cdc/initi
 retains concrete opening and candidate behavior. Every acceptance row remains
 open, with one of five refinements issued.
 
+Luna returned `8898b5ee` with focused, cold-package, full repository and real
+browser checks passing. [Proposed evidence](artifacts/cc/correction01/handoff.md)
+is retained. Separate Sol review owns independent acceptance at that pin.
+
 The operator approved this prerequisite and the subsequent public exact binding
 work. Run in Autonomous Mode with Luna 6 High as CC and Sol 6.2 High as CDC.
 Root owns planning and source handoffs. CC owns source and builds until

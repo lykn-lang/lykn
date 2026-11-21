@@ -53,6 +53,8 @@ Independent candidate verification held `996c3cf9` on raw scalar underscore
 and catch assignment binding roles. See the [hold report](artifacts/cdc/initial-hold.md)
 and [replay](artifacts/cdc/initial-hold.tar.gz). All CG rows remain open.
 The [first correction](cc-prompt-iteration01.md) consumes those findings.
+Luna returned [correction 01 and its receipts](artifacts/cc/correction01/handoff.md)
+at `8898b5ee`. Separate candidate validation is active at that clean pin.
 
 For the corrected candidate, recheck
 the actual code against the writer roles, source and raw diagnostics,
