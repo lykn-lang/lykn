@@ -44,4 +44,3 @@ deno check --cached-only --config project.json packages/lang/binding-projection.
 make check
 LYKN_MACRO_DEPENDENCIES_EVIDENCE_DIR=EVIDENCE cargo test -p lykn-cli --test macro_dependencies m6_embedded_compiler_payload_matches_canonical_and_runs_from_cold_cache -- --exact --nocapture
 ```
-
