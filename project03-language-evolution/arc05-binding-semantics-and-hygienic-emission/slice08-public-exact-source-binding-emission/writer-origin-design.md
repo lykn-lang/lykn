@@ -42,6 +42,14 @@ requests during a projection trial.
 
 ## Region resolution and allocation after projection
 
+The [writer owner controls](artifacts/root/writer-owner-controls.tar.gz)
+exercise actual raw modules at `5d3f0de1`. The writer produces a named
+function expression and a named class expression through return slots,
+even though the source handlers construct declaration-family ESTree nodes.
+Both programs execute with their local self identity and print `true`.
+The emitted parent slot determines their scope. The controlled parameter
+default closure separately prints `[41,7]` after a body-var assignment.
+
 Use the constructed regions to identify three facts independently. The
 writer emits a declaration at a syntax site, JS resolves it in a runtime
 owner, and JS grammar can impose a duplicate-name constraint with
