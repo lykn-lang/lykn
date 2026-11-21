@@ -1,4 +1,7 @@
-import { compile, projectWriterOrigins } from "../../packages/lang/compiler.js";
+import { compile } from "../../packages/lang/compiler.js";
+import { projectWriterOrigins } from "../../packages/lang/writer-origin-projection.js";
+import * as compilerModule from "../../packages/lang/compiler.js";
+import * as rootModule from "../../packages/lang/mod.js";
 import {
   isExpandedHostCall,
   markExpandedHostCall,
@@ -150,6 +153,79 @@ Deno.test("import and export aliases retain writer binding and data slots", () =
     projection.origins.some((item) =>
       item.spelling === "local-two" && item.role === "value"
     ),
+  );
+});
+
+Deno.test("writer inspection stays off the compiler subpath and package root", () => {
+  assertEquals(Object.keys(compilerModule).sort(), [
+    "compile",
+    "compileExpr",
+    "formHead",
+    "lowerHostReferences",
+    "toJsIdentifier",
+  ]);
+  assertEquals(Object.keys(rootModule).sort(), [
+    "compile",
+    "compileExpr",
+    "expand",
+    "expandExpr",
+    "lykn",
+    "read",
+  ]);
+});
+
+Deno.test("re-export remote names are data while local exports are uses", async () => {
+  const remoteUrl =
+    "data:text/javascript,export%20const%20remoteName%20%3D%2041";
+  const forms = read(
+    `(const remote-name 8) (export "${remoteUrl}" ` +
+      "(names (alias remote-name from-remote))) " +
+      "(export (names (alias remote-name from-local)))",
+  );
+  const projection = projectWriterOrigins(forms);
+  const remote = projection.origins.find((item) =>
+    item.path.join(".") === "1.2.1.1" && item.astPath.slice(-1)[0] === "local"
+  );
+  const local = projection.origins.find((item) =>
+    item.path.join(".") === "2.1.1.1" && item.astPath.slice(-1)[0] === "local"
+  );
+  assertEquals(remote?.role, "data");
+  assertEquals(local?.role, "value");
+  const moduleUrl = `data:text/javascript,${
+    encodeURIComponent(projection.javascript)
+  }`;
+  const consumer = await import(moduleUrl);
+  assertEquals([consumer.fromRemote, consumer.fromLocal], [41, 8]);
+});
+
+Deno.test("undefined default binders have one origin at each AST leaf", async () => {
+  const source =
+    "(function value ((default undefined 41)) (return undefined)) " +
+    "(export value)";
+  const projection = compileWithOrigins(
+    source,
+  );
+  assertEquals(projection.javascript, compile(read(source)));
+  assertEquals(
+    projection.javascript.includes("function value(undefined = 41)"),
+    true,
+  );
+  const moduleUrl = `data:text/javascript,${
+    encodeURIComponent(projection.javascript)
+  }`;
+  const emitted = await import(moduleUrl);
+  assertEquals(emitted.value(), 41);
+  const binders = projection.origins.filter((item) =>
+    item.spelling === "undefined" && item.role === "binding"
+  );
+  assertEquals(binders.length, 1);
+  assertEquals(binders[0].path, [0, 2, 0, 1]);
+  assertEquals(binders[0].astPath, ["body", 0, "params", 0, "left"]);
+  assertEquals(
+    projection.origins.filter((item) =>
+      item.spelling === "undefined" && item.role === "value"
+    ).length,
+    1,
   );
 });
 
