@@ -23,6 +23,8 @@ Use Luna 6 High for CC and Sol 6.2 High for CDC in Autonomous Mode.
 Root owns the design, numbered assignments, and handoff.
 The [baseline](../artifacts/s08-readiness.md) and [writer contract](../artifacts/s08-writer-contract.md)
 retain the observed comparisons and the implementation recipe.
+The [accepted-source replay](artifacts/root/accepted-s11-opening.md)
+confirms the remaining lexical differentials after S11.
 
 ## Assignment boundaries
 
