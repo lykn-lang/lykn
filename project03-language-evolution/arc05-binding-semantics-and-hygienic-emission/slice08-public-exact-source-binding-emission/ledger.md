@@ -1,5 +1,12 @@
 # Public exact Source binding emission ledger
 
+2026-11-21. Separate Sol accepts the [private writer-origin checkpoint](artifacts/cdc/correction02/review.md)
+at `3d48ab52`. The independent proof includes S11 package namespace
+parity, 31 raw comparisons, two Source and fragment comparisons, full
+repository gates, 84 cold child tests and 18 file triplets. The exact
+resolver replacement, transport and public activation retain the final
+acceptance rows below.
+
 | ID | Acceptance evidence | Status |
 | --- | --- | --- |
 | PI-01 | Source shadow, foreign, and Unicode cases distinguish exact binding identity from the physical writer spelling. Same spelling still shadows. | open |

@@ -3,7 +3,7 @@ project: project03-language-evolution
 arc: arc05-binding-semantics-and-hygienic-emission
 slice: slice08-public-exact-source-binding-emission
 status: active
-version: "0.4"
+version: "0.5"
 depends-on: [slice06-public-generated-name-hygiene, slice07-native-exact-source-binding-emission, slice11-public-catch-grammar]
 blocks: []
 ---
@@ -41,6 +41,11 @@ and duplicate provenance on a default binder. [Correction 02](cc-prompt-iteratio
 addresses all three together, with two of five refinements issued.
 Luna returned [the candidate and reported checks](cc-origin-handoff.md)
 at `3d48ab52`. Separate Sol owns independent feasibility review.
+2026-11-21. The [independent origin checkpoint](artifacts/cdc/correction02/review.md)
+passes at `3d48ab52`. The six declared namespaces match S11 and the
+ordinary source, fragment, AST and JavaScript controls pass. The held
+resolver's replacement is the next implementation checkpoint. All final
+PI rows and BS-08 remain open.
 
 ## Assignment boundaries
 

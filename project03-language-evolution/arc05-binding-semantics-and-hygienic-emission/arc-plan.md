@@ -2,7 +2,7 @@
 project: project03-language-evolution
 arc: arc05-binding-semantics-and-hygienic-emission
 status: active
-version: "0.31"
+version: "0.32"
 planned-release: unassigned
 depends-on: []
 related: [arc04-qualified-adts, arc06-adt-modules-and-library-integration]
@@ -11,6 +11,10 @@ related: [arc04-qualified-adts, arc06-adt-modules-and-library-integration]
 # Binding semantics and hygienic emission
 
 ## Authority and outcome
+
+2026-11-21. S08's [private writer-origin checkpoint](slice08-public-exact-source-binding-emission/artifacts/cdc/correction02/review.md)
+passes independent verification at `3d48ab52`. The exact resolver and
+activation remain open. BS-08 and BS-09 remain open.
 
 2026-11-20. Separate Sol [holds the initial S08 core](slice08-public-exact-source-binding-emission/artifacts/cdc/initial/review.md)
 at `9797e177`. The [writer-origin revision](slice08-public-exact-source-binding-emission/writer-origin-design.md)
@@ -456,6 +460,9 @@ substitute helper-language exception. Reader RDEO/RDCL, Arc01 I4 and diagnostic
 work, whole-work audits and the separate book/human gates keep their owners.
 
 ## Version history
+
+- 2026-11-21 v0.32. Accept the private S08 origin checkpoint and retain the
+  actual resolver hold and remaining public delivery criteria.
 
 - 2026-11-20 v0.31. Record the S08 core hold and issue a focused origin
   projection correction before implementation of the replacement resolver.
