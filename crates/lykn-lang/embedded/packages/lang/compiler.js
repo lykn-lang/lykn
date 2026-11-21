@@ -6,11 +6,147 @@ import { generate } from 'astring';
 import { parseIcu, collectSlotNames, IcuParseError } from './icu-parser.js';
 import { moduleBindsRoot, validateProtectedHost } from './protected-host.js';
 import { requestedHostCall, finalizeHostInvocations } from './host-invocation.js';
-import { clearHostReference, formHead, hostReferenceOf } from './compiler-private-atoms.js';
+import { isExpandedHostCall } from './host-invocation-kernel.js';
+import { clearHostReference, compilerPrivateAtomInfo, formHead, hostReferenceOf } from './compiler-private-atoms.js';
 import { emittedIdentifierKeys, physicalIdentifierKeys, toJsIdentifier, toJsIdentifierParts } from './identifier.js';
 
 export { toJsIdentifier } from './identifier.js';
 export { formHead } from './compiler-private-atoms.js';
+
+const writerOriginSources = new WeakMap();
+const writerOriginOutputs = new WeakMap();
+
+function tagWriterOrigin(output, source, role = 'auto') {
+  const context = writerOriginSources.get(source);
+  const path = context?.sourcePaths.get(source);
+  if (!output || !path || source?.type !== 'atom') return;
+  if (output.type !== 'Identifier' && output.type !== 'PrivateIdentifier') return;
+  const records = context.outputOrigins.get(output) ?? [];
+  records.push({ path: [...path], spelling: source.value, role });
+  context.outputOrigins.set(output, records);
+  writerOriginOutputs.set(output, context);
+}
+
+function tagWriterOriginTree(output, source, role = 'auto') {
+  if (!writerOriginSources.has(source)) return;
+  if (!output || typeof output !== 'object') return;
+  if (output.type === 'Identifier' || output.type === 'PrivateIdentifier') {
+    tagWriterOrigin(output, source, role);
+    return;
+  }
+  for (const value of Object.values(output)) {
+    if (Array.isArray(value)) value.forEach(child => tagWriterOriginTree(child, source, role));
+    else if (value && typeof value === 'object') tagWriterOriginTree(value, source, role);
+  }
+}
+
+function copyWriterOrigin(source, target) {
+  const context = writerOriginOutputs.get(source);
+  const records = context?.outputOrigins.get(source);
+  if (records) {
+    context.outputOrigins.set(target, records.map(record => ({ ...record, path: [...record.path] })));
+    writerOriginOutputs.set(target, context);
+  }
+  return target;
+}
+
+function cloneWriterOriginInput(node, path, context) {
+  if (node === null || typeof node !== 'object') return node;
+  if (hostReferenceOf(node) !== undefined || compilerPrivateAtomInfo(node) || isExpandedHostCall(node)) {
+    throw new TypeError('writer-origin projection does not accept compiler-private input');
+  }
+  if (Array.isArray(node)) {
+    return node.map((child, index) => cloneWriterOriginInput(child, [...path, index], context));
+  }
+  const copy = { ...node };
+  context.sourcePaths.set(copy, [...path]);
+  writerOriginSources.set(copy, context);
+  if (node.type === 'list') {
+    copy.values = node.values.map((child, index) =>
+      cloneWriterOriginInput(child, [...path, index], context)
+    );
+  } else if (node.type === 'cons') {
+    copy.car = cloneWriterOriginInput(node.car, [...path, 'car'], context);
+    copy.cdr = cloneWriterOriginInput(node.cdr, [...path, 'cdr'], context);
+  }
+  return copy;
+}
+
+function writerChildRole(parent, key, inherited) {
+  if (!parent) return inherited;
+  if (parent.type === 'AssignmentPattern') return key === 'right' ? 'value' : inherited;
+  if (parent.type === 'AssignmentExpression') return key === 'left' ? 'write' : 'value';
+  if (parent.type === 'UpdateExpression') return key === 'argument' ? 'write' : inherited;
+  if (parent.type === 'MemberExpression') {
+    if (key === 'object') return 'value';
+    if (key === 'property') return parent.computed ? 'value' : 'data';
+  }
+  if (parent.type === 'Property') {
+    if (key === 'key') return parent.computed ? 'value' : 'data';
+    if (key === 'value') return inherited;
+  }
+  if (parent.type === 'VariableDeclarator') return key === 'id' ? 'binding' : 'value';
+  if (['FunctionDeclaration', 'FunctionExpression', 'ArrowFunctionExpression'].includes(parent.type)) {
+    if (key === 'id' || key === 'params') return 'binding';
+  }
+  if (parent.type === 'CatchClause' && key === 'param') return 'binding';
+  if ((parent.type === 'ClassDeclaration' || parent.type === 'ClassExpression') && key === 'id') return 'binding';
+  if (parent.type === 'MethodDefinition' && key === 'key') return 'data';
+  if (parent.type === 'PropertyDefinition' && key === 'key') return 'data';
+  if (parent.type === 'LabeledStatement' && key === 'label') return 'label-declaration';
+  if ((parent.type === 'BreakStatement' || parent.type === 'ContinueStatement') && key === 'label') {
+    return 'label-use';
+  }
+  if (parent.type === 'ImportSpecifier') {
+    if (key === 'local') return 'binding';
+    if (key === 'imported') return 'data';
+  }
+  if ((parent.type === 'ImportDefaultSpecifier' || parent.type === 'ImportNamespaceSpecifier') && key === 'local') {
+    return 'binding';
+  }
+  if (parent.type === 'ExportSpecifier') return key === 'local' ? 'value' : 'data';
+  return inherited;
+}
+
+function collectWriterOrigins(ast, context) {
+  const origins = [];
+  const visit = (node, path, parent = null, key = null, inherited = 'value') => {
+    if (!node || typeof node !== 'object') return;
+    const role = writerChildRole(parent, key, inherited);
+    if (node.type === 'Identifier' || node.type === 'PrivateIdentifier') {
+      for (const origin of context.outputOrigins.get(node) ?? []) {
+        origins.push({
+          ...origin,
+          path: [...origin.path],
+          astPath: [...path],
+          emittedName: node.name,
+          role: ['data', 'label-declaration', 'label-use'].includes(origin.role)
+            ? origin.role
+            : role,
+        });
+      }
+    }
+    for (const [childKey, value] of Object.entries(node)) {
+      if (Array.isArray(value)) {
+        value.forEach((child, index) => visit(child, [...path, childKey, index], node, childKey, role));
+      } else if (value && typeof value === 'object') {
+        visit(value, [...path, childKey], node, childKey, role);
+      }
+    }
+  };
+  visit(ast, []);
+  return origins;
+}
+
+/** Compile ordinary syntax and report identifiers consumed by the actual writer. */
+export function projectWriterOrigins(input, { position = 'statement' } = {}) {
+  const context = { sourcePaths: new WeakMap(), outputOrigins: new WeakMap() };
+  const cloned = cloneWriterOriginInput(input, [], context);
+  const ast = Array.isArray(cloned)
+    ? { type: 'Program', body: cloned.map(node => toStatement(compileExpr(node, position))), sourceType: 'module' }
+    : compileExpr(cloned, position);
+  return { ast, javascript: generate(ast), origins: collectWriterOrigins(ast, context) };
+}
 
 const HOST_REFERENCE_DEFINITIONS = [
   ['Symbol', 'Symbol', null, 'symbol'],
@@ -96,19 +232,27 @@ export function lowerHostReferences(forms) {
 function buildImportSpecifier(node) {
   if (node.type === 'atom') {
     const name = toJsIdentifier(node.value);
+    const imported = { type: 'Identifier', name };
+    const local = { type: 'Identifier', name };
+    tagWriterOrigin(imported, node, 'data');
+    tagWriterOrigin(local, node, 'binding');
     return {
       type: 'ImportSpecifier',
-      imported: { type: 'Identifier', name },
-      local: { type: 'Identifier', name },
+      imported,
+      local,
     };
   }
   // A6-exempt: structural — import-specifier `alias` grammar, not a form head.
   if (node.type === 'list' && node.values.length >= 2 &&
       node.values[0].type === 'atom' && node.values[0].value === 'alias') {
+    const imported = { type: 'Identifier', name: toJsIdentifier(node.values[1].value) };
+    const local = { type: 'Identifier', name: toJsIdentifier(node.values[2].value) };
+    tagWriterOrigin(imported, node.values[1], 'data');
+    tagWriterOrigin(local, node.values[2], 'binding');
     return {
       type: 'ImportSpecifier',
-      imported: { type: 'Identifier', name: toJsIdentifier(node.values[1].value) },
-      local: { type: 'Identifier', name: toJsIdentifier(node.values[2].value) },
+      imported,
+      local,
     };
   }
   throw new Error('import: each specifier must be a name or (alias original local)');
@@ -120,19 +264,27 @@ function buildExportNames(namesNode, sourceNode) {
   const specifiers = items.map(item => {
     if (item.type === 'atom') {
       const name = toJsIdentifier(item.value);
+      const local = { type: 'Identifier', name };
+      const exported = { type: 'Identifier', name };
+      tagWriterOrigin(local, item, 'value');
+      tagWriterOrigin(exported, item, 'data');
       return {
         type: 'ExportSpecifier',
-        local: { type: 'Identifier', name },
-        exported: { type: 'Identifier', name },
+        local,
+        exported,
       };
     }
     // A6-exempt: structural — export-specifier `alias` grammar, not a form head.
     if (item.type === 'list' && item.values.length >= 2 &&
         item.values[0].type === 'atom' && item.values[0].value === 'alias') {
+      const local = { type: 'Identifier', name: toJsIdentifier(item.values[1].value) };
+      const exported = { type: 'Identifier', name: toJsIdentifier(item.values[2].value) };
+      tagWriterOrigin(local, item.values[1], 'value');
+      tagWriterOrigin(exported, item.values[2], 'data');
       return {
         type: 'ExportSpecifier',
-        local: { type: 'Identifier', name: toJsIdentifier(item.values[1].value) },
-        exported: { type: 'Identifier', name: toJsIdentifier(item.values[2].value) },
+        local,
+        exported,
       };
     }
     throw new Error('export names: each item must be a name or (alias local exported)');
@@ -622,13 +774,15 @@ const macros = {
     const methodName = args[1].type === 'atom' ? toJsIdentifier(args[1].value)
                      : args[1].type === 'string' ? args[1].value
                      : (() => { throw new Error('. method name must be an atom or string'); })();
+    const property = { type: 'Identifier', name: methodName };
+    if (args[1].type === 'atom') tagWriterOrigin(property, args[1], 'data');
     const methodArgs = args.slice(2).map(compileExpr);
     return {
       type: 'CallExpression',
       callee: {
         type: 'MemberExpression',
         object: obj,
-        property: { type: 'Identifier', name: methodName },
+        property,
         computed: false,
       },
       arguments: methodArgs,
@@ -844,9 +998,11 @@ const macros = {
     }
     const params = args[1].values.map(compileParam);
     const bodyExprs = args.slice(2);
+    const id = { type: 'Identifier', name: toJsIdentifier(args[0].value) };
+    tagWriterOrigin(id, args[0], 'binding');
     return {
       type: 'FunctionDeclaration',
-      id: { type: 'Identifier', name: toJsIdentifier(args[0].value) },
+      id,
       params,
       body: {
         type: 'BlockStatement',
@@ -869,9 +1025,11 @@ const macros = {
       }
       const params = args[1].values.map(compileParam);
       const bodyExprs = args.slice(2);
+      const id = { type: 'Identifier', name: toJsIdentifier(args[0].value) };
+      tagWriterOrigin(id, args[0], 'binding');
       return {
         type: 'FunctionDeclaration',
-        id: { type: 'Identifier', name: toJsIdentifier(args[0].value) },
+        id,
         params,
         body: {
           type: 'BlockStatement',
@@ -969,9 +1127,11 @@ const macros = {
     } else if (args.length === 2) {
       if (args[1].type === 'atom') {
         // (import "mod" name) → default import
+        const local = { type: 'Identifier', name: toJsIdentifier(args[1].value) };
+        tagWriterOrigin(local, args[1], 'binding');
         specifiers.push({
           type: 'ImportDefaultSpecifier',
-          local: { type: 'Identifier', name: toJsIdentifier(args[1].value) },
+          local,
         });
       } else if (args[1].type === 'list') {
         // (import "mod" (a b)) → named imports
@@ -989,9 +1149,11 @@ const macros = {
       if (args[2].type !== 'list') {
         throw new Error('import: named imports must be a list');
       }
+      const local = { type: 'Identifier', name: toJsIdentifier(args[1].value) };
+      tagWriterOrigin(local, args[1], 'binding');
       specifiers.push({
         type: 'ImportDefaultSpecifier',
-        local: { type: 'Identifier', name: toJsIdentifier(args[1].value) },
+        local,
       });
       for (const spec of args[2].values) {
         specifiers.push(buildImportSpecifier(spec));
@@ -1042,13 +1204,17 @@ const macros = {
     // Case 4: (export name) → export { name };
     if (args.length === 1 && args[0].type === 'atom') {
       const name = toJsIdentifier(args[0].value);
+      const local = { type: 'Identifier', name };
+      const exported = { type: 'Identifier', name };
+      tagWriterOrigin(local, args[0], 'value');
+      tagWriterOrigin(exported, args[0], 'data');
       return {
         type: 'ExportNamedDeclaration',
         declaration: null,
         specifiers: [{
           type: 'ExportSpecifier',
-          local: { type: 'Identifier', name },
-          exported: { type: 'Identifier', name },
+          local,
+          exported,
         }],
         source: null,
       };
@@ -1236,21 +1402,25 @@ const macros = {
 
   // Break: (break) or (break label)
   'break'(args) {
+    const label = args.length > 0
+      ? { type: 'Identifier', name: toJsIdentifier(args[0].value) }
+      : null;
+    if (args[0]) tagWriterOrigin(label, args[0], 'label-use');
     return {
       type: 'BreakStatement',
-      label: args.length > 0
-        ? { type: 'Identifier', name: toJsIdentifier(args[0].value) }
-        : null,
+      label,
     };
   },
 
   // Continue: (continue) or (continue label)
   'continue'(args) {
+    const label = args.length > 0
+      ? { type: 'Identifier', name: toJsIdentifier(args[0].value) }
+      : null;
+    if (args[0]) tagWriterOrigin(label, args[0], 'label-use');
     return {
       type: 'ContinueStatement',
-      label: args.length > 0
-        ? { type: 'Identifier', name: toJsIdentifier(args[0].value) }
-        : null,
+      label,
     };
   },
 
@@ -1327,9 +1497,11 @@ const macros = {
     if (args.length !== 2) {
       throw new Error('label requires a name and body: (label name body)');
     }
+    const label = { type: 'Identifier', name: toJsIdentifier(args[0].value) };
+    tagWriterOrigin(label, args[0], 'label-declaration');
     return {
       type: 'LabeledStatement',
-      label: { type: 'Identifier', name: toJsIdentifier(args[0].value) },
+      label,
       body: toStatement(compileExpr(args[1])),
     };
   },
@@ -1484,6 +1656,7 @@ const macros = {
       throw new Error('class superclass must be a list: () for no extends, (Super) for extends');
     }
     const name = { type: 'Identifier', name: toJsIdentifier(args[0].value) };
+    tagWriterOrigin(name, args[0], 'binding');
     const superClass = args[1].values.length > 0
       ? compileExpr(args[1].values[0], 'expression')
       : null;
@@ -1542,10 +1715,14 @@ const macros = {
       if (child.type === 'atom') {
         // Bare atom → shorthand property
         const name = toJsIdentifier(child.value);
+        const key = { type: 'Identifier', name };
+        const value = { type: 'Identifier', name };
+        tagWriterOrigin(key, child, 'data');
+        tagWriterOrigin(value, child, 'value');
         properties.push({
           type: 'Property',
-          key: { type: 'Identifier', name },
-          value: { type: 'Identifier', name },
+          key,
+          value,
           kind: 'init',
           computed: false,
           shorthand: true,
@@ -1609,11 +1786,13 @@ const macros = {
 
         // Regular (key value) pair
         const keyNode = child.values[0];
+        const key = keyNode.type === 'atom'
+          ? { type: 'Identifier', name: toJsIdentifier(keyNode.value) }
+          : compileExpr(keyNode, 'expression');
+        if (keyNode.type === 'atom') tagWriterOrigin(key, keyNode, 'data');
         properties.push({
           type: 'Property',
-          key: keyNode.type === 'atom'
-            ? { type: 'Identifier', name: toJsIdentifier(keyNode.value) }
-            : compileExpr(keyNode, 'expression'),
+          key,
           value: catchBinding
             ? compileExprWithRole(child.values[1], 'expression', CATCH_BINDING)
             : compileExpr(child.values[1], 'expression'),
@@ -1785,20 +1964,20 @@ function boxCurrentScopeReturns(node) {
   if (['FunctionDeclaration', 'FunctionExpression', 'ArrowFunctionExpression',
     'ClassDeclaration', 'ClassExpression'].includes(node.type)) return node;
   if (node.type === 'ReturnStatement') {
-    return {
+    return copyWriterOrigin(node, {
       ...node,
       argument: {
         type: 'ArrayExpression',
         elements: [node.argument || { type: 'Identifier', name: 'undefined' }],
       },
-    };
+    });
   }
-  return Object.fromEntries(Object.entries(node).map(([key, value]) => [key,
+  return copyWriterOrigin(node, Object.fromEntries(Object.entries(node).map(([key, value]) => [key,
     Array.isArray(value)
       ? value.map(child => boxCurrentScopeReturns(child))
       : value && typeof value === 'object'
         ? boxCurrentScopeReturns(value)
-        : value]));
+        : value])));
 }
 
 function unboxAwaitedValue(awaitedBox) {
@@ -1837,6 +2016,12 @@ export function compileExpr(node, position = 'statement') {
 }
 
 function compileExprWithRole(node, position, role) {
+  const output = compileExprCoreWithRole(node, position, role);
+  if (node?.type === 'atom') tagWriterOriginTree(output, node);
+  return output;
+}
+
+function compileExprCoreWithRole(node, position, role) {
   if (!node) return { type: 'Literal', value: null };
   if (node.type === 'atom' && hostReferenceOf(node) !== undefined) {
     throw new Error('unfinished compiler-owned host reference in fragment compilation');
@@ -1947,12 +2132,20 @@ function compileExprWithRole(node, position, role) {
 function compileParam(node) {
   if (!node) return null;
   if (node.type === 'atom') {
-    return { type: 'Identifier', name: toJsIdentifier(node.value) };
+    const output = { type: 'Identifier', name: toJsIdentifier(node.value) };
+    tagWriterOrigin(output, node, 'binding');
+    return output;
   }
   return compilePattern(node);
 }
 
 function compilePattern(node, role = null) {
+  const output = compilePatternCore(node, role);
+  if (node?.type === 'atom') tagWriterOriginTree(output, node, 'binding');
+  return output;
+}
+
+function compilePatternCore(node, role = null) {
   if (!node) return null;
 
   switch (node.type) {
@@ -2038,10 +2231,14 @@ function compileObjectPattern(children, role = null) {
 
     if (child.type === 'atom') {
       const name = toJsIdentifier(child.value);
+      const key = { type: 'Identifier', name };
+      const value = { type: 'Identifier', name };
+      tagWriterOrigin(key, child, 'data');
+      tagWriterOrigin(value, child, 'binding');
       properties.push({
         type: 'Property',
-        key: { type: 'Identifier', name },
-        value: { type: 'Identifier', name },
+        key,
+        value,
         kind: 'init',
         computed: false,
         shorthand: true,
@@ -2078,12 +2275,16 @@ function compileObjectPattern(children, role = null) {
           throw new Error('default in object pattern: (default name value)');
         }
         const propName = toJsIdentifier(child.values[1].value);
+        const key = { type: 'Identifier', name: propName };
+        const left = { type: 'Identifier', name: propName };
+        tagWriterOrigin(key, child.values[1], 'data');
+        tagWriterOrigin(left, child.values[1], 'binding');
         properties.push({
           type: 'Property',
-          key: { type: 'Identifier', name: propName },
+          key,
           value: {
             type: 'AssignmentPattern',
-            left: { type: 'Identifier', name: propName },
+            left,
             right: compileExpr(child.values[2], 'expression'),
           },
           kind: 'init',
@@ -2138,7 +2339,9 @@ function compileObjectPattern(children, role = null) {
 
 function compilePatternKey(node) {
   if (node?.type === 'atom') {
-    return { type: 'Identifier', name: toJsIdentifier(node.value) };
+    const output = { type: 'Identifier', name: toJsIdentifier(node.value) };
+    tagWriterOrigin(output, node, 'data');
+    return output;
   }
   if (node?.type === 'string' || node?.type === 'number' || node?.type === 'keyword') {
     return compileExpr(node, 'expression');
@@ -2157,7 +2360,9 @@ function compileArrayPattern(children, role = null) {
       if (child.value === '_') {
         elements.push(null);
       } else {
-        elements.push({ type: 'Identifier', name: toJsIdentifier(child.value) });
+        const identifier = { type: 'Identifier', name: toJsIdentifier(child.value) };
+        tagWriterOrigin(identifier, child, 'binding');
+        elements.push(identifier);
       }
 
     } else if (child.type === 'list') {
@@ -2261,6 +2466,7 @@ function compileClassMember(node, isStatic) {
     }
     const fieldName = node.values[1].value;
     const key = toClassKey(fieldName);
+    tagWriterOrigin(key, node.values[1], 'data');
     const value = node.values.length === 3 ? compileExpr(node.values[2]) : null;
     return {
       type: 'PropertyDefinition',
@@ -2302,6 +2508,7 @@ function compileMethodDef(node, kind, isStatic) {
     throw new Error(`${isAccessor ? 'Accessor' : 'Method'} name must be an atom`);
   }
   const key = toClassKey(nameAtom.value);
+  tagWriterOrigin(key, nameAtom, 'data');
 
   const paramsList = node.values[paramsIdx];
   if (paramsList.type !== 'list') {
