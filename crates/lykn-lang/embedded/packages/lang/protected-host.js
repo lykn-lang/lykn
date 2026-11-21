@@ -103,22 +103,25 @@ function visitPatternDefaults(pattern, visit) {
 
 export function inspectCatchPattern(root, toJsIdentifier, formHead) {
   const names = new Set();
+  const bindings = [];
   const expressions = [];
   const addExpression = (node, path, kind = 'value') => {
     expressions.push({ node, path, kind });
   };
-  const addAtom = (node) => {
+  const addAtom = (node, path) => {
     if (node?.type === 'atom' && node.value === '_') {
       names.add('_');
+      bindings.push({ name: node.value, path: [...path], role: 'binding' });
       return;
     }
     for (const binding of bindingNamesInPattern(node, 'param')) {
       names.add(toJsIdentifier(binding.name));
     }
+    if (node?.type === 'atom') bindings.push({ name: node.value, path: [...path], role: 'binding' });
   };
   const pattern = (node, path = []) => {
     if (node?.type === 'atom') {
-      addAtom(node);
+      addAtom(node, path);
       return;
     }
     if (node?.type !== 'list' || node.values.length === 0) return;
@@ -179,7 +182,7 @@ export function inspectCatchPattern(root, toJsIdentifier, formHead) {
   };
   const legacy = (node, path = []) => {
     if (node?.type === 'atom') {
-      addAtom(node);
+      addAtom(node, path);
       return;
     }
     if (node?.type !== 'list' || node.values.length === 0) return;
@@ -231,7 +234,7 @@ export function inspectCatchPattern(root, toJsIdentifier, formHead) {
     }
   };
   legacy(root);
-  return { names, expressions };
+  return { names, expressions, bindings };
 }
 
 function isVarDeclaration(node, formHead) {

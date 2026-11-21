@@ -1631,6 +1631,16 @@ const macros = {
   },
 };
 
+/** Whether a source list head selects an own compiler writer handler. */
+export function hasOwnWriterHead(name) {
+  return Object.hasOwn(macros, name);
+}
+
+/** Enumerate own writer handlers for dormant projection inventories/tests. */
+export function ownWriterHeads() {
+  return Object.keys(macros);
+}
+
 function compileIfBranch(node) {
   const compiled = compileExpr(node);
   if (compiled.type === 'BlockStatement') return compiled;
