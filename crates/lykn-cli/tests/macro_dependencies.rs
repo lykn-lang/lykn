@@ -1074,6 +1074,9 @@ fn m6_embedded_compiler_payload_matches_canonical_and_runs_from_cold_cache() {
         "surface-helpers.js",
         "surface.js",
         "surface-type-context.js",
+        "writer-origin-projection.js",
+        "writer-origin-state.js",
+        "writer-registry.js",
     ];
     for name in package_names {
         let canonical = repository.join("packages/lang").join(name);

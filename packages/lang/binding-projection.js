@@ -8,9 +8,8 @@ import {
 import {
   compileExpr,
   formHead,
-  hasOwnWriterHead,
-  ownWriterHeads,
 } from "./compiler.js";
+import { hasOwnWriterHead, ownWriterHeads } from "./writer-registry.js";
 import { inspectCatchPattern } from "./protected-host.js";
 
 const PROJECTED_WRITER_HEADS = new Set([

@@ -2,9 +2,8 @@ import { projectWriterBindings } from "../../packages/lang/binding-projection.js
 import {
   compile,
   compileExpr,
-  hasOwnWriterHead,
-  ownWriterHeads,
 } from "../../packages/lang/compiler.js";
+import { hasOwnWriterHead, ownWriterHeads } from "../../packages/lang/writer-registry.js";
 import { read } from "../../packages/lang/reader.js";
 
 function assert(condition, message = "assertion failed") {
