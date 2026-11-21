@@ -2,7 +2,7 @@
 project: project03-language-evolution
 arc: arc05-binding-semantics-and-hygienic-emission
 status: active
-version: "0.30"
+version: "0.31"
 planned-release: unassigned
 depends-on: []
 related: [arc04-qualified-adts, arc06-adt-modules-and-library-integration]
@@ -11,6 +11,11 @@ related: [arc04-qualified-adts, arc06-adt-modules-and-library-integration]
 # Binding semantics and hygienic emission
 
 ## Authority and outcome
+
+2026-11-20. Separate Sol [holds the initial S08 core](slice08-public-exact-source-binding-emission/artifacts/cdc/initial/review.md)
+at `9797e177`. The [writer-origin revision](slice08-public-exact-source-binding-emission/writer-origin-design.md)
+uses the actual emitted roles before further allocator work. BS-08 stays
+open and S11's acceptance stays on `83050baf`.
 
 2026-11-20. [S08 public exact Source binding emission](slice08-public-exact-source-binding-emission/slice-plan.md)
 opens at accepted S11 source `83050baf`. Its first assignment implements
@@ -451,6 +456,9 @@ substitute helper-language exception. Reader RDEO/RDCL, Arc01 I4 and diagnostic
 work, whole-work audits and the separate book/human gates keep their owners.
 
 ## Version history
+
+- 2026-11-20 v0.31. Record the S08 core hold and issue a focused origin
+  projection correction before implementation of the replacement resolver.
 
 - 2026-11-20 v0.30. Open S08 on accepted S11 source for the unactivated
   writer projection and allocation checkpoint.

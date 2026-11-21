@@ -3,7 +3,7 @@ project: project03-language-evolution
 arc: arc05-binding-semantics-and-hygienic-emission
 slice: slice08-public-exact-source-binding-emission
 status: active
-version: "0.2"
+version: "0.3"
 depends-on: [slice06-public-generated-name-hygiene, slice07-native-exact-source-binding-emission, slice11-public-catch-grammar]
 blocks: []
 ---
@@ -27,23 +27,27 @@ The [accepted-source replay](artifacts/root/accepted-s11-opening.md)
 confirms the remaining lexical differentials after S11.
 
 Luna returned the [first implementation checkpoint](cc-core-handoff.md)
-at `9797e177`. Separate Sol owns independent projection review at that pin.
-All final PI rows remain open.
+at `9797e177`. Separate Sol [held that pin](artifacts/cdc/initial/review.md)
+after 23 writer/runtime comparisons despite green full and focused gates.
+The [revised design](writer-origin-design.md) uses the writer's actual
+constructed tree and exact source occurrence origins. The
+[first correction](cc-prompt-iteration01.md) proves that projection before
+substituting a resolver. All final PI rows remain open.
 
 ## Assignment boundaries
 
-1. Implement a private, unactivated writer projection, exact occurrence
-   resolver and physical-name allocator. Prove actual runtime region owners
-   and the different effects of statement and expression writing. The initial
-   prompt defines focused proof for the complete admitted region inventory.
-   Public normal entry points remain on the current source path while this
-   checkpoint is reviewed. Record any transport or activation obligations.
-2. Complete rewrite and activation. Cover public kernel serialization, data
+1. Prove private origin observations from the actual writer. Distribution
+   of consumed values, labels, data, implicit blocks and copied result
+   nodes must follow actual writer output and exact source paths.
+2. Replace the held runtime resolver and allocator using those facts.
+   Separate runtime binding ownership from declaration syntax and
+   emitted-name coupling. Reproduce the complete independent comparison.
+3. Complete rewrite and activation. Cover public kernel serialization, data
    and API slots, exact Source host checks, physical kernel checks,
    ambiguous interop diagnostics, compiler-generated values and identity
    preservation. Activate both Source entrances only after the actual
    before/after and negative controls establish readiness.
-3. Verify normal Deno, fragment, real browser, standalone materialization,
+4. Verify normal Deno, fragment, real browser, standalone materialization,
    raw and plain JSON entrances. Check repeated and reentrant failure
    recovery and unchanged source admission in each owned route. Reproduce
    the full repository and size gates independently on the exact final
