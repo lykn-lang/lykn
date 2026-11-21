@@ -2,7 +2,7 @@
 project: project03-language-evolution
 arc: arc05-binding-semantics-and-hygienic-emission
 status: active
-version: "0.25"
+version: "0.26"
 planned-release: unassigned
 depends-on: []
 related: [arc04-qualified-adts, arc06-adt-modules-and-library-integration]
@@ -11,6 +11,14 @@ related: [arc04-qualified-adts, arc06-adt-modules-and-library-integration]
 # Binding semantics and hygienic emission
 
 ## Authority and outcome
+
+2026-11-20. The S08 design pass pinned public behavior at `698a6ece`.
+The same lexical captures reproduce in canonical Deno, staged browser
+ESM, the rebuilt browser bundle and a standalone materialized package.
+The public writer also rejects the three native catch rest JSON
+fixtures. The [design and replay](artifacts/s08-readiness.md) recommend
+a bounded public catch grammar prerequisite before full public
+exact-name planning. BS-08 and BS-09 remain open.
 
 2026-11-20. S07 closed at `698a6ece` with all seven NI rows
 and BS-07 independently verified. The final correction restores
@@ -350,7 +358,7 @@ affected delivery, necessary immediate documentation and independent review.
 | [S06 public compiler-generated name hygiene](slice06-public-generated-name-hygiene/slice-plan.md) — closed a44 | Protect actual public producers/late consumers while preserving private identities and legacy gensym/macro/fragment limits | Independent42/full1798/1586/482/M678/all15/cites/size; root retrospective/parent routing and separate PN-08 metadata PASS complete all8PN/BS-06 |
 | [S10 native threading-keyword occupancy](slice10-native-threading-keyword-occupancy/slice-plan.md) — closed a170 | Repair reproduced executable keyword-role census gap before enclosing native helpers, preserving ordinary keyword data and all current consumers | Independent7+6/32cells/full1809/1586/482/M678/all15/cites/size; root retrospective/parent routing and separate TK-06 metadata PASS complete all six rows. Numeric identity does not define execution order |
 | [S07 native exact source-binding emission](slice07-native-exact-source-binding-emission/slice-plan.md) — closed at 698a6ece | Resolve binding occurrences and allocate safe JS names while retaining hoisting, TDZ, data/API names, foreign targets and JSON behavior | All seven NI rows verified, including the independent catch spread/rest proof, delivery gates and closing metadata. |
-| S08 public exact source-binding emission | Deliver equivalent behavior through normal/fragment/browser/materialized entrances | S06; same language contract; public lifecycle/consumer census |
+| [S08 public exact source-binding emission](artifacts/s08-readiness.md) — design baseline recorded | Deliver equivalent behavior through normal/fragment/browser/materialized entrances | S06 and S07 contracts. The design proposes public catch grammar parity as the first bounded implementation before full public exact-name planning. |
 
 The two backends can share a reviewed contract without pretending their
 implementation paths are identical. Raw/kernel entrances need explicit
@@ -427,6 +435,10 @@ substitute helper-language exception. Reader RDEO/RDCL, Arc01 I4 and diagnostic
 work, whole-work audits and the separate book/human gates keep their owners.
 
 ## Version history
+
+- 2026-11-20 v0.26. Record the S08 consumer baseline and the replayed
+  catch grammar gap. Propose fixing that public writer boundary
+  before activating exact Source binding names.
 
 - 2026-11-20 v0.25. Close S07 and BS-07 at `698a6ece` after independent
   implementation and metadata review. Keep the public and composition
