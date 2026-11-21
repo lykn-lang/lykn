@@ -1,0 +1,7 @@
+(function attempt (Reflect)
+  (try
+    (throw (array (object)))
+    (catch (array (rest (array (object (alias "value" captured (= Reflect:apply 7))))))
+      (return captured))))
+(const holder (object (apply 0)))
+(console:log (attempt holder) holder:apply)
