@@ -105,6 +105,10 @@ function inspectCatchPattern(root, toJsIdentifier, formHead) {
   const names = new Set();
   const expressions = [];
   const addAtom = (node) => {
+    if (node?.type === 'atom' && node.value === '_') {
+      names.add('_');
+      return;
+    }
     for (const binding of bindingNamesInPattern(node, 'param')) {
       names.add(toJsIdentifier(binding.name));
     }
@@ -116,13 +120,20 @@ function inspectCatchPattern(root, toJsIdentifier, formHead) {
     }
     if (node?.type !== 'list' || node.values.length === 0) return;
     const [head, ...parts] = node.values;
-    if (head?.type !== 'atom') return;
+    if (head?.type !== 'atom') {
+      expressions.push(node);
+      return;
+    }
     // These roles mirror compilePattern/compileObjectPattern: marker atoms
     // and keys are data, while only default RHSs are executable.
     if (head.value === 'array') {
-      for (const part of parts) pattern(part);
+      for (const part of parts) {
+        if (part?.type === 'atom' && part.value === '_') continue;
+        pattern(part);
+      }
     } else if (head.value === 'object') {
-      for (const member of parts) {
+      for (let index = 0; index < parts.length; index++) {
+        const member = parts[index];
         if (member?.type === 'atom') {
           pattern(member);
           continue;
@@ -131,20 +142,35 @@ function inspectCatchPattern(root, toJsIdentifier, formHead) {
         const [marker, ...fields] = member.values;
         if (marker?.type !== 'atom') continue;
         if (marker.value === 'rest' || marker.value === 'spread') {
-          pattern(fields[0]);
+          if (fields.length === 1 && index === parts.length - 1) pattern(fields[0]);
         } else if (marker.value === 'default') {
-          pattern(fields[0]);
-          if (fields[1]) expressions.push(fields[1]);
+          if (fields.length === 2) {
+            pattern(fields[0]);
+            expressions.push(fields[1]);
+          }
         } else if (marker.value === 'alias') {
-          pattern(fields[1]);
-          if (fields[2]) expressions.push(fields[2]);
+          if (fields.length === 2 || fields.length === 3) {
+            pattern(fields[1]);
+            if (fields.length === 3) expressions.push(fields[2]);
+          }
         }
       }
     } else if (head.value === 'rest' || head.value === 'spread') {
-      pattern(parts[0]);
+      if (parts.length === 1) pattern(parts[0]);
     } else if (head.value === 'default') {
-      pattern(parts[0]);
-      if (parts[1]) expressions.push(parts[1]);
+      if (parts.length === 2) {
+        pattern(parts[0]);
+        expressions.push(parts[1]);
+      }
+    } else if (formHead(head) === '=') {
+      if (parts.length === 2) {
+        pattern(parts[0]);
+        expressions.push(parts[1]);
+      }
+    } else {
+      // compilePattern falls back to the ordinary expression writer for an
+      // unrecognized raw pattern form. Preserve that expression's effects.
+      expressions.push(node);
     }
   };
   const legacy = (node) => {
@@ -183,6 +209,11 @@ function inspectCatchPattern(root, toJsIdentifier, formHead) {
     } else if (head === 'rest') {
       if (parts.length === 1) pattern(parts[0]);
     } else if (head === 'default') {
+      if (parts.length === 2) {
+        pattern(parts[0]);
+        expressions.push(parts[1]);
+      }
+    } else if (head === '=') {
       if (parts.length === 2) {
         pattern(parts[0]);
         expressions.push(parts[1]);

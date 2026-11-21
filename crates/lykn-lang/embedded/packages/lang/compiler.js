@@ -1466,7 +1466,7 @@ const macros = {
     return {
       type: 'AssignmentPattern',
       left: role === CATCH_BINDING
-        ? compilePattern(args[0])
+        ? compilePattern(args[0], CATCH_BINDING)
         : compileExpr(args[0], 'expression'),
       right: compileExpr(args[1], 'expression'),
     };
@@ -1528,7 +1528,7 @@ const macros = {
     return {
       type: 'RestElement',
       argument: role === CATCH_BINDING
-        ? compilePattern(args[0])
+        ? compilePattern(args[0], CATCH_BINDING)
         : compileExpr(args[0], 'expression'),
     };
   },
@@ -1942,13 +1942,17 @@ function compileParam(node) {
   return compilePattern(node);
 }
 
-function compilePattern(node) {
+function compilePattern(node, role = null) {
   if (!node) return null;
 
   switch (node.type) {
     case 'atom': {
       const val = node.value;
-      if (val === '_') return null;
+      if (val === '_') {
+        return role === CATCH_BINDING
+          ? { type: 'Identifier', name: '_' }
+          : null;
+      }
       if (val === 'true' || val === 'false' || val === 'null' || val === 'undefined') {
         return compileExpr(node);
       }
@@ -1969,10 +1973,10 @@ function compilePattern(node) {
 
       switch (head.value) {
         case 'object':
-          return compileObjectPattern(rest);
+          return compileObjectPattern(rest, role);
 
         case 'array':
-          return compileArrayPattern(rest);
+          return compileArrayPattern(rest, role);
 
         case 'default':
           if (rest.length !== 2) {
@@ -1980,7 +1984,7 @@ function compilePattern(node) {
           }
           return {
             type: 'AssignmentPattern',
-            left: compilePattern(rest[0]),
+            left: compilePattern(rest[0], role),
             right: compileExpr(rest[1], 'expression'),
           };
 
@@ -1990,7 +1994,7 @@ function compilePattern(node) {
           }
           return {
             type: 'RestElement',
-            argument: compilePattern(rest[0]),
+            argument: compilePattern(rest[0], role),
           };
 
         case 'spread':
@@ -1999,7 +2003,7 @@ function compilePattern(node) {
           }
           return {
             type: 'RestElement',
-            argument: compilePattern(rest[0]),
+            argument: compilePattern(rest[0], role),
           };
 
         case 'alias':
@@ -2016,7 +2020,7 @@ function compilePattern(node) {
 }
 
 // Compile children of (object ...) in pattern position → ObjectPattern
-function compileObjectPattern(children) {
+function compileObjectPattern(children, role = null) {
   const properties = [];
 
   for (let i = 0; i < children.length; i++) {
@@ -2052,7 +2056,7 @@ function compileObjectPattern(children) {
         }
         properties.push({
           type: 'RestElement',
-          argument: compilePattern(child.values[1]),
+          argument: compilePattern(child.values[1], role),
         });
         continue;
       }
@@ -2088,7 +2092,7 @@ function compileObjectPattern(children) {
         }
 
         const key = compilePatternKey(child.values[1]);
-        let valueNode = compilePattern(child.values[2]);
+        let valueNode = compilePattern(child.values[2], role);
 
         if (child.values.length === 4) {
           valueNode = {
@@ -2133,7 +2137,7 @@ function compilePatternKey(node) {
 }
 
 // Compile children of (array ...) in pattern position → ArrayPattern
-function compileArrayPattern(children) {
+function compileArrayPattern(children, role = null) {
   const elements = [];
 
   for (let i = 0; i < children.length; i++) {
@@ -2164,7 +2168,7 @@ function compileArrayPattern(children) {
         }
         elements.push({
           type: 'RestElement',
-          argument: compilePattern(child.values[1]),
+          argument: compilePattern(child.values[1], role),
         });
         continue;
       }
@@ -2177,14 +2181,14 @@ function compileArrayPattern(children) {
         }
         elements.push({
           type: 'AssignmentPattern',
-          left: compilePattern(child.values[1]),
+          left: compilePattern(child.values[1], role),
           right: compileExpr(child.values[2], 'expression'),
         });
         continue;
       }
 
       // Nested pattern or other form
-      elements.push(compilePattern(child));
+      elements.push(compilePattern(child, role));
 
     } else {
       elements.push(compileExpr(child));

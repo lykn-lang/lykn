@@ -616,3 +616,79 @@ Deno.test("catch default expressions remain inside protected-host validation", (
         (return captured))))`;
   assertEquals(typeof lykn(localRoot), "string");
 });
+
+Deno.test("public catch pattern roles preserve raw scalars, assignment binders, and effects", async () => {
+  const rawRest = `(try
+    (throw (array 8))
+    (catch (array (rest _))
+      (console:log (JSON:stringify _))))`;
+  await executeModule(compile(read(rawRest)), "[8]\n");
+
+  const rawDefault = `(try
+    (throw (array))
+    (catch (array (default _ 8))
+      (console:log _)))`;
+  await executeModule(compile(read(rawDefault)), "8\n");
+
+  const rawAlias = `(try
+    (throw (array (object (:value 8))))
+    (catch (array (rest (array (object (alias :value _)))))
+      (console:log _)))`;
+  await executeModule(compile(read(rawAlias)), "8\n");
+
+  const rawArrayHole = `(try
+    (throw (array 8 9))
+    (catch (array (rest (array _ picked)))
+      (console:log picked)))`;
+  await executeModule(compile(read(rawArrayHole)), "9\n");
+
+  const sourceRestDiscard = `(try
+    (throw (array 8))
+    (catch (array (rest _))
+      (console:log "rest discard ok")))`;
+  const sourceDefaultDiscard = `(try
+    (throw (array))
+    (catch (array (default _ 8))
+      (console:log "default discard ok")))`;
+  await executeModule(lykn(sourceRestDiscard), "rest discard ok\n");
+  await executeModule(lykn(sourceDefaultDiscard), "default discard ok\n");
+
+  const legacyLocal = `(try
+    (throw (array))
+    (catch (array (= Reflect (object (apply 0))))
+      (console:log Reflect:apply)))`;
+  await executeModule(compile(read(legacyLocal)), "0\n");
+
+  const localRoot = `(function attempt (Reflect)
+      (try
+        (throw (array (object)))
+        (catch (array (rest (array
+          (object (alias "value" captured (= Reflect:apply 7))))))
+          (return captured))))
+    (const holder (object (apply 0)))
+    (console:log (attempt holder) holder:apply)`;
+  await executeModule(compile(read(localRoot)), "7 7\n");
+
+  const legacyFreeWrite = `(function attempt ()
+    (try
+      (throw (array (object)))
+      (catch (array (rest (array
+        (object (alias "value" (= captured (= Reflect:apply 7)))))))
+        (return captured))))`;
+  assertThrows(
+    () => compile(read(legacyFreeWrite)),
+    Error,
+    "protected slot Reflect.apply",
+  );
+
+  const ordinaryFreeWrite = `(function dormant ()
+    (try
+      (throw (array))
+      (catch (array (rest (array (= captured (= Reflect:apply 7)))))
+        (return captured))))`;
+  assertThrows(
+    () => compile(read(ordinaryFreeWrite)),
+    Error,
+    "protected slot Reflect.apply",
+  );
+});
