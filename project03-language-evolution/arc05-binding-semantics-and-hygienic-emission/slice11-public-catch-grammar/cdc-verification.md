@@ -65,6 +65,11 @@ fragment, Source and native checks distinguish the expansion issue
 from literal kernel assignment. [Correction 02](cc-prompt-iteration02.md)
 consumes the scoped findings. BS-11 and all CG rows remain open.
 
+Luna returned [correction 02](artifacts/cc/correction02/handoff.md) at
+`83050baf`. Separate Sol independently passed the held-position Source
+comparison on the pinned archive and now owns fresh candidate delivery
+gates on the clean worktree.
+
 For the corrected candidate, recheck
 the actual code against the writer roles, source and raw diagnostics,
 and exact changed paths. Reproduce the six native inputs, public Source,
