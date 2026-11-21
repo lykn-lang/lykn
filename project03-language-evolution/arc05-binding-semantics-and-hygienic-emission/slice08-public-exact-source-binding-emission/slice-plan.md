@@ -26,6 +26,10 @@ retain the observed comparisons and the implementation recipe.
 The [accepted-source replay](artifacts/root/accepted-s11-opening.md)
 confirms the remaining lexical differentials after S11.
 
+Luna returned the [first implementation checkpoint](cc-core-handoff.md)
+at `9797e177`. Separate Sol owns independent projection review at that pin.
+All final PI rows remain open.
+
 ## Assignment boundaries
 
 1. Implement a private, unactivated writer projection, exact occurrence
