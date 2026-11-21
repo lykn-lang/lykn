@@ -5,6 +5,18 @@ by the [fresh independent review](cdc-verification.md). All six PHI rows
 are done. Both slices, all original attempts, and distinct CC/CDC evidence
 are retained. This acceptance covers task source.
 
+## Open follow-through
+
+2026-11-20. Arc05 S11 independently reproduced a native protected-slot
+write in a catch rest pattern's alias default. At `698a6ece`, the native
+compiler accepts the dormant declaration and emits an assignment to
+`Reflect.apply`. The [compile-only packet](../arc05-binding-semantics-and-hygienic-emission/slice11-public-catch-grammar/cdc-verification.md#protected-default-proof)
+retains the real native Source, kernel JSON and emitted module. Review the
+native catch effects against the protected-intrinsics contract, including
+computed keys, local-root positives, and the native Source equality
+control. This finding is open. The prior PHI acceptance remains tied
+to its cited pin and fixtures.
+
 ## Earlier dispositions
 
 [Independent S02 review](slice02-lazy-protected-invocation/cdc-verification.md)
