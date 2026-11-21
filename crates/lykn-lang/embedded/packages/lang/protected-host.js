@@ -101,6 +101,102 @@ function visitPatternDefaults(pattern, visit) {
   }
 }
 
+function inspectCatchPattern(root, toJsIdentifier, formHead) {
+  const names = new Set();
+  const expressions = [];
+  const addAtom = (node) => {
+    for (const binding of bindingNamesInPattern(node, 'param')) {
+      names.add(toJsIdentifier(binding.name));
+    }
+  };
+  const pattern = (node) => {
+    if (node?.type === 'atom') {
+      addAtom(node);
+      return;
+    }
+    if (node?.type !== 'list' || node.values.length === 0) return;
+    const [head, ...parts] = node.values;
+    if (head?.type !== 'atom') return;
+    // These roles mirror compilePattern/compileObjectPattern: marker atoms
+    // and keys are data, while only default RHSs are executable.
+    if (head.value === 'array') {
+      for (const part of parts) pattern(part);
+    } else if (head.value === 'object') {
+      for (const member of parts) {
+        if (member?.type === 'atom') {
+          pattern(member);
+          continue;
+        }
+        if (member?.type !== 'list' || member.values.length === 0) continue;
+        const [marker, ...fields] = member.values;
+        if (marker?.type !== 'atom') continue;
+        if (marker.value === 'rest' || marker.value === 'spread') {
+          pattern(fields[0]);
+        } else if (marker.value === 'default') {
+          pattern(fields[0]);
+          if (fields[1]) expressions.push(fields[1]);
+        } else if (marker.value === 'alias') {
+          pattern(fields[1]);
+          if (fields[2]) expressions.push(fields[2]);
+        }
+      }
+    } else if (head.value === 'rest' || head.value === 'spread') {
+      pattern(parts[0]);
+    } else if (head.value === 'default') {
+      pattern(parts[0]);
+      if (parts[1]) expressions.push(parts[1]);
+    }
+  };
+  const legacy = (node) => {
+    if (node?.type === 'atom') {
+      addAtom(node);
+      return;
+    }
+    if (node?.type !== 'list' || node.values.length === 0) return;
+    const [headNode, ...parts] = node.values;
+    const head = formHead(headNode);
+    if (head === 'array' || head === 'spread') {
+      if (head === 'spread' && parts.length !== 1) return;
+      for (const part of parts) legacy(part);
+    } else if (head === 'object') {
+      for (const member of parts) {
+        if (member?.type === 'atom') {
+          legacy(member);
+          continue;
+        }
+        if (member?.type !== 'list' || member.values.length === 0) continue;
+        const [key, value] = member.values;
+        // The object writer recognizes spread and computed keys structurally.
+        if (key?.type === 'atom' && key.value === 'spread') {
+          if (member.values.length === 2) legacy(value);
+        } else if (key?.type === 'list' && key.values.length === 2 &&
+            key.values[0]?.type === 'atom' && key.values[0].value === 'computed') {
+          if (member.values.length === 2) {
+            expressions.push(key.values[1]);
+            legacy(value);
+          }
+        } else if (member.values.length === 2) {
+          if (key?.type !== 'atom') expressions.push(key);
+          legacy(value);
+        }
+      }
+    } else if (head === 'rest') {
+      if (parts.length === 1) pattern(parts[0]);
+    } else if (head === 'default') {
+      if (parts.length === 2) {
+        pattern(parts[0]);
+        expressions.push(parts[1]);
+      }
+    } else {
+      // Non-writer forms do not inherit catch binding role. Their children are
+      // ordinary expression positions and must still be checked for writes.
+      expressions.push(node);
+    }
+  };
+  legacy(root);
+  return { names, expressions };
+}
+
 function isVarDeclaration(node, formHead) {
   const head = node?.type === 'list' ? formHead(node.values[0]) : null;
   return head === 'var' || head === 'kernel:var';
@@ -412,8 +508,9 @@ export function validateProtectedHost(exprs, { toJsIdentifier, formHead }) {
       }
       visitBody(args.slice(0, bodyEnd), scopes, dialect);
       if (handler) {
-        const catchNames = patternNames(handler[0]?.type === 'list' ? [handler[0]] : [handler[0]], toJsIdentifier);
-        const catchScopes = [...scopes.slice(0, -1), new Set([...locals, ...catchNames])];
+        const catchPattern = inspectCatchPattern(handler[0], toJsIdentifier, formHead);
+        const catchScopes = [...scopes.slice(0, -1), new Set([...locals, ...catchPattern.names])];
+        for (const expression of catchPattern.expressions) visit(expression, catchScopes, dialect);
         visitBody(handler.slice(1), catchScopes, dialect);
       }
       if (finalizer) visitBody(finalizer, scopes, dialect);

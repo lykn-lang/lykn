@@ -24,6 +24,7 @@ const HOST_REFERENCE_DEFINITIONS = [
   ['Error', 'Error', null, 'error'],
 ];
 const INLINE_HOST_REFERENCE_MODULE = 'data:text/javascript,export%20const%20symbol%3DSymbol%3Bexport%20const%20symbolFor%3DSymbol.for%3Bexport%20const%20objectFreeze%3DObject.freeze%3Bexport%20const%20objectDefineProperties%3DObject.defineProperties%3Bexport%20const%20numberIsNaN%3DNumber.isNaN%3Bexport%20const%20arrayIsArray%3DArray.isArray%3Bexport%20const%20promise%3DPromise%3Bexport%20const%20typeError%3DTypeError%3Bexport%20const%20error%3DError%3B';
+const CATCH_BINDING = 'catch-binding';
 
 /** Lower private host references into hygienic ordinary kernel bindings. */
 export function lowerHostReferences(forms) {
@@ -821,10 +822,12 @@ const macros = {
   },
 
   // Array literal: (array 1 2 3)
-  'array'(args) {
+  'array'(args, _position, role) {
     return {
       type: 'ArrayExpression',
-      elements: args.map(compileExpr),
+      elements: args.map((arg) => role === CATCH_BINDING
+        ? compileExprWithRole(arg, 'expression', CATCH_BINDING)
+        : compileExpr(arg)),
     };
   },
 
@@ -1118,7 +1121,9 @@ const macros = {
         const catchParam = catchArg.values[1];
         handler = {
           type: 'CatchClause',
-          param: compileExpr(catchParam),
+          param: catchParam
+            ? compileExprWithRole(catchParam, 'expression', CATCH_BINDING)
+            : compileExpr(catchParam),
           body: {
             type: 'BlockStatement',
             body: catchArg.values.slice(2).map(e => toStatement(compileExpr(e))),
@@ -1441,24 +1446,28 @@ const macros = {
   },
 
   // Spread element: (spread expr)
-  'spread'(args) {
+  'spread'(args, _position, role) {
     if (args.length !== 1) {
       throw new Error('spread takes exactly one argument');
     }
     return {
       type: 'SpreadElement',
-      argument: compileExpr(args[0], 'expression'),
+      argument: role === CATCH_BINDING
+        ? compileExprWithRole(args[0], 'expression', CATCH_BINDING)
+        : compileExpr(args[0], 'expression'),
     };
   },
 
   // Default parameter value: (default name value)
-  'default'(args) {
+  'default'(args, _position, role) {
     if (args.length !== 2) {
       throw new Error('default requires exactly 2 arguments: (default name value)');
     }
     return {
       type: 'AssignmentPattern',
-      left: compileExpr(args[0], 'expression'),
+      left: role === CATCH_BINDING
+        ? compilePattern(args[0])
+        : compileExpr(args[0], 'expression'),
       right: compileExpr(args[1], 'expression'),
     };
   },
@@ -1512,18 +1521,21 @@ const macros = {
   },
 
   // Rest element: (rest x) — for function params
-  'rest'(args) {
+  'rest'(args, _position, role) {
     if (args.length !== 1) {
       throw new Error('rest takes exactly one argument');
     }
     return {
       type: 'RestElement',
-      argument: compileExpr(args[0], 'expression'),
+      argument: role === CATCH_BINDING
+        ? compilePattern(args[0])
+        : compileExpr(args[0], 'expression'),
     };
   },
 
   // Object literal: (object (name "Duncan") (age 42)) — grouped pairs
-  'object'(args) {
+  'object'(args, _position, role) {
+    const catchBinding = role === CATCH_BINDING;
     const properties = [];
 
     for (const child of args) {
@@ -1552,7 +1564,9 @@ const macros = {
           }
           properties.push({
             type: 'SpreadElement',
-            argument: compileExpr(child.values[1], 'expression'),
+            argument: catchBinding
+              ? compileExprWithRole(child.values[1], 'expression', CATCH_BINDING)
+              : compileExpr(child.values[1], 'expression'),
           });
           continue;
         }
@@ -1570,7 +1584,9 @@ const macros = {
             properties.push({
               type: 'Property',
               key: compileExpr(innerList.values[1], 'expression'),
-              value: compileExpr(child.values[1], 'expression'),
+              value: catchBinding
+                ? compileExprWithRole(child.values[1], 'expression', CATCH_BINDING)
+                : compileExpr(child.values[1], 'expression'),
               kind: 'init',
               computed: true,
               shorthand: false,
@@ -1598,7 +1614,9 @@ const macros = {
           key: keyNode.type === 'atom'
             ? { type: 'Identifier', name: toJsIdentifier(keyNode.value) }
             : compileExpr(keyNode, 'expression'),
-          value: compileExpr(child.values[1], 'expression'),
+          value: catchBinding
+            ? compileExprWithRole(child.values[1], 'expression', CATCH_BINDING)
+            : compileExpr(child.values[1], 'expression'),
           kind: 'init',
           computed: false,
           shorthand: false,
@@ -1805,6 +1823,10 @@ function toStatement(node) {
 
 // Compile a single s-expression node to an ESTree node
 export function compileExpr(node, position = 'statement') {
+  return compileExprWithRole(node, position, null);
+}
+
+function compileExprWithRole(node, position, role) {
   if (!node) return { type: 'Literal', value: null };
   if (node.type === 'atom' && hostReferenceOf(node) !== undefined) {
     throw new Error('unfinished compiler-owned host reference in fragment compilation');
@@ -1895,7 +1917,7 @@ export function compileExpr(node, position = 'statement') {
       // head (`ref`) returns null here and falls through to the plain call.
       const headName = formHead(head);
       if (headName !== null && macros[headName]) {
-        return macros[headName](rest, position);
+        return macros[headName](rest, position, role);
       }
 
       // Otherwise it's a function call

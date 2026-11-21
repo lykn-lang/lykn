@@ -1,0 +1,4 @@
+(try
+  (throw (array (object (:value 8))))
+  (catch (array (rest (array (object (alias :value item)))))
+    (console:log item)))
