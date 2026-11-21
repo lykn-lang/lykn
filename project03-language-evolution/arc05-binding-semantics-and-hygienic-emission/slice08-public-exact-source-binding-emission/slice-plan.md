@@ -39,6 +39,8 @@ over 31 independent pairs. The [second hold](artifacts/cdc/correction01/review.m
 covers the actual package export boundary, re-export remote origin roles
 and duplicate provenance on a default binder. [Correction 02](cc-prompt-iteration02.md)
 addresses all three together, with two of five refinements issued.
+Luna returned [the candidate and reported checks](cc-origin-handoff.md)
+at `3d48ab52`. Separate Sol owns independent feasibility review.
 
 ## Assignment boundaries
 
