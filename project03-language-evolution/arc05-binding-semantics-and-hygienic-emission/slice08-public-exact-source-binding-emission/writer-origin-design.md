@@ -27,8 +27,10 @@ ordinary leaf such as a real parameter reference named `undefined`.
 Use private, per-call annotation or origin storage. Preserve existing
 binding tags on owned input occurrences and the writer's actual normal
 entry behavior. A separate opt-in projection must produce unchanged raw
-AST and output once private origin evidence is omitted. Public and plain
-kernel data carry no new authority. Runtime output starts only after the
+AST and output once private origin evidence is omitted. The package manifest
+publishes the `./compiler.js` subpath. Keep all inspection entrypoints in a
+private module and verify the published namespace against S11. Public and
+plain kernel data carry no new authority. Runtime output starts only after the
 subsequent S08 gates.
 
 The writer can rebuild its own AST while preserving behavior. In particular,

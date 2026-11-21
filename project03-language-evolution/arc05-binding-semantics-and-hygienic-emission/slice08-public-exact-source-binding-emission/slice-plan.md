@@ -3,7 +3,7 @@ project: project03-language-evolution
 arc: arc05-binding-semantics-and-hygienic-emission
 slice: slice08-public-exact-source-binding-emission
 status: active
-version: "0.3"
+version: "0.4"
 depends-on: [slice06-public-generated-name-hygiene, slice07-native-exact-source-binding-emission, slice11-public-catch-grammar]
 blocks: []
 ---
@@ -33,6 +33,12 @@ The [revised design](writer-origin-design.md) uses the writer's actual
 constructed tree and exact source occurrence origins. The
 [first correction](cc-prompt-iteration01.md) proves that projection before
 substituting a resolver. All final PI rows remain open.
+
+The first origin trial at `5d3f0de1` preserves ordinary AST and JavaScript
+over 31 independent pairs. The [second hold](artifacts/cdc/correction01/review.md)
+covers the actual package export boundary, re-export remote origin roles
+and duplicate provenance on a default binder. [Correction 02](cc-prompt-iteration02.md)
+addresses all three together, with two of five refinements issued.
 
 ## Assignment boundaries
 
