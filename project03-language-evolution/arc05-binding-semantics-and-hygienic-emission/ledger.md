@@ -1,5 +1,8 @@
 # Binding semantics and hygienic emission ledger
 
+2026-11-20. BS-11 closes at `83050baf` after [independent verification](slice11-public-catch-grammar/cdc-verification.md).
+The accepted source becomes S08's baseline. BS-08 and BS-09 remain open.
+
 2026-11-20. Open BS-11 for [public catch grammar parity](slice11-public-catch-grammar/ledger.md).
 BS-08 and BS-09 retain their scope.
 
@@ -126,4 +129,4 @@ not retrospective completion of these new deliveries.
 | BS-08 | Public emission preserves equivalent identities and lifetimes | Equivalent real public/browser/materialized/fragment/JSON proof and per-call failure recovery; no spelling-prefix authority | correctness-grade | Operator B2-ID-NAME; S03 LC-02 prerequisite | open | [S08 planned acceptance](slice08-public-exact-source-binding-emission/ledger.md) and [writer proof](artifacts/s08-writer-contract.md) record the before differential and checkpoint boundaries. BS-11 gates catch grammar parity. |
 | BS-09 | Accepted binding deliveries compose and hand off without losing scope | Final-source composition, original S03 row mapping, independent review and retrospective; Arc04/06 and unrelated owners retain their gates | correctness-grade | Operator three-arc restructuring | open | [Arc plan](arc-plan.md); no release or qualified-feature acceptance |
 | BS-10 | Native executable threading keyword references remain outside generated bindings | S10 actual four-head/two-role native consumers, owning-unit/fragment census timing, physical mapping/data-role controls, JSON/materialized/repository gates and independent close | correctness-grade | S06 native watch; Operator bounded repair authorization | done | [S10 independent source/runtime and closing-metadata acceptance](slice10-native-threading-keyword-occupancy/cdc-verification.md) at a170: all six TK/focused7+6/32cells/full1809/1586/482/M678/all15/cites/size; root retrospective/history/all-parent routing verified |
-| BS-11 | Public catch writer admits the accepted native catch binder grammar | Native JSON rest/spread, collision-free Source, fragment, browser and cold materialized parity, failure recovery and independent close | correctness-grade | Operator approval of S08 prerequisite | open | [S11 acceptance rows](slice11-public-catch-grammar/ledger.md) at the opening source `698a6ece`. |
+| BS-11 | Public catch writer admits the accepted native catch binder grammar | Native JSON rest/spread, collision-free Source, fragment, browser and cold materialized parity, failure recovery and independent close | correctness-grade | Operator approval of S08 prerequisite | done | [S11 independent verdict](slice11-public-catch-grammar/cdc-verification.md) at `83050baf`, including separate CG-05 PASS at planning `5112da09`. |

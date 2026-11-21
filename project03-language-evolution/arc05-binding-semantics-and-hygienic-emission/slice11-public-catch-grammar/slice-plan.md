@@ -2,13 +2,17 @@
 project: project03-language-evolution
 arc: arc05-binding-semantics-and-hygienic-emission
 slice: slice11-public-catch-grammar
-status: active
-version: "0.3"
+status: closed
+version: "1.0"
 depends-on: [slice06-public-generated-name-hygiene, slice07-native-exact-source-binding-emission]
 blocks: [slice08-public-exact-source-binding-emission]
 ---
 
 # Public catch grammar parity
+
+Closed at `83050baf`. Separate Sol verified the final evidence and passed
+CG-05 at planning `5112da09`. All five rows and BS-11 are accepted.
+The source/build handoff is terminal. S08 may take the clean pin.
 
 Independent review holds `8898b5ee` on whole-Source expansion of catch
 default and computed-key operands. The [second correction](cc-prompt-iteration02.md)

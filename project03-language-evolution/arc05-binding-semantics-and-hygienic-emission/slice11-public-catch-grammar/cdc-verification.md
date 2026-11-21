@@ -1,5 +1,18 @@
 # S11 independent verification
 
+## Closing verdict
+
+Separate Sol 6.2 High passed CG-05 at planning
+`5112da09e2987bcc074dcd598bea29cfc70400d1` against source
+`83050bafd9b350fdd938d98c39d504d3ad2c8dd6` and tree
+`c3f2c4db4363576444b001f93b178442d3f0c3da`. The full log is byte-identical
+to the independent scratch receipt. The closing review verified both
+prior holds, the recorded interruption, all gate counts and the division
+of CC, Sol and root checks. It also verified the unchanged owners for
+native protected-default follow-through, BS-09 and the release branch.
+CG-01–05 and BS-11 close. Source/build ownership returned with all
+commands terminal. S08 may consume the accepted source.
+
 ## Opening readiness
 
 Separate Sol CDC replayed the opening package at `698a6ece` from a Git
