@@ -1,0 +1,147 @@
+[
+  {
+    "type": "list",
+    "values": [
+      {
+        "type": "atom",
+        "value": "function"
+      },
+      {
+        "type": "atom",
+        "value": "attempt"
+      },
+      {
+        "type": "list",
+        "values": []
+      },
+      {
+        "type": "list",
+        "values": [
+          {
+            "type": "atom",
+            "value": "try"
+          },
+          {
+            "type": "list",
+            "values": [
+              {
+                "type": "atom",
+                "value": "throw"
+              },
+              {
+                "type": "list",
+                "values": [
+                  {
+                    "type": "atom",
+                    "value": "array"
+                  },
+                  {
+                    "type": "list",
+                    "values": [
+                      {
+                        "type": "atom",
+                        "value": "object"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "list",
+            "values": [
+              {
+                "type": "atom",
+                "value": "catch"
+              },
+              {
+                "type": "list",
+                "values": [
+                  {
+                    "type": "atom",
+                    "value": "array"
+                  },
+                  {
+                    "type": "list",
+                    "values": [
+                      {
+                        "type": "atom",
+                        "value": "rest"
+                      },
+                      {
+                        "type": "list",
+                        "values": [
+                          {
+                            "type": "atom",
+                            "value": "array"
+                          },
+                          {
+                            "type": "list",
+                            "values": [
+                              {
+                                "type": "atom",
+                                "value": "object"
+                              },
+                              {
+                                "type": "list",
+                                "values": [
+                                  {
+                                    "type": "atom",
+                                    "value": "alias"
+                                  },
+                                  {
+                                    "type": "string",
+                                    "value": "value"
+                                  },
+                                  {
+                                    "type": "atom",
+                                    "value": "captured"
+                                  },
+                                  {
+                                    "type": "list",
+                                    "values": [
+                                      {
+                                        "type": "atom",
+                                        "value": "="
+                                      },
+                                      {
+                                        "type": "atom",
+                                        "value": "Reflect:apply"
+                                      },
+                                      {
+                                        "type": "number",
+                                        "value": 7
+                                      }
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "list",
+                "values": [
+                  {
+                    "type": "atom",
+                    "value": "return"
+                  },
+                  {
+                    "type": "atom",
+                    "value": "captured"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+]

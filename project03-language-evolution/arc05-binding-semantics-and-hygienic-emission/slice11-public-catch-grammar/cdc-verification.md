@@ -21,17 +21,20 @@ contracts.
 ## Protected default proof
 
 Root found one additional guard at the newly admitted rest alias. A dormant
-function in native Source contains
+function in [native Source](artifacts/root/protected-default.lykn) contains
 `(alias "value" captured (set! Reflect:apply 7))` in that position. At
 `698a6ece`, the native CLI emits ordinary kernel assignment
-`(= Reflect:apply 7)`. Its own host checker admits the dormant case.
+`(= Reflect:apply 7)` in [kernel JSON](artifacts/root/protected-default.kernel.json).
+Its own host checker admits the dormant case and produces the
+[emitted declaration](artifacts/root/protected-default.mjs).
 Public kernel compilation cannot emit it at that pin because the alias
 fails the object writer. The public checker currently skips the catch
 parameter's defaults and computed expressions. Ensure the admitted
 public role is checked and that an exact local `Reflect` remains legal
 under the existing physical kernel policy. This comparison is compile-only.
-The related native issue remains a separate finding. Source `=` is equality
-on the native side, so it does not serve as the write oracle.
+Record follow-through for the native issue under the protected host arc and
+for the public region under S08. Source `=` is equality on the native side,
+so it does not serve as the write oracle.
 
 ## Candidate review
 

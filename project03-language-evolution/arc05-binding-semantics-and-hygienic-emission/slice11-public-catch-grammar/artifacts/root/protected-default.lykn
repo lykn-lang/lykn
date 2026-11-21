@@ -1,0 +1,5 @@
+(kernel:function attempt ()
+  (try
+    (throw (array (object)))
+    (catch (array (rest (array (object (alias "value" captured (set! Reflect:apply 7))))))
+      (return captured))))
