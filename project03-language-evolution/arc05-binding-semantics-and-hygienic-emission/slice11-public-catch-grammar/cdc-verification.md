@@ -49,7 +49,12 @@ executes it as `8`; opening raw public rejects the alias. Use the
 actual existing writer's dispatch and child positions for these controls.
 
 Root confirmed [CC's immutable candidate and terminal handback](cc-handoff.md).
-Separate candidate validation is active at `996c3cf9`. Recheck
+Independent candidate verification held `996c3cf9` on raw scalar underscore
+and catch assignment binding roles. See the [hold report](artifacts/cdc/initial-hold.md)
+and [replay](artifacts/cdc/initial-hold.tar.gz). All CG rows remain open.
+The [first correction](cc-prompt-iteration01.md) consumes those findings.
+
+For the corrected candidate, recheck
 the actual code against the writer roles, source and raw diagnostics,
 and exact changed paths. Reproduce the six native inputs, public Source,
 fragment, the actual browser bundle and cold materialized package. Use

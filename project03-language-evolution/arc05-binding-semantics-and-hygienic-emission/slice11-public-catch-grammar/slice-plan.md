@@ -3,12 +3,17 @@ project: project03-language-evolution
 arc: arc05-binding-semantics-and-hygienic-emission
 slice: slice11-public-catch-grammar
 status: active
-version: "0.1"
+version: "0.2"
 depends-on: [slice06-public-generated-name-hygiene, slice07-native-exact-source-binding-emission]
 blocks: [slice08-public-exact-source-binding-emission]
 ---
 
 # Public catch grammar parity
+
+Independent review holds `996c3cf9`. The [first correction](cc-prompt-iteration01.md)
+addresses raw scalar and assignment binder roles. The [hold](artifacts/cdc/initial-hold.md)
+retains concrete opening and candidate behavior. Every acceptance row remains
+open, with one of five refinements issued.
 
 The operator approved this prerequisite and the subsequent public exact binding
 work. Run in Autonomous Mode with Luna 6 High as CC and Sol 6.2 High as CDC.
