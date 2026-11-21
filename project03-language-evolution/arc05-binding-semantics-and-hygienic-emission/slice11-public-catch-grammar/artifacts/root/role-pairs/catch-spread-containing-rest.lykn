@@ -1,0 +1,3 @@
+(try (throw (array (object (:value 8))))
+  (catch (array (spread (array (rest (array (object (alias "value" captured)))))))
+    (console:log captured)))

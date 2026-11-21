@@ -38,6 +38,16 @@ so it does not serve as the write oracle.
 
 ## Candidate review
 
+During provisional source review root added two opposing
+[role probes](artifacts/root/role-pairs/opening-public.jsonl).
+Legacy object pairs keep `rest`, `default` and `alias` as keys. The
+[fixture](artifacts/root/role-pairs/catch-legacy-marker-pairs.lykn)
+prints `11 12 13` in both opening writers. A legacy spread above a
+genuine [nested rest](artifacts/root/role-pairs/catch-spread-containing-rest.lykn)
+still reaches the structural operand change. Opening native emits and
+executes it as `8`; opening raw public rejects the alias. Use the
+actual existing writer's dispatch and child positions for these controls.
+
 Pending CC's immutable candidate and terminal source/build handback. Recheck
 the actual code against the writer roles, source and raw diagnostics,
 and exact changed paths. Reproduce the six native inputs, public Source,

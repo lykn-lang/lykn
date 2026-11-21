@@ -1,0 +1,3 @@
+(try (throw (object ("rest" 11) ("default" 12) ("alias" 13)))
+  (catch (object (rest r) (default d) (alias a))
+    (console:log r d a)))

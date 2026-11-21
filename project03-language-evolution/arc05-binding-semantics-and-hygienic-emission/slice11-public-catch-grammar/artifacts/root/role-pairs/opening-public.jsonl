@@ -1,0 +1,2 @@
+{"case":"catch-legacy-marker-pairs","compiled":true,"exit":0,"stdout":"11 12 13\n","stderr":""}
+{"case":"catch-spread-containing-rest","compiled":false,"error":"object: each property must be (key value), got 3 elements"}
