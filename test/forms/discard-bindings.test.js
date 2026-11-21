@@ -500,3 +500,119 @@ Deno.test("public browser delivery executes discard and nested rest behavior", a
   );
   await executeFailure(bad, "rest arg '_' expected number, got string");
 });
+
+Deno.test("public kernel compiler preserves native catch rest grammar", async (t) => {
+  const cases = [
+    ["native-catch-array-rest-control", "100 8\n"],
+    ["native-root-rest-default", "100 41\n"],
+    ["native-root-rest-shorthand", "100 8\n"],
+    ["native-catch-array-spread", "100 8\n"],
+    ["native-root-spread-default", "100 41\n"],
+    ["native-root-spread-shorthand", "100 8\n"],
+  ];
+
+  for (const [fixture, expected] of cases) {
+    await t.step(fixture, async () => {
+      const path = `${Deno.cwd()}/test/fixtures/public-catch/${fixture}.json`;
+      const nativeKernel = JSON.parse(await Deno.readTextFile(path));
+      await executeModule(compile(nativeKernel), expected);
+    });
+  }
+});
+
+Deno.test("public source and fragment catch rest use ordinary pattern children", async () => {
+  const restSource = await Deno.readTextFile(
+    `${Deno.cwd()}/test/fixtures/public-catch/catch-rest-without-collision.lykn`,
+  );
+  const defaultSource = `(try
+    (throw (array (object)))
+    (catch (array (rest (array (object (alias :value item 41)))))
+      (console:log item)))`;
+  const discardSource = `(try
+    (throw (array (object (_ 8))))
+    (catch (array (rest (array (object _))))
+      (console:log "matched")))`;
+  const computedKeySource = `(bind property "value")
+    (try
+      (throw (object ("value" 8)))
+      (catch (object ((computed property) item))
+        (console:log item)))`;
+
+  for (const compileFacade of [lykn, browserCompileLykn]) {
+    await executeModule(compileFacade(restSource), "8\n");
+    await executeModule(compileFacade(defaultSource), "41\n");
+    await executeModule(compileFacade(discardSource), "matched\n");
+    await executeModule(compileFacade(computedKeySource), "8\n");
+  }
+
+  const fragment = expandExpr(read(`(do ${restSource})`)[0]);
+  await executeModule(compile([fragment]), "8\n");
+});
+
+Deno.test("public catch failures recover and retain raw underscore and dispatch controls", async () => {
+  const malformed = `(try
+    (throw (array (object (:value 8))))
+    (catch (array (rest (array (object (alias :value item extra more)))))
+      (console:log item)))`;
+  assertThrows(() => lykn(malformed), Error);
+  assertThrows(() => browserCompileLykn(malformed), Error);
+
+  const source = await Deno.readTextFile(
+    `${Deno.cwd()}/test/fixtures/public-catch/catch-rest-without-collision.lykn`,
+  );
+  await executeModule(lykn(source), "8\n");
+  await executeModule(browserCompileLykn(source), "8\n");
+
+  const rawCatch = read("(try (throw (array 7)) (catch (array _) (console:log _)))");
+  await executeModule(compile(rawCatch), "7\n");
+  const boundCallee = await Deno.readTextFile(
+    `${Deno.cwd()}/test/fixtures/public-catch/catch-bound-callee.lykn`,
+  );
+  await executeModule(lykn(boundCallee), "[ 7 ]\n");
+  await executeModule(browserCompileLykn(boundCallee), "[ 7 ]\n");
+});
+
+Deno.test("catch default expressions remain inside protected-host validation", () => {
+  const protectedKernel = JSON.parse(
+    Deno.readTextFileSync(
+      new URL("../fixtures/public-catch/protected-default.kernel.json", import.meta.url),
+    ),
+  );
+  assertThrows(
+    () => compile(protectedKernel),
+    Error,
+    "protected slot Reflect.apply",
+  );
+
+  const protectedWrite = `(func attempt :args () :body
+    (try
+      (throw (array (object)))
+      (catch (array (rest (array
+        (object (alias "value" captured (set! Reflect:apply 7))))))
+        (return captured))))`;
+  assertThrows(
+    () => lykn(protectedWrite),
+    Error,
+    "protected slot Reflect.apply",
+  );
+
+  const protectedKey = `(try
+    (throw (object))
+    (catch (object ((computed (set! Reflect:apply 7)) item))
+      (console:log item)))`;
+  assertThrows(
+    () => lykn(protectedKey),
+    Error,
+    "protected slot Reflect.apply",
+  );
+
+  assertEquals(typeof lykn("(= Reflect:apply 7)"), "string");
+
+  const localRoot = `(func attempt :args (:any Reflect) :body
+    (try
+      (throw (array (object)))
+      (catch (array (rest (array
+        (object (alias "value" captured (set! Reflect:apply 7))))))
+        (return captured))))`;
+  assertEquals(typeof lykn(localRoot), "string");
+});
