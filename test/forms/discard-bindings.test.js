@@ -617,6 +617,41 @@ Deno.test("catch default expressions remain inside protected-host validation", (
   assertEquals(typeof lykn(localRoot), "string");
 });
 
+Deno.test("source catch default and computed operands use value expansion", async () => {
+  const pureDefault = `(try
+    (throw (array))
+    (catch (array (default caught (= 7 7)))
+      (console:log caught)))`;
+  const computedEquality = `(try
+    (throw (object ((computed true) 8)))
+    (catch (object ((computed (= 7 7)) item))
+      (console:log item)))`;
+  const aliasDefault = `(try
+    (throw (array (object)))
+    (catch (array (rest (array (object (alias "value" item (= 7 7))))))
+      (console:log item)))`;
+  const protectedLookingEquality = `(try
+    (throw (array))
+    (catch (array (default caught (= Reflect:apply Reflect:apply)))
+      (console:log caught)))`;
+
+  for (const compileFacade of [lykn, browserCompileLykn]) {
+    await executeModule(compileFacade(pureDefault), "true\n");
+    await executeModule(compileFacade(computedEquality), "8\n");
+    await executeModule(compileFacade(aliasDefault), "true\n");
+    await executeModule(compileFacade(protectedLookingEquality), "true\n");
+  }
+
+  const fragment = expandExpr(read(`(do ${pureDefault})`)[0]);
+  await executeModule(compile([fragment]), "true\n");
+
+  const explicitWrite = `(try
+    (throw (array))
+    (catch (array (default caught (set! Reflect:apply 7)))
+      (console:log caught)))`;
+  assertThrows(() => lykn(explicitWrite), Error, "protected slot Reflect.apply");
+});
+
 Deno.test("public catch pattern roles preserve raw scalars, assignment binders, and effects", async () => {
   const rawRest = `(try
     (throw (array 8))
