@@ -67,8 +67,12 @@ consumes the scoped findings. BS-11 and all CG rows remain open.
 
 Luna returned [correction 02](artifacts/cc/correction02/handoff.md) at
 `83050baf`. Separate Sol independently passed the held-position Source
-comparison on the pinned archive and now owns fresh candidate delivery
-gates on the clean worktree.
+comparison and fresh delivery gates. The app interrupted the reviewer's
+turn after several terminal gate receipts were recorded. Root verified the
+recorded results and completed the remaining local runtime replays and M6
+checks. The [review evidence](artifacts/cdc/correction02/review.md) identifies
+the owner and exact receipts for each gate. CG-01–04 are verified.
+CG-05 and BS-11 await independent closing-metadata review.
 
 For the corrected candidate, recheck
 the actual code against the writer roles, source and raw diagnostics,
