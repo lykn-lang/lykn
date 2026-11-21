@@ -6,6 +6,8 @@ comparison below used public package bytes from the cold materialization of
 `698a6ecea1319e94df70a8cf22434384bf113992` and the matching native CLI.
 The [role probes](s08-writer-probes.tar.gz) retain Source, public results and
 native command statuses.
+The independent [writer probes](s08-writer-cdc-probes.tar.gz) retain five
+additional raw controls and the emitted module for each.
 
 ## Additional observed boundaries
 
@@ -54,15 +56,25 @@ resolver state. Preserve existing identity-bearing host/list objects and
 their requests when rewriting descendants. Keep an ignored or unconsumed
 writer slot out of the plan.
 
+The fragment currently finalizes and lowers host references without calling
+the whole-module invocation materializer. Preserve that boundary until actual
+fragment requests prove a need to change it. The whole materializer's current
+physical check only runs when there is a private invocation request. Run the
+Source exact check for both activation paths even when there is no request.
+
 Raw `compile` and raw `compileExpr` continue to consume the supplied kernel
 spellings. The shared entry may correct a concrete writer bug such as
 prototype lookup. The Source plan must serialize to ordinary kernel syntax
 and plain compile must execute it after private data is dropped. An existing
 binding-role field can continue to work in memory. Program correctness must
-survive its removal. Named external bindings supplied to `expandExpr` give
+survive its removal. A JSON round trip preserves existing enumerable
+`binding` fields, so also remove those fields in the plain-kernel control.
+Named external bindings supplied to `expandExpr` give
 exact expansion context and occupy fixed physical names. They carry no
 cross-unit binding identity. Plan fragment-owned declarations against fixed
-externals and report ambiguous opaque access under the same policy.
+externals and report ambiguous opaque access under the same policy. The
+supplied environment does not exempt a later raw compile from its own
+physical host validation.
 
 ## Public writer inventory
 
@@ -78,15 +90,15 @@ in a recognized special form.
 | --- | --- |
 | `makeVarDecl`, module sequences, `block` | Read one binding pattern and at most one initializer. Predeclare lexical declarations throughout their actual statement region. Collect nested `var` into the owning callable or module, with parameter and catch coupling where JS uses the same slot. |
 | `function`, `function*`, `lambda`, `=>`, `async` and methods | Register the named declaration in the writer's enclosing region. Defaults can see parameters, the applicable self binding and enclosing names. Body-only lexical/var bindings do not leak into defaults. Track any parameter/body pair that JS requires to keep one physical name. Follow the actual async child and the generator's named/anonymous slots. A one-form arrow uses its expression writer path. The body and parameters use distinct lookup regions as required. |
-| `if`, `do`, `compileIfBranch`, `buildIfIIFE` | Statement blocks preserve direct transfers and var ownership, including when an existing `BlockStatement` is reused. Expression `do` and an expression `if` with a statement arm can introduce an IIFE and change var ownership. Pure expression arms form a ternary. Follow the writer's actual position at each call site, including map callbacks that use the default statement behavior today. |
+| `if`, `do`, `compileIfBranch`, `buildIfIIFE` | Statement blocks preserve direct transfers and var ownership, including when an existing `BlockStatement` is reused. Expression `do` and an expression `if` with a statement arm can introduce an IIFE and change var ownership. The latter puts its test inside that function as well as the arms. Pure expression arms form a ternary. Follow the writer's actual position at each call site, including map callbacks that use the default statement behavior today. |
 | `for`, `for-in`, `for-of`, `for-await-of`, `while`, `do-while`, `switch` | Treat C-style initializer/test/update as the actual writer operands. A lexical for-in/of binder has a TDZ in the iterable and distinct per-iteration semantics. Body braces can introduce further bindings. Switch cases share one lexical scope and the discriminant is evaluated outside it. Preserve binder wrapper validation. |
 | `try`, catches and finally | A try, catch and finally each have the writer's brace body. Catch adds its parameter scope. Use accepted S11 roles for legacy arrays, pair values, object and spread branches, then genuine ordinary rest/default subtrees. Default initializers and computed keys are uses. Keep legacy/raw underscore behavior separate from Source discard lowering. |
 | `compilePattern`, `compileParam`, `compileObjectPattern`, `compileArrayPattern` | Interpret ordinary patterns where the caller invokes them, keeping parameter scalars, holes, aliases, nested defaults and structural rest slots distinct. Assignment-pattern writes resolve existing identities. Object shorthand and default shorthands combine a data key and a local position. A changed local expands to an explicit alias. The object-literal prototype key needs a computed string when an alias would make it a setter. |
 | Class declaration/expression, fields and methods | A named declaration keeps its outer and internal spelling coupled. The public `class-expr` writer is anonymous. Extend only the writer-consumed base. Public and private names and accessor keys are data. Field initializers and callable bodies/defaults are executable. |
 | `label`, `break`, `continue` | Use a separate exact label namespace with callable boundaries and explicit control targets. Resolve equal-looking nested labels by spelling. A value with the same name follows value lookup independently. |
 | `import`, `export`, `buildImportSpecifier`, `buildExportNames` | Handle default/local/named aliases through the consumed slots. Remote and exported names retain their normalized public spellings. Convert renamed shorthand to an explicit live alias. For inline exported declarations, separate declaration and live alias at the same sequence position if necessary. Named default declarations continue introducing a local. Re-exports retain remote and public roles. |
-| `get`, `.`, atom roots, writes, calls and operators | Roots and computed keys/indices are uses where the writer emits them. Static dot/colon parts and literal keys are data. Real callees are value uses, including those whose untagged spelling resembles a special form. Follow actually emitted operands and ignored suffixes. Capture-free generated values stay distinct from Source references. |
-| `template`, `tag`, regex, quote/cons and literals | Follow the writer's executable substitutions and tag receiver. Preserve ICU keyword keys, text, flags and literals. Use the public writer's actual admission or error for a surviving Cons. |
+| `get`, `.`, atom roots, writes, calls and operators | Roots and computed keys/indices are uses where the writer emits them. Static dot/colon parts and literal keys are data. Dot accepts atom and string methods, with the string spelling already fixed. Real callees are value uses, including those whose untagged spelling resembles a special form. Follow actually emitted operands and ignored suffixes. Capture-free generated values stay distinct from Source references. |
+| `template`, `tag`, regex, quote/cons and literals | Follow the writer's executable substitutions and tag receiver. Public `tag` validates the raw `template` marker and then invokes the ordinary writer on its operand. Preserve that selection and the marker. Preserve ICU keyword keys, text, flags and literals. Use the public writer's actual admission or error for a surviving Cons. |
 | Private host calls and references | A private request is recognized by its existing identity. Its arguments are executable siblings even if the placeholder has no ordinary callee. Generated host or completion references never gain authority from text or a serialized property. |
 
 Specifically verify the public `do` and empty results using their actual
@@ -96,6 +108,9 @@ Source reference to that binding. Choose an ordinary serializable
 `(void 0)` when necessary or a writer-generated equivalent. An empty
 `do` inside a raw array element has separate position behavior in the
 opening writer. The executed return fixture isolates the name defect.
+The two independent async controls additionally isolate a boxed
+fallthrough and a boxed empty return. Both can currently read a local
+`undefined` parameter. They are separate from the ordinary empty do path.
 
 ## Resolution, allocation and rewrite
 

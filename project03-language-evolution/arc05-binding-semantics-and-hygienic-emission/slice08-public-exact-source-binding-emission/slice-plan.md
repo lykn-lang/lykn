@@ -1,0 +1,47 @@
+---
+project: project03-language-evolution
+arc: arc05-binding-semantics-and-hygienic-emission
+slice: slice08-public-exact-source-binding-emission
+status: planned
+version: "0.1"
+depends-on: [slice06-public-generated-name-hygiene, slice07-native-exact-source-binding-emission, slice11-public-catch-grammar]
+blocks: []
+---
+
+# Public exact Source binding emission
+
+Deliver the settled rule that distinct Lykn spellings identify distinct
+bindings through the public compiler. The implementation takes the accepted
+native behavior as a contract. The public writer determines public runtime
+owners and child roles.
+
+The operator approved this work after the public catch grammar prerequisite.
+Source implementation waits for independent S11 acceptance and a clean
+source/build handoff. Use Luna 6 High for CC and Sol 6.2 High for CDC in
+Autonomous Mode. Root owns the design, numbered assignments, and handoff.
+The [baseline](../artifacts/s08-readiness.md) and [writer contract](../artifacts/s08-writer-contract.md)
+retain the observed comparisons and the implementation recipe.
+
+## Assignment boundaries
+
+1. Implement a private, unactivated writer projection, exact occurrence
+   resolver and physical-name allocator. Prove actual runtime region owners
+   and the different effects of statement and expression writing. The initial
+   prompt defines focused proof for the complete admitted region inventory.
+   Public normal entry points remain on the current source path while this
+   checkpoint is reviewed. Record any transport or activation obligations.
+2. Complete rewrite and activation. Cover public kernel serialization, data
+   and API slots, exact Source host checks, physical kernel checks,
+   ambiguous interop diagnostics, compiler-generated values and identity
+   preservation. Activate both Source entrances only after the actual
+   before/after and negative controls establish readiness.
+3. Verify normal Deno, fragment, real browser, standalone materialization,
+   raw and plain JSON entrances. Check repeated and reentrant failure
+   recovery and unchanged source admission in each owned route. Reproduce
+   the full repository and size gates independently on the exact final
+   source. Record the root retrospective and hand off the final-source
+   composition and API/documentation responsibilities.
+
+The [ledger](ledger.md) holds every final proof obligation. An intermediate
+core commit is an implementation checkpoint. BS-08 requires final independent
+acceptance. BS-09 owns native/public composition and downstream routing.

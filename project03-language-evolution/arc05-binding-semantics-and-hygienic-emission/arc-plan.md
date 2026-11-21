@@ -2,7 +2,7 @@
 project: project03-language-evolution
 arc: arc05-binding-semantics-and-hygienic-emission
 status: active
-version: "0.27"
+version: "0.28"
 planned-release: unassigned
 depends-on: []
 related: [arc04-qualified-adts, arc06-adt-modules-and-library-integration]
@@ -365,7 +365,7 @@ affected delivery, necessary immediate documentation and independent review.
 | [S10 native threading-keyword occupancy](slice10-native-threading-keyword-occupancy/slice-plan.md) — closed a170 | Repair reproduced executable keyword-role census gap before enclosing native helpers, preserving ordinary keyword data and all current consumers | Independent7+6/32cells/full1809/1586/482/M678/all15/cites/size; root retrospective/parent routing and separate TK-06 metadata PASS complete all six rows. Numeric identity does not define execution order |
 | [S07 native exact source-binding emission](slice07-native-exact-source-binding-emission/slice-plan.md) — closed at 698a6ece | Resolve binding occurrences and allocate safe JS names while retaining hoisting, TDZ, data/API names, foreign targets and JSON behavior | All seven NI rows verified, including the independent catch spread/rest proof, delivery gates and closing metadata. |
 | [S11 public catch grammar parity](slice11-public-catch-grammar/slice-plan.md) — active | Preserve the native legacy-to-ordinary catch binder boundary in the public writer | S06 and S07 contracts. Independent runtime checks clear the catch grammar prerequisite for S08. |
-| [S08 public exact source-binding emission](artifacts/s08-readiness.md) — design baseline recorded | Deliver equivalent behavior through normal/fragment/browser/materialized entrances | S06, S07 and accepted S11. |
+| [S08 public exact source-binding emission](slice08-public-exact-source-binding-emission/slice-plan.md) — planned | Deliver equivalent behavior through normal/fragment/browser/materialized entrances | S06, S07 and accepted S11. The writer projection receives an independent implementation checkpoint before Source activation. |
 
 The two backends can share a reviewed contract without pretending their
 implementation paths are identical. Raw/kernel entrances need explicit
@@ -442,6 +442,9 @@ substitute helper-language exception. Reader RDEO/RDCL, Arc01 I4 and diagnostic
 work, whole-work audits and the separate book/human gates keep their owners.
 
 ## Version history
+
+- 2026-11-20 v0.28. Record S08 writer probes, implementation checkpoints
+  and the planned slice. The initial source assignment consumes S11 acceptance.
 
 - 2026-11-20 v0.27. Open S11 at the approved baseline and order it before S08.
 
