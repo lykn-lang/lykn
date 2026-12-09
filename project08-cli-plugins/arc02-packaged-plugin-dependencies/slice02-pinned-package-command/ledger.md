@@ -4,6 +4,12 @@ All9rows open. [Plan](slice-plan.md), [shared contract](../artifacts/package-con
 Actual registry row cannot close from staged/private protocol tests or a skipped
 test wrapper. Final independent source/review and retrospective remain required.
 
+Correction count1/5: [iteration01](cc-iteration01.md) returns the first candidate
+60716647 plus visibility repaire8e3ab07 for native launch, fresh-alias transaction,
+missing-cache restoration, streamed acquisition/import roots and public example
+corrections. Original canonical gates failed release visibility then Clippy;
+no final local/full/registry acceptance is implied. All rows remain open.
+
 | ID | Criterion | Verify | Significance | Origin | Status | Evidence | Notes |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | S02-01 | Explicit package registration binds one committed exact JSR dependency/export and preserves static/core isolation. | Actual missing-cache help/list, unknown/range/npm/duplicate/frozen=false/invalid-unrelated controls; no provider stat/fetch/build. | serious | A02-02/05 | open | | No second version or downstream autoactivation. |
