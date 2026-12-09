@@ -1,14 +1,26 @@
 # Arc02 S02 ledger
 
-All9rows open. [Plan](slice-plan.md), [shared contract](../artifacts/package-contract.md).
+All9rows open. [Plan](slice-plan.md), [shared contract](../artifacts/package-contract.md),
+[local candidate return](closing-report.md), [execution chronology/evidence](artifacts/execution-notes.md).
 Actual registry row cannot close from staged/private protocol tests or a skipped
 test wrapper. Final independent source/review and retrospective remain required.
 
-Current correction4/5: [iteration04](cc-prompt-iteration04.md) returns clean
-fe96ff84 despite green canonical gate: atomic temp cleanup is armed before
-ownership and can delete a pre-existing collision. Bounded sibling check is
-[recorded](../artifacts/temporary-ownership-review.md); collision execution is
-not claimed. All nine rows remain open.
+Correction04/5 returned local candidate `bbacd5506930ca632df1afd80a4a7df9baf5b634`.
+The guard now arms after exclusive create; regular and Unix symlink collisions
+preserve existing paths and prior lock bytes; a later writer-owned temp is
+cleaned on precommit rename failure. Focused3/3, package binary18/18, local
+seeded CLI process1/1, canonical gate0, committed citations64/601. See the
+return/evidence links above. Public JSR and independent CDC verification remain
+open. The local process population is a locally seeded payload, not a registry
+witness. Doer/CDC evidence and each correction's failed observations remain
+distinctly identified.
+
+Correction04/5: [iteration04](cc-prompt-iteration04.md) identified on clean
+fe96ff84 despite green canonical gate: atomic temp cleanup was armed before
+ownership and could delete a pre-existing collision. The bounded sibling check
+is [recorded](../artifacts/temporary-ownership-review.md); no pre-fix collision
+execution is claimed. The local repair candidate is bbacd550; all nine rows
+remain open pending independent review and registry evidence.
 
 Prior correction3/5: [iteration03](cc-prompt-iteration03.md) returns clean
 2cddb17e despite its green canonical gate: CDC actually observed failed parent
