@@ -1,0 +1,14 @@
+      10 target/lykn/dist/plugin-fixture/.build-stamp
+     811 target/lykn/dist/plugin-fixture/LICENSE
+    3082 target/lykn/dist/plugin-fixture/README.md
+      26 target/lykn/dist/plugin-fixture/cli.d.ts
+    1213 target/lykn/dist/plugin-fixture/cli.js
+     461 target/lykn/dist/plugin-fixture/deno.json
+      29 target/lykn/dist/plugin-fixture/helper.d.ts
+     643 target/lykn/dist/plugin-fixture/helper.js
+     181 target/lykn/dist/plugin-fixture/lykn-plugin.json
+      26 target/lykn/dist/plugin-fixture/mod.d.ts
+      69 target/lykn/dist/plugin-fixture/mod.js
+     520 target/lykn/dist/plugin-fixture/package.json
+       7 target/lykn/dist/plugin-fixture/templates/greeting.txt
+    7078 total

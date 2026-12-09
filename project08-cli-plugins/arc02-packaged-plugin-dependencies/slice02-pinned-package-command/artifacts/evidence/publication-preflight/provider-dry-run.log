@@ -1,0 +1,19 @@
+@lykn/plugin-fixture staged in target/lykn/dist/plugin-fixture/
+Publishing to JSR...
+Warning Publishing a library with slow types is not recommended. This may lead to poor type checking performance for users of your package, may affect the quality of automatic documentation generation, and your package will not be shipped with a .d.ts file for Node.js users.
+Simulating publish of @lykn/plugin-fixture@0.1.0 with files:
+   file:///Users/oubiwann/lab/lykn/lang/.worktrees/0.6.x/examples/plugins/package-provider/target/lykn/dist/plugin-fixture/.build-stamp (10B)
+   file:///Users/oubiwann/lab/lykn/lang/.worktrees/0.6.x/examples/plugins/package-provider/target/lykn/dist/plugin-fixture/LICENSE (811B)
+   file:///Users/oubiwann/lab/lykn/lang/.worktrees/0.6.x/examples/plugins/package-provider/target/lykn/dist/plugin-fixture/README.md (3.01KB)
+   file:///Users/oubiwann/lab/lykn/lang/.worktrees/0.6.x/examples/plugins/package-provider/target/lykn/dist/plugin-fixture/cli.d.ts (26B)
+   file:///Users/oubiwann/lab/lykn/lang/.worktrees/0.6.x/examples/plugins/package-provider/target/lykn/dist/plugin-fixture/cli.js (1.19KB)
+   file:///Users/oubiwann/lab/lykn/lang/.worktrees/0.6.x/examples/plugins/package-provider/target/lykn/dist/plugin-fixture/deno.json (461B)
+   file:///Users/oubiwann/lab/lykn/lang/.worktrees/0.6.x/examples/plugins/package-provider/target/lykn/dist/plugin-fixture/helper.d.ts (29B)
+   file:///Users/oubiwann/lab/lykn/lang/.worktrees/0.6.x/examples/plugins/package-provider/target/lykn/dist/plugin-fixture/helper.js (643B)
+   file:///Users/oubiwann/lab/lykn/lang/.worktrees/0.6.x/examples/plugins/package-provider/target/lykn/dist/plugin-fixture/lykn-plugin.json (181B)
+   file:///Users/oubiwann/lab/lykn/lang/.worktrees/0.6.x/examples/plugins/package-provider/target/lykn/dist/plugin-fixture/mod.d.ts (26B)
+   file:///Users/oubiwann/lab/lykn/lang/.worktrees/0.6.x/examples/plugins/package-provider/target/lykn/dist/plugin-fixture/mod.js (69B)
+   file:///Users/oubiwann/lab/lykn/lang/.worktrees/0.6.x/examples/plugins/package-provider/target/lykn/dist/plugin-fixture/package.json (520B)
+   file:///Users/oubiwann/lab/lykn/lang/.worktrees/0.6.x/examples/plugins/package-provider/target/lykn/dist/plugin-fixture/templates/greeting.txt (7B)
+Success Dry run complete
+Done.

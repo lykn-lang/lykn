@@ -1,14 +1,18 @@
 # S02 — pinned package command
 
 Status: issued2026-12-09 at planning c9b6192fb038e5645759cffff28f42d6945df2f5.
-CC exclusively owns source/index during implementation; CDC owns planning.
+CC exclusively owned source/index during implementation; after its completed
+return CDC now owns source/index and planning/index.
 CC revalidated the clean accepted input and began routed intake before edits.
 Current local candidate is [correction04](cc-prompt-iteration04.md), count4/5,
 committed as `bbacd5506930ca632df1afd80a4a7df9baf5b634`. Its captured canonical
 gate and committed-HEAD citation checks passed; details and exact populations
 are in [execution notes](artifacts/execution-notes.md) and [candidate return](closing-report.md).
-All nine rows remain open pending independent CDC review and actual public
-registry witness. Correction04 started from clean `fe96ff84` after passing
+CDC independently reproduced the complete canonical gate on clean bb and the
+approved fresh reviewer cleared the bounded source findings. The exact
+[publication proposal](artifacts/jsr-publication-proposal.md) retains original
+receipts and payload hashes. All nine rows remain open pending the actual public
+registry witness and closing verification. Correction04 started from clean `fe96ff84` after passing
 canonical gate and resolved correction03, with a source-confirmed temporary-file cleanup ownership defect. Prior
 [correction03](cc-prompt-iteration03.md) addressed clean2cddb17e after a green
 gate and resolved correction02,

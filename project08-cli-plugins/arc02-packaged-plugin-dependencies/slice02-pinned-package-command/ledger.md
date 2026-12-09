@@ -3,15 +3,18 @@
 All9rows open. [Plan](slice-plan.md), [shared contract](../artifacts/package-contract.md),
 [local candidate return](closing-report.md), [execution chronology/evidence](artifacts/execution-notes.md).
 Actual registry row cannot close from staged/private protocol tests or a skipped
-test wrapper. Final independent source/review and retrospective remain required.
+test wrapper. CDC independently reproduced the full local gate on clean bb and
+fresh bounded source review is clear; see the exact
+[publication proposal](artifacts/jsr-publication-proposal.md) and original receipts.
+Actual registry verification and closing retrospective remain required.
 
 Correction04/5 returned local candidate `bbacd5506930ca632df1afd80a4a7df9baf5b634`.
 The guard now arms after exclusive create; regular and Unix symlink collisions
 preserve existing paths and prior lock bytes; a later writer-owned temp is
 cleaned on precommit rename failure. Focused3/3, package binary18/18, local
 seeded CLI process1/1, canonical gate0, committed citations64/601. See the
-return/evidence links above. Public JSR and independent CDC verification remain
-open. The local process population is a locally seeded payload, not a registry
+return/evidence links above. Public JSR and final independent closing verification
+remain open. The local process population is a locally seeded payload, not a registry
 witness. Doer/CDC evidence and each correction's failed observations remain
 distinctly identified.
 

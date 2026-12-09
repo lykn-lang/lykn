@@ -1,0 +1,13 @@
+5976cab337fe4708830878a25f249a518fc944660c17c47a683113572d71cf9b  target/lykn/dist/plugin-fixture/.build-stamp
+1785d37bf4bf571b303bc1ee39288c7aac7acf4c1a09e4a759ee932efb5db160  target/lykn/dist/plugin-fixture/LICENSE
+8a79e80d6b4f7c70052ef7f167dac1dbf3e2caad6a2ea239861a731fcca54f6a  target/lykn/dist/plugin-fixture/README.md
+c8ad9a66b480239d4b6b8a538d7784d19606da50b94404f5713387fd1d059094  target/lykn/dist/plugin-fixture/cli.d.ts
+c02dad1e86c4a7ed7b01110135664307a97e2f52d3954ceff47a8730dfbb29a3  target/lykn/dist/plugin-fixture/cli.js
+cb43da2dba66256f541cc51f718994d1adf0a0f1d31e861b69988ab09c357c92  target/lykn/dist/plugin-fixture/deno.json
+536c18bec0e37b41fb4989815fb4381c16c2e4e35d373fafcff890c654c26025  target/lykn/dist/plugin-fixture/helper.d.ts
+38b0f5e54c808b0d31c7e8c1f7a2232d3bc98ce802044e1a60fd19d8959add23  target/lykn/dist/plugin-fixture/helper.js
+8e6f2929cc80238bdac7736199c1024da70d0d5e0d6163cfbeedf9659c52ac61  target/lykn/dist/plugin-fixture/lykn-plugin.json
+755e65991e775b4ff78314c7a977e792a19ee53f4d412c90c6a798825443171d  target/lykn/dist/plugin-fixture/mod.d.ts
+5b8bface3534dc5adeff282b4771d45a206a79ac621f97db988509f8b5139751  target/lykn/dist/plugin-fixture/mod.js
+46d80a173a89f2a8560709f1bb89a9f55c9e1b9da90a5f7a20d5c3a6fcfa2253  target/lykn/dist/plugin-fixture/package.json
+8238cec92f325b94d3303f87998b85c1c7c3e6d4216e5db7a6ffb1e36a862bab  target/lykn/dist/plugin-fixture/templates/greeting.txt
