@@ -1,6 +1,6 @@
 # Slice01 — invoke an explicitly registered executable command
 
-Status: authorized and issued to CC for implementation, 2026-12-08.
+Status: implemented and returned to CDC for independent review, 2026-12-08.
 Parent: [Arc01](../arc-plan.md), [project](../../project-plan.md).
 Current assignment: [cc-prompt.md](cc-prompt.md), initial implementation pass.
 Acceptance: [ledger](ledger.md). Contract:
@@ -226,4 +226,4 @@ slice. The explicit whole-arc request now authorizes direct routine dispatch.
 
 | Date | Assignment | Predecessor | Reason | State |
 |---|---|---|---|---|
-| 2026-12-08 | `cc-prompt.md` | none | First usable executable-command increment; amended before first issue for explicit Autonomous Mode | Issued; CC implementation active; corrections used 0/5 |
+| 2026-12-08 | `cc-prompt.md` | none | First usable executable-command increment; amended before first issue for explicit Autonomous Mode | Returned to CDC for independent review; corrections used 0/5 |
