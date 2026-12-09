@@ -336,7 +336,6 @@ fn prepare_selected_with(
     }
 
     let mut generations = BTreeMap::<(String, String), GenerationWork>::new();
-    let mut published_generation = false;
     let mut work = Vec::new();
     for (alias, group) in groups {
         let previous = lock.packages.get(&alias).cloned();
@@ -395,12 +394,6 @@ fn prepare_selected_with(
                 },
             );
         }
-        let prepared = generations.get_mut(&generation_key).unwrap();
-        if prepared.staging.is_some() {
-            validate_prepare_snapshot(root, &project_path, &source_snapshot, &previous_lock_bytes)?;
-            publish_generation(prepared)?;
-            published_generation = true;
-        }
         let prepared = generations.get(&generation_key).unwrap();
         if record_integrity
             .as_deref()
@@ -445,17 +438,8 @@ fn prepare_selected_with(
     }
 
     if frozen {
-        if fs::read(&project_path).ok().as_deref() != Some(source_snapshot.as_slice()) {
-            return Err(
-                "consumer project.json changed during preparation; the tool lock was not modified"
-                    .to_owned(),
-            );
-        }
-        if fs::read(root.join(package_store::TOOL_LOCK)).ok() != previous_lock_bytes {
-            return Err(
-                "consumer plugin lock changed during preparation; no lock was committed".to_owned(),
-            );
-        }
+        validate_prepare_snapshot(root, &project_path, &source_snapshot, &previous_lock_bytes)?;
+        publish_generations(&mut generations)?;
         drop(guard);
         return Ok(());
     }
@@ -467,15 +451,25 @@ fn prepare_selected_with(
     let has_staged_generation = generations
         .values()
         .any(|generation| generation.staging.is_some());
-    if !lock_changed && !has_staged_generation && !published_generation {
+    if !lock_changed && !has_staged_generation {
         validate_prepare_snapshot(root, &project_path, &source_snapshot, &previous_lock_bytes)?;
         return Ok(());
     }
     validate_prepare_snapshot(root, &project_path, &source_snapshot, &previous_lock_bytes)?;
+    publish_generations(&mut generations)?;
     if lock_changed {
         package_store::write_lock_atomic(root, &lock)?;
     }
     drop(guard);
+    Ok(())
+}
+
+fn publish_generations(
+    generations: &mut BTreeMap<(String, String), GenerationWork>,
+) -> Result<(), String> {
+    for generation in generations.values_mut() {
+        publish_generation(generation)?;
+    }
     Ok(())
 }
 
@@ -1475,6 +1469,9 @@ mod tests {
         for (path, bytes) in files {
             responses.insert(format!("@scope/tool/1.2.3/{path}"), bytes);
         }
+        let metadata_integrity = package_store::metadata_integrity(
+            responses.get("@scope/tool/1.2.3_meta.json").unwrap(),
+        );
         let registry = FixtureRegistry {
             responses,
             requests: Mutex::new(Vec::new()),
@@ -1495,6 +1492,42 @@ mod tests {
         fs::write(root.join("project.json"), &project_bytes).unwrap();
         let discovery = super::super::discover(root, &BTreeSet::new());
         assert!(!discovery.has_diagnostics());
+
+        let mut invalid_later_alias = project.clone();
+        invalid_later_alias["lykn"]["plugins"]["commands"][0]["provider"]["entrypoint"] =
+            serde_json::json!("./missing");
+        fs::write(
+            root.join("project.json"),
+            serde_json::to_vec(&invalid_later_alias).unwrap(),
+        )
+        .unwrap();
+        let invalid_discovery = super::super::discover(root, &BTreeSet::new());
+        assert!(
+            prepare_selected_with(
+                root,
+                &invalid_discovery,
+                choose(&invalid_discovery, &["fixture-tool", "other-tool"]),
+                false,
+                false,
+                &registry,
+            )
+            .unwrap_err()
+            .contains("does not admit entrypoint")
+        );
+        let unpublished_generation =
+            package_store::cache_path(root, "@scope/tool", "1.2.3", &metadata_integrity);
+        assert!(!unpublished_generation.exists());
+        assert!(
+            fs::read_dir(unpublished_generation.parent().unwrap())
+                .unwrap()
+                .next()
+                .is_none()
+        );
+        assert!(!root.join(package_store::TOOL_LOCK).exists());
+        assert_eq!(registry.requests.lock().unwrap().len(), file_count + 1);
+
+        fs::write(root.join("project.json"), &project_bytes).unwrap();
+        let discovery = super::super::discover(root, &BTreeSet::new());
         prepare_selected_with(
             root,
             &discovery,
@@ -1513,7 +1546,7 @@ mod tests {
         assert!(generation.join("files/cli.js").is_file());
         assert!(generation.join("files/deno.json").is_file());
         let requests_after_prepare = registry.requests.lock().unwrap().len();
-        assert_eq!(requests_after_prepare, file_count + 1);
+        assert_eq!(requests_after_prepare, 2 * (file_count + 1));
         assert_eq!(
             lock.packages.get("other-alias").unwrap().entrypoints,
             ["./cli"]

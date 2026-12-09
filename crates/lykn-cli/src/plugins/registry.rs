@@ -236,14 +236,13 @@ where
         result
     });
     let input_failure = failure_tx;
-    let input_thread = thread::spawn(move || -> std::io::Result<()> {
+    let input_thread = thread::spawn(move || -> Result<(), WorkerFailure> {
         if let Some(mut stdin) = stdin
             && let Err(error) = stdin.write_all(&input).and_then(|_| stdin.flush())
         {
-            let _ = input_failure.send(WorkerFailure::Input(format!(
-                "cannot write Deno stdin: {error}"
-            )));
-            return Err(error);
+            let failure = WorkerFailure::Input(format!("cannot write Deno stdin: {error}"));
+            let _ = input_failure.send(failure.clone());
+            return Err(failure);
         }
         Ok(())
     });
@@ -252,17 +251,9 @@ where
     let status = loop {
         if let Ok(failure) = failure_rx.try_recv() {
             let termination = terminate_and_reap(&mut child);
-            let output_read = join_worker(out_thread);
-            let error_read = join_worker(err_thread);
-            let input_join = input_thread.join();
+            let workers = join_terminal_workers(input_thread, out_thread, err_thread);
             termination.map_err(RegistryError::Infrastructure)?;
-            let _ = output_read;
-            let _ = error_read;
-            if input_join.is_err() {
-                return Err(RegistryError::Infrastructure(
-                    "Deno stdin writer panicked".to_owned(),
-                ));
-            }
+            let _ = workers;
             return Err(failure.into_registry_error());
         }
         match child.try_wait() {
@@ -270,17 +261,9 @@ where
             Ok(None) if Instant::now() < deadline => thread::sleep(Duration::from_millis(20)),
             Ok(None) => {
                 let termination = terminate_and_reap(&mut child);
-                let output_read = join_worker(out_thread);
-                let error_read = join_worker(err_thread);
-                let input_join = input_thread.join();
+                let workers = join_terminal_workers(input_thread, out_thread, err_thread);
                 termination.map_err(RegistryError::Infrastructure)?;
-                output_read.map_err(WorkerFailure::into_registry_error)?;
-                error_read.map_err(WorkerFailure::into_registry_error)?;
-                if input_join.is_err() {
-                    return Err(RegistryError::Infrastructure(
-                        "Deno stdin writer panicked".to_owned(),
-                    ));
-                }
+                workers?;
                 return Err(RegistryError::Operation(format!(
                     "Deno exceeded its {} second deadline",
                     timeout.as_secs()
@@ -288,32 +271,17 @@ where
             }
             Err(error) => {
                 let termination = terminate_and_reap(&mut child);
-                let output_read = join_worker(out_thread);
-                let error_read = join_worker(err_thread);
-                let input_join = input_thread.join();
+                let workers = join_terminal_workers(input_thread, out_thread, err_thread);
                 termination.map_err(RegistryError::Infrastructure)?;
-                output_read.map_err(WorkerFailure::into_registry_error)?;
-                error_read.map_err(WorkerFailure::into_registry_error)?;
-                if input_join.is_err() {
-                    return Err(RegistryError::Infrastructure(
-                        "Deno stdin writer panicked".to_owned(),
-                    ));
-                }
+                workers?;
                 return Err(RegistryError::Infrastructure(format!(
                     "cannot wait for Deno: {error}"
                 )));
             }
         }
     };
-    let write_result = input_thread.join();
-    let output_result = join_worker(out_thread).map_err(WorkerFailure::into_registry_error)?;
-    let (stderr, stderr_truncated) =
-        join_worker(err_thread).map_err(WorkerFailure::into_registry_error)?;
-    if write_result.is_err() {
-        return Err(RegistryError::Infrastructure(
-            "Deno stdin writer panicked".to_owned(),
-        ));
-    }
+    let (output_result, stderr, stderr_truncated) =
+        join_terminal_workers(input_thread, out_thread, err_thread)?;
     Ok((status, output_result, stderr, stderr_truncated))
 }
 
@@ -389,10 +357,28 @@ fn stream_to_writer(
     }
 }
 
-fn join_worker<T>(
-    handle: thread::JoinHandle<Result<T, WorkerFailure>>,
-) -> Result<T, WorkerFailure> {
-    handle.join().map_err(|_| WorkerFailure::Panicked)?
+fn join_terminal_workers<R>(
+    input: thread::JoinHandle<Result<(), WorkerFailure>>,
+    output: thread::JoinHandle<Result<R, WorkerFailure>>,
+    stderr: thread::JoinHandle<Result<(Vec<u8>, bool), WorkerFailure>>,
+) -> Result<(R, Vec<u8>, bool), RegistryError> {
+    let input = input.join();
+    let output = output.join();
+    let stderr = stderr.join();
+
+    let output = output
+        .map_err(|_| WorkerFailure::Panicked)
+        .and_then(|result| result)
+        .map_err(WorkerFailure::into_registry_error)?;
+    let (stderr, stderr_truncated) = stderr
+        .map_err(|_| WorkerFailure::Panicked)
+        .and_then(|result| result)
+        .map_err(WorkerFailure::into_registry_error)?;
+    input
+        .map_err(|_| WorkerFailure::Panicked)
+        .and_then(|result| result)
+        .map_err(WorkerFailure::into_registry_error)?;
+    Ok((output, stderr, stderr_truncated))
 }
 
 fn terminate_and_reap(child: &mut Child) -> Result<(), String> {
@@ -421,6 +407,98 @@ fn diagnostic_text(bytes: &[u8], truncated: bool) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use std::sync::Arc;
+    use std::sync::atomic::{AtomicBool, Ordering};
+
+    #[test]
+    fn terminal_worker_errors_wait_for_every_join_and_preserve_input_errors() {
+        let stderr_joined = Arc::new(AtomicBool::new(false));
+        let input_joined = Arc::new(AtomicBool::new(false));
+        let (release_stderr, wait_stderr) = mpsc::channel();
+        let (output_failed, wait_for_failure) = mpsc::channel();
+
+        let input_done = Arc::clone(&input_joined);
+        let input = thread::spawn(move || {
+            input_done.store(true, Ordering::SeqCst);
+            Ok(())
+        });
+        let output = thread::spawn(move || {
+            output_failed.send(()).unwrap();
+            Err::<(), _>(WorkerFailure::Read(
+                "controlled late stdout read error".to_owned(),
+            ))
+        });
+        let stderr_done = Arc::clone(&stderr_joined);
+        let stderr = thread::spawn(move || {
+            wait_stderr.recv().unwrap();
+            stderr_done.store(true, Ordering::SeqCst);
+            Ok((Vec::new(), false))
+        });
+        let releaser = thread::spawn(move || {
+            wait_for_failure.recv().unwrap();
+            release_stderr.send(()).unwrap();
+        });
+
+        let result = join_terminal_workers(input, output, stderr);
+        releaser.join().unwrap();
+        assert!(
+            matches!(result, Err(RegistryError::Infrastructure(message)) if message.contains("controlled late stdout read error"))
+        );
+        assert!(input_joined.load(Ordering::SeqCst));
+        assert!(stderr_joined.load(Ordering::SeqCst));
+
+        let input = thread::spawn(|| {
+            Err(WorkerFailure::Input(
+                "controlled stdin flush error".to_owned(),
+            ))
+        });
+        let output = thread::spawn(|| Ok(()));
+        let stderr = thread::spawn(|| Ok((Vec::new(), false)));
+        assert!(matches!(
+            join_terminal_workers(input, output, stderr),
+            Err(RegistryError::Infrastructure(message))
+                if message.contains("controlled stdin flush error")
+        ));
+    }
+
+    #[test]
+    fn notified_stdout_read_error_terminates_child_and_joins_workers() {
+        let mut sleeper = Command::new("sleep");
+        sleeper
+            .arg("5")
+            .stdin(Stdio::piped())
+            .stdout(Stdio::piped())
+            .stderr(Stdio::piped());
+        let error = run_child_with(sleeper, Vec::new(), Duration::from_secs(5), |_stdout| {
+            Err::<(), _>(WorkerFailure::Read(
+                "controlled stdout read error".to_owned(),
+            ))
+        })
+        .unwrap_err();
+        assert!(
+            matches!(error, RegistryError::Infrastructure(message) if message.contains("controlled stdout read error"))
+        );
+    }
+
+    #[test]
+    fn normal_exit_does_not_hide_inner_stdin_write_error() {
+        let mut exits_immediately = Command::new("true");
+        exits_immediately
+            .stdin(Stdio::piped())
+            .stdout(Stdio::piped())
+            .stderr(Stdio::piped());
+        let error = run_child(
+            exits_immediately,
+            vec![b'x'; 4 * 1024 * 1024],
+            u64::MAX,
+            Duration::from_secs(2),
+        )
+        .unwrap_err();
+        assert!(matches!(
+            error,
+            RegistryError::Infrastructure(message) if message.contains("cannot write Deno stdin")
+        ));
+    }
 
     #[test]
     fn host_tool_output_is_bounded_and_deadline_reaps_child() {
