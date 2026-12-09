@@ -733,6 +733,9 @@ lifecycle boundary, see [`examples/plugins/README.md`](../../examples/plugins/RE
 For authoring a compiled provider package with a static descriptor and declared
 assets, see ID-04h in `docs/guides/15-lykn-cli.md` and the
 [`package-provider` example](../../examples/plugins/package-provider/README.md).
+For registering a pinned published provider command, preparing its verified
+package cache and applying explicit consumer-owned runtime grants, see ID-04i
+and the [`package-consumer` example](../../examples/plugins/package-consumer/README.md).
 
 ### Build from source
 

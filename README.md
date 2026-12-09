@@ -291,7 +291,8 @@ arbitrary descendants.
 For the separate provider-author workflow—compiled exports, declared package
 assets and a local JSR dry-run—see the
 [publishable package provider example](examples/plugins/package-provider/README.md).
-It does not describe package-backed command installation or invocation.
+For the consumer-side pinned package preparation and command invocation
+workflow, see the [package consumer example](examples/plugins/package-consumer/README.md).
 
 Build from source:
 

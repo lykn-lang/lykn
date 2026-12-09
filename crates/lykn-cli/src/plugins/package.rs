@@ -1,0 +1,1448 @@
+//! Native package-provider registration, preparation and launch.
+
+#[path = "package_store.rs"]
+mod package_store;
+#[path = "registry.rs"]
+mod registry;
+
+use super::{PluginCommand, PluginError};
+use package_store::{PackageRecord, RegistryMetadata};
+use serde_json::Value;
+use std::collections::{BTreeMap, BTreeSet};
+use std::ffi::{OsStr, OsString};
+use std::fs;
+use std::path::{Path, PathBuf};
+use std::process::{Command, ExitStatus};
+use std::sync::atomic::{AtomicU64, Ordering};
+use std::time::Duration;
+
+#[derive(Debug, Clone)]
+pub(super) struct PackageProvider {
+    dependency: String,
+    package: String,
+    version: String,
+    specifier: String,
+    entrypoint: String,
+    runtime_args: Vec<OsString>,
+}
+
+pub(super) fn parse_provider(
+    provider: &serde_json::Map<String, Value>,
+    root_imports: Option<&Value>,
+) -> Result<PackageProvider, String> {
+    if let Some(key) = provider.keys().find(|key| {
+        !matches!(
+            key.as_str(),
+            "kind" | "dependency" | "entrypoint" | "runtimeArgs"
+        )
+    }) {
+        return Err(format!("unknown provider field {key:?}"));
+    }
+    let dependency = provider
+        .get("dependency")
+        .and_then(Value::as_str)
+        .filter(|value| !value.is_empty())
+        .ok_or_else(|| "dependency must be a non-empty project.json imports key".to_owned())?;
+    let specifier = root_imports
+        .and_then(Value::as_object)
+        .and_then(|imports| imports.get(dependency))
+        .and_then(Value::as_str)
+        .ok_or_else(|| {
+            format!("dependency {dependency:?} must select a root project.json imports string")
+        })?;
+    let (package, version) = parse_pin(specifier).ok_or_else(|| {
+        format!("dependency {dependency:?} must be one exact root JSR package pin")
+    })?;
+    let entrypoint = provider
+        .get("entrypoint")
+        .and_then(Value::as_str)
+        .ok_or_else(|| "entrypoint must be a public export key".to_owned())?;
+    if !lykn_cli::dist::clean_export_key(entrypoint) {
+        return Err("entrypoint must be `.` or a clean `./...` public export key".to_owned());
+    }
+    let runtime_args = match provider.get("runtimeArgs") {
+        None => Vec::new(),
+        Some(Value::Array(values)) => values
+            .iter()
+            .map(|value| value.as_str().map(str::to_owned))
+            .collect::<Option<Vec<_>>>()
+            .ok_or_else(|| "runtimeArgs must contain only strings".to_owned())?,
+        Some(_) => return Err("runtimeArgs must be an array of strings".to_owned()),
+    };
+    let normalized = super::normalized_runtime_args(&runtime_args)?;
+    if normalized
+        .iter()
+        .any(|arg| arg == OsStr::new("--frozen=false"))
+    {
+        return Err(
+            "runtimeArgs may not weaken frozen package resolution with --frozen=false".to_owned(),
+        );
+    }
+    let normalized = normalized
+        .into_iter()
+        .filter(|arg| arg != OsStr::new("--frozen=true") && arg != OsStr::new("--cached-only"))
+        .collect();
+    Ok(PackageProvider {
+        dependency: dependency.to_owned(),
+        package,
+        version,
+        specifier: specifier.to_owned(),
+        entrypoint: entrypoint.to_owned(),
+        runtime_args: normalized,
+    })
+}
+
+fn parse_pin(specifier: &str) -> Option<(String, String)> {
+    let body = specifier.strip_prefix("jsr:")?;
+    let (package, version) = body.rsplit_once('@')?;
+    if !lykn_cli::dist::valid_scoped_package_name(package)
+        || !lykn_cli::dist::valid_semver(version)
+        || version.is_empty()
+    {
+        return None;
+    }
+    Some((package.to_owned(), version.to_owned()))
+}
+
+pub(super) fn prepare(
+    discovery: &super::Discovery,
+    names: &[String],
+    frozen: bool,
+    offline: bool,
+) -> i32 {
+    let Some(root) = discovery.root.as_deref() else {
+        eprintln!("error: plugin preparation requires a project.json workspace");
+        return 2;
+    };
+    if names.is_empty() && discovery.has_diagnostics() {
+        discovery.print_diagnostics();
+        eprintln!("error: select valid package plugin names explicitly to prepare them");
+        return 2;
+    }
+    let mut selected = BTreeMap::<String, (&PluginCommand, &PackageProvider)>::new();
+    if names.is_empty() {
+        for plugin in discovery.commands.values() {
+            if let super::Provider::Package(package) = &plugin.provider {
+                selected.insert(plugin.name.0.clone(), (plugin, package));
+            }
+        }
+    } else {
+        for name in names {
+            let Some(plugin) = discovery.get(name) else {
+                eprintln!("error: unknown or disabled plugin command {name:?}");
+                return 2;
+            };
+            let super::Provider::Package(package) = &plugin.provider else {
+                eprintln!("error: plugin command {name:?} is not a package provider");
+                return 2;
+            };
+            selected.insert(plugin.name.0.clone(), (plugin, package));
+        }
+    }
+    if selected.is_empty() {
+        eprintln!("error: no package plugin commands are registered");
+        return 2;
+    }
+    match prepare_selected(root, discovery, selected, frozen, offline) {
+        Ok(()) => 0,
+        Err(error) => {
+            eprintln!("error: {}", registry::strip_error_kind(&error));
+            if registry::is_infrastructure_message(&error) {
+                1
+            } else {
+                2
+            }
+        }
+    }
+}
+
+pub(super) fn launch(
+    plugin: &PluginCommand,
+    provider: &PackageProvider,
+    consumer_root: &Path,
+    invocation_cwd: &Path,
+    lykn_executable: &str,
+    context: String,
+    tail: &[OsString],
+) -> Result<ExitStatus, PluginError> {
+    launch_prepared(
+        plugin,
+        provider,
+        consumer_root,
+        invocation_cwd,
+        lykn_executable,
+        context,
+        tail,
+    )
+}
+
+#[derive(Debug)]
+struct PackageGroup {
+    package: String,
+    version: String,
+    specifier: String,
+    entrypoints: BTreeSet<String>,
+}
+
+trait RegistrySource {
+    fn fetch(&self, path: &[&str], max_bytes: u64, deno_dir: &Path) -> Result<Vec<u8>, String>;
+}
+
+struct PublicRegistry;
+
+impl RegistrySource for PublicRegistry {
+    fn fetch(&self, path: &[&str], max_bytes: u64, deno_dir: &Path) -> Result<Vec<u8>, String> {
+        registry::fetch(path, max_bytes, deno_dir).map_err(registry::error_message)
+    }
+}
+
+struct StagingPath(PathBuf);
+
+impl Drop for StagingPath {
+    fn drop(&mut self) {
+        let _ = fs::remove_dir_all(&self.0);
+    }
+}
+
+struct PrepareGuard(PathBuf);
+
+impl PrepareGuard {
+    fn acquire(root: &Path) -> Result<Self, String> {
+        let directory = root.join("target/lykn/plugins");
+        package_store::ensure_owned_dir(root, &directory)?;
+        let path = directory.join("prepare.guard");
+        match fs::OpenOptions::new()
+            .write(true)
+            .create_new(true)
+            .open(&path)
+        {
+            Ok(_) => Ok(Self(path)),
+            Err(error) if error.kind() == std::io::ErrorKind::AlreadyExists => {
+                Err("another lykn plugin preparation is active".to_owned())
+            }
+            Err(error) => Err(format!(
+                "cannot acquire preparation guard {}: {error}",
+                path.display()
+            )),
+        }
+    }
+}
+
+impl Drop for PrepareGuard {
+    fn drop(&mut self) {
+        let _ = fs::remove_file(&self.0);
+    }
+}
+
+fn prepare_selected(
+    root: &Path,
+    discovery: &super::Discovery,
+    selected: BTreeMap<String, (&PluginCommand, &PackageProvider)>,
+    frozen: bool,
+    offline: bool,
+) -> Result<(), String> {
+    prepare_selected_with(root, discovery, selected, frozen, offline, &PublicRegistry)
+}
+
+fn prepare_selected_with(
+    root: &Path,
+    discovery: &super::Discovery,
+    selected: BTreeMap<String, (&PluginCommand, &PackageProvider)>,
+    frozen: bool,
+    offline: bool,
+    registry_source: &dyn RegistrySource,
+) -> Result<(), String> {
+    let guard = PrepareGuard::acquire(root)?;
+    package_store::ensure_owned_dir(root, &package_deno_dir(root))?;
+    let project_path = root.join("project.json");
+    let source_snapshot = fs::read(&project_path)
+        .map_err(|error| format!("cannot read {}: {error}", project_path.display()))?;
+    if discovery.project_source.as_deref() != Some(source_snapshot.as_slice()) {
+        return Err(
+            "consumer project.json changed during plugin discovery; retry prepare".to_owned(),
+        );
+    }
+    let (mut lock, previous_lock_bytes) = package_store::load_lock(root)?;
+    let mut groups = BTreeMap::<String, PackageGroup>::new();
+    for (_, (_, provider)) in &selected {
+        let group = groups
+            .entry(provider.dependency.clone())
+            .or_insert_with(|| PackageGroup {
+                package: provider.package.clone(),
+                version: provider.version.clone(),
+                specifier: provider.specifier.clone(),
+                entrypoints: BTreeSet::new(),
+            });
+        if group.package != provider.package || group.version != provider.version {
+            return Err(format!(
+                "dependency alias {:?} selects conflicting package pins",
+                provider.dependency
+            ));
+        }
+        group.entrypoints.insert(provider.entrypoint.clone());
+    }
+
+    let mut work = Vec::new();
+    for (alias, group) in groups {
+        let previous = lock.packages.get(&alias).cloned();
+        let same_pin = previous
+            .as_ref()
+            .is_some_and(|record| record.specifier == group.specifier);
+        if frozen {
+            let record = previous.as_ref().ok_or_else(|| {
+                format!(
+                    "package alias {alias:?} is not prepared; run `lykn plugin prepare {}`",
+                    selected
+                        .values()
+                        .find(|(_, p)| p.dependency == alias)
+                        .map(|(c, _)| c.name.0.as_str())
+                        .unwrap_or("")
+                )
+            })?;
+            if record.specifier != group.specifier {
+                return Err(format!(
+                    "package alias {alias:?} pin changed; run `lykn plugin prepare`"
+                ));
+            }
+            if !group
+                .entrypoints
+                .iter()
+                .all(|key| record.entrypoints.binary_search(key).is_ok())
+            {
+                return Err(format!(
+                    "package alias {alias:?} entrypoint is not prepared; run `lykn plugin prepare`"
+                ));
+            }
+        }
+        let mut entrypoints = group.entrypoints.clone();
+        if !frozen && same_pin {
+            entrypoints.extend(previous.as_ref().unwrap().entrypoints.iter().cloned());
+        }
+        let record_integrity = same_pin.then(|| previous.as_ref().unwrap().integrity.clone());
+        let (generation, final_path, metadata, integrity, staging) = prepare_generation(
+            root,
+            &group.package,
+            &group.version,
+            record_integrity.as_deref(),
+            offline,
+            registry_source,
+        )?;
+        for entrypoint in &entrypoints {
+            package_store::validate_descriptor(
+                &generation.join("files"),
+                &group.package,
+                &group.version,
+                entrypoint,
+                &metadata.exports,
+            )?;
+        }
+        let deno_lock = prepare_graph(
+            root,
+            &generation.join("files"),
+            &metadata,
+            &entrypoints,
+            same_pin.then(|| previous.as_ref().unwrap().deno_lock.clone()),
+            frozen,
+            offline,
+            &alias,
+        )?;
+        let mut sorted_entrypoints = entrypoints.into_iter().collect::<Vec<_>>();
+        sorted_entrypoints.sort();
+        let record = PackageRecord {
+            specifier: group.specifier,
+            integrity,
+            entrypoints: sorted_entrypoints,
+            deno_lock,
+        };
+        package_store::validate_lock_record(&alias, &record)?;
+        work.push((alias, record, final_path, staging));
+    }
+
+    if frozen {
+        if fs::read(&project_path).ok().as_deref() != Some(source_snapshot.as_slice()) {
+            return Err(
+                "consumer project.json changed during preparation; no cache was published"
+                    .to_owned(),
+            );
+        }
+        if fs::read(root.join(package_store::TOOL_LOCK)).ok() != previous_lock_bytes {
+            return Err(
+                "consumer plugin lock changed during preparation; no cache was published"
+                    .to_owned(),
+            );
+        }
+        for (_, _, final_path, staging) in &work {
+            if let Some(staging) = staging {
+                if final_path.exists() {
+                    return Err(format!(
+                        "prepared cache generation appeared during preparation: {}",
+                        final_path.display()
+                    ));
+                }
+                fs::rename(&staging.0, final_path).map_err(|error| {
+                    format!(
+                        "cannot publish prepared generation {}: {error}",
+                        final_path.display()
+                    )
+                })?;
+            }
+        }
+        drop(guard);
+        return Ok(());
+    }
+    let mut lock_changed = false;
+    for (alias, record, _, _) in &work {
+        lock_changed |= lock.packages.get(alias) != Some(record);
+        lock.packages.insert(alias.clone(), record.clone());
+    }
+    let has_staged_generation = work.iter().any(|(_, _, _, staging)| staging.is_some());
+    if !lock_changed && !has_staged_generation {
+        return Ok(());
+    }
+    if fs::read(&project_path).ok().as_deref() != Some(source_snapshot.as_slice()) {
+        return Err(
+            "consumer project.json changed during preparation; no lock was committed".to_owned(),
+        );
+    }
+    let current_lock = fs::read(root.join(package_store::TOOL_LOCK)).ok();
+    if current_lock != previous_lock_bytes {
+        return Err(
+            "consumer plugin lock changed during preparation; no lock was committed".to_owned(),
+        );
+    }
+    for (_, _, final_path, staging) in &work {
+        if let Some(staging) = staging {
+            if final_path.exists() {
+                return Err(format!(
+                    "prepared cache generation appeared during preparation: {}",
+                    final_path.display()
+                ));
+            }
+            fs::rename(&staging.0, final_path).map_err(|error| {
+                format!(
+                    "cannot publish prepared generation {}: {error}",
+                    final_path.display()
+                )
+            })?;
+        }
+    }
+    if lock_changed {
+        package_store::write_lock_atomic(root, &lock)?;
+    }
+    drop(guard);
+    Ok(())
+}
+
+fn prepare_generation(
+    root: &Path,
+    package: &str,
+    version: &str,
+    expected_integrity: Option<&str>,
+    offline: bool,
+    registry_source: &dyn RegistrySource,
+) -> Result<
+    (
+        PathBuf,
+        PathBuf,
+        RegistryMetadata,
+        String,
+        Option<StagingPath>,
+    ),
+    String,
+> {
+    let target = root.join("target/lykn/plugins/packages");
+    package_store::ensure_owned_dir(root, &target)?;
+    let metadata_version = format!("{version}_meta.json");
+    let metadata_path = [
+        package.split('/').next().unwrap_or(""),
+        package.split('/').nth(1).unwrap_or(""),
+        metadata_version.as_str(),
+    ];
+    let raw = if let Some(integrity) = expected_integrity {
+        let old = package_store::cache_path(root, package, version, integrity);
+        let parent = old
+            .parent()
+            .ok_or_else(|| "invalid package cache generation path".to_owned())?;
+        package_store::ensure_owned_dir(root, parent)?;
+        match fs::symlink_metadata(&old) {
+            Ok(metadata) if metadata.file_type().is_symlink() || !metadata.is_dir() => {
+                return Err(format!(
+                    "package cache generation {} is not an owned directory",
+                    old.display()
+                ));
+            }
+            Ok(_) => {}
+            Err(error) if error.kind() == std::io::ErrorKind::NotFound => {}
+            Err(error) => {
+                return Err(format!(
+                    "cannot inspect package cache {}: {error}",
+                    old.display()
+                ));
+            }
+        }
+        if old.join(package_store::METADATA_FILE).exists() {
+            let raw = package_store::read_regular_file(&old.join(package_store::METADATA_FILE))?;
+            if package_store::metadata_integrity(&raw) != integrity {
+                return Err(format!(
+                    "cached registry metadata integrity is corrupt at {}",
+                    old.display()
+                ));
+            }
+            Some((raw, old))
+        } else if offline {
+            return Err(format!(
+                "cached package {package}@{version} is missing; run `lykn plugin prepare`"
+            ));
+        } else {
+            let raw = registry_source
+                .fetch(
+                    &metadata_path,
+                    package_store::MAX_METADATA_BYTES,
+                    &package_deno_dir(root),
+                )
+                .map_err(|error| {
+                    error_context(format!("registry metadata for {package}@{version}"), error)
+                })?;
+            if package_store::metadata_integrity(&raw) != integrity {
+                return Err(format!(
+                    "registry metadata for {package}@{version} no longer matches the committed integrity"
+                ));
+            }
+            Some((raw, PathBuf::new()))
+        }
+    } else if offline {
+        return Err(format!(
+            "package {package}@{version} has no prepared integrity; run `lykn plugin prepare`"
+        ));
+    } else {
+        if let Some(cached) = find_cached_generation(root, package, version)? {
+            return Ok(cached);
+        }
+        Some((
+            registry_source
+                .fetch(
+                    &metadata_path,
+                    package_store::MAX_METADATA_BYTES,
+                    &package_deno_dir(root),
+                )
+                .map_err(|error| {
+                    error_context(format!("registry metadata for {package}@{version}"), error)
+                })?,
+            PathBuf::new(),
+        ))
+    };
+    if let Some((raw, cached_root)) = raw {
+        let integrity = package_store::metadata_integrity(&raw);
+        let metadata = package_store::parse_metadata(&raw)?;
+        if !cached_root.as_os_str().is_empty() {
+            package_store::verify_inventory(&cached_root, &metadata)?;
+            return Ok((cached_root.clone(), cached_root, metadata, integrity, None));
+        }
+        return build_generation(
+            root,
+            package,
+            version,
+            raw,
+            metadata,
+            integrity,
+            registry_source,
+        );
+    }
+    let raw = registry_source
+        .fetch(
+            &metadata_path,
+            package_store::MAX_METADATA_BYTES,
+            &package_deno_dir(root),
+        )
+        .map_err(|error| {
+            error_context(format!("registry metadata for {package}@{version}"), error)
+        })?;
+    let integrity = package_store::metadata_integrity(&raw);
+    if expected_integrity.is_some_and(|expected| expected != integrity) {
+        return Err(format!(
+            "registry metadata for {package}@{version} failed locked integrity"
+        ));
+    }
+    let metadata = package_store::parse_metadata(&raw)?;
+    build_generation(
+        root,
+        package,
+        version,
+        raw,
+        metadata,
+        integrity,
+        registry_source,
+    )
+}
+
+fn find_cached_generation(
+    root: &Path,
+    package: &str,
+    version: &str,
+) -> Result<
+    Option<(
+        PathBuf,
+        PathBuf,
+        RegistryMetadata,
+        String,
+        Option<StagingPath>,
+    )>,
+    String,
+> {
+    let marker = format!("sha256-{}", "0".repeat(64));
+    let version_dir = package_store::cache_path(root, package, version, &marker)
+        .parent()
+        .ok_or_else(|| "invalid package cache version path".to_owned())?
+        .to_path_buf();
+    package_store::ensure_owned_dir(root, &version_dir)?;
+    let mut found = None;
+    for entry in fs::read_dir(&version_dir).map_err(|error| {
+        format!(
+            "cannot read package cache {}: {error}",
+            version_dir.display()
+        )
+    })? {
+        let entry =
+            entry.map_err(|error| format!("cannot inspect package cache entry: {error}"))?;
+        let path = entry.path();
+        let metadata = fs::symlink_metadata(&path)
+            .map_err(|error| format!("cannot inspect {}: {error}", path.display()))?;
+        if metadata.file_type().is_symlink() {
+            return Err(format!("package cache contains symlink {}", path.display()));
+        }
+        if !metadata.is_dir() || entry.file_name().to_string_lossy().starts_with(".staging-") {
+            continue;
+        }
+        let name = entry.file_name().to_string_lossy().into_owned();
+        if name.len() != 64
+            || !name
+                .bytes()
+                .all(|byte| byte.is_ascii_digit() || (b'a'..=b'f').contains(&byte))
+        {
+            return Err(format!(
+                "package cache has an invalid generation name {}",
+                path.display()
+            ));
+        }
+        let raw = package_store::read_regular_file(&path.join(package_store::METADATA_FILE))?;
+        let integrity = package_store::metadata_integrity(&raw);
+        if integrity.strip_prefix("sha256-") != Some(name.as_str()) {
+            return Err(format!(
+                "package cache generation metadata does not match {}",
+                path.display()
+            ));
+        }
+        let package_metadata = package_store::parse_metadata(&raw)?;
+        package_store::verify_inventory(&path, &package_metadata)?;
+        if found.is_some() {
+            return Err(format!(
+                "multiple package cache generations exist for {package}@{version}"
+            ));
+        }
+        found = Some((path.clone(), path, package_metadata, integrity, None));
+    }
+    Ok(found)
+}
+
+fn build_generation(
+    root: &Path,
+    package: &str,
+    version: &str,
+    raw: Vec<u8>,
+    metadata: RegistryMetadata,
+    integrity: String,
+    registry_source: &dyn RegistrySource,
+) -> Result<
+    (
+        PathBuf,
+        PathBuf,
+        RegistryMetadata,
+        String,
+        Option<StagingPath>,
+    ),
+    String,
+> {
+    static NEXT: AtomicU64 = AtomicU64::new(0);
+    let final_path = package_store::cache_path(root, package, version, &integrity);
+    if final_path.exists() {
+        return Err(format!(
+            "prepared package generation exists without matching metadata: {}",
+            final_path.display()
+        ));
+    }
+    let parent = final_path
+        .parent()
+        .ok_or_else(|| "invalid package cache path".to_owned())?;
+    package_store::ensure_owned_dir(root, parent)?;
+    let staging = parent.join(format!(
+        ".staging-{}-{}",
+        std::process::id(),
+        NEXT.fetch_add(1, Ordering::Relaxed)
+    ));
+    fs::create_dir(&staging)
+        .map_err(|error| format!("cannot create {}: {error}", staging.display()))?;
+    let staging = StagingPath(staging);
+    let mut contents = BTreeMap::new();
+    for (key, file) in &metadata.files {
+        let mut segments = package.split('/').map(str::to_owned).collect::<Vec<_>>();
+        segments.push(version.to_owned());
+        segments.extend(
+            file.relative
+                .components()
+                .map(|part| part.as_os_str().to_string_lossy().into_owned()),
+        );
+        let refs = segments.iter().map(String::as_str).collect::<Vec<_>>();
+        let cap = file
+            .size
+            .checked_add(1)
+            .ok_or_else(|| format!("package file {key:?} size is too large"))?;
+        contents.insert(
+            key.clone(),
+            registry_source
+                .fetch(&refs, cap, &package_deno_dir(root))
+                .map_err(|error| {
+                    error_context(format!("package file {package}@{version}/{key}"), error)
+                })?,
+        );
+    }
+    package_store::materialize_verified(&staging.0, &raw, &metadata, &contents)?;
+    let staged_path = staging.0.clone();
+    Ok((staged_path, final_path, metadata, integrity, Some(staging)))
+}
+
+fn package_deno_dir(root: &Path) -> PathBuf {
+    root.join("target/lykn/plugins/deno-cache")
+}
+
+fn prepare_graph(
+    root: &Path,
+    files_root: &Path,
+    metadata: &RegistryMetadata,
+    entrypoints: &BTreeSet<String>,
+    prior_lock: Option<Option<Value>>,
+    frozen: bool,
+    offline: bool,
+    alias: &str,
+) -> Result<Option<Value>, String> {
+    static NEXT: AtomicU64 = AtomicU64::new(0);
+    let imports = package_store::published_imports(files_root)?;
+    let descriptor = package_store::read_descriptor(files_root)?;
+    let runtime_root = root.join("target/lykn/plugins/runtime-inputs");
+    package_store::ensure_owned_dir(root, &runtime_root)?;
+    let alias_hash = package_store::sha_integrity(alias.as_bytes())
+        .trim_start_matches("sha256-")
+        .to_owned();
+    let work = runtime_root.join(format!(
+        "{}-{}-{}",
+        std::process::id(),
+        NEXT.fetch_add(1, Ordering::Relaxed),
+        &alias_hash[..12]
+    ));
+    fs::create_dir(&work).map_err(|error| format!("cannot create {}: {error}", work.display()))?;
+    let result = (|| {
+        let import_map = work.join("imports.json");
+        fs::write(
+            &import_map,
+            serde_json::to_vec(&serde_json::json!({"imports": imports}))
+                .map_err(|error| error.to_string())?,
+        )
+        .map_err(|error| format!("cannot write {}: {error}", import_map.display()))?;
+        let lock_path = work.join("deno.lock");
+        if let Some(Some(lock)) = &prior_lock {
+            fs::write(
+                &lock_path,
+                serde_json::to_vec_pretty(lock).map_err(|error| error.to_string())?,
+            )
+            .map_err(|error| format!("cannot write {}: {error}", lock_path.display()))?;
+        }
+        let mut args = vec![
+            "install".to_owned(),
+            "--entrypoint".to_owned(),
+            "--no-config".to_owned(),
+            "--no-prompt".to_owned(),
+            "--node-modules-dir=none".to_owned(),
+            format!("--lock={}", lock_path.display()),
+            format!("--import-map={}", import_map.display()),
+        ];
+        if frozen || offline {
+            args.push("--frozen-lockfile".to_owned());
+            if offline {
+                args.push("--cached-only".to_owned());
+            }
+        } else {
+            args.push("--frozen=false".to_owned());
+        }
+        for entrypoint in entrypoints {
+            let target = descriptor
+                .entrypoints
+                .get(entrypoint)
+                .ok_or_else(|| format!("descriptor lost selected entrypoint {entrypoint:?}"))?;
+            let relative = target
+                .strip_prefix("./")
+                .ok_or_else(|| format!("unsafe selected export target {target:?}"))?;
+            let path = files_root.join(relative);
+            if !metadata.files.contains_key(relative) {
+                return Err(format!(
+                    "selected export target {relative:?} is absent from the verified manifest"
+                ));
+            }
+            args.push(path.to_string_lossy().into_owned());
+        }
+        let deno_dir = root.join("target/lykn/plugins/deno-cache");
+        fs::create_dir_all(&deno_dir)
+            .map_err(|error| format!("cannot create {}: {error}", deno_dir.display()))?;
+        let output = registry::run_deno(
+            &args,
+            &deno_dir,
+            if offline {
+                Duration::from_secs(30)
+            } else {
+                Duration::from_secs(300)
+            },
+        )
+        .map_err(|error| {
+            error_context(
+                format!("dependency {alias:?} graph preparation"),
+                registry::error_message(error),
+            )
+        })?;
+        if !output.status.success() {
+            let detail = String::from_utf8_lossy(&output.stderr);
+            let truncated = if output.stderr_truncated {
+                " [diagnostic truncated]"
+            } else {
+                ""
+            };
+            return Err(format!(
+                "dependency {alias:?} entrypoint graph preparation failed ({}): {detail}{truncated}",
+                output.status
+            ));
+        }
+        let produced = match fs::read(&lock_path) {
+            Ok(bytes) => {
+                let lock: Value = serde_json::from_slice(&bytes)
+                    .map_err(|error| format!("Deno produced an invalid lock: {error}"))?;
+                if !lock.is_object() {
+                    return Err("Deno produced a non-object lock".to_owned());
+                }
+                Some(lock)
+            }
+            Err(error) if error.kind() == std::io::ErrorKind::NotFound => None,
+            Err(error) => return Err(format!("cannot read Deno lock: {error}")),
+        };
+        if (frozen || offline) && produced != prior_lock.flatten() {
+            return Err("frozen entrypoint preflight changed or failed to reproduce the committed Deno lock".to_owned());
+        }
+        Ok(produced)
+    })();
+    let _ = fs::remove_dir_all(&work);
+    result
+}
+
+fn launch_prepared(
+    plugin: &PluginCommand,
+    provider: &PackageProvider,
+    consumer_root: &Path,
+    invocation_cwd: &Path,
+    lykn_executable: &str,
+    context: String,
+    tail: &[OsString],
+) -> Result<ExitStatus, PluginError> {
+    let root = consumer_root
+        .canonicalize()
+        .map_err(|error| PluginError::Configuration {
+            command: plugin.name.0.clone(),
+            path: consumer_root.to_path_buf(),
+            message: format!("cannot resolve consumer root: {error}"),
+        })?;
+    let config_path = root.join("project.json");
+    let source = fs::read(&config_path).map_err(|error| PluginError::Configuration {
+        command: plugin.name.0.clone(),
+        path: config_path.clone(),
+        message: format!("cannot read consumer project: {error}"),
+    })?;
+    let project: Value =
+        serde_json::from_slice(&source).map_err(|error| PluginError::Configuration {
+            command: plugin.name.0.clone(),
+            path: config_path.clone(),
+            message: format!("cannot parse consumer project: {error}"),
+        })?;
+    let specifier = project
+        .get("imports")
+        .and_then(|value| value.get(&provider.dependency))
+        .and_then(Value::as_str);
+    if specifier != Some(provider.specifier.as_str()) {
+        return Err(package_configuration(
+            plugin,
+            &config_path,
+            "consumer dependency pin changed; run `lykn plugin prepare`",
+        ));
+    }
+    let (lock, _) = package_store::load_lock(&root).map_err(|message| {
+        package_configuration(plugin, root.join(package_store::TOOL_LOCK), message)
+    })?;
+    let record = lock.packages.get(&provider.dependency).ok_or_else(|| {
+        package_configuration(
+            plugin,
+            root.join(package_store::TOOL_LOCK),
+            "package command is not prepared; run `lykn plugin prepare`",
+        )
+    })?;
+    if record.specifier != provider.specifier
+        || record
+            .entrypoints
+            .binary_search(&provider.entrypoint)
+            .is_err()
+    {
+        return Err(package_configuration(
+            plugin,
+            root.join(package_store::TOOL_LOCK),
+            "package pin or entrypoint is not prepared; run `lykn plugin prepare`",
+        ));
+    }
+    let generation = package_store::cache_path(
+        &root,
+        &provider.package,
+        &provider.version,
+        &record.integrity,
+    );
+    package_store::ensure_owned_dir(&root, &generation)
+        .map_err(|message| package_configuration(plugin, &generation, message))?;
+    let raw = package_store::read_regular_file(&generation.join(package_store::METADATA_FILE))
+        .map_err(|_| {
+            package_configuration(
+                plugin,
+                &generation,
+                "prepared package bytes are missing or unsafe; run `lykn plugin prepare`",
+            )
+        })?;
+    if package_store::metadata_integrity(&raw) != record.integrity {
+        return Err(package_configuration(
+            plugin,
+            &generation,
+            "prepared package metadata integrity is corrupt; run `lykn plugin prepare`",
+        ));
+    }
+    let metadata = package_store::parse_metadata(&raw)
+        .map_err(|message| package_configuration(plugin, &generation, message))?;
+    package_store::verify_inventory(&generation, &metadata).map_err(|message| {
+        package_configuration(
+            plugin,
+            &generation,
+            format!("{message}; run `lykn plugin prepare`"),
+        )
+    })?;
+    package_store::validate_descriptor(
+        &generation.join("files"),
+        &provider.package,
+        &provider.version,
+        &provider.entrypoint,
+        &metadata.exports,
+    )
+    .map_err(|message| {
+        package_configuration(
+            plugin,
+            &generation,
+            format!("{message}; run `lykn plugin prepare`"),
+        )
+    })?;
+
+    let lock_inputs = root.join("target/lykn/plugins/runtime-inputs");
+    package_store::ensure_owned_dir(&root, &lock_inputs)
+        .map_err(|message| package_configuration(plugin, &lock_inputs, message))?;
+    static NEXT: AtomicU64 = AtomicU64::new(0);
+    let runtime = lock_inputs.join(format!(
+        "run-{}-{}",
+        std::process::id(),
+        NEXT.fetch_add(1, Ordering::Relaxed)
+    ));
+    fs::create_dir(&runtime)
+        .map_err(|error| package_configuration(plugin, &runtime, error.to_string()))?;
+    let cleanup = RuntimeCleanup(runtime.clone());
+    let runtime_lock_path = runtime.join("runtime-deno.lock");
+    let preflight_lock_path = runtime.join("preflight-deno.lock");
+    let mut args = vec![
+        "install".to_owned(),
+        "--entrypoint".to_owned(),
+        "--no-config".to_owned(),
+        "--no-prompt".to_owned(),
+        "--node-modules-dir=none".to_owned(),
+        "--frozen-lockfile".to_owned(),
+        "--cached-only".to_owned(),
+    ];
+    let mut run_args = vec![
+        "run".to_owned(),
+        "--no-config".to_owned(),
+        "--no-prompt".to_owned(),
+        "--node-modules-dir=none".to_owned(),
+        "--frozen-lockfile".to_owned(),
+        "--cached-only".to_owned(),
+    ];
+    if let Some(lock_value) = &record.deno_lock {
+        let bytes = serde_json::to_vec_pretty(lock_value).map_err(|error| {
+            package_configuration(plugin, &runtime_lock_path, error.to_string())
+        })?;
+        fs::write(&runtime_lock_path, &bytes).map_err(|error| {
+            package_configuration(plugin, &runtime_lock_path, error.to_string())
+        })?;
+        fs::write(&preflight_lock_path, bytes).map_err(|error| {
+            package_configuration(plugin, &preflight_lock_path, error.to_string())
+        })?;
+    }
+    args.push(format!("--lock={}", preflight_lock_path.display()));
+    run_args.push(format!("--lock={}", runtime_lock_path.display()));
+    let import_map = runtime.join("imports.json");
+    let imports = package_store::published_imports(&generation.join("files"))
+        .map_err(|message| package_configuration(plugin, &generation, message))?;
+    fs::write(
+        &import_map,
+        serde_json::to_vec(&serde_json::json!({"imports": imports})).unwrap_or_default(),
+    )
+    .map_err(|error| package_configuration(plugin, &import_map, error.to_string()))?;
+    args.push(format!("--import-map={}", import_map.display()));
+    run_args.push(format!("--import-map={}", import_map.display()));
+    let descriptor = package_store::read_descriptor(&generation.join("files"))
+        .map_err(|message| package_configuration(plugin, &generation, message))?;
+    let target = descriptor
+        .entrypoints
+        .get(&provider.entrypoint)
+        .ok_or_else(|| package_configuration(plugin, &generation, "selected export is missing"))?;
+    let relative = target.strip_prefix("./").ok_or_else(|| {
+        package_configuration(plugin, &generation, "selected export path is invalid")
+    })?;
+    let entrypoint = generation.join("files").join(relative);
+    if !metadata.files.contains_key(relative) {
+        return Err(package_configuration(
+            plugin,
+            &entrypoint,
+            "selected export is absent from the manifest",
+        ));
+    }
+    args.push(entrypoint.to_string_lossy().into_owned());
+    let deno_dir = root.join("target/lykn/plugins/deno-cache");
+    package_store::ensure_owned_dir(&root, &deno_dir)
+        .map_err(|message| package_configuration(plugin, &deno_dir, message))?;
+    let output = registry::run_deno(&args, &deno_dir, Duration::from_secs(30)).map_err(
+        |error| match error {
+            registry::RegistryError::Infrastructure(message) => {
+                PluginError::PackageInfrastructure {
+                    command: plugin.name.0.clone(),
+                    message,
+                }
+            }
+            registry::RegistryError::Operation(message) => package_configuration(
+                plugin,
+                &entrypoint,
+                format!("cannot preflight package command: {message}"),
+            ),
+        },
+    )?;
+    if !output.status.success() {
+        return Err(package_configuration(
+            plugin,
+            &entrypoint,
+            format!(
+                "prepared entrypoint graph is unavailable: {}; run `lykn plugin prepare`",
+                String::from_utf8_lossy(&output.stderr)
+            ),
+        ));
+    }
+    run_args.extend(
+        provider
+            .runtime_args
+            .iter()
+            .map(|arg| arg.to_string_lossy().into_owned()),
+    );
+    run_args.push(entrypoint.to_string_lossy().into_owned());
+    run_args.extend(tail.iter().map(|arg| arg.to_string_lossy().into_owned()));
+    let mut child = Command::new("deno")
+        .args(run_args)
+        .current_dir(invocation_cwd)
+        .env("DENO_DIR", deno_dir)
+        .env("DENO_NO_PACKAGE_JSON", "1")
+        .env("LYKN", lykn_executable)
+        .env("LYKN_PLUGIN_CONTEXT", context)
+        .spawn()
+        .map_err(|source| PluginError::Spawn {
+            command: plugin.name.0.clone(),
+            source,
+        })?;
+    let _ = cleanup;
+    child.wait().map_err(|source| PluginError::Wait {
+        command: plugin.name.0.clone(),
+        source,
+    })
+}
+
+struct RuntimeCleanup(PathBuf);
+
+impl Drop for RuntimeCleanup {
+    fn drop(&mut self) {
+        let _ = fs::remove_dir_all(&self.0);
+    }
+}
+
+fn package_configuration(
+    plugin: &PluginCommand,
+    path: impl Into<PathBuf>,
+    message: impl Into<String>,
+) -> PluginError {
+    PluginError::Configuration {
+        command: plugin.name.0.clone(),
+        path: path.into(),
+        message: message.into(),
+    }
+}
+
+fn error_context(context: String, message: String) -> String {
+    if registry::is_infrastructure_message(&message) {
+        format!(
+            "[host-tool] {context}: {}",
+            registry::strip_error_kind(&message)
+        )
+    } else {
+        format!("{context}: {message}")
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::sync::Mutex;
+
+    #[test]
+    fn exact_pin_parser_rejects_ranges_subpaths_and_non_jsr_roots() {
+        assert_eq!(
+            parse_pin("jsr:@scope/tool@1.2.3"),
+            Some(("@scope/tool".into(), "1.2.3".into()))
+        );
+        for value in [
+            "npm:@scope/tool@1.2.3",
+            "jsr:@scope/tool@^1.2.3",
+            "jsr:@scope/tool@1.2.3/cli",
+            "jsr:@scope/tool@1.2.3@latest",
+            "jsr:tool@1.2.3",
+            "jsr:@scope/tool@01.2.3",
+        ] {
+            assert_eq!(parse_pin(value), None, "accepted {value}");
+        }
+    }
+
+    #[test]
+    fn package_registration_uses_only_root_imports_and_rejects_frozen_false() {
+        let imports = serde_json::json!({"@alias/tool": "jsr:@scope/tool@1.2.3"});
+        let provider =
+            serde_json::from_value::<serde_json::Map<String, Value>>(serde_json::json!({
+                "kind": "package",
+                "dependency": "@alias/tool",
+                "entrypoint": "./cli",
+                "runtimeArgs": ["--frozen=true", "--cached-only"]
+            }))
+            .unwrap();
+        let parsed = parse_provider(&provider, Some(&imports)).unwrap();
+        assert_eq!(parsed.package, "@scope/tool");
+        assert_eq!(parsed.specifier, "jsr:@scope/tool@1.2.3");
+        assert!(parsed.runtime_args.is_empty());
+
+        let repeated_prefix =
+            serde_json::from_value::<serde_json::Map<String, Value>>(serde_json::json!({
+                "kind": "package",
+                "dependency": "@alias/tool",
+                "entrypoint": "././cli"
+            }))
+            .unwrap();
+        assert!(
+            parse_provider(&repeated_prefix, Some(&imports))
+                .unwrap_err()
+                .contains("public export key")
+        );
+
+        let weak = serde_json::from_value::<serde_json::Map<String, Value>>(serde_json::json!({
+            "kind": "package",
+            "dependency": "@alias/tool",
+            "entrypoint": "./cli",
+            "runtimeArgs": ["--frozen=false"]
+        }))
+        .unwrap();
+        assert!(
+            parse_provider(&weak, Some(&imports))
+                .unwrap_err()
+                .contains("frozen package resolution")
+        );
+        assert!(
+            parse_provider(&provider, None)
+                .unwrap_err()
+                .contains("root project.json imports")
+        );
+    }
+
+    struct FixtureRegistry {
+        responses: BTreeMap<String, Vec<u8>>,
+        requests: Mutex<Vec<String>>,
+        mutate_after_request: Option<(usize, PathBuf, Vec<u8>)>,
+    }
+
+    impl RegistrySource for FixtureRegistry {
+        fn fetch(
+            &self,
+            path: &[&str],
+            _max_bytes: u64,
+            _deno_dir: &Path,
+        ) -> Result<Vec<u8>, String> {
+            let key = path.join("/");
+            let count = {
+                let mut requests = self.requests.lock().unwrap();
+                requests.push(key.clone());
+                requests.len()
+            };
+            if let Some((after, path, bytes)) = &self.mutate_after_request
+                && count == *after
+            {
+                fs::write(path, bytes)
+                    .map_err(|error| format!("cannot mutate conflict fixture: {error}"))?;
+            }
+            self.responses
+                .get(&key)
+                .cloned()
+                .ok_or_else(|| format!("fixture has no {key}"))
+        }
+    }
+
+    fn choose<'a>(
+        discovery: &'a super::super::Discovery,
+        names: &[&str],
+    ) -> BTreeMap<String, (&'a PluginCommand, &'a PackageProvider)> {
+        discovery
+            .commands
+            .iter()
+            .filter_map(|(name, plugin)| {
+                if !names.contains(&name.0.as_str()) {
+                    return None;
+                }
+                let super::super::Provider::Package(provider) = &plugin.provider else {
+                    panic!("expected package provider")
+                };
+                Some((name.0.clone(), (plugin, provider)))
+            })
+            .collect()
+    }
+
+    #[test]
+    fn explicit_prepare_commits_verified_generation_then_offline_reuses_it() {
+        let temp = tempfile::tempdir().unwrap();
+        let root = temp.path();
+        let source = r#"(console:log "prepared package")"#;
+        let compiled =
+            crate::compile::compile_source(source, Some(Path::new("cli.lykn")), false, false)
+                .unwrap();
+        let compiled_root = crate::compile::compile_source(
+            r#"(console:log "root package")"#,
+            Some(Path::new("mod.lykn")),
+            false,
+            false,
+        )
+        .unwrap();
+        let deno_json = br#"{"exports":{".":"./mod.js","./cli":"./cli.js"},"imports":{}}"#.to_vec();
+        let descriptor = br#"{"version":1,"package":"@scope/tool","packageVersion":"1.2.3","entrypoints":{".":"./mod.js","./cli":"./cli.js"},"assets":[]}"#.to_vec();
+        let files = BTreeMap::from([
+            ("cli.js".to_owned(), compiled.into_bytes()),
+            ("mod.js".to_owned(), compiled_root.into_bytes()),
+            ("deno.json".to_owned(), deno_json),
+            (package_store::DESCRIPTOR_FILE.to_owned(), descriptor),
+        ]);
+        let mut manifest = serde_json::Map::new();
+        for (path, bytes) in &files {
+            manifest.insert(
+                format!("/{path}"),
+                serde_json::json!({
+                    "size": bytes.len(),
+                    "checksum": package_store::sha_integrity(bytes),
+                }),
+            );
+        }
+        let raw_metadata = serde_json::to_vec(&serde_json::json!({
+            "exports": {".":"./mod.js", "./cli":"./cli.js"},
+            "manifest": manifest,
+        }))
+        .unwrap();
+        let mut responses =
+            BTreeMap::from([("@scope/tool/1.2.3_meta.json".to_owned(), raw_metadata)]);
+        for (path, bytes) in files {
+            responses.insert(format!("@scope/tool/1.2.3/{path}"), bytes);
+        }
+        let registry = FixtureRegistry {
+            responses,
+            requests: Mutex::new(Vec::new()),
+            mutate_after_request: None,
+        };
+        let project = serde_json::json!({
+            "imports": {
+                "tool-alias": "jsr:@scope/tool@1.2.3",
+                "other-alias": "jsr:@scope/tool@1.2.3"
+            },
+            "lykn": {"plugins": {"version": 1, "commands": [
+                {"name":"fixture-tool","summary":"Fixture package","provider":{"kind":"package","dependency":"tool-alias","entrypoint":"./cli","runtimeArgs":[]}},
+                {"name":"fixture-root","summary":"Fixture root export","provider":{"kind":"package","dependency":"tool-alias","entrypoint":".","runtimeArgs":[]}},
+                {"name":"other-tool","summary":"Same package under another alias","provider":{"kind":"package","dependency":"other-alias","entrypoint":"./cli","runtimeArgs":[]}}
+            ]}}
+        });
+        fs::write(
+            root.join("project.json"),
+            serde_json::to_vec(&project).unwrap(),
+        )
+        .unwrap();
+        let discovery = super::super::discover(root, &BTreeSet::new());
+        assert!(!discovery.has_diagnostics());
+        prepare_selected_with(
+            root,
+            &discovery,
+            choose(&discovery, &["fixture-tool"]),
+            false,
+            false,
+            &registry,
+        )
+        .unwrap();
+        let lock_bytes = fs::read(root.join(package_store::TOOL_LOCK)).unwrap();
+        let lock: package_store::ToolLock = serde_json::from_slice(&lock_bytes).unwrap();
+        let record = lock.packages.get("tool-alias").unwrap();
+        assert_eq!(record.entrypoints, ["./cli"]);
+        let integrity = record.integrity.clone();
+        let generation = package_store::cache_path(root, "@scope/tool", "1.2.3", &integrity);
+        assert!(generation.join("files/cli.js").is_file());
+        assert!(generation.join("files/deno.json").is_file());
+        let requests_after_prepare = registry.requests.lock().unwrap().len();
+        assert!(requests_after_prepare >= 5);
+
+        prepare_selected_with(
+            root,
+            &discovery,
+            choose(&discovery, &["fixture-root", "other-tool"]),
+            false,
+            false,
+            &registry,
+        )
+        .unwrap();
+        let union_bytes = fs::read(root.join(package_store::TOOL_LOCK)).unwrap();
+        let union_lock: package_store::ToolLock = serde_json::from_slice(&union_bytes).unwrap();
+        assert_eq!(
+            union_lock.packages.get("tool-alias").unwrap().entrypoints,
+            [".", "./cli"]
+        );
+        assert_eq!(
+            union_lock.packages.get("other-alias").unwrap().entrypoints,
+            ["./cli"]
+        );
+        assert_eq!(
+            registry.requests.lock().unwrap().len(),
+            requests_after_prepare
+        );
+
+        prepare_selected_with(
+            root,
+            &discovery,
+            choose(&discovery, &["fixture-tool"]),
+            true,
+            true,
+            &registry,
+        )
+        .unwrap();
+        assert_eq!(
+            registry.requests.lock().unwrap().len(),
+            requests_after_prepare
+        );
+        assert_eq!(
+            fs::read(root.join(package_store::TOOL_LOCK)).unwrap(),
+            union_bytes
+        );
+
+        fs::remove_dir_all(&generation).unwrap();
+        prepare_selected_with(
+            root,
+            &discovery,
+            choose(&discovery, &["fixture-tool"]),
+            true,
+            false,
+            &registry,
+        )
+        .unwrap();
+        assert!(generation.join("files/cli.js").is_file());
+        assert_eq!(
+            fs::read(root.join(package_store::TOOL_LOCK)).unwrap(),
+            union_bytes
+        );
+    }
+
+    #[test]
+    fn concurrent_project_change_aborts_multi_alias_commit() {
+        let temp = tempfile::tempdir().unwrap();
+        let root = temp.path();
+        let compiled = crate::compile::compile_source(
+            r#"(console:log "fixture")"#,
+            Some(Path::new("cli.lykn")),
+            false,
+            false,
+        )
+        .unwrap()
+        .into_bytes();
+        let files = BTreeMap::from([
+            ("cli.js".to_owned(), compiled),
+            ("deno.json".to_owned(), br#"{"exports":{"./cli":"./cli.js"},"imports":{}}"#.to_vec()),
+            (package_store::DESCRIPTOR_FILE.to_owned(), br#"{"version":1,"package":"@scope/tool","packageVersion":"1.2.3","entrypoints":{"./cli":"./cli.js"},"assets":[]}"#.to_vec()),
+        ]);
+        let manifest = files.iter().map(|(path, bytes)| (
+            format!("/{path}"), serde_json::json!({"size":bytes.len(),"checksum":package_store::sha_integrity(bytes)})
+        )).collect::<serde_json::Map<_, _>>();
+        let raw = serde_json::to_vec(
+            &serde_json::json!({"exports":{"./cli":"./cli.js"},"manifest":manifest}),
+        )
+        .unwrap();
+        let mut responses = BTreeMap::from([("@scope/tool/1.2.3_meta.json".to_owned(), raw)]);
+        for (path, bytes) in files {
+            responses.insert(format!("@scope/tool/1.2.3/{path}"), bytes);
+        }
+        let project = serde_json::json!({
+            "imports":{"first":"jsr:@scope/tool@1.2.3","second":"jsr:@scope/tool@1.2.3"},
+            "lykn":{"plugins":{"version":1,"commands":[
+                {"name":"first-tool","summary":"First alias","provider":{"kind":"package","dependency":"first","entrypoint":"./cli"}},
+                {"name":"second-tool","summary":"Second alias","provider":{"kind":"package","dependency":"second","entrypoint":"./cli"}}
+            ]}}
+        });
+        let original = serde_json::to_vec(&project).unwrap();
+        fs::write(root.join("project.json"), &original).unwrap();
+        let discovery = super::super::discover(root, &BTreeSet::new());
+        let changed = [original.as_slice(), b"\n"].concat();
+        let registry = FixtureRegistry {
+            responses,
+            requests: Mutex::new(Vec::new()),
+            mutate_after_request: Some((1, root.join("project.json"), changed)),
+        };
+        let result = prepare_selected_with(
+            root,
+            &discovery,
+            choose(&discovery, &["first-tool", "second-tool"]),
+            false,
+            false,
+            &registry,
+        );
+        assert!(result.unwrap_err().contains("changed during preparation"));
+        assert!(!root.join(package_store::TOOL_LOCK).exists());
+        let version_dir = package_store::cache_path(
+            root,
+            "@scope/tool",
+            "1.2.3",
+            &format!("sha256-{}", "0".repeat(64)),
+        )
+        .parent()
+        .unwrap()
+        .to_path_buf();
+        if version_dir.exists() {
+            assert!(!fs::read_dir(version_dir).unwrap().any(|entry| {
+                entry
+                    .unwrap()
+                    .file_name()
+                    .to_string_lossy()
+                    .starts_with(".staging-")
+            }));
+        }
+    }
+}

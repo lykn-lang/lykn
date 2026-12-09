@@ -1,0 +1,10 @@
+{
+  "name": "@example/package-consumer",
+  "version": "0.1.0",
+  "exports": {
+    ".": "./main.lykn"
+  },
+  "lykn": {
+    "kind": "tooling"
+  }
+}

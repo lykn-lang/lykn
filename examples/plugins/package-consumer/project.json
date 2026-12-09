@@ -1,0 +1,26 @@
+{
+  "workspace": ["./packages/consumer"],
+  "imports": {
+    "plugin-fixture": "jsr:@lykn/plugin-fixture@0.1.0"
+  },
+  "lykn": {
+    "plugins": {
+      "version": 1,
+      "commands": [
+        {
+          "name": "fixture-tool",
+          "summary": "Run the published package provider",
+          "provider": {
+            "kind": "package",
+            "dependency": "plugin-fixture",
+            "entrypoint": "./cli",
+            "runtimeArgs": [
+              "--allow-read=target/lykn/plugins/packages",
+              "--allow-env=LYKN,LYKN_PLUGIN_CONTEXT"
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

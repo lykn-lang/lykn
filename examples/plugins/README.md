@@ -10,11 +10,20 @@ only `./cli`; `lykn dist` generates the static package descriptor. The
 provider README contains the actual build, source-run, dist and JSR dry-run
 commands. The dry-run is local preparation evidence, not registry publication.
 
+## Package-backed command consumer
+
+[`package-consumer/`](package-consumer/README.md) shows a separate workspace
+registering the provider's pinned public CLI export. It prepares a verified
+package cache and runs the command with explicit consumer-owned Deno grants.
+The example does not contain a fabricated `lykn.plugins.lock.json`; that file
+is generated only from actual published metadata after the registry witness is
+authorized and completed. See its README for the availability condition and
+commands.
+
 ## Local provider and consumer
 
 The separate-project `lykn-project` adapter example follows below. It covers
-local build and invocation behavior; package installation and package-backed
-command consumption are separate follow-on work.
+local build and invocation behavior without a package registry.
 
 From this directory, build the CLI or use an installed `lykn` binary, then
 start in the consumer project:

@@ -1,0 +1,25 @@
+(async (func stream-response
+  :args (:any response)
+  :returns :void
+  :body
+  (if (not response:ok)
+    (throw (new Error (template "registry HTTP " response:status))))
+  (if (not response:body)
+    (throw (new Error "registry response has no body")))
+  (await (response:body:pipeTo Deno:stdout:writable))))
+
+(try
+  (block
+    (await
+      (stream-response
+        (await
+          (fetch
+            (new URL
+              (template "https://jsr.io/"
+                (-> Deno:args
+                  (:map (fn (:string segment) (encodeURIComponent segment)))
+                  (:join "/"))))
+            (obj :redirect "error" :signal (AbortSignal:timeout 30000)))))))
+  (catch err
+    (console:error err)
+    (Deno:exit 1)))

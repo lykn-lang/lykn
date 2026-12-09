@@ -119,16 +119,19 @@ fn clean_relative_path(value: &str) -> Option<PathBuf> {
     Some(result)
 }
 
-fn clean_export_key(key: &str) -> bool {
+pub(crate) fn clean_export_key(key: &str) -> bool {
     if key == "." {
         return true;
     }
-    key.strip_prefix("./")
-        .and_then(clean_relative_path)
-        .is_some()
+    let Some(relative) = key.strip_prefix("./") else {
+        return false;
+    };
+    // Public export keys have one prefix. clean_relative_path also accepts a
+    // leading `./` for source and asset paths, so reject a second prefix here.
+    !relative.starts_with("./") && clean_relative_path(relative).is_some()
 }
 
-fn valid_scoped_package_name(name: &str) -> bool {
+pub(crate) fn valid_scoped_package_name(name: &str) -> bool {
     let Some(rest) = name.strip_prefix('@') else {
         return false;
     };
@@ -152,7 +155,7 @@ fn valid_scoped_package_name(name: &str) -> bool {
         })
 }
 
-fn valid_semver(version: &str) -> bool {
+pub(crate) fn valid_semver(version: &str) -> bool {
     fn numeric(value: &str) -> bool {
         !value.is_empty()
             && value.bytes().all(|byte| byte.is_ascii_digit())
@@ -1490,6 +1493,14 @@ pub fn build_dist(project_root: &Path) -> Result<Vec<BuiltPackage>, DistError> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn public_export_keys_accept_one_dot_slash_prefix_only() {
+        assert!(clean_export_key("."));
+        assert!(clean_export_key("./cli"));
+        assert!(!clean_export_key("././cli"));
+        assert!(!clean_export_key("cli"));
+    }
 
     #[test]
     fn equivalent_public_keys_choose_root_then_lexical_key() {
