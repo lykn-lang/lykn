@@ -464,36 +464,20 @@ fn core_command_names(command: &clap::Command) -> BTreeSet<String> {
 }
 
 fn parse_core_only(argv: &[OsString]) -> Cli {
-    // Clap documents that a built-in subcommand after the root `--` is
-    // deliberately captured as external even when external parsing is off.
-    // Consume that escape marker before the core-only parse so the built-in
-    // command regains its ordinary derive-owned validation and help behavior.
-    let normalized = if argv.get(1).is_some_and(|arg| arg == "--") {
-        let mut normalized = Vec::with_capacity(argv.len() - 1);
-        normalized.push(argv[0].clone());
-        normalized.extend_from_slice(&argv[2..]);
-        normalized
-    } else {
-        argv.to_vec()
-    };
-    let command = Cli::command().allow_external_subcommands(false);
-    match command.try_get_matches_from(normalized) {
-        Ok(matches) => {
-            let cli = Cli::from_arg_matches(&matches).unwrap_or_else(|error| error.exit());
-            if let Commands::External(values) = &cli.command {
-                let name = values
-                    .first()
-                    .and_then(|value| value.to_str())
-                    .unwrap_or("<non-UTF-8>");
-                eprintln!(
-                    "error: {name} is not a core command and cannot be selected with an escape separator"
-                );
-                process::exit(2);
-            }
-            cli
-        }
+    let command = core_only_command();
+    match command.try_get_matches_from(argv) {
+        Ok(matches) => Cli::from_arg_matches(&matches).unwrap_or_else(|error| error.exit()),
         Err(error) => error.exit(),
     }
+}
+
+fn core_only_command() -> clap::Command {
+    let mut command = Cli::command()
+        .external_subcommand_value_parser(None::<clap::builder::ValueParser>)
+        .allow_external_subcommands(false);
+    command.build();
+    debug_assert!(command.get_external_subcommand_value_parser().is_none());
+    command
 }
 
 fn cmd_fmt(files: &[PathBuf], write: bool, check: bool) {
@@ -2137,6 +2121,13 @@ esbuild.stop();
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn core_only_command_build_clears_external_parser_and_setting() {
+        let command = core_only_command();
+        assert!(!command.is_allow_external_subcommands_set());
+        assert!(command.get_external_subcommand_value_parser().is_none());
+    }
 
     // -- check_project_name --
 
