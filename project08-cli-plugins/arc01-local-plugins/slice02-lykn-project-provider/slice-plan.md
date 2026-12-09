@@ -1,13 +1,15 @@
 # Slice02 — invoke an independently owned local Lykn project
 
-Status: correction 01 proposed-done return; CDC review and acceptance pending.
+Status: independently accepted atc8251a68 after correction01, 2026-12-08.
 S01 is independently accepted.
 Parent: [Arc01](../arc-plan.md). Acceptance: [ledger](ledger.md).
 Current assignment: [cc-prompt-iteration01.md](cc-prompt-iteration01.md).
 Current corrected source candidate is c8251a68; its parent baseline37c472b2 is
 the message-only amendment of returned fddcc20f with identical product tree.
 Initial implementation base3d3a9feb remains historical below. All nine rows
-remain open; see cdc-verification.md.
+are done; see cdc-verification.md and cdc-retrospective.md. The original
+assignment/ownership narrative below is historical; CDC owns closure and the
+next serial assignment.
 
 ## Outcome, source and authority
 
@@ -235,7 +237,7 @@ Arc02. No source prototype or S02 success is claimed by this readiness record.
 | Date | Assignment | Predecessor | Reason | State |
 |---|---|---|---|---|
 | 2026-12-08 | cc-prompt.md | none | Add owning local Lykn-project preparation/runtime adapter after accepted S01 | Returned fddcc20f/planning9c199b6b; metadata amended37c472b2/f8298fba; CDC review failed F01–F03 |
-| 2026-12-08 | cc-prompt-iteration01.md | cc-prompt.md | Static public-key validation, failed-fixture preservation and discriminating controls | Returned as c8251a68; first correction of five; CDC review pending |
+| 2026-12-08 | cc-prompt-iteration01.md | cc-prompt.md | Static public-key validation, failed-fixture preservation and discriminating controls | Returned as c8251a68; independently accepted after first correction; nine rows done |
 
 Correction readiness: CDC inspected actual source/tests/docs and independently
 reproduced207/7/4/16/1 plus full canonical gate. The malformed-key catalogue
@@ -247,3 +249,8 @@ during implementation.
 Correction 01 return: source commit c8251a68 addresses CDC F01–F03 within the
 original nine-path allowlist. Current focused suites and full gate are green;
 all nine rows remain open pending independent current-candidate review.
+
+Final closure: CDC independently reproduced207/8/4/16/1, canonical make check
+and committed-HEAD citations64/601 on c8251a68, inspected actual correction
+and handback, and dispositioned F01–F03. Nine rows done; retrospective complete.
+S03 lifecycle/platform and fresh Arc01 composition remain separate gates.

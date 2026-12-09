@@ -1,7 +1,7 @@
 ---
 project: project08-cli-plugins
 status: active
-version: "1.2"
+version: "1.3"
 planned-release: null
 implementation-source: release/0.6.x
 depends-on: []
@@ -51,13 +51,21 @@ refused with “Could not verify the task’s primary checkout”; it remains un
 and no native deletion fallback was attempted. It is not an implementation
 home. Planning remains `.worktrees/planning` on `planning`, preflight `0fb8c379`.
 
+Root subsequently attached the active task checkout to this chat for review
+discoverability and retried archival of the unused managed checkout. The app
+gave the same primary-checkout-verification refusal. No deletion or active
+checkout mutation occurred; retained unused checkout cleanup remains a known
+limitation, with no further retry planned.
+
 Two-Contributor arrangements apply. CC returns attested evidence; CDC inspects
 actual diffs and reproduces substantive slice claims in cdc-verification.md.
 A fresh approved context checks arc composition. Required make check, focused
 tests, committed-HEAD citations, all ledger rows and existing Operator gates
 remain binding. Existing research is not renewed. S01 is independently accepted
-at3d3a9feb with nine done rows and completed retrospective; next action is the
-issued S02 local-source-provider assignment. S03/later arcs remain unstarted.
+at3d3a9feb and S02 atc8251a68, each with nine done rows, one correction and a
+completed retrospective. Next action is the issued S03 lifecycle/composition
+assignment. Its Linux witness and fresh arc review remain open; later arcs
+remain unstarted. Prior planning-only narratives below are historical.
 
 Duncan requested research into CLI extensibility on 2026-12-08, naming rebar3
 as an inspiration. He then explicitly approved `project08-cli-plugins/` and
@@ -167,13 +175,13 @@ candidate is specified separately in the contract.
 
 | Arc | Delivered capability | Inputs and boundary | Planning state |
 |---|---|---|---|
-| [Arc01 — local plugins](arc01-local-plugins/arc-plan.md) | Explicit registration, static catalogue, executable and Lykn-project providers, local lifecycle and public guidance | Existing 0.6.x facilities; no consumer build dependency for independent tools | Active: S01 accepted; S02 issued; S03 unstarted |
+| [Arc01 — local plugins](arc01-local-plugins/arc-plan.md) | Explicit registration, static catalogue, executable and Lykn-project providers, local lifecycle and public guidance | Existing 0.6.x facilities; no consumer build dependency for independent tools | Active: S01/S02 accepted; S03 issued, Linux witness/fresh arc review pending |
 | `arc02-packaged-plugin-dependencies` | Pinned consumer tool dependencies, metadata/exports/assets, graph/lock preparation and reversible local overrides | Accepted local contract; bounded staging issues; actual registry-consumer witness | Roadmap only |
 | `arc03-plugin-create-reference` | Bundled Lykn scaffolder/reference, ordinary generated plugin and separate consumer, bounded child invocation test | Accepted local/package contracts; resolve bootstrap and template distribution before assignment | Roadmap only |
 | `arc04-bitwig-plugin-adoption` | A useful Bitwig tool consumes the public extension contract | Accepted host contract plus an agreed Bitwig operation and available owning-project substrate | Roadmap only; no invented host readiness |
 | `arc05-book-tooling-plugins` | Tooling chapter teaches the capability through the reference and third-party authoring | Accepted API and Arc03 reference; Arc04 evidence only for actual Bitwig claims; coordinate existing book owner | Roadmap only |
 
-Only Arc01 and its first slice are planned deeply now. Each implementation
+Only Arc01's near implementation slices are planned deeply now. Each implementation
 increment includes relevant tests and user/developer guidance; Arc05 is the
 additional book narrative and walkthrough, not a reason to delay those docs.
 Later arcs are decomposed near assignment. The [project ledger](ledger.md)
@@ -269,6 +277,12 @@ implementer has been dispatched and no source files changed. Implementation,
 independent review, composition and human acceptance remain future work.
 
 ## Version history
+
+- **v1.3 — 2026-12-08:** S02 independently accepted atc8251a68 after one
+  correction, with nine done rows and retrospective; S03 issued from that exact
+  baseline. Kept Linux runtime/fresh composition and later-arc/Operator gates.
+  Recorded active attachment and repeated unused-worktree archive refusal;
+  no remote action or source propagation.
 
 - **v1.2 — 2026-12-08:** Arc01/S01 delivered the executable increment after
   one correction, with nine independently reproduced rows and retrospective;

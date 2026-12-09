@@ -3,11 +3,22 @@
 Plan: [CLI plugins](project-plan.md). Opened 2026-12-08.
 
 This preserves research/design obligations and tracks the proposed delivery.
-All rows remain `open`: research and planning self-checks are attested, not
-independently accepted. The two operator requirements remain P08-08 and P08-09.
+All nineteen project rows remain `open`; higher-scale delivery/acceptance is
+separate from accepted local child increments. Historical research/planning
+self-checks below remain attested. The two operator requirements remain P08-08 and P08-09.
 Duncan authorized roadmap/first-arc/first-slice planning, selected 0.6.x source
 and added book coverage. The [contract](artifacts/plugin-contract.md) and child
-open sets are prepared; no implementation criterion has been discharged.
+open sets were prepared. Current authority supersedes that original planning
+phase: S01 and S02 now each have nine independently accepted child rows.
+
+Current local progress: S01 at3d3a9feb and S02 atc8251a68 are independently
+accepted with retrospectives; [S02 review](arc01-local-plugins/slice02-lykn-project-provider/cdc-verification.md)
+reproduces207/8/4/16/1 plus full gate and citations64/601. This supplies partial
+local evidence for P08-04/05/06/07/08/09 and P08-A01. The row narratives below
+preserve original planning observations; they are not current claims that no
+provider exists. S03 lifecycle/platform, fresh arc composition and remaining
+project arcs/Operator acceptance are still open. No project criterion is closed
+merely from child counts; later package/scaffold/Bitwig/book work is unstarted.
 
 | ID | Criterion | Verify | Significance | Origin | Status | Evidence | Notes |
 |---|---|---|---|---|---|---|---|

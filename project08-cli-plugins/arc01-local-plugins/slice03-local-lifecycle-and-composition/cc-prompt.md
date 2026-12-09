@@ -1,8 +1,8 @@
 # CC assignment — Project08 / Arc01 / Slice03
 
-UNISSUED DRAFT. S02 correction01 is active. Do not execute this packet until CDC
-records its accepted source identity, completes readiness and explicitly issues.
-Baseline: PENDING independently accepted S02 candidate.
+Issued2026-12-08 under whole-Arc01 Autonomous Mode after S02 acceptance.
+Baseline: c8251a68d1cec21aa2d99bf375db35a0e5437252, independently accepted
+S02 after correction01. Readiness is recorded in slice-plan.md.
 
 ## Mission and authority
 

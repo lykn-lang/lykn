@@ -1,6 +1,6 @@
 # Slice03 ledger
 
-Plan: [lifecycle and composition](slice-plan.md). Draft, not issued. All rows
+Plan: [lifecycle and composition](slice-plan.md). Issued2026-12-08. All rows
 open; no earlier child witness accepts this slice. The external Linux runtime
 witness remains mandatory and separately authorized.
 

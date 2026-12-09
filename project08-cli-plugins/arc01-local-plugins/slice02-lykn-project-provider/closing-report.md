@@ -102,3 +102,14 @@ all-nine-row attested/open delta are in
 [execution-notes.md](artifacts/execution-notes.md). This return does not accept
 the slice. CDC retains independent review and acceptance; all ledger rows stay
 open.
+
+## CDC final closure
+
+CDC /root/cdc_arc01 independently accepts sourcec8251a68 after one correction.
+Current focused207/8/4/16/1, canonical make check (JS1578/67, docs482, Rust
+workspace) and committed-HEAD citations64/601 passed, with no warning lines.
+Actual source/return and F01–F03 were inspected and independently reproduced;
+see cdc-verification.md for source identity, original failures, direct CLI
+reproduction, exact row walk and logs. All nine rows are done and the CDC
+retrospective is complete. S03/platform and fresh arc composition remain open;
+no later arc, release, merge, push or remote action follows from this closure.

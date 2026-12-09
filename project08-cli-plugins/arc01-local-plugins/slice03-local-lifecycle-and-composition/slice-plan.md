@@ -1,10 +1,11 @@
 # Slice03 — local lifecycle and composition
 
-Status: near-slice draft, not issued; S02 correction01 is active.
+Status: issued2026-12-08 after independently accepted S02 correction01.
 Parent: [Arc01](../arc-plan.md). Acceptance: [ledger](ledger.md).
-No S03 implementation or acceptance is asserted. Before issue replace the
-pending baseline with the independently accepted S02 commit and revalidate
-source/status/ownership. Draft [CC packet](cc-prompt.md) is unissued.
+No S03 implementation or acceptance is asserted. Source baseline is
+c8251a68d1cec21aa2d99bf375db35a0e5437252, independently accepted S02;
+source/planning status and ownership revalidated at issue.
+Current [CC packet](cc-prompt.md).
 
 ## Outcome and authority
 
@@ -156,11 +157,18 @@ populations; failed observations stay intact. Independent cdc-verification.md
 walks each row. cdc-retrospective.md is required at real closure. No child or
 arc ledger row becomes done from doer attestation alone.
 
-## Draft readiness
+## Assignment readiness and history
 
 Prepared during S02 correction's explicit planning-only handback. CDC read the
-actual accepted executable harness and current source build/runtime wait
-paths, parent contract and lifecycle/platform obligations. Existing foreground
-behavior supports the bounded recipe. The exact accepted S02 identity and
-focused-test names/results will be revalidated before issue; this draft does
-not authorize S03 source writes. No material architecture change is proposed.
+actual accepted executable harness and source build/runtime wait paths,
+parent contract and lifecycle/platform obligations. Existing foreground behavior
+supports the bounded recipe. S02 is accepted atc8251a68 after independent
+207/8/4/16/1/full-gate/citations reproduction. Its correction changed only
+static metadata/path-test/preservation/permission controls; lifecycle paths
+remain as inspected. Source is clean at the exact accepted identity and
+release82 remains unchanged. Nine concrete rows cover the inherited process
+boundary and separate platform gate; no material architecture change is proposed.
+
+| Date | Assignment | Predecessor | Reason | State |
+|---|---|---|---|---|
+| 2026-12-08 | cc-prompt.md | none | Complete local lifecycle, public paired example and integrated controls after accepted S02 | Issued; CC owns source/index/allowed S03 evidence until serial handback |
