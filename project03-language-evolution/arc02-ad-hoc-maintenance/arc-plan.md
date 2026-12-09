@@ -9,6 +9,22 @@ related: [arc01-compiler-semantic-integrity]
 
 # Ad hoc maintenance
 
+## D-2612-M6CI — unopened canonical CI prerequisite intake
+
+2026-12-08: [D-2612-M6CI](../../backlog/discoveries.md#d-2612-m6ci--canonical-ubuntu-m6-needs-declared-dependency-and-output-prerequisites)
+routes the actual Project08 Ubuntu M6 dependency-graph and plain-output
+prerequisites here. Two original failed jobs and bounded frozen-cache/color
+controls are retained in that entry's evidence. Existing hosted-ci-test-isolation
+owns different fixture failures and supplies no M6 repair.
+
+This is an open maintenance obligation, not execution authority or an Arc01
+product expansion. A future finite contract must assess the actual ordinary
+CI owner, declare precise locked assertion/type acquisition and deterministic
+output format, retain strict cached-only checks and every canonical population,
+and independently witness cold Ubuntu `make check` plus tracked-file stability.
+The validation-only Arc01 workflow is not a main/release CI repair. No new slice,
+source change, push, gate waiver or release propagation is authorized here.
+
 ## Unopened maintenance candidates —2026-11-14
 
 The existing intake home now explicitly contains these routed findings; neither

@@ -1,0 +1,80 @@
+[0m[38;5;245mrunning 21 tests from ./test/expander/lexical-regions.test.js[0m
+B2a source clauses isolate parameter names and retain own body sequence ... [0m[32mok[0m [0m[38;5;245m(30ms)[0m
+B2a public typed source headers reject non-atom parameter names ... [0m[32mok[0m [0m[38;5;245m(2ms)[0m
+B2a valid typed default and body macros still expand once ... [0m[32mok[0m [0m[38;5;245m(15ms)[0m
+B2a genfn metadata is inert and excluded from the body region ... [0m[32mok[0m [0m[38;5;245m(15ms)[0m
+B2a public compiler follows emitted Genfn and Genfunc regions ... [0m[32mok[0m [0m[38;5;245m(31ms)[0m
+B2a class methods isolate their parameter lists ... [0m[32mok[0m [0m[38;5;245m(15ms)[0m
+B2a class method defaults expand once and execute ... [0m[32mok[0m [0m[38;5;245m(15ms)[0m
+B2a class field initializer stays outside method parameters ... [0m[32mok[0m [0m[38;5;245m(342µs)[0m
+B2a source Func post sees body declaration independent of keyword order ... [0m[32mok[0m [0m[38;5;245m(15ms)[0m
+B2a rejects multi-clause generators before body macro expansion ... [0m[32mok[0m [0m[38;5;245m(413µs)[0m
+B2a enclosing declaration sites follow dispatch and consumed export slots ... [0m[32mok[0m [0m[38;5;245m(409µs)[0m
+B2a public export wrappers expose only their emitted declaration ... [0m[32mok[0m [0m[38;5;245m(127ms)[0m
+B2a kernel import locals participate in enclosing dispatch ... [0m[32mok[0m [0m[38;5;245m(15ms)[0m
+B2a public pass1 preserves a macro after a bound bind-shaped call ... [0m[32mok[0m [0m[38;5;245m(15ms)[0m
+B2a public pass1 retains real unbound macro registration ... [0m[32mok[0m [0m[38;5;245m(14ms)[0m
+B2a public pass1 honors a genuinely bound macro call ... [0m[32mok[0m [0m[38;5;245m(14ms)[0m
+B2a macro result declaration controls following macro dispatch ... [0m[32mok[0m [0m[38;5;245m(14ms)[0m
+B2a shared macro AST object keeps binder and head occurrences distinct ... [0m[32mok[0m [0m[38;5;245m(215µs)[0m
+B2a ordinary call operands do not share declarations ... [0m[32mok[0m [0m[38;5;245m(88µs)[0m
+B2a Single result slots do not inherit sibling visibility ... [0m[32mok[0m [0m[38;5;245m(119µs)[0m
+B2a macro head chains recheck surface and lexical priority ... [0m[32mok[0m [0m[38;5;245m(106µs)[0m
+[0m[38;5;245mrunning 5 tests from ./test/forms/embedded-adt-pattern.test.js[0m
+embedded public compiler handles recursive patterns and zero variants ... [0m[32mok[0m [0m[38;5;245m(48ms)[0m
+embedded public compiler preserves private-name macro hygiene ... [0m[32mok[0m [0m[38;5;245m(19ms)[0m
+embedded public compiler owns shadowed single-clause guard intrinsics ... [0m[32mok[0m [0m[38;5;245m(17ms)[0m
+embedded public compiler dispatches multi-clause with module Array shadow ... [0m[32mok[0m [0m[38;5;245m(15ms)[0m
+embedded public compiler dispatches multi-clause with parameter Array shadow ... [0m[32mok[0m [0m[38;5;245m(15ms)[0m
+[0m[38;5;245mrunning 6 tests from ./test/forms/surface-type-context.test.js[0m
+cold prelude metadata selects named fields without runtime bindings ... [0m[32mok[0m [0m[38;5;245m(24ms)[0m
+successful and late-failing declarations cannot leak pattern metadata ... [0m[32mok[0m [0m[38;5;245m(49ms)[0m
+a late Pass-2 failure cannot leak the type it already emitted ... [0m[32mok[0m [0m[38;5;245m(31ms)[0m
+successful and failed nested compiles preserve the outer metadata ... [0m[32mok[0m [0m[38;5;245m(16ms)[0m
+public expandExpr isolates metadata and preserves binding Sets ... [0m[32mok[0m [0m[38;5;245m(15ms)[0m
+browser compile-to-ESM keeps each compilation type context private ... [0m[32mok[0m [0m[38;5;245m(30ms)[0m
+[0m[38;5;245mrunning 17 tests from ./test/forms/reserved-binding-output.test.js[0m
+emitted reserved bindings reject in public compile and expandExpr ... [0m[32mok[0m [0m[38;5;245m(1ms)[0m
+normalized DD-49 output is checked as the emitted binding ... [0m[32mok[0m [0m[38;5;245m(68µs)[0m
+macro output is checked as a real binding and legal structural slots stay legal ... [0m[32mok[0m [0m[38;5;245m(39ms)[0m
+source function groups visit selected tails and preserve last-group semantics ... [0m[32mok[0m [0m[38;5;245m(863µs)[0m
+public postconditions see body declarations in either textual order ... [0m[32mok[0m [0m[38;5;245m(30ms)[0m
+public expandExpr respects supplied binding names ... [0m[32mok[0m [0m[38;5;245m(99µs)[0m
+trusted forms retain dispatch authority and calls do not hoist binders ... [0m[32mok[0m [0m[38;5;245m(115µs)[0m
+grouped bind initializers use sequential binding visibility ... [0m[32mok[0m [0m[38;5;245m(115µs)[0m
+kernel parameters have inner scope and class methods stay separate ... [0m[32mok[0m [0m[38;5;245m(582µs)[0m
+typed and kernel parameter slots project their actual local names ... [0m[32mok[0m [0m[38;5;245m(574µs)[0m
+typed nested alias keys stay data and locals execute ... [0m[32mok[0m [0m[38;5;245m(15ms)[0m
+nullary constructor binders differ from erased type names ... [0m[32mok[0m [0m[38;5;245m(417µs)[0m
+labels and contextual syntax stay distinct from strict bindings ... [0m[32mok[0m [0m[38;5;245m(22ms)[0m
+browser compile rejects binders and emits legal module output ... [0m[32mok[0m [0m[38;5;245m(14ms)[0m
+binding-pattern aliases validate local loop and bind names ... [0m[32mok[0m [0m[38;5;245m(29ms)[0m
+function defaults are traversed once with producer-specific lambda grammar ... [0m[32mok[0m [0m[38;5;245m(15ms)[0m
+empty public source function headers retain ordinary diagnostics ... [0m[32mok[0m [0m[38;5;245m(869µs)[0m
+[0m[38;5;245mrunning 6 tests from ./test/forms/icu-generated-names.test.js[0m
+public ICU hoists reserve compiled source identifiers ... [0m[32mok[0m [0m[38;5;245m(88ms)[0m
+public ICU selectors and hoists share one generated-name set ... [0m[32mok[0m [0m[38;5;245m(43ms)[0m
+public ICU keeps once-only effects and original exceptions ... [0m[32mok[0m [0m[38;5;245m(32ms)[0m
+public ICU preserves lazy and eager branch evaluation ... [0m[32mok[0m [0m[38;5;245m(15ms)[0m
+public ICU fragments and repeated calls keep independent state ... [0m[32mok[0m [0m[38;5;245m(43ms)[0m
+browser ICU ESM and private Reflect calls preserve capture anchors ... [0m[32mok[0m [0m[38;5;245m(50ms)[0m
+[0m[38;5;245mrunning 7 tests from ./test/forms/discard-bindings.test.js[0m
+public callable and Bind discards keep private identity ... [0m[32mok[0m [0m[38;5;245m(43ms)[0m
+public discard guards, defaults, rests, and schema fields ... [0m[32mok[0m [0m[38;5;245m(127ms)[0m
+public typed Bind checks stay visible and preserve effects ... [0m[32mok[0m [0m[38;5;245m(51ms)[0m
+public source inline exports expose only source bindings ... [0m[32mok[0m [0m[38;5;245m(74ms)[0m
+public binding patterns preserve spread, keys, assignment, and legacy catch ... [0m[32mok[0m [0m[38;5;245m(87ms)[0m
+public finalized JSON and fragments retain independent private state ... [0m[32mok[0m [0m[38;5;245m(30ms)[0m
+public browser delivery executes discard and nested rest behavior ... [0m[32mok[0m [0m[38;5;245m(29ms)[0m
+[0m[38;5;245mrunning 8 tests from ./test/forms/remaining-discard-bindings.test.js[0m
+S03 public declarations and loop binders discard without losing effects ... [0m[32mok[0m [0m[38;5;245m(70ms)[0m
+S03 public callable and class parameter slots preserve arity and laziness ... [0m[32mok[0m [0m[38;5;245m(137ms)[0m
+S03 public catch keeps the writer's expression-binding grammar ... [0m[32mok[0m [0m[38;5;245m(29ms)[0m
+S03 spread parameters project source names and preserve fallback lookup ... [0m[32mok[0m [0m[38;5;245m(31ms)[0m
+S03 public zero-name grouped patterns keep static alias keys ... [0m[32mok[0m [0m[38;5;245m(30ms)[0m
+S03 multi-clause signature guard is early and one-clause builders delegate ... [0m[32mok[0m [0m[38;5;245m(31ms)[0m
+S03 raw compiler IR stays literal while source expansion prepares discards ... [0m[32mok[0m [0m[38;5;245m(132ms)[0m
+S03 browser compilation and staged source facade share public behavior ... [0m[32mok[0m [0m[38;5;245m(161ms)[0m
+
+[0m[32mok[0m | 70 passed | 0 failed [0m[38;5;245m(2s)[0m
+

@@ -1,0 +1,786 @@
+[0m[38;5;245mrunning 21 tests from ./test/expander/lexical-regions.test.js[0m
+B2a source clauses isolate parameter names and retain own body sequence ... [0m[31mFAILED[0m [0m[38;5;245m(35ms)[0m
+B2a public typed source headers reject non-atom parameter names ... [0m[32mok[0m [0m[38;5;245m(1ms)[0m
+B2a valid typed default and body macros still expand once ... [0m[31mFAILED[0m [0m[38;5;245m(16ms)[0m
+B2a genfn metadata is inert and excluded from the body region ... [0m[31mFAILED[0m [0m[38;5;245m(17ms)[0m
+B2a public compiler follows emitted Genfn and Genfunc regions ... [0m[31mFAILED[0m [0m[38;5;245m(16ms)[0m
+B2a class methods isolate their parameter lists ... [0m[31mFAILED[0m [0m[38;5;245m(16ms)[0m
+B2a class method defaults expand once and execute ... [0m[31mFAILED[0m [0m[38;5;245m(16ms)[0m
+B2a class field initializer stays outside method parameters ... [0m[32mok[0m [0m[38;5;245m(379µs)[0m
+B2a source Func post sees body declaration independent of keyword order ... [0m[31mFAILED[0m [0m[38;5;245m(15ms)[0m
+B2a rejects multi-clause generators before body macro expansion ... [0m[32mok[0m [0m[38;5;245m(515µs)[0m
+B2a enclosing declaration sites follow dispatch and consumed export slots ... [0m[32mok[0m [0m[38;5;245m(431µs)[0m
+B2a public export wrappers expose only their emitted declaration ... [0m[31mFAILED[0m [0m[38;5;245m(16ms)[0m
+B2a kernel import locals participate in enclosing dispatch ... [0m[31mFAILED[0m [0m[38;5;245m(16ms)[0m
+B2a public pass1 preserves a macro after a bound bind-shaped call ... [0m[31mFAILED[0m [0m[38;5;245m(15ms)[0m
+B2a public pass1 retains real unbound macro registration ... [0m[31mFAILED[0m [0m[38;5;245m(14ms)[0m
+B2a public pass1 honors a genuinely bound macro call ... [0m[31mFAILED[0m [0m[38;5;245m(15ms)[0m
+B2a macro result declaration controls following macro dispatch ... [0m[31mFAILED[0m [0m[38;5;245m(15ms)[0m
+B2a shared macro AST object keeps binder and head occurrences distinct ... [0m[32mok[0m [0m[38;5;245m(213µs)[0m
+B2a ordinary call operands do not share declarations ... [0m[32mok[0m [0m[38;5;245m(141µs)[0m
+B2a Single result slots do not inherit sibling visibility ... [0m[32mok[0m [0m[38;5;245m(148µs)[0m
+B2a macro head chains recheck surface and lexical priority ... [0m[32mok[0m [0m[38;5;245m(133µs)[0m
+[0m[38;5;245mrunning 5 tests from ./test/forms/embedded-adt-pattern.test.js[0m
+embedded public compiler handles recursive patterns and zero variants ... [0m[32mok[0m [0m[38;5;245m(47ms)[0m
+embedded public compiler preserves private-name macro hygiene ... [0m[32mok[0m [0m[38;5;245m(22ms)[0m
+embedded public compiler owns shadowed single-clause guard intrinsics ... [0m[32mok[0m [0m[38;5;245m(18ms)[0m
+embedded public compiler dispatches multi-clause with module Array shadow ... [0m[32mok[0m [0m[38;5;245m(17ms)[0m
+embedded public compiler dispatches multi-clause with parameter Array shadow ... [0m[32mok[0m [0m[38;5;245m(16ms)[0m
+[0m[38;5;245mrunning 6 tests from ./test/forms/surface-type-context.test.js[0m
+cold prelude metadata selects named fields without runtime bindings ... [0m[32mok[0m [0m[38;5;245m(25ms)[0m
+successful and late-failing declarations cannot leak pattern metadata ... [0m[32mok[0m [0m[38;5;245m(51ms)[0m
+a late Pass-2 failure cannot leak the type it already emitted ... [0m[32mok[0m [0m[38;5;245m(30ms)[0m
+successful and failed nested compiles preserve the outer metadata ... [0m[32mok[0m [0m[38;5;245m(16ms)[0m
+public expandExpr isolates metadata and preserves binding Sets ... [0m[32mok[0m [0m[38;5;245m(16ms)[0m
+browser compile-to-ESM keeps each compilation type context private ... [0m[32mok[0m [0m[38;5;245m(33ms)[0m
+[0m[38;5;245mrunning 17 tests from ./test/forms/reserved-binding-output.test.js[0m
+emitted reserved bindings reject in public compile and expandExpr ... [0m[32mok[0m [0m[38;5;245m(2ms)[0m
+normalized DD-49 output is checked as the emitted binding ... [0m[32mok[0m [0m[38;5;245m(76µs)[0m
+macro output is checked as a real binding and legal structural slots stay legal ... [0m[31mFAILED[0m [0m[38;5;245m(32ms)[0m
+source function groups visit selected tails and preserve last-group semantics ... [0m[32mok[0m [0m[38;5;245m(926µs)[0m
+public postconditions see body declarations in either textual order ... [0m[31mFAILED[0m [0m[38;5;245m(17ms)[0m
+public expandExpr respects supplied binding names ... [0m[32mok[0m [0m[38;5;245m(116µs)[0m
+trusted forms retain dispatch authority and calls do not hoist binders ... [0m[32mok[0m [0m[38;5;245m(155µs)[0m
+grouped bind initializers use sequential binding visibility ... [0m[32mok[0m [0m[38;5;245m(124µs)[0m
+kernel parameters have inner scope and class methods stay separate ... [0m[32mok[0m [0m[38;5;245m(791µs)[0m
+typed and kernel parameter slots project their actual local names ... [0m[32mok[0m [0m[38;5;245m(721µs)[0m
+typed nested alias keys stay data and locals execute ... [0m[32mok[0m [0m[38;5;245m(18ms)[0m
+nullary constructor binders differ from erased type names ... [0m[32mok[0m [0m[38;5;245m(636µs)[0m
+labels and contextual syntax stay distinct from strict bindings ... [0m[32mok[0m [0m[38;5;245m(15ms)[0m
+browser compile rejects binders and emits legal module output ... [0m[31mFAILED[0m [0m[38;5;245m(15ms)[0m
+binding-pattern aliases validate local loop and bind names ... [0m[31mFAILED[0m [0m[38;5;245m(15ms)[0m
+function defaults are traversed once with producer-specific lambda grammar ... [0m[31mFAILED[0m [0m[38;5;245m(15ms)[0m
+empty public source function headers retain ordinary diagnostics ... [0m[32mok[0m [0m[38;5;245m(889µs)[0m
+[0m[38;5;245mrunning 6 tests from ./test/forms/icu-generated-names.test.js[0m
+public ICU hoists reserve compiled source identifiers ... [0m[32mok[0m [0m[38;5;245m(85ms)[0m
+public ICU selectors and hoists share one generated-name set ... [0m[32mok[0m [0m[38;5;245m(47ms)[0m
+public ICU keeps once-only effects and original exceptions ... [0m[32mok[0m [0m[38;5;245m(34ms)[0m
+public ICU preserves lazy and eager branch evaluation ... [0m[32mok[0m [0m[38;5;245m(16ms)[0m
+public ICU fragments and repeated calls keep independent state ... [0m[32mok[0m [0m[38;5;245m(45ms)[0m
+browser ICU ESM and private Reflect calls preserve capture anchors ... [0m[32mok[0m [0m[38;5;245m(46ms)[0m
+[0m[38;5;245mrunning 7 tests from ./test/forms/discard-bindings.test.js[0m
+public callable and Bind discards keep private identity ... [0m[31mFAILED[0m [0m[38;5;245m(42ms)[0m
+public discard guards, defaults, rests, and schema fields ... [0m[31mFAILED[0m [0m[38;5;245m(23ms)[0m
+public typed Bind checks stay visible and preserve effects ... [0m[31mFAILED[0m [0m[38;5;245m(23ms)[0m
+public source inline exports expose only source bindings ... [0m[31mFAILED[0m [0m[38;5;245m(31ms)[0m
+public binding patterns preserve spread, keys, assignment, and legacy catch ... [0m[31mFAILED[0m [0m[38;5;245m(17ms)[0m
+public finalized JSON and fragments retain independent private state ... [0m[31mFAILED[0m [0m[38;5;245m(17ms)[0m
+public browser delivery executes discard and nested rest behavior ... [0m[31mFAILED[0m [0m[38;5;245m(17ms)[0m
+[0m[38;5;245mrunning 8 tests from ./test/forms/remaining-discard-bindings.test.js[0m
+S03 public declarations and loop binders discard without losing effects ... [0m[31mFAILED[0m [0m[38;5;245m(34ms)[0m
+S03 public callable and class parameter slots preserve arity and laziness ... [0m[31mFAILED[0m [0m[38;5;245m(22ms)[0m
+S03 public catch keeps the writer's expression-binding grammar ... [0m[31mFAILED[0m [0m[38;5;245m(15ms)[0m
+S03 spread parameters project source names and preserve fallback lookup ... [0m[31mFAILED[0m [0m[38;5;245m(16ms)[0m
+S03 public zero-name grouped patterns keep static alias keys ... [0m[31mFAILED[0m [0m[38;5;245m(16ms)[0m
+S03 multi-clause signature guard is early and one-clause builders delegate ... [0m[31mFAILED[0m [0m[38;5;245m(18ms)[0m
+S03 raw compiler IR stays literal while source expansion prepares discards ... [0m[31mFAILED[0m [0m[38;5;245m(16ms)[0m
+S03 browser compilation and staged source facade share public behavior ... [0m[31mFAILED[0m [0m[38;5;245m(15ms)[0m
+
+[0m[1m[37m[41m ERRORS [0m
+
+B2a source clauses isolate parameter names and retain own body sequence [0m[38;5;245m=> ./test/expander/lexical-regions.test.js:31:6[0m
+[0m[1m[31merror[0m: AssertionError: Values are not equal.
+
+
+    [90m[1m[Diff][22m[39m [31m[1mActual[22m[39m / [32m[1mExpected[22m[39m
+
+
+[31m[1m-   [41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m33m11[31m[49m[41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m39m[31m[49m\n
+[22m[39m[31m[1m-   [41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m33m42[31m[49m[41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m39m[31m[49m\n
+[22m[39m[32m[1m+   [42m[37m11[32m[49m\n
+[22m[39m[32m[1m+   [42m[37m42[32m[49m\n
+[22m[39m[37m    
+[39m
+
+  throw new AssertionError(message);
+[0m[31m        ^[0m
+    at [0m[1m[3massertEquals[0m ([0m[36mhttps://jsr.io/@std/assert/1.0.19/equals.ts[0m:[0m[33m67[0m:[0m[33m9[0m)
+    at [0m[1m[3mexecuteModule[0m ([0m[2m[38;5;245mfile:///Users/oubiwann/lab/lykn/lang/.worktrees/0.6.x/[0m[0m[36mtest/expander/lexical-regions.test.js[0m:[0m[33m25[0m:[0m[33m5[0m)
+    at async [0m[2m[38;5;245mfile:///Users/oubiwann/lab/lykn/lang/.worktrees/0.6.x/[0m[0m[36mtest/expander/lexical-regions.test.js[0m:[0m[33m39[0m:[0m[33m3[0m
+
+B2a valid typed default and body macros still expand once [0m[38;5;245m=> ./test/expander/lexical-regions.test.js:64:6[0m
+[0m[1m[31merror[0m: AssertionError: Values are not equal.
+
+
+    [90m[1m[Diff][22m[39m [31m[1mActual[22m[39m / [32m[1mExpected[22m[39m
+
+
+[31m[1m-   [41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m33m41[31m[49m[41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m39m[31m[49m\n
+[22m[39m[32m[1m+   [42m[37m41[32m[49m\n
+[22m[39m[37m    
+[39m
+
+  throw new AssertionError(message);
+[0m[31m        ^[0m
+    at [0m[1m[3massertEquals[0m ([0m[36mhttps://jsr.io/@std/assert/1.0.19/equals.ts[0m:[0m[33m67[0m:[0m[33m9[0m)
+    at [0m[1m[3mexecuteModule[0m ([0m[2m[38;5;245mfile:///Users/oubiwann/lab/lykn/lang/.worktrees/0.6.x/[0m[0m[36mtest/expander/lexical-regions.test.js[0m:[0m[33m25[0m:[0m[33m5[0m)
+    at async [0m[2m[38;5;245mfile:///Users/oubiwann/lab/lykn/lang/.worktrees/0.6.x/[0m[0m[36mtest/expander/lexical-regions.test.js[0m:[0m[33m84[0m:[0m[33m5[0m
+
+B2a genfn metadata is inert and excluded from the body region [0m[38;5;245m=> ./test/expander/lexical-regions.test.js:92:6[0m
+[0m[1m[31merror[0m: AssertionError: Values are not equal.
+
+
+    [90m[1m[Diff][22m[39m [31m[1mActual[22m[39m / [32m[1mExpected[22m[39m
+
+
+[31m[1m-   [ [41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m33m41[31m[49m[41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m39m[31m[49m ]\n
+[22m[39m[32m[1m+   [ [42m[37m41[32m[49m ]\n
+[22m[39m[37m    
+[39m
+
+  throw new AssertionError(message);
+[0m[31m        ^[0m
+    at [0m[1m[3massertEquals[0m ([0m[36mhttps://jsr.io/@std/assert/1.0.19/equals.ts[0m:[0m[33m67[0m:[0m[33m9[0m)
+    at [0m[1m[3mexecuteModule[0m ([0m[2m[38;5;245mfile:///Users/oubiwann/lab/lykn/lang/.worktrees/0.6.x/[0m[0m[36mtest/expander/lexical-regions.test.js[0m:[0m[33m25[0m:[0m[33m5[0m)
+    at async [0m[2m[38;5;245mfile:///Users/oubiwann/lab/lykn/lang/.worktrees/0.6.x/[0m[0m[36mtest/expander/lexical-regions.test.js[0m:[0m[33m106[0m:[0m[33m5[0m
+
+B2a public compiler follows emitted Genfn and Genfunc regions [0m[38;5;245m=> ./test/expander/lexical-regions.test.js:120:6[0m
+[0m[1m[31merror[0m: AssertionError: Values are not equal.
+
+
+    [90m[1m[Diff][22m[39m [31m[1mActual[22m[39m / [32m[1mExpected[22m[39m
+
+
+[31m[1m-   [41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m33m41[31m[49m[41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m39m[31m[49m\n
+[22m[39m[32m[1m+   [42m[37m41[32m[49m\n
+[22m[39m[37m    
+[39m
+
+  throw new AssertionError(message);
+[0m[31m        ^[0m
+    at [0m[1m[3massertEquals[0m ([0m[36mhttps://jsr.io/@std/assert/1.0.19/equals.ts[0m:[0m[33m67[0m:[0m[33m9[0m)
+    at [0m[1m[3mexecuteModule[0m ([0m[2m[38;5;245mfile:///Users/oubiwann/lab/lykn/lang/.worktrees/0.6.x/[0m[0m[36mtest/expander/lexical-regions.test.js[0m:[0m[33m25[0m:[0m[33m5[0m)
+    at async [0m[2m[38;5;245mfile:///Users/oubiwann/lab/lykn/lang/.worktrees/0.6.x/[0m[0m[36mtest/expander/lexical-regions.test.js[0m:[0m[33m121[0m:[0m[33m3[0m
+
+B2a class methods isolate their parameter lists [0m[38;5;245m=> ./test/expander/lexical-regions.test.js:176:6[0m
+[0m[1m[31merror[0m: AssertionError: Values are not equal.
+
+
+    [90m[1m[Diff][22m[39m [31m[1mActual[22m[39m / [32m[1mExpected[22m[39m
+
+
+[31m[1m-   [41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m33m7[31m[49m[41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m39m[31m[49m\n
+[22m[39m[31m[1m-   [41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m33m42[31m[49m[41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m39m[31m[49m\n
+[22m[39m[32m[1m+   [42m[37m7[32m[49m\n
+[22m[39m[32m[1m+   [42m[37m42[32m[49m\n
+[22m[39m[37m    
+[39m
+
+  throw new AssertionError(message);
+[0m[31m        ^[0m
+    at [0m[1m[3massertEquals[0m ([0m[36mhttps://jsr.io/@std/assert/1.0.19/equals.ts[0m:[0m[33m67[0m:[0m[33m9[0m)
+    at [0m[1m[3mexecuteModule[0m ([0m[2m[38;5;245mfile:///Users/oubiwann/lab/lykn/lang/.worktrees/0.6.x/[0m[0m[36mtest/expander/lexical-regions.test.js[0m:[0m[33m25[0m:[0m[33m5[0m)
+    at async [0m[2m[38;5;245mfile:///Users/oubiwann/lab/lykn/lang/.worktrees/0.6.x/[0m[0m[36mtest/expander/lexical-regions.test.js[0m:[0m[33m185[0m:[0m[33m3[0m
+
+B2a class method defaults expand once and execute [0m[38;5;245m=> ./test/expander/lexical-regions.test.js:188:6[0m
+[0m[1m[31merror[0m: AssertionError: Values are not equal.
+
+
+    [90m[1m[Diff][22m[39m [31m[1mActual[22m[39m / [32m[1mExpected[22m[39m
+
+
+[31m[1m-   [41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m33m40[31m[49m[41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m39m[31m[49m\n
+[22m[39m[31m[1m-   [41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m33m42[31m[49m[41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m39m[31m[49m\n
+[22m[39m[31m[1m-   [41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m33m41[31m[49m[41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m39m[31m[49m\n
+[22m[39m[31m[1m-   [41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m33m42[31m[49m[41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m39m[31m[49m\n
+[22m[39m[31m[1m-   [41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m33m43[31m[49m[41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m39m[31m[49m\n
+[22m[39m[32m[1m+   [42m[37m40[32m[49m\n
+[22m[39m[32m[1m+   [42m[37m42[32m[49m\n
+[22m[39m[32m[1m+   [42m[37m41[32m[49m\n
+[22m[39m[32m[1m+   [42m[37m42[32m[49m\n
+[22m[39m[32m[1m+   [42m[37m43[32m[49m\n
+[22m[39m[37m    
+[39m
+
+  throw new AssertionError(message);
+[0m[31m        ^[0m
+    at [0m[1m[3massertEquals[0m ([0m[36mhttps://jsr.io/@std/assert/1.0.19/equals.ts[0m:[0m[33m67[0m:[0m[33m9[0m)
+    at [0m[1m[3mexecuteModule[0m ([0m[2m[38;5;245mfile:///Users/oubiwann/lab/lykn/lang/.worktrees/0.6.x/[0m[0m[36mtest/expander/lexical-regions.test.js[0m:[0m[33m25[0m:[0m[33m5[0m)
+    at async [0m[2m[38;5;245mfile:///Users/oubiwann/lab/lykn/lang/.worktrees/0.6.x/[0m[0m[36mtest/expander/lexical-regions.test.js[0m:[0m[33m211[0m:[0m[33m5[0m
+
+B2a source Func post sees body declaration independent of keyword order [0m[38;5;245m=> ./test/expander/lexical-regions.test.js:228:6[0m
+[0m[1m[31merror[0m: AssertionError: Values are not equal.
+
+
+    [90m[1m[Diff][22m[39m [31m[1mActual[22m[39m / [32m[1mExpected[22m[39m
+
+
+[31m[1m-   [41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m33mtrue[31m[49m[41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m39m[31m[49m\n
+[22m[39m[32m[1m+   [42m[37mtrue[32m[49m\n
+[22m[39m[37m    
+[39m
+
+  throw new AssertionError(message);
+[0m[31m        ^[0m
+    at [0m[1m[3massertEquals[0m ([0m[36mhttps://jsr.io/@std/assert/1.0.19/equals.ts[0m:[0m[33m67[0m:[0m[33m9[0m)
+    at [0m[1m[3mexecuteModule[0m ([0m[2m[38;5;245mfile:///Users/oubiwann/lab/lykn/lang/.worktrees/0.6.x/[0m[0m[36mtest/expander/lexical-regions.test.js[0m:[0m[33m25[0m:[0m[33m5[0m)
+    at async [0m[2m[38;5;245mfile:///Users/oubiwann/lab/lykn/lang/.worktrees/0.6.x/[0m[0m[36mtest/expander/lexical-regions.test.js[0m:[0m[33m230[0m:[0m[33m3[0m
+
+B2a public export wrappers expose only their emitted declaration [0m[38;5;245m=> ./test/expander/lexical-regions.test.js:275:6[0m
+[0m[1m[31merror[0m: AssertionError: Values are not equal.
+
+
+    [90m[1m[Diff][22m[39m [31m[1mActual[22m[39m / [32m[1mExpected[22m[39m
+
+
+[31m[1m-   [41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m33m41[31m[49m[41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m39m[31m[49m\n
+[22m[39m[32m[1m+   [42m[37m41[32m[49m\n
+[22m[39m[37m    
+[39m
+
+  throw new AssertionError(message);
+[0m[31m        ^[0m
+    at [0m[1m[3massertEquals[0m ([0m[36mhttps://jsr.io/@std/assert/1.0.19/equals.ts[0m:[0m[33m67[0m:[0m[33m9[0m)
+    at [0m[1m[3mexecuteModule[0m ([0m[2m[38;5;245mfile:///Users/oubiwann/lab/lykn/lang/.worktrees/0.6.x/[0m[0m[36mtest/expander/lexical-regions.test.js[0m:[0m[33m25[0m:[0m[33m5[0m)
+    at async [0m[2m[38;5;245mfile:///Users/oubiwann/lab/lykn/lang/.worktrees/0.6.x/[0m[0m[36mtest/expander/lexical-regions.test.js[0m:[0m[33m276[0m:[0m[33m3[0m
+
+B2a kernel import locals participate in enclosing dispatch [0m[38;5;245m=> ./test/expander/lexical-regions.test.js:310:6[0m
+[0m[1m[31merror[0m: AssertionError: Values are not equal.
+
+
+    [90m[1m[Diff][22m[39m [31m[1mActual[22m[39m / [32m[1mExpected[22m[39m
+
+
+[31m[1m-   [41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m33m42[31m[49m[41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m39m[31m[49m\n
+[22m[39m[32m[1m+   [42m[37m42[32m[49m\n
+[22m[39m[37m    
+[39m
+
+  throw new AssertionError(message);
+[0m[31m        ^[0m
+    at [0m[1m[3massertEquals[0m ([0m[36mhttps://jsr.io/@std/assert/1.0.19/equals.ts[0m:[0m[33m67[0m:[0m[33m9[0m)
+    at [0m[1m[3mexecuteModule[0m ([0m[2m[38;5;245mfile:///Users/oubiwann/lab/lykn/lang/.worktrees/0.6.x/[0m[0m[36mtest/expander/lexical-regions.test.js[0m:[0m[33m25[0m:[0m[33m5[0m)
+    at async [0m[2m[38;5;245mfile:///Users/oubiwann/lab/lykn/lang/.worktrees/0.6.x/[0m[0m[36mtest/expander/lexical-regions.test.js[0m:[0m[33m313[0m:[0m[33m3[0m
+
+B2a public pass1 preserves a macro after a bound bind-shaped call [0m[38;5;245m=> ./test/expander/lexical-regions.test.js:320:6[0m
+[0m[1m[31merror[0m: AssertionError: Values are not equal.
+
+
+    [90m[1m[Diff][22m[39m [31m[1mActual[22m[39m / [32m[1mExpected[22m[39m
+
+
+[31m[1m-   [41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m33m41[31m[49m[41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m39m[31m[49m\n
+[22m[39m[32m[1m+   [42m[37m41[32m[49m\n
+[22m[39m[37m    
+[39m
+
+  throw new AssertionError(message);
+[0m[31m        ^[0m
+    at [0m[1m[3massertEquals[0m ([0m[36mhttps://jsr.io/@std/assert/1.0.19/equals.ts[0m:[0m[33m67[0m:[0m[33m9[0m)
+    at [0m[1m[3mexecuteModule[0m ([0m[2m[38;5;245mfile:///Users/oubiwann/lab/lykn/lang/.worktrees/0.6.x/[0m[0m[36mtest/expander/lexical-regions.test.js[0m:[0m[33m25[0m:[0m[33m5[0m)
+    at async [0m[2m[38;5;245mfile:///Users/oubiwann/lab/lykn/lang/.worktrees/0.6.x/[0m[0m[36mtest/expander/lexical-regions.test.js[0m:[0m[33m323[0m:[0m[33m5[0m
+
+B2a public pass1 retains real unbound macro registration [0m[38;5;245m=> ./test/expander/lexical-regions.test.js:335:6[0m
+[0m[1m[31merror[0m: AssertionError: Values are not equal.
+
+
+    [90m[1m[Diff][22m[39m [31m[1mActual[22m[39m / [32m[1mExpected[22m[39m
+
+
+[31m[1m-   [41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m33m41[31m[49m[41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m39m[31m[49m\n
+[22m[39m[32m[1m+   [42m[37m41[32m[49m\n
+[22m[39m[37m    
+[39m
+
+  throw new AssertionError(message);
+[0m[31m        ^[0m
+    at [0m[1m[3massertEquals[0m ([0m[36mhttps://jsr.io/@std/assert/1.0.19/equals.ts[0m:[0m[33m67[0m:[0m[33m9[0m)
+    at [0m[1m[3mexecuteModule[0m ([0m[2m[38;5;245mfile:///Users/oubiwann/lab/lykn/lang/.worktrees/0.6.x/[0m[0m[36mtest/expander/lexical-regions.test.js[0m:[0m[33m25[0m:[0m[33m5[0m)
+    at async [0m[2m[38;5;245mfile:///Users/oubiwann/lab/lykn/lang/.worktrees/0.6.x/[0m[0m[36mtest/expander/lexical-regions.test.js[0m:[0m[33m338[0m:[0m[33m5[0m
+
+B2a public pass1 honors a genuinely bound macro call [0m[38;5;245m=> ./test/expander/lexical-regions.test.js:347:6[0m
+[0m[1m[31merror[0m: AssertionError: Values are not equal.
+
+
+    [90m[1m[Diff][22m[39m [31m[1mActual[22m[39m / [32m[1mExpected[22m[39m
+
+
+[31m[1m-   [41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m33m42[31m[49m[41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m39m[31m[49m\n
+[22m[39m[32m[1m+   [42m[37m42[32m[49m\n
+[22m[39m[37m    
+[39m
+
+  throw new AssertionError(message);
+[0m[31m        ^[0m
+    at [0m[1m[3massertEquals[0m ([0m[36mhttps://jsr.io/@std/assert/1.0.19/equals.ts[0m:[0m[33m67[0m:[0m[33m9[0m)
+    at [0m[1m[3mexecuteModule[0m ([0m[2m[38;5;245mfile:///Users/oubiwann/lab/lykn/lang/.worktrees/0.6.x/[0m[0m[36mtest/expander/lexical-regions.test.js[0m:[0m[33m25[0m:[0m[33m5[0m)
+    at async [0m[2m[38;5;245mfile:///Users/oubiwann/lab/lykn/lang/.worktrees/0.6.x/[0m[0m[36mtest/expander/lexical-regions.test.js[0m:[0m[33m350[0m:[0m[33m5[0m
+
+B2a macro result declaration controls following macro dispatch [0m[38;5;245m=> ./test/expander/lexical-regions.test.js:361:6[0m
+[0m[1m[31merror[0m: AssertionError: Values are not equal.
+
+
+    [90m[1m[Diff][22m[39m [31m[1mActual[22m[39m / [32m[1mExpected[22m[39m
+
+
+[31m[1m-   [41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m33m41[31m[49m[41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m39m[31m[49m\n
+[22m[39m[32m[1m+   [42m[37m41[32m[49m\n
+[22m[39m[37m    
+[39m
+
+  throw new AssertionError(message);
+[0m[31m        ^[0m
+    at [0m[1m[3massertEquals[0m ([0m[36mhttps://jsr.io/@std/assert/1.0.19/equals.ts[0m:[0m[33m67[0m:[0m[33m9[0m)
+    at [0m[1m[3mexecuteModule[0m ([0m[2m[38;5;245mfile:///Users/oubiwann/lab/lykn/lang/.worktrees/0.6.x/[0m[0m[36mtest/expander/lexical-regions.test.js[0m:[0m[33m25[0m:[0m[33m5[0m)
+    at async [0m[2m[38;5;245mfile:///Users/oubiwann/lab/lykn/lang/.worktrees/0.6.x/[0m[0m[36mtest/expander/lexical-regions.test.js[0m:[0m[33m375[0m:[0m[33m5[0m
+
+public callable and Bind discards keep private identity [0m[38;5;245m=> ./test/forms/discard-bindings.test.js:97:6[0m
+[0m[1m[31merror[0m: AssertionError: Values are not equal.
+
+
+    [90m[1m[Diff][22m[39m [31m[1mActual[22m[39m / [32m[1mExpected[22m[39m
+
+
+[31m[1m-   [41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m33m99[31m[49m[41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m39m[31m[49m[41m[37m [31m[49m[41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m33m99[31m[49m[41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m39m[31m[49m[41m[37m [31m[49m[41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m33m99[31m[49m[41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m39m[31m[49m[41m[37m [31m[49m[41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m33m99[31m[49m[41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m39m[31m[49m[41m[37m [31m[49m[41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m33m7[31m[49m[41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m39m[31m[49m[41m[37m [31m[49m[41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m33m99[31m[49m[41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m39m[31m[49m[41m[37m [31m[49m[41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m33m99[31m[49m[41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m39m[31m[49m\n
+[22m[39m[31m[1m-   [41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m33m8[31m[49m[41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m39m[31m[49m[41m[37m [31m[49m[41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m33m116[31m[49m[41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m39m[31m[49m[41m[37m [31m[49m[41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m33m8[31m[49m[41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m39m[31m[49m\n
+[22m[39m[32m[1m+   [42m[37m99[32m[49m[42m[37m [32m[49m[42m[37m99[32m[49m[42m[37m [32m[49m[42m[37m99[32m[49m[42m[37m [32m[49m[42m[37m99[32m[49m[42m[37m [32m[49m[42m[37m7[32m[49m[42m[37m [32m[49m[42m[37m99[32m[49m[42m[37m [32m[49m[42m[37m99[32m[49m\n
+[22m[39m[32m[1m+   [42m[37m8[32m[49m[42m[37m [32m[49m[42m[37m116[32m[49m[42m[37m [32m[49m[42m[37m8[32m[49m\n
+[22m[39m[37m    
+[39m
+
+  throw new AssertionError(message);
+[0m[31m        ^[0m
+    at [0m[1m[3massertEquals[0m ([0m[36mhttps://jsr.io/@std/assert/1.0.19/equals.ts[0m:[0m[33m67[0m:[0m[33m9[0m)
+    at [0m[1m[3mexecuteModule[0m ([0m[2m[38;5;245mfile:///Users/oubiwann/lab/lykn/lang/.worktrees/0.6.x/[0m[0m[36mtest/forms/discard-bindings.test.js[0m:[0m[33m32[0m:[0m[33m5[0m)
+    at async [0m[2m[38;5;245mfile:///Users/oubiwann/lab/lykn/lang/.worktrees/0.6.x/[0m[0m[36mtest/forms/discard-bindings.test.js[0m:[0m[33m98[0m:[0m[33m3[0m
+
+public discard guards, defaults, rests, and schema fields [0m[38;5;245m=> ./test/forms/discard-bindings.test.js:133:6[0m
+[0m[1m[31merror[0m: AssertionError: Values are not equal.
+
+
+    [90m[1m[Diff][22m[39m [31m[1mActual[22m[39m / [32m[1mExpected[22m[39m
+
+
+[31m[1m-   [41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m33m1[31m[49m[41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m39m[31m[49m[41m[37m [31m[49m[41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m33m2[31m[49m[41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m39m[31m[49m[41m[37m [31m[49m[41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m33m3[31m[49m[41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m39m[31m[49m[41m[37m [31m[49m[41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m33m1[31m[49m[41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m39m[31m[49m[41m[37m [31m[49m[41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m33m4[31m[49m[41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m39m[31m[49m[41m[37m [31m[49m[41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m33m6[31m[49m[41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m39m[31m[49m[41m[37m [31m[49m[41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m33m7[31m[49m[41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m39m[31m[49m\n
+[22m[39m[31m[1m-   [41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m33m5[31m[49m[41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m39m[31m[49m[41m[37m [31m[49m[41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m33m0[31m[49m[41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m39m[31m[49m[41m[37m [31m[49m[41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m33m5[31m[49m[41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m39m[31m[49m[41m[37m [31m[49m[41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m33m1[31m[49m[41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m39m[31m[49m[41m[37m [31m[49m[41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m33m99[31m[49m[41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m39m[31m[49m[41m[37m [31m[49m[41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m33m99[31m[49m[41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m39m[31m[49m\n
+[22m[39m[31m[1m-   [41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m33m7[31m[49m[41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m39m[31m[49m[41m[37m [31m[49m[41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m33m99[31m[49m[41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m39m[31m[49m\n
+[22m[39m[32m[1m+   [42m[37m1[32m[49m[42m[37m [32m[49m[42m[37m2[32m[49m[42m[37m [32m[49m[42m[37m3[32m[49m[42m[37m [32m[49m[42m[37m1[32m[49m[42m[37m [32m[49m[42m[37m4[32m[49m[42m[37m [32m[49m[42m[37m6[32m[49m[42m[37m [32m[49m[42m[37m7[32m[49m\n
+[22m[39m[32m[1m+   [42m[37m5[32m[49m[42m[37m [32m[49m[42m[37m0[32m[49m[42m[37m [32m[49m[42m[37m5[32m[49m[42m[37m [32m[49m[42m[37m1[32m[49m[42m[37m [32m[49m[42m[37m99[32m[49m[42m[37m [32m[49m[42m[37m99[32m[49m\n
+[22m[39m[32m[1m+   [42m[37m7[32m[49m[42m[37m [32m[49m[42m[37m99[32m[49m\n
+[22m[39m[37m    
+[39m
+
+  throw new AssertionError(message);
+[0m[31m        ^[0m
+    at [0m[1m[3massertEquals[0m ([0m[36mhttps://jsr.io/@std/assert/1.0.19/equals.ts[0m:[0m[33m67[0m:[0m[33m9[0m)
+    at [0m[1m[3mexecuteModule[0m ([0m[2m[38;5;245mfile:///Users/oubiwann/lab/lykn/lang/.worktrees/0.6.x/[0m[0m[36mtest/forms/discard-bindings.test.js[0m:[0m[33m32[0m:[0m[33m5[0m)
+    at async [0m[2m[38;5;245mfile:///Users/oubiwann/lab/lykn/lang/.worktrees/0.6.x/[0m[0m[36mtest/forms/discard-bindings.test.js[0m:[0m[33m134[0m:[0m[33m3[0m
+
+public typed Bind checks stay visible and preserve effects [0m[38;5;245m=> ./test/forms/discard-bindings.test.js:200:6[0m
+[0m[1m[31merror[0m: AssertionError: Values are not equal.
+
+
+    [90m[1m[Diff][22m[39m [31m[1mActual[22m[39m / [32m[1mExpected[22m[39m
+
+
+[31m[1m-   [41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m33m7[31m[49m[41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m39m[31m[49m[41m[37m [31m[49m[41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m33m1[31m[49m[41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m39m[31m[49m\n
+[22m[39m[31m[1m-   [41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m33m7[31m[49m[41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m39m[31m[49m\n
+[22m[39m[31m[1m-   [41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m33m7[31m[49m[41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m39m[31m[49m[41m[37m [31m[49m[41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m33m7[31m[49m[41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m39m[31m[49m[41m[37m [31m[49m[41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m33m3[31m[49m[41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m39m[31m[49m\n
+[22m[39m[31m[1m-   [41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m33m4[31m[49m[41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m39m[31m[49m[41m[37m [31m[49m[41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m33m0[31m[49m[41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m39m[31m[49m\n
+[22m[39m[31m[1m-   [41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m33m7[31m[49m[41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m39m[31m[49m\n
+[22m[39m[31m[1m-   [41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m33m41[31m[49m[41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m39m[31m[49m\n
+[22m[39m[31m[1m-   [41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m33m1[31m[49m[41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m39m[31m[49m[41m[37m [31m[49m[41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m33m1[31m[49m[41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m39m[31m[49m\n
+[22m[39m[31m[1m-   [41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m33m2[31m[49m[41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m39m[31m[49m[41m[37m [31m[49m[41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m33m0[31m[49m[41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m39m[31m[49m[41m[37m [31m[49m[41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m33m1[31m[49m[41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m39m[31m[49m\n
+[22m[39m[31m[1m-   [41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m33m3[31m[49m[41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m39m[31m[49m[41m[37m [31m[49m[41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m33m1[31m[49m[41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m39m[31m[49m[41m[37m [31m[49m[41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m33m2[31m[49m[41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m39m[31m[49m\n
+[22m[39m[31m[1m-   [41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m33m4[31m[49m[41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m39m[31m[49m[41m[37m [31m[49m[41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m33m2[31m[49m[41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m39m[31m[49m[41m[37m [31m[49m[41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m33m0[31m[49m[41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m39m[31m[49m[41m[37m [31m[49m[41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m33m1[31m[49m[41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m39m[31m[49m\n
+[22m[39m[31m[1m-   [41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m33m5[31m[49m[41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m39m[31m[49m[41m[37m [31m[49m[41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m33m2[31m[49m[41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m39m[31m[49m[41m[37m [31m[49m[41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m33m2[31m[49m[41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m39m[31m[49m[41m[37m [31m[49m[41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m33m1[31m[49m[41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m39m[31m[49m\n
+[22m[39m[31m[1m-   [41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m33m6[31m[49m[41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m39m[31m[49m[41m[37m [31m[49m[41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m33m3[31m[49m[41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m39m[31m[49m[41m[37m [31m[49m[41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m33m0[31m[49m[41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m39m[31m[49m[41m[37m [31m[49m[41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m33m0[31m[49m[41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m39m[31m[49m\n
+[22m[39m[31m[1m-   [41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m33m11[31m[49m[41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m39m[31m[49m\n
+[22m[39m[32m[1m+   [42m[37m7[32m[49m[42m[37m [32m[49m[42m[37m1[32m[49m\n
+[22m[39m[32m[1m+   [42m[37m7[32m[49m\n
+[22m[39m[32m[1m+   [42m[37m7[32m[49m[42m[37m [32m[49m[42m[37m7[32m[49m[42m[37m [32m[49m[42m[37m3[32m[49m\n
+[22m[39m[32m[1m+   [42m[37m4[32m[49m[42m[37m [32m[49m[42m[37m0[32m[49m\n
+[22m[39m[32m[1m+   [42m[37m7[32m[49m\n
+[22m[39m[32m[1m+   [42m[37m41[32m[49m\n
+[22m[39m[32m[1m+   [42m[37m1[32m[49m[42m[37m [32m[49m[42m[37m1[32m[49m\n
+[22m[39m[32m[1m+   [42m[37m2[32m[49m[42m[37m [32m[49m[42m[37m0[32m[49m[42m[37m [32m[49m[42m[37m1[32m[49m\n
+[22m[39m[32m[1m+   [42m[37m3[32m[49m[42m[37m [32m[49m[42m[37m1[32m[49m[42m[37m [32m[49m[42m[37m2[32m[49m\n
+[22m[39m[32m[1m+   [42m[37m4[32m[49m[42m[37m [32m[49m[42m[37m2[32m[49m[42m[37m [32m[49m[42m[37m0[32m[49m[42m[37m [32m[49m[42m[37m1[32m[49m\n
+[22m[39m[32m[1m+   [42m[37m5[32m[49m[42m[37m [32m[49m[42m[37m2[32m[49m[42m[37m [32m[49m[42m[37m2[32m[49m[42m[37m [32m[49m[42m[37m1[32m[49m\n
+[22m[39m[32m[1m+   [42m[37m6[32m[49m[42m[37m [32m[49m[42m[37m3[32m[49m[42m[37m [32m[49m[42m[37m0[32m[49m[42m[37m [32m[49m[42m[37m0[32m[49m\n
+[22m[39m[32m[1m+   [42m[37m11[32m[49m\n
+[22m[39m[37m    
+[39m
+
+  throw new AssertionError(message);
+[0m[31m        ^[0m
+    at [0m[1m[3massertEquals[0m ([0m[36mhttps://jsr.io/@std/assert/1.0.19/equals.ts[0m:[0m[33m67[0m:[0m[33m9[0m)
+    at [0m[1m[3mexecuteModule[0m ([0m[2m[38;5;245mfile:///Users/oubiwann/lab/lykn/lang/.worktrees/0.6.x/[0m[0m[36mtest/forms/discard-bindings.test.js[0m:[0m[33m32[0m:[0m[33m5[0m)
+    at async [0m[2m[38;5;245mfile:///Users/oubiwann/lab/lykn/lang/.worktrees/0.6.x/[0m[0m[36mtest/forms/discard-bindings.test.js[0m:[0m[33m201[0m:[0m[33m3[0m
+
+public source inline exports expose only source bindings [0m[38;5;245m=> ./test/forms/discard-bindings.test.js:326:6[0m
+[0m[1m[31merror[0m: AssertionError: Values are not equal.
+
+
+    [90m[1m[Diff][22m[39m [31m[1mActual[22m[39m / [32m[1mExpected[22m[39m
+
+
+[31m[1m-   [41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m33m1[31m[49m[41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m39m[31m[49m\n
+[22m[39m[32m[1m+   [42m[37m1[32m[49m\n
+[22m[39m[37m    ["visible"]\n
+[39m[31m[1m-   [41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m33m7[31m[49m[41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m39m[31m[49m\n
+[22m[39m[32m[1m+   [42m[37m7[32m[49m\n
+[22m[39m[37m    
+[39m
+
+  throw new AssertionError(message);
+[0m[31m        ^[0m
+    at [0m[1m[3massertEquals[0m ([0m[36mhttps://jsr.io/@std/assert/1.0.19/equals.ts[0m:[0m[33m67[0m:[0m[33m9[0m)
+    at [0m[2m[38;5;245mfile:///Users/oubiwann/lab/lykn/lang/.worktrees/0.6.x/[0m[0m[36mtest/forms/discard-bindings.test.js[0m:[0m[33m346[0m:[0m[33m3[0m
+
+public binding patterns preserve spread, keys, assignment, and legacy catch [0m[38;5;245m=> ./test/forms/discard-bindings.test.js:381:6[0m
+[0m[1m[31merror[0m: AssertionError: Values are not equal.
+
+
+    [90m[1m[Diff][22m[39m [31m[1mActual[22m[39m / [32m[1mExpected[22m[39m
+
+
+[31m[1m-   [41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m33m17[31m[49m[41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m39m[31m[49m[41m[37m [31m[49m[41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m33m23[31m[49m[41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m39m[31m[49m[41m[37m [31m[49m[41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m33m31[31m[49m[41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m39m[31m[49m[41m[37m [31m[49m[41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m33m5[31m[49m[41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m39m[31m[49m[41m[37m [31m[49m[41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m33m6[31m[49m[41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m39m[31m[49m[41m[37m [31m[49m[41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m33m9[31m[49m[41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m39m[31m[49m[41m[37m [31m[49m[41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m33m23[31m[49m[41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m39m[31m[49m[41m[37m [31m[49m[41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m33m8[31m[49m[41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m39m[31m[49m\n
+[22m[39m[32m[1m+   [42m[37m17[32m[49m[42m[37m [32m[49m[42m[37m23[32m[49m[42m[37m [32m[49m[42m[37m31[32m[49m[42m[37m [32m[49m[42m[37m5[32m[49m[42m[37m [32m[49m[42m[37m6[32m[49m[42m[37m [32m[49m[42m[37m9[32m[49m[42m[37m [32m[49m[42m[37m23[32m[49m[42m[37m [32m[49m[42m[37m8[32m[49m\n
+[22m[39m[37m    
+[39m
+
+  throw new AssertionError(message);
+[0m[31m        ^[0m
+    at [0m[1m[3massertEquals[0m ([0m[36mhttps://jsr.io/@std/assert/1.0.19/equals.ts[0m:[0m[33m67[0m:[0m[33m9[0m)
+    at [0m[1m[3mexecuteModule[0m ([0m[2m[38;5;245mfile:///Users/oubiwann/lab/lykn/lang/.worktrees/0.6.x/[0m[0m[36mtest/forms/discard-bindings.test.js[0m:[0m[33m32[0m:[0m[33m5[0m)
+    at async [0m[2m[38;5;245mfile:///Users/oubiwann/lab/lykn/lang/.worktrees/0.6.x/[0m[0m[36mtest/forms/discard-bindings.test.js[0m:[0m[33m382[0m:[0m[33m3[0m
+
+public finalized JSON and fragments retain independent private state [0m[38;5;245m=> ./test/forms/discard-bindings.test.js:470:6[0m
+[0m[1m[31merror[0m: AssertionError: Values are not equal.
+
+
+    [90m[1m[Diff][22m[39m [31m[1mActual[22m[39m / [32m[1mExpected[22m[39m
+
+
+[31m[1m-   [41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m33m7[31m[49m[41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m39m[31m[49m[41m[37m [31m[49m[41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m33m8[31m[49m[41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m39m[31m[49m\n
+[22m[39m[32m[1m+   [42m[37m7[32m[49m[42m[37m [32m[49m[42m[37m8[32m[49m\n
+[22m[39m[37m    
+[39m
+
+  throw new AssertionError(message);
+[0m[31m        ^[0m
+    at [0m[1m[3massertEquals[0m ([0m[36mhttps://jsr.io/@std/assert/1.0.19/equals.ts[0m:[0m[33m67[0m:[0m[33m9[0m)
+    at [0m[1m[3mexecuteModule[0m ([0m[2m[38;5;245mfile:///Users/oubiwann/lab/lykn/lang/.worktrees/0.6.x/[0m[0m[36mtest/forms/discard-bindings.test.js[0m:[0m[33m32[0m:[0m[33m5[0m)
+    at async [0m[2m[38;5;245mfile:///Users/oubiwann/lab/lykn/lang/.worktrees/0.6.x/[0m[0m[36mtest/forms/discard-bindings.test.js[0m:[0m[33m476[0m:[0m[33m3[0m
+
+public browser delivery executes discard and nested rest behavior [0m[38;5;245m=> ./test/forms/discard-bindings.test.js:487:6[0m
+[0m[1m[31merror[0m: AssertionError: Values are not equal.
+
+
+    [90m[1m[Diff][22m[39m [31m[1mActual[22m[39m / [32m[1mExpected[22m[39m
+
+
+[31m[1m-   [41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m33m99[31m[49m[41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m39m[31m[49m[41m[37m [31m[49m[41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m33m1[31m[49m[41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m39m[31m[49m[41m[37m [31m[49m[41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m33m7[31m[49m[41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m39m[31m[49m\n
+[22m[39m[32m[1m+   [42m[37m99[32m[49m[42m[37m [32m[49m[42m[37m1[32m[49m[42m[37m [32m[49m[42m[37m7[32m[49m\n
+[22m[39m[37m    
+[39m
+
+  throw new AssertionError(message);
+[0m[31m        ^[0m
+    at [0m[1m[3massertEquals[0m ([0m[36mhttps://jsr.io/@std/assert/1.0.19/equals.ts[0m:[0m[33m67[0m:[0m[33m9[0m)
+    at [0m[1m[3mexecuteModule[0m ([0m[2m[38;5;245mfile:///Users/oubiwann/lab/lykn/lang/.worktrees/0.6.x/[0m[0m[36mtest/forms/discard-bindings.test.js[0m:[0m[33m32[0m:[0m[33m5[0m)
+    at async [0m[2m[38;5;245mfile:///Users/oubiwann/lab/lykn/lang/.worktrees/0.6.x/[0m[0m[36mtest/forms/discard-bindings.test.js[0m:[0m[33m488[0m:[0m[33m3[0m
+
+S03 public declarations and loop binders discard without losing effects [0m[38;5;245m=> ./test/forms/remaining-discard-bindings.test.js:52:6[0m
+[0m[1m[31merror[0m: AssertionError: Values are not equal.
+
+
+    [90m[1m[Diff][22m[39m [31m[1mActual[22m[39m / [32m[1mExpected[22m[39m
+
+
+[31m[1m-   [41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m33m99[31m[49m[41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m39m[31m[49m[41m[37m [31m[49m[41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m33m7[31m[49m[41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m39m[31m[49m[41m[37m [31m[49m[41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m33m1[31m[49m[41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m39m[31m[49m\n
+[22m[39m[31m[1m-   [41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m33m1[31m[49m[41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m39m[31m[49m\n
+[22m[39m[31m[1m-   [41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m33m2[31m[49m[41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m39m[31m[49m\n
+[22m[39m[31m[1m-   [41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m33m1[31m[49m[41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m39m[31m[49m\n
+[22m[39m[32m[1m+   [42m[37m99[32m[49m[42m[37m [32m[49m[42m[37m7[32m[49m[42m[37m [32m[49m[42m[37m1[32m[49m\n
+[22m[39m[32m[1m+   [42m[37m1[32m[49m\n
+[22m[39m[32m[1m+   [42m[37m2[32m[49m\n
+[22m[39m[32m[1m+   [42m[37m1[32m[49m\n
+[22m[39m[37m    
+[39m
+
+  throw new AssertionError(message);
+[0m[31m        ^[0m
+    at [0m[1m[3massertEquals[0m ([0m[36mhttps://jsr.io/@std/assert/1.0.19/equals.ts[0m:[0m[33m67[0m:[0m[33m9[0m)
+    at [0m[1m[3mexecuteModule[0m ([0m[2m[38;5;245mfile:///Users/oubiwann/lab/lykn/lang/.worktrees/0.6.x/[0m[0m[36mtest/forms/remaining-discard-bindings.test.js[0m:[0m[33m25[0m:[0m[33m5[0m)
+    at async [0m[2m[38;5;245mfile:///Users/oubiwann/lab/lykn/lang/.worktrees/0.6.x/[0m[0m[36mtest/forms/remaining-discard-bindings.test.js[0m:[0m[33m53[0m:[0m[33m3[0m
+
+S03 public callable and class parameter slots preserve arity and laziness [0m[38;5;245m=> ./test/forms/remaining-discard-bindings.test.js:109:6[0m
+[0m[1m[31merror[0m: AssertionError: Values are not equal.
+
+
+    [90m[1m[Diff][22m[39m [31m[1mActual[22m[39m / [32m[1mExpected[22m[39m
+
+
+[31m[1m-   [41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m33m7[31m[49m[41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m39m[31m[49m[41m[37m [31m[49m[41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m33m7[31m[49m[41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m39m[31m[49m[41m[37m [31m[49m[41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m33m7[31m[49m[41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m39m[31m[49m[41m[37m [31m[49m[41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m33m2[31m[49m[41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m39m[31m[49m[41m[37m [31m[49m[41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m33m2[31m[49m[41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m39m[31m[49m[41m[37m [31m[49m[41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m33m2[31m[49m[41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m39m[31m[49m[41m[37m [31m[49m[41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m33m0[31m[49m[41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m39m[31m[49m\n
+[22m[39m[31m[1m-   [41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m33m99[31m[49m[41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m39m[31m[49m[41m[37m [31m[49m[41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m33m99[31m[49m[41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m39m[31m[49m[41m[37m [31m[49m[41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m33m1[31m[49m[41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m39m[31m[49m[41m[37m [31m[49m[41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m33m99[31m[49m[41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m39m[31m[49m\n
+[22m[39m[31m[1m-   [41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m33m1[31m[49m[41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m39m[31m[49m[41m[37m [31m[49m[41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m33m0[31m[49m[41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m39m[31m[49m\n
+[22m[39m[31m[1m-   [41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m33m99[31m[49m[41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m39m[31m[49m[41m[37m [31m[49m[41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m33m1[31m[49m[41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m39m[31m[49m[41m[37m [31m[49m[41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m33m1[31m[49m[41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m39m[31m[49m\n
+[22m[39m[31m[1m-   [41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m33m99[31m[49m[41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m39m[31m[49m[41m[37m [31m[49m[41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m33m1[31m[49m[41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m39m[31m[49m\n
+[22m[39m[31m[1m-   [41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m33m99[31m[49m[41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m39m[31m[49m[41m[37m [31m[49m[41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m33m99[31m[49m[41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m39m[31m[49m[41m[37m [31m[49m[41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m33m7[31m[49m[41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m39m[31m[49m[41m[37m [31m[49m[41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m33m7[31m[49m[41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m39m[31m[49m\n
+[22m[39m[31m[1m-   [41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m33m99[31m[49m[41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m39m[31m[49m\n
+[22m[39m[31m[1m-   [41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m33m7[31m[49m[41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m39m[31m[49m[41m[37m [31m[49m[41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m33m99[31m[49m[41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m39m[31m[49m\n
+[22m[39m[31m[1m-   [41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m33m99[31m[49m[41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m39m[31m[49m[41m[37m [31m[49m[41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m33m99[31m[49m[41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m39m[31m[49m\n
+[22m[39m[31m[1m-   [41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m33m5[31m[49m[41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m39m[31m[49m[41m[37m [31m[49m[41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m33m0[31m[49m[41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m39m[31m[49m\n
+[22m[39m[31m[1m-   [41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m33m1[31m[49m[41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m39m[31m[49m[41m[37m [31m[49m[41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m33m1[31m[49m[41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m39m[31m[49m\n
+[22m[39m[32m[1m+   [42m[37m7[32m[49m[42m[37m [32m[49m[42m[37m7[32m[49m[42m[37m [32m[49m[42m[37m7[32m[49m[42m[37m [32m[49m[42m[37m2[32m[49m[42m[37m [32m[49m[42m[37m2[32m[49m[42m[37m [32m[49m[42m[37m2[32m[49m[42m[37m [32m[49m[42m[37m0[32m[49m\n
+[22m[39m[32m[1m+   [42m[37m99[32m[49m[42m[37m [32m[49m[42m[37m99[32m[49m[42m[37m [32m[49m[42m[37m1[32m[49m[42m[37m [32m[49m[42m[37m99[32m[49m\n
+[22m[39m[32m[1m+   [42m[37m1[32m[49m[42m[37m [32m[49m[42m[37m0[32m[49m\n
+[22m[39m[32m[1m+   [42m[37m99[32m[49m[42m[37m [32m[49m[42m[37m1[32m[49m[42m[37m [32m[49m[42m[37m1[32m[49m\n
+[22m[39m[32m[1m+   [42m[37m99[32m[49m[42m[37m [32m[49m[42m[37m1[32m[49m\n
+[22m[39m[32m[1m+   [42m[37m99[32m[49m[42m[37m [32m[49m[42m[37m99[32m[49m[42m[37m [32m[49m[42m[37m7[32m[49m[42m[37m [32m[49m[42m[37m7[32m[49m\n
+[22m[39m[32m[1m+   [42m[37m99[32m[49m\n
+[22m[39m[32m[1m+   [42m[37m7[32m[49m[42m[37m [32m[49m[42m[37m99[32m[49m\n
+[22m[39m[32m[1m+   [42m[37m99[32m[49m[42m[37m [32m[49m[42m[37m99[32m[49m\n
+[22m[39m[32m[1m+   [42m[37m5[32m[49m[42m[37m [32m[49m[42m[37m0[32m[49m\n
+[22m[39m[32m[1m+   [42m[37m1[32m[49m[42m[37m [32m[49m[42m[37m1[32m[49m\n
+[22m[39m[37m    
+[39m
+
+  throw new AssertionError(message);
+[0m[31m        ^[0m
+    at [0m[1m[3massertEquals[0m ([0m[36mhttps://jsr.io/@std/assert/1.0.19/equals.ts[0m:[0m[33m67[0m:[0m[33m9[0m)
+    at [0m[1m[3mexecuteModule[0m ([0m[2m[38;5;245mfile:///Users/oubiwann/lab/lykn/lang/.worktrees/0.6.x/[0m[0m[36mtest/forms/remaining-discard-bindings.test.js[0m:[0m[33m25[0m:[0m[33m5[0m)
+    at async [0m[2m[38;5;245mfile:///Users/oubiwann/lab/lykn/lang/.worktrees/0.6.x/[0m[0m[36mtest/forms/remaining-discard-bindings.test.js[0m:[0m[33m110[0m:[0m[33m3[0m
+
+S03 public catch keeps the writer's expression-binding grammar [0m[38;5;245m=> ./test/forms/remaining-discard-bindings.test.js:214:6[0m
+[0m[1m[31merror[0m: AssertionError: Values are not equal.
+
+
+    [90m[1m[Diff][22m[39m [31m[1mActual[22m[39m / [32m[1mExpected[22m[39m
+
+
+[31m[1m-   [41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m33m99[31m[49m[41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m39m[31m[49m[41m[37m [31m[49m[41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m33m1[31m[49m[41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m39m[31m[49m\n
+[22m[39m[31m[1m-   [41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m33m99[31m[49m[41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m39m[31m[49m[41m[37m [31m[49m[41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m33m2[31m[49m[41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m39m[31m[49m\n
+[22m[39m[32m[1m+   [42m[37m99[32m[49m[42m[37m [32m[49m[42m[37m1[32m[49m\n
+[22m[39m[32m[1m+   [42m[37m99[32m[49m[42m[37m [32m[49m[42m[37m2[32m[49m\n
+[22m[39m[37m    
+[39m
+
+  throw new AssertionError(message);
+[0m[31m        ^[0m
+    at [0m[1m[3massertEquals[0m ([0m[36mhttps://jsr.io/@std/assert/1.0.19/equals.ts[0m:[0m[33m67[0m:[0m[33m9[0m)
+    at [0m[1m[3mexecuteModule[0m ([0m[2m[38;5;245mfile:///Users/oubiwann/lab/lykn/lang/.worktrees/0.6.x/[0m[0m[36mtest/forms/remaining-discard-bindings.test.js[0m:[0m[33m25[0m:[0m[33m5[0m)
+    at async [0m[2m[38;5;245mfile:///Users/oubiwann/lab/lykn/lang/.worktrees/0.6.x/[0m[0m[36mtest/forms/remaining-discard-bindings.test.js[0m:[0m[33m215[0m:[0m[33m3[0m
+
+S03 spread parameters project source names and preserve fallback lookup [0m[38;5;245m=> ./test/forms/remaining-discard-bindings.test.js:262:6[0m
+[0m[1m[31merror[0m: AssertionError: Values are not equal.
+
+
+    [90m[1m[Diff][22m[39m [31m[1mActual[22m[39m / [32m[1mExpected[22m[39m
+
+
+[31m[1m-   [41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m33m99[31m[49m[41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m39m[31m[49m[41m[37m [31m[49m[41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m33m2[31m[49m[41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m39m[31m[49m[41m[37m [31m[49m[41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m33m2[31m[49m[41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m39m[31m[49m[41m[37m [31m[49m[41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m33m8[31m[49m[41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m39m[31m[49m\n
+[22m[39m[32m[1m+   [42m[37m99[32m[49m[42m[37m [32m[49m[42m[37m2[32m[49m[42m[37m [32m[49m[42m[37m2[32m[49m[42m[37m [32m[49m[42m[37m8[32m[49m\n
+[22m[39m[37m    
+[39m
+
+  throw new AssertionError(message);
+[0m[31m        ^[0m
+    at [0m[1m[3massertEquals[0m ([0m[36mhttps://jsr.io/@std/assert/1.0.19/equals.ts[0m:[0m[33m67[0m:[0m[33m9[0m)
+    at [0m[1m[3mexecuteModule[0m ([0m[2m[38;5;245mfile:///Users/oubiwann/lab/lykn/lang/.worktrees/0.6.x/[0m[0m[36mtest/forms/remaining-discard-bindings.test.js[0m:[0m[33m25[0m:[0m[33m5[0m)
+    at async [0m[2m[38;5;245mfile:///Users/oubiwann/lab/lykn/lang/.worktrees/0.6.x/[0m[0m[36mtest/forms/remaining-discard-bindings.test.js[0m:[0m[33m263[0m:[0m[33m3[0m
+
+S03 public zero-name grouped patterns keep static alias keys [0m[38;5;245m=> ./test/forms/remaining-discard-bindings.test.js:303:6[0m
+[0m[1m[31merror[0m: AssertionError: Values are not equal.
+
+
+    [90m[1m[Diff][22m[39m [31m[1mActual[22m[39m / [32m[1mExpected[22m[39m
+
+
+[31m[1m-   [41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m33m99[31m[49m[41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m39m[31m[49m[41m[37m [31m[49m[41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m33m6[31m[49m[41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m39m[31m[49m[41m[37m [31m[49m[41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m33m1[31m[49m[41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m39m[31m[49m\n
+[22m[39m[32m[1m+   [42m[37m99[32m[49m[42m[37m [32m[49m[42m[37m6[32m[49m[42m[37m [32m[49m[42m[37m1[32m[49m\n
+[22m[39m[37m    
+[39m
+
+  throw new AssertionError(message);
+[0m[31m        ^[0m
+    at [0m[1m[3massertEquals[0m ([0m[36mhttps://jsr.io/@std/assert/1.0.19/equals.ts[0m:[0m[33m67[0m:[0m[33m9[0m)
+    at [0m[1m[3mexecuteModule[0m ([0m[2m[38;5;245mfile:///Users/oubiwann/lab/lykn/lang/.worktrees/0.6.x/[0m[0m[36mtest/forms/remaining-discard-bindings.test.js[0m:[0m[33m25[0m:[0m[33m5[0m)
+    at async [0m[2m[38;5;245mfile:///Users/oubiwann/lab/lykn/lang/.worktrees/0.6.x/[0m[0m[36mtest/forms/remaining-discard-bindings.test.js[0m:[0m[33m304[0m:[0m[33m3[0m
+
+S03 multi-clause signature guard is early and one-clause builders delegate [0m[38;5;245m=> ./test/forms/remaining-discard-bindings.test.js:389:6[0m
+[0m[1m[31merror[0m: AssertionError: Values are not equal.
+
+
+    [90m[1m[Diff][22m[39m [31m[1mActual[22m[39m / [32m[1mExpected[22m[39m
+
+
+[31m[1m-   [41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m33m8[31m[49m[41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m39m[31m[49m[41m[37m [31m[49m[41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m33m2[31m[49m[41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m39m[31m[49m\n
+[22m[39m[31m[1m-   [41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m33m7[31m[49m[41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m39m[31m[49m[41m[37m [31m[49m[41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m33m2[31m[49m[41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m39m[31m[49m\n
+[22m[39m[32m[1m+   [42m[37m8[32m[49m[42m[37m [32m[49m[42m[37m2[32m[49m\n
+[22m[39m[32m[1m+   [42m[37m7[32m[49m[42m[37m [32m[49m[42m[37m2[32m[49m\n
+[22m[39m[37m    
+[39m
+
+  throw new AssertionError(message);
+[0m[31m        ^[0m
+    at [0m[1m[3massertEquals[0m ([0m[36mhttps://jsr.io/@std/assert/1.0.19/equals.ts[0m:[0m[33m67[0m:[0m[33m9[0m)
+    at [0m[1m[3mexecuteModule[0m ([0m[2m[38;5;245mfile:///Users/oubiwann/lab/lykn/lang/.worktrees/0.6.x/[0m[0m[36mtest/forms/remaining-discard-bindings.test.js[0m:[0m[33m25[0m:[0m[33m5[0m)
+    at async [0m[2m[38;5;245mfile:///Users/oubiwann/lab/lykn/lang/.worktrees/0.6.x/[0m[0m[36mtest/forms/remaining-discard-bindings.test.js[0m:[0m[33m428[0m:[0m[33m3[0m
+
+S03 raw compiler IR stays literal while source expansion prepares discards [0m[38;5;245m=> ./test/forms/remaining-discard-bindings.test.js:441:6[0m
+[0m[1m[31merror[0m: AssertionError: Values are not equal.
+
+
+    [90m[1m[Diff][22m[39m [31m[1mActual[22m[39m / [32m[1mExpected[22m[39m
+
+
+[31m[1m-   [41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m33m7[31m[49m[41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m39m[31m[49m\n
+[22m[39m[32m[1m+   [42m[37m7[32m[49m\n
+[22m[39m[37m    
+[39m
+
+  throw new AssertionError(message);
+[0m[31m        ^[0m
+    at [0m[1m[3massertEquals[0m ([0m[36mhttps://jsr.io/@std/assert/1.0.19/equals.ts[0m:[0m[33m67[0m:[0m[33m9[0m)
+    at [0m[1m[3mexecuteModule[0m ([0m[2m[38;5;245mfile:///Users/oubiwann/lab/lykn/lang/.worktrees/0.6.x/[0m[0m[36mtest/forms/remaining-discard-bindings.test.js[0m:[0m[33m25[0m:[0m[33m5[0m)
+    at async [0m[2m[38;5;245mfile:///Users/oubiwann/lab/lykn/lang/.worktrees/0.6.x/[0m[0m[36mtest/forms/remaining-discard-bindings.test.js[0m:[0m[33m445[0m:[0m[33m3[0m
+
+S03 browser compilation and staged source facade share public behavior [0m[38;5;245m=> ./test/forms/remaining-discard-bindings.test.js:499:6[0m
+[0m[1m[31merror[0m: AssertionError: Values are not equal.
+
+
+    [90m[1m[Diff][22m[39m [31m[1mActual[22m[39m / [32m[1mExpected[22m[39m
+
+
+[31m[1m-   [41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m33m99[31m[49m[41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m39m[31m[49m[41m[37m [31m[49m[41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m33m8[31m[49m[41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m39m[31m[49m[41m[37m [31m[49m[41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m33m3[31m[49m[41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m39m[31m[49m\n
+[22m[39m[32m[1m+   [42m[37m99[32m[49m[42m[37m [32m[49m[42m[37m8[32m[49m[42m[37m [32m[49m[42m[37m3[32m[49m\n
+[22m[39m[37m    
+[39m
+
+  throw new AssertionError(message);
+[0m[31m        ^[0m
+    at [0m[1m[3massertEquals[0m ([0m[36mhttps://jsr.io/@std/assert/1.0.19/equals.ts[0m:[0m[33m67[0m:[0m[33m9[0m)
+    at [0m[1m[3mexecuteModule[0m ([0m[2m[38;5;245mfile:///Users/oubiwann/lab/lykn/lang/.worktrees/0.6.x/[0m[0m[36mtest/forms/remaining-discard-bindings.test.js[0m:[0m[33m25[0m:[0m[33m5[0m)
+    at async [0m[2m[38;5;245mfile:///Users/oubiwann/lab/lykn/lang/.worktrees/0.6.x/[0m[0m[36mtest/forms/remaining-discard-bindings.test.js[0m:[0m[33m509[0m:[0m[33m3[0m
+
+macro output is checked as a real binding and legal structural slots stay legal [0m[38;5;245m=> ./test/forms/reserved-binding-output.test.js:45:6[0m
+[0m[1m[31merror[0m: AssertionError: Values are not equal.
+
+
+    [90m[1m[Diff][22m[39m [31m[1mActual[22m[39m / [32m[1mExpected[22m[39m
+
+
+[31m[1m-   [41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m33m0[31m[49m[41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m39m[31m[49m\n
+[22m[39m[32m[1m+   [42m[37m0[32m[49m\n
+[22m[39m[37m    
+[39m
+
+  throw new AssertionError(message);
+[0m[31m        ^[0m
+    at [0m[1m[3massertEquals[0m ([0m[36mhttps://jsr.io/@std/assert/1.0.19/equals.ts[0m:[0m[33m67[0m:[0m[33m9[0m)
+    at [0m[1m[3mexecuteModule[0m ([0m[2m[38;5;245mfile:///Users/oubiwann/lab/lykn/lang/.worktrees/0.6.x/[0m[0m[36mtest/forms/reserved-binding-output.test.js[0m:[0m[33m22[0m:[0m[33m5[0m)
+    at async [0m[2m[38;5;245mfile:///Users/oubiwann/lab/lykn/lang/.worktrees/0.6.x/[0m[0m[36mtest/forms/reserved-binding-output.test.js[0m:[0m[33m52[0m:[0m[33m3[0m
+
+public postconditions see body declarations in either textual order [0m[38;5;245m=> ./test/forms/reserved-binding-output.test.js:85:6[0m
+[0m[1m[31merror[0m: AssertionError: Values are not equal.
+
+
+    [90m[1m[Diff][22m[39m [31m[1mActual[22m[39m / [32m[1mExpected[22m[39m
+
+
+[31m[1m-   [41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m33mtrue[31m[49m[41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m39m[31m[49m\n
+[22m[39m[32m[1m+   [42m[37mtrue[32m[49m\n
+[22m[39m[37m    
+[39m
+
+  throw new AssertionError(message);
+[0m[31m        ^[0m
+    at [0m[1m[3massertEquals[0m ([0m[36mhttps://jsr.io/@std/assert/1.0.19/equals.ts[0m:[0m[33m67[0m:[0m[33m9[0m)
+    at [0m[1m[3mexecuteModule[0m ([0m[2m[38;5;245mfile:///Users/oubiwann/lab/lykn/lang/.worktrees/0.6.x/[0m[0m[36mtest/forms/reserved-binding-output.test.js[0m:[0m[33m22[0m:[0m[33m5[0m)
+    at async [0m[2m[38;5;245mfile:///Users/oubiwann/lab/lykn/lang/.worktrees/0.6.x/[0m[0m[36mtest/forms/reserved-binding-output.test.js[0m:[0m[33m89[0m:[0m[33m6[0m
+
+browser compile rejects binders and emits legal module output [0m[38;5;245m=> ./test/forms/reserved-binding-output.test.js:219:6[0m
+[0m[1m[31merror[0m: AssertionError: Values are not equal.
+
+
+    [90m[1m[Diff][22m[39m [31m[1mActual[22m[39m / [32m[1mExpected[22m[39m
+
+
+[31m[1m-   { const: [41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m32m[31m[49m"browser-ok"[41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m39m[31m[49m }\n
+[22m[39m[32m[1m+   { const: "browser-ok" }\n
+[22m[39m[37m    
+[39m
+
+  throw new AssertionError(message);
+[0m[31m        ^[0m
+    at [0m[1m[3massertEquals[0m ([0m[36mhttps://jsr.io/@std/assert/1.0.19/equals.ts[0m:[0m[33m67[0m:[0m[33m9[0m)
+    at [0m[1m[3mexecuteModule[0m ([0m[2m[38;5;245mfile:///Users/oubiwann/lab/lykn/lang/.worktrees/0.6.x/[0m[0m[36mtest/forms/reserved-binding-output.test.js[0m:[0m[33m22[0m:[0m[33m5[0m)
+    at async [0m[2m[38;5;245mfile:///Users/oubiwann/lab/lykn/lang/.worktrees/0.6.x/[0m[0m[36mtest/forms/reserved-binding-output.test.js[0m:[0m[33m222[0m:[0m[33m3[0m
+
+binding-pattern aliases validate local loop and bind names [0m[38;5;245m=> ./test/forms/reserved-binding-output.test.js:225:6[0m
+[0m[1m[31merror[0m: AssertionError: Values are not equal.
+
+
+    [90m[1m[Diff][22m[39m [31m[1mActual[22m[39m / [32m[1mExpected[22m[39m
+
+
+[31m[1m-   [41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m33m1[31m[49m[41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m39m[31m[49m\n
+[22m[39m[32m[1m+   [42m[37m1[32m[49m\n
+[22m[39m[37m    
+[39m
+
+  throw new AssertionError(message);
+[0m[31m        ^[0m
+    at [0m[1m[3massertEquals[0m ([0m[36mhttps://jsr.io/@std/assert/1.0.19/equals.ts[0m:[0m[33m67[0m:[0m[33m9[0m)
+    at [0m[1m[3mexecuteModule[0m ([0m[2m[38;5;245mfile:///Users/oubiwann/lab/lykn/lang/.worktrees/0.6.x/[0m[0m[36mtest/forms/reserved-binding-output.test.js[0m:[0m[33m22[0m:[0m[33m5[0m)
+    at async [0m[2m[38;5;245mfile:///Users/oubiwann/lab/lykn/lang/.worktrees/0.6.x/[0m[0m[36mtest/forms/reserved-binding-output.test.js[0m:[0m[33m236[0m:[0m[33m3[0m
+
+function defaults are traversed once with producer-specific lambda grammar [0m[38;5;245m=> ./test/forms/reserved-binding-output.test.js:260:6[0m
+[0m[1m[31merror[0m: AssertionError: Values are not equal.
+
+
+    [90m[1m[Diff][22m[39m [31m[1mActual[22m[39m / [32m[1mExpected[22m[39m
+
+
+[31m[1m-   [41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m33m1[31m[49m[41m[37m[31m[49m[41m[37m[[31m[49m[41m[37m39m[31m[49m\n
+[22m[39m[32m[1m+   [42m[37m1[32m[49m\n
+[22m[39m[37m    
+[39m
+
+  throw new AssertionError(message);
+[0m[31m        ^[0m
+    at [0m[1m[3massertEquals[0m ([0m[36mhttps://jsr.io/@std/assert/1.0.19/equals.ts[0m:[0m[33m67[0m:[0m[33m9[0m)
+    at [0m[1m[3mexecuteModule[0m ([0m[2m[38;5;245mfile:///Users/oubiwann/lab/lykn/lang/.worktrees/0.6.x/[0m[0m[36mtest/forms/reserved-binding-output.test.js[0m:[0m[33m22[0m:[0m[33m5[0m)
+    at async [0m[2m[38;5;245mfile:///Users/oubiwann/lab/lykn/lang/.worktrees/0.6.x/[0m[0m[36mtest/forms/reserved-binding-output.test.js[0m:[0m[33m289[0m:[0m[33m3[0m
+
+[0m[1m[37m[41m FAILURES [0m
+
+B2a source clauses isolate parameter names and retain own body sequence [0m[38;5;245m=> ./test/expander/lexical-regions.test.js:31:6[0m
+B2a valid typed default and body macros still expand once [0m[38;5;245m=> ./test/expander/lexical-regions.test.js:64:6[0m
+B2a genfn metadata is inert and excluded from the body region [0m[38;5;245m=> ./test/expander/lexical-regions.test.js:92:6[0m
+B2a public compiler follows emitted Genfn and Genfunc regions [0m[38;5;245m=> ./test/expander/lexical-regions.test.js:120:6[0m
+B2a class methods isolate their parameter lists [0m[38;5;245m=> ./test/expander/lexical-regions.test.js:176:6[0m
+B2a class method defaults expand once and execute [0m[38;5;245m=> ./test/expander/lexical-regions.test.js:188:6[0m
+B2a source Func post sees body declaration independent of keyword order [0m[38;5;245m=> ./test/expander/lexical-regions.test.js:228:6[0m
+B2a public export wrappers expose only their emitted declaration [0m[38;5;245m=> ./test/expander/lexical-regions.test.js:275:6[0m
+B2a kernel import locals participate in enclosing dispatch [0m[38;5;245m=> ./test/expander/lexical-regions.test.js:310:6[0m
+B2a public pass1 preserves a macro after a bound bind-shaped call [0m[38;5;245m=> ./test/expander/lexical-regions.test.js:320:6[0m
+B2a public pass1 retains real unbound macro registration [0m[38;5;245m=> ./test/expander/lexical-regions.test.js:335:6[0m
+B2a public pass1 honors a genuinely bound macro call [0m[38;5;245m=> ./test/expander/lexical-regions.test.js:347:6[0m
+B2a macro result declaration controls following macro dispatch [0m[38;5;245m=> ./test/expander/lexical-regions.test.js:361:6[0m
+public callable and Bind discards keep private identity [0m[38;5;245m=> ./test/forms/discard-bindings.test.js:97:6[0m
+public discard guards, defaults, rests, and schema fields [0m[38;5;245m=> ./test/forms/discard-bindings.test.js:133:6[0m
+public typed Bind checks stay visible and preserve effects [0m[38;5;245m=> ./test/forms/discard-bindings.test.js:200:6[0m
+public source inline exports expose only source bindings [0m[38;5;245m=> ./test/forms/discard-bindings.test.js:326:6[0m
+public binding patterns preserve spread, keys, assignment, and legacy catch [0m[38;5;245m=> ./test/forms/discard-bindings.test.js:381:6[0m
+public finalized JSON and fragments retain independent private state [0m[38;5;245m=> ./test/forms/discard-bindings.test.js:470:6[0m
+public browser delivery executes discard and nested rest behavior [0m[38;5;245m=> ./test/forms/discard-bindings.test.js:487:6[0m
+S03 public declarations and loop binders discard without losing effects [0m[38;5;245m=> ./test/forms/remaining-discard-bindings.test.js:52:6[0m
+S03 public callable and class parameter slots preserve arity and laziness [0m[38;5;245m=> ./test/forms/remaining-discard-bindings.test.js:109:6[0m
+S03 public catch keeps the writer's expression-binding grammar [0m[38;5;245m=> ./test/forms/remaining-discard-bindings.test.js:214:6[0m
+S03 spread parameters project source names and preserve fallback lookup [0m[38;5;245m=> ./test/forms/remaining-discard-bindings.test.js:262:6[0m
+S03 public zero-name grouped patterns keep static alias keys [0m[38;5;245m=> ./test/forms/remaining-discard-bindings.test.js:303:6[0m
+S03 multi-clause signature guard is early and one-clause builders delegate [0m[38;5;245m=> ./test/forms/remaining-discard-bindings.test.js:389:6[0m
+S03 raw compiler IR stays literal while source expansion prepares discards [0m[38;5;245m=> ./test/forms/remaining-discard-bindings.test.js:441:6[0m
+S03 browser compilation and staged source facade share public behavior [0m[38;5;245m=> ./test/forms/remaining-discard-bindings.test.js:499:6[0m
+macro output is checked as a real binding and legal structural slots stay legal [0m[38;5;245m=> ./test/forms/reserved-binding-output.test.js:45:6[0m
+public postconditions see body declarations in either textual order [0m[38;5;245m=> ./test/forms/reserved-binding-output.test.js:85:6[0m
+browser compile rejects binders and emits legal module output [0m[38;5;245m=> ./test/forms/reserved-binding-output.test.js:219:6[0m
+binding-pattern aliases validate local loop and bind names [0m[38;5;245m=> ./test/forms/reserved-binding-output.test.js:225:6[0m
+function defaults are traversed once with producer-specific lambda grammar [0m[38;5;245m=> ./test/forms/reserved-binding-output.test.js:260:6[0m
+
+[0m[31mFAILED[0m | 37 passed | 33 failed [0m[38;5;245m(1s)[0m
+

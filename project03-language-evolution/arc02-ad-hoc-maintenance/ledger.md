@@ -61,3 +61,9 @@ distinct from harness-quality acceptance; S02 continuation remains separately he
 passed both exact focused targets on `e9eeee3d`. The unrelated
 browser compiler size gate remains open. Existing AM rows retain
 their dispositions.
+
+2026-12-08 [D-2612-M6CI unopened intake](arc-plan.md#d-2612-m6ci--unopened-canonical-ci-prerequisite-intake)
+owns the independently observed ordinary-CI M6 dependency/plain-output
+prerequisite gap. It remains open and unrepaired; Arc01's validation-only YAML
+does not close it. No existing AM acceptance is reopened and no implementation
+slice or remote action follows from routing.

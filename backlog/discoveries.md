@@ -1614,3 +1614,33 @@ All source corrections remain open.
   to an unopened implementation arc, or expand into a publishing audit/repair
   from this record. No project/release gate is closed or newly made a
   whole-project blocker.
+
+## D-2612-M6CI — canonical Ubuntu M6 needs declared dependency and output prerequisites
+
+- **What:** unchanged M6 executes seven public files with strict `--cached-only`
+  and asserts a literal plain Deno summary. Ordinary CI does not explicitly
+  prepare the locked assertion/type graph or plain output before the canonical
+  gate; a warm local cache/plain terminal concealed these prerequisites.
+- **Where:** source `codex/cli-plugins-local` at
+  `dacb3a7968c367995a6ed15f0cfff75694019cb8`,
+  `crates/lykn-cli/tests/macro_dependencies.rs`1133–1163, root Makefile and
+  `.github/workflows/ci.yml`. These relevant test/library/lock paths are
+  unchanged from release/0.6.x82f1b65b; no claim about every historical branch.
+- **How found:** `cdc-review` of two actual separately approved Ubuntu jobs,
+  then bounded native cache and color controls. **Guess:** correctness-grade
+  CI reproducibility gap; no demonstrated plugin/compiler product defect.
+- **Kind:** `gap` · **Status:** `routed`.
+- **Evidence:** [Project08 precise first prerequisite/receipts](../project08-cli-plugins/arc01-local-plugins/artifacts/ubuntu-witness-iteration02.md),
+  [second failure and color control](../project08-cli-plugins/arc01-local-plugins/artifacts/ubuntu-witness-iteration03.md).
+  First actual Ubuntu M6 misses internal/types.ts; second frozen preparation
+  succeeds and inner70/70 passes, but ANSI breaks the unchanged outer literal
+  assertion. Faithful local GITHUB_ACTIONS/no-FORCE_COLOR control reproduces
+  that failure; NO_COLOR=1 alone passes with the same source/prepared cache.
+- **Owner/destination:** existing [Project03 Arc02 maintenance intake](../project03-language-evolution/arc02-ad-hoc-maintenance/arc-plan.md#d-2612-m6ci--unopened-canonical-ci-prerequisite-intake).
+  Later finite design/authority must declare precise graph/plain-output
+  prerequisites for the actual canonical CI owner and independently witness a
+  cold Ubuntu full gate, preserving frozen lock, strict cache/assertions and
+  all populations. Arc01's validation-only workflow does not repair ordinary
+  main/release CI. Existing hosted-ci-repair owns two unrelated fixture tests,
+  not this M6 issue; no pending fix is imported. This routing opens no source
+  repair, remote retry, release propagation or maintenance slice.
