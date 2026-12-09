@@ -198,45 +198,58 @@ pub(crate) fn discover(cwd: &Path, reserved: &BTreeSet<String>) -> Discovery {
 
     let mut claims = BTreeMap::<String, usize>::new();
     for entry in entries {
-        if let Some(name) = entry.get("name").and_then(Value::as_str) {
+        if let Some(name) = entry.get("name").and_then(Value::as_str)
+            && CommandName::parse(name).is_ok()
+        {
             *claims.entry(name.to_owned()).or_default() += 1;
         }
     }
 
-    let mut candidates = Vec::new();
     for (index, entry) in entries.iter().enumerate() {
-        match parse_entry(index, entry, &root) {
-            Ok(plugin) => candidates.push(plugin),
+        let claimed_name = entry
+            .get("name")
+            .and_then(Value::as_str)
+            .filter(|name| CommandName::parse(name).is_ok())
+            .map(str::to_owned);
+        let duplicate_count = claimed_name
+            .as_deref()
+            .and_then(|name| claims.get(name).copied())
+            .unwrap_or_default();
+        let parsed = parse_entry(index, entry, &root);
+
+        if (duplicate_count > 1 || parsed.is_err())
+            && let Some(name) = &claimed_name
+        {
+            discovery.disabled_names.insert(name.clone());
+        }
+
+        match parsed {
             Err(diagnostic) => discovery.diagnostics.push(diagnostic),
+            Ok(_plugin) if duplicate_count > 1 => {}
+            Ok(plugin) if reserved.contains(&plugin.name.0) => {
+                discovery.disabled_names.insert(plugin.name.0.clone());
+                discovery.diagnostics.push(invalid(
+                    index,
+                    Some(plugin.name.0),
+                    "name is reserved by a core command or alias",
+                ));
+            }
+            Ok(plugin) => {
+                discovery.commands.insert(plugin.name.clone(), plugin);
+            }
         }
-    }
-    for (name, count) in &claims {
-        if *count > 1 {
-            discovery.disabled_names.insert(name.clone());
-            discovery.diagnostics.push(Diagnostic {
-                index: None,
-                command: Some(name.clone()),
-                message: format!(
-                    "duplicate registration name claimed {count} times; all claimants are disabled"
+
+        if duplicate_count > 1
+            && let Some(name) = claimed_name
+        {
+            discovery.diagnostics.push(invalid(
+                index,
+                Some(name),
+                format!(
+                    "duplicate registration name claimed {duplicate_count} times; all claimants are disabled"
                 ),
-            });
+            ));
         }
-    }
-    for plugin in candidates {
-        let name = plugin.name.0.clone();
-        if claims.get(&name).copied().unwrap_or_default() > 1 {
-            continue;
-        }
-        if reserved.contains(&name) {
-            discovery.disabled_names.insert(name.clone());
-            discovery.diagnostics.push(Diagnostic {
-                index: None,
-                command: Some(name),
-                message: "name is reserved by a core command or alias".to_owned(),
-            });
-            continue;
-        }
-        discovery.commands.insert(plugin.name.clone(), plugin);
     }
     discovery
 }
@@ -450,6 +463,7 @@ fn wait_for_plugin(mut child: Child, command: &str) -> Result<ExitStatus, Plugin
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[cfg(unix)]
     use std::os::unix::ffi::OsStringExt;
 
     fn project(root: &Path, plugins: &str) {
@@ -510,6 +524,98 @@ mod tests {
     }
 
     #[test]
+    fn diagnostics_follow_registration_order_and_invalid_claims_are_disabled() {
+        let temp = tempfile::tempdir().unwrap();
+        let entries = format!(
+            r#"[{}, {}, {{"name":"malformed","summary":false,"provider":{{}}}}, {}, {}, {}, {}]"#,
+            registration("build", "./core"),
+            registration("zeta", "./zeta-one"),
+            registration("alpha", "./alpha-one"),
+            r#"{"name":"zeta","summary":false,"provider":{}}"#,
+            registration("alpha", "./alpha-two"),
+            registration("unrelated", "./unrelated")
+        );
+        project(
+            temp.path(),
+            &format!(r#"{{"version":1,"commands":{entries}}}"#),
+        );
+        let reserved = BTreeSet::from(["build".to_owned()]);
+        let discovery = discover(temp.path(), &reserved);
+
+        let indexes: Vec<_> = discovery
+            .diagnostics
+            .iter()
+            .map(|diagnostic| diagnostic.index.unwrap())
+            .collect();
+        assert_eq!(indexes, [0, 1, 2, 3, 4, 4, 5]);
+        assert!(discovery.is_disabled("build"));
+        assert!(discovery.is_disabled("zeta"));
+        assert!(discovery.is_disabled("alpha"));
+        assert!(discovery.is_disabled("malformed"));
+        assert!(discovery.get("zeta").is_none());
+        assert!(discovery.get("alpha").is_none());
+        assert!(discovery.get("unrelated").is_some());
+    }
+
+    #[test]
+    fn schema_boundary_table_is_isolated_and_keeps_valid_unrelated_commands() {
+        let cases = [
+            ("missing config", None, false),
+            ("missing namespace", Some(r#"{}"#), false),
+            ("non-object metadata", Some(r#"{"lykn":"bad"}"#), true),
+            (
+                "non-object namespace",
+                Some(r#"{"lykn":{"plugins":"bad"}}"#),
+                true,
+            ),
+            (
+                "unknown namespace field",
+                Some(r#"{"lykn":{"plugins":{"version":1,"commands":[],"extra":true}}}"#),
+                true,
+            ),
+            (
+                "unsupported version",
+                Some(r#"{"lykn":{"plugins":{"version":2,"commands":[]}}}"#),
+                true,
+            ),
+            (
+                "non-array commands",
+                Some(r#"{"lykn":{"plugins":{"version":1,"commands":{}}}}"#),
+                true,
+            ),
+            (
+                "malformed entry and fields",
+                Some(
+                    r#"{"lykn":{"plugins":{"version":1,"commands":[null,{"name":"bad name","summary":"bad","provider":{}},{"name":"bad-summary","summary":false,"provider":{}},{"name":"bad-provider","summary":"bad","provider":false},{"name":"bad-kind","summary":"bad","provider":{"kind":"lykn-project","program":"tool"}},{"name":"bad-program","summary":"bad","provider":{"kind":"executable","program":""}},{"name":"bad-args","summary":"bad","provider":{"kind":"executable","program":"tool","args":[false]}},{"name":"unknown-entry-field","summary":"bad","provider":{"kind":"executable","program":"tool"},"extra":true},{"name":"unknown-provider-field","summary":"bad","provider":{"kind":"executable","program":"tool","extra":true}}]}}}"#,
+                ),
+                true,
+            ),
+        ];
+        for (label, source, has_diagnostics) in cases {
+            let temp = tempfile::tempdir().unwrap();
+            fs::create_dir_all(temp.path()).unwrap();
+            if let Some(source) = source {
+                fs::write(temp.path().join("project.json"), source).unwrap();
+            }
+            let discovery = discover(temp.path(), &BTreeSet::new());
+            assert_eq!(discovery.has_diagnostics(), has_diagnostics, "case {label}");
+            assert!(discovery.commands.is_empty(), "case {label}");
+        }
+
+        let temp = tempfile::tempdir().unwrap();
+        project(
+            temp.path(),
+            &format!(
+                r#"{{"version":1,"commands":[{},{{"name":"broken","summary":false,"provider":{{}}}}]}}"#,
+                registration("valid", "./valid")
+            ),
+        );
+        let discovery = discover(temp.path(), &BTreeSet::new());
+        assert!(discovery.get("valid").is_some());
+        assert!(discovery.is_disabled("broken"));
+    }
+
+    #[test]
     fn reserved_names_are_disabled_and_unknown_version_disables_namespace() {
         let temp = tempfile::tempdir().unwrap();
         project(
@@ -551,6 +657,7 @@ mod tests {
         );
     }
 
+    #[cfg(unix)]
     #[test]
     fn unrepresentable_context_path_fails_before_spawn() {
         let path = PathBuf::from(OsString::from_vec(b"/tmp/invalid-\xff".to_vec()));

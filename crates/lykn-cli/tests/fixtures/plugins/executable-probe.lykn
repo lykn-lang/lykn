@@ -1,5 +1,6 @@
 (console:log "PLUGIN_CHILD")
 (console:error "PLUGIN_DIAG")
 (console:log (JSON:stringify Deno:args))
+(console:log (Deno:cwd))
 (console:log (Deno:env:get "LYKN_PLUGIN_CONTEXT"))
 (console:log (Deno:env:get "LYKN"))

@@ -29,9 +29,19 @@ impl Harness {
         fs::create_dir_all(&provider).unwrap();
         let consumer = base.join("consumer");
         fs::create_dir_all(consumer.join("packages/app/broken")).unwrap();
-        fs::write(consumer.join("project.json"), "{}\n").unwrap();
+        fs::create_dir_all(consumer.join("packages/app")).unwrap();
         fs::write(
-            consumer.join("packages/app/broken/main.lykn"),
+            consumer.join("project.json"),
+            r#"{"workspace":["./packages/app"],"imports":{}}"#,
+        )
+        .unwrap();
+        fs::write(
+            consumer.join("packages/app/deno.json"),
+            r#"{"name":"@fixture/app","version":"0.0.0","exports":"./main.lykn"}"#,
+        )
+        .unwrap();
+        fs::write(
+            consumer.join("packages/app/main.lykn"),
             "(this is invalid Lykn",
         )
         .unwrap();
@@ -83,7 +93,7 @@ impl Harness {
 
     fn set_plugins(&self, entries: Vec<Value>) {
         let config = json!({
-            "workspace": [],
+            "workspace": ["./packages/app"],
             "imports": {},
             "lykn": {"plugins": {"version": 1, "commands": entries}}
         });
@@ -204,6 +214,10 @@ fn real_child_receives_exact_tail_context_cwd_io_and_exit_status() {
             "lyknExecutable": env!("CARGO_BIN_EXE_lykn"),
         })
     );
+    assert_eq!(
+        out.lines().nth(2),
+        Some(h.consumer.to_str().expect("consumer root is UTF-8"))
+    );
     assert_eq!(out.lines().last(), Some(env!("CARGO_BIN_EXE_lykn")));
     assert!(
         !h.consumer.join("nope").exists(),
@@ -249,6 +263,15 @@ fn catalogue_is_static_sorted_and_diagnostics_are_isolated() {
     let invalid = json!({"name":"broken-entry","summary":false,"provider":{}});
     h.set_plugins(vec![sentinel.clone(), probe, invalid]);
 
+    let core_build = h.run(&h.consumer, &["build"]);
+    assert_eq!(core_build.status.code(), Some(1));
+    let build_error = stderr(&core_build);
+    assert!(
+        build_error.contains("packages/app/main.lykn"),
+        "{build_error}"
+    );
+    assert!(build_error.contains("error"), "{build_error}");
+
     // Positive control: the compiled sentinel can create the marker when run.
     assert_success(&h.run(&h.consumer, &["sentinel"]));
     assert_eq!(fs::read_to_string(&marker).unwrap(), "executed");
@@ -267,6 +290,16 @@ fn catalogue_is_static_sorted_and_diagnostics_are_isolated() {
     assert!(stderr(&list).contains("broken-entry"));
     assert!(!marker.exists(), "plugin list ran a provider");
 
+    let invalid_selected = h.run(&h.consumer, &["broken-entry"]);
+    assert_eq!(invalid_selected.status.code(), Some(2));
+    assert!(
+        stderr(&invalid_selected).contains("registration 2 (broken-entry)"),
+        "{}",
+        stderr(&invalid_selected)
+    );
+    assert!(!stderr(&invalid_selected).contains("not a core command"));
+    assert!(!marker.exists(), "invalid registration ran a provider");
+
     let version = h.run(&h.consumer, &["--version"]);
     assert_success(&version);
     assert!(stderr(&version).is_empty());
@@ -284,6 +317,18 @@ fn duplicates_core_collisions_escape_and_unknown_suggestions_are_safe() {
     let colliding = Harness::registration(
         "build",
         "Must not shadow core build",
+        &PathBuf::from(env!("CARGO_BIN_EXE_lykn")),
+        &[
+            "run".into(),
+            "--no-prompt".into(),
+            format!("--allow-write={}", marker.display()),
+            h.sentinel.display().to_string(),
+            marker.display().to_string(),
+        ],
+    );
+    let compile_collision = Harness::registration(
+        "compile",
+        "Must not retry invalid core compile arguments as a plugin",
         &PathBuf::from(env!("CARGO_BIN_EXE_lykn")),
         &[
             "run".into(),
@@ -320,6 +365,7 @@ fn duplicates_core_collisions_escape_and_unknown_suggestions_are_safe() {
     let probe = h.probe_registration();
     h.set_plugins(vec![
         colliding,
+        compile_collision,
         help_collision,
         duplicate_a,
         duplicate_b,
@@ -335,21 +381,31 @@ fn duplicates_core_collisions_escape_and_unknown_suggestions_are_safe() {
     let listing = h.run(&h.consumer, &["plugin", "list"]);
     assert_eq!(listing.status.code(), Some(2));
     assert!(!stdout(&listing).contains("Must not shadow generated help"));
-    assert!(stderr(&listing).contains("command help"));
+    assert!(stderr(&listing).contains("registration 2 (help)"));
     let core_help = h.run(&h.consumer, &["--", "build", "--help"]);
-    assert_success(&core_help);
-    assert!(stdout(&core_help).contains("Build all workspace packages"));
+    assert_eq!(core_help.status.code(), Some(2));
+    assert!(!stderr(&core_help).contains("cannot be selected with an escape separator"));
     assert!(!marker.exists());
+    let ordinary_help = h.run(&h.consumer, &["build", "--help"]);
+    assert_success(&ordinary_help);
+    assert!(stdout(&ordinary_help).contains("Build all workspace packages"));
     let duplicate = h.run(&h.consumer, &["duplicate"]);
     assert_eq!(duplicate.status.code(), Some(2));
     assert!(stderr(&duplicate).contains("duplicate registration"));
     assert!(!marker.exists());
     let invalid_core = h.run(&h.consumer, &["compile", "--not-a-real-option"]);
     assert_eq!(invalid_core.status.code(), Some(2));
+    assert!(!stderr(&invalid_core).contains("cannot be selected with an escape separator"));
     assert!(!marker.exists());
     let unknown = h.run(&h.consumer, &["test:unit"]);
     assert_eq!(unknown.status.code(), Some(2));
-    assert!(stderr(&unknown).contains("test"), "{}", stderr(&unknown));
+    let unknown_error = stderr(&unknown);
+    assert!(
+        unknown_error.contains("similar subcommand"),
+        "{unknown_error}"
+    );
+    assert!(unknown_error.contains("test"), "{unknown_error}");
+    assert!(!unknown_error.contains("cannot be selected with an escape separator"));
     assert!(!marker.exists());
     assert_success(&h.run(&h.consumer, &["test-plugin", "core-still-works"]));
 }
@@ -379,17 +435,23 @@ fn malformed_namespace_missing_program_and_absent_project_have_defined_results()
     assert_eq!(missing.status.code(), Some(1));
     assert!(stderr(&missing).contains("failed to launch plugin command missing-executable"));
 
-    let outside = h.base.join("outside-project");
-    fs::create_dir_all(&outside).unwrap();
+    let outside = tempfile::tempdir().unwrap();
+    assert!(
+        !outside
+            .path()
+            .ancestors()
+            .any(|dir| dir.join("project.json").is_file()),
+        "no-project control unexpectedly has a project.json ancestor"
+    );
     let root_help = Command::new(env!("CARGO_BIN_EXE_lykn"))
         .arg("--help")
-        .current_dir(&outside)
+        .current_dir(outside.path())
         .output()
         .unwrap();
     assert_success(&root_help);
     let empty_list = Command::new(env!("CARGO_BIN_EXE_lykn"))
         .args(["plugin", "list"])
-        .current_dir(&outside)
+        .current_dir(outside.path())
         .output()
         .unwrap();
     assert_success(&empty_list);
