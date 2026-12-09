@@ -3,10 +3,13 @@
 Status: issued2026-12-09 at planning c9b6192fb038e5645759cffff28f42d6945df2f5.
 CC exclusively owns source/index during implementation; CDC owns planning.
 CC revalidated the clean accepted input and began routed intake before edits.
-Current assignment is [correction01](cc-prompt-iteration01.md), count1/5,
-against first candidate60716647 plus visibility repaire8e3ab07. The originally
+Current assignment is [correction02](cc-prompt-iteration02.md), count2/5,
+against clean d4ff1576 after its passing canonical gate but blocking bounded
+source review. Prior [correction01](cc-prompt-iteration01.md) addressed first
+candidate60716647 plus visibility repaire8e3ab07. The originally
 issued noncanonical cc-iteration01.md remains unchanged; canonical copy is
-byte-identical. All rows remain open, last canonical gate failed Clippy.
+byte-identical. All rows remain open; original release/Clippy failures and the
+subsequent passing d4 gate are retained with their actual identities.
 The same correction includes [written followup01](cc-prompt-iteration01-followup01.md)
 for the independently reproduced package-files-root symlink gap; no prompt
 rewrite or correction-count reset.
