@@ -4,11 +4,15 @@ All9rows open. [Plan](slice-plan.md), [shared contract](../artifacts/package-con
 Actual registry row cannot close from staged/private protocol tests or a skipped
 test wrapper. Final independent source/review and retrospective remain required.
 
-Correction count1/5: [iteration01](cc-iteration01.md) returns the first candidate
+Correction count1/5: [iteration01](cc-prompt-iteration01.md) returns the first candidate
 60716647 plus visibility repaire8e3ab07 for native launch, fresh-alias transaction,
 missing-cache restoration, streamed acquisition/import roots and public example
 corrections. Original canonical gates failed release visibility then Clippy;
 no final local/full/registry acceptance is implied. All rows remain open.
+The first issue at7310745c used noncanonical filename cc-iteration01.md.
+That issued file remains unchanged as history; canonical cc-prompt-iteration01.md
+is a byte-identical copy (native cmp0). This filename/record repair does not
+create another product iteration or rewrite the issued prompt.
 
 | ID | Criterion | Verify | Significance | Origin | Status | Evidence | Notes |
 | --- | --- | --- | --- | --- | --- | --- | --- |

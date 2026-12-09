@@ -3,6 +3,10 @@
 Status: issued2026-12-09 at planning c9b6192fb038e5645759cffff28f42d6945df2f5.
 CC exclusively owns source/index during implementation; CDC owns planning.
 CC revalidated the clean accepted input and began routed intake before edits.
+Current assignment is [correction01](cc-prompt-iteration01.md), count1/5,
+against first candidate60716647 plus visibility repaire8e3ab07. The originally
+issued noncanonical cc-iteration01.md remains unchanged; canonical copy is
+byte-identical. All rows remain open, last canonical gate failed Clippy.
 Accepted inputbcffe4ce05eee54ef253f9d0e0cb818747633629, branch
 codex/cli-plugins-packages in existing `.worktrees/0.6.x`. CDC owns planning;
 CC receives source/index only on explicit issue. Same approved models and
