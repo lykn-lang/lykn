@@ -1,7 +1,7 @@
 ---
 arc: arc01-local-plugins
 status: active
-version: "1.2"
+version: "1.3"
 source-branch: codex/cli-plugins-local
 ---
 
@@ -117,7 +117,60 @@ iterations maximum before re-slicing/escalation. The earlier absence of
 Autonomous/Expedited Mode is superseded by explicit authority above; remote CI,
 publication and branch propagation remain unauthorized.
 
+## Platform substrate and Linux witness route — 2026-12-08
+
+The Operator asked whether Makefile/includes or historical evidence explained
+prior local Linux testing, after learning that Multipass was an installed-host
+inventory candidate. This question does not authorize starting a VM, installing
+tools, pushing source or triggering remote CI. Source work continues in S02.
+
+Actual current source at accepted S01 `3d3a9feb` has Ubuntu-hosted CI in
+`.github/workflows/ci.yml`; its native test jobs install Deno and execute normal
+Make/Cargo gates, so forthcoming Unix lifecycle tests will be selected there.
+Its triggers are push to main/release/* and pull requests targeting main, with
+no workflow_dispatch. Pushing the dedicated codex task branch alone therefore
+does not trigger that baseline workflow. Do not target the wrong integration
+base or mutate a release branch merely to obtain a run.
+
+Root's bounded read-only review found one Makefile and no Linux/container/VM
+target or include-based local route across main, release0.6/0.7/0.8 and the
+existing hosted-CI-repair checkout, plus targeted scripts/README/planning/history
+checks. No established local-Linux workflow was found within that population;
+this is not proof that none has ever existed. A historical Docker packaging
+fallback was proposed without an observed closing witness. Retained actual
+[hosted DD37 output](../../project03-language-evolution/arc02-ad-hoc-maintenance/artifacts/evidence/hosted-ci-test-isolation/dd37/hosted-129918628123.raw)
+lines1–18 identify source4b9546cd and Deno2.7.7 x86_64-unknown-linux-gnu on
+2026-11-10. CDC read those lines directly. That establishes a historical hosted
+Linux execution route, not current plugin coverage or a local VM workflow.
+
+Bounded native host inventory found Docker and Multipass CLIs. Docker's socket
+is unavailable and its app was absent from checked application homes. Other
+requested native VM/container CLIs and their known local-machine homes were
+absent; the Parallels directory was empty. Multipass has an installed daemon
+binary/plist, but the service is not loaded and both sandboxed/unsandboxed list
+calls fail to connect. Existing VM storage is root-protected; sudo -n inventory
+requires a password. Cached VM availability remains unknown. No privileged
+start, VM creation, image pull, package install or password request occurred.
+Multipass is not an established Lykn dependency or workflow.
+
+At the stable Arc01 candidate, prepare an exact nonmerging Ubuntu witness and
+its external effects for separate Operator approval. One feasible route is a
+dedicated validation branch from the exact candidate with only a read-only
+push-triggered validation workflow; verify its product tree matches the
+candidate and retain both identities. GitHub documents that push can run
+workflows that are [not merged into the default branch](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#push).
+No validation branch/workflow has been authored or pushed by this record.
+The Operator's current question provides no remote-action authority. Fresh
+Linux evidence and independent arc composition remain open; host-only macOS
+witnesses do not discharge them. No new hypothetical Windows runtime claim is
+introduced; preserve platform-neutral code/tests and properly gate Unix tests.
+
 ## Version history
+
+- **v1.3 — 2026-12-08:** Recorded the Operator's local-Linux workflow question,
+  bounded source/history findings, actual hosted Ubuntu route and unavailable
+  local inventory. No environment/remote action or acceptance waiver is inferred;
+  fresh current-candidate Linux lifecycle evidence remains S03's gate.
 
 - **v1.2 — 2026-12-08:** S01 closed after one correction and independent
   203/4/16/full-gate reproduction; updated slice states and issued S02's detailed
