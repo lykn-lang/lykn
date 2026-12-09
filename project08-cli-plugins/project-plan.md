@@ -1,7 +1,7 @@
 ---
 project: project08-cli-plugins
 status: active
-version: "1.4"
+version: "1.5"
 planned-release: null
 implementation-source: release/0.6.x
 depends-on: []
@@ -36,7 +36,7 @@ publication, remote CI or source propagation is authorized.
 |---|---|---|
 | CDC `/root/cdc_arc01` | OpenAI `gpt-6.1-sol`, high | Planning, design and independent slice review; sole planning mutation owner except explicit serial handoffs |
 | CC `/root/cdc_arc01/cc_arc01` | OpenAI `gpt-6-luna`, high | Arc01 implementation and doer evidence; sole task-source mutation owner during assignments |
-| Fresh composition reviewer, assigned at arc close | OpenAI `gpt-6.1-sol`, high | Independent no-edit arc composition check because CDC assembles closure |
+| Fresh `/root/cdc_arc01/fresh_arc01_review` | OpenAI `gpt-6.1-sol`, high | Independent no-edit arc composition/workflow review completed; Linux/final closure still pending |
 
 These are requested configurations, not an assertion about unreported backend
 identity. No substitution is approved. Dedicated task branch
@@ -64,9 +64,11 @@ tests, committed-HEAD citations, all ledger rows and existing Operator gates
 remain binding. Existing research is not renewed. S01 is independently accepted
 at3d3a9feb and S02 atc8251a68, each with nine done rows, one correction and a
 completed retrospective. S03 local candidate dacb3a79 now passes independent
-focused/full/citation gates and both actual macOS PTY witnesses. Next action
-is fresh arc/workflow readiness review, concrete Ubuntu preparation and separate
-Operator approval. Its Linux witness and fresh arc acceptance remain open; later arcs
+focused/full/citation gates and both actual macOS PTY witnesses. Fresh
+composition/workflow review found no actionable issue; local validation branch
+a0e0e559 is prepared and the task checkout restored clean. Next action is
+explicit Operator approval for the exact proposed GitHub validation push/run.
+Linux and final child/arc closure remain open; later arcs
 remain unstarted. Prior planning-only narratives below are historical.
 
 Duncan requested research into CLI extensibility on 2026-12-08, naming rebar3
@@ -177,7 +179,7 @@ candidate is specified separately in the contract.
 
 | Arc | Delivered capability | Inputs and boundary | Planning state |
 |---|---|---|---|
-| [Arc01 — local plugins](arc01-local-plugins/arc-plan.md) | Explicit registration, static catalogue, executable and Lykn-project providers, local lifecycle and public guidance | Existing 0.6.x facilities; no consumer build dependency for independent tools | Active: S01/S02 accepted; S03 locally verified atdacb3a79, Linux/fresh arc closure pending |
+| [Arc01 — local plugins](arc01-local-plugins/arc-plan.md) | Explicit registration, static catalogue, executable and Lykn-project providers, local lifecycle and public guidance | Existing 0.6.x facilities; no consumer build dependency for independent tools | Active:25/27 child and5/7 arc rows done; fresh review complete, Linux/final closure pending explicit validation approval |
 | `arc02-packaged-plugin-dependencies` | Pinned consumer tool dependencies, metadata/exports/assets, graph/lock preparation and reversible local overrides | Accepted local contract; bounded staging issues; actual registry-consumer witness | Roadmap only |
 | `arc03-plugin-create-reference` | Bundled Lykn scaffolder/reference, ordinary generated plugin and separate consumer, bounded child invocation test | Accepted local/package contracts; resolve bootstrap and template distribution before assignment | Roadmap only |
 | `arc04-bitwig-plugin-adoption` | A useful Bitwig tool consumes the public extension contract | Accepted host contract plus an agreed Bitwig operation and available owning-project substrate | Roadmap only; no invented host readiness |
@@ -279,6 +281,11 @@ implementer has been dispatched and no source files changed. Implementation,
 independent review, composition and human acceptance remain future work.
 
 ## Version history
+
+- **v1.5 — 2026-12-08:** Fresh arc/workflow review completed without actionable
+  finding; prepared exact local CI-only branch/commit a0e0e559 and restored task
+  checkout.25/27 child and5/7 arc rows done. Linux and final closure remain
+  open pending Operator's concrete external approval; no remote/future arc work.
 
 - **v1.4 — 2026-12-08:** S03 final local candidate dacb3a79 independently
   passes focused/full/citations and both PTY witnesses; Ubuntu proposal and

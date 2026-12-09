@@ -44,3 +44,20 @@ VM, workflow, remote CI or other external action was run.
 Initial fixture mistakes and their corrections are recorded in
 `artifacts/execution-notes.md`; all current focused routes pass. No acceptance,
 waiver, row closure or next-slice work is asserted.
+
+## CDC current disposition — local review complete, slice open
+
+The CC attestations above remain historical and accurately attributed. CDC now
+independently reproduces finaldacb3a79 focused207/5/8/4/16/1, canonical full
+gate (JS1578/67, docs482, Rust workspace) and citations64/601. Both actual
+persistent-shell PTYs show source/executable READY→CLEANUP, shell130 and absent
+provider PIDs. The fresh no-edit reviewer independently reproduces all six
+native populations, reviews the real assembly/workflow and finds no actionable
+issue; its actual report is ../artifacts/fresh-review.md.
+
+Seven S03 rows are done; S03-07 Linux and S03-09 final closure remain open.
+Local validationa0e0e559 contains only the reviewed workflow above product
+dacb3a79; source task branch was restored clean. Exact proof/refspec/effects
+are in ../artifacts/ubuntu-witness-proposal.md for root's Operator approval
+routing. No push/CI execution occurred. Retrospective remains explicitly
+interim; neither S03 nor Arc01 is closed. No later arc started.

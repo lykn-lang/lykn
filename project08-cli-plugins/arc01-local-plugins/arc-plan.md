@@ -1,7 +1,7 @@
 ---
 arc: arc01-local-plugins
 status: active
-version: "1.7"
+version: "1.8"
 source-branch: codex/cli-plugins-local
 ---
 
@@ -46,7 +46,7 @@ Planning home is the existing `planning` worktree, no source/planning merge.
 |---|---|---|---|
 | [slice01-executable-command](slice01-executable-command/slice-plan.md) | Explicit executable command registration, static catalogue help/list, exact argv/context and numeric exit behavior through the public CLI | Current Clap/process/config facilities at release82; local Deno for Lykn-authored process probes | Accepted at3d3a9feb; nine rows reproduced, retrospective complete |
 | [slice02-lykn-project-provider](slice02-lykn-project-provider/slice-plan.md) | A separate local Lykn tool project is prepared with its own config and invoked in a consumer without building that consumer; explicit runtime permission/config behavior | Accepted Slice01 at3d3a9feb and existing native build/run APIs; exact project/package/export/runtime schema in its plan | Accepted atc8251a68 after one correction; nine rows reproduced and retrospective complete |
-| [slice03-local-lifecycle-and-composition](slice03-local-lifecycle-and-composition/slice-plan.md) | Complete local development/interrupt/output behavior, independent provider/consumer examples and documented supported platform behavior compose into the arc capability | Accepted S02 atc8251a68; concrete live-I/O/process-group/selected-child controls and paired example; actual platform route retained | Local candidate dacb3a79 independently gated and both PTY witnesses pass; Linux/fresh arc review and closure remain open |
+| [slice03-local-lifecycle-and-composition](slice03-local-lifecycle-and-composition/slice-plan.md) | Complete local development/interrupt/output behavior, independent provider/consumer examples and documented supported platform behavior compose into the arc capability | Accepted S02 atc8251a68; concrete live-I/O/process-group/selected-child controls and paired example; actual platform route retained | Seven rows done atdacb3a79, both PTYs and fresh composition pass; Linux/final closure remain open |
 
 Each slice includes its relevant tests, public docs and source integration. Do
 not turn the remaining entries into generic research-only assignments or write
@@ -170,12 +170,24 @@ dacb3a79 has independently passed the canonical gate and both actual macOS PTY
 witnesses. [Ubuntu proposal](artifacts/ubuntu-witness-proposal.md) and
 [exact workflow configuration](artifacts/arc01-linux-witness.yml) are now
 reviewable planning artifacts, with a [fresh review packet](artifacts/fresh-review-prompt.md).
-No source validation branch/workflow or remote action exists yet. Fresh
-composition/workflow readiness review precedes concrete local preparation and
-Operator approval. Verified live github remote is lykn-lang/lykn, distinct from
-historical Makefile remotes. Linux and arc acceptance remain open.
+Fresh composition/workflow review completed with no actionable finding; its
+actual [return](artifacts/fresh-review.md) independently reproduces all six
+native populations. Local validation branch codex/cli-plugins-linux-witness is
+prepared ata0e0e559, with only the byte-identical reviewed workflow added to
+productdacb3a79. Excluded-path equality/citations/trailers passed and the task
+checkout was restored clean to its original branch. Exact identities/refspec
+and effects are in the proposal's approval packet. No remote action occurred.
+Verified live github remote is lykn-lang/lykn, distinct from historical
+Makefile remotes. Linux and final child/arc acceptance remain open; current
+coverage is25/27 child rows and5/7 arc rows done, with interim retrospectives.
 
 ## Version history
+
+- **v1.8 — 2026-12-08:** Fresh independent source/workflow review passed;
+  local validationa0e0e559 is prepared with verified unchanged product and task
+  branch restored. Seven S03/five arc rows independently done; Linux/final
+  closure remain open pending explicit external approval. Interim retrospectives
+  and exact failed-fixture/cache observations retained; no push/run/future arc.
 
 - **v1.7 — 2026-12-08:** Recorded stable local S03 candidate dacb3a79 after
   independent207/5/8/4/16/1/full/citations and both actual PTY witnesses.

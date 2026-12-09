@@ -20,6 +20,15 @@ provider exists. S03 lifecycle/platform, fresh arc composition and remaining
 project arcs/Operator acceptance are still open. No project criterion is closed
 merely from child counts; later package/scaffold/Bitwig/book work is unstarted.
 
+Current update: S03 atdacb3a79 has seven independently done rows and actual
+both-adapter PTY witnesses. Fresh independent assembly/workflow review completes
+five of seven arc rows with no actionable finding. Total25/27 child rows are
+done; LinuxS03-07 and final closureS03-09/A01-03/A01-07 remain open pending
+the [exact prepared approval packet](arc01-local-plugins/artifacts/ubuntu-witness-proposal.md).
+Validation branch a0e0e559 is local only, product task branch restored clean.
+This newer record supersedes the prior next-step descriptions without closing
+any of the nineteen project-wide criteria or starting later arcs.
+
 | ID | Criterion | Verify | Significance | Origin | Status | Evidence | Notes |
 |---|---|---|---|---|---|---|---|
 | P08-01 | The project has its confirmed planning home, entrypoint, research home and ledger, discoverable from the planning index, with authorized child open sets aligned. | Inspect `../README.md`, `AGENTS.md`, `project-plan.md`, this file, research and Arc01/Slice01 open sets; confirm planning branch and canonical layout. | correctness-grade | Duncan's setup approval and subsequent planning request, 2026-12-08 | open | Attested: native Git status/worktree and diff checks; manual plan/link review; row counts project 19, arc 7, slice 9. | Amended from initial absence-of-children check when Duncan authorized decomposition; no independent acceptance claimed. |

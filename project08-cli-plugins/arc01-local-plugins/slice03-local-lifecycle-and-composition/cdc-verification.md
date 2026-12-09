@@ -61,6 +61,13 @@ limited observation is retained and is not claimed as cleanup success or a
 diagnosed product defect. No causal explanation for the cache messages is
 asserted.
 
+The exact cache lines from that first direct PTY observation were:
+
+```text
+Could not initialize cache database '/Users/oubiwann/Library/Caches/deno/node_analysis_cache_v2', deleting and retrying... (SqliteFailure(Error { code: CannotOpen, extended_code: 14 }, Some("unable to open database file")))
+Failed to open cache file '/Users/oubiwann/Library/Caches/deno/node_analysis_cache_v2', opening in-memory cache.
+```
+
 CDC then used a persistent actual interactive /bin/bash --noprofile --norc
 PTY so the terminal remained open when the foreground Lykn host exited.
 Through public CLI, source-provider watch printed READY/PID2778, Ctrl-C printed
@@ -82,9 +89,47 @@ No whole-descendant or host-only-kill cleanup guarantee is inferred.
 | S03-06 | Complete final additions read; actual public workflow and final accurate selected-child/grant wording reproduced. |
 | S03-07 | macOS population independently witnessed; Linux exact-candidate population remains open and requires separately authorized route. |
 | S03-08 | Current final-HEAD focused/full/citations independently green above. |
-| S03-09 | Scope/identity/intake/return/ownership inspected; retrospective/final closure and fresh arc review pending remaining gate. |
+| S03-09 | Scope/identity/intake/return/ownership and fresh arc review complete; retrospective/final closure pending Linux. |
 
 S03 and Arc01 are not accepted yet. Linux cannot be replaced by host-only
 evidence; no remote/environment action is authorized. The separate Ubuntu
-proposal is prepared for fresh independent review and Operator approval.
+proposal passed fresh independent review and its exact local validation commit
+is prepared for separate Operator approval. See the [actual fresh return](../artifacts/fresh-review.md)
+and [exact approval packet](../artifacts/ubuntu-witness-proposal.md). Seven
+local rows are done; LinuxS03-07 and final closureS03-09 remain open.
 No Arc02 or later arc started.
+
+## Preserved early CC failure detail
+
+CDC requested read-only recovery of the original pre-candidate tool output,
+without re-executing failed specimens or reconstructing logs. CC supplied the
+following attested original observations; these are not CDC reruns:
+
+- `cargo test --locked --offline -p lykn-cli --test plugins_lifecycle
+  both_adapters_observe_process_group_sigint_cleanup_and_numeric_status --
+  --nocapture`:1 selected test failed before READY. Original generated-program
+  stderr was `error: SyntaxError: Expression expected`, with
+  `7 | setInterval(() => , 1000);`, caret under the missing expression, and
+  location `main.js:7:19` in preserved fixture plugin lifecycle6Ks3Ll. Exact
+  original file URL ends
+  `plugin%20lifecycle%206Ks3Ll/local-provider/target/lykn/build/local-tool/main.js:7:19`.
+  CC also reported an earlier two-test run with stream passed/signal failed.
+- `cargo test --locked --offline -p lykn-cli --test plugins_lifecycle --
+  --nocapture`:2 tests ran, stream passed and the signal case failed after15s
+  with exact panic `timed out waiting for 79740`. The test expected the host
+  PID rather than the separately printed provider PID. Fixture plugin
+  lifecycle nPwDZz was preserved; the exact printed provider PID was not
+  retained in that output and is not invented here.
+- Initial compile reported `warning: field 'root' is never read` at
+  `crates/lykn-cli/tests/plugins_lifecycle.rs:16:5`, `#[warn(dead_code)]` by
+  default, then E0596 because wait_line(&self,...) called mutable Child::try_wait.
+  CC removed the unused field and made the receiver mutable. No fuller original
+  E0596 diagnostic is supplied; the record does not reconstruct one.
+
+Preserved source-relative fixture homes are
+`target/lykn/plugin-lifecycle-tests/plugin lifecycle 6Ks3Ll` and
+`target/lykn/plugin-lifecycle-tests/plugin lifecycle nPwDZz`. CDC checked both
+actual directories still exist. CC's originally printed paths include
+`crates/lykn-cli/../../` before target; these normalize to the same homes.
+Current final candidate passes all independent checks above; early failed
+observations remain historical and do not imply a remaining product defect.

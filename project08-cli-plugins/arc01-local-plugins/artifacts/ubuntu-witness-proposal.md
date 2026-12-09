@@ -3,7 +3,8 @@
 2026-12-08. Exact local product candidate:
 dacb3a7968c367995a6ed15f0cfff75694019cb8, independently reviewed/gated on
 macOS. [S03 CDC evidence](../slice03-local-lifecycle-and-composition/cdc-verification.md).
-Fresh independent composition/workflow review is pending. This proposal does
+Fresh independent composition/workflow review is complete, with no actionable
+finding; exact local preparation is recorded below. This proposal does
 not authorize a push, environment setup or remote run.
 
 ## Concrete route and effects
@@ -66,3 +67,42 @@ Deno-compat floor2.3.1 configuration is preserved, not claimed rerun here.
 No local validation branch/workflow source commit or remote action exists yet
 at proposal creation. Add exact preparation identities after fresh review and
 before requesting the Operator's concrete final approval.
+
+## Prepared exact candidate — approval packet
+
+Fresh [independent return](fresh-review.md) found no actionable assembly or
+workflow defect and independently reproduced207/5/8/4/16/1. It reviewed the
+workflow blob dba34ed44f355e09909e4f924b45b317c51e25c0 at planningfcf0de52.
+
+Local validation branch codex/cli-plugins-linux-witness now points to
+**a0e0e559498f12d0d125e7184d320553e53a837f**, parent/product
+**dacb3a7968c367995a6ed15f0cfff75694019cb8**. Validation tree is
+e6a016e67c5bf7c00006b74b0bd863899359d5e7; product tree is
+4938be363c094e2c7665208454bed0505b3c1b5a. Only
+.github/workflows/arc01-linux-witness.yml differs. Native excluded-path diff
+exited0, and the source workflow blob equals the freshly reviewed artifact
+byte-for-byte. Both actual trailers parsed correctly. Validation-HEAD citations
+passed64/601. No full local gate was repeated for a CI-only tree change; the
+product's independent canonical result remains attributed to dacb3a79.
+
+Source/index ownership was exclusive with all doers/reviewers idle during
+preparation. The checkout was restored clean to codex/cli-plugins-local at
+dacb3a79; release/0.6.x remains82f1b65b. No source/planning merge occurred.
+Read-only native git ls-remote exited0 with no existing proposed remote ref;
+the local branch name was also unused before creation. No remote mutation or
+workflow execution has occurred. Recheck identities/ref absence before any
+separately approved push.
+
+Exact proposed remote operation, **not executed**:
+
+```sh
+git push github a0e0e559498f12d0d125e7184d320553e53a837f:refs/heads/codex/cli-plugins-linux-witness
+```
+
+The github remote is git@github.com:lykn-lang/lykn.git. This one refspec uploads
+the candidate/history plus one reviewed workflow commit and triggers one
+Ubuntu job with the effects above. No main/release/tag/other-remote write, PR,
+merge or publication target. S03-07 Linux and S03-09 final closure, A01-03 and
+A01-07 remain open; retrospectives are interim until actual Linux/disposition.
+Root routes explicit Operator approval and a later followup; elapsed time is
+not authority. No extra scope/model question is needed.
