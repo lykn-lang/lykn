@@ -1,7 +1,7 @@
 ---
 project: project08-cli-plugins
 status: research-and-design
-version: "0.2"
+version: "0.3"
 planned-release: null
 depends-on: []
 blocks: []
@@ -43,6 +43,13 @@ The [Rust mechanisms assessment](artifacts/research/rust-mechanisms.md) answers
 his follow-up about host-language facilities. That endorsement establishes
 design direction; concrete discovery, execution and compatibility choices remain
 under discussion.
+
+At Duncan's request, the [workflow thought experiments](artifacts/research/workflow-thought-experiments.md)
+trace an independent tool author and consumer through dependency declaration,
+published compilation, invocation, local development and adversarial cases.
+They distinguish proposed behavior from source-attested primitives and record
+packaging, graph ownership and preparation gaps. These are thought experiments,
+not runtime witnesses or accepted implementation contracts.
 
 ## Requirements and provisional project outcomes
 
@@ -118,6 +125,13 @@ not renew or expand the investigation into a prototype, ecosystem census or
 Bitwig host trial. Additional investigations need an agreed question, consumer,
 scope/resource bound and stopping condition.
 
+Duncan's subsequent questions authorized two bounded design follow-ups: the
+available Rust mechanisms, and author/consumer workflow thought experiments.
+Both stop at a source/documentation-backed assessment and recommendations;
+they commission no prototype, publication, full packaging audit or host trial.
+No additional time/cost budget was supplied or inferred. Findings requiring
+implementation or broader investigation return to the design discussion.
+
 Next action: Duncan and CDC discuss the extension contract, settle consequential
 choices, then define delivery and decompose it. Keep accepted decisions distinct
 from recommendations in the research. Final implementation, independent review,
@@ -132,3 +146,7 @@ composition and human acceptance remain future work.
 - **v0.2 — 2026-12-08:** Recorded Duncan's endorsement of the core principles
   and developer experience, and added the requested Rust-mechanism assessment.
   Kept mechanism selection, release assignment and decomposition open.
+- **v0.3 — 2026-12-08:** Added Duncan's requested author/consumer workflow
+  analysis, including compilation ownership, explicit activation, executable
+  graph/lock preparation, local overrides and counterexamples. Recorded
+  cross-project staging candidate D-2612-TPKG without authorizing a repair.

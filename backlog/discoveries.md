@@ -1582,3 +1582,35 @@ All source corrections remain open.
   applicability. Preserve the current failure and investigate before selecting
   lowering or a diagnostic contract. Arc06 LI-04 retains resulting API/guide/book
   impacts. This record opens no source repair, new matrix or release action.
+
+## D-2612-TPKG — generic third-party tool packaging needs an explicit contract
+
+- **What:** Project08's author/consumer walkthrough found current staging
+  assumptions that cannot simply be inherited as a generic third-party tool
+  distribution contract: recognized workspace imports rewrite to `@lykn/`,
+  generated npm metadata exposes only `.` → `./mod.js`, and runtime/tooling
+  deno metadata and data-file handling do not preserve a future plugin
+  descriptor automatically. Scope and export issues also affect non-plugin
+  third-party library publishing, so their disposition may cross projects.
+- **Where:** `release/0.6.x` at
+  `82f1b65b92529979afd6c624183912ca31453927`,
+  `crates/lykn-cli/src/dist.rs`: `rewrite_imports` (77), `stage_runtime` (108),
+  `stage_tooling` (166), `copy_js_files` (324), `write_deno_json` (493),
+  `write_package_json` (532). See the immutable source links and qualified
+  findings in the workflow assessment below.
+- **How found:** `cdc-review` of source during operator-requested workflow
+  analysis. **Guess:** correctness-grade for the proposed external-author
+  workflow; not a reproduced third-party publication failure.
+- **Kind:** `gap` · **Status:** `held-for-design`.
+- **Evidence:** Attested: [Project08 workflow analysis](../project08-cli-plugins/artifacts/research/workflow-thought-experiments.md#what-source-establishes-today).
+  Source/snapshots were inspected; no publication, new fixture execution or
+  package round-trip test was performed. Future descriptor omission is a
+  missing feature contract, not proof an existing accepted schema is broken.
+- **Owner/disposition:** Project08/CDC design discussion owns the plugin
+  requirements; general publishing ownership/source implementation remains
+  unassigned. Re-enter after deciding supported distribution targets and
+  descriptor format, with a separate non-`@lykn` author/consumer fixture and
+  applicable artifact/runtime witnesses. Do not infer npm/JSR parity, route
+  to an unopened implementation arc, or expand into a publishing audit/repair
+  from this record. No project/release gate is closed or newly made a
+  whole-project blocker.
