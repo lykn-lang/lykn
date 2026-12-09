@@ -623,15 +623,9 @@ pub(crate) fn launch(
         Provider::LyknProject(provider) => {
             launch_lykn_project(plugin, provider, root, executable_text, context, tail)
         }
-        Provider::Package(provider) => package::launch(
-            plugin,
-            provider,
-            root,
-            invocation_cwd,
-            executable_text,
-            context,
-            tail,
-        ),
+        Provider::Package(provider) => {
+            package::launch(plugin, provider, root, executable_text, context, tail)
+        }
     }
 }
 

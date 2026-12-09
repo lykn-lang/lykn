@@ -22,6 +22,25 @@ generates `lykn-plugin.json` from the package configuration; do not author files
 inside `target/lykn/dist/`. The public `.` library export remains available to
 ordinary package users and is not selected as a command.
 
+The CLI also has diagnostic modes for the package-consumer process checks. Use
+these source commands from this directory:
+
+```sh
+lykn run --no-prompt --allow-env=LYKN,LYKN_PLUGIN_CONTEXT packages/plugin-fixture/cli.lykn inspect alpha "two words"
+lykn run --no-prompt --allow-env=LYKN,LYKN_PLUGIN_CONTEXT packages/plugin-fixture/cli.lykn exit17
+lykn run --no-prompt --allow-env=LYKN,LYKN_PLUGIN_CONTEXT packages/plugin-fixture/cli.lykn echo
+lykn run --no-prompt --allow-env=LYKN,LYKN_PLUGIN_CONTEXT packages/plugin-fixture/cli.lykn watch
+```
+
+`inspect` prints the working directory, executable path, five-field plugin
+context and exact argument vector. `exit17` returns numeric status 17. `echo`
+copies stdin to stdout. `watch` prints `PACKAGE_PLUGIN_WATCH_READY`, then
+handles foreground Ctrl-C by printing `PACKAGE_PLUGIN_CLEANUP` and exiting
+with status 0. The watch mode installs its signal listener before printing
+readiness and keeps the event loop alive with an interval. The asset greeting
+mode still needs its scoped `--allow-read` grant; these diagnostic modes do
+not read the asset.
+
 The workspace's root `deno.lock` is generated from this provider's declared
 runtime dependency and is committed with the source. Commit source, config and
 lock changes before running the publish command, including its dry-run; the

@@ -465,7 +465,7 @@ invoke the selected compiled command.
           "dependency": "plugin-fixture",
           "entrypoint": "./cli",
           "runtimeArgs": [
-            "--allow-read=target/lykn/plugins/packages",
+            "--allow-read=target/lykn/plugins/packages/lykn/plugin-fixture",
             "--allow-env=LYKN,LYKN_PLUGIN_CONTEXT"
           ]
         }

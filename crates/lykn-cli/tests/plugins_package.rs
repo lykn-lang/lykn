@@ -77,7 +77,6 @@ fn offline_package_command_uses_verified_cache_context_argv_and_numeric_status()
         .join("../../target/lykn/arc02-s02/process-fixtures");
     fs::create_dir_all(&temp_base).unwrap();
     let temp = tempfile::tempdir_in(&temp_base).unwrap().keep();
-    let temp = PathBuf::from(temp);
     let workspace = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
     let workspace = workspace.canonicalize().unwrap();
     let provider_source = workspace.join("examples/plugins/package-provider");
@@ -188,6 +187,7 @@ fn offline_package_command_uses_verified_cache_context_argv_and_numeric_status()
         }]}}
     });
     fs::create_dir_all(&consumer).unwrap();
+    fs::create_dir_all(consumer.join("nested")).unwrap();
     let project_bytes = serde_json::to_vec_pretty(&project).unwrap();
     fs::write(consumer.join("project.json"), &project_bytes).unwrap();
     let consumer_source = consumer.join("packages/consumer/main.lykn");
@@ -240,7 +240,7 @@ fn offline_package_command_uses_verified_cache_context_argv_and_numeric_status()
 
     let inspect = run_lykn(
         &binary,
-        &consumer,
+        &consumer.join("nested"),
         &["fixture-tool", "inspect", "--frozen=false"],
     );
     assert!(
@@ -250,6 +250,7 @@ fn offline_package_command_uses_verified_cache_context_argv_and_numeric_status()
     );
     let stdout = String::from_utf8(inspect.stdout).unwrap();
     let expected_cwd = consumer.canonicalize().unwrap();
+    let expected_invocation_cwd = consumer.join("nested").canonicalize().unwrap();
     assert!(
         stdout.contains(&format!("cwd={}", expected_cwd.display())),
         "expected={:?}; stdout={stdout:?}; stderr={:?}",
@@ -270,7 +271,7 @@ fn offline_package_command_uses_verified_cache_context_argv_and_numeric_status()
             "version": 1,
             "command": "fixture-tool",
             "projectRoot": expected_cwd,
-            "invocationCwd": expected_cwd,
+            "invocationCwd": expected_invocation_cwd,
             "lyknExecutable": binary
         })
     );
@@ -331,6 +332,26 @@ fn offline_package_command_uses_verified_cache_context_argv_and_numeric_status()
         String::from_utf8_lossy(&echo.stderr)
     );
     assert_eq!(echo.stdout, b"stream fixture\n");
+
+    fs::remove_dir_all(&package_root).unwrap();
+    let missing = run_lykn(&binary, &consumer, &["fixture-tool", "Ada"]);
+    assert_eq!(missing.status.code(), Some(2));
+    assert!(String::from_utf8_lossy(&missing.stderr).contains("prepared package is missing"));
+    assert!(
+        !package_root.exists(),
+        "invocation created an empty final generation"
+    );
+    assert_eq!(
+        fs::read(consumer.join("lykn.plugins.lock.json")).unwrap(),
+        tool_lock_bytes
+    );
+    fs::create_dir_all(&files_root).unwrap();
+    fs::write(package_root.join("version_meta.json"), &raw_metadata).unwrap();
+    for (path, bytes) in &files {
+        let destination = files_root.join(path);
+        fs::create_dir_all(destination.parent().unwrap()).unwrap();
+        fs::write(destination, bytes).unwrap();
+    }
 
     let original_cli = fs::read(&entrypoint).unwrap();
     fs::write(&entrypoint, b"tampered").unwrap();
