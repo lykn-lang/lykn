@@ -146,3 +146,32 @@ Actual Deno2.9.6 cached-only controls under the same owned DENO_DIR:
 These are API readiness receipts, not package preparation/public registry or
 full-gate results. The per-alias representation and absence handling require
 fresh review with the eventual S02 recipe before handoff.
+
+## Fresh followup at da485a7b and production guide route
+
+The same approved fresh reviewer read the full updated preparation section and
+this artifact at da485a7bdf1019e80b8d5e2c595202e9925f5b14, retaining stable
+source reads. No edits/tests/acquisition/remote action. It found per-alias
+object/null graph state, same-pin key union, fresh runtime inputs and stdin
+helper trust coherent. It independently checked WebStreams/stdout API docs.
+This is design readiness, not implementation/registry/platform acceptance.
+
+One production requirement remained: source guide07 ID24 is MUST, every
+production fetch accepts a signal. The demonstrated readiness probe above had
+redirect:error but no cancellation signal or top-level rejection catch. Do not
+copy it unchanged as the production helper. S02 must supply a host-selected
+finite AbortSignal:timeout, plus Rust deadlines, bounded stdout and child
+cleanup. Source guide03 ID13 additionally requires a terminal rejection handler:
+the production entrypoint catches/logs the error and exits1; Rust propagates a
+named preparation failure with command/pin/file context, never swallows it.
+
+Actual read chronology: guide09 was fully loaded before Arc02 Lykn edits, as
+recorded. CDC did not load the new fetch-specific full07/03 sections before
+the ignored API probe; it now loaded source skill task routes and complete
+07 ID01–03/10–12/23–29, and03 ID01–03/13–14/24/27–28 before production
+assignment or further dependent source authoring. Other displayed adjacent
+passages are not a full07/03-corpus claim. Inline skill's cancellation SHOULD
+does not discharge full07's MUST. Preserve this timing as an author-readiness
+lesson, without retroactively calling the probe production compliant. No S02
+product has been assigned or edited yet; the original successful/denied probe
+receipts remain limited transport/API evidence, no replay required.

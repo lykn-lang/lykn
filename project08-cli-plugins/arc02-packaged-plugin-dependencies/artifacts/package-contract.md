@@ -190,6 +190,11 @@ source in the binary, compile from that trusted in-memory source with existing
 stdin. Do not execute helper JS loaded from target/cache. Fetch process has
 only jsr.io network access, no filesystem/env/run grants; native Rust owns the
 response bytes, checksums and destination paths. No online helper runs offline.
+Production fetch accepts a host-selected finite AbortSignal timeout (normal
+request30seconds), checks HTTP status, catches/logs terminal rejection and
+exits nonzero; Rust adds the selected command/pin/file context. Native host
+process deadlines/output bounds/reaping remain required in the S02 recipe;
+no timeout is imposed on the provider's ordinary foreground execution.
 Actual compile_source_inner uses native reader/resolver/classifier/analysis/
 emitter/codegen; expander::expand returns before spawning Deno when no macro/
 import-macros directives exist. This is owning-source support, not a completed
