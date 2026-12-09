@@ -215,14 +215,17 @@ for the correction. No repair is authorized without a numbered correction.
 Source/index ownership has returned to CDC; no S02 work or external action was
 performed.
 
-## Current correction02
+## Current correction02 — CC return
 
-Current `cc-prompt-iteration02.md`,2026-12-09, predecessor iteration01,
-iteration02/5. Source3586d7ae; planning return6a5731e3/f1ee7a9b. Independent
-[CDC verification](cdc-verification.md) reproduces missing live .js-template
-compatibility, changed non-import literal bytes and missing bare public-file
-alias mapping; candidate-range asset whitespace is also reported. Restore
-those already specified behaviors in one consolidated correction, preserve
-legacy no-plugin/npm behavior and all prior evidence. No new JS parser or
-scope change is required. CDC owns planning; CC receives source/index on
-dispatch and returns both explicitly. All nine rows remain open.
+The issued `cc-prompt-iteration02.md` (2026-12-09, correction02/5) was
+implemented in source candidate `1f2a84f3ad79afbd329124da1f3ba4ed50a3b1f1`.
+Focused tests and canonical make check passed; the correction02 execution
+notes retain commands, exact initial failure, fixture roots, log path,
+counts, and local population limits. All nine rows remain open pending CDC.
+CDC independently confirmed the targeted template, alias, literal, and
+whitespace repairs, then found a valid duplicate-public-key case (`.` and
+`./mod.js` for one `mod.lykn`) that staged execution still does not map. This
+is preserved for a numbered correction; no further source edit is authorized
+under correction02. Source/index ownership is returned to CDC at the
+candidate. The planning evidence return commit is recorded in the closing
+report after commit. No S02 work or external action was performed.

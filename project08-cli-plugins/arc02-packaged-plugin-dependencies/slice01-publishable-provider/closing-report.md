@@ -3,9 +3,9 @@
 **State:** returned for independent CDC review; not accepted. All nine ledger
 rows remain open.
 
-Planning evidence return commit: `6a5731e3fc1474246e83d1cb969712d67a3733d8`.
+Planning evidence return is the scoped four-path correction02 evidence commit.
 
-## Candidate and validation
+## Candidate and validation — initial return (superseded by correction02 below)
 
 - Source candidate: `eba21f654ebf20e468fe8864b1fc4faa743363f1`.
 - Narrow Clippy repair and current source HEAD:
@@ -48,10 +48,34 @@ the generated import map. This remains within the same planned correction.
 CDC separately verified a declared binary asset byte-identical between build
 and dist with `cmp` and `SHA256`, supplementing CC's text-asset test.
 
-## Ownership and disposition
+## Ownership and disposition — initial return (superseded by correction02 below)
 
 CC returns source/index ownership to CDC at `3586d7ae`. Planning evidence was
 committed in the four-path return listed above. No S02 work, publication,
 push, merge, release action or other external action was performed. CDC
 independently determines acceptance and records the retrospective; this CC
 attestation is not self-acceptance.
+
+## Correction02 return — 2026-12-09
+
+Correction02/5 candidate: `1f2a84f3ad79afbd329124da1f3ba4ed50a3b1f1`,
+branch `codex/cli-plugins-packages`; source tree was clean when returned to CDC.
+The candidate-range whitespace check, 102 library tests, 7 package-dist
+tests, one root two-member publisher dry-run, Clippy, captured canonical
+`NO_COLOR=1 make check`, and committed-HEAD citations all exited 0. The full
+gate captured 1,578 JS/Lykn tests across 67 steps, 482 generated documentation
+blocks (15 skipped), and passing Rust suites including 207 main tests. The
+citation result was 64 documents / 601 citations. See the correction02
+execution-notes section for the exact first focused failure, preserved fixture
+roots, limitations, and captured log path.
+
+CDC reproduced the repaired `.js` template, bare-alias, staged-literal, and
+whitespace controls, then identified another public-key case: `.` and
+`./mod.js` may both validly designate the same `mod.lykn`, but staged execution
+currently fails to map that alias although source run and dist succeed. This
+remains a new review finding for a numbered correction. The `.js` template
+backing in the ordinary helper uses a live `.lykn` source; this return does not
+claim generic normalization of raw non-plugin `.lykn` exports. All nine rows
+remain open. Source/index ownership is returned to CDC at the candidate above;
+this closing report is part of the scoped planning evidence handback. No S02
+or external action was performed; CDC determines acceptance independently.

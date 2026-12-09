@@ -143,3 +143,71 @@ reproduction, especially in light of the `.js` template finding.
 Source/index ownership is returned to CDC at
 `3586d7ae89dc00a24d23dcb4622601775940c992`. Planning evidence commit will be
 recorded in the closing report. No S02 work or external action was performed.
+
+## Correction02 execution return — 2026-12-09
+
+Correction02/5 used the preserved
+`cc-prompt-iteration02.md`; correction01 and all earlier evidence remain above.
+The scoped source candidate is `1f2a84f3ad79afbd329124da1f3ba4ed50a3b1f1`
+on `codex/cli-plugins-packages`. The correction commit changes only
+`crates/lykn-cli/src/dist.rs`,
+`crates/lykn-cli/tests/plugins_package_dist.rs`, and the owned
+`examples/plugins/package-provider/packages/plugin-fixture/templates/greeting.txt`.
+The real-LF commit has contiguous verified Codex and Billo coauthor trailers.
+Candidate-range `git diff --check` from the Arc02 baseline exits 0; the
+previous `greeting.txt` trailing whitespace is fixed.
+
+The focused library suite passed 102/102; the package-dist integration suite
+passed 7/7; targeted root two-member publisher dry-run passed 1/1; and
+`cargo clippy --locked --offline -p lykn-cli --all-targets -- -D warnings`
+exited 0. The first correction02 package-dist run was 6 passed / 1 failed
+(exit 101): the missing `.lykn` target expected `missing export target`, but
+`symlink_metadata` emitted `cannot inspect export target: No such file or
+directory (os error 2)` for `./packages/plugin-fixture/cli.lykn`. The
+diagnostic was repaired and the suite rerun green. The two panic-preserved
+owned fixture roots are `target/lykn/package-plugin-tests/package plugin
+JYOgvf` and `target/lykn/package-plugin-tests/package plugin 27Jxjm`.
+
+Correction02 restores the declared `.js` template path from one live matching
+`.lykn`/`.lyk` input, rejects missing/stale and ambiguous source cases, maps
+root-owned original prefix and bare-file aliases to public JSR keys, and
+preserves plugin-workspace compiled JS bytes (including an unrelated literal).
+The real two-member root `lykn publish --jsr --dry-run` passed with the
+ordinary helper's `.js` template backed by live `.lykn` and confirmed both
+workspace members. These are CC observations, not CDC acceptance.
+
+The first captured canonical `NO_COLOR=1 make check` on the committed
+candidate exited 0; original log:
+`target/lykn/arc02-s01/make-check-iteration02.log`. It reports 102 library,
+207 main, and 7 package-dist tests among the passing Rust suites; JS/Lykn
+1,578 passed / 67 steps / 0 failed; docs generated 482 blocks (15 skipped);
+all remaining checks ended with `All checks passed (build + lint + test)`.
+No `warning:` or compile-error line was observed in the successful run.
+Committed-HEAD `make check-cited-paths` independently exited 0 at 64
+documents / 601 citations. Population remains bounded to this local host and
+the repository's selected checks: this is not Linux/Ubuntu, registry
+consumption, or publication evidence. Prior CDC review recorded 15
+nonselected documentation blocks across 9 files without Lykn blocks; the
+gate's 482 generated blocks do not imply those exclusions were executed.
+
+After source/index handback, CDC independently confirmed the correction02
+template, literal-byte, bare-alias, and whitespace controls at this candidate.
+CDC also found a remaining valid-export-key case: when `.` and `./mod.js`
+both designate the same live `mod.lykn`, both source-run and dist succeed but
+staged run exits 1 because the mapper treats the two public keys as ambiguous.
+This is preserved as a new review finding for a numbered correction; no
+source repair is made here. All nine rows remain open for CDC review.
+
+Correction02 CC row dispositions (the ledger remains open until CDC accepts):
+
+| Row | CC disposition | Current evidence / limitation |
+| --- | --- | --- |
+| S01-01 | Attested | Descriptor and metadata positive/negative controls; focused suite 7/7. |
+| S01-02 | Attested for corrected candidate | Live `.js` template backing and stale/ambiguous-source negatives pass; CDC review remains pending. |
+| S01-03 | Attested | Text/module-relative and path controls; CDC separately verified binary build/dist identity. |
+| S01-04 | Open | Prefix/bare alias and two-member publisher controls pass, but CDC found duplicate valid public keys to one source fail staged mapping. |
+| S01-05 | Open | Byte-preserved plugin workspace and unrelated literal controls pass; duplicate-key staged execution remains under review. |
+| S01-06 | Attested for local recipe | Corrected `.js` templates are backed by live Lykn sources; root two-member publish dry-run passes. Independent follow-through remains CDC's decision. |
+| S01-07 | Attested | Invalid/ambiguous metadata, export, asset, stale-source and path negatives in focused suite. |
+| S01-08 | Attested | Focused, Clippy, captured canonical gate, and committed-HEAD citations all exited 0 with counts above. |
+| S01-09 | Attested return | Required correction readback, scoped source/planning evidence, real-LF trailers, findings and ownership handback recorded; CDC acceptance pending. |
