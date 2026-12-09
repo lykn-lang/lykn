@@ -1,7 +1,7 @@
 ---
 project: project08-cli-plugins
-status: planned
-version: "1.0"
+status: active
+version: "1.1"
 planned-release: null
 implementation-source: release/0.6.x
 depends-on: []
@@ -22,6 +22,38 @@ core commands. Bitwig controller tooling is the first motivating consumer;
 the extension contract should serve unrelated domains too.
 
 ## Authorization and current status
+
+**Current authority, 2026-12-08:** Duncan said “Let's dive in” in Autonomous
+Mode with CDC “6.1 Sol High” and CC “6 Luna High”, and authorized the whole
+first arc in one go. This adopts the scoped local-provider contract for
+implementation and supersedes the planning-only current-state statements
+below, which describe original preparation. The endpoint is Arc01's three
+slices including corrections (five-pass cap), independent review, local commits,
+closure and CDC retrospectives. No Arc02 advancement, merge, push, release,
+publication, remote CI or source propagation is authorized.
+
+| Role / actual context | Requested configuration | Scope / ownership |
+|---|---|---|
+| CDC `/root/cdc_arc01` | OpenAI `gpt-6.1-sol`, high | Planning, design and independent slice review; sole planning mutation owner except explicit serial handoffs |
+| CC, assigned after preflight | OpenAI `gpt-6-luna`, high | Arc01 implementation and doer evidence; sole task-source mutation owner |
+| Fresh composition reviewer, assigned at arc close | OpenAI `gpt-6.1-sol`, high | Independent no-edit arc composition check because CDC assembles closure |
+
+These are requested configurations, not an assertion about unreported backend
+identity. No substitution is approved. Dedicated task branch
+`codex/cli-plugins-local` uses `/Users/oubiwann/lab/lykn/lang/.worktrees/0.6.x`,
+reassigned exclusively from a clean checkout at the selected release baseline
+`82f1b65b92529979afd6c624183912ca31453927`. The release branch ref is unchanged.
+Managed create_worktree was attempted once and did not return; root CDC
+supervision authorized suitable existing-checkout reuse after reviewing exact
+policy. Any later returned unused detached checkout is not an implementation
+home. Planning remains `.worktrees/planning` on `planning`, preflight `0fb8c379`.
+
+Two-Contributor arrangements apply. CC returns attested evidence; CDC inspects
+actual diffs and reproduces substantive slice claims in cdc-verification.md.
+A fresh approved context checks arc composition. Required make check, focused
+tests, committed-HEAD citations, all ledger rows and existing Operator gates
+remain binding. Existing research is not renewed. Next action is S01 dispatch
+after amending its unissued prompt with this concrete authority/source home.
 
 Duncan requested research into CLI extensibility on 2026-12-08, naming rebar3
 as an inspiration. He then explicitly approved `project08-cli-plugins/` and
@@ -193,6 +225,10 @@ source or tooling is changed by this planning step.
 
 ## Workflow, evidence and next action
 
+The following planning-phase narrative is historical and superseded for Arc01
+by the current authority/preflight above. It does not revoke the subsequent
+implementation authorization.
+
 This chat acts as CDC for research framing and design with Duncan. No CC or
 CRC is assigned. The framework's default for future implementation is the
 Two-Contributor Workflow, subject to the eventual plan and assignment. Neither
@@ -229,6 +265,11 @@ implementer has been dispatched and no source files changed. Implementation,
 independent review, composition and human acceptance remain future work.
 
 ## Version history
+
+- **v1.1 — 2026-12-08:** Applied Duncan's whole-Arc01 Autonomous Mode and
+  explicit role/model/settings; recorded dedicated task branch, exclusive
+  ownership, independent review/composition gates and retrospectives. Preserved
+  prior planning-only history; no future arc or external action authorized.
 
 - **v0.1 — 2026-12-08:** Opened the operator-approved project home, preserved
   initial research, established the entrypoint and open ledger, and recorded

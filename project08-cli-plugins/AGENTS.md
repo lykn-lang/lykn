@@ -7,12 +7,21 @@ layout on 2026-12-08. Initial project research lives in `artifacts/research/`,
 an explicit project-level artifact-home override. Future durable slice evidence
 defaults to its owning slice's `artifacts/` unless separately overridden.
 
-The current authorization includes the project roadmap, first arc and first
-slice planning after collaborative design. Duncan selected `release/0.6.x` for
-the Bitwig-compatible first implementation and added a book arc. Arc01 and its
-first slice have planning open sets, including a candidate CC prompt; no
-implementer has been dispatched. Source implementation is not authorized by
-this planning step. Publication/release remains unassigned.
+On 2026-12-08 Duncan explicitly authorized Autonomous Mode for the whole first
+arc: CDC requested OpenAI `gpt-6.1-sol` / high; CC requested OpenAI `gpt-6-luna`
+/ high. No fallback is authorized. The endpoint includes Arc01's three slices,
+numbered corrections, independent reviews, local commits, closure and CDC
+retrospectives. Arc02 and later arcs remain unassigned. This supersedes the
+earlier planning-only authority, retained historically in project-plan.md.
+Publication/release remains unassigned.
+
+Implementation uses dedicated branch `codex/cli-plugins-local` in the existing
+`.worktrees/0.6.x` checkout, switched from the clean release baseline before
+source mutation. `release/0.6.x` remains unchanged. CDC owns planning writes;
+CC owns task source writes. Temporary planning handoffs to CC are serial and
+explicit. Two contributors apply; slice review uses cdc-verification.md with
+actual author/context identity. A fresh approved CDC-model context checks arc
+composition. Doer attestation is not independent acceptance.
 
 The inspected source baseline is `release/0.6.x` in repository worktree
 `.worktrees/0.6.x`, commit

@@ -1,19 +1,23 @@
 # CLI plugin contract — planning candidate v1
 
-2026-12-08. CDC: Sofie/Codex. Status: proposed implementation contract for
-Operator review/handoff, not implemented behavior or independent acceptance.
-The endorsed experience and core non-conflict rule are binding requirements;
-the concrete choices below become the assignment contract on Operator handoff.
-This file resolves choices for the first slice rather than leaving CC a menu.
+2026-12-08. CDC: Sofie/Codex. Status: assignment contract adopted by Duncan's
+explicit whole-Arc01 Autonomous Mode implementation request; no implemented
+behavior or independent acceptance is implied. The prior proposed status is
+superseded. This file resolves choices for the first slice rather than leaving
+CC a menu. Later adapters are detailed near assignment within this direction.
 
 ## Authority and source
 
 Duncan selected `release/0.6.x` for the Bitwig-compatible first implementation.
-Assigned source home: `lang/.worktrees/0.6.x`, initially clean at
+Lineage source: release/0.6.x, initially clean at
 `82f1b65b92529979afd6c624183912ca31453927`. Publication, release version and
 propagation into other branches remain unassigned/unauthorized. Planning is on
 `planning`, never merged into source. Do not inherit compiler task-branch
 features that have not been integrated into the actual source baseline.
+
+Current implementation home is the exclusively reassigned checkout
+`lang/.worktrees/0.6.x` on dedicated branch `codex/cli-plugins-local`; the
+release branch ref remains unchanged. See governing project/arc authority.
 
 Existing `clap`, `serde`, `serde_json`, `thiserror`, standard process/path APIs
 and native Lykn compilation supply the first increment. No new execution VM,

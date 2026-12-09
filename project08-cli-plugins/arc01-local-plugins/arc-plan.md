@@ -1,12 +1,29 @@
 ---
 arc: arc01-local-plugins
-status: planned
-source-branch: release/0.6.x
+status: active
+version: "1.1"
+source-branch: codex/cli-plugins-local
 ---
 
 # Arc 01 — usable local plugins
 
 ## Capability and authority
+
+**Current authority, 2026-12-08:** Duncan selected Autonomous Mode and the
+whole first arc: CDC OpenAI `gpt-6.1-sol` / high, CC OpenAI `gpt-6-luna` / high,
+no fallback. This supersedes planning-only authority below. CDC
+`/root/cdc_arc01` owns planning and independent slice review; CC owns source
+mutation on `codex/cli-plugins-local` in `.worktrees/0.6.x`, exclusively
+reassigned from the clean baseline below before implementation. The release
+branch remains unchanged. A fresh approved CDC-model no-edit context gates
+arc composition. Use cdc-verification.md with actual authorship; complete
+slice/arc cdc-retrospective.md. Local commits are authorized. Endpoint: all
+three slices and Arc01 closure. No Arc02, merge, push, publication, remote CI
+or propagation. Planning ownership handoffs are serial and explicit.
+
+One managed-worktree request is still awaiting return; root supervision
+approved reuse of the clean existing checkout after switching to the dedicated
+task branch. Any later returned detached checkout remains unused.
 
 An ordinary Lykn project explicitly registers a local command, discovers it in
 the CLI, runs its independent provider, and develops a Lykn-authored tool using
@@ -95,10 +112,15 @@ existing binary-unit-test baseline, not plugin acceptance or a full check.
 Default workflow: CDC plans/reviews, CC implements after Operator assignment.
 Slice evidence goes under the owning `artifacts/`; closing report and
 `cdc-verification.md` are written at actual review/close. Five corrective
-iterations maximum before re-slicing/escalation. No Autonomous/Expedited Mode,
-remote CI, publication or branch propagation is inferred.
+iterations maximum before re-slicing/escalation. The earlier absence of
+Autonomous/Expedited Mode is superseded by explicit authority above; remote CI,
+publication and branch propagation remain unauthorized.
 
 ## Version history
+
+- **v1.1 — 2026-12-08:** Applied Duncan's Autonomous Mode through all three
+  slices and closure; recorded requested models/settings, dedicated branch,
+  serial ownership and independent review/retrospective conventions.
 
 - **v1.0 — 2026-12-08:** Opened a three-slice local-provider arc and its first
   slice's complete open set under Duncan's planning request and 0.6.x selection.

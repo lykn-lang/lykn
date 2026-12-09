@@ -1,6 +1,6 @@
 # Slice01 — invoke an explicitly registered executable command
 
-Status: prepared for Operator handoff; not dispatched or implemented.
+Status: authorized and issued to CC for implementation, 2026-12-08.
 Parent: [Arc01](../arc-plan.md), [project](../../project-plan.md).
 Current assignment: [cc-prompt.md](cc-prompt.md), initial implementation pass.
 Acceptance: [ledger](ledger.md). Contract:
@@ -26,14 +26,18 @@ closing their parent requirements.
 
 ## Source/ownership and gates
 
-Duncan selected `release/0.6.x`, worktree `lang/.worktrees/0.6.x`, starting
-`82f1b65b92529979afd6c624183912ca31453927`. Recheck clean branch/current changes
-before edits. Use this assigned existing source home; do not move to main or
-an unintegrated compiler task branch. Planning stays on `planning`.
-No source edit occurs until Operator hands this assignment to CC. During
-execution CC owns only the explicitly listed source paths and this slice's
-supporting evidence/closing report; CDC owns parent planning/review. Do not
-overwrite others' changes, switch workflows, create worktrees or propagate code.
+Duncan selected release/0.6.x lineage at
+`82f1b65b92529979afd6c624183912ca31453927` and subsequently authorized the
+whole Arc01 in Autonomous Mode. The clean existing `lang/.worktrees/0.6.x`
+checkout was switched to dedicated branch `codex/cli-plugins-local` before
+source mutation; the release branch remains unchanged. Recheck branch/status
+before edits. Do not move to main or an unintegrated compiler task branch.
+Planning stays on planning. CC requested OpenAI gpt-6-luna/high; CDC requested
+OpenAI gpt-6.1-sol/high; no fallback. CC owns the task source and this slice's
+allowed planning evidence/return paths during implementation; CDC suspends
+planning mutations until explicit return. CDC independently reviews afterward
+in cdc-verification.md and writes the closing retrospective. No source/planning
+merge, push, release, remote CI or propagation is authorized.
 
 ## Actual baseline and facilities
 
@@ -61,7 +65,8 @@ with `cargo test --locked --offline -p lykn-cli --bin lykn`, exit 0. No full
 ## Consequential decisions
 
 Contract sections “Slice01 binding schema”, “Core ownership and failure
-isolation”, and “Invocation contract v1” are proposed binding behavior on handoff.
+isolation”, and “Invocation contract v1” are binding behavior adopted by the
+Operator's implementation request.
 Keep the registration array (duplicate visibility), actual parser name/alias
 census, separate typed plugin reads, native argv and selective error isolation.
 Do not replace them with last-wins maps, a hardcoded core-name list, shell
@@ -211,13 +216,14 @@ evidence lives in this slice's `artifacts/`; close-set files are written only
 when returning actual work. Self-checks are attested; CDC independently reviews.
 
 Author readiness: actual source/helpers, pinned parser APIs and existing tests
-were inspected; the first-slice schema/control flow/errors/oracles above are
-resolved as a coherent proposed contract. No source prototype is claimed.
+were inspected and rechecked by assigned CDC; the first-slice schema/control
+flow/errors/oracles above are resolved as the adopted contract. No source
+prototype is claimed. Native task branch/HEAD were verified clean at baseline.
 Unresolved later provider/package/signal/book designs do not belong in this
-slice. Operator review/handoff is the next transition, not automatic dispatch.
+slice. The explicit whole-arc request now authorizes direct routine dispatch.
 
 ## Assignment history
 
 | Date | Assignment | Predecessor | Reason | State |
 |---|---|---|---|---|
-| 2026-12-08 | `cc-prompt.md` | none | First usable explicit executable-command increment | Prepared for Operator handoff; no implementer dispatched |
+| 2026-12-08 | `cc-prompt.md` | none | First usable executable-command increment; amended before first issue for explicit Autonomous Mode | Issued; CC implementation active; corrections used 0/5 |

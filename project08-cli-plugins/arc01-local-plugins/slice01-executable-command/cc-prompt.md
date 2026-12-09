@@ -1,11 +1,13 @@
 # CC assignment — Project08 / Arc01 / Slice01
 
 Assignment: initial implementation of explicit executable plugin commands.
-State: prepared for Operator handoff on 2026-12-08; this planning author has
-not dispatched an implementer. Execute when the Operator assigns this prompt.
-Do not infer Autonomous or Expedited Mode. Reviewer: CDC in the originating
-design chat, through the Operator. Current assignment must match
-`slice-plan.md`; preserve this prompt once issued.
+State: issued on 2026-12-08 under Duncan's explicit whole-Arc01 Autonomous Mode
+request. CC requested OpenAI gpt-6-luna/high; CDC requested OpenAI
+gpt-6.1-sol/high, context /root/cdc_arc01; no fallback. Two-Contributor workflow
+with direct routine handoffs and independent CDC slice review. The authority
+includes local commits and correction iterations, not external actions or later
+arcs. Current assignment must match slice-plan.md; preserve this prompt once
+issued. Return to the assigning CDC context directly.
 
 ## Outcome and contract
 
@@ -14,16 +16,17 @@ registration in an ordinary consumer's `project.json`, with static help/list,
 core collision protection and the actual process argv/context/status contract.
 The slice is the public CLI increment, not only a registry library or plan.
 
-The project design is an Operator-review candidate until handed off. An
-explicit Operator implementation assignment of this packet adopts its scoped
-contract; this file's mere existence is not an implementation instruction to
-other unattended agents. Raise disagreements before dependent source changes.
+The Operator's explicit implementation request adopts this scoped contract.
+Raise disagreements before dependent source changes; do not independently
+redesign public behavior or weaken an evidence gate.
 
 ## Worktrees, ownership and mutation scope
 
-Source: `/Users/oubiwann/lab/lykn/lang/.worktrees/0.6.x`, branch `release/0.6.x`,
+Source: `/Users/oubiwann/lab/lykn/lang/.worktrees/0.6.x`, branch `codex/cli-plugins-local`,
 baseline `82f1b65b92529979afd6c624183912ca31453927`. Duncan explicitly selected
-this source line. Check live branch/status/HEAD; preserve unrelated changes.
+this source line. The clean existing checkout was reassigned exclusively to
+the task branch; release/0.6.x ref remains unchanged. Check live
+branch/status/HEAD; preserve unrelated changes.
 If baseline drift affects the recipe, report it to CDC before affected edits.
 Do not switch to main, cherry-pick pending compiler work or create a worktree.
 
@@ -47,7 +50,10 @@ contracts; write only this slice's ledger/evidence, execution assignment-history
 status in `slice-plan.md`, and actual return `closing-report.md`. Supporting
 evidence defaults to this slice's `artifacts/`. Do not author your own independent
 verification, close an arc/project, alter parent acceptance or rewrite this prompt.
-Use a single mutation owner per worktree; no concurrent edits/build loaders.
+CC owns source/index plus allowed slice planning writes while implementing;
+CDC suspends planning mutation until CC explicitly returns ownership. Do not
+mutate parent planning, except the listed assignment-history state. No concurrent
+edits/build loaders. On completion return both worktrees to CDC for review.
 
 ## Required-reading manifest and intake
 
@@ -60,7 +66,7 @@ the session skill catalogue; do not recreate personal paths or missing skills.
 | Required-full | Source-root `AGENTS.md`; planning-root `AGENTS.md`; Project08 `AGENTS.md` | Source/plan homes, language, Git and evidence policies |
 | Required-section | Project08 `project-plan.md`: current authorization/source target, requirements/DoD, scope/roadmap and workflow; Arc01 `arc-plan.md` and `ledger.md` in full | Parent obligations and limits of this increment |
 | Required-section | Project08 `artifacts/plugin-contract.md`: Authority and source; Product boundary and sequencing; Slice01 binding schema; Core ownership and failure isolation; Invocation contract v1; Explicit later-scope decisions | Binding schema/dispatch/context/errors and deferred features |
-| Required-section | Installed collaboration-framework: role/shared-invariant and Two-Contributor rules; work-verification ledger/evidence/row-closure guides; testing discipline and validation gates including Proportionate Proof | Honest evidence and required validation |
+| Required-section | Installed collaboration-framework: role/shared-invariant, Two-Contributor and Autonomous Mode rules; agent-coordination contributor packet/return rules; work-verification ledger/evidence/row-closure guides; testing discipline and validation gates including Proportionate Proof | Explicit authorized roles, honest evidence and required validation |
 | Required-section | Installed rust-guidelines: CLI `CLI-10`, error handling `EH-04`, anti-patterns `AP-02`/`AP-09`, trait guide `TR-15`; entrypoint routing as applicable | Applied API/error/ownership/CLI choices in slice plan |
 | Required-full | Source `docs/philosophy.md`; `skills/lykn/SKILL.md` | Source-first public workflow and valid Lykn specimen authoring; philosophy prevails on known skill wording drift |
 | Required-section | Source `main.rs`: Cli/RunArgs/Commands/main, config discovery, run wrappers and current parser tests; `config.rs`: ProjectConfig/root/overlay reads; `util.rs`: walk_up_find; CLI Cargo.toml; `run_permissions.rs` and `scaffold_runway.rs` public child patterns | Actual source/API/preservation baseline |
@@ -171,8 +177,9 @@ open until CDC reproduction. Commit only this slice's changed ledger, execution
 assignment-history/notes, closing report and named evidence paths with explicit
 paths and the same trailers; identify that planning commit in the return.
 
-Return this assignment identity, source/planning commit IDs and a concise
-readiness report to the Operator for CDC. Do not create `cdc-verification.md`.
+Return this assignment identity, source/planning commit IDs, exact paths,
+validation counts and a concise readiness report directly to CDC. Explicitly
+return source/planning mutation ownership. Do not create cdc-verification.md.
 If consequential design/API drift, an unowned input, a failing prerequisite or
 a required unavailable check prevents delivery, retain evidence and report the
 exact held rows/decision; do not invent success or silently extend into another
