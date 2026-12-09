@@ -655,6 +655,20 @@ fn write_lock_atomic_inner(
     sync_directory: impl FnOnce(&fs::File) -> io::Result<()>,
 ) -> Result<(), LockWriteError> {
     static NEXT: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
+    let temporary = root.join(format!(
+        ".lykn.plugins.lock.{}-{}.tmp",
+        std::process::id(),
+        NEXT.fetch_add(1, std::sync::atomic::Ordering::Relaxed)
+    ));
+    write_lock_atomic_at(root, lock, &temporary, sync_directory)
+}
+
+fn write_lock_atomic_at(
+    root: &Path,
+    lock: &ToolLock,
+    temporary: &Path,
+    sync_directory: impl FnOnce(&fs::File) -> io::Result<()>,
+) -> Result<(), LockWriteError> {
     let path = root.join(TOOL_LOCK);
     let bytes = serde_json::to_vec_pretty(lock).map_err(|error| {
         LockWriteError::BeforeCommit(format!("cannot encode tool lock: {error}"))
@@ -668,26 +682,21 @@ fn write_lock_atomic_inner(
             parent.display()
         ))
     })?;
-    let temporary = root.join(format!(
-        ".lykn.plugins.lock.{}-{}.tmp",
-        std::process::id(),
-        NEXT.fetch_add(1, std::sync::atomic::Ordering::Relaxed)
-    ));
-    let mut cleanup = TemporaryFile(Some(temporary.clone()));
     let mut file = fs::OpenOptions::new()
         .write(true)
         .create_new(true)
-        .open(&temporary)
+        .open(temporary)
         .map_err(|error| {
             LockWriteError::BeforeCommit(format!("cannot create {}: {error}", temporary.display()))
         })?;
+    let mut cleanup = TemporaryFile(Some(temporary.to_path_buf()));
     file.write_all(&bytes)
         .and_then(|_| file.write_all(b"\n"))
         .and_then(|_| file.sync_all())
         .map_err(|error| {
             LockWriteError::BeforeCommit(format!("cannot write {}: {error}", temporary.display()))
         })?;
-    fs::rename(&temporary, &path).map_err(|error| {
+    fs::rename(temporary, &path).map_err(|error| {
         LockWriteError::BeforeCommit(format!(
             "cannot atomically replace {}: {error}",
             path.display()
@@ -719,6 +728,90 @@ mod tests {
 
     const GOOD_CHECKSUM: &str =
         "sha256-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
+
+    fn empty_tool_lock() -> ToolLock {
+        ToolLock {
+            version: 1,
+            packages: BTreeMap::new(),
+        }
+    }
+
+    fn assert_precommit(result: Result<(), LockWriteError>) {
+        assert!(matches!(result, Err(LockWriteError::BeforeCommit(_))));
+    }
+
+    #[test]
+    fn lock_temp_collision_preserves_existing_file_and_lock_bytes() {
+        let temp = tempfile::tempdir().unwrap();
+        let root = temp.path();
+        let lock_path = root.join(TOOL_LOCK);
+        let prior_lock = br#"{"version":1,"packages":{}}"#;
+        fs::write(&lock_path, prior_lock).unwrap();
+        let collision = root.join(".owned-collision.tmp");
+        let collision_bytes = b"pre-existing temporary file";
+        fs::write(&collision, collision_bytes).unwrap();
+
+        assert_precommit(write_lock_atomic_at(
+            root,
+            &empty_tool_lock(),
+            &collision,
+            |_| Ok(()),
+        ));
+
+        assert_eq!(fs::read(&collision).unwrap(), collision_bytes);
+        assert_eq!(fs::read(&lock_path).unwrap(), prior_lock);
+        assert!(load_lock(root).unwrap().0.packages.is_empty());
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn lock_temp_symlink_collision_preserves_link_target_and_lock_bytes() {
+        use std::os::unix::fs::symlink;
+
+        let temp = tempfile::tempdir().unwrap();
+        let root = temp.path().join("root");
+        fs::create_dir(&root).unwrap();
+        let lock_path = root.join(TOOL_LOCK);
+        let prior_lock = br#"{"version":1,"packages":{}}"#;
+        fs::write(&lock_path, prior_lock).unwrap();
+        let target = temp.path().join("target");
+        let target_bytes = b"symlink target bytes";
+        fs::write(&target, target_bytes).unwrap();
+        let collision = root.join(".owned-collision.tmp");
+        symlink(&target, &collision).unwrap();
+
+        assert_precommit(write_lock_atomic_at(
+            &root,
+            &empty_tool_lock(),
+            &collision,
+            |_| Ok(()),
+        ));
+
+        let collision_metadata = fs::symlink_metadata(&collision).unwrap();
+        assert!(collision_metadata.file_type().is_symlink());
+        assert_eq!(fs::read(&target).unwrap(), target_bytes);
+        assert_eq!(fs::read(&lock_path).unwrap(), prior_lock);
+        assert!(load_lock(&root).unwrap().0.packages.is_empty());
+    }
+
+    #[test]
+    fn lock_temp_owned_by_writer_is_removed_on_later_precommit_rename_error() {
+        let temp = tempfile::tempdir().unwrap();
+        let root = temp.path();
+        let lock_path = root.join(TOOL_LOCK);
+        fs::create_dir(&lock_path).unwrap();
+        let collision = root.join(".owned-temp.tmp");
+
+        assert_precommit(write_lock_atomic_at(
+            root,
+            &empty_tool_lock(),
+            &collision,
+            |_| Ok(()),
+        ));
+
+        assert!(!collision.exists());
+        assert!(lock_path.is_dir());
+    }
 
     #[test]
     fn published_imports_rebase_only_verified_local_targets_and_allow_no_map() {
