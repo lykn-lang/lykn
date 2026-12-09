@@ -1,5 +1,32 @@
 # Ubuntu witness iteration03 — plain output prerequisite
 
+## Bounded continuation authority — 2026-12-09
+
+Root supplied this exact offered question:
+
+> Approve pushing reviewed `322bc701` to `lykn-lang/lykn` and running Ubuntu, with up to three CI-only attempts from here on `codex/cli-plugins-linux-witness`? Product stays `dacb3a79`; the full gate, tools and permissions stay unchanged, and setup-only adjustments get fresh review before any push.
+
+Verbatim Operator reply:
+
+> Approved! Go ahead with up to three CI-only attempts, keeping the product code and full gate unchanged, and work through to Arc01 closure :-D
+
+This explicitly authorizes up to THREE additional attempts from this point;
+the two earlier failed runs remain historical and do not consume this new cap.
+Before the next external action the counter is **0/3 consumed**. First action
+is the exact reviewed322bc701c7f4cb17f88e8295b34f75f1d06a911a forward refspec
+below. Further setup-only amendments require fresh independent review before
+push; same-code retries also consume the cap. Product must remain exactdacb,
+full make check/tool versions/read-only single Ubuntu job/permissions/product
+equality/final tracked diff unchanged. No force/other refs/remotes, PR, merge,
+publication, VM, new arc or substantive source repair is covered. Exhaustion
+or changed product/gate/tools/permissions returns to the Operator.
+
+Before action CDC revalidated clean taskdacb, release82, localvalidation322bc,
+reviewed workflowblob36b08c7767bd0cab21359ca6c80de1a2f0d4f094 and expected
+remote3037433b, github=git@github.com:lykn-lang/lykn.git. Planning was clean
+49844a97. The preapproval statements below are historical and superseded only
+by this bounded authority; Linux/closure rows remain open until actual success.
+
 No third push/job is authorized. Two exact approvals were consumed once each;
 the original proposals, workflows, authorities and failures remain preserved.
 Product stays clean `dacb3a7968c367995a6ed15f0cfff75694019cb8`; validation

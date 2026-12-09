@@ -1,11 +1,18 @@
 ---
 arc: arc01-local-plugins
 status: active
-version: "1.13"
+version: "1.14"
 source-branch: codex/cli-plugins-local
 ---
 
 # Arc 01 — usable local plugins
+
+2026-12-09: Operator explicitly approved up to three additional CI-only
+attempts on the same validation ref and immutable product, starting with
+reviewed322bc701. [Verbatim authority and counter](artifacts/ubuntu-witness-iteration03.md#bounded-continuation-authority--2026-12-09)
+record0/3 consumed before action. Same full gate/tools/read-only permissions,
+fresh review before setup amendments, no other source/ref/release/arc scope.
+Earlier prohibitions below are superseded only within that exact bounded grant.
 
 ## Capability and authority
 
