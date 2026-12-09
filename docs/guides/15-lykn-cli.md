@@ -284,12 +284,94 @@ available. Core commands and aliases are reserved. Plugin-list diagnostics
 return status 2; a child’s numeric status is returned unchanged. Launch and
 wait failures return 1.
 
-This increment supports explicit executable providers only. It does not build
-provider source, install packages, or grant runtime permissions. If the
-configured executable is a runtime such as Deno, permission options belong in
-the configured `args`; Lykn adds no implicit grants. The child is a normal
-process, not an operating-system sandbox. Provider help is executed by that
-provider, so `lykn NAME --help` may run code.
+The executable adapter runs its explicitly configured program; it does not
+build provider source or install packages. If the configured executable is a
+runtime such as Deno, permission options belong in its configured `args`;
+Lykn adds no implicit grants. The child is a normal process, not an
+operating-system sandbox. Provider help is executed by that provider, so
+`lykn NAME --help` may run code.
+
+## ID-04g: Local Lykn project plugin commands
+
+**Strength**: SHOULD
+
+**Summary**: Register a command from a separate, locally owned Lykn project.
+The consumer owns the registration and runtime permissions; the provider owns
+its source build, Deno config, lock and local import overlay.
+
+In the consumer's `project.json`, use the same version-1 command catalogue:
+
+```json
+{
+  "lykn": {
+    "plugins": {
+      "version": 1,
+      "commands": [
+        {
+          "name": "example-tool",
+          "summary": "Run the local Lykn tool",
+          "provider": {
+            "kind": "lykn-project",
+            "project": "../example-tool",
+            "package": "@example-tool/example-tool",
+            "entrypoint": ".",
+            "runtimeArgs": ["--no-prompt"]
+          }
+        }
+      ]
+    }
+  }
+}
+```
+
+From the consumer directory, `lykn new example-tool --path ..` creates that
+sibling provider. Its generated package metadata declares
+`name: "@example-tool/example-tool"` and `exports: "./mod.js"`, so `.` is
+the real public export key. Keep the provider project separate; add the
+registration above to the consumer's `project.json`.
+
+```sh
+lykn new example-tool --path ..
+lykn plugin list
+lykn example-tool
+```
+
+The command prints the scaffold greeting after building the provider. To expose
+a named CLI entrypoint instead, add a source file such as `cli.lykn` and set
+that package's `exports` object to `{ "./cli": "./cli.lykn" }`; register
+`entrypoint: "./cli"` in the consumer.
+
+`project` is an explicit absolute path or a directory relative to the
+consumer root. It must contain its own `project.json` and be a distinct
+project. `package` must exactly match one workspace package. `entrypoint` is
+an exact public export key (`.` or `./...`) in that package's `deno.json`;
+string `exports` supplies only `.`, while object exports select an exact
+string value. Lykn accepts `.lykn`, `.lyk` and `.js` targets, preserves nested
+paths, and does not guess a private `mod.js` or fall back to a registry.
+
+On invocation Lykn runs the actual host executable's `build` command with the
+provider root as its working directory, then runs the selected built program
+with the provider's `project.json` and the consumer root as runtime cwd. The
+whole provider workspace is built; the consumer workspace is not built. A
+failed build or missing authored export source never runs an old build output.
+Root help and `lykn plugin list` remain metadata-only.
+
+`runtimeArgs` is an optional array of existing `lykn run` Deno flags, such as
+scoped `--allow-read`, deny flags, `--allow-all`, `--no-prompt`,
+`--cached-only` and `--frozen`. It is consumer-owned and relative permission
+paths use the consumer root. Config, lock, import-map, permission-set, watch,
+inspector and script-selection flags are rejected. Provider metadata never
+grants permissions. The provider's project config, lock (default
+`deno.lock`, explicit path, or `false`) and `project.local.json` imports remain
+provider-owned. A nonempty overlay produces an import map under the provider's
+ignored `target/lykn/plugins/`; it does not rewrite either project's config or
+consumer lock. An overlay cannot be combined with a provider `importMap` field.
+
+The existing five-field `LYKN_PLUGIN_CONTEXT`, exact native command tail,
+inherited I/O and numeric runtime exit behavior apply to both provider kinds.
+Provider source and compiler/macro execution remain trusted; Deno runtime
+permissions do not sandbox the build. This local adapter does not install
+packages or implement a same-workspace build shortcut.
 
 ---
 

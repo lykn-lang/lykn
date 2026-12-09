@@ -34,71 +34,71 @@ struct RunArgs {
 }
 
 #[derive(Args)]
-struct RunRuntime {
+pub(crate) struct RunRuntime {
     /// Allow read access; optionally scope with =LIST (repeatable)
     #[arg(long, num_args = 0..=1, require_equals = true, value_name = "LIST")]
-    allow_read: Option<Vec<String>>,
+    pub(crate) allow_read: Option<Vec<String>>,
     /// Allow write access; optionally scope with =LIST (repeatable)
     #[arg(long, num_args = 0..=1, require_equals = true, value_name = "LIST")]
-    allow_write: Option<Vec<String>>,
+    pub(crate) allow_write: Option<Vec<String>>,
     /// Allow net access; optionally scope with =LIST (repeatable)
     #[arg(long, num_args = 0..=1, require_equals = true, value_name = "LIST")]
-    allow_net: Option<Vec<String>>,
+    pub(crate) allow_net: Option<Vec<String>>,
     /// Allow env access; optionally scope with =LIST (repeatable)
     #[arg(long, num_args = 0..=1, require_equals = true, value_name = "LIST")]
-    allow_env: Option<Vec<String>>,
+    pub(crate) allow_env: Option<Vec<String>>,
     /// Allow run access; optionally scope with =LIST (repeatable)
     #[arg(long, num_args = 0..=1, require_equals = true, value_name = "LIST")]
-    allow_run: Option<Vec<String>>,
+    pub(crate) allow_run: Option<Vec<String>>,
     /// Allow sys access; optionally scope with =LIST (repeatable)
     #[arg(long, num_args = 0..=1, require_equals = true, value_name = "LIST")]
-    allow_sys: Option<Vec<String>>,
+    pub(crate) allow_sys: Option<Vec<String>>,
     /// Allow ffi access; optionally scope with =LIST (repeatable)
     #[arg(long, num_args = 0..=1, require_equals = true, value_name = "LIST")]
-    allow_ffi: Option<Vec<String>>,
+    pub(crate) allow_ffi: Option<Vec<String>>,
     /// Allow import access; optionally scope with =LIST (repeatable)
     #[arg(long, num_args = 0..=1, require_equals = true, value_name = "LIST")]
-    allow_import: Option<Vec<String>>,
+    pub(crate) allow_import: Option<Vec<String>>,
     /// Deny read access; optionally scope with =LIST (repeatable)
     #[arg(long, num_args = 0..=1, require_equals = true, value_name = "LIST")]
-    deny_read: Option<Vec<String>>,
+    pub(crate) deny_read: Option<Vec<String>>,
     /// Deny write access; optionally scope with =LIST (repeatable)
     #[arg(long, num_args = 0..=1, require_equals = true, value_name = "LIST")]
-    deny_write: Option<Vec<String>>,
+    pub(crate) deny_write: Option<Vec<String>>,
     /// Deny net access; optionally scope with =LIST (repeatable)
     #[arg(long, num_args = 0..=1, require_equals = true, value_name = "LIST")]
-    deny_net: Option<Vec<String>>,
+    pub(crate) deny_net: Option<Vec<String>>,
     /// Deny env access; optionally scope with =LIST (repeatable)
     #[arg(long, num_args = 0..=1, require_equals = true, value_name = "LIST")]
-    deny_env: Option<Vec<String>>,
+    pub(crate) deny_env: Option<Vec<String>>,
     /// Deny run access; optionally scope with =LIST (repeatable)
     #[arg(long, num_args = 0..=1, require_equals = true, value_name = "LIST")]
-    deny_run: Option<Vec<String>>,
+    pub(crate) deny_run: Option<Vec<String>>,
     /// Deny sys access; optionally scope with =LIST (repeatable)
     #[arg(long, num_args = 0..=1, require_equals = true, value_name = "LIST")]
-    deny_sys: Option<Vec<String>>,
+    pub(crate) deny_sys: Option<Vec<String>>,
     /// Deny ffi access; optionally scope with =LIST (repeatable)
     #[arg(long, num_args = 0..=1, require_equals = true, value_name = "LIST")]
-    deny_ffi: Option<Vec<String>>,
+    pub(crate) deny_ffi: Option<Vec<String>>,
     /// Deny import access; optionally scope with =LIST (repeatable)
     #[arg(long, num_args = 0..=1, require_equals = true, value_name = "LIST")]
-    deny_import: Option<Vec<String>>,
+    pub(crate) deny_import: Option<Vec<String>>,
     /// Explicitly grant all Deno permissions
     #[arg(short = 'A', long)]
-    allow_all: bool,
+    pub(crate) allow_all: bool,
     /// Fail instead of prompting for missing permissions
     #[arg(long)]
-    no_prompt: bool,
+    pub(crate) no_prompt: bool,
     /// Require remote dependencies to be cached
     #[arg(long)]
-    cached_only: bool,
+    pub(crate) cached_only: bool,
     /// Fail if the lockfile is out of date
     #[arg(long, num_args = 0..=1, require_equals = true, default_missing_value = "true")]
-    frozen: Option<bool>,
+    pub(crate) frozen: Option<bool>,
 }
 
 impl RunRuntime {
-    fn deno_args(&self) -> Vec<OsString> {
+    pub(crate) fn deno_args(&self) -> Vec<OsString> {
         let mut args = Vec::new();
         // Match Deno's repeated-scope semantics: scopes accumulate. A bare flag
         // grants/denies the whole category only when no scopes were supplied.
@@ -439,8 +439,13 @@ fn dispatch(
                 Err(error) => {
                     eprintln!("error: {error}");
                     let code = match error {
-                        plugins::PluginError::ContextPath { .. } => 2,
-                        plugins::PluginError::Spawn { .. } | plugins::PluginError::Wait { .. } => 1,
+                        plugins::PluginError::ContextPath { .. }
+                        | plugins::PluginError::Configuration { .. } => 2,
+                        plugins::PluginError::Spawn { .. }
+                        | plugins::PluginError::Wait { .. }
+                        | plugins::PluginError::BuildSpawn { .. }
+                        | plugins::PluginError::BuildWait { .. }
+                        | plugins::PluginError::BuildStatus { .. } => 1,
                     };
                     process::exit(code);
                 }

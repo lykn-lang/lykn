@@ -1,12 +1,13 @@
 //! Private executable-plugin discovery and process dispatch for the CLI.
 
+use clap::{Args, Parser};
 use serde::Serialize;
 use serde_json::Value;
 use std::collections::{BTreeMap, BTreeSet};
-use std::ffi::OsString;
+use std::ffi::{OsStr, OsString};
 use std::fs;
 use std::io;
-use std::path::{Path, PathBuf};
+use std::path::{Component, Path, PathBuf};
 use std::process::{Child, Command, ExitStatus};
 
 #[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord)]
@@ -25,11 +26,27 @@ impl CommandName {
 }
 
 #[derive(Debug, Clone)]
-pub(crate) struct ExecutablePlugin {
+pub(crate) struct PluginCommand {
     name: CommandName,
     summary: String,
-    program: PathBuf,
-    args: Vec<OsString>,
+    provider: Provider,
+}
+
+#[derive(Debug, Clone)]
+enum Provider {
+    Executable {
+        program: PathBuf,
+        args: Vec<OsString>,
+    },
+    LyknProject(LyknProjectProvider),
+}
+
+#[derive(Debug, Clone)]
+struct LyknProjectProvider {
+    project: PathBuf,
+    package: String,
+    entrypoint: String,
+    runtime_args: Vec<OsString>,
 }
 
 #[derive(Debug, Clone)]
@@ -54,13 +71,13 @@ impl Diagnostic {
 #[derive(Debug, Default)]
 pub(crate) struct Discovery {
     pub(crate) root: Option<PathBuf>,
-    commands: BTreeMap<CommandName, ExecutablePlugin>,
+    commands: BTreeMap<CommandName, PluginCommand>,
     diagnostics: Vec<Diagnostic>,
     disabled_names: BTreeSet<String>,
 }
 
 impl Discovery {
-    pub(crate) fn get(&self, name: &str) -> Option<&ExecutablePlugin> {
+    pub(crate) fn get(&self, name: &str) -> Option<&PluginCommand> {
         CommandName::parse(name)
             .ok()
             .and_then(|key| self.commands.get(&key))
@@ -254,7 +271,7 @@ pub(crate) fn discover(cwd: &Path, reserved: &BTreeSet<String>) -> Discovery {
     discovery
 }
 
-fn parse_entry(index: usize, entry: &Value, root: &Path) -> Result<ExecutablePlugin, Diagnostic> {
+fn parse_entry(index: usize, entry: &Value, root: &Path) -> Result<PluginCommand, Diagnostic> {
     let object = entry
         .as_object()
         .ok_or_else(|| invalid(index, None, "entry must be an object"))?;
@@ -297,67 +314,186 @@ fn parse_entry(index: usize, entry: &Value, root: &Path) -> Result<ExecutablePlu
         .get("provider")
         .and_then(Value::as_object)
         .ok_or_else(|| invalid(index, Some(name_text.clone()), "provider must be an object"))?;
-    if let Some(key) = provider
-        .keys()
-        .find(|key| !matches!(key.as_str(), "kind" | "program" | "args"))
-    {
-        return Err(invalid(
-            index,
-            Some(name_text),
-            format!("unknown provider field {key:?}"),
-        ));
-    }
-    if provider.get("kind").and_then(Value::as_str) != Some("executable") {
-        return Err(invalid(
-            index,
-            Some(name_text),
-            "unsupported provider kind (expected executable)",
-        ));
-    }
-    let program = provider
-        .get("program")
+    let kind = provider
+        .get("kind")
         .and_then(Value::as_str)
-        .filter(|value| !value.is_empty())
         .ok_or_else(|| {
             invalid(
                 index,
                 Some(name_text.clone()),
-                "program must be a non-empty string",
+                "provider kind must be a string",
             )
         })?;
-    let program = Path::new(program);
-    let program = if program.is_absolute() {
-        program.to_path_buf()
-    } else {
-        root.join(program)
+    let provider = match kind {
+        "executable" => {
+            if let Some(key) = provider
+                .keys()
+                .find(|key| !matches!(key.as_str(), "kind" | "program" | "args"))
+            {
+                return Err(invalid(
+                    index,
+                    Some(name_text),
+                    format!("unknown provider field {key:?}"),
+                ));
+            }
+            let program = provider
+                .get("program")
+                .and_then(Value::as_str)
+                .filter(|value| !value.is_empty())
+                .ok_or_else(|| {
+                    invalid(
+                        index,
+                        Some(name_text.clone()),
+                        "program must be a non-empty string",
+                    )
+                })?;
+            let path = Path::new(program);
+            let program = if path.is_absolute() {
+                path.to_path_buf()
+            } else {
+                root.join(path)
+            };
+            let args = string_array(provider.get("args"), index, &name_text, "provider args")?
+                .into_iter()
+                .map(OsString::from)
+                .collect();
+            Provider::Executable { program, args }
+        }
+        "lykn-project" => {
+            if let Some(key) = provider.keys().find(|key| {
+                !matches!(
+                    key.as_str(),
+                    "kind" | "project" | "package" | "entrypoint" | "runtimeArgs"
+                )
+            }) {
+                return Err(invalid(
+                    index,
+                    Some(name_text),
+                    format!("unknown provider field {key:?}"),
+                ));
+            }
+            let project = provider
+                .get("project")
+                .and_then(Value::as_str)
+                .filter(|value| !value.trim().is_empty())
+                .ok_or_else(|| {
+                    invalid(
+                        index,
+                        Some(name_text.clone()),
+                        "project must be a non-empty path string",
+                    )
+                })?;
+            let package = provider
+                .get("package")
+                .and_then(Value::as_str)
+                .filter(|value| !value.trim().is_empty())
+                .ok_or_else(|| {
+                    invalid(
+                        index,
+                        Some(name_text.clone()),
+                        "package must be a non-empty string",
+                    )
+                })?;
+            let entrypoint = provider
+                .get("entrypoint")
+                .and_then(Value::as_str)
+                .ok_or_else(|| {
+                    invalid(
+                        index,
+                        Some(name_text.clone()),
+                        "entrypoint must be a string",
+                    )
+                })?;
+            let runtime_args = string_array(
+                provider.get("runtimeArgs"),
+                index,
+                &name_text,
+                "runtimeArgs",
+            )?;
+            let runtime_args = normalized_runtime_args(&runtime_args)
+                .map_err(|message| invalid(index, Some(name_text.clone()), message))?;
+            let project = Path::new(project);
+            let project = if project.is_absolute() {
+                project.to_path_buf()
+            } else {
+                root.join(project)
+            };
+            Provider::LyknProject(LyknProjectProvider {
+                project,
+                package: package.to_owned(),
+                entrypoint: entrypoint.to_owned(),
+                runtime_args,
+            })
+        }
+        other => {
+            return Err(invalid(
+                index,
+                Some(name_text),
+                format!("unsupported provider kind {other:?}"),
+            ));
+        }
     };
-    let args = match provider.get("args") {
-        None => Vec::new(),
-        Some(Value::Array(args)) => args
+    Ok(PluginCommand {
+        name,
+        summary: summary.to_owned(),
+        provider,
+    })
+}
+
+fn string_array(
+    value: Option<&Value>,
+    index: usize,
+    command: &str,
+    field: &str,
+) -> Result<Vec<String>, Diagnostic> {
+    match value {
+        None => Ok(Vec::new()),
+        Some(Value::Array(values)) => values
             .iter()
-            .map(|arg| arg.as_str().map(OsString::from))
+            .map(|value| value.as_str().map(str::to_owned))
             .collect::<Option<Vec<_>>>()
             .ok_or_else(|| {
                 invalid(
                     index,
-                    Some(name_text.clone()),
-                    "provider args must contain only strings",
+                    Some(command.to_owned()),
+                    format!("{field} must contain only strings"),
                 )
-            })?,
-        Some(_) => {
-            return Err(invalid(
-                index,
-                Some(name_text),
-                "provider args must be an array of strings",
-            ));
-        }
-    };
-    Ok(ExecutablePlugin {
-        name,
-        summary: summary.to_owned(),
-        program,
-        args,
-    })
+            }),
+        Some(_) => Err(invalid(
+            index,
+            Some(command.to_owned()),
+            format!("{field} must be an array of strings"),
+        )),
+    }
+}
+
+#[derive(Args)]
+struct RuntimeFlags {
+    #[command(flatten)]
+    runtime: crate::RunRuntime,
+}
+
+#[derive(Parser)]
+#[command(
+    name = "lykn-plugin-runtime",
+    disable_help_flag = true,
+    disable_version_flag = true
+)]
+struct RuntimeFlagsCli {
+    #[command(flatten)]
+    flags: RuntimeFlags,
+}
+
+fn normalized_runtime_args(args: &[String]) -> Result<Vec<OsString>, String> {
+    let argv = std::iter::once(OsString::from("lykn-plugin-runtime"))
+        .chain(args.iter().map(OsString::from));
+    let parsed = RuntimeFlagsCli::try_parse_from(argv).map_err(|error| {
+        format!(
+            "invalid runtimeArgs: {}",
+            error.to_string().replace('\n', " ")
+        )
+    })?;
+    Ok(parsed.flags.runtime.deno_args())
 }
 
 fn invalid(index: usize, command: Option<String>, message: impl Into<String>) -> Diagnostic {
@@ -394,10 +530,30 @@ pub(crate) enum PluginError {
         #[source]
         source: io::Error,
     },
+    #[error("plugin command {command}: invalid provider configuration at {}: {message}", path.display())]
+    Configuration {
+        command: String,
+        path: PathBuf,
+        message: String,
+    },
+    #[error("failed to prepare provider for plugin command {command}: {source}")]
+    BuildSpawn {
+        command: String,
+        #[source]
+        source: io::Error,
+    },
+    #[error("failed waiting for provider build for plugin command {command}: {source}")]
+    BuildWait {
+        command: String,
+        #[source]
+        source: io::Error,
+    },
+    #[error("provider build for plugin command {command} exited with {status}")]
+    BuildStatus { command: String, status: ExitStatus },
 }
 
 pub(crate) fn launch(
-    plugin: &ExecutablePlugin,
+    plugin: &PluginCommand,
     root: &Path,
     invocation_cwd: &Path,
     lykn_executable: &Path,
@@ -417,11 +573,136 @@ pub(crate) fn launch(
         field: "context JSON",
         path: root.to_path_buf(),
     })?;
-    let args = build_args(plugin, tail);
-    let child = Command::new(&plugin.program)
+    match &plugin.provider {
+        Provider::Executable { program, args } => {
+            let args = args
+                .iter()
+                .cloned()
+                .chain(tail.iter().cloned())
+                .collect::<Vec<_>>();
+            let child = Command::new(program)
+                .args(&args)
+                .current_dir(root)
+                .env("LYKN", executable_text)
+                .env("LYKN_PLUGIN_CONTEXT", context)
+                .spawn()
+                .map_err(|source| PluginError::Spawn {
+                    command: plugin.name.0.clone(),
+                    source,
+                })?;
+            wait_for_plugin(child, &plugin.name.0)
+        }
+        Provider::LyknProject(provider) => {
+            launch_lykn_project(plugin, provider, root, executable_text, context, tail)
+        }
+    }
+}
+
+fn launch_lykn_project(
+    plugin: &PluginCommand,
+    provider: &LyknProjectProvider,
+    consumer_root: &Path,
+    lykn_executable: &str,
+    context: String,
+    tail: &[OsString],
+) -> Result<ExitStatus, PluginError> {
+    let provider_root = provider.project.canonicalize().map_err(|error| {
+        configuration(
+            &plugin.name.0,
+            &provider.project,
+            format!("cannot resolve project root: {error}"),
+        )
+    })?;
+    let consumer_root = consumer_root.canonicalize().map_err(|error| {
+        configuration(
+            &plugin.name.0,
+            consumer_root,
+            format!("cannot resolve consumer root: {error}"),
+        )
+    })?;
+    if provider_root == consumer_root {
+        return Err(configuration(
+            &plugin.name.0,
+            &provider_root,
+            "provider project must be separate from the consumer",
+        ));
+    }
+    let config_path = provider_root.join("project.json");
+    let config_text = fs::read_to_string(&config_path).map_err(|error| {
+        configuration(
+            &plugin.name.0,
+            &config_path,
+            format!("cannot read provider project.json: {error}"),
+        )
+    })?;
+    let config_value: Value = serde_json::from_str(&config_text).map_err(|error| {
+        configuration(
+            &plugin.name.0,
+            &config_path,
+            format!("cannot parse provider project.json: {error}"),
+        )
+    })?;
+    let project_config = lykn_cli::config::read_project_config(&config_path).map_err(|error| {
+        configuration(
+            &plugin.name.0,
+            &config_path,
+            format!("invalid provider project.json: {error}"),
+        )
+    })?;
+    let (_, short_name, target_relative) =
+        resolve_project_export(plugin, provider, &provider_root, &project_config)?;
+    let lock_args = provider_lock_args(&plugin.name.0, &provider_root, &config_value)?;
+    let import_map = provider_overlay_import_map(&plugin.name.0, &provider_root, &config_value)?;
+
+    let mut build_child = Command::new(lykn_executable)
+        .arg("build")
+        .current_dir(&provider_root)
+        .spawn()
+        .map_err(|source| PluginError::BuildSpawn {
+            command: plugin.name.0.clone(),
+            source,
+        })?;
+    let build = build_child
+        .wait()
+        .map_err(|source| PluginError::BuildWait {
+            command: plugin.name.0.clone(),
+            source,
+        })?;
+    if !build.success() {
+        return Err(PluginError::BuildStatus {
+            command: plugin.name.0.clone(),
+            status: build,
+        });
+    }
+    let built_program = provider_root
+        .join("target/lykn/build")
+        .join(short_name)
+        .join(target_relative);
+    if !built_program.is_file() {
+        return Err(configuration(
+            &plugin.name.0,
+            &built_program,
+            "provider build did not produce the selected exported program",
+        ));
+    }
+
+    let mut args = vec![
+        OsString::from("run"),
+        OsString::from("--config"),
+        config_path.into_os_string(),
+    ];
+    args.extend(lock_args);
+    if let Some(import_map) = import_map {
+        args.push(OsString::from("--import-map"));
+        args.push(import_map.into_os_string());
+    }
+    args.extend(provider.runtime_args.iter().cloned());
+    args.push(built_program.into_os_string());
+    args.extend(tail.iter().cloned());
+    let child = Command::new("deno")
         .args(&args)
-        .current_dir(root)
-        .env("LYKN", executable_text)
+        .current_dir(&consumer_root)
+        .env("LYKN", lykn_executable)
         .env("LYKN_PLUGIN_CONTEXT", context)
         .spawn()
         .map_err(|source| PluginError::Spawn {
@@ -429,6 +710,453 @@ pub(crate) fn launch(
             source,
         })?;
     wait_for_plugin(child, &plugin.name.0)
+}
+
+fn resolve_project_export(
+    plugin: &PluginCommand,
+    provider: &LyknProjectProvider,
+    provider_root: &Path,
+    project_config: &lykn_cli::config::ProjectConfig,
+) -> Result<(PathBuf, String, PathBuf), PluginError> {
+    let mut selected = None;
+    let mut short_names = BTreeSet::new();
+    for member in lykn_cli::config::workspace_members(project_config) {
+        let member_root = provider_root.join(member);
+        let package_path = member_root.join("deno.json");
+        let config = lykn_cli::config::read_package_config(&package_path).map_err(|error| {
+            configuration(
+                &plugin.name.0,
+                &package_path,
+                format!("cannot read workspace package: {error}"),
+            )
+        })?;
+        let short = lykn_cli::config::short_name(&config.name).to_owned();
+        if !safe_component(&short) {
+            return Err(configuration(
+                &plugin.name.0,
+                &package_path,
+                format!("unsafe package build name {short:?}"),
+            ));
+        }
+        if !short_names.insert(short.clone()) {
+            return Err(configuration(
+                &plugin.name.0,
+                &package_path,
+                format!("duplicate workspace build name {short:?}"),
+            ));
+        }
+        if config.name == provider.package {
+            if selected.is_some() {
+                return Err(configuration(
+                    &plugin.name.0,
+                    &package_path,
+                    format!("package identity {:?} is ambiguous", provider.package),
+                ));
+            }
+            selected = Some((member_root, config, short));
+        }
+    }
+    let (package_root, package_config, short_name) = selected.ok_or_else(|| {
+        configuration(
+            &plugin.name.0,
+            &provider_root.join("project.json"),
+            format!("workspace has no package {:?}", provider.package),
+        )
+    })?;
+    if package_config.lykn.kind == lykn_cli::config::PackageKind::MacroModule {
+        return Err(configuration(
+            &plugin.name.0,
+            &package_root.join("deno.json"),
+            "macro-module packages cannot be executable providers",
+        ));
+    }
+    if provider.entrypoint != "." && clean_relative_export(&provider.entrypoint).is_none() {
+        return Err(configuration(
+            &plugin.name.0,
+            &package_root.join("deno.json"),
+            format!("invalid public export key {:?}", provider.entrypoint),
+        ));
+    }
+    let export_target = match &package_config.exports {
+        Value::String(target) if provider.entrypoint == "." => target.as_str(),
+        Value::Object(exports) => exports
+            .get(&provider.entrypoint)
+            .and_then(Value::as_str)
+            .ok_or_else(|| {
+                configuration(
+                    &plugin.name.0,
+                    &package_root.join("deno.json"),
+                    format!("no string public export for key {:?}", provider.entrypoint),
+                )
+            })?,
+        _ => {
+            return Err(configuration(
+                &plugin.name.0,
+                &package_root.join("deno.json"),
+                "exports must be a string for `.` or an object with exact string exports",
+            ));
+        }
+    };
+    if provider.entrypoint != "." && !provider.entrypoint.starts_with("./") {
+        return Err(configuration(
+            &plugin.name.0,
+            &package_root.join("deno.json"),
+            format!("invalid public export key {:?}", provider.entrypoint),
+        ));
+    }
+    let relative = clean_relative_export(export_target).ok_or_else(|| {
+        configuration(
+            &plugin.name.0,
+            &package_root.join("deno.json"),
+            format!("unsafe export target {export_target:?}"),
+        )
+    })?;
+    let extension = relative
+        .extension()
+        .and_then(OsStr::to_str)
+        .unwrap_or_default();
+    if !matches!(extension, "lykn" | "lyk" | "js") {
+        return Err(configuration(
+            &plugin.name.0,
+            &package_root.join("deno.json"),
+            "export target must end in .lykn, .lyk or .js",
+        ));
+    }
+    let authored = package_root.join(&relative);
+    let authored_source = if extension == "js" {
+        [
+            authored.clone(),
+            authored.with_extension("lykn"),
+            authored.with_extension("lyk"),
+        ]
+        .into_iter()
+        .find(|candidate| candidate.is_file())
+    } else if authored.is_file() {
+        Some(authored.clone())
+    } else {
+        None
+    };
+    let authored_source = authored_source.ok_or_else(|| {
+        configuration(
+            &plugin.name.0,
+            &authored,
+            "export target has no authored source; stale build output is not eligible",
+        )
+    })?;
+    let target_relative = authored_source
+        .strip_prefix(&package_root)
+        .map_err(|_| {
+            configuration(
+                &plugin.name.0,
+                &authored_source,
+                "export target escapes its package root",
+            )
+        })?
+        .with_extension("js");
+    Ok((package_root, short_name, target_relative))
+}
+
+fn safe_component(value: &str) -> bool {
+    let mut components = Path::new(value).components();
+    matches!(components.next(), Some(Component::Normal(_))) && components.next().is_none()
+}
+
+fn clean_relative_export(value: &str) -> Option<PathBuf> {
+    let relative = value.strip_prefix("./")?;
+    if relative.contains('\\') {
+        return None;
+    }
+    let path = Path::new(relative);
+    (!relative.is_empty()
+        && path
+            .components()
+            .all(|component| matches!(component, Component::Normal(_))))
+    .then(|| path.to_path_buf())
+}
+
+fn provider_lock_args(
+    command: &str,
+    root: &Path,
+    config: &Value,
+) -> Result<Vec<OsString>, PluginError> {
+    let lock = config.get("lock");
+    let (path, disabled) = match lock {
+        None | Some(Value::Bool(true)) => (Some(root.join("deno.lock")), false),
+        Some(Value::Bool(false)) => (None, true),
+        Some(Value::String(value)) => (Some(resolve_config_path(root, value)), false),
+        Some(Value::Object(object)) => {
+            if let Some(key) = object
+                .keys()
+                .find(|key| !matches!(key.as_str(), "path" | "frozen"))
+            {
+                return Err(configuration(
+                    command,
+                    &root.join("project.json"),
+                    format!("unsupported lock field {key:?}"),
+                ));
+            }
+            let value = object
+                .get("path")
+                .and_then(Value::as_str)
+                .unwrap_or("deno.lock");
+            if object.get("path").is_some_and(|path| !path.is_string()) {
+                return Err(configuration(
+                    command,
+                    &root.join("project.json"),
+                    "lock.path must be a string",
+                ));
+            }
+            if object
+                .get("frozen")
+                .is_some_and(|frozen| !frozen.is_boolean())
+            {
+                return Err(configuration(
+                    command,
+                    &root.join("project.json"),
+                    "lock.frozen must be a boolean",
+                ));
+            }
+            (Some(resolve_config_path(root, value)), false)
+        }
+        Some(_) => {
+            return Err(configuration(
+                command,
+                &root.join("project.json"),
+                "lock must be boolean, string or object",
+            ));
+        }
+    };
+    if disabled {
+        return Ok(vec![OsString::from("--no-lock")]);
+    }
+    let path = path.unwrap_or_else(|| root.join("deno.lock"));
+    Ok(vec![OsString::from("--lock"), path.into_os_string()])
+}
+
+fn resolve_config_path(root: &Path, value: &str) -> PathBuf {
+    let path = Path::new(value);
+    if path.is_absolute() {
+        path.to_path_buf()
+    } else {
+        root.join(path)
+    }
+}
+
+fn provider_overlay_import_map(
+    command: &str,
+    root: &Path,
+    config: &Value,
+) -> Result<Option<PathBuf>, PluginError> {
+    let overlay_path = root.join("project.local.json");
+    let overlay_text = match fs::read_to_string(&overlay_path) {
+        Ok(text) => text,
+        Err(error) if error.kind() == io::ErrorKind::NotFound => return Ok(None),
+        Err(error) => {
+            return Err(configuration(
+                command,
+                &overlay_path,
+                format!("cannot read provider overlay: {error}"),
+            ));
+        }
+    };
+    let overlay: Value = serde_json::from_str(&overlay_text).map_err(|error| {
+        configuration(
+            command,
+            &overlay_path,
+            format!("cannot parse provider overlay: {error}"),
+        )
+    })?;
+    let overlay_object = overlay.as_object().ok_or_else(|| {
+        configuration(command, &overlay_path, "provider overlay must be an object")
+    })?;
+    let local_imports = overlay_object
+        .get("imports")
+        .map(|imports| {
+            imports.as_object().ok_or_else(|| {
+                configuration(
+                    command,
+                    &overlay_path,
+                    "provider overlay imports must be an object",
+                )
+            })
+        })
+        .transpose()?;
+    let Some(local_imports) = local_imports else {
+        return Ok(None);
+    };
+    if local_imports.is_empty() {
+        return Ok(None);
+    }
+    if config.get("importMap").is_some() {
+        return Err(configuration(
+            command,
+            &root.join("project.json"),
+            "a nonempty local overlay cannot be combined with project importMap",
+        ));
+    }
+    let mut imports = config
+        .get("imports")
+        .and_then(Value::as_object)
+        .cloned()
+        .unwrap_or_default();
+    for (key, value) in local_imports {
+        if !value.is_string() {
+            return Err(configuration(
+                command,
+                &overlay_path,
+                format!("overlay import {key:?} must be a string"),
+            ));
+        }
+        imports.insert(key.clone(), value.clone());
+    }
+    let mut rebased_imports = serde_json::Map::new();
+    for (key, value) in imports {
+        let value = value.as_str().ok_or_else(|| {
+            configuration(
+                command,
+                &root.join("project.json"),
+                format!("import {key:?} must be a string"),
+            )
+        })?;
+        rebased_imports.insert(
+            key,
+            Value::String(rebase_import_path(command, value, root)?),
+        );
+    }
+    let mut merged = serde_json::Map::new();
+    merged.insert("imports".to_owned(), Value::Object(rebased_imports));
+    if let Some(scopes) = config.get("scopes") {
+        let scopes = scopes.as_object().ok_or_else(|| {
+            configuration(
+                command,
+                &root.join("project.json"),
+                "scopes must be an object",
+            )
+        })?;
+        let mut rebased_scopes = serde_json::Map::new();
+        for (scope, entries) in scopes {
+            let mut rebased_entries = serde_json::Map::new();
+            for (key, value) in entries.as_object().ok_or_else(|| {
+                configuration(
+                    command,
+                    &root.join("project.json"),
+                    "scope entries must be objects",
+                )
+            })? {
+                let value = value.as_str().ok_or_else(|| {
+                    configuration(
+                        command,
+                        &root.join("project.json"),
+                        format!("scope import {key:?} must be a string"),
+                    )
+                })?;
+                rebased_entries.insert(
+                    key.clone(),
+                    Value::String(rebase_import_path(command, value, root)?),
+                );
+            }
+            rebased_scopes.insert(
+                rebase_import_path(command, scope, root)?,
+                Value::Object(rebased_entries),
+            );
+        }
+        merged.insert("scopes".to_owned(), Value::Object(rebased_scopes));
+    }
+    let output_dir = root.join("target/lykn/plugins");
+    fs::create_dir_all(&output_dir).map_err(|error| {
+        configuration(
+            command,
+            &output_dir,
+            format!("cannot create provider output directory: {error}"),
+        )
+    })?;
+    let output = output_dir.join("project.import-map.json");
+    let text = serde_json::to_vec_pretty(&Value::Object(merged)).map_err(|error| {
+        configuration(
+            command,
+            &output,
+            format!("cannot serialize provider import map: {error}"),
+        )
+    })?;
+    fs::write(&output, text).map_err(|error| {
+        configuration(
+            command,
+            &output,
+            format!("cannot write provider import map: {error}"),
+        )
+    })?;
+    Ok(Some(output))
+}
+
+fn rebase_import_path(command: &str, value: &str, root: &Path) -> Result<String, PluginError> {
+    let path = Path::new(value);
+    let explicitly_relative = value.starts_with("./") || value.starts_with("../");
+    if !explicitly_relative && (path.is_absolute() || has_uri_scheme(value)) {
+        return Ok(value.to_owned());
+    }
+    let trailing = value.ends_with('/');
+    let rebased = root.join(value);
+    let mut rebased = rebased
+        .to_str()
+        .ok_or_else(|| {
+            configuration(
+                command,
+                root,
+                format!("relative provider path {value:?} cannot be represented as UTF-8"),
+            )
+        })?
+        .to_owned();
+    if trailing && !rebased.ends_with('/') {
+        rebased.push('/');
+    }
+    Ok(rebased)
+}
+
+fn has_uri_scheme(value: &str) -> bool {
+    let Some((scheme, _)) = value.split_once(':') else {
+        return false;
+    };
+    let mut chars = scheme.chars();
+    chars
+        .next()
+        .is_some_and(|first| first.is_ascii_alphabetic())
+        && chars.all(|ch| ch.is_ascii_alphanumeric() || matches!(ch, '+' | '-' | '.'))
+}
+
+#[cfg(test)]
+mod path_tests {
+    use super::*;
+
+    #[test]
+    fn relative_paths_with_colons_are_rebased_and_schemes_are_preserved() {
+        let root = Path::new("/provider/root");
+        assert_eq!(
+            rebase_import_path("cmd", "./nested:tool/helper.js", root).unwrap(),
+            "/provider/root/./nested:tool/helper.js"
+        );
+        assert_eq!(
+            rebase_import_path("cmd", "jsr:@scope/tool", root).unwrap(),
+            "jsr:@scope/tool"
+        );
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn non_utf8_provider_roots_fail_instead_of_lossy_import_map_paths() {
+        use std::os::unix::ffi::OsStringExt;
+
+        let root = PathBuf::from(OsString::from_vec(b"/provider/invalid-\xff".to_vec()));
+        let error = rebase_import_path("cmd", "./module.js", &root).unwrap_err();
+        assert!(error.to_string().contains("cannot be represented as UTF-8"));
+    }
+}
+
+fn configuration(command: &str, path: &Path, message: impl Into<String>) -> PluginError {
+    PluginError::Configuration {
+        command: command.to_owned(),
+        path: path.to_path_buf(),
+        message: message.into(),
+    }
 }
 
 fn context_path<'a>(field: &'static str, path: &'a Path) -> Result<&'a str, PluginError> {
@@ -442,15 +1170,6 @@ fn context_path<'a>(field: &'static str, path: &'a Path) -> Result<&'a str, Plug
         field,
         path: path.to_path_buf(),
     })
-}
-
-fn build_args(plugin: &ExecutablePlugin, tail: &[OsString]) -> Vec<OsString> {
-    plugin
-        .args
-        .iter()
-        .cloned()
-        .chain(tail.iter().cloned())
-        .collect()
 }
 
 fn wait_for_plugin(mut child: Child, command: &str) -> Result<ExitStatus, PluginError> {
@@ -497,7 +1216,10 @@ mod tests {
         fs::create_dir_all(&cwd).unwrap();
         let discovery = discover(&cwd, &BTreeSet::new());
         assert_eq!(discovery.root.as_deref(), Some(root.as_path()));
-        assert_eq!(discovery.get("alpha").unwrap().program, root.join("a"));
+        assert!(matches!(
+            &discovery.get("alpha").unwrap().provider,
+            Provider::Executable { program, .. } if program == &root.join("a")
+        ));
         assert!(
             discovery.catalogue_text().find("alpha").unwrap()
                 < discovery.catalogue_text().find("zeta").unwrap()
@@ -651,10 +1373,10 @@ mod tests {
         let discovery = discover(temp.path(), &BTreeSet::new());
         assert!(discovery.get("good").is_some());
         assert_eq!(discovery.diagnostics.len(), 4);
-        assert_eq!(
-            discovery.get("good").unwrap().program,
-            temp.path().join("good")
-        );
+        assert!(matches!(
+            &discovery.get("good").unwrap().provider,
+            Provider::Executable { program, .. } if program == &temp.path().join("good")
+        ));
     }
 
     #[cfg(unix)]
@@ -665,11 +1387,13 @@ mod tests {
             context_path("project root", &path),
             Err(PluginError::ContextPath { .. })
         ));
-        let plugin = ExecutablePlugin {
+        let plugin = PluginCommand {
             name: CommandName("probe".to_owned()),
             summary: String::new(),
-            program: PathBuf::from("/this/program/does/not/exist"),
-            args: Vec::new(),
+            provider: Provider::Executable {
+                program: PathBuf::from("/this/program/does/not/exist"),
+                args: Vec::new(),
+            },
         };
         assert!(matches!(
             launch(
@@ -689,16 +1413,112 @@ mod tests {
     #[cfg(unix)]
     #[test]
     fn configured_prefix_and_non_utf8_tail_remain_separate_native_arguments() {
-        let plugin = ExecutablePlugin {
+        let plugin = PluginCommand {
             name: CommandName("probe".to_owned()),
             summary: String::new(),
-            program: PathBuf::from("/probe"),
-            args: vec![OsString::from("prefix")],
+            provider: Provider::Executable {
+                program: PathBuf::from("/probe"),
+                args: vec![OsString::from("prefix")],
+            },
         };
-        let tail = vec![OsString::from_vec(vec![b'x', 0xff])];
-        let args = build_args(&plugin, &tail);
+        let tail = [OsString::from_vec(vec![b'x', 0xff])];
+        let Provider::Executable { args: prefix, .. } = &plugin.provider else {
+            panic!("expected executable")
+        };
+        let args = prefix
+            .iter()
+            .cloned()
+            .chain(tail.iter().cloned())
+            .collect::<Vec<_>>();
         assert_eq!(args.len(), 2);
         assert_eq!(args[0], OsString::from("prefix"));
         assert_eq!(args[1].as_encoded_bytes(), &[b'x', 0xff]);
+    }
+
+    #[test]
+    fn runtime_flags_are_normalized_and_injection_is_rejected() {
+        let normalized = normalized_runtime_args(&[
+            "--allow-read=one".to_owned(),
+            "--allow-read=two".to_owned(),
+            "--deny-write=out".to_owned(),
+            "--no-prompt".to_owned(),
+            "--cached-only".to_owned(),
+            "--frozen=false".to_owned(),
+        ])
+        .unwrap();
+        let rendered = normalized
+            .iter()
+            .map(|value| value.to_string_lossy().into_owned())
+            .collect::<Vec<_>>();
+        assert_eq!(
+            rendered,
+            [
+                "--allow-read=one",
+                "--allow-read=two",
+                "--deny-write=out",
+                "--no-prompt",
+                "--cached-only",
+                "--frozen=false",
+            ]
+        );
+        for invalid in [
+            "--config=other.json",
+            "--lock=other.lock",
+            "--import-map=map.json",
+            "-P=permissions.json",
+            "--watch",
+            "--inspect",
+            "--help",
+            "--version",
+            "program.js",
+        ] {
+            assert!(
+                normalized_runtime_args(&[invalid.to_owned()]).is_err(),
+                "accepted forbidden runtime argument {invalid}"
+            );
+        }
+    }
+
+    #[test]
+    fn provider_lock_shapes_select_only_provider_paths() {
+        let root = Path::new("/provider/root");
+        let config = serde_json::json!({});
+        assert_eq!(
+            provider_lock_args("cmd", root, &config).unwrap(),
+            [
+                OsString::from("--lock"),
+                root.join("deno.lock").into_os_string()
+            ]
+        );
+        assert_eq!(
+            provider_lock_args("cmd", root, &serde_json::json!({"lock":false})).unwrap(),
+            [OsString::from("--no-lock")]
+        );
+        assert_eq!(
+            provider_lock_args(
+                "cmd",
+                root,
+                &serde_json::json!({"lock":"locks/custom.lock"})
+            )
+            .unwrap(),
+            [
+                OsString::from("--lock"),
+                root.join("locks/custom.lock").into_os_string()
+            ]
+        );
+        assert_eq!(
+            provider_lock_args("cmd", root, &serde_json::json!({"lock":{"frozen":true}})).unwrap(),
+            [
+                OsString::from("--lock"),
+                root.join("deno.lock").into_os_string()
+            ]
+        );
+        assert!(provider_lock_args("cmd", root, &serde_json::json!({"lock":7})).is_err());
+        assert!(
+            provider_lock_args("cmd", root, &serde_json::json!({"lock":{"path":false}})).is_err()
+        );
+        assert!(
+            provider_lock_args("cmd", root, &serde_json::json!({"lock":{"frozen":"yes"}})).is_err()
+        );
     }
 }

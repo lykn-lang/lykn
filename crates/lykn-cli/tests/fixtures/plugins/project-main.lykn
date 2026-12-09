@@ -1,0 +1,8 @@
+(import "tool/nested/project-helper.js" (project-helper))
+
+(console:log "PROJECT_PLUGIN")
+(console:log (project-helper))
+(console:log (JSON:stringify Deno:args))
+(console:log (Deno:cwd))
+(console:log (Deno:env:get "LYKN_PLUGIN_CONTEXT"))
+(console:log (Deno:env:get "LYKN"))
