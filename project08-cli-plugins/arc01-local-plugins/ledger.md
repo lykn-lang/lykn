@@ -1,5 +1,12 @@
 # Arc01 ledger
 
+2026-12-08 current checkpoint: two approved exact Ubuntu jobs failed before
+plugin integration, first missing locked type cache and then ANSI outer-summary
+formatting despite inner70/70. [Actual evidence/minimal next route](artifacts/ubuntu-witness-iteration03.md).
+No third remote authority or row closure. The late mandatory guide audit is
+recorded without retrospective attestation; ordinary canonical-CI debt is
+routed open to maintenance as D-2612-M6CI, not repaired by validation YAML.
+
 Plan: [local plugins](arc-plan.md). Fresh independent composition review now
 reproduces five rows as done on productdacb3a79. A01-03/A01-07 remain open for
 Linux, final S03/arc disposition and retrospective completion. No host-only

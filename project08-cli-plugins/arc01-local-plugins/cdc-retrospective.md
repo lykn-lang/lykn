@@ -65,3 +65,20 @@ No methodology skill mutation, comparative study or Arc02 work is commissioned
 by this record. At closure reconcile all27 child rows, all7 arc rows, remaining
 project obligations and the retained unused-checkout limitation; do not let
 successful local counts erase an external population or Operator boundary.
+
+Subsequent evidence: two approved exact Ubuntu jobs failed in existing M6 CI
+prerequisites, first the external frozen assertion/type graph, then ANSI versus
+its literal plain summary. Inner70/70 in the second run was not relabeled a full
+gate success. Bounded owned-cache and faithful GITHUB_ACTIONS/NO_COLOR controls
+support minimal setup changes; overbroad FORCE_COLOR probes remain separately
+identified. Ordinary-CI repair debt has an existing maintenance home under
+D-2612-M6CI; task-only YAML cannot silently repair main/release configuration.
+
+The late wayfinder audit found a provenance gap: mandatory full09 intake had
+not been established. Both contributors now read all1117 lines and reviewed
+all11 authored Lykn files without a necessary product change. Preserve the
+present read extents and compatibility SHOULD disposition, and name required
+guide chapters/extents before future prompts. This does not retroactively
+validate the original intake. No methodology skill rewrite or whole-corpus
+reading claim follows. This retrospective remains interim until actual Linux
+and all final row dispositions exist.

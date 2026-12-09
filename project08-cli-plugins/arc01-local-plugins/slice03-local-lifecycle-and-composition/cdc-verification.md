@@ -107,6 +107,20 @@ and [exact approval packet](../artifacts/ubuntu-witness-proposal.md). Seven
 local rows are done; LinuxS03-07 and final closureS03-09 remain open.
 No Arc02 or later arc started.
 
+### Subsequent actual external results
+
+Two separately approved exact validation pushes/jobs were executed once each.
+First run48233617883 failed in unchanged M6's strict external type-cache
+prerequisite. Second run48236424655 prepared that graph successfully, then
+failed only the unchanged outer plain-summary assertion despite inner70/70.
+Actual original logs, controls, warnings, unrun populations and the minimal
+NO_COLOR proposal are [preserved here](../artifacts/ubuntu-witness-iteration03.md).
+These are not Linux plugin/full-gate passes; S03-07/09 remain open. The late
+[routed-guide audit](artifacts/guide-provenance-audit.md) found no necessary
+product change and preserves the original intake omission. Ordinary CI debt
+is routed open to maintenance, not waived or repaired in source. No third
+remote action is authorized at this checkpoint.
+
 ## Preserved early CC failure detail
 
 CDC requested read-only recovery of the original pre-candidate tool output,

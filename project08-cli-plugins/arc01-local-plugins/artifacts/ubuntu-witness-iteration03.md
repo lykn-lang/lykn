@@ -83,3 +83,19 @@ preserved. Ordinary main/release CI is not repaired by a validation-only YAML.
 Its two observed M6 prerequisites are separately routed as D-2612-M6CI to
 existing Project03 Arc02 maintenance intake, with no repair execution opened.
 S03-07/09 and A01-03/07 stay open (25/27 child,5/7 arc done).
+
+## Bounded older hosted-fixture applicability preflight
+
+Root requested the exact two fcc786bf hosted-ci-repair fixtures be checked
+before another proposal. Both current product files are byte-identical to
+their already-repaired fcc786bf blobs, and release82 has those same blobs:
+binding_scan_shadows_macros=e43dd547 and match_clause_validation=2ae3b58a.
+Native Git diff fcc786bf→dacb for both paths is empty. The accepted patch was
+already composed historically as e9eeee3d; no pending fix import is needed.
+
+Binding scan already passed4/4 in the actual second Ubuntu log1052–1060.
+Match-clause population remains unreached after M6, but its source already
+uses LYKN_TEST_DENO or PATH, not the old hardcoded /opt/homebrew path. This is
+source applicability evidence, not a new Linux runtime claim. The bounded
+preflight found no outstanding version-applicable defect from those two old
+fixes; no general CI audit or source modification followed.

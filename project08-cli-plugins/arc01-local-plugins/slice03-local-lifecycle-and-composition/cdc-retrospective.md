@@ -67,3 +67,21 @@ found no actionable issue. Validationa0e0e559 is prepared locally, with reviewed
 workflow bytes/product equality verified and the source task branch restored.
 Linux/Operator disposition and final closure remain outstanding; this record
 continues to be interim.
+
+Two actual Ubuntu attempts then exposed undeclared existing M6 prerequisites:
+the strict child needed its frozen external type graph, and the unchanged
+outer summary assertion needed plain output under GitHub Actions. The second
+child70/70 pass did not turn its failed outer gate into acceptance. Precise
+native controls separated missing cache, explicit FORCE_COLOR overreach and
+the faithful GitHub/NO_COLOR comparison; original failures remain preserved.
+Ordinary CI ownership is routed to maintenance as D-2612-M6CI rather than
+hidden behind the task-only validation YAML. Further remote effects still
+require their concrete authority; no gate or product assertion was weakened.
+
+The Operator's wayfinder question exposed a separate intake omission: original
+full09 mandatory reading was not established. Both contributors then read all
+1117 lines and audited all11 authored Lykn files; no MUST/runtime issue and one
+nonblocking compatibility-spelling SHOULD disposition resulted. Record guide
+chapter/extents before future dispatch, and distinguish present remedial reads
+from original provenance. This is a process lesson, not a retroactive claim
+that the original intake was complete. Final Linux/closure remain outstanding.

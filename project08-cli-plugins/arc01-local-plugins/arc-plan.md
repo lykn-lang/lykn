@@ -1,7 +1,7 @@
 ---
 arc: arc01-local-plugins
 status: active
-version: "1.12"
+version: "1.13"
 source-branch: codex/cli-plugins-local
 ---
 
@@ -45,6 +45,18 @@ action is authorized or executed; Linux/final closure remain open.
 Operator then explicitly approved3037433b to the same validation ref and its
 one additional Ubuntu job; [verbatim authority](artifacts/ubuntu-witness-iteration02.md#second-operator-authority--2026-12-08)
 is recorded before execution. No third action or acceptance by approval alone.
+
+That second approved operation executed once at3037433b:
+[run48236424655](https://github.com/lykn-lang/lykn/actions/runs/48236424655)
+prepared the locked graph successfully and M6's inner70/70 passed, but ANSI
+formatting broke its unchanged outer literal-summary assertion. No plugin/JS/
+docs Linux success or final tracked-file check followed. The
+[plain-output proposal/controls](artifacts/ubuntu-witness-iteration03.md)
+adds only NO_COLOR=1 to the canonical step; fresh delta review precedes any
+local validation commit/new exact approval. No third remote action authorized.
+The [late mandatory guide audit](slice03-local-lifecycle-and-composition/artifacts/guide-provenance-audit.md)
+is truthful present evidence and found no necessary product change. Ordinary
+CI prerequisite debt remains open as D-2612-M6CI in existing maintenance intake.
 
 The managed-worktree request later returned an unused clean detached checkout;
 root's archive request was refused by app primary-checkout verification. It
