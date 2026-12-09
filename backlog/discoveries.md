@@ -1600,6 +1600,13 @@ repaired. This same held-for-design item owns those residuals: re-enter with
 an independently authored no-plugin package, actual scope/public-key graph and
 separate npm payload/export/asset witnesses before assigning a broader fix.
 S01 implementation and process receipts remain under review, not accepted here.
+The no-plugin route also retains the legacy whole-text import rewriter.
+S01's actual unrelated-literal mutation was reproduced in the plugin route
+before that route switched to faithful byte copying; the unchanged legacy
+function's no-plugin applicability is source-attested, not a separate new CLI
+reproduction. Broader repair re-entry must include literal/comment preservation
+alongside namespace/export/npm witnesses. No-plugin snapshot preservation is
+compatibility evidence, not a claim that this semantic risk is repaired.
 
 - **What:** Project08's author/consumer walkthrough found current staging
   assumptions that cannot simply be inherited as a generic third-party tool
@@ -1660,3 +1667,29 @@ S01 implementation and process receipts remain under review, not accepted here.
   main/release CI. Existing hosted-ci-repair owns two unrelated fixture tests,
   not this M6 issue; no pending fix is imported. This routing opens no source
   repair, remote retry, release propagation or maintenance slice.
+
+## D-2612-ASYNCGUIDE — terminal await and rejection-handler wording differ
+
+- **What:** source03-error-handling ID13 is MUST and says every Promise chain
+  ends in catch or await inside try/catch; runtime12 ID05 and async07 ID10
+  demonstrate direct top-level await. ID13 states no terminal-entry exception.
+  The distinction between floating async work and deliberate failed module
+  evaluation is not expressed consistently.
+- **Where:** unchanged guides at product1f2a84f3, docs/guides/03-error-handling.md
+  352–408,12-deno/12-01-runtime-basics.md ID05 and07-async-concurrency.md ID10;
+  current provider CLI awaits its work and the host preserves numeric status.
+- **How found:** CDC loaded fetch-specific guide routes during Arc02 readiness,
+  then requested bounded independent applicability review from the approved
+  fresh CDC context. **Guess:** guidance clarification, not a reproduced runtime
+  failure or permission to weaken error handling.
+- **Kind:** ambiguity · **Status:** routed, unopened.
+- **Evidence:** [S01 contextual disposition](../project08-cli-plugins/arc02-packaged-plugin-dependencies/slice01-publishable-provider/cdc-verification.md#guide-applicability--terminal-await).
+  Both reviewers judge terminal CLI propagation acceptable under the accepted
+  process-status contract; this is contextual reasoning, not a literal ID13
+  exception. Future fetch RPC helper explicitly catches/logs rejection and
+  accepts a finite signal; no prototype is retroactively production-compliant.
+- **Owner/destination:** existing [Project03 Arc02 maintenance intake](../project03-language-evolution/arc02-ad-hoc-maintenance/arc-plan.md#d-2612-asyncguide--unopened-guide-clarification).
+  Re-entry needs a finite source-guide clarification distinguishing terminal
+  failure propagation from lost/dangling promises, preserving examples and
+  rejection obligations. No source repair, new slice or investigation starts
+  from this routing; no universal exception is adopted.

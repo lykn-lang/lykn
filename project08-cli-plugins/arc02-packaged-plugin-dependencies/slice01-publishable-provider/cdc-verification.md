@@ -156,3 +156,22 @@ CLI and data/Lykn changes, no helper program. F4 and F5 affect S01-04/05/06/08;
 all nine rows remain open until final independent acceptance. The actual dry
 run validates payload only, no upload/package creation. No full-gate replay
 on this known-defective candidate; correction03 consolidates both findings.
+
+## Guide applicability — terminal await
+
+Bounded no-edit review by the same approved fresh gpt-6.1-sol/high context
+examined committed1f2a84f3's actual CLI, exact source03 ID13, Deno12 ID05,
+async07 ID10 and host launch/wait/status code; no tests/remote actions or
+correction03 WIP acceptance. Source03 ID13 literally is MUST and contains no
+explicit terminal-module exception. Its wording is broader than the guides'
+own top-level-await examples.
+
+Fresh reviewer and CDC judge no necessary S01 code repair: the CLI directly
+awaits its read, leaves no floating work, and a failed module evaluation reaches
+the waited numeric child status. Catch-and-exit1 adds no required behavior;
+catch-and-log without failing would break it. This is an explicit contextual
+applicability judgment under the accepted process boundary, not a claim that
+ID13 literally authorizes an exception. The source-guide wording conflict is
+routed as D-2612-ASYNCGUIDE in the actual maintenance intake. No broad waiver
+or full-Mycelium/guide-corpus claim. Future online RPC helper retains explicit
+terminal rejection handling/cancellation because its protocol requires them.

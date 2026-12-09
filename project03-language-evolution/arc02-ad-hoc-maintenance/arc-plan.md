@@ -25,6 +25,16 @@ and independently witness cold Ubuntu `make check` plus tracked-file stability.
 The validation-only Arc01 workflow is not a main/release CI repair. No new slice,
 source change, push, gate waiver or release propagation is authorized here.
 
+## D-2612-ASYNCGUIDE — unopened guide clarification
+
+2026-12-09: [D-2612-ASYNCGUIDE](../../backlog/discoveries.md#d-2612-asyncguide--terminal-await-and-rejection-handler-wording-differ)
+routes the source guides' terminal top-level-await versus mandatory rejection-
+handler wording here. Project08 retains a contextual terminal-CLI disposition
+and explicit RPC-helper handling; no literal guide exception is invented.
+Later finite guidance work must reconcile that boundary without weakening
+lost-promise/error obligations. This unopened intake authorizes no new slice,
+investigation, product/source edit or change to current Arc02 acceptance.
+
 ## Unopened maintenance candidates —2026-11-14
 
 The existing intake home now explicitly contains these routed findings; neither
