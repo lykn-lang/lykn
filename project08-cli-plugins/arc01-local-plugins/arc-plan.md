@@ -1,7 +1,7 @@
 ---
 arc: arc01-local-plugins
 status: active
-version: "1.4"
+version: "1.5"
 source-branch: codex/cli-plugins-local
 ---
 
@@ -46,7 +46,7 @@ Planning home is the existing `planning` worktree, no source/planning merge.
 |---|---|---|---|
 | [slice01-executable-command](slice01-executable-command/slice-plan.md) | Explicit executable command registration, static catalogue help/list, exact argv/context and numeric exit behavior through the public CLI | Current Clap/process/config facilities at release82; local Deno for Lykn-authored process probes | Accepted at3d3a9feb; nine rows reproduced, retrospective complete |
 | [slice02-lykn-project-provider](slice02-lykn-project-provider/slice-plan.md) | A separate local Lykn tool project is prepared with its own config and invoked in a consumer without building that consumer; explicit runtime permission/config behavior | Accepted Slice01 at3d3a9feb and existing native build/run APIs; exact project/package/export/runtime schema in its plan | Initial functional gates reproduced; correction1/5 active; not accepted |
-| `slice03-local-lifecycle-and-composition` | Complete local development/interrupt/output behavior, independent provider/consumer examples and documented supported platform behavior compose into the arc capability | Accepted first two slices; actual lifecycle cases and platform substrate selected before its assignment | Roadmap only |
+| [slice03-local-lifecycle-and-composition](slice03-local-lifecycle-and-composition/slice-plan.md) | Complete local development/interrupt/output behavior, independent provider/consumer examples and documented supported platform behavior compose into the arc capability | Accepted first two slices; actual lifecycle cases and platform substrate selected before its assignment | Near-slice nine-row draft, unissued pending S02 acceptance; Linux witness remains open |
 
 Each slice includes its relevant tests, public docs and source integration. Do
 not turn the remaining entries into generic research-only assignments or write
@@ -166,6 +166,12 @@ witnesses do not discharge them. No new hypothetical Windows runtime claim is
 introduced; preserve platform-neutral code/tests and properly gate Unix tests.
 
 ## Version history
+
+- **v1.5 — 2026-12-08:** Prepared S03's near-slice open set during an explicit
+  planning-only handback while S02 correction01 runs. Kept the existing
+  inherited-foreground boundary, concrete live-I/O/signal controls, delivered
+  paired example and mandatory Linux witness. Unissued baseline remains pending
+  S02 acceptance; no S03 source work or structural scope change is authorized.
 
 - **v1.4 — 2026-12-08:** S02 initial review reproduced functional gates and
   issued correction1 for static malformed-key validation, fixture preservation

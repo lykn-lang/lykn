@@ -1,0 +1,17 @@
+# Slice03 ledger
+
+Plan: [lifecycle and composition](slice-plan.md). Draft, not issued. All rows
+open; no earlier child witness accepts this slice. The external Linux runtime
+witness remains mandatory and separately authorized.
+
+| ID | Criterion | Verify | Significance | Origin | Status | Evidence | Notes |
+|---|---|---|---|---|---|---|---|
+| S03-01 | Both adapters inherit live stdin/stdout/stderr and preserve numeric completion. | Actual CLI ready-before-input and live stderr observations, distinct echoed payload and numeric exit for executable/source children. | serious | A01-03/05; contract | open | | Post-exit output alone is insufficient. |
+| S03-02 | Ordinary foreground Ctrl-C reaches cooperative long-running providers and completes their documented cleanup. | Both-adapter Unix process-group witnesses plus actual macOS PTY Ctrl-C; observe ready/cleanup, host/provider termination and exact status population. | serious | A01-03 | open | | No arbitrary descendant-supervision promise. |
+| S03-03 | Selected-child abnormal termination produces a named host error1. | Send SIGTERM to only known direct child after readiness for each adapter; waiting host identifies command and returns1. | serious | Contract; A01-03/05 | open | | Distinguish foreground host SIGINT from child-only kill. |
+| S03-04 | Both adapters compose with core ownership and invalid-entry isolation. | One consumer with positive providers, cross-kind duplicate/core collision/malformed unrelated entry; public list/help, disabled selections, valid invocations and core escape/argument controls. | serious | A01-04 | open | | Real sentinel output, no validator-only acceptance. |
+| S03-05 | Tracked separate provider/consumer examples execute the ordinary local author workflow. | Copy delivered example into owned fixture, run public instructions, help/command/edit-rerun, owning helper/context and broken-consumer/permission controls. | correctness-grade | A01-05/06 | open | | No tracked generated JS or later scaffold/package feature. |
+| S03-06 | Public guide, repository skill and README describe actual local lifecycle and limitations. | Read actual additions and reproduce the documented example using current CLI; preserve existing commands and explicit runtime grants. | correctness-grade | A01-06 | open | | No no-runtime-dependencies or whole-tree cleanup promise. |
+| S03-07 | Current-candidate macOS and Linux runtime populations witness the promised Unix behavior. | Local macOS focused/PTy checks and authorized Ubuntu exact-candidate focused/full runtime evidence with source/workflow identities. | serious | A01-03; arc DoD5 | open | | Linux unavailable until separately authorized route; host-only never closes this row. |
+| S03-08 | Required source/doc regressions remain green on the named candidate. | Focused binary/project/executable/lifecycle/permissions/scaffold routes, canonical make check and committed-HEAD cited paths; preserve failed/unrun results. | serious | Framework; A01-06/07 | open | | No gate weakening or duplicate docs run. |
+| S03-09 | Source ownership, evidence and closure support independent acceptance and arc review. | Explicit-path commits with correct trailers, preserved failed fixtures, row walk/closing report, CDC verification and retrospective; fresh arc review remains separate. | serious | Framework; A01-07 | open | | Doer result stays attested until reproduction. |
