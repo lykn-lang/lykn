@@ -1,7 +1,7 @@
 ---
 arc: arc02-packaged-plugin-dependencies
 status: active
-version: "1.1"
+version: "1.2"
 source-branch: codex/cli-plugins-packages
 depends-on: [arc01-local-plugins]
 ---
@@ -45,10 +45,11 @@ bcffe4ce05eee54ef253f9d0e0cb818747633629, [verification](slice01-publishable-pro
 and [retrospective](slice01-publishable-provider/cdc-retrospective.md).
 The publisher now supports faithful original-alias JSR maps/live templates,
 valid equivalent public keys and an ordinary committed-provider-lock recipe.
-The [S02 open set](slice02-pinned-package-command/slice-plan.md) is ready for
-assignment from that exact input, with all nine rows open and the worked native
-API/readiness review complete. No publication or consumer implementation is
-inferred. One arc row done, six open.
+The [S02 open set](slice02-pinned-package-command/slice-plan.md) was issued at
+planning c9b6192f from that exact input. CC owns source/index during active
+implementation; CDC owns planning. All nine S02 rows remain open, with fresh
+packet readiness and corrected intake chronology recorded. No publication or
+source acceptance is inferred. One arc row done, six open.
 
 | Slice | Delivery | Prerequisite / endpoint |
 | --- | --- | --- |
@@ -127,9 +128,14 @@ memory, never executed from a project-writable helper cache. Existing native
 compiler APIs and no-macro expander fast path support this route. Small sha2
 direct-dependency wiring is S02 scope, already baseline-locked0.10.9; no S01
 assignment/schema change. Final concrete recipe/tests and accepted S01 input
-will be recorded before S02 dispatch, including actual cold/offline proof.
+are recorded in the issued S02 plan and readiness artifact. Actual cold/offline
+implementation proof remains required before acceptance.
 
 ## Version history
+
+- v1.2 —2026-12-09: S02 issued from accepted bcffe4ce after native API controls
+  and fresh packet review. Preserve contributor intake recovery before edits;
+  no full09-always-first timing claim. Registry approval route remains held.
 
 - v1.1 —2026-12-09: S01 acceptedbcffe4ce after three preserved corrections,
   independent canonical gate and actual author/asset/alias controls. Captured

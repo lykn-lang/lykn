@@ -1,7 +1,7 @@
 ---
 project: project08-cli-plugins
 status: active
-version: "1.12"
+version: "1.13"
 planned-release: null
 implementation-source: release/0.6.x
 depends-on: []
@@ -47,7 +47,8 @@ Current Arc02 checkpoint: [S01](arc02-packaged-plugin-dependencies/slice01-publi
 accepted9/9 atbcffe4ce05eee54ef253f9d0e0cb818747633629, with independent
 local full gate/author controls and retrospective. A02-01 done, six arc rows
 open; [S02's detailed open set](arc02-packaged-plugin-dependencies/slice02-pinned-package-command/slice-plan.md)
-is ready for assignment. P08-A02 remains open. Actual registry,
+is issued and under implementation with CC owning source/index. All nine S02
+rows and P08-A02 remain open. Actual registry,
 publication and later platform/composition gates remain held.
 
 No Arc02 push, CI, publication, package creation, release, PR, merge, VM or
@@ -320,7 +321,7 @@ source or tooling is changed by this planning step.
 
 ## Workflow, evidence and next action
 
-The following planning-phase narrative is historical and superseded for Arc01
+The following planning-phase narrative is historical and superseded for Arc01/02
 by the current authority/preflight above. It does not revoke the subsequent
 implementation authorization.
 
@@ -360,6 +361,10 @@ implementer has been dispatched and no source files changed. Implementation,
 independent review, composition and human acceptance remain future work.
 
 ## Version history
+
+- **v1.13 —2026-12-09:** S02 issued at planning c9b6192f from acceptedbcffe4ce,
+  with fresh packet review and corrected pre-edit intake provenance. Actual
+  source/registry/platform acceptance remains pending; same whole-arc endpoint.
 
 - **v1.12 —2026-12-09:** S01 publisher increment independently accepted9/9 at
   bcffe4ce, A02-01 done/six open. Preserved all corrections, actual local gate
