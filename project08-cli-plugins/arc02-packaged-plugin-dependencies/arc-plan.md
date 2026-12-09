@@ -104,6 +104,21 @@ dist file list/hashes/license, dry-run result, identity availability and
 irreversible upload/auth effects for separate final approval. Any changed
 identity/version returns through the actual decision route.
 
+Native public GET checks on2026-12-09 returned404 for both selected package
+meta.json and0.1.0_meta.json. This proves current public absence only, not
+namespace rights, permanence of absence or creation/publication authority.
+
+## Near-slice design follow-through
+
+Before S02 handoff, the source-grounded helper-bootstrap refinement is recorded
+in the shared contract: native Rust verifies integrity/offline files; an online
+Lykn fetch-only program is compiled from binary-embedded source and piped in
+memory, never executed from a project-writable helper cache. Existing native
+compiler APIs and no-macro expander fast path support this route. Small sha2
+direct-dependency wiring is S02 scope, already baseline-locked0.10.9; no S01
+assignment/schema change. Final concrete recipe/tests and accepted S01 input
+will be recorded before S02 dispatch, including actual cold/offline proof.
+
 ## Version history
 
 - v1.0 —2026-12-09: whole-arc authority, accepted dacb source, three useful

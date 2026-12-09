@@ -125,13 +125,29 @@ execution authority or automatic registration mechanism.
 
 Recommended native mechanism: existing Deno entrypoint installation/cache
 facilities with explicit generated lock/no-config/no-save and no local npm
-install directory, plus a trusted Lykn-authored helper for public JSR fetching/
-hashing/materialization. Native help confirms `deno install --entrypoint`
+install directory, plus native Rust validation/materialization and a tiny trusted
+Lykn-authored fetch-only helper when online. Native help confirms `deno install --entrypoint`
 supports `--cached-only`; `deno cache` does not expose that flag. Do not invent
 flags or inspect private Deno cache directory layouts. Native Deno lock owns
 transitive resolution; no authored JS/eval helper or new semver resolver.
 The helper's precise native compilation/invocation recipe is resolved before
 S02 handoff, not left to CC to redesign after editing.
+
+Readiness refinement before S02 assignment: hashes/file/manifest validation
+belong in native Rust using sha2 0.10.9 (already in baseline Cargo.lock; adding
+it as a small direct CLI dependency is S02 scope, not S01). Offline invocation/
+verification must not execute a project-writable cached verifier program or
+bootstrap the compiler. If online fetch uses Lykn, embed its no-import/no-macro
+source in the binary, compile from that trusted in-memory source with existing
+`compile::compile_source`, and pipe generated program bytes directly to Deno
+stdin. Do not execute helper JS loaded from target/cache. Fetch process has
+only jsr.io network access, no filesystem/env/run grants; native Rust owns the
+response bytes, checksums and destination paths. No online helper runs offline.
+Actual compile_source_inner uses native reader/resolver/classifier/analysis/
+emitter/codegen; expander::expand returns before spawning Deno when no macro/
+import-macros directives exist. This is owning-source support, not a completed
+implementation proof. S02 tests must witness cold-cache offline independence
+and helper/cache tampering boundaries before acceptance.
 
 Stage preparation in owned ignored `target/lykn/plugins/` directories. Derive
 stable cache identity from exact package+version+manifest digest. Verify the
@@ -151,8 +167,11 @@ No arbitrary transitive-package data-file virtualization promise is added.
 
 Only after all descriptor/code/assets/selected graph/lock checks succeed,
 atomically replace the single committed lock and expose the completed cache
-generation. Recheck relevant input pins and prior lock before replacement;
-conflicting concurrent modification fails without overwriting it. On failure,
+generation. Use an exclusive preparation guard for cooperating Lykn writers,
+and recheck relevant input pins/prior lock immediately before replacement;
+an observed conflict fails without overwriting it. Manual external edits must
+not race that commit; no filesystem compare-and-swap across arbitrary editors
+is promised. On failure,
 previous committed lock and previously complete generation remain usable;
 partial staging is never selected. Reuse/verify cached bytes for offline/frozen
 preparation; absent/corrupt bytes fail closed, not fetch or stale fallback.
