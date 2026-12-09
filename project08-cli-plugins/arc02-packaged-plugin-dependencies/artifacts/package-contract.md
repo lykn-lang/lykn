@@ -208,8 +208,14 @@ native Deno graph caches dependencies using their actual published specifiers.
 No arbitrary transitive-package data-file virtualization promise is added.
 
 Only after all descriptor/code/assets/selected graph/lock checks succeed,
-atomically replace the single committed lock and expose the completed cache
-generation. Use an exclusive preparation guard for cooperating Lykn writers,
+publish the immutable validated cache generation by rename, then atomically
+replace the single committed lock. That final lock rename is the sole commit
+point. A lock must never select an absent or incomplete generation. Retain old
+complete generations: failure before lock rename leaves the previous lock and
+its usable generation intact; a newly published unselected generation is safe
+unused cache, not committed preparation. Reuse an existing generation only
+after native verification, never overwrite a usable generation in place.
+Use an exclusive preparation guard for cooperating Lykn writers,
 and recheck relevant input pins/prior lock immediately before replacement;
 an observed conflict fails without overwriting it. Manual external edits must
 not race that commit; no filesystem compare-and-swap across arbitrary editors
@@ -231,13 +237,19 @@ compiled local JS with frozen/cached-only resolution and an explicit host-owned
 config that cannot activate publisher permission sets/tasks/workspace overlays.
 Runtime args remain consumer-owned Arc01-normalized flags, exact native argv,
 consumer cwd/original cwd, actual current_exe LYKN, five-field v1 context,
-inherited I/O/environment and numeric exit behavior. No implicit asset read,
+inherited I/O/environment and numeric exit behavior. Package preparation,
+preflight and execution explicitly select one host-owned DENO_DIR under the
+consumer's ignored target/lykn/plugins tree; this documented package-specific
+exception prevents ambient DENO_DIR from selecting a different graph cache.
+Other inherited environment and Arc01 local adapters retain their contracts.
+No implicit asset read,
 env/net/-A grant or publisher macro/source recompilation. Spawn/wait/nonnumeric
 remain named1; configuration/preparation errors2; numeric child status preserved.
 
 Before provider execution, use the native entrypoint graph preparation command
 with cached-only/frozen/no-config and the owned lock/cache to validate that the
-selected graph is actually available. It performs no provider evaluation and
+statically discoverable selected graph is actually available. It performs no
+provider evaluation and
 cannot acquire missing modules. A missing/corrupt graph is a named preparation
 error2 with the command/prepare hint, rather than a misleading provider status.
 Tool spawn/wait infrastructure failures remain named1. Provider permission
@@ -245,6 +257,11 @@ failures after execution starts are the actual child's numeric status, not
 rewritten as configuration errors. No compiler or online fetch helper runs on
 this invocation path. Runtime provider network I/O remains solely subject to
 explicit consumer grants; cached-only concerns module acquisition.
+Computed dynamic imports are resolved only when evaluated; preflight cannot
+promise to enumerate them. A missing computed import after provider execution
+starts remains the actual child's numeric failure, while frozen/cached-only
+still prevents acquisition. Do not prohibit that existing language feature or
+claim a complete dynamic graph was prepared merely because preflight passed.
 
 Package-specific conflict rule: Arc01's shared RunRuntime accepts frozen=false
 for ordinary local runs, but package registration runtimeArgs must reject that
