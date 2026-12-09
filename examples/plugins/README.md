@@ -17,8 +17,7 @@ root as cwd. The consumer has an ordinary workspace package too, so
 `lykn build` demonstrates consumer build behavior independently.
 
 `runtimeArgs` in the consumer registration explicitly grants the host context
-environment values and signal access used by the provider's watch mode. These
-flags control the runtime; they do not constrain
+environment values used by the example. These flags control the runtime; they do not constrain
 provider compilation. Reading a file is denied unless the consumer explicitly
 adds a scoped `--allow-read=...` to `runtimeArgs`.
 
