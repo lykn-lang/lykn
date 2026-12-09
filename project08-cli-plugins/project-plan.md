@@ -46,7 +46,8 @@ guides must be read before dependent Lykn authoring, with actual extents kept.
 Current Arc02 checkpoint: [S01](arc02-packaged-plugin-dependencies/slice01-publishable-provider/cdc-verification.md#final-acceptance--bcffe4ce)
 accepted9/9 atbcffe4ce05eee54ef253f9d0e0cb818747633629, with independent
 local full gate/author controls and retrospective. A02-01 done, six arc rows
-open; S02 detailed preparation is next. P08-A02 remains open. Actual registry,
+open; [S02's detailed open set](arc02-packaged-plugin-dependencies/slice02-pinned-package-command/slice-plan.md)
+is ready for assignment. P08-A02 remains open. Actual registry,
 publication and later platform/composition gates remain held.
 
 No Arc02 push, CI, publication, package creation, release, PR, merge, VM or

@@ -45,13 +45,15 @@ bcffe4ce05eee54ef253f9d0e0cb818747633629, [verification](slice01-publishable-pro
 and [retrospective](slice01-publishable-provider/cdc-retrospective.md).
 The publisher now supports faithful original-alias JSR maps/live templates,
 valid equivalent public keys and an ordinary committed-provider-lock recipe.
-S02 is next for detailed assignment from that exact input; no publication or
-consumer command is inferred. One arc row done, six open.
+The [S02 open set](slice02-pinned-package-command/slice-plan.md) is ready for
+assignment from that exact input, with all nine rows open and the worked native
+API/readiness review complete. No publication or consumer implementation is
+inferred. One arc row done, six open.
 
 | Slice | Delivery | Prerequisite / endpoint |
 | --- | --- | --- |
 | [S01 — publishable provider package](slice01-publishable-provider/slice-plan.md) | Static versioned descriptor, actual compiled exports, declared assets and generic JSR identity/import metadata survive build/dist; real author example and dry-run | Accepted Arc01 dacb; authoring/staging accepted locally, no publication implied |
-| S02 — pinned package command | Explicit package adapter and prepare command, one consumer tool-lock transaction, verified package materialization, frozen/offline invocation of the actual exported CLI graph | Accepted S01; actual JSR package creation/publication separately approved after exact payload review; real separate registry consumer required for final S02 acceptance |
+| [S02 — pinned package command](slice02-pinned-package-command/slice-plan.md) | Explicit package adapter and prepare command, one consumer tool-lock transaction, verified package materialization, frozen/offline invocation of the actual exported CLI graph | Accepted S01; actual JSR package creation/publication separately approved after exact payload review; real separate registry consumer required for final S02 acceptance |
 | S03 — reversible local override and composition | Public plugin link/unlink select matching local descriptor/code with source preparation, no broken-override remote fallback; restore committed package behavior and finish platform/docs/arc composition | Accepted S02; actual macOS/authorized Ubuntu candidate and fresh final verdict; no generic scaffolder/Bitwig/book implementation |
 
 Plan S02/S03 deeply near assignment against their actual accepted inputs. The

@@ -1,0 +1,190 @@
+# S02 — pinned package command
+
+Status: open set; author readiness complete, ready for explicit CC issue.
+Accepted inputbcffe4ce05eee54ef253f9d0e0cb818747633629, branch
+codex/cli-plugins-packages in existing `.worktrees/0.6.x`. CDC owns planning;
+CC receives source/index only on explicit issue. Same approved models and
+whole-Arc02 Autonomous endpoint; no registry creation/publication/CI authority.
+Parent [arc](../arc-plan.md), [ledger](ledger.md), binding
+[package contract](../artifacts/package-contract.md), worked
+[readiness/review](../artifacts/s02-design-review.md).
+
+## Useful result and binding behavior
+
+An explicitly registered package command selects one exact consumer root JSR
+pin/public export, prepares verified compiled bytes/assets and its actual CLI
+graph, then runs with consumer context/permissions and frozen cached resolution.
+Normal catalogue remains metadata-only. The shared Consumer registration and
+Preparation sections own exact schema, per-alias object/null graph locks,
+atomic commit point, error classes and dynamic-import limits. No npm root
+adapter, SDK, installer/scaffolder, hooks, source recompilation or override yet.
+
+Actual public @lykn/plugin-fixture@0.1.0/Apache-2.0 plus separate consumer is
+required for final acceptance. Identity is selected for preparation only.
+Local protocol/process tests never substitute for registry evidence; no new
+test may silently return/ignore when the artifact is absent. Prepare a concrete
+reviewed payload/external-effects packet after local code/gates, then await
+Operator authority for creation/publication. S03/platform remains later.
+
+## Source integration and worked private recipe
+
+Binding outcomes above; private names/layout below are recommended, with local
+discretion only where observable ownership/behavior stays unchanged.
+
+1. In existing plugins.rs add Package provider data and parse its exact fields
+   from committed project.json imports. Reuse the current command census,
+   claim/duplicate/diagnostic isolation and RunRuntime parser. Reject ranges,
+   subpaths, npm roots, second version fields and runtime frozen=false statically.
+   Normalize redundant strict flags, leaving tail OsString arguments untouched.
+   Retain raw project bytes in Discovery for preparation conflict checks.
+2. main.rs adds PluginCommands::Prepare with names Vec<String>, frozen/offline
+   booleans, and dispatch through the existing discovery. No public URL/backend
+   override. Launch Package through private module preparation/preflight and
+   common context/wait behavior. Existing executable/local branches stay intact.
+3. Share S01's pure scoped-name/exact-SemVer/clean-path predicates in config.rs
+   as needed for the bin/library boundary; dist.rs only reuses equivalent
+   validation. add::parse_specifier may split the pin but is not an exact-version
+   validator; do not call its legacy latest/eval acquisition. Validate paths by
+   components, stripping only the one allowed prefix, never repeated ./ parts.
+4. New private plugins/package.rs owns selected-command orchestration/launch;
+   package_store.rs owns native manifest/descriptor/cache/lock validation and
+   transaction; registry.rs owns trusted fetch and bounded host child tools.
+   Registry unit substitution is private/cfg(test), no production trust bypass.
+   Add sha2 =0.10.9 as direct CLI dependency (already baseline-locked); native
+   Cargo updates only that relationship, not unrelated versions/checksums.
+5. Registry version metadata: parse manifest file entries (size u64/checksum
+   sha256-hex) and exports; tolerate unrelated protocol fields. Manifest keys
+   have one leading /, export values ./ paths. Reject unsafe/colliding normalized
+   paths, symlinks and nonregular/extra cache inventory. Native SHA256 binds raw
+   metadata and every file. Strict descriptor v1 identity/version/selected .js
+   export must match the pin and registry exports; every declared asset exists.
+6. Cache under target/lykn/plugins/packages/<scope>/<name>/<version>/<digest>/:
+   raw manifest separate from files/ subtree. This package prefix is the explicit
+   consumer read-grant scope (no duplicated version in registration). Native
+   verification authorizes bytes, not a mutable verified stamp. Own DENO_DIR is
+   target/lykn/plugins/deno-cache; DENO_NO_PACKAGE_JSON=1 on package tools/runtime.
+7. Acquire exclusive cooperating-writer guard before mutation. Snapshot source
+   project bytes and prior tool-lock bytes/absence, validate full selection first.
+   Stage all selected alias records/files/graphs. Same pin unions prepared keys;
+   new pin starts selected keys, unrelated aliases stay unchanged. Recheck source
+   and lock immediately before immutable generation publication/sole atomic lock
+   rename. Failure preserves prior lock/usable generations; unselected complete
+   generations may remain cache. No cross-editor CAS promise/stale fallback.
+8. Deno graph uses install --entrypoint --no-config --node-modules-dir=none
+   --lock=<owned> and all same-alias entries. Default explicit prepare may update
+   the consumer graph (frozen=false); frozen adds frozen-lockfile, offline also
+   cached-only. No reload/no-save/global install/provider evaluation. Invocation
+   uses fresh runtime lock snapshot (null means absent fresh path), cached-only/
+   frozen graph preflight with stdin null, then deno run under the same strict
+   policy plus consumer runtime args and exact tail. Graph flags never become
+   provider arguments. No config discovery or consumer/provider lock mutation.
+9. Online fetch helper is binary-embedded registry_fetch.lykn, no imports/macros,
+   compiled from trusted memory with actual compile::compile_source and piped
+   directly to Deno stdin. Use the worked standard URL-component/WebStream
+   recipe, adding a finite host signal (normal30seconds) and terminal catch/log/
+   exit1. Native args are path segments, not generated code; only jsr.io net
+   grant, no FS/env/run grants, redirect:error/no-prompt/no-config/no-lock.
+   Offline invocation never constructs/compiles/executes this helper.
+10. Native child runner drains stdout/stderr concurrently while the parent owns
+    Child and polls try_wait/deadline; on limit/deadline/read failure kill/reap,
+    then join I/O workers. Input writer cannot block deadline monitoring. Fetch
+    stdout streams into owned staging, limited to declared size+1 (metadata
+    cap64MiB); retain bounded diagnostics with explicit truncation. Native fetch
+    deadline35seconds; graph prepare300seconds, cached preflight30seconds. These
+    host-tool deadlines never limit the provider's foreground execution. Spawn/
+    wait infrastructure1; validation/acquisition/timeout2 with name/path/hint;
+    real provider numeric status remains exact. No child/thread leaks.
+
+## Public fixture and actual-registry witness
+
+Before publication, extend the still-unpublished provider CLI with modes:
+default greeting/asset/CLI-only @std/path graph; inspect native argv/cwd/allfive
+context fields/actual LYKN; exit17; stdin echo/streaming; foreground watch with
+SIGINT cleanup using the accepted local example. Keep pure `.` distinct; same
+name/version/license and no new dependencies. Source args/IO grants remain
+explicit. These modes make later immutable registry/lifecycle oracles possible.
+
+Add ordinary package-consumer example with raw root pin/registration, ignored
+target/local state and its own source package. Runtime asset grant scopes the
+prepared package prefix; inspect grants only LYKN_PLUGIN_CONTEXT/LYKN. Test a
+broken consumer source without building it. Real tool-lock is generated only
+from actual published metadata after authority; never commit a placeholder.
+
+Final external packet identifies exact candidate/payload files/hashes, real
+wrapper dry-run and warnings, name/version/license, availability/rights limits,
+auth/create/upload/immutability effects. Source dist completion timestamp and
+publisher import normalization are disclosed, not mistaken for precomputed
+registry bytes. No publication command before recorded approval.
+
+## Meaningful proof / coverage boundaries
+
+- Native protocol/transaction tests use real compiled Lykn fixtures/private
+  supplied registry bytes and the same validators. Actual CLI process offline
+  controls may seed documented owned prepared state; label that population.
+  No production URL override, inline hand JS or hidden registry skip.
+- Real CLI static discovery with missing cache/bad provider state: no stat/fetch/
+  build; invalid unrelated registrations isolated; duplicate claims disabled.
+- Exact descriptor/export/asset and manifest/file hash/size/inventory negatives;
+  missing/changed pin/key/lock, symlink/extra/tampered code, corrupt metadata.
+  Tamper marker programs are .lykn compiled by actual host into ignored output.
+- Multi-alias transaction failure/conflict leaves lock bytes and unaffected
+  prepared command usable. Changed bad pin does NOT run stale old bytes; restore
+  its original pin to demonstrate recovery. No rollback-all-cache claim.
+- Frozen/offline/repeat keep committed bytes; null graph works, stale runtime
+  snapshot cannot leak in, missing computed import after evaluation is actual
+  child failure. No runtime frozen=false weakening; literal tail preserved.
+- Native ctx/argv/current_exe/cwd/17/status/I/O/grants, own DENO_DIR, consumer and
+  publisher config/package.json poison, no provider code during preparation,
+  cold ambient cache/no compiler bootstrap. No implicit read/env/net/-A grants.
+- Actual public JSR prepare/selected-CLI offline invocation from separate consumer,
+  metadata/assets/exports roundtrip and lock ownership are a distinct held gate.
+  Default-library-only caching cannot pass the CLI's external dependency oracle.
+
+Focused native library/bin/package process tests, then unchanged canonical
+make check with original first capture/narrow network route and committed-HEAD
+cited paths. Keep warnings/failures/15doc exclusions/nine no-Lykn docs and actual
+DD53 per-run limit. No extra docs replay, Linux/Windows/Deno2.3/fullMycelium claim.
+
+## Paths, ownership and return
+
+Source allowlist: crates/lykn-cli/{Cargo.toml,src/main.rs,src/plugins.rs,
+src/config.rs,src/dist.rs,src/plugins/{package.rs,package_store.rs,registry.rs,
+registry_fetch.lykn},tests/plugins_package.rs}; root Cargo.lock (direct sha2
+relationship only); examples/plugins/package-provider/{README.md,
+packages/plugin-fixture/cli.lykn}; examples/plugins/package-consumer/{README.md,
+.gitignore,project.json,lykn.plugins.lock.json,packages/consumer/{deno.json,
+main.lykn}}; README.md,examples/plugins/README.md,docs/guides/15-lykn-cli.md,
+skills/lykn/SKILL.md. No source AGENTS or other branches/remote writes.
+
+CC owns source/index after issue; CDC owns planning. Original logs in ignored
+target/lykn/arc02-s02. Serial return may write only this slice's execution-notes,
+closing-report,ledger,slice-plan after explicit handoff; all9rows open until CDC.
+Explicit-path local commits/static actual-LF contiguous Codex/Billo trailers.
+Return actual source/diff/gates/intake and held registry row truthfully; local
+candidate readiness is not final slice acceptance. Five correction passes max.
+
+## Author readiness status
+
+Actual source config/dist/add parser, main/plugin launch/runtime/discovery,
+compiler macro-free fast path and sha2 native API inspected. Public contract and
+fetch/lock controls have bounded independent review. Full09/philosophy and
+selected source guides were applied; fetch-specific07/03 loaded before product
+assignment, with prior ignored-probe timing qualified. Native Deno2.9.6 control
+now installs the compiled local entry, moves it to a new owned path, then runs0
+under the same frozen cached lock (prints Ada); the lock contains remote graph
+identities/integrities and no local absolute paths. No repeated gate was needed.
+
+The source allowlist and three-slice boundary are coherent: S02 delivers the
+complete package preparation/invocation vertical, with actual public registry
+acceptance held until separately approved publication. No source/API or model
+choice remains unresolved. The same approved CC receives this accepted baseline.
+
+| Loaded guidance | Application before dependent production work |
+| --- | --- |
+| Rust CA01–03/07/12 | Owned/joined I/O workers, parent-owned Child/deadline, no detached workers or lock-held wait. |
+| Rust CLI43 SHOULD | Preserve accepted foreground process boundary; normal tool errors/deadlines clean up. External host termination can leave an owned guard requiring manual recovery; no new global signal handler or descendant supervisor. |
+| Rust CLI45/46 | Native PathBuf/OsString, no shell interpolation; helper stdin only, graph stdin null, provider inherited I/O. |
+| Rust CLI37/38 | Existing real-binary/owned-temp harness, meaningful error/status controls; no new test-framework dependency. |
+| Lykn07 ID24 MUST,26/28 and03 ID13 | Finite fetch signal and explicit terminal rejection handling; contextual native errors, no swallowed failure. |
+| Lykn07 ID31 SHOULD | Watch/timer mode follows actual event-loop scheduling; no timer-based proof of provider completion. |
+| sha2 0.10.9 native Digest API | Native incremental SHA256 binds raw metadata and file bytes; cached verifier code has no authority. |

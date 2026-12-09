@@ -175,3 +175,22 @@ does not discharge full07's MUST. Preserve this timing as an author-readiness
 lesson, without retroactively calling the probe production compliant. No S02
 product has been assigned or edited yet; the original successful/denied probe
 receipts remain limited transport/API evidence, no replay required.
+
+## Final local-entry and native-process readiness
+
+At accepted source bcffe4ce, an ignored Lykn entry importing the qualified
+@std/path1.1.4/basename export compiled0. Native Deno2.9.6 install --entrypoint
+with the owned cache/lock, no-config, cached-only and explicit frozen=false
+completed0. Moving that generated JS to a different owned path, then running
+with the same frozen cached lock, completed0 and printed Ada. The actual v5
+lock contains path1.1.4/internal1.0.14 identities/integrities, no local absolute
+entry paths. This resolves staging-to-immutable-generation relocation for the
+worked recipe; it is not plugin or public-registry acceptance.
+
+CDC additionally loaded complete selected Rust CA01–03/07/12, CLI43/45/46/
+37/38, source07 ID31 and sha2 0.10.9 native API docs before S02 production
+assignment. The application table in the slice plan records joined I/O, native
+paths, owned temporary state, bounded tool cleanup and retained foreground
+limits. No new global signal handler, arbitrary descendant supervision or
+external-termination recovery is promised. No unresolved author-readiness API
+choice remains; the issued packet retains the prior probe timing qualification.

@@ -128,10 +128,13 @@ Public `lykn plugin prepare [NAME...] [--frozen] [--offline]` prepares selected
 package commands (no names means all valid package registrations). Online
 preparation is the explicit acquisition/update point; invocation never silently
 downloads or updates a committed lock. `--offline` implies frozen resolution
-and no network; both require existing matching pins/lock and sufficient cache.
+and no network; it requires matching pins/lock and sufficient prepared cache.
 `--frozen` may acquire missing bytes online only for the exact locked graph/
 integrities, without changing committed bytes. Missing/stale state yields a
 named error2 with a prepare hint, not an unpinned fallback.
+Default explicit preparation may update its selected graph and uses explicit
+frozen=false for that host preparation tool. This does not authorize runtime
+weakening: packaged invocation always remains frozen/cached-only.
 
 Resolve the complete selected set before acquisition: reject unknown, disabled
 or non-package names and collapse repeated names. Explicit valid names remain
