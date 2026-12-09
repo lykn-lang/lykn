@@ -132,14 +132,18 @@ integrities, without changing committed bytes. Missing/stale state yields a
 named error2 with a prepare hint, not an unpinned fallback.
 
 One committed consumer file `lykn.plugins.lock.json` contains version1,
-package-alias records (exact specifier and JSR version-metadata integrity), and
-the Deno graph lock as JSON. It covers the selected CLI graph, not merely `.`.
+package-alias records (exact specifier, raw JSR version-metadata SHA256 integrity
+and sorted prepared public-entrypoint keys), and the Deno graph lock as JSON.
+It covers the selected CLI graph, not merely `.`. Package integrity is a native
+consumer-lock record, not a second version or publisher lock. The nested Deno
+lock remains Deno-owned transitive resolution data; do not reconstruct its
+algorithm or private cache layout. No absolute checkout/cache paths are committed.
 Do not mutate consumer deno.lock/project.json, provider source/config/lock or
 publisher locks during tool preparation. Source library imports are not an
 execution authority or automatic registration mechanism.
 
 Recommended native mechanism: existing Deno entrypoint installation/cache
-facilities with explicit generated lock/no-config/no-save and no local npm
+facilities with explicit generated lock/no-config and no local npm
 install directory, plus native Rust validation/materialization and a tiny trusted
 Lykn-authored fetch-only helper when online. Native help confirms `deno install --entrypoint`
 supports `--cached-only`; `deno cache` does not expose that flag. Do not invent
@@ -164,9 +168,21 @@ import-macros directives exist. This is owning-source support, not a completed
 implementation proof. S02 tests must witness cold-cache offline independence
 and helper/cache tampering boundaries before acceptance.
 
+Actual pinned Deno2.9.6 flag check during preparation: `install --entrypoint
+--no-save` fails1 because the flags conflict. Corrected `install --entrypoint
+--no-config --node-modules-dir=none --lock=<owned-file> jsr:@std/path@1.1.4`
+succeeds0 into an owned new DENO_DIR/lock, downloading exactly two JSR packages
+(@std/path1.1.4 and its locked @std/internal1.0.14), zero npm. The same invocation
+with --frozen-lockfile --cached-only succeeds0 without network-enabled tool
+access. A separate owned cached-only CI=true invocation also creates its named
+lock and succeeds0; no forced frozen=false flag is needed on this toolchain.
+No source/project config was written. These are native interface checks, not
+plugin/publication/full-gate evidence. Original rejected combination remains
+an author-readiness observation rather than an instruction for S02 to repeat.
+
 Stage preparation in owned ignored `target/lykn/plugins/` directories. Derive
-stable cache identity from exact package+version+manifest digest. Verify the
-raw `<version>_meta.json` SHA256 against the Deno lock's JSR integrity, then
+stable cache identity from exact package+version+manifest digest. Record/verify
+the raw `<version>_meta.json` SHA256 in the same consumer tool-lock, then
 each fetched package file against the manifest checksum/size before exposing
 it. Public JSR protocol serves version metadata, normalized exports and file
 manifests; no package-management API/credentials or provider code evaluation.
@@ -174,7 +190,10 @@ The existing pinned @std/assert1.0.19 raw metadata hashes exactly to the
 eaada96e… integrity recorded in the source deno.lock (native control verified).
 
 Materialize package files with preserved relative structure into the owned
-prepared package root; do not run remote URLs then pretend import.meta.url is
+prepared package root, and prepare the Deno graph from the selected LOCAL
+compiled entry using those actual published specifiers. The native root
+manifest digest binds that copy; the nested Deno lock binds transitive imports.
+Do not run remote URLs then pretend import.meta.url is
 a filesystem path. This makes declared own-package assets work with ordinary
 `new URL(relative, import:meta:url)` and explicit consumer read grants. The
 native Deno graph caches dependencies using their actual published specifiers.
@@ -190,6 +209,13 @@ is promised. On failure,
 previous committed lock and previously complete generation remain usable;
 partial staging is never selected. Reuse/verify cached bytes for offline/frozen
 preparation; absent/corrupt bytes fail closed, not fetch or stale fallback.
+Keep raw manifest/host runtime inputs separate from the package-file subtree;
+verify its exact file inventory as well as listed checksums, rejecting symlinks
+or extra unverified files. A cached 'verified' stamp cannot authorize bytes.
+Repeated preparation preserves existing transitive lock choices and does not
+refresh them merely because online access is available; a changed root pin/new
+entrypoint is an explicit preparation input. An entrypoint absent from the
+prepared-key record requires prepare even if the root package is already cached.
 
 Invocation validates selected alias/pin/export/descriptor and prepared integrity,
 extracts the consumer-owned Deno lock into ignored runtime inputs, then runs
