@@ -1,8 +1,9 @@
 ---
 project: project08-cli-plugins
-status: research-and-design
-version: "0.5"
+status: planned
+version: "1.0"
 planned-release: null
+implementation-source: release/0.6.x
 depends-on: []
 blocks: []
 related:
@@ -10,6 +11,7 @@ related:
   - project03-language-evolution
   - project07-core-library-research
   - bitwig/project01-foundations
+  - project02-language-toolchain-alignment/arc16-book-0.6.0-edition
 ---
 
 # Project 08 — CLI plugins
@@ -25,8 +27,10 @@ Duncan requested research into CLI extensibility on 2026-12-08, naming rebar3
 as an inspiration. He then explicitly approved `project08-cli-plugins/` and
 the initial `artifacts/research/` home, and requested the project entrypoint
 and ledger. He directed that we work through the design before opening arcs
-or slices. This is the project entrypoint during that preparatory stage,
-not an approved implementation roadmap.
+or slices. After the design discussion he requested the project roadmap,
+first arc and first slice, selected `release/0.6.x` for the Bitwig-compatible
+first implementation, and added a dedicated book arc. This amended plan is
+the proposed implementation roadmap for that handoff; it does not dispatch CC.
 
 Planning lives on branch `planning` in `.worktrees/planning`. See the local
 [project instructions](AGENTS.md) for the confirmed artifact-home override.
@@ -34,15 +38,17 @@ Planning lives on branch `planning` in `.worktrees/planning`. See the local
 the existing CLI assessment, external models, candidate architecture, runtime
 observations and unresolved decisions. Evidence is doer-attested.
 
-Release and implementation source branch are unassigned. No arcs, slices,
-implementation assignments or independent acceptance records are open.
+Implementation source is `release/0.6.x`; publication/release remains unassigned.
+Arc01 and its first slice have their planning open sets. No source implementation,
+implementer assignment or independent acceptance is claimed.
 
 Duncan subsequently endorsed the outlined core principles and developer
 experience, including independent tooling integrated through a public contract.
 The [Rust mechanisms assessment](artifacts/research/rust-mechanisms.md) answers
 his follow-up about host-language facilities. That endorsement establishes
-design direction; concrete discovery, execution and compatibility choices remain
-under discussion.
+design direction. The [contract candidate](artifacts/plugin-contract.md) now
+resolves discovery/execution/context choices needed for the first slice;
+later adapters are detailed near their implementation assignments.
 
 At Duncan's request, the [workflow thought experiments](artifacts/research/workflow-thought-experiments.md)
 trace an independent tool author and consumer through dependency declaration,
@@ -54,18 +60,18 @@ not runtime witnesses or accepted implementation contracts.
 Duncan also requested canonical plugin/reference precedents and identified the
 need for a Lykn counterpart. The [canonical examples assessment](artifacts/research/canonical-examples.md)
 recommends a small public-contract reference plugin with a separate consumer,
-authoring walkthrough and CI witnesses. P08-12 tracks that proposed delivery;
-the example's behavior, source home and exact coverage await design.
+authoring walkthrough and CI witnesses. P08-12 tracks that delivery; Arc03
+details its source home, bundling and exact coverage near assignment.
 
 Duncan endorsed the generic-reference plus Bitwig approach, then proposed
 `lykn plugin create test-plugin` and an integration test that runs the generated
 child as `lykn test-plugin test-command`. The [recursive scaffold discussion](artifacts/research/canonical-examples.md#duncans-follow-up--a-scaffold-that-creates-a-runnable-plugin)
 records this desired experience and its bounded generation/consumption witness.
-P08-13 tracks it. The scaffolder could itself fill the generic reference role;
-`project-report` remains an unselected example. Core namespace ownership,
-bootstrap/bundling and activation syntax remain design questions.
+P08-13 tracks it. The proposed scaffolder fills the generic reference role;
+`project-report` is not an additional deliverable. The core owns `plugin`;
+Arc03 resolves its bundled Lykn generator's bootstrap and template delivery.
 
-## Requirements and provisional project outcomes
+## Requirements and proposed definition of done
 
 The two operator requirements are:
 
@@ -73,42 +79,102 @@ The two operator requirements are:
    Adding such a tool must not require a core change for each provider.
 2. Plugin commands must not conflict with core Lykn commands.
 
-The design must turn these requirements into an implementable public contract
-for command ownership, invocation and useful integration. Candidate outcomes
-include predictable registration/help, independently authored Lykn tooling,
-optional executable providers, command groups as well as flat names, local
-development and reproducible sharing. Exact support, sequencing and acceptance
-checks remain to be agreed; these candidates are not silently approved by
-appearing in the research or ledger.
+The proposed delivery turns these into a public contract with these outcomes:
 
-The eventual project definition of done will include a demonstrated third-party
-command, core conflict protection, documented public authoring/invocation,
-integration evidence and Duncan's acceptance. Final composition requirements
-will be amended explicitly after design, preserving the two requirements above.
+1. Explicit project registrations expose executable and first-class Lykn
+   project providers, predictable catalogue/help and protected core ownership.
+   Providers own their command tails and need no provider-specific core patch.
+2. A consumer can use a separately authored tool through a declared pinned
+   package dependency, with intact metadata/assets/exports, its own prepared
+   tool graph and a reversible explicit local development override.
+3. Root/config/lock ownership, argv/context, permissions, I/O and supported
+   lifecycle/platform behavior have real process/consumer witnesses. Broken
+   consumer product builds do not block independent tools or catalogue help.
+4. `lykn plugin create` supplies a canonical Lykn-authored reference and
+   generates an ordinary plugin. A bounded test builds/tests/stages the child,
+   activates it normally in a separate consumer and runs
+   `lykn test-plugin test-command` through the public mechanism.
+5. Bitwig adopts the public contract for a useful agreed tool without a
+   privileged plugin pathway. Host behavior is witnessed in its owning project.
+6. The book's tooling chapter explains the capability, mechanics, inspirations,
+   worked reference and third-party authoring, with executed examples and
+   rendered-book checks. It explains Lykn's unified language/tooling CLI.
+7. Children and project composition receive independent review, findings are
+   dispositioned, public guidance matches delivery, and Duncan accepts the
+   demonstrated result. Child completion alone does not close the project.
+
+JSR is the proposed first registry route; npm plugin-export support remains a
+separate decision. Preserve existing npm behavior. Global installation, ambient
+PATH discovery, build hooks/provider DAGs, native dynamic libraries, an embedded
+VM and a rich compiler SDK are later-scope decisions with consumer-driven
+re-entry conditions in the contract. No release/publication is authorized.
 
 ## Design agenda
 
 | Decision | Concrete question | Current state |
 |---|---|---|
-| Discovery and activation | Explicit project/user manifests, Cargo-style executable lookup, or both? How does each provider opt in? | Research recommends explicit metadata; undecided |
-| Provider contract | Lykn source, executable process, in-process callbacks, or an extensible combination? Which context and compatibility promises are public? | Research recommends child processes with first-class Lykn authoring; undecided |
-| Naming and dispatch | Flat commands, optional groups, aliases, duplicate ownership and core-name upgrades; treatment of `help`, `--` and invalid core arguments | Core non-conflict required; detailed behavior undecided |
+| Discovery and activation | How does a provider opt in? | Explicit consumer `lykn.plugins` v1 registrations; no ambient PATH discovery in first delivery |
+| Provider contract | Which execution and compatibility boundary? | Child processes; Slice01 explicit executable, Slice02 local Lykn-project adapter; v1 context and numeric exits specified in contract |
+| Naming and dispatch | Ownership, duplicates, help and parser escapes | One provider per root command, provider owns tail; disable all duplicate registrations and core conflicts; reserve actual parser names/aliases; static catalogue |
 | Host services | Which build/project services must providers use, and through which stable public interface? | Prefer public CLI orchestration until a concrete API need is established |
-| Project/provider boundaries | Which root/config/import map/lockfile owns compilation and execution? How are local edits and permissions handled? | Undecided; current `run` primitives are evidence, not a ready plugin runner |
-| Distribution | Local development, installed/global tools, version pins, offline behavior and compatibility negotiation | Undecided; no registry or installer assumed |
-| Delivery scope | First useful increment, intended source/release home, cross-platform witnesses and documentation | Unassigned; decide before decomposition |
-| Scaffold and bootstrap | How does `lykn plugin create` obtain/invoke its generator, and how does the generated plugin enter a separate consumer through the public mechanism? | Desired experience recorded; core ownership, distribution and activation details undecided |
+| Project/provider boundaries | Which config/graph owns compilation and execution? | Provider prepares its own code; consumer owns explicit grants/context/tool resolution. Detailed source adapter in Slice02, package transactions in Arc02 |
+| Distribution | Pins/offline behavior, metadata/exports and local overrides | Arc02; JSR-first proposal, npm plugin parity pending; D-2612-TPKG informs bounded staging work |
+| Delivery scope | Source/release home and checks | Implementation source selected: release/0.6.x; release unassigned; five arcs below |
+| Scaffold and bootstrap | How does create obtain its generator? | Core-owned plugin namespace delegates to bundled Lykn reference; Arc03 specifies version/bundling and normal child consumption |
 
 Use illustrative `lykn bitwig build` / `lykn bitwig deploy` commands and an
 unrelated command to walk through these decisions. The names do not assert
-existing commands, a settled manifest format or accepted Bitwig host behavior.
+existing commands or accepted Bitwig host behavior; the first-slice manifest
+candidate is specified separately in the contract.
 
 ## Arc roadmap
 
-Intentionally not decomposed. Duncan requested design before arcs or slices.
-Once project definition and design are agreed, record the roadmap and update
-the [project ledger](ledger.md) before opening implementation work. Do not
-invent investigation arcs or synthetic handoffs for this initial preparation.
+| Arc | Delivered capability | Inputs and boundary | Planning state |
+|---|---|---|---|
+| [Arc01 — local plugins](arc01-local-plugins/arc-plan.md) | Explicit registration, static catalogue, executable and Lykn-project providers, local lifecycle and public guidance | Existing 0.6.x facilities; no consumer build dependency for independent tools | Arc open set and first slice prepared |
+| `arc02-packaged-plugin-dependencies` | Pinned consumer tool dependencies, metadata/exports/assets, graph/lock preparation and reversible local overrides | Accepted local contract; bounded staging issues; actual registry-consumer witness | Roadmap only |
+| `arc03-plugin-create-reference` | Bundled Lykn scaffolder/reference, ordinary generated plugin and separate consumer, bounded child invocation test | Accepted local/package contracts; resolve bootstrap and template distribution before assignment | Roadmap only |
+| `arc04-bitwig-plugin-adoption` | A useful Bitwig tool consumes the public extension contract | Accepted host contract plus an agreed Bitwig operation and available owning-project substrate | Roadmap only; no invented host readiness |
+| `arc05-book-tooling-plugins` | Tooling chapter teaches the capability through the reference and third-party authoring | Accepted API and Arc03 reference; Arc04 evidence only for actual Bitwig claims; coordinate existing book owner | Roadmap only |
+
+Only Arc01 and its first slice are planned deeply now. Each implementation
+increment includes relevant tests and user/developer guidance; Arc05 is the
+additional book narrative and walkthrough, not a reason to delay those docs.
+Later arcs are decomposed near assignment. The [project ledger](ledger.md)
+tracks each arc plus project-scale composition independently.
+
+## Book arc requirements
+
+Arc05 adds sections to the existing tooling chapter, principally
+`src/part6/chapter30/4-lykn-cli.md`, with chapter introduction/navigation updates
+where needed. The book remains in its separate repository (`book/` resolves to
+`/Users/oubiwann/lab/cnbb/lykn`), inspected on `main` at
+`f55da0e86068ce1aa27581fe1199b68258e64f3f`. Select its authoring branch when
+the arc is prepared. Coordinate the existing
+[0.6.0 book-edition arc](../project02-language-toolchain-alignment/arc16-book-0.6.0-edition/arc-plan.md)
+and preserve its edition gates; do not create a parallel book project.
+
+The narrative covers discovery/activation and process execution, context and
+provider/consumer ownership, the Cargo/Rebar3/GitHub CLI inspirations, the
+canonical generated example, and how readers build/test/share their own plugin.
+Explain which features are borrowed from each project, not just their names.
+
+Give special attention to `lykn` as the language's primary executable and plugin
+host: users invoke language and third-party tooling through the same command,
+rather than a separate Cargo- or Rebar3-style front door. Explain this as a
+user-facing interface distinction. Do not assert zero compiler/runtime
+dependencies, uniqueness across all languages, or a presently implemented REPL.
+The architectural narrative may explain the shared language entrypoint without
+adding REPL implementation to this project's scope.
+
+Execute the walkthrough through supported Lykn commands and normal activation;
+reconcile snippets with the actual accepted interface. Run changed-example
+checks, the existing whole-book documentation gate, navigation and rendered-book
+checks required by the book's own instructions. Retain and route pre-existing
+failures. The current book build uses existing Python components, so resolve
+that build-tool policy/substrate when preparing Arc05 rather than silently
+running Python, bypassing the build, or writing a replacement here. No book
+source or tooling is changed by this planning step.
 
 ## Relationships and source context
 
@@ -151,13 +217,16 @@ The subsequent canonical-example question authorized a bounded comparison of
 official examples/templates and a Lykn reference-delivery recommendation. It
 does not commission implementation of those examples or a wider ecosystem audit.
 
-The recursive-scaffolding follow-up selects a desired creation/testing experience
-for design and tracking, without authorizing source implementation or decomposition.
+The later planning request authorizes the roadmap, first arc and first slice;
+the book follow-up adds Arc05 and its explicit teaching obligations. The
+[first-slice plan](arc01-local-plugins/slice01-executable-command/slice-plan.md)
+and `cc-prompt.md` form a concrete candidate assignment. The first slice proves
+explicit executable registration with a real separately compiled Lykn provider;
+first-class automatic source preparation follows in Slice02.
 
-Next action: Duncan and CDC discuss the extension contract, settle consequential
-choices, then define delivery and decompose it. Keep accepted decisions distinct
-from recommendations in the research. Final implementation, independent review,
-composition and human acceptance remain future work.
+Next action is Operator review/handoff of this planning package to CC. No
+implementer has been dispatched and no source files changed. Implementation,
+independent review, composition and human acceptance remain future work.
 
 ## Version history
 
@@ -179,3 +248,7 @@ composition and human acceptance remain future work.
   generated-child invocation test and generic-reference plus Bitwig endorsement.
   Added P08-13, preserved bootstrap/namespace/activation decisions, and kept
   the witness explicitly bounded to generation plus normal consumption.
+- **v1.0 — 2026-12-08:** Under Duncan's planning request, selected 0.6.x source,
+  recorded the proposed contract and five-arc roadmap, opened Arc01 and its
+  first slice, and added the requested book arc. Release stays unassigned;
+  no source implementation, dispatch or independent acceptance is claimed.

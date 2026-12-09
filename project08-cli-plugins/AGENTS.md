@@ -7,10 +7,12 @@ layout on 2026-12-08. Initial project research lives in `artifacts/research/`,
 an explicit project-level artifact-home override. Future durable slice evidence
 defaults to its owning slice's `artifacts/` unless separately overridden.
 
-The current authorization is research preservation, the project entrypoint and
-ledger, and collaborative design. Work through the design before opening arcs
-or slices. Do not create CC prompts or begin implementation from the research
-recommendation. Release and implementation source branch remain unassigned.
+The current authorization includes the project roadmap, first arc and first
+slice planning after collaborative design. Duncan selected `release/0.6.x` for
+the Bitwig-compatible first implementation and added a book arc. Arc01 and its
+first slice have planning open sets, including a candidate CC prompt; no
+implementer has been dispatched. Source implementation is not authorized by
+this planning step. Publication/release remains unassigned.
 
 The inspected source baseline is `release/0.6.x` in repository worktree
 `.worktrees/0.6.x`, commit
@@ -20,7 +22,10 @@ claims. The planning worktree is not a second source tree.
 
 Keep research observations, candidate designs and Duncan's accepted decisions
 distinct. The non-conflict requirement for core Lykn commands is mandatory.
-Provider runtime, discovery, installation and service API are design questions.
+The proposed assignment contract is `artifacts/plugin-contract.md`; distinguish
+its resolved Slice01 choices from later adapters needing detailed preparation.
+The roadmap's book arc coordinates the existing Project02 book-edition owner;
+the separate book repository remains the source home for book content.
 Doer self-checks remain attested; no independent acceptance is implied.
 
 Repository policy requires all authored research helper/script/orchestration/

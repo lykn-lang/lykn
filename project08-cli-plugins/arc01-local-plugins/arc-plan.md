@@ -1,0 +1,106 @@
+---
+arc: arc01-local-plugins
+status: planned
+source-branch: release/0.6.x
+---
+
+# Arc 01 — usable local plugins
+
+## Capability and authority
+
+An ordinary Lykn project explicitly registers a local command, discovers it in
+the CLI, runs its independent provider, and develops a Lykn-authored tool using
+the owning tool project's configuration. Core names cannot be replaced, and
+provider preparation does not require compiling an unrelated consumer product.
+Public guidance and real provider/consumer checks accompany each increment.
+
+Duncan requested project/arc/first-slice planning on 2026-12-08 and selected
+`release/0.6.x`. This is a proposed implementation plan prepared for Operator
+handoff; no CC has been dispatched. Parent [project](../project-plan.md),
+[project ledger](../ledger.md), [contract](../artifacts/plugin-contract.md).
+Source home `.worktrees/0.6.x`, baseline
+`82f1b65b92529979afd6c624183912ca31453927`; revalidate before assignment.
+Planning home is the existing `planning` worktree, no source/planning merge.
+
+## Slice breakdown
+
+| Slice | Useful increment | Actual inputs | State |
+|---|---|---|---|
+| [slice01-executable-command](slice01-executable-command/slice-plan.md) | Explicit executable command registration, static catalogue help/list, exact argv/context and numeric exit behavior through the public CLI | Current Clap/process/config facilities at release82; local Deno for Lykn-authored process probes | Full open set prepared; not dispatched |
+| `slice02-lykn-project-provider` | A separate local Lykn tool project is prepared with its own config and invoked in a consumer without building that consumer; explicit runtime permission/config behavior | Accepted Slice01 dispatch/context and the actual existing native build/run APIs; concrete adapter schema resolved at preparation | Roadmap only |
+| `slice03-local-lifecycle-and-composition` | Complete local development/interrupt/output behavior, independent provider/consumer examples and documented supported platform behavior compose into the arc capability | Accepted first two slices; actual lifecycle cases and platform substrate selected before its assignment | Roadmap only |
+
+Each slice includes its relevant tests, public docs and source integration. Do
+not turn the remaining entries into generic research-only assignments or write
+their CC prompts before they are near. Slice01 deliberately has no package
+installer, source auto-build adapter, watcher supervisor or scaffolder.
+
+## Definition of done
+
+1. Source authors can register/inspect/invoke local executable providers and
+   local Lykn project providers using documented public configuration.
+2. Names/aliases, duplicates, `help`, the `plugin` namespace and Clap escape
+   paths obey core ownership; invalid core arguments never launch providers.
+3. Provider project/config, consumer root, invocation cwd, native argv, host
+   executable identity, explicit permissions and failure/status behavior are
+   demonstrated at their actual process boundaries.
+4. Simple tool/help/diagnostic operations remain usable with a broken consumer
+   build, and source preparation updates the intended provider's output.
+5. The promised local lifecycle/platform behavior is tested without silent
+   skips or weakening existing platform support. Unavailable witnesses remain
+   open; a host-only check is not cross-platform proof.
+6. Tests/examples/guidance are delivered in the assigned source home. All
+   children and arc composition receive the default independent review, with
+   findings dispositioned and project metadata updated.
+
+The [arc ledger](ledger.md) is the composition contract. Later arc acceptance
+does not establish package distribution, scaffold generation, Bitwig host
+behavior or book completion.
+
+## Source and API integration
+
+Slice01 adds a private binary `plugins` module alongside existing `compile`,
+`lint`, etc. Keep its root discovery explicit/testable and reuse
+`lykn_cli::util::walk_up_find`. Add `Commands::Plugin` and the external-capture
+variant while retaining core derive definitions. Keep the unknown-command
+fallback parser and actual reserved-name census tied to those definitions.
+No native compiler/resolver/emitter changes are needed for Slice01.
+
+Slice02 may use existing whole-provider-project native builds. It must not
+assume future selective build/ADT/module APIs on unintegrated task branches.
+If those become necessary, return a specific input requirement to CDC; do not
+consume another project's pending work or declare its whole project a blocker.
+
+Public docs initially update `docs/guides/15-lykn-cli.md`, the repository Lykn
+skill's CLI section and README command reference. Later examples belong in
+normal source/example homes selected in the slice plan, never only in planning.
+
+## Verification and evidence
+
+Use new focused Rust unit/integration checks plus the existing `run_permissions`
+and `scaffold_runway` regression routes. The full implementation bar is
+`make check`, which already includes Rust, JS/Lykn and documentation checks.
+Do not append a duplicate `make test-docs`. Inspect the Makefile before running:
+its dependency prerequisite can provision/query developer tools; satisfy actual
+tool permissions or report the exact blocked gate without editing it away.
+
+Slice02/03 extend the checks for owning configs, locks, permissions, source
+updates, interruptions and supported OS behavior using their actual APIs. No
+full-suite result or new plugin runtime witness is asserted by this planning.
+
+Baseline preparation observed `cargo test --locked --offline -p lykn-cli --bin
+lykn` at release82: 194 passed, 0 failed/ignored/filtered, exit 0. This is an
+existing binary-unit-test baseline, not plugin acceptance or a full check.
+
+Default workflow: CDC plans/reviews, CC implements after Operator assignment.
+Slice evidence goes under the owning `artifacts/`; closing report and
+`cdc-verification.md` are written at actual review/close. Five corrective
+iterations maximum before re-slicing/escalation. No Autonomous/Expedited Mode,
+remote CI, publication or branch propagation is inferred.
+
+## Version history
+
+- **v1.0 — 2026-12-08:** Opened a three-slice local-provider arc and its first
+  slice's complete open set under Duncan's planning request and 0.6.x selection.
+  Kept package/scaffold/book obligations in their project arcs and separated
+  Slice01 numeric-completion behavior from later lifecycle acceptance.
