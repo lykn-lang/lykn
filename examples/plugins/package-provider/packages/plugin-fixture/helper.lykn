@@ -1,0 +1,6 @@
+(exports render-greeting)
+
+(func render-greeting
+  :args (:string prefix :string name)
+  :returns :string
+  :body (template prefix " " name "!"))

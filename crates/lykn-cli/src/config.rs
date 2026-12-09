@@ -62,6 +62,25 @@ pub struct LyknMetadata {
     /// Defaults to true (opt-out via false).
     #[serde(skip_serializing_if = "Option::is_none", rename = "emitDts")]
     pub emit_dts: Option<bool>,
+
+    /// Static package-plugin declaration, when this package publishes one.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub plugin: Option<PluginMetadata>,
+}
+
+/// Versioned static declaration for a package that exports Lykn commands.
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct PluginMetadata {
+    /// Descriptor schema version. S01 supports version 1 only.
+    pub version: u8,
+
+    /// Public package export keys selected as executable entrypoints.
+    pub entrypoints: Vec<String>,
+
+    /// Explicit regular files copied into build and distribution payloads.
+    #[serde(default)]
+    pub assets: Vec<String>,
 }
 
 // ---------------------------------------------------------------------------
@@ -572,6 +591,28 @@ mod tests {
     }
 
     #[test]
+    fn test_parse_package_config_plugin_metadata() {
+        let json = r#"{
+            "name":"@lykn/plugin-fixture",
+            "version":"0.1.0",
+            "lykn":{"kind":"tooling","plugin":{"version":1,
+                "entrypoints":["./cli"],"assets":["templates/greeting.txt"]}}
+        }"#;
+        let config: PackageConfig = serde_json::from_str(json).unwrap();
+        let plugin = config.lykn.plugin.unwrap();
+        assert_eq!(plugin.version, 1);
+        assert_eq!(plugin.entrypoints, ["./cli"]);
+        assert_eq!(plugin.assets, ["templates/greeting.txt"]);
+    }
+
+    #[test]
+    fn test_plugin_metadata_rejects_unknown_fields() {
+        let json = r#"{"name":"@lykn/plugin-fixture","lykn":{"plugin":{
+            "version":1,"entrypoints":["./cli"],"build":"run.sh"}}}"#;
+        assert!(serde_json::from_str::<PackageConfig>(json).is_err());
+    }
+
+    #[test]
     fn test_parse_package_config_object_exports() {
         let json = r#"{
             "name": "@lykn/multi",
@@ -663,9 +704,30 @@ mod tests {
             kind: PackageKind::Runtime,
             macro_entry: None,
             emit_dts: None,
+            plugin: None,
         };
         let json = serde_json::to_string(&meta).unwrap();
         assert!(!json.contains("macroEntry"));
+        assert!(!json.contains("plugin"));
+    }
+
+    #[test]
+    fn test_lykn_metadata_serialization_includes_plugin() {
+        let meta = LyknMetadata {
+            kind: PackageKind::Tooling,
+            macro_entry: None,
+            emit_dts: Some(false),
+            plugin: Some(PluginMetadata {
+                version: 1,
+                entrypoints: vec!["./cli".to_string()],
+                assets: Vec::new(),
+            }),
+        };
+        let json: serde_json::Value = serde_json::to_value(&meta).unwrap();
+        assert_eq!(json["plugin"]["version"], 1);
+        assert_eq!(json["plugin"]["entrypoints"][0], "./cli");
+        assert!(json["plugin"]["assets"].as_array().unwrap().is_empty());
+        assert_eq!(json["emitDts"], false);
     }
 
     #[test]
@@ -674,6 +736,7 @@ mod tests {
             kind: PackageKind::MacroModule,
             macro_entry: Some("mod.lykn".to_string()),
             emit_dts: None,
+            plugin: None,
         };
         let json = serde_json::to_string(&meta).unwrap();
         assert!(json.contains("macroEntry"));

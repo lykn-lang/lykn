@@ -288,6 +288,11 @@ Ctrl-C and clean up, while terminating only the selected provider process
 without a numeric exit produces a named host error. Lykn does not supervise
 arbitrary descendants.
 
+For the separate provider-author workflow—compiled exports, declared package
+assets and a local JSR dry-run—see the
+[publishable package provider example](examples/plugins/package-provider/README.md).
+It does not describe package-backed command installation or invocation.
+
 Build from source:
 
 ```sh

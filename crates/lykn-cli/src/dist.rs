@@ -5,10 +5,11 @@
 //! `package.json` files ready for publishing to JSR and npm.
 
 use indexmap::IndexMap;
+use std::collections::{BTreeMap, HashSet};
 use std::fs;
 use std::path::{Path, PathBuf};
 
-use crate::config::{self, ConfigError, PackageKind};
+use crate::config::{self, ConfigError, PackageConfig, PackageKind, PluginMetadata};
 
 // ---------------------------------------------------------------------------
 // Error type
@@ -43,6 +44,18 @@ pub enum DistError {
         #[source]
         source: lykn_lang::error::LyknError,
     },
+
+    /// Invalid or unsafe plugin package metadata or payload input.
+    #[error("invalid plugin package {package} at {}: {message}", path.display())]
+    Plugin {
+        package: String,
+        path: PathBuf,
+        message: String,
+    },
+
+    /// Workspace identities or generated package output directories collide.
+    #[error("ambiguous workspace package identity at {}: {message}", path.display())]
+    WorkspaceIdentity { path: PathBuf, message: String },
 }
 
 // ---------------------------------------------------------------------------
@@ -60,6 +73,607 @@ pub struct BuiltPackage {
     pub version: String,
     /// The kind of package that was built.
     pub kind: PackageKind,
+}
+
+#[derive(Debug, Clone)]
+struct ExportTarget {
+    source: PathBuf,
+    output: PathBuf,
+}
+
+#[derive(Debug, Clone)]
+struct WorkspacePackage {
+    member: String,
+    source: PathBuf,
+    config: PackageConfig,
+    short_name: String,
+}
+
+fn plugin_error(pkg: &PackageConfig, path: &Path, message: impl Into<String>) -> DistError {
+    DistError::Plugin {
+        package: pkg.name.clone(),
+        path: path.to_path_buf(),
+        message: message.into(),
+    }
+}
+
+fn clean_relative_path(value: &str) -> Option<PathBuf> {
+    if value.is_empty()
+        || value.contains('\\')
+        || value.chars().any(char::is_control)
+        || value.starts_with('/')
+        || value.as_bytes().get(1) == Some(&b':')
+    {
+        return None;
+    }
+    let value = value.strip_prefix("./").unwrap_or(value);
+    let mut result = PathBuf::new();
+    for part in value.split('/') {
+        if part.is_empty() || matches!(part, "." | "..") {
+            return None;
+        }
+        result.push(part);
+    }
+    Some(result)
+}
+
+fn clean_export_key(key: &str) -> bool {
+    if key == "." {
+        return true;
+    }
+    key.strip_prefix("./")
+        .and_then(clean_relative_path)
+        .is_some()
+}
+
+fn valid_scoped_package_name(name: &str) -> bool {
+    let Some(rest) = name.strip_prefix('@') else {
+        return false;
+    };
+    let mut parts = rest.split('/');
+    let Some(scope) = parts.next() else {
+        return false;
+    };
+    let Some(package) = parts.next() else {
+        return false;
+    };
+    parts.next().is_none()
+        && !scope.is_empty()
+        && !package.is_empty()
+        && [scope, package].iter().all(|part| {
+            let first = part.as_bytes()[0];
+            let last = part.as_bytes()[part.len() - 1];
+            part.bytes()
+                .all(|byte| byte.is_ascii_lowercase() || byte.is_ascii_digit() || byte == b'-')
+                && (first.is_ascii_lowercase() || first.is_ascii_digit())
+                && (last.is_ascii_lowercase() || last.is_ascii_digit())
+        })
+}
+
+fn valid_semver(version: &str) -> bool {
+    fn numeric(value: &str) -> bool {
+        !value.is_empty()
+            && value.bytes().all(|byte| byte.is_ascii_digit())
+            && (value == "0" || !value.starts_with('0'))
+    }
+    fn identifiers(value: &str, numeric_leading_zero: bool) -> bool {
+        !value.is_empty()
+            && value.split('.').all(|part| {
+                !part.is_empty()
+                    && part
+                        .bytes()
+                        .all(|byte| byte.is_ascii_alphanumeric() || byte == b'-')
+                    && (!numeric_leading_zero
+                        || !part.bytes().all(|byte| byte.is_ascii_digit())
+                        || part == "0"
+                        || !part.starts_with('0'))
+            })
+    }
+    let (core, build) = version
+        .split_once('+')
+        .map_or((version, None), |(a, b)| (a, Some(b)));
+    if build.is_some_and(|value| !identifiers(value, false)) {
+        return false;
+    }
+    let (core, pre) = core
+        .split_once('-')
+        .map_or((core, None), |(a, b)| (a, Some(b)));
+    if pre.is_some_and(|value| !identifiers(value, true)) {
+        return false;
+    }
+    let mut numbers = core.split('.');
+    let valid = numbers.next().is_some_and(numeric)
+        && numbers.next().is_some_and(numeric)
+        && numbers.next().is_some_and(numeric)
+        && numbers.next().is_none();
+    valid
+}
+
+fn package_exports(
+    package_root: &Path,
+    pkg: &PackageConfig,
+) -> Result<BTreeMap<String, ExportTarget>, DistError> {
+    let config_path = package_root.join("deno.json");
+    let raw: Vec<(String, String)> = match &pkg.exports {
+        serde_json::Value::String(target) => vec![(".".to_string(), target.clone())],
+        serde_json::Value::Object(exports) => exports
+            .iter()
+            .map(|(key, value)| {
+                value
+                    .as_str()
+                    .map(|target| (key.clone(), target.to_string()))
+                    .ok_or_else(|| {
+                        plugin_error(
+                            pkg,
+                            &config_path,
+                            format!("export {key:?} must have a string target"),
+                        )
+                    })
+            })
+            .collect::<Result<_, _>>()?,
+        _ => {
+            return Err(plugin_error(
+                pkg,
+                &config_path,
+                "exports must be a string or object",
+            ));
+        }
+    };
+    let mut result = BTreeMap::new();
+    for (key, target) in raw {
+        if !clean_export_key(&key) {
+            return Err(plugin_error(
+                pkg,
+                &config_path,
+                format!("unsafe public export key {key:?}"),
+            ));
+        }
+        let Some(source_rel) = clean_relative_path(&target) else {
+            return Err(plugin_error(
+                pkg,
+                &config_path,
+                format!("unsafe export target {target:?}"),
+            ));
+        };
+        let Some(extension) = source_rel.extension().and_then(|ext| ext.to_str()) else {
+            return Err(plugin_error(
+                pkg,
+                &config_path,
+                format!("export target {target:?} must end in .lykn, .lyk, or .js"),
+            ));
+        };
+        if !matches!(extension, "lykn" | "lyk" | "js") {
+            return Err(plugin_error(
+                pkg,
+                &config_path,
+                format!("export target {target:?} must end in .lykn, .lyk, or .js"),
+            ));
+        }
+        let source = package_root.join(&source_rel);
+        let root = package_root.canonicalize().map_err(|error| {
+            plugin_error(
+                pkg,
+                package_root,
+                format!("cannot resolve package root: {error}"),
+            )
+        })?;
+        let canonical = source.canonicalize().map_err(|error| {
+            plugin_error(pkg, &source, format!("missing export target: {error}"))
+        })?;
+        if !canonical.starts_with(root) {
+            return Err(plugin_error(
+                pkg,
+                &source,
+                "export target resolves outside package root",
+            ));
+        }
+        let metadata = fs::metadata(&canonical).map_err(|error| {
+            plugin_error(
+                pkg,
+                &source,
+                format!("cannot inspect export target: {error}"),
+            )
+        })?;
+        if !metadata.is_file() {
+            return Err(plugin_error(
+                pkg,
+                &source,
+                "export target is not a regular file",
+            ));
+        }
+        let mut output = source_rel.clone();
+        output.set_extension("js");
+        if result
+            .insert(key.clone(), ExportTarget { source, output })
+            .is_some()
+        {
+            return Err(plugin_error(
+                pkg,
+                &config_path,
+                "duplicate public export key",
+            ));
+        }
+    }
+    Ok(result)
+}
+
+fn validate_plugin(
+    package_root: &Path,
+    pkg: &PackageConfig,
+) -> Result<Option<(BTreeMap<String, ExportTarget>, Vec<PathBuf>)>, DistError> {
+    let Some(plugin) = pkg.lykn.plugin.as_ref() else {
+        return Ok(None);
+    };
+    let config_path = package_root.join("deno.json");
+    if !matches!(pkg.lykn.kind, PackageKind::Runtime | PackageKind::Tooling) {
+        return Err(plugin_error(
+            pkg,
+            &config_path,
+            "plugins are supported only for runtime or tooling packages",
+        ));
+    }
+    if plugin.version != 1 {
+        return Err(plugin_error(
+            pkg,
+            &config_path,
+            format!("unsupported plugin descriptor version {}", plugin.version),
+        ));
+    }
+    if !valid_scoped_package_name(&pkg.name) {
+        return Err(plugin_error(
+            pkg,
+            &config_path,
+            "package name must be a valid scoped JSR name",
+        ));
+    }
+    if !valid_semver(&pkg.version) {
+        return Err(plugin_error(
+            pkg,
+            &config_path,
+            "package version must be an exact semantic version",
+        ));
+    }
+    if plugin.entrypoints.is_empty() {
+        return Err(plugin_error(
+            pkg,
+            &config_path,
+            "plugin entrypoints must not be empty",
+        ));
+    }
+    let exports = package_exports(package_root, pkg)?;
+    let mut seen = HashSet::new();
+    for entrypoint in &plugin.entrypoints {
+        if !clean_export_key(entrypoint) {
+            return Err(plugin_error(
+                pkg,
+                &config_path,
+                format!("unsafe plugin export key {entrypoint:?}"),
+            ));
+        }
+        if !seen.insert(entrypoint) {
+            return Err(plugin_error(
+                pkg,
+                &config_path,
+                format!("duplicate plugin entrypoint {entrypoint:?}"),
+            ));
+        }
+        if !exports.contains_key(entrypoint) {
+            return Err(plugin_error(
+                pkg,
+                &config_path,
+                format!("plugin entrypoint {entrypoint:?} is not a public export key"),
+            ));
+        }
+    }
+    let mut assets = Vec::with_capacity(plugin.assets.len());
+    let mut seen_assets = HashSet::new();
+    let root = package_root.canonicalize().map_err(|error| {
+        plugin_error(
+            pkg,
+            package_root,
+            format!("cannot resolve package root: {error}"),
+        )
+    })?;
+    for asset in &plugin.assets {
+        let Some(relative) = clean_relative_path(asset) else {
+            return Err(plugin_error(
+                pkg,
+                &config_path,
+                format!("unsafe plugin asset path {asset:?}"),
+            ));
+        };
+        if !seen_assets.insert(relative.clone()) {
+            return Err(plugin_error(
+                pkg,
+                &config_path,
+                format!("duplicate plugin asset {asset:?}"),
+            ));
+        }
+        if relative == Path::new("lykn-plugin.json") {
+            return Err(plugin_error(
+                pkg,
+                &config_path,
+                "plugin asset collides with reserved lykn-plugin.json",
+            ));
+        }
+        let path = package_root.join(&relative);
+        let canonical = path
+            .canonicalize()
+            .map_err(|error| plugin_error(pkg, &path, format!("missing plugin asset: {error}")))?;
+        if !canonical.starts_with(&root) {
+            return Err(plugin_error(
+                pkg,
+                &path,
+                "plugin asset resolves outside package root",
+            ));
+        }
+        let metadata = fs::metadata(&canonical).map_err(|error| {
+            plugin_error(pkg, &path, format!("cannot inspect plugin asset: {error}"))
+        })?;
+        if !metadata.is_file() {
+            return Err(plugin_error(
+                pkg,
+                &path,
+                "plugin asset is not a regular file",
+            ));
+        }
+        assets.push(relative);
+    }
+    Ok(Some((exports, assets)))
+}
+
+fn copy_plugin_assets(
+    package_root: &Path,
+    destination: &Path,
+    pkg: &PackageConfig,
+    assets: &[PathBuf],
+) -> Result<(), DistError> {
+    for relative in assets {
+        let source = package_root.join(relative);
+        let target = destination.join(relative);
+        if let Some(parent) = target.parent() {
+            fs::create_dir_all(parent).map_err(|error| DistError::Io {
+                path: parent.to_path_buf(),
+                source: error,
+            })?;
+        }
+        fs::copy(&source, &target)
+            .map_err(|error| plugin_error(pkg, &source, format!("cannot stage asset: {error}")))?;
+    }
+    Ok(())
+}
+
+fn workspace_packages(
+    project_root: &Path,
+    config: &config::ProjectConfig,
+) -> Result<Vec<WorkspacePackage>, DistError> {
+    let members = config::workspace_members(config);
+    if members.is_empty() {
+        return Err(DistError::EmptyWorkspace);
+    }
+    let mut packages = Vec::with_capacity(members.len());
+    let mut names = HashSet::new();
+    let mut short_names = HashSet::new();
+    for member in members {
+        let Some(member_path) = clean_relative_path(&member) else {
+            return Err(DistError::WorkspaceIdentity {
+                path: project_root.join("project.json"),
+                message: format!("unsafe workspace member path {member:?}"),
+            });
+        };
+        let source = project_root.join(member_path);
+        let config = config::read_package_config(&source.join("deno.json"))?;
+        let short_name = config::short_name(&config.name).to_string();
+        if !names.insert(config.name.clone()) {
+            return Err(DistError::WorkspaceIdentity {
+                path: source.join("deno.json"),
+                message: format!("duplicate package identity {:?}", config.name),
+            });
+        }
+        if clean_relative_path(&short_name).is_none() || short_name.contains('/') {
+            return Err(DistError::WorkspaceIdentity {
+                path: source.join("deno.json"),
+                message: format!("unsafe package output name {short_name:?}"),
+            });
+        }
+        if !short_names.insert(short_name.clone()) {
+            return Err(DistError::WorkspaceIdentity {
+                path: source.join("deno.json"),
+                message: format!("duplicate package output name {short_name:?}"),
+            });
+        }
+        packages.push(WorkspacePackage {
+            member,
+            source,
+            config,
+            short_name,
+        });
+    }
+    Ok(packages)
+}
+
+fn staged_jsr_imports(
+    imports: &IndexMap<String, String>,
+    packages: &[WorkspacePackage],
+) -> Result<IndexMap<String, String>, DistError> {
+    let mut staged = IndexMap::new();
+    for (alias, value) in imports {
+        if value.starts_with("jsr:") || value.starts_with("npm:") {
+            staged.insert(alias.clone(), value.clone());
+            continue;
+        }
+        let normalized_value = value.trim_end_matches('/');
+        let Some(value_path) = clean_relative_path(normalized_value) else {
+            // Non-workspace aliases are not copied into a publishable import
+            // map. If emitted runtime code uses one, the real JSR validation
+            // reports it at the resolution boundary.
+            continue;
+        };
+        let path_text = value_path.to_string_lossy();
+        let package = packages.iter().find(|package| {
+            let member = package.member.trim_end_matches('/');
+            let build = format!("target/lykn/build/{}", package.short_name);
+            path_text.trim_end_matches('/') == member || path_text.trim_end_matches('/') == build
+        });
+        let Some(package) = package else {
+            continue;
+        };
+        if package.config.lykn.kind == PackageKind::MacroModule {
+            continue;
+        }
+        let package_exports = package_exports(&package.source, &package.config)?;
+        for (public_key, target) in package_exports {
+            let specifier_key = if alias.ends_with('/') {
+                format!(
+                    "@lykn/{}/{}",
+                    alias.trim_end_matches('/'),
+                    target.output.display()
+                )
+            } else if public_key == "." {
+                format!("@lykn/{alias}")
+            } else {
+                continue;
+            };
+            let public_suffix = if public_key == "." {
+                String::new()
+            } else {
+                format!("/{}", public_key.trim_start_matches("./"))
+            };
+            staged.insert(
+                specifier_key,
+                format!(
+                    "jsr:{}@{}{}",
+                    package.config.name, package.config.version, public_suffix
+                ),
+            );
+        }
+    }
+    Ok(staged)
+}
+
+fn live_js_outputs(
+    package_root: &Path,
+    pkg: &PackageConfig,
+    assets: &[PathBuf],
+) -> Result<HashSet<PathBuf>, DistError> {
+    let mut outputs = HashSet::new();
+    for path in package_files(package_root, |path| {
+        path.extension()
+            .and_then(|extension| extension.to_str())
+            .is_some_and(|extension| matches!(extension, "js" | "lykn" | "lyk"))
+    })? {
+        if !fs::metadata(&path).is_ok_and(|metadata| metadata.is_file()) {
+            continue;
+        }
+        let relative = path.strip_prefix(package_root).unwrap_or(&path);
+        let mut output = relative.to_path_buf();
+        output.set_extension("js");
+        if !outputs.insert(output.clone()) {
+            return Err(plugin_error(
+                pkg,
+                &path,
+                format!("multiple live source files produce {}", output.display()),
+            ));
+        }
+    }
+    for asset in assets {
+        if outputs.contains(asset)
+            || matches!(
+                asset.to_str(),
+                Some(
+                    "lykn-plugin.json"
+                        | "deno.json"
+                        | "package.json"
+                        | "project.json"
+                        | ".build-stamp"
+                        | "README.md"
+                        | "LICENSE"
+                )
+            )
+        {
+            return Err(plugin_error(
+                pkg,
+                &package_root.join(asset),
+                "plugin asset collides with generated package output",
+            ));
+        }
+    }
+    Ok(outputs)
+}
+
+fn normalized_plugin_exports(exports: &BTreeMap<String, ExportTarget>) -> serde_json::Value {
+    serde_json::Value::Object(
+        exports
+            .iter()
+            .map(|(key, target)| {
+                (
+                    key.clone(),
+                    serde_json::Value::String(format!("./{}", target.output.to_string_lossy())),
+                )
+            })
+            .collect(),
+    )
+}
+
+fn write_plugin_descriptor(
+    dist_dir: &Path,
+    pkg: &PackageConfig,
+    plugin: &PluginMetadata,
+    exports: &BTreeMap<String, ExportTarget>,
+) -> Result<(), DistError> {
+    let entrypoints: BTreeMap<String, String> = plugin
+        .entrypoints
+        .iter()
+        .filter_map(|key| {
+            exports.get(key).map(|target| {
+                (
+                    key.clone(),
+                    format!("./{}", target.output.to_string_lossy()),
+                )
+            })
+        })
+        .collect();
+    let descriptor = serde_json::json!({
+        "version": plugin.version,
+        "package": pkg.name,
+        "packageVersion": pkg.version,
+        "entrypoints": entrypoints,
+        "assets": plugin.assets,
+    });
+    let content = serde_json::to_string_pretty(&descriptor)?;
+    write_text(&dist_dir.join("lykn-plugin.json"), &format!("{content}\n"))
+}
+
+fn verify_plugin_outputs(
+    root: &Path,
+    pkg: &PackageConfig,
+    exports: &BTreeMap<String, ExportTarget>,
+    assets: &[PathBuf],
+) -> Result<(), DistError> {
+    for target in exports.values() {
+        let output = root.join(&target.output);
+        if !fs::metadata(&output).is_ok_and(|metadata| metadata.is_file()) {
+            return Err(plugin_error(
+                pkg,
+                &target.source,
+                format!(
+                    "compiled export output {} was not produced",
+                    output.display()
+                ),
+            ));
+        }
+    }
+    for relative in assets {
+        let output = root.join(relative);
+        if !fs::metadata(&output).is_ok_and(|metadata| metadata.is_file()) {
+            return Err(plugin_error(
+                pkg,
+                &output,
+                format!("staged asset {} is missing", output.display()),
+            ));
+        }
+    }
+    Ok(())
 }
 
 // ---------------------------------------------------------------------------
@@ -110,21 +724,59 @@ fn stage_runtime(
     pkg_dir: &str,
     pkg_config: &config::PackageConfig,
     project_imports: &IndexMap<String, String>,
+    staged_imports: Option<&IndexMap<String, String>>,
 ) -> Result<(), DistError> {
     let sname = config::short_name(&pkg_config.name);
     let dist_dir = project_root.join("target/lykn/dist").join(sname);
     let build_dir = project_root.join("target/lykn/build").join(sname);
     let pkg_path = project_root.join(pkg_dir);
+    let plugin_payload = validate_plugin(&pkg_path, pkg_config)?;
+    let live_outputs = plugin_payload
+        .as_ref()
+        .map(|(_, assets)| live_js_outputs(&pkg_path, pkg_config, assets))
+        .transpose()?;
 
     let emit_dts = pkg_config.lykn.emit_dts.unwrap_or(true);
     compile_lykn_sources(&pkg_path, &build_dir, emit_dts)?;
     copy_js_to_build(&pkg_path, &build_dir)?;
+    if let Some((_, assets)) = &plugin_payload {
+        copy_plugin_assets(&pkg_path, &build_dir, pkg_config, assets)?;
+    }
+    if let Some((exports, assets)) = &plugin_payload {
+        verify_plugin_outputs(&build_dir, pkg_config, exports, assets)?;
+    }
     prepare_dist_dir(&dist_dir)?;
-    copy_js_files(&build_dir, &dist_dir, project_imports)?;
+    copy_js_files(
+        &build_dir,
+        &dist_dir,
+        project_imports,
+        live_outputs.as_ref(),
+    )?;
+    if let Some((_, assets)) = &plugin_payload {
+        copy_plugin_assets(&pkg_path, &dist_dir, pkg_config, assets)?;
+    }
+    if let Some((exports, assets)) = &plugin_payload {
+        verify_plugin_outputs(&dist_dir, pkg_config, exports, assets)?;
+    }
     generate_dts_stubs(&dist_dir)?;
     copy_root_files(project_root, &dist_dir);
-    write_deno_json(&dist_dir, pkg_config, None)?;
+    let normalized_exports = plugin_payload
+        .as_ref()
+        .map(|(exports, _)| normalized_plugin_exports(exports));
+    let plugin_meta = pkg_config.lykn.plugin.as_ref().map(|_| &pkg_config.lykn);
+    write_deno_json(
+        &dist_dir,
+        pkg_config,
+        plugin_meta,
+        normalized_exports.as_ref(),
+        staged_imports,
+    )?;
     write_package_json(&dist_dir, pkg_config)?;
+    if let (Some(plugin), Some((exports, _))) =
+        (pkg_config.lykn.plugin.as_ref(), plugin_payload.as_ref())
+    {
+        write_plugin_descriptor(&dist_dir, pkg_config, plugin, exports)?;
+    }
     write_build_stamp(&dist_dir)?;
 
     Ok(())
@@ -155,7 +807,7 @@ fn stage_macro_module(
     generate_dts_stubs(&dist_dir)?;
 
     copy_root_files(project_root, &dist_dir);
-    write_deno_json(&dist_dir, pkg_config, Some(&pkg_config.lykn))?;
+    write_deno_json(&dist_dir, pkg_config, Some(&pkg_config.lykn), None, None)?;
     write_package_json(&dist_dir, pkg_config)?;
     write_build_stamp(&dist_dir)?;
 
@@ -168,8 +820,15 @@ fn stage_tooling(
     pkg_dir: &str,
     pkg_config: &config::PackageConfig,
     project_imports: &IndexMap<String, String>,
+    staged_imports: Option<&IndexMap<String, String>>,
 ) -> Result<(), DistError> {
-    stage_runtime(project_root, pkg_dir, pkg_config, project_imports)
+    stage_runtime(
+        project_root,
+        pkg_dir,
+        pkg_config,
+        project_imports,
+        staged_imports,
+    )
 }
 
 // ---------------------------------------------------------------------------
@@ -325,9 +984,13 @@ fn copy_js_files(
     src: &Path,
     dst: &Path,
     project_imports: &IndexMap<String, String>,
+    live_outputs: Option<&HashSet<PathBuf>>,
 ) -> Result<(), DistError> {
     for path in package_files(src, |p| p.extension().is_some_and(|e| e == "js"))? {
         let relative = path.strip_prefix(src).unwrap_or(&path);
+        if live_outputs.is_some_and(|outputs| !outputs.contains(relative)) {
+            continue;
+        }
         let content = fs::read_to_string(&path).map_err(|e| DistError::Io {
             path: path.clone(),
             source: e,
@@ -494,6 +1157,8 @@ fn write_deno_json(
     dist_dir: &Path,
     pkg_config: &config::PackageConfig,
     lykn_meta: Option<&config::LyknMetadata>,
+    exports_override: Option<&serde_json::Value>,
+    imports: Option<&IndexMap<String, String>>,
 ) -> Result<(), DistError> {
     let mut map = serde_json::Map::new();
     map.insert(
@@ -509,10 +1174,16 @@ fn write_deno_json(
         lykn_meta.is_some_and(|m| matches!(m.kind, config::PackageKind::MacroModule));
     let exports = if is_macro_module {
         serde_json::Value::String("./mod.js".to_string())
+    } else if let Some(exports) = exports_override {
+        exports.clone()
     } else {
         pkg_config.exports.clone()
     };
     map.insert("exports".to_string(), exports);
+
+    if let Some(imports) = imports {
+        map.insert("imports".to_string(), serde_json::to_value(imports)?);
+    }
 
     if let Some(meta) = lykn_meta {
         map.insert("lykn".to_string(), serde_json::to_value(meta)?);
@@ -599,30 +1270,34 @@ fn write_dist_project_json(project_root: &Path, short_names: &[String]) -> Resul
 /// step that makes `lykn test` and `lykn run` work after a fresh clone.
 pub fn build_project(project_root: &Path) -> Result<Vec<BuiltPackage>, DistError> {
     let project_config = config::read_project_config(&project_root.join("project.json"))?;
-    let members = config::workspace_members(&project_config);
-
-    if members.is_empty() {
-        return Err(DistError::EmptyWorkspace);
-    }
+    let packages = workspace_packages(project_root, &project_config)?;
 
     let mut built = Vec::new();
 
-    for member in &members {
-        let pkg_path = project_root.join(member);
-        let deno_json_path = pkg_path.join("deno.json");
-        let pkg_config = config::read_package_config(&deno_json_path)?;
-        let sname = config::short_name(&pkg_config.name).to_string();
-        let build_dir = project_root.join("target/lykn/build").join(&sname);
+    for package in packages {
+        let plugin_payload = validate_plugin(&package.source, &package.config)?;
+        if let Some((_, assets)) = &plugin_payload {
+            live_js_outputs(&package.source, &package.config, assets)?;
+        }
+        let build_dir = project_root
+            .join("target/lykn/build")
+            .join(&package.short_name);
 
-        let emit_dts = pkg_config.lykn.emit_dts.unwrap_or(true);
-        compile_lykn_sources(&pkg_path, &build_dir, emit_dts)?;
-        copy_js_to_build(&pkg_path, &build_dir)?;
+        let emit_dts = package.config.lykn.emit_dts.unwrap_or(true);
+        compile_lykn_sources(&package.source, &build_dir, emit_dts)?;
+        copy_js_to_build(&package.source, &build_dir)?;
+        if let Some((_, assets)) = &plugin_payload {
+            copy_plugin_assets(&package.source, &build_dir, &package.config, assets)?;
+            if let Some((exports, assets)) = &plugin_payload {
+                verify_plugin_outputs(&build_dir, &package.config, exports, assets)?;
+            }
+        }
 
         built.push(BuiltPackage {
-            name: pkg_config.name.clone(),
-            short_name: sname,
-            version: pkg_config.version.clone(),
-            kind: pkg_config.lykn.kind,
+            name: package.config.name.clone(),
+            short_name: package.short_name,
+            version: package.config.version.clone(),
+            kind: package.config.lykn.kind,
         });
     }
 
@@ -637,10 +1312,17 @@ pub fn build_project(project_root: &Path) -> Result<Vec<BuiltPackage>, DistError
 /// Returns a list of successfully staged packages.
 pub fn build_dist(project_root: &Path) -> Result<Vec<BuiltPackage>, DistError> {
     let project_config = config::read_project_config(&project_root.join("project.json"))?;
-    let members = config::workspace_members(&project_config);
-
-    if members.is_empty() {
-        return Err(DistError::EmptyWorkspace);
+    let packages = workspace_packages(project_root, &project_config)?;
+    let staged_imports = if packages
+        .iter()
+        .any(|package| package.config.lykn.plugin.is_some())
+    {
+        Some(staged_jsr_imports(&project_config.imports, &packages)?)
+    } else {
+        None
+    };
+    for package in &packages {
+        validate_plugin(&package.source, &package.config)?;
     }
 
     let dist_root = project_root.join("target/lykn/dist");
@@ -653,20 +1335,31 @@ pub fn build_dist(project_root: &Path) -> Result<Vec<BuiltPackage>, DistError> {
     let mut built = Vec::new();
     let mut short_names = Vec::new();
 
-    for member in &members {
-        let deno_json_path = project_root.join(member).join("deno.json");
-        let pkg_config = config::read_package_config(&deno_json_path)?;
-        let sname = config::short_name(&pkg_config.name).to_string();
+    for package in &packages {
+        let pkg_config = &package.config;
+        let sname = package.short_name.clone();
 
         match pkg_config.lykn.kind {
             PackageKind::Runtime => {
-                stage_runtime(project_root, member, &pkg_config, &project_config.imports)?;
+                stage_runtime(
+                    project_root,
+                    &package.member,
+                    pkg_config,
+                    &project_config.imports,
+                    staged_imports.as_ref(),
+                )?;
             }
             PackageKind::MacroModule => {
-                stage_macro_module(project_root, member, &pkg_config)?;
+                stage_macro_module(project_root, &package.member, pkg_config)?;
             }
             PackageKind::Tooling => {
-                stage_tooling(project_root, member, &pkg_config, &project_config.imports)?;
+                stage_tooling(
+                    project_root,
+                    &package.member,
+                    pkg_config,
+                    &project_config.imports,
+                    staged_imports.as_ref(),
+                )?;
             }
         }
 

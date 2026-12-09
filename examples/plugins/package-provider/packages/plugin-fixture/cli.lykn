@@ -1,0 +1,8 @@
+(import "./helper.js" (render-greeting))
+(import "path-util" (basename))
+
+(bind asset-url (new URL "./templates/greeting.txt" import:meta:url))
+(bind raw-prefix (await (Deno:readTextFile asset-url)))
+(bind prefix (raw-prefix:trim))
+(bind name (basename (?? (get Deno:args 0) "/world")))
+(console:log (render-greeting prefix name))
