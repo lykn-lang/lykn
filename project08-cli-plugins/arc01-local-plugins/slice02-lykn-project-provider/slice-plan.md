@@ -1,9 +1,9 @@
 # Slice02 — invoke an independently owned local Lykn project
 
-Status: draft, not issued. S01 correction/independent acceptance is pending.
+Status: issued for implementation, 2026-12-08. S01 is independently accepted.
 Parent: [Arc01](../arc-plan.md). Acceptance: [ledger](ledger.md).
-Draft assignment: [cc-prompt.md](cc-prompt.md). This open set is near-term
-preparation, not permission for CC to leave its current S01 assignment.
+Current assignment: [cc-prompt.md](cc-prompt.md), initial S02 implementation.
+The earlier unissued draft has been amended before first dispatch.
 
 ## Outcome, source and authority
 
@@ -18,14 +18,15 @@ This details the adopted Arc01 local-provider direction under Duncan's
 2026-12-08 whole-arc Autonomous Mode. CDC /root/cdc_arc01 requested OpenAI
 gpt-6.1-sol/high; CC requested gpt-6-luna/high, no fallback. Dedicated source
 branch codex/cli-plugins-local uses .worktrees/0.6.x; lineage release82 remains
-unchanged. Draft source inspection: S01 candidate 2d8de1b3 plus its pending
-iteration01; dispatch requires recording/reviewing the exact accepted S01
-commit. Planning remains .worktrees/planning on planning.
+unchanged. Exact source baseline is accepted S01 commit
+3d3a9febf46183f832befccb15eb12db610a0407; branch/status and actual private
+module/parser delta were rechecked before issue. Planning remains
+.worktrees/planning on planning.
 
-CDC currently owns planning only; CC still owns S01 source/validation. Its
-uncommitted execution-notes append is protected. At S02 issue, explicitly hand
-source and allowed slice evidence ownership to CC; at return, hand both back
-to CDC. Slice acceptance uses cdc-verification.md and a CDC retrospective.
+CDC completed S01 review/closure and now hands task source/index plus allowed
+S02 planning evidence mutation to CC /root/cdc_arc01/cc_arc01. CDC suspends
+planning writes until explicit serial handback. At return, hand both back to
+CDC. Slice acceptance uses cdc-verification.md and a CDC retrospective.
 No later arc, merge, push, publication, remote CI or source propagation.
 
 In scope: additive lykn-project provider kind, exact export selection, owning
@@ -35,7 +36,7 @@ activation/overrides from Arc02, scaffold/create, compiler/resolver changes,
 selective compilation, REPL, custom signal supervision, new dependencies or
 public Rust SDK. Ordinary whole-provider-workspace builds are intentional.
 
-## Binding adapter schema for issue
+## Binding adapter schema
 
 Within the existing v1 commands array, add this provider shape:
 
@@ -56,6 +57,10 @@ Within the existing v1 commands array, add this provider shape:
 project is an explicit absolute path or consumer-root-relative directory. It
 must contain its own project.json exactly; do not walk upward into a different
 project when it is missing. package is an exact workspace package identity.
+This increment requires a separate provider project: reject a canonical provider
+root equal to the consumer root before building. A same-workspace convenience
+route is not implemented here; re-enter when its explicit build-selection
+contract is agreed. No future selective compiler API is assumed.
 entrypoint is a public export key, `.` or `./...`; a string exports field only
 supplies `.`. Object exports select an exact string value. No guessed mod.js,
 private file-path fallback, wildcard, conditional/array export or registry route.
@@ -179,6 +184,8 @@ Required discriminating controls:
   reports consumer root/original cwd/actual host/exact tail. Assert own helper
   marker, not consumer poison. Root help/list with missing/broken provider paths
   remain static and do not create provider target output.
+- A same-root registration fails with a named configuration2 before consumer
+  build/output effects; independent preparation requires the separate project.
 - Edit provider helper; next invocation reports changed marker. Then make its
   source invalid: invocation fails with named preparation error and never
   prints the prior program marker. Core build of the real consumer must fail
@@ -213,6 +220,14 @@ task branch only. No release is implied.
 ## Assignment history / readiness
 
 Draft prepared during S01 correction's source-only validation interval after
-explicit planning ownership handback. S01 acceptance/actual candidate identity,
-final source recheck and prompt readiness review remain mandatory before issue.
-No CC assignment has been issued for S02.
+explicit planning handback. Before issue CDC rechecked the accepted S01 module,
+actual RunRuntime/config/build helpers and pinned Clap wrapper API against the
+concrete recipe and nine row oracles. The source/.js export forms are both
+intentional; provider build failure never selects stale output. No material
+architecture/scope/acceptance question remains for this local increment. The
+later lifecycle/platform gate remains S03, and later package transactions remain
+Arc02. No source prototype or S02 success is claimed by this readiness record.
+
+| Date | Assignment | Predecessor | Reason | State |
+|---|---|---|---|---|
+| 2026-12-08 | cc-prompt.md | none | Add owning local Lykn-project preparation/runtime adapter after accepted S01 | Issued; initial implementation, corrections0/5 |

@@ -158,6 +158,13 @@ not an OS sandbox; Deno flags do not constrain a native compiler callback.
 
 ## Local Lykn provider direction — Arc01 Slice02
 
+Preparation update, 2026-12-08: the [S02 plan](../arc01-local-plugins/slice02-lykn-project-provider/slice-plan.md)
+now resolves the full local schema, owning config/lock/overlay, explicit runtime
+flags, export selection and failure/status oracles under the adopted direction.
+It is issued against independently accepted S01 at3d3a9feb. The earlier “detail
+when prepared” wording below is historical direction, not an unresolved choice
+left to CC. Assignment is not implementation acceptance.
+
 Use a distinct `lykn-project` adapter bound to an explicit provider project,
 package identity and exported program entrypoint. Detail its full schema when
 Slice02 is prepared; Slice01 rejects this kind rather than pretending support.

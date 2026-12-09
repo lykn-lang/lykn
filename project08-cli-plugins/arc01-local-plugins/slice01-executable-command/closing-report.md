@@ -175,3 +175,19 @@ Every ledger row remains `open` pending CDC's independent reproduction and
 decision. No `cdc-verification.md` edit or self-acceptance was made. Mutation
 ownership of the assigned S01 source and planning return paths is explicitly
 returned to CDC. The S02 draft remains unissued and untouched.
+
+## CDC final closure — 2026-12-08
+
+CDC independently accepted all nine rows at source3d3a9feb after one correction.
+See [CDC verification](cdc-verification.md) for the exact candidate, independent
+203/4/16 focused tests, full make check (JS/Lykn1578 with67 steps; docs482),
+committed citations64/601 and actual diagnostic/documentation controls.
+The [CDC retrospective](cdc-retrospective.md) is complete. Initial doer
+attestations and failed-candidate review remain historical evidence above.
+
+Bubble-up: the executable increment assigned by Arc01 is delivered on the
+dedicated task branch, unmerged/unpushed. No structural arc change is needed;
+the reviewed fixes enforce the original contract. Source-provider preparation
+and supported foreground lifecycle remain explicitly owned by S02/S03, with no
+silent drop or claim of package/scaffold/book/platform completion. Update arc
+status and issue the prepared S02 after its exact preflight amendment.

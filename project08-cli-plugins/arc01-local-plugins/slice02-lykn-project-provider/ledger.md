@@ -1,7 +1,7 @@
 # Slice02 ledger — local Lykn project provider
 
-Draft; all nine rows open. Plan: [slice-plan.md](slice-plan.md). Dispatch is
-held for accepted S01 and exact source/preflight identity. Doer evidence is
+Issued; all nine rows open. Plan: [slice-plan.md](slice-plan.md). Source is
+accepted S01 at3d3a9feb on the dedicated task branch. Doer evidence is
 attested; CDC independent reproduction is required for done.
 
 | ID | Criterion | Verify | Significance | Origin | Status | Evidence | Notes |

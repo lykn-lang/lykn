@@ -1,7 +1,7 @@
 ---
 project: project08-cli-plugins
 status: active
-version: "1.1"
+version: "1.2"
 planned-release: null
 implementation-source: release/0.6.x
 depends-on: []
@@ -35,7 +35,7 @@ publication, remote CI or source propagation is authorized.
 | Role / actual context | Requested configuration | Scope / ownership |
 |---|---|---|
 | CDC `/root/cdc_arc01` | OpenAI `gpt-6.1-sol`, high | Planning, design and independent slice review; sole planning mutation owner except explicit serial handoffs |
-| CC, assigned after preflight | OpenAI `gpt-6-luna`, high | Arc01 implementation and doer evidence; sole task-source mutation owner |
+| CC `/root/cdc_arc01/cc_arc01` | OpenAI `gpt-6-luna`, high | Arc01 implementation and doer evidence; sole task-source mutation owner during assignments |
 | Fresh composition reviewer, assigned at arc close | OpenAI `gpt-6.1-sol`, high | Independent no-edit arc composition check because CDC assembles closure |
 
 These are requested configurations, not an assertion about unreported backend
@@ -55,8 +55,9 @@ Two-Contributor arrangements apply. CC returns attested evidence; CDC inspects
 actual diffs and reproduces substantive slice claims in cdc-verification.md.
 A fresh approved context checks arc composition. Required make check, focused
 tests, committed-HEAD citations, all ledger rows and existing Operator gates
-remain binding. Existing research is not renewed. Next action is S01 dispatch
-after amending its unissued prompt with this concrete authority/source home.
+remain binding. Existing research is not renewed. S01 is independently accepted
+at3d3a9feb with nine done rows and completed retrospective; next action is the
+issued S02 local-source-provider assignment. S03/later arcs remain unstarted.
 
 Duncan requested research into CLI extensibility on 2026-12-08, naming rebar3
 as an inspiration. He then explicitly approved `project08-cli-plugins/` and
@@ -166,7 +167,7 @@ candidate is specified separately in the contract.
 
 | Arc | Delivered capability | Inputs and boundary | Planning state |
 |---|---|---|---|
-| [Arc01 — local plugins](arc01-local-plugins/arc-plan.md) | Explicit registration, static catalogue, executable and Lykn-project providers, local lifecycle and public guidance | Existing 0.6.x facilities; no consumer build dependency for independent tools | Arc open set and first slice prepared |
+| [Arc01 — local plugins](arc01-local-plugins/arc-plan.md) | Explicit registration, static catalogue, executable and Lykn-project providers, local lifecycle and public guidance | Existing 0.6.x facilities; no consumer build dependency for independent tools | Active: S01 accepted; S02 issued; S03 unstarted |
 | `arc02-packaged-plugin-dependencies` | Pinned consumer tool dependencies, metadata/exports/assets, graph/lock preparation and reversible local overrides | Accepted local contract; bounded staging issues; actual registry-consumer witness | Roadmap only |
 | `arc03-plugin-create-reference` | Bundled Lykn scaffolder/reference, ordinary generated plugin and separate consumer, bounded child invocation test | Accepted local/package contracts; resolve bootstrap and template distribution before assignment | Roadmap only |
 | `arc04-bitwig-plugin-adoption` | A useful Bitwig tool consumes the public extension contract | Accepted host contract plus an agreed Bitwig operation and available owning-project substrate | Roadmap only; no invented host readiness |
@@ -268,6 +269,11 @@ implementer has been dispatched and no source files changed. Implementation,
 independent review, composition and human acceptance remain future work.
 
 ## Version history
+
+- **v1.2 — 2026-12-08:** Arc01/S01 delivered the executable increment after
+  one correction, with nine independently reproduced rows and retrospective;
+  S02's exact local adapter is issued. Retained higher-scale composition and
+  all later-arc/Operator gates; no roadmap change or external action.
 
 - **v1.1 — 2026-12-08:** Applied Duncan's whole-Arc01 Autonomous Mode and
   explicit role/model/settings; recorded dedicated task branch, exclusive

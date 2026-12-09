@@ -1,9 +1,10 @@
-# Draft CC assignment — Project08 / Arc01 / Slice02
+# CC assignment — Project08 / Arc01 / Slice02
 
-**Not issued.** Do not execute until S01 is independently accepted, CDC records
-the exact source candidate here, and matching slice-plan assignment history
-marks this prompt issued. Current CC work remains S01 iteration01. This draft
-is near-term planning under the whole-Arc01 request, not a new active handoff.
+Issued 2026-12-08 after independent S01 acceptance. Execute this initial S02
+assignment and return to CDC /root/cdc_arc01. Matching slice-plan history marks
+it current; initial corrections used0/5. Preserve this prompt after issue;
+later changes require a numbered follow-up. No S03 advancement is authorized
+until S02 independent acceptance.
 
 ## Outcome, authority and source
 
@@ -15,7 +16,8 @@ cwd/context. Source edits and preparation failure cannot run stale output.
 Operator-authorized Autonomous Mode, endpoint Arc01. Requested CC OpenAI
 gpt-6-luna/high; CDC /root/cdc_arc01 OpenAI gpt-6.1-sol/high; no fallback.
 Source: /Users/oubiwann/lab/lykn/lang/.worktrees/0.6.x on dedicated
-codex/cli-plugins-local. **Dispatch source revision pending accepted S01.**
+codex/cli-plugins-local at accepted S01 revision
+3d3a9febf46183f832befccb15eb12db610a0407, clean before dispatch.
 Planning: /Users/oubiwann/lab/lykn/lang/.worktrees/planning on planning.
 Revalidate exact source/assignment/status and protected changes before writes.
 No merge/push/publication/release/remote CI/propagation or later-arc work.
@@ -75,6 +77,8 @@ observable schema, trust, ownership, failure and argv policies are binding.
 3. Validate context before preparation. Resolve exact provider project.json,
    unique package/public export and safe built target; source exports .lykn/.lyk
    map to .js, explicit .js works too. No mod/file fallback or registry route.
+   Reject canonical provider root equal to consumer root before building; this
+   separate-project increment does not implement same-workspace convenience.
 4. Self-spawn actual current_exe build in provider cwd; wait/check it. On failure
    report command/stage and never run stale output. Do not call cwd-sensitive
    builder/config routines from consumer cwd or add selective compiler APIs.

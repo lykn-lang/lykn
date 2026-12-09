@@ -1,14 +1,18 @@
 # Slice01 — invoke an explicitly registered executable command
 
-Status: correction iteration01 implemented and returned to CDC for independent
-review, 2026-12-08. Corrected source candidate: `3d3a9feb`.
+Status: closed and independently accepted, 2026-12-08, source `3d3a9feb`.
 Parent: [Arc01](../arc-plan.md), [project](../../project-plan.md).
 Current assignment: [cc-prompt-iteration01.md](cc-prompt-iteration01.md), first
 correction following failed CDC review of source 2d8de1b3. Initial prompt remains
-preserved. All nine rows remain open pending corrected independent verification.
+preserved. All nine rows are done after corrected independent verification.
 Acceptance: [ledger](ledger.md). Contract:
 [plugin-contract.md](../../artifacts/plugin-contract.md), the authority for
 schema, ownership, context and failure semantics.
+
+Final gate: CDC203/4/16 focused tests, full make check (JS/Lykn1578 with67
+steps; docs482), committed citations64/601. See cdc-verification.md and
+cdc-retrospective.md for evidence and learning. One correction of five used.
+Source stays on the dedicated task branch; no release/merge/push occurred.
 
 ## User outcome and scope
 
@@ -230,7 +234,7 @@ slice. The explicit whole-arc request now authorizes direct routine dispatch.
 | Date | Assignment | Predecessor | Reason | State |
 |---|---|---|---|---|
 | 2026-12-08 | `cc-prompt.md` | none | First usable executable-command increment; amended before first issue for explicit Autonomous Mode | Returned at source 2d8de1b3 / planning 09d13f6a; CDC review failed F01–F04; initial evidence retained |
-| 2026-12-08 | `cc-prompt-iteration01.md` | `cc-prompt.md` | Repair actual core-only parsing, selected-invalid diagnostics/order, discriminating process controls and Unix test gating | Returned corrected candidate `3d3a9feb`; first correction of five; independent CDC reproduction pending |
+| 2026-12-08 | `cc-prompt-iteration01.md` | `cc-prompt.md` | Repair actual core-only parsing, selected-invalid diagnostics/order, discriminating process controls and Unix test gating | Accepted at3d3a9feb after independent203/4/16 and full gate; first correction of five |
 
 Correction author readiness: CDC inspected the actual candidate and pinned Clap
 builder interaction, independently reproduced focused 200/4/16 passes plus two
