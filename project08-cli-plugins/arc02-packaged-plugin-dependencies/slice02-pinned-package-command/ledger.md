@@ -17,6 +17,9 @@ create another product iteration or rewrite the issued prompt.
 reproduced package-files-root symlink rejection within the same correction1/5;
 original/canonical issued prompt bytes stay unchanged. CDC also reproduced the
 already-listed nested cwd and missing-generation side effect on the e8 binary.
+[Written followup02](cc-prompt-iteration01-followup02.md) clarifies optional
+verified published deno.json/import metadata within R5 and the same1/5 count;
+no ambient config or undeclared mandatory provider file.
 
 | ID | Criterion | Verify | Significance | Origin | Status | Evidence | Notes |
 | --- | --- | --- | --- | --- | --- | --- | --- |
