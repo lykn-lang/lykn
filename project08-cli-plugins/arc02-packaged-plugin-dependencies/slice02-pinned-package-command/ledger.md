@@ -11,6 +11,10 @@ bounded source review confirms the defects; all acceptance rows remain open.
 [Explicit tooling-policy addendum](cc-prompt-iteration02-followup01.md) repairs
 the prompt restatement omission without rewriting issued bytes or resetting
 count2/5. AGENTS governed throughout; no Python use is alleged or authorized.
+CC explicitly acknowledged the addendum and attested no Python execution.
+[CDC correction01 controls](artifacts/evidence/correction01-review/receipt.md)
+independently reproduce repaired launch/cache cases, while bounded fresh source
+review keeps correction02 and all acceptance rows open.
 
 Prior correction1/5: [iteration01](cc-prompt-iteration01.md) returns the first candidate
 60716647 plus visibility repaire8e3ab07 for native launch, fresh-alias transaction,

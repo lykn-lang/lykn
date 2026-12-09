@@ -1,0 +1,4 @@
+cwd=/private/tmp/lykn-arc02-cdc-review.oGQb4Z/consumer
+lykn=/private/tmp/lykn-arc02-cdc-review.oGQb4Z/lykn-d4
+context={"version":1,"command":"fixture-tool","projectRoot":"/private/tmp/lykn-arc02-cdc-review.oGQb4Z/consumer","invocationCwd":"/private/tmp/lykn-arc02-cdc-review.oGQb4Z/consumer/nested","lyknExecutable":"/private/tmp/lykn-arc02-cdc-review.oGQb4Z/lykn-d4"}
+args=["inspect","","two words","λ","--frozen=false"]
