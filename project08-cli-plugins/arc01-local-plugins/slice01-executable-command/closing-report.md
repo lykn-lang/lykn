@@ -126,3 +126,52 @@ for independent review. Slice01 is proposed-done only. CDC may inspect the
 candidate and issue a preserved numbered correction within the five-pass limit.
 I will not advance Slice02 or otherwise modify source/planning until CDC's next
 assignment.
+
+## Correction iteration01 return — 2026-12-08
+
+This addendum preserves the initial candidate report above. The corrected
+candidate is `3d3a9febf46183f832befccb15eb12db610a0407` on
+`codex/cli-plugins-local`; its four changed source paths and iteration-specific
+evidence are listed in [execution notes](artifacts/execution-notes.md). The
+source worktree is clean. The scoped planning return is being committed
+separately on `planning`; its hash is given in the handback message. No S02
+implementation or acceptance was performed.
+
+F01 resets both Clap external-capture inputs and checks the built command
+state. `lykn test:unit` now exits 2 with Clap's `test` suggestion; ordinary
+`build --help` succeeds; escaped `-- build --help` is left to core-only Clap
+and does not spawn. A `compile` collision cannot retry invalid core arguments.
+F02 preserves valid command claims through entry rejection, emits indexed
+diagnostics in source order, disables all duplicates and keeps valid unrelated
+providers. The selected malformed `broken-entry` exits 2 with its validation
+diagnostic. F03 observes actual child cwd, proves the broken Lykn source is in
+a declared workspace member using core `build`, and checks no-project help/list
+from an ancestor chain with no `project.json`. F04 gates Unix-only test code
+with `cfg(unix)`.
+
+Final focused results: `cargo test --locked --offline -p lykn-cli --bin lykn`
+203 passed; `--test plugins_executable` 4 passed; `--test run_permissions`
+16 passed; all zero failures/ignored/filtered. The corrected canonical
+`make check` passed dependency/citation checks, release build, Clippy, format,
+Lykn syntax/source lint (188 files), Rust workspace, JS/Lykn suite and docs
+(482 passed, 0 failed). The first full-gate attempt found three Clippy
+`collapsible_if` warnings; all were fixed without suppression and the full
+gate reran successfully. `make check-cited-paths` after commit passed with 64
+documents / 601 historical citations. No Windows run is claimed.
+
+| Row | Correction 1 CC disposition |
+|---|---|
+| S01-01 | **Attested; open.** Bounded schema table includes absent config/namespace, container/array, version/kind, malformed entry/name/summary/program/args, and unknown fields. Ordered duplicate/invalid-claim table confirms valid unrelated retention. |
+| S01-02 | **Attested; open.** Built core-only parser state and real suggestion/status are asserted; ordinary help, escaped core name, invalid compile and `compile` collision controls pass without spawn. CDC must independently reproduce. |
+| S01-03 | **Attested; open.** Indexed diagnostic order, selected invalid entry isolation, positive sentinel, static help/list and valid unrelated provider controls pass. |
+| S01-04 | **Attested; open.** Real child reports exact `Deno.cwd()` root plus distinct nested invocation cwd and unchanged five-field context. |
+| S01-05 | **Attested; open.** Existing exit-17/missing executable/context checks pass; selected malformed claim reports indexed validation diagnostic with exit 2 before spawn. |
+| S01-06 | **Attested; open.** Invalid source belongs to a declared workspace package, and core `build` fails on its path while precompiled executable provider/help/list remain available. Generated output stays in fixture-owned `target/`. |
+| S01-07 | **Attested; open.** Initial public guidance remains within the delivered contract; docs pass inside the canonical gate. No documentation change was needed for the correction. |
+| S01-08 | **Attested; open.** Focused suites, corrected full gate, formatting/diff checks, and committed-HEAD citation gate passed. Prior Clippy and focused-test assertion failures are preserved in notes. Windows remains unrun. |
+| S01-09 | **Attested; open.** Initial and correction prompts, CDC's failed-candidate review, iteration intake, candidate identity, four-path diff, validations and nine-row walk remain reviewable; exact planning commit is in the handback. |
+
+Every ledger row remains `open` pending CDC's independent reproduction and
+decision. No `cdc-verification.md` edit or self-acceptance was made. Mutation
+ownership of the assigned S01 source and planning return paths is explicitly
+returned to CDC. The S02 draft remains unissued and untouched.

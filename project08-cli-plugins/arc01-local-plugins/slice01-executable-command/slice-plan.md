@@ -1,6 +1,7 @@
 # Slice01 — invoke an explicitly registered executable command
 
-Status: implemented and returned to CDC for independent review, 2026-12-08.
+Status: correction iteration01 implemented and returned to CDC for independent
+review, 2026-12-08. Corrected source candidate: `3d3a9feb`.
 Parent: [Arc01](../arc-plan.md), [project](../../project-plan.md).
 Current assignment: [cc-prompt-iteration01.md](cc-prompt-iteration01.md), first
 correction following failed CDC review of source 2d8de1b3. Initial prompt remains
@@ -229,7 +230,7 @@ slice. The explicit whole-arc request now authorizes direct routine dispatch.
 | Date | Assignment | Predecessor | Reason | State |
 |---|---|---|---|---|
 | 2026-12-08 | `cc-prompt.md` | none | First usable executable-command increment; amended before first issue for explicit Autonomous Mode | Returned at source 2d8de1b3 / planning 09d13f6a; CDC review failed F01–F04; initial evidence retained |
-| 2026-12-08 | `cc-prompt-iteration01.md` | `cc-prompt.md` | Repair actual core-only parsing, selected-invalid diagnostics/order, discriminating process controls and Unix test gating | Issued; first correction of five; CC owns source/allowed slice planning until handback |
+| 2026-12-08 | `cc-prompt-iteration01.md` | `cc-prompt.md` | Repair actual core-only parsing, selected-invalid diagnostics/order, discriminating process controls and Unix test gating | Returned corrected candidate `3d3a9feb`; first correction of five; independent CDC reproduction pending |
 
 Correction author readiness: CDC inspected the actual candidate and pinned Clap
 builder interaction, independently reproduced focused 200/4/16 passes plus two

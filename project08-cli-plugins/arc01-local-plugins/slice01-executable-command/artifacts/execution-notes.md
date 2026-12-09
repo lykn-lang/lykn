@@ -51,3 +51,124 @@ does not establish the unknown-command suggestion requirement. This finding
 was received from CDC and was not independently reproduced by CC; no source
 patch is made in this return. S01-02 remains open and awaits a preserved
 iteration01 assignment.
+
+## Correction iteration01 intake and contract readback
+
+Issued assignment: `cc-prompt-iteration01.md`, correction 1 of 5, at planning
+commit `bbe855b421b2360a54576b8bc544a0780893b2d9`. It retains the initial
+`cc-prompt.md` contract and reports predecessor source candidate
+`2d8de1b3d5560fb9c5d8bfcd9a9482d94c258b61` and planning return
+`09d13f6a707cbc2d510d9abf0a6c2aeff2a71a45`. The source home revalidated clean
+on `codex/cli-plugins-local` at the predecessor; planning is on `planning` at
+the issued assignment commit. The parent review `cdc-verification.md` was read
+in full: it independently reproduced focused counts 200/4/16 and reported
+F01 lost Clap suggestions, F02 selected-invalid diagnostics/order, F03 weak
+cwd/workspace/no-project controls, and F04 Unix-only test code without cfg.
+
+Loaded extents: this correction prompt, complete Slice01 plan and nine-row
+ledger, complete CDC review, project/arc authority and repository/project
+instructions; the initial prompt's source allowlist, Lykn-first, gate and
+return requirements; contract sections “Slice01 binding schema”, “Core
+ownership and failure isolation”, and “Invocation contract v1”; predecessor
+closing report and all existing execution notes. Reviewed source `main.rs`
+parse/dispatch/core-census path; `plugins.rs` discovery, parse-entry and tests;
+the complete executable integration harness and all three Lykn specimens.
+The changed public docs remain the README, CLI guide and repository skill; no
+doc behavior claim is being expanded in this correction.
+
+Routed skills used: collaboration-framework plus the engineering-methods
+Roles, Two-Contributor and Autonomous sections; work-verification correction
+evidence; testing discipline and validation gates; Rust CLI-10, EH-04, AP-02
+and AP-09; repository Lykn guidance and the relevant CLI source guide. Skills
+were resolved through the active catalog. No alternate helper language or
+Python execution is authorized.
+
+Pinned Clap mechanism was checked against builder 4.6.0 source: derive leaves
+`external_value_parser` set; `Command::_build` sets
+`AllowExternalSubcommands` whenever that parser remains `Some`; setting only
+`allow_external_subcommands(false)` is therefore not core-only. The supported
+reset is `external_subcommand_value_parser(None::<ValueParser>)` followed by
+`allow_external_subcommands(false)`. Core fallback must parse original argv,
+including any leading `--`, and let actual Clap core-only errors stand. The
+required unknown-name oracle is exit 2, a suggestion phrase plus `test`, and no
+custom escape diagnostic (F01; S01-02).
+
+Readback by finding and row: F02 preserves every valid command-name claim,
+even when its entry is malformed; all duplicate claimants are disabled, and
+entry diagnostics carry source indices in source order while valid unrelated
+entries survive (S01-01/03/05). F03 adds actual `Deno.cwd()` observation, makes
+the broken source an actual workspace member proven by a failing core build,
+and puts the no-project CLI check in an ancestor chain without `project.json`
+(S01-04/06). F04 gates the Unix import and non-UTF-8 context test under
+`cfg(unix)` without claiming a Windows run (S01-08). Existing schema oracles
+need bounded table coverage for missing project/namespace, malformed
+containers, version/kind, fields/args, and unknown fields; this is not a
+request for a reusable validator or broad mutation census (S01-01).
+
+## Correction iteration01 execution results
+
+Corrected source candidate: `3d3a9febf46183f832befccb15eb12db610a0407` on
+`codex/cli-plugins-local`, committed with the four allowed paths and contiguous
+coauthor trailers. The commit changes only `crates/lykn-cli/src/main.rs`,
+`crates/lykn-cli/src/plugins.rs`,
+`crates/lykn-cli/tests/plugins_executable.rs`, and the existing
+`crates/lykn-cli/tests/fixtures/plugins/executable-probe.lykn` specimen. No
+dependency, lockfile, compiler/config/stager or public-doc paths changed.
+
+F01: core fallback now resets Clap 4.6.0's external value parser using
+`None::<ValueParser>` as well as disabling external commands, builds the
+definition, and parses the untouched original argv. Its unit check confirms
+the built command reports no external parser and capture setting. The live
+`lykn test:unit` control exits 2 with Clap's “similar subcommand exists: test”
+suggestion and no custom escape diagnostic. Ordinary `build --help` succeeds;
+escaped `-- build --help` is rejected by core-only Clap with exit 2 and no
+provider side effect. A registered `compile` collision cannot consume invalid
+core compile arguments (S01-02).
+
+F02: discovery counts syntactically valid name claims before decoding, then
+validates each registration in array order. Invalid entries with valid claimed
+names are disabled; duplicate diagnostics identify every source index, and
+reserved-name diagnostics are indexed in place. The opposing lexical/index
+fixture asserts diagnostic indices `[0,1,2,3,4,4,5]`, duplicate disable-all,
+and valid unrelated retention. A bounded schema table covers absent config
+and namespace, malformed containers, version/kind, entry/name/summary/program/
+args and unknown namespace/entry/provider fields. The actual selected
+`broken-entry` control exits 2 with its indexed validation message; it does not
+fall through as an unknown command or spawn a provider (S01-01/03/05).
+
+F03: the real Deno probe now prints `Deno.cwd()` and asserts it equals the
+consumer root while the exact five-field v1 context continues to distinguish
+the nested invocation cwd. The consumer declares `packages/app` with a valid
+`deno.json` and deliberately invalid `main.lykn`; `lykn build` exits 1 with
+that source path, while the precompiled provider and metadata help/list still
+work. The no-project help/list control uses an empty system temp directory and
+asserts no ancestor has `project.json` (S01-04/06).
+
+F04: the `std::os::unix::ffi::OsStringExt` import and the whole non-UTF-8
+context-path test are gated by `cfg(unix)`. No Windows compile/run was done or
+claimed (S01-08).
+
+Final focused commands, each exit 0: binary unit suite 203 passed / 0 failed,
+ignored or filtered; executable integration suite 4 passed / 0 failed,
+ignored or filtered; existing run-permission suite 16 passed / 0 failed,
+ignored or filtered. The corrected canonical `make check` passed dependency
+check, committed-citation scan, release build, Clippy, format, Lykn syntax,
+Lykn source lint (188 files), all Rust workspace tests, full JS/Lykn suite and
+documentation tests (482 passed / 0 failed); it ended `All checks passed`.
+The first full-gate attempt on the correction candidate stopped at three
+Clippy `collapsible_if` findings in the new loop; the conditions were
+collapsed without lint suppression and the exact gate reran green. Earlier
+focused integration attempts are retained here: first rerun was 2 passed / 2
+failed. One failure showed core build correctly found the still-present nested
+`packages/app/broken/main.lykn` first (`unterminated list at 1:1`) instead of
+the intended package-root witness; the redundant nested invalid file was
+removed so only the declared workspace member remains invalid. The other
+asserted the old unindexed `command help` wording; it now asserts indexed
+`registration 2 (help)`. The next run was 3 passed / 1 failed because the
+assertion expected “similar command”, while Clap output was:
+`tip: a similar subcommand exists: 'test'`; the oracle now matches that real
+suggestion wording and the `test` proposal. Both reran green. No gate/test skip
+or weakened assertion was used.
+After source commit, `make check-cited-paths` passed on committed HEAD (64
+documents; 601 historical citations accepted). Source tree is clean at the
+candidate; generated gate outputs are owned ignored `bin/`/`target/` paths.
