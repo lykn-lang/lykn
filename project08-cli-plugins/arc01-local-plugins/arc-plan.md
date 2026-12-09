@@ -1,7 +1,7 @@
 ---
 arc: arc01-local-plugins
 status: active
-version: "1.11"
+version: "1.12"
 source-branch: codex/cli-plugins-local
 ---
 
@@ -41,6 +41,10 @@ validation3037433b, forward of the first run'sa0e0e559, with unchanged product
 and task branch restored clean. The [second exact packet](artifacts/ubuntu-witness-iteration02.md#exact-prepared-second-approval-packet)
 records source/tree/blob proof, delta/effects and refspec. No second external
 action is authorized or executed; Linux/final closure remain open.
+
+Operator then explicitly approved3037433b to the same validation ref and its
+one additional Ubuntu job; [verbatim authority](artifacts/ubuntu-witness-iteration02.md#second-operator-authority--2026-12-08)
+is recorded before execution. No third action or acceptance by approval alone.
 
 The managed-worktree request later returned an unused clean detached checkout;
 root's archive request was refused by app primary-checkout verification. It
@@ -203,6 +207,9 @@ Makefile remotes. Linux and final child/arc acceptance remain open; current
 coverage is25/27 child rows and5/7 arc rows done, with interim retrospectives.
 
 ## Version history
+
+- **v1.12 — 2026-12-08:** Recorded explicit second push/job authority for
+  the exact reviewed CI-only amendment, before action. Linux outcome pending.
 
 - **v1.11 — 2026-12-08:** Fresh diagnosis/workflow delta review passed and
   local CI-only forward amendment3037433b is ready for separate second approval.

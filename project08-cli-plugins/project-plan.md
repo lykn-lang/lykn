@@ -1,7 +1,7 @@
 ---
 project: project08-cli-plugins
 status: active
-version: "1.8"
+version: "1.9"
 planned-release: null
 implementation-source: release/0.6.x
 depends-on: []
@@ -51,6 +51,11 @@ Fresh delta review now passed; local CI-only forward amendment3037433b is
 prepared with source/tree equality and task branch restored clean. The linked
 iteration02 packet records the exact next refspec/effects for explicit second
 approval. No product change, source-suite replay or second external run.
+
+Operator subsequently explicitly approved that exact3037433b forward push
+and one additional Ubuntu job. The [verbatim second authority](arc01-local-plugins/artifacts/ubuntu-witness-iteration02.md#second-operator-authority--2026-12-08)
+is recorded before action. This supersedes only the second operation's earlier
+absence of authority; no other external action or Linux acceptance is inferred.
 
 | Role / actual context | Requested configuration | Scope / ownership |
 |---|---|---|
@@ -301,6 +306,9 @@ implementer has been dispatched and no source files changed. Implementation,
 independent review, composition and human acceptance remain future work.
 
 ## Version history
+
+- **v1.9 — 2026-12-08:** Recorded exact submitted approval of3037433b and
+  one additional Ubuntu job before action; all other boundaries remain.
 
 - **v1.8 — 2026-12-08:** Exact minimal CI-only amendment3037433b passed
   independent delta review and local proof; awaits explicit second push/job

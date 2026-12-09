@@ -51,3 +51,11 @@ arc01-local-plugins/artifacts/ubuntu-witness-proposal.md. This supersedes the
 preceding no-push/remote-CI restriction only for that one operation. No force,
 other ref/remote write, PR, merge, release, publication target, VM setup or next
 arc is authorized; further pushes/runs require a new concrete disposition.
+
+**Second narrow supplement, 2026-12-08:** after the first job failed its
+unchanged M6 dependency-cache prerequisite, Duncan explicitly submitted
+"Approve amended push and run" for the reviewed forward workflow-only commit
+3037433bdeb8702db65b0f03fd65a357be24f4de to the same validation ref and one
+additional Ubuntu job. Verbatim authority is in artifacts/ubuntu-witness-
+iteration02.md under Arc01. All other restrictions remain; no third action is
+implied. Product code/tests/locks and canonical gate remain unchanged.

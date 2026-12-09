@@ -1,4 +1,24 @@
-# Ubuntu witness iteration02 — local proposal, not authorized
+# Ubuntu witness iteration02 — exact amended run approved
+
+## Second Operator authority — 2026-12-08
+
+Before action, root supplied this verbatim approved question:
+
+> Approve one further push of `3037433b` to `codex/cli-plugins-linux-witness` in `lykn-lang/lykn` and one Ubuntu job? The reviewed CI-only amendment prepares the locked assertion/type graph before the unchanged `make check`; product code and tests are identical.
+
+Exact submitted answer:
+
+> Approve amended push and run
+
+Root attests the Operator explicitly submitted approval. This authorizes only
+the exact3037433bdeb8702db65b0f03fd65a357be24f4de refspec below and one
+additional Ubuntu job, not further repetition. CDC revalidated clean task
+dacb3a79/release82, local validation3037433b with parenta0e0e559, reviewed
+workflow bloba2059c3a, empty excluded-path product diff, clean planning3d81a511,
+and github=git@github.com:lykn-lang/lykn.git. Native ls-remote still reports
+expecteda0e0e559 before this record. No second push/run has happened yet.
+The preapproval proposal below remains historical except that this narrow
+submitted authority supersedes its no-second-approval statements.
 
 The exact first approved push/job was executed once and failed. No second
 push/run is authorized. Product remains clean taskdacb3a7968c367995a6ed15f0cfff75694019cb8;
