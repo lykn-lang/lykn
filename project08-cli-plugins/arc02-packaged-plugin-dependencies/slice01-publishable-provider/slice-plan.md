@@ -1,6 +1,6 @@
 # S01 — publishable provider package
 
-Status: implementation-ready initial assignment; all nine rows open. Source
+Status: correction02 ready after failed independent review; all nine rows open. Source
 baseline dacb3a7968c367995a6ed15f0cfff75694019cb8 on dedicated
 codex/cli-plugins-packages, `.worktrees/0.6.x`. Parent [arc](../arc-plan.md),
 [shared binding contract](../artifacts/package-contract.md), [ledger](ledger.md).
@@ -170,7 +170,7 @@ for S01-01–09. CC completed intake/readback and began config/dist work. Its
 affected package-precedence wording is superseded by iteration01; original
 prompt remains immutable. No candidate had returned before that correction.
 
-Current `cc-prompt-iteration01.md`,2026-12-09, predecessor initial prompt:
+Preserved `cc-prompt-iteration01.md`,2026-12-09, predecessor initial prompt:
 CDC-author correction identified by root philosophy review, restoring existing
 workspace-only dependency authority. Only that wiring was held; independent
 metadata/assets work continued. Iteration01/5 assigned, execution recorded on
@@ -214,3 +214,15 @@ and dist. A candidate-range whitespace finding in `greeting.txt` is also left
 for the correction. No repair is authorized without a numbered correction.
 Source/index ownership has returned to CDC; no S02 work or external action was
 performed.
+
+## Current correction02
+
+Current `cc-prompt-iteration02.md`,2026-12-09, predecessor iteration01,
+iteration02/5. Source3586d7ae; planning return6a5731e3/f1ee7a9b. Independent
+[CDC verification](cdc-verification.md) reproduces missing live .js-template
+compatibility, changed non-import literal bytes and missing bare public-file
+alias mapping; candidate-range asset whitespace is also reported. Restore
+those already specified behaviors in one consolidated correction, preserve
+legacy no-plugin/npm behavior and all prior evidence. No new JS parser or
+scope change is required. CDC owns planning; CC receives source/index on
+dispatch and returns both explicitly. All nine rows remain open.
