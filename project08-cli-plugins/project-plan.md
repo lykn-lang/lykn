@@ -1,7 +1,7 @@
 ---
 project: project08-cli-plugins
 status: active
-version: "1.11"
+version: "1.12"
 planned-release: null
 implementation-source: release/0.6.x
 depends-on: []
@@ -43,6 +43,12 @@ source editing. Arc01 branch/ref and release/0.6.x82f1b65b remain preserved.
 Planning intake was clean0127eeff. Applicable guide wayfinder/full09 and routed
 guides must be read before dependent Lykn authoring, with actual extents kept.
 
+Current Arc02 checkpoint: [S01](arc02-packaged-plugin-dependencies/slice01-publishable-provider/cdc-verification.md#final-acceptance--bcffe4ce)
+accepted9/9 atbcffe4ce05eee54ef253f9d0e0cb818747633629, with independent
+local full gate/author controls and retrospective. A02-01 done, six arc rows
+open; S02 detailed preparation is next. P08-A02 remains open. Actual registry,
+publication and later platform/composition gates remain held.
+
 No Arc02 push, CI, publication, package creation, release, PR, merge, VM or
 source propagation is authorized. Arc01's unused CI attempts are immutable-
 product/arc-scoped and do not transfer. Prepare concrete external identity,
@@ -56,20 +62,21 @@ passing at reviewed validation322bc701, in addition to local macOS/PTY and
 fresh assembly review. [Final arc verification](arc01-local-plugins/cdc-verification.md),
 [closing report](arc01-local-plugins/closing-report.md) and complete slice/arc
 retrospectives reconcile actual evidence and remaining qualifications. Project
-P08-A01 is done;18other criteria remain open, project active and later arcs
-unstarted. Historical current-state checkpoints below are superseded by this
-actual closure; they retain authority/failure chronology.
+P08-A01 is done;18other criteria remain open. At that close later arcs were
+unstarted; Arc02 is now active above. Historical checkpoints below retain
+authority/failure chronology rather than competing current-state claims.
 
 Operator's [verbatim bounded continuation](arc01-local-plugins/artifacts/ubuntu-witness-iteration03.md#bounded-continuation-authority--2026-12-09)
 allowed up to3additional immutable-product CI-only attempts.1consumed succeeds,
-2unused and no further run. Product task remains clean oncodex/cli-plugins-local,
-release82 unchanged; only the named validation ref was pushed. Ordinary CI
+2unused and no further run. Arc01's codex/cli-plugins-local ref stays atdacb;
+the checkout is now reassigned above. Release82 is unchanged; only the named
+validation ref was pushed. Ordinary CI
 prerequisites remain open as D-2612-M6CI in maintenance. The late mandatory
 guide09 audit preserves original intake timing limits. Unused managed checkout
 retention/archive refusal remains explicit. No merge/release/publication or
 Arc02 work follows from closure.
 
-**Current authority, 2026-12-08:** Duncan said “Let's dive in” in Autonomous
+**Historical Arc01 authority, 2026-12-08:** Duncan said “Let's dive in” in Autonomous
 Mode with CDC “6.1 Sol High” and CC “6 Luna High”, and authorized the whole
 first arc in one go. This adopts the scoped local-provider contract for
 implementation and supersedes the planning-only current-state statements
@@ -352,6 +359,11 @@ implementer has been dispatched and no source files changed. Implementation,
 independent review, composition and human acceptance remain future work.
 
 ## Version history
+
+- **v1.12 —2026-12-09:** S01 publisher increment independently accepted9/9 at
+  bcffe4ce, A02-01 done/six open. Preserved all corrections, actual local gate
+  and author controls, retrospective and residual owners. S02 is next from
+  accepted input; registry/platform/Operator gates and whole-arc endpoint stay.
 
 - **v1.11 — 2026-12-09:** Operator opens whole Arc02 Autonomous Mode from
   accepted Arc01 dacb on dedicated package task branch. Resolve descriptor/

@@ -1599,7 +1599,10 @@ its generic namespace assumptions and npm export/assets parity are not claimed
 repaired. This same held-for-design item owns those residuals: re-enter with
 an independently authored no-plugin package, actual scope/public-key graph and
 separate npm payload/export/asset witnesses before assigning a broader fix.
-S01 implementation and process receipts remain under review, not accepted here.
+S01's selected publisher subset is independently accepted atbcffe4ce with
+actual root/helper maps, compiled metadata/assets and normal provider lock;
+its [verification](../project08-cli-plugins/arc02-packaged-plugin-dependencies/slice01-publishable-provider/cdc-verification.md#final-acceptance--bcffe4ce)
+does not close generic publishing or establish registry consumption.
 The no-plugin route also retains the legacy whole-text import rewriter.
 S01's actual unrelated-literal mutation was reproduced in the plugin route
 before that route switched to faithful byte copying; the unchanged legacy

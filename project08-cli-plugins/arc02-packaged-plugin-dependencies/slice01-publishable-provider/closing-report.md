@@ -1,7 +1,10 @@
 # Arc02 S01 CC return
 
-**State:** returned for independent CDC review; not accepted. All nine ledger
-rows remain open.
+**Current state:** independently accepted2026-12-09 at sourcebcffe4ce, all nine
+rows done. Earlier returns preserve their original pending status below.
+[Final verification](cdc-verification.md#final-acceptance--bcffe4ce) and
+[CDC retrospective](cdc-retrospective.md) govern current acceptance.
+Local authoring/staging only; no registry/publication acceptance.
 
 Correction02 planning return: `d4d80a189ca7762a81b66eb8f7b15f909fe97f5a`;
 correction03 evidence is recorded in the four-path planning update below.
@@ -108,3 +111,47 @@ across 9 no-Lykn files are distinct from this gate's 15 skipped blocks.
 All nine rows remain open pending independent CDC reproduction. Source/index
 ownership returns to CDC at `bcffe4ce`; this report is part of the scoped
 planning evidence return. No S02 or external action was performed.
+
+## Final CDC acceptance and row walk
+
+Sourcebcffe4ce and planning return1736ad5e were independently inspected and
+reproduced. CDC's exact-source canonical gate exits0; original log and complete
+counts/limits are in cdc-verification. All9rows done, none deferred/no-op.
+
+| Row | Final status | Evidence |
+| --- | --- | --- |
+| S01-01 | done | Actual descriptor equality, strict metadata and identity controls. |
+| S01-02 | done | Live/template/.lyk/JS positives, stale/deleted/ambiguous negatives. |
+| S01-03 | done | Scoped text asset, native binary cmp/hash and path controls. |
+| S01-04 | done | Root-owned actual prefix/bare/helper/equivalent-key graph and poison controls. |
+| S01-05 | done | Compiled staged graph/descriptor/assets, preserved bytes and actual execution. |
+| S01-06 | done | Normal standalone source recipe, committed provider lock, clean Git/dry-run. |
+| S01-07 | done | Same-predicate named negatives and restored positive, no stale success. |
+| S01-08 | done | Independent full gate/citations, original logs and exact population qualifications. |
+| S01-09 | done | Intakes/scope/commits/ownership/returns, independent review and retrospective. |
+
+Each basis is expanded in the final verification's nine-row table. Current
+docs qualification is15skipped blocks AND nine files without Lykn blocks;
+earlier 'across9files' wording was inaccurate, not a second15-block population.
+Slow-types warning remains real; local DD53 is a single-file compile, not full
+Mycelium. No actual registry/Linux/Windows witness or publication occurred.
+
+## Artifact inventory
+
+Durable slice support: artifacts/execution-notes.md. Original large local
+logs stay in the source's authorized ignored target/lykn/arc02-s01 and
+target/lykn/arc02-cdc-s01 homes. Product source/examples are the17reviewed
+paths in source commits. First-class plans/ledger/verification/retrospective,
+this report and four issued prompts are excluded from this support inventory.
+Arc-level S02 readiness remains an arc artifact, not extra S01 delivery.
+
+## Bubble-up to the arc
+
+The slice delivered its assigned publishable-author increment atbcffe4ce.
+All nine original obligations are accounted for; S02 registry consumption and
+S03 overrides/platform composition were never S01 delivery. Discoveries required
+root-only authority correction, faithful maps/template compatibility and normal
+committed provider lock; arc-planv1.1 records them without re-slicing. A02-01
+closes; six arc rows and P08-A02 remain open. Generic no-plugin/npm/rewrite and
+guide-clarification obligations retain their backlog owners. No source push,
+merge, package creation/publication, next arc or whole-project closure.

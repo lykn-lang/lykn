@@ -92,7 +92,7 @@ scope/trailers and nine-row return are coherent. All rows remain open until
 corrected independent review, bubble-up and retrospective finish. No S02
 implementation, publication or external action is authorized by this verdict.
 
-## Current review — correction02 repaired, returned for correction03
+## Preserved review — correction02 repaired, returned for correction03
 
 2026-12-09, same independent CDC. Candidate
 `1f2a84f3ad79afbd329124da1f3ba4ed50a3b1f1`, planning returnd4d80a18.
@@ -175,3 +175,65 @@ ID13 literally authorizes an exception. The source-guide wording conflict is
 routed as D-2612-ASYNCGUIDE in the actual maintenance intake. No broad waiver
 or full-Mycelium/guide-corpus claim. Future online RPC helper retains explicit
 terminal rejection handling/cancellation because its protocol requires them.
+
+## Final acceptance — bcffe4ce
+
+**Accepted2026-12-09: all nine rows independently done.** CDC/reviewer remains
+gpt-6.1-sol/high; doer CC gpt-6-luna/high. Source
+`bcffe4ce05eee54ef253f9d0e0cb818747633629`, tree
+`308b4e95c20dd2c2ad9ac2538ac3fa2a59b675e6`; CC return1736ad5e.
+Reviewed the actual correction03 diff, provider lock/guidance, prior affected
+source and complete intake/readbacks against manifests. Receipts remain
+attestation, not proof of comprehension. All17 source paths/four scoped CC
+commits/trailers are in scope; source clean, release82/Arc01dacb preserved.
+
+Own original failing equivalent-key bare fixture now dist0/staged0. A separate
+prefix fixture source-runs0/dist0/staged0. Tracked provider lock byte-matches
+the independently generated F5 remedy; actual standalone wrapper dry-run0
+keeps Git clean. Prior independently reproduced template/literal/bare repairs
+remain applicable; asset copy is unchanged, retaining binary cmp/hash evidence.
+Own native boundary matrix rejects unknown permissions, absolute/duplicate
+assets, duplicate identities and duplicate short outputs (each1, named path);
+restored valid input build0/dist0 passes the same predicates.
+
+One independent unchanged NO_COLOR=1 make check on exact clean source exits0.
+Original source log target/lykn/arc02-cdc-s01/make-check-final.log, SHA256
+`831b759480ff2ffb829c5dbd6115d567fcb2b444ad61ee916f0ad31b3102058a`.
+macOS15.7.9/24G830 arm64, Rust/cargo1.97.0, Deno2.9.6 (V8 15.0.245.2-rusty,
+TS6.0.3). No replay solely for capture. Actual selected native counts:
+CLIlib103/main207/package8/macro14, Arc01 executable4/lifecycle5/project8,
+permissions16/scaffold1/langlib1217; each0failed/ignored/filtered. JS1578/
+67steps/0failed; docs482/0failed; committed-HEAD citations64/601 included in
+this independent full gate. CC separately ran the explicit citation target.
+check-deps completed0 with informational newer Latest versions listed; no
+dependency file/tool installation changed, no all-upstream-latest claim.
+
+Population clarification:15 skipped/nonselected blocks AND nine docs without
+Lykn blocks are separate observations, not15 blocks 'across' those nine files
+or two distinct sets of15. Earlier CC phrasing combined them inaccurately;
+this primary-log reading governs. Local DD53 single-file compile passed with
+no absence marker; historical Ubuntu absence remains historical. No full
+Mycelium/Windows/Deno2.3/Arc02 Linux/registry claim. Actual wrapper slow-types
+warning is retained even when passing Rust capture hides it from the full log.
+
+| Row | Independent basis |
+| --- | --- |
+| S01-01 | Descriptor/identity/public-map equality, strict metadata negatives, source review and independent full8. |
+| S01-02 | Own JS-template build/staged run; full live/deleted/stale/ambiguous/.lyk/existing-JS controls. |
+| S01-03 | Scoped module-relative text asset, native binary cmp/hash, absolute/duplicate/traversal/symlink/missing controls. |
+| S01-04 | Real prefix/bare/equivalent/lexical/helper graph and root dry-run; root/package/overlay poison and legacy controls. |
+| S01-05 | Staged file/descriptor/compiled-byte inspection and execution; CLI distinct from pure library, no publisher source input. |
+| S01-06 | Ordinary clean-Git build/run/dist/dry-run, real committed provider lock, unchanged bytes and guide follow-through. |
+| S01-07 | Independent full negatives plus own boundary matrix/adjacent valid control; no false operation success or stale fallback. |
+| S01-08 | Exact-source independent full gate/citations/original log, retained failures/warnings/population limits. |
+| S01-09 | Scope/ownership/intake/commits/return checked; prompts preserved, retrospective and bubble-up complete. |
+
+## Bubble-up to the arc
+
+S01 delivers its authoring/staging increment, closing A02-01 only. S02 consumes
+bcffe4ce; actual registry/platform/final composition gates remain open. No
+structural re-slicing is needed. Arc planv1.1 records source/lock/alias/template
+discoveries. Generic no-plugin/npm/text-rewrite residuals stay D-2612-TPKG;
+guide wording has its maintenance owner. [Retrospective](cdc-retrospective.md)
+accounts for CDC errors and early/formal review effort. No external write or
+later-arc authority follows from this acceptance.

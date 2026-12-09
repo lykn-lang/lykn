@@ -1,6 +1,6 @@
 # S01 — publishable provider package
 
-Status: correction03 ready after failed independent review; all nine rows open. Source
+Status: independently accepted atbcffe4ce; all nine rows done. Initial source
 baseline dacb3a7968c367995a6ed15f0cfff75694019cb8 on dedicated
 codex/cli-plugins-packages, `.worktrees/0.6.x`. Parent [arc](../arc-plan.md),
 [shared binding contract](../artifacts/package-contract.md), [ledger](ledger.md).
@@ -230,7 +230,7 @@ under correction02. Source/index ownership is returned to CDC at the
 candidate. The planning evidence return commit is recorded in the closing
 report after commit. No S02 work or external action was performed.
 
-## Current correction03
+## Preserved correction03 assignment
 
 `cc-prompt-iteration03.md`,2026-12-09, predecessor iteration02,03/5, source
 1f2a84f3. Independent review confirmed the prior repairs but reproduced valid
@@ -258,3 +258,14 @@ attestation are in `artifacts/execution-notes.md`. All nine rows remain open
 pending CDC reproduction and acceptance. Source/index is returned to CDC; the
 planning evidence return commit is recorded in the closing report after
 commit. No S02 work or external action was performed.
+
+## Final independent close —2026-12-09
+
+CDC acceptedbcffe4ce05eee54ef253f9d0e0cb818747633629 after actual diff,
+intake/return and own failed-to-passing controls, plus one exact-source
+independent canonical gate0. All9rows done, no deferrals/no-ops. Current
+verification/closing-report/retrospective reconcile all attempts, source scope,
+slow-types warning and actual docs/DD53 limits. Earlier pending statements are
+historical. Source/index and planning returned to CDC; no source repair by CDC.
+S02 consumes this exact accepted input. Arcplanv1.1 closes A02-01 only; real
+registry/platform/final composition remain open and separately authorized.

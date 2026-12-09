@@ -1,7 +1,7 @@
 ---
 arc: arc02-packaged-plugin-dependencies
 status: active
-version: "1.0"
+version: "1.1"
 source-branch: codex/cli-plugins-packages
 depends-on: [arc01-local-plugins]
 ---
@@ -39,6 +39,14 @@ Linux witnesses remain required, with concrete reviewed external packets before
 action. A loopback/staged fixture does not substitute for public JSR delivery.
 
 ## Roadmap and useful increments
+
+Current checkpoint2026-12-09: S01 independently accepted9/9 at
+bcffe4ce05eee54ef253f9d0e0cb818747633629, [verification](slice01-publishable-provider/cdc-verification.md#final-acceptance--bcffe4ce)
+and [retrospective](slice01-publishable-provider/cdc-retrospective.md).
+The publisher now supports faithful original-alias JSR maps/live templates,
+valid equivalent public keys and an ordinary committed-provider-lock recipe.
+S02 is next for detailed assignment from that exact input; no publication or
+consumer command is inferred. One arc row done, six open.
 
 | Slice | Delivery | Prerequisite / endpoint |
 | --- | --- | --- |
@@ -120,6 +128,12 @@ assignment/schema change. Final concrete recipe/tests and accepted S01 input
 will be recorded before S02 dispatch, including actual cold/offline proof.
 
 ## Version history
+
+- v1.1 —2026-12-09: S01 acceptedbcffe4ce after three preserved corrections,
+  independent canonical gate and actual author/asset/alias controls. Captured
+  source/root-lock/template discoveries, residual owners and S02 input. Three
+  slices unchanged; registry/platform gates and no-external-authority boundary
+  retained. No structural re-slicing or next-arc advancement.
 
 - v1.0 —2026-12-09: whole-arc authority, accepted dacb source, three useful
   increments, concrete shared contract, first-slice open set and held external

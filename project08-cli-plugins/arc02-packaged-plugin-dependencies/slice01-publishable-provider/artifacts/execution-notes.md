@@ -301,3 +301,18 @@ Correction03 CC row dispositions (ledger statuses remain open):
 | S01-07 | Attested | Existing invalid/ambiguous metadata/export/asset, stale-source and path negatives pass. |
 | S01-08 | Attested | Focused suites, captured canonical gate and committed-HEAD citations passed; warning and skipped populations recorded. |
 | S01-09 | Attested return | Readback, scoped source commit/trailers, evidence, failures and handbacks recorded; CDC acceptance pending. |
+
+## CDC closure provenance clarification —2026-12-09
+
+Early pre-return CC checkpoints also reported CLIlib88passed/14failed of102
+when the new normalizer rejected existing trailing-slash workspace paths;
+the corrected focused run reached102/102. A reported5/6 process checkpoint
+included fixture newline/path/Git setup problems. A later5/6 run specifically
+failed on unsupported deno check --no-prompt; removal restored6/6. These are
+CC-reported early observations, not reconstructed raw transcripts or added
+formal correction passes. Later correction02/03 failures above remain separate.
+
+CDC's final independent exact-source gate0 and direct contrary controls now
+accept all9rows atbcffe4ce; see cdc-verification/retrospective. Primary docs
+population is15skipped blocks AND nine files without Lykn blocks. Earlier
+'15 across9files' phrasing was inaccurate; do not combine or double-count them.
