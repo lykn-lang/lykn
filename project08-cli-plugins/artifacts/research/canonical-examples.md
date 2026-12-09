@@ -52,6 +52,10 @@ follow once the shape stabilizes; if delivered, test generated projects too so
 the template does not become a separately drifting example. This does not
 require an elaborate SDK/conformance framework before the first useful delivery.
 
+This initial sequencing recommendation is advanced by Duncan's subsequent
+recursive-scaffolding proposal below; `project-report` remains an unselected
+illustration, not an additional implementation obligation.
+
 Use a small surface-Lykn tool provisionally called `project-report`, reading
 consumer metadata/source inventory and printing or writing a deterministic
 report. Illustrative future commands:
@@ -116,3 +120,80 @@ in planning research. No implementation home, arc or slice is opened here.
 
 P08-12 tracks this proposed obligation pending detailed design. No reference
 code, independent evidence or completed criterion is claimed by this note.
+
+## Duncan's follow-up — a scaffold that creates a runnable plugin
+
+Duncan endorsed the generic-reference plus Bitwig-integration approach and
+proposed `lykn plugin create` to generate a new plugin project. He suggested an
+end-to-end test that creates a plugin and invokes `lykn test-plugin test-command`.
+Record this as the desired scaffolding direction and a concrete acceptance
+scenario, while keeping exact generation/activation and command ownership for
+design. It is not authority to implement or open an arc/slice.
+
+The proposed user-facing creation command is:
+
+```text
+lykn plugin create test-plugin
+```
+
+The scaffolder itself could fill the generic canonical-reference role: a useful
+Lykn tool with packaged templates whose output is another ordinary Lykn plugin.
+That would remove the need to invent an unrelated generic example solely for
+demonstration. Bitwig retains its role as the real downstream integration.
+Whether the scaffolder is the selected reference remains a design recommendation.
+
+### One bounded generation-and-consumption witness
+
+Proposed test, not an executed transcript:
+
+1. Start with an empty temporary destination and the actual CLI/scaffolder under
+   test. Invoke `lykn plugin create test-plugin`, without overwriting another
+   project or borrowing a pre-existing hand-authored child fixture.
+2. Check the generated name, public configuration, Lykn entrypoint, template
+   assets and runnable tests. Build/test/stage the generated project through
+   normal Lykn commands using its own dependencies and config.
+3. In a separate temporary consumer, declare and activate the staged child via
+   the same public local-package mechanism offered to users. The exact command
+   or configuration syntax for activation is still undecided. This step must
+   not be hidden behind an internal registry insertion.
+4. Invoke `lykn test-plugin test-command` from that consumer. Assert a specific
+   child-produced result with its chosen identity, relevant arguments/context
+   and expected exit status. Successful process creation or existence of files
+   alone is insufficient. Include a distinctive input to distinguish a real
+   child invocation from a canned host response.
+5. Check that library import alone does not run the command if the template
+   exposes both forms, and that source trees contain no generated JS outside
+   ignored build homes. Use the agreed output/cleanup and permission policy.
+
+This is one generation followed by consumption. The child starter's ordinary
+tests need not generate another child; the scaffold integration suite owns this
+test, with an explicit stopping point. A first-generation test does not prove
+arbitrary-depth self-reproduction or public registry installation. If either is
+later promised, it needs its own bounded witness. CI can exercise staged/local
+artifacts without publishing them publicly.
+
+### Bootstrap and namespace question
+
+The two architectural possibilities must stay distinct:
+
+- A core-owned `plugin` management namespace whose `create` operation invokes
+  a bundled Lykn scaffolder through the provider runner/public context contract.
+- An ordinary supplied plugin that claims the top-level name `plugin` and is
+  discovered/activated through the extension registry.
+
+Recommendation: retain explicit core ownership of any management namespace,
+while implementing generation logic/templates in Lykn. This allows predictable
+bootstrap availability and preserves the core non-conflict requirement. A
+core-owned facade delegating to a tool does not permit arbitrary third parties
+to register over the reserved name. The generated child must still prove the
+normal external registration path, without facade privileges.
+
+Bundling, versions, upgrades and runtime requirements of that scaffolder must
+be specified. Do not assume it can be installed by calling itself, or that a
+fresh CLI already has a registry-backed tool cached. Reuse the selected public
+execution contract and keep command-name ownership separate from implementation
+language. No namespace ownership or shipping mechanism is selected by this note.
+
+P08-13 tracks the requested creation-and-execution witness. P08-12 retains the
+broader canonical reference/consumer/guidance obligation; they are complementary,
+not two claims that a single successful spawn proves the complete plugin system.

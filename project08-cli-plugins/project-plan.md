@@ -1,7 +1,7 @@
 ---
 project: project08-cli-plugins
 status: research-and-design
-version: "0.4"
+version: "0.5"
 planned-release: null
 depends-on: []
 blocks: []
@@ -57,6 +57,14 @@ recommends a small public-contract reference plugin with a separate consumer,
 authoring walkthrough and CI witnesses. P08-12 tracks that proposed delivery;
 the example's behavior, source home and exact coverage await design.
 
+Duncan endorsed the generic-reference plus Bitwig approach, then proposed
+`lykn plugin create test-plugin` and an integration test that runs the generated
+child as `lykn test-plugin test-command`. The [recursive scaffold discussion](artifacts/research/canonical-examples.md#duncans-follow-up--a-scaffold-that-creates-a-runnable-plugin)
+records this desired experience and its bounded generation/consumption witness.
+P08-13 tracks it. The scaffolder could itself fill the generic reference role;
+`project-report` remains an unselected example. Core namespace ownership,
+bootstrap/bundling and activation syntax remain design questions.
+
 ## Requirements and provisional project outcomes
 
 The two operator requirements are:
@@ -89,6 +97,7 @@ will be amended explicitly after design, preserving the two requirements above.
 | Project/provider boundaries | Which root/config/import map/lockfile owns compilation and execution? How are local edits and permissions handled? | Undecided; current `run` primitives are evidence, not a ready plugin runner |
 | Distribution | Local development, installed/global tools, version pins, offline behavior and compatibility negotiation | Undecided; no registry or installer assumed |
 | Delivery scope | First useful increment, intended source/release home, cross-platform witnesses and documentation | Unassigned; decide before decomposition |
+| Scaffold and bootstrap | How does `lykn plugin create` obtain/invoke its generator, and how does the generated plugin enter a separate consumer through the public mechanism? | Desired experience recorded; core ownership, distribution and activation details undecided |
 
 Use illustrative `lykn bitwig build` / `lykn bitwig deploy` commands and an
 unrelated command to walk through these decisions. The names do not assert
@@ -142,6 +151,9 @@ The subsequent canonical-example question authorized a bounded comparison of
 official examples/templates and a Lykn reference-delivery recommendation. It
 does not commission implementation of those examples or a wider ecosystem audit.
 
+The recursive-scaffolding follow-up selects a desired creation/testing experience
+for design and tracking, without authorizing source implementation or decomposition.
+
 Next action: Duncan and CDC discuss the extension contract, settle consequential
 choices, then define delivery and decompose it. Keep accepted decisions distinct
 from recommendations in the research. Final implementation, independent review,
@@ -163,3 +175,7 @@ composition and human acceptance remain future work.
 - **v0.4 — 2026-12-08:** Added official reference/scaffolding precedents and
   proposed canonical plugin/consumer delivery, tracked as P08-12. Detailed
   behavior and implementation scope remain for design; no arcs opened.
+- **v0.5 — 2026-12-08:** Recorded Duncan's `lykn plugin create` direction,
+  generated-child invocation test and generic-reference plus Bitwig endorsement.
+  Added P08-13, preserved bootstrap/namespace/activation decisions, and kept
+  the witness explicitly bounded to generation plus normal consumption.
