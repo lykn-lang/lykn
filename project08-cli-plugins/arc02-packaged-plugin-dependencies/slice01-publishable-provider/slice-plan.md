@@ -1,6 +1,6 @@
 # S01 — publishable provider package
 
-Status: correction02 ready after failed independent review; all nine rows open. Source
+Status: correction03 ready after failed independent review; all nine rows open. Source
 baseline dacb3a7968c367995a6ed15f0cfff75694019cb8 on dedicated
 codex/cli-plugins-packages, `.worktrees/0.6.x`. Parent [arc](../arc-plan.md),
 [shared binding contract](../artifacts/package-contract.md), [ledger](ledger.md).
@@ -215,7 +215,7 @@ for the correction. No repair is authorized without a numbered correction.
 Source/index ownership has returned to CDC; no S02 work or external action was
 performed.
 
-## Current correction02 — CC return
+## Preserved correction02 — CC return
 
 The issued `cc-prompt-iteration02.md` (2026-12-09, correction02/5) was
 implemented in source candidate `1f2a84f3ad79afbd329124da1f3ba4ed50a3b1f1`.
@@ -229,3 +229,17 @@ is preserved for a numbered correction; no further source edit is authorized
 under correction02. Source/index ownership is returned to CDC at the
 candidate. The planning evidence return commit is recorded in the closing
 report after commit. No S02 work or external action was performed.
+
+## Current correction03
+
+`cc-prompt-iteration03.md`,2026-12-09, predecessor iteration02,03/5, source
+1f2a84f3. Independent review confirmed the prior repairs but reproduced valid
+equivalent public-key mappings being dropped and an ordinary standalone author
+workflow failing on untracked generated deno.lock. Select a deterministic
+existing equivalent key; add the actual provider deno.lock to the example and
+fixture commits instead of hiding it through private Git exclusion. Exact
+additional allowed source path: examples/plugins/package-provider/deno.lock.
+Provider README/CLI15 guidance may explain that normal lock/clean-tree rule.
+This is local S01 configuration/compatibility work, no new package dependency,
+consumer lock or publication. All nine rows remain open; CDC retains planning,
+CC receives source/index on dispatch. Actual findings are in cdc-verification.

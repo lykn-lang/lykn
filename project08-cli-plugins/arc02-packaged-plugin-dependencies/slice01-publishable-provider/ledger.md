@@ -2,8 +2,9 @@
 
 All nine rows open. [Slice plan](slice-plan.md), [publisher contract](../artifacts/package-contract.md#publisher-descriptor-and-staged-payload--s01-binding).
 Current independent review: [CDC failed candidate record](cdc-verification.md),
-source3586d7ae; correction02/5 restores live JS templates and faithful original
-alias/payload mapping. No row is accepted from the green doer gate alone.
+source1f2a84f3; correction03/5 restores valid equivalent public-key mapping and
+ordinary committed publisher-lock workflow. Earlier repairs reproduced as fixed;
+no row is accepted from the green doer gate alone.
 
 | ID | Criterion | Verify | Significance | Origin | Status | Evidence | Notes |
 | --- | --- | --- | --- | --- | --- | --- | --- |
