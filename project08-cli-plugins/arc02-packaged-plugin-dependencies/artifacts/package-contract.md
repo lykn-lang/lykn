@@ -4,6 +4,8 @@
 package direction; implementation acceptance remains in child/arc ledgers.
 Current source is codex/cli-plugins-packages at accepted Arc01dacb. This file
 owns shared choices; deeper private recipes are written near S02/S03 assignment.
+[S02 readiness](s02-design-review.md) preserves the bounded fresh design review
+and actual native helper/package.json controls, with their limits.
 
 ## Publisher descriptor and staged payload — S01 binding
 
@@ -233,15 +235,17 @@ prepared-key record requires prepare even if the root package is already cached.
 
 Invocation validates selected alias/pin/export/descriptor and prepared integrity,
 extracts the consumer-owned Deno lock into ignored runtime inputs, then runs
-compiled local JS with frozen/cached-only resolution and an explicit host-owned
-config that cannot activate publisher permission sets/tasks/workspace overlays.
+compiled local JS with frozen/cached-only resolution, its explicit tool lock
+and --no-config; no publisher permission sets/tasks/workspace overlays activate.
 Runtime args remain consumer-owned Arc01-normalized flags, exact native argv,
 consumer cwd/original cwd, actual current_exe LYKN, five-field v1 context,
 inherited I/O/environment and numeric exit behavior. Package preparation,
 preflight and execution explicitly select one host-owned DENO_DIR under the
 consumer's ignored target/lykn/plugins tree; this documented package-specific
 exception prevents ambient DENO_DIR from selecting a different graph cache.
-Other inherited environment and Arc01 local adapters retain their contracts.
+The same package processes (including the online fetch helper) also set
+DENO_NO_PACKAGE_JSON=1 to disable automatic package.json resolution. Other
+inherited environment and Arc01 local adapters retain their contracts.
 No implicit asset read,
 env/net/-A grant or publisher macro/source recompilation. Spawn/wait/nonnumeric
 remain named1; configuration/preparation errors2; numeric child status preserved.
