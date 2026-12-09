@@ -231,7 +231,53 @@ lykn check main.lykn
 
 # Build browser bundle
 lykn build --browser
+
+# Inspect registered project-local tools
+lykn plugin list
+lykn test-plugin test-command
 ```
+
+### Local executable commands
+
+A project can register an explicit executable as a top-level `lykn` command in
+`project.json`:
+
+```json
+{
+  "lykn": {
+    "plugins": {
+      "version": 1,
+      "commands": [
+        {
+          "name": "test-plugin",
+          "summary": "Run the example tool",
+          "provider": {
+            "kind": "executable",
+            "program": "./tools/test-plugin",
+            "args": []
+          }
+        }
+      ]
+    }
+  }
+}
+```
+
+Run `lykn plugin list` to inspect registrations and `lykn test-plugin
+test-command` to invoke one. `lykn --help` includes sorted command summaries;
+`lykn test-plugin --help` is forwarded to the configured program. The program
+path is explicit: relative paths resolve from the project root and are never
+looked up through `PATH`. Lykn passes configured prefix arguments first, then
+the command tail as separate native arguments. The child runs in the project
+root and receives `LYKN` (the running CLI path) plus `LYKN_PLUGIN_CONTEXT`
+(version, command, project root, invocation directory and CLI path).
+
+Only executable providers are supported in this increment. Lykn does not
+build or fetch a provider and does not add runtime permission grants. A child
+process runs with the ordinary operating-system access of its user; configure
+any runtime flags explicitly in the provider's `args`. Core commands and their
+aliases keep ownership; duplicate or invalid registrations are reported by
+`lykn plugin list` and do not replace core commands.
 
 Build from source:
 
