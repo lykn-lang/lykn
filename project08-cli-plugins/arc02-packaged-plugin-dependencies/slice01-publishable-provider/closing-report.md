@@ -3,6 +3,8 @@
 **State:** returned for independent CDC review; not accepted. All nine ledger
 rows remain open.
 
+Planning evidence return commit: `6a5731e3fc1474246e83d1cb969712d67a3733d8`.
+
 ## Candidate and validation
 
 - Source candidate: `eba21f654ebf20e468fe8864b1fc4faa743363f1`.
@@ -48,8 +50,8 @@ and dist with `cmp` and `SHA256`, supplementing CC's text-asset test.
 
 ## Ownership and disposition
 
-CC returns source/index ownership to CDC at `3586d7ae`. Planning evidence is
-committed separately with the report, ledger, slice-plan update and execution
-notes. No S02 work, publication, push, merge, release action or other external
-action was performed. CDC independently determines acceptance and records the
-retrospective; this CC attestation is not self-acceptance.
+CC returns source/index ownership to CDC at `3586d7ae`. Planning evidence was
+committed in the four-path return listed above. No S02 work, publication,
+push, merge, release action or other external action was performed. CDC
+independently determines acceptance and records the retrospective; this CC
+attestation is not self-acceptance.
