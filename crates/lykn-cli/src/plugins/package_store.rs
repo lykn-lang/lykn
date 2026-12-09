@@ -618,11 +618,56 @@ fn collect_regular_files(
     Ok(())
 }
 
-pub(super) fn write_lock_atomic(root: &Path, lock: &ToolLock) -> Result<(), String> {
+#[derive(Debug)]
+pub(super) enum LockWriteError {
+    BeforeCommit(String),
+    CommittedDurabilityUnconfirmed { lock_path: PathBuf, detail: String },
+}
+
+impl LockWriteError {
+    pub(super) fn diagnostic(self) -> String {
+        match self {
+            Self::BeforeCommit(message) => message,
+            Self::CommittedDurabilityUnconfirmed { lock_path, detail } => format!(
+                "package preparation COMMITTED: installed tool-lock {} and activated the new prepared state, but parent-directory durability is unconfirmed: {detail}",
+                lock_path.display()
+            ),
+        }
+    }
+}
+
+pub(super) fn write_lock_atomic(root: &Path, lock: &ToolLock) -> Result<(), LockWriteError> {
+    write_lock_atomic_inner(root, lock, |directory| directory.sync_all())
+}
+
+#[cfg(test)]
+pub(super) fn write_lock_atomic_with_sync(
+    root: &Path,
+    lock: &ToolLock,
+    sync_directory: impl FnOnce(&fs::File) -> io::Result<()>,
+) -> Result<(), LockWriteError> {
+    write_lock_atomic_inner(root, lock, sync_directory)
+}
+
+fn write_lock_atomic_inner(
+    root: &Path,
+    lock: &ToolLock,
+    sync_directory: impl FnOnce(&fs::File) -> io::Result<()>,
+) -> Result<(), LockWriteError> {
     static NEXT: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
     let path = root.join(TOOL_LOCK);
-    let bytes = serde_json::to_vec_pretty(lock)
-        .map_err(|error| format!("cannot encode tool lock: {error}"))?;
+    let bytes = serde_json::to_vec_pretty(lock).map_err(|error| {
+        LockWriteError::BeforeCommit(format!("cannot encode tool lock: {error}"))
+    })?;
+    let parent = path.parent().ok_or_else(|| {
+        LockWriteError::BeforeCommit("tool-lock path has no parent directory".to_owned())
+    })?;
+    let parent_directory = fs::File::open(parent).map_err(|error| {
+        LockWriteError::BeforeCommit(format!(
+            "cannot open {} before committing tool lock: {error}",
+            parent.display()
+        ))
+    })?;
     let temporary = root.join(format!(
         ".lykn.plugins.lock.{}-{}.tmp",
         std::process::id(),
@@ -633,19 +678,28 @@ pub(super) fn write_lock_atomic(root: &Path, lock: &ToolLock) -> Result<(), Stri
         .write(true)
         .create_new(true)
         .open(&temporary)
-        .map_err(|error| format!("cannot create {}: {error}", temporary.display()))?;
+        .map_err(|error| {
+            LockWriteError::BeforeCommit(format!("cannot create {}: {error}", temporary.display()))
+        })?;
     file.write_all(&bytes)
         .and_then(|_| file.write_all(b"\n"))
         .and_then(|_| file.sync_all())
-        .map_err(|error| format!("cannot write {}: {error}", temporary.display()))?;
-    fs::rename(&temporary, &path)
-        .map_err(|error| format!("cannot atomically replace {}: {error}", path.display()))?;
+        .map_err(|error| {
+            LockWriteError::BeforeCommit(format!("cannot write {}: {error}", temporary.display()))
+        })?;
+    fs::rename(&temporary, &path).map_err(|error| {
+        LockWriteError::BeforeCommit(format!(
+            "cannot atomically replace {}: {error}",
+            path.display()
+        ))
+    })?;
     cleanup.0 = None;
-    if let Some(parent) = path.parent() {
-        fs::File::open(parent)
-            .and_then(|directory| directory.sync_all())
-            .map_err(|error| format!("cannot sync {}: {error}", parent.display()))?;
-    }
+    sync_directory(&parent_directory).map_err(|error| {
+        LockWriteError::CommittedDurabilityUnconfirmed {
+            lock_path: path.clone(),
+            detail: format!("cannot sync {}: {error}", parent.display()),
+        }
+    })?;
     Ok(())
 }
 
