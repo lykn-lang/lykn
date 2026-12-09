@@ -1,6 +1,7 @@
 # Slice02 — invoke an independently owned local Lykn project
 
-Status: issued for implementation, 2026-12-08. S01 is independently accepted.
+Status: CC proposed-done return, 2026-12-08; CDC review and acceptance pending.
+S01 is independently accepted.
 Parent: [Arc01](../arc-plan.md). Acceptance: [ledger](ledger.md).
 Current assignment: [cc-prompt.md](cc-prompt.md), initial S02 implementation.
 The earlier unissued draft has been amended before first dispatch.
