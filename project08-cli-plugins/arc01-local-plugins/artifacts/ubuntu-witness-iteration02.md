@@ -120,3 +120,40 @@ runtime permission, cache-upload action, dependency update, PR/merge/release or
 later arc. If approved, one exact fast-forward update would trigger one new
 Ubuntu job; no additional repetition is implied. S03-07/09 and A01-03/07 stay
 open,25/27 child and5/7 arc rows done, retrospectives interim.
+
+## Exact prepared second approval packet
+
+[Fresh actual delta review](fresh-review-followup01-return.md) found no
+actionable finding and independently checked source/lock/flags/effects and
+the actual diagnostic receipts. Its reviewed workflow blob is
+a2059c3a3442793a8c9d0cdb8c5f6ff00b10c732.
+
+Local codex/cli-plugins-linux-witness now points to
+**3037433bdeb8702db65b0f03fd65a357be24f4de**, parent
+**a0e0e559498f12d0d125e7184d320553e53a837f**. This is a forward CI-only
+commit, tree9dcafe1c0f3506f957b7db11fce3267dd3d867a7. Product stays
+**dacb3a7968c367995a6ed15f0cfff75694019cb8**, tree4938be363c094e2c7665208454bed0505b3c1b5a.
+
+Actual native proofs: old validation is an ancestor (exit0); excluded-workflow
+product diff is empty (exit0); only .github/workflows/arc01-linux-witness.yml
+differs; source workflow blob equals the reviewed artifact; actual two trailers
+parse correctly; committed-HEAD citations64/601 pass. No source/mac suite was
+replayed for unchanged product. Task checkout restored clean to its original
+codex/cli-plugins-local/dacb3a79; release82 unchanged. Read-only ls-remote
+still reports originala0e0e559, so the proposed change is a normal fast-forward.
+
+Exact proposed operation, **not executed**:
+
+```sh
+git push github 3037433bdeb8702db65b0f03fd65a357be24f4de:refs/heads/codex/cli-plugins-linux-witness
+```
+
+github remains git@github.com:lykn-lang/lykn.git. This would update only the
+existing validation ref and trigger one additional Ubuntu job, with the
+precise frozen assertion graph acquisition followed by unchanged canonical
+gate. It uploads one additional workflow-only commit, uses Actions minutes
+and the stated tool/dependency downloads. No force/main/release/tag/tasksource/
+other-remote write, PR, merge or publication target. Existing first-run failure
+remains preserved. Revalidate expected remotea0e0e559 before any approved push.
+First authority is exhausted; root must obtain explicit approval for this
+second exact operation. No additional repetition is implied.

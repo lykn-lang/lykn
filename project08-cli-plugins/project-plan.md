@@ -1,7 +1,7 @@
 ---
 project: project08-cli-plugins
 status: active
-version: "1.7"
+version: "1.8"
 planned-release: null
 implementation-source: release/0.6.x
 depends-on: []
@@ -46,6 +46,11 @@ M6 cached-only dependency prerequisite before plugin/JS/docs Linux populations.
 [Original evidence and precise CI amendment](arc01-local-plugins/artifacts/ubuntu-witness-iteration02.md)
 retain actual failure and bounded local control. No source/lock/test change or
 second push/run is authorized; Linux and final Arc01 closure remain open.
+
+Fresh delta review now passed; local CI-only forward amendment3037433b is
+prepared with source/tree equality and task branch restored clean. The linked
+iteration02 packet records the exact next refspec/effects for explicit second
+approval. No product change, source-suite replay or second external run.
 
 | Role / actual context | Requested configuration | Scope / ownership |
 |---|---|---|
@@ -296,6 +301,10 @@ implementer has been dispatched and no source files changed. Implementation,
 independent review, composition and human acceptance remain future work.
 
 ## Version history
+
+- **v1.8 — 2026-12-08:** Exact minimal CI-only amendment3037433b passed
+  independent delta review and local proof; awaits explicit second push/job
+  approval. No product or canonical-gate change and no Linux closure.
 
 - **v1.7 — 2026-12-08:** First approved Ubuntu run failed an unchanged M6
   external-cache prerequisite. Preserved original logs and targeted diagnosis;

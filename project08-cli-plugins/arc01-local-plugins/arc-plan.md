@@ -1,7 +1,7 @@
 ---
 arc: arc01-local-plugins
 status: active
-version: "1.10"
+version: "1.11"
 source-branch: codex/cli-plugins-local
 ---
 
@@ -35,6 +35,12 @@ M6 cached-only external graph prerequisite before plugin runtime/JS/docs.
 preserve the failure and targeted local control. No further push/run authority;
 only a CI prerequisite amendment is being prepared/reviewed for a new concrete
 approval. Product and all canonical gate/test flags remain unchanged.
+
+The precise amendment passed fresh delta review and is prepared locally at
+validation3037433b, forward of the first run'sa0e0e559, with unchanged product
+and task branch restored clean. The [second exact packet](artifacts/ubuntu-witness-iteration02.md#exact-prepared-second-approval-packet)
+records source/tree/blob proof, delta/effects and refspec. No second external
+action is authorized or executed; Linux/final closure remain open.
 
 The managed-worktree request later returned an unused clean detached checkout;
 root's archive request was refused by app primary-checkout verification. It
@@ -197,6 +203,10 @@ Makefile remotes. Linux and final child/arc acceptance remain open; current
 coverage is25/27 child rows and5/7 arc rows done, with interim retrospectives.
 
 ## Version history
+
+- **v1.11 — 2026-12-08:** Fresh diagnosis/workflow delta review passed and
+  local CI-only forward amendment3037433b is ready for separate second approval.
+  Product/mac gates unchanged; first failure and remaining Linux gates retained.
 
 - **v1.10 — 2026-12-08:** Recorded actual first Ubuntu failure and precise
   frozen assertion-graph diagnosis; prepared CI-only amendment for fresh delta
