@@ -89,6 +89,8 @@ struct WorkspacePackage {
     short_name: String,
 }
 
+type PluginPayload = (BTreeMap<String, ExportTarget>, Vec<PathBuf>);
+
 fn plugin_error(pkg: &PackageConfig, path: &Path, message: impl Into<String>) -> DistError {
     DistError::Plugin {
         package: pkg.name.clone(),
@@ -182,11 +184,10 @@ fn valid_semver(version: &str) -> bool {
         return false;
     }
     let mut numbers = core.split('.');
-    let valid = numbers.next().is_some_and(numeric)
+    numbers.next().is_some_and(numeric)
         && numbers.next().is_some_and(numeric)
         && numbers.next().is_some_and(numeric)
-        && numbers.next().is_none();
-    valid
+        && numbers.next().is_none()
 }
 
 fn package_exports(
@@ -300,7 +301,7 @@ fn package_exports(
 fn validate_plugin(
     package_root: &Path,
     pkg: &PackageConfig,
-) -> Result<Option<(BTreeMap<String, ExportTarget>, Vec<PathBuf>)>, DistError> {
+) -> Result<Option<PluginPayload>, DistError> {
     let Some(plugin) = pkg.lykn.plugin.as_ref() else {
         return Ok(None);
     };
