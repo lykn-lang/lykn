@@ -570,9 +570,15 @@ fn staged_jsr_imports(
             }
             let package_exports = package_exports(&package.source, &package.config)?;
             if is_prefix_alias {
-                let mut output_mappings = IndexMap::<PathBuf, String>::new();
-                let mut ambiguous_outputs = HashSet::new();
-                for (public_key, target) in package_exports {
+                let mut output_mappings = BTreeMap::<PathBuf, ()>::new();
+                for target in package_exports.values() {
+                    output_mappings.insert(target.output.clone(), ());
+                }
+                for output in output_mappings.into_keys() {
+                    let Some(public_key) = preferred_public_export_key(&package_exports, &output)
+                    else {
+                        continue;
+                    };
                     let public_suffix = if public_key == "." {
                         String::new()
                     } else {
@@ -582,40 +588,20 @@ fn staged_jsr_imports(
                         "jsr:{}@{}{}",
                         package.config.name, package.config.version, public_suffix
                     );
-                    if output_mappings
-                        .get(&target.output)
-                        .is_some_and(|existing| existing != &specifier)
-                    {
-                        ambiguous_outputs.insert(target.output);
-                    } else {
-                        output_mappings.insert(target.output, specifier);
-                    }
-                }
-                for (output, specifier) in output_mappings {
-                    if !ambiguous_outputs.contains(&output) {
-                        let output = output.to_string_lossy().replace('\\', "/");
-                        staged.insert(format!("{alias}{output}"), specifier);
-                    }
+                    let output = output.to_string_lossy().replace('\\', "/");
+                    staged.insert(format!("{alias}{output}"), specifier);
                 }
                 continue;
             }
 
-            let matched_exports: Vec<_> = if is_package_root {
-                package_exports
-                    .get(".")
-                    .map(|target| (".".to_string(), target))
-                    .into_iter()
-                    .collect()
+            let selected_key = if is_package_root {
+                package_exports.get(".").map(|_| ".")
             } else if let Some(relative_output) = relative_built_output {
-                package_exports
-                    .iter()
-                    .filter(|(_, target)| target.output.as_path() == relative_output)
-                    .map(|(public_key, target)| (public_key.clone(), target))
-                    .collect()
+                preferred_public_export_key(&package_exports, relative_output)
             } else {
-                Vec::new()
+                None
             };
-            if let [(public_key, _)] = matched_exports.as_slice() {
+            if let Some(public_key) = selected_key {
                 let public_suffix = if public_key == "." {
                     String::new()
                 } else {
@@ -632,6 +618,23 @@ fn staged_jsr_imports(
         }
     }
     Ok(staged)
+}
+
+fn preferred_public_export_key<'a>(
+    exports: &'a BTreeMap<String, ExportTarget>,
+    output: &Path,
+) -> Option<&'a str> {
+    if exports
+        .get(".")
+        .is_some_and(|target| target.output.as_path() == output)
+    {
+        return Some(".");
+    }
+    exports
+        .iter()
+        .filter(|(_, target)| target.output.as_path() == output)
+        .map(|(key, _)| key.as_str())
+        .min()
 }
 
 fn live_js_outputs(
@@ -1487,6 +1490,49 @@ pub fn build_dist(project_root: &Path) -> Result<Vec<BuiltPackage>, DistError> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn equivalent_public_keys_choose_root_then_lexical_key() {
+        let exports = BTreeMap::from([
+            (
+                "./z-basename".to_string(),
+                ExportTarget {
+                    source: PathBuf::from("src/basename.lykn"),
+                    output: PathBuf::from("src/basename.js"),
+                },
+            ),
+            (
+                "./basename".to_string(),
+                ExportTarget {
+                    source: PathBuf::from("src/basename.lykn"),
+                    output: PathBuf::from("src/basename.js"),
+                },
+            ),
+            (
+                "./mod.js".to_string(),
+                ExportTarget {
+                    source: PathBuf::from("mod.lykn"),
+                    output: PathBuf::from("mod.js"),
+                },
+            ),
+            (
+                ".".to_string(),
+                ExportTarget {
+                    source: PathBuf::from("mod.lykn"),
+                    output: PathBuf::from("mod.js"),
+                },
+            ),
+        ]);
+
+        assert_eq!(
+            preferred_public_export_key(&exports, Path::new("mod.js")),
+            Some(".")
+        );
+        assert_eq!(
+            preferred_public_export_key(&exports, Path::new("src/basename.js")),
+            Some("./basename")
+        );
+    }
 
     // -----------------------------------------------------------------------
     // Import rewriting tests

@@ -22,6 +22,11 @@ generates `lykn-plugin.json` from the package configuration; do not author files
 inside `target/lykn/dist/`. The public `.` library export remains available to
 ordinary package users and is not selected as a command.
 
+The workspace's root `deno.lock` is generated from this provider's declared
+runtime dependency and is committed with the source. Commit source, config and
+lock changes before running the publish command, including its dry-run; the
+publisher checks that the provider tree is clean.
+
 The package identity `@lykn/plugin-fixture@0.1.0` and Apache-2.0 license are
 chosen for local preparation. The dry-run checks the prepared payload; it does
 not create or publish a registry package.
