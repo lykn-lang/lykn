@@ -250,7 +250,48 @@ fn package_exports(
                 format!("export target {target:?} must end in .lykn, .lyk, or .js"),
             ));
         }
-        let source = package_root.join(&source_rel);
+        let declared_source = package_root.join(&source_rel);
+        let source = match fs::symlink_metadata(&declared_source) {
+            Ok(_) => declared_source.clone(),
+            Err(error) if extension == "js" && error.kind() == std::io::ErrorKind::NotFound => {
+                let mut live_sources = Vec::new();
+                for source_extension in ["lykn", "lyk"] {
+                    let mut relative = source_rel.clone();
+                    relative.set_extension(source_extension);
+                    let candidate = package_root.join(relative);
+                    match fs::symlink_metadata(&candidate) {
+                        Ok(_) => live_sources.push(candidate),
+                        Err(error) if error.kind() == std::io::ErrorKind::NotFound => {}
+                        Err(error) => {
+                            return Err(plugin_error(
+                                pkg,
+                                &candidate,
+                                format!("cannot inspect export template source: {error}"),
+                            ));
+                        }
+                    }
+                }
+                match live_sources.len() {
+                    0 => declared_source.clone(),
+                    1 => live_sources.remove(0),
+                    _ => {
+                        return Err(plugin_error(
+                            pkg,
+                            &declared_source,
+                            "ambiguous Lykn source for .js export template",
+                        ));
+                    }
+                }
+            }
+            Err(error) if error.kind() == std::io::ErrorKind::NotFound => declared_source.clone(),
+            Err(error) => {
+                return Err(plugin_error(
+                    pkg,
+                    &declared_source,
+                    format!("cannot inspect export target: {error}"),
+                ));
+            }
+        };
         let root = package_root.canonicalize().map_err(|error| {
             plugin_error(
                 pkg,
@@ -503,6 +544,7 @@ fn staged_jsr_imports(
             staged.insert(alias.clone(), value.clone());
             continue;
         }
+        let is_prefix_alias = alias.ends_with('/');
         let normalized_value = value.trim_end_matches('/');
         let Some(value_path) = clean_relative_path(normalized_value) else {
             // Non-workspace aliases are not copied into a publishable import
@@ -510,43 +552,83 @@ fn staged_jsr_imports(
             // reports it at the resolution boundary.
             continue;
         };
-        let path_text = value_path.to_string_lossy();
-        let package = packages.iter().find(|package| {
-            let member = package.member.trim_end_matches('/');
-            let build = format!("target/lykn/build/{}", package.short_name);
-            path_text.trim_end_matches('/') == member || path_text.trim_end_matches('/') == build
-        });
-        let Some(package) = package else {
-            continue;
-        };
-        if package.config.lykn.kind == PackageKind::MacroModule {
-            continue;
-        }
-        let package_exports = package_exports(&package.source, &package.config)?;
-        for (public_key, target) in package_exports {
-            let specifier_key = if alias.ends_with('/') {
-                format!(
-                    "@lykn/{}/{}",
-                    alias.trim_end_matches('/'),
-                    target.output.display()
-                )
-            } else if public_key == "." {
-                format!("@lykn/{alias}")
-            } else {
+        for package in packages {
+            if package.config.lykn.kind == PackageKind::MacroModule {
+                continue;
+            }
+            let Some(member_package_path) = clean_relative_path(&package.member) else {
                 continue;
             };
-            let public_suffix = if public_key == "." {
-                String::new()
+            let build_package_path = PathBuf::from("target/lykn/build").join(&package.short_name);
+            let is_package_root =
+                value_path == member_package_path || value_path == build_package_path;
+            let relative_built_output = value_path.strip_prefix(&build_package_path).ok();
+            if (is_prefix_alias && !is_package_root)
+                || (!is_prefix_alias && !is_package_root && relative_built_output.is_none())
+            {
+                continue;
+            }
+            let package_exports = package_exports(&package.source, &package.config)?;
+            if is_prefix_alias {
+                let mut output_mappings = IndexMap::<PathBuf, String>::new();
+                let mut ambiguous_outputs = HashSet::new();
+                for (public_key, target) in package_exports {
+                    let public_suffix = if public_key == "." {
+                        String::new()
+                    } else {
+                        format!("/{}", public_key.trim_start_matches("./"))
+                    };
+                    let specifier = format!(
+                        "jsr:{}@{}{}",
+                        package.config.name, package.config.version, public_suffix
+                    );
+                    if output_mappings
+                        .get(&target.output)
+                        .is_some_and(|existing| existing != &specifier)
+                    {
+                        ambiguous_outputs.insert(target.output);
+                    } else {
+                        output_mappings.insert(target.output, specifier);
+                    }
+                }
+                for (output, specifier) in output_mappings {
+                    if !ambiguous_outputs.contains(&output) {
+                        let output = output.to_string_lossy().replace('\\', "/");
+                        staged.insert(format!("{alias}{output}"), specifier);
+                    }
+                }
+                continue;
+            }
+
+            let matched_exports: Vec<_> = if is_package_root {
+                package_exports
+                    .get(".")
+                    .map(|target| (".".to_string(), target))
+                    .into_iter()
+                    .collect()
+            } else if let Some(relative_output) = relative_built_output {
+                package_exports
+                    .iter()
+                    .filter(|(_, target)| target.output.as_path() == relative_output)
+                    .map(|(public_key, target)| (public_key.clone(), target))
+                    .collect()
             } else {
-                format!("/{}", public_key.trim_start_matches("./"))
+                Vec::new()
             };
-            staged.insert(
-                specifier_key,
-                format!(
-                    "jsr:{}@{}{}",
-                    package.config.name, package.config.version, public_suffix
-                ),
-            );
+            if let [(public_key, _)] = matched_exports.as_slice() {
+                let public_suffix = if public_key == "." {
+                    String::new()
+                } else {
+                    format!("/{}", public_key.trim_start_matches("./"))
+                };
+                staged.insert(
+                    alias.clone(),
+                    format!(
+                        "jsr:{}@{}{}",
+                        package.config.name, package.config.version, public_suffix
+                    ),
+                );
+            }
         }
     }
     Ok(staged)
@@ -719,7 +801,8 @@ fn rewrite_imports(source: &str, import_map: &IndexMap<String, String>) -> Strin
 /// Stage a runtime package into `target/lykn/dist/<pkg>/` for publishing.
 ///
 /// Reads compiled JS from `target/lykn/build/<pkg>/` (populated by
-/// `build_project`), rewrites workspace imports, generates metadata files.
+/// `build_project`), preserves bytes for plugin workspaces or applies the
+/// legacy workspace rewrite otherwise, and generates metadata files.
 fn stage_runtime(
     project_root: &Path,
     pkg_dir: &str,
@@ -752,6 +835,7 @@ fn stage_runtime(
         &dist_dir,
         project_imports,
         live_outputs.as_ref(),
+        staged_imports.is_some(),
     )?;
     if let Some((_, assets)) = &plugin_payload {
         copy_plugin_assets(&pkg_path, &dist_dir, pkg_config, assets)?;
@@ -979,25 +1063,43 @@ fn prepare_dist_dir(dist_dir: &Path) -> Result<(), DistError> {
     })
 }
 
-/// Copy all `.js` files from the source directory to the dist directory,
-/// rewriting workspace imports.
+/// Copy live `.js` files from the build directory to dist.
+///
+/// Plugin workspaces preserve compiled bytes because their staged import map
+/// resolves the original workspace aliases. Ordinary workspaces retain the
+/// legacy text-based rewrite for npm compatibility.
 fn copy_js_files(
     src: &Path,
     dst: &Path,
     project_imports: &IndexMap<String, String>,
     live_outputs: Option<&HashSet<PathBuf>>,
+    preserve_bytes: bool,
 ) -> Result<(), DistError> {
     for path in package_files(src, |p| p.extension().is_some_and(|e| e == "js"))? {
         let relative = path.strip_prefix(src).unwrap_or(&path);
         if live_outputs.is_some_and(|outputs| !outputs.contains(relative)) {
             continue;
         }
-        let content = fs::read_to_string(&path).map_err(|e| DistError::Io {
-            path: path.clone(),
-            source: e,
-        })?;
-        let rewritten = rewrite_imports(&content, project_imports);
-        write_text(&dst.join(relative), &rewritten)?;
+        let target = dst.join(relative);
+        if let Some(parent) = target.parent() {
+            fs::create_dir_all(parent).map_err(|source| DistError::Io {
+                path: parent.to_path_buf(),
+                source,
+            })?;
+        }
+        if preserve_bytes {
+            fs::copy(&path, &target).map_err(|source| DistError::Io {
+                path: path.clone(),
+                source,
+            })?;
+        } else {
+            let content = fs::read_to_string(&path).map_err(|source| DistError::Io {
+                path: path.clone(),
+                source,
+            })?;
+            let rewritten = rewrite_imports(&content, project_imports);
+            write_text(&target, &rewritten)?;
+        }
     }
     Ok(())
 }

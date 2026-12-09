@@ -227,7 +227,23 @@ fn all_files(root: &Path) -> Vec<PathBuf> {
 fn delivered_provider_builds_runs_stages_and_executes_the_selected_export() {
     let h = Harness::new();
     let mut package_config = h.read_config();
+    package_config["exports"] = json!({
+        ".": "./mod.js",
+        "./cli": "./cli.js",
+        "./alternate": "./alternate.js"
+    });
     package_config["imports"] = json!({"path-util": "npm:wrong-path-helper@1.0.0"});
+    h.write_config(&package_config);
+    fs::copy(
+        h.package().join("helper.lykn"),
+        h.package().join("alternate.lyk"),
+    )
+    .unwrap();
+    success(&h.build());
+    let compiled_js = h.root.join("target/lykn/build/plugin-fixture/helper.js");
+    let authored_js_bytes = fs::read(&compiled_js).unwrap();
+    fs::copy(&compiled_js, h.package().join("legacy.js")).unwrap();
+    package_config["exports"]["./legacy"] = json!("./legacy.js");
     h.write_config(&package_config);
 
     success(&h.build());
@@ -243,7 +259,13 @@ fn delivered_provider_builds_runs_stages_and_executes_the_selected_export() {
     let overlay_run = h.lykn_run("packages/plugin-fixture/cli.lykn");
     failure_with(&overlay_run, "overlay-poison");
 
-    initialize_clean_git_repo(&h.root, &[]);
+    initialize_clean_git_repo(
+        &h.root,
+        &[
+            "packages/plugin-fixture/alternate.lyk",
+            "packages/plugin-fixture/legacy.js",
+        ],
+    );
     success(&h.dist());
     let descriptor: Value =
         serde_json::from_slice(&fs::read(staged(&h.root, "lykn-plugin.json")).unwrap()).unwrap();
@@ -262,6 +284,8 @@ fn delivered_provider_builds_runs_stages_and_executes_the_selected_export() {
         serde_json::from_slice(&fs::read(staged(&h.root, "deno.json")).unwrap()).unwrap();
     assert_eq!(staged_config["exports"]["."], "./mod.js");
     assert_eq!(staged_config["exports"]["./cli"], "./cli.js");
+    assert_eq!(staged_config["exports"]["./alternate"], "./alternate.js");
+    assert_eq!(staged_config["exports"]["./legacy"], "./legacy.js");
     assert_eq!(staged_config["lykn"]["plugin"]["entrypoints"][0], "./cli");
     assert_eq!(staged_config["imports"]["path-util"], "jsr:@std/path@1.1.4");
     assert_ne!(
@@ -281,6 +305,11 @@ fn delivered_provider_builds_runs_stages_and_executes_the_selected_export() {
     assert_eq!(
         fs::read(staged(&h.root, "templates/greeting.txt")).unwrap(),
         fs::read(h.package().join("templates/greeting.txt")).unwrap()
+    );
+    assert_eq!(
+        fs::read(staged(&h.root, "legacy.js")).unwrap(),
+        authored_js_bytes,
+        "an authored JavaScript export remains byte-identical"
     );
     let files = all_files(&h.root.join("target/lykn/dist/plugin-fixture"));
     assert!(files.iter().any(|path| path.ends_with("cli.js")));
@@ -358,7 +387,9 @@ fn workspace_alias_maps_to_actual_package_identity_and_public_key() {
     workspace["imports"] = json!({
         "path-util": "jsr:@std/path@1.1.4",
         "assertions": "jsr:@std/assert@1.0.0",
-        "helper/": "./target/lykn/build/path/"
+        "helper/": "./target/lykn/build/path/",
+        "tool-library": "./target/lykn/build/path/mod.js",
+        "sentinel/": "./target/lykn/build/path/"
     });
     fs::write(
         h.workspace_config(),
@@ -372,20 +403,34 @@ fn workspace_alias_maps_to_actual_package_identity_and_public_key() {
     h.write_config(&provider_config);
     let cli = h.package().join("cli.lykn");
     let source = fs::read_to_string(&cli).unwrap();
-    fs::write(
-        &cli,
-        source.replace(
+    let source = source
+        .replace(
             "(import \"path-util\" (basename))",
-            "(import \"helper/src/basename.js\" (basename))",
-        ),
-    )
-    .unwrap();
+            "(import \"helper/src/basename.js\" (basename))\n(import \"tool-library\" (join))",
+        )
+        .replace(
+            "(bind name (basename (?? (get Deno:args 0) \"/world\")))",
+            "(bind name (basename (join \"/users\" (basename (?? (get Deno:args 0) \"/users/world\")))))",
+        )
+        .replace(
+            "(console:log (render-greeting prefix name))",
+            "(console:log \"marker from 'sentinel/nothing.js'\")\n(console:log (render-greeting prefix name))",
+        );
+    assert!(source.contains("(import \"helper/src/basename.js\" (basename))"));
+    assert!(source.contains("(import \"tool-library\" (join))"));
+    assert!(source.contains("marker from 'sentinel/nothing.js'"));
+    fs::write(&cli, source).unwrap();
 
     let member = h.root.join("packages/path");
     fs::create_dir_all(member.join("src")).unwrap();
     fs::write(
         member.join("deno.json"),
-        r#"{"name":"@std/path","version":"1.1.4","exports":{"./basename":"./src/basename.lykn"},"lykn":{"kind":"runtime"}}"#,
+        r#"{"name":"@std/path","version":"1.1.4","exports":{".":"./mod.js","./basename":"./src/basename.js"},"lykn":{"kind":"runtime"}}"#,
+    )
+    .unwrap();
+    fs::write(
+        member.join("mod.lykn"),
+        "(exports join)\n(func join :args (:string base :string child) :returns :string :body (template base \"/\" child))\n",
     )
     .unwrap();
     fs::write(
@@ -397,17 +442,42 @@ fn workspace_alias_maps_to_actual_package_identity_and_public_key() {
     success(&h.build());
     let source_run = h.lykn_run("packages/plugin-fixture/cli.lykn");
     success(&source_run);
-    assert_eq!(stdout(&source_run), "Hello, Ada!\n");
+    assert_eq!(
+        stdout(&source_run),
+        "marker from 'sentinel/nothing.js'\nHello, Ada!\n"
+    );
     initialize_clean_git_repo(
         &h.root,
-        &["packages/path/deno.json", "packages/path/src/basename.lykn"],
+        &[
+            "packages/path/deno.json",
+            "packages/path/mod.lykn",
+            "packages/path/src/basename.lykn",
+        ],
     );
     success(&h.dist());
     let staged_config: Value =
         serde_json::from_slice(&fs::read(staged(&h.root, "deno.json")).unwrap()).unwrap();
     assert_eq!(
-        staged_config["imports"]["@lykn/helper/src/basename.js"],
+        staged_config["imports"]["helper/src/basename.js"],
         "jsr:@std/path@1.1.4/basename"
+    );
+    assert_eq!(
+        staged_config["imports"]["helper/mod.js"],
+        "jsr:@std/path@1.1.4"
+    );
+    assert_eq!(
+        staged_config["imports"]["tool-library"],
+        "jsr:@std/path@1.1.4"
+    );
+    assert!(
+        staged_config["imports"]
+            .get("@lykn/helper/src/basename.js")
+            .is_none()
+    );
+    assert!(
+        staged_config["imports"]
+            .get("sentinel/nothing.js")
+            .is_none()
     );
     assert!(
         staged_config["imports"]
@@ -423,6 +493,12 @@ fn workspace_alias_maps_to_actual_package_identity_and_public_key() {
         helper_config["imports"]["assertions"],
         "jsr:@std/assert@1.0.0"
     );
+    assert_eq!(
+        helper_config["imports"]["tool-library"],
+        "jsr:@std/path@1.1.4"
+    );
+    assert_eq!(helper_config["exports"]["."], "./mod.js");
+    assert_eq!(helper_config["exports"]["./basename"], "./src/basename.js");
     let helper_check = Command::new("deno")
         .args([
             "check",
@@ -449,14 +525,28 @@ fn workspace_alias_maps_to_actual_package_identity_and_public_key() {
         .output()
         .unwrap();
     success(&staged_run);
-    assert_eq!(stdout(&staged_run), "Hello, Ada!\n");
-    let jsr_dry_run = Command::new("deno")
-        .args(["publish", "--dry-run"])
-        .current_dir(staged(&h.root, ""))
-        .stdin(Stdio::null())
-        .output()
-        .unwrap();
+    assert_eq!(
+        stdout(&staged_run),
+        "marker from 'sentinel/nothing.js'\nHello, Ada!\n"
+    );
+    for relative in [
+        "plugin-fixture/mod.js",
+        "plugin-fixture/cli.js",
+        "path/mod.js",
+        "path/src/basename.js",
+    ] {
+        assert_eq!(
+            fs::read(h.root.join("target/lykn/build").join(relative)).unwrap(),
+            fs::read(h.root.join("target/lykn/dist").join(relative)).unwrap(),
+            "plugin-workspace staging must preserve compiled bytes for {relative}"
+        );
+    }
+    let jsr_dry_run = h.run(&["publish", "--jsr", "--dry-run"]);
     success(&jsr_dry_run);
+    let publish_output = stderr(&jsr_dry_run);
+    assert!(publish_output.contains("@lykn/plugin-fixture staged in"));
+    assert!(publish_output.contains("@std/path staged in"));
+    assert!(publish_output.contains("Publishing to JSR"));
 }
 
 #[test]
@@ -518,6 +608,19 @@ fn invalid_plugin_metadata_fails_through_the_dist_path() {
 #[test]
 fn removed_export_source_or_asset_cannot_be_satisfied_by_old_build_output() {
     let h = Harness::new();
+    let mut config = h.read_config();
+    config["exports"] = json!({".": "./mod.js", "./cli": "./cli.js"});
+    h.write_config(&config);
+    success(&h.build());
+    fs::remove_file(h.package().join("cli.lykn")).unwrap();
+    failure_with(&h.dist(), "missing export target");
+    assert!(
+        !h.root
+            .join("target/lykn/dist/plugin-fixture/lykn-plugin.json")
+            .exists()
+    );
+
+    let h = Harness::new();
     success(&h.build());
     fs::remove_file(h.package().join("cli.lykn")).unwrap();
     failure_with(&h.dist(), "missing export target");
@@ -536,6 +639,17 @@ fn removed_export_source_or_asset_cannot_be_satisfied_by_old_build_output() {
             .join("target/lykn/dist/plugin-fixture/lykn-plugin.json")
             .exists()
     );
+}
+
+#[test]
+fn js_template_rejects_ambiguous_live_lykn_sources() {
+    let h = Harness::new();
+    let mut config = h.read_config();
+    config["exports"] = json!({".": "./mod.js", "./cli": "./cli.js"});
+    h.write_config(&config);
+    fs::copy(h.package().join("cli.lykn"), h.package().join("cli.lyk")).unwrap();
+
+    failure_with(&h.build(), "ambiguous Lykn source for .js export template");
 }
 
 #[cfg(unix)]
