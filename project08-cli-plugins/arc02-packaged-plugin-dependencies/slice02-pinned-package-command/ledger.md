@@ -13,6 +13,10 @@ The first issue at7310745c used noncanonical filename cc-iteration01.md.
 That issued file remains unchanged as history; canonical cc-prompt-iteration01.md
 is a byte-identical copy (native cmp0). This filename/record repair does not
 create another product iteration or rewrite the issued prompt.
+[Written followup01](cc-prompt-iteration01-followup01.md) adds independently
+reproduced package-files-root symlink rejection within the same correction1/5;
+original/canonical issued prompt bytes stay unchanged. CDC also reproduced the
+already-listed nested cwd and missing-generation side effect on the e8 binary.
 
 | ID | Criterion | Verify | Significance | Origin | Status | Evidence | Notes |
 | --- | --- | --- | --- | --- | --- | --- | --- |

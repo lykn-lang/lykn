@@ -7,6 +7,9 @@ Current assignment is [correction01](cc-prompt-iteration01.md), count1/5,
 against first candidate60716647 plus visibility repaire8e3ab07. The originally
 issued noncanonical cc-iteration01.md remains unchanged; canonical copy is
 byte-identical. All rows remain open, last canonical gate failed Clippy.
+The same correction includes [written followup01](cc-prompt-iteration01-followup01.md)
+for the independently reproduced package-files-root symlink gap; no prompt
+rewrite or correction-count reset.
 Accepted inputbcffe4ce05eee54ef253f9d0e0cb818747633629, branch
 codex/cli-plugins-packages in existing `.worktrees/0.6.x`. CDC owns planning;
 CC receives source/index only on explicit issue. Same approved models and
