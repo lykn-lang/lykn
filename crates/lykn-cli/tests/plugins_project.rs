@@ -7,7 +7,7 @@ use tempfile::{Builder, TempDir};
 const FIXTURES: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/tests/fixtures/plugins");
 
 struct Harness {
-    _temp: TempDir,
+    temp: Option<TempDir>,
     root: PathBuf,
     provider: PathBuf,
     consumer: PathBuf,
@@ -79,7 +79,7 @@ impl Harness {
         .unwrap();
         fs::write(consumer.join("deno.lock"), "consumer-lock-sentinel").unwrap();
         Self {
-            _temp: temp,
+            temp: Some(temp),
             root,
             provider,
             consumer,
@@ -119,6 +119,20 @@ impl Harness {
 
     fn invoke(&self, argv: &[&str]) -> Output {
         self.run(&self.nested_cwd(), argv)
+    }
+}
+
+impl Drop for Harness {
+    fn drop(&mut self) {
+        if std::thread::panicking()
+            && let Some(temp) = self.temp.take()
+        {
+            let path = temp.keep();
+            eprintln!(
+                "preserved project plugin test evidence after failure: {}",
+                path.display()
+            );
+        }
     }
 }
 
@@ -294,6 +308,16 @@ fn public_exports_runtime_permissions_and_stale_outputs_are_discriminated() {
     );
 
     fs::write(h.provider.join("packages/tool/deno.json"), r#"{"name":"@fixture/tool","exports":{".":"./exit-17.lykn","./cli":"./nested/project-main.lykn","./compiled":"./nested/project-main.js","./read":"./nested/project-read.lykn"}}"#).unwrap();
+
+    let provider_config_path = h.provider.join("project.json");
+    let mut provider_config: Value =
+        serde_json::from_slice(&fs::read(&provider_config_path).unwrap()).unwrap();
+    provider_config["permissions"] = json!({"default":{"read":true}});
+    fs::write(
+        &provider_config_path,
+        serde_json::to_vec(&provider_config).unwrap(),
+    )
+    .unwrap();
 
     let read_file = h.consumer.join("allowed.txt");
     fs::write(&read_file, "CONSUMER_READ").unwrap();
@@ -538,12 +562,68 @@ fn overlay_lock_and_static_catalogue_preserve_ownership() {
 }
 
 #[test]
+fn malformed_public_keys_are_rejected_during_static_discovery() {
+    let h = Harness::new();
+    let malformed = ["", "private", "../parent"];
+    let mut entries = Vec::new();
+    let mut missing_roots = Vec::new();
+    for (index, entrypoint) in malformed.iter().enumerate() {
+        let name = format!("bad-key-{index}");
+        let missing = h.root.join(format!("absent-provider-{index}"));
+        let mut entry = h.project_provider(entrypoint, &[]);
+        entry["name"] = json!(name);
+        entry["provider"]["project"] = json!(missing);
+        entries.push(entry);
+        missing_roots.push((name, missing));
+    }
+    let valid_name = "valid-unrelated";
+    let valid_missing = h.root.join("absent-valid-provider");
+    let mut valid = h.project_provider("./cli", &[]);
+    valid["name"] = json!(valid_name);
+    valid["provider"]["project"] = json!(valid_missing);
+    entries.push(valid);
+    h.registrations(entries);
+
+    let list = h.run(&h.consumer, &["plugin", "list"]);
+    assert_eq!(list.status.code(), Some(2), "{}", stderr(&list));
+    assert!(stdout(&list).contains(valid_name), "{}", stdout(&list));
+    assert!(!stdout(&list).contains("bad-key-"), "{}", stdout(&list));
+    for (index, (name, missing)) in missing_roots.iter().enumerate() {
+        let indexed = format!("registration {index} ({name})");
+        assert!(stderr(&list).contains(&indexed), "{}", stderr(&list));
+        assert!(
+            stderr(&list).contains("clean `./...` public export key"),
+            "{}",
+            stderr(&list)
+        );
+        let selected = h.invoke(&[name]);
+        assert_eq!(selected.status.code(), Some(2), "{}", stderr(&selected));
+        assert!(
+            stderr(&selected).contains(&indexed),
+            "{}",
+            stderr(&selected)
+        );
+        assert!(
+            stderr(&selected).contains("clean `./...` public export key"),
+            "{}",
+            stderr(&selected)
+        );
+        assert!(!missing.exists());
+    }
+    assert!(!valid_missing.exists());
+    assert!(!h.provider.join("target/lykn/build").exists());
+}
+
+#[test]
 fn invalid_runtime_args_and_cross_kind_duplicates_are_isolated() {
     let h = Harness::new();
     let invalid = h.project_provider("./cli", &["--config=other.json"]);
     let mut duplicate_exec = h.project_provider("./cli", &[]);
     duplicate_exec["provider"] = json!({"kind":"executable","program":"/missing"});
-    let valid = h.project_provider("./cli", &["--no-prompt"]);
+    let valid = h.project_provider(
+        "./cli",
+        &["--no-prompt", "--allow-env=LYKN,LYKN_PLUGIN_CONTEXT"],
+    );
     duplicate_exec["name"] = json!("dup");
     let mut duplicate_project = valid.clone();
     duplicate_project["name"] = json!("dup");
@@ -572,4 +652,7 @@ fn invalid_runtime_args_and_cross_kind_duplicates_are_isolated() {
     assert_eq!(selected_duplicate.status.code(), Some(2));
     assert!(stderr(&selected_duplicate).contains("duplicate registration"));
     assert!(!h.provider.join("target/lykn/build").exists());
+    let valid_output = h.invoke(&["valid-tool"]);
+    success(&valid_output);
+    assert!(stdout(&valid_output).contains("PROJECT_PLUGIN"));
 }

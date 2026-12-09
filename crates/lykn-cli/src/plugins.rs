@@ -404,6 +404,13 @@ fn parse_entry(index: usize, entry: &Value, root: &Path) -> Result<PluginCommand
                         "entrypoint must be a string",
                     )
                 })?;
+            if entrypoint != "." && clean_relative_export(entrypoint).is_none() {
+                return Err(invalid(
+                    index,
+                    Some(name_text.clone()),
+                    "entrypoint must be `.` or a clean `./...` public export key",
+                ));
+            }
             let runtime_args = string_array(
                 provider.get("runtimeArgs"),
                 index,
@@ -1132,7 +1139,9 @@ mod path_tests {
         let root = Path::new("/provider/root");
         assert_eq!(
             rebase_import_path("cmd", "./nested:tool/helper.js", root).unwrap(),
-            "/provider/root/./nested:tool/helper.js"
+            root.join("./nested:tool/helper.js")
+                .to_str()
+                .expect("expected native provider path")
         );
         assert_eq!(
             rebase_import_path("cmd", "jsr:@scope/tool", root).unwrap(),
@@ -1465,7 +1474,9 @@ mod tests {
             "--config=other.json",
             "--lock=other.lock",
             "--import-map=map.json",
+            "-P",
             "-P=permissions.json",
+            "--permission-set=permissions.json",
             "--watch",
             "--inspect",
             "--help",
