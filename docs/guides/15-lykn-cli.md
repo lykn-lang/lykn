@@ -498,6 +498,12 @@ Invocation preflights that graph from the prepared cache, then runs the actual
 compiled entrypoint with the consumer's working directory and the exact native
 argument tail. The provider returns its numeric process status.
 
+The native tool-lock replacement has an atomic commit point. Errors before the
+rename preserve the previous lock. If parent-directory sync fails after the
+rename, preparation returns status 2 with a `COMMITTED` durability-unconfirmed
+diagnostic; the installed lock and new prepared state are active, and the error
+does not mean the prior state was restored.
+
 The package provider remains publisher-controlled and should be trusted. Its
 explicit runtime grants apply to invocation; they do not sandbox publication,
 preparation or Lykn's build step. See the runnable

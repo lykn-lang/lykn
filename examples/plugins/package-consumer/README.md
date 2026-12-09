@@ -30,6 +30,12 @@ consumer workspace or running provider code. Frozen offline preparation uses
 the existing tool lock and verified cache. `lykn build` is a separate operation
 for the consumer's own package.
 
+If preparation fails before atomic lock replacement, the previous tool lock
+remains selected. If parent-directory sync fails after replacement, the command
+returns a `COMMITTED` durability-unconfirmed error: the new lock and prepared
+state are active, though their crash durability could not be confirmed. That
+error does not mean the previous state was restored.
+
 The provider receives only the grants in `runtimeArgs`: read access scoped to
 this package's prepared cache under
 `target/lykn/plugins/packages/lykn/plugin-fixture` and environment access for

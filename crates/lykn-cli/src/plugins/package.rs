@@ -305,6 +305,47 @@ fn prepare_selected_with(
     offline: bool,
     registry_source: &dyn RegistrySource,
 ) -> Result<(), String> {
+    prepare_selected_impl(
+        root,
+        discovery,
+        selected,
+        frozen,
+        offline,
+        registry_source,
+        package_store::write_lock_atomic,
+    )
+}
+
+#[cfg(test)]
+fn prepare_selected_with_lock_writer(
+    root: &Path,
+    discovery: &super::Discovery,
+    selected: BTreeMap<String, (&PluginCommand, &PackageProvider)>,
+    frozen: bool,
+    offline: bool,
+    registry_source: &dyn RegistrySource,
+    write_lock: impl Fn(&Path, &package_store::ToolLock) -> Result<(), package_store::LockWriteError>,
+) -> Result<(), String> {
+    prepare_selected_impl(
+        root,
+        discovery,
+        selected,
+        frozen,
+        offline,
+        registry_source,
+        write_lock,
+    )
+}
+
+fn prepare_selected_impl(
+    root: &Path,
+    discovery: &super::Discovery,
+    selected: BTreeMap<String, (&PluginCommand, &PackageProvider)>,
+    frozen: bool,
+    offline: bool,
+    registry_source: &dyn RegistrySource,
+    write_lock: impl Fn(&Path, &package_store::ToolLock) -> Result<(), package_store::LockWriteError>,
+) -> Result<(), String> {
     let guard = PrepareGuard::acquire(root)?;
     package_store::ensure_owned_dir(root, &package_deno_dir(root))?;
     let project_path = root.join("project.json");
@@ -458,7 +499,7 @@ fn prepare_selected_with(
     validate_prepare_snapshot(root, &project_path, &source_snapshot, &previous_lock_bytes)?;
     publish_generations(&mut generations)?;
     if lock_changed {
-        package_store::write_lock_atomic(root, &lock)?;
+        write_lock(root, &lock).map_err(package_store::LockWriteError::diagnostic)?;
     }
     drop(guard);
     Ok(())
@@ -1234,6 +1275,19 @@ mod tests {
     use std::sync::Mutex;
 
     #[cfg(unix)]
+    struct RestorePermissions {
+        path: PathBuf,
+        original: fs::Permissions,
+    }
+
+    #[cfg(unix)]
+    impl Drop for RestorePermissions {
+        fn drop(&mut self) {
+            let _ = fs::set_permissions(&self.path, self.original.clone());
+        }
+    }
+
+    #[cfg(unix)]
     #[test]
     fn invocation_command_preserves_non_utf8_tail_as_native_argument() {
         use std::os::unix::ffi::{OsStrExt, OsStringExt};
@@ -1667,6 +1721,120 @@ mod tests {
         assert_eq!(
             fs::read(root.join(package_store::TOOL_LOCK)).unwrap(),
             union_bytes
+        );
+
+        let mut added_alias = project.clone();
+        added_alias["imports"]["new-alias"] = serde_json::json!("jsr:@scope/tool@1.2.3");
+        added_alias["lykn"]["plugins"]["commands"]
+            .as_array_mut()
+            .unwrap()
+            .push(serde_json::json!({
+                "name": "new-tool",
+                "summary": "New package alias",
+                "provider": {
+                    "kind": "package",
+                    "dependency": "new-alias",
+                    "entrypoint": "./cli",
+                    "runtimeArgs": []
+                }
+            }));
+        fs::write(
+            root.join("project.json"),
+            serde_json::to_vec(&added_alias).unwrap(),
+        )
+        .unwrap();
+        let added_discovery = super::super::discover(root, &BTreeSet::new());
+        let previous_bytes = fs::read(root.join(package_store::TOOL_LOCK)).unwrap();
+        #[cfg(unix)]
+        {
+            let restore = RestorePermissions {
+                path: root.to_path_buf(),
+                original: fs::metadata(root).unwrap().permissions(),
+            };
+            use std::os::unix::fs::PermissionsExt;
+            let original_mode = fs::metadata(root).unwrap().permissions().mode();
+            fs::set_permissions(root, fs::Permissions::from_mode(0o300)).unwrap();
+            let precommit_error = prepare_selected_with(
+                root,
+                &added_discovery,
+                choose(&added_discovery, &["new-tool"]),
+                false,
+                false,
+                &registry,
+            )
+            .unwrap_err();
+            drop(restore);
+            assert_eq!(
+                fs::metadata(root).unwrap().permissions().mode(),
+                original_mode
+            );
+            assert!(precommit_error.contains("before committing tool lock"));
+            assert!(!precommit_error.contains("COMMITTED"));
+            assert_eq!(
+                fs::read(root.join(package_store::TOOL_LOCK)).unwrap(),
+                previous_bytes
+            );
+        }
+        let old_selection = choose(&added_discovery, &["fixture-tool"]);
+        let (old_plugin, old_provider) = old_selection.get("fixture-tool").unwrap();
+        let old_status = launch_prepared(
+            old_plugin,
+            old_provider,
+            root,
+            executable.to_str().unwrap(),
+            "{}".to_owned(),
+            &[],
+        )
+        .unwrap();
+        assert!(old_status.success());
+        assert_eq!(
+            fs::read(root.join(package_store::TOOL_LOCK)).unwrap(),
+            previous_bytes
+        );
+
+        let new_selection = choose(&added_discovery, &["new-tool"]);
+        let postcommit_error = prepare_selected_with_lock_writer(
+            root,
+            &added_discovery,
+            new_selection,
+            false,
+            false,
+            &registry,
+            |root, lock| {
+                package_store::write_lock_atomic_with_sync(root, lock, |_parent| {
+                    assert_ne!(
+                        fs::read(root.join(package_store::TOOL_LOCK)).unwrap(),
+                        previous_bytes
+                    );
+                    Err(std::io::Error::other("controlled directory sync failure"))
+                })
+            },
+        )
+        .unwrap_err();
+        assert!(postcommit_error.contains("COMMITTED"));
+        assert!(postcommit_error.contains(package_store::TOOL_LOCK));
+        assert!(postcommit_error.contains("activated the new prepared state"));
+        assert!(postcommit_error.contains("durability is unconfirmed"));
+        assert!(postcommit_error.contains("controlled directory sync failure"));
+        let committed_bytes = fs::read(root.join(package_store::TOOL_LOCK)).unwrap();
+        assert_ne!(committed_bytes, previous_bytes);
+        let committed: package_store::ToolLock = serde_json::from_slice(&committed_bytes).unwrap();
+        assert!(committed.packages.contains_key("new-alias"));
+        let new_selection = choose(&added_discovery, &["new-tool"]);
+        let (new_plugin, new_provider) = new_selection.get("new-tool").unwrap();
+        let new_status = launch_prepared(
+            new_plugin,
+            new_provider,
+            root,
+            executable.to_str().unwrap(),
+            "{}".to_owned(),
+            &[],
+        )
+        .unwrap();
+        assert!(new_status.success());
+        assert_eq!(
+            fs::read(root.join(package_store::TOOL_LOCK)).unwrap(),
+            committed_bytes
         );
     }
 
