@@ -243,3 +243,18 @@ Provider README/CLI15 guidance may explain that normal lock/clean-tree rule.
 This is local S01 configuration/compatibility work, no new package dependency,
 consumer lock or publication. All nine rows remain open; CDC retains planning,
 CC receives source/index on dispatch. Actual findings are in cdc-verification.
+
+## Correction03 CC return — 2026-12-09
+
+The issued `cc-prompt-iteration03.md` (correction03/5) is implemented at clean
+source candidate `bcffe4ce05eee54ef253f9d0e0cb818747633629`. Equivalent public
+keys to one output select an existing root key first, otherwise the lexical
+key; live-source collision rejection is unchanged. The provider's generated
+root lock is tracked and the normal clean-tree build/run/dist/publish-dry-run
+recipe passes without mutating the lock. Focused 103/8, canonical make check,
+committed-HEAD citations, and candidate diff-check passed. Actual initial
+fixture failures, exact wrapper warning, counts, limits and nine-row
+attestation are in `artifacts/execution-notes.md`. All nine rows remain open
+pending CDC reproduction and acceptance. Source/index is returned to CDC; the
+planning evidence return commit is recorded in the closing report after
+commit. No S02 work or external action was performed.

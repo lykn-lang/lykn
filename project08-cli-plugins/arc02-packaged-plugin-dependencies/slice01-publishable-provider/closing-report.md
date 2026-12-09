@@ -3,7 +3,8 @@
 **State:** returned for independent CDC review; not accepted. All nine ledger
 rows remain open.
 
-Planning evidence return is the scoped four-path correction02 evidence commit.
+Correction02 planning return: `d4d80a189ca7762a81b66eb8f7b15f909fe97f5a`;
+correction03 evidence is recorded in the four-path planning update below.
 
 ## Candidate and validation — initial return (superseded by correction02 below)
 
@@ -79,3 +80,31 @@ claim generic normalization of raw non-plugin `.lykn` exports. All nine rows
 remain open. Source/index ownership is returned to CDC at the candidate above;
 this closing report is part of the scoped planning evidence handback. No S02
 or external action was performed; CDC determines acceptance independently.
+
+## Correction03 return — 2026-12-09
+
+Candidate `bcffe4ce05eee54ef253f9d0e0cb818747633629` on
+`codex/cli-plugins-packages` is the clean returned source/index HEAD. Its exact
+five-path scope and real-LF coauthor trailers are recorded in execution notes;
+release/0.6.x remains unchanged. Correction03 makes equivalent public keys
+for one JS output choose an existing root key first and otherwise the lexical
+key; existing true live-source collision rejection is unchanged. The owned
+graph control uses prefix and bare aliases, actual source/staged execution and
+the wrapper dry-run. The published example tracks its actual provider root
+lock; an untouched-provider case starts with clean Git and verifies lock bytes
+and status stay unchanged through build/run/dist/dry-run.
+
+Focused results are CLI library 103/103 and package-dist 8/8. The first
+captured canonical `NO_COLOR=1 make check` exited 0: JS/Lykn 1,578/67, docs
+482 generated blocks (15 skipped; 482 executed passed), and Rust included
+lib 103/main 207/package-dist 8. Committed-HEAD citations passed
+64 documents/601 citations. The focused process output contains the actual
+slow-types warning; exact wording, three early fixture failures, preserved
+roots and captured log paths are in execution notes. Local DD-53 `render.lykn`
+compilation passed; no full Mycelium, cross-platform, registry-consumption or
+publication claim is made. Earlier CDC review's 15 nonselected doc blocks
+across 9 no-Lykn files are distinct from this gate's 15 skipped blocks.
+
+All nine rows remain open pending independent CDC reproduction. Source/index
+ownership returns to CDC at `bcffe4ce`; this report is part of the scoped
+planning evidence return. No S02 or external action was performed.
