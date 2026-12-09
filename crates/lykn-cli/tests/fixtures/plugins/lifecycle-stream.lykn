@@ -1,0 +1,7 @@
+(console:log "LIFECYCLE_STREAM_READY")
+(console:error "LIFECYCLE_STREAM_STDERR")
+(bind reader (Deno:stdin:readable:getReader))
+(bind result (await (reader:read)))
+(bind payload (-> (new TextDecoder) (:decode result:value)))
+(console:log (template "LIFECYCLE_ECHO:" payload))
+(Deno:exit 23)

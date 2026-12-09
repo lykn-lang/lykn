@@ -1,0 +1,25 @@
+{
+  "workspace": ["packages/local-consumer"],
+  "imports": {},
+  "lykn": {
+    "plugins": {
+      "version": 1,
+      "commands": [
+        {
+          "name": "local-tool",
+          "summary": "Run the sibling Lykn project tool",
+          "provider": {
+            "kind": "lykn-project",
+            "project": "../local-provider",
+            "package": "@example/local-tool",
+            "entrypoint": ".",
+            "runtimeArgs": [
+              "--no-prompt",
+              "--allow-env=LYKN,LYKN_PLUGIN_CONTEXT"
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

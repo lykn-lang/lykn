@@ -1,0 +1,7 @@
+(Deno:addSignalListener "SIGINT"
+  (fn ()
+    (console:log "LIFECYCLE_SIGNAL_CLEANUP")
+    (Deno:exit 0)))
+(console:log "LIFECYCLE_SIGNAL_READY")
+(console:log Deno:pid)
+(set-interval (fn () 0) 1000)
