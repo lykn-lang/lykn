@@ -33,6 +33,8 @@ jobs:
       - name: Prepare locked assertion graph for cached-only M6
         run: deno cache --check=all --frozen-lockfile --config project.json jsr:@std/assert
       - name: Canonical gate including real plugin lifecycle tests
+        env:
+          NO_COLOR: "1"
         run: make check
       - name: Verify gate preserved tracked files
         run: git diff --exit-code
