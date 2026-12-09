@@ -32,14 +32,19 @@ lykn run --no-prompt --allow-env=LYKN,LYKN_PLUGIN_CONTEXT packages/plugin-fixtur
 lykn run --no-prompt --allow-env=LYKN,LYKN_PLUGIN_CONTEXT packages/plugin-fixture/cli.lykn watch
 ```
 
-`inspect` prints the working directory, executable path, five-field plugin
-context and exact argument vector. `exit17` returns numeric status 17. `echo`
-copies stdin to stdout. `watch` prints `PACKAGE_PLUGIN_WATCH_READY`, then
-handles foreground Ctrl-C by printing `PACKAGE_PLUGIN_CLEANUP` and exiting
-with status 0. The watch mode installs its signal listener before printing
-readiness and keeps the event loop alive with an interval. The asset greeting
-mode still needs its scoped `--allow-read` grant; these diagnostic modes do
-not read the asset.
+`inspect` prints the working directory, inherited `LYKN` and
+`LYKN_PLUGIN_CONTEXT` values, and exact argument vector. `lykn run` only grants
+access to those environment names; it does not synthesize plugin-dispatch
+values, so they may be `undefined` unless the calling shell set them. Actual
+registered dispatch supplies the selected executable and five-field plugin
+context. `exit17` returns numeric status 17. `echo` copies stdin to stdout.
+`watch` prints `PACKAGE_PLUGIN_WATCH_READY`; its SIGINT handler prints
+`PACKAGE_PLUGIN_CLEANUP` and calls `Deno.exit(0)`. In the foreground shell
+control, Ctrl-C also reaches the host and the observed outer status is 130, so
+the handler's requested exit status is not the shell command status. The watch
+mode installs its signal listener before readiness and keeps the event loop
+alive with an interval. The asset greeting mode still needs its scoped
+`--allow-read` grant; these diagnostic modes do not read the asset.
 
 The workspace's root `deno.lock` is generated from this provider's declared
 runtime dependency and is committed with the source. Commit source, config and
