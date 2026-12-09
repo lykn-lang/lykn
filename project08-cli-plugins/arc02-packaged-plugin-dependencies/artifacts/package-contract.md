@@ -131,6 +131,14 @@ and no network; both require existing matching pins/lock and sufficient cache.
 integrities, without changing committed bytes. Missing/stale state yields a
 named error2 with a prepare hint, not an unpinned fallback.
 
+Resolve the complete selected set before acquisition: reject unknown, disabled
+or non-package names and collapse repeated names. Explicit valid names remain
+usable alongside unrelated invalid registrations, as in Arc01. For implicit
+all-package selection, catalogue diagnostics abort before any acquisition or
+lock mutation and suggest selecting valid names explicitly; an empty package
+selection is error2. Once selected, preparation is one transaction across that
+set, never a sequence of partially committed per-command successes.
+
 One committed consumer file `lykn.plugins.lock.json` contains version1,
 package-alias records (exact specifier, raw JSR version-metadata SHA256 integrity
 and sorted prepared public-entrypoint keys), and the Deno graph lock as JSON.
@@ -226,6 +234,17 @@ consumer cwd/original cwd, actual current_exe LYKN, five-field v1 context,
 inherited I/O/environment and numeric exit behavior. No implicit asset read,
 env/net/-A grant or publisher macro/source recompilation. Spawn/wait/nonnumeric
 remain named1; configuration/preparation errors2; numeric child status preserved.
+
+Before provider execution, use the native entrypoint graph preparation command
+with cached-only/frozen/no-config and the owned lock/cache to validate that the
+selected graph is actually available. It performs no provider evaluation and
+cannot acquire missing modules. A missing/corrupt graph is a named preparation
+error2 with the command/prepare hint, rather than a misleading provider status.
+Tool spawn/wait infrastructure failures remain named1. Provider permission
+failures after execution starts are the actual child's numeric status, not
+rewritten as configuration errors. No compiler or online fetch helper runs on
+this invocation path. Runtime provider network I/O remains solely subject to
+explicit consumer grants; cached-only concerns module acquisition.
 
 Package-specific conflict rule: Arc01's shared RunRuntime accepts frozen=false
 for ordinary local runs, but package registration runtimeArgs must reject that
