@@ -1,4 +1,27 @@
-# Ubuntu witness proposal — no remote authority yet
+# Ubuntu witness proposal — exact run approved
+
+## Operator authority — 2026-12-08
+
+Before external action, root supplied the exact approved async question:
+
+> May I push `codex/cli-plugins-linux-witness` at `a0e0e559` to `lykn-lang/lykn` and run its single Ubuntu `make check` job? This uploads the reviewed candidate plus CI workflow and uses GitHub Actions minutes and dependency downloads.
+
+Exact submitted answer:
+
+> Approve push and Ubuntu run
+
+The other offered option was "Hold the remote run". Root attests the Operator
+explicitly submitted the first option; authority is not inferred from a default
+or elapsed time. This authorizes only the full-SHA/refspec below and its one
+Ubuntu job. CDC revalidated clean taskdacb3a79, validationa0e0e559, release82,
+clean planning9bf45fe7 and github=git@github.com:lykn-lang/lykn.git. Read-only
+native ls-remote exited0 with no proposed remote ref immediately before this
+record. No push/run has occurred at this point. All other restrictions remain.
+
+The original preapproval proposal/history below is preserved; this supplement
+supersedes only its absence-of-authority statements for the exact approved
+operation. Failed/unavailable Linux still cannot be waived, and another push/
+run is not implicitly authorized.
 
 2026-12-08. Exact local product candidate:
 dacb3a7968c367995a6ed15f0cfff75694019cb8, independently reviewed/gated on

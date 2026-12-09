@@ -1,7 +1,7 @@
 ---
 project: project08-cli-plugins
 status: active
-version: "1.5"
+version: "1.6"
 planned-release: null
 implementation-source: release/0.6.x
 depends-on: []
@@ -31,6 +31,15 @@ below, which describe original preparation. The endpoint is Arc01's three
 slices including corrections (five-pass cap), independent review, local commits,
 closure and CDC retrospectives. No Arc02 advancement, merge, push, release,
 publication, remote CI or source propagation is authorized.
+
+**Narrow supplement, 2026-12-08:** the Operator subsequently explicitly
+approved the prepared validation push ata0e0e559498f12d0d125e7184d320553e53a837f
+and its single Ubuntu make check run on lykn-lang/lykn. The [exact authority
+record](arc01-local-plugins/artifacts/ubuntu-witness-proposal.md#operator-authority--2026-12-08)
+preserves the submitted question/answer. This supersedes only that specific
+external restriction; all other ref/remote writes, repeated runs, merges,
+publication/releases, VM setup and later arcs remain unauthorized. Revalidate
+identities/ref absence before the exact push, then monitor its actual result.
 
 | Role / actual context | Requested configuration | Scope / ownership |
 |---|---|---|
@@ -281,6 +290,10 @@ implementer has been dispatched and no source files changed. Implementation,
 independent review, composition and human acceptance remain future work.
 
 ## Version history
+
+- **v1.6 — 2026-12-08:** Recorded explicit Operator approval of the exact
+  prepared validation push/single Ubuntu job before external action. Retained
+  verbatim authority and all remaining boundaries; Linux is not yet witnessed.
 
 - **v1.5 — 2026-12-08:** Fresh arc/workflow review completed without actionable
   finding; prepared exact local CI-only branch/commit a0e0e559 and restored task

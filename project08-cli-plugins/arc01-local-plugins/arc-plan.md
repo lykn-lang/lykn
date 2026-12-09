@@ -1,7 +1,7 @@
 ---
 arc: arc01-local-plugins
 status: active
-version: "1.8"
+version: "1.9"
 source-branch: codex/cli-plugins-local
 ---
 
@@ -20,6 +20,14 @@ arc composition. Use cdc-verification.md with actual authorship; complete
 slice/arc cdc-retrospective.md. Local commits are authorized. Endpoint: all
 three slices and Arc01 closure. No Arc02, merge, push, publication, remote CI
 or propagation. Planning ownership handoffs are serial and explicit.
+
+**Narrow external supplement, 2026-12-08:** Operator explicitly approved
+validationa0e0e559498f12d0d125e7184d320553e53a837f on
+codex/cli-plugins-linux-witness to github/lykn-lang/lykn and its single Ubuntu
+make check job. The [verbatim authority](artifacts/ubuntu-witness-proposal.md#operator-authority--2026-12-08)
+supersedes only that operation's earlier prohibition. No other push/run/ref,
+force, PR, merge, release/publication target, VM or later arc is authorized.
+Linux/final closure remain open until actual successful verified evidence.
 
 The managed-worktree request later returned an unused clean detached checkout;
 root's archive request was refused by app primary-checkout verification. It
@@ -182,6 +190,10 @@ Makefile remotes. Linux and final child/arc acceptance remain open; current
 coverage is25/27 child rows and5/7 arc rows done, with interim retrospectives.
 
 ## Version history
+
+- **v1.9 — 2026-12-08:** Applied explicit submitted approval for the exact
+  validation push and one Ubuntu job; recorded authority before execution.
+  All other external boundaries and pending Linux/closure gates remain intact.
 
 - **v1.8 — 2026-12-08:** Fresh independent source/workflow review passed;
   local validationa0e0e559 is prepared with verified unchanged product and task

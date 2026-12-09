@@ -41,3 +41,13 @@ Repository policy requires all authored research helper/script/orchestration/
 validation logic to be Lykn. Do not introduce Python, Node or another scripting
 language. Direct shell/CLI invocation and simple filesystem lifecycle are allowed.
 No push, publication, release or source/planning merge is authorized here.
+
+**Narrow authority supplement, 2026-12-08:** Duncan explicitly submitted
+"Approve push and Ubuntu run" for the exact validation branch/commit
+codex/cli-plugins-linux-witness at a0e0e559498f12d0d125e7184d320553e53a837f
+to lykn-lang/lykn and its single Ubuntu make check job. The verbatim question,
+answer, refspec and effects are retained in
+arc01-local-plugins/artifacts/ubuntu-witness-proposal.md. This supersedes the
+preceding no-push/remote-CI restriction only for that one operation. No force,
+other ref/remote write, PR, merge, release, publication target, VM setup or next
+arc is authorized; further pushes/runs require a new concrete disposition.
