@@ -119,7 +119,7 @@ fn clean_relative_path(value: &str) -> Option<PathBuf> {
     Some(result)
 }
 
-pub(crate) fn clean_export_key(key: &str) -> bool {
+pub fn clean_export_key(key: &str) -> bool {
     if key == "." {
         return true;
     }
@@ -131,7 +131,7 @@ pub(crate) fn clean_export_key(key: &str) -> bool {
     !relative.starts_with("./") && clean_relative_path(relative).is_some()
 }
 
-pub(crate) fn valid_scoped_package_name(name: &str) -> bool {
+pub fn valid_scoped_package_name(name: &str) -> bool {
     let Some(rest) = name.strip_prefix('@') else {
         return false;
     };
@@ -155,7 +155,7 @@ pub(crate) fn valid_scoped_package_name(name: &str) -> bool {
         })
 }
 
-pub(crate) fn valid_semver(version: &str) -> bool {
+pub fn valid_semver(version: &str) -> bool {
     fn numeric(value: &str) -> bool {
         !value.is_empty()
             && value.bytes().all(|byte| byte.is_ascii_digit())
