@@ -189,3 +189,28 @@ authority. Required controls: conflicting package imports and project.local
 poison cannot alter root-owned local/staged execution; a package-only runtime
 alias cannot make otherwise unresolved source pass JSR validation. Preserve
 existing npm metadata extraction without claiming plugin export/assets parity.
+
+## CC execution return — iteration01
+
+CC returned candidate source HEAD
+`3586d7ae89dc00a24d23dcb4622601775940c992` after implementation commit
+`eba21f654ebf20e468fe8864b1fc4faa743363f1` and a narrow Clippy repair. The
+first full `make check` failed only at Clippy (`let_and_return` and
+`type_complexity`); the repair commit resolved those lints. The unchanged
+canonical gate then exited 0, JS/Lykn was 1,578/67 steps, docs 482, and
+committed-HEAD citation validation passed 64 documents/601 citations. Focused
+lib/integration suites passed 102/6. Exact logs, correction readback, limits
+and all nine CC-only row dispositions are in
+`artifacts/execution-notes.md`.
+
+Rows remain open pending independent CDC reproduction and acceptance. CDC
+read-only review reports that the copied example's `.js` staging-template
+export fails actual `lykn build` with missing `./mod.js`; S01-02 and S01-06
+therefore remain explicitly open. CDC additionally reproduced an unrelated
+literal rewrite in staged behavior and a root bare-alias mapping miss after
+source run/dist succeeded; the planned iteration02 will address that mapper
+behavior. CDC independently confirmed binary asset byte identity across build
+and dist. A candidate-range whitespace finding in `greeting.txt` is also left
+for the correction. No repair is authorized without a numbered correction.
+Source/index ownership has returned to CDC; no S02 work or external action was
+performed.
