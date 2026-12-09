@@ -1,11 +1,21 @@
 ---
 arc: arc01-local-plugins
-status: active
-version: "1.14"
+status: complete
+version: "1.15"
 source-branch: codex/cli-plugins-local
 ---
 
 # Arc 01 — usable local plugins
+
+**Closed2026-12-09:** all27child/7arc rows independently done on immutable
+productdacb3a79. Actual Ubuntu48240604239 at validation322bc701 passes full
+canonical gate and final tracked diff, completing the macOS/PTY/fresh assembly
+evidence. [Final verification](cdc-verification.md), [closing report](closing-report.md)
+and completed retrospectives preserve identities, failures, warning/docskip
+qualifications, late guide audit and open ordinary-CI maintenance debt.
+Bounded counter1/3consumed,2unused; no further run or later arc. Earlier
+checkpoints/authority statements below are historical, superseded only by
+their explicit later records. Project remains active, not complete.
 
 2026-12-09: Operator explicitly approved up to three additional CI-only
 attempts on the same validation ref and immutable product, starting with
@@ -90,7 +100,7 @@ Planning home is the existing `planning` worktree, no source/planning merge.
 |---|---|---|---|
 | [slice01-executable-command](slice01-executable-command/slice-plan.md) | Explicit executable command registration, static catalogue help/list, exact argv/context and numeric exit behavior through the public CLI | Current Clap/process/config facilities at release82; local Deno for Lykn-authored process probes | Accepted at3d3a9feb; nine rows reproduced, retrospective complete |
 | [slice02-lykn-project-provider](slice02-lykn-project-provider/slice-plan.md) | A separate local Lykn tool project is prepared with its own config and invoked in a consumer without building that consumer; explicit runtime permission/config behavior | Accepted Slice01 at3d3a9feb and existing native build/run APIs; exact project/package/export/runtime schema in its plan | Accepted atc8251a68 after one correction; nine rows reproduced and retrospective complete |
-| [slice03-local-lifecycle-and-composition](slice03-local-lifecycle-and-composition/slice-plan.md) | Complete local development/interrupt/output behavior, independent provider/consumer examples and documented supported platform behavior compose into the arc capability | Accepted S02 atc8251a68; concrete live-I/O/process-group/selected-child controls and paired example; actual platform route retained | Seven rows done atdacb3a79, both PTYs and fresh composition pass; Linux/final closure remain open |
+| [slice03-local-lifecycle-and-composition](slice03-local-lifecycle-and-composition/slice-plan.md) | Complete local development/interrupt/output behavior, independent provider/consumer examples and documented supported platform behavior compose into the arc capability | Accepted S02 atc8251a68; concrete live-I/O/process-group/selected-child controls and paired example; actual platform route retained | Accepted atdacb3a79; nine rows done after macOS/PTY/fresh review and actual Ubuntu48240604239 full gate/final diff |
 
 Each slice includes its relevant tests, public docs and source integration. Do
 not turn the remaining entries into generic research-only assignments or write
@@ -226,6 +236,11 @@ Makefile remotes. Linux and final child/arc acceptance remain open; current
 coverage is25/27 child rows and5/7 arc rows done, with interim retrospectives.
 
 ## Version history
+
+- **v1.15 — 2026-12-09:** Close all 27 child and seven arc obligations at
+  immutable product dacb3a79 after actual Ubuntu full gate/final diff, local
+  foreground PTYs and fresh independent composition review. Bounded counter
+  1/3 consumed, two unused; project/later-arc scope remains open.
 
 - **v1.12 — 2026-12-08:** Recorded explicit second push/job authority for
   the exact reviewed CI-only amendment, before action. Linux outcome pending.

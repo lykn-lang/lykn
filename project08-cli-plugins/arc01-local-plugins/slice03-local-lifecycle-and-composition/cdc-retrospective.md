@@ -1,4 +1,44 @@
-# CDC retrospective — Slice03 (closure pending)
+# CDC retrospective — Slice03 complete
+
+## Final outcome and follow-through — 2026-12-09
+
+CDC `/root/cdc_arc01`, requested Sol6.1 High, completes this retrospective on
+immutable productdacb3a79. All nine S03 rows are independently accepted after
+actual Ubuntu48240604239 passes canonical full gate/final tracked diff,
+completing local macOS/actual foreground PTY and fresh assembly evidence. No product
+signal handler/supervisor/dependency was added. Inspection scope and actual
+counts/qualification are in cdc-verification.md; this learning record does
+not provide another acceptance verdict or a model comparison.
+
+The external phase confirms why platform availability belonged in the contract:
+host-green did not imply a cold Ubuntu gate. Two unchanged M6 prerequisites
+surfaced before plugin integration, were diagnosed with bounded actual controls
+and repaired only in task validation setup. The third overall run (first of
+the newly approved cap) passes every selected plugin/runtime population and
+full gate. Ordinary CI debt remains D-2612-M6CI, not silently completed by this
+arc. Both earlier failures, provisioning WARN and15nonselected docs blocks
+remain in original evidence; no duplicate run solely for logging occurred here.
+
+Follow-through on earlier recommendations: substantive contrast oracles were
+adopted and independently reproduced, but repeated evidence weaknesses during
+S03 show that listing the requirement did not prevent rework. Keep exact
+contrary-behavior questions in future CDC preparation/review; no causal claim
+about prompt effectiveness. Existing-capture routing was adopted after earlier
+duplicate/logging trouble; actual job output was retained once. Explicit local
+ownership/ref/tree checks preserved release/source separation through CI commits.
+
+New recommendation to future CDC intake: record mandatory guide09 read and
+applicable chapter/extents before source dispatch. The late audit is complete
+and no required product repair emerged, but does not erase missed original
+provenance. The compatibility SHOULD disposition is accepted as documented,
+not misrepresented as original intent. Watch whether future prompts demonstrate
+actual routed reads before implementation; this has not yet been tried in a
+later slice. No skill rewrite, extra trial or next slice is commissioned.
+
+Counter1/3consumed,2unused. All closure obligations complete; no further CI,
+later arc or project completion. The dated interim record below is historical.
+
+## Historical interim observations
 
 2026-12-08. CDC /root/cdc_arc01, requested gpt-6.1-sol/high. This is a
 local-phase record, not completed slice closure: candidate dacb3a79 passes

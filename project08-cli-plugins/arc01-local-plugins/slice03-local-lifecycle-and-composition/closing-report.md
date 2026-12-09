@@ -1,4 +1,29 @@
-# S03 CC return — candidate, not acceptance
+# S03 closing report — independently accepted
+
+## Final CDC closure — 2026-12-09
+
+CDC accepts immutable productdacb3a7968c367995a6ed15f0cfff75694019cb8 after
+the independent local/fresh reviews and actual exact-code Ubuntu success.
+All nine S03 rows are done; [final verification](cdc-verification.md) walks
+the evidence and [retrospective](cdc-retrospective.md) is complete.
+
+[Run48240604239](https://github.com/lykn-lang/lykn/actions/runs/48240604239),
+head322bc701c7f4cb17f88e8295b34f75f1d06a911a, canonical make check0 and
+final tracked-file diff0: binary207/lifecycle5/project8/executable4/
+permissions16/scaffold1, M6 14, JS1578/67steps, docs482, citations64/601.
+Actual pinned Rust1.97.0/Deno2.9.6 Linux runner and complete original log are
+in [evidence manifest](artifacts/evidence/ubuntu-48240604239/README.md).
+Provisioning WARN and15 generator-skipped docs blocks are explicit; selected
+native populations have0failed/ignored/filtered. Earlier two failed jobs remain.
+The unchanged optional external Mycelium body is absent/skipped within the
+reported JS suite; its passed wrapper is not a Mycelium runtime witness.
+
+This was bounded attempt1/3;2unused and no further CI run. Product/release
+refs remain unchanged and task checkout clean. Ordinary-CI prerequisites remain
+open as D-2612-M6CI; late mandatory guide09 reading is present audit evidence,
+not a claim about original intake. No next arc or project completion.
+
+## Historical CC return — candidate, not acceptance
 
 ## Candidate identity
 

@@ -59,3 +59,12 @@ unchanged M6 dependency-cache prerequisite, Duncan explicitly submitted
 additional Ubuntu job. Verbatim authority is in artifacts/ubuntu-witness-
 iteration02.md under Arc01. All other restrictions remain; no third action is
 implied. Product code/tests/locks and canonical gate remain unchanged.
+
+**Bounded continuation and closure, 2026-12-09:** Operator explicitly approved
+up to three additional CI-only attempts with immutable product/full gate/tools/
+permissions, fresh review before setup amendments, on only the same validation
+ref. Verbatim authority is in Arc01 artifacts/ubuntu-witness-iteration03.md.
+First additional attempt322bc701/run48240604239 passes full Ubuntu gate and
+final tracked diff;2unused, no further run. Arc01 closes27child/7arc rows;
+project remains active, P08-A01done and18other criteria open. No later arc,
+merge, release or publication. Source taskdacb and release82 unchanged.

@@ -27,6 +27,22 @@ remote3037433b, github=git@github.com:lykn-lang/lykn.git. Planning was clean
 49844a97. The preapproval statements below are historical and superseded only
 by this bounded authority; Linux/closure rows remain open until actual success.
 
+The exact forward push then exited0 (3037433b→322bc701), updating only the
+named validation ref. **Attempt1/3 consumed;2/3 remain.** Immediate native gh
+lookup had not indexed the run yet; no retry or other write followed.
+
+## Actual bounded attempt1 result — success
+
+[Run48240604239](https://github.com/lykn-lang/lykn/actions/runs/48240604239),
+job148086429358, exacthead322bc701, completed success2026-12-09T06:05:04Z.
+Canonical make check and final tracked diff pass; actual Linux plugin/full
+populations are now witnessed. [Original evidence manifest](../slice03-local-lifecycle-and-composition/artifacts/evidence/ubuntu-48240604239/README.md)
+retains complete raw log/metadata, hashes, exact populations, tools, warning
+and15generator-skipped blocks. Product unchanged.1/3consumed,2unused; no
+further attempt is needed or executed. S03/arc final acceptance is recorded
+in their final independent verification/closing records; historical pending
+statements below are preserved rather than treated as current conclusions.
+
 No third push/job is authorized. Two exact approvals were consumed once each;
 the original proposals, workflows, authorities and failures remain preserved.
 Product stays clean `dacb3a7968c367995a6ed15f0cfff75694019cb8`; validation

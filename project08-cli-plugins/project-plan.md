@@ -1,7 +1,7 @@
 ---
 project: project08-cli-plugins
 status: active
-version: "1.9"
+version: "1.10"
 planned-release: null
 implementation-source: release/0.6.x
 depends-on: []
@@ -22,6 +22,25 @@ core commands. Bitwig controller tooling is the first motivating consumer;
 the extension contract should serve unrelated domains too.
 
 ## Authorization and current status
+
+**Arc01 closed2026-12-09:** immutable productdacb3a79 now has all27child/7arc
+rows independently done, actual Ubuntu48240604239 canonical gate/final diff
+passing at reviewed validation322bc701, in addition to local macOS/PTY and
+fresh assembly review. [Final arc verification](arc01-local-plugins/cdc-verification.md),
+[closing report](arc01-local-plugins/closing-report.md) and complete slice/arc
+retrospectives reconcile actual evidence and remaining qualifications. Project
+P08-A01 is done;18other criteria remain open, project active and later arcs
+unstarted. Historical current-state checkpoints below are superseded by this
+actual closure; they retain authority/failure chronology.
+
+Operator's [verbatim bounded continuation](arc01-local-plugins/artifacts/ubuntu-witness-iteration03.md#bounded-continuation-authority--2026-12-09)
+allowed up to3additional immutable-product CI-only attempts.1consumed succeeds,
+2unused and no further run. Product task remains clean oncodex/cli-plugins-local,
+release82 unchanged; only the named validation ref was pushed. Ordinary CI
+prerequisites remain open as D-2612-M6CI in maintenance. The late mandatory
+guide09 audit preserves original intake timing limits. Unused managed checkout
+retention/archive refusal remains explicit. No merge/release/publication or
+Arc02 work follows from closure.
 
 **Current authority, 2026-12-08:** Duncan said “Let's dive in” in Autonomous
 Mode with CDC “6.1 Sol High” and CC “6 Luna High”, and authorized the whole
@@ -204,7 +223,7 @@ candidate is specified separately in the contract.
 
 | Arc | Delivered capability | Inputs and boundary | Planning state |
 |---|---|---|---|
-| [Arc01 — local plugins](arc01-local-plugins/arc-plan.md) | Explicit registration, static catalogue, executable and Lykn-project providers, local lifecycle and public guidance | Existing 0.6.x facilities; no consumer build dependency for independent tools | Active:25/27 child and5/7 arc rows done; fresh review complete, Linux/final closure pending explicit validation approval |
+| [Arc01 — local plugins](arc01-local-plugins/arc-plan.md) | Explicit registration, static catalogue, executable and Lykn-project providers, local lifecycle and public guidance | Existing 0.6.x facilities; no consumer build dependency for independent tools | Closed2026-12-09:27/27child and7/7arc done atdacb3a79, fresh review/macOS/PTys/actual Ubuntu48240604239 full gate/final diff |
 | `arc02-packaged-plugin-dependencies` | Pinned consumer tool dependencies, metadata/exports/assets, graph/lock preparation and reversible local overrides | Accepted local contract; bounded staging issues; actual registry-consumer witness | Roadmap only |
 | `arc03-plugin-create-reference` | Bundled Lykn scaffolder/reference, ordinary generated plugin and separate consumer, bounded child invocation test | Accepted local/package contracts; resolve bootstrap and template distribution before assignment | Roadmap only |
 | `arc04-bitwig-plugin-adoption` | A useful Bitwig tool consumes the public extension contract | Accepted host contract plus an agreed Bitwig operation and available owning-project substrate | Roadmap only; no invented host readiness |
@@ -306,6 +325,11 @@ implementer has been dispatched and no source files changed. Implementation,
 independent review, composition and human acceptance remain future work.
 
 ## Version history
+
+- **v1.10 — 2026-12-09:** Close Arc01 with all 27 child and seven arc rows,
+  actual macOS/fresh assembly/Ubuntu full gate and final tracked diff. Only
+  P08-A01 closes at project scale; eighteen criteria remain open. Preserve
+  failed runs, guide audit, ordinary-CI debt and unused-checkout limitation.
 
 - **v1.9 — 2026-12-08:** Recorded exact submitted approval of3037433b and
   one additional Ubuntu job before action; all other boundaries remain.

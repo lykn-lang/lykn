@@ -1,4 +1,49 @@
-# CDC verification — Slice03 local candidate
+# CDC verification — Slice03 accepted
+
+## Final independent acceptance — 2026-12-09
+
+CDC `/root/cdc_arc01`, requested Sol6.1 High, accepts CC's immutable product
+`dacb3a7968c367995a6ed15f0cfff75694019cb8`. All nine S03 rows are done. Earlier
+checkpoints below are historical and retain actual failures/authority limits.
+
+Actual [Ubuntu success and original log](artifacts/evidence/ubuntu-48240604239/README.md)
+at validation322bc701c7f4cb17f88e8295b34f75f1d06a911a now supplies the missing
+Linux population: canonical make check0, M6 14/14, binary207, executable4,
+lifecycle5, project8, permissions16, scaffold1, language library1217, full
+JS1578/67steps, docs482 and citations64/601; selected Rust populations all
+0failed/ignored/filtered. Exact product equality and final tracked-file diff
+both pass. Actual runner/tool identities and provisioning warning/doc15skipped
+block qualification are retained at that evidence pointer. No test rerun was
+performed merely for export. Attempt1/3 succeeds;2/3 unused, no further run.
+
+Independent basis is cumulative, with identities preserved: CDC's finaldacb
+macOS focused/full gates and both actual foreground PTYs; fresh separate
+`/root/cdc_arc01/fresh_arc01_review` source/assembly reproduction207/5/8/4/16/1;
+its no-edit workflow delta reviews; and CDC's inspection of original actual
+Ubuntu identities, lifecycle names/results, native/full/docs/final-diff outputs.
+Fresh review was not the Ubuntu executor, and CDC did not author product repairs.
+
+The [actual final fresh Linux/composition return](../artifacts/fresh-review-followup03-return.md)
+independently accepts S03-07/09 and A01-03/07 from the completed original
+Ubuntu evidence and unchanged source/tree proof. This is a later receipt-based
+verdict, not an inflation of the earlier conditional review or a new test run.
+
+| Remaining row | Final independent disposition |
+| --- | --- |
+| S03-07 | Done: local macOS automated plus actual foreground PTY evidence and exact-code Ubuntu automated lifecycle/runtime population pass. Linux is process-group automation; macOS has actual persistent interactive-shell PTY input. |
+| S03-09 | Done: CC return, source/diff/ownership/trailers, all nine rows, fresh assembly/workflow review, actual Linux result, final closing report and completed retrospective are reconciled. |
+
+S03-01–06/08 retain their independently reproduced evidence below. The late
+[guide audit](artifacts/guide-provenance-audit.md) found no necessary product
+repair, but original mandatory09 reading was not established and is not
+retroactively claimed. D-2612-M6CI remains open in the real maintenance intake;
+validation-only YAML does not repair main/release CI. Earlier two failed jobs,
+exploratory format probes and early fixtures remain preserved. No Windows or
+arbitrary descendant-supervision claim; compiler/macro execution is not a
+runtime permission sandbox. Source task remains clean, release82 unchanged.
+No merge/release/publication or later arc follows from acceptance.
+
+## Historical local and external checkpoints
 
 **Current external checkpoint:** the single explicitly approved validation
 push/job executed once and failed before plugin runtime populations in the
