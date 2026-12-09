@@ -1,7 +1,7 @@
 ---
 project: project08-cli-plugins
 status: research-and-design
-version: "0.3"
+version: "0.4"
 planned-release: null
 depends-on: []
 blocks: []
@@ -50,6 +50,12 @@ published compilation, invocation, local development and adversarial cases.
 They distinguish proposed behavior from source-attested primitives and record
 packaging, graph ownership and preparation gaps. These are thought experiments,
 not runtime witnesses or accepted implementation contracts.
+
+Duncan also requested canonical plugin/reference precedents and identified the
+need for a Lykn counterpart. The [canonical examples assessment](artifacts/research/canonical-examples.md)
+recommends a small public-contract reference plugin with a separate consumer,
+authoring walkthrough and CI witnesses. P08-12 tracks that proposed delivery;
+the example's behavior, source home and exact coverage await design.
 
 ## Requirements and provisional project outcomes
 
@@ -132,6 +138,10 @@ they commission no prototype, publication, full packaging audit or host trial.
 No additional time/cost budget was supplied or inferred. Findings requiring
 implementation or broader investigation return to the design discussion.
 
+The subsequent canonical-example question authorized a bounded comparison of
+official examples/templates and a Lykn reference-delivery recommendation. It
+does not commission implementation of those examples or a wider ecosystem audit.
+
 Next action: Duncan and CDC discuss the extension contract, settle consequential
 choices, then define delivery and decompose it. Keep accepted decisions distinct
 from recommendations in the research. Final implementation, independent review,
@@ -150,3 +160,6 @@ composition and human acceptance remain future work.
   analysis, including compilation ownership, explicit activation, executable
   graph/lock preparation, local overrides and counterexamples. Recorded
   cross-project staging candidate D-2612-TPKG without authorizing a repair.
+- **v0.4 — 2026-12-08:** Added official reference/scaffolding precedents and
+  proposed canonical plugin/consumer delivery, tracked as P08-12. Detailed
+  behavior and implementation scope remain for design; no arcs opened.

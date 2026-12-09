@@ -22,6 +22,7 @@ No child arcs exist and no implementation criterion has been discharged.
 | P08-09 | Plugin registration/invocation cannot conflict with core commands, including aliases, help, parser escape paths and core-name upgrades covered by the accepted design. | After implementation: independently reproduce collision and dispatch checks against the actual core parser, plus ordinary core success/error controls. | serious | Duncan's core non-conflict requirement | open | | Must not silently weaken to ordinary parse precedence alone. |
 | P08-10 | Delivered increments compose into the approved extension capability, with public guidance, relevant platform/consumer witnesses and dispositioned findings. | After approved roadmap: independently demonstrate project-scale composition and reconcile every child/DoD obligation against delivered behavior. | serious | Framework project composition and provisional outcome | open | | Final witness set follows accepted design; Bitwig is the motivating consumer, not the whole plugin contract. |
 | P08-11 | Duncan accepts the delivered extension capability and all remaining limitations are explicitly dispositioned. | Record Duncan's acceptance of the actual demonstrated delivery and final ledger row walk. | serious | Operator project acceptance | open | | Setup approval is not architecture or implementation acceptance. |
+| P08-12 | The approved design's canonical plugin and separate consumer demonstrate public authoring, dependency activation and invocation, with maintained guidance and integration witnesses. | Once design scope is agreed: independently run the reference provider/consumer through the promised local/staged/distribution paths and reconcile the authoring guide with those artifacts. | correctness-grade | Duncan's canonical-example request; proposed delivery scope pending design | open | Attested design input: [canonical examples](artifacts/research/canonical-examples.md). | Proposed reference obligation; behavior, source home, distribution targets and fixture scope remain undecided. No example implemented. |
 
 ## Version history
 
@@ -34,3 +35,6 @@ No child arcs exist and no implementation criterion has been discharged.
 - **v0.3 — 2026-12-08:** Attached workflow/counterexample analysis to P08-05/06;
   preserved open design acceptance and cross-project staging candidate
   D-2612-TPKG. No runtime witness, source repair or row closure is claimed.
+- **v0.4 — 2026-12-08:** Added P08-12 to preserve the canonical-example
+  requirement for design, supported by official precedents and a proposed
+  provider/consumer delivery. All twelve rows remain open.
