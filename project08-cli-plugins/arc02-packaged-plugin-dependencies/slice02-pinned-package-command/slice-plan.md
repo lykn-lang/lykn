@@ -27,6 +27,9 @@ Local protocol/process tests never substitute for registry evidence; no new
 test may silently return/ignore when the artifact is absent. Prepare a concrete
 reviewed payload/external-effects packet after local code/gates, then await
 Operator authority for creation/publication. S03/platform remains later.
+The [registry preparation route](../artifacts/registry-witness-preparation.md)
+organizes the later concrete payload approval and actual separate-consumer
+receipts; it grants no external authority or substitute acceptance.
 
 ## Source integration and worked private recipe
 
