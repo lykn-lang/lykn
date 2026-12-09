@@ -141,16 +141,34 @@ lock mutation and suggest selecting valid names explicitly; an empty package
 selection is error2. Once selected, preparation is one transaction across that
 set, never a sequence of partially committed per-command successes.
 
-One committed consumer file `lykn.plugins.lock.json` contains version1,
-package-alias records (exact specifier, raw JSR version-metadata SHA256 integrity
-and sorted prepared public-entrypoint keys), and the Deno graph lock as JSON.
+One committed consumer file `lykn.plugins.lock.json` has version1 and a
+`packages` object keyed by the exact consumer dependency alias. Each record has
+exact `specifier`, `integrity` (`sha256-` plus64lowercase hex digits for raw
+JSR version metadata), sorted unique prepared public `entrypoints`, and its
+opaque `denoLock` JSON object or null. No other v1 root/record fields. The Deno
+graph is per alias inside the one transactional file: preparing one command
+cannot prune or refresh another alias's graph. For an unchanged pin, prepare
+the union of its previously prepared and newly selected public keys in one
+native entrypoint installation; a changed pin starts with the newly selected
+keys. Unselected alias records stay untouched. Frozen/offline selection requires
+its existing matching record and already prepared keys, never adds a new key.
+
 It covers the selected CLI graph, not merely `.`. Package integrity is a native
-consumer-lock record, not a second version or publisher lock. The nested Deno
-lock remains Deno-owned transitive resolution data; do not reconstruct its
+consumer-lock record, not a second version or publisher lock. Nested locks
+remain Deno-owned transitive resolution data; do not reconstruct their
 algorithm or private cache layout. No absolute checkout/cache paths are committed.
 Do not mutate consumer deno.lock/project.json, provider source/config/lock or
 publisher locks during tool preparation. Source library imports are not an
 execution authority or automatic registration mechanism.
+
+An empty purely local graph may cause Deno to emit no lock file: represent that
+native absence as denoLock:null rather than inventing a Deno schema/version.
+For invocation/preflight use a fresh owned runtime-input directory: write an
+object lock there, or leave its explicit lock path absent for null. Never reuse
+a stale runtime lock. Native pinned controls confirm frozen/cached-only local
+execution succeeds with no lock emitted, while a cached dependency-bearing
+graph with that missing lock fails1 as out of date without writing it. This
+does not waive the required consumer tool-lock/package record/integrity.
 
 Recommended native mechanism: existing Deno entrypoint installation/cache
 facilities with explicit generated lock/no-config and no local npm
@@ -223,8 +241,10 @@ an observed conflict fails without overwriting it. Manual external edits must
 not race that commit; no filesystem compare-and-swap across arbitrary editors
 is promised. On failure,
 previous committed lock and previously complete generation remain usable;
-partial staging is never selected. Reuse/verify cached bytes for offline/frozen
-preparation; absent/corrupt bytes fail closed, not fetch or stale fallback.
+partial staging is never selected. Offline preparation/invocation never fetch:
+missing/corrupt bytes fail closed. Frozen online preparation may acquire missing
+bytes only at locked integrity; a present corrupt generation fails2 with its
+named path rather than overwriting it or silently selecting other bytes.
 Keep raw manifest/host runtime inputs separate from the package-file subtree;
 verify its exact file inventory as well as listed checksums, rejecting symlinks
 or extra unverified files. A cached 'verified' stamp cannot authorize bytes.
@@ -232,6 +252,8 @@ Repeated preparation preserves existing transitive lock choices and does not
 refresh them merely because online access is available; a changed root pin/new
 entrypoint is an explicit preparation input. An entrypoint absent from the
 prepared-key record requires prepare even if the root package is already cached.
+An unchanged resulting lock is not rewritten, preserving its original bytes;
+frozen/offline preparation never commits a lock change at all.
 
 Invocation validates selected alias/pin/export/descriptor and prepared integrity,
 extracts the consumer-owned Deno lock into ignored runtime inputs, then runs

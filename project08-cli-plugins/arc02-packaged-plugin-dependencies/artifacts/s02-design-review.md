@@ -117,3 +117,32 @@ registry boundary. The product must still embed source in its binary, compile
 from trusted memory and pipe bytes directly, with Rust owning HTTP result
 framing, size/hash/file checks, process cleanup and transaction. This API probe
 does not prove that eventual implementation or offline invocation.
+
+## Native empty/multiple graph controls and lock-shape refinement
+
+One transactional tool-lock file contains a Deno-owned graph per dependency
+alias, avoiding accidental cross-alias graph pruning/refresh. The same alias's
+prepared-key union is passed to native entrypoint installation together. This
+is concrete lock representation inside the endorsed one-consumer-owner design,
+not a second root version/publisher lock or new resolver. Shared contract owns
+the exact fields and null behavior; implementation proof is still pending.
+
+Actual Deno2.9.6 cached-only controls under the same owned DENO_DIR:
+
+- Pure local module install0 with frozen explicit nonexistent lock; run0 with
+  the same frozen path; native absence check0 confirms Deno emitted no file.
+- Dependency-bearing @std/path1.1.4 with a fresh missing frozen lock fails1
+  as out of date and lists the required graph; native absence check0 confirms
+  no lock write. Thus null does not authorize acquiring/unlocking a new graph.
+- Multiple entrypoints @std/path1.1.4/basename and /dirname together install0,
+  producing a v5 lock with path1.1.4/internal1.0.14 integrities and no local
+  absolute paths. This exercises one alias's multi-key native API.
+- The initial multi-entrypoint attempt used @std/internal1.0.14 default `.`;
+  it failed1 because mod.ts was not cached. The subsequent cat failed1 because
+  no output lock existed. A cached dependency identity does not prove every
+  entrypoint file is present; the corrected public path entries were actually
+  available. No cache warming or network retry was used for these controls.
+
+These are API readiness receipts, not package preparation/public registry or
+full-gate results. The per-alias representation and absence handling require
+fresh review with the eventual S02 recipe before handoff.
