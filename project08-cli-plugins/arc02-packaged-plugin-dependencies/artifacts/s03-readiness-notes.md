@@ -114,3 +114,24 @@ registration arguments or retain equivalent typed policy; local replacement
 and inherited arguments must keep their explicit meaning under the Arc01
 provider-owned config/lock. This is a near-assignment check, not a finding about
 active S02 WIP or an instruction to change its current public behavior.
+
+## Actual source admission recipe
+
+Additional accepted-bcffe4ce reads: dist.rs package_exports, validate_plugin,
+workspace_packages, live_js_outputs, verify_plugin_outputs and build_project;
+config.rs public PackageConfig/PluginMetadata. validate_plugin already owns
+kind/schema/scoped identity/exact version, live contained exports and assets.
+live_js_outputs already rejects colliding source outputs/generated assets.
+build_project runs these before compilation and verifies built exports/assets.
+
+S03 should expose a narrow read-only admission wrapper at that existing owner,
+returning the selected normalized built-relative path after the existing plugin
+and live-output validations and admitted-key check. Do not copy those rules or
+run an extra dist/build solely to obtain a descriptor. It is a proposed small
+library/bin boundary adapter, not a claim that this new function exists today;
+give any necessary public Rust helper a precise contract/doc comment.
+
+Use that admission before constructing the existing source provider launch.
+The actual source build still happens once through the accepted Arc01 path,
+with its config/overlay/lock and failure behavior. Confirm this recipe against
+accepted S02 before selecting final private symbols/allowlist or issuing CC.
