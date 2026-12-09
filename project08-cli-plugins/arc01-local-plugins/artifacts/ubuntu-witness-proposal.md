@@ -1,5 +1,14 @@
 # Ubuntu witness proposal — exact run approved
 
+**Current outcome:** the exact approved push executed once and
+[run48233617883](https://github.com/lykn-lang/lykn/actions/runs/48233617883)
+failed in unchanged M6 cache prerequisites before plugin runtime/JS/docs.
+Original authority is consumed; no retry is authorized. Raw evidence and
+bounded diagnosis/minimal next proposal are preserved in
+[iteration02](ubuntu-witness-iteration02.md). Product remains unchanged and
+Linux/final closure stay open. Earlier preparation/authority text remains
+historical, not an instruction to repeat its operation.
+
 ## Operator authority — 2026-12-08
 
 Before external action, root supplied the exact approved async question:

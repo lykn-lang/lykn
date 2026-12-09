@@ -1,0 +1,2 @@
+error: JSR package manifest for '@std/assert' failed to load. Specifier not found in cache: "https://jsr.io/@std/assert/meta.json", --cached-only is specified.
+    at file:///Users/oubiwann/lab/lykn/lang/.worktrees/0.6.x/test/forms/remaining-discard-bindings.test.js:5:8

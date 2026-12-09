@@ -1,0 +1,1115 @@
+witness	Set up job	﻿2026-12-09T05:07:42.7425901Z Current runner version: '2.338.2'
+witness	Set up job	2026-12-09T05:07:42.7447403Z ##[group]Runner Image Provisioner
+witness	Set up job	2026-12-09T05:07:42.7448155Z Hosted Compute Agent
+witness	Set up job	2026-12-09T05:07:42.7448717Z Version: 20261111.635
+witness	Set up job	2026-12-09T05:07:42.7449236Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+witness	Set up job	2026-12-09T05:07:42.7449854Z Build Date: 2026-11-11T01:49:01Z
+witness	Set up job	2026-12-09T05:07:42.7450452Z Worker ID: {a478af2d-5c49-4e8c-a78b-87a09aafc836}
+witness	Set up job	2026-12-09T05:07:42.7451035Z Region: centralus
+witness	Set up job	2026-12-09T05:07:42.7451520Z Cloud: Azure
+witness	Set up job	2026-12-09T05:07:42.7451968Z ##[endgroup]
+witness	Set up job	2026-12-09T05:07:42.7453037Z ##[group]Operating System
+witness	Set up job	2026-12-09T05:07:42.7453672Z Ubuntu
+witness	Set up job	2026-12-09T05:07:42.7454220Z 26.04.1
+witness	Set up job	2026-12-09T05:07:42.7454684Z LTS
+witness	Set up job	2026-12-09T05:07:42.7455112Z ##[endgroup]
+witness	Set up job	2026-12-09T05:07:42.7455575Z ##[group]Runner Image
+witness	Set up job	2026-12-09T05:07:42.7456146Z Image: ubuntu-26.04
+witness	Set up job	2026-12-09T05:07:42.7456836Z Version: 20261129.15.1
+witness	Set up job	2026-12-09T05:07:42.7457809Z Included Software: https://github.com/actions/runner-images/blob/ubuntu26/20261129.15/images/ubuntu/Ubuntu2604-Readme.md
+witness	Set up job	2026-12-09T05:07:42.7459168Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu26%2F20261129.15
+witness	Set up job	2026-12-09T05:07:42.7460013Z ##[endgroup]
+witness	Set up job	2026-12-09T05:07:42.7460907Z ##[group]GITHUB_TOKEN Permissions
+witness	Set up job	2026-12-09T05:07:42.7462463Z Contents: read
+witness	Set up job	2026-12-09T05:07:42.7462962Z Metadata: read
+witness	Set up job	2026-12-09T05:07:42.7463519Z ##[endgroup]
+witness	Set up job	2026-12-09T05:07:42.7466592Z Secret source: Actions
+witness	Set up job	2026-12-09T05:07:42.7467734Z Cache mode: write
+witness	Set up job	2026-12-09T05:07:42.7468323Z Prepare workflow directory
+witness	Set up job	2026-12-09T05:07:42.7769509Z Prepare all required actions
+witness	Set up job	2026-12-09T05:07:42.7824584Z Getting action download info
+witness	Set up job	2026-12-09T05:07:43.1513659Z Download action repository 'actions/checkout@v5' (SHA:fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09)
+witness	Set up job	2026-12-09T05:07:43.2299193Z Download action repository 'dtolnay/rust-toolchain@1.97.0' (SHA:fa51344246423bb1896f389ae2a83b9784ddb363)
+witness	Set up job	2026-12-09T05:07:43.3993778Z Download action repository 'denoland/setup-deno@v2' (SHA:22d081ff2d3a40755e97629de92e3bcbfa7cf2ed)
+witness	Set up job	2026-12-09T05:07:43.8874331Z Complete job name: witness
+witness	Run actions/checkout@v5	﻿2026-12-09T05:07:43.9760617Z ##[group]Run actions/checkout@v5
+witness	Run actions/checkout@v5	2026-12-09T05:07:43.9762093Z with:
+witness	Run actions/checkout@v5	2026-12-09T05:07:43.9762780Z   fetch-depth: 0
+witness	Run actions/checkout@v5	2026-12-09T05:07:43.9763532Z   persist-credentials: false
+witness	Run actions/checkout@v5	2026-12-09T05:07:43.9764593Z   repository: lykn-lang/lykn
+witness	Run actions/checkout@v5	2026-12-09T05:07:43.9771647Z   token: ***
+witness	Run actions/checkout@v5	2026-12-09T05:07:43.9772473Z   ssh-strict: true
+witness	Run actions/checkout@v5	2026-12-09T05:07:43.9773415Z   ssh-user: git
+witness	Run actions/checkout@v5	2026-12-09T05:07:43.9774117Z   clean: true
+witness	Run actions/checkout@v5	2026-12-09T05:07:43.9774860Z   sparse-checkout-cone-mode: true
+witness	Run actions/checkout@v5	2026-12-09T05:07:43.9775715Z   fetch-tags: false
+witness	Run actions/checkout@v5	2026-12-09T05:07:43.9776474Z   show-progress: true
+witness	Run actions/checkout@v5	2026-12-09T05:07:43.9777368Z   lfs: false
+witness	Run actions/checkout@v5	2026-12-09T05:07:43.9778047Z   submodules: false
+witness	Run actions/checkout@v5	2026-12-09T05:07:43.9778775Z   set-safe-directory: true
+witness	Run actions/checkout@v5	2026-12-09T05:07:43.9779598Z   allow-unsafe-pr-checkout: false
+witness	Run actions/checkout@v5	2026-12-09T05:07:43.9780770Z ##[endgroup]
+witness	Run actions/checkout@v5	2026-12-09T05:07:44.1988367Z Syncing repository: lykn-lang/lykn
+witness	Run actions/checkout@v5	2026-12-09T05:07:44.1991671Z ##[group]Getting Git version info
+witness	Run actions/checkout@v5	2026-12-09T05:07:44.1993130Z Working directory is '/home/runner/work/lykn/lykn'
+witness	Run actions/checkout@v5	2026-12-09T05:07:44.1995338Z [command]/usr/bin/git version
+witness	Run actions/checkout@v5	2026-12-09T05:07:44.1999549Z git version 2.56.1
+witness	Run actions/checkout@v5	2026-12-09T05:07:44.2016571Z ##[endgroup]
+witness	Run actions/checkout@v5	2026-12-09T05:07:44.2031507Z Temporarily overriding HOME='/home/runner/work/_temp/082ec30e-84b4-4f31-8db5-818f28a7ce2b' before making global git config changes
+witness	Run actions/checkout@v5	2026-12-09T05:07:44.2035138Z Adding repository directory to the temporary git global config as a safe directory
+witness	Run actions/checkout@v5	2026-12-09T05:07:44.2037974Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/lykn/lykn
+witness	Run actions/checkout@v5	2026-12-09T05:07:44.2096106Z Deleting the contents of '/home/runner/work/lykn/lykn'
+witness	Run actions/checkout@v5	2026-12-09T05:07:44.2100166Z ##[group]Initializing the repository
+witness	Run actions/checkout@v5	2026-12-09T05:07:44.2107450Z [command]/usr/bin/git init /home/runner/work/lykn/lykn
+witness	Run actions/checkout@v5	2026-12-09T05:07:44.2184296Z hint: Using 'master' as the name for the initial branch. This default branch name
+witness	Run actions/checkout@v5	2026-12-09T05:07:44.2186294Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+witness	Run actions/checkout@v5	2026-12-09T05:07:44.2188514Z hint: to use in all of your new repositories, which will suppress this warning,
+witness	Run actions/checkout@v5	2026-12-09T05:07:44.2189937Z hint: call:
+witness	Run actions/checkout@v5	2026-12-09T05:07:44.2191012Z hint:
+witness	Run actions/checkout@v5	2026-12-09T05:07:44.2192022Z hint: 	git config --global init.defaultBranch <name>
+witness	Run actions/checkout@v5	2026-12-09T05:07:44.2193218Z hint:
+witness	Run actions/checkout@v5	2026-12-09T05:07:44.2194275Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+witness	Run actions/checkout@v5	2026-12-09T05:07:44.2195942Z hint: 'development'. The just-created branch can be renamed via this command:
+witness	Run actions/checkout@v5	2026-12-09T05:07:44.2197569Z hint:
+witness	Run actions/checkout@v5	2026-12-09T05:07:44.2198637Z hint: 	git branch -m <name>
+witness	Run actions/checkout@v5	2026-12-09T05:07:44.2199659Z hint:
+witness	Run actions/checkout@v5	2026-12-09T05:07:44.2200932Z hint: Disable this message with "git config set advice.defaultBranchName false"
+witness	Run actions/checkout@v5	2026-12-09T05:07:44.2209783Z Initialized empty Git repository in /home/runner/work/lykn/lykn/.git/
+witness	Run actions/checkout@v5	2026-12-09T05:07:44.2225159Z [command]/usr/bin/git remote add origin https://github.com/lykn-lang/lykn
+witness	Run actions/checkout@v5	2026-12-09T05:07:44.2428249Z ##[endgroup]
+witness	Run actions/checkout@v5	2026-12-09T05:07:44.2430122Z ##[group]Disabling automatic garbage collection
+witness	Run actions/checkout@v5	2026-12-09T05:07:44.2431783Z [command]/usr/bin/git config --local gc.auto 0
+witness	Run actions/checkout@v5	2026-12-09T05:07:44.2478937Z ##[endgroup]
+witness	Run actions/checkout@v5	2026-12-09T05:07:44.2480760Z ##[group]Setting up auth
+witness	Run actions/checkout@v5	2026-12-09T05:07:44.2486162Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+witness	Run actions/checkout@v5	2026-12-09T05:07:44.2524820Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+witness	Run actions/checkout@v5	2026-12-09T05:07:44.2911800Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+witness	Run actions/checkout@v5	2026-12-09T05:07:44.2941304Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+witness	Run actions/checkout@v5	2026-12-09T05:07:44.3183538Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+witness	Run actions/checkout@v5	2026-12-09T05:07:44.3215612Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+witness	Run actions/checkout@v5	2026-12-09T05:07:44.3464342Z [command]/usr/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+witness	Run actions/checkout@v5	2026-12-09T05:07:44.3504856Z ##[endgroup]
+witness	Run actions/checkout@v5	2026-12-09T05:07:44.3506134Z ##[group]Fetching the repository
+witness	Run actions/checkout@v5	2026-12-09T05:07:44.3513065Z [command]/usr/bin/git -c protocol.version=2 fetch --prune --no-recurse-submodules origin +refs/heads/*:refs/remotes/origin/* +refs/tags/*:refs/tags/*
+witness	Run actions/checkout@v5	2026-12-09T05:07:49.1428790Z From https://github.com/lykn-lang/lykn
+witness	Run actions/checkout@v5	2026-12-09T05:07:49.1429874Z  * [new branch]        backup/ci-bundle-calibration-20260906/0.6.x -> origin/backup/ci-bundle-calibration-20260906/0.6.x
+witness	Run actions/checkout@v5	2026-12-09T05:07:49.1430930Z  * [new branch]        backup/ci-bundle-calibration-20260906/0.7.x -> origin/backup/ci-bundle-calibration-20260906/0.7.x
+witness	Run actions/checkout@v5	2026-12-09T05:07:49.1432007Z  * [new branch]        backup/ci-bundle-calibration-20260906/0.8.x -> origin/backup/ci-bundle-calibration-20260906/0.8.x
+witness	Run actions/checkout@v5	2026-12-09T05:07:49.1432901Z  * [new branch]        backup/planning-reorg-20260906/0.6.x -> origin/backup/planning-reorg-20260906/0.6.x
+witness	Run actions/checkout@v5	2026-12-09T05:07:49.1433707Z  * [new branch]        backup/planning-reorg-20260906/0.7.x -> origin/backup/planning-reorg-20260906/0.7.x
+witness	Run actions/checkout@v5	2026-12-09T05:07:49.1434552Z  * [new branch]        backup/planning-reorg-20260906/0.8.x -> origin/backup/planning-reorg-20260906/0.8.x
+witness	Run actions/checkout@v5	2026-12-09T05:07:49.1435315Z  * [new branch]        cdc-build-dir-reorg     -> origin/cdc-build-dir-reorg
+witness	Run actions/checkout@v5	2026-12-09T05:07:49.1436044Z  * [new branch]        cdc/compiler-coherence  -> origin/cdc/compiler-coherence
+witness	Run actions/checkout@v5	2026-12-09T05:07:49.1436859Z  * [new branch]        cdc/dep-ergonomics      -> origin/cdc/dep-ergonomics
+witness	Run actions/checkout@v5	2026-12-09T05:07:49.1437581Z  * [new branch]        cleanup/main-planning-residue -> origin/cleanup/main-planning-residue
+witness	Run actions/checkout@v5	2026-12-09T05:07:49.1438885Z  * [new branch]        codex/adt-pattern-correctness -> origin/codex/adt-pattern-correctness
+witness	Run actions/checkout@v5	2026-12-09T05:07:49.1439665Z  * [new branch]        codex/async-export-binding -> origin/codex/async-export-binding
+witness	Run actions/checkout@v5	2026-12-09T05:07:49.1440442Z  * [new branch]        codex/async-expression-values -> origin/codex/async-expression-values
+witness	Run actions/checkout@v5	2026-12-09T05:07:49.1441367Z  * [new branch]        codex/checked-emission-results -> origin/codex/checked-emission-results
+witness	Run actions/checkout@v5	2026-12-09T05:07:49.1442298Z  * [new branch]        codex/checked-emission-results-v2 -> origin/codex/checked-emission-results-v2
+witness	Run actions/checkout@v5	2026-12-09T05:07:49.1443213Z  * [new branch]        codex/cli-plugins-linux-witness -> origin/codex/cli-plugins-linux-witness
+witness	Run actions/checkout@v5	2026-12-09T05:07:49.1444077Z  * [new branch]        codex/compile-route-validation -> origin/codex/compile-route-validation
+witness	Run actions/checkout@v5	2026-12-09T05:07:49.1521509Z  * [new branch]        codex/completion-value-flow -> origin/codex/completion-value-flow
+witness	Run actions/checkout@v5	2026-12-09T05:07:49.1522603Z  * [new branch]        codex/contract-predicate-lowering -> origin/codex/contract-predicate-lowering
+witness	Run actions/checkout@v5	2026-12-09T05:07:49.1523572Z  * [new branch]        codex/embedded-macro-dependencies -> origin/codex/embedded-macro-dependencies
+witness	Run actions/checkout@v5	2026-12-09T05:07:49.1524431Z  * [new branch]        codex/emission-harness-baseline -> origin/codex/emission-harness-baseline
+witness	Run actions/checkout@v5	2026-12-09T05:07:49.1525130Z  * [new branch]        codex/hosted-ci-repair  -> origin/codex/hosted-ci-repair
+witness	Run actions/checkout@v5	2026-12-09T05:07:49.1525612Z  * [new branch]        codex/lazy-protected-invocation -> origin/codex/lazy-protected-invocation
+witness	Run actions/checkout@v5	2026-12-09T05:07:49.1526154Z  * [new branch]        codex/match-subject-values -> origin/codex/match-subject-values
+witness	Run actions/checkout@v5	2026-12-09T05:07:49.1526820Z  * [new branch]        codex/match-validation-context -> origin/codex/match-validation-context
+witness	Run actions/checkout@v5	2026-12-09T05:07:49.1527387Z  * [new branch]        codex/native-esbuild-controls -> origin/codex/native-esbuild-controls
+witness	Run actions/checkout@v5	2026-12-09T05:07:49.1527884Z  * [new branch]        codex/protected-host-contract -> origin/codex/protected-host-contract
+witness	Run actions/checkout@v5	2026-12-09T05:07:49.1528428Z  * [new branch]        codex/public-macro-numeric-literals -> origin/codex/public-macro-numeric-literals
+witness	Run actions/checkout@v5	2026-12-09T05:07:49.1529394Z  * [new branch]        codex/qualified-adt-core -> origin/codex/qualified-adt-core
+witness	Run actions/checkout@v5	2026-12-09T05:07:49.1529938Z  * [new branch]        codex/shared-semantic-roles -> origin/codex/shared-semantic-roles
+witness	Run actions/checkout@v5	2026-12-09T05:07:49.1530426Z  * [new branch]        codex/template-string-boundary -> origin/codex/template-string-boundary
+witness	Run actions/checkout@v5	2026-12-09T05:07:49.1530932Z  * [new branch]        codex/variadic-for-body-context -> origin/codex/variadic-for-body-context
+witness	Run actions/checkout@v5	2026-12-09T05:07:49.1531408Z  * [new branch]        deno-compat-floor       -> origin/deno-compat-floor
+witness	Run actions/checkout@v5	2026-12-09T05:07:49.1531822Z  * [new branch]        feature/template-update -> origin/feature/template-update
+witness	Run actions/checkout@v5	2026-12-09T05:07:49.1532270Z  * [new branch]        layer4-consumer-smoke-main -> origin/layer4-consumer-smoke-main
+witness	Run actions/checkout@v5	2026-12-09T05:07:49.1532847Z  * [new branch]        m12-linter              -> origin/m12-linter
+witness	Run actions/checkout@v5	2026-12-09T05:07:49.1533198Z  * [new branch]        main                    -> origin/main
+witness	Run actions/checkout@v5	2026-12-09T05:07:49.1533568Z  * [new branch]        planning                -> origin/planning
+witness	Run actions/checkout@v5	2026-12-09T05:07:49.1533923Z  * [new branch]        release/0.5.x           -> origin/release/0.5.x
+witness	Run actions/checkout@v5	2026-12-09T05:07:49.1534276Z  * [new branch]        release/0.6.x           -> origin/release/0.6.x
+witness	Run actions/checkout@v5	2026-12-09T05:07:49.1534633Z  * [new branch]        release/0.7.x           -> origin/release/0.7.x
+witness	Run actions/checkout@v5	2026-12-09T05:07:49.1535005Z  * [new branch]        release/0.8.x           -> origin/release/0.8.x
+witness	Run actions/checkout@v5	2026-12-09T05:07:49.1535346Z  * [new tag]           0.1.0                   -> 0.1.0
+witness	Run actions/checkout@v5	2026-12-09T05:07:49.1535658Z  * [new tag]           0.2.0                   -> 0.2.0
+witness	Run actions/checkout@v5	2026-12-09T05:07:49.1535952Z  * [new tag]           0.3.0                   -> 0.3.0
+witness	Run actions/checkout@v5	2026-12-09T05:07:49.1536226Z  * [new tag]           0.4.0                   -> 0.4.0
+witness	Run actions/checkout@v5	2026-12-09T05:07:49.1536502Z  * [new tag]           0.4.1                   -> 0.4.1
+witness	Run actions/checkout@v5	2026-12-09T05:07:49.1537190Z  * [new tag]           0.5.0                   -> 0.5.0
+witness	Run actions/checkout@v5	2026-12-09T05:07:49.1537481Z  * [new tag]           0.5.1                   -> 0.5.1
+witness	Run actions/checkout@v5	2026-12-09T05:07:49.1537774Z  * [new tag]           0.5.2                   -> 0.5.2
+witness	Run actions/checkout@v5	2026-12-09T05:07:49.1539126Z [command]/usr/bin/git branch --list --remote origin/codex/cli-plugins-linux-witness
+witness	Run actions/checkout@v5	2026-12-09T05:07:49.1539542Z   origin/codex/cli-plugins-linux-witness
+witness	Run actions/checkout@v5	2026-12-09T05:07:49.1540223Z [command]/usr/bin/git rev-parse refs/remotes/origin/codex/cli-plugins-linux-witness
+witness	Run actions/checkout@v5	2026-12-09T05:07:49.1540608Z a0e0e559498f12d0d125e7184d320553e53a837f
+witness	Run actions/checkout@v5	2026-12-09T05:07:49.1541277Z ##[endgroup]
+witness	Run actions/checkout@v5	2026-12-09T05:07:49.1541649Z ##[group]Determining the checkout info
+witness	Run actions/checkout@v5	2026-12-09T05:07:49.1542045Z ##[endgroup]
+witness	Run actions/checkout@v5	2026-12-09T05:07:49.1542294Z [command]/usr/bin/git sparse-checkout disable
+witness	Run actions/checkout@v5	2026-12-09T05:07:49.1564049Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+witness	Run actions/checkout@v5	2026-12-09T05:07:49.1594606Z ##[group]Checking out the ref
+witness	Run actions/checkout@v5	2026-12-09T05:07:49.1598984Z [command]/usr/bin/git checkout --progress --force -B codex/cli-plugins-linux-witness refs/remotes/origin/codex/cli-plugins-linux-witness
+witness	Run actions/checkout@v5	2026-12-09T05:07:49.2203982Z Switched to a new branch 'codex/cli-plugins-linux-witness'
+witness	Run actions/checkout@v5	2026-12-09T05:07:49.2207662Z branch 'codex/cli-plugins-linux-witness' set up to track 'origin/codex/cli-plugins-linux-witness'.
+witness	Run actions/checkout@v5	2026-12-09T05:07:49.2218445Z ##[endgroup]
+witness	Run actions/checkout@v5	2026-12-09T05:07:49.2260651Z [command]/usr/bin/git log -1 --format=%H
+witness	Run actions/checkout@v5	2026-12-09T05:07:49.2282522Z a0e0e559498f12d0d125e7184d320553e53a837f
+witness	Run actions/checkout@v5	2026-12-09T05:07:49.2290578Z ##[group]Removing auth
+witness	Run actions/checkout@v5	2026-12-09T05:07:49.2292859Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+witness	Run actions/checkout@v5	2026-12-09T05:07:49.2317957Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+witness	Run actions/checkout@v5	2026-12-09T05:07:49.2549454Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+witness	Run actions/checkout@v5	2026-12-09T05:07:49.2569372Z http.https://github.com/.extraheader
+witness	Run actions/checkout@v5	2026-12-09T05:07:49.2574696Z [command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+witness	Run actions/checkout@v5	2026-12-09T05:07:49.2603820Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+witness	Run actions/checkout@v5	2026-12-09T05:07:49.2839525Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+witness	Run actions/checkout@v5	2026-12-09T05:07:49.2865361Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+witness	Run actions/checkout@v5	2026-12-09T05:07:49.3097910Z ##[endgroup]
+witness	Record validation identity	﻿2026-12-09T05:07:49.3284877Z ##[group]Run git rev-parse HEAD
+witness	Record validation identity	2026-12-09T05:07:49.3285242Z [36;1mgit rev-parse HEAD[0m
+witness	Record validation identity	2026-12-09T05:07:49.3319353Z shell: /usr/bin/bash -e {0}
+witness	Record validation identity	2026-12-09T05:07:49.3319644Z ##[endgroup]
+witness	Record validation identity	2026-12-09T05:07:49.3398725Z a0e0e559498f12d0d125e7184d320553e53a837f
+witness	Record product parent	﻿2026-12-09T05:07:49.3435796Z ##[group]Run git rev-parse HEAD^
+witness	Record product parent	2026-12-09T05:07:49.3436118Z [36;1mgit rev-parse HEAD^[0m
+witness	Record product parent	2026-12-09T05:07:49.3464059Z shell: /usr/bin/bash -e {0}
+witness	Record product parent	2026-12-09T05:07:49.3464323Z ##[endgroup]
+witness	Record product parent	2026-12-09T05:07:49.3521543Z dacb3a7968c367995a6ed15f0cfff75694019cb8
+witness	Verify exact candidate product tree	﻿2026-12-09T05:07:49.3554359Z ##[group]Run git diff --exit-code dacb3a7968c367995a6ed15f0cfff75694019cb8 HEAD -- . ':(exclude).github/workflows/arc01-linux-witness.yml'
+witness	Verify exact candidate product tree	2026-12-09T05:07:49.3555180Z [36;1mgit diff --exit-code dacb3a7968c367995a6ed15f0cfff75694019cb8 HEAD -- . ':(exclude).github/workflows/arc01-linux-witness.yml'[0m
+witness	Verify exact candidate product tree	2026-12-09T05:07:49.3582484Z shell: /usr/bin/bash -e {0}
+witness	Verify exact candidate product tree	2026-12-09T05:07:49.3582741Z ##[endgroup]
+witness	Run dtolnay/rust-toolchain@1.97.0	﻿2026-12-09T05:07:49.3794465Z ##[group]Run dtolnay/rust-toolchain@1.97.0
+witness	Run dtolnay/rust-toolchain@1.97.0	2026-12-09T05:07:49.3794772Z with:
+witness	Run dtolnay/rust-toolchain@1.97.0	2026-12-09T05:07:49.3794991Z   components: clippy, rustfmt
+witness	Run dtolnay/rust-toolchain@1.97.0	2026-12-09T05:07:49.3795241Z ##[endgroup]
+witness	Run dtolnay/rust-toolchain@1.97.0	2026-12-09T05:07:49.3853699Z ##[start-action display=Parse toolchain version;id=__dtolnay_rust-toolchain.parse]
+witness	Run dtolnay/rust-toolchain@1.97.0	2026-12-09T05:07:49.3896873Z ##[group]Run if [[ -z $toolchain ]]; then
+witness	Run dtolnay/rust-toolchain@1.97.0	2026-12-09T05:07:49.3897230Z [36;1mif [[ -z $toolchain ]]; then[0m
+witness	Run dtolnay/rust-toolchain@1.97.0	2026-12-09T05:07:49.3897702Z [36;1m  # GitHub does not enforce `required: true` inputs itself. https://github.com/actions/runner/issues/1070[0m
+witness	Run dtolnay/rust-toolchain@1.97.0	2026-12-09T05:07:49.3898196Z [36;1m  echo "'toolchain' is a required input" >&2[0m
+witness	Run dtolnay/rust-toolchain@1.97.0	2026-12-09T05:07:49.3898487Z [36;1m  exit 1[0m
+witness	Run dtolnay/rust-toolchain@1.97.0	2026-12-09T05:07:49.3898804Z [36;1melif [[ $toolchain =~ ^stable' '[0-9]+' '(year|month|week|day)s?' 'ago$ ]]; then[0m
+witness	Run dtolnay/rust-toolchain@1.97.0	2026-12-09T05:07:49.3899180Z [36;1m  if [[ Linux == macOS ]]; then[0m
+witness	Run dtolnay/rust-toolchain@1.97.0	2026-12-09T05:07:49.3899636Z [36;1m    echo "toolchain=1.$((($(date -v-$(sed 's/stable \([0-9]*\) \(.\).*/\1\2/' <<< $toolchain) +%s)/60/60/24-16569)/7/6))" >> $GITHUB_OUTPUT[0m
+witness	Run dtolnay/rust-toolchain@1.97.0	2026-12-09T05:07:49.3900107Z [36;1m  else[0m
+witness	Run dtolnay/rust-toolchain@1.97.0	2026-12-09T05:07:49.3900472Z [36;1m    echo "toolchain=1.$((($(date --date "${toolchain#stable }" +%s)/60/60/24-16569)/7/6))" >> $GITHUB_OUTPUT[0m
+witness	Run dtolnay/rust-toolchain@1.97.0	2026-12-09T05:07:49.3900879Z [36;1m  fi[0m
+witness	Run dtolnay/rust-toolchain@1.97.0	2026-12-09T05:07:49.3901169Z [36;1melif [[ $toolchain =~ ^stable' 'minus' '[0-9]+' 'releases?$ ]]; then[0m
+witness	Run dtolnay/rust-toolchain@1.97.0	2026-12-09T05:07:49.3901621Z [36;1m  echo "toolchain=1.$((($(date +%s)/60/60/24-16569)/7/6-${toolchain//[^0-9]/}))" >> $GITHUB_OUTPUT[0m
+witness	Run dtolnay/rust-toolchain@1.97.0	2026-12-09T05:07:49.3902020Z [36;1melif [[ $toolchain =~ ^1\.[0-9]+$ ]]; then[0m
+witness	Run dtolnay/rust-toolchain@1.97.0	2026-12-09T05:07:49.3902478Z [36;1m  echo "toolchain=1.$((i=${toolchain#1.}, c=($(date +%s)/60/60/24-16569)/7/6, i+9*i*(10*i<=c)+90*i*(100*i<=c)))" >> $GITHUB_OUTPUT[0m
+witness	Run dtolnay/rust-toolchain@1.97.0	2026-12-09T05:07:49.3902901Z [36;1melse[0m
+witness	Run dtolnay/rust-toolchain@1.97.0	2026-12-09T05:07:49.3903113Z [36;1m  delimiter=EOF[0m
+witness	Run dtolnay/rust-toolchain@1.97.0	2026-12-09T05:07:49.3903410Z [36;1m  while [[ $toolchain == *$delimiter* ]]; do delimiter+=_; done[0m
+witness	Run dtolnay/rust-toolchain@1.97.0	2026-12-09T05:07:49.3903856Z [36;1m  printf 'toolchain<<%s\n%s\n%s\n' "$delimiter" "$toolchain" "$delimiter" >> $GITHUB_OUTPUT[0m
+witness	Run dtolnay/rust-toolchain@1.97.0	2026-12-09T05:07:49.3904235Z [36;1mfi[0m
+witness	Run dtolnay/rust-toolchain@1.97.0	2026-12-09T05:07:49.3937291Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+witness	Run dtolnay/rust-toolchain@1.97.0	2026-12-09T05:07:49.3937633Z env:
+witness	Run dtolnay/rust-toolchain@1.97.0	2026-12-09T05:07:49.3937839Z   toolchain: 1.97.0
+witness	Run dtolnay/rust-toolchain@1.97.0	2026-12-09T05:07:49.3938058Z ##[endgroup]
+witness	Run dtolnay/rust-toolchain@1.97.0	2026-12-09T05:07:49.4013170Z ##[end-action id=__dtolnay_rust-toolchain.parse;outcome=success;conclusion=success;duration_ms=15]
+witness	Run dtolnay/rust-toolchain@1.97.0	2026-12-09T05:07:49.4017014Z ##[start-action display=Set $CARGO_HOME;id=__dtolnay_rust-toolchain.__run]
+witness	Run dtolnay/rust-toolchain@1.97.0	2026-12-09T05:07:49.4047556Z ##[group]Run echo CARGO_HOME=${CARGO_HOME:-"$HOME/.cargo"} >> $GITHUB_ENV
+witness	Run dtolnay/rust-toolchain@1.97.0	2026-12-09T05:07:49.4048006Z [36;1mecho CARGO_HOME=${CARGO_HOME:-"$HOME/.cargo"} >> $GITHUB_ENV[0m
+witness	Run dtolnay/rust-toolchain@1.97.0	2026-12-09T05:07:49.4079161Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+witness	Run dtolnay/rust-toolchain@1.97.0	2026-12-09T05:07:49.4079506Z ##[endgroup]
+witness	Run dtolnay/rust-toolchain@1.97.0	2026-12-09T05:07:49.4133968Z ##[end-action id=__dtolnay_rust-toolchain.__run;outcome=success;conclusion=success;duration_ms=11]
+witness	Run dtolnay/rust-toolchain@1.97.0	2026-12-09T05:07:49.4135943Z ##[start-action display=Install rustup if needed;id=__dtolnay_rust-toolchain.__run_2]
+witness	Run dtolnay/rust-toolchain@1.97.0	2026-12-09T05:07:49.4161396Z ##[group]Run if ! command -v rustup &>/dev/null; then
+witness	Run dtolnay/rust-toolchain@1.97.0	2026-12-09T05:07:49.4161766Z [36;1mif ! command -v rustup &>/dev/null; then[0m
+witness	Run dtolnay/rust-toolchain@1.97.0	2026-12-09T05:07:49.4162415Z [36;1m  curl --proto '=https' --tlsv1.2 --retry 10 --retry-connrefused --location --silent --show-error --fail https://sh.rustup.rs | sh -s -- --default-toolchain none -y[0m
+witness	Run dtolnay/rust-toolchain@1.97.0	2026-12-09T05:07:49.4163035Z [36;1m  echo "$CARGO_HOME/bin" >> $GITHUB_PATH[0m
+witness	Run dtolnay/rust-toolchain@1.97.0	2026-12-09T05:07:49.4163304Z [36;1mfi[0m
+witness	Run dtolnay/rust-toolchain@1.97.0	2026-12-09T05:07:49.4191134Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+witness	Run dtolnay/rust-toolchain@1.97.0	2026-12-09T05:07:49.4191466Z env:
+witness	Run dtolnay/rust-toolchain@1.97.0	2026-12-09T05:07:49.4191685Z   CARGO_HOME: /home/runner/.cargo
+witness	Run dtolnay/rust-toolchain@1.97.0	2026-12-09T05:07:49.4191934Z ##[endgroup]
+witness	Run dtolnay/rust-toolchain@1.97.0	2026-12-09T05:07:49.4242428Z ##[end-action id=__dtolnay_rust-toolchain.__run_2;outcome=success;conclusion=success;duration_ms=10]
+witness	Run dtolnay/rust-toolchain@1.97.0	2026-12-09T05:07:49.4244645Z ##[start-action display=Install rustup if needed on windows;id=__dtolnay_rust-toolchain.__run_3]
+witness	Run dtolnay/rust-toolchain@1.97.0	2026-12-09T05:07:49.4250792Z ##[end-action id=__dtolnay_rust-toolchain.__run_3;outcome=skipped;conclusion=skipped;duration_ms=0]
+witness	Run dtolnay/rust-toolchain@1.97.0	2026-12-09T05:07:49.4282456Z ##[start-action display=rustup toolchain install 1.97.0;id=__dtolnay_rust-toolchain.__run_4]
+witness	Run dtolnay/rust-toolchain@1.97.0	2026-12-09T05:07:49.4302724Z ##[group]Run set -f  # split targets and components on commas and whitespace, without glob expansion
+witness	Run dtolnay/rust-toolchain@1.97.0	2026-12-09T05:07:49.4303307Z [36;1mset -f  # split targets and components on commas and whitespace, without glob expansion[0m
+witness	Run dtolnay/rust-toolchain@1.97.0	2026-12-09T05:07:49.4303698Z [36;1mflags=()[0m
+witness	Run dtolnay/rust-toolchain@1.97.0	2026-12-09T05:07:49.4303963Z [36;1mfor t in ${targets//,/ }; do flags+=(--target "$t"); done[0m
+witness	Run dtolnay/rust-toolchain@1.97.0	2026-12-09T05:07:49.4304364Z [36;1mfor c in ${components//,/ }; do flags+=(--component "$c"); done[0m
+witness	Run dtolnay/rust-toolchain@1.97.0	2026-12-09T05:07:49.4304803Z [36;1mif [[ $toolchain == nightly && -n $components ]]; then flags+=(--allow-downgrade); fi[0m
+witness	Run dtolnay/rust-toolchain@1.97.0	2026-12-09T05:07:49.4305172Z [36;1mlog=$(mktemp)[0m
+witness	Run dtolnay/rust-toolchain@1.97.0	2026-12-09T05:07:49.4305412Z [36;1mtrap 'rm -f "$log"' EXIT[0m
+witness	Run dtolnay/rust-toolchain@1.97.0	2026-12-09T05:07:49.4305664Z [36;1mfor attempt in 1 2 3 4 5; do[0m
+witness	Run dtolnay/rust-toolchain@1.97.0	2026-12-09T05:07:49.4306145Z [36;1m  if rustup toolchain install "$toolchain" "${flags[@]}" --profile minimal --no-self-update --force-non-host 2>&1 | tee "$log"; then[0m
+witness	Run dtolnay/rust-toolchain@1.97.0	2026-12-09T05:07:49.4306764Z [36;1m    break[0m
+witness	Run dtolnay/rust-toolchain@1.97.0	2026-12-09T05:07:49.4306988Z [36;1m  else[0m
+witness	Run dtolnay/rust-toolchain@1.97.0	2026-12-09T05:07:49.4307192Z [36;1m    status=$?[0m
+witness	Run dtolnay/rust-toolchain@1.97.0	2026-12-09T05:07:49.4307411Z [36;1m  fi[0m
+witness	Run dtolnay/rust-toolchain@1.97.0	2026-12-09T05:07:49.4307696Z [36;1m  if [[ $attempt == 5 ]] || ! grep -Fq 'checksum failed for ' "$log" \[0m
+witness	Run dtolnay/rust-toolchain@1.97.0	2026-12-09T05:07:49.4308161Z [36;1m      || ! grep -Fq 'this is likely due to an ongoing update of the official release server' "$log"; then[0m
+witness	Run dtolnay/rust-toolchain@1.97.0	2026-12-09T05:07:49.4308561Z [36;1m    exit "$status"[0m
+witness	Run dtolnay/rust-toolchain@1.97.0	2026-12-09T05:07:49.4308788Z [36;1m  fi[0m
+witness	Run dtolnay/rust-toolchain@1.97.0	2026-12-09T05:07:49.4309112Z [36;1m  echo "Retrying rustup toolchain install in 30 seconds (retry $attempt of 4)" >&2[0m
+witness	Run dtolnay/rust-toolchain@1.97.0	2026-12-09T05:07:49.4309489Z [36;1m  sleep 30[0m
+witness	Run dtolnay/rust-toolchain@1.97.0	2026-12-09T05:07:49.4309698Z [36;1mdone[0m
+witness	Run dtolnay/rust-toolchain@1.97.0	2026-12-09T05:07:49.4337563Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+witness	Run dtolnay/rust-toolchain@1.97.0	2026-12-09T05:07:49.4337897Z env:
+witness	Run dtolnay/rust-toolchain@1.97.0	2026-12-09T05:07:49.4338121Z   CARGO_HOME: /home/runner/.cargo
+witness	Run dtolnay/rust-toolchain@1.97.0	2026-12-09T05:07:49.4338382Z   toolchain: 1.97.0
+witness	Run dtolnay/rust-toolchain@1.97.0	2026-12-09T05:07:49.4338601Z   targets: 
+witness	Run dtolnay/rust-toolchain@1.97.0	2026-12-09T05:07:49.4338807Z   components: clippy, rustfmt
+witness	Run dtolnay/rust-toolchain@1.97.0	2026-12-09T05:07:49.4339054Z   RUSTUP_PERMIT_COPY_RENAME: 1
+witness	Run dtolnay/rust-toolchain@1.97.0	2026-12-09T05:07:49.4339289Z ##[endgroup]
+witness	Run dtolnay/rust-toolchain@1.97.0	2026-12-09T05:07:49.4708370Z info: syncing channel updates for 1.97.0-x86_64-unknown-linux-gnu
+witness	Run dtolnay/rust-toolchain@1.97.0	2026-12-09T05:07:49.6655985Z info: latest update on 2026-07-09 for version 1.97.0 (2d8144b78 2026-07-07)
+witness	Run dtolnay/rust-toolchain@1.97.0	2026-12-09T05:07:49.6656596Z info: downloading 5 components
+witness	Run dtolnay/rust-toolchain@1.97.0	2026-12-09T05:07:57.4296807Z 
+witness	Run dtolnay/rust-toolchain@1.97.0	2026-12-09T05:07:57.4363878Z   1.97.0-x86_64-unknown-linux-gnu installed - rustc 1.97.0 (2d8144b78 2026-07-07)
+witness	Run dtolnay/rust-toolchain@1.97.0	2026-12-09T05:07:57.4364398Z 
+witness	Run dtolnay/rust-toolchain@1.97.0	2026-12-09T05:07:57.4538164Z ##[end-action id=__dtolnay_rust-toolchain.__run_4;outcome=success;conclusion=success;duration_ms=8025]
+witness	Run dtolnay/rust-toolchain@1.97.0	2026-12-09T05:07:57.4544171Z ##[start-action display=rustup default 1.97.0;id=__dtolnay_rust-toolchain.__run_5]
+witness	Run dtolnay/rust-toolchain@1.97.0	2026-12-09T05:07:57.4561213Z ##[group]Run rustup default "$toolchain" --force-non-host
+witness	Run dtolnay/rust-toolchain@1.97.0	2026-12-09T05:07:57.4561582Z [36;1mrustup default "$toolchain" --force-non-host[0m
+witness	Run dtolnay/rust-toolchain@1.97.0	2026-12-09T05:07:57.4590877Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+witness	Run dtolnay/rust-toolchain@1.97.0	2026-12-09T05:07:57.4591173Z env:
+witness	Run dtolnay/rust-toolchain@1.97.0	2026-12-09T05:07:57.4591359Z   CARGO_HOME: /home/runner/.cargo
+witness	Run dtolnay/rust-toolchain@1.97.0	2026-12-09T05:07:57.4591587Z   toolchain: 1.97.0
+witness	Run dtolnay/rust-toolchain@1.97.0	2026-12-09T05:07:57.4591770Z ##[endgroup]
+witness	Run dtolnay/rust-toolchain@1.97.0	2026-12-09T05:07:57.4679926Z info: using existing install for 1.97.0-x86_64-unknown-linux-gnu
+witness	Run dtolnay/rust-toolchain@1.97.0	2026-12-09T05:07:57.4689348Z info: default toolchain set to 1.97.0-x86_64-unknown-linux-gnu
+witness	Run dtolnay/rust-toolchain@1.97.0	2026-12-09T05:07:57.4689740Z 
+witness	Run dtolnay/rust-toolchain@1.97.0	2026-12-09T05:07:57.4752875Z   1.97.0-x86_64-unknown-linux-gnu unchanged - rustc 1.97.0 (2d8144b78 2026-07-07)
+witness	Run dtolnay/rust-toolchain@1.97.0	2026-12-09T05:07:57.4753298Z 
+witness	Run dtolnay/rust-toolchain@1.97.0	2026-12-09T05:07:57.4753830Z info: note that the toolchain '1.97.0-x86_64-unknown-linux-gnu' is currently in use (overridden by '/home/runner/work/lykn/lykn/rust-toolchain.toml')
+witness	Run dtolnay/rust-toolchain@1.97.0	2026-12-09T05:07:57.4770769Z ##[end-action id=__dtolnay_rust-toolchain.__run_5;outcome=success;conclusion=success;duration_ms=22]
+witness	Run dtolnay/rust-toolchain@1.97.0	2026-12-09T05:07:57.4774527Z ##[start-action display=Create cachekey;id=__dtolnay_rust-toolchain.rustc-version]
+witness	Run dtolnay/rust-toolchain@1.97.0	2026-12-09T05:07:57.4791607Z ##[group]Run DATE=$(rustc +"$toolchain" --version --verbose | sed -ne 's/^commit-date: \(20[0-9][0-9]\)-\([01][0-9]\)-\([0-3][0-9]\)$/\1\2\3/p')
+witness	Run dtolnay/rust-toolchain@1.97.0	2026-12-09T05:07:57.4792286Z [36;1mDATE=$(rustc +"$toolchain" --version --verbose | sed -ne 's/^commit-date: \(20[0-9][0-9]\)-\([01][0-9]\)-\([0-3][0-9]\)$/\1\2\3/p')[0m
+witness	Run dtolnay/rust-toolchain@1.97.0	2026-12-09T05:07:57.4792798Z [36;1mHASH=$(rustc +"$toolchain" --version --verbose | sed -ne 's/^commit-hash: //p')[0m
+witness	Run dtolnay/rust-toolchain@1.97.0	2026-12-09T05:07:57.4793211Z [36;1mecho "cachekey=$(echo $DATE$HASH | head -c12)" >> $GITHUB_OUTPUT[0m
+witness	Run dtolnay/rust-toolchain@1.97.0	2026-12-09T05:07:57.4822770Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+witness	Run dtolnay/rust-toolchain@1.97.0	2026-12-09T05:07:57.4823066Z env:
+witness	Run dtolnay/rust-toolchain@1.97.0	2026-12-09T05:07:57.4823254Z   CARGO_HOME: /home/runner/.cargo
+witness	Run dtolnay/rust-toolchain@1.97.0	2026-12-09T05:07:57.4823472Z   toolchain: 1.97.0
+witness	Run dtolnay/rust-toolchain@1.97.0	2026-12-09T05:07:57.4823646Z ##[endgroup]
+witness	Run dtolnay/rust-toolchain@1.97.0	2026-12-09T05:07:57.5134442Z ##[end-action id=__dtolnay_rust-toolchain.rustc-version;outcome=success;conclusion=success;duration_ms=35]
+witness	Run dtolnay/rust-toolchain@1.97.0	2026-12-09T05:07:57.5137198Z ##[start-action display=Disable incremental compilation;id=__dtolnay_rust-toolchain.__run_6]
+witness	Run dtolnay/rust-toolchain@1.97.0	2026-12-09T05:07:57.5153838Z ##[group]Run if [ -z "${CARGO_INCREMENTAL+set}" ]; then
+witness	Run dtolnay/rust-toolchain@1.97.0	2026-12-09T05:07:57.5154150Z [36;1mif [ -z "${CARGO_INCREMENTAL+set}" ]; then[0m
+witness	Run dtolnay/rust-toolchain@1.97.0	2026-12-09T05:07:57.5154415Z [36;1m  echo CARGO_INCREMENTAL=0 >> $GITHUB_ENV[0m
+witness	Run dtolnay/rust-toolchain@1.97.0	2026-12-09T05:07:57.5154649Z [36;1mfi[0m
+witness	Run dtolnay/rust-toolchain@1.97.0	2026-12-09T05:07:57.5184364Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+witness	Run dtolnay/rust-toolchain@1.97.0	2026-12-09T05:07:57.5184643Z env:
+witness	Run dtolnay/rust-toolchain@1.97.0	2026-12-09T05:07:57.5184819Z   CARGO_HOME: /home/runner/.cargo
+witness	Run dtolnay/rust-toolchain@1.97.0	2026-12-09T05:07:57.5185034Z ##[endgroup]
+witness	Run dtolnay/rust-toolchain@1.97.0	2026-12-09T05:07:57.5235816Z ##[end-action id=__dtolnay_rust-toolchain.__run_6;outcome=success;conclusion=success;duration_ms=9]
+witness	Run dtolnay/rust-toolchain@1.97.0	2026-12-09T05:07:57.5237896Z ##[start-action display=Enable colors in Cargo output;id=__dtolnay_rust-toolchain.__run_7]
+witness	Run dtolnay/rust-toolchain@1.97.0	2026-12-09T05:07:57.5252976Z ##[group]Run if [ -z "${CARGO_TERM_COLOR+set}" ]; then
+witness	Run dtolnay/rust-toolchain@1.97.0	2026-12-09T05:07:57.5253278Z [36;1mif [ -z "${CARGO_TERM_COLOR+set}" ]; then[0m
+witness	Run dtolnay/rust-toolchain@1.97.0	2026-12-09T05:07:57.5253551Z [36;1m  echo CARGO_TERM_COLOR=always >> $GITHUB_ENV[0m
+witness	Run dtolnay/rust-toolchain@1.97.0	2026-12-09T05:07:57.5253801Z [36;1mfi[0m
+witness	Run dtolnay/rust-toolchain@1.97.0	2026-12-09T05:07:57.5278977Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+witness	Run dtolnay/rust-toolchain@1.97.0	2026-12-09T05:07:57.5279258Z env:
+witness	Run dtolnay/rust-toolchain@1.97.0	2026-12-09T05:07:57.5279437Z   CARGO_HOME: /home/runner/.cargo
+witness	Run dtolnay/rust-toolchain@1.97.0	2026-12-09T05:07:57.5279651Z   CARGO_INCREMENTAL: 0
+witness	Run dtolnay/rust-toolchain@1.97.0	2026-12-09T05:07:57.5279835Z ##[endgroup]
+witness	Run dtolnay/rust-toolchain@1.97.0	2026-12-09T05:07:57.5326592Z ##[end-action id=__dtolnay_rust-toolchain.__run_7;outcome=success;conclusion=success;duration_ms=8]
+witness	Run dtolnay/rust-toolchain@1.97.0	2026-12-09T05:07:57.5329698Z ##[start-action display=Enable Cargo sparse registry;id=__dtolnay_rust-toolchain.__run_8]
+witness	Run dtolnay/rust-toolchain@1.97.0	2026-12-09T05:07:57.5345199Z ##[group]Run # implemented in 1.66, stabilized in 1.68, made default in 1.70
+witness	Run dtolnay/rust-toolchain@1.97.0	2026-12-09T05:07:57.5345631Z [36;1m# implemented in 1.66, stabilized in 1.68, made default in 1.70[0m
+witness	Run dtolnay/rust-toolchain@1.97.0	2026-12-09T05:07:57.5346194Z [36;1mif [ -z "${CARGO_REGISTRIES_CRATES_IO_PROTOCOL+set}" -o -f "/home/runner/work/_temp"/.implicit_cargo_registries_crates_io_protocol ]; then[0m
+witness	Run dtolnay/rust-toolchain@1.97.0	2026-12-09T05:07:57.5346976Z [36;1m  if rustc +"$toolchain" --version --verbose | grep -q '^release: 1\.6[89]\.'; then[0m
+witness	Run dtolnay/rust-toolchain@1.97.0	2026-12-09T05:07:57.5347445Z [36;1m    touch "/home/runner/work/_temp"/.implicit_cargo_registries_crates_io_protocol || true[0m
+witness	Run dtolnay/rust-toolchain@1.97.0	2026-12-09T05:07:57.5347867Z [36;1m    echo CARGO_REGISTRIES_CRATES_IO_PROTOCOL=sparse >> $GITHUB_ENV[0m
+witness	Run dtolnay/rust-toolchain@1.97.0	2026-12-09T05:07:57.5348281Z [36;1m  elif rustc +"$toolchain" --version --verbose | grep -q '^release: 1\.6[67]\.'; then[0m
+witness	Run dtolnay/rust-toolchain@1.97.0	2026-12-09T05:07:57.5348726Z [36;1m    touch "/home/runner/work/_temp"/.implicit_cargo_registries_crates_io_protocol || true[0m
+witness	Run dtolnay/rust-toolchain@1.97.0	2026-12-09T05:07:57.5349301Z [36;1m    echo CARGO_REGISTRIES_CRATES_IO_PROTOCOL=git >> $GITHUB_ENV[0m
+witness	Run dtolnay/rust-toolchain@1.97.0	2026-12-09T05:07:57.5349588Z [36;1m  fi[0m
+witness	Run dtolnay/rust-toolchain@1.97.0	2026-12-09T05:07:57.5349762Z [36;1mfi[0m
+witness	Run dtolnay/rust-toolchain@1.97.0	2026-12-09T05:07:57.5374219Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+witness	Run dtolnay/rust-toolchain@1.97.0	2026-12-09T05:07:57.5374631Z env:
+witness	Run dtolnay/rust-toolchain@1.97.0	2026-12-09T05:07:57.5374807Z   CARGO_HOME: /home/runner/.cargo
+witness	Run dtolnay/rust-toolchain@1.97.0	2026-12-09T05:07:57.5375026Z   CARGO_INCREMENTAL: 0
+witness	Run dtolnay/rust-toolchain@1.97.0	2026-12-09T05:07:57.5375217Z   CARGO_TERM_COLOR: always
+witness	Run dtolnay/rust-toolchain@1.97.0	2026-12-09T05:07:57.5375404Z   toolchain: 1.97.0
+witness	Run dtolnay/rust-toolchain@1.97.0	2026-12-09T05:07:57.5375585Z ##[endgroup]
+witness	Run dtolnay/rust-toolchain@1.97.0	2026-12-09T05:07:57.5637032Z ##[end-action id=__dtolnay_rust-toolchain.__run_8;outcome=success;conclusion=success;duration_ms=30]
+witness	Run dtolnay/rust-toolchain@1.97.0	2026-12-09T05:07:57.5640689Z ##[start-action display=Work around spurious network errors in curl 8.0;id=__dtolnay_rust-toolchain.__run_9]
+witness	Run dtolnay/rust-toolchain@1.97.0	2026-12-09T05:07:57.5657203Z ##[group]Run # https://rust-lang.zulipchat.com/#narrow/stream/246057-t-cargo/topic/timeout.20investigation
+witness	Run dtolnay/rust-toolchain@1.97.0	2026-12-09T05:07:57.5657804Z [36;1m# https://rust-lang.zulipchat.com/#narrow/stream/246057-t-cargo/topic/timeout.20investigation[0m
+witness	Run dtolnay/rust-toolchain@1.97.0	2026-12-09T05:07:57.5658320Z [36;1mif rustc +"$toolchain" --version --verbose | grep -q '^release: 1\.7[01]\.'; then[0m
+witness	Run dtolnay/rust-toolchain@1.97.0	2026-12-09T05:07:57.5658715Z [36;1m  echo CARGO_HTTP_MULTIPLEXING=false >> $GITHUB_ENV[0m
+witness	Run dtolnay/rust-toolchain@1.97.0	2026-12-09T05:07:57.5658982Z [36;1mfi[0m
+witness	Run dtolnay/rust-toolchain@1.97.0	2026-12-09T05:07:57.5688142Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+witness	Run dtolnay/rust-toolchain@1.97.0	2026-12-09T05:07:57.5688433Z env:
+witness	Run dtolnay/rust-toolchain@1.97.0	2026-12-09T05:07:57.5688622Z   CARGO_HOME: /home/runner/.cargo
+witness	Run dtolnay/rust-toolchain@1.97.0	2026-12-09T05:07:57.5688844Z   CARGO_INCREMENTAL: 0
+witness	Run dtolnay/rust-toolchain@1.97.0	2026-12-09T05:07:57.5689036Z   CARGO_TERM_COLOR: always
+witness	Run dtolnay/rust-toolchain@1.97.0	2026-12-09T05:07:57.5689237Z   toolchain: 1.97.0
+witness	Run dtolnay/rust-toolchain@1.97.0	2026-12-09T05:07:57.5689421Z ##[endgroup]
+witness	Run dtolnay/rust-toolchain@1.97.0	2026-12-09T05:07:57.5847753Z ##[end-action id=__dtolnay_rust-toolchain.__run_9;outcome=success;conclusion=success;duration_ms=20]
+witness	Run dtolnay/rust-toolchain@1.97.0	2026-12-09T05:07:57.5852252Z ##[start-action display=rustc +1.97.0 --version --verbose;id=__dtolnay_rust-toolchain.__run_10]
+witness	Run dtolnay/rust-toolchain@1.97.0	2026-12-09T05:07:57.5868488Z ##[group]Run rustc +"$toolchain" --version --verbose
+witness	Run dtolnay/rust-toolchain@1.97.0	2026-12-09T05:07:57.5868828Z [36;1mrustc +"$toolchain" --version --verbose[0m
+witness	Run dtolnay/rust-toolchain@1.97.0	2026-12-09T05:07:57.5897865Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+witness	Run dtolnay/rust-toolchain@1.97.0	2026-12-09T05:07:57.5898163Z env:
+witness	Run dtolnay/rust-toolchain@1.97.0	2026-12-09T05:07:57.5898343Z   CARGO_HOME: /home/runner/.cargo
+witness	Run dtolnay/rust-toolchain@1.97.0	2026-12-09T05:07:57.5898562Z   CARGO_INCREMENTAL: 0
+witness	Run dtolnay/rust-toolchain@1.97.0	2026-12-09T05:07:57.5898753Z   CARGO_TERM_COLOR: always
+witness	Run dtolnay/rust-toolchain@1.97.0	2026-12-09T05:07:57.5898961Z   toolchain: 1.97.0
+witness	Run dtolnay/rust-toolchain@1.97.0	2026-12-09T05:07:57.5899137Z ##[endgroup]
+witness	Run dtolnay/rust-toolchain@1.97.0	2026-12-09T05:07:57.6041943Z rustc 1.97.0 (2d8144b78 2026-07-07)
+witness	Run dtolnay/rust-toolchain@1.97.0	2026-12-09T05:07:57.6042412Z binary: rustc
+witness	Run dtolnay/rust-toolchain@1.97.0	2026-12-09T05:07:57.6042725Z commit-hash: 2d8144b7880597b6e6d3dfd63a9a9efae3f533d3
+witness	Run dtolnay/rust-toolchain@1.97.0	2026-12-09T05:07:57.6043124Z commit-date: 2026-07-07
+witness	Run dtolnay/rust-toolchain@1.97.0	2026-12-09T05:07:57.6043427Z host: x86_64-unknown-linux-gnu
+witness	Run dtolnay/rust-toolchain@1.97.0	2026-12-09T05:07:57.6043728Z release: 1.97.0
+witness	Run dtolnay/rust-toolchain@1.97.0	2026-12-09T05:07:57.6043971Z LLVM version: 22.1.6
+witness	Run dtolnay/rust-toolchain@1.97.0	2026-12-09T05:07:57.6058352Z ##[end-action id=__dtolnay_rust-toolchain.__run_10;outcome=success;conclusion=success;duration_ms=20]
+witness	Run denoland/setup-deno@v2	﻿2026-12-09T05:07:57.6183589Z ##[group]Run denoland/setup-deno@v2
+witness	Run denoland/setup-deno@v2	2026-12-09T05:07:57.6183840Z with:
+witness	Run denoland/setup-deno@v2	2026-12-09T05:07:57.6184019Z   deno-version: v2.9.6
+witness	Run denoland/setup-deno@v2	2026-12-09T05:07:57.6184224Z   deno-binary-name: deno
+witness	Run denoland/setup-deno@v2	2026-12-09T05:07:57.6184442Z   cache: false
+witness	Run denoland/setup-deno@v2	2026-12-09T05:07:57.6184618Z env:
+witness	Run denoland/setup-deno@v2	2026-12-09T05:07:57.6184792Z   CARGO_HOME: /home/runner/.cargo
+witness	Run denoland/setup-deno@v2	2026-12-09T05:07:57.6185008Z   CARGO_INCREMENTAL: 0
+witness	Run denoland/setup-deno@v2	2026-12-09T05:07:57.6185200Z   CARGO_TERM_COLOR: always
+witness	Run denoland/setup-deno@v2	2026-12-09T05:07:57.6185454Z ##[endgroup]
+witness	Run denoland/setup-deno@v2	2026-12-09T05:07:57.8374290Z Going to install stable version 2.9.6.
+witness	Run denoland/setup-deno@v2	2026-12-09T05:07:57.8381749Z Downloading Deno from https://github.com/denoland/deno/releases/download/v2.9.6/deno-x86_64-unknown-linux-gnu.zip.
+witness	Run denoland/setup-deno@v2	2026-12-09T05:07:58.2488389Z [command]/usr/bin/unzip -o -q /home/runner/work/_temp/d5be4625-fe42-41f7-9120-9f2b11cc37e6
+witness	Run denoland/setup-deno@v2	2026-12-09T05:07:59.3772634Z Cached Deno to /opt/hostedtoolcache/deno/2.9.6/x64.
+witness	Run denoland/setup-deno@v2	2026-12-09T05:07:59.3797871Z Installation complete.
+witness	Run rustc --version	﻿2026-12-09T05:07:59.3928007Z ##[group]Run rustc --version
+witness	Run rustc --version	2026-12-09T05:07:59.3928287Z [36;1mrustc --version[0m
+witness	Run rustc --version	2026-12-09T05:07:59.3960160Z shell: /usr/bin/bash -e {0}
+witness	Run rustc --version	2026-12-09T05:07:59.3960393Z env:
+witness	Run rustc --version	2026-12-09T05:07:59.3960578Z   CARGO_HOME: /home/runner/.cargo
+witness	Run rustc --version	2026-12-09T05:07:59.3960971Z   CARGO_INCREMENTAL: 0
+witness	Run rustc --version	2026-12-09T05:07:59.3961164Z   CARGO_TERM_COLOR: always
+witness	Run rustc --version	2026-12-09T05:07:59.3961365Z ##[endgroup]
+witness	Run rustc --version	2026-12-09T05:07:59.4280509Z rustc 1.97.0 (2d8144b78 2026-07-07)
+witness	Run deno --version	﻿2026-12-09T05:07:59.4314066Z ##[group]Run deno --version
+witness	Run deno --version	2026-12-09T05:07:59.4314323Z [36;1mdeno --version[0m
+witness	Run deno --version	2026-12-09T05:07:59.4343295Z shell: /usr/bin/bash -e {0}
+witness	Run deno --version	2026-12-09T05:07:59.4343512Z env:
+witness	Run deno --version	2026-12-09T05:07:59.4343692Z   CARGO_HOME: /home/runner/.cargo
+witness	Run deno --version	2026-12-09T05:07:59.4343917Z   CARGO_INCREMENTAL: 0
+witness	Run deno --version	2026-12-09T05:07:59.4344115Z   CARGO_TERM_COLOR: always
+witness	Run deno --version	2026-12-09T05:07:59.4344311Z ##[endgroup]
+witness	Run deno --version	2026-12-09T05:07:59.4423331Z deno 2.9.6 (stable, release, x86_64-unknown-linux-gnu)
+witness	Run deno --version	2026-12-09T05:07:59.4423785Z v8 15.0.245.2-rusty
+witness	Run deno --version	2026-12-09T05:07:59.4424042Z typescript 6.0.3
+witness	Canonical gate including real plugin lifecycle tests	﻿2026-12-09T05:07:59.4454122Z ##[group]Run make check
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:07:59.4454359Z [36;1mmake check[0m
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:07:59.4482715Z shell: /usr/bin/bash -e {0}
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:07:59.4482933Z env:
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:07:59.4483115Z   CARGO_HOME: /home/runner/.cargo
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:07:59.4483361Z   CARGO_INCREMENTAL: 0
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:07:59.4483562Z   CARGO_TERM_COLOR: always
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:07:59.4483758Z ##[endgroup]
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:07:59.4899346Z [1;33m→ Installing cargo-binstall...[0m
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:07:59.7934090Z + user_agent='Mozilla/5.0 (X11; Linux x86_64; rv:60.0) Gecko/20100101 Firefox/81.0'
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:07:59.7947888Z + command -v curl
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:07:59.7953200Z + set -o pipefail
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:07:59.7957301Z + set -o pipefail
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:07:59.7957609Z + checkout_version=
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:07:59.7959582Z + '[' -z '' ']'
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:07:59.7959832Z + '[' -n '' ']'
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:07:59.7961093Z + case "${BINSTALL_VERSION:-}" in
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:07:59.7964117Z ++ mktemp -d
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:07:59.7991726Z + cd /tmp/tmp.d0pLQdzsqH
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:07:59.7994423Z + '[' -z '' ']'
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:07:59.7994771Z + base_url=https://github.com/cargo-bins/cargo-binstall/releases/latest/download/
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:07:59.8001642Z ++ uname -s
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:07:59.8024466Z + os=Linux
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:07:59.8029410Z + '[' Linux = Darwin ']'
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:07:59.8029731Z + '[' Linux = Linux ']'
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:07:59.8032264Z ++ uname -m
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:07:59.8055019Z + machine=x86_64
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:07:59.8055338Z + '[' x86_64 = armv7l ']'
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:07:59.8055549Z + '[' x86_64 = riscv64 ']'
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:07:59.8055877Z + target=x86_64-unknown-linux-musl
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:07:59.8056184Z + '[' x86_64 = armv7 ']'
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:07:59.8056521Z + fetch cargo-binstall-x86_64-unknown-linux-musl.tgz
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:07:59.8057094Z + '[' -n '' ']'
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:07:59.8057905Z + download https://github.com/cargo-bins/cargo-binstall/releases/latest/download/cargo-binstall-x86_64-unknown-linux-musl.tgz
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:07:59.8059479Z + curl --retry 10 -A 'Mozilla/5.0 (X11; Linux x86_64; rv:60.0) Gecko/20100101 Firefox/81.0' -L --proto =https --tlsv1.2 -sSf https://github.com/cargo-bins/cargo-binstall/releases/latest/download/cargo-binstall-x86_64-unknown-linux-musl.tgz
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:00.0863663Z + downloaded_version=
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:00.0864109Z + downloaded_version=
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:00.0864386Z + tar -xvzf cargo-binstall-x86_64-unknown-linux-musl.tgz
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:00.0889408Z cargo-binstall
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:00.1371971Z + ./cargo-binstall --self-install
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:00.1393683Z + CARGO_HOME=/home/runner/.cargo
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:00.1394225Z + case ":$PATH:" in
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:00.1396818Z + '[' -n '' ']'
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:00.1408666Z [1;34mChecking for outdated dependencies...[0m
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:00.1415697Z [1;33m→ Installing cargo-outdated...[0m
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:00.1776085Z cargo-binstall:  INFO resolve: Resolving package: 'cargo-outdated'
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:01.8134172Z cargo-binstall:  WARN The package cargo-outdated v0.20.0 (x86_64-unknown-linux-musl, released 2026-11-23) has been downloaded from github.com
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:01.8135123Z cargo-binstall:  INFO This will install the following binaries:
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:01.8135729Z cargo-binstall:  INFO   - cargo-outdated => /home/runner/.cargo/bin/cargo-outdated
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:01.8136544Z cargo-binstall:  INFO Installing binaries...
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:01.8144954Z cargo-binstall:  INFO Done in 1.642393354s
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:03.8647036Z lykn-cli
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:03.8647389Z ================
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:03.8647761Z Name        Project  Compat  Latest   Kind         Platform
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:03.8648232Z ----        -------  ------  ------   ----         --------
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:03.8648517Z clap        4.6.1    ---     4.6.10   Normal       ---
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:03.8648796Z indexmap    2.14.0   ---     2.14.2   Normal       ---
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:03.8649125Z insta       1.48.0   ---     1.49.0   Development  ---
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:03.8649532Z serde       1.0.228  ---     1.0.230  Normal       ---
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:03.8649935Z serde_json  1.0.150  ---     1.0.157  Normal       ---
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:03.8650704Z thiserror   2.0.18   ---     2.0.21   Normal       ---
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:03.8650926Z 
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:03.8651025Z lykn-lang
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:03.8651251Z ================
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:03.8651518Z Name        Project  Compat  Latest   Kind    Platform
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:03.8651964Z ----        -------  ------  ------   ----    --------
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:03.8652345Z serde       1.0.228  ---     1.0.230  Normal  ---
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:03.8652754Z serde_json  1.0.150  ---     1.0.157  Normal  ---
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:03.8653129Z thiserror   2.0.18   ---     2.0.21   Normal  ---
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:03.8653364Z 
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:03.8680107Z [1;32m✓ All dependencies up to date[0m
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:03.8686597Z [1;34mChecking cited paths resolve in git...[0m
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:03.9801616Z [1;32m✓ Cited-path check passed[0m (64 documents on codex/cli-plugins-linux-witness; 601 historical citations accepted via scripts/cited-paths-census.tsv)
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:03.9841309Z [1;34mCleaning bin directory...[0m
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:03.9855279Z [1;32m✓ Clean complete[0m
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:03.9862161Z [1;34mCreating bin directory...[0m
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:03.9892469Z [1;32m✓ Directory created[0m
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:03.9898962Z [1;34mBuilding Lykn in release mode...[0m
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:03.9904561Z [1;36m• Compiling optimized workspace...[0m
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:04.0663289Z [1m[92m   Compiling[0m proc-macro2 v1.0.106
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:04.0664244Z [1m[92m   Compiling[0m quote v1.0.45
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:04.0664956Z [1m[92m   Compiling[0m unicode-ident v1.0.24
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:04.0665421Z [1m[92m   Compiling[0m serde_core v1.0.228
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:04.1189154Z [1m[92m   Compiling[0m zmij v1.0.21
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:04.3357165Z [1m[92m   Compiling[0m utf8parse v0.2.2
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:04.3635083Z [1m[92m   Compiling[0m anstyle-parse v1.0.0
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:04.3798093Z [1m[92m   Compiling[0m serde_json v1.0.150
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:04.4468167Z [1m[92m   Compiling[0m is_terminal_polyfill v1.70.2
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:04.4803556Z [1m[92m   Compiling[0m anstyle v1.0.14
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:04.4918655Z [1m[92m   Compiling[0m serde v1.0.228
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:04.6133952Z [1m[92m   Compiling[0m thiserror v2.0.18
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:04.6507983Z [1m[92m   Compiling[0m anstyle-query v1.1.5
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:04.6883126Z [1m[92m   Compiling[0m colorchoice v1.0.5
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:04.7977573Z [1m[92m   Compiling[0m anstream v1.0.0
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:04.8788539Z [1m[92m   Compiling[0m syn v2.0.117
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:04.8838495Z [1m[92m   Compiling[0m include_dir_macros v0.7.4
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:05.2048142Z [1m[92m   Compiling[0m strsim v0.11.1
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:05.3751950Z [1m[92m   Compiling[0m memchr v2.8.0
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:05.8528011Z [1m[92m   Compiling[0m clap_lex v1.1.0
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:06.0838014Z [1m[92m   Compiling[0m itoa v1.0.18
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:06.2448045Z [1m[92m   Compiling[0m heck v0.5.0
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:06.3618032Z [1m[92m   Compiling[0m clap_builder v4.6.0
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:06.4668126Z [1m[92m   Compiling[0m include_dir v0.7.4
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:06.5438120Z [1m[92m   Compiling[0m hashbrown v0.17.0
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:07.1428000Z [1m[92m   Compiling[0m equivalent v1.0.2
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:07.1747944Z [1m[92m   Compiling[0m indexmap v2.14.0
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:07.9298262Z [1m[92m   Compiling[0m serde_derive v1.0.228
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:07.9418158Z [1m[92m   Compiling[0m thiserror-impl v2.0.18
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:08.7847938Z [1m[92m   Compiling[0m clap_derive v4.6.1
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:10.1544562Z [1m[92m   Compiling[0m clap v4.6.1
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:10.8979634Z [1m[92m   Compiling[0m lykn-lang v0.6.0 (/home/runner/work/lykn/lykn/crates/lykn-lang)
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:13.5560854Z [1m[92m   Compiling[0m lykn-cli v0.6.0 (/home/runner/work/lykn/lykn/crates/lykn-cli)
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:15.0418190Z [1m[92m   Compiling[0m lykn v0.6.0 (/home/runner/work/lykn/lykn/crates/lykn)
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:23.0831936Z [1m[92m    Finished[0m `release` profile [optimized] target(s) in 19.06s
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:23.0908679Z [1;36m• Copying binaries to ./bin/[0m
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:23.1660742Z   [1;32m✓[0m lykn (size: 4.1M)
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:23.1666105Z [1;32m✓ Release build complete[0m
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:23.1672607Z [1;36m→ Optimized binaries in ./bin/[0m
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:23.1679301Z [1;34mRunning linter checks...[0m
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:23.1684916Z [1;36m• Running clippy...[0m
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:23.3104978Z [1m[92m   Compiling[0m proc-macro2 v1.0.106
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:23.3105696Z [1m[92m   Compiling[0m quote v1.0.45
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:23.3106177Z [1m[92m   Compiling[0m unicode-ident v1.0.24
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:23.3106808Z [1m[92m   Compiling[0m serde_core v1.0.228
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:23.3677557Z [1m[92m   Compiling[0m zmij v1.0.21
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:23.4475411Z [1m[92m    Checking[0m memchr v2.8.0
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:23.4877085Z [1m[92m   Compiling[0m serde v1.0.228
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:23.6558094Z [1m[92m   Compiling[0m thiserror v2.0.18
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:23.7550271Z [1m[92m   Compiling[0m serde_json v1.0.150
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:23.9898094Z [1m[92m   Compiling[0m syn v2.0.117
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:24.0114959Z [1m[92m   Compiling[0m libc v0.2.185
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:24.0198440Z [1m[92m   Compiling[0m include_dir_macros v0.7.4
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:24.2078061Z [1m[92m    Checking[0m itoa v1.0.18
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:24.2403748Z [1m[92m    Checking[0m include_dir v0.7.4
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:24.2886456Z [1m[92m   Compiling[0m rustix v1.1.4
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:24.4729494Z [1m[92m   Compiling[0m getrandom v0.4.2
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:24.6378079Z [1m[92m    Checking[0m cfg-if v1.0.4
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:24.6597094Z [1m[92m    Checking[0m linux-raw-sys v0.12.1
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:24.9114444Z [1m[92m    Checking[0m bitflags v2.11.1
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:25.1408167Z [1m[92m    Checking[0m fastrand v2.4.1
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:25.2398000Z [1m[92m    Checking[0m once_cell v1.21.4
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:25.3408004Z [1m[92m    Checking[0m utf8parse v0.2.2
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:25.3708020Z [1m[92m    Checking[0m anstyle-parse v1.0.0
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:25.4387987Z [1m[92m    Checking[0m colorchoice v1.0.5
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:25.4658105Z [1m[92m    Checking[0m anstyle-query v1.1.5
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:25.4927985Z [1m[92m    Checking[0m anstyle v1.0.14
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:25.5519302Z [1m[92m    Checking[0m is_terminal_polyfill v1.70.2
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:25.5778257Z [1m[92m    Checking[0m clap_lex v1.1.0
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:25.5857909Z [1m[92m    Checking[0m anstream v1.0.0
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:25.6543506Z [1m[92m   Compiling[0m heck v0.5.0
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:25.7087603Z [1m[92m    Checking[0m strsim v0.11.1
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:25.7847941Z [1m[92m    Checking[0m hashbrown v0.17.0
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:25.8008099Z [1m[92m    Checking[0m clap_builder v4.6.0
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:26.0708168Z [1m[92m    Checking[0m tempfile v3.27.0
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:26.1839925Z [1m[92m    Checking[0m equivalent v1.0.2
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:26.2051454Z [1m[92m   Compiling[0m ucd-trie v0.1.7
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:26.3428207Z [1m[92m    Checking[0m indexmap v2.14.0
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:26.6798402Z [1m[92m   Compiling[0m pest v2.8.6
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:26.9668076Z [1m[92m    Checking[0m console v0.16.3
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:27.0097919Z [1m[92m   Compiling[0m serde_derive v1.0.228
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:27.1617948Z [1m[92m   Compiling[0m thiserror-impl v2.0.18
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:27.7767867Z [1m[92m   Compiling[0m clap_derive v4.6.1
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:27.8668063Z [1m[92m   Compiling[0m pest_meta v2.8.6
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:28.0807999Z [1m[92m    Checking[0m similar v2.7.0
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:28.3916273Z [1m[92m   Compiling[0m pest_generator v2.8.6
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:29.1188151Z [1m[92m   Compiling[0m pest_derive v2.8.6
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:29.1488094Z [1m[92m    Checking[0m clap v4.6.1
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:29.4851939Z [1m[92m    Checking[0m lykn-lang v0.6.0 (/home/runner/work/lykn/lykn/crates/lykn-lang)
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:29.4852671Z [1m[92m    Checking[0m insta v1.48.0
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:31.6414719Z [1m[92m    Checking[0m lykn-cli v0.6.0 (/home/runner/work/lykn/lykn/crates/lykn-cli)
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:32.5888281Z [1m[92m    Checking[0m lykn v0.6.0 (/home/runner/work/lykn/lykn/crates/lykn)
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:35.1499594Z [1m[92m    Finished[0m `dev` profile [unoptimized + debuginfo] target(s) in 11.94s
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:35.1642033Z [1;32m✓ Clippy passed[0m
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:35.1648788Z [1;36m• Checking code formatting...[0m
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:35.6552603Z [1;32m✓ Format check passed[0m
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:35.6557271Z [1;36m• Checking lykn syntax...[0m
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:36.0046989Z test/surface/func_test.lykn: ok (12 top-level expressions)
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:36.3157651Z test/surface/fn-lambda_test.lykn: ok (17 top-level expressions)
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:36.4677895Z test/surface/integration_test.lykn: ok (8 top-level expressions)
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:36.7905594Z test/surface/class_test.lykn: ok (21 top-level expressions)
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:37.0142488Z test/surface/conditional-binding_test.lykn: ok (11 top-level expressions)
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:37.4813372Z test/surface/immutable-updates_test.lykn: ok (17 top-level expressions)
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:37.7377785Z test/surface/match_test.lykn: ok (13 top-level expressions)
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:38.0761751Z test/surface/type_test.lykn: ok (20 top-level expressions)
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:38.5429899Z test/surface/equality_test.lykn: ok (30 top-level expressions)
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:38.8643540Z test/surface/js-interop_test.lykn: ok (20 top-level expressions)
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:38.9272688Z test/surface/language-surface-runway_test.lykn: ok (6 top-level expressions)
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:38.9880561Z test/surface/contract_predicates_test.lykn: ok (3 top-level expressions)
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:39.2711820Z test/surface/threading_test.lykn: ok (14 top-level expressions)
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:39.4946227Z test/surface/obj_test.lykn: ok (12 top-level expressions)
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:39.8653377Z test/surface/cell_test.lykn: ok (15 top-level expressions)
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:40.1495783Z test/surface/bind_test.lykn: ok (13 top-level expressions)
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:40.9720207Z test/surface/func-destructuring_test.lykn: ok (45 top-level expressions)
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:41.1659059Z test/surface/class-runtime_test.lykn: ok (19 top-level expressions)
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:41.3851013Z test/surface/genfunc_test.lykn: ok (13 top-level expressions)
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:41.5167286Z test/surface/some-threading_test.lykn: ok (9 top-level expressions)
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:42.1539898Z test/surface/kernel-in-surface_test.lykn: ok (32 top-level expressions)
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:42.1584366Z [1;32m✓ lykn syntax check passed[0m
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:42.1590143Z [1;36m• Running lykn lint (source anti-patterns)...[0m
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:42.1796416Z ✓ no lint findings (191 file(s))
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:42.1805769Z [1;32m✓ lykn lint passed[0m
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:42.1812158Z [1;36m• Refreshing test artifacts (release binary + build dir)...[0m
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:42.2560614Z [1m[92m    Finished[0m `release` profile [optimized] target(s) in 0.05s
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:42.2669007Z @lykn/lang built in target/lykn/build/lang/
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:42.2669562Z @lykn/browser built in target/lykn/build/browser/
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:42.2669997Z @lykn/testing built in target/lykn/build/testing/
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:42.2675532Z [1;32m✓ Test artifacts fresh[0m
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:42.2681977Z [1;34mRunning Rust tests...[0m
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:42.3345090Z [1m[92m   Compiling[0m memchr v2.8.0
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:42.3345662Z [1m[92m   Compiling[0m serde_core v1.0.228
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:42.3367331Z [1m[92m   Compiling[0m zmij v1.0.21
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:42.3400040Z [1m[92m   Compiling[0m itoa v1.0.18
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:42.4435539Z [1m[92m   Compiling[0m include_dir v0.7.4
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:42.5236235Z [1m[92m   Compiling[0m thiserror v2.0.18
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:42.5544800Z [1m[92m   Compiling[0m libc v0.2.185
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:42.5618253Z [1m[92m   Compiling[0m linux-raw-sys v0.12.1
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:42.8398177Z [1m[92m   Compiling[0m cfg-if v1.0.4
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:42.8688057Z [1m[92m   Compiling[0m bitflags v2.11.1
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:42.9567955Z [1m[92m   Compiling[0m rustix v1.1.4
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:43.0067999Z [1m[92m   Compiling[0m fastrand v2.4.1
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:43.1668151Z [1m[92m   Compiling[0m once_cell v1.21.4
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:43.2900715Z [1m[92m   Compiling[0m utf8parse v0.2.2
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:43.3227524Z [1m[92m   Compiling[0m getrandom v0.4.2
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:43.3348428Z [1m[92m   Compiling[0m anstyle-parse v1.0.0
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:43.4270667Z [1m[92m   Compiling[0m anstyle-query v1.1.5
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:43.4317897Z [1m[92m   Compiling[0m is_terminal_polyfill v1.70.2
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:43.4618070Z [1m[92m   Compiling[0m anstyle v1.0.14
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:43.4640479Z [1m[92m   Compiling[0m colorchoice v1.0.5
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:43.4987829Z [1m[92m   Compiling[0m strsim v0.11.1
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:43.6005929Z [1m[92m   Compiling[0m anstream v1.0.0
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:43.8011464Z [1m[92m   Compiling[0m clap_lex v1.1.0
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:43.8067751Z [1m[92m   Compiling[0m equivalent v1.0.2
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:43.8297804Z [1m[92m   Compiling[0m hashbrown v0.17.0
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:43.9448035Z [1m[92m   Compiling[0m clap_builder v4.6.0
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:44.2595993Z [1m[92m   Compiling[0m serde v1.0.228
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:44.2998650Z [1m[92m   Compiling[0m serde_json v1.0.150
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:44.5941129Z [1m[92m   Compiling[0m tempfile v3.27.0
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:44.7077971Z [1m[92m   Compiling[0m indexmap v2.14.0
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:44.9340833Z [1m[92m   Compiling[0m ucd-trie v0.1.7
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:45.1188040Z [1m[92m   Compiling[0m lykn-lang v0.6.0 (/home/runner/work/lykn/lykn/crates/lykn-lang)
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:45.2748093Z [1m[92m   Compiling[0m pest v2.8.6
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:45.3648244Z [1m[92m   Compiling[0m console v0.16.3
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:45.8408141Z [1m[92m   Compiling[0m clap v4.6.1
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:45.8658028Z [1m[92m   Compiling[0m similar v2.7.0
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:46.4107961Z [1m[92m   Compiling[0m pest_meta v2.8.6
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:47.5158126Z [1m[92m   Compiling[0m pest_generator v2.8.6
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:47.7518168Z [1m[92m   Compiling[0m lykn-cli v0.6.0 (/home/runner/work/lykn/lykn/crates/lykn-cli)
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:48.0948276Z [1m[92m   Compiling[0m pest_derive v2.8.6
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:48.2323785Z [1m[92m   Compiling[0m insta v1.48.0
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:48.8133335Z [1m[92m   Compiling[0m lykn v0.6.0 (/home/runner/work/lykn/lykn/crates/lykn)
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:57.8191797Z [1m[92m    Finished[0m `test` profile [unoptimized + debuginfo] target(s) in 15.52s
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:57.8279604Z [1m[92m     Running[0m unittests src/lib.rs (target/debug/deps/lykn-99f9202eb8cb3d46)
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:57.8290647Z 
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:57.8290815Z running 0 tests
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:57.8290993Z 
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:57.8291300Z test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:57.8291712Z 
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:57.8292579Z [1m[92m     Running[0m unittests src/lib.rs (target/debug/deps/lykn_cli-a70c0ad4d7f02e4c)
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:57.8303265Z 
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:57.8303493Z running 99 tests
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:57.8311546Z test add::tests::kind_from_str_maps_kebab ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:57.8312393Z test add::tests::import_pair_is_exact_and_paired ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:57.8313124Z test add::tests::parse_jsr_scoped_with_and_without_version ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:57.8313985Z test add::tests::parse_npm_scoped_and_unscoped ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:57.8314455Z test add::tests::parse_rejects_malformed ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:57.8315007Z test config::tests::absolutize_relative_leaves_registry_and_absolute ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:57.8316543Z test config::tests::build_effective_config_absolutizes_base_and_preserves_registry_absolute ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:57.8317789Z test add::tests::upsert_appends_new_pair_preserving_everything_else ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:57.8318512Z test config::tests::build_effective_config_empty_imports_object_takes_overlay ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:57.8319624Z test config::tests::build_effective_config_lands_overlay_without_base_imports_and_drops_workspace ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:57.8325833Z test config::tests::build_effective_config_malformed_imports_is_none ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:57.8326925Z test add::tests::upsert_is_idempotent_updates_in_place ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:57.8327432Z test config::tests::test_extract_npm_deps_empty ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:57.8327932Z test config::tests::effective_merge_local_wins_over_base ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:57.8328522Z test config::tests::test_extract_npm_deps_ignores_non_npm_non_workspace ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:57.8329123Z test config::tests::test_extract_npm_deps_mixed ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:57.8329623Z test config::tests::test_extract_npm_deps_npm_specifier ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:57.8330192Z test config::tests::test_extract_npm_deps_scoped_npm ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:57.8330730Z test config::tests::test_extract_npm_deps_workspace_import ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:57.8331354Z test config::tests::overlay_remove_deletes_file_when_empty_and_errors_on_absent ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:57.8332049Z test config::tests::test_lykn_metadata_serialization_includes_macro_entry ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:57.8332688Z test config::tests::test_lykn_metadata_serialization_skips_none ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:57.8333229Z test config::tests::test_lykn_metadata_default ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:57.8333827Z test config::tests::overlay_write_read_roundtrip_updates_in_place_preserving_order ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:57.8334433Z test config::tests::test_package_kind_default ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:57.8334930Z test config::tests::test_parse_package_config_default_version ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:57.8335491Z test config::tests::test_parse_package_config_tooling_kind ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:57.8336034Z test config::tests::test_package_kind_kebab_case_serialization ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:57.8336562Z test config::tests::test_parse_package_config_full ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:57.8337232Z test config::tests::test_parse_package_config_with_lykn_metadata ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:57.8337788Z test config::tests::test_parse_project_config_no_imports ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:57.8338282Z test config::tests::test_parse_project_config ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:57.8338777Z test config::tests::test_parse_project_config_empty ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:57.8339300Z test config::tests::test_read_package_config_from_tempfile ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:57.8339847Z test config::tests::test_read_package_config_invalid_json ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:57.8340378Z test config::tests::test_read_package_config_nonexistent ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:57.8340909Z test config::tests::test_read_project_config_from_tempfile ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:57.8341425Z test config::tests::test_read_project_config_invalid_json ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:57.8341934Z test config::tests::test_read_project_config_nonexistent ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:57.8342363Z test config::tests::test_short_name_empty ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:57.8342944Z test config::tests::test_read_project_config_optional_returns_none_for_nonexistent ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:57.8343628Z test config::tests::test_read_project_config_optional_from_tempdir ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:57.8344169Z test config::tests::test_short_name_scoped ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:57.8344637Z test config::tests::test_short_name_unscoped ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:57.8345078Z test config::tests::test_short_name_scoped_lang ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:57.8345694Z test config::tests::test_workspace_members_empty ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:57.8346170Z test config::tests::test_workspace_members_no_prefix ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:57.8347617Z test config::tests::test_workspace_members_strips_dot_slash ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:57.8359340Z test config::tests::test_parse_package_config_object_exports ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:57.8483279Z test dist::tests::snapshot_import_rewriter_output ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:57.8483678Z test dist::tests::snapshot_macro_module_deno_json ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:57.8484005Z test dist::tests::snapshot_macro_module_package_json ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:57.8484322Z test dist::tests::snapshot_macro_module_mod_js_stub ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:57.8576169Z test dist::tests::snapshot_runtime_pkg_deno_json ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:57.8587632Z test dist::tests::snapshot_workspace_project_json ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:57.8598480Z test dist::tests::snapshot_runtime_pkg_package_json ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:57.8599024Z test dist::tests::test_build_dist_built_package_fields ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:57.8599462Z test dist::tests::test_build_dist_browser_deps_include_workspace ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:57.8617397Z test dist::tests::test_build_dist_copies_js_files ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:57.8622785Z test dist::tests::test_build_dist_copies_readme_and_license ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:57.8623584Z test dist::tests::test_build_dist_empty_workspace_errors ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:57.8624151Z test dist::tests::test_build_dist_creates_packages ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:57.8629950Z test dist::tests::test_build_dist_generates_deno_json ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:57.8630624Z test dist::tests::test_build_dist_creates_build_stamp ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:57.8642606Z test dist::tests::test_build_dist_generates_package_json ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:57.8643793Z test dist::tests::test_build_dist_missing_project_json_errors ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:57.8644535Z test dist::tests::test_build_dist_generates_project_json ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:57.8654783Z test dist::tests::test_build_dist_macro_module ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:57.8655309Z test dist::tests::test_rewrite_imports_empty_map ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:57.8660704Z test dist::tests::test_rewrite_imports_empty_source ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:57.8661396Z test dist::tests::test_rewrite_imports_double_quote ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:57.8661991Z test dist::tests::test_rewrite_imports_ignores_npm ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:57.8662604Z test dist::tests::test_rewrite_imports_mixed_quotes_same_line ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:57.8663254Z test dist::tests::test_rewrite_imports_multiple_entries ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:57.8663876Z test dist::tests::test_rewrite_imports_no_match ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:57.8664544Z test dist::tests::test_rewrite_imports_single_quote ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:57.8665117Z test formatter::tests::escape_string_all_special ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:57.8665677Z test formatter::tests::escape_string_empty ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:57.8666194Z test formatter::tests::format_bool_false ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:57.8666828Z test formatter::tests::format_bool_true ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:57.8667436Z test dist::tests::test_build_dist_rewrites_imports_in_js ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:57.8668120Z test formatter::tests::escape_string_no_special ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:57.8668596Z test formatter::tests::format_empty_list ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:57.8669040Z test formatter::tests::format_float_number ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:57.8669443Z test formatter::tests::format_cons ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:57.8669851Z test formatter::tests::format_indented_children ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:57.8670281Z test formatter::tests::format_keyword ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:57.8670695Z test formatter::tests::format_integer_number ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:57.8671175Z test formatter::tests::format_list_with_keywords ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:57.8671668Z test formatter::tests::format_multiple_top_level_exprs ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:57.8672127Z test formatter::tests::format_nested_list ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:57.8672537Z test formatter::tests::format_null ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:57.8673458Z test formatter::tests::format_short_list ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:57.8673857Z test formatter::tests::format_single_atom ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:57.8674185Z test formatter::tests::format_string_simple ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:57.8674475Z test formatter::tests::format_string_with_escapes ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:57.8674763Z test dist::tests::test_build_dist_idempotent ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:57.8675936Z test formatter::tests::format_long_list_wraps ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:57.8681181Z test validation::tests::first_nonempty_compile_group_keeps_the_established_priority ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:57.8681475Z 
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:57.8681690Z test result: ok. 99 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:57.8681955Z 
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:57.8685208Z [1m[92m     Running[0m unittests src/main.rs (target/debug/deps/lykn-7725b7e61ab2308e)
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:57.8698741Z 
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:57.8698872Z running 207 tests
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:57.8702881Z test compile::tests::compile_file_nonexistent_errors ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:57.8737621Z test compile::tests::check_strict_rejects_nested_bare_parameter_fn ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:57.8764498Z test compile::tests::check_strict_rejects_no_else_if_in_expression_position ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:57.8818602Z test compile::tests::compile_file_with_temp_file ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:57.8827686Z test compile::tests::compile_source_allows_bound_fn_head_call ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:57.8857569Z test compile::tests::compile_source_allows_if_expression_with_else_branch ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:57.8877450Z test compile::tests::compile_source_allows_no_else_if_in_statement_position ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:57.8887268Z test compile::tests::compile_source_bind_kernel_json ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:57.8917408Z test compile::tests::compile_routes_reject_the_same_validation_inputs ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:57.8940752Z test compile::tests::compile_source_cell_express ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:57.8943692Z test compile::tests::compile_source_class_members_keep_independent_parameter_scope ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:57.8944763Z test compile::tests::compile_source_cond_expression ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:57.8945603Z test compile::tests::compile_source_context_path_synthetic_parent ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:57.8947281Z test compile::tests::compile_source_empty_input ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:57.8948058Z test compile::tests::compile_source_exports_declaration ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:57.8948773Z test compile::tests::compile_source_func_kernel_json ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:57.8949651Z test compile::tests::compile_source_func_post_uses_body_scope_before_or_after_textually ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:57.8962067Z test compile::tests::compile_source_function_clauses_keep_independent_parameter_scope ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:57.8970530Z test compile::tests::compile_source_grouped_bind_keeps_sequential_visibility ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:57.8985725Z test compile::tests::compile_source_invalid_syntax_errors ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:57.9029645Z test compile::tests::compile_source_kernel_escaped_named_function_scopes_parameter ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:57.9030959Z test compile::tests::compile_source_kernel_escaped_named_generator_scopes_parameter ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:57.9057797Z test compile::tests::compile_source_lyk_exempt_from_strict ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:57.9307971Z test compile::tests::compile_source_bound_genfunc_call_ignores_unrelated_macro_presence ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:57.9317645Z test compile::tests::compile_source_malformed_class_field_reports_diagnostic ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:57.9320429Z test compile::tests::compile_source_multiple_binds ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:57.9321062Z test compile::tests::compile_source_none_path_is_strict ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:57.9321900Z test compile::tests::compile_source_obj_form ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:57.9322699Z test compile::tests::compile_source_rejects_cond_expression_without_else ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:57.9337159Z test compile::tests::compile_source_rejects_duplicate_exports_name ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:57.9362743Z test compile::tests::compile_source_rejects_missing_exports_name ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:57.9381060Z test compile::tests::compile_source_rejects_multi_clause_genfunc_before_body ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:57.9428435Z test compile::tests::compile_source_rejects_nested_bare_parameter_fn ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:57.9447580Z test compile::tests::compile_source_rejects_no_else_if_in_expression_position ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:57.9474464Z test compile::tests::compile_source_strict_allows_operators_and_surface ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:57.9485971Z test compile::tests::compile_source_strict_kernel_escape_compiles_in_lykn ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:57.9510463Z test compile::tests::compile_source_strict_rejects_bare_kernel_in_lykn ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:57.9511255Z test compile::tests::compile_source_strip_assertions ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:57.9513380Z test compile::tests::compile_source_strip_assertions_preserves_fn_implicit_return ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:57.9565081Z test compile::tests::compile_source_threading ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:57.9565601Z test compile::tests::compile_source_type_and_match ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:57.9566134Z test compile::tests::compile_typed_bind_any_no_check ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:57.9566854Z test compile::tests::compile_typed_bind_literal_match ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:57.9567428Z test compile::tests::compile_typed_bind_literal_mismatch_errors ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:57.9578157Z test compile::tests::compile_typed_bind_strip_assertions ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:57.9579036Z test compile::tests::compile_source_bound_macro_result_head_dispatches_as_call ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:57.9637999Z test compile::tests::compile_validation_preserves_all_messages_in_the_first_group ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:57.9667859Z test compile::tests::empty_source_function_headers_keep_classifier_errors_without_panicking ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:57.9682931Z test compile::tests::compile_with_dts_keeps_positive_output_contracts ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:57.9768295Z test compile::tests::compile_source_macro_returned_declaration_scopes_following_call ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:57.9769412Z test doctest::tests::test_annotation_display ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:57.9779850Z test doctest::tests::test_assign_sections_basic ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:57.9780722Z test doctest::tests::test_assign_sections_continue_same_section ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:57.9781514Z test doctest::tests::test_extract_blocks_compile_fail ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:57.9782321Z test doctest::tests::test_extract_blocks_continue_annotation ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:57.9783056Z test doctest::tests::test_extract_blocks_crlf_handling ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:57.9783848Z test doctest::tests::test_extract_blocks_empty_block_skipped ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:57.9784634Z test doctest::tests::test_extract_blocks_html_fence_in_markdown_ignored ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:57.9785652Z test doctest::tests::test_extract_blocks_js_block_not_paired_when_another_fence_intervenes ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:57.9786897Z test doctest::tests::test_extract_blocks_js_block_not_paired_when_far ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:57.9787841Z test doctest::tests::test_extract_blocks_js_block_preferred_over_plain ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:57.9788627Z test doctest::tests::test_extract_blocks_lisp_compile_fail_annotation ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:57.9789540Z test doctest::tests::test_extract_blocks_lisp_ignored_by_default ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:57.9808174Z test doctest::tests::test_extract_blocks_lisp_prefix_tag_ignored ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:57.9838040Z test doctest::tests::test_extract_blocks_lisp_run_annotation ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:57.9838841Z test doctest::tests::test_extract_blocks_lisp_with_opt_in_fence ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:57.9839585Z test doctest::tests::test_extract_blocks_mixed_lykn_and_html ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:57.9840293Z test doctest::tests::test_extract_blocks_multiline_js_output ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:57.9840962Z test doctest::tests::test_extract_blocks_multiline_source ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:57.9841652Z test doctest::tests::test_extract_blocks_multiple_blocks ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:57.9842300Z test doctest::tests::test_extract_blocks_no_blocks ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:57.9843291Z test doctest::tests::test_extract_blocks_non_lykn_blocks_ignored ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:57.9860073Z test doctest::tests::test_extract_blocks_only_whitespace_content ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:57.9901783Z test doctest::tests::test_extract_blocks_plain_output_block ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:57.9932104Z test doctest::tests::test_extract_blocks_preserves_indentation ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:57.9940332Z test doctest::tests::test_extract_blocks_quad_backtick_fence_ignored ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:57.9942765Z test doctest::tests::test_extract_blocks_repeated_fence_tags_compose ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:57.9943640Z test doctest::tests::test_extract_blocks_single_lykn_block ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:57.9944457Z test doctest::tests::test_extract_blocks_skip_and_fragment ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:57.9945047Z test doctest::tests::test_extract_blocks_text_output_block ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:57.9950975Z test doctest::tests::test_extract_blocks_with_annotation ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:57.9951548Z test doctest::tests::test_extract_blocks_with_js_output_matching ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:57.9952162Z test doctest::tests::test_extract_lykn_from_html_empty_script ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:57.9952742Z test doctest::tests::test_extract_lykn_from_html_multiple_scripts ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:57.9953308Z test doctest::tests::test_extract_lykn_from_html_no_lykn_scripts ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:57.9953886Z test doctest::tests::test_extract_lykn_from_html_single_script ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:57.9954453Z test doctest::tests::test_extract_lykn_from_html_with_offset ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:57.9954998Z test doctest::tests::test_find_checkout_root_from_ancestors ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:57.9955547Z test doctest::tests::test_generate_test_file_compile_block ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:57.9956110Z test doctest::tests::test_generate_test_file_compile_fail_block ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:57.9956885Z test doctest::tests::test_generate_test_file_continue_accumulation ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:57.9968206Z test doctest::tests::test_generate_test_file_continue_resets_at_section ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:57.9983035Z test compile::tests::legal_property_eval_and_bound_bind_call_remain_valid ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:57.9988852Z test doctest::tests::test_generate_test_file_execution_output ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:58.0011627Z test doctest::tests::test_generate_test_file_imports_correct_path ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:58.0012587Z test doctest::tests::test_generate_test_file_opt_in_continue_resets_at_section ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:58.0013507Z test doctest::tests::test_generate_test_file_output_matching_single_line ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:58.0014319Z test doctest::tests::test_generate_test_file_output_matching_multiline ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:58.0015060Z test doctest::tests::test_generate_test_file_skip_blocks_omitted ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:58.0015774Z test doctest::tests::test_js_escape_template_backslash ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:58.0016461Z test doctest::tests::test_js_escape_template_backticks ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:58.0019765Z test doctest::tests::test_js_escape_template_dollar_brace ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:58.0020526Z test doctest::tests::test_lang_mod_path_prefers_config_root ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:58.0021230Z test doctest::tests::test_parse_annotation_known_values ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:58.0021906Z test doctest::tests::test_generate_test_file_run_annotation ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:58.0022590Z test doctest::tests::test_parse_annotation_trims_whitespace ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:58.0023254Z test doctest::tests::test_sanitize_filename_backslashes ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:58.0023962Z test doctest::tests::test_parse_annotation_unknown_defaults_to_compile ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:58.0024632Z test lint::tests::clean_source_is_silent ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:58.0025228Z test lint::tests::findings_sorted_by_position ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:58.0025830Z test doctest::tests::test_sanitize_filename_basic ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:58.0026460Z test lint::tests::for_in_on_arrays_flags_array_literal ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:58.0027284Z test lint::tests::for_in_on_arrays_silent_on_object_and_ambiguous ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:58.0028305Z test lint::tests::global_isnan_flags_bare_isnan ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:58.0057643Z test lint::tests::global_isnan_silent_on_number_isnan ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:58.0070009Z test lint::tests::nested_calls_are_walked ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:58.0070648Z test lint::tests::no_arguments_silent_on_rest ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:58.0071220Z test lint::tests::no_arguments_flags_the_atom ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:58.0071801Z test lint::tests::no_delete_on_array_flags_numeric_index ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:58.0072457Z test lint::tests::no_dirname_fixtures_flags_in_test_file ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:58.0073156Z test lint::tests::no_delete_on_array_silent_on_property_delete ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:58.0073891Z test lint::tests::no_dirname_fixtures_silent_outside_test_and_on_cwd ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:58.0074862Z test lint::tests::no_eval_flags_eval_and_js_eval ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:58.0075442Z test lint::tests::no_eval_silent_on_normal_call ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:58.0076050Z test lint::tests::no_iife_flags_immediately_invoked_fn ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:58.0076798Z test lint::tests::no_iife_silent_on_named_call ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:58.0077366Z test lint::tests::no_json_deep_copy_flags_roundtrip ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:58.0077962Z test lint::tests::no_json_deep_copy_silent_on_plain_parse ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:58.0078584Z test lint::tests::no_method_on_expression_flags_nested_and_deep ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:58.0079246Z test lint::tests::no_method_on_expression_flags_receiver_shapes ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:58.0080011Z test lint::tests::no_method_on_expression_match_clause_structural_exemption ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:58.0080768Z test lint::tests::no_new_wrappers_flags_boxed_primitives ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:58.0081499Z test lint::tests::no_method_on_expression_silent_on_positives ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:58.0082186Z test lint::tests::no_new_wrappers_silent_on_real_class ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:58.0082875Z test lint::tests::no_relative_source_imports_flags_in_test_file ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:58.0083708Z test lint::tests::no_relative_source_imports_silent_outside_test_files_and_on_bare ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:58.0084435Z test lint::tests::no_require_silent_on_import ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:58.0087845Z test lint::tests::no_require_flags_require_call ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:58.0088242Z test lint::tests::or_for_defaults_flags_literal_default ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:58.0088945Z test compile::tests::binding_pattern_aliases_gate_loop_and_bind_outputs_in_all_modes ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:58.0090917Z test lint::tests::or_for_defaults_silent_on_boolean_logic ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:58.0091426Z test lint::tests::parseint_radix_silent_with_radix ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:58.0092716Z test lint::tests::prefer_surface_operators_flags_kernel_ops ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:58.0093314Z test lint::tests::prefer_surface_operators_silent_on_surface_forms ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:58.0094405Z test lint::tests::resolution_delete_bound_via_bind ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:58.0095700Z test lint::tests::resolution_eval_bound_via_bind ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:58.0098071Z test lint::tests::resolution_for_in_bound_via_bind ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:58.0099825Z test lint::tests::resolution_import_relative_bound_head_is_silent_in_test_file ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:58.0100570Z test lint::tests::parseint_radix_flags_missing_radix ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:58.0107350Z test lint::tests::resolution_new_wrappers_bound_via_bind ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:58.0108018Z test lint::tests::resolution_no_arguments_bound_atom_is_silent ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:58.0108562Z test lint::tests::resolution_isnan_bound_via_param ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:58.0109073Z test lint::tests::resolution_no_dirname_bound_atom_is_silent ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:58.0109593Z test lint::tests::resolution_no_require_bound_via_bind ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:58.0111713Z test lint::tests::resolution_parseint_bound_via_param ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:58.0112848Z test lint::tests::resolution_sort_bound_head_is_silent ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:58.0114981Z test lint::tests::shadowing_flags_nested_shadow_at_inner_def_site ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:58.0121262Z test lint::tests::shadowing_flags_param_shadowing_enclosing_bind ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:58.0122534Z test lint::tests::shadowing_silent_on_form_shadowing_d1 ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:58.0130274Z test lint::tests::shadowing_silent_on_non_shadowing_binds ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:58.0131106Z test lint::tests::resolution_or_for_defaults_bound_via_bind ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:58.0372484Z test lint::tests::snapshot_json_output ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:58.0373334Z test lint::tests::snapshot_no_method_on_expression ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:58.0375742Z test lint::tests::snapshot_shadowing_text_and_json ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:58.0379162Z test lint::tests::snapshot_text_output ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:58.0381454Z test lint::tests::sort_with_comparator_silent ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:58.0382631Z test lint::tests::snapshot_shape_corpus_text ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:58.0388443Z test lint::tests::sort_without_comparator_flags_bare_sort ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:58.0389297Z test plugins::path_tests::relative_paths_with_colons_are_rebased_and_schemes_are_preserved ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:58.0390330Z test plugins::path_tests::non_utf8_provider_roots_fail_instead_of_lossy_import_map_paths ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:58.0391402Z test plugins::tests::configured_prefix_and_non_utf8_tail_remain_separate_native_arguments ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:58.0397111Z test plugins::tests::discovers_from_nested_cwd_and_sorts_names ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:58.0398940Z test plugins::tests::diagnostics_follow_registration_order_and_invalid_claims_are_disabled ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:58.0399904Z test plugins::tests::absent_namespace_is_empty_and_entry_validation_isolated ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:58.0401534Z test plugins::tests::duplicates_disable_all_and_bad_entries_do_not_block_valid_entries ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:58.0402706Z test plugins::tests::provider_lock_shapes_select_only_provider_paths ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:58.0424167Z test plugins::tests::reserved_names_are_disabled_and_unknown_version_disables_namespace ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:58.0431993Z test plugins::tests::schema_boundary_table_is_isolated_and_keeps_valid_unrelated_commands ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:58.0438227Z test plugins::tests::unrepresentable_context_path_fails_before_spawn ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:58.0439359Z test tests::compiled_path_lyk_extension ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:58.0448432Z test tests::compiled_path_no_out_dir ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:58.0449920Z test plugins::tests::runtime_flags_are_normalized_and_injection_is_rejected ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:58.0450723Z test tests::compiled_path_strips_dot_prefix ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:58.0451604Z test tests::compiled_path_with_out_dir ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:58.0461683Z test tests::core_only_command_build_clears_external_parser_and_setting ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:58.0462943Z test tests::deno_json_template_includes_name ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:58.0463812Z test tests::empty_name_rejected ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:58.0464452Z test tests::find_config_in_finds_project_json ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:58.0465745Z test tests::find_config_in_prefers_first_filename ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:58.0467184Z test tests::find_config_in_returns_none_for_empty ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:58.0470988Z test tests::find_config_in_walks_parents ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:58.0472061Z test tests::leading_digit_rejected ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:58.0472712Z test tests::mod_lykn_template_includes_name ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:58.0473283Z test tests::project_json_template_includes_name ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:58.0473817Z test tests::publish_both ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:58.0478396Z test tests::publish_defaults_to_jsr ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:58.0478894Z test tests::leading_hyphen_rejected ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:58.0479368Z test tests::publish_jsr_only ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:58.0479821Z test tests::publish_npm_only ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:58.0480256Z test tests::special_chars_rejected ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:58.0484556Z test tests::test_command_parses_repeated_fence_flags ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:58.0486004Z test tests::test_file_in_tests_dir ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:58.0487064Z test tests::test_file_patterns ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:58.0487560Z test tests::uppercase_rejected ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:58.0488074Z test tests::valid_project_names ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:58.0509794Z test validation::tests::first_nonempty_compile_group_keeps_the_established_priority ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:58.2095239Z test compile::tests::reserved_binding_gate_covers_compile_check_and_stripped_modes ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:58.2095751Z 
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:58.2096181Z test result: ok. 207 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.34s
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:58.2096807Z 
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:58.2100620Z [1m[92m     Running[0m tests/async_exports.rs (target/debug/deps/async_exports-60d81e5f0d76586f)
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:58.2111558Z 
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:58.2111784Z running 2 tests
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:58.2267520Z test async_exports_keep_unknown_nested_and_reserved_names_rejected ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:58.2548085Z test async_named_export_checks_compiles_and_imports_with_await ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:58.2548741Z 
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:58.2549263Z test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:58.2549672Z 
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:58.2550806Z [1m[92m     Running[0m tests/async_expression_values.rs (target/debug/deps/async_expression_values-5198af476b5debbb)
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:58.2563706Z 
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:58.2563942Z running 1 test
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:58.7221879Z test native_compiler_preserves_async_expression_values ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:58.7222299Z 
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:58.7222585Z test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.47s
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:58.7222867Z 
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:58.7224049Z [1m[92m     Running[0m tests/binding_scan_shadows_macros.rs (target/debug/deps/binding_scan_shadows_macros-7e7d97f714d90a76)
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:58.7234742Z 
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:58.7234863Z running 4 tests
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:59.0747376Z test sibling_binding_shadows_following_desugar ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:59.0834847Z test bound_name_does_not_fire_user_macro ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:59.0963837Z test bound_name_does_not_fire_desugar ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:59.0985841Z test out_of_scope_use_still_expands ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:59.0986147Z 
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:59.0986474Z test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.38s
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:59.0987650Z 
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:59.0989923Z [1m[92m     Running[0m tests/compile_validation_parity.rs (target/debug/deps/compile_validation_parity-565ca9cef47c415c)
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:59.1000576Z 
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:59.1000716Z running 3 tests
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:59.1037496Z test rejected_file_compile_preserves_existing_js_and_dts_sentinels ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:59.1341669Z test stdout_and_file_routes_reject_the_same_validation_inputs ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:59.1354071Z test stdout_and_file_compile_keep_typed_export_output_and_runtime_behavior ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:59.1354573Z 
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:59.1354857Z test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:59.1358183Z [1m[92m     Running[0m tests/contract_predicate_lowering.rs (target/debug/deps/contract_predicate_lowering-6af9aaceee3f0fc7)
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:59.1358742Z 
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:59.1370715Z 
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:59.1371009Z running 1 test
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:59.2977146Z test strict_native_contract_predicates_lower_and_preserve_blame ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:59.2977640Z 
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:59.2977974Z test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.16s
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:59.2978436Z 
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:59.2981001Z [1m[92m     Running[0m tests/discard_declarations.rs (target/debug/deps/discard_declarations-698b0697e4f1fd52)
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:59.2992341Z 
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:08:59.2992534Z running 4 tests
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:09:01.0272508Z test constructor_discard_fields_remain_typed_data ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:09:01.0828306Z test lykn_build_package_emits_the_same_discard_declarations ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:09:01.6355788Z test generated_declarations_typecheck_real_discard_default_rest_and_pattern_inputs ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:09:01.8116595Z test inline_and_named_binding_exports_match_runtime_and_empty_module_rules ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:09:01.8117232Z 
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:09:01.8117487Z test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.51s
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:09:01.8117758Z 
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:09:01.8119122Z [1m[92m     Running[0m tests/docs_pattern_gating.rs (target/debug/deps/docs_pattern_gating-f3ea2a72d107059d)
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:09:01.8127199Z 
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:09:01.8127324Z running 1 test
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:09:02.8385310Z test docs_without_patterns_skips_corpus_but_with_patterns_runs_it ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:09:02.8385651Z 
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:09:02.8385935Z test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.03s
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:09:02.8386820Z 
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:09:02.8387776Z [1m[92m     Running[0m tests/emission_failures.rs (target/debug/deps/emission_failures-d46948d3bdab32dd)
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:09:02.8399628Z 
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:09:02.8399768Z running 4 tests
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:09:02.8403171Z test runtime_predicates_reject_independent_control_mutations ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:09:02.8416161Z test package_error_keeps_language_diagnostic_and_failing_file_bytes ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:09:02.8495064Z test checked_emission_failure_blocks_cli_and_dist_outputs ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:09:02.9172875Z test valid_runtime_exceptions_and_resolved_dissoc_remain_ordinary_programs ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:09:02.9173374Z 
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:09:02.9173747Z test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:09:02.9174146Z 
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:09:02.9176315Z [1m[92m     Running[0m tests/generated_name_hygiene.rs (target/debug/deps/generated_name_hygiene-4a6ce36f2914b52e)
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:09:02.9187531Z 
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:09:02.9187731Z running 2 tests
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:09:02.9458335Z test actual_package_build_keeps_source_exports_and_overloaded_calls ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:09:03.2088172Z test actual_lykn_lyk_check_compile_strip_and_kernel_json_compiler_consumer ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:09:03.2088714Z 
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:09:03.2088971Z test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.29s
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:09:03.2089252Z 
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:09:03.2090723Z [1m[92m     Running[0m tests/lyk_runner_kernel_only.rs (target/debug/deps/lyk_runner_kernel_only-78467e3564ffccfa)
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:09:03.2100666Z 
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:09:03.2100795Z running 2 tests
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:09:03.2142884Z test lyk_file_rejects_surface_form_at_top_level ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:09:03.2143278Z test lykn_file_rejects_bare_kernel_only_form ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:09:03.2143492Z 
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:09:03.2143704Z test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:09:03.2144065Z 
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:09:03.2145203Z [1m[92m     Running[0m tests/macro_dependencies.rs (target/debug/deps/macro_dependencies-732b3e8dbcd6b587)
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:09:03.2153682Z 
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:09:03.2153817Z running 14 tests
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:09:03.2402653Z test b2a_native_kernel_named_function_executes_parameter_call ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:09:03.2514369Z test b2a_native_kernel_import_local_participates_in_enclosing_dispatch ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:09:03.2560040Z test b2a_native_kernel_named_function_name_is_recursive_scope ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:09:03.4125319Z test b2a_native_enclosing_declaration_sites_follow_export_dispatch ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:09:03.5773479Z test b2a_native_pass1_does_not_promote_bound_call_operands_to_declarations ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:09:03.8089600Z test m1_no_project_cold_xdg_uses_compiler_owned_dependencies ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:09:04.1294665Z test b2a_native_macro_results_reenter_bound_and_sugar_priority ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:09:04.1439846Z test m2_project_without_astring_keeps_caller_files_unchanged ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:09:04.4039241Z test m3_astring_alias_still_resolves_unique_imported_macro ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:09:04.4093390Z test m5_blocked_xdg_materialization_returns_io_error_without_output ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:09:04.4728360Z test m4_same_version_cache_reextracts_missing_config ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:09:04.6401153Z test m6_embedded_compiler_payload_matches_canonical_and_runs_from_cold_cache ... FAILED
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:09:05.2550298Z test b2a_native_preflights_typed_source_headers_before_region_macros ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:09:08.0387663Z test b2a_native_macro_head_chain_limit_remains_a_diagnostic ... ok
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:09:08.0388378Z 
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:09:08.0388880Z failures:
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:09:08.0389217Z 
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:09:08.0389613Z ---- m6_embedded_compiler_payload_matches_canonical_and_runs_from_cold_cache stdout ----
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:09:08.0405737Z [1m[91merror[0m: test failed, to rerun pass `-p lykn-cli --test macro_dependencies`
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:09:08.0406258Z 
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:09:08.0407043Z thread 'm6_embedded_compiler_payload_matches_canonical_and_runs_from_cold_cache' (6886) panicked at crates/lykn-cli/tests/macro_dependencies.rs:1150:5:
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:09:08.0411178Z assertion `left == right` failed: M6 materialized strict public tests failed: [27, 91, 48, 109, 27, 91, 49, 109, 27, 91, 51, 49, 109, 101, 114, 114, 111, 114, 27, 91, 48, 109, 58, 32, 83, 112, 101, 99, 105, 102, 105, 101, 114, 32, 110, 111, 116, 32, 102, 111, 117, 110, 100, 32, 105, 110, 32, 99, 97, 99, 104, 101, 58, 32, 34, 104, 116, 116, 112, 115, 58, 47, 47, 106, 115, 114, 46, 105, 111, 47, 64, 115, 116, 100, 47, 105, 110, 116, 101, 114, 110, 97, 108, 47, 49, 46, 48, 46, 49, 50, 47, 116, 121, 112, 101, 115, 46, 116, 115, 34, 44, 32, 45, 45, 99, 97, 99, 104, 101, 100, 45, 111, 110, 108, 121, 32, 105, 115, 32, 115, 112, 101, 99, 105, 102, 105, 101, 100, 46, 10, 32, 32, 32, 32, 97, 116, 32, 27, 91, 48, 109, 27, 91, 51, 54, 109, 104, 116, 116, 112, 115, 58, 47, 47, 106, 115, 114, 46, 105, 111, 47, 64, 115, 116, 100, 47, 105, 110, 116, 101, 114, 110, 97, 108, 47, 49, 46, 48, 46, 49, 50, 47, 98, 117, 105, 108, 100, 95, 109, 101, 115, 115, 97, 103, 101, 46, 116, 115, 27, 91, 48, 109, 58, 27, 91, 48, 109, 27, 91, 51, 51, 109, 53, 27, 91, 48, 109, 58, 27, 91, 48, 109, 27, 91, 51, 51, 109, 52, 51, 27, 91, 48, 109, 10]
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:09:08.0415324Z   left: Some(1)
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:09:08.0415596Z  right: Some(0)
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:09:08.0416025Z note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:09:08.0416432Z 
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:09:08.0416438Z 
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:09:08.0416545Z failures:
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:09:08.0417072Z     m6_embedded_compiler_payload_matches_canonical_and_runs_from_cold_cache
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:09:08.0417473Z 
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:09:08.0417826Z test result: FAILED. 13 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.82s
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:09:08.0418290Z 
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:09:08.0422397Z make: *** [Makefile:232: test-rust] Error 101
+witness	Canonical gate including real plugin lifecycle tests	2026-12-09T05:09:08.0436987Z ##[error]Process completed with exit code 2.
+witness	Post Run denoland/setup-deno@v2	﻿2026-12-09T05:09:08.0512918Z Post job cleanup.
+witness	Post Run denoland/setup-deno@v2	2026-12-09T05:09:08.1499440Z Caching is not enabled. Caching is skipped.
+witness	Post Run actions/checkout@v5	﻿2026-12-09T05:09:08.1690038Z Post job cleanup.
+witness	Post Run actions/checkout@v5	2026-12-09T05:09:08.2478812Z [command]/usr/bin/git version
+witness	Post Run actions/checkout@v5	2026-12-09T05:09:08.2517755Z git version 2.56.1
+witness	Post Run actions/checkout@v5	2026-12-09T05:09:08.2557727Z Temporarily overriding HOME='/home/runner/work/_temp/aaaa9a1e-b36e-44cb-ae3e-54c4c38539bd' before making global git config changes
+witness	Post Run actions/checkout@v5	2026-12-09T05:09:08.2567223Z Adding repository directory to the temporary git global config as a safe directory
+witness	Post Run actions/checkout@v5	2026-12-09T05:09:08.2568085Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/lykn/lykn
+witness	Post Run actions/checkout@v5	2026-12-09T05:09:08.2596339Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+witness	Post Run actions/checkout@v5	2026-12-09T05:09:08.2658244Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+witness	Post Run actions/checkout@v5	2026-12-09T05:09:08.3011237Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+witness	Post Run actions/checkout@v5	2026-12-09T05:09:08.3070778Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+witness	Post Run actions/checkout@v5	2026-12-09T05:09:08.3401038Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+witness	Post Run actions/checkout@v5	2026-12-09T05:09:08.3498167Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+witness	Complete job	﻿2026-12-09T05:09:08.3968190Z Cleaning up orphan processes

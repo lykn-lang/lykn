@@ -1,5 +1,13 @@
 # CDC verification — Slice03 local candidate
 
+**Current external checkpoint:** the single explicitly approved validation
+push/job executed once and failed before plugin runtime populations in the
+unchanged M6 cached-only dependency prerequisite. [Raw original witness and
+diagnostic receipts](artifacts/evidence/ubuntu-48233617883/README.md) and the
+[minimal next proposal](../artifacts/ubuntu-witness-iteration02.md) retain
+failure13/14, local before/after controls and exact limits. No retry, Linux
+success, source change or closure is inferred;25/27 child/5/7 arc rows remain.
+
 2026-12-08. CDC /root/cdc_arc01 requested gpt-6.1-sol/high independently
 reviews CC /root/cdc_arc01/cc_arc01 requested gpt-6-luna/high. Requested
 settings are not claims about unreported backend identity. CDC wrote no

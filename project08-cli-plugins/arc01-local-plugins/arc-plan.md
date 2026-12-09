@@ -1,7 +1,7 @@
 ---
 arc: arc01-local-plugins
 status: active
-version: "1.9"
+version: "1.10"
 source-branch: codex/cli-plugins-local
 ---
 
@@ -28,6 +28,13 @@ make check job. The [verbatim authority](artifacts/ubuntu-witness-proposal.md#op
 supersedes only that operation's earlier prohibition. No other push/run/ref,
 force, PR, merge, release/publication target, VM or later arc is authorized.
 Linux/final closure remain open until actual successful verified evidence.
+
+That approved operation executed once: run48233617883 failed in the unchanged
+M6 cached-only external graph prerequisite before plugin runtime/JS/docs.
+[Original receipts and minimal amended route](artifacts/ubuntu-witness-iteration02.md)
+preserve the failure and targeted local control. No further push/run authority;
+only a CI prerequisite amendment is being prepared/reviewed for a new concrete
+approval. Product and all canonical gate/test flags remain unchanged.
 
 The managed-worktree request later returned an unused clean detached checkout;
 root's archive request was refused by app primary-checkout verification. It
@@ -190,6 +197,10 @@ Makefile remotes. Linux and final child/arc acceptance remain open; current
 coverage is25/27 child rows and5/7 arc rows done, with interim retrospectives.
 
 ## Version history
+
+- **v1.10 — 2026-12-08:** Recorded actual first Ubuntu failure and precise
+  frozen assertion-graph diagnosis; prepared CI-only amendment for fresh delta
+  review/new approval. No source change, retry or Linux acceptance.
 
 - **v1.9 — 2026-12-08:** Applied explicit submitted approval for the exact
   validation push and one Ubuntu job; recorded authority before execution.

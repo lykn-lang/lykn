@@ -1,0 +1,20 @@
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.18s
+     Running tests/macro_dependencies.rs (target/debug/deps/macro_dependencies-c2da4081568226dd)
+
+running 1 test
+
+thread 'm6_embedded_compiler_payload_matches_canonical_and_runs_from_cold_cache' (152346722) panicked at crates/lykn-cli/tests/macro_dependencies.rs:1150:5:
+assertion `left == right` failed: M6 materialized strict public tests failed: [101, 114, 114, 111, 114, 58, 32, 74, 83, 82, 32, 112, 97, 99, 107, 97, 103, 101, 32, 109, 97, 110, 105, 102, 101, 115, 116, 32, 102, 111, 114, 32, 39, 64, 115, 116, 100, 47, 97, 115, 115, 101, 114, 116, 39, 32, 102, 97, 105, 108, 101, 100, 32, 116, 111, 32, 108, 111, 97, 100, 46, 32, 83, 112, 101, 99, 105, 102, 105, 101, 114, 32, 110, 111, 116, 32, 102, 111, 117, 110, 100, 32, 105, 110, 32, 99, 97, 99, 104, 101, 58, 32, 34, 104, 116, 116, 112, 115, 58, 47, 47, 106, 115, 114, 46, 105, 111, 47, 64, 115, 116, 100, 47, 97, 115, 115, 101, 114, 116, 47, 109, 101, 116, 97, 46, 106, 115, 111, 110, 34, 44, 32, 45, 45, 99, 97, 99, 104, 101, 100, 45, 111, 110, 108, 121, 32, 105, 115, 32, 115, 112, 101, 99, 105, 102, 105, 101, 100, 46, 10, 32, 32, 32, 32, 97, 116, 32, 102, 105, 108, 101, 58, 47, 47, 47, 85, 115, 101, 114, 115, 47, 111, 117, 98, 105, 119, 97, 110, 110, 47, 108, 97, 98, 47, 108, 121, 107, 110, 47, 108, 97, 110, 103, 47, 46, 119, 111, 114, 107, 116, 114, 101, 101, 115, 47, 48, 46, 54, 46, 120, 47, 116, 101, 115, 116, 47, 102, 111, 114, 109, 115, 47, 114, 101, 109, 97, 105, 110, 105, 110, 103, 45, 100, 105, 115, 99, 97, 114, 100, 45, 98, 105, 110, 100, 105, 110, 103, 115, 46, 116, 101, 115, 116, 46, 106, 115, 58, 53, 58, 56, 10]
+  left: Some(1)
+ right: Some(0)
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test m6_embedded_compiler_payload_matches_canonical_and_runs_from_cold_cache ... FAILED
+
+failures:
+
+failures:
+    m6_embedded_compiler_payload_matches_canonical_and_runs_from_cold_cache
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 13 filtered out; finished in 0.64s
+
+error: test failed, to rerun pass `-p lykn-cli --test macro_dependencies`

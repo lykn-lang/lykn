@@ -1,7 +1,7 @@
 ---
 project: project08-cli-plugins
 status: active
-version: "1.6"
+version: "1.7"
 planned-release: null
 implementation-source: release/0.6.x
 depends-on: []
@@ -40,6 +40,12 @@ preserves the submitted question/answer. This supersedes only that specific
 external restriction; all other ref/remote writes, repeated runs, merges,
 publication/releases, VM setup and later arcs remain unauthorized. Revalidate
 identities/ref absence before the exact push, then monitor its actual result.
+
+The one approved operation executed and run48233617883 failed in an unchanged
+M6 cached-only dependency prerequisite before plugin/JS/docs Linux populations.
+[Original evidence and precise CI amendment](arc01-local-plugins/artifacts/ubuntu-witness-iteration02.md)
+retain actual failure and bounded local control. No source/lock/test change or
+second push/run is authorized; Linux and final Arc01 closure remain open.
 
 | Role / actual context | Requested configuration | Scope / ownership |
 |---|---|---|
@@ -290,6 +296,10 @@ implementer has been dispatched and no source files changed. Implementation,
 independent review, composition and human acceptance remain future work.
 
 ## Version history
+
+- **v1.7 — 2026-12-08:** First approved Ubuntu run failed an unchanged M6
+  external-cache prerequisite. Preserved original logs and targeted diagnosis;
+  minimal workflow amendment awaits fresh review/exact second approval.
 
 - **v1.6 — 2026-12-08:** Recorded explicit Operator approval of the exact
   prepared validation push/single Ubuntu job before external action. Retained
