@@ -438,6 +438,11 @@ provided by this workflow. See the complete
 for its separate pure library export, executable CLI export and module-relative
 asset read.
 
+Commit the provider workspace's generated root `deno.lock` with its source and
+configuration. After changing the authored dependency graph, run the normal
+source workflow to update the lock, then commit those changes before any
+publish command, including `--dry-run`; the clean-tree gate includes the lock.
+
 ---
 
 ## ID-04b: `lykn test` — Run Tests

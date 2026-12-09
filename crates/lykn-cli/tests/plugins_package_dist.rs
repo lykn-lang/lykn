@@ -125,7 +125,6 @@ fn initialize_clean_git_repo(root: &Path, extra_paths: &[&str]) {
         .status()
         .unwrap();
     assert!(init.success(), "fixture git init failed: {init:?}");
-    fs::write(root.join(".git/info/exclude"), "deno.lock\n").unwrap();
     let message = root.join(".git/fixture-commit-message");
     fs::write(
         &message,
@@ -136,6 +135,7 @@ fn initialize_clean_git_repo(root: &Path, extra_paths: &[&str]) {
         ".gitignore",
         "LICENSE",
         "README.md",
+        "deno.lock",
         "project.json",
         "packages/plugin-fixture/deno.json",
         "packages/plugin-fixture/mod.lykn",
@@ -173,6 +173,16 @@ fn initialize_clean_git_repo(root: &Path, extra_paths: &[&str]) {
         "fixture git commit failed: {}",
         String::from_utf8_lossy(&output.stderr)
     );
+}
+
+fn git_status(root: &Path) -> String {
+    let output = Command::new("git")
+        .args(["status", "--porcelain"])
+        .current_dir(root)
+        .output()
+        .unwrap();
+    success(&output);
+    stdout(&output)
 }
 
 fn stdout(output: &Output) -> String {
@@ -221,6 +231,39 @@ fn all_files(root: &Path) -> Vec<PathBuf> {
         }
     }
     files
+}
+
+#[test]
+fn delivered_provider_lock_keeps_documented_publish_recipe_clean() {
+    let h = Harness::new();
+    initialize_clean_git_repo(&h.root, &[]);
+    let lock_before = fs::read(h.root.join("deno.lock")).unwrap();
+    assert!(git_status(&h.root).is_empty(), "fixture must start clean");
+
+    success(&h.build());
+    let source_run = h.run(&[
+        "run",
+        "--no-prompt",
+        "--allow-read=target/lykn/build/plugin-fixture/templates",
+        "packages/plugin-fixture/cli.lykn",
+        "Ada",
+    ]);
+    success(&source_run);
+    assert_eq!(stdout(&source_run), "Hello, Ada!\n");
+    success(&h.dist());
+
+    let dry_run = h.run(&["publish", "--jsr", "--dry-run"]);
+    success(&dry_run);
+    let publish_output = stderr(&dry_run);
+    assert!(publish_output.contains("@lykn/plugin-fixture staged in"));
+    assert!(publish_output.contains("Publishing to JSR"));
+    assert!(
+        publish_output.to_lowercase().contains("slow types"),
+        "the existing wrapper's slow-types warning should remain visible:\n{publish_output}"
+    );
+    eprintln!("provider publish warning: {publish_output}");
+    assert_eq!(fs::read(h.root.join("deno.lock")).unwrap(), lock_before);
+    assert!(git_status(&h.root).is_empty(), "publish recipe dirtied Git");
 }
 
 #[test]
@@ -389,6 +432,7 @@ fn workspace_alias_maps_to_actual_package_identity_and_public_key() {
         "assertions": "jsr:@std/assert@1.0.0",
         "helper/": "./target/lykn/build/path/",
         "tool-library": "./target/lykn/build/path/mod.js",
+        "path-basename": "./target/lykn/build/path/src/basename.js",
         "sentinel/": "./target/lykn/build/path/"
     });
     fs::write(
@@ -406,18 +450,20 @@ fn workspace_alias_maps_to_actual_package_identity_and_public_key() {
     let source = source
         .replace(
             "(import \"path-util\" (basename))",
-            "(import \"helper/src/basename.js\" (basename))\n(import \"tool-library\" (join))",
+            "(import \"helper/src/basename.js\" (basename))\n(import \"helper/mod.js\" ((alias join prefix-join)))\n(import \"tool-library\" (join))\n(import \"path-basename\" ((alias basename path-basename)))",
         )
         .replace(
             "(bind name (basename (?? (get Deno:args 0) \"/world\")))",
-            "(bind name (basename (join \"/users\" (basename (?? (get Deno:args 0) \"/users/world\")))))",
+            "(bind arg (?? (get Deno:args 0) \"/users/world\"))\n(bind prefixed-path (prefix-join \"/users\" (basename arg)))\n(bind name (path-basename (join \"/users\" (basename prefixed-path))))",
         )
         .replace(
             "(console:log (render-greeting prefix name))",
             "(console:log \"marker from 'sentinel/nothing.js'\")\n(console:log (render-greeting prefix name))",
         );
     assert!(source.contains("(import \"helper/src/basename.js\" (basename))"));
+    assert!(source.contains("(import \"helper/mod.js\" ((alias join prefix-join)))"));
     assert!(source.contains("(import \"tool-library\" (join))"));
+    assert!(source.contains("(import \"path-basename\" ((alias basename path-basename)))"));
     assert!(source.contains("marker from 'sentinel/nothing.js'"));
     fs::write(&cli, source).unwrap();
 
@@ -425,7 +471,7 @@ fn workspace_alias_maps_to_actual_package_identity_and_public_key() {
     fs::create_dir_all(member.join("src")).unwrap();
     fs::write(
         member.join("deno.json"),
-        r#"{"name":"@std/path","version":"1.1.4","exports":{".":"./mod.js","./basename":"./src/basename.js"},"lykn":{"kind":"runtime"}}"#,
+        r#"{"name":"@std/path","version":"1.1.4","exports":{"./z-basename":"./src/basename.js","./basename":"./src/basename.js","./mod.js":"./mod.js",".":"./mod.js"},"lykn":{"kind":"runtime"}}"#,
     )
     .unwrap();
     fs::write(
@@ -469,6 +515,14 @@ fn workspace_alias_maps_to_actual_package_identity_and_public_key() {
         staged_config["imports"]["tool-library"],
         "jsr:@std/path@1.1.4"
     );
+    assert_eq!(
+        staged_config["imports"]["helper/mod.js"], "jsr:@std/path@1.1.4",
+        "prefix alias should choose the existing root public key for this output"
+    );
+    assert_eq!(
+        staged_config["imports"]["path-basename"], "jsr:@std/path@1.1.4/basename",
+        "bare alias should choose the lexical public key when no root key matches"
+    );
     assert!(
         staged_config["imports"]
             .get("@lykn/helper/src/basename.js")
@@ -499,6 +553,11 @@ fn workspace_alias_maps_to_actual_package_identity_and_public_key() {
     );
     assert_eq!(helper_config["exports"]["."], "./mod.js");
     assert_eq!(helper_config["exports"]["./basename"], "./src/basename.js");
+    assert_eq!(
+        helper_config["exports"]["./z-basename"],
+        "./src/basename.js"
+    );
+    assert_eq!(helper_config["exports"]["./mod.js"], "./mod.js");
     let helper_check = Command::new("deno")
         .args([
             "check",
