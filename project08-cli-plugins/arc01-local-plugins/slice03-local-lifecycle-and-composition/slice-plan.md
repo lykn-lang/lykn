@@ -1,6 +1,7 @@
 # Slice03 — local lifecycle and composition
 
-Status: issued2026-12-08 after independently accepted S02 correction01.
+Status: candidate returned2026-12-08; independent CDC review pending. Issued
+after independently accepted S02 correction01.
 Parent: [Arc01](../arc-plan.md). Acceptance: [ledger](ledger.md).
 No S03 implementation or acceptance is asserted. Source baseline is
 c8251a68d1cec21aa2d99bf375db35a0e5437252, independently accepted S02;
@@ -172,3 +173,4 @@ boundary and separate platform gate; no material architecture change is proposed
 | Date | Assignment | Predecessor | Reason | State |
 |---|---|---|---|---|
 | 2026-12-08 | cc-prompt.md | none | Complete local lifecycle, public paired example and integrated controls after accepted S02 | Issued; CC owns source/index/allowed S03 evidence until serial handback |
+| 2026-12-08 | CC candidate return | cc-prompt.md | Return scoped source candidate, nine-row attestation and exact gate applicability | Source handed to CDC; all rows remain open; independent review pending |
