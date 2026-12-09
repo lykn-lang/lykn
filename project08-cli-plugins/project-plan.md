@@ -1,7 +1,7 @@
 ---
 project: project08-cli-plugins
 status: research-and-design
-version: "0.1"
+version: "0.2"
 planned-release: null
 depends-on: []
 blocks: []
@@ -36,6 +36,13 @@ observations and unresolved decisions. Evidence is doer-attested.
 
 Release and implementation source branch are unassigned. No arcs, slices,
 implementation assignments or independent acceptance records are open.
+
+Duncan subsequently endorsed the outlined core principles and developer
+experience, including independent tooling integrated through a public contract.
+The [Rust mechanisms assessment](artifacts/research/rust-mechanisms.md) answers
+his follow-up about host-language facilities. That endorsement establishes
+design direction; concrete discovery, execution and compatibility choices remain
+under discussion.
 
 ## Requirements and provisional project outcomes
 
@@ -122,3 +129,6 @@ composition and human acceptance remain future work.
   initial research, established the entrypoint and open ledger, and recorded
   design-before-decomposition. No architecture, release or implementation
   authority is inferred from the setup approval.
+- **v0.2 — 2026-12-08:** Recorded Duncan's endorsement of the core principles
+  and developer experience, and added the requested Rust-mechanism assessment.
+  Kept mechanism selection, release assignment and decomposition open.
