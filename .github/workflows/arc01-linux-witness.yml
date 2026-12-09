@@ -18,8 +18,8 @@ jobs:
           persist-credentials: false
       - name: Record validation identity
         run: git rev-parse HEAD
-      - name: Record product parent
-        run: git rev-parse HEAD^
+      - name: Record product candidate
+        run: git rev-parse dacb3a7968c367995a6ed15f0cfff75694019cb8
       - name: Verify exact candidate product tree
         run: git diff --exit-code dacb3a7968c367995a6ed15f0cfff75694019cb8 HEAD -- . ':(exclude).github/workflows/arc01-linux-witness.yml'
       - uses: dtolnay/rust-toolchain@1.97.0
@@ -30,6 +30,8 @@ jobs:
           deno-version: v2.9.6
       - run: rustc --version
       - run: deno --version
+      - name: Prepare locked assertion graph for cached-only M6
+        run: deno cache --check=all --frozen-lockfile --config project.json jsr:@std/assert
       - name: Canonical gate including real plugin lifecycle tests
         run: make check
       - name: Verify gate preserved tracked files
