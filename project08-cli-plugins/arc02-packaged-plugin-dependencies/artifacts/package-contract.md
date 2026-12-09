@@ -248,7 +248,7 @@ Use an exclusive preparation guard for cooperating Lykn writers,
 and recheck relevant input pins/prior lock immediately before replacement;
 an observed conflict fails without overwriting it. Manual external edits must
 not race that commit; no filesystem compare-and-swap across arbitrary editors
-is promised. On failure,
+is promised. On precommit failure,
 previous committed lock and previously complete generation remain usable;
 partial staging is never selected. Offline preparation/invocation never fetch:
 missing/corrupt bytes fail closed. Frozen online preparation may acquire missing
@@ -263,6 +263,20 @@ entrypoint is an explicit preparation input. An entrypoint absent from the
 prepared-key record requires prepare even if the root package is already cached.
 An unchanged resulting lock is not rewritten, preserving its original bytes;
 frozen/offline preparation never commits a lock change at all.
+
+Commit-outcome refinement from an actual CDC filesystem control at2cddb17e:
+preopen fallible parent-directory resources before the sole lock rename.
+Failure there is precommit and must preserve previous lock bytes. Rename itself
+installs the new verified state; any remaining parent fsync failure afterward
+is committed-but-durability-unconfirmed, not an uncommitted preparation failure.
+Represent that phase explicitly and report nonzero2 with an unmistakable
+committed-state diagnostic naming the installed tool-lock and unconfirmed
+durability. Do not silently ignore it, claim unchanged bytes, or roll back:
+after the commit point another reader can already observe/use the new state,
+so a compensating rename would create another transition and could overwrite
+subsequent work. This preserves atomic verified selection, without claiming
+power-loss durability after a failed sync. No blanket 'all failed prepares
+leave the lock unchanged' applies across that commit point.
 
 Invocation validates selected alias/pin/export/descriptor and prepared integrity,
 extracts the consumer-owned Deno lock into ignored runtime inputs, then runs

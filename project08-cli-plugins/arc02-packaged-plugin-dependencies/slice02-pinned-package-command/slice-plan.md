@@ -3,9 +3,11 @@
 Status: issued2026-12-09 at planning c9b6192fb038e5645759cffff28f42d6945df2f5.
 CC exclusively owns source/index during implementation; CDC owns planning.
 CC revalidated the clean accepted input and began routed intake before edits.
-Current assignment is [correction02](cc-prompt-iteration02.md), count2/5,
-against clean d4ff1576 after its passing canonical gate but blocking bounded
-source review. Prior [correction01](cc-prompt-iteration01.md) addressed first
+Current assignment is [correction03](cc-prompt-iteration03.md), count3/5,
+against clean2cddb17e after passing canonical gate and resolved correction02,
+but an independently reproduced post-rename outcome gap. Prior
+[correction02](cc-prompt-iteration02.md) addressed clean d4ff1576 after its
+passing gate but blocking bounded source review. [Correction01](cc-prompt-iteration01.md) addressed first
 candidate60716647 plus visibility repaire8e3ab07. The originally
 issued noncanonical cc-iteration01.md remains unchanged; canonical copy is
 byte-identical. All rows remain open; original release/Clippy failures and the
@@ -88,8 +90,11 @@ discretion only where observable ownership/behavior stays unchanged.
    Stage all selected alias records/files/graphs. Same pin unions prepared keys;
    new pin starts selected keys, unrelated aliases stay unchanged. Recheck source
    and lock immediately before immutable generation publication/sole atomic lock
-   rename. Failure preserves prior lock/usable generations; unselected complete
-   generations may remain cache. No cross-editor CAS promise/stale fallback.
+   rename. Precommit failure preserves prior lock/usable generations; unselected complete
+   generations may remain cache. Preopen parent resources before lock rename;
+   post-rename sync failure reports committed-but-durability-unconfirmed2,
+   names the installed lock and never claims rollback. No cross-editor CAS
+   promise/stale fallback or power-loss durability after failed sync.
 8. Deno graph uses install --entrypoint --no-config --node-modules-dir=none
    --lock=<owned> and all same-alias entries. Default explicit prepare may update
    the consumer graph (frozen=false); frozen adds frozen-lockfile, offline also
@@ -147,9 +152,12 @@ registry bytes. No publication command before recorded approval.
 - Exact descriptor/export/asset and manifest/file hash/size/inventory negatives;
   missing/changed pin/key/lock, symlink/extra/tampered code, corrupt metadata.
   Tamper marker programs are .lykn compiled by actual host into ignored output.
-- Multi-alias transaction failure/conflict leaves lock bytes and unaffected
+- Multi-alias precommit failure/conflict leaves lock bytes and unaffected
   prepared command usable. Changed bad pin does NOT run stale old bytes; restore
   its original pin to demonstrate recovery. No rollback-all-cache claim.
+- Parent-resource failure before rename preserves old lock; injected post-rename
+  sync failure is nonzero2 with explicit installed-state/durability diagnostic
+  and actual usable new command. No compensating rollback or silent success.
 - Frozen/offline/repeat keep committed bytes; null graph works, stale runtime
   snapshot cannot leak in, missing computed import after evaluation is actual
   child failure. No runtime frozen=false weakening; literal tail preserved.
