@@ -99,3 +99,35 @@ uses LYKN_TEST_DENO or PATH, not the old hardcoded /opt/homebrew path. This is
 source applicability evidence, not a new Linux runtime claim. The bounded
 preflight found no outstanding version-applicable defect from those two old
 fixes; no general CI audit or source modification followed.
+
+## Exact prepared third approval packet
+
+[Actual fresh return](fresh-review-followup02-return.md) found no actionable
+finding on the output delta, guide provenance/disposition, maintenance routing
+and exact older-fixture applicability. Local validation branch now points to
+**322bc701c7f4cb17f88e8295b34f75f1d06a911a**, parent/current remote
+**3037433bdeb8702db65b0f03fd65a357be24f4de**. Validation tree is
+dc48be4e514413546170c8902ca99877577a3f55; reviewed workflow blob
+36b08c7767bd0cab21359ca6c80de1a2f0d4f094 matches the artifact exactly.
+
+Native proofs: parent ancestry exit0; excluded-workflow product diff empty
+exit0; only .github/workflows/arc01-linux-witness.yml differs from product;
+only two added env lines versus prior validation; actual contiguous trailers
+verified; committed-HEAD citations64/601 pass. Task checkout restored clean
+to codex/cli-plugins-local/dacb3a79, release82 unchanged. Read-only remote query
+reports expected3037433b. No source/mac full suite repeated for unchanged code.
+
+Exact proposed operation, **not executed**:
+
+```sh
+git push github 322bc701c7f4cb17f88e8295b34f75f1d06a911a:refs/heads/codex/cli-plugins-linux-witness
+```
+
+github remains git@github.com:lykn-lang/lykn.git. Effects: upload this one
+forward workflow-only commit to the same validation ref and trigger one
+additional read-only Ubuntu job, using the same pinned tools/locked graph
+downloads/Actions minutes and unchanged canonical make check/final diff.
+Only new effect is ordinary plain-output configuration during that gate.
+No force, other ref/remote, source/test/lock change, PR, merge or publication.
+Prior two failures remain visible; no third push/run authority exists yet.
+S03-07/09 and A01-03/07 remain open pending actual successful Linux/closure.
