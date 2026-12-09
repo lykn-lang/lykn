@@ -3,8 +3,11 @@
 Status: issued2026-12-09 at planning c9b6192fb038e5645759cffff28f42d6945df2f5.
 CC exclusively owns source/index during implementation; CDC owns planning.
 CC revalidated the clean accepted input and began routed intake before edits.
-Current assignment is [correction03](cc-prompt-iteration03.md), count3/5,
-against clean2cddb17e after passing canonical gate and resolved correction02,
+Current assignment is [correction04](cc-prompt-iteration04.md), count4/5,
+against cleanfe96ff84 after passing canonical gate and resolved correction03,
+but a source-confirmed temporary-file cleanup ownership defect. Prior
+[correction03](cc-prompt-iteration03.md) addressed clean2cddb17e after a green
+gate and resolved correction02,
 but an independently reproduced post-rename outcome gap. Prior
 [correction02](cc-prompt-iteration02.md) addressed clean d4ff1576 after its
 passing gate but blocking bounded source review. [Correction01](cc-prompt-iteration01.md) addressed first

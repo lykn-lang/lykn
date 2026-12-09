@@ -4,7 +4,13 @@ All9rows open. [Plan](slice-plan.md), [shared contract](../artifacts/package-con
 Actual registry row cannot close from staged/private protocol tests or a skipped
 test wrapper. Final independent source/review and retrospective remain required.
 
-Current correction3/5: [iteration03](cc-prompt-iteration03.md) returns clean
+Current correction4/5: [iteration04](cc-prompt-iteration04.md) returns clean
+fe96ff84 despite green canonical gate: atomic temp cleanup is armed before
+ownership and can delete a pre-existing collision. Bounded sibling check is
+[recorded](../artifacts/temporary-ownership-review.md); collision execution is
+not claimed. All nine rows remain open.
+
+Prior correction3/5: [iteration03](cc-prompt-iteration03.md) returns clean
 2cddb17e despite its green canonical gate: CDC actually observed failed parent
 sync after committed rename, changed lock and usable new command. Contract now
 distinguishes precommit preservation from nonzero committed/unconfirmed-durability
