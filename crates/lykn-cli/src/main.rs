@@ -307,6 +307,17 @@ enum Commands {
 enum PluginCommands {
     /// List registered plugin commands
     List,
+    /// Prepare registered package plugin commands
+    Prepare {
+        /// Package commands to prepare (default: all package commands)
+        names: Vec<String>,
+        /// Require existing exact locks and integrity pins
+        #[arg(long)]
+        frozen: bool,
+        /// Require existing locks and cached package bytes; never use the network
+        #[arg(long)]
+        offline: bool,
+    },
 }
 
 fn main() {
@@ -393,6 +404,14 @@ fn dispatch(
         Commands::Plugin {
             command: PluginCommands::List,
         } => process::exit(discovery.list()),
+        Commands::Plugin {
+            command:
+                PluginCommands::Prepare {
+                    names,
+                    frozen,
+                    offline,
+                },
+        } => process::exit(discovery.prepare(&names, frozen, offline)),
         Commands::External(values) => {
             let mut values = values.into_iter();
             let Some(name) = values.next() else {
@@ -445,7 +464,8 @@ fn dispatch(
                         | plugins::PluginError::Wait { .. }
                         | plugins::PluginError::BuildSpawn { .. }
                         | plugins::PluginError::BuildWait { .. }
-                        | plugins::PluginError::BuildStatus { .. } => 1,
+                        | plugins::PluginError::BuildStatus { .. }
+                        | plugins::PluginError::PackageInfrastructure { .. } => 1,
                     };
                     process::exit(code);
                 }

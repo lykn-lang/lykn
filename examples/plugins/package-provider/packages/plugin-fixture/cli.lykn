@@ -1,8 +1,41 @@
 (import "./helper.js" (render-greeting))
 (import "path-util" (basename))
 
-(bind asset-url (new URL "./templates/greeting.txt" import:meta:url))
-(bind raw-prefix (await (Deno:readTextFile asset-url)))
-(bind prefix (raw-prefix:trim))
-(bind name (basename (?? (get Deno:args 0) "/world")))
-(console:log (render-greeting prefix name))
+(bind _asset-url (new URL "./templates/greeting.txt" import:meta:url))
+
+(func _watch
+  :args ()
+  :returns :void
+  :body
+  (Deno:addSignalListener "SIGINT"
+    (fn ()
+      (console:log "PACKAGE_PLUGIN_CLEANUP")
+      (Deno:exit 0)))
+  (console:log "PACKAGE_PLUGIN_WATCH_READY")
+  (console:log (template "pid=" Deno:pid))
+  (set-interval (fn () 0) 1000))
+
+(async (func main
+  :args ()
+  :returns :void
+  :body
+  (bind action (get Deno:args 0))
+  (if (= action "inspect")
+    (block
+      (console:log (template "cwd=" (Deno:cwd)))
+      (console:log (template "lykn=" (Deno:env:get "LYKN")))
+      (console:log (template "context=" (Deno:env:get "LYKN_PLUGIN_CONTEXT")))
+      (console:log (template "args=" (JSON:stringify Deno:args))))
+    (if (= action "exit17")
+      (Deno:exit 17)
+      (if (= action "echo")
+        (await (Deno.stdin.readable:pipeTo Deno.stdout.writable))
+        (if (= action "watch")
+          (_watch)
+          (block
+            (bind raw-prefix (await (Deno:readTextFile _asset-url)))
+            (bind prefix (raw-prefix:trim))
+            (bind name (basename (?? (get Deno:args 0) "/world")))
+            (console:log (render-greeting prefix name)))))))))
+
+(await (main))

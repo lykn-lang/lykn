@@ -443,6 +443,70 @@ configuration. After changing the authored dependency graph, run the normal
 source workflow to update the lock, then commit those changes before any
 publish command, including `--dry-run`; the clean-tree gate includes the lock.
 
+## ID-04i: Prepare and run a pinned package command
+
+**Strength**: SHOULD
+
+**Summary**: A consumer may register one exact root JSR pin and an explicit
+public export key, prepare its verified package files and import graph, then
+invoke the selected compiled command.
+
+```json
+{
+  "imports": {"plugin-fixture": "jsr:@lykn/plugin-fixture@0.1.0"},
+  "lykn": {
+    "plugins": {
+      "version": 1,
+      "commands": [{
+        "name": "fixture-tool",
+        "summary": "Run the published package provider",
+        "provider": {
+          "kind": "package",
+          "dependency": "plugin-fixture",
+          "entrypoint": "./cli",
+          "runtimeArgs": [
+            "--allow-read=target/lykn/plugins/packages",
+            "--allow-env=LYKN,LYKN_PLUGIN_CONTEXT"
+          ]
+        }
+      }]
+    }
+  }
+}
+```
+
+The dependency names a string key in the root `project.json` `imports`
+object. Its value must be one exact `jsr:@scope/name@version` pin. The
+entrypoint is a public key from the package's exports; package subpaths and
+ranges are not accepted. Each command has explicit consumer-owned
+`runtimeArgs`; no file, environment, network or other grant is inferred.
+
+```sh
+lykn plugin list
+lykn plugin prepare fixture-tool
+lykn fixture-tool Ada
+lykn plugin prepare --frozen --offline fixture-tool
+```
+
+Preparation downloads and verifies registry metadata and regular files, checks
+the package descriptor, prepares the selected compiled entrypoint graph and
+writes `lykn.plugins.lock.json`. It does not build or evaluate provider code.
+The native lock records metadata integrity, selected public keys and the
+entrypoint graph. Offline preparation requires a matching verified generation
+and does not contact the registry. Frozen mode preserves the selected graph.
+Invocation preflights that graph from the prepared cache, then runs the actual
+compiled entrypoint with the consumer's working directory and the exact native
+argument tail. The provider returns its numeric process status.
+
+The package provider remains publisher-controlled and should be trusted. Its
+explicit runtime grants apply to invocation; they do not sandbox publication,
+preparation or Lykn's build step. See the runnable
+[package-backed consumer example](../../examples/plugins/package-consumer/README.md)
+and the paired [provider authoring example](../../examples/plugins/package-provider/README.md).
+The provider example's local JSR dry-run is not itself registry publication;
+the consumer requires the exact pinned package to be available. Its tool lock
+must be generated from actual registry metadata and must never be hand-authored.
+
 ---
 
 ## ID-04b: `lykn test` — Run Tests

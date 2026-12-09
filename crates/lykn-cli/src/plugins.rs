@@ -1,5 +1,7 @@
 //! Private executable-plugin discovery and process dispatch for the CLI.
 
+mod package;
+
 use clap::{Args, Parser};
 use serde::Serialize;
 use serde_json::Value;
@@ -39,6 +41,7 @@ enum Provider {
         args: Vec<OsString>,
     },
     LyknProject(LyknProjectProvider),
+    Package(package::PackageProvider),
 }
 
 #[derive(Debug, Clone)]
@@ -71,6 +74,7 @@ impl Diagnostic {
 #[derive(Debug, Default)]
 pub(crate) struct Discovery {
     pub(crate) root: Option<PathBuf>,
+    project_source: Option<Vec<u8>>,
     commands: BTreeMap<CommandName, PluginCommand>,
     diagnostics: Vec<Diagnostic>,
     disabled_names: BTreeSet<String>,
@@ -129,6 +133,10 @@ impl Discovery {
             .map(Diagnostic::format)
             .collect()
     }
+
+    pub(crate) fn prepare(&self, names: &[String], frozen: bool, offline: bool) -> i32 {
+        package::prepare(self, names, frozen || offline, offline)
+    }
 }
 
 pub(crate) fn discover(cwd: &Path, reserved: &BTreeSet<String>) -> Discovery {
@@ -163,6 +171,7 @@ pub(crate) fn discover(cwd: &Path, reserved: &BTreeSet<String>) -> Discovery {
             return discovery;
         }
     };
+    discovery.project_source = Some(source.into_bytes());
     let Some(lykn) = project.get("lykn") else {
         return discovery;
     };
@@ -232,7 +241,7 @@ pub(crate) fn discover(cwd: &Path, reserved: &BTreeSet<String>) -> Discovery {
             .as_deref()
             .and_then(|name| claims.get(name).copied())
             .unwrap_or_default();
-        let parsed = parse_entry(index, entry, &root);
+        let parsed = parse_entry(index, entry, &root, project.get("imports"));
 
         if (duplicate_count > 1 || parsed.is_err())
             && let Some(name) = &claimed_name
@@ -271,7 +280,12 @@ pub(crate) fn discover(cwd: &Path, reserved: &BTreeSet<String>) -> Discovery {
     discovery
 }
 
-fn parse_entry(index: usize, entry: &Value, root: &Path) -> Result<PluginCommand, Diagnostic> {
+fn parse_entry(
+    index: usize,
+    entry: &Value,
+    root: &Path,
+    root_imports: Option<&Value>,
+) -> Result<PluginCommand, Diagnostic> {
     let object = entry
         .as_object()
         .ok_or_else(|| invalid(index, None, "entry must be an object"))?;
@@ -432,6 +446,11 @@ fn parse_entry(index: usize, entry: &Value, root: &Path) -> Result<PluginCommand
                 runtime_args,
             })
         }
+        "package" => {
+            let package = package::parse_provider(provider, root_imports)
+                .map_err(|message| invalid(index, Some(name_text.clone()), message))?;
+            Provider::Package(package)
+        }
         other => {
             return Err(invalid(
                 index,
@@ -557,6 +576,8 @@ pub(crate) enum PluginError {
     },
     #[error("provider build for plugin command {command} exited with {status}")]
     BuildStatus { command: String, status: ExitStatus },
+    #[error("package host-tool failure for plugin command {command}: {message}")]
+    PackageInfrastructure { command: String, message: String },
 }
 
 pub(crate) fn launch(
@@ -602,6 +623,15 @@ pub(crate) fn launch(
         Provider::LyknProject(provider) => {
             launch_lykn_project(plugin, provider, root, executable_text, context, tail)
         }
+        Provider::Package(provider) => package::launch(
+            plugin,
+            provider,
+            root,
+            invocation_cwd,
+            executable_text,
+            context,
+            tail,
+        ),
     }
 }
 

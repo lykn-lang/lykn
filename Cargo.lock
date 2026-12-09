@@ -348,6 +348,7 @@ dependencies = [
  "lykn-lang",
  "serde",
  "serde_json",
+ "sha2",
  "tempfile",
  "thiserror",
 ]
