@@ -1,0 +1,30 @@
+# Project 08 ledger
+
+Plan: [CLI plugins](project-plan.md). Opened 2026-12-08.
+
+This is the initial research/design and project-outcome ledger. All rows remain
+`open`: available research is attested, not independently accepted. Design rows
+record decisions we must make; they do not select the options in the assessment.
+The two operator requirements are retained in P08-08 and P08-09. Amend the final
+composition and arc coverage openly once design and decomposition are approved.
+No child arcs exist and no implementation criterion has been discharged.
+
+| ID | Criterion | Verify | Significance | Origin | Status | Evidence | Notes |
+|---|---|---|---|---|---|---|---|
+| P08-01 | The project has its confirmed planning home, entrypoint, research home and ledger, discoverable from the planning index. | Inspect `../README.md`, `AGENTS.md`, `project-plan.md`, this file and `artifacts/research/initial-assessment.md`; confirm planning branch and absence of arc/slice directories. | correctness-grade | Duncan's setup approval, 2026-12-08 | open | Attested: these files; local structural and diff checks reported by the author. | Setup prepared; no independent acceptance claimed. |
+| P08-02 | Initial research identifies the actual CLI/config/package behavior, owning source revisions, scoped planning search and limits of runtime observations. | Review assessment's evidence baseline, current behavior and verification sections against the pinned source and recorded commands. | correctness-grade | Initial investigation request | open | Attested: [assessment](artifacts/research/initial-assessment.md). | Prior source build/help succeeded; two unknown-command probes exited 2. Not an extension prototype. |
+| P08-03 | Rebar3/Cargo models and relevant Deno/Clap behavior are compared with traceable sources and recommendations distinguished from decisions. | Review assessment's comparison, contracts and pattern-vocabulary sections against their primary references. | correctness-grade | Initial request and pattern question | open | Attested: [assessment](artifacts/research/initial-assessment.md). | Pattern explanation is a design aid, not architecture acceptance. |
+| P08-04 | Discovery/activation, command ownership and help behavior are explicitly agreed, including project versus user scope and duplicate handling. | Inspect an operator-approved design and corresponding behavioral examples before implementation assignment. | serious | Research design agenda | open | | Candidate manifest/PATH options remain undecided. |
+| P08-05 | Provider execution/context and public host-service contracts are agreed, including arguments, roots, I/O, exits/interrupts, compatibility and permissions. | Review accepted contract with concrete Lykn and third-party author walkthroughs and failure cases. | serious | Research design agenda | open | | A process boundary and Lykn source provider are recommendations; no SDK/API format is accepted. |
+| P08-06 | Local development, installation/sharing, pins/offline behavior and provider/config/build ownership have explicit scope and acceptance witnesses. | Review accepted lifecycle design and recorded deferrals with re-entry conditions. | correctness-grade | Research design agenda | open | | No registry, automatic activation or existing runtime-link completion assumed. |
+| P08-07 | Intended source/release home, first usable delivery, integration ownership, verification and approved arc roadmap are recorded before arcs/slices open. | Inspect an explicitly amended project plan/design, roadmap and corresponding ledger coverage. | serious | Duncan's design-before-decomposition direction | open | | Release/source home unassigned; no arcs or slices opened. |
+| P08-08 | Independently authored tools can add useful `lykn <command>` behavior without a provider-specific core change or rebuild. | After design: independently demonstrate separately authored providers through the accepted public mechanism and documented installation/development route. | serious | Duncan's arbitrary-command requirement | open | | Future capability; exact supported provider forms remain a design decision. |
+| P08-09 | Plugin registration/invocation cannot conflict with core commands, including aliases, help, parser escape paths and core-name upgrades covered by the accepted design. | After implementation: independently reproduce collision and dispatch checks against the actual core parser, plus ordinary core success/error controls. | serious | Duncan's core non-conflict requirement | open | | Must not silently weaken to ordinary parse precedence alone. |
+| P08-10 | Delivered increments compose into the approved extension capability, with public guidance, relevant platform/consumer witnesses and dispositioned findings. | After approved roadmap: independently demonstrate project-scale composition and reconcile every child/DoD obligation against delivered behavior. | serious | Framework project composition and provisional outcome | open | | Final witness set follows accepted design; Bitwig is the motivating consumer, not the whole plugin contract. |
+| P08-11 | Duncan accepts the delivered extension capability and all remaining limitations are explicitly dispositioned. | Record Duncan's acceptance of the actual demonstrated delivery and final ledger row walk. | serious | Operator project acceptance | open | | Setup approval is not architecture or implementation acceptance. |
+
+## Version history
+
+- **v0.1 — 2026-12-08:** Established eleven open rows for preparation,
+  design decisions, the two operator requirements, composition and acceptance.
+  Research evidence is attested; no closure or implementation readiness claimed.
