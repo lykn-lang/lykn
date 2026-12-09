@@ -1,0 +1,36 @@
+name: Arc01 Linux witness
+
+on:
+  push:
+    branches: [codex/cli-plugins-linux-witness]
+
+permissions:
+  contents: read
+
+jobs:
+  witness:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Record validation identity
+        run: git rev-parse HEAD
+      - name: Record product parent
+        run: git rev-parse HEAD^
+      - name: Verify exact candidate product tree
+        run: git diff --exit-code dacb3a7968c367995a6ed15f0cfff75694019cb8 HEAD -- . ':(exclude).github/workflows/arc01-linux-witness.yml'
+      - uses: dtolnay/rust-toolchain@1.97.0
+        with:
+          components: clippy, rustfmt
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.9.6
+      - run: rustc --version
+      - run: deno --version
+      - name: Canonical gate including real plugin lifecycle tests
+        run: make check
+      - name: Verify gate preserved tracked files
+        run: git diff --exit-code
