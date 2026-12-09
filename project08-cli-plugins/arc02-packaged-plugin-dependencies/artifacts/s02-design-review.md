@@ -194,3 +194,13 @@ paths, owned temporary state, bounded tool cleanup and retained foreground
 limits. No new global signal handler, arbitrary descendant supervision or
 external-termination recovery is promised. No unresolved author-readiness API
 choice remains; the issued packet retains the prior probe timing qualification.
+
+The same approved fresh gpt-6.1-sol/high reviewer then read all three S02
+open-set files at c9b6192fb038e5645759cffff28f42d6945df2f5 and exact shared
+contract/design-review deltas from retained da485a7b. Verdict: ready for
+implementation; no concrete contradiction or numbered author correction.
+It specifically reconciled mode separation, per-alias/null locks, preserved
+transitive choices, generation-before-lock commit, bounded joined subprocess
+workers and held registry evidence. No edits/tests/network/acquisition or
+active-WIP inspection. Native controls remain CDC executions, not fresh-review
+executions; all nine rows remain open for actual implementation acceptance.

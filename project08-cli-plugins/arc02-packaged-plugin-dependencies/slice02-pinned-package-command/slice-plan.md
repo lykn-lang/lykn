@@ -1,6 +1,8 @@
 # S02 — pinned package command
 
-Status: open set; author readiness complete, ready for explicit CC issue.
+Status: issued2026-12-09 at planning c9b6192fb038e5645759cffff28f42d6945df2f5.
+CC exclusively owns source/index during implementation; CDC owns planning.
+CC revalidated the clean accepted input and began routed intake before edits.
 Accepted inputbcffe4ce05eee54ef253f9d0e0cb818747633629, branch
 codex/cli-plugins-packages in existing `.worktrees/0.6.x`. CDC owns planning;
 CC receives source/index only on explicit issue. Same approved models and
