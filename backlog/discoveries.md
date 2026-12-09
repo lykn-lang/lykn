@@ -1592,6 +1592,14 @@ resolves descriptor/assets/exports and consumer graph/override ownership before
 assignment. Source dacb retains the observed gaps until implemented/reviewed.
 This is not closure of the generic publishing finding: npm plugin export/
 asset parity and broader cross-project distribution remain held for design.
+S01's selected repair deliberately derives the JSR map only in workspaces
+advertising a plugin, including ordinary runtime/tooling helper packages in
+that workspace. No-plugin workspace output remains a compatibility control;
+its generic namespace assumptions and npm export/assets parity are not claimed
+repaired. This same held-for-design item owns those residuals: re-enter with
+an independently authored no-plugin package, actual scope/public-key graph and
+separate npm payload/export/asset witnesses before assigning a broader fix.
+S01 implementation and process receipts remain under review, not accepted here.
 
 - **What:** Project08's author/consumer walkthrough found current staging
   assumptions that cannot simply be inherited as a generic third-party tool

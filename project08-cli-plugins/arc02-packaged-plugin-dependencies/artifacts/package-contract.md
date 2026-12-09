@@ -237,6 +237,22 @@ in the provider command TAIL is ordinary exact argv after the script, not a
 host flag, and must still be forwarded. S02 tests prove both cases plus unchanged
 lock bytes/no network acquisition on the rejected or frozen invocation path.
 
+Before final publication approval, S02 extends the still-unpublished fixture
+with diagnostic command modes for native argv, the five context fields, actual
+LYKN/current executable, consumer cwd and numeric child exit. Its CLI-only
+external dependency remains distinct from the pure default library export, so
+warming only `.` cannot satisfy the offline selected-graph oracle. This is S02
+example/test scope, not an extra S01 acceptance condition. Final payload review
+and publication authority follow those changes; a published version cannot be
+treated as an editable fixture.
+
+Local native protocol/integrity/process tests may use owned fixture bytes, but
+must identify that population honestly. No public-registry body silently returns
+or becomes ignored while its wrapper is reported as a successful witness. The
+actual public JSR artifact and separate consumer sequence are an explicit S02/
+arc gate, pending until separately authorized creation/publication and actual
+receipts. Local full-gate success before publication does not close that row.
+
 ## Reversible local override — S03 binding
 
 Public `lykn plugin link NAME PROVIDER_PROJECT` and `lykn plugin unlink NAME`
