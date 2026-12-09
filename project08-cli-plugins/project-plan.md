@@ -43,9 +43,12 @@ identity. No substitution is approved. Dedicated task branch
 `codex/cli-plugins-local` uses `/Users/oubiwann/lab/lykn/lang/.worktrees/0.6.x`,
 reassigned exclusively from a clean checkout at the selected release baseline
 `82f1b65b92529979afd6c624183912ca31453927`. The release branch ref is unchanged.
-Managed create_worktree was attempted once and did not return; root CDC
-supervision authorized suitable existing-checkout reuse after reviewing exact
-policy. Any later returned unused detached checkout is not an implementation
+Managed create_worktree was attempted once and stalled; root CDC supervision
+authorized suitable existing-checkout reuse after reviewing exact policy. It
+later returned a clean unused detached checkout under the host's managed
+worktrees/cli-plugins-local/lang directory. Root's managed archive request was
+refused with “Could not verify the task’s primary checkout”; it remains unused
+and no native deletion fallback was attempted. It is not an implementation
 home. Planning remains `.worktrees/planning` on `planning`, preflight `0fb8c379`.
 
 Two-Contributor arrangements apply. CC returns attested evidence; CDC inspects

@@ -2,7 +2,9 @@
 
 Status: implemented and returned to CDC for independent review, 2026-12-08.
 Parent: [Arc01](../arc-plan.md), [project](../../project-plan.md).
-Current assignment: [cc-prompt.md](cc-prompt.md), initial implementation pass.
+Current assignment: [cc-prompt-iteration01.md](cc-prompt-iteration01.md), first
+correction following failed CDC review of source 2d8de1b3. Initial prompt remains
+preserved. All nine rows remain open pending corrected independent verification.
 Acceptance: [ledger](ledger.md). Contract:
 [plugin-contract.md](../../artifacts/plugin-contract.md), the authority for
 schema, ownership, context and failure semantics.
@@ -226,4 +228,11 @@ slice. The explicit whole-arc request now authorizes direct routine dispatch.
 
 | Date | Assignment | Predecessor | Reason | State |
 |---|---|---|---|---|
-| 2026-12-08 | `cc-prompt.md` | none | First usable executable-command increment; amended before first issue for explicit Autonomous Mode | Returned to CDC for independent review; corrections used 0/5 |
+| 2026-12-08 | `cc-prompt.md` | none | First usable executable-command increment; amended before first issue for explicit Autonomous Mode | Returned at source 2d8de1b3 / planning 09d13f6a; CDC review failed F01–F04; initial evidence retained |
+| 2026-12-08 | `cc-prompt-iteration01.md` | `cc-prompt.md` | Repair actual core-only parsing, selected-invalid diagnostics/order, discriminating process controls and Unix test gating | Issued; first correction of five; CC owns source/allowed slice planning until handback |
+
+Correction author readiness: CDC inspected the actual candidate and pinned Clap
+builder interaction, independently reproduced focused 200/4/16 passes plus two
+failing CLI diagnostics, and supplied exact repair shapes/oracles in iteration01.
+No architecture, scope or acceptance amendment is made. The review and assignment
+remain separately attributable; CDC authored no product repair.

@@ -21,9 +21,10 @@ slice/arc cdc-retrospective.md. Local commits are authorized. Endpoint: all
 three slices and Arc01 closure. No Arc02, merge, push, publication, remote CI
 or propagation. Planning ownership handoffs are serial and explicit.
 
-One managed-worktree request is still awaiting return; root supervision
-approved reuse of the clean existing checkout after switching to the dedicated
-task branch. Any later returned detached checkout remains unused.
+The managed-worktree request later returned an unused clean detached checkout;
+root's archive request was refused by app primary-checkout verification. It
+remains unused. The exclusively reassigned existing checkout/task branch above
+is the sole implementation home; see the project plan's retained setup record.
 
 An ordinary Lykn project explicitly registers a local command, discovers it in
 the CLI, runs its independent provider, and develops a Lykn-authored tool using

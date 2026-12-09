@@ -4,6 +4,12 @@ Plan: [slice-plan.md](slice-plan.md). All rows are open. On implementation
 return attach doer evidence as `attested`; independent reproduction is required
 for `done`. No source was implemented by the planning author.
 
+CDC review of 2d8de1b3 is [not accepted](cdc-verification.md): focused suites
+were independently reproduced, but F01–F04 leave all nine rows open for the
+preserved first correction. The review's complete row walk distinguishes
+observed behavior from insufficient/vacuous controls; initial CC evidence below
+retains its original strength and revision.
+
 | ID | Criterion | Verify | Significance | Origin | Status | Evidence | Notes |
 |---|---|---|---|---|---|---|---|
 | S01-01 | Version-1 explicit executable registrations are found from nested consumer cwd and validated without changing core config parsing. | Unit tests cover absent config/namespace, valid entry, malformed container/entry, unsupported version/kind, invalid name/summary/program and exact root resolution; actual CLI invocation uses nested cwd. | correctness-grade | Contract schema; P08-04 | open | [closing report](closing-report.md), CC-attested | Rejects cwd-local-only lookup and blindly deserialized invalid metadata. |
