@@ -201,3 +201,153 @@ made after CDC's instruction to stop gate/capture runs.
 No structural plan change or bubble-up was needed. CDC owns independent
 reproduction, row closure and acceptance; this return does not claim S02
 accepted. No later slice was started.
+
+## Correction 01 intake and readback
+
+2026-12-08, before correction edits. Current issued input is
+`cc-prompt-iteration01.md`, correction 1/5, at planning issue commit
+`d376c681467983b7646d7768a404c803df173de3`. I loaded the full correction,
+initial `cc-prompt.md`, full current `slice-plan.md`, `ledger.md`,
+`cdc-verification.md`, prior `closing-report.md` and `artifacts/execution-notes.md`,
+plus source/planning/project `AGENTS.md`. I re-read the actual `parse_entry`,
+`clean_relative_export`, colon path unit, complete project harness relevant
+setup and F03 tests, and accepted S01 executable Harness's panic-preserving
+Drop implementation. Installed collaboration-framework Two-Contributor /
+Autonomous, work-verification correction evidence, testing discipline/gates,
+and Rust CLI/error/ownership guidance remain as recorded in the first intake;
+no routing or contract question changed. Deno permission-set behavior was
+checked in the official Deno configuration reference: a named/default set is
+activated with `-P`; merely declaring it in the provider config does not grant
+it. No new docs or public contract are authorized by this correction.
+
+The amended source identity is `37c472b2b35e854f6c73a8df420c0e12222b1a8d`,
+tree `921f9aa2905e87a2bbf90f7cb9b517836a65eb28`; it replaces historical
+return ID `fddcc20f3928438a9efbfffaa7b8bdd90ec8794a` only because commit
+message LF trailers were repaired, with identical product tree. Planning is
+clean at the issued `d376c681`; its prior message-only amendment is
+`f8298fba769cca7dc9728cc03d4b028b2f36631f`, tree
+`790b5eeca4f3b2d785a6d0baa4156a8262454626`, historically replacing
+`9c199b6b1a16c125a82eceea2762c506900a1ab8` with identical tree. Release ref
+remains `82f1b65b92529979afd6c624183912ca31453927`. The correction preserves
+the nine-file source allowlist and permits this slice's existing evidence,
+ledger and status paths only. Both task branches were clean before edits.
+
+After this intake, CDC received the requested bounded planning-only window and
+committed `cd5bcb6eee67aa1523ae59898bae8c5a01ee5461`, changing only the parent
+Arc01 plan and new unissued Slice03 draft files. My S02 intake note remained
+unstaged. CDC returned planning mutation ownership before I resumed this
+S02-only return update. The Slice03 draft remains unissued and no S03 work was
+performed.
+
+Correction readback, tied to preserved CDC findings and ledger rows:
+
+- **F01 / S02-01, S02-02:** the schema in `slice-plan.md` defines `.` or
+  clean `./...`. `plugins.rs::parse_entry` currently only checks string type;
+  `resolve_project_export` delays format checking until after provider I/O.
+  Reject malformed spelling in shared metadata-only discovery with indexed
+  diagnostics while leaving provider existence/export-target checks for
+  invocation. The real CLI witness uses malformed registrations with missing
+  provider roots, one valid unrelated registration, list diagnostics, invalid
+  selection diagnostics and no generated preparation output.
+- **F02 / S02-09:** `plugins_project::Harness` presently owns an unconditional
+  `TempDir`. Mirror `plugins_executable.rs::Harness`: `Option<TempDir>` and a
+  Drop guard that takes/keeps only this test's directory when unwinding and
+  reports the preserved path; ordinary successful teardown still cleans it.
+  This applies to all tests, including the actual scaffold flow. Preserve prior
+  failure observations in their original history; do not reconstruct them.
+- **F03 / S02-01, S02-06:** in the isolated-registration test, consumer-authored
+  runtime args must explicitly grant only LYKN context env reads, then the
+  valid unrelated provider must actually execute successfully and print its
+  marker beside invalid/duplicate/core registrations. In the actual scoped
+  read deny/allow/deny process test, set provider `project.json` to declare a
+  default read permission request; no-grant/no-prompt must still deny, explicit
+  consumer allow succeeds and deny blocks. Runtime `-P` remains rejected.
+  Finally, the pure import-path test must compute expected output with native
+  `Path::join` instead of Unix separators while preserving colon-vs-scheme
+  assertions. No platform claim or provider grant is added.
+
+All correction work stays within `plugins.rs`, `plugins_project.rs`, this
+execution note, S02 ledger/status/report. No implementation edits were made
+before this readback was recorded.
+
+## Correction 01 implementation and validation return
+
+- Source commit `c8251a68d1cec21aa2d99bf375db35a0e5437252` on
+  `codex/cli-plugins-local`, tree `25f3729a2ccbb8582a879ed8d73df6ce5c7ff351`.
+  It changes exactly `crates/lykn-cli/src/plugins.rs` and
+  `crates/lykn-cli/tests/plugins_project.rs`. The initial S02 product tree and
+  all earlier evidence remain intact; amended baseline `37c472b2` and returned
+  initial ID `fddcc20f` are both preserved above. `release/0.6.x` remains
+  `82f1b65b92529979afd6c624183912ca31453927`.
+- F01: `parse_entry` now applies the pure clean-export predicate during
+  registration validation. Actual `plugin list` with empty, bare-private and
+  parent-traversing keys plus a valid unrelated entry returns 2, reports each
+  indexed registration, omits the invalid names and retains the valid name.
+  Selecting each invalid name returns its indexed format diagnostic2. The
+  missing provider roots remain absent and no provider build output is created.
+  CDC also independently prechecked the formerly failing static fixture against
+  the new binary before commit: list and selection both returned indexed
+  diagnostics without listing or preparing that entry.
+- F02: project Harness now mirrors the accepted executable Harness's
+  `Option<TempDir>` unwind guard: on panic it keeps only its own fixture and
+  reports the resulting path; normal completion still drops the tempdir. This
+  covers the shared harness used by the scaffold case. No new forced-panic
+  test or historical fixture reconstruction was added.
+- F03: the invalid/duplicate/core test keeps explicit fixture-only env grants
+  and now invokes `valid-tool` successfully, asserting `PROJECT_PLUGIN`; before
+  invocation it still proves static catalogue did not prepare output. The
+  actual scoped read case now declares provider `permissions.default.read=true`;
+  with no consumer read grant and `--no-prompt`, Deno denies the read, explicit
+  consumer scoped allow succeeds, and consumer deny wins. Existing parser unit
+  checks reject bare `-P`, `-P=...`, and `--permission-set=...`. The colon-path
+  unit compares against `root.join(...)`'s native path rendering while still
+  asserting URI schemes are preserved.
+
+### Correction 01 check results
+
+All required focused commands exited 0, with zero failures, ignored or
+filtered tests:
+
+| Command | Result |
+|---|---|
+| `cargo test --locked --offline -p lykn-cli --bin lykn` | 207 passed |
+| `cargo test --locked --offline -p lykn-cli --test plugins_project` | 8 passed |
+| `cargo test --locked --offline -p lykn-cli --test plugins_executable` | 4 passed |
+| `cargo test --locked --offline -p lykn-cli --test run_permissions` | 16 passed |
+| `cargo test --locked --offline -p lykn-cli --test scaffold_runway` | 1 passed |
+
+Source self-review was limited to the two authorized paths; `rustfmt --edition
+2024` and `git diff --check` passed before commit. The mandatory unchanged
+`make check` was invoked once from the outset with the narrow authorized
+network route and captured at ignored source output
+`target/lykn/s02/make-check-correction01.log`; it exited 0. Check-deps, release
+build, Clippy, format, syntax, lint, Rust workspace tests and docs all passed.
+The current project-provider suite passed 8/8 inside that gate; JS/Lykn was
+1578 passed over 67 steps; docs 482 passed; citations were 64 documents / 601
+historical citations. No `warning:` lines, failed checks, skips or unrun gate
+populations were observed; log ends `All checks passed (build + lint + test)`.
+This preserves the original prior gate failures recorded above without
+repeating the green full gate.
+
+The required post-commit `make check-cited-paths` at
+`c8251a68d1cec21aa2d99bf375db35a0e5437252` exited 0 (64 documents, 601
+historical citations). `git show` displayed real LF-separated source message
+trailers; `git interpret-trailers --parse` independently returned exactly the
+contiguous Codex and Billo trailer lines. Source worktree is clean after commit.
+
+### Correction 01 nine-row delta (all attested/open)
+
+| Row | Added correction evidence; disposition remains open |
+|---|---|
+| S02-01 | F01 indexed metadata-only rejection/list-survival witness; F03 valid unrelated provider is actually invoked beside invalid/duplicate/core entries. |
+| S02-02 | F01 proves empty, bare-private and parent-traversing public keys reject before provider inspection. |
+| S02-03 | No change; initial actual-host/refresh/no-stale attestation remains on same-tree feature content. |
+| S02-04 | No change; initial independent broken-consumer control remains on same-tree feature content. |
+| S02-05 | No change; initial provider ownership/context/tail controls remain on same-tree feature content. |
+| S02-06 | F03 proves provider permission request is not an implicit grant; consumer allow/deny still governs and all `-P` spellings are rejected. |
+| S02-07 | No change; guide/scaffold docs remain unchanged and were covered by the current full docs gate. |
+| S02-08 | Current five focused commands, current full gate and current committed-HEAD citations passed; prior failure history retained. |
+| S02-09 | F02 preserves future failed harness fixtures; corrected source identity, exact paths, LF trailers and return evidence are now reviewable. |
+
+All nine rows stay open for CDC independent reproduction and acceptance. The
+initial failed review remains in `cdc-verification.md`; it was not edited.

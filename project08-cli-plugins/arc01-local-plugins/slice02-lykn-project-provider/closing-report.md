@@ -5,8 +5,10 @@ independent review. This is not slice acceptance.
 
 ## Candidate and scope
 
-- Source: `fddcc20f3928438a9efbfffaa7b8bdd90ec8794a` on
-  `codex/cli-plugins-local`; clean at return. Release ref remains
+- Current corrected source: `c8251a68d1cec21aa2d99bf375db35a0e5437252` on
+  `codex/cli-plugins-local`; clean at return. Its parent is the message-only
+  amended initial candidate `37c472b2`, whose original ID was
+  `fddcc20f3928438a9efbfffaa7b8bdd90ec8794a`. Release ref remains
   `82f1b65b92529979afd6c624183912ca31453927`.
 - Exactly nine authorized source paths are in the candidate: README, CLI main
   and plugin modules, new `plugins_project.rs`, three assigned `.lykn`
@@ -68,3 +70,35 @@ were corrected with equal trees: fddcc20f→37c472b2 and9c199b6b→f8298fba; ori
 reported IDs above remain historical. No product content changed in that
 metadata operation. The next preserved assignment is cc-prompt-iteration01.md,
 first correction of five. This addendum does not alter CC's original attestation.
+
+## Correction 01 — proposed done, CDC review pending
+
+The preserved correction addressed all three findings without changing the
+schema or expanding scope:
+
+- F01: public key format is checked in metadata discovery; actual list and
+  malformed selection cases reject indexed empty, bare-private and traversal
+  keys beside a valid unrelated entry and never touch missing provider roots.
+- F02: the project integration Harness owns `Option<TempDir>` and preserves its
+  own directory on panic, following the accepted executable Harness pattern.
+- F03: a valid unrelated provider now executes with only fixture-declared env
+  grants; a provider-configured default read permission request remains denied
+  until the consumer explicitly grants scoped read. Native path expectation uses
+  `Path::join`; parser unit coverage rejects bare and named permission-set flags.
+
+Corrected source commit: `c8251a68d1cec21aa2d99bf375db35a0e5437252`, changing
+only `plugins.rs` and `plugins_project.rs`. The five focused suites passed with
+counts 207/8/4/16/1 and zero failures/ignored/filtered. The required escalated
+`make check` passed once, with 1578 JS/Lykn tests / 67 steps, 482 docs tests,
+Rust workspace checks, citations 64/601, no warning lines or skipped checks;
+captured output is the ignored source file
+`target/lykn/s02/make-check-correction01.log`. Committed-HEAD citations passed
+64/601. The corrected message was written with real LF separators and verified
+using `git interpret-trailers --parse`; both required trailers are contiguous.
+
+The source tree is clean; release remains unchanged. Current intake, F01–F03
+readback, prior failure history, command counts, captured log pointer, and the
+all-nine-row attested/open delta are in
+[execution-notes.md](artifacts/execution-notes.md). This return does not accept
+the slice. CDC retains independent review and acceptance; all ledger rows stay
+open.
