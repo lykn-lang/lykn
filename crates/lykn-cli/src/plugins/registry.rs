@@ -1,7 +1,11 @@
 //! Trusted JSR transport through the embedded, fetch-only Lykn helper.
 
+use sha2::{Digest, Sha256};
+use std::fs::{File, OpenOptions};
 use std::io::{Read, Write};
-use std::process::{Child, Command, ExitStatus, Stdio};
+use std::path::Path;
+use std::process::{Child, ChildStdout, Command, ExitStatus, Stdio};
+use std::sync::mpsc;
 use std::thread;
 use std::time::{Duration, Instant};
 
@@ -13,9 +17,14 @@ const FETCH_HELPER: &str = include_str!("registry_fetch.lykn");
 pub(super) struct ChildOutput {
     pub(super) status: ExitStatus,
     pub(super) stdout: Vec<u8>,
-    pub(super) stdout_truncated: bool,
     pub(super) stderr: Vec<u8>,
     pub(super) stderr_truncated: bool,
+}
+
+#[derive(Debug)]
+pub(super) struct FileOutput {
+    pub(super) size: u64,
+    pub(super) checksum: String,
 }
 
 #[derive(Debug)]
@@ -44,6 +53,49 @@ pub(super) fn fetch(
     max_bytes: u64,
     deno_dir: &std::path::Path,
 ) -> Result<Vec<u8>, RegistryError> {
+    let (command, source) = fetch_command(path, deno_dir)?;
+    let output = run_child(command, source.into_bytes(), max_bytes, FETCH_TIMEOUT)?;
+    if !output.status.success() {
+        return Err(RegistryError::Operation(format!(
+            "registry request failed ({}): {}",
+            output.status,
+            diagnostic_text(&output.stderr, output.stderr_truncated)
+        )));
+    }
+    Ok(output.stdout)
+}
+
+pub(super) fn fetch_to_file(
+    path: &[&str],
+    max_bytes: u64,
+    deno_dir: &Path,
+    destination: &Path,
+) -> Result<FileOutput, RegistryError> {
+    let (command, source) = fetch_command(path, deno_dir)?;
+    let file = OpenOptions::new()
+        .write(true)
+        .create_new(true)
+        .open(destination)
+        .map_err(|error| {
+            RegistryError::Infrastructure(format!(
+                "cannot create streamed package file {}: {error}",
+                destination.display()
+            ))
+        })?;
+    let (status, output, stderr, stderr_truncated) =
+        run_child_with(command, source.into_bytes(), FETCH_TIMEOUT, move |stdout| {
+            stream_to_file(stdout, file, max_bytes)
+        })?;
+    if !status.success() {
+        return Err(RegistryError::Operation(format!(
+            "registry request failed ({status}): {}",
+            diagnostic_text(&stderr, stderr_truncated)
+        )));
+    }
+    Ok(output)
+}
+
+fn fetch_command(path: &[&str], deno_dir: &Path) -> Result<(Command, String), RegistryError> {
     let source = crate::compile::compile_source(
         FETCH_HELPER,
         Some(std::path::Path::new("registry_fetch.lykn")),
@@ -55,38 +107,24 @@ pub(super) fn fetch(
             "cannot compile embedded registry fetch helper: {error}"
         ))
     })?;
-    let args = [
-        "run",
-        "--quiet",
-        "--no-config",
-        "--no-lock",
-        "--no-prompt",
-        "--allow-net=jsr.io",
-        "-",
-    ];
     let mut command = Command::new("deno");
     command
-        .args(args)
+        .args([
+            "run",
+            "--quiet",
+            "--no-config",
+            "--no-lock",
+            "--no-prompt",
+            "--allow-net=jsr.io",
+            "-",
+        ])
         .args(path)
         .env("DENO_DIR", deno_dir)
         .env("DENO_NO_PACKAGE_JSON", "1")
         .stdin(Stdio::piped())
         .stdout(Stdio::piped())
         .stderr(Stdio::piped());
-    let output = run_child(command, source.into_bytes(), max_bytes, FETCH_TIMEOUT)?;
-    if !output.status.success() {
-        return Err(RegistryError::Operation(format!(
-            "registry request failed ({}): {}",
-            output.status,
-            diagnostic_text(&output.stderr, output.stderr_truncated)
-        )));
-    }
-    if output.stdout_truncated {
-        return Err(RegistryError::Operation(
-            "registry response exceeded its declared size limit".to_owned(),
-        ));
-    }
-    Ok(output.stdout)
+    Ok((command, source))
 }
 
 pub(super) fn run_deno(
@@ -106,11 +144,57 @@ pub(super) fn run_deno(
 }
 
 fn run_child(
-    mut command: Command,
+    command: Command,
     input: Vec<u8>,
     stdout_limit: u64,
     timeout: Duration,
 ) -> Result<ChildOutput, RegistryError> {
+    let (status, stdout, stderr, stderr_truncated) =
+        run_child_with(command, input, timeout, move |stdout| {
+            read_bounded(stdout, stdout_limit, true)
+        })?;
+    let (stdout, _) = stdout;
+    Ok(ChildOutput {
+        status,
+        stdout,
+        stderr,
+        stderr_truncated,
+    })
+}
+
+#[derive(Debug, Clone)]
+enum WorkerFailure {
+    OutputLimit,
+    Read(String),
+    Write(String),
+    Input(String),
+    Panicked,
+}
+
+impl WorkerFailure {
+    fn into_registry_error(self) -> RegistryError {
+        match self {
+            Self::OutputLimit => RegistryError::Operation(
+                "registry response exceeded its declared size limit".to_owned(),
+            ),
+            Self::Read(message) | Self::Write(message) | Self::Input(message) => {
+                RegistryError::Infrastructure(message)
+            }
+            Self::Panicked => RegistryError::Infrastructure("Deno I/O worker panicked".to_owned()),
+        }
+    }
+}
+
+fn run_child_with<R, F>(
+    mut command: Command,
+    input: Vec<u8>,
+    timeout: Duration,
+    stdout_reader: F,
+) -> Result<(ExitStatus, R, Vec<u8>, bool), RegistryError>
+where
+    R: Send + 'static,
+    F: FnOnce(ChildStdout) -> Result<R, WorkerFailure> + Send + 'static,
+{
     let mut child = command
         .spawn()
         .map_err(|error| RegistryError::Infrastructure(format!("cannot start Deno: {error}")))?;
@@ -134,29 +218,64 @@ fn run_child(
         }
     };
     let stdin = child.stdin.take();
-    let out_thread = thread::spawn(move || read_bounded(stdout, stdout_limit));
-    let err_thread = thread::spawn(move || read_bounded(stderr, STDERR_LIMIT as u64));
+    let (failure_tx, failure_rx) = mpsc::channel();
+    let out_failure = failure_tx.clone();
+    let out_thread = thread::spawn(move || {
+        let result = stdout_reader(stdout);
+        if let Err(failure) = &result {
+            let _ = out_failure.send(failure.clone());
+        }
+        result
+    });
+    let err_failure = failure_tx.clone();
+    let err_thread = thread::spawn(move || {
+        let result = read_bounded(stderr, STDERR_LIMIT as u64, false);
+        if let Err(failure) = &result {
+            let _ = err_failure.send(failure.clone());
+        }
+        result
+    });
+    let input_failure = failure_tx;
     let input_thread = thread::spawn(move || -> std::io::Result<()> {
-        if let Some(mut stdin) = stdin {
-            stdin.write_all(&input)?;
-            stdin.flush()?;
+        if let Some(mut stdin) = stdin
+            && let Err(error) = stdin.write_all(&input).and_then(|_| stdin.flush())
+        {
+            let _ = input_failure.send(WorkerFailure::Input(format!(
+                "cannot write Deno stdin: {error}"
+            )));
+            return Err(error);
         }
         Ok(())
     });
 
     let deadline = Instant::now() + timeout;
     let status = loop {
+        if let Ok(failure) = failure_rx.try_recv() {
+            let termination = terminate_and_reap(&mut child);
+            let output_read = join_worker(out_thread);
+            let error_read = join_worker(err_thread);
+            let input_join = input_thread.join();
+            termination.map_err(RegistryError::Infrastructure)?;
+            let _ = output_read;
+            let _ = error_read;
+            if input_join.is_err() {
+                return Err(RegistryError::Infrastructure(
+                    "Deno stdin writer panicked".to_owned(),
+                ));
+            }
+            return Err(failure.into_registry_error());
+        }
         match child.try_wait() {
             Ok(Some(status)) => break status,
             Ok(None) if Instant::now() < deadline => thread::sleep(Duration::from_millis(20)),
             Ok(None) => {
                 let termination = terminate_and_reap(&mut child);
-                let output_read = join_reader(out_thread);
-                let error_read = join_reader(err_thread);
+                let output_read = join_worker(out_thread);
+                let error_read = join_worker(err_thread);
                 let input_join = input_thread.join();
                 termination.map_err(RegistryError::Infrastructure)?;
-                output_read.map_err(RegistryError::Infrastructure)?;
-                error_read.map_err(RegistryError::Infrastructure)?;
+                output_read.map_err(WorkerFailure::into_registry_error)?;
+                error_read.map_err(WorkerFailure::into_registry_error)?;
                 if input_join.is_err() {
                     return Err(RegistryError::Infrastructure(
                         "Deno stdin writer panicked".to_owned(),
@@ -169,12 +288,12 @@ fn run_child(
             }
             Err(error) => {
                 let termination = terminate_and_reap(&mut child);
-                let output_read = join_reader(out_thread);
-                let error_read = join_reader(err_thread);
+                let output_read = join_worker(out_thread);
+                let error_read = join_worker(err_thread);
                 let input_join = input_thread.join();
                 termination.map_err(RegistryError::Infrastructure)?;
-                output_read.map_err(RegistryError::Infrastructure)?;
-                error_read.map_err(RegistryError::Infrastructure)?;
+                output_read.map_err(WorkerFailure::into_registry_error)?;
+                error_read.map_err(WorkerFailure::into_registry_error)?;
                 if input_join.is_err() {
                     return Err(RegistryError::Infrastructure(
                         "Deno stdin writer panicked".to_owned(),
@@ -187,34 +306,29 @@ fn run_child(
         }
     };
     let write_result = input_thread.join();
-    let output_result = join_reader(out_thread);
-    let error_result = join_reader(err_thread);
-    let write_result = write_result
-        .map_err(|_| RegistryError::Infrastructure("Deno stdin writer panicked".to_owned()))?;
-    let (stdout, stdout_truncated) = output_result.map_err(RegistryError::Infrastructure)?;
-    let (stderr, stderr_truncated) = error_result.map_err(RegistryError::Infrastructure)?;
-    if let Err(error) = write_result {
-        if status.success() {
-            return Err(RegistryError::Infrastructure(format!(
-                "cannot write Deno stdin: {error}"
-            )));
-        }
+    let output_result = join_worker(out_thread).map_err(WorkerFailure::into_registry_error)?;
+    let (stderr, stderr_truncated) =
+        join_worker(err_thread).map_err(WorkerFailure::into_registry_error)?;
+    if write_result.is_err() {
+        return Err(RegistryError::Infrastructure(
+            "Deno stdin writer panicked".to_owned(),
+        ));
     }
-    Ok(ChildOutput {
-        status,
-        stdout,
-        stdout_truncated,
-        stderr,
-        stderr_truncated,
-    })
+    Ok((status, output_result, stderr, stderr_truncated))
 }
 
-fn read_bounded(mut reader: impl Read, limit: u64) -> std::io::Result<(Vec<u8>, bool)> {
+fn read_bounded(
+    mut reader: impl Read,
+    limit: u64,
+    fail_on_limit: bool,
+) -> Result<(Vec<u8>, bool), WorkerFailure> {
     let mut retained = Vec::new();
     let mut buffer = [0u8; 8192];
     let mut truncated = false;
     loop {
-        let count = reader.read(&mut buffer)?;
+        let count = reader
+            .read(&mut buffer)
+            .map_err(|error| WorkerFailure::Read(format!("cannot read Deno output: {error}")))?;
         if count == 0 {
             return Ok((retained, truncated));
         }
@@ -222,18 +336,63 @@ fn read_bounded(mut reader: impl Read, limit: u64) -> std::io::Result<(Vec<u8>, 
         let keep = remaining.min(count);
         retained.extend_from_slice(&buffer[..keep]);
         if keep < count {
+            if fail_on_limit {
+                return Err(WorkerFailure::OutputLimit);
+            }
             truncated = true;
         }
     }
 }
 
-fn join_reader(
-    handle: thread::JoinHandle<std::io::Result<(Vec<u8>, bool)>>,
-) -> Result<(Vec<u8>, bool), String> {
-    handle
-        .join()
-        .map_err(|_| "Deno output reader panicked".to_owned())?
-        .map_err(|error| format!("cannot read Deno output: {error}"))
+fn stream_to_file(
+    reader: impl Read,
+    mut output: File,
+    limit: u64,
+) -> Result<FileOutput, WorkerFailure> {
+    let output_summary = stream_to_writer(reader, &mut output, limit)?;
+    output.sync_all().map_err(|error| {
+        WorkerFailure::Write(format!("cannot sync streamed package file: {error}"))
+    })?;
+    Ok(output_summary)
+}
+
+fn stream_to_writer(
+    mut reader: impl Read,
+    mut output: impl Write,
+    limit: u64,
+) -> Result<FileOutput, WorkerFailure> {
+    let mut hasher = Sha256::new();
+    let mut size = 0u64;
+    let mut buffer = [0u8; 64 * 1024];
+    loop {
+        let count = reader.read(&mut buffer).map_err(|error| {
+            WorkerFailure::Read(format!("cannot read package response: {error}"))
+        })?;
+        if count == 0 {
+            output.flush().map_err(|error| {
+                WorkerFailure::Write(format!("cannot flush streamed package file: {error}"))
+            })?;
+            return Ok(FileOutput {
+                size,
+                checksum: format!("sha256-{:x}", hasher.finalize()),
+            });
+        }
+        let next = size.saturating_add(count as u64);
+        if next > limit {
+            return Err(WorkerFailure::OutputLimit);
+        }
+        output.write_all(&buffer[..count]).map_err(|error| {
+            WorkerFailure::Write(format!("cannot write streamed package file: {error}"))
+        })?;
+        hasher.update(&buffer[..count]);
+        size = next;
+    }
+}
+
+fn join_worker<T>(
+    handle: thread::JoinHandle<Result<T, WorkerFailure>>,
+) -> Result<T, WorkerFailure> {
+    handle.join().map_err(|_| WorkerFailure::Panicked)?
 }
 
 fn terminate_and_reap(child: &mut Child) -> Result<(), String> {
@@ -271,10 +430,51 @@ mod tests {
             .stdin(Stdio::piped())
             .stdout(Stdio::piped())
             .stderr(Stdio::piped());
-        let output = run_child(printer, Vec::new(), 4, Duration::from_secs(2)).unwrap();
-        assert!(output.status.success());
-        assert_eq!(output.stdout, b"0123");
-        assert!(output.stdout_truncated);
+        let error = run_child(printer, Vec::new(), 4, Duration::from_secs(2)).unwrap_err();
+        assert!(
+            matches!(error, RegistryError::Operation(message) if message.contains("declared size limit"))
+        );
+
+        let mut unbounded = Command::new("yes");
+        unbounded
+            .stdin(Stdio::piped())
+            .stdout(Stdio::piped())
+            .stderr(Stdio::piped());
+        let started = Instant::now();
+        let error = run_child(unbounded, Vec::new(), 4, Duration::from_secs(5)).unwrap_err();
+        assert!(
+            matches!(error, RegistryError::Operation(message) if message.contains("declared size limit"))
+        );
+        assert!(started.elapsed() < Duration::from_secs(2));
+
+        struct BrokenWriter;
+        impl Write for BrokenWriter {
+            fn write(&mut self, _: &[u8]) -> std::io::Result<usize> {
+                Err(std::io::Error::new(
+                    std::io::ErrorKind::BrokenPipe,
+                    "test writer failure",
+                ))
+            }
+
+            fn flush(&mut self) -> std::io::Result<()> {
+                Ok(())
+            }
+        }
+        let mut failing_stream = Command::new("yes");
+        failing_stream
+            .stdin(Stdio::piped())
+            .stdout(Stdio::piped())
+            .stderr(Stdio::piped());
+        let error = run_child_with(
+            failing_stream,
+            Vec::new(),
+            Duration::from_secs(5),
+            |stdout| stream_to_writer(stdout, BrokenWriter, u64::MAX),
+        )
+        .unwrap_err();
+        assert!(
+            matches!(error, RegistryError::Infrastructure(message) if message.contains("cannot write streamed package file"))
+        );
 
         let mut sleeper = Command::new("sleep");
         sleeper

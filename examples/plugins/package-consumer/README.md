@@ -10,8 +10,10 @@ The example pin is useful after that exact package version has been published
 and is available to the consumer. Until the separately authorized registry
 witness succeeds, the package is not assumed to exist. The tool lock is
 generated from the actual registry metadata by `lykn plugin prepare`; this
-example deliberately contains no fabricated lock. The ignored
-`lykn.plugins.lock.json` and `target/` hold generated, consumer-owned state.
+example deliberately contains no fabricated lock. The ignored `target/` holds
+generated, consumer-owned cache state. Commit the actual
+`lykn.plugins.lock.json` produced from public metadata with the consumer
+project; this example contains no placeholder lock.
 
 After the exact package is available, run from this directory:
 
@@ -29,10 +31,11 @@ the existing tool lock and verified cache. `lykn build` is a separate operation
 for the consumer's own package.
 
 The provider receives only the grants in `runtimeArgs`: read access scoped to
-the prepared-package cache and environment access for `LYKN` and
-`LYKN_PLUGIN_CONTEXT`. The provider's explicit asset is read from its verified
-package generation. The consumer's Deno config and `package.json` do not grant
-permissions or alter the prepared package's import map. The provider CLI
+this package's prepared cache under
+`target/lykn/plugins/packages/lykn/plugin-fixture` and environment access for
+`LYKN` and `LYKN_PLUGIN_CONTEXT`. The provider's explicit asset is read from
+its verified package generation. The consumer's Deno config and `package.json`
+do not grant permissions or alter the prepared package's import map. The provider CLI
 preserves native arguments, current consumer working directory, inherited
 stdin/stdout/stderr and numeric exit status.
 

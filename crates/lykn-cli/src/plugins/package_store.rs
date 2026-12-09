@@ -5,7 +5,7 @@ use serde_json::Value;
 use sha2::{Digest, Sha256};
 use std::collections::{BTreeMap, BTreeSet};
 use std::fs;
-use std::io::{self, Write};
+use std::io::{self, Read, Write};
 use std::path::{Path, PathBuf};
 
 pub(super) const TOOL_LOCK: &str = "lykn.plugins.lock.json";
@@ -282,7 +282,13 @@ pub(super) fn read_descriptor(files_root: &Path) -> Result<Descriptor, String> {
     serde_json::from_slice(&bytes).map_err(|error| format!("invalid {}: {error}", path.display()))
 }
 
-pub(super) fn published_imports(files_root: &Path) -> Result<BTreeMap<String, String>, String> {
+pub(super) fn published_imports(
+    files_root: &Path,
+    metadata: &RegistryMetadata,
+) -> Result<BTreeMap<String, String>, String> {
+    if !metadata.files.contains_key("deno.json") {
+        return Ok(BTreeMap::new());
+    }
     let path = files_root.join("deno.json");
     let bytes = fs::read(&path)
         .map_err(|error| format!("cannot read published {}: {error}", path.display()))?;
@@ -297,52 +303,117 @@ pub(super) fn published_imports(files_root: &Path) -> Result<BTreeMap<String, St
     imports
         .iter()
         .map(|(key, value)| {
-            value
+            let value = value
                 .as_str()
-                .map(|value| (key.clone(), value.to_owned()))
-                .ok_or_else(|| format!("published import {key:?} is not a string"))
+                .ok_or_else(|| format!("published import {key:?} is not a string"))?;
+            let value = rebase_published_import(files_root, metadata, value)?;
+            Ok((key.clone(), value))
         })
         .collect()
 }
 
-pub(super) fn materialize_verified(
-    stage: &Path,
-    raw_metadata: &[u8],
+fn rebase_published_import(
+    files_root: &Path,
     metadata: &RegistryMetadata,
-    contents: &BTreeMap<String, Vec<u8>>,
-) -> Result<(), String> {
+    value: &str,
+) -> Result<String, String> {
+    if value.starts_with("./") {
+        let trailing_slash = value.ends_with('/');
+        let relative_text = value.strip_prefix("./").unwrap_or_default();
+        if relative_text.is_empty() || relative_text.starts_with("./") {
+            return Err(format!(
+                "published local import {value:?} is not normalized"
+            ));
+        }
+        let relative_text = if trailing_slash {
+            relative_text.strip_suffix('/').unwrap_or_default()
+        } else {
+            relative_text
+        };
+        let relative = clean_file_path(relative_text)
+            .ok_or_else(|| format!("published local import {value:?} is unsafe"))?;
+        let key = relative.to_string_lossy().into_owned();
+        if trailing_slash {
+            let prefix = format!("{key}/");
+            if !metadata.files.keys().any(|path| path.starts_with(&prefix)) {
+                return Err(format!(
+                    "published import prefix {value:?} is outside the verified package inventory"
+                ));
+            }
+        } else if !metadata.files.contains_key(&key) {
+            return Err(format!(
+                "published import {value:?} is outside the verified package inventory"
+            ));
+        }
+        return file_import_url(&files_root.join(relative), trailing_slash);
+    }
+    if value.starts_with("file:")
+        || value.starts_with('/')
+        || value.as_bytes().get(1) == Some(&b':')
+    {
+        return Err(format!(
+            "published import {value:?} is an absolute or file URL target"
+        ));
+    }
+    let (scheme, _) = value.split_once(':').ok_or_else(|| {
+        format!("published import {value:?} is not a URL or package-relative path")
+    })?;
+    let mut chars = scheme.chars();
+    if !chars
+        .next()
+        .is_some_and(|first| first.is_ascii_alphabetic())
+        || !chars.all(|ch| ch.is_ascii_alphanumeric() || matches!(ch, '+' | '-' | '.'))
+    {
+        return Err(format!(
+            "published import {value:?} has an invalid URL scheme"
+        ));
+    }
+    Ok(value.to_owned())
+}
+
+fn file_import_url(path: &Path, trailing_slash: bool) -> Result<String, String> {
+    if !path.is_absolute() {
+        return Err(format!(
+            "published import path {} is not absolute",
+            path.display()
+        ));
+    }
+    let text = path.to_str().ok_or_else(|| {
+        format!(
+            "published import path {} is not representable as UTF-8",
+            path.display()
+        )
+    })?;
+    let normalized = text.replace('\\', "/");
+    let mut url = if normalized.as_bytes().get(1) == Some(&b':') {
+        format!("file:///{}", percent_encode_path(&normalized))
+    } else {
+        format!("file://{}", percent_encode_path(&normalized))
+    };
+    if trailing_slash && !url.ends_with('/') {
+        url.push('/');
+    }
+    Ok(url)
+}
+
+fn percent_encode_path(path: &str) -> String {
+    let mut encoded = String::with_capacity(path.len());
+    for byte in path.bytes() {
+        if byte.is_ascii_alphanumeric() || matches!(byte, b'/' | b':' | b'-' | b'.' | b'_' | b'~') {
+            encoded.push(byte as char);
+        } else {
+            encoded.push_str(&format!("%{byte:02X}"));
+        }
+    }
+    encoded
+}
+
+pub(super) fn initialize_generation(stage: &Path, raw_metadata: &[u8]) -> Result<(), String> {
     fs::create_dir_all(stage.join("files"))
         .map_err(|error| format!("cannot create package staging directory: {error}"))?;
     fs::write(stage.join(METADATA_FILE), raw_metadata)
         .map_err(|error| format!("cannot write staged registry metadata: {error}"))?;
-    for (key, file) in &metadata.files {
-        let bytes = contents
-            .get(key)
-            .ok_or_else(|| format!("missing fetched package file {key:?}"))?;
-        if bytes.len() as u64 != file.size {
-            return Err(format!("package file {key:?} size mismatch"));
-        }
-        if sha_integrity(bytes) != file.checksum {
-            return Err(format!("package file {key:?} checksum mismatch"));
-        }
-        let destination = stage.join("files").join(&file.relative);
-        if let Some(parent) = destination.parent() {
-            fs::create_dir_all(parent)
-                .map_err(|error| format!("cannot create {}: {error}", parent.display()))?;
-        }
-        let mut output = fs::OpenOptions::new()
-            .write(true)
-            .create_new(true)
-            .open(&destination)
-            .map_err(|error| format!("cannot create {}: {error}", destination.display()))?;
-        output
-            .write_all(bytes)
-            .map_err(|error| format!("cannot write {}: {error}", destination.display()))?;
-        output
-            .sync_all()
-            .map_err(|error| format!("cannot sync {}: {error}", destination.display()))?;
-    }
-    verify_inventory(stage, metadata)
+    Ok(())
 }
 
 pub(super) fn verify_inventory(root: &Path, metadata: &RegistryMetadata) -> Result<(), String> {
@@ -376,9 +447,23 @@ pub(super) fn verify_inventory(root: &Path, metadata: &RegistryMetadata) -> Resu
                 "prepared package file {key:?} is not a regular file"
             ));
         }
-        let bytes =
-            fs::read(&path).map_err(|error| format!("cannot read {}: {error}", path.display()))?;
-        if bytes.len() as u64 != file.size || sha_integrity(&bytes) != file.checksum {
+        let mut input = fs::File::open(&path)
+            .map_err(|error| format!("cannot read {}: {error}", path.display()))?;
+        let mut hasher = Sha256::new();
+        let mut size = 0u64;
+        let mut buffer = [0u8; 64 * 1024];
+        loop {
+            let count = input
+                .read(&mut buffer)
+                .map_err(|error| format!("cannot read {}: {error}", path.display()))?;
+            if count == 0 {
+                break;
+            }
+            size = size.saturating_add(count as u64);
+            hasher.update(&buffer[..count]);
+        }
+        let checksum = format!("sha256-{:x}", hasher.finalize());
+        if size != file.size || checksum != file.checksum {
             return Err(format!(
                 "prepared package file {key:?} failed native verification"
             ));
@@ -484,6 +569,18 @@ fn collect_regular_files(
     current: &Path,
     found: &mut BTreeSet<String>,
 ) -> Result<(), String> {
+    let metadata = fs::symlink_metadata(current).map_err(|error| {
+        format!(
+            "cannot inspect prepared package directory {}: {error}",
+            current.display()
+        )
+    })?;
+    if metadata.file_type().is_symlink() || !metadata.is_dir() {
+        return Err(format!(
+            "prepared package directory {} is not a regular directory",
+            current.display()
+        ));
+    }
     let entries = fs::read_dir(current).map_err(|error| {
         format!(
             "cannot read prepared package directory {}: {error}",
@@ -568,6 +665,69 @@ mod tests {
 
     const GOOD_CHECKSUM: &str =
         "sha256-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
+
+    #[test]
+    fn published_imports_rebase_only_verified_local_targets_and_allow_no_map() {
+        let temp = tempfile::tempdir().unwrap();
+        let root = temp.path();
+        fs::create_dir_all(root.join("lib")).unwrap();
+        fs::write(
+            root.join("deno.json"),
+            br#"{"imports":{"helper":"./lib/helper.js","local/":"./lib/"}}"#,
+        )
+        .unwrap();
+        let files = BTreeMap::from([
+            (
+                "deno.json".to_owned(),
+                MetadataFile {
+                    relative: PathBuf::from("deno.json"),
+                    size: 0,
+                    checksum: GOOD_CHECKSUM.to_owned(),
+                },
+            ),
+            (
+                "lib/helper.js".to_owned(),
+                MetadataFile {
+                    relative: PathBuf::from("lib/helper.js"),
+                    size: 0,
+                    checksum: GOOD_CHECKSUM.to_owned(),
+                },
+            ),
+            (
+                "lib/other.js".to_owned(),
+                MetadataFile {
+                    relative: PathBuf::from("lib/other.js"),
+                    size: 0,
+                    checksum: GOOD_CHECKSUM.to_owned(),
+                },
+            ),
+        ]);
+        let metadata = RegistryMetadata {
+            exports: BTreeMap::new(),
+            files: files.clone(),
+        };
+        let imports = published_imports(root, &metadata).unwrap();
+        assert!(imports["helper"].starts_with("file://"));
+        assert!(imports["helper"].ends_with("/lib/helper.js"));
+        assert!(imports["local/"].ends_with("/lib/"));
+
+        fs::write(
+            root.join("deno.json"),
+            br#"{"imports":{"escape":"../outside.js"}}"#,
+        )
+        .unwrap();
+        assert!(
+            published_imports(root, &metadata)
+                .unwrap_err()
+                .contains("not a URL or package-relative path")
+        );
+        fs::remove_file(root.join("deno.json")).unwrap();
+        let mapless = RegistryMetadata {
+            exports: BTreeMap::new(),
+            files: BTreeMap::new(),
+        };
+        assert!(published_imports(root, &mapless).unwrap().is_empty());
+    }
 
     #[test]
     fn empty_and_unsafe_registry_metadata_fail_closed() {
@@ -688,6 +848,19 @@ mod tests {
                     .unwrap_err()
                     .contains("symlink")
             );
+            fs::remove_file(files_root.join("entry.js")).unwrap();
+            fs::write(files_root.join("entry.js"), content).unwrap();
+            let moved_files_root = root.join("files-moved");
+            fs::rename(&files_root, &moved_files_root).unwrap();
+            symlink(&moved_files_root, &files_root).unwrap();
+            assert!(
+                verify_inventory(&root, &metadata)
+                    .unwrap_err()
+                    .contains("not a regular directory")
+            );
+            fs::remove_file(&files_root).unwrap();
+            fs::rename(moved_files_root, &files_root).unwrap();
+            assert!(verify_inventory(&root, &metadata).is_ok());
         }
     }
 }
