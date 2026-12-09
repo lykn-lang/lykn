@@ -227,6 +227,16 @@ inherited I/O/environment and numeric exit behavior. No implicit asset read,
 env/net/-A grant or publisher macro/source recompilation. Spawn/wait/nonnumeric
 remain named1; configuration/preparation errors2; numeric child status preserved.
 
+Package-specific conflict rule: Arc01's shared RunRuntime accepts frozen=false
+for ordinary local runs, but package registration runtimeArgs must reject that
+weakening statically (indexed/named configuration error2, no preparation).
+Redundant frozen=true/cached-only settings normalize to the single host-owned
+strict setting; never forward contradictory duplicates or depend on ordering.
+This does not change Arc01 local-provider policy. A literal --frozen=false
+in the provider command TAIL is ordinary exact argv after the script, not a
+host flag, and must still be forwarded. S02 tests prove both cases plus unchanged
+lock bytes/no network acquisition on the rejected or frozen invocation path.
+
 ## Reversible local override — S03 binding
 
 Public `lykn plugin link NAME PROVIDER_PROJECT` and `lykn plugin unlink NAME`
