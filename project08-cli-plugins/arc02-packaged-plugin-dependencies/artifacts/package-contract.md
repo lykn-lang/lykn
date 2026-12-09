@@ -65,13 +65,28 @@ inputs for the consumer. Runtime/tooling staging emits compiled .js, not .lykn.
 
 Workspace identity comes from actual package name/version/exports, not alias
 text or `@lykn/` concatenation. Generate JSR-resolvable import metadata from
-raw provider project/package imports (package entries win) and actual workspace
+the raw committed provider project.json workspace imports and actual workspace
 identities. Normalize workspace .lykn targets to staged JS; public export key
 can differ from filename. Reject actual cross-package private/unpublishable
 edges, preserve external jsr:/npm: mappings, and never stage local dev overlays
 or source/build filesystem paths as published dependency targets. Existing
 @lykn packages and npm core behavior remain regression controls; npm plugin
 exports/assets parity remains explicitly deferred, not implied by a package.json.
+
+The source philosophy's decided question6 is binding: dependency authoring is
+workspace-owned in project.json. Per-package deno.json imports are NOT a second
+JSR/source dependency authority and cannot override or fill missing root entries.
+The generated staged deno.json imports map is derived output from that root
+authority, not a new authoring location. Existing PackageConfig.imports and old
+npm dependency extraction may remain for compatibility metadata only; do not
+promote them into source-run/JSR resolution. Root-vs-package and dev-overlay
+poison controls must show matching local and staged resolution. Per-package-only
+runtime aliases remain unresolved as locally and cannot pass JSR validation.
+
+This corrects CDC's initial 'package entries win' design error identified by
+root source review before affected S01 wiring. Original issued prompt is
+preserved; S01 iteration01 carries the exact author correction. No philosophy
+change or new npm parity decision is implied.
 
 Staging errors are named/path-scoped Result errors. No new promise of atomic
 whole-workspace dist rollback: a failed dist is a failed operation and must

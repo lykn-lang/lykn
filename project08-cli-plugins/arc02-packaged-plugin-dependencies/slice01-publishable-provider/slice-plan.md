@@ -47,8 +47,8 @@ not permission to implement those commands early.
    macro-module plugin advertisement fails clearly.
 4. Current `rewrite_imports` assumes alias text plus @lykn. Replace that identity
    assumption with actual workspace package names/version/public exports.
-   Staged JSR import metadata resolves raw provider project/package imports
-   (package wins), workspace aliases and any rewritten canonical names to
+   Staged JSR import metadata derives only from raw committed provider
+   project.json workspace imports, workspace aliases and rewritten names to
    correct exact jsr specifiers. Export keys can differ from target filename.
    Preserve external jsr:/npm: entries; exclude dev overlay/source/build local
    paths. A private/unpublishable cross-package edge cannot masquerade as a
@@ -165,6 +165,27 @@ source expression only, not the complete future example or a public registry.
 
 ## Assignment history
 
-Initial `cc-prompt.md`,2026-12-09, no predecessor, prepared for source
-implementation of S01-01–09; current assignment. Corrections0/5. Issue/return
-and review dispositions are updated here; issued prompt remains immutable.
+Initial `cc-prompt.md`,2026-12-09, no predecessor, issued at planningdffed9a9
+for S01-01–09. CC completed intake/readback and began config/dist work. Its
+affected package-precedence wording is superseded by iteration01; original
+prompt remains immutable. No candidate had returned before that correction.
+
+Current `cc-prompt-iteration01.md`,2026-12-09, predecessor initial prompt:
+CDC-author correction identified by root philosophy review, restoring existing
+workspace-only dependency authority. Only that wiring was held; independent
+metadata/assets work continued. Iteration01/5 assigned, execution recorded on
+return (no prior source refinement returned and no budget reset). All nine
+rows remain open. This finding belongs to CDC readiness/retrospective, not a
+claim that CC failed its source assignment.
+
+## Author correction — workspace import ownership
+
+Source philosophy decided question6 says Lykn dependency authoring uses root
+project.json rather than per-package deno.json. The initial CDC recipe's
+'package entries win' conflicted with that authority; use root-only JSR/source
+resolution. Existing per-package imports remain solely legacy npm compatibility
+metadata. Generated staged deno imports are derived output, not a new editable
+authority. Required controls: conflicting package imports and project.local
+poison cannot alter root-owned local/staged execution; a package-only runtime
+alias cannot make otherwise unresolved source pass JSR validation. Preserve
+existing npm metadata extraction without claiming plugin export/assets parity.
