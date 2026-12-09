@@ -1,7 +1,7 @@
 # S03 near-assignment inputs
 
-Preparation notes only; S03 is not issued. Resolve these details against the
-accepted S02 source before changing the binding override contract or prompt.
+S03 is not issued. The public decisions below now refine the shared contract;
+verify actual integration against accepted S02 before its final plan/prompt.
 
 The existing core link implementation in main.rs writes project.local.json
 through config::write_overlay. Its optional overlay reader treats malformed
@@ -29,14 +29,14 @@ implicit provider permissions or arbitrary descendant supervisor is proposed.
 
 ## Worked direction for the permission interaction
 
-CDC proposes consumer-owned optional runtimeArgs on each ignored override
+CDC selects consumer-owned optional runtimeArgs on each ignored override
 record, alongside its project path. Public link accepts repeatable explicit
 --runtime-arg=ARG values; supplying any replaces that command's committed runtime
 arguments for the local selection, rather than merging grants. Omission uses
 the committed arguments. Re-linking without the option clears a prior local
 replacement; unlink removes the record, restoring the committed runtime policy
-as well as pin/lock/cache selection. This is prospective design, not an issued
-schema or implemented behavior; finalize after accepted S02 parser review.
+as well as pin/lock/cache selection. This is the near-assignment public contract,
+not implemented behavior or source assignment; verify the accepted S02 parser.
 
 The replacement uses the same accepted runtime parser and strict validation;
 unknown/weakening flags fail before state mutation or provider execution. No
@@ -69,4 +69,32 @@ maintain a root ignore rule atomically while preserving existing bytes; detect
 and refuse a tracked override file; state whether and how a non-Git consumer or
 unavailable Git tool is supported. Unlink should preserve ignore policy, rather
 than delete a rule it cannot prove it owns. These are pending near-assignment
-details, not an implicit new Git dependency or permission grant.
+details, resolved below without an unconditional new Git dependency or grant.
+
+## Selected ignore recipe and independent applicability review
+
+Root explicitly required ordinary non-repository projects to keep working
+without Git. Detect normal worktree indicators through non-following metadata
+on ancestor .git entries and explicit worktree environment configuration. Any
+entry, including dangling symlink, or metadata error is detected/indeterminate,
+not absence. In that case require successful native read-only worktree/tracked/
+ignore checks, otherwise named2 before mutation or selected override use. No
+custom index parser/tool installation. With no indicators, use prepared root
+ignore policy without a Git process or a claim of verified Git status. Preserve
+the explicit limit concerning arbitrarily externally configured worktrees.
+
+The shared contract now specifies strict records, canonical stored roots,
+replacement/reset behavior, override-before-remote routing, tracked-state
+refusal for selected reads as well as mutations, atomic preserved ignore-rule
+append before state rename and possible safe ignore-only residue. Unlink
+preserves ignore policy and can remove exact orphaned records. No two-file
+atomicity or arbitrary-editor CAS claim.
+
+The same approved fresh gpt-6.1-sol/high reviewer read planning41a49267 plus
+subsequent classifier steering and relevant accepted bcffe4ce source, without
+WIP inspection, edits/tests/network/acquisition. It found the permission direction
+coherent within accepted native args/consumer cwd, and endorsed the refined
+non-Git classifier with these limits. It specifically required strict schema/
+read-time validation and local config/overlay/lock/environment routing, not
+remote package policy. This is preflight, not S02/S03 or platform acceptance.
+Final binding text and accepted S02 integration still need readiness review.

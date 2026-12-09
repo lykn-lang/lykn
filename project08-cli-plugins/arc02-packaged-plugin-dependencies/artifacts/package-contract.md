@@ -2,7 +2,8 @@
 
 2026-12-09, CDC. Binding engineering detail within the Operator-endorsed
 package direction; implementation acceptance remains in child/arc ledgers.
-Current source is codex/cli-plugins-packages at accepted Arc01dacb. This file
+Source lineage is codex/cli-plugins-packages from accepted Arc01dacb; current
+accepted publisher input is S01bcffe4ce, with S02 implementation pending. This file
 owns shared choices; deeper private recipes are written near S02/S03 assignment.
 [S02 readiness](s02-design-review.md) preserves the bounded fresh design review
 and actual native helper/package.json controls, with their limits.
@@ -325,23 +326,86 @@ receipts. Local full-gate success before publication does not close that row.
 
 ## Reversible local override — S03 binding
 
-Public `lykn plugin link NAME PROVIDER_PROJECT` and `lykn plugin unlink NAME`
-own gitignored `lykn.plugins.local.json`, a version1 command-name→project-path
-map. Store explicit paths rebased to consumer root; preserve unrelated entries,
-atomically update, and reject malformed existing state rather than discard it.
-Existing core `lykn link`/project.local.json remains separate and usable.
+Public `lykn plugin link NAME PROVIDER_PROJECT [--runtime-arg=ARG...]` and
+`lykn plugin unlink NAME` own `lykn.plugins.local.json` with this strict shape:
 
+```json
+{
+  "version": 1,
+  "commands": {
+    "fixture-tool": {
+      "project": "/absolute/local/provider",
+      "runtimeArgs": ["--no-prompt", "--allow-read=/absolute/local/provider/target/lykn/build/plugin-fixture/templates"]
+    }
+  }
+}
+```
+
+Resolve caller-relative project input from original cwd and store its canonical
+absolute root (valid UTF-8 required by v1 JSON, no lossy conversion). Record keys
+are canonical registered command names; link through an alias resolves to that
+name. Preserve unrelated records, atomically update, reject malformed existing
+state/unknown fields rather than discard them. Existing core `lykn link` and
+project.local.json remain separate and usable. S03 is not assigned until S02
+acceptance; this is its near-assignment public contract refinement.
+
+Optional runtimeArgs is an explicit consumer-owned replacement, never a merge
+or provider permission request. Omission uses committed registration arguments;
+an explicit array (including empty) replaces them. Re-linking without the option
+clears a previous local replacement. Validate the entire file's structural
+schema; parse selected stored arguments before honoring them and replacement
+arguments before link writes through the accepted runtime parser/strict policy.
+Unlink can remove a structurally valid record whose arguments/provider have
+become unusable, without executing or preparing that provider.
+Unknown/weakening flags fail2 before mutation or provider execution. Relative
+grants retain consumer-root cwd meaning. Link never infers a grant from the
+provider path; local asset denial and explicit narrow success are required.
+
+Select an applicable override before remote cache/lock/preflight requirements.
 Override applies only to an explicitly registered package command, must select
 the same package identity and admitted export, and validates the local source
 descriptor against code/assets before execution. Reuse accepted Arc01 source
 provider preparation with provider-owned config/imports/overlay/lock; do not
-compile consumer or grant provider requests. Local version need not duplicate
+compile consumer or grant provider requests. Keep the local provider's accepted
+environment/config policy; do not apply remote package no-config/DENO_DIR policy
+to this source branch. Local version need not duplicate
 the committed remote version; matching identity/export/descriptor+code is the
 contract. Broken/missing/incompatible override fails named2 without remote
 fallback. Selected source build failure preserves its real failure behavior.
 Unlink restores the exact committed pin/lock/cache behavior without mutation
 to them; no network surprise. A source edit changes the selected output/assets
-on next invocation. Static list/help stays unchanged and metadata-only.
+on next invocation. Unlink removes both local selection and runtime replacement;
+it may remove an exact orphaned stored command after its registration is removed.
+Static list/help stays unchanged and metadata-only, without local-state/Git probes.
+
+Before link/unlink mutation or honoring a selected override, reject a tracked
+local-state file in a detected Git worktree. Detect normal Git context with
+non-following ancestor .git metadata and explicit GIT_DIR/GIT_WORK_TREE/
+GIT_COMMON_DIR/GIT_INDEX_FILE settings (presence, without logging their values);
+any .git entry (including dangling symlink) or metadata error is detected/
+indeterminate, not absence. Such context requires successful native read-only
+Git worktree/tracked/ignore checks; unavailable/unreadable classification fails
+named2 without mutation or remote fallback. No custom index parser or tool
+installation. With no indicators, support ordinary non-Git projects without a
+Git process; maintain prepared root ignore policy, without claiming verified
+Git status. This is bounded to normal worktree layouts/explicit Git environment,
+not arbitrary externally configured worktree discovery.
+Unsafe/indeterminate Git verification is this local-state configuration error2;
+the accepted package-fetch/build spawn/wait status policies remain unchanged.
+Selected override use also requires effective ignoring. Unlink only needs safe
+untracked status, so it can remove an override after its ignore rule was lost;
+it does not recreate or require that rule as a prerequisite to safe removal.
+
+Link validates registration/arguments/provider metadata/existing state first,
+then tracked status before either file mutation. Atomically preserve/append an
+anchored /lykn.plugins.local.json rule in the consumer root .gitignore, preserving
+existing bytes and separating a missing final newline. Reject symlink/nonregular
+ignore files. Ensure the anchored rule is last (idempotently if already last),
+then verify effective ignoring in a detected worktree before atomically replacing
+override state. Preserve ignore policy on unlink. A failure after ignore update
+may leave only that safe rule; no two-file atomicity or reversal of user ignore
+policy is promised. Cooperative writer guards/input rechecks prevent Lykn writers
+from losing unrelated entries; no arbitrary-editor compare-and-swap claim.
 
 ## Evidence and external gates
 
