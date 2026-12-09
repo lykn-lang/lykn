@@ -272,12 +272,16 @@ the command tail as separate native arguments. The child runs in the project
 root and receives `LYKN` (the running CLI path) plus `LYKN_PLUGIN_CONTEXT`
 (version, command, project root, invocation directory and CLI path).
 
-Only executable providers are supported in this increment. Lykn does not
-build or fetch a provider and does not add runtime permission grants. A child
-process runs with the ordinary operating-system access of its user; configure
-any runtime flags explicitly in the provider's `args`. Core commands and their
-aliases keep ownership; duplicate or invalid registrations are reported by
-`lykn plugin list` and do not replace core commands.
+The version-1 catalogue also supports a `lykn-project` provider from a distinct
+local project. It names the provider project, exact workspace package and
+public export key; Lykn builds that provider with the actual host executable,
+then runs its exported program with provider config and consumer-root cwd.
+Explicit consumer `runtimeArgs` carry Deno grants. Provider config, lock and
+local import overlay remain provider-owned; a failed build cannot run stale
+output. Package installation and same-workspace shortcuts are not part of this
+local adapter. See [`docs/guides/15-lykn-cli.md`](docs/guides/15-lykn-cli.md)
+for the schema, export rules and config/permission behavior. Both provider kinds
+retain core command ownership and exact command tails.
 
 Build from source:
 

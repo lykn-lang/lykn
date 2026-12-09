@@ -718,13 +718,16 @@ child runs in the project root and receives `LYKN` and a JSON
 `LYKN_PLUGIN_CONTEXT` with the version, command, project root, original
 invocation directory and actual Lykn executable path.
 
-Only explicit executable providers are supported here. Catalogue help and
-listing do not start, build or fetch a provider. Core commands and aliases
-remain reserved; duplicate or invalid registrations are reported by
-`lykn plugin list`. Lykn adds no runtime permission grants. A configured
-runtime's flags must be listed explicitly in provider `args`, and a child
-process is not a sandbox. See `docs/guides/15-lykn-cli.md` for status and
-failure behavior.
+The catalogue also supports a `lykn-project` provider in a distinct local
+project. Its registration names an exact workspace package and public export
+key. Invocation builds the provider with the actual Lykn host, then runs the
+selected program with provider config and consumer-root cwd. `runtimeArgs` are
+explicit consumer-owned Deno flags; provider config, lock and local import
+overlay remain provider-owned. A failed build cannot fall back to stale output.
+Catalogue help/list stay metadata-only. Core commands and aliases remain
+reserved, invalid registrations are isolated, and neither provider kind gets
+implicit permissions. See `docs/guides/15-lykn-cli.md` for the schema, allowed
+flags, config ownership and failure behavior.
 
 ### Build from source
 
