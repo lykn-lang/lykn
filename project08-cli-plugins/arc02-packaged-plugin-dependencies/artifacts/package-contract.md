@@ -1,0 +1,198 @@
+# Arc02 packaged-provider contract v1
+
+2026-12-09, CDC. Binding engineering detail within the Operator-endorsed
+package direction; implementation acceptance remains in child/arc ledgers.
+Current source is codex/cli-plugins-packages at accepted Arc01dacb. This file
+owns shared choices; deeper private recipes are written near S02/S03 assignment.
+
+## Publisher descriptor and staged payload — S01 binding
+
+An ordinary runtime/tooling package declares optional `lykn.plugin`:
+
+```json
+{
+  "name": "@lykn/plugin-fixture",
+  "version": "0.1.0",
+  "exports": {".": "./mod.lykn", "./cli": "./cli.lykn"},
+  "lykn": {
+    "kind": "tooling",
+    "plugin": {
+      "version": 1,
+      "entrypoints": ["./cli"],
+      "assets": ["templates/greeting.txt"]
+    }
+  }
+}
+```
+
+`entrypoints` is a nonempty duplicate-free array of public export KEYS, `.` or
+clean `./...` keys. `assets` is a duplicate-free array of explicit package-root
+relative regular files; an empty array is valid. Reject unknown descriptor
+fields/versions, absent/nonstring keys, missing export targets/assets, absolute
+or escaping/dot/backslash/control-character paths and symlink escapes. No
+globs, directory sweeps, permission/build-hook fields or executable metadata.
+Macro-module packages cannot advertise runtime plugins. One source of truth:
+version and package identity derive from package config; consumer registration
+will not repeat a version.
+
+Build copies declared assets into the package's build root so normal local
+source development works. Dist copies compiled live .js graph plus assets,
+preserves lykn metadata and public export keys, and normalizes .lykn/.lyk
+export targets to their actual .js outputs. Existing staged .js export templates
+remain valid. Deleted source/build leftovers cannot satisfy a declared live
+export or leak stale executable payload. Unselected library exports remain
+ordinary package exports; they do not become commands.
+
+Dist generates reserved `lykn-plugin.json` in the staged package (never
+handwritten in target). For the example, its exact shape is:
+
+```json
+{
+  "version": 1,
+  "package": "@lykn/plugin-fixture",
+  "packageVersion": "0.1.0",
+  "entrypoints": {"./cli": "./cli.js"},
+  "assets": ["templates/greeting.txt"]
+}
+```
+
+The identity/version/map derive from current package config/normalized exports.
+Reserve that filename against asset/output collision. Preserve static source
+`lykn.plugin` in staged deno.json too. Descriptor is a regular published JSON
+file discoverable through the JSR manifest; it need not be a JS export or be
+evaluated. Author/publisher lock and compiler macros are not shipped execution
+inputs for the consumer. Runtime/tooling staging emits compiled .js, not .lykn.
+
+Workspace identity comes from actual package name/version/exports, not alias
+text or `@lykn/` concatenation. Generate JSR-resolvable import metadata from
+raw provider project/package imports (package entries win) and actual workspace
+identities. Normalize workspace .lykn targets to staged JS; public export key
+can differ from filename. Reject actual cross-package private/unpublishable
+edges, preserve external jsr:/npm: mappings, and never stage local dev overlays
+or source/build filesystem paths as published dependency targets. Existing
+@lykn packages and npm core behavior remain regression controls; npm plugin
+exports/assets parity remains explicitly deferred, not implied by a package.json.
+
+Staging errors are named/path-scoped Result errors. No new promise of atomic
+whole-workspace dist rollback: a failed dist is a failed operation and must
+not be reported as publishable success. Validate metadata before using it,
+only write a package completion stamp after its payload succeeds, and propagate
+failures through the existing CLI. S02's consumer lock transaction is stronger.
+
+## Consumer registration and static catalogue — S02 binding
+
+```json
+{
+  "imports": {"@lykn/plugin-fixture": "jsr:@lykn/plugin-fixture@0.1.0"},
+  "lykn": {"plugins": {"version": 1, "commands": [{
+    "name": "fixture-tool", "summary": "Run the package fixture",
+    "provider": {"kind": "package", "dependency": "@lykn/plugin-fixture",
+      "entrypoint": "./cli", "runtimeArgs": []}
+  }]}}
+}
+```
+
+`dependency` selects a committed project.json imports KEY whose value is one
+exact root jsr:@scope/package@semver pin, not a range/path/URL or second version.
+The selected public key must be admitted by the published static descriptor
+and version exports, with a compiled .js target. Package name may differ from
+the consumer alias. No npm package adapter parity in v1; reject that provider
+selection clearly while existing npm dependency/core commands stay usable.
+
+Discover/list/root-help read only committed consumer registrations/pins, never
+provider files, override state, lock/cache, registry, executable code or builds.
+Preserve Arc01 actual core census/escape/duplicate/error isolation. Provider
+summary/name stay consumer metadata, so downstream dependencies never activate
+commands and no descriptor code executes to build a catalogue.
+
+## Preparation, ownership and transaction — S02 binding
+
+Public `lykn plugin prepare [NAME...] [--frozen] [--offline]` prepares selected
+package commands (no names means all valid package registrations). Online
+preparation is the explicit acquisition/update point; invocation never silently
+downloads or updates a committed lock. `--offline` implies frozen resolution
+and no network; both require existing matching pins/lock and sufficient cache.
+`--frozen` may acquire missing bytes online only for the exact locked graph/
+integrities, without changing committed bytes. Missing/stale state yields a
+named error2 with a prepare hint, not an unpinned fallback.
+
+One committed consumer file `lykn.plugins.lock.json` contains version1,
+package-alias records (exact specifier and JSR version-metadata integrity), and
+the Deno graph lock as JSON. It covers the selected CLI graph, not merely `.`.
+Do not mutate consumer deno.lock/project.json, provider source/config/lock or
+publisher locks during tool preparation. Source library imports are not an
+execution authority or automatic registration mechanism.
+
+Recommended native mechanism: existing Deno entrypoint installation/cache
+facilities with explicit generated lock/no-config/no-save and no local npm
+install directory, plus a trusted Lykn-authored helper for public JSR fetching/
+hashing/materialization. Native help confirms `deno install --entrypoint`
+supports `--cached-only`; `deno cache` does not expose that flag. Do not invent
+flags or inspect private Deno cache directory layouts. Native Deno lock owns
+transitive resolution; no authored JS/eval helper or new semver resolver.
+The helper's precise native compilation/invocation recipe is resolved before
+S02 handoff, not left to CC to redesign after editing.
+
+Stage preparation in owned ignored `target/lykn/plugins/` directories. Derive
+stable cache identity from exact package+version+manifest digest. Verify the
+raw `<version>_meta.json` SHA256 against the Deno lock's JSR integrity, then
+each fetched package file against the manifest checksum/size before exposing
+it. Public JSR protocol serves version metadata, normalized exports and file
+manifests; no package-management API/credentials or provider code evaluation.
+The existing pinned @std/assert1.0.19 raw metadata hashes exactly to the
+eaada96e… integrity recorded in the source deno.lock (native control verified).
+
+Materialize package files with preserved relative structure into the owned
+prepared package root; do not run remote URLs then pretend import.meta.url is
+a filesystem path. This makes declared own-package assets work with ordinary
+`new URL(relative, import:meta:url)` and explicit consumer read grants. The
+native Deno graph caches dependencies using their actual published specifiers.
+No arbitrary transitive-package data-file virtualization promise is added.
+
+Only after all descriptor/code/assets/selected graph/lock checks succeed,
+atomically replace the single committed lock and expose the completed cache
+generation. Recheck relevant input pins and prior lock before replacement;
+conflicting concurrent modification fails without overwriting it. On failure,
+previous committed lock and previously complete generation remain usable;
+partial staging is never selected. Reuse/verify cached bytes for offline/frozen
+preparation; absent/corrupt bytes fail closed, not fetch or stale fallback.
+
+Invocation validates selected alias/pin/export/descriptor and prepared integrity,
+extracts the consumer-owned Deno lock into ignored runtime inputs, then runs
+compiled local JS with frozen/cached-only resolution and an explicit host-owned
+config that cannot activate publisher permission sets/tasks/workspace overlays.
+Runtime args remain consumer-owned Arc01-normalized flags, exact native argv,
+consumer cwd/original cwd, actual current_exe LYKN, five-field v1 context,
+inherited I/O/environment and numeric exit behavior. No implicit asset read,
+env/net/-A grant or publisher macro/source recompilation. Spawn/wait/nonnumeric
+remain named1; configuration/preparation errors2; numeric child status preserved.
+
+## Reversible local override — S03 binding
+
+Public `lykn plugin link NAME PROVIDER_PROJECT` and `lykn plugin unlink NAME`
+own gitignored `lykn.plugins.local.json`, a version1 command-name→project-path
+map. Store explicit paths rebased to consumer root; preserve unrelated entries,
+atomically update, and reject malformed existing state rather than discard it.
+Existing core `lykn link`/project.local.json remains separate and usable.
+
+Override applies only to an explicitly registered package command, must select
+the same package identity and admitted export, and validates the local source
+descriptor against code/assets before execution. Reuse accepted Arc01 source
+provider preparation with provider-owned config/imports/overlay/lock; do not
+compile consumer or grant provider requests. Local version need not duplicate
+the committed remote version; matching identity/export/descriptor+code is the
+contract. Broken/missing/incompatible override fails named2 without remote
+fallback. Selected source build failure preserves its real failure behavior.
+Unlink restores the exact committed pin/lock/cache behavior without mutation
+to them; no network surprise. A source edit changes the selected output/assets
+on next invocation. Static list/help stays unchanged and metadata-only.
+
+## Evidence and external gates
+
+JSR official [registry API](https://jsr.io/docs/api) defines raw immutable
+version metadata/checksummed files. [Publishing](https://jsr.io/docs/publishing-packages)
+normalizes dependency specifiers and supports local browser/device approval.
+These primary references support protocol/design, not actual package rights
+or successful publication. Actual public package+consumer and exact-candidate
+Linux witnesses remain mandatory and separately authorized. Staged/loopback
+protocol tests are useful negative controls, not renamed registry evidence.

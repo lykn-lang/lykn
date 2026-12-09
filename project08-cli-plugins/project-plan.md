@@ -251,7 +251,7 @@ candidate is specified separately in the contract.
 | Arc | Delivered capability | Inputs and boundary | Planning state |
 |---|---|---|---|
 | [Arc01 — local plugins](arc01-local-plugins/arc-plan.md) | Explicit registration, static catalogue, executable and Lykn-project providers, local lifecycle and public guidance | Existing 0.6.x facilities; no consumer build dependency for independent tools | Closed2026-12-09:27/27child and7/7arc done atdacb3a79, fresh review/macOS/PTys/actual Ubuntu48240604239 full gate/final diff |
-| `arc02-packaged-plugin-dependencies` | Pinned consumer tool dependencies, metadata/exports/assets, graph/lock preparation and reversible local overrides | Accepted local contract; bounded staging issues; actual registry-consumer witness | Roadmap only |
+| [Arc02 — packaged plugin dependencies](arc02-packaged-plugin-dependencies/arc-plan.md) | Pinned consumer tool dependencies, metadata/exports/assets, graph/lock preparation and reversible local overrides | Accepted Arc01 dacb; concrete package contract, held actual registry/publication/Linux gates | Active Autonomous Mode: three slices planned; S01 publishable-provider open set issued, all rows open |
 | `arc03-plugin-create-reference` | Bundled Lykn scaffolder/reference, ordinary generated plugin and separate consumer, bounded child invocation test | Accepted local/package contracts; resolve bootstrap and template distribution before assignment | Roadmap only |
 | `arc04-bitwig-plugin-adoption` | A useful Bitwig tool consumes the public extension contract | Accepted host contract plus an agreed Bitwig operation and available owning-project substrate | Roadmap only; no invented host readiness |
 | `arc05-book-tooling-plugins` | Tooling chapter teaches the capability through the reference and third-party authoring | Accepted API and Arc03 reference; Arc04 evidence only for actual Bitwig claims; coordinate existing book owner | Roadmap only |
@@ -352,6 +352,12 @@ implementer has been dispatched and no source files changed. Implementation,
 independent review, composition and human acceptance remain future work.
 
 ## Version history
+
+- **v1.11 — 2026-12-09:** Operator opens whole Arc02 Autonomous Mode from
+  accepted Arc01 dacb on dedicated package task branch. Resolve descriptor/
+  pin/lock/offline/override direction, three-slice arc and first publishable-
+  provider assignment. Exact selected fixture is local preparation only;
+  public upload/platform effects remain separately gated. No Arc03.
 
 - **v1.10 — 2026-12-09:** Close Arc01 with all 27 child and seven arc rows,
   actual macOS/fresh assembly/Ubuntu full gate and final tracked diff. Only

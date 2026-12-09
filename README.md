@@ -9,7 +9,7 @@ Planning authority lives on branch `planning` in `.worktrees/planning`. Source d
 - [project05-hardware](project05-hardware/project-plan.md)
 - [project06-planning-reorg](project06-planning-reorg/project-plan.md)
 - [project07-core-library-research](project07-core-library-research/project-plan.md): JSON, YAML, Deno, and Lykn authoring research; Expedited Mode.
-- [project08-cli-plugins](project08-cli-plugins/project-plan.md): Arc01 local plugins independently closed at dacb3a79 with 27 child/seven arc rows, macOS/Ubuntu gates and public examples; project remains active, packaged/reference/Bitwig/book arcs unstarted.
+- [project08-cli-plugins](project08-cli-plugins/project-plan.md): Arc01 local plugins accepted at dacb3a79; Arc02 packaged dependencies active in Autonomous Mode with publisher first slice; later reference/Bitwig/book arcs unstarted.
 - [project08-maintenance](project08-maintenance/project-plan.md): ongoing small/cross-project maintenance; finite issue slices, dependency lifecycle and source-map arcs. [Nine-issue ownership map](project08-maintenance/project-plan.md#issue-ownership-and-roadmap).
 - [project09-htmx-port](project09-htmx-port/project-plan.md) — Full Lykn port of htmx core and the SSE extension.
 

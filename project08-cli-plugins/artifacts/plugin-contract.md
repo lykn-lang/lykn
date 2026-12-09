@@ -1,5 +1,13 @@
 # CLI plugin contract — planning candidate v1
 
+Current Arc02 detail2026-12-09: Arc01 is independently accepted at dacb3a79.
+Whole Arc02 is now authorized on dedicated codex/cli-plugins-packages at that
+accepted input. Its [shared package contract](../arc02-packaged-plugin-dependencies/artifacts/package-contract.md)
+owns the concrete publisher/consumer/lock/override choices; S01 implements only
+its publisher section. Original Arc01 candidate/history below remains intact;
+current implementation home follows the governing project/arc, not the older
+Arc01-only home described historically here. No publication authority implied.
+
 2026-12-08. CDC: Sofie/Codex. Status: assignment contract adopted by Duncan's
 explicit whole-Arc01 Autonomous Mode implementation request; no implemented
 behavior or independent acceptance is implied. The prior proposed status is

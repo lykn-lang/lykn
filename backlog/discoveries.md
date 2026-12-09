@@ -1585,6 +1585,14 @@ All source corrections remain open.
 
 ## D-2612-TPKG — generic third-party tool packaging needs an explicit contract
 
+2026-12-09: [Arc02](../project08-cli-plugins/arc02-packaged-plugin-dependencies/arc-plan.md)
+now owns the selected JSR provider subset under explicit whole-arc authority;
+its [concrete package contract](../project08-cli-plugins/arc02-packaged-plugin-dependencies/artifacts/package-contract.md)
+resolves descriptor/assets/exports and consumer graph/override ownership before
+assignment. Source dacb retains the observed gaps until implemented/reviewed.
+This is not closure of the generic publishing finding: npm plugin export/
+asset parity and broader cross-project distribution remain held for design.
+
 - **What:** Project08's author/consumer walkthrough found current staging
   assumptions that cannot simply be inherited as a generic third-party tool
   distribution contract: recognized workspace imports rewrite to `@lykn/`,

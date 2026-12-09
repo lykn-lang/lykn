@@ -1,0 +1,111 @@
+---
+arc: arc02-packaged-plugin-dependencies
+status: active
+version: "1.0"
+source-branch: codex/cli-plugins-packages
+depends-on: [arc01-local-plugins]
+---
+
+# Arc02 — packaged plugin dependencies
+
+An independently authored compiled JSR package can supply an explicitly
+registered command. A separate consumer owns the exact dependency pin,
+preparation/lock and runtime grants, can execute offline from verified prepared
+bytes, and can reversibly select a local source provider without changing the
+committed remote dependency. Provider assets work relative to local module URLs.
+
+## Authority and source
+
+2026-12-09 Operator: “Excellent! Let's plan Arc02 down to its first slice,
+then work through the whole arc in Autonomous Mode with the same CDC/CC
+models :-D”. Whole-arc planning/execution/corrections/reviews/local commits/
+composition/closure/CDC retrospectives are authorized. CDC/reviewer requested
+OpenAI gpt-6.1-sol/high; CC requested gpt-6-luna/high; no substitution.
+CDC `/root/cdc_arc01` owns planning and independent slice judgment; existing
+CC `/root/cdc_arc01/cc_arc01` owns source during assignments. Existing separate
+fresh reviewer checks final assembly and actual external evidence. Two
+contributors, cdc-verification.md; direct handoffs within Autonomous Mode.
+
+Accepted input is Arc01 **dacb3a7968c367995a6ed15f0cfff75694019cb8**. Dedicated
+`codex/cli-plugins-packages` was created directly there in the exclusively
+reassigned `.worktrees/0.6.x` checkout. Arc01 branch remains dacb and release/
+0.6.x remains82f1b65b92529979afd6c624183912ca31453927. Planning `.worktrees/
+planning` remains separate; intake0127eeff, authority99a4f2fa. No source merge,
+rebase/cherry-pick, propagation, Arc03 or whole-project completion.
+
+No Arc02 push, CI, package creation/publication, release, PR, merge or VM is
+authorized. Arc01's two unused attempts do not transfer. Actual registry and
+Linux witnesses remain required, with concrete reviewed external packets before
+action. A loopback/staged fixture does not substitute for public JSR delivery.
+
+## Roadmap and useful increments
+
+| Slice | Delivery | Prerequisite / endpoint |
+| --- | --- | --- |
+| [S01 — publishable provider package](slice01-publishable-provider/slice-plan.md) | Static versioned descriptor, actual compiled exports, declared assets and generic JSR identity/import metadata survive build/dist; real author example and dry-run | Accepted Arc01 dacb; authoring/staging accepted locally, no publication implied |
+| S02 — pinned package command | Explicit package adapter and prepare command, one consumer tool-lock transaction, verified package materialization, frozen/offline invocation of the actual exported CLI graph | Accepted S01; actual JSR package creation/publication separately approved after exact payload review; real separate registry consumer required for final S02 acceptance |
+| S03 — reversible local override and composition | Public plugin link/unlink select matching local descriptor/code with source preparation, no broken-override remote fallback; restore committed package behavior and finish platform/docs/arc composition | Accepted S02; actual macOS/authorized Ubuntu candidate and fresh final verdict; no generic scaffolder/Bitwig/book implementation |
+
+Plan S02/S03 deeply near assignment against their actual accepted inputs. The
+[package contract](artifacts/package-contract.md) resolves consequential shared
+schema/ownership/failure choices before dependent slices; it does not claim
+unimplemented commands. Normal slices include their own docs/regression gates.
+
+## Definition of done / composition
+
+The [seven-row arc ledger](ledger.md) verifies all three child increments,
+real registry consumption, one resolution owner, asset integrity, offline/
+frozen/transaction controls, overrides/restoration, preserved Arc01 contracts,
+platform/guidance and independent final composition. Every child row and CDC
+retrospective must finish; no acceptance from doer attestation alone.
+
+JSR is the selected first route. Existing npm/core behavior stays usable;
+npm plugin export/assets parity is a separate deferred decision. D-2612-TPKG
+is repaired only to the extent needed for this JSR delivery; remaining generic
+npm claims retain a real owner/re-entry. No global PATH discovery, build hooks,
+native ABI, rich SDK, resolver/compiler task-branch feature or new supervisor.
+
+## Verification and existing prerequisites
+
+Each implementation slice: meaningful native Rust/API/process checks plus
+unchanged canonical make check, which includes JS/Lykn/docs. Capture the original
+first full run under owned ignored target paths; no duplicate gate for logs.
+Commit new linked source examples before the committed-HEAD citation check.
+Use narrow network access for existing isolated pinned astring acquisition.
+For a concrete later Ubuntu job, prime the frozen @std/assert type graph and
+scope NO_COLOR=1 to canonical make check, preserving the known M6 prerequisites.
+D-2612-M6CI remains ordinary-CI maintenance, not an Arc02 source repair.
+
+Retain all failures/warnings/unrun populations. In inherited full suites, docs
+exclude15blocks and the optional external Mycelium guard can return without
+its body; do not claim those populations ran. No Windows/Deno2.3 or full
+Mycelium integration claim. Real JSR/publication and Linux evidence are held
+until their actual approvals/results, never silently replaced with local green.
+
+All authored helpers/probes/JSON/orchestration logic must be Lykn. Native Rust
+product/integration harness stays Rust; process programs are .lykn. No Python
+execution or handwritten JS/Node/Ruby/shell helper logic. Direct native CLI and
+simple lifecycle only; generated files in owned ignored target paths. No HOME
+repurposing, hidden permissions, -A, force/skip/noverify or raw publish bypass.
+
+## External identity selection — local preparation only
+
+Root offered: “Which JSR identity should we prepare for Arc02’s registry
+witness? The proposed new fixture is `@lykn/plugin-fixture@0.1.0`, using
+Apache-2.0. This selects an identity for local preparation only; package
+creation/publication will need separate approval after payload review.”
+Operator explicitly submitted: “Use the proposed fixture identity”.
+
+Use that exact name/version/license for the locally prepared fixture. Existing
+public @lykn/lang metadata currently reports latest0.5.2, confirming an existing
+namespace/artifact, not publish rights or a suitable plugin descriptor. No
+namespace/package creation or credentials are inferred. Prepare exact source,
+dist file list/hashes/license, dry-run result, identity availability and
+irreversible upload/auth effects for separate final approval. Any changed
+identity/version returns through the actual decision route.
+
+## Version history
+
+- v1.0 —2026-12-09: whole-arc authority, accepted dacb source, three useful
+  increments, concrete shared contract, first-slice open set and held external
+  registry/platform gates. All rows initially open.
