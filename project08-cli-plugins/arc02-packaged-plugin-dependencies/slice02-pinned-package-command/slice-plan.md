@@ -10,6 +10,8 @@ candidate60716647 plus visibility repaire8e3ab07. The originally
 issued noncanonical cc-iteration01.md remains unchanged; canonical copy is
 byte-identical. All rows remain open; original release/Clippy failures and the
 subsequent passing d4 gate are retained with their actual identities.
+Current assignment includes the [explicit tooling-policy addendum](cc-prompt-iteration02-followup01.md);
+CC acknowledgment is required, with no source-scope or iteration-count reset.
 The same correction includes [written followup01](cc-prompt-iteration01-followup01.md)
 for the independently reproduced package-files-root symlink gap; no prompt
 rewrite or correction-count reset.

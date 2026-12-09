@@ -8,6 +8,9 @@ Current correction2/5: [iteration02](cc-prompt-iteration02.md) returns clean
 d4ff1576 despite its passing canonical gate for late worker joins/input errors,
 validation-before-generation publication and truthful diagnostic docs. Fresh
 bounded source review confirms the defects; all acceptance rows remain open.
+[Explicit tooling-policy addendum](cc-prompt-iteration02-followup01.md) repairs
+the prompt restatement omission without rewriting issued bytes or resetting
+count2/5. AGENTS governed throughout; no Python use is alleged or authorized.
 
 Prior correction1/5: [iteration01](cc-prompt-iteration01.md) returns the first candidate
 60716647 plus visibility repaire8e3ab07 for native launch, fresh-alias transaction,
