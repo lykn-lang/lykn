@@ -29,6 +29,14 @@ downloads. Prepare all reviewable local work first. Root routes the actual
 approval; auth/device confirmation may require Operator action. No publication,
 package creation or additional remote operation follows merely from this plan.
 
+Root independently rechecked the primary [JSR publishing guide](https://jsr.io/docs/publishing-packages)
+and [Deno publish reference](https://docs.deno.com/runtime/reference/cli/publish/):
+first publication requires creating the package in the registry, via
+jsr.io/new, before the normal local publish command. Local authentication opens
+browser approval for the specific package. For the currently absent selected
+fixture, the final effects packet must explicitly include that package creation
+and browser authorization; no such interaction has been performed here.
+
 After recorded authority and successful publication, retain actual publisher
 output/public URL, raw public version metadata and headers. Compare actual
 manifest/exports/descriptor/assets through the delivered native validator;
