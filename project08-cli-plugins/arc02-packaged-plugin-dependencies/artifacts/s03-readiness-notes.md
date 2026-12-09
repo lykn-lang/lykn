@@ -98,3 +98,10 @@ non-Git classifier with these limits. It specifically required strict schema/
 read-time validation and local config/overlay/lock/environment routing, not
 remote package policy. This is preflight, not S02/S03 or platform acceptance.
 Final binding text and accepted S02 integration still need readiness review.
+
+Final text reconciliation: the same fresh reviewer read both committed texts
+at 0d89f675ed905db349ccd5e8a401a1dca047cda9 and found no remaining concrete
+design contradiction. It confirmed the operation-specific non-Git support and
+unlink-versus-selected-use qualifications. No edits/tests/network/WIP reads.
+This completes the bounded public-design check; accepted S02 integration,
+actual S03 oracles and source assignment remain pending.
