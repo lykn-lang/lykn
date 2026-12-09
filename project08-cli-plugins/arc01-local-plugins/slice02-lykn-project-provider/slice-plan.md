@@ -1,10 +1,12 @@
 # Slice02 — invoke an independently owned local Lykn project
 
-Status: CC proposed-done return, 2026-12-08; CDC review and acceptance pending.
+Status: first correction issued after failed CDC review, 2026-12-08.
 S01 is independently accepted.
 Parent: [Arc01](../arc-plan.md). Acceptance: [ledger](ledger.md).
-Current assignment: [cc-prompt.md](cc-prompt.md), initial S02 implementation.
-The earlier unissued draft has been amended before first dispatch.
+Current assignment: [cc-prompt-iteration01.md](cc-prompt-iteration01.md).
+Current source baseline37c472b2 is the message-only amendment of returned
+fddcc20f with identical product tree. Initial implementation base3d3a9feb remains
+historical below. All nine rows remain open; see cdc-verification.md.
 
 ## Outcome, source and authority
 
@@ -231,4 +233,12 @@ Arc02. No source prototype or S02 success is claimed by this readiness record.
 
 | Date | Assignment | Predecessor | Reason | State |
 |---|---|---|---|---|
-| 2026-12-08 | cc-prompt.md | none | Add owning local Lykn-project preparation/runtime adapter after accepted S01 | Issued; initial implementation, corrections0/5 |
+| 2026-12-08 | cc-prompt.md | none | Add owning local Lykn-project preparation/runtime adapter after accepted S01 | Returned fddcc20f/planning9c199b6b; metadata amended37c472b2/f8298fba; CDC review failed F01–F03 |
+| 2026-12-08 | cc-prompt-iteration01.md | cc-prompt.md | Static public-key validation, failed-fixture preservation and discriminating controls | Issued; first correction of five; CC owns source/allowed slice evidence until handback |
+
+Correction readiness: CDC inspected actual source/tests/docs and independently
+reproduced207/7/4/16/1 plus full canonical gate. The malformed-key catalogue
+failure was directly reproduced; the TempDir and path-test issues are grounded
+in actual code. The prescribed fixes enforce existing schema/evidence rules,
+with no scope/architecture change. Original→amended tree identities and gate
+applicability are preserved in the review; source product code remains CC-owned.

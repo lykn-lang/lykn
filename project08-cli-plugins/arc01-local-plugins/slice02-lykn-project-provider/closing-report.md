@@ -59,3 +59,12 @@ CC returns both the source/index and allowed S02 planning mutation ownership to
 CDC for independent review. No source merge, push, publication, release, or
 later slice was performed. CDC owns acceptance and any preserved correction
 iteration.
+
+## CDC initial review — 2026-12-08, not accepted
+
+[CDC verification](cdc-verification.md) independently reproduces the reported
+functional gates but records F01–F03 before acceptance. Source/planning messages
+were corrected with equal trees: fddcc20f→37c472b2 and9c199b6b→f8298fba; original
+reported IDs above remain historical. No product content changed in that
+metadata operation. The next preserved assignment is cc-prompt-iteration01.md,
+first correction of five. This addendum does not alter CC's original attestation.

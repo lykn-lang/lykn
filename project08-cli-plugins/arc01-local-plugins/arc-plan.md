@@ -1,7 +1,7 @@
 ---
 arc: arc01-local-plugins
 status: active
-version: "1.3"
+version: "1.4"
 source-branch: codex/cli-plugins-local
 ---
 
@@ -45,7 +45,7 @@ Planning home is the existing `planning` worktree, no source/planning merge.
 | Slice | Useful increment | Actual inputs | State |
 |---|---|---|---|
 | [slice01-executable-command](slice01-executable-command/slice-plan.md) | Explicit executable command registration, static catalogue help/list, exact argv/context and numeric exit behavior through the public CLI | Current Clap/process/config facilities at release82; local Deno for Lykn-authored process probes | Accepted at3d3a9feb; nine rows reproduced, retrospective complete |
-| [slice02-lykn-project-provider](slice02-lykn-project-provider/slice-plan.md) | A separate local Lykn tool project is prepared with its own config and invoked in a consumer without building that consumer; explicit runtime permission/config behavior | Accepted Slice01 at3d3a9feb and existing native build/run APIs; exact project/package/export/runtime schema in its plan | Issued; initial implementation |
+| [slice02-lykn-project-provider](slice02-lykn-project-provider/slice-plan.md) | A separate local Lykn tool project is prepared with its own config and invoked in a consumer without building that consumer; explicit runtime permission/config behavior | Accepted Slice01 at3d3a9feb and existing native build/run APIs; exact project/package/export/runtime schema in its plan | Initial functional gates reproduced; correction1/5 active; not accepted |
 | `slice03-local-lifecycle-and-composition` | Complete local development/interrupt/output behavior, independent provider/consumer examples and documented supported platform behavior compose into the arc capability | Accepted first two slices; actual lifecycle cases and platform substrate selected before its assignment | Roadmap only |
 
 Each slice includes its relevant tests, public docs and source integration. Do
@@ -166,6 +166,11 @@ witnesses do not discharge them. No new hypothetical Windows runtime claim is
 introduced; preserve platform-neutral code/tests and properly gate Unix tests.
 
 ## Version history
+
+- **v1.4 — 2026-12-08:** S02 initial review reproduced functional gates and
+  issued correction1 for static malformed-key validation, fixture preservation
+  and missing controls. Source/planning message-only corrections retain equal
+  trees. No structural scope change; S03 remains unstarted.
 
 - **v1.3 — 2026-12-08:** Recorded the Operator's local-Linux workflow question,
   bounded source/history findings, actual hosted Ubuntu route and unavailable

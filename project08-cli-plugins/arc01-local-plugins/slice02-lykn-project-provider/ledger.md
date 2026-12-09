@@ -1,5 +1,10 @@
 # Slice02 ledger — local Lykn project provider
 
+Current CDC review: [not accepted](cdc-verification.md), F01–F03. Initial
+functional gates independently passed, but static-key validation, fixture
+preservation and required controls remain open for iteration01. All nine rows
+remain traceable below; doer evidence retains its original strength/revision.
+
 Issued; all nine rows open. Plan: [slice-plan.md](slice-plan.md). Source is
 accepted S01 at3d3a9feb on the dedicated task branch. Doer evidence is
 attested; CDC independent reproduction is required for done.
