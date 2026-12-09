@@ -1,7 +1,7 @@
 ---
 arc: arc01-local-plugins
 status: active
-version: "1.6"
+version: "1.7"
 source-branch: codex/cli-plugins-local
 ---
 
@@ -46,7 +46,7 @@ Planning home is the existing `planning` worktree, no source/planning merge.
 |---|---|---|---|
 | [slice01-executable-command](slice01-executable-command/slice-plan.md) | Explicit executable command registration, static catalogue help/list, exact argv/context and numeric exit behavior through the public CLI | Current Clap/process/config facilities at release82; local Deno for Lykn-authored process probes | Accepted at3d3a9feb; nine rows reproduced, retrospective complete |
 | [slice02-lykn-project-provider](slice02-lykn-project-provider/slice-plan.md) | A separate local Lykn tool project is prepared with its own config and invoked in a consumer without building that consumer; explicit runtime permission/config behavior | Accepted Slice01 at3d3a9feb and existing native build/run APIs; exact project/package/export/runtime schema in its plan | Accepted atc8251a68 after one correction; nine rows reproduced and retrospective complete |
-| [slice03-local-lifecycle-and-composition](slice03-local-lifecycle-and-composition/slice-plan.md) | Complete local development/interrupt/output behavior, independent provider/consumer examples and documented supported platform behavior compose into the arc capability | Accepted S02 atc8251a68; concrete live-I/O/process-group/selected-child controls and paired example; actual platform route retained | Issued; Linux witness remains open pending separately authorized route |
+| [slice03-local-lifecycle-and-composition](slice03-local-lifecycle-and-composition/slice-plan.md) | Complete local development/interrupt/output behavior, independent provider/consumer examples and documented supported platform behavior compose into the arc capability | Accepted S02 atc8251a68; concrete live-I/O/process-group/selected-child controls and paired example; actual platform route retained | Local candidate dacb3a79 independently gated and both PTY witnesses pass; Linux/fresh arc review and closure remain open |
 
 Each slice includes its relevant tests, public docs and source integration. Do
 not turn the remaining entries into generic research-only assignments or write
@@ -165,7 +165,22 @@ Linux evidence and independent arc composition remain open; host-only macOS
 witnesses do not discharge them. No new hypothetical Windows runtime claim is
 introduced; preserve platform-neutral code/tests and properly gate Unix tests.
 
+Current stable-candidate preparation follows that earlier record: S03 at
+dacb3a79 has independently passed the canonical gate and both actual macOS PTY
+witnesses. [Ubuntu proposal](artifacts/ubuntu-witness-proposal.md) and
+[exact workflow configuration](artifacts/arc01-linux-witness.yml) are now
+reviewable planning artifacts, with a [fresh review packet](artifacts/fresh-review-prompt.md).
+No source validation branch/workflow or remote action exists yet. Fresh
+composition/workflow readiness review precedes concrete local preparation and
+Operator approval. Verified live github remote is lykn-lang/lykn, distinct from
+historical Makefile remotes. Linux and arc acceptance remain open.
+
 ## Version history
+
+- **v1.7 — 2026-12-08:** Recorded stable local S03 candidate dacb3a79 after
+  independent207/5/8/4/16/1/full/citations and both actual PTY witnesses.
+  Prepared exact Ubuntu workflow/effects and fresh no-edit composition review;
+  no remote action, Linux waiver or arc closure.
 
 - **v1.6 — 2026-12-08:** S02 accepted after correction01 with nine independently
   reproduced rows and completed retrospective; issued S03 on c8251a68. Current

@@ -1,7 +1,7 @@
 ---
 project: project08-cli-plugins
 status: active
-version: "1.3"
+version: "1.4"
 planned-release: null
 implementation-source: release/0.6.x
 depends-on: []
@@ -63,8 +63,10 @@ A fresh approved context checks arc composition. Required make check, focused
 tests, committed-HEAD citations, all ledger rows and existing Operator gates
 remain binding. Existing research is not renewed. S01 is independently accepted
 at3d3a9feb and S02 atc8251a68, each with nine done rows, one correction and a
-completed retrospective. Next action is the issued S03 lifecycle/composition
-assignment. Its Linux witness and fresh arc review remain open; later arcs
+completed retrospective. S03 local candidate dacb3a79 now passes independent
+focused/full/citation gates and both actual macOS PTY witnesses. Next action
+is fresh arc/workflow readiness review, concrete Ubuntu preparation and separate
+Operator approval. Its Linux witness and fresh arc acceptance remain open; later arcs
 remain unstarted. Prior planning-only narratives below are historical.
 
 Duncan requested research into CLI extensibility on 2026-12-08, naming rebar3
@@ -175,7 +177,7 @@ candidate is specified separately in the contract.
 
 | Arc | Delivered capability | Inputs and boundary | Planning state |
 |---|---|---|---|
-| [Arc01 — local plugins](arc01-local-plugins/arc-plan.md) | Explicit registration, static catalogue, executable and Lykn-project providers, local lifecycle and public guidance | Existing 0.6.x facilities; no consumer build dependency for independent tools | Active: S01/S02 accepted; S03 issued, Linux witness/fresh arc review pending |
+| [Arc01 — local plugins](arc01-local-plugins/arc-plan.md) | Explicit registration, static catalogue, executable and Lykn-project providers, local lifecycle and public guidance | Existing 0.6.x facilities; no consumer build dependency for independent tools | Active: S01/S02 accepted; S03 locally verified atdacb3a79, Linux/fresh arc closure pending |
 | `arc02-packaged-plugin-dependencies` | Pinned consumer tool dependencies, metadata/exports/assets, graph/lock preparation and reversible local overrides | Accepted local contract; bounded staging issues; actual registry-consumer witness | Roadmap only |
 | `arc03-plugin-create-reference` | Bundled Lykn scaffolder/reference, ordinary generated plugin and separate consumer, bounded child invocation test | Accepted local/package contracts; resolve bootstrap and template distribution before assignment | Roadmap only |
 | `arc04-bitwig-plugin-adoption` | A useful Bitwig tool consumes the public extension contract | Accepted host contract plus an agreed Bitwig operation and available owning-project substrate | Roadmap only; no invented host readiness |
@@ -277,6 +279,11 @@ implementer has been dispatched and no source files changed. Implementation,
 independent review, composition and human acceptance remain future work.
 
 ## Version history
+
+- **v1.4 — 2026-12-08:** S03 final local candidate dacb3a79 independently
+  passes focused/full/citations and both PTY witnesses; Ubuntu proposal and
+  fresh composition/workflow review are prepared. Linux/arc closure stay open;
+  no remote authority or later arc is inferred.
 
 - **v1.3 — 2026-12-08:** S02 independently accepted atc8251a68 after one
   correction, with nine done rows and retrospective; S03 issued from that exact

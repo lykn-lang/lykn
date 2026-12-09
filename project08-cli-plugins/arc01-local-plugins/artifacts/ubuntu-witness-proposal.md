@@ -1,0 +1,68 @@
+# Ubuntu witness proposal — no remote authority yet
+
+2026-12-08. Exact local product candidate:
+dacb3a7968c367995a6ed15f0cfff75694019cb8, independently reviewed/gated on
+macOS. [S03 CDC evidence](../slice03-local-lifecycle-and-composition/cdc-verification.md).
+Fresh independent composition/workflow review is pending. This proposal does
+not authorize a push, environment setup or remote run.
+
+## Concrete route and effects
+
+Use the verified existing github remote git@github.com:lykn-lang/lykn.git.
+Create local branch codex/cli-plugins-linux-witness directly from the product
+candidate, adding only .github/workflows/arc01-linux-witness.yml, byte-identical
+to the [reviewable workflow](arc01-linux-witness.yml). Record product and
+workflow commit/tree identities and verify the diff outside that single path
+is empty. Source task branch/release/planning remain unchanged. Local branch
+creation and a single CI-only commit are preparation; publication needs separate
+explicit Operator approval. No new worktree is necessary: with all source
+writers idle, temporarily use the exclusively owned checkout, then restore the
+clean task branch before any independent reviewer executes source checks.
+
+Only after approval, push that exact validation branch to github with one
+explicit refspec; do not use make push, all-remotes, tags, force or any release/
+main ref. This uploads the Arc01 candidate/history and one workflow commit to
+a new remote branch and triggers one Ubuntu Actions job. No PR, merge,
+deployment, release, registry publish, Bitwig/book or later-arc work. Retain the
+branch and logs; deletion needs its own disposition. Existing CI only pushes
+on main/release; other current workflows are PR/scheduled/manual, so this new
+codex push selects only the proposed workflow among inspected configurations.
+
+The job has contents:read and checkout credential persistence disabled. It
+uses existing baseline action families, Rust1.97.0 and Deno2.9.6 matching the
+actual current local tools. It records both identities and verifies that all
+product paths equal the reviewed candidate. Canonical make check already
+includes all Rust integration binaries:207 binary/5 lifecycle/8 project/
+4 executable/16 permission/1 scaffold and the full workspace/JS/docs gates.
+Do not duplicate those focused tests merely to get another denominator.
+The runtime assertions include both adapters' real live I/O, group SIGINT/
+provider disappearance and child-only SIGTERM. Gate output identifies actual
+populations. A final git diff verifies tracked files were not rewritten.
+
+Runner effects include fetching actions/Rust/Deno, Cargo/npm dependencies,
+and existing make check-deps provisioning/querying cargo-binstall/cargo-outdated
+if absent. This can consume repository Actions minutes; timeout45minutes bounds
+the job, not product behavior. No cache/artifact-upload action or publishing
+target is added; ordinary Actions logs are the retained witness. No secrets
+are passed to commands. Existing canonical scripts run unchanged; no authored
+helper logic or gate bypass is introduced.
+
+## Acceptance and current limits
+
+Fresh reviewer checks actual source/assembly and this workflow before approval
+routing. After the run, CDC verifies exact remote SHA, parent/product equality,
+Ubuntu tool versions, all lifecycle tests selected/passed, complete canonical
+gate conclusion and warnings/failures/unrun populations. Preserve raw relevant
+run output under the owning slice's artifacts with GitHub run URL/ID and actual
+source/workflow identity. An unavailable/failed run cannot close S03-07 or
+A01-03. A changed product candidate needs a fresh route/identity assessment;
+no permission for repeated pushes or arbitrary CI modifications is inferred.
+
+This proves Ubuntu at the pinned tool versions, alongside local macOS. It
+does not claim a new Windows runtime witness, all Deno versions/canary, arbitrary
+descendant supervision, installer/scaffolder or distribution behavior. Existing
+Deno-compat floor2.3.1 configuration is preserved, not claimed rerun here.
+
+No local validation branch/workflow source commit or remote action exists yet
+at proposal creation. Add exact preparation identities after fresh review and
+before requesting the Operator's concrete final approval.

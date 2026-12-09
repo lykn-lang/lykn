@@ -1,12 +1,16 @@
 # Slice03 — local lifecycle and composition
 
-Status: candidate returned2026-12-08; independent CDC review pending. Issued
-after independently accepted S02 correction01.
+Status: candidate returned2026-12-08; independent local CDC review/gate and
+both actual macOS PTY witnesses pass atdacb3a79. Linux/fresh arc review remain
+open. Issued after independently accepted S02 correction01.
 Parent: [Arc01](../arc-plan.md). Acceptance: [ledger](ledger.md).
-No S03 implementation or acceptance is asserted. Source baseline is
+Source candidate implementation exists; slice acceptance is pending. Assignment baseline is
 c8251a68d1cec21aa2d99bf375db35a0e5437252, independently accepted S02;
 source/planning status and ownership revalidated at issue.
 Current [CC packet](cc-prompt.md).
+Current source candidate dacb3a7968c367995a6ed15f0cfff75694019cb8 and actual
+local evidence are recorded in cdc-verification.md. Source/index/planning
+ownership returned to CDC; no product authoring remains active.
 
 ## Outcome and authority
 
