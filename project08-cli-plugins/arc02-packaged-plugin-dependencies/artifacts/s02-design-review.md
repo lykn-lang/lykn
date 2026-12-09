@@ -217,3 +217,25 @@ recovered to all465lines before edits. Exact Rust routes were corrected to
 CLI37/38/43/45/46 and CA01–03/07/12. This is an intake/provenance correction,
 not a product correction pass, and does not retroactively validate earlier
 complete-read shorthand. Subsequent source edits begin only after recovery.
+
+## Pre-candidate implementation checks
+
+These are open verification inputs, not an accepted candidate or numbered
+post-candidate correction. All nine S02 ledger rows remain open.
+
+- CDC inspected accepted bcffe4ce dist.rs: clean_export_key strips ./ then
+  clean_relative_path strips it again, admitting ././cli. The issued S02 plan
+  already requires exact-one-prefix keys. CC added package-boundary negatives
+  and is repairing the shared predicate owner with S01 positive controls. Doer
+  focused count reached9/9 before the final shared-owner revision; independent
+  reproduction is pending.
+- CC source inspection found an unchanged-lock early return that discarded a
+  verified staged generation. This matters for frozen online acquisition of
+  missing locked bytes: cache publication must not depend on lock-byte changes.
+  CC separated has_staged_generation from lock_changed and is adding the exact
+  unchanged-lock/missing-generation regression. No failed execution transcript
+  is claimed for this source-inspection finding.
+
+The helper's earlier compile0/empty fetch and process-oracle failures remain
+doer execution evidence, not a replacement for independent actual transport,
+transaction, process or eventual public-registry reproduction.

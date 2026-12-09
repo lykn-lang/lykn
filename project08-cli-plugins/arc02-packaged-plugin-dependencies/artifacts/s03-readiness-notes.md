@@ -105,3 +105,12 @@ design contradiction. It confirmed the operation-specific non-Git support and
 unlink-versus-selected-use qualifications. No edits/tests/network/WIP reads.
 This completes the bounded public-design check; accepted S02 integration,
 actual S03 oracles and source assignment remain pending.
+
+Integration check for the eventual accepted S02 representation: remote runtime
+normalization may remove redundant explicit frozen/cached-only flags because
+the host inserts them. Do not reuse a cooked remote vector for local routing
+if that loses consumer-authored strict flags. Preserve/reparse the original
+registration arguments or retain equivalent typed policy; local replacement
+and inherited arguments must keep their explicit meaning under the Arc01
+provider-owned config/lock. This is a near-assignment check, not a finding about
+active S02 WIP or an instruction to change its current public behavior.
