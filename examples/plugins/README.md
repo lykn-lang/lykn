@@ -1,4 +1,20 @@
-# Local Lykn plugin example
+# Lykn plugin examples
+
+## Publishable package provider
+
+[`package-provider/`](package-provider/README.md) is a standalone author
+project for a compiled JSR provider. It demonstrates a pure `.` export, a
+separate `./cli` export, one named Lykn helper, and an explicitly declared
+asset read relative to `import:meta:url`. Its `lykn.plugin` metadata selects
+only `./cli`; `lykn dist` generates the static package descriptor. The
+provider README contains the actual build, source-run, dist and JSR dry-run
+commands. The dry-run is local preparation evidence, not registry publication.
+
+## Local provider and consumer
+
+The separate-project `lykn-project` adapter example follows below. It covers
+local build and invocation behavior; package installation and package-backed
+command consumption are separate follow-on work.
 
 From this directory, build the CLI or use an installed `lykn` binary, then
 start in the consumer project:

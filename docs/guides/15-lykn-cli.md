@@ -380,6 +380,64 @@ foreground Ctrl-C cleanup; terminating only the selected provider process
 without a numeric exit leaves Lykn to report the named command failure. Lykn
 does not supervise arbitrary descendants or promise their cleanup.
 
+## ID-04h: Prepare a publishable Lykn provider package
+
+**Strength**: SHOULD
+
+**Summary**: A package author may declare selected public exports and explicit
+assets for a compiled runtime/tooling package, then inspect the generated
+descriptor and validate its JSR payload locally.
+
+```json
+{
+  "name": "@lykn/plugin-fixture",
+  "version": "0.1.0",
+  "exports": {".": "./mod.lykn", "./cli": "./cli.lykn"},
+  "lykn": {
+    "kind": "tooling",
+    "plugin": {
+      "version": 1,
+      "entrypoints": ["./cli"],
+      "assets": ["templates/greeting.txt"]
+    }
+  }
+}
+```
+
+Workspace runtime imports belong in the root `project.json`, where Lykn resolves
+them for source runs and derives the staged JSR import map. For example, the
+provider workspace declares its pinned path helper there:
+
+```json
+{
+  "imports": {"path-util": "jsr:@std/path@1.1.4"}
+}
+```
+
+Per-package `deno.json` imports are not a second Lykn runtime authority. Existing
+package import entries remain available to legacy npm dependency metadata.
+
+The entrypoint list uses public export keys; the target filenames may differ.
+Lykn compiles `.lykn`/`.lyk` targets to their staged `.js` files and copies only
+the declared regular-file assets. `lykn dist` generates `lykn-plugin.json` from
+the package identity, version, selected export targets and asset list. Do not
+write generated payload files under `target/lykn/dist/`.
+
+```sh
+lykn build
+lykn run --no-prompt --allow-read=target/lykn/build/plugin-fixture/templates packages/plugin-fixture/cli.lykn Ada
+lykn dist
+lykn publish --jsr --dry-run
+```
+
+The runtime grant is explicit and scoped to the built asset directory. The
+dry-run validates the local staged payload; it does not create or publish a
+registry package. Package-backed command installation and invocation are not
+provided by this workflow. See the complete
+[publishable provider example](../../examples/plugins/package-provider/README.md)
+for its separate pure library export, executable CLI export and module-relative
+asset read.
+
 ---
 
 ## ID-04b: `lykn test` — Run Tests

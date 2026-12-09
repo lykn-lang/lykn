@@ -1,0 +1,6 @@
+{
+  "workspace": ["./packages/plugin-fixture"],
+  "imports": {
+    "path-util": "jsr:@std/path@1.1.4"
+  }
+}

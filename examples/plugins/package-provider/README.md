@@ -1,0 +1,27 @@
+# Publishable Lykn provider example
+
+This project has a pure package entrypoint at `.` and a separate executable
+entrypoint at `./cli`. The executable imports the named `render-greeting`
+helper and reads `templates/greeting.txt` relative to its compiled module URL.
+The package descriptor selects only `./cli` as a command and declares the
+asset explicitly. Its runtime dependency is authored in the workspace root
+`project.json` as `"path-util": "jsr:@std/path@1.1.4"`.
+
+From this directory, use the Lykn wrappers to build, run, stage and validate:
+
+```sh
+lykn build
+lykn run --no-prompt --allow-read=target/lykn/build/plugin-fixture/templates packages/plugin-fixture/cli.lykn Ada
+lykn dist
+lykn publish --jsr --dry-run
+```
+
+The source run prints `Hello, Ada!`. Runtime options precede the source file,
+and the read grant is limited to the generated build asset directory. Dist
+generates `lykn-plugin.json` from the package configuration; do not author files
+inside `target/lykn/dist/`. The public `.` library export remains available to
+ordinary package users and is not selected as a command.
+
+The package identity `@lykn/plugin-fixture@0.1.0` and Apache-2.0 license are
+chosen for local preparation. The dry-run checks the prepared payload; it does
+not create or publish a registry package.

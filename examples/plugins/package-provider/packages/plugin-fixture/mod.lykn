@@ -1,0 +1,3 @@
+(import "./helper.js" (render-greeting))
+
+(exports render-greeting)
