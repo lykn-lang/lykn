@@ -280,8 +280,13 @@ Explicit consumer `runtimeArgs` carry Deno grants. Provider config, lock and
 local import overlay remain provider-owned; a failed build cannot run stale
 output. Package installation and same-workspace shortcuts are not part of this
 local adapter. See [`docs/guides/15-lykn-cli.md`](docs/guides/15-lykn-cli.md)
-for the schema, export rules and config/permission behavior. Both provider kinds
-retain core command ownership and exact command tails.
+for the schema, export rules and config/permission behavior, and the runnable
+paired [local provider and consumer example](examples/plugins/README.md). Both
+provider kinds retain core command ownership and exact command tails. They use
+ordinary inherited process I/O: a cooperative provider may catch foreground
+Ctrl-C and clean up, while terminating only the selected provider process
+without a numeric exit produces a named host error. Lykn does not supervise
+arbitrary descendants.
 
 Build from source:
 

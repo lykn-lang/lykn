@@ -728,6 +728,8 @@ Catalogue help/list stay metadata-only. Core commands and aliases remain
 reserved, invalid registrations are isolated, and neither provider kind gets
 implicit permissions. See `docs/guides/15-lykn-cli.md` for the schema, allowed
 flags, config ownership and failure behavior.
+For a runnable separate provider/consumer workflow and its foreground process
+lifecycle boundary, see [`examples/plugins/README.md`](../../examples/plugins/README.md).
 
 ### Build from source
 

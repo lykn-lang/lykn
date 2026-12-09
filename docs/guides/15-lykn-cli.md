@@ -372,6 +372,13 @@ inherited I/O and numeric runtime exit behavior apply to both provider kinds.
 Provider source and compiler/macro execution remain trusted; Deno runtime
 permissions do not sandbox the build. This local adapter does not install
 packages or implement a same-workspace build shortcut.
+See the runnable [paired local provider and consumer example](../../examples/plugins/README.md)
+for build, help, runtime arguments, file permissions and cooperative watch
+mode. Both adapters inherit stdin, stdout and stderr and return the selected
+child's numeric exit status. A provider may install its own signal listener for
+foreground Ctrl-C cleanup; terminating only the selected provider process
+without a numeric exit leaves Lykn to report the named command failure. Lykn
+does not supervise arbitrary descendants or promise their cleanup.
 
 ---
 

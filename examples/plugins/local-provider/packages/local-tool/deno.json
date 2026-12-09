@@ -1,0 +1,8 @@
+{
+  "name": "@example/local-tool",
+  "version": "0.1.0",
+  "exports": "./main.lykn",
+  "lykn": {
+    "kind": "tooling"
+  }
+}

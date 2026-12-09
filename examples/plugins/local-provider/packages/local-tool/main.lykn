@@ -1,0 +1,32 @@
+(import "./helper.js" (greeting))
+
+(func watch
+  :args ()
+  :returns :void
+  :body
+  (Deno:addSignalListener "SIGINT"
+    (fn ()
+      (console:log "LOCAL_TOOL_CLEANUP")
+      (Deno:exit 0)))
+  (console:log "LOCAL_TOOL_WATCH_READY")
+  (console:log Deno:pid)
+  (set-interval (fn () 0) 1000))
+
+(async (func main
+  :args ()
+  :returns :void
+  :body
+  (bind action (get Deno:args 0))
+  (if (= action "--help")
+    (console:log "Usage: lykn local-tool [watch|read FILE|ARGS...]")
+    (if (= action "watch")
+      (watch)
+      (if (= action "read")
+        (console:log (Deno:readTextFileSync (get Deno:args 1)))
+        (do
+          (console:log (greeting))
+          (console:log (template "cwd=" (Deno:cwd)))
+          (console:log (template "context=" (Deno:env:get "LYKN_PLUGIN_CONTEXT")))
+          (console:log (template "args=" (JSON:stringify Deno:args)))))))))
+
+(await (main))

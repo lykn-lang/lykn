@@ -1,0 +1,6 @@
+(exports greeting)
+
+(func greeting
+  :args ()
+  :returns :string
+  :body "hello from the separately owned provider")
