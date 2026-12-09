@@ -204,3 +204,16 @@ transitive choices, generation-before-lock commit, bounded joined subprocess
 workers and held registry evidence. No edits/tests/network/acquisition or
 active-WIP inspection. Native controls remain CDC executions, not fresh-review
 executions; all nine rows remain open for actual implementation acceptance.
+
+## Contributor intake correction before implementation
+
+CDC read the saved S02 intake before source edits. It incorrectly labelled
+guide09 as858lines, the length of the source SKILL; native wc shows09 is1117.
+CC confirmed its first read had stopped858, then loaded859–1117 and corrected
+the record before any source/Lykn edit. Other routed guides had already been
+read, so literal full09-always-first timing was not met; full09 was complete
+before dependent authoring. Philosophy's initially truncated tail was also
+recovered to all465lines before edits. Exact Rust routes were corrected to
+CLI37/38/43/45/46 and CA01–03/07/12. This is an intake/provenance correction,
+not a product correction pass, and does not retroactively validate earlier
+complete-read shorthand. Subsequent source edits begin only after recovery.
