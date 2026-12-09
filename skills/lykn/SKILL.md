@@ -684,6 +684,48 @@ lykn publish --npm
 lykn publish --npm --dry-run
 ```
 
+### Project-local executable commands
+
+Projects may explicitly register executable commands in `project.json`:
+
+```json
+{
+  "lykn": {
+    "plugins": {
+      "version": 1,
+      "commands": [
+        {
+          "name": "test-plugin",
+          "summary": "Run the example tool",
+          "provider": {
+            "kind": "executable",
+            "program": "./tools/test-plugin",
+            "args": []
+          }
+        }
+      ]
+    }
+  }
+}
+```
+
+Use `lykn plugin list` to inspect registrations and `lykn test-plugin
+test-command` to invoke one. Root help lists sorted summaries; provider help is
+forwarded by `lykn test-plugin --help`. The configured program path is explicit
+and relative paths resolve from the project root; Lykn does not search `PATH`.
+Configured prefix arguments precede the unchanged native command tail. The
+child runs in the project root and receives `LYKN` and a JSON
+`LYKN_PLUGIN_CONTEXT` with the version, command, project root, original
+invocation directory and actual Lykn executable path.
+
+Only explicit executable providers are supported here. Catalogue help and
+listing do not start, build or fetch a provider. Core commands and aliases
+remain reserved; duplicate or invalid registrations are reported by
+`lykn plugin list`. Lykn adds no runtime permission grants. A configured
+runtime's flags must be listed explicitly in provider `args`, and a child
+process is not a sandbox. See `docs/guides/15-lykn-cli.md` for status and
+failure behavior.
+
 ### Build from source
 
 ```sh

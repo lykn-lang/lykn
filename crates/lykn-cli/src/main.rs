@@ -1,4 +1,5 @@
-use clap::{Args, Parser, Subcommand};
+use clap::{Args, CommandFactory, FromArgMatches, Parser, Subcommand};
+use std::collections::BTreeSet;
 use std::ffi::{OsStr, OsString};
 use std::fs;
 use std::io::IsTerminal;
@@ -8,6 +9,7 @@ use std::process::{self, Command};
 mod compile;
 mod doctest;
 mod lint;
+mod plugins;
 mod validation;
 
 use lykn_cli::config;
@@ -292,11 +294,50 @@ enum Commands {
         #[arg(long)]
         allow_dirty: bool,
     },
+    /// Inspect registered plugin commands
+    Plugin {
+        #[command(subcommand)]
+        command: PluginCommands,
+    },
+    #[command(external_subcommand)]
+    External(Vec<OsString>),
+}
+
+#[derive(Subcommand)]
+enum PluginCommands {
+    /// List registered plugin commands
+    List,
 }
 
 fn main() {
-    let cli = Cli::parse();
+    let argv: Vec<OsString> = std::env::args_os().collect();
+    let cwd = std::env::current_dir().unwrap_or_else(|_| PathBuf::from("."));
+    let mut command = Cli::command();
+    command.build();
+    let reserved = core_command_names(&command);
+    let discovery = plugins::discover(&cwd, &reserved);
 
+    if is_root_help(&argv) {
+        print!("{}", command.render_help());
+        print!("{}", discovery.catalogue_text());
+        discovery.print_diagnostics();
+        return;
+    }
+
+    let cli = match Cli::try_parse_from(&argv) {
+        Ok(cli) => cli,
+        Err(error) => error.exit(),
+    };
+    dispatch(cli, &discovery, &argv, &cwd, &reserved);
+}
+
+fn dispatch(
+    cli: Cli,
+    discovery: &plugins::Discovery,
+    argv: &[OsString],
+    cwd: &Path,
+    reserved: &BTreeSet<String>,
+) -> ! {
     match cli.command {
         Commands::Fmt {
             files,
@@ -349,6 +390,109 @@ fn main() {
             no_build,
             allow_dirty,
         } => cmd_publish(jsr, npm, dry_run, no_build, allow_dirty),
+        Commands::Plugin {
+            command: PluginCommands::List,
+        } => process::exit(discovery.list()),
+        Commands::External(values) => {
+            let mut values = values.into_iter();
+            let Some(name) = values.next() else {
+                process::exit(2);
+            };
+            let Some(name) = name.to_str() else {
+                eprintln!("error: plugin command name is not valid UTF-8");
+                process::exit(2);
+            };
+            if reserved.contains(name) {
+                dispatch(parse_core_only(argv), discovery, argv, cwd, reserved);
+            }
+            if discovery.is_disabled(name) {
+                let diagnostics = discovery.diagnostics_for(name);
+                for diagnostic in diagnostics {
+                    eprintln!("error: {diagnostic}");
+                }
+                process::exit(2);
+            }
+            let Some(plugin) = discovery.get(name) else {
+                dispatch(parse_core_only(argv), discovery, argv, cwd, reserved);
+            };
+            let Some(root) = discovery.root.as_deref() else {
+                dispatch(parse_core_only(argv), discovery, argv, cwd, reserved);
+            };
+            let executable = match std::env::current_exe() {
+                Ok(path) => path,
+                Err(error) => {
+                    eprintln!("error: cannot identify the running lykn executable: {error}");
+                    process::exit(1);
+                }
+            };
+            let tail: Vec<OsString> = values.collect();
+            match plugins::launch(plugin, root, cwd, &executable, &tail) {
+                Ok(status) => match status.code() {
+                    Some(code) => process::exit(code),
+                    None => {
+                        eprintln!(
+                            "error: plugin command {name} terminated without a numeric exit status"
+                        );
+                        process::exit(1);
+                    }
+                },
+                Err(error) => {
+                    eprintln!("error: {error}");
+                    let code = match error {
+                        plugins::PluginError::ContextPath { .. } => 2,
+                        plugins::PluginError::Spawn { .. } | plugins::PluginError::Wait { .. } => 1,
+                    };
+                    process::exit(code);
+                }
+            }
+        }
+    }
+    process::exit(0)
+}
+
+fn is_root_help(argv: &[OsString]) -> bool {
+    argv.len() == 2 && matches!(argv[1].to_str(), Some("--help" | "-h"))
+}
+
+fn core_command_names(command: &clap::Command) -> BTreeSet<String> {
+    let mut names = BTreeSet::new();
+    for subcommand in command.get_subcommands() {
+        names.insert(subcommand.get_name().to_owned());
+        names.extend(subcommand.get_all_aliases().map(str::to_owned));
+    }
+    names
+}
+
+fn parse_core_only(argv: &[OsString]) -> Cli {
+    // Clap documents that a built-in subcommand after the root `--` is
+    // deliberately captured as external even when external parsing is off.
+    // Consume that escape marker before the core-only parse so the built-in
+    // command regains its ordinary derive-owned validation and help behavior.
+    let normalized = if argv.get(1).is_some_and(|arg| arg == "--") {
+        let mut normalized = Vec::with_capacity(argv.len() - 1);
+        normalized.push(argv[0].clone());
+        normalized.extend_from_slice(&argv[2..]);
+        normalized
+    } else {
+        argv.to_vec()
+    };
+    let command = Cli::command().allow_external_subcommands(false);
+    match command.try_get_matches_from(normalized) {
+        Ok(matches) => {
+            let cli = Cli::from_arg_matches(&matches).unwrap_or_else(|error| error.exit());
+            if let Commands::External(values) = &cli.command {
+                let name = values
+                    .first()
+                    .and_then(|value| value.to_str())
+                    .unwrap_or("<non-UTF-8>");
+                eprintln!(
+                    "error: {name} is not a core command and cannot be selected with an escape separator"
+                );
+                process::exit(2);
+            }
+            cli
+        }
+        Err(error) => error.exit(),
     }
 }
 

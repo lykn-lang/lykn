@@ -234,6 +234,65 @@ effective configuration instead. This run contract does not change the separate
 
 ---
 
+## ID-04f: Local executable plugin commands
+
+**Strength**: SHOULD
+
+**Summary**: Explicitly register an executable under `lykn.plugins` to add a
+project-local top-level command without changing Lykn's core command set.
+
+```json
+{
+  "lykn": {
+    "plugins": {
+      "version": 1,
+      "commands": [
+        {
+          "name": "test-plugin",
+          "summary": "Run the example tool",
+          "provider": {
+            "kind": "executable",
+            "program": "./tools/test-plugin",
+            "args": ["--format", "json"]
+          }
+        }
+      ]
+    }
+  }
+}
+```
+
+```sh
+lykn plugin list
+lykn test-plugin test-command --verbose
+lykn test-plugin --help
+```
+
+The program is an explicit absolute path or a path relative to the discovered
+project root. Lykn does not search `PATH`. Configured `args` are passed first;
+then every argument after `test-plugin` is passed unchanged as a separate
+native argument. The child working directory is the project root. Lykn
+overwrites `LYKN` with the current executable path and
+`LYKN_PLUGIN_CONTEXT` with JSON containing exactly `version`, `command`,
+`projectRoot`, `invocationCwd`, and `lyknExecutable`.
+
+Root help and `lykn plugin list` read registration metadata without starting,
+building, fetching or checking provider executables. Root help also shows
+sorted summaries. Invalid entries and duplicate names are diagnosed; all
+duplicate claimants are disabled, while unrelated valid entries remain
+available. Core commands and aliases are reserved. Plugin-list diagnostics
+return status 2; a child’s numeric status is returned unchanged. Launch and
+wait failures return 1.
+
+This increment supports explicit executable providers only. It does not build
+provider source, install packages, or grant runtime permissions. If the
+configured executable is a runtime such as Deno, permission options belong in
+the configured `args`; Lykn adds no implicit grants. The child is a normal
+process, not an operating-system sandbox. Provider help is executed by that
+provider, so `lykn NAME --help` may run code.
+
+---
+
 ## ID-04b: `lykn test` — Run Tests
 
 **Strength**: SHOULD
