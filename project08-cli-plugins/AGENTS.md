@@ -1,5 +1,15 @@
 # Project 08 — CLI plugins
 
+Current authority2026-12-09 opens all of Arc02 packaged-plugin dependencies:
+plan through first slice, then execute/independently review/close the entire
+arc in Autonomous Mode with unchanged requested CDC/reviewer Sol6.1 High and
+CC Luna6 High. Verbatim instruction and exact endpoint live at the current
+project-plan entrypoint. Consume Arc01dacb on dedicated
+`codex/cli-plugins-packages` in exclusively reassigned `.worktrees/0.6.x`;
+preserve Arc01/release refs. No Arc02 external push/CI/publication/package
+creation/release/merge/VM authority, no Arc03 or project closure. Prior
+Arc01-only restrictions below are historical, not a renewed source question.
+
 Read the repository-level `../AGENTS.md` and this project's `project-plan.md`
 and `ledger.md` before work. Planning lives on branch `planning`, worktree
 `.worktrees/planning`, under `project08-cli-plugins/`. Duncan confirmed this

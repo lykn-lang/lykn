@@ -1,7 +1,7 @@
 ---
 project: project08-cli-plugins
 status: active
-version: "1.10"
+version: "1.11"
 planned-release: null
 implementation-source: release/0.6.x
 depends-on: []
@@ -22,6 +22,33 @@ core commands. Bitwig controller tooling is the first motivating consumer;
 the extension contract should serve unrelated domains too.
 
 ## Authorization and current status
+
+**Current Arc02 authority — 2026-12-09.** Verbatim Operator instruction:
+
+> Excellent! Let's plan Arc02 down to its first slice, then work through the whole arc in Autonomous Mode with the same CDC/CC models :-D
+
+This opens `arc02-packaged-plugin-dependencies` through whole-arc planning,
+near-slice preparation, implementation/corrections, independent reviews,
+local commits, composition, closure and CDC retrospectives. Requested models
+remain CDC/reviewer OpenAI `gpt-6.1-sol`/high and CC `gpt-6-luna`/high, with
+no substitution. CDC is sole planning owner; CC owns source during explicit
+assignments, with serial evidence handoffs. Fresh same-approved-model no-edit
+review covers final composition and actual external conditions.
+
+Arc02 consumes accepted Arc01 product
+`dacb3a7968c367995a6ed15f0cfff75694019cb8`, not release82. Its dedicated task
+branch is `codex/cli-plugins-packages` in the exclusively reassigned existing
+`.worktrees/0.6.x` checkout, established from that exact clean product before
+source editing. Arc01 branch/ref and release/0.6.x82f1b65b remain preserved.
+Planning intake was clean0127eeff. Applicable guide wayfinder/full09 and routed
+guides must be read before dependent Lykn authoring, with actual extents kept.
+
+No Arc02 push, CI, publication, package creation, release, PR, merge, VM or
+source propagation is authorized. Arc01's unused CI attempts are immutable-
+product/arc-scoped and do not transfer. Prepare concrete external identity,
+payload/effects and registry/platform evidence routes for separate approval.
+No Arc03 or whole-project closure. Historical authority/checkpoints below
+remain provenance, superseded only within this explicit current Arc02 scope.
 
 **Arc01 closed2026-12-09:** immutable productdacb3a79 now has all27child/7arc
 rows independently done, actual Ubuntu48240604239 canonical gate/final diff
