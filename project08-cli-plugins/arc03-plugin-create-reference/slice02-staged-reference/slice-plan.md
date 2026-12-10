@@ -1,8 +1,10 @@
 # Arc03 S02 — staged public reference
 
-Status: issued2026-12-10 Chicago from independently accepted S01
+Status: correction01 issued2026-12-10 Chicago; first candidatefc0 not accepted.
+Initial assignment began from independently accepted S01
 edc54b6d141a5989a4a95a3fe8226579a1e7224c (close planningf15380b6).
-Current assignment [cc-prompt.md](cc-prompt.md), no predecessor, count0/5.
+Current assignment [cc-prompt-iteration01.md](cc-prompt-iteration01.md),
+predecessor immutable [cc-prompt.md](cc-prompt.md), count1/5.
 Same whole-Arc03 Autonomous authority and
 requested models in [arc plan](../arc-plan.md). No new external action.
 
@@ -125,3 +127,17 @@ and new Operator approval. No push, remote job, publication/version, source
 propagation, Arc04 or project closure is authorized. Slice close/report/CDC
 verification/retrospective and arc-level composition/closure are required; do not
 claim the whole project complete when this reference arc closes.
+
+## Assignment history
+
+Initial packet issued planning24288443 from accepted S01edc. CC returned clean
+fc0c0f05 with focused7/7 and canonical gate0. CDC independently reproduced7/7
+but did not accept missing public guidance/state-oracle details. Four preceding
+fixture/oracle self-check failures retain initial timing and original filenames;
+none was a formal CDC correction.
+
+Current correction01/5 repairs public ordinary registration/discoverability,
+original-versus-selected-stage/unlink/development wording, and canonical linked
+state plus stale-built-asset controls. Source baselinefc0; exact allowed paths
+and gates in the issued iteration packet. All nine rows remain open. No native
+product defect or architecture change is asserted; no remote authority follows.

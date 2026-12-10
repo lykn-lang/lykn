@@ -1,7 +1,8 @@
 # Arc03 S02 ledger
 
 Issued2026-12-10 Chicago; [plan](slice-plan.md), [initial packet](cc-prompt.md).
-Accepted S01 edc54b6d, close planningf15380b6. Count0/5; all nine rows open.
+Accepted S01 edc54b6d, close planningf15380b6. First candidatefc0 not accepted;
+current [correction01](cc-prompt-iteration01.md), count1/5. All nine rows open.
 
 | ID | Criterion | Verify | Significance | Origin | Status | Evidence | Notes |
 |---|---|---|---|---|---|---|---|
