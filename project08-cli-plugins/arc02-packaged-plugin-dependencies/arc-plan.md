@@ -1,7 +1,7 @@
 ---
 arc: arc02-packaged-plugin-dependencies
 status: active
-version: "1.3"
+version: "1.4"
 source-branch: codex/cli-plugins-packages
 depends-on: [arc01-local-plugins]
 ---
@@ -60,11 +60,17 @@ e170 changes the included provider README only, not provider code/config/assets.
 Three arc rows done/four open; S03 consumes e170. Real Linux/final fresh assembly
 remain required; no further upload/version or push/CI authority.
 
+[S03's complete open set](slice03-local-override-composition/slice-plan.md) is
+issued from exact accepted e170. CC owns source/index on direct dispatch; CDC
+owns planning/index. Nine new child rows open, correction0/5; exact public
+behavior, owner adapter/source flag integration, Git/non-Git/atomic outcomes
+and actual point-of-use oracles are resolved before assignment.
+
 | Slice | Delivery | Prerequisite / endpoint |
 | --- | --- | --- |
 | [S01 — publishable provider package](slice01-publishable-provider/slice-plan.md) | Static versioned descriptor, actual compiled exports, declared assets and generic JSR identity/import metadata survive build/dist; real author example and dry-run | Accepted Arc01 dacb; authoring/staging accepted locally, no publication implied |
 | [S02 — pinned package command](slice02-pinned-package-command/slice-plan.md) | Explicit package adapter and prepare command, one consumer tool-lock transaction, verified package materialization, frozen/offline invocation of the actual exported CLI graph | Accepted S01; actual JSR package creation/publication separately approved after exact payload review; real separate registry consumer required for final S02 acceptance |
-| S03 — reversible local override and composition | Public plugin link/unlink select matching local descriptor/code with source preparation, no broken-override remote fallback; restore committed package behavior and finish platform/docs/arc composition | Accepted S02; actual macOS/authorized Ubuntu candidate and fresh final verdict; no generic scaffolder/Bitwig/book implementation |
+| [S03 — reversible local override and composition](slice03-local-override-composition/slice-plan.md) | Public plugin link/unlink select matching local descriptor/code with source preparation, no broken-override remote fallback; restore committed package behavior and finish platform/docs/arc composition | Accepted S02 e170; actual macOS/authorized Ubuntu candidate and fresh final verdict; no generic scaffolder/Bitwig/book implementation |
 
 Plan S02/S03 deeply near assignment against their actual accepted inputs. The
 [package contract](artifacts/package-contract.md) resolves consequential shared
@@ -141,6 +147,11 @@ are recorded in the issued S02 plan and readiness artifact. Actual cold/offline
 implementation proof remains required before acceptance.
 
 ## Version history
+
+- v1.4 —2026-12-09: S03 issued from accepted e170 with full open set, strict
+  local/source/Git/transaction recipe, replacement permission and actual
+  edit/unlink controls. Preserve public identity/locks and held Linux/final gate;
+  no new external authority or later arc.
 
 - v1.3 —2026-12-09: S02 closes9/9 at e170 with actual approved publication and
   independent public consumer/lock/CLI graph/offline/permission/lifecycle proof.

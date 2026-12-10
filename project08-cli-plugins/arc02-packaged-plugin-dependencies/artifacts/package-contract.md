@@ -393,6 +393,13 @@ on next invocation. Unlink removes both local selection and runtime replacement;
 it may remove an exact orphaned stored command after its registration is removed.
 Static list/help stays unchanged and metadata-only, without local-state/Git probes.
 
+Unlink is idempotent: a valid NAME with no record succeeds0 without provider work
+or state mutation; a malformed NAME fails2. Removing the last record atomically
+writes the valid empty commands object rather than requiring deletion of the
+file. Empty/nonselected state does not trigger a Git probe on remote invocation.
+Link requires a valid selected package registration; unlink may clean an orphan
+record without requiring a currently valid registration or provider.
+
 Before link/unlink mutation or honoring a selected override, reject a tracked
 local-state file in a detected Git worktree. Detect normal Git context with
 non-following ancestor .git metadata and explicit GIT_DIR/GIT_WORK_TREE/

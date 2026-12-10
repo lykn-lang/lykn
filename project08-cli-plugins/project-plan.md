@@ -1,7 +1,7 @@
 ---
 project: project08-cli-plugins
 status: active
-version: "1.14"
+version: "1.15"
 planned-release: null
 implementation-source: release/0.6.x
 depends-on: []
@@ -50,8 +50,9 @@ open at its close; [S02](arc02-packaged-plugin-dependencies/slice02-pinned-packa
 now independently closes9/9 at e170a7915f106f01199bc7a5db76bbaba9354b0d after
 actual approved public0.1.0 and separate-consumer/lock/CLI/offline/lifecycle
 proof. Arc02 has three rows done/four open and18 child rows done. CDC owns
-source/index and planning/index after root/CC lease returns. S03 is next for
-local override and final composition; P08-A02 remains open. Published sourcebb
+planning/index after root/CC lease returns. [S03](arc02-packaged-plugin-dependencies/slice03-local-override-composition/slice-plan.md)
+is issued from accepted e170 for local override/final composition; CC owns
+source/index on dispatch. P08-A02 remains open. Published sourcebb
 and later provider-README-only divergence are explicitly distinguished.
 
 Operator subsequently explicitly instructed: “create @lykn/plugin-fixture and
@@ -368,6 +369,11 @@ implementer has been dispatched and no source files changed. Implementation,
 independent review, composition and human acceptance remain future work.
 
 ## Version history
+
+- **v1.15 —2026-12-09:** S03's full open set is issued from accepted e170,
+  with nine rows, explicit local source/permission/ignored-state/Git/atomic
+  integration and actual point-of-use composition. Linux/final fresh gate
+  remains held for concrete separate external approval; no Arc03 advancement.
 
 - **v1.14 —2026-12-09:** Arc02 S02 independently closes9/9 at e170a791 after
   actual approved JSR publication and separate consumer/lock/graph/grant/lifecycle
