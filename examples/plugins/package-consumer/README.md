@@ -40,6 +40,20 @@ the local run. Relinking without `--runtime-arg` restores the registration's
 original permission vector; `unlink` restores the pinned public provider.
 Neither operation rewrites the committed tool lock.
 
+In an ordinary non-Git directory, local selection does not invoke Git. When
+Git context is detected, an unavailable or failed read-only verification stops
+the operation safely. A selected state file must be effectively ignored; the
+rule need not remain the last `.gitignore` line after linking, which appends it
+when writing. `unlink` does not read or modify `.gitignore`, so a strict,
+untracked orphan can be removed even if that file is missing, a symlink, a
+directory or unreadable. An absent selection is already unlinked.
+
+The ignore rule and selection are separate atomic writes. A failure between
+them can leave the harmless ignore rule without a selection. If local-state
+replacement reports `COMMITTED` with durability unconfirmed, the new local
+selection is active; it is not rolled back. The tool-lock `COMMITTED` outcome
+described below concerns package preparation and is separate.
+
 Preparation validates and materializes the pinned package without building the
 consumer workspace or running provider code. Frozen offline preparation uses
 the existing tool lock and verified cache. `lykn build` is a separate operation

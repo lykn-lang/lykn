@@ -17,16 +17,14 @@ const IGNORE_RULE: &[u8] = b"/lykn.plugins.local.json";
 const LOCAL_DIR: &str = "target/lykn/plugins";
 const GUARD_FILE: &str = ".local-overrides.guard";
 
-#[derive(Debug, Clone, Deserialize, Serialize)]
-#[serde(deny_unknown_fields)]
+#[derive(Debug, Clone, Serialize)]
 struct LocalState {
     version: u8,
-    #[serde(deserialize_with = "deserialize_unique_commands")]
     commands: BTreeMap<String, LocalRecord>,
 }
 
-#[derive(Debug, Clone, Deserialize, Serialize)]
-#[serde(deny_unknown_fields, rename_all = "camelCase")]
+#[derive(Debug, Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
 struct LocalRecord {
     project: String,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -42,38 +40,149 @@ impl Default for LocalState {
     }
 }
 
-fn deserialize_unique_commands<'de, D>(
-    deserializer: D,
-) -> Result<BTreeMap<String, LocalRecord>, D::Error>
-where
-    D: Deserializer<'de>,
-{
-    struct CommandsVisitor;
+impl<'de> Deserialize<'de> for LocalState {
+    fn deserialize<D>(deserializer: D) -> Result<Self, D::Error>
+    where
+        D: Deserializer<'de>,
+    {
+        struct StateVisitor;
 
-    impl<'de> Visitor<'de> for CommandsVisitor {
-        type Value = BTreeMap<String, LocalRecord>;
+        impl<'de> Visitor<'de> for StateVisitor {
+            type Value = LocalState;
 
-        fn expecting(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
-            formatter.write_str("a map of command names to local provider records")
-        }
-
-        fn visit_map<M>(self, mut map: M) -> Result<Self::Value, M::Error>
-        where
-            M: MapAccess<'de>,
-        {
-            let mut commands = BTreeMap::new();
-            while let Some((name, record)) = map.next_entry::<String, LocalRecord>()? {
-                if commands.insert(name.clone(), record).is_some() {
-                    return Err(serde::de::Error::custom(format!(
-                        "duplicate local command key {name:?}"
-                    )));
-                }
+            fn expecting(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+                formatter.write_str("a local plugin state object")
             }
-            Ok(commands)
-        }
-    }
 
-    deserializer.deserialize_map(CommandsVisitor)
+            fn visit_map<M>(self, mut map: M) -> Result<Self::Value, M::Error>
+            where
+                M: MapAccess<'de>,
+            {
+                let mut version = None;
+                let mut commands = None;
+                while let Some(key) = map.next_key::<String>()? {
+                    match key.as_str() {
+                        "version" => {
+                            if version.is_some() {
+                                return Err(serde::de::Error::duplicate_field("version"));
+                            }
+                            version = Some(map.next_value::<u8>()?);
+                        }
+                        "commands" => {
+                            if commands.is_some() {
+                                return Err(serde::de::Error::duplicate_field("commands"));
+                            }
+                            commands = Some(map.next_value::<UniqueCommands>()?.0);
+                        }
+                        _ => {
+                            return Err(serde::de::Error::unknown_field(
+                                &key,
+                                &["version", "commands"],
+                            ));
+                        }
+                    }
+                }
+                Ok(LocalState {
+                    version: version.ok_or_else(|| serde::de::Error::missing_field("version"))?,
+                    commands: commands
+                        .ok_or_else(|| serde::de::Error::missing_field("commands"))?,
+                })
+            }
+        }
+
+        deserializer.deserialize_map(StateVisitor)
+    }
+}
+
+impl<'de> Deserialize<'de> for LocalRecord {
+    fn deserialize<D>(deserializer: D) -> Result<Self, D::Error>
+    where
+        D: Deserializer<'de>,
+    {
+        struct RecordVisitor;
+
+        impl<'de> Visitor<'de> for RecordVisitor {
+            type Value = LocalRecord;
+
+            fn expecting(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+                formatter.write_str("a local provider record object")
+            }
+
+            fn visit_map<M>(self, mut map: M) -> Result<Self::Value, M::Error>
+            where
+                M: MapAccess<'de>,
+            {
+                let mut project = None;
+                let mut runtime_args = None;
+                let mut saw_runtime_args = false;
+                while let Some(key) = map.next_key::<String>()? {
+                    match key.as_str() {
+                        "project" => {
+                            if project.is_some() {
+                                return Err(serde::de::Error::duplicate_field("project"));
+                            }
+                            project = Some(map.next_value::<String>()?);
+                        }
+                        "runtimeArgs" => {
+                            if saw_runtime_args {
+                                return Err(serde::de::Error::duplicate_field("runtimeArgs"));
+                            }
+                            saw_runtime_args = true;
+                            runtime_args = Some(map.next_value::<Vec<String>>()?);
+                        }
+                        _ => {
+                            return Err(serde::de::Error::unknown_field(
+                                &key,
+                                &["project", "runtimeArgs"],
+                            ));
+                        }
+                    }
+                }
+                Ok(LocalRecord {
+                    project: project.ok_or_else(|| serde::de::Error::missing_field("project"))?,
+                    runtime_args,
+                })
+            }
+        }
+
+        deserializer.deserialize_map(RecordVisitor)
+    }
+}
+
+struct UniqueCommands(BTreeMap<String, LocalRecord>);
+
+impl<'de> Deserialize<'de> for UniqueCommands {
+    fn deserialize<D>(deserializer: D) -> Result<Self, D::Error>
+    where
+        D: Deserializer<'de>,
+    {
+        struct CommandsVisitor;
+
+        impl<'de> Visitor<'de> for CommandsVisitor {
+            type Value = UniqueCommands;
+
+            fn expecting(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+                formatter.write_str("a map of command names to local provider records")
+            }
+
+            fn visit_map<M>(self, mut map: M) -> Result<Self::Value, M::Error>
+            where
+                M: MapAccess<'de>,
+            {
+                let mut commands = BTreeMap::new();
+                while let Some((name, record)) = map.next_entry::<String, LocalRecord>()? {
+                    if commands.insert(name.clone(), record).is_some() {
+                        return Err(serde::de::Error::custom(format!(
+                            "duplicate local command key {name:?}"
+                        )));
+                    }
+                }
+                Ok(UniqueCommands(commands))
+            }
+        }
+
+        deserializer.deserialize_map(CommandsVisitor)
+    }
 }
 
 struct StateSnapshot {
@@ -128,7 +237,14 @@ pub(super) fn link(
     invocation_cwd: &Path,
     runtime_args: &[String],
 ) -> i32 {
-    match link_inner(discovery, name, project_input, invocation_cwd, runtime_args) {
+    link_result(
+        name,
+        link_inner(discovery, name, project_input, invocation_cwd, runtime_args),
+    )
+}
+
+fn link_result(name: &str, result: Result<(), String>) -> i32 {
+    match result {
         Ok(()) => 0,
         Err(error) => {
             eprintln!("error: local plugin command {name:?}: {error}");
@@ -144,6 +260,30 @@ fn link_inner(
     invocation_cwd: &Path,
     runtime_args: &[String],
 ) -> Result<(), String> {
+    link_inner_with(
+        discovery,
+        name,
+        project_input,
+        invocation_cwd,
+        runtime_args,
+        git,
+        atomic_replace,
+    )
+}
+
+fn link_inner_with<G, S>(
+    discovery: &Discovery,
+    name: &str,
+    project_input: &Path,
+    invocation_cwd: &Path,
+    runtime_args: &[String],
+    mut run_git: G,
+    write_state: S,
+) -> Result<(), String>
+where
+    G: FnMut(&Path, &[&str]) -> Result<GitOutput, String>,
+    S: FnOnce(&Path, &[u8], &str) -> Result<(), String>,
+{
     CommandName::parse(name).map_err(|message| format!("invalid command name: {message}"))?;
     let root = discovery
         .root
@@ -208,7 +348,7 @@ fn link_inner(
         state_snapshot.bytes.as_deref(),
         ignore_snapshot.as_deref(),
     )?;
-    verify_git_state(root, false)?;
+    verify_git_state_with(root, false, &mut run_git)?;
     let guard_path = acquire_guard(root)?;
     let _guard = guard_path;
     ensure_mutation_inputs_unchanged(
@@ -247,7 +387,7 @@ fn link_inner(
         },
     );
     let bytes = encode_state(&next_state)?;
-    atomic_replace(&root.join(STATE_FILE), &bytes, "local state")
+    write_state(&root.join(STATE_FILE), &bytes, "local state")
 }
 
 pub(super) fn unlink(discovery: &Discovery, name: &str) -> i32 {
@@ -271,7 +411,6 @@ fn unlink_inner(discovery: &Discovery, name: &str) -> Result<(), String> {
         return Ok(());
     }
     verify_git_state(root, false)?;
-    let ignore_snapshot = read_optional_regular_file(&root.join(".gitignore"), ".gitignore")?;
     let project_bytes = fs::read(root.join("project.json"))
         .map_err(|error| format!("cannot read consumer project.json: {error}"))?;
     if discovery.project_source.as_deref() != Some(project_bytes.as_slice()) {
@@ -279,12 +418,7 @@ fn unlink_inner(discovery: &Discovery, name: &str) -> Result<(), String> {
     }
     let guard_path = acquire_guard(root)?;
     let _guard = guard_path;
-    ensure_mutation_inputs_unchanged(
-        root,
-        &project_bytes,
-        snapshot.bytes.as_deref(),
-        ignore_snapshot.as_deref(),
-    )?;
+    ensure_project_state_unchanged(root, &project_bytes, snapshot.bytes.as_deref())?;
     verify_git_state(root, false)?;
     snapshot.state.commands.remove(name);
     atomic_replace(
@@ -397,6 +531,9 @@ fn append_ignore_rule(existing: Option<&[u8]>) -> Option<Vec<u8>> {
 }
 
 fn require_ignore_rule(root: &Path) -> Result<(), String> {
+    if has_git_indicators(root) {
+        return check_ignore(root);
+    }
     let path = root.join(".gitignore");
     let bytes = read_optional_regular_file(&path, ".gitignore")?
         .ok_or_else(|| "consumer .gitignore is missing the local-state ignore rule".to_owned())?;
@@ -408,8 +545,17 @@ fn require_ignore_rule(root: &Path) -> Result<(), String> {
     if last != IGNORE_RULE {
         return Err("consumer .gitignore must end with /lykn.plugins.local.json".to_owned());
     }
-    if has_git_indicators(root) {
-        check_ignore(root)?;
+    Ok(())
+}
+
+fn ensure_project_state_unchanged(
+    root: &Path,
+    project_bytes: &[u8],
+    state_bytes: Option<&[u8]>,
+) -> Result<(), String> {
+    ensure_project_unchanged(root, project_bytes)?;
+    if read_state(root)?.bytes.as_deref() != state_bytes {
+        return Err("local plugin state changed while preparing the mutation".to_owned());
     }
     Ok(())
 }
@@ -466,14 +612,25 @@ fn has_git_indicators(root: &Path) -> bool {
 }
 
 fn verify_git_state(root: &Path, require_ignored: bool) -> Result<(), String> {
+    verify_git_state_with(root, require_ignored, git)
+}
+
+fn verify_git_state_with<G>(
+    root: &Path,
+    require_ignored: bool,
+    mut run_git: G,
+) -> Result<(), String>
+where
+    G: FnMut(&Path, &[&str]) -> Result<GitOutput, String>,
+{
     if !has_git_indicators(root) {
         return Ok(());
     }
-    let inside = git(root, &["rev-parse", "--is-inside-work-tree"])?;
+    let inside = run_git(root, &["rev-parse", "--is-inside-work-tree"])?;
     if inside.stdout.as_slice() != b"true\n" && inside.stdout.as_slice() != b"true\r\n" {
         return Err("Git context was detected but the root is not a verified worktree".to_owned());
     }
-    let tracked = git(root, &["ls-files", "-z", "--", STATE_FILE])?;
+    let tracked = run_git(root, &["ls-files", "-z", "--", STATE_FILE])?;
     if !tracked.stdout.is_empty() {
         return Err(format!(
             "{} is tracked by Git; refusing local override use or mutation",
@@ -646,6 +803,165 @@ impl Drop for OwnedTemporary {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use std::cell::Cell;
+    use std::collections::BTreeSet;
+
+    fn link_fixture(root: &Path) -> (PathBuf, PathBuf, Discovery) {
+        let consumer = root.join("consumer");
+        let provider = root.join("provider");
+        let package = provider.join("packages/local-tool");
+        fs::create_dir_all(&consumer).unwrap();
+        fs::create_dir_all(&package).unwrap();
+        fs::write(
+            consumer.join("project.json"),
+            serde_json::to_vec(&serde_json::json!({
+                "workspace": ["./packages/consumer"],
+                "imports": {"local-tool": "jsr:@example/local-tool@0.1.0"},
+                "lykn": {"plugins": {"version": 1, "commands": [{
+                    "name": "local-tool",
+                    "summary": "Local test provider",
+                    "provider": {"kind": "package", "dependency": "local-tool", "entrypoint": ".", "runtimeArgs": []}
+                }]}}
+            }))
+            .unwrap(),
+        )
+        .unwrap();
+        fs::write(
+            provider.join("project.json"),
+            br#"{"workspace":["./packages/local-tool"]}"#,
+        )
+        .unwrap();
+        fs::write(
+            package.join("deno.json"),
+            br#"{"name":"@example/local-tool","version":"0.2.0","exports":{".":"./main.lykn"},"lykn":{"kind":"tooling","plugin":{"version":1,"entrypoints":["."],"assets":[]}}}"#,
+        )
+        .unwrap();
+        fs::write(
+            package.join("main.lykn"),
+            "(console:log \"POSTCOMMIT_PROVIDER_OK\")\n",
+        )
+        .unwrap();
+        let discovery = super::super::discover(&consumer, &BTreeSet::new());
+        (consumer, provider, discovery)
+    }
+
+    #[test]
+    fn link_private_git_runner_skips_non_git_and_fails_closed_before_mutation() {
+        let temp = tempfile::tempdir().unwrap();
+        let (consumer, _provider, discovery) = link_fixture(temp.path());
+        let calls = Cell::new(0usize);
+        let result = link_inner_with(
+            &discovery,
+            "local-tool",
+            Path::new("../provider"),
+            &consumer,
+            &[],
+            |_, _| {
+                calls.set(calls.get() + 1);
+                Err("unexpected Git invocation".to_owned())
+            },
+            atomic_replace,
+        );
+        assert!(result.is_ok());
+        assert_eq!(calls.get(), 0, "ordinary non-Git link called Git");
+        assert!(consumer.join(STATE_FILE).is_file());
+
+        let temp = tempfile::tempdir().unwrap();
+        let (consumer, _provider, discovery) = link_fixture(temp.path());
+        fs::create_dir(consumer.join(".git")).unwrap();
+        fs::write(consumer.join(".gitignore"), b"target\n").unwrap();
+        let original_ignore = fs::read(consumer.join(".gitignore")).unwrap();
+        let calls = Cell::new(0usize);
+        let result = link_inner_with(
+            &discovery,
+            "local-tool",
+            Path::new("../provider"),
+            &consumer,
+            &[],
+            |_, _| {
+                calls.set(calls.get() + 1);
+                Err("cannot run read-only Git verification: simulated unavailable Git".to_owned())
+            },
+            atomic_replace,
+        );
+        let message = result.unwrap_err();
+        assert_eq!(link_result("local-tool", Err(message.clone())), 2);
+        assert_eq!(calls.get(), 1);
+        assert!(message.contains("unavailable Git"));
+        assert!(!message.contains("PRIVATE_CONTEXT_VALUE"));
+        assert!(!consumer.join(STATE_FILE).exists());
+        assert_eq!(
+            fs::read(consumer.join(".gitignore")).unwrap(),
+            original_ignore
+        );
+    }
+
+    #[test]
+    fn detected_git_nonzero_verification_fails_closed_before_mutation() {
+        let temp = tempfile::tempdir().unwrap();
+        let (consumer, _provider, discovery) = link_fixture(temp.path());
+        fs::create_dir(consumer.join(".git")).unwrap();
+        let result = link_inner_with(
+            &discovery,
+            "local-tool",
+            Path::new("../provider"),
+            &consumer,
+            &[],
+            |_, _| {
+                Ok(GitOutput {
+                    stdout: b"false\n".to_vec(),
+                })
+            },
+            atomic_replace,
+        );
+        let message = result.unwrap_err();
+        assert!(message.contains("not a verified worktree"));
+        assert_eq!(link_result("local-tool", Err(message)), 2);
+        assert!(!consumer.join(STATE_FILE).exists());
+    }
+
+    #[test]
+    fn link_handler_reports_committed_sync_failure_and_new_selection_runs() {
+        let temp = tempfile::tempdir().unwrap();
+        let (consumer, provider, discovery) = link_fixture(temp.path());
+        let result = link_inner_with(
+            &discovery,
+            "local-tool",
+            Path::new("../provider"),
+            &consumer,
+            &[],
+            git,
+            |target, bytes, label| {
+                atomic_replace_with_sync(target, bytes, label, |_| {
+                    Err(io::Error::other("injected parent sync failure"))
+                })
+            },
+        );
+        let message = result.unwrap_err();
+        assert!(message.contains("COMMITTED local state"));
+        assert!(message.contains("durability is unconfirmed"));
+        assert!(message.contains(&consumer.join(STATE_FILE).display().to_string()));
+        assert_eq!(link_result("local-tool", Err(message)), 2);
+
+        let selected = selected(&consumer, "local-tool").unwrap().unwrap();
+        assert_eq!(selected.project, provider.canonicalize().unwrap());
+        lykn_cli::dist::build_project(&selected.project).unwrap();
+        let entrypoint = selected
+            .project
+            .join("target/lykn/build/local-tool/main.js");
+        let output = Command::new("deno")
+            .args(["run", "--no-prompt", "--quiet"])
+            .arg(entrypoint)
+            .current_dir(&selected.project)
+            .output()
+            .expect("Deno runtime is available for the local provider test");
+        assert!(
+            output.status.success(),
+            "newly committed provider failed: {}",
+            String::from_utf8_lossy(&output.stderr)
+        );
+        assert!(String::from_utf8_lossy(&output.stdout).contains("POSTCOMMIT_PROVIDER_OK"));
+    }
 
     #[test]
     fn post_rename_sync_failure_reports_committed_and_keeps_new_state() {

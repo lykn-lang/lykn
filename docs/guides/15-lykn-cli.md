@@ -549,9 +549,19 @@ used. Relinking without arguments clears an earlier replacement. Relative
 permission paths are rooted at consumer cwd. `unlink` removes the local
 selection and restores the unchanged pin, package lock, cache and committed
 permissions. Link appends the anchored state-file rule to the consumer
-`.gitignore`, preserving existing bytes; a tracked local-state file or failed
-Git verification is an error. Static help and `lykn plugin list` remain
-metadata-only.
+`.gitignore`, preserving existing bytes. In a detected Git worktree, selection
+uses Git's effective-ignore check, so a later harmless line does not invalidate
+an ignored state file; a tracked state file or failed/unverifiable Git check is
+an error. An ordinary non-Git root needs no Git invocation. Unlink does not
+read or change `.gitignore`, so it can remove an orphaned selection or recover
+when that file is missing or unusable, provided the state is strict and Git can
+verify the state file is untracked. An absent selection is already unlinked.
+
+The ignore-file and local-state writes are separate atomic replacements, not a
+two-file transaction. A failed link can leave only the safe ignore rule behind.
+If local-state replacement reports `COMMITTED` with durability unconfirmed,
+the new selection is active and is not rolled back; inspect it, then retry or
+unlink as needed. Static help and `lykn plugin list` remain metadata-only.
 
 ---
 
