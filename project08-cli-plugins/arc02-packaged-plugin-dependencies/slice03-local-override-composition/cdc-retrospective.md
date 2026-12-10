@@ -1,7 +1,7 @@
 # S03 CDC retrospective
 
-Observation record at local candidate6884, correction3/5. This is not closure:
-direct admission mapping, actual Linux and fresh final assembly remain open.
+Closed at candidate6884, correction3/5, after direct admission mapping,
+actual Ubuntu48469837571 and unconditional fresh final assembly PASS.
 Same Operator-requested Sol6.1/high CDC/review and Luna6/high CC; Autonomous
 whole Arc02, no substitution/next arc. Acceptance facts live in cdc-verification.
 
@@ -46,4 +46,15 @@ result; cached-only positives own their warmup; new-entrypoint oracles need
 new-entrypoint evidence. Preserve rejected green runs, cold failures and first
 repair failures with final populations. These observations support local prompt/
 review improvements, not unrequested global skill/memory edits or new approval
-ceremonies. Final platform/closure observations will be appended when witnessed.
+ceremonies.
+
+Final platform composition succeeded on the first approved Ubuntu attempt,
+with the full native cold-policy/edit/lifecycle populations and actual public/
+source/unlink route. The remaining direct link-admission controls were completed
+with unchanged frozen product bytes, including a fresh .js-template source
+positive; fresh final review inspected their originals and actual Linux receipts.
+All9 slice/27child/7arc obligations are reconciled. No extra gate was run merely
+for capture; no unused CI attempt was spent on unrelated optional coverage.
+Actual WARN/DD53/doc exclusions remain in the closing records. The source lease
+and external approvals stayed explicit; green completion does not erase the
+process violations or establish comparative model/method effectiveness.

@@ -1,5 +1,9 @@
 # S03 CC execution notes — local candidate, not closure
 
+Historical CC return at90084672: the candidate/count/open statements below are
+its original snapshot. C03/final6884 outcomes and unconditional closure are in
+../cdc-verification.md and ../closing-report.md; no earlier execution is relabelled.
+
 Date: 2026-12-09. Correction count is 2/5. All nine ledger rows remain open;
 CC-attested evidence is not CDC acceptance. This note preserves chronological
 reading and candidate scope without replacing the original prompts, failures or

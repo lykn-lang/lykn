@@ -1,12 +1,18 @@
 ---
 arc: arc02-packaged-plugin-dependencies
-status: active
-version: "1.5"
+status: complete
+version: "1.6"
 source-branch: codex/cli-plugins-packages
 depends-on: [arc01-local-plugins]
 ---
 
 # Arc02 — packaged plugin dependencies
+
+**Closed2026-12-09 Chicago:**27child/7arc rows independently done on6884d0a6.
+Actual JSR publication/consumer, final Mac and Ubuntu48469837571, direct
+admission controls and unconditional fresh assembly PASS are reconciled in
+[verification](cdc-verification.md), [report](closing-report.md) and
+[retrospective](cdc-retrospective.md). No Arc03 or project completion.
 
 An independently authored compiled JSR package can supply an explicitly
 registered command. A separate consumer owns the exact dependency pin,
@@ -36,16 +42,14 @@ rebase/cherry-pick, propagation, Arc03 or whole-project completion.
 Operator subsequently explicitly authorized only the exact fixture creation/
 publication in [S02's recorded authority](slice02-pinned-package-command/artifacts/jsr-publication-proposal.md#recorded-publication-authority).
 Root completed that normal wrapper action and returned its receipt/source lease.
-S02's original held consumer phase is also complete. S03 candidate6884 is locally
-ready after correction3/5 and independent final evidence. Root holds source/index
-for CI review/approval; CDC owns planning/index. Validation7edd is local only.
-Operator now explicitly approved reviewed7edd push plus up to3 CI-only Ubuntu
-attempts on immutable6884/full-gate/tools/permissions. Root owns remote/source-
-index execution; exact authority/ref/initial0/3 counter are recorded in
-artifacts/linux-witness-proposal.md. No release, PR, merge or VM is authorized.
-Arc01's two unused attempts do not transfer. Actual registry and
-Linux witnesses remain required, with concrete reviewed external packets before
-action. A loopback/staged fixture does not substitute for public JSR delivery.
+S02's held consumer phase and S03 correction3/5 are complete. Root executed the
+explicitly approved7edd validation push and Ubuntu run on immutable6884 with
+unchanged full gate/tools/permissions:1/3 used,2unused, no amendment/retry.
+Authority/counter/history live in artifacts/linux-witness-proposal.md. Root
+returned source/index for final CDC verification; task6884 remains clean.
+No release, PR, merge, VM or additional remote action is authorized/needed.
+Actual registry/Linux receipts fulfill the external gates; no staged fixture
+is relabelled public evidence and unused Arc01 attempts never transferred.
 
 ## Roadmap and useful increments
 
@@ -61,18 +65,16 @@ and [retrospective](slice02-pinned-package-command/cdc-retrospective.md).
 Actual public0.1.0, normalized metadata/asset/CLI graph and separate-consumer
 offline/context/grant/lifecycle proof are complete. Published source remainsbb;
 e170 changes the included provider README only, not provider code/config/assets.
-Three arc rows done/four open; S03 consumes e170. Real Linux/final fresh assembly
-remain required; no further upload/version or push/CI authority.
+S03 consumed e170 and now closes9/9 at6884. All7 arc/27child rows are done after
+actual Linux and fresh final assembly. No further upload/version or unrelated
+push/CI action follows.
 
 [S03's complete open set](slice03-local-override-composition/slice-plan.md) is
-issued from exact accepted e170. CC owns source/index on direct dispatch; CDC
-owns planning/index. Nine child rows remain open, correction3/5 completed at
-6884. The cold-host fixture is repaired; final independent canonical and exact
-product/binary applicability pass. Fresh review finds no source/workflow blocker.
-Actual Linux/final assembly remain held; see the concrete Linux proposal,
-S03 cdc-verification.md and preserved prompts. Exact public
-behavior, owner adapter/source flag integration, Git/non-Git/atomic outcomes
-and actual point-of-use oracles are resolved before assignment.
+was issued from exact accepted e170. Serial source/planning leases are complete;
+CDC independently closes its9rows at6884. The cold-host fixture, direct new-link
+admission and final exact source/binary applicability are verified. Actual
+Ubuntu48469837571 and unconditional fresh review resolve all external conditions.
+Preserved prompts/records retain exact public, ownership and point-of-use choices.
 
 | Slice | Delivery | Prerequisite / endpoint |
 | --- | --- | --- |
@@ -80,7 +82,7 @@ and actual point-of-use oracles are resolved before assignment.
 | [S02 — pinned package command](slice02-pinned-package-command/slice-plan.md) | Explicit package adapter and prepare command, one consumer tool-lock transaction, verified package materialization, frozen/offline invocation of the actual exported CLI graph | Accepted S01; actual JSR package creation/publication separately approved after exact payload review; real separate registry consumer required for final S02 acceptance |
 | [S03 — reversible local override and composition](slice03-local-override-composition/slice-plan.md) | Public plugin link/unlink select matching local descriptor/code with source preparation, no broken-override remote fallback; restore committed package behavior and finish platform/docs/arc composition | Accepted S02 e170; actual macOS/authorized Ubuntu candidate and fresh final verdict; no generic scaffolder/Bitwig/book implementation |
 
-Plan S02/S03 deeply near assignment against their actual accepted inputs. The
+S02/S03 were planned deeply near assignment against actual accepted inputs. The
 [package contract](artifacts/package-contract.md) resolves consequential shared
 schema/ownership/failure choices before dependent slices; it does not claim
 unimplemented commands. Normal slices include their own docs/regression gates.
@@ -155,6 +157,11 @@ are recorded in the issued S02 plan and readiness artifact. Actual cold/offline
 implementation proof remains required before acceptance.
 
 ## Version history
+
+- v1.6 —2026-12-09: close27child/7arc at6884 after actual approved publication,
+  final independent Mac/public/admission and Ubuntu48469837571 evidence plus
+  unconditional fresh assembly. Retain failures, process deviations and debt;
+  only project P08-A02 bubbles done, no next arc or source propagation.
 
 - v1.5 —2026-12-09: S03 correction01 groups independently reproduced strict
   schema/Git recovery defects, discriminating safety controls and promised

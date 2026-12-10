@@ -2,25 +2,25 @@
 
 Plan: [CLI plugins](project-plan.md). Opened 2026-12-08.
 
-Current Arc02 update2026-12-09: whole packaged-dependency arc authorized in
-Autonomous Mode from accepted Arc01 dacb. [Arc02](arc02-packaged-plugin-dependencies/arc-plan.md)
-now has A02-01/02/03 done/four open after S01 closes9/9 atbcffe4ce and
-S02 closes9/9 ate170a791, including actual approved JSR and independent
-consumer/lock/graph/grant/lifecycle proof. S03 local overrides and actual Linux/
-final assembly remain. No additional project row closes. P08-A01 stays done; P08-A02 and
-seventeen other rows open.
+Current Arc02 closure2026-12-09: [Arc02](arc02-packaged-plugin-dependencies/arc-plan.md)
+closes27child/7arc at6884d0a6 after actual approved JSR, independent public/Mac/
+admission and Ubuntu48469837571 plus unconditional fresh assembly PASS. S01,
+S02 and S03 each close9rows with retrospectives. Only P08-A02 additionally
+closes; P08-A01 remains done and17other project criteria remain open. See
+[final composition](arc02-packaged-plugin-dependencies/cdc-verification.md).
+No Arc03, project completion, merge/release or source propagation.
 
 This preserves research/design obligations and tracks the proposed delivery.
-Eighteen project rows remain `open`; P08-A01 is independently `done` after
-actual Arc01 closure. Higher-scale delivery/Operator acceptance remains
-separate from the accepted local arc. Historical research/planning
+Seventeen project rows remain `open`; P08-A01/A02 are independently `done`.
+Higher-scale delivery/Operator acceptance remains separate from accepted arcs.
+Historical research/planning
 self-checks below remain attested. The two operator requirements remain P08-08 and P08-09.
 Duncan authorized roadmap/first-arc/first-slice planning, selected 0.6.x source
 and added book coverage. The [contract](artifacts/plugin-contract.md) and child
 open sets were prepared. Current authority supersedes that original planning
-phase: S01 and S02 now each have nine independently accepted child rows.
+phase: both completed arcs now each have27 independently accepted child rows.
 
-Current local progress: S01 at3d3a9feb and S02 atc8251a68 are independently
+Historical Arc01 midpoint: S01 at3d3a9feb and S02 atc8251a68 were independently
 accepted with retrospectives; [S02 review](arc01-local-plugins/slice02-lykn-project-provider/cdc-verification.md)
 reproduces207/8/4/16/1 plus full gate and citations64/601. This supplies partial
 local evidence for P08-04/05/06/07/08/09 and P08-A01. The row narratives below
@@ -59,12 +59,16 @@ owned; no later arc or whole-project completion.
 | P08-13 | The selected `lykn plugin create` workflow generates an ordinary plugin that builds/stages and runs as `lykn test-plugin test-command` through a separate consumer's public dependency/activation mechanism. | After design/implementation: independently execute the real generator in an empty temporary destination, build/test/stage its output, activate it normally in a separate consumer, invoke the child and assert distinctive output/context and exit status. | correctness-grade | Duncan's recursive scaffolding proposal, 2026-12-08 | open | Attested: [bounded scaffold witness](artifacts/research/canonical-examples.md#one-bounded-generation-and-consumption-witness), [contract](artifacts/plugin-contract.md). | One generation then normal consumption. Core owns plugin namespace; Arc03 details bundling/templates/bootstrap. No public publication or private registration shortcut assumed. |
 | P08-14 | The book's tooling chapter explains the capability, mechanics, credited inspirations, worked reference and independent plugin authoring, emphasizing the unified language/tooling CLI. | Independently follow the chapter's actual Lykn commands through normal provider/consumer activation, verify inspiration attribution, changed examples, whole-book gate and rendered navigation/content; reconcile with accepted API and Project02 Arc16 edition requirements. | correctness-grade | Duncan's book-arc request, 2026-12-08 | open | Attested scope: [book arc requirements](project-plan.md#book-arc-requirements); book target src/part6/chapter30/4-lykn-cli.md. | One user-facing lykn language/plugin-host command; no invented current REPL or zero-dependency claim. Separate book repository; build-tool policy resolved at Arc05 preparation. |
 | P08-A01 | Arc01's local provider increments compose into a usable independently reviewed capability. | Reconcile every Arc01 child/DoD row and independently demonstrate executable plus Lykn-project providers, core ownership, broken-consumer independence and supported lifecycle. | serious | Proposed roadmap, Arc01 | done | [Independent composition verification](arc01-local-plugins/cdc-verification.md):27/27child and7/7arc, actual code/source/fresh review/macOS/PTys/Ubuntu48240604239 full gate/final diff at productdacb3a79. | Local-provider arc accepted2026-12-09; remaining project arcs/Operator final acceptance and ordinary-CI maintenance remain open. |
-| P08-A02 | Packaged dependency delivery composes with the local contract and explicit development overrides. | Independently consume actual packaged provider artifacts/exports/assets through the selected registry route, demonstrate pin/lock/offline and override restoration behavior, retain existing package controls. | serious | Proposed roadmap, Arc02 | open | Planning: [contract](artifacts/plugin-contract.md#packaged-providers-and-local-overrides--arc02). | Roadmap only; detailed graph/transaction schema before assignment. |
+| P08-A02 | Packaged dependency delivery composes with the local contract and explicit development overrides. | Independently consume actual packaged provider artifacts/exports/assets through the selected registry route, demonstrate pin/lock/offline and override restoration behavior, retain existing package controls. | serious | Proposed roadmap, Arc02 | done | [Final independent composition](arc02-packaged-plugin-dependencies/cdc-verification.md):27child/7arc, actual published0.1.0/consumer and overrides, Mac/Ubuntu48469837571 full gates, exact6884 product/final diff and unconditional fresh PASS. | Arc02 accepted; warnings/deviations/residual owners retained, no npm/platform/project-completion overclaim. |
 | P08-A03 | The public scaffolder/reference and generated consumer compose through the ordinary plugin contract. | Independently reproduce the bounded generation, build/test/stage and normal activation/invocation chain; no privileged test registration or recursive runaway. | serious | Proposed roadmap, Arc03 | open | P08-12/13 and contract reference direction. | Roadmap only; bundling and template scope before assignment. |
 | P08-A04 | Bitwig adopts a useful tool through the public capability without provider-specific core changes. | Agree a bounded owning-project operation, independently invoke it through normal Lykn registration/dependency paths and retain the actual host/consumer witness and limitations. | serious | Proposed roadmap, Arc04 | open | Bitwig relationship in project plan. | External readiness is unproven; no host behavior inferred from a generic fixture. |
 | P08-A05 | Book additions compose with accepted plugin behavior and the existing edition work. | Independently reconcile P08-14, actual reference/API versions, rendered chapter/navigation and book-edition obligations; resolve all stale-example or build findings. | serious | Proposed roadmap and Duncan's book request, Arc05 | open | [Book requirements](project-plan.md#book-arc-requirements). | Can progress after Arc03; Arc04 needed only for claims about actual Bitwig integration. |
 
 ## Version history
+
+- **v1.2 —2026-12-09:** close only P08-A02 on actual composed Arc02 evidence,
+  27child/7arc, approved registry and Ubuntu plus fresh verdict. P08-A01 remains
+  done;17other rows stay open. No next arc or whole-project acceptance.
 
 - **v1.1 — 2026-12-09:** Close only P08-A01 after independently verified Arc01
   composition and actual Linux gate. All 27 child/seven arc rows done; eighteen

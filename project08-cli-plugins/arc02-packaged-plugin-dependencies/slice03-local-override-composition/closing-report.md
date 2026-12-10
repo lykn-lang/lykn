@@ -1,4 +1,45 @@
-# S03 CC candidate return — not closure
+# S03 closing report
+
+**Closed2026-12-09 Chicago:** all9 rows independently done at product
+6884d0a65aa9f72877a3fb3047ac13cad48f7542 on codex/cli-plugins-packages.
+Three preserved correction passes; no source propagation or next arc.
+
+Registered package commands now support explicit reversible local source
+selection with matching descriptor/export/assets, one actual source build,
+consumer-owned complete runtime replacement/inheritance and safe ignored state.
+Malformed/broken overrides fail without stale or remote fallback. Unlink restores
+the unchanged committed public pin/tool lock/cache/policy. Git/non-Git recovery
+and precommit versus COMMITTED durability outcomes are concrete and documented.
+
+CDC independently reviewed the full source, reproduced native/cold/public/
+admission controls and ran the final unchanged Mac canonical gate. Actual
+[Ubuntu48469837571](artifacts/evidence/ubuntu-attempt01/receipt.md) at reviewed
+validation7edd5141 proves exact6884 product equality, full gate and final tracked
+diff0, plus real public/source/public context/argv/offline/lock restoration.
+The [fresh final verdict](../artifacts/final-composition-review.md) is unconditional
+PASS after actual registry/Linux receipts. It is not a pre-Linux condition.
+
+Counts: CLI104/233, local15, M6macro14, executable4/lifecycle5/seeded package1/
+dist8/project8/permissions16/scaffold1, language1217; JS1578/67steps/docs482;
+citations64/601. All selected native groups0failed/ignored/filtered. Mac actual
+public0.1→local0.2/Local→SOURCE→broken→restore→unlink keeps41a5 execution identity,
+applicable by exact source/release-byte bridge. Linux's source specimen is0.1/
+Hello; its native edit and Mac contrast are not conflated. The [admission matrix](artifacts/evidence/admission-6884/receipt.md)
+directly supplies the previously missing negative/template families.
+
+Preserve docs15nonselected blocks/nine empty files, Linux DD53 absent external
+body despite wrapper pass, cargo-binstall cargo-outdated0.20 WARN and publisher
+slow-types warning. Guide timing and prohibited Python version query remain
+actual process deviations; no-script/helper is attestation, not an exported raw
+transcript. [Verification](cdc-verification.md) and [retrospective](cdc-retrospective.md)
+retain all rejected/failed receipts and residual D-2612-TPKG/M6CI/ASYNCGUIDE owners.
+1/3 CI attempts used;2unused. No full Mycelium/Windows/Deno2.3/npm parity or
+permanent ordinary-CI repair. Arc02 closes; Arc03/project closure is unassigned.
+
+## Historical CC candidate return —90084672, not current status
+
+The original doer return below is preserved as its historical snapshot. Its
+pending/open statements were superseded by the final independent evidence above.
 
 **Disposition:** CC returned a scoped local candidate after correction02; all
 nine rows remain open/attested pending CDC and final platform/assembly evidence.

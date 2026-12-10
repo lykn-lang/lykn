@@ -1,7 +1,7 @@
 ---
 project: project08-cli-plugins
 status: active
-version: "1.15"
+version: "1.16"
 planned-release: null
 implementation-source: release/0.6.x
 depends-on: []
@@ -23,11 +23,11 @@ the extension contract should serve unrelated domains too.
 
 ## Authorization and current status
 
-**Current Arc02 authority — 2026-12-09.** Verbatim Operator instruction:
+**Completed Arc02 authority — 2026-12-09.** Verbatim Operator instruction:
 
 > Excellent! Let's plan Arc02 down to its first slice, then work through the whole arc in Autonomous Mode with the same CDC/CC models :-D
 
-This opens `arc02-packaged-plugin-dependencies` through whole-arc planning,
+This authorized `arc02-packaged-plugin-dependencies` through whole-arc planning,
 near-slice preparation, implementation/corrections, independent reviews,
 local commits, composition, closure and CDC retrospectives. Requested models
 remain CDC/reviewer OpenAI `gpt-6.1-sol`/high and CC `gpt-6-luna`/high, with
@@ -43,22 +43,19 @@ source editing. Arc01 branch/ref and release/0.6.x82f1b65b remain preserved.
 Planning intake was clean0127eeff. Applicable guide wayfinder/full09 and routed
 guides must be read before dependent Lykn authoring, with actual extents kept.
 
-Current Arc02 checkpoint: [S01](arc02-packaged-plugin-dependencies/slice01-publishable-provider/cdc-verification.md#final-acceptance--bcffe4ce)
-accepted9/9 atbcffe4ce05eee54ef253f9d0e0cb818747633629, with independent
-local full gate/author controls and retrospective. A02-01 done, six arc rows
-open at its close; [S02](arc02-packaged-plugin-dependencies/slice02-pinned-package-command/cdc-verification.md#final-acceptance--e170a791)
-now independently closes9/9 at e170a7915f106f01199bc7a5db76bbaba9354b0d after
-actual approved public0.1.0 and separate-consumer/lock/CLI/offline/lifecycle
-proof. Arc02 has three rows done/four open and18 child rows done. CDC owns
-planning/index after root/CC lease returns. [S03](arc02-packaged-plugin-dependencies/slice03-local-override-composition/slice-plan.md)
-is locally ready at6884d0a6 after correction3/5, independent final canonical,
-actual-public byte applicability and fresh source/workflow review. The owning
-cold-host fixture is repaired, with earlier failure retained. Root holds source/
-index for CI review/approval; CDC owns planning/index. Nine S03 rows and four arc
-rows remain open pending final reconciliation/actual Linux/fresh assembly.
-Validation7edd5141 and its committed Linux proposal are local, not authority.
-P08-A02 remains open. Published sourcebb
-and later provider-README-only divergence are explicitly distinguished.
+**Current checkpoint: Arc02 closed**,27/27child and7/7arc independently done at
+6884d0a65aa9f72877a3fb3047ac13cad48f7542. S01 acceptedbcffe4ce/S02e170a791/
+S036884 each close9rows with retrospectives. Actual approved public0.1.0,
+separate consumer, final Mac/public/admission and Ubuntu48469837571 at reviewed
+validation7edd5141 plus unconditional fresh assembly PASS complete the scope.
+See [final verification](arc02-packaged-plugin-dependencies/cdc-verification.md),
+[report](arc02-packaged-plugin-dependencies/closing-report.md) and
+[retrospective](arc02-packaged-plugin-dependencies/cdc-retrospective.md).
+Task6884/release82/Arc01dacb remain unchanged; CDC owns final planning/source
+verification after root's lease return. Project P08-A02 closes alongside A01,
+17other rows stay open. Arc03 is unassigned. Published sourcebb and later
+provider-README-only divergence, process deviations and residual owners remain
+explicit; no whole-project closure or source propagation.
 
 Operator subsequently explicitly instructed: “create @lykn/plugin-fixture and
 publish 0.1.0 under Apache-2.0 using the reviewed payload, then carry on through
@@ -66,14 +63,13 @@ Arc02”. This authorizes only the exact fixture creation/publication in the
 [reviewed proposal](arc02-packaged-plugin-dependencies/slice02-pinned-package-command/artifacts/jsr-publication-proposal.md#recorded-publication-authority).
 Operator subsequently approved the reviewed7edd validation push and up to3
 CI-only Ubuntu attempts on immutable6884 with unchanged full gate/tools/
-permissions; root owns remote/source-index execution. Exact verbatim authority,
-ref and initial0/3 counter live in arc02 artifacts/linux-witness-proposal.md.
+permissions; root executed the exact push and successful job,1/3 used,2unused.
+Exact verbatim authority/ref/counter/history live in arc02 artifacts/linux-witness-proposal.md.
 No release, PR, merge, VM or source propagation is authorized.
 Arc01's unused CI attempts are immutable-
-product/arc-scoped and do not transfer. Prepare concrete external identity,
-payload/effects and registry/platform evidence routes for separate approval.
+product/arc-scoped and did not transfer. No further run/upload is needed.
 No Arc03 or whole-project closure. Historical authority/checkpoints below
-remain provenance, superseded only within this explicit current Arc02 scope.
+remain provenance, superseded only within this completed Arc02 scope.
 
 **Arc01 closed2026-12-09:** immutable productdacb3a79 now has all27child/7arc
 rows independently done, actual Ubuntu48240604239 canonical gate/final diff
@@ -82,7 +78,7 @@ fresh assembly review. [Final arc verification](arc01-local-plugins/cdc-verifica
 [closing report](arc01-local-plugins/closing-report.md) and complete slice/arc
 retrospectives reconcile actual evidence and remaining qualifications. Project
 P08-A01 is done;18other criteria remain open. At that close later arcs were
-unstarted; Arc02 is now active above. Historical checkpoints below retain
+unstarted; Arc02's later closure is recorded above. Historical checkpoints below retain
 authority/failure chronology rather than competing current-state claims.
 
 Operator's [verbatim bounded continuation](arc01-local-plugins/artifacts/ubuntu-witness-iteration03.md#bounded-continuation-authority--2026-12-09)
@@ -378,6 +374,11 @@ implementer has been dispatched and no source files changed. Implementation,
 independent review, composition and human acceptance remain future work.
 
 ## Version history
+
+- **v1.16 —2026-12-09:** close only Arc02/P08-A02 at6884 after27child/7arc,
+  actual JSR, final Mac/direct admission, Ubuntu48469837571 and unconditional
+  fresh assembly. All reports/retrospectives retain failures, deviations/debt;
+  17other project rows remain open, no Arc03/source propagation.
 
 - **v1.15 —2026-12-09:** S03's full open set is issued from accepted e170,
   with nine rows, explicit local source/permission/ignored-state/Git/atomic

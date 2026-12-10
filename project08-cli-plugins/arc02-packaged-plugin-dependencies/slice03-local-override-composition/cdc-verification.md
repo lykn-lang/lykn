@@ -1,4 +1,11 @@
-# S03 CDC verification — initial candidate rejected
+# S03 CDC verification
+
+**Final acceptance:**6884d0a65aa9f72877a3fb3047ac13cad48f7542; nine rows
+independently done. Actual approved Ubuntu48469837571 and the unconditional
+fresh final verdict complete Mac/public/direct-admission evidence. See Final
+acceptance below. Earlier candidate/open statements are historical dispositions.
+
+## Initial dc0 review — rejected
 
 No row is closed. CDC reviewed all twelve changed paths at
 dc0ef74f7c682ea6d71882b036b67b2e111c1d40, including all777 lines of local.rs
@@ -232,3 +239,39 @@ subject to fresh final applicability. No production/test/workflow or repository
 source/index change, extra gate replay or CC correction pass occurred. S03-02
 is now locally evidenced; all nine rows still await final disposition with
 actual Linux/assembly rather than doer self-acceptance.
+
+## Final acceptance — 6884d0a6
+
+CDC accepts all nine S03 obligations after actual source review, independent
+reproduction and [unconditional fresh assembly PASS](../artifacts/final-composition-review.md).
+The [Ubuntu primary receipt](artifacts/evidence/ubuntu-attempt01/receipt.md)
+binds validation7edd5141 to exact product6884, one successful job, unchanged
+full gate and final tracked diff0. Task6884/release82/Arc01dacb are preserved.
+1/3 approved CI attempts used,2unused; no additional remote action is needed.
+
+S03-01 strict object/null/duplicate/catalogue behavior ran in local15/native233
+on Mac/Linux. S03-02's six direct new-link negatives and fresh override template
+positive have separate originals/fresh review; owner tests are not relabelled.
+S03-03/04 public/local0.2/edit/broken/recovery/unlink, grants/flags and byte
+preservation combine the captured Mac specimen, exact-byte6884 bridge and Linux
+native/cold-policy plus public restoration. S03-05 includes real Git recovery,
+8 private ownership/Git/handler cases and held-guard controls; postcommit proof
+retains its private handler/native runtime scope. S03-06 lifecycle/core/context/
+argv combines accepted Arc01/S02, final regressions and actual registry routes.
+S03-07 guidance was reviewed and normal commands followed. S03-08 actual
+platform/registry gates pass. S03-09 reconciles the row/report/retrospective/
+arc/project records; no conditional Linux verdict or self-acceptance remains.
+
+Final selected counts: CLI104/233, M6macro14, executable4/lifecycle5/local15/
+seeded package1/dist8/project8/permissions16/scaffold1, language1217;
+JS1578/67steps/docs482, citations64/601. Native selected groups have0failed/
+ignored/filtered. Retain docs15nonselected blocks/nine empty files, Linux DD53
+wrapper pass with absent external body and actual cargo-binstall cargo-outdated
+0.20 WARN. Earlier publisher slow-types warning and failed attempts remain.
+No full Mycelium/Windows/Deno2.3/npm-parity or ordinary-CI-repair claim.
+
+Guide timing/Python query remain actual process deviations; no-script/helper
+is attested without an exported raw transcript. Continuation was not retroactive
+permission. D-2612-TPKG/M6CI/ASYNCGUIDE retain residual owners. The [report](closing-report.md)
+and [retrospective](cdc-retrospective.md) preserve these limits. No Arc03,
+whole-project completion, merge/release or source propagation follows.

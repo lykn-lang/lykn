@@ -1,13 +1,13 @@
 # S03 — reversible local override and composition
 
-Current checkpoint:6884d0a65aa9f72877a3fb3047ac13cad48f7542 after correction3/5.
-The owning cold-cache fixture failure is repaired with explicit per-test graph
-preparation. Independent final canonical/public-byte applicability and fresh
-source/workflow review pass. All nine rows remain open for final reconciliation/
-actual Linux/fresh assembly. Root holds source/index for CI approval review;
-CDC owns planning/index. Validation7edd5141 is prepared locally only.
-The C02 prompt and original/C01/C02 issued bytes and candidate histories are
-preserved. The original initial prompt is preserved. Exact accepted slice input is
+Closed2026-12-09 Chicago:6884d0a65aa9f72877a3fb3047ac13cad48f7542 after
+correction3/5, all9 rows independently done. Final Mac gate/public-byte bridge,
+direct admission controls, actual Ubuntu48469837571 at validation7edd5141 and
+unconditional fresh assembly PASS complete the scope.1/3 CI attempts used,
+2unused. CDC owns final planning/source verification after root's lease return;
+no source edits/builds or further remote action are needed. No Arc03 starts.
+Initial/C01/C02/C03 issued bytes and all candidate/failure histories are
+preserved. Exact accepted slice input is
 e170a7915f106f01199bc7a5db76bbaba9354b0d on codex/cli-plugins-packages in
 the existing .worktrees/0.6.x task checkout. S02 closes9/9 at planning2bfd5f89;
 S01/S02 supply18 accepted child rows and A02-01/02/03. Release82/Arc01dacb stay
@@ -18,8 +18,9 @@ Same authorized Autonomous whole-Arc02 endpoint and requested models:
 CDC/review gpt-6.1-sol/high, CC gpt-6-luna/high. Existing fresh approved CDC-model
 context checks final assembly and actual external receipts. Two contributors;
 cdc-verification.md, not doer self-acceptance. No Arc03/project completion,
-source propagation, push/CI/release/PR/merge/VM or further publication/version.
-The one fixture upload is complete; unused Arc01 CI attempts do not transfer.
+source propagation, additional push/CI/release/PR/merge/VM or publication/version.
+Root's separately approved one validation run is complete; the fixture upload
+is complete and unused Arc01 CI attempts never transferred.
 
 ## Useful increment and binding public behavior
 

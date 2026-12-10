@@ -111,3 +111,11 @@ https://github.com/lykn-lang/lykn/actions/runs/48469837571. Status was in_progre
 in the unchanged canonical step after successful identity/product/tool/frozen-
 assertion prerequisites. Root alone monitors/captures originals; no retry or
 amendment occurred. Final outcome and original job receipts remain pending.
+
+Final outcome: attempt1/3 completed SUCCESS, all steps, exact7edd/product6884.
+CDC/fresh independently inspected original run/job metadata/logs, full gate,
+public/source/restored context/tail/offline, unchanged lock hashes and final
+tracked diff0. [Original receipts](../slice03-local-override-composition/artifacts/evidence/ubuntu-attempt01/receipt.md)
+are byte-preserved; unconditional final assembly PASS closes the external gate.
+1used/2unused; no retry/amendment/additional remote action. The earlier in-flight
+and pre-push checkpoints remain chronological history, not current status.

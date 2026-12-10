@@ -1,27 +1,19 @@
 # Project 08 — CLI plugins
 
-Current authority2026-12-09 opens all of Arc02 packaged-plugin dependencies:
-plan through first slice, then execute/independently review/close the entire
-arc in Autonomous Mode with unchanged requested CDC/reviewer Sol6.1 High and
-CC Luna6 High. Verbatim instruction and exact endpoint live at the current
-project-plan entrypoint. Consume Arc01dacb on dedicated
-`codex/cli-plugins-packages` in exclusively reassigned `.worktrees/0.6.x`;
-preserve Arc01/release refs. Operator subsequently explicitly authorized
-creation of @lykn/plugin-fixture and publication of only0.1.0 Apache-2.0 using
-the reviewed payload, then continuation through Arc02; exact authority/effects
-are in S02 artifacts/jsr-publication-proposal.md. That action succeeded and
-root returned its source lease. S02 closes9/9 ate170a791 after actual independent
-registry proof. S03 local candidate6884d0a6 has completed correction3/5,
-independent canonical/public applicability and fresh source/workflow review.
-All nine rows remain open for final reconciliation/Linux/assembly. Root holds
-source/index for exact CI review/approval; CDC owns planning/index. Validation
-7edd5141 is prepared only locally; the committed Linux proposal is not authority.
-Operator now explicitly approved the reviewed7edd validation push and up to3
-CI-only Ubuntu attempts on immutable6884/full-gate/tools/permissions; exact
-authority and initial0/3 counter are in arc02 artifacts/linux-witness-proposal.md.
-Root alone owns remote/source-index execution; CDC private admission controls
-are separately bounded. No release/merge/VM/Arc03 or project closure. Prior
-Arc01-only restrictions below are historical, not a renewed source question.
+Arc02 is closed2026-12-09 Chicago:27child/7arc rows independently done at
+6884d0a65aa9f72877a3fb3047ac13cad48f7542 on codex/cli-plugins-packages in
+.worktrees/0.6.x. Requested CDC/reviewer Sol6.1/high and CC Luna6/high remained.
+Actual approved @lykn/plugin-fixture0.1.0 publication, separate registry consumer,
+Mac/public/admission and Ubuntu48469837571 plus unconditional fresh final review
+complete the endpoint. Validation7edd5141 was the sole approved push/job,1/3
+used,2unused; exact authority/receipts live under arc02. Task6884/release82/
+Arc01dacb are preserved. CDC owns final planning/source verification after root's
+lease return; no further source/build/remote action is needed. All child/arc
+reports and retrospectives retain guide timing, prohibited Python query,
+attestation limits, warnings and residual owners. Project P08-A02 alone now
+bubbles done alongside P08-A01;17other project rows remain open. Arc03 is
+unassigned. No merge/release/VM/project completion or source propagation.
+Historical authority below remains provenance, not a renewed source question.
 
 Read the repository-level `../AGENTS.md` and this project's `project-plan.md`
 and `ledger.md` before work. Planning lives on branch `planning`, worktree
