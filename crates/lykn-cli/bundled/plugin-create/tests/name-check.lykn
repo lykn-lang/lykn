@@ -1,0 +1,6 @@
+;; Test entrypoint for the public name predicate with encoded line terminators.
+(import "./mod.js" (valid-plugin-name))
+(bind _name (decodeURIComponent (get Deno:args 0)))
+(if (valid-plugin-name _name)
+  (Deno:exit 1)
+  (Deno:exit 0))

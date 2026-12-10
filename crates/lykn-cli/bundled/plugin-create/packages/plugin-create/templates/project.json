@@ -1,0 +1,14 @@
+{
+  "workspace": ["./packages/__PLUGIN_NAME__"],
+  "imports": {
+    "@your-scope/__PLUGIN_NAME__": "./target/lykn/build/__PLUGIN_NAME__/mod.js",
+    "@your-scope/__PLUGIN_NAME__/": "./target/lykn/build/__PLUGIN_NAME__/",
+    "testing": "jsr:@lykn/testing@0.5.2",
+    "testing/": "jsr:@lykn/testing@0.5.2/"
+  },
+  "tasks": {
+    "build": "lykn build",
+    "test": "lykn build && lykn test",
+    "dist": "lykn dist"
+  }
+}

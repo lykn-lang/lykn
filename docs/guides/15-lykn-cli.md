@@ -1,7 +1,8 @@
 # lykn CLI
 
-The lykn command-line tool: compiling, formatting, and syntax checking
-`.lykn` source files. The CLI is a single Rust binary with no runtime
+The lykn command-line tool compiles, formats, and syntax-checks `.lykn` source
+files. Macro-free native compilation is self-contained. Deno-backed execution
+and user-defined macro evaluation use Deno and may acquire their own runtime
 dependencies.
 
 ---
@@ -52,6 +53,36 @@ Must start with a letter.
 
 The generated project is immediately runnable (`./bin/lykn run`) and
 testable (`./bin/lykn test`). Git is initialized automatically.
+
+### `lykn plugin create` — Create a source-only plugin project
+
+`lykn plugin create NAME [--path DIR]` creates the bundled executable-plugin
+reference in an existing parent directory. The name must start with a
+lowercase letter and contain only lowercase letters, digits, and hyphens.
+`--path` names the parent directory; without it, the current working directory
+is used. The destination must not already exist.
+
+```sh
+lykn plugin create weather-tool --path ./examples
+cd examples/weather-tool
+lykn build
+lykn test
+lykn dist
+lykn run --allow-read=target/lykn/build/weather-tool/templates target/lykn/build/weather-tool/cli.js test-command Ada
+```
+
+The generated project contains a pure Lykn library, a source CLI with a
+module-relative greeting asset, package exports for `.` and `./cli`, and a
+starter test using the Lykn testing DSL. The CLI's `test-command`, `inspect`,
+and `help` modes provide a small example for extending the provider. The
+reference keeps the compiled binary out of the generated tree and does not
+initialize Git. Creating the files uses the bundled Lykn generator and does
+not fetch project dependencies; later `lykn test` resolves the starter test's
+declared testing dependency through Deno.
+
+If creation cannot acquire the destination directory, it leaves no project
+there. An I/O failure after acquiring that directory can leave a partial new
+project; the command reports its location and does not remove it.
 
 ---
 

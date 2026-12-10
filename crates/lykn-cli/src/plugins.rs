@@ -2,6 +2,7 @@
 
 mod local;
 mod package;
+pub(crate) mod scaffold;
 
 use clap::{Args, Parser};
 use serde::Serialize;

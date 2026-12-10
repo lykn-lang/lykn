@@ -1,0 +1,123 @@
+;; The generator reads only its bundled, module-relative templates.
+(import "./mod.js" (valid-plugin-name render-template))
+
+(bind _template-root (new URL "./templates/" import:meta:url))
+
+(async (func _read-template
+  :args (:string filename)
+  :returns :string
+  :body (await (Deno:readTextFile (new URL filename _template-root)))))
+
+(async (func _write-new
+  :args (:string path :string contents)
+  :returns :void
+  :body
+  (await (Deno:writeTextFile path contents (obj :createNew true)))))
+
+(func _usage
+  :args (:number code)
+  :returns :void
+  :body
+  (block
+    (console:log "Usage: lykn plugin create NAME [--path DIR]")
+    (console:log "Create a source-only Lykn plugin project in an existing parent directory.")
+    (Deno:exit code)))
+
+(async (func _create
+  :args (:string name :string parent)
+  :returns :void
+  :body
+  (block
+    (bind project-template (await (_read-template "project.json")))
+    (bind package-template (await (_read-template "package-deno.json")))
+    (bind module-template (await (_read-template "package-mod.lykn.tmpl")))
+    (bind cli-template (await (_read-template "package-cli.lykn.tmpl")))
+    (bind test-template (await (_read-template "mod_test.lykn.tmpl")))
+    (bind readme-template (await (_read-template "README.md")))
+    (bind license-template (await (_read-template "LICENSE")))
+    (bind gitignore-template (await (_read-template "gitignore")))
+    (bind greeting-template (await (_read-template "greeting.txt")))
+
+    (bind project-text (render-template name project-template))
+    (bind package-text (render-template name package-template))
+    (bind module-text (render-template name module-template))
+    (bind cli-text (render-template name cli-template))
+    (bind test-text (render-template name test-template))
+    (bind readme-text (render-template name readme-template))
+    (bind license-text (render-template name license-template))
+    (bind gitignore-text (render-template name gitignore-template))
+    (bind greeting-text (render-template name greeting-template))
+
+    (bind destination (template parent "/" name))
+    (bind package-dir (template destination "/packages/" name))
+    (bind test-dir (template destination "/test"))
+
+    (try
+      (await (Deno:mkdir destination))
+      (catch error
+        (throw
+          (new Error
+            (template "could not create destination; no destination was acquired: " error:message)))))
+
+    (try
+      (block
+        (await (Deno:mkdir (template destination "/packages")))
+        (await (Deno:mkdir package-dir))
+        (await (Deno:mkdir (template package-dir "/templates")))
+        (await (Deno:mkdir test-dir))
+        (await (_write-new (template destination "/project.json") project-text))
+        (await (_write-new (template package-dir "/deno.json") package-text))
+        (await (_write-new (template package-dir "/mod.lykn") module-text))
+        (await (_write-new (template package-dir "/cli.lykn") cli-text))
+        (await (_write-new (template package-dir "/templates/greeting.txt") greeting-text))
+        (await (_write-new (template test-dir "/mod_test.lykn") test-text))
+        (await (_write-new (template destination "/README.md") readme-text))
+        (await (_write-new (template destination "/LICENSE") license-text))
+        (await (_write-new (template destination "/.gitignore") gitignore-text)))
+      (catch error
+        (throw
+          (new Error
+            (template
+              "scaffolding failed after destination acquisition; partial files remain at "
+              destination ": " error:message)))))
+
+    (console:log
+      (template
+        "Created source plugin project: " destination
+        "\nNext steps (from the project directory):\n  lykn build\n  lykn test\n  lykn dist"
+        "\nSee README.md for more usage and publishing guidance.")))))
+
+(async (func _main
+  :args ()
+  :returns :void
+  :body
+  (block
+    (bind args Deno:args)
+    (if (= args:length 0)
+      (_usage 2))
+    (bind action (get args 0))
+    (if (or (= action "--help") (= action "help"))
+      (_usage 0))
+    (if (not (= action "create"))
+      (_usage 2))
+    (if (< args:length 2)
+      (_usage 2))
+    (bind name (get args 1))
+    (if (not (valid-plugin-name name))
+      (block
+        (console:error "error: name must match [a-z][a-z0-9-]*")
+        (Deno:exit 2)))
+    (bind parent
+      (if (= args:length 2)
+        (Deno:cwd)
+        (if (and (= args:length 4) (= (get args 2) "--path"))
+          (get args 3)
+          (_usage 2))))
+    (await (_create name parent)))))
+
+(if import:meta:main
+  (try
+    (await (_main))
+    (catch error
+      (console:error (template "error: " error:message))
+      (Deno:exit 1))))

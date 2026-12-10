@@ -1,0 +1,26 @@
+{
+  "name": "@lykn/plugin-create",
+  "version": "0.1.0",
+  "exports": {
+    ".": "./mod.lykn",
+    "./cli": "./cli.lykn"
+  },
+  "lykn": {
+    "kind": "tooling",
+    "plugin": {
+      "version": 1,
+      "entrypoints": ["./cli"],
+      "assets": [
+        "templates/project.json",
+        "templates/package-deno.json",
+        "templates/package-mod.lykn.tmpl",
+        "templates/package-cli.lykn.tmpl",
+        "templates/mod_test.lykn.tmpl",
+        "templates/README.md",
+        "templates/LICENSE",
+        "templates/gitignore",
+        "templates/greeting.txt"
+      ]
+    }
+  }
+}

@@ -1,0 +1,4 @@
+target/
+dist/
+deno.lock
+lykn.plugins.lock.json
