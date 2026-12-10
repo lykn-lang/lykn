@@ -13,8 +13,13 @@ are in [execution notes](artifacts/execution-notes.md) and [candidate return](cl
 CDC independently reproduced the complete canonical gate on clean bb and the
 approved fresh reviewer cleared the bounded source findings. The exact
 [publication proposal](artifacts/jsr-publication-proposal.md) retains original
-receipts and payload hashes. All nine rows remain open pending the actual public
-registry witness and closing verification. Correction04 started from clean `fe96ff84` after passing
+receipts and payload hashes. All nine rows remain open pending CDC's complete
+independent verification and closing report. The original held registry phase
+is recorded through source commit `e170a7915f106f01199bc7a5db76bbaba9354b0d`:
+normal public prepare generated the real lock, the selected CLI and
+frozen/offline path ran, consumer build and guide15 test passed, and committed
+citations passed64/601. Exact logs/hashes are in execution-notes. Correction
+count remains4/5. Correction04 started from clean `fe96ff84` after passing
 canonical gate and resolved correction03, with a source-confirmed temporary-file cleanup ownership defect. Prior
 [correction03](cc-prompt-iteration03.md) addressed clean2cddb17e after a green
 gate and resolved correction02,
@@ -39,12 +44,16 @@ This continues the already-specified public-registry/real-lock/documentation
 phase of cc-prompt.md after its external gate, not a new repair requirement or
 correction reset. Correction04 is returned locally clear; count remains4/5.
 CDC's independent real consumer uses a frozen/cmp-verified bb binary separately.
+CDC subsequently reported its actual-public controls complete, with no new
+finding, and its generated lock byte-equal to CC's.
 
-CC now owns source/index solely to complete that original phase: normal actual
+CC owned source/index solely to complete that original phase: normal actual
 tool prepare in the tracked package-consumer example, commit its genuinely
 generated lykn.plugins.lock.json, and truthfully update package-consumer README,
 package-provider README and docs/guides/15-lykn-cli.md where preparation-only
-status became historical. These are a narrowed subset of the existing allowlist;
+status became historical. This doer phase is complete in `e170a791`; source
+ownership has returned to CDC for independent verification. These were a
+narrowed subset of the existing allowlist;
 do not change published provider code/config/assets or native product logic.
 Keep original publication payload/source/tool identities distinct from this
 later consumer-lock/guidance completion commit. No further upload/version,
@@ -90,12 +99,12 @@ Preparation sections own exact schema, per-alias object/null graph locks,
 atomic commit point, error classes and dynamic-import limits. No npm root
 adapter, SDK, installer/scaffolder, hooks, source recompilation or override yet.
 
-Actual public @lykn/plugin-fixture@0.1.0/Apache-2.0 plus separate consumer is
-required for final acceptance. Identity is selected for preparation only.
-Local protocol/process tests never substitute for registry evidence; no new
-test may silently return/ignore when the artifact is absent. Prepare a concrete
-reviewed payload/external-effects packet after local code/gates, then await
-Operator authority for creation/publication. S03/platform remains later.
+The approved actual public @lykn/plugin-fixture@0.1.0/Apache-2.0 artifact and
+separate consumer now exist; publication and CC's normal prepare/real-lock/CLI
+recipe are recorded in the held-phase evidence. Local protocol/process tests
+remain a distinct population and never substitute for registry evidence. CDC's
+independent separate-consumer controls, per-row review and closing verification
+are still required for final acceptance. S03/platform remains later.
 The [registry preparation route](../artifacts/registry-witness-preparation.md)
 organizes the later concrete payload approval and actual separate-consumer
 receipts; it grants no external authority or substitute acceptance.
@@ -255,9 +264,10 @@ under the same frozen cached lock (prints Ada); the lock contains remote graph
 identities/integrities and no local absolute paths. No repeated gate was needed.
 
 The source allowlist and three-slice boundary are coherent: S02 delivers the
-complete package preparation/invocation vertical, with actual public registry
-acceptance held until separately approved publication. No source/API or model
-choice remains unresolved. The same approved CC receives this accepted baseline.
+complete package preparation/invocation vertical; the exact fixture publication
+and CC's real consumer lock/command recipe are now evidenced above. Independent
+CDC row dispositions and retrospective remain open. No source/API or model
+choice remains unresolved. The same approved CC received this accepted baseline.
 
 | Loaded guidance | Application before dependent production work |
 | --- | --- |
