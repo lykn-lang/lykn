@@ -1,5 +1,13 @@
 # Arc03 Ubuntu authority —2026-12-10 Chicago
 
+Current counter: **attempt1/3 started,2unused**, not a completed Linux witness.
+Root's exact push created only the approved -v2 ref at671df339. GitHub
+[run48566784981](https://github.com/lykn-lang/lykn/actions/runs/48566784981),
+event push, workflow Arc03 Linux witness, exact head671df339, created
+2026-12-10T14:21:29Z, reported in_progress. Original push receipt is source
+target/lykn/arc03-s02/ubuntu-attempt01/push.raw. No other effect reported.
+Final job/raw metadata/outcome still pending; all Linux-dependent rows stay open.
+
 Root received the Operator's explicit answer to this displayed question,
 verbatim:
 
@@ -13,7 +21,7 @@ This authorizes the [reviewed v2 proposal](ubuntu-witness-proposal-v2.md):
 product08a20a1aa6da782d01c17244377a4d8a60f3e698 and initial validation
 671df33955ca133c2491000df21ead284111a1e1, exact GitHub destination
 lykn-lang/lykn refs/heads/codex/cli-plugins-scaffolder-linux-witness-v2.
-Budget: **three CI-only Ubuntu attempts authorized;0used at this record**.
+Initial approval snapshot: **three CI-only Ubuntu attempts authorized;0used**.
 No old budget transfer. Root revalidated clean source/validation/direct parent/
 release6884/single push URL and live remote-ref absence before first effect.
 

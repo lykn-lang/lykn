@@ -26,7 +26,7 @@ the extension contract should serve unrelated domains too.
 **Later narrow external authority2026-12-10 Chicago:** Operator explicitly
 replied “I approve!” to exact reviewed671df339/-v2 push and up to three CI-only
 Ubuntu attempts, immutable product08/full gate/tools/permissions. [Verbatim record](arc03-plugin-create-reference/artifacts/ubuntu-witness-authority.md)
-governs;3authorized/0used before first effect. Root owns source/index/transport,
+governs;3authorized, attempt1/3 now started as run48566784981,2unused. Root owns source/index/transport,
 CDC planning/final review. Actual Linux/final closure remain pending; no other
 push/ref/publication/release/merge/propagation/Arc04 authority.
 
@@ -58,8 +58,8 @@ Fresh02 confirms corrected applicability: S01 restored9/9, S02 local7/9 with
 07/09 held. Actual c4/78fe records remain historical, not relabelled. New
 validation671df339 is direct08 child on unique -v2 ref; exact source/Mac/workflow
 is reviewed ready for an approval question, unchanged gate/tools/permissions.
-Actual Linux/final closure held;0remote budget authorized/used. CDC owns planning;
-root receives source/index for explicit approval/remote transport phase.
+Actual Linux/final closure held; approved attempt1/3 is in progress at exact671,
+2unused. CDC owns planning; root owns source/index/remote transport and monitoring.
 CC owns source/index during execution; CDC owns planning. No Arc03 push,
 remote CI, publication, release or later propagation is
 authorized; prior CI budgets do not transfer. Historical checkpoints below

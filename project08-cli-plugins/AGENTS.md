@@ -3,7 +3,7 @@
 Latest narrow authority2026-12-10 Chicago: explicit Operator “I approve!” grants
 reviewed671df339 push to the exact -v2 GitHub ref and up to3CI-only Ubuntu
 attempts, immutable08/gate/tools/permissions. Verbatim question/reply and initial
-3authorized/0used budget: arc03-plugin-create-reference/artifacts/ubuntu-witness-authority.md.
+approval snapshot/current attempt1/3 counter: arc03-plugin-create-reference/artifacts/ubuntu-witness-authority.md.
 Root owns source/index/transport; CDC planning and final review. Earlier no-remote
 statements below remain chronology except for this exact newly approved scope.
 
@@ -14,7 +14,8 @@ on6884 in existing .worktrees/0.6.x. Corrected08a20a1a independently passes8/
 current full Mac gate; fresh02 confirms mandatory read finding resolved. S01
 restored9/9, S02 local7/9 after correction02/5. Exact new validation671df339 on
 the -v2 ref is fresh-reviewed ready for approval; old c4/78fe remain historical.
-Actual Linux/final closure unapproved/unrun,0budget used. CDC owns planning;
+Actual Linux/final closure pending approved run48566784981, attempt1/3 started.
+CDC owns planning;
 root receives source/index for the explicit approval/remote transport phase.
 CDC/reviewer remains OpenAI gpt-6.1-sol/high;
 CC gpt-6-luna/high, no substitution. CDC owns planning; CC owns source/index
