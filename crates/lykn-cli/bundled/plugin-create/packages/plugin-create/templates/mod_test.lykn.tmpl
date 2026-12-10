@@ -1,0 +1,14 @@
+(import-macros "testing" (test is-equal))
+(import "@your-scope/__PLUGIN_NAME__" (greet))
+
+(test "__PLUGIN_NAME__: greeting"
+  (is-equal (greet "Hello," "Ada") "Hello, Ada!"))
+
+(test "__PLUGIN_NAME__: default-name greeting"
+  (is-equal (greet "Hello," "World") "Hello, World!"))
+
+(test "__PLUGIN_NAME__: Unicode greeting"
+  (is-equal (greet "Hello," "雪") "Hello, 雪!"))
+
+(test "__PLUGIN_NAME__: empty-name greeting"
+  (is-equal (greet "Hello," "") "Hello, !"))

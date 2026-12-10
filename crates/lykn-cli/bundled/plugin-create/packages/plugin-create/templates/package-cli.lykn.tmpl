@@ -1,0 +1,47 @@
+;; The greeting asset is resolved beside this module, not from the caller cwd.
+(import "./mod.js" (greet))
+(bind _greeting-url (new URL "./templates/greeting.txt" import:meta:url))
+
+(func _help
+  :args ()
+  :returns :void
+  :body
+  (block
+    (console:log "Usage: lykn run packages/__PLUGIN_NAME__/cli.lykn [test-command|inspect|help] [NAME]")
+    (console:log "Commands: test-command (default), inspect, help")))
+
+(async (func _main
+  :args ()
+  :returns :void
+  :body
+  (block
+    (bind args Deno:args)
+    (bind action (?? (get args 0) "test-command"))
+    (if (or (= action "help") (= action "--help"))
+      (_help)
+      (if (= action "inspect")
+        (block
+          (bind context-text (Deno:env:get "LYKN_PLUGIN_CONTEXT"))
+          (bind context (if context-text (JSON:parse context-text) null))
+          (console:log
+            (JSON:stringify
+              (obj
+                :packageName "@your-scope/__PLUGIN_NAME__"
+                :args args
+                :context context))))
+        (if (= action "test-command")
+          (block
+            (bind raw-prefix (await (Deno:readTextFile _greeting-url)))
+            (bind prefix (raw-prefix:trim))
+            (bind name (?? (get args 1) "World"))
+            (console:log (template "__PLUGIN_NAME__: " (greet prefix name))))
+          (block
+            (console:error (template "error: unknown command " action))
+            (Deno:exit 2))))))))
+
+(if import:meta:main
+  (try
+    (await (_main))
+    (catch error
+      (console:error (template "error: " error:message))
+      (Deno:exit 1))))

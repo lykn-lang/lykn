@@ -1,0 +1,7 @@
+;; Pure library function; filesystem and terminal behavior belongs in cli.lykn.
+(func greet
+  :args (:string prefix :string name)
+  :returns :string
+  :body (template prefix " " name "!"))
+
+(exports greet)

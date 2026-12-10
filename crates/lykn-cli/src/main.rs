@@ -305,6 +305,15 @@ enum Commands {
 
 #[derive(Subcommand)]
 enum PluginCommands {
+    /// Create a bundled source-only Lykn plugin project
+    Create {
+        /// New project name (lowercase kebab-case)
+        #[arg(value_parser = plugins::scaffold::parse_name)]
+        name: String,
+        /// Existing parent directory (default: current directory)
+        #[arg(long)]
+        path: Option<PathBuf>,
+    },
     /// List registered plugin commands
     List,
     /// Prepare registered package plugin commands
@@ -416,6 +425,35 @@ fn dispatch(
             no_build,
             allow_dirty,
         } => cmd_publish(jsr, npm, dry_run, no_build, allow_dirty),
+        Commands::Plugin {
+            command: PluginCommands::Create { name, path },
+        } => {
+            let context_root = discovery.root.as_deref().unwrap_or(cwd);
+            let executable = match std::env::current_exe() {
+                Ok(path) => path,
+                Err(error) => {
+                    eprintln!("error: cannot identify the running lykn executable: {error}");
+                    process::exit(1);
+                }
+            };
+            match plugins::scaffold::create(&name, path.as_deref(), cwd, context_root, &executable)
+            {
+                Ok(status) => match status.code() {
+                    Some(code) => process::exit(code),
+                    None => {
+                        eprintln!(
+                            "error: plugin command plugin terminated without a numeric exit status"
+                        );
+                        process::exit(1);
+                    }
+                },
+                Err(error) => {
+                    let code = error.exit_code();
+                    eprintln!("error: {error}");
+                    process::exit(code);
+                }
+            }
+        }
         Commands::Plugin {
             command: PluginCommands::List,
         } => process::exit(discovery.list()),
