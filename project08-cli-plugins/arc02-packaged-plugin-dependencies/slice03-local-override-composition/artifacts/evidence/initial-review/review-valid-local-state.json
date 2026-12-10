@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "commands": {
+    "fixture-tool": {
+      "project": "/private/tmp/lykn-arc02-public.gXEfgq/provider-local",
+      "runtimeArgs": [
+        "--no-prompt",
+        "--allow-read=/private/tmp/lykn-arc02-public.gXEfgq/provider-local/target/lykn/build/plugin-fixture/templates",
+        "--allow-env=LYKN,LYKN_PLUGIN_CONTEXT"
+      ]
+    }
+  }
+}

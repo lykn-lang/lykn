@@ -1,0 +1,1 @@
+error: local plugin command "fixture-tool": lykn.plugins.local.json is tracked by Git; refusing local override use or mutation

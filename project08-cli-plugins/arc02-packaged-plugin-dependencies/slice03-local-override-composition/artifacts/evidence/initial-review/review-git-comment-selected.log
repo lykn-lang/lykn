@@ -1,0 +1,1 @@
+error: plugin command fixture-tool: invalid provider configuration at /private/tmp/lykn-arc02-public.gXEfgq/git-consumer/lykn.plugins.local.json: consumer .gitignore must end with /lykn.plugins.local.json

@@ -1,7 +1,8 @@
 # S03 — reversible local override and composition
 
-Current assignment: cc-prompt.md, initial issue2026-12-09 after this open-set
-commit and direct CDC handoff. Correction count0/5. Exact accepted input is
+Current assignment: cc-prompt-iteration01.md, correction1/5 on rejected candidate
+dc0ef74f after independent source review and reproduced controls. The original
+initial prompt is preserved. Exact accepted slice input is
 e170a7915f106f01199bc7a5db76bbaba9354b0d on codex/cli-plugins-packages in
 the existing .worktrees/0.6.x task checkout. S02 closes9/9 at planning2bfd5f89;
 S01/S02 supply18 accepted child rows and A02-01/02/03. Release82/Arc01dacb stay
@@ -247,8 +248,12 @@ temp controls with retained failure state. Existing deps/tempfile/std process
 patterns suffice, no new test framework. All consequential choices/oracles are
 resolved; private helper names/representations preserving them are discretionary.
 
-Assignment history: initial cc-prompt.md, issued on this open-set commit after
-accepted S02; active on direct dispatch. No correction issued yet. The required
+Assignment history: initial cc-prompt.md, issued on the open-set commit after
+accepted S02; candidate dc0ef74f passed its doer gate but is not accepted.
+Correction01 groups strict JSON shape/null, effective-ignore and unlink recovery
+defects, discriminating cached-only/safety evidence and promised guidance.
+See cdc-verification.md for reproduced failures and preserved original receipts.
+Correction count1/5; source ownership transfers to CC on direct dispatch. The required
 registry/Linux/final composition gates remain explicit, with original source
 and published artifact provenance preserved.
 
