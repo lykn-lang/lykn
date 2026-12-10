@@ -1,0 +1,85 @@
+   Compiling lykn-cli v0.6.0 (/Users/oubiwann/lab/lykn/lang/.worktrees/0.6.x/crates/lykn-cli)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.45s
+     Running tests/plugin_create.rs (target/debug/deps/plugin_create-d3f873a750f80ca8)
+
+running 7 tests
+DENO_DIR before cold create: []
+test create_rejects_invalid_names_and_preserves_unowned_destinations ... ok
+DENO_DIR immediately after cold create: ["dep_analysis_cache_v2", "dep_analysis_cache_v2-shm", "dep_analysis_cache_v2-wal", "node_analysis_cache_v2", "node_analysis_cache_v2-shm", "node_analysis_cache_v2-wal", "npm", "v8_code_cache_v2", "v8_code_cache_v2-shm", "v8_code_cache_v2-wal"]
+test relative_path_uses_original_nested_invocation_directory ... ok
+test canonical_generator_runs_through_a_public_local_project_registration ... ok
+test generator_reports_partial_output_after_destination_acquisition ... ok
+
+thread 'core_created_dist_relocates_and_runs_through_public_package_link' (154216823) panicked at crates/lykn-cli/tests/plugin_create.rs:1030:5:
+assertion failed: !consumer.join("lykn.plugins.local.json").exists()
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+preserved plugin-create evidence: /var/folders/dt/kc8ndn6d3kx8c1jnxr05drsh0000gn/T/plugin-create MCvK7H
+test core_created_dist_relocates_and_runs_through_public_package_link ... FAILED
+test generator_and_public_name_predicate_reject_invalid_names ... ok
+generated DSL test receipt:
+running 4 tests from ./target/lykn/test/test/mod_test.js
+weather-tool: greeting ... ok (470µs)
+weather-tool: default-name greeting ... ok (48µs)
+weather-tool: Unicode greeting ... ok (23µs)
+weather-tool: empty-name greeting ... ok (29µs)
+
+ok | 4 passed | 0 failed (2ms)
+
+
+Download https://jsr.io/@lykn/lang/meta.json
+Download https://jsr.io/@lykn/lang/0.5.2_meta.json
+Download https://jsr.io/@lykn/lang/0.5.2/mod.js
+Download https://jsr.io/@lykn/lang/0.5.2/reader.js
+Download https://jsr.io/@lykn/lang/0.5.2/expander.js
+Download https://jsr.io/@lykn/lang/0.5.2/compiler.js
+Download https://jsr.io/@lykn/lang/0.5.2/surface.js
+  test/mod_test.lykn -> target/lykn/test/test/mod_test.js
+Compiled 1 .lykn test file(s) to target/lykn/test.
+Download https://jsr.io/@std/assert/meta.json
+Download https://jsr.io/@std/assert/1.0.19_meta.json
+Download https://jsr.io/@std/internal/meta.json
+Download https://jsr.io/@std/internal/1.0.14_meta.json
+Download https://jsr.io/@std/assert/1.0.19/mod.ts
+Download https://jsr.io/@std/assert/1.0.19/almost_equals.ts
+Download https://jsr.io/@std/assert/1.0.19/array_includes.ts
+Download https://jsr.io/@std/assert/1.0.19/equals.ts
+Download https://jsr.io/@std/assert/1.0.19/exists.ts
+Download https://jsr.io/@std/assert/1.0.19/false.ts
+Download https://jsr.io/@std/assert/1.0.19/greater_or_equal.ts
+Download https://jsr.io/@std/assert/1.0.19/greater.ts
+Download https://jsr.io/@std/assert/1.0.19/instance_of.ts
+Download https://jsr.io/@std/assert/1.0.19/is_error.ts
+Download https://jsr.io/@std/assert/1.0.19/less_or_equal.ts
+Download https://jsr.io/@std/assert/1.0.19/less.ts
+Download https://jsr.io/@std/assert/1.0.19/match.ts
+Download https://jsr.io/@std/assert/1.0.19/not_equals.ts
+Download https://jsr.io/@std/assert/1.0.19/not_instance_of.ts
+Download https://jsr.io/@std/assert/1.0.19/not_match.ts
+Download https://jsr.io/@std/assert/1.0.19/not_strict_equals.ts
+Download https://jsr.io/@std/assert/1.0.19/object_match.ts
+Download https://jsr.io/@std/assert/1.0.19/rejects.ts
+Download https://jsr.io/@std/assert/1.0.19/strict_equals.ts
+Download https://jsr.io/@std/assert/1.0.19/string_includes.ts
+Download https://jsr.io/@std/assert/1.0.19/throws.ts
+Download https://jsr.io/@std/assert/1.0.19/assert.ts
+Download https://jsr.io/@std/assert/1.0.19/assertion_error.ts
+Download https://jsr.io/@std/assert/1.0.19/equal.ts
+Download https://jsr.io/@std/assert/1.0.19/fail.ts
+Download https://jsr.io/@std/assert/1.0.19/unimplemented.ts
+Download https://jsr.io/@std/assert/1.0.19/unreachable.ts
+Download https://jsr.io/@std/internal/1.0.14/format.ts
+Download https://jsr.io/@std/internal/1.0.14/build_message.ts
+Download https://jsr.io/@std/internal/1.0.14/diff.ts
+Download https://jsr.io/@std/internal/1.0.14/diff_str.ts
+Download https://jsr.io/@std/internal/1.0.14/styles.ts
+
+test create_is_cold_source_only_and_runs_the_generated_project ... ok
+
+failures:
+
+failures:
+    core_created_dist_relocates_and_runs_through_public_package_link
+
+test result: FAILED. 6 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.41s
+
+error: test failed, to rerun pass `-p lykn-cli --test plugin_create`
