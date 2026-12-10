@@ -1,0 +1,240 @@
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.03s
+     Running tests/plugin_create.rs (target/debug/deps/plugin_create-d3f873a750f80ca8)
+
+running 8 tests
+DENO_DIR before cold create: []
+DENO_DIR immediately after cold create: ["dep_analysis_cache_v2", "dep_analysis_cache_v2-shm", "dep_analysis_cache_v2-wal", "node_analysis_cache_v2", "node_analysis_cache_v2-shm", "node_analysis_cache_v2-wal", "npm", "v8_code_cache_v2", "v8_code_cache_v2-shm", "v8_code_cache_v2-wal"]
+core create: status=Some(0)
+stdout:
+Created source plugin project: /private/var/folders/dt/kc8ndn6d3kx8c1jnxr05drsh0000gn/T/plugin-create A0Yp5d/source-parent/test-plugin
+Next steps (from the project directory):
+  lykn build
+  lykn test
+  lykn dist
+See README.md for more usage and publishing guidance.
+
+stderr:
+
+generated child build: status=Some(0)
+stdout:
+
+stderr:
+@your-scope/test-plugin built in target/lykn/build/test-plugin/
+
+test relative_path_uses_original_nested_invocation_directory ... ok
+test create_rejects_invalid_names_and_preserves_unowned_destinations ... ok
+ordinary public generator: status=Some(0)
+stdout:
+Created source plugin project: /private/var/folders/dt/kc8ndn6d3kx8c1jnxr05drsh0000gn/T/plugin-create Xpitsp/ordinary-consumer/children/ordinary-child
+Next steps (from the project directory):
+  lykn build
+  lykn test
+  lykn dist
+See README.md for more usage and publishing guidance.
+
+stderr:
+@lykn/plugin-create built in target/lykn/build/plugin-create/
+
+test canonical_generator_runs_through_a_public_local_project_registration ... ok
+generated DSL test receipt:
+running 4 tests from ./target/lykn/test/test/mod_test.js
+weather-tool: greeting ... ok (416µs)
+weather-tool: default-name greeting ... ok (37µs)
+weather-tool: Unicode greeting ... ok (44µs)
+weather-tool: empty-name greeting ... ok (43µs)
+
+ok | 4 passed | 0 failed (2ms)
+
+
+Download https://jsr.io/@lykn/lang/meta.json
+Download https://jsr.io/@lykn/lang/0.5.2_meta.json
+Download https://jsr.io/@lykn/lang/0.5.2/mod.js
+Download https://jsr.io/@lykn/lang/0.5.2/reader.js
+Download https://jsr.io/@lykn/lang/0.5.2/expander.js
+Download https://jsr.io/@lykn/lang/0.5.2/compiler.js
+Download https://jsr.io/@lykn/lang/0.5.2/surface.js
+  test/mod_test.lykn -> target/lykn/test/test/mod_test.js
+Compiled 1 .lykn test file(s) to target/lykn/test.
+Download https://jsr.io/@std/assert/meta.json
+Download https://jsr.io/@std/assert/1.0.19_meta.json
+Download https://jsr.io/@std/internal/meta.json
+Download https://jsr.io/@std/internal/1.0.14_meta.json
+Download https://jsr.io/@std/assert/1.0.19/mod.ts
+Download https://jsr.io/@std/assert/1.0.19/almost_equals.ts
+Download https://jsr.io/@std/assert/1.0.19/array_includes.ts
+Download https://jsr.io/@std/assert/1.0.19/equals.ts
+Download https://jsr.io/@std/assert/1.0.19/exists.ts
+Download https://jsr.io/@std/assert/1.0.19/false.ts
+Download https://jsr.io/@std/assert/1.0.19/greater_or_equal.ts
+Download https://jsr.io/@std/assert/1.0.19/greater.ts
+Download https://jsr.io/@std/assert/1.0.19/instance_of.ts
+Download https://jsr.io/@std/assert/1.0.19/is_error.ts
+Download https://jsr.io/@std/assert/1.0.19/less_or_equal.ts
+Download https://jsr.io/@std/assert/1.0.19/less.ts
+Download https://jsr.io/@std/assert/1.0.19/match.ts
+Download https://jsr.io/@std/assert/1.0.19/not_equals.ts
+Download https://jsr.io/@std/assert/1.0.19/not_instance_of.ts
+Download https://jsr.io/@std/assert/1.0.19/not_match.ts
+Download https://jsr.io/@std/assert/1.0.19/not_strict_equals.ts
+Download https://jsr.io/@std/assert/1.0.19/object_match.ts
+Download https://jsr.io/@std/assert/1.0.19/rejects.ts
+Download https://jsr.io/@std/assert/1.0.19/strict_equals.ts
+Download https://jsr.io/@std/assert/1.0.19/string_includes.ts
+Download https://jsr.io/@std/assert/1.0.19/throws.ts
+Download https://jsr.io/@std/assert/1.0.19/assert.ts
+Download https://jsr.io/@std/assert/1.0.19/assertion_error.ts
+Download https://jsr.io/@std/assert/1.0.19/equal.ts
+Download https://jsr.io/@std/assert/1.0.19/fail.ts
+Download https://jsr.io/@std/assert/1.0.19/unimplemented.ts
+Download https://jsr.io/@std/assert/1.0.19/unreachable.ts
+Download https://jsr.io/@std/internal/1.0.14/format.ts
+Download https://jsr.io/@std/internal/1.0.14/build_message.ts
+Download https://jsr.io/@std/internal/1.0.14/diff.ts
+Download https://jsr.io/@std/internal/1.0.14/diff_str.ts
+Download https://jsr.io/@std/internal/1.0.14/styles.ts
+
+test create_is_cold_source_only_and_runs_the_generated_project ... ok
+generated child test: status=Some(0)
+stdout:
+running 4 tests from ./target/lykn/test/test/mod_test.js
+test-plugin: greeting ... ok (459µs)
+test-plugin: default-name greeting ... ok (39µs)
+test-plugin: Unicode greeting ... ok (43µs)
+test-plugin: empty-name greeting ... ok (35µs)
+
+ok | 4 passed | 0 failed (2ms)
+
+
+stderr:
+Download https://jsr.io/@lykn/lang/meta.json
+Download https://jsr.io/@lykn/lang/0.5.2_meta.json
+Download https://jsr.io/@lykn/lang/0.5.2/mod.js
+Download https://jsr.io/@lykn/lang/0.5.2/reader.js
+Download https://jsr.io/@lykn/lang/0.5.2/expander.js
+Download https://jsr.io/@lykn/lang/0.5.2/compiler.js
+Download https://jsr.io/@lykn/lang/0.5.2/surface.js
+  test/mod_test.lykn -> target/lykn/test/test/mod_test.js
+Compiled 1 .lykn test file(s) to target/lykn/test.
+Download https://jsr.io/@std/assert/meta.json
+Download https://jsr.io/@std/assert/1.0.19_meta.json
+Download https://jsr.io/@std/internal/meta.json
+Download https://jsr.io/@std/internal/1.0.14_meta.json
+Download https://jsr.io/@std/assert/1.0.19/mod.ts
+Download https://jsr.io/@std/assert/1.0.19/almost_equals.ts
+Download https://jsr.io/@std/assert/1.0.19/array_includes.ts
+Download https://jsr.io/@std/assert/1.0.19/equals.ts
+Download https://jsr.io/@std/assert/1.0.19/exists.ts
+Download https://jsr.io/@std/assert/1.0.19/false.ts
+Download https://jsr.io/@std/assert/1.0.19/greater_or_equal.ts
+Download https://jsr.io/@std/assert/1.0.19/greater.ts
+Download https://jsr.io/@std/assert/1.0.19/instance_of.ts
+Download https://jsr.io/@std/assert/1.0.19/is_error.ts
+Download https://jsr.io/@std/assert/1.0.19/less_or_equal.ts
+Download https://jsr.io/@std/assert/1.0.19/less.ts
+Download https://jsr.io/@std/assert/1.0.19/match.ts
+Download https://jsr.io/@std/assert/1.0.19/not_equals.ts
+Download https://jsr.io/@std/assert/1.0.19/not_instance_of.ts
+Download https://jsr.io/@std/assert/1.0.19/not_match.ts
+Download https://jsr.io/@std/assert/1.0.19/not_strict_equals.ts
+Download https://jsr.io/@std/assert/1.0.19/object_match.ts
+Download https://jsr.io/@std/assert/1.0.19/rejects.ts
+Download https://jsr.io/@std/assert/1.0.19/strict_equals.ts
+Download https://jsr.io/@std/assert/1.0.19/string_includes.ts
+Download https://jsr.io/@std/assert/1.0.19/throws.ts
+Download https://jsr.io/@std/assert/1.0.19/assert.ts
+Download https://jsr.io/@std/assert/1.0.19/assertion_error.ts
+Download https://jsr.io/@std/assert/1.0.19/equal.ts
+Download https://jsr.io/@std/assert/1.0.19/fail.ts
+Download https://jsr.io/@std/assert/1.0.19/unimplemented.ts
+Download https://jsr.io/@std/assert/1.0.19/unreachable.ts
+Download https://jsr.io/@std/internal/1.0.14/format.ts
+Download https://jsr.io/@std/internal/1.0.14/build_message.ts
+Download https://jsr.io/@std/internal/1.0.14/diff.ts
+Download https://jsr.io/@std/internal/1.0.14/diff_str.ts
+Download https://jsr.io/@std/internal/1.0.14/styles.ts
+
+generated child dist: status=Some(0)
+stdout:
+
+stderr:
+@your-scope/test-plugin staged in target/lykn/dist/test-plugin/
+
+public staged link: status=Some(0)
+stdout:
+
+stderr:
+
+selected staged state: {"commands":{"test-plugin":{"project":"/private/var/folders/dt/kc8ndn6d3kx8c1jnxr05drsh0000gn/T/plugin-create A0Yp5d/relocated-dist","runtimeArgs":["--allow-read=../relocated-dist/target/lykn/build/test-plugin/templates","--allow-env=LYKN,LYKN_PLUGIN_CONTEXT"]}},"version":1}
+staged greeting: status=Some(0)
+stdout:
+test-plugin: Hello, Ada!
+
+stderr:
+@your-scope/test-plugin built in target/lykn/build/test-plugin/
+
+staged default greeting: status=Some(0)
+stdout:
+test-plugin: Hello, World!
+
+stderr:
+@your-scope/test-plugin built in target/lykn/build/test-plugin/
+
+staged empty-name greeting: status=Some(0)
+stdout:
+test-plugin: Hello, !
+
+stderr:
+@your-scope/test-plugin built in target/lykn/build/test-plugin/
+
+staged Unicode greeting: status=Some(0)
+stdout:
+test-plugin: Hello, 雪!
+
+stderr:
+@your-scope/test-plugin built in target/lykn/build/test-plugin/
+
+staged inspect context: status=Some(0)
+stdout:
+{"packageName":"@your-scope/test-plugin","args":["inspect","","two words","λ","--frozen=false"],"context":{"version":1,"command":"test-plugin","projectRoot":"/private/var/folders/dt/kc8ndn6d3kx8c1jnxr05drsh0000gn/T/plugin-create A0Yp5d/staged-consumer","invocationCwd":"/private/var/folders/dt/kc8ndn6d3kx8c1jnxr05drsh0000gn/T/plugin-create A0Yp5d/staged-consumer/packages/app/nested","lyknExecutable":"/private/var/folders/dt/kc8ndn6d3kx8c1jnxr05drsh0000gn/T/plugin-create A0Yp5d/bin/lykn"}}
+
+stderr:
+@your-scope/test-plugin built in target/lykn/build/test-plugin/
+
+test missing_built_template_fails_before_acquiring_destination ... ok
+test generator_reports_partial_output_after_destination_acquisition ... ok
+test generator_and_public_name_predicate_reject_invalid_names ... ok
+staged omitted-read denial: status=Some(1)
+stdout:
+
+stderr:
+@your-scope/test-plugin built in target/lykn/build/test-plugin/
+error: Requires read access to "/private/var/folders/dt/kc8ndn6d3kx8c1jnxr05drsh0000gn/T/plugin-create A0Yp5d/relocated-dist/target/lykn/build/test-plugin/templates/greeting.txt", run again with the --allow-read flag
+
+staged missing-asset denial: status=Some(2)
+stdout:
+
+stderr:
+error: plugin command test-plugin: invalid provider configuration at /private/var/folders/dt/kc8ndn6d3kx8c1jnxr05drsh0000gn/T/plugin-create A0Yp5d/relocated-dist/project.json: invalid plugin package @your-scope/test-plugin at /private/var/folders/dt/kc8ndn6d3kx8c1jnxr05drsh0000gn/T/plugin-create A0Yp5d/relocated-dist/test-plugin/templates/greeting.txt: missing plugin asset: No such file or directory (os error 2)
+
+staged asset recovery: status=Some(0)
+stdout:
+test-plugin: Hello, Ada!
+
+stderr:
+@your-scope/test-plugin built in target/lykn/build/test-plugin/
+
+staged unlink: status=Some(0)
+stdout:
+
+stderr:
+
+unprepared public command: status=Some(2)
+stdout:
+
+stderr:
+error: plugin command test-plugin: invalid provider configuration at /private/var/folders/dt/kc8ndn6d3kx8c1jnxr05drsh0000gn/T/plugin-create A0Yp5d/staged-consumer/lykn.plugins.lock.json: package command is not prepared; run `lykn plugin prepare`
+
+test core_created_dist_relocates_and_runs_through_public_package_link ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.41s
+

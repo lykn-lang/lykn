@@ -8,7 +8,9 @@ edc54b6d after correction01/5 historically; fresh assembly at c4 catches mandato
 independent-read concurrency missed in application. S01-01/09 and S02-01 reopen;
 S02 correction02/5 owns Promise:all barrier/native negative, with current7/9 and
 6/9 respectively. C4/78fe receipts/preparation are historical, no external approval.
-CDC owns planning; CC owns source/index during the bounded correction assignment.
+Candidate08a20a1a now independently passes8/current Mac gate; new unpublished
+validation671df339-v2 awaits fresh exact-pin review. CDC owns source/planning
+after CC handback; actual Linux/external approval remains held.
 CDC/reviewer remains OpenAI gpt-6.1-sol/high;
 CC gpt-6-luna/high, no substitution. CDC owns planning; CC owns source/index
 during assignments. Whole arc03-plugin-create-reference through independent

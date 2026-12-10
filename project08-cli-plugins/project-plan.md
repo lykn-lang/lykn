@@ -45,11 +45,13 @@ Python execution. Arc03 has two usable slices; S01 is independently accepted
 9/9 at edc54b6d after correction01/5 with focused5, package inventory16 and
 unchanged Mac canonical gate0 historically. Fresh assembly at c4 found one
 mandatory source-guide application gap: nine independent reads were sequential.
-S02 correction02/5 now owns Promise:all read barrier and pre-acquisition failure
-control; S01-01/09 and S02-01 are reopened (current7/9 and6/9). Actual c4 focused7/
-Mac gate/README receipts remain historical; no execution is relabelled. Prepared
-78fe validation is unpublished/superseded pending new product/Mac gates and fresh
-repin review. Actual Linux/final closure held; no remote budget granted or used.
+S02 correction02/5 candidate08a20a1a now has the Promise:all barrier and missing-
+template control, independently focused8/full Mac gate0 (49Rust/1891cases).
+Reopened S01-01/09 and S02-01 await fresh corrected applicability (current7/9 and
+6/9). Actual c4/78fe records remain historical, not relabelled. New unpublished
+validation671df339 is direct08 child on the unique -v2 ref, with unchanged gate/
+tools/permissions and a fresh delta review pending. Actual Linux/final closure
+held; no remote budget granted or used. CDC owns source/planning after handback.
 CC owns source/index during execution; CDC owns planning. No Arc03 push,
 remote CI, publication, release or later propagation is
 authorized; prior CI budgets do not transfer. Historical checkpoints below

@@ -6,6 +6,7 @@ repair;78fe ref/commit remain preserved and unpushed. No approval question/push/
 may use this old source unchanged. New product/Mac gates/new unique v2 workflow
 child/fresh review precede a replacement proposal. No budget authorized or used.
 The exact original proposal below remains historical provenance.
+Current replacement: [v2 exact08/671df339 proposal](ubuntu-witness-proposal-v2.md).
 
 Prepared2026-12-10 Chicago. **No Arc03 push/job is authorized or performed.**
 Operator's whole-Arc03 local authority does not include this external action;
