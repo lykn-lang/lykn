@@ -1,0 +1,74 @@
+name: Arc02 Linux witness
+
+on:
+  push:
+    branches: [codex/cli-plugins-packages-linux-witness]
+
+permissions:
+  contents: read
+
+jobs:
+  witness:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Record validation identity
+        run: git rev-parse HEAD
+      - name: Record product candidate
+        run: git rev-parse 6884d0a65aa9f72877a3fb3047ac13cad48f7542
+      - name: Verify exact candidate product tree
+        run: git diff --exit-code 6884d0a65aa9f72877a3fb3047ac13cad48f7542 HEAD -- . ':(exclude).github/workflows/arc02-linux-witness.yml'
+      - uses: dtolnay/rust-toolchain@1.97.0
+        with:
+          components: clippy, rustfmt
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.9.6
+      - run: rustc --version
+      - run: deno --version
+      - name: Prepare locked assertion graph for cached-only M6
+        run: deno cache --check=all --frozen-lockfile --config project.json jsr:@std/assert
+      - name: Canonical gate including native local-edit and lifecycle controls
+        env:
+          NO_COLOR: "1"
+        run: make check
+      - name: Record committed public tool lock
+        run: sha256sum examples/plugins/package-consumer/lykn.plugins.lock.json
+      - name: Prepare actual published CLI graph with frozen consumer lock
+        working-directory: examples/plugins/package-consumer
+        run: ../../../target/release/lykn plugin prepare --frozen fixture-tool
+      - name: Invoke actual public package
+        working-directory: examples/plugins/package-consumer
+        run: ../../../target/release/lykn fixture-tool Ada
+      - name: Observe public context and native argument tail
+        working-directory: examples/plugins/package-consumer
+        run: ../../../target/release/lykn fixture-tool inspect '' 'two words' λ --frozen=false
+      - name: Verify frozen offline public preparation
+        working-directory: examples/plugins/package-consumer
+        run: ../../../target/release/lykn plugin prepare --frozen --offline fixture-tool
+      - name: Link matching committed source with explicit replacement grants
+        working-directory: examples/plugins/package-consumer
+        run: ../../../target/release/lykn plugin link fixture-tool ../package-provider --runtime-arg=--allow-read=../package-provider/target/lykn/build/plugin-fixture/templates --runtime-arg=--allow-env=LYKN,LYKN_PLUGIN_CONTEXT
+      - name: Invoke linked committed source
+        working-directory: examples/plugins/package-consumer
+        run: ../../../target/release/lykn fixture-tool Ada
+      - name: Observe linked source context and native argument tail
+        working-directory: examples/plugins/package-consumer
+        run: ../../../target/release/lykn fixture-tool inspect '' 'two words' λ --frozen=false
+      - name: Unlink local selection
+        working-directory: examples/plugins/package-consumer
+        run: ../../../target/release/lykn plugin unlink fixture-tool
+      - name: Invoke restored public package
+        working-directory: examples/plugins/package-consumer
+        run: ../../../target/release/lykn fixture-tool Ada
+      - name: Verify restored frozen offline preparation
+        working-directory: examples/plugins/package-consumer
+        run: ../../../target/release/lykn plugin prepare --frozen --offline fixture-tool
+      - name: Record restored public tool lock
+        run: sha256sum examples/plugins/package-consumer/lykn.plugins.lock.json
+      - name: Verify all checks preserved tracked files
+        run: git diff --exit-code
