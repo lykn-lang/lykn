@@ -1,17 +1,24 @@
-;; Pure validation and rendering for the bundled plugin-create provider.
 (bind _plugin-name-pattern (new RegExp "^[a-z][a-z0-9-]*$"))
 
-(func valid-plugin-name
-  :args (:string name)
-  :returns :boolean
-  :body (and (_plugin-name-pattern:test name) (= name (name:trim))))
-
-(func render-template
-  :args (:string name :string _source)
-  :returns :string
+(func
+  valid-plugin-name
+  :args
+  (:string name)
+  :returns
+  :boolean
   :body
-  (if (valid-plugin-name name)
-    (_source:replaceAll "__PLUGIN_NAME__" name)
-    (throw (new Error "name must match [a-z][a-z0-9-]*"))))
+  (and (_plugin-name-pattern:test name) (= name (name:trim))))
+
+(func
+  render-template
+  :args
+  (:string name :string _source)
+  :returns
+  :string
+  :body
+  (if
+    (not (valid-plugin-name name))
+    (throw (new Error "name must match [a-z][a-z0-9-]*")))
+  (_source:replaceAll "__PLUGIN_NAME__" name))
 
 (exports valid-plugin-name render-template)

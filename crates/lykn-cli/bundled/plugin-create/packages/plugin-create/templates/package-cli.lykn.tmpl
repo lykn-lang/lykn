@@ -22,7 +22,7 @@
       (if (= action "inspect")
         (block
           (bind context-text (Deno:env:get "LYKN_PLUGIN_CONTEXT"))
-          (bind context (if context-text (JSON:parse context-text) null))
+          (bind context (? context-text (JSON:parse context-text) null))
           (console:log
             (JSON:stringify
               (obj

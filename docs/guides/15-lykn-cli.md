@@ -71,18 +71,31 @@ lykn dist
 lykn run --allow-read=target/lykn/build/weather-tool/templates target/lykn/build/weather-tool/cli.js test-command Ada
 ```
 
-The generated project contains a pure Lykn library, a source CLI with a
-module-relative greeting asset, package exports for `.` and `./cli`, and a
-starter test using the Lykn testing DSL. The CLI's `test-command`, `inspect`,
-and `help` modes provide a small example for extending the provider. The
-reference keeps the compiled binary out of the generated tree and does not
-initialize Git. Creating the files uses the bundled Lykn generator and does
+The bundled generator creates a source-only greeting starter with a pure Lykn
+library, an asset-backed CLI, package exports, and a starter test using the
+Lykn testing DSL. The generated CLI's `test-command`, `inspect`, and `help`
+modes show a small tool shape; the child itself is not another project
+generator or the bundled executable adapter. It does not include the compiled
+binary or initialize Git. Creating files uses the bundled generator and does
 not fetch project dependencies; later `lykn test` resolves the starter test's
-declared testing dependency through Deno.
+declared testing dependency through Deno. See the [bundled provider
+reference](../../crates/lykn-cli/bundled/plugin-create/README.md) for the
+ordinary provider's own build/run recipe and its caller-owned grants.
 
-If creation cannot acquire the destination directory, it leaves no project
-there. An I/O failure after acquiring that directory can leave a partial new
-project; the command reports its location and does not remove it.
+The facade derives exact read/write scopes for its bundled runtime resources
+and the new destination. It doubles literal commas in those paths as required
+by Deno's permission-list syntax. On the observed Deno 2.9.6 host, however, a
+comma-containing scoped path fails before the generator starts with
+`Empty path is not allowed`; space and Unicode parent paths succeed. The
+implementation retains the documented encoding and exact grants. It does not
+broaden permissions or add a runtime-version workaround. Recheck the comma
+control after the upstream fix tracked in
+[deno#37114](https://github.com/denoland/deno/issues/37114).
+
+If destination acquisition fails, an existing path remains unchanged and no
+new project is created. An I/O failure after the new destination directory is
+acquired can leave a partial project; the command reports its location and
+does not remove it.
 
 ---
 
