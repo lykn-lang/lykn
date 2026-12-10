@@ -169,3 +169,25 @@ not an existing API or tested code. Reuse actual launch_lykn_project once, with
 the admitted identity/export, provider configuration/overlay/lock and consumer
 cwd; local version may differ. Final accepted-S02 source identity, reading
 manifest, exact allowlist and test sequence still precede the S03 issue.
+
+The same approved fresh gpt-6.1-sol/high context reviewed planning153fd594
+against the relevant exact bb parser, local launch and dist validators. It
+found no remaining concrete contradiction in this bounded delta. It confirmed
+that explicit source flags must survive remote normalization and that the
+admission adapter remains proposed. No edits/builds/tests/network/acquisition;
+this is author-readiness support, not registry/source/platform/arc acceptance.
+
+CDC's resumed S03 guide intake, before any dependent Lykn authoring: actual
+source worktree .worktrees/0.6.x, branch codex/cli-plugins-packages at bbacd550.
+Loaded skills/lykn/SKILL.md1–180 as the wayfinder, then the complete
+docs/guides/09-anti-patterns.md1–1117 as the first routed guide, then the rest
+of SKILL through861 and the complete docs/philosophy.md1–465. Subsequent scoped
+reads: guide00 Modules/Control Flow811–1055; guide01 ID07–09,219–339;
+guide02 ID06–10,200–334; guide10 ID01–03/08–14/22–26,1–162/250–364/482–559;
+guide15 ID04f–i/04d–e,237–517/584–678; complete Deno12 runtime and guide14
+No-Node boundary. This is the actual new read order, not a retroactive repair
+of S02's intake chronology. It supports named ESM/type boundaries, pure library
+versus terminal CLI, source-only output, normal Lykn wrappers, workspace-owned
+imports/locks and explicit scoped grants. No Lykn DSL tests are currently
+planned; guide16 remains conditional before any such authoring. No whole-corpus
+or final S03 author-readiness claim is made by this list.
