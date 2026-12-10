@@ -301,7 +301,8 @@ that local run; these are consumer-owned permissions, not provider requests.
 `lykn plugin unlink fixture-tool` restores the committed package command and
 its original permissions without changing the package pin or lock. The paired
 [package consumer example](examples/plugins/package-consumer/README.md) shows
-the local build and explicit asset/network grants.
+the local build and the explicit read grant for the provider's declared asset;
+no network or other permission is inferred.
 
 Build from source:
 

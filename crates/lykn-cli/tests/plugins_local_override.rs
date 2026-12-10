@@ -42,9 +42,27 @@ fn run(binary: &Path, cwd: &Path, args: &[&str]) -> Output {
         .unwrap_or_else(|error| panic!("cannot run lykn: {error}"))
 }
 
+fn run_with_env(binary: &Path, cwd: &Path, args: &[&str], name: &str, value: &Path) -> Output {
+    Command::new(binary)
+        .args(args)
+        .current_dir(cwd)
+        .env(name, value)
+        .output()
+        .unwrap_or_else(|error| panic!("cannot run lykn: {error}"))
+}
+
 fn write_json(path: &Path, value: &Value) {
     fs::create_dir_all(path.parent().unwrap()).unwrap();
     fs::write(path, serde_json::to_vec_pretty(value).unwrap()).unwrap();
+}
+
+fn init_git(root: &Path) {
+    let init = Command::new("git")
+        .args(["init", "--quiet"])
+        .current_dir(root)
+        .output()
+        .unwrap();
+    assert!(init.status.success());
 }
 
 fn consumer_project() -> Value {
@@ -203,11 +221,24 @@ fn malformed_local_state_is_not_hidden_by_metadata_only_catalogue() {
     fs::create_dir_all(&temp_base).unwrap();
     let temp = tempfile::tempdir_in(&temp_base).unwrap();
     let consumer = temp.path().join("consumer");
+    let provider = temp.path().join("provider");
     fs::create_dir_all(&consumer).unwrap();
     write_json(&consumer.join("project.json"), &consumer_project());
-    fs::write(consumer.join("lykn.plugins.local.json"), b"not json").unwrap();
+    make_provider(&provider, "(console:log \"STATE_SHOULD_NOT_RUN\")\n");
 
     let binary = binary();
+    let link = run(
+        &binary,
+        &consumer,
+        &["plugin", "link", "local-tool", provider.to_str().unwrap()],
+    );
+    assert!(
+        link.status.success(),
+        "initial link failed: {}",
+        String::from_utf8_lossy(&link.stderr)
+    );
+    let valid_state = fs::read(consumer.join("lykn.plugins.local.json")).unwrap();
+    fs::write(consumer.join("lykn.plugins.local.json"), b"not json").unwrap();
     let listing = run(&binary, &consumer, &["plugin", "list"]);
     assert!(listing.status.success());
     assert!(String::from_utf8_lossy(&listing.stdout).contains("local-tool"));
@@ -217,30 +248,84 @@ fn malformed_local_state_is_not_hidden_by_metadata_only_catalogue() {
     assert!(String::from_utf8_lossy(&help.stdout).contains("local-tool"));
     assert!(help.stderr.is_empty());
 
-    let selected = run(&binary, &consumer, &["local-tool"]);
-    assert_eq!(selected.status.code(), Some(2));
-    let error = String::from_utf8_lossy(&selected.stderr);
-    assert!(error.contains("local-tool"), "unexpected error: {error}");
-    assert!(error.contains("malformed"), "unexpected error: {error}");
-    assert!(!consumer.join("target/lykn/plugins/deno-cache").exists());
+    let positional = format!(
+        "{{\"version\":1,\"commands\":{{\"local-tool\":[{},[]]}}}}",
+        serde_json::to_string(provider.to_str().unwrap()).unwrap()
+    );
+    let malformed = vec![
+        b"not json".to_vec(),
+        b"[1,{}]".to_vec(),
+        b"{\"version\":1,\"commands\":[]}".to_vec(),
+        b"{\"version\":1,\"version\":1,\"commands\":{}}".to_vec(),
+        positional.into_bytes(),
+        format!(
+            "{{\"version\":1,\"commands\":{{\"local-tool\":{{\"project\":{},\"runtimeArgs\":null}}}}}}",
+            serde_json::to_string(provider.to_str().unwrap()).unwrap()
+        )
+        .into_bytes(),
+        format!(
+            "{{\"version\":1,\"commands\":{{\"local-tool\":{{\"project\":{},\"project\":{}}}}}}}",
+            serde_json::to_string(provider.to_str().unwrap()).unwrap(),
+            serde_json::to_string(provider.to_str().unwrap()).unwrap()
+        )
+        .into_bytes(),
+        format!(
+            "{{\"version\":1,\"commands\":{{\"local-tool\":{{\"project\":{},\"runtimeArgs\":[],\"runtimeArgs\":[]}}}}}}",
+            serde_json::to_string(provider.to_str().unwrap()).unwrap()
+        )
+        .into_bytes(),
+        format!(
+            "{{\"version\":1,\"commands\":{{\"local-tool\":{{\"project\":{},\"unknown\":true}}}}}}",
+            serde_json::to_string(provider.to_str().unwrap()).unwrap()
+        )
+        .into_bytes(),
+        format!(
+            "{{\"version\":1,\"commands\":{{\"local-tool\":{{\"project\":{},\"runtimeArgs\":[1]}}}}}}",
+            serde_json::to_string(provider.to_str().unwrap()).unwrap()
+        )
+        .into_bytes(),
+        br#"{"version":1,"commands":{"local-tool":{"project":"/tmp/provider"},"local-tool":{"project":"/tmp/other"}}}"#.to_vec(),
+        br#"{"version":1,"commands":{} ,"commands":{}}"#.to_vec(),
+        br#"{"version":1,"commands":{},"unexpected":true}"#.to_vec(),
+    ];
+    for bytes in malformed {
+        let state_path = consumer.join("lykn.plugins.local.json");
+        fs::write(&state_path, &bytes).unwrap();
+        let selected = run(&binary, &consumer, &["local-tool"]);
+        assert_eq!(
+            selected.status.code(),
+            Some(2),
+            "accepted invalid state: {}",
+            String::from_utf8_lossy(&bytes)
+        );
+        assert!(!String::from_utf8_lossy(&selected.stdout).contains("STATE_SHOULD_NOT_RUN"));
+        assert_eq!(fs::read(&state_path).unwrap(), bytes);
+        assert!(!consumer.join("lykn.plugins.lock.json").exists());
+    }
 
-    fs::write(
-        consumer.join("lykn.plugins.local.json"),
-        br#"{"version":1,"commands":{"local-tool":{"project":"/tmp/provider"},"local-tool":{"project":"/tmp/other"}}}"#,
-    )
-    .unwrap();
-    let duplicate = run(&binary, &consumer, &["local-tool"]);
-    assert_eq!(duplicate.status.code(), Some(2));
-    assert!(String::from_utf8_lossy(&duplicate.stderr).contains("duplicate local command key"));
-
-    fs::write(
-        consumer.join("lykn.plugins.local.json"),
-        br#"{"version":1,"commands":{},"unexpected":true}"#,
-    )
-    .unwrap();
-    let unknown_field = run(&binary, &consumer, &["local-tool"]);
-    assert_eq!(unknown_field.status.code(), Some(2));
-    assert!(String::from_utf8_lossy(&unknown_field.stderr).contains("unknown field"));
+    for record in [
+        format!(
+            "{{\"project\":{}}}",
+            serde_json::to_string(provider.to_str().unwrap()).unwrap()
+        ),
+        format!(
+            "{{\"project\":{},\"runtimeArgs\":[]}}",
+            serde_json::to_string(provider.to_str().unwrap()).unwrap()
+        ),
+    ] {
+        let state = format!("{{\"version\":1,\"commands\":{{\"local-tool\":{record}}}}}");
+        fs::write(consumer.join("lykn.plugins.local.json"), state).unwrap();
+        let selected = run(&binary, &consumer, &["local-tool"]);
+        assert!(
+            selected.status.success(),
+            "valid omitted/empty runtimeArgs failed: {}",
+            String::from_utf8_lossy(&selected.stderr)
+        );
+        assert!(String::from_utf8_lossy(&selected.stdout).contains("STATE_SHOULD_NOT_RUN"));
+    }
+    fs::write(consumer.join("lykn.plugins.local.json"), valid_state).unwrap();
+    let listing = run(&binary, &consumer, &["plugin", "list"]);
+    assert!(listing.status.success());
 }
 
 #[test]
@@ -381,6 +466,226 @@ fn git_tracking_blocks_selected_use_and_unlink_without_changing_state() {
         fs::read(consumer.join(".gitignore")).unwrap(),
         original_ignore
     );
+}
+
+#[test]
+fn selected_git_override_uses_effective_ignore_not_last_line() {
+    let temp_base = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+        .join("../../target/lykn/arc02-s03/local-fixtures");
+    fs::create_dir_all(&temp_base).unwrap();
+    let temp = tempfile::tempdir_in(&temp_base).unwrap();
+    let consumer = temp.path().join("consumer");
+    let provider = temp.path().join("provider");
+    fs::create_dir_all(&consumer).unwrap();
+    write_json(&consumer.join("project.json"), &consumer_project());
+    fs::write(consumer.join(".gitignore"), b"target\n").unwrap();
+    make_provider(&provider, "(console:log \"EFFECTIVE_IGNORE_OK\")\n");
+    init_git(&consumer);
+
+    let binary = binary();
+    let link = run(
+        &binary,
+        &consumer,
+        &["plugin", "link", "local-tool", provider.to_str().unwrap()],
+    );
+    assert!(
+        link.status.success(),
+        "link failed: {}",
+        String::from_utf8_lossy(&link.stderr)
+    );
+    let ignore_path = consumer.join(".gitignore");
+    let mut ignore = fs::read(&ignore_path).unwrap();
+    ignore.extend_from_slice(b"# harmless later comment\nother-pattern\n");
+    fs::write(&ignore_path, &ignore).unwrap();
+    let selected = run(&binary, &consumer, &["local-tool"]);
+    assert!(
+        selected.status.success(),
+        "effective ignore was rejected: {}",
+        String::from_utf8_lossy(&selected.stderr)
+    );
+    assert!(String::from_utf8_lossy(&selected.stdout).contains("EFFECTIVE_IGNORE_OK"));
+
+    fs::write(&ignore_path, b"target\n# local state rule removed\n").unwrap();
+    let unignored = run(&binary, &consumer, &["local-tool"]);
+    assert_eq!(unignored.status.code(), Some(2));
+    assert!(String::from_utf8_lossy(&unignored.stderr).contains("effectively ignore"));
+}
+
+#[test]
+fn unverifiable_git_context_fails_closed_without_printing_git_environment_values() {
+    let temp_base = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+        .join("../../target/lykn/arc02-s03/local-fixtures");
+    fs::create_dir_all(&temp_base).unwrap();
+    let temp = tempfile::tempdir_in(&temp_base).unwrap();
+    let consumer = temp.path().join("consumer");
+    let provider = temp.path().join("provider");
+    fs::create_dir_all(&consumer).unwrap();
+    write_json(&consumer.join("project.json"), &consumer_project());
+    fs::write(consumer.join(".gitignore"), b"target\n").unwrap();
+    make_provider(&provider, "(console:log \"SHOULD_NOT_LINK\")\n");
+    let secret_context = temp.path().join("private-git-context-sentinel");
+    let output = Command::new(binary())
+        .args(["plugin", "link", "local-tool", provider.to_str().unwrap()])
+        .current_dir(&consumer)
+        .env("GIT_DIR", &secret_context)
+        .output()
+        .unwrap();
+    assert_eq!(output.status.code(), Some(2));
+    let diagnostic = String::from_utf8_lossy(&output.stderr);
+    assert!(diagnostic.contains("read-only Git verification"));
+    assert!(!diagnostic.contains(&secret_context.to_string_lossy().to_string()));
+    assert!(!consumer.join("lykn.plugins.local.json").exists());
+    assert_eq!(fs::read(consumer.join(".gitignore")).unwrap(), b"target\n");
+}
+
+#[cfg(unix)]
+#[test]
+fn unlink_recovers_without_reading_missing_or_unusable_gitignore() {
+    use std::os::unix::fs::{PermissionsExt, symlink};
+
+    let temp_base = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+        .join("../../target/lykn/arc02-s03/local-fixtures");
+    fs::create_dir_all(&temp_base).unwrap();
+    for case in ["missing", "symlink", "directory", "unreadable"] {
+        let temp = tempfile::tempdir_in(&temp_base).unwrap();
+        let consumer = temp.path().join("consumer");
+        fs::create_dir_all(&consumer).unwrap();
+        write_json(&consumer.join("project.json"), &consumer_project());
+        init_git(&consumer);
+
+        let ignore_path = consumer.join(".gitignore");
+        let outside = temp.path().join("outside-ignore");
+        match case {
+            "missing" => {}
+            "symlink" => {
+                fs::write(&outside, b"outside bytes\n").unwrap();
+                symlink(&outside, &ignore_path).unwrap();
+            }
+            "directory" => fs::create_dir(&ignore_path).unwrap(),
+            "unreadable" => {
+                fs::write(&ignore_path, b"unreadable bytes\n").unwrap();
+                fs::set_permissions(&ignore_path, fs::Permissions::from_mode(0o000)).unwrap();
+                assert!(
+                    fs::read(&ignore_path).is_err(),
+                    "host can still read mode-000 .gitignore"
+                );
+            }
+            _ => unreachable!(),
+        }
+        let state_path = consumer.join("lykn.plugins.local.json");
+        let original_state = json!({
+            "version": 1,
+            "commands": {"local-tool": {"project": temp.path().join("gone-provider").to_string_lossy()}}
+        });
+        write_json(&state_path, &original_state);
+        let original_ignore = fs::symlink_metadata(&ignore_path).ok();
+
+        let unlink = run(&binary(), &consumer, &["plugin", "unlink", "local-tool"]);
+        assert!(
+            unlink.status.success(),
+            "{case} .gitignore blocked unlink: {}",
+            String::from_utf8_lossy(&unlink.stderr)
+        );
+        let state: Value = serde_json::from_slice(&fs::read(&state_path).unwrap()).unwrap();
+        assert_eq!(state, json!({"version": 1, "commands": {}}));
+        match case {
+            "missing" => assert!(!ignore_path.exists()),
+            "symlink" => {
+                assert!(
+                    fs::symlink_metadata(&ignore_path)
+                        .unwrap()
+                        .file_type()
+                        .is_symlink()
+                );
+                assert_eq!(fs::read(&outside).unwrap(), b"outside bytes\n");
+            }
+            "directory" => assert!(fs::symlink_metadata(&ignore_path).unwrap().is_dir()),
+            "unreadable" => {
+                assert_eq!(
+                    fs::symlink_metadata(&ignore_path)
+                        .unwrap()
+                        .permissions()
+                        .mode()
+                        & 0o777,
+                    0
+                );
+                fs::set_permissions(&ignore_path, fs::Permissions::from_mode(0o600)).unwrap();
+                assert_eq!(fs::read(&ignore_path).unwrap(), b"unreadable bytes\n");
+            }
+            _ => unreachable!(),
+        }
+        assert_eq!(
+            original_ignore.is_some(),
+            ignore_path.exists() || fs::symlink_metadata(&ignore_path).is_ok()
+        );
+    }
+}
+
+#[test]
+fn held_owned_guard_preserves_state_ignore_unrelated_record_then_retry_succeeds() {
+    let temp_base = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+        .join("../../target/lykn/arc02-s03/local-fixtures");
+    fs::create_dir_all(&temp_base).unwrap();
+    let temp = tempfile::tempdir_in(&temp_base).unwrap();
+    let consumer = temp.path().join("consumer");
+    let provider = temp.path().join("provider");
+    fs::create_dir_all(&consumer).unwrap();
+    write_json(&consumer.join("project.json"), &consumer_project());
+    make_provider(&provider, "(console:log \"GUARD_RETRY_OK\")\n");
+    let ignore_path = consumer.join(".gitignore");
+    fs::write(&ignore_path, b"/lykn.plugins.local.json\n").unwrap();
+    let state_path = consumer.join("lykn.plugins.local.json");
+    write_json(
+        &state_path,
+        &json!({
+            "version": 1,
+            "commands": {
+                "local-tool": {"project": temp.path().join("old-provider").to_string_lossy()},
+                "other-tool": {"project": temp.path().join("other-provider").to_string_lossy()}
+            }
+        }),
+    );
+    let prior_state = fs::read(&state_path).unwrap();
+    let prior_ignore = fs::read(&ignore_path).unwrap();
+    let guard = consumer.join("target/lykn/plugins/.local-overrides.guard");
+    fs::create_dir_all(guard.parent().unwrap()).unwrap();
+    fs::write(&guard, b"owned by the test process").unwrap();
+
+    let binary = binary();
+    let blocked = run(
+        &binary,
+        &consumer,
+        &["plugin", "link", "local-tool", provider.to_str().unwrap()],
+    );
+    assert_eq!(blocked.status.code(), Some(2));
+    assert!(
+        String::from_utf8_lossy(&blocked.stderr).contains("cannot acquire local override guard")
+    );
+    assert_eq!(fs::read(&state_path).unwrap(), prior_state);
+    assert_eq!(fs::read(&ignore_path).unwrap(), prior_ignore);
+    assert_eq!(fs::read(&guard).unwrap(), b"owned by the test process");
+
+    fs::remove_file(&guard).unwrap();
+    let retry = run(
+        &binary,
+        &consumer,
+        &["plugin", "link", "local-tool", provider.to_str().unwrap()],
+    );
+    assert!(
+        retry.status.success(),
+        "retry failed: {}",
+        String::from_utf8_lossy(&retry.stderr)
+    );
+    let state: Value = serde_json::from_slice(&fs::read(&state_path).unwrap()).unwrap();
+    assert_eq!(
+        state["commands"]["other-tool"]["project"],
+        json!(temp.path().join("other-provider").to_string_lossy())
+    );
+    assert_eq!(
+        state["commands"]["local-tool"]["project"],
+        json!(provider.canonicalize().unwrap().to_string_lossy())
+    );
+    assert!(!guard.exists());
 }
 
 #[test]
@@ -549,7 +854,7 @@ fn frozen_and_cached_only_registration_flags_reach_local_provider_runtime() {
 }
 
 #[test]
-fn cached_only_blocks_an_unavailable_provider_module_at_runtime() {
+fn cached_only_rejects_a_real_cold_locked_dependency_then_network_resolves_it() {
     let temp_base = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
         .join("../../target/lykn/arc02-s03/local-fixtures");
     fs::create_dir_all(&temp_base).unwrap();
@@ -559,17 +864,11 @@ fn cached_only_blocks_an_unavailable_provider_module_at_runtime() {
     let provider_source =
         PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../examples/plugins/package-provider");
     copy_tree(&provider_source, &provider);
-    let provider_project = provider.join("project.json");
-    let mut project: Value = serde_json::from_slice(&fs::read(&provider_project).unwrap()).unwrap();
-    project["imports"]["path-util"] = json!("jsr:@example/lykn-s03-not-cached@1.0.0");
-    write_json(&provider_project, &project);
-
     fs::create_dir_all(&consumer).unwrap();
     write_json(
         &consumer.join("project.json"),
         &package_consumer_project(&[
             "--allow-read=../provider/target/lykn/build/plugin-fixture/templates",
-            "--cached-only",
         ]),
     );
     fs::write(consumer.join(".gitignore"), b"/target/\n").unwrap();
@@ -577,7 +876,13 @@ fn cached_only_blocks_an_unavailable_provider_module_at_runtime() {
     let link = run(
         &binary,
         &consumer,
-        &["plugin", "link", "fixture-tool", "../provider"],
+        &[
+            "plugin",
+            "link",
+            "fixture-tool",
+            "../provider",
+            "--runtime-arg=--cached-only",
+        ],
     );
     assert!(
         link.status.success(),
@@ -585,14 +890,50 @@ fn cached_only_blocks_an_unavailable_provider_module_at_runtime() {
         String::from_utf8_lossy(&link.stderr)
     );
 
-    let invocation = run(&binary, &consumer, &["fixture-tool", "Ada"]);
+    let deno_cache = temp.path().join("cold-deno-dir");
+    fs::create_dir_all(&deno_cache).unwrap();
+    let invocation = run_with_env(
+        &binary,
+        &consumer,
+        &["fixture-tool", "Ada"],
+        "DENO_DIR",
+        &deno_cache,
+    );
     assert_eq!(invocation.status.code(), Some(1));
     let diagnostic = String::from_utf8_lossy(&invocation.stderr);
     assert!(
-        diagnostic.contains("cache") || diagnostic.contains("cached"),
-        "expected cached-only module rejection, got: {diagnostic}"
+        diagnostic.contains("@std/path"),
+        "expected missing pinned module diagnostic, got: {diagnostic}"
+    );
+    assert!(
+        diagnostic.contains("cache") || diagnostic.contains("not found"),
+        "expected cache-specific cold rejection, got: {diagnostic}"
     );
     assert!(!String::from_utf8_lossy(&invocation.stdout).contains("Hello, Ada!"));
+
+    let reset = run(
+        &binary,
+        &consumer,
+        &["plugin", "link", "fixture-tool", "../provider"],
+    );
+    assert!(
+        reset.status.success(),
+        "reset failed: {}",
+        String::from_utf8_lossy(&reset.stderr)
+    );
+    let network = run_with_env(
+        &binary,
+        &consumer,
+        &["fixture-tool", "Ada"],
+        "DENO_DIR",
+        &deno_cache,
+    );
+    assert!(
+        network.status.success(),
+        "network control failed: {}",
+        String::from_utf8_lossy(&network.stderr)
+    );
+    assert!(String::from_utf8_lossy(&network.stdout).contains("Hello, Ada!"));
 }
 
 #[cfg(unix)]
