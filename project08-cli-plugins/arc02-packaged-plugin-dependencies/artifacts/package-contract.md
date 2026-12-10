@@ -357,8 +357,9 @@ Public `lykn plugin link NAME PROVIDER_PROJECT [--runtime-arg=ARG...]` and
 
 Resolve caller-relative project input from original cwd and store its canonical
 absolute root (valid UTF-8 required by v1 JSON, no lossy conversion). Record keys
-are canonical registered command names; link through an alias resolves to that
-name. Preserve unrelated records, atomically update, reject malformed existing
+are exact registered command names. V1 has no plugin-command aliases; an imports
+dependency alias is a pin key, not another spelling of NAME. Core aliases remain
+reserved. Preserve unrelated records, atomically update, reject malformed existing
 state/unknown fields rather than discard them. Existing core `lykn link` and
 project.local.json remain separate and usable. S03 is not assigned until S02
 acceptance; this is its near-assignment public contract refinement.
@@ -420,6 +421,19 @@ override state. Preserve ignore policy on unlink. A failure after ignore update
 may leave only that safe rule; no two-file atomicity or reversal of user ignore
 policy is promised. Cooperative writer guards/input rechecks prevent Lykn writers
 from losing unrelated entries; no arbitrary-editor compare-and-swap claim.
+
+Existing local-state files must be regular non-symlink files before parsing or
+mutation; malformed/nonregular state fails2 without silently discarding entries.
+For each atomic file replacement, exclusively acquire its temporary file before
+arming cleanup and preopen fallible parent resources before the rename. The
+local-state rename commits that selection. A later directory-sync failure is
+nonzero2 with an unmistakable COMMITTED/local-state-path/durability-unconfirmed
+diagnostic: the new selection is active, with no unsafe rollback. A failure of
+ignore-file maintenance before state replacement leaves local selection
+unchanged and may leave the documented safe ignore rule. Do not describe either
+case as a transaction spanning both files or promise every nonzero result kept
+all bytes unchanged. These are S03 transaction details; accepted S02 tool-lock
+behavior is preserved.
 
 ## Evidence and external gates
 

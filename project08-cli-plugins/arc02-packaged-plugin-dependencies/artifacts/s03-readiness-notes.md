@@ -135,3 +135,37 @@ Use that admission before constructing the existing source provider launch.
 The actual source build still happens once through the accepted Arc01 path,
 with its config/overlay/lock and failure behavior. Confirm this recipe against
 accepted S02 before selecting final private symbols/allowlist or issuing CC.
+
+## Stable local candidate integration — still not issued
+
+2026-12-09 source reads against clean bbacd550 while root holds the exclusive
+publication lease; no source edits/builds by CDC. PackageProvider currently
+stores only remote-normalized arguments after removing explicit frozen=true
+and cached-only. Retain a second validated source vector before that removal,
+or an equivalent typed representation, for inherited local routing. Do not
+reparse untrusted cooked remote output or drop those consumer-authored strict
+flags. Selected replacement arguments use the same parser and reject weakening
+frozen=false before mutation/execution. Remote policy stays unchanged.
+
+Actual registrations allow only name/summary/provider. The earlier contract's
+"link through an alias" phrase was an author error: NAME is the exact registered
+command; dependency aliases are pin keys, and no command-alias feature is added.
+The shared contract is corrected before assignment, with history retained.
+
+The native local module should own strict local-state reading, Git safety,
+cooperative guard and atomic ignored-state/ignore-rule replacement. Keep the
+accepted S02 package-store writer intact rather than broadening it into a new
+generic transaction subsystem. Apply its proven acquisition-before-cleanup and
+preopened-parent ordering to the local writer, with deterministic collision/
+precommit/postcommit controls. The shared contract now states nonregular-state
+rejection and the local rename/committed-durability outcome explicitly. This is
+ordinary near-assignment transaction detail, not a two-file atomicity promise.
+
+Proposed narrow owner adapter: dist::plugin_entrypoint_target accepts borrowed
+package root/config/export key and returns the normalized built-relative path
+after validate_plugin and live_js_outputs, rejecting absent plugin metadata or
+an unadmitted key. It does no build/fetch/write. The name/signature is a recipe,
+not an existing API or tested code. Reuse actual launch_lykn_project once, with
+the admitted identity/export, provider configuration/overlay/lock and consumer
+cwd; local version may differ. Final accepted-S02 source identity, reading
+manifest, exact allowlist and test sequence still precede the S03 issue.
