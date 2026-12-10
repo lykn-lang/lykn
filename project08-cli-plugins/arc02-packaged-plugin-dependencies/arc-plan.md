@@ -1,7 +1,7 @@
 ---
 arc: arc02-packaged-plugin-dependencies
 status: active
-version: "1.4"
+version: "1.5"
 source-branch: codex/cli-plugins-packages
 depends-on: [arc01-local-plugins]
 ---
@@ -36,8 +36,8 @@ rebase/cherry-pick, propagation, Arc03 or whole-project completion.
 Operator subsequently explicitly authorized only the exact fixture creation/
 publication in [S02's recorded authority](slice02-pinned-package-command/artifacts/jsr-publication-proposal.md#recorded-publication-authority).
 Root completed that normal wrapper action and returned its receipt/source lease.
-S02's original held consumer phase is also complete; CDC owns source/index and
-planning/index until the next explicit CC assignment.
+S02's original held consumer phase is also complete. S03 correction01 is active;
+CC exclusively owns source/index and CDC planning/index.
 No Arc02 push, CI, release, PR, merge or VM is authorized.
 Arc01's two unused attempts do not transfer. Actual registry and
 Linux witnesses remain required, with concrete reviewed external packets before
@@ -62,7 +62,10 @@ remain required; no further upload/version or push/CI authority.
 
 [S03's complete open set](slice03-local-override-composition/slice-plan.md) is
 issued from exact accepted e170. CC owns source/index on direct dispatch; CDC
-owns planning/index. Nine new child rows open, correction0/5; exact public
+owns planning/index. Nine child rows remain open, correction1/5 active at
+planning db5409ff from rejected dc0ef74f. The initial doer gate passed, while
+independent review reproduced strict-shape and Git recovery defects; see S03
+cdc-verification.md and the preserved correction prompt. Exact public
 behavior, owner adapter/source flag integration, Git/non-Git/atomic outcomes
 and actual point-of-use oracles are resolved before assignment.
 
@@ -147,6 +150,10 @@ are recorded in the issued S02 plan and readiness artifact. Actual cold/offline
 implementation proof remains required before acceptance.
 
 ## Version history
+
+- v1.5 —2026-12-09: S03 correction01 groups independently reproduced strict
+  schema/Git recovery defects, discriminating safety controls and promised
+  guidance. All nine child/four arc rows stay open; no new external authority.
 
 - v1.4 —2026-12-09: S03 issued from accepted e170 with full open set, strict
   local/source/Git/transaction recipe, replacement permission and actual

@@ -53,3 +53,22 @@ All nine S03 rows and four remaining arc rows stay open. Correction01 is1/5,
 with initial issued bytes unchanged. Actual Linux and a final fresh verdict
 reconciling registry/platform evidence remain required. No Arc02 remote action
 or additional publication is authorized.
+
+## Conditional guide intake finding
+
+After initial source review CDC noticed the new make_asset_provider fixture
+authors an async file read and terminal await, although initial intake marked
+guide03/07 conditional/not applicable. CC explicitly acknowledged that applicable
+text had not been loaded before authorship and no retained S02 extents were
+applied. Correction01 requires the late read/audit before dependent changes;
+this does not retroactively satisfy the initial timing requirement. Full09 was
+correctly loaded first before S03 edits; that separate fact remains true.
+
+CDC reread actual guide03 ID13–15/19–20 and guide07 ID10–12/23–26 and inspected
+the complete fixture. Its terminal await deliberately propagates denied asset
+read into the asserted nonzero process result; no dangling work, fetch or long
+loop is present. The existing S01 contextual judgment applies. The guide03
+literal rejection-handler wording versus terminal-await examples remains the
+owned D-2612-ASYNCGUIDE tension, not a literal exception invented here. No source
+change merely to swallow the intended failure is requested; actual CC late
+read/audit receipts remain to be reviewed with the corrected candidate.
