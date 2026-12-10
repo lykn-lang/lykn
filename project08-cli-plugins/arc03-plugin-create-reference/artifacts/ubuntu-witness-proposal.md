@@ -1,5 +1,12 @@
 # Arc03 Ubuntu witness — external approval pending
 
+**Superseded unpublished preparation2026-12-10:** fresh-review01 blocks sourcec4
+on09-ID18/07-ID13 mandatory independent-read concurrency. S02 correction02 owns
+repair;78fe ref/commit remain preserved and unpushed. No approval question/push/job
+may use this old source unchanged. New product/Mac gates/new unique v2 workflow
+child/fresh review precede a replacement proposal. No budget authorized or used.
+The exact original proposal below remains historical provenance.
+
 Prepared2026-12-10 Chicago. **No Arc03 push/job is authorized or performed.**
 Operator's whole-Arc03 local authority does not include this external action;
 Arc02's unused CI budget expired. Requested review before root asks Operator.

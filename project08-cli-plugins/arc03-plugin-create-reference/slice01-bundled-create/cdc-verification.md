@@ -1,6 +1,13 @@
 # Arc03 S01 CDC verification
 
-Current verdict2026-12-10 Chicago: **accepted at edc54b6d141a5989a4a95a3fe8226579a1e7224c,
+**Later fresh assembly finding2026-12-10:** current01/09 reopened,7done/2open.
+Source09-ID18/07-ID13 mandatory concurrency was read but missed in application:
+nine independent template reads are serial. [Fresh review](../artifacts/fresh-review01.md)
+and S02 correction02 own repair/current-source revalidation. Historical accepted
+edc verdict below is preserved, not retroactive conformance. No runtime fault
+observed; no waiver or external approval. Original S01 count1/5 remains.
+
+Historical Review02 verdict2026-12-10 Chicago: **accepted at edc54b6d141a5989a4a95a3fe8226579a1e7224c,
 9/9 rows done after correction01/5**. Review01 below is retained history.
 S02 owns two explicitly nonblocking wording precision items; the arc's guidance,
 staged-consumer and actual Linux/fresh-composition obligations remain open.

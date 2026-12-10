@@ -1,5 +1,10 @@
 # Arc03 S02 — CC candidate return
 
+**Later current hold:** fresh mandatory guide finding reopens01, current6done/
+3open. S02 correction02 owns Promise:all pre-acquisition reads and new negative;
+c4/78fe cannot proceed to approval unchanged. Prior local acceptance below is
+historical, not current conformance. No runtime failure or external action.
+
 **CDC current disposition2026-12-10 Chicago:** local product accepted at
 c4d5985c7693b64ee51d9f5bfd890aa43147dab6,7/9rows done; S02-07/09 remain open
 for actual Linux/final fresh composition/closure. Independent focused7/package16/

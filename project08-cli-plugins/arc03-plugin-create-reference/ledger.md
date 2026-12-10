@@ -1,11 +1,12 @@
 # Arc03 ledger
 
-Plan: [arc](arc-plan.md). Opened2026-12-10 UTC. S01 independently accepted
-9/9 at edc54b6d; A03-01done, six arc rows open pending S02/final composition.
+Plan: [arc](arc-plan.md). Opened2026-12-10 UTC. Historical S01/S02 local proofs
+retained; fresh MUST finding reopens A03-01. All seven arc rows now open pending
+S02 correction02/source applicability, actual Linux and final fresh closure.
 
 | ID | Criterion | Verify | Significance | Origin | Status | Evidence | Notes |
 |---|---|---|---|---|---|---|---|
-| A03-01 | Bundled create slice independently closes all rows and retrospective. | Review S01 ledger/close/independent verification against actual source. | serious | Arc03 breakdown | done | S01 CDC Review02/ledger9done/close/retrospective; independent edc focus/package/full gate. | Two minor wording precision items explicitly owned by S02; no whole-arc acceptance. |
+| A03-01 | Bundled create slice independently closes all rows and retrospective. | Review S01 ledger/close/independent verification against actual source. | serious | Arc03 breakdown | open | Historical S01 close/gates retained; fresh-review01 mandatory independent-read finding. | S01-01/09 reopened; S02 C02 owns correction/current applicability. Minor wording already fixed. |
 | A03-02 | Public staged reference slice independently closes all rows and retrospective. | Review S02 ledger/close/independent verification. | serious | P08-12/13 | open | S02 localc4 accepted7/9, independent Review02/receipt. |07/09 actual Linux/fresh final closure pending. |
 | A03-03 | A cold shipped binary creates a usable source-only child without checkout/cache/self-install. | Independent empty-cwd/fresh-DENO_DIR create, normal build/test/dist, output/config inspection. | serious | Bootstrap contract | open | Current c4 independent focused7/canonical gate; S01 accepted cold proof. | Local proof complete; final assembled applicability pending fresh review. Deno prerequisite disclosed. |
 | A03-04 | Actual one-child staged bytes compose with a separate public consumer after original source removal. | Independent create→build/test/dist→relocate→link→invoke/context→unlink; negatives and strict one-child bound. | serious | P08-12/13 canonical witness | open | S02 current actual compound outputs/context/state/negative controls and literal public README configuration. | Local proof complete; final assembly/platform applicability pending. No registry fiction. |

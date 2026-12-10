@@ -1,5 +1,10 @@
 # Arc03 S01 — CC candidate return
 
+**Later current hold:** fresh assembly review reopens01/09 (7done/2open) for
+mandatory independent-read concurrency, now owned by S02 correction02. Historical
+close below remains dated evidence; current-source revalidation is required.
+No original reading timing is rewritten and no runtime failure is asserted.
+
 **CDC final close2026-12-10 Chicago:** S01 accepted9/9 at
 edc54b6d141a5989a4a95a3fe8226579a1e7224c after correction01/5. Independent
 focused5/5, package inventory16 and unchanged canonical gate0 are recorded in

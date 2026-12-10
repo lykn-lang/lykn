@@ -1,6 +1,15 @@
 # Arc03 S02 CDC verification
 
-Current2026-12-10 Chicago: **local product accepted at c4d5985c,7/9rows done**;
+**Later fresh finding — current hold:** correction02/5 at c4. Guide09-ID18/
+07-ID13 MUST applies to nine independent reads; [fresh review01](../artifacts/fresh-review01.md)
+blocks conformance/approval despite functional receipts. Current6done/3open:
+01 reopened,07/09 remain held. S01-01/09 also reopen through this assembly owner.
+One Promise:all barrier before rendering/acquisition and a missing-template
+pre-acquisition negative are assigned; persistent writes remain serial. No
+native behavior failure observed, no waiver, no retroactive reading claim.
+C4/78fe records below are historical; new exact source/gates/validation needed.
+
+Historical Review02,2026-12-10 Chicago: **local product accepted at c4d5985c,7/9rows done**;
 S02-07/09 remain open for actual Linux/final fresh composition/closure. Not slice
 or arc closure. Formal correction count1/5. Review01 remains historical below.
 
@@ -55,7 +64,7 @@ admission-status assumption and unlink-file-deletion assumption. Preserve the
 initial misleading filename focused-plugin-create-correction01.log with that
 chronology; do not reset counts/rewrite logs. Linux/fresh composition remain held.
 
-## Review02 — c4d5985c — local acceptance, platform held
+## Review02 — c4d5985c — prior local acceptance, later conformance held
 
 Same independent CDC/model and implementer. Reviewed all four correction paths
 at c4d5985c7693b64ee51d9f5bfd890aa43147dab6, then independently reproduced

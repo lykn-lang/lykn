@@ -5,9 +5,10 @@ Plan: [CLI plugins](project-plan.md). Opened 2026-12-08.
 Current2026-12-10 UTC: Operator authorized local release integration and whole
 Arc03 Autonomous Mode. Release/0.6.x remains6884; dedicated scaffolder branch
 is implementation home. S01 independently closes9/9 at edc54b6d. S02 current
-correction01/5 local productc4d5985c is independently accepted7/9 with focused7,
-literal public README registration, inventory16 and full Mac gate0. Actual
-Linux/fresh final composition/closure remain open; source/planning owned by CDC.
+correction02/5 now repairs a fresh mandatory independent-read concurrency finding.
+C4 focused7/literal registration/inventory/Mac gate remain historical; current
+S01-01/09 and S02-01 reopened,7/9 and6/9. Actual Linux/final closure unapproved;
+CC receives bounded source lease, CDC planning. No current full conformance claim.
 P08-A03/12/13 remain open. Existing2done/17open counts unchanged; no Arc04
 or new external action. Completed-arc text below is historical.
 

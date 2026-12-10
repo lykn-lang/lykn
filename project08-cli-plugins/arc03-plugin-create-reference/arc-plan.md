@@ -1,7 +1,8 @@
 # Arc03 — bundled plugin creator and public reference
 
-Status: S01 accepted9/9 at edc54b6d; S02 localc4 accepted7/9 after correction01,
-Linux/fresh final composition held, v1.3.
+Status: fresh mandatory guide finding held at c4; S02 correction02 active.
+S01 current7/9 and S02 current6/9; all arc rows open pending correction/platform/
+fresh final closure, v1.4.
 Authored2026-12-09 Chicago, issued December10. Parent: [project plan](../project-plan.md).
 Authority: Operator's local-release-integration/Arc03 instruction in the parent
 current entry; continuing Autonomous Mode through this entire arc only.
@@ -34,8 +35,8 @@ Planning/source handoffs are serial. Five correction iterations per slice.
 
 | Slice | Usable increment | Dependencies / state |
 |---|---|---|
-| [S01 — bundled create](slice01-bundled-create/slice-plan.md) | Cold binary creates a source-only plugin project with pure library, CLI, asset, DSL tests and build/test/stage instructions; bounded grants and no overwrite | Accepted edc54b6d,9/9done after correction01/5; independent Mac gate/focus/package evidence |
-| [S02 — staged reference consumption](slice02-staged-reference/slice-plan.md) | Public reference/consumer walkthrough and permanent one-child create→build→test→stage→relocate→activate→invoke integration test; final composition/platform witnesses | Localc4d5985c accepted7/9 after correction01;07/09open for actual Linux/fresh closure |
+| [S01 — bundled create](slice01-bundled-create/slice-plan.md) | Cold binary creates a source-only plugin project with pure library, CLI, asset, DSL tests and build/test/stage instructions; bounded grants and no overwrite | Historical edc acceptance retained; fresh guide finding reopens01/09, current7/9, S02 C02 repair owner |
+| [S02 — staged reference consumption](slice02-staged-reference/slice-plan.md) | Public reference/consumer walkthrough and permanent one-child create→build→test→stage→relocate→activate→invoke integration test; final composition/platform witnesses | C4 functional proof retained; C02/5 mandatory read barrier, current6/9 with01/07/09open |
 
 Two slices separate the shipped creation capability from its public staged
 consumer/reference integration. There is no validation-only third slice.
@@ -93,7 +94,11 @@ consumer/reference integration. There is no validation-only third slice.
    owns the watch item. This disposition changes an author-added edge oracle,
    not an Operator-required capability or the full gate; root explicitly agrees.
 5. Lykn owns name validation, fixed-file template rendering and filesystem
-   generation. Use a fixed manifest of relative template paths, literal
+   generation. Read the nine independent fixed templates through one awaited
+   Promise:all group per actual09-ID18/07-ID13; only after fulfillment render
+   contents or acquire the destination. A failed required read leaves no new
+   destination. Dependent mkdir/createNew writes remain ordered and serial.
+   Use a fixed manifest of relative template paths, literal
    `__PLUGIN_NAME__` replacement, not a general template language. Prepare and
    validate all rendered content/paths before acquiring destination with
    nonrecursive `Deno.mkdir`; create files with createNew, never truncate.
@@ -215,6 +220,12 @@ unrelated staging/npm/book/Bitwig work. Slice/arc closing reports, verification,
 retrospectives and parent bubble-up are mandatory before full closure.
 
 ## Version history
+
+- v1.4 —2026-12-10 Chicago: fresh review catches actual mandatory independent-
+  read rule missed despite09 intake. Reopen conformance/close rows and route
+  bounded repair through S02 correction02/5. Promise:all applies before acquisition,
+  not persistent mutation order. C4/78fe remain historical; no waiver or external
+  authority, no measured-performance claim.
 
 - v1.3 —2026-12-10 Chicago: first candidate2f1f4ffb's independent focused5/5
   reproduces visible greeting but exposes incomplete controls/guidance; C01 is

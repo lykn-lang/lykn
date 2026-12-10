@@ -2,12 +2,13 @@
 
 Issued2026-12-10 Chicago; [plan](slice-plan.md), [initial packet](cc-prompt.md).
 Accepted S01 edc54b6d, close planningf15380b6. First candidatefc0 not accepted;
-latest [correction01](cc-prompt-iteration01.md), count1/5. Local candidatec4d5985c
-accepted7/9; S02-07/09 remain open. [CDC Review02](cdc-verification.md) governs.
+current [correction02](cc-prompt-iteration02.md), count2/5 at sourcec4d5985c.
+Fresh review reopens01: current6done/3open (01/07/09); c4 local functional
+receipts retained, conformance/approval held. [CDC verification](cdc-verification.md).
 
 | ID | Criterion | Verify | Significance | Origin | Status | Evidence | Notes |
 |---|---|---|---|---|---|---|---|
-| S02-01 | Assignment/intake applies current accepted source, public contract and domain guides before dependent edits. | Inspect issued packet, actual readback/chronology, source identity/ownership and applied source. | correctness-grade | Autonomous/readiness | done | Actual chronology/current c4 ownership and source reviewed in CDC Review02. | Source/index and serial evidence leases returned to CDC. |
+| S02-01 | Assignment/intake applies current accepted source, public contract and domain guides before dependent edits. | Inspect issued packet, actual readback/chronology, source identity/ownership and applied source. | correctness-grade | Autonomous/readiness | open | Fresh review finds documented MUST independent-read rule missed in applied canonical source. | C02 adds cli.lykn to bounded allowlist plus native pre-acquisition control; actual intake history retained. |
 | S02-02 | Single canonical ordinary generator creates one source-only child through explicit public noncore registration and consumer grants. | Independently invoke actual lykn-project ./cli registration, inspect generated identity/inventory and no pre-invocation catalogue effects. | serious | P08-12 | done | Independent focused7 plus literal README minimal-config/non-Git recipe0 and nine-file child. | Distinct from core fixed capabilities; each specimen one generation. |
 | S02-03 | A core-created child builds/tests/stages through its ordinary root-owned config. | Actual copied-binary create then normal build/test/dist, four real DSL cases and staged metadata/assets/JS exports. | serious | P08-13 | done | Independent current real process chain/DSL4 and stage metadata/assets. | No hand-authored child substitution. |
 | S02-04 | Relocated staged bytes alone are admitted via normal package link after original project removal. | Assert original root absent, source-free actual dist workspace, canonical link state and ensuing stage-owned build. | serious | Staged public boundary | done | Original parent removed before first link; canonical selected state and stage-owned build asserted. | Dependency-free scaffold only, no generic relocation claim. |

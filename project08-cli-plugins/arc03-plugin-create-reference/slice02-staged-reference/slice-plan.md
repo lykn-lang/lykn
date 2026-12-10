@@ -1,11 +1,12 @@
 # Arc03 S02 — staged public reference
 
-Status: local productc4d5985c accepted7/9 after correction01/5,2026-12-10 Chicago.
-S02-07/09 held for actual Linux/fresh final composition/closure. First candidatefc0 not accepted.
+Status: correction02/5 at c4d5985c,2026-12-10 Chicago. Fresh guide finding reopens
+01;6done/3open, with07/09 still held for Linux/final closure. Prior c4 functional
+acceptance is historical and cannot authorize external action unchanged.
 Initial assignment began from independently accepted S01
 edc54b6d141a5989a4a95a3fe8226579a1e7224c (close planningf15380b6).
-Latest completed implementation assignment [cc-prompt-iteration01.md](cc-prompt-iteration01.md),
-predecessor immutable [cc-prompt.md](cc-prompt.md), count1/5.
+Current assignment [cc-prompt-iteration02.md](cc-prompt-iteration02.md),
+predecessors immutable initial/correction01, count2/5.
 Same whole-Arc03 Autonomous authority and
 requested models in [arc plan](../arc-plan.md). No new external action.
 
@@ -145,3 +146,12 @@ reproduced focused7, full Mac gate0 and literal README configuration. Seven rows
 done,07/09open. CDC owns source/planning for local Linux workflow preparation.
 No native
 product defect or architecture change is asserted; no remote authority follows.
+
+Fresh assembly followup: actual09-ID18 MUST-AVOID/07-ID13 MUST prohibits the
+nine independent sequential reads. Correction02 authorizes cli.lykn in addition
+to native test file: one awaited Promise:all read barrier before any rendering/
+acquisition, dependent writes serial, deterministic missing-template/no-destination
+control. This repairs a missed applied rule, not an unread09 claim or waived floor.
+S01-01/09 and S02-01/07/09 are open until applicable correction/review; old receipts
+remain at executed identities. New validation will use a unique v2 ref;78fe stays
+unpublished historical preparation, no budget authorized/used.
