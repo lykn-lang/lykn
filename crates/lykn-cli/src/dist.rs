@@ -91,6 +91,15 @@ struct WorkspacePackage {
 
 type PluginPayload = (BTreeMap<String, ExportTarget>, Vec<PathBuf>);
 
+/// A validated plugin source export selected through the dist admission owner.
+#[derive(Debug, Clone)]
+pub struct PluginSourceEntrypoint {
+    /// The workspace output directory name used by `lykn build`.
+    pub short_name: String,
+    /// The normalized, package-relative JavaScript output path.
+    pub output: PathBuf,
+}
+
 fn plugin_error(pkg: &PackageConfig, path: &Path, message: impl Into<String>) -> DistError {
     DistError::Plugin {
         package: pkg.name.clone(),
@@ -535,6 +544,69 @@ fn workspace_packages(
         });
     }
     Ok(packages)
+}
+
+/// Resolve a live source plugin export using the publisher's validators.
+///
+/// This checks workspace identity, plugin metadata, export admission, live
+/// source/output collisions and declared assets without building or writing.
+pub fn plugin_source_entrypoint(
+    project_root: &Path,
+    project: &config::ProjectConfig,
+    package_name: &str,
+    public_key: &str,
+) -> Result<PluginSourceEntrypoint, DistError> {
+    let packages = workspace_packages(project_root, project)?;
+    let package = packages
+        .iter()
+        .find(|package| package.config.name == package_name)
+        .ok_or_else(|| DistError::WorkspaceIdentity {
+            path: project_root.join("project.json"),
+            message: format!("workspace has no package {package_name:?}"),
+        })?;
+    let Some((exports, assets)) = validate_plugin(&package.source, &package.config)? else {
+        return Err(plugin_error(
+            &package.config,
+            &package.source.join("deno.json"),
+            "package has no lykn.plugin descriptor",
+        ));
+    };
+    let Some(plugin) = package.config.lykn.plugin.as_ref() else {
+        return Err(plugin_error(
+            &package.config,
+            &package.source.join("deno.json"),
+            "package has no lykn.plugin descriptor",
+        ));
+    };
+    if !plugin.entrypoints.iter().any(|key| key == public_key) {
+        return Err(plugin_error(
+            &package.config,
+            &package.source.join("deno.json"),
+            format!("export key {public_key:?} is not an admitted plugin entrypoint"),
+        ));
+    }
+    let outputs = live_js_outputs(&package.source, &package.config, &assets)?;
+    let target = exports.get(public_key).ok_or_else(|| {
+        plugin_error(
+            &package.config,
+            &package.source.join("deno.json"),
+            format!("missing public export key {public_key:?}"),
+        )
+    })?;
+    if !outputs.contains(&target.output) {
+        return Err(plugin_error(
+            &package.config,
+            &target.source,
+            format!(
+                "selected export output {} is not live",
+                target.output.display()
+            ),
+        ));
+    }
+    Ok(PluginSourceEntrypoint {
+        short_name: package.short_name.clone(),
+        output: target.output.clone(),
+    })
 }
 
 fn staged_jsr_imports(

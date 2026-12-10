@@ -516,6 +516,43 @@ the actual public version metadata by `lykn plugin prepare`. For another pin,
 use the normal preparation command to generate its lock; never hand-author the
 registry integrity or package graph.
 
+## ID-04j: Reversible local override for a package command
+
+**Strength**: SHOULD
+
+**Summary**: Select a separate local source project for an already registered
+package command, then restore the committed package pin with `unlink`.
+
+From the package consumer example, link the matching provider project by the
+registered command name:
+
+```sh
+lykn plugin link fixture-tool ../package-provider \
+  --runtime-arg=--allow-read=../package-provider/target/lykn/build/plugin-fixture/templates
+lykn fixture-tool Ada
+lykn plugin unlink fixture-tool
+```
+
+The provider must declare the same package identity and public entrypoint in a
+valid `lykn.plugin` descriptor. Linking records the canonical local project in
+the consumer's ignored `lykn.plugins.local.json`; it does not fetch, build or
+execute provider code. Invocation builds the selected provider with the actual
+Lykn executable in provider cwd, then runs it from consumer cwd with the
+provider's config, lock and import overlay. A selected broken or incompatible
+source fails without falling back to a cached public package.
+
+Each `--runtime-arg=ARG` is one repeatable value. The supplied vector replaces
+the registration's `runtimeArgs` as a whole; it does not add to the committed
+grants or infer permission from the provider path. With no `--runtime-arg`, the
+validated source-policy vector from the committed consumer registration is
+used. Relinking without arguments clears an earlier replacement. Relative
+permission paths are rooted at consumer cwd. `unlink` removes the local
+selection and restores the unchanged pin, package lock, cache and committed
+permissions. Link appends the anchored state-file rule to the consumer
+`.gitignore`, preserving existing bytes; a tracked local-state file or failed
+Git verification is an error. Static help and `lykn plugin list` remain
+metadata-only.
+
 ---
 
 ## ID-04b: `lykn test` — Run Tests

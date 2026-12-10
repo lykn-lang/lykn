@@ -318,6 +318,21 @@ enum PluginCommands {
         #[arg(long)]
         offline: bool,
     },
+    /// Select a matching local source provider for a package command
+    Link {
+        /// Exact registered package command name
+        name: String,
+        /// Existing provider project, relative to the original caller directory
+        project: PathBuf,
+        /// Replace the committed runtime arguments (repeatable, use =VALUE)
+        #[arg(long = "runtime-arg", require_equals = true, num_args = 1, action = clap::ArgAction::Append)]
+        runtime_args: Vec<String>,
+    },
+    /// Remove a local source override and restore the committed package command
+    Unlink {
+        /// Exact registered command name, including a structurally valid orphan
+        name: String,
+    },
 }
 
 fn main() {
@@ -412,6 +427,17 @@ fn dispatch(
                     offline,
                 },
         } => process::exit(discovery.prepare(&names, frozen, offline)),
+        Commands::Plugin {
+            command:
+                PluginCommands::Link {
+                    name,
+                    project,
+                    runtime_args,
+                },
+        } => process::exit(discovery.link(&name, &project, cwd, &runtime_args)),
+        Commands::Plugin {
+            command: PluginCommands::Unlink { name },
+        } => process::exit(discovery.unlink(&name)),
         Commands::External(values) => {
             let mut values = values.into_iter();
             let Some(name) = values.next() else {

@@ -294,6 +294,15 @@ assets and a local JSR dry-run—see the
 For the consumer-side pinned package preparation and command invocation
 workflow, see the [package consumer example](examples/plugins/package-consumer/README.md).
 
+A consumer can temporarily run a registered package command from a matching
+local provider project with `lykn plugin link fixture-tool ../package-provider`.
+Repeat `--runtime-arg=ARG` to replace the registration's Deno permissions for
+that local run; these are consumer-owned permissions, not provider requests.
+`lykn plugin unlink fixture-tool` restores the committed package command and
+its original permissions without changing the package pin or lock. The paired
+[package consumer example](examples/plugins/package-consumer/README.md) shows
+the local build and explicit asset/network grants.
+
 Build from source:
 
 ```sh

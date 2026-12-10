@@ -1,5 +1,6 @@
 //! Private executable-plugin discovery and process dispatch for the CLI.
 
+mod local;
 mod package;
 
 use clap::{Args, Parser};
@@ -50,6 +51,13 @@ struct LyknProjectProvider {
     package: String,
     entrypoint: String,
     runtime_args: Vec<OsString>,
+    admission: SourceAdmission,
+}
+
+#[derive(Debug, Clone, Copy)]
+enum SourceAdmission {
+    Ordinary,
+    PluginOverride,
 }
 
 #[derive(Debug, Clone)]
@@ -136,6 +144,20 @@ impl Discovery {
 
     pub(crate) fn prepare(&self, names: &[String], frozen: bool, offline: bool) -> i32 {
         package::prepare(self, names, frozen || offline, offline)
+    }
+
+    pub(crate) fn link(
+        &self,
+        name: &str,
+        project: &Path,
+        invocation_cwd: &Path,
+        runtime_args: &[String],
+    ) -> i32 {
+        local::link(self, name, project, invocation_cwd, runtime_args)
+    }
+
+    pub(crate) fn unlink(&self, name: &str) -> i32 {
+        local::unlink(self, name)
     }
 }
 
@@ -444,6 +466,7 @@ fn parse_entry(
                 package: package.to_owned(),
                 entrypoint: entrypoint.to_owned(),
                 runtime_args,
+                admission: SourceAdmission::Ordinary,
             })
         }
         "package" => {
@@ -624,7 +647,23 @@ pub(crate) fn launch(
             launch_lykn_project(plugin, provider, root, executable_text, context, tail)
         }
         Provider::Package(provider) => {
-            package::launch(plugin, provider, root, executable_text, context, tail)
+            let selected = local::selected(root, &plugin.name.0).map_err(|message| {
+                configuration(&plugin.name.0, &root.join(local::STATE_FILE), message)
+            })?;
+            if let Some(selected) = selected {
+                let provider = LyknProjectProvider {
+                    project: selected.project,
+                    package: provider.package_name().to_owned(),
+                    entrypoint: provider.entrypoint().to_owned(),
+                    runtime_args: selected
+                        .runtime_args
+                        .unwrap_or_else(|| provider.source_runtime_args().to_vec()),
+                    admission: SourceAdmission::PluginOverride,
+                };
+                launch_lykn_project(plugin, &provider, root, executable_text, context, tail)
+            } else {
+                package::launch(plugin, provider, root, executable_text, context, tail)
+            }
         }
     }
 }
@@ -680,8 +719,29 @@ fn launch_lykn_project(
             format!("invalid provider project.json: {error}"),
         )
     })?;
-    let (_, short_name, target_relative) =
-        resolve_project_export(plugin, provider, &provider_root, &project_config)?;
+    let (short_name, target_relative) = match provider.admission {
+        SourceAdmission::Ordinary => {
+            let (_, short_name, target) =
+                resolve_project_export(plugin, provider, &provider_root, &project_config)?;
+            (short_name, target)
+        }
+        SourceAdmission::PluginOverride => {
+            let selected = lykn_cli::dist::plugin_source_entrypoint(
+                &provider_root,
+                &project_config,
+                &provider.package,
+                &provider.entrypoint,
+            )
+            .map_err(|error| {
+                configuration(
+                    &plugin.name.0,
+                    &provider_root.join("project.json"),
+                    error.to_string(),
+                )
+            })?;
+            (selected.short_name, selected.output)
+        }
+    };
     let lock_args = provider_lock_args(&plugin.name.0, &provider_root, &config_value)?;
     let import_map = provider_overlay_import_map(&plugin.name.0, &provider_root, &config_value)?;
 
