@@ -1,0 +1,27 @@
+{
+  "workspace": [],
+  "imports": {
+    "test-plugin": "jsr:@your-scope/test-plugin@0.1.0"
+  },
+  "lykn": {
+    "plugins": {
+      "version": 1,
+      "commands": [
+        {
+          "name": "test-plugin",
+          "summary": "Run the generated greeting plugin",
+          "provider": {
+            "kind": "package",
+            "dependency": "test-plugin",
+            "entrypoint": "./cli",
+            "runtimeArgs": [
+              "--no-prompt",
+              "--allow-read=target/lykn/plugins/packages/your-scope/test-plugin",
+              "--allow-env=LYKN,LYKN_PLUGIN_CONTEXT"
+            ]
+          }
+        }
+      ]
+    }
+  }
+}
