@@ -555,7 +555,8 @@ an ignored state file; a tracked state file or failed/unverifiable Git check is
 an error. An ordinary non-Git root needs no Git invocation. Unlink does not
 read or change `.gitignore`, so it can remove an orphaned selection or recover
 when that file is missing or unusable, provided the state is strict and Git can
-verify the state file is untracked. An absent selection is already unlinked.
+verify the state file is untracked in a detected Git context. An absent
+selection is already unlinked.
 
 The ignore-file and local-state writes are separate atomic replacements, not a
 two-file transaction. A failed link can leave only the safe ignore rule behind.

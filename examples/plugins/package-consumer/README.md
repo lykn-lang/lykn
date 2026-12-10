@@ -42,11 +42,12 @@ Neither operation rewrites the committed tool lock.
 
 In an ordinary non-Git directory, local selection does not invoke Git. When
 Git context is detected, an unavailable or failed read-only verification stops
-the operation safely. A selected state file must be effectively ignored; the
-rule need not remain the last `.gitignore` line after linking, which appends it
-when writing. `unlink` does not read or modify `.gitignore`, so a strict,
-untracked orphan can be removed even if that file is missing, a symlink, a
-directory or unreadable. An absent selection is already unlinked.
+the operation safely. In a detected Git context, a selected state file must be
+effectively ignored; the rule need not remain the last `.gitignore` line after
+linking, which appends it when writing. An ordinary non-Git selection keeps
+the appended-rule policy. `unlink` does not read or modify `.gitignore`, so a
+strict, untracked orphan can be removed even if that file is missing, a symlink,
+a directory or unreadable. An absent selection is already unlinked.
 
 The ignore rule and selection are separate atomic writes. A failure between
 them can leave the harmless ignore rule without a selection. If local-state

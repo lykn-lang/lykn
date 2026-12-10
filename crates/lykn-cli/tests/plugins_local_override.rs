@@ -189,8 +189,19 @@ fn link_runs_matching_source_without_remote_lock_then_unlink_removes_only_select
         String::from_utf8_lossy(&invocation.stderr)
     );
     assert!(String::from_utf8_lossy(&invocation.stdout).contains("LOCAL_OVERRIDE"));
+    assert!(!String::from_utf8_lossy(&invocation.stdout).contains("LOCAL_EDITED"));
 
     let source_path = provider.join("packages/local-tool/main.lykn");
+    fs::write(&source_path, "(console:log \"LOCAL_EDITED\")\n").unwrap();
+    let edited = run(&binary, &consumer, &["local-tool"]);
+    assert!(
+        edited.status.success(),
+        "distinct source edit failed: {}",
+        String::from_utf8_lossy(&edited.stderr)
+    );
+    assert!(String::from_utf8_lossy(&edited.stdout).contains("LOCAL_EDITED"));
+    assert!(!String::from_utf8_lossy(&edited.stdout).contains("LOCAL_OVERRIDE"));
+
     fs::write(&source_path, b"(this is invalid Lykn\n").unwrap();
     let failed_build = run(&binary, &consumer, &["local-tool"]);
     assert_eq!(failed_build.status.code(), Some(1));
@@ -198,10 +209,12 @@ fn link_runs_matching_source_without_remote_lock_then_unlink_removes_only_select
         !String::from_utf8_lossy(&failed_build.stdout).contains("LOCAL_OVERRIDE"),
         "a failed source build ran stale output"
     );
-    fs::write(&source_path, "(console:log \"LOCAL_OVERRIDE\")\n").unwrap();
+    assert!(!String::from_utf8_lossy(&failed_build.stdout).contains("LOCAL_EDITED"));
+    fs::write(&source_path, "(console:log \"LOCAL_EDITED\")\n").unwrap();
     let restored = run(&binary, &consumer, &["local-tool"]);
     assert!(restored.status.success());
-    assert!(String::from_utf8_lossy(&restored.stdout).contains("LOCAL_OVERRIDE"));
+    assert!(String::from_utf8_lossy(&restored.stdout).contains("LOCAL_EDITED"));
+    assert!(!String::from_utf8_lossy(&restored.stdout).contains("LOCAL_OVERRIDE"));
 
     let unlink = run(&binary, &consumer, &["plugin", "unlink", "local-tool"]);
     assert!(
@@ -854,7 +867,7 @@ fn frozen_and_cached_only_registration_flags_reach_local_provider_runtime() {
 }
 
 #[test]
-fn cached_only_rejects_a_real_cold_locked_dependency_then_network_resolves_it() {
+fn inherited_cached_only_rejects_a_real_cold_locked_dependency_then_network_resolves_it() {
     let temp_base = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
         .join("../../target/lykn/arc02-s03/local-fixtures");
     fs::create_dir_all(&temp_base).unwrap();
@@ -865,29 +878,31 @@ fn cached_only_rejects_a_real_cold_locked_dependency_then_network_resolves_it() 
         PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../examples/plugins/package-provider");
     copy_tree(&provider_source, &provider);
     fs::create_dir_all(&consumer).unwrap();
+    let asset_grant = "--allow-read=../provider/target/lykn/build/plugin-fixture/templates";
     write_json(
         &consumer.join("project.json"),
-        &package_consumer_project(&[
-            "--allow-read=../provider/target/lykn/build/plugin-fixture/templates",
-        ]),
+        &package_consumer_project(&[asset_grant, "--cached-only"]),
     );
     fs::write(consumer.join(".gitignore"), b"/target/\n").unwrap();
     let binary = binary();
     let link = run(
         &binary,
         &consumer,
-        &[
-            "plugin",
-            "link",
-            "fixture-tool",
-            "../provider",
-            "--runtime-arg=--cached-only",
-        ],
+        &["plugin", "link", "fixture-tool", "../provider"],
     );
     assert!(
         link.status.success(),
         "link failed: {}",
         String::from_utf8_lossy(&link.stderr)
+    );
+    let state_path = consumer.join("lykn.plugins.local.json");
+    let state_bytes = fs::read(&state_path).unwrap();
+    let provider_lock = fs::read(provider.join("deno.lock")).unwrap();
+    let state: Value = serde_json::from_slice(&state_bytes).unwrap();
+    assert!(
+        state["commands"]["fixture-tool"]
+            .get("runtimeArgs")
+            .is_none()
     );
 
     let deno_cache = temp.path().join("cold-deno-dir");
@@ -910,17 +925,15 @@ fn cached_only_rejects_a_real_cold_locked_dependency_then_network_resolves_it() 
         "expected cache-specific cold rejection, got: {diagnostic}"
     );
     assert!(!String::from_utf8_lossy(&invocation.stdout).contains("Hello, Ada!"));
+    assert_eq!(fs::read(provider.join("deno.lock")).unwrap(), provider_lock);
+    assert_eq!(fs::read(&state_path).unwrap(), state_bytes);
 
-    let reset = run(
-        &binary,
-        &consumer,
-        &["plugin", "link", "fixture-tool", "../provider"],
-    );
-    assert!(
-        reset.status.success(),
-        "reset failed: {}",
-        String::from_utf8_lossy(&reset.stderr)
-    );
+    let consumer_project_path = consumer.join("project.json");
+    let mut consumer_config: Value =
+        serde_json::from_slice(&fs::read(&consumer_project_path).unwrap()).unwrap();
+    consumer_config["lykn"]["plugins"]["commands"][0]["provider"]["runtimeArgs"] =
+        json!([asset_grant]);
+    write_json(&consumer_project_path, &consumer_config);
     let network = run_with_env(
         &binary,
         &consumer,
@@ -934,6 +947,8 @@ fn cached_only_rejects_a_real_cold_locked_dependency_then_network_resolves_it() 
         String::from_utf8_lossy(&network.stderr)
     );
     assert!(String::from_utf8_lossy(&network.stdout).contains("Hello, Ada!"));
+    assert_eq!(fs::read(provider.join("deno.lock")).unwrap(), provider_lock);
+    assert_eq!(fs::read(&state_path).unwrap(), state_bytes);
 }
 
 #[cfg(unix)]
