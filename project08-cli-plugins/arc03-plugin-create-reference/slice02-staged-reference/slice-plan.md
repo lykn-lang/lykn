@@ -37,8 +37,10 @@ this scaffold's relocatability, not dependency-bearing workspaces in general.
    kind lykn-project, exact @lykn/plugin-create package and public ./cli export.
    Explicit read grant selects that provider's built template directory; write
    grant selects only the intended new child subtree. These are consumer-owned
-   capabilities, distinct from the bundled facade's fixed grants. Help/list must
-   leave provider target and child absent before invocation. Invoke the public
+   capabilities, distinct from the bundled facade's fixed grants. Top-level
+   `lykn --help` and `lykn plugin list` must leave provider target and child absent
+   before invocation. Provider tail help is an ordinary invocation and may build
+   its selected provider; it is not this catalogue-only control. Invoke the public
    command once to create ordinary-child; assert actual generated identity,
    source-only inventory and next steps. Do not call core create for this specimen.
 3. **Core-created staged-child specimen.** Actual copied binary creates
@@ -78,8 +80,9 @@ this scaffold's relocatability, not dependency-bearing workspaces in general.
 8. Unlink removes only local selection. Consumer root imports/registration bytes
    remain unchanged; no prepared tool lock/cache fiction appears. Invoking the
    unprepared unpublished pin fails honestly with its owning not-prepared error,
-   without claiming registry availability. Help/list before/after selection remain
-   metadata-only, with no generation/build/provider effects. Ordinary non-Git
+   without claiming registry availability. Top-level help/plugin list before/after
+   selection remain metadata-only, with no generation/build/provider effects.
+   Provider tail help0 in step6 still uses ordinary invocation. Ordinary non-Git
    roots are supported; do not impose Git merely to run this walkthrough.
 9. Add a maintained separate consumer under examples/plugins/create-consumer,
    plus a focused walkthrough pointing to the single canonical provider inside
