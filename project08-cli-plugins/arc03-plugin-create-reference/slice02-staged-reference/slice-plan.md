@@ -93,6 +93,14 @@ this scaffold's relocatability, not dependency-bearing workspaces in general.
    outputs; no committed fabricated lock/overlay/build or duplicated generator.
    Guide15 and examples index link the walkthrough. Retain runtime Deno and known
    comma-resource/destination limits; no compiler-network-free test promise.
+   Explicit minor wording carryover from S01 candidateedc54b6d: guide15's opening
+   still calls the generated output a bundled executable-plugin reference, while
+   its heading/body correctly describe a source-only greeting starter. Correct
+   that opening. The generated README says inspect reads LYKN and context;
+   actual CLI reads only LYKN_PLUGIN_CONTEXT (LYKN remains a host-supplied value).
+   Correct that distinction in the template README. These are recorded guidance
+   precision findings, not new behavior defects or an assertion that current
+   wording is already exact; arc guidance row remains open through S02.
 
 ## Verification, ownership and gate
 

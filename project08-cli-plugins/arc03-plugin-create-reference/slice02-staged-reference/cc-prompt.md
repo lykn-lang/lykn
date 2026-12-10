@@ -85,11 +85,15 @@ normal Lykn wrappers, explicit capabilities and no-Git support, unpublished
 placeholder/local-stage distinction, source removal and stage-owned rebuild,
 honest unprepared unlink, real lock ownership and comma-runtime limit. Point to
 the one authored canonical provider inside the CLI crate; no duplicate generator.
+Finish the two explicitly owned S01 minor wording leftovers in recipe9: guide15
+opening describes the greeting starter, and generated README accurately states
+inspect reads only LYKN_PLUGIN_CONTEXT rather than both host environment names.
 
 Allowed source paths:
 
 - crates/lykn-cli/tests/plugin_create.rs
 - crates/lykn-cli/bundled/plugin-create/README.md
+- crates/lykn-cli/bundled/plugin-create/packages/plugin-create/templates/README.md
 - examples/plugins/create-consumer/project.json (new)
 - examples/plugins/create-consumer/README.md (new)
 - examples/plugins/create-consumer/.gitignore (new)
