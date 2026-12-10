@@ -1,6 +1,11 @@
 # Arc03 S02 — CC candidate return
 
-**Later current hold:** fresh mandatory guide finding reopens01, current6done/
+**Current local acceptance:** source08 after correction02/fresh02,7done/2held
+(07/09 actual Linux/final closure). Independent focused8/full Mac gate0 and
+mandatory source conformance verified; chronology retained. Still not slice or
+arc closure. [Review03](cdc-verification.md) governs current applicability.
+
+Historical later hold: fresh mandatory guide finding reopened01,6done/
 3open. S02 correction02 owns Promise:all pre-acquisition reads and new negative;
 c4/78fe cannot proceed to approval unchanged. Prior local acceptance below is
 historical, not current conformance. No runtime failure or external action.

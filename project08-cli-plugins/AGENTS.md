@@ -3,14 +3,12 @@
 Current authority2026-12-10 UTC: Operator requested local release integration
 and whole Arc03 continuation. Root fast-forwarded release82→6884 locally, no
 push. Arc03 implementation is exclusively on codex/cli-plugins-scaffolder based
-on6884 in existing .worktrees/0.6.x. S01 is independently accepted9/9 at
-edc54b6d after correction01/5 historically; fresh assembly at c4 catches mandatory
-independent-read concurrency missed in application. S01-01/09 and S02-01 reopen;
-S02 correction02/5 owns Promise:all barrier/native negative, with current7/9 and
-6/9 respectively. C4/78fe receipts/preparation are historical, no external approval.
-Candidate08a20a1a now independently passes8/current Mac gate; new unpublished
-validation671df339-v2 awaits fresh exact-pin review. CDC owns source/planning
-after CC handback; actual Linux/external approval remains held.
+on6884 in existing .worktrees/0.6.x. Corrected08a20a1a independently passes8/
+current full Mac gate; fresh02 confirms mandatory read finding resolved. S01
+restored9/9, S02 local7/9 after correction02/5. Exact new validation671df339 on
+the -v2 ref is fresh-reviewed ready for approval; old c4/78fe remain historical.
+Actual Linux/final closure unapproved/unrun,0budget used. CDC owns planning;
+root receives source/index for the explicit approval/remote transport phase.
 CDC/reviewer remains OpenAI gpt-6.1-sol/high;
 CC gpt-6-luna/high, no substitution. CDC owns planning; CC owns source/index
 during assignments. Whole arc03-plugin-create-reference through independent

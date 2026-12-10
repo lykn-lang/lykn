@@ -1,6 +1,14 @@
 # Arc03 S01 CDC verification
 
-**Later fresh assembly finding2026-12-10:** current01/09 reopened,7done/2open.
+**Current corrected applicability2026-12-10:**01/09 reclosed, current9/9 at08.
+S02 correction02's exact Promise:all barrier and deterministic pre-acquisition
+negative independently pass8/current full Mac gate0; [fresh02](../artifacts/fresh-review02.md)
+confirms the mandatory finding resolved. Actual source09 was read but missed in
+original application; C02 ID14 post-edit timing remains a process qualification.
+No retroactive conformance or gate waiver. Original S01 count1/5 preserved;
+assembly repair is S02 count2/5. S02-07/09/actual Linux/arc closure remain open.
+
+Historical fresh assembly finding2026-12-10 reopened01/09,7done/2open.
 Source09-ID18/07-ID13 mandatory concurrency was read but missed in application:
 nine independent template reads are serial. [Fresh review](../artifacts/fresh-review01.md)
 and S02 correction02 own repair/current-source revalidation. Historical accepted

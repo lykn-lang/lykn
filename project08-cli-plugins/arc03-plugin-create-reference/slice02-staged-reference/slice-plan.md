@@ -1,11 +1,11 @@
 # Arc03 S02 — staged public reference
 
-Status: correction02/5 at c4d5985c,2026-12-10 Chicago. Fresh guide finding reopens
-01;6done/3open, with07/09 still held for Linux/final closure. Prior c4 functional
-acceptance is historical and cannot authorize external action unchanged.
+Status: local08 accepted7/9 after correction02/5 and fresh02,2026-12-10 Chicago.
+01 reclosed with chronology retained;07/09 held for actual Linux/final closure.
+C4/old78 remain historical. Reviewed671 v2 is approval-ready, not authorized.
 Initial assignment began from independently accepted S01
 edc54b6d141a5989a4a95a3fe8226579a1e7224c (close planningf15380b6).
-Current assignment [cc-prompt-iteration02.md](cc-prompt-iteration02.md),
+Latest completed assignment [cc-prompt-iteration02.md](cc-prompt-iteration02.md),
 predecessors immutable initial/correction01, count2/5.
 Same whole-Arc03 Autonomous authority and
 requested models in [arc plan](../arc-plan.md). No new external action.
@@ -155,3 +155,9 @@ control. This repairs a missed applied rule, not an unread09 claim or waived flo
 S01-01/09 and S02-01/07/09 are open until applicable correction/review; old receipts
 remain at executed identities. New validation will use a unique v2 ref;78fe stays
 unpublished historical preparation, no budget authorized/used.
+
+Correction02 returned08; CDC independently reproduced8/full Mac gate and fresh02
+confirms mandatory source finding resolved and exact671 v2 ready. Reopened S01
+and S02 conformance rows reclose; actual Linux/final records remain. ID14 late
+read, default-sandbox failure and tool-only format output remain explicit. No
+counter reset or retroactive claim; root owns approval/remote transport next.

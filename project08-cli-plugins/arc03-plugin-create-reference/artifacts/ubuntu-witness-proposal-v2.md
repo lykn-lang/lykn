@@ -5,6 +5,11 @@ after mandatory source repair. **No Arc03 push/job approved or attempted; no
 budget transferred from prior arcs.** Existing fresh reviewer must approve this
 exact corrected source/workflow before root asks Operator.
 
+**Readiness update:** [fresh review02](fresh-review02.md) passes corrected08
+source/Mac and exact671 payload for an approval question. Local rows restored:
+S01nine/S02seven done;07/09 actual Linux/final closure held. No remote authority
+or attempt follows from review. Root owns the next explicit approval/transport.
+
 ## Exact payload and proof
 
 - Product **08a20a1aa6da782d01c17244377a4d8a60f3e698** on

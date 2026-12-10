@@ -1,6 +1,13 @@
 # Arc03 S02 CDC verification
 
-**Later fresh finding — current hold:** correction02/5 at c4. Guide09-ID18/
+**Current local acceptance:** correction02/5 at08a20a1a independently passes8/
+current full Mac gate; [fresh02](../artifacts/fresh-review02.md) confirms source
+MUST finding resolved and exact v2 workflow ready for an approval question.
+Current7done/2open (07/09 actual Linux/final fresh closure). S01-01/09 reclosed.
+Actual named-ID14 late timing/routing/format deviations remain, not retroclaimed.
+No external action authorized by local acceptance.
+
+Historical fresh finding: correction02/5 at c4. Guide09-ID18/
 07-ID13 MUST applies to nine independent reads; [fresh review01](../artifacts/fresh-review01.md)
 blocks conformance/approval despite functional receipts. Current6done/3open:
 01 reopened,07/09 remain held. S01-01/09 also reopen through this assembly owner.
@@ -115,3 +122,28 @@ successful receipts:1passed/6filtered, not additional coverage. Proposed single
 Ubuntu make check can use it with NO_COLOR and unchanged tools/permissions/
 populations. Deliberate negative/expected-panic text is not a failed result.
 No push/job/publication is authorized by this local acceptance.
+
+## Review03 —08a20a1a — corrected local source accepted
+
+CDC independently inspected the exact two-file delta and actual09-ID18/07-ID13–14.
+One ordered Promise:all barrier precedes rendering/acquisition; mutation order,
+guards/scopes/shared launch unchanged. [New primary receipt](artifacts/evidence/review03/receipt.md)
+records original focused8/2.41s, full Mac gate0 (49Rust records/1891passed,
+combined1578/67steps, docs482/15nonselected, cites64/601), package16 and clean
+source. Missing built README executed status1/named path/no stdout/no destination/
+unchanged sibling; existing ordinary/core/staged/state/stale-asset chains pass.
+Fresh reviewer verifies all three hashes and no remaining source finding.
+
+The original c4 literal public JSON and Rust1.97.0 output-env controls retain c4
+identity; docs/config/parser/tool inputs unchanged and current public process
+cases cover corrected generator. No relabelling or extra replay. Current Mac
+DD53 again compiles its available body, not full Mycelium. No Windows/Deno2.3.1
+claim. Exact v2 validation671df339 parents to08 with only reviewed workflow.
+
+Reclose S02-01 and S01-01/09 with explicit chronology/disposition:09/owner13
+preceded repair; named14 followed first edit and actual re-review; initial default-
+sandbox6/8 and tool-only formatting failure retained. Current source conforms;
+past timing is not rewritten. S02-02–06/08 remain done on actual current8/primary
+evidence. S02-07/09 still open for actual approved Linux plus final fresh verdict/
+closure/retrospective. Local source/workflow readiness is not unconditional arc
+acceptance or authority to push. Original S01 count1/5; S02 count2/5, no reset.

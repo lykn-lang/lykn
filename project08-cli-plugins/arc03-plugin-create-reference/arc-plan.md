@@ -1,8 +1,7 @@
 # Arc03 — bundled plugin creator and public reference
 
-Status: fresh mandatory guide finding held at c4; S02 correction02 active.
-S01 current7/9 and S02 current6/9; all arc rows open pending correction/platform/
-fresh final closure, v1.4.
+Status: corrected08 local/fresh02 PASS; S01 current9/9, S02 current7/9.
+Actual Linux/final closure held; exact671 v2 ready for approval, v1.5.
 Authored2026-12-09 Chicago, issued December10. Parent: [project plan](../project-plan.md).
 Authority: Operator's local-release-integration/Arc03 instruction in the parent
 current entry; continuing Autonomous Mode through this entire arc only.
@@ -35,8 +34,8 @@ Planning/source handoffs are serial. Five correction iterations per slice.
 
 | Slice | Usable increment | Dependencies / state |
 |---|---|---|
-| [S01 — bundled create](slice01-bundled-create/slice-plan.md) | Cold binary creates a source-only plugin project with pure library, CLI, asset, DSL tests and build/test/stage instructions; bounded grants and no overwrite | Historical edc acceptance retained; fresh guide finding reopens01/09, current7/9, S02 C02 repair owner |
-| [S02 — staged reference consumption](slice02-staged-reference/slice-plan.md) | Public reference/consumer walkthrough and permanent one-child create→build→test→stage→relocate→activate→invoke integration test; final composition/platform witnesses | C4 functional proof retained; C02/5 mandatory read barrier, current6/9 with01/07/09open |
+| [S01 — bundled create](slice01-bundled-create/slice-plan.md) | Cold binary creates a source-only plugin project with pure library, CLI, asset, DSL tests and build/test/stage instructions; bounded grants and no overwrite | Current9/9 restored at08 via S02C02/fresh02; historical edc/reopening chronology retained |
+| [S02 — staged reference consumption](slice02-staged-reference/slice-plan.md) | Public reference/consumer walkthrough and permanent one-child create→build→test→stage→relocate→activate→invoke integration test; final composition/platform witnesses | Local08 accepted7/9 afterC02;07/09 actual Linux/final closure held,671 v2 approval-ready |
 
 Two slices separate the shipped creation capability from its public staged
 consumer/reference integration. There is no validation-only third slice.
@@ -220,6 +219,11 @@ unrelated staging/npm/book/Bitwig work. Slice/arc closing reports, verification,
 retrospectives and parent bubble-up are mandatory before full closure.
 
 ## Version history
+
+- v1.5 —2026-12-10 Chicago: actual08 concurrent read barrier/negative, independent
+  eight-case/full Mac gate and fresh02 restore local conformance. Preserve late
+  named14/default-sandbox/format chronology. New unique671 v2 proposal reviewed;
+  no external budget/action, actual Linux/final verdict still required.
 
 - v1.4 —2026-12-10 Chicago: fresh review catches actual mandatory independent-
   read rule missed despite09 intake. Reopen conformance/close rows and route

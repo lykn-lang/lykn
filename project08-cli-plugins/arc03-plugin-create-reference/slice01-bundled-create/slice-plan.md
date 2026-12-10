@@ -1,8 +1,8 @@
 # Arc03 S01 — bundled create
 
-Status: historical accepted9/9 at edc after correction01/5; fresh assembly finding
-now reopens01/09,7done/2open. S02 correction02 owns Promise:all read barrier and
-corrected-source applicability.2026-12-10 Chicago; original count unchanged.
+Status:9/9 restored at08 after S02 correction02/fresh02,2026-12-10 Chicago.
+Historical edc acceptance and subsequent01/09 reopening preserved. Current read
+barrier/pre-acquisition failure independently verified; original S01 count1/5 unchanged.
 Prepared December9, initially issued December10. [Verification](cdc-verification.md),
 [close](closing-report.md), [retrospective](cdc-retrospective.md). Plan: [arc](../arc-plan.md).
 Source: clean6884d0a65aa9f72877a3fb3047ac13cad48f7542 on dedicated

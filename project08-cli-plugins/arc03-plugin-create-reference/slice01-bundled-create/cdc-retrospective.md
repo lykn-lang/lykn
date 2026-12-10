@@ -64,3 +64,27 @@ findings when evaluating whether that recommendation later helps.
 Arc guidance/actual Linux/fresh composition remain open. S02 owns the two minor
 wording fixes, final public registration and staged-consumer chain. No Arc04,
 new publication or source propagation follows from slice completion.
+
+## Later fresh-assembly follow-through
+
+Fresh review01 found a documented MUST missed despite the actual full09 read:
+nine independent template reads were sequential. This was not a new runtime
+failure or an unread09 claim. S01-01/09 reopened; S02 correction02 grouped reads
+with one awaited Promise:all, keeping persistent writes serial. A meaningful
+missing-built-template negative verifies no destination/sibling change. CDC
+independent8/full Mac gate at08 and fresh02 resolve the finding and restore9/9.
+Original S01 counter1/5 remains; assembly repair belongs to S02 counter2/5.
+
+C02 also retains two process misses: named07-ID14 followed the first edit, then
+actual applicability review confirmed all-required Promise.all; required09/owner13
+preceded it. Its first focused6/8 used default sandbox despite known route,
+then unchanged normal-network command passed8. Initial format miss is tool-only.
+No undo/reapply, reconstructed log or retroactive pre-edit claim. Source quality
+was reviewed after recovery; no user gate or validation waiver was invented.
+
+This strengthens the earlier observation: complete reads are not proof of rule
+application, and a green documented-only lint subset is not a full style verdict.
+Independent assembled-source review caught this before external approval. A
+future bounded applied-rule review and explicit known tool-route field may be
+worth assessing; neither is adopted globally or claimed effective by this record.
+Both earlier wording owners are now fulfilled; actual Linux/final arc still held.

@@ -47,11 +47,12 @@ unchanged Mac canonical gate0 historically. Fresh assembly at c4 found one
 mandatory source-guide application gap: nine independent reads were sequential.
 S02 correction02/5 candidate08a20a1a now has the Promise:all barrier and missing-
 template control, independently focused8/full Mac gate0 (49Rust/1891cases).
-Reopened S01-01/09 and S02-01 await fresh corrected applicability (current7/9 and
-6/9). Actual c4/78fe records remain historical, not relabelled. New unpublished
-validation671df339 is direct08 child on the unique -v2 ref, with unchanged gate/
-tools/permissions and a fresh delta review pending. Actual Linux/final closure
-held; no remote budget granted or used. CDC owns source/planning after handback.
+Fresh02 confirms corrected applicability: S01 restored9/9, S02 local7/9 with
+07/09 held. Actual c4/78fe records remain historical, not relabelled. New
+validation671df339 is direct08 child on unique -v2 ref; exact source/Mac/workflow
+is reviewed ready for an approval question, unchanged gate/tools/permissions.
+Actual Linux/final closure held;0remote budget authorized/used. CDC owns planning;
+root receives source/index for explicit approval/remote transport phase.
 CC owns source/index during execution; CDC owns planning. No Arc03 push,
 remote CI, publication, release or later propagation is
 authorized; prior CI budgets do not transfer. Historical checkpoints below
@@ -308,7 +309,7 @@ candidate is specified separately in the contract.
 |---|---|---|---|
 | [Arc01 — local plugins](arc01-local-plugins/arc-plan.md) | Explicit registration, static catalogue, executable and Lykn-project providers, local lifecycle and public guidance | Existing 0.6.x facilities; no consumer build dependency for independent tools | Closed2026-12-09:27/27child and7/7arc done atdacb3a79, fresh review/macOS/PTys/actual Ubuntu48240604239 full gate/final diff |
 | [Arc02 — packaged plugin dependencies](arc02-packaged-plugin-dependencies/arc-plan.md) | Pinned consumer tool dependencies, metadata/exports/assets, graph/lock preparation and reversible local overrides | Accepted Arc01 dacb | Closed27child/7arc at6884, actual JSR/Mac/Ubuntu/fresh assembly; now locally integrated release/0.6.x |
-| [Arc03 — create/reference](arc03-plugin-create-reference/arc-plan.md) | Bundled Lykn scaffolder/reference, ordinary generated plugin and separate consumer, bounded staged-child invocation test | Accepted6884 lineage; c4 functional proof retained, mandatory concurrency repair | Active S02C02/5; S01current7/9,S02current6/9, all arc rows open, no remote approval |
+| [Arc03 — create/reference](arc03-plugin-create-reference/arc-plan.md) | Bundled Lykn scaffolder/reference, ordinary generated plugin and separate consumer, bounded staged-child invocation test | Accepted6884 lineage; corrected08 source/Mac and exact671 workflow fresh-reviewed | Active; S01done9/9,S02local7/9; actual Linux/final closure held, no remote approval |
 | `arc04-bitwig-plugin-adoption` | A useful Bitwig tool consumes the public extension contract | Accepted host contract plus an agreed Bitwig operation and available owning-project substrate | Roadmap only; no invented host readiness |
 | `arc05-book-tooling-plugins` | Tooling chapter teaches the capability through the reference and third-party authoring | Accepted API and Arc03 reference; Arc04 evidence only for actual Bitwig claims; coordinate existing book owner | Roadmap only |
 

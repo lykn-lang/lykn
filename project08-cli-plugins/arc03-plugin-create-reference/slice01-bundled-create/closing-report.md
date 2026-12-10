@@ -1,6 +1,10 @@
 # Arc03 S01 — CC candidate return
 
-**Later current hold:** fresh assembly review reopens01/09 (7done/2open) for
+**Current restored close:**9/9 at08a20a1a after independent S02 C02/fresh02
+applicability. Mandatory read rule fixed, full Mac gate0/focus8; original timing
+and failed attempts retained in verification/retrospective. No whole-arc close.
+
+Historical later hold: fresh assembly review reopened01/09 (7done/2open) for
 mandatory independent-read concurrency, now owned by S02 correction02. Historical
 close below remains dated evidence; current-source revalidation is required.
 No original reading timing is rewritten and no runtime failure is asserted.
