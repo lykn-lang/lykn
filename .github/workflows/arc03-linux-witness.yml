@@ -1,0 +1,46 @@
+name: Arc03 Linux witness
+
+on:
+  push:
+    branches: [codex/cli-plugins-scaffolder-linux-witness-v2]
+
+permissions:
+  contents: read
+
+jobs:
+  witness:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Record validation identity
+        run: git rev-parse HEAD
+      - name: Record product candidate
+        run: git rev-parse 08a20a1aa6da782d01c17244377a4d8a60f3e698
+      - name: Verify exact candidate product tree
+        run: git diff --exit-code 08a20a1aa6da782d01c17244377a4d8a60f3e698 HEAD -- . ':(exclude).github/workflows/arc03-linux-witness.yml'
+      - name: Record Linux population
+        run: cat /etc/os-release
+      - run: uname -a
+      - uses: dtolnay/rust-toolchain@1.97.0
+        with:
+          components: clippy, rustfmt
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.9.6
+      - run: rustc --version
+      - run: deno --version
+      - name: Prepare locked assertion graph for cached-only M6
+        run: deno cache --check=all --frozen-lockfile --config project.json jsr:@std/assert
+      - name: Canonical gate with actual ordinary and staged child receipts
+        env:
+          NO_COLOR: "1"
+          RUST_TEST_NOCAPTURE: "1"
+        run: make check
+      - name: Verify canonical provider source package inclusion
+        run: cargo package -p lykn-cli --list
+      - name: Verify all checks preserved tracked files
+        run: git diff --exit-code
