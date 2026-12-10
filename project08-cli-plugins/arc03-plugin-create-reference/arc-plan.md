@@ -1,6 +1,6 @@
 # Arc03 — bundled plugin creator and public reference
 
-Status: active S01, v1.2; authored2026-12-09 Chicago, issued December10. Parent: [project plan](../project-plan.md).
+Status: active S01 correction01, v1.3; authored2026-12-09 Chicago, issued December10. Parent: [project plan](../project-plan.md).
 Authority: Operator's local-release-integration/Arc03 instruction in the parent
 current entry; continuing Autonomous Mode through this entire arc only.
 
@@ -32,8 +32,8 @@ Planning/source handoffs are serial. Five correction iterations per slice.
 
 | Slice | Usable increment | Dependencies / state |
 |---|---|---|
-| [S01 — bundled create](slice01-bundled-create/slice-plan.md) | Cold binary creates a source-only plugin project with pure library, CLI, asset, DSL tests and build/test/stage instructions; bounded grants and no overwrite | Accepted6884; initial assignment issued/all nine rows open |
-| S02 — staged reference consumption | Public reference/consumer walkthrough and permanent one-child create→build→test→stage→relocate→activate→invoke integration test; final composition/platform witnesses | AcceptedS01; detailed open set near assignment |
+| [S01 — bundled create](slice01-bundled-create/slice-plan.md) | Cold binary creates a source-only plugin project with pure library, CLI, asset, DSL tests and build/test/stage instructions; bounded grants and no overwrite | Accepted6884 input; first candidate2f1f4ffb not accepted, correction01 issued/all nine rows open |
+| [S02 — staged reference consumption](slice02-staged-reference/slice-plan.md) | Public reference/consumer walkthrough and permanent one-child create→build→test→stage→relocate→activate→invoke integration test; final composition/platform witnesses | AcceptedS01 pending; author preflight only, no assignment |
 
 Two slices separate the shipped creation capability from its public staged
 consumer/reference integration. There is no validation-only third slice.
@@ -135,7 +135,10 @@ templates/greeting.txt. Runtime code uses only relative imports and Deno/Web
 APIs. The pure library import has no I/O or CLI side effect.
 
 CLI supports `test-command [VALUE]` (default World), `inspect [native tail...]`,
-and help. Greeting asset is `Hello`; test-command Ada prints
+and help. Greeting asset stores the `Hello,` prefix with a trailing newline;
+CLI trims that newline and pure greet inserts the separating space. This makes
+the original shorthand “asset is Hello” precise without changing visible output:
+test-command Ada prints
 `NAME: Hello, Ada!` and exits0. `inspect` prints JSON with packageName,
 args and parsed five-field context (null when absent), reading env only in that
 mode. Unknown subcommand exits2 with stderr diagnostic. Asset read is relative
@@ -210,6 +213,12 @@ unrelated staging/npm/book/Bitwig work. Slice/arc closing reports, verification,
 retrospectives and parent bubble-up are mandatory before full closure.
 
 ## Version history
+
+- v1.3 —2026-12-10 Chicago: first candidate2f1f4ffb's independent focused5/5
+  reproduces visible greeting but exposes incomplete controls/guidance; C01 is
+  active and no rows accepted. Record S02 preflight without assignment. Explicitly
+  reconcile original asset shorthand with actual `Hello,` plus newline bytes and
+  pure separator ownership; required greeting/empty/Unicode behavior unchanged.
 
 - v1.2 —2026-12-10 Chicago: S01 actual Deno2.9.6 startup failure and isolated
   plain-path control expose upstream37114. Explicitly supersede added comma-

@@ -1,0 +1,115 @@
+# Arc03 S02 — staged public reference
+
+Status: author preflight2026-12-10 Chicago, **not issued**. S01 correction01 is
+active; an accepted S01 source identity must replace the pending dependency
+before CC receives source ownership. Same whole-Arc03 Autonomous authority and
+requested models in [arc plan](../arc-plan.md). No new external action.
+
+## Outcome and boundary
+
+Complete P08-12/13 with two distinct bounded specimens: the ordinary canonical
+generator runs through an explicit public `lykn-project` registration and creates
+one child; separately the core facade creates one child which normal build/test/
+dist stages and a separate consumer runs through public package registration plus
+`plugin link`. No specimen generates grandchildren. Do not replace either route
+with private registration/cache injection or claim new registry publication.
+
+The actual owning APIs have been inspected at first S01 candidate2f1f4ffb:
+main PluginCommands::Link, plugins::launch_lykn_project, local::link_inner_with,
+dist::plugin_source_entrypoint/write_dist_project_json and existing native local
+override tests. Link admits matching public plugin metadata and .js exports.
+Invocation intentionally runs normal build on the selected staged project and
+then executes its target/lykn/build output. Dist emits workspace members without
+root imports/lock; this child's runtime uses relative imports only. This proves
+this scaffold's relocatability, not dependency-bearing workspaces in general.
+
+## Concrete implementation recipe
+
+1. Reuse S01's real-binary owned fixture helpers where practical. Permanent
+   coverage may extend plugin_create.rs rather than duplicate its copied-binary,
+   fresh-cache/copy-tree/run machinery. Native Rust harness stays Rust; any
+   authored fixture/helper logic is Lykn. No Python execution, including version
+   queries, or unrelated probes. No native product changes are anticipated;
+   source-grounded contrary evidence returns to CDC before broadening scope.
+2. **Ordinary reference specimen.** Copy the actual canonical provider to an
+   owned location with its original manifest/template filenames. A separate
+   consumer explicitly registers a noncore command such as scaffold-tool with
+   kind lykn-project, exact @lykn/plugin-create package and public ./cli export.
+   Explicit read grant selects that provider's built template directory; write
+   grant selects only the intended new child subtree. These are consumer-owned
+   capabilities, distinct from the bundled facade's fixed grants. Help/list must
+   leave provider target and child absent before invocation. Invoke the public
+   command once to create ordinary-child; assert actual generated identity,
+   source-only inventory and next steps. Do not call core create for this specimen.
+3. **Core-created staged-child specimen.** Actual copied binary creates
+   test-plugin. Normal Lykn build, test and dist succeed using the generated
+   root's real pins/config. Assert actual four named DSL cases and denominator;
+   do not equate an empty selected suite with success. Inspect staged descriptor,
+   .js public exports, module-relative imports and retained greeting asset.
+4. Relocate the entire normal dist workspace to a separate owned staged root.
+   Remove the entire original generated project, including its source, test,
+   config and build directory, **before first link/invoke**. Assert original root
+   absent and stage contains only actual dist bytes, no .lykn source or runtime
+   original-root backpath. Do not rebuild from a retained original source fixture.
+5. Create a separate ordinary consumer root/nested invocation directory. Root
+   imports bind the exact explicitly unpublished jsr:@your-scope/test-plugin@0.1.0
+   placeholder. Public command test-plugin uses kind package, that dependency,
+   entrypoint ./cli. Do not prepare or fabricate its lock. Normal `plugin link`
+   selects matching STAGED_ROOT and stores its canonical path in ignored local
+   state. Supply explicit replacement runtime arguments: scoped read of the
+   staged root's ensuing target/lykn/build/test-plugin/templates and environment
+   LYKN,LYKN_PLUGIN_CONTEXT. Relative grants resolve from consumer root; invoke
+   from nested cwd to exercise that boundary. Link itself must not build/evaluate.
+6. Actual invocation prints `test-plugin: Hello, Ada!`, with distinct default,
+   empty and Unicode inputs. Inspect parses binding JSON: packageName
+   @your-scope/test-plugin, exact args [inspect,"","two words","λ","--frozen=false"],
+   and exactly five context fields/version1, command test-plugin, canonical
+   consumer root, original nested cwd and actual copied executable. Literal tail
+   flags remain provider arguments. Assert unknown command2, help0 and library
+   import silence as applicable without adding test-only provider features.
+7. **Separate negative controls.** Relink with an explicit replacement containing
+   only the context environment grant; asset-backed greeting must fail for lack
+   of read permission and emit no greeting. Restore correct replacement. Remove
+   the declared asset in the staged package itself, not merely its built copy:
+   invocation normally rebuilds and can restore built copies. Require selected-
+   local diagnostic/path and no greeting, not generic nonzero which an accidental
+   remote fallback could also produce. Restore the captured original asset bytes
+   and prove normal recovery. No stale original source or registry fallback.
+8. Unlink removes only local selection. Consumer root imports/registration bytes
+   remain unchanged; no prepared tool lock/cache fiction appears. Invoking the
+   unprepared unpublished pin fails honestly with its owning not-prepared error,
+   without claiming registry availability. Help/list before/after selection remain
+   metadata-only, with no generation/build/provider effects. Ordinary non-Git
+   roots are supported; do not impose Git merely to run this walkthrough.
+9. Add a maintained separate consumer under examples/plugins/create-consumer,
+   plus a focused walkthrough pointing to the single canonical provider inside
+   the CLI crate. Public docs must distinguish ordinary generator registration,
+   core-created greeting child, source placeholders, actual staged .js selection,
+   normal rebuild inside staged root, explicit grants, ignored local state and
+   honest unlink/unprepared outcome. Use owned ignored target paths for sample
+   outputs; no committed fabricated lock/overlay/build or duplicated generator.
+   Guide15 and examples index link the walkthrough. Retain runtime Deno and known
+   comma-resource/destination limits; no compiler-network-free test promise.
+
+## Verification, ownership and gate
+
+All nine rows in [ledger](ledger.md) remain open. The initial prompt will name
+the accepted S01 SHA, explicit source allowlist, required domain application and
+exclusive CC source/index handoff. CDC owns planning until any serial evidence
+return. Five correction passes apply independently to this slice. No assignment
+or product mutation follows from this preflight file.
+
+Focused real process tests plus unchanged canonical `NO_COLOR=1 make check` on
+the committed candidate are required. Capture original output on first invocation,
+use the normal narrow network route for known pinned compiler/test prerequisites,
+and do not duplicate docs/full gate for exports. Record actual populations,
+warnings/failures/exclusions, clean tracked tree and package inclusion as affected.
+CDC reproduces substantive evidence and conducts independent review. Fresh
+approved CDC-model composition review must consume actual final Mac/Linux receipts
+and the same product, not only a conditional pre-Linux verdict.
+
+Actual Linux remains held for a concrete immutable-product, workflow-only proposal
+and new Operator approval. No push, remote job, publication/version, source
+propagation, Arc04 or project closure is authorized. Slice close/report/CDC
+verification/retrospective and arc-level composition/closure are required; do not
+claim the whole project complete when this reference arc closes.
