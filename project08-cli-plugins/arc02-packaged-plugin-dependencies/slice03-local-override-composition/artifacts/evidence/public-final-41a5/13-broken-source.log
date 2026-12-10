@@ -1,0 +1,2 @@
+error: error at ./packages/plugin-fixture/helper.lykn: unterminated list at 1:1
+error: provider build for plugin command fixture-tool exited with exit status: 1

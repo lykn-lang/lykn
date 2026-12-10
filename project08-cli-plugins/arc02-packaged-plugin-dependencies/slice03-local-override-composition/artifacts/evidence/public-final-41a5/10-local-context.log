@@ -1,0 +1,5 @@
+@lykn/plugin-fixture built in target/lykn/build/plugin-fixture/
+cwd=/private/tmp/lykn-arc02-final.R4lhER/consumer
+lykn=/private/tmp/lykn-arc02-final.R4lhER/consumer/../lykn-41a5bced
+context={"version":1,"command":"fixture-tool","projectRoot":"/private/tmp/lykn-arc02-final.R4lhER/consumer","invocationCwd":"/private/tmp/lykn-arc02-final.R4lhER/consumer","lyknExecutable":"/private/tmp/lykn-arc02-final.R4lhER/consumer/../lykn-41a5bced"}
+args=["inspect","","two words","λ","--frozen=false"]
