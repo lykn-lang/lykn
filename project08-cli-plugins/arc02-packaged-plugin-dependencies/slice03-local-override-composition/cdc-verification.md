@@ -176,3 +176,29 @@ environment/version probes were explicitly prohibited. Root acknowledged the
 breach and directed transparent recording plus continuation of unaffected
 authorized work; no gate replay or source change follows merely from the query.
 The retrospective must retain this actual failure of process compliance.
+
+## C03 local readiness —6884, Linux still held
+
+CDC reviewed the entire one-test-path C03 delta: explicit scoped read/frozen
+source preparation in an empty owned cache, relink omission, inherited warm
+success, same-cache lock contrary and recovery. The separate C02 cold inherited
+contrary is unchanged. Fresh review independently found no remaining source
+finding. The first14/15 setup attempt and formatter failure remain original
+receipts; doer final target ran15/15 under a separate fresh outer cache.
+
+CDC's final exact canonical gate0, source equality and executable cmp0 are
+documented with verbatim originals in
+[final macOS evidence](artifacts/evidence/final-macos-6884/receipt.md). The
+actual41a5 public specimen applies by exact product bytes, retaining its actual
+execution identity. The fresh reviewer independently rehashed both executables
+and the original final gate, checked the non-test equality and read the actual
+public logs/snapshots. No gate replay or source change was needed for export.
+
+CDC prepared only local validation7edd5141 (parent6884, sole74-line workflow),
+proved product exclusion diff0 and restored the clean task branch. The approved
+fresh reviewer found no workflow blocker. Exact effects/proposed refspec and
+ungranted optional attempt cap live in
+[the Linux proposal](../artifacts/linux-witness-proposal.md). Root now holds
+source/index; no remote action has occurred. All rows remain open for final
+evidence mapping, actual Linux and a fresh final assembly verdict. Local green
+is not slice/arc closure or retroactive process compliance.

@@ -1,11 +1,11 @@
 # S03 — reversible local override and composition
 
-Current assignment: cc-prompt-iteration03.md, correction3/5, from local candidate
-41a5bcedb277e5f087baf6eee956af3142c30a88 after C01/C02 evidence.
-CDC subsequently reproduced an inherited cached-only test setup failure on a
-cold DENO_DIR (0 passed, 1 failed, 14 filtered; exit 101); see execution notes.
-Correction03 makes that owning fixture self-contained; all nine rows remain open.
-CC owns source/index on direct dispatch; CDC owns planning/index.
+Current checkpoint:6884d0a65aa9f72877a3fb3047ac13cad48f7542 after correction3/5.
+The owning cold-cache fixture failure is repaired with explicit per-test graph
+preparation. Independent final canonical/public-byte applicability and fresh
+source/workflow review pass. All nine rows remain open for final reconciliation/
+actual Linux/fresh assembly. Root holds source/index for CI approval review;
+CDC owns planning/index. Validation7edd5141 is prepared locally only.
 The C02 prompt and original/C01/C02 issued bytes and candidate histories are
 preserved. The original initial prompt is preserved. Exact accepted slice input is
 e170a7915f106f01199bc7a5db76bbaba9354b0d on codex/cli-plugins-packages in

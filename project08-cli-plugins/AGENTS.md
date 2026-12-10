@@ -11,10 +11,11 @@ creation of @lykn/plugin-fixture and publication of only0.1.0 Apache-2.0 using
 the reviewed payload, then continuation through Arc02; exact authority/effects
 are in S02 artifacts/jsr-publication-proposal.md. That action succeeded and
 root returned its source lease. S02 closes9/9 ate170a791 after actual independent
-registry proof. S03 correction03 is active from41a5bced, count3/5, limited to
-self-contained cold-host setup of the warm frozen/cached test. CC exclusively
-owns source/index on dispatch, CDC planning/index. All nine S03
-rows remain open; its initial successful doer gate is not acceptance.
+registry proof. S03 local candidate6884d0a6 has completed correction3/5,
+independent canonical/public applicability and fresh source/workflow review.
+All nine rows remain open for final reconciliation/Linux/assembly. Root holds
+source/index for exact CI review/approval; CDC owns planning/index. Validation
+7edd5141 is prepared only locally; the committed Linux proposal is not authority.
 No Arc02 external push/CI/release/merge/VM authority, no Arc03 or project closure. Prior
 Arc01-only restrictions below are historical, not a renewed source question.
 
