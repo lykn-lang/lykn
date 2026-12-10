@@ -2,7 +2,9 @@
 
 Status: issued2026-12-09 at planning c9b6192fb038e5645759cffff28f42d6945df2f5.
 CC exclusively owned source/index during implementation; after its completed
-return CDC now owns source/index and planning/index.
+return CDC owns planning/index. Root's temporary publication source/index lease
+has returned clean; the original assignment's held registry completion phase
+now resumes with CC source/index ownership as recorded below.
 CC revalidated the clean accepted input and began routed intake before edits.
 Current local candidate is [correction04](cc-prompt-iteration04.md), count4/5,
 committed as `bbacd5506930ca632df1afd80a4a7df9baf5b634`. Its captured canonical
@@ -28,6 +30,45 @@ CC acknowledgment is required, with no source-scope or iteration-count reset.
 The same correction includes [written followup01](cc-prompt-iteration01-followup01.md)
 for the independently reproduced package-files-root symlink gap; no prompt
 rewrite or correction-count reset.
+
+## Original held registry phase — resumed after actual publication
+
+Root returned source/index clean bbacd550 after the explicitly approved normal
+publication; [actual public receipt](artifacts/evidence/publication/receipt.md).
+This continues the already-specified public-registry/real-lock/documentation
+phase of cc-prompt.md after its external gate, not a new repair requirement or
+correction reset. Correction04 is returned locally clear; count remains4/5.
+CDC's independent real consumer uses a frozen/cmp-verified bb binary separately.
+
+CC now owns source/index solely to complete that original phase: normal actual
+tool prepare in the tracked package-consumer example, commit its genuinely
+generated lykn.plugins.lock.json, and truthfully update package-consumer README,
+package-provider README and docs/guides/15-lykn-cli.md where preparation-only
+status became historical. These are a narrowed subset of the existing allowlist;
+do not change published provider code/config/assets or native product logic.
+Keep original publication payload/source/tool identities distinct from this
+later consumer-lock/guidance completion commit. No further upload/version,
+source push or CI. Report a substantive source finding before repairing it.
+
+Load the original prompt/current plan/ledger and actual publication receipt,
+revalidate source/intake and complete the original public witness with captured
+normal Lykn commands. Authored helper/probe/orchestration/validator/JSON/command
+logic must be Lykn; no Python execution or handwritten JS/Node/Ruby/shell helper
+logic. Native Rust harness and direct native CLI/simple lifecycle remain allowed.
+Generated code stays in owned ignored target paths; no HOME/system repurposing,
+implicit grants or dirty/no-build/force/skip/noverify bypass. Preserve actual
+warnings/failures/populations and the authentication-bearing ignored raw receipt
+without committing its ephemeral URL/code.
+
+Commit only the exact changed allowlisted paths, static actual-LF message and
+contiguous Codex/Billo trailers. Run committed-HEAD citations after the commit.
+Retain the already-reproduced bb native/full gate only with explicit unchanged
+product/config/fixture evidence; changed user docs/real lock need actual recipe/
+source-citation checks, not a duplicate full gate solely for capture. If those
+changes affect substantive gates, run the relevant required checks. Return exact
+source commit/diff/original logs and source/index lease to CDC; request a serial
+planning evidence window only when ready. All nine rows remain open until CDC
+closes actual registry, per-row verification, bubble-up and retrospective.
 [Written followup02](cc-prompt-iteration01-followup02.md) qualifies optional
 published imports metadata; the descriptor/manifest/compiled graph remains
 the admission contract, without requiring an otherwise absent deno.json.

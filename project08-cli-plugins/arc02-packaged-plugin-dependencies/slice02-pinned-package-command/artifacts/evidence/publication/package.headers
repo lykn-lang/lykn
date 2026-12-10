@@ -1,0 +1,19 @@
+HTTP/2 200 
+date: Thu, 10 Dec 2026 01:21:48 GMT
+content-type: application/json
+content-length: 122
+access-control-allow-origin: *
+cache-control: public, max-age=60, s-maxage=60
+content-encoding: identity
+etag: "4aac4c6ca63a61f7a694f2fa41c35156"
+vary: Origin
+access-control-expose-headers: *
+content-security-policy: default-src 'none'; script-src 'none'; style-src 'none'; img-src 'none'; font-src 'none'; connect-src 'none'; frame-src 'none'; object-src 'none'; frame-ancestors 'none'; sandbox; form-action 'none';
+cross-origin-resource-policy: cross-origin
+x-content-type-options: nosniff
+x-jsr-backend: modules
+x-robots-tag: noindex
+set-cookie: __cf_bm=U6_8qWnvQxGi_Y4dzVc3Tu1DLuNpX7LoSZTJPGtu7Eg-1796865708.7703233-1.0.1.1-qNybk8TJ6kFme49kEwD61ShiV1rRLPH6cp3SYf04gqowBlPL9fvEkxNx62Jn1GDdobLQsc6HioKcUV15ALqL4Hhsh7kwzwAofn_dKJ82lCy.I3TN00GnarRHBLkqFmMz; HttpOnly; SameSite=None; Partitioned; Secure; Path=/; Domain=jsr.io; Expires=Thu, 10 Dec 2026 01:51:48 GMT
+server: cloudflare
+cf-ray: a6786f57cfc2e3d7-MSP
+
