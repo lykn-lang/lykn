@@ -1,8 +1,9 @@
 # Arc03 S02 — staged public reference
 
-Status: author preflight2026-12-10 Chicago, **not issued**. S01 correction01 is
-active; an accepted S01 source identity must replace the pending dependency
-before CC receives source ownership. Same whole-Arc03 Autonomous authority and
+Status: issued2026-12-10 Chicago from independently accepted S01
+edc54b6d141a5989a4a95a3fe8226579a1e7224c (close planningf15380b6).
+Current assignment [cc-prompt.md](cc-prompt.md), no predecessor, count0/5.
+Same whole-Arc03 Autonomous authority and
 requested models in [arc plan](../arc-plan.md). No new external action.
 
 ## Outcome and boundary
@@ -104,11 +105,11 @@ this scaffold's relocatability, not dependency-bearing workspaces in general.
 
 ## Verification, ownership and gate
 
-All nine rows in [ledger](ledger.md) remain open. The initial prompt will name
-the accepted S01 SHA, explicit source allowlist, required domain application and
-exclusive CC source/index handoff. CDC owns planning until any serial evidence
-return. Five correction passes apply independently to this slice. No assignment
-or product mutation follows from this preflight file.
+All nine rows in [ledger](ledger.md) remain open. The issued initial prompt names
+the accepted S01 SHA, explicit source allowlist and required domain application;
+CC receives exclusive source/index at explicit dispatch. CDC owns planning until any serial evidence
+return. Five correction passes apply independently to this slice. Source remains
+on the same dedicated arc branch; release6884/Arc02/Arc01 refs are preserved.
 
 Focused real process tests plus unchanged canonical `NO_COLOR=1 make check` on
 the committed candidate are required. Capture original output on first invocation,

@@ -1,6 +1,6 @@
 # Arc03 — bundled plugin creator and public reference
 
-Status: S01 accepted9/9 at edc54b6d; S02 ready for issue, v1.3.
+Status: S01 accepted9/9 at edc54b6d; S02 issued/all9open, v1.3.
 Authored2026-12-09 Chicago, issued December10. Parent: [project plan](../project-plan.md).
 Authority: Operator's local-release-integration/Arc03 instruction in the parent
 current entry; continuing Autonomous Mode through this entire arc only.
@@ -34,7 +34,7 @@ Planning/source handoffs are serial. Five correction iterations per slice.
 | Slice | Usable increment | Dependencies / state |
 |---|---|---|
 | [S01 — bundled create](slice01-bundled-create/slice-plan.md) | Cold binary creates a source-only plugin project with pure library, CLI, asset, DSL tests and build/test/stage instructions; bounded grants and no overwrite | Accepted edc54b6d,9/9done after correction01/5; independent Mac gate/focus/package evidence |
-| [S02 — staged reference consumption](slice02-staged-reference/slice-plan.md) | Public reference/consumer walkthrough and permanent one-child create→build→test→stage→relocate→activate→invoke integration test; final composition/platform witnesses | AcceptedS01 edc input; complete draft open set, not issued yet |
+| [S02 — staged reference consumption](slice02-staged-reference/slice-plan.md) | Public reference/consumer walkthrough and permanent one-child create→build→test→stage→relocate→activate→invoke integration test; final composition/platform witnesses | AcceptedS01 edc input; initial packet issued2026-12-10, all9open |
 
 Two slices separate the shipped creation capability from its public staged
 consumer/reference integration. There is no validation-only third slice.

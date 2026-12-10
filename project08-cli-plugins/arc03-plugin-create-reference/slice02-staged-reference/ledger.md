@@ -1,11 +1,11 @@
 # Arc03 S02 ledger
 
-Author preflight2026-12-10 Chicago; [plan](slice-plan.md) not issued. Accepted
-S01 identity and exact initial CC packet are pending. All nine rows open.
+Issued2026-12-10 Chicago; [plan](slice-plan.md), [initial packet](cc-prompt.md).
+Accepted S01 edc54b6d, close planningf15380b6. Count0/5; all nine rows open.
 
 | ID | Criterion | Verify | Significance | Origin | Status | Evidence | Notes |
 |---|---|---|---|---|---|---|---|
-| S02-01 | Assignment/intake applies current accepted source, public contract and domain guides before dependent edits. | Inspect issued packet, actual readback/chronology, source identity/ownership and applied source. | correctness-grade | Autonomous/readiness | open | | No assignment yet. |
+| S02-01 | Assignment/intake applies current accepted source, public contract and domain guides before dependent edits. | Inspect issued packet, actual readback/chronology, source identity/ownership and applied source. | correctness-grade | Autonomous/readiness | open | Initial packet at accepted edc baseline. | Actual intake/execution not yet attested. |
 | S02-02 | Single canonical ordinary generator creates one source-only child through explicit public noncore registration and consumer grants. | Independently invoke actual lykn-project ./cli registration, inspect generated identity/inventory and no pre-invocation catalogue effects. | serious | P08-12 | open | | Distinct from core facade capabilities. |
 | S02-03 | A core-created child builds/tests/stages through its ordinary root-owned config. | Actual copied-binary create then normal build/test/dist, four real DSL cases and staged metadata/assets/JS exports. | serious | P08-13 | open | | No hand-authored child substitution. |
 | S02-04 | Relocated staged bytes alone are admitted via normal package link after original project removal. | Assert original root absent, source-free actual dist workspace, canonical link state and ensuing stage-owned build. | serious | Staged public boundary | open | | No generic dependency-bearing dist claim. |

@@ -2,8 +2,10 @@
 
 Current authority2026-12-10 UTC: Operator requested local release integration
 and whole Arc03 continuation. Root fast-forwarded release82→6884 locally, no
-push. Arc03 implementation is exclusively on codex/cli-plugins-scaffolder at6884
-in existing .worktrees/0.6.x. CDC/reviewer remains OpenAI gpt-6.1-sol/high;
+push. Arc03 implementation is exclusively on codex/cli-plugins-scaffolder based
+on6884 in existing .worktrees/0.6.x. S01 is independently accepted9/9 at
+edc54b6d after correction01/5; S02 initial packet is issued from that accepted
+source, all9rows open, final Linux/composition held. CDC/reviewer remains OpenAI gpt-6.1-sol/high;
 CC gpt-6-luna/high, no substitution. CDC owns planning; CC owns source/index
 during assignments. Whole arc03-plugin-create-reference through independent
 review/closure/retrospectives is authorized; no Arc04/project closure or new

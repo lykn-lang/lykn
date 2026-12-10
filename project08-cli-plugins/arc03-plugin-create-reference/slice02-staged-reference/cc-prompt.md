@@ -1,7 +1,7 @@
 # Arc03 S02 — staged public reference
 
-**Author draft2026-12-10 Chicago, not issued.** Accepted S01 source SHA and
-explicit dispatch/lease must be filled before this becomes an assignment.
+**Issued2026-12-10 Chicago** after S01 independent acceptance/close at planning
+f15380b6. This initial assignment delivers the remaining local Arc03 increment.
 Predecessor: none; correction count0/5. All nine [slice rows](ledger.md) open.
 Requested CC OpenAI gpt-6-luna/high, CDC/reviewer gpt-6.1-sol/high, no substitute.
 Whole Arc03 Autonomous endpoint remains authorized; no Arc04/project closure,
@@ -10,20 +10,27 @@ publication, push/remote CI, merge/release or propagation authority.
 ## Source, ownership and required reading
 
 Implementation home: /Users/oubiwann/lab/lykn/lang/.worktrees/0.6.x,
-codex/cli-plugins-scaffolder. **Accepted S01 baseline: PENDING.** Revalidate
+codex/cli-plugins-scaffolder. Accepted S01 baseline:
+**edc54b6d141a5989a4a95a3fe8226579a1e7224c**. Revalidate
 branch/HEAD/status and preserve release/Arc02 at6884 and Arc01dacb. At actual
 dispatch CC exclusively owns source/index; CDC owns planning. No planning edits
-until separate serial evidence-return lease. Do not mutate from this draft.
+until separate serial evidence-return lease. Source ownership transfers only
+with the explicit dispatch accompanying this committed packet.
 
 Read repository AGENTS, current project entrypoint/AGENTS/ledger, full current
 [arc contract](../arc-plan.md), full [S02 plan](slice-plan.md)/ledger and this
-prompt. Read S01 final verification/close/retrospective when committed; retain
+prompt. Read S01 final verification/close/retrospective at f15380b6; retain
 actual failures and comma disposition. Retain unchanged normative guidance only
 where actually available; reload missing full named sections, not summaries.
-Apply source skills/lykn/SKILL.md wayfinder, full guide09-first/philosophy and
-applicable00/01/02/10/15/16;03 async and07 error routes remain triggered for any
-new Lykn program. Existing intake extents remain honestly attributed rather than
-claiming a new full corpus read. Use installed collaboration-framework/PM,
+Retain actual completed S01 source intake recorded in its execution note where
+available in context. Consult source skills/lykn/SKILL.md wayfinder and guide15
+create plus ID04g–j for this integration/guidance work. Existing full09-first,
+philosophy and routed language/testing sections remain governing; do not claim
+a new whole-corpus read. No new Lykn program is anticipated in this allowlist.
+If one becomes necessary, obtain the additional-path disposition and load its
+actual applicable00/01/02/10/16 routes before edits; full09 must precede other
+guide activation when not already actually available, and03/07 conditional
+async/error routes apply upfront. Use installed collaboration-framework/PM,
 work-verification/testing/agent coordination/Rust routes already active. Focus
 author readiness on the complete ordinary user workflow and actual provider;
 do not repeat optional framework/history exploration. Concise readback then work.
