@@ -1,0 +1,1 @@
+error: local plugin command "fixture-tool": local provider is not an admitted plugin source: invalid plugin package @lykn/plugin-fixture at /private/tmp/lykn-arc02-final.R4lhER/provider/packages/plugin-fixture/templates/absent.txt: missing plugin asset: No such file or directory (os error 2)

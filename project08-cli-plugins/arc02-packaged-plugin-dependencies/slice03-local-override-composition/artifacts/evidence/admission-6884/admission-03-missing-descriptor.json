@@ -1,0 +1,11 @@
+{
+  "name": "@lykn/plugin-fixture",
+  "version": "0.2.0",
+  "exports": {
+    ".": "./mod.lykn",
+    "./cli": "./cli.lykn"
+  },
+  "lykn": {
+    "kind": "tooling"
+  }
+}

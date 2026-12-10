@@ -1,0 +1,16 @@
+{
+  "name": "@lykn/plugin-fixture",
+  "version": "0.2.0",
+  "exports": {
+    ".": "./mod.lykn",
+    "./cli": "./cli.js"
+  },
+  "lykn": {
+    "kind": "tooling",
+    "plugin": {
+      "version": 1,
+      "entrypoints": ["./cli"],
+      "assets": ["templates/greeting.txt"]
+    }
+  }
+}
