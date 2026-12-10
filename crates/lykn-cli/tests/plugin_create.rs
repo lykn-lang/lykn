@@ -965,7 +965,28 @@ fn core_created_dist_relocates_and_runs_through_public_package_link() {
     );
     report_process("public staged link", &link);
     assert_success(&link);
-    assert!(consumer.join("lykn.plugins.local.json").is_file());
+    let local_state_path = consumer.join("lykn.plugins.local.json");
+    assert!(local_state_path.is_file());
+    let local_state: serde_json::Value =
+        serde_json::from_slice(&fs::read(&local_state_path).unwrap()).unwrap();
+    assert_eq!(local_state["version"], 1);
+    let state_commands = local_state["commands"].as_object().unwrap();
+    assert_eq!(state_commands.len(), 1, "{local_state}");
+    assert_eq!(
+        local_state["commands"]["test-plugin"]["project"],
+        staged.canonicalize().unwrap().display().to_string()
+    );
+    assert_eq!(
+        local_state["commands"]["test-plugin"]["runtimeArgs"],
+        serde_json::json!([
+            "--allow-read=../relocated-dist/target/lykn/build/test-plugin/templates",
+            "--allow-env=LYKN,LYKN_PLUGIN_CONTEXT"
+        ])
+    );
+    eprintln!(
+        "selected staged state: {}",
+        serde_json::to_string(&local_state).unwrap()
+    );
     assert!(!package_lock.exists(), "link fabricated a package lock");
     assert!(
         !staged.join("target/lykn/build").exists(),
@@ -1054,10 +1075,9 @@ fn core_created_dist_relocates_and_runs_through_public_package_link() {
     let asset = staged.join("test-plugin/templates/greeting.txt");
     let built_asset = staged.join("target/lykn/build/test-plugin/templates/greeting.txt");
     let asset_bytes = fs::read(&asset).unwrap();
+    let built_asset_bytes = fs::read(&built_asset).unwrap();
+    assert_eq!(built_asset_bytes, asset_bytes);
     fs::remove_file(&asset).unwrap();
-    if built_asset.exists() {
-        fs::remove_file(&built_asset).unwrap();
-    }
     let missing = fixture.run(&nested, &["test-plugin", "test-command", "Ada"]);
     report_process("staged missing-asset denial", &missing);
     let missing_stderr = String::from_utf8_lossy(&missing.stderr);
@@ -1071,6 +1091,11 @@ fn core_created_dist_relocates_and_runs_through_public_package_link() {
         "{missing_stderr}"
     );
     assert!(!String::from_utf8_lossy(&missing.stdout).contains("test-plugin: Hello"));
+    assert_eq!(
+        fs::read(&built_asset).unwrap(),
+        built_asset_bytes,
+        "selected local admission did not preserve the prior built asset"
+    );
     fs::write(&asset, asset_bytes).unwrap();
     let recovered = fixture.run(&nested, &["test-plugin", "test-command", "Ada"]);
     report_process("staged asset recovery", &recovered);

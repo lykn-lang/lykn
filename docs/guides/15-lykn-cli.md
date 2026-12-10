@@ -57,7 +57,7 @@ testable (`./bin/lykn test`). Git is initialized automatically.
 ### `lykn plugin create` — Create a source-only plugin project
 
 `lykn plugin create NAME [--path DIR]` creates the bundled source-only greeting
-provider in an existing parent directory. The name must start with a
+project in an existing parent directory. The name must start with a
 lowercase letter and contain only lowercase letters, digits, and hyphens.
 `--path` names the parent directory; without it, the current working directory
 is used. The destination must not already exist.
@@ -81,6 +81,8 @@ not fetch project dependencies; later `lykn test` resolves the starter test's
 declared testing dependency through Deno. See the [bundled provider
 reference](../../crates/lykn-cli/bundled/plugin-create/README.md) for the
 ordinary provider's own build/run recipe and its caller-owned grants.
+For the separate public consumer and staged generated-child workflow, see the
+maintained [`create-consumer` walkthrough](../../examples/plugins/create-consumer/README.md).
 
 The facade derives exact read/write scopes for its bundled runtime resources
 and the new destination. It doubles literal commas in those paths as required

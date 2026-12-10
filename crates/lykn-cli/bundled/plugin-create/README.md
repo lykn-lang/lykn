@@ -12,6 +12,7 @@ From this project directory, build the package and create a source-only child
 in an existing `examples/` directory:
 
 ```text
+mkdir -p ./examples
 lykn build
 lykn run --allow-read=target/lykn/build/plugin-create/templates --allow-write=./examples/test-plugin target/lykn/build/plugin-create/cli.js create test-plugin --path ./examples
 ```
@@ -30,6 +31,59 @@ placeholders. It does not install Lykn, initialize Git, build the child, or
 publish anything. The package identity `@your-scope/NAME` is a placeholder;
 replace it with a namespace you control before any publication you choose.
 No publication is required to use or study the source starter.
+
+## Register the provider from a separate consumer
+
+The direct `lykn run` recipe above invokes the provider yourself. To see the
+public `lykn-project` adapter, place a copy of this provider project at
+`../plugin-create` beside a separate consumer directory. In the consumer's
+`project.json`, register the provider's public `./cli` export:
+
+```json
+{
+  "lykn": {
+    "plugins": {
+      "version": 1,
+      "commands": [
+        {
+          "name": "scaffold-tool",
+          "summary": "Create one ordinary source project",
+          "provider": {
+            "kind": "lykn-project",
+            "project": "../plugin-create",
+            "package": "@lykn/plugin-create",
+            "entrypoint": "./cli",
+            "runtimeArgs": [
+              "--no-prompt",
+              "--allow-read=../plugin-create/target/lykn/build/plugin-create/templates",
+              "--allow-write=./children/ordinary-child"
+            ]
+          }
+        }
+      ]
+    }
+  }
+}
+```
+
+From the consumer root, create the parent directory before the single
+invocation:
+
+```text
+mkdir -p ./children
+lykn --help
+lykn plugin list
+lykn scaffold-tool create ordinary-child --path ./children
+```
+
+Root help and `plugin list` read registration metadata only; neither builds the
+provider or creates the child. Invoking `scaffold-tool` builds the selected
+provider with the actual Lykn host, then runs its public CLI with the consumer's
+explicit template-read and exact new-child write grants. Provider tail help is
+an invocation and may build the provider. This registration is separate from
+the core `lykn plugin create` facade, which uses the same source and template
+bytes with its own fixed, exact temporary-runtime grants. A non-Git consumer
+root works for this ordinary registration.
 
 ## Bundled facade permissions
 

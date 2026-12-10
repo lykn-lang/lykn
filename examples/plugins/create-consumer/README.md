@@ -7,7 +7,8 @@ does not claim ownership of that namespace or publish the package.
 
 ## Generate, build, test and stage one child
 
-Copy this consumer directory to a disposable workspace with room for a sibling
+Copy this directory into a disposable workspace using the name
+`create-consumer`. The commands assume it has room for a sibling generated
 provider and a staged package. From the copied consumer root, create exactly
 one child with the installed Lykn CLI:
 
@@ -29,8 +30,10 @@ source. The normal `lykn dist` output is a workspace; preserve its root
 sources. This relative, dependency-free child is the relocation case shown
 here; it does not establish that every workspace is relocatable.
 
-Remove the original generated source project before linking, then select the
-staged workspace through the ordinary public command:
+For this disposable staged-consumption verification only, remove the original
+generated source project after copying `dist` and before linking. In normal
+development, retain the source project and review/commit its real `deno.lock`.
+The selected staged root remains present for link and invocation:
 
 ```text
 rm -r ../test-plugin
@@ -54,10 +57,17 @@ package lock remain unchanged. No generated `lykn.plugins.lock.json` is
 included: run normal `lykn plugin prepare` only when the public JSR package is
 actually available to this consumer.
 
-The selected source root must remain absent for this staged run. The local
-selection therefore fails with a command-specific not-prepared diagnostic
-after `unlink`; it does not fall back to the placeholder registry package.
-Help and `lykn plugin list` only read registration metadata. For the ordinary
+`lykn plugin link` also works in an ordinary non-Git consumer root; in a
+detected Git worktree, Lykn applies its normal tracked-state and ignore checks.
+After `unlink`, the public package registration is selected again. This
+placeholder package has not been prepared, so the command reports its
+not-prepared diagnostic without an automatic fetch. The diagnostic is not
+caused by disposable original-source removal, and there is no fallback to the
+removed source project. No `lykn.plugins.lock.json` is invented.
+
+Consumer-root `lykn --help` and `lykn plugin list` only read registration
+metadata. `lykn test-plugin --help` invokes the selected provider and may build
+it. For the ordinary
 noncore `lykn-project` route that invokes the generator with consumer-owned
 template-read and exact-child-write scopes, see the canonical provider README
 linked above.
