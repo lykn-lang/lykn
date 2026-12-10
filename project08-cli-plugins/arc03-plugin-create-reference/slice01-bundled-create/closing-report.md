@@ -1,5 +1,18 @@
 # Arc03 S01 — CC candidate return
 
+**CDC final close2026-12-10 Chicago:** S01 accepted9/9 at
+edc54b6d141a5989a4a95a3fe8226579a1e7224c after correction01/5. Independent
+focused5/5, package inventory16 and unchanged canonical gate0 are recorded in
+[CDC verification](cdc-verification.md), with exact populations/limits and
+[retrospective](cdc-retrospective.md). Source clean; release6884 preserved.
+Two minor wording precision items remain explicitly owned by S02, not silently
+called exact. No staged-consumer/Linux/whole-arc acceptance yet.
+
+The CC proposed-done return below is retained in its original attribution and
+chronology; its all-open statements precede CDC's final disposition. Its second
+initial focused failure is retained at the ignored source log path, not copied
+into initial/ alongside the first failure. No reconstructed log is supplied.
+
 Status: **proposed-done by CC; all nine rows remain open pending CDC review.**
 Correction01/5 is complete at source candidate
 `edc54b6d141a5989a4a95a3fe8226579a1e7224c` on

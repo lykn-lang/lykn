@@ -1,5 +1,10 @@
 # Arc03 S01 CDC verification
 
+Current verdict2026-12-10 Chicago: **accepted at edc54b6d141a5989a4a95a3fe8226579a1e7224c,
+9/9 rows done after correction01/5**. Review01 below is retained history.
+S02 owns two explicitly nonblocking wording precision items; the arc's guidance,
+staged-consumer and actual Linux/fresh-composition obligations remain open.
+
 ## Review01 —2f1f4ffb,2026-12-10 Chicago — not accepted
 
 Independent reviewer: CDC `/root/cdc_arc01`, requested OpenAI gpt-6.1-sol/high.
@@ -82,3 +87,97 @@ All nine rows remain open. No source edits were made by CDC. Correction01 is
 one grouped pass, count1/5 at dispatch, preserving initial self-check failures,
 precommit feedback and first-candidate gate. No source propagation, external
 action, S02 advancement or arc acceptance follows from this review.
+
+## Review02 — corrected edc54b6d,2026-12-10 Chicago — accepted
+
+Same CDC reviewer/model and CC implementer as Review01. CC returned exclusive
+source/index after its exact-candidate gate; CDC revalidated clean dedicated
+branch/HEAD, release/Arc02 at6884 and Arc01dacb. CDC inspected all nine corrected
+paths, actual native test branches and normal-provider layout. No CDC product
+repair occurred. CC's serial planning return is b6c3f3b9; planning ownership
+returned before CDC closeout.
+
+Independent executions, original byte-preserved receipts:
+
+- [Focused process suite](artifacts/evidence/review02/cdc-focused-edc54b6d.log):
+  exit0,5passed/0failed/0ignored/0filtered,2.30s; actual generated four named DSL
+  cases. Copied binary runs outside checkout from empty cwd. Actual cache is []
+  before create, with normal local analysis/cache entries afterward; later DSL
+  resolution downloads are distinct. Native loop invokes valid/LF/CR/CRLF cases
+  separately. Invalid CLI/no-write, destinations/parents, partial acquisition,
+  normal ordinary provider build/run, exact scopes, generated locks and full
+  inspect tail are exercised. Source inspection corroborates the absence of
+  external imports in cold runtime; cache writes are not suppressed.
+- [Cargo inventory](artifacts/evidence/review02/cdc-package-list-edc54b6d.log):
+  exit0, all16 canonical provider files, including README/LICENSE and every
+  embedding input. Template data retains .lykn.tmpl names; normal build uses
+  actual metadata/assets, without the historical private filename-strip shim.
+- [Unchanged canonical gate](artifacts/evidence/review02/cdc-make-check-edc54b6d.log):
+  `env NO_COLOR=1 make check`, exit0.49 Rust result records sum to1888passed,
+  all0failed/ignored/filtered; combined JS+compiled-Lykn1578passed/67steps;
+  docs482passed,15nonselected blocks; citations64documents/601historical entries.
+  Native creator5, executable4/lifecycle5/project8/local15/permissions16/M6-14
+  and language1217 pass. No emitted warning diagnostic was observed; test names
+  containing warning/error are not diagnostics. Three Rust records have zero
+  tests; the compiled dd-58-kernel-escape test file selects zero tests. These
+  empty populations are not represented as exercised cases.
+
+Current macOS DD53 wrapper actually reaches the available external render.lykn
+compile body: original log records its pass without the absence-branch message;
+owning test stat/compile/success checks were inspected. This is a compile
+regression witness, not full Mycelium integration. No actual Arc03 Linux,
+Windows or Deno2.3.1 execution is claimed here. Raw ANSI bytes are retained.
+All three copied logs cmp0 against originals. SHA256, respectively:
+85e7e3131b39c82115420fe0a4e9b2263898d252bf66476ed54e593d09be7fac;
+3d53e783e38475de35ac736936549892dc3545ce771ac646c3eac5da6f901d5f;
+159a63ada00cbf4c9a5cb39d32709460c46c65b40e9a84e84c759e52761ab33e.
+Source remains clean at the same edc identity after all checks.
+
+### Finding disposition
+
+1. Native separate invocation covers all three line endings and valid control;
+   direct generator bad-name rejection remains a separate observed boundary.
+2. Ignore template now contains only /target/ and /project.local.json; actual
+   resolution creates deno.lock and docs teach committing real consumer locks.
+3. Child README teaches its real greeting/inspect/help/build/test/dist commands,
+   with scoped read and separate context grant. No recursive create promise.
+4. Canonical README/LICENSE exist and are actually packaged; its normal provider
+   recipe is exercised with exact new-child write scope and real built assets.
+5. Public guide documents actual2.9.6 comma startup limit and correct pre/post
+   acquisition preservation. One opening phrase remains imprecise; the heading
+   and detailed body correctly identify the greeting starter. This small prose
+   precision is explicitly owned by S02 recipe9, not called exact already.
+6. Actual value binds use ?; renderer uses a statement early guard then string
+   tail. Statement ifs remain readable. The two failed conversion attempts are
+   preserved, not hidden behind the final green gate.
+7. Cache observations bracket create before test fetch; full native inspect
+   tail and null source context are asserted. Current cache inventory permits
+   normal Deno writes and is not an assertion about private cache layout.
+
+The second minor S02 wording item is child README's claim that inspect reads
+LYKN too: actual template reads only LYKN_PLUGIN_CONTEXT. The standard host
+still sets both environment values. No behavior, permission bypass or missing
+S01 process oracle results from these nits. Their written owner is S02 plan/
+prompt at b16d6c40; arc guidance row stays open until repaired/reviewed there.
+This is explicit nonblocking guidance disposition, not a gate waiver.
+
+### Final nine-row walk
+
+| Row | Independent final basis | Status |
+|---|---|---|
+| S01-01 | Actual intake chronology/recoveries before edits, source/ref/model ownership and applied code inspected. | done |
+| S01-02 | Independent copied-binary/cold-create/source inventory/cache observations/caller preservation. | done |
+| S01-03 | Shared launch/context/RAII inspected; native argument/path/full tail cases reproduced; documented comma limit retained. | done |
+| S01-04 | Complete predicate/CLI controls, unowned dir/file/link preservation, parent and acquired-partial outcomes reproduced. | done |
+| S01-05 | Single source/asset table/exact native scopes inspected; actual package inventory0 includes all16 files. | done |
+| S01-06 | Actual root config/pins/lock/library/CLI/grant/DSL4 and ordinary provider normal run reproduced. | done |
+| S01-07 | Normal generated dist/descriptor/.js exports/assets/relative runtime witnessed; relocated consumption remains S02. | done |
+| S01-08 | Independent current focused/package/full canonical checks0 and clean source; exact populations/limits above. | done |
+| S01-09 | Useful guidance and explicit minor carryover owner, CC report, this independent review and CDC retrospective reconciled. | done |
+
+All nine rows accepted. Correction count1/5; no candidate reset. Initial2f green
+gate is historical, not relabelled edc evidence. CC report's statement about a
+second original initial failure remains attested from its ignored original path;
+only the first initial focused failure plus version/comma logs were copied into
+initial/, not that second initial log. Tool-only earlier receipts are labelled
+as such in execution notes. No external action or whole-arc acceptance follows.

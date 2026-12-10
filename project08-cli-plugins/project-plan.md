@@ -41,9 +41,11 @@ Implementation home remains `.worktrees/0.6.x`, exclusively reassigned to
 dedicated `codex/cli-plugins-scaffolder` created directly from clean6884.
 Planning began clean64a1ca21; release6884/Arc02packages6884/Arc01dacb preserved.
 Source guides load before dependent edits; authored tooling is Lykn, with no
-Python execution. Arc03 now has two planned usable slices; initial S01
-`arc03-plugin-create-reference/slice01-bundled-create/cc-prompt.md` is issued
-2026-12-10 Chicago after source/guide author readiness and root's scoped scan.
+Python execution. Arc03 has two usable slices; S01 is independently accepted
+9/9 at edc54b6d after correction01/5 with focused5, package inventory16 and
+unchanged Mac canonical gate0. S02's complete draft packet is ready for issue;
+public staged-consumer/final platform/composition and two minor wording items
+remain open. Actual review/close/retrospective live under S01.
 CC owns source/index during execution; CDC owns planning. No Arc03 push,
 remote CI, publication, release or later propagation is
 authorized; prior CI budgets do not transfer. Historical checkpoints below
@@ -300,7 +302,7 @@ candidate is specified separately in the contract.
 |---|---|---|---|
 | [Arc01 — local plugins](arc01-local-plugins/arc-plan.md) | Explicit registration, static catalogue, executable and Lykn-project providers, local lifecycle and public guidance | Existing 0.6.x facilities; no consumer build dependency for independent tools | Closed2026-12-09:27/27child and7/7arc done atdacb3a79, fresh review/macOS/PTys/actual Ubuntu48240604239 full gate/final diff |
 | [Arc02 — packaged plugin dependencies](arc02-packaged-plugin-dependencies/arc-plan.md) | Pinned consumer tool dependencies, metadata/exports/assets, graph/lock preparation and reversible local overrides | Accepted Arc01 dacb | Closed27child/7arc at6884, actual JSR/Mac/Ubuntu/fresh assembly; now locally integrated release/0.6.x |
-| [Arc03 — create/reference](arc03-plugin-create-reference/arc-plan.md) | Bundled Lykn scaffolder/reference, ordinary generated plugin and separate consumer, bounded staged-child invocation test | Accepted6884; embedded native-compiled Lykn/templates and public staged override, dependency-free child runtime | Active Autonomous Mode; two usable slices, S01 initial assignment issued/all rows open |
+| [Arc03 — create/reference](arc03-plugin-create-reference/arc-plan.md) | Bundled Lykn scaffolder/reference, ordinary generated plugin and separate consumer, bounded staged-child invocation test | Accepted6884 lineage; S01 edc54b6d independently accepted; public staged override, dependency-free child runtime | Active Autonomous Mode; S01done9/9, S02 ready/unissued, final Linux/composition held |
 | `arc04-bitwig-plugin-adoption` | A useful Bitwig tool consumes the public extension contract | Accepted host contract plus an agreed Bitwig operation and available owning-project substrate | Roadmap only; no invented host readiness |
 | `arc05-book-tooling-plugins` | Tooling chapter teaches the capability through the reference and third-party authoring | Accepted API and Arc03 reference; Arc04 evidence only for actual Bitwig claims; coordinate existing book owner | Roadmap only |
 

@@ -1,6 +1,8 @@
 # Arc03 S01 — bundled create
 
-Status: issued2026-12-10 Chicago (prepared December9). Plan: [arc](../arc-plan.md).
+Status: accepted9/9 at edc54b6d after correction01/5,2026-12-10 Chicago.
+Prepared December9, initially issued December10. [Verification](cdc-verification.md),
+[close](closing-report.md), [retrospective](cdc-retrospective.md). Plan: [arc](../arc-plan.md).
 Source: clean6884d0a65aa9f72877a3fb3047ac13cad48f7542 on dedicated
 codex/cli-plugins-scaffolder in existing lang/.worktrees/0.6.x. No CC source
 assignment preceded this open set. CC receives exclusive source/index lease
@@ -171,10 +173,10 @@ verification; closure/retrospective only when actual review occurs.
 
 ## Assignment history
 
-Current: [cc-prompt-iteration01.md](cc-prompt-iteration01.md), issued2026-12-10
+Final: [cc-prompt-iteration01.md](cc-prompt-iteration01.md), issued2026-12-10
 Chicago after first candidate2f1f4ffb returned clean. Correction count1/5;
-CDC Review01 does not accept the candidate. CC exclusively owns source/index at
-dispatch; CDC retains planning. Grouped repair covers complete controls, generated
+CDC Review01 did not accept2f; Review02 independently accepts cleanedc54b6d.
+CC returned source/index and serial planning evidence leases to CDC. Grouped repair covers complete controls, generated
 lock/README correctness, missing canonical guidance/license, public runtime limit,
 hard value-position conditional rule and promised cold-cache/native-tail evidence.
 No full-gate replay on known-incomplete2f is requested.
