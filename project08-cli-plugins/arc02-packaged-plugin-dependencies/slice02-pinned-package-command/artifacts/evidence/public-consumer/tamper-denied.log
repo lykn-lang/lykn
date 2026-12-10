@@ -1,0 +1,1 @@
+error: plugin command fixture-tool: invalid provider configuration at /private/tmp/lykn-arc02-public.gXEfgq/consumer/target/lykn/plugins/packages/lykn/plugin-fixture/0.1.0/f6e60b4ca95c770a510db716c27d4ef325313a7cff894a46c6490ca8a20da0ea: prepared package file "templates/greeting.txt" failed native verification; run `lykn plugin prepare`

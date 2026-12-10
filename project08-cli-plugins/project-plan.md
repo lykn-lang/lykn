@@ -1,7 +1,7 @@
 ---
 project: project08-cli-plugins
 status: active
-version: "1.13"
+version: "1.14"
 planned-release: null
 implementation-source: release/0.6.x
 depends-on: []
@@ -46,12 +46,13 @@ guides must be read before dependent Lykn authoring, with actual extents kept.
 Current Arc02 checkpoint: [S01](arc02-packaged-plugin-dependencies/slice01-publishable-provider/cdc-verification.md#final-acceptance--bcffe4ce)
 accepted9/9 atbcffe4ce05eee54ef253f9d0e0cb818747633629, with independent
 local full gate/author controls and retrospective. A02-01 done, six arc rows
-open; [S02's detailed open set](arc02-packaged-plugin-dependencies/slice02-pinned-package-command/slice-plan.md)
-has locally reviewed candidate bbacd550, with independent full gate and fresh
-bounded source review clear. All nine S02 rows and P08-A02 remain open for the
-actual registry witness and closing work. Root temporarily owns source/index
-for the approved normal publication; CDC owns planning and will resume source
-ownership only after root returns the receipt and lease.
+open at its close; [S02](arc02-packaged-plugin-dependencies/slice02-pinned-package-command/cdc-verification.md#final-acceptance--e170a791)
+now independently closes9/9 at e170a7915f106f01199bc7a5db76bbaba9354b0d after
+actual approved public0.1.0 and separate-consumer/lock/CLI/offline/lifecycle
+proof. Arc02 has three rows done/four open and18 child rows done. CDC owns
+source/index and planning/index after root/CC lease returns. S03 is next for
+local override and final composition; P08-A02 remains open. Published sourcebb
+and later provider-README-only divergence are explicitly distinguished.
 
 Operator subsequently explicitly instructed: “create @lykn/plugin-fixture and
 publish 0.1.0 under Apache-2.0 using the reviewed payload, then carry on through
@@ -367,6 +368,12 @@ implementer has been dispatched and no source files changed. Implementation,
 independent review, composition and human acceptance remain future work.
 
 ## Version history
+
+- **v1.14 —2026-12-09:** Arc02 S02 independently closes9/9 at e170a791 after
+  actual approved JSR publication and separate consumer/lock/graph/grant/lifecycle
+  controls. Retain exact publishedbb provenance versus later README divergence,
+  four corrections, gate applicability and retrospective. Arc02 now3done/4open;
+  S03 follows, with real Linux/fresh assembly and no further external authority.
 
 - **v1.13 —2026-12-09:** S02 issued at planning c9b6192f from acceptedbcffe4ce,
   with fresh packet review and corrected pre-edit intake provenance. Actual

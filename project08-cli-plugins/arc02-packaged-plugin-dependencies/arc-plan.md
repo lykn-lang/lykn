@@ -1,7 +1,7 @@
 ---
 arc: arc02-packaged-plugin-dependencies
 status: active
-version: "1.2"
+version: "1.3"
 source-branch: codex/cli-plugins-packages
 depends-on: [arc01-local-plugins]
 ---
@@ -35,8 +35,9 @@ rebase/cherry-pick, propagation, Arc03 or whole-project completion.
 
 Operator subsequently explicitly authorized only the exact fixture creation/
 publication in [S02's recorded authority](slice02-pinned-package-command/artifacts/jsr-publication-proposal.md#recorded-publication-authority).
-Root temporarily owns source/index for that normal wrapper action; CDC owns
-planning and awaits the publication receipt/lease before source mutation.
+Root completed that normal wrapper action and returned its receipt/source lease.
+S02's original held consumer phase is also complete; CDC owns source/index and
+planning/index until the next explicit CC assignment.
 No Arc02 push, CI, release, PR, merge or VM is authorized.
 Arc01's two unused attempts do not transfer. Actual registry and
 Linux witnesses remain required, with concrete reviewed external packets before
@@ -50,11 +51,14 @@ and [retrospective](slice01-publishable-provider/cdc-retrospective.md).
 The publisher now supports faithful original-alias JSR maps/live templates,
 valid equivalent public keys and an ordinary committed-provider-lock recipe.
 The [S02 open set](slice02-pinned-package-command/slice-plan.md) was issued at
-planning c9b6192f from that exact input. Local candidate bbacd550 has independent
-canonical gate/source review and fresh bounded review clear; the exact payload
-proposal is committed at2bb6803e. All nine S02 rows remain open pending actual
-registry and closing verification. Publication is approved but not yet observed;
-no source acceptance is inferred. One arc row done, six open.
+planning c9b6192f from that exact input and now independently closes9/9 at
+e170a7915f106f01199bc7a5db76bbaba9354b0d, [final verification](slice02-pinned-package-command/cdc-verification.md#final-acceptance--e170a791)
+and [retrospective](slice02-pinned-package-command/cdc-retrospective.md).
+Actual public0.1.0, normalized metadata/asset/CLI graph and separate-consumer
+offline/context/grant/lifecycle proof are complete. Published source remainsbb;
+e170 changes the included provider README only, not provider code/config/assets.
+Three arc rows done/four open; S03 consumes e170. Real Linux/final fresh assembly
+remain required; no further upload/version or push/CI authority.
 
 | Slice | Delivery | Prerequisite / endpoint |
 | --- | --- | --- |
@@ -137,6 +141,12 @@ are recorded in the issued S02 plan and readiness artifact. Actual cold/offline
 implementation proof remains required before acceptance.
 
 ## Version history
+
+- v1.3 —2026-12-09: S02 closes9/9 at e170 with actual approved publication and
+  independent public consumer/lock/CLI graph/offline/permission/lifecycle proof.
+  Record sourcebb versus postpublication README divergence, exact retained full
+  gate/applicability and committed-state/temp ownership lessons for S03. Three
+  slices remain; A02-02/03 close, actual Linux/final assembly remain open.
 
 - v1.2 —2026-12-09: S02 issued from accepted bcffe4ce after native API controls
   and fresh packet review. Preserve contributor intake recovery before edits;

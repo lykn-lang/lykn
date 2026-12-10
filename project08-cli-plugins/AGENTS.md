@@ -9,8 +9,10 @@ project-plan entrypoint. Consume Arc01dacb on dedicated
 preserve Arc01/release refs. Operator subsequently explicitly authorized
 creation of @lykn/plugin-fixture and publication of only0.1.0 Apache-2.0 using
 the reviewed payload, then continuation through Arc02; exact authority/effects
-are in S02 artifacts/jsr-publication-proposal.md. Root temporarily owns source/
-index for that action until its receipt/lease return; CDC owns planning.
+are in S02 artifacts/jsr-publication-proposal.md. That action succeeded and
+root returned its source lease. S02 closes9/9 ate170a791 after actual independent
+registry proof; CDC owns source/index and planning/index until the next explicit
+CC assignment. S03 is next within Arc02.
 No Arc02 external push/CI/release/merge/VM authority, no Arc03 or project closure. Prior
 Arc01-only restrictions below are historical, not a renewed source question.
 

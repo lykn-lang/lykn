@@ -1,0 +1,3 @@
+PACKAGE_PLUGIN_WATCH_READY
+pid=92111
+error: plugin command fixture-tool terminated without a numeric exit status

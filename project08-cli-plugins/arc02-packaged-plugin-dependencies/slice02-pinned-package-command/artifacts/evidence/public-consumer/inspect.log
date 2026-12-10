@@ -1,0 +1,4 @@
+cwd=/private/tmp/lykn-arc02-public.gXEfgq/consumer
+lykn=/private/tmp/lykn-arc02-public.gXEfgq/lykn-bbacd550
+context={"version":1,"command":"fixture-tool","projectRoot":"/private/tmp/lykn-arc02-public.gXEfgq/consumer","invocationCwd":"/private/tmp/lykn-arc02-public.gXEfgq/consumer/nested","lyknExecutable":"/private/tmp/lykn-arc02-public.gXEfgq/lykn-bbacd550"}
+args=["inspect","","two words","λ雪","--frozen=false"]

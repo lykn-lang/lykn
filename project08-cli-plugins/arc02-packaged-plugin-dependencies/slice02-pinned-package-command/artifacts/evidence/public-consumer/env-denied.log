@@ -1,0 +1,7 @@
+cwd=/private/tmp/lykn-arc02-public.gXEfgq/consumer
+error: Uncaught (in promise) NotCapable: Requires env access to "LYKN", run again with the --allow-env flag
+    console.log(`lykn=${Deno.env.get("LYKN")}`);
+                                 ^
+    at Object.getEnv [as get] (ext:deno_os/30_os.js:123:10)
+    at main (file:///private/tmp/lykn-arc02-public.gXEfgq/consumer/target/lykn/plugins/packages/lykn/plugin-fixture/0.1.0/f6e60b4ca95c770a510db716c27d4ef325313a7cff894a46c6490ca8a20da0ea/files/cli.js:17:34)
+    at file:///private/tmp/lykn-arc02-public.gXEfgq/consumer/target/lykn/plugins/packages/lykn/plugin-fixture/0.1.0/f6e60b4ca95c770a510db716c27d4ef325313a7cff894a46c6490ca8a20da0ea/files/cli.js:39:7

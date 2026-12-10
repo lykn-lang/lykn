@@ -1,0 +1,9 @@
+bash-3.2$ /private/tmp/lykn-arc02-public.gXEfgq/lykn-bbacd550 fixture-tool wa<-arc02-public.gXEfgq/lykn-bbacd550 fixture-tool wat                         ch
+[0G[2K[J[0G[2K[JPACKAGE_PLUGIN_WATCH_READY
+pid=91013
+^C
+PACKAGE_PLUGIN_CLEANUP
+bash-3.2$ printf 'PUBLIC_FOREGROUND_STATUS=%s\n' "$?"
+PUBLIC_FOREGROUND_STATUS=130
+bash-3.2$ exit
+exit

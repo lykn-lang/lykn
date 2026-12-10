@@ -1,0 +1,6 @@
+error: Uncaught (in promise) NotCapable: Requires read access to "/private/tmp/lykn-arc02-public.gXEfgq/consumer/target/lykn/plugins/packages/lykn/plugin-fixture/0.1.0/f6e60b4ca95c770a510db716c27d4ef325313a7cff894a46c6490ca8a20da0ea/files/templates/greeting.txt", run again with the --allow-read flag
+          const rawPrefix = await Deno.readTextFile(_assetUrl);
+                                       ^
+    at Object.readTextFile (ext:deno_fs/30_fs.js:866:24)
+    at main (file:///private/tmp/lykn-arc02-public.gXEfgq/consumer/target/lykn/plugins/packages/lykn/plugin-fixture/0.1.0/f6e60b4ca95c770a510db716c27d4ef325313a7cff894a46c6490ca8a20da0ea/files/cli.js:30:40)
+    at file:///private/tmp/lykn-arc02-public.gXEfgq/consumer/target/lykn/plugins/packages/lykn/plugin-fixture/0.1.0/f6e60b4ca95c770a510db716c27d4ef325313a7cff894a46c6490ca8a20da0ea/files/cli.js:39:7

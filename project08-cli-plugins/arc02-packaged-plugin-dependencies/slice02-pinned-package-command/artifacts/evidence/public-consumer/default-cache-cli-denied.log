@@ -1,0 +1,3 @@
+error: plugin command fixture-tool: invalid provider configuration at /private/tmp/lykn-arc02-public.gXEfgq/consumer/target/lykn/plugins/packages/lykn/plugin-fixture/0.1.0/f6e60b4ca95c770a510db716c27d4ef325313a7cff894a46c6490ca8a20da0ea/files/cli.js: prepared entrypoint graph is unavailable: error: JSR package manifest for '@std/path' failed to load. Specifier not found in cache: "https://jsr.io/@std/path/meta.json", --cached-only is specified.
+    at file:///private/tmp/lykn-arc02-public.gXEfgq/consumer/target/lykn/plugins/packages/lykn/plugin-fixture/0.1.0/f6e60b4ca95c770a510db716c27d4ef325313a7cff894a46c6490ca8a20da0ea/files/cli.js:2:24
+; run `lykn plugin prepare`

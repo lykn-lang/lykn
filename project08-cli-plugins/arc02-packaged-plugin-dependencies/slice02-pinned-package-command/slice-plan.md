@@ -1,5 +1,16 @@
 # S02 — pinned package command
 
+Current status: independently accepted9/9 at e170a7915f106f01199bc7a5db76bbaba9354b0d.
+[Final verification](cdc-verification.md#final-acceptance--e170a791),
+[close](closing-report.md#final-close--appended-by-independent-cdc) and
+[retrospective](cdc-retrospective.md) reconcile actual public registry and all
+local gates. CDC owns source/index and planning/index after completed returns.
+S03 consumes e170; Linux/final arc assembly remain open. Four corrections used;
+no new publication/version, source push/CI or Arc03 is authorized.
+
+The issue/return chronology below is preserved history, including its then-open
+registry and row states; it does not supersede this current acceptance.
+
 Status: issued2026-12-09 at planning c9b6192fb038e5645759cffff28f42d6945df2f5.
 CC exclusively owned source/index during implementation; after its completed
 return CDC owns planning/index. Root's temporary publication source/index lease

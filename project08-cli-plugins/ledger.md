@@ -4,9 +4,10 @@ Plan: [CLI plugins](project-plan.md). Opened 2026-12-08.
 
 Current Arc02 update2026-12-09: whole packaged-dependency arc authorized in
 Autonomous Mode from accepted Arc01 dacb. [Arc02](arc02-packaged-plugin-dependencies/arc-plan.md)
-now has A02-01 done/six open after publisher S01 independently closes9/9 at
-bcffe4ce. S02 planning follows; actual registry/publication/platform gates stay
-held. No additional project row closes. P08-A01 stays done; P08-A02 and
+now has A02-01/02/03 done/four open after S01 closes9/9 atbcffe4ce and
+S02 closes9/9 ate170a791, including actual approved JSR and independent
+consumer/lock/graph/grant/lifecycle proof. S03 local overrides and actual Linux/
+final assembly remain. No additional project row closes. P08-A01 stays done; P08-A02 and
 seventeen other rows open.
 
 This preserves research/design obligations and tracks the proposed delivery.
