@@ -1,55 +1,41 @@
 # __PLUGIN_NAME__
 
-A source-only Lykn tooling package with a pure greeting library and a small
-asset-backed command. The public package identity is an authoring placeholder:
-replace `@your-scope/__PLUGIN_NAME__` with a scope you own before publishing.
+A source-only Lykn package with a pure greeting library and a small
+asset-backed command. The package identity `@your-scope/__PLUGIN_NAME__` is a
+placeholder for authoring; replace it with a scope you control before
+publishing. This starter does not require publication.
 
-## Use the source project
+## Build, test, and run
 
-Install Lykn separately, then run the ordinary wrappers:
+Use an installed Lykn CLI from this project directory:
 
 ```text
 lykn build
 lykn test
-lykn run target/lykn/build/__PLUGIN_NAME__/cli.js test-command Ada
-lykn run target/lykn/build/__PLUGIN_NAME__/cli.js inspect
+lykn run --allow-read=target/lykn/build/__PLUGIN_NAME__/templates target/lykn/build/__PLUGIN_NAME__/cli.js test-command Ada
+lykn run --allow-env=LYKN,LYKN_PLUGIN_CONTEXT target/lykn/build/__PLUGIN_NAME__/cli.js inspect
+lykn run target/lykn/build/__PLUGIN_NAME__/cli.js help
 lykn dist
 ```
 
-The source CLI reads `templates/greeting.txt` relative to its module. Grant that
-asset read explicitly, and grant `LYKN` and `LYKN_PLUGIN_CONTEXT` only when
-running `inspect`:
+`test-command` reads the declared greeting asset and prints
+`__PLUGIN_NAME__: Hello, Ada!`; without a name it greets `World`. The
+asset read is scoped to the built package's `templates` directory. `inspect`
+reads `LYKN` and `LYKN_PLUGIN_CONTEXT` only when you grant those environment
+names. `help` needs neither grant. The library itself has no file, environment,
+or terminal side effects. The starter test fetches its pinned `@lykn/testing`
+dependency when `lykn test` runs; project creation itself does not fetch
+dependencies.
 
-```text
-lykn run --allow-read=target/lykn/build/__PLUGIN_NAME__/templates --allow-env=LYKN,LYKN_PLUGIN_CONTEXT target/lykn/build/__PLUGIN_NAME__/cli.js inspect
-```
+The generated `deno.lock` is consumer-owned: after resolving dependencies,
+review and commit the real lock. If you later add a registry plugin command,
+resolve and commit its actual `lykn.plugins.lock.json` too. These lock files are
+not ignored. `target/` is generated output, and `project.local.json` is a
+machine-local override; both are ignored.
 
-Running `test-command` prints `__PLUGIN_NAME__: Hello, Ada!`; an omitted name
-uses `World`. The library itself has no filesystem, environment, or terminal
-side effects. The generated DSL tests acquire their pinned `@lykn/testing`
-dependency through the normal test workflow; project creation does not fetch
-packages.
+## Stage when useful
 
-## Use this as an ordinary local provider
-
-After building, the provider CLI can be used directly to create another source
-project. Grant read access to its bundled templates and write access only to the
-chosen existing parent:
-
-```text
-lykn run --allow-read=target/lykn/build/__PLUGIN_NAME__/templates --allow-write=./children target/lykn/build/__PLUGIN_NAME__/cli.js create another-tool --path ./children
-```
-
-Creation renders and validates the complete fixed file set before it creates
-the destination directory. Existing destinations are left intact. If a later
-file operation fails after the destination directory was created, the command
-reports that partial files remain; it does not delete the new directory.
-
-## Publishable output
-
-`lykn dist` stages the public `.` and `./cli` exports as JavaScript, retains the
-greeting asset, and writes the tooling descriptor. The source project remains
-the authoring input; the staged package contains compiled exports. A bundled
-`lykn plugin create` invocation only creates source files and does not publish
-or build a package. Review the generated descriptor and placeholder scope before
-publishing any package.
+`lykn dist` stages compiled JavaScript exports, the greeting asset, and the
+tooling descriptor. Review the descriptor and replace the placeholder package
+identity before any publication you choose to make. The generated files are a
+source starter, not a claim that you own a public namespace.

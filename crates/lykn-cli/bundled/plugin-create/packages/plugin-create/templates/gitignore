@@ -1,4 +1,2 @@
-target/
-dist/
-deno.lock
-lykn.plugins.lock.json
+/target/
+/project.local.json

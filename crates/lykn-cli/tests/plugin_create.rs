@@ -86,6 +86,29 @@ impl Fixture {
         bundle
     }
 
+    fn cache_inventory(&self) -> Vec<String> {
+        fn visit(root: &Path, current: &Path, items: &mut Vec<String>) {
+            for entry in fs::read_dir(current).expect("read Deno cache inventory") {
+                let entry = entry.expect("read Deno cache entry");
+                let path = entry.path();
+                let relative = path.strip_prefix(root).expect("relative cache entry");
+                items.push(relative.to_string_lossy().into_owned());
+                if entry
+                    .file_type()
+                    .expect("inspect Deno cache entry")
+                    .is_dir()
+                {
+                    visit(root, &path, items);
+                }
+            }
+        }
+
+        let mut items = Vec::new();
+        visit(&self.cache, &self.cache, &mut items);
+        items.sort();
+        items
+    }
+
     fn assert_failed(output: &Output, code: i32, message: &str) {
         let stderr = String::from_utf8_lossy(&output.stderr);
         assert_eq!(
@@ -169,6 +192,13 @@ fn create_is_cold_source_only_and_runs_the_generated_project() {
     fs::create_dir(&parent).unwrap();
     fs::write(parent.join("sibling.txt"), "preserve sibling\n").unwrap();
 
+    let cache_before = fixture.cache_inventory();
+    assert!(
+        cache_before.is_empty(),
+        "fresh DENO_DIR was not empty: {cache_before:?}"
+    );
+    eprintln!("DENO_DIR before cold create: {cache_before:?}");
+
     let output = fixture.run(
         &fixture.work,
         &[
@@ -178,6 +208,17 @@ fn create_is_cold_source_only_and_runs_the_generated_project() {
             "--path",
             parent.to_str().unwrap(),
         ],
+    );
+    let cache_after = fixture.cache_inventory();
+    eprintln!("DENO_DIR immediately after cold create: {cache_after:?}");
+    let create_transcript = format!(
+        "{}\n{}",
+        String::from_utf8_lossy(&output.stdout),
+        String::from_utf8_lossy(&output.stderr)
+    );
+    assert!(
+        !create_transcript.contains("Download https://"),
+        "cold create attempted a remote dependency fetch: {create_transcript}"
     );
     let stdout = assert_success(&output);
     assert!(
@@ -232,6 +273,34 @@ fn create_is_cold_source_only_and_runs_the_generated_project() {
     assert!(!project.join(".git").exists());
     assert!(!project.join("bin/lykn").exists());
     assert!(!project.join("deno.lock").exists());
+    let ignore = fs::read_to_string(project.join(".gitignore")).unwrap();
+    assert_eq!(ignore, "/target/\n/project.local.json\n");
+    assert!(!ignore.contains("deno.lock"));
+    assert!(!ignore.contains("lykn.plugins.lock.json"));
+    let child_readme = fs::read_to_string(project.join("README.md")).unwrap();
+    for section in [
+        "lykn build",
+        "lykn test",
+        "test-command",
+        "inspect",
+        "help",
+        "lykn dist",
+    ] {
+        assert!(
+            child_readme.contains(section),
+            "child README omits {section}"
+        );
+    }
+    assert!(!child_readme.contains("create another"));
+    assert!(
+        child_readme.contains("commit the real lock"),
+        "child README does not explain lock ownership"
+    );
+    assert!(
+        fs::read_to_string(project.join("LICENSE"))
+            .unwrap()
+            .starts_with("Apache License\nVersion 2.0")
+    );
 
     let build = fixture.run(&project, &["build"]);
     assert_success(&build);
@@ -257,6 +326,10 @@ fn create_is_cold_source_only_and_runs_the_generated_project() {
     assert!(
         test_receipt.contains("ok | 4 passed | 0 failed"),
         "unexpected DSL denominator: {test_receipt}"
+    );
+    assert!(
+        project.join("deno.lock").is_file(),
+        "resolved test graph did not create its lock"
     );
 
     let lint = fixture.run(&project, &["lint", "packages/weather-tool", "test"]);
@@ -296,6 +369,10 @@ fn create_is_cold_source_only_and_runs_the_generated_project() {
             "--allow-env=LYKN,LYKN_PLUGIN_CONTEXT",
             entry.to_str().unwrap(),
             "inspect",
+            "",
+            "two words",
+            "λ",
+            "--frozen=false",
         ],
     );
     let stdout = assert_success(&inspect);
@@ -304,7 +381,7 @@ fn create_is_cold_source_only_and_runs_the_generated_project() {
         inspection,
         serde_json::json!({
             "packageName": "@your-scope/weather-tool",
-            "args": ["inspect"],
+            "args": ["inspect", "", "two words", "λ", "--frozen=false"],
             "context": null,
         })
     );
@@ -388,6 +465,40 @@ fn create_rejects_invalid_names_and_preserves_unowned_destinations() {
         String::from_utf8_lossy(&invalid.stderr)
     );
     assert!(!fixture.root.join("escape").exists());
+
+    let before_malformed = paths_under(&fixture.work);
+    for (label, args) in [
+        ("leading digit", &(["plugin", "create", "1tool"][..])),
+        ("uppercase", &(["plugin", "create", "Upper"][..])),
+        ("empty name", &(["plugin", "create", ""][..])),
+        ("missing name", &(["plugin", "create"][..])),
+        (
+            "missing --path value",
+            &(["plugin", "create", "missing-path", "--path"][..]),
+        ),
+        (
+            "extra positional",
+            &(["plugin", "create", "extra-tool", "unexpected"][..]),
+        ),
+    ] {
+        let output = fixture.run(&fixture.work, args);
+        assert_eq!(
+            output.status.code(),
+            Some(2),
+            "{label}: stdout={} stderr={}",
+            String::from_utf8_lossy(&output.stdout),
+            String::from_utf8_lossy(&output.stderr)
+        );
+        assert!(
+            !output.stderr.is_empty(),
+            "{label} should have a named parser diagnostic"
+        );
+        assert_eq!(
+            paths_under(&fixture.work),
+            before_malformed,
+            "{label} wrote output"
+        );
+    }
 
     let default = fixture.run(&fixture.work, &["plugin", "create", "default-tool"]);
     assert_success(&default);
@@ -528,22 +639,35 @@ fn generator_and_public_name_predicate_reject_invalid_names() {
     let parent = fixture.root.join("direct-parent");
     fs::create_dir(&parent).unwrap();
 
-    let predicate = Command::new("deno")
-        .args([
-            "run",
-            "--no-config",
-            "--no-lock",
-            "--no-prompt",
-            &format!("--allow-read={}", bundle.display()),
-        ])
-        .arg(bundle.join("name-check.js"))
-        .args(["bad%0A", "bad%0D", "bad%0D%0A"])
-        .current_dir(&fixture.root)
-        .env("DENO_DIR", &fixture.cache)
-        .stdin(Stdio::null())
-        .output()
-        .expect("run the public Lykn name predicate");
-    assert_eq!(predicate.status.code(), Some(0));
+    for (name, expected_status) in [
+        ("valid-name", 1),
+        ("bad%0A", 0),
+        ("bad%0D", 0),
+        ("bad%0D%0A", 0),
+    ] {
+        let predicate = Command::new("deno")
+            .args([
+                "run",
+                "--no-config",
+                "--no-lock",
+                "--no-prompt",
+                &format!("--allow-read={}", bundle.display()),
+            ])
+            .arg(bundle.join("name-check.js"))
+            .arg(name)
+            .current_dir(&fixture.root)
+            .env("DENO_DIR", &fixture.cache)
+            .stdin(Stdio::null())
+            .output()
+            .expect("run the public Lykn name predicate");
+        assert_eq!(
+            predicate.status.code(),
+            Some(expected_status),
+            "public name predicate for {name}: stdout={} stderr={}",
+            String::from_utf8_lossy(&predicate.stdout),
+            String::from_utf8_lossy(&predicate.stderr)
+        );
+    }
 
     let invalid_name = "bad!";
     let output = Command::new("deno")
@@ -568,6 +692,26 @@ fn generator_and_public_name_predicate_reject_invalid_names() {
         .expect("run bundled Lykn generator directly");
     Fixture::assert_failed(&output, 2, "name must match [a-z][a-z0-9-]*");
     assert!(fs::read_dir(&parent).unwrap().next().is_none());
+
+    let provider_project = fixture.root.join("bundled-provider");
+    let ordinary_parent = provider_project.join("examples");
+    fs::create_dir(&ordinary_parent).unwrap();
+    let ordinary = fixture.run(
+        &provider_project,
+        &[
+            "run",
+            "--allow-read=target/lykn/build/plugin-create/templates",
+            "--allow-write=./examples/ordinary-tool",
+            "target/lykn/build/plugin-create/cli.js",
+            "create",
+            "ordinary-tool",
+            "--path",
+            "./examples",
+        ],
+    );
+    assert_success(&ordinary);
+    assert!(ordinary_parent.join("ordinary-tool/project.json").is_file());
+    assert!(ordinary_parent.join("ordinary-tool/LICENSE").is_file());
 }
 
 #[test]
