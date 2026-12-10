@@ -202,3 +202,20 @@ ungranted optional attempt cap live in
 source/index; no remote action has occurred. All rows remain open for final
 evidence mapping, actual Linux and a fresh final assembly verdict. Local green
 is not slice/arc closure or retroactive process compliance.
+
+### S03-02 point-of-use evidence mapping still open
+
+During final row reconciliation the fresh reviewer confirmed a concrete scope
+limit: shared S01 validator executions, Arc01 ordinary-source template positives
+and reviewed owner reuse establish implementation support, but do not themselves
+execute every named new-link admission oracle. Direct S03 controls establish
+valid local0.2/source/assets and wrong identity before writes. Remaining named
+families—unadmitted/missing export or metadata, unsafe/missing assets and live
+output collision—need bounded new-link controls before this row closes. An
+override .js-template positive must likewise be labelled as such only if run.
+This is an execution-evidence gap, not an identified production defect; no
+criterion is weakened or inferred complete from owner reuse. Root's source/
+build lease is held, so no additional private fixture execution has occurred.
+CDC requested explicit permission for owned private-fixture-only controls with
+the frozen unchanged executable; repository/index/immutable CI product stay
+unchanged. All rows remain open meanwhile.
