@@ -219,3 +219,16 @@ build lease is held, so no additional private fixture execution has occurred.
 CDC requested explicit permission for owned private-fixture-only controls with
 the frozen unchanged executable; repository/index/immutable CI product stay
 unchanged. All rows remain open meanwhile.
+
+Root subsequently granted that exact private execution. CDC completed all six
+named negative families through actual plugin link: each named2 followed by
+state/ignore cmp0. A fresh ./cli.js-template override linked without build,
+then built/invoked the distinct SOURCE Local marker0; unlink restored bytes and
+public Hello0. Compiler-generated collision bytes stayed in owned target paths,
+with native hash/cmp provenance; none was authored or committed as JavaScript.
+The [direct admission originals](artifacts/evidence/admission-6884/receipt.md)
+at planning4e0d6054 complete the previously missing point-of-use population,
+subject to fresh final applicability. No production/test/workflow or repository
+source/index change, extra gate replay or CC correction pass occurred. S03-02
+is now locally evidenced; all nine rows still await final disposition with
+actual Linux/assembly rather than doer self-acceptance.

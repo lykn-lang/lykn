@@ -104,3 +104,10 @@ then started the approved normal7edd5141 explicit-refspec push, native session78
 Original push receipt is target/lykn/arc02-s03/ci-push-attempt01.log. No amendment
 or other ref was pushed. Exact run identity/outcome remains pending root receipt;
 2attempts remain unused. This preserves the earlier0/3 pre-push checkpoint.
+
+Root then confirmed push0 and exact remote7edd5141. Attempt1/3 job identity:
+Arc02 Linux witness, run48469837571, head7edd5141a80558d5a910d2f3042f0a11dddd6cc7,
+https://github.com/lykn-lang/lykn/actions/runs/48469837571. Status was in_progress
+in the unchanged canonical step after successful identity/product/tool/frozen-
+assertion prerequisites. Root alone monitors/captures originals; no retry or
+amendment occurred. Final outcome and original job receipts remain pending.
