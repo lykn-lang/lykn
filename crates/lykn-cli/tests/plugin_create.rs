@@ -143,6 +143,15 @@ fn assert_success(output: &Output) -> String {
     stdout.into_owned()
 }
 
+fn report_process(label: &str, output: &Output) {
+    eprintln!(
+        "{label}: status={:?}\nstdout:\n{}\nstderr:\n{}",
+        output.status.code(),
+        String::from_utf8_lossy(&output.stdout),
+        String::from_utf8_lossy(&output.stderr)
+    );
+}
+
 fn paths_under(root: &Path) -> Vec<String> {
     fn visit(root: &Path, current: &Path, paths: &mut Vec<String>) {
         for entry in fs::read_dir(current).expect("read generated tree") {
@@ -755,4 +764,337 @@ fn generator_reports_partial_output_after_destination_acquisition() {
     assert!(destination.join("packages/partial-tool/templates").is_dir());
     assert!(!destination.join("project.json").exists());
     assert!(!destination.join("test").exists());
+}
+
+#[test]
+fn canonical_generator_runs_through_a_public_local_project_registration() {
+    let fixture = Fixture::new();
+    let source = Path::new(env!("CARGO_MANIFEST_DIR")).join("bundled/plugin-create");
+    let provider = fixture.root.join("canonical-provider");
+    let consumer = fixture.root.join("ordinary-consumer");
+    let parent = consumer.join("children");
+    let destination = parent.join("ordinary-child");
+    fs::create_dir_all(&parent).unwrap();
+    copy_tree(&source, &provider);
+
+    let provider_read = format!(
+        "--allow-read={}",
+        provider
+            .join("target/lykn/build/plugin-create/templates")
+            .display()
+    );
+    let child_write = format!("--allow-write={}", destination.display());
+    let registration = serde_json::json!({
+        "version": 1,
+        "commands": [{
+            "name": "scaffold-tool",
+            "summary": "Create one ordinary source project",
+            "provider": {
+                "kind": "lykn-project",
+                "project": "../canonical-provider",
+                "package": "@lykn/plugin-create",
+                "entrypoint": "./cli",
+                "runtimeArgs": ["--no-prompt", provider_read, child_write]
+            }
+        }]
+    });
+    fs::create_dir_all(&consumer).unwrap();
+    fs::write(
+        consumer.join("project.json"),
+        serde_json::to_vec_pretty(&serde_json::json!({
+            "imports": {},
+            "lykn": {"plugins": registration}
+        }))
+        .unwrap(),
+    )
+    .unwrap();
+
+    assert!(!provider.join("target/lykn/build").exists());
+    for args in [&["--help"][..], &["plugin", "list"][..]] {
+        let output = fixture.run(&consumer, args);
+        assert_success(&output);
+        assert!(!provider.join("target/lykn/build").exists());
+        assert!(!destination.exists());
+    }
+
+    let output = fixture.run(
+        &consumer,
+        &[
+            "scaffold-tool",
+            "create",
+            "ordinary-child",
+            "--path",
+            parent.to_str().unwrap(),
+        ],
+    );
+    report_process("ordinary public generator", &output);
+    let stdout = assert_success(&output);
+    assert!(stdout.contains("Created source plugin project"), "{stdout}");
+    assert!(stdout.contains("lykn build"), "{stdout}");
+    assert!(
+        provider
+            .join("target/lykn/build/plugin-create/cli.js")
+            .is_file()
+    );
+    assert!(
+        destination
+            .join("packages/ordinary-child/mod.lykn")
+            .is_file()
+    );
+    assert!(
+        destination
+            .join("packages/ordinary-child/templates/greeting.txt")
+            .is_file()
+    );
+    assert!(destination.join("LICENSE").is_file());
+    assert!(!destination.join("target").exists());
+    assert!(!destination.join(".git").exists());
+    let config: serde_json::Value =
+        serde_json::from_slice(&fs::read(destination.join("project.json")).unwrap()).unwrap();
+    assert_eq!(
+        config["imports"]["@your-scope/ordinary-child"],
+        "./target/lykn/build/ordinary-child/mod.js"
+    );
+}
+
+#[test]
+fn core_created_dist_relocates_and_runs_through_public_package_link() {
+    let fixture = Fixture::new();
+    let parent = fixture.root.join("source-parent");
+    fs::create_dir(&parent).unwrap();
+    let created = fixture.run(
+        &fixture.work,
+        &[
+            "plugin",
+            "create",
+            "test-plugin",
+            "--path",
+            parent.to_str().unwrap(),
+        ],
+    );
+    report_process("core create", &created);
+    assert_success(&created);
+    let source = parent.join("test-plugin");
+
+    for args in [&(["build"][..]), &(["test"][..]), &(["dist"][..])] {
+        let output = fixture.run(&source, args);
+        report_process(&format!("generated child {}", args[0]), &output);
+        assert_success(&output);
+        if args == ["test"] {
+            let receipt = format!(
+                "{}\n{}",
+                String::from_utf8_lossy(&output.stdout),
+                String::from_utf8_lossy(&output.stderr)
+            );
+            for name in [
+                "test-plugin: greeting",
+                "test-plugin: default-name greeting",
+                "test-plugin: Unicode greeting",
+                "test-plugin: empty-name greeting",
+            ] {
+                assert!(receipt.contains(name), "missing {name}: {receipt}");
+            }
+            assert!(receipt.contains("ok | 4 passed | 0 failed"), "{receipt}");
+        }
+    }
+
+    let dist = source.join("target/lykn/dist");
+    let staged = fixture.root.join("relocated-dist");
+    let stage_manifest = dist.join("project.json");
+    assert!(stage_manifest.is_file());
+    let package = dist.join("test-plugin");
+    let descriptor: serde_json::Value =
+        serde_json::from_slice(&fs::read(package.join("lykn-plugin.json")).unwrap()).unwrap();
+    assert_eq!(descriptor["entrypoints"]["./cli"], "./cli.js");
+    assert_eq!(descriptor["assets"][0], "templates/greeting.txt");
+    assert!(package.join("mod.js").is_file());
+    assert!(package.join("cli.js").is_file());
+    assert_eq!(
+        fs::read(package.join("templates/greeting.txt")).unwrap(),
+        b"Hello,\n"
+    );
+    copy_tree(&dist, &staged);
+    let staged_paths = paths_under(&staged);
+    assert!(
+        !staged_paths
+            .iter()
+            .any(|path| path.ends_with(".lykn") || path.ends_with(".lyk"))
+    );
+    for relative in staged_paths.iter().filter(|path| path.ends_with(".js")) {
+        let content = fs::read_to_string(staged.join(relative)).unwrap();
+        assert!(
+            !content.contains(source.to_str().unwrap()),
+            "staged JavaScript retained original source root: {relative}"
+        );
+    }
+    assert!(staged.join("project.json").is_file());
+    fs::remove_dir_all(&parent).unwrap();
+    assert!(!source.exists(), "original source project still exists");
+
+    let consumer = fixture.root.join("staged-consumer");
+    let nested = consumer.join("packages/app/nested");
+    fs::create_dir_all(&nested).unwrap();
+    let example =
+        Path::new(env!("CARGO_MANIFEST_DIR")).join("../../examples/plugins/create-consumer");
+    copy_tree(&example, &consumer);
+    let config_path = consumer.join("project.json");
+    let config_before = fs::read(&config_path).unwrap();
+    let package_lock = consumer.join("lykn.plugins.lock.json");
+    assert!(!package_lock.exists());
+
+    let help = fixture.run(&nested, &["--help"]);
+    assert_success(&help);
+    let list = fixture.run(&nested, &["plugin", "list"]);
+    assert_success(&list);
+    assert!(!staged.join("target/lykn/build").exists());
+    assert!(!consumer.join("lykn.plugins.local.json").exists());
+
+    let staged_read =
+        "--runtime-arg=--allow-read=../relocated-dist/target/lykn/build/test-plugin/templates";
+    let env_grant = "--runtime-arg=--allow-env=LYKN,LYKN_PLUGIN_CONTEXT";
+    let link = fixture.run(
+        &nested,
+        &[
+            "plugin",
+            "link",
+            "test-plugin",
+            staged.to_str().unwrap(),
+            staged_read,
+            env_grant,
+        ],
+    );
+    report_process("public staged link", &link);
+    assert_success(&link);
+    assert!(consumer.join("lykn.plugins.local.json").is_file());
+    assert!(!package_lock.exists(), "link fabricated a package lock");
+    assert!(
+        !staged.join("target/lykn/build").exists(),
+        "link built provider code"
+    );
+    for args in [&["--help"][..], &["plugin", "list"][..]] {
+        assert_success(&fixture.run(&nested, args));
+        assert!(!staged.join("target/lykn/build").exists());
+    }
+
+    let greet = fixture.run(&nested, &["test-plugin", "test-command", "Ada"]);
+    report_process("staged greeting", &greet);
+    let stdout = assert_success(&greet);
+    assert!(stdout.contains("test-plugin: Hello, Ada!"), "{stdout}");
+    let default = fixture.run(&nested, &["test-plugin", "test-command"]);
+    report_process("staged default greeting", &default);
+    assert!(assert_success(&default).contains("test-plugin: Hello, World!"));
+    let empty = fixture.run(&nested, &["test-plugin", "test-command", ""]);
+    report_process("staged empty-name greeting", &empty);
+    assert!(assert_success(&empty).contains("test-plugin: Hello, !"));
+    let unicode = fixture.run(&nested, &["test-plugin", "test-command", "雪"]);
+    report_process("staged Unicode greeting", &unicode);
+    assert!(assert_success(&unicode).contains("test-plugin: Hello, 雪!"));
+
+    let inspect = fixture.run(
+        &nested,
+        &[
+            "test-plugin",
+            "inspect",
+            "",
+            "two words",
+            "λ",
+            "--frozen=false",
+        ],
+    );
+    report_process("staged inspect context", &inspect);
+    let inspect_stdout = assert_success(&inspect);
+    let inspection: serde_json::Value = serde_json::from_str(inspect_stdout.trim()).unwrap();
+    assert_eq!(
+        inspection["args"],
+        serde_json::json!(["inspect", "", "two words", "λ", "--frozen=false"])
+    );
+    assert_eq!(inspection["packageName"], "@your-scope/test-plugin");
+    assert_eq!(
+        inspection["context"],
+        serde_json::json!({
+            "version": 1,
+            "command": "test-plugin",
+            "projectRoot": consumer.canonicalize().unwrap().display().to_string(),
+            "invocationCwd": nested.canonicalize().unwrap().display().to_string(),
+            "lyknExecutable": fs::canonicalize(&fixture.lykn).unwrap().display().to_string()
+        })
+    );
+    assert_success(&fixture.run(&nested, &["test-plugin", "--help"]));
+    let unknown = fixture.run(&nested, &["test-plugin", "unknown-command"]);
+    Fixture::assert_failed(&unknown, 2, "unknown command unknown-command");
+
+    let env_only = fixture.run(
+        &nested,
+        &[
+            "plugin",
+            "link",
+            "test-plugin",
+            staged.to_str().unwrap(),
+            env_grant,
+        ],
+    );
+    assert_success(&env_only);
+    let denied = fixture.run(&nested, &["test-plugin", "test-command", "Ada"]);
+    report_process("staged omitted-read denial", &denied);
+    Fixture::assert_failed(&denied, 1, "Requires read access");
+    assert!(!String::from_utf8_lossy(&denied.stdout).contains("test-plugin: Hello"));
+
+    let restore = fixture.run(
+        &nested,
+        &[
+            "plugin",
+            "link",
+            "test-plugin",
+            staged.to_str().unwrap(),
+            staged_read,
+            env_grant,
+        ],
+    );
+    assert_success(&restore);
+    let asset = staged.join("test-plugin/templates/greeting.txt");
+    let built_asset = staged.join("target/lykn/build/test-plugin/templates/greeting.txt");
+    let asset_bytes = fs::read(&asset).unwrap();
+    fs::remove_file(&asset).unwrap();
+    if built_asset.exists() {
+        fs::remove_file(&built_asset).unwrap();
+    }
+    let missing = fixture.run(&nested, &["test-plugin", "test-command", "Ada"]);
+    report_process("staged missing-asset denial", &missing);
+    let missing_stderr = String::from_utf8_lossy(&missing.stderr);
+    assert_eq!(missing.status.code(), Some(2), "{missing_stderr}");
+    assert!(
+        missing_stderr.contains("missing plugin asset"),
+        "{missing_stderr}"
+    );
+    assert!(
+        missing_stderr.contains(&asset.display().to_string()),
+        "{missing_stderr}"
+    );
+    assert!(!String::from_utf8_lossy(&missing.stdout).contains("test-plugin: Hello"));
+    fs::write(&asset, asset_bytes).unwrap();
+    let recovered = fixture.run(&nested, &["test-plugin", "test-command", "Ada"]);
+    report_process("staged asset recovery", &recovered);
+    assert!(assert_success(&recovered).contains("test-plugin: Hello, Ada!"));
+
+    let config_after = fs::read(&config_path).unwrap();
+    let unlink = fixture.run(&nested, &["plugin", "unlink", "test-plugin"]);
+    report_process("staged unlink", &unlink);
+    assert_success(&unlink);
+    let local_state: serde_json::Value =
+        serde_json::from_slice(&fs::read(consumer.join("lykn.plugins.local.json")).unwrap())
+            .unwrap();
+    assert_eq!(
+        local_state,
+        serde_json::json!({"version": 1, "commands": {}})
+    );
+    assert_eq!(fs::read(&config_path).unwrap(), config_before);
+    assert_eq!(config_after, config_before);
+    assert!(!package_lock.exists());
+    for args in [&["--help"][..], &["plugin", "list"][..]] {
+        assert_success(&fixture.run(&nested, args));
+    }
+    let unavailable = fixture.run(&nested, &["test-plugin", "test-command", "Ada"]);
+    report_process("unprepared public command", &unavailable);
+    Fixture::assert_failed(&unavailable, 2, "package command is not prepared");
+    assert!(!String::from_utf8_lossy(&unavailable.stdout).contains("test-plugin: Hello"));
 }

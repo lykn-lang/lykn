@@ -1,0 +1,63 @@
+# Staged generated plugin consumer
+
+This directory is a separate consumer project for the source-only plugin
+created by the canonical [`lykn plugin create` provider](../../../crates/lykn-cli/bundled/plugin-create/README.md).
+The package name and JSR pin in `project.json` are placeholders. This example
+does not claim ownership of that namespace or publish the package.
+
+## Generate, build, test and stage one child
+
+Copy this consumer directory to a disposable workspace with room for a sibling
+provider and a staged package. From the copied consumer root, create exactly
+one child with the installed Lykn CLI:
+
+```text
+lykn plugin create test-plugin --path ..
+cd ../test-plugin
+lykn build
+lykn test
+lykn dist
+cp -R target/lykn/dist ../create-consumer/staged-plugin
+cd ../create-consumer
+```
+
+`lykn test` resolves the starter's real `@lykn/testing` graph and writes the
+provider-owned `deno.lock`. Review and keep that actual lock with the generated
+source. The normal `lykn dist` output is a workspace; preserve its root
+`project.json` and package directory when moving it. It contains compiled
+`.js`, the descriptor and declared greeting asset, not the original Lykn
+sources. This relative, dependency-free child is the relocation case shown
+here; it does not establish that every workspace is relocatable.
+
+Remove the original generated source project before linking, then select the
+staged workspace through the ordinary public command:
+
+```text
+rm -r ../test-plugin
+lykn plugin link test-plugin ./staged-plugin \
+  --runtime-arg=--allow-read=./staged-plugin/target/lykn/build/test-plugin/templates \
+  --runtime-arg=--allow-env=LYKN,LYKN_PLUGIN_CONTEXT
+lykn test-plugin test-command Ada
+lykn test-plugin inspect "" "two words" λ --frozen=false
+lykn plugin unlink test-plugin
+```
+
+The explicit read scope names only the staged provider's rebuilt greeting
+asset directory under `target/lykn/build/test-plugin/templates`. The
+repeatable `--runtime-arg` values replace the committed package registration's
+runtime grants for the local selection. Relative grant paths are rooted at the
+consumer project, even when the command is invoked from a nested directory.
+Link records ignored local state; it
+does not prepare, build or execute the provider. Invocation uses the staged
+provider's own config and rebuilds there. The consumer's public package pin and
+package lock remain unchanged. No generated `lykn.plugins.lock.json` is
+included: run normal `lykn plugin prepare` only when the public JSR package is
+actually available to this consumer.
+
+The selected source root must remain absent for this staged run. The local
+selection therefore fails with a command-specific not-prepared diagnostic
+after `unlink`; it does not fall back to the placeholder registry package.
+Help and `lykn plugin list` only read registration metadata. For the ordinary
+noncore `lykn-project` route that invokes the generator with consumer-owned
+template-read and exact-child-write scopes, see the canonical provider README
+linked above.

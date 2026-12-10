@@ -1,5 +1,16 @@
 # Lykn plugin examples
 
+## Create and consume the bundled reference
+
+[`create-consumer/`](create-consumer/README.md) is a separate consumer
+configuration for a generated `test-plugin`. It shows the public package
+registration and the local staged override after the generated project has
+been built, tested and staged, the complete `target/lykn/dist` workspace has
+been moved, and the original source project has been removed. Its package
+identity and JSR pin are placeholders: the local staged route needs no
+publication, and unlinking intentionally returns to an unprepared public pin.
+The README points to the one canonical generator inside the Lykn CLI crate.
+
 ## Publishable package provider
 
 [`package-provider/`](package-provider/README.md) is a standalone author

@@ -21,8 +21,8 @@ lykn dist
 `test-command` reads the declared greeting asset and prints
 `__PLUGIN_NAME__: Hello, Ada!`; without a name it greets `World`. The
 asset read is scoped to the built package's `templates` directory. `inspect`
-reads `LYKN` and `LYKN_PLUGIN_CONTEXT` only when you grant those environment
-names. `help` needs neither grant. The library itself has no file, environment,
+reads `LYKN_PLUGIN_CONTEXT` only when you grant that environment name. `help`
+needs neither grant. The library itself has no file, environment,
 or terminal side effects. The starter test fetches its pinned `@lykn/testing`
 dependency when `lykn test` runs; project creation itself does not fetch
 dependencies.

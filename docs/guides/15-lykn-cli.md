@@ -56,8 +56,8 @@ testable (`./bin/lykn test`). Git is initialized automatically.
 
 ### `lykn plugin create` — Create a source-only plugin project
 
-`lykn plugin create NAME [--path DIR]` creates the bundled executable-plugin
-reference in an existing parent directory. The name must start with a
+`lykn plugin create NAME [--path DIR]` creates the bundled source-only greeting
+provider in an existing parent directory. The name must start with a
 lowercase letter and contain only lowercase letters, digits, and hyphens.
 `--path` names the parent directory; without it, the current working directory
 is used. The destination must not already exist.
