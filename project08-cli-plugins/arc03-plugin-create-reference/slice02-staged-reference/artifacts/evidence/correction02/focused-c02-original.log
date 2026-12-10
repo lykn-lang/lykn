@@ -1,0 +1,81 @@
+   Compiling lykn-cli v0.6.0 (/Users/oubiwann/lab/lykn/lang/.worktrees/0.6.x/crates/lykn-cli)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 3.28s
+     Running tests/plugin_create.rs (target/debug/deps/plugin_create-d3f873a750f80ca8)
+
+running 8 tests
+DENO_DIR before cold create: []
+core create: status=Some(0)
+stdout:
+Created source plugin project: /private/var/folders/dt/kc8ndn6d3kx8c1jnxr05drsh0000gn/T/plugin-create KLsef9/source-parent/test-plugin
+Next steps (from the project directory):
+  lykn build
+  lykn test
+  lykn dist
+See README.md for more usage and publishing guidance.
+
+stderr:
+
+generated child build: status=Some(0)
+stdout:
+
+stderr:
+@your-scope/test-plugin built in target/lykn/build/test-plugin/
+
+test create_rejects_invalid_names_and_preserves_unowned_destinations ... ok
+DENO_DIR immediately after cold create: ["dep_analysis_cache_v2", "dep_analysis_cache_v2-shm", "dep_analysis_cache_v2-wal", "node_analysis_cache_v2", "node_analysis_cache_v2-shm", "node_analysis_cache_v2-wal", "npm", "v8_code_cache_v2", "v8_code_cache_v2-shm", "v8_code_cache_v2-wal"]
+test relative_path_uses_original_nested_invocation_directory ... ok
+generated child test: status=Some(1)
+stdout:
+
+stderr:
+Download https://jsr.io/@lykn/lang/meta.json
+error: JSR package manifest for '@lykn/lang' failed to load. Import 'https://jsr.io/@lykn/lang/meta.json' failed.
+error compiling test/mod_test.lykn
+
+
+thread 'core_created_dist_relocates_and_runs_through_public_package_link' (154363128) panicked at crates/lykn-cli/tests/plugin_create.rs:138:5:
+status=Some(1)
+stdout=
+stderr=Download https://jsr.io/@lykn/lang/meta.json
+error: JSR package manifest for '@lykn/lang' failed to load. Import 'https://jsr.io/@lykn/lang/meta.json' failed.
+error compiling test/mod_test.lykn
+
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+preserved plugin-create evidence: /var/folders/dt/kc8ndn6d3kx8c1jnxr05drsh0000gn/T/plugin-create KLsef9
+test core_created_dist_relocates_and_runs_through_public_package_link ... FAILED
+
+thread 'create_is_cold_source_only_and_runs_the_generated_project' (154363129) panicked at crates/lykn-cli/tests/plugin_create.rs:138:5:
+status=Some(1)
+stdout=
+stderr=Download https://jsr.io/@lykn/lang/meta.json
+error: JSR package manifest for '@lykn/lang' failed to load. Import 'https://jsr.io/@lykn/lang/meta.json' failed.
+error compiling test/mod_test.lykn
+
+preserved plugin-create evidence: /var/folders/dt/kc8ndn6d3kx8c1jnxr05drsh0000gn/T/plugin-create tSqDsr
+test create_is_cold_source_only_and_runs_the_generated_project ... FAILED
+ordinary public generator: status=Some(0)
+stdout:
+Created source plugin project: /private/var/folders/dt/kc8ndn6d3kx8c1jnxr05drsh0000gn/T/plugin-create A22dFI/ordinary-consumer/children/ordinary-child
+Next steps (from the project directory):
+  lykn build
+  lykn test
+  lykn dist
+See README.md for more usage and publishing guidance.
+
+stderr:
+@lykn/plugin-create built in target/lykn/build/plugin-create/
+
+test canonical_generator_runs_through_a_public_local_project_registration ... ok
+test missing_built_template_fails_before_acquiring_destination ... ok
+test generator_reports_partial_output_after_destination_acquisition ... ok
+test generator_and_public_name_predicate_reject_invalid_names ... ok
+
+failures:
+
+failures:
+    core_created_dist_relocates_and_runs_through_public_package_link
+    create_is_cold_source_only_and_runs_the_generated_project
+
+test result: FAILED. 6 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.24s
+
+error: test failed, to rerun pass `-p lykn-cli --test plugin_create`
