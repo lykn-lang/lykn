@@ -858,6 +858,60 @@ fn canonical_generator_runs_through_a_public_local_project_registration() {
 }
 
 #[test]
+fn missing_built_template_fails_before_acquiring_destination() {
+    let fixture = Fixture::new();
+    let bundle = fixture.build_generator();
+    let missing_template = bundle.join("templates/README.md");
+    fs::remove_file(&missing_template).expect("remove one required built template");
+
+    let parent = fixture.root.join("missing-template-parent");
+    fs::create_dir(&parent).unwrap();
+    let sibling = parent.join("sibling.txt");
+    fs::write(&sibling, "keep this sibling\n").unwrap();
+    let destination = parent.join("missing-template-tool");
+
+    let output = Command::new("deno")
+        .args([
+            "run",
+            "--no-config",
+            "--no-lock",
+            "--no-prompt",
+            &format!("--allow-read={}", bundle.display()),
+            &format!("--allow-write={}", destination.display()),
+        ])
+        .arg(bundle.join("cli.js"))
+        .args(["create", "missing-template-tool", "--path"])
+        .arg(&parent)
+        .current_dir(&fixture.root)
+        .env("DENO_DIR", &fixture.cache)
+        .stdin(Stdio::null())
+        .output()
+        .expect("run ordinary built provider with a missing required template");
+    let stdout = String::from_utf8_lossy(&output.stdout);
+    let stderr = String::from_utf8_lossy(&output.stderr);
+    assert_eq!(
+        output.status.code(),
+        Some(1),
+        "stdout={stdout}\nstderr={stderr}"
+    );
+    assert!(
+        stderr.contains(&missing_template.display().to_string()),
+        "missing-template diagnostic did not name the required file: {stderr}"
+    );
+    assert!(stdout.is_empty(), "unexpected success output: {stdout}");
+    assert!(
+        !destination.exists(),
+        "destination was acquired before reads completed"
+    );
+    assert_eq!(fs::read(&sibling).unwrap(), b"keep this sibling\n");
+    let entries = fs::read_dir(&parent)
+        .unwrap()
+        .map(|entry| entry.unwrap().file_name())
+        .collect::<Vec<_>>();
+    assert_eq!(entries, [sibling.file_name().unwrap()]);
+}
+
+#[test]
 fn core_created_dist_relocates_and_runs_through_public_package_link() {
     let fixture = Fixture::new();
     let parent = fixture.root.join("source-parent");

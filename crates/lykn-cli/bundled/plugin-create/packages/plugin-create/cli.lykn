@@ -44,15 +44,28 @@
     :void
     :body
     (block
-      (bind project-template (await (_read-template "project.json")))
-      (bind package-template (await (_read-template "package-deno.json")))
-      (bind module-template (await (_read-template "package-mod.lykn.tmpl")))
-      (bind cli-template (await (_read-template "package-cli.lykn.tmpl")))
-      (bind test-template (await (_read-template "mod_test.lykn.tmpl")))
-      (bind readme-template (await (_read-template "README.md")))
-      (bind license-template (await (_read-template "LICENSE")))
-      (bind gitignore-template (await (_read-template "gitignore")))
-      (bind greeting-template (await (_read-template "greeting.txt")))
+      (bind
+        (array
+          project-template
+          package-template
+          module-template
+          cli-template
+          test-template
+          readme-template
+          license-template
+          gitignore-template
+          greeting-template)
+        (await
+          (Promise:all #a(
+            (_read-template "project.json")
+            (_read-template "package-deno.json")
+            (_read-template "package-mod.lykn.tmpl")
+            (_read-template "package-cli.lykn.tmpl")
+            (_read-template "mod_test.lykn.tmpl")
+            (_read-template "README.md")
+            (_read-template "LICENSE")
+            (_read-template "gitignore")
+            (_read-template "greeting.txt")))))
       (bind project-text (render-template name project-template))
       (bind package-text (render-template name package-template))
       (bind module-text (render-template name module-template))
