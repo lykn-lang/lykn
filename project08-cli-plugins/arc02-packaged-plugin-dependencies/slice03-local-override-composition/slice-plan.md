@@ -251,3 +251,12 @@ Assignment history: initial cc-prompt.md, issued on this open-set commit after
 accepted S02; active on direct dispatch. No correction issued yet. The required
 registry/Linux/final composition gates remain explicit, with original source
 and published artifact provenance preserved.
+
+Postissue bounded applicability check: the existing approved fresh
+gpt-6.1-sol/high context read all three open-set files/shared S03 section at
+09407416 and relevant fixed e170 source (no WIP). It found no concrete
+contradiction, omitted required positive or impossible oracle in its named
+scope, including workspace admission, unlink semantics, strict duplicate keys,
+Git/non-Git, acquired ownership/commit phases and source strict-flag contrary
+checks. No edits/builds/tests/network/acquisition. This is packet support after
+issue, not implementation/registry/Linux/final arc acceptance.
