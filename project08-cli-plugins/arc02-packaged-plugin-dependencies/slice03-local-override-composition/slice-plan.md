@@ -1,7 +1,8 @@
 # S03 — reversible local override and composition
 
-Current assignment: cc-prompt-iteration01.md, correction1/5 on rejected candidate
-dc0ef74f after independent source review and reproduced controls. The original
+Current assignment: cc-prompt-iteration02.md, correction2/5 on15cf1829 after
+C01's green doer gate and independent source/evidence review. Initial/C01
+issued bytes and both candidate histories are preserved. The original
 initial prompt is preserved. Exact accepted slice input is
 e170a7915f106f01199bc7a5db76bbaba9354b0d on codex/cli-plugins-packages in
 the existing .worktrees/0.6.x task checkout. S02 closes9/9 at planning2bfd5f89;
@@ -253,7 +254,10 @@ accepted S02; candidate dc0ef74f passed its doer gate but is not accepted.
 Correction01 groups strict JSON shape/null, effective-ignore and unlink recovery
 defects, discriminating cached-only/safety evidence and promised guidance.
 See cdc-verification.md for reproduced failures and preserved original receipts.
-Correction count1/5; source ownership transfers to CC on direct dispatch. The required
+Correction02 adds the remaining inherited cached-only contrary, successful
+distinct native source-edit positive and detected-Git wording qualification.
+No production implementation repair is requested. Correction count2/5; source
+ownership transfers to CC on direct dispatch. The required
 registry/Linux/final composition gates remain explicit, with original source
 and published artifact provenance preserved.
 

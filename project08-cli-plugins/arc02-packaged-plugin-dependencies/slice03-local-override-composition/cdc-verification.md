@@ -72,3 +72,60 @@ literal rejection-handler wording versus terminal-await examples remains the
 owned D-2612-ASYNCGUIDE tension, not a literal exception invented here. No source
 change merely to swallow the intended failure is requested; actual CC late
 read/audit receipts remain to be reviewed with the corrected candidate.
+
+## C01 disposition —15cf1829, not accepted
+
+CDC read the complete dc0→15cf1829 five-path diff and affected full production
+context. Map-only wrapper/record/commands deserialization preserves textual
+duplicate/unknown-field refusal and distinguishes absent/empty/null runtime
+arrays. Detected Git selection checks effective ignore; unlink no longer reads
+the ignore file. Private injected Git/state-writer seams share the production
+link path, and the postrename test maps its COMMITTED error through the real
+status2 handler before building/running the newly selected real Lykn provider.
+The old low-level bytes-only test is retained separately. No production runtime
+defect was identified in this review.
+
+CC returned source/index clean at15cf1829fe1798d846cbc81efa4b830dab61b215.
+Its original correction01-make-check.log completed0. CDC inspected that primary
+log: library104, binary233, M6 macro14, local override15, permissions16 and
+language library1217 all pass,0failed/ignored/filtered; JS1578 with67steps and
+docs482 pass. Docs15 nonselected blocks/nine empty files remain distinct.
+The selected DD53 wrapper reports pass; external body availability is a separate
+per-run fact, not a full Mycelium claim. No warning lines were found. Citation
+check reports64documents/601historical citations. These are inspected doer
+receipts, not CDC re-execution; no duplicate gate was run on this candidate.
+
+Original source target/lykn/arc02-s03 log hashes:
+
+| File | SHA256 |
+| --- | --- |
+| correction01-make-check.log | 3ef0e713037eb7c761da51522a1f1389dcdebc8d11e49e7b85e4d4f1784243d4 |
+| correction01-cited-paths.log | f71553b06b76c5c93b106814f3712999f963c55c6b38f2d651ed16ae2ff02ca1 |
+| correction01-local-override.log | ea410e338ab41c982b0ab082aba0392e1f6885433b26b56c521dc2c0064f1586 |
+| correction01-focused-local-final.log | 6cd7ede49b2cf4ccabe80a897757fe99102af2f7b9a5e9c68e85e6dbf1336f32 |
+
+Focused actual-binary target15/15,0filtered and private unit8/8,225filtered are
+doer-attested and included in the complete canonical populations above. The
+private unavailable-runner test covers simulated invocation error; the named
+nonzero test actually supplies a false worktree reply. The actual-binary invalid
+GIT_DIR context control supplies real failed Git verification and asserts no
+sentinel value disclosure. Do not relabel that private reply as an actual
+nonzero subprocess exit.
+
+The existing approved fresh reviewer read the committed correction diff and
+affected source/tests. Remaining required evidence gaps: cold cached-only uses
+explicit replacement rather than committed-policy inheritance, and the native
+build-failure test has no successful distinct edit before breaking/restoring
+the same marker. Thus earlier Linux readiness's native-edit premise was not yet
+satisfied by15cf. Root/CDC also identified the precise guide15 non-Git unlink
+qualification and consumer README's Git-only relaxed rule placement.
+Correction02 groups these three-path test/doc changes, count2/5;
+the final exact candidate still requires independent CDC canonical/public
+composition and actual Linux/fresh final verdict. All rows remain open.
+
+Fresh C01 final verdict: the identified production defects and substantive
+private proof gaps are repaired, with no additional production regression found.
+Its complete five-path/read-context review found only the inherited-policy
+contrary, positive-edit population limit and Git-context prose precisions above.
+It performed no edits/builds/tests/network/acquisition; Linux/final composition
+acceptance remains open.
