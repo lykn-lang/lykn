@@ -1,6 +1,6 @@
 # Arc03 — bundled plugin creator and public reference
 
-Status: active S01, v1.1; authored2026-12-09 Chicago, issued December10. Parent: [project plan](../project-plan.md).
+Status: active S01, v1.2; authored2026-12-09 Chicago, issued December10. Parent: [project plan](../project-plan.md).
 Authority: Operator's local-release-integration/Arc03 instruction in the parent
 current entry; continuing Autonomous Mode through this entire arc only.
 
@@ -75,6 +75,21 @@ consumer/reference integration. There is no validation-only third slice.
    Deno2's permission-list escape documented in the
    [owning release notes](https://deno.com/blog/v2.0-release-candidate#escape-commas-in-file-names).
    Native argv separation alone does not escape Deno's permission-list grammar.
+   **Selected-runtime limit, added after real failure:** installed Deno2.9.6
+   rejects the documented doubled-comma flag before executing the program;
+   plain-path control succeeds. [Upstream37114](https://github.com/denoland/deno/issues/37114)
+   independently reports the same regression on2.9.8 (2.9.4 worked). The
+   originally added comma-positive oracle is explicitly superseded by this
+   bounded unsupported-runtime case, not recorded as a passing create. Keep
+   correct escaping, --no-config and exact grants. Any comma-containing granted
+   resource or destination path can meet this parser limit. Space/Unicode
+   positives remain required. No raw-comma flags, permission broadening, runtime
+   replacement or -P2.5+ workaround: owning deno-compat.yml states2.3.1 floor.
+   Actual Arc03 execution still claims only its observed runtime population.
+   Re-entry is an upstream-fixed compatible runtime plus the same isolated
+   startup/create/absence controls; [D-2612-DCOM](../../backlog/discoveries.md#d-2612-dcom--deno-scoped-permission-comma-regression)
+   owns the watch item. This disposition changes an author-added edge oracle,
+   not an Operator-required capability or the full gate; root explicitly agrees.
 5. Lykn owns name validation, fixed-file template rendering and filesystem
    generation. Use a fixed manifest of relative template paths, literal
    `__PLUGIN_NAME__` replacement, not a general template language. Prepare and
@@ -195,6 +210,12 @@ unrelated staging/npm/book/Bitwig work. Slice/arc closing reports, verification,
 retrospectives and parent bubble-up are mandatory before full closure.
 
 ## Version history
+
+- v1.2 —2026-12-10 Chicago: S01 actual Deno2.9.6 startup failure and isolated
+  plain-path control expose upstream37114. Explicitly supersede added comma-
+  positive promise with documented runtime limit/re-entry; preserve correct
+  escaping/exact scopes/--no-config and mandatory space/Unicode success. No
+  minimum-version increase, full-gate relaxation or implicit passing claim.
 
 - v1.1 —2026-12-10 Chicago: S01 source inspection exposed the author's
   overbroad all-host2 wording; preserve established input/config2 vs

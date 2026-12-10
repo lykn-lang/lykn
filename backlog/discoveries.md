@@ -1696,3 +1696,33 @@ compatibility evidence, not a claim that this semantic risk is repaired.
   failure propagation from lost/dangling promises, preserving examples and
   rejection obligations. No source repair, new slice or investigation starts
   from this routing; no universal exception is adopted.
+
+## D-2612-DCOM — Deno scoped-permission comma regression
+
+- **What:** Deno's documented doubled-comma path escaping can fail during
+  argument parsing before program entry. This prevents exact scoped grants for
+  comma-containing resource or destination paths; unescaped commas can split
+  into unintended grants and are not a safe substitute.
+- **Where:** Project08 Arc03 S01 native bundled-create adapter and selected
+  installed Deno2.9.6. The owning unchanged deno-compat.yml declares2.3.1 floor;
+  permission-set config needs2.5+ and is not introduced as an incidental workaround.
+- **How found:** CC's first real comma-path create and isolated native same-
+  program permission-flag controls; CDC/root inspect source/primary docs.
+  First focused population0passed/2failed remains retained, alongside later
+  plain/space/Unicode outcomes. Exact local version/argv and original tool-only
+  versus raw-log provenance belong in the owning slice's execution evidence.
+- **Kind:** dependency/runtime limitation; **Status:** watched, no repair opened.
+- **Evidence:** [current scoped disposition](../project08-cli-plugins/arc03-plugin-create-reference/arc-plan.md#binding-creation-contract)
+  and [S01 history](../project08-cli-plugins/arc03-plugin-create-reference/slice01-bundled-create/slice-plan.md#assignment-history).
+  [Primary upstream37114](https://github.com/denoland/deno/issues/37114) reports
+  the same startup error on2.9.8/Ubuntu, with2.9.4 working. This is separate from
+  our installed2.9.6 observation; no merged-fix or complete version-range claim.
+- **Owner/re-entry:** Lykn CLI/runtime maintainer, watched through Project08
+  Arc03 closure. Once an upstream-fixed compatible runtime is actually selected,
+  rerun the same bounded exact-flag/startup/create/no-destination-write controls
+  and update the documented limit only on actual results. Preserve correct
+  escaping, --no-config and exact grants meanwhile. No runtime install/change,
+  wider grants, generic plugin repair, new maintenance slice or external action
+  is authorized by this record. This corrects an author-added positive edge
+  promise explicitly; it does not waive the unchanged full gate or required
+  space/Unicode creation.

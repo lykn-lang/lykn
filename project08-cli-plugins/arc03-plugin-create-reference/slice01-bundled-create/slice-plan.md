@@ -54,8 +54,12 @@ generated shape** completely. Preserve existing new/run/plugin behavior.
    module. The ordinary reference requires its caller's explicit read/write
    grants; core facade grants exactly its documented create operation.
    Double literal commas in derived permission paths per Deno2's permission-
-   list syntax; add comma-parent positive coverage. Shell-safe argv alone is
-   insufficient for this inner grammar.
+   list syntax. Original wording also required comma-parent positive coverage;
+   that author-added subcase is now explicitly superseded by the actual2.9.6
+   upstream-regression limit in arc v1.2/D-2612-DCOM. Retain original failed
+   case, exact version/argv/startup/absence observations and plain/space/Unicode
+   controls; do not label comma success. Shell-safe argv alone is insufficient
+   for this inner grammar. No raw-comma or wider-grant workaround.
 5. Generator reads/renders all fixed templates into memory and validates
    destinations before mkdir destination (nonrecursive). Then fixed subdirs
    and createNew files, sequential awaited operations, terminal try/catch.
@@ -202,3 +206,14 @@ already follows that split; no product correction pass or counter reset.
 Final review must distinguish generated CLI unknown-command2 from generator
 operational1 and actual forwarded child statuses, rather than silently accepting
 an all2 claim.
+
+Comma-oracle disposition2026-12-10: actual installed2.9.6 rejects documented
+double-comma flags before program entry, independently of the generator;
+plain-path same-program control succeeds. Upstream37114 reports2.9.8 failing
+and2.9.4 working; do not substitute those versions for the actual local receipt.
+Root agreed to preserve --no-config/exact scopes and the owning2.3.1 floor,
+not introduce -P2.5+ or global runtime changes to obtain green. The initial
+prompt's added comma-positive promise remains preserved; current contract
+explicitly bounds it as unsupported on this observed runtime, with owned
+upstream-fix re-entry. Space/Unicode and all other behavior/gates remain required.
+First focused0passed/2failed is retained, not relabelled as accepted evidence.
