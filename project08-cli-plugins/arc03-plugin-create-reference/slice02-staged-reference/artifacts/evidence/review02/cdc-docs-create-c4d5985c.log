@@ -1,0 +1,7 @@
+@lykn/plugin-create built in target/lykn/build/plugin-create/
+Created source plugin project: ./children/ordinary-child
+Next steps (from the project directory):
+  lykn build
+  lykn test
+  lykn dist
+See README.md for more usage and publishing guidance.

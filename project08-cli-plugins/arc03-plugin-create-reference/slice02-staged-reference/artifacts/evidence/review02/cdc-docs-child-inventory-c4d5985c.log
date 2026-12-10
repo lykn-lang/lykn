@@ -1,0 +1,9 @@
+children/ordinary-child/packages/ordinary-child/cli.lykn
+children/ordinary-child/packages/ordinary-child/templates/greeting.txt
+children/ordinary-child/packages/ordinary-child/mod.lykn
+children/ordinary-child/packages/ordinary-child/deno.json
+children/ordinary-child/.gitignore
+children/ordinary-child/README.md
+children/ordinary-child/project.json
+children/ordinary-child/test/mod_test.lykn
+children/ordinary-child/LICENSE

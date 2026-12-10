@@ -1,9 +1,10 @@
 # Arc03 S02 — staged public reference
 
-Status: correction01 issued2026-12-10 Chicago; first candidatefc0 not accepted.
+Status: local productc4d5985c accepted7/9 after correction01/5,2026-12-10 Chicago.
+S02-07/09 held for actual Linux/fresh final composition/closure. First candidatefc0 not accepted.
 Initial assignment began from independently accepted S01
 edc54b6d141a5989a4a95a3fe8226579a1e7224c (close planningf15380b6).
-Current assignment [cc-prompt-iteration01.md](cc-prompt-iteration01.md),
+Latest completed implementation assignment [cc-prompt-iteration01.md](cc-prompt-iteration01.md),
 predecessor immutable [cc-prompt.md](cc-prompt.md), count1/5.
 Same whole-Arc03 Autonomous authority and
 requested models in [arc plan](../arc-plan.md). No new external action.
@@ -136,8 +137,11 @@ but did not accept missing public guidance/state-oracle details. Four preceding
 fixture/oracle self-check failures retain initial timing and original filenames;
 none was a formal CDC correction.
 
-Current correction01/5 repairs public ordinary registration/discoverability,
+Completed correction01/5 repairs public ordinary registration/discoverability,
 original-versus-selected-stage/unlink/development wording, and canonical linked
 state plus stale-built-asset controls. Source baselinefc0; exact allowed paths
-and gates in the issued iteration packet. All nine rows remain open. No native
+and gates in the issued iteration packet. Returned cleanc4; CDC independently
+reproduced focused7, full Mac gate0 and literal README configuration. Seven rows
+done,07/09open. CDC owns source/planning for local Linux workflow preparation.
+No native
 product defect or architecture change is asserted; no remote authority follows.

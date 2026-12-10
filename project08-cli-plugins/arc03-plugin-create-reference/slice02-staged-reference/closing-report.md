@@ -1,5 +1,13 @@
 # Arc03 S02 — CC candidate return
 
+**CDC current disposition2026-12-10 Chicago:** local product accepted at
+c4d5985c7693b64ee51d9f5bfd890aa43147dab6,7/9rows done; S02-07/09 remain open
+for actual Linux/final fresh composition/closure. Independent focused7/package16/
+canonical gate0 and literal public README recipe are in [CDC Review02](cdc-verification.md).
+Actual Rust result-record count is49, not the50 in the original CC return below;
+1890passed remains correct. This is not a completed slice. Original CC attestation
+below is historical, not current acceptance.
+
 **Status: proposed-done by CC; all nine rows remain open pending CDC review and
 the held final Linux/composition conditions.** This is a local candidate return,
 not slice acceptance or Arc03 closure.

@@ -1,5 +1,9 @@
 # Arc03 S02 CDC verification
 
+Current2026-12-10 Chicago: **local product accepted at c4d5985c,7/9rows done**;
+S02-07/09 remain open for actual Linux/final fresh composition/closure. Not slice
+or arc closure. Formal correction count1/5. Review01 remains historical below.
+
 ## Review01 — fc0c0f05,2026-12-10 Chicago — not accepted
 
 CDC `/root/cdc_arc01`, requested OpenAI gpt-6.1-sol/high, independently reviewed
@@ -50,3 +54,55 @@ fixture/oracle failures were initial self-checks: wrong subcommand, grant path,
 admission-status assumption and unlink-file-deletion assumption. Preserve the
 initial misleading filename focused-plugin-create-correction01.log with that
 chronology; do not reset counts/rewrite logs. Linux/fresh composition remain held.
+
+## Review02 — c4d5985c — local acceptance, platform held
+
+Same independent CDC/model and implementer. Reviewed all four correction paths
+at c4d5985c7693b64ee51d9f5bfd890aa43147dab6, then independently reproduced
+focused7/7 and unchanged canonical gate0. Source remained clean; release/Arc02
+at6884 and Arc01dacb preserved. CC returned source/index then serial planning
+lease at6e2d7af7; CDC owns both for local CI preparation. No CDC product repair.
+
+[Primary local receipt](artifacts/evidence/review02/receipt.md) and original
+hash-manifested logs record focused7/7 in2.65s, actual DSL4, compound outputs/
+negative/recovery/state controls; canonical49Rust result records/1890passed,
+combined1578/67steps, docs482/15nonselected, cites64/601; inventory16. No emitted
+warning diagnostic observed. Mac DD53 compiles its available external render
+file, not full Mycelium integration. Empty populations and Deno2.9.6 comma limit
+remain explicit; no Linux/Windows/Deno2.3.1 execution inferred.
+
+CC's50-record statement is inaccurate: native counts show49 in both doer fc0/c4
+logs and this independent log;1890 total unchanged. Review01/CC return retain
+original attribution; this correction governs current reports, not a product pass.
+
+All three C01 findings resolved locally:
+
+1. Canonical README now provides public noncore registration/config/exact grants/
+   one-child commands; guide15 links maintained consumer. CDC also literally
+   executed its minimal JSON in an owned non-Git specimen: root help/list0 with
+   no target, registered create0 and exactly nine source/config/license files.
+2. Consumer text distinguishes disposable original-source removal, retained
+   selected stage, normal source/lock development, restored unprepared package
+   route/no automatic fetch, non-Git and top-level vs tail help. S01's two minor
+   wording owners are fulfilled; no carryover remains.
+3. Actual canonical selected state/replacement args printed/asserted. Declared
+   staged asset removal fails2 at that path/no greeting while prior built asset
+   remains byte-identical; recovery/unlink/empty state/not-prepared reproduce.
+
+| Row | Independent disposition | Status |
+|---|---|---|
+| S02-01 | Source/ref/model/intake/ownership and applied source reviewed; original chronology retained. | done |
+| S02-02 | Canonical provider via public registration, plus literal README configuration executed0. | done |
+| S02-03 | Actual core child normal build/test/DSL4/dist, exports/descriptor/assets reproduced. | done |
+| S02-04 | Source-free dist copied; original parent removed before first link; canonical state/stage-owned build asserted. | done |
+| S02-05 | Greeting/default/empty/Unicode, exact tail/five context fields/current_exe/nested cwd, help0/unknown2 reproduced. | done |
+| S02-06 | Read denial and missing declared asset with stale bytes, restoration, unlink/config preservation/not-prepared reproduced. | done |
+| S02-07 | Current Mac focused/package/full gate/clean source pass; actual Linux unauthorized/unrun. | open |
+| S02-08 | Corrected maintained configuration/guidance reconciled with actual processes and precise limits. | done |
+| S02-09 | Local review complete; actual Linux/fresh verdict/final close/retrospectives remain. | open |
+
+Native Rust1.97.0 output-only control confirms RUST_TEST_NOCAPTURE=1 exposes
+successful receipts:1passed/6filtered, not additional coverage. Proposed single
+Ubuntu make check can use it with NO_COLOR and unchanged tools/permissions/
+populations. Deliberate negative/expected-panic text is not a failed result.
+No push/job/publication is authorized by this local acceptance.

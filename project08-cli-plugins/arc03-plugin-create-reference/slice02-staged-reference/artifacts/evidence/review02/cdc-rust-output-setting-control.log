@@ -1,0 +1,20 @@
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.04s
+     Running tests/plugin_create.rs (target/debug/deps/plugin_create-d3f873a750f80ca8)
+
+running 1 test
+ordinary public generator: status=Some(0)
+stdout:
+Created source plugin project: /private/var/folders/dt/kc8ndn6d3kx8c1jnxr05drsh0000gn/T/plugin-create ZWhHwH/ordinary-consumer/children/ordinary-child
+Next steps (from the project directory):
+  lykn build
+  lykn test
+  lykn dist
+See README.md for more usage and publishing guidance.
+
+stderr:
+@lykn/plugin-create built in target/lykn/build/plugin-create/
+
+test canonical_generator_runs_through_a_public_local_project_registration ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 6 filtered out; finished in 0.35s
+

@@ -1,0 +1,24 @@
+{
+  "lykn": {
+    "plugins": {
+      "version": 1,
+      "commands": [
+        {
+          "name": "scaffold-tool",
+          "summary": "Create one ordinary source project",
+          "provider": {
+            "kind": "lykn-project",
+            "project": "../plugin-create",
+            "package": "@lykn/plugin-create",
+            "entrypoint": "./cli",
+            "runtimeArgs": [
+              "--no-prompt",
+              "--allow-read=../plugin-create/target/lykn/build/plugin-create/templates",
+              "--allow-write=./children/ordinary-child"
+            ]
+          }
+        }
+      ]
+    }
+  }
+}
