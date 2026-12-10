@@ -1,6 +1,6 @@
 # Arc03 — bundled plugin creator and public reference
 
-Status: active S01, v1.0; authored2026-12-09 Chicago, issued December10. Parent: [project plan](../project-plan.md).
+Status: active S01, v1.1; authored2026-12-09 Chicago, issued December10. Parent: [project plan](../project-plan.md).
 Authority: Operator's local-release-integration/Arc03 instruction in the parent
 current entry; continuing Autonomous Mode through this entire arc only.
 
@@ -53,6 +53,8 @@ consumer/reference integration. There is no validation-only third slice.
    is discovered consumer root if present, otherwise original cwd; invocationCwd
    is original cwd; LYKN is actual current_exe. Child cwd follows projectRoot;
    absolute destination preserves caller-relative --path behavior from nested cwd.
+   Preserve accepted error classification: invalid input/config/context2,
+   infrastructure/compiler/spawn/wait1; forward actual child numeric statuses.
 3. Embed the reference's `.lykn` modules and fixed template bytes at Rust
    compile time; compile only those modules with existing strict native
    `compile::compile_source`, without import-macros. Use a fresh exclusively
@@ -100,6 +102,11 @@ handwritten implementation. Keeping the reference inside the CLI crate retains
 all include_str/include_bytes inputs in Cargo source packages; verify actual
 `cargo package --list -p lykn-cli` inventory on the clean candidate. A public registration may choose a noncore command
 name for this reference; bundled facade supplies the core `plugin` identity.
+S02 must actually exercise that ordinary registration with explicit consumer
+read/write grants to create a separate bounded child. Keep this public-provider
+positive distinct from the core facade's fixed operation capabilities and the
+core-created staged-child chain. Each specimen stops after one generation;
+multiple independent controls are not recursive self-reproduction.
 
 Generated root contains project.json, README.md, LICENSE (Apache-2.0 starter,
 editable by its author), .gitignore (/target/ and project.local.json),
@@ -188,6 +195,12 @@ unrelated staging/npm/book/Bitwig work. Slice/arc closing reports, verification,
 retrospectives and parent bubble-up are mandatory before full closure.
 
 ## Version history
+
+- v1.1 —2026-12-10 Chicago: S01 source inspection exposed the author's
+  overbroad all-host2 wording; preserve established input/config2 vs
+  infrastructure1/forwarded-child classification, with root agreement and
+  original wording retained in slice history. Make P08-12's ordinary registered
+  reference positive explicit for S02; no new architecture or recursive scope.
 
 - v1.0 —2026-12-09 Chicago: two usable slices; resolve embedded native-compiled
   Lykn bootstrap, narrow create capabilities, no-clobber/partial-failure policy,

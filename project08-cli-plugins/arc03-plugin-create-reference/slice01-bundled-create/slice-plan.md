@@ -38,8 +38,11 @@ generated shape** completely. Preserve existing new/run/plugin behavior.
    fake registration/catalogue entry or new public SDK. Existing discovery's
    consumer root or cwd fallback controls context; absolute --path resolution
    uses ORIGINAL caller cwd before shared launch. Validate UTF-8 context paths
-   through existing context_path, no lossy conversion. Host failures named2;
-   child numeric exits preserved. Return from resource-owning scope before
+   through existing context_path, no lossy conversion. Preserve existing host
+   classification: invalid name/parent/config/context2; infrastructure/compiler/
+   spawn/wait1; actual child numeric exits preserved. This replaces the original
+   overbroad author sentence “Host failures named2”, not an implementation defect
+   or a blanket change to existing dispatch. Return from resource-owning scope before
    main's existing process::exit so RAII cleanup actually runs.
 4. Build Deno args as native argv: run --no-config --no-lock --no-prompt,
    exact-resource --allow-read, exact-destination --allow-write, only
@@ -188,3 +191,14 @@ guide16 was fully delivered by CC's1–650 read, actual EOF613. These are readin
 recovery observations, not product correction passes or retroactive earlier
 coverage claims. Makefile's new-path lint gap is covered by explicit focused
 actual-Lykn check/lint of bundled and generated source; canonical gate unchanged.
+
+Author wording disposition2026-12-10: actual baseline main.rs::dispatch External
+maps context/config to2 and infrastructure/spawn/wait/build failures to1. The
+original recipe's all-host2 sentence conflicted with preserving that accepted
+boundary. CDC corrected the body to the existing split; root explicitly agreed
+this routine source-grounded disposition needs no Operator decision. Issued
+prompt bytes and original sentence above remain identifiable. Current adapter
+already follows that split; no product correction pass or counter reset.
+Final review must distinguish generated CLI unknown-command2 from generator
+operational1 and actual forwarded child statuses, rather than silently accepting
+an all2 claim.
