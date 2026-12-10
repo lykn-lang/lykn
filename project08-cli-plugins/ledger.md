@@ -2,6 +2,12 @@
 
 Plan: [CLI plugins](project-plan.md). Opened 2026-12-08.
 
+Current2026-12-10 UTC: Operator authorized local release integration and whole
+Arc03 Autonomous Mode. Release/0.6.x now6884; dedicated scaffolder branch6884
+is implementation home. Arc03 planning active; P08-A03/12/13 remain open pending
+actual delivery/composition. Existing2done/17open counts unchanged; no Arc04
+or new external action. Completed-arc text below is historical.
+
 Current Arc02 closure2026-12-09: [Arc02](arc02-packaged-plugin-dependencies/arc-plan.md)
 closes27child/7arc at6884d0a6 after actual approved JSR, independent public/Mac/
 admission and Ubuntu48469837571 plus unconditional fresh assembly PASS. S01,

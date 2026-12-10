@@ -1,5 +1,15 @@
 # Project 08 — CLI plugins
 
+Current authority2026-12-10 UTC: Operator requested local release integration
+and whole Arc03 continuation. Root fast-forwarded release82→6884 locally, no
+push. Arc03 implementation is exclusively on codex/cli-plugins-scaffolder at6884
+in existing .worktrees/0.6.x. CDC/reviewer remains OpenAI gpt-6.1-sol/high;
+CC gpt-6-luna/high, no substitution. CDC owns planning; CC owns source/index
+during assignments. Whole arc03-plugin-create-reference through independent
+review/closure/retrospectives is authorized; no Arc04/project closure or new
+external action. Current project-plan entry governs; completed-arc statements
+below retain historical authority rather than deny this later assignment.
+
 Arc02 is closed2026-12-09 Chicago:27child/7arc rows independently done at
 6884d0a65aa9f72877a3fb3047ac13cad48f7542 on codex/cli-plugins-packages in
 .worktrees/0.6.x. Requested CDC/reviewer Sol6.1/high and CC Luna6/high remained.
