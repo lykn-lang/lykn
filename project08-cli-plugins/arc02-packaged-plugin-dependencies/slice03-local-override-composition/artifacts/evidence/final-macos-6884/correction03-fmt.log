@@ -1,0 +1,23 @@
+Diff in /Users/oubiwann/lab/lykn/lang/.worktrees/0.6.x/crates/lykn-cli/tests/plugins_local_override.rs:822:
+     let deno_cache = temp.path().join("frozen-test-deno-dir");
+     fs::create_dir_all(&deno_cache).unwrap();
+     assert_eq!(fs::read_dir(&deno_cache).unwrap().count(), 0);
+-    let asset_grant = "--runtime-arg=--allow-read=../provider/target/lykn/build/plugin-fixture/templates";
++    let asset_grant =
++        "--runtime-arg=--allow-read=../provider/target/lykn/build/plugin-fixture/templates";
+     let frozen_flag = "--runtime-arg=--frozen=true";
+     let link = run(
+         &binary,
+Diff in /Users/oubiwann/lab/lykn/lang/.worktrees/0.6.x/crates/lykn-cli/tests/plugins_local_override.rs:871:
+     let state: Value =
+         serde_json::from_slice(&fs::read(consumer.join("lykn.plugins.local.json")).unwrap())
+             .unwrap();
+-    assert!(state["commands"]["fixture-tool"].get("runtimeArgs").is_none());
++    assert!(
++        state["commands"]["fixture-tool"]
++            .get("runtimeArgs")
++            .is_none()
++    );
+     let warm = run_with_env(
+         &binary,
+         &consumer,

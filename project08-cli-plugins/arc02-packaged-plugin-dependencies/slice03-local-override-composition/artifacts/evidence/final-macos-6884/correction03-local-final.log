@@ -1,0 +1,23 @@
+   Compiling lykn-cli v0.6.0 (/Users/oubiwann/lab/lykn/lang/.worktrees/0.6.x/crates/lykn-cli)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.44s
+     Running tests/plugins_local_override.rs (target/debug/deps/plugins_local_override-94d4bfe173a6aafd)
+
+running 15 tests
+test mismatching_provider_identity_fails_before_ignore_or_state_writes ... ok
+test symlinked_ignore_file_is_rejected_before_link_mutation ... ok
+test invalid_link_and_absent_unlink_do_not_create_local_state ... ok
+test symlinked_local_state_is_rejected_without_remote_fallback ... ok
+test unlink_can_remove_a_structurally_valid_orphan_with_unusable_arguments ... ok
+test held_owned_guard_preserves_state_ignore_unrelated_record_then_retry_succeeds ... ok
+test git_tracking_blocks_selected_use_and_unlink_without_changing_state ... ok
+test unverifiable_git_context_fails_closed_without_printing_git_environment_values ... ok
+test selected_git_override_uses_effective_ignore_not_last_line ... ok
+test malformed_local_state_is_not_hidden_by_metadata_only_catalogue ... ok
+test runtime_arguments_replace_inherited_permissions_and_omission_resets_them ... ok
+test link_runs_matching_source_without_remote_lock_then_unlink_removes_only_selection ... ok
+test unlink_recovers_without_reading_missing_or_unusable_gitignore ... ok
+test inherited_cached_only_rejects_a_real_cold_locked_dependency_then_network_resolves_it ... ok
+test frozen_and_cached_only_registration_flags_reach_local_provider_runtime ... ok
+
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.58s
+
