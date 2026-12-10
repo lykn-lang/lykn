@@ -96,3 +96,11 @@ Root separately granted CDC only bounded private S03-02 admission controls with
 the frozen identical6884 executable and owned fixture/build targets. No repository
 source/index writes/builds or production/test/workflow commit by CDC under that
 lease. Actual Linux receipts and final fresh verdict remain necessary for closure.
+
+### Attempt accounting
+
+1/3 in flight: root revalidated the exact remote ref absent (ls-remote0/empty),
+then started the approved normal7edd5141 explicit-refspec push, native session78326.
+Original push receipt is target/lykn/arc02-s03/ci-push-attempt01.log. No amendment
+or other ref was pushed. Exact run identity/outcome remains pending root receipt;
+2attempts remain unused. This preserves the earlier0/3 pre-push checkpoint.
