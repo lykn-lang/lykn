@@ -16,7 +16,11 @@ independent canonical/public applicability and fresh source/workflow review.
 All nine rows remain open for final reconciliation/Linux/assembly. Root holds
 source/index for exact CI review/approval; CDC owns planning/index. Validation
 7edd5141 is prepared only locally; the committed Linux proposal is not authority.
-No Arc02 external push/CI/release/merge/VM authority, no Arc03 or project closure. Prior
+Operator now explicitly approved the reviewed7edd validation push and up to3
+CI-only Ubuntu attempts on immutable6884/full-gate/tools/permissions; exact
+authority and initial0/3 counter are in arc02 artifacts/linux-witness-proposal.md.
+Root alone owns remote/source-index execution; CDC private admission controls
+are separately bounded. No release/merge/VM/Arc03 or project closure. Prior
 Arc01-only restrictions below are historical, not a renewed source question.
 
 Read the repository-level `../AGENTS.md` and this project's `project-plan.md`

@@ -1,8 +1,8 @@
 # Arc02 Ubuntu witness — concrete proposal, not authority
 
-No push/job has occurred. Whole-Arc02 local authority and completed fixture
-publication do not authorize this action; Arc01's unused attempts do not transfer.
-Root obtains an explicit submitted decision and records it before execution.
+Operator has now explicitly approved the bounded action recorded below. No
+push/job has occurred at the authority-record checkpoint; root owns execution.
+Arc01's unused attempts do not transfer.
 
 ## Exact action and effects
 
@@ -74,3 +74,25 @@ amendment needs fresh independent approved-model review before normal forward
 push; same-code retries count. Product/gate/tool/permission change or exhausted
 cap returns for a new concrete decision. No allowance is inferred: record exact
 submitted question/reply and counter before any dependent external action.
+
+## Recorded Operator authority — before first push
+
+Verbatim Operator message: “Go ahead with the reviewed push and up to three
+CI-only Ubuntu attempts, keeping the product, full gate, tools and permissions
+unchanged, and work through to Arc02 closure”. This supersedes the ungranted
+proposal status above; it does not authorize Arc03 or project completion.
+
+Immutable product:6884d0a65aa9f72877a3fb3047ac13cad48f7542. Initial reviewed
+validation:7edd5141a80558d5a910d2f3042f0a11dddd6cc7. Only remote ref:
+refs/heads/codex/cli-plugins-packages-linux-witness at github
+git@github.com:lykn-lang/lykn.git. New budget3 attempts; **0/3 used before the
+first approved push**. Root owns source/index and remote push/run monitoring;
+CDC performs no remote action. Each setup-only amendment needs fresh independent
+approved-model review; normal forward pushes/same-code retries consume the cap.
+Product/full-gate/tool/permission changes or exhaustion require a new concrete
+Operator decision. No force/other refs/merge/PR/release/publication/VM action.
+
+Root separately granted CDC only bounded private S03-02 admission controls with
+the frozen identical6884 executable and owned fixture/build targets. No repository
+source/index writes/builds or production/test/workflow commit by CDC under that
+lease. Actual Linux receipts and final fresh verdict remain necessary for closure.

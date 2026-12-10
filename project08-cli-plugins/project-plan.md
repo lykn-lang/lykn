@@ -64,7 +64,11 @@ Operator subsequently explicitly instructed: “create @lykn/plugin-fixture and
 publish 0.1.0 under Apache-2.0 using the reviewed payload, then carry on through
 Arc02”. This authorizes only the exact fixture creation/publication in the
 [reviewed proposal](arc02-packaged-plugin-dependencies/slice02-pinned-package-command/artifacts/jsr-publication-proposal.md#recorded-publication-authority).
-No Arc02 push, CI, release, PR, merge, VM or source propagation is authorized.
+Operator subsequently approved the reviewed7edd validation push and up to3
+CI-only Ubuntu attempts on immutable6884 with unchanged full gate/tools/
+permissions; root owns remote/source-index execution. Exact verbatim authority,
+ref and initial0/3 counter live in arc02 artifacts/linux-witness-proposal.md.
+No release, PR, merge, VM or source propagation is authorized.
 Arc01's unused CI attempts are immutable-
 product/arc-scoped and do not transfer. Prepare concrete external identity,
 payload/effects and registry/platform evidence routes for separate approval.

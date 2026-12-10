@@ -39,7 +39,10 @@ Root completed that normal wrapper action and returned its receipt/source lease.
 S02's original held consumer phase is also complete. S03 candidate6884 is locally
 ready after correction3/5 and independent final evidence. Root holds source/index
 for CI review/approval; CDC owns planning/index. Validation7edd is local only.
-No Arc02 push, CI, release, PR, merge or VM is authorized.
+Operator now explicitly approved reviewed7edd push plus up to3 CI-only Ubuntu
+attempts on immutable6884/full-gate/tools/permissions. Root owns remote/source-
+index execution; exact authority/ref/initial0/3 counter are recorded in
+artifacts/linux-witness-proposal.md. No release, PR, merge or VM is authorized.
 Arc01's two unused attempts do not transfer. Actual registry and
 Linux witnesses remain required, with concrete reviewed external packets before
 action. A loopback/staged fixture does not substitute for public JSR delivery.
