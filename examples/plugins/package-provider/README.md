@@ -51,6 +51,7 @@ runtime dependency and is committed with the source. Commit source, config and
 lock changes before running the publish command, including its dry-run; the
 publisher checks that the provider tree is clean.
 
-The package identity `@lykn/plugin-fixture@0.1.0` and Apache-2.0 license are
-chosen for local preparation. The dry-run checks the prepared payload; it does
-not create or publish a registry package.
+The public package identity is `@lykn/plugin-fixture@0.1.0` under Apache-2.0.
+The consumer example prepares its tool lock from the published registry
+metadata. This provider's local dry-run still checks only the staged payload;
+it neither publishes a package nor generates the consumer's tool lock.

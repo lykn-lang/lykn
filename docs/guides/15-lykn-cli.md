@@ -509,9 +509,12 @@ explicit runtime grants apply to invocation; they do not sandbox publication,
 preparation or Lykn's build step. See the runnable
 [package-backed consumer example](../../examples/plugins/package-consumer/README.md)
 and the paired [provider authoring example](../../examples/plugins/package-provider/README.md).
-The provider example's local JSR dry-run is not itself registry publication;
-the consumer requires the exact pinned package to be available. Its tool lock
-must be generated from actual registry metadata and must never be hand-authored.
+The provider example's local JSR dry-run validates only its staged payload.
+The `@lykn/plugin-fixture@0.1.0` version used by the paired consumer is
+published on JSR, and that consumer's committed tool lock was generated from
+the actual public version metadata by `lykn plugin prepare`. For another pin,
+use the normal preparation command to generate its lock; never hand-author the
+registry integrity or package graph.
 
 ---
 
