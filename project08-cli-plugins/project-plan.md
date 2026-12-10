@@ -23,6 +23,13 @@ the extension contract should serve unrelated domains too.
 
 ## Authorization and current status
 
+**Later narrow external authority2026-12-10 Chicago:** Operator explicitly
+replied “I approve!” to exact reviewed671df339/-v2 push and up to three CI-only
+Ubuntu attempts, immutable product08/full gate/tools/permissions. [Verbatim record](arc03-plugin-create-reference/artifacts/ubuntu-witness-authority.md)
+governs;3authorized/0used before first effect. Root owns source/index/transport,
+CDC planning/final review. Actual Linux/final closure remain pending; no other
+push/ref/publication/release/merge/propagation/Arc04 authority.
+
 **Current Arc03 authority —2026-12-10 UTC (December9 Chicago).** Verbatim
 Operator: “let's get all of the latest code merged to the release/0.6.x branch,
 and then let's dive into arc03!” Root completed the authorized clean local

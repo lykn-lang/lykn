@@ -1,5 +1,12 @@
 # Project 08 — CLI plugins
 
+Latest narrow authority2026-12-10 Chicago: explicit Operator “I approve!” grants
+reviewed671df339 push to the exact -v2 GitHub ref and up to3CI-only Ubuntu
+attempts, immutable08/gate/tools/permissions. Verbatim question/reply and initial
+3authorized/0used budget: arc03-plugin-create-reference/artifacts/ubuntu-witness-authority.md.
+Root owns source/index/transport; CDC planning and final review. Earlier no-remote
+statements below remain chronology except for this exact newly approved scope.
+
 Current authority2026-12-10 UTC: Operator requested local release integration
 and whole Arc03 continuation. Root fast-forwarded release82→6884 locally, no
 push. Arc03 implementation is exclusively on codex/cli-plugins-scaffolder based

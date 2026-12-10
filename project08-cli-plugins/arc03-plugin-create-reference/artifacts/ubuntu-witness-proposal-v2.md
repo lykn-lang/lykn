@@ -1,5 +1,10 @@
 # Arc03 Ubuntu witness v2 — approval pending
 
+**Later authority2026-12-10:** Operator explicitly replied “I approve!” to the
+exact push/up-to-three-attempt question. [Verbatim authority and initial budget](ubuntu-witness-authority.md)
+now governs:3authorized/0used before first attempt. Original proposal below
+retains its preparation chronology; no additional action beyond that scope.
+
 2026-12-10 Chicago. Replaces the [unpublished78fe proposal](ubuntu-witness-proposal.md)
 after mandatory source repair. **No Arc03 push/job approved or attempted; no
 budget transferred from prior arcs.** Existing fresh reviewer must approve this
