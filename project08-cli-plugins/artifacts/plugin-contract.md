@@ -1,5 +1,13 @@
 # CLI plugin contract — planning candidate v1
 
+Current Arc03 detail2026-12-09 Chicago: accepted Arc01+Arc02 product6884 is now
+locally integrated to release/0.6.x by new Operator instruction. Dedicated
+codex/cli-plugins-scaffolder implements the authorized whole Arc03. The
+[arc contract](../arc03-plugin-create-reference/arc-plan.md) resolves bundled
+Lykn/bootstrap/templates, scoped creation and the ordinary staged-child witness.
+Its current scope supersedes historical active-home statements below; existing
+registration/package/context contracts remain binding. No new external action.
+
 Current Arc02 detail2026-12-09: Arc01 is independently accepted at dacb3a79.
 Whole Arc02 is now authorized on dedicated codex/cli-plugins-packages at that
 accepted input. Its [shared package contract](../arc02-packaged-plugin-dependencies/artifacts/package-contract.md)
