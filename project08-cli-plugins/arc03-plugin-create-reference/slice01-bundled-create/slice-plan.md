@@ -120,7 +120,10 @@ sections loaded:00 fundamentals/bindings/functions through typed params1–340,
 modules/control811–1055;01 ID01–05,12–14,25–29;02 ID01–03,06–10;
 03 ID01–04,08–15,23–24;06 ID01–02a1–160;07 ID10–12/18;
 10 ID01–04/08–17;12 runtime full205;14 intro/ID01–14;
-15 ID00/01/04h–j/04b–d;16 full611. Broader chapters were not claimed loaded.
+15 ID00/01/04h–j/04b–d;16 initially1–611, with the two-line tail612–613
+recovered after issue and before CC source edits. That tail repeats09-first,
+already satisfied; do not relabel the initial endpoint as a complete613 read.
+Broader chapters were not claimed loaded.
 These reads support immutable typed pure rendering, named exports, ? expression
 style, literal marker replacement, sequential awaited creation with explicit
 terminal errors, root config ownership, module-relative assets, DSL test self
@@ -175,3 +178,13 @@ instruction/shape changed, no candidate reset or executed correction iteration;
 actual initial author read was bounded1–160, not full ID02a. Mandatory full09-
 first and upfront03/07 coverage remain as recorded. CC explicitly acknowledged
 the continuation before edits, preserving the simple positional generator API.
+
+Independent intake check before product edits also found CC had read only
+prompt-authoring07 sections6–7 and the selected Rust anti-patterns. The named
+guide was unbounded in the manifest and Rust SKILL's error route requires
+AP01–10. CC recovered full guide07 1–524 and AP01–10 before edits, amended the
+same ignored execution note with chronology, and revalidated clean6884. Source
+guide16 was fully delivered by CC's1–650 read, actual EOF613. These are reading
+recovery observations, not product correction passes or retroactive earlier
+coverage claims. Makefile's new-path lint gap is covered by explicit focused
+actual-Lykn check/lint of bundled and generated source; canonical gate unchanged.
