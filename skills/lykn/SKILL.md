@@ -737,6 +737,13 @@ For registering a pinned published provider command, preparing its verified
 package cache and applying explicit consumer-owned runtime grants, see ID-04i
 and the [`package-consumer` example](../../examples/plugins/package-consumer/README.md).
 
+For a reversible local source override of a registered package command, use
+`lykn plugin link NAME PROVIDER_PROJECT` and `lykn plugin unlink NAME` as
+described in ID-04j of `docs/guides/15-lykn-cli.md`. A repeatable
+`--runtime-arg=ARG` replaces the committed consumer registration's runtime
+policy for that local selection; it never imports permissions from provider
+metadata. Link and unlink keep the consumer's package pin and lock unchanged.
+
 ### Build from source
 
 ```sh

@@ -24,6 +24,22 @@ lykn plugin prepare --frozen --offline fixture-tool
 lykn build
 ```
 
+To try the matching provider's source without changing this package pin or
+`lykn.plugins.lock.json`, link the local package and provide a complete
+consumer-owned runtime policy:
+
+```sh
+lykn plugin link fixture-tool ../package-provider \
+  --runtime-arg=--allow-read=../package-provider/target/lykn/build/plugin-fixture/templates
+lykn fixture-tool Ada
+lykn plugin unlink fixture-tool
+```
+
+The supplied flag replaces the committed cache-read and environment grants for
+the local run. Relinking without `--runtime-arg` restores the registration's
+original permission vector; `unlink` restores the pinned public provider.
+Neither operation rewrites the committed tool lock.
+
 Preparation validates and materializes the pinned package without building the
 consumer workspace or running provider code. Frozen offline preparation uses
 the existing tool lock and verified cache. `lykn build` is a separate operation

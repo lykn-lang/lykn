@@ -25,6 +25,25 @@ pub(super) struct PackageProvider {
     specifier: String,
     entrypoint: String,
     runtime_args: Vec<OsString>,
+    source_runtime_args: Vec<OsString>,
+}
+
+impl PackageProvider {
+    pub(super) fn package_name(&self) -> &str {
+        &self.package
+    }
+
+    pub(super) fn entrypoint(&self) -> &str {
+        &self.entrypoint
+    }
+
+    pub(super) fn source_runtime_args(&self) -> &[OsString] {
+        &self.source_runtime_args
+    }
+}
+
+pub(super) fn ensure_local_state_directory(root: &Path, path: &Path) -> Result<(), String> {
+    package_store::ensure_owned_dir(root, path)
 }
 
 pub(super) fn parse_provider(
@@ -79,6 +98,7 @@ pub(super) fn parse_provider(
             "runtimeArgs may not weaken frozen package resolution with --frozen=false".to_owned(),
         );
     }
+    let source_runtime_args = normalized.clone();
     let normalized = normalized
         .into_iter()
         .filter(|arg| arg != OsStr::new("--frozen=true") && arg != OsStr::new("--cached-only"))
@@ -90,6 +110,7 @@ pub(super) fn parse_provider(
         specifier: specifier.to_owned(),
         entrypoint: entrypoint.to_owned(),
         runtime_args: normalized,
+        source_runtime_args,
     })
 }
 
@@ -1334,6 +1355,13 @@ mod tests {
         assert_eq!(parsed.package, "@scope/tool");
         assert_eq!(parsed.specifier, "jsr:@scope/tool@1.2.3");
         assert!(parsed.runtime_args.is_empty());
+        assert_eq!(
+            parsed.source_runtime_args,
+            [
+                OsString::from("--cached-only"),
+                OsString::from("--frozen=true")
+            ]
+        );
 
         let repeated_prefix =
             serde_json::from_value::<serde_json::Map<String, Value>>(serde_json::json!({

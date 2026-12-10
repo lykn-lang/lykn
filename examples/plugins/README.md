@@ -46,6 +46,27 @@ environment values used by the example. These flags control the runtime; they do
 not constrain provider compilation. Reading a file is denied unless the consumer explicitly
 adds a scoped `--allow-read=...` to `runtimeArgs`.
 
+## Temporarily overriding the published package command
+
+The package consumer can select the sibling source package for `fixture-tool`
+without changing its JSR pin or committed tool lock. Run from
+`package-consumer/`:
+
+```sh
+lykn plugin link fixture-tool ../package-provider \
+  --runtime-arg=--allow-read=../package-provider/target/lykn/build/plugin-fixture/templates
+lykn fixture-tool Ada
+lykn plugin unlink fixture-tool
+```
+
+The runtime argument replaces the committed cache-read and environment grants
+for the local source run and scopes access to the compiled provider asset. The
+provider's pinned `@std/path` import remains governed by its own config and lock.
+Omit the option on a later `link` to return to the committed registration policy; use
+`unlink` to restore the public package command. Local state is ignored in the
+consumer project, and a tracked state file or unverifiable Git context blocks
+the operation.
+
 Run the provider's cooperative long-running mode with `lykn local-tool watch`.
 On a foreground terminal Ctrl-C reaches both the Lykn host and provider. The
 provider can print cleanup and exit; the host's final status follows the
