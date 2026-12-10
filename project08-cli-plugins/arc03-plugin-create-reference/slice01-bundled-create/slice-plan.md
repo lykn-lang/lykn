@@ -171,10 +171,18 @@ verification; closure/retrospective only when actual review occurs.
 
 ## Assignment history
 
-Current: `cc-prompt.md`, issued2026-12-10 Chicago as initial CC implementation
-assignment, no predecessor, active; correction count0/5. CC exclusively owns
-source/index at dispatch; CDC retains planning. Reason: deliver cold bundled
-creation at accepted6884 baseline. No source mutation before complete intake.
+Current: [cc-prompt-iteration01.md](cc-prompt-iteration01.md), issued2026-12-10
+Chicago after first candidate2f1f4ffb returned clean. Correction count1/5;
+CDC Review01 does not accept the candidate. CC exclusively owns source/index at
+dispatch; CDC retains planning. Grouped repair covers complete controls, generated
+lock/README correctness, missing canonical guidance/license, public runtime limit,
+hard value-position conditional rule and promised cold-cache/native-tail evidence.
+No full-gate replay on known-incomplete2f is requested.
+
+Initial: `cc-prompt.md`, issued2026-12-10 Chicago, no predecessor; returned
+2f1f4ffb for independent review, not accepted. Initial correction count0/5 and
+precommit observations remain history. Reason: deliver cold bundled creation at
+accepted6884 baseline. No source mutation before complete intake.
 
 Intake clarification2026-12-10: issued prompt's guide06 ID01–02a citation
 annotated1–160, which is only the initially loaded extent; ID02a continues
