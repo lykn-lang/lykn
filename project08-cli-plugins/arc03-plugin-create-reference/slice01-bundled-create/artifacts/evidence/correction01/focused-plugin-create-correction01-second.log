@@ -1,0 +1,61 @@
+   Compiling lykn-cli v0.6.0 (/Users/oubiwann/lab/lykn/lang/.worktrees/0.6.x/crates/lykn-cli)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.66s
+     Running tests/plugin_create.rs (target/debug/deps/plugin_create-d3f873a750f80ca8)
+
+running 5 tests
+DENO_DIR before cold create: []
+DENO_DIR immediately after cold create: []
+
+thread 'create_is_cold_source_only_and_runs_the_generated_project' (154129059) panicked at crates/lykn-cli/tests/plugin_create.rs:134:5:
+status=Some(1)
+stdout=
+stderr=error: cannot compile bundled plugin source: 9:1: error: COMPILE_ERROR: function `render-template` declared `:returns :string` but body ends with `block` (a statement-only form which cannot produce a value). Either: (a) add a return-typed expression after the form, or (b) remove `:returns :string` from the function declaration.
+
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+preserved plugin-create evidence: /var/folders/dt/kc8ndn6d3kx8c1jnxr05drsh0000gn/T/plugin-create 0RSRkG
+test create_is_cold_source_only_and_runs_the_generated_project ... FAILED
+
+thread 'relative_path_uses_original_nested_invocation_directory' (154129063) panicked at crates/lykn-cli/tests/plugin_create.rs:134:5:
+status=Some(1)
+stdout=
+stderr=error: cannot compile bundled plugin source: 9:1: error: COMPILE_ERROR: function `render-template` declared `:returns :string` but body ends with `block` (a statement-only form which cannot produce a value). Either: (a) add a return-typed expression after the form, or (b) remove `:returns :string` from the function declaration.
+
+preserved plugin-create evidence: /var/folders/dt/kc8ndn6d3kx8c1jnxr05drsh0000gn/T/plugin-create gh5dLp
+test relative_path_uses_original_nested_invocation_directory ... FAILED
+
+thread 'generator_and_public_name_predicate_reject_invalid_names' (154129061) panicked at crates/lykn-cli/tests/plugin_create.rs:134:5:
+status=Some(1)
+stdout=
+stderr=error: ./packages/plugin-create/mod.lykn: 9:1: error: COMPILE_ERROR: function `render-template` declared `:returns :string` but body ends with `block` (a statement-only form which cannot produce a value). Either: (a) add a return-typed expression after the form, or (b) remove `:returns :string` from the function declaration.
+
+preserved plugin-create evidence: /var/folders/dt/kc8ndn6d3kx8c1jnxr05drsh0000gn/T/plugin-create GXCaGH
+test generator_and_public_name_predicate_reject_invalid_names ... FAILED
+
+thread 'generator_reports_partial_output_after_destination_acquisition' (154129062) panicked at crates/lykn-cli/tests/plugin_create.rs:134:5:
+status=Some(1)
+stdout=
+stderr=error: ./packages/plugin-create/mod.lykn: 9:1: error: COMPILE_ERROR: function `render-template` declared `:returns :string` but body ends with `block` (a statement-only form which cannot produce a value). Either: (a) add a return-typed expression after the form, or (b) remove `:returns :string` from the function declaration.
+
+preserved plugin-create evidence: /var/folders/dt/kc8ndn6d3kx8c1jnxr05drsh0000gn/T/plugin-create v0CJLU
+test generator_reports_partial_output_after_destination_acquisition ... FAILED
+
+thread 'create_rejects_invalid_names_and_preserves_unowned_destinations' (154129060) panicked at crates/lykn-cli/tests/plugin_create.rs:134:5:
+status=Some(1)
+stdout=
+stderr=error: cannot compile bundled plugin source: 9:1: error: COMPILE_ERROR: function `render-template` declared `:returns :string` but body ends with `block` (a statement-only form which cannot produce a value). Either: (a) add a return-typed expression after the form, or (b) remove `:returns :string` from the function declaration.
+
+preserved plugin-create evidence: /var/folders/dt/kc8ndn6d3kx8c1jnxr05drsh0000gn/T/plugin-create zDLMDW
+test create_rejects_invalid_names_and_preserves_unowned_destinations ... FAILED
+
+failures:
+
+failures:
+    create_is_cold_source_only_and_runs_the_generated_project
+    create_rejects_invalid_names_and_preserves_unowned_destinations
+    generator_and_public_name_predicate_reject_invalid_names
+    generator_reports_partial_output_after_destination_acquisition
+    relative_path_uses_original_nested_invocation_directory
+
+test result: FAILED. 0 passed; 5 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.22s
+
+error: test failed, to rerun pass `-p lykn-cli --test plugin_create`

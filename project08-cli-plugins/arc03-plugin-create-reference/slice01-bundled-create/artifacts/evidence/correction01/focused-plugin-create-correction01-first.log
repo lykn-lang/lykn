@@ -1,0 +1,79 @@
+   Compiling lykn-cli v0.6.0 (/Users/oubiwann/lab/lykn/lang/.worktrees/0.6.x/crates/lykn-cli)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.29s
+     Running tests/plugin_create.rs (target/debug/deps/plugin_create-d3f873a750f80ca8)
+
+running 5 tests
+DENO_DIR before cold create: []
+
+thread 'create_rejects_invalid_names_and_preserves_unowned_destinations' (154127941) panicked at crates/lykn-cli/tests/plugin_create.rs:134:5:
+status=Some(1)
+stdout=
+stderr=error: SyntaxError: Expression expected
+   |
+20 | ...l("__PLUGIN_NAME__", name) : throw new Error("name must match [a-z][a-z0-9-]*");
+   |                                 ~~~~~
+    at file:///var/folders/dt/kc8ndn6d3kx8c1jnxr05drsh0000gn/T/.tmp4jjoDa/mod.js:20:97
+
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+preserved plugin-create evidence: /var/folders/dt/kc8ndn6d3kx8c1jnxr05drsh0000gn/T/plugin-create WeDiTY
+test create_rejects_invalid_names_and_preserves_unowned_destinations ... FAILED
+DENO_DIR immediately after cold create: ["dep_analysis_cache_v2", "dep_analysis_cache_v2-shm", "dep_analysis_cache_v2-wal", "node_analysis_cache_v2", "node_analysis_cache_v2-shm", "node_analysis_cache_v2-wal", "npm", "v8_code_cache_v2", "v8_code_cache_v2-wal"]
+
+thread 'create_is_cold_source_only_and_runs_the_generated_project' (154127940) panicked at crates/lykn-cli/tests/plugin_create.rs:134:5:
+status=Some(1)
+stdout=
+stderr=error: SyntaxError: Expression expected
+   |
+20 | ...l("__PLUGIN_NAME__", name) : throw new Error("name must match [a-z][a-z0-9-]*");
+   |                                 ~~~~~
+    at file:///var/folders/dt/kc8ndn6d3kx8c1jnxr05drsh0000gn/T/.tmpVGptEp/mod.js:20:97
+
+preserved plugin-create evidence: /var/folders/dt/kc8ndn6d3kx8c1jnxr05drsh0000gn/T/plugin-create E3nSzn
+test create_is_cold_source_only_and_runs_the_generated_project ... FAILED
+
+thread 'relative_path_uses_original_nested_invocation_directory' (154127944) panicked at crates/lykn-cli/tests/plugin_create.rs:134:5:
+status=Some(1)
+stdout=
+stderr=error: SyntaxError: Expression expected
+   |
+20 | ...l("__PLUGIN_NAME__", name) : throw new Error("name must match [a-z][a-z0-9-]*");
+   |                                 ~~~~~
+    at file:///var/folders/dt/kc8ndn6d3kx8c1jnxr05drsh0000gn/T/.tmpONU45D/mod.js:20:97
+
+preserved plugin-create evidence: /var/folders/dt/kc8ndn6d3kx8c1jnxr05drsh0000gn/T/plugin-create ujnCYb
+test relative_path_uses_original_nested_invocation_directory ... FAILED
+
+thread 'generator_reports_partial_output_after_destination_acquisition' (154127943) panicked at crates/lykn-cli/tests/plugin_create.rs:696:5:
+error: SyntaxError: Expression expected
+   |
+20 | ...l("__PLUGIN_NAME__", name) : throw new Error("name must match [a-z][a-z0-9-]*");
+   |                                 ~~~~~
+    at file:///private/var/folders/dt/kc8ndn6d3kx8c1jnxr05drsh0000gn/T/plugin-create%20mQJJ8f/bundled-provider/target/lykn/build/plugin-create/mod.js:20:97
+
+preserved plugin-create evidence: /var/folders/dt/kc8ndn6d3kx8c1jnxr05drsh0000gn/T/plugin-create mQJJ8f
+test generator_reports_partial_output_after_destination_acquisition ... FAILED
+
+thread 'generator_and_public_name_predicate_reject_invalid_names' (154127942) panicked at crates/lykn-cli/tests/plugin_create.rs:628:9:
+assertion `left == right` failed: public name predicate for bad%0A: stdout= stderr=error: SyntaxError: Expression expected
+   |
+20 | ...l("__PLUGIN_NAME__", name) : throw new Error("name must match [a-z][a-z0-9-]*");
+   |                                 ~~~~~
+    at file:///private/var/folders/dt/kc8ndn6d3kx8c1jnxr05drsh0000gn/T/plugin-create%20umM1u7/bundled-provider/target/lykn/build/plugin-create/mod.js:20:97
+
+  left: Some(1)
+ right: Some(0)
+preserved plugin-create evidence: /var/folders/dt/kc8ndn6d3kx8c1jnxr05drsh0000gn/T/plugin-create umM1u7
+test generator_and_public_name_predicate_reject_invalid_names ... FAILED
+
+failures:
+
+failures:
+    create_is_cold_source_only_and_runs_the_generated_project
+    create_rejects_invalid_names_and_preserves_unowned_destinations
+    generator_and_public_name_predicate_reject_invalid_names
+    generator_reports_partial_output_after_destination_acquisition
+    relative_path_uses_original_nested_invocation_directory
+
+test result: FAILED. 0 passed; 5 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.52s
+
+error: test failed, to rerun pass `-p lykn-cli --test plugin_create`

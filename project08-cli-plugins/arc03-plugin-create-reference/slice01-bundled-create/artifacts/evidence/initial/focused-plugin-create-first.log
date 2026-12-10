@@ -1,0 +1,35 @@
+   Compiling lykn-cli v0.6.0 (/Users/oubiwann/lab/lykn/lang/.worktrees/0.6.x/crates/lykn-cli)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 3.41s
+     Running tests/plugin_create.rs (target/debug/deps/plugin_create-d3f873a750f80ca8)
+
+running 2 tests
+
+thread 'create_rejects_invalid_names_and_preserves_unowned_destinations' (154026410) panicked at crates/lykn-cli/tests/plugin_create.rs:43:9:
+stderr was: error: invalid value '../escape' for '<NAME>': must match [a-z][a-z0-9-]*
+
+For more information, try '--help'.
+
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+preserved plugin-create evidence: /Users/oubiwann/lab/lykn/lang/.worktrees/0.6.x/crates/lykn-cli/../../target/lykn/arc03-s01/plugin-create IoZ1hL
+test create_rejects_invalid_names_and_preserves_unowned_destinations ... FAILED
+
+thread 'create_is_cold_source_only_and_runs_the_generated_project' (154026409) panicked at crates/lykn-cli/tests/plugin_create.rs:61:5:
+status=Some(1)
+stdout=
+stderr=error: Empty path is not allowed
+
+Caused by:
+    Empty path is not allowed
+
+preserved plugin-create evidence: /Users/oubiwann/lab/lykn/lang/.worktrees/0.6.x/crates/lykn-cli/../../target/lykn/arc03-s01/plugin-create uGku3i
+test create_is_cold_source_only_and_runs_the_generated_project ... FAILED
+
+failures:
+
+failures:
+    create_is_cold_source_only_and_runs_the_generated_project
+    create_rejects_invalid_names_and_preserves_unowned_destinations
+
+test result: FAILED. 0 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.33s
+
+error: test failed, to rerun pass `-p lykn-cli --test plugin_create`
