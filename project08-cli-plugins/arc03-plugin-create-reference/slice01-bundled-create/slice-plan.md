@@ -165,3 +165,13 @@ Current: `cc-prompt.md`, issued2026-12-10 Chicago as initial CC implementation
 assignment, no predecessor, active; correction count0/5. CC exclusively owns
 source/index at dispatch; CDC retains planning. Reason: deliver cold bundled
 creation at accepted6884 baseline. No source mutation before complete intake.
+
+Intake clarification2026-12-10: issued prompt's guide06 ID01–02a citation
+annotated1–160, which is only the initially loaded extent; ID02a continues
+through351 (ID03 starts352). Preserve issued bytes. The complete-named-section rule governs:
+CC was notified to load the continuation before dependent edits. CDC loaded
+161–353 after issue, before any CC source edits were reported. No product
+instruction/shape changed, no candidate reset or executed correction iteration;
+actual initial author read was bounded1–160, not full ID02a. Mandatory full09-
+first and upfront03/07 coverage remain as recorded. CC explicitly acknowledged
+the continuation before edits, preserving the simple positional generator API.
