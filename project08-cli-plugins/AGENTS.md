@@ -6,8 +6,12 @@ arc in Autonomous Mode with unchanged requested CDC/reviewer Sol6.1 High and
 CC Luna6 High. Verbatim instruction and exact endpoint live at the current
 project-plan entrypoint. Consume Arc01dacb on dedicated
 `codex/cli-plugins-packages` in exclusively reassigned `.worktrees/0.6.x`;
-preserve Arc01/release refs. No Arc02 external push/CI/publication/package
-creation/release/merge/VM authority, no Arc03 or project closure. Prior
+preserve Arc01/release refs. Operator subsequently explicitly authorized
+creation of @lykn/plugin-fixture and publication of only0.1.0 Apache-2.0 using
+the reviewed payload, then continuation through Arc02; exact authority/effects
+are in S02 artifacts/jsr-publication-proposal.md. Root temporarily owns source/
+index for that action until its receipt/lease return; CDC owns planning.
+No Arc02 external push/CI/release/merge/VM authority, no Arc03 or project closure. Prior
 Arc01-only restrictions below are historical, not a renewed source question.
 
 Read the repository-level `../AGENTS.md` and this project's `project-plan.md`

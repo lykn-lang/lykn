@@ -134,3 +134,25 @@ version0.1.0 under Apache-2.0 using reviewed bbacd550 and the normal Lykn wrappe
 This uploads the13-file fixture publicly/immutably, with disclosed timestamp/
 JSR import normalization, and requires package-specific browser authorization
 and dependency downloads. It authorizes no source push or CI job.
+
+## Recorded publication authority
+
+2026-12-09, after reviewing this concrete packet, Operator explicitly instructed:
+
+> create @lykn/plugin-fixture and publish 0.1.0 under Apache-2.0 using the reviewed payload, then carry on through Arc02
+
+Root delivered that exact authority to CDC and revalidated clean source
+bbacd5506930ca632df1afd80a4a7df9baf5b634, provider tree
+f7c1df90e036b3fa989ba08426b52710dee2bb81 and binary SHA256
+f343457fa750477292be087184e5ba6c98fec490898a7b6ecf34ac870dc0237c.
+This supersedes the proposal's earlier identity-local-only authority for only
+the named package creation and immutable0.1.0 public upload, with the disclosed
+normal timestamp/import normalization, package-specific browser authorization
+and dependency downloads. No other package/version, npm publication, source
+push, CI, release, merge or VM action is authorized.
+
+Root owns browser/package creation and the actual reviewed normal Lykn publish
+wrapper, with an exclusive temporary source/index lease. CDC owns planning;
+CDC/CC must not edit source/index or build until root returns the actual receipt
+and lease. This record is authority, not a claim that publication succeeded.
+The separate-consumer registry witness and all nine S02 rows remain pending.

@@ -33,8 +33,12 @@ reassigned `.worktrees/0.6.x` checkout. Arc01 branch remains dacb and release/
 planning` remains separate; intake0127eeff, authority99a4f2fa. No source merge,
 rebase/cherry-pick, propagation, Arc03 or whole-project completion.
 
-No Arc02 push, CI, package creation/publication, release, PR, merge or VM is
-authorized. Arc01's two unused attempts do not transfer. Actual registry and
+Operator subsequently explicitly authorized only the exact fixture creation/
+publication in [S02's recorded authority](slice02-pinned-package-command/artifacts/jsr-publication-proposal.md#recorded-publication-authority).
+Root temporarily owns source/index for that normal wrapper action; CDC owns
+planning and awaits the publication receipt/lease before source mutation.
+No Arc02 push, CI, release, PR, merge or VM is authorized.
+Arc01's two unused attempts do not transfer. Actual registry and
 Linux witnesses remain required, with concrete reviewed external packets before
 action. A loopback/staged fixture does not substitute for public JSR delivery.
 
@@ -46,10 +50,11 @@ and [retrospective](slice01-publishable-provider/cdc-retrospective.md).
 The publisher now supports faithful original-alias JSR maps/live templates,
 valid equivalent public keys and an ordinary committed-provider-lock recipe.
 The [S02 open set](slice02-pinned-package-command/slice-plan.md) was issued at
-planning c9b6192f from that exact input. CC owns source/index during active
-implementation; CDC owns planning. All nine S02 rows remain open, with fresh
-packet readiness and corrected intake chronology recorded. No publication or
-source acceptance is inferred. One arc row done, six open.
+planning c9b6192f from that exact input. Local candidate bbacd550 has independent
+canonical gate/source review and fresh bounded review clear; the exact payload
+proposal is committed at2bb6803e. All nine S02 rows remain open pending actual
+registry and closing verification. Publication is approved but not yet observed;
+no source acceptance is inferred. One arc row done, six open.
 
 | Slice | Delivery | Prerequisite / endpoint |
 | --- | --- | --- |

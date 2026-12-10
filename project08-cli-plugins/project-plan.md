@@ -47,12 +47,18 @@ Current Arc02 checkpoint: [S01](arc02-packaged-plugin-dependencies/slice01-publi
 accepted9/9 atbcffe4ce05eee54ef253f9d0e0cb818747633629, with independent
 local full gate/author controls and retrospective. A02-01 done, six arc rows
 open; [S02's detailed open set](arc02-packaged-plugin-dependencies/slice02-pinned-package-command/slice-plan.md)
-is issued and under implementation with CC owning source/index. All nine S02
-rows and P08-A02 remain open. Actual registry,
-publication and later platform/composition gates remain held.
+has locally reviewed candidate bbacd550, with independent full gate and fresh
+bounded source review clear. All nine S02 rows and P08-A02 remain open for the
+actual registry witness and closing work. Root temporarily owns source/index
+for the approved normal publication; CDC owns planning and will resume source
+ownership only after root returns the receipt and lease.
 
-No Arc02 push, CI, publication, package creation, release, PR, merge, VM or
-source propagation is authorized. Arc01's unused CI attempts are immutable-
+Operator subsequently explicitly instructed: “create @lykn/plugin-fixture and
+publish 0.1.0 under Apache-2.0 using the reviewed payload, then carry on through
+Arc02”. This authorizes only the exact fixture creation/publication in the
+[reviewed proposal](arc02-packaged-plugin-dependencies/slice02-pinned-package-command/artifacts/jsr-publication-proposal.md#recorded-publication-authority).
+No Arc02 push, CI, release, PR, merge, VM or source propagation is authorized.
+Arc01's unused CI attempts are immutable-
 product/arc-scoped and do not transfer. Prepare concrete external identity,
 payload/effects and registry/platform evidence routes for separate approval.
 No Arc03 or whole-project closure. Historical authority/checkpoints below
