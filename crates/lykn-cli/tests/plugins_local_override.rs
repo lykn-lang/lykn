@@ -819,10 +819,23 @@ fn frozen_and_cached_only_registration_flags_reach_local_provider_runtime() {
     );
     fs::write(consumer.join(".gitignore"), b"/target/\n").unwrap();
     let binary = binary();
+    let deno_cache = temp.path().join("frozen-test-deno-dir");
+    fs::create_dir_all(&deno_cache).unwrap();
+    assert_eq!(fs::read_dir(&deno_cache).unwrap().count(), 0);
+    let asset_grant =
+        "--runtime-arg=--allow-read=../provider/target/lykn/build/plugin-fixture/templates";
+    let frozen_flag = "--runtime-arg=--frozen=true";
     let link = run(
         &binary,
         &consumer,
-        &["plugin", "link", "fixture-tool", "../provider"],
+        &[
+            "plugin",
+            "link",
+            "fixture-tool",
+            "../provider",
+            asset_grant,
+            frozen_flag,
+        ],
     );
     assert!(
         link.status.success(),
@@ -831,19 +844,65 @@ fn frozen_and_cached_only_registration_flags_reach_local_provider_runtime() {
     );
 
     let valid_lock = fs::read(provider.join("deno.lock")).unwrap();
-    let first = run(&binary, &consumer, &["fixture-tool", "Ada"]);
+    let first = run_with_env(
+        &binary,
+        &consumer,
+        &["fixture-tool", "Ada"],
+        "DENO_DIR",
+        &deno_cache,
+    );
     assert!(
         first.status.success(),
-        "cached frozen source run failed: {}",
+        "normal-policy graph preparation failed: {}",
         String::from_utf8_lossy(&first.stderr)
     );
     assert!(String::from_utf8_lossy(&first.stdout).contains("Hello, Ada!"));
+    assert_eq!(fs::read(provider.join("deno.lock")).unwrap(), valid_lock);
+
+    let inherit = run(
+        &binary,
+        &consumer,
+        &["plugin", "link", "fixture-tool", "../provider"],
+    );
+    assert!(
+        inherit.status.success(),
+        "relink to inherited source policy failed: {}",
+        String::from_utf8_lossy(&inherit.stderr)
+    );
+    let state: Value =
+        serde_json::from_slice(&fs::read(consumer.join("lykn.plugins.local.json")).unwrap())
+            .unwrap();
+    assert!(
+        state["commands"]["fixture-tool"]
+            .get("runtimeArgs")
+            .is_none()
+    );
+    let warm = run_with_env(
+        &binary,
+        &consumer,
+        &["fixture-tool", "Ada"],
+        "DENO_DIR",
+        &deno_cache,
+    );
+    assert!(
+        warm.status.success(),
+        "inherited frozen/cached-only run failed with its prepared graph: {}",
+        String::from_utf8_lossy(&warm.stderr)
+    );
+    assert!(String::from_utf8_lossy(&warm.stdout).contains("Hello, Ada!"));
+    assert_eq!(fs::read(provider.join("deno.lock")).unwrap(), valid_lock);
 
     let contradictory_lock =
         br#"{"version":"5","specifiers":{},"jsr":{},"workspace":{"dependencies":[]}}
 "#;
     fs::write(provider.join("deno.lock"), contradictory_lock).unwrap();
-    let frozen = run(&binary, &consumer, &["fixture-tool", "Ada"]);
+    let frozen = run_with_env(
+        &binary,
+        &consumer,
+        &["fixture-tool", "Ada"],
+        "DENO_DIR",
+        &deno_cache,
+    );
     assert_eq!(frozen.status.code(), Some(1));
     let diagnostic = String::from_utf8_lossy(&frozen.stderr);
     assert!(
@@ -857,7 +916,13 @@ fn frozen_and_cached_only_registration_flags_reach_local_provider_runtime() {
     );
 
     fs::write(provider.join("deno.lock"), valid_lock).unwrap();
-    let recovered = run(&binary, &consumer, &["fixture-tool", "Ada"]);
+    let recovered = run_with_env(
+        &binary,
+        &consumer,
+        &["fixture-tool", "Ada"],
+        "DENO_DIR",
+        &deno_cache,
+    );
     assert!(
         recovered.status.success(),
         "restored provider lock did not recover: {}",
