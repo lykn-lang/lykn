@@ -36,7 +36,7 @@ rebase/cherry-pick, propagation, Arc03 or whole-project completion.
 Operator subsequently explicitly authorized only the exact fixture creation/
 publication in [S02's recorded authority](slice02-pinned-package-command/artifacts/jsr-publication-proposal.md#recorded-publication-authority).
 Root completed that normal wrapper action and returned its receipt/source lease.
-S02's original held consumer phase is also complete. S03 correction02 is active;
+S02's original held consumer phase is also complete. S03 correction03 is active;
 CC exclusively owns source/index and CDC planning/index.
 No Arc02 push, CI, release, PR, merge or VM is authorized.
 Arc01's two unused attempts do not transfer. Actual registry and
@@ -62,10 +62,11 @@ remain required; no further upload/version or push/CI authority.
 
 [S03's complete open set](slice03-local-override-composition/slice-plan.md) is
 issued from exact accepted e170. CC owns source/index on direct dispatch; CDC
-owns planning/index. Nine child rows remain open, correction2/5 active from
-15cf1829. C01's canonical gate passed and production defects are repaired;
-remaining inherited-policy/positive-edit evidence and Git-context wording
-prevent acceptance. See S03 cdc-verification.md and preserved prompts. Exact public
+owns planning/index. Nine child rows remain open, correction3/5 active from
+41a5bced. Its independent warm-host canonical/public contrast passes, while a
+bounded fresh-cache check exposed an owning-test setup prerequisite. Correct
+that fixture before Linux readiness; no production repair or blanket cache
+warming. See S03 cdc-verification.md and preserved prompts. Exact public
 behavior, owner adapter/source flag integration, Git/non-Git/atomic outcomes
 and actual point-of-use oracles are resolved before assignment.
 

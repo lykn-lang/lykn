@@ -51,9 +51,11 @@ now independently closes9/9 at e170a7915f106f01199bc7a5db76bbaba9354b0d after
 actual approved public0.1.0 and separate-consumer/lock/CLI/offline/lifecycle
 proof. Arc02 has three rows done/four open and18 child rows done. CDC owns
 planning/index after root/CC lease returns. [S03](arc02-packaged-plugin-dependencies/slice03-local-override-composition/slice-plan.md)
-is issued from accepted e170 for local override/final composition. Correction02
-is active from15cf1829, count2/5, for remaining inherited-policy/edit evidence
-and Git-context prose; C01's corrected production has no identified regression.
+is issued from accepted e170 for local override/final composition. Correction03
+is active from41a5bced, count3/5, for a self-contained cold-host test setup.
+C02 source/evidence review and warm-host CDC canonical/public contrast pass;
+a separately reproduced cold-cache fixture failure still prevents readiness.
+Corrected production has no identified regression.
 CC exclusively
 owns source/index and CDC planning/index. Nine S03 rows remain open despite the
 initial successful doer gate. P08-A02 remains open. Published sourcebb

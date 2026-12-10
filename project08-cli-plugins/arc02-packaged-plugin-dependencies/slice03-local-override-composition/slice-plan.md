@@ -1,18 +1,18 @@
 # S03 — reversible local override and composition
 
-Current disposition: correction 2/5 returned as local candidate
-41a5bcedb277e5f087baf6eee956af3142c30a88 after C01 and C02 doer evidence.
+Current assignment: cc-prompt-iteration03.md, correction3/5, from local candidate
+41a5bcedb277e5f087baf6eee956af3142c30a88 after C01/C02 evidence.
 CDC subsequently reproduced an inherited cached-only test setup failure on a
 cold DENO_DIR (0 passed, 1 failed, 14 filtered; exit 101); see execution notes.
-Correction03 is pending. All nine rows remain open.
-CDC owns source/index after handback and is running independent final gates.
+Correction03 makes that owning fixture self-contained; all nine rows remain open.
+CC owns source/index on direct dispatch; CDC owns planning/index.
 The C02 prompt and original/C01/C02 issued bytes and candidate histories are
 preserved. The original initial prompt is preserved. Exact accepted slice input is
 e170a7915f106f01199bc7a5db76bbaba9354b0d on codex/cli-plugins-packages in
 the existing .worktrees/0.6.x task checkout. S02 closes9/9 at planning2bfd5f89;
 S01/S02 supply18 accepted child rows and A02-01/02/03. Release82/Arc01dacb stay
-unchanged. CDC owns product acceptance; CC has only the bounded four-file
-planning evidence lease for this return.
+unchanged. The bounded four-file planning return closed at90084672; CDC owns
+product acceptance and planning/index.
 
 Same authorized Autonomous whole-Arc02 endpoint and requested models:
 CDC/review gpt-6.1-sol/high, CC gpt-6-luna/high. Existing fresh approved CDC-model
@@ -261,8 +261,10 @@ defects, discriminating cached-only/safety evidence and promised guidance.
 See cdc-verification.md for reproduced failures and preserved original receipts.
 Correction02 adds the remaining inherited cached-only contrary, successful
 distinct native source-edit positive and detected-Git wording qualification.
-No production implementation repair is requested. Correction count2/5; source
-ownership returned to CDC after candidate 41a5bced. The required
+No production implementation repair is requested. Correction03 now addresses
+the independently reproduced cold-host setup failure in the warm frozen/cached
+test, preserving the separate cold contrary and normal Lykn preparation.
+Correction count3/5; source transfers to CC on dispatch. The required
 registry/Linux/final composition gates remain explicit, with original source
 and published artifact provenance preserved. See artifacts/execution-notes.md
 and closing-report.md for exact current counts/log hashes and the row walk.

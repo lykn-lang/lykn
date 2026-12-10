@@ -1,0 +1,24 @@
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.06s
+     Running tests/plugins_local_override.rs (target/debug/deps/plugins_local_override-94d4bfe173a6aafd)
+
+running 1 test
+test frozen_and_cached_only_registration_flags_reach_local_provider_runtime ... FAILED
+
+failures:
+
+---- frozen_and_cached_only_registration_flags_reach_local_provider_runtime stdout ----
+
+thread 'frozen_and_cached_only_registration_flags_reach_local_provider_runtime' (153802610) panicked at crates/lykn-cli/tests/plugins_local_override.rs:835:5:
+cached frozen source run failed: @lykn/plugin-fixture built in target/lykn/build/plugin-fixture/
+error: JSR package manifest for '@std/path' failed to load. Specifier not found in cache: "https://jsr.io/@std/path/meta.json", --cached-only is specified.
+    at file:///Users/oubiwann/lab/lykn/lang/.worktrees/0.6.x/target/lykn/arc02-s03/local-fixtures/.tmpqMdLQJ/provider/target/lykn/build/plugin-fixture/cli.js:2:24
+
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    frozen_and_cached_only_registration_flags_reach_local_provider_runtime
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 14 filtered out; finished in 0.52s
+
+error: test failed, to rerun pass `-p lykn-cli --test plugins_local_override`
