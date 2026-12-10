@@ -1,11 +1,11 @@
 # Arc03 S02 CDC verification
 
-**Current local acceptance:** correction02/5 at08a20a1a independently passes8/
-current full Mac gate; [fresh02](../artifacts/fresh-review02.md) confirms source
-MUST finding resolved and exact v2 workflow ready for an approval question.
-Current7done/2open (07/09 actual Linux/final fresh closure). S01-01/09 reclosed.
-Actual named-ID14 late timing/routing/format deviations remain, not retroclaimed.
-No external action authorized by local acceptance.
+**Final acceptance2026-12-10 Chicago:9/9done** at08a20a1a after correction02/5.
+Independent current Mac and actual Ubuntu48566784981 pass; final fresh review03
+unconditionally accepts composition. [Final primary receipt](artifacts/evidence/ubuntu-attempt01/receipt.md)
+and [arc verification](../cdc-verification.md) govern current applicability.
+Earlier reviews below retain their actual identities/statuses, not competing
+current claims. Named-ID14 late timing/routing/format deviations remain explicit.
 
 Historical fresh finding: correction02/5 at c4. Guide09-ID18/
 07-ID13 MUST applies to nine independent reads; [fresh review01](../artifacts/fresh-review01.md)
@@ -147,3 +147,33 @@ past timing is not rewritten. S02-02–06/08 remain done on actual current8/prim
 evidence. S02-07/09 still open for actual approved Linux plus final fresh verdict/
 closure/retrospective. Local source/workflow readiness is not unconditional arc
 acceptance or authority to push. Original S01 count1/5; S02 count2/5, no reset.
+
+## Review04 — actual Ubuntu and final composition
+
+CDC independently read complete REST job.api.raw, verified all five durable
+hashes and actual run/job/head/product identity; source stayed clean08. Root
+performed the exact approved push and same-job downloads. First formatted
+job.raw is partial31records/no footer; complete REST12288lines/3354130bytes is
+the primary. No CI rerun or duplicate local gate. Final fresh reviewer independently
+verified this same evidence and source fences; [attributed final verdict](../artifacts/fresh-review03-final.md).
+
+Actual Ubuntu26.04.1 x86_64/Rust1.97.0/Deno2.9.6:49Rust result records/1891passed,
+all0failed/ignored/filtered, creator8/8 in2.46s, combined1578/67steps, docs482/
+15nonselected, cites64/601, canonical package16 and finaltrackedGitdiff0.
+Product equality excludes only reviewed workflow. Same source's independent Mac
+Review03 remains the local counterpart; no old c4 control is relabelled08.
+
+The actual Linux compound outputs plus executed assertions substantiate cold
+copied binary, ordinary registered generator, DSL4/build/dist, original-parent
+removal before link, canonical selected stage, native tail/five-field context,
+denial1, declared missing asset2 with stale built bytes preserved, recovery0,
+unlink0/empty state and restored unprepared package2. No registry/cache shortcut.
+Expected E0451/E0061 are explicit passing compile_fail controls, not failures;
+fixture diagnostics and cargo-binstall provisioning WARN remain in raw bytes.
+Linux DD53 external body is absent/skipped inside a passing wrapper; Mac body
+compile is separate. Empty populations/docs exclusions/comma limit remain.
+
+S02-07 now done on actual platform/gate/cleanliness evidence. S02-09 now done
+on this independent disposition, unconditional final fresh review, final close/
+retrospective and parent reconciliation. All9done; original correction count2/5.
+No further CI/publication/source propagation/Arc04/project closure follows.

@@ -1,28 +1,27 @@
 # Project 08 — CLI plugins
 
-Latest narrow authority2026-12-10 Chicago: explicit Operator “I approve!” grants
-reviewed671df339 push to the exact -v2 GitHub ref and up to3CI-only Ubuntu
-attempts, immutable08/gate/tools/permissions. Verbatim question/reply and initial
-approval snapshot/current attempt1/3 counter: arc03-plugin-create-reference/artifacts/ubuntu-witness-authority.md.
-Root owns source/index/transport; CDC planning and final review. Earlier no-remote
-statements below remain chronology except for this exact newly approved scope.
+Current2026-12-10 Chicago: Arc03 closed18/18child and7/7arc at clean
+08a20a1aa6da782d01c17244377a4d8a60f3e698 on codex/cli-plugins-scaffolder in
+.worktrees/0.6.x. Current project-plan and arc03-plugin-create-reference/
+{cdc-verification.md,closing-report.md,cdc-retrospective.md} govern final evidence.
+S01 nine/S02 nine close with original1/5 and2/5 correction counts, actual current
+Mac/Ubuntu and unconditional fresh final review. Process timing/application,
+network-route and formatting misses stay explicit; no retrocompliance claim.
 
-Current authority2026-12-10 UTC: Operator requested local release integration
-and whole Arc03 continuation. Root fast-forwarded release82→6884 locally, no
-push. Arc03 implementation is exclusively on codex/cli-plugins-scaffolder based
-on6884 in existing .worktrees/0.6.x. Corrected08a20a1a independently passes8/
-current full Mac gate; fresh02 confirms mandatory read finding resolved. S01
-restored9/9, S02 local7/9 after correction02/5. Exact new validation671df339 on
-the -v2 ref is fresh-reviewed ready for approval; old c4/78fe remain historical.
-Actual Linux/final closure pending approved run48566784981, attempt1/3 started.
-CDC owns planning;
-root receives source/index for the explicit approval/remote transport phase.
-CDC/reviewer remains OpenAI gpt-6.1-sol/high;
-CC gpt-6-luna/high, no substitution. CDC owns planning; CC owns source/index
-during assignments. Whole arc03-plugin-create-reference through independent
-review/closure/retrospectives is authorized; no Arc04/project closure or new
-external action. Current project-plan entry governs; completed-arc statements
-below retain historical authority rather than deny this later assignment.
+Operator's local-integration instruction fast-forwarded release82→6884 before
+Arc03; release/Arc02 remain6884, Arc03 task08 is unmerged. Exact approved671
+validation -v2 push/run48566784981 succeeded,1/3 attempts used,2unused. Verbatim
+question/reply/receipt: arc03-plugin-create-reference/artifacts/ubuntu-witness-authority.md.
+Root performed transport and returned source/index clean08; CDC owns final
+planning/source verification. Partial formatted log and complete same-job REST
+primary are distinct; all warnings/exclusions and residual owners remain.
+
+Requested CDC/reviewer OpenAI gpt-6.1-sol/high and CC gpt-6-luna/high remain;
+no substitution. CDC owns planning; CC source/index only during assignments.
+Parent P08-A03/12/13 done, project active5done/14open. No further CI/test replay,
+publication/release/PR/merge/source propagation/Arc04/project closure. Unused CI
+attempts do not transfer. Completed-arc statements below preserve historical
+authority rather than competing current status.
 
 Arc02 is closed2026-12-09 Chicago:27child/7arc rows independently done at
 6884d0a65aa9f72877a3fb3047ac13cad48f7542 on codex/cli-plugins-packages in

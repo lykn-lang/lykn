@@ -2,7 +2,9 @@
 
 **Current restored close:**9/9 at08a20a1a after independent S02 C02/fresh02
 applicability. Mandatory read rule fixed, full Mac gate0/focus8; original timing
-and failed attempts retained in verification/retrospective. No whole-arc close.
+and failed attempts retained in verification/retrospective. Subsequent actual
+Ubuntu48566784981 and final fresh03 close the [whole arc](../closing-report.md);
+both wording owners below are fulfilled by S02. Historical holds remain below.
 
 Historical later hold: fresh assembly review reopened01/09 (7done/2open) for
 mandatory independent-read concurrency, now owned by S02 correction02. Historical

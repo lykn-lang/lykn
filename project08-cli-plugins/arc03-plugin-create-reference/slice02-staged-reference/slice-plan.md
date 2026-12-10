@@ -1,8 +1,10 @@
 # Arc03 S02 — staged public reference
 
-Status: local08 accepted7/9 after correction02/5 and fresh02,2026-12-10 Chicago.
-01 reclosed with chronology retained;07/09 held for actual Linux/final closure.
-C4/old78 remain historical. Reviewed671 v2 is approval-ready, not authorized.
+Status: closed9/9 at08a20a1a,2026-12-10 Chicago, after correction02/5,
+independent current Mac/full Ubuntu gate and final fresh composition PASS.
+[Verification](cdc-verification.md), [close](closing-report.md) and
+[retrospective](cdc-retrospective.md) retain all earlier identities and timing.
+Approved671 v2/run48566784981 succeeded on attempt1/3;2unused, no further CI.
 Initial assignment began from independently accepted S01
 edc54b6d141a5989a4a95a3fe8226579a1e7224c (close planningf15380b6).
 Latest completed assignment [cc-prompt-iteration02.md](cc-prompt-iteration02.md),

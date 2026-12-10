@@ -1,7 +1,7 @@
 ---
 project: project08-cli-plugins
 status: active
-version: "1.17"
+version: "1.18"
 planned-release: null
 implementation-source: release/0.6.x
 depends-on: []
@@ -23,14 +23,16 @@ the extension contract should serve unrelated domains too.
 
 ## Authorization and current status
 
-**Later narrow external authority2026-12-10 Chicago:** Operator explicitly
-replied “I approve!” to exact reviewed671df339/-v2 push and up to three CI-only
-Ubuntu attempts, immutable product08/full gate/tools/permissions. [Verbatim record](arc03-plugin-create-reference/artifacts/ubuntu-witness-authority.md)
-governs;3authorized, attempt1/3 now started as run48566784981,2unused. Root owns source/index/transport,
-CDC planning/final review. Actual Linux/final closure remain pending; no other
-push/ref/publication/release/merge/propagation/Arc04 authority.
+**Current status2026-12-10 Chicago: Arc03 closed18/18child and7/7arc** at
+08a20a1aa6da782d01c17244377a4d8a60f3e698 on clean codex/cli-plugins-scaffolder
+in .worktrees/0.6.x. [Final verification](arc03-plugin-create-reference/cdc-verification.md),
+[close](arc03-plugin-create-reference/closing-report.md) and
+[retrospective](arc03-plugin-create-reference/cdc-retrospective.md) reconcile
+current independent Mac/full Ubuntu/fresh unconditional composition evidence.
+P08-A03/12/13 now done: project remains active5done/14open. Arc04/05 unassigned;
+no whole-project acceptance or Arc03 release propagation.
 
-**Current Arc03 authority —2026-12-10 UTC (December9 Chicago).** Verbatim
+**Arc03 authority recorded2026-12-10 UTC (December9 Chicago).** Verbatim
 Operator: “let's get all of the latest code merged to the release/0.6.x branch,
 and then let's dive into arc03!” Root completed the authorized clean local
 fast-forward release82f1b65b→accepted Arc02 product
@@ -41,29 +43,31 @@ composition, closure and CDC retrospectives. No Arc04 or project closure.
 
 Requested OpenAI roles remain CDC/reviewer `gpt-6.1-sol`/high and CC
 `gpt-6-luna`/high, no substitution. CDC `/root/cdc_arc01` owns planning and
-source setup; CC `/root/cdc_arc01/cc_arc01` owns source/index during explicit
+final verification; CC `/root/cdc_arc01/cc_arc01` owned source/index during explicit
 assignments. Fresh same-approved-model no-edit review checks arc composition;
 `cdc-verification.md` records actual independent reviewer attribution.
 Implementation home remains `.worktrees/0.6.x`, exclusively reassigned to
 dedicated `codex/cli-plugins-scaffolder` created directly from clean6884.
 Planning began clean64a1ca21; release6884/Arc02packages6884/Arc01dacb preserved.
 Source guides load before dependent edits; authored tooling is Lykn, with no
-Python execution. Arc03 has two usable slices; S01 is independently accepted
-9/9 at edc54b6d after correction01/5 with focused5, package inventory16 and
-unchanged Mac canonical gate0 historically. Fresh assembly at c4 found one
-mandatory source-guide application gap: nine independent reads were sequential.
-S02 correction02/5 candidate08a20a1a now has the Promise:all barrier and missing-
-template control, independently focused8/full Mac gate0 (49Rust/1891cases).
-Fresh02 confirms corrected applicability: S01 restored9/9, S02 local7/9 with
-07/09 held. Actual c4/78fe records remain historical, not relabelled. New
-validation671df339 is direct08 child on unique -v2 ref; exact source/Mac/workflow
-is reviewed ready for an approval question, unchanged gate/tools/permissions.
-Actual Linux/final closure held; approved attempt1/3 is in progress at exact671,
-2unused. CDC owns planning; root owns source/index/remote transport and monitoring.
-CC owns source/index during execution; CDC owns planning. No Arc03 push,
-remote CI, publication, release or later propagation is
-authorized; prior CI budgets do not transfer. Historical checkpoints below
-retain their original authority/source chronology.
+Python execution. S01 closes9 after1/5 correction; S02 closes9 after2/5.
+Fresh assembly found a mandatory independent-read application gap despite prior
+guide reading; actual08 Promise:all/pre-acquisition negative resolves it. Earlier
+c4/78fe evidence and late named-guide/network-route/format/summary timing retain
+their chronology. Current Mac and Ubuntu pass49Rust records/1891cases, creator8,
+combined1578/67, docs482/15nonselected, cites64/601 and package16.
+
+Operator explicitly replied “I approve!” to the exact reviewed671/-v2 push and
+up to3CI-only Ubuntu attempts on fixed08/gate/tools/permissions. [Verbatim authority](arc03-plugin-create-reference/artifacts/ubuntu-witness-authority.md)
+and [primary receipt](arc03-plugin-create-reference/slice02-staged-reference/artifacts/evidence/ubuntu-attempt01/receipt.md)
+record root's sole push/run48566784981 success:1/3used,2unused. Complete REST
+primary preserves the full gate; initial formatted capture is partial and kept
+separately. Expected compile_fail annotations, provisioning WARN and Linux DD53
+external-body absence are retained. CDC now owns final planning/source verification
+after root returned clean08; no further builds/tests/CI needed. Release/Arc02
+stay6884; Arc03 remains unmerged. Only the approved validation ref was pushed.
+Unused attempts do not transfer; no publication/PR/release/Arc04 action follows.
+Historical checkpoints below retain their original authority/source chronology.
 
 **Completed Arc02 authority — 2026-12-09.** Verbatim Operator instruction:
 
@@ -316,7 +320,7 @@ candidate is specified separately in the contract.
 |---|---|---|---|
 | [Arc01 — local plugins](arc01-local-plugins/arc-plan.md) | Explicit registration, static catalogue, executable and Lykn-project providers, local lifecycle and public guidance | Existing 0.6.x facilities; no consumer build dependency for independent tools | Closed2026-12-09:27/27child and7/7arc done atdacb3a79, fresh review/macOS/PTys/actual Ubuntu48240604239 full gate/final diff |
 | [Arc02 — packaged plugin dependencies](arc02-packaged-plugin-dependencies/arc-plan.md) | Pinned consumer tool dependencies, metadata/exports/assets, graph/lock preparation and reversible local overrides | Accepted Arc01 dacb | Closed27child/7arc at6884, actual JSR/Mac/Ubuntu/fresh assembly; now locally integrated release/0.6.x |
-| [Arc03 — create/reference](arc03-plugin-create-reference/arc-plan.md) | Bundled Lykn scaffolder/reference, ordinary generated plugin and separate consumer, bounded staged-child invocation test | Accepted6884 lineage; corrected08 source/Mac and exact671 workflow fresh-reviewed | Active; S01done9/9,S02local7/9; actual Linux/final closure held, no remote approval |
+| [Arc03 — create/reference](arc03-plugin-create-reference/arc-plan.md) | Bundled Lykn scaffolder/reference, ordinary generated plugin and separate consumer, bounded staged-child invocation test | Accepted6884 lineage; source08, validation671 only | Closed18child/7arc, independent Mac/Ubuntu48566784981 and unconditional fresh03; release remains6884 |
 | `arc04-bitwig-plugin-adoption` | A useful Bitwig tool consumes the public extension contract | Accepted host contract plus an agreed Bitwig operation and available owning-project substrate | Roadmap only; no invented host readiness |
 | `arc05-book-tooling-plugins` | Tooling chapter teaches the capability through the reference and third-party authoring | Accepted API and Arc03 reference; Arc04 evidence only for actual Bitwig claims; coordinate existing book owner | Roadmap only |
 

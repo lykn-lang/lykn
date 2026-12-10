@@ -87,4 +87,6 @@ application, and a green documented-only lint subset is not a full style verdict
 Independent assembled-source review caught this before external approval. A
 future bounded applied-rule review and explicit known tool-route field may be
 worth assessing; neither is adopted globally or claimed effective by this record.
-Both earlier wording owners are now fulfilled; actual Linux/final arc still held.
+Both earlier wording owners are now fulfilled. Subsequent actual Ubuntu48566784981
+and unconditional fresh03 complete the [arc](../cdc-verification.md); the prior
+held statements above preserve their original checkpoint chronology.

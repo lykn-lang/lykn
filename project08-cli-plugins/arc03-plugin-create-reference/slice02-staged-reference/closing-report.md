@@ -1,4 +1,21 @@
-# Arc03 S02 — CC candidate return
+# Arc03 S02 — final close and preserved CC candidate return
+
+**Closed2026-12-10 Chicago:9/9done at08a20a1a**, correction02/5. Current
+[CDC verification](cdc-verification.md), [Ubuntu primary receipt](artifacts/evidence/ubuntu-attempt01/receipt.md)
+and [final fresh verdict](../artifacts/fresh-review03-final.md) supersede the
+historical candidate/hold statements below. Independent current Mac focused8/
+full gate and approved actual Ubuntu48566784981 validate the same product.
+Ubuntu:49Rust records/1891passed, creator8, combined1578/67, docs482/15excluded,
+cites64/601, package16, product/finaltracked diff0. Expected compile_fail controls,
+provisioning WARN and Linux DD53 body absence remain explicit in the receipt.
+
+All public ordinary/core/staged source-removal/context/grant/asset/recovery/
+unlink/not-prepared criteria are independently evidenced; final Linux closes07,
+final fresh applicability and required records close09. [Retrospective](cdc-retrospective.md)
+retains actual process misses. S01 nine plus S02 nine are18child rows, not27.
+Only validation671 was pushed; release remains6884 and source task08 clean.
+No new publication/Arc04/project closure or release propagation. All text below
+is the preserved chronological CC/local-review record, not current status.
 
 **Current local acceptance:** source08 after correction02/fresh02,7done/2held
 (07/09 actual Linux/final closure). Independent focused8/full Mac gate0 and

@@ -1,4 +1,4 @@
-# Actual Ubuntu attempt01 — completed success, final review pending
+# Actual Ubuntu attempt01 — completed success and independently accepted
 
 2026-12-10 Chicago. [Run48566784981](https://github.com/lykn-lang/lykn/actions/runs/48566784981),
 job149223614534, event push, run_attempt1, exact validation
@@ -31,13 +31,13 @@ Rust1.97.0, Deno2.9.6; contents/metadata read, exact head/product and product-tr
 equality excluding sole workflow. Frozen root assertion graph preparation passed.
 One unchanged make check with verified output env passed:
 
--49 Rust result records,1891passed, all0failed/ignored/filtered. Creator8/8 in2.46s;
+- 49 Rust result records,1891passed, all0failed/ignored/filtered. Creator8/8 in2.46s;
   native104/233/language1217, M6-14, executable4/lifecycle5/project8/package1/
   local15/permissions16/scaffold1 included. New missing-template case executes.
--Combined JS+compiled-Lykn1578/67steps,0failed; docs482/0failed,15nonselected
+- Combined JS+compiled-Lykn1578/67steps,0failed; docs482/0failed,15nonselected
   blocks; citations64documents/601historical entries. Three zero-test Rust
   records and empty compiled dd-58 file remain empty populations.
--Package inventory includes all16 canonical files; final tracked Git diff0.
+- Package inventory includes all16 canonical files; final tracked Git diff0.
   Source code/lock/gate not modified. Native job metadata confirms each step0.
 
 Lines1451–1684 retain actual core/ordinary public generation, DSL4, normal
@@ -66,6 +66,8 @@ Mycelium/Windows/Deno2.3.1/general dependency-bearing relocation claim. Known
 comma-runtime limit and M6CI/TPKG/ASYNCGUIDE owners remain unchanged. No new
 publication/release/source propagation or Arc04 action.
 
-Full CDC/fresh actual-evidence final verdict and normal closing records remain
-required before held rows close. Successful metadata alone and partial formatter
-receipt were deliberately insufficient; final verdict uses the complete REST file.
+Full CDC/fresh actual-evidence final verdict and normal closing records now
+complete the held rows: [final fresh03](../../../../artifacts/fresh-review03-final.md)
+and [arc verification](../../../../cdc-verification.md). Successful metadata alone
+and partial formatter receipt were deliberately insufficient; final verdict uses
+the complete REST file. No additional execution was needed.

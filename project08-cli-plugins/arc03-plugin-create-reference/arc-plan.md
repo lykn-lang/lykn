@@ -1,7 +1,8 @@
 # Arc03 — bundled plugin creator and public reference
 
-Status: corrected08 local/fresh02 PASS; S01 current9/9, S02 current7/9.
-Actual Linux/final closure held; exact671 v2 ready for approval, v1.5.
+Status: closed18/18child and7/7arc at08a20a1a, actual current Mac/Ubuntu
+48566784981 and unconditional fresh03 PASS, v1.6. [Final verification](cdc-verification.md),
+[close](closing-report.md) and [retrospective](cdc-retrospective.md).
 Authored2026-12-09 Chicago, issued December10. Parent: [project plan](../project-plan.md).
 Authority: Operator's local-release-integration/Arc03 instruction in the parent
 current entry; continuing Autonomous Mode through this entire arc only.
@@ -35,7 +36,7 @@ Planning/source handoffs are serial. Five correction iterations per slice.
 | Slice | Usable increment | Dependencies / state |
 |---|---|---|
 | [S01 — bundled create](slice01-bundled-create/slice-plan.md) | Cold binary creates a source-only plugin project with pure library, CLI, asset, DSL tests and build/test/stage instructions; bounded grants and no overwrite | Current9/9 restored at08 via S02C02/fresh02; historical edc/reopening chronology retained |
-| [S02 — staged reference consumption](slice02-staged-reference/slice-plan.md) | Public reference/consumer walkthrough and permanent one-child create→build→test→stage→relocate→activate→invoke integration test; final composition/platform witnesses | Local08 accepted7/9 afterC02;07/09 actual Linux/final closure held,671 v2 approval-ready |
+| [S02 — staged reference consumption](slice02-staged-reference/slice-plan.md) | Public reference/consumer walkthrough and permanent one-child create→build→test→stage→relocate→activate→invoke integration test; final composition/platform witnesses | Closed9/9 at08 afterC02, current Mac/actual Ubuntu671 and unconditional fresh03 |
 
 Two slices separate the shipped creation capability from its public staged
 consumer/reference integration. There is no validation-only third slice.
@@ -211,14 +212,18 @@ original failures/warnings/exclusions, exact revisions and unrun checks.
 CDC independently reviews diff/intake and reproduces substantive row evidence.
 Fresh approved reviewer checks assembled actual one-child/current-product
 composition and final platform conditions. Required actual macOS/Linux witness
-is held until available. No Arc03 remote push/job/publication is authorized;
-prepare a concrete reviewed immutable-product Linux packet for Operator later.
-Previous CI budgets expired. No Windows, full Mycelium or Deno2.3 promise.
+is complete at08. Exact671 v2 validation push/run48566784981 was separately
+approved and passed;1/3attempts used,2unused. No further push/job/publication or
+later-arc budget follows. No Windows, full Mycelium or Deno2.3 execution promise.
 Preserve D-2612-M6CI ordinary-CI debt and other prior-arc residuals; don't repair
 unrelated staging/npm/book/Bitwig work. Slice/arc closing reports, verification,
 retrospectives and parent bubble-up are mandatory before full closure.
 
 ## Version history
+
+- v1.6 —2026-12-10 Chicago: close18child/7arc on actual08 Mac/Ubuntu and final
+  fresh03. Preserve partial capture/full same-job REST, warnings/exclusions and
+  process deviations; parent P08-A03/12/13 done, no next arc or propagation.
 
 - v1.5 —2026-12-10 Chicago: actual08 concurrent read barrier/negative, independent
   eight-case/full Mac gate and fresh02 restore local conformance. Preserve late

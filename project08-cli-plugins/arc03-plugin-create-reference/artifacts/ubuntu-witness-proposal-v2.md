@@ -1,4 +1,9 @@
-# Arc03 Ubuntu witness v2 — approval pending
+# Arc03 Ubuntu witness v2 — completed approved operation
+
+**Final2026-12-10 Chicago:** approved exact671 push/run48566784981 succeeded;
+1/3used,2unused. [Primary receipt](../slice02-staged-reference/artifacts/evidence/ubuntu-attempt01/receipt.md)
+and [final fresh verdict](fresh-review03-final.md) complete the witness. No further
+CI or transferred budget. Preparation/readiness statements below retain history.
 
 **Later authority2026-12-10:** Operator explicitly replied “I approve!” to the
 exact push/up-to-three-attempt question. [Verbatim authority and initial budget](ubuntu-witness-authority.md)

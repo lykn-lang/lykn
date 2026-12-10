@@ -1,12 +1,14 @@
 # Arc03 Ubuntu authority —2026-12-10 Chicago
 
-Current counter: **attempt1/3 started,2unused**, not a completed Linux witness.
+Current counter: **attempt1/3 completed success,2unused**. No further CI needed.
 Root's exact push created only the approved -v2 ref at671df339. GitHub
 [run48566784981](https://github.com/lykn-lang/lykn/actions/runs/48566784981),
 event push, workflow Arc03 Linux witness, exact head671df339, created
-2026-12-10T14:21:29Z, reported in_progress. Original push receipt is source
-target/lykn/arc03-s02/ubuntu-attempt01/push.raw. No other effect reported.
-Final job/raw metadata/outcome still pending; all Linux-dependent rows stay open.
+2026-12-10T14:21:29Z, job149223614534 completed success14:24:01Z.
+[Exact primary receipt](../slice02-staged-reference/artifacts/evidence/ubuntu-attempt01/receipt.md)
+preserves the incomplete formatted capture separately from complete same-job
+REST log and original run/job metadata. No rerun or other effect. Root returned
+source/index lease at clean08; CDC/fresh final verdict governs row closure.
 
 Root received the Operator's explicit answer to this displayed question,
 verbatim:
@@ -25,16 +27,17 @@ Initial approval snapshot: **three CI-only Ubuntu attempts authorized;0used**.
 No old budget transfer. Root revalidated clean source/validation/direct parent/
 release6884/single push URL and live remote-ref absence before first effect.
 
-Root owns source/index and remote transport/monitoring; CDC owns planning and
-independent final evidence/closure review. Same approved CDC/reviewer Sol6.1/high
+Root owned source/index and remote transport/monitoring during the run; CDC now
+owns source/index and planning for independent final evidence/closure review.
+Same approved CDC/reviewer Sol6.1/high
 and CC Luna6/high, no substitution. Normal exact-ref push with no-follow-tags;
 no force/other refs/tags/PR/merge/source propagation/publication/release/VM/Arc04.
 Immutable product/full gate/Rust1.97.0/Deno2.9.6/read-only single-job permissions;
 setup-only amendments need fresh review before any permitted forward push.
 Product/gate/tools/permissions change or budget exhaustion returns to Operator.
 
-Actual Linux remains unrun at this authority record. No S02-07/09 or arc row
-closes by authorization alone. Retain exact run/head/original logs/populations/
+The initial authority snapshot preceded Linux execution. No row closes by
+authorization alone. Retain exact run/head/original logs/populations/
 warnings/conditional bodies/equality/final tracked result, then CDC and existing
 fresh reviewer must give actual-evidence applicability and final verdict before
 normal S02/arc close/retrospectives/project bubble-up. No local gate replay needed.
