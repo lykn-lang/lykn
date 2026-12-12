@@ -1,7 +1,7 @@
 ---
 project: project08-cli-plugins
 status: active
-version: "1.21"
+version: "1.22"
 planned-release: null
 implementation-source: release/0.6.x
 depends-on: []
@@ -27,7 +27,8 @@ the extension contract should serve unrelated domains too.
 Rust tool and Make targets”. [S02's native-port open set](arc05-book-tooling-plugins/slice02-python-free-book-build/slice-plan.md)
 is ready for the same approved Luna6/high CC; source remains book task18f,
 language08 frozen, no Python exception or remote action. S01's independent
-initial review closes5/9 and keeps4 open with real CLI/429/0/19 evidence;
+initial review was5/9; supplementary executable-provider coverage finding
+reopens S01-02, now4done/5open with real CLI/429/0/19 evidence retained;
 specific chapter corrections resume after accepted port. Arc05 now eight
 composition/child rows, including this real prerequisite. Project counts remain
 5done/14open and no design freeze follows current documentation acceptance.
@@ -467,6 +468,10 @@ implementer has been dispatched and no source files changed. Implementation,
 independent review, composition and human acceptance remain future work.
 
 ## Version history
+
+- **v1.22 —2026-12-12:** supplementary S01 review reopens overbroad
+  provider-kind disposition for missing executable-adapter teaching; preserve
+  original five/four tally and actual proof, current four/five. S02 unaffected.
 
 - **v1.21 —2026-12-12:** exact book-local Rust/Make choice resolves S02
   architecture. Open complete substantive port packet; retain S01 independent

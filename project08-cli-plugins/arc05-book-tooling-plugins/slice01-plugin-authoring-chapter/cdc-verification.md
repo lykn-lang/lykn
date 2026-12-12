@@ -7,7 +7,7 @@ Candidate `18f0880bda4ef992fce3032aacc048aa1dfb2b5e`, clean dedicated book
 `a88fce5ae40c064a2789195ee2895232c8f6540ec992ec92f83bc83b2738dd0d`.
 Assignment `cc-prompt.md`, correction count0/5. No backend identity invented.
 
-**Current verdict: NOT ACCEPTED. Five rows independently done; four remain
+**Current verdict: NOT ACCEPTED. Four rows independently done; five remain
 open.** The useful chapter candidate is locally preserved; no rendered output,
 slice close, arc composition or design freeze is claimed. Subsequent Operator
 instruction requires porting both Python programs, and explicit architecture
@@ -16,6 +16,15 @@ No Python was executed. S01 content corrections wait for accepted S02 and a new
 preserved numbered prompt; original18 and initial prompt stay intact.
 
 ## Direct inspection and definite findings
+
+**Supplementary review correction2026-12-12:** root flagged the missing
+executable-provider explanation promised by the design. CDC independently
+searched/reread the full18f chapter and confirmed no executable adapter/program/
+configured prefix-args teaching. Initial S01-02 `done` was overbroad; reopen it
+while retaining the actual reproduced help/argv/context evidence. Original
+initial tally was5done/4open; current4done/5open is the corrected verdict.
+No candidate changed and no new runtime experiment is needed for the omitted
+narrative. This is also a reviewer coverage miss, not only a CC omission.
 
 CDC read the complete current chapter and diff, actual accepted08 guide04f–j,
 canonical generator/template and consumer, book/writer instructions, current
@@ -41,7 +50,14 @@ Findings for the next actual S01 correction:
    behavior is conflated with arbitrary descendant cleanup (a process lifecycle
    boundary discussed earlier). Say a later I/O failure reports and retains the
    partial new directory; keep process supervision explanation in its own place.
-4. **P01, polish, line22:** plugin table text exactly matches current root help,
+4. **F04, correctness-grade, lines125–157:** provider kinds are incompletely
+   taught: executable adapter is absent. Add a concise three-kind comparison
+   (executable explicit program+configured prefix args/no host build/no PATH;
+   lykn-project provider source build/public export; package prepared exact pin/
+   compiled export). State runtime flags for an executable belong to its args
+   if it invokes a runtime. Keep unchanged tail and consumer policy boundary;
+   no executable snippet or additional runtime experiment is required.
+5. **P01, polish, line22:** plugin table text exactly matches current root help,
    so it is not a false command listing. It could usefully mention create and
    management in surrounding prose without presenting a fabricated help dump.
 
@@ -103,7 +119,7 @@ compliance that the baseline could not provide.
 | Row | Status | Evidence strength and applicability |
 |---|---|---|
 | S01-01 | done | Reconciled source/help/primary credits and retained core teaching. P01 is optional polish, not a false help listing. |
-| S01-02 | done | Reproduced actual catalogue/help/argv/context/cwd/exit and inspected matching accepted08 ownership contract. |
+| S01-02 | open | F04 missing executable kind; initial overbroad done reopened. Actual catalogue/help/argv/context/cwd/exit evidence remains reproduced and unchanged. |
 | S01-03 | done | Reproduced canonical source library/CLI/tests4, build/dist/metadata/asset and actual lock inspection. |
 | S01-04 | open | Intended public activation reproduced; literal recipe needs F01 explicit cwd movement before acceptance. |
 | S01-05 | open | Real negative controls reproduced, but F02 vector and F03 partial-directory teaching need correction. |

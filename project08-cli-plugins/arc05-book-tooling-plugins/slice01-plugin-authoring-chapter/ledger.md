@@ -2,13 +2,14 @@
 
 Opened2026-12-12. Nine rows; doer claims remain attested until CDC reproduction.
 
-Initial18f independent review:5done/4open. No slice acceptance; retained versus
+Initial18f review was5done/4open; supplementary confirmed F04 reopens S01-02,
+now4done/5open. No slice acceptance; retained versus
 fresh evidence on resumption must be assessed against accepted port/correction.
 
 | ID | Criterion | Verify | Significance | Origin | Status | Evidence | Notes |
 |---|---|---|---|---|---|---|---|
 | S01-01 | Chapter retains useful core workflows and accurately explains the primary language executable as plugin host with concrete credited inspirations. | Read actual diff/current08 help, verified Cargo/Rebar3/gh primary links and subsection flow. | correctness-grade | P08-14 | done | Reconciled [CDC18 review](cdc-verification.md). | General prose, no invented REPL/compiler-dependency claim; optional P01 table polish. |
-| S01-02 | Discovery/activation, provider kinds, naming/help and argument/process/context contract match accepted08. | Check chapter against guide04f–j and real list/help/inspect including quoted argv and nested cwd/context. | serious | Accepted API | done | Reproduced [CDC18 review](cdc-verification.md). | Root metadata help does not build; tail help executes. |
+| S01-02 | Discovery/activation, provider kinds, naming/help and argument/process/context contract match accepted08. | Check chapter against guide04f–j and real list/help/inspect including quoted argv and nested cwd/context. | serious | Accepted API | open | Reproduced actual help/context evidence retained in [CDC18 review](cdc-verification.md); F04 confirmed missing executable-kind narrative. | Initial done was overbroad and reopened explicitly; no source change or evidence erasure. |
 | S01-03 | Source-first authoring explains pure library/CLI/tests, exports, descriptor/assets and caller/provider ownership through an ordinary generated plugin. | Generate fresh named child; inspect actual layout/metadata; compile/run taught pure function; build and run actual four starter tests. | serious | Reference authoring requirement | done | Reproduced [CDC18 review](cdc-verification.md). | Typed pure source/named top-level exports; no generated-source edits. |
 | S01-04 | The literal chapter commands build/test/dist and activate the child from a separate consumer through normal public registration. | Execute fresh recipe from chapter; observe exact greeting, selected output and context; inspect stage descriptor/asset/config. | serious | P08-13/14 composition | open | | No privileged tests/registration, no broad grants. |
 | S01-05 | Sharing/package preparation/local overrides and failure/permission/lifecycle limitations are accurate and usable. | Inspect conditional package instructions against04h–j; execute local negative controls for unknown child, asset denial, existing destination preservation; verify no false publication/lock claim and comma limitation. | correctness-grade | Accepted package/host contract | open | | New package publication excluded; frozen/offline require real prepared state. |

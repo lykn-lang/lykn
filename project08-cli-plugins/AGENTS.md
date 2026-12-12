@@ -4,7 +4,8 @@ Current resolved architecture2026-12-12: Operator selected “Book-local Rust
 tool and Make targets”. S02 native-port open set is complete; the same Luna6/high
 CC receives book source/build lease on issue, root owns Git transport and CDC
 planning/review. Book source baseline18f; accepted language08 remains frozen.
-S01 independently5done/4open, with future chapter corrections after accepted port.
+S01 initial5done/4open was corrected on confirmed missing executable-provider
+coverage; current4done/5open, with chapter corrections after accepted port.
 No Python run/parity exception, new native language CLI or broad helper waiver.
 Arc05 eight current rows remain open; project5done/14open. Earlier pending-choice
 text below preserves chronology and is superseded by this exact answer.

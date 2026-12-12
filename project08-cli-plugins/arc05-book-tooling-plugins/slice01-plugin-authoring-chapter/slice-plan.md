@@ -15,7 +15,8 @@ independent review. Book source/build lease returned to CDC/root. S02 port
 architecture is being resolved before new assignments; no legacy Python run,
 no builder bypass. The original prompt remains unchanged and preserved. Its
 historical pending-exception instructions are superseded by this new decision.
-Independent CDC review now closes five rows and leaves four open; see
+Initial CDC review closed five; supplementary F04 coverage correction reopens
+S01-02. Current four done/five open; see
 cdc-verification.md for actual runs, definite content findings and held gates.
 No slice acceptance. Required rendering/regression behavior will be
 verified through the accepted Python-free port, not a frozen-Python exception.

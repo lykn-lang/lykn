@@ -1,7 +1,7 @@
 ---
 arc: arc05-book-tooling-plugins
 status: active
-version: "1.2"
+version: "1.3"
 ---
 
 # Arc05 — The language CLI as a plugin host
@@ -12,7 +12,8 @@ version: "1.2"
 “Book-local Rust tool and Make targets”. [S02](slice02-python-free-book-build/slice-plan.md)
 now has its complete native-port open set and initial assignment; book source
 starts clean18f and language08 remains frozen. No Python exception is approved.
-S01 independent review closes5/9 rows, leaving literal recipe/wording/build/
+S01 independent review now closes4/9 rows (initial5, corrected for missing
+executable adapter narrative F04), leaving provider-kind/literal recipe/wording/build/
 closure rows open; [CDC18 review](slice01-plugin-authoring-chapter/cdc-verification.md)
 retains actual CLI/429-doctest proof and process timing deviations. Authoring
 S02's port is the exact narrow language-policy exception, not broad helper
@@ -152,6 +153,11 @@ be inspected, not inferred from Markdown. Any fresh review finds actual
 composition, rather than inheriting accepted children.
 
 ## Version history
+
+- **v1.3 —2026-12-12:** supplementary S01 source review confirms missing
+  executable-kind teaching. Reopen initially overbroad S01-02 disposition,
+  preserving actual runtime proof; current4done/5open. Consolidate F04 with
+  pending cd/vector/partial-directory corrections after accepted S02.
 
 - **v1.2 —2026-12-12:** exact Operator book-local Rust/Make answer resolves
   architecture; open S02's substantive port with nine rows and native8/protocol/
