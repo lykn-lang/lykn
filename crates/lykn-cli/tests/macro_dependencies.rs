@@ -1130,6 +1130,27 @@ fn m6_embedded_compiler_payload_matches_canonical_and_runs_from_cold_cache() {
         repository.join("test/forms/discard-bindings.test.js"),
         repository.join("test/forms/remaining-discard-bindings.test.js"),
     ];
+
+    // Prepare the full test graph before enforcing cached-only execution.
+    // Compiler materialization alone does not cache assertion dependencies.
+    let mut prepare_public = Command::new(&deno);
+    prepare_public
+        .current_dir(&repository)
+        .env("DENO_DIR", &deno_dir)
+        .args(["cache", "--config"])
+        .arg(&config_path)
+        .args(&public_tests);
+    record_command("m6-embedded-public-cache", &prepare_public, None);
+    let prepared = prepare_public
+        .output()
+        .expect("prepare materialized strict public test dependencies");
+    record_output("m6-embedded-public-cache", &prepared);
+    assert!(
+        prepared.status.success(),
+        "M6 public dependency preparation failed: {}",
+        String::from_utf8_lossy(&prepared.stderr)
+    );
+
     let mut strict_public = Command::new(deno);
     strict_public
         .current_dir(&repository)
