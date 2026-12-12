@@ -2,6 +2,17 @@
 
 Plan: [CLI plugins](project-plan.md). Opened 2026-12-08.
 
+Resolved2026-12-12: Operator chose book-local Rust tool/Make targets. Arc05 S02
+open set is complete, exact two-program port/native tests and normal HTML/EPUB,
+no Python or language-core feature. S01 independently5done/4open at18f; final
+book/arc gates remain. Project5done/14open unchanged, no design freeze.
+
+Current update2026-12-12: chapter candidate18f0880 is locally preserved and
+unaccepted. Operator rejected legacy-Python execution and directed a port;
+Arc05 S02 build prerequisite awaits exact architecture choice before assignment.
+No Python run or waived rendering. CC's429/0/19skipped docs evidence remains
+attested and timing deviations remain visible. Project counts5done/14open.
+
 Current2026-12-12: [Arc05](arc05-book-tooling-plugins/arc-plan.md) active before
 Arc04 under whole-arc Autonomous authority. Local release08 accepted/integrated,
 book candidate task branch startsf55da. P08-14 and P08-A05 remain open pending

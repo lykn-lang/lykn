@@ -1,5 +1,26 @@
 # Project 08 — CLI plugins
 
+Current resolved architecture2026-12-12: Operator selected “Book-local Rust
+tool and Make targets”. S02 native-port open set is complete; the same Luna6/high
+CC receives book source/build lease on issue, root owns Git transport and CDC
+planning/review. Book source baseline18f; accepted language08 remains frozen.
+S01 independently5done/4open, with future chapter corrections after accepted port.
+No Python run/parity exception, new native language CLI or broad helper waiver.
+Arc05 eight current rows remain open; project5done/14open. Earlier pending-choice
+text below preserves chronology and is superseded by this exact answer.
+
+Current update2026-12-12: Operator did NOT approve old Python execution and
+instead directed porting the two scripts to Bash/Make or Rust testing features.
+Chapter candidate18f0880 is preserved locally (only CLIpage+228), with CC's
+attested429/0/19skipped docs evidence and honest guide/readback timing gaps.
+CC stopped/returned lease. Arc05 now has a real Python-free build prerequisite
+S02, not yet opened; precise book-local Rust versus language-core architecture
+choice is pending. No port code/new assignment until disposition. Root owns
+booktransport; CDC has serial read-only/validation lease for current S01 review.
+Current plans supersede historical exception-question text below; no Python
+execution, parity exception, builder bypass or new language public API approved.
+The specific port choice does not relax all-other-helper Lykn policy.
+
 Current2026-12-12: Arc05 authorized ahead of Arc04; see current project-plan and
 arc05-book-tooling-plugins/arc-plan.md. Book task codex/book-cli-plugins starts
 f55da in /Users/oubiwann/lab/lykn/.worktrees/book-cli-plugins; read-only local

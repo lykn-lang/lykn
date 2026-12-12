@@ -1,12 +1,41 @@
 ---
 arc: arc05-book-tooling-plugins
 status: active
-version: "1.0"
+version: "1.2"
 ---
 
 # Arc05 — The language CLI as a plugin host
 
 ## Capability and authority
+
+**Current architecture resolution2026-12-12:** Operator explicitly answered
+“Book-local Rust tool and Make targets”. [S02](slice02-python-free-book-build/slice-plan.md)
+now has its complete native-port open set and initial assignment; book source
+starts clean18f and language08 remains frozen. No Python exception is approved.
+S01 independent review closes5/9 rows, leaving literal recipe/wording/build/
+closure rows open; [CDC18 review](slice01-plugin-authoring-chapter/cdc-verification.md)
+retains actual CLI/429-doctest proof and process timing deviations. Authoring
+S02's port is the exact narrow language-policy exception, not broad helper
+permission. Original decision/question chronology below is preserved.
+
+**Current prerequisite decision2026-12-12:** Duncan rejected execution of the
+legacy Python route and directed: “we need to port those Python scripts to
+either Bash, Make targets, or testing features in our Rust binary”. No Python
+exception is approved. Chapter CC stopped, returned its source/build lease and
+preserved the single-page draft and attested429/0 documentation evidence in
+S01 artifacts/execution.md. Root preserved source candidate `18f0880` locally
+with only `src/part6/chapter30/4-lykn-cli.md` (+228lines) and both co-author
+trailers; task branch is clean. Before further implementation, CDC/root must settle
+the precise port architecture. CDC recommends a book-local small Rust executable
+and native tests, keeping book-specific cover rendering out of the language
+core; that new crate boundary needs explicit disposition because “our Rust
+binary” could instead mean the existing language CLI. Bash/Make would need a
+reliable JSON parser rather than handwritten JSON handling. Do not implement
+either candidate prematurely. Root asked the specific pending choice:
+book-local small Rust preprocessor/native tests (recommended), versus adding
+a capability to the existing Lykn Rust binary. This records the choice, not a
+verbatim quotation of the async question or an approval. The limited language choice applies to these two
+ports only, not other helper/evidence/orchestration work.
 
 Deliver the general tooling-chapter explanation and executable author/consumer
 walkthrough required by project rows P08-14 and P08-A05. A reader can understand
@@ -42,20 +71,23 @@ behavior without internal planning speculation.
 | Fetched remote distinction | Root fetched book origin and lang github, no merge. Book origin/main equals f55da; lang github/release/0.6.x is `99a09c7f`, separately divergent maintenance lineage (new `ec3a026a`, `99a09c7f`, `e941da4a`; common82). This arc does not integrate it or claim plugin behavior on that remote branch. |
 | Models | Operator-selected OpenAI CDC/reviewer `gpt-6.1-sol`/high; CC `gpt-6-luna`/high. No fallback. Requested configurations, not invented backend attestation. Two contributors; this CDC independently reviews CC; fresh same-approved CDC context gates final arc composition because CDC assembles closure. |
 | Endpoint and gates | Accepted task-branch chapter candidate with actual CLI walkthrough, affected/whole-book doctests, normal HTML/EPUB build, rendered navigation/content review, all rows, finding routing, slice/arc retrospectives and independent composition. No integration/publication promised. |
-| Helpers | All new helper/orchestration/JSON/validation/evidence logic MUST be Lykn. Native direct CLIs/simple filesystem lifecycle allowed. No Python/Node/Ruby/awk scripting or edited/copied builders. Generated output stays ignored. |
+| Helpers | All other new helper/orchestration/JSON/validation/evidence logic MUST be Lykn. New Operator instruction authorizes porting the two original Python programs to Bash/Make or Rust testing features; exact architecture remains held. No Python execution, authored/edited/copied Python, Node/Ruby/awk scripting or gate bypass. Generated output stays ignored. |
 | Ownership | Book files only CC during assignments; planning only CDC. Root handles necessary transport/network/escalation requests; no simultaneous mutation/checking of shared inputs. |
 
 ## Slice breakdown and sizing
 
 | Slice | Usable increment | Status |
 |---|---|---|
-| [S01 — plugin authoring chapter](slice01-plugin-authoring-chapter/slice-plan.md) | Complete general extension narrative, source-first reference, create/build/test/dist/separate-consumer commands, ownership/permission/error boundaries and credited inspirations, checked as a rendered book section. | Open; initial assignment prepared. |
+| [S01 — plugin authoring chapter](slice01-plugin-authoring-chapter/slice-plan.md) | Complete general extension narrative, source-first reference, create/build/test/dist/separate-consumer commands, ownership/permission/error boundaries and credited inspirations, checked as a rendered book section. | Draft returned; independent review and rendering held at new port prerequisite; no acceptance. |
+| [S02 — Python-free book build](slice02-python-free-book-build/slice-plan.md) | Port both actual runtime preprocessor and its regression suite; wire standalone mdbook/Make/workflow without Python and preserve formats/cover/path/attribution behavior. Must precede S01 rendered acceptance. | Approved book-local Rust/Make architecture; complete open set and initial CC assignment. |
 
-The existing named roadmap arc is retained. Its near-term content fits one
-coherent authoring slice with implementation/review headroom; splitting prose,
-execution and rendering into artificial activity-only slices would postpone
-the usable teaching increment. Arc composition remains a distinct fresh gate.
-If review reveals another substantive increment, amend openly before assignment.
+The existing named roadmap arc and issued S01 identity are retained. Originally
+one coherent teaching slice sufficed; the Operator's later Python removal
+decision introduces a real build prerequisite, so S02 will precede S01 rendered
+acceptance even though its stable numeric identity comes later. Do not split
+mere prose/execution checks into artificial slices. S02 has its own actual
+porting capability, implementation and independent review; Arc composition
+remains a distinct fresh gate. Detail S02 only after architecture disposition.
 
 ## Dependency and edition coordination
 
@@ -69,6 +101,11 @@ and route new book/tooling defects through `backlog/discoveries.md` under its
 existing protocol. No competing book planning project or reopened Arc16 implied.
 
 ## Existing Python builder policy: unresolved, execution held
+
+**Superseded request, current resolution above:** the exception question below
+was not approved. The Operator instead directed a port; no legacy Python may
+execute. Preserve chronology and original hashes as migration reference text,
+not permission to run the old programs or a parity exception.
 
 Normal `mdbook build -d book` invokes existing `scripts/mdbook-epub-image-paths.py`
 for EPUB; `make test-build` runs existing `scripts/test_epub_preprocessor.py`.
@@ -94,6 +131,16 @@ remain held. Planning, chapter authoring and permitted CLI checks can proceed.
 
 ## Verification and closure
 
+Current S01 direct source inspection at18f confirms a usable draft and leaves
+specific corrections for a future preserved assignment: missing literal
+`cd ../consumer` after provider steps; link flags described as each replacing
+the whole vector rather than collectively forming the replacement; creator
+partial-directory behavior conflated with arbitrary process-descendant cleanup.
+Command table's plugin summary could also communicate creation/management.
+These are current-source review findings, not acceptance or a port assignment.
+Preserve18f and original prompt. The existing book does not ignore `/target`;
+S02 must establish output ownership/ignore before native generated tool builds.
+
 S01 ledger maps claims to real commands and negative controls. Preserve command
 exits, selected populations, warnings, failures and exclusions. Whole-book gate
 is required even if affected examples pass; unrelated baseline failures need
@@ -105,6 +152,18 @@ be inspected, not inferred from Markdown. Any fresh review finds actual
 composition, rather than inheriting accepted children.
 
 ## Version history
+
+- **v1.2 —2026-12-12:** exact Operator book-local Rust/Make answer resolves
+  architecture; open S02's substantive port with nine rows and native8/protocol/
+  normal-format gates. Preserve independently reviewed S01 candidate18f,
+  five done/four open and specific future corrections; arc ledger now eight
+  rows including S02 child acceptance. No Python/remote/core-CLI work.
+
+- **v1.1 —2026-12-12:** Operator directs Python removal by porting the two
+  existing scripts. Stop S01 after actual draft/attested429 doctests and retain
+  all evidence/timing deviations; add real S02 build prerequisite, held for
+  precise architecture disposition before assignment. No Python exception or
+  premature language-core change follows.
 
 - **v1.0 —2026-12-12:** under Duncan's Arc05-first Autonomous authority, inspect
   current local08/bookf55da/closedArc16 and prepare one complete teaching slice.

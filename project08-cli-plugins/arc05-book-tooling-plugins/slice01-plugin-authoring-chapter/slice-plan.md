@@ -1,10 +1,24 @@
 ---
 slice: slice01-plugin-authoring-chapter
-status: planned
-version: "1.0"
+status: held-for-build-prerequisite
+version: "1.1"
 ---
 
 # S01 — Author and use an ordinary plugin
+
+Current2026-12-12: initial CC stopped on Operator's subsequent instruction to
+port both Python programs to Bash/Make or Rust testing features. No exception
+was approved. Draft changes only existing4-lykn-cli.md (+228lines), preserved
+by root in local18f0880bda4ef992fce3032aacc048aa1dfb2b5e with both trailers, with actual
+CC429/0/19skipped whole-book doctests; all evidence remains attested pending
+independent review. Book source/build lease returned to CDC/root. S02 port
+architecture is being resolved before new assignments; no legacy Python run,
+no builder bypass. The original prompt remains unchanged and preserved. Its
+historical pending-exception instructions are superseded by this new decision.
+Independent CDC review now closes five rows and leaves four open; see
+cdc-verification.md for actual runs, definite content findings and held gates.
+No slice acceptance. Required rendering/regression behavior will be
+verified through the accepted Python-free port, not a frozen-Python exception.
 
 ## Goal, baseline and delivery
 
@@ -135,11 +149,24 @@ contributors, CDC independent slice verification at `cdc-verification.md`;
 fresh approved Sol final arc composition. Five correction passes maximum, no
 reset after reassignment. No external mutation authorized.
 
-Current assignment: `cc-prompt.md`, issued to CC after complete preflight. Assignment history:
+Current assignment: `cc-prompt.md`, returned/stopped at new prerequisite. Assignment history:
 
 | Date | Prompt | Predecessor | Reason | Disposition |
 |---|---|---|---|---|
-| 2026-12-12 | cc-prompt.md | none | Complete general plugin teaching increment against accepted08; runtime provenance established before issue | Issued |
+| 2026-12-12 | cc-prompt.md | none | Complete general plugin teaching increment against accepted08; runtime provenance established before issue | Returned/stopped on Operator port direction; no correction issued or executed |
+
+CC return `artifacts/execution.md` preserves two actual process timing gaps:
+templates/readmes were read before mandatory09 (full09 preceded source edits),
+and written contract readback followed the draft. No retrospective compliance
+claim; direct review must assess actual binding-rule application. No helper
+was authored. Correction count0/5; a new real assignment will get the next
+number without rewriting this history or resetting the budget.
+
+## Version history
+
+- v1.1 —2026-12-12: preserve initial draft/attested tests and actual intake
+  timing; stop on new Operator Python-port prerequisite. No acceptance or
+  weakened rendering criterion.
 
 ## Exit and bubble-up
 

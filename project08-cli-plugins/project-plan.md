@@ -1,7 +1,7 @@
 ---
 project: project08-cli-plugins
 status: active
-version: "1.19"
+version: "1.21"
 planned-release: null
 implementation-source: release/0.6.x
 depends-on: []
@@ -22,6 +22,25 @@ core commands. Bitwig controller tooling is the first motivating consumer;
 the extension contract should serve unrelated domains too.
 
 ## Authorization and current status
+
+**Architecture resolved2026-12-12:** Duncan explicitly selected “Book-local
+Rust tool and Make targets”. [S02's native-port open set](arc05-book-tooling-plugins/slice02-python-free-book-build/slice-plan.md)
+is ready for the same approved Luna6/high CC; source remains book task18f,
+language08 frozen, no Python exception or remote action. S01's independent
+initial review closes5/9 and keeps4 open with real CLI/429/0/19 evidence;
+specific chapter corrections resume after accepted port. Arc05 now eight
+composition/child rows, including this real prerequisite. Project counts remain
+5done/14open and no design freeze follows current documentation acceptance.
+
+**Current update2026-12-12: no Python exception; port prerequisite.** Duncan
+instructed porting the two existing scripts to Bash/Make or Rust testing
+features. Initial chapter CC stopped and returned the source/build lease;
+single-page draft and attested429/0/19skipped docs gate remain preserved, no
+independent acceptance. [Arc05v1.1](arc05-book-tooling-plugins/arc-plan.md)
+records a real S02 Python-free build prerequisite before S01 rendered acceptance,
+held until the exact architecture is resolved. The specific port language
+selection does not relax all-other-helpers Lykn policy. No Python execution,
+builder bypass or premature new language CLI surface.
 
 **Current2026-12-12: Arc05 is authorized before Arc04.** Duncan requested the
 whole general book arc in Autonomous Mode with the same CDC/CC models and no
@@ -448,6 +467,16 @@ implementer has been dispatched and no source files changed. Implementation,
 independent review, composition and human acceptance remain future work.
 
 ## Version history
+
+- **v1.21 —2026-12-12:** exact book-local Rust/Make choice resolves S02
+  architecture. Open complete substantive port packet; retain S01 independent
+  five-done/four-open result, findings/history, frozen language08 and all final
+  rendered/composition/retrospective gates.
+
+- **v1.20 —2026-12-12:** Arc05 surfaces original builder policy and Operator
+  directs port of both Python programs. Preserve S01 draft/tests/timing evidence,
+  hold dependent work, add real build prerequisite with architecture disposition
+  before implementation. No scope/evidence loss or Python exception.
 
 - **v1.19 —2026-12-12:** Duncan opens Arc05 before Arc04 in Autonomous Mode,
   keeping unchanged selected models and future design flexibility. Record book

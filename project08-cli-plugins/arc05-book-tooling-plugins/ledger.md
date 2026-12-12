@@ -1,6 +1,7 @@
 # Arc05 ledger
 
-Plan: [arc-plan.md](arc-plan.md). Opened2026-12-12. Seven rows, all open.
+Plan: [arc-plan.md](arc-plan.md). Opened2026-12-12. Original seven rows preserved;
+Operator's explicit Python-port prerequisite adds A05-08, now eight rows open.
 
 | ID | Criterion | Verify | Significance | Origin | Status | Evidence | Notes |
 |---|---|---|---|---|---|---|---|
@@ -10,4 +11,5 @@ Plan: [arc-plan.md](arc-plan.md). Opened2026-12-12. Seven rows, all open.
 | A05-04 | The changed teaching and whole book satisfy actual documentation/build/rendered navigation gates or have authorized explicit dispositions for baseline findings. | Reconcile affected/whole-book counts and ordinary HTML/EPUB output, existing SUMMARY entry and visible anchors. | serious | Book/Arc16 gates | open | | Python builder policy unresolved; not waived. |
 | A05-05 | Book extension coordinates historical Arc16 and every new finding has a real owner/disposition. | Inspect Arc16 addendum and existing register destinations; compare silent-drop scope diff. | correctness-grade | Book AGENTS and routing rule | open | | Historical acceptance preserved. |
 | A05-06 | Fresh independent arc composition accepts this same candidate with all child/arc records and actual task/source identities reconciled. | Fresh approved Sol context records verdict against exact chapter candidate and composed evidence. | serious | Framework higher-scale gate | open | | Assembling CDC cannot accept its own assembly. |
-| A05-07 | Arc closing report and retrospective reconcile scope, commits, limitations and Operator follow-on flexibility, while project/later actions remain open. | Walk seven arc rows; inspect report/retrospective/project bubble-up and Git state. | correctness-grade | Autonomous endpoint and Operator steering | open | | No design freeze/project completion/implicit future work. |
+| A05-07 | Arc closing report and retrospective reconcile scope, commits, limitations and Operator follow-on flexibility, while project/later actions remain open. | Walk all eight current arc rows; inspect report/retrospective/project bubble-up and Git state. | correctness-grade | Autonomous endpoint and Operator steering | open | | Original seven plus Operator-directed port child; no design freeze/project completion/implicit future work. |
+| A05-08 | S02 removes Python from the normal book build through the approved book-local Rust/Make port, with independent acceptance and retrospective. | Walk all nine S02 rows, original-eight/native protocol and actual normal HTML/EPUB gates; inspect final active pipeline and source scope. | serious | Operator port direction and exact book-local Rust/Make choice2026-12-12 | open | | Real prerequisite before S01 rendered acceptance; no language-core or legacy Python-run exception. |
