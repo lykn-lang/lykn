@@ -1,12 +1,20 @@
 ---
 arc: arc05-book-tooling-plugins
 status: active
-version: "1.3"
+version: "1.4"
 ---
 
 # Arc05 — The language CLI as a plugin host
 
 ## Capability and authority
+
+**Current execution2026-12-12:** S02 native9636 is locally committed, exact
+13paths with both Python deletions and source08/chapter18 unchanged. Independent
+native14/fmt/clippy and absolute-chapter boundary pass; correction01 addresses
+output flush failure and actual-toolchain qualification. Normal builder's first
+real native attempt failed existing badge DNS, no valid HTML/EPUB. Root owns
+exact environment escalation after corrected immutable candidate review, no
+source/grant/renderer workaround. S01 remains4done/5open; no child/arc close.
 
 **Current architecture resolution2026-12-12:** Operator explicitly answered
 “Book-local Rust tool and Make targets”. [S02](slice02-python-free-book-build/slice-plan.md)
@@ -153,6 +161,11 @@ be inspected, not inferred from Markdown. Any fresh review finds actual
 composition, rather than inheriting accepted children.
 
 ## Version history
+
+- **v1.4 —2026-12-12:** S02 initial native9636 reviewed four done/five open;
+  preserve self-check failures, normal-render DNS and focused flush correction01.
+  Source scope/language08/reader chapter stable; actual native build retry stays
+  required, with root transport/environment ownership.
 
 - **v1.3 —2026-12-12:** supplementary S01 source review confirms missing
   executable-kind teaching. Reopen initially overbroad S01-02 disposition,
