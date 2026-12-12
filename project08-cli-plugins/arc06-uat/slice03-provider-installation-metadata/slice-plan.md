@@ -1,0 +1,112 @@
+# Arc06 S03 — provider installation metadata
+
+Status: planned, unassigned; 2026-12-12. [Arc](../arc-plan.md), [ledger](ledger.md).
+Depends on accepted S01/S02. This plan proposes a schema decision for review
+before coding; it does not silently extend current strict v1 documents.
+Artifacts: schema-review examples and actual build/dist/consumer/gate receipts
+in this slice's `artifacts/` when produced; the public contract stays in source.
+
+## Outcome and bounded metadata proposal
+
+An author can publish static installation intent beside the current package
+identity, CLI exports and assets. The host uses it to offer a useful command
+name/summary and explain bounded capability requests; the consumer still owns
+the final alias and grants. Generated plugin projects demonstrate this data and
+are installed by the same public add path as any other provider.
+
+Propose **metadata/descriptor version 2**, accepting version 1 unchanged. Keep
+the existing entrypoints/assets representation and add an optional `commands`
+list whose entries contain `name`, `entrypoint`, optional `summary`, and optional
+`capabilities`. Names reference existing advertised exports and pass the same
+host command validator. In this first increment add installs one selected
+command: infer a sole suggestion, otherwise require `--as`/`--entrypoint` plus
+an explicit advertised-command selector if needed. No automatic bulk activation.
+
+Capabilities are a small declarative set of request categories/resources,
+mapped to existing validated execution policy, not raw arbitrary Deno flags,
+provider code or shell fragments. Distinguish host-derived declared asset reads
+and host context env from additional requests such as consumer-relative read/
+write paths, named env variables and named network hosts. At handoff finalize
+the exact supported categories, path-base vocabulary and CLI consent syntax;
+unsupported requests fail with an actionable diagnostic instead of being
+ignored or granted broadly. No arbitrary run/FFI/all permissions in this scope.
+
+The installer displays each extra resource and requires its explicit bounded
+grant (a proposed repeated `--grant CATEGORY=RESOURCE` form). No terminal prompt
+is necessary for unattended deterministic use; without required grants the plan
+fails before manifest activation and shows how to proceed. A plain yes/force
+flag must not convert all provider requests into permission. Both local and
+JSR routes share the same decision logic. No package is run to ask for defaults.
+
+This is **installation configuration**, not a generic application-settings
+schema. Domain settings and their validation remain provider-owned. If actual
+UAT requires generating such settings, record the concrete use case as a new
+slice rather than inventing a configuration language or lifecycle hook here.
+
+## Required schema review before assignment
+
+Record exact field types/limits, optional/default behavior, duplicate rejection,
+command/export selection, capability resource syntax/path bases and supported
+host policy mapping in an amended source contract. Review examples of a v1
+provider, a v2 single command with only assets/context, and a v2 command requiring
+one explicit extra permission. Decide compatibility and CLI spelling together.
+An incompatible alternative first amends this plan and its tests. This bounded
+review is a readiness condition, not permission to start coding and choose later.
+
+Current `config.rs::PluginMetadata` and package_store.rs::Descriptor both use
+deny_unknown_fields. Keep v1 strict; new hosts parse/validate v1 and v2 explicitly,
+and old hosts must reject v2 clearly. Do not weaken validation to accept unknown
+data. Separate descriptor schema version from package SemVer, tool-lock version
+and five-field plugin context v1. Change only the latter formats if technically
+necessary and separately justified; no needless all-format version bump.
+
+## End-to-end implementation surface
+
+Carry admitted static metadata through source validation, normal build output,
+dist descriptor/payload and verified package inspection. Validate commands against
+the package's actual public executable exports, asset inventory and final
+identity. No descriptor field may redirect outside the verified generation.
+The ordinary library export remains independently usable.
+
+Update the bundled ordinary Lykn generator/templates and maintained reference
+to emit the new metadata. Generated projects still build/test/dist with public
+wrappers and compile with the actual accepted host. Add no special-case provider
+names or privileged installer path. Verify a generated child in a separate
+consumer through `plugin add`, then run its test-command/inspect behavior.
+
+Use S01/S02 editor and policy planning; default advertised command may be
+overridden by consumer `--as`. Provider summary is static help data, sanitized
+against control-character/help injection. Consumer choices win over suggestions,
+but never silently contradict a required capability and claim full installation.
+Preserve idempotency/conflict/refusal semantics and preview every grant change.
+
+## Verification and publication boundary
+
+1. Version matrix: unchanged v1 local and actual published registry fixture;
+   valid v2 local/build/dist; malformed/unsupported versions, unknown fields,
+   duplicate names, missing exports, path traversal and contradictory capability
+   requests all fail before activation.
+2. Generate the ordinary starter, build/test/dist, inspect descriptor content,
+   public local add to a separate consumer, run its command/assets/context.
+   Verify inferred default and explicit alias/export overrides and static help.
+3. Use harmless Lykn fixtures for requested permission success/refusal: default
+   assets/context only, explicit extra path/env/host, undeclared denial and no
+   marker after preview. Test both source and packaged descriptor decoding;
+   deterministic native staging tests may exercise the verified store but must
+   be labeled staged tests, not actual registry publication/consumption proof.
+4. Exercise hostile static text and resource syntax, no broad grants, old-v1
+   behavior and current tool lock/override/tamper controls. Run focused metadata,
+   build/dist/scaffolder/add tests, generated DSL tests and unchanged full gate.
+   Independent review follows an actual generated-provider/consumer workflow.
+
+The existing public 0.1.0 fixture is immutable v1. Do not republish it or reuse
+its historical approval for v2. This slice promises local/generated/dist and
+native packaged validation plus actual public-v1 compatibility. If real public
+v2 registry acceptance becomes a requirement, prepare a reviewed new version
+payload/identity and obtain separate publication authorization; record the new
+witness or an explicit scope amendment. Never substitute private-cache evidence
+for a promised public witness.
+
+Update source metadata/reference/authoring guidance with exact reviewed schema,
+compatibility and permission choices. All nine rows, independent close and
+retrospective precede S04's final book recipe.

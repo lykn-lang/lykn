@@ -1,7 +1,7 @@
 ---
 project: project08-cli-plugins
 status: active
-version: "1.24"
+version: "1.25"
 planned-release: null
 implementation-source: release/0.6.x
 depends-on: []
@@ -22,6 +22,20 @@ core commands. Bitwig controller tooling is the first motivating consumer;
 the extension contract should serve unrelated domains too.
 
 ## Authorization and current status
+
+**Current 2026-12-12 — UAT planning:** Duncan endorsed automatic consumer setup
+and requested detailed slice plans plus an open-ended UAT home. There was a
+human project-acceptance row, P08-11, but no dedicated UAT arc. The new
+[Arc06 — UAT](arc06-uat/arc-plan.md) plans local `plugin add`, exact JSR
+installation/preparation, versioned provider installation defaults, and the
+book's normal consumer workflow. Four detailed slice plans/ledgers are prepared;
+all 36 child/nine arc rows are open. No implementation prompts are issued or
+new Autonomous execution authorized. P08-15/P08-A06 add two open parent rows:
+**seven done/fourteen open, twenty-one total**. Arc05 remains historically closed;
+this follow-on does not reopen accepted evidence or freeze future design.
+Local release08 and bookee850e are planning inputs; remote99 divergence and
+unmerged book main remain explicit handoff checks. Earlier status paragraphs
+below preserve chronology and are superseded by this current planning checkpoint.
 
 **Final Arc05 checkpoint2026-12-12:** [Arc05](arc05-book-tooling-plugins/closing-report.md)
 closes eighteen child/eight arc rows at bookee850e after actual final normal
@@ -357,6 +371,12 @@ The proposed delivery turns these into a public contract with these outcomes:
 7. Children and project composition receive independent review, findings are
    dispositioned, public guidance matches delivery, and Duncan accepts the
    demonstrated result. Child completion alone does not close the project.
+8. A consumer adds a local or exact JSR plugin through a public command that
+   derives registration, host resource paths and dependency/preparation data
+   from project/provider metadata. Meaningful ambiguity and capability choices
+   remain explicit; hand-writing nested JSON is advanced configuration, not the
+   normal installation workflow. Provider defaults and book guidance agree with
+   the actual accepted installer. Arc06 carries this follow-on requirement.
 
 JSR is the proposed first registry route; npm plugin-export support remains a
 separate decision. Preserve existing npm behavior. Global installation, ambient
@@ -374,8 +394,9 @@ re-entry conditions in the contract. No release/publication is authorized.
 | Host services | Which build/project services must providers use, and through which stable public interface? | Prefer public CLI orchestration until a concrete API need is established |
 | Project/provider boundaries | Which config/graph owns compilation and execution? | Provider prepares its own code; consumer owns explicit grants/context/tool resolution. Detailed source adapter in Slice02, package transactions in Arc02 |
 | Distribution | Pins/offline behavior, metadata/exports and local overrides | Arc02; JSR-first proposal, npm plugin parity pending; D-2612-TPKG informs bounded staging work |
-| Delivery scope | Source/release home and checks | Implementation source selected: release/0.6.x; release unassigned; five arcs below |
+| Delivery scope | Source/release home and checks | Implementation source selected: release/0.6.x; release unassigned; six arcs below, with rolling UAT Arc06 planned only |
 | Scaffold and bootstrap | How does create obtain its generator? | Core-owned plugin namespace delegates to bundled Lykn reference; Arc03 specifies version/bundling and normal child consumption |
+| Consumer onboarding | How are dependency, registration and permissions generated? | Arc06 plans explicit local/JSR plugin add from static metadata; ordinary library add never activates commands; exact schema/consent review precedes S03 coding |
 
 Use illustrative `lykn bitwig build` / `lykn bitwig deploy` commands and an
 unrelated command to walk through these decisions. The names do not assert
@@ -391,12 +412,19 @@ candidate is specified separately in the contract.
 | [Arc03 — create/reference](arc03-plugin-create-reference/arc-plan.md) | Bundled Lykn scaffolder/reference, ordinary generated plugin and separate consumer, bounded staged-child invocation test | Accepted6884 lineage; source08, validation671 only | Closed18child/7arc, independent Mac/Ubuntu48566784981 and unconditional fresh03; release remains6884 |
 | `arc04-bitwig-plugin-adoption` | A useful Bitwig tool consumes the public extension contract | Accepted host contract plus an agreed Bitwig operation and available owning-project substrate | Roadmap only; no invented host readiness |
 | [Arc05 — book tooling plugins](arc05-book-tooling-plugins/arc-plan.md) | General tooling chapter teaches the capability through the reference and third-party authoring | Accepted local08 API/reference; coordinate closed Arc16 edition; no specific consumer claims | Closed2026-12-12: eighteen child/eight arc, bookee850e, native988, actual final formats/reader/fresh PASS; current docs do not freeze design |
+| [Arc06 — UAT and follow-on changes](arc06-uat/arc-plan.md) | Rolling code/docs feedback home; initial local/JSR onboarding, provider installation defaults and updated book walkthrough | Existing accepted local08/bookee850e and actual public v1 fixture; no new publication or upstream integration implied | Planned2026-12-12: four detailed slices, 36 child/nine arc rows open; planning only, further concrete slices can be appended |
 
 Only near implementation slices are planned deeply. Each implementation
 increment includes relevant tests and user/developer guidance; Arc05 is the
 additional book narrative and walkthrough, not a reason to delay those docs.
 Later arcs are decomposed near assignment. The [project ledger](ledger.md)
 tracks each arc plus project-scale composition independently.
+
+Duncan specifically requested detailed initial UAT plans, so Arc06 documents
+all four selected slices now. Their implementation prompts wait for exact
+accepted predecessor inputs. Arc06 stays open for concrete further feedback;
+finishing its initial batch does not automatically close UAT, start Arc04 or
+fulfil final human project acceptance.
 
 ## Book arc requirements
 
@@ -490,6 +518,11 @@ implementer has been dispatched and no source files changed. Implementation,
 independent review, composition and human acceptance remain future work.
 
 ## Version history
+
+- **v1.25 — 2026-12-12:** add rolling Arc06 UAT and four detailed local/JSR/
+  metadata/book slice plans after consumer-onboarding feedback. Add P08-15 and
+  P08-A06 open: seven done/fourteen open. Planning only; preserve closed arcs,
+  separate source/book baselines and human project/UAT acceptance.
 
 - **v1.24 —2026-12-12:** Arc05 closes eighteen child/eight arc at bookee850e,
   accepted native988, actual final normal formats/visible reader and fresh

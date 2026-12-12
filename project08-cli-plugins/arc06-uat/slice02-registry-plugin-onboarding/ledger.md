@@ -1,0 +1,15 @@
+# Arc06 S02 ledger
+
+[Plan](slice-plan.md). Opened 2026-12-12; nine open, zero done/deferred/no-op.
+
+| ID | Criterion | Verify | Significance | Origin | Status | Evidence | Notes |
+|---|---|---|---|---|---|---|---|
+| A06-S02-01 | A fresh consumer installs and invokes the actual public v1 JSR fixture without hand registration. | Cold public add, inspect root import/registration/tool lock, invoke actual output/assets/context. | correctness-grade | Nonlocal consumer UAT | open | | Existing immutable 0.1.0, no new publication. |
+| A06-S02-02 | Dependency identity and explicit activation stay distinct. | Same pin reuse, conflicting/shared imports unchanged, ordinary lykn add no command activation. | correctness-grade | Dependency ownership | open | | No silent retargeting. |
+| A06-S02-03 | Preparation and activation have honest failure/commit semantics. | Failure at resolve/prepare/lock/manifest stages, snapshot changes and retry; inspect bytes/retained state/existing command usability. | correctness-grade | Multi-file ownership | open | | No cross-file atomicity claim. |
+| A06-S02-04 | Exact prepared state is idempotent and offline behavior is verified. | Repeated add bytes, sufficient cached offline success, missing/mismatched/tampered refusal and recovery. | correctness-grade | Existing package contract | open | | Cold and warm witnesses separately labeled. |
+| A06-S02-05 | Static metadata/preparation never executes provider code. | Marker control plus invalid/non-plugin/ambiguous metadata rejection and dry-run no mutation. | serious | Explicit activation boundary | open | | No private cache injection as public proof. |
+| A06-S02-06 | Integrity, generated policy and child lifecycle remain intact. | Tamper, denied grants, poisoned consumer config, native argv/context/status17 and broken consumer build controls. | correctness-grade | Host invariants | open | | Actual scoped success and denial. |
+| A06-S02-07 | Public local override and restoration compose with generated registration. | Install/link/invoke/unlink/invoke exact public pin; assert unrelated state retained. | serious | Development workflow | open | | Link is not first installation. |
+| A06-S02-08 | Source guidance/examples and current full gates reflect registry onboarding. | Literal public example, focused/full checks and current platform witnesses at exact candidate. | serious | Usable increment | open | | Old CI does not verify new code. |
+| A06-S02-09 | Independent registry acceptance and canonical close/retrospective are complete. | Reviewer own public add/recovery and full row disposition at exact commit. | serious | Framework discipline | open | | Blocked registry access cannot pass this row. |

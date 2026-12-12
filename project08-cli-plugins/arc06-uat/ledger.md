@@ -1,0 +1,22 @@
+# Arc06 ledger
+
+Plan: [arc-plan.md](arc-plan.md). Opened 2026-12-12. Nine open rows;
+zero done/deferred/no-op. The initial four slices have 36 open child rows.
+No implementation, runtime acceptance or new Autonomous assignment is claimed.
+
+| ID | Criterion | Verify | Significance | Origin | Status | Evidence | Notes |
+|---|---|---|---|---|---|---|---|
+| A06-01 | Local onboarding is independently accepted. | Reconcile all S01 rows and actual separate-consumer invocation. | correctness-grade | UAT manual setup finding | open | | [S01 ledger](slice01-local-plugin-onboarding/ledger.md). |
+| A06-02 | Exact registry installation is independently accepted. | Reconcile all S02 rows and actual public v1 fixture cold/offline/failure witnesses. | correctness-grade | UAT nonlocal consumption question | open | | [S02 ledger](slice02-registry-plugin-onboarding/ledger.md). |
+| A06-03 | Provider installation metadata is explicitly versioned and usable end to end. | Reconcile all S03 rows, actual generated/dist/consumer metadata paths and v1 compatibility. | correctness-grade | Consumer/provider configuration proposal | open | | [S03 ledger](slice03-provider-installation-metadata/ledger.md). |
+| A06-04 | The general book teaches the accepted onboarding workflow. | Reconcile all S04 rows and literal reader command/normal format checks. | correctness-grade | Chapter UAT feedback | open | | [S04 ledger](slice04-consumer-onboarding-book/ledger.md). |
+| A06-05 | A consumer uses local and actual JSR providers without hand-authoring host JSON. | Fresh independent public CLI workflow from separate clean projects, inspect generated manifests, run distinctive commands and repeat add. | serious | P08-15 | open | | Dependency installation and explicit command activation stay distinguishable. |
+| A06-06 | Installer changes preserve core ownership, existing providers and scoped execution. | Independent collision/import/permission/override/error controls plus current full gates; reconcile supported platform witnesses and limitations. | serious | Existing host contract | open | | Old green jobs do not verify new source. |
+| A06-07 | Final code, reference, source guidance and book agree. | Cross-check actual help, default/override semantics, metadata versions and book recipes at exact accepted commits. | serious | Project composition | open | | No unimplemented flags or public-v2 claims inferred from staged tests. |
+| A06-08 | Duncan dispositions UAT feedback and explicitly elects to close this rolling arc. | Retain feedback-to-slice mapping, exact accepted/deferred outcomes and Duncan's final UAT decision. | serious | Open-ended UAT request | open | | Four initial slices are not an automatic endpoint; project P08-11 remains separate. |
+| A06-09 | The delivered UAT changes compose under fresh independent review. | Reconcile all child/arc rows and additional intake, actual final candidate/gates and unresolved findings; record verdict, close and retrospective. | serious | Framework arc composition | open | | No closure from planning or implementer proposed-done alone. |
+
+## Version history
+
+- v0.1 — 2026-12-12: nine open composition/intake rows; four planned slices,
+  each with nine open criteria. No historical acceptance changed.

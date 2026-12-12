@@ -1,5 +1,19 @@
 # Project 08 — CLI plugins
 
+Current 2026-12-12 — planning only: [Arc06 UAT](arc06-uat/arc-plan.md) is the
+rolling home for code/docs feedback. Initial detailed S01 local add, S02 exact
+JSR add/preparation, S03 versioned provider installation metadata and S04 book
+workflow plans/ledgers are prepared: 36 child/nine arc rows open. No new CC
+prompt, source/build lease or Autonomous execution is issued. Prepare the next
+slice's prompt/readiness intake from exact current/accepted predecessor inputs
+before assignment. P08-15/P08-A06 add two open parent rows: seven done/fourteen
+open. Retain closed Arc01/02/03/05 evidence; Arc05 acceptance is not design freeze.
+Language input remains local release08, bookee850e; revalidate divergence from
+remote99 and bookmainf55da before source work. No merge/push/publication/remote
+CI/project close authority. Append further concrete UAT slices as feedback
+arrives; Duncan decides UAT closure, separate from final project P08-11.
+This checkpoint supersedes older current-status paragraphs below.
+
 Final Arc05 checkpoint2026-12-12: CLOSED eight/eight arc and eighteen/eighteen
 child rows at book ee850eab204d43ffe431f9813ba1913495b3e214 on dedicated
 codex/book-cli-plugins, native component98827dd. Actual final normal formats,

@@ -1,0 +1,161 @@
+---
+arc: arc06-uat
+project: project08-cli-plugins
+status: planned
+version: "0.1"
+implementation-source: release/0.6.x
+---
+
+# Arc06 — user acceptance and follow-on changes
+
+Prepared 2026-12-12 (America/Chicago). Parent: [project plan](../project-plan.md).
+Tracking: [arc ledger](ledger.md). This is a rolling UAT arc with an initial
+bounded onboarding batch; it can receive additional code or documentation slices.
+Supporting arc review/composition artifacts belong in `artifacts/` here when
+produced; slice evidence stays in its owning slice's `artifacts/`. No empty
+artifact or close-record placeholders are created during planning.
+
+## Authority and current finding
+
+Duncan approved the consumer-onboarding direction and requested detailed plans,
+including an open-ended UAT arc if none existed. Project08 had a final human
+acceptance row, P08-11, but no dedicated UAT arc or slice. This arc provides that
+home. Current authority is **planning only**: no implementer assignment, new
+Autonomous run, source changes, merge, publication or remote CI is issued here.
+Previous whole-arc Autonomous authorizations ended with their respective arcs.
+
+Arc05's accepted chapter exposed an actual usability gap: consumers must hand
+write nested registration and permission data. Arc02 already proved actual
+nonlocal JSR consumption; it did not deliver automatic consumer setup. Keep
+those findings distinct. Accepted historical arcs stay closed as evidence of
+their then-current contracts; follow-on changes receive new acceptance here.
+
+## Intended user experience
+
+Proposed new public commands, **not implemented at this planning checkpoint**:
+
+```console
+lykn plugin add ../greeter
+lykn greeter Ada
+
+lykn plugin add jsr:@acme/greeter@1.2.3
+lykn greeter Ada
+```
+
+The provider is built by its author for the local route; add does not run an
+untrusted source build. The registry route performs verified preparation before
+activation. Registration stays explicit. Ordinary `lykn add` remains ordinary
+dependency management and never silently activates a plugin.
+
+Infer identity, exports, assets and host-owned paths from static metadata.
+Provide deterministic defaults, a preview, and explicit choices for ambiguity
+or extra capabilities. Users should choose a name or permission when that choice
+matters; they should not reconstruct host JSON. The existing editable manifest
+remains the inspectable result and advanced escape hatch.
+
+## Grounded inputs and handoff baseline
+
+- Language: clean local `release/0.6.x` at
+  `08a20a1aa6da782d01c17244377a4d8a60f3e698`, in
+  `/Users/oubiwann/lab/lykn/lang/.worktrees/0.6.x`. The fetched, divergent remote
+  maintenance tip `99a09c7f` is not integrated or validated with these plugins.
+  Recheck ancestry and choose the exact task baseline before implementation;
+  this plan does not silently approve an upstream integration.
+- Book: Arc05 accepted `codex/book-cli-plugins` at
+  `ee850eab204d43ffe431f9813ba1913495b3e214`, in
+  `/Users/oubiwann/lab/lykn/.worktrees/book-cli-plugins`. Separate book main
+  remains `f55da0e`; no propagation is implied.
+- [Arc02 registry proof](../arc02-packaged-plugin-dependencies/closing-report.md)
+  and [independent package witness](../arc02-packaged-plugin-dependencies/slice02-pinned-package-command/cdc-verification.md)
+  establish actual `@lykn/plugin-fixture@0.1.0` consumption, not just a mock.
+- [Arc03 reference](../arc03-plugin-create-reference/closing-report.md) and
+  [Arc05 accepted chapter](../arc05-book-tooling-plugins/closing-report.md)
+  supply the ordinary generated provider and the reader's current workflow.
+- Source seams: `main.rs` PluginCommands and cmd_add; `add.rs` import editing;
+  `config.rs` PluginMetadata; `dist.rs` static admission/build/dist;
+  `plugins.rs` discovery/context; `plugins/local.rs`, `package.rs` and
+  `package_store.rs` preparation, lock and descriptor boundaries. Source paths
+  here are relative to `crates/lykn-cli/src/` in the language checkout.
+
+Current v1 metadata and packaged descriptors reject unknown fields. Do not add
+new installer metadata under v1 and pretend older hosts accept it. S01/S02 must
+work with existing v1 providers; S03 owns explicit compatible schema evolution.
+
+## Initial slices and sequence
+
+| Slice | User-visible result | Dependencies |
+|---|---|---|
+| [S01 — local onboarding](slice01-local-plugin-onboarding/slice-plan.md) | Add a separately authored local provider without hand-writing consumer registration or host paths. | Current accepted language/reference; first implementation candidate. |
+| [S02 — registry onboarding](slice02-registry-plugin-onboarding/slice-plan.md) | Add an exact JSR plugin pin, prepare it and invoke it from a fresh consumer. | Accepted S01 edit/planning primitives; existing public v1 fixture. |
+| [S03 — provider installation metadata](slice03-provider-installation-metadata/slice-plan.md) | Providers advertise command names, summaries and bounded installation requirements; generated projects demonstrate this. | Accepted S01/S02 installers and explicit schema review. |
+| [S04 — consumer onboarding book](slice04-consumer-onboarding-book/slice-plan.md) | A general reader follows normal registry and local installation without nested JSON on the happy path. | Accepted final S01–S03 behavior; accepted Arc05 book input. |
+
+All four receive detailed plans now at Duncan's request. Each is a coherent
+increment with its own public guide/example updates and process verification;
+S04 supplies the additional book narrative. Future slice prompts must be derived
+from accepted predecessor commits, not speculative completion. No CC prompts
+are issued by this planning batch; prepare the next slice's canonical open set
+and complete its guide/readiness intake before assigning it.
+
+## Shared design and safety boundaries
+
+1. Separate static inspection and proposed edits from side effects. Resolve
+   project roots once, preserve native argv, and reuse real core-name/alias and
+   catalogue validators. Never execute provider code to discover configuration.
+2. A preview/dry run shows command, provider/export, dependency changes,
+   derived grants and affected files. It performs no build, activation or
+   filesystem/cache mutation; any registry reads/network must be disclosed.
+3. Reject conflicting names/import pins, malformed metadata and ambiguous
+   selection before activation. Repeating an identical add is a byte-preserving
+   no-op. Preserve unrelated config values, registrations and lock entries.
+4. Author the dependency and registration as one validated manifest update;
+   use a same-directory atomic replacement and detect concurrent edits. Existing
+   add::upsert_imports writes first and silently replaces pins: do not call it
+   blindly as a transaction. Reuse/refactor sound parsing primitives instead.
+5. Package cache, tool lock and project.json are separate files. S02 must specify
+   ordering and failure receipts; do not promise cross-file crash atomicity.
+   Prefer preparation before manifest activation, without changing existing
+   commands. A retained inactive prepared record/cache is disclosed on failure.
+   A post-rename durability error must not be described as an unchanged file.
+6. Derive exact asset reads and host context environment access. Default to
+   noninteractive execution and no ambient network/write/run/all-env grant.
+   Additional provider capabilities require an explicit bounded consumer choice.
+   Preserve known Deno permission-path limitations; never widen a grant to hide
+   one. Local builds remain author-trusted work, separate from add/inspection.
+7. No new runtime SDK, dynamic-library ABI, global plugin registry, implicit
+   dependency activation, npm plugin parity, provider-specific core integration
+   or arbitrary configuration DSL in this batch. Domain-specific settings remain
+   provider-owned unless concrete feedback establishes a separate need.
+
+## Verification and UAT intake
+
+Use actual public CLI processes and separate temporary providers/consumers,
+including existing v1 JSR publication, not private lock/cache injection. Retain
+counts, negative controls and failed attempts. Run applicable focused native
+tests and the language full gate, and native book tests/normal HTML and EPUB
+builds for book changes. Supported-platform claims require actual witnesses;
+old Ubuntu receipts do not verify changed code. Any hosted CI/publication needs
+current scoped authorization; don't reuse exhausted prior-arc allowances.
+
+Before dispatch, read current repository AGENTS and relevant skills/guides,
+including Rust anti-patterns and the Lykn skill wayfinder for Lykn authoring.
+Follow the language repository's Lykn-only helper policy; no Python tooling.
+Independent review dispositions each slice's ledger and exact source candidate.
+Fresh independent composition and Duncan's UAT disposition gate arc closure.
+
+New feedback enters here with: observed workflow and before/after expectation,
+current source/book baseline, code/docs owner, bounded scope, verification oracle,
+dependencies and a new numbered slice/ledger once concrete. Add rows without
+rewriting closed historical evidence. A large redesign first amends the contract
+and this roadmap. Don't create empty future slice directories or assume that
+an open-ended arc is blanket implementation authority.
+
+The initial batch finishing does not automatically close this rolling arc or
+the project. Duncan decides when UAT is complete and how remaining findings are
+resolved or explicitly deferred with owners. P08-11 human project acceptance,
+P08-10 project composition and Arc04 adoption remain separate gates.
+
+## Version history
+
+- v0.1 — 2026-12-12: created the rolling UAT home and four detailed onboarding
+  slice plans. Planning only; all acceptance rows open and implementers unassigned.

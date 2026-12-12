@@ -1,0 +1,15 @@
+# Arc06 S03 ledger
+
+[Plan](slice-plan.md). Opened 2026-12-12; nine open, zero done/deferred/no-op.
+
+| ID | Criterion | Verify | Significance | Origin | Status | Evidence | Notes |
+|---|---|---|---|---|---|---|---|
+| A06-S03-01 | Exact versioned schema and consumer capability choices are reviewed before coding. | Read amended contract, field/selection/path/resource examples and CLI syntax; no unresolved consequential choice at dispatch. | serious | Static defaults proposal | open | | Proposed v2 is not yet accepted implementation. |
+| A06-S03-02 | v1 compatibility and strict v2 admission are explicit. | Version/unknown-field/duplicate/export/path/capability negative matrix; old-host rejection expectations documented. | correctness-grade | Existing strict descriptors | open | | Package/lock/context versions remain distinct. |
+| A06-S03-03 | Build/dist/verified descriptors carry installation data consistently. | Actual source-to-build-to-dist metadata and inventory checks; staged packaged decoder/policy tests. | correctness-grade | Provider distribution | open | | No unverified executable redirects. |
+| A06-S03-04 | Generated ordinary plugins advertise usable installation intent. | Public create/build/generated DSL tests/dist/add/invoke in separate consumer. | correctness-grade | Recursive canonical reference | open | | No provider-specific host path. |
+| A06-S03-05 | Defaults, selectors and consumer overrides are deterministic and safe. | Single/multiple suggestions, alias/export overrides, conflicts, static help text and idempotency. | serious | Consumer UX | open | | No bulk implicit activation. |
+| A06-S03-06 | Extra capabilities are explicit bounded consumer decisions. | Preview/default refusal/explicit grant success/undeclared denial for actual supported resource categories. | correctness-grade | Consumer policy ownership | open | | No yes-to-all or raw execution hooks. |
+| A06-S03-07 | Public v1 registry compatibility remains proved and v2 evidence limits are honest. | Actual published 0.1.0 add/invoke plus labeled local/staged v2 receipts; separate approval if new publication required. | correctness-grade | Existing registry witness | open | | No republish or approval transfer. |
+| A06-S03-08 | Reference/source guidance and appropriate current gates match the new schema. | Literal examples, focused/full/generator checks at exact candidate and supported-platform receipts. | serious | Usable increment | open | | Domain settings DSL out of scope. |
+| A06-S03-09 | Independent acceptance and canonical close/retrospective are complete. | Reviewer own generated provider/consumer and complete row disposition at exact commit. | serious | Framework discipline | open | | No acceptance from schema prose alone. |

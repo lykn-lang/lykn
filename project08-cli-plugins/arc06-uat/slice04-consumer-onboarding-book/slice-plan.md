@@ -1,0 +1,88 @@
+# Arc06 S04 — consumer onboarding in the book
+
+Status: planned, unassigned; 2026-12-12. [Arc](../arc-plan.md), [ledger](ledger.md).
+Requires independently accepted S01–S03 actual help/behavior and exact source
+commits. Book input is accepted Arc05 `ee850ea`, not unmodified book main.
+Recheck edition coordination and both repo histories at assignment; no merge,
+publication or additional language implementation is authorized by this plan.
+Artifacts: literal command, documentation/build and reader-review receipts in
+this slice's `artifacts/` when produced; authored chapter content stays in book.
+
+## Reader outcome
+
+The tooling chapter starts consumer installation with a real registry plugin,
+then teaches authoring and local development. Normal setup uses `plugin add`;
+nested consumer JSON moves to inspectable/advanced reference material. Explain
+what the generated data means without requiring the reader to type it twice.
+Keep the book general: no Bitwig-specific example or implied host readiness.
+
+## Planned chapter changes
+
+Work principally in `src/part6/chapter30/4-lykn-cli.md`; update chapter intro,
+links/index only where needed. Preserve credited Cargo/Rebar3/gh inspirations
+and the distinctive unified Lykn language/tooling executable. Say precisely
+what the current version launches; do not imply an implemented REPL or a
+dependency-free runtime. Coordinate the existing Project02 Arc16 book edition.
+
+1. **Use an existing plugin:** initialize an ordinary separate consumer, add
+   exact public `jsr:@lykn/plugin-fixture@0.1.0` with the actual accepted alias/
+   selector syntax, inspect/list/help, invoke `fixture-tool Ada`. Explain ordinary
+   import identity versus explicit plugin activation, preparation and tool lock.
+   Show the actual fixture's arguments; don't copy the starter's test-command
+   tail onto a different provider.
+2. **Understand the result:** short annotated generated manifest excerpt and
+   ownership diagram/table for imports, registration, source/build/dist,
+   deno.lock versus consumer tool lock/cache, scoped resources and context.
+   Mark excerpt as generated output, not a prerequisite copy/paste block.
+3. **Write your own:** public plugin create, author files/library API/static
+   metadata/assets, run generated tests/build/dist in provider cwd; then enter
+   a separate consumer and local add. Prove the ordinary generated child runs
+   via public invocation. Every cd and relative path must work literally.
+4. **Advertise defaults and choose policy:** actual accepted v2 field examples,
+   v1 fallback/compatibility, default alias and explicit override, one meaningful
+   optional-extra capability example with required consumer choice. Distinguish
+   host-derived asset/context needs from domain settings owned by the plugin.
+5. **Develop and troubleshoot:** exact pins/offline/repeated add/refusal, conflicting
+   command/import and unbuilt provider, actual package link/unlink restoration.
+   Explain preview and truthful partial preparation/activation outcomes. Keep
+   advanced manual registrations and provider kinds available as reference.
+
+Do not invent remove/update commands, nonexistent flags or zero-step publishing.
+Describe current sharing/publication requirements; generated placeholder identity
+is not published. No claim that public fixture 0.1.0 uses new v2 metadata. If
+no new public-v2 witness exists, use actual public-v1 consumer plus real local
+v2 authoring and identify those paths clearly.
+
+## Verification recipe
+
+An independent reviewer follows each literal CLI fence with the exact accepted
+language binary and normal projects/caches. Execute both a fresh public registry
+consumer and a freshly generated separate local provider/consumer; no private
+state injection or hand JSON on either happy path. Distinctive output, asset
+access/context and actual command help must agree with the text. Repeat add,
+preview, deliberate conflict and a bounded permission denial/recovery.
+
+Run source guide/example checks affected by the prose and the book's normal
+documentation test gate with explicit pass/fail/skip denominators. Use the
+existing accepted private book-local Rust preprocessor and native tests via
+normal Make targets, then normal HTML and EPUB builds and archive validation.
+No Python, alternate renderer or bypass of normal preprocessors. New validation
+helpers follow the current Lykn-only policy; this slice doesn't extend the
+earlier specific native book-tool exception into generic helper permission.
+
+Check rendered chapter sections, navigation, code wrapping, generated-versus-input
+labels, links and EPUB image/cover continuity. Use the in-app browser for the
+real reader check, preserve user review access and distinguish direct observed
+UI from another agent's attestation. No new public deployment is needed.
+
+## Scope and closure
+
+If a literal workflow fails, retain the failure, identify code versus prose
+cause and route substantive host repairs into a new concrete UAT slice. Do not
+quietly change the host under a docs-only lease or weaken a gate to make the
+example pass. Amend sequencing if a real prerequisite is discovered.
+
+Close all nine criteria under independent exact-candidate review, including
+canonical closing report and retrospective. Arc composition then reconciles
+book, source guide, reference and actual public installers. Duncan can append
+additional feedback slices; the first four completing is not project/UAT closure.
