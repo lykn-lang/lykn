@@ -140,3 +140,98 @@ bytes); no HTML output. I have not committed. Proposed commit message:
 the exclusive book source/build lease for independent review. S02 remains
 open, particularly normal render and rendered-output acceptance; no S01
 correction, Arc composition or closure is claimed.
+
+## S02 correction01 — pre-edit intake/readback
+
+Date: 2026-12-12. Correction prompt `cc-prompt-iteration01.md`; planning
+baseline `7c49bd8d7160cf40dd0cc8595413e4268f4571e0`; clean book source baseline
+`9636d8262c755ee0c277ea498a00594565c37fba` on `codex/book-cli-plugins`.
+This entry was recorded before R01 source edits. The initial S02 record above,
+including every failed attempt and the initial `9636` return state, is retained
+unchanged.
+
+Required correction reads completed before editing:
+
+| Material | Extent |
+|---|---|
+| `cc-prompt-iteration01.md`, current S02 `slice-plan.md`, `ledger.md`, CDC `cdc-verification.md` | Full. Current review and row walk identify R01 buffered flush propagation and P01 toolchain qualification; no other correction is assigned. |
+| Existing S02 `artifacts/execution.md` | Full, 142 lines. Initial source/build result, exact failed attempts, 14-test suite, and zero-byte EPUB/no-HTML failure retained. |
+| Current `tools/epub-image-paths/src/lib.rs`, `src/main.rs`, `tests/protocol.rs`, tool README at `9636` | Full: 429, 66, 318, and 35 lines respectively, read in bounded outputs. Source is clean at the assigned baseline. |
+| Initial `cc-prompt.md` | Reused the complete prompt read in the same continuing Arc05 context; relevant authority/policy, implementation steps 2/6, and proof/return contract apply unchanged. |
+| Rust guidance | Reused the full Rust11 and exact EH01/08, CLI27/55, PS02/25/29 reads from the same active S02 context. The correction only adds explicit `Write::flush` error propagation and a focused regression control. |
+
+Current generated-output state was observed before this correction: ignored
+`target/book-tools` build output remains, and the previously reported
+`book/epub/Lykn.epub` is zero bytes. No source change is present at intake.
+
+### Correction01 contract readback
+
+The only implementation change is to make `run_preprocessor` report a buffered
+writer's deferred failure before it returns success: after the entire validated
+book has been serialized to a buffer and `write_all` succeeds, call
+`writer.flush()?`. Existing parse/shape/serialization failures must still occur
+before any output write, and the existing truthful limitation remains: a
+partial OS write cannot be rolled back. Add a focused writer test whose
+`write` accepts all bytes and whose `flush` errors, using valid protocol JSON.
+First run that assertion before the implementation change and retain its
+failing result; then add the flush and rerun the exact assertion to green. Keep
+the existing failing-writer/read-error controls. Qualify the tool README with
+the actually validated Rust/Cargo `1.100.1` and Cargo/rustfmt/Clippy
+prerequisites; state no invented minimum. Do not re-run mdBook here: unchanged
+restricted DNS failure is already recorded, and root owns the exact normal
+build attempt after review. Allowed book paths are only `src/lib.rs`,
+`tests/protocol.rs`, and tool `README.md`, plus this execution artifact.
+
+### Correction01 red/green and final gates
+
+The test-only flush control was added first, before changing `run_preprocessor`.
+It uses valid input `[{"context":true},{"items":[]}]`; its writer
+accepts all output bytes and returns an I/O error only from `flush`.
+
+| Command | Result | Evidence |
+|---|---|---|
+| Before implementation change: `cargo test --offline --locked --manifest-path tools/epub-image-paths/Cargo.toml --target-dir target/book-tools --test protocol deferred_writer_flush_errors_are_reported` | **101**, 0 passed/1 failed/14 filtered | Expected red: `writer.bytes` was nonempty, but `run_preprocessor` returned `Ok`, so the `Err(Error::Io(_))` assertion failed at `tests/protocol.rs:322`. This is the exact deferred-flush gap. |
+| After adding `writer.flush()?`: same focused command | **0**, 1 passed/0 failed/14 filtered | Same valid input and test now returns `Error::Io` as required. |
+| Full `make test-build` after correction | **0**; 15 integration tests passed, 0 failed; lib/main unit tests 0/0; doc tests 0/0 | `cargo fmt --check`, all-target Clippy with `-D warnings`, and locked Cargo tests all passed. |
+| `git diff --check` | **0** | Clean. |
+
+No normal mdBook command was run during correction01, as instructed. The initial
+S02 ordinary-render failure and zero-byte partial EPUB/no-HTML state above
+remain the only CC build observation; root owns the next normal build after
+review. The tool README now states actual tested `rustc`/Cargo `1.100.1`,
+Cargo plus `rustfmt`/Clippy prerequisites, and explicitly makes no lower
+supported toolchain claim.
+
+### Correction01 scope and proposed disposition
+
+Exact book changes relative to clean `9636d8262c755ee0c277ea498a00594565c37fba`:
+
+- `tools/epub-image-paths/src/lib.rs`: flush after successful complete write,
+  propagating its error before returning success.
+- `tools/epub-image-paths/tests/protocol.rs`: add one specific flush-failing
+  writer/test; test writes valid JSON, confirms accepted output bytes, then
+  expects the flush I/O error.
+- `tools/epub-image-paths/README.md`: qualify tested Rust/Cargo version and
+  explicit Cargo/rustfmt/Clippy prerequisites; no minimum invented.
+
+No manifest/lock, Make, book configuration, static workflow, chapter, language
+source, or deleted Python file changed. Existing eight-oracle/JSON/path behavior
+and all initial `9636` attempt history remain unchanged.
+
+| Row | Correction01 CC disposition | Remaining work |
+|---|---|---|
+| S02-01 | Retained as independently done from CDC `9636` review | None introduced by R01; correction diff stays within approved app. |
+| S02-02 | Retained as independently done from CDC `9636` review | None introduced by R01; cover-path policy unchanged. |
+| S02-03 | Retained as independently done from CDC `9636` review | None introduced by R01; JSON policy unchanged. |
+| S02-04 | CC attests R01 repaired | Focused red/green and final 15-test Make gate above. CDC independently reviews the flush result and full protocol suite. |
+| S02-05 | Retained as independently done from CDC `9636` review | None introduced by R01; eight named cases unchanged. |
+| S02-06 | Open | Corrected native Make gate passed. Root must complete the normal mdBook build in its approved environment. |
+| S02-07 | Open | Actual HTML/EPUB archive, cover paths, links, assets, fonts, chapter presence and navigation still require a successful normal build and inspection. |
+| S02-08 | Open | Python retirement remains unchanged; normal build completion and CDC source/static-route review remain pending. |
+| S02-09 | Open | CDC owns independent disposition, canonical close/retrospective and separate S01 correction assignment. |
+
+Proposed local commit message: `Report buffered output errors from native book preprocessor`.
+Root owns scoped Git transport with both required contiguous trailers. No
+commit, source acceptance, or render success is claimed. The exclusive book
+source/build lease is returned to CDC/root now; existing ignored `target`
+output and the prior zero-byte `book/epub/Lykn.epub` are not altered.
