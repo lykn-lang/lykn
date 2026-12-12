@@ -2,7 +2,11 @@
 
 Plan: [arc-plan.md](arc-plan.md). Opened 2026-12-12. Nine open rows;
 zero done/deferred/no-op. The initial four slices have 36 open child rows.
-No implementation, runtime acceptance or new Autonomous assignment is claimed.
+Current 2026-12-12: initial S01–S04 Autonomous batch is authorized. S01's first
+preserved prompt at planning925f02a9 is assigned to approved Luna/high CC on
+dedicated task language branch starting08. All rows remain open; no runtime
+acceptance is claimed. Historical planning-only status is superseded for this
+bounded batch. A06-08 remains Duncan's explicit rolling-UAT endpoint.
 
 | ID | Criterion | Verify | Significance | Origin | Status | Evidence | Notes |
 |---|---|---|---|---|---|---|---|
@@ -17,6 +21,9 @@ No implementation, runtime acceptance or new Autonomous assignment is claimed.
 | A06-09 | The delivered UAT changes compose under fresh independent review. | Reconcile all child/arc rows and additional intake, actual final candidate/gates and unresolved findings; record verdict, close and retrospective. | serious | Framework arc composition | open | | No closure from planning or implementer proposed-done alone. |
 
 ## Version history
+
+- v0.2 — 2026-12-12: record initial-batch authority and S01 issue; acceptance
+  counts unchanged. No external or rolling-arc close authority follows.
 
 - v0.1 — 2026-12-12: nine open composition/intake rows; four planned slices,
   each with nine open criteria. No historical acceptance changed.

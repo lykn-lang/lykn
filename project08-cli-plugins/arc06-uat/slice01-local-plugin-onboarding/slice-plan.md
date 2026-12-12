@@ -35,10 +35,10 @@ are checked before spawn. Explicitly preserve old manual registration controls.
 
 | Prompt | Date / predecessor | Reason and disposition |
 |---|---|---|
-| `arc06-uat/slice01-local-plugin-onboarding/cc-prompt.md` | 2026-12-12; none | Initial S01 local installer; ready for approved Luna/high dispatch after planning commit. Corrections0/5. |
+| `arc06-uat/slice01-local-plugin-onboarding/cc-prompt.md` | 2026-12-12; none | Issued at planning925f02a9 to `/root/cdc_arc06/cc_arc06_s01`, requested OpenAI gpt-6-luna/high, fork none. Active initial S01 local installer. Corrections0/5. |
 
-Current assignment is that exact initial prompt; issue status becomes active on
-dispatch. CC owns task source/index/build until explicit return. CDC owns all
+Current assignment is that exact active initial prompt. CC owns task
+source/index/build until explicit return. CDC owns all
 canonical planning; only `artifacts/cc-execution.md` is delegated serially to CC
 for intake/process evidence, committed by CDC after return.
 
@@ -55,7 +55,7 @@ Current mutations add authority without changing historical evidence.
 Domain reads: Rust SKILL1–611/anti-patterns1–2188 (2100–2145 recovered);
 complete EH-01–04/EH-12/EH-28, TD-02–06, CLI README and argument-parsing
 CLI-05/06/09/10/11. Source08 Lykn SKILL1–868/full09 1–1117/philosophy whole
-(320–353 recovered), CLI04g/04h and examples README whole. New-fixture core/
+(320–353 recovered), CLI plugin-create/04f–j and examples README whole. New-fixture core/
 DSL/error guides remain conditional before actual authoring. No structured
 dataset semantic read is claimed.
 

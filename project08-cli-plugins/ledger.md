@@ -2,6 +2,14 @@
 
 Plan: [CLI plugins](project-plan.md). Opened 2026-12-08.
 
+Current implementation checkpoint 2026-12-12: Duncan authorized Arc06's initial
+four-slice Autonomous batch through independent composition, with rolling UAT
+A06-08/project P08-11 still human endpoints. S01's exact initial prompt is issued
+at planning925f02a9 to approved Luna/high CC; dedicated task language branch
+starts clean08. CDC owns independent verification/planning; all36child/ninearc
+rows remain open. Project seven done/fourteen open unchanged. The following
+planning-only checkpoint is historical and superseded for this bounded batch.
+
 Current 2026-12-12: [Arc06 UAT](arc06-uat/arc-plan.md) is planned with four
 detailed onboarding slices, 36 open child/nine open arc rows. P08-15/P08-A06
 are new open requirements: **seven done/fourteen open, twenty-one total**.
@@ -113,6 +121,9 @@ owned; no later arc or whole-project completion.
 | P08-A06 | Rolling UAT code/docs changes compose with the plugin system and Duncan dispositions the UAT endpoint. | Reconcile all initial/additional Arc06 slices, independently demonstrate final code/reference/book workflows, disposition feedback and record Duncan's explicit UAT close decision. | serious | Duncan's open-ended UAT arc request, 2026-12-12 | open | [Arc06 ledger](arc06-uat/ledger.md). | Initial batch completion is not automatic arc/project closure; additional concrete slices may be appended. |
 
 ## Version history
+
+- **v1.7 — 2026-12-12:** record authorized initial Arc06 implementation and
+  first preserved prompt dispatch; no acceptance status or denominator changed.
 
 - **v1.6 — 2026-12-12:** add open P08-15 consumer onboarding and P08-A06
   rolling UAT composition; seven done/fourteen open. Historical completed rows
