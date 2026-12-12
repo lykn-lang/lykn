@@ -1,10 +1,17 @@
 ---
 slice: slice01-plugin-authoring-chapter
 status: active
-version: "1.2"
+version: "1.3"
 ---
 
 # S01 — Author and use an ordinary plugin
+
+Current C01 review2026-12-12: six done/three open at603c157. F02/F03/F04
+accepted, but early cd breaks the later direct-source author check. CDC actual
+exit1 and CC's explicit provider-cwd qualification are preserved. C02 moves
+the cd after that author check, before consumer JSON, and proves actual page
+order. Unchanged Lisp/native gates retained; no duplicate replay. S02's actual
+CC canonical-close adoption remains a pending duty, not a source/gate defect.
 
 Current resumption2026-12-12: S02's native prerequisite accepted9/9 at98827dd,
 normal HTML/EPUB0 and native15, complete close/retro. S01 correction01 is now
@@ -157,21 +164,26 @@ contributors, CDC independent slice verification at `cdc-verification.md`;
 fresh approved Sol final arc composition. Five correction passes maximum, no
 reset after reassignment. No external mutation authorized.
 
-Current assignment: `cc-prompt-iteration01.md`, issued after accepted native prerequisite. Assignment history:
+Current assignment: `cc-prompt-iteration02.md`. Assignment history:
 
 | Date | Prompt | Predecessor | Reason | Disposition |
 |---|---|---|---|---|
 | 2026-12-12 | cc-prompt.md | none | Complete general plugin teaching increment against accepted08; runtime provenance established before issue | Returned/stopped on Operator port direction; no correction issued or executed |
-| 2026-12-12 | cc-prompt-iteration01.md | cc-prompt.md | Accepted S02 prerequisite; consolidate F01–F04 into complete current teaching | Issued, formal S01 correction1/5 |
+| 2026-12-12 | cc-prompt-iteration01.md | cc-prompt.md | Accepted S02 prerequisite; consolidate F01–F04 into complete current teaching | Returned603c157; six done/three open, early cd breaks author-check order |
+| 2026-12-12 | cc-prompt-iteration02.md | cc-prompt-iteration01.md | Move cd after author check and prove actual complete page order | Issued, formal S01 correction2/5 |
 
 CC return `artifacts/execution.md` preserves two actual process timing gaps:
 templates/readmes were read before mandatory09 (full09 preceded source edits),
 and written contract readback followed the draft. No retrospective compliance
 claim; direct review must assess actual binding-rule application. No helper
 was authored. Initial correction count0/5; current issued C01 is1/5. A new assignment gets the next
-number without rewriting this history or resetting the budget.
+number without rewriting this history or resetting the budget. Current C02 is2/5.
 
 ## Version history
+
+- v1.3 —2026-12-12: C01 repaired three findings but exposed a literal-order
+  regression; preserve603c157/actual exit1, issue focused C02, retain unchanged
+  Lisp/native evidence rather than replaying unrelated gates.
 
 - v1.2 —2026-12-12: accepted native prerequisite988 permits consolidated
   S01 correction01; preserve four/five initial review, original prompt and timing.

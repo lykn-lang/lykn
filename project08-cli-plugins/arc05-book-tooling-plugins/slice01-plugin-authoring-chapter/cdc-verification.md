@@ -1,5 +1,29 @@
 # CDC review — S01 initial chapter candidate
 
+## C01 review2026-12-12 — six done, three open; literal recipe still fails
+
+Prompt cc-prompt-iteration01.md; preserved C01 source
+603c15737f2c7cf3355b5b099a22669ef0f9b2b0. CDC independently read the complete changed page and exact
+single-file diff. F02 collective replacement-vector wording, F03 retained
+partial-directory behavior and F04 accurate three-kind comparison now match
+accepted guide04f–j. No Lisp fence or other book source changed. Their rows
+S01-02/05 can close; prior01/03/06/08 remain applicable.
+
+**R01:** the new `cd ../consumer` appears after dist but before the page's later
+direct-author source check. Literal page order therefore runs that check from
+the wrong root. CDC executed the exact run command from its owned consumer
+`/private/tmp/p08-arc05-cdc18/plugin-work/consumer`: actual exit1, error reading
+packages/test-plugin/cli.lykn, no such file. CC's reported direct-source success
+used a different cwd/order and cannot establish complete literal-page proof.
+Current S01-04 remains open. Formal correction02 moves the cd to the consumer
+section immediately before JSON, keeping the provider cwd through author check.
+Current S01-07 normal final formats/reader review and09 close remain open.
+No fresh native/docs replay is needed for unchanged Rust/Lisp inputs; final
+render still must use corrected committed bytes. C01 failed composition is
+retained; no source acceptance or retrospective authorship fiction follows.
+
+## Preserved initial18 review
+
 2026-12-12, CDC `/root/cdc_arc05`, requested OpenAI gpt-6.1-sol/high.
 Independent of CC `/root/cdc_arc05/cc_book_arc05` (requested Luna6/high).
 Candidate `18f0880bda4ef992fce3032aacc048aa1dfb2b5e`, clean dedicated book

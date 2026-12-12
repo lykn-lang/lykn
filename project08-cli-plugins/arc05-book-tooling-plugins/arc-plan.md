@@ -8,13 +8,16 @@ version: "1.5"
 
 ## Capability and authority
 
-**Current2026-12-12:** S02 accepted9/9 at98827dd with complete close and CDC
-retrospective. Independent native15 and actual normal HTML/EPUB/ZIP0 plus exact
-cover/relative-image/chapter/nav boundary establish Python-free prerequisite.
-Arc A05-08 done/seven open. S01 correction and final reader GUI/whole-book/fresh
+**Current2026-12-12:** S02 source/gates independently accepted at98827dd:
+native15, normal HTML/EPUB/ZIP0 and actual cover/relative-image/chapter/nav
+boundary establish the Python-free prerequisite. CDC retrospective is complete.
+The initial nine/nine verdict is procedurally qualified: S02-09/A05-08 are
+temporarily reopened solely for CC's actual canonical-close review/adoption
+required by PM04. No source/gate defect or rerun follows, and earlier authorship
+will not be invented. S01 correction and final reader GUI/whole-book/fresh
 composition remain; prior candidate/build-failure chronology below is preserved.
 
-**Current execution2026-12-12:** S02 native9636 is locally committed, exact
+**Historical initial S02 execution2026-12-12:** S02 native9636 is locally committed, exact
 13paths with both Python deletions and source08/chapter18 unchanged. Independent
 native14/fmt/clippy and absolute-chapter boundary pass; correction01 addresses
 output flush failure and actual-toolchain qualification. Normal builder's first
@@ -22,7 +25,7 @@ real native attempt failed existing badge DNS, no valid HTML/EPUB. Root owns
 exact environment escalation after corrected immutable candidate review, no
 source/grant/renderer workaround. S01 remains4done/5open; no child/arc close.
 
-**Current architecture resolution2026-12-12:** Operator explicitly answered
+**Architecture resolution2026-12-12:** Operator explicitly answered
 “Book-local Rust tool and Make targets”. [S02](slice02-python-free-book-build/slice-plan.md)
 now has its complete native-port open set and initial assignment; book source
 starts clean18f and language08 remains frozen. No Python exception is approved.
@@ -33,7 +36,7 @@ retains actual CLI/429-doctest proof and process timing deviations. Authoring
 S02's port is the exact narrow language-policy exception, not broad helper
 permission. Original decision/question chronology below is preserved.
 
-**Current prerequisite decision2026-12-12:** Duncan rejected execution of the
+**Historical prerequisite decision2026-12-12:** Duncan rejected execution of the
 legacy Python route and directed: “we need to port those Python scripts to
 either Bash, Make targets, or testing features in our Rust binary”. No Python
 exception is approved. Chapter CC stopped, returned its source/build lease and
@@ -86,7 +89,7 @@ behavior without internal planning speculation.
 | Fetched remote distinction | Root fetched book origin and lang github, no merge. Book origin/main equals f55da; lang github/release/0.6.x is `99a09c7f`, separately divergent maintenance lineage (new `ec3a026a`, `99a09c7f`, `e941da4a`; common82). This arc does not integrate it or claim plugin behavior on that remote branch. |
 | Models | Operator-selected OpenAI CDC/reviewer `gpt-6.1-sol`/high; CC `gpt-6-luna`/high. No fallback. Requested configurations, not invented backend attestation. Two contributors; this CDC independently reviews CC; fresh same-approved CDC context gates final arc composition because CDC assembles closure. |
 | Endpoint and gates | Accepted task-branch chapter candidate with actual CLI walkthrough, affected/whole-book doctests, normal HTML/EPUB build, rendered navigation/content review, all rows, finding routing, slice/arc retrospectives and independent composition. No integration/publication promised. |
-| Helpers | All other new helper/orchestration/JSON/validation/evidence logic MUST be Lykn. New Operator instruction authorizes porting the two original Python programs to Bash/Make or Rust testing features; exact architecture remains held. No Python execution, authored/edited/copied Python, Node/Ruby/awk scripting or gate bypass. Generated output stays ignored. |
+| Helpers | All other new helper/orchestration/JSON/validation/evidence logic MUST be Lykn. Operator approved the book-local Rust tool and Make targets for the two original Python programs; S02 delivered that narrow exception. No Python execution, authored/edited/copied Python, Node/Ruby/awk scripting or gate bypass. Generated output stays ignored. |
 | Ownership | Book files only CC during assignments; planning only CDC. Root handles necessary transport/network/escalation requests; no simultaneous mutation/checking of shared inputs. |
 
 ## Slice breakdown and sizing
@@ -115,7 +118,7 @@ coordinated extension pointer to Arc16, preserve historical records and fences,
 and route new book/tooling defects through `backlog/discoveries.md` under its
 existing protocol. No competing book planning project or reopened Arc16 implied.
 
-## Existing Python builder policy: unresolved, execution held
+## Historical Python builder question — resolved by accepted native port
 
 **Superseded request, current resolution above:** the exception question below
 was not approved. The Operator instead directed a port; no legacy Python may

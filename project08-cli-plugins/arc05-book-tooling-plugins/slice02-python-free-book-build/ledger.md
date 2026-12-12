@@ -1,5 +1,9 @@
 # S02 ledger
 
+Procedural qualification2026-12-12: eight rows remain independently done;
+S02-09 temporarily reopened solely for actual CC canonical-close adoption
+under PM04. Implementation/gates are accepted unchanged; see closing-report.md.
+
 Opened2026-12-12 with nine open rows. Final98827dd:9done/0open/0deferred/0no-op;
 one formal correction, no Python-run parity authority. [Final independent review](cdc-verification.md)
 and [close](closing-report.md) retain original4done/5open review and failed runs.
@@ -17,4 +21,4 @@ error propagation; normal HTML/EPUB still requires actual successful retry.
 | S02-06 | Make and standalone normal mdBook use the same locked native tool with stable ignored outputs. | make test-build; normal mdbook build from root without manual helper install; verify /target ignore and source state. | serious | Operator Make choice and normal build obligation | done | Reconciled [final988 review](cdc-verification.md):CDC Make15/root independent normal0/raw+actual bytes. | Actual permitted environment route, original failed DNS retained. |
 | S02-07 | Actual HTML/EPUB preserve large web cover, small EPUB cover, unrelated relative images and the current chapter's presence/navigation. | Inspect produced HTML/EPUB archive/links/cover assets; record warnings and actual output findings. | serious | Existing book formats | done | Reconciled [final988 review](cdc-verification.md):exact cover href/img distinction, ch2 relative+asset,8fonts/39chNN, actual CLI/nav. | Generated format inspection; final reader GUI/prose review remains S01. |
 | S02-08 | Both Python programs and active Python/setup hooks are retired after native route validation, with no publication effects. | Inspect final Make/book.toml/static workflow/README/diff and retired paths; no push/CI run; rerun final native/build gates after removal. | serious | Operator Python removal | done | Reconciled [final988 review](cdc-verification.md):source retirement/static effects and actual post-removal native/normal gates. | Original source stays in Git history, never copied/executed. |
-| S02-09 | Complete row walk, source/plan evidence, artifact inventory, independent close and retrospective feed S01 resumption honestly. | Count nine opening/closing IDs; inspect scope diff/records/commits and actual independent reproduction. | correctness-grade | Autonomous framework | done | Reconciled [close](closing-report.md), [review](cdc-verification.md), [retrospective](cdc-retrospective.md). | S01 and whole-arc acceptance stay pending. |
+| S02-09 | Complete row walk, source/plan evidence, artifact inventory, independent close and retrospective feed S01 resumption honestly. | Count nine opening/closing IDs; inspect scope diff/records/commits and actual independent reproduction. | correctness-grade | Autonomous framework | open | Substantive [close](closing-report.md), [review](cdc-verification.md), [retrospective](cdc-retrospective.md) retained. | Actual CC canonical-close adoption pending; no source/gate defect. |
