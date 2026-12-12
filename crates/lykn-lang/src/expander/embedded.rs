@@ -45,12 +45,25 @@ fn cache_is_ready(root: &Path) -> bool {
 
 pub fn materialize_packages() -> std::io::Result<PathBuf> {
     let root = embedded_cache_dir();
-    if cache_is_ready(&root) {
-        return Ok(root);
+    materialize_packages_at(&root)?;
+    Ok(root)
+}
+
+fn materialize_packages_at(root: &Path) -> std::io::Result<()> {
+    std::fs::create_dir_all(root)?;
+    // Serialize cold extraction across threads and CLI processes sharing a cache.
+    let lock = std::fs::File::options()
+        .read(true)
+        .write(true)
+        .create(true)
+        .truncate(false)
+        .open(root.join(".materialize.lock"))?;
+    lock.lock()?;
+    if cache_is_ready(root) {
+        return Ok(());
     }
 
     let sentinel = root.join("_embedded").join(".lykn-version");
-    std::fs::create_dir_all(&root)?;
     let pkg_dir = root.join("packages").join("lang");
     let _ = std::fs::remove_dir_all(&pkg_dir);
     std::fs::create_dir_all(&pkg_dir)?;
@@ -58,7 +71,7 @@ pub fn materialize_packages() -> std::io::Result<PathBuf> {
     std::fs::create_dir_all(sentinel.parent().unwrap())?;
     std::fs::write(&sentinel, EMBEDDED_VERSION)?;
 
-    Ok(root)
+    Ok(())
 }
 
 #[cfg(test)]
@@ -100,5 +113,32 @@ mod tests {
                 "{state} cache state"
             );
         }
+    }
+
+    #[test]
+    fn concurrent_cold_cache_materialization_keeps_payload_intact() {
+        let cache = TempDir::new().expect("create concurrent embedded-cache fixture");
+        let root = cache.path().join("embedded");
+        let start = std::sync::Barrier::new(16);
+        std::thread::scope(|scope| {
+            let workers: Vec<_> = (0..16)
+                .map(|_| {
+                    scope.spawn(|| {
+                        start.wait();
+                        materialize_packages_at(&root).expect("materialize shared cold cache");
+                        assert!(cache_is_ready(&root));
+                        let compiler = std::fs::read(root.join("packages/lang/compiler.js"))
+                            .expect("read materialized compiler");
+                        assert_eq!(
+                            compiler,
+                            PACKAGES_LANG.get_file("compiler.js").unwrap().contents()
+                        );
+                    })
+                })
+                .collect();
+            for worker in workers {
+                worker.join().expect("cache materialization worker");
+            }
+        });
     }
 }

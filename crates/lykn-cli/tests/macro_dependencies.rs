@@ -1155,6 +1155,7 @@ fn m6_embedded_compiler_payload_matches_canonical_and_runs_from_cold_cache() {
     strict_public
         .current_dir(&repository)
         .env("DENO_DIR", &deno_dir)
+        .env("NO_COLOR", "1")
         .args(["test", "-A", "--cached-only", "--no-prompt", "--config"])
         .arg(&config_path)
         .args(&public_tests);
