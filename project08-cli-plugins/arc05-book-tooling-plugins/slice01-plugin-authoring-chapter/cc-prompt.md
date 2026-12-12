@@ -25,7 +25,10 @@ Never mutate `/Users/oubiwann/lab/cnbb/lykn` main or lang source.
 Frozen accepted language input:
 `/Users/oubiwann/lab/lykn/lang/.worktrees/0.6.x`, local `release/0.6.x`
 08a20a1aa6da782d01c17244377a4d8a60f3e698; use its `bin/lykn` absolute path
-(0.6.0), Deno2.9.6. No rebuild. New remote maintenance lineage is separate;
+(0.6.0), Deno2.9.6. Before issue CDC ran `cargo build --release -p lykn-cli`
+on clean08 (exit0) and cmp0 verified existing bin identical to resulting target
+binary; both SHA256 a88fce5ae40c064a2789195ee2895232c8f6540ec992ec92f83bc83b2738dd0d.
+No CC rebuild/source mutation. New remote maintenance lineage is separate;
 do not integrate it or claim docs tested against it. CDC owns planning except
 your explicitly allowed `artifacts/execution.md` and need-driven supporting logs
 under this slice. Do not edit ledgers/plans/close records yourself; return the
@@ -144,8 +147,9 @@ Native direct shell commands and `apply_patch` for data are fine; if you need
 programmatic assertions/extraction/orchestration use Lykn, not another language.
 Do not build a new validation framework merely for this chapter.
 
-Before first provider invocation, list/root help must succeed without creating
-provider build output; then build/test/dist and normal consumer invocation must
+Using a separate fresh unbuilt provider as a negative control, list/root help
+must succeed without creating provider build output. Keep ordinary positive
+chapter order simple; then build/test/dist and normal consumer invocation must
 give exact expected greeting. Test existing-path create refusal preserves a
 known authored source, unknown child returns2, and missing asset-read grant
 actually denies the same public command. Restore valid registration afterward.

@@ -16,7 +16,10 @@ book worktree `/Users/oubiwann/lab/lykn/.worktrees/book-cli-plugins`.
 This is reviewable task-branch delivery, not integration or publication. Root
 owns any later integration decision/transport; current authority excludes it.
 Language CLI is read-only local release08a20a1aa6da782d01c17244377a4d8a60f3e698,
-worktree `.worktrees/0.6.x`. Record actual executable version/hash, do not rebuild.
+worktree `.worktrees/0.6.x`. CDC established binary provenance before issue by
+native `cargo build --release -p lykn-cli` on clean08 (exit0), cmp0 against
+`bin/lykn`, both SHA256 a88fce5ae40c064a2789195ee2895232c8f6540ec992ec92f83bc83b2738dd0d.
+Source remains clean; no CC rebuild or source mutation.
 
 ## Scope and design
 
@@ -132,11 +135,11 @@ contributors, CDC independent slice verification at `cdc-verification.md`;
 fresh approved Sol final arc composition. Five correction passes maximum, no
 reset after reassignment. No external mutation authorized.
 
-Current assignment: `cc-prompt.md`, prepared/not yet issued. Assignment history:
+Current assignment: `cc-prompt.md`, issued to CC after complete preflight. Assignment history:
 
 | Date | Prompt | Predecessor | Reason | Disposition |
 |---|---|---|---|---|
-| 2026-12-12 | cc-prompt.md | none | Complete general plugin teaching increment against accepted08 | Prepared |
+| 2026-12-12 | cc-prompt.md | none | Complete general plugin teaching increment against accepted08; runtime provenance established before issue | Issued |
 
 ## Exit and bubble-up
 
