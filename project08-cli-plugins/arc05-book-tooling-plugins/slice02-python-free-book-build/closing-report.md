@@ -1,17 +1,31 @@
 # S02 closing report — accepted native book build
 
+**Close duty resolved2026-12-12:** CDC independently reviewed CC's actual dated
+adoption appended below, including nine-row walk, inventory and bubble-up.
+S02-09/A05-08 reclose; final S02 nine/nine. Prior procedural qualification is
+retained as history. Original successful build raws have eight physical lines
+(`wc -l`), correcting the earlier nine-line transcription; hashes unchanged.
+
 2026-12-12. Source implementation/proposed close: CC Luna6/high
 `/root/cdc_arc05/cc_book_arc05`, preserved in [execution.md](artifacts/execution.md).
 Canonical planning assembly and independent source verification: CDC Sol6.1/high
 `/root/cdc_arc05`, no source repair. Root performed scoped Git transport and
 independent normal network-enabled build. No backend identity invented.
 
-**Accepted9/9 at98827ddad346d66ee78e2d6f20dcf4e57cd719d4.** Current assignment
+**Procedural qualification2026-12-12:** the substantive implementation/gates
+are independently accepted at988, but PM04 requires a CC-authored canonical
+close. At report assembly this transparently CDC-assembled report awaited CC's
+dated actual review/adoption/completion; that duty is recorded in the dated
+section below. S02-09 and A05-08 were temporarily reopened for that close duty
+only. No source or gate rerun was required; no earlier authorship is implied.
+
+**Earlier accepted9/9 verdict at98827ddad346d66ee78e2d6f20dcf4e57cd719d4.** Current assignment
 cc-prompt-iteration01.md, one formal correction of five. Initial native9636
 candidate, failed fmt/test/Clippy attempts, DNS failure and later successful
 normal build remain separately identified. This closes S02 only.
 
-Planning close-packet hash is pending the commit containing this report.
+Planning close-packet commit is `cd6c6b4f`; the original CC correction receipt
+is preserved separately in `e62fd97a`.
 
 ## Delivered source and state
 
@@ -79,3 +93,45 @@ pending. Current documentation acceptance does not freeze plugin design;
 Duncan retains separately scoped small/large follow-on after chapter review.
 [CDC retrospective](cdc-retrospective.md) is complete; no project acceptance,
 Arc04 start, push/publication or language propagation follows.
+
+## CC close review and adoption — 2026-12-12
+
+I reviewed this canonical report, the complete current independent S02
+`cdc-verification.md`, and `cdc-retrospective.md` after the S01 C01 substantive
+return and while completing the separately assigned close duty. I adopt the
+report's nine-row outcome and inventory as a faithful CC return. The report was
+assembled by CDC; this dated section records my review now and does not claim
+earlier CC authorship or independent acceptance. CDC's S02 acceptance at
+`98827ddad346d66ee78e2d6f20dcf4e57cd719d4` remains the independent verdict.
+
+| S02 row | CC review of the recorded disposition |
+|---|---|
+| S02-01 | `done` is consistent with the reported private publish=false crate, direct dependencies/lock, exact 13-path initial scope plus three-file R01 scope, and unchanged frozen language08. |
+| S02-02 | `done` is consistent with native path/cover policy evidence and the actual absolute-chapter boundary observation. |
+| S02-03 | `done` is consistent with real process JSON fixtures preserving unknown/numeric structure and the source-backed parser traversal record. |
+| S02-04 | `done` is consistent with strict JSON/stdout/stderr/exit behavior and the focused accepted flush-failure red/green regression; final native suite is15/0. |
+| S02-05 | `done` is consistent with the explicit mapping of all eight original Python regression cases to native cases/oracles; no Python was executed. |
+| S02-06 | `done` is consistent with CDC's independent native Make15 and root's exact normal configured `mdbook build -d book` exit0 plus valid archive check. |
+| S02-07 | `done` is consistent with the recorded actual HTML/EPUB cover distinction, relative nested image, assets/fonts, CLI anchors and previous/next/navigation inspection; no GUI review is claimed. |
+| S02-08 | `done` is consistent with both original Python programs removed, active build/test paths native, static workflow effects retained, and successful normal build. |
+| S02-09 | `done` is consistent with this report's nine-row walk, scope/artifact inventory, S02 bubble-up and the linked completed CDC retrospective. |
+
+The artifact inventory also reconciles: `artifacts/execution.md` retains CC's
+actual intake, failed/retried native attempts, regression oracles and handoff;
+the independent review points to the exact final native/build/archive evidence;
+generated Cargo, HTML and EPUB outputs remain in ignored book paths. The
+single-program port has no S01 chapter change, no language-core feature, no
+Python execution and no external publication. The report's proposed-to-final
+scope diff is complete; no omitted/deferred/no-op row was identified.
+
+**Bubble-up confirmation:** S02 delivered the exact book-local Python-free
+build prerequisite that the Arc05 plan assigns it, independently demonstrated
+at the accepted source bytes. It revealed no additional Arc05 sequence or
+dependency change. S01 still owns its separately reviewed prose, literal
+walkthrough, final normal render and reader review; the C01 ordering finding
+does not change S02's source or gate evidence. Duncan's ability to reopen
+plugin design after chapter review remains intact. I find no disagreement with
+CDC's accepted S02 result or retrospective. I did not rerun S02 source/native/
+render gates or inspect them as new execution evidence in this close-duty pass;
+this adoption does not create new gate evidence or alter the independent
+verdict.

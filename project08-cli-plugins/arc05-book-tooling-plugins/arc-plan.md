@@ -1,21 +1,22 @@
 ---
 arc: arc05-book-tooling-plugins
 status: active
-version: "1.5"
+version: "1.6"
 ---
 
 # Arc05 — The language CLI as a plugin host
 
 ## Capability and authority
 
-**Current2026-12-12:** S02 source/gates independently accepted at98827dd:
-native15, normal HTML/EPUB/ZIP0 and actual cover/relative-image/chapter/nav
-boundary establish the Python-free prerequisite. CDC retrospective is complete.
-The initial nine/nine verdict is procedurally qualified: S02-09/A05-08 are
-temporarily reopened solely for CC's actual canonical-close review/adoption
-required by PM04. No source/gate defect or rerun follows, and earlier authorship
-will not be invented. S01 correction and final reader GUI/whole-book/fresh
-composition remain; prior candidate/build-failure chronology below is preserved.
+**Current2026-12-12:** both children closed nine/nine. S02 at98827dd includes
+actual dated CC canonical adoption, resolving its temporary close duty without
+source/gate replay. S01 finalee850e corrects C01's early-cd regression; actual
+changed navigation, normal final HTML/EPUB/ZIP0, final markup and root's actual
+IAB reader/table/prev-next review complete its acceptance. Native15/Lisp429/0/19
+retain explicit unchanged-input pins. Fresh approved Sol context
+/root/cdc_arc05/fresh_arc05_review reproduced one own complete reader specimen;
+final independent assembly verdict remains. Arc six done/two open; no arc
+acceptance or design freeze yet.
 
 **Historical initial S02 execution2026-12-12:** S02 native9636 is locally committed, exact
 13paths with both Python deletions and source08/chapter18 unchanged. Independent
@@ -96,7 +97,7 @@ behavior without internal planning speculation.
 
 | Slice | Usable increment | Status |
 |---|---|---|
-| [S01 — plugin authoring chapter](slice01-plugin-authoring-chapter/slice-plan.md) | Complete general extension narrative, source-first reference, create/build/test/dist/separate-consumer commands, ownership/permission/error boundaries and credited inspirations, checked as a rendered book section. | Draft returned; independent review and rendering held at new port prerequisite; no acceptance. |
+| [S01 — plugin authoring chapter](slice01-plugin-authoring-chapter/slice-plan.md) | Complete general extension narrative, source-first reference, create/build/test/dist/separate-consumer commands, ownership/permission/error boundaries and credited inspirations, checked as a rendered book section. | Closed nine/nine at ee850e, two/five corrections, actual final formats/reader review, canonical close and retrospective. |
 | [S02 — Python-free book build](slice02-python-free-book-build/slice-plan.md) | Port both actual runtime preprocessor and its regression suite; wire standalone mdbook/Make/workflow without Python and preserve formats/cover/path/attribution behavior. Must precede S01 rendered acceptance. | Closed9/9 at98827dd,1/5 correction, native15/actual normal formats and independent close/retro. |
 
 The existing named roadmap arc and issued S01 identity are retained. Originally
@@ -170,6 +171,12 @@ be inspected, not inferred from Markdown. Any fresh review finds actual
 composition, rather than inheriting accepted children.
 
 ## Version history
+
+- **v1.6 —2026-12-12:** S01 closes nine/nine at ee850e after preserved C01
+  ordering failure/C02 repair, actual final normal formats and root IAB review;
+  S02 actual CC adoption repairs its temporary canonical-close duty. Both child
+  retrospectives complete, six arc rows done/two open; fresh Sol actual source/
+  reader specimen completed, final independent assembly verdict still required.
 
 - **v1.5 —2026-12-12:** S02 closes9/9 at988 with native15/normal actual formats,
   preserved DNS and other failures, independent output inspection and retro.

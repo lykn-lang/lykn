@@ -1,10 +1,15 @@
 ---
 slice: slice01-plugin-authoring-chapter
-status: active
-version: "1.3"
+status: closed
+version: "1.4"
 ---
 
 # S01 — Author and use an ordinary plugin
+
+Final2026-12-12: accepted nine/nine at ee850e, iteration02/two of five
+corrections. Actual final normal formats/ZIP0 and root's independent real IAB
+reader/table/navigation review complete07; canonical CC close/CDC review/retro
+complete09. Prior failed/held states remain history. Arc fresh gate remains open.
 
 Current C01 review2026-12-12: six done/three open at603c157. F02/F03/F04
 accepted, but early cd breaks the later direct-source author check. CDC actual
@@ -180,6 +185,10 @@ was authored. Initial correction count0/5; current issued C01 is1/5. A new assig
 number without rewriting this history or resetting the budget. Current C02 is2/5.
 
 ## Version history
+
+- v1.4 —2026-12-12: close nine/nine at finalee850e with actual changed-order
+  reproduction, retained unchanged Lisp/native evidence, final normal formats
+  and attributed independent root IAB review, canonical close and retrospective.
 
 - v1.3 —2026-12-12: C01 repaired three findings but exposed a literal-order
   regression; preserve603c157/actual exit1, issue focused C02, retain unchanged

@@ -1,6 +1,6 @@
 ---
 slice: slice02-python-free-book-build
-status: close-duty-pending
+status: closed
 version: "1.4"
 ---
 

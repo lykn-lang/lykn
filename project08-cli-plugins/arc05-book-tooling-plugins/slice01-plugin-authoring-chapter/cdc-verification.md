@@ -1,5 +1,95 @@
 # CDC review — S01 initial chapter candidate
 
+## Final verdict — accepted nine/nine at ee850e
+
+2026-12-12. Current assignment cc-prompt-iteration02.md, two formal corrections
+of five. CDC independently accepts final sourceee850e and canonical CC close,
+with required retrospective. Root's independent actual rendered-reader review
+completes S01-07; this is attributed evidence, not a claim this subagent viewed
+the browser. The temporary seven/two and earlier failed verdicts remain below.
+
+Root used the requested in-app browser over a loopback-only normal mdbook serve
+at127.0.0.1:3187 after file-protocol policy rejected local files. Actual visible
+AX states/screenshots showed the current plugin section, readable wrapped
+three-provider table, contained JSON horizontal scrolling, ordinary provider
+recipe/source example and corrected cd before consumer JSON. Actual next/prev
+clicks visibly visited5-project-structure,4-CLI,3-eslint,4-CLI. Root returned the
+page to the plugin section, marked it deliverable and closed browser activity.
+Preview process67620 remains owned by root for the user's local preview; it
+does not publish the book. Native headless Chrome's earlier blank PNG was a
+failed transport, not evidence of a visible chapter. This subagent's separate
+IAB surface remained unavailable, and native Waterfox access was not approved;
+neither failure is relabelled a successful observation or bypassed permission.
+
+CDC's own exact source/runtime/markup verification and retained evidence are
+recorded below. Root's clean ee850e normal build/ZIP0 and real reader actions
+are independent of CC. All nine rows now reconcile:
+
+| Row | Final disposition and evidence |
+|---|---|
+| S01-01 | done — actual retained core workflows/current primary-host/inspiration prose and verified primary sources. |
+| S01-02 | done — actual accepted three-kind comparison; independent source08 help/tail/argv/context ownership evidence retained. |
+| S01-03 | done — actual ordinary generator/library/CLI/test4/dist/descriptor/asset/real lock. |
+| S01-04 | done — corrected literal navigation reproduced by CDC; CC and fresh reviewer each ran their own full fresh ordered specimen. |
+| S01-05 | done — collective-vector/partial-directory fixes checked against actual guide; actual unchanged08 rejection controls retained. |
+| S01-06 | done — actual current selected Lisp429/0/19 and chapter1/1 with unchanged-input retention independently checked; two C01 runs disclosed. |
+| S01-07 | done — independently accepted native15, final normal formats/ZIP0, actual markup and root's real rendered/table/reader-navigation observations. |
+| S01-08 | done — clean final dedicated task branch, exact scoped commits/trailers, frozen source08 and general chapter; no external action. |
+| S01-09 | done — actual CC canonical report, complete nine-row/inventory/scope/bubble-up reconciliation and CDC retrospective. |
+
+Bubble-up: S01 delivers its assigned usable general chapter at the local task
+branch endpoint. C01's sequence repair stays within the slice; the substantive
+S02 prerequisite is already reflected in the arc plan. No omitted/deferred/no-op
+row or new defect owner is hidden. Supporting artifacts are execution.md,
+cdc-whole-book18.log, cc-whole-book-c01.log, final-mdbook.raw and
+final-epub-archive.raw under artifacts/. Disposable/runtime/preview output is
+outside that durable inventory. Arc composition remains a distinct fresh gate;
+current documentation acceptance does not freeze plugin design.
+
+## Current C02 review — final source ee850e, reader visual pending
+
+Assignment cc-prompt-iteration02.md, second correction of five. Root preserved
+C01 at603c157 and committed the corrected sole page at
+ee850eab204d43ffe431f9813ba1913495b3e214, both required contiguous trailers;
+CDC independently inspected exact delta, commit and clean source status. No
+other source changed in C02. F02/F03/F04 corrections remain accepted.
+
+CDC reproduced the changed navigation literally on its owned source08 provider:
+provider cwd, exact direct author command prints `test-plugin: Hello, Ada!`,
+then `cd ../consumer`, observed consumer cwd, public command prints the same
+exact greeting. Overall exit0. This is the focused affected-step reproduction;
+CC separately executed the entire fresh create/build/test4/dist/direct/cd/
+consumer sequence from one continuing shell. The earlier failing order and
+explicit-workdir qualification remain below. S01-04 now done.
+
+Retained source08 negative/help/context witnesses remain unchanged. C01's
+affected fence1/1 and whole-book178files429passed0failed19skipped were actually
+run at the corrected provider-table stage; C02 changes only shell navigation
+and prose, with no selected Lisp fence/population change. CDC's independent18
+whole-book429 and chapter1/1 likewise remain scoped to unchanged Lisp inputs.
+The current doer gate ran twice because the first output was truncated; the
+second run captured the complete log, not extra coverage. [Captured C01 log](artifacts/cc-whole-book-c01.log)
+is byte-preserved from its original temporary path. No native/docs replay in
+C02 is relabelled as new evidence.
+
+Root's normal configured mdbook build at clean immutableee850e exits0; final
+ZIP integrity0. [Original final build raw](artifacts/final-mdbook.raw) has eight
+physical lines, no warnings/errors; [original archive raw](artifacts/final-epub-archive.raw)
+is retained. Build raw hash5d886b9c4283c6978b8abe32ed8eecae04900039f7aa1e758dbb4f5d5a52c6b5
+matches the earlier generic log text; source pin/lease establishes provenance,
+not that repeated hash. Native Make15 remains independently accepted at988,
+unchanged in finalee850e.
+
+CDC inspected actual final HTML/EPUB: three-kind table present, direct author
+command precedes consumer cd, HTML prev/next target existing3-eslint and
+5-project-structure files, EPUB navigation orders3/4/5. Final web cover retains
+large href/small img; EPUB both small. No source mutation, Python, push or CI.
+The rendered visual review remains pending: CUA had no available browser and
+native Waterfox access was not approved; no interactive result was observed.
+Root owns alternate renderer transport. S01 currently seven done/two open:
+07 visual completion and09 final close reconciliation. CC proposed canonical
+close and CDC retrospective are now actual, but do not waive the remaining gate.
+
 ## C01 review2026-12-12 — six done, three open; literal recipe still fails
 
 Prompt cc-prompt-iteration01.md; preserved C01 source
