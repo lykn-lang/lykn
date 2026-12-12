@@ -1,7 +1,7 @@
 ---
 slice: slice02-python-free-book-build
 status: active
-version: "1.1"
+version: "1.2"
 ---
 
 # S02 — Python-free normal book build
@@ -190,6 +190,14 @@ wayfinder but absent on installed disk; actual CLI02 provides complete applicabl
 clap rule and no unavailable rule ID is treated as read. No replacement skill
 or local shim invented. Source dependency manifests confirm inspected versions.
 
+Author timing qualification: final CLI06/CLI10/core-ID05 section tails and a
+Rust-skill workflow tail were recovered after issue, before independent source
+review, rather than all being fully delivered before the readiness claim.
+These complete the already applied optional/typed subcommand and named-constant
+guidance; no new contract or behavior decision resulted. Preserve this timing
+gap, not retrospective full pre-issue coverage. Full Rust11 and the program/
+protocol/design inputs were loaded before assignment as recorded above.
+
 Applied: PS02+AP66 => isolated book tool/testable library and no language-core
 catch-all; EH01/AP09/AP54 => typed fallible external inputs; CLI05/27/55 =>
 clap-derived fixed protocol, JSON-only stdout and ExitCode with exact old exits;
@@ -223,3 +231,5 @@ do not declare Arc05 closed or freeze future plugin design at S02 close.
 - v1.1 —2026-12-12: native immutable-source wc confirms original preprocessor
   190lines, correcting the readiness record's188 transcription. Full program
   was loaded through its end before design; hash/spec/assignment unchanged.
+- v1.2 —2026-12-12: retain author section-tail recovery chronology accurately;
+  no contract/code/assignment change or retroactive pre-issue coverage claim.
