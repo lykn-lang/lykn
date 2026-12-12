@@ -5,9 +5,10 @@ implemented by CC Luna6/high. Fresh independent Sol6.1/high context
 /root/cdc_arc05/fresh_arc05_review gates this assembly. No fallback/backend
 identity is invented.
 
-**Proposed close, pending final independent verdict.** Both children are
-accepted nine/nine; source/runtime/build/actual rendered visual gates complete. This
-report does not waive the remaining acceptance work. Final book candidate is
+**CLOSED: eight/eight arc rows, eighteen/eighteen child rows**, gated by the
+actual [fresh independent unconditional PASS](cdc-verification.md). Both children
+are accepted nine/nine; source/runtime/build/actual rendered visual gates complete.
+Final book candidate is
 ee850eab204d43ffe431f9813ba1913495b3e214, dedicated codex/book-cli-plugins,
 clean. Accepted native component is98827dd. Frozen accepted language08/runtime
 a88fce remains unchanged; fetched remote99a09c7f is not integrated or validated.
@@ -72,15 +73,15 @@ release/publication/CI or source propagation occurred. No general helper-languag
 exception arose from the narrowly approved two-program port.
 
 Capability-as-delivered matches the specified chapter and explicit added native
-prerequisite. No source obligation is silently dropped; rendered visual/final
-acceptance are explicit remaining gates, not deferred functionality. Deno comma
+prerequisite. No source obligation is silently dropped; rendered visual review
+and final independent composition/close are complete. Deno comma
 permission-path limitation remains documented/narrowly granted and owned by
 D-2612-DCOM/upstream37114. No new language defect was normalized as reader advice.
 
 ## Eight-row close walk and project bubble-up
 
 The authoritative eight IDs/statuses are in ledger.md; final independent
-composition belongs in cdc-verification.md. Current six done/two open:
+composition belongs in cdc-verification.md. Final eight done/zero open:
 
 | Row | Proposed final disposition/evidence |
 |---|---|
@@ -89,11 +90,11 @@ composition belongs in cdc-verification.md. Current six done/two open:
 | A05-03 | done — own fresh complete public author/consumer specimen, exact greeting/context and unknown2. |
 | A05-04 | done — actual selected Lisp/native/final normal formats/ZIP/current visible reader navigation with explicit attribution/retention. |
 | A05-05 | done — historical Arc16 coordinated extension, current findings resolved in own slices and existing Deno owner retained. |
-| A05-06 | open — final fresh independent verdict on this same actual source and completed packet. |
-| A05-07 | open — final close/bubble-up after the independent verdict; retrospective already complete. |
+| A05-06 | done — actual fresh independent unconditional PASS on this same source/completed packet. |
+| A05-07 | done — final close/retrospective/bounded project bubble-up reconciled and accepted by fresh reviewer. |
 | A05-08 | done — actual S02 nine-row native port acceptance, reports/adoption/retrospective. |
 
-No final arc acceptance is claimed before those last two duties complete.
+All eight opening IDs reconcile; no deferred/no-op/missing row.
 
 Plan drift is recorded in arc-plan.md history: initial one coherent teaching
 slice, Operator-directed two-program port/explicit book-local architecture,
@@ -102,7 +103,7 @@ repair and literal cwd-order correction. These are disclosed changes/repairs,
 not new future-work permission. The separate Project02 Arc16 coordinated
 extension preserves its historical nine/nine/428 acceptance unchanged.
 
-On final unconditional acceptance, close only parent P08-14/P08-A05: project
+Final unconditional acceptance closes only parent P08-14/P08-A05: project
 seven done/twelve open. No project completion or next arc follows. Book main
 staysf55da and task candidate remains unintegrated locally. Duncan's chapter
 review can initiate small or substantial plugin redesign under a separate

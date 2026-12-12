@@ -1,10 +1,17 @@
 ---
 arc: arc05-book-tooling-plugins
-status: active
-version: "1.6"
+status: closed
+version: "1.7"
 ---
 
 # Arc05 — The language CLI as a plugin host
+
+Final2026-12-12: CLOSED eight/eight arc rows, eighteen/eighteen child rows at
+book ee850e. [Fresh independent unconditional PASS](cdc-verification.md) gates
+the actual assembled capability and [close](closing-report.md); both slice and
+arc retrospectives complete. Only parent P08-14/P08-A05 newly close, project
+seven done/twelve open. Current documentation acceptance does not freeze design
+or authorize later work, integration or publication. Earlier checkpoints follow.
 
 ## Capability and authority
 
@@ -171,6 +178,11 @@ be inspected, not inferred from Markdown. Any fresh review finds actual
 composition, rather than inheriting accepted children.
 
 ## Version history
+
+- **v1.7 —2026-12-12:** fresh independent unconditional PASS accepts actual
+  ee850e/current08 composition, eighteen child/eight arc rows, final source/
+  native/docs/formats/reader evidence and complete close/retrospectives. Close
+  only parent P08-14/P08-A05; project seven done/twelve open, no future action.
 
 - **v1.6 —2026-12-12:** S01 closes nine/nine at ee850e after preserved C01
   ordering failure/C02 repair, actual final normal formats and root IAB review;

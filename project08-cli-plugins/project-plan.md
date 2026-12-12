@@ -1,7 +1,7 @@
 ---
 project: project08-cli-plugins
 status: active
-version: "1.23"
+version: "1.24"
 planned-release: null
 implementation-source: release/0.6.x
 depends-on: []
@@ -22,6 +22,18 @@ core commands. Bitwig controller tooling is the first motivating consumer;
 the extension contract should serve unrelated domains too.
 
 ## Authorization and current status
+
+**Final Arc05 checkpoint2026-12-12:** [Arc05](arc05-book-tooling-plugins/closing-report.md)
+closes eighteen child/eight arc rows at bookee850e after actual final normal
+HTML/EPUB/ZIP, real reader/navigation review and [fresh independent unconditional
+PASS](arc05-book-tooling-plugins/cdc-verification.md). Both canonical slice closes
+and slice/arc CDC retrospectives are complete. The approved private native tool
+at988 replaces both Python programs without executing them; selected Lisp429/
+0/19 and native15 retain explicit unchanged-input evidence. Close only P08-14/
+P08-A05: project seven done/twelve open. Local task branch remains unintegrated,
+book mainf55da/frozen language08 unchanged; remote99a09c7f unvalidated. No next
+arc/project close/publication/future implementation or design freeze follows.
+Earlier current-status paragraphs below retain historical decisions and gates.
 
 **Current2026-12-12:** S02's exact book-local Rust/Make port is independently
 closed9/9 at98827dd, one correction, native15 and actual normal HTML/EPUB/ZIP0
@@ -67,7 +79,7 @@ a fresh approved CDC context independently gates final arc composition.
 
 The exact existing Python builder/test execution remains unapproved after
 Operator asked for its add-versus-prohibition chronology; root found both
-predate the November6 strict prohibition. [Arc05 policy section](arc05-book-tooling-plugins/arc-plan.md#existing-python-builder-policy-unresolved-execution-held)
+predate the November6 strict prohibition. [Arc05 policy section](arc05-book-tooling-plugins/arc-plan.md)
 records hashes, commits, question and held gates. No Python/build bypass.
 Permissible planning, authoring and actual CLI checks can proceed. No new source
 implementation/Arc04/other-project resumption, merge/push/publication/release/
@@ -378,7 +390,7 @@ candidate is specified separately in the contract.
 | [Arc02 — packaged plugin dependencies](arc02-packaged-plugin-dependencies/arc-plan.md) | Pinned consumer tool dependencies, metadata/exports/assets, graph/lock preparation and reversible local overrides | Accepted Arc01 dacb | Closed27child/7arc at6884, actual JSR/Mac/Ubuntu/fresh assembly; now locally integrated release/0.6.x |
 | [Arc03 — create/reference](arc03-plugin-create-reference/arc-plan.md) | Bundled Lykn scaffolder/reference, ordinary generated plugin and separate consumer, bounded staged-child invocation test | Accepted6884 lineage; source08, validation671 only | Closed18child/7arc, independent Mac/Ubuntu48566784981 and unconditional fresh03; release remains6884 |
 | `arc04-bitwig-plugin-adoption` | A useful Bitwig tool consumes the public extension contract | Accepted host contract plus an agreed Bitwig operation and available owning-project substrate | Roadmap only; no invented host readiness |
-| [Arc05 — book tooling plugins](arc05-book-tooling-plugins/arc-plan.md) | General tooling chapter teaches the capability through the reference and third-party authoring | Accepted local08 API/reference; coordinate closed Arc16 edition; no specific consumer claims | Active2026-12-12 before Arc04, one complete teaching slice; original Python build policy held |
+| [Arc05 — book tooling plugins](arc05-book-tooling-plugins/arc-plan.md) | General tooling chapter teaches the capability through the reference and third-party authoring | Accepted local08 API/reference; coordinate closed Arc16 edition; no specific consumer claims | Closed2026-12-12: eighteen child/eight arc, bookee850e, native988, actual final formats/reader/fresh PASS; current docs do not freeze design |
 
 Only near implementation slices are planned deeply. Each implementation
 increment includes relevant tests and user/developer guidance; Arc05 is the
@@ -414,10 +426,12 @@ Execute the walkthrough through supported Lykn commands and normal activation;
 reconcile snippets with the actual accepted interface. Run changed-example
 checks, the existing whole-book documentation gate, navigation and rendered-book
 checks required by the book's own instructions. Retain and route pre-existing
-failures. The current book build uses existing Python components, so resolve
-that build-tool policy/substrate when preparing Arc05 rather than silently
-running Python, bypassing the build, or writing a replacement here. No book
-source or tooling is changed by this planning step.
+failures. Historical preparation identified existing Python components and
+required an explicit policy/substrate disposition before execution. Duncan
+subsequently directed and selected the book-local Rust/Make port; Arc05 S02
+delivered it and retired both Python programs/hooks without executing Python.
+That narrow product authority did not broaden generic helper policy. The
+initial planning step itself made no book-source/tooling change.
 
 ## Relationships and source context
 
@@ -476,6 +490,12 @@ implementer has been dispatched and no source files changed. Implementation,
 independent review, composition and human acceptance remain future work.
 
 ## Version history
+
+- **v1.24 —2026-12-12:** Arc05 closes eighteen child/eight arc at bookee850e,
+  accepted native988, actual final normal formats/visible reader and fresh
+  independent unconditional PASS, complete closes/retrospectives. Close only
+  P08-14/P08-A05: project seven done/twelve open. Preserve source/main/history,
+  no integration/publication/next arc/design freeze; Operator follow-on remains open.
 
 - **v1.23 —2026-12-12:** S02's native prerequisite closes9/9 at988 on actual
   formats/native15, all failures/history and retrospective retained. Resume S01

@@ -1,5 +1,17 @@
 # Project 08 — CLI plugins
 
+Final Arc05 checkpoint2026-12-12: CLOSED eight/eight arc and eighteen/eighteen
+child rows at book ee850eab204d43ffe431f9813ba1913495b3e214 on dedicated
+codex/book-cli-plugins, native component98827dd. Actual final normal formats,
+selected Lisp429/0/19/native15 retention, real root IAB reader/navigation and
+fresh independent Sol unconditional PASS accepted; canonical closes/retrospectives
+complete. Only P08-14/P08-A05 newly done: project seven done/twelve open.
+Book main remainsf55da; frozen local language08/bina88fce unchanged; divergent
+remote99a09c7f unintegrated/unvalidated. Root owns local loopback reader preview.
+No next arc, source propagation, merge/push/publication/project close or design
+freeze. Operator chapter review may initiate separately scoped small/large
+plugin changes. Earlier current paragraphs below are historical checkpoints.
+
 Current2026-12-12: S02 native book prerequisite independently closed9/9 at98827dd,
 1/5 correction, native15 and actual normal HTML/EPUB/ZIP0, close+retro complete.
 S01 correction01 resumes on same book branch from988 for four teaching findings;

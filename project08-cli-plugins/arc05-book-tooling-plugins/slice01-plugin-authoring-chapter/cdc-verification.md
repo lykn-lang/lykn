@@ -16,7 +16,10 @@ recipe/source example and corrected cd before consumer JSON. Actual next/prev
 clicks visibly visited5-project-structure,4-CLI,3-eslint,4-CLI. Root returned the
 page to the plugin section, marked it deliverable and closed browser activity.
 Preview process67620 remains owned by root for the user's local preview; it
-does not publish the book. Native headless Chrome's earlier blank PNG was a
+does not publish the book. Serve startup regenerated the EPUB; root checked that
+current preview archive separately with unzip -t, actual0/No errors, raw at
+book target/arc05-preview-epub-archive.raw. The original final-build ZIP receipt
+is retained separately, not relabelled as the preview check. Native headless Chrome's earlier blank PNG was a
 failed transport, not evidence of a visible chapter. This subagent's separate
 IAB surface remained unavailable, and native Waterfox access was not approved;
 neither failure is relabelled a successful observation or bypassed permission.

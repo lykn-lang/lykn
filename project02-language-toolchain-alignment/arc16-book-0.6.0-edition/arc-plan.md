@@ -22,6 +22,16 @@ builder policy before executing it. No parallel book project or reopening of
 historical acceptance. Duncan's later chapter review may initiate separately
 scoped plugin design follow-on; current docs acceptance is not a design freeze.
 
+**Extension outcome2026-12-12:** Project08 Arc05 independently closed eighteen
+child/eight arc rows at local bookee850e, accepted language08/native book tool988,
+actual selected Lisp429/0/19/native15, final normal HTML/EPUB and visible reader
+navigation, fresh unconditional composition PASS and complete retrospectives.
+Both original Python programs/hooks were retired by the explicitly selected
+book-local Rust/Make port, without Python execution. This is a new coordinated
+task-branch result, not a rewrite of Arc16's historical nine/nine/428 acceptance
+or release state. Book main staysf55da, no publication/integration; Duncan's
+separately scoped future plugin-design review remains open.
+
 Arc16 produces the Lykn Book's 0.6.0 edition and uses that work as the final
 full-surface review of the language, CLI, package model, guides, and teaching
 story before arc09 cuts the release.
