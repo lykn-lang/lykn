@@ -1,5 +1,14 @@
 # Project 08 — CLI plugins
 
+Current2026-12-12: S02 native book prerequisite independently closed9/9 at98827dd,
+1/5 correction, native15 and actual normal HTML/EPUB/ZIP0, close+retro complete.
+S01 correction01 resumes on same book branch from988 for four teaching findings;
+CC receives source/build lease on issue, root transports commit/final normal
+render, CDC planning/review. Frozen language08/bina88fce unchanged. No Python
+execution or public core feature. ArcA05-08done/seven open; project5done/14open.
+Final chapter/GUI/fresh composition/retrospectives still required; no design
+freeze or later action. Earlier current checkpoints below preserve chronology.
+
 Current resolved architecture2026-12-12: Operator selected “Book-local Rust
 tool and Make targets”. S02 native-port open set is complete; the same Luna6/high
 CC receives book source/build lease on issue, root owns Git transport and CDC

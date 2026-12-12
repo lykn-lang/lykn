@@ -2,6 +2,11 @@
 
 Plan: [CLI plugins](project-plan.md). Opened 2026-12-08.
 
+Current2026-12-12: S02 closed9/9 at988 native15/actual formats0 with independent
+review/close/retro; ArcA05-08done/seven open. S01 preserved C01 resumes for four
+teaching findings and final reader/whole-book/rendered review. Project remains
+5done/14open; no current-docs design freeze or external/later-arc action.
+
 Resolved2026-12-12: Operator chose book-local Rust tool/Make targets. Arc05 S02
 open set is complete, exact two-program port/native tests and normal HTML/EPUB,
 no Python or language-core feature. S01 initial5done/4open at18f was corrected

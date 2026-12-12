@@ -1,10 +1,16 @@
 ---
 slice: slice02-python-free-book-build
-status: active
-version: "1.3"
+status: closed
+version: "1.4"
 ---
 
 # S02 — Python-free normal book build
+
+Final2026-12-12: **accepted9/9 at98827ddad346d66ee78e2d6f20dcf4e57cd719d4**,
+one formal correction. Independent Make15/fmt/clippy and real normal HTML/EPUB0
+plus actual output/ZIP inspection complete; initial9636/DNS/0byte and all failed
+attempts remain recorded. No Python or source08/reader chapter change. Close,
+CDC verification and retrospective are complete; next is S01 preserved correction.
 
 Current2026-12-12: initial native candidate9636d8262c755ee0c277ea498a00594565c37fba
 is preserved with all13 scoped paths/trailers and unchanged chapter18. Independent
@@ -220,14 +226,14 @@ help defaults. File/symbol recipe and negative cases resolve these interactions.
 
 ## Assignment history and exit
 
-Current assignment cc-prompt-iteration01.md. Initial cc-prompt.md remains
+Current assignment cc-prompt-iteration01.md accepted/complete. Initial cc-prompt.md remains
 preserved and returned; no CC port predates its assignment. Five correction
 passes maximum for this separate slice; S01's0/5 history retained separately.
 
 | Date | Prompt | Predecessor | Reason | Status |
 |---|---|---|---|---|
 | 2026-12-12 | cc-prompt.md | none | Explicit book-local Rust/Make replacement prerequisite | Returned at9636; native14 independently pass, normal render DNS blocked, flush finding |
-| 2026-12-12 | cc-prompt-iteration01.md | cc-prompt.md | R01 fallible flush + focused red/green test; actual toolchain README qualification | Issued; formal correction1/5 |
+| 2026-12-12 | cc-prompt-iteration01.md | cc-prompt.md | R01 fallible flush + focused red/green test; actual toolchain README qualification | Accepted988 after native15/actual normal formats; formal correction1/5 |
 
 Exit: all nine rows independently accepted, explicit source commit paths/
 trailers and honest evidence, canonical close+CDC retrospective, no Python
@@ -246,3 +252,5 @@ do not declare Arc05 closed or freeze future plugin design at S02 close.
 - v1.3 —2026-12-12: preserve native9636 and independent four/five review;
   issue correction01 for output completion error, retain normal build DNS
   failure and exact permitted escalation route. No scope/gate weakening.
+- v1.4 —2026-12-12: accepted988 native15 and actual normal build/format boundary,
+ 9rows complete with retrospective; S01/final arc independent gate remain open.

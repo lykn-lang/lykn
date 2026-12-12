@@ -3,6 +3,9 @@
 Plan: [arc-plan.md](arc-plan.md). Opened2026-12-12. Original seven rows preserved;
 Operator's explicit Python-port prerequisite adds A05-08, now eight rows open.
 
+Final S02 update2026-12-12: A05-08 done, seven other arc rows open. S01 remains
+four done/five open; no arc acceptance follows this prerequisite closure.
+
 | ID | Criterion | Verify | Significance | Origin | Status | Evidence | Notes |
 |---|---|---|---|---|---|---|---|
 | A05-01 | S01 delivers all current chapter obligations with independent acceptance and retrospective. | Walk all S01 rows, actual diff/commands and close records. | correctness-grade | Arc05 decomposition | open | | Child pointers alone do not establish composition. |
@@ -12,4 +15,4 @@ Operator's explicit Python-port prerequisite adds A05-08, now eight rows open.
 | A05-05 | Book extension coordinates historical Arc16 and every new finding has a real owner/disposition. | Inspect Arc16 addendum and existing register destinations; compare silent-drop scope diff. | correctness-grade | Book AGENTS and routing rule | open | | Historical acceptance preserved. |
 | A05-06 | Fresh independent arc composition accepts this same candidate with all child/arc records and actual task/source identities reconciled. | Fresh approved Sol context records verdict against exact chapter candidate and composed evidence. | serious | Framework higher-scale gate | open | | Assembling CDC cannot accept its own assembly. |
 | A05-07 | Arc closing report and retrospective reconcile scope, commits, limitations and Operator follow-on flexibility, while project/later actions remain open. | Walk all eight current arc rows; inspect report/retrospective/project bubble-up and Git state. | correctness-grade | Autonomous endpoint and Operator steering | open | | Original seven plus Operator-directed port child; no design freeze/project completion/implicit future work. |
-| A05-08 | S02 removes Python from the normal book build through the approved book-local Rust/Make port, with independent acceptance and retrospective. | Walk all nine S02 rows, original-eight/native protocol and actual normal HTML/EPUB gates; inspect final active pipeline and source scope. | serious | Operator port direction and exact book-local Rust/Make choice2026-12-12 | open | | Real prerequisite before S01 rendered acceptance; no language-core or legacy Python-run exception. |
+| A05-08 | S02 removes Python from the normal book build through the approved book-local Rust/Make port, with independent acceptance and retrospective. | Walk all nine S02 rows, original-eight/native protocol and actual normal HTML/EPUB gates; inspect final active pipeline and source scope. | serious | Operator port direction and exact book-local Rust/Make choice2026-12-12 | done | Reconciled [S02 final988 review](slice02-python-free-book-build/cdc-verification.md):9rows, native15, normal formats0, actual artifact boundary/close/retro. | Real prerequisite delivered; S01/fresh arc still pending, no legacy Python-run exception. |

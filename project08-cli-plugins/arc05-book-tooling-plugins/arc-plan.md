@@ -1,12 +1,18 @@
 ---
 arc: arc05-book-tooling-plugins
 status: active
-version: "1.4"
+version: "1.5"
 ---
 
 # Arc05 — The language CLI as a plugin host
 
 ## Capability and authority
+
+**Current2026-12-12:** S02 accepted9/9 at98827dd with complete close and CDC
+retrospective. Independent native15 and actual normal HTML/EPUB/ZIP0 plus exact
+cover/relative-image/chapter/nav boundary establish Python-free prerequisite.
+Arc A05-08 done/seven open. S01 correction and final reader GUI/whole-book/fresh
+composition remain; prior candidate/build-failure chronology below is preserved.
 
 **Current execution2026-12-12:** S02 native9636 is locally committed, exact
 13paths with both Python deletions and source08/chapter18 unchanged. Independent
@@ -88,7 +94,7 @@ behavior without internal planning speculation.
 | Slice | Usable increment | Status |
 |---|---|---|
 | [S01 — plugin authoring chapter](slice01-plugin-authoring-chapter/slice-plan.md) | Complete general extension narrative, source-first reference, create/build/test/dist/separate-consumer commands, ownership/permission/error boundaries and credited inspirations, checked as a rendered book section. | Draft returned; independent review and rendering held at new port prerequisite; no acceptance. |
-| [S02 — Python-free book build](slice02-python-free-book-build/slice-plan.md) | Port both actual runtime preprocessor and its regression suite; wire standalone mdbook/Make/workflow without Python and preserve formats/cover/path/attribution behavior. Must precede S01 rendered acceptance. | Approved book-local Rust/Make architecture; complete open set and initial CC assignment. |
+| [S02 — Python-free book build](slice02-python-free-book-build/slice-plan.md) | Port both actual runtime preprocessor and its regression suite; wire standalone mdbook/Make/workflow without Python and preserve formats/cover/path/attribution behavior. Must precede S01 rendered acceptance. | Closed9/9 at98827dd,1/5 correction, native15/actual normal formats and independent close/retro. |
 
 The existing named roadmap arc and issued S01 identity are retained. Originally
 one coherent teaching slice sufficed; the Operator's later Python removal
@@ -161,6 +167,10 @@ be inspected, not inferred from Markdown. Any fresh review finds actual
 composition, rather than inheriting accepted children.
 
 ## Version history
+
+- **v1.5 —2026-12-12:** S02 closes9/9 at988 with native15/normal actual formats,
+  preserved DNS and other failures, independent output inspection and retro.
+  A05-08done; S01 correction/final composition still required, no design freeze.
 
 - **v1.4 —2026-12-12:** S02 initial native9636 reviewed four done/five open;
   preserve self-check failures, normal-render DNS and focused flush correction01.

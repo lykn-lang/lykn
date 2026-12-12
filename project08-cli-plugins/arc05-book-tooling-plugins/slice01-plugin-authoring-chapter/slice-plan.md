@@ -1,10 +1,17 @@
 ---
 slice: slice01-plugin-authoring-chapter
-status: held-for-build-prerequisite
-version: "1.1"
+status: active
+version: "1.2"
 ---
 
 # S01 — Author and use an ordinary plugin
+
+Current resumption2026-12-12: S02's native prerequisite accepted9/9 at98827dd,
+normal HTML/EPUB0 and native15, complete close/retro. S01 correction01 is now
+issued from clean988 for F01 cd/F02 collective link-vector/F03 retained partial
+directory/F04 complete three-kind teaching. Original18f/four-done/five-open
+evidence and intake chronology remain. No native tool or language-source edit;
+full final reader workflow/whole-book/current rendering+GUI review still required.
 
 Current2026-12-12: initial CC stopped on Operator's subsequent instruction to
 port both Python programs to Bash/Make or Rust testing features. No exception
@@ -123,7 +130,7 @@ ignored book `target/` or `book/` and disposable `/private/tmp` are not committe
 CDC owns plans/ledger; CC returns attested per-row evidence and candidate close
 report through its allowed artifact; CDC transcribes close/ledger serially.
 
-## Author readiness, 2026-12-12
+## Initial author readiness, 2026-12-12 (historical assignment)
 
 CDC read PM README before layout, scales/canonical/top-down/close contracts,
 canonical Autonomous+prompt-authoring guides, work-verification and testing;
@@ -150,20 +157,24 @@ contributors, CDC independent slice verification at `cdc-verification.md`;
 fresh approved Sol final arc composition. Five correction passes maximum, no
 reset after reassignment. No external mutation authorized.
 
-Current assignment: `cc-prompt.md`, returned/stopped at new prerequisite. Assignment history:
+Current assignment: `cc-prompt-iteration01.md`, issued after accepted native prerequisite. Assignment history:
 
 | Date | Prompt | Predecessor | Reason | Disposition |
 |---|---|---|---|---|
 | 2026-12-12 | cc-prompt.md | none | Complete general plugin teaching increment against accepted08; runtime provenance established before issue | Returned/stopped on Operator port direction; no correction issued or executed |
+| 2026-12-12 | cc-prompt-iteration01.md | cc-prompt.md | Accepted S02 prerequisite; consolidate F01–F04 into complete current teaching | Issued, formal S01 correction1/5 |
 
 CC return `artifacts/execution.md` preserves two actual process timing gaps:
 templates/readmes were read before mandatory09 (full09 preceded source edits),
 and written contract readback followed the draft. No retrospective compliance
 claim; direct review must assess actual binding-rule application. No helper
-was authored. Correction count0/5; a new real assignment will get the next
+was authored. Initial correction count0/5; current issued C01 is1/5. A new assignment gets the next
 number without rewriting this history or resetting the budget.
 
 ## Version history
+
+- v1.2 —2026-12-12: accepted native prerequisite988 permits consolidated
+  S01 correction01; preserve four/five initial review, original prompt and timing.
 
 - v1.1 —2026-12-12: preserve initial draft/attested tests and actual intake
   timing; stop on new Operator Python-port prerequisite. No acceptance or

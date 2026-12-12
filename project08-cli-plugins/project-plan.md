@@ -1,7 +1,7 @@
 ---
 project: project08-cli-plugins
 status: active
-version: "1.22"
+version: "1.23"
 planned-release: null
 implementation-source: release/0.6.x
 depends-on: []
@@ -22,6 +22,14 @@ core commands. Bitwig controller tooling is the first motivating consumer;
 the extension contract should serve unrelated domains too.
 
 ## Authorization and current status
+
+**Current2026-12-12:** S02's exact book-local Rust/Make port is independently
+closed9/9 at98827dd, one correction, native15 and actual normal HTML/EPUB/ZIP0
+with exact cover/path/content boundary, complete close/retro. Python programs
+and active hooks retired without executing them; source08 frozen. S01's first
+preserved correction now resumes from988 for four teaching findings and final
+reader workflow/whole-book/rendered review. Arc05 has A05-08done/seven open;
+project5done/14open. No design freeze or later-arc/external authority.
 
 **Architecture resolved2026-12-12:** Duncan explicitly selected “Book-local
 Rust tool and Make targets”. [S02's native-port open set](arc05-book-tooling-plugins/slice02-python-free-book-build/slice-plan.md)
@@ -468,6 +476,10 @@ implementer has been dispatched and no source files changed. Implementation,
 independent review, composition and human acceptance remain future work.
 
 ## Version history
+
+- **v1.23 —2026-12-12:** S02's native prerequisite closes9/9 at988 on actual
+  formats/native15, all failures/history and retrospective retained. Resume S01
+  correction01; final general chapter/fresh composition still gate Arc05.
 
 - **v1.22 —2026-12-12:** supplementary S01 review reopens overbroad
   provider-kind disposition for missing executable-adapter teaching; preserve

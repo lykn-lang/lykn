@@ -1,0 +1,8 @@
+ INFO Book building has started
+epub-image-paths: running preprocessor pass
+ INFO Running the epub backend
+ INFO Invoking the "epub" renderer
+Running mdbook-epub as plugin waiting on the STDIN input. If you wanted to process the files in the current folder, use the -s flag from documentation, See: mdbook-epub --help
+Book is READY in directory: '/Users/oubiwann/lab/lykn/.worktrees/book-cli-plugins/book/epub'
+ INFO Running the html backend
+ INFO HTML book written to `/Users/oubiwann/lab/lykn/.worktrees/book-cli-plugins/book/html`
