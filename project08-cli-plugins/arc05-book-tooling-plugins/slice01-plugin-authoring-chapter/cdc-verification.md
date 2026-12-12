@@ -142,5 +142,6 @@ contract's quality floor. Arc05 planv1.1 retains S01 and introduces S02 before
 rendered acceptance; exact book-local Rust/Make choice is now approved. CDC owns
 S02 design/readiness and then a new S01 numbered correction; root owns scoped
 book Git transport. No final retrospective or fresh higher-scale acceptance is
-manufactured at this intermediate checkpoint. All seven arc rows and parent
+manufactured at this intermediate checkpoint. The initial arc had seven rows;
+S02's explicit opening adds an eighth. All current eight arc rows and parent
 P08-14/A05 remain open; project remains5done/14open.

@@ -4,7 +4,8 @@ Plan: [CLI plugins](project-plan.md). Opened 2026-12-08.
 
 Resolved2026-12-12: Operator chose book-local Rust tool/Make targets. Arc05 S02
 open set is complete, exact two-program port/native tests and normal HTML/EPUB,
-no Python or language-core feature. S01 independently5done/4open at18f; final
+no Python or language-core feature. S01 initial5done/4open at18f was corrected
+for missing executable-kind coverage; current4done/5open, final
 book/arc gates remain. Project5done/14open unchanged, no design freeze.
 
 Current update2026-12-12: chapter candidate18f0880 is locally preserved and
