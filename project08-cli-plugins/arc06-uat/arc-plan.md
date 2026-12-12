@@ -1,8 +1,8 @@
 ---
 arc: arc06-uat
 project: project08-cli-plugins
-status: planned
-version: "0.1"
+status: active
+version: "0.2"
 implementation-source: release/0.6.x
 ---
 
@@ -16,6 +16,16 @@ produced; slice evidence stays in its owning slice's `artifacts/`. No empty
 artifact or close-record placeholders are created during planning.
 
 ## Authority and current finding
+
+**Current authority 2026-12-12:** Duncan explicitly authorized implementation:
+“AMAZING! Okay, let's do it! (implementation) Same Autonomous Mode :-D”. The
+initial S01–S04 batch is authorized through local commits, bounded corrections
+(five per slice), independent slice review/retrospectives and fresh independent
+batch composition. This does not elect rolling UAT closure or project acceptance.
+Unchanged explicit configurations: OpenAI gpt-6.1-sol/high CDC/review and
+OpenAI gpt-6-luna/high CC, no fallback; verified available before assignment.
+Use Two-Contributor workflow with one implementer at a time. Earlier planning-only
+text below is preserved history, superseded for this initial batch.
 
 Duncan approved the consumer-onboarding direction and requested detailed plans,
 including an open-ended UAT arc if none existed. Project08 had a final human
@@ -54,6 +64,32 @@ matters; they should not reconstruct host JSON. The existing editable manifest
 remains the inspectable result and advanced escape hatch.
 
 ## Grounded inputs and handoff baseline
+
+### Execution preflight
+
+- Language task: `/Users/oubiwann/Library/Application Support/ChatGPT-Profiles/personal/codex-home/worktrees/cli-plugin-onboarding/lang`,
+  attached branch `codex/cli-plugin-onboarding`, clean
+  `08a20a1aa6da782d01c17244377a4d8a60f3e698`, independently checked by CDC.
+- Book task: sibling `book` under that same parent, attached branch
+  `codex/book-plugin-onboarding`, clean
+  `ee850eab204d43ffe431f9813ba1913495b3e214` (root receipt; recheck before S04).
+- Planning: `/Users/oubiwann/lab/lykn/lang/.worktrees/planning`, branch
+  `planning`, clean intake `b23fb0004afd697ae27c339a43cdf52ba79c151f`.
+- CDC `/root/cdc_arc06` owns all canonical planning and independent slice
+  verification; assigned CC owns source/index/build only during its explicit
+  assignment. Root owns Git-metadata transport if blocked and real browser UI.
+  Return the lease before CDC tests/readers run. A fresh Sol context reviews
+  final batch composition. `cdc-verification.md` names actual independent author.
+- Root observed Deno2.9.6/aarch64-apple-darwin, cargo/rustc1.97.0;
+  mdbook0.5.3/epub0.5.2/mermaid0.17.1. Local Docker/Multipass unavailable;
+  changed-code Linux witness remains required and separately gated. Old jobs
+  and unused attempts do not transfer. Full native `make check` remains binding.
+- Existing release08 and accepted bookee850e stay untouched. Divergent remote
+  maintenance99a09c7f and bookmainf55da are not integrated/validated inputs.
+- No Python execution. All authored helper/script/orchestration/validation/
+  evidence-processing/JSON logic is Lykn; product Rust/native tests are proper.
+  Book uses its accepted native Rust/Make pipeline. No source/planning merge,
+  push/publication/release/remote CI or next-arc authority. A06-08 remains open.
 
 - Language: clean local `release/0.6.x` at
   `08a20a1aa6da782d01c17244377a4d8a60f3e698`, in
@@ -156,6 +192,14 @@ resolved or explicitly deferred with owners. P08-11 human project acceptance,
 P08-10 project composition and Arc04 adoption remain separate gates.
 
 ## Version history
+
+- v0.2 — 2026-12-12: authorize the initial four-slice Autonomous implementation
+  batch; record exact task homes/models/leases and current prerequisites. S01
+  source reconnaissance found legacy local invocation always builds; root
+  disposition preserves manual auto-build and adds generated-registration
+  `buildPolicy:"existing"` to meet the existing no-implicit-build oracle.
+  Source/descriptor v1 is unchanged; output checks promise availability and
+  confinement/asset agreement, not compiled-source freshness. No row closes.
 
 - v0.1 — 2026-12-12: created the rolling UAT home and four detailed onboarding
   slice plans. Planning only; all acceptance rows open and implementers unassigned.

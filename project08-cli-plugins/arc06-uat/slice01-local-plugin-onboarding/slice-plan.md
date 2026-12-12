@@ -1,11 +1,88 @@
 # Arc06 S01 — local plugin onboarding
 
-Status: planned, unassigned; 2026-12-12. [Arc](../arc-plan.md), [ledger](ledger.md).
-First implementation candidate, not an issued assignment. Planning baseline is
-language `08a20a1a`; confirm exact source lineage and current guides before opening
-the implementation prompt. No implementation authorization is implied here.
+Status: active; authorized initial implementation, 2026-12-12.
+[Arc](../arc-plan.md), [ledger](ledger.md). Exact source input is clean task
+`codex/cli-plugin-onboarding` at `08a20a1a`; historical planning-only scope is
+superseded by current arc authorization. No acceptance is implied.
 Artifacts: implementation/review logs and retained failure evidence in this
 slice's `artifacts/`, created when produced; shipped guides stay in source.
+
+## Current execution and resolved readiness decision
+
+Authorized 2026-12-12 under the current arc preflight. Task source is attached
+`codex/cli-plugin-onboarding` at08a20a1a; CDC owns planning and independent
+review. Initial prompt is complete; assignment history below records issue/lease.
+
+Source inspection found `plugins.rs::launch_lykn_project` always invokes
+provider `build`, contrary to this new workflow's author-build/unbuilt-failure
+oracle. Root explicitly dispositioned this as an engineering mechanism within
+the approved contract: generated `lykn-project` registrations carry optional
+`buildPolicy:"existing"`; omission preserves legacy manual auto-build. Catalogue
+namespace remains1, old hosts reject this unknown provider field for the entry
+while preserving unrelated entries. Package/source metadata and descriptor v1
+remain unchanged. New hosts validate the policy exactly, never ignore it.
+
+Existing-build invocation statically re-admits the authored export/assets and
+requires canonically confined regular built entrypoint/assets, with built asset
+bytes matching declared source assets. No build/source evaluation occurs; missing
+or invalid output gives an actionable author `lykn build` instruction. Current
+build outputs carry no source freshness manifest: do not claim that these checks
+prove compiled code corresponds to subsequently edited source. Authors rebuild
+after source edits. Source removal/retargeting, missing/escaped assets and outputs
+are checked before spawn. Explicitly preserve old manual registration controls.
+
+## Assignment history
+
+| Prompt | Date / predecessor | Reason and disposition |
+|---|---|---|
+| `arc06-uat/slice01-local-plugin-onboarding/cc-prompt.md` | 2026-12-12; none | Initial S01 local installer; ready for approved Luna/high dispatch after planning commit. Corrections0/5. |
+
+Current assignment is that exact initial prompt; issue status becomes active on
+dispatch. CC owns task source/index/build until explicit return. CDC owns all
+canonical planning; only `artifacts/cc-execution.md` is delegated serially to CC
+for intake/process evidence, committed by CDC after return.
+
+## Author intake coverage and readiness
+
+CDC complete reads before issue (initial truncation recovered with bounded
+ranges): framework SKILL1–574/posture01–03; methodology1–677 (390–445 recovered);
+PM README/01–03 (03 lines280–335 recovered); prompt authoring1–524; ledger
+discipline/independent verification; agent-coordination01–03; testing entrypoint/
+guides01/03. Source AGENTS fully read and byte-compared with planning AGENTS;
+project AGENTS1–181, plan1–659, ledger1–160, all Arc06 plans/ledgers whole.
+Current mutations add authority without changing historical evidence.
+
+Domain reads: Rust SKILL1–611/anti-patterns1–2188 (2100–2145 recovered);
+complete EH-01–04/EH-12/EH-28, TD-02–06, CLI README and argument-parsing
+CLI-05/06/09/10/11. Source08 Lykn SKILL1–868/full09 1–1117/philosophy whole
+(320–353 recovered), CLI04g/04h and examples README whole. New-fixture core/
+DSL/error guides remain conditional before actual authoring. No structured
+dataset semantic read is claimed.
+
+Source query coverage: actual PluginCommands/dispatch/core-name handoff, all
+plugin module function/type declarations and test homes; complete CommandName/
+Discovery parsing/local provider parsing/runtime normalizer and serializer/
+launch_lykn_project; dist workspace identity/source admission/plugin validation/
+build_project; local atomic writer; selected generated/test harness inputs at08.
+Truncated main/dist reads recovered. Guessed missing build.rs/example README/
+template paths were corrected to actual dist/example-index/nested template paths;
+no finding relies on a failed read. Queries and semantic text reads are distinct.
+
+Contract readback: static add cannot build; legacy invocation does, so generated
+policy explicitly selects existing admitted outputs. Old manual behavior stays;
+older hosts reject new entry safely. Correct editing needs recursive duplicate
+checking, whole-manifest planning, snapshot ownership and accurate commit-phase
+errors, not textual splice. Exact derived asset/context grants and explicit bounded
+extras are inspectable. Actual generated-child/separate-consumer proof and byte/
+failure/denial controls distinguish a usable installer from parser-only delivery.
+
+Prompt Source reconnaissance/Binding decisions, Concrete recipe, Applied guidance
+and Test oracles discharge all six author readiness checks: actual source seams,
+resolved interacting public/build/policy/editor/error choices, applied rules,
+viable file-level recipe/ownership and discriminating native process/failure
+oracles, coherent bounded reading/intake. Private helper names remain CC discretion.
+No sketch is called compiled/tested. Native full gate/current Linux evidence stay
+required, with external authority separate. This is author self-review only.
 
 ## User outcome
 

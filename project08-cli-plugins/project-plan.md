@@ -1,7 +1,7 @@
 ---
 project: project08-cli-plugins
 status: active
-version: "1.25"
+version: "1.26"
 planned-release: null
 implementation-source: release/0.6.x
 depends-on: []
@@ -22,6 +22,23 @@ core commands. Bitwig controller tooling is the first motivating consumer;
 the extension contract should serve unrelated domains too.
 
 ## Authorization and current status
+
+**Current 2026-12-12 — initial Arc06 implementation batch authorized.**
+Duncan: “AMAZING! Okay, let's do it! (implementation) Same Autonomous Mode :-D”.
+This authorizes the four initially planned Arc06 slices through implementation,
+bounded corrections, local commits, independent slice verification and fresh
+independent batch composition. The rolling arc stays open for further feedback;
+A06-08 and final project acceptance P08-11 remain human gates. No Arc04,
+arbitrary new slice, merge, push, publication, release or remote CI follows.
+The unchanged explicit role choices are OpenAI `gpt-6.1-sol`/high CDC and
+independent review, OpenAI `gpt-6-luna`/high CC, no fallback. Two contributors:
+CDC `/root/cdc_arc06` owns planning/design/independent slice review; one Luna CC
+at a time owns the assigned source/index/build lease; root owns task checkout
+transport, external authorization and actual in-app reader review. Fresh Sol
+context gates batch composition. [Arc06's current preflight](arc06-uat/arc-plan.md#execution-preflight)
+records dedicated clean task inputs and serial ownership. All 36 child/nine arc
+rows remain open; project seven done/fourteen open. The planning-only checkpoint
+below is retained as dated history and superseded for this bounded batch.
 
 **Current 2026-12-12 — UAT planning:** Duncan endorsed automatic consumer setup
 and requested detailed slice plans plus an open-ended UAT home. There was a
@@ -518,6 +535,11 @@ implementer has been dispatched and no source files changed. Implementation,
 independent review, composition and human acceptance remain future work.
 
 ## Version history
+
+- **v1.26 — 2026-12-12:** record the explicit four-slice Arc06 Autonomous
+  implementation authorization, unchanged selected models, dedicated task homes,
+  serial leases and independent batch endpoint; rolling UAT/project human gates
+  and all external-action restrictions remain open.
 
 - **v1.25 — 2026-12-12:** add rolling Arc06 UAT and four detailed local/JSR/
   metadata/book slice plans after consumer-onboarding feedback. Add P08-15 and

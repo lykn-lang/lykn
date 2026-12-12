@@ -1,5 +1,20 @@
 # Project 08 — CLI plugins
 
+Current 2026-12-12 — initial Arc06 four-slice implementation batch authorized:
+Duncan “AMAZING! Okay, let's do it! (implementation) Same Autonomous Mode :-D”.
+See current project/arc plans. CDC `/root/cdc_arc06` owns planning/design/review;
+one OpenAI gpt-6-luna/high CC at a time owns source/index/build; CDC and fresh
+independent composition use OpenAI gpt-6.1-sol/high, no fallback. Task language
+`codex/cli-plugin-onboarding` starts clean08, task book
+`codex/book-plugin-onboarding` starts cleanee850e, both under the attached
+codex-home/worktrees/cli-plugin-onboarding homes. Existing release/book inputs
+stay untouched; remote99 and bookmainf55da remain unintegrated. Root handles
+transport/external authorization/actual reader UI. Endpoint is initial batch
+composition, with rolling UAT A06-08 and project P08-11 pending Duncan. No Arc04,
+new arbitrary scope, merge/push/publication/remote CI. Historical planning-only
+checkpoint below is superseded for this authorized batch; acceptance counts
+remain36child/ninearc open, seven project done/fourteen open.
+
 Current 2026-12-12 — planning only: [Arc06 UAT](arc06-uat/arc-plan.md) is the
 rolling home for code/docs feedback. Initial detailed S01 local add, S02 exact
 JSR add/preparation, S03 versioned provider installation metadata and S04 book
