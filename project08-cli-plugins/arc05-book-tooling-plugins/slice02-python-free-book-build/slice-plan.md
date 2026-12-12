@@ -1,7 +1,7 @@
 ---
 slice: slice02-python-free-book-build
 status: active
-version: "1.0"
+version: "1.1"
 ---
 
 # S02 — Python-free normal book build
@@ -179,7 +179,7 @@ edited/copied Python, old-run parity, Node/Ruby/awk logic or builder bypass.
 
 ## CDC author readiness and applied guides
 
-CDC inspected original full188/86-line programs, Make/book.toml/workflow, actual
+CDC inspected original full190/86-line programs, Make/book.toml/workflow, actual
 source asset/attribution paths and existing language test --docs boundary.
 Official mdBook preprocessor protocol re-opened; installed mdbook0.5.3 verified.
 Rust skill/full11 loaded first before Rust implementation inspection; initial
@@ -215,3 +215,11 @@ Exit: all nine rows independently accepted, explicit source commit paths/
 trailers and honest evidence, canonical close+CDC retrospective, no Python
 route, normal formats render. Then resume S01 via preserved numbered correction;
 do not declare Arc05 closed or freeze future plugin design at S02 close.
+
+## Version history
+
+- v1.0 —2026-12-12: explicit book-local Rust/Make port, complete contract and
+  initial assignment under unchanged selected models; no Python execution.
+- v1.1 —2026-12-12: native immutable-source wc confirms original preprocessor
+  190lines, correcting the readiness record's188 transcription. Full program
+  was loaded through its end before design; hash/spec/assignment unchanged.
