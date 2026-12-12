@@ -9,6 +9,19 @@
 
 ## 1. Capability
 
+**Coordinated extension2026-12-12, outside historical edition acceptance:**
+Project08 [Arc05 — book tooling plugins](../../project08-cli-plugins/arc05-book-tooling-plugins/arc-plan.md)
+is now authorized to extend the general tooling chapter against accepted local
+release08 plugin behavior, with its own slice/arc independent gates. Content
+remains in the separate book repository on a dedicated task branch. Arc16's
+historical closed9/9/428-example evidence and release relationship stay intact;
+it is not a fresh gate for the new chapter candidate. Current Arc05 must run
+affected/whole-book doctests, normal HTML/EPUB and rendered navigation review,
+route findings through the existing register, and resolve the existing Python
+builder policy before executing it. No parallel book project or reopening of
+historical acceptance. Duncan's later chapter review may initiate separately
+scoped plugin design follow-on; current docs acceptance is not a design freeze.
+
 Arc16 produces the Lykn Book's 0.6.0 edition and uses that work as the final
 full-surface review of the language, CLI, package model, guides, and teaching
 story before arc09 cuts the release.

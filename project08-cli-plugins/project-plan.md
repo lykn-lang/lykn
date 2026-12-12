@@ -1,7 +1,7 @@
 ---
 project: project08-cli-plugins
 status: active
-version: "1.18"
+version: "1.19"
 planned-release: null
 implementation-source: release/0.6.x
 depends-on: []
@@ -22,6 +22,34 @@ core commands. Bitwig controller tooling is the first motivating consumer;
 the extension contract should serve unrelated domains too.
 
 ## Authorization and current status
+
+**Current2026-12-12: Arc05 is authorized before Arc04.** Duncan requested the
+whole general book arc in Autonomous Mode with the same CDC/CC models and no
+specific motivating-product mention added to book prose. The [Arc05 plan](arc05-book-tooling-plugins/arc-plan.md)
+and [first-slice open set](arc05-book-tooling-plugins/slice01-plugin-authoring-chapter/slice-plan.md)
+govern current execution. Requested OpenAI CDC/reviewer gpt-6.1-sol/high and CC
+gpt-6-luna/high remain, no fallback. Dedicated book `codex/book-cli-plugins`
+starts cleanf55da in `/Users/oubiwann/lab/lykn/.worktrees/book-cli-plugins`;
+planning intake5902025. Source local release/0.6.x is now accepted integrated
+08a20a1a (root completed the already authorized local Arc03 integration).
+The distinct fetched remote maintenance lineage99a09c7f is not this arc's
+baseline and is not integrated. Root owns book Git-metadata transport; CDC owns
+planning and independent slice review; CC owns book source during assignments;
+a fresh approved CDC context independently gates final arc composition.
+
+The exact existing Python builder/test execution remains unapproved after
+Operator asked for its add-versus-prohibition chronology; root found both
+predate the November6 strict prohibition. [Arc05 policy section](arc05-book-tooling-plugins/arc-plan.md#existing-python-builder-policy-unresolved-execution-held)
+records hashes, commits, question and held gates. No Python/build bypass.
+Permissible planning, authoring and actual CLI checks can proceed. No new source
+implementation/Arc04/other-project resumption, merge/push/publication/release/
+remote CI/propagation/project close authorized. Project counts remain5done/14open.
+
+Duncan explicitly wants to keep small or large plugin-system follow-on open
+after reviewing the chapter. Arc05 accepts documentation of the recorded
+current contract, not a design freeze or project completion; future design and
+implementation require a new scoped decision. Earlier current-status paragraphs
+below are historical checkpoints, superseded within this Arc05 authorization.
 
 **Current status2026-12-10 Chicago: Arc03 closed18/18child and7/7arc** at
 08a20a1aa6da782d01c17244377a4d8a60f3e698 on clean codex/cli-plugins-scaffolder
@@ -322,7 +350,7 @@ candidate is specified separately in the contract.
 | [Arc02 — packaged plugin dependencies](arc02-packaged-plugin-dependencies/arc-plan.md) | Pinned consumer tool dependencies, metadata/exports/assets, graph/lock preparation and reversible local overrides | Accepted Arc01 dacb | Closed27child/7arc at6884, actual JSR/Mac/Ubuntu/fresh assembly; now locally integrated release/0.6.x |
 | [Arc03 — create/reference](arc03-plugin-create-reference/arc-plan.md) | Bundled Lykn scaffolder/reference, ordinary generated plugin and separate consumer, bounded staged-child invocation test | Accepted6884 lineage; source08, validation671 only | Closed18child/7arc, independent Mac/Ubuntu48566784981 and unconditional fresh03; release remains6884 |
 | `arc04-bitwig-plugin-adoption` | A useful Bitwig tool consumes the public extension contract | Accepted host contract plus an agreed Bitwig operation and available owning-project substrate | Roadmap only; no invented host readiness |
-| `arc05-book-tooling-plugins` | Tooling chapter teaches the capability through the reference and third-party authoring | Accepted API and Arc03 reference; Arc04 evidence only for actual Bitwig claims; coordinate existing book owner | Roadmap only |
+| [Arc05 — book tooling plugins](arc05-book-tooling-plugins/arc-plan.md) | General tooling chapter teaches the capability through the reference and third-party authoring | Accepted local08 API/reference; coordinate closed Arc16 edition; no specific consumer claims | Active2026-12-12 before Arc04, one complete teaching slice; original Python build policy held |
 
 Only near implementation slices are planned deeply. Each implementation
 increment includes relevant tests and user/developer guidance; Arc05 is the
@@ -420,6 +448,12 @@ implementer has been dispatched and no source files changed. Implementation,
 independent review, composition and human acceptance remain future work.
 
 ## Version history
+
+- **v1.19 —2026-12-12:** Duncan opens Arc05 before Arc04 in Autonomous Mode,
+  keeping unchanged selected models and future design flexibility. Record book
+  task branch/frozen local08 baseline versus fetched remote maintenance, complete
+  first-slice open set and existing-builder policy blocker. All prior evidence
+  retained; no source implementation or external action authorized.
 
 - **v1.17 —2026-12-10 UTC:** record Operator's local release integration and
   whole Arc03 Autonomous authority; dedicated scaffolder branch starts6884.

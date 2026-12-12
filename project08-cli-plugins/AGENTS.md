@@ -1,5 +1,21 @@
 # Project 08 — CLI plugins
 
+Current2026-12-12: Arc05 authorized ahead of Arc04; see current project-plan and
+arc05-book-tooling-plugins/arc-plan.md. Book task codex/book-cli-plugins starts
+f55da in /Users/oubiwann/lab/lykn/.worktrees/book-cli-plugins; read-only local
+release08 is integrated accepted Arc03. Distinct fetched remote99a09c7f is not
+the verified baseline. CDC /root/cdc_arc05 owns planning, CC owns assigned book
+source/build, root owns Gitmetadata transport; exact OpenAI Sol6.1/high CDC and
+Luna6/high CC remain with no fallback. Two contributors and fresh Sol composition.
+All Python execution held pending explicit Operator disposition of existing
+builder/test despite both programs predating strict ban. No bypass/replacement.
+Scope ends at Arc05 acceptance/closure/retrospective/local candidate commits;
+no later arc, other-project resumption, source implementation, merge/push/release/
+publication/remote CI/propagation or project close. Book prose stays general.
+Duncan may request small or substantial plugin redesign after chapter review;
+current-docs acceptance does not freeze design or authorize that future work.
+Earlier current-status text below is preserved historical provenance.
+
 Current2026-12-10 Chicago: Arc03 closed18/18child and7/7arc at clean
 08a20a1aa6da782d01c17244377a4d8a60f3e698 on codex/cli-plugins-scaffolder in
 .worktrees/0.6.x. Current project-plan and arc03-plugin-create-reference/

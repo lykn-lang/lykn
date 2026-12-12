@@ -2,6 +2,14 @@
 
 Plan: [CLI plugins](project-plan.md). Opened 2026-12-08.
 
+Current2026-12-12: [Arc05](arc05-book-tooling-plugins/arc-plan.md) active before
+Arc04 under whole-arc Autonomous authority. Local release08 accepted/integrated,
+book candidate task branch startsf55da. P08-14 and P08-A05 remain open pending
+actual chapter/gates/independent composition; existing Python build policy held.
+Project remains5done/14open. Current documentation does not freeze plugin design;
+Operator chapter review may initiate separately authorized follow-on. Earlier
+status checkpoints below retain original source and authorization chronology.
+
 Current2026-12-10 Chicago: Arc03 closes18child/7arc at08a20a1a on dedicated
 scaffolder branch, independent current Mac/actual Ubuntu48566784981 plus final
 fresh unconditional composition PASS. P08-A03/12/13 now done:5done/14open.
