@@ -1,6 +1,10 @@
 # Arc06 S04 — consumer onboarding in the book
 
-Status: complete intake/readback retained; source dependency F01 HOLD; 2026-12-13. [Arc](../arc-plan.md), [ledger](ledger.md).
+Status: complete intake retained; held until [S05](../slice05-registry-capability-validation/slice-plan.md) is reviewed and merged to the feature parent; 2026-12-13. [Arc](../arc-plan.md), [ledger](ledger.md).
+
+Operator's current endpoint is fixes + merge, then return here. Resume the same
+book intake with the accepted merged-source pin; do not restart predecessors or
+author book changes before that gate. Earlier C02 dependency notes are history.
 Requires independently locally accepted S01–S03 actual help/behavior and exact source
 commits. Book input is accepted Arc05 `ee850ea`, not unmodified book main.
 Local-predecessor sequencing follows [the exact bounded amendment](../artifacts/initial-batch-sequencing.md);

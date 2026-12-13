@@ -1,5 +1,13 @@
 # Arc06 ledger
 
+**Current:** [S05](slice05-registry-capability-validation/ledger.md) has three
+open repair outcomes; independent acceptance + root ff-only feature merge gates
+S04 resumption. Original37 child rows remain held; total40, arc9 unchanged.
+Unfinished C02 is superseded by Operator direction, not erased or reset.
+The status checkpoints below are historical; source/platform/human gates stay open.
+
+## Historical checkpoints
+
 CURRENT C02 combined114+66 readback accepted; same Luna/high source/index/build
 from dc121515, executedS032/5, book frozen0/5 with full intake retained. Fresh
 reviewer source immutable only. All37child/ninearc canonical/platform/fresh/human
@@ -96,6 +104,10 @@ actual identities/controls. No S02 local pass/S03 coding or canonical close.
 | A06-09 | The delivered UAT changes compose under fresh independent review. | Reconcile all child/arc rows and additional intake, actual final candidate/gates and unresolved findings; record verdict, close and retrospective. | serious | Framework arc composition | open | | No closure from planning or implementer proposed-done alone. |
 
 ## Version history
+
+- v0.17 — 2026-12-13: three-row S05 supersedes unfinished C02 by Operator
+  direction; reviewed parent-feature merge gates S04. Child total40, arc9 and
+  project7done/14open; original gates remain held.
 
 - v0.16 — 2026-12-13: C02 combined readback/lease accepted, used2/5; source
   validator/reference repairs proceed, complete book intake retained frozen.

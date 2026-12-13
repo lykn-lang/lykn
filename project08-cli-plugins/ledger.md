@@ -2,6 +2,13 @@
 
 Plan: [CLI plugins](project-plan.md). Opened 2026-12-08.
 
+**Current:** S05 adds three open repair rows and a reviewed ff-only parent-feature
+merge endpoint before S04 resumes. Original37 child/nine arc/Linux/human gates
+remain held; current child total40, project7done/14open. Prior C02 history is
+superseded, preserved below; no other source/release integration is authorized.
+
+## Historical checkpoints
+
 CURRENT C02 combined readback accepted; same Luna/high exclusive source/index/
 build at dc121515, S032/5, book frozen0/5/full intake retained.37child/ninearc
 canonical OPEN/project7done14open/platform/fresh/human states unchanged.

@@ -1,5 +1,9 @@
 # Arc06 S04 ledger
 
+Current: held until [S05](../slice05-registry-capability-validation/slice-plan.md)
+is independently accepted and merged to the feature parent. Preserve completed
+book intake; earlier dependency checkpoints below are historical.
+
 [Plan](slice-plan.md). Opened 2026-12-12; nine open, zero done/deferred/no-op.
 
 CURRENT2026-12-13: source F01 HOLD freezes book. Complete174-line initial/source-

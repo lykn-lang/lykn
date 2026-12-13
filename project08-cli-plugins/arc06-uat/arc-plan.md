@@ -2,7 +2,7 @@
 arc: arc06-uat
 project: project08-cli-plugins
 status: active
-version: "0.16"
+version: "0.17"
 implementation-source: release/0.6.x
 ---
 
@@ -16,6 +16,19 @@ produced; slice evidence stays in its owning slice's `artifacts/`. No empty
 artifact or close-record placeholders are created during planning.
 
 ## Authority and current finding
+
+**Current — Operator-directed S05:** finish the actual registry filesystem
+validation bug, its missing regression coverage and full shipped metadata
+reference, then independently review and ff-only merge into the parent feature
+branch before resuming S04. [S05 plan](slice05-registry-capability-validation/slice-plan.md)
+is the compact active contract: two carried files on `codex/cli-plugin-validation-fix`
+at dc121515; sole fresh verifier; no release integration or new investigation.
+Unfinished S03 C02 is explicitly superseded, with all prompts/two executed passes
+and evidence retained. S04 intake stays retained/frozen until the merge.
+Current child denominator is40 (original37 + S05's3); nine arc rows and original
+feature/platform/human gates remain held. Prior checkpoints below are historical.
+
+### Historical authority checkpoints (superseded by S05 where stated)
 
 CURRENT C02 combined114+66 source-cited readback accepted; same Luna/high
 exclusive source/index/build/evidence from dc121515, S03 executed2/5. Narrow
@@ -259,7 +272,8 @@ comparison. Details and correction accounting live in the S01 plan/prompt.
 | [S01 — local onboarding](slice01-local-plugin-onboarding/slice-plan.md) | Add a separately authored local provider without hand-writing consumer registration or host paths. | Current accepted language/reference; first implementation candidate. |
 | [S02 — registry onboarding](slice02-registry-plugin-onboarding/slice-plan.md) | Add an exact JSR plugin pin, prepare it and invoke it from a fresh consumer. | Accepted S01 edit/planning primitives; existing public v1 fixture. |
 | [S03 — provider installation metadata](slice03-provider-installation-metadata/slice-plan.md) | Providers advertise command names, summaries and bounded installation requirements; generated projects demonstrate this. | Accepted S01/S02 installers and explicit schema review. |
-| [S04 — consumer onboarding book](slice04-consumer-onboarding-book/slice-plan.md) | A general reader follows normal registry and local installation without nested JSON on the happy path. | Accepted final S01–S03 behavior; accepted Arc05 book input. |
+| [S04 — consumer onboarding book](slice04-consumer-onboarding-book/slice-plan.md) | A general reader follows normal registry and local installation without nested JSON on the happy path. | S05 independently accepted and merged to feature parent; retained S01–S03 behavior and Arc05 book input. |
+| [S05 — registry capability repair](slice05-registry-capability-validation/slice-plan.md) | Finish the filesystem check, regression coverage and full source reference in the carried two-file diff. | Operator-directed supersession of unfinished S03 C02; execute before S04. |
 
 All four receive detailed plans now at Duncan's request. Each is a coherent
 increment with its own public guide/example updates and process verification;
@@ -345,6 +359,10 @@ resolved or explicitly deferred with owners. P08-11 human project acceptance,
 P08-10 project composition and Arc04 adoption remain separate gates.
 
 ## Version history
+
+- v0.17 — 2026-12-13: Operator requested one bounded S05 carrying paused C02
+  work, three outcomes and explicit parent-feature merge before S04. Preserve
+  all old history; child count40, other arc/project/platform/human gates unchanged.
 
 - v0.7 — 2026-12-12: preserve root-approved S03 schema/examples/consent refinements
   before any S03 coding; original proposal retained, predecessor/full gates held.

@@ -1,7 +1,7 @@
 ---
 project: project08-cli-plugins
 status: active
-version: "1.35"
+version: "1.36"
 planned-release: null
 implementation-source: release/0.6.x
 depends-on: []
@@ -22,6 +22,15 @@ core commands. Bitwig controller tooling is the first motivating consumer;
 the extension contract should serve unrelated domains too.
 
 ## Authorization and current status
+
+**Current:** Operator authorized [S05's three fixes](arc06-uat/slice05-registry-capability-validation/slice-plan.md)
+and their ff-only merge into `codex/cli-plugin-onboarding`, then return to S04.
+This supersedes unfinished C02 without resetting history. No release integration,
+remote publication or new investigation. Sole fresh verifier, two permitted
+source paths; original37 child/platform/human gates remain held (40 with S05).
+Project stays7done/14open. Earlier status/authority checkpoints below are historical.
+
+### Historical checkpoints
 
 CURRENT C02 combined114+66 readback accepted; same Luna/high source/index/build
 from dc121515, S03 executed2/5. F01 shared bounded-validator/F02 approved source
@@ -619,6 +628,11 @@ implementer has been dispatched and no source files changed. Implementation,
 independent review, composition and human acceptance remain future work.
 
 ## Version history
+
+- v1.36 — 2026-12-13: Operator directed S05 to finish the paused two-file
+  registry validation/regression/reference repair and merge it ff-only to the
+  parent feature before returning to S04. Prior C02 history and all original
+  feature/platform/human gates remain; no release integration is authorized.
 
 - **v1.30 — 2026-12-12:** record root-reviewed concrete S03 v2 contract/examples/
   refinements before coding. Preserve proposal history, source-v1 current state,

@@ -1,5 +1,9 @@
 # Arc06 S03 ledger
 
+Current: unfinished C02 is superseded by Operator-directed [S05](../slice05-registry-capability-validation/slice-plan.md).
+The two executed S03 passes and checkpoints below remain history; no C02 closure
+or reset is inferred. S05 owns the carried repair and parent-feature merge.
+
 [Plan](slice-plan.md). Opened 2026-12-12; nine open, zero done/deferred/no-op.
 
 Correction02 combined114+66 readback accepted, same Luna/high exclusive source/
