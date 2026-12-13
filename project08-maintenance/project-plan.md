@@ -1,7 +1,7 @@
 ---
 project: project08-maintenance
 status: active
-version: "1.0"
+version: "1.2"
 planned-release: null
 depends-on: []
 blocks: []
@@ -59,7 +59,7 @@ the pushed documents are verified. Preserve existing prompts and verdicts.
 | [#7 project locks](https://github.com/lykn-lang/lykn/issues/7) | [Arc01 dependency lifecycle, DL-01](arc01-dependency-lifecycle/ledger.md): reproducible project dependency contract | Exact direct pins/deno.lock are inputs, not complete lifecycle proof |
 | [#9 exported ADT bindings](https://github.com/lykn-lang/lykn/issues/9) | [Slice03 exported ADT pattern bindings](slice03-exported-adt-pattern-bindings/slice-plan.md): exporting a local type preserves matching | P03 Arc04/S02 is bounded NPAT/ZVAR acceptance; this witness remains separate |
 | [#10 formatter layout](https://github.com/lykn-lang/lykn/issues/10) | [Slice05 formatter layout](slice05-formatter-layout/slice-plan.md): readable stable layouts and explicit width policy | Coordinate P07 authoring feedback; formatting policy not yet approved |
-| [#11 source imports](https://github.com/lykn-lang/lykn/issues/11) | [Slice04 source-module imports](slice04-source-module-imports/slice-plan.md): source-suffix imports work through supported source workflows | P02 Arc16/S03 recursive build/run routing exists; suffix resolution is missing |
+| [#11 source imports](https://github.com/lykn-lang/lykn/issues/11) | [Slice04 source-module imports](slice04-source-module-imports/slice-plan.md) | Same-member source suffix resolution is integrated into `release/0.6.x` at `f0504067`. [Evidence](slice04-source-module-imports/cdc-verification.md) |
 | [#12 tail try](https://github.com/lykn-lang/lykn/issues/12) | [Slice06 tail-try contract](slice06-tail-try-contract/slice-plan.md): explicit documented return semantics | DD-50.6 and P03 completion/finally design; Operator policy decision required |
 
 Slice01 is the first bounded reconciliation candidate, not permission to run
@@ -96,6 +96,18 @@ Numbers identify documents, not a mandatory execution sequence.
 - Use Lykn for authored helper/validator/orchestration logic; no Python execution
   is permitted. Repeat this policy in every future initial/iteration prompt.
 
+## Follow-up from source-module imports
+
+Project 08 intake owns the legacy warm-output finding from Slice04. Deleting
+an unreferenced source after a successful build can leave its generated
+`.js` and `.d.ts` in build and the subsequent ordinary runtime dist. It was
+reproduced on the pre-fix baseline and the initial #11 candidate with the
+real CLI. Re-enter this finding when planning changes to incremental
+build or stage lifecycle, or when an affected package shows stale staged
+files after a source deletion. Confirm expected pruning and its interaction
+with handwritten JS, assets and declared exports before opening implementation.
+[Reproduction](slice04-source-module-imports/artifacts/reproduction-and-verification.md#independently-reproduced-maintenance-finding)
+
 ## Intake and programme definition of done
 
 The [project ledger](ledger.md) checks ongoing service obligations, not a claim
@@ -111,3 +123,4 @@ every remaining obligation is accepted or transferred to a real committed home.
 - 2026-12-13 v1.0: Operator authorized planning/commit/push and nine issue tracking
   notes, confirmed the maintenance name/layout. Accounted for #3-7 and #9-12
   with six bounded slice candidates and two finite arcs; no implementation opened.
+- 2026-12-13 v1.2: Rolled up Slice04's verified source-import integration and recorded the warm orphan-output finding with a re-entry trigger.
