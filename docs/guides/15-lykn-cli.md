@@ -397,6 +397,48 @@ in `lykn plugin add --help`; advanced users can keep using the manual adapter
 below. Repeated identical registration is a byte-preserving no-op; a conflicting
 claim is rejected without rewriting the file.
 
+### Add a published package command
+
+For a published CLI package, use the exact JSR version pin from the consumer:
+
+```sh
+lykn plugin add jsr:@lykn/plugin-fixture@0.1.0 \
+  --dependency plugin-fixture --as fixture-tool --dry-run
+lykn plugin add jsr:@lykn/plugin-fixture@0.1.0 \
+  --dependency plugin-fixture --as fixture-tool
+lykn fixture-tool Ada
+```
+
+`--dependency KEY` selects the root `project.json` imports key. Without it,
+add reuses the sole key whose string value exactly equals the pin; multiple
+matches require an explicit key. With no match, it selects the canonical
+package identity and refuses if that key already has another value. It never
+retargets an existing application import. `--package` remains local-source
+only. `--entrypoint` selects a descriptor-advertised CLI export; a sole export
+is inferred, while multiple exports list sorted choices. `--as` chooses both
+the command name and its summary fallback; otherwise the package basename is
+used.
+
+Registry add accepts only `jsr:@scope/package@X.Y.Z`, not ranges, npm pins or
+latest tags. It verifies version metadata and the descriptor against the
+published file inventory, prepares the selected graph and tool lock, then
+activates the combined import and command registration in `project.json` last.
+It does not build the consumer or evaluate provider code. The default runtime
+policy grants the Lykn context environment names and exact declared asset
+files from the verified package generation. Repeat `--runtime-arg=ARG` to add
+bounded explicit permissions. `--dry-run` reads bounded metadata and descriptor
+bytes and reports the plan, but writes no persistent consumer cache, lock or
+manifest and does not preflight the unexecuted dependency graph.
+
+Use `--offline` only when the selected import alias already has a matching
+committed package pin, entrypoint and graph, a verified local generation, and
+the required Deno dependency material. A warm global DENO_DIR, an unlocked
+generation or another alias's graph is not sufficient. An online repeat can
+restore missing prepared state, while corrupt existing selected cache refuses
+without silently refetching it. Ordinary `lykn add` remains a library import;
+package add is the command-install path. The manually authored package
+registration below remains available for advanced consumers.
+
 The catalogue version and provider source metadata stay at v1. The provider
 registration grammar gains the optional `buildPolicy` field. An
 older/pre-onboarding host rejects that field for the generated entry instead of auto-building it; its
@@ -585,8 +627,8 @@ invoke the selected compiled command.
 The dependency names a string key in the root `project.json` `imports`
 object. Its value must be one exact `jsr:@scope/name@version` pin. The
 entrypoint is a public key from the package's exports; package subpaths and
-ranges are not accepted. Each command has explicit consumer-owned
-`runtimeArgs`; no file, environment, network or other grant is inferred.
+ranges are not accepted. A manually written command has explicit
+consumer-owned `runtimeArgs`; no grant is inferred for that manual registration.
 
 ```sh
 lykn plugin list
