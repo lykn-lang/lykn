@@ -75,6 +75,12 @@ record the accepted expected bytes. Compare actual formatter output to them
 when #10 implements its reviewed layout policy. Width behavior and test
 wiring still belong to this slice.
 
+The second approved set adds geometry and units, collection folds, the
+scripted guessing game and native in-memory record queries. Its local pin is
+`9be05b5fac0b6baf5cfa204ca99512560b3863cc`. The
+[second set paths and hashes](../../project10-surface-examples/arc01-core-language-lessons/slice02-data-and-collections/artifacts/layout-review.md#approved-golden-source)
+identify the accepted bytes and bring the corpus to seven references.
+
 ## Parallel handoff for Project 09
 
 **First executable result.** Get agreement on representative layouts and
@@ -102,3 +108,4 @@ of the port feasibility decision and of #9. Suggested task branch
   reference examples.
 - 2026-12-13 v1.3: Recorded the first three Operator-approved golden source
   files and the exact Project 10 source revision.
+- 2026-12-13 v1.4. Recorded the four approved data and collections goldens.

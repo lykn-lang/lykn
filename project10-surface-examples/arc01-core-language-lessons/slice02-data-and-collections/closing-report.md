@@ -27,3 +27,13 @@ The only supporting artifact is the layout comparison. The source delta
 adds only the four assigned files. No case required infrastructure.
 The Operator decision still gates golden adoption. Later examples remain
 within their planned arc scopes.
+
+## Operator disposition and slice close
+
+The Operator approved the verified hand layouts on 2026-12-13 and asked to
+continue. DC-01, DC-02 and DC-04 retain their independent verification at
+`9be05b5fac0b6baf5cfa204ca99512560b3863cc`. DC-03 is done with the
+[approved layouts and hashes](artifacts/layout-review.md#approved-golden-source).
+The four-file reference set is local and available to #10. Arc 01 can
+continue with closures, macros and goal planning. See
+[CDC retrospective](cdc-retrospective.md).

@@ -1,0 +1,32 @@
+---
+project: project10-surface-examples
+arc: arc01-core-language-lessons
+slice: slice03-state-and-macros
+status: active
+planned-release: null
+depends-on: [slice02-data-and-collections]
+---
+
+# State, macros and goal planning
+
+Deliver the remaining four Arc 01 examples as the third layout-review batch.
+The 2026-12-13 Operator decision accepted the data and collections layouts
+and continued the existing Autonomous Mode with Sol 6.1/high CDC and
+separate Luna 6/high implementer and independent reviewer.
+
+Use the existing managed `lykn-project10-surface-examples/lang` worktree
+on `codex/project10-surface-examples`, based on
+`9be05b5fac0b6baf5cfa204ca99512560b3863cc`. LFE inputs remain pinned to
+`0aa820e93bb592a821fe0a50b1db7e8926e56b30`. PAIP originals and notice
+are pinned in the [source inventory](../../source-inventory.md).
+The [issued assignment](cc-prompt.md) defines the routines and real outputs.
+Use [the ledger](ledger.md) and an independent `cdc-verification.md` record.
+Keep existing golden bytes. Use no new infrastructure.
+
+Present this batch's runnable and verified layouts to the Operator before
+any #10 golden adoption. Arc 01 closes after its approved composition.
+Source integration and external action are separate from this assignment.
+
+## Version history
+
+- 2026-12-13 v1.0. Opened the last core-language batch through its layout review.

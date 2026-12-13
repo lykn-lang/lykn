@@ -37,3 +37,21 @@ expected output. No infrastructure change is needed to run them.
 
 The decision for this batch is the proposed source layout and comments.
 Issue #10 retains width policy, formatter implementation and test wiring.
+
+## Approved golden source
+
+The Operator approved the four layouts on 2026-12-13 and asked to continue.
+The examples are frozen as #10 reference sources on
+`codex/project10-surface-examples` at
+`9be05b5fac0b6baf5cfa204ca99512560b3863cc`. Acceptance used the already
+reviewed source bytes.
+
+| Source path | SHA-256 |
+| --- | --- |
+| `examples/surface/geometry-and-units.lykn` | `80d46c4641373ec58ebde4900dcbb2c7723807a481cf40263f7e5ec042a8f51c` |
+| `examples/surface/collection-folds.lykn` | `be6f9376bf313ffc30da22d662b693cdac3013512085b5e09bd1e887af563480` |
+| `examples/surface/guessing-game.lykn` | `810cbc15d43aeff23c2a518dbcc127c5473aa844a6f1aabcc2a89ae0a03ca799` |
+| `examples/surface/in-memory-record-queries.lykn` | `5ba2f3d2a2206d881432bee19ea2461a116a7260a155fda9b2c945f054304717` |
+
+All seven accepted examples are present at this revision. The three earlier
+goldens retain their existing bytes and source pin.

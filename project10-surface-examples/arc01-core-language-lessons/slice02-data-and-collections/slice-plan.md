@@ -2,7 +2,7 @@
 project: project10-surface-examples
 arc: arc01-core-language-lessons
 slice: slice02-data-and-collections
-status: active
+status: closed
 planned-release: null
 depends-on: [slice01-starter-examples]
 ---
@@ -45,3 +45,5 @@ Operator disposition is pending before #10 golden adoption.
 - 2026-12-13 v1.0. Opened the data and collections batch through layout review.
 - 2026-12-13 v1.1. Recorded the four runnable candidates at their exact
   layout review pin, with the existing compiler advisories disclosed.
+- 2026-12-13 v1.2. The Operator accepted the four hand layouts.
+  Closed the slice at its existing verified pin `9be05b5f` and handed it to #10.

@@ -37,3 +37,11 @@ same space-free path as that successful retry.
 All four examples are reviewable at this pin. The exact source set remains
 the layout proposal. The existing unsupported-infrastructure dispositions,
 original golden source pin and later arc roadmap retain their scope.
+
+## Operator disposition
+
+On 2026-12-13 the Operator accepted the reviewed layouts at the exact
+verified pin. CDC confirmed the source tree remained clean and the four
+golden hashes matched the reviewed files. The three previously frozen
+sources retain their bytes. No additional source revision was needed.
+The DC-03 layout gate is closed.
