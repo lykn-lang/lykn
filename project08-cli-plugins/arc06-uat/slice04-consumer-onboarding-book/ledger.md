@@ -1,8 +1,10 @@
 # Arc06 S04 ledger
 
-Current: clean book candidate7dc9066d/tree0271460f is HOLD after sole fresh
-[review](cdc-verification.md); five original chapter gaps route to one prepared
-[correction](cc-prompt-iteration02.md), pending root reader lease return. Uses
+Current: book candidate7dc9066d/tree0271460f remains historical HOLD after sole
+[review](cdc-verification.md). First executed S04
+[correction](cc-prompt-iteration02.md) is active1/5 after accepted short readback:
+same initialized consumer, exact env replacement/chronology and five prose gaps.
+Root returned reader/output; CC alone owns book/index/build, source frozen. Uses
 merged source36279014/pinnedfe89 under
 [retained assignment](cc-prompt-iteration01.md). CC leases/sessions returned.
 Native test-build15/fmt/Clippy, normal HTML+EPUB/ZIP/diff are author-tool-attested

@@ -8,7 +8,10 @@ prose, historical08 links misattributed as current, and missed original selector
 troubleshooting boundaries. One [bounded correction](cc-prompt-iteration02.md) is
 prepared with root IAB chronology precision. Root's7dc IAB found no layout
 blocker and returned output/build after stopping its serve session. Accepted
-short correction readback now gates CC book edits; no source work or new scope.
+short correction readback accepted: complete80-line correction/144-line sole
+review and current plan/ledger, retained intake; first executed correction1/5.
+CC alone owns book/index/build to repair exact printed flow; source work, docs-red
+rerun/workaround and new scope remain excluded.
 
 Current book candidate is clean `7dc9066da4d4f19af0d4219d166b84511eb5316b`,
 tree `0271460fdc4f585b23f4eb9e9456ddde20a4f2ea`, one chapter changed191+/48-.
