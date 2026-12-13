@@ -368,10 +368,12 @@ fn declared_capability_requires_exact_grant_before_any_registration() {
     let listener = TcpListener::bind(("127.0.0.1", 0)).unwrap();
     let port = listener.local_addr().unwrap().port();
     drop(listener);
+    let read_path = r#"config/literal $() 'quote`λ.txt"#;
+    let write_path = "output/literal $HOME result.txt";
     let mut metadata: Value = serde_json::from_slice(&fs::read(&metadata_path).unwrap()).unwrap();
     metadata["lykn"]["plugin"]["commands"][0]["capabilities"] = json!([
-        {"kind":"read", "base":"consumer", "path":"./config/secret.txt"},
-        {"kind":"write", "base":"consumer", "path":"output/result.txt"},
+        {"kind":"read", "base":"consumer", "path":read_path},
+        {"kind":"write", "base":"consumer", "path":write_path},
         {"kind":"env", "name":"ARC06_SECRET"},
         {"kind":"net", "host":format!("127.0.0.1:{port}")}
     ]);
@@ -388,9 +390,9 @@ fn declared_capability_requires_exact_grant_before_any_registration() {
     let cli = format!(
         r#"(bind action (get Deno:args 0))
 (if (= action "read")
-  (console:log (Deno:readTextFileSync "config/secret.txt"))
+  (console:log (Deno:readTextFileSync "{read_path}"))
   (if (= action "write")
-    (Deno:writeTextFileSync "output/result.txt" "declared-write")
+    (Deno:writeTextFileSync "{write_path}" "declared-write")
     (if (= action "env")
       (console:log (Deno:env:get "ARC06_SECRET"))
       (if (= action "net")
@@ -405,7 +407,7 @@ fn declared_capability_requires_exact_grant_before_any_registration() {
 
     let consumer = fixture.consumer("consumer", "capability consumer");
     fs::create_dir(consumer.join("config")).unwrap();
-    fs::write(consumer.join("config/secret.txt"), "declared-read").unwrap();
+    fs::write(consumer.join(read_path), "declared-read").unwrap();
     fs::create_dir(consumer.join("output")).unwrap();
     let project_path = consumer.join("project.json");
     let original = fs::read(&project_path).unwrap();
@@ -436,17 +438,23 @@ fn declared_capability_requires_exact_grant_before_any_registration() {
         assert_failure(&refused, 2, "missing explicit declaration consent");
         let receipt = stdout(&refused);
         assert!(receipt.contains("requested extra capabilities"));
-        assert!(receipt.contains("read=\"config/secret.txt\""), "{receipt}");
-        assert!(receipt.contains("write=\"output/result.txt\""), "{receipt}");
-        assert!(receipt.contains("env=\"ARC06_SECRET\""), "{receipt}");
         assert!(
-            receipt.contains(&format!("net=\"127.0.0.1:{port}\"")),
+            receipt.contains(r#"'--grant=read=config/literal $() '"'"'quote`λ.txt'"#),
+            "{receipt}"
+        );
+        assert!(
+            receipt.contains("'--grant=write=output/literal $HOME result.txt'"),
+            "{receipt}"
+        );
+        assert!(receipt.contains("'--grant=env=ARC06_SECRET'"), "{receipt}");
+        assert!(
+            receipt.contains(&format!("'--grant=net=127.0.0.1:{port}'")),
             "{receipt}"
         );
         assert_eq!(fs::read(&project_path).unwrap(), original);
         assert_eq!(fixture.cache_inventory(), cache_before);
         assert!(!consumer.join("target").exists());
-        assert!(!consumer.join("output/result.txt").exists());
+        assert!(!consumer.join(write_path).exists());
     }
     let marker = fixture.root.join("permission text must not execute");
     let malicious = format!("--grant=read=$(touch {})", marker.display());
@@ -471,8 +479,8 @@ fn declared_capability_requires_exact_grant_before_any_registration() {
             "add",
             provider.to_str().unwrap(),
             "--command=secret-reader",
-            "--grant=read=./config/secret.txt",
-            "--grant=write=output/result.txt",
+            &format!("--grant=read=./{read_path}"),
+            &format!("--grant=write={write_path}"),
             "--grant=env=ARC06_SECRET",
             &format!("--grant=net=127.0.0.1:{port}"),
         ],
@@ -481,13 +489,21 @@ fn declared_capability_requires_exact_grant_before_any_registration() {
         granted.contains("explicitly acknowledged capabilities"),
         "{granted}"
     );
+    assert!(
+        granted.contains(r#"'--allow-read=config/literal $() '"'"'quote`λ.txt'"#),
+        "{granted}"
+    );
+    assert!(
+        granted.contains(&format!("'--allow-write={write_path}'")),
+        "{granted}"
+    );
     let manifest: Value = serde_json::from_slice(&fs::read(&project_path).unwrap()).unwrap();
     let runtime_args = manifest["lykn"]["plugins"]["commands"][0]["provider"]["runtimeArgs"]
         .as_array()
         .unwrap();
     for expected in [
-        "--allow-read=config/secret.txt",
-        "--allow-write=output/result.txt",
+        &format!("--allow-read={read_path}"),
+        &format!("--allow-write={write_path}"),
         "--allow-env=ARC06_SECRET",
         &format!("--allow-net=127.0.0.1:{port}"),
     ] {
@@ -507,7 +523,7 @@ fn declared_capability_requires_exact_grant_before_any_registration() {
     assert_eq!(read.trim(), "declared-read");
     success(&fixture.run(&consumer, &["secret-reader", "write"]));
     assert_eq!(
-        fs::read(consumer.join("output/result.txt")).unwrap(),
+        fs::read(consumer.join(write_path)).unwrap(),
         b"declared-write"
     );
     success(&fixture.run(&consumer, &["secret-reader", "net"]));
@@ -532,7 +548,7 @@ fn declared_capability_requires_exact_grant_before_any_registration() {
         assert_failure(&denied, 1, diagnostic);
         assert!(stdout(&denied).is_empty(), "{action} emitted output");
     }
-    assert!(!ungranted.join("output/result.txt").exists());
+    assert!(!ungranted.join(write_path).exists());
 }
 
 #[test]
@@ -905,6 +921,90 @@ fn admitted_provider_runtime_denies_ungranted_resources_and_accepts_scoped_grant
     let write = fixture.run(&consumer_scoped, &["probe-tool", "write"]);
     success(&write);
     assert_eq!(fs::read(&scoped_write_path).unwrap(), b"bounded-write");
+}
+
+#[test]
+fn malformed_unselected_and_selected_network_metadata_refuse_without_mutation() {
+    let fixture = Fixture::new();
+    let provider = fixture.provider("port-probe", "malformed metadata provider");
+    let metadata_path = provider.join("packages/port-probe/deno.json");
+    let mut metadata: Value = serde_json::from_slice(&fs::read(&metadata_path).unwrap()).unwrap();
+    metadata["lykn"]["plugin"]["commands"] = json!([
+        {"name":"selected","entrypoint":"./cli"},
+        {
+            "name":"malformed",
+            "entrypoint":"./cli",
+            "capabilities":[{"kind":"net","host":"example.org:+80"}]
+        }
+    ]);
+    fs::write(
+        &metadata_path,
+        serde_json::to_vec_pretty(&metadata).unwrap(),
+    )
+    .unwrap();
+
+    let consumer = fixture.consumer("consumer", "malformed metadata consumer");
+    let project = consumer.join("project.json");
+    let original = fs::read(&project).unwrap();
+    let cache_before = fixture.cache_inventory();
+    let lock = consumer.join("lykn.plugins.lock.json");
+    assert!(!lock.exists());
+    for command in ["selected", "malformed"] {
+        let refused = fixture.run(
+            &consumer,
+            &[
+                "plugin",
+                "add",
+                provider.to_str().unwrap(),
+                &format!("--command={command}"),
+                "--dry-run",
+            ],
+        );
+        assert_failure(&refused, 2, "capability network host");
+        assert_eq!(fs::read(&project).unwrap(), original);
+        assert_eq!(fixture.cache_inventory(), cache_before);
+        assert!(!lock.exists());
+        assert!(!consumer.join("target").exists());
+    }
+}
+
+#[test]
+fn malformed_selected_and_unselected_capability_metadata_stops_public_add() {
+    let fixture = Fixture::new();
+    let provider = fixture.provider("port-probe", "malformed capability provider");
+    let metadata_path = provider.join("packages/port-probe/deno.json");
+    let mut metadata: Value = serde_json::from_slice(&fs::read(&metadata_path).unwrap()).unwrap();
+    metadata["lykn"]["plugin"]["commands"] = json!([
+        {"name":"good","entrypoint":"./cli"},
+        {
+            "name":"bad-port",
+            "entrypoint":"./cli",
+            "capabilities":[{"kind":"net","host":"example.org:+80"}]
+        }
+    ]);
+    fs::write(
+        &metadata_path,
+        serde_json::to_vec_pretty(&metadata).unwrap(),
+    )
+    .unwrap();
+    let consumer = fixture.consumer("consumer", "malformed capability consumer");
+    let project = consumer.join("project.json");
+    let original = fs::read(&project).unwrap();
+    let cache_before = fixture.cache_inventory();
+    let lock = consumer.join("lykn.plugins.lock.json");
+    assert!(!lock.exists());
+
+    for selector in ["--command=good", "--command=bad-port"] {
+        let refused = fixture.run(
+            &consumer,
+            &["plugin", "add", provider.to_str().unwrap(), selector],
+        );
+        assert_failure(&refused, 2, "capability network host");
+        assert_eq!(fs::read(&project).unwrap(), original);
+        assert_eq!(fixture.cache_inventory(), cache_before);
+        assert!(!lock.exists());
+        assert!(!consumer.join("target").exists());
+    }
 }
 
 #[test]

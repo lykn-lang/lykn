@@ -1066,30 +1066,14 @@ fn validate_explicit_runtime_args(
                     }
                 }
                 "--allow-env=" => {
-                    let mut chars = resource.chars();
-                    let valid = chars
-                        .next()
-                        .is_some_and(|c| c.is_ascii_alphabetic() || c == '_')
-                        && chars.all(|c| c.is_ascii_alphanumeric() || c == '_');
-                    if !valid {
+                    if !lykn_cli::config::valid_plugin_environment_name(resource) {
                         return Err(AddFailure::usage(format!(
                             "environment scope {resource:?} must be one explicit environment name"
                         )));
                     }
                 }
                 "--allow-net=" => {
-                    let (host, port) = match resource.rsplit_once(':') {
-                        Some((host, port)) if !host.contains(':') => (host, Some(port)),
-                        _ => (resource, None),
-                    };
-                    if host.is_empty()
-                        || !host
-                            .bytes()
-                            .all(|byte| byte.is_ascii_alphanumeric() || matches!(byte, b'.' | b'-'))
-                        || port.is_some_and(|port| {
-                            port.is_empty() || !port.bytes().all(|byte| byte.is_ascii_digit())
-                        })
-                    {
+                    if !lykn_cli::config::valid_plugin_network_host(resource) {
                         return Err(AddFailure::usage(format!(
                             "network scope {resource:?} must be an explicit host or host:port"
                         )));
@@ -1198,7 +1182,7 @@ fn print_plan(
             format_registry_grants(&selection.provided_grants)
         );
     }
-    println!("  runtime grants: {}", runtime_args.join(" "));
+    println!("  runtime grants: {}", format_shell_arguments(runtime_args));
     if let Some(consumer_root) = snapshot.path.parent() {
         for argument in runtime_args {
             if let Some((kind, paths)) = ["--allow-read=", "--allow-write="]
@@ -1246,11 +1230,11 @@ pub(super) fn print_registry_missing_consent(
     println!("  summary: {:?}", selection.summary);
     println!(
         "  automatic resources (assets and Lykn context): {}",
-        automatic_runtime_args.join(" ")
+        format_shell_arguments(automatic_runtime_args)
     );
     println!(
         "  additional consumer runtime policy: {}",
-        additional_runtime_args.join(" ")
+        format_shell_arguments(additional_runtime_args)
     );
     println!(
         "  requested extra capabilities: {}",
@@ -1265,9 +1249,21 @@ pub(super) fn print_registry_missing_consent(
 pub(super) fn format_registry_grants(grants: &[(String, String)]) -> String {
     grants
         .iter()
-        .map(|(category, resource)| format!("--grant={category}={resource:?}"))
+        .map(|(category, resource)| quote_shell_argument(&format!("--grant={category}={resource}")))
         .collect::<Vec<_>>()
         .join(", ")
+}
+
+pub(super) fn format_shell_arguments(arguments: &[String]) -> String {
+    arguments
+        .iter()
+        .map(|argument| quote_shell_argument(argument))
+        .collect::<Vec<_>>()
+        .join(" ")
+}
+
+fn quote_shell_argument(argument: &str) -> String {
+    format!("'{}'", argument.replace('\'', "'\"'\"'"))
 }
 
 fn command_array(manifest: &OrderedJson) -> Option<&OrderedJson> {
@@ -1676,6 +1672,25 @@ mod tests {
                 .message
                 .contains("filesystem root")
         );
+    }
+
+    #[test]
+    fn grant_preview_quotes_complete_arguments_as_literal_shell_tokens() {
+        let grants = vec![
+            ("read".to_owned(), "config/with spaces/$(probe)".to_owned()),
+            ("write".to_owned(), "output/$HOME/quote'`λ".to_owned()),
+        ];
+        assert_eq!(
+            format_registry_grants(&grants),
+            r#"'--grant=read=config/with spaces/$(probe)', '--grant=write=output/$HOME/quote'"'"'`λ'"#
+        );
+    }
+
+    #[test]
+    fn legacy_runtime_net_scope_keeps_its_unbounded_numeric_port_behavior() {
+        let temp = tempfile::tempdir().unwrap();
+        let args = vec!["--allow-net=example.org:65536".to_owned()];
+        assert!(validate_explicit_runtime_args(&args, temp.path()).is_ok());
     }
 
     #[test]
