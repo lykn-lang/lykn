@@ -99,6 +99,39 @@ executed failure.
 
 ## Independently reproduced old-host baseline control
 
+### Independent scaffold failure reproduction
+
+CDC separately repeated the old-host scaffold failure while CC owned live
+correction02. This used only frozen accepted08 executable and owned temp/cache
+copies, not the in-progress candidate or shared user cache. Root explicitly
+confirmed existing validation authority; no additional approval was needed.
+
+- Owned root `/private/tmp/arc06-cdc-scaffold.XJSdlR`; native `cp -R` copied the
+  doer's normally generated runway specimen and the actual old embedded cache.
+  Native `diff -qr` returned0 for original/copied embedded payload; copied lock
+  contains only astring1.9.0 and original0.6.0 sentinel. Separate fresh DENO_DIR
+  and copied XDG_CACHE_HOME were passed through native `env`.
+- Frozen executable SHA256 was rechecked as a88fce5ae40c064a2789195ee2895232c8f6540ec992ec92f83bc83b2738dd0d.
+  Cwd was owned `runway-fixture`; command was the frozen binary's `test`.
+- Tool124f72 returned1. Preserved `old-host-test.raw` records registry downloads
+  for the specimen's exact @lykn/lang0.5.2 graph, then
+  `import-macros: no macro entry found in /Users/oubiwann/Library/Application%20Support/ChatGPT-Profiles/personal/codex-home/worktrees/cli-plugin-onboarding/lang/packages/testing`
+  and `error compiling test/mod_test.lykn`.
+- Copied/original project.local.json SHA256 both
+  `247b4f0cb694c22d3011d754eb43dc97650a77ff3b0b1d254935a79702385519`.
+  Its live source references are only task `packages/testing` and `testing/`.
+  Post-run native `git diff --exit-code b76773e5 -- packages/testing` returned0;
+  this tracked package is unchanged from accepted08 too. The concurrently edited
+  compiler configs/helpers are outside that referenced testing package. This
+  check was post-run, not retrospectively described as a prior pin.
+
+This independently observes the old host failure for the same spaced source
+reference. It does not establish a green full gate, clear all baseline behavior,
+prove the new repair or supply current-platform acceptance. New source/cache
+upgrade proof still awaits CC's exact returned candidate.
+
+### Static catalogue field compatibility
+
 This proves the fixed proposed field's behavior on the accepted old host,
 separately from new-host implementation and ordinary Rust test populations.
 Date2026-12-12; actual reviewer execution, not doer attestation.
