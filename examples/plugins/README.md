@@ -56,19 +56,27 @@ lykn plugin list
 lykn greeter test-command Ada
 ```
 
-The installer statically reads the provider's v1 package metadata and writes
-the selected command to the consumer's `project.json`. It never builds or runs
-the provider. If the provider was not built, add can still register it, but
-invocation explains that the author must run `lykn build`; there is no implicit
-build. The generated registration uses `buildPolicy: "existing"`, so an
-older/pre-onboarding host rejects that entry as an unknown provider field while
-preserving unrelated valid entries. This is distinct from the manual legacy adapter below, which
-omits the field and keeps build-on-invocation behavior.
+The generated starter carries v2 package metadata with one static `greeter`
+command profile for its `./cli` export. The installer reads the declaration
+and writes the selected command to the consumer's `project.json`. Use
+`--command NAME` to select a profile when a provider offers more than one;
+`--as NAME` changes the installed command name while preserving its declared
+summary and requested scopes. Exports without a matching profile remain
+available through the bare-export fallback. The installer never builds or runs
+the provider. If it was not built, invocation explains that the author must
+run `lykn build`; there is no implicit build. The generated registration uses
+`buildPolicy: "existing"`, so an older/pre-onboarding host rejects that entry
+as an unknown provider field while preserving unrelated valid entries. This is
+distinct from the manual legacy adapter below, which omits the field and keeps
+build-on-invocation behavior.
 
 The installer grants only the two plugin context environment names and exact
-declared built asset files by default. `--runtime-arg=...` adds a bounded
-explicit read, write, environment or network scope; broad and wildcard grants
-are refused. If any manifest number is fractional, exponent-form, negative
+declared built asset files by default. A v2 provider may also request narrow
+consumer read, write, environment or network scopes. The consumer must
+acknowledge each exact request with repeatable `--grant=CATEGORY=RESOURCE`;
+the preview lists them separately from automatic context and asset grants.
+`--runtime-arg=...` remains an advanced extra permission and does not satisfy
+that declaration consent. Broad and wildcard grants are refused. If any manifest number is fractional, exponent-form, negative
 zero, or outside signed/unsigned 64-bit range, add and dry-run refuse without
 editing. This safe-editing limit also applies to unrelated settings; the manual
 registration route remains available.

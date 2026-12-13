@@ -31,6 +31,9 @@ placeholders. It does not install Lykn, initialize Git, build the child, or
 publish anything. The package identity `@your-scope/NAME` is a placeholder;
 replace it with a namespace you control before any publication you choose.
 No publication is required to use or study the source starter.
+Its v2 plugin metadata suggests one `NAME` command for the `./cli` export when
+the name is at most 128 bytes. Longer valid names keep an empty command list
+and remain available through the ordinary package-basename fallback.
 
 ## Register the provider from a separate consumer
 
