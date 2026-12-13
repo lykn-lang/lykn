@@ -1,7 +1,7 @@
 # Upstream contract assignment draft
 
-Status: prepared, awaiting execution authorization. The coordinator will
-confirm contributor settings and the exact read-only assignment before issue.
+Status: issued on 2026-12-13 to `/root/htmx_inventory_cc` (Luna/high).
+The operator authorized this slice as part of the full Compatibility Baseline arc.
 
 Read the governing [project plan](../../project-plan.md), [arc plan](../arc-plan.md),
 [slice plan](slice-plan.md), [slice ledger](ledger.md), repository AGENTS and

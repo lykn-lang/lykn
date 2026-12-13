@@ -1,7 +1,7 @@
 ---
 project: project09-htmx-port
 status: active
-version: "1.1"
+version: "1.2"
 planned-release: null
 depends-on: []
 blocks: []
@@ -145,3 +145,10 @@ requires separate authority.
 - 2026-12-13 v1.1 — Record issue impact and parallel handoffs, open the
   upstream inventory, and require real `lib/htmx/` build and dist proof at
   the Arc01 exit.
+
+- 2026-12-13 v1.2 — The operator authorizes Arc01 in Autonomous Mode with
+  Sol/high coordination and separate Luna/high implementation and independent
+  review. The approved execution is one inventory slice followed by the
+  browser and Lykn feasibility slice, including the already recorded package
+  gate. This is the execution authority for Arc01. Subsequent port arcs and
+  maintenance source changes retain their own authorization.

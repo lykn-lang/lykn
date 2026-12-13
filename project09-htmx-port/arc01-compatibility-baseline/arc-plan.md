@@ -1,7 +1,7 @@
 ---
 project: project09-htmx-port
 status: active
-version: "1.1"
+version: "1.2"
 ---
 
 # Compatibility baseline
@@ -74,3 +74,15 @@ A failure specific to `lib/`, generated exports or consumer resolution gets
 its own identified owner and fix or approved contract decision. Preserve the
 fixture, observed inputs, both package graphs and the fresh consumer recipe
 for independent reproduction.
+
+## v1.2 execution checkpoint
+
+The operator approved the complete arc on 2026-12-13. The coordination setting
+is Sol/high, with independent Luna/high paths for implementation and review.
+The inventory lives in S01 as a single slice. S02 uses read-only release
+source and a dedicated disposable fixture workspace for browser, compiler and
+package research. Its findings go to the existing issue owners as appropriate.
+The exact Lykn source pin under test is release/0.6.x
+`2d0470ea3ecddfe63bad77eeb062815021bf7314`. The assigned inventory author is
+`/root/htmx_inventory_cc`. The separate reviewer and proof contributors are
+recorded with their evidence.
