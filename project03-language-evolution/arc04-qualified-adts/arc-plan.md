@@ -1,8 +1,8 @@
 ---
 project: project03-language-evolution
 arc: arc04-qualified-adts
-status: replanning
-version: "2.6"
+status: active
+version: "2.7"
 related: [arc05-binding-semantics-and-hygienic-emission, arc06-adt-modules-and-library-integration, project07-core-library-research]
 ---
 
@@ -19,6 +19,13 @@ imported-ADT feature. S02's NPAT/ZVAR acceptance is preserved and is not proof
 that this export-wrapper witness passed. This routing opens no implementation.
 
 ## Current v2.0 scope and authority
+
+2026-12-13. The operator resumes Arc04 with [S08 native resolved owner and
+case unit](slice08-native-resolved-owner-case-unit/slice-plan.md) after the
+pushed BS-09 release merge `8a9a4e74`. S08 begins by joining the existing
+native pre-emission semantic preparation and closing the inline-export
+type registration gap. Typed owner and case queries, nested reconstruction
+and qualified activation retain their recorded obligations.
 
 Current2026-11-14: Arc05 S05 native generated-name source/delivery is
 independently validated at82f1b65b; all8NH/BS-05 close with metadata PASS.
@@ -107,7 +114,7 @@ source before opening it, splitting further if needed.
 
 | Candidate | Useful result | Principal original obligations / dependencies |
 | --- | --- | --- |
-| S08 native resolved owner/case unit | Typed owner/case/query facts and scoped native consumers, including semantic check/compile/DTS pairing and nested reconstruction boundaries | LC-02/05; accepted B2-LX/B2-UNIT and settled identity contracts |
+| [S08 native resolved owner/case unit](slice08-native-resolved-owner-case-unit/slice-plan.md) | Typed owner/case/query facts and scoped native consumers, including semantic check/compile/DTS pairing and nested reconstruction boundaries | LC-02/05; accepted B2-LX/B2-UNIT and settled identity contracts |
 | S09 public resolved owner/case unit | Per-occurrence private requests and closed per-call owner/case facts through actual expansion and fragment/finalizer boundaries | LC-02/05; accepted B1/B2-LX, no macro replay or global active unit |
 | S10 typed-boundary prerequisites | Proper builtin-guard parity and nested annotation value/projection/effect handling required by the nominal feature | LC-04/05; known symbol/bigint/promise and nested-selector gaps require explicit dispositions; no new simple-multi default/rest support inferred |
 | S11 coherent local nominal activation | Qualified construction, nominal namespace/values, recursive qualified matching and required ADT guards agree across both compilers; necessary corpus migration lands with it | LC-02/03/04; S08/S09 facts, S10 prerequisites and relevant Arc05 native/public hygiene |
@@ -334,6 +341,9 @@ Project07's original research evidence, final synthesis and library handoffs
 survive this detour, including every YAML and human-review obligation.
 
 ## Version history
+
+- 2026-12-13 v2.7. Resume local ADT work by opening S08 on the pushed
+  binding release with an initial native semantic preparation increment.
 
 - 2026-11-14 v2.6: Carry Arc05 S05's independently validated native generated-
   name source/delivery at82 into the paused prerequisite map, with final root

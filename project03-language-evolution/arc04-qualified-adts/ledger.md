@@ -1,5 +1,10 @@
 # Qualified ADTs arc ledger
 
+2026-12-13. [S08 opens](slice08-native-resolved-owner-case-unit/ledger.md)
+from pushed release `8a9a4e74`. The first assignment targets native
+pre-emission preparation and inline-exported type registration. QA-03 and
+original LC-02/05 remain open pending their complete consumer evidence.
+
 2026-12-13. [Arc05 BS-09 composition](../arc05-binding-semantics-and-hygienic-emission/closing-report.md)
 supplies the completed native/public binding prerequisite for the local ADT
 roadmap. The original QA and LC dispositions and remaining acceptance
