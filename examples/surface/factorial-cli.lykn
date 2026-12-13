@@ -31,7 +31,9 @@
 (func usage
   :args ()
   :returns :void
-  :body (console:error "Usage: lykn run examples/surface/factorial-cli.lykn <integer 0–100>"))
+  :body
+  (console:error
+    "Usage: lykn run examples/surface/factorial-cli.lykn <integer 0–100>"))
 
 (func parse-factorial-argument
   :args (:string raw)
