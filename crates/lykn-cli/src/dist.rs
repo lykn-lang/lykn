@@ -645,7 +645,7 @@ pub fn plugin_source_candidates(
 ) -> Result<Vec<PluginSourceCandidate>, DistError> {
     let packages = workspace_packages(project_root, project)?;
     let mut candidates = Vec::new();
-    for package in packages {
+    for package in &packages {
         let Some((exports, assets)) = validate_plugin(&package.source, &package.config)? else {
             continue;
         };
@@ -656,7 +656,8 @@ pub fn plugin_source_candidates(
                 "package has no lykn.plugin descriptor",
             )
         })?;
-        let outputs = live_js_outputs(&package.source, &package.config, &assets)?;
+        let nested_members = nested_workspace_members(package, &packages)?;
+        let outputs = live_js_outputs(&package.source, &package.config, &assets, &nested_members)?;
         for key in &plugin.entrypoints {
             let target = exports.get(key).ok_or_else(|| {
                 plugin_error(
@@ -677,8 +678,8 @@ pub fn plugin_source_candidates(
             }
         }
         candidates.push(PluginSourceCandidate {
-            package: package.config.name,
-            short_name: package.short_name,
+            package: package.config.name.clone(),
+            short_name: package.short_name.clone(),
             entrypoints: plugin.entrypoints.clone(),
             plugin: plugin.clone(),
         });
