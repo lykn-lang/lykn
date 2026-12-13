@@ -1,0 +1,4 @@
+(console:log (Deno:env:get "LYKN"))
+(console:log (Deno:env:get "ARC06_SECRET"))
+(console:log (Deno:readTextFileSync "cap-a.txt"))
+(console:log (Deno:readTextFileSync "cap-b.txt"))

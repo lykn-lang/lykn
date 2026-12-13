@@ -2,6 +2,11 @@
 
 [Plan](slice-plan.md). Opened 2026-12-12; nine open, zero done/deferred/no-op.
 
+Readiness only: root approved the full30deef29 proposal with five explicit
+refinements in [schema-contract.md](schema-contract.md). Source remains v1;
+S03 is unassigned pending exact independently locally reviewed S02. No criterion
+closes from schema approval or the author-only Deno permission-composition check.
+
 | ID | Criterion | Verify | Significance | Origin | Status | Evidence | Notes |
 |---|---|---|---|---|---|---|---|
 | A06-S03-01 | Exact versioned schema and consumer capability choices are reviewed before coding. | Read amended contract, field/selection/path/resource examples and CLI syntax; no unresolved consequential choice at dispatch. | serious | Static defaults proposal | open | | Proposed v2 is not yet accepted implementation. |

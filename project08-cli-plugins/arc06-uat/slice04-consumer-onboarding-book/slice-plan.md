@@ -7,6 +7,10 @@ Local-predecessor sequencing follows [the exact bounded amendment](../artifacts/
 all final platform/child/independent closure requirements remain held/mandatory.
 Recheck edition coordination and both repo histories at assignment; no merge,
 publication or additional language implementation is authorized by this plan.
+Root's read-only2026-12-12 coordination preflight found Project02 Arc16 closed9/9
+with its existing Arc05 ee850e/native-port/main-f55da addendum. Append the actual
+Arc06 coordination outcome beside that history at S04 completion; do not reopen
+or recompute historical Arc16 acceptance. Refresh its actual files at handoff.
 Artifacts: literal command, documentation/build and reader-review receipts in
 this slice's `artifacts/` when produced; authored chapter content stays in book.
 
@@ -16,6 +20,12 @@ Current compiler-support steering,2026-12-12: the extension lifecycle host is
 the Rust CLI; JS mod.js is a compiler API, not a second CLI extension host.
 Any statement that a canonical provider works with both frontends must follow
 actual A06-S01-10 emission/source/asset/output and same-host invocation evidence.
+
+Root's S04 wording clarification: an optional-extra capability example is
+optional for the provider to declare; every request in the selected declaration
+requires explicit consent. Prefer normal --grant wording, describe permission
+versus declaration acknowledgment accurately, and keep full strict bounds in
+the source guide/reference. This is not an optional-consent mode or a stop gate.
 JS test compilation alone does not establish provider module compatibility.
 Native scaffolder/bootstrap/staging steps retain their actual attribution;
 do not call a package JS-built when only runtime modules were re-emitted.

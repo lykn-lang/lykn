@@ -3,17 +3,21 @@
 Status: planned, unassigned; 2026-12-12. [Arc](../arc-plan.md), [ledger](ledger.md).
 Depends on independently locally accepted S01/S02 under
 [Arc06's bounded sequencing amendment](../artifacts/initial-batch-sequencing.md),
-with canonical platform/child closure still held. This plan proposes a schema decision for review
-before coding; it does not silently extend current strict v1 documents.
+with canonical platform/child closure still held. The schema design is now
+explicitly approved below; current source remains strict v1 until its own
+assigned implementation and verification.
 Artifacts: schema-review examples and actual build/dist/consumer/gate receipts
 in this slice's `artifacts/` when produced; the public contract stays in source.
 
-Current readiness artifact: [schema-proposal.md](schema-proposal.md) records the
-concrete proposed v2 fields/limits, selector/fallback rules, consumer path base,
-exact --grant consent, examples and strict v1/serde compatibility recipe for
-required root review while S02 implementation continues. It is proposed only;
-no S03 assignment/coding or accepted schema follows from the artifact. Refresh
-actual S02 integration seams after independent local acceptance before handoff.
+Root read and approved full [schema-proposal.md](schema-proposal.md) at30deef29,
+with all five binding refinements recorded in the separate
+[approved schema-contract.md](schema-contract.md). Original proposal history is
+preserved. Exact v2 fields/limits/selector/consent/examples and strict v1 presence/
+null handling are settled, including metadata-only limits, no hidden argv/ID,
+no matching-declaration bypass, and explicit declaration-acknowledgment wording
+even if advanced runtime policy already grants access. No further Operator loop
+is required for those resolved choices. S03 remains unassigned; refresh actual
+S02 integration seams after independent local acceptance before handoff.
 
 ## Outcome and bounded metadata proposal
 
@@ -23,7 +27,7 @@ name/summary and explain bounded capability requests; the consumer still owns
 the final alias and grants. Generated plugin projects demonstrate this data and
 are installed by the same public add path as any other provider.
 
-Propose **metadata/descriptor version 2**, accepting version 1 unchanged. Keep
+Approved **metadata/descriptor version 2**, accepting version 1 unchanged. Keep
 the existing entrypoints/assets representation and add an optional `commands`
 list whose entries contain `name`, `entrypoint`, optional `summary`, and optional
 `capabilities`. Names reference existing advertised exports and pass the same
@@ -35,13 +39,13 @@ Capabilities are a small declarative set of request categories/resources,
 mapped to existing validated execution policy, not raw arbitrary Deno flags,
 provider code or shell fragments. Distinguish host-derived declared asset reads
 and host context env from additional requests such as consumer-relative read/
-write paths, named env variables and named network hosts. At handoff finalize
-the exact supported categories, path-base vocabulary and CLI consent syntax;
+write paths, named env variables and named network hosts. Exact supported
+categories, path-base vocabulary and CLI consent syntax are now in the contract;
 unsupported requests fail with an actionable diagnostic instead of being
 ignored or granted broadly. No arbitrary run/FFI/all permissions in this scope.
 
 The installer displays each extra resource and requires its explicit bounded
-grant (a proposed repeated `--grant CATEGORY=RESOURCE` form). No terminal prompt
+grant (the approved repeated `--grant=CATEGORY=RESOURCE` form). No terminal prompt
 is necessary for unattended deterministic use; without required grants the plan
 fails before manifest activation and shows how to proceed. A plain yes/force
 flag must not convert all provider requests into permission. Both local and
@@ -54,11 +58,11 @@ slice rather than inventing a configuration language or lifecycle hook here.
 
 ## Required schema review before assignment
 
-Record exact field types/limits, optional/default behavior, duplicate rejection,
+The approved contract records exact field types/limits, optional/default behavior, duplicate rejection,
 command/export selection, capability resource syntax/path bases and supported
 host policy mapping in an amended source contract. Review examples of a v1
 provider, a v2 single command with only assets/context, and a v2 command requiring
-one explicit extra permission. Decide compatibility and CLI spelling together.
+one explicit extra permission, with compatibility and CLI spelling reviewed together.
 An incompatible alternative first amends this plan and its tests. This bounded
 review is a readiness condition, not permission to start coding and choose later.
 

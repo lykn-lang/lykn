@@ -2,7 +2,7 @@
 arc: arc06-uat
 project: project08-cli-plugins
 status: active
-version: "0.6"
+version: "0.7"
 implementation-source: release/0.6.x
 ---
 
@@ -24,8 +24,14 @@ Actual Linux and canonical closure remain held. The
 S02/S03 only from explicitly independently locally reviewed predecessor
 primitives without unresolved correctness/policy findings; all37 child/nine arc
 rows, latest final-source Linux/full gates and affected independent review stay
-open/mandatory. No current remote authorization, schema choice or human endpoint
-is inferred.
+open/mandatory. No current remote authorization or human endpoint is inferred.
+The separate explicit S03 design approval below is not implied by sequencing.
+
+S03 design readiness: root approved the full30deef29 proposal and exact
+[v2 contract/refinements](slice03-provider-installation-metadata/schema-contract.md).
+Source remains v1; S03 assignment still waits for exact independent local S02
+review. This changes no row/platform/remote/human gate and authorizes no code
+outside the initial batch.
 
 **Current authority 2026-12-12:** Duncan explicitly authorized implementation:
 “AMAZING! Okay, let's do it! (implementation) Same Autonomous Mode :-D”. The
@@ -251,6 +257,9 @@ resolved or explicitly deferred with owners. P08-11 human project acceptance,
 P08-10 project composition and Arc04 adoption remain separate gates.
 
 ## Version history
+
+- v0.7 — 2026-12-12: preserve root-approved S03 schema/examples/consent refinements
+  before any S03 coding; original proposal retained, predecessor/full gates held.
 
 - v0.6 — 2026-12-12: record independent local S01 review at6bf3831 and bounded
   predecessor-local sequencing; retain all child/platform/canonical requirements

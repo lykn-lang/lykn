@@ -1,7 +1,7 @@
 ---
 project: project08-cli-plugins
 status: active
-version: "1.29"
+version: "1.30"
 planned-release: null
 implementation-source: release/0.6.x
 depends-on: []
@@ -52,6 +52,15 @@ now permits S02 and then equivalently locally reviewed S03 work while retaining
 every original platform/criterion. It selects no S03 schema/consent and grants
 no external action. Final book follows actual code contracts; fresh batch/human
 endpoints remain. Earlier prerequisite findings below retain their history.
+
+**S03 contract readiness:** root approved the exact v2 schema/consent design
+after reading30deef29, with five refinements preserved in the
+[accepted contract](arc06-uat/slice03-provider-installation-metadata/schema-contract.md).
+This is design acceptance only; source remains v1 and S03 still requires an
+independently locally reviewed S02 predecessor. New limits apply only to v2
+metadata; --command injects no argv/context ID; --grant is explicit declaration
+acknowledgment with no matching-profile bypass or coverage-inference engine.
+No external/publication authority or row closure follows.
 
 S01 candidate b76773e5 is locally committed but unaccepted: the full native gate
 exposed a file-URL decoding failure on the mandated spaced checkout, reproduced
@@ -574,6 +583,10 @@ implementer has been dispatched and no source files changed. Implementation,
 independent review, composition and human acceptance remain future work.
 
 ## Version history
+
+- **v1.30 — 2026-12-12:** record root-reviewed concrete S03 v2 contract/examples/
+  refinements before coding. Preserve proposal history, source-v1 current state,
+  S02 predecessor gate and all37/nine canonical/platform/human requirements.
 
 - **v1.29 — 2026-12-12:** record S01 independent local6bf3831 PASS and the
   root-authorized conditional sequence while current Linux/canonical closure
