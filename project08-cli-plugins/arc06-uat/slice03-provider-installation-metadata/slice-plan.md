@@ -8,6 +8,13 @@ before coding; it does not silently extend current strict v1 documents.
 Artifacts: schema-review examples and actual build/dist/consumer/gate receipts
 in this slice's `artifacts/` when produced; the public contract stays in source.
 
+Current readiness artifact: [schema-proposal.md](schema-proposal.md) records the
+concrete proposed v2 fields/limits, selector/fallback rules, consumer path base,
+exact --grant consent, examples and strict v1/serde compatibility recipe for
+required root review while S02 implementation continues. It is proposed only;
+no S03 assignment/coding or accepted schema follows from the artifact. Refresh
+actual S02 integration seams after independent local acceptance before handoff.
+
 ## Outcome and bounded metadata proposal
 
 An author can publish static installation intent beside the current package
