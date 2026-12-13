@@ -1,0 +1,61 @@
+;; Adapted from LFE examples/simple-erl-exercises.lfe at
+;; https://github.com/lfe/lfe, commit 0aa820e93bb592a821fe0a50b1db7e8926e56b30.
+;; Copyright (c) 2008-2020 Sean Chalmers
+;; Licensed under the Apache License, Version 2.0 (the "License");
+;; you may not use this file except in compliance with the License.
+;; You may obtain a copy of the License at:
+;;     http://www.apache.org/licenses/LICENSE-2.0
+;; Unless required by applicable law or agreed to in writing, software
+;; distributed under the License is distributed on an "AS IS" BASIS,
+;; WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+;; See the License for the specific language governing permissions and
+;; limitations under the License.
+;; This Lykn adaptation reduces explicit inputs and formats the date locally.
+;; Run from the repository root: lykn run examples/surface/collection-folds.lykn
+
+(func min-max-nonempty
+  :args (:array values)
+  :returns :array
+  :body
+  (bind first-value (get values 0))
+  ;; Including the seed again is idempotent for min and max.
+  (bind bounds
+    (values:reduce
+      (fn (:object current :number value)
+        (obj
+          :min (Math:min current:min value)
+          :max (Math:max current:max value)))
+      (obj :min first-value :max first-value)))
+  #a(bounds:min bounds:max))
+
+(func min-max
+  :args (:array values)
+  :returns :any
+  :body
+  (if (= values:length 0)
+    null
+    (min-max-nonempty values)))
+
+(func pad-two
+  :args (:number value)
+  :returns :string
+  :body
+  (bind digits (String value))
+  (digits:padStart 2 "0"))
+
+(func swedish-date
+  :args (:number year :number month :number day)
+  :returns :string
+  :body
+  (template
+    (pad-two (% year 100))
+    (pad-two month)
+    (pad-two day)))
+
+(console:log
+  (JSON:stringify
+    (obj
+      :range (min-max #a(5 -2 9 2))
+      :single (min-max #a(7))
+      :empty (min-max #a())
+      :date (swedish-date 2024 2 7))))

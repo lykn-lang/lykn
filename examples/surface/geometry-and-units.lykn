@@ -1,0 +1,61 @@
+;; Adapted from LFE examples/simple-erl-exercises.lfe at
+;; https://github.com/lfe/lfe, commit 0aa820e93bb592a821fe0a50b1db7e8926e56b30.
+;; Copyright (c) 2008-2020 Sean Chalmers
+;; Licensed under the Apache License, Version 2.0 (the "License");
+;; you may not use this file except in compliance with the License.
+;; You may obtain a copy of the License at:
+;;     http://www.apache.org/licenses/LICENSE-2.0
+;; Unless required by applicable law or agreed to in writing, software
+;; distributed under the License is distributed on an "AS IS" BASIS,
+;; WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+;; See the License for the specific language governing permissions and
+;; limitations under the License.
+;; This Lykn adaptation uses tagged values and corrects circle circumference.
+;; Run from the repository root: lykn run examples/surface/geometry-and-units.lykn
+
+(type _Temperature
+  (Celsius :number degrees)
+  (Fahrenheit :number degrees))
+
+(type _Shape
+  (Square :number side)
+  (Circle :number radius)
+  (Triangle :number a :number b :number c))
+
+(func convert-temperature
+  :args (:any temperature)
+  :returns :any
+  :body
+  (match temperature
+    ((Celsius c) (Fahrenheit (+ 32 (/ (* c 9) 5))))
+    ((Fahrenheit f) (Celsius (/ (* (- f 32) 5) 9)))))
+
+(func temperature-degrees
+  :args (:any temperature)
+  :returns :number
+  :body
+  (match temperature
+    ((Celsius value) value)
+    ((Fahrenheit value) value)))
+
+(func perimeter
+  :args (:any shape)
+  :returns :number
+  :body
+  (match shape
+    ((Square side) (* 4 side))
+    ;; Corrected from the source's square-of-pi-times-radius expression.
+    ((Circle radius) (* 2 Math:PI radius))
+    ((Triangle a b c) (+ a b c))))
+
+(bind fahrenheit (convert-temperature (Celsius 0)))
+(bind celsius (convert-temperature (Fahrenheit 32)))
+
+(console:log
+  (JSON:stringify
+    (obj
+      :fahrenheit (temperature-degrees fahrenheit)
+      :celsius (temperature-degrees celsius)
+      :square (perimeter (Square 3))
+      :circle (perimeter (Circle 1))
+      :triangle (perimeter (Triangle 3 4 5)))))
