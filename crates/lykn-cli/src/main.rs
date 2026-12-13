@@ -319,9 +319,15 @@ enum PluginCommands {
         /// Exact public export key when the package advertises multiple entries
         #[arg(long)]
         entrypoint: Option<String>,
-        /// Command name to register (defaults to the package basename)
+        /// Provider-advertised installation command to select
+        #[arg(long)]
+        command: Option<String>,
+        /// Command name to register (defaults to the selected declaration or package basename)
         #[arg(long = "as")]
         name: Option<String>,
+        /// Explicitly acknowledge one exact requested capability (repeatable)
+        #[arg(long = "grant", require_equals = true, num_args = 1, action = clap::ArgAction::Append)]
+        grants: Vec<String>,
         /// Show the planned manifest change without writing
         #[arg(long)]
         dry_run: bool,
@@ -461,9 +467,11 @@ fn dispatch(
                     source,
                     package,
                     entrypoint,
+                    command,
                     name,
                     dry_run,
                     runtime_args,
+                    grants,
                     dependency,
                     offline,
                 },
@@ -475,9 +483,11 @@ fn dispatch(
                 source: &source,
                 package_selector: package.as_deref(),
                 entrypoint_selector: entrypoint.as_deref(),
+                command_selector: command.as_deref(),
                 name_selector: name.as_deref(),
                 dry_run,
                 explicit_runtime_args: &runtime_args,
+                grants: &grants,
                 dependency_selector: dependency.as_deref(),
                 offline,
             },

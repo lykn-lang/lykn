@@ -464,6 +464,62 @@ fn create_is_cold_source_only_and_runs_the_generated_project() {
 }
 
 #[test]
+fn generated_command_hint_respects_128_byte_renderer_boundary() {
+    let fixture = Fixture::new();
+    for length in [128, 129] {
+        let name = "a".repeat(length);
+        let parent = fixture.root.join(format!("parent-{length}"));
+        fs::create_dir(&parent).unwrap();
+        let output = fixture.run(
+            &fixture.work,
+            &[
+                "plugin",
+                "create",
+                &name,
+                "--path",
+                parent.to_str().unwrap(),
+            ],
+        );
+        assert_success(&output);
+        let metadata: serde_json::Value = serde_json::from_slice(
+            &fs::read(
+                parent
+                    .join(&name)
+                    .join("packages")
+                    .join(&name)
+                    .join("deno.json"),
+            )
+            .unwrap(),
+        )
+        .unwrap();
+        assert_eq!(metadata["lykn"]["plugin"]["version"], 2);
+        if length == 128 {
+            assert_eq!(
+                metadata["lykn"]["plugin"]["commands"]
+                    .as_array()
+                    .unwrap()
+                    .len(),
+                1
+            );
+            assert_eq!(metadata["lykn"]["plugin"]["commands"][0]["name"], name);
+            assert_eq!(
+                metadata["lykn"]["plugin"]["commands"][0]["entrypoint"],
+                "./cli"
+            );
+            assert_eq!(
+                metadata["lykn"]["plugin"]["commands"][0]["summary"],
+                "Greet a person"
+            );
+        } else {
+            assert_eq!(
+                metadata["lykn"]["plugin"]["commands"],
+                serde_json::json!([])
+            );
+        }
+    }
+}
+
+#[test]
 fn public_js_compiler_emission_is_invoked_by_the_same_rust_plugin_host() {
     let fixture = Fixture::new();
     let starter_parent = fixture.root.join("starter");

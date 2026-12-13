@@ -366,8 +366,13 @@ lykn greeter test-command Ada
 `lykn plugin add SOURCE` resolves `SOURCE` from the original caller directory,
 then discovers the consumer root normally. `--package PACKAGE` and
 `--entrypoint EXPORT` select exact metadata when the provider has multiple
-eligible packages or exports. `--as COMMAND` chooses the registered command;
-otherwise the package basename is used. Ambiguity lists available choices.
+eligible packages or exports. `--command NAME` selects one provider-declared
+v2 command profile; when only one declaration applies it is selected
+automatically. An entrypoint with no matching declaration remains available
+as a bare-export fallback. `--as COMMAND` changes the installed command name;
+it does not change a selected declaration's static summary or permissions.
+Without a declaration, the package basename supplies the command name and
+`Run NAME plugin` summary fallback. Ambiguity lists available choices.
 `--dry-run` reports the selected provider, package, export, command, grants and
 before/after command catalogue without changing the manifest or Deno cache.
 
@@ -388,6 +393,14 @@ that policy with a bounded `--allow-read=PATH`, `--allow-write=PATH`,
 run, FFI, import and all-permission grants are rejected. An asset path containing
 a comma cannot be encoded as a narrow Deno read scope and is refused unchanged;
 Lykn never broadens it to a directory.
+
+A v2 provider may declare extra read, write, environment or network scopes on
+each command. `plugin add` shows these separately from automatic asset and
+context grants. A declaration requires an exact repeatable
+`--grant=CATEGORY=RESOURCE` for each requested scope; broad `--runtime-arg`
+permissions do not acknowledge a declaration. Missing or mismatched consent
+refuses before changing the consumer manifest or package cache. Paths are
+consumer-relative, and a single leading `./` is normalized for matching.
 
 The consumer manifest editor preserves object order and exact signed/unsigned
 64-bit integers. It refuses add or dry-run unchanged when any JSON number in the
@@ -414,10 +427,12 @@ add reuses the sole key whose string value exactly equals the pin; multiple
 matches require an explicit key. With no match, it selects the canonical
 package identity and refuses if that key already has another value. It never
 retargets an existing application import. `--package` remains local-source
-only. `--entrypoint` selects a descriptor-advertised CLI export; a sole export
-is inferred, while multiple exports list sorted choices. `--as` chooses both
-the command name and its summary fallback; otherwise the package basename is
-used.
+only. `--entrypoint` selects a descriptor-advertised CLI export. `--command`
+selects a v2 provider declaration, with one applicable declaration selected
+automatically; an export with no declaration remains a bare-export fallback.
+`--as` changes the installed command name without replacing a declaration's
+static summary. Without a declaration, the package basename supplies the name
+and `Run NAME plugin` summary fallback.
 
 Registry add accepts only `jsr:@scope/package@X.Y.Z`, not ranges, npm pins or
 latest tags. It verifies version metadata and the descriptor against the
@@ -435,6 +450,14 @@ permissions. `--dry-run` reads bounded metadata and descriptor bytes and reports
 the plan, but writes no persistent consumer cache, lock or manifest and does not
 preflight the unexecuted dependency graph.
 
+Version-2 declarations may request extra read, write, environment or network
+scopes for one command. The installer lists them apart from automatic context
+and asset grants. Each request needs an exact repeatable
+`--grant=CATEGORY=RESOURCE`; an explicit `--runtime-arg` does not satisfy this
+consent. Missing consent refuses before prepared cache, tool lock or manifest
+changes. Paths are consumer-relative, and one leading `./` is normalized for
+matching.
+
 Use `--offline` only when the selected import alias already has a matching
 committed package pin and entrypoint, an admitted graph state (a null graph is
 valid for a dependency-free package), a verified local generation, and the
@@ -450,10 +473,11 @@ active remains active. Ordinary `lykn add` remains a library import; package
 add is the command-install path. The manually authored package registration
 below remains available for advanced consumers.
 
-The catalogue version and provider source metadata stay at v1. The provider
-registration grammar gains the optional `buildPolicy` field. An
-older/pre-onboarding host rejects that field for the generated entry instead of auto-building it; its
-existing entry isolation keeps unrelated valid commands available. Manual
+The consumer catalogue remains v1. Provider source metadata accepts v1 and v2;
+v1 remains strict and unchanged. The provider registration grammar gains the
+optional `buildPolicy` field. An older/pre-onboarding host rejects that field
+for the generated entry instead of auto-building it; its existing entry
+isolation keeps unrelated valid commands available. Manual
 registrations which omit the field retain the historical build-on-invocation
 behavior described below.
 
@@ -520,8 +544,9 @@ its generated command follows the build-first workflow above.
 scoped `--allow-read`, deny flags, `--allow-all`, `--no-prompt`,
 `--cached-only` and `--frozen`. It is consumer-owned and relative permission
 paths use the consumer root. Config, lock, import-map, permission-set, watch,
-inspector and script-selection flags are rejected. Provider metadata never
-grants permissions. The provider's project config, lock (default
+inspector and script-selection flags are rejected. Version-2 provider
+capabilities are requests only; each needs explicit consumer consent with
+`--grant`. The provider's project config, lock (default
 `deno.lock`, explicit path, or `false`) and `project.local.json` imports remain
 provider-owned. A nonempty overlay produces an import map under the provider's
 ignored `target/lykn/plugins/`; it does not rewrite either project's config or
@@ -564,6 +589,37 @@ descriptor and validate its JSR payload locally.
 }
 ```
 
+Version 2 keeps those required identity, entrypoint and asset fields and may
+add a static command profile:
+
+```json
+{
+  "lykn": {
+    "plugin": {
+      "version": 2,
+      "entrypoints": ["./cli"],
+      "assets": ["templates/greeting.txt"],
+      "commands": [{
+        "name": "greeter",
+        "entrypoint": "./cli",
+        "summary": "Greet a person",
+        "capabilities": [
+          {"kind": "env", "name": "GREETING_STYLE"},
+          {"kind": "read", "base": "consumer", "path": "config/greeting.json"}
+        ]
+      }]
+    }
+  }
+}
+```
+
+`commands` may be omitted or empty. Every listed command must name an
+advertised executable export. Command names are unique; summaries are optional
+and remain fixed when a consumer renames the installed command. Each capability
+uses only `read`, `write`, `env` or `net`; read/write paths are consumer-relative
+and support one leading `./`. A command can run only after the consumer
+acknowledges every listed capability with its exact `--grant` token.
+
 Workspace runtime imports belong in the root `project.json`, where Lykn resolves
 them for source runs and derives the staged JSR import map. For example, the
 provider workspace declares its pinned path helper there:
@@ -592,8 +648,8 @@ lykn publish --jsr --dry-run
 
 The runtime grant is explicit and scoped to the built asset directory. The
 dry-run validates the local staged payload; it does not create or publish a
-registry package. Package-backed command installation and invocation are not
-provided by this workflow. See the complete
+registry package. The package installation workflow is described in
+[Add a published package command](#add-a-published-package-command). See the complete
 [publishable provider example](../../examples/plugins/package-provider/README.md)
 for its separate pure library export, executable CLI export and module-relative
 asset read.

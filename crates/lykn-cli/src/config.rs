@@ -6,6 +6,7 @@
 
 use indexmap::IndexMap;
 use serde::{Deserialize, Serialize};
+use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
 
 // ---------------------------------------------------------------------------
@@ -72,7 +73,7 @@ pub struct LyknMetadata {
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 pub struct PluginMetadata {
-    /// Descriptor schema version. S01 supports version 1 only.
+    /// Installation-metadata schema version.
     pub version: u8,
 
     /// Public package export keys selected as executable entrypoints.
@@ -81,6 +82,278 @@ pub struct PluginMetadata {
     /// Explicit regular files copied into build and distribution payloads.
     #[serde(default)]
     pub assets: Vec<String>,
+
+    /// Optional v2 installation suggestions. Presence with null is invalid.
+    #[serde(
+        default,
+        deserialize_with = "deserialize_present_non_null",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub commands: Option<Vec<PluginCommandMetadata>>,
+}
+
+/// One static command suggestion in v2 provider metadata.
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct PluginCommandMetadata {
+    pub name: String,
+    pub entrypoint: String,
+    #[serde(
+        default,
+        deserialize_with = "deserialize_present_non_null",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub summary: Option<String>,
+    #[serde(default)]
+    pub capabilities: Vec<PluginCapability>,
+}
+
+/// A bounded, typed request for one additional consumer permission.
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize)]
+#[serde(tag = "kind", rename_all = "lowercase", deny_unknown_fields)]
+pub enum PluginCapability {
+    Read { base: CapabilityBase, path: String },
+    Write { base: CapabilityBase, path: String },
+    Env { name: String },
+    Net { host: String },
+}
+
+/// The only supported metadata path base.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize, Serialize)]
+#[serde(rename_all = "lowercase")]
+pub enum CapabilityBase {
+    Consumer,
+}
+
+fn deserialize_present_non_null<'de, D, T>(deserializer: D) -> Result<Option<T>, D::Error>
+where
+    D: serde::Deserializer<'de>,
+    T: Deserialize<'de>,
+{
+    T::deserialize(deserializer).map(Some)
+}
+
+/// Apply the common version and declaration invariants to source or descriptor
+/// metadata. The caller supplies the actual executable export keys for its
+/// artifact representation.
+pub fn validate_plugin_declarations(
+    version: u8,
+    commands: Option<&[PluginCommandMetadata]>,
+    advertised_entrypoints: &BTreeSet<String>,
+) -> Result<(), String> {
+    match version {
+        1 if commands.is_some() => {
+            return Err("version 1 plugin metadata must omit commands".to_owned());
+        }
+        1 => return Ok(()),
+        2 => {}
+        other => return Err(format!("unsupported plugin descriptor version {other}")),
+    }
+    let Some(commands) = commands else {
+        return Ok(());
+    };
+    if commands.len() > 32 {
+        return Err("plugin commands may contain at most 32 declarations".to_owned());
+    }
+    let mut names = BTreeSet::new();
+    for command in commands {
+        if command.name.len() > 128 || !valid_plugin_command_name(&command.name) {
+            return Err(format!(
+                "plugin command name {:?} must match [a-z][a-z0-9-]* and be at most 128 bytes",
+                command.name
+            ));
+        }
+        if !names.insert(&command.name) {
+            return Err(format!("duplicate plugin command name {:?}", command.name));
+        }
+        if !crate::dist::clean_export_key(&command.entrypoint)
+            || !advertised_entrypoints.contains(&command.entrypoint)
+        {
+            return Err(format!(
+                "plugin command {:?} entrypoint {:?} is not an advertised executable export",
+                command.name, command.entrypoint
+            ));
+        }
+        if let Some(summary) = &command.summary
+            && (summary.is_empty()
+                || summary.chars().count() > 160
+                || summary.trim().is_empty()
+                || summary.chars().any(is_metadata_control))
+        {
+            return Err(format!(
+                "plugin command {:?} summary must contain 1–160 safe nonblank Unicode scalar values",
+                command.name
+            ));
+        }
+        if command.capabilities.len() > 32 {
+            return Err(format!(
+                "plugin command {:?} may request at most 32 capabilities",
+                command.name
+            ));
+        }
+        let mut requests = BTreeSet::new();
+        for capability in &command.capabilities {
+            let key = capability.normalized_key()?;
+            if !requests.insert(key.clone()) {
+                return Err(format!(
+                    "plugin command {:?} repeats normalized capability {key:?}",
+                    command.name
+                ));
+            }
+        }
+    }
+    Ok(())
+}
+
+/// Current command spelling shared with the host, before any v2-only length
+/// constraint is applied.
+pub fn valid_plugin_command_name(value: &str) -> bool {
+    let mut chars = value.chars();
+    chars.next().is_some_and(|c| c.is_ascii_lowercase())
+        && chars.all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '-')
+}
+
+impl PluginCapability {
+    /// Return the exact category/resource token after the contract's path-only
+    /// normalization. Other resource spellings are preserved byte-for-byte.
+    pub fn normalized_key(&self) -> Result<(String, String), String> {
+        match self {
+            Self::Read { base, path } => {
+                Ok(("read".to_owned(), normalized_capability_path(*base, path)?))
+            }
+            Self::Write { base, path } => {
+                Ok(("write".to_owned(), normalized_capability_path(*base, path)?))
+            }
+            Self::Env { name } => {
+                validate_capability_env(name)?;
+                Ok(("env".to_owned(), name.clone()))
+            }
+            Self::Net { host } => {
+                validate_capability_host(host)?;
+                Ok(("net".to_owned(), host.clone()))
+            }
+        }
+    }
+
+    pub fn runtime_argument(&self) -> Result<String, String> {
+        let (category, resource) = self.normalized_key()?;
+        let flag = match category.as_str() {
+            "read" => "--allow-read",
+            "write" => "--allow-write",
+            "env" => "--allow-env",
+            "net" => "--allow-net",
+            _ => unreachable!(),
+        };
+        Ok(format!("{flag}={resource}"))
+    }
+}
+
+/// Normalize and validate one CLI consent token using the same resource
+/// grammar as a metadata declaration.
+pub fn normalize_plugin_grant(category: &str, resource: &str) -> Result<(String, String), String> {
+    match category {
+        "read" => Ok((
+            category.to_owned(),
+            normalized_capability_path(CapabilityBase::Consumer, resource)?,
+        )),
+        "write" => Ok((
+            category.to_owned(),
+            normalized_capability_path(CapabilityBase::Consumer, resource)?,
+        )),
+        "env" => {
+            validate_capability_env(resource)?;
+            Ok((category.to_owned(), resource.to_owned()))
+        }
+        "net" => {
+            validate_capability_host(resource)?;
+            Ok((category.to_owned(), resource.to_owned()))
+        }
+        _ => Err(format!("unsupported grant category {category:?}")),
+    }
+}
+
+fn normalized_capability_path(base: CapabilityBase, value: &str) -> Result<String, String> {
+    if value.len() > 4096 || value.is_empty() || value.chars().any(is_metadata_control) {
+        return Err("capability path must contain 1–4096 safe UTF-8 bytes".to_owned());
+    }
+    match base {
+        CapabilityBase::Consumer => {}
+    }
+    if value.contains('\\') || value.contains(',') || value.contains('*') || value.contains('?') {
+        return Err(format!(
+            "capability path {value:?} contains an unsupported character"
+        ));
+    }
+    if value.starts_with('/')
+        || value.as_bytes().get(1) == Some(&b':')
+        || Path::new(value).is_absolute()
+    {
+        return Err(format!(
+            "capability path {value:?} must be consumer-relative"
+        ));
+    }
+    let normalized = value.strip_prefix("./").unwrap_or(value);
+    if normalized == "." {
+        return Ok(".".to_owned());
+    }
+    if normalized.is_empty()
+        || normalized
+            .split('/')
+            .any(|part| part.is_empty() || matches!(part, "." | ".."))
+    {
+        return Err(format!("capability path {value:?} is not normalized"));
+    }
+    Ok(normalized.to_owned())
+}
+
+fn validate_capability_env(name: &str) -> Result<(), String> {
+    if name.len() > 128
+        || name.is_empty()
+        || !name.is_ascii()
+        || name.chars().any(is_metadata_control)
+        || !name.chars().enumerate().all(|(index, character)| {
+            if index == 0 {
+                character.is_ascii_alphabetic() || character == '_'
+            } else {
+                character.is_ascii_alphanumeric() || character == '_'
+            }
+        })
+    {
+        return Err(format!("capability environment name {name:?} is invalid"));
+    }
+    if matches!(name, "LYKN" | "LYKN_PLUGIN_CONTEXT") {
+        return Err(format!(
+            "capability environment name {name:?} is supplied automatically"
+        ));
+    }
+    Ok(())
+}
+
+fn validate_capability_host(value: &str) -> Result<(), String> {
+    if value.is_empty() || value.len() > 259 || !value.is_ascii() {
+        return Err(format!("capability network host {value:?} is invalid"));
+    }
+    let (host, port) = match value.rsplit_once(':') {
+        Some((host, port)) if !host.contains(':') => (host, Some(port)),
+        _ => (value, None),
+    };
+    if host.is_empty()
+        || !host
+            .bytes()
+            .all(|byte| byte.is_ascii_alphanumeric() || matches!(byte, b'.' | b'-'))
+        || port.is_some_and(|port| port.parse::<u16>().is_err())
+    {
+        return Err(format!("capability network host {value:?} is invalid"));
+    }
+    Ok(())
+}
+
+fn is_metadata_control(character: char) -> bool {
+    character.is_control()
+        || matches!(
+            character as u32,
+            0x061c | 0x200e | 0x200f | 0x2028 | 0x2029 | 0x202a..=0x202e | 0x2066..=0x2069
+        )
 }
 
 // ---------------------------------------------------------------------------
@@ -603,6 +876,289 @@ mod tests {
         assert_eq!(plugin.version, 1);
         assert_eq!(plugin.entrypoints, ["./cli"]);
         assert_eq!(plugin.assets, ["templates/greeting.txt"]);
+        assert_eq!(plugin.commands, None);
+    }
+
+    #[test]
+    fn plugin_metadata_versions_and_optional_presence_are_strict() {
+        let exports = BTreeSet::from(["./cli".to_owned()]);
+        let v1: PluginMetadata =
+            serde_json::from_str(r#"{"version":1,"entrypoints":["./cli"],"assets":[]}"#).unwrap();
+        assert!(validate_plugin_declarations(v1.version, v1.commands.as_deref(), &exports).is_ok());
+        assert!(
+            serde_json::from_str::<PluginMetadata>(
+                r#"{"version":1,"entrypoints":["./cli"],"commands":null}"#
+            )
+            .is_err()
+        );
+        let v1_empty: PluginMetadata =
+            serde_json::from_str(r#"{"version":1,"entrypoints":["./cli"],"commands":[]}"#).unwrap();
+        assert!(
+            validate_plugin_declarations(v1_empty.version, v1_empty.commands.as_deref(), &exports)
+                .unwrap_err()
+                .contains("version 1")
+        );
+
+        let v2: PluginMetadata =
+            serde_json::from_str(r#"{"version":2,"entrypoints":["./cli"],"assets":[]}"#).unwrap();
+        assert_eq!(v2.commands, None);
+        assert!(validate_plugin_declarations(v2.version, v2.commands.as_deref(), &exports).is_ok());
+        let v2_empty: PluginMetadata =
+            serde_json::from_str(r#"{"version":2,"entrypoints":["./cli"],"commands":[]}"#).unwrap();
+        assert_eq!(v2_empty.commands.as_deref(), Some([].as_slice()));
+        assert!(
+            validate_plugin_declarations(v2_empty.version, v2_empty.commands.as_deref(), &exports)
+                .is_ok()
+        );
+        assert!(
+            serde_json::from_str::<PluginMetadata>(
+                r#"{"version":2,"entrypoints":["./cli"],"commands":null}"#
+            )
+            .is_err()
+        );
+        assert!(
+            serde_json::from_str::<PluginCommandMetadata>(
+                r#"{"name":"greeter","entrypoint":"./cli","summary":null}"#
+            )
+            .is_err()
+        );
+        assert!(
+            serde_json::from_str::<PluginCommandMetadata>(
+                r#"{"name":"greeter","entrypoint":"./cli","capabilities":null}"#
+            )
+            .is_err()
+        );
+    }
+
+    #[test]
+    fn plugin_metadata_scalar_and_list_limits_reject_direct_values_too() {
+        let exports = BTreeSet::from(["./cli".to_owned()]);
+        for input in [
+            r#"{"version":2,"version":2,"entrypoints":["./cli"]}"#,
+            r#"{"version":2,"entrypoints":["./cli"],"commands":[{"name":"one","name":"two","entrypoint":"./cli"}]}"#,
+            r#"{"version":2,"entrypoints":["./cli"],"commands":[{"name":"tool","entrypoint":"./cli","summary":null}]}"#,
+            r#"{"version":2,"entrypoints":["./cli"],"commands":[{"name":"tool","entrypoint":"./cli","capabilities":[{"kind":"execute","path":"x"}]}]}"#,
+            r#"{"version":2,"entrypoints":["./cli"],"commands":[{"name":"tool","entrypoint":"./cli","capabilities":[{"kind":"read","base":"provider","path":"x"}]}]}"#,
+        ] {
+            assert!(
+                serde_json::from_str::<PluginMetadata>(input).is_err(),
+                "accepted {input}"
+            );
+        }
+
+        let commands = (0..32)
+            .map(|index| PluginCommandMetadata {
+                name: format!("tool-{index:02}"),
+                entrypoint: "./cli".to_owned(),
+                summary: Some("é".repeat(160)),
+                capabilities: (0..32)
+                    .map(|capability| PluginCapability::Env {
+                        name: format!("CAP_{capability:02}"),
+                    })
+                    .collect(),
+            })
+            .collect::<Vec<_>>();
+        assert!(validate_plugin_declarations(2, Some(&commands), &exports).is_ok());
+
+        let mut too_many_commands = commands.clone();
+        too_many_commands.push(PluginCommandMetadata {
+            name: "last-tool".to_owned(),
+            entrypoint: "./cli".to_owned(),
+            summary: None,
+            capabilities: Vec::new(),
+        });
+        assert!(
+            validate_plugin_declarations(2, Some(&too_many_commands), &exports)
+                .unwrap_err()
+                .contains("at most 32 declarations")
+        );
+
+        let mut too_many_capabilities = commands[0].clone();
+        too_many_capabilities
+            .capabilities
+            .push(PluginCapability::Env {
+                name: "CAP_32".to_owned(),
+            });
+        assert!(
+            validate_plugin_declarations(2, Some(&[too_many_capabilities]), &exports)
+                .unwrap_err()
+                .contains("at most 32 capabilities")
+        );
+
+        let overlong_name = PluginCommandMetadata {
+            name: format!("a{}", "b".repeat(128)),
+            entrypoint: "./cli".to_owned(),
+            summary: None,
+            capabilities: Vec::new(),
+        };
+        assert!(validate_plugin_declarations(2, Some(&[overlong_name]), &exports).is_err());
+        let overlong_summary = PluginCommandMetadata {
+            name: "tool".to_owned(),
+            entrypoint: "./cli".to_owned(),
+            summary: Some("é".repeat(161)),
+            capabilities: Vec::new(),
+        };
+        assert!(validate_plugin_declarations(2, Some(&[overlong_summary]), &exports).is_err());
+
+        let empty_capabilities: PluginMetadata = serde_json::from_str(
+            r#"{"version":2,"entrypoints":["./cli"],"commands":[{"name":"tool","entrypoint":"./cli","capabilities":[]}] }"#,
+        )
+        .unwrap();
+        assert!(
+            validate_plugin_declarations(2, empty_capabilities.commands.as_deref(), &exports)
+                .is_ok()
+        );
+        let empty_summary: PluginMetadata = serde_json::from_str(
+            r#"{"version":2,"entrypoints":["./cli"],"commands":[{"name":"tool","entrypoint":"./cli","summary":""}]}"#,
+        )
+        .unwrap();
+        assert!(
+            validate_plugin_declarations(2, empty_summary.commands.as_deref(), &exports)
+                .unwrap_err()
+                .contains("summary")
+        );
+        assert!(
+            validate_plugin_declarations(
+                2,
+                Some(&[PluginCommandMetadata {
+                    name: "tool".to_owned(),
+                    entrypoint: "./missing".to_owned(),
+                    summary: None,
+                    capabilities: Vec::new(),
+                }]),
+                &exports
+            )
+            .is_err()
+        );
+    }
+
+    #[test]
+    fn plugin_metadata_rejects_duplicate_unknown_invalid_and_unselected_declarations() {
+        let exports = BTreeSet::from(["./cli".to_owned()]);
+        for input in [
+            r#"{"version":2,"entrypoints":["./cli"],"future":true}"#,
+            r#"{"version":9,"entrypoints":["./cli"]}"#,
+            r#"{"version":2,"entrypoints":["./cli"],"commands":[{"name":"greeter","entrypoint":"./cli","unknown":true}]}"#,
+            r#"{"version":2,"entrypoints":["./cli"],"commands":[{"name":"greeter","entrypoint":"./cli","capabilities":[{"kind":"read","base":"consumer","path":"x","extra":1}]}]}"#,
+        ] {
+            if let Ok(plugin) = serde_json::from_str::<PluginMetadata>(input) {
+                assert!(
+                    validate_plugin_declarations(
+                        plugin.version,
+                        plugin.commands.as_deref(),
+                        &exports
+                    )
+                    .is_err()
+                );
+            } else {
+                assert!(serde_json::from_str::<PluginMetadata>(input).is_err());
+            }
+        }
+        let duplicate_names: PluginMetadata = serde_json::from_str(
+            r#"{"version":2,"entrypoints":["./cli"],"commands":[{"name":"greeter","entrypoint":"./cli"},{"name":"greeter","entrypoint":"./cli"}]}"#,
+        )
+        .unwrap();
+        assert!(
+            validate_plugin_declarations(
+                duplicate_names.version,
+                duplicate_names.commands.as_deref(),
+                &exports
+            )
+            .unwrap_err()
+            .contains("duplicate plugin command name")
+        );
+
+        let duplicate_requests: PluginMetadata = serde_json::from_str(
+            r#"{"version":2,"entrypoints":["./cli"],"commands":[{"name":"greeter","entrypoint":"./cli","capabilities":[{"kind":"read","base":"consumer","path":"./config/greeting.txt"},{"kind":"read","base":"consumer","path":"config/greeting.txt"}]}]}"#,
+        )
+        .unwrap();
+        assert!(
+            validate_plugin_declarations(
+                duplicate_requests.version,
+                duplicate_requests.commands.as_deref(),
+                &exports
+            )
+            .unwrap_err()
+            .contains("repeats normalized capability")
+        );
+
+        let unselected_bad: PluginMetadata = serde_json::from_str(
+            r#"{"version":2,"entrypoints":["./cli"],"commands":[{"name":"greeter","entrypoint":"./cli"},{"name":"bad","entrypoint":"./missing"}]}"#,
+        )
+        .unwrap();
+        assert!(
+            validate_plugin_declarations(
+                unselected_bad.version,
+                unselected_bad.commands.as_deref(),
+                &exports
+            )
+            .unwrap_err()
+            .contains("not an advertised executable export")
+        );
+    }
+
+    #[test]
+    fn plugin_capability_grammar_normalizes_only_one_dot_prefix_and_bounds_resources() {
+        assert_eq!(
+            PluginCapability::Read {
+                base: CapabilityBase::Consumer,
+                path: "./config/greeting.txt".to_owned(),
+            }
+            .normalized_key()
+            .unwrap(),
+            ("read".to_owned(), "config/greeting.txt".to_owned())
+        );
+        assert_eq!(
+            PluginCapability::Write {
+                base: CapabilityBase::Consumer,
+                path: ".".to_owned(),
+            }
+            .runtime_argument()
+            .unwrap(),
+            "--allow-write=."
+        );
+        for path in [
+            "",
+            "../secret",
+            "././x",
+            "/tmp/x",
+            "C:/x",
+            "x\\y",
+            "x,,y",
+            "x/*",
+        ] {
+            assert!(
+                normalized_capability_path(CapabilityBase::Consumer, path).is_err(),
+                "{path:?}"
+            );
+        }
+        for name in ["", "bad-name", "LYKN", "LYKN_PLUGIN_CONTEXT", "bad name"] {
+            assert!(validate_capability_env(name).is_err(), "{name:?}");
+        }
+        assert!(validate_capability_env("GREETING_STYLE").is_ok());
+        assert!(validate_capability_host("127.0.0.1:8123").is_ok());
+        for host in [
+            "",
+            "*.example.org",
+            "example.org:65536",
+            "example.org:port",
+            "::1",
+        ] {
+            assert!(validate_capability_host(host).is_err(), "{host:?}");
+        }
+        assert!(
+            validate_plugin_declarations(
+                2,
+                Some(&[PluginCommandMetadata {
+                    name: "greeter".to_owned(),
+                    entrypoint: "./cli".to_owned(),
+                    summary: Some("bad\u{202e}summary".to_owned()),
+                    capabilities: Vec::new(),
+                }]),
+                &BTreeSet::from(["./cli".to_owned()])
+            )
+            .is_err()
+        );
     }
 
     #[test]
@@ -721,6 +1277,7 @@ mod tests {
                 version: 1,
                 entrypoints: vec!["./cli".to_string()],
                 assets: Vec::new(),
+                commands: None,
             }),
         };
         let json: serde_json::Value = serde_json::to_value(&meta).unwrap();
