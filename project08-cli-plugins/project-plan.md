@@ -1,7 +1,7 @@
 ---
 project: project08-cli-plugins
 status: active
-version: "1.39"
+version: "1.40"
 planned-release: null
 implementation-source: release/0.6.x
 depends-on: []
@@ -22,6 +22,13 @@ core commands. Bitwig controller tooling is the first motivating consumer;
 the extension contract should serve unrelated domains too.
 
 ## Authorization and current status
+
+Final sequence authorized2026-12-13: [Arc06 final assignment](arc06-uat/artifacts/final-integration-cc-prompt.md)
+composes feature362 with current release8a9 on a dedicated candidate, then fresh
+combined Mac/Linux/source-help-guide-book gates before root's local integrations
+and hands-on UAT. This is existing28-row proof, no new feature/slice/publication/
+rolling close. Children12done28open40/arc1done8open/project7done14open unchanged;
+S04/S05 accepted, DWRT/human gates separate. Below is the preceding checkpoint.
 
 **Current:** [S05's three fixes are reviewed and merged](arc06-uat/slice05-registry-capability-validation/closing-report.md)
 ff-only into the feature parent at36279014/tree5b1755c1. S04's corrected bookc29c39c0
@@ -631,6 +638,10 @@ implementer has been dispatched and no source files changed. Implementation,
 independent review, composition and human acceptance remain future work.
 
 ## Version history
+
+- v1.40 — 2026-12-13: Arc06 final composition uses current release8a9 plus
+  onboarding362; record authorized validation/local-integration/UAT sequence,
+  preserved12-commit transport and unchanged acceptance denominators.
 
 - v1.37 — 2026-12-13: Arc06 S05 three-row repair independently accepted/merged
   to feature parent, then S04 resumption with retained intake. No release merge

@@ -1,5 +1,9 @@
 # Project 08 ledger
 
+Final integration2026-12-13: [Arc06 assignment](arc06-uat/artifacts/final-integration-cc-prompt.md)
+prepares composed release8a9+feature362 proof before local integration/UAT;
+project7done14open and Arc06 children12done28open40/arc1done8open unchanged.
+
 Plan: [CLI plugins](project-plan.md). Opened 2026-12-08.
 
 **Current:** S05 three outcomes independently accepted and ff-only merged to

@@ -1,5 +1,10 @@
 # Arc06 ledger
 
+Final integration2026-12-13: [current arc assignment](artifacts/final-integration-cc-prompt.md)
+transports12 commits onto release8a9 preserving compiler/CI; composed-tree
+Mac/Linux/fresh review and root's later local integrations precede S01–03 close.
+Same40children/ninearc and12done28open/1done8open; human endpoint stays open.
+
 **Current:** [S05](slice05-registry-capability-validation/ledger.md) closed3/3,
 independent PASS + root ff-only parent merge at36279014/tree5b1755c1.
 [S04 closed9/9](slice04-consumer-onboarding-book/closing-report.md) at bookc29c39c0,

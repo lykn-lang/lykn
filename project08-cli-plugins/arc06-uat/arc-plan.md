@@ -2,7 +2,7 @@
 arc: arc06-uat
 project: project08-cli-plugins
 status: active
-version: "0.20"
+version: "0.21"
 implementation-source: release/0.6.x
 ---
 
@@ -14,6 +14,27 @@ bounded onboarding batch; it can receive additional code or documentation slices
 Supporting arc review/composition artifacts belong in `artifacts/` here when
 produced; slice evidence stays in its owning slice's `artifacts/`. No empty
 artifact or close-record placeholders are created during planning.
+
+## Current final integration assignment
+
+2026-12-13: Duncan authorized final combined Mac/Linux validation, fresh
+source/help/guide/book composition, local source/book integration and hands-on
+UAT preparation. Root selected standard12 cherry-pick-x transport onto clean
+release8a9a4e74 in codex/cli-plugin-onboarding-integration at the existing
+codehome checkout; feature362 stays frozen. Root owns final transport/external
+actions; none are granted by the CC assignment.
+
+The [final integration prompt](artifacts/final-integration-cc-prompt.md) is the
+current arc-level transport/Mac-proof assignment to same approved Luna6/high,
+Sol6.1/high CDC /root/cdc_arc06_finish. Clean branch receipt is confirmed; CC
+source/index/Git/build/book-output lease awaits coherent readback and explicit
+transfer. Ignored outputs must be rebuilt. CDC owns canonical planning. The
+single execution record/directly needed logs serve actual integration proof;
+existing composition record receives independent final review. No synthetic
+S06/denominator or duplicate archive/tool/book/UI validation. Existing28 open
+S01–03 rows require composed-tree Mac/Linux and affected independent
+applicability before closure. Children12done28open40/arc1done8open unchanged;
+S04/S05 accepted, A06-08/project human acceptance and DWRT repair separate/open.
 
 ## Authority and current finding
 
@@ -359,6 +380,10 @@ resolved or explicitly deferred with owners. P08-11 human project acceptance,
 P08-10 project composition and Arc04 adoption remain separate gates.
 
 ## Version history
+
+- v0.21 — 2026-12-13: Duncan's final sequence/root12-commit transport decision
+  follows live release drift8a9. Open preserved arc assignment against existing
+  28-row platform hold; accepted S04/S05 and all denominators remain unchanged.
 
 - v0.18 — 2026-12-13: S05 independently accepted and merged to feature parent;
   three repair rows done, original37 held. Restore affected S03 local status
