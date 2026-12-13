@@ -1,6 +1,6 @@
 # S05 — registry capability validation repair
 
-Status: initial readback accepted; CC holds source/index/build. 2026-12-13.
+Status: 9c author full gate passed; one docs-only consistency follow-up. 2026-12-13.
 [Arc](../arc-plan.md) · [ledger](ledger.md) · [assignment](cc-prompt.md).
 
 Deliver the Operator's three requested fixes as one reviewed change, merged
@@ -103,3 +103,10 @@ complete two-file diff, shared-validator boundary, real component-test limits an
 the explicit guide wording. Root's conditional source/index/build lease transferred
 to CC. Commit precedes the one final author full gate; then sole fresh review and
 root ff-only merge. All three outcome rows remain open; no book work authorized.
+
+Follow-up01 `cc-prompt-iteration01.md`: after committed9c full gate0, fresh
+review identified the opening guide sentence still calling source assets required.
+Root approved one prose correction; code/tests/fences/links remain unchanged.
+Retain9c gate with original identity, subject to sole reviewer applicability;
+the corrected head needs affected guide comparison/check, not another full suite.
+Same CC owns the source until return; third outcome remains open pending review.
