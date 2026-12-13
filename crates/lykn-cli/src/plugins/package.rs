@@ -127,27 +127,31 @@ fn parse_pin(specifier: &str) -> Option<(String, String)> {
     Some((package.to_owned(), version.to_owned()))
 }
 
+pub(super) struct RegistryAddRequest<'a> {
+    pub specifier: &'a str,
+    pub entrypoint_selector: Option<&'a str>,
+    pub name_selector: Option<&'a str>,
+    pub dependency_selector: Option<&'a str>,
+    pub dry_run: bool,
+    pub explicit_runtime_args: &'a [String],
+    pub offline: bool,
+}
+
 pub(super) fn add_registry(
     discovery: &super::Discovery,
     reserved: &BTreeSet<String>,
-    specifier: &str,
-    entrypoint_selector: Option<&str>,
-    name_selector: Option<&str>,
-    dependency_selector: Option<&str>,
-    dry_run: bool,
-    explicit_runtime_args: &[String],
-    offline: bool,
+    request: RegistryAddRequest<'_>,
 ) -> Result<(), String> {
     add_registry_with(
         discovery,
         reserved,
-        specifier,
-        entrypoint_selector,
-        name_selector,
-        dependency_selector,
-        dry_run,
-        explicit_runtime_args,
-        offline,
+        request.specifier,
+        request.entrypoint_selector,
+        request.name_selector,
+        request.dependency_selector,
+        request.dry_run,
+        request.explicit_runtime_args,
+        request.offline,
         &PublicRegistry,
     )
 }
@@ -302,16 +306,16 @@ fn add_registry_with_activation(
     } else {
         proposed.pretty_bytes()?
     };
-    print_registry_plan(
-        &root,
+    print_registry_plan(RegistryPlan {
+        root: &root,
         specifier,
-        &dependency,
+        dependency: &dependency,
         entrypoint,
-        name_text,
-        &runtime_args,
-        &inspection,
+        name: name_text,
+        runtime_args: &runtime_args,
+        inspection: &inspection,
         dry_run,
-    );
+    });
     if dry_run {
         return Ok(());
     }
@@ -603,16 +607,28 @@ fn inspect_registry_package(
     })
 }
 
-fn print_registry_plan(
-    root: &Path,
-    specifier: &str,
-    dependency: &str,
-    entrypoint: &str,
-    name: &str,
-    runtime_args: &[String],
-    inspection: &RegistryInspection,
+struct RegistryPlan<'a> {
+    root: &'a Path,
+    specifier: &'a str,
+    dependency: &'a str,
+    entrypoint: &'a str,
+    name: &'a str,
+    runtime_args: &'a [String],
+    inspection: &'a RegistryInspection,
     dry_run: bool,
-) {
+}
+
+fn print_registry_plan(plan: RegistryPlan<'_>) {
+    let RegistryPlan {
+        root,
+        specifier,
+        dependency,
+        entrypoint,
+        name,
+        runtime_args,
+        inspection,
+        dry_run,
+    } = plan;
     println!(
         "{} registry plugin registration:",
         if dry_run { "Would add" } else { "Preparing" }
@@ -712,9 +728,11 @@ fn prepare_registry_add(
             "offline add requires entrypoint {entrypoint:?} in the selected dependency lock; retry online"
         ));
     }
-    let prepared_integrity = same_pin
-        .then(|| previous.as_ref().unwrap().integrity.as_str())
-        .unwrap_or(integrity);
+    let prepared_integrity = if same_pin {
+        previous.as_ref().unwrap().integrity.as_str()
+    } else {
+        integrity
+    };
     if prepared_integrity != integrity {
         return Err("inspected package metadata integrity changed before preparation".to_owned());
     }
