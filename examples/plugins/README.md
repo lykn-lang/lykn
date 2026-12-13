@@ -24,12 +24,13 @@ commands. The dry-run is local preparation evidence, not registry publication.
 ## Package-backed command consumer
 
 [`package-consumer/`](package-consumer/README.md) shows a separate workspace
-registering the provider's pinned public CLI export. It prepares a verified
-package cache and runs the command with explicit consumer-owned Deno grants.
-The example does not contain a fabricated `lykn.plugins.lock.json`; that file
-is generated only from actual published metadata after the registry witness is
-authorized and completed. See its README for the availability condition and
-commands.
+that starts with the provider's exact root import and no active command. The
+consumer uses `lykn plugin add jsr:@lykn/plugin-fixture@0.1.0` to select and
+prepare the published CLI export, then invokes it with verified asset-file and
+context-environment grants. Its committed `lykn.plugins.lock.json` records
+actual published metadata; a fresh checkout still needs its own verified
+package and Deno cache. See the consumer README for dry-run, offline, and local
+override commands.
 
 ## Local provider and consumer
 
