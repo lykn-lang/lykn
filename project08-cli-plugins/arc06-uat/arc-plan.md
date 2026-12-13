@@ -17,6 +17,10 @@ artifact or close-record placeholders are created during planning.
 
 ## Authority and current finding
 
+S03 correction01 at8aba41e1 complete source-cited readback accepted; same
+Luna/high source/index/build lease from593, executed1/5. All original bounds,
+actual captured corrected-candidate full/affected proof and open counts retained.
+
 Current2026-12-13: S03 candidate593a0a1d/tree1ffb8921 independently HELD for
 four bounded original-contract repairs; full source review/own controls and
 attested-only initial full-gate/raw-record gap are retained in

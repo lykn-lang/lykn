@@ -1,5 +1,9 @@
 # Arc06 ledger
 
+S03 correction01 at8aba41e1 readback accepted; same Luna/high implementing
+from593 with exclusive source/index/build, executed1/5. Exact slice readback
+retains tests/raw ownership and legacy/v2 boundary; canonical counts unchanged.
+
 Current2026-12-13: complete independent S03 review holds initial593a0a1d for
 four bounded findings; [review](slice03-provider-installation-metadata/artifacts/cdc-593a-review.md)
 records own public controls and initial gate/raw-capture gap. Correction01 ready

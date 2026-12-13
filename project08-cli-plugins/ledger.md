@@ -2,6 +2,10 @@
 
 Plan: [CLI plugins](project-plan.md). Opened 2026-12-08.
 
+S03 first correction8aba41e1 source-cited readback accepted; same Luna/high
+exclusive source/index/build from593, executed1/5.37child/ninearc remain OPEN,
+project7done/14open and final platform/fresh/human gates unchanged.
+
 Current2026-12-13: initial S03 candidate593a0a1d/tree1ffb8921 independently
 HELD for four original-contract repairs; exact own controls/source review and
 raw-record/placement qualifications in [review](arc06-uat/slice03-provider-installation-metadata/artifacts/cdc-593a-review.md).

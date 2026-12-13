@@ -23,6 +23,10 @@ the extension contract should serve unrelated domains too.
 
 ## Authorization and current status
 
+S03 first correction8aba41e1 readback accepted; same Luna/high implementing
+from593, executed1/5, source/index/build lease explicitly transferred. All
+canonical/platform/fresh/human gates and seven-done/fourteen-open counts retained.
+
 Current2026-12-13: S03 initial593a0a1d is independently HELD for four bounded
 original-contract findings, own controls/source review and attested-only full-
 gate record retained in [review](arc06-uat/slice03-provider-installation-metadata/artifacts/cdc-593a-review.md).

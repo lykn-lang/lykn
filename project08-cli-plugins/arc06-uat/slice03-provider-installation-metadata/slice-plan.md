@@ -1,6 +1,6 @@
 # Arc06 S03 — provider installation metadata
 
-Status: initial593 candidate independently HELD; correction01 ready pending readback; 2026-12-13. [Arc](../arc-plan.md), [ledger](ledger.md).
+Status: initial593 HELD; correction01 readback accepted/implementing; 2026-12-13. [Arc](../arc-plan.md), [ledger](ledger.md).
 Depends on independently locally accepted S01/S02 under
 [Arc06's bounded sequencing amendment](../artifacts/initial-batch-sequencing.md),
 with canonical platform/child closure still held. The schema design is now
@@ -17,6 +17,11 @@ retain own native controls and593 gate attestation/raw-output gap. Source/index/
 build lease is CDC; preserved [correction01](cc-prompt-iteration01.md) is ready,
 S030/5 until accepted readback then1/5. No canonical row/platform close or S04
 assignment. Earlier assigned-state paragraphs below are historical checkpoints.
+
+Correction01 at8aba41e1 complete source-cited readback accepted; same Luna/high
+now owns exclusive source/index/build from593 and only delegated evidence append,
+executed1/5. [Readback](artifacts/correction01-readback.md) retains exact ranges,
+test/raw recipe and legacy-versus-v2 grammar boundary; no extra pre-edit hold.
 
 Current predecessor gate is met: independent S02 LOCAL PASS at clean
 287ad0699e953654ee1a058492b90a66269294b2/tree39b0849a3827ef59af938fc7af77a75c78d83268,

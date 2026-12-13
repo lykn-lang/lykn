@@ -2,6 +2,11 @@
 
 [Plan](slice-plan.md). Opened 2026-12-12; nine open, zero done/deferred/no-op.
 
+Correction01 issued8aba41e1; complete source-cited readback accepted2026-12-13,
+same Luna/high exclusive source/index/build from593, executed1/5. Exact
+[readback](artifacts/correction01-readback.md) preserves bounds/proofs; no new
+Operator choice. Nine S03/37 child/nine arc canonical rows remain OPEN.
+
 2026-12-13: independent initial593a0a1d/tree1ffb8921 HOLD for four original-
 contract findings. Own controls/complete source review and doer raw-evidence/
 placement qualifications retained in [review](artifacts/cdc-593a-review.md).
