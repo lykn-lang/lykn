@@ -679,7 +679,10 @@ fn print_registry_plan(plan: RegistryPlan<'_>) {
         );
     }
     println!("  metadata integrity: {}", inspection.integrity);
-    println!("  runtime grants: {}", runtime_args.join(" "));
+    println!(
+        "  runtime grants: {}",
+        super::onboarding::format_shell_arguments(runtime_args)
+    );
     println!(
         "  declared assets: {}",
         inspection
@@ -2370,6 +2373,65 @@ mod tests {
         ] {
             assert!(serde_json::from_str::<package_store::Descriptor>(source).is_err());
         }
+        for host in [
+            "example.org:+80",
+            "example.org:-1",
+            "example.org:",
+            "example.org:port",
+            "example.org:80:90",
+            "example.org:65536",
+        ] {
+            let source = serde_json::json!({
+                "version": 2,
+                "package": "@scope/tool",
+                "packageVersion": "1.2.3",
+                "entrypoints": {"./cli": "./cli.js"},
+                "assets": [],
+                "commands": [{
+                    "name": "tool",
+                    "entrypoint": "./cli",
+                    "capabilities": [{"kind": "net", "host": host}]
+                }]
+            });
+            let descriptor: package_store::Descriptor = serde_json::from_value(source).unwrap();
+            assert!(
+                package_store::validate_descriptor_members(
+                    &descriptor,
+                    "@scope/tool",
+                    "1.2.3",
+                    &exports,
+                    None,
+                )
+                .is_err(),
+                "{host:?}"
+            );
+        }
+        for host in ["example.org:0", "example.org:65535"] {
+            let source = serde_json::json!({
+                "version": 2,
+                "package": "@scope/tool",
+                "packageVersion": "1.2.3",
+                "entrypoints": {"./cli": "./cli.js"},
+                "assets": [],
+                "commands": [{
+                    "name": "tool",
+                    "entrypoint": "./cli",
+                    "capabilities": [{"kind": "net", "host": host}]
+                }]
+            });
+            let descriptor: package_store::Descriptor = serde_json::from_value(source).unwrap();
+            assert!(
+                package_store::validate_descriptor_members(
+                    &descriptor,
+                    "@scope/tool",
+                    "1.2.3",
+                    &exports,
+                    None,
+                )
+                .is_ok(),
+                "{host:?}"
+            );
+        }
         let legacy_commands: package_store::Descriptor = serde_json::from_str(
             r#"{"version":1,"package":"@scope/tool","packageVersion":"1.2.3","entrypoints":{"./cli":"./cli.js"},"assets":[],"commands":[]}"#,
         )
@@ -2383,6 +2445,18 @@ mod tests {
                 None,
             )
             .is_err()
+        );
+    }
+
+    #[test]
+    fn registry_runtime_preview_uses_the_shared_whole_argument_renderer() {
+        let arguments = vec![
+            "--allow-read=data/with spaces/$()".to_owned(),
+            "--allow-write=output/quote'`λ".to_owned(),
+        ];
+        assert_eq!(
+            super::super::onboarding::format_shell_arguments(&arguments),
+            r#"'--allow-read=data/with spaces/$()' '--allow-write=output/quote'"'"'`λ'"#
         );
     }
 
