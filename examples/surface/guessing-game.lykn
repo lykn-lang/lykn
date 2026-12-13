@@ -1,0 +1,50 @@
+;; Adapted from LFE examples/guessing-game.lfe and guessing-game2.lfe at
+;; https://github.com/lfe/lfe, commit 0aa820e93bb592a821fe0a50b1db7e8926e56b30.
+;; Copyright (c) 2013-2020 Duncan McGreggor <oubiwann@gmail.com>
+;; Copyright (c) 2020 Duncan McGreggor <oubiwann@cogitat.io>
+;; Licensed under the Apache License, Version 2.0 (the "License");
+;; you may not use this file except in compliance with the License.
+;; You may obtain a copy of the License at:
+;;     http://www.apache.org/licenses/LICENSE-2.0
+;; Unless required by applicable law or agreed to in writing, software
+;; distributed under the License is distributed on an "AS IS" BASIS,
+;; WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+;; See the License for the specific language governing permissions and
+;; limitations under the License.
+;; This Lykn adaptation uses a tagged status and a scripted transcript.
+;; Run from the repository root: lykn run examples/surface/guessing-game.lykn
+
+(type _GuessStatus TooHigh TooLow Correct)
+
+(func classify-guess
+  :args (:number answer :number guess)
+  :returns :any
+  :body
+  (if (= answer guess)
+    Correct
+    (if (> guess answer) TooHigh TooLow)))
+
+(func status-label
+  :args (:any status)
+  :returns :string
+  :body
+  (match status
+    (TooHigh "too high")
+    (TooLow "too low")
+    (Correct "correct")))
+
+(func play-guesses
+  :args (:number answer :array guesses)
+  :returns :array
+  :body
+  (bind transcript (cell #a()))
+  (for-of guess guesses
+    (bind status (classify-guess answer guess))
+    (swap! transcript
+      (fn (:array recorded)
+        (conj recorded (status-label status))))
+    ;; Break immediately after recording the terminal status.
+    (if (= status Correct) (break)))
+  (express transcript))
+
+(console:log (JSON:stringify (play-guesses 7 #a(10 1 5 7 2))))

@@ -1,0 +1,58 @@
+;; Adapted from LFE examples/ets-demo.lfe at
+;; https://github.com/lfe/lfe, commit 0aa820e93bb592a821fe0a50b1db7e8926e56b30.
+;; Copyright (c) 2008-2020 Robert Virding
+;; Licensed under the Apache License, Version 2.0 (the "License");
+;; you may not use this file except in compliance with the License.
+;; You may obtain a copy of the License at:
+;;     http://www.apache.org/licenses/LICENSE-2.0
+;; Unless required by applicable law or agreed to in writing, software
+;; distributed under the License is distributed on an "AS IS" BASIS,
+;; WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+;; See the License for the specific language governing permissions and
+;; limitations under the License.
+;; This Lykn adaptation uses a built-in Map and array filtering/projection.
+;; Run from the repository root: lykn run examples/surface/in-memory-record-queries.lykn
+
+;; The key is each name, so Map iteration preserves the requested row order.
+(bind people (new Map))
+(people:set "Jean" (obj :city "Paris" :job "waiter"))
+(people:set "Gerard" (obj :city "Paris" :job "driver"))
+(people:set "Claude" (obj :city "Paris" :job "painter"))
+(people:set "Yves" (obj :city "Paris" :job "waiter"))
+(people:set "John" (obj :city "London" :job "painter"))
+
+(func matches-query
+  :args (:array entry :string city :any excluded-job)
+  :returns :boolean
+  :body
+  (bind person (get entry 1))
+  (and
+    (= person:city city)
+    (or (= excluded-job null) (!= person:job excluded-job))))
+
+(func project-person
+  :args (:array entry)
+  :returns :array
+  :body
+  (bind name (get entry 0))
+  (bind person (get entry 1))
+  #a(name person:job))
+
+(func query-people
+  :args (:any _employee-map :string city :any excluded-job)
+  :returns :array
+  :body
+  (-> (Array:from (_employee-map:entries))
+    (:filter (fn (:array entry) (matches-query entry city excluded-job)))
+    (:map (fn (:array entry) (project-person entry)))))
+
+(bind paris (query-people people "Paris" null))
+(bind non-painters (query-people people "Paris" "painter"))
+(bind absent (query-people people "Tokyo" null))
+
+(console:log
+  (JSON:stringify
+    (obj
+      :paris paris
+      :nonPainters non-painters
+      :absent absent)))
