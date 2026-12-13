@@ -202,3 +202,114 @@ candidate:
 | A06-S02-07 | Public local override/invoke/unlink/restore of exact pinned provider with manifest/lock byte comparison. |
 | A06-S02-08 | Guide and maintained example update, final Mac `make check` green at db9c5f45; Linux/final-source external witness remains unavailable and unclaimed. |
 | A06-S02-09 | Not done by CC: CDC's independent public witness, source review, row disposition, and canonical close are outstanding. |
+
+## Correction01 execution at candidate 4112f7cc
+
+The first S02 correction was accepted and executed as pass1/5. It addressed the
+five scoped items in `cc-prompt-iteration01.md`; this section supplements the
+earlier 0f9360ef/db9c5f45 history and supersedes its former final-candidate
+status. The original prompt, readback, and earlier gate receipts remain intact.
+
+The correction removes all three new `#[allow(clippy::too_many_arguments)]`
+attributes identified by CDC. `RegistryAddRequest` now flows through typed
+registry-add seams. `prepare_selected_impl` and registry add share
+`prepare_package_state` and its typed intent/result. Registry add holds the
+owned consumer transaction through verified generation preparation, typed
+lock replacement, and final manifest activation. A lock error before rename
+leaves the old lock and manifest selected. A parent sync error after rename is
+reported as committed and stops before manifest activation; a command that was
+already active stays active when an identical registration is repeated.
+
+Registry add preserves the prior same-pin export union online and offline.
+Offline add requires a matching selected lock, the chosen entrypoint and all
+currently advertised exports recorded for that package; missing known export
+coverage refuses both dry-run and mutation. A null `denoLock` remains a valid
+dependency-free graph state, as confirmed by the preserved clarification
+`cc-prompt-iteration01-clarification01.md`: the focused empty graph compiled,
+frozen cached-only Deno graph preparation exited 0 without creating a lock,
+and offline add preview/registration succeeded. Static admission does not
+predict or require Deno dependency-cache availability. The expected graph
+refusal with the owned Deno cache absent is recorded below.
+
+Generated declared-asset file grants are now stored relative to the canonical
+consumer root. The public A-to-B witness used the actual plugin fixture in
+`/private/tmp/lykn-s02-c01-copy/consumer-a` and the copied consumer
+`/private/tmp/lykn-s02-c01-copy/B space 雪`. B received only the ordinary
+project manifest, plugin lock, and source package copied from A; its target
+directory was absent before preparation. Public prepare/invocation succeeded
+from B and printed `Hello, Ada!`. The generated exact-file grant begins
+`target/lykn/plugins/packages/.../files/templates/greeting.txt`; A and B's
+asset bytes had SHA-256
+`8238cec92f325b94d3303f87998b85c1c7c3e6d4216e5db7a6ffb1e36a862bab`.
+After preparation, B's `project.json` and `lykn.plugins.lock.json` compared
+byte-for-byte with A (manifest SHA-256
+`d04b43ffd5ac2a27f46060d57a6916aa2388c6e1b5604beb3477ad8f59000367`, lock
+SHA-256 `c6b497989fb3412fe29eaf05a62a72058d9ebc7ca24d18a7936f5376f8b8ec96`).
+This is copied-consumer portability evidence, not a cold install claim.
+
+Retained nonqualifying attempts and final graph-cache control:
+
+- A focused native test initially rejected `denoLock: null`; the test failed.
+  This was corrected after validating the dependency-free graph directly and
+  applying the preserved CDC clarification. Final focused tests prove null
+  remains admitted and the offline empty-graph preview succeeds.
+- The first post-correction public cache-missing probe selected `./check`, but
+  the actual public fixture descriptor advertises only `./cli`; it failed
+  before graph preparation with exit 2. It is not graph-cache evidence.
+- With B's own `target/lykn/plugins/deno-cache` moved to
+  `deno-cache-held-correction01`, public add of the existing selected `./cli`
+  export as `fixture-check`, with `--dependency @lykn/plugin-fixture
+  --offline`, reached Deno graph preparation and exited 2 because
+  `https://jsr.io/@std/path/meta.json` was absent under `--cached-only`.
+  The owned cache directory was restored immediately. Both B's manifest and
+  plugin lock still byte-compared to A; no activation occurred. This shows
+  missing Deno dependency material is separate from valid empty graph state,
+  package generation presence, and export coverage.
+- An un-escalated repeat of the focused Cargo test was denied opening
+  `target/debug/.cargo-build-lock` (`Operation not permitted`). The authorized
+  normal Cargo rerun below succeeded; this is substrate access, not a product
+  failure.
+
+Candidate `4112f7cca3565a0dbb8f386c49a9d5e30c7f2dbd`, tree
+`8fa2319660dc2717663994fcb0a9cb9541453990`, contains the five named product,
+test and guidance files. It was committed with `git commit --only --file`.
+The actual `git show -s --format=%B HEAD` body was inspected; the Codex and
+Billo AI co-author trailers are adjacent in one final paragraph. The source
+worktree was clean at the commit. The post-commit package inventory succeeded
+with 101 paths and includes `src/plugins/package.rs`,
+`src/plugins/package_store.rs`, and `tests/plugins_add.rs`; complete output is
+`/private/tmp/s02-package-list-4112f7cc.log`.
+
+Focused receipts on the final source payload:
+
+- `cargo test -p lykn-cli --bin lykn plugins::package::tests::` — 14 passed,
+  0 failed; full output `/private/tmp/s02-c01-package-tests.log`.
+- `cargo test -p lykn-cli --test plugins_add` — 11 passed, 0 failed; full
+  output `/private/tmp/s02-c01-plugins-add.log`.
+- `cargo test -p lykn-cli --test plugins_package` — 1 passed, 0 failed; full
+  output `/private/tmp/s02-c01-plugins-package.log`.
+- `cargo clippy -p lykn-cli --all-targets -- -D warnings` — passed; the three
+  added suppressions are absent from `package.rs`.
+- `cargo package -p lykn-cli --list` — passed after commit as above.
+- `git diff --check` — passed before commit.
+
+The prompt-required fresh full-gate Deno cache was prepared with
+`DENO_DIR=/private/tmp/s02-c01-full-deno deno cache --check=all
+--frozen-lockfile --config project.json jsr:@std/assert`; it checked
+`@std/assert 1.0.19` and `@std/internal 1.0.12` from the selected lock.
+Then the unchanged full gate ran at exact candidate `4112f7cc`:
+
+```text
+set -o pipefail; DENO_DIR=/private/tmp/s02-c01-full-deno make check 2>&1 | tee /private/tmp/s02-make-check-4112f7cc.log
+```
+
+It completed with `✓ All checks passed (build + lint + test)`. The gate includes
+release build, Clippy, format, Lykn syntax and source lint, full Rust tests, the
+Lykn/JavaScript corpus, and documentation tests (482 passed, 0 failed). Its
+complete transcript is `/private/tmp/s02-make-check-4112f7cc.log`. The earlier
+0f9360ef red gate and db9c5f45 prior green gate remain historical evidence,
+not substitutes for this correction candidate's successful run.
+
+CDC review and canonical disposition remain outstanding. The nine S02 ledger
+rows are still open; this is author evidence, not acceptance. No Linux witness,
+remote action, publication, merge, rebase, or push is claimed.

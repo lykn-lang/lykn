@@ -54,3 +54,24 @@ All author processes have finished. The source/index/build lease at
 `db9c5f45acc8ad74b7a5628a365f4cee6d3f0878` is returned to CDC. The source tree
 was clean at return. Delegated S02 evidence and this report are the only author
 planning writes; canonical planning and ledger remain CDC-owned.
+
+## Correction01 update
+
+The preceding handoff paragraph records the earlier correction00 checkpoint;
+it is superseded by correction01 candidate
+`4112f7cca3565a0dbb8f386c49a9d5e30c7f2dbd`, tree
+`8fa2319660dc2717663994fcb0a9cb9541453990`. The three newly introduced Clippy
+allowances were removed, and the correction's typed preparation, offline
+export-preservation, relative asset grant, and lock-before-manifest activation
+changes are committed in the exact five-file named-file commit. Its raw body
+was inspected for adjacent Codex/Billo AI trailers. Post-commit package
+inventory passed (101 paths), and unchanged `make check` passed at this exact
+candidate, including 482 documentation tests. Exact commands, logs, failures,
+owned cache controls, and A-to-B public witness are appended to
+`cc-execution.md`. S02's executed correction counter is now 1/5; S01's prior
+used3/5 count remains separate.
+
+All nine canonical S02 rows remain open pending CDC's independent review and
+disposition. No external action, publication, Linux witness, merge, rebase, or
+push is claimed. All author processes have finished; the clean source/index/build
+lease at `4112f7cca3565a0dbb8f386c49a9d5e30c7f2dbd` is returned to CDC.

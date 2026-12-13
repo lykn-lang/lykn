@@ -1,6 +1,6 @@
 # Arc06 S02 — registry plugin onboarding
 
-Status: first candidate held; correction01 implementing, 2026-12-12. [Arc](../arc-plan.md), [ledger](ledger.md).
+Status: correction01 product reviewed; one oracle held/correction02 prepared, 2026-12-12. [Arc](../arc-plan.md), [ledger](ledger.md).
 Requires independently locally accepted S01 primitives and refreshed exact source
 baseline under [Arc06's bounded sequencing amendment](../artifacts/initial-batch-sequencing.md).
 The local gate is met at6bf3831; canonical child/platform closure remains held.
@@ -10,6 +10,18 @@ Artifacts: actual registry/process/gate and failure/retry receipts in this
 slice's `artifacts/` when produced; shipped guidance stays in source.
 
 ## Current assignment and author readiness
+
+Current correction01 follow-through: clean4112f7cc/tree8fa23196 returned lease
+and doer full make0. CDC complete immutable five-file review plus own unchanged
+full make0 (104/249/1222, Lykn1578/67steps/docs482) and actual public cold/
+portability/recovery/tamper/override proofs find the five product repairs sound.
+One changed marker oracle is non-discriminating: its mark-only branch never
+runs for the no-tail static path. [Exact review](artifacts/cdc-4112-review.md)
+preserves counterfactual actual execution and all current receipts. Root approved
+test-only correction02 with always-on same-no-arg positive control; production
+unchanged applicability may retain4112 own gates/public proof. Used1/5 until
+accepted correction02 readback→2/5. No production execution fault or S02 local
+pass yet; all nine rows open and S03 source still gated.
 
 Initial [cc-prompt.md](cc-prompt.md) is source-grounded against clean6bf3831,
 treebb1d4bf5e25560ff39ee1fb054c6396c90f36b34, with independent S01 LOCAL PASS
@@ -72,6 +84,7 @@ b04225e6 changed no source/prompt/result.
 |---|---|---|
 | `arc06-uat/slice02-registry-plugin-onboarding/cc-prompt.md` | Initial S02 issued060db1a8/readback accepted; independently locally reviewed6bf3831 under explicit sequence | Exact JSR add/prep/manifest-last activation, public cold/offline/recovery/override proof and maintained guide/example. Reused approved CC context owns source/index/build; S020/5. No source candidate or acceptance from handoff. |
 | `arc06-uat/slice02-registry-plugin-onboarding/cc-prompt-iteration01.md` | Issued d21baaca from independently held clean db9c5f45; complete readback accepted, executed1/5/CC source lease | Five original-contract repairs, actual shared preparation/writer reuse and affected multi-export/relocation/transaction controls; no S03 before local pass. |
+| `arc06-uat/slice02-registry-plugin-onboarding/cc-prompt-iteration02.md` | Prepared from4112f7cc after complete independent review/own controls;1/5→2/5 on accepted readback | Restore discriminating no-tail static execution marker/positive control only; no product behavior change or new architecture. |
 
 ## User outcome and public contract
 

@@ -2,6 +2,15 @@
 
 [Plan](slice-plan.md). Opened 2026-12-12; nine open, zero done/deferred/no-op.
 
+Current4112f7cc/tree8fa23196: five product repairs pass complete independent
+source review and own unchanged Mac full gate0/current real public controls.
+Local acceptance HELD only for weakened mark-only no-execution oracle; own
+same-no-arg execution0 leaves marker absent, so that assertion is nonqualifying.
+Root-approved test-only correction02 prepared; used1/5 until accepted readback.
+[Exact review and receipts](artifacts/cdc-4112-review.md). No product execution
+fault claimed; source lease with CDC, all nine canonical rows/platform close
+remain open and no S03 coding yet. Earlier checkpoints below retain history.
+
 Initial268-line prompt and actual source/public-metadata author reconnaissance
 issued at060db1a8 from independently locally reviewed6bf3831 under Arc06's explicit
 conditional sequence. Complete source-cited readback accepted; approved same
