@@ -904,7 +904,14 @@ fn workspace_build_output_for_source(file: &Path) -> Option<(PathBuf, PathBuf)> 
     let project_config = config::read_project_config(&root.join("project.json")).ok()?;
     let file_abs = absolute_from_cwd(file).canonicalize().ok()?;
 
-    for member in config::workspace_members(&project_config) {
+    let mut members = config::workspace_members(&project_config);
+    members.sort_by(|left, right| {
+        Path::new(right)
+            .components()
+            .count()
+            .cmp(&Path::new(left).components().count())
+    });
+    for member in members {
         let pkg_path = root.join(&member).canonicalize().ok()?;
         if !file_abs.starts_with(&pkg_path) {
             continue;
