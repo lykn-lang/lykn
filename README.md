@@ -321,6 +321,12 @@ assets and a local JSR dry-run—see the
 For the consumer-side pinned package preparation and command invocation
 workflow, see the [package consumer example](examples/plugins/package-consumer/README.md).
 
+Provider metadata v1 remains valid for existing packages. Version 2 can add
+static command profiles and narrow capability requests; `lykn plugin add`
+selects a profile with `--command` and records exact acknowledgements supplied
+with repeatable `--grant=CATEGORY=RESOURCE`. The generated source starter uses
+v2 metadata to suggest its greeter command while keeping permissions explicit.
+
 A consumer can temporarily run a registered package command from a matching
 local provider project with `lykn plugin link fixture-tool ../package-provider`.
 Repeat `--runtime-arg=ARG` to replace the registration's Deno permissions for

@@ -8,9 +8,10 @@
   "lykn": {
     "kind": "tooling",
     "plugin": {
-      "version": 1,
+      "version": 2,
       "entrypoints": ["./cli"],
-      "assets": ["templates/greeting.txt"]
+      "assets": ["templates/greeting.txt"],
+      "commands": "__PLUGIN_COMMANDS__"
     }
   }
 }

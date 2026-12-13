@@ -611,7 +611,7 @@ fn workspace_alias_maps_to_actual_package_identity_and_public_key() {
 #[test]
 fn invalid_plugin_metadata_fails_through_the_dist_path() {
     let cases = [
-        ("version", json!(2), "unsupported plugin descriptor version"),
+        ("version", json!(3), "unsupported plugin descriptor version"),
         (
             "entrypoints",
             json!([]),
@@ -661,6 +661,37 @@ fn invalid_plugin_metadata_fails_through_the_dist_path() {
     failure_with(
         &h.dist(),
         "plugins are supported only for runtime or tooling packages",
+    );
+}
+
+#[test]
+fn version_two_command_metadata_is_emitted_into_the_descriptor() {
+    let h = Harness::new();
+    let mut config = h.read_config();
+    config["lykn"]["plugin"] = json!({
+        "version": 2,
+        "entrypoints": ["./cli"],
+        "assets": ["templates/greeting.txt"],
+        "commands": [{
+            "name": "fixture-greeter",
+            "entrypoint": "./cli",
+            "summary": "Greet a person",
+            "capabilities": [
+                {"kind":"env", "name":"GREETING_STYLE"}
+            ]
+        }]
+    });
+    h.write_config(&config);
+    success(&h.build());
+    success(&h.dist());
+    let descriptor: Value =
+        serde_json::from_slice(&fs::read(staged(&h.root, "lykn-plugin.json")).unwrap()).unwrap();
+    assert_eq!(descriptor["version"], 2);
+    assert_eq!(descriptor["commands"][0]["name"], "fixture-greeter");
+    assert_eq!(descriptor["commands"][0]["summary"], "Greet a person");
+    assert_eq!(
+        descriptor["commands"][0]["capabilities"][0]["name"],
+        "GREETING_STYLE"
     );
 }
 

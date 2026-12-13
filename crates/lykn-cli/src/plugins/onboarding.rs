@@ -201,13 +201,192 @@ impl AddFailure {
     }
 }
 
+#[derive(Debug)]
+pub(super) struct InstallationPlan {
+    pub(super) entrypoint: String,
+    pub(super) name: CommandName,
+    pub(super) summary: String,
+    pub(super) declaration_name: Option<String>,
+    pub(super) requested_capabilities: Vec<(String, String)>,
+    pub(super) provided_grants: Vec<(String, String)>,
+    pub(super) missing_grants: Vec<(String, String)>,
+    pub(super) capability_runtime_args: Vec<String>,
+}
+
+/// Resolve one static profile and exact consent tokens before any package
+/// preparation or manifest activation.
+pub(super) fn plan_installation(
+    package_basename: &str,
+    entrypoints: &BTreeSet<String>,
+    commands: Option<&[lykn_cli::config::PluginCommandMetadata]>,
+    command_selector: Option<&str>,
+    entrypoint_selector: Option<&str>,
+    name_selector: Option<&str>,
+    grants: &[String],
+) -> Result<InstallationPlan, String> {
+    let declared = commands.unwrap_or_default();
+    let selected = if let Some(selector) = command_selector {
+        let command = declared
+            .iter()
+            .find(|command| command.name == selector)
+            .ok_or_else(|| {
+                if declared.is_empty() {
+                    format!("--command {selector:?} is unavailable because the provider advertises no command declarations")
+                } else {
+                    let available = declared
+                        .iter()
+                        .map(|command| command.name.as_str())
+                        .collect::<BTreeSet<_>>()
+                        .into_iter()
+                        .collect::<Vec<_>>()
+                        .join(", ");
+                    format!("provider has no command declaration {selector:?}; available commands: {available}")
+                }
+            })?;
+        if entrypoint_selector.is_some_and(|entrypoint| entrypoint != command.entrypoint) {
+            return Err(format!(
+                "--entrypoint {:?} conflicts with command {:?} entrypoint {:?}",
+                entrypoint_selector.unwrap_or_default(),
+                selector,
+                command.entrypoint
+            ));
+        }
+        Some(command)
+    } else if let Some(entrypoint) = entrypoint_selector {
+        let matches = declared
+            .iter()
+            .filter(|command| command.entrypoint == entrypoint)
+            .collect::<Vec<_>>();
+        match matches.as_slice() {
+            [command] => Some(*command),
+            [] => None,
+            _ => {
+                let names = matches
+                    .iter()
+                    .map(|command| command.name.as_str())
+                    .collect::<Vec<_>>()
+                    .join(", ");
+                return Err(format!(
+                    "entrypoint {entrypoint:?} matches multiple command declarations; select one with --command: {names}"
+                ));
+            }
+        }
+    } else {
+        match declared {
+            [command] => Some(command),
+            [] => None,
+            _ => {
+                let names = declared
+                    .iter()
+                    .map(|command| command.name.as_str())
+                    .collect::<Vec<_>>()
+                    .join(", ");
+                return Err(format!(
+                    "provider advertises multiple command declarations; select one with --command: {names}"
+                ));
+            }
+        }
+    };
+
+    let entrypoint = selected
+        .map(|command| command.entrypoint.clone())
+        .or_else(|| entrypoint_selector.map(str::to_owned))
+        .or_else(|| {
+            (entrypoints.len() == 1)
+                .then(|| entrypoints.iter().next().cloned())
+                .flatten()
+        })
+        .ok_or_else(|| {
+            let available = entrypoints.iter().cloned().collect::<Vec<_>>().join(", ");
+            format!(
+                "package advertises multiple plugin entrypoints; select one with --entrypoint: {available}"
+            )
+        })?;
+    if !entrypoints.contains(&entrypoint) {
+        return Err(format!(
+            "package does not advertise executable entrypoint {entrypoint:?}"
+        ));
+    }
+
+    let suggested_name = selected
+        .map(|command| command.name.as_str())
+        .unwrap_or(package_basename);
+    let installed_name = name_selector.unwrap_or(suggested_name);
+    let name = CommandName::parse(installed_name)
+        .map_err(|why| format!("invalid command name {installed_name:?}: {why}"))?;
+    let summary = selected
+        .and_then(|command| command.summary.clone())
+        .unwrap_or_else(|| format!("Run {} plugin", name.0));
+
+    let requested_capabilities = selected
+        .map(|command| {
+            command
+                .capabilities
+                .iter()
+                .map(|capability| capability.normalized_key())
+                .collect::<Result<Vec<_>, _>>()
+        })
+        .transpose()?
+        .unwrap_or_default();
+    let requested_set = requested_capabilities
+        .iter()
+        .cloned()
+        .collect::<BTreeSet<_>>();
+    let mut provided = BTreeSet::new();
+    for grant in grants {
+        let (category, resource) = grant
+            .split_once('=')
+            .ok_or_else(|| format!("grant {grant:?} must use CATEGORY=RESOURCE syntax"))?;
+        let key = lykn_cli::config::normalize_plugin_grant(category, resource)?;
+        if !requested_set.contains(&key) {
+            return Err(format!(
+                "grant {grant:?} is not requested by the selected command declaration"
+            ));
+        }
+        if !provided.insert(key.clone()) {
+            return Err(format!("duplicate grant token {grant:?}"));
+        }
+    }
+    let provided_grants = provided.iter().cloned().collect::<Vec<_>>();
+    let missing_grants = requested_set
+        .difference(&provided)
+        .cloned()
+        .collect::<Vec<_>>();
+    let capability_runtime_args = provided_grants
+        .iter()
+        .map(|(category, resource)| {
+            let flag = match category.as_str() {
+                "read" => "--allow-read",
+                "write" => "--allow-write",
+                "env" => "--allow-env",
+                "net" => "--allow-net",
+                _ => unreachable!(),
+            };
+            format!("{flag}={resource}")
+        })
+        .collect();
+
+    Ok(InstallationPlan {
+        entrypoint,
+        name,
+        summary,
+        declaration_name: selected.map(|command| command.name.clone()),
+        requested_capabilities,
+        provided_grants,
+        missing_grants,
+        capability_runtime_args,
+    })
+}
+
 pub(crate) struct AddOptions<'a> {
     pub(crate) source: &'a Path,
     pub(crate) package_selector: Option<&'a str>,
     pub(crate) entrypoint_selector: Option<&'a str>,
+    pub(crate) command_selector: Option<&'a str>,
     pub(crate) name_selector: Option<&'a str>,
     pub(crate) dry_run: bool,
     pub(crate) explicit_runtime_args: &'a [String],
+    pub(crate) grants: &'a [String],
     pub(crate) dependency_selector: Option<&'a str>,
     pub(crate) offline: bool,
 }
@@ -237,9 +416,11 @@ fn add_inner(
         source,
         package_selector,
         entrypoint_selector,
+        command_selector,
         name_selector,
         dry_run,
         explicit_runtime_args,
+        grants,
         dependency_selector,
         offline,
     } = options;
@@ -275,10 +456,12 @@ fn add_inner(
             super::package::RegistryAddRequest {
                 specifier: source_text,
                 entrypoint_selector,
+                command_selector,
                 name_selector,
                 dependency_selector,
                 dry_run,
                 explicit_runtime_args,
+                grants,
                 offline,
             },
         )
@@ -336,7 +519,22 @@ fn add_inner(
         ));
     }
     let candidate = select_package(&candidates, package_selector)?;
-    let entrypoint = select_entrypoint(candidate, entrypoint_selector)?;
+    let advertised_entrypoints = candidate
+        .entrypoints
+        .iter()
+        .cloned()
+        .collect::<BTreeSet<_>>();
+    let installation_plan = plan_installation(
+        candidate.package.rsplit('/').next().unwrap_or(""),
+        &advertised_entrypoints,
+        candidate.plugin.commands.as_deref(),
+        command_selector,
+        entrypoint_selector,
+        name_selector,
+        grants,
+    )
+    .map_err(AddFailure::usage)?;
+    let entrypoint = installation_plan.entrypoint.as_str();
     let installation = lykn_cli::dist::plugin_source_installation(
         &provider_root,
         &provider_config,
@@ -348,10 +546,7 @@ fn add_inner(
             "provider export is not statically admissible: {error}"
         ))
     })?;
-    let name_text =
-        name_selector.unwrap_or_else(|| candidate.package.rsplit('/').next().unwrap_or(""));
-    let command_name = CommandName::parse(name_text)
-        .map_err(|why| AddFailure::usage(format!("invalid command name {name_text:?}: {why}")))?;
+    let name_text = installation_plan.name.0.as_str();
     if reserved.contains(name_text) {
         return Err(AddFailure::usage(format!(
             "command name {name_text:?} is reserved by a core command or alias"
@@ -389,13 +584,23 @@ fn add_inner(
         &candidate.short_name,
         &installation.assets,
     )?;
+    let consented =
+        validate_explicit_runtime_args(&installation_plan.capability_runtime_args, &consumer_root)?;
     let explicit = validate_explicit_runtime_args(explicit_runtime_args, &consumer_root)?;
-    let runtime_args = merge_runtime_args(grants, explicit);
+    let runtime_args = merge_runtime_args(merge_runtime_args(grants.clone(), consented), explicit);
+    if !installation_plan.missing_grants.is_empty() {
+        print_registry_missing_consent(&installation_plan, &grants, explicit_runtime_args);
+        return Err(AddFailure::usage(format!(
+            "missing explicit declaration consent: {}",
+            format_registry_grants(&installation_plan.missing_grants)
+        )));
+    }
     let registration = registration_node(
-        &command_name,
+        &installation_plan.name,
         provider_registration_path,
         &candidate.package,
         entrypoint,
+        &installation_plan.summary,
         &runtime_args,
     );
     let mut proposed = snapshot.parsed.clone();
@@ -405,8 +610,7 @@ fn add_inner(
             &snapshot,
             &proposed,
             candidate,
-            entrypoint,
-            name_text,
+            &installation_plan,
             &runtime_args,
             dry_run,
         )?;
@@ -422,8 +626,7 @@ fn add_inner(
         &snapshot,
         &proposed,
         candidate,
-        entrypoint,
-        name_text,
+        &installation_plan,
         &runtime_args,
         dry_run,
     )?;
@@ -473,48 +676,6 @@ fn select_package<'a>(
     )))
 }
 
-fn select_entrypoint<'a>(
-    candidate: &'a lykn_cli::dist::PluginSourceCandidate,
-    selector: Option<&'a str>,
-) -> Result<&'a str, AddFailure> {
-    if let Some(selector) = selector {
-        return candidate
-            .entrypoints
-            .iter()
-            .find(|entry| entry.as_str() == selector)
-            .map(String::as_str)
-            .ok_or_else(|| {
-                let available = candidate
-                    .entrypoints
-                    .iter()
-                    .map(String::as_str)
-                    .collect::<BTreeSet<_>>()
-                    .into_iter()
-                    .collect::<Vec<_>>()
-                    .join(", ");
-                AddFailure::usage(format!(
-                    "package {} does not advertise {selector:?}; available entrypoints: {available}",
-                    candidate.package
-                ))
-            });
-    }
-    if candidate.entrypoints.len() == 1 {
-        return Ok(&candidate.entrypoints[0]);
-    }
-    let available = candidate
-        .entrypoints
-        .iter()
-        .map(String::as_str)
-        .collect::<BTreeSet<_>>()
-        .into_iter()
-        .collect::<Vec<_>>()
-        .join(", ");
-    Err(AddFailure::usage(format!(
-        "package {} advertises multiple plugin entrypoints; select one with --entrypoint: {available}",
-        candidate.package
-    )))
-}
-
 fn read_manifest_snapshot(path: &Path) -> Result<ManifestSnapshot, AddFailure> {
     let original = regular_file_bytes(path, "consumer project.json").map_err(AddFailure::usage)?;
     let parsed = OrderedJson::parse(&original).map_err(|error| {
@@ -549,6 +710,7 @@ pub(super) fn package_registration_node(
     name: &CommandName,
     dependency: &str,
     entrypoint: &str,
+    summary: &str,
     runtime_args: &[String],
 ) -> OrderedJson {
     let mut provider = IndexMap::new();
@@ -575,7 +737,7 @@ pub(super) fn package_registration_node(
     registration.insert("name".to_owned(), OrderedJson::String(name.0.clone()));
     registration.insert(
         "summary".to_owned(),
-        OrderedJson::String(format!("Run {} plugin", name.0)),
+        OrderedJson::String(summary.to_owned()),
     );
     registration.insert("provider".to_owned(), OrderedJson::Object(provider));
     OrderedJson::Object(registration)
@@ -703,6 +865,7 @@ fn registration_node(
     project: &str,
     package: &str,
     entrypoint: &str,
+    summary: &str,
     runtime_args: &[String],
 ) -> OrderedJson {
     let mut provider = IndexMap::new();
@@ -740,7 +903,7 @@ fn registration_node(
     registration.insert("name".to_owned(), OrderedJson::String(name.0.clone()));
     registration.insert(
         "summary".to_owned(),
-        OrderedJson::String(format!("Run {} plugin", name.0)),
+        OrderedJson::String(summary.to_owned()),
     );
     registration.insert("provider".to_owned(), OrderedJson::Object(provider));
     OrderedJson::Object(registration)
@@ -1001,8 +1164,7 @@ fn print_plan(
     snapshot: &ManifestSnapshot,
     proposed: &OrderedJson,
     candidate: &lykn_cli::dist::PluginSourceCandidate,
-    entrypoint: &str,
-    name: &str,
+    selection: &InstallationPlan,
     runtime_args: &[String],
     dry_run: bool,
 ) -> Result<(), AddFailure> {
@@ -1020,8 +1182,22 @@ fn print_plan(
         if dry_run { "Would add" } else { "Adding" }
     );
     println!("  provider package: {}", candidate.package);
-    println!("  entrypoint: {entrypoint}");
-    println!("  command: {name}");
+    println!("  entrypoint: {}", selection.entrypoint);
+    println!("  command: {}", selection.name.0);
+    if let Some(declaration) = &selection.declaration_name {
+        println!("  selected provider declaration: {declaration:?}");
+    }
+    println!("  summary: {:?}", selection.summary);
+    if !selection.requested_capabilities.is_empty() {
+        println!(
+            "  requested extra capabilities: {}",
+            format_registry_grants(&selection.requested_capabilities)
+        );
+        println!(
+            "  explicitly acknowledged capabilities: {}",
+            format_registry_grants(&selection.provided_grants)
+        );
+    }
     println!("  runtime grants: {}", runtime_args.join(" "));
     if let Some(consumer_root) = snapshot.path.parent() {
         for argument in runtime_args {
@@ -1055,6 +1231,43 @@ fn print_plan(
         "  safe-editing numeric support: exact i64/u64 only; decimal, exponent, negative-zero and out-of-range numbers are refused unchanged"
     );
     Ok(())
+}
+
+pub(super) fn print_registry_missing_consent(
+    selection: &InstallationPlan,
+    automatic_runtime_args: &[String],
+    additional_runtime_args: &[String],
+) {
+    println!(
+        "  selected provider declaration: {:?}",
+        selection.declaration_name
+    );
+    println!("  selected command: {}", selection.name.0);
+    println!("  summary: {:?}", selection.summary);
+    println!(
+        "  automatic resources (assets and Lykn context): {}",
+        automatic_runtime_args.join(" ")
+    );
+    println!(
+        "  additional consumer runtime policy: {}",
+        additional_runtime_args.join(" ")
+    );
+    println!(
+        "  requested extra capabilities: {}",
+        format_registry_grants(&selection.requested_capabilities)
+    );
+    println!(
+        "  missing explicit declaration consent: {}",
+        format_registry_grants(&selection.missing_grants)
+    );
+}
+
+pub(super) fn format_registry_grants(grants: &[(String, String)]) -> String {
+    grants
+        .iter()
+        .map(|(category, resource)| format!("--grant={category}={resource:?}"))
+        .collect::<Vec<_>>()
+        .join(", ")
 }
 
 fn command_array(manifest: &OrderedJson) -> Option<&OrderedJson> {
@@ -1247,6 +1460,223 @@ impl Drop for OwnedTemporary {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    fn command(
+        name: &str,
+        entrypoint: &str,
+        summary: Option<&str>,
+    ) -> lykn_cli::config::PluginCommandMetadata {
+        lykn_cli::config::PluginCommandMetadata {
+            name: name.to_owned(),
+            entrypoint: entrypoint.to_owned(),
+            summary: summary.map(str::to_owned),
+            capabilities: Vec::new(),
+        }
+    }
+
+    #[test]
+    fn installation_selection_keeps_static_profile_identity_and_bare_export_fallback() {
+        let entrypoints = BTreeSet::from(["./cli".to_owned(), "./bare".to_owned()]);
+        let declarations = [
+            command("hello", "./cli", Some("Greet a person")),
+            command("salute", "./cli", Some("Offer a salutation")),
+        ];
+
+        let selected = plan_installation(
+            "provider",
+            &entrypoints,
+            Some(&declarations),
+            Some("hello"),
+            None,
+            Some("personal-greeting"),
+            &[],
+        )
+        .unwrap();
+        assert_eq!(selected.entrypoint, "./cli");
+        assert_eq!(selected.name.0, "personal-greeting");
+        assert_eq!(selected.summary, "Greet a person");
+        assert_eq!(selected.declaration_name.as_deref(), Some("hello"));
+
+        let agreed = plan_installation(
+            "provider",
+            &entrypoints,
+            Some(&declarations),
+            Some("hello"),
+            Some("./cli"),
+            None,
+            &[],
+        )
+        .unwrap();
+        assert_eq!(agreed.entrypoint, "./cli");
+        assert!(
+            plan_installation(
+                "provider",
+                &entrypoints,
+                Some(&declarations),
+                Some("hello"),
+                Some("./bare"),
+                None,
+                &[],
+            )
+            .unwrap_err()
+            .contains("conflicts with command")
+        );
+
+        let error = plan_installation(
+            "provider",
+            &entrypoints,
+            Some(&declarations),
+            None,
+            Some("./cli"),
+            Some("renamed"),
+            &[],
+        )
+        .unwrap_err();
+        assert!(error.contains("matches multiple command declarations"));
+
+        let fallback = plan_installation(
+            "provider",
+            &entrypoints,
+            Some(&declarations),
+            None,
+            Some("./bare"),
+            None,
+            &[],
+        )
+        .unwrap();
+        assert_eq!(fallback.entrypoint, "./bare");
+        assert_eq!(fallback.name.0, "provider");
+        assert_eq!(fallback.summary, "Run provider plugin");
+        assert_eq!(fallback.declaration_name, None);
+    }
+
+    #[test]
+    fn installation_selection_requires_exact_capability_consent_and_rejects_bypasses() {
+        let entrypoints = BTreeSet::from(["./cli".to_owned()]);
+        let declaration = lykn_cli::config::PluginCommandMetadata {
+            name: "reader".to_owned(),
+            entrypoint: "./cli".to_owned(),
+            summary: None,
+            capabilities: vec![
+                lykn_cli::config::PluginCapability::Read {
+                    base: lykn_cli::config::CapabilityBase::Consumer,
+                    path: "data/input.txt".to_owned(),
+                },
+                lykn_cli::config::PluginCapability::Env {
+                    name: "FIXTURE_TOKEN".to_owned(),
+                },
+            ],
+        };
+        let plan = plan_installation(
+            "provider",
+            &entrypoints,
+            Some(std::slice::from_ref(&declaration)),
+            Some("reader"),
+            None,
+            Some("reader-copy"),
+            &[],
+        )
+        .unwrap();
+        assert_eq!(plan.summary, "Run reader-copy plugin");
+        assert_eq!(plan.missing_grants.len(), 2);
+        assert!(plan.capability_runtime_args.is_empty());
+
+        let grants = vec![
+            "read=./data/input.txt".to_owned(),
+            "env=FIXTURE_TOKEN".to_owned(),
+        ];
+        let accepted = plan_installation(
+            "provider",
+            &entrypoints,
+            Some(std::slice::from_ref(&declaration)),
+            None,
+            Some("./cli"),
+            Some("reader-copy"),
+            &grants,
+        )
+        .unwrap();
+        assert_eq!(accepted.missing_grants, Vec::<(String, String)>::new());
+        assert!(
+            accepted
+                .capability_runtime_args
+                .contains(&"--allow-read=data/input.txt".to_owned())
+        );
+        assert!(
+            accepted
+                .capability_runtime_args
+                .contains(&"--allow-env=FIXTURE_TOKEN".to_owned())
+        );
+
+        let error = plan_installation(
+            "provider",
+            &entrypoints,
+            Some(std::slice::from_ref(&declaration)),
+            Some("absent"),
+            None,
+            Some("reader"),
+            &grants,
+        )
+        .unwrap_err();
+        assert!(error.contains("no command declaration"));
+
+        let error = plan_installation(
+            "provider",
+            &entrypoints,
+            Some(std::slice::from_ref(&declaration)),
+            Some("reader"),
+            None,
+            Some("reader-copy"),
+            &["read=data".to_owned()],
+        )
+        .unwrap_err();
+        assert!(error.contains("not requested"));
+
+        let duplicate = plan_installation(
+            "provider",
+            &entrypoints,
+            Some(std::slice::from_ref(&declaration)),
+            Some("reader"),
+            None,
+            None,
+            &[
+                "read=./data/input.txt".to_owned(),
+                "read=data/input.txt".to_owned(),
+            ],
+        )
+        .unwrap_err();
+        assert!(duplicate.contains("duplicate grant token"));
+
+        let dot_declaration = lykn_cli::config::PluginCommandMetadata {
+            name: "root-reader".to_owned(),
+            entrypoint: "./cli".to_owned(),
+            summary: None,
+            capabilities: vec![lykn_cli::config::PluginCapability::Read {
+                base: lykn_cli::config::CapabilityBase::Consumer,
+                path: ".".to_owned(),
+            }],
+        };
+        let dot = plan_installation(
+            "provider",
+            &entrypoints,
+            Some(std::slice::from_ref(&dot_declaration)),
+            Some("root-reader"),
+            None,
+            None,
+            &["read=.".to_owned()],
+        )
+        .unwrap();
+        assert_eq!(dot.capability_runtime_args, ["--allow-read=."]);
+        let consumer = tempfile::tempdir().unwrap();
+        assert!(
+            validate_explicit_runtime_args(&dot.capability_runtime_args, consumer.path()).is_ok()
+        );
+        assert!(
+            validate_explicit_runtime_args(&dot.capability_runtime_args, Path::new("/"))
+                .unwrap_err()
+                .message
+                .contains("filesystem root")
+        );
+    }
 
     #[test]
     fn ordered_node_preserves_exact_integer_limits_and_marker_keys() {

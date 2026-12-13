@@ -130,10 +130,12 @@ fn parse_pin(specifier: &str) -> Option<(String, String)> {
 pub(super) struct RegistryAddRequest<'a> {
     pub specifier: &'a str,
     pub entrypoint_selector: Option<&'a str>,
+    pub command_selector: Option<&'a str>,
     pub name_selector: Option<&'a str>,
     pub dependency_selector: Option<&'a str>,
     pub dry_run: bool,
     pub explicit_runtime_args: &'a [String],
+    pub grants: &'a [String],
     pub offline: bool,
 }
 
@@ -179,10 +181,12 @@ fn add_registry_with_activation(
     let RegistryAddRequest {
         specifier,
         entrypoint_selector,
+        command_selector,
         name_selector,
         dependency_selector,
         dry_run,
         explicit_runtime_args,
+        grants,
         offline,
     } = request;
     let (package, version) = parse_pin(specifier)
@@ -224,7 +228,23 @@ fn add_registry_with_activation(
         offline,
         registry_source,
     )?;
-    let entrypoint = choose_registry_entrypoint(&inspection.descriptor, entrypoint_selector)?;
+    let advertised_entrypoints = inspection
+        .descriptor
+        .entrypoints
+        .keys()
+        .cloned()
+        .collect::<BTreeSet<_>>();
+    let selection = onboarding::plan_installation(
+        package.rsplit('/').next().unwrap_or(""),
+        &advertised_entrypoints,
+        inspection.descriptor.commands.as_deref(),
+        command_selector,
+        entrypoint_selector,
+        name_selector,
+        grants,
+    )?;
+    let entrypoint = selection.entrypoint.as_str();
+    let name_text = selection.name.0.as_str();
     if offline {
         let record = previous.as_ref().ok_or_else(|| {
             format!(
@@ -247,17 +267,12 @@ fn add_registry_with_activation(
             ));
         }
     }
-    let name_text = name_selector
-        .map(str::to_owned)
-        .unwrap_or_else(|| package.rsplit('/').next().unwrap_or("").to_owned());
-    let command_name = super::CommandName::parse(&name_text)
-        .map_err(|why| format!("invalid command name {name_text:?}: {why}"))?;
-    if reserved.contains(&name_text) {
+    if reserved.contains(name_text) {
         return Err(format!(
             "command name {name_text:?} is reserved by a core command or alias"
         ));
     }
-    if discovery.is_disabled(&name_text) {
+    if discovery.is_disabled(name_text) {
         return Err(format!(
             "command name {name_text:?} is already claimed by a disabled registration"
         ));
@@ -300,6 +315,17 @@ fn add_registry_with_activation(
         }
         runtime_args.push(format!("--allow-read={}", values.join(",")));
     }
+    if !selection.missing_grants.is_empty() {
+        onboarding::print_registry_missing_consent(
+            &selection,
+            &runtime_args,
+            explicit_runtime_args,
+        );
+        return Err(format!(
+            "missing explicit declaration consent: {}",
+            onboarding::format_registry_grants(&selection.missing_grants)
+        ));
+    }
     for argument in
         onboarding::validate_explicit_runtime_args_for_registry(explicit_runtime_args, &root)?
     {
@@ -307,10 +333,16 @@ fn add_registry_with_activation(
             runtime_args.push(argument);
         }
     }
+    for argument in &selection.capability_runtime_args {
+        if !runtime_args.contains(argument) {
+            runtime_args.push(argument.clone());
+        }
+    }
     let registration = onboarding::package_registration_node(
-        &command_name,
+        &selection.name,
         &dependency,
         entrypoint,
+        &selection.summary,
         &runtime_args,
     );
     let mut proposed = snapshot.parsed.clone();
@@ -327,7 +359,8 @@ fn add_registry_with_activation(
         specifier,
         dependency: &dependency,
         entrypoint,
-        name: &name_text,
+        name: name_text,
+        selection: &selection,
         runtime_args: &runtime_args,
         inspection: &inspection,
         dry_run,
@@ -412,34 +445,6 @@ fn select_dependency(
         ));
     }
     Ok(package.to_owned())
-}
-
-fn choose_registry_entrypoint<'a>(
-    descriptor: &'a package_store::Descriptor,
-    selected: Option<&'a str>,
-) -> Result<&'a str, String> {
-    if let Some(selected) = selected {
-        return descriptor
-            .entrypoints
-            .get_key_value(selected)
-            .map(|(key, _)| key.as_str())
-            .ok_or_else(|| format!(
-                "package advertises no plugin entrypoint {selected:?}; available entrypoints: {}",
-                descriptor.entrypoints.keys().cloned().collect::<Vec<_>>().join(", ")
-            ));
-    }
-    if descriptor.entrypoints.len() == 1 {
-        return Ok(descriptor.entrypoints.keys().next().unwrap());
-    }
-    Err(format!(
-        "package advertises multiple plugin entrypoints; select one with --entrypoint: {}",
-        descriptor
-            .entrypoints
-            .keys()
-            .cloned()
-            .collect::<Vec<_>>()
-            .join(", ")
-    ))
 }
 
 struct TemporaryRegistryDir(PathBuf);
@@ -633,6 +638,7 @@ struct RegistryPlan<'a> {
     dependency: &'a str,
     entrypoint: &'a str,
     name: &'a str,
+    selection: &'a onboarding::InstallationPlan,
     runtime_args: &'a [String],
     inspection: &'a RegistryInspection,
     dry_run: bool,
@@ -645,6 +651,7 @@ fn print_registry_plan(plan: RegistryPlan<'_>) {
         dependency,
         entrypoint,
         name,
+        selection,
         runtime_args,
         inspection,
         dry_run,
@@ -657,6 +664,20 @@ fn print_registry_plan(plan: RegistryPlan<'_>) {
     println!("  dependency key: {dependency}");
     println!("  entrypoint: {entrypoint}");
     println!("  command: {name}");
+    if let Some(declaration) = &selection.declaration_name {
+        println!("  selected provider declaration: {declaration:?}");
+    }
+    println!("  summary: {:?}", selection.summary);
+    if !selection.requested_capabilities.is_empty() {
+        println!(
+            "  requested extra capabilities: {}",
+            onboarding::format_registry_grants(&selection.requested_capabilities)
+        );
+        println!(
+            "  explicitly acknowledged capabilities: {}",
+            onboarding::format_registry_grants(&selection.provided_grants)
+        );
+    }
     println!("  metadata integrity: {}", inspection.integrity);
     println!("  runtime grants: {}", runtime_args.join(" "));
     println!(
@@ -2243,6 +2264,7 @@ mod tests {
             package_version: "1.2.3".to_owned(),
             entrypoints: BTreeMap::from([("./cli".to_owned(), "./cli.js".to_owned())]),
             assets: vec!["assets/data.txt".to_owned()],
+            commands: None,
         };
         let exports = BTreeMap::from([("./cli".to_owned(), "./cli.js".to_owned())]);
         let files = BTreeMap::from([
@@ -2284,6 +2306,189 @@ mod tests {
             )
             .unwrap_err()
             .contains("absent from the verified manifest")
+        );
+
+        let v2: package_store::Descriptor = serde_json::from_str(
+            r#"{"version":2,"package":"@scope/tool","packageVersion":"1.2.3","entrypoints":{"./cli":"./cli.js"},"assets":[],"commands":[{"name":"tool","entrypoint":"./cli","summary":"Run the tool"}]}"#,
+        )
+        .unwrap();
+        assert!(
+            package_store::validate_descriptor_members(
+                &v2,
+                "@scope/tool",
+                "1.2.3",
+                &exports,
+                Some(&files),
+            )
+            .is_ok()
+        );
+        let invalid_v1: package_store::Descriptor = serde_json::from_str(
+            r#"{"version":1,"package":"@scope/tool","packageVersion":"1.2.3","entrypoints":{"./cli":"./cli.js"},"assets":[],"commands":[]}"#,
+        )
+        .unwrap();
+        assert!(
+            package_store::validate_descriptor_members(
+                &invalid_v1,
+                "@scope/tool",
+                "1.2.3",
+                &exports,
+                Some(&files),
+            )
+            .unwrap_err()
+            .contains("version 1 plugin metadata must omit commands")
+        );
+    }
+
+    #[test]
+    fn registry_descriptor_version_presence_matrix_is_strict() {
+        let exports = BTreeMap::from([("./cli".to_owned(), "./cli.js".to_owned())]);
+        let valid = [
+            r#"{"version":1,"package":"@scope/tool","packageVersion":"1.2.3","entrypoints":{"./cli":"./cli.js"},"assets":[]}"#,
+            r#"{"version":2,"package":"@scope/tool","packageVersion":"1.2.3","entrypoints":{"./cli":"./cli.js"},"assets":[]}"#,
+            r#"{"version":2,"package":"@scope/tool","packageVersion":"1.2.3","entrypoints":{"./cli":"./cli.js"},"assets":[],"commands":[]}"#,
+            r#"{"version":2,"package":"@scope/tool","packageVersion":"1.2.3","entrypoints":{"./cli":"./cli.js"},"assets":[],"commands":[{"name":"tool","entrypoint":"./cli"}]}"#,
+        ];
+        for source in valid {
+            let descriptor: package_store::Descriptor = serde_json::from_str(source).unwrap();
+            assert!(
+                package_store::validate_descriptor_members(
+                    &descriptor,
+                    "@scope/tool",
+                    "1.2.3",
+                    &exports,
+                    None,
+                )
+                .is_ok(),
+                "{source}"
+            );
+        }
+        for source in [
+            r#"{"version":1,"package":"@scope/tool","packageVersion":"1.2.3","entrypoints":{"./cli":"./cli.js"},"assets":[],"commands":null}"#,
+            r#"{"version":2,"package":"@scope/tool","packageVersion":"1.2.3","entrypoints":{"./cli":"./cli.js"},"assets":[],"commands":null}"#,
+            r#"{"version":2,"package":"@scope/tool","packageVersion":"1.2.3","entrypoints":{"./cli":"./cli.js"},"assets":[],"future":true}"#,
+            r#"{"version":2,"version":2,"package":"@scope/tool","packageVersion":"1.2.3","entrypoints":{"./cli":"./cli.js"},"assets":[]}"#,
+        ] {
+            assert!(serde_json::from_str::<package_store::Descriptor>(source).is_err());
+        }
+        let legacy_commands: package_store::Descriptor = serde_json::from_str(
+            r#"{"version":1,"package":"@scope/tool","packageVersion":"1.2.3","entrypoints":{"./cli":"./cli.js"},"assets":[],"commands":[]}"#,
+        )
+        .unwrap();
+        assert!(
+            package_store::validate_descriptor_members(
+                &legacy_commands,
+                "@scope/tool",
+                "1.2.3",
+                &exports,
+                None,
+            )
+            .is_err()
+        );
+    }
+
+    #[test]
+    fn registry_v2_selection_requires_consent_and_uses_declared_summary() {
+        let temp = tempfile::tempdir().unwrap();
+        let root = temp.path();
+        let specifier = "jsr:@scope/registry-greeter@1.2.3";
+        fs::write(root.join("project.json"), b"{\"name\":\"consumer\"}\n").unwrap();
+        let cli = crate::compile::compile_source(
+            r#"(console:log "registry greeting")"#,
+            Some(Path::new("cli.lykn")),
+            false,
+            false,
+        )
+        .unwrap()
+        .into_bytes();
+        let descriptor = br#"{"version":2,"package":"@scope/registry-greeter","packageVersion":"1.2.3","entrypoints":{"./cli":"./cli.js"},"assets":[],"commands":[{"name":"registry-greeter","entrypoint":"./cli","summary":"Greet from registry","capabilities":[{"kind":"env","name":"REGISTRY_TOKEN"}]}]}"#.to_vec();
+        let files = BTreeMap::from([
+            ("cli.js".to_owned(), cli),
+            (package_store::DESCRIPTOR_FILE.to_owned(), descriptor),
+        ]);
+        let manifest = files
+            .iter()
+            .map(|(path, bytes)| {
+                (
+                    format!("/{path}"),
+                    serde_json::json!({
+                        "size": bytes.len(),
+                        "checksum": package_store::sha_integrity(bytes),
+                    }),
+                )
+            })
+            .collect::<serde_json::Map<_, _>>();
+        let mut responses = BTreeMap::from([(
+            "@scope/registry-greeter/1.2.3_meta.json".to_owned(),
+            serde_json::to_vec(&serde_json::json!({
+                "exports": {"./cli":"./cli.js"},
+                "manifest": manifest,
+            }))
+            .unwrap(),
+        )]);
+        for (path, bytes) in files {
+            responses.insert(format!("@scope/registry-greeter/1.2.3/{path}"), bytes);
+        }
+        let registry = FixtureRegistry {
+            responses,
+            requests: Mutex::new(Vec::new()),
+            mutate_after_request: None,
+        };
+        let discovery = super::super::discover(root, &BTreeSet::new());
+        let original = fs::read(root.join("project.json")).unwrap();
+        let missing = add_registry_with(
+            &discovery,
+            &BTreeSet::new(),
+            RegistryAddRequest {
+                specifier,
+                entrypoint_selector: None,
+                command_selector: None,
+                name_selector: Some("registry-alias"),
+                dependency_selector: None,
+                dry_run: true,
+                explicit_runtime_args: &["--allow-env=REGISTRY_TOKEN".to_owned()],
+                grants: &[],
+                offline: false,
+            },
+            &registry,
+        )
+        .unwrap_err();
+        assert!(
+            missing.contains("missing explicit declaration consent"),
+            "{missing}"
+        );
+        assert_eq!(fs::read(root.join("project.json")).unwrap(), original);
+        assert!(!root.join("target").exists());
+        assert!(!root.join(package_store::TOOL_LOCK).exists());
+
+        add_registry_with(
+            &super::super::discover(root, &BTreeSet::new()),
+            &BTreeSet::new(),
+            RegistryAddRequest {
+                specifier,
+                entrypoint_selector: None,
+                command_selector: Some("registry-greeter"),
+                name_selector: Some("registry-alias"),
+                dependency_selector: None,
+                dry_run: false,
+                explicit_runtime_args: &[],
+                grants: &["env=REGISTRY_TOKEN".to_owned()],
+                offline: false,
+            },
+            &registry,
+        )
+        .unwrap();
+        let project: Value =
+            serde_json::from_slice(&fs::read(root.join("project.json")).unwrap()).unwrap();
+        let command = &project["lykn"]["plugins"]["commands"][0];
+        assert_eq!(command["name"], "registry-alias");
+        assert_eq!(command["summary"], "Greet from registry");
+        assert_eq!(command["provider"]["entrypoint"], "./cli");
+        assert!(
+            command["provider"]["runtimeArgs"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .any(|argument| argument == "--allow-env=REGISTRY_TOKEN")
         );
     }
 
@@ -2331,10 +2536,12 @@ mod tests {
             RegistryAddRequest {
                 specifier,
                 entrypoint_selector: None,
+                command_selector: None,
                 name_selector: Some("fixture-tool"),
                 dependency_selector: None,
                 dry_run: false,
                 explicit_runtime_args: &[],
+                grants: &[],
                 offline: true,
             },
             &registry,
@@ -2420,10 +2627,12 @@ mod tests {
             RegistryAddRequest {
                 specifier,
                 entrypoint_selector: Some("./cli"),
+                command_selector: None,
                 name_selector: Some("fixture-tool"),
                 dependency_selector: None,
                 dry_run: true,
                 explicit_runtime_args: &[],
+                grants: &[],
                 offline: false,
             },
             &registry,
@@ -2448,10 +2657,12 @@ mod tests {
             RegistryAddRequest {
                 specifier,
                 entrypoint_selector: Some("./cli"),
+                command_selector: None,
                 name_selector: Some("fixture-tool"),
                 dependency_selector: None,
                 dry_run: false,
                 explicit_runtime_args: &[],
+                grants: &[],
                 offline: false,
             },
             &registry,
@@ -2510,10 +2721,12 @@ mod tests {
             RegistryAddRequest {
                 specifier,
                 entrypoint_selector: Some("./check"),
+                command_selector: None,
                 name_selector: Some("fixture-second"),
                 dependency_selector: Some("@scope/registry-tool"),
                 dry_run: false,
                 explicit_runtime_args: &[],
+                grants: &[],
                 offline: false,
             },
             &registry,
@@ -2536,10 +2749,12 @@ mod tests {
             RegistryAddRequest {
                 specifier,
                 entrypoint_selector: Some("./cli"),
+                command_selector: None,
                 name_selector: Some("fixture-tool"),
                 dependency_selector: Some("@scope/registry-tool"),
                 dry_run: true,
                 explicit_runtime_args: &[],
+                grants: &[],
                 offline: true,
             },
             &registry,
@@ -2571,10 +2786,12 @@ mod tests {
                 RegistryAddRequest {
                     specifier,
                     entrypoint_selector: Some("./cli"),
+                    command_selector: None,
                     name_selector: Some("missing-entrypoint"),
                     dependency_selector: Some("@scope/registry-tool"),
                     dry_run,
                     explicit_runtime_args: &[],
+                    grants: &[],
                     offline: true,
                 },
                 &registry,
@@ -2599,10 +2816,12 @@ mod tests {
             RegistryAddRequest {
                 specifier,
                 entrypoint_selector: Some("./cli"),
+                command_selector: None,
                 name_selector: Some("fixture-tool"),
                 dependency_selector: None,
                 dry_run: false,
                 explicit_runtime_args: &[],
+                grants: &[],
                 offline: true,
             },
             &registry,
@@ -2624,10 +2843,12 @@ mod tests {
             RegistryAddRequest {
                 specifier,
                 entrypoint_selector: Some("./cli"),
+                command_selector: None,
                 name_selector: Some("fixture-again"),
                 dependency_selector: Some("@scope/registry-tool"),
                 dry_run: false,
                 explicit_runtime_args: &[],
+                grants: &[],
                 offline: true,
             },
             &registry,
@@ -2739,10 +2960,12 @@ mod tests {
             RegistryAddRequest {
                 specifier,
                 entrypoint_selector: Some("./cli"),
+                command_selector: None,
                 name_selector: Some("marker-tool"),
                 dependency_selector: None,
                 dry_run: true,
                 explicit_runtime_args: &explicit_runtime_args,
+                grants: &[],
                 offline: false,
             },
             &registry,
@@ -2759,10 +2982,12 @@ mod tests {
             RegistryAddRequest {
                 specifier,
                 entrypoint_selector: Some("./cli"),
+                command_selector: None,
                 name_selector: Some("marker-tool"),
                 dependency_selector: None,
                 dry_run: false,
                 explicit_runtime_args: &explicit_runtime_args,
+                grants: &[],
                 offline: false,
             },
             &registry,
@@ -2909,10 +3134,12 @@ mod tests {
             RegistryAddRequest {
                 specifier,
                 entrypoint_selector: None,
+                command_selector: None,
                 name_selector: None,
                 dependency_selector: None,
                 dry_run: false,
                 explicit_runtime_args: &[],
+                grants: &[],
                 offline: false,
             },
             &registry,
@@ -2972,10 +3199,12 @@ mod tests {
             RegistryAddRequest {
                 specifier,
                 entrypoint_selector: None,
+                command_selector: None,
                 name_selector: Some("scoped-tool"),
                 dependency_selector: None,
                 dry_run: false,
                 explicit_runtime_args: &scoped_args,
+                grants: &[],
                 offline: false,
             },
             &registry,
@@ -3068,10 +3297,12 @@ mod tests {
             RegistryAddRequest {
                 specifier,
                 entrypoint_selector: None,
+                command_selector: None,
                 name_selector: Some("healthy-tool"),
                 dependency_selector: None,
                 dry_run: false,
                 explicit_runtime_args: &[],
+                grants: &[],
                 offline: false,
             },
             &registry,
@@ -3087,10 +3318,12 @@ mod tests {
             RegistryAddRequest {
                 specifier,
                 entrypoint_selector: None,
+                command_selector: None,
                 name_selector: Some("second-tool"),
                 dependency_selector: Some("second-alias"),
                 dry_run: false,
                 explicit_runtime_args: &[],
+                grants: &[],
                 offline: false,
             },
             &registry,
@@ -3160,10 +3393,12 @@ mod tests {
             RegistryAddRequest {
                 specifier,
                 entrypoint_selector: None,
+                command_selector: None,
                 name_selector: Some("second-tool"),
                 dependency_selector: Some("second-alias"),
                 dry_run: false,
                 explicit_runtime_args: &[],
+                grants: &[],
                 offline: false,
             },
             &registry,
@@ -3179,10 +3414,12 @@ mod tests {
             RegistryAddRequest {
                 specifier,
                 entrypoint_selector: None,
+                command_selector: None,
                 name_selector: Some("third-tool"),
                 dependency_selector: Some("third-alias"),
                 dry_run: false,
                 explicit_runtime_args: &[],
+                grants: &[],
                 offline: false,
             },
             &registry,
@@ -3427,10 +3664,12 @@ mod tests {
             RegistryAddRequest {
                 specifier,
                 entrypoint_selector: None,
+                command_selector: None,
                 name_selector: Some("healthy-tool"),
                 dependency_selector: Some("healthy-alias"),
                 dry_run: false,
                 explicit_runtime_args: &[],
+                grants: &[],
                 offline: false,
             },
             &registry,
@@ -3446,10 +3685,12 @@ mod tests {
             RegistryAddRequest {
                 specifier,
                 entrypoint_selector: None,
+                command_selector: None,
                 name_selector: Some("before-tool"),
                 dependency_selector: Some("before-alias"),
                 dry_run: false,
                 explicit_runtime_args: &[],
+                grants: &[],
                 offline: false,
             },
             &registry,
@@ -3521,10 +3762,12 @@ mod tests {
             RegistryAddRequest {
                 specifier,
                 entrypoint_selector: None,
+                command_selector: None,
                 name_selector: Some("before-tool"),
                 dependency_selector: Some("before-alias"),
                 dry_run: false,
                 explicit_runtime_args: &[],
+                grants: &[],
                 offline: false,
             },
             &registry,
@@ -3545,10 +3788,12 @@ mod tests {
             RegistryAddRequest {
                 specifier,
                 entrypoint_selector: None,
+                command_selector: None,
                 name_selector: Some("after-tool"),
                 dependency_selector: Some("after-alias"),
                 dry_run: false,
                 explicit_runtime_args: &[],
+                grants: &[],
                 offline: false,
             },
             &registry,
@@ -3595,10 +3840,12 @@ mod tests {
             RegistryAddRequest {
                 specifier,
                 entrypoint_selector: None,
+                command_selector: None,
                 name_selector: Some("after-tool"),
                 dependency_selector: Some("after-alias"),
                 dry_run: false,
                 explicit_runtime_args: &[],
+                grants: &[],
                 offline: false,
             },
             &registry,
@@ -3622,10 +3869,12 @@ mod tests {
             RegistryAddRequest {
                 specifier,
                 entrypoint_selector: None,
+                command_selector: None,
                 name_selector: Some("healthy-tool"),
                 dependency_selector: Some("healthy-alias"),
                 dry_run: false,
                 explicit_runtime_args: &[],
+                grants: &[],
                 offline: false,
             },
             &registry,
@@ -3662,10 +3911,12 @@ mod tests {
             RegistryAddRequest {
                 specifier,
                 entrypoint_selector: None,
+                command_selector: None,
                 name_selector: Some("healthy-tool"),
                 dependency_selector: Some("healthy-alias"),
                 dry_run: false,
                 explicit_runtime_args: &[],
+                grants: &[],
                 offline: false,
             },
             &registry,
