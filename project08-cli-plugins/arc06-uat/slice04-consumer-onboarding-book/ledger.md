@@ -1,7 +1,9 @@
 # Arc06 S04 ledger
 
-Current: clean book candidate7dc9066d/tree0271460f is in root IAB and sole fresh
-content/ordinary-consumer review, using merged source36279014/pinnedfe89 under
+Current: clean book candidate7dc9066d/tree0271460f is HOLD after sole fresh
+[review](cdc-verification.md); five original chapter gaps route to one prepared
+[correction](cc-prompt-iteration02.md), pending root reader lease return. Uses
+merged source36279014/pinnedfe89 under
 [retained assignment](cc-prompt-iteration01.md). CC leases/sessions returned.
 Native test-build15/fmt/Clippy, normal HTML+EPUB/ZIP/diff are author-tool-attested
 passes on identical precommit draft content, without saved raw native logs or a
