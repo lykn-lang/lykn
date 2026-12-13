@@ -164,6 +164,17 @@ behavior. Report what each check does and does not establish.
 
 ## Git, safety and external actions
 
+Keep integration history linear. When a task branch has diverged, rebase its
+commits onto the verified target tip and revalidate the rebased candidate.
+Integrate only by fast-forward, using `git merge --ff-only` for local branch
+integration. Do not create merge commits in local or hosted integration.
+Use an explicit rebase for a divergent checkout and fast-forward-only pulls
+for ordinary synchronization.
+
+Rewriting published history requires explicit operator authorization for the
+affected ref and range. Preserve a recovery ref, verify the intended content
+and exact remote tip, and use a force-push with an explicit lease on that tip.
+
 Inspect and stage only the paths authorized for the task. Preserve unrelated
 working-tree changes and existing evidence. Use explicit path lists with
 `git commit --only`; do not blanket-stage. Assistant-authored commits include
