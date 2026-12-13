@@ -28,6 +28,20 @@ before closing the layout gate or adopting any of these four as #10 goldens.
 The remaining batches stay in the arc and project roadmaps. Local task work
 does not grant release integration or publication.
 
+## Candidate ready for layout review
+
+The exact local source revision is
+`9be05b5fac0b6baf5cfa204ca99512560b3863cc`. See the
+[implementation return](closing-report.md),
+[independent verification](cdc-verification.md) and
+[layout comparison](artifacts/layout-review.md). The original assignment and
+two small refinements remain preserved
+([names and notices](cc-prompt-iteration01.md),
+[Shape annotation](cc-prompt-iteration02.md)).
+Operator disposition is pending before #10 golden adoption.
+
 ## Version history
 
 - 2026-12-13 v1.0. Opened the data and collections batch through layout review.
+- 2026-12-13 v1.1. Recorded the four runnable candidates at their exact
+  layout review pin, with the existing compiler advisories disclosed.
