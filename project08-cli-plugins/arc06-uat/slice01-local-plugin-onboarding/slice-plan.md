@@ -35,10 +35,10 @@ are checked before spawn. Explicitly preserve old manual registration controls.
 
 | Prompt | Date / predecessor | Reason and disposition |
 |---|---|---|
-| `arc06-uat/slice01-local-plugin-onboarding/cc-prompt.md` | 2026-12-12; none | Issued at planning925f02a9 to `/root/cdc_arc06/cc_arc06_s01`, requested OpenAI gpt-6-luna/high, fork none. Active initial S01 local installer. Corrections0/5. |
-| `arc06-uat/slice01-local-plugin-onboarding/cc-prompt-iteration01.md` | 2026-12-12; initial prompt | Pre-edit refinement: exact ordered integer JSON representation and explicit unsupported-numeric refusal; correct CC close-record ownership. Ready for issue. Initial prompt superseded before source edits; executed corrections0/5. |
+| `arc06-uat/slice01-local-plugin-onboarding/cc-prompt.md` | 2026-12-12; none | Issued at planning925f02a9 to `/root/cdc_arc06/cc_arc06_s01`, requested OpenAI gpt-6-luna/high, fork none. Superseded before source edits by refinement01; preserved original assignment. |
+| `arc06-uat/slice01-local-plugin-onboarding/cc-prompt-iteration01.md` | 2026-12-12; initial prompt | Issued at planningbb4c6de8 to same CC, acknowledged. Active pre-edit refinement: exact ordered integer JSON/unsupported-numeric refusal and corrected CC close-record ownership. Initial superseded before source edits; executed corrections0/5. |
 
-Current assignment is refinement01 upon issue, preserving initial prompt/history.
+Current assignment is active refinement01, preserving initial prompt/history.
 CC owns task
 source/index/build until explicit return. CDC owns all
 canonical planning; only `artifacts/cc-execution.md` is delegated serially to CC
