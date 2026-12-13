@@ -1,6 +1,6 @@
 # S05 — registry capability validation repair
 
-Status: initial assignment ready, source lease pending readback. 2026-12-13.
+Status: initial readback accepted; CC holds source/index/build. 2026-12-13.
 [Arc](../arc-plan.md) · [ledger](ledger.md) · [assignment](cc-prompt.md).
 
 Deliver the Operator's three requested fixes as one reviewed change, merged
@@ -96,3 +96,10 @@ one mutation owner and a merge endpoint make this executable without a new inqui
 
 Initial `cc-prompt.md`: Operator-directed replacement for unfinished C02;
 ready for CC readback on the isolated fix branch. No S05 work yet claimed done.
+
+2026-12-13: source-cited readback accepted at the exact fix-branch input. CC
+confirmed full 3.2 entrypoint/PM and required sections, retained domain intake,
+complete two-file diff, shared-validator boundary, real component-test limits and
+the explicit guide wording. Root's conditional source/index/build lease transferred
+to CC. Commit precedes the one final author full gate; then sole fresh review and
+root ff-only merge. All three outcome rows remain open; no book work authorized.
