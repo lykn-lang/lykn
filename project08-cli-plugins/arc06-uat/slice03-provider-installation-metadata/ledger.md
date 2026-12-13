@@ -9,6 +9,12 @@ S030/5 distinct from S01used3/5/S02used2/5. Source/index/build remains CDC until
 readback acceptance. Nine rows/all37 child/nine arc canonical states stay OPEN;
 no platform/public-v2 or human acceptance follows from assignment readiness.
 
+Initial prompt5d0e3370 complete source-cited readback accepted; same Luna/high
+owns source/index/build at clean287ad069, initialS030/5. Dated addendum01 retains
+custom NAME hint<=128/empty-list basename fallback above128 through the existing
+Lykn renderer, root-approved before generator edits. Original fixed-greeter prompt
+preserved; no name-limit regression, new architecture or correction reset.
+
 Readiness only: root approved the full30deef29 proposal with five explicit
 refinements in [schema-contract.md](schema-contract.md). Source remains v1;
 S03 is unassigned pending exact independently locally reviewed S02. No criterion
