@@ -1,0 +1,50 @@
+;; Adapted from LFE examples/church.lfe at
+;; https://github.com/lfe/lfe, commit 0aa820e93bb592a821fe0a50b1db7e8926e56b30.
+;; Copyright (c) 2013-2020 Duncan McGreggor
+;; Licensed under the Apache License, Version 2.0 (the "License");
+;; you may not use this file except in compliance with the License.
+;; You may obtain a copy of the License at http://www.apache.org/licenses/LICENSE-2.0
+;; Unless required by applicable law or agreed to in writing, software
+;; distributed under the License is distributed on an "AS IS" BASIS,
+;; WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+;; See the License for the specific language governing permissions and
+;; limitations under the License.
+;; This Lykn adaptation keeps curried numerals and bounds construction at 25.
+
+;; A numeral has shape increment → seed → result. :function records its callable
+;; boundary; the nested callable shape is described here rather than overtyped.
+(func zero-numeral
+  :args ()
+  :returns :function
+  :body
+  (fn (:function increment)
+    (fn (:any seed) seed)))
+
+(func church-successor
+  :args (:function numeral)
+  :returns :function
+  :body
+  (fn (:function increment)
+    (fn (:any seed)
+      (increment ((numeral increment) seed)))))
+
+(func church-from-integer
+  :args (:number count)
+  :returns :function
+  :pre (and (Number:isInteger count) (>= count 0) (<= count 25))
+  :body
+  (if (= count 0)
+    (zero-numeral)
+    (church-successor (church-from-integer (- count 1)))))
+
+(func church-to-integer
+  :args (:function numeral)
+  :returns :number
+  :body
+  ((numeral (fn (:number value) (+ value 1))) 0))
+
+(console:log
+  (JSON:stringify
+    (Array:from #a(0 3 5 25)
+      (fn (:number count)
+        (church-to-integer (church-from-integer count))))))
