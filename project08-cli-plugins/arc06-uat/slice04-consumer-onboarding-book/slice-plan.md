@@ -1,6 +1,15 @@
 # Arc06 S04 — consumer onboarding in the book
 
-Status: resumed delta readback accepted; CC owns book/index/build; 2026-12-13. [Arc](../arc-plan.md), [ledger](ledger.md).
+Status: chapter drafting; required nonproject docs gate red, other work proceeds; 2026-12-13. [Arc](../arc-plan.md), [ledger](ledger.md).
+
+Current gate limit: pinnedfe89 `lykn test --docs src --fence lisp` in the
+authoritative nonproject book extracted178 files/429 blocks/19 skipped, then
+failed1 on missing book/project.json. Raw `/private/tmp/arc06-s04-lisp-fence-baseline.raw`;
+cause beyond that observation is unestablished. Public test help offers no config
+override. Root explicitly directs ordinary chapter/normal-project workflows and
+native formats to proceed, retaining this red gate: no fake manifest, old binary,
+source change or further diagnosis. At concrete handoff root owns the separate
+minimal source-triage decision if still needed; S04 cannot close while unmet.
 
 Operator's current endpoint is fixes + merge, then return here. Resume the same
 book intake with the accepted merged-source pin; do not restart predecessors or

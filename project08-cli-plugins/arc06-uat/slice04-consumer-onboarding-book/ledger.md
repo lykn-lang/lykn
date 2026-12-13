@@ -5,6 +5,12 @@ Current: S05 independent acceptance and parent-feature merge gate are met at
 retained; same nine outcomes/gates, one author/one independent reviewer plus root
 IAB. Earlier dependency checkpoints below are historical; nine rows remain open.
 
+Required docs gate currently red: authoritative book-root baseline extracted
+178/429/19 skipped then failed1 reading missing project.json; this is not a
+chapter pass. Root directs draft/workflows/native formats forward without source
+triage or a manifest workaround; root decides the separate source action at
+reviewable handoff. S04-07/09 remain open, all original gates preserved.
+
 [Plan](slice-plan.md). Opened 2026-12-12; nine open, zero done/deferred/no-op.
 
 CURRENT2026-12-13: source F01 HOLD freezes book. Complete174-line initial/source-
