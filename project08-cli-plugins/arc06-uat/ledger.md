@@ -1,5 +1,11 @@
 # Arc06 ledger
 
+Current execution2026-12-13: S03 initial prompt5d0e3370/242 plus approved naming
+addendum85468d74/64 fully read/acknowledged, exclusive source/index/build with
+same Luna/high from287ad069, initialS030/5. Compiled metadata/dist/CLI wiring and
+initial focused witnesses are WIP, not a candidate/local acceptance. All37 child/
+nine arc rows and final actual platform/close remain OPEN; S04 still unassigned.
+
 Latest S02: independent LOCAL PASS287ad069/tree39b0849a/used2/5, no local
 finding. [Exact nine-row walk](slice02-registry-plugin-onboarding/cdc-verification.md)
 and retrospective retain current own oracle1/1/package15/15, same-product own4112
@@ -52,6 +58,9 @@ actual identities/controls. No S02 local pass/S03 coding or canonical close.
 | A06-09 | The delivered UAT changes compose under fresh independent review. | Reconcile all child/arc rows and additional intake, actual final candidate/gates and unresolved findings; record verdict, close and retrospective. | serious | Framework arc composition | open | | No closure from planning or implementer proposed-done alone. |
 
 ## Version history
+
+- v0.11 — 2026-12-13: record S03 accepted assignment/readback and bounded naming
+  refinement before generator edits; no acceptance/count or external-scope change.
 
 - v0.10 — 2026-12-12: independent local S02 pass/current oracle, exact proof
   applicability and retrospective; S03 predecessor met, canonical counts unchanged.

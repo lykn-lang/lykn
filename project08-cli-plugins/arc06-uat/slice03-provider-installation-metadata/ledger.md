@@ -15,9 +15,9 @@ custom NAME hint<=128/empty-list basename fallback above128 through the existing
 Lykn renderer, root-approved before generator edits. Original fixed-greeter prompt
 preserved; no name-limit regression, new architecture or correction reset.
 
-Readiness only: root approved the full30deef29 proposal with five explicit
-refinements in [schema-contract.md](schema-contract.md). Source remains v1;
-S03 is unassigned pending exact independently locally reviewed S02. No criterion
+Earlier design readiness: root approved the full30deef29 proposal with five explicit
+refinements in [schema-contract.md](schema-contract.md). Source was v1 and S03
+was unassigned pending independently locally reviewed S02 at that checkpoint. No criterion
 closes from schema approval or the author-only Deno permission-composition check.
 
 Root-approved source refinement2026-12-12: normal build validates v2 and emits

@@ -2,7 +2,7 @@
 arc: arc06-uat
 project: project08-cli-plugins
 status: active
-version: "0.10"
+version: "0.11"
 implementation-source: release/0.6.x
 ---
 
@@ -16,6 +16,15 @@ produced; slice evidence stays in its owning slice's `artifacts/`. No empty
 artifact or close-record placeholders are created during planning.
 
 ## Authority and current finding
+
+Current execution2026-12-13: S03 initial242-line prompt5d0e3370 and dated64-line
+generator refinement85468d74 have complete source-cited readback/acknowledgment;
+same approved Luna/high CC holds source/index/build from clean287ad069, S030/5.
+Generator-only naming hold is released: NAME hint<=128, empty-command fallback
+above128, all existing lexical/bootstrap behavior retained. Library metadata/
+dist and CLI wiring compile; initial focused custom-name/selection/consent
+controls pass, but no committed S03 candidate or acceptance yet. All37/nine
+canonical rows/final platform/close stay OPEN; no external action or S04 lease.
 
 Latest S02: independent LOCAL PASS287ad069/tree39b0849a after two preserved
 corrections, no unresolved local correctness/policy findings. Own current
