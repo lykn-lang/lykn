@@ -26,3 +26,13 @@ no inferred aggregate totals or independent full-gate pass. Execution record
 was moved unchanged from its incorrectly authored slice-root location; this
 does not establish original path compliance. Original proposed-done history
 remains, correction01 supplies current captured evidence when executed.
+
+## Correction01 candidate evidence update
+
+The earlier proposed result above describes initial candidate `593a0a1d`, which CDC held. Correction01 repaired the four findings and produced candidate `dc121515e1ee748ab0ffbc1b6da7dd982ffd2d18` (tree `81254a23340be1dc9a00edee412b7dbd60c4c57e`); its actual commit body was inspected and the two coauthor trailers are adjacent. The source checkout is clean.
+
+Correction01's retained raw evidence and checksums are indexed in [the correction01 evidence index](artifacts/c01-evidence-index.md). The post-commit package inventory lists 101 paths. The first ordinary unchanged `make check` attempt stopped at cleanup with exit 2 on host permission denials; the unchanged command then passed at the committed candidate with approved native build access. It reports full Lykn 1,578/67 steps, Deno 482, documentation 482, and all Rust test summary rows green. Affected integration populations are `plugins_add` 15, `plugin_create` 11, `plugins_package` 1, and `plugins_package_dist` 9. Initial593 did not retain raw gate logs/counts; those remain earlier CC attestation only and are not reconstructed from this run.
+
+This remains CC proposed completion pending CDC independent disposition. The required Linux witness, multi-slice integration/closure, and human UAT remain open; no Linux success, remote publication, or merge is claimed. Correction accounting: S03 correction01 executed 1/5; S01 used 3/5 and S02 used 2/5 separately.
+
+Evidence-only precision addendum (2026-12-13): `artifacts/c01-evidence-index.md` now maps final full-gate, package, frontend, targeted and public-v1 receipts to argv, cwd, source stage, recorded environment, exit, and populations, labeling transcript-only or unavailable details. The 1,578/67-step main Lykn/JS suite is distinct from one documentation runner with 482 passes; the earlier “Deno suite 482” wording double-counted the same docs population and is superseded. The public-v1 cold prestate was tool-observed but not saved among the 55 raw files; this remains attestation and was not reconstructed or rerun. No source checkout, Git index, build output, raw receipt, or correction count changed; only delegated evidence markdown was appended.

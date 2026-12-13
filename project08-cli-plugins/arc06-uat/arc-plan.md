@@ -2,7 +2,7 @@
 arc: arc06-uat
 project: project08-cli-plugins
 status: active
-version: "0.12"
+version: "0.13"
 implementation-source: release/0.6.x
 ---
 
@@ -16,6 +16,16 @@ produced; slice evidence stays in its owning slice's `artifacts/`. No empty
 artifact or close-record placeholders are created during planning.
 
 ## Authority and current finding
+
+Current2026-12-13: S03 independent LOCAL PASSdc121515/tree81254a23, used1/5,
+no unresolved local findings. Own full Mac0/keyRust109/257/1222/main1578/67steps/
+docs482, actual saved-prestate public-v1 cold add/invoke, generated-v2 provider/
+consumer and policy controls in [exact local review](slice03-provider-installation-metadata/cdc-verification.md).
+All nine S03/37child/ninearc canonical states/latest Linux/fresh composition/human
+gates remain open. This permits S04 exact book assignment under retained bounded
+sequence; earlier S03 HOLD/assignment paragraphs remain history. Source/index/
+build currently CDC; root may coordinate fresh source build-only review while
+S04 CC uses independently pinned copied65e405 binary and book-only lease.
 
 S03 correction01 at8aba41e1 complete source-cited readback accepted; same
 Luna/high source/index/build lease from593, executed1/5. All original bounds,

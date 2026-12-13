@@ -1,5 +1,12 @@
 # Arc06 ledger
 
+Current2026-12-13: S03 independently LOCAL PASSdc121515/tree81254a23, used1/5,
+own full Mac0/public saved-cold/local v2/policy/old-host controls and complete
+[nine-row verification](slice03-provider-installation-metadata/cdc-verification.md)/retro.
+No unresolved local finding; S04 exact-book predecessor met. All37child/ninearc
+canonical rows/latest actual Linux/fresh/human gates remain OPEN; no external
+authority transferred. Earlier held stages are superseded historical checkpoints.
+
 S03 correction01 at8aba41e1 readback accepted; same Luna/high implementing
 from593 with exclusive source/index/build, executed1/5. Exact slice readback
 retains tests/raw ownership and legacy/v2 boundary; canonical counts unchanged.
@@ -68,6 +75,9 @@ actual identities/controls. No S02 local pass/S03 coding or canonical close.
 | A06-09 | The delivered UAT changes compose under fresh independent review. | Reconcile all child/arc rows and additional intake, actual final candidate/gates and unresolved findings; record verdict, close and retrospective. | serious | Framework arc composition | open | | No closure from planning or implementer proposed-done alone. |
 
 ## Version history
+
+- v0.13 — 2026-12-13: independent local S03 pass/current raw evidence and full
+  row disposition/retro; S04 predecessor met, canonical/platform counts unchanged.
 
 - v0.12 — 2026-12-13: preserve S03 initial HOLD/four findings, exact own controls,
   attestation/placement qualification and bounded correction01; counts unchanged.

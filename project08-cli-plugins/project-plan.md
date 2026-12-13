@@ -1,7 +1,7 @@
 ---
 project: project08-cli-plugins
 status: active
-version: "1.31"
+version: "1.32"
 planned-release: null
 implementation-source: release/0.6.x
 depends-on: []
@@ -22,6 +22,13 @@ core commands. Bitwig controller tooling is the first motivating consumer;
 the extension contract should serve unrelated domains too.
 
 ## Authorization and current status
+
+Current2026-12-13: S03 independent LOCAL PASSdc121515/tree81254a23 after1/5,
+own full Mac0/current saved-cold public-v1/generated-v2/policy/old-host proof;
+[exact verification/retro](arc06-uat/slice03-provider-installation-metadata/cdc-verification.md)
+records no unresolved local finding. S04 local predecessor met under retained
+sequence. Canonical37child/ninearc OPEN and project7done/14open unchanged;
+latest-source Linux/fresh final composition and explicit human endpoints pending.
 
 S03 first correction8aba41e1 readback accepted; same Luna/high implementing
 from593, executed1/5, source/index/build lease explicitly transferred. All

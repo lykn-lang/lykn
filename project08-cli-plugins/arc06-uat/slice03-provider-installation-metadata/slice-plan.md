@@ -1,6 +1,6 @@
 # Arc06 S03 — provider installation metadata
 
-Status: initial593 HELD; correction01 readback accepted/implementing; 2026-12-13. [Arc](../arc-plan.md), [ledger](ledger.md).
+Status: independent LOCAL PASSdc121515; canonical/platform close held; 2026-12-13. [Arc](../arc-plan.md), [ledger](ledger.md).
 Depends on independently locally accepted S01/S02 under
 [Arc06's bounded sequencing amendment](../artifacts/initial-batch-sequencing.md),
 with canonical platform/child closure still held. The schema design is now
@@ -8,6 +8,15 @@ explicitly approved below; current source remains strict v1 until its own
 assigned implementation and verification.
 Artifacts: schema-review examples and actual build/dist/consumer/gate receipts
 in this slice's `artifacts/` when produced; the public contract stays in source.
+
+Current independent LOCAL PASSdc121515/tree81254a23, used1/5, no unresolved
+local correctness/policy finding. [Exact nine-row verification](cdc-verification.md)
+and [retrospective](cdc-retrospective.md) retain complete source review, own
+unchanged full Mac gate109/257/1222+1578/67steps+docs482, actual public-v1 cold
+prestate/add/invoke and generated-v2 author/consumer/policy controls. This meets
+S04 local predecessor only; all nine S03/37child/ninearc canonical rows/latest
+Linux/fresh composition/human close remain open. Earlier HOLD/assignment states
+below are preserved superseded checkpoints, not live defects.
 
 Current independent review: clean593a0a1d/tree1ffb8921 has four bounded
 findings (own-generator metadata stillv1, normalized drive path admission,
