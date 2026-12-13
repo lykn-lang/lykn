@@ -1,0 +1,113 @@
+---
+project: project08-maintenance
+status: active
+version: "1.0"
+planned-release: null
+depends-on: []
+blocks: []
+related: [project01-mvp, project02-language-toolchain-alignment, project03-language-evolution, project07-core-library-research]
+---
+
+# Lykn maintenance
+
+## Purpose and lifetime
+
+Keep small and cross-project user-facing problems owned until their actual
+resolution, without requiring a new project for every report. This is an
+ongoing maintenance programme, not an indefinitely open implementation arc.
+Individual slices and arcs have finite outcomes and close normally. New intake
+does not reopen accepted historical work or inherit its acceptance.
+
+The initial intake is the nine open GitHub issues reviewed on 2026-12-13.
+All remain open; this plan records work, not fixes or permission to close them.
+Historical issue reproductions reference source
+[release/0.6.x at 2d0470ea](https://github.com/lykn-lang/lykn/commit/2d0470ea3ecddfe63bad77eeb062815021bf7314).
+That is evidence provenance, not the current execution baseline: other-machine
+CI repairs are proceeding independently. Refresh source and planning pins before
+any assignment. No CI diagnosis or source mutation is authorized by this intake.
+
+## Layout, workflow and authority
+
+Operator confirmed `project08-maintenance/` on 2026-12-13 in the existing
+`planning` branch, `.worktrees/planning`. Use the canonical project/arc/slice
+plans and sibling ledgers. One-slice work is collapsed directly under this
+project; durable evidence defaults to the owning slice's `artifacts/` when
+needed. No redundant source copies or empty evidence directories are required.
+
+CDC owns planning and coordination with Duncan (Operator). Future implementation
+uses the default Two-Contributor Workflow: a separately assigned CC implements,
+CDC independently verifies in `cdc-verification.md`. No CC is assigned now.
+The records below are requirements/roadmap plans, not issued open sets: no
+`cc-prompt.md` exists or is authorized until source-grounded design, applicable
+domain guidance, sizing and Operator decisions make the assignment ready.
+No Autonomous Mode, implementation, experiment, new dependency, release,
+publication or issue closure is authorized. Investigation-only work needs its
+own usefulness/applicability/resource agreement before starting.
+
+Current authority covers these planning changes, a normal push of planning
+(rebasing local commits if needed), and a tracking comment on each issue after
+the pushed documents are verified. Preserve existing prompts and verdicts.
+
+## Issue ownership and roadmap
+
+| Issue | Primary owner / useful result | Inputs and current state |
+| --- | --- | --- |
+| [#3 diagnostic phase](https://github.com/lykn-lang/lykn/issues/3) | [Slice02 expression diagnostic disposition](slice02-expression-diagnostic-disposition/slice-plan.md): resolve the remaining pre-emission diagnostic contract | P02 Arc10/S04 and P03 checked emission; bug repair exists, phase decision remains |
+| [#4 source maps](https://github.com/lykn-lang/lykn/issues/4) | [Arc02 source-map debugging](arc02-source-map-debugging/arc-plan.md): usable maps through supported compiler/build consumers | Post-0.6.0 intent; design and implementation gated |
+| [#5 dependency addition](https://github.com/lykn-lang/lykn/issues/5) | [Slice01 dependency-add reconciliation](slice01-dependency-add-reconciliation/slice-plan.md): reconcile the ticket with accepted `add` behavior | P02 Arc06/S03 and host acceptance; fresh reconciliation required |
+| [#6 cache wrapper](https://github.com/lykn-lang/lykn/issues/6) | [Arc01 dependency lifecycle, DL-02](arc01-dependency-lifecycle/ledger.md): an explicit optional-wrapper disposition, and usable delivery if adopted | Accepted add-time cache preparation; lock interaction must be explicit |
+| [#7 project locks](https://github.com/lykn-lang/lykn/issues/7) | [Arc01 dependency lifecycle, DL-01](arc01-dependency-lifecycle/ledger.md): reproducible project dependency contract | Exact direct pins/deno.lock are inputs, not complete lifecycle proof |
+| [#9 exported ADT bindings](https://github.com/lykn-lang/lykn/issues/9) | [Slice03 exported ADT pattern bindings](slice03-exported-adt-pattern-bindings/slice-plan.md): exporting a local type preserves matching | P03 Arc04/S02 is bounded NPAT/ZVAR acceptance; this witness remains separate |
+| [#10 formatter layout](https://github.com/lykn-lang/lykn/issues/10) | [Slice05 formatter layout](slice05-formatter-layout/slice-plan.md): readable stable layouts and explicit width policy | Coordinate P07 authoring feedback; formatting policy not yet approved |
+| [#11 source imports](https://github.com/lykn-lang/lykn/issues/11) | [Slice04 source-module imports](slice04-source-module-imports/slice-plan.md): source-suffix imports work through supported source workflows | P02 Arc16/S03 recursive build/run routing exists; suffix resolution is missing |
+| [#12 tail try](https://github.com/lykn-lang/lykn/issues/12) | [Slice06 tail-try contract](slice06-tail-try-contract/slice-plan.md): explicit documented return semantics | DD-50.6 and P03 completion/finally design; Operator policy decision required |
+
+Slice01 is the first bounded reconciliation candidate, not permission to run
+it now. Slice02 can proceed independently once phase policy is settled. Slices03
+and04 address concrete adopter regressions and need not wait for new qualified
+ADT features or the dependency lifecycle arc. Slice05 needs layout agreement;
+Slice06 needs semantic agreement and coordination with existing completion work.
+Arc01's optional-cache decision can proceed without implementing a new lock
+format. Arc02 is deliberately later than the 0.6.0 release; no date is promised.
+Numbers identify documents, not a mandatory execution sequence.
+
+## Delivery, verification and closure contract
+
+- Before execution, inspect current release/0.6.x source in its assigned source
+  home, current tests, issue changes and overlapping tasks. Coordinate writes
+  with existing compiler/ADT/completion and CI contributors. Keep source out of
+  this tree. A candidate and an integrated result are distinct states; obtain
+  explicit source/integration/push authority at handoff.
+- Each implementation increment includes its actual native/public JS/browser/
+  embedded/package consumers where affected, documentation and discriminating
+  regressions. Not every slice changes every compiler; justify route exclusions.
+  Refresh ignored build artifacts and delivered compiler payloads for proof.
+- Reproduce reported failures before fixing them; compare runtime values,
+  errors and effects, not just emitted text. Use focused tests then the source
+  repository's required `make check`/citation/package/size gates as applicable.
+  CI repair scope is not inherited. Record exact commits, failures and unruns.
+- Every slice closes with its ledger row walk, closing report and actual
+  independent verification, bubbling residuals to this project or its arc.
+  Arc closure also needs composition proof; pointers to closed children alone
+  are insufficient. Human/design decisions remain separately attributed.
+- Closing an issue requires its promised result or an explicit Operator-approved
+  rejection/deferral, evidence links and authority to update/close GitHub. A
+  tracking comment or completed planning task is not acceptance of the software.
+- Use Lykn for authored helper/validator/orchestration logic; no Python execution
+  is permitted. Repeat this policy in every future initial/iteration prompt.
+
+## Intake and programme definition of done
+
+The [project ledger](ledger.md) checks ongoing service obligations, not a claim
+that Lykn has no remaining bugs. New reports get one primary owner, explicit
+scope and a re-entry condition; cross-links are not duplicate delivery owners.
+Promote a unit to a new arc/project if source-grounded sizing demands it, retaining
+the issue and ledger identities. Deferred items remain visible with an owner;
+no "later" without a trigger. The Operator alone retires this programme after
+every remaining obligation is accepted or transferred to a real committed home.
+
+## Version history
+
+- 2026-12-13 v1.0: Operator authorized planning/commit/push and nine issue tracking
+  notes, confirmed the maintenance name/layout. Accounted for #3-7 and #9-12
+  with six bounded slice candidates and two finite arcs; no implementation opened.

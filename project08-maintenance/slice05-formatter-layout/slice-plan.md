@@ -1,0 +1,61 @@
+---
+project: project08-maintenance
+slice: slice05-formatter-layout
+status: planned
+planned-release: null
+depends-on: []
+---
+
+# Readable, stable formatter layouts
+
+Primary owner of [GitHub #10](https://github.com/lykn-lang/lykn/issues/10).
+Planned; apply the [programme contract](../project-plan.md). No CC assignment.
+
+## Useful result and design gate
+
+Format surface functions without needlessly separating the function name or
+keyword labels from short values. The original example, with a concrete body
+such as `(return data)`, remains a paired before/after acceptance fixture.
+The issue's retest at 2d0470ea confirms the layout and missing width option.
+Broad formatter mentions in DD-20 and
+[P07 Arc03](../../project07-core-library-research/arc03-findings-and-integration/arc-plan.md)
+were indirect; this slice is the actual delivery owner.
+
+Before implementation, CDC proposes representative layouts for Operator review:
+compact forms under width, function heads, :args/:returns/:body pairs, long or
+nested values, multi-clause functions and comments. Decide default width,
+config/CLI exposure, precedence, invalid-width diagnostics and unavoidable long
+tokens. A configurable threshold is part of the requested outcome; omitting it
+requires an explicit issue/Operator disposition, not an unnoticed scope reduction.
+Do not invent a setting name before inspecting existing formatter/config APIs.
+
+## Scope, verification and compatibility
+
+Deliver agreed grouping/width behavior end to end through default formatting,
+write and check modes, help/config documentation and representative guide forms.
+Check deterministic golden examples at default/narrow/wide widths, long strings,
+Unicode columns, mixed syntax, nested comments, macro forms and file endings.
+Golden changes require manual review, never automatic acceptance.
+
+Formatting twice must be byte-stable. Reader-equivalent structure and runtime
+controls must prove no semantic/token/string/comment changes. Retain comments
+that the supported reader already exposes; missing comment support must be
+explicitly routed without making this a full provenance redesign. Test check
+mode exits and no-write behavior, multi-file operation and CLI/config conflicts.
+Coordinate accepted examples with P07 authoring and the P02 book owner.
+
+Out: changing Lykn grammar, an arbitrary full formatter rewrite, comment
+provenance architecture, or silently reformatting the whole repository. Scope
+source changes tightly; corpus-wide formatting needs its own reviewed decision.
+
+## Re-entry and exit
+
+Open implementation only after layout/width agreement, source-guided recipe and
+sizing. Supporting goldens/observations default to `artifacts/` when needed;
+product goldens belong in the source test home. Exit requires all [FL rows](ledger.md),
+independent golden/idempotence/semantic and required full-gate review, docs and
+affected authoring/book handoff. No claim of fresh runtime validation is made here.
+
+## Version history
+
+- 2026-12-13 v1.0: Gave #10 a dedicated layout/width delivery home and policy gate.

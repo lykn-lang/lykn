@@ -1,5 +1,14 @@
 # The Discovery Register — protocol
 
+## GitHub maintenance intake — 2026-12-13
+
+[Project08 maintenance](../project08-maintenance/project-plan.md) is the primary
+planning home for the nine open GitHub tickets #3-7 and #9-12. Its issue table
+links each ticket to a concrete slice or arc and acceptance ledger. This intake
+does not replace permanent discovery IDs or change historical dispositions.
+New small/cross-project tickets may be routed there once their destination is
+committed; maintain one primary owner and preserve related project obligations.
+
 The register (`discoveries.md`) is the project's **append-only record of things
 we found out**: defects, traps, gaps, and systemic findings, each with a
 permanent ID. It is the cross-cutting counterpart to the planning tree — a

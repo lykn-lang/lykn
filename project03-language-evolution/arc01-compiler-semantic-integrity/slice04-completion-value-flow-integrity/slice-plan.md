@@ -9,6 +9,16 @@ depends-on: [slice03-shared-semantic-roles, ../../slice22-shared-roles-release-i
 
 # S04 — completion and value-flow integrity
 
+## Tail-try policy coordination — 2026-12-13
+
+[GitHub #12](https://github.com/lykn-lang/lykn/issues/12) asks whether a
+tail-position try implicitly yields a branch value. Its primary decision/delivery
+owner is [Project08 Slice06](../../../project08-maintenance/slice06-tail-try-contract/slice-plan.md).
+This slice retains ownership of uniform transfer targets, protected exits and
+finally composition. Those mechanisms do not by themselves select implicit
+try values or reopen closed #8. Coordinate exact prerequisites after the Operator
+chooses a semantic outcome; no new execution is opened by this cross-link.
+
 2026-11-10 [S17](../slice17-ordered-lexical-calls/slice-plan.md)
 starts I3 after independent local release `6c9dbd5c` verification.
 It covers genuine lexical bare calls first. Arc03's accepted

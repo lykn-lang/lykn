@@ -1,5 +1,14 @@
 # Arc03 — Findings and integration
 
+## Concrete formatter issue owner — 2026-12-13
+
+[GitHub #10](https://github.com/lykn-lang/lykn/issues/10) now has a dedicated
+layout/width delivery owner, [Project08 Slice05](../../project08-maintenance/slice05-formatter-layout/slice-plan.md).
+This arc's broad book/language/formatter roadmap supplies authoring specimens
+and consumes accepted improvements; it is not a second owner of that repair.
+P07 human code-shape judgments and all existing research/book duties remain
+open until their own evidence and dispositions. No authoring trial resumes here.
+
 2026-11-14 compiler prerequisite update: [Project03 Arc05 S04](../../project03-language-evolution/arc05-binding-semantics-and-hygienic-emission/slice04-discard-aware-declarations/cdc-verification.md)
 independently closes all8DT/BS-04 native discard-specific declarations atc0ed4546,
 including final closing-metadata PASS. Existing TS/file/package proof is an

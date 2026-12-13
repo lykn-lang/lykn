@@ -8,6 +8,16 @@ related: [arc05-binding-semantics-and-hygienic-emission, arc06-adt-modules-and-l
 
 # Qualified ADTs
 
+## Exported-type regression owner — 2026-12-13
+
+[GitHub #9](https://github.com/lykn-lang/lykn/issues/9) reports missing field
+bindings for an exported local type, still reproduced at source2d0470ea in the
+issue. [Project08 Slice03](../../project08-maintenance/slice03-exported-adt-pattern-bindings/slice-plan.md)
+owns that exact same-module correctness result. Coordinate owner/case and
+Arc06 consumer changes, but do not defer this fix behind the full nominal or
+imported-ADT feature. S02's NPAT/ZVAR acceptance is preserved and is not proof
+that this export-wrapper witness passed. This routing opens no implementation.
+
 ## Current v2.0 scope and authority
 
 Current2026-11-14: Arc05 S05 native generated-name source/delivery is

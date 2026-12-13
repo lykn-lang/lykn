@@ -1,5 +1,15 @@
 # arc06 — Cross-Project Dependency Ergonomics
 
+## Subsequent maintenance routing — 2026-12-13
+
+[GitHub #5](https://github.com/lykn-lang/lykn/issues/5) is reconciled against
+this arc's accepted add behavior by [Project08 Slice01](../../project08-maintenance/slice01-dependency-add-reconciliation/slice-plan.md).
+Unresolved [#6 cache](https://github.com/lykn-lang/lykn/issues/6) and
+[#7 project locks](https://github.com/lykn-lang/lykn/issues/7) have their primary
+delivery/design home in [Project08 Arc01](../../project08-maintenance/arc01-dependency-lifecycle/arc-plan.md).
+This preserves all original acceptance and DD-63 exact-pin decisions; no new
+cache command or project-wide lock lifecycle is inferred from this closed arc.
+
 > **Status: CLOSED — GATE GO 2026-07-24 (operator).** All seven slices closed and
 > CDC-verified; **all runtime rows reproduced by the operator** on host (runsheet
 > Parts A, B, C, C-bis). 0.6.0's founding goal — consume lykn as a dependency,

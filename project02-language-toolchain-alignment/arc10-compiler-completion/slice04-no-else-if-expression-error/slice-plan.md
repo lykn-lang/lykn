@@ -1,5 +1,14 @@
 # Slice 04: no-else-if-expression-error
 
+## Subsequent issue ownership — 2026-12-13
+
+[GitHub #3](https://github.com/lykn-lang/lykn/issues/3) retains an analysis-phase
+diagnostic request after compile-time rejection was delivered. Its primary
+remaining owner is [Project08 Slice02](../../../project08-maintenance/slice02-expression-diagnostic-disposition/slice-plan.md).
+This dated addendum does not reopen this slice or claim its historical validator
+is still the current implementation. Resolve phase policy against fresh source;
+preserve the accepted early-rejection behavior and current checked-error contract.
+
 > **Status: Closed, 2026-08-08.** The full open set exists in
 > [`ledger.md`](ledger.md) and [`cc-prompt.md`](cc-prompt.md); close evidence
 > is in [`closing-report.md`](closing-report.md) and

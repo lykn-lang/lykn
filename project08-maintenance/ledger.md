@@ -1,0 +1,12 @@
+# Maintenance programme ledger
+
+All rows remain open. Planning coverage is not product acceptance. Read the
+[programme contract](project-plan.md) before advancing any unit.
+
+| ID | Criterion | Verify | Significance | Origin | Status | Evidence | Notes |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| MP-01 | Every live intake issue has one committed primary owner and no lost requirement | Compare GitHub open issues with the issue table, child scope and ledger | correctness-grade | Initial nine-issue intake | open | | Initial population: #3, #4, #5, #6, #7, #9, #10, #11, #12; repeat on intake changes |
+| MP-02 | Each resolved issue has current applicable delivery/decision evidence | Independent child row walks, source pins, integrated-consumer proof and Operator disposition | correctness-grade | Programme delivery | open | | Historical acceptance applies only to its original scope |
+| MP-03 | Maintenance increments preserve shared compiler/toolchain behavior | Arc composition and affected source-native gates at actual integration revisions | correctness-grade | Cross-project work | open | | Do not inherit green CI from another commit |
+| MP-04 | Pending work retains owner, decisions and re-entry; accepted work reaches affected guides/book/project owners | Check residual routing and parent addenda against child close reports | serious | Anti-silent-drop | open | | Do not require the programme itself to close to publish a finite result |
+| MP-05 | External issue state matches evidence and authority | Read back planning links/comments; later closure requires separate acceptance/authority | serious | Operator GitHub request | open | | Posting the initial tracking notes does not close this ongoing row |

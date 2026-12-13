@@ -1,5 +1,15 @@
 # arc16 slice03 - CLI Scaffold Package Runway
 
+## Source-suffix follow-up owner — 2026-12-13
+
+[GitHub #11](https://github.com/lykn-lang/lykn/issues/11) remains open for a
+source file importing `./b.lykn`. The primary remaining owner is
+[Project08 Slice04](../../../project08-maintenance/slice04-source-module-imports/slice-plan.md).
+This slice's accepted recursive traversal/workspace built-entrypoint routing
+does not establish source-suffix rewriting or transitive source-graph loading.
+Preserve that historical scope while the new slice defines and proves the
+missing contract, including run/build/dist and external-specifier controls.
+
 ## Goal
 
 Make the fresh-project runway reliable enough that the book can later teach

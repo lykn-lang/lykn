@@ -16,6 +16,19 @@
 
 ## How this list stays honest
 
+### Maintenance issue routing — 2026-12-13
+
+[Project08 maintenance](../project08-maintenance/project-plan.md) now owns
+the nine-ticket intake. In particular,
+[#4 source maps](https://github.com/lykn-lang/lykn/issues/4) has a finite
+[debugging arc](../project08-maintenance/arc02-source-map-debugging/arc-plan.md),
+and [#6 cache](https://github.com/lykn-lang/lykn/issues/6)/
+[#7 project locks](https://github.com/lykn-lang/lykn/issues/7) have a
+[dependency lifecycle arc](../project08-maintenance/arc01-dependency-lifecycle/arc-plan.md).
+A1/A1.1 retain their broader survey/requirements-DSL/update direction; coordinate
+contracts without duplicate implementation ownership. Source maps remain
+post-0.6.0, and no research, source implementation or budget renewal is authorized.
+
 ### Macro repair/oracle design owner — 2026-11-08
 
 DESIGN ONLY [Arc02 S02](arc02-ad-hoc-maintenance/slice02-embedded-macro-dependency-resolution/slice-plan.md)
