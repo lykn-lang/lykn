@@ -1,0 +1,329 @@
+use std::fs;
+use std::path::PathBuf;
+use std::process::{Command, Output};
+
+use tempfile::TempDir;
+
+struct Fixture {
+    _temp: TempDir,
+    root: PathBuf,
+}
+
+impl Fixture {
+    fn new() -> Self {
+        let temp = tempfile::tempdir().expect("create source-import fixture");
+        let root = temp.path().canonicalize().expect("canonical fixture root");
+        let fixture = Self { _temp: temp, root };
+        fixture.write(
+            "project.json",
+            r#"{"workspace":["./packages/demo"],"imports":{}}"#,
+        );
+        fixture.write(
+            "packages/demo/deno.json",
+            r#"{"name":"@fixture/demo","version":"0.0.0","exports":"./a.lykn"}"#,
+        );
+        fixture
+    }
+
+    fn write(&self, relative: &str, contents: &str) {
+        let path = self.root.join(relative);
+        fs::create_dir_all(path.parent().expect("fixture parent")).expect("create parent");
+        fs::write(path, contents).expect("write fixture file");
+    }
+
+    fn cli(&self, args: &[&str]) -> Output {
+        Command::new(env!("CARGO_BIN_EXE_lykn"))
+            .args(args)
+            .current_dir(&self.root)
+            .env("DENO_NO_UPDATE_CHECK", "1")
+            .output()
+            .expect("run lykn CLI")
+    }
+
+    fn package(&self) -> PathBuf {
+        self.root.join("packages/demo")
+    }
+}
+
+fn assert_success(output: Output, context: &str) -> String {
+    let stdout = String::from_utf8_lossy(&output.stdout).into_owned();
+    let stderr = String::from_utf8_lossy(&output.stderr);
+    assert!(
+        output.status.success(),
+        "{context} failed\nstdout:\n{stdout}\nstderr:\n{stderr}"
+    );
+    stdout
+}
+
+fn assert_failure(output: Output, expected: &str, context: &str) -> String {
+    let stdout = String::from_utf8_lossy(&output.stdout).into_owned();
+    let stderr = String::from_utf8_lossy(&output.stderr).into_owned();
+    assert!(!output.status.success(), "{context} unexpectedly succeeded");
+    let combined = format!("{stdout}{stderr}");
+    assert!(combined.contains(expected), "{context}: {combined}");
+    combined
+}
+
+fn source_tree(fixture: &Fixture) {
+    fixture.write(
+        "packages/demo/nested/helper.lykn",
+        r#"(export (func greet
+  :args (:string name)
+  :returns :string
+  :body (template "hi " name)))
+"#,
+    );
+    fixture.write(
+        "packages/demo/side-effect.lykn",
+        "(console:log \"side effect\")\n",
+    );
+    fixture.write(
+        "packages/demo/dynamic.lykn",
+        "(export (const dynamic-value \"dynamic\"))\n",
+    );
+    fixture.write(
+        "packages/demo/re-export.lykn",
+        "(export \"./nested/helper.lykn\" (names greet))\n",
+    );
+    fixture.write(
+        "packages/demo/cycle-a.lykn",
+        r#"(import "./cycle-b.lykn" (b))
+(export (func a :args () :returns :string :body (b)))
+"#,
+    );
+    fixture.write(
+        "packages/demo/cycle-b.lykn",
+        r#"(import "./cycle-a.lykn" (a))
+(export (func b :args () :returns :string :body "cycle"))
+"#,
+    );
+    fixture.write(
+        "packages/demo/helper.lyk",
+        "(export (const from-kernel \"kernel\"))\n",
+    );
+    fixture.write("packages/demo/plain.js", "export const plain = 'plain';\n");
+    fixture.write(
+        "packages/demo/a.lykn",
+        r#"(import "./re-export.lykn" (greet))
+(import "./side-effect.lykn")
+(import "./cycle-a.lykn" (a))
+(import "./helper.lyk" (from-kernel))
+(import "./plain.js" (plain))
+(console:log (await (dynamic-import "./dynamic.lykn")))
+(console:log (greet "friend"))
+(console:log (a) from-kernel plain)
+"#,
+    );
+}
+
+#[test]
+fn workspace_source_imports_build_and_stage_a_runnable_esm_graph() {
+    let fixture = Fixture::new();
+    source_tree(&fixture);
+
+    let run = fixture.cli(&["run", "packages/demo/a.lykn"]);
+    let run_stdout = assert_success(run, "workspace run");
+    assert!(run_stdout.contains("side effect"));
+    assert!(run_stdout.contains("dynamic"), "run output: {run_stdout}");
+    assert!(run_stdout.contains("hi friend"));
+    assert!(run_stdout.contains("cycle kernel plain"));
+
+    let build = fixture.cli(&["build"]);
+    assert_success(build, "workspace build");
+    let built_entry = fixture.root.join("target/lykn/build/demo/a.js");
+    let generated = fs::read_to_string(&built_entry).expect("built entrypoint");
+    assert!(generated.contains("./re-export.js"));
+    assert!(generated.contains("./side-effect.js"));
+    assert!(generated.contains("./helper.js"));
+    assert!(generated.contains("./plain.js"));
+    assert!(generated.contains("./dynamic.js"));
+
+    let dist = fixture.cli(&["dist"]);
+    assert_success(dist, "workspace dist");
+    let staged = fixture.root.join("target/lykn/dist/demo");
+    let deno = Command::new("deno")
+        .args(["check", "a.js"])
+        .current_dir(&staged)
+        .env("DENO_NO_UPDATE_CHECK", "1")
+        .output()
+        .expect("run real Deno check on staged consumer");
+    assert_success(deno, "staged Deno check");
+    let run_staged = Command::new("deno")
+        .args(["run", "a.js"])
+        .current_dir(&staged)
+        .env("DENO_NO_UPDATE_CHECK", "1")
+        .output()
+        .expect("run real Deno against staged consumer");
+    let staged_stdout = assert_success(run_staged, "staged Deno run");
+    assert!(staged_stdout.contains("hi friend"));
+    assert!(staged_stdout.contains("dynamic"));
+    assert!(staged_stdout.contains("cycle kernel plain"));
+
+    assert_success(fixture.cli(&["build", "--dist"]), "deprecated build --dist");
+}
+
+#[test]
+fn source_resolution_rejects_missing_targets_and_clears_warm_outputs() {
+    let fixture = Fixture::new();
+    fixture.write("packages/demo/b.lykn", "(export (const value 1))\n");
+    fixture.write(
+        "packages/demo/a.lykn",
+        "(import \"./b.lykn\" (value))\n(console:log value)\n",
+    );
+    assert_success(fixture.cli(&["build"]), "initial warm-build setup");
+    assert!(fixture.root.join("target/lykn/build/demo/a.js").is_file());
+
+    fs::remove_file(fixture.package().join("b.lykn")).expect("remove imported source");
+    let output = fixture.cli(&["build"]);
+    assert_failure(output, "does not exist", "missing local Lykn target");
+    assert!(
+        !fixture.root.join("target/lykn/build/demo").exists(),
+        "failed warm build must clear previously generated module outputs"
+    );
+}
+
+#[test]
+fn source_resolution_rejects_member_escapes_and_output_collisions() {
+    let fixture = Fixture::new();
+    fixture.write("outside.lykn", "(export (const outside 1))\n");
+    fixture.write(
+        "packages/demo/a.lykn",
+        "(import \"../outside.lykn\" (outside))\n",
+    );
+    assert_failure(
+        fixture.cli(&["build"]),
+        "escapes its workspace member",
+        "member-escaping source import",
+    );
+
+    fixture.write("packages/demo/a.lykn", "(export (const value 1))\n");
+    fixture.write("packages/demo/a.lyk", "(export (const value 2))\n");
+    assert_failure(
+        fixture.cli(&["dist"]),
+        "both emit a.js",
+        "same-stem source collision",
+    );
+    assert!(
+        !fixture.root.join("target/lykn/build/demo").exists(),
+        "collision must clear generated build outputs"
+    );
+
+    fs::remove_file(fixture.package().join("a.lyk")).expect("remove source collision");
+    fixture.write("packages/demo/a.js", "export const value = 3;\n");
+    assert_failure(
+        fixture.cli(&["build"]),
+        "both emit a.js",
+        "handwritten JavaScript output collision",
+    );
+}
+
+#[test]
+fn source_like_object_properties_are_plain_data_and_standalone_run_is_explicit() {
+    let fixture = Fixture::new();
+    let object_source = r#"(console:log (JSON:stringify (obj
+  :import "./missing.lykn"
+  :export "./missing.lyk"
+  :dynamic-import "./also-missing.lykn")))
+"#;
+    fixture.write("packages/demo/object.lykn", object_source);
+    fixture.write(
+        "packages/demo/switch-label.lyk",
+        r#"(const dynamic-import "case-label")
+(switch "case-label"
+  (dynamic-import "./missing.lykn" (console:log "matched") (break))
+  (default (console:log "wrong case")))
+"#,
+    );
+    assert_success(fixture.cli(&["build"]), "object-property build");
+    let object_js = fs::read_to_string(fixture.root.join("target/lykn/build/demo/object.js"))
+        .expect("object build output");
+    assert!(object_js.contains("./missing.lykn"));
+    assert!(object_js.contains("./missing.lyk"));
+    assert!(object_js.contains("./also-missing.lykn"));
+    assert!(
+        fixture
+            .root
+            .join("target/lykn/build/demo/switch-label.js")
+            .is_file()
+    );
+
+    fixture.write("standalone.lykn", "(import \"./missing.lykn\" (missing))\n");
+    assert_failure(
+        fixture.cli(&["run", "standalone.lykn"]),
+        "standalone `lykn run` cannot resolve relative `.lykn` or `.lyk` module imports",
+        "standalone source import",
+    );
+
+    fixture.write(
+        "standalone-data/entry.lyk",
+        r#"(const dynamic-import "case-label")
+(switch "case-label"
+  (dynamic-import "./missing.lykn" (console:log "matched") (break))
+  (default (console:log "wrong case")))
+"#,
+    );
+    let output = fixture.cli(&["run", "standalone-data/entry.lyk"]);
+    let stdout = assert_success(output, "standalone switch data control");
+    assert!(stdout.contains("matched"));
+}
+
+#[test]
+fn compiler_only_emission_keeps_written_module_suffix() {
+    let fixture = Fixture::new();
+    fixture.write(
+        "source.lykn",
+        "(import \"./b.lykn\" (b))\n(import \"./helper.ts\" (helper))\n(import \"jsr:@std/path@1.1.4\" (join))\n(import \"npm:chalk@5\" (chalk))\n",
+    );
+    let output = fixture.cli(&["compile", "source.lykn", "-o", "compiled.js"]);
+    assert_success(output, "single-file compile");
+    let compiled = fs::read_to_string(fixture.root.join("compiled.js")).expect("compiled JS");
+    assert!(compiled.contains("./b.lykn"));
+    assert!(compiled.contains("./helper.ts"));
+    assert!(compiled.contains("jsr:@std/path@1.1.4"));
+    assert!(compiled.contains("npm:chalk@5"));
+}
+
+#[cfg(unix)]
+#[test]
+fn symlinked_source_import_cannot_escape_the_member() {
+    use std::os::unix::fs::symlink;
+
+    let fixture = Fixture::new();
+    fixture.write("outside.lykn", "(export (const outside 1))\n");
+    symlink(
+        fixture.root.join("outside.lykn"),
+        fixture.package().join("escape.lykn"),
+    )
+    .expect("create symlinked source");
+    fixture.write(
+        "packages/demo/a.lykn",
+        "(import \"./escape.lykn\" (outside))\n",
+    );
+    assert_failure(
+        fixture.cli(&["build"]),
+        "symlink outside its workspace member",
+        "symlink escape source",
+    );
+}
+
+#[cfg(unix)]
+#[test]
+fn handwritten_javascript_symlink_outside_member_keeps_existing_behavior() {
+    use std::os::unix::fs::symlink;
+
+    let fixture = Fixture::new();
+    fixture.write("external.js", "export const message = 'external JS';\n");
+    symlink(
+        fixture.root.join("external.js"),
+        fixture.package().join("linked.js"),
+    )
+    .expect("create external JavaScript link");
+    fixture.write(
+        "packages/demo/main.lykn",
+        "(import \"./linked.js\" (message))\n(console:log message)\n",
+    );
+
+    let output = fixture.cli(&["run", "packages/demo/main.lykn"]);
+    let stdout = assert_success(output, "workspace import through JS symlink");
+    assert!(stdout.contains("external JS"));
+}
