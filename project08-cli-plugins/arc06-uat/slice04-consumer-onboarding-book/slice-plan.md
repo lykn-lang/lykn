@@ -1,6 +1,6 @@
 # Arc06 S04 — consumer onboarding in the book
 
-Status: S05 merge gate met; resumed source delta ready for brief readback; 2026-12-13. [Arc](../arc-plan.md), [ledger](ledger.md).
+Status: resumed delta readback accepted; CC owns book/index/build; 2026-12-13. [Arc](../arc-plan.md), [ledger](ledger.md).
 
 Operator's current endpoint is fixes + merge, then return here. Resume the same
 book intake with the accepted merged-source pin; do not restart predecessors or
@@ -13,6 +13,13 @@ same retained174-line workflow; no new source work or design. Normal author book
 gates, root IAB reader and one fresh independent review remain. Earlier source
 holds/input pins below are historical. Numbered resumption does not claim a prior
 executed book pass; no book implementation occurred before this handoff.
+
+Resumed changed-input readback accepted: merged source/pin confirmed, authoritative
+book checkout revalidated clean at ee850eab on `codex/book-plugin-onboarding`.
+An old-checkout label in the first readback was corrected before any edits; the
+same committed input content supports retained intake. CC now owns only this
+book's index/output/edits, source frozen. Baseline and ordinary chapter work
+proceed without another guide-reading or approval cycle.
 Requires independently locally accepted S01–S03 actual help/behavior and exact source
 commits. Book input is accepted Arc05 `ee850ea`, not unmodified book main.
 Local-predecessor sequencing follows [the exact bounded amendment](../artifacts/initial-batch-sequencing.md);
