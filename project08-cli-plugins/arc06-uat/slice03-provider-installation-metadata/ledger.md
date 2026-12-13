@@ -2,6 +2,13 @@
 
 [Plan](slice-plan.md). Opened 2026-12-12; nine open, zero done/deferred/no-op.
 
+2026-12-13 initial242-line prompt ready from exact independent S02 local
+PASS287ad069/tree39b0849a at ca4e9433. Approved full contract/source refinements
+retained; source remains v1 until assigned implementation. Same Luna/high CC,
+S030/5 distinct from S01used3/5/S02used2/5. Source/index/build remains CDC until
+readback acceptance. Nine rows/all37 child/nine arc canonical states stay OPEN;
+no platform/public-v2 or human acceptance follows from assignment readiness.
+
 Readiness only: root approved the full30deef29 proposal with five explicit
 refinements in [schema-contract.md](schema-contract.md). Source remains v1;
 S03 is unassigned pending exact independently locally reviewed S02. No criterion

@@ -1,6 +1,6 @@
 # Arc06 S03 — provider installation metadata
 
-Status: planned, unassigned; 2026-12-12. [Arc](../arc-plan.md), [ledger](ledger.md).
+Status: initial implementation assignment ready; 2026-12-13. [Arc](../arc-plan.md), [ledger](ledger.md).
 Depends on independently locally accepted S01/S02 under
 [Arc06's bounded sequencing amendment](../artifacts/initial-batch-sequencing.md),
 with canonical platform/child closure still held. The schema design is now
@@ -8,6 +8,23 @@ explicitly approved below; current source remains strict v1 until its own
 assigned implementation and verification.
 Artifacts: schema-review examples and actual build/dist/consumer/gate receipts
 in this slice's `artifacts/` when produced; the public contract stays in source.
+
+Current predecessor gate is met: independent S02 LOCAL PASS at clean
+287ad0699e953654ee1a058492b90a66269294b2/tree39b0849a3827ef59af938fc7af77a75c78d83268,
+durable ca4e9433, no unresolved local finding. All37 child/nine arc rows and final
+Linux/full/affected close remain held. Initial242-line [cc-prompt.md](cc-prompt.md)
+is engineering-ready against these exact unchanged-production seams, approved
+schema-contract221 and source refinements9eb51c8c. Same approved Luna/high CC,
+new S03 corrections0/5; S01 used3/5 and S02 used2/5 remain distinct histories.
+CDC retains source/index/build until complete source-cited readback accepted.
+
+Author readiness covers actual library/binary owner boundaries, present/null
+decoding and shared admission, typed selection/consent and unchanged transaction,
+build-versus-dist artifact ownership, compatible generator/legacy limits,
+discriminating runtime/version/frontend/provenance proofs. Use the approved
+starter example's fixed greeter hint/summary so new metadata bounds do not
+narrow legacy project/host names; builtin generator destination grants stay
+unchanged. No new consequential field/consent/product choice is deferred to code.
 
 Root read and approved full [schema-proposal.md](schema-proposal.md) at30deef29,
 with all five binding refinements recorded in the separate
