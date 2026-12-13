@@ -769,17 +769,7 @@ fn live_js_outputs(
     nested_members: &[NestedWorkspaceMember],
 ) -> Result<HashSet<PathBuf>, DistError> {
     let mut outputs = HashSet::new();
-    for path in package_files_owned_by_member(package_root, nested_members, |path| {
-        path.extension()
-            .and_then(|extension| extension.to_str())
-            .is_some_and(|extension| matches!(extension, "js" | "lykn" | "lyk"))
-    })? {
-        if !fs::metadata(&path).is_ok_and(|metadata| metadata.is_file()) {
-            continue;
-        }
-        let relative = path.strip_prefix(package_root).unwrap_or(&path);
-        let mut output = relative.to_path_buf();
-        output.set_extension("js");
+    for (path, output) in package_js_output_sources(package_root, nested_members)? {
         if !outputs.insert(output.clone()) {
             return Err(plugin_error(
                 pkg,
@@ -811,6 +801,37 @@ fn live_js_outputs(
         }
     }
     Ok(outputs)
+}
+
+fn package_js_outputs(
+    package_root: &Path,
+    nested_members: &[NestedWorkspaceMember],
+) -> Result<HashSet<PathBuf>, DistError> {
+    Ok(package_js_output_sources(package_root, nested_members)?
+        .into_iter()
+        .map(|(_, output)| output)
+        .collect())
+}
+
+fn package_js_output_sources(
+    package_root: &Path,
+    nested_members: &[NestedWorkspaceMember],
+) -> Result<Vec<(PathBuf, PathBuf)>, DistError> {
+    let mut sources = Vec::new();
+    for path in package_files_owned_by_member(package_root, nested_members, |path| {
+        path.extension()
+            .and_then(|extension| extension.to_str())
+            .is_some_and(|extension| matches!(extension, "js" | "lykn" | "lyk"))
+    })? {
+        if !fs::metadata(&path).is_ok_and(|metadata| metadata.is_file()) {
+            continue;
+        }
+        let relative = path.strip_prefix(package_root).unwrap_or(&path);
+        let mut output = relative.to_path_buf();
+        output.set_extension("js");
+        sources.push((path, output));
+    }
+    Ok(sources)
 }
 
 fn normalized_plugin_exports(exports: &BTreeMap<String, ExportTarget>) -> serde_json::Value {
@@ -945,10 +966,11 @@ fn stage_runtime(
     let build_dir = project_root.join("target/lykn/build").join(sname);
     let pkg_path = project_root.join(pkg_dir);
     let plugin_payload = validate_plugin(&pkg_path, pkg_config)?;
-    let live_outputs = plugin_payload
-        .as_ref()
-        .map(|(_, assets)| live_js_outputs(&pkg_path, pkg_config, assets, nested_members))
-        .transpose()?;
+    let current_outputs = if let Some((_, assets)) = &plugin_payload {
+        live_js_outputs(&pkg_path, pkg_config, assets, nested_members)?
+    } else {
+        package_js_outputs(&pkg_path, nested_members)?
+    };
 
     let emit_dts = pkg_config.lykn.emit_dts.unwrap_or(true);
     compile_lykn_sources(&pkg_path, &build_dir, emit_dts, nested_members)?;
@@ -964,7 +986,7 @@ fn stage_runtime(
         &build_dir,
         &dist_dir,
         project_imports,
-        live_outputs.as_ref(),
+        &current_outputs,
         staged_imports.is_some(),
     )?;
     if let Some((_, assets)) = &plugin_payload {
@@ -1015,7 +1037,8 @@ fn stage_macro_module(
 
     let build_dir = project_root.join("target/lykn/build").join(sname);
     if build_dir.exists() {
-        copy_js_to_dist_from_build(&build_dir, &dist_dir, nested_members)?;
+        let current_outputs = package_js_outputs(&pkg_path, nested_members)?;
+        copy_js_to_dist_from_build(&build_dir, &dist_dir, nested_members, &current_outputs)?;
     }
 
     let stub = format!("export const VERSION = \"{}\";\n", pkg_config.version);
@@ -1369,7 +1392,8 @@ fn compile_lykn_sources(
 }
 
 /// Copy handwritten `.js` files from the package directory into `build_dir`.
-/// Uses mtime-based staleness: only copies when source is newer than target.
+/// Compares bytes so current source replaces older compiler output even when
+/// the cached target has a newer timestamp.
 fn copy_js_to_build(
     pkg_path: &Path,
     build_dir: &Path,
@@ -1385,13 +1409,14 @@ fn copy_js_to_build(
     })? {
         let relative = path.strip_prefix(pkg_path).unwrap_or(&path);
         let target = build_dir.join(relative);
-        let needs_copy = !target.exists()
-            || fs::metadata(&path)
-                .and_then(|src| fs::metadata(&target).map(|dst| (src, dst)))
-                .and_then(|(src, dst)| Ok(src.modified()? > dst.modified()?))
-                .unwrap_or(true);
+        let source_bytes = fs::read(&path).map_err(|source| DistError::Io {
+            path: path.clone(),
+            source,
+        })?;
+        let target_matches =
+            fs::read(&target).is_ok_and(|target_bytes| target_bytes == source_bytes);
 
-        if needs_copy {
+        if !target_matches {
             if let Some(parent) = target.parent() {
                 fs::create_dir_all(parent).map_err(|e| DistError::Io {
                     path: parent.to_path_buf(),
@@ -1425,12 +1450,12 @@ fn copy_js_files(
     src: &Path,
     dst: &Path,
     project_imports: &IndexMap<String, String>,
-    live_outputs: Option<&HashSet<PathBuf>>,
+    live_outputs: &HashSet<PathBuf>,
     preserve_bytes: bool,
 ) -> Result<(), DistError> {
     for path in package_files(src, |p| p.extension().is_some_and(|e| e == "js"))? {
         let relative = path.strip_prefix(src).unwrap_or(&path);
-        if live_outputs.is_some_and(|outputs| !outputs.contains(relative)) {
+        if !live_outputs.contains(relative) {
             continue;
         }
         let target = dst.join(relative);
@@ -1462,11 +1487,15 @@ fn copy_js_to_dist_from_build(
     build_dir: &Path,
     dist_dir: &Path,
     nested_members: &[NestedWorkspaceMember],
+    current_outputs: &HashSet<PathBuf>,
 ) -> Result<(), DistError> {
     for path in package_files_excluding_nested_outputs(build_dir, nested_members, |p| {
         p.extension().is_some_and(|e| e == "js")
     })? {
         let relative = path.strip_prefix(build_dir).unwrap_or(&path);
+        if !current_outputs.contains(relative) {
+            continue;
+        }
         let target = dist_dir.join(relative);
         if !target.exists() {
             if let Some(parent) = target.parent() {
