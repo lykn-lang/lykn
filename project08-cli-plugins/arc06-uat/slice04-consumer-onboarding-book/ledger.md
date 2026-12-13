@@ -7,8 +7,14 @@ five findings are resolved with own/author evidence qualified in the sole
 anchors and next/back navigation; future descriptor lookahead is nonblocking.
 Edition coordination is recorded beside historical Arc16 acceptance. Required
 docs gap [D-2612-BDOC](../../../backlog/discoveries.md#d-2612-bdoc--current-book-root-doctests-require-a-missing-project-manifest)
-still holds S04; no further chapter/native checks are requested at this checkpoint.
-Author leases/sessions returned; root preview14052 remains at stablec29/3188.
+now has confirmed validation-setup cause: copying fe89 outside its checkout loses
+documented executable-ancestry fallback. Same-book-cwd/same-byte four-block A/B:
+copy1/missing config, checkout0/4passed. Root approved
+[iteration03](cc-prompt-iteration03.md): frozen checkout-resident fe89, actual
+book cwd, affected+whole docs once, before/after hashes, no product fix/new slice.
+Old red remains history; discovery closes only after corrected gates accepted.
+Root stopped preview14052 and returned output; readback gates exclusive doctest
+output lease. Source/bin frozen, content corrections remain1/5.
 Uses
 merged source36279014/pinnedfe89 under
 [retained assignment](cc-prompt-iteration01.md). CC leases/sessions returned.

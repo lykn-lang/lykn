@@ -947,6 +947,12 @@ Chapter rewrites live in the book repo.
   the documented gate from the actual book cwd. No fake manifest, old binary,
   source-cwd substitution or accepted-as-repaired disposition. Historical
   `D-2607-R4NW`/Arc16 acceptance remains unchanged.
+- **2026-12-13 diagnosis:** Same actual book cwd, owned cache namespace and
+  four existing fences: copiedfe89 exits1; byte-identical checkout-residentfe89
+  passes4/0. `doctest.rs:258–291,403–406` deliberately finds the invoked binary's
+  checkout for nonproject docs. This was our pinned-copy validation setup error,
+  not a demonstrated Lykn defect. Root approved corrected S04 docs gates with
+  frozen repo-local executable; status stays held until independent acceptance.
 
 ### `D-2607-R4NW` — `lykn test --docs` could not see any of the book — **CLOSED (route implemented)**
 `extract_blocks` formerly matched only ` ```lykn ` and
