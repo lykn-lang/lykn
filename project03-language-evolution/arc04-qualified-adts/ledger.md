@@ -1,5 +1,10 @@
 # Qualified ADTs arc ledger
 
+2026-12-13. [S08 NO-01/02](slice08-native-resolved-owner-case-unit/cdc-verification.md)
+close at `d8e75d81`. QA-03 remains open, including typed identities and their
+actual downstream consumers. The native source behavior range goes to Arc06
+LI-04.
+
 2026-12-13. [S08 opens](slice08-native-resolved-owner-case-unit/ledger.md)
 from pushed release `8a9a4e74`. The first assignment targets native
 pre-emission preparation and inline-exported type registration. QA-03 and

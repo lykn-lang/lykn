@@ -1,5 +1,12 @@
 # ADT modules and library integration ledger
 
+2026-12-13. [Arc04 S08 first increment](../arc04-qualified-adts/slice08-native-resolved-owner-case-unit/cdc-verification.md)
+adds `8a9a4e74..d8e75d81` to LI-04. Audit the additional semantic errors
+reported by native `lykn check`, CLI help and guide changes, and constructor
+registration's diagnostic and payload effects on flat source consumers.
+Retain the observed file/build declarations and the existing dist
+re-export-stub boundary for the later actual declaration consumer check.
+
 2026-12-13. [Arc05 BS-09](../arc05-binding-semantics-and-hygienic-emission/closing-report.md)
 routes the exact native `a170be58..698a6ece`, public catch
 `698a6ece..83050baf` and public Source `83050baf..1081f5a7` ranges to

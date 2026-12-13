@@ -1,9 +1,13 @@
 # Native resolved owner and case unit ledger
 
+2026-12-13. Sol 6.1 High independently accepts the first increment at
+`d8e75d81`. S08 remains active for typed owner/case queries, nested
+reconstruction and full slice closure.
+
 | ID | Criterion | Verification | Status |
 | --- | --- | --- | --- |
-| NO-01 | Native check and compile share canonical pre-emission semantic preparation. | Real CLI checked/stripped/file/JSON agreement on an existing semantic error; successful check with no artifact creation; unchanged structural errors, count, strict/lax and macro behavior. | open |
-| NO-02 | Bare and inline-exported native top-level type declarations reach the same semantic registry. | Complete and incomplete matches, duplicate legacy constructors, retained warnings and actual flat JS/DTS consumers. | open |
+| NO-01 | Native check and compile share canonical pre-emission semantic preparation. | [Independent verification](cdc-verification.md) reproduces diagnostic parity across check, checked/stripped compile, file and kernel JSON; preserves file sentinels, check status/count, raw mode and the actual macro expansion boundary. | done |
+| NO-02 | Bare and inline-exported native top-level type declarations reach the same semantic registry. | [Independent verification](cdc-verification.md) runs complete and incomplete matches, duplicate constructor and prelude controls, flat JS/DTS and real workspace dist. | done |
 | NO-03 | Successful native units own typed local declaration/case identities with lexical owner queries. | Actual expanded declarations, private unit isolation and foreign handles, aliases, shadowing, forward lookup, normalized keys and prelude controls. | open |
 | NO-04 | Actual source scopes survive nested reconstruction and reach applicable check/compile/DTS consumers. | Header/group/clause/nested witnesses, correct recovery and preserved ordinary/raw boundaries. | open |
 | NO-05 | Independent native S08 delivery and downstream handoff reconcile the full slice. | Required full and focused gates, closure report, retrospective, and open LC/QA/API owners. | open |

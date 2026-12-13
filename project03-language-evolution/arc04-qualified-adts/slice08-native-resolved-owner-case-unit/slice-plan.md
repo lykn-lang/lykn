@@ -3,7 +3,7 @@ project: project03-language-evolution
 arc: arc04-qualified-adts
 slice: slice08-native-resolved-owner-case-unit
 status: active
-version: "0.1"
+version: "0.2"
 ---
 
 # Native resolved owner and case unit
@@ -29,6 +29,20 @@ Arc04 S11. Public analysis and later module/ABI work keep their assignments.
 
 ## First increment
 
+The first increment is [independently accepted](cdc-verification.md) at
+`d8e75d817d9e66eba6839c8ff6c5d12f23914140`. NO-01/02 are done. Native
+`check`, compile and compile-with-DTS now share pre-emission semantic
+preparation. Inline exported type declarations participate in top-level
+constructor analysis. The actual dist runtime passed. Current flat DTS
+declarations were verified at file compile and workspace build. The
+existing dist declaration entry is a re-export stub.
+
+The operator requires linear Git history for release integration. Rebase
+task commits on the verified release tip when needed, verify the rebased
+candidate and integrate with a fast-forward only.
+
+### Opening evidence
+
 The original B2-UNIT work already couples compile, dist and DTS with an
 opaque `AnalyzedUnit`. In the current CLI, `check_strict` exits after
 classification, and `cmd_check` reads the file twice. In native collection,
@@ -52,6 +66,12 @@ registration before typed occurrence work. The initial assignment is
   binding, forward queries, alias capture and ordinary shadowing. Explain
   how legacy registry admission and new private facts coexist until
   activation, including macro-produced and export-wrapped declarations.
+  Independent replay reproduced a pre-existing keyword transport boundary:
+  a macro-produced fielded `Export(Type)` reaches the native classifier
+  with `expected type keyword` on the baseline and accepted first pin.
+  The separate zero-field macro expands, registers, checks and executes.
+  Carry the fielded witness into the macro case/field-role assessment.
+  [Independent receipts](cdc-verification.md)
 - Thread captured contexts through headers, grouped binding pairs and match
   clauses. Prove nested reconstruction sees the original scope. Preserve
   frozen source frontiers through analysis errors and subsequent units.
@@ -61,6 +81,9 @@ registration before typed occurrence work. The initial assignment is
   of original LC-02/05 from the first increment.
 
 ## Version history
+
+- 2026-12-13 v0.2. Accept NO-01/02, record actual flat declaration/dist
+  boundaries and retain the fielded macro witness for NO-03. S08 stays active.
 
 - 2026-12-13 v0.1. Open S08 from released BS-09 and stage the first
   pre-emission analysis increment. Retain typed resolution and nested

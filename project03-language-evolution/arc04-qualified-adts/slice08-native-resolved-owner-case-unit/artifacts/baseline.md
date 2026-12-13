@@ -22,4 +22,5 @@ The final control distinguishes a successful compile unrelated to the
 missing registry entry from an actual checked top-level match. No
 qualified semantics were exercised.
 
-[Baseline sources and receipts](baseline-replay.tar.gz)
+The [baseline sources and receipts](baseline-replay.tar.gz) have SHA-256
+`10bf8cadb2df7306b6981f37bc492e0f90d650c0ec15c23f48181d396e9b2bf2`.

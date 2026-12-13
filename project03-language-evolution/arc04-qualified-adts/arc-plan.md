@@ -2,7 +2,7 @@
 project: project03-language-evolution
 arc: arc04-qualified-adts
 status: active
-version: "2.7"
+version: "2.8"
 related: [arc05-binding-semantics-and-hygienic-emission, arc06-adt-modules-and-library-integration, project07-core-library-research]
 ---
 
@@ -19,6 +19,12 @@ imported-ADT feature. S02's NPAT/ZVAR acceptance is preserved and is not proof
 that this export-wrapper witness passed. This routing opens no implementation.
 
 ## Current v2.0 scope and authority
+
+2026-12-13. [S08's first native increment](slice08-native-resolved-owner-case-unit/cdc-verification.md)
+is independently accepted at `d8e75d81`. NO-01/02 close for shared source
+analysis and inline-exported type registration. The remaining native owner
+and case identities, lexical queries and nested reconstruction are still S08.
+QA-03 and original LC-02/05 retain their full criteria.
 
 2026-12-13. The operator resumes Arc04 with [S08 native resolved owner and
 case unit](slice08-native-resolved-owner-case-unit/slice-plan.md) after the
@@ -99,18 +105,18 @@ No new language semantics, sidecar identity or optimizer winner is selected.
 
 ## Accepted inputs and remaining candidate slices
 
-S01 design and S02 correctness remain accepted. S03 is retired as an execution
-container, not declared complete: its original paths, seven completed ledger
-rows, partial B1 acceptance, all failed/accepted candidates and22 remain intact.
+S01 design and S02 correctness remain accepted. S03 is retired, with eight
+completed and seven open ledger rows after Arc05 S01 accepted B2-DISCARD-P.
+Its original paths, partial B1 acceptance, failed and accepted candidates,
+and unexecuted iteration 22 remain intact.
 The [S03 carry-forward map](slice03-local-qualified-nominal-core/slice-plan.md)
 assigns every unfinished criterion. Its accepted prerequisites are reusable
 inputs, not newly fabricated historical slices.
 
-To avoid reusing identities, S04–S07 keep their old downstream meanings and
-transfer as shown below. New local-core candidates start at S08. These are
-roadmap entries only; no corresponding directories, executable prompts or
-implementation-readiness claims exist yet. Size/design each against actual
-source before opening it, splitting further if needed.
+S04–S07 keep their downstream identities and transfer as shown below.
+The local core begins with the active S08 slice. S09–S13 remain roadmap
+entries. Size each against actual source before opening it, splitting
+further if needed.
 
 | Candidate | Useful result | Principal original obligations / dependencies |
 | --- | --- | --- |
@@ -341,6 +347,10 @@ Project07's original research evidence, final synthesis and library handoffs
 survive this detour, including every YAML and human-review obligation.
 
 ## Version history
+
+- 2026-12-13 v2.8. Accept S08 NO-01/02 and carry the exact native CLI/analysis
+  range to Arc06. Preserve the remaining owner/case and qualified activation
+  gates.
 
 - 2026-12-13 v2.7. Resume local ADT work by opening S08 on the pushed
   binding release with an initial native semantic preparation increment.
