@@ -39,3 +39,22 @@ Path probes are parser-path evidence unless invoked through the runtime. On
 macOS `/tmp/..` is lexically root-equivalent but native realpath yields `/private`;
 `/usr/..` and `/private/tmp/../..` yield `/`. The record distinguishes these from
 actual runtime breadth and from explicitly selected consumer directory grants.
+
+## Actual helper-language deviation
+
+During correction02 CC ran one newly authored inline `deno eval` import probe
+for fromFileUrl. CC confirmed it was ad hoc JavaScript validation, outside the
+agreed Lykn/native-Rust-only helper rule. Root explicitly dispositioned it as a
+real deviation: preserve complete command/provenance/result in cc-execution,
+exclude it from compliant acceptance, do not repeat it or retroactively invent
+an exception. No claim of perfect historical process compliance is supportable.
+
+The actual replacement controls are native resolver tests: owned copied old
+cache fails1/1, fresh owned cache passes1/1, pass0 pair passes2/2. These establish
+those boundaries only. A later fresh-cache scaffold rerun still fails because
+the consumer test driver selects immutable published @lykn/lang0.5.2 instead
+of the repaired source/embedded compiler; the full gate is not green. Keep the
+new route finding and any required authority separate from language-policy
+disposition. Future prompts should explicitly forbid one-line ad hoc JS eval
+probes as well as persisted helper scripts, and require allowed native/Lykn
+entrypoint tests for source/embedded behavior.
