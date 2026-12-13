@@ -607,8 +607,8 @@ descriptor and validate its JSR payload locally.
 }
 ```
 
-Version 2 keeps those required identity, entrypoint and asset fields and may
-add a static command profile:
+Version 2 preserves the existing package identity and entrypoint/asset
+representations and may add an optional static command profile:
 
 ```json
 {
