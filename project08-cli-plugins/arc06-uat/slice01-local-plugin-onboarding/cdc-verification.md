@@ -7,7 +7,28 @@ Backend identities beyond dispatch configuration are not inferred.
 
 ## Current state — review pending
 
-Current 2026-12-12: correction02 returned original8bc241889a667b2ef81713251a91c9415b927ace,
+Current 2026-12-12: correction03 was issued at planning69830be8 and acknowledged
+at2185e7b2; executed corrections2/5. CC owns the live source/index/build lease
+from prepared317ea. No correction03 source candidate has been committed or
+returned for independent review. All ten S01 rows remain open, including the
+newly originated canonical-provider JS/native compiler witness; the child
+denominator is37, with all nine arc rows still open. The actual lifecycle host
+is the Rust CLI; ordinary provider modules emitted by either compiler are the
+bounded compatibility question, not a second JS host.
+
+Doer-only focused correction03 checkpoint: onboarding8/8, scaffold2/2, private
+bridge1/1 and canonical-provider compiler witness1/1 are reported green. The
+bridge controls include actual external importMap and separate Deno scopes,
+conflicting alias, invalid-map/context/no-output and special file-URL paths.
+The provider witness reports both complete runtime modules preserved byte for
+byte across each lane's normal add/invoke with buildPolicy existing; emission
+format differs between compiler lanes. Native staging/assets/types remain
+separately attributable. Original runtime denials/core coverage, committed
+unchanged full gate and independent source/process repetition remain pending.
+No focused checkpoint closes a row, supplies Linux evidence or proves general
+compiler parity. CDC has performed no live source build during this CC lease.
+
+Earlier correction02 return checkpoint, preserved history: correction02 returned original8bc241889a667b2ef81713251a91c9415b927ace,
 then root performed message-only trailer repair to clean
 317ea793ee1f41eb1b0ddada005693be7753e00e. Product tree
 e70a0251de45bf29d704ce0e3db1180068fb665c is identical; original8bc is preserved
