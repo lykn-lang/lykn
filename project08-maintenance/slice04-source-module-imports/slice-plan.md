@@ -1,7 +1,7 @@
 ---
 project: project08-maintenance
 slice: slice04-source-module-imports
-status: active
+status: closed
 planned-release: null
 depends-on: []
 ---
@@ -111,12 +111,16 @@ document that callers must use a runtime-resolvable path.
 | --- | --- | --- | --- |
 | 2026-12-13 | [`cc-prompt.md`](cc-prompt.md) | Initial | Returned at `d3d6eaee` and lint follow-up `20a2dabf`. The original source graph, fresh consumer, and referenced warm-removal checks pass. Independent review reproduced a nested cross-member bypass. The full gate exposed a same-stem collision in the existing real plugin provider fixture. |
 | 2026-12-13 | [`cc-prompt-iteration01.md`](cc-prompt-iteration01.md) | `cc-prompt.md` | Returned at `dce44d8b`. Nested runtime routes and plugin fixtures passed. Independent review reproduced one stale child copy through macro-only warm staging. |
-| 2026-12-13 | [`cc-prompt-iteration02.md`](cc-prompt-iteration02.md) | `cc-prompt-iteration01.md` | Active. Filter generated macro staging output by actual declared ownership and replay the full gate. |
+| 2026-12-13 | [`cc-prompt-iteration02.md`](cc-prompt-iteration02.md) | `cc-prompt-iteration01.md` | Accepted at `4e9cefec`. The warm macro regression and complete gate passed. |
 
-Current assignment is `cc-prompt-iteration02.md`. The independent Luna 6/high
-reviewer records the exact-source row walk in `cdc-verification.md`.
-CDC reconciles acceptance and retains the earlier result and failed gate.
-The authorized endpoint remains the verified local #11 candidate.
+The final assignment was `cc-prompt-iteration02.md`. Luna 6/high independently
+verified the final commit and CDC reconciled the four ledger rows.
+The locally committed candidate is
+`4e9cefec985ce54ab1a50a21c48d7bba9641bfba` on
+`codex/lykn-11-source-module-imports`. See the [closing report](closing-report.md),
+[independent verification](cdc-verification.md), and
+[retrospective](cdc-retrospective.md). Release integration and closing
+GitHub #11 require separate authority.
 
 ## Version history
 
@@ -125,3 +129,4 @@ The authorized endpoint remains the verified local #11 candidate.
 - 2026-12-13 v1.2: Opened Autonomous Mode delivery with a reproduced baseline and a scoped source-to-output contract.
 - 2026-12-13 v1.3: Issued iteration 01 for declared nested-member ownership and the collision exposed in the live plugin fixture.
 - 2026-12-13 v1.4: Issued iteration 02 for the warm macro-staging duplicate found during independent review.
+- 2026-12-13 v1.5: Closed the locally verified candidate after independent review, a clean full gate and a fresh Deno consumer replay.
