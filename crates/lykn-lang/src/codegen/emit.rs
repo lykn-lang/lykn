@@ -1698,14 +1698,14 @@ fn emit_field_name(w: &mut JsWriter, expr: &SExpr) -> Result<(), LyknError> {
 // ── Modules ────────────────────────────────────────────────────────────
 
 fn emit_module_path(w: &mut JsWriter, expr: &SExpr) -> Result<(), LyknError> {
-    if let SExpr::String { value, span } = expr {
-        if let Some(resolved) = w.resolve_module_specifier(value, span.clone())? {
-            let resolved = SExpr::String {
-                value: resolved,
-                span: span.clone(),
-            };
-            return emit_expr(w, &resolved, 0);
-        }
+    if let SExpr::String { value, span } = expr
+        && let Some(resolved) = w.resolve_module_specifier(value, *span)?
+    {
+        let resolved = SExpr::String {
+            value: resolved,
+            span: *span,
+        };
+        return emit_expr(w, &resolved, 0);
     }
     emit_expr(w, expr, 0)
 }
