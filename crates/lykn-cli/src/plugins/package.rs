@@ -2359,15 +2359,14 @@ mod tests {
         let root = temp.path();
         let specifier = "jsr:@scope/registry-tool@1.2.3";
         fs::write(root.join("project.json"), b"{\"name\":\"consumer\"}\n").unwrap();
-        let marker = root.join("provider-evaluated");
-        let source = format!(
-            "(if (= (get Deno:args 0) \"mark\") (Deno:writeTextFileSync {:?} \"executed\") (console:log \"first export\"))",
-            marker.to_string_lossy()
-        );
-        let cli =
-            crate::compile::compile_source(&source, Some(Path::new("cli.lykn")), false, false)
-                .unwrap()
-                .into_bytes();
+        let cli = crate::compile::compile_source(
+            r#"(console:log "first export")"#,
+            Some(Path::new("cli.lykn")),
+            false,
+            false,
+        )
+        .unwrap()
+        .into_bytes();
         let check = crate::compile::compile_source(
             r#"(console:log "second export")"#,
             Some(Path::new("check.lykn")),
@@ -2503,10 +2502,6 @@ mod tests {
                 .any(|argument| argument.as_str() == Some(expected_asset_grant.as_str()))
         );
         assert!(!expected_asset_grant.contains(&root.to_string_lossy().to_string()));
-        assert!(
-            !marker.exists(),
-            "static add or graph preparation evaluated provider code"
-        );
         assert!(!root.join("target/lykn/plugins/prepare.guard").exists());
 
         add_registry_with(
@@ -2682,6 +2677,166 @@ mod tests {
                 String::from_utf8_lossy(&output.stdout)
             );
         }
+    }
+
+    #[test]
+    fn registry_add_and_prepare_do_not_execute_before_same_no_tail_invocation() {
+        let temp = tempfile::tempdir().unwrap();
+        let root = temp.path();
+        let specifier = "jsr:@scope/marker-tool@1.2.3";
+        fs::write(root.join("project.json"), b"{\"name\":\"consumer\"}\n").unwrap();
+        let project_before = fs::read(root.join("project.json")).unwrap();
+        let marker = root.join("provider-evaluated");
+        let source = format!(
+            "(Deno:writeTextFileSync {:?} \"executed\") (console:log \"no-tail provider sentinel\")",
+            marker.to_string_lossy()
+        );
+        let cli =
+            crate::compile::compile_source(&source, Some(Path::new("cli.lykn")), false, false)
+                .unwrap()
+                .into_bytes();
+        let descriptor = br#"{"version":1,"package":"@scope/marker-tool","packageVersion":"1.2.3","entrypoints":{"./cli":"./cli.js"},"assets":[]}"#.to_vec();
+        let files = BTreeMap::from([
+            ("cli.js".to_owned(), cli),
+            (package_store::DESCRIPTOR_FILE.to_owned(), descriptor),
+        ]);
+        let manifest = files
+            .iter()
+            .map(|(path, bytes)| {
+                (
+                    format!("/{path}"),
+                    serde_json::json!({
+                        "size": bytes.len(),
+                        "checksum": package_store::sha_integrity(bytes),
+                    }),
+                )
+            })
+            .collect::<serde_json::Map<_, _>>();
+        let raw_metadata = serde_json::to_vec(&serde_json::json!({
+            "exports": {"./cli":"./cli.js"},
+            "manifest": manifest,
+        }))
+        .unwrap();
+        let mut responses = BTreeMap::from([(
+            "@scope/marker-tool/1.2.3_meta.json".to_owned(),
+            raw_metadata,
+        )]);
+        for (path, bytes) in files {
+            responses.insert(format!("@scope/marker-tool/1.2.3/{path}"), bytes);
+        }
+        let registry = FixtureRegistry {
+            responses,
+            requests: Mutex::new(Vec::new()),
+            mutate_after_request: None,
+        };
+        // This permission is explicit and belongs only to this test fixture's
+        // positive execution control; generated defaults remain covered below.
+        let explicit_runtime_args = [format!("--allow-write={}", marker.display())];
+        let discovery = super::super::discover(root, &BTreeSet::new());
+        add_registry_with(
+            &discovery,
+            &BTreeSet::new(),
+            RegistryAddRequest {
+                specifier,
+                entrypoint_selector: Some("./cli"),
+                name_selector: Some("marker-tool"),
+                dependency_selector: None,
+                dry_run: true,
+                explicit_runtime_args: &explicit_runtime_args,
+                offline: false,
+            },
+            &registry,
+        )
+        .unwrap();
+        assert!(!marker.exists(), "dry-run evaluated provider code");
+        assert_eq!(fs::read(root.join("project.json")).unwrap(), project_before);
+        assert!(!root.join("target").exists());
+        assert!(!root.join(package_store::TOOL_LOCK).exists());
+
+        add_registry_with(
+            &super::super::discover(root, &BTreeSet::new()),
+            &BTreeSet::new(),
+            RegistryAddRequest {
+                specifier,
+                entrypoint_selector: Some("./cli"),
+                name_selector: Some("marker-tool"),
+                dependency_selector: None,
+                dry_run: false,
+                explicit_runtime_args: &explicit_runtime_args,
+                offline: false,
+            },
+            &registry,
+        )
+        .unwrap();
+        assert!(!marker.exists(), "actual add evaluated provider code");
+        let project_after_add = fs::read(root.join("project.json")).unwrap();
+        let lock_after_add = fs::read(root.join(package_store::TOOL_LOCK)).unwrap();
+        let project: Value = serde_json::from_slice(&project_after_add).unwrap();
+        let command = &project["lykn"]["plugins"]["commands"][0];
+        assert_eq!(command["name"], "marker-tool");
+        assert!(
+            command["provider"]["runtimeArgs"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .any(|argument| argument.as_str() == Some(explicit_runtime_args[0].as_str()))
+        );
+        let lock: package_store::ToolLock = serde_json::from_slice(&lock_after_add).unwrap();
+        assert_eq!(
+            lock.packages.get("@scope/marker-tool").unwrap().entrypoints,
+            ["./cli"]
+        );
+
+        let discovery = super::super::discover(root, &BTreeSet::new());
+        prepare_selected_with(
+            root,
+            &discovery,
+            choose(&discovery, &["marker-tool"]),
+            false,
+            false,
+            &registry,
+        )
+        .unwrap();
+        assert!(!marker.exists(), "normal prepare evaluated provider code");
+        assert_eq!(
+            fs::read(root.join("project.json")).unwrap(),
+            project_after_add
+        );
+        assert_eq!(
+            fs::read(root.join(package_store::TOOL_LOCK)).unwrap(),
+            lock_after_add
+        );
+
+        let discovery = super::super::discover(root, &BTreeSet::new());
+        prepare_selected_with(
+            root,
+            &discovery,
+            choose(&discovery, &["marker-tool"]),
+            true,
+            true,
+            &registry,
+        )
+        .unwrap();
+        assert!(
+            !marker.exists(),
+            "frozen offline prepare evaluated provider code"
+        );
+        assert_eq!(
+            fs::read(root.join("project.json")).unwrap(),
+            project_after_add
+        );
+        assert_eq!(
+            fs::read(root.join(package_store::TOOL_LOCK)).unwrap(),
+            lock_after_add
+        );
+
+        let output = invoke_package_command(root, "marker-tool");
+        assert!(output.status.success());
+        assert_eq!(fs::read(&marker).unwrap(), b"executed");
+        assert_eq!(
+            String::from_utf8_lossy(&output.stdout).trim(),
+            "no-tail provider sentinel"
+        );
     }
 
     #[test]
