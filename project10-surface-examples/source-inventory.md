@@ -35,7 +35,7 @@ reveals a need for new infrastructure, discard that candidate and record why.
 | `core-macros.lfe` | Port one idea → `short-circuit-macro.lykn` · Arc 01 | Use Lykn's existing local macro and quasiquote to teach short-circuiting, including a skipped branch with an observable effect. Discard Erlang call and receive forms, cons/tuple helpers and the upstream backquote expander. |
 | `ets-demo.lfe` | Adapt record queries → `in-memory-record-queries.lykn` · Arc 01 | Keyed objects in a built-in `Map`, selection and projection with ordinary array operations. Check city results and exclusion of painters. Discard ETS ownership, table lifecycle and match-spec machinery. |
 | `fizzbuzz.lfe` | Port → `fizzbuzz.lykn` · Arc 01 starter | Typed functions, array mapping, pattern matching on remainders, and validation. Preserve the LFE sample's 3 → Buzz, 5 → Fizz, 15 → FizzBuzz convention and test all three plus an ordinary number. |
-| `gps1.lfe` | Adapt → `goal-planning.lykn` · Arc 01, pending provenance check | Teach the small precondition/add/delete algorithm with explicit local state and a finite operation set. Check already-satisfied, solved and unsolved goals. Discard process-dictionary state and the Scheme compatibility include. Resolve the PAIP provenance before using upstream source. |
+| `gps1.lfe` | Adapt → `goal-planning.lykn` · Arc 01, with PAIP provenance | Teach the small precondition/add/delete algorithm with explicit local state and a finite operation set. Check already-satisfied, solved and unsolved goals. Discard process-dictionary state and the Scheme compatibility include. Retain the pinned PAIP and LFE notices identified below. |
 | `guessing-game.lfe` | Port → `guessing-game.lykn` · Arc 01 | Show the high/low/correct game with an explicit answer and scripted guesses. A fixed transcript exercises all three branches and keeps the default run deterministic. |
 | `guessing-game2.lfe` | Adapt and consolidate → `guessing-game.lykn` · Arc 01 | Use the richer version's record and status transition ideas in the same example, with local tags or an ADT and a pure transition function. Discard the PID-based client/server loop. |
 | `http-async.lfe` | Adapt and consolidate → `fetch-sequential-and-concurrent.lykn` · Arc 02 | Use real Fetch and `Promise.all` to issue requests concurrently. Compare ordered response bodies with the sequential variant. Use `data:` URLs for the self-contained run. Discard `plists`, the Erlang mailbox protocol and TLS service startup. |
@@ -96,3 +96,24 @@ inputs for routine regression checks. The existing `make check` includes the
 documentation suite. Record per-example runtime results as separate evidence
 because the combined gate and syntax checks do not establish every demo's
 observable behavior.
+
+## Prerequisites checked for the later batches
+
+The PAIP upstream source at `9cea73837e439d331fe78d7b585e994c7113aac2`
+contains the original goal-planning and closure-account examples and an MIT
+license notice. This identifies the upstream lineage needed to prepare the
+GPS and account ports. Keep both the PAIP authorship and license notice and
+the applicable LFE attribution and notice when authoring those adaptations.
+[Pinned goal-planning original](https://github.com/norvig/paip-lisp/blob/9cea73837e439d331fe78d7b585e994c7113aac2/lisp/gps1.lisp)
+[Pinned account original](https://github.com/norvig/paip-lisp/blob/9cea73837e439d331fe78d7b585e994c7113aac2/lisp/clos.lisp)
+[Pinned license](https://github.com/norvig/paip-lisp/blob/9cea73837e439d331fe78d7b585e994c7113aac2/LICENSE)
+
+On the accepted starter source pin `256a11fa`, the real Lykn CLI and
+Deno 2.9.6 ran three scratch examples. A same-file macro using quasiquote
+and splicing printed only the selected branch. A native MessageChannel
+delivered a message and both ports closed. Real Fetch read a data URL.
+The latter two initially reported false unused-binding warnings for
+colon receivers. Equivalent native computed-member calls linted clean and
+produced the same outputs. These probes establish available primitives,
+with final demos and their verification still owing in their respective
+batches. The probes added no dependencies or source infrastructure.
