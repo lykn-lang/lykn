@@ -17,3 +17,9 @@ for default-plus-extra env/read scopes; it does not inspect real user secrets,
 change global env, grant general filesystem access or prove all permission kinds.
 No S02 product source/index/build action was taken. Future v2 provider/default/
 grant success-denial and declaration-acknowledgment tests remain mandatory.
+
+Receipt formatting: precommit git diff --check flagged the final blank line in
+cap-union.raw; the native console output is retained verbatim, not normalized
+into a different receipt. The committed change was then independently checked
+with exactly that raw-data path excluded and returned0 for all other changed
+docs/helper/data. No full whitespace-pass claim is made for the raw output.
