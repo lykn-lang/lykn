@@ -39,10 +39,10 @@
   #a(name person:job))
 
 (func query-people
-  :args (:any _employee-map :string city :any excluded-job)
+  :args (:any employee-map :string city :any excluded-job)
   :returns :array
   :body
-  (-> (Array:from (_employee-map:entries))
+  (-> (Array:from ((get employee-map "entries")))
     (:filter (fn (:array entry) (matches-query entry city excluded-job)))
     (:map (fn (:array entry) (project-person entry)))))
 
