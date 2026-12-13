@@ -15,6 +15,12 @@ import {
 
 function cloneWriterOriginInput(node, path, context, options, sourcePath = path) {
   if (node === null || typeof node !== "object") return node;
+  if (options.observation && node.type === "cons" && path.length === 1) {
+    // A top-level unit Cons is an admitted expansion result, not an ordinary
+    // writer form. Keep its source-array index as an inert, source-less slot so
+    // sibling forms can still be observed through their real writer paths.
+    return { type: "number", value: 0 };
+  }
   if (options.observation && node.type === "atom" && hostReferenceOf(node) !== undefined) {
     // The observer needs the real writer's argument and parent positions, but
     // must not inherit host-reference authority from the input atom.

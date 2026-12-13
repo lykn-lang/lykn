@@ -1,6 +1,13 @@
 import { projectWriterBindings } from "./binding-projection.js";
 import { hasOwnWriterHead } from "./writer-registry.js";
-import { formHead } from "./compiler-private-atoms.js";
+import {
+  compilerPrivateAtomInfo,
+  formHead,
+  hostReferenceOf,
+} from "./compiler-private-atoms.js";
+import { isKernel, markKernel } from "./kernel-mark.js";
+import { isExpandedHostCall } from "./host-invocation-kernel.js";
+import { validateAnchor } from "./host-invocation-shared.js";
 import { validateProtectedHost } from "./protected-host.js";
 import { decodeIdentifierEscapes, emittedIdentifierKeys, toJsIdentifier } from "./identifier.js";
 
@@ -44,6 +51,81 @@ function list(values, source = null) {
   const output = { type: "list", values };
   if (source?.span) output.span = source.span;
   return output;
+}
+
+function validatePrivateRequests(forms) {
+  const seen = new Set();
+  const visit = (node) => {
+    if (!node || typeof node !== "object") return;
+    if (Array.isArray(node)) {
+      node.forEach(visit);
+      return;
+    }
+    if (node.type === "list" && isExpandedHostCall(node)) {
+      if (seen.has(node)) throw new Error("duplicate expanded host invocation request");
+      seen.add(node);
+      validateAnchor(node);
+      node.values.forEach(visit);
+      return;
+    }
+    if (node.type === "list") node.values.forEach(visit);
+    else if (node.type === "cons") {
+      visit(node.car);
+      visit(node.cdr);
+    }
+  };
+  visit(forms);
+  return seen.size > 0;
+}
+
+/** Copy ordinary syntax by occurrence while staging edits beneath private requests. */
+function cloneForTransport(node, shadowOwners) {
+  if (node === null || typeof node !== "object") return node;
+  if (hostReferenceOf(node) !== undefined || compilerPrivateAtomInfo(node) !== undefined) {
+    return node;
+  }
+  if (isExpandedHostCall(node)) {
+    const shadow = { ...node };
+    shadow.values = node.values.map((child) => cloneForTransport(child, shadowOwners));
+    shadowOwners.set(shadow, node);
+    return shadow;
+  }
+  if (Array.isArray(node)) {
+    const copy = node.map((child) => cloneForTransport(child, shadowOwners));
+    if (isKernel(node)) markKernel(copy);
+    return copy;
+  }
+  const copy = {};
+  for (const [key, value] of Object.entries(node)) {
+    copy[key] = cloneForTransport(value, shadowOwners);
+  }
+  if (isKernel(node)) markKernel(copy);
+  return copy;
+}
+
+/** Restore original request list identities only after every fallible preflight. */
+function restoreRequestIdentities(node, shadowOwners) {
+  if (!node || typeof node !== "object") return node;
+  if (hostReferenceOf(node) !== undefined || compilerPrivateAtomInfo(node) !== undefined) {
+    return node;
+  }
+  if (Array.isArray(node)) {
+    for (let index = 0; index < node.length; index++) {
+      node[index] = restoreRequestIdentities(node[index], shadowOwners);
+    }
+    return node;
+  }
+  const owner = shadowOwners.get(node);
+  if (owner) {
+    owner.values = node.values.map((child) =>
+      restoreRequestIdentities(child, shadowOwners)
+    );
+    return owner;
+  }
+  for (const [key, value] of Object.entries(node)) {
+    node[key] = restoreRequestIdentities(value, shadowOwners);
+  }
+  return node;
 }
 
 function inertCallSpelling(physical) {
@@ -133,7 +215,30 @@ function checkOpaque(plan) {
   }
 }
 
-function operationFor(forms, path, target, roles) {
+function isCatchExpressionObjectSlot(plan, roles) {
+  const origins = roles.filter((item) => item.role === "declaration" || item.role === "data");
+  for (const origin of origins) {
+    const objectPath = [...origin.astPath];
+    while (objectPath.length > 0) {
+      objectPath.pop();
+      const object = astAt(plan.writerAst, objectPath);
+      if (object?.type !== "ObjectExpression" && object?.type !== "ObjectPattern") continue;
+      if (object.type !== "ObjectExpression") break;
+      for (let length = objectPath.length - 1; length >= 0; length--) {
+        const ancestorPath = objectPath.slice(0, length);
+        const ancestor = astAt(plan.writerAst, ancestorPath);
+        if (ancestor?.type === "CatchClause") {
+          if (objectPath[length] === "param") return true;
+          break;
+        }
+      }
+      break;
+    }
+  }
+  return false;
+}
+
+function operationFor(forms, path, target, roles, plan) {
   const source = getAt(forms, path);
   if (source?.type !== "atom") return null;
   const parentPath = path.slice(0, -1);
@@ -147,7 +252,9 @@ function operationFor(forms, path, target, roles) {
     parent.values[0]?.value === "object" && typeof index === "number") {
     const key = atom(source.value, source);
     source.value = target;
-    parent.values[index] = list([atom("alias", source), key, source], parent.values[index]);
+    parent.values[index] = isCatchExpressionObjectSlot(plan, roles)
+      ? list([key, source], parent.values[index])
+      : list([atom("alias", source), key, source], parent.values[index]);
     return "structural";
   }
 
@@ -293,7 +400,7 @@ export function transportSourceBindings(forms, {
     observation: true,
     generateOutput: false,
   });
-  if (snapshot.skippedCons) return snapshot;
+  if (snapshot.skippedCons) return forms;
 
   const unknown = snapshot.occurrences.find((item) => item.role === "unsupported-binding-slot");
   if (unknown) {
@@ -360,11 +467,22 @@ export function transportSourceBindings(forms, {
     edits.push({ path: JSON.parse(key), target, roles: [...roles] });
   }
 
+  if (edits.length === 0) return forms;
+  const hasPrivateRequests = validatePrivateRequests(forms);
+
+  const shadowOwners = new WeakMap();
+  const rewritten = cloneForTransport(forms, shadowOwners);
   edits.sort((left, right) => right.path.length - left.path.length || pathKey(right.path).localeCompare(pathKey(left.path)));
   for (const edit of edits) {
-    if (getAt(forms, edit.path)?.type !== "atom") continue;
-    operationFor(forms, edit.path, edit.target, edit.roles);
+    if (getAt(rewritten, edit.path)?.type !== "atom") continue;
+    operationFor(rewritten, edit.path, edit.target, edit.roles, snapshot);
   }
-  inlineExportRewrite(forms, snapshot);
-  return snapshot;
+  inlineExportRewrite(rewritten, snapshot);
+  if (hasPrivateRequests && !fragment) {
+    validateProtectedHost(Array.isArray(rewritten) ? rewritten : [rewritten], {
+      toJsIdentifier,
+      formHead,
+    });
+  }
+  return restoreRequestIdentities(rewritten, shadowOwners);
 }

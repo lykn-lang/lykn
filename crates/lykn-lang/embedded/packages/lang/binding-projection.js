@@ -14,9 +14,16 @@ function simpleDottedMember(spelling) {
   if (firstDot <= 0) return null;
   const root = spelling.slice(0, firstDot);
   const suffix = spelling.slice(firstDot);
-  if (!/^\.(?:[$_\p{ID_Start}][$_\u200c\u200d\p{ID_Continue}]*)$/u.test(suffix)) return null;
   const emittedRoot = toJsIdentifier(root);
-  if (!emittedRoot || emittedRoot.includes(".") || emittedRoot.includes(":")) return null;
+  const emittedSpelling = toJsIdentifier(spelling);
+  const isIdentifierName = (part) =>
+    /^[$_\p{ID_Start}][$_\u200c\u200d\p{ID_Continue}]*$/u.test(
+      decodeIdentifierEscapes(part),
+    );
+  if (!isIdentifierName(emittedRoot) || !emittedSpelling.startsWith(emittedRoot)) return null;
+  const emittedSuffix = emittedSpelling.slice(emittedRoot.length);
+  const segments = emittedSuffix.startsWith(".") ? emittedSuffix.slice(1).split(".") : [];
+  if (segments.length === 0 || segments.some((segment) => !isIdentifierName(segment))) return null;
   return { root, suffix, emittedRoot };
 }
 
