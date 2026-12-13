@@ -657,12 +657,7 @@ pub fn plugin_source_candidates(
             )
         })?;
         let nested_members = nested_workspace_members(package, &packages)?;
-        let outputs = live_js_outputs(
-            &package.source,
-            &package.config,
-            &assets,
-            &nested_members,
-        )?;
+        let outputs = live_js_outputs(&package.source, &package.config, &assets, &nested_members)?;
         for key in &plugin.entrypoints {
             let target = exports.get(key).ok_or_else(|| {
                 plugin_error(
