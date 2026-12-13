@@ -3,7 +3,7 @@ project: project03-language-evolution
 arc: arc05-binding-semantics-and-hygienic-emission
 slice: slice08-public-exact-source-binding-emission
 status: active
-version: "0.5"
+version: "0.6"
 depends-on: [slice06-public-generated-name-hygiene, slice07-native-exact-source-binding-emission, slice11-public-catch-grammar]
 blocks: []
 ---
@@ -47,6 +47,17 @@ ordinary source, fragment, AST and JavaScript controls pass. The held
 resolver's replacement is the next implementation checkpoint. All final
 PI rows and BS-08 remain open.
 
+2026-12-13. The operator resumes S08 in Autonomous Mode. The task source
+stays on `codex/qualified-adt-core` at accepted origin checkpoint `3d48ab52`.
+GitHub's `release/0.6.x` contains the work through S11 at `2d0470ea`.
+Luna 6 High owns the resolver implementation. Sol 6.2 High independently
+reviews the implementation and replay. Root owns planning and keeps the
+existing separate activation and final-source composition gates. The current
+assignment is [correction 03](cc-prompt-iteration03.md). Readiness confirms the
+writer evidence interface, runtime-owner and declaration constraints, per-call
+allocation, and exact replay oracles against the existing hold. All PI rows
+and BS-08/09 retain their scope.
+
 ## Assignment boundaries
 
 1. Prove private origin observations from the actual writer. Distribution
@@ -70,3 +81,12 @@ PI rows and BS-08 remain open.
 The [ledger](ledger.md) holds every final proof obligation. An intermediate
 core commit is an implementation checkpoint. BS-08 requires final independent
 acceptance. BS-09 owns native/public composition and downstream routing.
+
+## Assignment history
+
+| Assignment | Issued | Predecessor | Disposition |
+| --- | --- | --- | --- |
+| [Initial core](cc-prompt.md) | 2026-11-20 | — | Returned at `9797e177`. Independent review held the resolver. |
+| [Correction 01](cc-prompt-iteration01.md) | 2026-11-20 | Initial core | Returned at `5d3f0de1`. Independent review held three origin issues. |
+| [Correction 02](cc-prompt-iteration02.md) | 2026-11-21 | Correction 01 | Independent origin checkpoint accepted at `3d48ab52`. |
+| [Correction 03](cc-prompt-iteration03.md) | 2026-12-13 | Correction 02 | Active. Replace the dormant resolver using accepted origins. |
