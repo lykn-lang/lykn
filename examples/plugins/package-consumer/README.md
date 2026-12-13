@@ -28,7 +28,7 @@ lykn fixture-offline Ada
 lykn build
 ```
 
-The first add reuses the exact `plugin-fixture` root import, verifies public
+The installing add reuses the exact `plugin-fixture` root import, verifies public
 version metadata and descriptor bytes, prepares the selected CLI graph, commits
 the tool lock, and activates the manifest last. Dry-run reads bounded registry
 metadata and its descriptor but writes no persistent consumer cache, package
@@ -71,19 +71,25 @@ below concerns package preparation and is separate.
 
 If package preparation fails before atomic lock replacement, the prior tool
 lock remains selected. If parent-directory sync fails after tool-lock
-replacement, the prepared state is committed but the final manifest may still
-be inactive. A manifest directory-sync error after its rename means the command
-is active with crash durability unconfirmed; it does not mean the previous
-manifest was restored.
+replacement, `plugin add` returns nonzero `COMMITTED` and does not attempt
+manifest activation. A new command remains inactive; an identical registration
+that was already active remains active. A manifest directory-sync error after
+its rename means the command is active with crash durability unconfirmed; it
+does not mean the previous manifest was restored. `plugin prepare` reports its
+own committed lock outcome and does not perform manifest activation.
 
 The generated registration grants only `LYKN`, `LYKN_PLUGIN_CONTEXT` and the
 exact declared asset file in its verified package generation. It does not grant
 directory, network, write, run, FFI or system access by default. Local link
 replaces this runtime-argument vector; the example above supplies a scoped local
-asset permission explicitly. The consumer's Deno config and `package.json` do
-not grant permissions or alter the prepared package import map. The provider
-CLI preserves native arguments, current consumer working directory, inherited
-stdin/stdout/stderr and numeric exit status.
+asset permission explicitly. The generated cache-file grant is stored relative
+to the consumer root under `target/lykn/plugins/packages/.../files/...`, so a
+copied manifest and tool lock can be prepared in another consumer root with
+spaces or Unicode and read that consumer's own verified asset. The consumer's
+Deno config and `package.json` do not grant permissions or alter the prepared
+package import map. The provider CLI preserves native arguments, current
+consumer working directory, inherited stdin/stdout/stderr and numeric exit
+status.
 
 For the provider's local source authoring and staging workflow, see its README.
 The local dry-run validates staged files; the consumer's package lock comes

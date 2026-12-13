@@ -440,19 +440,30 @@ published file inventory, prepares the selected graph and tool lock, then
 activates the combined import and command registration in `project.json` last.
 It does not build the consumer or evaluate provider code. The default runtime
 policy grants the Lykn context environment names and exact declared asset
-files from the verified package generation. Repeat `--runtime-arg=ARG` to add
-bounded explicit permissions. `--dry-run` reads bounded metadata and descriptor
-bytes and reports the plan, but writes no persistent consumer cache, lock or
-manifest and does not preflight the unexecuted dependency graph.
+files from the verified package generation. The generated asset grant is stored
+relative to the consumer root, for example
+`target/lykn/plugins/packages/<scope>/<name>/<version>/<integrity>/files/<asset>`;
+it resolves against each consumer's working directory after preparation. This
+lets another consumer use the same manifest and tool lock while preparing its
+own package files. Repeat `--runtime-arg=ARG` to add bounded explicit
+permissions. `--dry-run` reads bounded metadata and descriptor bytes and reports
+the plan, but writes no persistent consumer cache, lock or manifest and does not
+preflight the unexecuted dependency graph.
 
 Use `--offline` only when the selected import alias already has a matching
-committed package pin, entrypoint and graph, a verified local generation, and
-the required Deno dependency material. A warm global DENO_DIR, an unlocked
-generation or another alias's graph is not sufficient. An online repeat can
-restore missing prepared state, while corrupt existing selected cache refuses
-without silently refetching it. Ordinary `lykn add` remains a library import;
-package add is the command-install path. The manually authored package
-registration below remains available for advanced consumers.
+committed package pin and entrypoint, an admitted graph state (a null graph is
+valid for a dependency-free package), a verified local generation, and the
+required Deno dependency material. A warm global DENO_DIR, an unlocked
+generation or another alias's graph is not sufficient. A known missing
+selected entrypoint is rejected before dry-run success; dry-run does not
+preflight Deno's frozen dependency graph. An online repeat can restore missing
+prepared state, while corrupt existing selected cache refuses without silently
+refetching it. If tool-lock replacement commits but parent-directory sync fails,
+plugin add returns nonzero `COMMITTED` and does not attempt manifest activation.
+The new command remains inactive; an identical registration that was already
+active remains active. Ordinary `lykn add` remains a library import; package
+add is the command-install path. The manually authored package registration
+below remains available for advanced consumers.
 
 The catalogue version and provider source metadata stay at v1. The provider
 registration grammar gains the optional `buildPolicy` field. An
@@ -664,9 +675,11 @@ argument tail. The provider returns its numeric process status.
 
 The native tool-lock replacement has an atomic commit point. Errors before the
 rename preserve the previous lock. If parent-directory sync fails after the
-rename, preparation returns status 2 with a `COMMITTED` durability-unconfirmed
-diagnostic; the installed lock and new prepared state are active, and the error
-does not mean the prior state was restored.
+rename, `plugin prepare` returns status 2 with a `COMMITTED`
+durability-unconfirmed diagnostic; the selected prepared state is committed,
+and the error does not mean the prior state was restored. For `plugin add`, a
+committed lock durability error stops before manifest activation, as described
+above.
 
 The package provider remains publisher-controlled and should be trusted. Its
 explicit runtime grants apply to invocation; they do not sandbox publication,
