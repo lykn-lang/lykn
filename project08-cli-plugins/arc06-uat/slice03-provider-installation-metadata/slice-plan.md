@@ -19,6 +19,24 @@ even if advanced runtime policy already grants access. No further Operator loop
 is required for those resolved choices. S03 remains unassigned; refresh actual
 S02 integration seams after independent local acceptance before handoff.
 
+Source-grounded refinement2026-12-12, explicitly approved by root before code:
+current dist::build_project1648–1688 validates source plugin metadata and emits
+ordinary JS/assets; it writes no build descriptor or deno.json. Stage_runtime/
+write_deno_json/write_plugin_descriptor serialize metadata into distribution.
+S03 therefore requires normal build to admit/validate v2 and produce its existing
+module/asset layout, then dist to emit v2 metadata/descriptor and verified-package
+admission to consume it. Add no build descriptor/freshness file or new cache
+architecture. Local add still reads admitted source metadata; authors explicitly
+rebuild after source/metadata changes. This preserves shared decoding/admission
+and complete v2 dist/inventory proof, not a weaker distribution criterion.
+
+Presence-sensitive implementation reminder from the approved contract: all new
+optional-but-nonnull fields need missing-versus-present handling. Top-level
+commands and command.summary may use a tiny typed present-T deserialize helper;
+capabilities can use default-empty Vec decoding, which rejects present null.
+Plain Option<T> would silently accept null and is insufficient. Test all optional
+fields in source and descriptor decoding; no general schema framework needed.
+
 ## Outcome and bounded metadata proposal
 
 An author can publish static installation intent beside the current package
@@ -75,8 +93,9 @@ necessary and separately justified; no needless all-format version bump.
 
 ## End-to-end implementation surface
 
-Carry admitted static metadata through source validation, normal build output,
-dist descriptor/payload and verified package inspection. Validate commands against
+Carry admitted static metadata through source validation and ordinary build
+admission/module/assets, then dist metadata/descriptor payload and verified
+package inspection. Validate commands against
 the package's actual public executable exports, asset inventory and final
 identity. No descriptor field may redirect outside the verified generation.
 The ordinary library export remains independently usable.

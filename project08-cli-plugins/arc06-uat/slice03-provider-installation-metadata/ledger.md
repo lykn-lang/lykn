@@ -7,11 +7,17 @@ refinements in [schema-contract.md](schema-contract.md). Source remains v1;
 S03 is unassigned pending exact independently locally reviewed S02. No criterion
 closes from schema approval or the author-only Deno permission-composition check.
 
+Root-approved source refinement2026-12-12: normal build validates v2 and emits
+existing JS/assets; dist emits metadata/descriptor. No new build descriptor or
+freshness files. A06-S03-03 retains full source/admission/dist/verified inventory
+proof with truthful artifact ownership. All new optional-but-nonnull fields
+(commands/summary/capabilities) require presence-sensitive decoding/tests.
+
 | ID | Criterion | Verify | Significance | Origin | Status | Evidence | Notes |
 |---|---|---|---|---|---|---|---|
 | A06-S03-01 | Exact versioned schema and consumer capability choices are reviewed before coding. | Read amended contract, field/selection/path/resource examples and CLI syntax; no unresolved consequential choice at dispatch. | serious | Static defaults proposal | open | | Proposed v2 is not yet accepted implementation. |
 | A06-S03-02 | v1 compatibility and strict v2 admission are explicit. | Version/unknown-field/duplicate/export/path/capability negative matrix; old-host rejection expectations documented. | correctness-grade | Existing strict descriptors | open | | Package/lock/context versions remain distinct. |
-| A06-S03-03 | Build/dist/verified descriptors carry installation data consistently. | Actual source-to-build-to-dist metadata and inventory checks; staged packaged decoder/policy tests. | correctness-grade | Provider distribution | open | | No unverified executable redirects. |
+| A06-S03-03 | Build/dist/verified descriptors carry installation data consistently. | Actual v2 source admission/build JS+assets, then dist metadata/descriptor and verified inventory checks; staged packaged decoder/policy tests. | correctness-grade | Provider distribution | open | | Root-approved existing build layout; no invented build descriptor or unverified executable redirect. |
 | A06-S03-04 | Generated ordinary plugins advertise usable installation intent. | Public create/build/generated DSL tests/dist/add/invoke in separate consumer. | correctness-grade | Recursive canonical reference | open | | No provider-specific host path. |
 | A06-S03-05 | Defaults, selectors and consumer overrides are deterministic and safe. | Single/multiple suggestions, alias/export overrides, conflicts, static help text and idempotency. | serious | Consumer UX | open | | No bulk implicit activation. |
 | A06-S03-06 | Extra capabilities are explicit bounded consumer decisions. | Preview/default refusal/explicit grant success/undeclared denial for actual supported resource categories. | correctness-grade | Consumer policy ownership | open | | No yes-to-all or raw execution hooks. |
