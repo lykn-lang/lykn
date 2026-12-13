@@ -327,3 +327,147 @@ fn handwritten_javascript_symlink_outside_member_keeps_existing_behavior() {
     let stdout = assert_success(output, "workspace import through JS symlink");
     assert!(stdout.contains("external JS"));
 }
+
+#[test]
+fn nested_workspace_members_keep_owned_build_dist_and_run_paths() {
+    let fixture = Fixture::new();
+    fixture.write(
+        "project.json",
+        r#"{"workspace":["packages/parent","packages/parent/child"],"imports":{}}"#,
+    );
+    fixture.write(
+        "packages/parent/deno.json",
+        r#"{"name":"@fixture/parent","version":"0.0.0","exports":"./main.lykn"}"#,
+    );
+    fixture.write(
+        "packages/parent/child/deno.json",
+        r#"{"name":"@fixture/child","version":"0.0.0","exports":"./b.lykn"}"#,
+    );
+    fixture.write(
+        "packages/parent/nested/helper.lykn",
+        "(export (func message :args () :returns :string :body \"nested parent source\"))\n",
+    );
+    fixture.write(
+        "packages/parent/main.lykn",
+        "(import \"./nested/helper.lykn\" (message))\n(console:log (message))\n",
+    );
+    fixture.write(
+        "packages/parent/child/b.lykn",
+        "(console:log \"child entry\" import:meta:url)\n",
+    );
+
+    assert_success(fixture.cli(&["build"]), "nested member build");
+    assert!(
+        fixture
+            .root
+            .join("target/lykn/build/parent/nested/helper.js")
+            .is_file()
+    );
+    assert!(fixture.root.join("target/lykn/build/child/b.js").is_file());
+    assert!(
+        !fixture
+            .root
+            .join("target/lykn/build/parent/child/b.js")
+            .exists(),
+        "child-owned output must not be duplicated under its parent member"
+    );
+
+    let parent_run = fixture.cli(&["run", "packages/parent/main.lykn"]);
+    assert!(assert_success(parent_run, "parent member run").contains("nested parent source"));
+    let child_run = fixture.cli(&["run", "packages/parent/child/b.lykn"]);
+    let child_stdout = assert_success(child_run, "nested child member run");
+    assert!(child_stdout.contains("file://"));
+    assert!(child_stdout.contains("/target/lykn/build/child/b.js"));
+    assert!(!child_stdout.contains("/target/lykn/build/parent/child/b.js"));
+
+    assert_success(fixture.cli(&["dist"]), "nested member dist");
+    assert!(fixture.root.join("target/lykn/dist/child/b.js").is_file());
+    assert!(
+        !fixture
+            .root
+            .join("target/lykn/dist/parent/child/b.js")
+            .exists(),
+        "child-owned staged output must not be duplicated under parent dist"
+    );
+}
+
+#[cfg(unix)]
+#[test]
+fn nested_member_imports_are_rejected_through_warm_build_run_and_dist() {
+    use std::os::unix::fs::symlink;
+
+    let fixture = Fixture::new();
+    fixture.write(
+        "project.json",
+        r#"{"workspace":["packages/parent","packages/parent/child"],"imports":{}}"#,
+    );
+    fixture.write(
+        "packages/parent/deno.json",
+        r#"{"name":"@fixture/parent","version":"0.0.0","exports":"./main.lykn"}"#,
+    );
+    fixture.write(
+        "packages/parent/child/deno.json",
+        r#"{"name":"@fixture/child","version":"0.0.0","exports":"./b.lykn"}"#,
+    );
+    fixture.write("packages/parent/main.lykn", "(console:log \"parent\")\n");
+    fixture.write(
+        "packages/parent/child/b.lykn",
+        "(export (const value \"child\"))\n",
+    );
+    assert_success(fixture.cli(&["build"]), "warm nested build setup");
+    assert_success(fixture.cli(&["dist"]), "warm nested dist setup");
+
+    fixture.write(
+        "packages/parent/main.lykn",
+        "(import \"./child/b.lykn\" (value))\n(console:log value)\n",
+    );
+    assert_failure(
+        fixture.cli(&["build"]),
+        "belongs to nested workspace member \"packages/parent/child\"",
+        "direct cross-member source import build",
+    );
+    assert!(
+        !fixture
+            .root
+            .join("target/lykn/build/parent/main.js")
+            .exists(),
+        "failed warm parent build must not leave its earlier output"
+    );
+    assert_failure(
+        fixture.cli(&["run", "packages/parent/main.lykn"]),
+        "belongs to nested workspace member \"packages/parent/child\"",
+        "direct cross-member source import run",
+    );
+    assert_failure(
+        fixture.cli(&["dist"]),
+        "belongs to nested workspace member \"packages/parent/child\"",
+        "direct cross-member source import dist",
+    );
+    assert!(
+        !fixture.root.join("target/lykn/dist/parent").exists(),
+        "failed dist must not leave the previous parent package"
+    );
+
+    fs::remove_file(fixture.root.join("packages/parent/main.lykn"))
+        .expect("remove direct import entry");
+    symlink(
+        fixture.root.join("packages/parent/child/b.lykn"),
+        fixture.root.join("packages/parent/linked-child.lykn"),
+    )
+    .expect("create cross-member source symlink");
+    fixture.write(
+        "packages/parent/main.lykn",
+        "(import \"./linked-child.lykn\" (value))\n",
+    );
+    for (command, args) in [
+        ("build", vec!["build"]),
+        ("run", vec!["run", "packages/parent/main.lykn"]),
+        ("dist", vec!["dist"]),
+    ] {
+        assert_failure(
+            fixture.cli(&args),
+            "belongs to nested workspace member \"packages/parent/child\"",
+            &format!("symlinked cross-member source import {command}"),
+        );
+    }
+}
