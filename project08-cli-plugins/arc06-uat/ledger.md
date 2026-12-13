@@ -13,7 +13,9 @@ Follow-through: S01 correction03 returned clean5083dad with doer unchanged full
 make check0. Independent review/own public controls retain four original-oracle
 findings for preserved04 (next pass3/5): alias summary, real external-map test,
 before-add provider bytes/row10 observations and ordinary compiler-error catch.
-No local acceptance/S02 execution or row close;37 child/nine arc rows stay open.
+Preserved04 issued at2345e356 and acknowledged after full134-line/current-source
+readback; active pass3/5, CC owns source/index/build. No local acceptance/S02
+execution or row close;37 child/nine arc rows stay open.
 
 | ID | Criterion | Verify | Significance | Origin | Status | Evidence | Notes |
 |---|---|---|---|---|---|---|---|

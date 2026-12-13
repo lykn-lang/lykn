@@ -39,14 +39,14 @@ are checked before spawn. Explicitly preserve old manual registration controls.
 | `arc06-uat/slice01-local-plugin-onboarding/cc-prompt-iteration01.md` | 2026-12-12; initial prompt | Issued at planningbb4c6de8 to same CC, acknowledged. Active pre-edit refinement: exact ordered integer JSON/unsupported-numeric refusal and corrected CC close-record ownership. Initial superseded before source edits; executed corrections0/5. |
 | `arc06-uat/slice01-local-plugin-onboarding/cc-prompt-iteration02.md` | 2026-12-12; b76773e5/refinement01 | Issued at planning75620f51 to the same Luna/high CC and acknowledged. Root-authorized file-URL prerequisite plus retained runtime-denial/broken-consumer/core controls and older-host wording. Intake/readback precedes edits; becomes executed correction1/5 when begun, no reset of pre-edit history. |
 | `arc06-uat/slice01-local-plugin-onboarding/cc-prompt-iteration03.md` | 2026-12-12; returned02/317ea same tree as archived8bc | Issued at planning69830be8 to same Luna/high CC, acknowledged. Approved normal cache/current-host JS workflow bridge, original policy/summary/sort/missing controls and user-originated canonical-provider frontend witness. Intake/readback complete; active executed pass2/5, original history retained. |
-| `arc06-uat/slice01-local-plugin-onboarding/cc-prompt-iteration04.md` | 2026-12-12; returned03/5083dad | Prepared for same Luna/high CC: chosen-name summary, genuine external-map regression control, before-add provider bytes/row10 observations and ordinary driver-error catch. Root dispositioned targeted original-oracle repairs. Next executed pass3/5 on acknowledgment; no reset. |
+| `arc06-uat/slice01-local-plugin-onboarding/cc-prompt-iteration04.md` | 2026-12-12; returned03/5083dad | Issued at planning2345e356 to same Luna/high CC; full134-line prompt/current-note readback accepted. Chosen-name summary, genuine external-map regression control, before-add provider bytes/row10 observations and ordinary driver-error catch. Active executed pass3/5, source/index/build lease CC-owned; no reset. |
 
 Current: correction03 returned clean5083dadb7013223286f503fbeef32e02cb570818
 with unchanged make check0. CDC independently read all13 deltas and reproduced
 real external map/scope/conflicting-alias compilation, invalid-map no-output,
 alias-summary defect and unbuilt-add/build-recovery public workflows. Four
 bounded findings are mapped in cdc-verification.md and preserved04; source/index/
-build lease is CDC-owned until04 dispatch/readback. All ten rows remain open,
+build lease returned to CC after04 source-cited readback at2345e356. All ten rows remain open,
 including independent completion and actual Linux. No S02 execution yet.
 
 Earlier correction02 checkpoint, preserved history: correction02 returned8bc241889a667b2ef81713251a91c9415b927ace; root

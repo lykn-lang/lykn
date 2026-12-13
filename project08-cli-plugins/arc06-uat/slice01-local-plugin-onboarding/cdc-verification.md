@@ -7,7 +7,13 @@ Backend identities beyond dispatch configuration are not inferred.
 
 ## Current state — review pending
 
-Current 2026-12-12: correction03 returned clean5083dadb7013223286f503fbeef32e02cb570818
+Current 2026-12-12: correction04 issued at planning2345e356 and acknowledged
+after complete134-line prompt/changed-note and exact-source readback. Active
+executed correction3/5; CC owns source/index/build. CDC performs no live source
+write/build in that lease. Four findings below remain open until returned final
+candidate review; all ten/37/nine acceptance populations stay open.
+
+Earlier correction03 return/review checkpoint: correction03 returned clean5083dadb7013223286f503fbeef32e02cb570818
 after unchanged make check exit0; CDC now owns source/index/build. All13 changed
 files were reviewed as immutable objects: complete deltas for main/onboarding,
 both helpers, full private caller, provider/add/scaffold tests, cache, Cargo and
