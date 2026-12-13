@@ -18,14 +18,22 @@ function pathIs(path, wanted) {
   return path.length === wanted.length && path.every((part, i) => part === wanted[i]);
 }
 
-function normalizedPath(node, locals, toJsIdentifier, formHead) {
+function normalizedPath(node, locals, toJsIdentifier, formHead, exactRootIsLocal, path = []) {
   if (node?.type === 'atom') {
     const parts = node.value.split(':').map(toJsIdentifier);
-    if (locals.has(parts[0])) return null;
+    const exactLocal = exactRootIsLocal?.(node, path);
+    if (exactLocal === true || exactLocal === undefined && locals.has(parts[0])) return null;
     return PROTECTED_ROOTS.has(parts[0]) || parts[0] === 'globalThis' ? parts : null;
   }
   if (node?.type === 'list' && node.values.length === 3 && formHead(node.values[0]) === 'get') {
-    const base = normalizedPath(node.values[1], locals, toJsIdentifier, formHead);
+    const base = normalizedPath(
+      node.values[1],
+      locals,
+      toJsIdentifier,
+      formHead,
+      exactRootIsLocal,
+      [...path, 1],
+    );
     const key = node.values[2]?.type === 'string' ? node.values[2].value : null;
     return base && key !== null ? [...base, key] : null;
   }
@@ -73,30 +81,30 @@ function patternNames(patterns, toJsIdentifier) {
   return names;
 }
 
-function visitPatternDefaults(pattern, visit) {
+function visitPatternDefaults(pattern, visit, path = []) {
   if (pattern?.type !== 'list') return;
   const [head, ...parts] = pattern.values;
   if (head?.type !== 'atom') return;
   if (head.value === 'default') {
-    visitPatternDefaults(parts[0], visit);
-    if (parts[1]) visit(parts[1]);
+    visitPatternDefaults(parts[0], visit, [...path, 1]);
+    if (parts[1]) visit(parts[1], [...path, 2]);
     return;
   }
   if (head.value === 'rest') {
-    visitPatternDefaults(parts[0], visit);
+    visitPatternDefaults(parts[0], visit, [...path, 1]);
   } else if (head.value === 'array') {
-    for (const part of parts) visitPatternDefaults(part, visit);
+    parts.forEach((part, index) => visitPatternDefaults(part, visit, [...path, index + 1]));
   } else if (head.value === 'object') {
-    for (const part of parts) {
+    for (const [index, part] of parts.entries()) {
       if (part?.type !== 'list') continue;
       const kind = part.values[0]?.value;
-      if (kind === 'rest') visitPatternDefaults(part.values[1], visit);
+      if (kind === 'rest') visitPatternDefaults(part.values[1], visit, [...path, index + 1, 1]);
       else if (kind === 'default') {
-        if (part.values[2]) visit(part.values[2]);
+        if (part.values[2]) visit(part.values[2], [...path, index + 1, 2]);
       } else if (kind === 'alias') {
-        visitPatternDefaults(part.values[2], visit);
-        if (part.values[3]) visit(part.values[3]);
-      } else visitPatternDefaults(part, visit);
+        visitPatternDefaults(part.values[2], visit, [...path, index + 1, 2]);
+        if (part.values[3]) visit(part.values[3], [...path, index + 1, 3]);
+      } else visitPatternDefaults(part, visit, [...path, index + 1]);
     }
   }
 }
@@ -264,6 +272,24 @@ function objectExecutableChildren(property) {
   return children;
 }
 
+function objectExecutableChildrenWithPaths(property) {
+  if (property?.type !== 'list' || property.values.length === 0) return [];
+  const [key, value] = property.values;
+  if (key?.type === 'atom' && key.value === 'spread') {
+    return value ? [{ node: value, path: [1] }] : [];
+  }
+  const children = [];
+  if (key?.type === 'list') {
+    if (key.values[0]?.type === 'atom' && key.values[0].value === 'computed') {
+      if (key.values[1]) children.push({ node: key.values[1], path: [0, 1] });
+    } else {
+      children.push({ node: key, path: [0] });
+    }
+  }
+  if (value) children.push({ node: value, path: [1] });
+  return children;
+}
+
 function collectVarNames(forms, names, toJsIdentifier, formHead, rawKernel = false) {
   for (const form of forms) {
     if (form?.type !== 'list') continue;
@@ -383,13 +409,13 @@ function matchPatternNames(pattern, names, toJsIdentifier) {
 }
 
 /** Validate one complete expanded/kernel unit before compiler generation. */
-export function validateProtectedHost(exprs, { toJsIdentifier, formHead }) {
+export function validateProtectedHost(exprs, { toJsIdentifier, formHead, exactRootIsLocal = null }) {
   const writes = [];
-  const visitBody = (forms, scopes, dialect) => {
+  const visitBody = (forms, scopes, dialect, parentPath = [], firstChildIndex = 0) => {
     const names = directScopeNames(forms, toJsIdentifier, formHead);
-    visitMany(forms, [...scopes.slice(0, -1), new Set([...scopes.at(-1), ...names])], dialect, visit);
+    visitMany(forms, [...scopes.slice(0, -1), new Set([...scopes.at(-1), ...names])], dialect, visit, parentPath, firstChildIndex);
   };
-  const visit = (node, scopes, dialect = 'kernel') => {
+  const visit = (node, scopes, dialect = 'kernel', path = []) => {
     if (node?.type !== 'list') return;
     const [headNode, ...args] = node.values;
     const head = formHead(headNode);
@@ -397,18 +423,20 @@ export function validateProtectedHost(exprs, { toJsIdentifier, formHead }) {
     const locals = scopes[scopes.length - 1];
 
     if (head === 'block') {
-      visitBody(args, scopes, dialect);
+      visitBody(args, scopes, dialect, path, 1);
       return;
     }
     if (head === 'object') {
-      for (const property of args) {
-        for (const child of objectExecutableChildren(property)) visit(child, scopes, dialect);
+      for (const [propertyIndex, property] of args.entries()) {
+        for (const child of objectExecutableChildrenWithPaths(property)) {
+          visit(child.node, scopes, dialect, [...path, propertyIndex + 1, ...child.path]);
+        }
       }
       return;
     }
     if (head === null) {
-      visit(headNode, scopes, dialect);
-      for (const arg of args) visit(arg, scopes, dialect);
+      visit(headNode, scopes, dialect, [...path, 0]);
+      args.forEach((arg, index) => visit(arg, scopes, dialect, [...path, index + 1]));
       return;
     }
     if (head === 'function' || head === 'function*') {
@@ -431,11 +459,15 @@ export function validateProtectedHost(exprs, { toJsIdentifier, formHead }) {
       const defaultLocals = new Set([...locals, ...paramNames]);
       if (functionName) defaultLocals.add(functionName);
       const defaults = [...scopes.slice(0, -1), defaultLocals];
-      for (const param of params) visitPatternDefaults(param, (value) => visit(value, defaults, dialect));
+      for (const [index, param] of params.entries()) visitPatternDefaults(
+        param,
+        (value, valuePath) => visit(value, defaults, dialect, valuePath),
+        [...path, paramsIndex + 1, index],
+      );
       if (functionName) paramNames.add(functionName);
       const nextScope = functionScope(body, paramNames, locals, toJsIdentifier, formHead);
       const next = [...scopes.slice(0, -1), nextScope];
-      for (const form of body) visit(form, next, dialect);
+      body.forEach((form, index) => visit(form, next, dialect, [...path, bodyIndex + 1 + index]));
       return;
     }
     if (head === 'lambda' || head === 'fn' || head === 'genfn' || head === '=>') {
@@ -443,16 +475,20 @@ export function validateProtectedHost(exprs, { toJsIdentifier, formHead }) {
       const paramNames = patternNames(params, toJsIdentifier);
       const body = args.slice(1);
       const defaults = [...scopes.slice(0, -1), new Set([...locals, ...paramNames])];
-      for (const param of params) visitPatternDefaults(param, (value) => visit(value, defaults, dialect));
+      for (const [index, param] of params.entries()) visitPatternDefaults(
+        param,
+        (value, valuePath) => visit(value, defaults, dialect, valuePath),
+        [...path, 1, index],
+      );
       const nextScope = functionScope(body, paramNames, locals, toJsIdentifier, formHead);
       const next = [...scopes.slice(0, -1), nextScope];
-      for (const form of body) visit(form, next, dialect);
+      body.forEach((form, index) => visit(form, next, dialect, [...path, index + 2]));
       return;
     }
     if (head === 'func' || head === 'genfunc') {
       // Public source has already been expanded to function/function* forms.
       // If one remains, traverse executable children without inventing a scope.
-      for (const arg of args) visit(arg, scopes, dialect);
+      args.forEach((arg, index) => visit(arg, scopes, dialect, [...path, index + 1]));
       return;
     }
     if (head === 'class' || head === 'class-expr') {
@@ -462,17 +498,20 @@ export function validateProtectedHost(exprs, { toJsIdentifier, formHead }) {
       const baseIndex = namedClass ? 1 : 0;
       const memberIndex = namedClass ? 2 : 1;
       const next = [...scopes.slice(0, -1), classNames];
-      for (const base of args[baseIndex]?.values ?? []) visit(base, next, dialect);
-      for (const member of args.slice(memberIndex)) {
-        const visitMember = (entry) => {
+      for (const [baseIndexWithin, base] of (args[baseIndex]?.values ?? []).entries()) {
+        visit(base, next, dialect, [...path, baseIndex + 1, baseIndexWithin]);
+      }
+      for (const [memberOffset, member] of args.slice(memberIndex).entries()) {
+        const entryPath = [...path, memberIndex + memberOffset + 1];
+        const visitMember = (entry, currentPath) => {
           if (entry?.type !== 'list' || entry.values.length === 0) return;
           const memberHead = entry.values[0]?.value;
           if (memberHead === 'static' || memberHead === 'async') {
-            if (entry.values[1]) visitMember(entry.values[1]);
+            if (entry.values[1]) visitMember(entry.values[1], [...currentPath, 1]);
             return;
           }
           if (memberHead === 'field') {
-            if (entry.values[2]) visit(entry.values[2], next, dialect);
+            if (entry.values[2]) visit(entry.values[2], next, dialect, [...currentPath, 2]);
             return;
           }
           const accessor = memberHead === 'get' || memberHead === 'set';
@@ -483,51 +522,56 @@ export function validateProtectedHost(exprs, { toJsIdentifier, formHead }) {
           for (const name of classNames) methodLocals.add(name);
           const body = entry.values.slice(bodyIndex);
           const defaults = [...next.slice(0, -1), new Set([...classNames, ...methodLocals])];
-          for (const param of params) visitPatternDefaults(param, (value) => visit(value, defaults, dialect));
+          for (const [paramIndex, param] of params.entries()) visitPatternDefaults(
+            param,
+            (value, valuePath) => visit(value, defaults, dialect, valuePath),
+            [...currentPath, paramsIndex + 1, paramIndex],
+          );
           const methodScope = functionScope(body, methodLocals, classNames, toJsIdentifier, formHead);
           const methodScopes = [...next.slice(0, -1), methodScope];
-          for (const form of body) visit(form, methodScopes, dialect);
+          body.forEach((form, index) => visit(form, methodScopes, dialect, [...currentPath, bodyIndex + index]));
         };
-        visitMember(member);
+        visitMember(member, entryPath);
       }
       return;
     }
     if (head === 'switch') {
-      if (args[0]) visit(args[0], scopes, dialect);
+      if (args[0]) visit(args[0], scopes, dialect, [...path, 1]);
       const cases = args.slice(1).filter((clause) => clause?.type === 'list');
       const forms = cases.flatMap((clause) => clause.values.slice(1));
       const caseLocals = directScopeNames(forms, toJsIdentifier, formHead);
       const next = [...scopes.slice(0, -1), new Set([...locals, ...caseLocals])];
-      for (const clause of cases) {
+      for (const [caseOffset, clause] of cases.entries()) {
         const test = clause.values[0];
-        if (test?.value !== 'default') visit(test, next, dialect);
-        for (const form of clause.values.slice(1)) visit(form, next, dialect);
+        const clauseIndex = caseOffset + 2;
+        if (test?.value !== 'default') visit(test, next, dialect, [...path, clauseIndex, 1]);
+        clause.values.slice(1).forEach((form, index) => visit(form, next, dialect, [...path, clauseIndex, index + 2]));
       }
       return;
     }
     if (head === 'for-of' || head === 'for-in' || head === 'for-await-of') {
-      if (args[1]) visit(args[1], scopes, dialect);
+      if (args[1]) visit(args[1], scopes, dialect, [...path, 2]);
       const loopLocals = patternNames(args[0]?.type === 'list' ? [args[0]] : [args[0]], toJsIdentifier);
       const next = [...scopes.slice(0, -1), new Set([...locals, ...loopLocals])];
-      if (args[0]) visit(args[0], next, dialect);
-      visitBody(args.slice(2), next, dialect);
+      if (args[0]) visit(args[0], next, dialect, [...path, 1]);
+      visitBody(args.slice(2), next, dialect, path, 3);
       return;
     }
     if (head === 'for') {
       const init = args[0];
       const loopLocals = directScopeNames(init ? [init] : [], toJsIdentifier, formHead);
       const next = [...scopes.slice(0, -1), new Set([...locals, ...loopLocals])];
-      for (const arg of args.slice(0, 3)) visit(arg, next, dialect);
-      visitBody(args.slice(3), next, dialect);
+      args.slice(0, 3).forEach((arg, index) => visit(arg, next, dialect, [...path, index + 1]));
+      visitBody(args.slice(3), next, dialect, path, 4);
       return;
     }
     if (head === 'while' || head === 'do-while') {
-      if (args[0]) visit(args[0], scopes, dialect);
-      visitBody(args.slice(1), scopes, dialect);
+      if (args[0]) visit(args[0], scopes, dialect, [...path, 1]);
+      visitBody(args.slice(1), scopes, dialect, path, 2);
       return;
     }
     if (head === 'do') {
-      visitBody(args, scopes, dialect);
+      visitBody(args, scopes, dialect, path, 1);
       return;
     }
     if (head === 'try') {
@@ -546,14 +590,16 @@ export function validateProtectedHost(exprs, { toJsIdentifier, formHead }) {
         handler = catchCandidate.values.slice(1);
         bodyEnd--;
       }
-      visitBody(args.slice(0, bodyEnd), scopes, dialect);
+      visitBody(args.slice(0, bodyEnd), scopes, dialect, path, 1);
       if (handler) {
         const catchPattern = inspectCatchPattern(handler[0], toJsIdentifier, formHead);
         const catchScopes = [...scopes.slice(0, -1), new Set([...locals, ...catchPattern.names])];
-        for (const { node } of catchPattern.expressions) visit(node, catchScopes, dialect);
-        visitBody(handler.slice(1), catchScopes, dialect);
+        for (const { node, path: expressionPath } of catchPattern.expressions) {
+          visit(node, catchScopes, dialect, [...path, bodyEnd + 1, 1, ...expressionPath]);
+        }
+        visitBody(handler.slice(1), catchScopes, dialect, [...path, bodyEnd + 1], 2);
       }
-      if (finalizer) visitBody(finalizer, scopes, dialect);
+      if (finalizer) visitBody(finalizer, scopes, dialect, [...path, args.length], 1);
       return;
     }
     if (head === 'if-let' || head === 'when-let') {
@@ -563,79 +609,85 @@ export function validateProtectedHost(exprs, { toJsIdentifier, formHead }) {
         const scrutinee = pair.values[1];
         const names = new Set();
         matchPatternNames(pattern, names, toJsIdentifier);
-        if (scrutinee) visit(scrutinee, scopes, dialect);
+        if (scrutinee) visit(scrutinee, scopes, dialect, [...path, 1, 2]);
         const thenScope = [...scopes.slice(0, -1), new Set([...locals, ...names])];
         if (head === 'if-let') {
-          if (args[1]) visitBody([args[1]], thenScope, dialect);
-          if (args[2]) visitBody([args[2]], scopes, dialect);
+          if (args[1]) visitBody([args[1]], thenScope, dialect, path, 2);
+          if (args[2]) visitBody([args[2]], scopes, dialect, path, 3);
         } else {
-          visitBody(args.slice(1), thenScope, dialect);
+          visitBody(args.slice(1), thenScope, dialect, path, 2);
         }
       }
       return;
     }
     if (head === 'match') {
-      if (args[0]) visit(args[0], scopes, dialect);
-      for (const clause of args.slice(1)) {
+      if (args[0]) visit(args[0], scopes, dialect, [...path, 1]);
+      for (const [clauseOffset, clause] of args.slice(1).entries()) {
         if (clause?.type !== 'list') continue;
         const names = new Set();
         matchPatternNames(clause.values[0], names, toJsIdentifier);
         const next = [...scopes.slice(0, -1), new Set([...locals, ...names])];
-        visitBody(clause.values.slice(1), next, dialect);
+        visitBody(clause.values.slice(1), next, dialect, [...path, clauseOffset + 2], 2);
       }
       return;
     }
 
     const operationDialect = head?.startsWith('kernel:') ? 'kernel' : dialect;
     const operation = head?.startsWith('kernel:') ? head.slice(7) : head;
-    const addWrite = (target, span = target?.span) => {
-      writes.push({ path: normalizedPath(target, locals, toJsIdentifier, formHead), span });
+    const addWrite = (target, span = target?.span, targetPath = [...path, 1]) => {
+      writes.push({
+        path: normalizedPath(target, locals, toJsIdentifier, formHead, exactRootIsLocal, targetPath),
+        span,
+      });
     };
-    const addPatternWrites = (target) => {
+    const addPatternWrites = (target, targetPath) => {
       if (target?.type === 'list') {
         const [patternHead, ...parts] = target.values;
         if (['array', 'object'].includes(patternHead?.value)) {
-          for (const part of parts) {
+          for (const [index, part] of parts.entries()) {
+            const partPath = [...targetPath, index + 1];
             if (patternHead.value === 'object' && part?.type === 'list') {
               const kind = part.values[0]?.value;
-              if (kind === 'alias') addPatternWrites(part.values[2]);
-              else if (kind === 'default') addWrite(part.values[1]);
-              else if (kind === 'rest') addPatternWrites(part.values[1]);
-              else for (const child of part.values.slice(1)) addPatternWrites(child);
-            } else addPatternWrites(part);
+              if (kind === 'alias') addPatternWrites(part.values[2], [...partPath, 2]);
+              else if (kind === 'default') addWrite(part.values[1], part.values[1]?.span, [...partPath, 1]);
+              else if (kind === 'rest') addPatternWrites(part.values[1], [...partPath, 1]);
+              else part.values.slice(1).forEach((child, childIndex) =>
+                addPatternWrites(child, [...partPath, childIndex + 1])
+              );
+            } else addPatternWrites(part, partPath);
           }
           return;
         }
-        if (patternHead?.value === 'rest') { addPatternWrites(parts[0]); return; }
+        if (patternHead?.value === 'rest') { addPatternWrites(parts[0], [...targetPath, 1]); return; }
         if (patternHead?.value === 'default') {
-          addPatternWrites(parts[0]);
-          if (parts[1]) visit(parts[1], scopes, dialect);
+          addPatternWrites(parts[0], [...targetPath, 1]);
+          if (parts[1]) visit(parts[1], scopes, dialect, [...targetPath, 2]);
           return;
         }
       }
-      addWrite(target);
+      addWrite(target, target?.span, targetPath);
     };
 
     if (operation === 'set-symbol!' && args[0] && args[1]) {
-      const base = normalizedPath(args[0], locals, toJsIdentifier, formHead);
+      const base = normalizedPath(args[0], locals, toJsIdentifier, formHead, exactRootIsLocal, [...path, 1]);
       const key = args[1].type === 'string' ? args[1].value : null;
       writes.push({ path: base && key !== null ? [...base, key] : null, span: args[0].span });
     } else if (WRITES.has(operation) && operation !== 'delete' && operation !== '=' && !COMPOUND.has(operation)) {
-      if (args[0]) addPatternWrites(args[0]);
+      if (args[0]) addPatternWrites(args[0], [...path, 1]);
     } else if (COMPOUND.has(operation) && args[0]) {
-      addPatternWrites(args[0]);
+      addPatternWrites(args[0], [...path, 1]);
     } else if (operation === '=' && operationDialect === 'kernel' && args[0]) {
-      addPatternWrites(args[0]);
+      addPatternWrites(args[0], [...path, 1]);
     } else if (operation === 'delete' && operationDialect === 'kernel' && args[0]) {
-      addWrite(args[0]);
+      addWrite(args[0], args[0]?.span, [...path, 1]);
     }
     // For explicit kernel: forms, only the selected operator changes dialect;
     // all unprefixed children keep their surrounding interpretation.
-    for (const arg of args) visit(arg, scopes, dialect);
+    args.forEach((arg, index) => visit(arg, scopes, dialect, [...path, index + 1]));
   };
 
   const moduleNames = kernelModuleNames(exprs, toJsIdentifier, formHead);
-  visitMany(exprs, [moduleNames], 'kernel', visit);
+  visitMany(exprs, [moduleNames], 'kernel', visit, []);
 
   let invalidatesAliases = false;
   for (const write of writes) {
@@ -670,6 +722,6 @@ function protectedSlot(path) {
   return null;
 }
 
-function visitMany(forms, scopes, dialect, visit) {
-  for (const form of forms) visit(form, scopes, dialect);
+function visitMany(forms, scopes, dialect, visit, basePath = [], firstChildIndex = 0) {
+  forms.forEach((form, index) => visit(form, scopes, dialect, [...basePath, firstChildIndex + index]));
 }

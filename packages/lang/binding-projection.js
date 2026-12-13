@@ -9,6 +9,17 @@ import {
 const LABEL_ROLES = new Set(["label-declaration", "label-use"]);
 const VALUE_ROLES = new Set(["value", "write", "auto"]);
 
+function simpleDottedMember(spelling) {
+  const firstDot = spelling.indexOf(".");
+  if (firstDot <= 0) return null;
+  const root = spelling.slice(0, firstDot);
+  const suffix = spelling.slice(firstDot);
+  if (!/^\.(?:[$_\p{ID_Start}][$_\u200c\u200d\p{ID_Continue}]*)$/u.test(suffix)) return null;
+  const emittedRoot = toJsIdentifier(root);
+  if (!emittedRoot || emittedRoot.includes(".") || emittedRoot.includes(":")) return null;
+  return { root, suffix, emittedRoot };
+}
+
 /**
  * Build a dormant exact-binding plan from the nodes consumed by the writer.
  * The compiler does not call this function on normal compilation paths.
@@ -17,9 +28,26 @@ const VALUE_ROLES = new Set(["value", "write", "auto"]);
  */
 export function projectWriterBindings(
   input,
-  { externalBindings = [], position = "statement" } = {},
+  {
+    externalBindings = [],
+    position = "statement",
+    observation = false,
+    generateOutput = true,
+  } = {},
 ) {
-  const projected = projectWriterOrigins(input, { position });
+  const projected = projectWriterOrigins(input, { position, observation, generateOutput });
+  if (projected.skippedCons) {
+    return {
+      regions: [],
+      occurrences: [],
+      bindings: [],
+      labels: [],
+      constraints: [],
+      supported: [],
+      writerHeadCensus: [],
+      skippedCons: true,
+    };
+  }
   const rootAst = projected.ast;
   const regions = [];
   const occurrences = [];
@@ -366,6 +394,22 @@ export function projectWriterBindings(
         else if (origin.spelling.includes("[") || origin.spelling.includes("]")) {
           item.role = "opaque";
           item.authority = "activation-dependent";
+          const rootSpelling = origin.spelling.split("[")[0].split(/[.:]/u)[0];
+          if (rootSpelling) {
+            recordOrigin(origin, "value", region, {
+              bindingId: null,
+              exactName: rootSpelling,
+              emittedName: toJsIdentifier(rootSpelling),
+              opaqueRoot: true,
+              rootSpelling,
+            });
+          }
+        } else if (simpleDottedMember(origin.spelling)) {
+          const member = simpleDottedMember(origin.spelling);
+          item.exactName = member.root;
+          item.rootSpelling = member.root;
+          item.memberSuffix = member.suffix;
+          item.emittedName = member.emittedRoot;
         } else if (origin.spelling.includes(":")) {
           item.exactName = name;
         }
@@ -380,6 +424,7 @@ export function projectWriterBindings(
       sourcePath: [...origin.path],
       astPath: [...origin.astPath],
       spelling: origin.spelling,
+      snapshotIdentity: origin.snapshotIdentity,
       exactName: normalizedExact(origin.spelling),
       emittedName: origin.emittedName,
       region: region.id,
@@ -764,6 +809,7 @@ export function projectWriterBindings(
   finishOccurrences();
 
   return {
+    writerAst: rootAst,
     regions: regions.map((region) => ({
       id: region.id,
       kind: region.kind,

@@ -887,7 +887,7 @@ them, instead of class inheritance hierarchies.
 ;; Avoid — class hierarchy couples data and behavior
 (class Shape () (area () (throw (new Error "abstract"))))
 (class Circle (Shape)
-  (constructor ((radius)) (= this:radius radius))
+  (constructor (radius) (= this:radius radius))
   (area () (return (* Math:PI (* this:radius this:radius)))))
 ```
 

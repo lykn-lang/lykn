@@ -73,9 +73,15 @@ Deno.test("public ICU hoists reserve compiled source identifiers", async () => {
   `), "3 3\n");
 
   await executeModule(lykn(`
-    (bind _n 8)
+    (bind _n! 8)
     (console:log (template "{n} {n}" :n (+ _n! 1)))
   `), "9 9\n");
+
+  await executeModule(lykn(`
+    (set-symbol! globalThis "_n" 99)
+    (bind _n 8)
+    (console:log (template "{n} {n}" :n (+ _n! 1)))
+  `), "100 100\n");
 
   await executeModule(lykn(`
     (bind _n (object (value 4)))

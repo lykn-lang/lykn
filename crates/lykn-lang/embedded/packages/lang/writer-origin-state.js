@@ -3,11 +3,23 @@ const writerOriginSources = new WeakMap();
 const writerOriginOutputs = new WeakMap();
 
 export function createWriterOriginContext() {
-  return { sourcePaths: new WeakMap(), outputOrigins: new WeakMap() };
+  return {
+    sourcePaths: new WeakMap(),
+    sourceIdentities: new WeakMap(),
+    originalIdentities: new WeakMap(),
+    nextIdentity: 0,
+    outputOrigins: new WeakMap(),
+  };
 }
 
-export function markWriterOriginSource(source, path, context) {
+export function markWriterOriginSource(source, path, context, original = source) {
+  let identity = context.originalIdentities.get(original);
+  if (identity === undefined) {
+    identity = context.nextIdentity++;
+    context.originalIdentities.set(original, identity);
+  }
   context.sourcePaths.set(source, [...path]);
+  context.sourceIdentities.set(source, identity);
   writerOriginSources.set(source, context);
 }
 
@@ -31,10 +43,11 @@ export function tagWriterOrigin(output, source, role = "auto") {
     record.spelling === source.value && record.path.length === path.length &&
     record.path.every((part, index) => part === path[index])
   );
+  const snapshotIdentity = context.sourceIdentities.get(source);
   if (existing) {
     if (existing.role === "auto" && role !== "auto") existing.role = role;
   } else {
-    records.push({ path: [...path], spelling: source.value, role });
+    records.push({ path: [...path], spelling: source.value, role, snapshotIdentity });
   }
   context.outputOrigins.set(output, records);
   writerOriginOutputs.set(output, context);

@@ -1060,6 +1060,7 @@ fn m6_embedded_compiler_payload_matches_canonical_and_runs_from_cold_cache() {
 
     let package_names = [
         "binding.js",
+        "binding-projection.js",
         "classifier.js",
         "compiler.js",
         "compiler-private-atoms.js",
@@ -1071,6 +1072,7 @@ fn m6_embedded_compiler_payload_matches_canonical_and_runs_from_cold_cache() {
         "lexical-regions.js",
         "protected-host.js",
         "reserved-words.js",
+        "source-binding-transport.js",
         "surface-helpers.js",
         "surface.js",
         "surface-type-context.js",

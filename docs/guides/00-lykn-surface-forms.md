@@ -1451,7 +1451,7 @@ admitted as `kernel:class` or `kernel:class-expr` escapes.
 ```lykn
 (class Dog (Animal)
   (field -count 0)
-  (constructor ((name))
+  (constructor (name)
     (super name)
     (= this:-count (+ this:-count 1)))
   (speak () (return (+ this:name " barks")))
