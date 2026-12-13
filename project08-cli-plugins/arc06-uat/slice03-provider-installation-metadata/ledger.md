@@ -2,6 +2,11 @@
 
 [Plan](slice-plan.md). Opened 2026-12-12; nine open, zero done/deferred/no-op.
 
+Fresh F02 source-reference completeness is bundled into current correction02 by
+preserved dated66-line docs addendum, no schema change/iteration reset. Root
+confirms metadata-only bounds/full source contract and installer-only consent
+wording; combined readback1/5 pending then2/5. Current F01/F02 HOLD/book frozen.
+
 CURRENT2026-12-13: fresh F01 HOLD at dc121515, source call-path omission for
 registry capability consumer-FS root refusal. Historical32d local pass retained,
 now superseded. [Fresh report](../artifacts/initial-batch-composition-review.md)

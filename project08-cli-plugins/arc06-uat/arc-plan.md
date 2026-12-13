@@ -17,6 +17,11 @@ artifact or close-record placeholders are created during planning.
 
 ## Authority and current finding
 
+Fresh F02 source-guide completeness is also held under existing S03-08/A06-07;
+dated66-line docs addendum extends current C02 without changing issued114-line
+F01 prompt/schema/budget. Root confirms approved strict reference/installer-only
+consent boundary; all states/counts/book hold unchanged pending combined readback.
+
 CURRENT2026-12-13: fresh Sol composition F01 holds source dc121515: registry
 metadata capability vector omits shared consumer-FS root validation applied to
 local grants. [Exact fresh HOLD report](artifacts/initial-batch-composition-review.md)

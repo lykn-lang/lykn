@@ -1,5 +1,9 @@
 # Arc06 ledger
 
+Fresh F02 source-reference gap bundled into S03 C02 dated66-line addendum:
+approved strict v2 contract only, installer consent distinct from runtime manual
+policy. C02 remains1/5 pending combined readback then2/5; book/counts held.
+
 CURRENT fresh F01 HOLD at dc121515; registry capability consumer-FS validation
 omission confirmed source/root, no actual public-v2/runtime breadth claim.
 [Fresh report](artifacts/initial-batch-composition-review.md) and preserved S03

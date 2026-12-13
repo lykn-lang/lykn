@@ -1,6 +1,13 @@
 # Arc06 S03 — provider installation metadata
 
 Status: fresh F01 HOLD, correction02 ready pending readback; 2026-12-13. [Arc](../arc-plan.md), [ledger](ledger.md).
+
+Fresh F02 adds existing source-reference completeness to the SAME correction02:
+[dated66-line docs addendum](cc-prompt-iteration02-addendum01.md) preserves the
+issued114-line prompt and approved schema unchanged. Source guide must expose
+strict version/presence/limits/resource/selection/installer-consent contract,
+metadata-only bounds distinct from legacy/manual/runtime behavior. No budget
+reset or book lease; combined readback still1/5 pending then2/5.
 Depends on independently locally accepted S01/S02 under
 [Arc06's bounded sequencing amendment](../artifacts/initial-batch-sequencing.md),
 with canonical platform/child closure still held. The schema design is now

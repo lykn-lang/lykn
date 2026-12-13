@@ -46,3 +46,21 @@ Retain the accepted boundaries: exact i64/u64 consumer editing with decimal/expo
 ## Receipts
 
 Phase1 bundle is `initial-batch-composition-source01-receipts.tar.gz` in this directory, SHA256 `f938a1e2eb5fadf21268f08c98f125558a0baf86dd4d3f95c060e28c7e73f63b`. It contains raw stdout/stderr, actual argv/cwd/env/exits and cache provenance in COMMANDS.md, generated metadata and pre-control manifest/tool-lock snapshots, binary hash and exact numbered source snapshots. No binary, Deno/package cache or credential is included. All observations above are reviewer-produced except explicitly identified child evidence.
+
+## Dated qualification after preliminary checkpoint96e52b03
+
+2026-12-13: source01 COMMANDS.md's statement that numbered source snapshots were copied “before build lease return” is a timing error. They were captured after explicit lease return, while source remained dc121515/clean and before any new CC source lease. Four fresh native `git show dc121515:PATH | nl -ba | cmp - SNAPSHOT` comparisons each exit0 for package.rs, onboarding.rs, config.rs and plugins.rs. Exact argv/cwd/exits and empty comparison outputs are retained in the separate source02 receipts; source01 archive remains unchanged. This qualifies the timing sentence without changing source provenance, F01 or the HOLD verdict.
+
+F01 severity in the code-audit vocabulary is **High**: a correctness risk under realistic consumer filesystem state. “Correctness-grade” above names its ledger significance. It is an installation-admission inconsistency; runtime breadth remains unclaimed.
+
+The source02 receipt bundle is `initial-batch-composition-source02-receipts.tar.gz`, SHA256 `585328ed2af85612c9bd0f13a55a88d1f86a84f50d80a6e5a324fafeef734802`.
+
+## F02 — Medium: shipped v2 authoring reference omits the strict schema/resource bounds
+
+2026-12-13, immutable dc121515. `docs/guides/15-lykn-cli.md:592–622` provides a sample declaration and high-level capability categories. It does not specify the accepted command/capability counts, name/summary/resource limits, optional-but-present-null refusal, unknown/duplicate declaration rules, complete resource grammar or filesystem-root restriction. The implementation enforces those rules in config.rs75–128/139–207/300–373 and the host predicate noted in F01. A provider author following the shipped reference has no complete source-owned contract for determining whether their installation metadata will be admitted.
+
+This is bounded reference completeness, not a new schema choice. The original S03 prompt requires exact schema/compatibility/strictness guidance and S03-08/A06-07 require code/reference agreement; S04's preserved clarification explicitly leaves the full strict bounds in the source guide/reference. The complete contract currently exists only in planning `schema-contract.md`. An immutable whole-source documentation/example/bundled-reference query found no alternative complete shipped v2 reference; the bundled README's128-byte starter hint is only that renderer boundary. CDC confirmed no shipped reference was missed and routed a dated documentation addendum into current correction02 without iteration reset or schema expansion.
+
+Required disposition: document the already-approved strict v1/v2 fields, presence/default/unknown/duplicate behavior and exact v2-only text/count/path/env/net bounds at the existing source reference home; retain existing selector/consent semantics and distinguish source metadata from descriptor required fields. Keep metadata-only limits out of legacy/manual/runtime/`--as` input claims. This finding affects S03-08/A06-07; it is not a runtime implementation finding or permission to widen the schema.
+
+Raw immutable guide and native query are retained under source03 receipts, to be bundled with subsequent affected review. No source edit was made by this reviewer. Preliminary HOLD remains; source01 and checkpoint96e52b03 remain intact.
