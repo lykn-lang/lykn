@@ -721,7 +721,7 @@ impl LockWriteError {
 }
 
 pub(super) fn write_lock_atomic(root: &Path, lock: &ToolLock) -> Result<(), LockWriteError> {
-    write_lock_atomic_inner(root, lock, |directory| directory.sync_all())
+    write_lock_atomic_inner(root, lock, |_, _| Ok(()), |directory| directory.sync_all())
 }
 
 #[cfg(test)]
@@ -730,12 +730,23 @@ pub(super) fn write_lock_atomic_with_sync(
     lock: &ToolLock,
     sync_directory: impl FnOnce(&fs::File) -> io::Result<()>,
 ) -> Result<(), LockWriteError> {
-    write_lock_atomic_inner(root, lock, sync_directory)
+    write_lock_atomic_inner(root, lock, |_, _| Ok(()), sync_directory)
+}
+
+#[cfg(test)]
+pub(super) fn write_lock_atomic_with_hooks(
+    root: &Path,
+    lock: &ToolLock,
+    before_rename: impl FnOnce(&Path, &Path) -> io::Result<()>,
+    sync_directory: impl FnOnce(&fs::File) -> io::Result<()>,
+) -> Result<(), LockWriteError> {
+    write_lock_atomic_inner(root, lock, before_rename, sync_directory)
 }
 
 fn write_lock_atomic_inner(
     root: &Path,
     lock: &ToolLock,
+    before_rename: impl FnOnce(&Path, &Path) -> io::Result<()>,
     sync_directory: impl FnOnce(&fs::File) -> io::Result<()>,
 ) -> Result<(), LockWriteError> {
     static NEXT: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
@@ -744,13 +755,14 @@ fn write_lock_atomic_inner(
         std::process::id(),
         NEXT.fetch_add(1, std::sync::atomic::Ordering::Relaxed)
     ));
-    write_lock_atomic_at(root, lock, &temporary, sync_directory)
+    write_lock_atomic_at(root, lock, &temporary, before_rename, sync_directory)
 }
 
 fn write_lock_atomic_at(
     root: &Path,
     lock: &ToolLock,
     temporary: &Path,
+    before_rename: impl FnOnce(&Path, &Path) -> io::Result<()>,
     sync_directory: impl FnOnce(&fs::File) -> io::Result<()>,
 ) -> Result<(), LockWriteError> {
     let path = root.join(TOOL_LOCK);
@@ -780,6 +792,12 @@ fn write_lock_atomic_at(
         .map_err(|error| {
             LockWriteError::BeforeCommit(format!("cannot write {}: {error}", temporary.display()))
         })?;
+    before_rename(temporary, &path).map_err(|error| {
+        LockWriteError::BeforeCommit(format!(
+            "cannot atomically replace {}: {error}",
+            path.display()
+        ))
+    })?;
     fs::rename(temporary, &path).map_err(|error| {
         LockWriteError::BeforeCommit(format!(
             "cannot atomically replace {}: {error}",
@@ -839,6 +857,7 @@ mod tests {
             root,
             &empty_tool_lock(),
             &collision,
+            |_, _| Ok(()),
             |_| Ok(()),
         ));
 
@@ -868,6 +887,7 @@ mod tests {
             &root,
             &empty_tool_lock(),
             &collision,
+            |_, _| Ok(()),
             |_| Ok(()),
         ));
 
@@ -890,6 +910,7 @@ mod tests {
             root,
             &empty_tool_lock(),
             &collision,
+            |_, _| Ok(()),
             |_| Ok(()),
         ));
 

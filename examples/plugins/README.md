@@ -27,10 +27,11 @@ commands. The dry-run is local preparation evidence, not registry publication.
 that starts with the provider's exact root import and no active command. The
 consumer uses `lykn plugin add jsr:@lykn/plugin-fixture@0.1.0` to select and
 prepare the published CLI export, then invokes it with verified asset-file and
-context-environment grants. Its committed `lykn.plugins.lock.json` records
-actual published metadata; a fresh checkout still needs its own verified
-package and Deno cache. See the consumer README for dry-run, offline, and local
-override commands.
+context-environment grants. The generated exact-file grant is consumer-relative
+so copied manifests can be prepared and invoked under a different root. Its
+committed `lykn.plugins.lock.json` records actual published metadata; a fresh
+checkout still needs its own verified package and Deno cache. See the consumer
+README for dry-run, offline, and local override commands.
 
 ## Local provider and consumer
 
