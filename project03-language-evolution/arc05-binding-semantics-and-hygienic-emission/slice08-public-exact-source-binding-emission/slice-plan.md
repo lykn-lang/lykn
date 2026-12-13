@@ -3,7 +3,7 @@ project: project03-language-evolution
 arc: arc05-binding-semantics-and-hygienic-emission
 slice: slice08-public-exact-source-binding-emission
 status: active
-version: "0.9"
+version: "0.10"
 depends-on: [slice06-public-generated-name-hygiene, slice07-native-exact-source-binding-emission, slice11-public-catch-grammar]
 blocks: []
 ---
@@ -101,6 +101,26 @@ source scope also includes correcting those parameter lists in Guides 00, 02,
 03 and 04. Keep the existing class grammar and verify the actual emitted
 examples. Retain the rejected output with the delivery evidence.
 
+Luna returned `2c09b1448e5cc595c50b49862303657eff1a0e9e`, tree
+`6de4925f79f9177938008b79da862337602ca3bd`, with both Source routes
+activated and the corresponding compiler modules embedded. CC reports
+full `make check`, cold M6, browser build and execution, and a 62,237-byte
+gzip result. Sol 6.1 High owns exact-pin independent review.
+
+The [independent delivery review](artifacts/cdc/delivery05/review.md) holds
+`2c09b144`. The full suite, cold standalone package and most direct
+transport controls pass. The exact-pin review found five remaining
+failures across expansion-only Cons data, shared compiler-supplied
+occurrences, exact host-check paths, multi-segment dotted roots and legacy
+catch shorthand. Both in-app browser artifacts independently reproduce
+the whole-unit Cons failure.
+
+[Assignment 06](cc-prompt-iteration06.md) is the fifth counted refinement.
+Assignments 01–04 corrected independently held implementations. Delivery
+05 implemented the planned transport/activation step for the first time,
+following the accepted private resolver. Its filename records sequence.
+The final PI rows and the separate composition gate remain open.
+
 ## Assignment boundaries
 
 1. Prove private origin observations from the actual writer. Distribution
@@ -134,4 +154,5 @@ acceptance. BS-09 owns native/public composition and downstream routing.
 | [Correction 02](cc-prompt-iteration02.md) | 2026-11-21 | Correction 01 | Independent origin checkpoint accepted at `3d48ab52`. |
 | [Correction 03](cc-prompt-iteration03.md) | 2026-12-13 | Correction 02 | Independently held at `f99740b6`. Original matrix and repository gates passed. |
 | [Correction 04](cc-prompt-iteration04.md) | 2026-12-13 | Correction 03 | Private resolver independently accepted at `ef7e8bea`. |
-| [Delivery 05](cc-prompt-iteration05.md) | 2026-12-13 | Correction 04 | Active. Serialize names and activate the two public Source routes. |
+| [Delivery 05](cc-prompt-iteration05.md) | 2026-12-13 | Correction 04 | First activation delivery, independently held at `2c09b144`. |
+| [Assignment 06](cc-prompt-iteration06.md) | 2026-12-13 | Delivery 05 | Active. Fifth corrective refinement for five confirmed regressions. |

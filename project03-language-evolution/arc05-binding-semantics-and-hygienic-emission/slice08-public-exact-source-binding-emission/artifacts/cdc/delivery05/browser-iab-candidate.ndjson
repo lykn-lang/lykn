@@ -1,0 +1,15 @@
+{"pin":"candidate","case":"lexical.lykn","mode":"source","observed":[41,7]}
+{"pin":"candidate","case":"lexical.lykn","mode":"plain","observed":[41,7]}
+{"pin":"candidate","case":"writer-head-call.lykn","mode":"source","observed":42}
+{"pin":"candidate","case":"writer-head-call.lykn","mode":"plain","observed":42}
+{"pin":"candidate","case":"live-export.lykn","mode":"source","observed":[41,7],"before":41,"after":42}
+{"pin":"candidate","case":"live-export.lykn","mode":"plain","observed":[41,7],"before":41,"after":42}
+{"pin":"candidate","case":"generated-undefined.lykn","mode":"source","observed":[null,7]}
+{"pin":"candidate","case":"generated-undefined.lykn","mode":"plain","observed":[null,7]}
+{"pin":"candidate","case":"protected-foreign.lykn","mode":"source","error":"host-contract v2: write to protected slot Reflect.apply"}
+{"pin":"candidate","case":"protected-foreign.lykn","mode":"plain","error":"host-contract v2: write to protected slot Reflect.apply"}
+{"pin":"candidate","case":"protected-local.lykn","mode":"source","compiled":true,"executed":false}
+{"pin":"candidate","case":"protected-local.lykn","mode":"plain","compiled":true,"executed":false}
+{"pin":"candidate","case":"protected-foreign-host.lykn","mode":"source","error":"host-contract v2: write to protected slot Reflect.apply"}
+{"pin":"candidate","case":"protected-foreign-host.lykn","mode":"plain","error":"host-contract v2: write to protected slot Reflect.apply"}
+{"case":"bare-cons-expansion","error":"Unknown node type: cons"}

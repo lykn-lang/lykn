@@ -1,0 +1,15 @@
+{"pin":"baseline","case":"lexical.lykn","mode":"source","observed":[7,7]}
+{"pin":"baseline","case":"lexical.lykn","mode":"plain","observed":[7,7]}
+{"pin":"baseline","case":"writer-head-call.lykn","mode":"source","observed":42}
+{"pin":"baseline","case":"writer-head-call.lykn","mode":"plain","observed":[41]}
+{"pin":"baseline","case":"live-export.lykn","mode":"source","error":"Identifier 'someName' has already been declared"}
+{"pin":"baseline","case":"live-export.lykn","mode":"plain","error":"Identifier 'someName' has already been declared"}
+{"pin":"baseline","case":"generated-undefined.lykn","mode":"source","observed":[7,7]}
+{"pin":"baseline","case":"generated-undefined.lykn","mode":"plain","observed":[7,7]}
+{"pin":"baseline","case":"protected-foreign.lykn","mode":"source","compiled":true,"executed":false}
+{"pin":"baseline","case":"protected-foreign.lykn","mode":"plain","compiled":true,"executed":false}
+{"pin":"baseline","case":"protected-local.lykn","mode":"source","compiled":true,"executed":false}
+{"pin":"baseline","case":"protected-local.lykn","mode":"plain","compiled":true,"executed":false}
+{"pin":"baseline","case":"protected-foreign-host.lykn","mode":"source","compiled":true,"executed":false}
+{"pin":"baseline","case":"protected-foreign-host.lykn","mode":"plain","compiled":true,"executed":false}
+{"case":"bare-cons-expansion","type":"cons"}
