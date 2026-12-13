@@ -15,10 +15,10 @@ gate0 and separate pristine-old public scaffold recovery/canonical provider
 witnesses1/1 each. Exact [local review](slice01-local-plugin-onboarding/cdc-verification.md)
 and [conditional sequence](artifacts/initial-batch-sequencing.md) permit S02
 assignment from reviewed primitives while actual Linux/final affected review
-and canonical close stay held. Source/index/build currently CDC-owned; no S02
-implementation yet. S02 initial268-line engineering-ready prompt is preserved
-for the same approved CC, new slice corrections0/5; source lease changes only
-after its source-cited readback.37 child/nine arc rows stay open.
+and canonical close stay held. S02 initial268-line engineering-ready prompt
+issued060db1a8 to the same approved CC; complete source-cited readback accepted,
+source/index/build expressly transferred for initial implementation at6bf3831,
+new slice corrections0/5.37 child/nine arc rows stay open.
 
 | ID | Criterion | Verify | Significance | Origin | Status | Evidence | Notes |
 |---|---|---|---|---|---|---|---|

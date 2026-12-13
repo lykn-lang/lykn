@@ -3,8 +3,9 @@
 [Plan](slice-plan.md). Opened 2026-12-12; nine open, zero done/deferred/no-op.
 
 Initial268-line prompt and actual source/public-metadata author reconnaissance
-are ready at independently locally reviewed6bf3831 under Arc06's explicit
-conditional sequence. Approved same Luna/high context; corrections0/5. All nine
+issued at060db1a8 from independently locally reviewed6bf3831 under Arc06's explicit
+conditional sequence. Complete source-cited readback accepted; approved same
+Luna/high context owns source/index/build for initial implementation, corrections0/5. All nine
 rows remain open; static body reads are not install/runtime/platform evidence.
 
 | ID | Criterion | Verify | Significance | Origin | Status | Evidence | Notes |

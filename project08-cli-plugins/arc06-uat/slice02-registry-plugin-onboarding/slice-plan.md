@@ -15,8 +15,9 @@ Initial [cc-prompt.md](cc-prompt.md) is source-grounded against clean6bf3831,
 treebb1d4bf5e25560ff39ee1fb054c6396c90f36b34, with independent S01 LOCAL PASS
 and exact Arc06 sequencing authority at planning18bcf885. Reuse approved
 Luna/high `/root/cdc_arc06/cc_arc06_s01`; initial S02 corrections0/5, S01 used3/5
-retained separately. Source/index/build stays CDC-owned until complete prompt/
-changed-input source-cited readback. Only S02 execution/closing artifacts are
+retained separately. Issued at planning060db1a8; complete268-line/changed-input
+source-cited readback accepted and clean6bf source/index/build expressly
+transferred to CC for initial implementation. Only S02 execution/closing artifacts are
 delegated; canonical planning stays CDC-owned. All nine criteria remain open.
 
 Author completed actual source reconnaissance and six prompt readiness checks:
@@ -48,7 +49,7 @@ or new publication made. Public fresh installation remains an original criterion
 
 | Prompt | Predecessor / status | Scope |
 |---|---|---|
-| `arc06-uat/slice02-registry-plugin-onboarding/cc-prompt.md` | Initial S02; independently locally reviewed6bf3831 under explicit sequence | Exact JSR add/prep/manifest-last activation, public cold/offline/recovery/override proof and maintained guide/example. Reused CC context; no source edits or acceptance from prompt authorship. |
+| `arc06-uat/slice02-registry-plugin-onboarding/cc-prompt.md` | Initial S02 issued060db1a8/readback accepted; independently locally reviewed6bf3831 under explicit sequence | Exact JSR add/prep/manifest-last activation, public cold/offline/recovery/override proof and maintained guide/example. Reused approved CC context owns source/index/build; S020/5. No source candidate or acceptance from handoff. |
 
 ## User outcome and public contract
 

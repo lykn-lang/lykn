@@ -15,7 +15,9 @@ the bounded local installer/editor/policy/compiler-workflow primitives for the
 explicit conditional sequencing amendment, not the whole slice, platform parity,
 rolling UAT or project. All ten S01/37 child/nine arc rows stay canonically open
 until the final supported-platform/affected-review/close requirements are met.
-CDC owns returned source/index/build; correction budget used3/5.
+S01 returned source/index/build was CDC-owned during this review; live task
+lease now belongs to the expressly dispatched S02 CC (060db1a8/readback), so CDC
+uses immutable6bf objects only during that work. S01 correction budget used3/5.
 
 Actual platform: Darwin24.6.0 arm64, Deno2.9.6 aarch64-apple-darwin,
 Rust1.97.0. No Windows, Linux or broader architecture witness is inferred.
