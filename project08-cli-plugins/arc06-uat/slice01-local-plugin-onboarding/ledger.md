@@ -18,6 +18,11 @@ ten open, zero done/deferred/no-op.
 
 ## Version history
 
+- 2026-12-12 after03: committed5083dad full make check0 is doer evidence;
+  independent review/own controls retain four original-oracle findings for
+  preserved04 (next pass3/5). All ten rows stay open. Scope and platform/close
+  denominators are unchanged; earlier proof overstatements remain annotated.
+
 - 2026-12-12 before03: retain original nine open rows and add explicit10 for
   Duncan's compiler-support question. Root permits bounded metadata readiness,
   private Lykn resolver bridge/current-host JS provenance and settled grant/

@@ -2,9 +2,11 @@
 
 Plan: [CLI plugins](project-plan.md). Opened 2026-12-08.
 
-Current S01 follow-through2026-12-12: same-tree candidate317ea remains unaccepted;
-preserved03 handles proven normal-cache/current-host JS route prerequisites and
-original controls. Duncan's compiler question adds explicit S01-10 canonical
+Current S01 follow-through2026-12-12: candidate5083dad has doer unchanged full
+make check0 but remains unaccepted; independent review/own public controls retain
+four targeted original-oracle repairs for preserved04, next pass3/5. Proven
+normal-cache/current-host JS route prerequisites and original controls remain in
+the exact candidate history. Duncan's compiler question adds explicit S01-10 canonical
 provider frontend witness; no separate JS lifecycle host is promised. Current
 child count37 open (original36 plus1), arc nine open, parent seven done/fourteen
 open unchanged. Actual process deviation/metadata repair stay recorded.

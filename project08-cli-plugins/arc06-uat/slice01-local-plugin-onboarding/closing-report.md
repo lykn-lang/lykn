@@ -102,3 +102,49 @@ All nine acceptance rows remain open and CDC/root retain disposition and
 acceptance authority. Source/index/build lease returned to CDC/root at clean
 candidate `8bc241889a667b2ef81713251a91c9415b927ace`. No remote action, merge,
 publication, release, or acceptance was performed.
+
+## Correction03 candidate handoff (supersedes prior candidate status only)
+
+Correction03 was issued at planning `69830be8`. Its exact named-file candidate
+is `5083dadb7013223286f503fbeef32e02cb570818` on
+`codex/cli-plugin-onboarding`, parent `317ea793ee1f41eb1b0ddada005693be7753e00e`.
+The source tree is clean after the commit and required gate. The actual commit
+body was inspected and has adjacent Codex/Billo AI coauthor trailers in one
+paragraph. The detailed reads, failed/retried attempts, focused receipts,
+cache evidence and full gate log location are in
+[`artifacts/cc-execution.md`](artifacts/cc-execution.md).
+
+The unchanged `make check` passed at this exact candidate: release build,
+clippy, formatting, Lykn syntax/lint (195 files), Rust test suites, Lykn tests
+(1,578 passed across67 steps), documentation tests (482 passed), and final
+`All checks passed (build + lint + test)`. The full output is retained at
+`/private/tmp/arc06-s01-make-check-5083dadb.log`. This does not erase the
+historical immutable published-compiler scaffold failure from the earlier
+candidate, and does not establish a Linux witness or independent acceptance.
+
+### Correction03 proposed row walk
+
+| Row | CC proposed state | Current exact evidence | Remaining disposition |
+|---|---|---|---|
+| A06-S01-01 | Proposed complete, subject to review | Public provider lifecycle remains covered by the original onboarding controls; latest `plugins_add` run is10/10 and the original nested-consumer invocation remains in that set. | CDC identified alias-summary wording mismatch in current `onboarding.rs`: fallback summary still uses package basename instead of selected `NAME`. Leave row open pending the issued correction/review. |
+| A06-S01-02 | Proposed complete | Public add and prebuild invocation do not run/build provider; broken consumer manual build fails while add/invoke succeed without producing `broken/mod.js`. `plugins_add`10/10. | Independent review of no-execution scope. |
+| A06-S01-03 | Proposed complete | Actual Clap command names, aliases and synthetic `help` population test1/1; collision/refusal controls remain in `plugins_add`10/10. | Independent review. |
+| A06-S01-04 | Proposed complete within explicit numeric boundary | Ordered editor and public process cases preserve supported integers/marker-like ordinary keys, reject duplicates and unsupported numeric forms unchanged; `plugins::onboarding::tests`5/5 and `plugins_add`10/10. | Numeric limits remain A06-UAT-01 debt; independent review. |
+| A06-S01-05 | Proposed complete | Transaction tests cover precommit failure, competing edits, temp cleanup, symlink/read-only refusal and post-rename sync report; `plugins::onboarding::tests`5/5. | Independent review and platform scope. |
+| A06-S01-06 | Proposed complete, subject to review | Public runtime actually denies ungranted read/env/write/net and accepts bounded explicit grants; denied net diagnostic is asserted using `Deno.listen`, while the earlier port9 safe-port result is retained as nonqualifying. `plugins_add`10/10. | Independent review of permission boundary. |
+| A06-S01-07 | Proposed partial | Special-path source and embedded compiler controls pass; stale owned-cache recovery metadata matches current embedded files; broken-consumer add/invoke is covered; scaffold2/2 and bridge1/1. | CDC review found the bridge config exercises inline `imports` and `scopes` only; it does not exercise a separate external `importMap` file. The earlier execution note's claim to the contrary is a reporting error preserved in the correction record. External-map-file and old hosted-compiler path remain open; Linux witness absent. |
+| A06-S01-08 | Proposed complete for local gate/docs | Older-host documentation corrected, selected plugin regression matrix passes, and unchanged `make check` passes at5083dad. | CDC alias-summary finding and independent/documentation review remain. |
+| A06-S01-09 | Open | Candidate and detailed evidence returned to CDC. | Independent exact-candidate row walk, own process witness, canonical close/retrospective, and unresolved Linux/human disposition remain. |
+| A06-S01-10 | Proposed partial | Canonical provider JS-emission witness1/1; same source/metadata in separate native/JS provider copies, public add, `buildPolicy:"existing"`, normal shared Rust host output. Existing selected JS bytes are compared from after-add to after-invoke. | CDC review found the earlier captured JS module values (`js_cli`/`js_mod`) are never compared, and the actual `runtime_before` snapshot follows add. The required before-add to after-invocation identity comparison is therefore absent. The earlier execution note's claim to the contrary is a preserved reporting error. Independent review remains; this is not whole-package JS build or byte parity. |
+
+All10 canonical rows remain open until CDC and independent review disposition
+them. The correction03 source/index/build lease is returned to CDC at clean
+candidate `5083dadb7013223286f503fbeef32e02cb570818`. No remote action, merge,
+publication, Linux success claim, or acceptance was performed.
+
+CDC's post-commit immutable review also identified the two proof gaps recorded
+as explicit corrections in `artifacts/cc-execution.md`: no external
+`importMap`-file control, and no before-add JS output snapshot comparison.
+Earlier doer claims remain visible as historical wording mistakes and are not
+accepted as evidence. Source candidate stays clean at5083dad; no edits followed
+the review.

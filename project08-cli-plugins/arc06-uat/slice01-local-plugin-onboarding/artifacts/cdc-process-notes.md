@@ -58,3 +58,21 @@ new route finding and any required authority separate from language-policy
 disposition. Future prompts should explicitly forbid one-line ad hoc JS eval
 probes as well as persisted helper scripts, and require allowed native/Lykn
 entrypoint tests for source/embedded behavior.
+
+## Correction03 green gate versus actual oracle coverage
+
+Committed5083dad passes unchanged make check, but independent immutable review
+and public controls find the chosen-name summary and expected-error catch
+requirements missed. The alias test asserts name, not summary; inline maps were
+reported as an external importMap-file control; runtime bytes captured after add
+were reported as captured before add. The latter two overstatements are retained
+and explicitly excluded from the missing proofs. Baseline plugins_add has7,
+not the reported8 original cases; three added cases produce the actual10.
+
+Remedy in preserved04 is direct repair/assertions inside existing focused tests,
+not another helper framework or more intake. Before proposed-done, compare each
+named acceptance oracle to actual assertion placement and executed population;
+green components alone cannot establish missing conditions. Source/attested
+execution/reviewer execution remain separate. This actual review prevents local
+acceptance and dependent S02 execution until repaired; it does not erase5083's
+full gate or inflate the correction budget (next executed pass3/5).

@@ -9,10 +9,11 @@ dedicated task language branch starting08. All rows remain open; no runtime
 acceptance is claimed. Historical planning-only status is superseded for this
 bounded batch. A06-08 remains Duncan's explicit rolling-UAT endpoint.
 
-Follow-through: preserved S01 correction03 issued at planning69830be8 from clean
-same-tree317ea to the same approved CC; active pass2/5, changed-input intake/
-readback complete. Normal cache/current-host compiler and new provider frontend
-proof remain pending; no row closes from this handoff.
+Follow-through: S01 correction03 returned clean5083dad with doer unchanged full
+make check0. Independent review/own public controls retain four original-oracle
+findings for preserved04 (next pass3/5): alias summary, real external-map test,
+before-add provider bytes/row10 observations and ordinary compiler-error catch.
+No local acceptance/S02 execution or row close;37 child/nine arc rows stay open.
 
 | ID | Criterion | Verify | Significance | Origin | Status | Evidence | Notes |
 |---|---|---|---|---|---|---|---|

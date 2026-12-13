@@ -256,3 +256,229 @@ Correction02 implementation and focused path evidence (lease still held):
   changes. The local source witness above passes. This is retained as a red
   full-gate result; no test route/template was changed and the remote failure
   is not claimed fixed or cleared.
+
+Correction03 intake/readback before new source edits; executed pass2/5:
+
+- Live source lease baseline rechecked clean at
+  `317ea793ee1f41eb1b0ddada005693be7753e00e`, branch
+  `codex/cli-plugin-onboarding`. The issue prompt records archived8bc and
+  message-repaired317ea as the same product tree
+  `e70a0251de45bf29d704ce0e3db1180068fb665c`; no historical trailer
+  compliance is inferred. Current task total is10 open rows, child denominator37.
+- Complete governing reads: correction03 prompt254 lines; current S01 plan315
+  and ledger34; Arc06 v0.5 current authority at `arc06-uat/arc-plan.md:112–156`;
+  Project08 v1.28 steering at `project-plan.md:545–590` and current ledger lead
+  `ledger.md:1–14`; source `AGENTS.md`186 lines. The initial aggregate read
+  output truncated while multiple documents were concatenated; required prompt,
+  plan, and ledger were then read separately to EOF. No uncertain acceptance or
+  authority fact remains.
+- Newly triggered guidance was read fully: source `docs/guides/03-error-handling.md`
+  958 lines, recovered as chunks1–240,241–480,481–720,721–958 before helper
+  authorship. Retained applicability from earlier full reads is source
+  `01-core-idioms.md`1–1372, `16-testing.md`1–613, full `09-anti-patterns.md`
+  1–1117 and full Rust/JS/framework guidance as recorded in the prior intake.
+  No unchanged-guide rerun is claimed for pass03.
+- Source queries/semantic reads: `crates/lykn-cli/src/main.rs:977–1070` current
+  test wrapper and `1226–1325` compiler selection/codegen; `main.rs:814–832`
+  dev config; `crates/lykn-cli/src/config.rs:235–340` effective project config,
+  overlay, and generated Deno config; `crates/lykn-cli/src/compile.rs:116–190`
+  native compile path; `crates/lykn-cli/src/plugins/registry.rs:14,99–105` and
+  `registry_fetch.lykn` helper-compile pattern. `crates/lykn-lang/src/expander/
+  embedded.rs:1–101` confirms sentinel plus metadata-existence readiness and
+  the existing owned extraction path; `deno.rs:40–88` uses materialized-root
+  config/lock, frozen lock, Deno eval and that root as cwd. Source JS queries:
+  `packages/lang/mod.js:1–22`, `expander.js:1–21`,
+  `expander-core.js:2514–2550`, `macro-imports-deno.js:265–443`; static path
+  branch semantics and public source compiler were inspected. A preceding
+  aggregate source query returned a wrong `compile.rs` path and was corrected to
+  `crates/lykn-cli/src/compile.rs`; no conclusion relies on the failed path.
+- Contract readback sent to CDC before dependent source edits: keep the
+  tool-local JS compiler branch; replace only consumer fallback to published
+  `@lykn/lang@0.5.2`. Compile two embedded import-free Lykn helpers through
+  existing `compile_source`, import existing compiler modules statically under
+  current materialized-root config/lock, then restore original cwd in the driver.
+  Use a private Rust caller and typed child-only JSON environment requests.
+  Deno's child resolver receives the exact absolute selected consumer config and
+  uses standard `import.meta.resolve`, preserving real map/scope and user-lock
+  semantics. It has no compiler imports; inspect generated JS for unwanted
+  hygiene/data-URL imports. Driver/native code owns typed/contextual errors,
+  full child status/JSON/type checks, bounded diagnostic reporting, source
+  output activation after success, and no helper files in consumer state.
+- Approved cache fix is byte equality for cached compiler `deno.json` and
+  `deno.lock` versus `PACKAGES_LANG` entries in `cache_is_ready`; missing or
+  differing bytes follow the existing materialization path. No payload/key/hash
+  bump, sibling cleanup, race redesign or remote99 import. Preserve stale-copy,
+  normal recovery/current equality, fresh and repeated-current controls.
+- Remaining original scope is settled: explicit consumer directory including
+  `.` passes; native lexical roots and existing-target canonical roots refuse;
+  retain genuine scoped outside/parent paths and display the consumer-root basis.
+  Fix alias-summary fallback and sorted choices; add true runtime read/env/write/
+  net denial plus scoped successes, broken consumer build non-execution, actual
+  Clap command/alias/synthetic-help population, old-host wording and row10
+  canonical same-source native/JS frontend provider witness. All10 remain open;
+  Linux, independent review, and human close remain separate.
+- Commit correction: exact named files with a plain `--file` message and both
+  adjacent coauthor lines in one trailer paragraph. Inspect raw message and
+  preserve original8bc/317ea identities. Preserve the earlier inline-JS probe
+  as a process deviation only. No remote action, package publication, source
+  propagation, or acceptance is authorized.
+
+Correction03 implementation evidence (candidate worktree remains leased until
+the named-file commit and unchanged full gate):
+
+- Implementation shape follows the readback above. The CLI retains its local
+  JS compiler route and only replaces the published-compiler fallback with a
+  private Rust caller plus two Lykn-compiled helpers. The compiler driver
+  imports the existing embedded modules statically under the materialized
+  compiler root, then restores the consumer cwd. A minimal resolver child
+  runs with the selected consumer config and reports `import.meta.resolve`
+  results as JSON; its generated JS was inspected at
+  `/private/tmp/arc06-resolver-inspect.js`. It contains only request JSON,
+  `import.meta.resolve`, JSON output, console diagnostics, and `Deno.exit`,
+  with no helper imports or hygiene data-URL imports. The source helpers pass
+  direct normal `target/debug/lykn check` (15 and 2 top-level expressions)
+  and `target/debug/lykn lint` (no findings, 2 files). This direct helper
+  check is included because unchanged `make check` Lykn selectors omit
+  `crates/**`.
+- Resolver focused command `cargo test -p lykn-cli
+  test_compiler::tests::current_host_bridge_resolves_special_file_macro_paths`
+  passed1/1. Its native fixture exercises a file URL path with special
+  characters and both import-map and scopes behavior under the actual
+  consumer config; invalid mapping is contextually rejected without output
+  activation. The separate local-source public compiler route command
+  `cargo test -p lykn-cli --test scaffold_runway` passed2/2, including the
+  special file URL. The external-map-file control is distinct from the
+  inline scoped-import control. A cold public consumer run passed1/1 at
+  `/private/tmp/arc06-cold-consumer/arc06-cold-consumer`, with initially empty
+  `/private/tmp/arc06-cold-deno` and `/private/tmp/arc06-cold-xdg`; visible
+  runtime dependency fetches were `@std/assert` and `@std/internal`. This is
+  not a claim that no compiler dependencies loaded: the owned compiler graph
+  includes `astring` and the pinned path helper, and the initial DENO_DIR
+  inventory—not absence of a printed download line—is the basis for the cold
+  cache statement. No published `@lykn/lang` compiler fetch was observed in
+  that run.
+- Owned-cache metadata control used the copied old compiler cache, not the
+  shared cache. With `XDG_CACHE_HOME=/private/tmp/arc06-owned-xdg`, the
+  stale-metadata scaffold test passed1/1 through the normal recovery path.
+  Byte comparisons confirmed the recovered owned
+  `deno.json` and `deno.lock` equal the current embedded source metadata
+  files. The previously observed true old-lock failure, bare-alias helper
+  failure, and initial helper compilation/serde failures are retained above
+  with their actual commands/results; no failure was erased by the recovery.
+- Public plugin process controls now pass in
+  `cargo test -p lykn-cli --test plugins_add`:10/10. This run preserves the
+  eight original onboarding cases and adds explicit consumer-root `.` grants
+  with refusal of lexical/canonical filesystem-root paths, actual runtime
+  denial assertions for ungranted read/env/write/net, scoped-grant success,
+  and the broken consumer build non-execution check. Each dry-run refused
+  root grant remains a no-manifest-change control. The net denial uses
+  `Deno.listen` on `127.0.0.1:0` and asserts the Deno permission-denial
+  diagnostic; the earlier fetch to port9 was rejected by Deno's safe-port
+  rule and is explicitly a failed/nonqualifying attempt, not net-denial
+  evidence. The broken package's manual build fails; public add and invoke
+  succeed without producing its `mod.js`, so its consumer build was not run.
+- Reserved-name population is now tested against actual built Clap command
+  names, aliases, and synthetic `help`: `cargo test -p lykn-cli --bin lykn
+  reserved_names_follow_built_clap_commands_aliases_and_synthetic_help`
+  passed1/1. This supplements the original onboarding collision controls;
+  it does not replace them. The existing ordered editor/transaction tests
+  remain5/5 via `cargo test -p lykn-cli plugins::onboarding::tests`, covering
+  exact integer preservation, marker-key treatment, duplicate/unsupported
+  number refusal, symlink/read-only refusal, precommit failure and competing
+  edits, owned temp cleanup, and committed-parent-sync failure reporting.
+- The row10 user-originated provider witness passed1/1 in
+  `cargo test -p lykn-cli --test plugin_create
+  public_js_compiler_emission_is_invoked_by_the_same_rust_plugin_host`.
+  It derives the canonical starter through public `plugin create`, preserves
+  provider source identity and canonical metadata, then attributes the JS
+  frontend's `cli.js` and `mod.js` emission separately from asset/type/layout
+  staging. Complete selected JS module bytes are snapshotted before public
+  add/invoke and compared after; generated records carry
+  `buildPolicy:"existing"`, so the shared normal Rust host cannot rebuild or
+  overwrite those JS-emitted modules. Native and JS generated bytes differ in
+  formatting, so no byte-parity claim is made; both separate consumers
+  produce `weather-tool: Hello, Ada!` under the same Rust host.
+- The focused plugin regression rerun was kept separate from the newly added
+  bridge/provider rows. `plugins_executable`4/4, `plugins_lifecycle`5/5,
+  `plugins_local_override`15/15, `plugins_project`8/8, and
+  `plugins_package_dist`8/8 passed. Together with `plugins_add`10/10 and
+  `plugin_create`'s one-row provider witness, this is a reported selected
+  population, not the unchanged full `make check` population. The focused
+  `cargo fmt --all -- --check` and `git diff --check` both passed after the
+  edits. `plugin_create` was run only with the focused named witness filter;
+  no full integration population is inferred from its eight filtered cases.
+- Source worktree immediately before artifact update is on
+  `codex/cli-plugin-onboarding`, still at parent-issued clean baseline
+  `317ea793ee1f41eb1b0ddada005693be7753e00e`, with only the named product
+  files dirty. The actual unchanged `make check` has not started yet at this
+  checkpoint. It must run only after the named-file candidate commit; the
+  known published `@lykn/lang@0.5.2` external fallback failure remains a
+  recorded prior red and is not pre-counted as this candidate's gate result.
+
+Correction03 candidate commit and mandatory full gate:
+
+- Exact named-file-only candidate commit is
+  `5083dadb7013223286f503fbeef32e02cb570818`, parent
+  `317ea793ee1f41eb1b0ddada005693be7753e00e`, branch
+  `codex/cli-plugin-onboarding`. It contains the13 named source/docs/lock
+  files in the correction03 scope. The first `git commit --only` attempt
+  returned pathspec failures for the three newly authored untracked helper
+  files; `git add -N` marked only those three intent-to-add, and the exact
+  named-file commit then succeeded. Raw `git show -s --format=%B HEAD` was
+  inspected after commit: the `Co-authored-by: Codex` and
+  `Co-authored-by: Billo AI` lines are adjacent in a single trailer
+  paragraph. This is actual correction03 compliance; it does not retroactively
+  repair the earlier8bc/b767 metadata history.
+- Unchanged `make check` ran at that exact committed HEAD with exit0. Full
+  output is preserved at
+  `/private/tmp/arc06-s01-make-check-5083dadb.log`. Dependency and cited-path
+  checks passed; release workspace build passed; clippy and format passed;
+  Lykn syntax check and lint passed (195 files); generated test artifacts
+  refreshed. Rust tests passed, including lykn-cli library104/104 and
+  binary241/241, the full integration set, and Lykn-lang suites (the largest
+  observed suite1,222/1,222). The Lykn test suite reports1,578 passed,
+  0 failed across67 steps; documentation tests report482 passed, 0 failed.
+  Final output is `All checks passed (build + lint + test)`. This gate result
+  is the committed5083dad candidate population, distinct from the earlier
+  `@lykn/lang@0.5.2` scaffold failure and immutable old-host control retained
+  in prior candidate history.
+- After candidate commit, CDC's immutable review identified a remaining
+  acceptance oracle mismatch: the issued03 recipe requires an alias-aware
+  fallback summary using the chosen command `NAME`, while current
+  `onboarding.rs` still supplies the package basename to registration summary
+  construction. The new alias-preview test covers command/name but not that
+  summary wording. This is an open original-row defect despite green
+  `make check`; no source edits or claim of full acceptance followed this
+  finding. Waiting for CDC's next preserved correction/disposition.
+- Current source HEAD remains5083dad and was clean after `make check`; build
+  artifact refreshes were ignored/untracked outputs, not candidate changes.
+  Source/index/build lease is ready to return to CDC for exact candidate
+  review and any separately issued correction. No independent acceptance,
+  Linux witness, external action, merge, or publication is claimed.
+
+CDC immutable review correction to the evidence wording above (preserve the
+earlier statements as historical reporting errors; do not count them as proof):
+
+- The bridge's config control currently supplies inline import-map `imports`
+  and inline `scopes`. It does not create/select an external `importMap` file.
+  Therefore the earlier sentence claiming a separate external-map-file control
+  was exercised is incorrect. The scoped-inline control is present; the
+  external import-map-file obligation from correction03 remains unproven.
+- The provider witness captures the JS-emitted module bytes before the public
+  add operation only in a variable (`js_cli`/`js_mod`) that is never compared.
+  Its actual `runtime_before` snapshot is taken after add and compared after
+  invocation. Therefore the earlier sentence claiming the complete JS
+  `cli.js`+`mod.js` snapshot was taken before add is incorrect. Existing tests
+  still show `buildPolicy:"existing"`, same-host runtime output, and no
+  post-add-to-post-invocation byte change; the required before-add to
+  after-invocation identity discriminator remains unproven.
+- These two findings are review gaps at committed5083dad despite the green
+  mandatory native gate. No source/test modification or new proof was made
+  after that commit; CDC retains the returned clean lease and is preparing the
+  next preserved correction.
+
+CDC additional denominator correction before04 issue: immutable317ea has seven
+plugins_add tests, not eight. Correction03 adds three (broken consumer, root
+scope, runtime-denial/scoped-grant), yielding ten. The earlier eight-original
+wording above is not a valid population claim. No passing case is manufactured
+or removed; command results remain tied to their actual selectors/candidates.

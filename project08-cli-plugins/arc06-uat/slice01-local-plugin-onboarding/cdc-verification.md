@@ -7,7 +7,60 @@ Backend identities beyond dispatch configuration are not inferred.
 
 ## Current state — review pending
 
-Current 2026-12-12: correction03 was issued at planning69830be8 and acknowledged
+Current 2026-12-12: correction03 returned clean5083dadb7013223286f503fbeef32e02cb570818
+after unchanged make check exit0; CDC now owns source/index/build. All13 changed
+files were reviewed as immutable objects: complete deltas for main/onboarding,
+both helpers, full private caller, provider/add/scaffold tests, cache, Cargo and
+docs. Prior baseline review remains applicable to unchanged source. The raw
+commit body was independently read; required trailers are adjacent. Doer gate
+log was independently inspected, including CLI library104, binary241, language
+unit1,222, full integration output and docs482; its reported Lykn suite1,578
+does not become a reviewer-executed full gate. All ten rows remain open.
+
+Four bounded original-oracle defects/gaps require preserved correction04:
+
+1. Issued03 line162 requires chosen NAME in fallback summary. Immutable code
+   still supplies package basename; alias test asserts only name/command. Own
+   public create/new/add preview prints command cdc-alias but summary
+   `Run cdc-tool plugin`. This is an actual source/behavior defect.
+2. Bridge test uses inline imports/scopes, not a real external importMap file.
+   Own public route proves the implementation can honor the external file and
+   scope with a conflicting astring alias; focused regression coverage and
+   prior doer proof wording need correction, without a new resolver design.
+3. Provider test snapshots runtime bytes after add, despite the earlier doer
+   receipt saying before add. Earlier js_cli/js_mod are not compared across add.
+   Move the full lane snapshot before add and compare after add/invocation;
+   complete the issued row10 inspect/context/native-argv/numeric-status oracles
+   using the existing canonical provider and existing test, without new programs.
+4. Issued03 CLI-boundary catch is absent from the new Lykn driver. Own invalid
+   macro-map control exits1/no output with useful alias/config context but also
+   exposes Deno `Uncaught (in promise)` and stack. Restore ordinary expected-error
+   presentation after static bootstrap and assert the paired negative control.
+
+Own controls at5083 use `/private/tmp/arc06-cdc-03.NlfFEY` and owned XDG/DENO_DIR.
+No helper JS/eval was authored: fixtures are static JSON and Lykn, invoked via
+the public current binary. project.json selects external-map.json; the macro
+alias exists only in its file-URL scope, while astring selects a nonexistent
+poison alias. First attempt omitted required macros/deno.json and failed1 with
+the real missing-entry diagnostic; retained external-map.raw is a fixture
+failure, never an external-map regression. After adding that metadata, retry0
+emits exactly console.log(42); invalid target exits1 and native absence check0
+confirms no failure-output/broken_test.js. Logs external-map-retry.raw and
+external-map-broken.raw preserve actual output. Project/map post-run hashes are
+276882c0d215870e49e4c1d9c6ec7465d9e00e4dee7e33337affa952d1e7c238 and
+115823ab64a014524c9c33f6bd4c545d8c429880ac03eafe89bba55f270c39d1;
+no pre-run hash was captured, so these alone do not prove byte preservation.
+
+Independent public plugin create cdc-tool and new cdc-consumer both exit0;
+alias dry-run0 reproduces finding1; actual add of unbuilt source exits0, first
+invocation exits2 with explicit run-lykn-build instruction, ordinary provider
+build0 then invocation0 prints `cdc-tool: Hello, Ada!`. Corresponding create,
+new-consumer, alias-preview, add-unbuilt, invoke-unbuilt, build-provider and
+invoke-built .raw files are retained in that same root. Source status remained
+clean. These are bounded partial independent controls, not final acceptance,
+full reviewer gate, all-lane compiler compatibility or Linux evidence.
+
+Earlier active03 checkpoint, preserved history: correction03 was issued at planning69830be8 and acknowledged
 at2185e7b2; executed corrections2/5. CC owns the live source/index/build lease
 from prepared317ea. No correction03 source candidate has been committed or
 returned for independent review. All ten S01 rows remain open, including the
