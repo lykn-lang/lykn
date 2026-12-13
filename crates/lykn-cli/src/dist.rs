@@ -1143,9 +1143,10 @@ fn resolve_source_module_specifier(
     )))
 }
 
-/// Compile any `.lykn` source files in the package directory that don't
-/// have a corresponding `.js` file in `build_dir` (or whose `.js` is older
-/// than the source). Compiled output goes to `build_dir`, not next to source.
+/// Validate every source module and compile changed `.lykn`/`.lyk` outputs.
+/// Existing outputs are reused only when both timestamps and emitted bytes
+/// agree; this also repairs artifacts produced by earlier compiler versions.
+/// Compiled output goes to `build_dir`, not next to source.
 fn compile_lykn_sources(
     pkg_path: &Path,
     build_dir: &Path,
