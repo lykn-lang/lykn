@@ -306,14 +306,14 @@ enum Commands {
 
 #[derive(Subcommand)]
 enum PluginCommands {
-    /// Add a local source plugin from another Lykn project
+    /// Add a local or exact-pin JSR package plugin
     #[command(
-        long_about = "Add a statically admitted local Lykn plugin to this consumer. The provider is never built, imported, evaluated, or executed by add. Build it separately with `lykn build` before invoking the new command.\n\nThe consumer manifest editor accepts exact i64/u64 JSON integers. Decimal, exponent, negative-zero, and out-of-range numeric values anywhere in project.json are refused unchanged because safe preservation cannot be established. Existing manual registrations remain available."
+        long_about = "Add either a statically admitted local Lykn plugin or one exact JSR package pin to this consumer. Local providers are never built, imported, evaluated, or executed by add; build one separately with `lykn build` before invoking it. JSR providers are installed from the exact version's verified registry files and descriptor.\n\nUse --dependency to select a root project.json imports key and --offline only with that selected alias's committed package lock and verified cache. --dry-run may read bounded public metadata but writes no persistent consumer cache, package lock, or manifest. Existing manual registrations remain available. The consumer manifest editor accepts exact i64/u64 JSON integers; decimal, exponent, negative-zero, and out-of-range values anywhere in project.json are refused unchanged."
     )]
     Add {
-        /// Provider project path, relative to the original caller directory
+        /// Provider project path, or one exact jsr: package pin
         source: PathBuf,
-        /// Exact scoped package identity when the provider is ambiguous
+        /// Exact scoped package identity when a local provider is ambiguous
         #[arg(long)]
         package: Option<String>,
         /// Exact public export key when the package advertises multiple entries
@@ -328,6 +328,12 @@ enum PluginCommands {
         /// Add one explicitly scoped runtime permission (repeatable, use =VALUE)
         #[arg(long = "runtime-arg", require_equals = true, num_args = 1, action = clap::ArgAction::Append)]
         runtime_args: Vec<String>,
+        /// Consumer project imports key for a registry package dependency
+        #[arg(long)]
+        dependency: Option<String>,
+        /// Prepare only from the selected dependency's committed lock and cache
+        #[arg(long)]
+        offline: bool,
     },
     /// Create a bundled source-only Lykn plugin project
     Create {
@@ -458,6 +464,8 @@ fn dispatch(
                     name,
                     dry_run,
                     runtime_args,
+                    dependency,
+                    offline,
                 },
         } => process::exit(plugins::onboarding::add(
             discovery,
@@ -470,6 +478,8 @@ fn dispatch(
                 name_selector: name.as_deref(),
                 dry_run,
                 explicit_runtime_args: &runtime_args,
+                dependency_selector: dependency.as_deref(),
+                offline,
             },
         )),
         Commands::Plugin {

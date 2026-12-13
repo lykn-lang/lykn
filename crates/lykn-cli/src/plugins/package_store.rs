@@ -206,22 +206,66 @@ pub(super) fn read_regular_file(path: &Path) -> Result<Vec<u8>, String> {
     fs::read(path).map_err(|error| format!("cannot read {}: {error}", path.display()))
 }
 
-pub(super) fn validate_descriptor(
-    files_root: &Path,
+pub(super) fn existing_owned_path(root: &Path, path: &Path) -> Result<bool, String> {
+    let relative = path.strip_prefix(root).map_err(|_| {
+        format!(
+            "owned cache path {} is outside {}",
+            path.display(),
+            root.display()
+        )
+    })?;
+    let mut current = root.to_path_buf();
+    let root_metadata = fs::symlink_metadata(&current)
+        .map_err(|error| format!("cannot inspect owned root {}: {error}", current.display()))?;
+    if root_metadata.file_type().is_symlink() || !root_metadata.is_dir() {
+        return Err(format!(
+            "owned root {} is not a regular directory",
+            current.display()
+        ));
+    }
+    for (index, component) in relative.components().enumerate() {
+        current.push(component.as_os_str());
+        match fs::symlink_metadata(&current) {
+            Ok(metadata) => {
+                if metadata.file_type().is_symlink() {
+                    return Err(format!(
+                        "owned cache path contains symlink {}",
+                        current.display()
+                    ));
+                }
+                if index + 1 < relative.components().count() && !metadata.is_dir() {
+                    return Err(format!(
+                        "owned cache path component {} is not a directory",
+                        current.display()
+                    ));
+                }
+            }
+            Err(error) if error.kind() == io::ErrorKind::NotFound => return Ok(false),
+            Err(error) => {
+                return Err(format!(
+                    "cannot inspect owned cache path {}: {error}",
+                    current.display()
+                ));
+            }
+        }
+    }
+    Ok(true)
+}
+
+pub(super) fn validate_descriptor_members(
+    descriptor: &Descriptor,
     package: &str,
     version: &str,
-    entrypoint: &str,
     exports: &BTreeMap<String, String>,
-) -> Result<(), String> {
-    let path = files_root.join(DESCRIPTOR_FILE);
-    let descriptor = read_descriptor(files_root)?;
+    files: Option<&BTreeMap<String, MetadataFile>>,
+) -> Result<Vec<PathBuf>, String> {
     if descriptor.version != 1
         || descriptor.package != package
         || descriptor.package_version != version
     {
         return Err(format!(
             "{} identity/version does not match the exact pin",
-            path.display()
+            DESCRIPTOR_FILE
         ));
     }
     if descriptor.entrypoints.is_empty()
@@ -237,9 +281,48 @@ pub(super) fn validate_descriptor(
     {
         return Err(format!(
             "{} has invalid entrypoint or asset paths",
-            path.display()
+            DESCRIPTOR_FILE
         ));
     }
+    for (key, target) in &descriptor.entrypoints {
+        if exports.get(key) != Some(target) || !target.ends_with(".js") {
+            return Err(format!(
+                "published descriptor export {key:?} disagrees with version exports"
+            ));
+        }
+        let relative = clean_file_path(target.strip_prefix("./").unwrap_or_default())
+            .ok_or_else(|| format!("published export target {target:?} is unsafe"))?;
+        if files.is_some_and(|files| !files.contains_key(&relative.to_string_lossy().into_owned()))
+        {
+            return Err(format!(
+                "published export target {target:?} is absent from the verified manifest"
+            ));
+        }
+    }
+    let mut assets = Vec::new();
+    for asset in &descriptor.assets {
+        let relative = clean_file_path(asset)
+            .ok_or_else(|| format!("published asset path {asset:?} is unsafe"))?;
+        if files.is_some_and(|files| !files.contains_key(&relative.to_string_lossy().into_owned()))
+        {
+            return Err(format!(
+                "published asset {asset:?} is absent from the verified manifest"
+            ));
+        }
+        assets.push(relative);
+    }
+    Ok(assets)
+}
+
+pub(super) fn validate_descriptor(
+    files_root: &Path,
+    package: &str,
+    version: &str,
+    entrypoint: &str,
+    exports: &BTreeMap<String, String>,
+) -> Result<(), String> {
+    let descriptor = read_descriptor(files_root)?;
+    let assets = validate_descriptor_members(&descriptor, package, version, exports, None)?;
     let selected = descriptor
         .entrypoints
         .get(entrypoint)
@@ -265,11 +348,12 @@ pub(super) fn validate_descriptor(
             "selected public export {entrypoint:?} is not compiled JavaScript"
         ));
     }
-    for asset in descriptor.assets {
-        let relative = clean_file_path(&asset)
-            .ok_or_else(|| format!("published asset path {asset:?} is unsafe"))?;
-        if !files_root.join(relative).is_file() {
-            return Err(format!("published asset {asset:?} is missing"));
+    for relative in assets {
+        if !files_root.join(&relative).is_file() {
+            return Err(format!(
+                "published asset {:?} is missing",
+                relative.display()
+            ));
         }
     }
     Ok(())
