@@ -9,7 +9,7 @@ Planning authority lives on branch `planning` in `.worktrees/planning`. Source d
 - [project05-hardware](project05-hardware/project-plan.md)
 - [project06-planning-reorg](project06-planning-reorg/project-plan.md)
 - [project07-core-library-research](project07-core-library-research/project-plan.md): JSON, YAML, Deno, and Lykn authoring research; Expedited Mode.
-- [project08-cli-plugins](project08-cli-plugins/project-plan.md): Arc01/02/03 closed; latest scaffolder/reference product08 has independent Mac/Ubuntu and fresh composition evidence. Release/0.6.x locally contains Arc01/02 at6884; Arc03 is unmerged. Bitwig/book arcs unassigned; project active.
+- [project08-cli-plugins](project08-cli-plugins/project-plan.md) has closed Arcs01–03. The local `release/0.6.x` contains their accepted changes. Bitwig and book work remain unassigned.
 - [project08-maintenance](project08-maintenance/project-plan.md): ongoing small/cross-project maintenance; finite issue slices, dependency lifecycle and source-map arcs. [Nine-issue ownership map](project08-maintenance/project-plan.md#issue-ownership-and-roadmap).
 - [project09-htmx-port](project09-htmx-port/project-plan.md) — Full Lykn port of htmx core and the SSE extension.
 
@@ -18,3 +18,16 @@ Planning authority lives on branch `planning` in `.worktrees/planning`. Source d
 - [Migration provenance](project06-planning-reorg/arc01-history-and-import/slice01-migration/artifacts/migration-manifest.json)
 
 Projects use planned-release YAML metadata; numeric IDs do not define release scope or dependency order. Historical source-root snippets are read against the source commit in the migration manifest. Current source work runs in its release worktree. Original implementation commits remain ancestors of selective imports solely to preserve file history; never merge planning into source.
+
+## Release integration cadence
+
+At each independently accepted source slice, check whether the target release
+branch contains the accepted changes. When integration is authorized, fetch the
+target, integrate the accepted checkpoint, and validate the resulting release
+checkout before opening the next implementation slice. If integration is
+pending, record the accepted commit and the reason in the owning plan. Record
+the local and remote release tips separately so local integration and
+publication stay visible.
+
+The [2026-12-13 compiler integration](project03-language-evolution/arc05-binding-semantics-and-hygienic-emission/artifacts/release-integration-2d0470ea.md)
+records the current local catch-up through Arc05 S11.
