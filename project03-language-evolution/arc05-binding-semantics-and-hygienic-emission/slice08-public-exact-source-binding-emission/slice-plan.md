@@ -3,7 +3,7 @@ project: project03-language-evolution
 arc: arc05-binding-semantics-and-hygienic-emission
 slice: slice08-public-exact-source-binding-emission
 status: active
-version: "0.8"
+version: "0.9"
 depends-on: [slice06-public-generated-name-hygiene, slice07-native-exact-source-binding-emission, slice11-public-catch-grammar]
 blocks: []
 ---
@@ -84,6 +84,16 @@ protected and opaque interop checks, compiler-private identities and
 activation through its two public Source entrances. Final PI-01–07 and
 BS-08 and BS-09 remain open.
 
+The operator approved transport and both public Source activations after
+confirming collaboration-framework 3.2.0. Luna 6 High CC and Sol 6.1 High
+independent CDC are selected for this Autonomous Mode assignment. Source
+starts at `ef7e8bea` on `codex/qualified-adt-core`. Root owns planning,
+Luna owns scoped source/build changes, and Sol reviews the exact returned
+pin. The [delivery assignment](cc-prompt-iteration05.md) is active. Design
+readiness checked the actual writer slots, safe observation of compiler-owned
+syntax, exact Source root validation and the two existing entrance
+boundaries. The existing refinement history and final PI obligations stand.
+
 ## Assignment boundaries
 
 1. Prove private origin observations from the actual writer. Distribution
@@ -117,3 +127,4 @@ acceptance. BS-09 owns native/public composition and downstream routing.
 | [Correction 02](cc-prompt-iteration02.md) | 2026-11-21 | Correction 01 | Independent origin checkpoint accepted at `3d48ab52`. |
 | [Correction 03](cc-prompt-iteration03.md) | 2026-12-13 | Correction 02 | Independently held at `f99740b6`. Original matrix and repository gates passed. |
 | [Correction 04](cc-prompt-iteration04.md) | 2026-12-13 | Correction 03 | Private resolver independently accepted at `ef7e8bea`. |
+| [Delivery 05](cc-prompt-iteration05.md) | 2026-12-13 | Correction 04 | Active. Serialize names and activate the two public Source routes. |
