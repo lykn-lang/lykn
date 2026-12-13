@@ -2,7 +2,7 @@
 arc: arc06-uat
 project: project08-cli-plugins
 status: active
-version: "0.14"
+version: "0.15"
 implementation-source: release/0.6.x
 ---
 
@@ -16,6 +16,16 @@ produced; slice evidence stays in its owning slice's `artifacts/`. No empty
 artifact or close-record placeholders are created during planning.
 
 ## Authority and current finding
+
+CURRENT2026-12-13: fresh Sol composition F01 holds source dc121515: registry
+metadata capability vector omits shared consumer-FS root validation applied to
+local grants. [Exact fresh HOLD report](artifacts/initial-batch-composition-review.md)
+and source01 archive retain primary source/local predicate controls, no registry-
+v2 runtime/public claim. Root approves narrow S03 correction02, used1/5 pending
+readback then2/5; source/index/build returned CDC. Historical32d localpass remains
+as prior checkpoint, superseded now. S04 complete intake/readback retained only
+as preparation; book frozen/no baseline/build/edit. All37child/ninearc/project
+7done14open/platform/fresh/human states unchanged. No external actions.
 
 Current S04 readiness2026-12-13: initial174-line book prompt is ready against
 clean ee850eab/tree13c84184 and exact locally reviewed source dc121515 at32d41d16.

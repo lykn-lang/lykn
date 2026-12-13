@@ -1,6 +1,6 @@
 # Arc06 S03 — provider installation metadata
 
-Status: independent LOCAL PASSdc121515; canonical/platform close held; 2026-12-13. [Arc](../arc-plan.md), [ledger](ledger.md).
+Status: fresh F01 HOLD, correction02 ready pending readback; 2026-12-13. [Arc](../arc-plan.md), [ledger](ledger.md).
 Depends on independently locally accepted S01/S02 under
 [Arc06's bounded sequencing amendment](../artifacts/initial-batch-sequencing.md),
 with canonical platform/child closure still held. The schema design is now
@@ -8,6 +8,15 @@ explicitly approved below; current source remains strict v1 until its own
 assigned implementation and verification.
 Artifacts: schema-review examples and actual build/dist/consumer/gate receipts
 in this slice's `artifacts/` when produced; the public contract stays in source.
+
+CURRENT F01 HOLD supersedes historical localpass32d41d16 at dc121515. Fresh Sol
+found registry metadata-provided capability args bypass consumer-FS root validation
+unlike local route; primary source/root disposition confirm original contract.
+[Fresh report](../artifacts/initial-batch-composition-review.md) retains no public-
+v2/runtime-breadth claim. Preserved correction02 ready pending readback, used1/5
+then2/5; CDC source/index/build, book frozen. Existing RegistrySource tests will
+discriminate read/write symlink-root refusal before prep/activation, healthy
+config/. paths retained. All nine S03/37child/ninearc canonical states OPEN.
 
 Current independent LOCAL PASSdc121515/tree81254a23, used1/5, no unresolved
 local correctness/policy finding. [Exact nine-row verification](cdc-verification.md)

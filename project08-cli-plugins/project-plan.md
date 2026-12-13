@@ -1,7 +1,7 @@
 ---
 project: project08-cli-plugins
 status: active
-version: "1.33"
+version: "1.34"
 planned-release: null
 implementation-source: release/0.6.x
 depends-on: []
@@ -22,6 +22,13 @@ core commands. Bitwig controller tooling is the first motivating consumer;
 the extension contract should serve unrelated domains too.
 
 ## Authorization and current status
+
+CURRENT2026-12-13: fresh composition F01 holds source dc121515 for registry
+capability consumer-FS root-validation omission, original-contract correction02
+approved (S03used1/5→2/5 after readback). [Fresh report](arc06-uat/artifacts/initial-batch-composition-review.md)
+retains exact source/control limits; prior32d localpass preserved as history.
+S04 completed full intake/readback only; book frozen, source build lease returned
+CDC.37child/ninearc OPEN/project7done14open and platform/fresh/human pending.
 
 S04 initial174-line prompt ready at clean bookee850eab/tree13c84184, source local
 PASSdc121515 at32d41d16, copied binary65e405...0abc. Same Luna/high, S040/5;

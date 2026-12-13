@@ -2,6 +2,13 @@
 
 [Plan](slice-plan.md). Opened 2026-12-12; nine open, zero done/deferred/no-op.
 
+CURRENT2026-12-13: fresh F01 HOLD at dc121515, source call-path omission for
+registry capability consumer-FS root refusal. Historical32d local pass retained,
+now superseded. [Fresh report](../artifacts/initial-batch-composition-review.md)
+and correction02 preserve source/root disposition, no registry runtime claim.
+Used1/5 pending full readback then2/5. CDC source/index/build; S04 frozen after
+completed intake, no book code/baseline/build. All canonical rows remain OPEN.
+
 2026-12-13: independent LOCAL PASSdc121515/tree81254a23 after first preserved
 source correction1/5; no unresolved local finding. [Own verification/nine-row walk](cdc-verification.md)
 and [retro](cdc-retrospective.md) retain own full Mac0, current public cold/local

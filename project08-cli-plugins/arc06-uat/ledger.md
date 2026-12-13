@@ -1,5 +1,12 @@
 # Arc06 ledger
 
+CURRENT fresh F01 HOLD at dc121515; registry capability consumer-FS validation
+omission confirmed source/root, no actual public-v2/runtime breadth claim.
+[Fresh report](artifacts/initial-batch-composition-review.md) and preserved S03
+correction02 ready,1/5 then2/5 after accepted readback. Source/index/build CDC;
+S04 complete intake retained, book frozen. Prior32d localpass is historical,
+current canonical37/nine/project7done14open/platform/fresh/human unchanged.
+
 S04 initial174-line prompt ready against clean ee850eab/tree13c84184 and exact
 locally passed dc121515 at32d41d16. Same Luna/high, S040/5, full readback/book
 lease pending. Pinned copied65e405 binary isolates docs from fresh source build
@@ -80,6 +87,9 @@ actual identities/controls. No S02 local pass/S03 coding or canonical close.
 | A06-09 | The delivered UAT changes compose under fresh independent review. | Reconcile all child/arc rows and additional intake, actual final candidate/gates and unresolved findings; record verdict, close and retrospective. | serious | Framework arc composition | open | | No closure from planning or implementer proposed-done alone. |
 
 ## Version history
+
+- v0.15 — 2026-12-13: fresh F01 source HOLD and bounded S03 correction02;
+  S04 full intake retained without book lease, all counts/endpoints unchanged.
 
 - v0.14 — 2026-12-13: source-grounded S04 prompt ready at exact clean book input
   and pinned locally reviewed source; readback/lease pending, counts unchanged.

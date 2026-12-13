@@ -1,6 +1,6 @@
 # Arc06 S04 — consumer onboarding in the book
 
-Status: initial prompt ready, pending readback/book lease; 2026-12-13. [Arc](../arc-plan.md), [ledger](ledger.md).
+Status: complete intake/readback retained; source dependency F01 HOLD; 2026-12-13. [Arc](../arc-plan.md), [ledger](ledger.md).
 Requires independently locally accepted S01–S03 actual help/behavior and exact source
 commits. Book input is accepted Arc05 `ee850ea`, not unmodified book main.
 Local-predecessor sequencing follows [the exact bounded amendment](../artifacts/initial-batch-sequencing.md);
@@ -13,6 +13,13 @@ Arc06 coordination outcome beside that history at S04 completion; do not reopen
 or recompute historical Arc16 acceptance. Refresh its actual files at handoff.
 Artifacts: literal command, documentation/build and reader-review receipts in
 this slice's `artifacts/` when produced; authored chapter content stays in book.
+
+CURRENT source dependency HOLD: fresh F01 at dc121515 requires S03 correction02
+under original budget, so no book baseline/build/edit lease. Full174-line source-
+cited readback/new book-route intake completed and accepted as PREPARATION ONLY,
+retained in [readback/hold](artifacts/initial-readback-and-hold.md); reuse unchanged
+reading after corrected source/pin addendum, no guide restart. S040/5. Bookclean
+ee850eab unchanged, all nine/37child/ninearc canonical/platform/fresh/human open.
 
 Current exact predecessor met: S03 independent LOCAL PASSdc121515/tree81254a23
 at planning32d41d16, no unresolved local findings. Book still clean ee850eab/

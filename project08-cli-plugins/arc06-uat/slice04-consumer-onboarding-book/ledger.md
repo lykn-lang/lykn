@@ -2,6 +2,12 @@
 
 [Plan](slice-plan.md). Opened 2026-12-12; nine open, zero done/deferred/no-op.
 
+CURRENT2026-12-13: source F01 HOLD freezes book. Complete174-line initial/source-
+cited readback and new book-route intake accepted as PREPARATION ONLY; no baseline,
+build or edit occurred, source pin must update after S03 correction02 local pass.
+S040/5 retained, bookee850eab clean. [Readback/hold](artifacts/initial-readback-and-hold.md)
+preserves extents/recipe; all canonical rows remain OPEN.
+
 2026-12-13: S03 exact independently local predecessor met at dc121515/tree81254a23,
 durable32d41d16. Initial174-line prompt ready against clean bookee850eab/tree13c84184,
 same Luna/high, new S040/5 pending full readback then exclusive book/index/build.

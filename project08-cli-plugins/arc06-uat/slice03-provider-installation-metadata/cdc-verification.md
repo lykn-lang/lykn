@@ -1,5 +1,13 @@
 # S03 independent LOCAL PASS — 2026-12-13
 
+**CURRENT STATUS: SUPERSEDED by fresh F01 HOLD.** The local pass below remains
+the actual historical32d41d16 checkpoint. Fresh composition found registry
+metadata capability args omit consumer-FS bounded validation; root confirms
+original-contract correction02. No S04 edits while unresolved. See
+[fresh report](../artifacts/initial-batch-composition-review.md) and preserved
+[correction02](cc-prompt-iteration02.md). This is not retroactive initial failure
+or erased proof; current source is held on a new independently identified gap.
+
 Exact source dc121515e1ee748ab0ffbc1b6da7dd982ffd2d18,
 tree81254a23340be1dc9a00edee412b7dbd60c4c57e, clean. Independent raw body
 inspection confirms adjacent required trailers. Pinned release binary SHA256

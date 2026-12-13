@@ -2,6 +2,11 @@
 
 Plan: [CLI plugins](project-plan.md). Opened 2026-12-08.
 
+CURRENT fresh F01 HOLD dc121515, original registry capability consumer-FS
+validation repair preserved as S03 correction02 (1/5→2/5 after readback). Source
+lease CDC, book frozen after complete S04 intake; prior32d localpass retained
+historical.37child/ninearc OPEN/project7done14open/platform/fresh/human unchanged.
+
 S04 initial174-line prompt ready against clean bookee850eab/tree13c84184 and
 exact source localPASSdc121515/pinned65e405. Same Luna/high, S040/5 pending
 readback/book lease; fresh source build review remains separately owned. All
