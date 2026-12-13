@@ -481,11 +481,7 @@ function lowerLegacyCatchBinding(node) {
         }
         if (part?.type !== "list" || part.values.length < 2) return part;
         const next = part.values.slice();
-        if (next[0]?.type === "atom" && ["rest", "spread", "default"].includes(next[0].value)) {
-          next[1] = lowerLegacyCatchBinding(next[1]);
-          return { ...part, values: next };
-        }
-        if (next[0]?.type === "list") {
+        if (next[0]?.type === "atom" && next[0].value === "spread") {
           next[1] = lowerLegacyCatchBinding(next[1]);
           return { ...part, values: next };
         }
@@ -495,9 +491,12 @@ function lowerLegacyCatchBinding(node) {
     };
   }
   if (name === "default" && parts.length >= 2) {
-    return { ...node, values: [head, lowerLegacyCatchBinding(parts[0]), ...parts.slice(1)] };
+    return { ...node, values: [head, lowerBindingPatternChild(parts[0]), ...parts.slice(1)] };
   }
-  if ((name === "rest" || name === "spread") && parts.length > 0) {
+  if (name === "rest" && parts.length > 0) {
+    return { ...node, values: [head, lowerBindingPatternChild(parts[0]), ...parts.slice(1)] };
+  }
+  if (name === "spread" && parts.length > 0) {
     return { ...node, values: [head, lowerLegacyCatchBinding(parts[0]), ...parts.slice(1)] };
   }
   return node;

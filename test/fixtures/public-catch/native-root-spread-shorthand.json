@@ -1,0 +1,156 @@
+[
+  {
+    "type": "list",
+    "values": [
+      {
+        "type": "atom",
+        "value": "="
+      },
+      {
+        "type": "list",
+        "values": [
+          {
+            "type": "atom",
+            "value": "get"
+          },
+          {
+            "type": "atom",
+            "value": "globalThis"
+          },
+          {
+            "type": "string",
+            "value": "someName"
+          }
+        ]
+      },
+      {
+        "type": "number",
+        "value": 100
+      }
+    ]
+  },
+  {
+    "type": "list",
+    "values": [
+      {
+        "type": "atom",
+        "value": "try"
+      },
+      {
+        "type": "list",
+        "values": [
+          {
+            "type": "atom",
+            "value": "throw"
+          },
+          {
+            "type": "list",
+            "values": [
+              {
+                "type": "atom",
+                "value": "array"
+              },
+              {
+                "type": "list",
+                "values": [
+                  {
+                    "type": "atom",
+                    "value": "object"
+                  },
+                  {
+                    "type": "list",
+                    "values": [
+                      {
+                        "type": "string",
+                        "value": "someName"
+                      },
+                      {
+                        "type": "number",
+                        "value": 8
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "type": "list",
+        "values": [
+          {
+            "type": "atom",
+            "value": "catch"
+          },
+          {
+            "type": "list",
+            "values": [
+              {
+                "type": "atom",
+                "value": "array"
+              },
+              {
+                "type": "list",
+                "values": [
+                  {
+                    "type": "atom",
+                    "value": "spread"
+                  },
+                  {
+                    "type": "list",
+                    "values": [
+                      {
+                        "type": "atom",
+                        "value": "array"
+                      },
+                      {
+                        "type": "list",
+                        "values": [
+                          {
+                            "type": "atom",
+                            "value": "object"
+                          },
+                          {
+                            "type": "list",
+                            "values": [
+                              {
+                                "type": "atom",
+                                "value": "someName"
+                              },
+                              {
+                                "type": "atom",
+                                "value": "some-name__lyknName0"
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "list",
+            "values": [
+              {
+                "type": "atom",
+                "value": "console:log"
+              },
+              {
+                "type": "atom",
+                "value": "someName"
+              },
+              {
+                "type": "atom",
+                "value": "some-name__lyknName0"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+]

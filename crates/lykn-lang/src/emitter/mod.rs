@@ -10,6 +10,7 @@ pub mod dts;
 pub mod forms;
 pub mod gensym;
 pub mod json;
+mod runtime_names;
 mod source_names;
 pub mod type_checks;
 
@@ -50,9 +51,22 @@ pub fn emit(
         result.extend(emit_form_raw_checked(form, &mut ctx, registry)?);
     }
     finalize_completion_value_markers(&mut result, &mut ctx);
-    if let Some(diagnostic) = crate::protected_host::validate_program(
+    let name_plan = runtime_names::NamePlan::build(&result).map_err(|message| {
+        crate::error::LyknError::Codegen(crate::diagnostics::Diagnostic {
+            severity: crate::diagnostics::Severity::Error,
+            message: format!("native binding plan: {message}"),
+            span: crate::reader::source_loc::Span::default(),
+            suggestion: None,
+        })
+    })?;
+    if let Some(diagnostic) = name_plan.diagnostic() {
+        return Err(crate::error::LyknError::Codegen(diagnostic.clone()));
+    }
+    name_plan.rewrite(&mut result);
+    if let Some(diagnostic) = crate::protected_host::validate_program_with_root_mode(
         &result,
         crate::protected_host::InputDialect::Kernel,
+        crate::protected_host::RootNameMode::PhysicalKernel,
     )
     .into_iter()
     .next()

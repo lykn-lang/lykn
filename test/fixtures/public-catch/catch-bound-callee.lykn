@@ -1,0 +1,4 @@
+(try
+  (throw (array (object (:f (fn (:number x) (+ x 1))))))
+  (catch (array (spread (array (object (:f array)))))
+    (console:log (array 7))))

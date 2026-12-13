@@ -48,6 +48,9 @@ pub struct AtomData {
     /// Compiler-owned reference to one finite host value. Ordinary source
     /// constructors never set this metadata.
     host_reference: Option<HostReference>,
+    /// Distinguishes semantic undefined values synthesized by the emitter from
+    /// an explicit Source identifier with the same spelling.
+    compiler_undefined: bool,
 }
 
 /// A compiler-owned host value used by generated guards and errors.
@@ -240,6 +243,19 @@ impl SExpr {
             completion_value: None,
             host_invocation: false,
             host_reference: None,
+            compiler_undefined: false,
+        })
+    }
+
+    pub(crate) fn compiler_undefined(span: Span) -> Self {
+        SExpr::Atom(AtomData {
+            value: "undefined".to_owned(),
+            span,
+            binding: NameRes::Unresolved,
+            completion_value: None,
+            host_invocation: false,
+            host_reference: None,
+            compiler_undefined: true,
         })
     }
 
@@ -252,6 +268,7 @@ impl SExpr {
             completion_value: Some(id),
             host_invocation: false,
             host_reference: None,
+            compiler_undefined: false,
         })
     }
 
@@ -264,7 +281,12 @@ impl SExpr {
             completion_value: None,
             host_invocation: false,
             host_reference: Some(reference),
+            compiler_undefined: false,
         })
+    }
+
+    pub(crate) fn is_compiler_undefined(&self) -> bool {
+        matches!(self, SExpr::Atom(atom) if atom.compiler_undefined)
     }
 
     pub(crate) fn host_reference(&self) -> Option<HostReference> {
@@ -338,6 +360,16 @@ impl SExpr {
             a.binding = res;
         }
         self
+    }
+
+    pub(crate) fn rename_atom(&mut self, value: &str) -> bool {
+        if let SExpr::Atom(atom) = self {
+            atom.value.clear();
+            atom.value.push_str(value);
+            true
+        } else {
+            false
+        }
     }
 
     pub fn span(&self) -> Span {

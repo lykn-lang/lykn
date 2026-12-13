@@ -101,6 +101,139 @@ function visitPatternDefaults(pattern, visit) {
   }
 }
 
+export function inspectCatchPattern(root, toJsIdentifier, formHead) {
+  const names = new Set();
+  const expressions = [];
+  const addExpression = (node, path, kind = 'value') => {
+    expressions.push({ node, path, kind });
+  };
+  const addAtom = (node) => {
+    if (node?.type === 'atom' && node.value === '_') {
+      names.add('_');
+      return;
+    }
+    for (const binding of bindingNamesInPattern(node, 'param')) {
+      names.add(toJsIdentifier(binding.name));
+    }
+  };
+  const pattern = (node, path = []) => {
+    if (node?.type === 'atom') {
+      addAtom(node);
+      return;
+    }
+    if (node?.type !== 'list' || node.values.length === 0) return;
+    const [head, ...parts] = node.values;
+    if (head?.type !== 'atom') {
+      addExpression(node, path, 'fallback');
+      return;
+    }
+    // These roles mirror compilePattern/compileObjectPattern: marker atoms
+    // and keys are data, while only default RHSs are executable.
+    if (head.value === 'array') {
+      for (let index = 0; index < parts.length; index++) {
+        const part = parts[index];
+        if (part?.type === 'atom' && part.value === '_') continue;
+        pattern(part, [...path, index + 1]);
+      }
+    } else if (head.value === 'object') {
+      for (let index = 0; index < parts.length; index++) {
+        const member = parts[index];
+        if (member?.type === 'atom') {
+          pattern(member, [...path, index + 1]);
+          continue;
+        }
+        if (member?.type !== 'list' || member.values.length === 0) continue;
+        const [marker, ...fields] = member.values;
+        if (marker?.type !== 'atom') continue;
+        if (marker.value === 'rest' || marker.value === 'spread') {
+          if (fields.length === 1 && index === parts.length - 1) pattern(fields[0], [...path, index + 1, 1]);
+        } else if (marker.value === 'default') {
+          if (fields.length === 2) {
+            pattern(fields[0], [...path, index + 1, 1]);
+            addExpression(fields[1], [...path, index + 1, 2]);
+          }
+        } else if (marker.value === 'alias') {
+          if (fields.length === 2 || fields.length === 3) {
+            pattern(fields[1], [...path, index + 1, 2]);
+            if (fields.length === 3) addExpression(fields[2], [...path, index + 1, 3]);
+          }
+        }
+      }
+    } else if (head.value === 'rest' || head.value === 'spread') {
+      if (parts.length === 1) pattern(parts[0], [...path, 1]);
+    } else if (head.value === 'default') {
+      if (parts.length === 2) {
+        pattern(parts[0], [...path, 1]);
+        addExpression(parts[1], [...path, 2]);
+      }
+    } else if (formHead(head) === '=') {
+      if (parts.length === 2) {
+        pattern(parts[0], [...path, 1]);
+        addExpression(parts[1], [...path, 2]);
+      }
+    } else {
+      // compilePattern falls back to the ordinary expression writer for an
+      // unrecognized raw pattern form. Preserve that expression's effects.
+      addExpression(node, path, 'fallback');
+    }
+  };
+  const legacy = (node, path = []) => {
+    if (node?.type === 'atom') {
+      addAtom(node);
+      return;
+    }
+    if (node?.type !== 'list' || node.values.length === 0) return;
+    const [headNode, ...parts] = node.values;
+    const head = formHead(headNode);
+    if (head === 'array' || head === 'spread') {
+      if (head === 'spread' && parts.length !== 1) return;
+      for (let index = 0; index < parts.length; index++) legacy(parts[index], [...path, index + 1]);
+    } else if (head === 'object') {
+      for (let index = 0; index < parts.length; index++) {
+        const member = parts[index];
+        const memberPath = [...path, index + 1];
+        if (member?.type === 'atom') {
+          legacy(member, memberPath);
+          continue;
+        }
+        if (member?.type !== 'list' || member.values.length === 0) continue;
+        const [key, value] = member.values;
+        // The object writer recognizes spread and computed keys structurally.
+        if (key?.type === 'atom' && key.value === 'spread') {
+          if (member.values.length === 2) legacy(value, [...memberPath, 1]);
+        } else if (key?.type === 'list' && key.values.length === 2 &&
+            key.values[0]?.type === 'atom' && key.values[0].value === 'computed') {
+          if (member.values.length === 2) {
+            addExpression(key.values[1], [...memberPath, 0, 1]);
+            legacy(value, [...memberPath, 1]);
+          }
+        } else if (member.values.length === 2) {
+          if (key?.type !== 'atom') addExpression(key, [...memberPath, 0]);
+          legacy(value, [...memberPath, 1]);
+        }
+      }
+    } else if (head === 'rest') {
+      if (parts.length === 1) pattern(parts[0], [...path, 1]);
+    } else if (head === 'default') {
+      if (parts.length === 2) {
+        pattern(parts[0], [...path, 1]);
+        addExpression(parts[1], [...path, 2]);
+      }
+    } else if (head === '=') {
+      if (parts.length === 2) {
+        pattern(parts[0], [...path, 1]);
+        addExpression(parts[1], [...path, 2]);
+      }
+    } else {
+      // Non-writer forms do not inherit catch binding role. Their children are
+      // ordinary expression positions and must still be checked for writes.
+      addExpression(node, path, 'fallback');
+    }
+  };
+  legacy(root);
+  return { names, expressions };
+}
+
 function isVarDeclaration(node, formHead) {
   const head = node?.type === 'list' ? formHead(node.values[0]) : null;
   return head === 'var' || head === 'kernel:var';
@@ -412,8 +545,9 @@ export function validateProtectedHost(exprs, { toJsIdentifier, formHead }) {
       }
       visitBody(args.slice(0, bodyEnd), scopes, dialect);
       if (handler) {
-        const catchNames = patternNames(handler[0]?.type === 'list' ? [handler[0]] : [handler[0]], toJsIdentifier);
-        const catchScopes = [...scopes.slice(0, -1), new Set([...locals, ...catchNames])];
+        const catchPattern = inspectCatchPattern(handler[0], toJsIdentifier, formHead);
+        const catchScopes = [...scopes.slice(0, -1), new Set([...locals, ...catchPattern.names])];
+        for (const { node } of catchPattern.expressions) visit(node, catchScopes, dialect);
         visitBody(handler.slice(1), catchScopes, dialect);
       }
       if (finalizer) visitBody(finalizer, scopes, dialect);

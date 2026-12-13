@@ -1,0 +1,168 @@
+[
+  {
+    "type": "list",
+    "values": [
+      {
+        "type": "atom",
+        "value": "="
+      },
+      {
+        "type": "list",
+        "values": [
+          {
+            "type": "atom",
+            "value": "get"
+          },
+          {
+            "type": "atom",
+            "value": "globalThis"
+          },
+          {
+            "type": "string",
+            "value": "someName"
+          }
+        ]
+      },
+      {
+        "type": "number",
+        "value": 100
+      }
+    ]
+  },
+  {
+    "type": "list",
+    "values": [
+      {
+        "type": "atom",
+        "value": "const"
+      },
+      {
+        "type": "atom",
+        "value": "some-name__lyknName0"
+      },
+      {
+        "type": "number",
+        "value": 41
+      }
+    ]
+  },
+  {
+    "type": "list",
+    "values": [
+      {
+        "type": "atom",
+        "value": "try"
+      },
+      {
+        "type": "list",
+        "values": [
+          {
+            "type": "atom",
+            "value": "throw"
+          },
+          {
+            "type": "list",
+            "values": [
+              {
+                "type": "atom",
+                "value": "array"
+              },
+              {
+                "type": "list",
+                "values": [
+                  {
+                    "type": "atom",
+                    "value": "object"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "type": "list",
+        "values": [
+          {
+            "type": "atom",
+            "value": "catch"
+          },
+          {
+            "type": "list",
+            "values": [
+              {
+                "type": "atom",
+                "value": "array"
+              },
+              {
+                "type": "list",
+                "values": [
+                  {
+                    "type": "atom",
+                    "value": "rest"
+                  },
+                  {
+                    "type": "list",
+                    "values": [
+                      {
+                        "type": "atom",
+                        "value": "array"
+                      },
+                      {
+                        "type": "list",
+                        "values": [
+                          {
+                            "type": "atom",
+                            "value": "object"
+                          },
+                          {
+                            "type": "list",
+                            "values": [
+                              {
+                                "type": "atom",
+                                "value": "alias"
+                              },
+                              {
+                                "type": "string",
+                                "value": "value"
+                              },
+                              {
+                                "type": "atom",
+                                "value": "item"
+                              },
+                              {
+                                "type": "atom",
+                                "value": "some-name__lyknName0"
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "list",
+            "values": [
+              {
+                "type": "atom",
+                "value": "console:log"
+              },
+              {
+                "type": "atom",
+                "value": "someName"
+              },
+              {
+                "type": "atom",
+                "value": "item"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+]

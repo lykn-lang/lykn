@@ -44,6 +44,105 @@ const STATEMENT_FORMS: &[&str] = &[
     "debugger",
 ];
 
+/// Direct consumed-head census for `emit_list` below. Keep this beside the
+/// match so complete-unit role planning can mechanically cover this writer.
+pub(crate) const RAW_WRITER_STRUCTURAL_HEADS: &[&str] = &[
+    "const",
+    "let",
+    "var",
+    "=>",
+    "lambda",
+    "function",
+    "function*",
+    "async",
+    "await",
+    "yield",
+    "yield*",
+    "return",
+    "if",
+    "block",
+    "while",
+    "do-while",
+    "for",
+    "for-of",
+    "for-in",
+    "for-await-of",
+    "switch",
+    "break",
+    "continue",
+    "label",
+    "throw",
+    "try",
+    "?",
+    "=",
+    "new",
+    "get",
+    ".",
+    "seq",
+    "++",
+    "--",
+    "!",
+    "~",
+    "typeof",
+    "void",
+    "delete",
+    "+=",
+    "-=",
+    "*=",
+    "/=",
+    "%=",
+    "**=",
+    "<<=",
+    ">>=",
+    ">>>=",
+    "&=",
+    "|=",
+    "^=",
+    "&&=",
+    "||=",
+    "??=",
+    "+",
+    "-",
+    "*",
+    "/",
+    "%",
+    "**",
+    "===",
+    "!==",
+    "==",
+    "!=",
+    "<",
+    ">",
+    "<=",
+    ">=",
+    "&&",
+    "||",
+    "??",
+    "&",
+    "|",
+    "^",
+    "<<",
+    ">>",
+    ">>>",
+    "in",
+    "instanceof",
+    "object",
+    "array",
+    "spread",
+    "template",
+    "tag",
+    "regex",
+    "default",
+    "rest",
+    "alias",
+    "class",
+    "class-expr",
+    "import",
+    "export",
+    "dynamic-import",
+    "debugger",
+];
+
 fn is_statement_form(name: &str) -> bool {
     STATEMENT_FORMS.contains(&name)
 }
@@ -1013,6 +1112,9 @@ fn emit_try(w: &mut JsWriter, args: &[SExpr]) -> Result<(), LyknError> {
         w.write(" catch");
         if let Some(binding) = catch_args.first() {
             w.write(" (");
+            // The historical public catch binder is emitted as an expression:
+            // this keeps `_` an identifier and preserves expression-pair
+            // object keys used by existing raw kernel consumers.
             emit_expr(w, binding, 0)?;
             w.write(")");
         }
@@ -1068,9 +1170,20 @@ fn emit_ternary(w: &mut JsWriter, args: &[SExpr], parent_prec: u8) -> Result<(),
 fn emit_assignment(w: &mut JsWriter, args: &[SExpr]) -> Result<(), LyknError> {
     // (= left right)
     if args.len() >= 2 {
+        let object_pattern = args[0]
+            .as_list()
+            .and_then(|values| values.first())
+            .and_then(SExpr::as_atom)
+            == Some("object");
+        if object_pattern {
+            w.write("(");
+        }
         emit_pattern(w, &args[0])?;
         w.write(" = ");
         emit_expr(w, &args[1], 0)?;
+        if object_pattern {
+            w.write(")");
+        }
     }
     Ok(())
 }
@@ -2178,6 +2291,37 @@ mod tests {
             stmt_to_string(&expr),
             "try {\n  f();\n} catch (e) {\n  g(e);\n} finally {\n  cleanup();\n}\n"
         );
+    }
+
+    #[test]
+    fn raw_catch_array_underscore_keeps_legacy_expression_binding() {
+        let source = "(try (throw (array 7)) (catch (array _) (console:log _))) (try (throw (object (:value 8))) (catch (object (:value item)) (console:log item)))";
+        let forms = crate::reader::read(source).expect("raw public-writer fixture parses");
+        let js = crate::codegen::emit_module_js(&forms).expect("raw public writer emits JS");
+        assert!(js.contains("catch ([_])"), "{js}");
+        let temp = tempfile::tempdir().expect("temporary JS project");
+        let path = temp.path().join("catch.mjs");
+        std::fs::write(&path, js).expect("write raw public-writer output");
+        let output = std::process::Command::new("deno")
+            .args([
+                "run",
+                "--no-config",
+                "--no-remote",
+                "--cached-only",
+                "--no-npm",
+                "--deny-net",
+                "--no-prompt",
+            ])
+            .arg(path)
+            .output()
+            .expect("start Deno for raw writer fixture");
+        assert!(
+            output.status.success(),
+            "{}",
+            String::from_utf8_lossy(&output.stderr)
+        );
+        assert_eq!(output.stdout, b"7\n8\n");
+        assert!(output.stderr.is_empty());
     }
 
     // ── Expressions ────────────────────────────────────────────────

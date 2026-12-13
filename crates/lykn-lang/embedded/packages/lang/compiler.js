@@ -7,7 +7,7 @@ import { parseIcu, collectSlotNames, IcuParseError } from './icu-parser.js';
 import { moduleBindsRoot, validateProtectedHost } from './protected-host.js';
 import { requestedHostCall, finalizeHostInvocations } from './host-invocation.js';
 import { clearHostReference, formHead, hostReferenceOf } from './compiler-private-atoms.js';
-import { toJsIdentifier } from './identifier.js';
+import { emittedIdentifierKeys, physicalIdentifierKeys, toJsIdentifier, toJsIdentifierParts } from './identifier.js';
 
 export { toJsIdentifier } from './identifier.js';
 export { formHead } from './compiler-private-atoms.js';
@@ -24,6 +24,7 @@ const HOST_REFERENCE_DEFINITIONS = [
   ['Error', 'Error', null, 'error'],
 ];
 const INLINE_HOST_REFERENCE_MODULE = 'data:text/javascript,export%20const%20symbol%3DSymbol%3Bexport%20const%20symbolFor%3DSymbol.for%3Bexport%20const%20objectFreeze%3DObject.freeze%3Bexport%20const%20objectDefineProperties%3DObject.defineProperties%3Bexport%20const%20numberIsNaN%3DNumber.isNaN%3Bexport%20const%20arrayIsArray%3DArray.isArray%3Bexport%20const%20promise%3DPromise%3Bexport%20const%20typeError%3DTypeError%3Bexport%20const%20error%3DError%3B';
+const CATCH_BINDING = 'catch-binding';
 
 /** Lower private host references into hygienic ordinary kernel bindings. */
 export function lowerHostReferences(forms) {
@@ -38,7 +39,7 @@ export function lowerHostReferences(forms) {
         requests.add(reference);
         referenceOccurrences.push(node);
       }
-      for (const segment of node.value.split(':')) reserved.add(toJsIdentifier(segment));
+      for (const name of physicalIdentifierKeys(node.value)) reserved.add(name);
     }
     if (node.type === 'list') for (const child of node.values) visit(child);
     if (node.type === 'cons') { visit(node.car); visit(node.cdr); }
@@ -55,8 +56,13 @@ export function lowerHostReferences(forms) {
     const base = `lyknIntrinsic${reference}`;
     let suffix = 0;
     let alias = `${base}${suffix}`;
-    while (reserved.has(alias)) alias = `${base}${++suffix}`;
-    reserved.add(alias);
+    while ([...physicalIdentifierKeys(alias)].some((name) => reserved.has(name))) {
+      if (!Number.isSafeInteger(suffix + 1)) {
+        throw new Error('compiler: generated host-reference allocation exhausted');
+      }
+      alias = `${base}${++suffix}`;
+    }
+    for (const name of physicalIdentifierKeys(alias)) reserved.add(name);
     aliases.set(reference, alias);
     if (moduleBindsRoot(forms, root, formHeadOptions)) {
       inlineImports.push({ type: 'list', values: [
@@ -198,7 +204,7 @@ function reserveIcuIdentifiers(node, occupied, visited = new WeakSet()) {
   visited.add(node);
 
   if (node.type === 'Identifier') {
-    occupied.add(node.name);
+    for (const name of emittedIdentifierKeys(node.name)) occupied.add(name);
     return;
   }
   if (node.type === 'Literal') return;
@@ -223,8 +229,9 @@ function createIcuNameAllocator(expressions) {
   let nextSelectorIndex = 0;
 
   function allocate(preferred) {
-    if (!occupied.has(preferred)) {
-      occupied.add(preferred);
+    const keys = physicalIdentifierKeys(preferred);
+    if (![...keys].some((name) => occupied.has(name))) {
+      for (const name of keys) occupied.add(name);
       return { type: 'Identifier', name: preferred };
     }
 
@@ -235,8 +242,9 @@ function createIcuNameAllocator(expressions) {
       const suffix = nextSuffix;
       nextSuffix += 1;
       const candidate = `${preferred}__lyknGenerated${suffix}`;
-      if (!occupied.has(candidate)) {
-        occupied.add(candidate);
+      const candidateKeys = physicalIdentifierKeys(candidate);
+      if (![...candidateKeys].some((name) => occupied.has(name))) {
+        for (const name of candidateKeys) occupied.add(name);
         return { type: 'Identifier', name: candidate };
       }
     }
@@ -814,10 +822,12 @@ const macros = {
   },
 
   // Array literal: (array 1 2 3)
-  'array'(args) {
+  'array'(args, _position, role) {
     return {
       type: 'ArrayExpression',
-      elements: args.map(compileExpr),
+      elements: args.map((arg) => role === CATCH_BINDING
+        ? compileExprWithRole(arg, 'expression', CATCH_BINDING)
+        : compileExpr(arg)),
     };
   },
 
@@ -1111,7 +1121,9 @@ const macros = {
         const catchParam = catchArg.values[1];
         handler = {
           type: 'CatchClause',
-          param: compileExpr(catchParam),
+          param: catchParam
+            ? compileExprWithRole(catchParam, 'expression', CATCH_BINDING)
+            : compileExpr(catchParam),
           body: {
             type: 'BlockStatement',
             body: catchArg.values.slice(2).map(e => toStatement(compileExpr(e))),
@@ -1434,24 +1446,28 @@ const macros = {
   },
 
   // Spread element: (spread expr)
-  'spread'(args) {
+  'spread'(args, _position, role) {
     if (args.length !== 1) {
       throw new Error('spread takes exactly one argument');
     }
     return {
       type: 'SpreadElement',
-      argument: compileExpr(args[0], 'expression'),
+      argument: role === CATCH_BINDING
+        ? compileExprWithRole(args[0], 'expression', CATCH_BINDING)
+        : compileExpr(args[0], 'expression'),
     };
   },
 
   // Default parameter value: (default name value)
-  'default'(args) {
+  'default'(args, _position, role) {
     if (args.length !== 2) {
       throw new Error('default requires exactly 2 arguments: (default name value)');
     }
     return {
       type: 'AssignmentPattern',
-      left: compileExpr(args[0], 'expression'),
+      left: role === CATCH_BINDING
+        ? compilePattern(args[0], CATCH_BINDING)
+        : compileExpr(args[0], 'expression'),
       right: compileExpr(args[1], 'expression'),
     };
   },
@@ -1505,18 +1521,21 @@ const macros = {
   },
 
   // Rest element: (rest x) — for function params
-  'rest'(args) {
+  'rest'(args, _position, role) {
     if (args.length !== 1) {
       throw new Error('rest takes exactly one argument');
     }
     return {
       type: 'RestElement',
-      argument: compileExpr(args[0], 'expression'),
+      argument: role === CATCH_BINDING
+        ? compilePattern(args[0], CATCH_BINDING)
+        : compileExpr(args[0], 'expression'),
     };
   },
 
   // Object literal: (object (name "Duncan") (age 42)) — grouped pairs
-  'object'(args) {
+  'object'(args, _position, role) {
+    const catchBinding = role === CATCH_BINDING;
     const properties = [];
 
     for (const child of args) {
@@ -1545,7 +1564,9 @@ const macros = {
           }
           properties.push({
             type: 'SpreadElement',
-            argument: compileExpr(child.values[1], 'expression'),
+            argument: catchBinding
+              ? compileExprWithRole(child.values[1], 'expression', CATCH_BINDING)
+              : compileExpr(child.values[1], 'expression'),
           });
           continue;
         }
@@ -1563,7 +1584,9 @@ const macros = {
             properties.push({
               type: 'Property',
               key: compileExpr(innerList.values[1], 'expression'),
-              value: compileExpr(child.values[1], 'expression'),
+              value: catchBinding
+                ? compileExprWithRole(child.values[1], 'expression', CATCH_BINDING)
+                : compileExpr(child.values[1], 'expression'),
               kind: 'init',
               computed: true,
               shorthand: false,
@@ -1591,7 +1614,9 @@ const macros = {
           key: keyNode.type === 'atom'
             ? { type: 'Identifier', name: toJsIdentifier(keyNode.value) }
             : compileExpr(keyNode, 'expression'),
-          value: compileExpr(child.values[1], 'expression'),
+          value: catchBinding
+            ? compileExprWithRole(child.values[1], 'expression', CATCH_BINDING)
+            : compileExpr(child.values[1], 'expression'),
           kind: 'init',
           computed: false,
           shorthand: false,
@@ -1798,6 +1823,10 @@ function toStatement(node) {
 
 // Compile a single s-expression node to an ESTree node
 export function compileExpr(node, position = 'statement') {
+  return compileExprWithRole(node, position, null);
+}
+
+function compileExprWithRole(node, position, role) {
   if (!node) return { type: 'Literal', value: null };
   if (node.type === 'atom' && hostReferenceOf(node) !== undefined) {
     throw new Error('unfinished compiler-owned host reference in fragment compilation');
@@ -1854,13 +1883,12 @@ export function compileExpr(node, position = 'statement') {
         } else if (first === 'super') {
           result = { type: 'Super' };
         } else {
-          result = { type: 'Identifier', name: toJsIdentifier(first) };
+          result = { type: 'Identifier', name: toJsIdentifierParts(first)[0].name };
         }
 
         for (let i = 1; i < segments.length; i++) {
           const seg = segments[i];
-          const isPrivate = seg.startsWith('-');
-          const propName = toJsIdentifier(seg);
+          const { name: propName, private: isPrivate } = toJsIdentifierParts(`root:${seg}`)[1];
           result = {
             type: 'MemberExpression',
             object: result,
@@ -1875,7 +1903,7 @@ export function compileExpr(node, position = 'statement') {
       }
 
       // 4. Regular identifier with camelCase
-      return { type: 'Identifier', name: toJsIdentifier(val) };
+      return { type: 'Identifier', name: toJsIdentifierParts(val)[0].name };
     }
     case 'list': {
       if (node.values.length === 0) {
@@ -1889,7 +1917,7 @@ export function compileExpr(node, position = 'statement') {
       // head (`ref`) returns null here and falls through to the plain call.
       const headName = formHead(head);
       if (headName !== null && macros[headName]) {
-        return macros[headName](rest, position);
+        return macros[headName](rest, position, role);
       }
 
       // Otherwise it's a function call
@@ -1914,13 +1942,17 @@ function compileParam(node) {
   return compilePattern(node);
 }
 
-function compilePattern(node) {
+function compilePattern(node, role = null) {
   if (!node) return null;
 
   switch (node.type) {
     case 'atom': {
       const val = node.value;
-      if (val === '_') return null;
+      if (val === '_') {
+        return role === CATCH_BINDING
+          ? { type: 'Identifier', name: '_' }
+          : null;
+      }
       if (val === 'true' || val === 'false' || val === 'null' || val === 'undefined') {
         return compileExpr(node);
       }
@@ -1941,10 +1973,10 @@ function compilePattern(node) {
 
       switch (head.value) {
         case 'object':
-          return compileObjectPattern(rest);
+          return compileObjectPattern(rest, role);
 
         case 'array':
-          return compileArrayPattern(rest);
+          return compileArrayPattern(rest, role);
 
         case 'default':
           if (rest.length !== 2) {
@@ -1952,7 +1984,7 @@ function compilePattern(node) {
           }
           return {
             type: 'AssignmentPattern',
-            left: compilePattern(rest[0]),
+            left: compilePattern(rest[0], role),
             right: compileExpr(rest[1], 'expression'),
           };
 
@@ -1962,7 +1994,7 @@ function compilePattern(node) {
           }
           return {
             type: 'RestElement',
-            argument: compilePattern(rest[0]),
+            argument: compilePattern(rest[0], role),
           };
 
         case 'spread':
@@ -1971,7 +2003,7 @@ function compilePattern(node) {
           }
           return {
             type: 'RestElement',
-            argument: compilePattern(rest[0]),
+            argument: compilePattern(rest[0], role),
           };
 
         case 'alias':
@@ -1988,7 +2020,7 @@ function compilePattern(node) {
 }
 
 // Compile children of (object ...) in pattern position → ObjectPattern
-function compileObjectPattern(children) {
+function compileObjectPattern(children, role = null) {
   const properties = [];
 
   for (let i = 0; i < children.length; i++) {
@@ -2024,7 +2056,7 @@ function compileObjectPattern(children) {
         }
         properties.push({
           type: 'RestElement',
-          argument: compilePattern(child.values[1]),
+          argument: compilePattern(child.values[1], role),
         });
         continue;
       }
@@ -2060,7 +2092,7 @@ function compileObjectPattern(children) {
         }
 
         const key = compilePatternKey(child.values[1]);
-        let valueNode = compilePattern(child.values[2]);
+        let valueNode = compilePattern(child.values[2], role);
 
         if (child.values.length === 4) {
           valueNode = {
@@ -2105,7 +2137,7 @@ function compilePatternKey(node) {
 }
 
 // Compile children of (array ...) in pattern position → ArrayPattern
-function compileArrayPattern(children) {
+function compileArrayPattern(children, role = null) {
   const elements = [];
 
   for (let i = 0; i < children.length; i++) {
@@ -2136,7 +2168,7 @@ function compileArrayPattern(children) {
         }
         elements.push({
           type: 'RestElement',
-          argument: compilePattern(child.values[1]),
+          argument: compilePattern(child.values[1], role),
         });
         continue;
       }
@@ -2149,14 +2181,14 @@ function compileArrayPattern(children) {
         }
         elements.push({
           type: 'AssignmentPattern',
-          left: compilePattern(child.values[1]),
+          left: compilePattern(child.values[1], role),
           right: compileExpr(child.values[2], 'expression'),
         });
         continue;
       }
 
       // Nested pattern or other form
-      elements.push(compilePattern(child));
+      elements.push(compilePattern(child, role));
 
     } else {
       elements.push(compileExpr(child));

@@ -9,7 +9,6 @@ use std::collections::HashSet;
 use crate::ast::sexpr::SExpr;
 use crate::ast::surface::{Pattern, SurfaceForm};
 use crate::binding::{BindingKind, bindings_introduced};
-use crate::codegen::names::to_js_identifier;
 use crate::diagnostics::{Diagnostic, Severity};
 use crate::reader::source_loc::Span;
 
@@ -17,6 +16,11 @@ use crate::reader::source_loc::Span;
 pub(crate) enum InputDialect {
     Surface,
     Kernel,
+}
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum RootNameMode {
+    ExactSource,
+    PhysicalKernel,
 }
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) enum IntrinsicId {
@@ -47,6 +51,14 @@ struct WriteSite {
 /// `globalThis` disables alias-based proofs throughout the unit, as the
 /// language does not attempt flow-sensitive alias analysis.
 pub(crate) fn validate_program(forms: &[SExpr], dialect: InputDialect) -> Vec<Diagnostic> {
+    validate_program_with_root_mode(forms, dialect, RootNameMode::PhysicalKernel)
+}
+
+pub(crate) fn validate_program_with_root_mode(
+    forms: &[SExpr],
+    dialect: InputDialect,
+    root_mode: RootNameMode,
+) -> Vec<Diagnostic> {
     let names = match dialect {
         InputDialect::Surface => scope_names(forms, true),
         InputDialect::Kernel => kernel_module_names(forms),
@@ -55,6 +67,7 @@ pub(crate) fn validate_program(forms: &[SExpr], dialect: InputDialect) -> Vec<Di
         scopes: vec![names],
         sites: Vec::new(),
         invalidates_aliases: false,
+        root_mode,
     };
     for form in forms {
         walker.visit(form, dialect);
@@ -149,7 +162,7 @@ fn scope_names(forms: &[SExpr], module: bool) -> HashSet<String> {
         } else {
             for binding in bindings_introduced(form) {
                 if matches!(binding.kind, BindingKind::Bind | BindingKind::ImportLocal) {
-                    names.insert(to_js_identifier(&binding.name));
+                    names.insert(binding.name);
                 }
             }
         }
@@ -161,7 +174,7 @@ fn scope_names(forms: &[SExpr], module: bool) -> HashSet<String> {
 }
 
 pub(crate) fn module_binds_reflect(forms: &[SExpr]) -> bool {
-    kernel_module_names(forms).contains("Reflect")
+    module_physical_names(forms).contains("Reflect")
 }
 
 fn kernel_module_names(forms: &[SExpr]) -> HashSet<String> {
@@ -174,7 +187,14 @@ fn kernel_module_names(forms: &[SExpr]) -> HashSet<String> {
 }
 
 pub(crate) fn module_binds_root(forms: &[SExpr], root: &str) -> bool {
-    kernel_module_names(forms).contains(root)
+    module_physical_names(forms).contains(root)
+}
+
+fn module_physical_names(forms: &[SExpr]) -> HashSet<String> {
+    kernel_module_names(forms)
+        .iter()
+        .map(|name| crate::codegen::names::emitted_identifier_key(name))
+        .collect()
 }
 
 fn add_kernel_module_declaration(form: &SExpr, names: &mut HashSet<String>) {
@@ -225,7 +245,7 @@ fn add_kernel_module_declaration(form: &SExpr, names: &mut HashSet<String>) {
         "class" | "import" => {
             for binding in bindings_introduced(form) {
                 if matches!(binding.kind, BindingKind::Bind | BindingKind::ImportLocal) {
-                    names.insert(to_js_identifier(&binding.name));
+                    names.insert(binding.name);
                 }
             }
         }
@@ -250,8 +270,9 @@ fn collect_var_hoists_mode(forms: &[SExpr], names: &mut HashSet<String>, raw_ker
         if matches!(head, "quote" | "quasiquote" | "syntax-quote") {
             continue;
         }
+        let structural_head = head.strip_prefix("kernel:").unwrap_or(head);
         if matches!(
-            head,
+            structural_head,
             "fn" | "lambda"
                 | "genfn"
                 | "func"
@@ -264,7 +285,7 @@ fn collect_var_hoists_mode(forms: &[SExpr], names: &mut HashSet<String>, raw_ker
         ) {
             continue;
         }
-        if head == "object" {
+        if structural_head == "object" {
             for child in args {
                 for expr in object_executable_children(child) {
                     collect_var_hoists_mode(std::slice::from_ref(expr), names, raw_kernel);
@@ -308,7 +329,7 @@ fn param_scope_names(params: &[crate::ast::surface::ParamShape]) -> HashSet<Stri
     params
         .iter()
         .flat_map(|param| param.typed_params())
-        .map(|param| to_js_identifier(&param.name))
+        .map(|param| param.name.clone())
         .collect()
 }
 
@@ -352,7 +373,7 @@ fn kernel_pattern_names(pattern: &SExpr, names: &mut HashSet<String>) {
                 "true" | "false" | "null" | "undefined" | "this" | "super"
             )
         {
-            names.insert(to_js_identifier(atom));
+            names.insert(atom.to_owned());
         }
     }
 
@@ -407,6 +428,7 @@ struct Walker {
     scopes: Vec<HashSet<String>>,
     sites: Vec<WriteSite>,
     invalidates_aliases: bool,
+    root_mode: RootNameMode,
 }
 
 impl Walker {
@@ -419,7 +441,7 @@ impl Walker {
     ) {
         let mut param_names = param_scope_names(params);
         if let Some(name) = name {
-            param_names.insert(to_js_identifier(name));
+            param_names.insert(name.to_owned());
         }
         self.scopes.push(param_names.clone());
         visit_param_defaults(self, params, dialect);
@@ -434,17 +456,30 @@ impl Walker {
     }
 
     fn is_local(&self, name: &str) -> bool {
-        let name = to_js_identifier(name);
-        self.scopes.iter().rev().any(|scope| scope.contains(&name))
+        match self.root_mode {
+            RootNameMode::ExactSource => self.scopes.iter().rev().any(|scope| scope.contains(name)),
+            RootNameMode::PhysicalKernel => {
+                let physical = crate::codegen::names::emitted_identifier_key(name);
+                self.scopes.iter().rev().any(|scope| {
+                    scope.iter().any(|candidate| {
+                        crate::codegen::names::emitted_identifier_key(candidate) == physical
+                    })
+                })
+            }
+        }
     }
 
     fn path(&self, expr: &SExpr) -> RootProof {
         if let Some((atom, _)) = expr.atom_parts() {
-            let parts: Vec<String> = atom.split(':').map(to_js_identifier).collect();
+            let raw_root = atom.split(':').next().unwrap_or(atom);
+            let parts: Vec<String> = atom
+                .split(':')
+                .map(crate::codegen::names::emitted_identifier_key)
+                .collect();
             if parts.is_empty() {
                 return RootProof::Unknown;
             }
-            if self.is_local(&parts[0]) {
+            if self.is_local(raw_root) {
                 return RootProof::Local;
             }
             return if matches!(
@@ -467,7 +502,13 @@ impl Walker {
         let Some(values) = expr.as_list() else {
             return RootProof::Unknown;
         };
-        if values.first().and_then(SExpr::as_form_head) == Some("get") && values.len() == 3 {
+        if values
+            .first()
+            .and_then(SExpr::as_form_head)
+            .map(|head| head.strip_prefix("kernel:").unwrap_or(head))
+            == Some("get")
+            && values.len() == 3
+        {
             let RootProof::GlobalKnown(mut path) = self.path(&values[1]) else {
                 return self.path(&values[1]);
             };
@@ -652,12 +693,13 @@ impl Walker {
 
     fn visit(&mut self, expr: &SExpr, dialect: InputDialect) {
         let Some(values) = expr.as_list() else { return };
-        let Some(head) = values.first().and_then(SExpr::as_form_head) else {
+        let Some(raw_head) = values.first().and_then(SExpr::as_form_head) else {
             for child in values {
                 self.visit(child, dialect);
             }
             return;
         };
+        let head = raw_head.strip_prefix("kernel:").unwrap_or(raw_head);
         let args = &values[1..];
         if matches!(head, "quote" | "quasiquote" | "syntax-quote") {
             return;
@@ -691,6 +733,7 @@ impl Walker {
             return;
         }
         if dialect == InputDialect::Surface
+            && raw_head == head
             && matches!(head, "func" | "genfunc" | "fn" | "lambda" | "genfn")
         {
             match crate::classifier::classify_expr(expr) {
@@ -755,7 +798,7 @@ impl Walker {
             let params = args.get(1).and_then(SExpr::as_list).unwrap_or(&[]);
             let mut param_names = kernel_param_names(params);
             if let Some(name) = args.first().and_then(SExpr::as_atom) {
-                param_names.insert(to_js_identifier(name));
+                param_names.insert(name.to_owned());
             }
             let body = args.get(2..).unwrap_or_default();
             self.visit_kernel_param_defaults(params, &param_names, dialect);
@@ -784,7 +827,7 @@ impl Walker {
                     .and_then(SExpr::as_atom)
                     .filter(|name| !name.is_empty())
             {
-                param_names.insert(to_js_identifier(name));
+                param_names.insert(name.to_owned());
             }
             let body = args.get(params_index + 1..).unwrap_or_default();
             self.visit_kernel_param_defaults(params, &param_names, dialect);
@@ -813,7 +856,7 @@ impl Walker {
             let mut class_scope = HashSet::new();
             let (base_index, member_index) = if head == "class" {
                 if let Some(name) = args.first().and_then(SExpr::as_atom) {
-                    class_scope.insert(to_js_identifier(name));
+                    class_scope.insert(name.to_owned());
                 }
                 (1, 2)
             } else {
@@ -832,22 +875,25 @@ impl Walker {
             return;
         }
         if matches!(head, "for-of" | "for-in" | "for-await-of") {
+            let names: HashSet<String> =
+                if dialect == InputDialect::Kernel || raw_head.starts_with("kernel:") {
+                    let mut names = HashSet::new();
+                    if let Some(pattern) = args.first() {
+                        kernel_pattern_names(pattern, &mut names);
+                    }
+                    names
+                } else {
+                    bindings_introduced(expr)
+                        .into_iter()
+                        .map(|b| b.name)
+                        .collect()
+                };
+            self.scopes.push(names);
+            // The loop binding is in its TDZ while the iterable expression is
+            // evaluated, so a same-name root there is local as well.
             if let Some(iterable) = args.get(1) {
                 self.visit(iterable, dialect);
             }
-            let names: HashSet<String> = if dialect == InputDialect::Kernel {
-                let mut names = HashSet::new();
-                if let Some(pattern) = args.first() {
-                    kernel_pattern_names(pattern, &mut names);
-                }
-                names
-            } else {
-                bindings_introduced(expr)
-                    .into_iter()
-                    .map(|b| to_js_identifier(&b.name))
-                    .collect()
-            };
-            self.scopes.push(names);
             if let Some(pattern) = args.first() {
                 self.visit(pattern, dialect);
             }
@@ -985,11 +1031,11 @@ impl Walker {
             self.scopes.pop();
             return;
         }
-        let explicit_dialect = head
+        let explicit_dialect = raw_head
             .strip_prefix("kernel:")
             .map(|_| InputDialect::Kernel)
             .unwrap_or(dialect);
-        let op = head.strip_prefix("kernel:").unwrap_or(head);
+        let op = head;
         match op {
             "set!" | "assign" | "++" | "--" | "+=" | "-=" | "*=" | "/=" | "%=" | "**=" | "<<="
             | ">>=" | ">>>=" | "&=" | "|=" | "^=" | "&&=" | "||=" | "??=" => {
@@ -1043,7 +1089,7 @@ impl Walker {
         let args = &values[1..];
         let mut names: HashSet<String> = bindings_introduced(clause)
             .into_iter()
-            .map(|b| to_js_identifier(&b.name))
+            .map(|b| b.name)
             .collect();
         let body = args.get(1..).unwrap_or_default();
         names.extend(scope_names(body, false));
@@ -1099,7 +1145,7 @@ impl Walker {
 fn collect_pattern_names(pattern: &Pattern, names: &mut HashSet<String>) {
     match pattern {
         Pattern::Binding { name, .. } => {
-            names.insert(to_js_identifier(name));
+            names.insert(name.to_owned());
         }
         Pattern::Constructor { bindings, .. } => {
             for binding in bindings {
@@ -1122,6 +1168,100 @@ mod tests {
 
     fn check(source: &str, dialect: InputDialect) -> Vec<Diagnostic> {
         validate_program(&read(source).expect("test source parses"), dialect)
+    }
+
+    #[test]
+    fn source_exact_and_completed_kernel_physical_root_modes_are_independent() {
+        let forms = read("(function local (Reflect!) (set! Reflect:apply 9))")
+            .expect("root identity fixture parses");
+        assert_eq!(
+            validate_program_with_root_mode(
+                &forms,
+                InputDialect::Kernel,
+                RootNameMode::ExactSource,
+            )
+            .len(),
+            1
+        );
+        assert!(
+            validate_program_with_root_mode(
+                &forms,
+                InputDialect::Kernel,
+                RootNameMode::PhysicalKernel,
+            )
+            .is_empty()
+        );
+    }
+
+    #[test]
+    fn generated_host_support_selectors_match_physical_module_bindings() {
+        let escaped = read("(const Reflect! 1) (const some-name 2)")
+            .expect("normalized module bindings parse");
+        assert!(module_binds_reflect(&escaped));
+        assert!(module_binds_root(&escaped, "Reflect"));
+        assert!(module_binds_root(&escaped, "someName"));
+
+        let no_root = read("(const reflection 1)").expect("unrelated module binding parses");
+        assert!(!module_binds_reflect(&no_root));
+        assert!(!module_binds_root(&no_root, "Reflect"));
+    }
+
+    #[test]
+    fn classifier_uses_exact_source_root_identity_for_both_extensions() {
+        for (strict, kernel_only) in [(false, false), (true, false)] {
+            let distinct = read("(func local :args (:any Reflect!) :body (set! Reflect:apply 9))")
+                .expect("source root fixture parses");
+            let err = crate::classifier::classify_with_options(
+                &distinct,
+                crate::classifier::ClassifierOptions {
+                    strict,
+                    kernel_only,
+                },
+            )
+            .expect_err("raw Reflect is a protected foreign root");
+            assert!(
+                err.iter()
+                    .any(|diagnostic| diagnostic.message.contains("protected slot Reflect.apply")),
+                "{err:?}"
+            );
+
+            let same = read("(func local :args (:any Reflect) :body (set! Reflect:apply 9))")
+                .expect("same-name root fixture parses");
+            assert!(
+                crate::classifier::classify_with_options(
+                    &same,
+                    crate::classifier::ClassifierOptions {
+                        strict,
+                        kernel_only
+                    },
+                )
+                .is_ok()
+            );
+        }
+
+        let kernel_distinct = read("(const Reflect! 1) (kernel:= Reflect:apply 9)").unwrap();
+        let kernel_diagnostics = crate::classifier::classify_with_options(
+            &kernel_distinct,
+            crate::classifier::ClassifierOptions {
+                strict: false,
+                kernel_only: true,
+            },
+        )
+        .expect_err("kernel-only protected write is rejected");
+        assert!(
+            kernel_diagnostics
+                .iter()
+                .any(|diagnostic| { diagnostic.message.contains("protected slot Reflect.apply") })
+        );
+        let kernel_same = read("(const Reflect 1) (kernel:= Reflect:apply 9)").unwrap();
+        let kernel_same_result = crate::classifier::classify_with_options(
+            &kernel_same,
+            crate::classifier::ClassifierOptions {
+                strict: false,
+                kernel_only: true,
+            },
+        );
+        assert!(kernel_same_result.is_ok(), "{kernel_same_result:?}");
     }
 
     fn assert_protected_array_write(source: &str) {
