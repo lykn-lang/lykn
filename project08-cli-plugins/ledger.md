@@ -2,6 +2,14 @@
 
 Plan: [CLI plugins](project-plan.md). Opened 2026-12-08.
 
+Latest local S02 result2026-12-12: independent LOCAL PASS287ad069/tree39b0849a,
+used2/5, no local finding. [Exact local verification/retrospective](arc06-uat/slice02-registry-plugin-onboarding/cdc-verification.md)
+permits approved S03 assignment under the retained conditional sequence. Own4112
+full/public evidence retains actual identity/same-product applicability, current
+own oracle1/1/package15/15 and doer full0 recorded. All37child/ninearc canonical
+rows remain open; project seven done/fourteen open unchanged. Latest Linux and
+human endpoints remain pending; earlier HOLD checkpoints preserve history.
+
 Latest S02 checkpoint2026-12-12:4112f7cc/tree8fa23196 independently reviewed
 product repairs pass own unchanged Mac full gate/current public cold+offline/
 portability/recovery/tamper/override controls. One test-oracle gap holds local

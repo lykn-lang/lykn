@@ -2,6 +2,16 @@
 
 [Plan](slice-plan.md). Opened 2026-12-12; nine open, zero done/deferred/no-op.
 
+Latest: independent LOCAL PASS at clean287ad0699e953654ee1a058492b90a66269294b2,
+tree39b0849a3827ef59af938fc7af77a75c78d83268, used2/5, no local finding.
+Every row's exact local evidence and remaining gate is mapped by matching ID
+in the [nine-row local walk](cdc-verification.md); [retrospective](retrospective.md)
+is local-stage only. Own4112 full/public evidence retains original identity and
+reviewed identical-product applicability; own current oracle1/1/package15/15
+and current doer full make0 complete local proof. All nine canonical statuses
+stay OPEN for final latest-source Linux/full/affected review/close. S03's local
+predecessor is met; earlier HOLD paragraphs below preserve superseded history.
+
 Current4112f7cc/tree8fa23196: five product repairs pass complete independent
 source review and own unchanged Mac full gate0/current real public controls.
 Local acceptance HELD only for weakened mark-only no-execution oracle; own

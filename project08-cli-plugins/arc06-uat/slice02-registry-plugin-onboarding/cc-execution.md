@@ -313,3 +313,98 @@ not substitutes for this correction candidate's successful run.
 CDC review and canonical disposition remain outstanding. The nine S02 ledger
 rows are still open; this is author evidence, not acceptance. No Linux witness,
 remote action, publication, merge, rebase, or push is claimed.
+
+## Correction02 execution at candidate 287ad069
+
+Correction02 was accepted and executed as S02 pass2/5. This is a test-oracle
+repair only. The named-file commit changes one file,
+`crates/lykn-cli/src/plugins/package.rs`; its complete delta is inside the
+existing `#[cfg(test)]` module. No production behavior, default permission,
+helper, dependency, public hook, documentation or product source changed.
+
+The original multi-export/offline test no longer carries the non-discriminating
+mark-only branch or marker-absent assertion; its CLI export is a plain
+`first export` program, and its two-export, empty-graph, offline-preservation,
+missing-selected-export, relative asset and invocation coverage remains. A
+separate `registry_add_and_prepare_do_not_execute_before_same_no_tail_invocation`
+fixture is compiled by `compile_source` and admitted through the actual
+`FixtureRegistry`, `add_registry_with`, and shared `prepare_selected_with` code.
+Its selected `./cli` module always writes `provider-evaluated` with exact text
+`executed` at top level, then prints `no-tail provider sentinel`. Only this
+fixture's registration supplies the explicit `--allow-write=<exact marker
+file>` runtime argument. This is test-owned bounded permission provenance,
+not the generated default grant. The separate
+`generated_package_runtime_denies_ungranted_resources_and_accepts_scoped_grants`
+policy test was not changed.
+
+The new test asserts, in order: dry-run succeeds with unchanged project bytes,
+no marker, no target/cache, and no tool lock; actual add prepares and activates
+with the marker still absent and selected `./cli` recorded; normal prepare
+keeps marker absent and project/lock bytes unchanged; frozen offline prepare
+does the same; finally `invoke_package_command` launches that same provider
+with an empty native argument tail, exits successfully, writes exact marker
+contents, and prints the sentinel. The positive control is the same no-tail
+execution path that the static phases forbid. Focused test passed 1/1.
+
+Failed/corrected implementation attempt: the first compile of the new test
+failed before execution because `RegistryAddRequest.explicit_runtime_args`
+expects `&[String]` but the fixture initially supplied `&[OsString; 1]`
+(E0308 at package.rs lines 2748 and 2768). The fixture argument was corrected
+to `String`; no test result was claimed from the failed compile. The same exact
+filtered test then passed.
+
+Focused receipts at this unchanged-production candidate:
+
+- `cargo test -p lykn-cli --bin lykn plugins::package::tests::registry_add_and_prepare_do_not_execute_before_same_no_tail_invocation -- --exact` — 1 passed, 0 failed.
+- `cargo test -p lykn-cli --bin lykn plugins::package::tests::` — 15 passed, 0 failed; `/private/tmp/s02-c02-package-tests.log`.
+- `cargo test -p lykn-cli --test plugins_add` — 11 passed, 0 failed; `/private/tmp/s02-c02-plugins-add.log`.
+- `cargo test -p lykn-cli --test plugins_package` — 1 passed, 0 failed; `/private/tmp/s02-c02-plugins-package.log`.
+- `cargo clippy -p lykn-cli --all-targets -- -D warnings` — passed.
+- `cargo fmt --all -- --check` and `git diff --check` — passed before commit.
+
+Candidate `287ad0699e953654ee1a058492b90a66269294b2`, tree
+`39b0849a3827ef59af938fc7af77a75c78d83268`, was created with named-file
+`git commit --only`. `git show -s --format=%B HEAD` was inspected; the Codex and
+Billo AI trailers are adjacent in one final paragraph. The source worktree was
+clean. Post-commit `cargo package -p lykn-cli --list` passed with 101 paths;
+complete output is `/private/tmp/s02-package-list-287ad069.log`.
+
+The unchanged full gate reused the already prepared author-owned
+`/private/tmp/s02-c01-full-deno` DENO_DIR from candidate4112. This was a warm
+owned gate cache, not a new public consumer or a new cold-cache claim. Exact
+command:
+
+```text
+set -o pipefail; DENO_DIR=/private/tmp/s02-c01-full-deno make check 2>&1 | tee /private/tmp/s02-make-check-287ad069.log
+```
+
+It exited0 with `✓ All checks passed (build + lint + test)`, including release
+build, Clippy, formatting, Lykn syntax/source lint, Rust populations CLI
+library104, CLI binary250 and language1222, the Lykn/JavaScript corpus, and
+documentation tests482/482. Full output is
+`/private/tmp/s02-make-check-287ad069.log`. Correction01's independent public
+and full-gate receipts are reused only for reviewed unchanged production
+behavior; no public installs were repeated for this test-only correction.
+
+### Dated record clarification — 2026-12-12
+
+The correction01 paragraph above said offline add requires “all currently
+advertised exports recorded”. That wording is too strong. The exact static
+coverage rule is: the selected export must be present in the chosen package's
+lock record, and every export already in that record must remain advertised by
+the descriptor. It does not require every descriptor export to be in the lock.
+The two-export fixture exercises preserving a previously prepared export when
+the descriptor still advertises it.
+
+The null-graph chronology is also clarified without erasing the earlier
+attestation: the first correction01 attempt added a non-null `denoLock`
+requirement, the focused dependency-free empty-graph test failed, and the
+non-null check was then removed; the corrected test passed with `denoLock: null`
+and offline preview. An earlier in-progress attestation that described the
+removal as preceding the failed test was inaccurate and remains historical.
+
+The original mark-only negative assertion and CDC's same-no-tail counterexample
+remain historical. The new fixture supersedes that weak proof; it does not
+retroactively turn the old assertion into qualifying evidence. All nine S02
+canonical ledger rows remain open for CDC review and disposition. No Linux
+witness, external action, publication, merge, rebase or push is claimed.

@@ -1,6 +1,6 @@
 # Arc06 S02 — registry plugin onboarding
 
-Status: correction01 product reviewed; correction02 implementing test oracle, 2026-12-12. [Arc](../arc-plan.md), [ledger](ledger.md).
+Status: independent LOCAL PASS287ad069; canonical/platform close held, 2026-12-12. [Arc](../arc-plan.md), [ledger](ledger.md).
 Requires independently locally accepted S01 primitives and refreshed exact source
 baseline under [Arc06's bounded sequencing amendment](../artifacts/initial-batch-sequencing.md).
 The local gate is met at6bf3831; canonical child/platform closure remains held.
@@ -10,6 +10,17 @@ Artifacts: actual registry/process/gate and failure/retry receipts in this
 slice's `artifacts/` when produced; shipped guidance stays in source.
 
 ## Current assignment and author readiness
+
+Latest: [CDC verification](cdc-verification.md) and [local retrospective](retrospective.md)
+pass clean287ad0699e953654ee1a058492b90a66269294b2/tree39b0849a3827ef59af938fc7af77a75c78d83268,
+used2/5, no unresolved local correctness/policy finding. Own current oracle1/1
+(249 excluded)/package15/15 (235 excluded), both zero ignored; doer current
+full make0; reviewed unchanged production/identical binary retains precisely
+attributed own4112 full/public proof. No independent full rerun at287 claimed.
+All nine canonical rows remain open for final actual latest Linux/full/affected
+review/close. This exact local predecessor permits S03 under the retained
+sequence; CDC owns source/index/build until S03 assignment/readback. Earlier
+checkpoints below are superseded local progress, preserved as history.
 
 Current correction01 follow-through: clean4112f7cc/tree8fa23196 returned lease
 and doer full make0. CDC complete immutable five-file review plus own unchanged

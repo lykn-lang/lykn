@@ -1,5 +1,13 @@
 # Arc06 ledger
 
+Latest S02: independent LOCAL PASS287ad069/tree39b0849a/used2/5, no local
+finding. [Exact nine-row walk](slice02-registry-plugin-onboarding/cdc-verification.md)
+and retrospective retain current own oracle1/1/package15/15, same-product own4112
+full/public proof and current doer full make0. This permits S03's approved v2
+assignment under the explicit sequence. All37/nine canonical rows/latest-source
+platform/affected review/close stay OPEN; earlier S02 HOLD paragraphs below are
+superseded progress checkpoints, not live defects.
+
 Plan: [arc-plan.md](arc-plan.md). Opened 2026-12-12. Nine open rows;
 zero done/deferred/no-op. The initial four slices now have37 open child rows:
 original36 plus Duncan-originated S01-10 provider frontend compatibility witness.
@@ -44,6 +52,9 @@ actual identities/controls. No S02 local pass/S03 coding or canonical close.
 | A06-09 | The delivered UAT changes compose under fresh independent review. | Reconcile all child/arc rows and additional intake, actual final candidate/gates and unresolved findings; record verdict, close and retrospective. | serious | Framework arc composition | open | | No closure from planning or implementer proposed-done alone. |
 
 ## Version history
+
+- v0.10 — 2026-12-12: independent local S02 pass/current oracle, exact proof
+  applicability and retrospective; S03 predecessor met, canonical counts unchanged.
 
 - v0.9 — 2026-12-12: independent4112 product/full/public pass, sole oracle HOLD
   and approved test-only correction02/readback/lease at used2/5. Counts unchanged.

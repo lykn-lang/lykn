@@ -2,7 +2,7 @@
 arc: arc06-uat
 project: project08-cli-plugins
 status: active
-version: "0.9"
+version: "0.10"
 implementation-source: release/0.6.x
 ---
 
@@ -16,6 +16,16 @@ produced; slice evidence stays in its owning slice's `artifacts/`. No empty
 artifact or close-record placeholders are created during planning.
 
 ## Authority and current finding
+
+Latest S02: independent LOCAL PASS287ad069/tree39b0849a after two preserved
+corrections, no unresolved local correctness/policy findings. Own current
+oracle1/1/package15/15 plus reviewed test-only delta/identical production binary
+retain precisely attributed own4112 full/public proof; current doer full make0.
+[Local verdict](slice02-registry-plugin-onboarding/cdc-verification.md) and
+retrospective meet S03's local predecessor under the explicit sequence. All37
+child/nine arc canonical rows/platform/close stay OPEN. S03 proceeds only through
+its approved concrete v2 assignment/readback. Earlier checkpoints below retain
+superseded local progress, not live defects.
 
 Current S02:4112f7cc/tree8fa23196 passes complete independent product review and
 own unchanged full Mac gate/public cold+offline/portability/recovery/tamper/

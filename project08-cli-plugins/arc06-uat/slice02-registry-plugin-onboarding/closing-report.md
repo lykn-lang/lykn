@@ -75,3 +75,24 @@ All nine canonical S02 rows remain open pending CDC's independent review and
 disposition. No external action, publication, Linux witness, merge, rebase, or
 push is claimed. All author processes have finished; the clean source/index/build
 lease at `4112f7cca3565a0dbb8f386c49a9d5e30c7f2dbd` is returned to CDC.
+
+## Correction02 update
+
+The test-oracle-only correction is committed as
+`287ad0699e953654ee1a058492b90a66269294b2`, tree
+`39b0849a3827ef59af938fc7af77a75c78d83268`. The named-file delta is limited
+to the `#[cfg(test)]` section of `package.rs`; production source, default
+permission behavior, and guidance are unchanged. The actual no-tail marker
+positive control passed alongside dry-run/add/normal/offline no-execution
+assertions. Package unit tests passed 15/15, `plugins_add` 11/11,
+`plugins_package` 1/1, strict Clippy passed, post-commit package inventory
+passed with 101 paths, and unchanged `make check` passed at this exact candidate
+using the previously prepared owned gate cache (docs 482/482). Full receipts
+and the dated corrections to export-coverage and null-check chronology are in
+`cc-execution.md`.
+
+S02 correction count is 2/5; S01 used3/5 remains separate. All nine canonical
+S02 rows remain open pending CDC review. All source/build processes are
+finished; the clean source/index/build lease at
+`287ad0699e953654ee1a058492b90a66269294b2` is returned to CDC. No Linux or
+external-action claim is made.
