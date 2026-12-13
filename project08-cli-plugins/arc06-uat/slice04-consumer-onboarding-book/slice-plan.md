@@ -1,6 +1,14 @@
 # Arc06 S04 — consumer onboarding in the book
 
-Status: chapter drafting; required nonproject docs gate red, other work proceeds; 2026-12-13. [Arc](../arc-plan.md), [ledger](ledger.md).
+Status: chapter candidate in reader/independent review; required nonproject docs gate red; 2026-12-13. [Arc](../arc-plan.md), [ledger](ledger.md).
+
+Current book candidate is clean `7dc9066da4d4f19af0d4219d166b84511eb5316b`,
+tree `0271460fdc4f585b23f4eb9e9456ddde20a4f2ea`, one chapter changed191+/48-.
+CC returned every book lease/session. Root temporarily owns normal serve/IAB
+output; sole fresh reviewer owns read-only content/ordinary consumer checks.
+Author tool receipts attest native test-build15/fmt/Clippy, normal HTML+EPUB and
+ZIP/diff checks passed on identical precommit draft content; no saved raw native
+logs or execution-at-new-HEAD claim. The known docs red below blocks acceptance.
 
 Current gate limit: pinnedfe89 `lykn test --docs src --fence lisp` in the
 authoritative nonproject book extracted178 files/429 blocks/19 skipped, then
@@ -42,7 +50,7 @@ or recompute historical Arc16 acceptance. Refresh its actual files at handoff.
 Artifacts: literal command, documentation/build and reader-review receipts in
 this slice's `artifacts/` when produced; authored chapter content stays in book.
 
-CURRENT source dependency HOLD: fresh F01 at dc121515 requires S03 correction02
+Historical source dependency HOLD: fresh F01 at dc121515 requires S03 correction02
 under original budget, so no book baseline/build/edit lease. Full174-line source-
 cited readback/new book-route intake completed and accepted as PREPARATION ONLY,
 retained in [readback/hold](artifacts/initial-readback-and-hold.md); reuse unchanged

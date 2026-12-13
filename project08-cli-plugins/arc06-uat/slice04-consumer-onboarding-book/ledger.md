@@ -1,9 +1,11 @@
 # Arc06 S04 ledger
 
-Current: S05 independent acceptance and parent-feature merge gate are met at
-36279014. Resume [source/pin delta](cc-prompt-iteration01.md) with completed intake
-retained; same nine outcomes/gates, one author/one independent reviewer plus root
-IAB. Earlier dependency checkpoints below are historical; nine rows remain open.
+Current: clean book candidate7dc9066d/tree0271460f is in root IAB and sole fresh
+content/ordinary-consumer review, using merged source36279014/pinnedfe89 under
+[retained assignment](cc-prompt-iteration01.md). CC leases/sessions returned.
+Native test-build15/fmt/Clippy, normal HTML+EPUB/ZIP/diff are author-tool-attested
+passes on identical precommit draft content, without saved raw native logs or a
+new-HEAD execution claim. Required docs red below holds acceptance; nine rows open.
 
 Required docs gate currently red: authoritative book-root baseline extracted
 178/429/19 skipped then failed1 reading missing project.json; this is not a
@@ -13,7 +15,7 @@ reviewable handoff. S04-07/09 remain open, all original gates preserved.
 
 [Plan](slice-plan.md). Opened 2026-12-12; nine open, zero done/deferred/no-op.
 
-CURRENT2026-12-13: source F01 HOLD freezes book. Complete174-line initial/source-
+Historical2026-12-13: source F01 HOLD freezes book. Complete174-line initial/source-
 cited readback and new book-route intake accepted as PREPARATION ONLY; no baseline,
 build or edit occurred, source pin must update after S03 correction02 local pass.
 S040/5 retained, bookee850eab clean. [Readback/hold](artifacts/initial-readback-and-hold.md)
