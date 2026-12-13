@@ -1,0 +1,200 @@
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.05s
+     Running unittests src/main.rs (target/debug/deps/lykn-d393d2868cd909d7)
+
+running 1 test
+Would add registry plugin registration:
+  package: jsr:@scope/root-scope-tool@1.2.3
+  dependency key: @scope/root-scope-tool
+  entrypoint: ./cli
+  command: root-scope-tool
+  selected provider declaration: "root-scope-tool"
+  summary: "Run root-scope-tool plugin"
+  requested extra capabilities: '--grant=read=config'
+  explicitly acknowledged capabilities: '--grant=read=config'
+  metadata integrity: sha256-5ab4f3036f077826e8b7ebdf2b09f1a4fe34d76cdc423ca9136dd5eba0dee01d
+  runtime grants: '--no-prompt' '--allow-env=LYKN,LYKN_PLUGIN_CONTEXT' '--allow-read=config'
+  declared assets: 
+  verified package files: cli.js, lykn-plugin.json
+  planned changes: exact root import "@scope/root-scope-tool" = jsr:@scope/root-scope-tool@1.2.3; package command registration named "root-scope-tool"; verified generation and selected dependency lock
+  consumer project: /private/var/folders/dt/kc8ndn6d3kx8c1jnxr05drsh0000gn/T/.tmpprAAuy/project.json
+  dry run fetches bounded registry metadata and descriptor but writes no persistent consumer cache, tool lock, or manifest; it does not run package graph preflight or evaluate provider code
+Preparing registry plugin registration:
+  package: jsr:@scope/root-scope-tool@1.2.3
+  dependency key: @scope/root-scope-tool
+  entrypoint: ./cli
+  command: root-scope-tool
+  selected provider declaration: "root-scope-tool"
+  summary: "Run root-scope-tool plugin"
+  requested extra capabilities: '--grant=read=config'
+  explicitly acknowledged capabilities: '--grant=read=config'
+  metadata integrity: sha256-5ab4f3036f077826e8b7ebdf2b09f1a4fe34d76cdc423ca9136dd5eba0dee01d
+  runtime grants: '--no-prompt' '--allow-env=LYKN,LYKN_PLUGIN_CONTEXT' '--allow-read=config'
+  declared assets: 
+  verified package files: cli.js, lykn-plugin.json
+  planned changes: exact root import "@scope/root-scope-tool" = jsr:@scope/root-scope-tool@1.2.3; package command registration named "root-scope-tool"; verified generation and selected dependency lock
+  consumer project: /private/var/folders/dt/kc8ndn6d3kx8c1jnxr05drsh0000gn/T/.tmprIMvVr/project.json
+Added registry plugin command "root-scope-tool" from jsr:@scope/root-scope-tool@1.2.3.
+Would add registry plugin registration:
+  package: jsr:@scope/root-scope-tool@1.2.3
+  dependency key: @scope/root-scope-tool
+  entrypoint: ./cli
+  command: root-scope-tool
+  selected provider declaration: "root-scope-tool"
+  summary: "Run root-scope-tool plugin"
+  requested extra capabilities: '--grant=read=.'
+  explicitly acknowledged capabilities: '--grant=read=.'
+  metadata integrity: sha256-0a6397cf1f6129d590656cf8a84f6d760def0f8bee4ede044ff769cf350f505d
+  runtime grants: '--no-prompt' '--allow-env=LYKN,LYKN_PLUGIN_CONTEXT' '--allow-read=.'
+  declared assets: 
+  verified package files: cli.js, lykn-plugin.json
+  planned changes: exact root import "@scope/root-scope-tool" = jsr:@scope/root-scope-tool@1.2.3; package command registration named "root-scope-tool"; verified generation and selected dependency lock
+  consumer project: /private/var/folders/dt/kc8ndn6d3kx8c1jnxr05drsh0000gn/T/.tmpgt8Es9/project.json
+  dry run fetches bounded registry metadata and descriptor but writes no persistent consumer cache, tool lock, or manifest; it does not run package graph preflight or evaluate provider code
+Preparing registry plugin registration:
+  package: jsr:@scope/root-scope-tool@1.2.3
+  dependency key: @scope/root-scope-tool
+  entrypoint: ./cli
+  command: root-scope-tool
+  selected provider declaration: "root-scope-tool"
+  summary: "Run root-scope-tool plugin"
+  requested extra capabilities: '--grant=read=.'
+  explicitly acknowledged capabilities: '--grant=read=.'
+  metadata integrity: sha256-0a6397cf1f6129d590656cf8a84f6d760def0f8bee4ede044ff769cf350f505d
+  runtime grants: '--no-prompt' '--allow-env=LYKN,LYKN_PLUGIN_CONTEXT' '--allow-read=.'
+  declared assets: 
+  verified package files: cli.js, lykn-plugin.json
+  planned changes: exact root import "@scope/root-scope-tool" = jsr:@scope/root-scope-tool@1.2.3; package command registration named "root-scope-tool"; verified generation and selected dependency lock
+  consumer project: /private/var/folders/dt/kc8ndn6d3kx8c1jnxr05drsh0000gn/T/.tmpEJGRPU/project.json
+Added registry plugin command "root-scope-tool" from jsr:@scope/root-scope-tool@1.2.3.
+Would add registry plugin registration:
+  package: jsr:@scope/root-scope-tool@1.2.3
+  dependency key: @scope/root-scope-tool
+  entrypoint: ./cli
+  command: root-scope-tool
+  selected provider declaration: "root-scope-tool"
+  summary: "Run root-scope-tool plugin"
+  requested extra capabilities: '--grant=read=linked-config'
+  explicitly acknowledged capabilities: '--grant=read=linked-config'
+  metadata integrity: sha256-1c9ca56445e8605e5eab716cfc6b533966e71b08967c9be381f9f1dee43609e9
+  runtime grants: '--no-prompt' '--allow-env=LYKN,LYKN_PLUGIN_CONTEXT' '--allow-read=linked-config'
+  declared assets: 
+  verified package files: cli.js, lykn-plugin.json
+  planned changes: exact root import "@scope/root-scope-tool" = jsr:@scope/root-scope-tool@1.2.3; package command registration named "root-scope-tool"; verified generation and selected dependency lock
+  consumer project: /private/var/folders/dt/kc8ndn6d3kx8c1jnxr05drsh0000gn/T/.tmpAUKKjS/project.json
+  dry run fetches bounded registry metadata and descriptor but writes no persistent consumer cache, tool lock, or manifest; it does not run package graph preflight or evaluate provider code
+Preparing registry plugin registration:
+  package: jsr:@scope/root-scope-tool@1.2.3
+  dependency key: @scope/root-scope-tool
+  entrypoint: ./cli
+  command: root-scope-tool
+  selected provider declaration: "root-scope-tool"
+  summary: "Run root-scope-tool plugin"
+  requested extra capabilities: '--grant=read=linked-config'
+  explicitly acknowledged capabilities: '--grant=read=linked-config'
+  metadata integrity: sha256-1c9ca56445e8605e5eab716cfc6b533966e71b08967c9be381f9f1dee43609e9
+  runtime grants: '--no-prompt' '--allow-env=LYKN,LYKN_PLUGIN_CONTEXT' '--allow-read=linked-config'
+  declared assets: 
+  verified package files: cli.js, lykn-plugin.json
+  planned changes: exact root import "@scope/root-scope-tool" = jsr:@scope/root-scope-tool@1.2.3; package command registration named "root-scope-tool"; verified generation and selected dependency lock
+  consumer project: /private/var/folders/dt/kc8ndn6d3kx8c1jnxr05drsh0000gn/T/.tmpIaL6hp/project.json
+Added registry plugin command "root-scope-tool" from jsr:@scope/root-scope-tool@1.2.3.
+Would add registry plugin registration:
+  package: jsr:@scope/root-scope-tool@1.2.3
+  dependency key: @scope/root-scope-tool
+  entrypoint: ./cli
+  command: root-scope-tool
+  selected provider declaration: "root-scope-tool"
+  summary: "Run root-scope-tool plugin"
+  requested extra capabilities: '--grant=write=config'
+  explicitly acknowledged capabilities: '--grant=write=config'
+  metadata integrity: sha256-d3792fb9ee896737eaf4b0fb7b61c050352e78b93a9049d39d4050f265139b30
+  runtime grants: '--no-prompt' '--allow-env=LYKN,LYKN_PLUGIN_CONTEXT' '--allow-write=config'
+  declared assets: 
+  verified package files: cli.js, lykn-plugin.json
+  planned changes: exact root import "@scope/root-scope-tool" = jsr:@scope/root-scope-tool@1.2.3; package command registration named "root-scope-tool"; verified generation and selected dependency lock
+  consumer project: /private/var/folders/dt/kc8ndn6d3kx8c1jnxr05drsh0000gn/T/.tmpz3VwDc/project.json
+  dry run fetches bounded registry metadata and descriptor but writes no persistent consumer cache, tool lock, or manifest; it does not run package graph preflight or evaluate provider code
+Preparing registry plugin registration:
+  package: jsr:@scope/root-scope-tool@1.2.3
+  dependency key: @scope/root-scope-tool
+  entrypoint: ./cli
+  command: root-scope-tool
+  selected provider declaration: "root-scope-tool"
+  summary: "Run root-scope-tool plugin"
+  requested extra capabilities: '--grant=write=config'
+  explicitly acknowledged capabilities: '--grant=write=config'
+  metadata integrity: sha256-d3792fb9ee896737eaf4b0fb7b61c050352e78b93a9049d39d4050f265139b30
+  runtime grants: '--no-prompt' '--allow-env=LYKN,LYKN_PLUGIN_CONTEXT' '--allow-write=config'
+  declared assets: 
+  verified package files: cli.js, lykn-plugin.json
+  planned changes: exact root import "@scope/root-scope-tool" = jsr:@scope/root-scope-tool@1.2.3; package command registration named "root-scope-tool"; verified generation and selected dependency lock
+  consumer project: /private/var/folders/dt/kc8ndn6d3kx8c1jnxr05drsh0000gn/T/.tmpBKWat4/project.json
+Added registry plugin command "root-scope-tool" from jsr:@scope/root-scope-tool@1.2.3.
+Would add registry plugin registration:
+  package: jsr:@scope/root-scope-tool@1.2.3
+  dependency key: @scope/root-scope-tool
+  entrypoint: ./cli
+  command: root-scope-tool
+  selected provider declaration: "root-scope-tool"
+  summary: "Run root-scope-tool plugin"
+  requested extra capabilities: '--grant=write=.'
+  explicitly acknowledged capabilities: '--grant=write=.'
+  metadata integrity: sha256-850ff4be99489e57defc3dd5cea1792a394ac22015cdfef42e42ca77902b1ea9
+  runtime grants: '--no-prompt' '--allow-env=LYKN,LYKN_PLUGIN_CONTEXT' '--allow-write=.'
+  declared assets: 
+  verified package files: cli.js, lykn-plugin.json
+  planned changes: exact root import "@scope/root-scope-tool" = jsr:@scope/root-scope-tool@1.2.3; package command registration named "root-scope-tool"; verified generation and selected dependency lock
+  consumer project: /private/var/folders/dt/kc8ndn6d3kx8c1jnxr05drsh0000gn/T/.tmp91BSJ9/project.json
+  dry run fetches bounded registry metadata and descriptor but writes no persistent consumer cache, tool lock, or manifest; it does not run package graph preflight or evaluate provider code
+Preparing registry plugin registration:
+  package: jsr:@scope/root-scope-tool@1.2.3
+  dependency key: @scope/root-scope-tool
+  entrypoint: ./cli
+  command: root-scope-tool
+  selected provider declaration: "root-scope-tool"
+  summary: "Run root-scope-tool plugin"
+  requested extra capabilities: '--grant=write=.'
+  explicitly acknowledged capabilities: '--grant=write=.'
+  metadata integrity: sha256-850ff4be99489e57defc3dd5cea1792a394ac22015cdfef42e42ca77902b1ea9
+  runtime grants: '--no-prompt' '--allow-env=LYKN,LYKN_PLUGIN_CONTEXT' '--allow-write=.'
+  declared assets: 
+  verified package files: cli.js, lykn-plugin.json
+  planned changes: exact root import "@scope/root-scope-tool" = jsr:@scope/root-scope-tool@1.2.3; package command registration named "root-scope-tool"; verified generation and selected dependency lock
+  consumer project: /private/var/folders/dt/kc8ndn6d3kx8c1jnxr05drsh0000gn/T/.tmpDvfpwB/project.json
+Added registry plugin command "root-scope-tool" from jsr:@scope/root-scope-tool@1.2.3.
+Would add registry plugin registration:
+  package: jsr:@scope/root-scope-tool@1.2.3
+  dependency key: @scope/root-scope-tool
+  entrypoint: ./cli
+  command: root-scope-tool
+  selected provider declaration: "root-scope-tool"
+  summary: "Run root-scope-tool plugin"
+  requested extra capabilities: '--grant=write=linked-config'
+  explicitly acknowledged capabilities: '--grant=write=linked-config'
+  metadata integrity: sha256-a64a34ec683cf7d82131fa55d7f8f61ae362b0c73256a22d5324ce5a345e62b3
+  runtime grants: '--no-prompt' '--allow-env=LYKN,LYKN_PLUGIN_CONTEXT' '--allow-write=linked-config'
+  declared assets: 
+  verified package files: cli.js, lykn-plugin.json
+  planned changes: exact root import "@scope/root-scope-tool" = jsr:@scope/root-scope-tool@1.2.3; package command registration named "root-scope-tool"; verified generation and selected dependency lock
+  consumer project: /private/var/folders/dt/kc8ndn6d3kx8c1jnxr05drsh0000gn/T/.tmpaMrYZS/project.json
+  dry run fetches bounded registry metadata and descriptor but writes no persistent consumer cache, tool lock, or manifest; it does not run package graph preflight or evaluate provider code
+Preparing registry plugin registration:
+  package: jsr:@scope/root-scope-tool@1.2.3
+  dependency key: @scope/root-scope-tool
+  entrypoint: ./cli
+  command: root-scope-tool
+  selected provider declaration: "root-scope-tool"
+  summary: "Run root-scope-tool plugin"
+  requested extra capabilities: '--grant=write=linked-config'
+  explicitly acknowledged capabilities: '--grant=write=linked-config'
+  metadata integrity: sha256-a64a34ec683cf7d82131fa55d7f8f61ae362b0c73256a22d5324ce5a345e62b3
+  runtime grants: '--no-prompt' '--allow-env=LYKN,LYKN_PLUGIN_CONTEXT' '--allow-write=linked-config'
+  declared assets: 
+  verified package files: cli.js, lykn-plugin.json
+  planned changes: exact root import "@scope/root-scope-tool" = jsr:@scope/root-scope-tool@1.2.3; package command registration named "root-scope-tool"; verified generation and selected dependency lock
+  consumer project: /private/var/folders/dt/kc8ndn6d3kx8c1jnxr05drsh0000gn/T/.tmp3rdm1n/project.json
+Added registry plugin command "root-scope-tool" from jsr:@scope/root-scope-tool@1.2.3.
+test plugins::package::tests::registry_v2_scoped_paths_remain_admitted_for_preview_and_activation ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 258 filtered out; finished in 0.42s
+

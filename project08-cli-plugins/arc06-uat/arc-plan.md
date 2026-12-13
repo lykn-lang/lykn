@@ -2,7 +2,7 @@
 arc: arc06-uat
 project: project08-cli-plugins
 status: active
-version: "0.17"
+version: "0.18"
 implementation-source: release/0.6.x
 ---
 
@@ -17,16 +17,15 @@ artifact or close-record placeholders are created during planning.
 
 ## Authority and current finding
 
-**Current — Operator-directed S05:** finish the actual registry filesystem
-validation bug, its missing regression coverage and full shipped metadata
-reference, then independently review and ff-only merge into the parent feature
-branch before resuming S04. [S05 plan](slice05-registry-capability-validation/slice-plan.md)
-is the compact active contract: two carried files on `codex/cli-plugin-validation-fix`
-at dc121515; sole fresh verifier; no release integration or new investigation.
-Unfinished S03 C02 is explicitly superseded, with all prompts/two executed passes
-and evidence retained. S04 intake stays retained/frozen until the merge.
-Current child denominator is40 (original37 + S05's3); nine arc rows and original
-feature/platform/human gates remain held. Prior checkpoints below are historical.
+**Current:** [S05 is closed3/3](slice05-registry-capability-validation/closing-report.md),
+sole independent PASS and root ff-only parent-feature merge at36279014/tree5b1755c1.
+Registry validation, regression coverage and full reference are delivered; no
+release/remote change. S03 local status is restored by explicit S05 applicability,
+not a duplicate CDC run. [S04 resumes](slice04-consumer-onboarding-book/cc-prompt-iteration01.md)
+its retained ordinary chapter workflow with copied merged-code pinfe89dc11,
+one author/one independent review and root IAB. Current child status3done/37open
+(40total), nine arc rows/project7done14open/full-feature Linux/human gates held.
+Unfinished C02 remains superseded history; no old intake or investigation restarts.
 
 ### Historical authority checkpoints (superseded by S05 where stated)
 
@@ -359,6 +358,10 @@ resolved or explicitly deferred with owners. P08-11 human project acceptance,
 P08-10 project composition and Arc04 adoption remain separate gates.
 
 ## Version history
+
+- v0.18 — 2026-12-13: S05 independently accepted and merged to feature parent;
+  three repair rows done, original37 held. Restore affected S03 local status
+  and resume S04 from retained intake/new pin, with no release scope change.
 
 - v0.17 — 2026-12-13: Operator requested one bounded S05 carrying paused C02
   work, three outcomes and explicit parent-feature merge before S04. Preserve

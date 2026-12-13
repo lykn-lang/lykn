@@ -1,10 +1,15 @@
 # Arc06 S03 — provider installation metadata
 
-Status: paused C02 superseded by Operator-directed [S05](../slice05-registry-capability-validation/slice-plan.md); 2026-12-13. [Arc](../arc-plan.md), [ledger](ledger.md).
+Status: local status restored by accepted/merged [S05](../slice05-registry-capability-validation/slice-plan.md), canonical Linux/close held; 2026-12-13. [Arc](../arc-plan.md), [ledger](ledger.md).
 
 C02's two executed S03 passes, issued prompts and paused diff/evidence remain
 history. S05 carries exactly that two-file work to review and parent-feature merge;
 do not resume the old C02 assignment or claim it was completed.
+
+S05's sole independent PASS and ff-only parent merge at36279014 discharge the
+affected F01/F02 local claims; unaffected earlier evidence retains its original
+revision. [Applicability](cdc-verification.md) is explicit; no duplicate CDC run.
+All nine original S03 canonical rows remain open for original higher gates.
 
 Combined114+66-line correction02 complete source-cited readback accepted;
 same Luna/high source/index/build/evidence append from dc121515, executed2/5.

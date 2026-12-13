@@ -2,10 +2,10 @@
 
 Plan: [CLI plugins](project-plan.md). Opened 2026-12-08.
 
-**Current:** S05 adds three open repair rows and a reviewed ff-only parent-feature
-merge endpoint before S04 resumes. Original37 child/nine arc/Linux/human gates
-remain held; current child total40, project7done/14open. Prior C02 history is
-superseded, preserved below; no other source/release integration is authorized.
+**Current:** S05 three outcomes independently accepted and ff-only merged to
+feature parent36279014; S04 resumes retained intake with updated pin. Child
+3done/37open/40total, nine arc/Linux/human gates held, project7done/14open.
+No release/remote change; prior C02 and status history remain preserved below.
 
 ## Historical checkpoints
 

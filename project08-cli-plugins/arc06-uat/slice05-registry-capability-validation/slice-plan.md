@@ -1,7 +1,13 @@
 # S05 — registry capability validation repair
 
-Status: 9c author full gate passed; one docs-only consistency follow-up. 2026-12-13.
+Status: closed3/3; independently accepted and merged to feature parent. 2026-12-13.
 [Arc](../arc-plan.md) · [ledger](ledger.md) · [assignment](cc-prompt.md).
+
+Final3627901409018217552adb5d8b664512445f427a/tree5b1755c124f1ac63ddcf00cf4b721371c36a8d23
+has the sole fresh PASS and root-observed ff-only merge into the clean parent
+feature at that exact head/tree. [Closure](closing-report.md) and
+[retrospective](cdc-retrospective.md) preserve the two-commit/gate identities.
+No source/release scope beyond the three outcomes; original37 gates remain held.
 
 Deliver the Operator's three requested fixes as one reviewed change, merged
 into `codex/cli-plugin-onboarding`, then resume held S04. This is a narrow repair
@@ -110,3 +116,8 @@ Root approved one prose correction; code/tests/fences/links remain unchanged.
 Retain9c gate with original identity, subject to sole reviewer applicability;
 the corrected head needs affected guide comparison/check, not another full suite.
 Same CC owns the source until return; third outcome remains open pending review.
+
+Final disposition: follow-up docs-only head36279014 independently accepted all
+three rows; root switched to parent and ff-only merged fixbranch, both native
+operations0, source clean at the reviewed tree. S04 resumption gate is met.
+S03 C02 remains superseded/history, not retrospectively completed or reset.

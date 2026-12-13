@@ -1,7 +1,7 @@
 ---
 project: project08-cli-plugins
 status: active
-version: "1.36"
+version: "1.37"
 planned-release: null
 implementation-source: release/0.6.x
 depends-on: []
@@ -23,12 +23,12 @@ the extension contract should serve unrelated domains too.
 
 ## Authorization and current status
 
-**Current:** Operator authorized [S05's three fixes](arc06-uat/slice05-registry-capability-validation/slice-plan.md)
-and their ff-only merge into `codex/cli-plugin-onboarding`, then return to S04.
-This supersedes unfinished C02 without resetting history. No release integration,
-remote publication or new investigation. Sole fresh verifier, two permitted
-source paths; original37 child/platform/human gates remain held (40 with S05).
-Project stays7done/14open. Earlier status/authority checkpoints below are historical.
+**Current:** [S05's three fixes are reviewed and merged](arc06-uat/slice05-registry-capability-validation/closing-report.md)
+ff-only into the feature parent at36279014/tree5b1755c1. S04 now resumes its
+retained chapter workflow using copied merged-code pinfe89dc11; no source audit,
+release integration or remote action. C02 history is preserved, affected S03
+local status restored through S05. Child3done/37open/40total; original nine arc/
+Linux/human gates and project7done/14open remain. Earlier checkpoints are historical.
 
 ### Historical checkpoints
 
@@ -628,6 +628,10 @@ implementer has been dispatched and no source files changed. Implementation,
 independent review, composition and human acceptance remain future work.
 
 ## Version history
+
+- v1.37 — 2026-12-13: Arc06 S05 three-row repair independently accepted/merged
+  to feature parent, then S04 resumption with retained intake. No release merge
+  or project-row closure; original feature/platform/human obligations remain.
 
 - v1.36 — 2026-12-13: Operator directed S05 to finish the paused two-file
   registry validation/regression/reference repair and merge it ff-only to the

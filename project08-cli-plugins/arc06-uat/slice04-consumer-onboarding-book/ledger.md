@@ -1,8 +1,9 @@
 # Arc06 S04 ledger
 
-Current: held until [S05](../slice05-registry-capability-validation/slice-plan.md)
-is independently accepted and merged to the feature parent. Preserve completed
-book intake; earlier dependency checkpoints below are historical.
+Current: S05 independent acceptance and parent-feature merge gate are met at
+36279014. Resume [source/pin delta](cc-prompt-iteration01.md) with completed intake
+retained; same nine outcomes/gates, one author/one independent reviewer plus root
+IAB. Earlier dependency checkpoints below are historical; nine rows remain open.
 
 [Plan](slice-plan.md). Opened 2026-12-12; nine open, zero done/deferred/no-op.
 

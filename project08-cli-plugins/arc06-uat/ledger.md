@@ -1,10 +1,10 @@
 # Arc06 ledger
 
-**Current:** [S05](slice05-registry-capability-validation/ledger.md) has three
-open repair outcomes; independent acceptance + root ff-only feature merge gates
-S04 resumption. Original37 child rows remain held; total40, arc9 unchanged.
-Unfinished C02 is superseded by Operator direction, not erased or reset.
-The status checkpoints below are historical; source/platform/human gates stay open.
+**Current:** [S05](slice05-registry-capability-validation/ledger.md) closed3/3,
+independent PASS + root ff-only parent merge at36279014/tree5b1755c1. S04 resumes
+retained work with the merged-code pin. Original37 child rows remain held,
+current3done/37open/40total; arc9 and source/Linux/human gates unchanged.
+Unfinished C02 remains superseded history. Checkpoints below are historical.
 
 ## Historical checkpoints
 
@@ -104,6 +104,9 @@ actual identities/controls. No S02 local pass/S03 coding or canonical close.
 | A06-09 | The delivered UAT changes compose under fresh independent review. | Reconcile all child/arc rows and additional intake, actual final candidate/gates and unresolved findings; record verdict, close and retrospective. | serious | Framework arc composition | open | | No closure from planning or implementer proposed-done alone. |
 
 ## Version history
+
+- v0.18 — 2026-12-13: reviewed S05 fixes merged to feature parent, three rows
+  done; S04 resumed input/retained intake, original37 and higher gates held.
 
 - v0.17 — 2026-12-13: three-row S05 supersedes unfinished C02 by Operator
   direction; reviewed parent-feature merge gates S04. Child total40, arc9 and

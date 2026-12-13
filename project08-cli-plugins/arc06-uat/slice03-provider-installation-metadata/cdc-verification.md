@@ -1,12 +1,19 @@
 # S03 independent LOCAL PASS — 2026-12-13
 
-**CURRENT STATUS: SUPERSEDED by fresh F01 HOLD.** The local pass below remains
+**Current local status restored via S05:** the prior unaffected local evidence
+below retains its dc121515 identity. Registry consumer-FS validation and full
+reference are now covered by the sole independent [S05 PASS](../slice05-registry-capability-validation/cdc-verification.md)
+and root ff-only merge at36279014/tree5b1755c1. This is explicit affected-evidence
+applicability, not a new CDC rerun or relabeling of the old full gate. Original
+canonical Linux/final composition/human gates remain held.
+
+**Historical F01 HOLD, now repaired through S05:** the local pass below remains
 the actual historical32d41d16 checkpoint. Fresh composition found registry
 metadata capability args omit consumer-FS bounded validation; root confirms
 original-contract correction02. No S04 edits while unresolved. See
 [fresh report](../artifacts/initial-batch-composition-review.md) and preserved
 [correction02](cc-prompt-iteration02.md). This is not retroactive initial failure
-or erased proof; current source is held on a new independently identified gap.
+or erased proof; source was held on that independently identified gap until S05.
 
 Exact source dc121515e1ee748ab0ffbc1b6da7dd982ffd2d18,
 tree81254a23340be1dc9a00edee412b7dbd60c4c57e, clean. Independent raw body

@@ -1,0 +1,101 @@
+   Compiling lykn-cli v0.6.0 (/Users/oubiwann/Library/Application Support/ChatGPT-Profiles/personal/codex-home/worktrees/cli-plugin-onboarding/lang/crates/lykn-cli)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.34s
+     Running unittests src/lib.rs (target/debug/deps/lykn_cli-9673a0d0665c2999)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 109 filtered out; finished in 0.00s
+
+     Running unittests src/main.rs (target/debug/deps/lykn-d393d2868cd909d7)
+
+running 1 test
+test plugins::package::tests::registry_v2_root_symlink_capabilities_are_rejected_before_preview_or_activation ... FAILED
+
+failures:
+
+---- plugins::package::tests::registry_v2_root_symlink_capabilities_are_rejected_before_preview_or_activation stdout ----
+Would add registry plugin registration:
+  package: jsr:@scope/root-scope-tool@1.2.3
+  dependency key: @scope/root-scope-tool
+  entrypoint: ./cli
+  command: root-scope-tool
+  selected provider declaration: "root-scope-tool"
+  summary: "Run root-scope-tool plugin"
+  requested extra capabilities: '--grant=read=root-link'
+  explicitly acknowledged capabilities: '--grant=read=root-link'
+  metadata integrity: sha256-a6cc9caffc8bd0485b1c526fa3d1b31b59f24bb28f7d65ce6eef83b7cf6957d6
+  runtime grants: '--no-prompt' '--allow-env=LYKN,LYKN_PLUGIN_CONTEXT' '--allow-read=root-link'
+  declared assets: 
+  verified package files: cli.js, lykn-plugin.json
+  planned changes: exact root import "@scope/root-scope-tool" = jsr:@scope/root-scope-tool@1.2.3; package command registration named "root-scope-tool"; verified generation and selected dependency lock
+  consumer project: /private/var/folders/dt/kc8ndn6d3kx8c1jnxr05drsh0000gn/T/.tmpF1ysbG/project.json
+  dry run fetches bounded registry metadata and descriptor but writes no persistent consumer cache, tool lock, or manifest; it does not run package graph preflight or evaluate provider code
+Preparing registry plugin registration:
+  package: jsr:@scope/root-scope-tool@1.2.3
+  dependency key: @scope/root-scope-tool
+  entrypoint: ./cli
+  command: root-scope-tool
+  selected provider declaration: "root-scope-tool"
+  summary: "Run root-scope-tool plugin"
+  requested extra capabilities: '--grant=read=root-link'
+  explicitly acknowledged capabilities: '--grant=read=root-link'
+  metadata integrity: sha256-a6cc9caffc8bd0485b1c526fa3d1b31b59f24bb28f7d65ce6eef83b7cf6957d6
+  runtime grants: '--no-prompt' '--allow-env=LYKN,LYKN_PLUGIN_CONTEXT' '--allow-read=root-link'
+  declared assets: 
+  verified package files: cli.js, lykn-plugin.json
+  planned changes: exact root import "@scope/root-scope-tool" = jsr:@scope/root-scope-tool@1.2.3; package command registration named "root-scope-tool"; verified generation and selected dependency lock
+  consumer project: /private/var/folders/dt/kc8ndn6d3kx8c1jnxr05drsh0000gn/T/.tmpVDkiay/project.json
+Added registry plugin command "root-scope-tool" from jsr:@scope/root-scope-tool@1.2.3.
+Would add registry plugin registration:
+  package: jsr:@scope/root-scope-tool@1.2.3
+  dependency key: @scope/root-scope-tool
+  entrypoint: ./cli
+  command: root-scope-tool
+  selected provider declaration: "root-scope-tool"
+  summary: "Run root-scope-tool plugin"
+  requested extra capabilities: '--grant=write=root-link'
+  explicitly acknowledged capabilities: '--grant=write=root-link'
+  metadata integrity: sha256-b45ed4a4733e09a85c1982f45d980447bccc89285a78975cb6c0025205b5d6e8
+  runtime grants: '--no-prompt' '--allow-env=LYKN,LYKN_PLUGIN_CONTEXT' '--allow-write=root-link'
+  declared assets: 
+  verified package files: cli.js, lykn-plugin.json
+  planned changes: exact root import "@scope/root-scope-tool" = jsr:@scope/root-scope-tool@1.2.3; package command registration named "root-scope-tool"; verified generation and selected dependency lock
+  consumer project: /private/var/folders/dt/kc8ndn6d3kx8c1jnxr05drsh0000gn/T/.tmpDOa5lK/project.json
+  dry run fetches bounded registry metadata and descriptor but writes no persistent consumer cache, tool lock, or manifest; it does not run package graph preflight or evaluate provider code
+Preparing registry plugin registration:
+  package: jsr:@scope/root-scope-tool@1.2.3
+  dependency key: @scope/root-scope-tool
+  entrypoint: ./cli
+  command: root-scope-tool
+  selected provider declaration: "root-scope-tool"
+  summary: "Run root-scope-tool plugin"
+  requested extra capabilities: '--grant=write=root-link'
+  explicitly acknowledged capabilities: '--grant=write=root-link'
+  metadata integrity: sha256-b45ed4a4733e09a85c1982f45d980447bccc89285a78975cb6c0025205b5d6e8
+  runtime grants: '--no-prompt' '--allow-env=LYKN,LYKN_PLUGIN_CONTEXT' '--allow-write=root-link'
+  declared assets: 
+  verified package files: cli.js, lykn-plugin.json
+  planned changes: exact root import "@scope/root-scope-tool" = jsr:@scope/root-scope-tool@1.2.3; package command registration named "root-scope-tool"; verified generation and selected dependency lock
+  consumer project: /private/var/folders/dt/kc8ndn6d3kx8c1jnxr05drsh0000gn/T/.tmpplsghZ/project.json
+Added registry plugin command "root-scope-tool" from jsr:@scope/root-scope-tool@1.2.3.
+
+thread 'plugins::package::tests::registry_v2_root_symlink_capabilities_are_rejected_before_preview_or_activation' (157892480) panicked at crates/lykn-cli/src/plugins/package.rs:2670:9:
+read dry_run=true: expected root refusal, got Ok(())
+read dry_run=false: expected root refusal, got Ok(())
+read dry_run=false: project.json changed
+read dry_run=false: tool lock was created
+read dry_run=false: target/cache was created
+write dry_run=true: expected root refusal, got Ok(())
+write dry_run=false: expected root refusal, got Ok(())
+write dry_run=false: project.json changed
+write dry_run=false: tool lock was created
+write dry_run=false: target/cache was created
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    plugins::package::tests::registry_v2_root_symlink_capabilities_are_rejected_before_preview_or_activation
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 257 filtered out; finished in 0.20s
+
+error: test failed, to rerun pass `-p lykn-cli --bin lykn`
