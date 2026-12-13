@@ -116,3 +116,44 @@ fn fresh_scaffold_supports_local_bin_tests_nested_build_and_source_run() {
         "built entrypoint should execute the same import"
     );
 }
+
+#[test]
+fn toolchain_local_js_test_compiler_resolves_special_file_macro_paths() {
+    let root = project_root();
+    let fixture_parent = root.join("target/lykn");
+    fs::create_dir_all(&fixture_parent).expect("create ignored test fixture parent");
+    let fixture = tempfile::tempdir_in(&fixture_parent).expect("create local JS compiler fixture");
+    let macro_dir = fixture.path().join("macros # 100% literal%20 λ");
+    let source_dir = fixture.path().join("source # 100% literal%20 λ");
+    fs::create_dir_all(&macro_dir).expect("create macro directory");
+    fs::create_dir_all(&source_dir).expect("create source directory");
+
+    let macro_path = macro_dir.join("module.lykn");
+    fs::write(&macro_path, "(export (macro forty-two () `42))\n").expect("write macro module");
+    let macro_url =
+        url::Url::from_file_path(&macro_path).expect("special macro path should form a file URL");
+    let source_path = source_dir.join("special_test.lykn");
+    fs::write(
+        &source_path,
+        format!("(import-macros \"{macro_url}\" (forty-two))\n(console:log (forty-two))\n"),
+    )
+    .expect("write test source");
+    let output_dir = fixture.path().join("compiled output");
+    let relative_source = source_path
+        .strip_prefix(&root)
+        .expect("fixture should be under project root");
+
+    run_ok(
+        Command::new(lykn_bin())
+            .arg("test")
+            .arg(relative_source)
+            .arg("--compile-only")
+            .arg("--out-dir")
+            .arg(&output_dir)
+            .current_dir(&root),
+    );
+
+    let compiled = output_dir.join(relative_source).with_extension("js");
+    let javascript = fs::read_to_string(compiled).expect("read local-JS compiler output");
+    assert!(javascript.contains("console.log(42)"), "{javascript}");
+}

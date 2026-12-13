@@ -348,7 +348,7 @@ fn add_inner(
         &candidate.short_name,
         &installation.assets,
     )?;
-    let explicit = validate_explicit_runtime_args(explicit_runtime_args)?;
+    let explicit = validate_explicit_runtime_args(explicit_runtime_args, &consumer_root)?;
     let runtime_args = merge_runtime_args(grants, explicit);
     let registration = registration_node(
         &command_name,
@@ -410,26 +410,30 @@ fn select_package<'a>(
             .iter()
             .find(|candidate| candidate.package == selector)
             .ok_or_else(|| {
+                let available = candidates
+                    .iter()
+                    .map(|item| item.package.as_str())
+                    .collect::<BTreeSet<_>>()
+                    .into_iter()
+                    .collect::<Vec<_>>()
+                    .join(", ");
                 AddFailure::usage(format!(
-                    "provider has no eligible package {selector:?}; available packages: {}",
-                    candidates
-                        .iter()
-                        .map(|item| item.package.as_str())
-                        .collect::<Vec<_>>()
-                        .join(", ")
+                    "provider has no eligible package {selector:?}; available packages: {available}"
                 ))
             });
     }
     if candidates.len() == 1 {
         return Ok(&candidates[0]);
     }
+    let available = candidates
+        .iter()
+        .map(|item| item.package.as_str())
+        .collect::<BTreeSet<_>>()
+        .into_iter()
+        .collect::<Vec<_>>()
+        .join(", ");
     Err(AddFailure::usage(format!(
-        "provider has multiple eligible packages; select one with --package: {}",
-        candidates
-            .iter()
-            .map(|item| item.package.as_str())
-            .collect::<Vec<_>>()
-            .join(", ")
+        "provider has multiple eligible packages; select one with --package: {available}"
     )))
 }
 
@@ -444,20 +448,34 @@ fn select_entrypoint<'a>(
             .find(|entry| entry.as_str() == selector)
             .map(String::as_str)
             .ok_or_else(|| {
+                let available = candidate
+                    .entrypoints
+                    .iter()
+                    .map(String::as_str)
+                    .collect::<BTreeSet<_>>()
+                    .into_iter()
+                    .collect::<Vec<_>>()
+                    .join(", ");
                 AddFailure::usage(format!(
-                    "package {} does not advertise {selector:?}; available entrypoints: {}",
-                    candidate.package,
-                    candidate.entrypoints.join(", ")
+                    "package {} does not advertise {selector:?}; available entrypoints: {available}",
+                    candidate.package
                 ))
             });
     }
     if candidate.entrypoints.len() == 1 {
         return Ok(&candidate.entrypoints[0]);
     }
+    let available = candidate
+        .entrypoints
+        .iter()
+        .map(String::as_str)
+        .collect::<BTreeSet<_>>()
+        .into_iter()
+        .collect::<Vec<_>>()
+        .join(", ");
     Err(AddFailure::usage(format!(
-        "package {} advertises multiple plugin entrypoints; select one with --entrypoint: {}",
-        candidate.package,
-        candidate.entrypoints.join(", ")
+        "package {} advertises multiple plugin entrypoints; select one with --entrypoint: {available}",
+        candidate.package
     )))
 }
 
@@ -690,7 +708,10 @@ fn default_runtime_args(
     Ok(args)
 }
 
-fn validate_explicit_runtime_args(args: &[String]) -> Result<Vec<String>, AddFailure> {
+fn validate_explicit_runtime_args(
+    args: &[String],
+    consumer_root: &Path,
+) -> Result<Vec<String>, AddFailure> {
     let normalized = super::normalized_runtime_args(args)
         .map_err(|error| AddFailure::usage(format!("invalid --runtime-arg: {error}")))?;
     let mut accepted = Vec::new();
@@ -724,12 +745,27 @@ fn validate_explicit_runtime_args(args: &[String]) -> Result<Vec<String>, AddFai
             match kind {
                 "--allow-read=" | "--allow-write=" => {
                     let path = Path::new(resource);
+                    let interpreted = if path.is_absolute() {
+                        path.to_path_buf()
+                    } else {
+                        consumer_root.join(path)
+                    };
+                    let canonical_root = interpreted
+                        .canonicalize()
+                        .is_ok_and(|resolved| resolved == Path::new("/"));
+                    let lexical_root = lexical_absolute_path(&interpreted) == Path::new("/");
+                    let explicitly_project_root = path == Path::new(".")
+                        && consumer_root
+                            .canonicalize()
+                            .is_ok_and(|root| root != Path::new("/"));
                     if path.as_os_str().is_empty()
-                        || path == Path::new(".")
+                        || (path == Path::new(".") && !explicitly_project_root)
                         || path == Path::new("/")
+                        || canonical_root
+                        || lexical_root && !explicitly_project_root
                     {
                         return Err(AddFailure::usage(format!(
-                            "runtime path scope {resource:?} is empty or broad"
+                            "runtime path scope {resource:?} resolves to the filesystem root or is empty"
                         )));
                     }
                 }
@@ -769,6 +805,24 @@ fn validate_explicit_runtime_args(args: &[String]) -> Result<Vec<String>, AddFai
         accepted.push(text.to_owned());
     }
     Ok(accepted)
+}
+
+fn lexical_absolute_path(path: &Path) -> PathBuf {
+    let mut normalized = PathBuf::new();
+    for component in path.components() {
+        match component {
+            Component::Prefix(prefix) => normalized.push(prefix.as_os_str()),
+            Component::RootDir => normalized.push(component.as_os_str()),
+            Component::CurDir => {}
+            Component::ParentDir => {
+                if normalized.file_name().is_some() {
+                    normalized.pop();
+                }
+            }
+            Component::Normal(part) => normalized.push(part),
+        }
+    }
+    normalized
 }
 
 fn merge_runtime_args(mut defaults: Vec<String>, explicit: Vec<String>) -> Vec<String> {
@@ -836,6 +890,28 @@ fn print_plan(
     println!("  entrypoint: {entrypoint}");
     println!("  command: {name}");
     println!("  runtime grants: {}", runtime_args.join(" "));
+    if let Some(consumer_root) = snapshot.path.parent() {
+        for argument in runtime_args {
+            if let Some((kind, paths)) = ["--allow-read=", "--allow-write="]
+                .iter()
+                .find_map(|prefix| argument.strip_prefix(prefix).map(|paths| (*prefix, paths)))
+            {
+                for path in paths.split(',') {
+                    let path = Path::new(path);
+                    let interpreted = if path.is_absolute() {
+                        path.to_path_buf()
+                    } else {
+                        consumer_root.join(path)
+                    };
+                    println!(
+                        "  {kind} consumer-root interpretation: {} => {}",
+                        path.display(),
+                        interpreted.display()
+                    );
+                }
+            }
+        }
+    }
     println!("  manifest: {}", snapshot.path.display());
     println!("  before lykn.plugins.commands: {before}");
     println!("  after lykn.plugins.commands: {after}");
