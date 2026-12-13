@@ -213,6 +213,31 @@ pub fn valid_plugin_command_name(value: &str) -> bool {
         && chars.all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '-')
 }
 
+/// Match the host's lexical environment-name rule without applying metadata-only
+/// length or reserved-name restrictions.
+pub fn valid_plugin_environment_name(value: &str) -> bool {
+    let mut chars = value.chars();
+    chars
+        .next()
+        .is_some_and(|c| c.is_ascii_alphabetic() || c == '_')
+        && chars.all(|c| c.is_ascii_alphanumeric() || c == '_')
+}
+
+/// Match the host's lexical HOST[:PORT] spelling without applying v2 metadata
+/// length or numeric port-range limits.
+pub fn valid_plugin_network_host(value: &str) -> bool {
+    let (host, port) = match value.rsplit_once(':') {
+        Some((host, port)) if !host.contains(':') => (host, Some(port)),
+        _ => (value, None),
+    };
+    !host.is_empty()
+        && host
+            .bytes()
+            .all(|byte| byte.is_ascii_alphanumeric() || matches!(byte, b'.' | b'-'))
+        && port
+            .is_none_or(|port| !port.is_empty() && port.bytes().all(|byte| byte.is_ascii_digit()))
+}
+
 impl PluginCapability {
     /// Return the exact category/resource token after the contract's path-only
     /// normalization. Other resource spellings are preserved byte-for-byte.
@@ -293,6 +318,14 @@ fn normalized_capability_path(base: CapabilityBase, value: &str) -> Result<Strin
         ));
     }
     let normalized = value.strip_prefix("./").unwrap_or(value);
+    if normalized.starts_with('/')
+        || normalized.as_bytes().get(1) == Some(&b':')
+        || Path::new(normalized).is_absolute()
+    {
+        return Err(format!(
+            "capability path {value:?} must be consumer-relative"
+        ));
+    }
     if normalized == "." {
         return Ok(".".to_owned());
     }
@@ -311,13 +344,7 @@ fn validate_capability_env(name: &str) -> Result<(), String> {
         || name.is_empty()
         || !name.is_ascii()
         || name.chars().any(is_metadata_control)
-        || !name.chars().enumerate().all(|(index, character)| {
-            if index == 0 {
-                character.is_ascii_alphabetic() || character == '_'
-            } else {
-                character.is_ascii_alphanumeric() || character == '_'
-            }
-        })
+        || !valid_plugin_environment_name(name)
     {
         return Err(format!("capability environment name {name:?} is invalid"));
     }
@@ -330,18 +357,13 @@ fn validate_capability_env(name: &str) -> Result<(), String> {
 }
 
 fn validate_capability_host(value: &str) -> Result<(), String> {
-    if value.is_empty() || value.len() > 259 || !value.is_ascii() {
+    if value.len() > 259 || !value.is_ascii() || !valid_plugin_network_host(value) {
         return Err(format!("capability network host {value:?} is invalid"));
     }
-    let (host, port) = match value.rsplit_once(':') {
-        Some((host, port)) if !host.contains(':') => (host, Some(port)),
-        _ => (value, None),
-    };
-    if host.is_empty()
-        || !host
-            .bytes()
-            .all(|byte| byte.is_ascii_alphanumeric() || matches!(byte, b'.' | b'-'))
-        || port.is_some_and(|port| port.parse::<u16>().is_err())
+    if value
+        .rsplit_once(':')
+        .filter(|(host, _)| !host.contains(':'))
+        .is_some_and(|(_, port)| port.parse::<u16>().is_err())
     {
         return Err(format!("capability network host {value:?} is invalid"));
     }
@@ -1123,6 +1145,8 @@ mod tests {
             "././x",
             "/tmp/x",
             "C:/x",
+            "./C:/foo",
+            "./C:foo",
             "x\\y",
             "x,,y",
             "x/*",
@@ -1136,15 +1160,51 @@ mod tests {
             assert!(validate_capability_env(name).is_err(), "{name:?}");
         }
         assert!(validate_capability_env("GREETING_STYLE").is_ok());
-        assert!(validate_capability_host("127.0.0.1:8123").is_ok());
+        assert!(valid_plugin_environment_name("GREETING_STYLE"));
+        assert!(valid_plugin_environment_name(&"A".repeat(129)));
+        assert!(!valid_plugin_environment_name("bad-name"));
+        for host in ["127.0.0.1:8123", "example.org:0", "example.org:65535"] {
+            assert!(validate_capability_host(host).is_ok(), "{host:?}");
+        }
+        assert!(valid_plugin_network_host("example.org:65536"));
         for host in [
             "",
             "*.example.org",
             "example.org:65536",
+            "example.org:+80",
+            "example.org:-1",
+            "example.org:",
             "example.org:port",
+            "example.org:80:90",
             "::1",
         ] {
             assert!(validate_capability_host(host).is_err(), "{host:?}");
+        }
+        for host in [
+            "example.org:+80",
+            "example.org:-1",
+            "example.org:",
+            "example.org:port",
+            "example.org:80:90",
+            "example.org:65536",
+        ] {
+            let command = PluginCommandMetadata {
+                name: "net-probe".to_owned(),
+                entrypoint: "./cli".to_owned(),
+                summary: None,
+                capabilities: vec![PluginCapability::Net {
+                    host: host.to_owned(),
+                }],
+            };
+            assert!(
+                validate_plugin_declarations(
+                    2,
+                    Some(&[command]),
+                    &BTreeSet::from(["./cli".to_owned()]),
+                )
+                .is_err(),
+                "{host:?}"
+            );
         }
         assert!(
             validate_plugin_declarations(
@@ -1159,6 +1219,40 @@ mod tests {
             )
             .is_err()
         );
+    }
+
+    #[test]
+    fn v2_network_capability_ports_require_decimal_u16() {
+        for host in ["example.org:0", "example.org:65535"] {
+            assert!(validate_capability_host(host).is_ok(), "{host:?}");
+            let command = PluginCommandMetadata {
+                name: "net-probe".to_owned(),
+                entrypoint: "./cli".to_owned(),
+                summary: None,
+                capabilities: vec![PluginCapability::Net {
+                    host: host.to_owned(),
+                }],
+            };
+            assert!(
+                validate_plugin_declarations(
+                    2,
+                    Some(&[command]),
+                    &BTreeSet::from(["./cli".to_owned()]),
+                )
+                .is_ok(),
+                "{host:?}"
+            );
+        }
+        for host in [
+            "example.org:+80",
+            "example.org:-1",
+            "example.org:",
+            "example.org:port",
+            "example.org:80:90",
+            "example.org:65536",
+        ] {
+            assert!(validate_capability_host(host).is_err(), "{host:?}");
+        }
     }
 
     #[test]

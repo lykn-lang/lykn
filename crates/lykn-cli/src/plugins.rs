@@ -20,10 +20,7 @@ struct CommandName(String);
 
 impl CommandName {
     fn parse(value: &str) -> Result<Self, &'static str> {
-        let mut chars = value.chars();
-        if !chars.next().is_some_and(|c| c.is_ascii_lowercase())
-            || !chars.all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '-')
-        {
+        if !lykn_cli::config::valid_plugin_command_name(value) {
             return Err("must match [a-z][a-z0-9-]*");
         }
         Ok(Self(value.to_owned()))
