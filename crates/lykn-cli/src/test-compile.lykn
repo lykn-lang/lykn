@@ -1,0 +1,84 @@
+(import "./packages/lang/reader.js" (read))
+(import "./packages/lang/expander-core.js" (expandWithMacroImports))
+(import "./packages/lang/macro-imports-deno.js" (pass0ImportMacros))
+(import "./packages/lang/compiler.js" (compile))
+
+(func bounded-diagnostic
+  :args (:string text)
+  :returns :string
+  :body
+  (if (> text:length 8192)
+    (template (text:slice 0 8192) " [diagnostic truncated]")
+    text))
+
+(func parse-resolver-response
+  :args (:string text :string specifier :string user-config)
+  :returns :string
+  :body
+  (try
+    (block
+      (bind resolved (JSON:parse text))
+      (if (not (= (typeof resolved) "string"))
+        (throw
+          (new Error
+            (template
+              "Deno resolver returned a non-string URL for " specifier
+              " using " user-config))))
+      (return resolved))
+    (catch error
+      (throw
+        (new Error
+          (template
+            "Deno resolver returned invalid output for " specifier
+            " using " user-config ": " error:message)))))
+  "")
+
+(func resolve-user-specifier
+  :args (:string specifier :object _request :object _decoder)
+  :returns :string
+  :body
+  (bind resolver-request (JSON:stringify (obj :specifier specifier)))
+  (bind child
+    (new Deno:Command
+      (Deno:execPath)
+      (obj
+        :args #a("eval" "--config" _request:userConfig "--ext=js" _request:resolverSource)
+        :stdin "null"
+        :stdout "piped"
+        :stderr "piped"
+        :env (obj :LYKN_TEST_RESOLVER_REQUEST resolver-request))))
+  (bind output (child:outputSync))
+  (if (not output:success)
+    (throw
+      (new Error
+        (template
+          "Deno resolver failed for " specifier
+          " using " _request:userConfig
+          " (exit " output:code "): "
+          (bounded-diagnostic (_decoder:decode output:stderr))))))
+  (parse-resolver-response
+    (_decoder:decode output:stdout)
+    specifier
+    _request:userConfig))
+
+(bind _request
+  (JSON:parse (Deno:env:get "LYKN_TEST_COMPILER_REQUEST")))
+(Deno:chdir _request:consumerCwd)
+(bind _decoder (new TextDecoder))
+(bind source (Deno:readTextFileSync _request:sourcePath))
+(bind forms (read source))
+(bind expanded
+  (expandWithMacroImports
+    forms
+    (obj :strict _request:strict)
+    (fn (:any callback-forms :any options)
+      (pass0ImportMacros
+        callback-forms
+        (obj
+          :filePath options:filePath
+          :compilationStack options:compilationStack
+          :resolveSpecifier
+            (fn (:string specifier)
+              (resolve-user-specifier specifier _request _decoder)))))))
+(bind javascript (compile expanded))
+(Deno:writeTextFileSync _request:outputPath javascript)

@@ -24,6 +24,7 @@ path = "src/lib.rs"
 
 [dev-dependencies]
 insta = { version = "1", features = ["json", "redactions"] }
+url = { version = "2.5.9", default-features = false, features = ["std"] }
 
 [[bin]]
 name = "lykn"

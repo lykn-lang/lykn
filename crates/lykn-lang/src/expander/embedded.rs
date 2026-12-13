@@ -39,8 +39,15 @@ fn cache_is_ready(root: &Path) -> bool {
 
     let package_dir = root.join("packages").join("lang");
     package_dir.is_dir()
-        && package_dir.join("deno.json").is_file()
-        && package_dir.join("deno.lock").is_file()
+        && embedded_metadata_matches(&package_dir, "deno.json")
+        && embedded_metadata_matches(&package_dir, "deno.lock")
+}
+
+fn embedded_metadata_matches(package_dir: &Path, filename: &str) -> bool {
+    let Some(expected) = PACKAGES_LANG.get_file(filename).map(|file| file.contents()) else {
+        return false;
+    };
+    std::fs::read(package_dir.join(filename)).is_ok_and(|actual| actual == expected)
 }
 
 pub fn materialize_packages() -> std::io::Result<PathBuf> {
@@ -90,10 +97,18 @@ mod tests {
         let package_dir = root.join("packages").join("lang");
         std::fs::create_dir_all(&package_dir).expect("create owned package directory");
         if config {
-            std::fs::write(package_dir.join("deno.json"), b"{}").expect("write config fixture");
+            let expected = PACKAGES_LANG
+                .get_file("deno.json")
+                .expect("embedded config exists");
+            std::fs::write(package_dir.join("deno.json"), expected.contents())
+                .expect("write current config fixture");
         }
         if lock {
-            std::fs::write(package_dir.join("deno.lock"), b"{}").expect("write lock fixture");
+            let expected = PACKAGES_LANG
+                .get_file("deno.lock")
+                .expect("embedded lock exists");
+            std::fs::write(package_dir.join("deno.lock"), expected.contents())
+                .expect("write current lock fixture");
         }
         cache
     }
@@ -140,5 +155,33 @@ mod tests {
                 worker.join().expect("cache materialization worker");
             }
         });
+    }
+
+    #[test]
+    fn stale_metadata_is_rematerialized_without_removing_siblings() {
+        let cache = owned_cache(true, true);
+        let package_dir = cache.path().join("packages/lang");
+        let sentinel = cache.path().join("_embedded/.lykn-version");
+        let sibling = cache.path().join("unrelated.txt");
+        std::fs::write(package_dir.join("deno.lock"), b"stale lock").unwrap();
+        std::fs::write(&sibling, b"preserve sibling").unwrap();
+
+        assert!(!cache_is_ready(cache.path()));
+        materialize_packages_at(cache.path()).unwrap();
+        assert!(cache_is_ready(cache.path()));
+        assert_eq!(std::fs::read(&sibling).unwrap(), b"preserve sibling");
+        assert_eq!(
+            std::fs::read_to_string(sentinel).unwrap().trim(),
+            EMBEDDED_VERSION
+        );
+    }
+
+    #[test]
+    fn matching_metadata_is_a_current_cache_hit() {
+        let cache = owned_cache(true, true);
+        assert!(cache_is_ready(cache.path()));
+        let package_dir = cache.path().join("packages/lang");
+        assert!(embedded_metadata_matches(&package_dir, "deno.json"));
+        assert!(embedded_metadata_matches(&package_dir, "deno.lock"));
     }
 }
