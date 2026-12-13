@@ -39,7 +39,7 @@
     ((Fahrenheit value) value)))
 
 (func perimeter
-  :args (:any shape)
+  :args (:Shape shape)
   :returns :number
   :body
   (match shape
