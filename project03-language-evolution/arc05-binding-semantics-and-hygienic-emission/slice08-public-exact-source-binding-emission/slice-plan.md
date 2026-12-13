@@ -94,6 +94,13 @@ readiness checked the actual writer slots, safe observation of compiler-owned
 syntax, exact Source root validation and the two existing entrance
 boundaries. The existing refinement history and final PI obligations stand.
 
+Delivery 05's documentation gate exposed Guide examples that used singleton
+lists in ordinary class parameter lists. The writer produced call expressions
+as JavaScript formal parameters, such as `constructor(radius())`. The narrow
+source scope also includes correcting those parameter lists in Guides 00, 02,
+03 and 04. Keep the existing class grammar and verify the actual emitted
+examples. Retain the rejected output with the delivery evidence.
+
 ## Assignment boundaries
 
 1. Prove private origin observations from the actual writer. Distribution
