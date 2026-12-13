@@ -719,7 +719,13 @@ the package's `deno.json`):
 **Staging scope**: `lykn dist` stages from each workspace member's
 package root (the directory containing its `deno.json`). Place package
 entry points and directly-staged source files at the package root, not
-under a top-level `src/` wrapper.
+under a top-level `src/` wrapper. Runtime and tooling packages stage JavaScript
+only for current member-owned `.lykn`, `.lyk`, and `.js` sources. Macro modules
+also stage their source files and generated JavaScript for current sources.
+Warm build-cache files whose source was removed are left in `target/lykn/build/`
+but are not copied into a new dist package; staging does not prune the build
+cache. When an authored `.js` file takes over a path previously compiled from
+Lykn, the current authored bytes replace the cached output before staging.
 
 Example package `deno.json` with lykn metadata:
 
