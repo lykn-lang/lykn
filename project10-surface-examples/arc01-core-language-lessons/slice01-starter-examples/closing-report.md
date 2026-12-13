@@ -4,7 +4,7 @@ CC source candidate `1045d122f993a55381782590b200074ce72519f1` on
 `codex/project10-surface-examples`, based on
 `641618012a3fe7b9f3d097431be9963ff621d2e6`. This records the GPT-6 Luna/high
 implementer's return for [the issued assignment](cc-prompt.md). The candidate
-adds three source files. The Operator layout decision remains open.
+adds three source files. The initial return preceded the Operator layout decision.
 
 | Row | Implementer return |
 | --- | --- |
@@ -33,3 +33,26 @@ an unused-binding lint finding for a colon-method receiver and used a direct
 `Array:from` mapping in the Church demo. Both observations apply to later
 authoring on this pin. The port succeeded using current surface forms and
 host APIs. Arc 01 remains active at the layout gate.
+
+## Final implementation return
+
+The Operator approved the layouts on 2026-12-13. CC executed
+[iteration 01](cc-prompt-iteration01.md) and committed the usage call wrap at
+`256a11fa993d11cf66654225fadef647913f4241`. The only diff from the previous
+candidate is whitespace in the factorial usage body. CC compared the two
+compiled JavaScript outputs byte for byte. Check, lint, factorial 12 and the
+no-argument rejection all reproduced at the final pin.
+
+| Row | Final disposition |
+| --- | --- |
+| ST-01 | Done. The three sources and four pinned origins remain in scope. |
+| ST-02 | Done. The prior runtime matrix applies, with factorial compilation and affected runtime paths rechecked. |
+| ST-03 | Done. The Operator accepted the layouts, and the exact approved sources are frozen in the [layout record](artifacts/layout-review.md#approved-golden-source). |
+| ST-04 | Done. The narrow local commit passed independent verification and the full gate. |
+
+The [verification record](cdc-verification.md#approved-wrap-and-final-verification)
+has the final receipts. This closes the initial Arc 01 slice locally and
+supplies the three source examples for #10. The formatter implementation,
+width policy and source integration remain separate work. The only durable
+supporting artifact is [the layout record](artifacts/layout-review.md).
+[CDC retrospective](cdc-retrospective.md)

@@ -3,7 +3,7 @@
 Candidate `1045d122f993a55381782590b200074ce72519f1` on
 `codex/project10-surface-examples` in managed
 `lykn-project10-surface-examples/lang`. The source is the hand-authored
-proposal. The Operator layout disposition is pending before #10 adoption.
+proposal. The approved source pin appears below.
 
 | Source | Layout for review | Runtime witness |
 | --- | --- | --- |
@@ -49,3 +49,31 @@ the source's teaching comments. Use nesting to show which forms belong
 together. The factorial usage line is an explicit review case for wrapping a
 call around a long string. #10 retains the width, CLI and configuration
 decisions and the policy for source spelling.
+
+## Approved golden source
+
+The Operator accepted the proposed layouts on 2026-12-13, including wrapping
+the factorial usage call around its intact string. The first three #10
+golden source files are frozen on `codex/project10-surface-examples` at
+`256a11fa993d11cf66654225fadef647913f4241`. This is a local source pin.
+
+| Source path | SHA-256 |
+| --- | --- |
+| `examples/surface/fizzbuzz.lykn` | `35f17dbbf1f9feb5871ea5be474c2c7b3ae5aa8100d06a838278e1ec42611fb8` |
+| `examples/surface/church-numerals.lykn` | `a9ef172363579d2dec874b90759acf14aaa0785af5afb207fb3c9801764f1a64` |
+| `examples/surface/factorial-cli.lykn` | `8144d6d647cb4bce960f2706bba53634b401bf047deac6c61be0543e5c6df6c5` |
+
+The approved factorial body places the usage string on its own indented line.
+
+```lykn
+(func usage
+  :args ()
+  :returns :void
+  :body
+  (console:error
+    "Usage: lykn run examples/surface/factorial-cli.lykn <integer 0–100>"))
+```
+
+The earlier comparison remains evidence of the proposed candidate and the
+formatter's baseline behavior. The source pin above identifies the accepted
+golden bytes. [Final verification](../cdc-verification.md#approved-wrap-and-final-verification)

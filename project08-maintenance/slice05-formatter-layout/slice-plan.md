@@ -66,6 +66,15 @@ This slice retains the original issue fixture, varied-width cases and formatter
 test wiring. Source behavior and provenance verification belong to Project 10.
 Use real formatter output on scratch copies to compare to the authored files.
 
+The first approved set is the local task branch
+`codex/project10-surface-examples` at
+`256a11fa993d11cf66654225fadef647913f4241`. It supplies
+`examples/surface/fizzbuzz.lykn`, `examples/surface/church-numerals.lykn`
+and `examples/surface/factorial-cli.lykn`. The [pinned paths and hashes](../../project10-surface-examples/arc01-core-language-lessons/slice01-starter-examples/artifacts/layout-review.md#approved-golden-source)
+record the accepted expected bytes. Compare actual formatter output to them
+when #10 implements its reviewed layout policy. Width behavior and test
+wiring still belong to this slice.
+
 ## Parallel handoff for Project 09
 
 **First executable result.** Get agreement on representative layouts and
@@ -91,3 +100,5 @@ of the port feasibility decision and of #9. Suggested task branch
 - 2026-12-13 v1.1: Prepared the isolated parallel handoff for Project 09.
 - 2026-12-13 v1.2: Linked Project 10 as the source of runnable default-width
   reference examples.
+- 2026-12-13 v1.3: Recorded the first three Operator-approved golden source
+  files and the exact Project 10 source revision.
