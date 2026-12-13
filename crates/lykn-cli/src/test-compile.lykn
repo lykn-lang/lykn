@@ -61,24 +61,42 @@
     specifier
     _request:userConfig))
 
-(bind _request
-  (JSON:parse (Deno:env:get "LYKN_TEST_COMPILER_REQUEST")))
-(Deno:chdir _request:consumerCwd)
-(bind _decoder (new TextDecoder))
-(bind source (Deno:readTextFileSync _request:sourcePath))
-(bind forms (read source))
-(bind expanded
-  (expandWithMacroImports
-    forms
-    (obj :strict _request:strict)
-    (fn (:any callback-forms :any options)
-      (pass0ImportMacros
-        callback-forms
-        (obj
-          :filePath options:filePath
-          :compilationStack options:compilationStack
-          :resolveSpecifier
-            (fn (:string specifier)
-              (resolve-user-specifier specifier _request _decoder)))))))
-(bind javascript (compile expanded))
-(Deno:writeTextFileSync _request:outputPath javascript)
+(func _compile-request
+  :args (:object _request)
+  :returns :string
+  :body
+  (try
+    (block
+      (Deno:chdir _request:consumerCwd)
+      (bind _decoder (new TextDecoder))
+      (bind source (Deno:readTextFileSync _request:sourcePath))
+      (bind forms (read source))
+      (bind expanded
+        (expandWithMacroImports
+          forms
+          (obj :strict _request:strict)
+          (fn (:any callback-forms :any options)
+            (pass0ImportMacros
+              callback-forms
+              (obj
+                :filePath options:filePath
+                :compilationStack options:compilationStack
+                :resolveSpecifier
+                  (fn (:string specifier)
+                    (resolve-user-specifier specifier _request _decoder)))))))
+      (bind javascript (compile expanded))
+      (Deno:writeTextFileSync _request:outputPath javascript)
+      "")
+    (catch error
+      (throw
+        (new Error
+          (template _request:sourcePath ": " error:message)))))
+  "")
+
+(try
+  (_compile-request
+    (JSON:parse (Deno:env:get "LYKN_TEST_COMPILER_REQUEST")))
+  (catch error
+    (console:error (template "lykn test compiler: " error:message))
+    (Deno:exit 1)
+    ""))

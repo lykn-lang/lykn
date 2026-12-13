@@ -352,11 +352,6 @@ fn add_inner(
     let runtime_args = merge_runtime_args(grants, explicit);
     let registration = registration_node(
         &command_name,
-        candidate
-            .package
-            .rsplit('/')
-            .next()
-            .unwrap_or(&candidate.package),
         provider_registration_path,
         &candidate.package,
         entrypoint,
@@ -566,7 +561,6 @@ fn validate_manifest_schema(manifest: &OrderedJson) -> Result<(), AddFailure> {
 
 fn registration_node(
     name: &CommandName,
-    package_basename: &str,
     project: &str,
     package: &str,
     entrypoint: &str,
@@ -607,7 +601,7 @@ fn registration_node(
     registration.insert("name".to_owned(), OrderedJson::String(name.0.clone()));
     registration.insert(
         "summary".to_owned(),
-        OrderedJson::String(format!("Run {package_basename} plugin")),
+        OrderedJson::String(format!("Run {} plugin", name.0)),
     );
     registration.insert("provider".to_owned(), OrderedJson::Object(provider));
     OrderedJson::Object(registration)
