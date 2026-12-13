@@ -80,6 +80,7 @@ function formatSExpr(node) {
 /// - `"eval"` — evaluate a previously compiled macro with the given arguments.
 /// - `"ping"` — health check; returns `"pong"`.
 pub const DENO_EVALUATOR_JS: &str = r#"
+import { fromFileUrl } from "@std/path/from-file-url";
 const decoder = new TextDecoder();
 const encoder = new TextEncoder();
 
@@ -147,7 +148,7 @@ while (true) {
                 const resolved = import.meta.resolve(request.specifier);
                 let fsPath;
                 if (resolved.startsWith("file://")) {
-                    fsPath = new URL(resolved).pathname;
+                    fsPath = fromFileUrl(resolved);
                     // If it points to a file (e.g., mod.js), get the directory
                     if (fsPath.match(/\.[a-z]+$/i)) {
                         fsPath = fsPath.replace(/\/[^/]+$/, "");

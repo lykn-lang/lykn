@@ -1,4 +1,5 @@
 import { resolve as _resolve, dirname as _dirname } from "node:path";
+import { fromFileUrl } from 'jsr:@std/path@1.1.4/from-file-url';
 import { read } from './reader.js';
 import {
   append, array, first, formatSExpr,
@@ -275,7 +276,7 @@ function resolveImportMacrosSpecifier(specifier, filePath, resolveSpecifier) {
     try {
       const resolved = resolveSpecifier(specifier);
       if (resolved.startsWith('file://')) {
-        let fsPath = new URL(resolved).pathname;
+        let fsPath = fromFileUrl(resolved);
         if (/\.[a-z]+$/i.test(fsPath)) {
           fsPath = _dirname(fsPath);
         }
@@ -295,7 +296,7 @@ function resolveImportMacrosSpecifier(specifier, filePath, resolveSpecifier) {
 
   // file: scheme
   if (specifier.startsWith('file://')) {
-    const fsPath = new URL(specifier).pathname;
+    const fsPath = fromFileUrl(specifier);
     return fsPath;
   }
 

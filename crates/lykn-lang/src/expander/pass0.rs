@@ -9,6 +9,7 @@
 
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
+use url::Url;
 
 use crate::ast::sexpr::SExpr;
 use crate::error::LyknError;
@@ -236,8 +237,28 @@ fn resolve_specifier(
     }
 
     // file: scheme — convert to path directly
-    if let Some(path) = module_path.strip_prefix("file://") {
-        return Ok(PathBuf::from(path));
+    if module_path.starts_with("file:") {
+        let url = Url::parse(module_path).map_err(|error| LyknError::Read {
+            message: format!("invalid macro file URL '{module_path}': {error}"),
+            location: SourceLoc::default(),
+        })?;
+        if url.scheme() != "file" {
+            return Err(LyknError::Read {
+                message: format!("macro URL is not a file URL: '{module_path}'"),
+                location: SourceLoc::default(),
+            });
+        }
+        let path = url.to_file_path().map_err(|()| LyknError::Read {
+            message: format!("cannot convert macro file URL to a native path: '{module_path}'"),
+            location: SourceLoc::default(),
+        })?;
+        if path.to_string_lossy().contains('\0') {
+            return Err(LyknError::Read {
+                message: format!("macro file URL contains a NUL byte: '{module_path}'"),
+                location: SourceLoc::default(),
+            });
+        }
+        return Ok(path);
     }
 
     // Tier 2: Import-map lookup (bare name or prefix match)
@@ -1251,6 +1272,27 @@ mod tests {
         let result =
             resolve_specifier("file:///usr/local/lib/macros.lykn", None, None, &mut deno).unwrap();
         assert_eq!(result, PathBuf::from("/usr/local/lib/macros.lykn"));
+    }
+
+    #[test]
+    fn test_resolve_file_url_decodes_native_path_once() {
+        let expected = PathBuf::from("/tmp/arc06 space/has#hash/100%/literal%20/λ.lykn");
+        let url = Url::from_file_path(&expected).expect("fixture path should form a file URL");
+        let mut deno = super::super::deno::DenoSubprocess::spawn().expect("deno should spawn");
+        let result = resolve_specifier(url.as_str(), None, None, &mut deno).unwrap();
+        assert_eq!(result, expected);
+    }
+
+    #[test]
+    fn test_resolve_file_url_reports_malformed_and_unrepresentable_paths() {
+        let mut deno = super::super::deno::DenoSubprocess::spawn().expect("deno should spawn");
+        let malformed = resolve_specifier("file://[invalid", None, None, &mut deno)
+            .expect_err("malformed URL should be rejected");
+        assert!(format!("{malformed}").contains("invalid macro file URL"));
+
+        let nul_path = resolve_specifier("file:///tmp/bad%00name.lykn", None, None, &mut deno)
+            .expect_err("native path conversion must reject NUL");
+        assert!(format!("{nul_path}").contains("contains a NUL byte"));
     }
 
     #[test]
