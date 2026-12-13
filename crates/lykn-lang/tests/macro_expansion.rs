@@ -5,6 +5,7 @@
 
 use lykn_lang::ast::sexpr::SExpr;
 use lykn_lang::expander;
+use lykn_lang::reader;
 use lykn_lang::reader::source_loc::Span;
 
 fn s() -> Span {
@@ -75,6 +76,27 @@ fn expand_leaf_forms_passthrough() {
     ];
     let result = expander::expand(forms.clone(), None, None).unwrap();
     assert_eq!(result, forms);
+}
+
+#[test]
+fn expand_local_macro_from_encoded_file_url_path() {
+    let temp = tempfile::tempdir().expect("create fixture root");
+    let spaced = temp.path().join("space # percent% literal%20 unicode-λ");
+    std::fs::create_dir_all(&spaced).expect("create encoded path fixture");
+    let module = spaced.join("mod.lykn");
+    std::fs::write(&module, "(macro answer () `42)\n").expect("write macro module");
+    let source = spaced.join("main.lykn");
+    std::fs::write(&source, "").expect("write importing source path");
+    let module_url = url::Url::from_file_path(&module).expect("module path becomes file URL");
+    let forms = reader::read(&format!(
+        "(import-macros {:?} (answer))\n(answer)\n",
+        module_url.as_str()
+    ))
+    .expect("read Lykn fixture");
+
+    let expanded = expander::expand(forms, Some(&source), None).expect("expand imported macro");
+    assert_eq!(expanded.len(), 1);
+    assert!(matches!(expanded[0], SExpr::Number { value: 42.0, .. }));
 }
 
 #[test]
