@@ -272,13 +272,15 @@ fn add_inner(
         return super::package::add_registry(
             discovery,
             reserved,
-            source_text,
-            entrypoint_selector,
-            name_selector,
-            dependency_selector,
-            dry_run,
-            explicit_runtime_args,
-            offline,
+            super::package::RegistryAddRequest {
+                specifier: source_text,
+                entrypoint_selector,
+                name_selector,
+                dependency_selector,
+                dry_run,
+                explicit_runtime_args,
+                offline,
+            },
         )
         .map_err(|message| {
             if super::package::is_registry_infrastructure_error(&message) {
