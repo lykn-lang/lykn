@@ -142,40 +142,41 @@ pub(super) fn add_registry(
     reserved: &BTreeSet<String>,
     request: RegistryAddRequest<'_>,
 ) -> Result<(), String> {
-    add_registry_with(
-        discovery,
-        reserved,
-        request.specifier,
-        request.entrypoint_selector,
-        request.name_selector,
-        request.dependency_selector,
-        request.dry_run,
-        request.explicit_runtime_args,
-        request.offline,
-        &PublicRegistry,
-    )
+    add_registry_with(discovery, reserved, request, &PublicRegistry)
 }
 
 pub(super) fn is_registry_infrastructure_error(message: &str) -> bool {
     registry::is_infrastructure_message(message)
 }
 
-#[allow(clippy::too_many_arguments)]
 fn add_registry_with(
     discovery: &super::Discovery,
     reserved: &BTreeSet<String>,
-    specifier: &str,
-    entrypoint_selector: Option<&str>,
-    name_selector: Option<&str>,
-    dependency_selector: Option<&str>,
-    dry_run: bool,
-    explicit_runtime_args: &[String],
-    offline: bool,
+    request: RegistryAddRequest<'_>,
     registry_source: &dyn RegistrySource,
 ) -> Result<(), String> {
     add_registry_with_activation(
         discovery,
         reserved,
+        request,
+        registry_source,
+        package_store::write_lock_atomic,
+        onboarding::commit_manifest_typed,
+    )
+}
+
+fn add_registry_with_activation(
+    discovery: &super::Discovery,
+    reserved: &BTreeSet<String>,
+    request: RegistryAddRequest<'_>,
+    registry_source: &dyn RegistrySource,
+    write_lock: impl Fn(&Path, &package_store::ToolLock) -> Result<(), package_store::LockWriteError>,
+    activate_manifest: impl FnOnce(
+        &ManifestSnapshot,
+        &[u8],
+    ) -> Result<(), onboarding::ManifestCommitError>,
+) -> Result<(), String> {
+    let RegistryAddRequest {
         specifier,
         entrypoint_selector,
         name_selector,
@@ -183,28 +184,7 @@ fn add_registry_with(
         dry_run,
         explicit_runtime_args,
         offline,
-        registry_source,
-        onboarding::commit_manifest_typed,
-    )
-}
-
-#[allow(clippy::too_many_arguments)]
-fn add_registry_with_activation(
-    discovery: &super::Discovery,
-    reserved: &BTreeSet<String>,
-    specifier: &str,
-    entrypoint_selector: Option<&str>,
-    name_selector: Option<&str>,
-    dependency_selector: Option<&str>,
-    dry_run: bool,
-    explicit_runtime_args: &[String],
-    offline: bool,
-    registry_source: &dyn RegistrySource,
-    activate_manifest: impl FnOnce(
-        &ManifestSnapshot,
-        &[u8],
-    ) -> Result<(), onboarding::ManifestCommitError>,
-) -> Result<(), String> {
+    } = request;
     let (package, version) = parse_pin(specifier)
         .ok_or_else(|| "plugin add requires one exact `jsr:@scope/package@X.Y.Z` pin".to_owned())?;
     let root = discovery
@@ -245,15 +225,39 @@ fn add_registry_with_activation(
         registry_source,
     )?;
     let entrypoint = choose_registry_entrypoint(&inspection.descriptor, entrypoint_selector)?;
-    let name_text = name_selector.unwrap_or_else(|| package.rsplit('/').next().unwrap_or(""));
-    let command_name = super::CommandName::parse(name_text)
+    if offline {
+        let record = previous.as_ref().ok_or_else(|| {
+            format!(
+                "offline add requires a matching prepared lock for dependency {dependency:?}; retry online"
+            )
+        })?;
+        package_store::validate_lock_record(&dependency, record)?;
+        if !record.entrypoints.contains(&entrypoint.to_owned()) {
+            return Err(format!(
+                "offline add requires entrypoint {entrypoint:?} in the selected dependency lock; retry online"
+            ));
+        }
+        if record
+            .entrypoints
+            .iter()
+            .any(|key| !inspection.descriptor.entrypoints.contains_key(key))
+        {
+            return Err(format!(
+                "offline add requires the selected lock's complete export set for {dependency:?}; retry online"
+            ));
+        }
+    }
+    let name_text = name_selector
+        .map(str::to_owned)
+        .unwrap_or_else(|| package.rsplit('/').next().unwrap_or("").to_owned());
+    let command_name = super::CommandName::parse(&name_text)
         .map_err(|why| format!("invalid command name {name_text:?}: {why}"))?;
-    if reserved.contains(name_text) {
+    if reserved.contains(&name_text) {
         return Err(format!(
             "command name {name_text:?} is reserved by a core command or alias"
         ));
     }
-    if discovery.is_disabled(name_text) {
+    if discovery.is_disabled(&name_text) {
         return Err(format!(
             "command name {name_text:?} is already claimed by a disabled registration"
         ));
@@ -267,8 +271,20 @@ fn add_registry_with_activation(
     let asset_paths = inspection
         .assets
         .iter()
-        .map(|asset| generation_path.join("files").join(asset))
-        .collect::<Vec<_>>();
+        .map(|asset| {
+            generation_path
+                .join("files")
+                .join(asset)
+                .strip_prefix(&root)
+                .map(Path::to_path_buf)
+                .map_err(|_| {
+                    format!(
+                        "verified package asset {} is outside the consumer root",
+                        asset.display()
+                    )
+                })
+        })
+        .collect::<Result<Vec<_>, _>>()?;
     if !asset_paths.is_empty() {
         let mut values = Vec::new();
         for path in asset_paths {
@@ -311,7 +327,7 @@ fn add_registry_with_activation(
         specifier,
         dependency: &dependency,
         entrypoint,
-        name: name_text,
+        name: &name_text,
         runtime_args: &runtime_args,
         inspection: &inspection,
         dry_run,
@@ -320,20 +336,24 @@ fn add_registry_with_activation(
         return Ok(());
     }
     prepare_registry_add(
-        &root,
-        &snapshot,
-        &proposed_bytes,
-        &package,
-        &version,
-        specifier,
-        &dependency,
-        entrypoint,
-        &inspection.integrity,
-        previous,
-        lock,
-        previous_lock_bytes,
-        offline,
+        RegistryPreparationIntent {
+            root: &root,
+            snapshot: &snapshot,
+            proposed_manifest: &proposed_bytes,
+            group: PackageGroup {
+                package,
+                version,
+                specifier: specifier.to_owned(),
+                entrypoints: BTreeSet::from([entrypoint.to_owned()]),
+            },
+            dependency,
+            inspected_integrity: inspection.integrity,
+            lock,
+            previous_lock_bytes,
+            offline,
+        },
         registry_source,
+        write_lock,
         activate_manifest,
     )?;
     if identical_registration {
@@ -672,27 +692,38 @@ fn print_registry_plan(plan: RegistryPlan<'_>) {
     }
 }
 
-#[allow(clippy::too_many_arguments)]
-fn prepare_registry_add(
-    root: &Path,
-    snapshot: &ManifestSnapshot,
-    proposed_manifest: &[u8],
-    package: &str,
-    version: &str,
-    specifier: &str,
-    dependency: &str,
-    entrypoint: &str,
-    integrity: &str,
-    previous: Option<PackageRecord>,
-    mut lock: package_store::ToolLock,
+struct RegistryPreparationIntent<'a> {
+    root: &'a Path,
+    snapshot: &'a ManifestSnapshot,
+    proposed_manifest: &'a [u8],
+    group: PackageGroup,
+    dependency: String,
+    inspected_integrity: String,
+    lock: package_store::ToolLock,
     previous_lock_bytes: Option<Vec<u8>>,
     offline: bool,
+}
+
+fn prepare_registry_add(
+    intent: RegistryPreparationIntent<'_>,
     registry_source: &dyn RegistrySource,
+    write_lock: impl Fn(&Path, &package_store::ToolLock) -> Result<(), package_store::LockWriteError>,
     activate_manifest: impl FnOnce(
         &ManifestSnapshot,
         &[u8],
     ) -> Result<(), onboarding::ManifestCommitError>,
 ) -> Result<(), String> {
+    let RegistryPreparationIntent {
+        root,
+        snapshot,
+        proposed_manifest,
+        group,
+        dependency,
+        inspected_integrity,
+        mut lock,
+        previous_lock_bytes,
+        offline,
+    } = intent;
     let guard = PrepareGuard::acquire(root)?;
     let project_path = root.join("project.json");
     if fs::read(&project_path).ok().as_deref() != Some(snapshot.original.as_slice()) {
@@ -701,102 +732,46 @@ fn prepare_registry_add(
                 .to_owned(),
         );
     }
-    let original_lock = package_store::load_lock(root)?.1;
-    if original_lock != previous_lock_bytes {
+    if package_store::load_lock(root)?.1 != previous_lock_bytes {
         return Err(
             "consumer plugin lock changed before registry preparation; retry plugin add".to_owned(),
         );
     }
-    let same_pin = previous
-        .as_ref()
-        .is_some_and(|record| record.specifier == specifier);
-    if offline && !same_pin {
-        return Err(format!(
-            "offline add requires a matching prepared lock for dependency {dependency:?}"
-        ));
-    }
-    let mut entrypoints = BTreeSet::from([entrypoint.to_owned()]);
-    if same_pin && !offline {
-        entrypoints.extend(previous.as_ref().unwrap().entrypoints.iter().cloned());
-    }
-    if offline
-        && previous
-            .as_ref()
-            .is_some_and(|record| !record.entrypoints.contains(&entrypoint.to_owned()))
-    {
-        return Err(format!(
-            "offline add requires entrypoint {entrypoint:?} in the selected dependency lock; retry online"
-        ));
-    }
-    let prepared_integrity = if same_pin {
-        previous.as_ref().unwrap().integrity.as_str()
-    } else {
-        integrity
-    };
-    if prepared_integrity != integrity {
-        return Err("inspected package metadata integrity changed before preparation".to_owned());
-    }
-    let (generation, final_path, metadata, built_integrity, staging) = prepare_generation(
-        root,
-        package,
-        version,
-        Some(prepared_integrity),
-        offline,
-        registry_source,
-    )?;
-    if built_integrity != integrity {
-        return Err(
-            "prepared package metadata integrity differs from inspected registry metadata"
-                .to_owned(),
-        );
-    }
-    for selected in &entrypoints {
-        package_store::validate_descriptor(
-            &generation.join("files"),
-            package,
-            version,
-            selected,
-            &metadata.exports,
-        )?;
-    }
-    let prior_lock = same_pin.then(|| previous.as_ref().unwrap().deno_lock.clone());
-    let deno_lock = prepare_graph(GraphPreparation {
-        root,
-        files_root: &generation.join("files"),
-        metadata: &metadata,
-        entrypoints: &entrypoints,
-        prior_lock,
+    let previous = lock.packages.get(&dependency).cloned();
+    let package_intent = PackagePreparationIntent {
+        snapshot: ConsumerSnapshot {
+            manifest: snapshot.original.clone(),
+            tool_lock: previous_lock_bytes.clone(),
+        },
+        aliases: BTreeMap::from([(
+            dependency.clone(),
+            AliasPreparation {
+                group,
+                previous,
+                expected_integrity: Some(inspected_integrity),
+                preserve_same_pin_entrypoints: true,
+                prepare_command: None,
+            },
+        )]),
         frozen: offline,
         offline,
-        alias: dependency,
-    })?;
-    let record = PackageRecord {
-        specifier: specifier.to_owned(),
-        integrity: integrity.to_owned(),
-        entrypoints: entrypoints.into_iter().collect(),
-        deno_lock,
     };
-    package_store::validate_lock_record(dependency, &record)?;
-    let lock_changed = lock.packages.get(dependency) != Some(&record);
-    lock.packages.insert(dependency.to_owned(), record);
+    let mut prepared = prepare_package_state(root, package_intent, registry_source)?;
+    let project_path = root.join("project.json");
     validate_prepare_snapshot(
         root,
         &project_path,
-        &snapshot.original,
-        &previous_lock_bytes,
+        &prepared.snapshot.manifest,
+        &prepared.snapshot.tool_lock,
     )?;
-    let mut generations = BTreeMap::from([(
-        (package.to_owned(), version.to_owned()),
-        GenerationWork {
-            generation,
-            final_path,
-            metadata,
-            integrity: integrity.to_owned(),
-            staging,
-        },
-    )]);
-    publish_generations(&mut generations)?;
-    let mut lock_durability_warning = None;
+    let record = prepared
+        .records
+        .remove(&dependency)
+        .expect("registry preparation returns the requested dependency record");
+    let lock_changed = lock.packages.get(&dependency) != Some(&record);
+    lock.packages.insert(dependency.clone(), record);
+    publish_generations(&mut prepared.generations)?;
+
     let expected_lock_bytes = if lock_changed {
         let mut bytes = serde_json::to_vec_pretty(&lock)
             .map_err(|error| format!("cannot encode updated tool lock: {error}"))?;
@@ -806,26 +781,40 @@ fn prepare_registry_add(
         previous_lock_bytes.clone()
     };
     if lock_changed {
-        match package_store::write_lock_atomic(root, &lock) {
+        match write_lock(root, &lock) {
             Ok(()) => {}
-            Err(package_store::LockWriteError::BeforeCommit(message)) => return Err(message),
+            Err(package_store::LockWriteError::BeforeCommit(message)) => {
+                let state = if proposed_manifest == snapshot.original {
+                    "the identical existing registration remains active"
+                } else {
+                    "the new command remains inactive"
+                };
+                return Err(format!(
+                    "{message}; old tool lock remains selected, manifest activation was not attempted, and the prepared generation may be retained; {state}"
+                ));
+            }
             Err(package_store::LockWriteError::CommittedDurabilityUnconfirmed {
                 lock_path,
                 detail,
             }) => {
-                lock_durability_warning = Some(format!(
-                    "tool lock {} was committed but parent-directory durability is unconfirmed: {detail}",
+                let state = if proposed_manifest == snapshot.original {
+                    "the identical existing registration remains active"
+                } else {
+                    "the new command remains inactive"
+                };
+                return Err(format!(
+                    "plugin add COMMITTED: tool lock {} was renamed but parent-directory durability is unconfirmed: {detail}; manifest activation was not attempted; {state}",
                     lock_path.display()
                 ));
             }
         }
     }
     let project_unchanged =
-        fs::read(&project_path).ok().as_deref() == Some(snapshot.original.as_slice());
+        fs::read(&project_path).ok().as_deref() == Some(prepared.snapshot.manifest.as_slice());
     let lock_unchanged = package_store::load_lock(root)?.1 == expected_lock_bytes;
     if !project_unchanged || !lock_unchanged {
         return Err(format!(
-            "consumer project or plugin lock changed before manifest activation (project unchanged: {project_unchanged}, lock unchanged: {lock_unchanged}); prepared package state is retained but inactive"
+            "consumer project or plugin lock changed before manifest activation (project unchanged: {project_unchanged}, lock unchanged: {lock_unchanged}); activation was not attempted and prepared state is retained"
         ));
     }
     if proposed_manifest != snapshot.original {
@@ -835,9 +824,6 @@ fn prepare_registry_add(
             }
             onboarding::ManifestCommitError::CommittedDurability(message) => message,
         })?;
-    }
-    if let Some(warning) = lock_durability_warning {
-        eprintln!("warning: package command is active but {warning}");
     }
     drop(guard);
     Ok(())
@@ -921,6 +907,32 @@ struct PackageGroup {
     entrypoints: BTreeSet<String>,
 }
 
+struct ConsumerSnapshot {
+    manifest: Vec<u8>,
+    tool_lock: Option<Vec<u8>>,
+}
+
+struct AliasPreparation {
+    group: PackageGroup,
+    previous: Option<PackageRecord>,
+    expected_integrity: Option<String>,
+    preserve_same_pin_entrypoints: bool,
+    prepare_command: Option<String>,
+}
+
+struct PackagePreparationIntent {
+    snapshot: ConsumerSnapshot,
+    aliases: BTreeMap<String, AliasPreparation>,
+    frozen: bool,
+    offline: bool,
+}
+
+struct PreparedPackageState {
+    snapshot: ConsumerSnapshot,
+    generations: BTreeMap<(String, String), GenerationWork>,
+    records: BTreeMap<String, PackageRecord>,
+}
+
 trait RegistrySource {
     fn fetch(&self, path: &[&str], max_bytes: u64, deno_dir: &Path) -> Result<Vec<u8>, String>;
 
@@ -987,6 +999,127 @@ struct GenerationWork {
     metadata: RegistryMetadata,
     integrity: String,
     staging: Option<StagingPath>,
+}
+
+fn prepare_package_state(
+    root: &Path,
+    intent: PackagePreparationIntent,
+    registry_source: &dyn RegistrySource,
+) -> Result<PreparedPackageState, String> {
+    let mut generations = BTreeMap::<(String, String), GenerationWork>::new();
+    let mut records = BTreeMap::new();
+    for (alias, preparation) in intent.aliases {
+        let AliasPreparation {
+            group,
+            previous,
+            expected_integrity,
+            preserve_same_pin_entrypoints,
+            prepare_command,
+        } = preparation;
+        let same_pin = previous
+            .as_ref()
+            .is_some_and(|record| record.specifier == group.specifier);
+        if intent.frozen {
+            let record = previous.as_ref().ok_or_else(|| {
+                format!(
+                    "package alias {alias:?} is not prepared; run `lykn plugin prepare {}`",
+                    prepare_command.as_deref().unwrap_or("")
+                )
+            })?;
+            if record.specifier != group.specifier {
+                return Err(format!(
+                    "package alias {alias:?} pin changed; run `lykn plugin prepare`"
+                ));
+            }
+            if !group
+                .entrypoints
+                .iter()
+                .all(|key| record.entrypoints.binary_search(key).is_ok())
+            {
+                return Err(format!(
+                    "package alias {alias:?} entrypoint is not prepared; run `lykn plugin prepare`"
+                ));
+            }
+        }
+        let mut entrypoints = group.entrypoints;
+        if same_pin && preserve_same_pin_entrypoints {
+            entrypoints.extend(previous.as_ref().unwrap().entrypoints.iter().cloned());
+        }
+        let record_integrity = if same_pin {
+            previous.as_ref().unwrap().integrity.clone()
+        } else {
+            expected_integrity.clone().unwrap_or_default()
+        };
+        if expected_integrity
+            .as_ref()
+            .is_some_and(|expected| expected != &record_integrity)
+        {
+            return Err(format!(
+                "inspected package metadata integrity changed for dependency {alias:?}"
+            ));
+        }
+        let generation_key = (group.package.clone(), group.version.clone());
+        if !generations.contains_key(&generation_key) {
+            let expected = (!record_integrity.is_empty()).then_some(record_integrity.as_str());
+            let (generation, final_path, metadata, integrity, staging) = prepare_generation(
+                root,
+                &group.package,
+                &group.version,
+                expected,
+                intent.offline,
+                registry_source,
+            )?;
+            generations.insert(
+                generation_key.clone(),
+                GenerationWork {
+                    generation,
+                    final_path,
+                    metadata,
+                    integrity,
+                    staging,
+                },
+            );
+        }
+        let prepared = generations.get(&generation_key).unwrap();
+        if !record_integrity.is_empty() && prepared.integrity != record_integrity {
+            return Err(format!(
+                "dependency alias {alias:?} has a conflicting locked metadata integrity for {}@{}",
+                group.package, group.version
+            ));
+        }
+        for entrypoint in &entrypoints {
+            package_store::validate_descriptor(
+                &prepared.generation.join("files"),
+                &group.package,
+                &group.version,
+                entrypoint,
+                &prepared.metadata.exports,
+            )?;
+        }
+        let deno_lock = prepare_graph(GraphPreparation {
+            root,
+            files_root: &prepared.generation.join("files"),
+            metadata: &prepared.metadata,
+            entrypoints: &entrypoints,
+            prior_lock: same_pin.then(|| previous.as_ref().unwrap().deno_lock.clone()),
+            frozen: intent.frozen,
+            offline: intent.offline,
+            alias: &alias,
+        })?;
+        let record = PackageRecord {
+            specifier: group.specifier,
+            integrity: prepared.integrity.clone(),
+            entrypoints: entrypoints.into_iter().collect(),
+            deno_lock,
+        };
+        package_store::validate_lock_record(&alias, &record)?;
+        records.insert(alias, record);
+    }
+    Ok(PreparedPackageState {
+        snapshot: intent.snapshot,
+        generations,
+        records,
+    })
 }
 
 impl Drop for StagingPath {
@@ -1114,128 +1247,75 @@ fn prepare_selected_impl(
         group.entrypoints.insert(provider.entrypoint.clone());
     }
 
-    let mut generations = BTreeMap::<(String, String), GenerationWork>::new();
-    let mut work = Vec::new();
-    for (alias, group) in groups {
-        let previous = lock.packages.get(&alias).cloned();
-        let same_pin = previous
-            .as_ref()
-            .is_some_and(|record| record.specifier == group.specifier);
-        if frozen {
-            let record = previous.as_ref().ok_or_else(|| {
-                format!(
-                    "package alias {alias:?} is not prepared; run `lykn plugin prepare {}`",
-                    selected
-                        .values()
-                        .find(|(_, p)| p.dependency == alias)
-                        .map(|(c, _)| c.name.0.as_str())
-                        .unwrap_or("")
-                )
-            })?;
-            if record.specifier != group.specifier {
-                return Err(format!(
-                    "package alias {alias:?} pin changed; run `lykn plugin prepare`"
-                ));
-            }
-            if !group
-                .entrypoints
-                .iter()
-                .all(|key| record.entrypoints.binary_search(key).is_ok())
-            {
-                return Err(format!(
-                    "package alias {alias:?} entrypoint is not prepared; run `lykn plugin prepare`"
-                ));
-            }
-        }
-        let mut entrypoints = group.entrypoints.clone();
-        if !frozen && same_pin {
-            entrypoints.extend(previous.as_ref().unwrap().entrypoints.iter().cloned());
-        }
-        let record_integrity = same_pin.then(|| previous.as_ref().unwrap().integrity.clone());
-        let generation_key = (group.package.clone(), group.version.clone());
-        if !generations.contains_key(&generation_key) {
-            let (generation, final_path, metadata, integrity, staging) = prepare_generation(
-                root,
-                &group.package,
-                &group.version,
-                record_integrity.as_deref(),
-                offline,
-                registry_source,
-            )?;
-            generations.insert(
-                generation_key.clone(),
-                GenerationWork {
-                    generation,
-                    final_path,
-                    metadata,
-                    integrity,
-                    staging,
+    let aliases = groups
+        .into_iter()
+        .map(|(alias, group)| {
+            let prepare_command = selected
+                .values()
+                .find(|(_, provider)| provider.dependency == alias)
+                .map(|(command, _)| command.name.0.clone());
+            let previous = lock.packages.get(&alias).cloned();
+            (
+                alias,
+                AliasPreparation {
+                    group,
+                    previous,
+                    expected_integrity: None,
+                    preserve_same_pin_entrypoints: !frozen,
+                    prepare_command,
                 },
-            );
-        }
-        let prepared = generations.get(&generation_key).unwrap();
-        if record_integrity
-            .as_deref()
-            .is_some_and(|expected| expected != prepared.integrity)
-        {
-            return Err(format!(
-                "dependency alias {alias:?} has a conflicting locked metadata integrity for {}@{}",
-                group.package, group.version
-            ));
-        }
-        let generation = &prepared.generation;
-        let metadata = &prepared.metadata;
-        for entrypoint in &entrypoints {
-            package_store::validate_descriptor(
-                &generation.join("files"),
-                &group.package,
-                &group.version,
-                entrypoint,
-                &metadata.exports,
-            )?;
-        }
-        let deno_lock = prepare_graph(GraphPreparation {
-            root,
-            files_root: &generation.join("files"),
-            metadata,
-            entrypoints: &entrypoints,
-            prior_lock: same_pin.then(|| previous.as_ref().unwrap().deno_lock.clone()),
+            )
+        })
+        .collect();
+    let mut prepared = prepare_package_state(
+        root,
+        PackagePreparationIntent {
+            snapshot: ConsumerSnapshot {
+                manifest: source_snapshot,
+                tool_lock: previous_lock_bytes,
+            },
+            aliases,
             frozen,
             offline,
-            alias: &alias,
-        })?;
-        let mut sorted_entrypoints = entrypoints.into_iter().collect::<Vec<_>>();
-        sorted_entrypoints.sort();
-        let record = PackageRecord {
-            specifier: group.specifier,
-            integrity: prepared.integrity.clone(),
-            entrypoints: sorted_entrypoints,
-            deno_lock,
-        };
-        package_store::validate_lock_record(&alias, &record)?;
-        work.push((alias, record, generation_key));
-    }
-
+        },
+        registry_source,
+    )?;
     if frozen {
-        validate_prepare_snapshot(root, &project_path, &source_snapshot, &previous_lock_bytes)?;
-        publish_generations(&mut generations)?;
+        validate_prepare_snapshot(
+            root,
+            &project_path,
+            &prepared.snapshot.manifest,
+            &prepared.snapshot.tool_lock,
+        )?;
+        publish_generations(&mut prepared.generations)?;
         drop(guard);
         return Ok(());
     }
     let mut lock_changed = false;
-    for (alias, record, _) in &work {
+    for (alias, record) in &prepared.records {
         lock_changed |= lock.packages.get(alias) != Some(record);
         lock.packages.insert(alias.clone(), record.clone());
     }
-    let has_staged_generation = generations
+    let has_staged_generation = prepared
+        .generations
         .values()
         .any(|generation| generation.staging.is_some());
     if !lock_changed && !has_staged_generation {
-        validate_prepare_snapshot(root, &project_path, &source_snapshot, &previous_lock_bytes)?;
+        validate_prepare_snapshot(
+            root,
+            &project_path,
+            &prepared.snapshot.manifest,
+            &prepared.snapshot.tool_lock,
+        )?;
         return Ok(());
     }
-    validate_prepare_snapshot(root, &project_path, &source_snapshot, &previous_lock_bytes)?;
-    publish_generations(&mut generations)?;
+    validate_prepare_snapshot(
+        root,
+        &project_path,
+        &prepared.snapshot.manifest,
+        &prepared.snapshot.tool_lock,
+    )?;
+    publish_generations(&mut prepared.generations)?;
     if lock_changed {
         write_lock(root, &lock).map_err(package_store::LockWriteError::diagnostic)?;
     }
@@ -2248,13 +2328,15 @@ mod tests {
         let error = add_registry_with(
             &discovery,
             &BTreeSet::new(),
-            specifier,
-            None,
-            Some("fixture-tool"),
-            None,
-            false,
-            &[],
-            true,
+            RegistryAddRequest {
+                specifier,
+                entrypoint_selector: None,
+                name_selector: Some("fixture-tool"),
+                dependency_selector: None,
+                dry_run: false,
+                explicit_runtime_args: &[],
+                offline: true,
+            },
             &registry,
         )
         .unwrap_err();
@@ -2279,17 +2361,26 @@ mod tests {
         fs::write(root.join("project.json"), b"{\"name\":\"consumer\"}\n").unwrap();
         let marker = root.join("provider-evaluated");
         let source = format!(
-            "(Deno:writeTextFileSync {:?} \"executed\")",
+            "(if (= (get Deno:args 0) \"mark\") (Deno:writeTextFileSync {:?} \"executed\") (console:log \"first export\"))",
             marker.to_string_lossy()
         );
         let cli =
             crate::compile::compile_source(&source, Some(Path::new("cli.lykn")), false, false)
                 .unwrap()
                 .into_bytes();
+        let check = crate::compile::compile_source(
+            r#"(console:log "second export")"#,
+            Some(Path::new("check.lykn")),
+            false,
+            false,
+        )
+        .unwrap()
+        .into_bytes();
         let asset = b"greeting asset".to_vec();
-        let descriptor = br#"{"version":1,"package":"@scope/registry-tool","packageVersion":"1.2.3","entrypoints":{"./cli":"./cli.js"},"assets":["assets/greeting.txt"]}"#.to_vec();
+        let descriptor = br#"{"version":1,"package":"@scope/registry-tool","packageVersion":"1.2.3","entrypoints":{"./check":"./check.js","./cli":"./cli.js"},"assets":["assets/greeting.txt"]}"#.to_vec();
         let files = BTreeMap::from([
             ("cli.js".to_owned(), cli),
+            ("check.js".to_owned(), check),
             ("assets/greeting.txt".to_owned(), asset),
             (package_store::DESCRIPTOR_FILE.to_owned(), descriptor),
         ]);
@@ -2306,7 +2397,7 @@ mod tests {
             })
             .collect::<serde_json::Map<_, _>>();
         let raw_metadata = serde_json::to_vec(&serde_json::json!({
-            "exports": {"./cli":"./cli.js"},
+            "exports": {"./check":"./check.js", "./cli":"./cli.js"},
             "manifest": manifest,
         }))
         .unwrap();
@@ -2327,13 +2418,15 @@ mod tests {
         add_registry_with(
             &discovery,
             &BTreeSet::new(),
-            specifier,
-            None,
-            Some("fixture-tool"),
-            None,
-            true,
-            &[],
-            false,
+            RegistryAddRequest {
+                specifier,
+                entrypoint_selector: Some("./cli"),
+                name_selector: Some("fixture-tool"),
+                dependency_selector: None,
+                dry_run: true,
+                explicit_runtime_args: &[],
+                offline: false,
+            },
             &registry,
         )
         .unwrap();
@@ -2353,13 +2446,15 @@ mod tests {
         add_registry_with(
             &discovery,
             &BTreeSet::new(),
-            specifier,
-            None,
-            Some("fixture-tool"),
-            None,
-            false,
-            &[],
-            false,
+            RegistryAddRequest {
+                specifier,
+                entrypoint_selector: Some("./cli"),
+                name_selector: Some("fixture-tool"),
+                dependency_selector: None,
+                dry_run: false,
+                explicit_runtime_args: &[],
+                offline: false,
+            },
             &registry,
         )
         .unwrap();
@@ -2390,12 +2485,51 @@ mod tests {
         let generation =
             package_store::cache_path(root, "@scope/registry-tool", "1.2.3", &record.integrity);
         assert!(generation.join("files/cli.js").is_file());
+        assert!(generation.join("files/check.js").is_file());
         assert!(generation.join("files/assets/greeting.txt").is_file());
+        let expected_asset_grant = format!(
+            "--allow-read={}",
+            generation
+                .join("files/assets/greeting.txt")
+                .strip_prefix(root)
+                .unwrap()
+                .display()
+        );
+        assert!(
+            command["provider"]["runtimeArgs"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .any(|argument| argument.as_str() == Some(expected_asset_grant.as_str()))
+        );
+        assert!(!expected_asset_grant.contains(&root.to_string_lossy().to_string()));
         assert!(
             !marker.exists(),
             "static add or graph preparation evaluated provider code"
         );
         assert!(!root.join("target/lykn/plugins/prepare.guard").exists());
+
+        add_registry_with(
+            &super::super::discover(root, &BTreeSet::new()),
+            &BTreeSet::new(),
+            RegistryAddRequest {
+                specifier,
+                entrypoint_selector: Some("./check"),
+                name_selector: Some("fixture-second"),
+                dependency_selector: Some("@scope/registry-tool"),
+                dry_run: false,
+                explicit_runtime_args: &[],
+                offline: false,
+            },
+            &registry,
+        )
+        .unwrap();
+        let lock: package_store::ToolLock =
+            serde_json::from_slice(&fs::read(root.join(package_store::TOOL_LOCK)).unwrap())
+                .unwrap();
+        let record = lock.packages.get("@scope/registry-tool").unwrap();
+        assert_eq!(record.entrypoints, ["./check", "./cli"]);
+        assert!(record.deno_lock.is_none(), "fixture graph should be empty");
 
         let manifest_after_add = fs::read(root.join("project.json")).unwrap();
         let lock_after_add = fs::read(root.join(package_store::TOOL_LOCK)).unwrap();
@@ -2404,13 +2538,78 @@ mod tests {
         add_registry_with(
             &discovery,
             &BTreeSet::new(),
-            specifier,
-            None,
-            Some("fixture-tool"),
-            None,
-            false,
-            &[],
-            true,
+            RegistryAddRequest {
+                specifier,
+                entrypoint_selector: Some("./cli"),
+                name_selector: Some("fixture-tool"),
+                dependency_selector: Some("@scope/registry-tool"),
+                dry_run: true,
+                explicit_runtime_args: &[],
+                offline: true,
+            },
+            &registry,
+        )
+        .unwrap();
+        assert_eq!(
+            fs::read(root.join("project.json")).unwrap(),
+            manifest_after_add
+        );
+        assert_eq!(
+            fs::read(root.join(package_store::TOOL_LOCK)).unwrap(),
+            lock_after_add
+        );
+        assert_eq!(registry.requests.lock().unwrap().len(), request_count);
+
+        let mut lock_without_entrypoint = lock.clone();
+        lock_without_entrypoint
+            .packages
+            .get_mut("@scope/registry-tool")
+            .unwrap()
+            .entrypoints
+            .clear();
+        package_store::write_lock_atomic(root, &lock_without_entrypoint).unwrap();
+        let invalid_entrypoint_bytes = fs::read(root.join(package_store::TOOL_LOCK)).unwrap();
+        for dry_run in [true, false] {
+            let error = add_registry_with(
+                &discovery,
+                &BTreeSet::new(),
+                RegistryAddRequest {
+                    specifier,
+                    entrypoint_selector: Some("./cli"),
+                    name_selector: Some("missing-entrypoint"),
+                    dependency_selector: Some("@scope/registry-tool"),
+                    dry_run,
+                    explicit_runtime_args: &[],
+                    offline: true,
+                },
+                &registry,
+            )
+            .unwrap_err();
+            assert!(error.contains("offline add requires entrypoint"), "{error}");
+            assert_eq!(
+                fs::read(root.join("project.json")).unwrap(),
+                manifest_after_add
+            );
+            assert_eq!(
+                fs::read(root.join(package_store::TOOL_LOCK)).unwrap(),
+                invalid_entrypoint_bytes
+            );
+            assert_eq!(registry.requests.lock().unwrap().len(), request_count);
+        }
+        fs::write(root.join(package_store::TOOL_LOCK), &lock_after_add).unwrap();
+
+        add_registry_with(
+            &discovery,
+            &BTreeSet::new(),
+            RegistryAddRequest {
+                specifier,
+                entrypoint_selector: Some("./cli"),
+                name_selector: Some("fixture-tool"),
+                dependency_selector: None,
+                dry_run: false,
+                explicit_runtime_args: &[],
+                offline: true,
+            },
             &registry,
         )
         .unwrap();
@@ -2427,13 +2626,15 @@ mod tests {
         add_registry_with(
             &discovery,
             &BTreeSet::new(),
-            specifier,
-            None,
-            Some("fixture-again"),
-            None,
-            false,
-            &[],
-            true,
+            RegistryAddRequest {
+                specifier,
+                entrypoint_selector: Some("./cli"),
+                name_selector: Some("fixture-again"),
+                dependency_selector: Some("@scope/registry-tool"),
+                dry_run: false,
+                explicit_runtime_args: &[],
+                offline: true,
+            },
             &registry,
         )
         .unwrap();
@@ -2449,8 +2650,38 @@ mod tests {
                 .as_array()
                 .unwrap()
                 .len(),
-            2
+            3
         );
+        let discovery = super::super::discover(root, &BTreeSet::new());
+        let executable = std::env::current_exe()
+            .unwrap()
+            .to_string_lossy()
+            .into_owned();
+        for (name, expected) in [
+            ("fixture-tool", "first export"),
+            ("fixture-second", "second export"),
+        ] {
+            let plugin = discovery.get(name).unwrap();
+            let super::super::Provider::Package(provider) = &plugin.provider else {
+                panic!("expected generated package provider")
+            };
+            let mut invocation = prepare_package_invocation(
+                plugin,
+                provider,
+                root,
+                &executable,
+                "{}".to_owned(),
+                &[],
+            )
+            .unwrap();
+            let output = invocation.command.output().unwrap();
+            assert!(output.status.success());
+            assert!(
+                String::from_utf8_lossy(&output.stdout).contains(expected),
+                "command {name} did not invoke its retained export: {}",
+                String::from_utf8_lossy(&output.stdout)
+            );
+        }
     }
 
     #[test]
@@ -2520,13 +2751,15 @@ mod tests {
         add_registry_with(
             &discovery,
             &BTreeSet::new(),
-            specifier,
-            None,
-            None,
-            None,
-            false,
-            &[],
-            false,
+            RegistryAddRequest {
+                specifier,
+                entrypoint_selector: None,
+                name_selector: None,
+                dependency_selector: None,
+                dry_run: false,
+                explicit_runtime_args: &[],
+                offline: false,
+            },
             &registry,
         )
         .unwrap();
@@ -2581,13 +2814,15 @@ mod tests {
         add_registry_with(
             &discovery,
             &BTreeSet::new(),
-            specifier,
-            None,
-            Some("scoped-tool"),
-            None,
-            false,
-            &scoped_args,
-            false,
+            RegistryAddRequest {
+                specifier,
+                entrypoint_selector: None,
+                name_selector: Some("scoped-tool"),
+                dependency_selector: None,
+                dry_run: false,
+                explicit_runtime_args: &scoped_args,
+                offline: false,
+            },
             &registry,
         )
         .unwrap();
@@ -2675,13 +2910,15 @@ mod tests {
         add_registry_with(
             &discovery,
             &BTreeSet::new(),
-            specifier,
-            None,
-            Some("healthy-tool"),
-            None,
-            false,
-            &[],
-            false,
+            RegistryAddRequest {
+                specifier,
+                entrypoint_selector: None,
+                name_selector: Some("healthy-tool"),
+                dependency_selector: None,
+                dry_run: false,
+                explicit_runtime_args: &[],
+                offline: false,
+            },
             &registry,
         )
         .unwrap();
@@ -2692,14 +2929,17 @@ mod tests {
         let result = add_registry_with_activation(
             &discovery,
             &BTreeSet::new(),
-            specifier,
-            None,
-            Some("second-tool"),
-            Some("second-alias"),
-            false,
-            &[],
-            false,
+            RegistryAddRequest {
+                specifier,
+                entrypoint_selector: None,
+                name_selector: Some("second-tool"),
+                dependency_selector: Some("second-alias"),
+                dry_run: false,
+                explicit_runtime_args: &[],
+                offline: false,
+            },
             &registry,
+            package_store::write_lock_atomic,
             |snapshot, proposed| {
                 onboarding::commit_manifest_at_typed(
                     snapshot,
@@ -2762,13 +3002,15 @@ mod tests {
         add_registry_with(
             &retry_discovery,
             &BTreeSet::new(),
-            specifier,
-            None,
-            Some("second-tool"),
-            Some("second-alias"),
-            false,
-            &[],
-            false,
+            RegistryAddRequest {
+                specifier,
+                entrypoint_selector: None,
+                name_selector: Some("second-tool"),
+                dependency_selector: Some("second-alias"),
+                dry_run: false,
+                explicit_runtime_args: &[],
+                offline: false,
+            },
             &registry,
         )
         .unwrap();
@@ -2779,14 +3021,17 @@ mod tests {
         let committed = add_registry_with_activation(
             &super::super::discover(root, &BTreeSet::new()),
             &BTreeSet::new(),
-            specifier,
-            None,
-            Some("third-tool"),
-            Some("third-alias"),
-            false,
-            &[],
-            false,
+            RegistryAddRequest {
+                specifier,
+                entrypoint_selector: None,
+                name_selector: Some("third-tool"),
+                dependency_selector: Some("third-alias"),
+                dry_run: false,
+                explicit_runtime_args: &[],
+                offline: false,
+            },
             &registry,
+            package_store::write_lock_atomic,
             |snapshot, proposed| {
                 onboarding::commit_manifest_at_typed(
                     snapshot,
@@ -2975,6 +3220,309 @@ mod tests {
         }
     }
 
+    #[test]
+    fn registry_lock_commit_failures_stop_before_manifest_and_retry() {
+        let temp = tempfile::tempdir().unwrap();
+        let root = temp.path();
+        let specifier = "jsr:@scope/lock-tool@1.2.3";
+        fs::write(root.join("project.json"), b"{\"name\":\"consumer\"}\n").unwrap();
+        let cli = crate::compile::compile_source(
+            r#"(console:log "healthy lock command")"#,
+            Some(Path::new("cli.lykn")),
+            false,
+            false,
+        )
+        .unwrap()
+        .into_bytes();
+        let descriptor = br#"{"version":1,"package":"@scope/lock-tool","packageVersion":"1.2.3","entrypoints":{"./cli":"./cli.js"},"assets":[]}"#.to_vec();
+        let files = BTreeMap::from([
+            ("cli.js".to_owned(), cli),
+            (package_store::DESCRIPTOR_FILE.to_owned(), descriptor),
+        ]);
+        let manifest = files
+            .iter()
+            .map(|(path, bytes)| {
+                (
+                    format!("/{path}"),
+                    serde_json::json!({
+                        "size": bytes.len(),
+                        "checksum": package_store::sha_integrity(bytes),
+                    }),
+                )
+            })
+            .collect::<serde_json::Map<_, _>>();
+        let raw_metadata = serde_json::to_vec(&serde_json::json!({
+            "exports": {"./cli":"./cli.js"},
+            "manifest": manifest,
+        }))
+        .unwrap();
+        let mut responses =
+            BTreeMap::from([("@scope/lock-tool/1.2.3_meta.json".to_owned(), raw_metadata)]);
+        for (path, bytes) in files {
+            responses.insert(format!("@scope/lock-tool/1.2.3/{path}"), bytes);
+        }
+        let registry = FixtureRegistry {
+            responses,
+            requests: Mutex::new(Vec::new()),
+            mutate_after_request: None,
+        };
+        add_registry_with(
+            &super::super::discover(root, &BTreeSet::new()),
+            &BTreeSet::new(),
+            RegistryAddRequest {
+                specifier,
+                entrypoint_selector: None,
+                name_selector: Some("healthy-tool"),
+                dependency_selector: Some("healthy-alias"),
+                dry_run: false,
+                explicit_runtime_args: &[],
+                offline: false,
+            },
+            &registry,
+        )
+        .unwrap();
+        let project_before = fs::read(root.join("project.json")).unwrap();
+        let lock_before = fs::read(root.join(package_store::TOOL_LOCK)).unwrap();
+        let mut activation_attempted = false;
+        let temporary_observed = Mutex::new(false);
+        let before_error = add_registry_with_activation(
+            &super::super::discover(root, &BTreeSet::new()),
+            &BTreeSet::new(),
+            RegistryAddRequest {
+                specifier,
+                entrypoint_selector: None,
+                name_selector: Some("before-tool"),
+                dependency_selector: Some("before-alias"),
+                dry_run: false,
+                explicit_runtime_args: &[],
+                offline: false,
+            },
+            &registry,
+            |root, lock| {
+                package_store::write_lock_atomic_with_hooks(
+                    root,
+                    lock,
+                    |temporary, lock_path| {
+                        assert!(temporary.is_file());
+                        assert_eq!(lock_path, root.join(package_store::TOOL_LOCK));
+                        let written: package_store::ToolLock =
+                            serde_json::from_slice(&fs::read(temporary)?)?;
+                        assert!(written.packages.contains_key("before-alias"));
+                        *temporary_observed.lock().unwrap() = true;
+                        Err(std::io::Error::other("injected before-rename failure"))
+                    },
+                    |directory| directory.sync_all(),
+                )
+            },
+            |snapshot, proposed| {
+                activation_attempted = true;
+                onboarding::commit_manifest_typed(snapshot, proposed)
+            },
+        )
+        .unwrap_err();
+        assert!(
+            before_error.contains("old tool lock remains selected"),
+            "{before_error}"
+        );
+        assert!(
+            before_error.contains("new command remains inactive"),
+            "{before_error}"
+        );
+        assert!(
+            before_error.contains("injected before-rename failure"),
+            "{before_error}"
+        );
+        assert!(*temporary_observed.lock().unwrap());
+        assert!(!activation_attempted);
+        assert_eq!(fs::read(root.join("project.json")).unwrap(), project_before);
+        assert_eq!(
+            fs::read(root.join(package_store::TOOL_LOCK)).unwrap(),
+            lock_before
+        );
+        assert!(!root.join("target/lykn/plugins/prepare.guard").exists());
+        let entries = fs::read_dir(root)
+            .unwrap()
+            .collect::<Result<Vec<_>, _>>()
+            .unwrap();
+        assert!(entries.iter().all(|entry| {
+            !entry
+                .file_name()
+                .to_string_lossy()
+                .starts_with(".lykn.plugins.lock.")
+        }));
+        let initial_lock: package_store::ToolLock = serde_json::from_slice(&lock_before).unwrap();
+        let initial_record = initial_lock.packages.get("healthy-alias").unwrap();
+        assert!(
+            package_store::cache_path(root, "@scope/lock-tool", "1.2.3", &initial_record.integrity)
+                .is_dir()
+        );
+        let healthy = invoke_package_command(root, "healthy-tool");
+        assert!(healthy.status.success());
+        assert!(String::from_utf8_lossy(&healthy.stdout).contains("healthy lock command"));
+
+        add_registry_with(
+            &super::super::discover(root, &BTreeSet::new()),
+            &BTreeSet::new(),
+            RegistryAddRequest {
+                specifier,
+                entrypoint_selector: None,
+                name_selector: Some("before-tool"),
+                dependency_selector: Some("before-alias"),
+                dry_run: false,
+                explicit_runtime_args: &[],
+                offline: false,
+            },
+            &registry,
+        )
+        .unwrap();
+        assert!(
+            super::super::discover(root, &BTreeSet::new())
+                .get("before-tool")
+                .is_some()
+        );
+
+        let project_before_postcommit = fs::read(root.join("project.json")).unwrap();
+        let lock_before_postcommit = fs::read(root.join(package_store::TOOL_LOCK)).unwrap();
+        let mut post_activation_attempted = false;
+        let postcommit_error = add_registry_with_activation(
+            &super::super::discover(root, &BTreeSet::new()),
+            &BTreeSet::new(),
+            RegistryAddRequest {
+                specifier,
+                entrypoint_selector: None,
+                name_selector: Some("after-tool"),
+                dependency_selector: Some("after-alias"),
+                dry_run: false,
+                explicit_runtime_args: &[],
+                offline: false,
+            },
+            &registry,
+            |root, lock| {
+                package_store::write_lock_atomic_with_sync(root, lock, |_| {
+                    Err(std::io::Error::other("injected post-rename sync failure"))
+                })
+            },
+            |snapshot, proposed| {
+                post_activation_attempted = true;
+                onboarding::commit_manifest_typed(snapshot, proposed)
+            },
+        )
+        .unwrap_err();
+        assert!(postcommit_error.contains("COMMITTED"), "{postcommit_error}");
+        assert!(
+            postcommit_error.contains("manifest activation was not attempted"),
+            "{postcommit_error}"
+        );
+        assert!(postcommit_error.contains("new command remains inactive"));
+        assert!(!post_activation_attempted);
+        assert_eq!(
+            fs::read(root.join("project.json")).unwrap(),
+            project_before_postcommit
+        );
+        let committed_lock_bytes = fs::read(root.join(package_store::TOOL_LOCK)).unwrap();
+        assert_ne!(committed_lock_bytes, lock_before_postcommit);
+        let committed_lock: package_store::ToolLock =
+            serde_json::from_slice(&committed_lock_bytes).unwrap();
+        assert!(committed_lock.packages.contains_key("after-alias"));
+        assert!(
+            super::super::discover(root, &BTreeSet::new())
+                .get("after-tool")
+                .is_none()
+        );
+        assert!(!root.join("target/lykn/plugins/prepare.guard").exists());
+        let healthy = invoke_package_command(root, "healthy-tool");
+        assert!(healthy.status.success());
+        assert!(String::from_utf8_lossy(&healthy.stdout).contains("healthy lock command"));
+
+        add_registry_with(
+            &super::super::discover(root, &BTreeSet::new()),
+            &BTreeSet::new(),
+            RegistryAddRequest {
+                specifier,
+                entrypoint_selector: None,
+                name_selector: Some("after-tool"),
+                dependency_selector: Some("after-alias"),
+                dry_run: false,
+                explicit_runtime_args: &[],
+                offline: false,
+            },
+            &registry,
+        )
+        .unwrap();
+        assert!(
+            super::super::discover(root, &BTreeSet::new())
+                .get("after-tool")
+                .is_some()
+        );
+
+        let mut lock = package_store::load_lock(root).unwrap().0;
+        lock.packages.remove("healthy-alias");
+        package_store::write_lock_atomic(root, &lock).unwrap();
+        let active_project = fs::read(root.join("project.json")).unwrap();
+        let active_lock_before = fs::read(root.join(package_store::TOOL_LOCK)).unwrap();
+        let mut identical_activation_attempted = false;
+        let identical_error = add_registry_with_activation(
+            &super::super::discover(root, &BTreeSet::new()),
+            &BTreeSet::new(),
+            RegistryAddRequest {
+                specifier,
+                entrypoint_selector: None,
+                name_selector: Some("healthy-tool"),
+                dependency_selector: Some("healthy-alias"),
+                dry_run: false,
+                explicit_runtime_args: &[],
+                offline: false,
+            },
+            &registry,
+            |root, lock| {
+                package_store::write_lock_atomic_with_sync(root, lock, |_| {
+                    Err(std::io::Error::other("injected active-repeat sync failure"))
+                })
+            },
+            |snapshot, proposed| {
+                identical_activation_attempted = true;
+                onboarding::commit_manifest_typed(snapshot, proposed)
+            },
+        )
+        .unwrap_err();
+        assert!(identical_error.contains("COMMITTED"), "{identical_error}");
+        assert!(
+            identical_error.contains("identical existing registration remains active"),
+            "{identical_error}"
+        );
+        assert!(!identical_error.contains("new command remains inactive"));
+        assert!(!identical_activation_attempted);
+        assert_eq!(fs::read(root.join("project.json")).unwrap(), active_project);
+        assert_ne!(
+            fs::read(root.join(package_store::TOOL_LOCK)).unwrap(),
+            active_lock_before
+        );
+        let healthy = invoke_package_command(root, "healthy-tool");
+        assert!(healthy.status.success());
+        assert!(String::from_utf8_lossy(&healthy.stdout).contains("healthy lock command"));
+        let restored_lock_bytes = fs::read(root.join(package_store::TOOL_LOCK)).unwrap();
+        add_registry_with(
+            &super::super::discover(root, &BTreeSet::new()),
+            &BTreeSet::new(),
+            RegistryAddRequest {
+                specifier,
+                entrypoint_selector: None,
+                name_selector: Some("healthy-tool"),
+                dependency_selector: Some("healthy-alias"),
+                dry_run: false,
+                explicit_runtime_args: &[],
+                offline: false,
+            },
+            &registry,
+        )
+        .unwrap();
+        assert_eq!(
+            fs::read(root.join(package_store::TOOL_LOCK)).unwrap(),
+            restored_lock_bytes
+        );
+        assert_eq!(fs::read(root.join("project.json")).unwrap(), active_project);
+    }
+
     fn choose<'a>(
         discovery: &'a super::super::Discovery,
         names: &[&str],
@@ -2992,6 +3540,22 @@ mod tests {
                 Some((name.0.clone(), (plugin, provider)))
             })
             .collect()
+    }
+
+    fn invoke_package_command(root: &Path, name: &str) -> std::process::Output {
+        let discovery = super::super::discover(root, &BTreeSet::new());
+        let plugin = discovery.get(name).unwrap();
+        let super::super::Provider::Package(provider) = &plugin.provider else {
+            panic!("expected package provider")
+        };
+        let executable = std::env::current_exe()
+            .unwrap()
+            .to_string_lossy()
+            .into_owned();
+        let mut invocation =
+            prepare_package_invocation(plugin, provider, root, &executable, "{}".to_owned(), &[])
+                .unwrap();
+        invocation.command.output().unwrap()
     }
 
     #[test]
