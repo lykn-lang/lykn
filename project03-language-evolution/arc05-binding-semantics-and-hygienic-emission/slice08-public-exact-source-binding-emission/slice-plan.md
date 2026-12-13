@@ -3,7 +3,7 @@ project: project03-language-evolution
 arc: arc05-binding-semantics-and-hygienic-emission
 slice: slice08-public-exact-source-binding-emission
 status: active
-version: "0.6"
+version: "0.7"
 depends-on: [slice06-public-generated-name-hygiene, slice07-native-exact-source-binding-emission, slice11-public-catch-grammar]
 blocks: []
 ---
@@ -58,6 +58,21 @@ writer evidence interface, runtime-owner and declaration constraints, per-call
 allocation, and exact replay oracles against the existing hold. All PI rows
 and BS-08/09 retain their scope.
 
+Luna returned correction 03 at `f99740b606013ccfc4f8cad69cce55b26dfd297f`,
+tree `531126dc642d17ed837e154f1f130a81c438223c`. The candidate changes only
+the private projection and its focused tests. CC ran the scoped and full
+checks, cold M6, cited paths, and the gzip gate at 51,519 bytes. Sol owns
+independent replay on the returned pin. Public activation and all final
+criteria remain open.
+
+Sol's [independent review](artifacts/cdc/correction03/review.md) holds
+`f99740b6` after the full repository gates passed. The 109 original
+assertions, ordinary physical lookups, 31 raw comparisons, namespace and
+Source/fragment parity passed. The remaining private-plan failures concern
+escaped label keys, synthetic catch initializer writes, and defaults inside
+rest binding patterns. The current assignment is
+[correction 04](cc-prompt-iteration04.md). Public activation stays open.
+
 ## Assignment boundaries
 
 1. Prove private origin observations from the actual writer. Distribution
@@ -89,4 +104,5 @@ acceptance. BS-09 owns native/public composition and downstream routing.
 | [Initial core](cc-prompt.md) | 2026-11-20 | — | Returned at `9797e177`. Independent review held the resolver. |
 | [Correction 01](cc-prompt-iteration01.md) | 2026-11-20 | Initial core | Returned at `5d3f0de1`. Independent review held three origin issues. |
 | [Correction 02](cc-prompt-iteration02.md) | 2026-11-21 | Correction 01 | Independent origin checkpoint accepted at `3d48ab52`. |
-| [Correction 03](cc-prompt-iteration03.md) | 2026-12-13 | Correction 02 | Active. Replace the dormant resolver using accepted origins. |
+| [Correction 03](cc-prompt-iteration03.md) | 2026-12-13 | Correction 02 | Independently held at `f99740b6`. Original matrix and repository gates passed. |
+| [Correction 04](cc-prompt-iteration04.md) | 2026-12-13 | Correction 03 | Active. Correct decoded labels, synthetic catch writes and nested rest defaults. |
