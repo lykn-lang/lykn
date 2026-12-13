@@ -1,118 +1,17 @@
-// Private, unactivated projection of compiler-writer binding positions.
-// Paths are occurrence identities: repeated object references remain distinct.
+// Private, dormant binding plan derived only from the public writer's AST.
+import { projectWriterOrigins } from "./writer-origin-projection.js";
 import {
   decodeIdentifierEscapes,
   emittedIdentifierKeys,
   toJsIdentifier,
 } from "./identifier.js";
-import {
-  compileExpr,
-  formHead,
-} from "./compiler.js";
-import { hasOwnWriterHead, ownWriterHeads } from "./writer-registry.js";
-import { inspectCatchPattern } from "./protected-host.js";
 
-const PROJECTED_WRITER_HEADS = new Set([
-  "function",
-  "function*",
-  "lambda",
-  "=>",
-  "async",
-  "class",
-  "class-expr",
-  "let",
-  "const",
-  "var",
-  "return",
-  "throw",
-  "await",
-  "yield",
-  "yield*",
-  "new",
-  "dynamic-import",
-  "typeof",
-  "void",
-  "delete",
-  "!",
-  "~",
-  "++",
-  "--",
-  "+",
-  "-",
-  "*",
-  "/",
-  "%",
-  "**",
-  "===",
-  "!==",
-  "==",
-  "!=",
-  "<",
-  ">",
-  "<=",
-  ">=",
-  "&&",
-  "||",
-  "??",
-  "&",
-  "|",
-  "^",
-  "<<",
-  ">>",
-  ">>>",
-  "instanceof",
-  "in",
-  "?",
-  "seq",
-  "label",
-  "break",
-  "continue",
-  "for",
-  "for-of",
-  "for-in",
-  "for-await-of",
-  "while",
-  "do-while",
-  "switch",
-  "try",
-  "block",
-  "do",
-  "get",
-  ".",
-  "array",
-  "object",
-  "rest",
-  "spread",
-  "template",
-  "tag",
-  "import",
-  "export",
-  "if",
-  "=",
-  "assign",
-  "debugger",
-  "regex",
-  "default",
-  "+=",
-  "-=",
-  "*=",
-  "/=",
-  "%=",
-  "**=",
-  "<<=",
-  ">>=",
-  ">>>=",
-  "&=",
-  "|=",
-  "^=",
-  "&&=",
-  "||=",
-  "??=",
-]);
+const LABEL_ROLES = new Set(["label-declaration", "label-use"]);
+const VALUE_ROLES = new Set(["value", "write", "auto"]);
 
 /**
- * Project writer-visible binding occurrences and select deterministic physical
- * names. This is intentionally not called by the public compiler entrances.
+ * Build a dormant exact-binding plan from the nodes consumed by the writer.
+ * The compiler does not call this function on normal compilation paths.
  * @param {object|object[]} input
  * @param {{ externalBindings?: string[], position?: "statement"|"expression" }} [options]
  */
@@ -120,11 +19,24 @@ export function projectWriterBindings(
   input,
   { externalBindings = [], position = "statement" } = {},
 ) {
-  const roots = Array.isArray(input) ? input : [input];
+  const projected = projectWriterOrigins(input, { position });
+  const rootAst = projected.ast;
   const regions = [];
   const occurrences = [];
+  const bindings = [];
   const labels = [];
-  const rootRegion = makeRegion("module", [], null);
+  const pairs = [];
+  const bindingByRegionName = new Map();
+  const astOrigins = new Map();
+  const declarationsByAstPath = new Map();
+  const activeLabelStack = [];
+
+  for (const origin of projected.origins) {
+    const key = pathKey(origin.astPath);
+    const list = astOrigins.get(key) ?? [];
+    list.push(origin);
+    astOrigins.set(key, list);
+  }
 
   function makeRegion(kind, path, parent, extra = {}) {
     const region = {
@@ -133,7 +45,7 @@ export function projectWriterBindings(
       path: [...path],
       parent,
       children: [],
-      declarations: [],
+      bindings: new Map(),
       ...extra,
     };
     if (parent) parent.children.push(region);
@@ -141,1028 +53,1041 @@ export function projectWriterBindings(
     return region;
   }
 
-  function mark(name, path, region, role, extra = {}) {
-    if (!name) return null;
-    const item = { name, path: [...path], region: region.id, role, ...extra };
-    occurrences.push(item);
-    if (role === "declaration") region.declarations.push(item);
-    return item;
+  const moduleRegion = makeRegion("module", [], null);
+
+  function rootCallable(region) {
+    let current = region;
+    while (current.parent && current.kind !== "module") {
+      if (current.callable) return current.callable;
+      current = current.parent;
+    }
+    return moduleRegion;
   }
 
-  function headOf(node) {
-    return node?.type === "list" && node.values.length
-      ? formHead(node.values[0])
-      : null;
+  function varOwner(region) {
+    let current = region;
+    while (current.parent && current.kind !== "module") {
+      if (current.varEnvironment) return current.varEnvironment;
+      current = current.parent;
+    }
+    return moduleRegion;
   }
 
-  function atomName(node, path, region, role = "use") {
-    if (node?.type !== "atom") return;
-    const name = node.value;
-    if (
-      ["true", "false", "null", "this", "super"].includes(name) ||
-      name.includes(":")
-    ) {
-      if (name.includes(":")) {
-        const root = name.slice(0, name.indexOf(":"));
-        if (root && root !== "this" && root !== "super") {
-          mark(root, path, region, role, { grammar: "member-root" });
-        }
-      }
-      return;
-    }
-    mark(name, path, region, role);
+  function originsAt(path) {
+    return astOrigins.get(pathKey(path)) ?? [];
   }
 
-  function pattern(node, path, region, kind = "binding") {
-    if (node?.type === "atom") {
-      if (node.value !== "_") {
-        mark(node.value, path, region, "declaration", {
-          declarationKind: kind,
-        });
-      }
-      return;
-    }
-    if (node?.type !== "list" || !node.values.length) return;
-    const h = headOf(node);
-    const v = node.values;
-    if (h === "default") {
-      pattern(v[1], [...path, 1], region, kind);
-      if (v[2]) walk(v[2], [...path, 2], region, "expression");
-    } else if (h === "rest" || h === "spread") {
-      if (v[1]) pattern(v[1], [...path, 1], region, kind);
-    } else if (h === "alias") {
-      occurrences.push({
-        path: [...path],
-        region: region.id,
-        role: "transport-dependent",
-        grammar: "pattern:alias-outside-object",
-      });
-    } else if (h === "array") {
-      for (let i = 1; i < v.length; i++) {
-        pattern(v[i], [...path, i], region, kind);
-      }
-    } else if (h === "object") {
-      for (let i = 1; i < v.length; i++) {
-        const child = v[i];
-        if (child?.type === "list" && child.values[0]?.value === "alias") {
-          // Property name is data; only the local side binds.
-          if (child.values[2]) {
-            pattern(child.values[2], [...path, i, 2], region, kind);
-          }
-          if (child.values[3]) {
-            walk(child.values[3], [...path, i, 3], region, "expression");
-          }
-        } else if (
-          child?.type === "list" && child.values[0]?.value === "default"
-        ) {
-          if (child.values[1]) {
-            pattern(child.values[1], [...path, i, 1], region, kind);
-          }
-          if (child.values[2]) {
-            walk(child.values[2], [...path, i, 2], region, "expression");
-          }
-        } else pattern(child, [...path, i], region, kind);
-      }
-    } else {
-      walk(node, path, region, "expression");
-    }
+  function normalizedExact(spelling) {
+    const colon = spelling.indexOf(":");
+    return colon < 0 ? spelling : spelling.slice(0, colon);
   }
 
-  function parameter(node, path, region) {
-    if (node?.type === "atom") {
-      mark(node.value, path, region, "declaration", {
-        declarationKind: "parameter",
-      });
-    } else pattern(node, path, region, "parameter");
-  }
-
-  // Match the accepted raw catch writer roles without changing the shared
-  // protected-host inspector: object/array macro slots stay distinct from the
-  // ordinary patterns reached under rest/default.
-
-  function sequence(nodes, paths, region, position = "statement") {
-    for (let i = 0; i < nodes.length; i++) {
-      walk(nodes[i], paths[i], region, position);
-    }
-  }
-
-  function functionForm(node, path, region, head) {
-    const v = node.values;
-    const kernelFunction = head === "function" || head === "function*";
-    const paramsIndex = kernelFunction
-      ? (head === "function" ? 2 : v[1]?.type === "list" ? 1 : 2)
-      : 1;
-    const nameIndex = kernelFunction ? (paramsIndex === 2 ? 1 : -1) : -1;
-    if (nameIndex > 0 && v[nameIndex]?.type === "atom") {
-      mark(v[nameIndex].value, [...path, nameIndex], region, "declaration", {
-        declarationKind: "function-name",
-      });
-    }
-    const fn = makeRegion(
-      head === "=>" ? "arrow" : kernelFunction ? "function" : "lambda",
-      path,
-      region,
-      {
-        parameters: [],
-        bodyPosition: head === "=>" && v.length === 3
-          ? "expression"
-          : "statement",
-      },
-    );
-    if (v[paramsIndex]?.type === "list") {
-      for (let i = 0; i < v[paramsIndex].values.length; i++) {
-        parameter(v[paramsIndex].values[i], [...path, paramsIndex, i], fn);
-      }
-    }
-    const bodyStart = paramsIndex + 1;
-    const bodyRegion = fn.bodyPosition === "statement"
-      ? makeRegion("function-body", [...path, bodyStart], fn)
-      : fn;
-    sequence(
-      v.slice(bodyStart),
-      v.slice(bodyStart).map((_, i) => [...path, bodyStart + i]),
-      bodyRegion,
-      fn.bodyPosition,
-    );
-  }
-
-  function classMember(member, path, classRegion) {
-    if (member?.type !== "list" || !member.values.length) {
-      occurrences.push({
-        path: [...path],
-        region: classRegion.id,
-        role: "transport-dependent",
-        grammar: "class-member",
-      });
-      return;
-    }
-    const values = member.values;
-    const head = headOf(member);
-    if (head === "static" || head === "async") {
-      if (values[1]) classMember(values[1], [...path, 1], classRegion);
-      return;
-    }
-    if (head === "field") {
-      if (values[2]) walk(values[2], [...path, 2], classRegion, "statement");
-      return;
-    }
-    const accessor = head === "get" || head === "set";
-    const parameterIndex = accessor ? 2 : 1;
-    const bodyIndex = parameterIndex + 1;
-    const method = makeRegion("method", path, classRegion);
-    if (values[parameterIndex]?.type === "list") {
-      for (let i = 0; i < values[parameterIndex].values.length; i++) {
-        parameter(
-          values[parameterIndex].values[i],
-          [...path, parameterIndex, i],
-          method,
-        );
-      }
-    }
-    const body = makeRegion("method-body", [...path, bodyIndex], method);
-    sequence(
-      values.slice(bodyIndex),
-      values.slice(bodyIndex).map((_, i) => [...path, bodyIndex + i]),
-      body,
-      "statement",
-    );
-  }
-
-  function classForm(node, path, region, expression = false) {
-    const values = node.values;
-    const nameIndex = expression ? -1 : 1;
-    const baseIndex = expression ? 1 : 2;
-    const membersIndex = baseIndex + 1;
-    let className = null;
-    if (nameIndex > 0 && values[nameIndex]?.type === "atom") {
-      className = values[nameIndex].value;
-      const group = `class:${path.join(".")}`;
-      mark(className, [...path, nameIndex], region, "declaration", {
-        declarationKind: "class",
-        coupledGroup: group,
-      });
-    }
-    if (values[baseIndex]?.type === "list" && values[baseIndex].values[0]) {
-      walk(
-        values[baseIndex].values[0],
-        [...path, baseIndex, 0],
-        region,
-        "expression",
-      );
-    }
-    const classRegion = makeRegion("class", path, region);
-    if (className !== null) {
-      mark(className, [...path, nameIndex], classRegion, "declaration", {
-        declarationKind: "class-self",
-        coupledGroup: `class:${path.join(".")}`,
-      });
-    }
-    for (let i = membersIndex; i < values.length; i++) {
-      classMember(values[i], [...path, i], classRegion);
-    }
-  }
-
-  function assignmentTarget(node, path, region) {
-    if (node?.type === "atom") {
-      atomName(node, path, region, "write");
-      return;
-    }
-    if (node?.type !== "list" || !node.values.length) {
-      walk(node, path, region, "expression");
-      return;
-    }
-    const values = node.values;
-    const head = headOf(node);
-    if (head === "get") {
-      if (values[1]) walk(values[1], [...path, 1], region, "expression");
-      if (values[2]) walk(values[2], [...path, 2], region, "expression");
-    } else if (head === "array") {
-      for (let i = 1; i < values.length; i++) {
-        assignmentTarget(values[i], [...path, i], region);
-      }
-    } else if (head === "object") {
-      for (let i = 1; i < values.length; i++) {
-        const property = values[i];
-        if (property?.type === "atom") {
-          assignmentTarget(property, [...path, i], region);
-        } else if (
-          property?.type === "list" && property.values[0]?.type === "atom" &&
-          property.values[0].value === "alias"
-        ) {
-          if (property.values[2]) {
-            assignmentTarget(property.values[2], [...path, i, 2], region);
-          }
-        } else if (
-          property?.type === "list" && property.values[0]?.type === "list" &&
-          headOf(property.values[0]) === "computed"
-        ) {
-          if (property.values[0].values[1]) {
-            walk(
-              property.values[0].values[1],
-              [...path, i, 0, 1],
-              region,
-              "expression",
-            );
-          }
-          if (property.values[1]) {
-            assignmentTarget(property.values[1], [...path, i, 1], region);
-          }
-        } else if (property?.type === "list" && property.values[1]) {
-          assignmentTarget(property.values[1], [...path, i, 1], region);
-        }
-      }
-    } else walk(node, path, region, "expression");
-  }
-
-  function walk(node, path, region, position = "expression") {
-    if (!node || typeof node !== "object") return;
-    if (node.type === "atom") {
-      atomName(node, path, region);
-      return;
-    }
-    if (node.type === "cons") {
-      // The public writer does not admit this shape as an ordinary value tree.
-      occurrences.push({
-        path: [...path],
-        region: region.id,
-        role: "transport-dependent",
-        grammar: "cons",
-      });
-      return;
-    }
-    if (node.type !== "list" || !node.values.length) return;
-    const v = node.values;
-    const h = headOf(node);
-    if (h && !hasOwnWriterHead(h)) {
-      // A writer-inherited property (notably Object.prototype.toString) is a
-      // call, not a registered form. Its head is a value occurrence.
-      atomName(v[0], [...path, 0], region);
-      for (let i = 1; i < v.length; i++) {
-        walk(v[i], [...path, i], region, "expression");
-      }
-      return;
-    }
-    if (["function", "function*", "lambda", "=>"].includes(h)) {
-      functionForm(node, path, region, h);
-      return;
-    }
-    if (h === "class" || h === "class-expr") {
-      classForm(node, path, region, h === "class-expr");
-      return;
-    }
-    if (h === "import") {
-      const declare = (local, localPath) => {
-        if (local?.type === "atom") {
-          mark(local.value, localPath, region, "declaration", {
-            declarationKind: "import",
-          });
-        } else if (
-          local?.type === "list" && headOf(local) === "alias" && local.values[2]
-        ) {
-          mark(
-            local.values[2].value,
-            [...localPath, 2],
-            region,
-            "declaration",
-            { declarationKind: "import" },
-          );
-        }
+  function addBinding(name, owner, site, origin, role, kind, extra = {}) {
+    if (!name || name === "this" || name === "super") return null;
+    let binding = owner.bindings.get(name);
+    if (!binding) {
+      binding = {
+        id: `b${bindings.length}`,
+        name,
+        region: owner.id,
+        regionKind: owner.kind,
+        declarations: [],
+        sites: [],
+        constraints: new Set(),
+        fixedKeys: new Set(),
+        physical: toJsIdentifier(name),
+        keys: identifierKeys(name),
+        coupledGroup: null,
+        ...extra,
       };
-      if (v[2]?.type === "atom") declare(v[2], [...path, 2]);
-      if (v[2]?.type === "list") {
-        for (let i = 0; i < v[2].values.length; i++) {
-          declare(v[2].values[i], [...path, 2, i]);
-        }
-      }
-      if (v[3]?.type === "list") {
-        for (let i = 0; i < v[3].values.length; i++) {
-          declare(v[3].values[i], [...path, 3, i]);
-        }
-      }
-      return;
+      owner.bindings.set(name, binding);
+      bindings.push(binding);
+      bindingByRegionName.set(`${owner.id}\0${name}`, binding);
     }
-    if (h === "export") {
-      if (v[1]?.type === "atom" && v[1].value === "default") {
-        if (v[2]) walk(v[2], [...path, 2], region, "expression");
-      } else if (v[1]?.type === "string") {
-        // Re-exported names are remote and public data slots.
-      } else if (v[1]?.type === "list" && headOf(v[1]) === "names") {
-        for (let i = 1; i < v[1].values.length; i++) {
-          const item = v[1].values[i];
-          const local = item?.type === "list" && headOf(item) === "alias"
-            ? item.values[1]
-            : item;
-          if (local?.type === "atom") {
-            atomName(
-              local,
-              [...path, 1, i, ...(local === item ? [] : [1])],
-              region,
-            );
-          }
-        }
-      } else if (v.length === 2 && v[1]?.type === "atom") {
-        atomName(v[1], [...path, 1], region);
-      } else if (v[1]) walk(v[1], [...path, 1], region, "expression");
-      return;
-    }
-    if (h === "async") {
-      const child = v[1];
-      const innerHead = headOf(child);
-      if (
-        child && ["function", "function*", "lambda", "=>"].includes(innerHead)
-      ) {
-        functionForm(child, [...path, 1], region, innerHead);
-      } else {
-        occurrences.push({
-          path: [...path],
-          region: region.id,
-          role: "transport-dependent",
-          grammar: "writer:async",
-        });
-      }
-      return;
-    }
-    if (["let", "const", "var"].includes(h)) {
-      if (v[1]) {
-        pattern(
-          v[1],
-          [...path, 1],
-          h === "var" ? nearestFunction(region) : region,
-          h,
-        );
-      }
-      if (v[2]) walk(v[2], [...path, 2], region, "expression");
-      for (let i = 3; i < v.length; i++) {
-        walk(v[i], [...path, i], region, "statement");
-      }
-      return;
-    }
-    if (h === "new") {
-      if (v[1]) walk(v[1], [...path, 1], region, "expression");
-      for (let i = 2; i < v.length; i++) {
-        walk(v[i], [...path, i], region, "statement");
-      }
-      return;
-    }
-    if (
-      [
-        "return",
-        "throw",
-        "await",
-        "yield",
-        "yield*",
-        "dynamic-import",
-        "typeof",
-        "void",
-        "delete",
-        "!",
-        "~",
-        "++",
-        "--",
-        "+",
-        "-",
-      ].includes(h)
-    ) {
-      if (v[1]) {
-        if (h === "++" || h === "--") {
-          assignmentTarget(v[1], [...path, 1], region);
-        } else walk(v[1], [...path, 1], region, "expression");
-      }
-      for (let i = 2; i < v.length; i++) {
-        walk(v[i], [...path, i], region, "expression");
-      }
-      return;
-    }
-    if (
-      [
-        "=",
-        "+=",
-        "-=",
-        "*=",
-        "/=",
-        "%=",
-        "**=",
-        "<<=",
-        ">>=",
-        ">>>=",
-        "&=",
-        "|=",
-        "^=",
-        "&&=",
-        "||=",
-        "??=",
-      ].includes(h)
-    ) {
-      if (v[1]) assignmentTarget(v[1], [...path, 1], region);
-      if (v[2]) walk(v[2], [...path, 2], region, "expression");
-      return;
-    }
-    if (h === "assign") {
-      if (v[1]) atomName(v[1], [...path, 1], region);
-      if (v[2]) walk(v[2], [...path, 2], region, "expression");
-      return;
-    }
-    if (h === "default") {
-      pattern(node, path, region, "assignment-pattern");
-      return;
-    }
-    if (h === "debugger" || h === "regex") return;
-    if (
-      [
-        "*",
-        "/",
-        "%",
-        "**",
-        "===",
-        "!==",
-        "==",
-        "!=",
-        "<",
-        ">",
-        "<=",
-        ">=",
-        "&&",
-        "||",
-        "??",
-        "&",
-        "|",
-        "^",
-        "<<",
-        ">>",
-        ">>>",
-        "instanceof",
-        "in",
-        "?",
-        "seq",
-      ].includes(h)
-    ) {
-      for (let i = 1; i < v.length; i++) {
-        walk(v[i], [...path, i], region, "expression");
-      }
-      return;
-    }
-    if (h === "label") {
-      const lab = v[1];
-      if (lab?.type === "atom") {
-        const labelScope = makeRegion("label", path, region);
-        labels.push({
-          name: lab.value,
-          path: [...path, 1],
-          region: labelScope.id,
-          role: "label-declaration",
-          callable: nearestFunction(region).id,
-          binding: `label:${labelScope.id}:${lab.value}`,
-        });
-        mark(lab.value, [...path, 1], labelScope, "label-declaration");
-        if (v[2]) walk(v[2], [...path, 2], labelScope, "statement");
-        return;
-      }
-      for (let i = 2; i < v.length; i++) {
-        walk(v[i], [...path, i], region, "statement");
-      }
-      return;
-    }
-    if (h === "break" || h === "continue") {
-      if (v[1]?.type === "atom") {
-        labels.push({
-          name: v[1].value,
-          path: [...path, 1],
-          region: region.id,
-          role: "label-use",
-          callable: nearestFunction(region).id,
-        });
-        mark(v[1].value, [...path, 1], region, "label-use");
-      }
-      return;
-    }
-    if (["for-of", "for-in", "for-await-of"].includes(h)) {
-      const loop = makeRegion("loop", path, region);
-      if (v[1]) pattern(v[1], [...path, 1], loop, "loop");
-      if (v[2]) walk(v[2], [...path, 2], loop, "expression");
-      const body = makeRegion("loop-body", [...path, 3], loop);
-      sequence(
-        v.slice(3),
-        v.slice(3).map((_, i) => [...path, i + 3]),
-        body,
-        "statement",
-      );
-      return;
-    }
-    if (h === "for") {
-      const loop = makeRegion("for-loop", path, region);
-      for (let i = 1; i <= 3; i++) {
-        if (v[i]?.type !== "list" || v[i].values.length) {
-          walk(v[i], [...path, i], loop, "expression");
-        }
-      }
-      const body = makeRegion("loop-body", [...path, 4], loop);
-      sequence(
-        v.slice(4),
-        v.slice(4).map((_, i) => [...path, i + 4]),
-        body,
-        "statement",
-      );
-      return;
-    }
-    if (h === "while" || h === "do-while") {
-      if (v[1]) walk(v[1], [...path, 1], region, "expression");
-      const body = makeRegion(`${h}-body`, [...path, 2], region);
-      sequence(
-        v.slice(2),
-        v.slice(2).map((_, i) => [...path, i + 2]),
-        body,
-        "statement",
-      );
-      return;
-    }
-    if (h === "switch") {
-      if (v[1]) walk(v[1], [...path, 1], region, "expression");
-      const switchRegion = makeRegion("switch", path, region);
-      for (let i = 2; i < v.length; i++) {
-        const clause = v[i];
-        if (clause?.type !== "list" || !clause.values.length) continue;
-        if (
-          !(clause.values[0]?.type === "atom" &&
-            clause.values[0].value === "default")
-        ) {
-          walk(clause.values[0], [...path, i, 0], switchRegion, "expression");
-        }
-        sequence(
-          clause.values.slice(1),
-          clause.values.slice(1).map((_, j) => [...path, i, j + 1]),
-          switchRegion,
-          "statement",
-        );
-      }
-      return;
-    }
-    if (h === "get") {
-      if (v[1]) walk(v[1], [...path, 1], region, "expression");
-      if (v[2]) walk(v[2], [...path, 2], region, "expression");
-      return;
-    }
-    if (h === ".") {
-      if (v[1]) walk(v[1], [...path, 1], region, "expression");
-      // The method atom/string is a fixed property segment, not a value use.
-      for (let i = 3; i < v.length; i++) {
-        walk(v[i], [...path, i], region, "expression");
-      }
-      return;
-    }
-    if (h === "array") {
-      for (let i = 1; i < v.length; i++) {
-        walk(v[i], [...path, i], region, "statement");
-      }
-      return;
-    }
-    if (h === "object") {
-      for (let i = 1; i < v.length; i++) {
-        const property = v[i];
-        if (property?.type === "atom") {
-          atomName(property, [...path, i], region);
-        } else if (property?.type === "list" && headOf(property) === "spread") {
-          if (property.values[1]) {
-            walk(property.values[1], [...path, i, 1], region, "statement");
-          }
-        } else if (
-          property?.type === "list" && property.values[0]?.type === "list" &&
-          headOf(property.values[0]) === "computed"
-        ) {
-          if (property.values[0].values[1]) {
-            walk(
-              property.values[0].values[1],
-              [...path, i, 0, 1],
-              region,
-              "expression",
-            );
-          }
-          if (property.values[1]) {
-            walk(property.values[1], [...path, i, 1], region, "statement");
-          }
-        } else if (property?.type === "list") {
-          if (property.values[0]?.type !== "atom" && property.values[0]) {
-            walk(property.values[0], [...path, i, 0], region, "expression");
-          }
-          if (property.values[1]) {
-            walk(property.values[1], [...path, i, 1], region, "statement");
-          }
-        }
-      }
-      return;
-    }
-    if (h === "template" || h === "tag") {
-      const template = h === "tag" ? v[2] : node;
-      if (h === "tag" && v[1]) walk(v[1], [...path, 1], region, "expression");
-      if (template?.type === "list" && headOf(template) === "template") {
-        const args = template.values;
-        const argPath = h === "tag" ? [...path, 2] : path;
-        const icu = args[1]?.type === "string" &&
-          (args.length === 2 || args[2]?.type === "keyword");
-        if (icu) {
-          for (let i = 3; i < args.length; i += 2) {
-            walk(args[i], [...argPath, i], region, "expression");
-          }
+    const occurrence = recordOrigin(origin, role, site, {
+      exactName: name,
+      bindingId: binding.id,
+      declarationKind: kind,
+      syntaxRegion: site.id,
+      ownerRegion: owner.id,
+      ownerRegionKind: owner.kind,
+    });
+    binding.declarations.push(occurrence);
+    binding.sites.push([...origin.astPath]);
+    const key = pathKey(origin.astPath);
+    const list = declarationsByAstPath.get(key) ?? [];
+    list.push({ binding, occurrence });
+    declarationsByAstPath.set(key, list);
+    return binding;
+  }
+
+  function recordOrigin(origin, role, region, extra = {}) {
+    const spelling = origin.spelling;
+    const exactName = normalizedExact(spelling);
+    const occurrence = {
+      sourcePath: [...origin.path],
+      astPath: [...origin.astPath],
+      spelling,
+      exactName,
+      emittedName: origin.emittedName,
+      role,
+      region: region.id,
+      regionKind: region.kind,
+      ...extra,
+    };
+    occurrences.push(occurrence);
+    return occurrence;
+  }
+
+  function declarePattern(node, path, region, syntaxRegion, kind) {
+    if (!node || typeof node !== "object") return;
+    if (node.type === "Identifier" || node.type === "PrivateIdentifier") {
+      for (const origin of originsAt(path)) {
+        if (origin.role !== "binding") continue;
+        const exactName = normalizedExact(origin.spelling);
+        const owner = kind === "var" ? varOwner(region) : region;
+        const callable = region.callable;
+        const parameter = callable?.parameterRegion?.bindings.get(exactName);
+        if (kind === "var" && parameter && !callable.splitParameters) {
+          addBinding(exactName, callable.parameterRegion, syntaxRegion, origin, "declaration", kind);
         } else {
-          for (let i = 1; i < args.length; i++) {
-            if (args[i]?.type !== "string") {
-              walk(args[i], [...argPath, i], region, "expression");
-            }
-          }
+          const binding = addBinding(exactName, owner, syntaxRegion, origin, "declaration", kind);
+          if (kind === "var" && parameter) addCoupling(parameter, binding, "parameter-body-var");
         }
       }
       return;
     }
-    if (h === "rest" || h === "spread") {
-      if (v[1]) walk(v[1], [...path, 1], region, "expression");
+    if (node.type === "RestElement") {
+      declarePattern(node.argument, [...path, "argument"], region, syntaxRegion, kind);
       return;
     }
-    if (h === "block" || h === "do" || h === "seq") {
-      if (h === "do" && position === "expression") {
-        const fn = makeRegion("expression-do-iife", path, region);
-        for (let i = 1; i < v.length; i++) {
-          walk(
-            v[i],
-            [...path, i],
-            fn,
-            i === v.length - 1 ? "expression" : "statement",
-          );
-        }
-      } else if (h === "block" || h === "do") {
-        const block = makeRegion(
-          h === "do" ? "statement-do-block" : "block",
-          path,
-          region,
-        );
-        sequence(
-          v.slice(1),
-          v.slice(1).map((_, i) => [...path, i + 1]),
-          block,
-          "statement",
-        );
-      } else {sequence(
-          v.slice(1),
-          v.slice(1).map((_, i) => [...path, i + 1]),
-          region,
-          "statement",
-        );}
+    if (node.type === "AssignmentPattern") {
+      declarePattern(node.left, [...path, "left"], region, syntaxRegion, kind);
       return;
     }
-    if (h === "if") {
-      let exprIife = false;
-      if (position === "expression") {
-        try {
-          const written = compileExpr(node, "expression");
-          exprIife = written.type === "CallExpression" &&
-            written.callee?.type === "ArrowFunctionExpression";
-        } catch {
-          occurrences.push({
-            path: [...path],
-            region: region.id,
-            role: "transport-dependent",
-            grammar: "writer:if-shape-error",
-          });
+    if (node.type === "ArrayPattern") {
+      node.elements.forEach((child, index) => {
+        if (child) declarePattern(child, [...path, "elements", index], region, syntaxRegion, kind);
+      });
+      return;
+    }
+    if (node.type === "ObjectPattern") {
+      node.properties.forEach((property, index) => {
+        const propertyPath = [...path, "properties", index];
+        if (property.type === "RestElement") {
+          declarePattern(property.argument, [...propertyPath, "argument"], region, syntaxRegion, kind);
           return;
         }
-      }
-      const target = exprIife
-        ? makeRegion("expression-if-iife", path, region)
-        : region;
-      if (position !== "expression") {
-        if (v[1]) walk(v[1], [...path, 1], region, "expression");
-        for (let i = 2; i < v.length; i++) {
-          let reusesBlock = false;
-          try {
-            reusesBlock = compileExpr(v[i]).type === "BlockStatement";
-          } catch { /* writer diagnostic is reported by compilation */ }
-          if (reusesBlock) walk(v[i], [...path, i], region, "statement");
-          else {
-            const branch = makeRegion("if-branch", [...path, i], region);
-            walk(v[i], [...path, i], branch, "statement");
-          }
+        if (!property.computed) {
+          recordData(property.key, [...propertyPath, "key"], region);
         }
-      } else {
-        for (let i = 1; i < v.length; i++) {
-          walk(v[i], [...path, i], target, "expression");
-        }
-      }
-      return;
-    }
-    if (h === "try") {
-      const tryBody = makeRegion("try-body", path, region);
-      let bodyEnd = v.length;
-      if (headOf(v.at(-1)) === "finally") bodyEnd--;
-      if (headOf(v[bodyEnd - 1]) === "catch") bodyEnd--;
-      sequence(
-        v.slice(1, bodyEnd),
-        v.slice(1, bodyEnd).map((_, j) => [...path, j + 1]),
-        tryBody,
-        "statement",
-      );
-      for (let i = 1; i < v.length; i++) {
-        const clause = v[i];
-        if (headOf(clause) === "catch") {
-          const caught = makeRegion("catch", [...path, i], region);
-          if (clause.values[1]) {
-            const catchLayout = inspectCatchPattern(
-              clause.values[1],
-              toJsIdentifier,
-              formHead,
-            );
-            for (const binding of catchLayout.bindings) {
-              mark(
-                binding.name,
-                [...path, i, 1, ...binding.path],
-                caught,
-                "declaration",
-                { declarationKind: "catch" },
-              );
-            }
-            for (const expression of catchLayout.expressions) {
-              walk(
-                expression.node,
-                [...path, i, 1, ...expression.path],
-                caught,
-                "expression",
-              );
-            }
-          }
-          sequence(
-            clause.values.slice(2),
-            clause.values.slice(2).map((_, j) => [...path, i, j + 2]),
-            caught,
-            "statement",
-          );
-        } else if (headOf(clause) === "finally") {
-          const finalizer = makeRegion("finally", [...path, i], region);
-          sequence(
-            clause.values.slice(1),
-            clause.values.slice(1).map((_, j) => [...path, i, j + 1]),
-            finalizer,
-            "statement",
-          );
-        }
-      }
-      return;
-    }
-    if (h && hasOwnWriterHead(h)) {
-      occurrences.push({
-        path: [...path],
-        region: region.id,
-        role: "transport-dependent",
-        grammar: `writer:${h}`,
+        declarePattern(property.value, [...propertyPath, "value"], region, syntaxRegion, kind);
       });
       return;
     }
-    // Unregistered heads follow the writer's value-call path. Registered
-    // heads are never inferred to be calls.
-    if (v[0]?.type === "atom") {
-      atomName(v[0], [...path, 0], region, "use");
-    } else if (v[0]) {
-      walk(v[0], [...path, 0], region, "expression");
-    }
-    for (let i = 1; i < v.length; i++) {
-      walk(v[i], [...path, i], region, "expression");
-    }
+    walk(node, path, region);
   }
 
-  function nearestFunction(region) {
-    let current = region;
-    while (
-      current.parent &&
-      ![
-        "module",
-        "function",
-        "lambda",
-        "arrow",
-        "expression-do-iife",
-        "expression-if-iife",
-        "method",
-      ].includes(current.kind)
-    ) current = current.parent;
-    return current;
-  }
-  sequence(roots, roots.map((_, i) => [i]), rootRegion, position);
-
-  // Declarations are grouped by exact spelling within an owner. Resolution
-  // follows the nearest exact spelling; allocation works on emitted keys.
-  const byRegion = new Map(regions.map((r) => [r.id, new Map()]));
-  for (const item of occurrences) {
-    if (item.role === "declaration") {
-      const map = byRegion.get(item.region);
-      if (!map.has(item.name)) {
-        map.set(item.name, {
-          id: `${item.region}:${item.name}`,
-          name: item.name,
-          region: item.region,
-          declarations: [],
-          physical: toJsIdentifier(item.name),
+  function recordData(node, path, region) {
+    if (!node || typeof node !== "object") return;
+    if (node.type === "Identifier" || node.type === "PrivateIdentifier") {
+      const records = originsAt(path);
+      if (records.length) {
+        for (const origin of records) recordOrigin(origin, "data", region);
+      } else {
+        occurrences.push({
+          sourcePath: null,
+          astPath: [...path],
+          spelling: null,
+          exactName: null,
+          emittedName: node.name,
+          role: "writer-owned",
+          region: region.id,
+          regionKind: region.kind,
+          authority: "activation-dependent",
+          bindingId: null,
         });
       }
-      map.get(item.name).declarations.push(item);
     }
   }
-  const bindings = [...byRegion.values()].flatMap((map) => [...map.values()]);
-  for (const item of occurrences) {
-    if (item.role !== "declaration" || !item.coupledGroup) continue;
-    const binding = bindings.find((candidate) =>
-      candidate.region === item.region && candidate.name === item.name
-    );
-    if (binding) binding.coupledGroup = item.coupledGroup;
+
+  function walk(node, path, region) {
+    if (!node || typeof node !== "object") return;
+    switch (node.type) {
+      case "Program":
+        walkStatements(node.body, ["body"], region);
+        return;
+      case "Identifier":
+      case "PrivateIdentifier":
+        visitIdentifier(node, path, region);
+        return;
+      case "FunctionDeclaration":
+      case "FunctionExpression":
+      case "ArrowFunctionExpression":
+        visitFunction(node, path, region);
+        return;
+      case "ClassDeclaration":
+      case "ClassExpression":
+        visitClass(node, path, region);
+        return;
+      case "VariableDeclaration":
+        for (let index = 0; index < node.declarations.length; index++) {
+          const declarator = node.declarations[index];
+          const declaratorPath = [...path, "declarations", index];
+          declarePattern(declarator.id, [...declaratorPath, "id"], region, region, node.kind);
+          visitPatternExpressions(declarator.id, [...declaratorPath, "id"], region);
+          if (declarator.init) walk(declarator.init, [...declaratorPath, "init"], region);
+        }
+        return;
+      case "BlockStatement": {
+        const block = makeRegion("block", path, region, { callable: region.callable, varEnvironment: region.varEnvironment });
+        walkStatements(node.body, [...path, "body"], block);
+        return;
+      }
+      case "CatchClause":
+        visitCatch(node, path, region);
+        return;
+      case "ForStatement":
+        visitFor(node, path, region);
+        return;
+      case "SwitchStatement":
+        walk(node.discriminant, [...path, "discriminant"], region);
+        visitSwitch(node, path, region);
+        return;
+      case "LabeledStatement":
+        visitLabel(node, path, region);
+        return;
+      case "BreakStatement":
+      case "ContinueStatement":
+        if (node.label) visitLabelUse(node.label, [...path, "label"], region);
+        return;
+      case "ImportDeclaration":
+        for (let i = 0; i < node.specifiers.length; i++) {
+          const specifier = node.specifiers[i];
+          const localPath = [...path, "specifiers", i, "local"];
+          for (const origin of originsAt(localPath)) {
+            if (origin.role === "binding") addBinding(normalizedExact(origin.spelling), region, region, origin, "declaration", "import");
+            else recordOrigin(origin, origin.role, region);
+          }
+          if (specifier.imported) recordData(specifier.imported, [...path, "specifiers", i, "imported"], region);
+        }
+        return;
+      case "ExportNamedDeclaration":
+        if (node.declaration) walk(node.declaration, [...path, "declaration"], region);
+        for (let i = 0; i < node.specifiers.length; i++) {
+          const specifier = node.specifiers[i];
+          walk(specifier.local, [...path, "specifiers", i, "local"], region);
+          recordData(specifier.exported, [...path, "specifiers", i, "exported"], region);
+        }
+        return;
+      case "ExportDefaultDeclaration":
+        walk(node.declaration, [...path, "declaration"], region);
+        return;
+      case "ForInStatement":
+      case "ForOfStatement":
+        visitForInOf(node, path, region);
+        return;
+    }
+
+    for (const [key, value] of Object.entries(node)) {
+      if (key === "type" || value === null || value === undefined) continue;
+      if (Array.isArray(value)) {
+        value.forEach((child, index) => walk(child, [...path, key, index], region));
+      } else if (typeof value === "object") {
+        walk(value, [...path, key], region);
+      }
+    }
   }
-  const bindingById = new Map(bindings.map((binding) => [binding.id, binding]));
-  const bindingFor = (name, regionId) => {
-    let r = regions[regionId];
-    while (r) {
-      const found = byRegion.get(r.id)?.get(name);
+
+  function walkStatements(statements, path, region) {
+    statements.forEach((statement, index) => walk(statement, [...path, index], region));
+  }
+
+  function visitIdentifier(node, path, region) {
+    const records = originsAt(path);
+    if (!records.length) {
+      occurrences.push({
+        sourcePath: null,
+        astPath: [...path],
+        spelling: null,
+        exactName: null,
+        emittedName: node.name,
+        role: "writer-owned",
+        region: region.id,
+        regionKind: region.kind,
+        authority: "activation-dependent",
+        bindingId: null,
+      });
+      return;
+    }
+    for (const origin of records) {
+      if (origin.role === "data") {
+        recordOrigin(origin, "data", region);
+      } else if (LABEL_ROLES.has(origin.role)) {
+        const label = {
+          id: `l${labels.length}`,
+          name: normalizedExact(origin.spelling),
+          spelling: origin.spelling,
+          sourcePath: [...origin.path],
+          astPath: [...origin.astPath],
+          emittedName: origin.emittedName,
+          role: origin.role,
+          region: region.id,
+          callable: rootCallable(region).id,
+          physical: toJsIdentifier(normalizedExact(origin.spelling)),
+        };
+        labels.push(label);
+        recordOrigin(origin, origin.role, region, { labelId: label.id });
+      } else if (origin.role === "binding") {
+        // A binding outside a recognized pattern or declaration is evidence
+        // that the actual writer role has not been classified here.
+        occurrences.push({
+          ...originRecord(origin, region),
+          role: "unsupported-binding-slot",
+          authority: "activation-dependent",
+          bindingId: null,
+        });
+      } else if (VALUE_ROLES.has(origin.role)) {
+        const name = normalizedExact(origin.spelling);
+        const item = recordOrigin(origin, origin.role === "auto" ? "value" : origin.role, region, {
+          bindingId: null,
+        });
+        if (name === "this" || name === "super") item.role = "keyword";
+        else if (origin.spelling.includes("[") || origin.spelling.includes("]")) {
+          item.role = "opaque";
+          item.authority = "activation-dependent";
+        } else if (origin.spelling.includes(":")) {
+          item.exactName = name;
+        }
+      } else {
+        recordOrigin(origin, origin.role, region);
+      }
+    }
+  }
+
+  function originRecord(origin, region) {
+    return {
+      sourcePath: [...origin.path],
+      astPath: [...origin.astPath],
+      spelling: origin.spelling,
+      exactName: normalizedExact(origin.spelling),
+      emittedName: origin.emittedName,
+      region: region.id,
+      regionKind: region.kind,
+    };
+  }
+
+  function visitFunction(node, path, outer) {
+    const isDeclaration = node.type === "FunctionDeclaration" && isDeclarationPosition(rootAst, path);
+    let selfRegion = outer;
+    if (!isDeclaration && node.id) {
+      selfRegion = makeRegion("function-name", [...path, "id"], outer, { callable: null, varEnvironment: null });
+      bindIdentifier(node.id, [...path, "id"], selfRegion, selfRegion, "function-self");
+    } else if (isDeclaration && node.id) {
+      const origin = originsAt([...path, "id"]).find((item) => item.role === "binding");
+      const exactName = origin ? normalizedExact(origin.spelling) : node.id.name;
+      let owner = outer;
+      let parameter = null;
+      if (outer.kind === "function-body") {
+        const callable = outer.callable;
+        parameter = callable?.parameterRegion?.bindings.get(exactName) ?? null;
+        owner = parameter && !callable.splitParameters ? callable.parameterRegion : varOwner(outer);
+      }
+      if (origin) {
+        const declaration = addBinding(exactName, owner, outer, origin, "declaration", "function-declaration");
+        const params = outer.kind === "function-body" ? [...(outer.callable?.parameterRegion?.bindings.values() ?? [])] : [];
+        for (const parameterBinding of params) {
+          if (parameterBinding.id === declaration.id) continue;
+          if (parameterBinding.name === declaration.name) {
+            addCoupling(parameterBinding, declaration, "parameter-function-hoist");
+          } else {
+            addPair(parameterBinding, declaration, "parameter-function-capture");
+          }
+        }
+      }
+    }
+    const callable = makeRegion("callable", path, selfRegion, { callable: null, varEnvironment: null });
+    callable.callable = callable;
+    const params = makeRegion("parameters", [...path, "params"], callable, { callable, varEnvironment: null });
+    params.callable = callable;
+    const split = node.params.some(hasParameterDefault);
+    callable.parameterRegion = params;
+    callable.splitParameters = split;
+    const body = makeRegion("function-body", [...path, "body"], params, { callable, varEnvironment: null, splitParameters: split });
+    body.callable = callable;
+    body.varEnvironment = body;
+    callable.varEnvironment = body;
+    if (node.params.length) {
+      node.params.forEach((param, index) => declarePattern(param, [...path, "params", index], params, params, "parameter"));
+      node.params.forEach((param, index) => visitPatternExpressions(param, [...path, "params", index], params));
+    }
+    if (node.body.type === "BlockStatement") {
+      walkStatements(node.body.body, [...path, "body", "body"], body);
+    } else {
+      walk(node.body, [...path, "body"], body);
+    }
+    // Declaration syntax forbids a body lexical declaration with a parameter
+    // spelling even though the runtime lookup regions differ.
+    if (node.body.type === "BlockStatement") {
+      const paramsBindings = [...params.bindings.values()];
+      const directBodyBindings = [...body.bindings.values()].filter((binding) =>
+        binding.declarations.some((declaration) =>
+          declaration.declarationKind !== "var"
+        )
+      );
+      for (const parameter of paramsBindings) {
+        for (const lexical of directBodyBindings) {
+          if (parameter.name === lexical.name) addCoupling(parameter, lexical, "same-exact-parameter-body-early-error");
+          else addPair(parameter, lexical, "parameter-body-early-error");
+        }
+      }
+    }
+  }
+
+  function hasParameterDefault(node) {
+    if (!node || typeof node !== "object") return false;
+    if (node.type === "AssignmentPattern") return true;
+    if (node.type === "Property" && node.computed) return true;
+    if (node.type === "RestElement") return false;
+    return Object.entries(node).some(([key, value]) => key !== "type" && (
+      Array.isArray(value) ? value.some(hasParameterDefault) : value && typeof value === "object" && hasParameterDefault(value)
+    ));
+  }
+
+  function visitPatternExpressions(node, path, region) {
+    if (!node || typeof node !== "object") return;
+    if (node.type === "AssignmentPattern") {
+      visitPatternExpressions(node.left, [...path, "left"], region);
+      walk(node.right, [...path, "right"], region);
+    } else if (node.type === "ArrayPattern") {
+      node.elements.forEach((item, index) => visitPatternExpressions(item, [...path, "elements", index], region));
+    } else if (node.type === "ObjectPattern") {
+      node.properties.forEach((property, index) => {
+        const propertyPath = [...path, "properties", index];
+        if (property.computed) walk(property.key, [...propertyPath, "key"], region);
+        visitPatternExpressions(property.value ?? property.argument, [...propertyPath, property.value ? "value" : "argument"], region);
+      });
+    } else if (node.type === "RestElement") {
+      visitPatternExpressions(node.argument, [...path, "argument"], region);
+    }
+  }
+
+  function bindIdentifier(node, path, owner, syntaxRegion, kind) {
+    if (!node || node.type !== "Identifier") return;
+    for (const origin of originsAt(path)) {
+      if (origin.role === "binding") addBinding(normalizedExact(origin.spelling), owner, syntaxRegion, origin, "declaration", kind);
+    }
+  }
+
+  function visitClass(node, path, outer) {
+    const isDeclaration = node.type === "ClassDeclaration" && isDeclarationPosition(rootAst, path);
+    const classRegion = makeRegion("class", path, outer, { callable: outer.callable, varEnvironment: outer.varEnvironment });
+    let outerBinding = null;
+    if (isDeclaration && node.id) {
+      outerBinding = bindClassName(node.id, [...path, "id"], outer, outer, "class-declaration");
+    }
+    if (node.id) {
+      const internal = bindClassName(node.id, [...path, "id"], classRegion, classRegion, "class-self");
+      if (outerBinding && internal && outerBinding.id !== internal.id) addCoupling(outerBinding, internal, "class-self");
+    }
+    if (node.superClass) walk(node.superClass, [...path, "superClass"], classRegion);
+    const bodyPath = [...path, "body", "body"];
+    node.body.body.forEach((member, index) => walk(member, [...bodyPath, index], classRegion));
+  }
+
+  function bindClassName(_node, path, owner, syntaxRegion, kind) {
+    let result = null;
+    for (const origin of originsAt(path)) {
+      if (origin.role === "binding") result = addBinding(normalizedExact(origin.spelling), owner, syntaxRegion, origin, "declaration", kind);
+    }
+    return result;
+  }
+
+  function declareCatchPattern(node, path, region) {
+    if (!node || typeof node !== "object") return;
+    if (node.type === "Identifier") {
+      for (const origin of originsAt(path)) {
+        if (origin.role === "data" || LABEL_ROLES.has(origin.role)) continue;
+        addBinding(normalizedExact(origin.spelling), region, region, origin, "declaration", "catch");
+      }
+      return;
+    }
+    if (node.type === "ArrayExpression" || node.type === "ArrayPattern") {
+      node.elements.forEach((element, index) => {
+        if (element) declareCatchPattern(element, [...path, "elements", index], region);
+      });
+      return;
+    }
+    if (node.type === "ObjectExpression" || node.type === "ObjectPattern") {
+      node.properties.forEach((property, index) => {
+        const propertyPath = [...path, "properties", index];
+        if (property.type === "SpreadElement" || property.type === "RestElement") {
+          declareCatchPattern(property.argument, [...propertyPath, "argument"], region);
+        } else {
+          if (!property.computed) recordData(property.key, [...propertyPath, "key"], region);
+          declareCatchPattern(property.value, [...propertyPath, "value"], region);
+        }
+      });
+      return;
+    }
+    if (node.type === "Property") {
+      if (!node.computed) recordData(node.key, [...path, "key"], region);
+      declareCatchPattern(node.value, [...path, "value"], region);
+      return;
+    }
+    if (node.type === "AssignmentPattern") {
+      declareCatchPattern(node.left, [...path, "left"], region);
+      return;
+    }
+    if (node.type === "AssignmentExpression" && node.operator === "=") {
+      declareCatchPattern(node.left, [...path, "left"], region);
+      return;
+    }
+    if (node.type === "SpreadElement" || node.type === "RestElement") {
+      declareCatchPattern(node.argument, [...path, "argument"], region);
+      return;
+    }
+    walk(node, path, region);
+  }
+
+  function visitCatchPatternExpressions(node, path, region) {
+    if (!node || typeof node !== "object") return;
+    if (node.type === "AssignmentPattern") {
+      visitCatchPatternExpressions(node.left, [...path, "left"], region);
+      walk(node.right, [...path, "right"], region);
+    } else if (node.type === "AssignmentExpression" && node.operator === "=") {
+      visitCatchPatternExpressions(node.left, [...path, "left"], region);
+      walk(node.right, [...path, "right"], region);
+    } else if (node.type === "ArrayExpression" || node.type === "ArrayPattern") {
+      node.elements.forEach((element, index) => visitCatchPatternExpressions(element, [...path, "elements", index], region));
+    } else if (node.type === "ObjectExpression" || node.type === "ObjectPattern") {
+      node.properties.forEach((property, index) => {
+        const propertyPath = [...path, "properties", index];
+        if (property.type === "SpreadElement" || property.type === "RestElement") {
+          visitCatchPatternExpressions(property.argument, [...propertyPath, "argument"], region);
+        } else {
+          if (property.computed) walk(property.key, [...propertyPath, "key"], region);
+          visitCatchPatternExpressions(property.value, [...propertyPath, "value"], region);
+        }
+      });
+    } else if (node.type === "Property") {
+      if (node.computed) walk(node.key, [...path, "key"], region);
+      visitCatchPatternExpressions(node.value, [...path, "value"], region);
+    } else if (node.type === "SpreadElement" || node.type === "RestElement") {
+      visitCatchPatternExpressions(node.argument, [...path, "argument"], region);
+    }
+  }
+
+  function varInitializerAt(identifierPath) {
+    const declarator = nodeAtPath(rootAst, identifierPath.slice(0, -1));
+    return declarator?.type === "VariableDeclarator" && declarator.init !== null;
+  }
+
+  function nodeAtPath(node, path) {
+    return path.reduce((current, key) => current?.[key], node);
+  }
+
+  function visitCatch(node, path, outer) {
+    const catchRegion = makeRegion("catch-parameters", path, outer, { callable: outer.callable, varEnvironment: outer.varEnvironment });
+    if (node.param) declareCatchPattern(node.param, [...path, "param"], catchRegion);
+    if (node.param) visitCatchPatternExpressions(node.param, [...path, "param"], catchRegion);
+    const bodyRegion = makeRegion("catch-body", [...path, "body"], catchRegion, { callable: outer.callable, varEnvironment: outer.varEnvironment });
+    walkStatements(node.body.body, [...path, "body", "body"], bodyRegion);
+    const catchBindings = [...catchRegion.bindings.values()];
+    const simpleCatch = node.param?.type === "Identifier";
+    for (const item of occurrences) {
+      if (item.role !== "declaration" || item.declarationKind !== "var" ||
+        !regionContains(bodyRegion.id, item.syntaxRegion) ||
+        !sameCallable(bodyRegion.id, item.syntaxRegion)) continue;
+      const varBinding = bindings.find((candidate) => candidate.id === item.bindingId);
+      if (!varBinding) continue;
+      for (const catchBinding of catchBindings) {
+        if (catchBinding.name === varBinding.name && simpleCatch) addCoupling(catchBinding, varBinding, "catch-var");
+        else if (catchBinding.name === varBinding.name) addCoupling(catchBinding, varBinding, "destructured-catch-early-error");
+        else addPair(catchBinding, varBinding, "catch-var-early-error");
+        if (simpleCatch && varInitializerAt(item.astPath)) {
+          const target = catchBinding.name === varBinding.name ? catchBinding : varBinding;
+          occurrences.push({
+            sourcePath: [...item.sourcePath],
+            astPath: [...item.astPath],
+            spelling: item.spelling,
+            exactName: item.exactName,
+            emittedName: item.emittedName,
+            role: "catch-var-initialization-write",
+            region: catchRegion.id,
+            regionKind: catchRegion.kind,
+            bindingId: target.id,
+            declaredBindingId: varBinding.id,
+            targetBindingId: target.id,
+            conflictTargetBindingId: catchBinding.id,
+            physical: target.physical,
+          });
+        }
+      }
+    }
+  }
+
+  function visitFor(node, path, outer) {
+    const loop = makeRegion("for", path, outer, { callable: outer.callable, varEnvironment: outer.varEnvironment });
+    if (node.init?.type === "VariableDeclaration" && node.init.kind !== "var") {
+      walk(node.init, [...path, "init"], loop);
+    } else if (node.init) walk(node.init, [...path, "init"], loop);
+    if (node.test) walk(node.test, [...path, "test"], loop);
+    if (node.update) walk(node.update, [...path, "update"], loop);
+    walk(node.body, [...path, "body"], loop);
+  }
+
+  function visitForInOf(node, path, outer) {
+    const loop = makeRegion(node.type === "ForOfStatement" ? "for-of" : "for-in", path, outer, { callable: outer.callable, varEnvironment: outer.varEnvironment });
+    if (node.left?.type === "VariableDeclaration") walk(node.left, [...path, "left"], loop);
+    else walk(node.left, [...path, "left"], loop);
+    if (node.right) walk(node.right, [...path, "right"], loop);
+    walk(node.body, [...path, "body"], loop);
+  }
+
+  function visitSwitch(node, path, outer) {
+    const scope = makeRegion("switch", path, outer, { callable: outer.callable, varEnvironment: outer.varEnvironment });
+    node.cases.forEach((clause, index) => {
+      const casePath = [...path, "cases", index];
+      if (clause.test) walk(clause.test, [...casePath, "test"], scope);
+      walkStatements(clause.consequent, [...casePath, "consequent"], scope);
+    });
+  }
+
+  function visitLabel(node, path, region) {
+    const identifierPath = [...path, "label"];
+    const origin = originsAt(identifierPath).find((item) => item.role === "label-declaration");
+    if (origin) {
+      const label = {
+        id: `l${labels.length}`,
+        name: normalizedExact(origin.spelling),
+        spelling: origin.spelling,
+        sourcePath: [...origin.path],
+        astPath: [...origin.astPath],
+        emittedName: origin.emittedName,
+        role: "label-declaration",
+        region: region.id,
+        callable: rootCallable(region).id,
+        parentLabel: [...activeLabelStack].reverse().find((active) => active.callable === rootCallable(region).id)?.id ?? null,
+        ownerPath: [...path],
+        physical: toJsIdentifier(normalizedExact(origin.spelling)),
+      };
+      labels.push(label);
+      activeLabelStack.push(label);
+      recordOrigin(origin, "label-declaration", region, { labelId: label.id });
+    }
+    walk(node.body, [...path, "body"], region);
+    if (origin) activeLabelStack.pop();
+  }
+
+  function visitLabelUse(_node, path, region) {
+    const origin = originsAt(path).find((item) => item.role === "label-use");
+    if (!origin) return;
+    const callable = rootCallable(region).id;
+    let target = null;
+    for (let index = activeLabelStack.length - 1; index >= 0; index--) {
+      const candidate = activeLabelStack[index];
+      if (candidate.callable !== callable) break;
+      if (candidate.name === normalizedExact(origin.spelling)) {
+        target = candidate;
+        break;
+      }
+    }
+    const label = {
+      id: `l${labels.length}`,
+      name: normalizedExact(origin.spelling),
+      spelling: origin.spelling,
+      sourcePath: [...origin.path],
+      astPath: [...origin.astPath],
+      emittedName: origin.emittedName,
+      role: "label-use",
+      region: region.id,
+      callable,
+      bindingId: target?.id ?? null,
+      physical: target?.physical ?? origin.emittedName,
+      foreign: !target,
+    };
+    labels.push(label);
+    recordOrigin(origin, "label-use", region, { labelId: label.id, bindingId: target?.id ?? null });
+  }
+
+  // Declarations are collected by a complete ordered walk before uses resolve.
+  walk(rootAst, [], moduleRegion);
+
+  // The visitor above records labels in emitted order, but a callable boundary
+  // resets their lookup stack. Resolve labels from their AST containment chain.
+  resolveLabels();
+  resolveValues();
+  buildConstraints();
+  allocateBindings();
+  allocateLabels();
+  finishOccurrences();
+
+  return {
+    regions: regions.map((region) => ({
+      id: region.id,
+      kind: region.kind,
+      path: [...region.path],
+      parent: region.parent?.id ?? null,
+      children: region.children.map((child) => child.id),
+      callable: region.callable?.id ?? null,
+      varEnvironment: region.varEnvironment?.id ?? null,
+      parameterRegion: region.parameterRegion?.id ?? null,
+      splitParameters: region.splitParameters ?? false,
+    })),
+    occurrences,
+    bindings,
+    labels,
+    constraints: pairs.map((pair) => ({ ...pair })),
+    supported: occurrences.filter((item) => item.authority === "activation-dependent" || item.role === "unsupported-binding-slot" || item.role === "opaque"),
+    writerHeadCensus: [],
+  };
+
+  function resolveLabels() {
+    const declarations = labels.filter((label) => label.role === "label-declaration");
+    for (const use of labels.filter((label) => label.role === "label-use")) {
+      if (use.bindingId) continue;
+      let best = null;
+      for (const declaration of declarations) {
+        if (declaration.callable !== use.callable || declaration.name !== use.name) continue;
+        if (!pathContains(declaration.astPath, use.astPath)) continue;
+        if (!best || declaration.astPath.length > best.astPath.length) best = declaration;
+      }
+      use.bindingId = best?.id ?? null;
+      use.physical = best?.physical ?? use.emittedName;
+      use.foreign = !best;
+    }
+    for (const declaration of declarations) {
+      const duplicates = declarations.filter((other) => other !== declaration && other.name === declaration.name && other.callable === declaration.callable && pathsOverlap(other, declaration));
+      declaration.duplicateExact = duplicates.length > 0;
+    }
+  }
+
+  function resolveValues() {
+    for (const item of occurrences) {
+      if (!VALUE_ROLES.has(item.role) && item.role !== "value" && item.role !== "write") continue;
+      if (item.role === "keyword" || item.role === "opaque" || item.role === "data") continue;
+      const binding = lookup(item.exactName, item.region);
+      item.bindingId = binding?.id ?? null;
+      item.foreign = !binding;
+    }
+  }
+
+  function lookup(name, regionId) {
+    let region = regions[regionId];
+    while (region) {
+      const found = bindingByRegionName.get(`${region.id}\0${name}`);
       if (found) return found;
-      r = r.parent;
+      region = region.parent;
     }
     return null;
-  };
-  for (const item of occurrences) {
-    if (["use", "write", "label-use"].includes(item.role)) {
-      item.binding = ["use", "write"].includes(item.role)
-        ? bindingFor(item.name, item.region)?.id ?? null
-        : null;
-      if (!item.binding) item.foreign = true;
+  }
+
+  function buildConstraints() {
+    for (const item of occurrences) {
+      if (item.role === "value" || item.role === "write") {
+        const binding = bindings.find((candidate) => candidate.id === item.bindingId);
+        if (binding) {
+          let region = regions[item.region];
+          while (region && region.id !== binding.region) {
+            for (const blocker of region.bindings.values()) {
+              if (blocker.id !== binding.id) addPair(binding, blocker, "capture");
+            }
+            region = region.parent;
+          }
+        } else {
+          item.external = externalBindings.includes(item.exactName);
+          addFixedForVisible(item.region, identifierKeys(item.emittedName));
+        }
+      }
+    }
+    // Syntactic conflicts are independent of runtime ownership. In particular,
+    // a var's owner can be outside the block where its declaration is written.
+    const declarations = occurrences.filter((item) => item.role === "declaration");
+    for (let i = 0; i < declarations.length; i++) {
+      for (let j = i + 1; j < declarations.length; j++) {
+        const left = declarations[i];
+        const right = declarations[j];
+        const leftBinding = bindings.find((binding) => binding.id === left.bindingId);
+        const rightBinding = bindings.find((binding) => binding.id === right.bindingId);
+        if (left.bindingId === right.bindingId || !leftBinding || !rightBinding) continue;
+        const sameSyntaxSite = left.syntaxRegion === right.syntaxRegion;
+        const nestedVarConflict = left.declarationKind === "var" && !["var", "catch", "parameter"].includes(right.declarationKind) &&
+          regionContains(right.syntaxRegion, left.syntaxRegion) &&
+          sameCallable(left.syntaxRegion, right.syntaxRegion) || right.declarationKind === "var" && !["var", "catch", "parameter"].includes(left.declarationKind) &&
+          regionContains(left.syntaxRegion, right.syntaxRegion) &&
+          sameCallable(left.syntaxRegion, right.syntaxRegion);
+        if (sameSyntaxSite || nestedVarConflict) {
+          if (left.exactName === right.exactName) addCoupling(leftBinding, rightBinding, "same-exact-early-error");
+          else addPair(leftBinding, rightBinding, nestedVarConflict ? "nested-var-lexical-early-error" : "same-syntax-site");
+        }
+      }
+    }
+    // `var` declarations in sibling blocks share their callable/module owner
+    // even though neither source site is in the other's runtime lookup path.
+    for (let i = 0; i < bindings.length; i++) {
+      for (let j = i + 1; j < bindings.length; j++) {
+        const left = bindings[i];
+        const right = bindings[j];
+        if (left.region === right.region && left.name !== right.name) {
+          addPair(left, right, "same-runtime-owner");
+        }
+      }
+    }
+    for (const callable of regions.filter((region) => region.kind === "callable")) {
+      const parameters = [...(callable.parameterRegion?.bindings.values() ?? [])];
+      const variables = [...(callable.varEnvironment?.bindings.values() ?? [])].filter((binding) =>
+        binding.declarations.some((declaration) => declaration.declarationKind === "var")
+      );
+      for (const parameter of parameters) {
+        for (const variable of variables) {
+          if (parameter.id === variable.id) continue;
+          if (parameter.name === variable.name) addCoupling(parameter, variable, "parameter-body-var");
+          else addPair(parameter, variable, "parameter-body-var-capture");
+        }
+      }
+    }
+    for (const name of externalBindings) {
+      const keys = identifierKeys(name);
+      for (const binding of bindings) {
+        if (binding.name !== name) binding.fixedKeys = union(binding.fixedKeys, keys);
+      }
+    }
+    for (const binding of bindings) {
+      for (const pair of pairs) {
+        if (pair.left === binding.id) binding.constraints.add(pair.right);
+        if (pair.right === binding.id) binding.constraints.add(pair.left);
+      }
     }
   }
-  const identifierKeys = (name) =>
-    emittedIdentifierKeys(decodeIdentifierEscapes(toJsIdentifier(name)));
-  const externalKeys = new Set(
-    externalBindings.flatMap((name) => [...identifierKeys(name)]),
-  );
-  const allocated = [];
-  const coupledNames = new Map();
-  const intersects = (left, right) => [...left].some((key) => right.has(key));
-  const preferredKeys = new Set(
-    bindings.flatMap((binding) => [...identifierKeys(binding.name)]),
-  );
-  const allocatedFreshKeys = new Set();
-  const containsRegion = (ancestorId, childId) => {
+
+  function addFixedForVisible(regionId, keys) {
+    let region = regions[regionId];
+    while (region) {
+      for (const binding of region.bindings.values()) {
+        binding.fixedKeys = union(binding.fixedKeys, keys);
+      }
+      region = region.parent;
+    }
+  }
+
+  function regionContains(ancestorId, childId) {
     let current = regions[childId];
     while (current) {
       if (current.id === ancestorId) return true;
       current = current.parent;
     }
     return false;
-  };
-  const labelNames = new Map();
-  for (const label of labels) {
-    if (label.role !== "label-declaration") continue;
-    let physical = label.name;
-    let suffix = 0;
-    const keys = () => identifierKeys(physical);
-    while (
-      [...labelNames.values()].some((other) =>
-        (containsRegion(other.region, label.region) ||
-          containsRegion(label.region, other.region)) &&
-        intersects(other.keys, keys())
-      )
-    ) physical = `${label.name}__lykn${suffix++}`;
-    label.physical = toJsIdentifier(physical);
-    label.keys = identifierKeys(physical);
-    labelNames.set(label.binding, label);
   }
-  for (const label of labels) {
-    if (label.role !== "label-use") continue;
-    let current = regions[label.region];
-    while (current) {
-      const candidate = labels.find((entry) =>
-        entry.role === "label-declaration" && entry.name === label.name &&
-        entry.callable === label.callable && entry.region === current.id
-      );
-      if (candidate) {
-        label.binding = candidate.binding;
-        label.physical = candidate.physical;
-        break;
-      }
-      if (current.id === label.callable) break;
-      current = current.parent;
-    }
-    label.foreign = !label.binding;
+
+  function sameCallable(leftId, rightId) {
+    return rootCallable(regions[leftId]).id === rootCallable(regions[rightId]).id;
   }
-  for (const binding of bindings) {
-    if (binding.coupledGroup && coupledNames.has(binding.coupledGroup)) {
-      binding.physical = coupledNames.get(binding.coupledGroup);
-      binding.keys = identifierKeys(binding.physical);
-      allocated.push(binding);
-      continue;
+
+  function addPair(left, right, reason) {
+    if (!left || !right || left.id === right.id || left.name === right.name) return;
+    if (!pairs.some((pair) => pair.left === left.id && pair.right === right.id || pair.left === right.id && pair.right === left.id)) {
+      pairs.push({ left: left.id, right: right.id, reason });
     }
-    const collides = (candidate) => {
-      const candidateKeys = identifierKeys(candidate);
-      if (
-        candidate !== binding.name &&
-        (intersects(candidateKeys, preferredKeys) ||
-          intersects(candidateKeys, allocatedFreshKeys))
-      ) return true;
-      return intersects(candidateKeys, externalKeys) ||
-        allocated.some((other) => {
-          if (other.name === binding.name) return false;
-          return other.region === binding.region && intersects(
-            identifierKeys(other.physical),
-            candidateKeys,
-          );
-        }) || occurrences.some((item) => {
-          if (
-            !(["use", "write"].includes(item.role)) ||
-            item.binding === binding.id
-          ) return false;
-          if (!containsRegion(binding.region, item.region)) return false;
-          const resolved = bindingById.get(item.binding);
-          if (resolved && containsRegion(binding.region, resolved.region)) {
-            return false;
-          }
-          const useKeys = identifierKeys(item.name);
-          return intersects(candidateKeys, useKeys);
-        });
+  }
+
+  function addCoupling(left, right, reason) {
+    if (!left || !right || left.id === right.id) return;
+    left.coupledGroup = left.coupledGroup ?? `g:${left.id}`;
+    right.coupledGroup = right.coupledGroup ?? `g:${right.id}`;
+    left.coupledWith ??= [];
+    right.coupledWith ??= [];
+    left.couplingReasons ??= [];
+    right.couplingReasons ??= [];
+    if (!left.coupledWith.includes(right.id)) left.coupledWith.push(right.id);
+    if (!right.coupledWith.includes(left.id)) right.coupledWith.push(left.id);
+    if (!left.couplingReasons.includes(reason)) left.couplingReasons.push(reason);
+    if (!right.couplingReasons.includes(reason)) right.couplingReasons.push(reason);
+    left.couplingReason = reason;
+    right.couplingReason = reason;
+  }
+
+  function allocateBindings() {
+    const parent = bindings.map((_, index) => index);
+    const find = (index) => {
+      if (parent[index] !== index) parent[index] = find(parent[index]);
+      return parent[index];
     };
-    let physical = binding.name;
-    if (collides(physical)) {
+    for (const binding of bindings) {
+      for (const other of binding.coupledWith ?? []) {
+        const left = find(bindingIndex(binding.id));
+        const right = find(bindingIndex(other));
+        if (left !== right) parent[right] = left;
+      }
+    }
+    const groupsByRoot = new Map();
+    bindings.forEach((binding, index) => {
+      const root = find(index);
+      const group = groupsByRoot.get(root) ?? [];
+      group.push(binding);
+      groupsByRoot.set(root, group);
+    });
+    const groups = [...groupsByRoot.values()].sort((a, b) => comparePaths(firstPath(a), firstPath(b)));
+    const chosen = new Map();
+    const bindingToGroup = new Map();
+    for (let index = 0; index < groups.length; index++) {
+      groups[index].groupIndex = index;
+      for (const binding of groups[index]) {
+        bindingToGroup.set(binding.id, index);
+        if (groups[index].length > 1) binding.coupledGroup = `g${index}`;
+        else binding.coupledGroup = null;
+      }
+    }
+    for (let groupIndex = 0; groupIndex < groups.length; groupIndex++) {
+      const group = groups[groupIndex];
+      const base = group[0].name;
+      const preferred = toJsIdentifier(base);
+      const keySet = identifierKeys(preferred);
+      if (group.every((binding) => canChoose(binding, keySet, chosen, bindingToGroup, groupIndex, groups, false))) {
+        choose(group, preferred, keySet, chosen, groupIndex);
+        continue;
+      }
+      const safeBase = toJsIdentifier(base) || "_lykn";
       let suffix = 0;
-      do {
-        physical = `${binding.name}__lykn${suffix++}`;
-      } while (collides(physical));
-    }
-    binding.physical = toJsIdentifier(physical);
-    binding.keys = identifierKeys(physical);
-    if (physical !== binding.name) {
-      for (const key of binding.keys) allocatedFreshKeys.add(key);
-    }
-    if (binding.coupledGroup) {
-      coupledNames.set(binding.coupledGroup, binding.physical);
-    }
-    allocated.push(binding);
-  }
-  for (const item of occurrences) {
-    if (item.role === "declaration" && item.binding === undefined) {
-      item.binding = bindings.find((b) =>
-        b.region === item.region && b.name === item.name
-      )?.id ?? null;
-      item.physical = bindings.find((b) => b.id === item.binding)?.physical ??
-        toJsIdentifier(item.name);
-      item.decision = item.physical === toJsIdentifier(item.name)
-        ? "unchanged"
-        : "renamed";
-    } else if (["use", "write"].includes(item.role)) {
-      const binding = bindingById.get(item.binding);
-      item.physical = binding?.physical ?? toJsIdentifier(item.name);
-      item.decision = binding
-        ? item.physical === toJsIdentifier(item.name) ? "unchanged" : "renamed"
-        : "foreign";
+      while (true) {
+        const candidate = `${safeBase}__lykn${suffix++}`;
+        if (toJsIdentifier(candidate) !== candidate) continue;
+        const candidateKeys = identifierKeys(candidate);
+        if (group.every((binding) => canChoose(binding, candidateKeys, chosen, bindingToGroup, groupIndex, groups, true))) {
+          choose(group, candidate, candidateKeys, chosen, groupIndex);
+          break;
+        }
+      }
     }
   }
-  return {
-    regions,
-    occurrences,
-    bindings,
-    labels,
-    supported: occurrences.filter((x) => x.role === "transport-dependent"),
-    writerHeadCensus: ownWriterHeads().map((head) => ({
-      head,
-      disposition: PROJECTED_WRITER_HEADS.has(head)
-        ? "projected"
-        : "transport-dependent",
-    })),
-  };
+
+  function canChoose(binding, keys, chosen, bindingToGroup, ownGroup, groups, fresh) {
+    if (intersects(keys, binding.fixedKeys)) return false;
+    for (const otherId of binding.constraints) {
+      const otherGroup = bindingToGroup.get(otherId);
+      if (otherGroup === ownGroup) continue;
+      const assigned = chosen.get(otherGroup);
+      if (assigned && intersects(keys, assigned.keys)) return false;
+      if (fresh && !assigned && otherGroup !== undefined) {
+        const group = groups[otherGroup];
+        if (group.some((other) => other.name !== binding.name && intersects(keys, identifierKeys(other.name)))) return false;
+      }
+    }
+    return true;
+  }
+
+  function choose(group, physical, keys, chosen, groupIndex) {
+    chosen.set(groupIndex, { physical, keys });
+    for (const binding of group) {
+      binding.physical = physical;
+      binding.keys = new Set(keys);
+    }
+  }
+
+  function allocateLabels() {
+    const declarations = labels.filter((label) => label.role === "label-declaration").sort((a, b) => comparePaths(a.astPath, b.astPath));
+    for (const label of declarations) {
+      let physical = toJsIdentifier(label.name);
+      if (!label.duplicateExact) {
+        let suffix = 0;
+        const blockedByForeign = (candidate) => labels.some((use) =>
+          use.role === "label-use" && use.bindingId === null &&
+          use.callable === label.callable && pathContains(label.ownerPath, use.astPath) &&
+          intersects(identifierKeys(candidate), identifierKeys(use.emittedName))
+        );
+        while (blockedByForeign(physical) || declarations.some((other) => other !== label && other.physical === physical && other.name !== label.name && labelScopesOverlap(label, other) && comparePaths(other.astPath, label.astPath) < 0)) {
+          physical = `${toJsIdentifier(label.name)}__lykn${suffix++}`;
+        }
+      }
+      label.physical = physical;
+    }
+    for (const use of labels.filter((label) => label.role === "label-use")) {
+      const target = declarations.find((declaration) => declaration.id === use.bindingId);
+      if (target) use.physical = target.physical;
+    }
+  }
+
+  function finishOccurrences() {
+    for (const item of occurrences) {
+      if (item.role === "declaration") {
+        const binding = bindings.find((candidate) => candidate.id === item.bindingId);
+        item.physical = binding?.physical ?? toJsIdentifier(item.exactName);
+        item.decision = item.physical === toJsIdentifier(item.exactName) ? "unchanged" : "renamed";
+      } else if (item.role === "value" || item.role === "write") {
+        const binding = bindings.find((candidate) => candidate.id === item.bindingId);
+        item.physical = binding?.physical ?? item.emittedName;
+        item.decision = binding ? item.physical === toJsIdentifier(item.exactName) ? "unchanged" : "renamed" : "foreign";
+      }
+    }
+  }
+
+  function pathContains(parent, child) {
+    return parent.length <= child.length && parent.every((part, index) => part === child[index]);
+  }
+
+  function pathsOverlap(left, right) {
+    const leftPath = left.ownerPath ?? left.astPath;
+    const rightPath = right.ownerPath ?? right.astPath;
+    return pathContains(leftPath, rightPath) || pathContains(rightPath, leftPath);
+  }
+
+  function labelScopesOverlap(left, right) {
+    return left.callable === right.callable && (left.parentLabel === right.id || right.parentLabel === left.id || pathsOverlap(left, right));
+  }
+
+  function firstPath(group) {
+    return group.flatMap((binding) => binding.sites).sort(comparePaths)[0] ?? [];
+  }
+
+  function bindingIndex(id) {
+    return Number(id.slice(1));
+  }
+}
+
+function pathKey(path) {
+  return JSON.stringify(path);
+}
+
+function isDeclarationPosition(rootPath, nodePath) {
+  const parentPath = nodePath.slice(0, -1);
+  const last = nodePath.at(-1);
+  let parent = rootPath;
+  for (const part of parentPath) parent = parent?.[part];
+  let key = last;
+  if (Array.isArray(parent)) {
+    key = parentPath.at(-1);
+    parent = rootPath;
+    for (const part of parentPath.slice(0, -1)) parent = parent?.[part];
+  }
+  if (!parent || typeof parent !== "object") return false;
+  if ((parent.type === "Program" || parent.type === "BlockStatement") && key === "body") return true;
+  if (parent.type === "ExportNamedDeclaration" && key === "declaration") return true;
+  if (parent.type === "ExportDefaultDeclaration" && key === "declaration") return true;
+  if (parent.type === "IfStatement" && (key === "consequent" || key === "alternate")) return true;
+  if (["WhileStatement", "DoWhileStatement", "ForStatement", "ForInStatement", "ForOfStatement", "LabeledStatement", "WithStatement"].includes(parent.type) && key === "body") return true;
+  if (parent.type === "SwitchCase" && key === "consequent") return true;
+  return false;
+}
+
+function identifierKeys(name) {
+  return emittedIdentifierKeys(decodeIdentifierEscapes(toJsIdentifier(name)));
+}
+
+function intersects(left, right) {
+  for (const key of left) if (right.has(key)) return true;
+  return false;
+}
+
+function union(left, right) {
+  return new Set([...left, ...right]);
+}
+
+function comparePaths(left, right) {
+  for (let index = 0; index < Math.min(left.length, right.length); index++) {
+    const a = left[index];
+    const b = right[index];
+    if (typeof a === "number" && typeof b === "number" && a !== b) return a - b;
+    if (a !== b) return String(a).localeCompare(String(b));
+  }
+  return left.length - right.length;
 }
