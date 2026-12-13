@@ -861,3 +861,55 @@ fn comma_asset_paths_refuse_narrow_grant_without_manifest_or_cache_changes() {
             .ends_with(".tmp")
     }));
 }
+
+#[test]
+fn registry_only_add_flags_and_offline_preconditions_fail_before_mutation() {
+    let fixture = Fixture::new();
+    let consumer = fixture.consumer("consumer", "registry consumer");
+    let project = consumer.join("project.json");
+    let original = fs::read(&project).unwrap();
+
+    let no_lock = fixture.run(
+        &consumer,
+        &["plugin", "add", "jsr:@scope/tool@1.2.3", "--offline"],
+    );
+    assert_failure(&no_lock, 2, "offline add requires a matching prepared lock");
+    assert_eq!(fs::read(&project).unwrap(), original);
+    assert!(!consumer.join("target").exists());
+    assert!(!consumer.join("lykn.plugins.lock.json").exists());
+
+    let package_flag = fixture.run(
+        &consumer,
+        &[
+            "plugin",
+            "add",
+            "jsr:@scope/tool@1.2.3",
+            "--package=@scope/tool",
+        ],
+    );
+    assert_failure(&package_flag, 2, "--package is local-source-only");
+    assert_eq!(fs::read(&project).unwrap(), original);
+
+    let non_jsr = fixture.run(&consumer, &["plugin", "add", "jsr:@scope/tool@^1.2.3"]);
+    assert_failure(&non_jsr, 2, "one exact `jsr:@scope/package@X.Y.Z` pin");
+    assert_eq!(fs::read(&project).unwrap(), original);
+
+    let provider = fixture.provider("local-tool", "local provider");
+    let dependency = fixture.run(
+        &consumer,
+        &[
+            "plugin",
+            "add",
+            provider.to_str().unwrap(),
+            "--dependency=alias",
+        ],
+    );
+    assert_failure(
+        &dependency,
+        2,
+        "--dependency and --offline are available only",
+    );
+    assert_eq!(fs::read(&project).unwrap(), original);
+    assert!(!consumer.join("target").exists());
+    assert!(!consumer.join("lykn.plugins.lock.json").exists());
+}

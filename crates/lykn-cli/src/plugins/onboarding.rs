@@ -13,7 +13,7 @@ use std::sync::atomic::{AtomicU64, Ordering};
 
 #[derive(Debug, Clone, PartialEq, Serialize)]
 #[serde(untagged)]
-enum OrderedJson {
+pub(super) enum OrderedJson {
     Null,
     Bool(bool),
     String(String),
@@ -127,46 +127,46 @@ impl<'de> Deserialize<'de> for OrderedJson {
 }
 
 impl OrderedJson {
-    fn as_object(&self) -> Option<&IndexMap<String, OrderedJson>> {
+    pub(super) fn as_object(&self) -> Option<&IndexMap<String, OrderedJson>> {
         match self {
             Self::Object(object) => Some(object),
             _ => None,
         }
     }
 
-    fn as_object_mut(&mut self) -> Option<&mut IndexMap<String, OrderedJson>> {
+    pub(super) fn as_object_mut(&mut self) -> Option<&mut IndexMap<String, OrderedJson>> {
         match self {
             Self::Object(object) => Some(object),
             _ => None,
         }
     }
 
-    fn as_array(&self) -> Option<&[OrderedJson]> {
+    pub(super) fn as_array(&self) -> Option<&[OrderedJson]> {
         match self {
             Self::Array(values) => Some(values),
             _ => None,
         }
     }
 
-    fn as_str(&self) -> Option<&str> {
+    pub(super) fn as_str(&self) -> Option<&str> {
         match self {
             Self::String(value) => Some(value),
             _ => None,
         }
     }
 
-    fn get(&self, key: &str) -> Option<&OrderedJson> {
+    pub(super) fn get(&self, key: &str) -> Option<&OrderedJson> {
         self.as_object()?.get(key)
     }
 
-    fn parse(bytes: &[u8]) -> Result<Self, String> {
+    pub(super) fn parse(bytes: &[u8]) -> Result<Self, String> {
         let mut deserializer = serde_json::Deserializer::from_slice(bytes);
         let value = Self::deserialize(&mut deserializer).map_err(|error| error.to_string())?;
         deserializer.end().map_err(|error| error.to_string())?;
         Ok(value)
     }
 
-    fn pretty_bytes(&self) -> Result<Vec<u8>, String> {
+    pub(super) fn pretty_bytes(&self) -> Result<Vec<u8>, String> {
         let mut bytes = serde_json::to_vec_pretty(self).map_err(|error| error.to_string())?;
         bytes.push(b'\n');
         Ok(bytes)
@@ -174,10 +174,10 @@ impl OrderedJson {
 }
 
 #[derive(Debug)]
-struct ManifestSnapshot {
-    path: PathBuf,
-    original: Vec<u8>,
-    parsed: OrderedJson,
+pub(super) struct ManifestSnapshot {
+    pub(super) path: PathBuf,
+    pub(super) original: Vec<u8>,
+    pub(super) parsed: OrderedJson,
 }
 
 struct AddFailure {
@@ -208,6 +208,8 @@ pub(crate) struct AddOptions<'a> {
     pub(crate) name_selector: Option<&'a str>,
     pub(crate) dry_run: bool,
     pub(crate) explicit_runtime_args: &'a [String],
+    pub(crate) dependency_selector: Option<&'a str>,
+    pub(crate) offline: bool,
 }
 
 pub(crate) fn add(
@@ -238,6 +240,8 @@ fn add_inner(
         name_selector,
         dry_run,
         explicit_runtime_args,
+        dependency_selector,
+        offline,
     } = options;
     let consumer_root = discovery
         .root
@@ -255,8 +259,43 @@ fn add_inner(
         AddFailure::usage("provider project path must be valid UTF-8 to store in project.json")
     })?;
     if source_text.starts_with("jsr:") || source_text.starts_with("npm:") {
+        if !source_text.starts_with("jsr:") {
+            return Err(AddFailure::usage(
+                "registry plugin add accepts exact jsr: package pins; npm: is unsupported",
+            ));
+        }
+        if package_selector.is_some() {
+            return Err(AddFailure::usage(
+                "--package is local-source-only; use --dependency to select a JSR imports key",
+            ));
+        }
+        return super::package::add_registry(
+            discovery,
+            reserved,
+            source_text,
+            entrypoint_selector,
+            name_selector,
+            dependency_selector,
+            dry_run,
+            explicit_runtime_args,
+            offline,
+        )
+        .map_err(|message| {
+            if super::package::is_registry_infrastructure_error(&message) {
+                AddFailure::io(message)
+            } else {
+                AddFailure::usage(message)
+            }
+        });
+    }
+    if dependency_selector.is_some() || offline {
         return Err(AddFailure::usage(
-            "registry plugin sources are not supported by this local onboarding command yet",
+            "--dependency and --offline are available only when adding a JSR package plugin",
+        ));
+    }
+    if source_text.starts_with("npm:") {
+        return Err(AddFailure::usage(
+            "registry plugin sources are not supported by this local onboarding command",
         ));
     }
     let source_path = if source.is_absolute() {
@@ -484,6 +523,104 @@ fn read_manifest_snapshot(path: &Path) -> Result<ManifestSnapshot, AddFailure> {
         original,
         parsed,
     })
+}
+
+pub(super) fn registry_manifest_snapshot(
+    discovery: &Discovery,
+    root: &Path,
+) -> Result<ManifestSnapshot, String> {
+    let snapshot =
+        read_manifest_snapshot(&root.join("project.json")).map_err(|failure| failure.message)?;
+    if discovery.project_source.as_deref() != Some(snapshot.original.as_slice()) {
+        return Err(
+            "consumer project.json changed after plugin discovery; retry plugin add".into(),
+        );
+    }
+    if discovery.has_diagnostics() {
+        return Err("consumer has invalid plugin registrations; resolve the diagnostics above before adding a command".into());
+    }
+    validate_manifest_schema(&snapshot.parsed).map_err(|failure| failure.message)?;
+    Ok(snapshot)
+}
+
+pub(super) fn package_registration_node(
+    name: &CommandName,
+    dependency: &str,
+    entrypoint: &str,
+    runtime_args: &[String],
+) -> OrderedJson {
+    let mut provider = IndexMap::new();
+    provider.insert("kind".to_owned(), OrderedJson::String("package".to_owned()));
+    provider.insert(
+        "dependency".to_owned(),
+        OrderedJson::String(dependency.to_owned()),
+    );
+    provider.insert(
+        "entrypoint".to_owned(),
+        OrderedJson::String(entrypoint.to_owned()),
+    );
+    provider.insert(
+        "runtimeArgs".to_owned(),
+        OrderedJson::Array(
+            runtime_args
+                .iter()
+                .cloned()
+                .map(OrderedJson::String)
+                .collect(),
+        ),
+    );
+    let mut registration = IndexMap::new();
+    registration.insert("name".to_owned(), OrderedJson::String(name.0.clone()));
+    registration.insert(
+        "summary".to_owned(),
+        OrderedJson::String(format!("Run {} plugin", name.0)),
+    );
+    registration.insert("provider".to_owned(), OrderedJson::Object(provider));
+    OrderedJson::Object(registration)
+}
+
+pub(super) fn install_registry_import(
+    manifest: &mut OrderedJson,
+    dependency: &str,
+    specifier: &str,
+) -> Result<(), String> {
+    let root = manifest
+        .as_object_mut()
+        .ok_or_else(|| "consumer project.json root must be an object".to_owned())?;
+    if !root.contains_key("imports") {
+        root.insert("imports".to_owned(), OrderedJson::Object(IndexMap::new()));
+    }
+    let imports = root
+        .get_mut("imports")
+        .and_then(OrderedJson::as_object_mut)
+        .ok_or_else(|| "consumer project.json imports must be an object".to_owned())?;
+    match imports.get(dependency) {
+        Some(OrderedJson::String(existing)) if existing == specifier => Ok(()),
+        Some(_) => Err(format!(
+            "consumer import key {dependency:?} already selects another value"
+        )),
+        None => {
+            imports.insert(
+                dependency.to_owned(),
+                OrderedJson::String(specifier.to_owned()),
+            );
+            Ok(())
+        }
+    }
+}
+
+pub(super) fn install_registry_registration(
+    manifest: &mut OrderedJson,
+    registration: &OrderedJson,
+) -> Result<bool, String> {
+    install_registration(manifest, registration).map_err(|failure| failure.message)
+}
+
+pub(super) fn validate_explicit_runtime_args_for_registry(
+    args: &[String],
+    consumer_root: &Path,
+) -> Result<Vec<String>, String> {
+    validate_explicit_runtime_args(args, consumer_root).map_err(|failure| failure.message)
 }
 
 fn regular_file_bytes(path: &Path, label: &str) -> Result<Vec<u8>, String> {
@@ -922,30 +1059,52 @@ fn command_array(manifest: &OrderedJson) -> Option<&OrderedJson> {
     manifest.get("lykn")?.get("plugins")?.get("commands")
 }
 
-fn commit_manifest(snapshot: &ManifestSnapshot, proposed: &[u8]) -> Result<(), String> {
+#[derive(Debug)]
+pub(super) enum ManifestCommitError {
+    BeforeCommit(String),
+    CommittedDurability(String),
+}
+
+impl ManifestCommitError {
+    pub(super) fn diagnostic(&self) -> &str {
+        match self {
+            Self::BeforeCommit(message) | Self::CommittedDurability(message) => message,
+        }
+    }
+}
+
+pub(super) fn commit_manifest_typed(
+    snapshot: &ManifestSnapshot,
+    proposed: &[u8],
+) -> Result<(), ManifestCommitError> {
     static NEXT_TEMP: AtomicU64 = AtomicU64::new(0);
-    let current = regular_file_bytes(&snapshot.path, "consumer project.json")?;
+    let current = regular_file_bytes(&snapshot.path, "consumer project.json")
+        .map_err(ManifestCommitError::BeforeCommit)?;
     if current != snapshot.original {
-        return Err(format!(
+        return Err(ManifestCommitError::BeforeCommit(format!(
             "{} changed after inspection; no plugin registration was written",
             snapshot.path.display()
-        ));
+        )));
     }
-    let parent = snapshot
-        .path
-        .parent()
-        .ok_or_else(|| format!("manifest path {} has no parent", snapshot.path.display()))?;
+    let parent = snapshot.path.parent().ok_or_else(|| {
+        ManifestCommitError::BeforeCommit(format!(
+            "manifest path {} has no parent",
+            snapshot.path.display()
+        ))
+    })?;
     let name = snapshot
         .path
         .file_name()
         .and_then(|name| name.to_str())
-        .ok_or_else(|| "manifest filename is not valid UTF-8".to_owned())?;
+        .ok_or_else(|| {
+            ManifestCommitError::BeforeCommit("manifest filename is not valid UTF-8".to_owned())
+        })?;
     let temporary = parent.join(format!(
         ".{name}.{}.{}.tmp",
         std::process::id(),
         NEXT_TEMP.fetch_add(1, Ordering::Relaxed)
     ));
-    commit_manifest_at(
+    commit_manifest_at_typed(
         snapshot,
         proposed,
         &temporary,
@@ -955,6 +1114,11 @@ fn commit_manifest(snapshot: &ManifestSnapshot, proposed: &[u8]) -> Result<(), S
     )
 }
 
+fn commit_manifest(snapshot: &ManifestSnapshot, proposed: &[u8]) -> Result<(), String> {
+    commit_manifest_typed(snapshot, proposed).map_err(|error| error.diagnostic().to_owned())
+}
+
+#[cfg(test)]
 fn commit_manifest_at(
     snapshot: &ManifestSnapshot,
     proposed: &[u8],
@@ -963,75 +1127,97 @@ fn commit_manifest_at(
     before_rename: impl FnOnce() -> io::Result<()>,
     sync_directory: impl FnOnce(&File) -> io::Result<()>,
 ) -> Result<(), String> {
-    let parent = snapshot
-        .path
-        .parent()
-        .ok_or_else(|| format!("manifest path {} has no parent", snapshot.path.display()))?;
+    commit_manifest_at_typed(
+        snapshot,
+        proposed,
+        temporary,
+        after_write,
+        before_rename,
+        sync_directory,
+    )
+    .map_err(|error| error.diagnostic().to_owned())
+}
+
+pub(super) fn commit_manifest_at_typed(
+    snapshot: &ManifestSnapshot,
+    proposed: &[u8],
+    temporary: &Path,
+    after_write: impl FnOnce() -> io::Result<()>,
+    before_rename: impl FnOnce() -> io::Result<()>,
+    sync_directory: impl FnOnce(&File) -> io::Result<()>,
+) -> Result<(), ManifestCommitError> {
+    let parent = snapshot.path.parent().ok_or_else(|| {
+        ManifestCommitError::BeforeCommit(format!(
+            "manifest path {} has no parent",
+            snapshot.path.display()
+        ))
+    })?;
     let mut file = OpenOptions::new()
         .write(true)
         .create_new(true)
         .open(temporary)
         .map_err(|error| {
-            format!(
+            ManifestCommitError::BeforeCommit(format!(
                 "cannot create owned temporary {}: {error}",
                 temporary.display()
-            )
+            ))
         })?;
     let mut cleanup = OwnedTemporary(Some(temporary.to_path_buf()));
     if let Ok(metadata) = fs::metadata(&snapshot.path) {
         file.set_permissions(metadata.permissions())
             .map_err(|error| {
-                format!(
+                ManifestCommitError::BeforeCommit(format!(
                     "cannot preserve manifest permissions on {}: {error}",
                     temporary.display()
-                )
+                ))
             })?;
     }
     file.write_all(proposed)
         .and_then(|_| file.sync_all())
         .map_err(|error| {
-            format!(
+            ManifestCommitError::BeforeCommit(format!(
                 "cannot write manifest temporary {}: {error}",
                 temporary.display()
-            )
+            ))
         })?;
     after_write().map_err(|error| {
-        format!(
+        ManifestCommitError::BeforeCommit(format!(
             "cannot complete manifest temporary {}: {error}",
             temporary.display()
-        )
+        ))
     })?;
-    let current = regular_file_bytes(&snapshot.path, "consumer project.json")?;
+    let current = regular_file_bytes(&snapshot.path, "consumer project.json")
+        .map_err(ManifestCommitError::BeforeCommit)?;
     if current != snapshot.original {
-        return Err(format!(
+        return Err(ManifestCommitError::BeforeCommit(format!(
             "{} changed while the proposed manifest was prepared; no plugin registration was written",
             snapshot.path.display()
-        ));
+        )));
     }
     before_rename().map_err(|error| {
-        format!(
+        ManifestCommitError::BeforeCommit(format!(
             "cannot activate proposed manifest for {}: {error}",
             snapshot.path.display()
-        )
+        ))
     })?;
     fs::rename(temporary, &snapshot.path).map_err(|error| {
-        format!(
+        ManifestCommitError::BeforeCommit(format!(
             "cannot atomically replace {}: {error}",
             snapshot.path.display()
-        )
+        ))
     })?;
     cleanup.0 = None;
     let parent_dir = File::open(parent).map_err(|error| {
-        format!(
+        ManifestCommitError::CommittedDurability(format!(
             "COMMITTED {} but cannot open its parent for durability sync: {error}",
             snapshot.path.display()
-        )
+        ))
     })?;
     sync_directory(&parent_dir).map_err(|error| {
-        format!(
+        ManifestCommitError::CommittedDurability(format!(
             "COMMITTED {} but parent-directory durability is unconfirmed: {error}",
             snapshot.path.display()
-        )
+        ))
     })?;
     Ok(())
 }
