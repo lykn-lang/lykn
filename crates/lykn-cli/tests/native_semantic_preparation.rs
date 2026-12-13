@@ -1,0 +1,298 @@
+use std::fs;
+use std::path::PathBuf;
+use std::process::{Command, Output};
+
+use tempfile::TempDir;
+
+fn cli() -> Command {
+    Command::new(env!("CARGO_BIN_EXE_lykn"))
+}
+
+fn write_source(temp: &TempDir, name: &str, source: &str) -> PathBuf {
+    let path = temp.path().join(name);
+    fs::write(&path, source).expect("write Lykn source fixture");
+    path
+}
+
+fn execute(command: &mut Command) -> Output {
+    command.output().expect("start native CLI process")
+}
+
+fn semantic_errors() -> [(&'static str, &'static str); 2] {
+    [
+        (
+            "typed literal mismatch",
+            "(bind :number amount \"wrong\")\n",
+        ),
+        (
+            "incomplete top-level match",
+            "(type Outcome Accepted Rejected)\n(match Accepted (Accepted 1))\n",
+        ),
+    ]
+}
+
+#[test]
+fn check_and_compile_routes_share_semantic_rejections_without_output() {
+    for (name, source_text) in semantic_errors() {
+        let temp = TempDir::new().expect("create semantic error fixture");
+        let source = write_source(&temp, "input.lykn", source_text);
+
+        let checked = execute(cli().current_dir(temp.path()).arg("check").arg(&source));
+        let check_stderr = String::from_utf8_lossy(&checked.stderr);
+        eprintln!(
+            "NATIVE_SEMANTIC route=check case={name:?} status={:?} stdout={:?} stderr={check_stderr:?}",
+            checked.status.code(),
+            checked.stdout
+        );
+        assert!(!checked.status.success(), "check accepted {name}");
+        assert!(checked.stdout.is_empty(), "check emitted stdout for {name}");
+        assert!(
+            check_stderr.contains("error:"),
+            "missing error category: {check_stderr}"
+        );
+        assert!(
+            check_stderr.contains(if name == "typed literal mismatch" {
+                "incompatible with string literal"
+            } else {
+                "non-exhaustive match"
+            }),
+            "missing semantic diagnostic: {check_stderr}"
+        );
+        if name == "incomplete top-level match" {
+            assert!(check_stderr.contains("2:1: error: non-exhaustive match"));
+            assert!(check_stderr.contains("suggestion: add a wildcard"));
+        }
+        assert!(!temp.path().join("input.js").exists());
+        assert!(!temp.path().join("input.d.ts").exists());
+
+        for stripped in [false, true] {
+            let mut command = cli();
+            command.current_dir(temp.path()).arg("compile").arg(&source);
+            if stripped {
+                command.arg("--strip-assertions");
+            }
+            let compiled = execute(&mut command);
+            let stderr = String::from_utf8_lossy(&compiled.stderr);
+            eprintln!(
+                "NATIVE_SEMANTIC route=stdout stripped={stripped} case={name:?} status={:?} stdout={:?} stderr={stderr:?}",
+                compiled.status.code(),
+                compiled.stdout
+            );
+            assert!(!compiled.status.success(), "compile accepted {name}");
+            assert!(
+                compiled.stdout.is_empty(),
+                "compile emitted payload for {name}"
+            );
+            assert!(stderr.contains(if name == "typed literal mismatch" {
+                "incompatible with string literal"
+            } else {
+                "non-exhaustive match"
+            }));
+        }
+
+        let json = execute(
+            cli()
+                .current_dir(temp.path())
+                .arg("compile")
+                .arg(&source)
+                .arg("--kernel-json"),
+        );
+        assert!(!json.status.success(), "kernel JSON accepted {name}");
+        assert!(
+            json.stdout.is_empty(),
+            "kernel JSON emitted payload for {name}"
+        );
+
+        let output = temp.path().join("existing.js");
+        let declaration = output.with_extension("d.ts");
+        fs::write(&output, b"js sentinel\n").unwrap();
+        fs::write(&declaration, b"dts sentinel\n").unwrap();
+        let file = execute(
+            cli()
+                .current_dir(temp.path())
+                .arg("compile")
+                .arg(&source)
+                .arg("-o")
+                .arg(&output),
+        );
+        assert!(!file.status.success(), "file compile accepted {name}");
+        assert_eq!(fs::read(&output).unwrap(), b"js sentinel\n");
+        assert_eq!(fs::read(&declaration).unwrap(), b"dts sentinel\n");
+    }
+}
+
+#[test]
+fn inline_exported_type_is_registered_for_matching_emission_and_dts() {
+    let temp = TempDir::new().expect("create inline export fixture");
+    let source = write_source(
+        &temp,
+        "exported.lykn",
+        "(export (type Outcome Accepted Rejected))\n(match Accepted (Accepted (console:log \"accepted\")) (Rejected (console:log \"rejected\")))\n",
+    );
+
+    let check = execute(cli().current_dir(temp.path()).arg("check").arg(&source));
+    let check_stderr = String::from_utf8_lossy(&check.stderr);
+    assert!(
+        check.status.success(),
+        "check rejected complete exported type: {check_stderr}"
+    );
+    assert!(!check_stderr.contains("unused binding 'Outcome'"));
+
+    let output = temp.path().join("exported.js");
+    let compiled = execute(
+        cli()
+            .current_dir(temp.path())
+            .arg("compile")
+            .arg(&source)
+            .arg("-o")
+            .arg(&output),
+    );
+    let stderr = String::from_utf8_lossy(&compiled.stderr);
+    assert!(
+        compiled.status.success(),
+        "compile rejected exported type: {stderr}"
+    );
+    let js = fs::read_to_string(&output).unwrap();
+    let dts = fs::read_to_string(output.with_extension("d.ts")).unwrap();
+    eprintln!("NATIVE_INLINE_EXPORT js={js:?} dts={dts:?}");
+    assert!(js.contains("export const Accepted = { tag: \"Accepted\" };"));
+    assert!(js.contains("export const Rejected = { tag: \"Rejected\" };"));
+    assert!(dts.contains("export type Outcome ="));
+    assert!(dts.contains("| { tag: \"Accepted\" }"));
+    assert!(dts.contains("| { tag: \"Rejected\" }"));
+    assert!(dts.contains("export const Accepted: Outcome;"));
+    assert!(dts.contains("export const Rejected: Outcome;"));
+
+    let deno = std::env::var_os("LYKN_TEST_DENO").unwrap_or_else(|| "deno".into());
+    let runtime = execute(
+        Command::new(deno)
+            .args([
+                "run",
+                "--no-config",
+                "--no-remote",
+                "--cached-only",
+                "--no-npm",
+                "--deny-net",
+                "--no-prompt",
+            ])
+            .arg(&output),
+    );
+    assert!(
+        runtime.status.success(),
+        "generated module failed: {}",
+        String::from_utf8_lossy(&runtime.stderr)
+    );
+    assert_eq!(runtime.stdout, b"accepted\n");
+
+    let incomplete = write_source(
+        &temp,
+        "incomplete.lykn",
+        "(export (type Outcome Accepted Rejected))\n(match Accepted (Accepted 1))\n",
+    );
+    let failure = execute(cli().current_dir(temp.path()).arg("check").arg(&incomplete));
+    let stderr = String::from_utf8_lossy(&failure.stderr);
+    assert!(!failure.status.success());
+    assert!(
+        stderr.contains("non-exhaustive match"),
+        "wrong exported match error: {stderr}"
+    );
+    assert!(stderr.contains("Rejected"), "missing absent case: {stderr}");
+
+    let duplicate = write_source(
+        &temp,
+        "duplicate.lykn",
+        "(type First Shared)\n(export (type Second Shared))\n",
+    );
+    let failure = execute(cli().current_dir(temp.path()).arg("check").arg(&duplicate));
+    let stderr = String::from_utf8_lossy(&failure.stderr);
+    assert!(!failure.status.success());
+    assert!(
+        stderr.contains("duplicate constructor 'Shared'"),
+        "legacy duplicate behavior changed: {stderr}"
+    );
+
+    let prelude_shadow = write_source(
+        &temp,
+        "prelude-shadow.lykn",
+        "(type LocalSome Some)\n(match Some (Some 1))\n",
+    );
+    let result = execute(
+        cli()
+            .current_dir(temp.path())
+            .arg("check")
+            .arg(&prelude_shadow),
+    );
+    assert!(
+        result.status.success(),
+        "existing prelude shadow behavior changed: {}",
+        String::from_utf8_lossy(&result.stderr)
+    );
+}
+
+#[test]
+fn raw_kernel_and_macro_produced_export_controls_stay_on_the_same_path() {
+    let temp = TempDir::new().expect("create source mode fixture");
+    let raw = write_source(&temp, "raw.lyk", "(const rawValue 41)\n");
+    let check = execute(cli().current_dir(temp.path()).arg("check").arg(&raw));
+    assert!(
+        check.status.success(),
+        "raw .lyk check failed: {}",
+        String::from_utf8_lossy(&check.stderr)
+    );
+    let compile = execute(cli().current_dir(temp.path()).arg("compile").arg(&raw));
+    assert!(
+        compile.status.success(),
+        "raw .lyk compile failed: {}",
+        String::from_utf8_lossy(&compile.stderr)
+    );
+
+    let expanded = write_source(
+        &temp,
+        "macro-export.lykn",
+        "(macro declare-outcome () `(export (type MacroOutcome Ready Failed)))\n(declare-outcome)\n(match Ready (Ready 1) (Failed 0))\n",
+    );
+    let check = execute(cli().current_dir(temp.path()).arg("check").arg(&expanded));
+    assert!(
+        check.status.success(),
+        "expanded export type failed check: {}",
+        String::from_utf8_lossy(&check.stderr)
+    );
+    let compile = execute(cli().current_dir(temp.path()).arg("compile").arg(&expanded));
+    assert!(
+        compile.status.success(),
+        "expanded export type failed compile: {}",
+        String::from_utf8_lossy(&compile.stderr)
+    );
+}
+
+#[test]
+fn workspace_dist_compiles_an_inline_exported_type_package() {
+    let temp = TempDir::new().expect("create dist workspace");
+    let package = temp.path().join("packages/types");
+    fs::create_dir_all(&package).unwrap();
+    fs::write(
+        temp.path().join("project.json"),
+        r#"{"workspace":["./packages/types"],"imports":{}}"#,
+    )
+    .unwrap();
+    fs::write(
+        package.join("deno.json"),
+        r#"{"name":"@lykn/native-types","version":"0.0.1","exports":"./mod.lykn"}"#,
+    )
+    .unwrap();
+    fs::write(
+        package.join("mod.lykn"),
+        "(export (type Response Success Failure))\n(match Success (Success 1) (Failure 0))\n",
+    )
+    .unwrap();
+
+    let built = lykn_cli::dist::build_dist(temp.path()).expect("dist package builds");
+    assert_eq!(built.len(), 1);
+    let staged = temp.path().join("target/lykn/dist/native-types/mod.js");
+    let js = fs::read_to_string(staged).unwrap();
+    assert!(js.contains("export const Success = { tag: \"Success\" };"));
+    assert!(js.contains("export const Failure = { tag: \"Failure\" };"));
+    let dts =
+        fs::read_to_string(temp.path().join("target/lykn/dist/native-types/mod.d.ts")).unwrap();
+    assert_eq!(dts, "export * from \"./mod.js\";\n");
+}

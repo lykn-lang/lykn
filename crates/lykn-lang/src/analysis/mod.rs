@@ -184,45 +184,56 @@ trait Analyze {
 impl Analyze for SurfaceForm {
     fn collect(&self, registry: &mut TypeRegistry, scope: &mut ScopeTracker) -> Vec<Diagnostic> {
         let mut diagnostics = Vec::new();
-        if let SurfaceForm::Type {
+        let (declaration, inline_export) = match self {
+            SurfaceForm::Type { .. } => (self, false),
+            SurfaceForm::Export { inner, .. } => (inner.as_ref(), true),
+            _ => return diagnostics,
+        };
+        let SurfaceForm::Type {
             name,
             name_span,
             constructors,
             span,
-        } = self
-        {
-            let ctor_defs: Vec<type_registry::ConstructorDef> = constructors
-                .iter()
-                .map(|c| type_registry::ConstructorDef {
-                    name: c.name.clone(),
-                    fields: c
-                        .fields
-                        .iter()
-                        .map(|f| type_registry::FieldDef {
-                            name: f.name.clone(),
-                            type_keyword: f.type_ann.name.clone(),
-                        })
-                        .collect(),
-                    owning_type: name.clone(),
-                    span: c.span,
-                })
-                .collect();
+        } = declaration
+        else {
+            return diagnostics;
+        };
 
-            let typedef = type_registry::TypeDef {
-                name: name.clone(),
-                module_path: None,
-                constructors: ctor_defs,
-                is_blessed: false,
-                span: *span,
-            };
+        let ctor_defs: Vec<type_registry::ConstructorDef> = constructors
+            .iter()
+            .map(|c| type_registry::ConstructorDef {
+                name: c.name.clone(),
+                fields: c
+                    .fields
+                    .iter()
+                    .map(|f| type_registry::FieldDef {
+                        name: f.name.clone(),
+                        type_keyword: f.type_ann.name.clone(),
+                    })
+                    .collect(),
+                owning_type: name.clone(),
+                span: c.span,
+            })
+            .collect();
 
-            if let Err(diag) = registry.register_type(typedef) {
-                diagnostics.push(diag);
-            }
+        let typedef = type_registry::TypeDef {
+            name: name.clone(),
+            module_path: None,
+            constructors: ctor_defs,
+            is_blessed: false,
+            span: *span,
+        };
 
-            for c in constructors {
-                scope.introduce(&c.name, c.name_span, false, true);
-            }
+        if let Err(diag) = registry.register_type(typedef) {
+            diagnostics.push(diag);
+        }
+
+        for c in constructors {
+            scope.introduce(&c.name, c.name_span, false, true);
+        }
+        // An inline exported type exposes its constructors through the
+        // export wrapper. Its namespace name is not a runtime binding.
+        if !inline_export {
             scope.introduce(name, *name_span, false, false);
         }
         diagnostics
