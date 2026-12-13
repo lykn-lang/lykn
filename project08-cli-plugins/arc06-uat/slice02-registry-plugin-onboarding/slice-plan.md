@@ -1,6 +1,6 @@
 # Arc06 S02 — registry plugin onboarding
 
-Status: first candidate held; correction01 prepared, 2026-12-12. [Arc](../arc-plan.md), [ledger](ledger.md).
+Status: first candidate held; correction01 implementing, 2026-12-12. [Arc](../arc-plan.md), [ledger](ledger.md).
 Requires independently locally accepted S01 primitives and refreshed exact source
 baseline under [Arc06's bounded sequencing amendment](../artifacts/initial-batch-sequencing.md).
 The local gate is met at6bf3831; canonical child/platform closure remains held.
@@ -60,12 +60,18 @@ stop with typed nonzero COMMITTED on lock durability uncertainty before manifest
 activation. Already-active registration must not be falsely called inactive.
 No new architecture/dependency/public hook or platform waiver. Initial0f full
 gate failure, db9c passing held gate and author qualification remain history.
-All nine rows open; source lease with CDC until correction readback accepted.
+All nine rows open. Correction147-line prompt issued at d21baaca. Complete
+changed-input source-cited readback accepted on clean db9c, including viable
+shared typed intent/result and real writer seam. Exclusive source/index/build
+returned to same approved Luna/high CC; correction01 executed1/5. No unresolved
+design/intake blocker or post-edit-proof prerequisite. Canonical planning stays
+CDC; only author execution/closing appends delegated. Formatting follow-up
+b04225e6 changed no source/prompt/result.
 
 | Prompt | Predecessor / status | Scope |
 |---|---|---|
 | `arc06-uat/slice02-registry-plugin-onboarding/cc-prompt.md` | Initial S02 issued060db1a8/readback accepted; independently locally reviewed6bf3831 under explicit sequence | Exact JSR add/prep/manifest-last activation, public cold/offline/recovery/override proof and maintained guide/example. Reused approved CC context owns source/index/build; S020/5. No source candidate or acceptance from handoff. |
-| `arc06-uat/slice02-registry-plugin-onboarding/cc-prompt-iteration01.md` | Prepared from independently held clean db9c5f45;0/5→1/5 only on accepted readback | Five original-contract repairs, actual shared preparation/writer reuse and affected multi-export/relocation/transaction controls; no S03 before local pass. |
+| `arc06-uat/slice02-registry-plugin-onboarding/cc-prompt-iteration01.md` | Issued d21baaca from independently held clean db9c5f45; complete readback accepted, executed1/5/CC source lease | Five original-contract repairs, actual shared preparation/writer reuse and affected multi-export/relocation/transaction controls; no S03 before local pass. |
 
 ## User outcome and public contract
 

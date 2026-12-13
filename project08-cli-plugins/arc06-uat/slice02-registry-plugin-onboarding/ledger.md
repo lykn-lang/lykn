@@ -19,6 +19,12 @@ durability fail-stop. Root approved scope; executed0/5 until accepted readback.
 CC returned source/index/build to CDC; no source repair/acceptance or Linux proof
 by this review. Nine rows stay open, prior S01 history unchanged.
 
+Correction01 issued d21baaca (147 lines), complete concrete source-cited readback
+accepted at clean db9c. Same approved Luna/high CC now owns exclusive source/
+index/build and its two author record append paths, executed1/5. Shared typed
+preparation/writer design is viable and all five decisions resolved; no source
+acceptance or platform close. CDC canonical planning ownership retained.
+
 | ID | Criterion | Verify | Significance | Origin | Status | Evidence | Notes |
 |---|---|---|---|---|---|---|---|
 | A06-S02-01 | A fresh consumer installs and invokes the actual public v1 JSR fixture without hand registration. | Cold public add, inspect root import/registration/tool lock, invoke actual output/assets/context. | correctness-grade | Nonlocal consumer UAT | open | | Existing immutable 0.1.0, no new publication. |
