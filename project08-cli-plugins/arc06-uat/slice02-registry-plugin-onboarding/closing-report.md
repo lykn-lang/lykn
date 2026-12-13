@@ -54,4 +54,3 @@ All author processes have finished. The source/index/build lease at
 `db9c5f45acc8ad74b7a5628a365f4cee6d3f0878` is returned to CDC. The source tree
 was clean at return. Delegated S02 evidence and this report are the only author
 planning writes; canonical planning and ledger remain CDC-owned.
-

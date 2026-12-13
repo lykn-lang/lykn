@@ -87,3 +87,8 @@ Owned raw controls/configuration snapshots are retained in
 `4c5b0b6a1ffcdb66aafc78887399b52b26ad306330430a2a5565e88cab8ff717`.
 Original temporary controls remain in place. The archive contains no executable,
 package generation, Deno cache or credential material.
+
+Planning whitespace check before d21baaca found only extra EOF blank lines in
+the two received author Markdown records (205/57); these were committed as
+received, then removed as formatting in the next planning update. No raw receipt,
+product result or prompt was altered. Do not label the first check green.

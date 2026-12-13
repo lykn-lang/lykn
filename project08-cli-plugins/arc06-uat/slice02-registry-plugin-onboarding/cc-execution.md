@@ -202,4 +202,3 @@ candidate:
 | A06-S02-07 | Public local override/invoke/unlink/restore of exact pinned provider with manifest/lock byte comparison. |
 | A06-S02-08 | Guide and maintained example update, final Mac `make check` green at db9c5f45; Linux/final-source external witness remains unavailable and unclaimed. |
 | A06-S02-09 | Not done by CC: CDC's independent public witness, source review, row disposition, and canonical close are outstanding. |
-
