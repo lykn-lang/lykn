@@ -52,7 +52,7 @@ changing external import semantics or silently dropping a supported command.
 ## Re-entry and exit
 
 Select after source-contract decisions and overlap review with CLI/package work.
-No implementation prompt is issued; CDC must make its recipe/source tests ready.
+The current implementation assignment is recorded below.
 Evidence goes in `artifacts/` only when needed. Exit requires all [SI rows](ledger.md),
 independent fresh-consumer verification at the final source revision and a
 correction/addendum to the older broad relative-import claim. Integration and
@@ -105,8 +105,21 @@ continue to emit the written specifier. Preserve supported JS, TS, bare,
 registry and compile-time macro imports. For computed runtime specifiers,
 document that callers must use a runtime-resolvable path.
 
+## Assignment history
+
+| Date | Assignment | Predecessor | Disposition and evidence |
+| --- | --- | --- | --- |
+| 2026-12-13 | [`cc-prompt.md`](cc-prompt.md) | Initial | Returned at `d3d6eaee` and lint follow-up `20a2dabf`. The original source graph, fresh consumer, and referenced warm-removal checks pass. Independent review reproduced a nested cross-member bypass. The full gate exposed a same-stem collision in the existing real plugin provider fixture. |
+| 2026-12-13 | [`cc-prompt-iteration01.md`](cc-prompt-iteration01.md) | `cc-prompt.md` | Active. Enforce actual nested member ownership and repair the colliding fixture while preserving its end-to-end checks. |
+
+Current assignment is `cc-prompt-iteration01.md`. The independent Luna 6/high
+reviewer records the exact-source row walk in `cdc-verification.md`.
+CDC reconciles acceptance and retains the earlier result and failed gate.
+The authorized endpoint remains the verified local #11 candidate.
+
 ## Version history
 
 - 2026-12-13 v1.0: Own #11's source-suffix gap separately from accepted run routing.
 - 2026-12-13 v1.1: Prepared the isolated parallel handoff for Project 09.
 - 2026-12-13 v1.2: Opened Autonomous Mode delivery with a reproduced baseline and a scoped source-to-output contract.
+- 2026-12-13 v1.3: Issued iteration 01 for declared nested-member ownership and the collision exposed in the live plugin fixture.
