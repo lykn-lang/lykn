@@ -5,7 +5,102 @@ approved Two-Contributor arrangement. Implementer:
 `/root/cdc_arc06/cc_arc06_s01`, explicitly dispatched OpenAI gpt-6-luna/high.
 Backend identities beyond dispatch configuration are not inferred.
 
-## Current state — review pending
+## Current state — LOCAL PASS; Linux and canonical closure held
+
+At clean6bf3831deb9915df566fc5cdbc17f96b4f73d0fe, CDC independently reviewed
+the complete issued implementation/correction deltas and executed the final
+normal Mac gate/public controls below. All four correction03 findings are
+repaired; no unresolved local correctness/policy finding remains. This accepts
+the bounded local installer/editor/policy/compiler-workflow primitives for the
+explicit conditional sequencing amendment, not the whole slice, platform parity,
+rolling UAT or project. All ten S01/37 child/nine arc rows stay canonically open
+until the final supported-platform/affected-review/close requirements are met.
+CDC owns returned source/index/build; correction budget used3/5.
+
+Actual platform: Darwin24.6.0 arm64, Deno2.9.6 aarch64-apple-darwin,
+Rust1.97.0. No Windows, Linux or broader architecture witness is inferred.
+Pinned returned host SHA256 is
+6a19c62f0fd3377d965b09fac0ea7d627c801e18e89b3a6c575c05cc6e2a654e;
+native copy and source bin hashes matched before independent public execution.
+All product checks used returned6bf code; no reviewer source fix was made.
+
+### Independent exact-candidate receipts
+
+Owned root `/private/tmp/arc06-cdc-04.fFtiFH`; durable native archive
+[`artifacts/cdc-6bf3831-local-receipts.tar.gz`](artifacts/cdc-6bf3831-local-receipts.tar.gz),
+SHA2566956ed62adc5720c12c955d861a1425fe53ba698a3cf12ae8604b5cafd0f309f.
+Its inspected native tar inventory contains selected raw logs, static fixture
+inputs/emitted output and metadata/snapshots; no binary or whole runtime cache.
+No authored processing helper/JS eval was used.
+
+- First unchanged `make check`, owned copied old XDG plus initially fresh
+  DENO_DIR: exit2 at macro_dependencies M6 (13 passed/1 failed). Its explicitly
+  cached-only strict test lacked @std/internal1.0.12/types.ts. Preserve
+  make-check.raw as an actual partial red, not a full gate or source regression
+  claim. This attempt normally upgraded the old compiler metadata; the later
+  full retry does not retain an old initial XDG state.
+- Established native prerequisite `deno cache --check=all --frozen-lockfile
+  --config project.json jsr:@std/assert` with the SAME owned DENO_DIR exits0;
+  no manifest/lock/source rewrite. Then unchanged full `make check` at6bf exits0
+  (make-check-retry.raw): CLI library104/104, binary241/241, language unit1,222/
+  1,222 and all integration/doc targets; Lykn1,578 passed/0 failed across67
+  steps; docs482/0; final All checks passed. This is independent warmed full-gate
+  evidence, separate from the initial partial old-cache recovery. Root explicitly
+  approved this distinction and the following focused pristine-old control.
+- A NEW pristine old XDG copy was verified byte-identical (native diff-qr0)
+  before `cargo test --locked -p lykn-cli --test scaffold_runway
+  fresh_scaffold_supports_local_bin_tests_nested_build_and_source_run --
+  --nocapture`:1 passed/0 failed/1 excluded. This executes actual public new/
+  build/test/nested build/source/built run through the current fallback, not
+  just readiness predicates. Recovered config and lock each compare0 to current
+  embedded payload. Original old fixture stays unchanged: config63a6ebbdfe878b0ab2ed16a24dfe8e0e8cab906d06cffca3c6e97c2cc8c026dc,
+  lockc47994c597a0b1761886d2d877d70fe97c4780aed85718fe43643fa5d1eb9417.
+  Normal recovered hashes are d5babd2afb670544d35588b81be6bcf44b945d680fa981ddbe9bc8f27added70
+  and739f42d4212589d44d2d621943be66739b4ccd9747a3823699f2bdeeb29db728.
+  An unrelated sentinel in the first owned copy survives normal recovery/full
+  retry with unchanged hash30f6532660606a5a9b0f6e9e5cea580e6c0afdbb6306a353ceac183e2002ef70.
+- Independently executed the fully reviewed canonical public JS/native provider
+  witness:1 passed/0 failed/8 excluded (provider-frontend.raw). Both selected
+  runtime modules are captured before add, after add and every greeting/inspect/
+  unknown-action invocation. Same Rust host, existing policy, exact source/
+  asset provenance and five-field context/empty-space-Unicode-option tail/status2
+  checks pass. This is runtime-module emission/compatibility, not whole-package
+  JS build, generated-byte equality, JS CLI lifecycle or all-program parity.
+- Own manual public create/new/build/test/dist:0/0/0/(4 passed0 failed)/0.
+  Nested Unicode consumer dry-run0 leaves original manifest byte-identical;
+  actual aliased add0/repeat0 leaves repeated bytes identical; greeting0 prints
+  cdc-tool: Hello, Ada!. Inspect0 preserves empty/two-word/Unicode/option-shaped
+  arguments and actual context. Preview/committed entry/list/help show Run
+  cdc-alias plugin. Occupied-policy change2 and unambiguous /usr/.. scope2 leave
+  the committed manifest unchanged. Manual executable spelling is an absolute
+  path containing ../ components; the record does not claim textual canonicality.
+- Real external file/scope/conflicting-astring public compiler control at6bf:
+  compile-only0 emits console.log(42); invalid-map pair1 names source, alias and
+  exact selected config, no Uncaught/stack (native rg expected no-match1), no
+  output (native absence check0). Config and map compare unchanged0/0. The
+  existing native bridge test inside the independent full gate supplies matching
+  user-lock snapshots, mapped-missing-target and direct compiled-child-only
+  bare-alias JSON/error proof; ordinary public bare dispatch is not relabelled.
+- Own `cargo package -p lykn-cli --list`0 includes src/test-compile.lykn,
+  src/test-resolve.lykn and retained generator cli/mod/package-cli template.
+  Source status remains clean. Normal package listing does not publish.
+
+### Local row disposition; canonical status unchanged
+
+| Row | Independent local disposition/evidence | Remaining canonical gate |
+|---|---|---|
+| 01 | PASS: own public lifecycle/separate nested consumer, generated selected-name summary and repeated-byte no-op. | Final supported-platform/composition evidence and close. |
+| 02 | PASS: full reviewed native selection/admission/no-execution/unbuilt controls in independently executed plugins_add10/10; static source has no provider evaluation during add. | Final affected regression/source review. |
+| 03 | PASS: actual built Clap/alias/help ownership and public collision/refusal cases execute in own full gate; manual occupied alias stays unchanged. | Final affected review. |
+| 04 | PASS within accepted exact i64/u64 boundary: own full editor5/5/process10/10 and manual preview/repeat/refusal bytes. Numeric UAT debt is explicit, not deferred criterion. | Final affected review; preserve A06-UAT-01 limitation. |
+| 05 | PASS: inspected writer and own full gate execute5 editor/transaction controls including competing edit, symlink/read-only, owned-temp and committed-sync errors. | Actual Linux filesystem witness/final review. |
+| 06 | PASS: own full process set executes actual read/env/write/net denials and scoped successes; manual root-equivalent2/unchanged corroborates policy. | Actual Linux/final affected controls. |
+| 07 | PASS locally: nested space/Unicode/native argv/status/unbuilt/broken consumer controls plus new pristine-old public scaffold recovery and external map/error controls. | Actual Linux/final affected review. |
+| 08 | PASS for Mac/docs/package payload; own full gate0 and literal public CLI/help match reviewed guide. | Actual current Linux and final source/book agreement. |
+| 09 | Local review and retrospective recorded; no unresolved local findings. | Canonical close and supported-platform/final independent composition remain open. |
+| 10 | PASS bounded current canonical provider emission/normal-host witness1/1; full before-add byte invariant/source/assets/context/status reviewed and independently executed. | Recheck affected final generator/installer, Linux and batch review. |
+
+## Earlier review checkpoints — preserved history
 
 Current 2026-12-12: correction04 issued at planning2345e356 and acknowledged
 after complete134-line prompt/changed-note and exact-source readback. Active

@@ -39,9 +39,18 @@ are checked before spawn. Explicitly preserve old manual registration controls.
 | `arc06-uat/slice01-local-plugin-onboarding/cc-prompt-iteration01.md` | 2026-12-12; initial prompt | Issued at planningbb4c6de8 to same CC, acknowledged. Active pre-edit refinement: exact ordered integer JSON/unsupported-numeric refusal and corrected CC close-record ownership. Initial superseded before source edits; executed corrections0/5. |
 | `arc06-uat/slice01-local-plugin-onboarding/cc-prompt-iteration02.md` | 2026-12-12; b76773e5/refinement01 | Issued at planning75620f51 to the same Luna/high CC and acknowledged. Root-authorized file-URL prerequisite plus retained runtime-denial/broken-consumer/core controls and older-host wording. Intake/readback precedes edits; becomes executed correction1/5 when begun, no reset of pre-edit history. |
 | `arc06-uat/slice01-local-plugin-onboarding/cc-prompt-iteration03.md` | 2026-12-12; returned02/317ea same tree as archived8bc | Issued at planning69830be8 to same Luna/high CC, acknowledged. Approved normal cache/current-host JS workflow bridge, original policy/summary/sort/missing controls and user-originated canonical-provider frontend witness. Intake/readback complete; active executed pass2/5, original history retained. |
-| `arc06-uat/slice01-local-plugin-onboarding/cc-prompt-iteration04.md` | 2026-12-12; returned03/5083dad | Issued at planning2345e356 to same Luna/high CC; full134-line prompt/current-note readback accepted. Chosen-name summary, genuine external-map regression control, before-add provider bytes/row10 observations and ordinary driver-error catch. Active executed pass3/5, source/index/build lease CC-owned; no reset. |
+| `arc06-uat/slice01-local-plugin-onboarding/cc-prompt-iteration04.md` | 2026-12-12; returned03/5083dad | Issued2345e356/readback411648dd; addenda01/02 preserved48b1dd76/590e3f2d. Returned clean6bf3831 with doer full gate0; independently locally verified with own full gate/public controls. Used pass3/5, no reset; CC lease returned to CDC. Canonical platform/closure held. |
 
-Current: correction03 returned clean5083dadb7013223286f503fbeef32e02cb570818
+Current: clean6bf3831deb9915df566fc5cdbc17f96b4f73d0fe has independent local
+source/Mac/public-process PASS; no unresolved local correctness/policy finding.
+Source/index/build returned to CDC. See cdc-verification.md and retrospective.md
+for exact own gate, first red/type-cache prerequisite, pristine-old scaffold,
+compiler-provider/CLI/negative/package receipts. All ten rows stay canonically
+open for final actual Linux/affected review/close. The Arc06 v0.6 conditional
+sequencing amendment now permits S02 preparation/assignment from these locally
+accepted primitives, not retroactive platform or full-slice acceptance.
+
+Earlier correction03 return checkpoint: correction03 returned clean5083dadb7013223286f503fbeef32e02cb570818
 with unchanged make check0. CDC independently read all13 deltas and reproduced
 real external map/scope/conflicting-alias compilation, invalid-map no-output,
 alias-summary defect and unbuilt-add/build-recovery public workflows. Four
@@ -326,6 +335,8 @@ review must reproduce the public workflow, not just accept parser/unit tests.
 
 ## Completion and next slice
 
-All ten current ledger criteria require exact candidate evidence and independent
-disposition, close and retrospective. S02 starts from this accepted commit;
-unresolved edit correctness or policy findings cannot be postponed into it.
+All ten current ledger criteria still require final exact supported-platform
+evidence and independent disposition, close and retrospective. Under the explicit
+Arc06 v0.6 amendment S02 starts from the independently locally accepted6bf3831
+primitives while canonical closure remains held; unresolved correctness or
+policy findings cannot be postponed into it.

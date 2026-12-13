@@ -1,7 +1,9 @@
 # Arc06 S03 — provider installation metadata
 
 Status: planned, unassigned; 2026-12-12. [Arc](../arc-plan.md), [ledger](ledger.md).
-Depends on accepted S01/S02. This plan proposes a schema decision for review
+Depends on independently locally accepted S01/S02 under
+[Arc06's bounded sequencing amendment](../artifacts/initial-batch-sequencing.md),
+with canonical platform/child closure still held. This plan proposes a schema decision for review
 before coding; it does not silently extend current strict v1 documents.
 Artifacts: schema-review examples and actual build/dist/consumer/gate receipts
 in this slice's `artifacts/` when produced; the public contract stays in source.
@@ -108,5 +110,8 @@ witness or an explicit scope amendment. Never substitute private-cache evidence
 for a promised public witness.
 
 Update source metadata/reference/authoring guidance with exact reviewed schema,
-compatibility and permission choices. All nine rows, independent close and
-retrospective precede S04's final book recipe.
+compatibility and permission choices. Under Arc06 v0.6, equivalent independent
+local code acceptance with no unresolved correctness/policy finding precedes
+S04's actual book recipe. All nine canonical rows, final actual Linux/affected
+review, independent close and retrospective remain mandatory/held until final
+gates; no metadata or permission review is skipped by that sequence.

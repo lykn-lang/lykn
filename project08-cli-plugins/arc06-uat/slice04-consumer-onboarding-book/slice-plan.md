@@ -1,8 +1,10 @@
 # Arc06 S04 — consumer onboarding in the book
 
 Status: planned, unassigned; 2026-12-12. [Arc](../arc-plan.md), [ledger](ledger.md).
-Requires independently accepted S01–S03 actual help/behavior and exact source
+Requires independently locally accepted S01–S03 actual help/behavior and exact source
 commits. Book input is accepted Arc05 `ee850ea`, not unmodified book main.
+Local-predecessor sequencing follows [the exact bounded amendment](../artifacts/initial-batch-sequencing.md);
+all final platform/child/independent closure requirements remain held/mandatory.
 Recheck edition coordination and both repo histories at assignment; no merge,
 publication or additional language implementation is authorized by this plan.
 Artifacts: literal command, documentation/build and reader-review receipts in

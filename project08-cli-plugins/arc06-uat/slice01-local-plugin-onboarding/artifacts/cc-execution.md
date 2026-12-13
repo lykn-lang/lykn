@@ -477,6 +477,171 @@ earlier statements as historical reporting errors; do not count them as proof):
   after that commit; CDC retains the returned clean lease and is preparing the
   next preserved correction.
 
+Correction04 intake and implementation evidence; executed correction3/5:
+
+- Correction04 was read fully (134 lines), as were the current S01 plan/ledger,
+  Arc06 current authority/ledger, Project08 current steering and CDC's updated
+  immutable verification/own-control note. Full prior framework/Rust/JS/Lykn,
+  core, error and testing guide extents remain applicable; no unchanged-guide
+  reread is claimed. Source checkout began clean at
+  `5083dadb7013223286f503fbeef32e02cb570818`, branch
+  `codex/cli-plugin-onboarding`; the original S01 rows remain ten open, plus
+  Linux and independent/human close. Correction04 retains the selected current
+  helper-language rules, exact-named-file commit policy and mandatory native
+  gate.
+- Source grounding: `onboarding.rs:345–365` selected `CommandName` before
+  building registration and passed package basename; `registration_node:561–604`
+  built summary from that basename. Public alias preview checks were at
+  `plugins_add.rs:193–204`. The bridge fixture at
+  `test_compiler.rs:185–258` used inline imports/scopes; `macro-imports-deno.js`
+  `resolveImportMacrosSpecifier:265–305` routes only jsr/npm/http schemes to
+  the callback, while truly bare macro names use project.json tiers first.
+  Provider witness `plugin_create.rs:557–605` captured actual `runtime_before`
+  after add; pre-add `js_cli`/`js_mod` were read but not compared. The driver
+  `test-compile.lykn` body had no ordinary outer request/compile catch. These
+  observations match the four authorized repairs; no new resolver API,
+  production hook, grammar or dependency was added.
+- Chosen-name summary: `registration_node` now formats `Run {CommandName} plugin`
+  using the already validated selected name; both default (`greeter`) and
+  explicit alias (`greeter-alias`) summaries are asserted. The existing public
+  alias preview asserts its selected name and serialized summary. A separate
+  consumer runs public add, verifies committed alias+summary, `plugin list`
+  and root `--help` visibility, identical repeat byte preservation, and
+  occupied-name refusal with different explicit grant bytes unchanged. Full
+  `cargo test -p lykn-cli --test plugins_add -- --nocapture` passes10/10.
+- External user-map regression: `test_compiler.rs` now selects a real external
+  `external-import-map.json` from consumer `deno.json`; its scope maps one macro
+  alias to the local fixture and there is no global alias fallback. A
+  conflicting consumer `astring` alias is retained. The normal external map
+  compile emits `console.log(42)` through the existing caller and user config.
+  Config, map and selected existing `deno.lock` are byte-snapshotted and stay
+  unchanged during successful resolution and the child negative control. The
+  fixture lock is the valid normal consumer lock observed from Deno after the
+  first attempted run below; it contains only the external consumer map's
+  workspace alias and is no longer an unrelated compiler lock.
+- Error controls: the scoped map target that resolves successfully but lacks
+  `mod.lykn`/macro entry fails in the compiler driver with source path and
+  actual `no macro entry found` package hint; no generated JS is activated,
+  and no Uncaught/internal stack is exposed. The external file remains intact.
+  A syntactically invalid map through the public compile route keeps alias,
+  exact config and source context; its nonzero error is ordinary, not Deno
+  `Uncaught (in promise)`, and its failed output remains absent. The existing
+  Lykn-compiled `test-resolve.lykn` child also gets a native direct-child
+  control with an unmapped bare specifier: status1, one JSON error on stderr,
+  empty stdout, no stack, unchanged config/map/lock. It is labelled child-unit
+  proof, not proof that public `import-macros` routes a bare name to that
+  callback. The production JS source explicitly routes bare aliases through
+  project.json before callback; no product behavior was changed for that.
+- Provider witness: in both native and current public JS API lanes, complete
+  selected `cli.js` and `mod.js` bytes are now captured before public add, then
+  asserted unchanged after add, greeting invocation, nested inspect and
+  unknown-action invocation. Records require `buildPolicy:"existing"`, so
+  no host build replaces emitted JS. Same canonical starter source and
+  metadata, separate consumers, same normal Rust host; inspect from nested cwd
+  checks package name, empty/space/Unicode/option-shaped argv tail and all five
+  context fields. Both lanes return the canonical greeting asset result and
+  unknown action status2; existing separate status17 host proof remains in
+  the prior row population. JS adapter emits runtime module files via public
+  `mod.js` API and separately copies package metadata/asset/layout; native
+  `lykn build` supplied native files and staged asset. No byte-parity or
+  whole-package JS-build claim is made.
+- The test helper direct check passes: `target/debug/lykn check
+  crates/lykn-cli/src/test-compile.lykn crates/lykn-cli/src/test-resolve.lykn`
+  (9 and2 top-level expressions); corresponding `target/debug/lykn lint ...`
+  reports no findings in2 files. `cargo fmt --all -- --check` and
+  `git diff --check` pass. Targeted final reruns: bridge unit1/1,
+  `plugins_add`10/10, and focused row10 provider witness1/1. The bridge has
+  240 filtered binary unit tests and other integration binaries report zero
+  selected tests; these are not counted as coverage.
+- Actual failed attempts retained: first alias filter command
+  `cargo test -p lykn-cli --test plugins_add alias_preview -- --nocapture`
+  selected0 tests (10 filtered), so it was not proof; the later owning full
+  integration selector above is the proof. First bridge compile produced Rust
+  E0382 after `json!` consumed `consumer_scope`; cloned fixture keys fixed it.
+  First external-map run copied the compiler lock from embedded metadata; Deno
+  correctly normalized it to a consumer lock containing only
+  `workspace.dependencies: ["npm:arc06-poisoned-consumer-alias@99.0.0"]`.
+  The next run seeded that valid observed consumer lock and exact-byte
+  comparisons passed. A first missing-target assertion incorrectly required
+  the alias/config in a macro-entry failure; actual output was a useful
+  source-path error naming the missing package and `lykn.macroEntry` hint, so
+  the oracle now asserts those true diagnostics. A first `jsr:` missing alias
+  reached registry handling after Deno syntactically resolved the URL; a truly
+  bare public macro alias instead failed in the existing project.json tier
+  before the callback. These routes are documented above and the direct child
+  control covers the resolver's own expected bare-import error without adding
+  a product hook. The first provider run after moving to nested cwd passed
+  `../native-provider`, which resolved under the nested consumer and exited2;
+  the corrected same provider's explicit absolute source path passed. The
+  precommit `cargo package -p lykn-cli --list` attempt did not run because
+  Cargo refuses a dirty working tree; it must be rerun normally after commit.
+- At the latest precommit checkpoint, exactly five authorized source files are
+  dirty: `onboarding.rs`, `plugins_add.rs`, `test_compiler.rs`,
+  `test-compile.lykn`, and `plugin_create.rs`. No dependency, lock, docs,
+  external import-map parser or extra production file is changed. Candidate
+  commit/package inventory/full make check remain to be executed; all ten rows
+  stay open pending CDC/independent disposition.
+
+Correction04 candidate and final checks:
+
+- Named-file candidate is
+  `6bf3831deb9915df566fc5cdbc17f96b4f73d0fe`, parent
+  `5083dadb7013223286f503fbeef32e02cb570818`, with exactly the five files
+  listed above. `git show -s --format=%B HEAD` was read after the commit; the
+  exact required Codex and Billo AI trailers are adjacent in one paragraph.
+  Source status was clean after commit and remains clean after all gates.
+- Normal committed-candidate command `cargo package -p lykn-cli --list`
+  passed; full file inventory is
+  `/private/tmp/arc06-s01-cargo-package-list-6bf3831d.txt`. It contains
+  `src/test-compile.lykn`, `src/test-resolve.lykn`, the retained bundled
+  generator's `bundled/plugin-create/packages/plugin-create/{cli,mod}.lykn`,
+  and its `templates/package-cli.lykn.tmpl`. The earlier precommit invocation
+  without `--allow-dirty` is retained as an actual Cargo refusal, not a
+  package exclusion or test failure.
+- The unchanged native `make check` ran after commit at this exact candidate,
+  exited0, and its complete log is
+  `/private/tmp/arc06-s01-make-check-6bf3831d.log`. Dependencies and cited
+  paths passed (64 documents,601 historical citations); release build,
+  clippy, format, Lykn syntax/lint (195 files), fresh artifact check, Rust
+  suites and docs all passed. Key populations: lykn-cli lib104/104 and
+  binary241/241; lykn-lang unit1,222/1,222; Lykn tests1,578 passed/0 failed
+  across67 steps; documentation tests482/482. Final gate line:
+  `All checks passed (build + lint + test)`. Counts are exact committed
+  doer-gate evidence only, not independent re-execution or platform parity.
+- Correction04 final targeted selectors also pass at the committed payload:
+  `cargo test -p lykn-cli --test plugins_add -- --nocapture`10/10;
+  `cargo test -p lykn-cli
+  test_compiler::tests::current_host_bridge_resolves_special_file_macro_paths
+  -- --nocapture`1/1; and `cargo test -p lykn-cli --test plugin_create
+  public_js_compiler_emission_is_invoked_by_the_same_rust_plugin_host
+  -- --nocapture`1/1. Both helper Lykn programs pass direct `target/debug/lykn
+  check` and `target/debug/lykn lint` (9+2 top-level expressions; no lint
+  findings in2 files). `cargo fmt --all -- --check` and `git diff --check`
+  pass.
+- Proposed row delta at6bf3831: S01-01 selected alias summary/preview/committed
+  entry/list/root-help/repeat/occupied-byte oracles now pass; default summary
+  is asserted too. S01-07 now has a real external importMap+scope+conflicting
+  alias regression with unchanged config/map/valid selected lock snapshots,
+  mapped-missing-macro clean driver error, invalid-map clean contextual
+  error/no output, and direct resolver-child bare-alias JSON/status/no-stack
+  control. The last is explicitly child-unit coverage only because ordinary
+  public macro dispatch routes truly bare names before callback. S01-10
+  now takes complete `cli.js`+`mod.js` snapshots before add in both compiler
+  lanes, checks after add and all invocations, and exercises nested inspect
+  argv/context, canonical asset greeting and unknown-action exit2 with same
+  Rust host. Other row evidence carries forward from correction03 unchanged.
+  These are CC proposals; all ten canonical rows remain open until CDC and
+  independent acceptance.
+- Correction04 did not amend the historical correction03 claims. The two
+  external-map/before-add overstatements remain in their original location and
+  are marked nonqualifying there. The added tests now provide replacement
+  evidence for the scoped external map and before-add bytes; all10 open rows,
+  Linux witness and independent/human close remain outstanding. No S02, book,
+  remote, publication, merge or acceptance action was performed.
+- Source/index/build lease returned to CDC at clean HEAD
+  `6bf3831deb9915df566fc5cdbc17f96b4f73d0fe`, branch
+  `codex/cli-plugin-onboarding`; no process is running.
+
 CDC additional denominator correction before04 issue: immutable317ea has seven
 plugins_add tests, not eight. Correction03 adds three (broken consumer, root
 scope, runtime-denial/scoped-grant), yielding ten. The earlier eight-original

@@ -5,17 +5,18 @@ zero done/deferred/no-op. The initial four slices now have37 open child rows:
 original36 plus Duncan-originated S01-10 provider frontend compatibility witness.
 Current 2026-12-12: initial S01–S04 Autonomous batch is authorized. S01's first
 preserved prompt at planning925f02a9 is assigned to approved Luna/high CC on
-dedicated task language branch starting08. All rows remain open; no runtime
-acceptance is claimed. Historical planning-only status is superseded for this
+dedicated task language branch starting08. All rows remain open; bounded local
+review below is not canonical platform closure. Historical planning-only status is superseded for this
 bounded batch. A06-08 remains Duncan's explicit rolling-UAT endpoint.
 
-Follow-through: S01 correction03 returned clean5083dad with doer unchanged full
-make check0. Independent review/own public controls retain four original-oracle
-findings for preserved04 (next pass3/5): alias summary, real external-map test,
-before-add provider bytes/row10 observations and ordinary compiler-error catch.
-Preserved04 issued at2345e356 and acknowledged after full134-line/current-source
-readback; active pass3/5, CC owns source/index/build. No local acceptance/S02
-execution or row close;37 child/nine arc rows stay open.
+Follow-through: S01 clean6bf3831 has independent local source/Mac/public-process
+PASS after04 (used3/5); all four findings repaired, own warmed unchanged full
+gate0 and separate pristine-old public scaffold recovery/canonical provider
+witnesses1/1 each. Exact [local review](slice01-local-plugin-onboarding/cdc-verification.md)
+and [conditional sequence](artifacts/initial-batch-sequencing.md) permit S02
+assignment from reviewed primitives while actual Linux/final affected review
+and canonical close stay held. Source/index/build currently CDC-owned; no S02
+implementation yet.37 child/nine arc rows stay open.
 
 | ID | Criterion | Verify | Significance | Origin | Status | Evidence | Notes |
 |---|---|---|---|---|---|---|---|
@@ -30,6 +31,9 @@ execution or row close;37 child/nine arc rows stay open.
 | A06-09 | The delivered UAT changes compose under fresh independent review. | Reconcile all child/arc rows and additional intake, actual final candidate/gates and unresolved findings; record verdict, close and retrospective. | serious | Framework arc composition | open | | No closure from planning or implementer proposed-done alone. |
 
 ## Version history
+
+- v0.6 — 2026-12-12: independent local S01 pass and bounded sequence, all37/nine
+  canonical rows and latest-source platform/affected review retained open.
 
 - v0.5 — 2026-12-12: retain all9 arc/original36 child rows and add S01-10 under
   user steering. Proven normal-cache/current-host compiler prerequisites enter

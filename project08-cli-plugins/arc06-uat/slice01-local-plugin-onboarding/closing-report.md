@@ -148,3 +148,46 @@ as explicit corrections in `artifacts/cc-execution.md`: no external
 Earlier doer claims remain visible as historical wording mistakes and are not
 accepted as evidence. Source candidate stays clean at5083dad; no edits followed
 the review.
+
+## Correction04 candidate handoff (supersedes correction03 proposal only)
+
+Correction04 source candidate is
+`6bf3831deb9915df566fc5cdbc17f96b4f73d0fe` on
+`codex/cli-plugin-onboarding`, parent
+`5083dadb7013223286f503fbeef32e02cb570818`. Five named files changed, and the
+source tree is clean. The actual raw commit body was inspected and contains
+adjacent Codex/Billo AI coauthor trailers. Current package inventory passed
+`cargo package -p lykn-cli --list`; it includes both private Lykn helper
+payloads and the retained bundled generator's source/template files.
+
+The unchanged `make check` passed at this exact committed candidate. It covers
+the release build, clippy, formatting, Lykn syntax/lint (195 files), fresh
+generated artifacts, Rust suites, Lykn tests (1,578 passed/0 failed across67
+steps), docs tests (482/482) and final `All checks passed (build + lint +
+test)`. Full output is retained at
+`/private/tmp/arc06-s01-make-check-6bf3831d.log`. This remains doer evidence;
+it is not Linux or independent acceptance.
+
+### Correction04 proposed row walk
+
+| Row | CC proposed state | Current candidate evidence | Remaining disposition |
+|---|---|---|---|
+| A06-S01-01 | Proposed complete | Validated selected `CommandName` now supplies fallback summary for both default and alias. Public alias dry-run, committed manifest, `plugin list`, root help, repeat-byte no-op and occupied-name refusal all assert the actual summary/name. | CDC and independent review. |
+| A06-S01-02 | Proposed complete | Static add/invocation no-build controls and broken consumer manual-build failure followed by add/invoke without `mod.js` remain green in `plugins_add`10/10. | Independent non-execution review. |
+| A06-S01-03 | Proposed complete | Actual Clap command names/aliases/synthetic-help unit1/1 and public collision/occupied selector controls remain in the current full gate. | Independent collision coverage review. |
+| A06-S01-04 | Proposed complete within accepted integer boundary | Ordered editor public process and transaction controls remain: editor tests5/5, `plugins_add`10/10, unchanged full gate green. | A06-UAT-01 numeric limitation and independent review. |
+| A06-S01-05 | Proposed complete | Precommit/competing edit/temp/symlink/read-only/post-rename reporting tests5/5 remain in the full green gate. | Independent review/platform limits. |
+| A06-S01-06 | Proposed complete | Actual undeclared read/env/write/net denials and bounded scoped grant success remain covered by `plugins_add`10/10. | Independent permission-boundary review. |
+| A06-S01-07 | Proposed complete for current-host path/error controls | External `importMap` file selects a scope-only macro alias despite conflicting consumer `astring`; current compiler emits expected JS and config/map/matching user-lock snapshots remain unchanged. Mapped target missing macro metadata fails cleanly through driver with no output; invalid map has source/alias/config context and no stack/output. Direct compiled-resolver test proves bare-alias child error JSON/status/no-stack only. | Product macro dispatch routes truly bare names through project.json before callback; direct resolver check is child-unit proof, not public bare-name routing. CDC/independent review and Linux remain. |
+| A06-S01-08 | Proposed complete for current platform gate/docs | Maintained older-host wording/docs and package inventory pass; unchanged `make check` is green at6bf3831. | CDC/independent docs and platform review. |
+| A06-S01-09 | Open | Candidate and detailed evidence returned for review. | Independent exact-candidate row walk, own process witness, canonical close/retrospective, Linux and human close remain. |
+| A06-S01-10 | Proposed complete, bounded witness | Both current frontends emit the same canonical provider runtime source; complete JS `cli.js`/`mod.js` bytes are captured before add and compared after add, nested greeting/inspect/unknown invocations. Same Rust host checks asset greeting, inspect package+space/empty/Unicode/option-shaped argv, five context fields and unknown-action status2 in both lanes. JS module emission versus asset/layout staging is explicit. | Independent review; no whole-package JS-build or generated-byte equality claim. Existing separate status17 host proof is unchanged. |
+
+Correction04 explicitly qualifies correction03's earlier external-map and
+before-add snapshot statements as historical reporting errors; those original
+lines remain, but are not accepted as evidence. Correction04 now supplies the
+separate external map and true pre-add byte comparison. All10 canonical rows
+remain open until CDC/independent review disposition them. Source/index/build
+lease is returned at clean candidate
+`6bf3831deb9915df566fc5cdbc17f96b4f73d0fe`. No remote action, merge,
+publication, Linux success or acceptance was performed.

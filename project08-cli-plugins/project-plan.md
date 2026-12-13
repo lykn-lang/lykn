@@ -1,7 +1,7 @@
 ---
 project: project08-cli-plugins
 status: active
-version: "1.28"
+version: "1.29"
 planned-release: null
 implementation-source: release/0.6.x
 depends-on: []
@@ -42,6 +42,17 @@ so current child denominator is37 open, with nine arc rows open and project
 seven done/fourteen open. The planning-only checkpoint
 below is retained as dated history and superseded for this bounded batch.
 
+**Current local checkpoint / bounded sequencing:** S01 source6bf3831 has
+independent local Mac/source/public-process PASS, including actual canonical
+provider runtime emission by current JS/native frontends through the same Rust
+host. Actual Linux/final affected review and canonical closure remain held;
+all37 child/nine arc rows stay open. The
+[conditional sequencing amendment](arc06-uat/artifacts/initial-batch-sequencing.md)
+now permits S02 and then equivalently locally reviewed S03 work while retaining
+every original platform/criterion. It selects no S03 schema/consent and grants
+no external action. Final book follows actual code contracts; fresh batch/human
+endpoints remain. Earlier prerequisite findings below retain their history.
+
 S01 candidate b76773e5 is locally committed but unaccepted: the full native gate
 exposed a file-URL decoding failure on the mandated spaced checkout, reproduced
 on the same generated specimen with both current and immutable accepted08 hosts.
@@ -64,7 +75,9 @@ dispatch/add/preparation are Rust CLI features; JS mod.js is a compiler API,
 with no separate extension host. A new originated A06-S01-10 requires actual
 canonical-provider CLI/library emission by each current frontend and normal
 same-host registration/invocation, separately from JS test compilation. Until
-that witness passes, complete provider frontend compatibility is unestablished.
+that witness passed, complete provider frontend compatibility was unestablished.
+The current local witness above now supplies this bounded canonical runtime
+evidence; final affected/platform proof remains held.
 
 **Current 2026-12-12 — UAT planning:** Duncan endorsed automatic consumer setup
 and requested detailed slice plans plus an open-ended UAT home. There was a
@@ -561,6 +574,11 @@ implementer has been dispatched and no source files changed. Implementation,
 independent review, composition and human acceptance remain future work.
 
 ## Version history
+
+- **v1.29 — 2026-12-12:** record S01 independent local6bf3831 PASS and the
+  root-authorized conditional sequence while current Linux/canonical closure
+  remain held. All37 child/nine arc rows and final affected/gate/composition/
+  human requirements retained; no source/remote/publication scope expansion.
 
 - **v1.28 — 2026-12-12:** record proven stale-cache/published-compiler route
   prerequisites and root's bounded private Lykn bridge choice before coding;

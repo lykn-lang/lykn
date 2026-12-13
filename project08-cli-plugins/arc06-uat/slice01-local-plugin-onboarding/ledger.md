@@ -3,6 +3,14 @@
 [Plan](slice-plan.md). Opened 2026-12-12; original nine plus user-originated row10:
 ten open, zero done/deferred/no-op.
 
+Current local-stage evidence: [independent6bf3831 row walk](cdc-verification.md)
+and [retrospective](retrospective.md) give LOCAL PASS with no unresolved local
+correctness/policy finding. Every canonical row below remains open under the
+[conditional sequencing amendment](../artifacts/initial-batch-sequencing.md),
+pending latest-source actual Linux/affected review and canonical close. This
+global link resolves each row to its explicitly numbered local evidence table;
+open cells are not claims that local process execution has not occurred.
+
 | ID | Criterion | Verify | Significance | Origin | Status | Evidence | Notes |
 |---|---|---|---|---|---|---|---|
 | A06-S01-01 | A normal local provider is added and invoked from a separate consumer without hand registration. | Public create/build/test/dist, consumer init/add/list/invoke with distinctive asset/output/context. | correctness-grade | Manual setup UAT | open | | Existing v1 provider. |
@@ -17,6 +25,11 @@ ten open, zero done/deferred/no-op.
 | A06-S01-10 | A canonical ordinary provider's CLI and library are compiled by both current frontends and each output works through the same normal Rust host. | One generated canonical source, exact source/asset provenance, actual current JS mod.js API emission and native Rust build, public add/list/invoke for each; distinguish compiler emission from host/build lifecycle. | correctness-grade | Duncan's both-compiler support question, 2026-12-12; root steering | open | | JS test compilation is not provider-module compilation. No separate JS host or publication is implied. |
 
 ## Version history
+
+- 2026-12-12 after04: independent local review at6bf3831, own warmed full gate0,
+  separate pristine-old public scaffold1/1 and canonical provider1/1 plus public
+  installer/map/error/negative/package controls. All ten canonical rows held;
+  no Linux/close criterion waived or relabelled. Correction budget used3/5.
 
 - 2026-12-12 after03: committed5083dad full make check0 is doer evidence;
   independent review/own controls retain four original-oracle findings for

@@ -1,8 +1,11 @@
 # Arc06 S02 — registry plugin onboarding
 
 Status: planned, unassigned; 2026-12-12. [Arc](../arc-plan.md), [ledger](ledger.md).
-Requires accepted S01 and refreshed exact source baseline. Prepare an assignment
-only after its manifest editor/selection contract has independent acceptance.
+Requires independently locally accepted S01 primitives and refreshed exact source
+baseline under [Arc06's bounded sequencing amendment](../artifacts/initial-batch-sequencing.md).
+The local gate is met at6bf3831; canonical child/platform closure remains held.
+Prepare an assignment only after its manifest editor/selection contract has
+that independent local acceptance; no correctness/policy finding carries over.
 Artifacts: actual registry/process/gate and failure/retry receipts in this
 slice's `artifacts/` when produced; shipped guidance stays in source.
 
@@ -105,6 +108,8 @@ Keep advanced hand registration as reference; don't remove its coverage.
 ## Completion
 
 Independent review must execute actual public-registry add and error recovery,
-not just reconcile Arc02's older proof. Close all nine criteria, preserve failed
-attempts/limits and complete canonical close/retrospective. S03 consumes this
-accepted installer; S04 uses its final actual syntax.
+not just reconcile Arc02's older proof. Under Arc06 v0.6, S03 consumes an
+equivalently independently locally accepted installer with no unresolved
+correctness/policy finding; S04 uses its final actual syntax. All nine canonical
+criteria, final actual Linux/affected review, close/retrospective and failed
+attempts/limits remain required and held until those final gates pass.

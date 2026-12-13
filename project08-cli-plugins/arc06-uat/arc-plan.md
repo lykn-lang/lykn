@@ -2,7 +2,7 @@
 arc: arc06-uat
 project: project08-cli-plugins
 status: active
-version: "0.5"
+version: "0.6"
 implementation-source: release/0.6.x
 ---
 
@@ -16,6 +16,16 @@ produced; slice evidence stays in its owning slice's `artifacts/`. No empty
 artifact or close-record placeholders are created during planning.
 
 ## Authority and current finding
+
+Current local checkpoint: S01 clean6bf3831 has independent local source/Mac/
+public-process PASS with actual canonical JS/native provider runtime witness.
+Actual Linux and canonical closure remain held. The
+[bounded sequencing amendment](artifacts/initial-batch-sequencing.md) permits
+S02/S03 only from explicitly independently locally reviewed predecessor
+primitives without unresolved correctness/policy findings; all37 child/nine arc
+rows, latest final-source Linux/full gates and affected independent review stay
+open/mandatory. No current remote authorization, schema choice or human endpoint
+is inferred.
 
 **Current authority 2026-12-12:** Duncan explicitly authorized implementation:
 “AMAZING! Okay, let's do it! (implementation) Same Autonomous Mode :-D”. The
@@ -241,6 +251,10 @@ resolved or explicitly deferred with owners. P08-11 human project acceptance,
 P08-10 project composition and Arc04 adoption remain separate gates.
 
 ## Version history
+
+- v0.6 — 2026-12-12: record independent local S01 review at6bf3831 and bounded
+  predecessor-local sequencing; retain all child/platform/canonical requirements
+  and human endpoint. See exact amendment, not automatic slice acceptance.
 
 - v0.5 — 2026-12-12: record layered proven S01 gate prerequisites, bounded private
   bridge/cache remedy and new user-originated provider compiler witness before03.

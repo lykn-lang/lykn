@@ -2,15 +2,16 @@
 
 Plan: [CLI plugins](project-plan.md). Opened 2026-12-08.
 
-Current S01 follow-through2026-12-12: candidate5083dad has doer unchanged full
-make check0 but remains unaccepted; independent review/own public controls retain
-four targeted original-oracle repairs for preserved04, issued2345e356 and
-acknowledged with source-cited readback; active pass3/5. Proven
-normal-cache/current-host JS route prerequisites and original controls remain in
-the exact candidate history. Duncan's compiler question adds explicit S01-10 canonical
-provider frontend witness; no separate JS lifecycle host is promised. Current
-child count37 open (original36 plus1), arc nine open, parent seven done/fourteen
-open unchanged. Actual process deviation/metadata repair stay recorded.
+Current S01 follow-through2026-12-12: candidate6bf3831 has independent local
+source/Mac/public-process PASS (own warmed full gate0, separate pristine-old
+public scaffold recovery and canonical JS/native provider runtime witness).
+No unresolved local correctness/policy finding; used3/5 corrections. The
+[bounded sequence](arc06-uat/artifacts/initial-batch-sequencing.md) now permits
+S02 and then equivalently locally reviewed S03, preserving concrete v2 design
+review and final code/book/platform/composition requirements. No separate JS
+lifecycle host or full-slice/Linux acceptance is promised. Current child count37
+open (original36 plus1), arc nine open, parent seven done/fourteen open unchanged.
+Actual process deviations/metadata repair/failed attempts stay recorded.
 
 Earlier implementation checkpoint 2026-12-12: Duncan authorized Arc06's initial
 four-slice Autonomous batch through independent composition, with rolling UAT
