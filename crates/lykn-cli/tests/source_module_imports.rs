@@ -391,6 +391,63 @@ fn nested_workspace_members_keep_owned_build_dist_and_run_paths() {
     );
 }
 
+#[test]
+fn warm_macro_build_does_not_stage_nested_member_outputs_in_parent() {
+    let fixture = Fixture::new();
+    fixture.write(
+        "project.json",
+        r#"{"workspace":["./packages/parent-macros"],"imports":{}}"#,
+    );
+    fixture.write(
+        "packages/parent-macros/deno.json",
+        r#"{"name":"@fixture/parent-macros","version":"0.0.0","exports":"./mod.lykn","lykn":{"kind":"macro-module","macroEntry":"mod.lykn"}}"#,
+    );
+    fixture.write(
+        "packages/parent-macros/mod.lykn",
+        "(export (const own-macro-source \"parent\"))\n",
+    );
+    fixture.write(
+        "packages/parent-macros/own.lykn",
+        "(export (const own-sibling-source \"parent sibling\"))\n",
+    );
+    fixture.write(
+        "packages/parent-macros/child/deno.json",
+        r#"{"name":"@fixture/child","version":"0.0.0","exports":"./b.lykn"}"#,
+    );
+    fixture.write(
+        "packages/parent-macros/child/b.lykn",
+        "(export (func child-source :args () :returns :string :body \"child\"))\n",
+    );
+
+    assert_success(
+        fixture.cli(&["build"]),
+        "parent-only macro build before declaring nested member",
+    );
+    let old_parent_build = fixture.root.join("target/lykn/build/parent-macros");
+    assert!(old_parent_build.join("child/b.js").is_file());
+    assert!(old_parent_build.join("child/b.d.ts").is_file());
+
+    fixture.write(
+        "project.json",
+        r#"{"workspace":["./packages/parent-macros","./packages/parent-macros/child"],"imports":{}}"#,
+    );
+    assert_success(
+        fixture.cli(&["dist"]),
+        "dist directly from warm parent macro build",
+    );
+
+    let parent_dist = fixture.root.join("target/lykn/dist/parent-macros");
+    assert!(parent_dist.join("mod.lykn").is_file());
+    assert!(parent_dist.join("mod.js").is_file());
+    assert!(parent_dist.join("own.lykn").is_file());
+    assert!(parent_dist.join("own.js").is_file());
+    assert!(!parent_dist.join("child/deno.json").exists());
+    assert!(!parent_dist.join("child/b.lykn").exists());
+    assert!(!parent_dist.join("child/b.js").exists());
+    assert!(!parent_dist.join("child/b.d.ts").exists());
+    assert!(fixture.root.join("target/lykn/dist/child/b.js").is_file());
+}
+
 #[cfg(unix)]
 #[test]
 fn nested_member_imports_are_rejected_through_warm_build_run_and_dist() {
