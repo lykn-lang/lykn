@@ -1,7 +1,7 @@
 ---
 project: project08-maintenance
 slice: slice07-live-dist-outputs
-status: active
+status: closed
 planned-release: null
 depends-on: [slice04-source-module-imports]
 ---
@@ -40,3 +40,12 @@ Use [ledger checks](ledger.md), real workspace fixtures and final
 contributor settings selected for #11. Source delivery is a verified
 local candidate. Publishing this separate maintenance change has its
 own authority.
+
+## Verified local delivery
+
+The implementation at `02070b35` passed independent review. The final
+head `bd47c3e9e46823e4e49c9e8ca3050356a859028f` adds a CLI guide copy edit
+with the same implementation. The independent reviewer confirmed the
+source evidence carries forward. The full gate passed on the final head.
+[Closing report](closing-report.md), [verification](cdc-verification.md),
+and [reproduction](artifacts/reproduction-and-verification.md).

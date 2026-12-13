@@ -1,7 +1,7 @@
 ---
 project: project08-maintenance
 status: active
-version: "1.2"
+version: "1.3"
 planned-release: null
 depends-on: []
 blocks: []
@@ -59,7 +59,7 @@ the pushed documents are verified. Preserve existing prompts and verdicts.
 | [#7 project locks](https://github.com/lykn-lang/lykn/issues/7) | [Arc01 dependency lifecycle, DL-01](arc01-dependency-lifecycle/ledger.md): reproducible project dependency contract | Exact direct pins/deno.lock are inputs, not complete lifecycle proof |
 | [#9 exported ADT bindings](https://github.com/lykn-lang/lykn/issues/9) | [Slice03 exported ADT pattern bindings](slice03-exported-adt-pattern-bindings/slice-plan.md): exporting a local type preserves matching | P03 Arc04/S02 is bounded NPAT/ZVAR acceptance; this witness remains separate |
 | [#10 formatter layout](https://github.com/lykn-lang/lykn/issues/10) | [Slice05 formatter layout](slice05-formatter-layout/slice-plan.md): readable stable layouts and explicit width policy | Coordinate P07 authoring feedback; formatting policy not yet approved |
-| [#11 source imports](https://github.com/lykn-lang/lykn/issues/11) | [Slice04 source-module imports](slice04-source-module-imports/slice-plan.md) | Verified local candidate `4e9cefec` supplies same-member source suffix resolution. Release integration and GitHub closure have separate authority. [Evidence](slice04-source-module-imports/cdc-verification.md) |
+| [#11 source imports](https://github.com/lykn-lang/lykn/issues/11) | [Slice04 source-module imports](slice04-source-module-imports/slice-plan.md) | Published on `release/0.6.x` at `f0504067`, with passing local and GitHub CI. Issue closed as completed. [Release receipt](slice04-source-module-imports/artifacts/reproduction-and-verification.md#release-integration-2026-12-13) |
 | [#12 tail try](https://github.com/lykn-lang/lykn/issues/12) | [Slice06 tail-try contract](slice06-tail-try-contract/slice-plan.md): explicit documented return semantics | DD-50.6 and P03 completion/finally design; Operator policy decision required |
 
 Slice01 is the first bounded reconciliation candidate, not permission to run
@@ -128,6 +128,12 @@ files after a source deletion. Confirm expected pruning and its interaction
 with handwritten JS, assets and declared exports before opening implementation.
 [Reproduction](slice04-source-module-imports/artifacts/reproduction-and-verification.md#independently-reproduced-maintenance-finding)
 
+[Slice07](slice07-live-dist-outputs/slice-plan.md) delivers the staging fix
+at verified local head `bd47c3e9`. Dist selects outputs backed by current
+member sources, and an authored JavaScript replacement supplies its current
+bytes even with an older mtime. A build-cache pruning policy would need a
+way to distinguish versioned inputs and explicitly compiled files.
+
 Project 09's independently verified `lib/htmx` feasibility gate used a
 `./helper.js` source specifier and a fresh Deno consumer of root and
 `./sse`. The checked-in conclusion is that its next arc can continue
@@ -151,3 +157,4 @@ every remaining obligation is accepted or transferred to a real committed home.
 - 2026-12-13 v1.1 — Stage #11, #9 and #10 as separate source lanes alongside
   the Project 09 inventory. Record integration overlap and consumer triggers.
 - 2026-12-13 v1.2: Rolled up Slice04's verified local source-import fix and recorded the warm orphan-output finding with a re-entry trigger.
+- 2026-12-13 v1.3: Recorded the published #11 merge and completed Slice07's local stale-dist fix.
