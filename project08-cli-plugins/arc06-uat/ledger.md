@@ -9,6 +9,11 @@ dedicated task language branch starting08. All rows remain open; no runtime
 acceptance is claimed. Historical planning-only status is superseded for this
 bounded batch. A06-08 remains Duncan's explicit rolling-UAT endpoint.
 
+Follow-through: preserved S01 correction03 issued at planning69830be8 from clean
+same-tree317ea to the same approved CC; active pass2/5, changed-input intake/
+readback complete. Normal cache/current-host compiler and new provider frontend
+proof remain pending; no row closes from this handoff.
+
 | ID | Criterion | Verify | Significance | Origin | Status | Evidence | Notes |
 |---|---|---|---|---|---|---|---|
 | A06-01 | Local onboarding is independently accepted. | Reconcile all S01 rows and actual separate-consumer invocation. | correctness-grade | UAT manual setup finding | open | | [S01 ledger](slice01-local-plugin-onboarding/ledger.md). |

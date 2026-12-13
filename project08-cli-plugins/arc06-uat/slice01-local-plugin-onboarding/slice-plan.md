@@ -38,7 +38,7 @@ are checked before spawn. Explicitly preserve old manual registration controls.
 | `arc06-uat/slice01-local-plugin-onboarding/cc-prompt.md` | 2026-12-12; none | Issued at planning925f02a9 to `/root/cdc_arc06/cc_arc06_s01`, requested OpenAI gpt-6-luna/high, fork none. Superseded before source edits by refinement01; preserved original assignment. |
 | `arc06-uat/slice01-local-plugin-onboarding/cc-prompt-iteration01.md` | 2026-12-12; initial prompt | Issued at planningbb4c6de8 to same CC, acknowledged. Active pre-edit refinement: exact ordered integer JSON/unsupported-numeric refusal and corrected CC close-record ownership. Initial superseded before source edits; executed corrections0/5. |
 | `arc06-uat/slice01-local-plugin-onboarding/cc-prompt-iteration02.md` | 2026-12-12; b76773e5/refinement01 | Issued at planning75620f51 to the same Luna/high CC and acknowledged. Root-authorized file-URL prerequisite plus retained runtime-denial/broken-consumer/core controls and older-host wording. Intake/readback precedes edits; becomes executed correction1/5 when begun, no reset of pre-edit history. |
-| `arc06-uat/slice01-local-plugin-onboarding/cc-prompt-iteration03.md` | 2026-12-12; returned02/317ea same tree as archived8bc | Current handoff to same Luna/high CC: approved normal cache/current-host JS workflow bridge, original policy/summary/sort/missing controls and user-originated canonical-provider frontend witness. Exact issue commit accompanies dispatch; pass2/5 when begun, original history retained. |
+| `arc06-uat/slice01-local-plugin-onboarding/cc-prompt-iteration03.md` | 2026-12-12; returned02/317ea same tree as archived8bc | Issued at planning69830be8 to same Luna/high CC, acknowledged. Approved normal cache/current-host JS workflow bridge, original policy/summary/sort/missing controls and user-originated canonical-provider frontend witness. Intake/readback complete; active executed pass2/5, original history retained. |
 
 Current: correction02 returned8bc241889a667b2ef81713251a91c9415b927ace; root
 archived original at codex/archive-arc06-s01-uri-8bc24188 and repaired only the
@@ -47,7 +47,7 @@ Both share product treee70a0251de45bf29d704ce0e3db1180068fb665c. Source is clean
 CDC owns returned source/index/build. Native independent4-case success plus
 old-cache1-case failure are partial evidence, not acceptance. Next assignment
 is preserved03, now the current authorized handoff; executed correction count
-remains1/5 until this pass begins (then2/5).
+is now2/5 after actual assigned intake/readback began. No acceptance follows.
 Original9 rows remain and new user-originated10 is open, so current S01 total10.
 
 Earlier b767 return/handoff, preserved history: candidate `b76773e5f0f8adf1b13ca68b7107362362904d75` was returned clean after
