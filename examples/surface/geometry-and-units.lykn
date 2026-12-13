@@ -13,25 +13,25 @@
 ;; This Lykn adaptation uses tagged values and corrects circle circumference.
 ;; Run from the repository root: lykn run examples/surface/geometry-and-units.lykn
 
-(type _Temperature
+(type Temperature
   (Celsius :number degrees)
   (Fahrenheit :number degrees))
 
-(type _Shape
+(type Shape
   (Square :number side)
   (Circle :number radius)
   (Triangle :number a :number b :number c))
 
 (func convert-temperature
-  :args (:any temperature)
-  :returns :any
+  :args (:Temperature temperature)
+  :returns :Temperature
   :body
   (match temperature
     ((Celsius c) (Fahrenheit (+ 32 (/ (* c 9) 5))))
     ((Fahrenheit f) (Celsius (/ (* (- f 32) 5) 9)))))
 
 (func temperature-degrees
-  :args (:any temperature)
+  :args (:Temperature temperature)
   :returns :number
   :body
   (match temperature

@@ -14,18 +14,18 @@
 ;; This Lykn adaptation uses a tagged status and a scripted transcript.
 ;; Run from the repository root: lykn run examples/surface/guessing-game.lykn
 
-(type _GuessStatus TooHigh TooLow Correct)
+(type GuessStatus TooHigh TooLow Correct)
 
 (func classify-guess
   :args (:number answer :number guess)
-  :returns :any
+  :returns :GuessStatus
   :body
   (if (= answer guess)
     Correct
     (if (> guess answer) TooHigh TooLow)))
 
 (func status-label
-  :args (:any status)
+  :args (:GuessStatus status)
   :returns :string
   :body
   (match status
