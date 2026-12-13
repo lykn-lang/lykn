@@ -1,9 +1,8 @@
+import { compile } from "../../packages/lang/compiler.js";
 import { projectWriterBindings } from "../../packages/lang/binding-projection.js";
-import {
-  compile,
-  compileExpr,
-} from "../../packages/lang/compiler.js";
-import { hasOwnWriterHead, ownWriterHeads } from "../../packages/lang/writer-registry.js";
+import { projectWriterOrigins } from "../../packages/lang/writer-origin-projection.js";
+import * as compilerModule from "../../packages/lang/compiler.js";
+import * as rootModule from "../../packages/lang/mod.js";
 import { read } from "../../packages/lang/reader.js";
 
 function assert(condition, message = "assertion failed") {
@@ -18,753 +17,626 @@ function assertEquals(actual, expected) {
   }
 }
 
-const atom = (value) => ({ type: "atom", value });
-const list = (...values) => ({ type: "list", values });
+function plan(source, options) {
+  return projectWriterBindings(read(source), options);
+}
 
-Deno.test("writer projection distinguishes exact local, shadowed, and foreign uses", () => {
-  const tree = [
-    list(atom("const"), atom("some-name"), { type: "number", value: 4 }),
-    list(
-      atom("function"),
-      atom("read"),
-      list(atom("some-name")),
-      list(
-        atom("block"),
-        list(atom("let"), atom("someName"), { type: "number", value: 8 }),
-        atom("some-name"),
-        atom("someName"),
-        atom("some_name"),
-      ),
-    ),
+function declarations(result, spelling) {
+  return result.occurrences.filter((item) =>
+    item.role === "declaration" && item.spelling === spelling
+  );
+}
+
+function uses(result, spelling, role = "value") {
+  return result.occurrences.filter((item) =>
+    item.role === role && item.spelling === spelling
+  );
+}
+
+function bindingFor(result, id) {
+  return result.bindings.find((binding) => binding.id === id);
+}
+
+function pathIs(item, path) {
+  return JSON.stringify(item.sourcePath) === JSON.stringify(path);
+}
+
+Deno.test("writer-origin paths drive exact declaration and use identity", () => {
+  const input = read(
+    "(const some-name 1) (function inspect (item) " +
+      "(const local item) (return some-name local))",
+  );
+  const before = JSON.stringify(input);
+  const result = projectWriterBindings(input);
+  assertEquals(JSON.stringify(input), before);
+
+  const top = declarations(result, "some-name").find((item) =>
+    pathIs(item, [0, 1])
+  );
+  const local = declarations(result, "local")[0];
+  const someNameUse = uses(result, "some-name")[0];
+  const itemParam = declarations(result, "item").find((item) =>
+    pathIs(item, [1, 2, 0])
+  );
+  const itemUse = uses(result, "item")[0];
+  assert(top && local && itemParam && itemUse && someNameUse);
+  assertEquals(someNameUse.bindingId, top.bindingId);
+  assertEquals(itemUse.bindingId, itemParam.bindingId);
+  assertEquals(someNameUse.sourcePath, [1, 4, 1]);
+  assertEquals(someNameUse.astPath, ["body", 1, "body", "body", 1, "argument"]);
+  assert(bindingFor(result, local.bindingId).physical);
+});
+
+Deno.test("shared input atoms retain one source path per writer occurrence", () => {
+  const shared = { type: "atom", value: "reused" };
+  const forms = [
+    { type: "list", values: [{ type: "atom", value: "const" }, shared, { type: "number", value: 1 }] },
+    { type: "list", values: [{ type: "atom", value: "consume" }, shared, shared] },
   ];
-  const plan = projectWriterBindings(tree);
-  const uses = plan.occurrences.filter((x) => x.role === "use");
-  assertEquals(uses.map((x) => x.binding !== null), [true, true, false]);
-  assertEquals(plan.bindings.map((x) => x.name), [
-    "some-name",
-    "read",
-    "some-name",
-    "someName",
-  ]);
-  assertEquals(plan.bindings[3].physical, "someName__lykn0");
-  assertEquals(plan.regions.map((x) => x.kind), [
-    "module",
-    "function",
-    "function-body",
-    "block",
-  ]);
+  const result = projectWriterBindings(forms);
+  const reused = result.occurrences.filter((item) => item.spelling === "reused");
+  assertEquals(reused.map((item) => item.sourcePath), [[0, 1], [1, 1], [1, 2]]);
+  assertEquals(reused.map((item) => item.role), ["declaration", "value", "value"]);
+  assertEquals(reused[1].bindingId, reused[2].bindingId);
+  assert(reused[1].astPath !== reused[2].astPath);
 });
 
-Deno.test("writer projection retains occurrence paths for shared syntax identity", () => {
-  const shared = atom("counter");
-  const tree = [
-    list(atom("const"), atom("counter"), { type: "number", value: 0 }),
-    list(atom("consume"), shared, shared),
-  ];
-  const plan = projectWriterBindings(tree);
-  const uses = plan.occurrences.filter((x) =>
-    x.name === "counter" && x.role === "use"
+Deno.test("decoded physical keys split different exact bindings", () => {
+  const result = plan(
+    "(const \\u0061b 1) (const ab 2) (console:log \\u0061b ab)",
   );
-  assertEquals(uses.map((x) => x.path), [[1, 1], [1, 2]]);
-  assertEquals(uses[0].binding, uses[1].binding);
-  assertEquals(uses.map((x) => x.decision), ["unchanged", "unchanged"]);
-  assertEquals(uses.map((x) => x.physical), ["counter", "counter"]);
+  const escaped = declarations(result, "\\u0061b")[0];
+  const plain = declarations(result, "ab")[0];
+  assert(escaped && plain);
+  assert(escaped.bindingId !== plain.bindingId);
+  assert(bindingFor(result, escaped.bindingId).physical !== bindingFor(result, plain.bindingId).physical);
+  assertEquals(uses(result, "\\u0061b")[0].bindingId, escaped.bindingId);
+  assertEquals(uses(result, "ab")[0].bindingId, plain.bindingId);
 });
 
-Deno.test("allocator compares decoded escaped physical keys", () => {
-  const tree = [
-    list(atom("let"), atom("\\u0061b"), { type: "number", value: 1 }),
-    list(atom("let"), atom("ab"), { type: "number", value: 2 }),
-    atom("ab"),
-  ];
-  const plan = projectWriterBindings(tree);
-  const escaped = plan.bindings.find((x) => x.name === "\\u0061b");
-  const plain = plan.bindings.find((x) => x.name === "ab");
-  const free = plan.occurrences.find((x) =>
-    x.name === "ab" && x.role === "use"
+Deno.test("allocator retains a preferred inner name after its ancestor moves", () => {
+  const result = plan(
+    "(= globalThis:someName 41) (const some-name 1) " +
+      "(console:log someName) (block (const someName 7) " +
+      "(console:log some-name someName))",
   );
-  assertEquals(escaped.physical, "\\u0061b");
-  assertEquals(plain.physical, "ab__lykn0");
-  assertEquals(free.binding, plain.id);
-  assertEquals(free.physical, "ab__lykn0");
-  assertEquals(free.decision, "renamed");
-  assert(
-    plan.occurrences.some((x) =>
-      x.role === "declaration" && x.decision === "unchanged"
-    ),
-  );
+  const outer = declarations(result, "some-name")[0];
+  const inner = declarations(result, "someName")[0];
+  assert(bindingFor(result, outer.bindingId).physical !== "someName");
+  assertEquals(bindingFor(result, inner.bindingId).physical, "someName");
+  const outerUse = uses(result, "some-name").find((item) => item.bindingId === outer.bindingId);
+  assertEquals(outerUse.physical, bindingFor(result, outer.bindingId).physical);
 });
 
-Deno.test("fresh names skip nested preferred names that would capture outer uses", () => {
-  const tree = [
-    list(atom("const"), atom("some-name"), { type: "number", value: 1 }),
-    list(atom("console:log"), atom("someName")),
-    list(
-      atom("block"),
-      list(atom("const"), atom("someName__lykn0"), {
-        type: "number",
-        value: 2,
-      }),
-      list(atom("console:log"), atom("some-name")),
-    ),
-  ];
-  const plan = projectWriterBindings(tree);
-  const outer = plan.bindings.find((x) => x.name === "some-name");
-  const nested = plan.bindings.find((x) => x.name === "someName__lykn0");
-  const nestedUse = plan.occurrences.find((x) =>
-    x.name === "some-name" && x.role === "use"
+Deno.test("fresh names skip visible fixed and preferred names", () => {
+  const result = plan(
+    "(= globalThis:someName 41) (= globalThis:someName__lykn0 42) " +
+      "(const some-name 1) (console:log someName someName__lykn0) " +
+      "(block (const someName__lykn1 7) (console:log some-name someName__lykn1))",
   );
-  assertEquals(outer.physical, "someName__lykn1");
-  assertEquals(nested.physical, "someName__lykn0");
-  assertEquals(nestedUse.binding, outer.id);
-  assertEquals(nestedUse.physical, outer.physical);
+  const moved = bindingFor(result, declarations(result, "some-name")[0].bindingId);
+  assertEquals(moved.physical, "someName__lykn2");
 });
 
-Deno.test("writer projection models expression do and if callable owners", () => {
-  const tree = list(
-    atom("invoke"),
-    list(
-      atom("do"),
-      list(atom("let"), atom("inside-do"), { type: "number", value: 1 }),
-      atom("inside-do"),
-    ),
-    list(
-      atom("if"),
-      atom("condition"),
-      list(atom("return"), atom("inside-if")),
-      atom("inside-if"),
-    ),
+Deno.test("default initializers and body vars resolve in separate environments", () => {
+  const simple = plan(
+    "(const outer 41) (function check ((default result outer)) " +
+      "(var outer 7) (return (array result outer)))",
   );
-  const plan = projectWriterBindings(tree);
-  assertEquals(plan.regions.map((x) => x.kind), [
-    "module",
-    "expression-do-iife",
-    "expression-if-iife",
-  ]);
-  const ifRegion = plan.regions[2];
-  assert(
-    plan.occurrences.some((x) =>
-      x.name === "condition" && x.region === ifRegion.id
-    ),
+  const outerDecl = declarations(simple, "outer").find((item) => pathIs(item, [0, 1]));
+  const bodyVar = declarations(simple, "outer").find((item) => item.declarationKind === "var");
+  const defaultRead = uses(simple, "outer").find((item) => pathIs(item, [1, 2, 0, 2]));
+  const bodyRead = uses(simple, "outer").find((item) => pathIs(item, [1, 4, 1, 2]));
+  assert(outerDecl && bodyVar && defaultRead && bodyRead);
+  assertEquals(defaultRead.bindingId, outerDecl.bindingId);
+  assertEquals(bodyRead.bindingId, bodyVar.bindingId);
+  assert(outerDecl.bindingId !== bodyVar.bindingId);
+
+  const coupled = plan(
+    "(function check (value (default read-value (=> () value))) " +
+      "(var value 7) (return (array (read-value) value)))",
   );
-  assert(
-    plan.occurrences.some((x) =>
-      x.name === "inside-if" && x.region === ifRegion.id
-    ),
-  );
+  const parameter = declarations(coupled, "value").find((item) => item.declarationKind === "parameter");
+  const variable = declarations(coupled, "value").find((item) => item.declarationKind === "var");
+  assert(parameter && variable);
+  assert(parameter.bindingId !== variable.bindingId);
+  assertEquals(bindingFor(coupled, parameter.bindingId).physical, bindingFor(coupled, variable.bindingId).physical);
 });
 
-Deno.test("writer dispatch query is own-property based", () => {
-  assert(hasOwnWriterHead("array"));
-  assert(!hasOwnWriterHead("toString"));
+Deno.test("parameter body var identity depends on defaults, not destructuring alone", () => {
+  const plain = plan("(function check (value (object other)) (var value 7) (return value))");
+  const plainParameter = declarations(plain, "value").find((item) => item.declarationKind === "parameter");
+  const plainVar = declarations(plain, "value").find((item) => item.declarationKind === "var");
+  assert(plainParameter && plainVar);
+  assertEquals(plainParameter.bindingId, plainVar.bindingId);
+
+  const withDefault = plan("(function check (value (default other 1)) (var value 7) (return value))");
+  const parameter = declarations(withDefault, "value").find((item) => item.declarationKind === "parameter");
+  const variable = declarations(withDefault, "value").find((item) => item.declarationKind === "var");
+  assert(parameter && variable);
+  assert(parameter.bindingId !== variable.bindingId);
+  assertEquals(bindingFor(withDefault, parameter.bindingId).physical, bindingFor(withDefault, variable.bindingId).physical);
+
 });
 
-Deno.test("generic calls project executable computed and callable callees", () => {
-  const computedCallee = list(
-    list(atom("get"), atom("handlers"), atom("index")),
-    { type: "number", value: 1 },
+Deno.test("catch defaults exclude body lexical names and simple catch var slots couple", () => {
+  const result = plan(
+    "(const outer 41) (try (throw 1) " +
+      "(catch (array (default value outer)) (let outer 7) " +
+      "(console:log value outer)))",
   );
-  assertEquals(compileExpr(computedCallee).type, "CallExpression");
-  const computedPlan = projectWriterBindings(computedCallee);
-  assert(
-    computedPlan.occurrences.some((x) =>
-      x.name === "handlers" && x.role === "use"
-    ),
-  );
-  assert(
-    computedPlan.occurrences.some((x) =>
-      x.name === "index" && x.role === "use"
-    ),
-  );
+  const moduleOuter = declarations(result, "outer").find((item) => pathIs(item, [0, 1]));
+  const catchDefault = uses(result, "outer").find((item) => item.sourcePath[0] === 1);
+  const catchBody = uses(result, "outer").find((item) => item.sourcePath[0] === 1 && item.regionKind === "catch-body");
+  assert(moduleOuter && catchDefault && catchBody);
+  assertEquals(catchDefault.bindingId, moduleOuter.bindingId);
+  assert(catchBody.bindingId !== moduleOuter.bindingId);
 
-  const lambdaCallee = list(
-    list(atom("lambda"), list(atom("x")), list(atom("return"), atom("x"))),
-    { type: "number", value: 8 },
+  const coupled = plan(
+    "(const someName 41) (function check () (try (throw 1) " +
+      "(catch some-name (var some-name 7) (console:log some-name someName))) " +
+      "(console:log some-name))",
   );
-  assertEquals(compileExpr(lambdaCallee).type, "CallExpression");
-  const lambdaPlan = projectWriterBindings(lambdaCallee);
-  assert(lambdaPlan.regions.some((x) => x.kind === "lambda"));
-  const lambdaUse = lambdaPlan.occurrences.find((x) =>
-    x.name === "x" && x.role === "use"
-  );
-  assertEquals(lambdaUse.binding, lambdaPlan.bindings[0].id);
+  const catchParam = declarations(coupled, "some-name").find((item) => item.declarationKind === "catch");
+  const catchVar = declarations(coupled, "some-name").find((item) => item.declarationKind === "var");
+  assert(catchParam && catchVar);
+  assert(catchParam.bindingId !== catchVar.bindingId);
+  assertEquals(bindingFor(coupled, catchParam.bindingId).physical, bindingFor(coupled, catchVar.bindingId).physical);
 });
 
-Deno.test("undefined source atoms remain ordinary projected identifiers", () => {
-  const fn = list(
-    atom("function"),
-    atom("f"),
-    list(atom("undefined")),
-    atom("undefined"),
+Deno.test("different exact catch var bindings stay physically distinct without a read", () => {
+  const result = plan(
+    "(function check () (try (throw 1) (catch some-name (var someName 7))) " +
+      "(return someName))",
   );
-  assertEquals(compileExpr(fn).body.body[0].expression.name, "undefined");
-  const plan = projectWriterBindings(fn);
-  const binder = plan.occurrences.find((x) =>
-    x.name === "undefined" && x.role === "declaration"
-  );
-  const use = plan.occurrences.find((x) =>
-    x.name === "undefined" && x.role === "use"
-  );
-  assertEquals(use.binding, binder.binding);
-
-  const underscore = list(
-    atom("function"),
-    atom("g"),
-    list(atom("_"), list(atom("array"), atom("_"))),
-    atom("_"),
-  );
-  assertEquals(compileExpr(underscore).params[0].name, "_");
-  assertEquals(compileExpr(underscore).params[1].elements, [null]);
-  const underscorePlan = projectWriterBindings(underscore);
-  assertEquals(
-    underscorePlan.occurrences.filter((x) =>
-      x.name === "_" && x.role === "declaration"
-    ).length,
-    1,
-  );
-  const underscoreUse = underscorePlan.occurrences.find((x) =>
-    x.name === "_" && x.role === "use"
-  );
-  assertEquals(
-    underscoreUse.binding,
-    underscorePlan.occurrences.find((x) =>
-      x.name === "_" && x.role === "declaration"
-    ).binding,
-  );
+  const caught = declarations(result, "some-name")[0];
+  const variable = declarations(result, "someName")[0];
+  assert(caught && variable && caught.bindingId !== variable.bindingId);
+  assert(bindingFor(result, caught.bindingId).physical !== bindingFor(result, variable.bindingId).physical);
 });
 
-Deno.test("computed get keys are uses while dot method segments are data", () => {
-  const computed = list(atom("get"), atom("box"), atom("prop"));
-  const fixed = list(atom("."), atom("box"), atom("prop"));
-  assertEquals(compileExpr(computed).object?.name, "box");
-  assertEquals(compileExpr(computed).property?.name, "prop");
-  assertEquals(compileExpr(fixed).callee?.property?.name, "prop");
-  const computedPlan = projectWriterBindings(computed);
-  const fixedPlan = projectWriterBindings(fixed);
-  assert(
-    computedPlan.occurrences.some((x) => x.name === "prop" && x.role === "use"),
+Deno.test("var destructuring defaults resolve where the writer places the initializer", () => {
+  const result = plan(
+    "(const seed 41) (function check () (block (let seed 7) " +
+      "(var (array (default value seed)) (array))) (return value))",
   );
-  assert(!fixedPlan.occurrences.some((x) => x.name === "prop"));
+  const seedDeclarations = declarations(result, "seed");
+  const blockSeed = seedDeclarations.find((item) => item.regionKind === "block");
+  const defaultRead = uses(result, "seed")[0];
+  const patternValue = declarations(result, "value").find((item) => item.declarationKind === "var");
+  assert(blockSeed && defaultRead);
+  assertEquals(defaultRead.bindingId, blockSeed.bindingId);
+  assertEquals(defaultRead.regionKind, "block");
+  assert(patternValue);
+  assertEquals(patternValue.regionKind, "block");
+  assertEquals(patternValue.ownerRegionKind, "function-body");
+  assert(result.constraints.some((pair) => pair.reason === "nested-var-lexical-early-error"));
 });
 
-Deno.test("writer projection follows actual conditional and nested do shapes", () => {
-  const pureNestedIf = list(
-    atom("if"),
-    atom("true"),
-    list(atom("if"), atom("true"), { type: "number", value: 1 }, {
-      type: "number",
-      value: 2,
-    }),
-    { type: "number", value: 3 },
+Deno.test("class declaration outer and self bindings couple while heritage reads self", () => {
+  const result = plan(
+    "(let saved null) (class some-name ((seq (= saved (=> () some-name)) Object))) " +
+      "(= some-name 7)",
   );
-  assertEquals(
-    compileExpr(pureNestedIf, "expression").type,
-    "ConditionalExpression",
-  );
-  assertEquals(
-    projectWriterBindings(pureNestedIf, { position: "expression" }).regions.map(
-      (x) => x.kind,
-    ),
-    ["module"],
-  );
-
-  const blockIf = list(
-    atom("if"),
-    atom("true"),
-    list(
-      atom("block"),
-      list(atom("var"), atom("inside"), { type: "number", value: 1 }),
-    ),
-    { type: "number", value: 3 },
-  );
-  assertEquals(compileExpr(blockIf, "expression").type, "CallExpression");
-  assert(
-    projectWriterBindings(blockIf, { position: "expression" }).regions.some((
-      x,
-    ) => x.kind === "expression-if-iife"),
-  );
-
-  const nestedDo = list(
-    atom("invoke"),
-    list(
-      atom("do"),
-      { type: "number", value: 1 },
-      list(
-        atom("do"),
-        list(atom("var"), atom("x"), { type: "number", value: 8 }),
-        atom("x"),
-      ),
-    ),
-  );
-  const nestedPlan = projectWriterBindings(nestedDo);
-  assertEquals(
-    nestedPlan.regions.filter((x) => x.kind === "expression-do-iife").length,
-    2,
-  );
-  assert(
-    nestedPlan.occurrences.some((x) =>
-      x.name === "x" && x.role === "declaration"
-    ),
-  );
+  const names = declarations(result, "some-name");
+  const outer = names.find((item) => item.declarationKind === "class-declaration");
+  const self = names.find((item) => item.declarationKind === "class-self");
+  const heritageRead = uses(result, "some-name").find((item) => pathIs(item, [1, 2, 0, 1, 2, 2]));
+  assert(outer && self && heritageRead);
+  assert(outer.bindingId !== self.bindingId);
+  assertEquals(heritageRead.bindingId, self.bindingId);
+  assertEquals(bindingFor(result, outer.bindingId).physical, bindingFor(result, self.bindingId).physical);
 });
 
-Deno.test("writer array and constructor callbacks retain statement positions", () => {
-  const array = list(
-    atom("array"),
-    list(
-      atom("do"),
-      { type: "number", value: 1 },
-      list(atom("var"), atom("inside-array"), { type: "number", value: 2 }),
-    ),
+Deno.test("class foreign reads constrain both physically coupled self slots", () => {
+  const result = plan(
+    "(= globalThis:someName 41) (class some-name () " +
+      "(static (field observed someName)))",
   );
-  assertEquals(compileExpr(array).elements[0].type, "BlockStatement");
-  assert(
-    projectWriterBindings(array).regions.some((x) =>
-      x.kind === "statement-do-block"
-    ),
-  );
-
-  const construct = list(
-    atom("new"),
-    atom("Box"),
-    list(
-      atom("do"),
-      { type: "number", value: 1 },
-      list(atom("var"), atom("inside-new"), { type: "number", value: 2 }),
-    ),
-  );
-  assertEquals(compileExpr(construct).arguments[0].type, "BlockStatement");
-  assert(
-    projectWriterBindings(construct).regions.some((x) =>
-      x.kind === "statement-do-block"
-    ),
-  );
+  const outer = declarations(result, "some-name").find((item) => item.declarationKind === "class-declaration");
+  const self = declarations(result, "some-name").find((item) => item.declarationKind === "class-self");
+  const foreignRead = uses(result, "someName").find((item) => item.foreign);
+  assert(outer && self && foreignRead);
+  assert(outer.bindingId !== self.bindingId);
+  assertEquals(bindingFor(result, outer.bindingId).physical, bindingFor(result, self.bindingId).physical);
+  assert(bindingFor(result, self.bindingId).physical !== foreignRead.emittedName);
 });
 
-Deno.test("writer projection uses accepted catch expression paths", () => {
-  const pattern = list(
-    atom("array"),
-    list(atom("default"), atom("captured"), list(atom("read-default"))),
-  );
-  const tree = list(
-    atom("try"),
-    list(atom("throw"), atom("problem")),
-    list(atom("catch"), pattern, atom("captured"), atom("legacy-rest")),
-  );
-  const plan = projectWriterBindings(tree);
-  assert(
-    plan.occurrences.some((x) =>
-      x.name === "captured" && x.role === "declaration" &&
-      x.declarationKind === "catch"
-    ),
-  );
-  assert(
-    plan.occurrences.some((x) =>
-      x.name === "read-default" && x.role === "use" &&
-      x.path.join(".") === "0.2.1.1.2.0"
-    ),
-  );
-});
+Deno.test("async methods, object value positions and object pattern underscore use actual slots", () => {
+  const method = plan("(class Capsule () (async (field (item) (return item))))");
+  const methodParam = declarations(method, "item")[0];
+  const methodRead = uses(method, "item")[0];
+  assert(methodParam && methodRead);
+  assertEquals(methodRead.bindingId, methodParam.bindingId);
 
-Deno.test("accepted catch roles retain underscore, legacy defaults, and computed keys", () => {
-  const scalar = list(
-    atom("try"),
-    list(atom("throw"), { type: "number", value: 1 }),
-    list(atom("catch"), atom("_"), atom("_")),
-  );
-  const scalarPlan = projectWriterBindings(scalar);
-  assert(
-    scalarPlan.occurrences.some((x) =>
-      x.role === "declaration" && x.name === "_" &&
-      x.declarationKind === "catch"
-    ),
-  );
-
-  const hole = list(
-    atom("try"),
-    list(atom("throw"), { type: "number", value: 1 }),
-    list(
-      atom("catch"),
-      list(
-        atom("array"),
-        list(atom("rest"), list(atom("array"), atom("_"), atom("picked"))),
-      ),
-      atom("picked"),
-    ),
-  );
-  const holePlan = projectWriterBindings(hole);
-  const holeParam =
-    compileExpr(hole).handler.param.elements[0].argument.elements;
-  assertEquals(holeParam[0], null);
-  assert(
-    !holePlan.occurrences.some((x) =>
-      x.role === "declaration" && x.name === "_"
-    ),
-  );
-  assert(
-    holePlan.occurrences.some((x) =>
-      x.role === "declaration" && x.name === "picked"
-    ),
-  );
-
-  const legacyDefault = list(
-    atom("try"),
-    list(atom("throw"), { type: "number", value: 1 }),
-    list(
-      atom("catch"),
-      list(
-        atom("array"),
-        list(atom("="), atom("assigned"), list(atom("fallback"))),
-      ),
-      atom("assigned"),
-    ),
-  );
-  const defaultPlan = projectWriterBindings(legacyDefault);
-  assert(
-    defaultPlan.occurrences.some((x) =>
-      x.name === "fallback" && x.role === "use"
-    ),
-  );
-  assert(
-    defaultPlan.occurrences.some((x) =>
-      x.name === "assigned" && x.role === "declaration"
-    ),
-  );
-
-  const computed = list(
-    atom("try"),
-    list(atom("throw"), { type: "number", value: 1 }),
-    list(
-      atom("catch"),
-      list(
-        atom("object"),
-        list(list(atom("computed"), atom("key-name")), atom("item")),
-      ),
-      atom("item"),
-    ),
-  );
-  const computedPlan = projectWriterBindings(computed);
-  assert(
-    computedPlan.occurrences.some((x) =>
-      x.name === "key-name" && x.role === "use"
-    ),
-  );
-
-  const nestedRest = list(
-    atom("try"),
-    list(atom("throw"), { type: "number", value: 1 }),
-    list(
-      atom("catch"),
-      list(
-        atom("array"),
-        list(
-          atom("rest"),
-          list(
-            atom("array"),
-            list(
-              atom("object"),
-              list(
-                atom("alias"),
-                { type: "string", value: "value" },
-                atom("captured"),
-                list(atom("default-value")),
-              ),
-            ),
-          ),
-        ),
-      ),
-      atom("captured"),
-    ),
-  );
-  const nestedPlan = projectWriterBindings(nestedRest);
-  assert(
-    nestedPlan.occurrences.some((x) =>
-      x.name === "captured" && x.role === "declaration"
-    ),
-  );
-  assert(
-    nestedPlan.occurrences.some((x) =>
-      x.name === "default-value" && x.role === "use"
-    ),
-  );
-
-  const markerPairs = list(
-    atom("try"),
-    list(atom("throw"), { type: "number", value: 1 }),
-    list(
-      atom("catch"),
-      list(
-        atom("object"),
-        list(atom("rest"), atom("restLocal")),
-        list(atom("default"), atom("defaultLocal")),
-        list(atom("alias"), atom("aliasLocal")),
-      ),
-    ),
-  );
-  const markerPlan = projectWriterBindings(markerPairs);
-  for (const name of ["restLocal", "defaultLocal", "aliasLocal"]) {
-    assert(
-      markerPlan.occurrences.some((x) =>
-        x.name === name && x.role === "declaration"
-      ),
-    );
+  const objectIf = plan("(const sample (object (shown (if true 41 (let wrong 1)))))");
+  const wrong = declarations(objectIf, "wrong")[0];
+  assert(wrong && bindingFor(objectIf, wrong.bindingId).regionKind === "block");
+  let wrongOwner = objectIf.regions.find((region) => region.id === wrong.region);
+  let inGeneratedCallable = false;
+  while (wrongOwner) {
+    inGeneratedCallable ||= wrongOwner.kind === "function-body";
+    wrongOwner = wrongOwner.parent === null
+      ? null
+      : objectIf.regions.find((region) => region.id === wrongOwner.parent);
   }
-  for (const marker of ["rest", "default", "alias"]) {
-    assert(
-      !markerPlan.occurrences.some((x) =>
-        x.name === marker && x.role === "declaration"
-      ),
-    );
-  }
+  assert(inGeneratedCallable);
+
+  const objectPattern = plan("(const (object _) (object (_ 41))) (console:log _)");
+  const underscore = declarations(objectPattern, "_")[0];
+  const underscoreRead = uses(objectPattern, "_")[0];
+  assert(underscore && underscoreRead);
+  assertEquals(underscoreRead.bindingId, underscore.bindingId);
 });
 
-Deno.test("writer projection gives loops, classes, imports, and methods their owners", () => {
-  const loop = list(
-    atom("for-of"),
-    atom("item"),
-    atom("item"),
-    list(atom("consume"), atom("item")),
+Deno.test("async expression-if test uses its generated callable owner", () => {
+  const result = plan(
+    "(const target 41) (async (function check () " +
+      "(const outcome (if (await (=== (typeof target) \"undefined\")) " +
+      "(var target 7) 2)) (return (array (typeof outcome) target))))",
   );
-  const loopPlan = projectWriterBindings(loop);
-  assertEquals(compileExpr(loop).type, "ForOfStatement");
-  const iterable = loopPlan.occurrences.find((x) => x.path.join(".") === "0.2");
-  const bodyUse = loopPlan.occurrences.find((x) =>
-    x.path.join(".") === "0.3.1"
-  );
-  assertEquals(iterable.binding, loopPlan.bindings[0].id);
-  assertEquals(bodyUse.binding, loopPlan.bindings[0].id);
-  assertEquals(loopPlan.regions.map((x) => x.kind), [
-    "module",
-    "loop",
-    "loop-body",
-  ]);
-
-  const klass = list(
-    atom("class"),
-    atom("Widget"),
-    list(),
-    list(
-      atom("method"),
-      list(list(atom("default"), atom("value"), atom("fallback"))),
-      atom("value"),
-      atom("Widget"),
-    ),
-  );
-  const classPlan = projectWriterBindings(klass);
-  assertEquals(compileExpr(klass).type, "ClassDeclaration");
-  assertEquals(classPlan.bindings.filter((x) => x.name === "Widget").length, 2);
-  assert(classPlan.regions.some((x) => x.kind === "method"));
-  assert(classPlan.regions.some((x) => x.kind === "method-body"));
-  assert(
-    classPlan.occurrences.some((x) =>
-      x.name === "fallback" && x.role === "use"
-    ),
-  );
-  const selfUse = classPlan.occurrences.find((x) =>
-    x.name === "Widget" && x.role === "use"
-  );
-  const selfBinding = classPlan.bindings.find((x) =>
-    x.name === "Widget" &&
-    x.region === classPlan.regions.find((r) => r.kind === "class").id
-  );
-  assertEquals(selfUse.binding, selfBinding.id);
-  assertEquals(
-    selfBinding.physical,
-    classPlan.bindings.find((x) => x.name === "Widget" && x.region === 0)
-      .physical,
-  );
-
-  const imported = list(
-    atom("import"),
-    { type: "string", value: "./dep.js" },
-    list(list(atom("alias"), atom("remote"), atom("local"))),
-  );
-  const importPlan = projectWriterBindings(imported);
-  assertEquals(compileExpr(imported).type, "ImportDeclaration");
-  assert(importPlan.bindings.some((x) => x.name === "local"));
-  assert(!importPlan.bindings.some((x) => x.name === "remote"));
+  const outer = declarations(result, "target").find((item) => item.regionKind === "module");
+  const generatedVar = declarations(result, "target").find((item) => item.declarationKind === "var");
+  const targetUses = uses(result, "target");
+  const testRead = targetUses.find((item) => item.astPath.includes("test"));
+  const afterRead = targetUses.find((item) => pathIs(item, [1, 1, 4, 1, 2]));
+  assert(outer && generatedVar && testRead && afterRead);
+  assertEquals(testRead.bindingId, generatedVar.bindingId);
+  assertEquals(afterRead.bindingId, outer.bindingId);
+  assert(generatedVar.bindingId !== outer.bindingId);
+  assertEquals(bindingFor(result, generatedVar.bindingId).regionKind, "function-body");
 });
 
-Deno.test("writer projection couples function parameters with var and targets nested labels", () => {
-  const fn = list(
-    atom("function"),
-    atom("f"),
-    list(list(atom("default"), atom("param"), atom("outer"))),
-    list(atom("var"), atom("param"), { type: "number", value: 1 }),
-    atom("param"),
+Deno.test("assignment defaults write the exact local and keep defaults as reads", () => {
+  const result = plan(
+    "(let some-name 7) (const fallback 41) " +
+      "(= (object (default some-name fallback)) (object)) " +
+      "(console:log some-name)",
   );
-  const fnPlan = projectWriterBindings(fn);
-  const param = fnPlan.occurrences.find((x) =>
-    x.role === "declaration" && x.name === "param"
-  );
-  const variable = fnPlan.occurrences.find((x) =>
-    x.role === "declaration" && x.declarationKind === "var"
-  );
-  assertEquals(param.binding, variable.binding);
-  assert(
-    fnPlan.occurrences.some((x) => x.name === "outer" && x.role === "use"),
-  );
-
-  const labels = list(
-    atom("label"),
-    atom("some-name"),
-    list(
-      atom("label"),
-      atom("someName"),
-      list(atom("break"), atom("some-name")),
-    ),
-  );
-  const labelPlan = projectWriterBindings(labels);
-  assertEquals(compileExpr(labels).type, "LabeledStatement");
-  const inner = labelPlan.labels.find((x) =>
-    x.role === "label-declaration" && x.name === "someName"
-  );
-  const target = labelPlan.labels.find((x) => x.role === "label-use");
-  assertEquals(
-    target.binding,
-    labelPlan.labels.find((x) => x.name === "some-name").binding,
-  );
-  assertEquals(inner.physical, "someName__lykn0");
+  const target = declarations(result, "some-name")[0];
+  const write = uses(result, "some-name", "write")[0];
+  const fallbackBinding = declarations(result, "fallback")[0];
+  const fallback = uses(result, "fallback")[0];
+  assert(target && write && fallbackBinding && fallback);
+  assertEquals(write.bindingId, target.bindingId);
+  assert(bindingFor(result, target.bindingId).physical);
+  assertEquals(fallback.bindingId, fallbackBinding.bindingId);
 });
 
-Deno.test("writer projection respects closure defaults, generators, and fixed externals", () => {
-  const closure = list(
-    atom("function"),
-    atom("outer"),
-    list(atom("outer-name")),
-    list(
-      atom("lambda"),
-      list(list(atom("default"), atom("inner-name"), atom("outer-name"))),
-      atom("inner-name"),
-    ),
+Deno.test("computed property operands are uses while method keys are data", () => {
+  const result = plan(
+    "(const key \"method\") (const box (object (method (=> () 41)))) " +
+      "(console:log ((get box key)))",
   );
-  const closurePlan = projectWriterBindings(closure);
-  const outerParameter = closurePlan.bindings.find((x) =>
-    x.name === "outer-name"
-  );
-  const defaultUse = closurePlan.occurrences.find((x) =>
-    x.role === "use" && x.name === "outer-name"
-  );
-  assertEquals(defaultUse.binding, outerParameter.id);
+  const key = declarations(result, "key")[0];
+  const computed = uses(result, "key")[0];
+  assert(key && computed);
+  assertEquals(computed.bindingId, key.bindingId);
+  assert(result.occurrences.some((item) => item.spelling === "method" && item.role === "data"));
+});
 
-  const generator = list(
-    atom("function*"),
-    atom("stream"),
-    list(atom("item")),
-    atom("item"),
+Deno.test("writer regions govern expression if, switch, and lexical loop lookup", () => {
+  const branch = plan(
+    "(const some-name 41) (function check () " +
+      "(return (if false (let some-name 7) some-name)))",
   );
-  const asyncArrow = list(
-    atom("async"),
-    list(atom("=>"), list(atom("arg")), atom("arg")),
-  );
-  const combined = projectWriterBindings([generator, asyncArrow]);
-  assertEquals(compileExpr(generator).generator, true);
-  assertEquals(combined.regions.filter((x) => x.kind === "function").length, 1);
-  assertEquals(combined.regions.filter((x) => x.kind === "arrow").length, 1);
+  const outer = declarations(branch, "some-name")[0];
+  const nested = declarations(branch, "some-name").find((item) => item.bindingId !== outer.bindingId);
+  const read = uses(branch, "some-name").find((item) => item.sourcePath[0] === 1);
+  assert(outer && nested && read);
+  assertEquals(read.bindingId, outer.bindingId);
 
-  const fragment = list(
-    atom("block"),
-    list(atom("let"), atom("external-name"), { type: "number", value: 1 }),
-    atom("external-name"),
+  const loop = plan("(const item 41) (for-of entry item (console:log entry))");
+  const item = declarations(loop, "item")[0];
+  const entry = declarations(loop, "entry")[0];
+  const iterable = uses(loop, "item")[0];
+  assert(item && entry && iterable);
+  assertEquals(iterable.bindingId, item.bindingId);
+});
+
+Deno.test("syntax-site conflicts include nested var and parameter-body lexical pairs", () => {
+  const nested = plan("(function f () (block (let someName 7) (block (var some-name 41))))");
+  const lexical = declarations(nested, "someName")[0];
+  const variable = declarations(nested, "some-name")[0];
+  assert(lexical && variable);
+  assert(bindingFor(nested, lexical.bindingId).physical !== bindingFor(nested, variable.bindingId).physical);
+
+  const parameter = plan("(function check (some-name) (let someName 7) (return 41))");
+  const param = declarations(parameter, "some-name")[0];
+  const bodyLexical = declarations(parameter, "someName")[0];
+  assert(param && bodyLexical);
+  assert(bindingFor(parameter, param.bindingId).physical !== bindingFor(parameter, bodyLexical.bindingId).physical);
+});
+
+Deno.test("data slots and ignored operands never become ordinary binding uses", () => {
+  const result = plan(
+    "(const some-name 41) (const record (object someName)) " +
+      "(var visible 1 ignored) (const sample (seq visible 3))",
   );
-  const externalPlan = projectWriterBindings(fragment, {
-    externalBindings: ["external-name"],
+  const shorthand = result.occurrences.filter((item) => item.spelling === "someName");
+  assertEquals(shorthand.map((item) => item.role).sort(), ["data", "value"]);
+  assert(!result.occurrences.some((item) => item.spelling === "ignored"));
+  assert(!result.bindings.some((binding) => binding.name === "ignored"));
+});
+
+Deno.test("writer-owned generated values and unsupported authority are explicit", () => {
+  const result = plan(
+    "(function value ((default undefined 41)) (return undefined)) " +
+      "(async (function check (gate undefined) " +
+      "(const result (if (await gate) (return undefined) (return undefined))))",
+  );
+  assert(declarations(result, "undefined").some((item) => item.declarationKind === "parameter"));
+  assert(uses(result, "undefined").length > 0);
+  assert(result.occurrences.some((item) => item.role === "writer-owned" && item.authority === "activation-dependent"));
+});
+
+Deno.test("labels resolve exact names within active callable scope", () => {
+  const result = plan(
+    "(label some-name (block (function check () " +
+      "(label someName (block (break someName)))) (break some-name)))",
+  );
+  const outer = result.labels.find((label) => label.role === "label-declaration" && label.name === "some-name");
+  const inner = result.labels.find((label) => label.role === "label-declaration" && label.name === "someName");
+  const usesForInner = result.labels.find((label) => label.role === "label-use" && label.name === "someName");
+  const usesForOuter = result.labels.find((label) => label.role === "label-use" && label.name === "some-name");
+  assert(outer && inner && usesForInner && usesForOuter);
+  assertEquals(usesForInner.bindingId, inner.id);
+  assertEquals(usesForOuter.bindingId, outer.id);
+  assert(inner.callable !== outer.callable);
+  assertEquals(inner.physical, outer.physical);
+
+  const overlapping = plan("(label some-name (label someName (break someName)))");
+  const nestedLabels = overlapping.labels.filter((label) => label.role === "label-declaration");
+  assert(nestedLabels[0].physical !== nestedLabels[1].physical);
+});
+
+Deno.test("same exact duplicate declarations and labels keep their invalid spelling", () => {
+  const declarationsResult = plan("(function f () (let same 1) (let same 2))");
+  const same = declarations(declarationsResult, "same");
+  assertEquals(same.length, 2);
+  assertEquals(bindingFor(declarationsResult, same[0].bindingId).physical, "same");
+  assertEquals(bindingFor(declarationsResult, same[1].bindingId).physical, "same");
+
+  const labelsResult = plan("(label done (label done (break done)))");
+  const physicalLabels = labelsResult.labels.filter((item) => item.role === "label-declaration");
+  assertEquals(physicalLabels.map((item) => item.physical), ["done", "done"]);
+});
+
+Deno.test("callable and class names follow their actual statement or expression slot", () => {
+  const functionExpression = plan(
+    "(function make () (return (function private-name " +
+      "((default value private-name)) (return private-name))) " +
+      "(return private-name))",
+  );
+  const functionName = declarations(functionExpression, "private-name")[0];
+  const defaultSelf = uses(functionExpression, "private-name").find((item) => item.sourcePath[0] === 0 && item.sourcePath[1] === 3 && item.sourcePath[3] === 2);
+  const bodySelf = uses(functionExpression, "private-name").find((item) => item.sourcePath[0] === 0 && item.sourcePath[1] === 3 && item.sourcePath[3] === 3);
+  const outside = uses(functionExpression, "private-name").find((item) => item.sourcePath[0] === 0 && item.sourcePath[1] === 4);
+  assert(functionName && defaultSelf && bodySelf && outside);
+  assertEquals(functionName.declarationKind, "function-self");
+  assertEquals(defaultSelf.bindingId, functionName.bindingId);
+  assertEquals(bodySelf.bindingId, functionName.bindingId);
+  assertEquals(outside.bindingId, null);
+  assertEquals(outside.foreign, true);
+
+  const classExpression = plan(
+    "(let saved null) (function make () (return (class some-name " +
+      "((seq (= saved (=> () some-name)) Object)))))",
+  );
+  const classNames = declarations(classExpression, "some-name");
+  assertEquals(classNames.map((item) => item.declarationKind), ["class-self"]);
+  const heritage = uses(classExpression, "some-name").find((item) => item.sourcePath[0] === 1);
+  assert(heritage);
+  assertEquals(heritage.bindingId, classNames[0].bindingId);
+});
+
+Deno.test("direct body function declarations merge or couple with parameters", () => {
+  const simple = plan(
+    "(function check (value) (function value () (return 7)) (return value))",
+  );
+  const parameter = declarations(simple, "value").find((item) => item.declarationKind === "parameter");
+  const bodyFunction = declarations(simple, "value").find((item) => item.declarationKind === "function-declaration");
+  assert(parameter && bodyFunction);
+  assertEquals(parameter.bindingId, bodyFunction.bindingId);
+
+  const split = plan(
+    "(function check (value (default other 41)) " +
+      "(function value () (return 7)) (return value))",
+  );
+  const splitParameter = declarations(split, "value").find((item) => item.declarationKind === "parameter");
+  const splitFunction = declarations(split, "value").find((item) => item.declarationKind === "function-declaration");
+  assert(splitParameter && splitFunction);
+  assert(splitParameter.bindingId !== splitFunction.bindingId);
+  assertEquals(bindingFor(split, splitParameter.bindingId).physical, bindingFor(split, splitFunction.bindingId).physical);
+
+  const nested = plan("(function outer () (block (function local () (return 1))))");
+  const local = declarations(nested, "local")[0];
+  assert(local && bindingFor(nested, local.bindingId).regionKind === "block");
+});
+
+Deno.test("same exact parameter and body lexical names stay invalid after allocation", () => {
+  const result = plan(
+    "(function f (some-name (default read-value someName)) " +
+      "(let some-name 7) (return some-name))",
+  );
+  const parameter = declarations(result, "some-name").find((item) => item.declarationKind === "parameter");
+  const lexical = declarations(result, "some-name").find((item) => item.declarationKind === "let");
+  assert(parameter && lexical && parameter.bindingId !== lexical.bindingId);
+  assertEquals(bindingFor(result, parameter.bindingId).physical, bindingFor(result, lexical.bindingId).physical);
+});
+
+Deno.test("legacy catch expression patterns become bindings only in the catch parameter slot", () => {
+  const object = plan(
+    "(const key \"field\") (const fallback 41) (try (throw 1) " +
+      "(catch (object ((computed key) (default item fallback))) " +
+      "(console:log item)))",
+  );
+  const item = declarations(object, "item").find((entry) => entry.declarationKind === "catch");
+  const itemUse = uses(object, "item")[0];
+  const keyUse = uses(object, "key").find((entry) => entry.sourcePath[0] === 2);
+  const fallbackUse = uses(object, "fallback").find((entry) => entry.sourcePath[0] === 2);
+  assert(item && itemUse && keyUse && fallbackUse);
+  assertEquals(itemUse.bindingId, item.bindingId);
+  assert(declarations(object, "fallback").some((entry) => entry.bindingId === fallbackUse.bindingId));
+  assert(declarations(object, "key").some((entry) => entry.bindingId === keyUse.bindingId));
+
+  const array = plan("(function f () (try (throw 1) (catch (array caughtName) (var caughtName 7))))");
+  const caught = declarations(array, "caughtName").find((entry) => entry.declarationKind === "catch");
+  const variable = declarations(array, "caughtName").find((entry) => entry.declarationKind === "var");
+  assert(caught && variable && caught.bindingId !== variable.bindingId);
+  assertEquals(bindingFor(array, caught.bindingId).physical, bindingFor(array, variable.bindingId).physical);
+  assert(bindingFor(array, caught.bindingId).couplingReasons.includes("destructured-catch-early-error"));
+});
+
+Deno.test("catch initializer writes and no-read conflicts include nested blocks", () => {
+  const same = plan(
+    "(function f () (try (throw 1) (catch some-name (block (var some-name 7)))) )",
+  );
+  const catchName = declarations(same, "some-name").find((entry) => entry.declarationKind === "catch");
+  const variable = declarations(same, "some-name").find((entry) => entry.declarationKind === "var");
+  const write = same.occurrences.find((entry) => entry.role === "catch-var-initialization-write");
+  assert(catchName && variable && write);
+  assertEquals(write.targetBindingId, catchName.bindingId);
+  assertEquals(write.declaredBindingId, variable.bindingId);
+  assertEquals(bindingFor(same, catchName.bindingId).physical, bindingFor(same, variable.bindingId).physical);
+
+  const different = plan(
+    "(function f () (try (throw 1) (catch some-name (block (var someName 7)))) )",
+  );
+  const distinctCatch = declarations(different, "some-name")[0];
+  const distinctVar = declarations(different, "someName")[0];
+  const differentWrite = different.occurrences.find((entry) => entry.role === "catch-var-initialization-write");
+  assert(distinctCatch && distinctVar);
+  assert(differentWrite);
+  assertEquals(differentWrite.targetBindingId, distinctVar.bindingId);
+  assertEquals(differentWrite.conflictTargetBindingId, distinctCatch.bindingId);
+  assert(bindingFor(different, distinctCatch.bindingId).physical !== bindingFor(different, distinctVar.bindingId).physical);
+  assert(different.constraints.some((pair) => pair.reason === "catch-var-early-error"));
+});
+
+Deno.test("sibling var declarations conflict at their shared callable owner", () => {
+  const result = plan(
+    "(block (var some-name 41)) (block (var someName 7)) " +
+      "(console:log some-name someName)",
+  );
+  const left = declarations(result, "some-name")[0];
+  const right = declarations(result, "someName")[0];
+  assert(left && right && left.bindingId !== right.bindingId);
+  assert(result.constraints.some((pair) => pair.reason === "same-runtime-owner"));
+  assert(bindingFor(result, left.bindingId).physical !== bindingFor(result, right.bindingId).physical);
+});
+
+Deno.test("external and foreign names remain fixed and resolved physical uses agree", () => {
+  const result = plan("(const some-name 41) (console:log someName external-value)", {
+    externalBindings: ["external-value"],
   });
-  assertEquals(externalPlan.bindings[0].physical, "externalName__lykn0");
-});
-
-Deno.test("writer projection models C loops, switch cases, and try/finally blocks", () => {
-  const loop = list(
-    atom("for"),
-    list(atom("let"), atom("index"), { type: "number", value: 0 }),
-    list(atom("<"), atom("index"), atom("limit")),
-    list(atom("++"), atom("index")),
-    list(atom("consume"), atom("index")),
-  );
-  const loopPlan = projectWriterBindings(loop);
-  assertEquals(compileExpr(loop).type, "ForStatement");
-  assert(loopPlan.regions.some((x) => x.kind === "for-loop"));
-  assert(loopPlan.regions.some((x) => x.kind === "loop-body"));
-  assertEquals(
-    loopPlan.occurrences.find((x) => x.path.join(".") === "0.2.1").binding,
-    loopPlan.bindings[0].id,
-  );
-
-  const selection = list(
-    atom("switch"),
-    atom("choice"),
-    list(
-      atom("case-a"),
-      list(atom("let"), atom("shared"), { type: "number", value: 1 }),
-      atom("shared"),
-    ),
-    list(atom("default"), atom("shared")),
-  );
-  const switchPlan = projectWriterBindings(selection);
-  assertEquals(compileExpr(selection).type, "SwitchStatement");
-  assertEquals(switchPlan.regions.filter((x) => x.kind === "switch").length, 1);
-  assert(
-    switchPlan.occurrences.some((x) =>
-      x.name === "shared" && x.role === "declaration"
-    ),
-  );
-
-  const guarded = list(
-    atom("try"),
-    list(atom("consume"), atom("attempt")),
-    list(atom("catch"), atom("error"), atom("error")),
-    list(atom("finally"), list(atom("cleanup"), atom("error"))),
-  );
-  const tryPlan = projectWriterBindings(guarded);
-  assertEquals(compileExpr(guarded).type, "TryStatement");
-  assert(tryPlan.regions.some((x) => x.kind === "try-body"));
-  assert(tryPlan.regions.some((x) => x.kind === "catch"));
-  assert(tryPlan.regions.some((x) => x.kind === "finally"));
-});
-
-Deno.test("writer head census distinguishes projected from transport dependent families", () => {
-  const plan = projectWriterBindings(
-    list(atom("sum"), atom("left"), atom("right")),
-  );
-  assert(plan.writerHeadCensus.length > 0);
-  assertEquals(
-    plan.writerHeadCensus.map((x) => x.head),
-    ownWriterHeads(),
-  );
-  assertEquals(
-    plan.writerHeadCensus.filter((x) => x.disposition !== "projected"),
-    [],
-  );
-  assert(
-    plan.writerHeadCensus.some((x) =>
-      x.head === "class" && x.disposition === "projected"
-    ),
-  );
-  assert(
-    plan.writerHeadCensus.some((x) =>
-      x.head === "template" && x.disposition === "projected"
-    ),
-  );
-});
-
-Deno.test("projection and repeated raw compile preserve the caller tree", () => {
-  const tree = read("(const some-name 1) (+ some-name 2)");
-  const before = JSON.stringify(tree);
-  const plan = projectWriterBindings(tree);
-  assert(plan.bindings.some((x) => x.name === "some-name"));
-  assertEquals(JSON.stringify(tree), before);
-  const first = compile(tree);
-  assertEquals(JSON.stringify(tree), before);
-  const second = compile(tree);
-  assertEquals(first, second);
-  assertEquals(JSON.stringify(tree), before);
-
-  let failed = false;
-  try {
-    compileExpr(read("(if true 1)")[0], "expression");
-  } catch {
-    failed = true;
+  const external = uses(result, "external-value")[0];
+  const foreign = uses(result, "someName")[0];
+  assert(external && foreign);
+  assertEquals(external.bindingId, null);
+  assertEquals(external.external, true);
+  assertEquals(external.physical, external.emittedName);
+  assertEquals(foreign.bindingId, null);
+  assertEquals(foreign.physical, foreign.emittedName);
+  for (const item of result.occurrences.filter((entry) =>
+    entry.role === "value" || entry.role === "write"
+  )) {
+    if (item.bindingId) {
+      assertEquals(item.physical, bindingFor(result, item.bindingId).physical);
+    } else {
+      assertEquals(item.physical, item.emittedName);
+    }
   }
-  assert(failed);
-  assertEquals(compile(read("(+ 1 2)")), compile(read("(+ 1 2)")));
+  for (const binding of result.bindings) {
+    for (const coupledId of binding.coupledWith ?? []) {
+      assertEquals(binding.physical, bindingFor(result, coupledId).physical);
+    }
+  }
+});
+
+Deno.test("the initial 23 raw hold fixtures preserve ordinary writer output", () => {
+  const fixtures = [
+    ["default-var", "(const outer 41) (function check ((default result outer)) (var outer 7) (return (array result outer)))"],
+    ["default-var-coupled", "(function check (value (default read-value (=> () value))) (var value 7) (return (array (read-value) value))"],
+    ["var-pattern-scope", "(const seed 41) (function check () (block (let seed 7) (var (array (default value seed)) (array))) (return value)"],
+    ["catch-default-body", "(const outer 41) (try (throw (array)) (catch (array (default value outer)) (let outer 7) (console:log value outer)))"],
+    ["catch-var-coupled", "(const someName 41) (function check () (try (throw 1) (catch some-name (var some-name 7) (console:log some-name someName))) (console:log some-name)) (check)"],
+    ["catch-var-different-exact", "(function check () (try (throw 1) (catch some-name (var someName 7))) (return someName))"],
+    ["if-branch-local", "(const some-name 41) (function check () (return (if false (let some-name 7) some-name))) (console:log (check))"],
+    ["async-if-test-var", "(const target 41) (async (function check () (const outcome (if (await (=== (typeof target) \"undefined\")) (var target 7) 2)) (return (array (typeof outcome) target))))"],
+    ["async-named-field-method", "(class Capsule () (async (field (item) (return item)))) (const capsule (new Capsule)) (console:log (await (capsule:field 7)))"],
+    ["call-data", "(const key \"method\") (const box (object (method (=> () 41)))) (console:log ((get box key)))"],
+    ["class-group-foreign", "(= globalThis:someName 41) (class some-name () (static (field observed someName))) (console:log (=== some-name:observed 41))"],
+    ["class-heritage-self", "(let saved null) (class some-name ((seq (= saved (=> () some-name)) Object))) (= some-name 7) (console:log (typeof (saved))"],
+    ["compound-controls", "(const some-name 41) (function check (someName) (block (let someName! 7) (console:log some-name someName someName!)) (return someName)) (console:log (check 9))"],
+    ["object-if-position", "(const sample (object (shown (if true 41 (let wrong 1))))) (console:log sample:shown)"],
+    ["object-pattern-decl", "(const (object _) (object (_ 41))) (console:log _)"],
+    ["assignment-pattern", "(let some-name 7) (const fallback 41) (= (object (default some-name fallback)) (object)) (console:log some-name)"],
+    ["lexical-hoist-early-error", "(block (let someName 7) (var some-name 41)) (console:log \"done\")"],
+    ["parameter-lexical-early-error", "(function check (some-name) (let someName 7) (return 41)) (console:log (check 9))"],
+    ["ignored", "(const some-name 1) (function check () (return some-name someName)) (console:log (check))"],
+    ["preferred-after-rename", "(= globalThis:someName 41) (const some-name 1) (console:log someName) (block (const someName 7) (console:log some-name someName))"],
+    ["label-callables", "(label some-name (block (function check () (label someName (block (break someName)))) (check) (break some-name))) (console:log \"done\")"],
+    ["fresh-decoys", "(= globalThis:someName 41) (= globalThis:someName__lykn0 42) (const some-name 1) (console:log someName someName__lykn0) (block (const someName__lykn1 7) (console:log some-name someName__lykn1))"],
+    ["sequence-position", "(const sample (seq (if true 41 42) 43)) (console:log sample)"],
+  ];
+  assertEquals(fixtures.length, 23);
+  for (const [name, source] of fixtures) {
+    const forms = read(source);
+    const before = JSON.stringify(forms);
+    assertEquals(projectWriterOrigins(forms).javascript, compile(structuredClone(forms)));
+    const result = projectWriterBindings(forms);
+    assert(result.occurrences.length > 0, `${name} should retain writer occurrences`);
+    assertEquals(JSON.stringify(forms), before);
+  }
+});
+
+Deno.test("label allocator uses statement owners across a noncolliding middle label", () => {
+  const result = plan(
+    "(label some-name (label middle (label someName (break someName))))",
+  );
+  const declarationsForLabels = result.labels.filter((item) => item.role === "label-declaration");
+  assertEquals(declarationsForLabels.map((item) => item.name), ["some-name", "middle", "someName"]);
+  assertEquals(declarationsForLabels[1].physical, "middle");
+  assert(declarationsForLabels[0].physical !== declarationsForLabels[2].physical);
+
+  const unresolved = plan("(label someName (break some-name))");
+  const declaration = unresolved.labels.find((item) => item.role === "label-declaration");
+  const use = unresolved.labels.find((item) => item.role === "label-use");
+  assert(declaration && use);
+  assertEquals(use.bindingId, null);
+  assertEquals(use.foreign, true);
+  assert(declaration.physical !== use.emittedName);
+});
+
+Deno.test("same spelling shadows and bare fragment paths use the empty occurrence path", () => {
+  const shadow = plan(
+    "(const same-name 1) (block (const same-name 2) (console:log same-name)) " +
+      "(console:log same-name)",
+  );
+  const bindings = declarations(shadow, "same-name");
+  const reads = uses(shadow, "same-name");
+  assertEquals(bindings.length, 2);
+  assertEquals(reads.length, 2);
+  assert(reads[0].bindingId !== reads[1].bindingId);
+
+  const fragment = projectWriterBindings({ type: "atom", value: "free-name" });
+  assertEquals(fragment.occurrences[0].sourcePath, []);
+  assertEquals(fragment.occurrences[0].role, "value");
+  assertEquals(fragment.occurrences[0].bindingId, null);
+});
+
+Deno.test("normal compilation stays dormant and package namespaces are unchanged", () => {
+  const forms = read("(const some-name 41) (console:log some-name)");
+  const before = JSON.stringify(forms);
+  const normal = compile(structuredClone(forms));
+  const projected = projectWriterOrigins(forms);
+  assertEquals(projected.javascript, normal);
+  assertEquals(JSON.stringify(forms), before);
+  assertEquals(Object.keys(compilerModule).sort(), [
+    "compile", "compileExpr", "formHead", "lowerHostReferences", "toJsIdentifier",
+  ]);
+  assertEquals(Object.keys(rootModule).sort(), [
+    "compile", "compileExpr", "expand", "expandExpr", "lykn", "read",
+  ]);
 });
