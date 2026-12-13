@@ -27,6 +27,17 @@ Present this batch's runnable and verified layouts to the Operator before
 any #10 golden adoption. Arc 01 closes after its approved composition.
 Source integration and external action are separate from this assignment.
 
+## Candidate ready for layout review
+
+The exact local candidate is `80fe82097e211a8db8aefca6ca54f0c012f8cb84`.
+The [implementation return](closing-report.md), [independent verification](cdc-verification.md)
+and [layout comparison](artifacts/layout-review.md) record the evidence.
+[Iteration 01](cc-prompt-iteration01.md) preserves the provenance correction.
+All eleven core examples ran at this pin. The Operator layout decision
+remains open before golden adoption and arc closure.
+
 ## Version history
 
 - 2026-12-13 v1.0. Opened the last core-language batch through its layout review.
+- 2026-12-13 v1.1. Recorded the candidate, independent evidence, and core
+  corpus run at the exact layout-review pin.
