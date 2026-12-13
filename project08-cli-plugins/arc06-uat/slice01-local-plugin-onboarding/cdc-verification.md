@@ -69,6 +69,25 @@ Open review questions (not accepted findings or requested source changes):
   original named obligations. Runtime flag serialization assertions alone
   cannot close those rows.
 
+Later bounded-policy disposition, still before independent product execution:
+CC actually probed literal read/write `/tmp/..` via public add dry-run: both
+accepted, whereas `.` refused. Absolute explicit project directory/file scopes
+accepted; manifest hash remained
+`d0a5862193429feb87d89c22a4a238b9e6bc56a5d4ac4f9dca91e750fc52c1de`.
+This is doer parser-path evidence, not reviewer repetition or actual runtime
+breadth. CDC independently ran native `realpath`: `/usr/..` and
+`/private/tmp/../..` resolve `/`, while macOS `/tmp/..` resolves `/private`
+because `/tmp` is a symlink. Therefore label `/tmp/..` only a lexical root
+spelling, and require the unambiguous actual root control too.
+
+Root explicitly dispositioned a future bounded correction under the original
+S01 contract: support explicitly selected project-directory scopes including
+`.`, reject lexical filesystem-root equivalents and existing-target canonical
+roots, retain genuinely scoped outside/parent directories and visible choice
+interpretation. No general confinement or defense against subsequent filesystem
+changes is promised. Preserve issued02 and bundle this into the next numbered
+repair after actual cache evidence, without resetting the executed budget.
+
 Prerequisite source facts: current embedded readiness checks version sentinel
 and config/lock existence, while actual old cache lock contains only astring.
 An isolated clean-cache pass cannot prove normal retained-cache upgrade. Root
