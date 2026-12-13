@@ -525,7 +525,7 @@ export function validateProtectedHost(exprs, { toJsIdentifier, formHead, exactRo
           for (const [paramIndex, param] of params.entries()) visitPatternDefaults(
             param,
             (value, valuePath) => visit(value, defaults, dialect, valuePath),
-            [...currentPath, paramsIndex + 1, paramIndex],
+            [...currentPath, paramsIndex, paramIndex],
           );
           const methodScope = functionScope(body, methodLocals, classNames, toJsIdentifier, formHead);
           const methodScopes = [...next.slice(0, -1), methodScope];
@@ -544,8 +544,8 @@ export function validateProtectedHost(exprs, { toJsIdentifier, formHead, exactRo
       for (const [caseOffset, clause] of cases.entries()) {
         const test = clause.values[0];
         const clauseIndex = caseOffset + 2;
-        if (test?.value !== 'default') visit(test, next, dialect, [...path, clauseIndex, 1]);
-        clause.values.slice(1).forEach((form, index) => visit(form, next, dialect, [...path, clauseIndex, index + 2]));
+        if (test?.value !== 'default') visit(test, next, dialect, [...path, clauseIndex, 0]);
+        clause.values.slice(1).forEach((form, index) => visit(form, next, dialect, [...path, clauseIndex, index + 1]));
       }
       return;
     }

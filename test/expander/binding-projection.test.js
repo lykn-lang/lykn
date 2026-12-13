@@ -5,6 +5,7 @@ import { projectWriterOrigins } from "../../packages/lang/writer-origin-projecti
 import { transportSourceBindings } from "../../packages/lang/source-binding-transport.js";
 import { markHostReference, hostReferenceOf } from "../../packages/lang/compiler-private-atoms.js";
 import { isExpandedHostCall, markExpandedHostCall } from "../../packages/lang/host-invocation-kernel.js";
+import { markKernel } from "../../packages/lang/kernel-mark.js";
 import * as compilerModule from "../../packages/lang/compiler.js";
 import * as rootModule from "../../packages/lang/mod.js";
 import { emittedIdentifierKeys } from "../../packages/lang/identifier.js";
@@ -818,6 +819,165 @@ Deno.test("quote data and the expansion-only Cons fragment are not writer observ
   assertEquals(cons.type, "cons");
 });
 
+Deno.test("whole-unit Cons data keeps its slot while siblings receive Source transport", () => {
+  const expanded = expandWithMacroImports(
+    read(
+      "(a . b) (bind some-name 41) " +
+        "(func inspect :args (:any someName) :body (array some-name someName)) " +
+        "(bind result (inspect 7))",
+    ),
+    {},
+    (forms) => forms,
+  );
+  assertEquals(expanded[0].type, "cons");
+  const javascript = compile(expanded.slice(1));
+  assertEquals(new Function(`${javascript}\nreturn result;`)(), [41, 7]);
+  let rawRejected = false;
+  try {
+    compile(expanded);
+  } catch (error) {
+    rawRejected = error.message.includes("Unknown node type: cons");
+  }
+  assert(rawRejected, "ordinary raw compilation still rejects Cons syntax");
+});
+
+Deno.test("transport installs shared occurrences independently and restores real requests", async () => {
+  const at = (node, path) => path.reduce((value, index) =>
+    value?.type === "list" ? value.values[index] : value[index], node);
+  const forms = read(
+    "(const some-name 41) " +
+      "(function inspect (someName some-name) (return (array someName some-name))) " +
+      "(const observed (array some-name (inspect 7 9))) " +
+      "(export (names observed))",
+  );
+  const shared = at(forms, [1, 3, 1, 2]);
+  forms[2].values[2].values[1] = shared;
+  forms.forEach(markKernel);
+  const sourceValue = shared.value;
+  for (let attempt = 0; attempt < 2; attempt++) {
+    const expanded = expandWithMacroImports(forms, {}, (items) => items);
+    const javascript = compile(expanded);
+    assert(javascript.includes("function inspect(someName, someName__lykn0)"));
+    assert(javascript.includes("const observed = [someName, inspect(7, 9)]"));
+    const module = await import(`data:text/javascript,${encodeURIComponent(javascript)}`);
+    assertEquals(module.observed, [41, [7, 9]]);
+    assertEquals(shared.value, sourceValue, "transport changed the caller's shared atom");
+    assertEquals(forms[2].values[2].values[1], shared, "transport replaced the shared input edge");
+  }
+
+  const requestForms = read("(const some-name 41) (const someName 7)");
+  const request = markExpandedHostCall({
+    type: "list",
+    values: [
+      { type: "atom", value: "callee" },
+      { type: "atom", value: "receiver" },
+      { type: "atom", value: "someName" },
+    ],
+  });
+  const originalArguments = request.values;
+  requestForms.push(request);
+  const transportedRequest = transportSourceBindings(requestForms);
+  assert(transportedRequest[2] === request, "transport replaced the branded request identity");
+  assert(isExpandedHostCall(request), "transport consumed the branded request");
+  assertEquals(request.values.map((argument) => argument.value), [
+    "callee", "receiver", "someName__lykn0",
+  ]);
+  assertEquals(originalArguments[2].value, "someName", "transport mutated the original request slot");
+
+  const invocationSource =
+    "(class Reader () (constructor (base) (set! this:base base)) " +
+    "(read-entry (first second) (return (array this:base first second)))) " +
+    "(bind reader (new Reader 30)) (bind some-name 41) " +
+    "(func inspect :args (:any someName :any args) :body " +
+    "(array some-name (reader:read-entry (spread args)))) " +
+    "(bind result (inspect 7 (array 8 9)))";
+  const expanded = expandWithMacroImports(read(invocationSource), {}, (items) => items);
+  const inMemory = compile(expanded);
+  assertEquals(new Function(`${inMemory}\nreturn result;`)(), [41, [30, 8, 9]]);
+  const plain = JSON.parse(JSON.stringify(expanded));
+  const stripBinding = (node) => {
+    if (!node || typeof node !== "object") return;
+    delete node.binding;
+    if (node.type === "list") node.values.forEach(stripBinding);
+    else if (node.type === "cons") {
+      stripBinding(node.car);
+      stripBinding(node.cdr);
+    }
+  };
+  plain.forEach(stripBinding);
+  assertEquals(new Function(`${compile(plain)}\nreturn result;`)(), [41, [30, 8, 9]]);
+});
+
+Deno.test("dotted member chains transport only their root through Source and JSON", () => {
+  const source =
+    "(bind some-name (obj :child (obj :value 41))) " +
+    "(func sample :args (:any someName) :body " +
+    "(array some-name.child.value someName:child:value)) " +
+    "(bind result (sample (obj :child (obj :value 7))))";
+  const expanded = expandWithMacroImports(read(source), {}, (forms) => forms);
+  assertEquals(new Function(`${compile(expanded)}\nreturn result;`)(), [41, 7]);
+  const plain = JSON.parse(JSON.stringify(expanded));
+  const stripBinding = (node) => {
+    if (!node || typeof node !== "object") return;
+    delete node.binding;
+    if (node.type === "list") node.values.forEach(stripBinding);
+  };
+  plain.forEach(stripBinding);
+  const javascript = compile(plain);
+  assert(javascript.includes("someName__lykn0.child.value"));
+  assertEquals(new Function(`${javascript}\nreturn result;`)(), [41, 7]);
+});
+
+Deno.test("legacy catch object shorthand keeps the expression writer grammar", () => {
+  const source =
+    "(bind someName 41) " +
+    "(func sample :args () :body " +
+    "(try (throw (obj :some-name 7)) " +
+    "(catch (object some-name) (return (array someName some-name))))) " +
+    "(bind observed (sample))";
+  const expanded = expandWithMacroImports(read(source), {}, (forms) => forms);
+  assertEquals(new Function(`${compile(expanded)}\nreturn observed;`)(), [41, 7]);
+  const plain = JSON.parse(JSON.stringify(expanded));
+  const stripBinding = (node) => {
+    if (!node || typeof node !== "object") return;
+    delete node.binding;
+    if (node.type === "list") node.values.forEach(stripBinding);
+  };
+  plain.forEach(stripBinding);
+  assertEquals(new Function(`${compile(plain)}\nreturn observed;`)(), [41, 7]);
+});
+
+Deno.test("class defaults and switch statements use exact Source paths", () => {
+  for (const source of [
+    "(bind Reflect! (obj :apply 7)) " +
+      "(class Example () (m ((default Reflect (obj :apply 7)) " +
+      "(default value (set! Reflect:apply 0))) (return value)))",
+    "(bind Reflect! (obj :apply 7)) (func attempt :args (:any Reflect) :body " +
+      "(switch 1 (1 (set! Reflect:apply 0) (break))))",
+  ]) {
+    const expanded = expandWithMacroImports(read(source), {}, (forms) => forms);
+    compile(expanded);
+  }
+
+  for (const source of [
+    "(class Example () (m ((default other (obj :apply 7)) " +
+      "(default value (set! Reflect:apply 0))) (return value)))",
+    "(bind Reflect! (obj :apply 7)) (func attempt :args (:any value) :body " +
+      "(switch 1 (1 (set! Reflect:apply 0) (break))))",
+  ]) {
+    let message = "";
+    try {
+      expandWithMacroImports(read(source), {}, (forms) => forms);
+    } catch (error) {
+      message = error.message;
+    }
+    assert(
+      message.includes("host-contract v2: write to protected slot Reflect.apply"),
+      "free root did not retain its diagnostic",
+    );
+  }
+});
+
 Deno.test("transport preserves object and export data while rewriting executable bindings", () => {
   const forms = read(
     "(const someName 7) " +
@@ -825,8 +985,8 @@ Deno.test("transport preserves object and export data while rewriting executable
       "(function pack ((object (default some-name someName))) " +
       "(return (object some-name)))",
   );
-  transportSourceBindings(forms);
-  const output = compile(forms);
+  const transported = transportSourceBindings(forms);
+  const output = compile(transported);
   assert(output.includes("someName: someName__lykn0"));
   assert(output.includes("someName: someName__lykn0 = someName"));
   assert(output.includes("export {someName__lykn0 as someName, other}"));
@@ -835,15 +995,15 @@ Deno.test("transport preserves object and export data while rewriting executable
     "(const __proto__ 7) (const __proto__! 41) " +
       "(function proto () (return (object __proto__!)))",
   );
-  transportSourceBindings(proto);
-  assert(compile(proto).includes('["__proto__"]: __proto____lykn0'));
+  const transportedProto = transportSourceBindings(proto);
+  assert(compile(transportedProto).includes('["__proto__"]: __proto____lykn0'));
 });
 
 Deno.test("transport gives plain JSON bound writer-head calls an inert spelling", () => {
   const forms = read("(function array (x) (return x)) (array 7)");
   forms[1].values[0].binding = "ref";
-  transportSourceBindings(forms);
-  const plain = JSON.parse(JSON.stringify(forms));
+  const transported = transportSourceBindings(forms);
+  const plain = JSON.parse(JSON.stringify(transported));
   const stripBinding = (node) => {
     if (!node || typeof node !== "object") return;
     delete node.binding;
@@ -906,6 +1066,14 @@ Deno.test("Source host writes resolve exact roots before checking protected path
   }
   assert(externalRejected, "a differently spelled external must not capture the free root");
   expandExpr(read("(set! Reflect!:apply 1)")[0], new Set(["Reflect!"]));
+
+  const externalWithRename = expandExpr(
+    read("(do (let some-name 41) (let someName 7) (set! Reflect!:apply 1))")[0],
+    new Set(["Reflect!"]),
+  );
+  const externalJavascript = generate(compileExpr(externalWithRename));
+  assert(externalJavascript.includes("someName__lykn0"));
+  assert(externalJavascript.includes("Reflect.apply = 1"));
 });
 
 Deno.test("strict Source exact-root guard leaves the lax kernel route physical", () => {
