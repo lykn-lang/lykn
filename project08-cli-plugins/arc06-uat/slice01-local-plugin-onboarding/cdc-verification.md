@@ -7,7 +7,16 @@ Backend identities beyond dispatch configuration are not inferred.
 
 ## Current state — review pending
 
-2026-12-12: only the bounded old-host compatibility observation below has been
+Current 2026-12-12: candidate b76773e5f0f8adf1b13ca68b7107362362904d75 was
+returned clean after refinement01. Focused green doer receipts do not supply
+acceptance: mandatory full make check failed at the spaced-checkout scaffold
+macro boundary. Root authorized the bounded prerequisite, canonically issued
+as correction02 at planning75620f51 and acknowledged. CC again owns live source/
+index/build. Independent source examination below uses immutable b767 objects;
+CDC has run no live candidate builds during that lease. All nine rows stay open,
+including current Linux and independent close/retrospective.
+
+Earlier checkpoint, preserved history: only the bounded old-host compatibility observation below had been
 independently reproduced. No implementation candidate has yet been returned;
 CC still owns new task source/index/build and runs its native full gate. Active
 assignment is preserved `cc-prompt-iteration01.md` at planningbb4c6de8, initial
@@ -21,6 +30,53 @@ the wording “catalogue schema unchanged”: namespace version remains1, while
 provider grammar extends with buildPolicy. CC was asked to correct that
 distinction and retain actual old-host fail-closed coverage. Intake attestation
 does not replace source review or behavioral reproduction.
+
+## Immutable candidate examination — partial, no verdict
+
+CDC read b76773e5's main/plugins complete commit deltas, dist complete new source
+admission/build validation delta, onboarding ordered-node/editor/selection/
+permission/writer/tests implementation, and all seven initial plugins_add tests.
+The initial overlarge combined read was truncated: onboarding270–625 was
+recovered in bounded ranges, dist210–290 completed its tail, process tests were
+read separately150–276/277–369/370–427/426–599. No truncation is treated as a
+semantic read. Existing helper/transaction tests are evidence to inspect and
+repeat, not reviewer-executed success.
+
+Observed writer preserves file permissions, owns create_new temporary cleanup,
+rechecks bytes before activation, and distinguishes post-rename COMMITTED sync
+failure. The manifest representation rejects f64 and recursive duplicate keys,
+preserves explicit integer variants/ordinary marker-like keys, and describes
+whole-document formatting. Noop does not rewrite. Existing-build invocation
+statically re-admits source and checks regular confined outputs/assets and
+asset-byte agreement, while omission keeps legacy auto-build. These source
+observations still require actual own public workflow/negative controls.
+
+Open review questions (not accepted findings or requested source changes):
+
+- Explicit scoped path validation rejects literal `/` and `.`, but source
+  appears to accept root-equivalent `/tmp/..`. Root agreed an actual public
+  negative control is needed and distinguished an explicitly chosen consumer
+  project directory from filesystem root. Original prompt145–159 permits scoped
+  explicit PATH; only defaults omit ambient directory grants. Current CC was
+  asked to observe both spellings without patching policy. Do not silently
+  harden beyond that actual contract or equate `.` with filesystem root.
+- Built package root is canonicalized and checked within provider; examine
+  actual retargeted output controls against the promised expected build-root
+  boundary before claiming full confinement. No source freshness hash is
+  promised or inferred.
+- CC candidly leaves actual read/env/write/net denials and broken consumer
+  build unexecuted in its initial closing report; correction02 retains these
+  original named obligations. Runtime flag serialization assertions alone
+  cannot close those rows.
+
+Prerequisite source facts: current embedded readiness checks version sentinel
+and config/lock existence, while actual old cache lock contains only astring.
+An isolated clean-cache pass cannot prove normal retained-cache upgrade. Root
+and CC were asked to use an owned copy of actual old metadata/payload and
+preserve the shared user cache; actual failure is required before proposing a
+minimal normal upgrade. No cache redesign, remote99 integration or purge has
+been authorized. This is a source-grounded predicted interaction, not a claimed
+executed failure.
 
 ## Independently reproduced old-host baseline control
 
