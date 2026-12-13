@@ -1,8 +1,8 @@
 ---
 project: project09-htmx-port
 arc: arc01-compatibility-baseline
-status: active
-version: "1.1"
+status: closed
+version: "1.2"
 depends-on: []
 ---
 
@@ -60,3 +60,8 @@ preparation. The first source receipt and surface map are recorded in
 captured the pinned sources, distribution checksums and test-file counts.
 The full case mapping remains active. Slice02 owns the
 [real package gate](../arc-plan.md#real-libhtmx-build-and-dist-gate).
+
+## v1.2 verified inventory
+
+Independent static review accepted the exact pin and complete source inventory.
+The four HC rows are closed. [Close and handoff](closing-report.md)
