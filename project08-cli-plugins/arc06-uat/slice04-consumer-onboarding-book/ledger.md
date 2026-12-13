@@ -1,10 +1,15 @@
 # Arc06 S04 ledger
 
-Current: corrected bookc29c39c0/tree9510c596 is in sole affected review and root
-reader review; [correction01](cc-prompt-iteration02.md) used1/5. Author returned
-all leases/sessions and reports exact printed workflows/original controls and
-changed-content HTML+EPUB/ZIP/diff green. Prior7dc [HOLD](cdc-verification.md)
-remains historical; required docs red below still blocks acceptance. Uses
+Current: corrected bookc29c39c0/tree9510c596 has sole affected-content PASS and
+root actual IAB PASS; [correction01](cc-prompt-iteration02.md) used1/5. Original
+five findings are resolved with own/author evidence qualified in the sole
+[review](cdc-verification.md). Root observed readable chapter/code, working
+anchors and next/back navigation; future descriptor lookahead is nonblocking.
+Edition coordination is recorded beside historical Arc16 acceptance. Required
+docs gap [D-2612-BDOC](../../../backlog/discoveries.md#d-2612-bdoc--current-book-root-doctests-require-a-missing-project-manifest)
+still holds S04; no further chapter/native checks are requested at this checkpoint.
+Author leases/sessions returned; root preview14052 remains at stablec29/3188.
+Uses
 merged source36279014/pinnedfe89 under
 [retained assignment](cc-prompt-iteration01.md). CC leases/sessions returned.
 Native test-build15/fmt/Clippy, normal HTML+EPUB/ZIP/diff are author-tool-attested
@@ -34,12 +39,12 @@ actual final platform/fresh/human gates stay OPEN.
 
 | ID | Criterion | Verify | Significance | Origin | Status | Evidence | Notes |
 |---|---|---|---|---|---|---|---|
-| A06-S04-01 | The chapter's registry happy path works literally without hand JSON. | Independent fresh actual public v1 add/list/help/invoke, inspect generated state and output. | correctness-grade | Chapter UAT | open | | Correct fixture arguments and exact pin. |
+| A06-S04-01 | The chapter's registry happy path works literally without hand JSON. | Independent fresh actual public v1 add/list/help/invoke, inspect generated state and output. | correctness-grade | Chapter UAT | open | [Qualified affected review](cdc-verification.md#correction01--affected-content-pass-overall-s04-hold) | Own public-v1 add/invoke and alias coexistence; overall docs gate held. |
 | A06-S04-02 | The author/local consumer workflow works literally. | Independent create/test/build/dist, explicit cwd transitions, local add and child invocation. | correctness-grade | Canonical authoring example | open | | Generated ordinary provider, separate consumer. |
 | A06-S04-03 | Dependency, activation, preparation and config ownership are accurately taught. | Reconcile generated examples/table with actual help/manifest/locks and source contract. | serious | Consumer confusion finding | open | | JSON is generated/reference material. |
 | A06-S04-04 | Metadata versions, defaults and explicit policy choices match delivery. | Actual v1/v2 examples, override, preview and permission refusal/recovery; public/staged scope labels. | correctness-grade | Provider defaults | open | | No unsupported public-v2 claim. |
 | A06-S04-05 | Existing inspirations and unified language/tooling CLI explanation remain accurate and general. | Source/API/primary-credit review of actual chapter and surrounding links. | serious | Original book requirements | open | | No domain-specific host or current REPL claim. |
 | A06-S04-06 | Development/troubleshooting examples match actual lifecycle. | Repeat/conflict/unbuilt/offline and public override restoration as documented. | serious | Usable reader experience | open | | No invented commands or silent code repairs. |
-| A06-S04-07 | Normal book/documentation/native gates pass at the exact candidate. | Recorded doc denominators, native Rust tests, normal HTML/EPUB/ZIP and affected examples. | serious | Arc05 build contract | open | | No Python/builder bypass. |
-| A06-S04-08 | Actual rendered reader experience and edition coordination are checked. | In-app chapter/navigation/code/links review, EPUB assets and Project02 Arc16 reconciliation. | serious | Book usability | open | | Observe versus attest distinguished. |
-| A06-S04-09 | Independent acceptance and canonical close/retrospective are complete. | Reviewer own literal workflows plus full row walk at exact language/book commits. | serious | Framework discipline | open | | Further feedback can append new UAT slices. |
+| A06-S04-07 | Normal book/documentation/native gates pass at the exact candidate. | Recorded doc denominators, native Rust tests, normal HTML/EPUB/ZIP and affected examples. | serious | Arc05 build contract | open | [Review attribution](cdc-verification.md#retainedexecuted-evidence-and-remaining-acceptance); D-2612-BDOC | Formats green/unchanged native checks retained; documented docs gate red, no bypass. |
+| A06-S04-08 | Actual rendered reader experience and edition coordination are checked. | In-app chapter/navigation/code/links review, EPUB assets and Project02 Arc16 reconciliation. | serious | Book usability | open | Root actual c29 reader PASS2026-12-13; [Arc16 checkpoint](../../../project02-language-toolchain-alignment/arc16-book-0.6.0-edition/arc-plan.md) | Anchors/next/back/code observed; no canonical closure while docs gate held. |
+| A06-S04-09 | Independent acceptance and canonical close/retrospective are complete. | Reviewer own literal workflows plus full row walk at exact language/book commits. | serious | Framework discipline | open | [Sole affected PASS/overall HOLD](cdc-verification.md#correction01--affected-content-pass-overall-s04-hold) | Docs gap remains separate Operator decision; no S04/Arc closure. |

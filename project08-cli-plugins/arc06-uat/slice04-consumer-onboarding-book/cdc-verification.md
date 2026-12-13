@@ -142,3 +142,106 @@ children/nine arc rows, fresh actual Linux/platform requirements, rolling-UAT
 choice and human project acceptance remain separate and unclosed. The old
 initial-batch report remains historical HOLD. No merge, release, remote or
 publication action is authorized by this record.
+
+## Correction01 — affected content PASS; overall S04 HOLD
+
+2026-12-13. The preceding `7dc` review is preserved unchanged as history.
+Current corrected book is `c29c39c05633f19b710d1a1cb312f217e6299a8d`, tree
+`9510c59625530834c21d5706a606db625a4985a0`, clean
+`codex/book-plugin-onboarding`. Only the same chapter changes; actual stored
+commit body has adjacent required trailers. I read the complete correction
+delta and affected context against iteration02 and its dated root chronology
+addendum. Source/pinned CLI remain `36279014`/`fe89dc11…57ea8e`; I rehashed the
+copy. No source or book builds, source audit, docs-red rerun or configuration
+substitution was performed. The only edits during my controls were the specified
+provider source/metadata changes inside my own temporary generated fixture.
+
+The five findings are resolved for this affected review:
+
+| Historical finding | Correction disposition |
+|---|---|
+| 1 consumer project/cwd | PASS: the chapter continues from scaffolded `public-consumer`, creates one sibling provider, and returns explicitly. Duplicate build/test/dist block removed. Own ordinary add/invoke succeeds. |
+| 2 environment source edit | PASS: exact generated file, branch and prefix binding replacement are stated. Own edit reproduces old alias denial, acknowledgment refusal despite runtime flag, and granted greeting. |
+| 3 lifecycle/freshness | PASS: table, general explanation and closing security paragraph distinguish generated existing-policy from omitted-policy legacy auto-build and explicit rebuild responsibility; no source freshness guarantee remains. |
+| 4 older reference attribution | PASS: new v2-bounds attribution to08 removed; historical guide/examples explicitly qualified as earlier v1/manual background. No invented unpublished URL. |
+| 5 concise reader contract | PASS: selector/alias/default/ambiguity, repeat/core conflict, unbuilt add/invoke/build boundary, exact integer limitations, selected offline prerequisites and partial commit outcomes now taught. Matching source identity/export requirement is explicit. Author witnesses remain separately attributed below. |
+
+The early full metadata excerpt still previews the future env-bearing result,
+explicitly saying it is the result **after** registration and the later edit.
+The generated initial fixture itself has no capability request, and the actual
+instructions install its ordinary alias before making the precise author edit.
+I found no technical chronology contradiction in that explicitly labelled
+preview; root retains the actual reader judgment.
+
+### Independent affected controls
+
+Owned root `/private/tmp/arc06-s04-correction-review.Z7Vfuv`; explicit environment
+for every product command below:
+`DENO_DIR=/private/tmp/arc06-s04-correction-review.Z7Vfuv/deno` and
+`XDG_CACHE_HOME=/private/tmp/arc06-s04-correction-review.Z7Vfuv/xdg`.
+Every `lykn` below is the exact rehashed
+`/private/tmp/lykn-arc06-book.fbMEeV/lykn`; no PATH substitute. Each named raw
+file is stdout+stderr under that owned root, retained with actual native tool
+exit. There is no cold-cache claim or helper program.
+
+| cwd relative to owned root | Actual product argv (after executable) | Exit | Raw |
+|---|---|---|---|
+| `.` | `new public-consumer --path plugin-work` | 0 | `new.raw` |
+| `plugin-work/public-consumer` | `plugin create test-plugin --path ..` | 0 | `create.raw` |
+| `plugin-work/test-plugin` | `build` | 0 | `build.raw` |
+| `plugin-work/public-consumer` | `plugin add ../test-plugin` | 0 | `local-add.raw` |
+| same | `test-plugin test-command Ada` | 0, `test-plugin: Hello, Ada!` | `local-invoke.raw` |
+| `plugin-work/test-plugin` | `build` after exact chapter author source/metadata edit | 0 | `env-build.raw` |
+| `plugin-work/public-consumer` | `test-plugin test-command Ada`, additionally `GREETING_STYLE='Good morning,'` | 1, env denied | `env-old-alias.raw` |
+| same | `plugin add ../test-plugin --command test-plugin --as styled-plugin --runtime-arg=--allow-env=GREETING_STYLE --dry-run` | 2, missing acknowledgment | `env-missing-consent.raw` |
+| same | `plugin add ../test-plugin --command test-plugin --as styled-plugin --grant=env=GREETING_STYLE` | 0 | `env-add.raw` |
+| same | `styled-plugin test-command Ada`, additionally `GREETING_STYLE='Good morning,'` | 0, `test-plugin: Good morning, Ada!` | `env-invoke.raw` |
+| same | `plugin add jsr:@lykn/plugin-fixture@0.1.0 --dependency plugin-fixture --as fixture-tool` | 0 | `public-add.raw` |
+| same | `fixture-tool Ada` | 0, `Hello, Ada!` | `public-invoke.raw` |
+| same | `plugin list` | 0 | `list.raw` |
+| same | `--help` | 0 | `help.raw` |
+| same | `styled-plugin inspect "" "two words" "λ"` | 0 | `inspect.raw` |
+
+The directory was prepared by native `mkdir -p plugin-work` (0). Initial
+generated metadata was inspected with no capabilities, then only its command
+received the printed env request; its existing prefix binding received the
+exact printed replacement. Registry network access was through the ordinary
+approved native command. The own public installation occurred after the local
+controls, proving coexistence/preservation of all three aliases; it is not
+misrepresented as an independent replay of every printed fence in chapter order.
+The author's separate printed sequence supplies its own chronology evidence.
+Own list/root help show `fixture-tool`, `styled-plugin`, and `test-plugin`;
+inspect preserves `inspect`, empty string, spaced value and Unicode, with the
+five context fields and the consumer root. No second JS lifecycle host or
+public-v2 package proof is implied.
+
+### Retained/executed evidence and remaining acceptance
+
+I inspected the existing author correction receipts for local add, exact env
+build/denial/consent/recovery/repeat, generated tests (4 passed/0 failed), dist,
+direct source run, unbuilt missing-output and post-build greetings, decimal
+safe-edit refusal, offline public repeat, native-tail inspect and child help.
+Their paths are the supplied `/private/tmp/arc06-s04-printed-*.raw`,
+`/private/tmp/arc06-s04-unbuilt-decimal-refused-with-snapshot.raw`, and
+`/private/tmp/arc06-s04-public-offline-repeat.raw`. Author native exits and
+unchanged-file comparisons retain author tool attribution; reading raw output
+does not create a second execution. Existing matching override/restoration
+also remains author-attested, not an own rerun. These are proportionate evidence
+inputs for the repaired prose, not new source/platform acceptance.
+
+Correction HTML+EPUB/build-mdbook, ZIP and diff are author-attested0 at the
+changed content. Prior native test-build15/fmt/strict Clippy is retained because
+no native tool, Makefile or dependency changed. I find that retention applicable
+and did not automatically duplicate broad gates. Root's observed reader result
+and canonical edition coordination remain separate. The required documented
+book-root docs gate remains red exactly as above; no affected-doc pass is claimed.
+
+Thus this is **PASS for the five affected content findings and own bounded
+consumer controls, overall S04 HOLD**. Rows01–06 now have the qualified content/
+workflow evidence described here, without canonical closure; rows07–09 still
+require the unresolved docs gate and root/canonical completion. All nine rows
+remain open. Original37/nine arc rows, Linux and human gates remain unclosed;
+S05's three repair outcomes remain accepted and merged. No active command
+sessions, source lease or book build lease remain with me. Report freezes after
+this append for CDC's attributed checkpoint; no source/book/index edits or
+merge/publication action is taken.

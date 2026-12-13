@@ -21,3 +21,8 @@ Capability: the 0.6.0 Lykn Book edition is release-ready, and the book pass has 
 ## Closure
 
 Closed by CC on 2026-09-12 and CDC-verified on 2026-09-12. Rows: 9. Done: 9. Deferred: 0. No-op: 0. Pending: 0.
+
+Coordinated2026-12-13 checkpoint only: [Project08 Arc06 S04](../../project08-cli-plugins/arc06-uat/slice04-consumer-onboarding-book/ledger.md)
+corrected bookc29c39c0 has affected-content and actual reader PASS; its current
+bookcwd doctest gap `D-2612-BDOC` remains held for separate disposition. No S04
+closure or recomputation/reopening of these historical nine rows/428 examples.

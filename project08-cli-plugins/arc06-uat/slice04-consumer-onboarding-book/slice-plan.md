@@ -1,35 +1,15 @@
 # Arc06 S04 — consumer onboarding in the book
 
-Status: corrected chapter c29c39c0 in sole affected/reader review; required docs red still blocks acceptance; 2026-12-13. [Arc](../arc-plan.md), [ledger](ledger.md).
+Status: corrected chapter content/reader PASS; S04 HOLD solely for required docs gate; 2026-12-13. [Arc](../arc-plan.md), [ledger](ledger.md).
 
-Correction01 candidate is clean c29c39c05633f19b710d1a1cb312f217e6299a8d,
-tree9510c59625530834c21d5706a606db625a4985a0, chapter-only commit. Author reports
-the exact printed same-workspace build4tests/dist/local-add/env transition,
-repeat/conflict/unbuilt/offline and unchanged-file decimal-refusal controls;
-existing raw paths begin `/private/tmp/arc06-s04-printed-`. Changed-content normal
-HTML+EPUB/ZIP/diff passed; unchanged native test-build15 is retained, not rerun.
-All CC leases/sessions returned; root reader and sole affected review proceed,
-without source work or another docs-red attempt. Earlier checkpoints below stay
-historical; S041/5, all nine outcomes open.
-
-Sole [exact-candidate review](cdc-verification.md) found a printed empty consumer
-instead of a project, an ineffective env edit, contradictory auto-build/freshness
-prose, historical08 links misattributed as current, and missed original selector/
-troubleshooting boundaries. One [bounded correction](cc-prompt-iteration02.md) is
-prepared with root IAB chronology precision. Root's7dc IAB found no layout
-blocker and returned output/build after stopping its serve session. Accepted
-short correction readback accepted: complete80-line correction/144-line sole
-review and current plan/ledger, retained intake; first executed correction1/5.
-CC alone owns book/index/build to repair exact printed flow; source work, docs-red
-rerun/workaround and new scope remain excluded.
-
-Current book candidate is clean `7dc9066da4d4f19af0d4219d166b84511eb5316b`,
-tree `0271460fdc4f585b23f4eb9e9456ddde20a4f2ea`, one chapter changed191+/48-.
-CC returned every book lease/session. Root temporarily owns normal serve/IAB
-output; sole fresh reviewer owns read-only content/ordinary consumer checks.
-Author tool receipts attest native test-build15/fmt/Clippy, normal HTML+EPUB and
-ZIP/diff checks passed on identical precommit draft content; no saved raw native
-logs or execution-at-new-HEAD claim. The known docs red below blocks acceptance.
+Clean bookc29c39c05633f19b710d1a1cb312f217e6299a8d/tree9510c59625530834c21d5706a606db625a4985a0
+has sole [affected-content PASS](cdc-verification.md#correction01--affected-content-pass-overall-s04-hold):
+the five original findings are resolved. Root actual IAB passed code/content,
+anchors and next/back navigation; future descriptor lookahead is nonblocking.
+Changed-content HTML+EPUB/ZIP/diff are author-attested green; unchanged native
+test-build15/fmt/Clippy retention was independently accepted. Arc16 coordination
+is recorded without reopening its history. S041/5, nine outcomes still open;
+no further chapter/native checks requested. Root preview14052 remains at3188.
 
 Current gate limit: pinnedfe89 `lykn test --docs src --fence lisp` in the
 authoritative nonproject book extracted178 files/429 blocks/19 skipped, then
@@ -39,6 +19,14 @@ override. Root explicitly directs ordinary chapter/normal-project workflows and
 native formats to proceed, retaining this red gate: no fake manifest, old binary,
 source change or further diagnosis. At concrete handoff root owns the separate
 minimal source-triage decision if still needed; S04 cannot close while unmet.
+Registered as [D-2612-BDOC](../../../backlog/discoveries.md#d-2612-bdoc--current-book-root-doctests-require-a-missing-project-manifest),
+held for separate Operator disposition, not an authorized source investigation.
+
+## Historical assignment checkpoints
+
+The preserved [initial prompt](cc-prompt.md), [resumption](cc-prompt-iteration01.md),
+[correction01](cc-prompt-iteration02.md) and [sole review](cdc-verification.md)
+retain the exact earlier7dc HOLD, readback, own/author receipts and repair history.
 
 Operator's current endpoint is fixes + merge, then return here. Resume the same
 book intake with the accepted merged-source pin; do not restart predecessors or

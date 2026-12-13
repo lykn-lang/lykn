@@ -929,6 +929,25 @@ was removed by the guide refresh.
 Book *findings* live here — they are facts about the language and its docs.
 Chapter rewrites live in the book repo.
 
+### `D-2612-BDOC` — current book-root doctests require a missing project manifest
+
+- **What/where:** From the intentionally nonproject book root, the documented
+  `lykn test --docs src --fence lisp` gate extracts178 files/429 blocks/19 skipped,
+  then exits1 while Deno tries to read missing `book/project.json`. Cause beyond
+  that observed symptom is unestablished; this is not an inherited/regression claim.
+- **How found:** `dogfooding`, Project08 Arc06 S04 author baseline2026-12-13.
+- **Guess:** High for current book acceptance; **Kind:** `gap`.
+- **Status:** `held-for-design`. Root owns a separate minimal triage/repair
+  decision; no investigation, source fix or new slice is authorized here.
+- **Evidence/re-entry:** Book inputee850eab, source36279014/copied binaryfe89dc11…57ea8e;
+  existing raw `/private/tmp/arc06-s04-lisp-fence-baseline.raw`.
+  [S04 ledger](../project08-cli-plugins/arc06-uat/slice04-consumer-onboarding-book/ledger.md)
+  holds07/09 while the corrected chapterc29c39c0 passes affected content/reader
+  review. Re-enter through separately scoped Operator disposition, then prove
+  the documented gate from the actual book cwd. No fake manifest, old binary,
+  source-cwd substitution or accepted-as-repaired disposition. Historical
+  `D-2607-R4NW`/Arc16 acceptance remains unchanged.
+
 ### `D-2607-R4NW` — `lykn test --docs` could not see any of the book — **CLOSED (route implemented)**
 `extract_blocks` formerly matched only ` ```lykn ` and
 ` ```lykn,<annotation> `. The book authors in ` ```lisp `. Census: **444

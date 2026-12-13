@@ -1,7 +1,7 @@
 ---
 project: project08-cli-plugins
 status: active
-version: "1.37"
+version: "1.38"
 planned-release: null
 implementation-source: release/0.6.x
 depends-on: []
@@ -24,9 +24,11 @@ the extension contract should serve unrelated domains too.
 ## Authorization and current status
 
 **Current:** [S05's three fixes are reviewed and merged](arc06-uat/slice05-registry-capability-validation/closing-report.md)
-ff-only into the feature parent at36279014/tree5b1755c1. S04 now resumes its
-retained chapter workflow using copied merged-code pinfe89dc11; no source audit,
-release integration or remote action. C02 history is preserved, affected S03
+ff-only into the feature parent at36279014/tree5b1755c1. S04's corrected bookc29c39c0
+has sole affected-content and root actual reader PASS; acceptance remains held
+solely by missing-project bookcwd doctests (`D-2612-BDOC`, cause unestablished),
+awaiting a separate decision. No source triage, release integration or remote action.
+C02 history is preserved, affected S03
 local status restored through S05. Child3done/37open/40total; original nine arc/
 Linux/human gates and project7done/14open remain. Earlier checkpoints are historical.
 

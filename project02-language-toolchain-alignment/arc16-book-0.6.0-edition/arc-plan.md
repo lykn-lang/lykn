@@ -32,6 +32,18 @@ task-branch result, not a rewrite of Arc16's historical nine/nine/428 acceptance
 or release state. Book main staysf55da, no publication/integration; Duncan's
 separately scoped future plugin-design review remains open.
 
+**Arc06 coordination checkpoint2026-12-13:** Project08
+[S04](../../project08-cli-plugins/arc06-uat/slice04-consumer-onboarding-book/ledger.md)
+now has corrected bookc29c39c0/tree9510c596 on its dedicated task branch, using
+merged feature source36279014/copied CLIfe89dc11. Sole affected review reproduced
+ordinary local/public installation and env consent workflows; root actual IAB
+passed readable content/code, anchors and next/back navigation. Normal HTML+EPUB/
+ZIP are author-attested, unchanged native test-build15 retained by review.
+S04 remains HOLD: documented bookcwd doctests fail1 reading missing project.json,
+cause unestablished, registered as `D-2612-BDOC`; separate source decision pending.
+No S04/Arc06 acceptance, release/publication or book-main integration. Historical
+Arc16 closed9/9/428 and Arc05 outcome above remain unchanged.
+
 Arc16 produces the Lykn Book's 0.6.0 edition and uses that work as the final
 full-surface review of the language, CLI, package model, guides, and teaching
 story before arc09 cuts the release.
