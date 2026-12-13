@@ -204,7 +204,7 @@ fn public_create_build_test_dist_add_and_nested_consumer_invocation() {
         "{alias_preview}"
     );
     assert!(
-        alias_preview.contains("\"summary\": \"Run greeter-alias plugin\""),
+        alias_preview.contains("\"summary\": \"Greet a person\""),
         "{alias_preview}"
     );
     assert_eq!(fs::read(consumer.join("project.json")).unwrap(), original);
@@ -222,11 +222,11 @@ fn public_create_build_test_dist_add_and_nested_consumer_invocation() {
     let alias_manifest: Value = serde_json::from_slice(&alias_manifest_bytes).unwrap();
     let alias_registration = &alias_manifest["lykn"]["plugins"]["commands"][0];
     assert_eq!(alias_registration["name"], "greeter-alias");
-    assert_eq!(alias_registration["summary"], "Run greeter-alias plugin");
+    assert_eq!(alias_registration["summary"], "Greet a person");
     for args in [&["plugin", "list"][..], &["--help"][..]] {
         let output = success(&fixture.run(&alias_nested, args));
         assert!(output.contains("greeter-alias"), "{output}");
-        assert!(output.contains("Run greeter-alias plugin"), "{output}");
+        assert!(output.contains("Greet a person"), "{output}");
     }
     let repeated_alias_add = success(&fixture.run(
         &alias_nested,
@@ -264,7 +264,7 @@ fn public_create_build_test_dist_add_and_nested_consumer_invocation() {
     let manifest: Value = serde_json::from_slice(&manifest_bytes).unwrap();
     let registration = &manifest["lykn"]["plugins"]["commands"][0];
     assert_eq!(registration["name"], "greeter");
-    assert_eq!(registration["summary"], "Run greeter plugin");
+    assert_eq!(registration["summary"], "Greet a person");
     assert_eq!(registration["provider"]["kind"], "lykn-project");
     assert_eq!(registration["provider"]["buildPolicy"], "existing");
     assert_eq!(registration["provider"]["package"], "@your-scope/greeter");
@@ -312,6 +312,227 @@ fn public_create_build_test_dist_add_and_nested_consumer_invocation() {
         fs::read(consumer.join("project.json")).unwrap(),
         before_repeat
     );
+}
+
+#[test]
+fn custom_generated_name_selects_declared_command_without_an_override() {
+    let fixture = Fixture::new();
+    let provider = fixture.provider("personal-greeter", "custom provider");
+    fixture.build_provider(&provider, false);
+    let generated: Value = serde_json::from_slice(
+        &fs::read(provider.join("packages/personal-greeter/deno.json")).unwrap(),
+    )
+    .unwrap();
+    assert_eq!(generated["lykn"]["plugin"]["version"], 2);
+    assert_eq!(
+        generated["lykn"]["plugin"]["commands"][0]["name"],
+        "personal-greeter"
+    );
+    assert_eq!(
+        generated["lykn"]["plugin"]["commands"][0]["summary"],
+        "Greet a person"
+    );
+
+    let consumer = fixture.consumer("consumer", "custom consumer");
+    let source = provider.to_str().unwrap();
+    let added = success(&fixture.run(&consumer, &["plugin", "add", source]));
+    assert!(
+        added.contains("selected provider declaration: \"personal-greeter\""),
+        "{added}"
+    );
+    assert!(added.contains("summary: \"Greet a person\""), "{added}");
+    let manifest: Value =
+        serde_json::from_slice(&fs::read(consumer.join("project.json")).unwrap()).unwrap();
+    let registration = &manifest["lykn"]["plugins"]["commands"][0];
+    assert_eq!(registration["name"], "personal-greeter");
+    assert_eq!(registration["summary"], "Greet a person");
+    let output = success(&fixture.run(&consumer, &["personal-greeter", "test-command", "Ada"]));
+    assert!(output.contains("personal-greeter: Hello, Ada!"), "{output}");
+    let help = success(&fixture.run(&consumer, &["personal-greeter", "help"]));
+    assert!(
+        help.contains("Usage: lykn run packages/personal-greeter/cli.lykn"),
+        "{help}"
+    );
+    let unknown = fixture.run(&consumer, &["personal-greeter", "unknown-action"]);
+    assert_failure(&unknown, 2, "error: unknown command unknown-action");
+}
+
+#[test]
+fn declared_capability_requires_exact_grant_before_any_registration() {
+    use std::net::TcpListener;
+
+    let fixture = Fixture::new();
+    let provider = fixture.provider("secret-reader", "capability provider");
+    let package = provider.join("packages/secret-reader");
+    let metadata_path = package.join("deno.json");
+    let listener = TcpListener::bind(("127.0.0.1", 0)).unwrap();
+    let port = listener.local_addr().unwrap().port();
+    drop(listener);
+    let mut metadata: Value = serde_json::from_slice(&fs::read(&metadata_path).unwrap()).unwrap();
+    metadata["lykn"]["plugin"]["commands"][0]["capabilities"] = json!([
+        {"kind":"read", "base":"consumer", "path":"./config/secret.txt"},
+        {"kind":"write", "base":"consumer", "path":"output/result.txt"},
+        {"kind":"env", "name":"ARC06_SECRET"},
+        {"kind":"net", "host":format!("127.0.0.1:{port}")}
+    ]);
+    metadata["lykn"]["plugin"]["commands"]
+        .as_array_mut()
+        .unwrap()
+        .push(json!({"name":"ungranted","entrypoint":"./cli"}));
+    fs::write(
+        &metadata_path,
+        serde_json::to_vec_pretty(&metadata).unwrap(),
+    )
+    .unwrap();
+    let cli_path = package.join("cli.lykn");
+    let cli = format!(
+        r#"(bind action (get Deno:args 0))
+(if (= action "read")
+  (console:log (Deno:readTextFileSync "config/secret.txt"))
+  (if (= action "write")
+    (Deno:writeTextFileSync "output/result.txt" "declared-write")
+    (if (= action "env")
+      (console:log (Deno:env:get "ARC06_SECRET"))
+      (if (= action "net")
+        (block
+          (bind listener (Deno:listen (obj :hostname "127.0.0.1" :port {port})))
+          (listener:close))
+        (Deno:exit 2)))))
+"#
+    );
+    fs::write(&cli_path, cli).unwrap();
+    fixture.build_provider(&provider, false);
+
+    let consumer = fixture.consumer("consumer", "capability consumer");
+    fs::create_dir(consumer.join("config")).unwrap();
+    fs::write(consumer.join("config/secret.txt"), "declared-read").unwrap();
+    fs::create_dir(consumer.join("output")).unwrap();
+    let project_path = consumer.join("project.json");
+    let original = fs::read(&project_path).unwrap();
+    let cache_before = fixture.cache_inventory();
+    for extra in [
+        vec![
+            "--command=secret-reader",
+            "--entrypoint=./cli",
+            "--as=secret-alias",
+        ],
+        vec![
+            "--command=secret-reader",
+            "--entrypoint=./cli",
+            "--as=secret-alias",
+            "--dry-run",
+        ],
+        vec![
+            "--command=secret-reader",
+            "--entrypoint=./cli",
+            "--as=secret-alias",
+            "--runtime-arg=--allow-env=ARC06_SECRET",
+            "--dry-run",
+        ],
+    ] {
+        let mut args = vec!["plugin", "add", provider.to_str().unwrap()];
+        args.extend(extra);
+        let refused = fixture.run(&consumer, &args);
+        assert_failure(&refused, 2, "missing explicit declaration consent");
+        let receipt = stdout(&refused);
+        assert!(receipt.contains("requested extra capabilities"));
+        assert!(receipt.contains("read=\"config/secret.txt\""), "{receipt}");
+        assert!(receipt.contains("write=\"output/result.txt\""), "{receipt}");
+        assert!(receipt.contains("env=\"ARC06_SECRET\""), "{receipt}");
+        assert!(
+            receipt.contains(&format!("net=\"127.0.0.1:{port}\"")),
+            "{receipt}"
+        );
+        assert_eq!(fs::read(&project_path).unwrap(), original);
+        assert_eq!(fixture.cache_inventory(), cache_before);
+        assert!(!consumer.join("target").exists());
+        assert!(!consumer.join("output/result.txt").exists());
+    }
+    let marker = fixture.root.join("permission text must not execute");
+    let malicious = format!("--grant=read=$(touch {})", marker.display());
+    let rejected = fixture.run(
+        &consumer,
+        &[
+            "plugin",
+            "add",
+            provider.to_str().unwrap(),
+            "--command=secret-reader",
+            &malicious,
+        ],
+    );
+    assert_failure(&rejected, 2, "is not requested");
+    assert!(!marker.exists(), "permission text was executed");
+    assert_eq!(fs::read(&project_path).unwrap(), original);
+    assert_eq!(fixture.cache_inventory(), cache_before);
+    let granted = success(&fixture.run(
+        &consumer,
+        &[
+            "plugin",
+            "add",
+            provider.to_str().unwrap(),
+            "--command=secret-reader",
+            "--grant=read=./config/secret.txt",
+            "--grant=write=output/result.txt",
+            "--grant=env=ARC06_SECRET",
+            &format!("--grant=net=127.0.0.1:{port}"),
+        ],
+    ));
+    assert!(
+        granted.contains("explicitly acknowledged capabilities"),
+        "{granted}"
+    );
+    let manifest: Value = serde_json::from_slice(&fs::read(&project_path).unwrap()).unwrap();
+    let runtime_args = manifest["lykn"]["plugins"]["commands"][0]["provider"]["runtimeArgs"]
+        .as_array()
+        .unwrap();
+    for expected in [
+        "--allow-read=config/secret.txt",
+        "--allow-write=output/result.txt",
+        "--allow-env=ARC06_SECRET",
+        &format!("--allow-net=127.0.0.1:{port}"),
+    ] {
+        assert!(
+            runtime_args.iter().any(|argument| argument == expected),
+            "{runtime_args:?}"
+        );
+    }
+    let env = success(&fixture.run_with_env(
+        &consumer,
+        &["secret-reader", "env"],
+        "ARC06_SECRET",
+        "declared-value",
+    ));
+    assert_eq!(env.trim(), "declared-value");
+    let read = success(&fixture.run(&consumer, &["secret-reader", "read"]));
+    assert_eq!(read.trim(), "declared-read");
+    success(&fixture.run(&consumer, &["secret-reader", "write"]));
+    assert_eq!(
+        fs::read(consumer.join("output/result.txt")).unwrap(),
+        b"declared-write"
+    );
+    success(&fixture.run(&consumer, &["secret-reader", "net"]));
+
+    let ungranted = fixture.consumer("ungranted", "no declaration grants");
+    success(&fixture.run(
+        &ungranted,
+        &[
+            "plugin",
+            "add",
+            provider.to_str().unwrap(),
+            "--command=ungranted",
+        ],
+    ));
+    for (action, diagnostic) in [
+        ("read", "Requires read access"),
+        ("write", "Requires write access"),
+        ("env", "Requires env access"),
+        ("net", "Requires net access"),
+    ] {
+        let denied = fixture.run(&ungranted, &["ungranted", action]);
+        assert_failure(&denied, 1, diagnostic);
+        assert!(stdout(&denied).is_empty(), "{action} emitted output");
+    }
+    assert!(!ungranted.join("output/result.txt").exists());
 }
 
 #[test]
@@ -687,7 +908,7 @@ fn admitted_provider_runtime_denies_ungranted_resources_and_accepts_scoped_grant
 }
 
 #[test]
-fn package_and_entrypoint_ambiguity_requires_exact_selectors() {
+fn package_ambiguity_requires_exact_selectors_and_profiles_leave_bare_exports_available() {
     let fixture = Fixture::new();
     let provider = fixture.provider("first-tool", "multi provider");
     let package_dir = provider.join("packages/first-tool");
@@ -742,20 +963,24 @@ fn package_and_entrypoint_ambiguity_requires_exact_selectors() {
         stderr(&ambiguous_packages)
     );
     assert_eq!(fs::read(consumer.join("project.json")).unwrap(), original);
-    let ambiguous_exports = fixture.run(
-        &consumer,
-        &["plugin", "add", source, "--package=@your-scope/first-tool"],
-    );
-    assert_failure(&ambiguous_exports, 2, "multiple plugin entrypoints");
-    assert!(
-        stderr(&ambiguous_exports).contains("./cli, ./extra"),
-        "{}",
-        stderr(&ambiguous_exports)
-    );
-    assert_eq!(fs::read(consumer.join("project.json")).unwrap(), original);
-
     success(&fixture.run(
         &consumer,
+        &["plugin", "add", source, "--package=@your-scope/first-tool"],
+    ));
+    let defaulted: Value =
+        serde_json::from_slice(&fs::read(consumer.join("project.json")).unwrap()).unwrap();
+    assert_eq!(
+        defaulted["lykn"]["plugins"]["commands"][0]["provider"]["entrypoint"],
+        "./cli"
+    );
+    assert_eq!(
+        defaulted["lykn"]["plugins"]["commands"][0]["summary"],
+        "Greet a person"
+    );
+
+    let extra_consumer = fixture.consumer("extra", "extra consumer");
+    success(&fixture.run(
+        &extra_consumer,
         &[
             "plugin",
             "add",
@@ -766,7 +991,7 @@ fn package_and_entrypoint_ambiguity_requires_exact_selectors() {
         ],
     ));
     let installed: Value =
-        serde_json::from_slice(&fs::read(consumer.join("project.json")).unwrap()).unwrap();
+        serde_json::from_slice(&fs::read(extra_consumer.join("project.json")).unwrap()).unwrap();
     assert_eq!(
         installed["lykn"]["plugins"]["commands"][0]["name"],
         "extra-tool"

@@ -5,7 +5,7 @@
 //! `package.json` files ready for publishing to JSR and npm.
 
 use indexmap::IndexMap;
-use std::collections::{BTreeMap, HashSet};
+use std::collections::{BTreeMap, BTreeSet, HashSet};
 use std::fs;
 use std::path::{Path, PathBuf};
 
@@ -118,8 +118,10 @@ pub struct PluginSourceCandidate {
     pub package: String,
     /// Workspace build directory name.
     pub short_name: String,
-    /// Public export keys admitted by the package's v1 plugin declaration.
+    /// Public export keys admitted by the package's plugin declaration.
     pub entrypoints: Vec<String>,
+    /// Strictly admitted source metadata used for installation selection.
+    pub plugin: PluginMetadata,
 }
 
 /// Static source admission selected for a local plugin installation.
@@ -401,13 +403,13 @@ fn validate_plugin(
             "plugins are supported only for runtime or tooling packages",
         ));
     }
-    if plugin.version != 1 {
-        return Err(plugin_error(
-            pkg,
-            &config_path,
-            format!("unsupported plugin descriptor version {}", plugin.version),
-        ));
-    }
+    let advertised_entrypoints = plugin.entrypoints.iter().cloned().collect::<BTreeSet<_>>();
+    config::validate_plugin_declarations(
+        plugin.version,
+        plugin.commands.as_deref(),
+        &advertised_entrypoints,
+    )
+    .map_err(|message| plugin_error(pkg, &config_path, message))?;
     if !valid_scoped_package_name(&pkg.name) {
         return Err(plugin_error(
             pkg,
@@ -678,6 +680,7 @@ pub fn plugin_source_candidates(
             package: package.config.name,
             short_name: package.short_name,
             entrypoints: plugin.entrypoints.clone(),
+            plugin: plugin.clone(),
         });
     }
     Ok(candidates)
@@ -1067,13 +1070,19 @@ fn write_plugin_descriptor(
             })
         })
         .collect();
-    let descriptor = serde_json::json!({
+    let mut descriptor = serde_json::json!({
         "version": plugin.version,
         "package": pkg.name,
         "packageVersion": pkg.version,
         "entrypoints": entrypoints,
         "assets": plugin.assets,
     });
+    if let Some(commands) = &plugin.commands {
+        descriptor
+            .as_object_mut()
+            .expect("descriptor is an object")
+            .insert("commands".to_owned(), serde_json::to_value(commands)?);
+    }
     let content = serde_json::to_string_pretty(&descriptor)?;
     write_text(&dist_dir.join("lykn-plugin.json"), &format!("{content}\n"))
 }

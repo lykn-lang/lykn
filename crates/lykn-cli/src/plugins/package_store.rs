@@ -56,12 +56,22 @@ pub(super) struct RegistryMetadata {
 #[derive(Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub(super) struct Descriptor {
-    pub(super) version: u64,
+    pub(super) version: u8,
     pub(super) package: String,
     #[serde(rename = "packageVersion")]
     pub(super) package_version: String,
     pub(super) entrypoints: BTreeMap<String, String>,
     pub(super) assets: Vec<String>,
+    #[serde(default, deserialize_with = "deserialize_present_non_null")]
+    pub(super) commands: Option<Vec<crate::config::PluginCommandMetadata>>,
+}
+
+fn deserialize_present_non_null<'de, D, T>(deserializer: D) -> Result<Option<T>, D::Error>
+where
+    D: serde::Deserializer<'de>,
+    T: Deserialize<'de>,
+{
+    T::deserialize(deserializer).map(Some)
 }
 
 pub(super) fn load_lock(root: &Path) -> Result<(ToolLock, Option<Vec<u8>>), String> {
@@ -259,7 +269,7 @@ pub(super) fn validate_descriptor_members(
     exports: &BTreeMap<String, String>,
     files: Option<&BTreeMap<String, MetadataFile>>,
 ) -> Result<Vec<PathBuf>, String> {
-    if descriptor.version != 1
+    if !matches!(descriptor.version, 1 | 2)
         || descriptor.package != package
         || descriptor.package_version != version
     {
@@ -268,6 +278,17 @@ pub(super) fn validate_descriptor_members(
             DESCRIPTOR_FILE
         ));
     }
+    let advertised = descriptor
+        .entrypoints
+        .keys()
+        .cloned()
+        .collect::<BTreeSet<_>>();
+    crate::config::validate_plugin_declarations(
+        descriptor.version,
+        descriptor.commands.as_deref(),
+        &advertised,
+    )
+    .map_err(|error| format!("{DESCRIPTOR_FILE}: {error}"))?;
     if descriptor.entrypoints.is_empty()
         || descriptor
             .entrypoints
