@@ -130,3 +130,11 @@ GitHub #11 require separate authority.
 - 2026-12-13 v1.3: Issued iteration 01 for declared nested-member ownership and the collision exposed in the live plugin fixture.
 - 2026-12-13 v1.4: Issued iteration 02 for the warm macro-staging duplicate found during independent review.
 - 2026-12-13 v1.5: Closed the locally verified candidate after independent review, a clean full gate and a fresh Deno consumer replay.
+
+## Release integration, 2026-12-13
+
+The Operator approved merging and pushing #11 to GitHub `release/0.6.x`
+and closing the issue. The branch contains
+[`f0504067`](https://github.com/lykn-lang/lykn/commit/f0504067475ba9772b7a861082e1bab8774624e3)
+with a fresh passing exact-merge gate. See the
+[release verification](artifacts/reproduction-and-verification.md#release-integration-2026-12-13).

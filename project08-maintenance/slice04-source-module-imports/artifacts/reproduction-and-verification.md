@@ -174,3 +174,17 @@ It ends with `482 passed | 0 failed` and
 from the exact checkout with the pinned Deno on PATH. `DENO_DIR`
 was `/private/tmp/lykn-11-deno` and `CARGO_TARGET_DIR` was
 `/private/tmp/lykn11-gate/target`.
+
+## Release integration, 2026-12-13
+
+GitHub `release/0.6.x` advanced from `641618012a3fe7b9f3d097431be9963ff621d2e6`
+to [merge `f0504067`](https://github.com/lykn-lang/lykn/commit/f0504067475ba9772b7a861082e1bab8774624e3).
+The merge includes candidate `4e9cefec985ce54ab1a50a21c48d7bba9641bfba`
+and retains the verified tree `692c4e6ae2dfe4cd9263a2cac1a8e4fb72c5af14`.
+
+The full `make check` ran on that exact clean merge in the space-free
+verification checkout with Rust 1.97.0 and Deno 2.9.6. It passed the build,
+lint, full Rust and Deno suites, and all 482 documentation examples.
+The merged run's transcript SHA-256 is
+`026aca6ef2eae221ffe8430ca5159b7a7f1e5cfa40bf1b2de6fb9621fab30295`.
+GitHub's branch ref read back the same merge commit after the push.
