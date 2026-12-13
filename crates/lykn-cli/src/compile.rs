@@ -65,6 +65,7 @@ fn validate_compile_forms(forms: &[lykn_lang::ast::sexpr::SExpr]) -> Result<(), 
 ///
 /// Returns the compiled output as a string: either kernel JSON (when
 /// `kernel_json_only` is `true`) or JavaScript (by bridging through Deno).
+#[cfg(test)]
 pub fn compile_file(
     path: &Path,
     strip_assertions: bool,
@@ -76,6 +77,28 @@ pub fn compile_file(
     })?;
 
     compile_source(&source, Some(path), strip_assertions, kernel_json_only)
+}
+
+/// Compile a file with a callback for literal module operands encountered by
+/// code generation. This is used by standalone `run` to diagnose source imports
+/// that require a workspace package graph while preserving normal compilation.
+pub fn compile_file_with_module_specifier_resolver(
+    path: &Path,
+    strip_assertions: bool,
+    kernel_json_only: bool,
+    resolver: lykn_lang::codegen::format::ModuleSpecifierResolver,
+) -> Result<String, CompileError> {
+    let source = std::fs::read_to_string(path).map_err(|e| CompileError::Io {
+        path: path.to_path_buf(),
+        source: e,
+    })?;
+    compile_source_with_module_specifier_resolver(
+        &source,
+        Some(path),
+        strip_assertions,
+        kernel_json_only,
+        resolver,
+    )
 }
 
 /// Validate lykn source through read → expand → classify under the DD-58 mode
@@ -125,6 +148,25 @@ pub fn compile_source(
         strip_assertions,
         kernel_json_only,
         classifier_options_for(file_path),
+        None,
+    )
+}
+
+/// Compile lykn source while resolving literal module operands during emission.
+pub fn compile_source_with_module_specifier_resolver(
+    source: &str,
+    file_path: Option<&Path>,
+    strip_assertions: bool,
+    kernel_json_only: bool,
+    resolver: lykn_lang::codegen::format::ModuleSpecifierResolver,
+) -> Result<String, CompileError> {
+    compile_source_inner(
+        source,
+        file_path,
+        strip_assertions,
+        kernel_json_only,
+        classifier_options_for(file_path),
+        Some(resolver),
     )
 }
 
@@ -145,6 +187,7 @@ pub fn compile_source_lax(
         strip_assertions,
         kernel_json_only,
         classifier::ClassifierOptions::default(),
+        None,
     )
 }
 
@@ -154,6 +197,7 @@ fn compile_source_inner(
     strip_assertions: bool,
     kernel_json_only: bool,
     classify_opts: classifier::ClassifierOptions,
+    module_specifier_resolver: Option<lykn_lang::codegen::format::ModuleSpecifierResolver>,
 ) -> Result<String, CompileError> {
     // 1. Parse S-expressions
     let forms = reader::read(source)?;
@@ -206,6 +250,8 @@ fn compile_source_inner(
     // 6. Output
     if kernel_json_only {
         Ok(emitter::json::emit_module_json(&kernel)?)
+    } else if let Some(resolver) = module_specifier_resolver {
+        Ok(codegen::emit_module_js_with_resolver(&kernel, resolver)?)
     } else {
         Ok(codegen::emit_module_js(&kernel)?)
     }

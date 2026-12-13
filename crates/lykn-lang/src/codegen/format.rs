@@ -5,6 +5,14 @@
 //! newline occurs.
 
 use std::collections::HashMap;
+use std::sync::Arc;
+
+/// A callback used by package-aware callers to resolve literal module paths.
+pub type ModuleSpecifierResolver = Arc<
+    dyn Fn(&str, crate::reader::source_loc::Span) -> Result<Option<String>, crate::error::LyknError>
+        + Send
+        + Sync,
+>;
 
 /// A buffer that builds indented JavaScript source text.
 pub struct JsWriter {
@@ -14,6 +22,7 @@ pub struct JsWriter {
     invocations: HashMap<usize, bool>,
     invocation_helper_name: String,
     host_references: HashMap<usize, String>,
+    module_specifier_resolver: Option<ModuleSpecifierResolver>,
 }
 
 impl JsWriter {
@@ -26,6 +35,7 @@ impl JsWriter {
             invocations: HashMap::new(),
             invocation_helper_name: String::new(),
             host_references: HashMap::new(),
+            module_specifier_resolver: None,
         }
     }
 
@@ -66,6 +76,24 @@ impl JsWriter {
     pub(crate) fn write_invocation_helper_name(&mut self) {
         let name = self.invocation_helper_name.clone();
         self.write(&name);
+    }
+
+    pub(crate) fn with_module_specifier_resolver(
+        mut self,
+        resolver: ModuleSpecifierResolver,
+    ) -> Self {
+        self.module_specifier_resolver = Some(resolver);
+        self
+    }
+
+    pub(crate) fn resolve_module_specifier(
+        &mut self,
+        specifier: &str,
+        span: crate::reader::source_loc::Span,
+    ) -> Result<Option<String>, crate::error::LyknError> {
+        self.module_specifier_resolver
+            .as_ref()
+            .map_or(Ok(None), |resolver| resolver(specifier, span))
     }
 
     pub(crate) fn write_host_reference(

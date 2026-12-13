@@ -821,8 +821,30 @@ fn cmd_run(run: &RunArgs) {
                 out_path
             }
             None => {
+                let has_unsupported_source_import =
+                    std::sync::Arc::new(std::sync::atomic::AtomicBool::new(false));
+                let observed_source_import = std::sync::Arc::clone(&has_unsupported_source_import);
+                let resolver: lykn_lang::codegen::format::ModuleSpecifierResolver =
+                    std::sync::Arc::new(move |specifier: &str, _span| {
+                        if (specifier.starts_with("./") || specifier.starts_with("../"))
+                            && (specifier.ends_with(".lykn") || specifier.ends_with(".lyk"))
+                        {
+                            observed_source_import
+                                .store(true, std::sync::atomic::Ordering::Relaxed);
+                        }
+                        Ok(None)
+                    });
+                let compiled = compile::compile_file_with_module_specifier_resolver(
+                    file, false, false, resolver,
+                );
+                if has_unsupported_source_import.load(std::sync::atomic::Ordering::Relaxed) {
+                    eprintln!(
+                        "error: standalone `lykn run` cannot resolve relative `.lykn` or `.lyk` module imports; run this entrypoint from a workspace member or change the import to a runtime-resolvable `.js` module"
+                    );
+                    process::exit(1);
+                }
                 let out_path = fallback_run_output(file);
-                match compile::compile_file(file, false, false) {
+                match compiled {
                     Ok(js) => {
                         if let Some(parent) = out_path.parent()
                             && let Err(e) = std::fs::create_dir_all(parent)

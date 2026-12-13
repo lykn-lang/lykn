@@ -56,6 +56,10 @@ pub enum DistError {
     /// Workspace identities or generated package output directories collide.
     #[error("ambiguous workspace package identity at {}: {message}", path.display())]
     WorkspaceIdentity { path: PathBuf, message: String },
+
+    /// A source module edge cannot be represented safely in the staged ESM graph.
+    #[error("invalid source module import in {}: {message}", importer.display())]
+    SourceModuleImport { importer: PathBuf, message: String },
 }
 
 // ---------------------------------------------------------------------------
@@ -998,6 +1002,147 @@ fn stage_tooling(
 // Helpers
 // ---------------------------------------------------------------------------
 
+/// Validate the package's emitted JavaScript namespace before writing output.
+/// Lykn source modules share the `.js` namespace with handwritten JavaScript,
+/// so their output paths must be unique before an incremental build can reuse
+/// or replace any artifacts.
+fn source_module_inventory(pkg_path: &Path) -> Result<HashSet<PathBuf>, DistError> {
+    let package_root = pkg_path.canonicalize().map_err(|source| DistError::Io {
+        path: pkg_path.to_path_buf(),
+        source,
+    })?;
+    let mut outputs = BTreeMap::<PathBuf, PathBuf>::new();
+    let mut sources = HashSet::new();
+
+    for path in package_files(pkg_path, |path| {
+        path.extension()
+            .is_some_and(|extension| matches!(extension.to_str(), Some("lykn" | "lyk" | "js")))
+    })? {
+        let relative = path.strip_prefix(pkg_path).unwrap_or(&path).to_path_buf();
+        let is_source = relative
+            .extension()
+            .is_some_and(|extension| matches!(extension.to_str(), Some("lykn" | "lyk")));
+        if is_source {
+            let canonical = path.canonicalize().map_err(|source| DistError::Io {
+                path: path.clone(),
+                source,
+            })?;
+            if !canonical.starts_with(&package_root) {
+                return Err(DistError::SourceModuleImport {
+                    importer: path,
+                    message:
+                        "Lykn source path resolves through a symlink outside its workspace member"
+                            .to_owned(),
+                });
+            }
+        }
+        let output = relative.with_extension("js");
+        if let Some(previous) = outputs.insert(output.clone(), relative.clone()) {
+            return Err(DistError::SourceModuleImport {
+                importer: path,
+                message: format!(
+                    "{} and {} both emit {}",
+                    previous.display(),
+                    relative.display(),
+                    output.display()
+                ),
+            });
+        }
+        if is_source {
+            sources.insert(relative);
+        }
+    }
+
+    Ok(sources)
+}
+
+/// Resolve literal runtime module operands against the current package and
+/// rewrite source-language suffixes to their mirrored JavaScript outputs.
+/// Compiler-only calls never pass through this package-aware transformation.
+fn resolve_source_module_specifier(
+    specifier: &str,
+    importer: &Path,
+    pkg_path: &Path,
+    sources: &HashSet<PathBuf>,
+) -> Result<Option<String>, DistError> {
+    if !(specifier.starts_with("./") || specifier.starts_with("../"))
+        || !(specifier.ends_with(".lykn") || specifier.ends_with(".lyk"))
+    {
+        return Ok(None);
+    }
+
+    let original = specifier;
+    if original.contains('\\')
+        || original.contains('?')
+        || original.contains('#')
+        || original.contains('%')
+    {
+        return Err(DistError::SourceModuleImport {
+            importer: importer.to_path_buf(),
+            message: format!("unsupported local module specifier {original:?}"),
+        });
+    }
+    let importer_relative = importer.strip_prefix(pkg_path).unwrap_or(importer);
+    let mut normalized = importer_relative
+        .parent()
+        .unwrap_or(Path::new(""))
+        .to_path_buf();
+    for component in Path::new(&original).components() {
+        match component {
+            std::path::Component::CurDir => {}
+            std::path::Component::Normal(part) => normalized.push(part),
+            std::path::Component::ParentDir => {
+                if !normalized.pop() {
+                    return Err(DistError::SourceModuleImport {
+                        importer: importer.to_path_buf(),
+                        message: format!(
+                            "local module specifier {original:?} escapes its workspace member"
+                        ),
+                    });
+                }
+            }
+            _ => {
+                return Err(DistError::SourceModuleImport {
+                    importer: importer.to_path_buf(),
+                    message: format!("unsupported local module specifier {original:?}"),
+                });
+            }
+        }
+    }
+    let target_path = pkg_path.join(&normalized);
+    let canonical_root = pkg_path.canonicalize().map_err(|source| DistError::Io {
+        path: pkg_path.to_path_buf(),
+        source,
+    })?;
+    let canonical_target =
+        target_path
+            .canonicalize()
+            .map_err(|_| DistError::SourceModuleImport {
+                importer: importer.to_path_buf(),
+                message: format!("local Lykn module {original:?} does not exist"),
+            })?;
+    if !canonical_target.starts_with(&canonical_root) {
+        return Err(DistError::SourceModuleImport {
+            importer: importer.to_path_buf(),
+            message: format!(
+                "local module specifier {original:?} resolves through a symlink outside its workspace member"
+            ),
+        });
+    }
+    if !sources.contains(&normalized) {
+        return Err(DistError::SourceModuleImport {
+            importer: importer.to_path_buf(),
+            message: format!(
+                "local Lykn module {original:?} is not part of this workspace member's source inventory"
+            ),
+        });
+    }
+    Ok(Some(format!(
+        "{}.js",
+        original.rsplit_once('.').map_or(original, |(stem, _)| stem)
+    )))
+}
+
 /// Compile any `.lykn` source files in the package directory that don't
 /// have a corresponding `.js` file in `build_dir` (or whose `.js` is older
 /// than the source). Compiled output goes to `build_dir`, not next to source.
@@ -1006,6 +1151,17 @@ fn compile_lykn_sources(
     build_dir: &Path,
     emit_dts: bool,
 ) -> Result<(), DistError> {
+    let sources = match source_module_inventory(pkg_path) {
+        Ok(sources) => sources,
+        Err(error) => {
+            // This directory contains only generated artifacts. Removing it
+            // prevents a previously successful build from surviving a newly
+            // discovered source/output collision or unsafe source edge.
+            let _ = fs::remove_dir_all(build_dir);
+            return Err(error);
+        }
+    };
+    let sources = std::sync::Arc::new(sources);
     let imports: Option<std::collections::HashMap<String, String>> =
         config::read_project_config_optional().map(|c| c.imports.into_iter().collect());
 
@@ -1025,7 +1181,7 @@ fn compile_lykn_sources(
                 .and_then(|(src, dst)| Ok(src.modified()? > dst.modified()?))
                 .unwrap_or(true);
 
-        if needs_compile {
+        {
             let source = fs::read_to_string(&path).map_err(|e| DistError::Io {
                 path: path.clone(),
                 source: e,
@@ -1076,22 +1232,55 @@ fn compile_lykn_sources(
                     path: path.clone(),
                     source,
                 })?;
-            let js = lykn_lang::codegen::emit_module_js(&kernel).map_err(|e| DistError::Io {
-                path: js_path.clone(),
-                source: std::io::Error::new(std::io::ErrorKind::InvalidData, e.to_string()),
-            })?;
-            write_text(&js_path, &js)?;
-
-            if emit_dts {
-                let file_str = path.display().to_string();
-                let (dts_content, dts_warnings) =
-                    lykn_lang::emitter::dts::emit_dts_module(&unit, &file_str);
-                for w in &dts_warnings {
-                    eprintln!("{w}");
+            let importer = path.clone();
+            let package_path = pkg_path.to_path_buf();
+            let source_inventory = std::sync::Arc::clone(&sources);
+            let resolver: lykn_lang::codegen::format::ModuleSpecifierResolver =
+                std::sync::Arc::new(move |specifier: &str, span| {
+                    match resolve_source_module_specifier(
+                        specifier,
+                        &importer,
+                        &package_path,
+                        source_inventory.as_ref(),
+                    ) {
+                        Ok(resolved) => Ok(resolved),
+                        Err(error) => Err(lykn_lang::error::LyknError::Codegen(
+                            lykn_lang::diagnostics::Diagnostic {
+                                severity: lykn_lang::diagnostics::Severity::Error,
+                                message: error.to_string(),
+                                span,
+                                suggestion: None,
+                            },
+                        )),
+                    }
+                });
+            let js = match lykn_lang::codegen::emit_module_js_with_resolver(&kernel, resolver) {
+                Ok(js) => js,
+                Err(source) => {
+                    let _ = fs::remove_dir_all(build_dir);
+                    return Err(DistError::Language {
+                        path: path.clone(),
+                        source,
+                    });
                 }
-                if !dts_content.is_empty() {
-                    let dts_path = js_path.with_extension("d.ts");
-                    write_text(&dts_path, &dts_content)?;
+            };
+            let output_changed = fs::read_to_string(&js_path)
+                .map(|existing| existing != js)
+                .unwrap_or(true);
+            if needs_compile || output_changed {
+                write_text(&js_path, &js)?;
+
+                if emit_dts {
+                    let file_str = path.display().to_string();
+                    let (dts_content, dts_warnings) =
+                        lykn_lang::emitter::dts::emit_dts_module(&unit, &file_str);
+                    for w in &dts_warnings {
+                        eprintln!("{w}");
+                    }
+                    if !dts_content.is_empty() {
+                        let dts_path = js_path.with_extension("d.ts");
+                        write_text(&dts_path, &dts_content)?;
+                    }
                 }
             }
         }

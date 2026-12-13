@@ -154,6 +154,9 @@ lykn compile packages/myapp/main.lykn --kernel-json
 
 **Note**: `lykn compile` operates on a single file and is best treated as a
 low-level command reference. For normal multi-file projects, use `lykn build`.
+It preserves module specifiers exactly as written and does not build or resolve
+relative `.lykn`/`.lyk` dependencies; use a workspace package workflow for
+those imports. The documented relative `.js` convention remains supported.
 If you need a one-off debug loop, keep generated files under `target/lykn/`:
 
 ```sh
@@ -221,7 +224,19 @@ files are built into `target/lykn/build/<pkg>/` first, then executed from
 that generated path so relative imports resolve beside the rest of the package
 build output. Source files outside a workspace package are compiled under
 `target/lykn/run/` when a project root exists, otherwise to a temporary `.js`
-file.
+file. Within one workspace member, literal relative imports and static
+re-exports ending in `.lykn` or `.lyk` are checked against that member's source
+files and rewritten to the corresponding `.js` outputs. This applies to
+side-effect imports and literal dynamic imports too. Missing, escaping, or
+ambiguous source outputs fail the build. Ordinary `.js`, `.ts`, bare, registry,
+and compile-time macro specifiers keep their existing handling.
+
+Standalone source `lykn run` still supports a single file, but reports an
+actionable error if that file contains a relative `.lykn` or `.lyk` module
+import because no package graph is available to build. Plain `lykn compile`
+keeps the written suffix unchanged. A computed dynamic import is emitted with
+its runtime semantics unchanged, so its value must name a module resolvable
+from the generated JavaScript location.
 
 ```sh
 # No permissions are added by lykn; Deno can prompt interactively
