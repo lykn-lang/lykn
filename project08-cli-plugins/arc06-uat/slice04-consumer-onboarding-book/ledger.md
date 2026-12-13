@@ -1,10 +1,10 @@
 # Arc06 S04 ledger
 
-Current: book candidate7dc9066d/tree0271460f remains historical HOLD after sole
-[review](cdc-verification.md). First executed S04
-[correction](cc-prompt-iteration02.md) is active1/5 after accepted short readback:
-same initialized consumer, exact env replacement/chronology and five prose gaps.
-Root returned reader/output; CC alone owns book/index/build, source frozen. Uses
+Current: corrected bookc29c39c0/tree9510c596 is in sole affected review and root
+reader review; [correction01](cc-prompt-iteration02.md) used1/5. Author returned
+all leases/sessions and reports exact printed workflows/original controls and
+changed-content HTML+EPUB/ZIP/diff green. Prior7dc [HOLD](cdc-verification.md)
+remains historical; required docs red below still blocks acceptance. Uses
 merged source36279014/pinnedfe89 under
 [retained assignment](cc-prompt-iteration01.md). CC leases/sessions returned.
 Native test-build15/fmt/Clippy, normal HTML+EPUB/ZIP/diff are author-tool-attested

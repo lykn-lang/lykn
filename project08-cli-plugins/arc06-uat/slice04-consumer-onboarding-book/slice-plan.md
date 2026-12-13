@@ -1,6 +1,16 @@
 # Arc06 S04 — consumer onboarding in the book
 
-Status: first chapter candidate HOLD for five original workflow/prose gaps and required docs red; 2026-12-13. [Arc](../arc-plan.md), [ledger](ledger.md).
+Status: corrected chapter c29c39c0 in sole affected/reader review; required docs red still blocks acceptance; 2026-12-13. [Arc](../arc-plan.md), [ledger](ledger.md).
+
+Correction01 candidate is clean c29c39c05633f19b710d1a1cb312f217e6299a8d,
+tree9510c59625530834c21d5706a606db625a4985a0, chapter-only commit. Author reports
+the exact printed same-workspace build4tests/dist/local-add/env transition,
+repeat/conflict/unbuilt/offline and unchanged-file decimal-refusal controls;
+existing raw paths begin `/private/tmp/arc06-s04-printed-`. Changed-content normal
+HTML+EPUB/ZIP/diff passed; unchanged native test-build15 is retained, not rerun.
+All CC leases/sessions returned; root reader and sole affected review proceed,
+without source work or another docs-red attempt. Earlier checkpoints below stay
+historical; S041/5, all nine outcomes open.
 
 Sole [exact-candidate review](cdc-verification.md) found a printed empty consumer
 instead of a project, an ineffective env edit, contradictory auto-build/freshness
