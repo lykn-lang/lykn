@@ -51,6 +51,18 @@ impl Fixture {
             .expect("run lykn process")
     }
 
+    fn run_with_env(&self, cwd: &Path, args: &[&str], name: &str, value: &str) -> Output {
+        Command::new(&self.lykn)
+            .args(args)
+            .current_dir(cwd)
+            .env("DENO_DIR", &self.cache)
+            .env(name, value)
+            .env_remove("LYKN_PLUGIN_CONTEXT")
+            .stdin(Stdio::null())
+            .output()
+            .expect("run lykn process with one fixture environment value")
+    }
+
     fn provider(&self, name: &str, parent_name: &str) -> PathBuf {
         let parent = self.root.join(parent_name);
         fs::create_dir(&parent).unwrap();
@@ -178,6 +190,21 @@ fn public_create_build_test_dist_add_and_nested_consumer_invocation() {
         "dry-run changed the Deno cache"
     );
 
+    let alias_preview = fixture.run(
+        &nested,
+        &["plugin", "add", source, "--as=greeter-alias", "--dry-run"],
+    );
+    let alias_preview = success(&alias_preview);
+    assert!(
+        alias_preview.contains("command: greeter-alias"),
+        "{alias_preview}"
+    );
+    assert!(
+        alias_preview.contains("\"name\": \"greeter-alias\""),
+        "{alias_preview}"
+    );
+    assert_eq!(fs::read(consumer.join("project.json")).unwrap(), original);
+
     let added = success(&fixture.run(&nested, &["plugin", "add", source]));
     assert!(added.contains("Build the provider"), "{added}");
     let manifest_bytes = fs::read(consumer.join("project.json")).unwrap();
@@ -270,6 +297,50 @@ fn add_does_not_run_or_build_unbuilt_provider_and_legacy_policy_stays_opt_in() {
         built.status.code(),
         Some(17),
         "top-level provider exit control did not run after author build"
+    );
+}
+
+#[test]
+fn add_and_invocation_do_not_run_a_broken_consumer_build() {
+    let fixture = Fixture::new();
+    let provider = fixture.provider("greeter", "broken-consumer provider");
+    fixture.build_provider(&provider, false);
+    let consumer = fixture.consumer("consumer", "broken-build consumer");
+    fs::create_dir_all(consumer.join("packages/broken")).unwrap();
+    fs::write(
+        consumer.join("packages/broken/deno.json"),
+        br#"{"name":"@fixture/broken","version":"0.1.0","exports":"./mod.lykn"}"#,
+    )
+    .unwrap();
+    fs::write(consumer.join("packages/broken/mod.lykn"), b"(").unwrap();
+    let project = serde_json::json!({
+        "workspace": ["./packages/broken"],
+        "imports": {},
+        "lykn": {"plugins": {"version": 1, "commands": []}}
+    });
+    fs::write(
+        consumer.join("project.json"),
+        serde_json::to_vec_pretty(&project).unwrap(),
+    )
+    .unwrap();
+
+    let consumer_build = fixture.run(&consumer, &["build"]);
+    assert!(
+        !consumer_build.status.success(),
+        "broken consumer build control unexpectedly passed"
+    );
+    assert!(
+        !consumer.join("target/lykn/build/broken/mod.js").exists(),
+        "failed control build unexpectedly emitted the broken package"
+    );
+    let added = fixture.run(&consumer, &["plugin", "add", provider.to_str().unwrap()]);
+    success(&added);
+    let invoked = fixture.run(&consumer, &["greeter", "test-command", "Ada"]);
+    let output = success(&invoked);
+    assert!(output.contains("greeter: Hello, Ada!"), "{output}");
+    assert!(
+        !consumer.join("target/lykn/build/broken/mod.js").exists(),
+        "add or invoke built the broken consumer package"
     );
 }
 
@@ -423,6 +494,145 @@ fn explicit_selectors_names_and_grants_reject_conflicts_without_editing() {
 }
 
 #[test]
+fn explicit_path_grants_are_checked_from_consumer_root() {
+    let fixture = Fixture::new();
+    let provider = fixture.provider("root-scope-tool", "root-scope provider");
+    let consumer = fixture.consumer("consumer", "root-scope consumer");
+    let manifest = consumer.join("project.json");
+    let before = fs::read(&manifest).unwrap();
+    let source = provider.to_str().unwrap();
+
+    for option in [
+        "--runtime-arg=--allow-read=/tmp/..",
+        "--runtime-arg=--allow-write=/usr/..",
+        "--runtime-arg=--allow-read=/private/tmp/../..",
+    ] {
+        let rejected = fixture.run(&consumer, &["plugin", "add", source, option, "--dry-run"]);
+        assert_failure(&rejected, 2, "resolves to the filesystem root");
+        assert_eq!(fs::read(&manifest).unwrap(), before, "accepted {option}");
+    }
+
+    let preview = fixture.run(
+        &consumer,
+        &[
+            "plugin",
+            "add",
+            source,
+            "--runtime-arg=--allow-read=.",
+            "--dry-run",
+        ],
+    );
+    let preview = success(&preview);
+    assert!(preview.contains("runtime grants: "), "{preview}");
+    assert!(
+        preview.contains(&format!(
+            "consumer-root interpretation: . => {}",
+            consumer.display()
+        )),
+        "{preview}"
+    );
+    assert_eq!(fs::read(&manifest).unwrap(), before);
+
+    success(&fixture.run(
+        &consumer,
+        &["plugin", "add", source, "--runtime-arg=--allow-read=."],
+    ));
+    let configured: Value = serde_json::from_slice(&fs::read(&manifest).unwrap()).unwrap();
+    assert!(
+        configured["lykn"]["plugins"]["commands"][0]["provider"]["runtimeArgs"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|argument| argument == "--allow-read=.")
+    );
+}
+
+#[test]
+fn admitted_provider_runtime_denies_ungranted_resources_and_accepts_scoped_grants() {
+    let fixture = Fixture::new();
+    let provider = fixture.provider("probe-tool", "permission provider");
+    let consumer_default = fixture.consumer("default-consumer", "default permission consumer");
+    let consumer_scoped = fixture.consumer("scoped-consumer", "scoped permission consumer");
+    let package = provider.join("packages/probe-tool");
+    let private_read = package.join("private.txt");
+    let scoped_write_path = consumer_scoped.join("probe-output.txt");
+    let script = format!(
+        r#"(bind action (get Deno:args 0))
+(if (= action "env")
+  (console:log (Deno:env:get "ARC06_SECRET"))
+  (if (= action "read")
+    (console:log (Deno:readTextFileSync "{}"))
+    (if (= action "write")
+      (Deno:writeTextFileSync "{}" "bounded-write")
+      (if (= action "net")
+        (block
+          (bind listener (Deno:listen (obj :hostname "127.0.0.1" :port 0)))
+          (listener:close))
+        (Deno:exit 2)))))
+"#,
+        private_read.display(),
+        scoped_write_path.display()
+    );
+    fs::write(package.join("cli.lykn"), script).unwrap();
+    fs::write(&private_read, "private-provider-value").unwrap();
+    fixture.build_provider(&provider, false);
+
+    let provider_source = provider.to_str().unwrap();
+    success(&fixture.run(&consumer_default, &["plugin", "add", provider_source]));
+
+    for (action, diagnostic) in [
+        ("env", "Requires env access"),
+        ("read", "Requires read access"),
+        ("write", "Requires write access"),
+        ("net", "Requires net access"),
+    ] {
+        let denied = fixture.run(&consumer_default, &["probe-tool", action]);
+        assert_failure(&denied, 1, diagnostic);
+        assert!(
+            stdout(&denied).is_empty(),
+            "denied {action} probe produced output: {}",
+            stdout(&denied)
+        );
+    }
+    assert!(
+        !scoped_write_path.exists(),
+        "denied write created its target"
+    );
+
+    let scoped_read = format!("--runtime-arg=--allow-read={}", private_read.display());
+    let write_grant = format!(
+        "--runtime-arg=--allow-write={}",
+        scoped_write_path.display()
+    );
+    let env_grant = "--runtime-arg=--allow-env=ARC06_SECRET";
+    success(&fixture.run(
+        &consumer_scoped,
+        &[
+            "plugin",
+            "add",
+            provider_source,
+            &scoped_read,
+            &write_grant,
+            env_grant,
+        ],
+    ));
+    let env = fixture.run_with_env(
+        &consumer_scoped,
+        &["probe-tool", "env"],
+        "ARC06_SECRET",
+        "fixture-secret",
+    );
+    success(&env);
+    assert_eq!(stdout(&env).trim(), "fixture-secret");
+    let read = fixture.run(&consumer_scoped, &["probe-tool", "read"]);
+    success(&read);
+    assert_eq!(stdout(&read).trim(), "private-provider-value");
+    let write = fixture.run(&consumer_scoped, &["probe-tool", "write"]);
+    success(&write);
+    assert_eq!(fs::read(&scoped_write_path).unwrap(), b"bounded-write");
+}
+
+#[test]
 fn package_and_entrypoint_ambiguity_requires_exact_selectors() {
     let fixture = Fixture::new();
     let provider = fixture.provider("first-tool", "multi provider");
@@ -435,7 +645,7 @@ fn package_and_entrypoint_ambiguity_requires_exact_selectors() {
     );
     let entrypoints = exports.replace(
         "\"entrypoints\": [\"./cli\"]",
-        "\"entrypoints\": [\"./cli\", \"./extra\"]",
+        "\"entrypoints\": [\"./extra\", \"./cli\"]",
     );
     fs::write(&package_path, entrypoints).unwrap();
     fs::copy(package_dir.join("cli.lykn"), package_dir.join("extra.lykn")).unwrap();
@@ -460,6 +670,7 @@ fn package_and_entrypoint_ambiguity_requires_exact_selectors() {
         .as_array_mut()
         .unwrap()
         .push(json!("./packages/second-tool"));
+    workspace["workspace"].as_array_mut().unwrap().reverse();
     fs::write(
         &root_manifest,
         serde_json::to_vec_pretty(&workspace).unwrap(),
@@ -469,19 +680,23 @@ fn package_and_entrypoint_ambiguity_requires_exact_selectors() {
     let consumer = fixture.consumer("consumer", "multi consumer");
     let source = provider.to_str().unwrap();
     let original = fs::read(consumer.join("project.json")).unwrap();
-    assert_failure(
-        &fixture.run(&consumer, &["plugin", "add", source]),
-        2,
-        "multiple eligible packages",
+    let ambiguous_packages = fixture.run(&consumer, &["plugin", "add", source]);
+    assert_failure(&ambiguous_packages, 2, "multiple eligible packages");
+    assert!(
+        stderr(&ambiguous_packages).contains("@your-scope/first-tool, @your-scope/second-tool"),
+        "{}",
+        stderr(&ambiguous_packages)
     );
     assert_eq!(fs::read(consumer.join("project.json")).unwrap(), original);
-    assert_failure(
-        &fixture.run(
-            &consumer,
-            &["plugin", "add", source, "--package=@your-scope/first-tool"],
-        ),
-        2,
-        "multiple plugin entrypoints",
+    let ambiguous_exports = fixture.run(
+        &consumer,
+        &["plugin", "add", source, "--package=@your-scope/first-tool"],
+    );
+    assert_failure(&ambiguous_exports, 2, "multiple plugin entrypoints");
+    assert!(
+        stderr(&ambiguous_exports).contains("./cli, ./extra"),
+        "{}",
+        stderr(&ambiguous_exports)
     );
     assert_eq!(fs::read(consumer.join("project.json")).unwrap(), original);
 

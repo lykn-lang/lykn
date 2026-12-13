@@ -58,9 +58,9 @@ The installer statically reads the provider's v1 package metadata and writes
 the selected command to the consumer's `project.json`. It never builds or runs
 the provider. If the provider was not built, add can still register it, but
 invocation explains that the author must run `lykn build`; there is no implicit
-build. The generated registration uses `buildPolicy: "existing"`, so a 0.6
-host rejects that entry as an unknown provider field while preserving unrelated
-valid entries. This is distinct from the manual legacy adapter below, which
+build. The generated registration uses `buildPolicy: "existing"`, so an
+older/pre-onboarding host rejects that entry as an unknown provider field while
+preserving unrelated valid entries. This is distinct from the manual legacy adapter below, which
 omits the field and keeps build-on-invocation behavior.
 
 The installer grants only the two plugin context environment names and exact

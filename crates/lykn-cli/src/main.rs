@@ -10,6 +10,7 @@ mod compile;
 mod doctest;
 mod lint;
 mod plugins;
+mod test_compiler;
 mod validation;
 
 use lykn_cli::config;
@@ -1228,10 +1229,24 @@ fn compile_lykn_test_files(files: &[PathBuf], out_dir: Option<&Path>) -> Vec<Pat
 
     // Determine the compiler import: use local packages/lang if available
     // (lykn project itself), otherwise use the published JSR package
-    let compiler_import = if Path::new("packages/lang/mod.js").exists() {
+    let local_compiler = Path::new("packages/lang/mod.js").exists();
+    let compiler_import = if local_compiler {
         "lang/mod.js"
     } else {
         "jsr:@lykn/lang"
+    };
+    let external_compiler = if local_compiler {
+        None
+    } else {
+        let config = dev_config();
+        let compiler = match test_compiler::TestCompiler::new(Path::new(&config)) {
+            Ok(compiler) => compiler,
+            Err(error) => {
+                eprintln!("cannot prepare current-host JavaScript compiler: {error}");
+                process::exit(error.exit_code());
+            }
+        };
+        Some(compiler)
     };
 
     for lykn_path in files {
@@ -1278,51 +1293,52 @@ fn compile_lykn_test_files(files: &[PathBuf], out_dir: Option<&Path>) -> Vec<Pat
             }
         }
 
-        let config = dev_config();
-        let lykn_str = lykn_path.to_string_lossy();
-        let js_str = js_path.to_string_lossy();
-        // DD-58: the JS `lykn()` is strict-default. `.lyk` kernel files carry
-        // top-level kernel forms, so the codegen call must run lax for them —
-        // thread the mode by extension so the exemption is structural, not an
-        // accident of today's `.lyk` fixtures having no kernel-only heads.
-        // (This changes what the script passes to the JS API, not the Rust
-        // compiler.)
         let is_lyk = lykn_path.extension().is_some_and(|e| e == "lyk");
-        let lykn_call = if is_lyk {
-            "lykn(source, { strict: false })"
+        if let Some(compiler) = &external_compiler {
+            let cwd = std::env::current_dir().unwrap_or_else(|_| PathBuf::from("."));
+            if let Err(error) = compiler.compile_file(lykn_path, &js_path, !is_lyk, &cwd) {
+                eprintln!("error compiling {}: {error}", lykn_path.display());
+                process::exit(error.exit_code());
+            }
         } else {
-            "lykn(source)"
-        };
-        // 01-macro-entry-diagnostics M-5: catch the JS compiler's throw so an
-        // *expected* user-facing failure (e.g. a linked macro dir that isn't
-        // there) is a clean stderr message + exit code — not Deno's
-        // `Uncaught (in promise)` top-level crash. The Rust side reports the
-        // non-zero status below as "error compiling <file>".
-        let script = format!(
-            "import {{ lykn }} from '{compiler_import}';\n\
-             const source = Deno.readTextFileSync({:?});\n\
-             let js;\n\
-             try {{ js = {lykn_call}; }} catch (e) {{\n\
-             \x20 console.error(e && e.message ? e.message : String(e));\n\
-             \x20 Deno.exit(1);\n\
-             }}\n\
-             Deno.writeTextFileSync({:?}, js);\n",
-            lykn_str, js_str,
-        );
-        let status = Command::new("deno")
-            .args(["eval", "--config", &config, &script])
-            .status()
-            .unwrap_or_else(|e| {
-                eprintln!("failed to run deno: {e}");
-                process::exit(1);
-            });
-        if status.success() {
-            eprintln!("  {} -> {}", lykn_path.display(), js_path.display());
-            compiled.push(js_path);
-        } else {
-            eprintln!("error compiling {}", lykn_path.display());
-            process::exit(status.code().unwrap_or(1));
+            // DD-58: the JS `lykn()` is strict-default. `.lyk` kernel files
+            // carry top-level kernel forms, so run lax for those files.
+            // Keep the toolchain-local JS compiler route unchanged.
+            let config = dev_config();
+            let lykn_str = lykn_path.to_string_lossy();
+            let js_str = js_path.to_string_lossy();
+            let lykn_call = if is_lyk {
+                "lykn(source, { strict: false })"
+            } else {
+                "lykn(source)"
+            };
+            // 01-macro-entry-diagnostics M-5: expected user-facing compiler
+            // errors remain a clean stderr message and non-zero exit.
+            let script = format!(
+                "import {{ lykn }} from '{compiler_import}';\n\
+                 const source = Deno.readTextFileSync({:?});\n\
+                 let js;\n\
+                 try {{ js = {lykn_call}; }} catch (e) {{\n\
+                 \x20 console.error(e && e.message ? e.message : String(e));\n\
+                 \x20 Deno.exit(1);\n\
+                 }}\n\
+                 Deno.writeTextFileSync({:?}, js);\n",
+                lykn_str, js_str,
+            );
+            let status = Command::new("deno")
+                .args(["eval", "--config", &config, &script])
+                .status()
+                .unwrap_or_else(|e| {
+                    eprintln!("failed to run deno: {e}");
+                    process::exit(1);
+                });
+            if !status.success() {
+                eprintln!("error compiling {}", lykn_path.display());
+                process::exit(status.code().unwrap_or(1));
+            }
         }
+        eprintln!("  {} -> {}", lykn_path.display(), js_path.display());
+        compiled.push(js_path);
     }
 
     compiled
@@ -2262,6 +2278,25 @@ mod tests {
         let command = core_only_command();
         assert!(!command.is_allow_external_subcommands_set());
         assert!(command.get_external_subcommand_value_parser().is_none());
+    }
+
+    #[test]
+    fn reserved_names_follow_built_clap_commands_aliases_and_synthetic_help() {
+        let mut command = Cli::command();
+        command.build();
+        let actual = command
+            .get_subcommands()
+            .flat_map(|subcommand| {
+                std::iter::once(subcommand.get_name().to_owned())
+                    .chain(subcommand.get_all_aliases().map(str::to_owned))
+            })
+            .collect::<BTreeSet<_>>();
+
+        assert!(actual.contains("build"));
+        assert!(actual.contains("compile"));
+        assert!(actual.contains("plugin"));
+        assert!(actual.contains("help"), "Clap's synthetic help is reserved");
+        assert_eq!(core_command_names(&command), actual);
     }
 
     // -- check_project_name --

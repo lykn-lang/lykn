@@ -1,0 +1,7 @@
+(bind _request
+  (JSON:parse (Deno:env:get "LYKN_TEST_RESOLVER_REQUEST")))
+(try
+  (console:log (JSON:stringify (import:meta:resolve _request:specifier)))
+  (catch error
+    (console:error (JSON:stringify (obj :error error:message)))
+    (Deno:exit 1)))

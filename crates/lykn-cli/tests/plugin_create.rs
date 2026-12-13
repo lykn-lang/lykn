@@ -464,6 +464,149 @@ fn create_is_cold_source_only_and_runs_the_generated_project() {
 }
 
 #[test]
+fn public_js_compiler_emission_is_invoked_by_the_same_rust_plugin_host() {
+    let fixture = Fixture::new();
+    let starter_parent = fixture.root.join("starter");
+    fs::create_dir(&starter_parent).unwrap();
+    let created = fixture.run(
+        &fixture.work,
+        &[
+            "plugin",
+            "create",
+            "weather-tool",
+            "--path",
+            starter_parent.to_str().unwrap(),
+        ],
+    );
+    assert_success(&created);
+    let starter = starter_parent.join("weather-tool");
+    let native_provider = fixture.root.join("native-provider");
+    let js_provider = fixture.root.join("js-provider");
+    copy_tree(&starter, &native_provider);
+    copy_tree(&starter, &js_provider);
+
+    let runtime_sources = [
+        "packages/weather-tool/cli.lykn",
+        "packages/weather-tool/mod.lykn",
+        "packages/weather-tool/deno.json",
+        "packages/weather-tool/templates/greeting.txt",
+    ];
+    let source_bytes = runtime_sources.map(|relative| fs::read(starter.join(relative)).unwrap());
+    for relative in runtime_sources {
+        assert_eq!(
+            fs::read(native_provider.join(relative)).unwrap(),
+            fs::read(js_provider.join(relative)).unwrap(),
+            "provider source/metadata diverged at {relative}"
+        );
+    }
+
+    let native_build = fixture.run(&native_provider, &["build"]);
+    assert_success(&native_build);
+    let native_output = native_provider.join("target/lykn/build/weather-tool");
+    assert!(native_output.join("cli.js").is_file());
+    assert!(native_output.join("mod.js").is_file());
+    let native_asset = fs::read(native_output.join("templates/greeting.txt")).unwrap();
+    assert_eq!(native_asset, b"Hello,\n");
+
+    let compiler_module = Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../../packages/lang/mod.js")
+        .canonicalize()
+        .unwrap();
+    let compiler_url = url::Url::from_file_path(&compiler_module).unwrap();
+    let adapter_source = format!(
+        r#"(import "{compiler_url}" (lykn))
+(Deno:mkdirSync "./target/lykn/build/weather-tool/templates" (obj :recursive true))
+(Deno:writeTextFileSync "./target/lykn/build/weather-tool/mod.js" (lykn (Deno:readTextFileSync "./packages/weather-tool/mod.lykn")))
+(Deno:writeTextFileSync "./target/lykn/build/weather-tool/cli.js" (lykn (Deno:readTextFileSync "./packages/weather-tool/cli.lykn")))
+(Deno:copyFileSync "./packages/weather-tool/deno.json" "./target/lykn/build/weather-tool/deno.json")
+(Deno:copyFileSync "./packages/weather-tool/templates/greeting.txt" "./target/lykn/build/weather-tool/templates/greeting.txt")
+"#
+    );
+    let adapter_lykn = js_provider.join("target/emit-runtime.lykn");
+    let adapter_js = js_provider.join("target/emit-runtime.js");
+    fs::create_dir_all(adapter_lykn.parent().unwrap()).unwrap();
+    fs::write(&adapter_lykn, adapter_source).unwrap();
+    fixture.compile(&adapter_lykn, &adapter_js);
+    let compiler_package = Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../../packages/lang")
+        .canonicalize()
+        .unwrap();
+    let read_scope = format!(
+        "--allow-read={},{}",
+        compiler_package.display(),
+        js_provider.display()
+    );
+    let write_scope = format!("--allow-write={}", js_provider.join("target").display());
+    let js_emit = Command::new("deno")
+        .args(["run", "--no-prompt", "--config"])
+        .arg(compiler_package.join("deno.json"))
+        .arg("--lock")
+        .arg(compiler_package.join("deno.lock"))
+        .args(["--frozen-lockfile=true"])
+        .arg(read_scope)
+        .arg(write_scope)
+        .arg(&adapter_js)
+        .current_dir(&js_provider)
+        .env("DENO_DIR", &fixture.cache)
+        .stdin(Stdio::null())
+        .output()
+        .expect("run Lykn adapter using the public JS compiler API");
+    assert_success(&js_emit);
+
+    let js_output = js_provider.join("target/lykn/build/weather-tool");
+    let js_cli = fs::read(js_output.join("cli.js")).unwrap();
+    let js_mod = fs::read(js_output.join("mod.js")).unwrap();
+    assert!(String::from_utf8_lossy(&js_cli).contains("templates/greeting.txt"));
+    assert!(String::from_utf8_lossy(&js_mod).contains("function greet"));
+    assert_eq!(
+        fs::read(js_output.join("templates/greeting.txt")).unwrap(),
+        native_asset
+    );
+    assert_eq!(
+        fs::read(js_output.join("deno.json")).unwrap(),
+        source_bytes[2]
+    );
+
+    for (provider, frontend) in [
+        (&native_provider, "native"),
+        (&js_provider, "public JS API"),
+    ] {
+        let consumer = fixture.root.join(format!("{frontend}-consumer"));
+        fs::create_dir_all(&consumer).unwrap();
+        fs::write(
+            consumer.join("project.json"),
+            br#"{"imports":{},"lykn":{"plugins":{"version":1,"commands":[]}}}"#,
+        )
+        .unwrap();
+        let provider_path = format!("../{}", provider.file_name().unwrap().to_string_lossy());
+        let added = fixture.run(
+            &consumer,
+            &["plugin", "add", &provider_path, "--as", "weather-tool"],
+        );
+        assert_success(&added);
+        let manifest: serde_json::Value =
+            serde_json::from_slice(&fs::read(consumer.join("project.json")).unwrap()).unwrap();
+        assert_eq!(
+            manifest["lykn"]["plugins"]["commands"][0]["provider"]["buildPolicy"],
+            "existing"
+        );
+
+        let runtime_before = [
+            fs::read(provider.join("target/lykn/build/weather-tool/cli.js")).unwrap(),
+            fs::read(provider.join("target/lykn/build/weather-tool/mod.js")).unwrap(),
+        ];
+        let invoked = fixture.run(&consumer, &["weather-tool", "test-command", "Ada"]);
+        let stdout = assert_success(&invoked);
+        assert!(stdout.contains("weather-tool: Hello, Ada!"), "{stdout}");
+        let runtime_after = [
+            fs::read(provider.join("target/lykn/build/weather-tool/cli.js")).unwrap(),
+            fs::read(provider.join("target/lykn/build/weather-tool/mod.js")).unwrap(),
+        ];
+        assert_eq!(runtime_after, runtime_before, "host rewrote {frontend} JS");
+    }
+}
+
+#[test]
 fn create_rejects_invalid_names_and_preserves_unowned_destinations() {
     let fixture = Fixture::new();
     let invalid = fixture.run(&fixture.work, &["plugin", "create", "../escape"]);

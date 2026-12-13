@@ -398,8 +398,8 @@ below. Repeated identical registration is a byte-preserving no-op; a conflicting
 claim is rejected without rewriting the file.
 
 The catalogue version and provider source metadata stay at v1. The provider
-registration grammar gains the optional `buildPolicy` field. An older 0.6 host
-rejects that field for the generated entry instead of auto-building it; its
+registration grammar gains the optional `buildPolicy` field. An
+older/pre-onboarding host rejects that field for the generated entry instead of auto-building it; its
 existing entry isolation keeps unrelated valid commands available. Manual
 registrations which omit the field retain the historical build-on-invocation
 behavior described below.
