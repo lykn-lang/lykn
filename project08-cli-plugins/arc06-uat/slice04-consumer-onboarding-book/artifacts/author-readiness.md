@@ -59,6 +59,14 @@ does not imply a second JS host/all-language parity/whole package JS-built.
 Preserve Cargo/Rebar3/gh credit and general unified executable, actual Deno runtime,
 no current REPL, no Bitwig prose. Keep advanced manual provider-kind reference.
 
+Current chapter141–177 blanket local auto-build/no-implicit-grants claims must
+be scoped accurately: generated existing-build registration runs author-built
+output; omitted buildPolicy manual adapter retains auto-build. Installer writes
+explicit recorded automatic SDK-env/exact-asset policy, invocation uses it.
+Do not carry over a blanket compiled-source freshness/failed-author-build promise:
+available checks cover canonical regular output/assets and declared asset/source
+agreement; author rebuild responsibility remains, no unseen source hash scheme.
+
 ## Exact validation/ownership recipe at assignment
 
 No book author/build lease until S03 local pass; old preview3187/session67620
