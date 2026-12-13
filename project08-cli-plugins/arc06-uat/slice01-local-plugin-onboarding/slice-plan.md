@@ -37,11 +37,13 @@ are checked before spawn. Explicitly preserve old manual registration controls.
 |---|---|---|
 | `arc06-uat/slice01-local-plugin-onboarding/cc-prompt.md` | 2026-12-12; none | Issued at planning925f02a9 to `/root/cdc_arc06/cc_arc06_s01`, requested OpenAI gpt-6-luna/high, fork none. Superseded before source edits by refinement01; preserved original assignment. |
 | `arc06-uat/slice01-local-plugin-onboarding/cc-prompt-iteration01.md` | 2026-12-12; initial prompt | Issued at planningbb4c6de8 to same CC, acknowledged. Active pre-edit refinement: exact ordered integer JSON/unsupported-numeric refusal and corrected CC close-record ownership. Initial superseded before source edits; executed corrections0/5. |
+| `arc06-uat/slice01-local-plugin-onboarding/cc-prompt-iteration02.md` | 2026-12-12; b76773e5/refinement01 | Issued at planning75620f51 to the same Luna/high CC and acknowledged. Root-authorized file-URL prerequisite plus retained runtime-denial/broken-consumer/core controls and older-host wording. Intake/readback precedes edits; becomes executed correction1/5 when begun, no reset of pre-edit history. |
 
 Candidate `b76773e5f0f8adf1b13ca68b7107362362904d75` was returned clean after
 refinement01, with focused tests passing and full `make check` failed at the
 macro file-URL scaffold boundary. It is proposed-done only. CDC received the
-source/index/build lease; correction02 below is the next assignment. CDC owns all
+source/index/build lease and then dispatched correction02, acknowledged by CC;
+CC now owns source/index/build for that bounded assignment. CDC owns all
 canonical planning; only `artifacts/cc-execution.md` is delegated serially to CC
 for intake/process evidence, plus doer-authored closing-report.md, committed by
 CDC after return. Plans/ledgers/prompts/independent records remain CDC-owned.
