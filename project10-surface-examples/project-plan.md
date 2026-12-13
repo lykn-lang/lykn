@@ -1,7 +1,7 @@
 ---
 project: project10-surface-examples
-status: planned
-version: "1.0"
+status: active
+version: "1.1"
 planned-release: null
 depends-on: []
 blocks: []
@@ -51,17 +51,17 @@ and maps each included lesson to a target and observable result. The
 
 | Arc | Capability and intended destination | Inputs and completion |
 | --- | --- | --- |
-| Arc 01 · Core language lessons | Runnable functions, data, closures, macros and a small CLI in `examples/surface/`. First useful increment is FizzBuzz, Church numerals and the factorial CLI. | Refresh the source pins, confirm provenance for adapted material, then review the first examples for behavior and layout before handing them to #10. Continue with the other Arc 01 inventory entries. |
+| [Arc 01 · Core language lessons](arc01-core-language-lessons/arc-plan.md) | Runnable functions, data, closures, macros and a small CLI in `examples/surface/`. First useful increment is FizzBuzz, Church numerals and the factorial CLI. | Refresh the source pins, confirm provenance for adapted material, then review the first examples for behavior and layout before handing them to #10. Continue with the other Arc 01 inventory entries. |
 | Arc 02 · Host idioms and corpus handoff | Runnable Fetch and in-process messaging lessons in `examples/surface/`, followed by a combined corpus review and #10 handoff. | Build on the Arc 01 conventions. Confirm the examples demonstrate real host behavior without new infrastructure. Review all accepted files as a set and hand off the exact source revision and coverage map. |
 
 ## Workflow and current status
 
 Planning lives in `.worktrees/planning` on `planning`, under
-`project10-surface-examples/`. This assignment covers planning and local
-source inspection. Both arcs are planned. Source ports, assignments, release
-target and integration are pending. The examples are intended for the 0.6.x
-language baseline, which must be refreshed in the assigned source worktree
-before execution.
+`project10-surface-examples/`. Arc 01 is open in Autonomous Mode for its first
+three examples, through the Operator layout review. Arc 02 remains planned.
+Source integration and release target are pending. The
+[starter slice](arc01-core-language-lessons/slice01-starter-examples/slice-plan.md)
+records the implementation, independent review, source pins and layout gate.
 
 When authorized, use the standard Two-Contributor Workflow unless the
 Operator selects another arrangement. Plan the next arc in detail when it
@@ -75,3 +75,5 @@ actions are outside this plan's delivery scope.
 ## Version history
 
 - 2026-12-13 v1.0. Created the roadmap, LFE dispositions and #10 handoff.
+- 2026-12-13 v1.1. Opened the first three examples in Autonomous Mode through
+  Operator layout review before #10 golden adoption.
