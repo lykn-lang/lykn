@@ -1,0 +1,60 @@
+{
+  "browser": "ChatGPT in-app browser",
+  "nativeClicks": {
+    "reference": 1,
+    "lyknModule": 1,
+    "lyknClassic": 1
+  },
+  "reference": {
+    "url": "http://127.0.0.1:8115/reference",
+    "fragment": "selected-fragment-v1",
+    "sibling": "sibling-untouched",
+    "decoys": 0,
+    "message": "fixture-message-v1",
+    "streamStatus": "closed; reason=message; event requests=1",
+    "scriptTags": [
+      {
+        "src": "/assets/htmx.min.js",
+        "type": null
+      },
+      {
+        "src": "/assets/sse.js",
+        "type": null
+      },
+      {
+        "src": "/reference-observer.js",
+        "type": "module"
+      }
+    ]
+  },
+  "lykn": {
+    "url": "http://127.0.0.1:8115/lykn",
+    "fragment": "selected-fragment-v1",
+    "sibling": "sibling-untouched",
+    "decoys": 0,
+    "message": "fixture-message-v1",
+    "streamStatus": "closed; event requests=1",
+    "scriptTags": [
+      {
+        "src": "/client.js",
+        "type": "module"
+      }
+    ],
+    "httpStatus": "GET 200; selected fragment swapped"
+  },
+  "classic": {
+    "url": "http://127.0.0.1:8115/lykn-classic",
+    "fragment": "selected-fragment-v1",
+    "sibling": "sibling-untouched",
+    "decoys": 0,
+    "message": "fixture-message-v1",
+    "streamStatus": "closed; event requests=1",
+    "scriptTags": [
+      {
+        "src": "/client-classic.js",
+        "type": null
+      }
+    ],
+    "httpStatus": "GET 200; selected fragment swapped"
+  }
+}

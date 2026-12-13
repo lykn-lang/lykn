@@ -1,7 +1,7 @@
 ---
 project: project09-htmx-port
-status: active
-version: "1.2"
+status: closed
+version: "1.3"
 ---
 
 # Compatibility baseline
@@ -86,3 +86,15 @@ The exact Lykn source pin under test is release/0.6.x
 `2d0470ea3ecddfe63bad77eeb062815021bf7314`. The assigned inventory author is
 `/root/htmx_inventory_cc`. The separate reviewer and proof contributors are
 recorded with their evidence.
+
+## v1.3 closure — 2026-12-13
+
+Both slices were accepted and the [composition gate](closing-report.md) passed.
+The baseline identifies htmx 2.0.11 and SSE 2.2.4 as the frozen contract,
+with Canopy's older core and same SSE bytes as its consumer control. Arc02
+has a working Lykn/Deno source/build path using `.js` sibling specifiers.
+The first port target is ESM with separately selectable SSE plus classic
+browser delivery. Final classic global registration, distribution adapters,
+test-runner reconciliation and acceptance browser coverage retain their
+downstream gates. See the [reproduction evidence](slice02-reference-and-feasibility/artifacts/reproduction.md)
+and [independent composition check](crc-verification.md).

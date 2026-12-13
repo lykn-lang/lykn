@@ -1,0 +1,49 @@
+(bind get-trigger (document:get-element-by-id "get-trigger"))
+(bind swap-target (document:get-element-by-id "swap-target"))
+(bind http-status (document:get-element-by-id "http-status"))
+(bind sse-status (document:get-element-by-id "sse-status"))
+(bind sse-message (document:get-element-by-id "sse-message"))
+(bind request-controller (new AbortController))
+(bind event-source (new EventSource "/events-lykn"))
+
+(get-trigger:add-event-listener "click"
+  (async (fn (:any _event)
+    (set! http-status:text-content "requesting")
+    (bind response (await (fetch "/fragment"
+      (obj :method "GET" :signal request-controller:signal))))
+    (if (not response:ok)
+      (throw (new Error (template "fragment HTTP " response:status))))
+    (bind fragment (await (response:text)))
+    (bind parser (new DOMParser))
+    (bind parsed (parser:parse-from-string fragment "text/html"))
+    (bind selected (parsed:get-element-by-id "fragment-selected"))
+    (set! swap-target:inner-HTML selected:outer-HTML)
+    (set! http-status:text-content "GET 200; selected fragment swapped"))))
+
+(event-source:add-event-listener "open"
+  (fn (:any _event)
+    (set! sse-status:text-content "open")))
+
+(event-source:add-event-listener "sentinel"
+  (fn (:any event)
+    (set! sse-message:text-content event:data)))
+
+(event-source:add-event-listener "terminal"
+  (async (fn (:any _event)
+    (event-source:close)
+    (bind observation-response (await (fetch "/observations-lykn"
+      (obj :signal request-controller:signal))))
+    (bind observations (await (observation-response:json)))
+    (set! sse-status:text-content
+      (template "closed; event requests=" observations:event-requests)))))
+
+(event-source:add-event-listener "error"
+  (fn (:any _event)
+    (? (= event-source:ready-state EventSource:CLOSED)
+      (set! sse-status:text-content "closed")
+      null)))
+
+(window:add-event-listener "pagehide"
+  (fn (:any _event)
+    (request-controller:abort)
+    (event-source:close)))

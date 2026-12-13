@@ -1,0 +1,3 @@
+(exports helper-value)
+
+(bind helper-value "sibling-helper-retained")

@@ -1,0 +1,64 @@
+{
+  "version": 1,
+  "roots": [
+    "file:///private/tmp/lykn-htmx-baseline.nAtBUK1S/feasibility/control/consumer/main.js"
+  ],
+  "modules": [
+    {
+      "kind": "esm",
+      "dependencies": [
+        {
+          "specifier": "@canopy/htmx-broken-sibling-control",
+          "code": {
+            "specifier": "file:///private/tmp/lykn-htmx-baseline.nAtBUK1S/feasibility/control/consumer/packages/htmx-broken-sibling-control/mod.js",
+            "span": {
+              "start": {
+                "line": 0,
+                "character": 27
+              },
+              "end": {
+                "line": 0,
+                "character": 64
+              }
+            }
+          }
+        }
+      ],
+      "local": "/private/tmp/lykn-htmx-baseline.nAtBUK1S/feasibility/control/consumer/main.js",
+      "size": 93,
+      "mediaType": "JavaScript",
+      "specifier": "file:///private/tmp/lykn-htmx-baseline.nAtBUK1S/feasibility/control/consumer/main.js"
+    },
+    {
+      "specifier": "file:///private/tmp/lykn-htmx-baseline.nAtBUK1S/feasibility/control/consumer/packages/htmx-broken-sibling-control/missing.js",
+      "error": "Module not found \"file:///private/tmp/lykn-htmx-baseline.nAtBUK1S/feasibility/control/consumer/packages/htmx-broken-sibling-control/missing.js\"."
+    },
+    {
+      "kind": "esm",
+      "dependencies": [
+        {
+          "specifier": "./missing.js",
+          "code": {
+            "specifier": "file:///private/tmp/lykn-htmx-baseline.nAtBUK1S/feasibility/control/consumer/packages/htmx-broken-sibling-control/missing.js",
+            "span": {
+              "start": {
+                "line": 0,
+                "character": 27
+              },
+              "end": {
+                "line": 0,
+                "character": 41
+              }
+            }
+          }
+        }
+      ],
+      "local": "/private/tmp/lykn-htmx-baseline.nAtBUK1S/feasibility/control/consumer/packages/htmx-broken-sibling-control/mod.js",
+      "size": 101,
+      "mediaType": "JavaScript",
+      "specifier": "file:///private/tmp/lykn-htmx-baseline.nAtBUK1S/feasibility/control/consumer/packages/htmx-broken-sibling-control/mod.js"
+    }
+  ],
+  "redirects": {},
+  "npmPackages": {}
+}

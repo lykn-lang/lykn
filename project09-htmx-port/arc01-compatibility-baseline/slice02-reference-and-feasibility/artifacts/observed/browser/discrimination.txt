@@ -1,0 +1,6 @@
+selected-fragment-v1
+true
+exit 0
+changed-fragment-v2
+false
+exit 1

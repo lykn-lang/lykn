@@ -1,0 +1,108 @@
+{
+  "version": 1,
+  "roots": [
+    "file:///private/tmp/lykn-htmx-baseline.nAtBUK1S/feasibility/consumer/out/both.js"
+  ],
+  "modules": [
+    {
+      "kind": "esm",
+      "dependencies": [
+        {
+          "specifier": "@canopy/htmx-feasibility",
+          "code": {
+            "specifier": "file:///private/tmp/lykn-htmx-baseline.nAtBUK1S/feasibility/consumer/packages/htmx-feasibility/mod.js",
+            "span": {
+              "start": {
+                "line": 0,
+                "character": 27
+              },
+              "end": {
+                "line": 0,
+                "character": 53
+              }
+            }
+          }
+        },
+        {
+          "specifier": "@canopy/htmx-feasibility/sse",
+          "code": {
+            "specifier": "file:///private/tmp/lykn-htmx-baseline.nAtBUK1S/feasibility/consumer/packages/htmx-feasibility/sse.js",
+            "span": {
+              "start": {
+                "line": 1,
+                "character": 26
+              },
+              "end": {
+                "line": 1,
+                "character": 56
+              }
+            }
+          }
+        }
+      ],
+      "local": "/private/tmp/lykn-htmx-baseline.nAtBUK1S/feasibility/consumer/out/both.js",
+      "size": 415,
+      "mediaType": "JavaScript",
+      "specifier": "file:///private/tmp/lykn-htmx-baseline.nAtBUK1S/feasibility/consumer/out/both.js"
+    },
+    {
+      "kind": "esm",
+      "local": "/private/tmp/lykn-htmx-baseline.nAtBUK1S/feasibility/consumer/packages/htmx-feasibility/helper.js",
+      "size": 69,
+      "mediaType": "JavaScript",
+      "specifier": "file:///private/tmp/lykn-htmx-baseline.nAtBUK1S/feasibility/consumer/packages/htmx-feasibility/helper.js"
+    },
+    {
+      "kind": "esm",
+      "dependencies": [
+        {
+          "specifier": "./helper.js",
+          "code": {
+            "specifier": "file:///private/tmp/lykn-htmx-baseline.nAtBUK1S/feasibility/consumer/packages/htmx-feasibility/helper.js",
+            "span": {
+              "start": {
+                "line": 0,
+                "character": 26
+              },
+              "end": {
+                "line": 0,
+                "character": 39
+              }
+            }
+          }
+        }
+      ],
+      "local": "/private/tmp/lykn-htmx-baseline.nAtBUK1S/feasibility/consumer/packages/htmx-feasibility/mod.js",
+      "size": 108,
+      "mediaType": "JavaScript",
+      "specifier": "file:///private/tmp/lykn-htmx-baseline.nAtBUK1S/feasibility/consumer/packages/htmx-feasibility/mod.js"
+    },
+    {
+      "kind": "esm",
+      "dependencies": [
+        {
+          "specifier": "./helper.js",
+          "code": {
+            "specifier": "file:///private/tmp/lykn-htmx-baseline.nAtBUK1S/feasibility/consumer/packages/htmx-feasibility/helper.js",
+            "span": {
+              "start": {
+                "line": 0,
+                "character": 26
+              },
+              "end": {
+                "line": 0,
+                "character": 39
+              }
+            }
+          }
+        }
+      ],
+      "local": "/private/tmp/lykn-htmx-baseline.nAtBUK1S/feasibility/consumer/packages/htmx-feasibility/sse.js",
+      "size": 105,
+      "mediaType": "JavaScript",
+      "specifier": "file:///private/tmp/lykn-htmx-baseline.nAtBUK1S/feasibility/consumer/packages/htmx-feasibility/sse.js"
+    }
+  ],
+  "redirects": {},
+  "npmPackages": {}
+}

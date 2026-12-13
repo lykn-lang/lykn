@@ -1,0 +1,4 @@
+(import "./missing.js" (missing-value))
+(exports control-value)
+
+(bind control-value missing-value)

@@ -1,8 +1,8 @@
 ---
 project: project09-htmx-port
 arc: arc01-compatibility-baseline
-status: active
-version: "1.0"
+status: closed
+version: "1.1"
 depends-on: [slice01-upstream-contract]
 ---
 
@@ -62,3 +62,12 @@ request/swap/SSE control already supply the inputs for this bounded proof.
 S01's remaining source-surface and Canopy crosswalk review continues alongside
 the proof. The narrow proof uses the frozen inputs above. S01 acceptance and
 the complete Arc01 composition gate still stand.
+
+## v1.1 closure — 2026-12-13
+
+The [closing report](closing-report.md) and [independent review](crc-verification.md)
+confirm HF-01–04. Reproduction evidence distinguishes the actual in-app
+browser run from independently reproduced Deno package and comparator checks.
+The `.js` sibling spelling works for the staged Deno consumer. The generated
+npm-style package does not expose the SSE subpath. The callback emission
+finding has a working expression-form specimen for Arc02.

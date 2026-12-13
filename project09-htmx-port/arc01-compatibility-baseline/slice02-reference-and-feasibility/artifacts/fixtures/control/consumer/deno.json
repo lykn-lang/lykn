@@ -1,0 +1,5 @@
+{
+  "workspace": [
+    "./packages/htmx-broken-sibling-control"
+  ]
+}

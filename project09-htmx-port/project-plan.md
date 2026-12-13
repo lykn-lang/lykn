@@ -1,7 +1,7 @@
 ---
 project: project09-htmx-port
 status: active
-version: "1.2"
+version: "1.3"
 planned-release: null
 depends-on: []
 blocks: []
@@ -27,12 +27,11 @@ each require their own decision.
 
 ## Compatibility baseline
 
-- **First implementation target proposed by this plan.** htmx 2.0.11 at
-  `fa978b24e75fb03c137bf2cdae4fef0e711cf8a1`, with official SSE 2.2.4. Freeze
-  that target during the first slice and settle any scope change before
-  dependent source work. The input sources, dist artifacts, declarations,
-  docs, tests and notices get immutable identifiers and checksums. Chase
-  new upstream fixes as explicit version updates with retained evidence.
+- **Frozen first implementation target.** htmx 2.0.11 at
+  `fa978b24e75fb03c137bf2cdae4fef0e711cf8a1`, with official SSE 2.2.4.
+  Arc01 records immutable identifiers and checksums for the input sources,
+  distributions, declarations, docs, tests and notices. Handle later upstream
+  fixes as explicit version updates with retained evidence.
   [2.0.11 release](https://github.com/bigskysoftware/htmx/releases/tag/v2.0.11) ·
   [Pinned core tree](https://github.com/bigskysoftware/htmx/tree/fa978b24e75fb03c137bf2cdae4fef0e711cf8a1) ·
   [Pinned SSE package metadata](https://registry.npmjs.org/htmx-ext-sse/2.2.4)
@@ -118,7 +117,7 @@ does not discharge it.
 
 | Arc | Deliverable | Prerequisite | Status |
 | --- | --- | --- | --- |
-| [01 Compatibility baseline](arc01-compatibility-baseline/arc-plan.md) | Pinned upstream artifacts, full surface/test inventory, parity protocol, package and host feasibility decisions | Known upstream inputs and existing Lykn source | Inventory started |
+| [01 Compatibility baseline](arc01-compatibility-baseline/arc-plan.md) | Pinned upstream artifacts, full surface/test inventory, parity protocol, package and host feasibility decisions | Known upstream inputs and existing Lykn source | Closed |
 | 02 Core request and swap | Executable Lykn slice for native activation, request construction, response selection, swaps and settlement, with upstream comparison | Arc01 contract and compiler/backend feasibility | Planned |
 | 03 Full core parity | Remaining triggers, inheritance, validation, synchronization, history, redirects, OOB and partials, configuration, lifecycle, imperative API and extension host | Arc02 baseline and Arc01 inventory | Planned |
 | 04 SSE extension | Full SSE 2.2.4 lifecycle, swapping, event triggers and close/reconnect behavior. Show core alone has no SSE graph and official extension consumers can use the port | Core extension and swap interfaces from Arc03 | Planned |
@@ -152,3 +151,10 @@ requires separate authority.
   browser and Lykn feasibility slice, including the already recorded package
   gate. This is the execution authority for Arc01. Subsequent port arcs and
   maintenance source changes retain their own authorization.
+- 2026-12-13 v1.3 — Close Arc01 and accept HT-01. The implementation baseline is
+  htmx 2.0.11 and official SSE 2.2.4. The initial build follows the staged
+  Lykn/Deno route with one package and an opt-in SSE subpath, plus classic
+  browser delivery for Canopy. The generated npm-style export map is
+  root-only. Arc05 owns final release-form and browser support verification.
+  Package support for `.js` sibling specifiers removes the conditional Arc02
+  dependency on #11. [Arc close](arc01-compatibility-baseline/closing-report.md)
