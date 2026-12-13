@@ -7,7 +7,19 @@ Backend identities beyond dispatch configuration are not inferred.
 
 ## Current state — review pending
 
-Current 2026-12-12: candidate b76773e5f0f8adf1b13ca68b7107362362904d75 was
+Current 2026-12-12: correction02 returned original8bc241889a667b2ef81713251a91c9415b927ace,
+then root performed message-only trailer repair to clean
+317ea793ee1f41eb1b0ddada005693be7753e00e. Product tree
+e70a0251de45bf29d704ce0e3db1180068fb665c is identical; original8bc is preserved
+at codex/archive-arc06-s01-uri-8bc24188. Its doer receipts retain their original
+identity, with explicit same-tree applicability to317ea. CDC owns returned
+source/index/build. Executed corrections1/5; preserved03 is not issued yet.
+All nine rows remain open: native path checks below are partial, cache recovery,
+actual consumer compiler route, original remaining controls/full gate and Linux
+are not accepted. Root approved bounded cache metadata readiness and current-host
+embedded JS fallback; exact consumer-config recipe is still author preparation.
+
+Earlier b767 return checkpoint, preserved history: candidate b76773e5f0f8adf1b13ca68b7107362362904d75 was
 returned clean after refinement01. Focused green doer receipts do not supply
 acceptance: mandatory full make check failed at the spaced-checkout scaffold
 macro boundary. Root authorized the bounded prerequisite, canonically issued
@@ -96,6 +108,64 @@ preserve the shared user cache; actual failure is required before proposing a
 minimal normal upgrade. No cache redesign, remote99 integration or purge has
 been authorized. This is a source-grounded predicted interaction, not a claimed
 executed failure.
+
+## Correction02 own native checks and dependency review
+
+CDC read the entire13-file8bc change: URL env/pass0/native tests/public expander
+fixture, both compiler metadata/locks, primary helper with exact mirrored copy,
+full Cargo lock and root lock deltas. Native cmp returned0 for helper, config and
+lock source/embedded pairs. New file URL conversion uses standard APIs and
+explicit native NUL validation; the passing NUL assertion exercises that guard,
+so do not infer rejection solely from documentation for Url::to_file_path.
+
+Own native runs at317ea with isolated
+`XDG_CACHE_HOME=/private/tmp/arc06-cdc-uri.UW4OTb/fresh` and
+`DENO_DIR=/private/tmp/arc06-cdc-uri.UW4OTb/deno-cache`:
+
+| Actual selector | Result | Retained raw log / limit |
+|---|---|---|
+| `cargo test --locked -p lykn-lang expander::deno::tests::test_resolve_specifier_decodes_file_url_once -- --nocapture` | exit0,1 passed/0 failed,1219 unit cases filtered | resolver-fresh.raw; other target0-test filter outputs are exclusions, never counted proof. |
+| Same selector, owned old XDG copy | exit101,0 passed/1 failed,1219 filtered | resolver-old.raw; exact empty-response LyknError. Same warmed separate DENO_DIR isolates embedded metadata selection. |
+| `cargo test --locked -p lykn-lang --lib test_resolve_file_url -- --nocapture` | exit0,2 passed/0 failed,1218 filtered | pass0-fresh.raw; actual decode + malformed/NUL controls. |
+| `cargo test --locked -p lykn-lang --test macro_expansion expand_local_macro_from_encoded_file_url_path -- --nocapture` | exit0,1 passed/0 failed,5 filtered | expand-fresh.raw; actual public native expander with space/#/%/literal%20/Unicode path. |
+
+Logs are under that same owned root. Source tracked status remained clean.
+Old-copy source was CDC's independently copied accepted cache from the scaffold
+baseline control; shared user caches were not cleared or changed. These are
+four passing native cases plus a separately repeated failing case, not a full
+gate, JS runtime coverage, normal upgrade success or slice acceptance.
+
+Cargo footprint was independently read and checked with locked/offline native
+feature trees: url2.5.9 has only its explicit std feature enabled; optional serde
+appears in the lock graph but is absent from active url dependencies. No prior
+package version line was removed/changed. Seven old syn references are qualified
+as syn2.0.117 because the new graph also adds syn3.0.10. Exactly30 new packages:
+
+```text
+displaydoc0.2.7 form_urlencoded1.2.3
+icu_collections2.4.0 icu_locale_core2.4.0 icu_normalizer2.4.0
+icu_normalizer_data2.4.0 icu_properties2.4.0 icu_properties_data2.4.0
+icu_provider2.4.0 idna1.1.0 idna_adapter1.2.2 litemap0.8.3
+percent-encoding2.3.2 potential_utf0.1.6 smallvec1.16.6
+stable_deref_trait1.2.1 syn3.0.10 synstructure0.14.0 tinystr0.8.5
+url2.5.9 utf8_iter1.1.0 utf_types1.0.0 writeable0.6.4
+yoke0.8.4 yoke-derive0.8.4 zerofrom0.1.8 zerofrom-derive0.1.8
+zerotrie0.2.5 zerovec0.11.9 zerovec-derive0.11.7
+```
+
+Compiler locks add path1.1.4/internal1.0.12; root lock adds the exact path
+specifier/member dependency and native Deno canonicalizes the old std/http
+path edge to its existing ^1.1.4 qualification. Existing versions/integrities
+remain. No broader cargo update or new serde feature is present.
+
+The actual full-gate chain remains unresolved: stale embedded metadata, then
+consumer cmd_test's published0.5.2 compiler fallback even with fresh cache.
+CDC read main.rs977–1096/1226–1325, source expander callback/macro helper,
+effective-config APIs and real fixture config/old downloaded compiler source.
+The native root-imports API does not load an external Deno importMap; no committed
+JSON/JSONC at317ea contains importMap/scopes (exhaustive native Git query).
+That absence is not proof of universal consumer support. Do not silently drop
+user context or turn the public scaffold's red result into a local-only pass.
 
 ## Independently reproduced old-host baseline control
 
