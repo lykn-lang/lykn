@@ -4,6 +4,8 @@ Final integration2026-12-13: [current arc assignment](artifacts/final-integratio
 transports12 commits onto release8a9 preserving compiler/CI; composed-tree
 Mac/Linux/fresh review and root's later local integrations precede S01–03 close.
 Same40children/ninearc and12done28open/1done8open; human endpoint stays open.
+Author141/treec00 [Mac/full and actual-book receipts](artifacts/final-integration-execution.md)
+are now green; independent final/Linux proof remains pending, with no row closure.
 
 **Current:** [S05](slice05-registry-capability-validation/ledger.md) closed3/3,
 independent PASS + root ff-only parent merge at36279014/tree5b1755c1.

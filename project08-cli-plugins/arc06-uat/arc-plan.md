@@ -17,6 +17,18 @@ artifact or close-record placeholders are created during planning.
 
 ## Current final integration assignment
 
+Author handoff2026-12-13: [actual execution and preserved failures](artifacts/final-integration-execution.md)
+returns clean `codex/cli-plugin-onboarding-integration-v2` at
+14141fd4ca44a14d3f57c00710606152a2410b27/treec00f75c0e9025ee9652f4380b4ba57574909e09e.
+Actual native Mac make check0 (Rust109/259/1257; Lykn1660/73steps; docs482/0)
+and actual-bookcwd c29 docs431/0/19skips are doer evidence, not independent or
+Linux acceptance. Initial sandbox/sequencer failure,941 formatting red before
+tests and task-owned message corrections remain explicit; original refs are
+preserved. CC returned all mutable leases; sole fresh reviewer
+`/root/arc06_final_review` now owns affected native/public-process proof.
+Full Ubuntu/concrete external-action decision, final review, local integrations
+and human UAT remain held. Existing40children/9arc counts are unchanged.
+
 2026-12-13: Duncan authorized final combined Mac/Linux validation, fresh
 source/help/guide/book composition, local source/book integration and hands-on
 UAT preparation. Root selected standard12 cherry-pick-x transport onto clean
@@ -29,7 +41,8 @@ and current [intake correction01](artifacts/final-integration-cc-prompt-iteratio
 are the arc-level transport/Mac-proof assignment to same approved Luna6/high,
 Sol6.1/high CDC /root/cdc_arc06_finish. Clean branch receipt is confirmed;
 coherent source-cited readback accepted2026-12-13 and root's standing exclusive
-CC source/index/Git/build/book-output lease transferred (was pending at issue).
+CC source/index/Git/build/book-output lease transferred (was pending at issue;
+returned at the author handoff above).
 Root approved intake correction01 before mutation: complete12 identities/bodies/
 paths plus27-equivalence query, FULL actual overlaps/conflicts/callers/tests;
 unchanged accepted feature evidence is retained rather than rereading14,846

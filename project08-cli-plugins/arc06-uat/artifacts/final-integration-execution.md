@@ -1,0 +1,272 @@
+# Arc06 final integration execution
+
+Date: 2026-12-13. Author: Luna6/high CC; Operator: Duncan. Intake and transport follow the
+initial `final-integration-cc-prompt.md` and correction `final-integration-cc-prompt-iteration01.md`.
+The correction narrows historical reading only; the transport, product scope and
+gates are unchanged.
+
+## Intake and Git population
+
+Candidate: `/Users/oubiwann/Library/Application Support/ChatGPT-Profiles/personal/codex-home/worktrees/cli-plugin-onboarding/lang`, branch
+`codex/cli-plugin-onboarding-integration`, initial HEAD
+`8a9a4e74db06e3e1ae5e2ceea7a469e53fa0f43a`, clean before transport. Pinned
+release is `release/0.6.x` at the same commit. Feature source remains frozen at
+`codex/cli-plugin-onboarding` / `3627901409018217552adb5d8b664512445f427a`.
+Book sibling remains read-only at `c29c39c05633f19b710d1a1cb312f217e6299a8d`.
+Planning has concurrent Arc04 edits and S04 prestate artifacts; these were
+observed and left untouched.
+
+Complete native `git cherry -v release/0.6.x codex/cli-plugin-onboarding`
+returned 27 `-` patch-equivalent commits and exactly these 12 `+` commits, in
+transport order. Raw commit bodies, authorship/trailers, paths, and diffs were
+queried from Git; existing raw capture is
+`final-integration-transport-diffs.raw`. The correction limits full semantic
+review to actual release/feature overlap and relevant callers/tests, rather
+than a repeat reading of the full 14,846-line historical series. The 27/12
+population result is retained above and was re-run immediately before transport.
+
+1. `b76773e5f0f8adf1b13ca68b7107362362904d75` — feat(cli): add local plugin onboarding
+2. `317ea793ee1f41eb1b0ddada005693be7753e00e` — fix(compiler): decode file URL paths natively
+3. `5083dadb7013223286f503fbeef32e02cb570818` — Complete current-host local plugin onboarding
+4. `6bf3831deb9915df566fc5cdbc17f96b4f73d0fe` — Complete correction04 onboarding oracles
+5. `0f9360eff4408c136e6f01d872c920588def27cc` — Add registry-backed plugin onboarding
+6. `db9c5f45acc8ad74b7a5628a365f4cee6d3f0878` — Reshape registry add option arguments
+7. `4112f7cca3565a0dbb8f386c49a9d5e30c7f2dbd` — Preserve registry preparation state and commit lock before activation
+8. `287ad0699e953654ee1a058492b90a66269294b2` — Make registry preparation marker oracle discriminating
+9. `593a0a1d9cf2348ba095ae755403e3ccf6089926` — S03: Add versioned plugin command profiles
+10. `dc121515e1ee748ab0ffbc1b6da7dd982ffd2d18` — S03: Close provider metadata admission gaps
+11. `9c569237bff73a1c7c8c06948a057d4c754061be` — Validate registry capability scopes before activation
+12. `3627901409018217552adb5d8b664512445f427a` — Clarify provider metadata field representations
+
+The actual overlap review covered complete zero-context deltas for `dist.rs`,
+`main.rs`, `crates/lykn-lang/src/expander/embedded.rs`,
+`tests/plugin_create.rs`, README and CLI guide, plus actual deltas on plugin
+configuration/dispatch, package store, and package-dist tests. Relevant callers
+and test contexts were reviewed for source module admission and nested workspace
+ownership, local vs embedded compiler preflight, embedded-cache readiness and
+serialization, provider command creation, registry lock-before-activation,
+metadata validation, and public dist emission. README's plugin and planning
+routing additions and guide source-import prose conflict with release material;
+the known composition below retains the release-only prose while adding the
+onboarding reference. Any new conflict discovered during cherry-pick is read
+in full with its caller/test context before resolution.
+
+Unchanged feature behavior is carried by the already loaded independent S01–03
+and S05 evidence. The final composed tree will be checked against both pinned
+release8a9 and frozen feature362. This intake is not an acceptance disposition.
+
+## Binding composition
+
+Use twelve native `git cherry-pick -x` operations in listed order. Preserve
+commit messages, adjacent Codex/Billo AI trailers and `-x` provenance. For
+`dist.rs`, retain release source-module resolution, collision inventory, nested
+workspace ownership and nested-member parameters; graft static plugin
+candidate/installation and strict v2 metadata admission while passing each
+member's actual nested inventory to live output discovery. For `main.rs`, keep
+release standalone source-import refusal, deepest-member selection and strict
+per-expression/kernel preflight; add plugin Add and `TestCompiler` at the JS
+compiler stage while keeping embedded current-project compilation distinct.
+For embedded materialization, preserve the public `Result<PathBuf>` API and
+release lock-before-readiness serialization and 16-worker cold test; adapt
+feature freshness checks and stale-cache test to the unit helper. For plugin
+creation, preserve separate-process copy and color environment handling while
+adding generated profile/current-host tests and their before-add and runtime
+oracles. Preserve release planning routing and import/run documentation while
+adding provider v2 and onboarding prose. All other release-only behavior and
+unrelated compiler/CI/source-module changes remain intact.
+
+## Transport and gates
+
+Transport result, old-to-new mapping, final HEAD/tree, resolved paths and
+explanation of each actual overlap will be appended below. Then inspect the
+final delta against release8a9 and feature362. Run exactly one unchanged
+candidate `make check`, recording raw output, exit, environment/cache and
+executed denominators including affected plugin add/package/dist/create,
+scaffold, source module import, test compiler, and embedded materialization
+populations. Freeze source and outputs, hash the freshly rebuilt checkout
+`lang/bin/lykn`, and run the whole-book `test --docs src --fence lisp` from the
+actual read-only sibling book cwd with ordinary unset DENO_DIR and
+XDG_CACHE_HOME. Record before/after binary hashes, book identity/status,
+population and exit. Return source/build/book-output leases before independent
+review. No remote push, CI, release, or book integration is authorized here.
+
+## Transport integrity hold — 2026-12-13
+
+The first exact twelve-argument `git cherry-pick -x` invocation failed with
+exit 128 before a source commit was created. Native Git reported `unable to
+unlink old` for `dist.rs`, `main.rs`, `plugins.rs`, guide and examples README,
+`unable to create file` for `onboarding.rs` and `plugins_add.rs`, then
+`fatal: cherry-pick failed`; this checkout is outside the default writable
+roots. A retry of the same twelve-argument command also exited 128 with
+`cherry-pick is already in progress`. After a status inspection showed a clean
+short status and in-progress sequencer, `git cherry-pick --continue` exited 1:
+it created only commit `21195454ce443ad5d0c0f144e3666b3cf315b902`, whose parent
+is release8a9 and whose subject/body/trailer identify source commit
+`317ea793ee1f41eb1b0ddada005693be7753e00e`, then stopped at 5083 conflicts.
+Its tree does **not** contain `crates/lykn-cli/src/plugins/onboarding.rs` or
+`crates/lykn-cli/tests/plugins_add.rs`, although original b767 adds both. Thus
+b767 has not been successfully transported and the sequence is out of order.
+No `git add`, `commit --only`, cherry-pick skip, abort, reset, conflict
+resolution, or source-file recreation has occurred.
+
+Current sequencer: `CHERRY_PICK_HEAD=5083dadb7013223286f503fbeef32e02cb570818`.
+The staged changes are the 5083 compiler/local-host additions; unresolved paths
+are modify/delete `onboarding.rs` and `plugins_add.rs`, and content conflicts in
+`crates/lykn-lang/src/expander/embedded.rs`, `docs/guides/15-lykn-cli.md`, and
+`examples/plugins/README.md`. Candidate HEAD is still `21195454…`; full native
+`git status` confirms the sequencer remains active. All source mutation is held
+pending root-directed controlled recovery that preserves the failed-attempt
+history. No Mac or book gate has run.
+
+Root authorized controlled aborted-transaction recovery (no product scope or
+intake change). All native Git mutations in this protected codehome use
+`require_escalated` up front. Preserve the failed attempt at
+`codex/cli-plugin-onboarding-transport-attempt01` pointing to 21195454; then
+abort only the active no-resolution cherry-pick, verify clean HEAD 8a9 and no
+sequencer, and restart the exact twelve commits once with escalation up front.
+After the first b767 transport, verify its parent/stat/tree contains both
+`onboarding.rs` and `plugins_add.rs` before advancing. On any transport error,
+stop and inspect actual status rather than continuing blindly.
+
+## Successful transport and composition
+
+Recovery receipts: the failed attempt is preserved at
+`codex/cli-plugin-onboarding-transport-attempt01` =
+`21195454ce443ad5d0c0f144e3666b3cf315b902`; authorized abort returned the
+integration branch to clean 8a9 and removed the active cherry-pick state. The
+restart applied b767 separately and verified its parent was 8a9 and its tree
+contained both required new files before transporting the remaining sequence.
+The final twelve native `-x` mappings are:
+
+| Feature commit | Transport commit |
+|---|---|
+| b76773e5f0f8adf1b13ca68b7107362362904d75 | 664998072590d527d4c3321cbed2a91d76aeb254 |
+| 317ea793ee1f41eb1b0ddada005693be7753e00e | 5234583ed5277be259e0b8c8f5af2be0475a1a90 |
+| 5083dadb7013223286f503fbeef32e02cb570818 | 85e574d3636bacd01703f7d9896a6eabfa935e5b |
+| 6bf3831deb9915df566fc5cdbc17f96b4f73d0fe | e8a0d031ad59d0648e4b1849bc6723ed33e8002f |
+| 0f9360eff4408c136e6f01d872c920588def27cc | 59db6539dcf06872e08f8d5feb60d39477d9056b |
+| db9c5f45acc8ad74b7a5628a365f4cee6d3f0878 | ef6f9a695aeb8da8fae1b44fec09f9e791ac54b9 |
+| 4112f7cca3565a0dbb8f386c49a9d5e30c7f2dbd | 44bc9955f78c7c9702dbc11996b7c3c0dce988ed |
+| 287ad0699e953654ee1a058492b90a66269294b2 | 4be453a00fc36d0465e5aa64c5b7003da19662c8 |
+| 593a0a1d9cf2348ba095ae755403e3ccf6089926 | 9014622bd67b1640cb016b4ba000c9e556516f74 |
+| dc121515e1ee748ab0ffbc1b6da7dd982ffd2d18 | 9738a706a38831885a316fcf535c727cd3266d3a |
+| 9c569237bff73a1c7c8c06948a057d4c754061be | 4dee54e3ae73bbe77edc6b89738a8e67212a4d65 |
+| 3627901409018217552adb5d8b664512445f427a | f091646f03e9f20656b58bf242d9474349a8908d |
+
+Only one transport conflict required a resolution, in
+`crates/lykn-lang/src/expander/embedded.rs`. Final resolution retains the
+release `materialize_packages() -> Result<PathBuf>` and unit-returning helper,
+creates the cache directory and acquires `.materialize.lock` before checking
+readiness, keeps the lock through extraction, retains the 16-worker cold-cache
+test, and adds feature exact metadata-byte readiness, stale refresh with
+sibling preservation, and current-metadata cache-hit tests. The 5083 guide and
+examples README auto-merged without unresolved conflict and retain release
+source-import prose while incorporating onboarding.
+
+Final delta inspection found `plugin_source_candidates` had auto-merged without
+the required nested workspace inventory, unlike selected installation and the
+release build/dist callers. A separate explicit-path commit
+`941ebd390e8bcff27bf5b41a0c42d84b06256680` fixes this: candidate discovery
+borrows the package inventory, derives `nested_workspace_members` per candidate,
+passes it to `live_js_outputs`, and clones only owned result fields. Its
+message carries both Codex and Billo AI trailers. No other semantic composition
+repair was needed.
+
+Composed candidate is clean at HEAD
+`941ebd390e8bcff27bf5b41a0c42d84b06256680`, tree
+`39bb9aff214d6715b44c4d942c130a0999f36fb2`. Against release8a9, the final
+delta is 38 paths, 10,027 insertions and 1,285 deletions. Against feature362, the
+reviewed deltas are release-preserving source-module import/collision/nested
+workspace handling in dist, standalone run refusal/deepest-member selection/
+strict per-expression test preflight in main, Unix separate-process executable
+copy and color environment setup in plugin creation, source import/run prose
+and planning routing in docs, and lock/API/concurrency behavior in embedded
+materialization. The candidate includes the accepted S01–03/S05 feature tree
+apart from these deliberate release-preservation differences and the nested
+inventory correction. No unrelated Arc04, S04, compiler, CI, or release-only
+paths were staged or changed.
+
+
+## Gate-format retry and metadata correction
+
+The first single final `make check` attempt used `DENO_DIR` and
+`XDG_CACHE_HOME` unset and exited 2 during the formatting check, after release
+build and Clippy passed. It did not reach any product test targets. Complete raw
+output is `final-integration-make-check.raw`; rustfmt requested only its exact
+single-line layout for the nested `live_js_outputs` call. The matching style
+change is currently committed in `eaf36710bdef711198092f6fae4c672784bd86ae`.
+
+An initial unverified transcription of the 941 commit hash in this record was
+wrong; the corrected value above was checked against native Git receipts.
+Independent review flagged a blank line between the two required co-author
+trailers in composition commit `941ebd390e8bcff27bf5b41a0c42d84b06256680`;
+`eaf36710…` also used separate `-m` paragraphs for those trailers. No source
+or test behavior is implicated. Root directed preserving both existing refs
+and constructing an equivalent candidate from transport tip
+`f091646f03e9f20656b58bf242d9474349a8908d` by no-commit cherry-pick of both
+composition commits, then making one explicit-path commit with a full message
+file and the two trailer lines adjacent. The exact candidate tree must equal the
+existing eaf tree before retrying the single full gate.
+
+Root-directed metadata repair is complete on
+`codex/cli-plugin-onboarding-integration-v2`. It starts at transport tip
+`f091646f03e9f20656b58bf242d9474349a8908d`; native no-commit application of
+941 and eaf produced a one-path index whose `git write-tree` was exactly
+`c00f75c0e9025ee9652f4380b4ba57574909e09e`, equal to the original eaf candidate
+tree. Root-supplied `/private/tmp/lykn-cli-onboarding-composition-commit.txt`
+was used verbatim. New commit is
+`14141fd4ca44a14d3f57c00710606152a2410b27`, parent f091, tree
+`c00f75c0e9025ee9652f4380b4ba57574909e09e`; its full body has the two required
+co-author trailers on adjacent lines. The v2 branch has all twelve verified
+transport commits and the explicit composition commit in ancestry, while
+`codex/cli-plugin-onboarding-integration` remains at eaf/tree c00f and the
+failed-attempt backup remains at 21195454. Long status is clean. This is the
+candidate for the one full gate retry.
+
+## Final gate receipts on corrected candidate
+
+Candidate `codex/cli-plugin-onboarding-integration-v2` was clean at
+`14141fd4ca44a14d3f57c00710606152a2410b27` / tree
+`c00f75c0e9025ee9652f4380b4ba57574909e09e`. The one full `make check` retry
+exited 0; raw stdout/stderr is `final-integration-make-check-retry.raw`. Its
+chain reported fresh release build, Clippy, formatting, Lykn syntax/lint,
+Rust tests and documentation tests all passed. Relevant populations: binary
+unit suite included one `test_compiler` bridge; CLI targets had plugin_create
+11/11, plugins_add 15/15, plugins_package 1/1, plugins_package_dist 9/9,
+scaffold_runway 2/2 and source_module_imports 10/10. Embedded unit tests
+included cache readiness, concurrent 16-worker cold materialization, matching
+metadata hit and stale metadata refresh. The normal Lykn suite ran 1,660
+passed across73 steps/0 failed (19 seconds); documentation generated 482 blocks, 15 skipped,
+482 passed/0 failed. The run began with normal cleanup and `fresh-artifacts`;
+no zero-test target is used as acceptance evidence.
+
+The assigned whole-book command ran from actual book cwd
+`/Users/oubiwann/Library/Application Support/ChatGPT-Profiles/personal/codex-home/worktrees/cli-plugin-onboarding/book`:
+`/Users/oubiwann/Library/Application Support/ChatGPT-Profiles/personal/codex-home/worktrees/cli-plugin-onboarding/lang/bin/lykn test --docs src --fence lisp`.
+Ordinary environment had `DENO_DIR` and `XDG_CACHE_HOME` unset. Native exit was
+0; raw output is `final-integration-book-doctest.raw`. It generated 178 files
+and 431 blocks with 19 skipped, then reported 431 passed/0 failed. The freshly
+rebuilt checkout binary SHA-256 before and after the whole-book run was
+`0a78dfa9c84fddc3384ce187927940111259db402306a2e241ef399386bcc27a`. Source
+remained clean at `14141fd4…` / `c00f75c…`; book remained clean at c29/tree
+`9510c59625530834c21d5706a606db625a4985a0`. No tracked book content changed;
+normal doctest generation used ignored `target` outputs.
+
+The earlier first full `make check` attempt is retained separately in
+`final-integration-make-check.raw`: exit 2 at rustfmt after release build and
+Clippy, before product test targets. Its one formatting issue was fixed in the
+clean-tree-preserving metadata repair above; this run is not counted as a
+passing gate. The passing retry used the same exact final tree as the retained
+eaf candidate and differed only in corrected commit-message metadata.
+
+## Lease return and artifact inventory
+
+All source, index, Git, build-output and book-doctest-output leases are returned
+as of this record; there is no active mutable process. The sole independent
+reviewer may now inspect the immutable final source ref and recorded raw
+receipts. Artifacts written for this assignment are this execution record,
+`final-integration-transport-diffs.raw`, `final-integration-make-check.raw`,
+`final-integration-make-check-retry.raw`, and
+`final-integration-book-doctest.raw`. The first raw diff capture was preserved
+from initial intake under the narrowed review instruction; no duplicate archive
+was created.

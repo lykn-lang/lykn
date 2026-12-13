@@ -29,6 +29,10 @@ combined Mac/Linux/source-help-guide-book gates before root's local integrations
 and hands-on UAT. This is existing28-row proof, no new feature/slice/publication/
 rolling close. Children12done28open40/arc1done8open/project7done14open unchanged;
 S04/S05 accepted, DWRT/human gates separate. Below is the preceding checkpoint.
+Author [composed141 handoff](arc06-uat/artifacts/final-integration-execution.md)
+now supplies actual Mac full0 and c29 whole-book431/0/19skips. Sole affected
+review/current Linux/concrete external-action decision and local integrations
+remain pending; these doer receipts close no canonical row.
 
 **Current:** [S05's three fixes are reviewed and merged](arc06-uat/slice05-registry-capability-validation/closing-report.md)
 ff-only into the feature parent at36279014/tree5b1755c1. S04's corrected bookc29c39c0
