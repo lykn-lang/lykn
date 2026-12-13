@@ -333,9 +333,12 @@ fn add_registry_with_activation(
             runtime_args.push(argument);
         }
     }
-    for argument in &selection.capability_runtime_args {
-        if !runtime_args.contains(argument) {
-            runtime_args.push(argument.clone());
+    for argument in onboarding::validate_explicit_runtime_args_for_registry(
+        &selection.capability_runtime_args,
+        &root,
+    )? {
+        if !runtime_args.contains(&argument) {
+            runtime_args.push(argument);
         }
     }
     let registration = onboarding::package_registration_node(
@@ -2566,6 +2569,119 @@ mod tests {
         );
     }
 
+    #[cfg(unix)]
+    #[test]
+    fn registry_v2_root_symlink_capabilities_are_rejected_before_preview_or_activation() {
+        use std::os::unix::fs::symlink;
+
+        let specifier = "jsr:@scope/root-scope-tool@1.2.3";
+        let mut failures = Vec::new();
+        for kind in ["read", "write"] {
+            for dry_run in [true, false] {
+                let temp = tempfile::tempdir().unwrap();
+                let root = temp.path();
+                fs::write(root.join("project.json"), b"{\"name\":\"consumer\"}\n").unwrap();
+                symlink("/", root.join("root-link")).unwrap();
+                let original = fs::read(root.join("project.json")).unwrap();
+                let registry = registry_v2_read_write_fixture(kind, "root-link");
+                let grant = format!("{kind}=root-link");
+                let result = add_registry_with(
+                    &super::super::discover(root, &BTreeSet::new()),
+                    &BTreeSet::new(),
+                    RegistryAddRequest {
+                        specifier,
+                        entrypoint_selector: None,
+                        command_selector: Some("root-scope-tool"),
+                        name_selector: None,
+                        dependency_selector: None,
+                        dry_run,
+                        explicit_runtime_args: &[],
+                        grants: &[grant],
+                        offline: false,
+                    },
+                    &registry,
+                );
+                let label = format!("{kind} dry_run={dry_run}");
+                match result {
+                    Err(error) if error.contains("filesystem root") => {}
+                    other => {
+                        failures.push(format!("{label}: expected root refusal, got {other:?}"))
+                    }
+                }
+                if fs::read(root.join("project.json")).ok().as_deref() != Some(original.as_slice())
+                {
+                    failures.push(format!("{label}: project.json changed"));
+                }
+                if root.join(package_store::TOOL_LOCK).exists() {
+                    failures.push(format!("{label}: tool lock was created"));
+                }
+                if root.join("target").exists() {
+                    failures.push(format!("{label}: target/cache was created"));
+                }
+            }
+        }
+        assert!(failures.is_empty(), "{}", failures.join("\n"));
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn registry_v2_scoped_paths_remain_admitted_for_preview_and_activation() {
+        use std::os::unix::fs::symlink;
+
+        let specifier = "jsr:@scope/root-scope-tool@1.2.3";
+        let mut failures = Vec::new();
+        for kind in ["read", "write"] {
+            for (path, use_symlink) in [("config", false), (".", false), ("linked-config", true)] {
+                for dry_run in [true, false] {
+                    let temp = tempfile::tempdir().unwrap();
+                    let root = temp.path();
+                    fs::write(root.join("project.json"), b"{\"name\":\"consumer\"}\n").unwrap();
+                    fs::create_dir(root.join("config")).unwrap();
+                    if use_symlink {
+                        symlink("config", root.join("linked-config")).unwrap();
+                    }
+                    let original = fs::read(root.join("project.json")).unwrap();
+                    let registry = registry_v2_read_write_fixture(kind, path);
+                    let grant = format!("{kind}={path}");
+                    let label = format!("{kind} path={path:?} dry_run={dry_run}");
+                    let result = add_registry_with(
+                        &super::super::discover(root, &BTreeSet::new()),
+                        &BTreeSet::new(),
+                        RegistryAddRequest {
+                            specifier,
+                            entrypoint_selector: None,
+                            command_selector: Some("root-scope-tool"),
+                            name_selector: None,
+                            dependency_selector: None,
+                            dry_run,
+                            explicit_runtime_args: &[],
+                            grants: &[grant],
+                            offline: false,
+                        },
+                        &registry,
+                    );
+                    if result.is_err() {
+                        failures.push(format!("{label}: expected success, got {result:?}"));
+                    }
+                    let manifest = fs::read(root.join("project.json")).ok();
+                    if dry_run && manifest.as_deref() != Some(original.as_slice()) {
+                        failures.push(format!("{label}: preview changed project.json"));
+                    }
+                    if !dry_run && manifest.as_deref() == Some(original.as_slice()) {
+                        failures.push(format!("{label}: activation did not update project.json"));
+                    }
+                    if dry_run && root.join(package_store::TOOL_LOCK).exists() {
+                        failures.push(format!("{label}: preview created tool lock"));
+                    }
+                    if !dry_run && !root.join(package_store::TOOL_LOCK).exists() {
+                        failures.push(format!("{label}: activation did not create tool lock"));
+                    }
+                }
+            }
+        }
+        assert!(failures.is_empty(), "{}", failures.join("\n"));
+    }
+
     #[test]
     fn readonly_cache_probe_does_not_create_missing_components() {
         let temp = tempfile::tempdir().unwrap();
@@ -3683,6 +3799,62 @@ mod tests {
                 .get(&key)
                 .cloned()
                 .ok_or_else(|| format!("fixture has no {key}"))
+        }
+    }
+
+    fn registry_v2_read_write_fixture(kind: &str, path: &str) -> FixtureRegistry {
+        let cli = crate::compile::compile_source(
+            r#"(console:log "must not be invoked")"#,
+            Some(Path::new("cli.lykn")),
+            false,
+            false,
+        )
+        .unwrap()
+        .into_bytes();
+        let descriptor = serde_json::to_vec(&serde_json::json!({
+            "version": 2,
+            "package": "@scope/root-scope-tool",
+            "packageVersion": "1.2.3",
+            "entrypoints": {"./cli": "./cli.js"},
+            "assets": [],
+            "commands": [{
+                "name": "root-scope-tool",
+                "entrypoint": "./cli",
+                "capabilities": [{"kind": kind, "base": "consumer", "path": path}]
+            }]
+        }))
+        .unwrap();
+        let files = BTreeMap::from([
+            ("cli.js".to_owned(), cli),
+            (package_store::DESCRIPTOR_FILE.to_owned(), descriptor),
+        ]);
+        let manifest = files
+            .iter()
+            .map(|(path, bytes)| {
+                (
+                    format!("/{path}"),
+                    serde_json::json!({
+                        "size": bytes.len(),
+                        "checksum": package_store::sha_integrity(bytes),
+                    }),
+                )
+            })
+            .collect::<serde_json::Map<_, _>>();
+        let mut responses = BTreeMap::from([(
+            "@scope/root-scope-tool/1.2.3_meta.json".to_owned(),
+            serde_json::to_vec(&serde_json::json!({
+                "exports": {"./cli": "./cli.js"},
+                "manifest": manifest,
+            }))
+            .unwrap(),
+        )]);
+        for (path, bytes) in files {
+            responses.insert(format!("@scope/root-scope-tool/1.2.3/{path}"), bytes);
+        }
+        FixtureRegistry {
+            responses,
+            requests: Mutex::new(Vec::new()),
+            mutate_after_request: None,
         }
     }
 

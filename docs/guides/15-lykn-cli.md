@@ -413,8 +413,11 @@ A v2 provider may declare extra read, write, environment or network scopes on
 each command. `plugin add` shows these separately from automatic asset and
 context grants. A declaration requires an exact repeatable
 `--grant=CATEGORY=RESOURCE` for each requested scope; broad `--runtime-arg`
-permissions do not acknowledge a declaration. Missing or mismatched consent
-refuses before changing the consumer manifest or package cache. Paths are
+permissions do not acknowledge a declaration during installation. Missing or
+mismatched installer acknowledgment refuses before changing the consumer
+manifest or package cache. This is not a universal runtime-consent protocol:
+legacy and manually written registrations retain consumer-owned runtime
+policy, and the selected runtime enforces its actual permissions. Paths are
 consumer-relative, and a single leading `./` is normalized for matching.
 
 The consumer manifest editor preserves object order and exact signed/unsigned
@@ -628,12 +631,78 @@ add a static command profile:
 }
 ```
 
-`commands` may be omitted or empty. Every listed command must name an
-advertised executable export. Command names are unique; summaries are optional
-and remain fixed when a consumer renames the installed command. Each capability
-uses only `read`, `write`, `env` or `net`; read/write paths are consumer-relative
-and support one leading `./`. A command can run only after the consumer
-acknowledges every listed capability with its exact `--grant` token.
+### Provider metadata versions and v2 declarations
+
+The version inside `lykn.plugin` and the generated `lykn-plugin.json`
+descriptor describes provider metadata. It is separate from package SemVer.
+Version 1 remains strict: a v1 source or descriptor must not contain
+`commands`, including `null` or an empty array. Version 2 is supported by hosts
+that implement it; older hosts reject it. This does not change the consumer
+catalogue, invocation context, or `lykn.plugins.lock.json`, which remain version
+1. The published `@lykn/plugin-fixture@0.1.0` example is v1; the v2 examples
+here describe local, staged and generated providers, not a published v2 package.
+
+The source metadata and generated descriptor have different shapes:
+
+| Field | `lykn.plugin` source | Generated `lykn-plugin.json` descriptor |
+|---|---|---|
+| `version` | Required integer `1` or `2` | Required supported metadata version |
+| `package`, `packageVersion` | Taken from the enclosing package metadata | Required exact package identity and SemVer |
+| `entrypoints` | Required list of public export keys | Required map from public export keys to emitted JavaScript files |
+| `assets` | Optional list; omitted means `[]` | Required array, including when empty |
+| `commands` | Optional in v2; omitted/empty means fallback, `null` is invalid | Optional in v2 with the same fallback/null rules |
+
+Version 1 rejects a `commands` field altogether. Version 2 accepts up to 32
+command declarations. Each declaration has a required `name` (1–128 ASCII
+bytes, matching `[a-z][a-z0-9-]*`) and an `entrypoint` naming an advertised
+executable export. An optional, non-null `summary` is nonblank, 1–160 Unicode
+scalar values, and contains no terminal, line-separator or bidi-formatting
+controls. Duplicate JSON fields are rejected during strict metadata decoding.
+Optional `capabilities` is a non-null array of at most 32 requests; omission
+means an empty list. Unknown fields or capability kinds, duplicate names,
+duplicate normalized requests, and malformed declarations are rejected even
+when a declaration is not selected. Omitted or empty v2 `commands` preserves
+the existing package-basename fallback.
+
+The only capability request shapes are:
+
+| Kind | Fields and limits |
+|---|---|
+| `read`, `write` | `{ "kind": "read", "base": "consumer", "path": "config/greeting.json" }`; path is 1–4096 UTF-8 bytes, relative to the consumer, with an optional single leading `./`. Clean slash-separated components are required; absolute paths, drive paths, backslashes, controls, empty/traversal components, wildcards and commas are refused. `.` explicitly requests the consumer project directory and still needs consent. Existing or lexical filesystem-root scopes are refused; a scoped non-root symlink is allowed. This is not a promise of confinement after filesystem changes. |
+| `env` | `{ "kind": "env", "name": "GREETING_STYLE" }`; name is 1–128 ASCII bytes matching `[A-Za-z_][A-Za-z0-9_]*`. `LYKN` and `LYKN_PLUGIN_CONTEXT` are supplied automatically and cannot be requested. |
+| `net` | `{ "kind": "net", "host": "example.org:443" }`; host is 1–259 ASCII bytes. Its nonempty host portion uses only ASCII letters, digits, `.` and `-`; an optional port is nonempty ASCII decimal digits parsed as an unsigned 16-bit integer (0–65535). This is not DNS-label validation. Wildcards and the existing unsupported IPv6 forms are refused. |
+
+New summaries and capability resources reject Unicode control characters plus
+U+061C, U+200E/U+200F, U+2028/U+2029, U+202A–U+202E and U+2066–U+2069.
+Ordinary Unicode paths remain supported. These are v2 metadata limits; they do
+not add bounds to v1 metadata, manual registrations, `--as`, or existing
+consumer runtime policy.
+
+One declared command is selected per add. A sole declaration is inferred;
+multiple declarations require `--command` or an `--entrypoint` that uniquely
+selects one. Supplied selectors must agree. `--as` changes only the installed
+alias and cannot disambiguate profiles. An advertised executable export with
+no matching declaration remains eligible for bare-export fallback, but a
+matching declaration cannot bypass selection or consent. `--command` selects
+metadata only: it adds no provider argument or new context field. The static
+summary remains fixed when the consumer renames the command; fallback help uses
+the selected installed name.
+
+For every capability on the selected declaration, installation requires an
+exact repeatable `--grant=CATEGORY=RESOURCE`, even if `--runtime-arg` already
+grants a broader runtime scope. Paths match after only the optional leading
+`./` normalization; environment names and hosts preserve their exact spelling.
+No ancestor, case or coverage inference is performed. Duplicate, unrequested or
+unsupported grant tokens are refused. Assets and the two Lykn environment
+variables are automatic, not extra capability requests. Missing acknowledgment
+is reported by both add and dry-run before persistent preparation or manifest
+activation. This records the installer's acknowledgment of the declaration;
+it does not establish a universal runtime consent protocol.
+
+`lykn build` validates source metadata and emits the compiled JavaScript and
+assets. `lykn dist` emits the package descriptor. Authors should rebuild after
+editing source or metadata; Lykn does not store a source-freshness hash for the
+compiled output.
 
 Workspace runtime imports belong in the root `project.json`, where Lykn resolves
 them for source runs and derives the staged JSR import map. For example, the
