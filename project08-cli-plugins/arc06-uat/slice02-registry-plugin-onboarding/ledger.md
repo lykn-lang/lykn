@@ -8,6 +8,17 @@ conditional sequence. Complete source-cited readback accepted; approved same
 Luna/high context owns source/index/build for initial implementation, corrections0/5. All nine
 rows remain open; static body reads are not install/runtime/platform evidence.
 
+Initial candidate0f9360ef full gate failed Clippy; follow-up clean
+db9c5f45acc8ad74b7a5628a365f4cee6d3f0878/tree9a4ca256352050f8e0fc1e4183746dab11c9e1ab
+full Mac gate0 is retained but independently HELD. Complete CDC source review,
+own actual public add/invoke, config-copy preparation/invocation failure and
+known offline preview mismatch are recorded in artifacts/cdc-db9c-review.md.
+Correction01 prepared for new lint suppressions/shared work, offline export
+preservation/static admission, portable generated file grants and typed lock
+durability fail-stop. Root approved scope; executed0/5 until accepted readback.
+CC returned source/index/build to CDC; no source repair/acceptance or Linux proof
+by this review. Nine rows stay open, prior S01 history unchanged.
+
 | ID | Criterion | Verify | Significance | Origin | Status | Evidence | Notes |
 |---|---|---|---|---|---|---|---|
 | A06-S02-01 | A fresh consumer installs and invokes the actual public v1 JSR fixture without hand registration. | Cold public add, inspect root import/registration/tool lock, invoke actual output/assets/context. | correctness-grade | Nonlocal consumer UAT | open | | Existing immutable 0.1.0, no new publication. |

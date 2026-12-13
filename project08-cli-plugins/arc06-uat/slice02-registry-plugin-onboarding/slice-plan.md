@@ -1,6 +1,6 @@
 # Arc06 S02 — registry plugin onboarding
 
-Status: active initial assignment; 2026-12-12. [Arc](../arc-plan.md), [ledger](ledger.md).
+Status: first candidate held; correction01 prepared, 2026-12-12. [Arc](../arc-plan.md), [ledger](ledger.md).
 Requires independently locally accepted S01 primitives and refreshed exact source
 baseline under [Arc06's bounded sequencing amendment](../artifacts/initial-batch-sequencing.md).
 The local gate is met at6bf3831; canonical child/platform closure remains held.
@@ -47,9 +47,25 @@ or new publication made. Public fresh installation remains an original criterion
 
 ## Assignment history
 
+Initial author returned clean db9c5f45acc8ad74b7a5628a365f4cee6d3f0878,
+tree9a4ca256352050f8e0fc1e4183746dab11c9e1ab, with unchanged Mac gate0
+(CLIlib104/bin248/lang1222, Lykn1578/67steps/docs482). This is actual author
+evidence, not acceptance: CDC complete immutable review and owned public controls
+found five bounded original-contract issues in
+[the review](artifacts/cdc-db9c-review.md). Root approved repair: remove three new
+lint suppressions through actual shared typed preparation/writer work; preserve
+offline same-pin prepared export union; reject known offline coverage omissions
+before preview; persist generated exact-file grants relative to consumer root;
+stop with typed nonzero COMMITTED on lock durability uncertainty before manifest
+activation. Already-active registration must not be falsely called inactive.
+No new architecture/dependency/public hook or platform waiver. Initial0f full
+gate failure, db9c passing held gate and author qualification remain history.
+All nine rows open; source lease with CDC until correction readback accepted.
+
 | Prompt | Predecessor / status | Scope |
 |---|---|---|
 | `arc06-uat/slice02-registry-plugin-onboarding/cc-prompt.md` | Initial S02 issued060db1a8/readback accepted; independently locally reviewed6bf3831 under explicit sequence | Exact JSR add/prep/manifest-last activation, public cold/offline/recovery/override proof and maintained guide/example. Reused approved CC context owns source/index/build; S020/5. No source candidate or acceptance from handoff. |
+| `arc06-uat/slice02-registry-plugin-onboarding/cc-prompt-iteration01.md` | Prepared from independently held clean db9c5f45;0/5→1/5 only on accepted readback | Five original-contract repairs, actual shared preparation/writer reuse and affected multi-export/relocation/transaction controls; no S03 before local pass. |
 
 ## User outcome and public contract
 
