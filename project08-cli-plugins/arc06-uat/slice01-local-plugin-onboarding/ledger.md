@@ -16,6 +16,11 @@
 
 ## Version history
 
+- 2026-12-12 correction02 prepared: root-authorized bounded file-URL prerequisite
+  for the actual spaced-checkout scaffold/full-gate failure, plus missing original
+  runtime-denial/broken-consumer controls. Candidate b76773e5 remains proposed
+  only; all nine rows retained open, Linux and independent acceptance pending.
+
 - 2026-12-12 refinement01: make S01-04's accepted numeric input/refusal boundary
   explicit before source edits. Root accepted no-mutation refusal rather than
   broad parser/serde-feature/discovery expansion; A06-UAT-01 retains UX debt.

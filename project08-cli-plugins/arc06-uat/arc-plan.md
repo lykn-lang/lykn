@@ -2,7 +2,7 @@
 arc: arc06-uat
 project: project08-cli-plugins
 status: active
-version: "0.3"
+version: "0.4"
 implementation-source: release/0.6.x
 ---
 
@@ -119,6 +119,19 @@ work with existing v1 providers; S03 owns explicit compatible schema evolution.
 
 ## Initial slices and sequence
 
+S01 gate prerequisite, authorized 2026-12-12: candidate `b76773e5` reaches
+the unchanged full native gate but the generated scaffold's macro import fails
+on the mandated spaced task checkout. The same generated specimen/config/path
+fails with both current and immutable accepted08 hosts. Root explicitly permits
+a bounded file-URL-to-native-path repair in env bootstrap, primary/embedded
+macro-imports and pass0, with focused native/source/embedded regressions and
+exact required dependency metadata/locks. Use pinned standard Deno path semantics
+and native `url` with std; no node:url, handwritten decoder, grammar/SDK/general
+resolver redesign, checkout relocation or gate weakening. Existing non-file
+resolution stays intact. This prerequisite belongs to S01-07/08, all original
+rows remain open, and no Linux or acceptance claim follows from the baseline
+comparison. Details and correction accounting live in the S01 plan/prompt.
+
 | Slice | User-visible result | Dependencies |
 |---|---|---|
 | [S01 — local onboarding](slice01-local-plugin-onboarding/slice-plan.md) | Add a separately authored local provider without hand-writing consumer registration or host paths. | Current accepted language/reference; first implementation candidate. |
@@ -210,6 +223,10 @@ resolved or explicitly deferred with owners. P08-11 human project acceptance,
 P08-10 project composition and Arc04 adoption remain separate gates.
 
 ## Version history
+
+- v0.4 — 2026-12-12: record root-authorized S01 full-gate file-URL prerequisite
+  before coding; preserve candidate b76773e5 and both failed full-gate attempts.
+  No sequencing amendment, row closure or external authority added.
 
 - v0.3 — 2026-12-12: pre-edit S01 refinement01 resolves numeric preservation
   via root-accepted exact-integer support/unchanged refusal boundary; add concrete

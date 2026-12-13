@@ -38,9 +38,10 @@ are checked before spawn. Explicitly preserve old manual registration controls.
 | `arc06-uat/slice01-local-plugin-onboarding/cc-prompt.md` | 2026-12-12; none | Issued at planning925f02a9 to `/root/cdc_arc06/cc_arc06_s01`, requested OpenAI gpt-6-luna/high, fork none. Superseded before source edits by refinement01; preserved original assignment. |
 | `arc06-uat/slice01-local-plugin-onboarding/cc-prompt-iteration01.md` | 2026-12-12; initial prompt | Issued at planningbb4c6de8 to same CC, acknowledged. Active pre-edit refinement: exact ordered integer JSON/unsupported-numeric refusal and corrected CC close-record ownership. Initial superseded before source edits; executed corrections0/5. |
 
-Current assignment is active refinement01, preserving initial prompt/history.
-CC owns task
-source/index/build until explicit return. CDC owns all
+Candidate `b76773e5f0f8adf1b13ca68b7107362362904d75` was returned clean after
+refinement01, with focused tests passing and full `make check` failed at the
+macro file-URL scaffold boundary. It is proposed-done only. CDC received the
+source/index/build lease; correction02 below is the next assignment. CDC owns all
 canonical planning; only `artifacts/cc-execution.md` is delegated serially to CC
 for intake/process evidence, plus doer-authored closing-report.md, committed by
 CDC after return. Plans/ledgers/prompts/independent records remain CDC-owned.
@@ -64,6 +65,45 @@ method; CC reports source still clean08. No executed implementation correction
 has occurred. Root decision and discriminating native tests govern S01-04.
 
 ## Author intake coverage and readiness
+
+### Post-candidate bounded prerequisite (correction02)
+
+The unchanged full gate failed in `scaffold_runway` after successful clippy/fmt
+and 239 native units: generated test compilation looked for
+`Application%20Support/.../packages/testing`. CC retained both full-gate attempts,
+then reproduced the same error on the same generated specimen/config/path with
+current and immutable accepted08 binaries; this establishes that comparison,
+not a green gate or a general regression clearance. Root explicitly authorized
+repairing only file-URL conversion in env bootstrap, primary/embedded macro
+imports and pass0, with focused regressions and exact required dependency locks.
+
+CDC read env1–205, deno1–210, pass0 file branch/existing ASCII test, both mirrored
+macro conversion sites, compiler-owned manifests/locks and root lock population.
+JavaScript/Deno entrypoint and anti-patterns were read fully (767/1166 lines,
+truncated entrypoint range recovered); error rules ID01–05, runtime ID11/12/17/18,
+and No-Node ID24/25 apply: use standard native conversion, contextual ordinary
+errors and no new compatibility import. Rust full anti-pattern/error obligations
+remain. Failed guessed guide paths and curl denied-network attempt contributed
+no design evidence; corrected file paths/escalated primary-source read succeeded.
+
+Selected API: Deno `fromFileUrl` from pinned `@std/path@1.1.4/from-file-url`,
+already in root lock's package population with internal1.0.12; source+embedded
+compiler configs/locks must own this dependency and remain synchronized. Native
+`url2.5.9` with explicit std, no optional serde, parses file URLs then verifies
+scheme and calls `to_file_path`, mapping parse/conversion errors to LyknError.
+Actual downloaded Cargo metadata/source confirms default=std, Rust minimum1.63,
+dependencies form_urlencoded1.2.3, idna1.1.0 (compiled_data) and percent-encoding
+2.3.2; capture the actual resolved transitive/ICU footprint and permit no unrelated
+updates. No existing native sound conversion was found. This sole product crate
+exception and exact required Deno/Cargo metadata/locks implement root's bounded
+repair; no handwritten decoder, node:url, grammar/SDK/resolver redesign or helper
+language exception. Source freshness/cache redesign is not authorized.
+
+Correction02 also completes original S01-06/07 actual runtime denial and broken
+consumer-build controls candidly missing from CC's report; these are retained
+criteria, not new scope. All nine rows remain open, executed corrections0/5 until
+the correction is actually begun (then1/5, initial refinement was pre-edit).
+No S02 sequencing amendment or Linux/close acceptance is made here.
 
 CDC complete reads before issue (initial truncation recovered with bounded
 ranges): framework SKILL1–574/posture01–03; methodology1–677 (390–445 recovered);

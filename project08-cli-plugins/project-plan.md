@@ -1,7 +1,7 @@
 ---
 project: project08-cli-plugins
 status: active
-version: "1.26"
+version: "1.27"
 planned-release: null
 implementation-source: release/0.6.x
 depends-on: []
@@ -39,6 +39,15 @@ context gates batch composition. [Arc06's current preflight](arc06-uat/arc-plan.
 records dedicated clean task inputs and serial ownership. All 36 child/nine arc
 rows remain open; project seven done/fourteen open. The planning-only checkpoint
 below is retained as dated history and superseded for this bounded batch.
+
+S01 candidate b76773e5 is locally committed but unaccepted: the full native gate
+exposed a file-URL decoding failure on the mandated spaced checkout, reproduced
+on the same generated specimen with both current and immutable accepted08 hosts.
+Root authorized the narrow standard-API conversion prerequisite and focused
+regressions, including its exact required dependency metadata/locks. See
+[the recorded scope](arc06-uat/slice01-local-plugin-onboarding/slice-plan.md#post-candidate-bounded-prerequisite-correction02).
+No row closes or dependent implementation/remote action is authorized by this
+observation; original platform and independent gates remain.
 
 **Current 2026-12-12 — UAT planning:** Duncan endorsed automatic consumer setup
 and requested detailed slice plans plus an open-ended UAT home. There was a
@@ -535,6 +544,10 @@ implementer has been dispatched and no source files changed. Implementation,
 independent review, composition and human acceptance remain future work.
 
 ## Version history
+
+- **v1.27 — 2026-12-12:** bubble up root-authorized S01 file-URL gate prerequisite
+  at candidate b76773e5 before coding. Preserve full-gate failures and every row;
+  no sequencing amendment, platform acceptance or external action.
 
 - **v1.26 — 2026-12-12:** record the explicit four-slice Arc06 Autonomous
   implementation authorization, unchanged selected models, dedicated task homes,
