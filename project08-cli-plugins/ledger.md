@@ -2,6 +2,15 @@
 
 Plan: [CLI plugins](project-plan.md). Opened 2026-12-08.
 
+Current S02 follow-through2026-12-12: exact db9c5f45/tree9a4ca256 author full
+Mac gate0 remains independently HELD for five original-contract repairs, with
+own public add/invoke0 and reproduced copied-consumer asset denial/offline
+preview mismatch. [Correction01](arc06-uat/slice02-registry-plugin-onboarding/cc-prompt-iteration01.md)
+issued d21baaca/readback accepted, same approved CC exclusive lease, used1/5.
+S03 v2 design is explicitly approved separately, but no S03 source until exact
+corrected S02 local pass. All37 child/nine arc open; project seven done/fourteen
+open/twenty-one unchanged. Latest-source Linux and human endpoints retained.
+
 Current S01 follow-through2026-12-12: candidate6bf3831 has independent local
 source/Mac/public-process PASS (own warmed full gate0, separate pristine-old
 public scaffold recovery and canonical JS/native provider runtime witness).

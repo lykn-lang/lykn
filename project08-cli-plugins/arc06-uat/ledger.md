@@ -20,6 +20,17 @@ issued060db1a8 to the same approved CC; complete source-cited readback accepted,
 source/index/build expressly transferred for initial implementation at6bf3831,
 new slice corrections0/5.37 child/nine arc rows stay open.
 
+S02 current follow-through: first0f gate failed; clean db9c5f45/tree9a4ca256
+author Mac full gate0 is retained but independent local verdict HOLD. Own public
+add/invoke succeeded; exact review identifies new lint suppressions/duplicated
+preparation, offline export preservation/static admission, absolute generated
+asset policy and tool-lock durability continuation. Root approved five bounded
+original-contract repairs. Preserved147-line correction01 issued d21baaca,
+concrete readback accepted, same CC exclusive source/index/build/executed1/5.
+[Review](slice02-registry-plugin-onboarding/artifacts/cdc-db9c-review.md) and
+[assignment](slice02-registry-plugin-onboarding/cc-prompt-iteration01.md) retain
+actual identities/controls. No S02 local pass/S03 coding or canonical close.
+
 | ID | Criterion | Verify | Significance | Origin | Status | Evidence | Notes |
 |---|---|---|---|---|---|---|---|
 | A06-01 | Local onboarding is independently accepted. | Reconcile all S01 rows and actual separate-consumer invocation. | correctness-grade | UAT manual setup finding | open | | [S01 ledger](slice01-local-plugin-onboarding/ledger.md). |
@@ -33,6 +44,9 @@ new slice corrections0/5.37 child/nine arc rows stay open.
 | A06-09 | The delivered UAT changes compose under fresh independent review. | Reconcile all child/arc rows and additional intake, actual final candidate/gates and unresolved findings; record verdict, close and retrospective. | serious | Framework arc composition | open | | No closure from planning or implementer proposed-done alone. |
 
 ## Version history
+
+- v0.8 — 2026-12-12: preserve held S02 candidate, independent controls and first
+  correction with concrete source lease/readback; no acceptance/count change.
 
 - v0.6 — 2026-12-12: independent local S01 pass and bounded sequence, all37/nine
   canonical rows and latest-source platform/affected review retained open.

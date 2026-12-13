@@ -2,7 +2,7 @@
 arc: arc06-uat
 project: project08-cli-plugins
 status: active
-version: "0.7"
+version: "0.8"
 implementation-source: release/0.6.x
 ---
 
@@ -16,6 +16,15 @@ produced; slice evidence stays in its owning slice's `artifacts/`. No empty
 artifact or close-record placeholders are created during planning.
 
 ## Authority and current finding
+
+S02 implementation checkpoint: clean db9c5f45/tree9a4ca256 has actual author
+Mac full gate0, but complete CDC review holds local acceptance on five original
+onboarding/preservation/transaction findings. Independent public add/invoke
+succeeded; copied-consumer asset denial and static offline preview mismatch are
+preserved in [exact review](slice02-registry-plugin-onboarding/artifacts/cdc-db9c-review.md).
+Correction01 issued d21baaca, concrete readback accepted/CC exclusive lease,
+executed1/5; S03 coding still waits for corrected local S02 pass. No new scope,
+waiver, remote action or row closure.37 child/nine arc rows remain open.
 
 Current local checkpoint: S01 clean6bf3831 has independent local source/Mac/
 public-process PASS with actual canonical JS/native provider runtime witness.
