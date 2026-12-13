@@ -162,7 +162,7 @@ enum Commands {
         #[arg(short, long)]
         check: bool,
     },
-    /// Check .lykn syntax
+    /// Check .lykn source semantics
     Check {
         /// Files to check
         files: Vec<PathBuf>,

@@ -101,33 +101,47 @@ pub fn compile_file_with_module_specifier_resolver(
     )
 }
 
-/// Validate lykn source through read → expand → classify under the DD-58 mode
-/// for `file_path` (strict for `.lykn`, exempt `.lyk`), without codegen.
+/// Prepare and analyze lykn source under the DD-58 mode for `file_path`
+/// (strict for `.lykn`, exempt `.lyk`), without codegen.
 ///
-/// Used by `lykn check` so the validation compiler enforces the same
-/// closed-namespace rule as `lykn compile`/`build`.
+/// Used by `lykn check` so it enforces the same semantic checks as
+/// `lykn compile`/`build` while retaining its no-emission behavior.
 pub fn check_strict(source: &str, file_path: &Path) -> Result<(), CompileError> {
+    prepare_source(
+        source,
+        Some(file_path),
+        classifier_options_for(Some(file_path)),
+    )
+    .map(|_| ())
+}
+
+/// Read, expand, resolve, validate, classify and analyze a source unit before
+/// any emission path consumes it.
+fn prepare_source(
+    source: &str,
+    file_path: Option<&Path>,
+    classify_opts: classifier::ClassifierOptions,
+) -> Result<analysis::AnalyzedUnit, CompileError> {
     let forms = reader::read(source)?;
     let imports: Option<HashMap<String, String>> =
         crate::config::read_effective_project_config_optional()
             .map(|c| c.imports.into_iter().collect());
-    let forms = expander::expand(forms, Some(file_path), imports.as_ref())?;
+    let forms = expander::expand(forms, file_path, imports.as_ref())?;
     // DD-61 §A1/§A3: resolve names (tag atoms) so dispatch sites consume the
     // tag via `as_form_head` — a lexically bound head is no longer a form.
     let forms = resolver::resolve(&forms);
     validate_compile_forms(&forms)?;
-    classifier::classify_with_options(&forms, classifier_options_for(Some(file_path))).map_err(
-        |diags| {
-            CompileError::Analysis(
-                diags
-                    .iter()
-                    .map(|d| format!("{d}"))
-                    .collect::<Vec<_>>()
-                    .join("\n"),
-            )
-        },
-    )?;
-    Ok(())
+    let classified = classifier::classify_with_options(&forms, classify_opts).map_err(|diags| {
+        CompileError::Analysis(
+            diags
+                .iter()
+                .map(|d| format!("{d}"))
+                .collect::<Vec<_>>()
+                .join("\n"),
+        )
+    })?;
+
+    analysis::analyze(classified).map_err(|failure| CompileError::Analysis(failure.to_string()))
 }
 
 /// Compile lykn source text through the full pipeline.
@@ -199,43 +213,8 @@ fn compile_source_inner(
     classify_opts: classifier::ClassifierOptions,
     module_specifier_resolver: Option<lykn_lang::codegen::format::ModuleSpecifierResolver>,
 ) -> Result<String, CompileError> {
-    // 1. Parse S-expressions
-    let forms = reader::read(source)?;
-
-    // 2. Expand macros (with project-level import map if available)
-    let imports: Option<HashMap<String, String>> =
-        crate::config::read_effective_project_config_optional()
-            .map(|c| c.imports.into_iter().collect());
-    let forms = expander::expand(forms, file_path, imports.as_ref())?;
-
-    // 2a. DD-61 §A1/§A3 — resolve once: tag every atom (BindingDef/BindingRef/
-    // Unresolved). Downstream dispatch reads the tag via `as_form_head`, so a
-    // lexically bound head resolves to a plain call (DD-60 D1), not a macro/form.
-    let forms = resolver::resolve(&forms);
-
-    validate_compile_forms(&forms)?;
-
-    // 3. Classify into surface forms (DD-58 strict for `.lykn`, exempt `.lyk`)
-    let classified = classifier::classify_with_options(&forms, classify_opts).map_err(|diags| {
-        CompileError::Analysis(
-            diags
-                .iter()
-                .map(|d| format!("{d}"))
-                .collect::<Vec<_>>()
-                .join("\n"),
-        )
-    })?;
-
-    // 4. Run static analysis and retain its forms/registry as one unit.
-    let unit = analysis::analyze(classified).map_err(|failure| {
-        let msgs: Vec<String> = failure
-            .diagnostics()
-            .iter()
-            .filter(|d| d.severity == Severity::Error)
-            .map(|d| format!("{d}"))
-            .collect();
-        CompileError::Analysis(msgs.join("\n"))
-    })?;
+    // 1–4. Prepare one semantic unit for every compile output route.
+    let unit = prepare_source(source, file_path, classify_opts)?;
 
     // Print warnings to stderr
     for diag in unit.diagnostics() {
@@ -273,36 +252,7 @@ pub fn compile_source_with_dts(
     ),
     CompileError,
 > {
-    let forms = reader::read(source)?;
-
-    let imports: Option<HashMap<String, String>> =
-        crate::config::read_effective_project_config_optional()
-            .map(|c| c.imports.into_iter().collect());
-    let forms = expander::expand(forms, file_path, imports.as_ref())?;
-    // DD-61 §A1/§A3 — resolve names before classification (see compile path).
-    let forms = resolver::resolve(&forms);
-    validate_compile_forms(&forms)?;
-
-    let classified = classifier::classify_with_options(&forms, classifier_options_for(file_path))
-        .map_err(|diags| {
-        CompileError::Analysis(
-            diags
-                .iter()
-                .map(|d| format!("{d}"))
-                .collect::<Vec<_>>()
-                .join("\n"),
-        )
-    })?;
-
-    let unit = analysis::analyze(classified).map_err(|failure| {
-        let msgs: Vec<String> = failure
-            .diagnostics()
-            .iter()
-            .filter(|d| d.severity == Severity::Error)
-            .map(|d| format!("{d}"))
-            .collect();
-        CompileError::Analysis(msgs.join("\n"))
-    })?;
+    let unit = prepare_source(source, file_path, classifier_options_for(file_path))?;
 
     for diag in unit.diagnostics() {
         if diag.severity == Severity::Warning {

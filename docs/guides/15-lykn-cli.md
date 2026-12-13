@@ -192,7 +192,7 @@ output, use \`deno fmt\`.
 
 ---
 
-## ID-04: `lykn check` — Syntax Check
+## ID-04: `lykn check` — Source Check
 
 **Strength**: SHOULD
 
@@ -204,12 +204,12 @@ lykn check packages/myapp/main.lykn
 lykn check packages/myapp/**/*.lykn
 ```
 
-`lykn check` parses and analyzes the source without producing output.
-It reports:
-- Syntax errors
-- Unused bindings (warnings)
-- Missing type annotations
-- Unknown surface forms
+`lykn check` parses and analyzes the source without producing output files.
+It reports syntax and classification errors, reserved-name and other compile
+validation errors, and semantic errors such as incompatible typed literals,
+unknown constructors, and incomplete top-level matches. Compilation runs the
+same analysis, reports analysis warnings such as unused bindings, and then
+emits output.
 
 Use it in CI to catch issues before compilation.
 
@@ -879,7 +879,7 @@ that the JS codegen consumes.
 | `lykn compile FILE --kernel-json` | Debug kernel output |
 | `lykn fmt FILE` | Preview formatted source |
 | `lykn fmt -w FILE` | Format in place |
-| `lykn check FILE` | Syntax check |
+| `lykn check FILE` | Analyze source without output files |
 | `lykn run FILE` | Run .lykn or .js file |
 | `lykn test [PATTERNS]` | Run tests via Deno |
 | `lykn test --docs GLOB [--fence TAG]` | Test Markdown docs; `--fence` is opt-in and repeatable |
