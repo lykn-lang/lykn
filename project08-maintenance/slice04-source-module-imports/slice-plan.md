@@ -58,6 +58,30 @@ independent fresh-consumer verification at the final source revision and a
 correction/addendum to the older broad relative-import claim. Integration and
 GitHub closure remain explicit later actions.
 
+## Parallel handoff for Project 09
+
+**First executable result.** On the refreshed `release/0.6.x` baseline,
+capture the issue's relative `.lykn` failure beside the `.js` sibling
+control in a scratch workspace. Then deliver the approved workspace mapping
+through run, build and dist, with the source unchanged and a fresh staged
+consumer. Extend the same solution through the existing SI ledger rather
+than taking workspace success as standalone proof.
+
+**Likely ownership.** CLI source-to-output routing, package staging and
+focused run/build/dist consumer tests. Inspect `crates/lykn-cli/src/dist.rs`
+and the current run/build dispatch before choosing the common point that
+knows source and output identity. Prefer resolving against actual known
+workspace source targets and preserving external imports. Resolve
+standalone, dynamic-import and diagnostic policy during source-ready design.
+Keep any shared CLI/config edits coordinated with #10. #9 owns compiler
+pattern internals separately.
+
+**Project 09 handoff.** Report whether the ticket fixes a gap consumed by
+Project 09's real `lib/htmx` fixture. Keep the source suffix result distinct
+from `lib/` staging and selective package exports. Suggested task branch
+`codex/lykn-11-source-module-imports`.
+
 ## Version history
 
 - 2026-12-13 v1.0: Own #11's source-suffix gap separately from accepted run routing.
+- 2026-12-13 v1.1: Prepared the isolated parallel handoff for Project 09.

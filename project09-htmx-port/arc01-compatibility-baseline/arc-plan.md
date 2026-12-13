@@ -1,7 +1,7 @@
 ---
 project: project09-htmx-port
-status: planned
-version: "1.0"
+status: active
+version: "1.1"
 ---
 
 # Compatibility baseline
@@ -35,3 +35,42 @@ proof. Record whether `lib/htmx/` can use existing build, dist and generated
 export paths as-is. Record the compatibility decision for distribution forms,
 the accepted browser matrix, and which upstream tests need equivalent
 real-substrate cases. The [arc ledger](ledger.md) owns those conclusions.
+## Real lib/htmx build and dist gate
+
+Arc01 Slice02 must exercise a real `lib/htmx/` member with the actual pinned
+Lykn CLI and its generated package. Put it in an owned scratch workspace or
+authorized task checkout, using the intended member path and source layout.
+Build a small functional fixture with a compiled sibling import (initially
+`./helper.js` in Lykn source), the core root, and an independent `./sse`
+entrypoint. Use distinct observable exports so a mislabeled or missing
+entrypoint fails. The SSE fixture exercises real browser EventSource on the
+separately specified loopback route.
+
+1. Run the supported `lykn build` and `lykn dist` on that workspace. Record
+   the pinned compiler, workspace files, commands, exit statuses, emitted
+   modules and generated manifest. Inspect the root and `./sse` export map
+   and the emitted sibling reference. The exact `lib/` path is part of the
+   oracle.
+2. In a fresh consumer, resolve the staged package as a package and exercise
+   both entrypoints. The consumer imports through the generated export map
+   outside the source and build tree. Assert the two distinct results and
+   the relative helper resolution; direct imports of individual generated
+   files do not establish this acceptance.
+3. Observe the actual resolved and retained module graphs with no import,
+   core only, and core plus SSE. Keep the package present in all three
+   conditions. The no-import case carries neither entrypoint; core only
+   carries no SSE; core plus SSE observes both. Preserve required
+   initialization. Repeat with the chosen application packaging route in
+   Arc05. If the graph tool cannot expose the evidence, record an open gate
+   and resolve the proof route before claiming success.
+4. Record a failing control for one broken export target or unresolved
+   sibling in the owned fixture. Keep this distinct from positive package
+   staging and from full upstream browser parity.
+
+HB-04 gates Arc01 exit and Arc02 entry. First try the established `.js`
+source spelling. If it succeeds, #11 can finish in its own lane. A remaining
+plan requirement for `.lykn` specifiers makes #11 an explicit prerequisite.
+A failure specific to `lib/`, generated exports or consumer resolution gets
+its own identified owner and fix or approved contract decision. Preserve the
+fixture, observed inputs, both package graphs and the fresh consumer recipe
+for independent reproduction.

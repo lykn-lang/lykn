@@ -1,7 +1,7 @@
 ---
 project: project08-maintenance
 status: active
-version: "1.0"
+version: "1.1"
 planned-release: null
 depends-on: []
 blocks: []
@@ -71,6 +71,26 @@ Arc01's optional-cache decision can proceed without implementing a new lock
 format. Arc02 is deliberately later than the 0.6.0 release; no date is promised.
 Numbers identify documents, not a mandatory execution sequence.
 
+## Parallel handoff for Project 09
+
+2026-12-13: the Operator asked to line up #11, #9 and #10 while Project 09
+starts its upstream inventory. The issue slices below own their existing
+acceptance contracts. [Project 09 ticket assessment and gate](../project09-htmx-port/project-plan.md#open-lykn-tickets-and-parallel-work)
+records where their results are consumed.
+
+| Issue | Prepared source lane | Isolate or coordinate |
+| --- | --- | --- |
+| #11 | [Source-module imports](slice04-source-module-imports/slice-plan.md#parallel-handoff-for-project-09) | Build, run and dist resolution. Own package-routing edits and stage tests in the assigned checkout. |
+| #9 | [Exported ADT pattern bindings](slice03-exported-adt-pattern-bindings/slice-plan.md#parallel-handoff-for-project-09) | Native/public compiler and paired pattern fixtures. Coordinate shared compiler work with Project 03 before dispatch. |
+| #10 | [Formatter layout](slice05-formatter-layout/slice-plan.md#parallel-handoff-for-project-09) | Formatter and golden tests. Settle layout/width policy and coordinate only the required shared CLI/config edits. |
+
+At dispatch, refresh the accepted source baseline and current worktrees, use
+separate non-default task branches and build directories, and assign one
+writer per lane. Choose one owner for any overlapping `main.rs`, config or
+crate-wide integration edits. Independently verify each candidate, then rerun
+affected build and fixture checks on the composed source. These are prepared
+handoffs. Issue assignments and source integration use their own scope.
+
 ## Delivery, verification and closure contract
 
 - Before execution, inspect current release/0.6.x source in its assigned source
@@ -111,3 +131,5 @@ every remaining obligation is accepted or transferred to a real committed home.
 - 2026-12-13 v1.0: Operator authorized planning/commit/push and nine issue tracking
   notes, confirmed the maintenance name/layout. Accounted for #3-7 and #9-12
   with six bounded slice candidates and two finite arcs; no implementation opened.
+- 2026-12-13 v1.1 — Stage #11, #9 and #10 as separate source lanes alongside
+  the Project 09 inventory. Record integration overlap and consumer triggers.

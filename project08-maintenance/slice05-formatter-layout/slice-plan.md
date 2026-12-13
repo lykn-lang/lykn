@@ -56,6 +56,26 @@ product goldens belong in the source test home. Exit requires all [FL rows](ledg
 independent golden/idempotence/semantic and required full-gate review, docs and
 affected authoring/book handoff. No claim of fresh runtime validation is made here.
 
+## Parallel handoff for Project 09
+
+**First executable result.** Get agreement on representative layouts and
+default/configurable width behavior. Use the issue's concrete function and
+a small set of long, nested and commented controls to make the proposed
+layout reviewable. Then deliver the selected formatting changes and the
+existing FL ledger checks.
+
+**Likely ownership.** `crates/lykn-cli/src/formatter.rs`, focused formatter
+tests and the affected CLI/docs surfaces. Keep token and reader semantics
+stable. Test widths, grouping, byte idempotence and the check/write modes.
+Manually review goldens. Preserve existing formatting across unrelated
+trees. Assign shared CLI/config wiring to one owner if it overlaps with #11.
+
+**Project 09 handoff.** Supply the chosen width policy and a before/after
+example representative of larger browser modules. This lane is independent
+of the port feasibility decision and of #9. Suggested task branch
+`codex/lykn-10-formatter-layout`.
+
 ## Version history
 
 - 2026-12-13 v1.0: Gave #10 a dedicated layout/width delivery home and policy gate.
+- 2026-12-13 v1.1: Prepared the isolated parallel handoff for Project 09.

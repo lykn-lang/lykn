@@ -1,8 +1,8 @@
 ---
 project: project09-htmx-port
 arc: arc01-compatibility-baseline
-status: preparation
-version: "1.0"
+status: active
+version: "1.1"
 depends-on: []
 ---
 
@@ -49,5 +49,14 @@ behavior, with the existing Canopy build as a specific compatibility consumer.
 Use `artifacts/` under this slice for a source manifest, parity matrix and
 decision readback. An independent reviewer rechecks the pins and verifies that
 the matrix, test population, public boundary and held decisions agree. The
-[ledger](ledger.md) defines the exit. Starting the execution or running a new
-experiment requires separate scope from this planning turn.
+[ledger](ledger.md) defines the exit. Browser or compiler feasibility execution
+belongs to Slice02.
+
+## Started on 2026-12-13
+
+The Operator opened the read-only inventory and parallel maintenance
+preparation. The first source receipt and surface map are recorded in
+[the upstream inventory](artifacts/upstream-inventory.md). The coordinator
+captured the pinned sources, distribution checksums and test-file counts.
+The full case mapping remains active. Slice02 owns the
+[real package gate](../arc-plan.md#real-libhtmx-build-and-dist-gate).

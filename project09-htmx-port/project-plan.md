@@ -1,7 +1,7 @@
 ---
 project: project09-htmx-port
-status: planned
-version: "1.0"
+status: active
+version: "1.1"
 planned-release: null
 depends-on: []
 blocks: []
@@ -19,7 +19,8 @@ scope.
 
 Planning lives on branch `planning`, in `.worktrees/planning` under
 `project09-htmx-port/`. The operator requested the full port and the planning
-project on 2026-12-13. This project opening authorizes planning. The source
+project on 2026-12-13. The follow-up authorizes the read-only upstream inventory
+and preparation of the maintenance handoffs. The source
 checkout, execution mode and contributor assignments are selected when work
 is authorized. Lykn release version, registry publication and Canopy adoption
 each require their own decision.
@@ -89,15 +90,39 @@ how to consume that tooling under repository policy in Arc01. Require real
 HTTP, browser DOM, history and EventSource observations for boundary claims.
 Keep original trials, failed checks and unresolved cases attributable.
 
+## Open Lykn tickets and parallel work
+
+2026-12-13 planning decision. The upstream inventory proceeds now. Three
+maintenance implementation lanes are prepared in their existing Project 08
+owners. Each has a separate source boundary and can be assigned independently.
+Their actual source pins and overlap are checked at dispatch.
+
+| GitHub issue | Project 09 impact and trigger | Parallel work and coordination |
+| --- | --- | --- |
+| [#11](https://github.com/lykn-lang/lykn/issues/11) — source-module imports | Conditional blocker at Arc01 exit and Arc02 entry. The reported `.lykn` suffix fails in staged JS, while the `.js` sibling spelling passed the issue repro. Project 09 tests that spelling in real `lib/htmx/` before deciding whether it needs the fix. | Module routing and staging lane. Independent of #9 and formatter core in #10. Coordinate later lock integration with #7 and package source maps with #4. [Handoff](../project08-maintenance/slice04-source-module-imports/slice-plan.md#parallel-handoff-for-project-09) |
+| [#9](https://github.com/lykn-lang/lykn/issues/9) — exported ADT pattern binding | Conditional requirement in Arcs02–04 if a module exports a type and also matches on its fields. Imported ADT ABI has a separate owner. | Local ADT metadata and pattern compilation lane. Independent of #11 and #10. Coordinate overlapping compiler changes with Project 03 and with #4 if source maps touch the same emitters. [Handoff](../project08-maintenance/slice03-exported-adt-pattern-bindings/slice-plan.md#parallel-handoff-for-project-09) |
+| [#10](https://github.com/lykn-lang/lykn/issues/10) — formatter layout | Nice-to-have throughout translation and review. Layout and width policy need a decision before implementation. | Formatter and golden cases lane. Separate from routing and ADTs. Coordinate any CLI/config wiring with #11 and keep formatting churn scoped. [Handoff](../project08-maintenance/slice05-formatter-layout/slice-plan.md#parallel-handoff-for-project-09) |
+| [#7](https://github.com/lykn-lang/lykn/issues/7) — project locks | Implicit Arc05 requirement for reproducible inputs. A verified frozen dependency set can satisfy Project 09 independently of the general lock feature. | Design can run alongside all three lanes. Coordinate add, workspace config, build and lock-aware cache work with #5, #11 and #6. [Owner](../project08-maintenance/arc01-dependency-lifecycle/arc-plan.md) |
+| [#4](https://github.com/lykn-lang/lykn/issues/4) — source maps | Nice-to-have with high debugging value in Arcs02–06. | Design and single-file fixtures can proceed in parallel. Coordinate emitter edits with #9 and multi-file delivery with #11. [Owner](../project08-maintenance/arc02-source-map-debugging/arc-plan.md) |
+| [#5](https://github.com/lykn-lang/lykn/issues/5) — dependency add | Nice-to-have for Arc05 consumer setup. Existing add behavior has a reconciliation owner. | Reconciliation can run alongside the three technical lanes. Coordinate any new cache or lock behavior with #6/#7. [Owner](../project08-maintenance/slice01-dependency-add-reconciliation/slice-plan.md) |
+| [#6](https://github.com/lykn-lang/lykn/issues/6) — cache wrapper | Nice-to-have for preparing registry inputs when a verification or consumer workflow needs them. | Disposition can proceed independently. Lock-aware implementation consumes the #7 contract. [Owner](../project08-maintenance/arc01-dependency-lifecycle/arc-plan.md) |
+| [#3](https://github.com/lykn-lang/lykn/issues/3) — diagnostic phase | No port dependency. The issue retest reports compile-time rejection and no emitted output. | Separate diagnostic phase decision. [Owner](../project08-maintenance/slice02-expression-diagnostic-disposition/slice-plan.md) |
+| [#12](https://github.com/lykn-lang/lykn/issues/12) — tail-position try | No port dependency under current semantics. Use explicit branch returns and keep catch/finally parity cases. | Separate language policy. Replay affected cases if a compiler re-pin takes that change. [Owner](../project08-maintenance/slice06-tail-try-contract/slice-plan.md) |
+
+The [real package gate](arc01-compatibility-baseline/arc-plan.md#real-libhtmx-build-and-dist-gate)
+is broader than #11. The gate requires both usable entrypoints, a fresh
+staged consumer and the expected import graphs. Completion of #11 alone
+does not discharge it.
+
 ## Roadmap
 
 | Arc | Deliverable | Prerequisite | Status |
 | --- | --- | --- | --- |
-| [01 Compatibility baseline](arc01-compatibility-baseline/arc-plan.md) | Pinned upstream artifacts, full surface/test inventory, parity protocol, package and host feasibility decisions | Known upstream inputs and existing Lykn source | Planned |
+| [01 Compatibility baseline](arc01-compatibility-baseline/arc-plan.md) | Pinned upstream artifacts, full surface/test inventory, parity protocol, package and host feasibility decisions | Known upstream inputs and existing Lykn source | Inventory started |
 | 02 Core request and swap | Executable Lykn slice for native activation, request construction, response selection, swaps and settlement, with upstream comparison | Arc01 contract and compiler/backend feasibility | Planned |
 | 03 Full core parity | Remaining triggers, inheritance, validation, synchronization, history, redirects, OOB and partials, configuration, lifecycle, imperative API and extension host | Arc02 baseline and Arc01 inventory | Planned |
 | 04 SSE extension | Full SSE 2.2.4 lifecycle, swapping, event triggers and close/reconnect behavior. Show core alone has no SSE graph and official extension consumers can use the port | Core extension and swap interfaces from Arc03 | Planned |
-| 05 Package and verify | Complete parity reconciliation, stdlib package and browser distributions, declaration/consumer checks, documentation and reproducible builds | Arc03 and Arc04 | Planned |
+| 05 Package and verify | Complete parity reconciliation, stdlib package and browser distributions, declaration/consumer checks, documentation and reproducible builds | Arc03 and Arc04 plus the Arc01 package gate | Planned |
 | 06 Real Canopy acceptance | Compare Canopy with its own vendored pair, the pinned upstream target and the port. Demonstrate an asset-only swap and rollback in local Canopy | Arc05 candidate and permission to exercise a separate Canopy checkout | Planned |
 
 ## Definition of done
@@ -117,3 +142,6 @@ requires separate authority.
 
 - 2026-12-13 v1.0 — Open the planning project for the complete port. Record
   the recommended 2.x baseline, first-slice plan and package boundary.
+- 2026-12-13 v1.1 — Record issue impact and parallel handoffs, open the
+  upstream inventory, and require real `lib/htmx/` build and dist proof at
+  the Arc01 exit.

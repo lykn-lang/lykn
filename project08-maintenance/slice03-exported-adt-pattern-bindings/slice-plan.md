@@ -51,6 +51,29 @@ Exit requires all [EA rows](ledger.md), independent verification at the final
 candidate, explicit integration state, and a bubble-up to Arc04/Arc06 and P07
 authoring consumers. No source propagation or issue closure is implied.
 
+## Parallel handoff for Project 09
+
+**First executable result.** At the refreshed accepted baseline, run the
+exact exported and unexported local type pair on the native and public
+paths. Both should return 42 after repair, with matching field values and
+order. Preserve the failure if it reproduces. Compare the before/after
+runtime result and complete the existing EA ledger.
+
+**Likely ownership.** Native and public declaration collection,
+type metadata and pattern binding, with paired compiler regressions.
+Inspect export wrappers and the shared metadata population path before
+changing match lowering. Prefer supplying the same local constructor
+metadata to the existing match implementation under either export status.
+The local repair can proceed independently of source imports and formatter
+changes. Check overlap with Project 03's active compiler or delivered
+payload work before writing shared files.
+
+**Project 09 handoff.** Report the accepted compiler routes and exact
+commit if the port chooses exported, locally matched ADTs. Keep the
+same-module fix distinct from imported ADT interfaces. Suggested task
+branch `codex/lykn-9-exported-adt-bindings`.
+
 ## Version history
 
 - 2026-12-13 v1.0: Own #9 as a bounded correctness regression, not new ADT semantics.
+- 2026-12-13 v1.1: Prepared the isolated parallel handoff for Project 09.
