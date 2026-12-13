@@ -38,8 +38,19 @@ are checked before spawn. Explicitly preserve old manual registration controls.
 | `arc06-uat/slice01-local-plugin-onboarding/cc-prompt.md` | 2026-12-12; none | Issued at planning925f02a9 to `/root/cdc_arc06/cc_arc06_s01`, requested OpenAI gpt-6-luna/high, fork none. Superseded before source edits by refinement01; preserved original assignment. |
 | `arc06-uat/slice01-local-plugin-onboarding/cc-prompt-iteration01.md` | 2026-12-12; initial prompt | Issued at planningbb4c6de8 to same CC, acknowledged. Active pre-edit refinement: exact ordered integer JSON/unsupported-numeric refusal and corrected CC close-record ownership. Initial superseded before source edits; executed corrections0/5. |
 | `arc06-uat/slice01-local-plugin-onboarding/cc-prompt-iteration02.md` | 2026-12-12; b76773e5/refinement01 | Issued at planning75620f51 to the same Luna/high CC and acknowledged. Root-authorized file-URL prerequisite plus retained runtime-denial/broken-consumer/core controls and older-host wording. Intake/readback precedes edits; becomes executed correction1/5 when begun, no reset of pre-edit history. |
+| `arc06-uat/slice01-local-plugin-onboarding/cc-prompt-iteration03.md` | 2026-12-12; returned02/317ea same tree as archived8bc | Current handoff to same Luna/high CC: approved normal cache/current-host JS workflow bridge, original policy/summary/sort/missing controls and user-originated canonical-provider frontend witness. Exact issue commit accompanies dispatch; pass2/5 when begun, original history retained. |
 
-Candidate `b76773e5f0f8adf1b13ca68b7107362362904d75` was returned clean after
+Current: correction02 returned8bc241889a667b2ef81713251a91c9415b927ace; root
+archived original at codex/archive-arc06-s01-uri-8bc24188 and repaired only the
+noncontiguous trailer paragraph to317ea793ee1f41eb1b0ddada005693be7753e00e.
+Both share product treee70a0251de45bf29d704ce0e3db1180068fb665c. Source is clean;
+CDC owns returned source/index/build. Native independent4-case success plus
+old-cache1-case failure are partial evidence, not acceptance. Next assignment
+is preserved03, now the current authorized handoff; executed correction count
+remains1/5 until this pass begins (then2/5).
+Original9 rows remain and new user-originated10 is open, so current S01 total10.
+
+Earlier b767 return/handoff, preserved history: candidate `b76773e5f0f8adf1b13ca68b7107362362904d75` was returned clean after
 refinement01, with focused tests passing and full `make check` failed at the
 macro file-URL scaffold boundary. It is proposed-done only. CDC received the
 source/index/build lease and then dispatched correction02, acknowledged by CC;
@@ -67,6 +78,58 @@ method; CC reports source still clean08. No executed implementation correction
 has occurred. Root decision and discriminating native tests govern S01-04.
 
 ## Author intake coverage and readiness
+
+### Correction03 readiness and resolved prerequisite choices
+
+Root approved the now-proven narrow cache remedy: compare only cached owned
+deno.json/deno.lock bytes with embedded metadata; missing/mismatch uses existing
+owned materialization. No new cache key/hash/race redesign or remote99 import.
+Owned old→normal recovery/current metadata and fresh controls precede full gate.
+Actual current317ea embedded JS payload stays unchanged by the planned bridge:
+static relative imports use existing materialized-root bootstrap, not new hooks
+or alias markers. Existing std-bearing317ea caches already have that payload;
+old astring-only caches need metadata-driven normal recovery.
+
+Fresh-cache scaffold still selects immutable published0.5.2 via
+main.rs1226–1325. Root chose current-host embedded JS fallback while preserving
+toolchain-local JS route. A typed-imports-only projection would drop possible
+external Deno importMap context; root rejected that compatibility reduction and
+selected a small private Lykn bridge using unchanged selected user Deno config.
+Deno, not a new Rust map parser, owns external maps/scopes and user lock behavior.
+No native-codegen migration, generic resolver/graph framework or promised SDK.
+
+CDC source reconnaissance: complete test compile function/main test caller,
+dev_config and config read/effective overlay APIs, existing registry_fetch.lykn
+native bootstrap, source mod/expander/private expandWithMacroImports2514–2550
+and pass0ImportMacros380–443 contracts. Deno2.9.6 native eval help confirms only
+CODE argument (no request argv); JSON goes through child-only env values. New
+helpers are surface Lykn compiled by existing compile_source without macros;
+driver uses static relative imports under materialized cwd. The pipeline callback
+is synchronous, so resolver uses outputSync/status+JSON/error checks, not Promise.
+Compiler modules bootstrap before driver chdir to consumer; resolver then inherits
+that cwd and exact selected absolute config path with normal user lock semantics.
+
+Newly triggered CDC domain reads completed fully before this design: source
+01-core-idioms1–1372,03-error-handling1–958,16-testing1–613. Existing full Lykn
+skill/anti-patterns/philosophy and full Rust/JS guidance remain applicable;
+completed unchanged material is retained rather than ritual re-reading. Applied
+rules: typed func/fn, immutable bindings/Map, contextual Error objects, no swallowed
+child/JSON failures, no authored JS helper logic, native tests/Lykn fixtures.
+
+Settled original-policy correction: permit explicit consumer directory including
+`.`; reject lexical filesystem roots and existing-target canonical roots, keep
+genuinely scoped explicit outside/parent dirs, retain/display user choice and
+consumer-root interpretation. No general confinement or later-FS-change defense
+claim. Fix chosen-alias summary fallback and sorted ambiguity choices. Complete
+actual runtime denials, explicit bounded success, broken consumer build/core
+matrix, README older-host wording and all original tests/gates.
+
+New A06-S01-10 is Duncan-originated compiler compatibility verification: actual
+canonical provider CLI/library emission by current JS mod.js and native Rust,
+same-source/assets/output provenance and normal Rust-host invocation. It does
+not create a JS extension host or let JS test-DSL compilation stand in for
+provider compilation. Book claims wait for actual results. Child total rises
+36→37 across the initial batch; original criteria/history are not erased.
 
 ### Post-candidate bounded prerequisite (correction02)
 
@@ -247,6 +310,6 @@ review must reproduce the public workflow, not just accept parser/unit tests.
 
 ## Completion and next slice
 
-All nine ledger criteria require exact candidate evidence and independent
+All ten current ledger criteria require exact candidate evidence and independent
 disposition, close and retrospective. S02 starts from this accepted commit;
 unresolved edit correctness or policy findings cannot be postponed into it.

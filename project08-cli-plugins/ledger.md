@@ -2,7 +2,14 @@
 
 Plan: [CLI plugins](project-plan.md). Opened 2026-12-08.
 
-Current implementation checkpoint 2026-12-12: Duncan authorized Arc06's initial
+Current S01 follow-through2026-12-12: same-tree candidate317ea remains unaccepted;
+preserved03 handles proven normal-cache/current-host JS route prerequisites and
+original controls. Duncan's compiler question adds explicit S01-10 canonical
+provider frontend witness; no separate JS lifecycle host is promised. Current
+child count37 open (original36 plus1), arc nine open, parent seven done/fourteen
+open unchanged. Actual process deviation/metadata repair stay recorded.
+
+Earlier implementation checkpoint 2026-12-12: Duncan authorized Arc06's initial
 four-slice Autonomous batch through independent composition, with rolling UAT
 A06-08/project P08-11 still human endpoints. S01's exact initial prompt is issued
 at planning925f02a9 to approved Luna/high CC; dedicated task language branch

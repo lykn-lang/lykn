@@ -1,7 +1,7 @@
 ---
 project: project08-cli-plugins
 status: active
-version: "1.27"
+version: "1.28"
 planned-release: null
 implementation-source: release/0.6.x
 depends-on: []
@@ -37,7 +37,9 @@ at a time owns the assigned source/index/build lease; root owns task checkout
 transport, external authorization and actual in-app reader review. Fresh Sol
 context gates batch composition. [Arc06's current preflight](arc06-uat/arc-plan.md#execution-preflight)
 records dedicated clean task inputs and serial ownership. All 36 child/nine arc
-rows remain open; project seven done/fourteen open. The planning-only checkpoint
+rows were initially open; the later parity steering below adds one child row,
+so current child denominator is37 open, with nine arc rows open and project
+seven done/fourteen open. The planning-only checkpoint
 below is retained as dated history and superseded for this bounded batch.
 
 S01 candidate b76773e5 is locally committed but unaccepted: the full native gate
@@ -48,6 +50,21 @@ regressions, including its exact required dependency metadata/locks. See
 [the recorded scope](arc06-uat/slice01-local-plugin-onboarding/slice-plan.md#post-candidate-bounded-prerequisite-correction02).
 No row closes or dependent implementation/remote action is authorized by this
 observation; original platform and independent gates remain.
+
+Further actual S01 prerequisites: owned old compiler metadata still selects a
+stale frozen graph, and consumer `lykn test` selects published @lykn/lang0.5.2
+rather than current-host compiler bytes. Root authorized a bounded metadata-byte
+readiness repair and private Lykn resolver bridge: compilation stays JS using
+current embedded compiler/owned frozen inputs; the original selected consumer
+Deno config retains macro resolution and normal user-graph lock semantics.
+No generic resolver, grammar/SDK, source publication or separate JS CLI host.
+
+Duncan asked whether extensions work with both compilers. The extension host,
+dispatch/add/preparation are Rust CLI features; JS mod.js is a compiler API,
+with no separate extension host. A new originated A06-S01-10 requires actual
+canonical-provider CLI/library emission by each current frontend and normal
+same-host registration/invocation, separately from JS test compilation. Until
+that witness passes, complete provider frontend compatibility is unestablished.
 
 **Current 2026-12-12 — UAT planning:** Duncan endorsed automatic consumer setup
 and requested detailed slice plans plus an open-ended UAT home. There was a
@@ -544,6 +561,13 @@ implementer has been dispatched and no source files changed. Implementation,
 independent review, composition and human acceptance remain future work.
 
 ## Version history
+
+- **v1.28 — 2026-12-12:** record proven stale-cache/published-compiler route
+  prerequisites and root's bounded private Lykn bridge choice before coding;
+  add Duncan-originated provider compiler-compatibility row. Child denominator
+  rises36→37; all remain open, arc nine open, parent seven done/fourteen open.
+  Preserve actual inline-JS process deviation and message-only trailer repair;
+  no retroactive compliance or acceptance claim.
 
 - **v1.27 — 2026-12-12:** bubble up root-authorized S01 file-URL gate prerequisite
   at candidate b76773e5 before coding. Preserve full-gate failures and every row;

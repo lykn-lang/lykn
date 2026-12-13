@@ -2,7 +2,7 @@
 arc: arc06-uat
 project: project08-cli-plugins
 status: active
-version: "0.4"
+version: "0.5"
 implementation-source: release/0.6.x
 ---
 
@@ -119,6 +119,24 @@ work with existing v1 providers; S03 owns explicit compatible schema evolution.
 
 ## Initial slices and sequence
 
+Current S01 follow-through: original URL repair returned8bc, message-only trailer
+repair317ea has identical product tree; all receipts keep original identities.
+Actual own native old-cache failure/fresh-cache success and public scaffold's
+remaining published0.5.2 route are recorded in S01 independent verification.
+Root authorized metadata-byte readiness and a small private Lykn resolver bridge
+under preserved03, after02 return. Compile with current-host embedded JS/owned
+frozen graph; resolve consumer macros with original selected Deno config and
+normal user lock semantics. Preserve toolchain-local JS route. No manual map
+framework, native-codegen migration, publication or new promised SDK/CLI options.
+
+Duncan's compiler-support question adds one originated S01 child row10: prove
+canonical provider CLI/library source emission by actual current JS and Rust
+frontends, then register/invoke each artifact through the same normal Rust host.
+JS test compilation alone is not that proof. There is no second JS extension
+host in scope. Current child count37 open (original36 retained plus new1), all
+nine arc rows open; human UAT/project acceptance remains separate. Book truth
+must follow the actual provider witness, including any remaining limit.
+
 S01 gate prerequisite, authorized 2026-12-12: candidate `b76773e5` reaches
 the unchanged full native gate but the generated scaffold's macro import fails
 on the mandated spaced task checkout. The same generated specimen/config/path
@@ -223,6 +241,11 @@ resolved or explicitly deferred with owners. P08-11 human project acceptance,
 P08-10 project composition and Arc04 adoption remain separate gates.
 
 ## Version history
+
+- v0.5 — 2026-12-12: record layered proven S01 gate prerequisites, bounded private
+  bridge/cache remedy and new user-originated provider compiler witness before03.
+  Original9 S01 rows retained plus row10; no acceptance, sequencing amendment or
+  external authority. Process deviation/trailer history stays explicit.
 
 - v0.4 — 2026-12-12: record root-authorized S01 full-gate file-URL prerequisite
   before coding; preserve candidate b76773e5 and both failed full-gate attempts.

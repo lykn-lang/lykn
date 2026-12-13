@@ -1,7 +1,8 @@
 # Arc06 ledger
 
 Plan: [arc-plan.md](arc-plan.md). Opened 2026-12-12. Nine open rows;
-zero done/deferred/no-op. The initial four slices have 36 open child rows.
+zero done/deferred/no-op. The initial four slices now have37 open child rows:
+original36 plus Duncan-originated S01-10 provider frontend compatibility witness.
 Current 2026-12-12: initial S01–S04 Autonomous batch is authorized. S01's first
 preserved prompt at planning925f02a9 is assigned to approved Luna/high CC on
 dedicated task language branch starting08. All rows remain open; no runtime
@@ -21,6 +22,10 @@ bounded batch. A06-08 remains Duncan's explicit rolling-UAT endpoint.
 | A06-09 | The delivered UAT changes compose under fresh independent review. | Reconcile all child/arc rows and additional intake, actual final candidate/gates and unresolved findings; record verdict, close and retrospective. | serious | Framework arc composition | open | | No closure from planning or implementer proposed-done alone. |
 
 ## Version history
+
+- v0.5 — 2026-12-12: retain all9 arc/original36 child rows and add S01-10 under
+  user steering. Proven normal-cache/current-host compiler prerequisites enter
+  preserved03; counts37 child open/nine arc open, no acceptance implied.
 
 - v0.2 — 2026-12-12: record initial-batch authority and S01 issue; acceptance
   counts unchanged. No external or rolling-arc close authority follows.

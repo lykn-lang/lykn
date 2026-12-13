@@ -13,7 +13,8 @@ transport/external authorization/actual reader UI. Endpoint is initial batch
 composition, with rolling UAT A06-08 and project P08-11 pending Duncan. No Arc04,
 new arbitrary scope, merge/push/publication/remote CI. Historical planning-only
 checkpoint below is superseded for this authorized batch; acceptance counts
-remain36child/ninearc open, seven project done/fourteen open.
+are now37child/ninearc open after Duncan's explicit provider compiler-compatibility
+steering added S01 row10; original36 retained. Seven project done/fourteen open.
 
 Current 2026-12-12 — planning only: [Arc06 UAT](arc06-uat/arc-plan.md) is the
 rolling home for code/docs feedback. Initial detailed S01 local add, S02 exact

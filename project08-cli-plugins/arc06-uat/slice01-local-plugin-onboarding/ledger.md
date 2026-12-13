@@ -1,6 +1,7 @@
 # Arc06 S01 ledger
 
-[Plan](slice-plan.md). Opened 2026-12-12; nine open, zero done/deferred/no-op.
+[Plan](slice-plan.md). Opened 2026-12-12; original nine plus user-originated row10:
+ten open, zero done/deferred/no-op.
 
 | ID | Criterion | Verify | Significance | Origin | Status | Evidence | Notes |
 |---|---|---|---|---|---|---|---|
@@ -13,8 +14,14 @@
 | A06-S01-07 | Root/path/lifecycle behavior composes with current host. | Nested cwd, space/Unicode, unbuilt recovery, native argv/status and broken consumer build controls. | serious | Existing host contract | open | | Known Deno path limits retained. |
 | A06-S01-08 | Maintained guidance/examples and appropriate gates match delivery. | Actual guide/example command run, focused native tests and applicable full gate at candidate; current platform receipts. | serious | Usable increment | open | | Book narrative follows S04. |
 | A06-S01-09 | Independent acceptance and canonical close/retrospective are complete. | Reviewer row walk and own process witness at exact source; reconcile findings and reports. | serious | Framework discipline | open | | Planning is not acceptance. |
+| A06-S01-10 | A canonical ordinary provider's CLI and library are compiled by both current frontends and each output works through the same normal Rust host. | One generated canonical source, exact source/asset provenance, actual current JS mod.js API emission and native Rust build, public add/list/invoke for each; distinguish compiler emission from host/build lifecycle. | correctness-grade | Duncan's both-compiler support question, 2026-12-12; root steering | open | | JS test compilation is not provider-module compilation. No separate JS host or publication is implied. |
 
 ## Version history
+
+- 2026-12-12 before03: retain original nine open rows and add explicit10 for
+  Duncan's compiler-support question. Root permits bounded metadata readiness,
+  private Lykn resolver bridge/current-host JS provenance and settled grant/
+  summary/sort corrections. Counts10 open; no post-hoc acceptance or budget reset.
 
 - 2026-12-12 correction02 prepared: root-authorized bounded file-URL prerequisite
   for the actual spaced-checkout scaffold/full-gate failure, plus missing original

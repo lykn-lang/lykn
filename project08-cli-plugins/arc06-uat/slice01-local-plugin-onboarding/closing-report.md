@@ -1,0 +1,104 @@
+# Arc06 S01 CC closing report
+
+CDC archive annotation,2026-12-12: this returned doer record preserves original
+S01/02 checkpoints and9-row proposals.02 original8bc is locally archived;
+root's message-only correction317ea has identical treee70a0251de45bf29d704ce0e3db1180068fb665c.
+No retroactive trailer or helper-language compliance is inferred. Current03
+handoff has original9 plus user-originated10, all open, and remains unaccepted.
+
+Status: implementation candidate; returned to CDC for independent review.
+Author: `/root/cdc_arc06/cc_arc06_s01`. This is a doer-authored proposed row
+walk, not acceptance. All nine canonical ledger rows remain open until CDC and
+independent review disposition them.
+
+## Candidate and ownership return
+
+- Source lease: `/Users/oubiwann/Library/Application Support/ChatGPT-Profiles/personal/codex-home/worktrees/cli-plugin-onboarding/lang`, branch `codex/cli-plugin-onboarding`, based on `08a20a1aa6da782d01c17244377a4d8a60f3e698`. The returned implementation candidate is `b76773e5f0f8adf1b13ca68b7107362362904d75`; its earlier commit receipt remains part of the history.
+- Source files changed: `crates/lykn-cli/src/plugins/onboarding.rs` (new), `crates/lykn-cli/src/plugins.rs`, `crates/lykn-cli/src/dist.rs`, `crates/lykn-cli/src/main.rs`, `crates/lykn-cli/tests/plugins_add.rs` (new), `docs/guides/15-lykn-cli.md`, and `examples/plugins/README.md`. No manifest, feature, dependency, source metadata version, or catalogue version change.
+- Delegated process record: [`artifacts/cc-execution.md`](artifacts/cc-execution.md). No other planning file was edited. CDC retains the canonical plan/ledger, independent review, and commit of these delegated records.
+- Refinement in force: `cc-prompt-iteration01.md` at planning `bb4c6de8e25249c077cc8d24924edd179d2e47b3`; initial prompt `cc-prompt.md` at `925f02a9` is preserved. Source was clean before edits; executed corrections remain `0/5`.
+- Contract boundary: generated local records include optional `buildPolicy:"existing"`; omission keeps legacy auto-build. The provider grammar gains that field while metadata and catalogue version remain v1. Add and existing-policy invoke never build implicitly. Ordered complete-manifest editing preserves exact `i64`/`u64`, rejects duplicate keys and all `f64`/decimal/exponent/negative-zero/out-of-range numeric input unchanged, and leaves marker-like keys ordinary. No arbitrary-JSON claim. User-visible refusal and A06-UAT-01 debt are in help and maintained guidance.
+- Native verification ran on macOS. No real Linux witness is available; platform parity is not claimed.
+
+## Proposed dispositions by canonical row
+
+| Row | CC proposed disposition | Candidate evidence | Remaining limit / CDC disposition |
+|---|---|---|---|
+| A06-S01-01 | Proposed complete | `plugins_add::public_create_build_test_dist_add_and_nested_consumer_invocation` passes through public provider create/build/test/dist, separate consumer creation, add/list/invoke from nested cwd, distinctive asset/output, argv/context/native executable checks, and byte-no-op repeat. | Independent reviewer reproduction still required; Linux witness absent. |
+| A06-S01-02 | Proposed complete | Static candidate enumeration and exact package/export selector paths; `plugins_add::add_does_not_run_or_build_unbuilt_provider_and_legacy_policy_stays_opt_in` inserts a harmless top-level exit marker, proves add and prebuild invoke do not execute/build, then author build runs it; ambiguity controls pass. | Independent review of source admission and non-execution evidence. |
+| A06-S01-03 | Proposed complete | CLI reserves actual root command names dynamically; invalid core name and occupied/conflicting claims fail unchanged; existing adapter suites and `plugins_add::explicit_selectors_names_and_grants_reject_conflicts_without_editing` pass. The source inventory found 14 root names and no alias attributes. | CDC/reviewer should verify collision coverage against the runtime command table. |
+| A06-S01-04 | Proposed complete within refinement01 | Ordered full manifest editor, nested decoy preservation, exact `i64::MIN`, `i64::MAX`, `u64::MAX`, marker-like object keys, duplicate-key rejection, six numeric refusal cases, dry-run/no-op byte and temp assertions all pass through public process tests. | Explicit numeric refusal boundary remains A06-UAT-01 UX debt; do not treat as arbitrary-JSON preservation. Independent review required. |
+| A06-S01-05 | Proposed complete | Five onboarding unit tests cover precommit write/temp/rename failures, competing manifest edit, owned temp cleanup, symlink/read-only refusal, and accurate committed parent-sync failure. | Independent review of race/transaction limits and platform specifics. |
+| A06-S01-06 | Proposed partial | Default registration visibly grants only the two context env vars and exact declared asset files; actual asset read/context success passes. Invalid broad/wildcard grants reject unchanged, and valid bounded explicit grants persist. Comma asset path is rejected rather than broadened. | No focused actual runtime-denial witness for undeclared read/env/write/net was added to this slice. Keep open for the negative-control scope and reviewer judgment. |
+| A06-S01-07 | Proposed partial | Space/Unicode provider and consumer paths, nested invocation cwd, native argv/status/context, unbuilt registration and author-build recovery pass. Comma path refusal preserves config/cache. | A separate broken-consumer-build control was not added; known Deno comma-path constraint remains. Linux witness absent. |
+| A06-S01-08 | Proposed partial | Maintained CLI guide and examples README document add workflow, selector/build/policy/grant/numeric limits and preserve manual legacy registration. Focused plugin regression matrix passes 56/56. | Mandatory `make check` is not green: after fixing two clippy findings in attempt one, attempt two stopped at existing `scaffold_runway::fresh_scaffold_supports_local_bin_tests_nested_build_and_source_run` with a macro file-URL `%20` path failure. Exact failure reproduced on immutable old host against same normally generated spaced-path fixture. Root-cause packet identifies path conversion sites in `lykn-lang`; no out-of-scope fix was made. Full gate remains failed and CDC must disposition. |
+| A06-S01-09 | Open | This report and execution evidence are prepared for review. | Independent exact-candidate row walk, own process witness, canonical close/retrospective and all unresolved platform/gate dispositions remain outstanding. |
+
+## Verification receipts
+
+- `cargo fmt --all -- --check`: pass.
+- `cargo check -p lykn-cli`: pass after initial compile correction.
+- `cargo test -p lykn-cli --bin lykn plugins::onboarding::tests`: 5 passed, 0 failed (233 filtered).
+- `cargo test -p lykn-cli --test plugins_add -- --nocapture`: 7 passed, 0 failed, 0 ignored.
+- Eight focused plugin integration binaries (`plugin_create`, `plugins_add`, `plugins_executable`, `plugins_lifecycle`, `plugins_local_override`, `plugins_package`, `plugins_package_dist`, `plugins_project`): 56 passed, 0 failed, 0 ignored. Repeated in full-check attempt two with the same per-suite populations 8/7/4/5/15/1/8/8.
+- First `make check`: dependency/cited-path/release-build steps passed; clippy failed with two findings (argument count and collapsible conditional). Both were corrected without suppressions.
+- Second `make check`: dependency, cited paths, release build, clippy, formatting, Lykn syntax/lint, refreshed artifacts, Rust unit suite 239/239 and preceding integration suites passed. It failed at `scaffold_runway::fresh_scaffold_supports_local_bin_tests_nested_build_and_source_run` with `import-macros: no macro entry found in /Users/oubiwann/Library/Application%20Support/ChatGPT-Profiles/personal/codex-home/worktrees/cli-plugin-onboarding/lang/packages/testing`. Isolated exact rerun failed identically. Recreated `/private/tmp/arc06-scaffold-runway-control/runway-fixture` through public `./bin/lykn new`; on the same temp project/config/path, current and immutable old 0.6 binaries both returned exit 1 and the identical `%20` diagnostic. The old checkout was never mutated. The initial old-host control invocation with unsupported `--project` was retained and corrected to fixture cwd.
+- Old-host plugin grammar control: immutable `/Users/oubiwann/lab/lykn/lang/.worktrees/0.6.x/bin/lykn`, SHA256 `a88fce5ae40c064a2789195ee2895232c8f6540ec992ec92f83bc83b2738dd0d`, version 0.6.0, HEAD `08a20a1aa6da782d01c17244377a4d8a60f3e698`; fixture `/private/tmp/arc06-old-host-control.iGw9cN/project.json`. Public `plugin list` exits 2 and reports unknown `buildPolicy`, but retains unrelated command; root help exits 0 and likewise retains unrelated entry.
+
+## Blockers and handoff
+
+CDC has the narrow macro-root-cause packet: URL `.pathname` retains percent escapes at `crates/lykn-lang/src/expander/env.rs:147–154`, `crates/lykn-lang/embedded/packages/lang/macro-imports-deno.js:277–286,297–299`, and `crates/lykn-lang/src/expander/pass0.rs:237–239`. Proposed focused delta is URL-aware file URL to native-path conversion with Rust/embedded-JS parity and encoded-space/`#`/`%`/Unicode controls. This lies outside my seven-file implementation and awaits CDC disposition; I did not change compiler code or weaken tests.
+
+Returning the source/index/build lease to CDC/root for exact-candidate review, gate/root-cause disposition, Linux witness routing, and commit transport. No remote action, merge, publication, release, book edit, or acceptance was performed.
+
+## Correction02 continuation (history retained)
+
+CDC issued preserved `cc-prompt-iteration02.md` at planning75620f51 after root
+authorized a bounded file-URL prerequisite and completion of existing runtime
+permission/broken-consumer controls. This report's prior per-row partial
+dispositions and failed `make check` receipts above remain the returned
+candidate history; they are not rewritten as green or accepted. The original
+seven-file implementation remains source commit b76773e5, clean at correction02
+intake. Correction02 is now active as executed correction1/5; source editing had
+not yet begun at this intake checkpoint. Its dedicated intake and exact URL/API,
+lock/cache, scope-control and required-reading record is in
+[`artifacts/cc-execution.md`](artifacts/cc-execution.md). Compiler changes and
+retained-control additions will be committed as a follow-up candidate only after
+the correction02 gates and normal cache behavior are dispositioned. All nine
+rows remain open, and the Linux witness and independent review are still absent.
+
+### Correction02 candidate and lease return
+
+Correction02 source candidate is committed as
+`8bc241889a667b2ef81713251a91c9415b927ace` on the authorized source branch.
+The source worktree was clean immediately after the named-file commit. The
+13-file candidate adds pinned `url2.5.9/std` conversion, the pinned
+`@std/path@1.1.4` helper and source/embedded lock/config metadata, mirrored
+source and embedded JS helper edits, and native plus public expander Lykn
+fixture coverage. It does not alter cache readiness or runtime grant policy.
+
+Correction02 focused evidence and exact failures are retained in
+[`artifacts/cc-execution.md`](artifacts/cc-execution.md). On a fresh owned XDG
+cache, the encoded URL public expander fixture passed1/1, pass0 decoding and
+malformed/NUL controls passed2/2, and the native Deno resolver test passed1/1.
+Both compiler helper files pass frozen-lockfile `deno check`; `cargo check`,
+`cargo fmt --all -- --check`, and `git diff --check` pass. The public local
+source compiler Lykn fixture passed `lykn test --compile-only` after replacing
+an invalid bare helper alias with the pinned direct JSR import. The old owned
+cache control still fails1/1 with a closed Deno subprocess because readiness
+checks metadata existence but not bytes; no cache change was made pending the
+separately preserved correction. The original scaffold test still fails on
+the immutable published `@lykn/lang@0.5.2` compiler route; it is not claimed
+fixed by this local candidate. A single inline JS probing command was run and
+is explicitly retained as a process deviation in the execution artifact; it
+is excluded from compliant proof. Deno formatter check also returned nonzero
+because it would reformat hundreds of unrelated preexisting lines in both
+mirrored helpers; no formatting churn was applied.
+
+This is a partial candidate only. Runtime denial witnesses, broken-consumer
+build control, complete collision inventory, normal stale-cache recovery, the
+mandatory full `make check`, independent review, and Linux witness remain open.
+All nine acceptance rows remain open and CDC/root retain disposition and
+acceptance authority. Source/index/build lease returned to CDC/root at clean
+candidate `8bc241889a667b2ef81713251a91c9415b927ace`. No remote action, merge,
+publication, release, or acceptance was performed.
