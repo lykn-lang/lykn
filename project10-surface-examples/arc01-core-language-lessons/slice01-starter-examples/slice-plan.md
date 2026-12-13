@@ -39,6 +39,17 @@ actual readability and behavior before adopting the examples as goldens.
 The formatter slice retains width policy, full coverage and test wiring.
 The [ledger](ledger.md) keeps execution evidence separate from that decision.
 
+## Candidate ready for layout review
+
+Candidate `1045d122f993a55381782590b200074ce72519f1` passed independent
+focused verification and the full repository gate from a space-free
+checkout. Read the [implementation return](closing-report.md),
+[independent verification](cdc-verification.md) and
+[layout comparison](artifacts/layout-review.md). The Operator layout
+decision remains open. The candidate is still local on its task branch.
+
 ## Version history
 
 - 2026-12-13 v1.0. Opened the three local source examples through layout review.
+- 2026-12-13 v1.1. Recorded candidate and independent evidence for the layout
+  review, including the space-free full-gate rerun.
