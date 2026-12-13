@@ -14,7 +14,7 @@ and HTTP fixtures before the core implementation starts.
 | Slice | Outcome | Required input |
 | --- | --- | --- |
 | [01 Upstream contract](slice01-upstream-contract/slice-plan.md) | Exact source, distribution, documentation, tests and license manifest; full parity matrix; open compiler/package questions and clear owners | Selected upstream line, Canopy's vendored files, current Lykn source |
-| 02 Reference and feasibility proof | Reproducible upstream-only browser control plus a bounded Lykn interop/build sentinel, with a documented plan to cover the full oracle | Reviewed matrix and explicit scope for executing probes and using any harness dependencies |
+| [02 Reference and feasibility proof](slice02-reference-and-feasibility/slice-plan.md) | Reproducible upstream-only browser control plus a bounded Lykn interop/build sentinel, with a documented plan to cover the full oracle | Reviewed matrix and explicit scope for executing probes and using any harness dependencies |
 
 The first slice can read the official source, dist, docs and test definitions
 before there is a product source branch. Arc01 distinguishes source inspection
