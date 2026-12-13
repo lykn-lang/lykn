@@ -44,6 +44,15 @@ cause unestablished, registered as `D-2612-BDOC`; separate source decision pendi
 No S04/Arc06 acceptance, release/publication or book-main integration. Historical
 Arc16 closed9/9/428 and Arc05 outcome above remain unchanged.
 
+**Arc06 S04 final coordination2026-12-13:** The same bookc29c39c0 now closes9/9
+with sole final PASS, root IAB and actual-bookcwd docs: affected3/0, whole431/0/
+19skipped; reviewer own affected3/0. D-2612-BDOC was the validation prompt's
+copied-binary setup error: identical checkout-residentfe89 preserves deliberate
+compiler/config ancestry. No source/book-manifest fix; native/formats retained
+with explicit attribution. Separate zero-test-success reporting D-2612-DWRT
+stays open. This task-branch book outcome does not close Arc06/project, change
+Arc16's historical9/9/428, integrate book main or publish the edition.
+
 Arc16 produces the Lykn Book's 0.6.0 edition and uses that work as the final
 full-surface review of the language, CLI, package model, guides, and teaching
 story before arc09 cuts the release.

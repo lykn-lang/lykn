@@ -1,26 +1,25 @@
 # Arc06 S04 — consumer onboarding in the book
 
-Status: corrected chapter content/reader PASS; S04 HOLD solely for required docs gate; 2026-12-13. [Arc](../arc-plan.md), [ledger](ledger.md).
+Status: CLOSED9/9, sole independent PASS; 2026-12-13. [Arc](../arc-plan.md), [ledger](ledger.md).
 
 Clean bookc29c39c05633f19b710d1a1cb312f217e6299a8d/tree9510c59625530834c21d5706a606db625a4985a0
-has sole [affected-content PASS](cdc-verification.md#correction01--affected-content-pass-overall-s04-hold):
-the five original findings are resolved. Root actual IAB passed code/content,
-anchors and next/back navigation; future descriptor lookahead is nonblocking.
-Changed-content HTML+EPUB/ZIP/diff are author-attested green; unchanged native
-test-build15/fmt/Clippy retention was independently accepted. Arc16 coordination
-is recorded without reopening its history. S041/5, nine outcomes still open;
-no further chapter/native checks requested. Root preview14052 remains at3188.
+has sole [final PASS](cdc-verification.md#final-s04-independent-acceptance--pass),
+root actual IAB PASS and [close/retro](closing-report.md). All five original
+findings are resolved; corrected actual-bookcwd docs pass3/0 and431/0/19skips,
+reviewer own3/0, same-byte checkout-residentfe89 unchanged. Formats/native checks
+retain explicit accepted attribution. S041/5; Arc16 history untouched. Root
+preview86797 remains at3188. Arc06 A06-04 done, other eight arc rows and
+source/Linux/composition/human endpoints remain open.
 
-Current gate limit: pinnedfe89 `lykn test --docs src --fence lisp` in the
+Historical setup failure: copiedfe89 `lykn test --docs src --fence lisp` in the
 authoritative nonproject book extracted178 files/429 blocks/19 skipped, then
-failed1 on missing book/project.json. Raw `/private/tmp/arc06-s04-lisp-fence-baseline.raw`;
-cause beyond that observation is unestablished. Public test help offers no config
-override. Root explicitly directs ordinary chapter/normal-project workflows and
-native formats to proceed, retaining this red gate: no fake manifest, old binary,
-source change or further diagnosis. At concrete handoff root owns the separate
-minimal source-triage decision if still needed; S04 cannot close while unmet.
+failed1 on missing book/project.json. Raw `/private/tmp/arc06-s04-lisp-fence-baseline.raw`.
+Approved narrow diagnosis proved our pinned-copy setup lost the executable
+ancestry deliberately used for sibling-repo config/compiler discovery. No
+product fix, fake manifest, binary-version/cwd substitution or weakened gate.
 Registered as [D-2612-BDOC](../../../backlog/discoveries.md#d-2612-bdoc--current-book-root-doctests-require-a-missing-project-manifest),
-held for separate Operator disposition, not an authorized source investigation.
+now closed as validation setup corrected. Separate write-error zero-test-success
+finding D-2612-DWRT stays open; its invalid exit0 was excluded, not repaired.
 
 ## Historical assignment checkpoints
 

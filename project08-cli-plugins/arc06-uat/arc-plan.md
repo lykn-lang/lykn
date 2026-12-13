@@ -2,7 +2,7 @@
 arc: arc06-uat
 project: project08-cli-plugins
 status: active
-version: "0.19"
+version: "0.20"
 implementation-source: release/0.6.x
 ---
 
@@ -21,11 +21,11 @@ artifact or close-record placeholders are created during planning.
 sole independent PASS and root ff-only parent-feature merge at36279014/tree5b1755c1.
 Registry validation, regression coverage and full reference are delivered; no
 release/remote change. S03 local status is restored by explicit S05 applicability,
-not a duplicate CDC run. [S04's corrected chapter](slice04-consumer-onboarding-book/ledger.md)
-at bookc29c39c0 has sole affected-content and root actual reader PASS, but remains
-HOLD solely for documented bookcwd doctests reading missing project.json
-(`D-2612-BDOC`, cause unestablished; separate decision pending). Current child status3done/37open
-(40total), nine arc rows/project7done14open/full-feature Linux/human gates held.
+not a duplicate CDC run. [S04 closed9/9](slice04-consumer-onboarding-book/closing-report.md)
+at bookc29c39c0 after sole final PASS, root reader and actual-bookcwd docs431/0/
+19skips. D-2612-BDOC was our copied-binary setup error, now resolved without a
+product fix; separate D-2612-DWRT remains open. Children12done/28open/40total;
+arc A06-04 done/other8open, project7done14open/full-feature Linux/human held.
 Unfinished C02 remains superseded history; no old intake or investigation restarts.
 
 ### Historical authority checkpoints (superseded by S05 where stated)

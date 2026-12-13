@@ -245,3 +245,95 @@ S05's three repair outcomes remain accepted and merged. No active command
 sessions, source lease or book build lease remain with me. Report freezes after
 this append for CDC's attributed checkpoint; no source/book/index edits or
 merge/publication action is taken.
+
+## FINAL S04 independent acceptance — PASS
+
+2026-12-13. Same sole reviewer and exact accepted content:
+book `c29c39c05633f19b710d1a1cb312f217e6299a8d`, tree
+`9510c59625530834c21d5706a606db625a4985a0`; source
+`3627901409018217552adb5d8b664512445f427a`, tree
+`5b1755c124f1ac63ddcf00cf4b721371c36a8d23`. No product, book content,
+manifest, native tool, dependency or skip-marker repair was required after the
+preceding content acceptance. Earlier HOLD sections remain historical evidence.
+
+### Corrected validation setup and actual gates
+
+Iteration03 corrects our explicit prompt's validation setup mistake. In a
+nonproject caller, `doctest.rs:258–291` looks for compiler/config fallback in
+the invoked executable's checkout ancestors. The copied `/private/tmp` binary
+had lost those ancestors. I read that narrow source path and the existing
+same-book-cwd, same-cache four-block discriminator at
+`/private/tmp/arc06-bdoc-location.WaQRxs/{copied,checkout}.raw`: copied bytes
+fail on missing book `project.json`; identical checkout-resident bytes pass4/0.
+This is not evidence that the book needs a project manifest or that a product
+fix was made. Recommend closing **D-2612-BDOC as validation setup corrected**,
+preserving the copied-binary failure and the original prompt attribution.
+
+Correct executable, with source code AND outputs frozen throughout:
+`/Users/oubiwann/Library/Application Support/ChatGPT-Profiles/personal/codex-home/worktrees/cli-plugin-onboarding/lang/bin/lykn`,
+SHA256 `fe89dc11219a454619fa9fdef815b5ccdc17777e9b0b0dfa1235dad87557ea8e`.
+Actual cwd for both author commands and my independent command was the
+authoritative codehome **book** checkout. No caller-cwd/config substitution.
+
+| Producer | Actual executable arguments | Result | Existing raw/exit receipt |
+|---|---|---|---|
+| Author | `test --docs src/part6/chapter30/4-lykn-cli.md --fence lisp` | Native0;1 file/3 blocks/0 skipped;3 passed/0 failed | `/private/tmp/arc06-s04-c01-affected-retry.raw`, `/private/tmp/arc06-s04-c01-affected-retry.exit` |
+| Author | `test --docs src --fence lisp` | Native0;178 files/431 blocks/19 skipped;431 passed/0 failed | `/private/tmp/arc06-s04-c01-whole-docs.raw`, `/private/tmp/arc06-s04-c01-whole-docs.exit` |
+| Sole independent reviewer | `test --docs src/part6/chapter30/4-lykn-cli.md --fence lisp` | Native0;1 file/3 blocks/0 skipped;3 passed/0 failed | `/private/tmp/arc06-s04-reviewer-final-affected.raw`; actual native tool exit0 |
+
+Author reports DENO_DIR/XDG_CACHE_HOME unset before/after; no cold-cache claim.
+I read the actual affected raw, whole-book generation/target/results and failure
+scan, actual native exit files and all four before/after hash receipts:
+`/private/tmp/arc06-s04-c01-affected-retry-binary-{before,after}.raw` and
+`/private/tmp/arc06-s04-c01-whole-binary-{before,after}.raw`. Every hash is the
+exact value above. The431 footer is one population, not added to extraction
+counts or the independent chapter result; individual zero-test files add no
+proof. The19 existing skips remain visible.
+
+For my command I explicitly used `env -u DENO_DIR -u XDG_CACHE_HOME` before
+the exact executable, with ordinary `require_escalated` selected up front for
+the authorized book output writes. Native stdout/stderr is the named raw above.
+I independently hashed the executable immediately before and after: unchanged
+fe89. Book HEAD/tree remained exact c29/9510 and tracked state was clean.
+No duplicate whole-book, native format, provider or browser run was performed.
+
+The earlier `/private/tmp/arc06-s04-c01-affected-docs.raw` says output writing
+was denied, then says no testable blocks. Its transport exit0 represents
+**zero executed tests** and is excluded from all passing evidence. Root/CDC
+retain **D-2612-DWRT** for that independent observable write-error handling
+issue; no fix or acceptance claim for it is made here. The genuine writable
+affected and whole-book runs above supply the required gate. Original copied
+baseline `/private/tmp/arc06-s04-lisp-fence-baseline.raw` is also preserved,
+superseded by the corrected setup rather than rewritten as a pass.
+
+### Final nine-row disposition
+
+| Row | Independent disposition and evidence basis |
+|---|---|
+| A06-S04-01 | PASS. Own actual public-v1 add/invoke, generated registration, list/root help and coexistence with local aliases; original author public-first literal sequence is separately attributed. No public-v2 assertion. |
+| A06-S04-02 | PASS. Corrected printed cwd sequence and ordinary generated provider/consumer; own create/build/add/invoke, precise author edit/rebuild and child behavior; inspected author four-test/dist/direct-run receipts retained. |
+| A06-S04-03 | PASS. Generated-output labels, dependency versus activation/preparation, provider/consumer ownership, tool lock/cache and exact existing/legacy build-policy distinction reconcile with accepted behavior. |
+| A06-S04-04 | PASS. Public-v1/local-v2/version1 catalogue separation; default/profile/alias semantics and bounded explicit consent; own old-alias denial, runtime-arg consent refusal and exact-grant recovery. |
+| A06-S04-05 | PASS. Cargo/Rebar3/gh credits and unified language/tooling executable retained; general chapter, no domain-specific host, implemented REPL, dependency-free runtime or second JS lifecycle host claimed. |
+| A06-S04-06 | PASS. Corrected repeat/conflict/unbuilt/offline/safe-editor/partial-outcome prose reviewed against existing accepted source behavior and actual author receipts. Matching override/restoration remains qualified author evidence, not a new own run. |
+| A06-S04-07 | PASS. Genuine corrected chapter and whole-book docs gates above; corrected-content HTML/EPUB/ZIP/diff author success, unchanged native test-build15/fmt/Clippy appropriately retained. No execution-at-a-newer-content claim. |
+| A06-S04-08 | PASS. Root directly observed c29 IAB readable corrected flows/code/sidebar, actual next-chapter navigation and back; explicitly accepted future-result metadata lookahead. This is root observation, not my browser attestation. Existing native format/EPUB evidence remains applicable; Arc16 coordination checkpoint is recorded without reopening its historical acceptance. |
+| A06-S04-09 | PASS for independent acceptance. All nine criteria reconciled at exact identities, historical failures/findings preserved, no unresolved S04 blocker remains. Recommend CDC complete the canonical closing report/retrospective and mark all nine rows done from this sole independent verdict. Those clerical closure records remain CDC-owned. |
+
+**Recommend canonical S04 closure, nine of nine accepted, with D-2612-BDOC
+closed as setup corrected.** The retained native checks and c29 content/format/
+reader witnesses apply unchanged; no source repair or additional content
+correction was needed for iteration03. D-2612-DWRT remains an explicit separate
+follow-up, not hidden by a zero-test pass.
+
+This closes only the S04 verification boundary. Original S01–S03 final platform
+and37-child/nine-arc composition requirements, actual latest-source Linux,
+rolling-UAT closure choice and human project acceptance remain separate; this
+does not close Arc06/project or authorize release/publication. S05 remains
+accepted/merged. Canonical ledgers, Arc16 final coordination and close/retro
+updates belong to CDC. No source/book/index changes or Git commits were made
+by me during this final check.
+
+**Book doctest output lease returned to root/CDC immediately after the native
+chapter run and before this report append; no active sessions or other leases.**
+Root may restore the preview. Report frozen for the attributed canonical commit.

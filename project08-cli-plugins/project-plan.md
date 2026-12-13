@@ -1,7 +1,7 @@
 ---
 project: project08-cli-plugins
 status: active
-version: "1.38"
+version: "1.39"
 planned-release: null
 implementation-source: release/0.6.x
 depends-on: []
@@ -25,12 +25,13 @@ the extension contract should serve unrelated domains too.
 
 **Current:** [S05's three fixes are reviewed and merged](arc06-uat/slice05-registry-capability-validation/closing-report.md)
 ff-only into the feature parent at36279014/tree5b1755c1. S04's corrected bookc29c39c0
-has sole affected-content and root actual reader PASS; acceptance remains held
-solely by missing-project bookcwd doctests (`D-2612-BDOC`, cause unestablished),
-awaiting a separate decision. No source triage, release integration or remote action.
+closed9/9 with sole final PASS/root actual reader and actual-bookcwd docs431/0/
+19skips. D-2612-BDOC was our copied-binary setup error, resolved without source
+repair; separate D-2612-DWRT stays open. No release integration or remote action.
 C02 history is preserved, affected S03
-local status restored through S05. Child3done/37open/40total; original nine arc/
-Linux/human gates and project7done/14open remain. Earlier checkpoints are historical.
+local status restored through S05. Children12done/28open/40total; arc A06-04done/
+other8open, source/Linux/composition/human and project7done/14open remain held.
+Earlier checkpoints are historical.
 
 ### Historical checkpoints
 

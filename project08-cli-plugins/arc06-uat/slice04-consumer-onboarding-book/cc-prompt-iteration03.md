@@ -40,3 +40,9 @@ sessions/lease. No new commit is needed for unchanged product/book files. Sole
 reviewer assesses corrected gates, may run affected chapter if needed, and does
 not automatically duplicate whole-book execution. Green author output is still
 proposed-done; canonical nine-row closure/retro/coordination follows acceptance.
+
+Root operational addendum2026-12-13, same issued assignment/count: NO Python
+execution is permitted, including no temporary parity exception. Prevention:
+pin executable identity AND location-dependent resources; protect checkout
+outputs with an exclusive lease instead of relocating a companion-discovering
+tool. No product/install redesign follows from this setup finding.

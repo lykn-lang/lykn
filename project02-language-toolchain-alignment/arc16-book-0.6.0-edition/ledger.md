@@ -26,3 +26,7 @@ Coordinated2026-12-13 checkpoint only: [Project08 Arc06 S04](../../project08-cli
 corrected bookc29c39c0 has affected-content and actual reader PASS; its current
 bookcwd doctest gap `D-2612-BDOC` remains held for separate disposition. No S04
 closure or recomputation/reopening of these historical nine rows/428 examples.
+
+Final coordination2026-12-13: S04 closed9/9 at same bookc29c39c0 after corrected
+checkout-resident validation, actual docs431/0/19skip, sole final PASS/root IAB.
+BDOC setup resolved, DWRT open; these historical9/9/428 rows remain unchanged.

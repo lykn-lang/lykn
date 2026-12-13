@@ -3,8 +3,10 @@
 Plan: [CLI plugins](project-plan.md). Opened 2026-12-08.
 
 **Current:** S05 three outcomes independently accepted and ff-only merged to
-feature parent36279014; S04 resumes retained intake with updated pin. Child
-3done/37open/40total, nine arc/Linux/human gates held, project7done/14open.
+feature parent36279014; [S04 closed9/9](arc06-uat/slice04-consumer-onboarding-book/closing-report.md)
+at bookc29c39c0 after actual-bookcwd docs431/0/19skip, sole final PASS/root IAB.
+Children12done/28open/40total, arc A06-04done/other8open, source/Linux/composition/
+human held, project7done/14open. BDOC setup corrected; DWRT reporting gap open.
 No release/remote change; prior C02 and status history remain preserved below.
 
 ## Historical checkpoints

@@ -937,14 +937,14 @@ Chapter rewrites live in the book repo.
   that observed symptom is unestablished; this is not an inherited/regression claim.
 - **How found:** `dogfooding`, Project08 Arc06 S04 author baseline2026-12-13.
 - **Guess:** High for current book acceptance; **Kind:** `gap`.
-- **Status:** `held-for-design`. Root owns a separate minimal triage/repair
-  decision; no investigation, source fix or new slice is authorized here.
+- **Status:** `CLOSED` — validation setup corrected, no demonstrated product
+  defect. Original hold and copied-binary failure remain historical evidence.
 - **Evidence/re-entry:** Book inputee850eab, source36279014/copied binaryfe89dc11…57ea8e;
   existing raw `/private/tmp/arc06-s04-lisp-fence-baseline.raw`.
   [S04 ledger](../project08-cli-plugins/arc06-uat/slice04-consumer-onboarding-book/ledger.md)
-  holds07/09 while the corrected chapterc29c39c0 passes affected content/reader
-  review. Re-enter through separately scoped Operator disposition, then prove
-  the documented gate from the actual book cwd. No fake manifest, old binary,
+  originally held07/09 while corrected chapterc29c39c0 passed content/reader
+  review. Operator then authorized diagnosis and corrected execution of the
+  documented gate from actual book cwd. No fake manifest, old binary,
   source-cwd substitution or accepted-as-repaired disposition. Historical
   `D-2607-R4NW`/Arc16 acceptance remains unchanged.
 - **2026-12-13 diagnosis:** Same actual book cwd, owned cache namespace and
@@ -953,6 +953,27 @@ Chapter rewrites live in the book repo.
   checkout for nonproject docs. This was our pinned-copy validation setup error,
   not a demonstrated Lykn defect. Root approved corrected S04 docs gates with
   frozen repo-local executable; status stays held until independent acceptance.
+- **Closure2026-12-13:** [Sole final S04 PASS](../project08-cli-plugins/arc06-uat/slice04-consumer-onboarding-book/cdc-verification.md#final-s04-independent-acceptance--pass)
+  accepts author affected3/0, whole431/0/19skips and own affected3/0 using identical
+  checkout-residentfe89, actual book cwd and frozen source/outputs with unchanged
+  hashes. Our explicit prompt's copied location was wrong; no product/book
+  manifest repair, new slice or gate weakening. S04 closes9/9.
+
+### `D-2612-DWRT` — doctest output write failures can report success with no tests
+
+- **What/where:** `crates/lykn-cli/src/doctest.rs:711–726` prints each generated
+  file write error and continues, then exits0 if no generated files remain.
+  An actual protected-codehome run reported `Operation not permitted` writing
+  its test file followed by `No testable lykn blocks found.` and process exit0.
+- **How found:** `dogfooding`, S04 corrected validation transport attempt2026-12-13.
+- **Guess:** Medium-high reporting/false-green risk; **Kind:** `bug`; **Status:**
+  `open`. No investigation or implementation is authorized in this checkpoint.
+- **Evidence:** `/private/tmp/arc06-s04-c01-affected-docs.raw` and
+  `/private/tmp/arc06-s04-c01-affected-docs.exit`. That attempt executed zero
+  fences and is excluded from acceptance.
+  Root directs proper-permission execution with expected nonzero counts; this
+  separate reporting defect does not block a genuinely executed valid gate or
+  alter the pinned-copy setup diagnosis in `D-2612-BDOC`.
 
 ### `D-2607-R4NW` — `lykn test --docs` could not see any of the book — **CLOSED (route implemented)**
 `extract_blocks` formerly matched only ` ```lykn ` and

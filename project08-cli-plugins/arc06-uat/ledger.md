@@ -1,9 +1,11 @@
 # Arc06 ledger
 
 **Current:** [S05](slice05-registry-capability-validation/ledger.md) closed3/3,
-independent PASS + root ff-only parent merge at36279014/tree5b1755c1. S04 resumes
-retained work with the merged-code pin. Original37 child rows remain held,
-current3done/37open/40total; arc9 and source/Linux/human gates unchanged.
+independent PASS + root ff-only parent merge at36279014/tree5b1755c1.
+[S04 closed9/9](slice04-consumer-onboarding-book/closing-report.md) at bookc29c39c0,
+sole final PASS/root IAB and corrected actual-bookcwd docs431/0/19skips.
+Children12done/28open/40total; arc A06-04done/other8open. Source/Linux/composition/
+human gates remain open; copied-binary setup fixed, separate DWRT reporting gap open.
 Unfinished C02 remains superseded history. Checkpoints below are historical.
 
 ## Historical checkpoints
@@ -60,8 +62,8 @@ assignment under the explicit sequence. All37/nine canonical rows/latest-source
 platform/affected review/close stay OPEN; earlier S02 HOLD paragraphs below are
 superseded progress checkpoints, not live defects.
 
-Plan: [arc-plan.md](arc-plan.md). Opened 2026-12-12. Nine open rows;
-zero done/deferred/no-op. The initial four slices now have37 open child rows:
+Plan: [arc-plan.md](arc-plan.md). Opened 2026-12-12. Current one done/eight open;
+zero deferred/no-op. Historical initial four slices had37 open child rows:
 original36 plus Duncan-originated S01-10 provider frontend compatibility witness.
 Current 2026-12-12: initial S01–S04 Autonomous batch is authorized. S01's first
 preserved prompt at planning925f02a9 is assigned to approved Luna/high CC on
@@ -96,7 +98,7 @@ actual identities/controls. No S02 local pass/S03 coding or canonical close.
 | A06-01 | Local onboarding is independently accepted. | Reconcile all S01 rows and actual separate-consumer invocation. | correctness-grade | UAT manual setup finding | open | | [S01 ledger](slice01-local-plugin-onboarding/ledger.md). |
 | A06-02 | Exact registry installation is independently accepted. | Reconcile all S02 rows and actual public v1 fixture cold/offline/failure witnesses. | correctness-grade | UAT nonlocal consumption question | open | | [S02 ledger](slice02-registry-plugin-onboarding/ledger.md). |
 | A06-03 | Provider installation metadata is explicitly versioned and usable end to end. | Reconcile all S03 rows, actual generated/dist/consumer metadata paths and v1 compatibility. | correctness-grade | Consumer/provider configuration proposal | open | | [S03 ledger](slice03-provider-installation-metadata/ledger.md). |
-| A06-04 | The general book teaches the accepted onboarding workflow. | Reconcile all S04 rows and literal reader command/normal format checks. | correctness-grade | Chapter UAT feedback | open | | [S04 ledger](slice04-consumer-onboarding-book/ledger.md). |
+| A06-04 | The general book teaches the accepted onboarding workflow. | Reconcile all S04 rows and literal reader command/normal format checks. | correctness-grade | Chapter UAT feedback | done | [S04 closed9/9](slice04-consumer-onboarding-book/closing-report.md), [sole final PASS](slice04-consumer-onboarding-book/cdc-verification.md#final-s04-independent-acceptance--pass) | Bookc29, root actual IAB, documented bookcwd431/0/19skip; other arc gates separate. |
 | A06-05 | A consumer uses local and actual JSR providers without hand-authoring host JSON. | Fresh independent public CLI workflow from separate clean projects, inspect generated manifests, run distinctive commands and repeat add. | serious | P08-15 | open | | Dependency installation and explicit command activation stay distinguishable. |
 | A06-06 | Installer changes preserve core ownership, existing providers and scoped execution. | Independent collision/import/permission/override/error controls plus current full gates; reconcile supported platform witnesses and limitations. | serious | Existing host contract | open | | Old green jobs do not verify new source. |
 | A06-07 | Final code, reference, source guidance and book agree. | Cross-check actual help, default/override semantics, metadata versions and book recipes at exact accepted commits. | serious | Project composition | open | | No unimplemented flags or public-v2 claims inferred from staged tests. |
@@ -104,6 +106,10 @@ actual identities/controls. No S02 local pass/S03 coding or canonical close.
 | A06-09 | The delivered UAT changes compose under fresh independent review. | Reconcile all child/arc rows and additional intake, actual final candidate/gates and unresolved findings; record verdict, close and retrospective. | serious | Framework arc composition | open | | No closure from planning or implementer proposed-done alone. |
 
 ## Version history
+
+- v0.20 — 2026-12-13: S04 closed9/9 after corrected executable-location setup,
+  actual docs431/0/19skip, sole final PASS/root IAB. Children12done28open/40;
+  A06-04done, other8arc/source/Linux/composition/human open; DWRT recorded open.
 
 - v0.18 — 2026-12-13: reviewed S05 fixes merged to feature parent, three rows
   done; S04 resumed input/retained intake, original37 and higher gates held.
