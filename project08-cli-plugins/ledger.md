@@ -2,6 +2,11 @@
 
 Plan: [CLI plugins](project-plan.md). Opened 2026-12-08.
 
+S04 initial174-line prompt ready against clean bookee850eab/tree13c84184 and
+exact source localPASSdc121515/pinned65e405. Same Luna/high, S040/5 pending
+readback/book lease; fresh source build review remains separately owned. All
+37child/ninearc canonical rows and project7done/14open unchanged.
+
 Current2026-12-13: independent S03 LOCAL PASSdc121515/tree81254a23, used1/5,
 exact own full Mac/current public/local/policy evidence and nine-row review/retro
 retained. S04 local predecessor now met; all37child/ninearc canonical rows OPEN,

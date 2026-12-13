@@ -2,6 +2,13 @@
 
 [Plan](slice-plan.md). Opened 2026-12-12; nine open, zero done/deferred/no-op.
 
+2026-12-13: S03 exact independently local predecessor met at dc121515/tree81254a23,
+durable32d41d16. Initial174-line prompt ready against clean bookee850eab/tree13c84184,
+same Luna/high, new S040/5 pending full readback then exclusive book/index/build.
+Pinned source binary65e405...0abc copied outside source output protects it from
+parallel fresh source build review. All nine rows/37child/ninearc canonical and
+actual final platform/fresh/human gates stay OPEN.
+
 | ID | Criterion | Verify | Significance | Origin | Status | Evidence | Notes |
 |---|---|---|---|---|---|---|---|
 | A06-S04-01 | The chapter's registry happy path works literally without hand JSON. | Independent fresh actual public v1 add/list/help/invoke, inspect generated state and output. | correctness-grade | Chapter UAT | open | | Correct fixture arguments and exact pin. |

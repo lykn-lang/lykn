@@ -1,6 +1,6 @@
 # Arc06 S04 — consumer onboarding in the book
 
-Status: planned, unassigned; 2026-12-12. [Arc](../arc-plan.md), [ledger](ledger.md).
+Status: initial prompt ready, pending readback/book lease; 2026-12-13. [Arc](../arc-plan.md), [ledger](ledger.md).
 Requires independently locally accepted S01–S03 actual help/behavior and exact source
 commits. Book input is accepted Arc05 `ee850ea`, not unmodified book main.
 Local-predecessor sequencing follows [the exact bounded amendment](../artifacts/initial-batch-sequencing.md);
@@ -13,6 +13,23 @@ Arc06 coordination outcome beside that history at S04 completion; do not reopen
 or recompute historical Arc16 acceptance. Refresh its actual files at handoff.
 Artifacts: literal command, documentation/build and reader-review receipts in
 this slice's `artifacts/` when produced; authored chapter content stays in book.
+
+Current exact predecessor met: S03 independent LOCAL PASSdc121515/tree81254a23
+at planning32d41d16, no unresolved local findings. Book still clean ee850eab/
+tree13c84184944e270f30149aad52ba04d43cec782a. Engineering-ready174-line
+[initial prompt](cc-prompt.md) uses independently pinned copied binary
+65e405759d1ffb1fac413882f1fecbb7c32b7b1b1cc5ee5a83135c92c38e0abc at
+/private/tmp/arc06-cdc-s03-final.oOWtMf/lykn; fresh source build review cannot
+mutate that input. Same Luna/high, S040/5. Book/index/build stays CDC until
+complete readback accepted. Source/build-only lease may separately pass to root's
+fresh Sol reviewer; CC never authors source under docs lease. Nine S04/37child/
+ninearc canonical states/latest Linux/fresh/human gates remain OPEN.
+
+Author readiness includes current complete chapter343/bookAGENTS104/Make114 and
+book.toml, source add help/current guide/examples/template and independent actual
+env behavior; backlog protocol107 now fully read, Arc16 coordination/history
+retained. Chapter-only concrete consumer/provider/capability recipe, ordinary
+format/doc gates and root-owned IAB reader are in the preserved prompt/readiness.
 
 ## Reader outcome
 

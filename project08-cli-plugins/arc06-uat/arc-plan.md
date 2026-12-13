@@ -2,7 +2,7 @@
 arc: arc06-uat
 project: project08-cli-plugins
 status: active
-version: "0.13"
+version: "0.14"
 implementation-source: release/0.6.x
 ---
 
@@ -16,6 +16,13 @@ produced; slice evidence stays in its owning slice's `artifacts/`. No empty
 artifact or close-record placeholders are created during planning.
 
 ## Authority and current finding
+
+Current S04 readiness2026-12-13: initial174-line book prompt is ready against
+clean ee850eab/tree13c84184 and exact locally reviewed source dc121515 at32d41d16.
+Same Luna/high, S040/5; full readback/book lease pending. Source/build-only fresh
+Sol review may run separately using mutable source outputs; book uses copied
+pinned65e405...0abc. CDC owns canonical planning, root actual IAB. All37child/
+ninearc/project7done14open/latest Linux/fresh/human gates remain unchanged.
 
 Current2026-12-13: S03 independent LOCAL PASSdc121515/tree81254a23, used1/5,
 no unresolved local findings. Own full Mac0/keyRust109/257/1222/main1578/67steps/

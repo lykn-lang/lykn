@@ -1,5 +1,10 @@
 # Arc06 ledger
 
+S04 initial174-line prompt ready against clean ee850eab/tree13c84184 and exact
+locally passed dc121515 at32d41d16. Same Luna/high, S040/5, full readback/book
+lease pending. Pinned copied65e405 binary isolates docs from fresh source build
+review.37child/ninearc canonical counts/latest platform/fresh/human held.
+
 Current2026-12-13: S03 independently LOCAL PASSdc121515/tree81254a23, used1/5,
 own full Mac0/public saved-cold/local v2/policy/old-host controls and complete
 [nine-row verification](slice03-provider-installation-metadata/cdc-verification.md)/retro.
@@ -75,6 +80,9 @@ actual identities/controls. No S02 local pass/S03 coding or canonical close.
 | A06-09 | The delivered UAT changes compose under fresh independent review. | Reconcile all child/arc rows and additional intake, actual final candidate/gates and unresolved findings; record verdict, close and retrospective. | serious | Framework arc composition | open | | No closure from planning or implementer proposed-done alone. |
 
 ## Version history
+
+- v0.14 — 2026-12-13: source-grounded S04 prompt ready at exact clean book input
+  and pinned locally reviewed source; readback/lease pending, counts unchanged.
 
 - v0.13 — 2026-12-13: independent local S03 pass/current raw evidence and full
   row disposition/retro; S04 predecessor met, canonical/platform counts unchanged.
