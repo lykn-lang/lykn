@@ -2,6 +2,13 @@
 
 Plan: [CLI plugins](project-plan.md). Opened 2026-12-08.
 
+Latest S02 checkpoint2026-12-12:4112f7cc/tree8fa23196 independently reviewed
+product repairs pass own unchanged Mac full gate/current public cold+offline/
+portability/recovery/tamper/override controls. One test-oracle gap holds local
+verdict; no production fault. Preserved test-only correction02 issued e2d51cef,
+readback accepted/CC exclusive lease, used2/5. All37 child/nine arc and project
+seven done/fourteen open remain; S03 source and final Linux/close still gated.
+
 Current S02 follow-through2026-12-12: exact db9c5f45/tree9a4ca256 author full
 Mac gate0 remains independently HELD for five original-contract repairs, with
 own public add/invoke0 and reproduced copied-consumer asset denial/offline

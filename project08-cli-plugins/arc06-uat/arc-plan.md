@@ -2,7 +2,7 @@
 arc: arc06-uat
 project: project08-cli-plugins
 status: active
-version: "0.8"
+version: "0.9"
 implementation-source: release/0.6.x
 ---
 
@@ -17,7 +17,16 @@ artifact or close-record placeholders are created during planning.
 
 ## Authority and current finding
 
-S02 implementation checkpoint: clean db9c5f45/tree9a4ca256 has actual author
+Current S02:4112f7cc/tree8fa23196 passes complete independent product review and
+own unchanged full Mac gate/public cold+offline/portability/recovery/tamper/
+override controls. Local acceptance held solely for a weakened no-argument
+execution marker oracle; no production fault found. Root-approved test-only
+correction02 issued e2d51cef, readback accepted/same CC exclusive lease, used2/5.
+Exact [review](slice02-registry-plugin-onboarding/artifacts/cdc-4112-review.md)
+retains all actual identities. Earlier five product findings below are repaired;
+S03 source still waits for repaired local S02 verdict. All37/nine rows stay open.
+
+Earlier S02 implementation checkpoint: clean db9c5f45/tree9a4ca256 has actual author
 Mac full gate0, but complete CDC review holds local acceptance on five original
 onboarding/preservation/transaction findings. Independent public add/invoke
 succeeded; copied-consumer asset denial and static offline preview mismatch are

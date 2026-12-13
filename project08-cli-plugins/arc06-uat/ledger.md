@@ -45,6 +45,9 @@ actual identities/controls. No S02 local pass/S03 coding or canonical close.
 
 ## Version history
 
+- v0.9 — 2026-12-12: independent4112 product/full/public pass, sole oracle HOLD
+  and approved test-only correction02/readback/lease at used2/5. Counts unchanged.
+
 - v0.8 — 2026-12-12: preserve held S02 candidate, independent controls and first
   correction with concrete source lease/readback; no acceptance/count change.
 

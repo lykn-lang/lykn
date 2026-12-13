@@ -11,6 +11,12 @@ Root-approved test-only correction02 prepared; used1/5 until accepted readback.
 fault claimed; source lease with CDC, all nine canonical rows/platform close
 remain open and no S03 coding yet. Earlier checkpoints below retain history.
 
+Correction02 issued e2d51cef/99 lines, complete source-cited concrete readback
+accepted and exclusive source/index/build plus author append lease returned to
+same Luna/high CC at clean4112. Executed2/5; cfg(test) oracle only, no production
+repair. Current new full gate/independent new-oracle execution still required;
+reviewed unchanged-product applicability may retain own4112 full/public receipts.
+
 Initial268-line prompt and actual source/public-metadata author reconnaissance
 issued at060db1a8 from independently locally reviewed6bf3831 under Arc06's explicit
 conditional sequence. Complete source-cited readback accepted; approved same
