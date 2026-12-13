@@ -2,6 +2,10 @@
 
 Plan: [CLI plugins](project-plan.md). Opened 2026-12-08.
 
+CURRENT C02 combined readback accepted; same Luna/high exclusive source/index/
+build at dc121515, S032/5, book frozen0/5/full intake retained.37child/ninearc
+canonical OPEN/project7done14open/platform/fresh/human states unchanged.
+
 CURRENT fresh F01 HOLD dc121515, original registry capability consumer-FS
 validation repair preserved as S03 correction02 (1/5→2/5 after readback). Source
 lease CDC, book frozen after complete S04 intake; prior32d localpass retained

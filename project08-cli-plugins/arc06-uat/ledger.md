@@ -1,5 +1,10 @@
 # Arc06 ledger
 
+CURRENT C02 combined114+66 readback accepted; same Luna/high source/index/build
+from dc121515, executedS032/5, book frozen0/5 with full intake retained. Fresh
+reviewer source immutable only. All37child/ninearc canonical/platform/fresh/human
+states and project7done14open unchanged.
+
 Fresh F02 source-reference gap bundled into S03 C02 dated66-line addendum:
 approved strict v2 contract only, installer consent distinct from runtime manual
 policy. C02 remains1/5 pending combined readback then2/5; book/counts held.
@@ -91,6 +96,9 @@ actual identities/controls. No S02 local pass/S03 coding or canonical close.
 | A06-09 | The delivered UAT changes compose under fresh independent review. | Reconcile all child/arc rows and additional intake, actual final candidate/gates and unresolved findings; record verdict, close and retrospective. | serious | Framework arc composition | open | | No closure from planning or implementer proposed-done alone. |
 
 ## Version history
+
+- v0.16 — 2026-12-13: C02 combined readback/lease accepted, used2/5; source
+  validator/reference repairs proceed, complete book intake retained frozen.
 
 - v0.15 — 2026-12-13: fresh F01 source HOLD and bounded S03 correction02;
   S04 full intake retained without book lease, all counts/endpoints unchanged.

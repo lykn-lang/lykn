@@ -1,7 +1,7 @@
 ---
 project: project08-cli-plugins
 status: active
-version: "1.34"
+version: "1.35"
 planned-release: null
 implementation-source: release/0.6.x
 depends-on: []
@@ -22,6 +22,11 @@ core commands. Bitwig controller tooling is the first motivating consumer;
 the extension contract should serve unrelated domains too.
 
 ## Authorization and current status
+
+CURRENT C02 combined114+66 readback accepted; same Luna/high source/index/build
+from dc121515, S03 executed2/5. F01 shared bounded-validator/F02 approved source
+reference repair, book frozen0/5 with complete retained intake.37child/ninearc
+OPEN/project7done14open, actual platform/fresh/human endpoints unchanged.
 
 CURRENT2026-12-13: fresh composition F01 holds source dc121515 for registry
 capability consumer-FS root-validation omission, original-contract correction02

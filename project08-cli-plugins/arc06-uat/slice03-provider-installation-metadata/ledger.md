@@ -2,6 +2,11 @@
 
 [Plan](slice-plan.md). Opened 2026-12-12; nine open, zero done/deferred/no-op.
 
+Correction02 combined114+66 readback accepted, same Luna/high exclusive source/
+index/build/evidence from dc121515, executed2/5. Exact [readback](artifacts/correction02-readback.md)
+retains four observable staged reds/healthy controls and approved guide-only
+reference completion. Book frozen, all canonical/platform/fresh/human states held.
+
 Fresh F02 source-reference completeness is bundled into current correction02 by
 preserved dated66-line docs addendum, no schema change/iteration reset. Root
 confirms metadata-only bounds/full source contract and installer-only consent

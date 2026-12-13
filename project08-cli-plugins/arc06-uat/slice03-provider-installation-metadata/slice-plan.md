@@ -1,6 +1,11 @@
 # Arc06 S03 — provider installation metadata
 
-Status: fresh F01 HOLD, correction02 ready pending readback; 2026-12-13. [Arc](../arc-plan.md), [ledger](ledger.md).
+Status: F01/F02 HOLD; correction02 readback accepted/implementing; 2026-12-13. [Arc](../arc-plan.md), [ledger](ledger.md).
+
+Combined114+66-line correction02 complete source-cited readback accepted;
+same Luna/high source/index/build/evidence append from dc121515, executed2/5.
+[Readback](artifacts/correction02-readback.md) preserves actual stage matrix,
+approved reference and scope/commit/raw recipe. Book frozen, no extra readinesshold.
 
 Fresh F02 adds existing source-reference completeness to the SAME correction02:
 [dated66-line docs addendum](cc-prompt-iteration02-addendum01.md) preserves the

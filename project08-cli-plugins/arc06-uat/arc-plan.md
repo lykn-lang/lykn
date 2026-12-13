@@ -2,7 +2,7 @@
 arc: arc06-uat
 project: project08-cli-plugins
 status: active
-version: "0.15"
+version: "0.16"
 implementation-source: release/0.6.x
 ---
 
@@ -16,6 +16,12 @@ produced; slice evidence stays in its owning slice's `artifacts/`. No empty
 artifact or close-record placeholders are created during planning.
 
 ## Authority and current finding
+
+CURRENT C02 combined114+66 source-cited readback accepted; same Luna/high
+exclusive source/index/build/evidence from dc121515, S03 executed2/5. Narrow
+shared consumer-FS validator + approved source-guide reference, no new schema
+or readinesshold. Book frozen after complete intake0/5; fresh reviewer immutable
+source only until corrected handoff. All canonical states/counts unchanged.
 
 Fresh F02 source-guide completeness is also held under existing S03-08/A06-07;
 dated66-line docs addendum extends current C02 without changing issued114-line
