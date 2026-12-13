@@ -540,10 +540,10 @@ validated assignment in `class` forms.
 ```lykn
 (class Circle ()
   (field -radius 0)
-  (constructor ((radius)) (= this:-radius radius))
+  (constructor (radius) (= this:-radius radius))
   (get area () (return (* Math:PI (** this:-radius 2))))
   (get radius () (return this:-radius))
-  (set radius ((value))
+  (set radius (value)
     (if (or (!= (js:typeof value) "number") (< value 0))
       (throw (new RangeError "radius must be a non-negative number")))
     (= this:-radius value)))

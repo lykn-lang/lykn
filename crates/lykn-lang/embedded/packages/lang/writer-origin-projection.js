@@ -2,39 +2,68 @@ import { generate } from "astring";
 import { compileExpr } from "./compiler.js";
 import {
   compilerPrivateAtomInfo,
+  formHead,
   hostReferenceOf,
 } from "./compiler-private-atoms.js";
 import { isExpandedHostCall } from "./host-invocation-kernel.js";
+import { physicalIdentifierKeys } from "./identifier.js";
 import {
   createWriterOriginContext,
   markWriterOriginSource,
   writerOriginsOf,
 } from "./writer-origin-state.js";
 
-function cloneWriterOriginInput(node, path, context) {
+function cloneWriterOriginInput(node, path, context, options, sourcePath = path) {
   if (node === null || typeof node !== "object") return node;
-  if (
-    hostReferenceOf(node) !== undefined || compilerPrivateAtomInfo(node) ||
-    isExpandedHostCall(node)
-  ) {
+  if (options.observation && node.type === "atom" && hostReferenceOf(node) !== undefined) {
+    // The observer needs the real writer's argument and parent positions, but
+    // must not inherit host-reference authority from the input atom.
+    return { type: "atom", value: options.inertName() };
+  }
+  if (options.observation && node.type === "list" && !isExpandedHostCall(node) &&
+    formHead(node.values[0]) === "quote") {
+    // Expansion preserves quoted data, including nested literal quote forms
+    // emitted by quasiquote. The observer treats that bounded subtree as an
+    // inert value and leaves the real expanded tree untouched.
+    return { type: "number", value: 0 };
+  }
+  if (compilerPrivateAtomInfo(node) ||
+    ((!options.observation) && (hostReferenceOf(node) !== undefined || isExpandedHostCall(node)))) {
     throw new TypeError(
       "writer-origin projection does not accept compiler-private input",
     );
   }
   if (Array.isArray(node)) {
     return node.map((child, index) =>
-      cloneWriterOriginInput(child, [...path, index], context)
+      cloneWriterOriginInput(child, [...path, index], context, options, [...sourcePath, index])
     );
   }
   const copy = { ...node };
-  markWriterOriginSource(copy, path, context);
+  markWriterOriginSource(copy, sourcePath, context, node);
   if (node.type === "list") {
-    copy.values = node.values.map((child, index) =>
-      cloneWriterOriginInput(child, [...path, index], context)
-    );
+    if (options.observation && isExpandedHostCall(node)) {
+      // Give the actual arguments their ordinary writer positions after an
+      // inert callee. Their source paths still point to the original slots.
+      copy.values = [
+        { type: "atom", value: options.inertName() },
+        ...node.values.map((child, index) =>
+          cloneWriterOriginInput(
+            child,
+            [...path, index + 1],
+            context,
+            options,
+            [...sourcePath, index],
+          )
+        ),
+      ];
+    } else {
+      copy.values = node.values.map((child, index) =>
+        cloneWriterOriginInput(child, [...path, index], context, options, [...sourcePath, index])
+      );
+    }
   } else if (node.type === "cons") {
-    copy.car = cloneWriterOriginInput(node.car, [...path, "car"], context);
-    copy.cdr = cloneWriterOriginInput(node.cdr, [...path, "cdr"], context);
+    copy.car = cloneWriterOriginInput(node.car, [...path, "car"], context, options, [...sourcePath, "car"]);
+    copy.cdr = cloneWriterOriginInput(node.cdr, [...path, "cdr"], context, options, [...sourcePath, "cdr"]);
   }
   return copy;
 }
@@ -142,9 +171,44 @@ function collectWriterOrigins(ast, context) {
 }
 
 /** Compile ordinary syntax and report identifiers consumed by the actual writer. */
-export function projectWriterOrigins(input, { position = "statement" } = {}) {
+export function projectWriterOrigins(input, {
+  position = "statement",
+  observation = false,
+  generateOutput = true,
+} = {}) {
   const context = createWriterOriginContext();
-  const cloned = cloneWriterOriginInput(input, [], context);
+  const reserved = new Set();
+  const collectNames = (node) => {
+    if (!node || typeof node !== "object") return;
+    if (node.type === "atom") {
+      for (const name of physicalIdentifierKeys(node.value)) reserved.add(name);
+    } else if (node.type === "list") node.values.forEach(collectNames);
+    else if (node.type === "cons") {
+      collectNames(node.car);
+      collectNames(node.cdr);
+    }
+  };
+  collectNames(input);
+  let inertIndex = 0;
+  const options = {
+    observation,
+    inertName() {
+      let candidate;
+      do {
+        candidate = `__lyknWriterObservation${inertIndex++}`;
+      } while ([...physicalIdentifierKeys(candidate)].some((name) => reserved.has(name)));
+      for (const name of physicalIdentifierKeys(candidate)) reserved.add(name);
+      return candidate;
+    },
+  };
+  const cloned = cloneWriterOriginInput(input, [], context, options);
+  // The expander deliberately returns a bare Cons fragment from expandExpr.
+  // The ordinary public writer rejects that top-level shape; it is not a
+  // compilable writer observation and must remain available to expansion-only
+  // callers unchanged.
+  if (observation && !Array.isArray(cloned) && cloned?.type === "cons") {
+    return { ast: null, javascript: null, origins: [], skippedCons: true };
+  }
   const ast = Array.isArray(cloned)
     ? {
       type: "Program",
@@ -154,7 +218,7 @@ export function projectWriterOrigins(input, { position = "statement" } = {}) {
     : compileExpr(cloned, position);
   return {
     ast,
-    javascript: generate(ast),
+    javascript: generateOutput ? generate(ast) : null,
     origins: collectWriterOrigins(ast, context),
   };
 }

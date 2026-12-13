@@ -13,6 +13,7 @@ import { classifySurfaceForm, emitSurfaceForm, emitMatchStatementMacro, funcBody
 import { KERNEL_FORMS, KERNEL_ONLY_FORMS, closestKernelForm, kernelOnlyMessage } from './kernel-forms.js';
 import { markKernel, isKernel } from './kernel-mark.js';
 import { markExpandedHostCall, materializeExpandedHostCalls } from './host-invocation-kernel.js';
+import { transportSourceBindings } from './source-binding-transport.js';
 import { inspectCatchPattern, moduleBindsReflect, validateProtectedHost } from './protected-host.js';
 import { isStatementOnlyForm, prepareSourceDiscardBindings } from './surface-helpers.js';
 import {
@@ -1903,6 +1904,10 @@ export function expandExpr(form, env = EMPTY_ENV) {
   if (result === null || result === undefined) return result;
   const forms = Array.isArray(result) ? result : [result];
   validateReservedNames(forms, { bindings: env });
+  transportSourceBindings(result, {
+    fragment: true,
+    externalBindings: [...env],
+  });
   lowerHostReferences(forms);
   return Array.isArray(result) || forms.length > 1 ? forms : forms[0];
 }
@@ -2577,6 +2582,10 @@ export function expandWithMacroImports(forms, context = {}, processImports) {
   if (strict) {
     enforceStrictTopLevel(expanded);
   }
+  // The lax whole-unit entry is the established physical kernel/coherence
+  // route (not Source binding projection). Strict Source admission and the
+  // fragment API use the exact resolver transport.
+  if (strict) transportSourceBindings(expanded);
   materializeExpandedHostCalls(expanded, {
     toJsIdentifier,
     formHead,

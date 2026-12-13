@@ -9,7 +9,7 @@ import { requestedHostCall, finalizeHostInvocations } from './host-invocation.js
 import { clearHostReference, formHead, hostReferenceOf } from './compiler-private-atoms.js';
 import { emittedIdentifierKeys, physicalIdentifierKeys, toJsIdentifier, toJsIdentifierParts } from './identifier.js';
 import { copyWriterOrigin, tagWriterOrigin, tagWriterOriginTree } from './writer-origin-state.js';
-import { registerWriterHandlers } from './writer-registry.js';
+import { hasOwnWriterHead, registerWriterHandlers } from './writer-registry.js';
 
 export { toJsIdentifier } from './identifier.js';
 export { formHead } from './compiler-private-atoms.js';
@@ -749,7 +749,7 @@ const macros = {
   'do'(args, position) {
     if (args.length === 0) {
       return position === 'expression'
-        ? { type: 'Identifier', name: 'undefined' }
+        ? voidZero()
         : { type: 'EmptyStatement' };
     }
     if (position === 'expression') {
@@ -1812,8 +1812,17 @@ function boxedUndefinedReturn() {
     type: 'ReturnStatement',
     argument: {
       type: 'ArrayExpression',
-      elements: [{ type: 'Identifier', name: 'undefined' }],
+      elements: [voidZero()],
     },
+  };
+}
+
+function voidZero() {
+  return {
+    type: 'UnaryExpression',
+    operator: 'void',
+    prefix: true,
+    argument: { type: 'Literal', value: 0 },
   };
 }
 
@@ -1826,7 +1835,7 @@ function boxCurrentScopeReturns(node) {
       ...node,
       argument: {
         type: 'ArrayExpression',
-        elements: [node.argument || { type: 'Identifier', name: 'undefined' }],
+        elements: [node.argument || voidZero()],
       },
     });
   }
@@ -1969,7 +1978,7 @@ function compileExprCoreWithRole(node, position, role) {
       // dispatch door. Read through `formHead` (DD-61 §A6): a resolved binding
       // head (`ref`) returns null here and falls through to the plain call.
       const headName = formHead(head);
-      if (headName !== null && macros[headName]) {
+      if (headName !== null && hasOwnWriterHead(headName)) {
         return macros[headName](rest, position, role);
       }
 

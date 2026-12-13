@@ -1,10 +1,15 @@
-import { compile } from "../../packages/lang/compiler.js";
+import { generate } from "astring";
+import { compile, compileExpr } from "../../packages/lang/compiler.js";
 import { projectWriterBindings } from "../../packages/lang/binding-projection.js";
 import { projectWriterOrigins } from "../../packages/lang/writer-origin-projection.js";
+import { transportSourceBindings } from "../../packages/lang/source-binding-transport.js";
+import { markHostReference, hostReferenceOf } from "../../packages/lang/compiler-private-atoms.js";
+import { isExpandedHostCall, markExpandedHostCall } from "../../packages/lang/host-invocation-kernel.js";
 import * as compilerModule from "../../packages/lang/compiler.js";
 import * as rootModule from "../../packages/lang/mod.js";
 import { emittedIdentifierKeys } from "../../packages/lang/identifier.js";
 import { read } from "../../packages/lang/reader.js";
+import { expandExpr, expandWithMacroImports } from "../../packages/lang/expander-core.js";
 
 function assert(condition, message = "assertion failed") {
   if (!condition) throw new Error(message);
@@ -78,6 +83,7 @@ Deno.test("shared input atoms retain one source path per writer occurrence", () 
   const reused = result.occurrences.filter((item) => item.spelling === "reused");
   assertEquals(reused.map((item) => item.sourcePath), [[0, 1], [1, 1], [1, 2]]);
   assertEquals(reused.map((item) => item.role), ["declaration", "value", "value"]);
+  assertEquals(new Set(reused.map((item) => item.snapshotIdentity)).size, 1);
   assertEquals(reused[1].bindingId, reused[2].bindingId);
   assert(reused[1].astPath !== reused[2].astPath);
 });
@@ -765,4 +771,348 @@ Deno.test("normal compilation stays dormant and package namespaces are unchanged
   assertEquals(Object.keys(rootModule).sort(), [
     "compile", "compileExpr", "expand", "expandExpr", "lykn", "read",
   ]);
+});
+
+Deno.test("observer carriers preserve request identity and map real arguments", () => {
+  const host = markHostReference({ type: "atom", value: "Object" }, "ObjectFreeze");
+  const request = markExpandedHostCall({
+    type: "list",
+    values: [{ type: "atom", value: "some-name" }],
+  });
+  const forms = [host, request];
+  const before = JSON.stringify(forms);
+  const projection = projectWriterOrigins(forms, {
+    observation: true,
+    generateOutput: false,
+  });
+  const plan = projectWriterBindings(forms, {
+    observation: true,
+    generateOutput: false,
+  });
+  assertEquals(projection.javascript, null);
+  assertEquals(plan.occurrences.filter((item) => item.spelling === "Object"), []);
+  const argument = plan.occurrences.find((item) => item.spelling === "some-name");
+  assert(argument);
+  assertEquals(argument.sourcePath, [1, 0]);
+  assert(isExpandedHostCall(request));
+  assertEquals(hostReferenceOf(host), "ObjectFreeze");
+  assertEquals(JSON.stringify(forms), before);
+});
+
+Deno.test("quote data and the expansion-only Cons fragment are not writer observations", () => {
+  const quoted = read("'(some-name (array someName))")[0];
+  const before = JSON.stringify(quoted);
+  const plan = projectWriterBindings(quoted, {
+    observation: true,
+    generateOutput: false,
+  });
+  assertEquals(plan.occurrences, []);
+  assertEquals(JSON.stringify(quoted), before);
+
+  const cons = { type: "cons", car: read("(car x)")[0], cdr: read("(cdr y)")[0] };
+  const consPlan = projectWriterBindings(cons, {
+    observation: true,
+    generateOutput: false,
+  });
+  assertEquals(consPlan.skippedCons, true);
+  assertEquals(cons.type, "cons");
+});
+
+Deno.test("transport preserves object and export data while rewriting executable bindings", () => {
+  const forms = read(
+    "(const someName 7) " +
+      "(export (const (object some-name other) (object (some-name 41) (other 9)))) " +
+      "(function pack ((object (default some-name someName))) " +
+      "(return (object some-name)))",
+  );
+  transportSourceBindings(forms);
+  const output = compile(forms);
+  assert(output.includes("someName: someName__lykn0"));
+  assert(output.includes("someName: someName__lykn0 = someName"));
+  assert(output.includes("export {someName__lykn0 as someName, other}"));
+
+  const proto = read(
+    "(const __proto__ 7) (const __proto__! 41) " +
+      "(function proto () (return (object __proto__!)))",
+  );
+  transportSourceBindings(proto);
+  assert(compile(proto).includes('["__proto__"]: __proto____lykn0'));
+});
+
+Deno.test("transport gives plain JSON bound writer-head calls an inert spelling", () => {
+  const forms = read("(function array (x) (return x)) (array 7)");
+  forms[1].values[0].binding = "ref";
+  transportSourceBindings(forms);
+  const plain = JSON.parse(JSON.stringify(forms));
+  const stripBinding = (node) => {
+    if (!node || typeof node !== "object") return;
+    delete node.binding;
+    if (node.type === "list") node.values.forEach(stripBinding);
+    else if (node.type === "cons") {
+      stripBinding(node.car);
+      stripBinding(node.cdr);
+    }
+  };
+  plain.forEach(stripBinding);
+  assertEquals(plain[1].values[0].value, "\\u0061rray");
+  assert(compile(plain).includes("\\u0061rray(7)"));
+});
+
+Deno.test("expanded Source stays executable after binding tags are stripped from JSON", () => {
+  const expanded = expandWithMacroImports(
+    read("(bind array (fn () 7)) (bind result (array))"),
+    {},
+    (forms) => forms,
+  );
+  const plain = JSON.parse(JSON.stringify(expanded));
+  const stripBinding = (node) => {
+    if (!node || typeof node !== "object") return;
+    delete node.binding;
+    if (node.type === "list") node.values.forEach(stripBinding);
+    else if (node.type === "cons") {
+      stripBinding(node.car);
+      stripBinding(node.cdr);
+    }
+  };
+  plain.forEach(stripBinding);
+  const javascript = compile(plain);
+  assert(javascript.includes("\\u0061rray()"));
+  const actual = new Function(`${javascript}\nreturn result;`)();
+  assertEquals(actual, 7);
+});
+
+Deno.test("Source host writes resolve exact roots before checking protected paths", () => {
+  const freeRoot = read(
+    "(bind Reflect! 0) (func attempt :args () :body (set! Reflect:apply 1))",
+  );
+  let freeRejected = false;
+  try {
+    expandWithMacroImports(freeRoot, {}, (forms) => forms);
+  } catch (error) {
+    freeRejected = error.message.includes("host-contract v2: write to protected slot Reflect.apply");
+  }
+  assert(freeRejected, "a differently spelled local must not capture the free protected root");
+
+  const localRoot = read(
+    "(bind Reflect 0) (func attempt :args () :body (set! Reflect:apply 1))",
+  );
+  expandWithMacroImports(localRoot, {}, (forms) => forms);
+
+  let externalRejected = false;
+  try {
+    expandExpr(read("(set! Reflect:apply 1)")[0], new Set(["Reflect!"]));
+  } catch (error) {
+    externalRejected = error.message.includes("host-contract v2: write to protected slot Reflect.apply");
+  }
+  assert(externalRejected, "a differently spelled external must not capture the free root");
+  expandExpr(read("(set! Reflect!:apply 1)")[0], new Set(["Reflect!"]));
+});
+
+Deno.test("strict Source exact-root guard leaves the lax kernel route physical", () => {
+  const kernelForms = expandWithMacroImports(
+    read("(const Reflect! (object (apply 0))) (kernel:= Reflect:apply 9)"),
+    { strict: false },
+    (forms) => forms,
+  );
+  const javascript = compile(kernelForms);
+  assert(javascript.includes("Reflect.apply = 9;"));
+  assertEquals(new Function(`${javascript}\nreturn Reflect.apply;`)(), 9);
+
+  let strictRejected = false;
+  try {
+    expandWithMacroImports(
+      read("(bind Reflect! (object (apply 0))) (func attempt :args () :body (set! Reflect:apply 1))"),
+      {},
+      (forms) => forms,
+    );
+  } catch (error) {
+    strictRejected = error.message.includes("host-contract v2: write to protected slot Reflect.apply");
+  }
+  assert(strictRejected, "strict Source must use exact free-root policy");
+});
+
+Deno.test("opaque and direct-eval checks diagnose only visible changed names", () => {
+  const assertTransportError = (source, fragment) => {
+    let message = "";
+    try {
+      transportSourceBindings(read(source));
+    } catch (error) {
+      message = error.message;
+    }
+    assert(message.includes(fragment), `expected ${fragment}, got ${message}`);
+  };
+
+  assertTransportError(
+    '(function check (eval!) (return (eval "someName")))',
+    "opaque JavaScript reference may observe renamed binding `eval!`",
+  );
+  transportSourceBindings(read('(function check (eval) (return (eval "someName")))'));
+  transportSourceBindings(read('(function check (eval eval!) (return (array (eval "someName") eval!)))'));
+  transportSourceBindings(read('(function check (eval! object) (return (array (object:eval "someName") eval! eval)))'));
+  transportSourceBindings(read('(function check (eval!) (return (array ((get globalThis "eval") "someName") eval! eval)))'));
+  transportSourceBindings(read('(function check (index!) (return (array index foo[other])))'));
+  assertTransportError(
+    '(function check (index!) (return (array index foo[index])))',
+    "opaque JavaScript reference may observe renamed binding `index!`",
+  );
+  transportSourceBindings(read("(function check (index!) (return (get foo index)))"));
+});
+
+Deno.test("compiler-owned empty results do not capture a local undefined", async () => {
+  const forms = read(
+    "(function empty (undefined) (return (do))) " +
+      "(function explicit (undefined) (return undefined)) " +
+      "(async (function empty-async (undefined) " +
+      "(return (do (await (Promise:resolve 1)) (return)))))",
+  );
+  const javascript = compile(forms);
+  assert(javascript.includes("return void 0;"));
+  assert(javascript.includes("return undefined;"));
+  assert(javascript.includes("return [void 0];"));
+  const results = new Function(`${javascript}\nreturn [empty(5), explicit(5)];`)();
+  assertEquals(results, [undefined, 5]);
+  const asyncResult = await new Function(`${javascript}\nreturn emptyAsync(5);`)();
+  assertEquals(asyncResult, undefined);
+});
+
+Deno.test("both public Source entrances preserve exact bindings in JSON output", () => {
+  const stripBinding = (node) => {
+    if (!node || typeof node !== "object") return;
+    delete node.binding;
+    if (node.type === "list") node.values.forEach(stripBinding);
+    else if (node.type === "cons") {
+      stripBinding(node.car);
+      stripBinding(node.cdr);
+    }
+  };
+  const run = (source) => {
+    const expanded = expandWithMacroImports(read(source), {}, (forms) => forms);
+    const plain = JSON.parse(JSON.stringify(expanded));
+    plain.forEach(stripBinding);
+    const javascript = compile(plain);
+    return new Function(`${javascript}\nreturn result;`)();
+  };
+  const expanded = expandWithMacroImports(
+    read(
+      "(bind some-name 41) " +
+        "(func inspect :args (:any someName) :body (array some-name someName)) " +
+        "(bind result (inspect 7))",
+    ),
+    {},
+    (forms) => forms,
+  );
+  const plain = JSON.parse(JSON.stringify(expanded));
+  plain.forEach(stripBinding);
+  const javascript = compile(plain);
+  assertEquals(new Function(`${javascript}\nreturn result;`)(), [41, 7]);
+
+  const fragment = expandExpr(
+    read("(fn (:any some-name :any someName) (array some-name someName))")[0],
+  );
+  const fragmentJson = JSON.parse(JSON.stringify(fragment));
+  stripBinding(fragmentJson);
+  const fragmentJs = generate(compileExpr(fragmentJson));
+  const callable = new Function(`return ${fragmentJs};`)();
+  assertEquals(callable(41, 7), [41, 7]);
+
+  assertEquals(
+    run("(bind λ-value 41) (func inspect :args (:any λValue) :body (array λ-value λValue)) (bind result (inspect 7))"),
+    [41, 7],
+  );
+  globalThis.someName = 99;
+  try {
+    assertEquals(
+      run("(bind some-name 41) (func inspect :args (:any input) :body (array some-name someName)) (bind result (inspect 7))"),
+      [41, 99],
+    );
+    assertEquals(
+      run("(bind some-name 41) (func inspect :args ((default :any result someName)) :body (array some-name result)) (bind result (inspect))"),
+      [41, 99],
+    );
+    assertEquals(
+      run("(bind some-name (array 41)) (bind outside someName) (func inspect :args (:any someName) :body (array some-name[0] someName)) (bind result (inspect 7))"),
+      [41, 7],
+    );
+  } finally {
+    delete globalThis.someName;
+  }
+  assertEquals(
+    run("(bind same-name 41) (func inspect :args (:any same-name) :body same-name) (bind result (inspect 7))"),
+    7,
+  );
+  const tdz = expandWithMacroImports(
+    read("(bind same-name 41) (func inspect :args () :body (block (array same-name) (bind same-name 7))) (bind result (inspect))"),
+    {},
+    (forms) => forms,
+  );
+  let tdzObserved = false;
+  try {
+    new Function(`${compile(tdz)}\nreturn result;`)();
+  } catch (error) {
+    tdzObserved = error instanceof ReferenceError;
+  }
+  assert(tdzObserved, "same-exact lexical shadow must retain its TDZ");
+  assertEquals(
+    run("(bind some-name 41) (class someName () (field observed someName)) (bind result (=== (get (new someName) \"observed\") someName))"),
+    true,
+  );
+  assertEquals(
+    run("(bind some-name 41) (func inspect :args () :body (try (throw 7) (catch someName (return (array some-name someName)))) (return null)) (bind result (inspect))"),
+    [41, 7],
+  );
+});
+
+Deno.test("live import and export aliases preserve values after JSON serialization", async () => {
+  const child = `data:text/javascript,${encodeURIComponent("export const someName = 7;")}`;
+  const expanded = expandWithMacroImports(
+    read(
+      `(bind someName 9) (import "${child}" ((alias someName some-name))) ` +
+        "(export (names some-name))",
+    ),
+    {},
+    (forms) => forms,
+  );
+  const plain = JSON.parse(JSON.stringify(expanded));
+  const stripBinding = (node) => {
+    if (!node || typeof node !== "object") return;
+    delete node.binding;
+    if (node.type === "list") node.values.forEach(stripBinding);
+  };
+  plain.forEach(stripBinding);
+  const javascript = compile(plain);
+  assert(javascript.includes("someName as someName__lykn0"));
+  assert(javascript.includes("export {someName__lykn0 as someName}"));
+  const module = await import(`data:text/javascript,${encodeURIComponent(javascript)}`);
+  assertEquals(module.someName, 7);
+
+  const inline = expandWithMacroImports(
+    read("(bind someName 9) (export (bind some-name 7))"),
+    {},
+    (forms) => forms,
+  );
+  const inlineJs = compile(inline);
+  assert(inlineJs.includes("export {someName__lykn0 as someName}"));
+  const inlineModule = await import(`data:text/javascript,${encodeURIComponent(inlineJs)}`);
+  assertEquals(inlineModule.someName, 7);
+});
+
+Deno.test("failed and repeated Source transport leaves no caller or allocator residue", () => {
+  const failure = read(
+    "(func check :args (:any index!) :body (array index foo[index]))",
+  );
+  const before = JSON.stringify(failure);
+  for (let attempt = 0; attempt < 2; attempt++) {
+    let message = "";
+    try {
+      expandWithMacroImports(structuredClone(failure), {}, (forms) => forms);
+    } catch (error) {
+      message = error.message;
+    }
+    assert(message.includes("opaque JavaScript reference may observe renamed binding"));
+  }
+  assertEquals(JSON.stringify(failure), before);
+  const succeeding = read("(bind retry-name 3) (bind result retry-name)");
+  const first = compile(expandWithMacroImports(structuredClone(succeeding), {}, (forms) => forms));
+  const second = compile(expandWithMacroImports(structuredClone(succeeding), {}, (forms) => forms));
+  assertEquals(first, second);
 });
