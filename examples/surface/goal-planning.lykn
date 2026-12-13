@@ -1,0 +1,157 @@
+;; Adapted from LFE examples/gps1.lfe at
+;; https://github.com/lfe/lfe, commit 0aa820e93bb592a821fe0a50b1db7e8926e56b30,
+;; and PAIP lisp/gps1.lisp at
+;; https://github.com/norvig/paip-lisp, commit 9cea73837e439d331fe78d7b585e994c7113aac2.
+;; Copyright (c) 2008-2020 Robert Virding
+;; Copyright (c) 1991 Peter Norvig
+;; Licensed under the Apache License, Version 2.0 (the "License");
+;; you may not use this file except in compliance with the License.
+;; You may obtain a copy of the License at:
+;;     http://www.apache.org/licenses/LICENSE-2.0
+;; Unless required by applicable law or agreed to in writing, software
+;; distributed under the License is distributed on an "AS IS" BASIS,
+;; WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+;; See the License for the specific language governing permissions and
+;; limitations under the License.
+;; Copyright (c) 1991 Peter Norvig
+;; Permission is hereby granted, free of charge, to any person obtaining a copy
+;; of this software and associated documentation files (the "Software"), to deal
+;; in the Software without restriction, including without limitation the rights
+;; to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+;; copies of the Software, and to permit persons to whom the Software is
+;; furnished to do so, subject to the following conditions:
+;; The above copyright notice and this permission notice shall be included in all
+;; copies or substantial portions of the Software.
+;; THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+;; IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+;; FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+;; AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+;; LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+;; OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+;; SOFTWARE.
+;; This bounded lesson uses three school actions, one producer per fact, and a
+;; local active-goal cycle guard in place of GPS's broader search behavior.
+;; Run from the repository root: lykn run examples/surface/goal-planning.lykn
+
+(func includes-fact
+  :args (:array facts :string target)
+  :returns :boolean
+  :body
+  ((get facts "includes") target))
+
+(func achieve-preconditions
+  :args (:array facts :array goals :array operations :array active)
+  :returns :any
+  :body
+  (if (= goals:length 0)
+    (obj :facts facts :trace #a())
+    (do
+      (bind first-goal (get goals 0))
+      (bind rest-goals (goals:slice 1))
+      (bind first-result
+        (achieve-goal facts first-goal operations active))
+      (if (= first-result null)
+        null
+        (do
+          (bind rest-result
+            (achieve-preconditions
+              first-result:facts rest-goals operations active))
+          (if (= rest-result null)
+            null
+            (obj
+              :facts rest-result:facts
+              :trace
+                (array
+                  (spread first-result:trace)
+                  (spread rest-result:trace)))))))))
+
+(func achieve-goal
+  :args (:array facts :string goal :array operations :array active)
+  :returns :any
+  :body
+  (if (includes-fact facts goal)
+    (obj :facts facts :trace #a())
+    (if (includes-fact active goal)
+      null
+      (do
+        (bind producer
+          ((get operations "find")
+            (fn (:object operation)
+              (includes-fact operation:adds goal))))
+        (if (= producer undefined)
+          null
+          (do
+            (bind next-active (conj active goal))
+            (bind preconditions
+              (achieve-preconditions
+                facts producer:preconditions operations next-active))
+            (if (= preconditions null)
+              null
+              (do
+                (bind preconditions-hold
+                  ((get producer:preconditions "every")
+                    (fn (:string prerequisite)
+                      (includes-fact preconditions:facts prerequisite))))
+                (if (! preconditions-hold)
+                  null
+                  (do
+                    (bind with-deletes
+                      ((get preconditions:facts "filter")
+                        (fn (:string fact)
+                          (not (includes-fact producer:deletes fact)))))
+                    (bind with-adds
+                      (array
+                        (spread with-deletes)
+                        (spread producer:adds)))
+                    (obj
+                      :facts with-adds
+                      :trace
+                        (array
+                          (spread preconditions:trace)
+                          producer:action))))))))))))
+
+(bind school-operations
+  #a(
+    (obj
+      :action "telephone-shop"
+      :preconditions #a("have-phone-book")
+      :adds #a("in-communication-with-shop")
+      :deletes #a())
+    (obj
+      :action "shop-installs-battery"
+      :preconditions #a("car-needs-battery" "in-communication-with-shop")
+      :adds #a("car-works")
+      :deletes #a())
+    (obj
+      :action "drive-son-to-school"
+      :preconditions #a("car-works" "son-at-home")
+      :adds #a("son-at-school")
+      :deletes #a("son-at-home"))))
+
+(bind initial-facts #a("have-phone-book" "car-needs-battery" "son-at-home"))
+(bind already (achieve-goal initial-facts "son-at-home" school-operations #a()))
+(bind solved (achieve-goal initial-facts "son-at-school" school-operations #a()))
+(bind unsolved (achieve-goal #a("son-at-home") "son-at-school" school-operations #a()))
+
+(bind cycle-operations
+  #a(
+    (obj
+      :action "cycle-a"
+      :preconditions #a("cycle-b")
+      :adds #a("cycle-a")
+      :deletes #a())
+    (obj
+      :action "cycle-b"
+      :preconditions #a("cycle-a")
+      :adds #a("cycle-b")
+      :deletes #a())))
+(bind cycle (achieve-goal #a() "cycle-a" cycle-operations #a()))
+
+(console:log
+  (JSON:stringify
+    (obj
+      :already already:trace
+      :solved solved:trace
+      :removedHome (! (includes-fact solved:facts "son-at-home"))
+      :unsolved unsolved
+      :cycle cycle)))

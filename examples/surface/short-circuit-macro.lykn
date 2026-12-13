@@ -1,0 +1,38 @@
+;; Adapted from LFE examples/core-macros.lfe at
+;; https://github.com/lfe/lfe, commit 0aa820e93bb592a821fe0a50b1db7e8926e56b30.
+;; Copyright (c) 2008-2020 Robert Virding
+;; Licensed under the Apache License, Version 2.0 (the "License");
+;; you may not use this file except in compliance with the License.
+;; You may obtain a copy of the License at:
+;;     http://www.apache.org/licenses/LICENSE-2.0
+;; Unless required by applicable law or agreed to in writing, software
+;; distributed under the License is distributed on an "AS IS" BASIS,
+;; WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+;; See the License for the specific language governing permissions and
+;; limitations under the License.
+;; Run from the repository root: lykn run examples/surface/short-circuit-macro.lykn
+
+(bind events (cell #a()))
+
+(func record-event
+  :args (:string label :boolean result)
+  :returns :boolean
+  :body
+  (swap! events (fn (:array log) (conj log label)))
+  result)
+
+(macro when-and (first second (rest body))
+  `(if (and ,first ,second) (block ,@body)))
+
+(when-and
+  (record-event "false first" false)
+  (record-event "false second" true)
+  (record-event "false body" true))
+
+(when-and
+  (record-event "true first" true)
+  (record-event "true second" true)
+  (record-event "first body" true)
+  (record-event "second body" true))
+
+(console:log (JSON:stringify (express events)))

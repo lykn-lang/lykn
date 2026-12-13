@@ -1,0 +1,48 @@
+;; Adapted from LFE examples/object-via-closure.lfe at
+;; https://github.com/lfe/lfe, commit 0aa820e93bb592a821fe0a50b1db7e8926e56b30.
+;; Copyright (c) 2008-2020 Robert Virding
+;; Licensed under the Apache License, Version 2.0 (the "License");
+;; you may not use this file except in compliance with the License.
+;; You may obtain a copy of the License at:
+;;     http://www.apache.org/licenses/LICENSE-2.0
+;; Unless required by applicable law or agreed to in writing, software
+;; distributed under the License is distributed on an "AS IS" BASIS,
+;; WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+;; See the License for the specific language governing permissions and
+;; limitations under the License.
+;; Run from the repository root: lykn run examples/surface/closure-objects.lykn
+
+;; Each method closes over the fish's identity and child list.
+(func make-fish
+  :args (:string species :string id :array child-ids)
+  :returns :object
+  :body
+  (bind children (Array:from child-ids))
+  (obj
+    :id (fn () id)
+    :species (fn () species)
+    :children-count (fn () children:length)
+    :move
+      (fn (:number distance)
+        (template "The " species " swam " distance " feet!"))
+    :reproduce
+      (fn (:string child-id)
+        (bind child (make-fish species child-id #a()))
+        (bind parent
+          (make-fish species id (conj children child-id)))
+        (obj :parent parent :child child))))
+
+(bind carp (make-fish "Carp" "carp-1" #a()))
+(bind movement (carp:move 12))
+(bind family (carp:reproduce "carp-2"))
+(bind updated-parent family:parent)
+(bind child family:child)
+
+(console:log
+  (JSON:stringify
+    (obj
+      :parent (carp:id)
+      :movement movement
+      :originalChildren (carp:children-count)
+      :updatedChildren (updated-parent:children-count)
+      :child (child:id))))
