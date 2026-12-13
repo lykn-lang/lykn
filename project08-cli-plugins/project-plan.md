@@ -1,7 +1,7 @@
 ---
 project: project08-cli-plugins
 status: active
-version: "1.30"
+version: "1.31"
 planned-release: null
 implementation-source: release/0.6.x
 depends-on: []
@@ -22,6 +22,14 @@ core commands. Bitwig controller tooling is the first motivating consumer;
 the extension contract should serve unrelated domains too.
 
 ## Authorization and current status
+
+Current2026-12-13: S03 initial593a0a1d is independently HELD for four bounded
+original-contract findings, own controls/source review and attested-only full-
+gate record retained in [review](arc06-uat/slice03-provider-installation-metadata/artifacts/cdc-593a-review.md).
+Preserved correction01 ready pending readback (S030/5 then1/5); CDC owns source/
+index/build. No new product/external decision, no S04 assignment or canonical
+close. All37 child/nine arc and project7done/14open remain, including latest
+actual Linux/fresh composition and explicit human endpoints.
 
 **Current 2026-12-12 — initial Arc06 implementation batch authorized.**
 Duncan: “AMAZING! Okay, let's do it! (implementation) Same Autonomous Mode :-D”.

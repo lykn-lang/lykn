@@ -2,6 +2,12 @@
 
 [Plan](slice-plan.md). Opened 2026-12-12; nine open, zero done/deferred/no-op.
 
+2026-12-13: independent initial593a0a1d/tree1ffb8921 HOLD for four original-
+contract findings. Own controls/complete source review and doer raw-evidence/
+placement qualifications retained in [review](artifacts/cdc-593a-review.md).
+Preserved correction01 ready,0/5 pending readback then1/5; CDC owns source/index/
+build now. All nine S03/37 child/nine arc canonical rows stay OPEN; S04 waits.
+
 2026-12-13 initial242-line prompt ready from exact independent S02 local
 PASS287ad069/tree39b0849a at ca4e9433. Approved full contract/source refinements
 retained; source remains v1 until assigned implementation. Same Luna/high CC,

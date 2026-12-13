@@ -2,7 +2,7 @@
 arc: arc06-uat
 project: project08-cli-plugins
 status: active
-version: "0.11"
+version: "0.12"
 implementation-source: release/0.6.x
 ---
 
@@ -16,6 +16,15 @@ produced; slice evidence stays in its owning slice's `artifacts/`. No empty
 artifact or close-record placeholders are created during planning.
 
 ## Authority and current finding
+
+Current2026-12-13: S03 candidate593a0a1d/tree1ffb8921 independently HELD for
+four bounded original-contract repairs; full source review/own controls and
+attested-only initial full-gate/raw-record gap are retained in
+[review](slice03-provider-installation-metadata/artifacts/cdc-593a-review.md).
+Preserved correction01 ready pending readback,0/5 then1/5; CDC owns source/index/
+build until transfer. No new architecture/Operator choice or external action.
+All37 child/nine arc rows stay OPEN, project7done/14open; S04 unassigned.
+Earlier initial-assignment milestones below retain actual history.
 
 Current execution2026-12-13: S03 initial242-line prompt5d0e3370 and dated64-line
 generator refinement85468d74 have complete source-cited readback/acknowledgment;

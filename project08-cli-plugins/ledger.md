@@ -2,6 +2,12 @@
 
 Plan: [CLI plugins](project-plan.md). Opened 2026-12-08.
 
+Current2026-12-13: initial S03 candidate593a0a1d/tree1ffb8921 independently
+HELD for four original-contract repairs; exact own controls/source review and
+raw-record/placement qualifications in [review](arc06-uat/slice03-provider-installation-metadata/artifacts/cdc-593a-review.md).
+Correction01 ready pending readback0/5 then1/5; CDC owns source/index/build.
+37child/ninearc OPEN, project7done/14open; S04/platform/fresh/human gates pending.
+
 Current execution2026-12-13: approved S03 v2 initial implementation assigned at
 5d0e3370 with complete readback and pre-generator naming refinement85468d74;
 same Luna/high exclusive source lease from independently locally passed287ad069,

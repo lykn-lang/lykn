@@ -1,5 +1,11 @@
 # Arc06 ledger
 
+Current2026-12-13: complete independent S03 review holds initial593a0a1d for
+four bounded findings; [review](slice03-provider-installation-metadata/artifacts/cdc-593a-review.md)
+records own public controls and initial gate/raw-capture gap. Correction01 ready
+pending readback,0/5 then1/5, CDC source/index/build. All37 child/nine arc and
+project7done/14open unchanged; S04/latest Linux/fresh batch/human remain pending.
+
 Current execution2026-12-13: S03 initial prompt5d0e3370/242 plus approved naming
 addendum85468d74/64 fully read/acknowledged, exclusive source/index/build with
 same Luna/high from287ad069, initialS030/5. Compiled metadata/dist/CLI wiring and
@@ -58,6 +64,9 @@ actual identities/controls. No S02 local pass/S03 coding or canonical close.
 | A06-09 | The delivered UAT changes compose under fresh independent review. | Reconcile all child/arc rows and additional intake, actual final candidate/gates and unresolved findings; record verdict, close and retrospective. | serious | Framework arc composition | open | | No closure from planning or implementer proposed-done alone. |
 
 ## Version history
+
+- v0.12 — 2026-12-13: preserve S03 initial HOLD/four findings, exact own controls,
+  attestation/placement qualification and bounded correction01; counts unchanged.
 
 - v0.11 — 2026-12-13: record S03 accepted assignment/readback and bounded naming
   refinement before generator edits; no acceptance/count or external-scope change.

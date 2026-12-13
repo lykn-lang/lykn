@@ -1,0 +1,28 @@
+# S03 CC closing report
+
+## Proposed implementation result
+
+S03 implementation is committed as `593a0a1d9cf2348ba095ae755403e3ccf6089926` (tree `1ffb8921ab4fad08028d4f729468c52e0b13bdd6`) on `codex/cli-plugin-onboarding`. The named-file commit contains 15 files. The raw commit message was inspected; the Codex and Billo AI coauthor trailers are adjacent. The source worktree is clean at handoff.
+
+The change adds strict v2 provider command and capability metadata, shared local and registry selection/consent, v2 dist descriptor emission, a v2 generated child package template, and public documentation. It preserves v1 metadata and the v1 public fixture. Registry add and local add share one typed installation plan. Missing consent refuses before persistent activation; declared summaries remain static under aliases; exact capability grants are distinct from runtime arguments and automatic asset grants.
+
+## Candidate-specific evidence
+
+- Focused source, selection, descriptor, dist, generator boundary, custom-name, public invocation, permission-denial/grant, and staged registry-fixture tests passed. The latest affected integration populations passed: `plugins_add` 13, `plugin_create` 10, `plugins_package_dist` 9, `plugins_package` 1. Clippy with `-D warnings`, direct Lykn check/lint, and `git diff --check` passed.
+- Direct provider compiler witness: `cargo test -p lykn-cli --test plugin_create public_js_compiler_emission_is_invoked_by_the_same_rust_plugin_host -- --exact --nocapture` passed 1/1. The test attributes native build output (compiled `cli.js`/`mod.js` plus staged greeting asset) separately from the public JS compiler API adapter (compiled modules; adapter explicitly copies metadata and asset). It snapshots complete runtime `cli.js` and `mod.js` bytes before public add and checks them after add and invocations for both provider variants, with generated `buildPolicy: "existing"`.
+- Actual current-host public v1 compatibility passed against immutable `jsr:@lykn/plugin-fixture@0.1.0`; its command invoked successfully and printed `Hello, Ada!`. Native staged `FixtureRegistry` v2 activation passed as a separate proof and is not represented as public registry/public CLI evidence.
+- Frozen historical 0.6 host rejected generated v2 metadata with an ordinary unknown `commands` field error; current candidate built the same fixture successfully. This is a labeled old-host incompatibility control, not a gate or publication claim.
+- Post-commit `cargo package -p lykn-cli --list` passed and included the changed bundled generator Lykn source and v2 child metadata template.
+- The first ordinary `make check` stopped at cleanup because the environment denied removal of `bin/lykn`; after recording that substrate failure, the unchanged gate ran with approved native build permission and passed: build, lint, Rust tests, full Lykn/Deno suite and documentation tests (`482 passed; 0 failed`).
+
+## Handoff and open authority
+
+This is CC's proposed completion and evidence handoff, not CDC acceptance. CDC independent review/disposition, required Linux witness, multi-slice integration/closure and human UAT remain open. No remote publication or merge was performed. S03 correction count remains 0/5. The exact execution ledger, source/tool identities, failures and commands are in [artifacts/cc-execution.md](artifacts/cc-execution.md).
+
+CDC qualification2026-12-13: initial593 is independently HELD for four bounded
+findings in [review](artifacts/cdc-593a-review.md). Full/package/frontend commands
+above are CC tool-transcript attestation: no retained raw/count extraction,
+no inferred aggregate totals or independent full-gate pass. Execution record
+was moved unchanged from its incorrectly authored slice-root location; this
+does not establish original path compliance. Original proposed-done history
+remains, correction01 supplies current captured evidence when executed.
