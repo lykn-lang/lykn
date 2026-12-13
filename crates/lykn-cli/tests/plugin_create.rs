@@ -520,6 +520,40 @@ fn generated_command_hint_respects_128_byte_renderer_boundary() {
 }
 
 #[test]
+fn bundled_generator_build_and_dist_admit_its_own_v2_metadata() {
+    let fixture = Fixture::new();
+    let source = Path::new(env!("CARGO_MANIFEST_DIR")).join("bundled/plugin-create");
+    let provider = fixture.root.join("bundled-generator-provider");
+    copy_tree(&source, &provider);
+
+    let build = fixture.run(&provider, &["build"]);
+    assert_success(&build);
+    assert!(
+        provider
+            .join("target/lykn/build/plugin-create/cli.js")
+            .is_file()
+    );
+
+    let dist = fixture.run(&provider, &["dist"]);
+    assert_success(&dist);
+    let descriptor_path = provider.join("target/lykn/dist/plugin-create/lykn-plugin.json");
+    let descriptor: serde_json::Value =
+        serde_json::from_slice(&fs::read(&descriptor_path).unwrap()).unwrap();
+    assert_eq!(descriptor["version"], 2);
+    assert_eq!(descriptor["entrypoints"]["./cli"], "./cli.js");
+    assert!(
+        descriptor["assets"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|asset| { asset == "templates/package-deno.json" })
+    );
+    assert!(
+        descriptor.get("commands").is_none() || descriptor["commands"] == serde_json::json!([])
+    );
+}
+
+#[test]
 fn public_js_compiler_emission_is_invoked_by_the_same_rust_plugin_host() {
     let fixture = Fixture::new();
     let starter_parent = fixture.root.join("starter");
