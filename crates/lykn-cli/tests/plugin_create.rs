@@ -27,6 +27,19 @@ impl Fixture {
         let bin_dir = root.join("bin");
         fs::create_dir(&bin_dir).expect("create copied CLI directory");
         let lykn = bin_dir.join("lykn");
+        // A parallel fork can inherit a writable executable descriptor and
+        // cause ETXTBSY on Linux. Keep those writes in a separate process.
+        #[cfg(unix)]
+        {
+            let copy = Command::new("cp")
+                .arg(env!("CARGO_BIN_EXE_lykn"))
+                .arg(&lykn)
+                .stdin(Stdio::null())
+                .output()
+                .expect("copy built Lykn executable in a separate process");
+            assert_success(&copy);
+        }
+        #[cfg(not(unix))]
         fs::copy(env!("CARGO_BIN_EXE_lykn"), &lykn).expect("copy built Lykn executable");
         let cache = root.join("deno-cache");
         fs::create_dir(&cache).expect("create isolated Deno cache");
@@ -44,6 +57,8 @@ impl Fixture {
             .args(args)
             .current_dir(cwd)
             .env("DENO_DIR", &self.cache)
+            .env("NO_COLOR", "1")
+            .env_remove("FORCE_COLOR")
             .env_remove("LYKN_PLUGIN_CONTEXT")
             .stdin(Stdio::null())
             .output()
