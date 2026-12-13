@@ -47,3 +47,29 @@ Native stdout/stderr and exact patch mapping are in
 [`accepted-integration-2026-12-13-receipts.tar.gz`](accepted-integration-2026-12-13-receipts.tar.gz),
 SHA256 `c6948ce2c1ac89073d2eee61b897173fd1f0a9c22561be68af3be47c135d2529`.
 Only this local planning receipt is new; planning was not pushed.
+
+## Separately requested CI repair
+
+Duncan then paused planned feature work and requested green release CI.
+Source commit `641618012a3fe7b9f3d097431be9963ff621d2e6` changes only
+`crates/lykn-cli/tests/plugin_create.rs`: plain subprocess output independent
+of inherited `FORCE_COLOR`, and Unix executable copying in a child process to
+avoid the [inherited writable-descriptor race](https://github.com/rust-lang/rust/issues/114554).
+All assertions, isolated fixtures and test concurrency remain enabled.
+
+The forced-colour baseline failed101; `NO_COLOR` alone also failed101 while
+`FORCE_COLOR` remained inherited. The complete repair passed all8 tests.
+The first full run hit the existing stale-binary guard after the test-only
+edit. A real `cargo clean -p lykn-cli --release` followed by unchanged
+`make check` passed, including main1592/0 and documentation482/0.
+
+Normal push advanced GitHub `release/0.6.x` from `2d0470ea` to `64161801`.
+[CI49144657276](https://github.com/lykn-lang/lykn/actions/runs/49144657276)
+passed all six jobs: lint, docs, bundle size, Rust integration (including
+ignored tests), publishing pipeline and the combined Rust/JS/Lykn suite.
+The older failed run above remains historical. This result does not validate
+or resume Arc06, whose branch and two uncommitted files remain untouched.
+
+Additional native receipts:
+[`ci-repair-2026-12-13-receipts.tar.gz`](ci-repair-2026-12-13-receipts.tar.gz),
+SHA256 `6cd4c55d118cd627ba95929b385c7193f3d755d190a7c925bfeb101dd4eba9a6`.
