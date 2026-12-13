@@ -3,6 +3,7 @@ import { projectWriterBindings } from "../../packages/lang/binding-projection.js
 import { projectWriterOrigins } from "../../packages/lang/writer-origin-projection.js";
 import * as compilerModule from "../../packages/lang/compiler.js";
 import * as rootModule from "../../packages/lang/mod.js";
+import { emittedIdentifierKeys } from "../../packages/lang/identifier.js";
 import { read } from "../../packages/lang/reader.js";
 
 function assert(condition, message = "assertion failed") {
@@ -159,6 +160,24 @@ Deno.test("parameter body var identity depends on defaults, not destructuring al
 
 });
 
+Deno.test("defaults inside rest patterns split parameter and body var identities", () => {
+  const result = plan(
+    "(function check ((rest (array value (default read-value (=> () value))))) " +
+      "(var value 7) (return (array (read-value) value)))",
+  );
+  const parameter = declarations(result, "value").find((item) => item.declarationKind === "parameter");
+  const variable = declarations(result, "value").find((item) => item.declarationKind === "var");
+  const closureRead = uses(result, "value").find((item) => item.sourcePath[0] === 0 && item.sourcePath[1] === 2);
+  const bodyRead = uses(result, "value").find((item) => item.sourcePath[0] === 0 && item.sourcePath[1] === 4);
+  assert(parameter && variable && closureRead && bodyRead);
+  assertEquals(parameter.sourcePath, [0, 2, 0, 1, 1]);
+  assertEquals(variable.sourcePath, [0, 3, 1]);
+  assert(parameter.bindingId !== variable.bindingId);
+  assertEquals(bindingFor(result, parameter.bindingId).physical, bindingFor(result, variable.bindingId).physical);
+  assertEquals(closureRead.bindingId, parameter.bindingId);
+  assertEquals(bodyRead.bindingId, variable.bindingId);
+});
+
 Deno.test("catch defaults exclude body lexical names and simple catch var slots couple", () => {
   const result = plan(
     "(const outer 41) (try (throw 1) " +
@@ -179,9 +198,15 @@ Deno.test("catch defaults exclude body lexical names and simple catch var slots 
   );
   const catchParam = declarations(coupled, "some-name").find((item) => item.declarationKind === "catch");
   const catchVar = declarations(coupled, "some-name").find((item) => item.declarationKind === "var");
+  const initializationWrite = coupled.occurrences.find((item) => item.role === "catch-var-initialization-write");
   assert(catchParam && catchVar);
+  assert(initializationWrite);
   assert(catchParam.bindingId !== catchVar.bindingId);
   assertEquals(bindingFor(coupled, catchParam.bindingId).physical, bindingFor(coupled, catchVar.bindingId).physical);
+  assertEquals(initializationWrite.declaredBindingId, catchVar.bindingId);
+  assertEquals(initializationWrite.targetBindingId, catchParam.bindingId);
+  assertEquals(initializationWrite.physical, "someName__lykn0");
+  assertEquals(initializationWrite.physical, bindingFor(coupled, catchParam.bindingId).physical);
 });
 
 Deno.test("different exact catch var bindings stay physically distinct without a read", () => {
@@ -390,6 +415,39 @@ Deno.test("labels resolve exact names within active callable scope", () => {
   assert(nestedLabels[0].physical !== nestedLabels[1].physical);
 });
 
+Deno.test("escaped labels allocate by decoded keys and keep exact targets", () => {
+  const escaped = plan(
+    "(label alpha (block (label \\u0061lpha (block (break alpha)))))",
+  );
+  const outer = escaped.labels.find((item) => item.role === "label-declaration" && item.sourcePath[0] === 0 && item.sourcePath[1] === 1);
+  const inner = escaped.labels.find((item) => item.role === "label-declaration" && item.sourcePath[0] === 0 && item.sourcePath[1] === 2);
+  const use = escaped.labels.find((item) => item.role === "label-use");
+  assert(outer && inner && use);
+  assert(outer.id !== inner.id);
+  assert(![...emittedIdentifierKeys(outer.physical)].some((key) => emittedIdentifierKeys(inner.physical).has(key)));
+  assertEquals(use.bindingId, outer.id);
+  assertEquals(use.physical, outer.physical);
+  const occurrences = escaped.occurrences.filter((item) => item.labelId === outer.id || item.labelId === inner.id);
+  for (const item of occurrences) {
+    const label = escaped.labels.find((candidate) => candidate.id === item.labelId);
+    assertEquals(item.physical, label.physical);
+  }
+
+  const decoy = plan(
+    "(label chose-one (block (label choseOne (block " +
+      "(label choseOne__lykn0 (block (break choseOne__lykn0))) " +
+      "(break choseOne)))))",
+  );
+  const middle = decoy.labels.find((item) => item.role === "label-declaration" && item.name === "choseOne");
+  const suffixDecoy = decoy.labels.find((item) => item.role === "label-declaration" && item.name === "choseOne__lykn0");
+  const middleUse = decoy.labels.find((item) => item.role === "label-use" && item.name === "choseOne");
+  assert(middle && suffixDecoy && middleUse);
+  assertEquals(suffixDecoy.physical, "choseOne__lykn0");
+  assertEquals(middle.physical, "choseOne__lykn1");
+  assertEquals(middleUse.bindingId, middle.id);
+  assertEquals(middleUse.physical, middle.physical);
+});
+
 Deno.test("same exact duplicate declarations and labels keep their invalid spelling", () => {
   const declarationsResult = plan("(function f () (let same 1) (let same 2))");
   const same = declarations(declarationsResult, "same");
@@ -498,6 +556,7 @@ Deno.test("catch initializer writes and no-read conflicts include nested blocks"
   assert(catchName && variable && write);
   assertEquals(write.targetBindingId, catchName.bindingId);
   assertEquals(write.declaredBindingId, variable.bindingId);
+  assertEquals(write.physical, bindingFor(same, catchName.bindingId).physical);
   assertEquals(bindingFor(same, catchName.bindingId).physical, bindingFor(same, variable.bindingId).physical);
 
   const different = plan(
@@ -510,8 +569,75 @@ Deno.test("catch initializer writes and no-read conflicts include nested blocks"
   assert(differentWrite);
   assertEquals(differentWrite.targetBindingId, distinctVar.bindingId);
   assertEquals(differentWrite.conflictTargetBindingId, distinctCatch.bindingId);
+  assertEquals(differentWrite.physical, bindingFor(different, distinctVar.bindingId).physical);
   assert(bindingFor(different, distinctCatch.bindingId).physical !== bindingFor(different, distinctVar.bindingId).physical);
-  assert(different.constraints.some((pair) => pair.reason === "catch-var-early-error"));
+  assert(different.constraints.some((pair) => pair.reason === "catch-var-initialization-capture"));
+});
+
+Deno.test("catch initialization writes follow pattern leaves and nearest catch targets", () => {
+  const destructured = plan(
+    "(function check () (try (throw 1) (catch item-name " +
+      "(var (array item-name) (array 7)) (console:log item-name))) " +
+      "(console:log item-name)) (check)",
+  );
+  const catchBinding = declarations(destructured, "item-name").find((item) => item.declarationKind === "catch");
+  const variable = declarations(destructured, "item-name").find((item) => item.declarationKind === "var");
+  const writes = destructured.occurrences.filter((item) => item.role === "catch-var-initialization-write");
+  assert(catchBinding && variable);
+  assertEquals(writes.length, 1);
+  assertEquals(writes[0].sourcePath, variable.sourcePath);
+  assertEquals(writes[0].declaredBindingId, variable.bindingId);
+  assertEquals(writes[0].targetBindingId, catchBinding.bindingId);
+  assertEquals(writes[0].physical, bindingFor(destructured, catchBinding.bindingId).physical);
+
+  const nested = plan(
+    "(function check () (try (throw 11) (catch item-name " +
+      "(try (throw 13) (catch item-name (var item-name 7) " +
+      "(console:log item-name))) (console:log item-name))) " +
+      "(console:log item-name)) (check)",
+  );
+  const nestedCatches = declarations(nested, "item-name").filter((item) => item.declarationKind === "catch");
+  const nestedVar = declarations(nested, "item-name").find((item) => item.declarationKind === "var");
+  const nestedWrites = nested.occurrences.filter((item) => item.role === "catch-var-initialization-write");
+  assertEquals(nestedCatches.length, 2);
+  assert(nestedVar);
+  assertEquals(nestedWrites.length, 1);
+  assertEquals(nestedWrites[0].declaredBindingId, nestedVar.bindingId);
+  assertEquals(nestedWrites[0].targetBindingId, nestedCatches[1].bindingId);
+  assertEquals(nestedWrites[0].physical, bindingFor(nested, nestedCatches[1].bindingId).physical);
+  assert(nestedWrites[0].targetBindingId !== nestedCatches[0].bindingId);
+
+  const intervening = plan(
+    "(function check () (try (throw 11) (catch target-name " +
+      "(try (throw 13) (catch targetName (var target-name 7))))) (return target-name))",
+  );
+  const targetCatch = declarations(intervening, "target-name").find((item) => item.declarationKind === "catch");
+  const innerCatch = declarations(intervening, "targetName").find((item) => item.declarationKind === "catch");
+  const declaredVar = declarations(intervening, "target-name").find((item) => item.declarationKind === "var");
+  const write = intervening.occurrences.find((item) => item.role === "catch-var-initialization-write");
+  assert(targetCatch && innerCatch && declaredVar && write);
+  assertEquals(write.targetBindingId, targetCatch.bindingId);
+  assertEquals(write.declaredBindingId, declaredVar.bindingId);
+  assertEquals(write.interveningCatchBindingIds, [innerCatch.bindingId]);
+  assert(intervening.constraints.some((pair) =>
+    pair.reason === "catch-var-initialization-capture" &&
+    [pair.left, pair.right].includes(innerCatch.bindingId) &&
+    [pair.left, pair.right].includes(declaredVar.bindingId)
+  ));
+  assert(bindingFor(intervening, innerCatch.bindingId).physical !== bindingFor(intervening, declaredVar.bindingId).physical);
+});
+
+Deno.test("uninitialized var under a different exact simple catch stays preferred", () => {
+  const result = plan(
+    "(function check () (try (throw 11) (catch item-name (var itemName))) " +
+      "(console:log itemName)) (check)",
+  );
+  const catchBinding = declarations(result, "item-name").find((item) => item.declarationKind === "catch");
+  const variable = declarations(result, "itemName").find((item) => item.declarationKind === "var");
+  assert(catchBinding && variable);
+  assertEquals(result.occurrences.filter((item) => item.role === "catch-var-initialization-write").length, 0);
+  assertEquals(bindingFor(result, catchBinding.bindingId).physical, "itemName");
+  assertEquals(bindingFor(result, variable.bindingId).physical, "itemName");
 });
 
 Deno.test("sibling var declarations conflict at their shared callable owner", () => {
