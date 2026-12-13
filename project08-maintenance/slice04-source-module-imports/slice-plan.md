@@ -1,7 +1,7 @@
 ---
 project: project08-maintenance
 slice: slice04-source-module-imports
-status: planned
+status: active
 planned-release: null
 depends-on: []
 ---
@@ -9,7 +9,7 @@ depends-on: []
 # Source-module imports through project workflows
 
 Primary owner of [GitHub #11](https://github.com/lykn-lang/lykn/issues/11).
-Planned, no executable assignment. Apply the [programme contract](../project-plan.md).
+Active in Autonomous Mode. Apply the [programme contract](../project-plan.md).
 
 ## Useful result and preserved scope
 
@@ -81,7 +81,32 @@ Project 09's real `lib/htmx` fixture. Keep the source suffix result distinct
 from `lib/` staging and selective package exports. Suggested task branch
 `codex/lykn-11-source-module-imports`.
 
+## Active assignment, 2026-12-13
+
+The Operator selected #11 in Autonomous Mode with GPT-6.1 Sol/high for CDC
+and separate GPT-6 Luna/high implementation and independent review. The
+isolated source branch is `codex/lykn-11-source-module-imports` at upstream
+`release/0.6.x` base `641618012a3fe7b9f3d097431be9963ff621d2e6`. The managed
+task worktree is `lykn-11-source-module-imports/lang`. Planning stays here.
+Project 09 is executing separately. Local source commit and verification are
+in scope. Release integration, push and ticket closure have separate authority.
+
+CDC reproduced the exact two-file failure at that source using Rust 1.97.0
+and Deno 2.9.6. Both build and dist emitted `./b.lykn` in `a.js`. Workspace
+run failed with module not found. Changing only the source suffix to `.js`
+printed `hi` and preserved the valid staged import.
+
+The [assignment](cc-prompt.md) defines the source/output boundary. Workspace
+run, build and dist support static relative Lykn imports and re-exports within
+one member. ESM cycles keep their normal semantics. Standalone source run
+reports an actionable error when it encounters a relative Lykn module it
+cannot build. Standalone compilation and the in-memory public compiler
+continue to emit the written specifier. Preserve supported JS, TS, bare,
+registry and compile-time macro imports. For computed runtime specifiers,
+document that callers must use a runtime-resolvable path.
+
 ## Version history
 
 - 2026-12-13 v1.0: Own #11's source-suffix gap separately from accepted run routing.
 - 2026-12-13 v1.1: Prepared the isolated parallel handoff for Project 09.
+- 2026-12-13 v1.2: Opened Autonomous Mode delivery with a reproduced baseline and a scoped source-to-output contract.
