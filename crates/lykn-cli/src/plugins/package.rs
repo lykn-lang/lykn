@@ -5,6 +5,7 @@ mod package_store;
 #[path = "registry.rs"]
 mod registry;
 
+use super::onboarding::{self, ManifestSnapshot, OrderedJson};
 use super::{PluginCommand, PluginError};
 use package_store::{PackageRecord, RegistryMetadata};
 use serde_json::Value;
@@ -124,6 +125,704 @@ fn parse_pin(specifier: &str) -> Option<(String, String)> {
         return None;
     }
     Some((package.to_owned(), version.to_owned()))
+}
+
+pub(super) fn add_registry(
+    discovery: &super::Discovery,
+    reserved: &BTreeSet<String>,
+    specifier: &str,
+    entrypoint_selector: Option<&str>,
+    name_selector: Option<&str>,
+    dependency_selector: Option<&str>,
+    dry_run: bool,
+    explicit_runtime_args: &[String],
+    offline: bool,
+) -> Result<(), String> {
+    add_registry_with(
+        discovery,
+        reserved,
+        specifier,
+        entrypoint_selector,
+        name_selector,
+        dependency_selector,
+        dry_run,
+        explicit_runtime_args,
+        offline,
+        &PublicRegistry,
+    )
+}
+
+pub(super) fn is_registry_infrastructure_error(message: &str) -> bool {
+    registry::is_infrastructure_message(message)
+}
+
+#[allow(clippy::too_many_arguments)]
+fn add_registry_with(
+    discovery: &super::Discovery,
+    reserved: &BTreeSet<String>,
+    specifier: &str,
+    entrypoint_selector: Option<&str>,
+    name_selector: Option<&str>,
+    dependency_selector: Option<&str>,
+    dry_run: bool,
+    explicit_runtime_args: &[String],
+    offline: bool,
+    registry_source: &dyn RegistrySource,
+) -> Result<(), String> {
+    add_registry_with_activation(
+        discovery,
+        reserved,
+        specifier,
+        entrypoint_selector,
+        name_selector,
+        dependency_selector,
+        dry_run,
+        explicit_runtime_args,
+        offline,
+        registry_source,
+        onboarding::commit_manifest_typed,
+    )
+}
+
+#[allow(clippy::too_many_arguments)]
+fn add_registry_with_activation(
+    discovery: &super::Discovery,
+    reserved: &BTreeSet<String>,
+    specifier: &str,
+    entrypoint_selector: Option<&str>,
+    name_selector: Option<&str>,
+    dependency_selector: Option<&str>,
+    dry_run: bool,
+    explicit_runtime_args: &[String],
+    offline: bool,
+    registry_source: &dyn RegistrySource,
+    activate_manifest: impl FnOnce(
+        &ManifestSnapshot,
+        &[u8],
+    ) -> Result<(), onboarding::ManifestCommitError>,
+) -> Result<(), String> {
+    let (package, version) = parse_pin(specifier)
+        .ok_or_else(|| "plugin add requires one exact `jsr:@scope/package@X.Y.Z` pin".to_owned())?;
+    let root = discovery
+        .root
+        .as_deref()
+        .ok_or_else(|| {
+            "plugin add must run inside a consumer project containing project.json".to_owned()
+        })?
+        .canonicalize()
+        .map_err(|error| format!("cannot resolve consumer project root: {error}"))?;
+    let snapshot = onboarding::registry_manifest_snapshot(discovery, &root)?;
+    let imports = snapshot
+        .parsed
+        .get("imports")
+        .and_then(OrderedJson::as_object);
+    let dependency = select_dependency(imports, specifier, &package, dependency_selector)?;
+    let (lock, previous_lock_bytes) = package_store::load_lock(&root)?;
+    let previous = lock.packages.get(&dependency).cloned();
+    if offline
+        && previous
+            .as_ref()
+            .is_none_or(|record| record.specifier != specifier)
+    {
+        return Err(format!(
+            "offline add requires a matching prepared lock for dependency {dependency:?}; retry online"
+        ));
+    }
+    let selected_integrity = previous
+        .as_ref()
+        .filter(|record| record.specifier == specifier)
+        .map(|record| record.integrity.as_str());
+    let inspection = inspect_registry_package(
+        &root,
+        &package,
+        &version,
+        selected_integrity,
+        offline,
+        registry_source,
+    )?;
+    let entrypoint = choose_registry_entrypoint(&inspection.descriptor, entrypoint_selector)?;
+    let name_text = name_selector.unwrap_or_else(|| package.rsplit('/').next().unwrap_or(""));
+    let command_name = super::CommandName::parse(name_text)
+        .map_err(|why| format!("invalid command name {name_text:?}: {why}"))?;
+    if reserved.contains(name_text) {
+        return Err(format!(
+            "command name {name_text:?} is reserved by a core command or alias"
+        ));
+    }
+    if discovery.is_disabled(name_text) {
+        return Err(format!(
+            "command name {name_text:?} is already claimed by a disabled registration"
+        ));
+    }
+    let generation_path =
+        package_store::cache_path(&root, &package, &version, &inspection.integrity);
+    let mut runtime_args = vec![
+        "--no-prompt".to_owned(),
+        "--allow-env=LYKN,LYKN_PLUGIN_CONTEXT".to_owned(),
+    ];
+    let asset_paths = inspection
+        .assets
+        .iter()
+        .map(|asset| generation_path.join("files").join(asset))
+        .collect::<Vec<_>>();
+    if !asset_paths.is_empty() {
+        let mut values = Vec::new();
+        for path in asset_paths {
+            let value = path.to_str().ok_or_else(|| {
+                "plugin asset path is not valid UTF-8 and cannot be granted narrowly".to_owned()
+            })?;
+            if value.contains(',') {
+                return Err(format!(
+                    "plugin asset path {value:?} contains a comma and cannot be represented as a narrow Deno read grant"
+                ));
+            }
+            values.push(value.to_owned());
+        }
+        runtime_args.push(format!("--allow-read={}", values.join(",")));
+    }
+    for argument in
+        onboarding::validate_explicit_runtime_args_for_registry(explicit_runtime_args, &root)?
+    {
+        if !runtime_args.contains(&argument) {
+            runtime_args.push(argument);
+        }
+    }
+    let registration = onboarding::package_registration_node(
+        &command_name,
+        &dependency,
+        entrypoint,
+        &runtime_args,
+    );
+    let mut proposed = snapshot.parsed.clone();
+    onboarding::install_registry_import(&mut proposed, &dependency, specifier)?;
+    let identical_registration =
+        onboarding::install_registry_registration(&mut proposed, &registration)?;
+    let proposed_bytes = if proposed == snapshot.parsed {
+        snapshot.original.clone()
+    } else {
+        proposed.pretty_bytes()?
+    };
+    print_registry_plan(
+        &root,
+        specifier,
+        &dependency,
+        entrypoint,
+        name_text,
+        &runtime_args,
+        &inspection,
+        dry_run,
+    );
+    if dry_run {
+        return Ok(());
+    }
+    prepare_registry_add(
+        &root,
+        &snapshot,
+        &proposed_bytes,
+        &package,
+        &version,
+        specifier,
+        &dependency,
+        entrypoint,
+        &inspection.integrity,
+        previous,
+        lock,
+        previous_lock_bytes,
+        offline,
+        registry_source,
+        activate_manifest,
+    )?;
+    if identical_registration {
+        println!(
+            "plugin command {name_text:?} is already configured identically; verified package state is ready"
+        );
+    } else {
+        println!("Added registry plugin command {name_text:?} from {specifier}.");
+    }
+    Ok(())
+}
+
+struct RegistryInspection {
+    metadata: RegistryMetadata,
+    descriptor: package_store::Descriptor,
+    assets: Vec<PathBuf>,
+    integrity: String,
+}
+
+fn select_dependency(
+    imports: Option<&indexmap::IndexMap<String, OrderedJson>>,
+    specifier: &str,
+    package: &str,
+    explicit: Option<&str>,
+) -> Result<String, String> {
+    if let Some(key) = explicit {
+        if key.is_empty() {
+            return Err("--dependency requires a non-empty imports key".to_owned());
+        }
+        if let Some(value) = imports.and_then(|imports| imports.get(key))
+            && value.as_str() != Some(specifier)
+        {
+            return Err(format!(
+                "consumer import key {key:?} already selects another value"
+            ));
+        }
+        return Ok(key.to_owned());
+    }
+    let matches = imports
+        .into_iter()
+        .flat_map(|imports| imports.iter())
+        .filter_map(|(key, value)| (value.as_str() == Some(specifier)).then_some(key.clone()))
+        .collect::<BTreeSet<_>>();
+    if matches.len() == 1 {
+        return Ok(matches.into_iter().next().unwrap());
+    }
+    if matches.len() > 1 {
+        return Err(format!(
+            "multiple project.json imports keys select {specifier}; choose one with --dependency: {}",
+            matches.into_iter().collect::<Vec<_>>().join(", ")
+        ));
+    }
+    if imports.and_then(|imports| imports.get(package)).is_some() {
+        return Err(format!(
+            "canonical package import key {package:?} is occupied; choose an explicit --dependency key"
+        ));
+    }
+    Ok(package.to_owned())
+}
+
+fn choose_registry_entrypoint<'a>(
+    descriptor: &'a package_store::Descriptor,
+    selected: Option<&'a str>,
+) -> Result<&'a str, String> {
+    if let Some(selected) = selected {
+        return descriptor
+            .entrypoints
+            .get_key_value(selected)
+            .map(|(key, _)| key.as_str())
+            .ok_or_else(|| format!(
+                "package advertises no plugin entrypoint {selected:?}; available entrypoints: {}",
+                descriptor.entrypoints.keys().cloned().collect::<Vec<_>>().join(", ")
+            ));
+    }
+    if descriptor.entrypoints.len() == 1 {
+        return Ok(descriptor.entrypoints.keys().next().unwrap());
+    }
+    Err(format!(
+        "package advertises multiple plugin entrypoints; select one with --entrypoint: {}",
+        descriptor
+            .entrypoints
+            .keys()
+            .cloned()
+            .collect::<Vec<_>>()
+            .join(", ")
+    ))
+}
+
+struct TemporaryRegistryDir(PathBuf);
+
+impl TemporaryRegistryDir {
+    fn create() -> Result<Self, String> {
+        static NEXT: AtomicU64 = AtomicU64::new(0);
+        let path = std::env::temp_dir().join(format!(
+            "lykn-plugin-add-{}-{}",
+            std::process::id(),
+            NEXT.fetch_add(1, Ordering::Relaxed)
+        ));
+        fs::create_dir(&path).map_err(|error| {
+            format!(
+                "cannot create temporary registry cache {}: {error}",
+                path.display()
+            )
+        })?;
+        Ok(Self(path))
+    }
+}
+
+impl Drop for TemporaryRegistryDir {
+    fn drop(&mut self) {
+        let _ = fs::remove_dir_all(&self.0);
+    }
+}
+
+fn inspect_registry_package(
+    root: &Path,
+    package: &str,
+    version: &str,
+    expected_integrity: Option<&str>,
+    offline: bool,
+    registry_source: &dyn RegistrySource,
+) -> Result<RegistryInspection, String> {
+    let temporary = if offline {
+        None
+    } else {
+        Some(TemporaryRegistryDir::create()?)
+    };
+    let deno_dir = temporary
+        .as_ref()
+        .map(|dir| dir.0.as_path())
+        .unwrap_or_else(|| root);
+    let metadata_parts = package.split('/').collect::<Vec<_>>();
+    let metadata_key = format!("{version}_meta.json");
+    let metadata_path = [metadata_parts[0], metadata_parts[1], metadata_key.as_str()];
+    let cached_generation = if let Some(integrity) = expected_integrity {
+        let path = package_store::cache_path(root, package, version, integrity);
+        if package_store::existing_owned_path(root, &path)? {
+            let metadata = fs::symlink_metadata(&path).map_err(|error| {
+                format!(
+                    "cannot inspect cached package generation {}: {error}",
+                    path.display()
+                )
+            })?;
+            if !metadata.is_dir() {
+                return Err(format!(
+                    "cached package generation {} is not an owned directory",
+                    path.display()
+                ));
+            }
+            Some(path)
+        } else if offline {
+            return Err(format!(
+                "offline add requires the selected package generation; run online add for {package}@{version}"
+            ));
+        } else {
+            None
+        }
+    } else {
+        None
+    };
+    let (raw_metadata, mut cached_generation) = if let Some(generation) = cached_generation {
+        let raw = package_store::read_regular_file(&generation.join(package_store::METADATA_FILE))
+            .map_err(|error| format!("cached package generation is corrupt: {error}"))?;
+        if package_store::metadata_integrity(&raw) != expected_integrity.unwrap_or_default() {
+            return Err(
+                "cached registry metadata integrity does not match the selected tool lock"
+                    .to_owned(),
+            );
+        }
+        (raw, Some(generation))
+    } else if offline {
+        return Err("offline add requires a matching prepared package generation".to_owned());
+    } else {
+        let raw = registry_source
+            .fetch(&metadata_path, package_store::MAX_METADATA_BYTES, deno_dir)
+            .map_err(|error| {
+                error_context(format!("registry metadata for {package}@{version}"), error)
+            })?;
+        (raw, None)
+    };
+    let integrity = package_store::metadata_integrity(&raw_metadata);
+    if expected_integrity.is_some_and(|expected| expected != integrity) {
+        return Err(format!(
+            "registry metadata for {package}@{version} no longer matches the committed integrity"
+        ));
+    }
+    if cached_generation.is_none() {
+        let candidate = package_store::cache_path(root, package, version, &integrity);
+        if package_store::existing_owned_path(root, &candidate)? {
+            let metadata = fs::symlink_metadata(&candidate).map_err(|error| {
+                format!(
+                    "cannot inspect cached package generation {}: {error}",
+                    candidate.display()
+                )
+            })?;
+            if !metadata.is_dir() {
+                return Err(format!(
+                    "cached package generation {} is not a directory",
+                    candidate.display()
+                ));
+            }
+            let cached_raw =
+                package_store::read_regular_file(&candidate.join(package_store::METADATA_FILE))
+                    .map_err(|error| format!("cached package generation is corrupt: {error}"))?;
+            if package_store::metadata_integrity(&cached_raw) != integrity {
+                return Err(format!(
+                    "cached package metadata integrity is corrupt at {}",
+                    candidate.display()
+                ));
+            }
+            cached_generation = Some(candidate);
+        }
+    }
+    let metadata = package_store::parse_metadata(&raw_metadata)?;
+    let descriptor_file = metadata
+        .files
+        .get(package_store::DESCRIPTOR_FILE)
+        .ok_or_else(|| "registry manifest does not contain lykn-plugin.json".to_owned())?;
+    if descriptor_file.size > package_store::MAX_METADATA_BYTES {
+        return Err(
+            "published plugin descriptor exceeds the 64 MiB static inspection limit".to_owned(),
+        );
+    }
+    let descriptor_bytes = if let Some(generation) = &cached_generation {
+        let descriptor_path = generation.join("files").join(&descriptor_file.relative);
+        if !package_store::existing_owned_path(root, &descriptor_path)? {
+            return Err(format!(
+                "cached plugin descriptor {} is missing",
+                descriptor_path.display()
+            ));
+        }
+        package_store::read_regular_file(&descriptor_path)?
+    } else {
+        let path = [
+            metadata_parts[0],
+            metadata_parts[1],
+            version,
+            package_store::DESCRIPTOR_FILE,
+        ];
+        registry_source
+            .fetch(&path, descriptor_file.size, deno_dir)
+            .map_err(|error| {
+                error_context(format!("plugin descriptor for {package}@{version}"), error)
+            })?
+    };
+    if descriptor_bytes.len() as u64 != descriptor_file.size
+        || package_store::sha_integrity(&descriptor_bytes) != descriptor_file.checksum
+    {
+        return Err(
+            "published plugin descriptor size or checksum does not match registry metadata"
+                .to_owned(),
+        );
+    }
+    let descriptor: package_store::Descriptor = serde_json::from_slice(&descriptor_bytes)
+        .map_err(|error| format!("invalid published plugin descriptor: {error}"))?;
+    let assets = package_store::validate_descriptor_members(
+        &descriptor,
+        package,
+        version,
+        &metadata.exports,
+        Some(&metadata.files),
+    )?;
+    if let Some(generation) = cached_generation {
+        package_store::verify_inventory(&generation, &metadata)?;
+    }
+    Ok(RegistryInspection {
+        metadata,
+        descriptor,
+        assets,
+        integrity,
+    })
+}
+
+fn print_registry_plan(
+    root: &Path,
+    specifier: &str,
+    dependency: &str,
+    entrypoint: &str,
+    name: &str,
+    runtime_args: &[String],
+    inspection: &RegistryInspection,
+    dry_run: bool,
+) {
+    println!(
+        "{} registry plugin registration:",
+        if dry_run { "Would add" } else { "Preparing" }
+    );
+    println!("  package: {specifier}");
+    println!("  dependency key: {dependency}");
+    println!("  entrypoint: {entrypoint}");
+    println!("  command: {name}");
+    println!("  metadata integrity: {}", inspection.integrity);
+    println!("  runtime grants: {}", runtime_args.join(" "));
+    println!(
+        "  declared assets: {}",
+        inspection
+            .assets
+            .iter()
+            .map(|path| path.display().to_string())
+            .collect::<Vec<_>>()
+            .join(", ")
+    );
+    println!(
+        "  verified package files: {}",
+        inspection
+            .metadata
+            .files
+            .keys()
+            .cloned()
+            .collect::<Vec<_>>()
+            .join(", ")
+    );
+    println!(
+        "  planned changes: exact root import {dependency:?} = {specifier}; package command registration named {name:?}; verified generation and selected dependency lock"
+    );
+    println!(
+        "  consumer project: {}",
+        root.join("project.json").display()
+    );
+    if dry_run {
+        println!(
+            "  dry run fetches bounded registry metadata and descriptor but writes no persistent consumer cache, tool lock, or manifest; it does not run package graph preflight or evaluate provider code"
+        );
+    }
+}
+
+#[allow(clippy::too_many_arguments)]
+fn prepare_registry_add(
+    root: &Path,
+    snapshot: &ManifestSnapshot,
+    proposed_manifest: &[u8],
+    package: &str,
+    version: &str,
+    specifier: &str,
+    dependency: &str,
+    entrypoint: &str,
+    integrity: &str,
+    previous: Option<PackageRecord>,
+    mut lock: package_store::ToolLock,
+    previous_lock_bytes: Option<Vec<u8>>,
+    offline: bool,
+    registry_source: &dyn RegistrySource,
+    activate_manifest: impl FnOnce(
+        &ManifestSnapshot,
+        &[u8],
+    ) -> Result<(), onboarding::ManifestCommitError>,
+) -> Result<(), String> {
+    let guard = PrepareGuard::acquire(root)?;
+    let project_path = root.join("project.json");
+    if fs::read(&project_path).ok().as_deref() != Some(snapshot.original.as_slice()) {
+        return Err(
+            "consumer project.json changed before registry preparation; retry plugin add"
+                .to_owned(),
+        );
+    }
+    let original_lock = package_store::load_lock(root)?.1;
+    if original_lock != previous_lock_bytes {
+        return Err(
+            "consumer plugin lock changed before registry preparation; retry plugin add".to_owned(),
+        );
+    }
+    let same_pin = previous
+        .as_ref()
+        .is_some_and(|record| record.specifier == specifier);
+    if offline && !same_pin {
+        return Err(format!(
+            "offline add requires a matching prepared lock for dependency {dependency:?}"
+        ));
+    }
+    let mut entrypoints = BTreeSet::from([entrypoint.to_owned()]);
+    if same_pin && !offline {
+        entrypoints.extend(previous.as_ref().unwrap().entrypoints.iter().cloned());
+    }
+    if offline
+        && previous
+            .as_ref()
+            .is_some_and(|record| !record.entrypoints.contains(&entrypoint.to_owned()))
+    {
+        return Err(format!(
+            "offline add requires entrypoint {entrypoint:?} in the selected dependency lock; retry online"
+        ));
+    }
+    let prepared_integrity = same_pin
+        .then(|| previous.as_ref().unwrap().integrity.as_str())
+        .unwrap_or(integrity);
+    if prepared_integrity != integrity {
+        return Err("inspected package metadata integrity changed before preparation".to_owned());
+    }
+    let (generation, final_path, metadata, built_integrity, staging) = prepare_generation(
+        root,
+        package,
+        version,
+        Some(prepared_integrity),
+        offline,
+        registry_source,
+    )?;
+    if built_integrity != integrity {
+        return Err(
+            "prepared package metadata integrity differs from inspected registry metadata"
+                .to_owned(),
+        );
+    }
+    for selected in &entrypoints {
+        package_store::validate_descriptor(
+            &generation.join("files"),
+            package,
+            version,
+            selected,
+            &metadata.exports,
+        )?;
+    }
+    let prior_lock = same_pin.then(|| previous.as_ref().unwrap().deno_lock.clone());
+    let deno_lock = prepare_graph(GraphPreparation {
+        root,
+        files_root: &generation.join("files"),
+        metadata: &metadata,
+        entrypoints: &entrypoints,
+        prior_lock,
+        frozen: offline,
+        offline,
+        alias: dependency,
+    })?;
+    let record = PackageRecord {
+        specifier: specifier.to_owned(),
+        integrity: integrity.to_owned(),
+        entrypoints: entrypoints.into_iter().collect(),
+        deno_lock,
+    };
+    package_store::validate_lock_record(dependency, &record)?;
+    let lock_changed = lock.packages.get(dependency) != Some(&record);
+    lock.packages.insert(dependency.to_owned(), record);
+    validate_prepare_snapshot(
+        root,
+        &project_path,
+        &snapshot.original,
+        &previous_lock_bytes,
+    )?;
+    let mut generations = BTreeMap::from([(
+        (package.to_owned(), version.to_owned()),
+        GenerationWork {
+            generation,
+            final_path,
+            metadata,
+            integrity: integrity.to_owned(),
+            staging,
+        },
+    )]);
+    publish_generations(&mut generations)?;
+    let mut lock_durability_warning = None;
+    let expected_lock_bytes = if lock_changed {
+        let mut bytes = serde_json::to_vec_pretty(&lock)
+            .map_err(|error| format!("cannot encode updated tool lock: {error}"))?;
+        bytes.push(b'\n');
+        Some(bytes)
+    } else {
+        previous_lock_bytes.clone()
+    };
+    if lock_changed {
+        match package_store::write_lock_atomic(root, &lock) {
+            Ok(()) => {}
+            Err(package_store::LockWriteError::BeforeCommit(message)) => return Err(message),
+            Err(package_store::LockWriteError::CommittedDurabilityUnconfirmed {
+                lock_path,
+                detail,
+            }) => {
+                lock_durability_warning = Some(format!(
+                    "tool lock {} was committed but parent-directory durability is unconfirmed: {detail}",
+                    lock_path.display()
+                ));
+            }
+        }
+    }
+    let project_unchanged =
+        fs::read(&project_path).ok().as_deref() == Some(snapshot.original.as_slice());
+    let lock_unchanged = package_store::load_lock(root)?.1 == expected_lock_bytes;
+    if !project_unchanged || !lock_unchanged {
+        return Err(format!(
+            "consumer project or plugin lock changed before manifest activation (project unchanged: {project_unchanged}, lock unchanged: {lock_unchanged}); prepared package state is retained but inactive"
+        ));
+    }
+    if proposed_manifest != snapshot.original {
+        activate_manifest(snapshot, proposed_manifest).map_err(|error| match error {
+            onboarding::ManifestCommitError::BeforeCommit(message) => {
+                format!("prepared package state is committed but inactive: {message}")
+            }
+            onboarding::ManifestCommitError::CommittedDurability(message) => message,
+        })?;
+    }
+    if let Some(warning) = lock_durability_warning {
+        eprintln!("warning: package command is active but {warning}");
+    }
+    drop(guard);
+    Ok(())
 }
 
 pub(super) fn prepare(
@@ -995,6 +1694,41 @@ fn launch_prepared(
     context: String,
     tail: &[OsString],
 ) -> Result<ExitStatus, PluginError> {
+    let mut invocation = prepare_package_invocation(
+        plugin,
+        provider,
+        consumer_root,
+        lykn_executable,
+        context,
+        tail,
+    )?;
+    let mut child = invocation
+        .command
+        .spawn()
+        .map_err(|source| PluginError::Spawn {
+            command: plugin.name.0.clone(),
+            source,
+        })?;
+    let _cleanup = invocation.cleanup;
+    child.wait().map_err(|source| PluginError::Wait {
+        command: plugin.name.0.clone(),
+        source,
+    })
+}
+
+struct PreparedPackageInvocation {
+    command: Command,
+    cleanup: RuntimeCleanup,
+}
+
+fn prepare_package_invocation(
+    plugin: &PluginCommand,
+    provider: &PackageProvider,
+    consumer_root: &Path,
+    lykn_executable: &str,
+    context: String,
+    tail: &[OsString],
+) -> Result<PreparedPackageInvocation, PluginError> {
     let root = consumer_root
         .canonicalize()
         .map_err(|error| PluginError::Configuration {
@@ -1232,21 +1966,13 @@ fn launch_prepared(
             .map(|arg| arg.to_string_lossy().into_owned()),
     );
     run_args.push(entrypoint.to_string_lossy().into_owned());
-    let mut child = package_invocation_command(&run_args, tail, &root)
+    let mut command = package_invocation_command(&run_args, tail, &root);
+    command
         .env("DENO_DIR", deno_dir)
         .env("DENO_NO_PACKAGE_JSON", "1")
         .env("LYKN", lykn_executable)
-        .env("LYKN_PLUGIN_CONTEXT", context)
-        .spawn()
-        .map_err(|source| PluginError::Spawn {
-            command: plugin.name.0.clone(),
-            source,
-        })?;
-    let _ = cleanup;
-    child.wait().map_err(|source| PluginError::Wait {
-        command: plugin.name.0.clone(),
-        source,
-    })
+        .env("LYKN_PLUGIN_CONTEXT", context);
+    Ok(PreparedPackageInvocation { command, cleanup })
 }
 
 fn package_invocation_command(
@@ -1338,6 +2064,758 @@ mod tests {
         ] {
             assert_eq!(parse_pin(value), None, "accepted {value}");
         }
+    }
+
+    #[test]
+    fn registry_dependency_selection_is_exact_and_never_retargets_imports() {
+        use indexmap::IndexMap;
+        let specifier = "jsr:@lykn/plugin-fixture@0.1.0";
+        let imports = IndexMap::from([
+            (
+                "fixture".to_owned(),
+                OrderedJson::String(specifier.to_owned()),
+            ),
+            (
+                "unrelated".to_owned(),
+                OrderedJson::String("jsr:@scope/other@1.0.0".to_owned()),
+            ),
+        ]);
+        assert_eq!(
+            select_dependency(Some(&imports), specifier, "@lykn/plugin-fixture", None).unwrap(),
+            "fixture"
+        );
+        assert_eq!(
+            select_dependency(
+                Some(&imports),
+                specifier,
+                "@lykn/plugin-fixture",
+                Some("fixture")
+            )
+            .unwrap(),
+            "fixture"
+        );
+        assert!(
+            select_dependency(
+                Some(&imports),
+                specifier,
+                "@lykn/plugin-fixture",
+                Some("unrelated")
+            )
+            .unwrap_err()
+            .contains("already selects another value")
+        );
+        assert_eq!(
+            select_dependency(
+                Some(&imports),
+                specifier,
+                "@lykn/plugin-fixture",
+                Some("new-key")
+            )
+            .unwrap(),
+            "new-key"
+        );
+
+        let ambiguous = IndexMap::from([
+            ("z".to_owned(), OrderedJson::String(specifier.to_owned())),
+            ("a".to_owned(), OrderedJson::String(specifier.to_owned())),
+        ]);
+        let error = select_dependency(Some(&ambiguous), specifier, "@lykn/plugin-fixture", None)
+            .unwrap_err();
+        assert!(error.contains("a, z"), "{error}");
+        assert_eq!(
+            select_dependency(None, specifier, "@lykn/plugin-fixture", None).unwrap(),
+            "@lykn/plugin-fixture"
+        );
+        let occupied = IndexMap::from([(
+            "@lykn/plugin-fixture".to_owned(),
+            OrderedJson::String("jsr:@scope/other@1.0.0".to_owned()),
+        )]);
+        assert!(
+            select_dependency(Some(&occupied), specifier, "@lykn/plugin-fixture", None)
+                .unwrap_err()
+                .contains("canonical package import key")
+        );
+    }
+
+    #[test]
+    fn static_descriptor_admission_requires_declared_manifest_members() {
+        let descriptor = package_store::Descriptor {
+            version: 1,
+            package: "@scope/tool".to_owned(),
+            package_version: "1.2.3".to_owned(),
+            entrypoints: BTreeMap::from([("./cli".to_owned(), "./cli.js".to_owned())]),
+            assets: vec!["assets/data.txt".to_owned()],
+        };
+        let exports = BTreeMap::from([("./cli".to_owned(), "./cli.js".to_owned())]);
+        let files = BTreeMap::from([
+            (
+                "cli.js".to_owned(),
+                package_store::MetadataFile {
+                    relative: PathBuf::from("cli.js"),
+                    size: 1,
+                    checksum: "sha256-00".to_owned(),
+                },
+            ),
+            (
+                "assets/data.txt".to_owned(),
+                package_store::MetadataFile {
+                    relative: PathBuf::from("assets/data.txt"),
+                    size: 1,
+                    checksum: "sha256-00".to_owned(),
+                },
+            ),
+        ]);
+        let admitted = package_store::validate_descriptor_members(
+            &descriptor,
+            "@scope/tool",
+            "1.2.3",
+            &exports,
+            Some(&files),
+        )
+        .unwrap();
+        assert_eq!(admitted, [PathBuf::from("assets/data.txt")]);
+
+        let missing = BTreeMap::from([("cli.js".to_owned(), files["cli.js"].clone())]);
+        assert!(
+            package_store::validate_descriptor_members(
+                &descriptor,
+                "@scope/tool",
+                "1.2.3",
+                &exports,
+                Some(&missing),
+            )
+            .unwrap_err()
+            .contains("absent from the verified manifest")
+        );
+    }
+
+    #[test]
+    fn readonly_cache_probe_does_not_create_missing_components() {
+        let temp = tempfile::tempdir().unwrap();
+        let root = temp.path();
+        let path = root.join("target/lykn/plugins/packages/missing");
+        assert!(!package_store::existing_owned_path(root, &path).unwrap());
+        assert!(!root.join("target").exists());
+    }
+
+    #[test]
+    fn offline_add_refuses_missing_selected_generation_without_fetch_or_activation() {
+        let temp = tempfile::tempdir().unwrap();
+        let root = temp.path();
+        let specifier = "jsr:@scope/registry-tool@1.2.3";
+        let project = br#"{"imports":{"@scope/registry-tool":"jsr:@scope/registry-tool@1.2.3"}}"#;
+        fs::write(root.join("project.json"), project).unwrap();
+        let lock = package_store::ToolLock {
+            version: 1,
+            packages: BTreeMap::from([(
+                "@scope/registry-tool".to_owned(),
+                PackageRecord {
+                    specifier: specifier.to_owned(),
+                    integrity:
+                        "sha256-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+                            .to_owned(),
+                    entrypoints: vec!["./cli".to_owned()],
+                    deno_lock: Some(serde_json::json!({"version":"5"})),
+                },
+            )]),
+        };
+        package_store::write_lock_atomic(root, &lock).unwrap();
+        let lock_bytes = fs::read(root.join(package_store::TOOL_LOCK)).unwrap();
+        let discovery = super::super::discover(root, &BTreeSet::new());
+        let registry = FixtureRegistry {
+            responses: BTreeMap::new(),
+            requests: Mutex::new(Vec::new()),
+            mutate_after_request: None,
+        };
+        let error = add_registry_with(
+            &discovery,
+            &BTreeSet::new(),
+            specifier,
+            None,
+            Some("fixture-tool"),
+            None,
+            false,
+            &[],
+            true,
+            &registry,
+        )
+        .unwrap_err();
+        assert!(
+            error.contains("offline add requires the selected package generation"),
+            "{error}"
+        );
+        assert_eq!(registry.requests.lock().unwrap().len(), 0);
+        assert_eq!(fs::read(root.join("project.json")).unwrap(), project);
+        assert_eq!(
+            fs::read(root.join(package_store::TOOL_LOCK)).unwrap(),
+            lock_bytes
+        );
+        assert!(!root.join("target").exists());
+    }
+
+    #[test]
+    fn registry_add_commits_import_lock_then_manifest_with_selected_file_grant() {
+        let temp = tempfile::tempdir().unwrap();
+        let root = temp.path();
+        let specifier = "jsr:@scope/registry-tool@1.2.3";
+        fs::write(root.join("project.json"), b"{\"name\":\"consumer\"}\n").unwrap();
+        let marker = root.join("provider-evaluated");
+        let source = format!(
+            "(Deno:writeTextFileSync {:?} \"executed\")",
+            marker.to_string_lossy()
+        );
+        let cli =
+            crate::compile::compile_source(&source, Some(Path::new("cli.lykn")), false, false)
+                .unwrap()
+                .into_bytes();
+        let asset = b"greeting asset".to_vec();
+        let descriptor = br#"{"version":1,"package":"@scope/registry-tool","packageVersion":"1.2.3","entrypoints":{"./cli":"./cli.js"},"assets":["assets/greeting.txt"]}"#.to_vec();
+        let files = BTreeMap::from([
+            ("cli.js".to_owned(), cli),
+            ("assets/greeting.txt".to_owned(), asset),
+            (package_store::DESCRIPTOR_FILE.to_owned(), descriptor),
+        ]);
+        let manifest = files
+            .iter()
+            .map(|(path, bytes)| {
+                (
+                    format!("/{path}"),
+                    serde_json::json!({
+                        "size": bytes.len(),
+                        "checksum": package_store::sha_integrity(bytes),
+                    }),
+                )
+            })
+            .collect::<serde_json::Map<_, _>>();
+        let raw_metadata = serde_json::to_vec(&serde_json::json!({
+            "exports": {"./cli":"./cli.js"},
+            "manifest": manifest,
+        }))
+        .unwrap();
+        let mut responses = BTreeMap::from([(
+            "@scope/registry-tool/1.2.3_meta.json".to_owned(),
+            raw_metadata,
+        )]);
+        for (path, bytes) in files {
+            responses.insert(format!("@scope/registry-tool/1.2.3/{path}"), bytes);
+        }
+        let registry = FixtureRegistry {
+            responses,
+            requests: Mutex::new(Vec::new()),
+            mutate_after_request: None,
+        };
+        let discovery = super::super::discover(root, &BTreeSet::new());
+        let original_project = fs::read(root.join("project.json")).unwrap();
+        add_registry_with(
+            &discovery,
+            &BTreeSet::new(),
+            specifier,
+            None,
+            Some("fixture-tool"),
+            None,
+            true,
+            &[],
+            false,
+            &registry,
+        )
+        .unwrap();
+        assert_eq!(
+            fs::read(root.join("project.json")).unwrap(),
+            original_project
+        );
+        assert!(!root.join("target").exists());
+        assert!(!root.join(package_store::TOOL_LOCK).exists());
+        assert_eq!(
+            registry.requests.lock().unwrap().as_slice(),
+            [
+                "@scope/registry-tool/1.2.3_meta.json",
+                "@scope/registry-tool/1.2.3/lykn-plugin.json"
+            ]
+        );
+        add_registry_with(
+            &discovery,
+            &BTreeSet::new(),
+            specifier,
+            None,
+            Some("fixture-tool"),
+            None,
+            false,
+            &[],
+            false,
+            &registry,
+        )
+        .unwrap();
+
+        let project: Value =
+            serde_json::from_slice(&fs::read(root.join("project.json")).unwrap()).unwrap();
+        assert_eq!(project["imports"]["@scope/registry-tool"], specifier);
+        let command = &project["lykn"]["plugins"]["commands"][0];
+        assert_eq!(command["name"], "fixture-tool");
+        assert_eq!(command["summary"], "Run fixture-tool plugin");
+        assert_eq!(command["provider"]["kind"], "package");
+        assert_eq!(command["provider"]["dependency"], "@scope/registry-tool");
+        assert!(
+            command["provider"]["runtimeArgs"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .any(
+                    |argument| argument.as_str().unwrap().starts_with("--allow-read=")
+                        && argument.as_str().unwrap().contains("assets/greeting.txt")
+                )
+        );
+        let lock: package_store::ToolLock =
+            serde_json::from_slice(&fs::read(root.join(package_store::TOOL_LOCK)).unwrap())
+                .unwrap();
+        let record = lock.packages.get("@scope/registry-tool").unwrap();
+        assert_eq!(record.entrypoints, ["./cli"]);
+        let generation =
+            package_store::cache_path(root, "@scope/registry-tool", "1.2.3", &record.integrity);
+        assert!(generation.join("files/cli.js").is_file());
+        assert!(generation.join("files/assets/greeting.txt").is_file());
+        assert!(
+            !marker.exists(),
+            "static add or graph preparation evaluated provider code"
+        );
+        assert!(!root.join("target/lykn/plugins/prepare.guard").exists());
+
+        let manifest_after_add = fs::read(root.join("project.json")).unwrap();
+        let lock_after_add = fs::read(root.join(package_store::TOOL_LOCK)).unwrap();
+        let request_count = registry.requests.lock().unwrap().len();
+        let discovery = super::super::discover(root, &BTreeSet::new());
+        add_registry_with(
+            &discovery,
+            &BTreeSet::new(),
+            specifier,
+            None,
+            Some("fixture-tool"),
+            None,
+            false,
+            &[],
+            true,
+            &registry,
+        )
+        .unwrap();
+        assert_eq!(
+            fs::read(root.join("project.json")).unwrap(),
+            manifest_after_add
+        );
+        assert_eq!(
+            fs::read(root.join(package_store::TOOL_LOCK)).unwrap(),
+            lock_after_add
+        );
+        assert_eq!(registry.requests.lock().unwrap().len(), request_count);
+
+        add_registry_with(
+            &discovery,
+            &BTreeSet::new(),
+            specifier,
+            None,
+            Some("fixture-again"),
+            None,
+            false,
+            &[],
+            true,
+            &registry,
+        )
+        .unwrap();
+        assert_eq!(
+            fs::read(root.join(package_store::TOOL_LOCK)).unwrap(),
+            lock_after_add
+        );
+        assert_eq!(registry.requests.lock().unwrap().len(), request_count);
+        let project: Value =
+            serde_json::from_slice(&fs::read(root.join("project.json")).unwrap()).unwrap();
+        assert_eq!(
+            project["lykn"]["plugins"]["commands"]
+                .as_array()
+                .unwrap()
+                .len(),
+            2
+        );
+    }
+
+    #[test]
+    fn generated_package_runtime_denies_ungranted_resources_and_accepts_scoped_grants() {
+        use std::process::Output;
+
+        let temp = tempfile::tempdir().unwrap();
+        let root = temp.path();
+        let specifier = "jsr:@scope/probe-tool@1.2.3";
+        let read_path = root.join("private-read.txt");
+        let write_path = root.join("scoped-write.txt");
+        fs::write(&read_path, "private-package-value").unwrap();
+        fs::write(root.join("project.json"), b"{\"name\":\"consumer\"}\n").unwrap();
+        let source = format!(
+            r#"(bind action (get Deno:args 0))
+(if (= action "env")
+  (console:log (Deno:env:get "ARC06_SECRET"))
+  (if (= action "read")
+    (console:log (Deno:readTextFileSync "{}"))
+    (if (= action "write")
+      (Deno:writeTextFileSync "{}" "bounded-write")
+      (if (= action "net")
+        (block
+          (bind listener (Deno:listen (obj :hostname "127.0.0.1" :port 0)))
+          (listener:close))
+        (Deno:exit 2)))))"#,
+            read_path.display(),
+            write_path.display()
+        );
+        let cli =
+            crate::compile::compile_source(&source, Some(Path::new("cli.lykn")), false, false)
+                .unwrap()
+                .into_bytes();
+        let descriptor = br#"{"version":1,"package":"@scope/probe-tool","packageVersion":"1.2.3","entrypoints":{"./cli":"./cli.js"},"assets":[]}"#.to_vec();
+        let files = BTreeMap::from([
+            ("cli.js".to_owned(), cli),
+            (package_store::DESCRIPTOR_FILE.to_owned(), descriptor),
+        ]);
+        let manifest = files
+            .iter()
+            .map(|(path, bytes)| {
+                (
+                    format!("/{path}"),
+                    serde_json::json!({
+                        "size": bytes.len(),
+                        "checksum": package_store::sha_integrity(bytes),
+                    }),
+                )
+            })
+            .collect::<serde_json::Map<_, _>>();
+        let raw_metadata = serde_json::to_vec(&serde_json::json!({
+            "exports": {"./cli":"./cli.js"},
+            "manifest": manifest,
+        }))
+        .unwrap();
+        let mut responses =
+            BTreeMap::from([("@scope/probe-tool/1.2.3_meta.json".to_owned(), raw_metadata)]);
+        for (path, bytes) in files {
+            responses.insert(format!("@scope/probe-tool/1.2.3/{path}"), bytes);
+        }
+        let registry = FixtureRegistry {
+            responses,
+            requests: Mutex::new(Vec::new()),
+            mutate_after_request: None,
+        };
+        let discovery = super::super::discover(root, &BTreeSet::new());
+        add_registry_with(
+            &discovery,
+            &BTreeSet::new(),
+            specifier,
+            None,
+            None,
+            None,
+            false,
+            &[],
+            false,
+            &registry,
+        )
+        .unwrap();
+        let discovery = super::super::discover(root, &BTreeSet::new());
+        let lykn_executable = std::env::current_exe()
+            .unwrap()
+            .to_string_lossy()
+            .into_owned();
+        let run = |name: &str, action: &str, scoped: bool| -> Output {
+            let plugin = discovery.get(name).unwrap();
+            let super::super::Provider::Package(provider) = &plugin.provider else {
+                panic!("expected generated package provider")
+            };
+            let mut invocation = prepare_package_invocation(
+                plugin,
+                provider,
+                root,
+                &lykn_executable,
+                "{}".to_owned(),
+                &[OsString::from(action)],
+            )
+            .unwrap();
+            if scoped {
+                invocation.command.env("ARC06_SECRET", "bounded-env-value");
+            }
+            invocation.command.output().unwrap()
+        };
+
+        for (action, diagnostic) in [
+            ("env", "Requires env access"),
+            ("read", "Requires read access"),
+            ("write", "Requires write access"),
+            ("net", "Requires net access"),
+        ] {
+            let denied = run("probe-tool", action, false);
+            assert!(!denied.status.success(), "{action} unexpectedly passed");
+            assert!(
+                String::from_utf8_lossy(&denied.stderr).contains(diagnostic),
+                "{}",
+                String::from_utf8_lossy(&denied.stderr)
+            );
+            assert!(denied.stdout.is_empty(), "denied {action} produced output");
+        }
+        assert!(!write_path.exists());
+
+        let scoped_args = vec![
+            format!("--allow-read={}", read_path.display()),
+            format!("--allow-write={}", write_path.display()),
+            "--allow-env=ARC06_SECRET".to_owned(),
+            "--allow-net=127.0.0.1".to_owned(),
+        ];
+        add_registry_with(
+            &discovery,
+            &BTreeSet::new(),
+            specifier,
+            None,
+            Some("scoped-tool"),
+            None,
+            false,
+            &scoped_args,
+            false,
+            &registry,
+        )
+        .unwrap();
+        let discovery = super::super::discover(root, &BTreeSet::new());
+        for (action, expected) in [
+            ("env", "bounded-env-value"),
+            ("read", "private-package-value"),
+            ("write", ""),
+            ("net", ""),
+        ] {
+            let plugin = discovery.get("scoped-tool").unwrap();
+            let super::super::Provider::Package(provider) = &plugin.provider else {
+                panic!("expected generated scoped package provider")
+            };
+            let mut invocation = prepare_package_invocation(
+                plugin,
+                provider,
+                root,
+                &lykn_executable,
+                "{}".to_owned(),
+                &[OsString::from(action)],
+            )
+            .unwrap();
+            invocation.command.env("ARC06_SECRET", "bounded-env-value");
+            let output = invocation.command.output().unwrap();
+            assert!(
+                output.status.success(),
+                "scoped {action} failed: {}",
+                String::from_utf8_lossy(&output.stderr)
+            );
+            assert!(String::from_utf8_lossy(&output.stdout).contains(expected));
+        }
+        assert_eq!(fs::read_to_string(write_path).unwrap(), "bounded-write");
+    }
+
+    #[test]
+    fn manifest_activation_failures_keep_inactive_or_committed_state_truthful() {
+        let temp = tempfile::tempdir().unwrap();
+        let root = temp.path();
+        let specifier = "jsr:@scope/transaction-tool@1.2.3";
+        fs::write(root.join("project.json"), b"{\"name\":\"consumer\"}\n").unwrap();
+        let cli = crate::compile::compile_source(
+            r#"(console:log "healthy package command")"#,
+            Some(Path::new("cli.lykn")),
+            false,
+            false,
+        )
+        .unwrap()
+        .into_bytes();
+        let descriptor = br#"{"version":1,"package":"@scope/transaction-tool","packageVersion":"1.2.3","entrypoints":{"./cli":"./cli.js"},"assets":[]}"#.to_vec();
+        let files = BTreeMap::from([
+            ("cli.js".to_owned(), cli),
+            (package_store::DESCRIPTOR_FILE.to_owned(), descriptor),
+        ]);
+        let manifest = files
+            .iter()
+            .map(|(path, bytes)| {
+                (
+                    format!("/{path}"),
+                    serde_json::json!({
+                        "size": bytes.len(),
+                        "checksum": package_store::sha_integrity(bytes),
+                    }),
+                )
+            })
+            .collect::<serde_json::Map<_, _>>();
+        let raw_metadata = serde_json::to_vec(&serde_json::json!({
+            "exports": {"./cli":"./cli.js"},
+            "manifest": manifest,
+        }))
+        .unwrap();
+        let mut responses = BTreeMap::from([(
+            "@scope/transaction-tool/1.2.3_meta.json".to_owned(),
+            raw_metadata,
+        )]);
+        for (path, bytes) in files {
+            responses.insert(format!("@scope/transaction-tool/1.2.3/{path}"), bytes);
+        }
+        let registry = FixtureRegistry {
+            responses,
+            requests: Mutex::new(Vec::new()),
+            mutate_after_request: None,
+        };
+        let discovery = super::super::discover(root, &BTreeSet::new());
+        add_registry_with(
+            &discovery,
+            &BTreeSet::new(),
+            specifier,
+            None,
+            Some("healthy-tool"),
+            None,
+            false,
+            &[],
+            false,
+            &registry,
+        )
+        .unwrap();
+        let project_before_failure = fs::read(root.join("project.json")).unwrap();
+        let lock_before_failure = fs::read(root.join(package_store::TOOL_LOCK)).unwrap();
+        let discovery = super::super::discover(root, &BTreeSet::new());
+        let before_rename = root.join(".injected-before-rename.tmp");
+        let result = add_registry_with_activation(
+            &discovery,
+            &BTreeSet::new(),
+            specifier,
+            None,
+            Some("second-tool"),
+            Some("second-alias"),
+            false,
+            &[],
+            false,
+            &registry,
+            |snapshot, proposed| {
+                onboarding::commit_manifest_at_typed(
+                    snapshot,
+                    proposed,
+                    &before_rename,
+                    || Ok(()),
+                    || {
+                        Err(std::io::Error::other(
+                            "injected pre-rename activation failure",
+                        ))
+                    },
+                    |directory| directory.sync_all(),
+                )
+            },
+        );
+        let error = result.unwrap_err();
+        assert!(
+            error.contains("prepared package state is committed but inactive"),
+            "{error}"
+        );
+        assert!(
+            error.contains("injected pre-rename activation failure"),
+            "{error}"
+        );
+        assert!(!before_rename.exists());
+        assert_eq!(
+            fs::read(root.join("project.json")).unwrap(),
+            project_before_failure
+        );
+        let prepared_lock = fs::read(root.join(package_store::TOOL_LOCK)).unwrap();
+        assert_ne!(prepared_lock, lock_before_failure);
+        let parsed_lock: package_store::ToolLock = serde_json::from_slice(&prepared_lock).unwrap();
+        assert!(parsed_lock.packages.contains_key("second-alias"));
+
+        let lykn_executable = std::env::current_exe()
+            .unwrap()
+            .to_string_lossy()
+            .into_owned();
+        let healthy_discovery = super::super::discover(root, &BTreeSet::new());
+        let healthy_plugin = healthy_discovery.get("healthy-tool").unwrap();
+        let super::super::Provider::Package(healthy_provider) = &healthy_plugin.provider else {
+            panic!("expected package provider")
+        };
+        let mut healthy = prepare_package_invocation(
+            healthy_plugin,
+            healthy_provider,
+            root,
+            &lykn_executable,
+            "{}".to_owned(),
+            &[],
+        )
+        .unwrap();
+        let healthy_output = healthy.command.output().unwrap();
+        assert!(healthy_output.status.success());
+        assert!(
+            String::from_utf8_lossy(&healthy_output.stdout).contains("healthy package command")
+        );
+
+        let retry_discovery = super::super::discover(root, &BTreeSet::new());
+        add_registry_with(
+            &retry_discovery,
+            &BTreeSet::new(),
+            specifier,
+            None,
+            Some("second-tool"),
+            Some("second-alias"),
+            false,
+            &[],
+            false,
+            &registry,
+        )
+        .unwrap();
+        let project_after_retry = fs::read(root.join("project.json")).unwrap();
+        let lock_after_retry = fs::read(root.join(package_store::TOOL_LOCK)).unwrap();
+
+        let committed_sync = root.join(".injected-after-rename.tmp");
+        let committed = add_registry_with_activation(
+            &super::super::discover(root, &BTreeSet::new()),
+            &BTreeSet::new(),
+            specifier,
+            None,
+            Some("third-tool"),
+            Some("third-alias"),
+            false,
+            &[],
+            false,
+            &registry,
+            |snapshot, proposed| {
+                onboarding::commit_manifest_at_typed(
+                    snapshot,
+                    proposed,
+                    &committed_sync,
+                    || Ok(()),
+                    || Ok(()),
+                    |_| {
+                        Err(std::io::Error::other(
+                            "injected post-rename directory sync failure",
+                        ))
+                    },
+                )
+            },
+        )
+        .unwrap_err();
+        assert!(committed.contains("COMMITTED"), "{committed}");
+        assert!(
+            committed.contains("injected post-rename directory sync failure"),
+            "{committed}"
+        );
+        assert_ne!(
+            fs::read(root.join("project.json")).unwrap(),
+            project_after_retry
+        );
+        assert_ne!(
+            fs::read(root.join(package_store::TOOL_LOCK)).unwrap(),
+            lock_after_retry
+        );
+        assert!(!committed_sync.exists());
+        let active_discovery = super::super::discover(root, &BTreeSet::new());
+        let active_plugin = active_discovery.get("third-tool").unwrap();
+        let super::super::Provider::Package(active_provider) = &active_plugin.provider else {
+            panic!("expected committed package provider")
+        };
+        let mut active = prepare_package_invocation(
+            active_plugin,
+            active_provider,
+            root,
+            &lykn_executable,
+            "{}".to_owned(),
+            &[],
+        )
+        .unwrap();
+        let active_output = active.command.output().unwrap();
+        assert!(active_output.status.success());
+        assert!(String::from_utf8_lossy(&active_output.stdout).contains("healthy package command"));
     }
 
     #[test]
