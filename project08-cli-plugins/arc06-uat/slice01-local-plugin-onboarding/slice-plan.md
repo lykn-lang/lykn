@@ -36,11 +36,32 @@ are checked before spawn. Explicitly preserve old manual registration controls.
 | Prompt | Date / predecessor | Reason and disposition |
 |---|---|---|
 | `arc06-uat/slice01-local-plugin-onboarding/cc-prompt.md` | 2026-12-12; none | Issued at planning925f02a9 to `/root/cdc_arc06/cc_arc06_s01`, requested OpenAI gpt-6-luna/high, fork none. Active initial S01 local installer. Corrections0/5. |
+| `arc06-uat/slice01-local-plugin-onboarding/cc-prompt-iteration01.md` | 2026-12-12; initial prompt | Pre-edit refinement: exact ordered integer JSON representation and explicit unsupported-numeric refusal; correct CC close-record ownership. Ready for issue. Initial prompt superseded before source edits; executed corrections0/5. |
 
-Current assignment is that exact active initial prompt. CC owns task
+Current assignment is refinement01 upon issue, preserving initial prompt/history.
+CC owns task
 source/index/build until explicit return. CDC owns all
 canonical planning; only `artifacts/cc-execution.md` is delegated serially to CC
-for intake/process evidence, committed by CDC after return.
+for intake/process evidence, plus doer-authored closing-report.md, committed by
+CDC after return. Plans/ledgers/prompts/independent records remain CDC-owned.
+
+## Explicit supported-input boundary (refinement01)
+
+Root identified numeric loss in the initial suggested Value editor before any
+source edit. CDC inspected pinned serde_json1.0.150's actual number/Value parser:
+default i64/u64/f64 and feature-sensitive private-marker interpretation. Root
+explicitly accepted local truthful unchanged-file refusal instead of broad new
+input support/parser/feature/discovery work, then accepted the concrete method:
+ordered recursive duplicate-aware node with exact i64/u64, no new serde features,
+f64/decimal/exponent/negative-zero/out-of-range refusal before mutation. Ordinary
+marker-like keys remain data. This limitation must be visible in help/guide and
+S01-04 evidence; no claim of arbitrary-JSON preservation. A06-UAT-01 below owns
+the consumer UX debt; no further slice authority is inferred.
+
+The full required intake completed before edits. Refinement01 retains actual
+reading extents but requires an updated source-cited readback of this settled
+method; CC reports source still clean08. No executed implementation correction
+has occurred. Root decision and discriminating native tests govern S01-04.
 
 ## Author intake coverage and readiness
 

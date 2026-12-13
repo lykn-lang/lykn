@@ -2,7 +2,7 @@
 arc: arc06-uat
 project: project08-cli-plugins
 status: active
-version: "0.2"
+version: "0.3"
 implementation-source: release/0.6.x
 ---
 
@@ -165,6 +165,24 @@ and complete its guide/readiness intake before assigning it.
 
 ## Verification and UAT intake
 
+### Current editor decision and concrete UAT finding
+
+**S01 refinement01, 2026-12-12:** root identified unrelated numeric precision
+loss in the suggested Value editor. Before edits, CDC verified pinned parser
+callbacks and feature marker behavior. Root accepted a narrow ordered i64/u64
+editor which rejects decimal/exponent/negative-zero/out-of-range values unchanged,
+instead of globally changing serde numeric/raw features or redesigning discovery.
+Literal marker-like keys remain ordinary preserved data. S01-04 explicitly carries
+this boundary, negative controls and help/guide disclosure; no arbitrary-JSON claim.
+
+**A06-UAT-01 — numeric configuration editing:** supported ordinary integer
+manifests retain automatic setup; a consumer with unrelated decimal or larger
+numeric settings receives a truthful unsupported-safe-editing refusal and may
+use advanced registration. CDC owns remedy selection: local proven raw/span
+preservation without global feature side effects, when a concrete consumer case
+or broader accepted input requirement re-enters UAT. Keep this limitation visible
+for Duncan's UAT disposition. No extra slice or implementation is authorized now.
+
 Use actual public CLI processes and separate temporary providers/consumers,
 including existing v1 JSR publication, not private lock/cache injection. Retain
 counts, negative controls and failed attempts. Run applicable focused native
@@ -192,6 +210,11 @@ resolved or explicitly deferred with owners. P08-11 human project acceptance,
 P08-10 project composition and Arc04 adoption remain separate gates.
 
 ## Version history
+
+- v0.3 — 2026-12-12: pre-edit S01 refinement01 resolves numeric preservation
+  via root-accepted exact-integer support/unchanged refusal boundary; add concrete
+  A06-UAT-01 UX debt and amend S01-04 explicitly. No executed correction or row
+  closure; original issued prompt remains preserved.
 
 - v0.2 — 2026-12-12: authorize the initial four-slice Autonomous implementation
   batch; record exact task homes/models/leases and current prerequisites. S01
