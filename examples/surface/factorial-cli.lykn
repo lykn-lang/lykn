@@ -1,0 +1,58 @@
+;; Adapted and consolidated from LFE examples/sample-lfescript and
+;; examples/sample-lfe-shellscript at https://github.com/lfe/lfe,
+;; commit 0aa820e93bb592a821fe0a50b1db7e8926e56b30.
+;; Copyright (c) 2013-2020 Duncan McGreggor; sample-lfescript also credits
+;; Robert Virding.
+;; Licensed under the Apache License, Version 2.0 (the "License");
+;; you may not use this file except in compliance with the License.
+;; You may obtain a copy of the License at http://www.apache.org/licenses/LICENSE-2.0
+;; Unless required by applicable law or agreed to in writing, software
+;; distributed under the License is distributed on an "AS IS" BASIS,
+;; WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+;; See the License for the specific language governing permissions and
+;; limitations under the License.
+;; This Lykn adaptation uses Deno args and exact BigInt arithmetic.
+
+;; 100 bounds this teaching program's input and work while keeping the
+;; displayed factorial exact. :any carries native BigInt without this
+;; compiler version's object-tag runtime check for :bigint.
+(func factorial
+  :args (:number n)
+  :returns :any
+  :pre (and (Number:isInteger n) (>= n 0) (<= n 100))
+  :body
+  (bind factors
+    (Array:from (obj :length n)
+      (fn (:any _ :number i) (BigInt (+ i 1)))))
+  (factors:reduce
+    (fn (:any product :any factor) (* product factor))
+    1n))
+
+(func usage
+  :args ()
+  :returns :void
+  :body (console:error "Usage: lykn run examples/surface/factorial-cli.lykn <integer 0–100>"))
+
+(func parse-factorial-argument
+  :args (:string raw)
+  :returns :any
+  :body
+  (bind non-decimal (new RegExp "[^0-9]"))
+  (if (or (= raw "") (non-decimal:test raw))
+    null
+    (if (> (Number raw) 100)
+      null
+      (Number raw))))
+
+(func main
+  :args ()
+  :returns :void
+  :body
+  (bind args Deno:args)
+  (bind raw (?? (args:at 0) ""))
+  (bind parsed (parse-factorial-argument raw))
+  (if (or (!= args:length 1) (= parsed null))
+    (block (usage) (Deno:exit 2))
+    (console:log (template "factorial " parsed " = " (factorial parsed)))))
+
+(main)
