@@ -26,9 +26,11 @@ actions; none are granted by the CC assignment.
 
 The [final integration prompt](artifacts/final-integration-cc-prompt.md) is the
 current arc-level transport/Mac-proof assignment to same approved Luna6/high,
-Sol6.1/high CDC /root/cdc_arc06_finish. Clean branch receipt is confirmed; CC
-source/index/Git/build/book-output lease awaits coherent readback and explicit
-transfer. Ignored outputs must be rebuilt. CDC owns canonical planning. The
+Sol6.1/high CDC /root/cdc_arc06_finish. Clean branch receipt is confirmed;
+coherent source-cited readback accepted2026-12-13 and root's standing exclusive
+CC source/index/Git/build/book-output lease transferred (was pending at issue).
+Remaining declared detailed diff/caller/test reads precede first mutation;
+ignored outputs must be rebuilt. CDC owns canonical planning. The
 single execution record/directly needed logs serve actual integration proof;
 existing composition record receives independent final review. No synthetic
 S06/denominator or duplicate archive/tool/book/UI validation. Existing28 open
