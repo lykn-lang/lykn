@@ -305,6 +305,29 @@ enum Commands {
 
 #[derive(Subcommand)]
 enum PluginCommands {
+    /// Add a local source plugin from another Lykn project
+    #[command(
+        long_about = "Add a statically admitted local Lykn plugin to this consumer. The provider is never built, imported, evaluated, or executed by add. Build it separately with `lykn build` before invoking the new command.\n\nThe consumer manifest editor accepts exact i64/u64 JSON integers. Decimal, exponent, negative-zero, and out-of-range numeric values anywhere in project.json are refused unchanged because safe preservation cannot be established. Existing manual registrations remain available."
+    )]
+    Add {
+        /// Provider project path, relative to the original caller directory
+        source: PathBuf,
+        /// Exact scoped package identity when the provider is ambiguous
+        #[arg(long)]
+        package: Option<String>,
+        /// Exact public export key when the package advertises multiple entries
+        #[arg(long)]
+        entrypoint: Option<String>,
+        /// Command name to register (defaults to the package basename)
+        #[arg(long = "as")]
+        name: Option<String>,
+        /// Show the planned manifest change without writing
+        #[arg(long)]
+        dry_run: bool,
+        /// Add one explicitly scoped runtime permission (repeatable, use =VALUE)
+        #[arg(long = "runtime-arg", require_equals = true, num_args = 1, action = clap::ArgAction::Append)]
+        runtime_args: Vec<String>,
+    },
     /// Create a bundled source-only Lykn plugin project
     Create {
         /// New project name (lowercase kebab-case)
@@ -425,6 +448,29 @@ fn dispatch(
             no_build,
             allow_dirty,
         } => cmd_publish(jsr, npm, dry_run, no_build, allow_dirty),
+        Commands::Plugin {
+            command:
+                PluginCommands::Add {
+                    source,
+                    package,
+                    entrypoint,
+                    name,
+                    dry_run,
+                    runtime_args,
+                },
+        } => process::exit(plugins::onboarding::add(
+            discovery,
+            cwd,
+            reserved,
+            plugins::onboarding::AddOptions {
+                source: &source,
+                package_selector: package.as_deref(),
+                entrypoint_selector: entrypoint.as_deref(),
+                name_selector: name.as_deref(),
+                dry_run,
+                explicit_runtime_args: &runtime_args,
+            },
+        )),
         Commands::Plugin {
             command: PluginCommands::Create { name, path },
         } => {

@@ -360,6 +360,65 @@ operating-system sandbox. Provider help is executed by that provider, so
 The consumer owns the registration and runtime permissions; the provider owns
 its source build, Deno config, lock and local import overlay.
 
+### Add a local provider from the consumer
+
+For a provider that advertises one v1 plugin package and one CLI export, use
+the public installer instead of hand-writing the nested registration:
+
+```sh
+# In the provider, the author builds the source first.
+cd ../greeter
+lykn build
+
+# In the separate consumer, inspect the proposed edit, then add it.
+cd ../consumer
+lykn plugin add ../greeter --dry-run
+lykn plugin add ../greeter
+lykn plugin list
+lykn greeter test-command Ada
+```
+
+`lykn plugin add SOURCE` resolves `SOURCE` from the original caller directory,
+then discovers the consumer root normally. `--package PACKAGE` and
+`--entrypoint EXPORT` select exact metadata when the provider has multiple
+eligible packages or exports. `--as COMMAND` chooses the registered command;
+otherwise the package basename is used. Ambiguity lists available choices.
+`--dry-run` reports the selected provider, package, export, command, grants and
+before/after command catalogue without changing the manifest or Deno cache.
+
+The generated provider has `buildPolicy: "existing"`. Add remains static and
+does not build, import, evaluate or run provider code. It may register an
+admitted but unbuilt export, but invocation then fails with an instruction to
+run `lykn build`; it never builds implicitly. On invocation, Lykn rechecks the
+source declaration, selected output and declared assets, requiring confined
+regular built files and exact source/built asset bytes before launching the
+program. The build has no source-freshness manifest, so authors must rebuild
+after changing source. This check does not claim that an existing JavaScript
+output matches source edits made after its build.
+
+By default the consumer grants only `LYKN`, `LYKN_PLUGIN_CONTEXT` and the exact
+built files declared as provider assets. Repeat `--runtime-arg=ARG` to extend
+that policy with a bounded `--allow-read=PATH`, `--allow-write=PATH`,
+`--allow-env=NAME` or `--allow-net=HOST[:PORT]` scope. Broad, wildcard, bare,
+run, FFI, import and all-permission grants are rejected. An asset path containing
+a comma cannot be encoded as a narrow Deno read scope and is refused unchanged;
+Lykn never broadens it to a directory.
+
+The consumer manifest editor preserves object order and exact signed/unsigned
+64-bit integers. It refuses add or dry-run unchanged when any JSON number in the
+manifest is a decimal, exponent, negative zero or outside the supported range,
+even in an unrelated setting. This deliberate safe-editing boundary is visible
+in `lykn plugin add --help`; advanced users can keep using the manual adapter
+below. Repeated identical registration is a byte-preserving no-op; a conflicting
+claim is rejected without rewriting the file.
+
+The catalogue version and provider source metadata stay at v1. The provider
+registration grammar gains the optional `buildPolicy` field. An older 0.6 host
+rejects that field for the generated entry instead of auto-building it; its
+existing entry isolation keeps unrelated valid commands available. Manual
+registrations which omit the field retain the historical build-on-invocation
+behavior described below.
+
 In the consumer's `project.json`, use the same version-1 command catalogue:
 
 ```json
@@ -410,12 +469,14 @@ string `exports` supplies only `.`, while object exports select an exact
 string value. Lykn accepts `.lykn`, `.lyk` and `.js` targets, preserves nested
 paths, and does not guess a private `mod.js` or fall back to a registry.
 
-On invocation Lykn runs the actual host executable's `build` command with the
-provider root as its working directory, then runs the selected built program
-with the provider's `project.json` and the consumer root as runtime cwd. The
-whole provider workspace is built; the consumer workspace is not built. A
-failed build or missing authored export source never runs an old build output.
-Root help and `lykn plugin list` remain metadata-only.
+For this manual legacy registration, invocation runs the actual host
+executable's `build` command with the provider root as its working directory,
+then runs the selected built program with the provider's `project.json` and the
+consumer root as runtime cwd. The whole provider workspace is built; the
+consumer workspace is not built. A failed build or missing authored export
+source never runs an old build output. Root help and `lykn plugin list` remain
+metadata-only. `plugin add` selects the existing-output policy explicitly, so
+its generated command follows the build-first workflow above.
 
 `runtimeArgs` is an optional array of existing `lykn run` Deno flags, such as
 scoped `--allow-read`, deny flags, `--allow-all`, `--no-prompt`,
