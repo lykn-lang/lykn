@@ -16,7 +16,9 @@ witnesses1/1 each. Exact [local review](slice01-local-plugin-onboarding/cdc-veri
 and [conditional sequence](artifacts/initial-batch-sequencing.md) permit S02
 assignment from reviewed primitives while actual Linux/final affected review
 and canonical close stay held. Source/index/build currently CDC-owned; no S02
-implementation yet.37 child/nine arc rows stay open.
+implementation yet. S02 initial268-line engineering-ready prompt is preserved
+for the same approved CC, new slice corrections0/5; source lease changes only
+after its source-cited readback.37 child/nine arc rows stay open.
 
 | ID | Criterion | Verify | Significance | Origin | Status | Evidence | Notes |
 |---|---|---|---|---|---|---|---|

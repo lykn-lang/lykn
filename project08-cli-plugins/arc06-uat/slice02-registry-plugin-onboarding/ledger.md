@@ -2,6 +2,11 @@
 
 [Plan](slice-plan.md). Opened 2026-12-12; nine open, zero done/deferred/no-op.
 
+Initial268-line prompt and actual source/public-metadata author reconnaissance
+are ready at independently locally reviewed6bf3831 under Arc06's explicit
+conditional sequence. Approved same Luna/high context; corrections0/5. All nine
+rows remain open; static body reads are not install/runtime/platform evidence.
+
 | ID | Criterion | Verify | Significance | Origin | Status | Evidence | Notes |
 |---|---|---|---|---|---|---|---|
 | A06-S02-01 | A fresh consumer installs and invokes the actual public v1 JSR fixture without hand registration. | Cold public add, inspect root import/registration/tool lock, invoke actual output/assets/context. | correctness-grade | Nonlocal consumer UAT | open | | Existing immutable 0.1.0, no new publication. |

@@ -1,0 +1,11 @@
+{
+  "assets": [
+    "templates/greeting.txt"
+  ],
+  "entrypoints": {
+    "./cli": "./cli.js"
+  },
+  "package": "@lykn/plugin-fixture",
+  "packageVersion": "0.1.0",
+  "version": 1
+}

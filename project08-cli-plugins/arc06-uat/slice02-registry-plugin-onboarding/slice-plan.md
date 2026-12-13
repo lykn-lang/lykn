@@ -1,6 +1,6 @@
 # Arc06 S02 — registry plugin onboarding
 
-Status: planned, unassigned; 2026-12-12. [Arc](../arc-plan.md), [ledger](ledger.md).
+Status: active initial assignment; 2026-12-12. [Arc](../arc-plan.md), [ledger](ledger.md).
 Requires independently locally accepted S01 primitives and refreshed exact source
 baseline under [Arc06's bounded sequencing amendment](../artifacts/initial-batch-sequencing.md).
 The local gate is met at6bf3831; canonical child/platform closure remains held.
@@ -8,6 +8,47 @@ Prepare an assignment only after its manifest editor/selection contract has
 that independent local acceptance; no correctness/policy finding carries over.
 Artifacts: actual registry/process/gate and failure/retry receipts in this
 slice's `artifacts/` when produced; shipped guidance stays in source.
+
+## Current assignment and author readiness
+
+Initial [cc-prompt.md](cc-prompt.md) is source-grounded against clean6bf3831,
+treebb1d4bf5e25560ff39ee1fb054c6396c90f36b34, with independent S01 LOCAL PASS
+and exact Arc06 sequencing authority at planning18bcf885. Reuse approved
+Luna/high `/root/cdc_arc06/cc_arc06_s01`; initial S02 corrections0/5, S01 used3/5
+retained separately. Source/index/build stays CDC-owned until complete prompt/
+changed-input source-cited readback. Only S02 execution/closing artifacts are
+delegated; canonical planning stays CDC-owned. All nine criteria remain open.
+
+Author completed actual source reconnaissance and six prompt readiness checks:
+current editor/parser/prepare/cache/graph/typed commit/error seams; interacting
+public selection/offline/policy/transaction choices; retained full applicable
+guidance applied concretely; viable module-level recipe and original-versus-
+desired snapshot ownership; discriminating cold public/error/negative oracles;
+bounded intake/reused facts. Actual metadata/descriptor reads prove only the
+assignment's static public inputs, not new add/preparation/runtime acceptance.
+
+The issued recipe binds --dependency KEY to exact root import selection, retains
+--package for local selection only, and applies --offline only to JSR. Default
+ordinary import key is canonical package identity unless the sole exact existing
+alias is reused; multiple matches require explicit sorted selection. Offline
+sufficiency includes the SELECTED alias's matching committed tool-lock graph and
+fully verified generation/dependency availability; no new inferred offline graph
+from a warm cache or other alias. Dry-run uses non-creating inspection and owned
+temporary fetch state; actual prepare holds guard through manifest-last typed
+activation, with exact metadata-integrity binding and honest retained states.
+
+Public source metadata1894/descriptor181-byte raw artifacts are retained, SHA256
+f6e60b4ca95c770a510db716c27d4ef325313a7cff894a46c6490ca8a20da0ea and
+8e6f2929cc80238bdac7736199c1024da70d0d5e0d6163cfbeedf9659c52ac61.
+The latter matches the manifest; the former matches the maintained example's
+actual published tool-lock integrity. No tool cache was seeded, package executed
+or new publication made. Public fresh installation remains an original criterion.
+
+## Assignment history
+
+| Prompt | Predecessor / status | Scope |
+|---|---|---|
+| `arc06-uat/slice02-registry-plugin-onboarding/cc-prompt.md` | Initial S02; independently locally reviewed6bf3831 under explicit sequence | Exact JSR add/prep/manifest-last activation, public cold/offline/recovery/override proof and maintained guide/example. Reused CC context; no source edits or acceptance from prompt authorship. |
 
 ## User outcome and public contract
 
