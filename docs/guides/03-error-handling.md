@@ -137,7 +137,7 @@ to handle differently from generic errors.
 ```lykn
 ;; Good — custom error with context properties
 (class HttpError (Error)
-  (constructor ((status) (status-text) (url))
+  (constructor (status status-text url)
     (super (template status " " status-text ": " url))
     (= this:status status)
     (= this:status-text status-text)
@@ -145,7 +145,7 @@ to handle differently from generic errors.
   (get name () (return "HttpError")))
 
 (class ValidationError (Error)
-  (constructor ((field) (reason))
+  (constructor (field reason)
     (super (template "Validation failed for \"" field "\": " reason))
     (= this:field field)
     (= this:reason reason))

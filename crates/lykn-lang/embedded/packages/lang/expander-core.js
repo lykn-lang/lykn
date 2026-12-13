@@ -13,6 +13,7 @@ import { classifySurfaceForm, emitSurfaceForm, emitMatchStatementMacro, funcBody
 import { KERNEL_FORMS, KERNEL_ONLY_FORMS, closestKernelForm, kernelOnlyMessage } from './kernel-forms.js';
 import { markKernel, isKernel } from './kernel-mark.js';
 import { markExpandedHostCall, materializeExpandedHostCalls } from './host-invocation-kernel.js';
+import { transportSourceBindings } from './source-binding-transport.js';
 import { inspectCatchPattern, moduleBindsReflect, validateProtectedHost } from './protected-host.js';
 import { isStatementOnlyForm, prepareSourceDiscardBindings } from './surface-helpers.js';
 import {
@@ -1896,13 +1897,17 @@ export function expandExpr(form, env = EMPTY_ENV) {
   validateReservedNames([form], { bindings: env });
   const privateCountAtStart = compilerPrivateAtomCount;
   const expansionEnv = createExpansionEnvironment(env, createSurfaceTypeContext(), generatedNames);
-  const result = expandAt(form, expansionEnv, "Legacy");
+  let result = expandAt(form, expansionEnv, "Legacy");
   if (compilerPrivateAtomCount !== privateCountAtStart) {
     finalizeCompilerPrivateAtoms(Array.isArray(result) ? result : [result]);
   }
   if (result === null || result === undefined) return result;
+  validateReservedNames(Array.isArray(result) ? result : [result], { bindings: env });
+  result = transportSourceBindings(result, {
+    fragment: true,
+    externalBindings: [...env],
+  });
   const forms = Array.isArray(result) ? result : [result];
-  validateReservedNames(forms, { bindings: env });
   lowerHostReferences(forms);
   return Array.isArray(result) || forms.length > 1 ? forms : forms[0];
 }
@@ -2567,7 +2572,7 @@ export function expandWithMacroImports(forms, context = {}, processImports) {
   const afterPass0 = processImports(ownedForms, { filePath, compilationStack });
   reserveOwnedGeneratedNames(generatedNames, afterPass0);
   const afterPass1 = pass1RegisterMacros(afterPass0);
-  const expanded = pass2ExpandAll(afterPass1, generatedNames);
+  let expanded = pass2ExpandAll(afterPass1, generatedNames);
   validateReservedNames(expanded);
   // DD-58 strict (default-on): reject unsanctioned top-level kernel-only decls
   // in the fully-expanded output — covers user-written bare decls and
@@ -2577,6 +2582,10 @@ export function expandWithMacroImports(forms, context = {}, processImports) {
   if (strict) {
     enforceStrictTopLevel(expanded);
   }
+  // The lax whole-unit entry is the established physical kernel/coherence
+  // route (not Source binding projection). Strict Source admission and the
+  // fragment API use the exact resolver transport.
+  if (strict) expanded = transportSourceBindings(expanded);
   materializeExpandedHostCalls(expanded, {
     toJsIdentifier,
     formHead,

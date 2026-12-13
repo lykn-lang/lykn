@@ -4,6 +4,7 @@ import { expandWithMacroImports, macroEnv, resetMacros } from "lang/expander-cor
 import { compileLykn as browserCompileLykn } from "browser/compiler.js";
 import { enclosingDeclarationSites, validateReservedNames } from "lang/binding.js";
 import { formHead as compilerFormHead } from "lang/compiler.js";
+import { compile } from "lang/compiler.js";
 import { formHead, markHostReference } from "lang/compiler-private-atoms.js";
 
 async function executeModule(source, expected, files = {}) {
@@ -221,8 +222,25 @@ Deno.test("B2a class field initializer stays outside method parameters", () => {
       (shadow (array) (return (array 1)))
       (field values (array 1 2)))
   `);
-  assertStringIncludes(generated, "return array(1);");
+  assertStringIncludes(generated, "return \\u0061rray(1);");
   assertStringIncludes(generated, "values = [1, 2];");
+
+  const expanded = expandWithMacroImports(
+    read(`(class Scoped () (shadow (array) (return (array 1))) (field values (array 1 2)))`),
+    {},
+    (forms) => forms,
+  );
+  const plain = JSON.parse(JSON.stringify(expanded));
+  const stripBinding = (node) => {
+    if (!node || typeof node !== "object") return;
+    delete node.binding;
+    if (node.type === "list") node.values.forEach(stripBinding);
+  };
+  plain.forEach(stripBinding);
+  const serialized = compile(plain);
+  assertStringIncludes(serialized, "return \\u0061rray(1);");
+  assertStringIncludes(serialized, "values = [1, 2];");
+  assertEquals(new Function(`${serialized}\nreturn new Scoped().shadow(value => value + 1);`)(), 2);
 });
 
 Deno.test("B2a source Func post sees body declaration independent of keyword order", async () => {
