@@ -6,8 +6,9 @@ Sole [exact-candidate review](cdc-verification.md) found a printed empty consume
 instead of a project, an ineffective env edit, contradictory auto-build/freshness
 prose, historical08 links misattributed as current, and missed original selector/
 troubleshooting boundaries. One [bounded correction](cc-prompt-iteration02.md) is
-prepared; it awaits root's reader/output lease return and accepted short readback
-before book edits. No source work or new teaching scope is authorized.
+prepared with root IAB chronology precision. Root's7dc IAB found no layout
+blocker and returned output/build after stopping its serve session. Accepted
+short correction readback now gates CC book edits; no source work or new scope.
 
 Current book candidate is clean `7dc9066da4d4f19af0d4219d166b84511eb5316b`,
 tree `0271460fdc4f585b23f4eb9e9456ddde20a4f2ea`, one chapter changed191+/48-.

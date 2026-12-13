@@ -66,3 +66,15 @@ Codex/Billo trailers in actual stored body. Return full SHA/tree/clean state,
 actual literal-command and format results with existing receipt paths, retained
 vs executed attribution, all sessions ended and book leases returned. Proposed
 done leaves all nine S04 outcomes open for the sole reviewer/root reader.
+
+2026-12-13 root reader addendum, before dispatch: actual IAB at7dc found no
+layout blocker and confirmed the five content findings. Root returned book
+output/build lease with its serve session ended. Within findings1/2, initial
+generated metadata must not already request the later env capability: keep
+initial capabilities absent, install ordinary alias first, then show author
+adding env request and replacing the exact prefix line. Remove duplicate
+build/test/dist block. Prefer reusing the already initialized public consumer,
+explicitly staying there before creating its sibling provider and returning
+with `cd ../public-consumer` (use the actual printed name consistently). A
+separate scaffolded consumer is also valid if every printed step is explicit.
+Verify exactly those printed fences, without hidden scaffold steps.
