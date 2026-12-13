@@ -24,12 +24,17 @@ release8a9a4e74 in codex/cli-plugin-onboarding-integration at the existing
 codehome checkout; feature362 stays frozen. Root owns final transport/external
 actions; none are granted by the CC assignment.
 
-The [final integration prompt](artifacts/final-integration-cc-prompt.md) is the
-current arc-level transport/Mac-proof assignment to same approved Luna6/high,
+The preserved [initial integration prompt](artifacts/final-integration-cc-prompt.md)
+and current [intake correction01](artifacts/final-integration-cc-prompt-iteration01.md)
+are the arc-level transport/Mac-proof assignment to same approved Luna6/high,
 Sol6.1/high CDC /root/cdc_arc06_finish. Clean branch receipt is confirmed;
 coherent source-cited readback accepted2026-12-13 and root's standing exclusive
 CC source/index/Git/build/book-output lease transferred (was pending at issue).
-Remaining declared detailed diff/caller/test reads precede first mutation;
+Root approved intake correction01 before mutation: complete12 identities/bodies/
+paths plus27-equivalence query, FULL actual overlaps/conflicts/callers/tests;
+unchanged accepted feature evidence is retained rather than rereading14,846
+historical diff lines. No source correction/budget or denominator changed.
+Applicable overlap reads precede first mutation;
 ignored outputs must be rebuilt. CDC owns canonical planning. The
 single execution record/directly needed logs serve actual integration proof;
 existing composition record receives independent final review. No synthetic
