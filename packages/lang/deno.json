@@ -11,7 +11,8 @@
         "./surface.js": "./surface.js"
     },
     "imports": {
-        "astring": "npm:astring@^1.9.0"
+        "astring": "npm:astring@^1.9.0",
+        "@std/path/from-file-url": "jsr:@std/path@1.1.4/from-file-url"
     },
     "lykn": {
         "kind": "runtime"

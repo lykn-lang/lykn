@@ -542,4 +542,14 @@ mod tests {
             "non-NotFound should preserve original error, got: {msg}"
         );
     }
+
+    #[test]
+    fn test_resolve_specifier_decodes_file_url_once() {
+        let expected = PathBuf::from("/tmp/arc06 space/has#hash/100%/literal%20/λ");
+        let specifier = url::Url::from_file_path(&expected)
+            .expect("fixture path should form a file URL")
+            .to_string();
+        let mut deno = DenoSubprocess::spawn().expect("deno should spawn");
+        assert_eq!(deno.resolve_specifier(&specifier).unwrap(), expected);
+    }
 }
