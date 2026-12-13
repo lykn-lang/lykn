@@ -1,0 +1,594 @@
+use serde_json::{Value, json};
+use std::fs;
+use std::path::{Path, PathBuf};
+use std::process::{Command, Output, Stdio};
+use tempfile::TempDir;
+
+struct Fixture {
+    temp: Option<TempDir>,
+    root: PathBuf,
+    work: PathBuf,
+    lykn: PathBuf,
+    cache: PathBuf,
+}
+
+impl Fixture {
+    fn new() -> Self {
+        let temp = tempfile::Builder::new()
+            .prefix("lykn plugin add 雪 ")
+            .tempdir()
+            .expect("create isolated plugin-add fixture");
+        let root = temp.path().canonicalize().expect("canonical fixture root");
+        assert!(
+            !root.starts_with(Path::new(env!("CARGO_MANIFEST_DIR"))),
+            "plugin-add fixture must live outside the checkout"
+        );
+        let work = root.join("empty cwd");
+        fs::create_dir(&work).unwrap();
+        let bin = root.join("bin");
+        fs::create_dir(&bin).unwrap();
+        let lykn = bin.join("lykn");
+        fs::copy(env!("CARGO_BIN_EXE_lykn"), &lykn).unwrap();
+        let cache = root.join("deno cache");
+        fs::create_dir(&cache).unwrap();
+        Self {
+            temp: Some(temp),
+            root,
+            work,
+            lykn,
+            cache,
+        }
+    }
+
+    fn run(&self, cwd: &Path, args: &[&str]) -> Output {
+        Command::new(&self.lykn)
+            .args(args)
+            .current_dir(cwd)
+            .env("DENO_DIR", &self.cache)
+            .env_remove("LYKN_PLUGIN_CONTEXT")
+            .stdin(Stdio::null())
+            .output()
+            .expect("run lykn process")
+    }
+
+    fn provider(&self, name: &str, parent_name: &str) -> PathBuf {
+        let parent = self.root.join(parent_name);
+        fs::create_dir(&parent).unwrap();
+        let path = parent.to_str().unwrap();
+        success(&self.run(&self.work, &["plugin", "create", name, "--path", path]));
+        parent.join(name)
+    }
+
+    fn consumer(&self, name: &str, parent_name: &str) -> PathBuf {
+        let parent = self.root.join(parent_name);
+        fs::create_dir(&parent).unwrap();
+        let path = parent.to_str().unwrap();
+        success(&self.run(&self.work, &["new", name, "--path", path]));
+        parent.join(name)
+    }
+
+    fn build_provider(&self, provider: &Path, include_test_and_dist: bool) {
+        success(&self.run(provider, &["build"]));
+        if include_test_and_dist {
+            let tests = self.run(provider, &["test"]);
+            let receipt = success(&tests);
+            assert!(receipt.contains("ok | 4 passed | 0 failed"), "{receipt}");
+            success(&self.run(provider, &["dist"]));
+        }
+    }
+
+    fn cache_inventory(&self) -> Vec<String> {
+        fn visit(root: &Path, current: &Path, items: &mut Vec<String>) {
+            for entry in fs::read_dir(current).unwrap() {
+                let entry = entry.unwrap();
+                let path = entry.path();
+                items.push(
+                    path.strip_prefix(root)
+                        .unwrap()
+                        .to_string_lossy()
+                        .into_owned(),
+                );
+                if entry.file_type().unwrap().is_dir() {
+                    visit(root, &path, items);
+                }
+            }
+        }
+        let mut items = Vec::new();
+        visit(&self.cache, &self.cache, &mut items);
+        items.sort();
+        items
+    }
+}
+
+impl Drop for Fixture {
+    fn drop(&mut self) {
+        if std::thread::panicking()
+            && let Some(temp) = self.temp.take()
+        {
+            eprintln!("preserved plugin-add evidence at {}", temp.keep().display());
+        }
+    }
+}
+
+fn stdout(output: &Output) -> String {
+    String::from_utf8_lossy(&output.stdout).into_owned()
+}
+
+fn stderr(output: &Output) -> String {
+    String::from_utf8_lossy(&output.stderr).into_owned()
+}
+
+fn success(output: &Output) -> String {
+    assert!(
+        output.status.success(),
+        "status={:?}\nstdout={}\nstderr={}",
+        output.status.code(),
+        stdout(output),
+        stderr(output)
+    );
+    stdout(output)
+}
+
+fn assert_failure(output: &Output, code: i32, diagnostic: &str) {
+    assert_eq!(
+        output.status.code(),
+        Some(code),
+        "stdout={}\nstderr={}",
+        stdout(output),
+        stderr(output)
+    );
+    assert!(stderr(output).contains(diagnostic), "{}", stderr(output));
+}
+
+fn write_manifest(root: &Path, bytes: &[u8]) -> PathBuf {
+    fs::create_dir_all(root).unwrap();
+    let path = root.join("project.json");
+    fs::write(&path, bytes).unwrap();
+    path
+}
+
+#[test]
+fn public_create_build_test_dist_add_and_nested_consumer_invocation() {
+    let fixture = Fixture::new();
+    let provider = fixture.provider("greeter", "provider parent 雪");
+    fixture.build_provider(&provider, true);
+
+    let consumer = fixture.consumer("consumer", "consumer parent 雪");
+    let nested = consumer.join("packages/consumer/nested");
+    fs::create_dir_all(&nested).unwrap();
+    let source = provider.to_str().unwrap();
+    let original = fs::read(consumer.join("project.json")).unwrap();
+    let cache_before = fixture.cache_inventory();
+    let preview = fixture.run(&nested, &["plugin", "add", source, "--dry-run"]);
+    let preview_text = success(&preview);
+    assert!(
+        preview_text.contains("provider package: @your-scope/greeter"),
+        "{preview_text}"
+    );
+    assert!(preview_text.contains("entrypoint: ./cli"), "{preview_text}");
+    assert!(preview_text.contains("buildPolicy"), "{preview_text}");
+    assert!(
+        preview_text.contains("safe-editing numeric support"),
+        "{preview_text}"
+    );
+    assert_eq!(fs::read(consumer.join("project.json")).unwrap(), original);
+    assert_eq!(
+        fixture.cache_inventory(),
+        cache_before,
+        "dry-run changed the Deno cache"
+    );
+
+    let added = success(&fixture.run(&nested, &["plugin", "add", source]));
+    assert!(added.contains("Build the provider"), "{added}");
+    let manifest_bytes = fs::read(consumer.join("project.json")).unwrap();
+    let manifest: Value = serde_json::from_slice(&manifest_bytes).unwrap();
+    let registration = &manifest["lykn"]["plugins"]["commands"][0];
+    assert_eq!(registration["name"], "greeter");
+    assert_eq!(registration["provider"]["kind"], "lykn-project");
+    assert_eq!(registration["provider"]["buildPolicy"], "existing");
+    assert_eq!(registration["provider"]["package"], "@your-scope/greeter");
+    assert_eq!(registration["provider"]["entrypoint"], "./cli");
+    let args = registration["provider"]["runtimeArgs"].as_array().unwrap();
+    assert_eq!(args[0], "--no-prompt");
+    assert_eq!(args[1], "--allow-env=LYKN,LYKN_PLUGIN_CONTEXT");
+    let asset_grant = args[2].as_str().unwrap();
+    assert!(asset_grant.starts_with("--allow-read="), "{asset_grant}");
+    assert!(
+        asset_grant.ends_with("target/lykn/build/greeter/templates/greeting.txt"),
+        "{asset_grant}"
+    );
+
+    let list = success(&fixture.run(&nested, &["plugin", "list"]));
+    assert!(list.contains("greeter"), "{list}");
+    let output = success(&fixture.run(&nested, &["greeter", "test-command", "Ada"]));
+    assert!(output.contains("greeter: Hello, Ada!"), "{output}");
+    let inspect = success(&fixture.run(&nested, &["greeter", "inspect", "two words", "雪"]));
+    let context: Value = serde_json::from_str(inspect.lines().next().unwrap()).unwrap();
+    assert_eq!(
+        context["args"],
+        serde_json::json!(["inspect", "two words", "雪"])
+    );
+    assert_eq!(
+        context["context"]["projectRoot"],
+        consumer.display().to_string()
+    );
+    assert_eq!(
+        context["context"]["invocationCwd"],
+        nested.display().to_string()
+    );
+    assert_eq!(
+        context["context"]["lyknExecutable"],
+        fixture.lykn.display().to_string()
+    );
+
+    let before_repeat = fs::read(consumer.join("project.json")).unwrap();
+    let repeat = success(&fixture.run(&nested, &["plugin", "add", source]));
+    assert!(
+        repeat.contains("already configured identically"),
+        "{repeat}"
+    );
+    assert_eq!(
+        fs::read(consumer.join("project.json")).unwrap(),
+        before_repeat
+    );
+}
+
+#[test]
+fn add_does_not_run_or_build_unbuilt_provider_and_legacy_policy_stays_opt_in() {
+    let fixture = Fixture::new();
+    let provider = fixture.provider("quiet-tool", "unbuilt provider");
+    let cli = provider.join("packages/quiet-tool/cli.lykn");
+    let mut source = String::from("(Deno:exit 17)\n");
+    source.push_str(&fs::read_to_string(&cli).unwrap());
+    fs::write(&cli, source).unwrap();
+    let consumer = fixture.consumer("consumer", "unbuilt consumer");
+    let project = provider.to_str().unwrap();
+    let cache_before = fixture.cache_inventory();
+    let added = success(&fixture.run(&consumer, &["plugin", "add", project]));
+    assert!(added.contains("Build the provider"), "{added}");
+    assert!(!provider.join("target/lykn/build").exists());
+    assert_eq!(
+        fixture.cache_inventory(),
+        cache_before,
+        "plugin add changed Deno cache"
+    );
+    let not_built = fixture.run(&consumer, &["quiet-tool", "test-command", "Ada"]);
+    assert_failure(&not_built, 2, "run `lykn build`");
+    assert_eq!(
+        not_built.status.code(),
+        Some(2),
+        "provider top-level exit marker ran"
+    );
+    assert!(
+        !provider.join("target/lykn/build").exists(),
+        "invocation implicitly built provider"
+    );
+
+    fixture.build_provider(&provider, false);
+    let built = fixture.run(&consumer, &["quiet-tool"]);
+    assert_eq!(
+        built.status.code(),
+        Some(17),
+        "top-level provider exit control did not run after author build"
+    );
+}
+
+#[test]
+fn editor_preserves_supported_state_and_refuses_lossy_values_without_mutation() {
+    let fixture = Fixture::new();
+    let provider = fixture.provider("precise-tool", "editor provider");
+    fixture.build_provider(&provider, false);
+    let source = provider.to_str().unwrap();
+
+    let accepted_root = fixture.root.join("integer consumer");
+    let original = br#"{
+    "workspace": [],
+    "imports": {"decoy": {"plugins": "not the plugin section"}},
+    "unrelated": {
+        "minimum": -9223372036854775808,
+        "maximum": 9223372036854775807,
+        "unsigned": 18446744073709551615,
+        "$serde_json::private::Number": {"n": "1.25"},
+        "$serde_json::private::RawValue": "ordinary",
+        "text": "nested plugins: { decimal 1.25, exponent 1e1000, negative zero -0 }"
+    },
+    "lykn": {"nested": {"plugins": "still unrelated"}}
+}
+"#;
+    let manifest_path = write_manifest(&accepted_root, original);
+    let preview = fixture.run(&accepted_root, &["plugin", "add", source, "--dry-run"]);
+    success(&preview);
+    assert_eq!(fs::read(&manifest_path).unwrap(), original);
+    success(&fixture.run(&accepted_root, &["plugin", "add", source]));
+    let installed = fs::read(&manifest_path).unwrap();
+    let value: Value = serde_json::from_slice(&installed).unwrap();
+    assert_eq!(value["unrelated"]["minimum"].as_i64(), Some(i64::MIN));
+    assert_eq!(value["unrelated"]["maximum"].as_i64(), Some(i64::MAX));
+    assert_eq!(value["unrelated"]["unsigned"].as_u64(), Some(u64::MAX));
+    assert_eq!(
+        value["unrelated"]["$serde_json::private::Number"]["n"],
+        "1.25"
+    );
+    assert_eq!(
+        value["unrelated"]["$serde_json::private::RawValue"],
+        "ordinary"
+    );
+    let ordered = String::from_utf8(installed.clone()).unwrap();
+    assert!(ordered.find("\"workspace\"").unwrap() < ordered.find("\"imports\"").unwrap());
+    assert!(ordered.find("\"imports\"").unwrap() < ordered.find("\"unrelated\"").unwrap());
+
+    for number in [
+        "18446744073709551617",
+        "-9223372036854775809",
+        "0.12345678901234567890123456789",
+        "1.234567890123456789e-100",
+        "1e1000",
+        "-0",
+    ] {
+        let root = fixture.root.join(format!("numeric-{number}"));
+        let bytes = format!("{{\"unrelated\":{{\"number\":{number}}}}}\n");
+        let path = write_manifest(&root, bytes.as_bytes());
+        let before = fs::read(&path).unwrap();
+        let output = fixture.run(&root, &["plugin", "add", source, "--dry-run"]);
+        assert_eq!(
+            output.status.code(),
+            Some(2),
+            "accepted numeric input {number}: {}",
+            stderr(&output)
+        );
+        assert!(
+            stderr(&output).contains("unsupported numeric value")
+                || stderr(&output).contains("number out of range"),
+            "{}",
+            stderr(&output)
+        );
+        assert_eq!(
+            fs::read(&path).unwrap(),
+            before,
+            "changed manifest for {number}"
+        );
+        assert!(!fs::read_dir(&root).unwrap().any(|entry| {
+            entry
+                .unwrap()
+                .file_name()
+                .to_string_lossy()
+                .ends_with(".tmp")
+        }));
+    }
+
+    let duplicate_root = fixture.root.join("duplicate consumer");
+    let duplicate = br#"{"other":{"nested":{"same":1,"same":2}}}"#;
+    let duplicate_path = write_manifest(&duplicate_root, duplicate);
+    assert_failure(
+        &fixture.run(&duplicate_root, &["plugin", "add", source]),
+        2,
+        "duplicate JSON object key",
+    );
+    assert_eq!(fs::read(&duplicate_path).unwrap(), duplicate);
+}
+
+#[test]
+fn explicit_selectors_names_and_grants_reject_conflicts_without_editing() {
+    let fixture = Fixture::new();
+    let provider = fixture.provider("selected-tool", "selector provider");
+    fixture.build_provider(&provider, false);
+    let source = provider.to_str().unwrap();
+    let consumer = fixture.consumer("consumer", "selector consumer");
+    let path = consumer.join("project.json");
+
+    for options in [
+        vec!["--as=build"],
+        vec!["--runtime-arg=--allow-all"],
+        vec!["--runtime-arg=--allow-read=*"],
+        vec!["--runtime-arg=--allow-env=*"],
+        vec!["--package=@missing/plugin"],
+        vec!["--entrypoint=./missing"],
+    ] {
+        let before = fs::read(&path).unwrap();
+        let mut argv = vec!["plugin", "add", source];
+        argv.extend(options.iter().copied());
+        let output = fixture.run(&consumer, &argv);
+        assert!(
+            !output.status.success(),
+            "accepted invalid selector/grant {options:?}"
+        );
+        assert_eq!(
+            fs::read(&path).unwrap(),
+            before,
+            "modified config for {options:?}"
+        );
+    }
+
+    let valid = success(&fixture.run(
+        &consumer,
+        &[
+            "plugin",
+            "add",
+            source,
+            "--as=selected-tool",
+            "--runtime-arg=--allow-env=TOOL_MODE",
+            "--runtime-arg=--allow-read=../explicit file.txt",
+        ],
+    ));
+    assert!(valid.contains("--allow-env=TOOL_MODE"), "{valid}");
+    let value: Value = serde_json::from_slice(&fs::read(&path).unwrap()).unwrap();
+    let args = value["lykn"]["plugins"]["commands"][0]["provider"]["runtimeArgs"]
+        .as_array()
+        .unwrap();
+    assert!(args.iter().any(|arg| arg == "--allow-env=TOOL_MODE"));
+    assert!(
+        args.iter()
+            .any(|arg| arg == "--allow-read=../explicit file.txt")
+    );
+}
+
+#[test]
+fn package_and_entrypoint_ambiguity_requires_exact_selectors() {
+    let fixture = Fixture::new();
+    let provider = fixture.provider("first-tool", "multi provider");
+    let package_dir = provider.join("packages/first-tool");
+    let package_path = package_dir.join("deno.json");
+    let package_text = fs::read_to_string(&package_path).unwrap();
+    let exports = package_text.replace(
+        "\"./cli\": \"./cli.lykn\"",
+        "\"./cli\": \"./cli.lykn\",\n    \"./extra\": \"./extra.lykn\"",
+    );
+    let entrypoints = exports.replace(
+        "\"entrypoints\": [\"./cli\"]",
+        "\"entrypoints\": [\"./cli\", \"./extra\"]",
+    );
+    fs::write(&package_path, entrypoints).unwrap();
+    fs::copy(package_dir.join("cli.lykn"), package_dir.join("extra.lykn")).unwrap();
+
+    let second_dir = provider.join("packages/second-tool");
+    fs::create_dir_all(second_dir.join("templates")).unwrap();
+    fs::copy(package_dir.join("mod.lykn"), second_dir.join("mod.lykn")).unwrap();
+    fs::copy(package_dir.join("cli.lykn"), second_dir.join("cli.lykn")).unwrap();
+    fs::copy(
+        package_dir.join("templates/greeting.txt"),
+        second_dir.join("templates/greeting.txt"),
+    )
+    .unwrap();
+    fs::write(
+        second_dir.join("deno.json"),
+        r#"{"name":"@your-scope/second-tool","version":"0.1.0","exports":{".":"./mod.lykn","./cli":"./cli.lykn"},"lykn":{"kind":"tooling","plugin":{"version":1,"entrypoints":["./cli"],"assets":["templates/greeting.txt"]}}}"#,
+    )
+    .unwrap();
+    let root_manifest = provider.join("project.json");
+    let mut workspace: Value = serde_json::from_slice(&fs::read(&root_manifest).unwrap()).unwrap();
+    workspace["workspace"]
+        .as_array_mut()
+        .unwrap()
+        .push(json!("./packages/second-tool"));
+    fs::write(
+        &root_manifest,
+        serde_json::to_vec_pretty(&workspace).unwrap(),
+    )
+    .unwrap();
+
+    let consumer = fixture.consumer("consumer", "multi consumer");
+    let source = provider.to_str().unwrap();
+    let original = fs::read(consumer.join("project.json")).unwrap();
+    assert_failure(
+        &fixture.run(&consumer, &["plugin", "add", source]),
+        2,
+        "multiple eligible packages",
+    );
+    assert_eq!(fs::read(consumer.join("project.json")).unwrap(), original);
+    assert_failure(
+        &fixture.run(
+            &consumer,
+            &["plugin", "add", source, "--package=@your-scope/first-tool"],
+        ),
+        2,
+        "multiple plugin entrypoints",
+    );
+    assert_eq!(fs::read(consumer.join("project.json")).unwrap(), original);
+
+    success(&fixture.run(
+        &consumer,
+        &[
+            "plugin",
+            "add",
+            source,
+            "--package=@your-scope/first-tool",
+            "--entrypoint=./extra",
+            "--as=extra-tool",
+        ],
+    ));
+    let installed: Value =
+        serde_json::from_slice(&fs::read(consumer.join("project.json")).unwrap()).unwrap();
+    assert_eq!(
+        installed["lykn"]["plugins"]["commands"][0]["name"],
+        "extra-tool"
+    );
+    assert_eq!(
+        installed["lykn"]["plugins"]["commands"][0]["provider"]["entrypoint"],
+        "./extra"
+    );
+
+    let selected_consumer = fixture.consumer("selected", "selected consumer");
+    success(&fixture.run(
+        &selected_consumer,
+        &["plugin", "add", source, "--package=@your-scope/second-tool"],
+    ));
+    let selected: Value =
+        serde_json::from_slice(&fs::read(selected_consumer.join("project.json")).unwrap()).unwrap();
+    assert_eq!(
+        selected["lykn"]["plugins"]["commands"][0]["provider"]["package"],
+        "@your-scope/second-tool"
+    );
+}
+
+#[test]
+#[cfg(unix)]
+fn existing_build_rejects_missing_escaped_and_changed_assets_before_spawn() {
+    use std::os::unix::fs::symlink;
+
+    let fixture = Fixture::new();
+    let provider = fixture.provider("asset-tool", "asset provider");
+    fixture.build_provider(&provider, false);
+    let consumer = fixture.consumer("consumer", "asset consumer");
+    let source = provider.to_str().unwrap();
+    success(&fixture.run(&consumer, &["plugin", "add", source]));
+    let built_asset = provider.join("target/lykn/build/asset-tool/templates/greeting.txt");
+    let source_asset = provider.join("packages/asset-tool/templates/greeting.txt");
+    let output = provider.join("target/lykn/build/asset-tool/cli.js");
+
+    let original_asset = fs::read(&built_asset).unwrap();
+    fs::remove_file(&built_asset).unwrap();
+    assert_failure(
+        &fixture.run(&consumer, &["asset-tool"]),
+        2,
+        "built plugin asset is missing",
+    );
+    assert!(!built_asset.exists());
+    fixture.build_provider(&provider, false);
+
+    fs::write(&source_asset, b"Changed after build\n").unwrap();
+    assert_failure(
+        &fixture.run(&consumer, &["asset-tool"]),
+        2,
+        "differs from the admitted source asset",
+    );
+    fs::write(&source_asset, &original_asset).unwrap();
+    fixture.build_provider(&provider, false);
+
+    let outside = fixture.root.join("outside asset.txt");
+    fs::write(&outside, b"outside\n").unwrap();
+    fs::remove_file(&built_asset).unwrap();
+    symlink(&outside, &built_asset).unwrap();
+    assert_failure(
+        &fixture.run(&consumer, &["asset-tool"]),
+        2,
+        "resolves outside provider build output",
+    );
+    assert!(output.is_file(), "build output was changed by invocation");
+}
+
+#[test]
+fn comma_asset_paths_refuse_narrow_grant_without_manifest_or_cache_changes() {
+    let fixture = Fixture::new();
+    let created_provider = fixture.provider("comma-tool", "provider parent");
+    let comma_parent = fixture.root.join("provider,comma");
+    fs::rename(created_provider.parent().unwrap(), &comma_parent).unwrap();
+    let provider = comma_parent.join("comma-tool");
+    let consumer = fixture.consumer("consumer", "comma consumer");
+    let original = fs::read(consumer.join("project.json")).unwrap();
+    let cache_before = fixture.cache_inventory();
+    let output = fixture.run(&consumer, &["plugin", "add", provider.to_str().unwrap()]);
+    assert_failure(
+        &output,
+        2,
+        "contains a comma and cannot be represented as a narrow Deno read grant",
+    );
+    assert_eq!(fs::read(consumer.join("project.json")).unwrap(), original);
+    assert_eq!(fixture.cache_inventory(), cache_before);
+    assert!(!fs::read_dir(&consumer).unwrap().any(|entry| {
+        entry
+            .unwrap()
+            .file_name()
+            .to_string_lossy()
+            .ends_with(".tmp")
+    }));
+}
