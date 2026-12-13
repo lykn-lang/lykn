@@ -103,8 +103,10 @@ language exception. Source freshness/cache redesign is not authorized.
 
 Correction02 also completes original S01-06/07 actual runtime denial and broken
 consumer-build controls candidly missing from CC's report; these are retained
-criteria, not new scope. All nine rows remain open, executed corrections0/5 until
-the correction is actually begun (then1/5, initial refinement was pre-edit).
+criteria, not new scope. All nine rows remain open. Correction02 has now begun
+actual assigned intake/native dry-run probes: active executed refinement pass1/5,
+while no core edit is yet reported. Initial refinement01 was pre-edit replacement0;
+numbered files preserve history without resetting the executed budget.
 No S02 sequencing amendment or Linux/close acceptance is made here.
 
 CDC complete reads before issue (initial truncation recovered with bounded
