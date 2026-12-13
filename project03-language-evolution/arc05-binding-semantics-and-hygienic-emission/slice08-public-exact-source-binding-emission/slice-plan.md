@@ -121,6 +121,16 @@ Assignments 01–04 corrected independently held implementations. Delivery
 following the accepted private resolver. Its filename records sequence.
 The final PI rows and the separate composition gate remain open.
 
+Luna returned the final refinement at `1081f5a77e42afbc927d35eca63c9f920cf09798`,
+tree `94f4b4478a528fef48c8207d09f7910f449c17bd`. CC reports a green
+full check, cold M6 and 62,649 gzip bytes. Sol 6.1 High owns the final
+exact-pin review, and root runs the rebuilt browser artifacts in the
+in-app browser.
+
+[Independent implementation review](cdc-verification.md) passes PI-01–06
+at `1081f5a7`. Both in-app browser artifacts complete all 28 controls.
+PI-07 owns review of the closing records and the BS-08 disposition.
+
 ## Assignment boundaries
 
 1. Prove private origin observations from the actual writer. Distribution
@@ -155,4 +165,4 @@ acceptance. BS-09 owns native/public composition and downstream routing.
 | [Correction 03](cc-prompt-iteration03.md) | 2026-12-13 | Correction 02 | Independently held at `f99740b6`. Original matrix and repository gates passed. |
 | [Correction 04](cc-prompt-iteration04.md) | 2026-12-13 | Correction 03 | Private resolver independently accepted at `ef7e8bea`. |
 | [Delivery 05](cc-prompt-iteration05.md) | 2026-12-13 | Correction 04 | First activation delivery, independently held at `2c09b144`. |
-| [Assignment 06](cc-prompt-iteration06.md) | 2026-12-13 | Delivery 05 | Active. Fifth corrective refinement for five confirmed regressions. |
+| [Assignment 06](cc-prompt-iteration06.md) | 2026-12-13 | Delivery 05 | Independent implementation and runtime pass at `1081f5a7`; closing review follows. |

@@ -1,0 +1,28 @@
+{"pin":"final","case":"lexical.lykn","mode":"source","observed":[41,7],"types":["number","number"],"passes":true}
+{"pin":"final","case":"lexical.lykn","mode":"plain","observed":[41,7],"types":["number","number"],"passes":true}
+{"pin":"final","case":"writer-head-call.lykn","mode":"source","observed":42,"types":null,"passes":true}
+{"pin":"final","case":"writer-head-call.lykn","mode":"plain","observed":42,"types":null,"passes":true}
+{"pin":"final","case":"live-export.lykn","mode":"source","observed":[41,7],"before":41,"after":42,"types":["number","number"],"passes":true}
+{"pin":"final","case":"live-export.lykn","mode":"plain","observed":[41,7],"before":41,"after":42,"types":["number","number"],"passes":true}
+{"pin":"final","case":"generated-undefined.lykn","mode":"source","observed":[null,7],"types":["undefined","number"],"passes":true}
+{"pin":"final","case":"generated-undefined.lykn","mode":"plain","observed":[null,7],"types":["undefined","number"],"passes":true}
+{"pin":"final","case":"protected-foreign.lykn","mode":"source","error":"host-contract v2: write to protected slot Reflect.apply","passes":true}
+{"pin":"final","case":"protected-foreign.lykn","mode":"plain","error":"host-contract v2: write to protected slot Reflect.apply","passes":true}
+{"pin":"final","case":"protected-local.lykn","mode":"source","compiled":true,"executed":false,"passes":true}
+{"pin":"final","case":"protected-local.lykn","mode":"plain","compiled":true,"executed":false,"passes":true}
+{"pin":"final","case":"protected-foreign-host.lykn","mode":"source","error":"host-contract v2: write to protected slot Reflect.apply","passes":true}
+{"pin":"final","case":"protected-foreign-host.lykn","mode":"plain","error":"host-contract v2: write to protected slot Reflect.apply","passes":true}
+{"pin":"final","case":"protected-class-default.lykn","mode":"source","compiled":true,"executed":false,"passes":true}
+{"pin":"final","case":"protected-class-default.lykn","mode":"plain","compiled":true,"executed":false,"passes":true}
+{"pin":"final","case":"protected-switch-local.lykn","mode":"source","compiled":true,"executed":false,"passes":true}
+{"pin":"final","case":"protected-switch-local.lykn","mode":"plain","compiled":true,"executed":false,"passes":true}
+{"pin":"final","case":"dotted-chain.lykn","mode":"source","observed":[41,7],"types":["number","number"],"passes":true}
+{"pin":"final","case":"dotted-chain.lykn","mode":"plain","observed":[41,7],"types":["number","number"],"passes":true}
+{"pin":"final","case":"colon-chain.lykn","mode":"source","observed":[41,7],"types":["number","number"],"passes":true}
+{"pin":"final","case":"colon-chain.lykn","mode":"plain","observed":[41,7],"types":["number","number"],"passes":true}
+{"pin":"final","case":"catch-shorthand.lykn","mode":"source","observed":[41,7],"types":["number","number"],"passes":true}
+{"pin":"final","case":"catch-shorthand.lykn","mode":"plain","observed":[41,7],"types":["number","number"],"passes":true}
+{"case":"bare-cons-expansion","type":"cons","passes":true}
+{"case":"bare-cons-fragment","type":"cons","passes":true}
+{"case":"shared-identity","attempt":1,"observed":[41,[7,9]],"sameSharedSpelling":true,"passes":true}
+{"case":"shared-identity","attempt":2,"observed":[41,[7,9]],"sameSharedSpelling":true,"passes":true}
