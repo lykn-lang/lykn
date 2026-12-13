@@ -4,8 +4,8 @@ Sol 6.1 High independently passed the implementation at
 `1081f5a77e42afbc927d35eca63c9f920cf09798`,
 tree `94f4b4478a528fef48c8207d09f7910f449c17bd`. The source is
 `codex/qualified-adt-core`. The independent implementation and runtime
-evidence closes PI-01–06. Review of the closing records covers PI-07 and
-the BS-08 bubble-up separately.
+evidence closes PI-01–06. Sol separately passed PI-07 at planning
+`112970d8`. The slice and BS-08 are closed at the same source pin.
 
 | Criterion | Independent result |
 | --- | --- |
@@ -15,7 +15,7 @@ the BS-08 bubble-up separately.
 | PI-04 | Both Source entrances distinguish exact local names from free protected roots. Opaque JavaScript controls and lax/raw physical behavior pass. Protected-write fixtures were compiled without executing writes. |
 | PI-05 | Genuine private requests retain identity, argument order and receiver. Generated empty values, ordinary dispatch and tag-stripped JSON execute with expected results. Both whole-unit and fragment Cons expansion admissions pass. |
 | PI-06 | Canonical and standalone compiler pass 29 runtime and 14 compilation assertions. In-app browser ESM and the actual CLI-built classic artifact each pass 28 observations with identical rows. Full check, cold M6, namespace inventory, citations and the size gate pass. |
-| PI-07 | Compare the closure records, retained attempts, exact source and arc/downstream routing as the final metadata review. |
+| PI-07 | Sol verified the closing report, retrospective, all seven rows, assignment history, preserved holds and packet hash at planning `112970d8`. Review verified source ancestry `83050baf` through `1081f5a7` and the BS-09, LI-04/05 and Project07 routing. |
 
 [Final exact review and replay](artifacts/cdc/correction06/review.md) ·
 [In-app browser output](artifacts/cdc/correction06/browser-iab-final.ndjson)

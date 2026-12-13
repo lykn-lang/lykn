@@ -2,7 +2,7 @@
 project: project03-language-evolution
 arc: arc05-binding-semantics-and-hygienic-emission
 status: active
-version: "0.34"
+version: "0.35"
 planned-release: unassigned
 depends-on: []
 related: [arc04-qualified-adts, arc06-adt-modules-and-library-integration]
@@ -11,6 +11,12 @@ related: [arc04-qualified-adts, arc06-adt-modules-and-library-integration]
 # Binding semantics and hygienic emission
 
 ## Authority and outcome
+
+2026-12-13. [S08 closes](slice08-public-exact-source-binding-emission/cdc-verification.md)
+at `1081f5a7` after independent Source, serialized kernel, package and
+browser verification and separate PI-07 closing review. BS-08 is done.
+BS-09 owns final native/public composition, with the exact range carried
+to Arc06 API and documentation review.
 
 2026-12-13. S08's [private resolver checkpoint](slice08-public-exact-source-binding-emission/artifacts/cdc/correction04/review.md)
 passes independently at `ef7e8bea`. S08 now owns the remaining transport and
@@ -445,7 +451,7 @@ early source-owner queries from the later runtime binding/name plan.
 
 ## Verification, handoff and limits
 
-The [ledger](ledger.md) carries BS-01–07 and BS-10–11 done, with BS-08–09 open.
+The [ledger](ledger.md) carries BS-01–08 and BS-10–11 done, with BS-09 open.
 Independent acceptance must
 cover actual changed consumers, meaningful negative controls, repository checks
 and embedded parity. Preserve final-source citations, existing size policy,
@@ -469,6 +475,9 @@ substitute helper-language exception. Reader RDEO/RDCL, Arc01 I4 and diagnostic
 work, whole-work audits and the separate book/human gates keep their owners.
 
 ## Version history
+
+- 2026-12-13 v0.35. Close S08 and BS-08 at `1081f5a7` and record the
+  separate composition and API/documentation owners.
 
 - 2026-12-13 v0.34. Record S08's accepted private resolver and preserve the
   public activation and composition boundaries.

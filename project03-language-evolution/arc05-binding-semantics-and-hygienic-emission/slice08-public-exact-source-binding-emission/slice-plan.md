@@ -2,13 +2,18 @@
 project: project03-language-evolution
 arc: arc05-binding-semantics-and-hygienic-emission
 slice: slice08-public-exact-source-binding-emission
-status: active
-version: "0.10"
+status: closed
+version: "1.0"
 depends-on: [slice06-public-generated-name-hygiene, slice07-native-exact-source-binding-emission, slice11-public-catch-grammar]
 blocks: []
 ---
 
 # Public exact Source binding emission
+
+Closed at `1081f5a7`. Sol 6.1 High independently passed PI-01–06 at
+the exact source pin and PI-07 on planning `112970d8`. All seven PI rows
+and parent BS-08 are done. BS-09 owns final native/public composition.
+[Final verification](cdc-verification.md).
 
 Deliver the settled rule that distinct Lykn spellings identify distinct
 bindings through the public compiler. The implementation takes the accepted
@@ -165,4 +170,4 @@ acceptance. BS-09 owns native/public composition and downstream routing.
 | [Correction 03](cc-prompt-iteration03.md) | 2026-12-13 | Correction 02 | Independently held at `f99740b6`. Original matrix and repository gates passed. |
 | [Correction 04](cc-prompt-iteration04.md) | 2026-12-13 | Correction 03 | Private resolver independently accepted at `ef7e8bea`. |
 | [Delivery 05](cc-prompt-iteration05.md) | 2026-12-13 | Correction 04 | First activation delivery, independently held at `2c09b144`. |
-| [Assignment 06](cc-prompt-iteration06.md) | 2026-12-13 | Delivery 05 | Independent implementation and runtime pass at `1081f5a7`; closing review follows. |
+| [Assignment 06](cc-prompt-iteration06.md) | 2026-12-13 | Delivery 05 | Accepted at `1081f5a7`. Closing review passed on planning `112970d8`. |

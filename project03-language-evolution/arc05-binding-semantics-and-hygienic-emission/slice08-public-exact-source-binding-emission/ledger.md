@@ -1,6 +1,7 @@
 # Public exact Source binding emission ledger
 
-Sol 6.1 High independently passed PI-01–06 at `1081f5a7`.
+Sol 6.1 High independently passed PI-01–06 at `1081f5a7` and PI-07 on
+planning `112970d8`. S08 is closed.
 [Exact review](cdc-verification.md) · [CC closing report](closing-report.md)
 
 2026-12-13. Separate Sol accepts the
@@ -25,4 +26,4 @@ acceptance rows below.
 | PI-04 | Raw opaque and direct eval cases diagnose an affected binding. Explicit structured references work. Source exact checks and raw physical host checks agree with their own binding contracts. | done |
 | PI-05 | Private host/completion authority, generated semantic values and ordinary dispatch survive transport. Plain kernel JSON after removing serializable binding tags executes. Fragments keep their own plans. | done |
 | PI-06 | Canonical Deno, real browser, fragment, cold materialized and raw paths reproduce the scoped behavior and same-process failure recovery. Focused/full gates, mirrors, cited paths and existing gzip gate independently pass at the same pin. | done |
-| PI-07 | Final independent acceptance and root retrospective preserve attempts and observations, parent ledger state, API and documentation routing, and BS-09 composition. | open |
+| PI-07 | Final independent acceptance and root retrospective preserve attempts and observations, parent ledger state, API and documentation routing, and BS-09 composition. | done |
