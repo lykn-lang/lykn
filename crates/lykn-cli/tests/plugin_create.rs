@@ -587,16 +587,23 @@ fn public_js_compiler_emission_is_invoked_by_the_same_rust_plugin_host() {
         (&js_provider, "public JS API"),
     ] {
         let consumer = fixture.root.join(format!("{frontend}-consumer"));
+        let nested = consumer.join("packages/consumer/nested");
+        fs::create_dir_all(&nested).unwrap();
         fs::create_dir_all(&consumer).unwrap();
         fs::write(
             consumer.join("project.json"),
             br#"{"imports":{},"lykn":{"plugins":{"version":1,"commands":[]}}}"#,
         )
         .unwrap();
-        let provider_path = format!("../{}", provider.file_name().unwrap().to_string_lossy());
+        let runtime_paths = [
+            provider.join("target/lykn/build/weather-tool/cli.js"),
+            provider.join("target/lykn/build/weather-tool/mod.js"),
+        ];
+        let runtime_before = runtime_paths.each_ref().map(|path| fs::read(path).unwrap());
+        let provider_path = provider.to_str().unwrap();
         let added = fixture.run(
-            &consumer,
-            &["plugin", "add", &provider_path, "--as", "weather-tool"],
+            &nested,
+            &["plugin", "add", provider_path, "--as", "weather-tool"],
         );
         assert_success(&added);
         let manifest: serde_json::Value =
@@ -605,19 +612,73 @@ fn public_js_compiler_emission_is_invoked_by_the_same_rust_plugin_host() {
             manifest["lykn"]["plugins"]["commands"][0]["provider"]["buildPolicy"],
             "existing"
         );
+        let runtime_after_add = runtime_paths.each_ref().map(|path| fs::read(path).unwrap());
+        assert_eq!(
+            runtime_after_add, runtime_before,
+            "add rewrote {frontend} JS"
+        );
 
-        let runtime_before = [
-            fs::read(provider.join("target/lykn/build/weather-tool/cli.js")).unwrap(),
-            fs::read(provider.join("target/lykn/build/weather-tool/mod.js")).unwrap(),
-        ];
-        let invoked = fixture.run(&consumer, &["weather-tool", "test-command", "Ada"]);
+        let invoked = fixture.run(&nested, &["weather-tool", "test-command", "Ada"]);
         let stdout = assert_success(&invoked);
         assert!(stdout.contains("weather-tool: Hello, Ada!"), "{stdout}");
-        let runtime_after = [
-            fs::read(provider.join("target/lykn/build/weather-tool/cli.js")).unwrap(),
-            fs::read(provider.join("target/lykn/build/weather-tool/mod.js")).unwrap(),
-        ];
-        assert_eq!(runtime_after, runtime_before, "host rewrote {frontend} JS");
+        let runtime_after_greeting = runtime_paths.each_ref().map(|path| fs::read(path).unwrap());
+        assert_eq!(
+            runtime_after_greeting, runtime_before,
+            "host rewrote {frontend} JS"
+        );
+
+        let inspect = fixture.run(
+            &nested,
+            &[
+                "weather-tool",
+                "inspect",
+                "",
+                "two words",
+                "λ",
+                "--frozen=false",
+            ],
+        );
+        let inspect_stdout = assert_success(&inspect);
+        let inspection: serde_json::Value = serde_json::from_str(inspect_stdout.trim()).unwrap();
+        assert_eq!(inspection["packageName"], "@your-scope/weather-tool");
+        assert_eq!(
+            inspection["args"],
+            serde_json::json!(["inspect", "", "two words", "λ", "--frozen=false"])
+        );
+        assert_eq!(
+            inspection["context"],
+            serde_json::json!({
+                "version": 1,
+                "command": "weather-tool",
+                "projectRoot": consumer.canonicalize().unwrap().display().to_string(),
+                "invocationCwd": nested.canonicalize().unwrap().display().to_string(),
+                "lyknExecutable": fs::canonicalize(&fixture.lykn).unwrap().display().to_string()
+            })
+        );
+        let runtime_after_inspect = runtime_paths.each_ref().map(|path| fs::read(path).unwrap());
+        assert_eq!(
+            runtime_after_inspect, runtime_before,
+            "host rewrote {frontend} JS"
+        );
+
+        let unknown = fixture.run(&nested, &["weather-tool", "unknown-action"]);
+        assert_eq!(
+            unknown.status.code(),
+            Some(2),
+            "stdout={} stderr={}",
+            String::from_utf8_lossy(&unknown.stdout),
+            String::from_utf8_lossy(&unknown.stderr)
+        );
+        assert!(
+            String::from_utf8_lossy(&unknown.stderr).contains("unknown command unknown-action"),
+            "{}",
+            String::from_utf8_lossy(&unknown.stderr)
+        );
+        let runtime_after_unknown = runtime_paths.each_ref().map(|path| fs::read(path).unwrap());
+        assert_eq!(
+            runtime_after_unknown, runtime_before,
+            "host rewrote {frontend} JS"
+        );
     }
 }
 

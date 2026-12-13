@@ -198,8 +198,8 @@ mod tests {
                 "jsr:arc06-global": mapped_macro_url.clone(),
             },
             "scopes": {
-                consumer_scope: {
-                    "jsr:arc06-special": mapped_macro_url,
+                consumer_scope.clone(): {
+                    "jsr:arc06-special": mapped_macro_url.clone(),
                 },
             }
         });
@@ -260,6 +260,199 @@ mod tests {
             "{global_map_javascript}"
         );
 
+        let external_config_path = cwd.join("deno.json");
+        let external_map_path = cwd.join("external-import-map.json");
+        let external_lock_path = cwd.join("deno.lock");
+        let external_alias = "jsr:arc06-external-scope";
+        let missing_alias = "jsr:arc06-missing-target";
+        let missing_macro_dir = cwd.join("missing-macro-target");
+        std::fs::create_dir_all(&missing_macro_dir)
+            .expect("create mapped macro directory with a missing source");
+        std::fs::write(missing_macro_dir.join("deno.json"), b"{}\n")
+            .expect("write mapped macro package metadata");
+        let missing_macro_url = url::Url::from_file_path(missing_macro_dir.join("mod.lykn"))
+            .expect("missing macro path should form a file URL")
+            .to_string();
+        let external_macro_url = url::Url::from_file_path(&mapped_macro_path)
+            .expect("external-map macro path should form a file URL")
+            .to_string();
+        std::fs::write(
+            &external_map_path,
+            serde_json::to_vec(&serde_json::json!({
+                "imports": {
+                    "astring": "npm:arc06-poisoned-consumer-alias@99.0.0",
+                },
+                "scopes": {
+                    consumer_scope.clone(): {
+                        external_alias: external_macro_url,
+                    },
+                },
+            }))
+            .expect("serialize external import map"),
+        )
+        .expect("write external import map with only a scoped macro alias");
+        std::fs::write(
+            &external_config_path,
+            br#"{"importMap":"./external-import-map.json"}"#,
+        )
+        .expect("select external import map in consumer config");
+        std::fs::write(
+            &external_lock_path,
+            br#"{
+  "version": "5",
+  "workspace": {
+    "dependencies": [
+      "npm:arc06-poisoned-consumer-alias@99.0.0"
+    ]
+  }
+}
+"#,
+        )
+        .expect("write a valid user lock for the selected external map");
+        let external_config_before = std::fs::read(&external_config_path).unwrap();
+        let external_map_before = std::fs::read(&external_map_path).unwrap();
+        let external_lock_before = std::fs::read(&external_lock_path).unwrap();
+        let external_compiler =
+            TestCompiler::new(&external_config_path).expect("prepare external-map compiler");
+        std::fs::write(
+            &source_path,
+            format!(
+                "(import-macros \"{external_alias}\" (forty-two))\n(console:log (forty-two))\n"
+            ),
+        )
+        .expect("write source using the external scoped alias");
+        let external_output = cwd.join("external scoped output.js");
+        external_compiler
+            .compile_file(&source_path, &external_output, true, cwd)
+            .expect("resolve scoped alias through the selected external import map");
+        let external_javascript = std::fs::read_to_string(&external_output).unwrap();
+        assert!(
+            external_javascript.contains("console.log(42)"),
+            "{external_javascript}"
+        );
+        assert_eq!(
+            std::fs::read(&external_config_path).unwrap(),
+            external_config_before
+        );
+        assert_eq!(
+            std::fs::read(&external_map_path).unwrap(),
+            external_map_before
+        );
+        assert_eq!(
+            std::fs::read(&external_lock_path).unwrap(),
+            external_lock_before
+        );
+
+        // Truly bare names are routed through the product's project.json tiers
+        // before this callback; exercise the generated resolver child itself
+        // without claiming that the public macro path invokes it for bare names.
+        let unmapped_alias = "arc06-unmapped-bare-alias";
+        let resolver_request = serde_json::json!({"specifier": unmapped_alias}).to_string();
+        let resolver_failure = Command::new("deno")
+            .current_dir(cwd)
+            .args(["eval", "--config"])
+            .arg(&external_config_path)
+            .args(["--ext=js", &external_compiler.resolver])
+            .env("LYKN_TEST_RESOLVER_REQUEST", resolver_request)
+            .stdin(Stdio::null())
+            .stdout(Stdio::piped())
+            .stderr(Stdio::piped())
+            .output()
+            .expect("run the existing Lykn-compiled resolver child directly");
+        assert_eq!(
+            resolver_failure.status.code(),
+            Some(1),
+            "stdout={} stderr={}",
+            String::from_utf8_lossy(&resolver_failure.stdout),
+            String::from_utf8_lossy(&resolver_failure.stderr)
+        );
+        assert!(resolver_failure.stdout.is_empty());
+        let resolver_error: serde_json::Value =
+            serde_json::from_slice(&resolver_failure.stderr).expect("resolver emits JSON error");
+        assert!(
+            resolver_error["error"]
+                .as_str()
+                .unwrap()
+                .contains(unmapped_alias),
+            "{resolver_error}"
+        );
+        assert!(!String::from_utf8_lossy(&resolver_failure.stderr).contains("Uncaught"));
+        assert!(!String::from_utf8_lossy(&resolver_failure.stderr).contains("\n    at "));
+        assert_eq!(
+            std::fs::read(&external_config_path).unwrap(),
+            external_config_before
+        );
+        assert_eq!(
+            std::fs::read(&external_map_path).unwrap(),
+            external_map_before
+        );
+        assert_eq!(
+            std::fs::read(&external_lock_path).unwrap(),
+            external_lock_before
+        );
+
+        let missing_map = serde_json::json!({
+            "imports": {
+                "astring": "npm:arc06-poisoned-consumer-alias@99.0.0",
+            },
+            "scopes": {
+                consumer_scope.clone(): {
+                    missing_alias: missing_macro_url,
+                },
+            },
+        });
+        std::fs::write(
+            &external_map_path,
+            serde_json::to_vec(&missing_map).unwrap(),
+        )
+        .expect("map alias to a missing macro source");
+        std::fs::write(
+            &source_path,
+            format!("(import-macros \"{missing_alias}\" (forty-two))\n(console:log (forty-two))\n"),
+        )
+        .expect("write source using the mapped missing target");
+        let missing_output = cwd.join("missing macro output.js");
+        let missing_error = external_compiler
+            .compile_file(&source_path, &missing_output, true, cwd)
+            .expect_err("mapped missing macro source must fail in the driver");
+        let missing_diagnostic = missing_error.to_string();
+        assert!(
+            missing_diagnostic.contains("no macro entry found"),
+            "{missing_diagnostic}"
+        );
+        assert!(
+            missing_diagnostic.contains(missing_macro_dir.to_str().unwrap()),
+            "{missing_diagnostic}"
+        );
+        assert!(
+            missing_diagnostic.contains(source_path.to_str().unwrap()),
+            "{missing_diagnostic}"
+        );
+        assert!(
+            !missing_diagnostic.contains("Uncaught (in promise)"),
+            "{missing_diagnostic}"
+        );
+        assert!(
+            !missing_diagnostic.contains("file:///"),
+            "{missing_diagnostic}"
+        );
+        assert!(
+            !missing_output.exists(),
+            "failed output must not be activated"
+        );
+        assert_eq!(
+            std::fs::read(&external_config_path).unwrap(),
+            external_config_before
+        );
+        assert_eq!(
+            std::fs::read(&external_map_path).unwrap(),
+            serde_json::to_vec(&missing_map).unwrap()
+        );
+        assert_eq!(
+            std::fs::read(&external_lock_path).unwrap(),
+            external_lock_before
+        );
+
         std::fs::write(
             &config_path,
             br#"{"imports":{"jsr:arc06-special":"%%%invalid-target"}}"#,
@@ -280,6 +473,15 @@ mod tests {
             diagnostic.contains(config_path.to_str().unwrap()),
             "{diagnostic}"
         );
+        assert!(
+            diagnostic.contains(source_path.to_str().unwrap()),
+            "{diagnostic}"
+        );
+        assert!(
+            !diagnostic.contains("Uncaught (in promise)"),
+            "{diagnostic}"
+        );
+        assert!(!diagnostic.contains("file:///"), "{diagnostic}");
         assert!(
             !failed_output.exists(),
             "failed output must not be activated"
