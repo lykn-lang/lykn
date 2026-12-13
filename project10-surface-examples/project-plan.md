@@ -1,0 +1,77 @@
+---
+project: project10-surface-examples
+status: planned
+version: "1.0"
+planned-release: null
+depends-on: []
+blocks: []
+related: [project08-maintenance, project07-core-library-research]
+---
+
+# LFE-inspired Lykn surface examples
+
+Build a set of runnable, hand-formatted lessons in `examples/surface/` by
+adapting the portable parts of LFE's example collection to surface Lykn and
+the JavaScript host. The same authored files will be the default-width
+formatting reference for [Lykn #10](https://github.com/lykn-lang/lykn/issues/10).
+
+The [source inventory and port design](source-inventory.md) records the
+disposition of all 22 tracked LFE example files, pins both source baselines,
+and maps each included lesson to a target and observable result. The
+[project ledger](ledger.md) defines the checks across both arcs.
+
+## Scope and definition of done
+
+- Deliver the selected examples as readable surface Lykn programs with a short
+  explanation, a reproducible Lykn CLI invocation, and an observable result.
+  Retain upstream path, revision, authorship and applicable notices for adapted
+  material. Identify intentional semantic changes, especially where JavaScript
+  numbers, errors, collections or scheduling differ from Erlang.
+- Use the existing Lykn toolchain, surface forms and standard JavaScript or
+  Deno APIs. Each lesson must run on its own with deterministic inputs or a
+  finite demonstration. A candidate that needs new infrastructure is discarded.
+  That includes a compiler or formatter fix to make the example run, new
+  dependencies, services, package scaffolding, compatibility layers, runtimes,
+  test infrastructure, and an Erlang VM at execution time. Native in-process
+  objects, promises, ports and data URLs are available building blocks.
+- Supply a first hand-reviewed reference set early. Across the corpus, cover
+  compact forms, typed function heads, keyword/value grouping, multiline values,
+  multi-clause functions, nested patterns and calls, templates, Unicode comments,
+  quasiquote and splicing. Keep an instructive reason for every form in its
+  example. Attribute observed formatter problems to the relevant specimen.
+- At a pinned source revision, independently reproduce the documented behavior
+  of every accepted example, check their syntax, and run the existing
+  `make check` gate. Keep exact commands and outcomes in the closing evidence.
+  Hand the accepted corpus, formatting observations and pinned revisions to
+  [Project 08 Slice05](../project08-maintenance/slice05-formatter-layout/slice-plan.md).
+  That slice owns formatter behavior, width policy, write/check verification
+  and formatter test wiring.
+
+## Roadmap
+
+| Arc | Capability and intended destination | Inputs and completion |
+| --- | --- | --- |
+| Arc 01 · Core language lessons | Runnable functions, data, closures, macros and a small CLI in `examples/surface/`. First useful increment is FizzBuzz, Church numerals and the factorial CLI. | Refresh the source pins, confirm provenance for adapted material, then review the first examples for behavior and layout before handing them to #10. Continue with the other Arc 01 inventory entries. |
+| Arc 02 · Host idioms and corpus handoff | Runnable Fetch and in-process messaging lessons in `examples/surface/`, followed by a combined corpus review and #10 handoff. | Build on the Arc 01 conventions. Confirm the examples demonstrate real host behavior without new infrastructure. Review all accepted files as a set and hand off the exact source revision and coverage map. |
+
+## Workflow and current status
+
+Planning lives in `.worktrees/planning` on `planning`, under
+`project10-surface-examples/`. This assignment covers planning and local
+source inspection. Both arcs are planned. Source ports, assignments, release
+target and integration are pending. The examples are intended for the 0.6.x
+language baseline, which must be refreshed in the assigned source worktree
+before execution.
+
+When authorized, use the standard Two-Contributor Workflow unless the
+Operator selects another arrangement. Plan the next arc in detail when it
+approaches execution. Independent verification uses `cdc-verification.md`
+under that default arrangement. For separate issue lanes, keep this project's
+source edits under `examples/surface/` and coordinate the reference revision
+with the #10 owner. Compatibility layers, formatter fixes, changes
+to the existing example corpus, distribution, release promotion and GitHub
+actions are outside this plan's delivery scope.
+
+## Version history
+
+- 2026-12-13 v1.0. Created the roadmap, LFE dispositions and #10 handoff.

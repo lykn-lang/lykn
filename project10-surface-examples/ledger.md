@@ -1,0 +1,8 @@
+# Surface examples project ledger
+
+| ID | Criterion | Verify | Significance | Origin | Status | Evidence | Notes |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| SE-01 | The pinned LFE examples population is fully accounted for and each shipped port retains its provenance | Compare the source inventory against `git ls-tree -r --name-only <LFE-pin> -- examples/`. Check each disposition and the accepted source's attribution and change notes. | correctness-grade | Operator | open | | The 22-file planning inventory supplies initial coverage. Recheck against the execution pin. |
+| SE-02 | Every accepted example is a runnable, idiomatic Lykn lesson without new infrastructure | Review the source diff and host dependencies. Use the current real CLI to check and run each documented invocation and compare its expected output or effects. | correctness-grade | Operator | open | | Any candidate requiring new infrastructure is discarded. |
+| SE-03 | The combined corpus has human-reviewed reference layouts that span the #10 cases | Review the new source bytes and the coverage map. Capture baseline `lykn fmt` diffs on scratch copies and trace each actionable difference to a specimen. | correctness-grade | Operator, #10 | open | | Project 08 owns width, matching formatter output, and formatter test wiring. |
+| SE-04 | The two arcs compose into a usable source corpus and an actionable handoff | Independently rerun the combined example set and the required source gate. Reconcile the actual files, known baseline differences, and the accepted source pin with the #10 handoff. | serious | Programme | open | | Record candidate and integration separately. |

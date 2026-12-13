@@ -56,6 +56,16 @@ product goldens belong in the source test home. Exit requires all [FL rows](ledg
 independent golden/idempotence/semantic and required full-gate review, docs and
 affected authoring/book handoff. No claim of fresh runtime validation is made here.
 
+## Reference examples from Project 10
+
+[Project 10](../../project10-surface-examples/project-plan.md) owns the
+LFE-derived, runnable example sources and their hand-reviewed default layout
+under `examples/surface/`. Use its first accepted examples to review layout
+choices and its final source revision as the shared default-width reference.
+This slice retains the original issue fixture, varied-width cases and formatter
+test wiring. Source behavior and provenance verification belong to Project 10.
+Use real formatter output on scratch copies to compare to the authored files.
+
 ## Parallel handoff for Project 09
 
 **First executable result.** Get agreement on representative layouts and
@@ -79,3 +89,5 @@ of the port feasibility decision and of #9. Suggested task branch
 
 - 2026-12-13 v1.0: Gave #10 a dedicated layout/width delivery home and policy gate.
 - 2026-12-13 v1.1: Prepared the isolated parallel handoff for Project 09.
+- 2026-12-13 v1.2: Linked Project 10 as the source of runnable default-width
+  reference examples.
