@@ -104,8 +104,10 @@ language exception. Source freshness/cache redesign is not authorized.
 Correction02 also completes original S01-06/07 actual runtime denial and broken
 consumer-build controls candidly missing from CC's report; these are retained
 criteria, not new scope. All nine rows remain open. Correction02 has now begun
-actual assigned intake/native dry-run probes: active executed refinement pass1/5,
-while no core edit is yet reported. Initial refinement01 was pre-edit replacement0;
+actual assigned intake/native dry-run probes: active executed refinement pass1/5.
+After the source-cited readback reported no remaining API/test prerequisite,
+CC confirmed first source edits in the approved URL/Deno-helper/dependency sites;
+native locks/tests and review remain pending. Initial refinement01 was pre-edit replacement0;
 numbered files preserve history without resetting the executed budget.
 No S02 sequencing amendment or Linux/close acceptance is made here.
 
