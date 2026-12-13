@@ -2,7 +2,7 @@
 project: project03-language-evolution
 arc: arc05-binding-semantics-and-hygienic-emission
 status: active
-version: "0.35"
+version: "0.36"
 planned-release: unassigned
 depends-on: []
 related: [arc04-qualified-adts, arc06-adt-modules-and-library-integration]
@@ -11,6 +11,12 @@ related: [arc04-qualified-adts, arc06-adt-modules-and-library-integration]
 # Binding semantics and hygienic emission
 
 ## Authority and outcome
+
+2026-12-13. The operator opens [BS-09 composition](artifacts/bs09-assignment.md)
+in Autonomous Mode with Luna 6 High CC and separate Sol 6.1 High CDC. The
+operator authorizes a local merge to `release/0.6.x` on green independent
+validation. The prospective integration includes the latest fetched workspace
+import changes. This is the existing arc-level gate. S09 remains reserved.
 
 2026-12-13. [S08 closes](slice08-public-exact-source-binding-emission/cdc-verification.md)
 at `1081f5a7` after independent Source, serialized kernel, package and
@@ -475,6 +481,9 @@ substitute helper-language exception. Reader RDEO/RDCL, Arc01 I4 and diagnostic
 work, whole-work audits and the separate book/human gates keep their owners.
 
 ## Version history
+
+- 2026-12-13 v0.36. Open BS-09 on S08's accepted source and pin the prospective
+  release composition, role assignments and distinct downstream controls.
 
 - 2026-12-13 v0.35. Close S08 and BS-08 at `1081f5a7` and record the
   separate composition and API/documentation owners.
