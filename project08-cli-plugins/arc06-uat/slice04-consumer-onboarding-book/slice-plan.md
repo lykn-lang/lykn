@@ -10,6 +10,14 @@ this slice's `artifacts/` when produced; authored chapter content stays in book.
 
 ## Reader outcome
 
+Current compiler-support steering,2026-12-12: the extension lifecycle host is
+the Rust CLI; JS mod.js is a compiler API, not a second CLI extension host.
+Any statement that a canonical provider works with both frontends must follow
+actual A06-S01-10 emission/source/asset/output and same-host invocation evidence.
+JS test compilation alone does not establish provider module compatibility.
+Native scaffolder/bootstrap/staging steps retain their actual attribution;
+do not call a package JS-built when only runtime modules were re-emitted.
+
 The tooling chapter starts consumer installation with a real registry plugin,
 then teaches authoring and local development. Normal setup uses `plugin add`;
 nested consumer JSON moves to inspectable/advanced reference material. Explain

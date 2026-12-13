@@ -43,8 +43,9 @@ are checked before spawn. Explicitly preserve old manual registration controls.
 Current: correction02 returned8bc241889a667b2ef81713251a91c9415b927ace; root
 archived original at codex/archive-arc06-s01-uri-8bc24188 and repaired only the
 noncontiguous trailer paragraph to317ea793ee1f41eb1b0ddada005693be7753e00e.
-Both share product treee70a0251de45bf29d704ce0e3db1180068fb665c. Source is clean;
-CDC owns returned source/index/build. Native independent4-case success plus
+Both share product treee70a0251de45bf29d704ce0e3db1180068fb665c. Source was clean
+at03 dispatch; CDC received02 lease then returned source/index/build to CC on
+03 issue at69830be8. Native independent4-case success plus
 old-cache1-case failure are partial evidence, not acceptance. Next assignment
 is preserved03, now the current authorized handoff; executed correction count
 is now2/5 after actual assigned intake/readback began. No acceptance follows.
@@ -130,6 +131,12 @@ same-source/assets/output provenance and normal Rust-host invocation. It does
 not create a JS extension host or let JS test-DSL compilation stand in for
 provider compilation. Book claims wait for actual results. Child total rises
 36→37 across the initial batch; original criteria/history are not erased.
+
+Root's within03 provenance clarification: assert generated buildPolicy existing
+and compare every selected runtime-closure module's complete JS bytes before
+add/invoke and afterwards. Prove invocation did not rebuild with Rust and erase
+the JS lane, and attribute assets/types/layout preparation separately. This is
+the existing row10 oracle, not a separate host or general compiler parity project.
 
 ### Post-candidate bounded prerequisite (correction02)
 
