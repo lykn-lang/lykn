@@ -9,6 +9,7 @@ Planning authority lives on branch `planning` in `.worktrees/planning`. Source d
 - [project05-hardware](project05-hardware/project-plan.md)
 - [project06-planning-reorg](project06-planning-reorg/project-plan.md)
 - [project07-core-library-research](project07-core-library-research/project-plan.md): JSON, YAML, Deno, and Lykn authoring research; Expedited Mode.
+- [project09-htmx-port](project09-htmx-port/project-plan.md) — Full Lykn port of htmx core and the SSE extension.
 
 - [Planning status dashboards](status/status.html)
 - [Cross-project backlog](backlog/README.md)
