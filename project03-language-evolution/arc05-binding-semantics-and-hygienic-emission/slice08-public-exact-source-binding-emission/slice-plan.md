@@ -3,7 +3,7 @@ project: project03-language-evolution
 arc: arc05-binding-semantics-and-hygienic-emission
 slice: slice08-public-exact-source-binding-emission
 status: active
-version: "0.7"
+version: "0.8"
 depends-on: [slice06-public-generated-name-hygiene, slice07-native-exact-source-binding-emission, slice11-public-catch-grammar]
 blocks: []
 ---
@@ -52,8 +52,8 @@ stays on `codex/qualified-adt-core` at accepted origin checkpoint `3d48ab52`.
 GitHub's `release/0.6.x` contains the work through S11 at `2d0470ea`.
 Luna 6 High owns the resolver implementation. Sol 6.2 High independently
 reviews the implementation and replay. Root owns planning and keeps the
-existing separate activation and final-source composition gates. The current
-assignment is [correction 03](cc-prompt-iteration03.md). Readiness confirms the
+existing separate activation and final-source composition gates.
+[Correction 03](cc-prompt-iteration03.md) resumed the work. Its readiness review confirmed the
 writer evidence interface, runtime-owner and declaration constraints, per-call
 allocation, and exact replay oracles against the existing hold. All PI rows
 and BS-08/09 retain their scope.
@@ -70,8 +70,19 @@ Sol's [independent review](artifacts/cdc/correction03/review.md) holds
 assertions, ordinary physical lookups, 31 raw comparisons, namespace and
 Source/fragment parity passed. The remaining private-plan failures concern
 escaped label keys, synthetic catch initializer writes, and defaults inside
-rest binding patterns. The current assignment is
-[correction 04](cc-prompt-iteration04.md). Public activation stays open.
+rest binding patterns. [Correction 04](cc-prompt-iteration04.md) addressed
+those findings. Public activation stays open.
+
+Sol independently accepted the private resolver at
+`ef7e8beae6f6d1fd9a21e3847bbde4175e715283`,
+tree `48e1a936d63cdb5d9fc591f055a0a11032a53f55`. The
+[review](artifacts/cdc/correction04/review.md) records the exact replay,
+including 68 ordinary output comparisons, 53 catch write assertions and
+66 label assertions, with the full and cold compiler-cache gates green.
+This closes the resolver checkpoint. S08 continues to own serialization,
+protected and opaque interop checks, compiler-private identities and
+activation through its two public Source entrances. Final PI-01–07 and
+BS-08 and BS-09 remain open.
 
 ## Assignment boundaries
 
@@ -105,4 +116,4 @@ acceptance. BS-09 owns native/public composition and downstream routing.
 | [Correction 01](cc-prompt-iteration01.md) | 2026-11-20 | Initial core | Returned at `5d3f0de1`. Independent review held three origin issues. |
 | [Correction 02](cc-prompt-iteration02.md) | 2026-11-21 | Correction 01 | Independent origin checkpoint accepted at `3d48ab52`. |
 | [Correction 03](cc-prompt-iteration03.md) | 2026-12-13 | Correction 02 | Independently held at `f99740b6`. Original matrix and repository gates passed. |
-| [Correction 04](cc-prompt-iteration04.md) | 2026-12-13 | Correction 03 | Active. Correct decoded labels, synthetic catch writes and nested rest defaults. |
+| [Correction 04](cc-prompt-iteration04.md) | 2026-12-13 | Correction 03 | Private resolver independently accepted at `ef7e8bea`. |

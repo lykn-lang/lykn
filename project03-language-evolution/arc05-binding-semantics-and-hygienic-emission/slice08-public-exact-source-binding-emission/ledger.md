@@ -1,5 +1,12 @@
 # Public exact Source binding emission ledger
 
+2026-12-13. Separate Sol accepts the
+[private resolver checkpoint](artifacts/cdc/correction04/review.md) at
+`ef7e8bea`. The writer-based plan preserves the independent label, catch,
+rest and physical-name controls. The ordinary Source compiler still uses
+the existing route. Each final PI criterion below requires the activation
+and final-source proof.
+
 2026-11-21. Separate Sol accepts the [private writer-origin checkpoint](artifacts/cdc/correction02/review.md)
 at `3d48ab52`. The independent proof includes S11 package namespace
 parity, 31 raw comparisons, two Source and fragment comparisons, full

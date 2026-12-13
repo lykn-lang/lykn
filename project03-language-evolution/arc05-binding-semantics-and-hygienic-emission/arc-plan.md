@@ -2,7 +2,7 @@
 project: project03-language-evolution
 arc: arc05-binding-semantics-and-hygienic-emission
 status: active
-version: "0.33"
+version: "0.34"
 planned-release: unassigned
 depends-on: []
 related: [arc04-qualified-adts, arc06-adt-modules-and-library-integration]
@@ -11,6 +11,10 @@ related: [arc04-qualified-adts, arc06-adt-modules-and-library-integration]
 # Binding semantics and hygienic emission
 
 ## Authority and outcome
+
+2026-12-13. S08's [private resolver checkpoint](slice08-public-exact-source-binding-emission/artifacts/cdc/correction04/review.md)
+passes independently at `ef7e8bea`. S08 now owns the remaining transport and
+activation work. BS-08 and BS-09 remain open.
 
 2026-12-13. Local `release/0.6.x` integrates accepted compiler work through
 S11 at `2d0470ea` after rebasing the local release patches onto GitHub's tip.
@@ -465,6 +469,9 @@ substitute helper-language exception. Reader RDEO/RDCL, Arc01 I4 and diagnostic
 work, whole-work audits and the separate book/human gates keep their owners.
 
 ## Version history
+
+- 2026-12-13 v0.34. Record S08's accepted private resolver and preserve the
+  public activation and composition boundaries.
 
 - 2026-12-13 v0.33. Record local release integration through S11 and preserve
   the S08 boundary.
