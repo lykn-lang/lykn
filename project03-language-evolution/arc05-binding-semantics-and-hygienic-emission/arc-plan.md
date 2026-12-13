@@ -1,8 +1,8 @@
 ---
 project: project03-language-evolution
 arc: arc05-binding-semantics-and-hygienic-emission
-status: active
-version: "0.36"
+status: complete
+version: "0.37"
 planned-release: unassigned
 depends-on: []
 related: [arc04-qualified-adts, arc06-adt-modules-and-library-integration]
@@ -11,6 +11,12 @@ related: [arc04-qualified-adts, arc06-adt-modules-and-library-integration]
 # Binding semantics and hygienic emission
 
 ## Authority and outcome
+
+2026-12-13. [BS-09 closes Arc05](closing-report.md) after independent
+native/public composition and final release verification.
+`release/0.6.x` locally merges the accepted binding delivery at
+`8a9a4e74`. The exact API and documentation ranges go to Arc06 LI-04/05.
+S09 retains its deferred design contract.
 
 2026-12-13. The operator opens [BS-09 composition](artifacts/bs09-assignment.md)
 in Autonomous Mode with Luna 6 High CC and separate Sol 6.1 High CDC. The
@@ -387,11 +393,9 @@ remain part of BS-01's acceptance scope; fixing R01 alone is not acceptance.
 
 ## Candidate slice roadmap
 
-S01–03 are now delivered; the later entries are capability boundaries, not
-implementation-ready assignments or existing slice directories. Before opening one, inspect current source, finish
-its design and size its reading/code/proof packet with correction headroom.
-Split further before issue if it cannot fit. Each slice includes implementation,
-affected delivery, necessary immediate documentation and independent review.
+The closed slices below are the inputs to BS-09. S09 remains an unopened
+design candidate. Each delivered slice includes implementation, affected
+delivery, necessary immediate documentation and independent review.
 
 | Candidate | Useful delivery | Specific prerequisites |
 | --- | --- | --- |
@@ -404,7 +408,7 @@ affected delivery, necessary immediate documentation and independent review.
 | [S10 native threading-keyword occupancy](slice10-native-threading-keyword-occupancy/slice-plan.md) — closed a170 | Repair reproduced executable keyword-role census gap before enclosing native helpers, preserving ordinary keyword data and all current consumers | Independent7+6/32cells/full1809/1586/482/M678/all15/cites/size; root retrospective/parent routing and separate TK-06 metadata PASS complete all six rows. Numeric identity does not define execution order |
 | [S07 native exact source-binding emission](slice07-native-exact-source-binding-emission/slice-plan.md) — closed at 698a6ece | Resolve binding occurrences and allocate safe JS names while retaining hoisting, TDZ, data/API names, foreign targets and JSON behavior | All seven NI rows verified, including the independent catch spread/rest proof, delivery gates and closing metadata. |
 | [S11 public catch grammar parity](slice11-public-catch-grammar/slice-plan.md) — closed at 83050baf | Preserve the native legacy-to-ordinary catch binder boundary in the public writer | Independent Source, fragment, native JSON, browser, materialized and full gates. Separate closing PASS at planning 5112da09. |
-| [S08 public exact source-binding emission](slice08-public-exact-source-binding-emission/slice-plan.md) — active | Deliver equivalent behavior through normal/fragment/browser/materialized entrances | S06, S07 and accepted S11. The writer projection receives an independent implementation checkpoint before Source activation. |
+| [S08 public exact source-binding emission](slice08-public-exact-source-binding-emission/slice-plan.md) — closed at 1081f5a7 | Delivered equivalent behavior through normal, fragment, browser and materialized entrances | S06, S07 and S11. Independent public Source, serialized kernel, materialized and browser checks passed, including separate PI-07 metadata review. |
 
 The two backends can share a reviewed contract without pretending their
 implementation paths are identical. Raw/kernel entrances need explicit
@@ -457,13 +461,11 @@ early source-owner queries from the later runtime binding/name plan.
 
 ## Verification, handoff and limits
 
-The [ledger](ledger.md) carries BS-01–08 and BS-10–11 done, with BS-09 open.
-Independent acceptance must
-cover actual changed consumers, meaningful negative controls, repository checks
-and embedded parity. Preserve final-source citations, existing size policy,
-cache/network limits, original failures and exact commit scope. Test count
-alone is not scope coverage. Arc close verifies composition, not just child
-pointers; accepted outputs feed Arc04 activation and Arc06 integration.
+The [ledger](ledger.md) carries all eleven criteria done. The
+[independent verification](cdc-verification.md) covers actual consumers and
+opposing controls, repository checks, embedded parity and browser delivery
+on the exact integration tree. Accepted outputs feed the remaining Arc04 and
+Arc06 work through the [handoff](closing-report.md).
 
 Use the existing planning/source homes. Root owns design and planning Git/index;
 S01–06 implementation used Luna6 High with separate Sol6.1 High review under
@@ -481,6 +483,9 @@ substitute helper-language exception. Reader RDEO/RDCL, Arc01 I4 and diagnostic
 work, whole-work audits and the separate book/human gates keep their owners.
 
 ## Version history
+
+- 2026-12-13 v0.37. Close BS-09 and Arc05 after exact-tree independent
+  composition. Record the verified local release merge and downstream routing.
 
 - 2026-12-13 v0.36. Open BS-09 on S08's accepted source and pin the prospective
   release composition, role assignments and distinct downstream controls.

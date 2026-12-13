@@ -1,5 +1,10 @@
 # Qualified ADTs arc ledger
 
+2026-12-13. [Arc05 BS-09 composition](../arc05-binding-semantics-and-hygienic-emission/closing-report.md)
+supplies the completed native/public binding prerequisite for the local ADT
+roadmap. The original QA and LC dispositions and remaining acceptance
+checks stay with their recorded owners.
+
 2026-11-13 v2.0: original statuses are unchanged. Arc05 owns general binding
 work; Arc04 S08–S13 own the remaining local ADT core; Arc06 owns former
 downstream S04–S07. These are recorded roadmaps, not opened source slices.

@@ -1,5 +1,10 @@
 # project03-language-evolution ledger
 
+2026-12-13. [Arc05 closes](arc05-binding-semantics-and-hygienic-emission/closing-report.md)
+after independent exact-tree native/public composition. P-BIND is done.
+Local release `8a9a4e74` contains the evidence-tested integration. P-QADT
+and later module, library, API/documentation and human gates remain open.
+
 Final2026-11-14: S10 all six TK/BS-10 independently accepted at a170, including
 separate root-metadata PASS. BS-01–06/10 done; BS-07–09/P-BIND/P-QADT and later
 owners open. Source a170/release82 stay distinct, earlier pending rows history.
@@ -424,7 +429,7 @@ No project/F/Project07 row inherits completion; retrospective closes this scope.
 | P-HI | Protected-host contract/source diagnostics and lazy private access compose with source-first optimized output | Accepted Arc03 PHI01–06, actual native/public/esbuild/Deno proof and exact S04/API/doc handoff | correctness-grade | Operator/Arc03 | done | arc03-protected-host-intrinsics/cdc-verification.md | Exact task source `d73601a5`; S04 consumer and later audit remain separate |
 | P-AOT | 0.7.x builds deployable applications ahead of time from explicit Lykn entry points | Fresh consumer of emitted JavaScript, exact dependency and initialization controls, and raw/minified/gzip application measurements | correctness-grade | Operator 0.7.x roadmap | open | [AOT roadmap entry](BACKLOG.md#ahead-of-time-application-builds-07x) | CLI and packaging design pending. |
 | P-QADT | Qualified ADT construction, matching and build consumers have a coherent contract and implementation | Arc04 local source/runtime/guard/declaration proof plus Arc06 module/build/consumer and public API/docs disposition | correctness-grade | Operator 2026-11-10, Project07 | open | [Arc04 local core](arc04-qualified-adts/arc-plan.md), [Arc06 modules/integration](arc06-adt-modules-and-library-integration/ledger.md), [S01 design](arc04-qualified-adts/slice01-contract-and-emission-design/cdc-verification.md#iteration04-final-design-acceptance--2026-11-11) and [S02 acceptance](arc04-qualified-adts/slice02-existing-adt-correctness/cdc-verification.md) | Three-arc restructuring preserves original proof. Binding prerequisites live in P-BIND/Arc05; qualified feature, experiment, actual integration/API/docs/book/human remain open. No source execution or release authority from planning. |
-| P-BIND | Discards and emitted names preserve the settled Lykn binding contract across actual compiler consumers | Arc05 BS-01–09, meaningful checked/public/JSON/DTS/browser/materialized/foreign/data/TDZ controls and independent composition | correctness-grade | Operator 2026-11-13; S03 B2-ID-DISCARD/B2-ID-NAME | open | [Arc05 ledger](arc05-binding-semantics-and-hygienic-emission/ledger.md), [original S03 carry-forward map](arc04-qualified-adts/slice03-local-qualified-nominal-core/slice-plan.md) | Existing bounded acceptances remain inputs; no new row closes through reorganization or fresh budget is inferred. |
+| P-BIND | Discards and emitted names preserve the settled Lykn binding contract across actual compiler consumers | Arc05 BS-01–11, meaningful checked/public/JSON/DTS/browser/materialized/foreign/data/TDZ controls and independent composition | correctness-grade | Operator 2026-11-13; S03 B2-ID-DISCARD/B2-ID-NAME | done | [Independent BS-09 verification](arc05-binding-semantics-and-hygienic-emission/cdc-verification.md) and [Arc05 closure](arc05-binding-semantics-and-hygienic-emission/closing-report.md) | Local release `8a9a4e74`; original S03 and downstream rows retain their mapped evidence and gates. |
 
 2026-11-06: [Slice14 endpoint](slice14-compile-validation-and-parser/cdc-verification.md)
 independently accepts task-only NE-C08/NE-C07 repairs and full canonical product

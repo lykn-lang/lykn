@@ -1,0 +1,4 @@
+8a9a4e74db06e3e1ae5e2ceea7a469e53fa0f43a
+372ee31e3e8406759a8af6159ffd63968a791a5b
+f0504067475ba9772b7a861082e1bab8774624e3 1081f5a77e42afbc927d35eca63c9f920cf09798
+Merge verified native and public binding composition

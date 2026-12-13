@@ -2,7 +2,7 @@
 project: project03-language-evolution
 arc: arc06-adt-modules-and-library-integration
 status: planned
-version: "0.8"
+version: "0.9"
 planned-release: unassigned
 depends-on: []
 related: [arc04-qualified-adts, arc05-binding-semantics-and-hygienic-emission, project07-core-library-research]
@@ -11,6 +11,14 @@ related: [arc04-qualified-adts, arc05-binding-semantics-and-hygienic-emission, p
 # ADT modules and library integration
 
 ## Authority and useful result
+
+2026-12-13. The [Arc05 binding handoff](../arc05-binding-semantics-and-hygienic-emission/closing-report.md)
+supplies the exact native `a170be58..698a6ece`, public catch
+`698a6ece..83050baf` and public Source `83050baf..1081f5a7` inputs to
+LI-04. Audit the actual API entry points, Source/fragment/lax kernel routes,
+serialized output, diagnostics, emitted names, package subpaths, browser
+behavior and affected guides. Carry documentation actions and the separate
+book/human dispositions to LI-05. LI-01–06 retain their acceptance gates.
 
 Final S10 carry2026-11-14: separate TK-06 metadata PASS verifies root
 retrospective/parent routing and completes all six TK/BS-10 at a170. Earlier
@@ -211,9 +219,9 @@ requires actual consumers and independent review, with a closing retrospective;
 human/book gates require actual dispositions.
 
 Use existing planning and assigned task homes; refresh pins before authoring.
-Current independently validated task source is clean a170be58, with S10 root
-closing-metadata PASS; release is independently accepted82f1b65b. Earlier
-c0ed/S04 and dba24d40/public-discard-held/release0829 are historical checkpoints.
+The Arc05 handoff above carries the current binding pins. The independently
+accepted S10 source `a170be58` and release `82f1b65b` are historical
+checkpoints, as are c0ed/S04 and dba24d40/public-discard-held/release0829.
 S04 root closing metadata is independently verified in its owning slice.
 Prospective source work uses the established Luna6 High implementer and separate
 Sol6.1 High reviewer after explicit implementation resume. Root owns plans and
@@ -222,6 +230,9 @@ merge/push/release, dependency adoption or licence choice is authorized now.
 Repository Lykn-only helper rules apply; no Python exception.
 
 ## Version history
+
+- 2026-12-13 v0.9. Carry the Arc05 BS-09 API and documentation inputs to
+  LI-04/05 with exact source ranges. Existing LI gates and ownership stay open.
 
 - 2026-11-14 v0.8: Carry S10's exact a44→a170 three-path native role/output/
   guide change after independent source/fresh runtime and separate root metadata

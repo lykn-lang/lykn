@@ -1,5 +1,11 @@
 # ADT modules and library integration ledger
 
+2026-12-13. [Arc05 BS-09](../arc05-binding-semantics-and-hygienic-emission/closing-report.md)
+routes the exact native `a170be58..698a6ece`, public catch
+`698a6ece..83050baf` and public Source `83050baf..1081f5a7` ranges to
+LI-04. LI-05 retains conditional documentation, the separate book evidence
+and the operator's human source review. All six LI rows remain open.
+
 2026-11-20. LI-04 receives the exact S07 source range
 `a170be58..698a6ece` for the native complete-unit binding planner,
 generated JS names, protected interop, CLI diagnostics and preflight,
