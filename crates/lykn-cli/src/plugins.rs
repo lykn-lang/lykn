@@ -1,6 +1,7 @@
 //! Private executable-plugin discovery and process dispatch for the CLI.
 
 mod local;
+pub(crate) mod onboarding;
 mod package;
 pub(crate) mod scaffold;
 
@@ -53,6 +54,13 @@ struct LyknProjectProvider {
     entrypoint: String,
     runtime_args: Vec<OsString>,
     admission: SourceAdmission,
+    build_policy: BuildPolicy,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum BuildPolicy {
+    AutoBuild,
+    Existing,
 }
 
 #[derive(Debug, Clone, Copy)]
@@ -400,7 +408,7 @@ fn parse_entry(
             if let Some(key) = provider.keys().find(|key| {
                 !matches!(
                     key.as_str(),
-                    "kind" | "project" | "package" | "entrypoint" | "runtimeArgs"
+                    "kind" | "project" | "package" | "entrypoint" | "runtimeArgs" | "buildPolicy"
                 )
             }) {
                 return Err(invalid(
@@ -456,6 +464,24 @@ fn parse_entry(
             )?;
             let runtime_args = normalized_runtime_args(&runtime_args)
                 .map_err(|message| invalid(index, Some(name_text.clone()), message))?;
+            let build_policy = match provider.get("buildPolicy") {
+                None => BuildPolicy::AutoBuild,
+                Some(Value::String(value)) if value == "existing" => BuildPolicy::Existing,
+                Some(Value::String(value)) => {
+                    return Err(invalid(
+                        index,
+                        Some(name_text),
+                        format!("unsupported buildPolicy {value:?} (expected \"existing\")"),
+                    ));
+                }
+                Some(_) => {
+                    return Err(invalid(
+                        index,
+                        Some(name_text),
+                        "buildPolicy must be the string \"existing\"",
+                    ));
+                }
+            };
             let project = Path::new(project);
             let project = if project.is_absolute() {
                 project.to_path_buf()
@@ -468,6 +494,7 @@ fn parse_entry(
                 entrypoint: entrypoint.to_owned(),
                 runtime_args,
                 admission: SourceAdmission::Ordinary,
+                build_policy,
             })
         }
         "package" => {
@@ -660,6 +687,7 @@ pub(crate) fn launch(
                         .runtime_args
                         .unwrap_or_else(|| provider.source_runtime_args().to_vec()),
                     admission: SourceAdmission::PluginOverride,
+                    build_policy: BuildPolicy::AutoBuild,
                 };
                 launch_lykn_project(plugin, &provider, root, executable_text, context, tail)
             } else {
@@ -720,11 +748,44 @@ fn launch_lykn_project(
             format!("invalid provider project.json: {error}"),
         )
     })?;
-    let (short_name, target_relative) = match provider.admission {
+    let (short_name, target_relative, existing_program) = match provider.admission {
+        SourceAdmission::Ordinary if provider.build_policy == BuildPolicy::Existing => {
+            let installation = lykn_cli::dist::plugin_source_installation(
+                &provider_root,
+                &project_config,
+                &provider.package,
+                &provider.entrypoint,
+            )
+            .map_err(|error| {
+                configuration(
+                    &plugin.name.0,
+                    &provider_root.join("project.json"),
+                    error.to_string(),
+                )
+            })?;
+            let package_config_path = installation.package_root.join("deno.json");
+            let package_config = lykn_cli::config::read_package_config(&package_config_path)
+                .map_err(|error| {
+                    configuration(&plugin.name.0, &package_config_path, error.to_string())
+                })?;
+            let program = lykn_cli::dist::validate_plugin_build_outputs(
+                &provider_root,
+                &package_config,
+                &installation,
+            )
+            .map_err(|error| {
+                configuration(
+                    &plugin.name.0,
+                    &provider_root.join("target/lykn/build"),
+                    error.to_string(),
+                )
+            })?;
+            (installation.short_name, installation.output, Some(program))
+        }
         SourceAdmission::Ordinary => {
             let (_, short_name, target) =
                 resolve_project_export(plugin, provider, &provider_root, &project_config)?;
-            (short_name, target)
+            (short_name, target, None)
         }
         SourceAdmission::PluginOverride => {
             let selected = lykn_cli::dist::plugin_source_entrypoint(
@@ -740,43 +801,48 @@ fn launch_lykn_project(
                     error.to_string(),
                 )
             })?;
-            (selected.short_name, selected.output)
+            (selected.short_name, selected.output, None)
         }
     };
     let lock_args = provider_lock_args(&plugin.name.0, &provider_root, &config_value)?;
     let import_map = provider_overlay_import_map(&plugin.name.0, &provider_root, &config_value)?;
 
-    let mut build_child = Command::new(lykn_executable)
-        .arg("build")
-        .current_dir(&provider_root)
-        .spawn()
-        .map_err(|source| PluginError::BuildSpawn {
-            command: plugin.name.0.clone(),
-            source,
-        })?;
-    let build = build_child
-        .wait()
-        .map_err(|source| PluginError::BuildWait {
-            command: plugin.name.0.clone(),
-            source,
-        })?;
-    if !build.success() {
-        return Err(PluginError::BuildStatus {
-            command: plugin.name.0.clone(),
-            status: build,
-        });
-    }
-    let built_program = provider_root
-        .join("target/lykn/build")
-        .join(short_name)
-        .join(target_relative);
-    if !built_program.is_file() {
-        return Err(configuration(
-            &plugin.name.0,
-            &built_program,
-            "provider build did not produce the selected exported program",
-        ));
-    }
+    let built_program = if let Some(program) = existing_program {
+        program
+    } else {
+        let mut build_child = Command::new(lykn_executable)
+            .arg("build")
+            .current_dir(&provider_root)
+            .spawn()
+            .map_err(|source| PluginError::BuildSpawn {
+                command: plugin.name.0.clone(),
+                source,
+            })?;
+        let build = build_child
+            .wait()
+            .map_err(|source| PluginError::BuildWait {
+                command: plugin.name.0.clone(),
+                source,
+            })?;
+        if !build.success() {
+            return Err(PluginError::BuildStatus {
+                command: plugin.name.0.clone(),
+                status: build,
+            });
+        }
+        let built_program = provider_root
+            .join("target/lykn/build")
+            .join(short_name)
+            .join(target_relative);
+        if !built_program.is_file() {
+            return Err(configuration(
+                &plugin.name.0,
+                &built_program,
+                "provider build did not produce the selected exported program",
+            ));
+        }
+        built_program
+    };
 
     let mut args = vec![
         OsString::from("run"),
@@ -1471,6 +1537,40 @@ mod tests {
             &discovery.get("good").unwrap().provider,
             Provider::Executable { program, .. } if program == &temp.path().join("good")
         ));
+    }
+
+    #[test]
+    fn existing_build_policy_is_opt_in_and_rejects_unknown_values() {
+        let temp = tempfile::tempdir().unwrap();
+        project(
+            temp.path(),
+            r#"{"version":1,"commands":[{"name":"legacy","summary":"legacy","provider":{"kind":"lykn-project","project":"../provider","package":"@example/tool","entrypoint":"./cli","runtimeArgs":[]}},{"name":"existing","summary":"existing","provider":{"kind":"lykn-project","project":"../provider","package":"@example/tool","entrypoint":"./cli","runtimeArgs":[],"buildPolicy":"existing"}}]}"#,
+        );
+        let discovery = discover(temp.path(), &BTreeSet::new());
+        assert!(!discovery.has_diagnostics());
+        assert!(matches!(
+            &discovery.get("legacy").unwrap().provider,
+            Provider::LyknProject(provider) if provider.build_policy == BuildPolicy::AutoBuild
+        ));
+        assert!(matches!(
+            &discovery.get("existing").unwrap().provider,
+            Provider::LyknProject(provider) if provider.build_policy == BuildPolicy::Existing
+        ));
+
+        for policy in ["\"auto\"", "\"EXISTING\"", "true", "null"] {
+            project(
+                temp.path(),
+                &format!(
+                    r#"{{"version":1,"commands":[{{"name":"bad","summary":"bad","provider":{{"kind":"lykn-project","project":"../provider","package":"@example/tool","entrypoint":"./cli","buildPolicy":{policy}}}}}]}}"#
+                ),
+            );
+            let bad = discover(temp.path(), &BTreeSet::new());
+            assert!(bad.has_diagnostics(), "accepted policy {policy}");
+            assert!(
+                bad.is_disabled("bad"),
+                "policy claim not disabled: {policy}"
+            );
+        }
     }
 
     #[cfg(unix)]

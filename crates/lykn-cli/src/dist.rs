@@ -111,6 +111,30 @@ pub struct PluginSourceEntrypoint {
     pub output: PathBuf,
 }
 
+/// A workspace package that statically advertises one or more plugin exports.
+#[derive(Debug, Clone)]
+pub struct PluginSourceCandidate {
+    /// Exact scoped package identity.
+    pub package: String,
+    /// Workspace build directory name.
+    pub short_name: String,
+    /// Public export keys admitted by the package's v1 plugin declaration.
+    pub entrypoints: Vec<String>,
+}
+
+/// Static source admission selected for a local plugin installation.
+#[derive(Debug, Clone)]
+pub struct PluginSourceInstallation {
+    /// Workspace build directory name.
+    pub short_name: String,
+    /// Package-relative JavaScript program path.
+    pub output: PathBuf,
+    /// Canonical package source directory.
+    pub package_root: PathBuf,
+    /// Declared package-relative assets in metadata order.
+    pub assets: Vec<PathBuf>,
+}
+
 fn plugin_error(pkg: &PackageConfig, path: &Path, message: impl Into<String>) -> DistError {
     DistError::Plugin {
         package: pkg.name.clone(),
@@ -605,6 +629,67 @@ pub fn plugin_source_entrypoint(
     package_name: &str,
     public_key: &str,
 ) -> Result<PluginSourceEntrypoint, DistError> {
+    let selected = plugin_source_installation(project_root, project, package_name, public_key)?;
+    Ok(PluginSourceEntrypoint {
+        short_name: selected.short_name,
+        output: selected.output,
+    })
+}
+
+/// Enumerate every plugin-advertising workspace package without building or writing.
+pub fn plugin_source_candidates(
+    project_root: &Path,
+    project: &config::ProjectConfig,
+) -> Result<Vec<PluginSourceCandidate>, DistError> {
+    let packages = workspace_packages(project_root, project)?;
+    let mut candidates = Vec::new();
+    for package in packages {
+        let Some((exports, assets)) = validate_plugin(&package.source, &package.config)? else {
+            continue;
+        };
+        let plugin = package.config.lykn.plugin.as_ref().ok_or_else(|| {
+            plugin_error(
+                &package.config,
+                &package.source.join("deno.json"),
+                "package has no lykn.plugin descriptor",
+            )
+        })?;
+        let outputs = live_js_outputs(&package.source, &package.config, &assets)?;
+        for key in &plugin.entrypoints {
+            let target = exports.get(key).ok_or_else(|| {
+                plugin_error(
+                    &package.config,
+                    &package.source.join("deno.json"),
+                    format!("missing public export key {key:?}"),
+                )
+            })?;
+            if !outputs.contains(&target.output) {
+                return Err(plugin_error(
+                    &package.config,
+                    &target.source,
+                    format!(
+                        "selected export output {} is not live",
+                        target.output.display()
+                    ),
+                ));
+            }
+        }
+        candidates.push(PluginSourceCandidate {
+            package: package.config.name,
+            short_name: package.short_name,
+            entrypoints: plugin.entrypoints.clone(),
+        });
+    }
+    Ok(candidates)
+}
+
+/// Validate one selected local plugin export and return its source assets.
+pub fn plugin_source_installation(
+    project_root: &Path,
+    project: &config::ProjectConfig,
+    package_name: &str,
+    public_key: &str,
+) -> Result<PluginSourceInstallation, DistError> {
     let packages = workspace_packages(project_root, project)?;
     let package = packages
         .iter()
@@ -620,13 +705,13 @@ pub fn plugin_source_entrypoint(
             "package has no lykn.plugin descriptor",
         ));
     };
-    let Some(plugin) = package.config.lykn.plugin.as_ref() else {
-        return Err(plugin_error(
+    let plugin = package.config.lykn.plugin.as_ref().ok_or_else(|| {
+        plugin_error(
             &package.config,
             &package.source.join("deno.json"),
             "package has no lykn.plugin descriptor",
-        ));
-    };
+        )
+    })?;
     if !plugin.entrypoints.iter().any(|key| key == public_key) {
         return Err(plugin_error(
             &package.config,
@@ -653,10 +738,126 @@ pub fn plugin_source_entrypoint(
             ),
         ));
     }
-    Ok(PluginSourceEntrypoint {
+    Ok(PluginSourceInstallation {
         short_name: package.short_name.clone(),
         output: target.output.clone(),
+        package_root: package.source.canonicalize().map_err(|error| {
+            plugin_error(
+                &package.config,
+                &package.source,
+                format!("cannot resolve package root: {error}"),
+            )
+        })?,
+        assets,
     })
+}
+
+/// Require the selected built program and every declared asset to be regular
+/// files confined to the expected workspace build output. Built assets must
+/// still match their admitted source bytes.
+pub fn validate_plugin_build_outputs(
+    project_root: &Path,
+    package: &PackageConfig,
+    installation: &PluginSourceInstallation,
+) -> Result<PathBuf, DistError> {
+    let provider = project_root.canonicalize().map_err(|error| {
+        plugin_error(
+            package,
+            project_root,
+            format!("cannot resolve provider root: {error}"),
+        )
+    })?;
+    let build_root = provider
+        .join("target/lykn/build")
+        .join(&installation.short_name);
+    let canonical_build = build_root.canonicalize().map_err(|error| {
+        plugin_error(
+            package,
+            &build_root,
+            format!("provider output is missing; run `lykn build` in the provider: {error}"),
+        )
+    })?;
+    if !canonical_build.starts_with(&provider) {
+        return Err(plugin_error(
+            package,
+            &build_root,
+            "provider output resolves outside provider root",
+        ));
+    }
+    let check_file = |relative: &Path, label: &str| -> Result<PathBuf, DistError> {
+        let path = canonical_build.join(relative);
+        let canonical = path.canonicalize().map_err(|error| {
+            plugin_error(
+                package,
+                &path,
+                format!("{label} is missing; run `lykn build` in the provider: {error}"),
+            )
+        })?;
+        if !canonical.starts_with(&canonical_build) || !canonical.starts_with(&provider) {
+            return Err(plugin_error(
+                package,
+                &path,
+                format!("{label} resolves outside provider build output"),
+            ));
+        }
+        let metadata = fs::metadata(&canonical).map_err(|error| {
+            plugin_error(
+                package,
+                &canonical,
+                format!("cannot inspect {label}: {error}"),
+            )
+        })?;
+        if !metadata.is_file() {
+            return Err(plugin_error(
+                package,
+                &canonical,
+                format!("{label} is not a regular file"),
+            ));
+        }
+        Ok(canonical)
+    };
+    let program = check_file(&installation.output, "built plugin program")?;
+    for asset in &installation.assets {
+        let source = installation
+            .package_root
+            .join(asset)
+            .canonicalize()
+            .map_err(|error| {
+                plugin_error(
+                    package,
+                    &installation.package_root.join(asset),
+                    format!("admitted source asset is no longer available: {error}"),
+                )
+            })?;
+        if !source.starts_with(&installation.package_root)
+            || !fs::metadata(&source).is_ok_and(|metadata| metadata.is_file())
+        {
+            return Err(plugin_error(
+                package,
+                &source,
+                "admitted source asset is no longer a confined regular file",
+            ));
+        }
+        let built = check_file(asset, "built plugin asset")?;
+        let source_bytes = fs::read(&source).map_err(|error| {
+            plugin_error(
+                package,
+                &source,
+                format!("cannot read source asset: {error}"),
+            )
+        })?;
+        let built_bytes = fs::read(&built).map_err(|error| {
+            plugin_error(package, &built, format!("cannot read built asset: {error}"))
+        })?;
+        if source_bytes != built_bytes {
+            return Err(plugin_error(
+                package,
+                &built,
+                "built plugin asset differs from the admitted source asset; run `lykn build` again",
+            ));
+        }
+    }
+    Ok(program)
 }
 
 fn staged_jsr_imports(

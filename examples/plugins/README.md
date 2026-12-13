@@ -33,8 +33,49 @@ commands.
 
 ## Local provider and consumer
 
-The separate-project `lykn-project` adapter example follows below. It covers
-local build and invocation behavior without a package registry.
+### Generated local onboarding
+
+For a new local provider, let the provider author create and build it, then let
+the separate consumer add the explicit registration:
+
+```sh
+mkdir -p local-onboarding
+lykn plugin create greeter --path local-onboarding
+cd local-onboarding/greeter
+lykn build
+lykn test
+lykn dist
+cd ../..
+lykn new greeter-consumer --path local-onboarding
+cd local-onboarding/greeter-consumer
+lykn plugin add ../greeter --dry-run
+lykn plugin add ../greeter
+lykn plugin list
+lykn greeter test-command Ada
+```
+
+The installer statically reads the provider's v1 package metadata and writes
+the selected command to the consumer's `project.json`. It never builds or runs
+the provider. If the provider was not built, add can still register it, but
+invocation explains that the author must run `lykn build`; there is no implicit
+build. The generated registration uses `buildPolicy: "existing"`, so a 0.6
+host rejects that entry as an unknown provider field while preserving unrelated
+valid entries. This is distinct from the manual legacy adapter below, which
+omits the field and keeps build-on-invocation behavior.
+
+The installer grants only the two plugin context environment names and exact
+declared built asset files by default. `--runtime-arg=...` adds a bounded
+explicit read, write, environment or network scope; broad and wildcard grants
+are refused. If any manifest number is fractional, exponent-form, negative
+zero, or outside signed/unsigned 64-bit range, add and dry-run refuse without
+editing. This safe-editing limit also applies to unrelated settings; the manual
+registration route remains available.
+
+### Manual local provider and consumer
+
+The separate-project `lykn-project` adapter example below remains useful when
+you want to inspect or write the nested registration yourself. It covers local
+build and invocation behavior without a package registry.
 
 From this directory, build the CLI or use an installed `lykn` binary, then
 start in the consumer project:
