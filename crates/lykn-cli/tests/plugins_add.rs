@@ -203,7 +203,60 @@ fn public_create_build_test_dist_add_and_nested_consumer_invocation() {
         alias_preview.contains("\"name\": \"greeter-alias\""),
         "{alias_preview}"
     );
+    assert!(
+        alias_preview.contains("\"summary\": \"Run greeter-alias plugin\""),
+        "{alias_preview}"
+    );
     assert_eq!(fs::read(consumer.join("project.json")).unwrap(), original);
+
+    let alias_consumer = fixture.consumer("alias-consumer", "alias consumer parent");
+    let alias_nested = alias_consumer.join("packages/consumer/nested");
+    fs::create_dir_all(&alias_nested).unwrap();
+    let alias_added = fixture.run(
+        &alias_nested,
+        &["plugin", "add", source, "--as=greeter-alias"],
+    );
+    success(&alias_added);
+    let alias_manifest_path = alias_consumer.join("project.json");
+    let alias_manifest_bytes = fs::read(&alias_manifest_path).unwrap();
+    let alias_manifest: Value = serde_json::from_slice(&alias_manifest_bytes).unwrap();
+    let alias_registration = &alias_manifest["lykn"]["plugins"]["commands"][0];
+    assert_eq!(alias_registration["name"], "greeter-alias");
+    assert_eq!(alias_registration["summary"], "Run greeter-alias plugin");
+    for args in [&["plugin", "list"][..], &["--help"][..]] {
+        let output = success(&fixture.run(&alias_nested, args));
+        assert!(output.contains("greeter-alias"), "{output}");
+        assert!(output.contains("Run greeter-alias plugin"), "{output}");
+    }
+    let repeated_alias_add = success(&fixture.run(
+        &alias_nested,
+        &["plugin", "add", source, "--as=greeter-alias"],
+    ));
+    assert!(repeated_alias_add.contains("already configured identically"));
+    assert_eq!(
+        fs::read(&alias_manifest_path).unwrap(),
+        alias_manifest_bytes
+    );
+    let occupied_alias = fixture.run(
+        &alias_nested,
+        &[
+            "plugin",
+            "add",
+            source,
+            "--as=greeter-alias",
+            "--runtime-arg=--allow-env=TOOL_MODE",
+        ],
+    );
+    assert_eq!(occupied_alias.status.code(), Some(2));
+    assert!(
+        stderr(&occupied_alias).contains("already registered with different configuration"),
+        "{}",
+        stderr(&occupied_alias)
+    );
+    assert_eq!(
+        fs::read(&alias_manifest_path).unwrap(),
+        alias_manifest_bytes
+    );
 
     let added = success(&fixture.run(&nested, &["plugin", "add", source]));
     assert!(added.contains("Build the provider"), "{added}");
@@ -211,6 +264,7 @@ fn public_create_build_test_dist_add_and_nested_consumer_invocation() {
     let manifest: Value = serde_json::from_slice(&manifest_bytes).unwrap();
     let registration = &manifest["lykn"]["plugins"]["commands"][0];
     assert_eq!(registration["name"], "greeter");
+    assert_eq!(registration["summary"], "Run greeter plugin");
     assert_eq!(registration["provider"]["kind"], "lykn-project");
     assert_eq!(registration["provider"]["buildPolicy"], "existing");
     assert_eq!(registration["provider"]["package"], "@your-scope/greeter");
