@@ -1463,7 +1463,7 @@ fn copy_js_to_dist_from_build(
     dist_dir: &Path,
     nested_members: &[NestedWorkspaceMember],
 ) -> Result<(), DistError> {
-    for path in package_files_owned_by_member(build_dir, nested_members, |p| {
+    for path in package_files_excluding_nested_outputs(build_dir, nested_members, |p| {
         p.extension().is_some_and(|e| e == "js")
     })? {
         let relative = path.strip_prefix(build_dir).unwrap_or(&path);
@@ -1592,6 +1592,25 @@ where
             }
         })
         .collect()
+}
+
+fn package_files_excluding_nested_outputs<F>(
+    root: &Path,
+    nested_members: &[NestedWorkspaceMember],
+    predicate: F,
+) -> Result<Vec<PathBuf>, DistError>
+where
+    F: Fn(&Path) -> bool,
+{
+    Ok(package_files(root, predicate)?
+        .into_iter()
+        .filter(|path| {
+            let relative = path.strip_prefix(root).unwrap_or(path);
+            !nested_members
+                .iter()
+                .any(|member| relative.starts_with(&member.relative))
+        })
+        .collect())
 }
 
 fn collect_package_files<F>(
