@@ -29,7 +29,7 @@ impl Harness {
         fs::create_dir_all(provider.join("packages/override/nested")).unwrap();
         fs::create_dir_all(consumer.join("packages/app/nested")).unwrap();
         fs::write(provider.join("project.json"), r#"{"workspace":["packages/tool","packages/override"],"imports":{"tool/":"./target/lykn/build/tool/"},"lock":false}"#).unwrap();
-        fs::write(provider.join("packages/tool/deno.json"), r#"{"name":"@fixture/tool","exports":{".":"./exit-17.lykn","./kernel":"./exit-17.lyk","./cli":"./nested/project-main.lykn","./compiled":"./nested/project-main.js","./read":"./nested/project-read.lykn"}}"#).unwrap();
+        fs::write(provider.join("packages/tool/deno.json"), r#"{"name":"@fixture/tool","exports":{".":"./exit-17.lykn","./kernel":"./kernel-exit-17.lyk","./cli":"./nested/project-main.lykn","./compiled":"./nested/project-main.js","./read":"./nested/project-read.lykn"}}"#).unwrap();
         fs::write(
             provider.join("packages/override/deno.json"),
             r#"{"name":"@fixture/override","exports":"./nested/project-helper.lykn"}"#,
@@ -42,7 +42,7 @@ impl Harness {
         .unwrap();
         fs::copy(
             Path::new(FIXTURES).join("exit-17.lykn"),
-            provider.join("packages/tool/exit-17.lyk"),
+            provider.join("packages/tool/kernel-exit-17.lyk"),
         )
         .unwrap();
         fs::copy(
@@ -295,7 +295,7 @@ fn public_exports_runtime_permissions_and_stale_outputs_are_discriminated() {
 
     fs::write(
         h.provider.join("packages/tool/deno.json"),
-        r#"{"name":"@fixture/tool","exports":{"./kernel":"./exit-17.lyk"}}"#,
+        r#"{"name":"@fixture/tool","exports":{"./kernel":"./kernel-exit-17.lyk"}}"#,
     )
     .unwrap();
     h.registrations(vec![h.project_provider("./kernel", &["--no-prompt"])]);

@@ -648,7 +648,12 @@ body expression(s) are placed in the arrow function body. Explicit
 ```
 
 **Deno-specific conventions**:
-- File extensions required on local imports: `(import "./calc.js" (add))`
+- Plain `lykn compile` preserves the written import specifier; a `.js` suffix
+  remains the portable single-file form: `(import "./calc.js" (add))`. In a
+  workspace member, `lykn run`, `lykn build`, and `lykn dist` also resolve
+  literal relative `.lykn` and `.lyk` module imports to their emitted `.js`
+  files. See [ID-04a](15-lykn-cli.md#id-04a-lykn-run-run-lyknlyk-or-js-files)
+  for the package-aware boundary and standalone-run behavior.
 - Permissions are explicit: `deno run --allow-read --allow-net script.js`
 - Configuration in `deno.json`
 - Use `jsr:` specifiers for JSR packages, `npm:` for npm packages

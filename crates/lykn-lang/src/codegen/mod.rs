@@ -36,7 +36,7 @@ use crate::ast::sexpr::SExpr;
 use crate::error::LyknError;
 
 use emit::emit_statement;
-use format::JsWriter;
+use format::{JsWriter, ModuleSpecifierResolver};
 
 /// Emit a module (list of kernel forms) as JavaScript source text.
 ///
@@ -47,12 +47,30 @@ use format::JsWriter;
 /// identifier unchanged. Generated schema fields and other IR consumers rely
 /// on this boundary.
 pub fn emit_module_js(forms: &[SExpr]) -> Result<String, LyknError> {
-    emit_module_with_invocations(forms, &[])
+    emit_module_js_inner(forms, &[], None)
 }
 
+/// Emit a module while resolving literal runtime module specifiers at their
+/// actual import, re-export, and dynamic-import operands.
+pub fn emit_module_js_with_resolver(
+    forms: &[SExpr],
+    resolver: ModuleSpecifierResolver,
+) -> Result<String, LyknError> {
+    emit_module_js_inner(forms, &[], Some(resolver))
+}
+
+#[cfg(test)]
 pub(crate) fn emit_module_with_invocations(
     forms: &[SExpr],
     requests: &[host_invocation::InvocationRequest<'_>],
+) -> Result<String, LyknError> {
+    emit_module_js_inner(forms, requests, None)
+}
+
+fn emit_module_js_inner(
+    forms: &[SExpr],
+    requests: &[host_invocation::InvocationRequest<'_>],
+    module_specifier_resolver: Option<ModuleSpecifierResolver>,
 ) -> Result<String, LyknError> {
     if let Some(diagnostic) =
         crate::protected_host::validate_program(forms, crate::protected_host::InputDialect::Kernel)
@@ -73,6 +91,9 @@ pub(crate) fn emit_module_with_invocations(
             .to_string(),
         references.names,
     );
+    if let Some(resolver) = module_specifier_resolver {
+        w = w.with_module_specifier_resolver(resolver);
+    }
     let directives = forms
         .iter()
         .take_while(|form| matches!(form, SExpr::String { .. }))
@@ -113,6 +134,12 @@ mod tests {
     use super::*;
     use crate::reader::source_loc::Span;
     use std::fs;
+
+    #[test]
+    fn js_writer_remains_send_and_sync() {
+        fn assert_send_sync<T: Send + Sync>() {}
+        assert_send_sync::<JsWriter>();
+    }
     use std::path::PathBuf;
 
     fn s() -> Span {

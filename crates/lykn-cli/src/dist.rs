@@ -56,6 +56,10 @@ pub enum DistError {
     /// Workspace identities or generated package output directories collide.
     #[error("ambiguous workspace package identity at {}: {message}", path.display())]
     WorkspaceIdentity { path: PathBuf, message: String },
+
+    /// A source module edge cannot be represented safely in the staged ESM graph.
+    #[error("invalid source module import in {}: {message}", importer.display())]
+    SourceModuleImport { importer: PathBuf, message: String },
 }
 
 // ---------------------------------------------------------------------------
@@ -87,6 +91,13 @@ struct WorkspacePackage {
     source: PathBuf,
     config: PackageConfig,
     short_name: String,
+}
+
+#[derive(Debug, Clone)]
+struct NestedWorkspaceMember {
+    root: PathBuf,
+    relative: PathBuf,
+    name: String,
 }
 
 type PluginPayload = (BTreeMap<String, ExportTarget>, Vec<PathBuf>);
@@ -546,6 +557,44 @@ fn workspace_packages(
     Ok(packages)
 }
 
+fn nested_workspace_members(
+    package: &WorkspacePackage,
+    packages: &[WorkspacePackage],
+) -> Result<Vec<NestedWorkspaceMember>, DistError> {
+    let package_root = package
+        .source
+        .canonicalize()
+        .map_err(|source| DistError::Io {
+            path: package.source.clone(),
+            source,
+        })?;
+    let mut nested = Vec::new();
+    for candidate in packages {
+        if candidate.member == package.member {
+            continue;
+        }
+        let root = candidate
+            .source
+            .canonicalize()
+            .map_err(|source| DistError::Io {
+                path: candidate.source.clone(),
+                source,
+            })?;
+        if root != package_root && root.starts_with(&package_root) {
+            let Ok(relative) = root.strip_prefix(&package_root).map(Path::to_path_buf) else {
+                continue;
+            };
+            nested.push(NestedWorkspaceMember {
+                root,
+                relative,
+                name: candidate.member.clone(),
+            });
+        }
+    }
+    nested.sort_by(|left, right| left.root.cmp(&right.root));
+    Ok(nested)
+}
+
 /// Resolve a live source plugin export using the publisher's validators.
 ///
 /// This checks workspace identity, plugin metadata, export admission, live
@@ -585,7 +634,8 @@ pub fn plugin_source_entrypoint(
             format!("export key {public_key:?} is not an admitted plugin entrypoint"),
         ));
     }
-    let outputs = live_js_outputs(&package.source, &package.config, &assets)?;
+    let nested_members = nested_workspace_members(package, &packages)?;
+    let outputs = live_js_outputs(&package.source, &package.config, &assets, &nested_members)?;
     let target = exports.get(public_key).ok_or_else(|| {
         plugin_error(
             &package.config,
@@ -716,9 +766,10 @@ fn live_js_outputs(
     package_root: &Path,
     pkg: &PackageConfig,
     assets: &[PathBuf],
+    nested_members: &[NestedWorkspaceMember],
 ) -> Result<HashSet<PathBuf>, DistError> {
     let mut outputs = HashSet::new();
-    for path in package_files(package_root, |path| {
+    for path in package_files_owned_by_member(package_root, nested_members, |path| {
         path.extension()
             .and_then(|extension| extension.to_str())
             .is_some_and(|extension| matches!(extension, "js" | "lykn" | "lyk"))
@@ -887,6 +938,7 @@ fn stage_runtime(
     pkg_config: &config::PackageConfig,
     project_imports: &IndexMap<String, String>,
     staged_imports: Option<&IndexMap<String, String>>,
+    nested_members: &[NestedWorkspaceMember],
 ) -> Result<(), DistError> {
     let sname = config::short_name(&pkg_config.name);
     let dist_dir = project_root.join("target/lykn/dist").join(sname);
@@ -895,12 +947,12 @@ fn stage_runtime(
     let plugin_payload = validate_plugin(&pkg_path, pkg_config)?;
     let live_outputs = plugin_payload
         .as_ref()
-        .map(|(_, assets)| live_js_outputs(&pkg_path, pkg_config, assets))
+        .map(|(_, assets)| live_js_outputs(&pkg_path, pkg_config, assets, nested_members))
         .transpose()?;
 
     let emit_dts = pkg_config.lykn.emit_dts.unwrap_or(true);
-    compile_lykn_sources(&pkg_path, &build_dir, emit_dts)?;
-    copy_js_to_build(&pkg_path, &build_dir)?;
+    compile_lykn_sources(&pkg_path, &build_dir, emit_dts, nested_members)?;
+    copy_js_to_build(&pkg_path, &build_dir, nested_members)?;
     if let Some((_, assets)) = &plugin_payload {
         copy_plugin_assets(&pkg_path, &build_dir, pkg_config, assets)?;
     }
@@ -952,17 +1004,18 @@ fn stage_macro_module(
     project_root: &Path,
     pkg_dir: &str,
     pkg_config: &config::PackageConfig,
+    nested_members: &[NestedWorkspaceMember],
 ) -> Result<(), DistError> {
     let sname = config::short_name(&pkg_config.name);
     let dist_dir = project_root.join("target/lykn/dist").join(sname);
     let pkg_path = project_root.join(pkg_dir);
 
     prepare_dist_dir(&dist_dir)?;
-    copy_all_files(&pkg_path, &dist_dir)?;
+    copy_all_files(&pkg_path, &dist_dir, nested_members)?;
 
     let build_dir = project_root.join("target/lykn/build").join(sname);
     if build_dir.exists() {
-        copy_js_to_dist_from_build(&build_dir, &dist_dir)?;
+        copy_js_to_dist_from_build(&build_dir, &dist_dir, nested_members)?;
     }
 
     let stub = format!("export const VERSION = \"{}\";\n", pkg_config.version);
@@ -984,6 +1037,7 @@ fn stage_tooling(
     pkg_config: &config::PackageConfig,
     project_imports: &IndexMap<String, String>,
     staged_imports: Option<&IndexMap<String, String>>,
+    nested_members: &[NestedWorkspaceMember],
 ) -> Result<(), DistError> {
     stage_runtime(
         project_root,
@@ -991,6 +1045,7 @@ fn stage_tooling(
         pkg_config,
         project_imports,
         staged_imports,
+        nested_members,
     )
 }
 
@@ -998,14 +1053,193 @@ fn stage_tooling(
 // Helpers
 // ---------------------------------------------------------------------------
 
-/// Compile any `.lykn` source files in the package directory that don't
-/// have a corresponding `.js` file in `build_dir` (or whose `.js` is older
-/// than the source). Compiled output goes to `build_dir`, not next to source.
+/// Validate the package's emitted JavaScript namespace before writing output.
+/// Lykn source modules share the `.js` namespace with handwritten JavaScript,
+/// so their output paths must be unique before an incremental build can reuse
+/// or replace any artifacts.
+fn source_module_inventory(
+    pkg_path: &Path,
+    nested_members: &[NestedWorkspaceMember],
+) -> Result<HashSet<PathBuf>, DistError> {
+    let package_root = pkg_path.canonicalize().map_err(|source| DistError::Io {
+        path: pkg_path.to_path_buf(),
+        source,
+    })?;
+    let mut outputs = BTreeMap::<PathBuf, PathBuf>::new();
+    let mut sources = HashSet::new();
+
+    for path in package_files_owned_by_member(pkg_path, nested_members, |path| {
+        path.extension()
+            .is_some_and(|extension| matches!(extension.to_str(), Some("lykn" | "lyk" | "js")))
+    })? {
+        let relative = path.strip_prefix(pkg_path).unwrap_or(&path).to_path_buf();
+        let is_source = relative
+            .extension()
+            .is_some_and(|extension| matches!(extension.to_str(), Some("lykn" | "lyk")));
+        if is_source {
+            let canonical = path.canonicalize().map_err(|source| DistError::Io {
+                path: path.clone(),
+                source,
+            })?;
+            if !canonical.starts_with(&package_root) {
+                return Err(DistError::SourceModuleImport {
+                    importer: path,
+                    message:
+                        "Lykn source path resolves through a symlink outside its workspace member"
+                            .to_owned(),
+                });
+            }
+        }
+        let output = relative.with_extension("js");
+        if let Some(previous) = outputs.insert(output.clone(), relative.clone()) {
+            return Err(DistError::SourceModuleImport {
+                importer: path,
+                message: format!(
+                    "{} and {} both emit {}",
+                    previous.display(),
+                    relative.display(),
+                    output.display()
+                ),
+            });
+        }
+        if is_source {
+            sources.insert(relative);
+        }
+    }
+
+    Ok(sources)
+}
+
+/// Resolve literal runtime module operands against the current package and
+/// rewrite source-language suffixes to their mirrored JavaScript outputs.
+/// Compiler-only calls never pass through this package-aware transformation.
+fn resolve_source_module_specifier(
+    specifier: &str,
+    importer: &Path,
+    pkg_path: &Path,
+    sources: &HashSet<PathBuf>,
+    nested_members: &[NestedWorkspaceMember],
+) -> Result<Option<String>, DistError> {
+    if !(specifier.starts_with("./") || specifier.starts_with("../"))
+        || !(specifier.ends_with(".lykn") || specifier.ends_with(".lyk"))
+    {
+        return Ok(None);
+    }
+
+    let original = specifier;
+    if original.contains('\\')
+        || original.contains('?')
+        || original.contains('#')
+        || original.contains('%')
+    {
+        return Err(DistError::SourceModuleImport {
+            importer: importer.to_path_buf(),
+            message: format!("unsupported local module specifier {original:?}"),
+        });
+    }
+    let importer_relative = importer.strip_prefix(pkg_path).unwrap_or(importer);
+    let mut normalized = importer_relative
+        .parent()
+        .unwrap_or(Path::new(""))
+        .to_path_buf();
+    for component in Path::new(&original).components() {
+        match component {
+            std::path::Component::CurDir => {}
+            std::path::Component::Normal(part) => normalized.push(part),
+            std::path::Component::ParentDir => {
+                if !normalized.pop() {
+                    return Err(DistError::SourceModuleImport {
+                        importer: importer.to_path_buf(),
+                        message: format!(
+                            "local module specifier {original:?} escapes its workspace member"
+                        ),
+                    });
+                }
+            }
+            _ => {
+                return Err(DistError::SourceModuleImport {
+                    importer: importer.to_path_buf(),
+                    message: format!("unsupported local module specifier {original:?}"),
+                });
+            }
+        }
+    }
+    let target_path = pkg_path.join(&normalized);
+    let canonical_root = pkg_path.canonicalize().map_err(|source| DistError::Io {
+        path: pkg_path.to_path_buf(),
+        source,
+    })?;
+    let canonical_target =
+        target_path
+            .canonicalize()
+            .map_err(|_| DistError::SourceModuleImport {
+                importer: importer.to_path_buf(),
+                message: format!("local Lykn module {original:?} does not exist"),
+            })?;
+    if !canonical_target.starts_with(&canonical_root) {
+        return Err(DistError::SourceModuleImport {
+            importer: importer.to_path_buf(),
+            message: format!(
+                "local module specifier {original:?} resolves through a symlink outside its workspace member"
+            ),
+        });
+    }
+    if let Some(member) = nested_members
+        .iter()
+        .find(|member| canonical_target.starts_with(&member.root))
+    {
+        return Err(DistError::SourceModuleImport {
+            importer: importer.to_path_buf(),
+            message: format!(
+                "local Lykn module {original:?} belongs to nested workspace member {:?}",
+                member.name
+            ),
+        });
+    }
+    if !sources.contains(&normalized) {
+        return Err(DistError::SourceModuleImport {
+            importer: importer.to_path_buf(),
+            message: format!(
+                "local Lykn module {original:?} is not part of this workspace member's source inventory"
+            ),
+        });
+    }
+    Ok(Some(format!(
+        "{}.js",
+        original.rsplit_once('.').map_or(original, |(stem, _)| stem)
+    )))
+}
+
+/// Validate every source module and compile changed `.lykn`/`.lyk` outputs.
+/// Existing outputs are reused only when both timestamps and emitted bytes
+/// agree; this also repairs artifacts produced by earlier compiler versions.
+/// Compiled output goes to `build_dir`, not next to source.
 fn compile_lykn_sources(
     pkg_path: &Path,
     build_dir: &Path,
     emit_dts: bool,
+    nested_members: &[NestedWorkspaceMember],
 ) -> Result<(), DistError> {
+    for member in nested_members {
+        let nested_output = build_dir.join(&member.relative);
+        if nested_output.exists() {
+            fs::remove_dir_all(&nested_output).map_err(|source| DistError::Io {
+                path: nested_output,
+                source,
+            })?;
+        }
+    }
+    let sources = match source_module_inventory(pkg_path, nested_members) {
+        Ok(sources) => sources,
+        Err(error) => {
+            // This directory contains only generated artifacts. Removing it
+            // prevents a previously successful build from surviving a newly
+            // discovered source/output collision or unsafe source edge.
+            let _ = fs::remove_dir_all(build_dir);
+            return Err(error);
+        }
+    };
+    let sources = std::sync::Arc::new(sources);
     let imports: Option<std::collections::HashMap<String, String>> =
         config::read_project_config_optional().map(|c| c.imports.into_iter().collect());
 
@@ -1014,7 +1248,7 @@ fn compile_lykn_sources(
         source: e,
     })?;
 
-    for path in package_files(pkg_path, |p| {
+    for path in package_files_owned_by_member(pkg_path, nested_members, |p| {
         p.extension().is_some_and(|e| e == "lykn" || e == "lyk")
     })? {
         let relative = path.strip_prefix(pkg_path).unwrap_or(&path);
@@ -1025,7 +1259,7 @@ fn compile_lykn_sources(
                 .and_then(|(src, dst)| Ok(src.modified()? > dst.modified()?))
                 .unwrap_or(true);
 
-        if needs_compile {
+        {
             let source = fs::read_to_string(&path).map_err(|e| DistError::Io {
                 path: path.clone(),
                 source: e,
@@ -1076,22 +1310,57 @@ fn compile_lykn_sources(
                     path: path.clone(),
                     source,
                 })?;
-            let js = lykn_lang::codegen::emit_module_js(&kernel).map_err(|e| DistError::Io {
-                path: js_path.clone(),
-                source: std::io::Error::new(std::io::ErrorKind::InvalidData, e.to_string()),
-            })?;
-            write_text(&js_path, &js)?;
-
-            if emit_dts {
-                let file_str = path.display().to_string();
-                let (dts_content, dts_warnings) =
-                    lykn_lang::emitter::dts::emit_dts_module(&unit, &file_str);
-                for w in &dts_warnings {
-                    eprintln!("{w}");
+            let importer = path.clone();
+            let package_path = pkg_path.to_path_buf();
+            let source_inventory = std::sync::Arc::clone(&sources);
+            let nested_members = nested_members.to_vec();
+            let resolver: lykn_lang::codegen::format::ModuleSpecifierResolver =
+                std::sync::Arc::new(move |specifier: &str, span| {
+                    match resolve_source_module_specifier(
+                        specifier,
+                        &importer,
+                        &package_path,
+                        source_inventory.as_ref(),
+                        &nested_members,
+                    ) {
+                        Ok(resolved) => Ok(resolved),
+                        Err(error) => Err(lykn_lang::error::LyknError::Codegen(
+                            lykn_lang::diagnostics::Diagnostic {
+                                severity: lykn_lang::diagnostics::Severity::Error,
+                                message: error.to_string(),
+                                span,
+                                suggestion: None,
+                            },
+                        )),
+                    }
+                });
+            let js = match lykn_lang::codegen::emit_module_js_with_resolver(&kernel, resolver) {
+                Ok(js) => js,
+                Err(source) => {
+                    let _ = fs::remove_dir_all(build_dir);
+                    return Err(DistError::Language {
+                        path: path.clone(),
+                        source,
+                    });
                 }
-                if !dts_content.is_empty() {
-                    let dts_path = js_path.with_extension("d.ts");
-                    write_text(&dts_path, &dts_content)?;
+            };
+            let output_changed = fs::read_to_string(&js_path)
+                .map(|existing| existing != js)
+                .unwrap_or(true);
+            if needs_compile || output_changed {
+                write_text(&js_path, &js)?;
+
+                if emit_dts {
+                    let file_str = path.display().to_string();
+                    let (dts_content, dts_warnings) =
+                        lykn_lang::emitter::dts::emit_dts_module(&unit, &file_str);
+                    for w in &dts_warnings {
+                        eprintln!("{w}");
+                    }
+                    if !dts_content.is_empty() {
+                        let dts_path = js_path.with_extension("d.ts");
+                        write_text(&dts_path, &dts_content)?;
+                    }
                 }
             }
         }
@@ -1101,13 +1370,19 @@ fn compile_lykn_sources(
 
 /// Copy handwritten `.js` files from the package directory into `build_dir`.
 /// Uses mtime-based staleness: only copies when source is newer than target.
-fn copy_js_to_build(pkg_path: &Path, build_dir: &Path) -> Result<(), DistError> {
+fn copy_js_to_build(
+    pkg_path: &Path,
+    build_dir: &Path,
+    nested_members: &[NestedWorkspaceMember],
+) -> Result<(), DistError> {
     fs::create_dir_all(build_dir).map_err(|e| DistError::Io {
         path: build_dir.to_path_buf(),
         source: e,
     })?;
 
-    for path in package_files(pkg_path, |p| p.extension().is_some_and(|e| e == "js"))? {
+    for path in package_files_owned_by_member(pkg_path, nested_members, |p| {
+        p.extension().is_some_and(|e| e == "js")
+    })? {
         let relative = path.strip_prefix(pkg_path).unwrap_or(&path);
         let target = build_dir.join(relative);
         let needs_copy = !target.exists()
@@ -1183,8 +1458,14 @@ fn copy_js_files(
 }
 
 /// Copy compiled `.js` files from the build directory into the dist directory.
-fn copy_js_to_dist_from_build(build_dir: &Path, dist_dir: &Path) -> Result<(), DistError> {
-    for path in package_files(build_dir, |p| p.extension().is_some_and(|e| e == "js"))? {
+fn copy_js_to_dist_from_build(
+    build_dir: &Path,
+    dist_dir: &Path,
+    nested_members: &[NestedWorkspaceMember],
+) -> Result<(), DistError> {
+    for path in package_files_excluding_nested_outputs(build_dir, nested_members, |p| {
+        p.extension().is_some_and(|e| e == "js")
+    })? {
         let relative = path.strip_prefix(build_dir).unwrap_or(&path);
         let target = dist_dir.join(relative);
         if !target.exists() {
@@ -1204,8 +1485,12 @@ fn copy_js_to_dist_from_build(build_dir: &Path, dist_dir: &Path) -> Result<(), D
 }
 
 /// Copy all files (`.js`, `.lykn`, etc.) from the source directory to dist.
-fn copy_all_files(src: &Path, dst: &Path) -> Result<(), DistError> {
-    for path in package_files(src, |_| true)? {
+fn copy_all_files(
+    src: &Path,
+    dst: &Path,
+    nested_members: &[NestedWorkspaceMember],
+) -> Result<(), DistError> {
+    for path in package_files_owned_by_member(src, nested_members, |_| true)? {
         if path
             .file_name()
             .is_some_and(|filename| filename == "deno.json")
@@ -1275,6 +1560,57 @@ where
     collect_package_files(root, root, &predicate, &mut files)?;
     files.sort();
     Ok(files)
+}
+
+fn package_files_owned_by_member<F>(
+    root: &Path,
+    nested_members: &[NestedWorkspaceMember],
+    predicate: F,
+) -> Result<Vec<PathBuf>, DistError>
+where
+    F: Fn(&Path) -> bool,
+{
+    package_files(root, predicate)?
+        .into_iter()
+        .filter_map(|path| {
+            let canonical = match path.canonicalize() {
+                Ok(canonical) => canonical,
+                Err(source) => {
+                    return Some(Err(DistError::Io {
+                        path: path.clone(),
+                        source,
+                    }));
+                }
+            };
+            if nested_members
+                .iter()
+                .any(|member| canonical.starts_with(&member.root))
+            {
+                None
+            } else {
+                Some(Ok(path))
+            }
+        })
+        .collect()
+}
+
+fn package_files_excluding_nested_outputs<F>(
+    root: &Path,
+    nested_members: &[NestedWorkspaceMember],
+    predicate: F,
+) -> Result<Vec<PathBuf>, DistError>
+where
+    F: Fn(&Path) -> bool,
+{
+    Ok(package_files(root, predicate)?
+        .into_iter()
+        .filter(|path| {
+            let relative = path.strip_prefix(root).unwrap_or(path);
+            !nested_members
+                .iter()
+                .any(|member| relative.starts_with(&member.relative))
+        })
+        .collect())
 }
 
 fn collect_package_files<F>(
@@ -1455,18 +1791,19 @@ pub fn build_project(project_root: &Path) -> Result<Vec<BuiltPackage>, DistError
 
     let mut built = Vec::new();
 
-    for package in packages {
+    for package in &packages {
+        let nested_members = nested_workspace_members(package, &packages)?;
         let plugin_payload = validate_plugin(&package.source, &package.config)?;
         if let Some((_, assets)) = &plugin_payload {
-            live_js_outputs(&package.source, &package.config, assets)?;
+            live_js_outputs(&package.source, &package.config, assets, &nested_members)?;
         }
         let build_dir = project_root
             .join("target/lykn/build")
             .join(&package.short_name);
 
         let emit_dts = package.config.lykn.emit_dts.unwrap_or(true);
-        compile_lykn_sources(&package.source, &build_dir, emit_dts)?;
-        copy_js_to_build(&package.source, &build_dir)?;
+        compile_lykn_sources(&package.source, &build_dir, emit_dts, &nested_members)?;
+        copy_js_to_build(&package.source, &build_dir, &nested_members)?;
         if let Some((_, assets)) = &plugin_payload {
             copy_plugin_assets(&package.source, &build_dir, &package.config, assets)?;
             if let Some((exports, assets)) = &plugin_payload {
@@ -1476,7 +1813,7 @@ pub fn build_project(project_root: &Path) -> Result<Vec<BuiltPackage>, DistError
 
         built.push(BuiltPackage {
             name: package.config.name.clone(),
-            short_name: package.short_name,
+            short_name: package.short_name.clone(),
             version: package.config.version.clone(),
             kind: package.config.lykn.kind,
         });
@@ -1519,6 +1856,7 @@ pub fn build_dist(project_root: &Path) -> Result<Vec<BuiltPackage>, DistError> {
     for package in &packages {
         let pkg_config = &package.config;
         let sname = package.short_name.clone();
+        let nested_members = nested_workspace_members(package, &packages)?;
 
         match pkg_config.lykn.kind {
             PackageKind::Runtime => {
@@ -1528,10 +1866,11 @@ pub fn build_dist(project_root: &Path) -> Result<Vec<BuiltPackage>, DistError> {
                     pkg_config,
                     &project_config.imports,
                     staged_imports.as_ref(),
+                    &nested_members,
                 )?;
             }
             PackageKind::MacroModule => {
-                stage_macro_module(project_root, &package.member, pkg_config)?;
+                stage_macro_module(project_root, &package.member, pkg_config, &nested_members)?;
             }
             PackageKind::Tooling => {
                 stage_tooling(
@@ -1540,6 +1879,7 @@ pub fn build_dist(project_root: &Path) -> Result<Vec<BuiltPackage>, DistError> {
                     pkg_config,
                     &project_config.imports,
                     staged_imports.as_ref(),
+                    &nested_members,
                 )?;
             }
         }

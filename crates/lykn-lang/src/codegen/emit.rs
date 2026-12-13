@@ -1697,6 +1697,19 @@ fn emit_field_name(w: &mut JsWriter, expr: &SExpr) -> Result<(), LyknError> {
 
 // ── Modules ────────────────────────────────────────────────────────────
 
+fn emit_module_path(w: &mut JsWriter, expr: &SExpr) -> Result<(), LyknError> {
+    if let SExpr::String { value, span } = expr
+        && let Some(resolved) = w.resolve_module_specifier(value, *span)?
+    {
+        let resolved = SExpr::String {
+            value: resolved,
+            span: *span,
+        };
+        return emit_expr(w, &resolved, 0);
+    }
+    emit_expr(w, expr, 0)
+}
+
 fn emit_import(w: &mut JsWriter, args: &[SExpr]) -> Result<(), LyknError> {
     // (import "mod")
     // (import "mod" name)
@@ -1713,7 +1726,7 @@ fn emit_import(w: &mut JsWriter, args: &[SExpr]) -> Result<(), LyknError> {
     match args.len() {
         1 => {
             // Side-effect import.
-            emit_expr(w, module_path, 0)?;
+            emit_module_path(w, module_path)?;
         }
         2 => {
             // Default import or named imports.
@@ -1722,13 +1735,13 @@ fn emit_import(w: &mut JsWriter, args: &[SExpr]) -> Result<(), LyknError> {
                     // Named imports.
                     emit_import_specifiers(w, values)?;
                     w.write(" from ");
-                    emit_expr(w, module_path, 0)?;
+                    emit_module_path(w, module_path)?;
                 }
                 _ => {
                     // Default import.
                     emit_expr(w, &args[1], 0)?;
                     w.write(" from ");
-                    emit_expr(w, module_path, 0)?;
+                    emit_module_path(w, module_path)?;
                 }
             }
         }
@@ -1740,7 +1753,7 @@ fn emit_import(w: &mut JsWriter, args: &[SExpr]) -> Result<(), LyknError> {
                 emit_import_specifiers(w, values)?;
             }
             w.write(" from ");
-            emit_expr(w, module_path, 0)?;
+            emit_module_path(w, module_path)?;
         }
     }
 
@@ -1815,7 +1828,7 @@ fn emit_export(w: &mut JsWriter, args: &[SExpr]) -> Result<(), LyknError> {
     {
         emit_export_names(w, &values[1..])?;
         w.write(" from ");
-        emit_expr(w, &args[0], 0)?;
+        emit_module_path(w, &args[0])?;
         w.semicolon();
         return Ok(());
     }
@@ -1863,7 +1876,7 @@ fn emit_export_names(w: &mut JsWriter, specs: &[SExpr]) -> Result<(), LyknError>
 fn emit_dynamic_import(w: &mut JsWriter, args: &[SExpr]) -> Result<(), LyknError> {
     w.write("import(");
     if let Some(expr) = args.first() {
-        emit_expr(w, expr, 0)?;
+        emit_module_path(w, expr)?;
     }
     w.write(")");
     Ok(())
