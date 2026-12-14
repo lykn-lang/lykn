@@ -97,8 +97,8 @@ fn check_match_with_owner_lookup<'a>(
         }
     }
 
-    // Only prior unguarded rows guarantee coverage. Check every current row,
-    // including guarded rows, against that unconditional prefix.
+    // Only prior unguarded, structurally unrestricted rows guarantee
+    // coverage. Check every current row, including guarded rows, against it.
     let mut prior_matrix: Vec<Vec<DeconPattern>> = Vec::new();
     for (i, (pattern, guarded)) in decon_patterns.iter().enumerate() {
         let row = vec![pattern.clone()];
@@ -111,12 +111,21 @@ fn check_match_with_owner_lookup<'a>(
             });
         }
 
-        if !guarded {
+        if !guarded && !contains_structural(pattern) {
             prior_matrix.push(row);
         }
     }
 
     diagnostics
+}
+
+/// Return whether a pattern contains a structural constraint at any depth.
+fn contains_structural(pattern: &DeconPattern) -> bool {
+    match pattern {
+        DeconPattern::Structural { .. } => true,
+        DeconPattern::Constructor { fields, .. } => fields.iter().any(contains_structural),
+        DeconPattern::Literal(_) | DeconPattern::Wildcard | DeconPattern::TypeKeyword(_) => false,
+    }
 }
 
 /// Infer which type the match is dispatching on by inspecting patterns.
@@ -812,6 +821,134 @@ mod tests {
             diags
                 .iter()
                 .any(|d| d.message.contains("unknown constructor"))
+        );
+    }
+
+    #[test]
+    fn structural_prior_row_does_not_make_wildcard_unreachable() {
+        let unit = analyze_source(
+            "(match response\n\
+               ((obj :ok true) :success)\n\
+               (_ :fallback))",
+        )
+        .expect("structural match remains accepted");
+
+        let unreachable: Vec<_> = unit
+            .diagnostics()
+            .iter()
+            .filter(|diagnostic| {
+                diagnostic.severity == Severity::Warning
+                    && diagnostic.message == "unreachable match clause"
+            })
+            .collect();
+        assert!(
+            unreachable.is_empty(),
+            "an opaque structural predecessor cannot prove the fallback unreachable: {unreachable:?}"
+        );
+    }
+
+    #[test]
+    fn nested_structural_prior_rows_do_not_hide_constructor_fallback() {
+        let unit = analyze_source(
+            "(type Envelope (Entry :object headers :object payload) End)\n\
+             (match envelope\n\
+               ((Entry _ (obj :kind kind)) kind)\n\
+               ((Entry _ _) :fallback)\n\
+               (End :end))",
+        )
+        .expect("nested structural match remains accepted");
+
+        let unreachable: Vec<_> = unit
+            .diagnostics()
+            .iter()
+            .filter(|diagnostic| {
+                diagnostic.severity == Severity::Warning
+                    && diagnostic.message == "unreachable match clause"
+            })
+            .collect();
+        assert!(
+            unreachable.is_empty(),
+            "a structural constraint in the later constructor field is opaque for predecessor coverage: {unreachable:?}"
+        );
+    }
+
+    #[test]
+    fn wildcard_prior_row_still_makes_current_structural_row_unreachable() {
+        let unit = analyze_source(
+            "(match response\n\
+               (_ :fallback)\n\
+               ((obj :ok true) :success))",
+        )
+        .expect("wildcard before structural match remains accepted");
+
+        let warnings: Vec<_> = unit
+            .diagnostics()
+            .iter()
+            .filter(|diagnostic| diagnostic.severity == Severity::Warning)
+            .collect();
+        assert_eq!(
+            warnings,
+            [&Diagnostic {
+                severity: Severity::Warning,
+                message: "unreachable match clause".into(),
+                span: Span::new(
+                    crate::reader::source_loc::SourceLoc { line: 3, column: 1 },
+                    crate::reader::source_loc::SourceLoc {
+                        line: 3,
+                        column: 26
+                    },
+                ),
+                suggestion: Some("remove this clause or reorder patterns".into()),
+            }]
+        );
+    }
+
+    #[test]
+    fn unrestricted_constructor_fields_still_hide_current_structural_row() {
+        let unit = analyze_source(
+            "(type Envelope (Entry :object headers :object payload) End)\n\
+             (match envelope\n\
+               ((Entry _ _) :fallback)\n\
+               ((Entry _ (obj :kind value)) value)\n\
+               (End :end))",
+        )
+        .expect("unrestricted constructor fields before structural match remain accepted");
+
+        let warnings: Vec<_> = unit
+            .diagnostics()
+            .iter()
+            .filter(|diagnostic| {
+                diagnostic.severity == Severity::Warning
+                    && diagnostic.message == "unreachable match clause"
+            })
+            .collect();
+        assert_eq!(
+            warnings,
+            [&Diagnostic {
+                severity: Severity::Warning,
+                message: "unreachable match clause".into(),
+                span: Span::new(
+                    crate::reader::source_loc::SourceLoc { line: 4, column: 1 },
+                    crate::reader::source_loc::SourceLoc {
+                        line: 4,
+                        column: 36
+                    },
+                ),
+                suggestion: Some("remove this clause or reorder patterns".into()),
+            }]
+        );
+    }
+
+    #[test]
+    fn structural_only_match_remains_accepted_by_analysis() {
+        let unit = analyze_source(
+            "(match response\n\
+               ((obj :ok true) :success))",
+        )
+        .expect("structural-only match remains accepted");
+        assert!(
+            unit.diagnostics().is_empty(),
+            "the held open-fallback check must not change in this slice"
         );
     }
 }
