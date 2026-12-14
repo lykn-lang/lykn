@@ -47,12 +47,23 @@ at SHA-256
 `b35586f221b15bb9a9d9c23af0f1d1afaabc3a55a801eafbef6084a323800628`.
 The sandboxed attempt could not fetch cold JSR test dependencies. The
 unchanged network-enabled rerun passed.
+[Independent rebased-candidate verification](release-linear-verification.tar.gz)
+retains both attempts, the focused checks and exact source receipts. The
+verified archive SHA-256 is
+`a8e81ff0cd027983d5985ab297be0da6b792914737abe6791efc56dbd9b0397a`.
 
 After the independent release of the build lease, local
 `release/0.6.x` fast-forwarded from `3bdca96c` to `ead939c3`.
 Committed citations passed again for 64 documents and 601 historical
 citations. The checkout was clean. GitHub remains at the verified
 history-and-policy revision `3bdca96c`.
+
+The exact local release checkout built successfully with
+`make build-release`. Its `bin/lykn` SHA-256 is
+`e8b866f6fb2ea7d158f23d2c0df56403cf416ff428b08416e0261f7b41325042`.
+That binary rejected the incompatible typed literal through `check`
+with an empty stdout and compiled the complete inline-exported match.
+The emitted module printed `hello`.
 
 The synchronized guidance is committed locally in main, the managed release
 and planning worktrees, and the Lykn task worktrees used by this project.
