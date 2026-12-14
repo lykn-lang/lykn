@@ -865,6 +865,14 @@ and release5408 unchanged; all Project07/future package/type/human duties persis
 
 #### NE-C13 — statement-position guarded match continuation (source-only)
 
+**Residual warning component opened 2026-12-14.**
+[Arc01 S23](arc01-compiler-semantic-integrity/slice23-guard-aware-match-usefulness/slice-plan.md)
+owns earlier guarded rows incorrectly contributing guaranteed usefulness
+coverage, reproduced again on release `7fb021a3` by Project11 fixture replay.
+Native warning-only correction and Book §4 are authorized on dedicated task
+branches. Runtime/scope acceptance below remains separate. Structural
+usefulness and wider native/public enforcement remain held.
+
 **Native clause scope accepted 2026-11-09.** S12 reproduces the
 former sibling dispatch and structural macro failures, then verifies
 the borrowed per-clause plan in resolver, Pass2 and shadow lint at

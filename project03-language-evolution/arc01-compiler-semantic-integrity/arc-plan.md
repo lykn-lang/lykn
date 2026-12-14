@@ -9,6 +9,18 @@ related: [project07-core-library-research]
 
 # Compiler semantic integrity
 
+## Guard-aware usefulness opened — 2026-12-14
+
+Operator-authorized [S23](slice23-guard-aware-match-usefulness/slice-plan.md)
+corrects only earlier guarded rows being counted as guaranteed native coverage
+for reachability, with paired Book chapter10 §4. Exact release baseline is
+`7fb021a320762b9cfc7059081071ae29d6b7d015`; source and Book use dedicated
+task branches. Luna6 High CC and separate Sol6.1 High CDC operate through this
+one slice only. Structural usefulness, wider coverage and public analysis remain
+held under the Project11 sequence. NE-C13 runtime acceptance is retained;
+this is its distinct residual diagnostic component. CI-04/05 and all other
+parent criteria stay open. No integration, publication or further push.
+
 ## Ordered lexical calls opened — 2026-11-10
 
 The [independent local release gate](slice16-completion-headers-and-lazy-operands/artifacts/release-integration-6c9dbd5c.md)
@@ -589,6 +601,10 @@ publication, hosted CI, new dependencies, corpus scan or next unit is authorized
    implementation approval is inferred from this planning request.
 
 ## Version history
+
+2026-12-14 — Open S23 for the guard-only component of Project11's native
+warning candidate after exact-release preflight. Structural diagnostics remain
+a separate held component; existing completion and public ADT owners unchanged.
 
 - 2026-11-08 v0.26: Resolved H1 host policy into explicit Arc03 delivery/dependency,
   retaining all completion rows/history and avoiding a circular source dependency.
