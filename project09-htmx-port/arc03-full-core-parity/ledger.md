@@ -11,7 +11,11 @@
 | FC-07 | All retained findings and tactical holds have explicit resolutions | Silent-drop walk, exact gates, independent judgment and CDC arc retrospective | serious | CF3.2 | open | | Open ordinary core blocker prevents complete status. |
 
 Current child evidence: [S01 accepted six-row reconciliation](slice01-dom-process-lifecycle/cdc-verification.md)
-at source1539449b supports only its bounded DOM lifecycle capability. S02 is
-active on the verified lease. FC-01 and every arc composition row remain open;
-exact method/CSS-parent/outer/load and sequence assertions keep the child-recorded
-future owners. No project core-parity acceptance is inferred from child closure.
+at source1539449b supports only its bounded DOM lifecycle capability.
+[S02 accepted six-row reconciliation](slice02-dom-queries-and-inheritance/cdc-verification.md)
+at source388ce367 adds queries/inheritance, including the actual CSS-parent
+follow-through. S03 is active on the same verified lease. FC-01 and every arc
+composition row remain open; exact method/outer/load/sequence assertions keep
+their child-recorded future owners. The narrow reset-if codegen discovery
+D-2612-RSIF remains open/unrouted in backlog with its successful local source
+workaround, not a port blocker. No project core acceptance follows child close.

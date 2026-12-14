@@ -1,6 +1,6 @@
 ---
-status: planned
-version: "1.0"
+status: active
+version: "1.1"
 ---
 
 # Configuration and startup
@@ -9,9 +9,9 @@ Deliver actual page configuration and declarative event handlers through lib/htm
 Entry candidate is 388ce36794c6cf5127f8db61d6faa3ad1a717d96 in source worktree
 /Users/oubiwann/lab/lykn/lang/.worktrees/project09-arc03-core, branch
 codex/project09-arc03-core-parity-verified. S02 final root gates and native proof
-pass; implementation entry awaits its independent bounded acceptance. CDC may
-prepare this open set and CC may read it meanwhile; no affected implementation
-starts before that acceptance. The arc's complete Autonomous scope/model and
+pass; independent acceptance ad052137 and CDC reconciliation now authorize
+implementation entry. The original prepared packet held dependent edits until
+that acceptance while permitting intake. The arc's Autonomous scope/model and
 local-only authority persist without a per-slice Operator pause.
 
 ## Contract and implementation decisions
@@ -113,5 +113,11 @@ mutation-in-place, duplicate handlers and class-name/default guesses. The packet
 fits this coherent bootstrap/process increment with review headroom. Private
 names and fixture factoring remain local discretion. No unresolved design choice.
 
-Initial cc-prompt.md is prepared, not yet implementation-dispatched. Current
-entry hold is only S02 independent acceptance; after it CDC records dispatch.
+Initial cc-prompt.md was dispatched after independent S02 acceptance ad052137
+and CDC reconciliation at exact388. CC first completes its canonical S02 report
+placement while loading this packet, then implements under the new allowlist.
+Prompt reading item3 uses guides/... as shorthand for actual source docs/guides/...
+(clarified before dependent edits); all named sections and obligations remain.
+No Operator pause or new source blocker. Current assignment is cc-prompt.md.
+
+Version1.1 records dispatch, the resolved guide path and unchanged entry pin.

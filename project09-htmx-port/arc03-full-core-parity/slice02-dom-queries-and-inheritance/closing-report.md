@@ -79,3 +79,21 @@ owned by the next Arc03 slice and later owners; SSE remains Arc04. Literal
 `hx-target="unset"` markup was not claimed: the accepted terminal-unset witness
 uses `hx-disinherit="hx-target"` above an independently configured higher
 ancestor. Full Arc03 and source-only product completion remain open.
+
+## Artifact inventory and bubble-up to the arc
+
+Durable artifacts are reproduction.md (intake/commands/source map and compiler
+witness), reviewer-report.md (independent assessment), root-ui-receipts.md
+(primary actual native/gate observations) and closing-report.md (preserved CC
+proposal), all under artifacts/. Canonical close, CDC verification/retrospective
+and issued prompts stay at slice root, separate from supporting artifacts.
+
+S02 delivers the assigned local query/inheritance capability at388. Full Arc03
+composition remains open; no release integration is claimed. Source-shaped
+placement and stop controls corrected fixture weaknesses without changing the
+six-row contract. Narrow compiler discovery D-2612-RSIF stays open/unrouted in
+backlog with a working port-local source spelling. The silent-drop walk retains
+trigger/boost/public consumer and full-core owners above. The arc requires only
+status/evidence updates, not a structural scope change, before S03 continuation.
+CDC reconciliation and retrospective are in cdc-verification.md and
+cdc-retrospective.md.

@@ -1,6 +1,6 @@
 ---
-status: active
-version: "1.1"
+status: closed
+version: "1.2"
 ---
 
 # DOM queries and inheritance
@@ -99,6 +99,10 @@ design blocks entry after independent Slice01 acceptance.
 
 ## Version history
 
+- v1.2, 2026-12-14: Close at388ce367 after independent ad052137 acceptance
+  of all six bounded rows, final root gates and101-action primary record.
+  Retain all failed fixtures, source maps and future assertion owners; next
+  S03 is dispatched under the existing whole-arc authorization.
 - v1.1, 2026-12-14: S01 independently accepted and S02 dispatched from exact153;
   source lease/model/allowlist unchanged, scope remains queries/inheritance.
 - v1.0, 2026-12-14: Freeze exact source/lease and full open set with worked
@@ -118,5 +122,7 @@ design blocks entry after independent Slice01 acceptance.
   requires a farther ancestor for the final unset discriminator. Active.
   These are evidence refinements within DQ-02/06; no acceptance reduction.
 
-Current assignment is cc-prompt-iteration02.md. All issued prompts remain in
-place. Root retains ownership of the primary native/gate receipt until handoff.
+Final assignment cc-prompt-iteration02.md is accepted through388ce367. All
+issued prompts remain in place. Root released the primary native/gate receipt
+after its final exact checks; CDC includes it in the scoped close. See
+cdc-verification.md and cdc-retrospective.md for reconciliation and follow-through.

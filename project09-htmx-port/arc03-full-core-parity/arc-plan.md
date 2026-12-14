@@ -2,7 +2,7 @@
 project: project09-htmx-port
 arc: 03
 status: active
-version: "1.3"
+version: "1.4"
 planned-release: null
 ---
 
@@ -71,8 +71,8 @@ real escalation, not authority to reset by renaming.
 | Slice | Capability and dependency |
 | --- | --- |
 | [01 DOM process lifecycle](slice01-dom-process-lifecycle/slice-plan.md) | Closed locally at1539449b; six independently accepted bounded rows. Startup/process/disable/ordinary-target capability; exact upstream assertion partials retained in child reconciliation. |
-| [02 DOM queries and inheritance](slice02-dom-queries-and-inheritance/slice-plan.md) | Active from153: extended target queries, exact inheritance/disinherit and shared select/swap policy, including local/global/host query boundaries. |
-| 03 Configuration and startup | Config schema/default identity, meta replacement/consumption, indicator styles, wildcard processing and remaining startup policy. A field's presence does not prove its effective policy; those cases stay with their consumers. |
+| [02 DOM queries and inheritance](slice02-dom-queries-and-inheritance/slice-plan.md) | Closed locally at388ce367: six independently accepted bounded rows,27-declaration map and101-action primary evidence, retaining all failed attempts and future owners. Extended queries and actual target/select/swap inheritance include local/global/host boundaries. |
+| [03 Configuration and startup](slice03-configuration-and-startup/slice-plan.md) | Active from388: config schema/default identity, meta replacement/consumption, indicator styles and ordinary wildcard processing. A field's presence does not prove its effective policy; load/revealed wildcard composition stays with trigger delivery in04 and public dispatch assertions in09. |
 | 04 Trigger language and native activation | Tokenization, events/filters/modifiers/from/target/once/changed/delay/throttle, polling/reveal/intersect, focused submitter behavior and native lifecycle. |
 | 05 Request values and validation | Include/params/vals/vars, full FormData proxy/coercion, validation/multipart, request/headers/confirm/prompt and public values composition. |
 | 06 Request scheduling and failure | Sync/queue/abort/timeout/network errors, indicators/disabled elements, URL/config security and full lifecycle/error semantics. |
@@ -110,6 +110,13 @@ No missing evidence is converted into product parity or a justified no-op.
 
 ## Version history
 
+- v1.4, 2026-12-14: S02 closes at388 with six-row independent acceptance,
+  source-shaped27-declaration accounting and101 native actions across preserved
+  attempts. CSS-parent S01 follow-through is now witnessed. Narrow reset/if
+  codegen discovery D-2612-RSIF is open in backlog, with a valid port workaround;
+  no compiler fix or product blocker is inferred. S03 dispatch preserves config
+  canonical replacement and named-export scope agreed with root; all full-core
+  composition rows remain open. No structural scope change from this bubble-up.
 - v1.3, 2026-12-14: Close bounded S01 at153 with independent six-row acceptance,
   real47-action root evidence and exact final gates. Full FC-01 remains open,
   including method-specific/CSS-parent/outer/load and sequence replay assertions.
