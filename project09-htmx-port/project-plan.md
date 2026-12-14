@@ -1,7 +1,7 @@
 ---
 project: project09-htmx-port
-status: planned
-version: "1.0"
+status: active
+version: "1.1"
 planned-release: null
 depends-on: []
 blocks: []
@@ -94,7 +94,7 @@ Keep original trials, failed checks and unresolved cases attributable.
 | Arc | Deliverable | Prerequisite | Status |
 | --- | --- | --- | --- |
 | [01 Compatibility baseline](arc01-compatibility-baseline/arc-plan.md) | Pinned upstream artifacts, full surface/test inventory, parity protocol, package and host feasibility decisions | Known upstream inputs and existing Lykn source | Planned |
-| 02 Core request and swap | Executable Lykn slice for native activation, request construction, response selection, swaps and settlement, with upstream comparison | Arc01 contract and compiler/backend feasibility | Planned |
+| [02 Core request and swap](arc02-core-request-and-swap/arc-plan.md) | Executable Lykn slice for native activation, request construction, response selection, swaps and settlement, with upstream comparison | Arc01 contract and compiler/backend feasibility | Complete for its scoped core behavior. [Close and verification](arc02-core-request-and-swap/closing-report.md) |
 | 03 Full core parity | Remaining triggers, inheritance, validation, synchronization, history, redirects, OOB and partials, configuration, lifecycle, imperative API and extension host | Arc02 baseline and Arc01 inventory | Planned |
 | 04 SSE extension | Full SSE 2.2.4 lifecycle, swapping, event triggers and close/reconnect behavior. Show core alone has no SSE graph and official extension consumers can use the port | Core extension and swap interfaces from Arc03 | Planned |
 | 05 Package and verify | Complete parity reconciliation, stdlib package and browser distributions, declaration/consumer checks, documentation and reproducible builds | Arc03 and Arc04 | Planned |
@@ -115,5 +115,8 @@ requires separate authority.
 
 ## Version history
 
+- 2026-12-14 v1.1 — Record the completed core request and swap arc and its
+  independently reproduced package and browser evidence. Full-core and SSE
+  compatibility remain open.
 - 2026-12-13 v1.0 — Open the planning project for the complete port. Record
   the recommended 2.x baseline, first-slice plan and package boundary.
