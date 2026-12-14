@@ -15,9 +15,11 @@
   (bind before-swap-xhr-is-real (cell false))
   (bind before-on-load-and-swap-share-xhr (cell false))
   (bind native-click-default-prevented (cell null))
+  (bind click-start (cell null))
   (bind target-before target:textContent)
   (bind sibling-before sibling:textContent)
-  (bind positive-case (= case-name "positive"))
+  (bind page-url-before window:location:href)
+  (bind positive-case (!= case-name "cancelled"))
   (bind mutation
     "<div id=\"fragment-selected\">mutated-selected-v1</div><div id=\"fragment-decoy\">mutated-decoy-must-not-appear</div>")
   (bind names #a("htmx:beforeOnLoad" "htmx:beforeSwap" "htmx:afterSwap" "htmx:afterSettle" "htmx:afterRequest" "htmx:afterOnLoad"))
@@ -27,6 +29,14 @@
     :returns :void
     :body
     (bind detail event:detail)
+    (bind event-target detail:target)
+    (bind first-child (if event-target event-target:firstElementChild null))
+    (bind settling-class-present
+      (if event-target (event-target:classList:contains "htmx-settling") null))
+    (bind first-child-added-class
+      (if first-child (first-child:classList:contains "htmx-added") null))
+    (bind first-child-added-class-removed
+      (if first-child (not (first-child:classList:contains "htmx-added")) null))
     (swap! event-trace
       (fn (:array entries)
         (conj entries
@@ -36,6 +46,14 @@
             :detail-elt-id (if detail:elt detail:elt:id null)
             :detail-target-id (if detail:target detail:target:id null)
             :status (if detail:xhr detail:xhr:status null)
+            :response-path (if detail:pathInfo detail:pathInfo:responsePath null)
+            :boosted-defined (!= (typeof detail:boosted) "undefined")
+            :boosted-own-property (Reflect:has detail "boosted")
+            :etc-present (!= detail:etc null)
+            :settling-class-present settling-class-present
+            :first-child-added-class first-child-added-class
+            :first-child-added-class-removed first-child-added-class-removed
+            :elapsed-ms (if (express click-start) (- (performance:now) (express click-start)) null)
             :shouldSwap detail:shouldSwap
             :successful detail:successful
             :failed detail:failed)))))
@@ -57,6 +75,26 @@
         :target (if detail:target detail:target:id null)
         :status (if detail:xhr detail:xhr:status null)
         :shouldSwap detail:shouldSwap
+        :select detail:select
+        :etc-present (!= detail:etc null)
+        :boosted-defined (!= (typeof detail:boosted) "undefined")
+        :boosted-own-property (Reflect:has detail "boosted")
+        :request-config-with-credentials detail:requestConfig:withCredentials
+        :request-config-timeout detail:requestConfig:timeout
+        :request-config-verb detail:requestConfig:verb
+        :status-own-property (Reflect:has detail "status")
+        :ignore-title-own-property (Reflect:has detail "ignoreTitle")
+        :ignore-title-undefined (= (typeof detail:ignoreTitle) "undefined")
+        :select-override-own-property (Reflect:has detail "selectOverride")
+        :select-override-undefined (= (typeof detail:selectOverride) "undefined")
+        :swap-override-own-property (Reflect:has detail "swapOverride")
+        :swap-override-undefined (= (typeof detail:swapOverride) "undefined")
+        :path-info
+          (obj
+            :request-path detail:pathInfo:requestPath
+            :final-request-path detail:pathInfo:finalRequestPath
+            :response-path detail:pathInfo:responsePath
+            :anchor-defined (!= (typeof detail:pathInfo:anchor) "undefined"))
         :defaultPrevented event:defaultPrevented
         :xhr-instanceof-XMLHttpRequest xhr-instance
         :original-marker-before-mutation original-marker
@@ -81,16 +119,20 @@
         :before-on-load-and-swap-share-xhr (express before-on-load-and-swap-share-xhr)
         :before-swap-xhr-is-real (express before-swap-xhr-is-real)
         :native-click-default-prevented (express native-click-default-prevented)
+        :late-package-imported (if (= mode "late") window:__htmxLateImported null)
+        :late-package-ready-state (if (= mode "late") window:__htmxLateReadyState null)
         :request counts:request
         :dom-before (obj :target target-before :sibling sibling-before)
         :dom-after (obj :target target:textContent :sibling sibling:textContent)
+        :page-url-before page-url-before
+        :page-url-after window:location:href
         :selected-fragment-count selected:length
         :decoy-count decoys:length
         :event-trace (express event-trace)
         :quiet-window-ms 150))
+    (set! snapshot-output:textContent (JSON:stringify receipt null 2))
     (set! window:__htmxReceipt receipt)
-    (set! status-output:textContent "Complete")
-    (set! snapshot-output:textContent (JSON:stringify receipt null 2))))
+    (set! status-output:textContent "Complete")))
 
   (for-of name names
     (document:body:addEventListener name
@@ -108,9 +150,15 @@
   (document:body:addEventListener "click"
     (fn (:any event)
       (if (= event:target:id "run-response")
-        (reset! native-click-default-prevented event:defaultPrevented))))
+        (do
+          (reset! click-start (performance:now))
+          (reset! native-click-default-prevented event:defaultPrevented)
+          (if (= case-name "inactive")
+            (setTimeout finish 250))))))
   (button:setAttribute "data-observer-ready" "true")
-  (set! status-output:textContent "Ready; click once"))
+  (if (= mode "late")
+    (set! status-output:textContent "Waiting for late package")
+    (set! status-output:textContent "Ready; click once")))
 
 (exports start-observer)
 (start-observer)

@@ -4,6 +4,9 @@
 (bind candidate-files
   (obj
     :candidate-esm "target/lykn/htmx-browser/candidate-esm.js"
+    :candidate-late "target/lykn/htmx-browser/candidate-late.js"
+    :process-esm "target/lykn/htmx-browser/process-esm.js"
+    :process-upstream "target/lykn/htmx-browser/process-upstream.js"
     :observer "target/lykn/htmx-browser/observer.js"))
 (bind request-counts (new Map))
 (bind request-records (new Map))
@@ -21,18 +24,31 @@
   :args (:string mode :string case-name :string alias)
   :returns :string
   :body
+  (bind process-case (or (= case-name "changed") (= case-name "inactive")))
+  (bind process-driver
+    (if (= mode "upstream")
+      "<script type=\"module\" src=\"/process-upstream.js\"></script>"
+      "<script type=\"module\" src=\"/process-esm.js\"></script>"))
   (bind script
     (if (= mode "upstream")
-      "<script src=\"/upstream.js\"></script><script type=\"module\" src=\"/observer.js\"></script>"
+      (template "<script src=\"/upstream.js\"></script>" (if process-case process-driver "") "<script type=\"module\" src=\"/observer.js\"></script>")
       (if (= mode "global")
         "<script src=\"/pkg/htmx/classic.js\"></script><script type=\"module\" src=\"/observer.js\"></script>"
-        "<script type=\"module\" src=\"/candidate-esm.js\"></script><script type=\"module\" src=\"/observer.js\"></script>")))
+        (if (= mode "late")
+          "<script type=\"module\" src=\"/candidate-late.js\"></script><script type=\"module\" src=\"/observer.js\"></script>"
+          (template "<script type=\"module\" src=\"/candidate-esm.js\"></script>" (if process-case process-driver "") "<script type=\"module\" src=\"/observer.js\"></script>")))))
   (bind route (template "/fragment?mode=" mode "&case=" case-name))
-  (bind action (if (= alias "data") "data-hx-get" "hx-get"))
+  (bind action (if (or (= alias "data") process-case) "data-hx-get" "hx-get"))
+  (bind route-value (if process-case (template "/fragment?mode=" mode "&case=stale") route))
+  (bind trigger
+    (if (= case-name "anchor")
+      (template "<a id=\"run-response\" href=\"/navigation\" " action "=\"" route-value "\" hx-target=\"#swap-target\" hx-select=\"#fragment-selected\" hx-swap=\"innerHTML swap:0ms settle:0ms\">Run response</a>")
+      (if (= case-name "form")
+        (template "<form action=\"/navigation\" method=\"get\"><button id=\"run-response\" type=\"submit\" " action "=\"" route-value "\" hx-target=\"#swap-target\" hx-select=\"#fragment-selected\" hx-swap=\"innerHTML swap:0ms settle:0ms\">Run response</button></form>")
+        (template "<button id=\"run-response\" " action "=\"" route-value "\" hx-target=\"#swap-target\" hx-select=\"#fragment-selected\" hx-swap=\"" (if (= case-name "delay") "innerHTML" "innerHTML swap:0ms settle:0ms") "\">Run response</button>"))))
   (template
     "<!doctype html><html><head><meta charset=\"utf-8\"><title>" mode " " case-name "</title>" script
-    "</head><body><main><h1>" mode " " case-name "</h1><button id=\"run-response\" " action "=\"" route
-    "\" hx-target=\"#swap-target\" hx-select=\"#fragment-selected\" hx-swap=\"innerHTML swap:0ms settle:0ms\">Run response</button>"
+    "</head><body><main><h1>" mode " " case-name "</h1>" trigger
     "<output id=\"observer-status\">Loading observer</output><div id=\"swap-target\">initial-target</div>"
     "<aside id=\"swap-sibling\">sibling-untouched</aside><h2>Final observation</h2>"
     "<pre id=\"final-observation\">Waiting for one response</pre></main></body></html>"))
@@ -54,6 +70,12 @@
               (response (await (Deno:read-text-file (get candidate-files :observer))) "text/javascript; charset=utf-8")
               (if (= path "/candidate-esm.js")
                 (response (await (Deno:read-text-file (get candidate-files :candidate-esm))) "text/javascript; charset=utf-8")
+              (if (= path "/candidate-late.js")
+                (response (await (Deno:read-text-file (get candidate-files :candidate-late))) "text/javascript; charset=utf-8")
+                (if (= path "/process-esm.js")
+                  (response (await (Deno:read-text-file (get candidate-files :process-esm))) "text/javascript; charset=utf-8")
+                  (if (= path "/process-upstream.js")
+                    (response (await (Deno:read-text-file (get candidate-files :process-upstream))) "text/javascript; charset=utf-8")
                 (if (url:pathname:startsWith "/pkg/htmx/")
                   (do
                     (bind name (url:pathname:replace "/pkg/htmx/" ""))
@@ -84,4 +106,4 @@
                               :count (?? (request-counts:get key) 0)
                               :request (?? (request-records:get key) null)))
                           "application/json; charset=utf-8"))
-                      (new Response "not found" (obj :status 404)))))))))))))
+                      (new Response "not found" (obj :status 404))))))))))))))))

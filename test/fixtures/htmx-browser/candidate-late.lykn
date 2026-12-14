@@ -1,0 +1,16 @@
+(func load-package
+  :returns :void
+  :body
+  (bind package-script (document:createElement "script"))
+  (package-script:setAttribute "type" "module")
+  (package-script:setAttribute "src" "/pkg/htmx/mod.js")
+  (package-script:addEventListener "load"
+    (fn ()
+      (bind status (document:getElementById "observer-status"))
+      (set! window:__htmxLateReadyState document:readyState)
+      (set! window:__htmxLateImported true)
+      (set! status:textContent "Ready; click once"))
+    (obj :once true))
+  (document:head:appendChild package-script))
+
+(document:addEventListener "DOMContentLoaded" (fn () (load-package)) (obj :once true))

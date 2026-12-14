@@ -14,6 +14,11 @@ and cancelable `beforeOnLoad`/`beforeSwap` events, normal `innerHTML` swap,
 added/swapping/settling classes, and response completion events. `process(root)`
 can activate inserted nodes and recheck changed attributes.
 
+The event detail exposes this route's response-info fields and keeps their
+nested host references live. `requestConfig` currently contains only the GET
+route's credentials and timeout defaults; it is not the complete upstream
+request-info or form/configuration surface.
+
 This is not a complete htmx port. Form bodies, extended triggers, the full
 configuration/extension API, complete swap strategies, SSE and published type
 declarations are not implemented. Use the normal Lykn CLI workflow for project
