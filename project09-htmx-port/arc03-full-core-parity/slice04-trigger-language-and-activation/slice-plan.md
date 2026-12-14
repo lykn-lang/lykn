@@ -1,14 +1,28 @@
 ---
 status: planned
-version: "0.2"
+version: "1.0"
 ---
 
 # Ordinary trigger language and activation
 
-Prepared during S03, not an executable assignment or complete open set yet.
-S03 independent acceptance/final source pin and this slice's full ledger/prompt
-are required before implementation dispatch. Preserve whole-Arc03 Autonomous
-roles/endpoint and sole-writer source lease. No extra Operator slice approval.
+Complete open packet prepared during S03. The initial assignment is read-only
+intake; implementation awaits S03 independent acceptance, the final source pin
+and explicit CDC source-lease transfer. Preserve whole-Arc03 Autonomous roles/
+endpoint. No extra Operator slice approval is required.
+
+## Assignment
+
+- Current issued prompt: cc-prompt.md (initial, v1.0); no corrective iteration.
+- CC: fresh Luna6/high context arc03_trigger_cc. Reviewer: distinct Luna6/high
+  arc03_review. CDC: Sol6.1/high. Root owns in-app CUA and isolated exact gates.
+- Prepared immutable input: d257c9e0a4b12be56a62ee17397d560ed918018a; product
+  inputs match independently reviewed da7f4c32306a099b8d60d873067401e994f98015.
+  Final accepted S03 SHA/lease handoff remains pending and must be recorded here
+  before implementation. Fixture-only pin changes require exact applicability;
+  production changes require author reconciliation. Read-only intake may overlap.
+- Source home: /Users/oubiwann/lab/lykn/lang/.worktrees/project09-arc03-core,
+  codex/project09-arc03-core-parity-verified. Allowed paths and artifact ownership
+  are explicit in the prompt. No shared output mutation during intake.
 
 ## Source-grounded usable increment
 
@@ -127,6 +141,13 @@ unused-binding warnings were retained despite the bindings' actual use. This is
 language primitive proof only, not a second getInternalData implementation, fake
 DOM or browser acceptance; real product state/cleanup assertions remain required.
 
+In the same scratch, remove.lykn compiled with that CLI and executed under real
+Deno (both exits0), printing computed-state-delete:pass. Surface
+`(delete (get target key))` emitted native `delete target[key]`; Object.hasOwn
+confirmed removal while the retained first-init-completed field stayed true.
+Two unused-binding warnings were retained. This is a language primitive unit,
+not a replacement node-state algorithm or browser proof.
+
 ## Concrete real-test route
 
 A served compiled-Lykn page can dynamically create each source-shaped work area,
@@ -183,21 +204,27 @@ The complete inverse query projection was inspected:45 current records
 Arc-plan1.5 resolves historical broad-S04 references without editing prompts;
 other05–10 numbers stay unchanged and11 executes between04 and05.
 
-## Readiness still owed before issue
+## Author readiness and remaining dependency
 
-Finalize exact S03 pin/source mechanics and guide application; integrate the
-specified ordinary listener/request and canonical state contracts; choose bounded real
-assertion groups/cleanup; finalize the45 current assertion maps and concrete
-native controls. Read required actual guides completely before declaring ready.
-Pre-read async guide07 IDs01–03/09–12/18/31–32 and testing guide16 IDs04–05 supports
-run-to-completion, real promisified timers, serial dependent cases and explicit
-assertions, but generic debounce examples must not override source throttle order.
-The open set will name exact allowed source/test-page paths and artifact owners,
-real build/dist/generated-manifest consumer/IIFE/no-import gates, independent review
-and root final exact no-dist test-suite plus canonical Make. No source edits are
-commissioned by this draft; it preserves consequential author work for the next
-full packet, rather than assume directory presence grants entry.
+CDC read the complete upstream trigger file and named implementation contracts,
+all15 shared bodies, exact45/23/4 population query, current d257 state/request/
+wildcard owners and entrypoint/manifests/cold test. Actual source philosophy
+principles1–3 and prompt-listed complete guide sections were consulted, including
+01 IDs01–03/31/41 and the async/testing sections. The JS/Deno skill's ESM,
+mutation/identity, error and real-test guidance applies to generated-output
+inspection; AGENTS prohibits handwritten research JS and mocks despite generic
+skill examples. Native mutable records, source-required property deletion and
+guarded Function compatibility are deliberate source contracts, overriding
+generic immutable/private-field/no-eval preferences. Source event/global lookup
+intentionally uses a truthy fallback; generic nullish-default advice must not
+change it. Test event.foo=false against window.foo=true, and strict-nonboolean
+filter rejection, as separate meaningful discriminators.
 
-Version0.2 records root's authorized ordinary04→timed11 split, exact full-index
-partition query and historical-owner resolution. Earlier broad draft is retained
-in Git; no implementation prompt or fix loop existed when it was split.
+The prompt and six-row ledger specify bounded assertion groups, teardown,
+native controls, allowed files, package/graph/IIFE proof and exact final root
+gates. Intake must still independently read these inputs and record all45+15
+assertion dispositions. S03 final acceptance/source lease is the only pending
+implementation entry dependency; it does not prevent useful read-only intake.
+Version1.0 completes the open set. Historical broad drafts and the v0.2 approved
+ordinary04→timed11 split remain in Git; no implementation correction loop was
+reset by that split.
