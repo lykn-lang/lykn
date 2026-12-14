@@ -1,0 +1,63 @@
+(import "/pkg/htmx/mod.js" htmx)
+(bind search (new URLSearchParams window:location:search))
+(bind case-name (search:get "case"))
+(bind mode (search:get "mode"))
+(bind button (document:getElementById "run-response"))
+(bind main (document:getElementById "fixture-main"))
+(bind request-path (template "/receive?mode=" mode "&case=" case-name))
+
+(func arc03-process
+  :args (:any root)
+  :returns :void
+  :body
+  (htmx:process root))
+
+(if (= case-name "verb-reinit")
+  (do
+    (arc03-process button)
+    (button:removeAttribute "hx-get")
+    (button:setAttribute "hx-delete" request-path)
+    (arc03-process button)
+    (arc03-process button)))
+
+(if (= case-name "idempotent")
+  (do (arc03-process button) (arc03-process button)))
+
+(if (= case-name "selector-process")
+  (arc03-process "#run-response"))
+
+(if (= case-name "text-process")
+  (do
+    (arc03-process (document:createTextNode "harmless text"))
+    (arc03-process button)))
+
+(if (= case-name "mutation")
+  (do
+    (document:addEventListener "htmx:beforeProcessNode"
+      (fn (:any event)
+        (if (= event:target button)
+          (button:setAttribute "hx-get" request-path)))
+      (obj :once true))
+    (arc03-process button)))
+
+(if (= case-name "custom-disabled")
+  (do
+    (set! htmx:config:disableSelector "[data-inert]")
+    (arc03-process main)))
+
+(document:addEventListener "htmx:load"
+  (fn (:any event)
+    (if (= event:target document:body)
+      (if (= case-name "dynamic-disabled")
+        (main:setAttribute "hx-disable" "")
+        (if (= case-name "disabled-cleanup")
+          (do
+            (main:setAttribute "hx-disable" "")
+            (arc03-process main)
+            (main:removeAttribute "hx-disable"))
+          (if (= case-name "reenabled")
+            (do
+              (main:setAttribute "hx-disable" "")
+              (arc03-process main)
+              (main:removeAttribute "hx-disable")
+              (arc03-process main))))))))

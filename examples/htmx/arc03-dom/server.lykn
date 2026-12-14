@@ -1,0 +1,140 @@
+(bind port 8116)
+(bind upstream-file "/private/tmp/lykn-htmx-baseline.nAtBUK1S/upstream-core/dist/htmx.min.js")
+(bind dist-root "target/lykn/dist/htmx/")
+(bind observer-file "target/lykn/htmx-browser/arc03-observer.js")
+(bind late-driver-file "target/lykn/htmx-browser/arc03-late-driver.js")
+(bind driver-esm-file "target/lykn/htmx-browser/arc03-driver-esm.js")
+(bind driver-global-file "target/lykn/htmx-browser/arc03-driver-global.js")
+(bind classic-file "target/lykn/htmx-browser/arc03-classic.js")
+(bind counts (new Map))
+(bind records (new Map))
+
+(func response
+  :args (:string body :string content-type)
+  :returns :object
+  :body
+  (new Response body
+    (obj :headers (new Headers #a(#a("content-type" content-type))))))
+
+(func page
+  :args (:string mode :string case-name)
+  :returns :string
+  :body
+  (bind product
+    (match mode
+      ("upstream" "<script src=\"/upstream.js\"></script>")
+      ("classic" "<script src=\"/pkg/htmx/classic.js\"></script>")
+      ("late" "<script type=\"module\" src=\"/late-driver.js\"></script>")
+      (_ "<script type=\"module\" src=\"/pkg/htmx/mod.js\"></script>")))
+  (bind driver
+    (if (= mode "late")
+      ""
+      (if (= mode "esm")
+        "<script type=\"module\" src=\"/driver-esm.js\"></script>"
+        "<script type=\"module\" src=\"/driver-global.js\"></script>")))
+  (bind main-target
+    (match case-name
+      ("inherited-missing" " hx-target=\"#missing-inherited\"")
+      ("this-parent" " hx-target=\"this\"")
+      ("this-empty-hx" " hx-target=\"this\"")
+      ("this-empty-data" " hx-target=\"this\"")
+      ("disabled-ancestor" " hx-disable=\"\"")
+      ("custom-disabled" " data-inert=\"\"")
+      (_ "")))
+  (bind button-target
+    (match case-name
+      ("local-missing" " hx-target=\"#missing-local\"")
+      ("inherited-missing" "")
+      ("this-parent" "")
+      ("data-alias" " data-hx-target=\"#swap-target\"")
+      ("this-empty-hx" " hx-target=\"\"")
+      ("this-empty-data" " data-hx-target=\"\"")
+      (_ " hx-target=\"#swap-target\"")))
+  (bind button-disabled
+    (if (= case-name "disabled-own") " hx-disable=\"\"" ""))
+  (bind action-attrs
+    (match case-name
+      ("verb-reinit" (template "hx-get=\"/receive?mode=" mode "&case=old-verb\""))
+      ("mutation" (template "hx-get=\"/fail?mode=" mode "&case=mutation-fail\""))
+      ("data-alias" (template "data-hx-get=\"/receive?mode=" mode "&case=" case-name "\""))
+      ("empty-action" "hx-get=\"\"")
+      (_ (template "hx-get=\"/receive?mode=" mode "&case=" case-name "\""))))
+  (template
+    "<!doctype html><html><head><meta charset=\"utf-8\"><title>Arc03 " mode " " case-name "</title>"
+    "<script src=\"/observer.js\"></script>" product driver
+    "</head><body><main id=\"fixture-main\"" main-target "><h1>Arc03 " mode " " case-name "</h1>"
+    "<button id=\"run-response\" " action-attrs button-disabled button-target " hx-swap=\"innerHTML swap:0ms settle:0ms\">Run once</button>"
+    "<div id=\"swap-target\">initial-target</div>"
+    "</main><output id=\"observer-status\">Waiting for initial BODY load</output>"
+    "<pre id=\"final-observation\">No request recorded</pre></body></html>"))
+
+(func count-key
+  :args (:any url)
+  :returns :string
+  :body
+  (template (url:searchParams:get "mode") "-" (url:searchParams:get "case")))
+
+(async (func receive
+  :args (:any request :any url)
+  :returns :object
+  :body
+  (bind key (count-key url))
+  (bind count (?? (counts:get key) 0))
+  (bind body-present (!= request:body null))
+  (bind body (if body-present (await (request:text)) ""))
+  (counts:set key (+ count 1))
+  (records:set key
+    (obj
+      :method request:method
+      :url (+ url:pathname url:search)
+      :hx-request (request:headers:get "HX-Request")
+      :hx-trigger (request:headers:get "HX-Trigger")
+      :hx-target (request:headers:get "HX-Target")
+      :hx-current-url (request:headers:get "HX-Current-URL")
+      :body-present body-present
+      :body body))
+  (response "<strong id=\"response-marker\">mutated-response</strong>" "text/html; charset=utf-8")))
+
+(Deno:serve (obj :hostname "127.0.0.1" :port port)
+  (async
+    (fn (:any request)
+      (bind url (new URL request:url))
+      (bind path url:pathname)
+      (if (= path "/health")
+        (new Response "ready")
+          (if (= path "/case")
+            (if (= (request:headers:get "HX-Request") "true")
+              (await (receive request url))
+              (response
+                (page (?? (url:searchParams:get "mode") "esm")
+                      (?? (url:searchParams:get "case") "startup"))
+                "text/html; charset=utf-8"))
+          (if (= path "/upstream.js")
+            (response (await (Deno:read-text-file upstream-file)) "text/javascript; charset=utf-8")
+            (if (= path "/observer.js")
+              (response (await (Deno:read-text-file observer-file)) "text/javascript; charset=utf-8")
+              (if (= path "/late-driver.js")
+                (response (await (Deno:read-text-file late-driver-file)) "text/javascript; charset=utf-8")
+                (if (= path "/driver-esm.js")
+                  (response (await (Deno:read-text-file driver-esm-file)) "text/javascript; charset=utf-8")
+                  (if (= path "/driver-global.js")
+                    (response (await (Deno:read-text-file driver-global-file)) "text/javascript; charset=utf-8")
+                    (if (path:startsWith "/pkg/htmx/")
+                      (do
+                        (bind name (path:replace "/pkg/htmx/" ""))
+                        (if (= name "classic.js")
+                          (response (await (Deno:read-text-file classic-file)) "text/javascript; charset=utf-8")
+                          (if (or (= name "mod.js") (= name "runtime.js") (= name "browser.js"))
+                            (response (await (Deno:read-text-file (template dist-root name))) "text/javascript; charset=utf-8")
+                            (new Response "not found" (obj :status 404)))))
+                      (if (or (= path "/receive") (= path "/fail"))
+                        (await (receive request url))
+                        (if (= path "/counts")
+                          (do
+                            (bind key (count-key url))
+                            (response
+                              (JSON:stringify
+                                (obj :count (?? (counts:get key) 0)
+                                     :request (?? (records:get key) null)))
+                              "application/json; charset=utf-8"))
+                          (new Response "not found" (obj :status 404)))))))))))))))

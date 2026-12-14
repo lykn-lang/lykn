@@ -1,0 +1,14 @@
+(func arc03-load-package
+  :returns :void
+  :body
+  (bind script (document:createElement "script"))
+  (script:setAttribute "type" "module")
+  (script:setAttribute "src" "/pkg/htmx/mod.js")
+  (script:addEventListener "load"
+    (fn ()
+      (set! window:__arc03LateReadyState document:readyState)
+      (set! window:__arc03LateImported true))
+    (obj :once true))
+  (document:head:appendChild script))
+
+(window:addEventListener "load" (fn () (arc03-load-package)) (obj :once true))

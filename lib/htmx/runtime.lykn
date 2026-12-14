@@ -4,6 +4,7 @@
     :added-class "htmx-added"
     :swapping-class "htmx-swapping"
     :settling-class "htmx-settling"
+    :disable-selector "[hx-disable], [data-hx-disable]"
     :methods-that-use-url-params #a("get" "delete")
     :self-requests-only true
     :default-swap-style "innerHTML"
@@ -17,10 +18,8 @@
   :args (:any element :string name)
   :returns :any
   :body
-  (bind value (element:getAttribute name))
-  (if (= value null)
-    (element:getAttribute (template "data-" name))
-    value))
+  (or (element:getAttribute name)
+      (element:getAttribute (template "data-" name))))
 
 (func closest-attr
   :args (:any element :string name)
@@ -30,7 +29,7 @@
   (bind result (cell null))
   (while (and (!= (express current) null) (= (express result) null))
     (bind value (attr-value (express current) name))
-    (if (!= value null)
+    (if value
       (reset! result value)
       (do
         (bind current-element (express current))
@@ -107,10 +106,13 @@
   :returns :any
   :body
   (bind result (cell null))
-  (for-of verb #a("get" "post" "put" "patch" "delete")
+  (for-of verb #a("get" "post" "put" "delete" "patch")
     (do
-      (bind path (attr-value element (template "hx-" verb)))
-      (if (and (= (express result) null) (!= path null))
+      (bind name (template "hx-" verb))
+      (bind path (attr-value element name))
+      (if (and (= (express result) null)
+            (or (element:hasAttribute name)
+                (element:hasAttribute (template "data-" name))))
         (reset! result (obj :verb verb :path path)))))
   (express result))
 
@@ -316,38 +318,120 @@
   :args (:any element)
   :returns :void
   :body
+  (trigger-event element "htmx:beforeProcessNode" (obj))
   (bind action (action-info element))
   (bind trigger (default-trigger element))
-  (bind old (processed:get element))
-  (bind signature (if action (template action:verb "|" action:path "|" trigger) null))
-  (if (and old (= old:signature signature))
-    null
+  (if action
     (do
-      (if old
-        (element:removeEventListener old:trigger old:listener))
-      (if (= action null)
-        (processed:delete element)
-        (do
-          (bind listener
-            (fn (:any event)
-              (if (is-native-cancel event element)
-                (event:preventDefault))
-              (request element action:verb action:path event)))
-          (element:addEventListener trigger listener)
-          (processed:set element (obj :signature signature :trigger trigger :listener listener)))))))
+      (bind listener
+        (fn (:any event)
+          (if (is-native-cancel event element)
+            (event:preventDefault))
+          (if (is-disabled element)
+            (cleanup-element element)
+            (request element action:verb action:path event))))
+      (element:addEventListener trigger listener)
+      (bind old (processed:get element))
+      (processed:set element (obj :initHash old:initHash :trigger trigger :listener listener))))
+  (trigger-event element "htmx:afterProcessNode" (obj)))
+
+(func string-hash
+  :args (:string value :number initial)
+  :returns :number
+  :body
+  (bind hash (cell initial))
+  (bind index (cell 0))
+  (while (< (express index) value:length)
+    (do
+      (reset! hash
+        (| (+ (Math:imul (express hash) 31)
+              (value:charCodeAt (express index)))
+          0))
+      (swap! index (fn (:number current) (+ current 1)))))
+  (express hash))
+
+(func attribute-hash
+  :args (:any element)
+  :returns :number
+  :body
+  (bind hash (cell 0))
+  (for-of attribute element:attributes
+    (if attribute:value
+      (do
+        (reset! hash (string-hash attribute:name (express hash)))
+        (reset! hash (string-hash attribute:value (express hash))))))
+  (express hash))
+
+(func deinitialize-node
+  :args (:any element)
+  :returns :void
+  :body
+  (bind old (processed:get element))
+  (if (and old old:listener)
+    (element:removeEventListener old:trigger old:listener))
+  (processed:delete element))
+
+(func maybe-deinitialize-and-hash
+  :args (:any element)
+  :returns :boolean
+  :body
+  (bind hash (attribute-hash element))
+  (bind old (processed:get element))
+  (if (or (js:eq old null) (!= old:initHash hash))
+    (do
+      (deinitialize-node element)
+      (processed:set element (obj :initHash hash))
+      true)
+    false))
+
+(func is-disabled
+  :args (:any element)
+  :returns :boolean
+  :body
+  (!= (element:closest config:disableSelector) null))
+
+(func find-elements-to-process
+  :args (:any root)
+  :returns :any
+  :body
+  (if root:querySelectorAll
+    (root:querySelectorAll
+      "[hx-get], [data-hx-get], [hx-post], [data-hx-post], [hx-put], [data-hx-put], [hx-patch], [data-hx-patch], [hx-delete], [data-hx-delete], form, [type='submit'], [hx-trigger], [data-hx-trigger]")
+    #a()))
 
 (func process
   :args (:any root)
   :returns :void
   :body
-  (if (= root null)
+  (bind resolved (cell root))
+  (if (= (typeof root) "string")
+    (reset! resolved (document:querySelector root))
+    null)
+  (bind target (express resolved))
+  (if (js:eq target null)
     null
     (do
-      (process-element root)
-      (bind descendants (root:querySelectorAll "*"))
-      (for-of element descendants
-        (if (or (processed:has element) (!= (action-info element) null))
-          (process-element element))))))
+      (bind elements-to-init (cell #a()))
+      (if (instanceof target Element)
+        (if (is-disabled target)
+          (do (cleanup-element target) (reset! elements-to-init null))
+          (if (maybe-deinitialize-and-hash target)
+            (do
+              (bind elements (express elements-to-init))
+              (elements:push target))))
+        null)
+      (if (and (express elements-to-init) target:querySelectorAll)
+        (for-of element (find-elements-to-process target)
+          (if (is-disabled element)
+            (cleanup-element element)
+            (if (maybe-deinitialize-and-hash element)
+              (do
+                (bind elements (express elements-to-init))
+                (elements:push element)))))
+        null)
+      (if (express elements-to-init)
+        (for-of element (express elements-to-init) (process-element element))
+        null))))
 
 (func element-hierarchy
   :args (:any element)
@@ -363,12 +447,13 @@
   (express hierarchy))
 
 (func request
-  :args (:any element :string initial-verb :string initial-path :any event)
+  :args (:any element :string initial-verb :any initial-path :any event)
   :returns :void
   :body
   (bind target (select-target element))
   (if (= target null)
-    null
+    (trigger-event element "htmx:targetError"
+      (obj :error "htmx:targetError" :target (closest-attr element "hx-target")))
     (do
       (bind submitter
         (if (= event:type "submit")
@@ -587,17 +672,11 @@
   (trigger-event element "htmx:beforeCleanupElement" (obj))
   (if (= element:nodeType 1)
     (do
-      (bind old (processed:get element))
-      (if old
-        (element:removeEventListener old:trigger old:listener))
-      (processed:delete element)
+      (deinitialize-node element)
       (for-of descendant (element:querySelectorAll "*")
         (do
           (trigger-event descendant "htmx:beforeCleanupElement" (obj))
-          (bind descendant-old (processed:get descendant))
-          (if descendant-old
-            (descendant:removeEventListener descendant-old:trigger descendant-old:listener))
-          (processed:delete descendant))))))
+          (deinitialize-node descendant))))))
 
 (func insert-nodes-before
   :args (:any parent :any before :any fragment :any settle-info)
@@ -711,6 +790,26 @@
     (globalThis:setTimeout do-swap swap-spec:swapDelay)
     (do-swap)))
 
+(func dispatch-initial-load
+  :returns :void
+  :body
+  (bind body document:body)
+  (if body
+    (do
+      (process body)
+      (globalThis:setTimeout
+        (fn () (trigger-event body "htmx:load" (obj)))
+        0)))
+  null)
+
+(func dom-content-loaded-started?
+  :returns :boolean
+  :body
+  (bind entries (performance:getEntriesByType "navigation"))
+  (if (and entries (> entries:length 0))
+    (> (get (get entries 0) "domContentLoadedEventStart") 0)
+    (= document:readyState "complete")))
+
 (func initialize
   :returns :void
   :body
@@ -718,9 +817,9 @@
     null
     (do
       (reset! initialized true)
-      (if (= document:readyState "loading")
-        (document:addEventListener "DOMContentLoaded" (fn () (process document:body)) (obj :once true))
-        (process document:body)))))
+      (if (or (= document:readyState "complete") (dom-content-loaded-started?))
+        (dispatch-initial-load)
+        (document:addEventListener "DOMContentLoaded" (fn () (dispatch-initial-load)) (obj :once true))))))
 
 (bind htmx (obj :version version :config config :process process))
 
