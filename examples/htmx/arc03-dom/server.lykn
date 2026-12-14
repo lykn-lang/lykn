@@ -44,6 +44,7 @@
       ("disinherit-single" " hx-target=\"#swap-target\" hx-select=\"#choice\" hx-swap=\"outerHTML\" hx-disinherit=\"hx-select\"")
       ("disinherit-multiple" " hx-target=\"#swap-target\" hx-select=\"#choice\" hx-swap=\"outerHTML\" hx-disinherit=\"hx-select hx-swap\"")
       ("disinherit-all" " hx-target=\"#swap-target\" hx-select=\"#choice\" hx-swap=\"outerHTML\" hx-disinherit=\"*\"")
+      ("target-parent-css" " hx-target=\"#swap-target\"")
       ("inherited-missing" " hx-target=\"#missing-inherited\"")
       ("this-parent" " hx-target=\"this\"")
       ("this-empty-hx" " hx-target=\"this\"")
@@ -66,16 +67,25 @@
       ("disinherit-multiple" "")
       ("disinherit-all" "")
       ("disinherit-own" " hx-target=\"#swap-target\"")
+      ("target-parent-css" "")
       ("this-parent" "")
       ("data-alias" " data-hx-target=\"#swap-target\"")
       ("this-empty-hx" " hx-target=\"\"")
       ("this-empty-data" " data-hx-target=\"\"")
       ("query-order" " hx-target=\"#css-first, closest section\"")
       ("query-closest" " hx-target=\"closest .query-owner\"")
+      ("query-closest-wrapper" " hx-target=\"closest <div/>\"")
       ("query-find" " hx-target=\"find <span/>\"")
+      ("query-find-plain" " hx-target=\"find span\"")
       ("query-find-miss" " hx-target=\"find <span/>\"")
+      ("query-inner" " hx-target=\"#inner-target\"")
+      ("query-inner-wrapper" " hx-target=\"<#inner-target/>\"")
       ("query-next" " hx-target=\"next .query-target\"")
+      ("query-next-wrapper" " hx-target=\"next <div/>\"")
+      ("query-next-plain" " hx-target=\"next\"")
       ("query-previous" " hx-target=\"previous h1\"")
+      ("query-previous-wrapper" " hx-target=\"previous <h1/>\"")
+      ("query-previous-plain" " hx-target=\"previous\"")
       ("window-target" " hx-target=\"window\"")
       (_ " hx-target=\"#swap-target\"")))
   (bind button-disabled
@@ -98,17 +108,30 @@
       "<div id=\"css-first\">untouched-css-first</div><section id=\"section-target\">"
       ""))
   (bind query-wrapper-markup
-    (if (= case-name "query-closest") "<div class=\"query-owner\">" ""))
+    (if (or (= case-name "query-closest") (= case-name "query-closest-wrapper"))
+      "<div id=\"query-owner\" class=\"query-owner\">"
+      ""))
   (bind query-close-markup
-    (if (= case-name "query-closest") "</div>" ""))
+    (if (or (= case-name "query-closest") (= case-name "query-closest-wrapper")) "</div>" ""))
   (bind action-tag
-    (if (= case-name "query-find") "div" "button"))
+    (if (or (= case-name "query-find") (= case-name "query-find-plain")
+          (= case-name "query-inner") (= case-name "query-inner-wrapper"))
+      "div"
+      "button"))
   (bind query-find-markup
-    (if (= case-name "query-find")
+    (if (or (= case-name "query-find") (= case-name "query-find-plain"))
       "<span id=\"find-target\">initial-find</span><span id=\"find-competitor\">untouched-find</span>"
       ""))
+  (bind query-inner-markup
+    (if (or (= case-name "query-inner") (= case-name "query-inner-wrapper"))
+      "<div id=\"inner-target\">initial-inner</div><div id=\"inner-competitor\">untouched-inner</div>"
+      ""))
+  (bind query-heading-id
+    (if (= case-name "query-previous-plain") " id=\"previous-target\"" ""))
   (bind query-previous-markup
-    (if (= case-name "query-previous") "<h1 id=\"previous-target\">initial-previous</h1>" ""))
+    (if (or (= case-name "query-previous") (= case-name "query-previous-wrapper"))
+      "<h1 id=\"previous-target\">initial-previous</h1>"
+      ""))
   (bind action-attrs
     (match case-name
       ("verb-reinit" (template "hx-get=\"/receive?mode=" mode "&case=old-verb\""))
@@ -119,11 +142,11 @@
   (template
     "<!doctype html><html><head><meta charset=\"utf-8\"><title>Arc03 " mode " " case-name "</title>"
     "<script src=\"/observer.js\"></script>" product driver
-    "</head><body><main id=\"fixture-main\"" main-target "><h1>Arc03 " mode " " case-name "</h1>"
+    "</head><body><main id=\"fixture-main\"" main-target "><h1" query-heading-id ">Arc03 " mode " " case-name "</h1>"
     query-previous-markup
     query-order-markup query-wrapper-markup
     "<" action-tag " id=\"run-response\" " action-attrs button-disabled button-target button-extra-attrs action-swap ">Run once"
-    query-find-markup "</" action-tag ">"
+    query-find-markup query-inner-markup "</" action-tag ">"
     "<div id=\"swap-target\" class=\"query-target\">initial-target</div>"
     query-close-markup
     (if (= case-name "query-order") "</section>" "")
@@ -169,6 +192,7 @@
       ("disinherit-multiple" "<section><div id=\"choice\">selected-response</div><div id=\"unselected\">unselected-response</div></section>")
       ("disinherit-all" "<section><div id=\"choice\">selected-response</div><div id=\"unselected\">unselected-response</div></section>")
       ("disinherit-own" "<section><div id=\"choice\">selected-response</div><div id=\"unselected\">unselected-response</div></section>")
+      ("shadow-host-noinherit" "<section><div id=\"choice\">selected-response</div><div id=\"unselected\">unselected-response</div></section>")
       (_ "<strong id=\"response-marker\">mutated-response</strong>")))
   (response response-body "text/html; charset=utf-8")))
 

@@ -50,6 +50,30 @@
     (set! htmx:config:disableSelector "[data-inert]")
     (arc03-process main)))
 
+(if (or (= case-name "shadow-local") (= case-name "shadow-global")
+      (= case-name "shadow-host") (= case-name "shadow-host-noinherit"))
+  (do
+    (bind host (document:createElement "div"))
+    (set! host:id "shadow-host")
+    (if (= case-name "shadow-host-noinherit")
+      (do
+        (host:setAttribute "hx-target" "#swap-target")
+        (host:setAttribute "hx-select" "#choice")
+        (host:setAttribute "hx-swap" "outerHTML")))
+    (document:body:appendChild host)
+    (bind shadow-root (host:attachShadow (obj :mode "open")))
+    (bind target-attribute
+      (match case-name
+        ("shadow-local" " hx-target=\"#shadow-local-target\"")
+        ("shadow-global" " hx-target=\"global #swap-target\"")
+        ("shadow-host" " hx-target=\"host\"")
+        (_ "")))
+    (set! shadow-root:innerHTML
+      (template "<button id=\"shadow-action\" hx-get=\"/receive?mode=" mode "&case=" case-name "\"" target-attribute ">Run</button><div id=\"shadow-local-target\">initial-local</div>"))
+    (bind shadow-action (shadow-root:querySelector "#shadow-action"))
+    (shadow-action:addEventListener "htmx:afterOnLoad" window:__arc03ShadowComplete (obj :once true))
+    (htmx:process shadow-root)))
+
 (document:addEventListener "htmx:load"
   (fn (:any event)
     (if (= event:target document:body)

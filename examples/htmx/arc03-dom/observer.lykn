@@ -80,6 +80,14 @@
       (bind action (document:getElementById "run-response"))
       (bind choice (document:getElementById "choice"))
       (bind unselected (document:getElementById "unselected"))
+      (bind inner-target (document:getElementById "inner-target"))
+      (bind inner-competitor (document:getElementById "inner-competitor"))
+      (bind previous-target (document:getElementById "previous-target"))
+      (bind query-owner (document:getElementById "query-owner"))
+      (bind shadow-host (document:getElementById "shadow-host"))
+      (bind shadow-root (if shadow-host shadow-host:shadowRoot null))
+      (bind shadow-action (if shadow-root (shadow-root:querySelector "#shadow-action") null))
+      (bind shadow-local-target (if shadow-root (shadow-root:querySelector "#shadow-local-target") null))
       (bind receipt
         (obj
           :mode (arc03-mode:get "mode")
@@ -103,6 +111,14 @@
           :action-text (if action action:textContent null)
           :choice-text (if choice choice:textContent null)
           :unselected-text (if unselected unselected:textContent null)
+          :inner-target-text (if inner-target inner-target:textContent null)
+          :inner-competitor-text (if inner-competitor inner-competitor:textContent null)
+          :previous-target-text (if previous-target previous-target:textContent null)
+          :query-owner-text (if query-owner query-owner:textContent null)
+          :shadow-root-open (if shadow-root true false)
+          :shadow-host-text (if shadow-host shadow-host:textContent null)
+          :shadow-action-text (if shadow-action shadow-action:textContent null)
+          :shadow-local-target-text (if shadow-local-target shadow-local-target:textContent null)
           :main-text (if main main:textContent null)
           :events (express arc03-events)
           :quiet-window-ms 150))
@@ -112,6 +128,11 @@
       (set! window:__arc03Receipt receipt)
       (set! status:textContent "Complete")))))
 
+(set! window:__arc03ShadowComplete
+  (fn (:any event)
+    (arc03-record "htmx:afterOnLoad" event)
+    (arc03-finish)))
+
 (document:addEventListener "DOMContentLoaded"
   (fn (:any event) (arc03-record "DOMContentLoaded" event)))
 (window:addEventListener "load"
@@ -120,7 +141,9 @@
 (for-of name arc03-names
   (document:addEventListener name
     (fn (:any event)
-      (arc03-record name event)
+      (if (arc03-case:startsWith "shadow-")
+        null
+        (arc03-record name event))
       (if (and (= name "htmx:load") (= event:target document:body))
         (do
           (bind status (document:getElementById "observer-status"))
@@ -129,9 +152,10 @@
             (or (= arc03-case "local-missing") (= arc03-case "inherited-missing")
               (= arc03-case "window-target") (= arc03-case "query-find-miss")))
         (arc03-finish))
-      (bind current-target event:target)
+      (bind current-detail (?? event:detail (obj)))
+      (bind current-target (?? current-detail:elt event:target))
       (if (and (= name "htmx:beforeProcessNode") (= current-target:nodeType 1)
-            (= current-target:id "run-response"))
+            (or (= current-target:id "run-response") (= current-target:id "shadow-action")))
         (current-target:addEventListener "htmx:afterOnLoad"
           (fn (:any completion) (arc03-record "htmx:afterOnLoad" completion) (arc03-finish))
           (obj :once true)))
