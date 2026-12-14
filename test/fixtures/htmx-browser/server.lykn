@@ -15,6 +15,7 @@
 (bind request-records (new Map))
 (bind original-fragment
   "<div id=\"fragment-selected\">original-selected-v1</div><div id=\"fragment-decoy\">original-decoy-must-not-appear</div>")
+(bind outer-single-fragment "<div id=\"fragment-selected\">original-selected-v1</div>")
 
 (func response
   :args (:string content :string content-type)
@@ -203,7 +204,7 @@
                           :hx-target (request:headers:get "HX-Target")
                           :hx-current-url (request:headers:get "HX-Current-URL")
                           :body-present (!= request:body null)))
-                      (response original-fragment "text/html; charset=utf-8"))
+                      (response (if (= (url:searchParams:get "case") "style-outerHTML") outer-single-fragment original-fragment) "text/html; charset=utf-8"))
                     (if (= path "/counts")
                       (do
                         (bind key (template (url:searchParams:get "mode") "-" (url:searchParams:get "case")))
