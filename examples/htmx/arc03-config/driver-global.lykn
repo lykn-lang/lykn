@@ -7,6 +7,9 @@
 
 (if (= case-name "wildcard-cleanup") (set! window:tempCount 0))
 (if (= case-name "wildcard-innerHTML") (set! window:bar false))
+(if (or (= case-name "security-dynamic-own") (= case-name "security-dynamic-ancestor"))
+  (set! window:tempCount 0))
+(if (= case-name "wildcard-shadow") (window:__arc03InstallShadowCase htmx (search:get "mode")))
 
 (set! window:__arc03Driver
   (obj :before-swap-style before-swap-style
@@ -56,3 +59,19 @@
         (bind status (document:getElementById "observer-status"))
         (set! second:hidden false)
         (set! status:textContent "Ready; click second request")))))
+
+(document:addEventListener "htmx:afterOnLoad"
+  (fn (:any event)
+    (if (and (= event:target:id "run-response")
+             (or (= case-name "security-dynamic-own") (= case-name "security-dynamic-ancestor")))
+      (do
+        (bind button (document:getElementById "run-response"))
+        (if (= case-name "security-dynamic-own")
+          (button:setAttribute "hx-disable" "")
+          (do
+            (bind parent (document:getElementById "disable-parent"))
+            (parent:setAttribute "hx-disable" "")))
+        (bind driver window:__arc03Driver)
+        (set! driver:dynamic-disable-applied true)
+        (bind status (document:getElementById "observer-status"))
+        (set! status:textContent "Ready; click disabled control")))))

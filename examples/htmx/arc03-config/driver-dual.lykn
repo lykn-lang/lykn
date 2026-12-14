@@ -7,11 +7,11 @@
 (bind before-browser browser-htmx)
 (bind before-global window:htmx)
 (bind before-target (document:getElementById "swap-target"))
-(bind case-name (new URLSearchParams window:location:search))
 
 (set! window:__arc03Driver
   (obj :before-ready-state document:readyState
        :before-config-plain (= (Object:getPrototypeOf before-config) Object:prototype)
+       :before-swap-style before-config:defaultSwapStyle
        :mod-browser-api-same (= htmx before-browser)
        :mod-global-api-same (= htmx before-global)
        :browser-global-api-same (= before-browser before-global)
@@ -36,6 +36,6 @@
         (set! driver:browser-config-same-after (= browser-htmx:config after-config))
         (set! driver:global-config-same-after (= window:htmx:config after-config))
         (set! driver:export-same-after (= config after-config))
-        (set! driver:old-style-after-meta before-config:defaultSwapStyle)
-        (set! driver:new-style-after-meta after-config:defaultSwapStyle)
+        (set! driver:old-config-style-after-meta before-config:defaultSwapStyle)
+        (set! driver:after-swap-style after-config:defaultSwapStyle)
         (set! driver:target-before-same (= before-target (document:getElementById "swap-target")))))))

@@ -54,6 +54,7 @@
       (bind styles (document:querySelectorAll "style"))
       (bind target (document:getElementById "swap-target"))
       (bind inserted-bar (document:getElementById "bar"))
+      (bind shadow-button (?? window:__arc03ShadowButton null))
       (bind driver (?? window:__arc03Driver (obj)))
       (bind receipt
         (obj :mode mode
@@ -78,8 +79,14 @@
              :elt-bar (if window:elt (?? window:elt:bar null) null)
              :foo-after-request (?? window:foo null)
              :temp-count (?? window:tempCount null)
+             :cleanup-click-count (?? window:__arc03CleanupClicks 0)
+             :dynamic-click-count (?? window:__arc03DynamicClicks 0)
+             :dynamic-disable-applied (?? driver:dynamic-disable-applied null)
              :bar-handler-ran (?? window:bar null)
+             :bar-is-true (= window:bar true)
              :inserted-bar-connected (if inserted-bar inserted-bar:isConnected false)
+             :shadow-button-connected (if shadow-button shadow-button:isConnected null)
+             :shadow-button-text (if shadow-button shadow-button:textContent null)
              :before-handler-count (?? window:__arc03Before 0)
              :dash-handler-count (?? window:__arc03Dash 0)
              :data-handler-count (?? window:__arc03Data 0)
@@ -89,6 +96,8 @@
              :config-before-same-after (?? driver:same-config null)
              :config-before-ready-state (?? driver:before-ready-state null)
              :config-after-ready-state (?? driver:after-ready-state null)
+             :esm-global-htmx-absent-before (?? driver:global-htmx-absent-before null)
+             :esm-global-htmx-absent-after (?? driver:global-htmx-absent-after null)
              :config-before-style (?? driver:before-swap-style null)
              :old-config-style-after-meta (?? driver:old-config-style-after-meta null)
              :config-after-style (?? driver:after-swap-style null)
@@ -130,6 +139,28 @@
       (set! window:__arc03Receipt receipt)
       (set! status:textContent "Complete")))))
 
+(set! window:__arc03ObserveRoot
+  (fn (:any root)
+    (for-of name names
+      (root:addEventListener name
+        (fn (:any event)
+          (record name event)
+          (if (and (= case-name "wildcard-shadow") (= name "htmx:afterOnLoad"))
+            (finish)))))))
+
+(set! window:__arc03InstallShadowCase
+  (fn (:any api :string mode-name)
+    (do
+      (bind host (document:getElementById "shadow-host"))
+      (bind root (host:attachShadow (obj :mode "open")))
+      (bind path (template "/receive?mode=" mode-name "&case=wildcard-shadow"))
+      (set! root:innerHTML
+        (template "<button id=\"shadow-button\" hx-get=\"" path "\" hx-target=\"this\" hx-swap=\"innerHTML swap:0ms settle:0ms\" hx-on:click='window.foo = true'>Shadow</button>"))
+      (window:__arc03ObserveRoot root)
+      (api:process root)
+      (set! window:__arc03ShadowRoot root)
+      (set! window:__arc03ShadowButton (root:querySelector "#shadow-button")))))
+
 (for-of name names
   (document:addEventListener name
     (fn (:any event)
@@ -148,7 +179,9 @@
               (do
                 (bind status (document:getElementById "observer-status"))
                 (set! status:textContent "Ready; click inserted button")))
-            (if (= event:target:id "run-response") (finish))))))))
+            (if (or (= case-name "security-dynamic-own") (= case-name "security-dynamic-ancestor"))
+              null
+              (if (= event:target:id "run-response") (finish)))))))))
 
 (document:addEventListener "click"
   (fn (:any event)
@@ -157,12 +190,28 @@
       (do
         (reset! click-start (performance:now))
         (setTimeout (fn () (reset! click-default-prevented event:defaultPrevented)) 0)
-        (if (or (= case-name "click-only") (= case-name "wildcard-cancel"))
+        (if (or (= case-name "click-only") (= case-name "wildcard-dash")
+                (= case-name "wildcard-cancel"))
           (setTimeout (fn () (finish)) 500))
         (if (and (= case-name "wildcard-cleanup") (= target:id "foo"))
-          (setTimeout (fn () (finish)) 500))
+          (do
+            (bind clicks (+ (?? window:__arc03CleanupClicks 0) 1))
+            (set! window:__arc03CleanupClicks clicks)
+            (if (= clicks 1)
+              (do
+                (bind status (document:getElementById "observer-status"))
+                (set! status:textContent "Ready; click second request"))
+              (if (= clicks 2) (setTimeout (fn () (finish)) 500))))
         (if (and (= case-name "wildcard-innerHTML") (= target:id "bar"))
-          (setTimeout (fn () (finish)) 500)))))
+          (setTimeout (fn () (finish)) 500))
+        (if (or (= case-name "security-own-static") (= case-name "security-ancestor-static"))
+          (if (= target:id "run-response") (setTimeout (fn () (finish)) 500)))
+        (if (and target (= target:id "run-response")
+                 (or (= case-name "security-dynamic-own") (= case-name "security-dynamic-ancestor")))
+          (do
+            (bind clicks (+ (?? window:__arc03DynamicClicks 0) 1))
+            (set! window:__arc03DynamicClicks clicks)
+            (if (= clicks 2) (setTimeout (fn () (finish)) 500))))))))
   (obj :capture true))
 
 (document:addEventListener "DOMContentLoaded"

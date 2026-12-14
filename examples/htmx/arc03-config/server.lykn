@@ -66,6 +66,15 @@
       (template "<button id=\"run-response\" hx-get=\"" path "\" hx-target=\"#swap-target\" hx-swap=\"innerHTML swap:0ms settle:0ms\">Swap</button>"))
     ("wildcard-cleanup"
       (template "<button id=\"run-response\" hx-get=\"" path "\" hx-target=\"#wildcard-container\" hx-swap=\"innerHTML swap:0ms settle:0ms\">Replace</button>"))
+    ("wildcard-shadow" "<div id=\"shadow-host\"></div>")
+    ("security-own-static"
+      (template "<button id=\"run-response\" hx-disable hx-get=\"" path "\" hx-target=\"#swap-target\" hx-on:click='window.foo = true'>Disabled</button>"))
+    ("security-ancestor-static"
+      (template "<section id=\"disable-parent\" hx-disable><button id=\"run-response\" hx-get=\"" path "\" hx-target=\"#swap-target\" hx-on:click='window.foo = true'>Disabled</button></section>"))
+    ("security-dynamic-own"
+      (template "<button id=\"run-response\" hx-get=\"" path "\" hx-target=\"#swap-target\" hx-swap=\"innerHTML swap:0ms settle:0ms\" hx-on:click='window.tempCount++;'>Increment</button>"))
+    ("security-dynamic-ancestor"
+      (template "<section id=\"disable-parent\"><button id=\"run-response\" hx-get=\"" path "\" hx-target=\"#swap-target\" hx-swap=\"innerHTML swap:0ms settle:0ms\" hx-on:click='window.tempCount++;'>Increment</button></section>"))
     ("wildcard-dash"
       "<button id=\"run-response\" hx-on-click='window.foo = true'>Run</button>")
     ("eval-disabled"
@@ -106,7 +115,11 @@
     (meta-markup case-name) "<script src=\"/observer.js\"></script>" product driver
     "</head><body><main><h1>Arc03 config " mode " " case-name "</h1>"
     (action-markup mode case-name)
-    "<div id=\"swap-target\">initial-target</div>"
+    "<div id=\"swap-target\">"
+    (if (= case-name "wildcard-innerHTML")
+      "<button id=\"foo\" hx-on:click=\"window.foo = true\">Foo</button>"
+      "initial-target")
+    "</div>"
     (if (= case-name "wildcard-cleanup")
       "<div id=\"wildcard-container\"><button id=\"foo\" hx-on:click=\"window.tempCount++;\">Old</button></div>"
       "")
