@@ -108,3 +108,9 @@ CC discretion. No new library API or compiler behavior is authorized.
 
 - 2026-12-13: `cc-prompt.md`, initial Slice01 assignment, active. No predecessor.
   Endpoint is independent Slice01 acceptance; five corrective iterations maximum.
+- 2026-12-13: `cc-prompt-iteration01.md`, active refinement of `cc-prompt.md`.
+  Correct inaccurate intake extents and recover partially read README before
+  dependent behavior work. Behavioral/package scope is unchanged; initial
+  prompt is preserved and remains binding. Native build already exited 0.
+  Current assignment: `cc-prompt-iteration01.md`; initial prompt superseded as
+  current assignment, retained as its binding implementation contract.
