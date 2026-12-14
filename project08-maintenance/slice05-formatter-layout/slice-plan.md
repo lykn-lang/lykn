@@ -1,7 +1,7 @@
 ---
 project: project08-maintenance
 slice: slice05-formatter-layout
-version: "1.13"
+version: "1.14"
 status: active
 planned-release: null
 depends-on: []
@@ -251,6 +251,17 @@ CLI corpus comparison, transformed controls, the 19 runtime cases on
 formatted copies, the exact i18n output comparison, and `make check`. Task
 commits stay local pending a separate integration decision.
 
+## Current release route and issue closure
+
+The GitHub issue remains open. Release `d5dba507541ceca8a9615d9040c53ef8338bbe6b`
+registers the native handler added by `af817e59`. CDC built the exact release
+CLI. The short placeholder reproduction compacts, but the same function
+with `(return data)` still explodes its name and labels, and help has no
+width option. The 17 golden sources are byte-identical at this release tip.
+[Iteration 03](cc-prompt-iteration03.md) tracks bringing the source work
+through the registered native handler and verifying the release-compatible
+result before closing the ticket.
+
 ## Version history
 
 - 2026-12-13 v1.0: Gave #10 a dedicated layout/width delivery home and policy gate.
@@ -294,3 +305,6 @@ commits stay local pending a separate integration decision.
 
 - 2026-12-14 v1.13. Authorized the layout and width checkpoint and linked
   the bounded implementation and independent verification assignment.
+
+- 2026-12-14 v1.14. Recorded the current release routing change and the
+  Operator’s conditional request to close the live issue after verification.
