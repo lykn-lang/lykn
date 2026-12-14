@@ -349,7 +349,7 @@ fn walk(form: &SExpr, out: &mut Vec<BindingSite>, scope: &mut Vec<String>) {
             walk_typed_function(form, out, scope);
             return;
         }
-        "let" => {
+        "let" if values.get(1).and_then(SExpr::as_list).is_some() => {
             walk_let_operands(&values[1..], out, scope);
             return;
         }
@@ -841,7 +841,7 @@ pub(crate) fn binding_occurrences(form: &SExpr) -> Vec<BindingOccurrence<'_>> {
     let args = &values[1..];
     match head {
         "bind" => bind_names(args),
-        "let" => let_names(args),
+        "let" if args.first().and_then(SExpr::as_list).is_some() => let_names(args),
         "func" | "genfunc" | "fn" | "lambda" | "genfn" | "if-let" | "when-let" | "match" => {
             crate::classifier::forms::classify_form_with_bindings(form).unwrap_or_default()
         }
@@ -887,6 +887,23 @@ pub(crate) fn binding_occurrences(form: &SExpr) -> Vec<BindingOccurrence<'_>> {
             }
         }
     }
+}
+
+/// Binding sites for a kernel declaration whose escape marker may have been
+/// stripped by classification. The enclosing `KernelPassthrough` role supplies
+/// the context that distinguishes a destructuring kernel `let` from surface
+/// `let`'s nested binding list.
+pub(crate) fn kernel_declaration_sites(form: &SExpr) -> Vec<BindingSite> {
+    let Some(values) = form.as_list() else {
+        return Vec::new();
+    };
+    let Some(head) = values.first().and_then(SExpr::as_form_head) else {
+        return Vec::new();
+    };
+    kernel_decl_names(head.strip_prefix("kernel:").unwrap_or(head), &values[1..])
+        .into_iter()
+        .map(BindingOccurrence::project)
+        .collect()
 }
 
 fn kernel_function_names(args: &[SExpr]) -> Vec<BindingOccurrence<'_>> {
@@ -1570,6 +1587,16 @@ mod tests {
     fn kernel_decl_name_slot() {
         assert_eq!(names("(kernel:const x 1)"), vec!["x"]);
         assert_eq!(names("(kernel:let y 1)"), vec!["y"]);
+    }
+
+    #[test]
+    fn raw_let_declarations_keep_kernel_name_slots() {
+        assert_eq!(names("(let Alias 1)"), vec!["Alias"]);
+        assert_eq!(
+            names("(kernel:let (array first) (array 42))"),
+            vec!["first"]
+        );
+        assert_eq!(names("(let ((array local) #a(1)) local)"), vec!["local"]);
     }
 
     #[test]

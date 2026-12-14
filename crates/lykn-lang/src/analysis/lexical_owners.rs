@@ -1911,9 +1911,19 @@ fn collect_visible_bindings(
             );
         }
         SurfaceForm::KernelPassthrough { raw, .. } => {
-            for site in resolver::enclosing_declaration_sites_if(raw, &|name| {
-                has_ordinary_binding(visible, name)
-            }) {
+            let sites = if raw
+                .as_list()
+                .and_then(|values| values.first())
+                .and_then(SExpr::as_form_head)
+                == Some("let")
+            {
+                crate::binding::kernel_declaration_sites(raw)
+            } else {
+                resolver::enclosing_declaration_sites_if(raw, &|name| {
+                    has_ordinary_binding(visible, name)
+                })
+            };
+            for site in sites {
                 visible.insert(site.name, None);
             }
         }
@@ -3029,6 +3039,17 @@ mod tests {
                 .function_owner(&member_function, "Alias"),
             None
         );
+    }
+
+    #[test]
+    fn escaped_kernel_let_pattern_blocks_owner_capture_after_prefix_stripping() {
+        let unit = analyzed(
+            "(type Packet PacketCase)\n\
+             (kernel:let (array Packet) (array 1))\n\
+             (bind Alias Packet)\n\
+             (export (func later :args (:Alias value) :returns :Alias :body value))",
+        );
+        assert_eq!(unit.captured_function_type_name(3, "Alias"), None);
     }
 
     #[test]

@@ -113,6 +113,14 @@ fn default_export_sites(payload: &SExpr, is_shadowed: &impl Fn(&str) -> bool) ->
 }
 
 fn direct_enclosing_sites(form: &SExpr) -> Vec<BindingSite> {
+    let Some(values) = form.as_list() else {
+        return Vec::new();
+    };
+    if values.first().and_then(SExpr::as_form_head) == Some("let")
+        && values.get(1).and_then(SExpr::as_list).is_some()
+    {
+        return Vec::new();
+    }
     bindings_introduced(form)
         .into_iter()
         .filter(|site| site.kind.shadows_values() && declares_in_enclosing(site.kind))
@@ -1346,6 +1354,24 @@ mod tests {
                 NameRes::Unresolved,
                 NameRes::Unresolved,
                 NameRes::Unresolved
+            ]
+        );
+    }
+
+    #[test]
+    fn scoped_let_pattern_does_not_bind_following_siblings() {
+        let resolved_tags = tags("(let ((array local) #a(1)) local) (local)");
+        let local_sites = resolved_tags
+            .iter()
+            .filter(|(name, _)| name == "local")
+            .map(|(_, resolution)| *resolution)
+            .collect::<Vec<_>>();
+        assert_eq!(
+            local_sites,
+            [
+                NameRes::BindingDef,
+                NameRes::BindingRef,
+                NameRes::Unresolved,
             ]
         );
     }
