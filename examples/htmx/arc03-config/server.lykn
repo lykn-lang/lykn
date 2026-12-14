@@ -67,6 +67,7 @@
     ("wildcard-cleanup"
       (template "<button id=\"run-response\" hx-get=\"" path "\" hx-target=\"#wildcard-container\" hx-swap=\"innerHTML swap:0ms settle:0ms\">Replace</button>"))
     ("wildcard-shadow" "<div id=\"shadow-host\"></div>")
+    ("wildcard-fragment" "<div id=\"fragment-host\"></div>")
     ("wildcard-custom"
       "<button id=\"run-response\" hx-on:increment-foo='window.foo++' hx-on:increment-bar='window.bar++'>Events</button>")
     ("stable-reprocess"

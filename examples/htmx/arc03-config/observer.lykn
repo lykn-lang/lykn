@@ -83,6 +83,13 @@
              :detached-cleanup-checks (?? window:__arc03DetachedCleanupChecks #a())
              :dynamic-click-count (?? window:__arc03DynamicClicks 0)
              :dynamic-disable-applied (?? driver:dynamic-disable-applied null)
+             :dynamic-first-temp-count (?? driver:first-dynamic-temp-count null)
+             :fragment-node-type (?? window:__arc03FragmentNodeType null)
+             :fragment-process-events-before-append (?? window:__arc03FragmentProcessEventsBeforeAppend 0)
+             :fragment-processed-before-append (?? window:__arc03FragmentProcessedBeforeAppend null)
+             :fragment-connected-before-append (?? window:__arc03FragmentConnectedBeforeAppend null)
+             :fragment-connected-after-append (?? window:__arc03FragmentConnectedAfterAppend null)
+             :fragment-button-text (if window:__arc03FragmentButton window:__arc03FragmentButton:textContent null)
              :bar-handler-ran (?? window:bar null)
              :bar-is-true (= window:bar true)
              :inserted-bar-connected (if inserted-bar inserted-bar:isConnected false)
@@ -148,6 +155,12 @@
       (root:addEventListener name
         (fn (:any event)
           (record name event)
+          (if (and (= case-name "wildcard-fragment") (= name "htmx:beforeProcessNode"))
+            (do
+              (set! window:__arc03FragmentProcessEventsBeforeAppend
+                (+ (?? window:__arc03FragmentProcessEventsBeforeAppend 0) 1))
+              (if (= event:target:id "run-response")
+                (set! window:__arc03FragmentProcessedBeforeAppend (! event:target:isConnected)))))
           (if (and (= case-name "wildcard-shadow") (= name "htmx:afterOnLoad"))
             (finish)))))))
 
@@ -163,6 +176,29 @@
       (api:process root)
       (set! window:__arc03ShadowRoot root)
       (set! window:__arc03ShadowButton (root:querySelector "#shadow-button")))))
+
+(set! window:__arc03InstallFragmentCase
+  (fn (:any api :string mode-name)
+    (do
+      (bind host (document:getElementById "fragment-host"))
+      (bind path (template "/receive?mode=" mode-name "&case=wildcard-fragment"))
+      (bind fragment (document:createDocumentFragment))
+      (bind button (document:createElement "button"))
+      (button:setAttribute "id" "run-response")
+      (button:setAttribute "hx-get" path)
+      (button:setAttribute "hx-target" "this")
+      (button:setAttribute "hx-swap" "innerHTML swap:0ms settle:0ms")
+      (button:setAttribute "hx-on:click" "window.foo = true")
+      (set! window:__arc03FragmentProcessEventsBeforeAppend 0)
+      (set! window:__arc03FragmentProcessedBeforeAppend false)
+      (fragment:appendChild button)
+      (window:__arc03ObserveRoot fragment)
+      (api:process fragment)
+      (set! window:__arc03FragmentNodeType fragment:nodeType)
+      (set! window:__arc03FragmentConnectedBeforeAppend button:isConnected)
+      (host:appendChild fragment)
+      (set! window:__arc03FragmentConnectedAfterAppend button:isConnected)
+      (set! window:__arc03FragmentButton button))))
 
 (for-of name names
   (document:addEventListener name

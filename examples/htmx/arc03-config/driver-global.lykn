@@ -11,6 +11,7 @@
 (if (or (= case-name "security-dynamic-own") (= case-name "security-dynamic-ancestor"))
   (set! window:tempCount 0))
 (if (= case-name "wildcard-shadow") (window:__arc03InstallShadowCase htmx (search:get "mode")))
+(if (= case-name "wildcard-fragment") (window:__arc03InstallFragmentCase htmx (search:get "mode")))
 
 (set! window:__arc03Driver
   (obj :before-swap-style before-swap-style
@@ -67,6 +68,8 @@
              (or (= case-name "security-dynamic-own") (= case-name "security-dynamic-ancestor")))
       (do
         (bind button (document:getElementById "run-response"))
+        (bind driver window:__arc03Driver)
+        (set! driver:first-dynamic-temp-count (?? window:tempCount 0))
         (if (= case-name "security-dynamic-own")
           (button:setAttribute "hx-disable" "")
           (do

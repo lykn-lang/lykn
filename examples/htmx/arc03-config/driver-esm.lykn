@@ -25,6 +25,9 @@
 (if (= case-name "wildcard-shadow")
   (window:__arc03InstallShadowCase htmx (search:get "mode")))
 
+(if (= case-name "wildcard-fragment")
+  (window:__arc03InstallFragmentCase htmx (search:get "mode")))
+
 (document:addEventListener "htmx:load"
   (fn (:any event)
     (if (= event:target document:body)
@@ -66,6 +69,8 @@
              (or (= case-name "security-dynamic-own") (= case-name "security-dynamic-ancestor")))
       (do
         (bind button (document:getElementById "run-response"))
+        (bind driver window:__arc03Driver)
+        (set! driver:first-dynamic-temp-count (?? window:tempCount 0))
         (if (= case-name "security-dynamic-own")
           (button:setAttribute "hx-disable" "")
           (do
