@@ -55,3 +55,25 @@ the exact clean final head. All phases passed, including 482
 documentation examples. Transcript
 `/private/tmp/lykn-live-dist-bd47-make-check.log`, SHA-256
 `083478882ea1bd51783c09b47976b941b81048b46f6c3db490cd4a305b136146`.
+
+## Linear release rebase, 2026-12-13
+
+GitHub rewrote `release/0.6.x` to linear history. The old #11 merge
+`f0504067` and its linear replacement `fef3d9bd` have identical trees.
+The local release checkout was rebased to the verified GitHub tip
+`345cdfcd30edd6e26a16e7713780d64ab6df9433`, which carries the
+linear integration rule in `AGENTS.md`.
+
+The two maintenance patches rebased unchanged by `git range-diff`.
+The local branch `codex/lykn-live-dist-outputs` contains exactly
+`b2dc5638` and `9e67f980` above that release tip. The final head is
+`9e67f9800a15e6747977ea5ba83a0ae389d8a4cf`, tree
+`02dbbc8b81df1291dbe0128b75015da072754c43`. Git verified the release
+tip is an ancestor and the branch-only range contains zero merges.
+
+The exact rebased head passed `make check`, including 482 documentation
+examples. Transcript `/private/tmp/lykn-live-dist-rebased-make-check.log`,
+SHA-256 `0912f533da0e28a96461d2b683d85809dfb086907f2d7e5fd5cc1f29d151f6c2`.
+A final GitHub ref read still returned `345cdfcd`. The old branch tips
+are recoverable at `backup/lykn-release-0.6.x-before-linear-sync` and
+`backup/lykn-live-dist-outputs-before-linear-rebase`.
