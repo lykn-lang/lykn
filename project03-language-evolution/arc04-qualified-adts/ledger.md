@@ -1,5 +1,11 @@
 # Qualified ADTs arc ledger
 
+2026-12-14. [S08 native nested regions](slice08-native-resolved-owner-case-unit/artifacts/native-nested-region-cdc-verification.md)
+are independently accepted at `cc4adeee`. The private native pass records
+owner facts at executable nested locations and preserves the checked
+ordinary outputs. QA-03 and the remaining S08 consumer and closure proofs
+stay open.
+
 2026-12-13. [S08 typed declaration and case checkpoint](slice08-native-resolved-owner-case-unit/artifacts/typed-native-cdc-verification.md)
 is accepted at `345cdfcd`. Native analysis and declarations consume the
 unit-owned identity table. Actual lexical owner queries and any nominal

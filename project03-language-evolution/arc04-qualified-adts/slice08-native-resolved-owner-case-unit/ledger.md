@@ -1,5 +1,27 @@
 # Native resolved owner and case unit ledger
 
+2026-12-14. [Independent CDC](artifacts/native-nested-region-cdc-verification.md)
+accepts the bounded native nested-region checkpoint `cc4adeee`, published
+on `codex/adt-native-nested-forms`. The nested compiler replay and actual
+ordinary runtimes passed. Independent median native check time was 68.72 ms
+at the released base, 617.15 ms at the held candidate and 68.44 ms at the
+accepted correction on the same 6,401-form module. The
+[additional consumer replay](artifacts/native-nested-region-independent-consumer-replay.md)
+also passed. The [CDC archive](artifacts/native-nested-region-cdc-replay.tar.gz)
+has SHA-256 `71ac305db821df6a29246907e2ae747d49bedc3b46609aaf4c67f4288ae89b31`.
+The [additional replay archive](artifacts/native-nested-region-independent-consumer-replay.tar.gz)
+has SHA-256 `16c4532111d4936020e7b193ba0746026c303586b4a43f2947e2c97ad683eff5`.
+NO-03/04 receive partial nested-region evidence. NO-03/04/05 retain actual
+downstream owner/case resolution and full closure obligations.
+
+2026-12-14. [Delivery 07 CC evidence](artifacts/native-nested-region-cc-iteration07.md)
+proposes `cc4adeee` after the final canonical gate and exact-binary
+replay. On the retained 6,401-form witness, the published and corrected
+binaries measured median 68.50 and 68.81 ms in five interleaved pairs.
+The [CC replay](artifacts/native-nested-region-cc-iteration07.tar.gz)
+has SHA-256 `917dd04916ed82e91ba5c4cb6bd79af3cf31fa69e8e79de06c99e1402afc711a`.
+It preserves the receipts, source pins and binary hashes for rebuilding.
+
 2026-12-14. [Independent CDC](artifacts/native-nested-region-hold-54de31b4.md)
 holds nested-region candidate `54de31b4`. Its canonical
 gate passed, but the [interleaved scale witness](artifacts/native-nested-scope-scaling-hold.tar.gz)

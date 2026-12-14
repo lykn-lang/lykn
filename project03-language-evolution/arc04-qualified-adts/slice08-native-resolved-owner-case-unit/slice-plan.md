@@ -3,7 +3,7 @@ project: project03-language-evolution
 arc: arc04-qualified-adts
 slice: slice08-native-resolved-owner-case-unit
 status: active
-version: "0.11"
+version: "0.12"
 ---
 
 # Native resolved owner and case unit
@@ -136,6 +136,12 @@ Sol held the first candidate `54de31b4` after reproducing a scope-map
 copy regression, identifying an executable fact on an ignored class
 member, and finding mismatched scope projection for explicit kernel loops.
 [Delivery 07](cc-prompt-iteration07.md) covers the bounded corrections.
+Sol 6.1 High [accepted the corrected nested checkpoint](artifacts/native-nested-region-cdc-verification.md)
+at `cc4adeee`. The independent replay covers actual native routing, output
+parity and ordinary execution. Its three-way timing recovered the published
+baseline on the retained scaling fixture. The checkpoint is published on
+`codex/adt-native-nested-forms`. NO-03/04 retain their remaining consumer
+proofs and NO-05 retains the full slice closure.
 
 - Collect typed local declaration and case identities with unit ownership,
   explicit normalized-key and collision facts, actual source occurrence
@@ -167,9 +173,13 @@ member, and finding mismatched scope projection for explicit kernel loops.
 | 2026-12-13 | [Delivery 04](cc-prompt-iteration04.md) | Delivery 03 | Header annotations and nested lexical frontiers | Held at `519b626b`, accepted with delivery 05 |
 | 2026-12-13 | [Delivery 05](cc-prompt-iteration05.md) | Delivery 04 | Genuine raw declarations as owner shadow barriers | Accepted at `63c98b46` |
 | 2026-12-14 | [Delivery 06](cc-prompt-iteration06.md) | Delivery 05 | Remaining native nested executable regions | Held at `54de31b4` |
-| 2026-12-14 | [Delivery 07](cc-prompt-iteration07.md) | Delivery 06 | Scope borrowing, raw class member admission and explicit kernel loop frontiers | Active |
+| 2026-12-14 | [Delivery 07](cc-prompt-iteration07.md) | Delivery 06 | Scope borrowing, raw class member admission and explicit kernel loop frontiers | Accepted at `cc4adeee` |
 
 ## Version history
+
+- 2026-12-14 v0.12. Accept and publish the bounded native nested-region
+  checkpoint. Record its exact source range for the API and documentation
+  audit and preserve the remaining consumer and closure proofs.
 
 - 2026-12-14 v0.11. Retain the held nested-region candidate and assign
   scope borrowing, raw class member admission and explicit kernel loop

@@ -1,5 +1,13 @@
 # ADT modules and library integration ledger
 
+2026-12-14. [S08 native nested regions](../arc04-qualified-adts/slice08-native-resolved-owner-case-unit/artifacts/native-nested-region-cdc-verification.md)
+add `ba2c6d8d..cc4adeee` to LI-04. Audit retained native occurrence
+paths and executable roles, explicit kernel loop binding projections,
+and the exact checked and stripped JS, kernel JSON, DTS and warning
+parity reached by the replay. The [header release composition](../arc04-qualified-adts/slice08-native-resolved-owner-case-unit/artifacts/release-header-owner-checkpoint.md)
+records the earlier header checkpoint's equivalent rebased range
+`7c61da5c..ba2c6d8d`. LI-04 and conditional LI-05 remain open.
+
 2026-12-13. [S08 native function header checkpoint](../arc04-qualified-adts/slice08-native-resolved-owner-case-unit/artifacts/native-header-owner-cdc-verification.md)
 adds `72c7e3e5..63c98b46` to LI-04. Audit native function declaration
 type spellings across simple, default, rest and destructured parameter
