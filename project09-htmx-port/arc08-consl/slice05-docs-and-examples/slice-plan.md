@@ -3,7 +3,7 @@ project: project09-htmx-port
 arc: arc08-consl
 slice: slice05-docs-and-examples
 status: active
-version: "1.15"
+version: "1.16"
 planned-release: null
 depends-on: [slice01-standard-console-package, slice02-live-host-members, slice03-iterable-log-helpers]
 related: [project10-surface-examples, project08-maintenance]
@@ -265,6 +265,7 @@ Five corrective iterations maximum. No automatic source integration/release.
 | 2026-12-14 | cc-prompt-iteration10.md | Distinct Book reviewer finds ordinary cell source still uses console despite existing consl import/display | active; corrective review cycle2 of5 |
 | 2026-12-14 | cc-prompt-iteration11.md | Consolidate cycle2 browser instruction mismatch: actual page import map and separate Deno setup consumer | active within cycle2; final frozen Book gates follow both fixes |
 | 2026-12-14 | cc-prompt-iteration12.md | Root actual fresh browser recipe fails without dist parent; add documented mkdir lifecycle step | active; conservative corrective review cycle3 of5 |
+| 2026-12-14 | cc-prompt-iteration13.md | Actual baseline EPUB retains .md hrefs/no heading ids; root+reviewer agree six new references use named TOC navigation | active; conservative corrective review cycle4 of5 |
 
 v1.1 refreshes the previously planned slice with actual source/book homes,
 explicit cherry-pick authority, preservation/golden boundaries and executable
@@ -377,3 +378,11 @@ The producer's earlier real consumer had an existing dist/ and did not prove
 the fresh-directory precondition. Root's exact positive rerun already passes;
 final rendered command/build/Book disposition remain pending. This new recipe
 finding is conservatively cycle3 of5, without broad source or runtime changes.
+
+v1.16 preserves the actual current/baseline EPUB reference limitation and
+explicitly agreed shared-format fallback via [iteration13](cc-prompt-iteration13.md).
+Only six new hyperlinks in five files become exact chapter/section prose;
+all recipe/code/heading/config bytes stay unchanged. D-2612-BEIL remains open
+for the systemic baseline link issue. This is conservative cycle4 of5; final
+native/rendered/build evidence must identify the corrected Book commit. No
+global EPUB-link correctness or backend fix is claimed.

@@ -1679,3 +1679,28 @@ All source corrections remain open.
   reproduction/control before deciding whether and where a diagnostic belongs.
   No compiler implementation, broad inquiry, external ticket or release action
   is authorized by this record.
+
+## D-2612-BEIL — Book EPUB retains unresolved Markdown chapter links
+
+- **Discovered:** 2026-12-14 in Project09 Arc08 Slice05 rendered Book review.
+  **How found:** producer disclosure, independently confirmed by root and the
+  distinct Luna reviewer on actual archives. **Kind:** Book delivery gap.
+  **Status:** open; no backend repair is assigned by this record.
+- **Observed boundary:** original Book c76ab71 EPUB already retains .md# hrefs
+  (for example the Chapter2 surface sidebar reference from 1-bind), contains
+  only corresponding .html chapter entries, and has no target section ids.
+  Candidate9e36/cacd likewise renders the newly added Installing/Browser .md#
+  references without resolving their archive targets. HTML output correctly
+  rewrites the links and supplies the expected anchors. This is observed output
+  of the real mdBook/EPUB0.5.4 toolchain with untouched Book config, not a mock
+  reader or a diagnosed preprocessor cause.
+- **Slice disposition:** root and reviewer agree to replace ONLY six newly
+  added references with exact chapter/section names reachable through the EPUB
+  TOC. Existing links remain a disclosed baseline limitation. Recipes, native
+  code, config/backend and source publication scope stay unchanged. See the
+  [preserved scoped disposition](../project09-htmx-port/arc08-consl/slice05-docs-and-examples/cc-prompt-iteration13.md).
+- **Owner/destination:** Book maintenance triage; not routed to a committed
+  repair arc. Re-entry needs an actual supported shared-format linking policy
+  and real HTML/EPUB archive/control checks before choosing source or backend
+  work. No new dependency, preprocessor, external ticket, other arc dispatch,
+  Book integration or publication is authorized here.
