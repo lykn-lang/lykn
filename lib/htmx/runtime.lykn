@@ -1,0 +1,264 @@
+(bind version "0.0.0-dev")
+(bind config
+  (obj
+    :added-class "htmx-added"
+    :swapping-class "htmx-swapping"
+    :settling-class "htmx-settling"
+    :default-settle-delay 20))
+
+(bind processed (new WeakMap))
+(bind initialized (cell false))
+(bind start-scheduled (cell false))
+
+(func attr-value
+  :args (:any element :string name)
+  :returns :any
+  :body
+  (bind value (element:getAttribute name))
+  (if (= value null)
+    (element:getAttribute (template "data-" name))
+    value))
+
+(func closest-attr
+  :args (:any element :string name)
+  :returns :any
+  :body
+  (bind current (cell element))
+  (bind result (cell null))
+  (while (and (!= (express current) null) (= (express result) null))
+    (bind value (attr-value (express current) name))
+    (if (!= value null)
+      (reset! result value)
+      (do
+        (bind current-element (express current))
+        (bind parent current-element:parentElement)
+        (reset! current parent))))
+  (express result))
+
+(func is-native-cancel
+  :args (:any event :any element)
+  :returns :boolean
+  :body
+  (if (= event:type "click")
+    (do
+      (bind button (element:closest "input[type=submit],button"))
+      (bind anchor (element:closest "a"))
+      (bind href (if anchor (anchor:getAttribute "href") null))
+      (if (and (!= button null) (!= button:form null) (= button:type "submit"))
+        true
+      (if (and (!= anchor null) anchor:href
+            (or (= href null) (= href "") (= href "#") (!= (get href 0) "#")))
+          true
+          false)))
+    false))
+
+(func make-event
+  :args (:string name :any details)
+  :returns :any
+  :body
+  (new CustomEvent name (obj :bubbles true :cancelable true :composed true :detail details)))
+
+(func trigger-event
+  :args (:any target :string name :any details)
+  :returns :boolean
+  :body
+  (set! details:elt target)
+  (bind event (make-event name details))
+  (bind accepted (cell (target:dispatchEvent event)))
+  (bind separated-name (name:replace (new RegExp "([a-z0-9])([A-Z])" "g") "$1-$2"))
+  (bind kebab-name (separated-name:toLowerCase))
+  (if (and (express accepted) (!= kebab-name name))
+    (reset! accepted (target:dispatchEvent (make-event kebab-name event:detail))))
+  (express accepted))
+
+(func select-target
+  :args (:any element)
+  :returns :any
+  :body
+  (bind target-name (closest-attr element "hx-target"))
+  (if (= target-name null)
+    element
+    (if (= target-name "this")
+      (closest-attr-element element "hx-target")
+      (document:querySelector target-name))))
+
+(func closest-attr-element
+  :args (:any element :string name)
+  :returns :any
+  :body
+  (bind current (cell element))
+  (bind result (cell null))
+  (while (and (!= (express current) null) (= (express result) null))
+    (if (!= (attr-value (express current) name) null)
+      (reset! result (express current))
+      (do
+        (bind current-element (express current))
+        (bind parent current-element:parentElement)
+        (reset! current parent))))
+  (express result))
+
+(func get-response-fragment
+  :args (:string response :any select)
+  :returns :string
+  :body
+  (if (or (= select null) (= select ""))
+    response
+    (do
+      (bind parsed (new DOMParser))
+      (bind fragment (parsed:parseFromString response "text/html"))
+      (bind selected (fragment:querySelectorAll select))
+      (bind html (cell ""))
+      (for-of node selected
+        (swap! html (fn (:string value) (+ value node:outerHTML))))
+      (express html))))
+
+(func process-element
+  :args (:any element)
+  :returns :void
+  :body
+  (bind current-get (attr-value element "hx-get"))
+  (bind old (processed:get element))
+  (if (and old (= old:attribute current-get))
+    null
+    (do
+      (if old
+        (element:removeEventListener "click" old:listener))
+      (if (= current-get null)
+        (processed:delete element)
+        (do
+          (bind listener
+            (fn (:any event)
+              (if (is-native-cancel event element)
+                (event:preventDefault))
+              (request-get element current-get event)))
+          (element:addEventListener "click" listener)
+          (processed:set element (obj :attribute current-get :listener listener)))))))
+
+(func process
+  :args (:any root)
+  :returns :void
+  :body
+  (if (= root null)
+    null
+    (do
+      (process-element root)
+      (bind descendants (root:querySelectorAll "*"))
+      (for-of element descendants
+        (if (or (processed:has element) (not (= (attr-value element "hx-get") null)))
+          (process-element element))))))
+
+(func request-get
+  :args (:any element :string path :any event)
+  :returns :void
+  :body
+  (bind target (select-target element))
+  (if (= target null)
+    null
+    (do
+      (bind xhr (new XMLHttpRequest))
+      (bind request-config (obj :withCredentials false :timeout 0))
+      (bind path-info (obj :requestPath path :finalRequestPath path :responsePath null))
+      (bind response-info (obj :xhr xhr :target target :requestConfig request-config :pathInfo path-info :select (closest-attr element "hx-select")))
+      (xhr:open "GET" path true)
+      (xhr:overrideMimeType "text/html")
+      (set! xhr:withCredentials false)
+      (set! xhr:timeout 0)
+      (xhr:setRequestHeader "HX-Request" "true")
+      (if (!= (element:getAttribute "id") null)
+        (xhr:setRequestHeader "HX-Trigger" (element:getAttribute "id")))
+      (if (!= (element:getAttribute "name") null)
+        (xhr:setRequestHeader "HX-Trigger-Name" (element:getAttribute "name")))
+      (bind target-id (target:getAttribute "id"))
+      (if (!= target-id null)
+        (xhr:setRequestHeader "HX-Target" target-id))
+      (xhr:setRequestHeader "HX-Current-URL" location:href)
+      (set! xhr:onload
+        (fn ()
+          (set! path-info:responsePath xhr:responseURL)
+          (handle-response element response-info)
+          (trigger-event element "htmx:afterRequest" response-info)
+          (trigger-event element "htmx:afterOnLoad" response-info)))
+      (xhr:send null))))
+
+(func handle-response
+  :args (:any element :any response-info)
+  :returns :void
+  :body
+  (bind xhr response-info:xhr)
+  (bind target response-info:target)
+  (if (not (trigger-event element "htmx:beforeOnLoad" response-info))
+    null
+    (do
+      (bind details
+        (obj
+          :xhr xhr
+          :target target
+          :requestConfig response-info:requestConfig
+          :pathInfo response-info:pathInfo
+          :status xhr:status
+          :shouldSwap (= xhr:status 200)
+          :serverResponse xhr:response
+          :isError (!= xhr:status 200)
+          :ignoreTitle false
+          :selectOverride null
+          :swapOverride null))
+      (if (not (trigger-event target "htmx:beforeSwap" details))
+        null
+        (do
+          (set! response-info:target details:target)
+          (set! response-info:failed details:isError)
+          (set! response-info:successful (not details:isError))
+          (if details:shouldSwap
+            (swap-response element response-info details)))))))
+
+(func swap-response
+  :args (:any element :any response-info :any details)
+  :returns :void
+  :body
+  (bind target response-info:target)
+  (bind select-override details:selectOverride)
+  (bind swap-override (?? details:swapOverride "innerHTML"))
+  (bind select-value (if (= select-override "unset") null (?? select-override response-info:select)))
+  (bind selected (get-response-fragment details:serverResponse select-value))
+  (target:classList:add config:swappingClass)
+  (set! target:innerHTML selected)
+  (target:classList:remove config:swappingClass)
+  (target:classList:add config:settlingClass)
+  (bind inserted target:children)
+  (for-of node inserted
+    (node:classList:add config:addedClass))
+  (if (= swap-override "innerHTML")
+    (trigger-event target "htmx:afterSwap" response-info))
+  (bind settle
+    (fn ()
+      (for-of node inserted
+        (node:classList:remove config:addedClass))
+      (target:classList:remove config:settlingClass)
+      (process target)
+      (if (= swap-override "innerHTML")
+        (trigger-event target "htmx:afterSettle" response-info))))
+  (bind swap-spec (?? (closest-attr element "hx-swap") "innerHTML"))
+  (bind settle-delay (if (swap-spec:includes "settle:0ms") 0 config:defaultSettleDelay))
+  (if (> settle-delay 0)
+    (globalThis:setTimeout settle settle-delay)
+    (settle)))
+
+(func initialize
+  :returns :void
+  :body
+  (if (or (= (typeof document) "undefined") (express initialized))
+    null
+    (do
+      (reset! initialized true)
+      (if (= document:readyState "loading")
+        (if (not (express start-scheduled))
+          (do
+            (reset! start-scheduled true)
+            (document:addEventListener "DOMContentLoaded" (fn () (process document:body)) (obj :once true)))
+        (process document:body))))))
+
+(bind htmx (obj :version version :config config :process process))
+
+(exports version config process htmx)
+
+(initialize)

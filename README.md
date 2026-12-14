@@ -95,6 +95,33 @@ positive
 
 ## Architecture
 
+### htmx interoperability source
+
+The development package `lib/htmx` contains a source-first Lykn implementation
+of a limited native GET and selected-response swap path. It is not a complete
+htmx port and does not yet provide forms, the full extension/configuration
+surface, SSE or published type declarations. The source subset and provenance
+are documented in the repository's `lib/htmx/README.md` and
+`lib/htmx/UPSTREAM.md`. The pinned htmx notice is retained verbatim below; the
+baseline is source commit
+`fa978b24e75fb03c137bf2cdae4fef0e711cf8a1`.
+
+```
+Zero-Clause BSD
+=============
+
+Permission to use, copy, modify, and/or distribute this software for
+any purpose with or without fee is hereby granted.
+
+THE SOFTWARE IS PROVIDED “AS IS” AND THE AUTHOR DISCLAIMS ALL
+WARRANTIES WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES
+OF MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE
+FOR ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY
+DAMAGES WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN
+AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT
+OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+```
+
 lykn has two compiler implementations sharing the same syntax and semantics:
 
 **Rust compiler** (standalone binary, no runtime dependencies):

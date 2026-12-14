@@ -372,6 +372,10 @@
           "npm:astring@^1.9.0"
         ]
       }
+    },
+    "links": {
+      "jsr:@lykn/htmx@0.0.0-dev": {},
+      "npm:@lykn/htmx@0.0.0-dev": {}
     }
   }
 }

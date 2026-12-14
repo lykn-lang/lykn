@@ -1,0 +1,10 @@
+(import "./runtime.js" (htmx))
+
+(bind browser-htmx htmx)
+
+(if (!= (typeof document) "undefined")
+  (do
+    (set! globalThis:htmx htmx)))
+
+(exports browser-htmx)
+(export default browser-htmx)
