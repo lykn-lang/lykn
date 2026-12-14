@@ -28,8 +28,10 @@ For an ordinary unboosted native GET form:
   triggeringEvent is the actual native submit event.
 
 References: d.ts67–89; JS3505–3737,3750–3767,4243–4292,4522–4539.
-After configRequest, request construction rereads path, verb, headers,
-parameters, errors, useUrlParams (4541–4559). Replacing formData alone is not
+After configRequest, request construction copies path, verb, headers,
+parameters, errors, useUrlParams into locals (4541–4559). Later XHR setup reads
+withCredentials and timeout directly from requestConfig; this is not an
+exhaustive consumed-mutation list. Replacing formData alone is not
 the consumed mutation path. Canceling configRequest stops before XHR open/send;
 allocation of the real XHR happened earlier at4450 and does not mean a request.
 Verb-dependent headers and initial input extraction happen before configRequest;

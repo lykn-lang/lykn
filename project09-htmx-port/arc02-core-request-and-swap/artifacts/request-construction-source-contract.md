@@ -50,7 +50,9 @@ configRequest receives the requestConfig object itself, including path, verb,
 headers, parameters/FormData proxy, formData, target and triggering event
 (4522–4539). triggerEvent adds detail.elt and passes the same detail reference
 to CustomEvent (3098–3101, 3156–3179). After dispatch, the engine explicitly
-rereads path, verb, headers, parameters, errors and useUrlParams (4541–4559).
+copies path, verb, headers, parameters, errors and useUrlParams into locals
+(4541–4559). Later XHR setup also reads withCredentials and timeout directly
+from requestConfig; the local-copy list is not exhaustive mutation consumption.
 Claims of mutable support must be limited to implemented and tested fields.
 
 beforeRequest and beforeSend receive the same responseInfo object with the

@@ -10,7 +10,9 @@ source allowlist/index/ignored outputs/reproduction/proposed close.
 Read this prompt, sibling plan/ledger, current AGENTS and accepted S02 close;
 reuse bounded guidance already read unless missing context. Read complete
 relevant pinned swap/style/settle/inserted-processing functions and the
-independent S02 reviewer-preparation per-style table. Recover truncations;
+independent S02 reviewer-preparation per-style table;
+read arc artifacts/swap-request-ancestry-contract.md for ordinary self-target
+cleanup and completion fallback. Recover truncations;
 put actual pin/contract/coverage readback in reproduction before source edits.
 Do not repeat unrelated guide intake or broad corpus before a changed candidate.
 

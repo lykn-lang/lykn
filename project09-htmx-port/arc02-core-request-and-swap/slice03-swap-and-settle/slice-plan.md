@@ -27,6 +27,9 @@ interaction and isolated exact-commit full gates. Preserve unrelated work.
 Use upstream htmx2.0.11 at fa978b24, with the immutable complete identifier in
 the arc plan. Independent per-style source facts and event targets are in
 [reviewer preparation](../slice02-request-construction/artifacts/reviewer-preparation.md).
+The independent [request ancestry contract](../artifacts/swap-request-ancestry-contract.md)
+records completion delivery when an ordinary self-target swap removes its
+request element.
 Implement ordinary built-ins innerHTML, outerHTML, beforebegin, afterbegin,
 beforeend, afterend, delete, none and textContent, plus unhandled-style fallback
 to the configured default. Do not implement or advertise an extension host to
@@ -61,6 +64,10 @@ upstream and staged ESM. One independent fresh case per style establishes
 placement/removal/text, target identity/count and class/settle behavior. Include
 outerHTML multiple replacements and deletion's detached target; use held
 references/scalar projections so absent target queries do not break receipts.
+Make at least one outerHTML or delete case self-targeted so it exercises
+source-backed request completion on the nearest surviving saved ancestor.
+This may combine with the inserted-control composition instead of adding an
+unrelated scenario.
 One fallback case proves the configured ordinary default. Explicit delayed
 swap and zero/default settlement cases establish event order/class intervals;
 assert scheduling order/positive intervals with tolerance, not exact timers.
