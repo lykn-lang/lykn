@@ -2,7 +2,7 @@
 project: project09-htmx-port
 arc: arc08-consl
 status: active
-version: "1.9"
+version: "1.10"
 planned-release: null
 depends-on: [arc01-compatibility-baseline]
 related: [project07-core-library-research, project03-language-evolution]
@@ -33,8 +33,13 @@ reconciliation, exact final make check/runtime replay, workflow-effect review
 and push. This CDC and all source/Book contributors remain prohibited from
 mutating release/origin/remotes; task branches stay stable. Root observed
 904b13a5 locally versus GHfc7b5277 at commonfede5999 (14 local-only/15 GH-only,
-no equivalent patches) and is separately resolving the broader operation's
-authority. Exact Slice05 task verification is not replaced by that integration
+no equivalent patches). Duncan subsequently explicitly approved root combining
+both histories and publishing the fourteen existing local commits alongside
+the eventual independently accepted corrected language work. Root will build
+and validate that isolated combined baseline first. This does not delegate any
+fetch/rebase/merge/push to contributors or accept candidate75665098, whose two
+guide completeness corrections are pending. Exact Slice05 task verification is
+not replaced by that integration
 work. Book remains a separate local candidate: no Book main/push approval.
 No package publication or other-arc dispatch is authorized. Actual promotion
 must be recorded from root's final receipt, never inferred from this permission.
@@ -301,6 +306,10 @@ Pin each slice and issue its assignment when execution is authorized.
 
 ## Version history
 
+- 2026-12-14 v1.10. Record explicit root-only authority to combine both release
+  histories and publish the fourteen prior local commits with eventual accepted
+  corrected language work. Retain independent Slice05 acceptance, exact combined
+  baseline/final validation, separate Book and missing Slice04 caller gates.
 - 2026-12-14 v1.9. Record the new root-only post-acceptance LANGUAGE linear
   integration/push authority separately from the still unpromoted Book and
   pending broader upstream-drift composition. Slice05 uses unchanged selected
