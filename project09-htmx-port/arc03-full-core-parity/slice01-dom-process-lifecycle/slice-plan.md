@@ -1,6 +1,6 @@
 ---
 status: active
-version: "1.0"
+version: "1.1"
 ---
 
 # DOM process lifecycle
@@ -43,7 +43,7 @@ changing its allowlist. CC artifact home is this slice's `artifacts/` and
    request/native cancellation work where upstream orders it. Disabled processing
    cleans root/descendants; removing disable alone does not resurrect a cleaned
    handler, while explicit process restores exactly once. Custom selector runtime
-   config participates in the same real predicate. Full meta config is Slice02.
+   config participates in the same real predicate. Full meta config is current Slice03.
 5. Keep attribute presence separate from truthy hx/data value precedence. Plain
    target selectors and `this` must mirror actual target owner semantics; target
    no-match emits ordinary targetError without a request. Extended selector grammar,
@@ -84,5 +84,8 @@ architecture decision is delegated to CC. Five correction iterations maximum.
 
 ## Version history
 
+- v1.1, 2026-12-14: Follow arc v1.1 split of unissued successor work; meta config
+  now belongs to Slice03 and historical trigger Slice03 references resolve to
+  current Slice04. No Slice01 source or acceptance change.
 - v1.0, 2026-12-14: Opened first useful dynamic-DOM capability; complete bootstrap
   and full-core completion remain explicit later obligations.
