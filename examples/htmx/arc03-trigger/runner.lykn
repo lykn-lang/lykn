@@ -1052,6 +1052,14 @@
                       null)))
                 0))
             null)))
+      ;; Keep the new tab stop after the existing focus controls so the first two Tabs retain their prior destinations.
+      (work-area:appendChild native-default-form-result)
+      (work-area:appendChild native-default-form)
+      (work-area:appendChild native-default-input-result)
+      (work-area:appendChild native-default-input)
+      (work-area:appendChild native-default-neutral)
+      (work-area:appendChild native-data-alias-result)
+      (work-area:appendChild native-data-alias-form)
       (set! status:textContent "Press Tab to focus the submitter button; Tab again to focus neutral; then complete the two button prompts and nested submit prompt")
       (bind native-timeout-promise
         (new Promise (fn (:function resolve) (reset! native-timeout-id (setTimeout (fn () (resolve false)) 60000)))))
