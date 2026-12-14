@@ -80,7 +80,8 @@ Reuse typed entries of the form `:type name value`
 with the same typed-name, untyped-destructuring and discard validation as
 grouped `bind`. Accept one or more body expressions and diagnose an
 incomplete pair, a missing body, or an invalid target at its source
-location. An empty binding list has ordinary sequence semantics.
+location. An empty binding list still creates a lexical body region.
+Its body has ordinary sequence semantics.
 
 Use the existing grouped `bind` duplicate-name diagnostic within one list.
 This covers two declarations

@@ -85,3 +85,8 @@ starting with `array` or `object` overlaps the legacy kernel-shape probe.
 actual source grammar and retains the kernel paths. Both earlier
 commits and any gate outcomes are historical evidence. The release
 branch advanced separately. Review remains on the original task base.
+
+[Iteration 04](cc-prompt-iteration04.md) batches a second confirmed
+defect into the current correction. A zero-binding `let` must still
+own a lexical region. CDC reproduced public JS statement leakage and
+value failure, and native direct-tail redeclaration, at `15196ca1`.
