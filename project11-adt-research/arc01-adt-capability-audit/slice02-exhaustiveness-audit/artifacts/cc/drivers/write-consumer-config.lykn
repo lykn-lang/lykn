@@ -1,0 +1,2 @@
+(bind config "{\"imports\":{\"lang/\":\"./lang/\",\"astring\":\"npm:astring@1.9.0\"}}")
+(Deno:write-text-file-sync (get Deno:args 0) config)

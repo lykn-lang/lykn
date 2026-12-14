@@ -1,7 +1,7 @@
 ---
 project: project11-adt-research
 status: active
-version: "1.1"
+version: "1.2"
 planned-release: null
 related: [project03-language-evolution, project07-core-library-research, project08-maintenance, project09-htmx-port]
 ---
@@ -35,7 +35,7 @@ issue #9 regression. Project09 owns htmx's application and delivery checks.
 
 | Arc | Usable result | Delivery home and inputs | Status |
 | --- | --- | --- | --- |
-| [01 ADT capability audit](arc01-adt-capability-audit/arc-plan.md) | A release-pinned guide/Book/support matrix, deferral inventory, comparison and concrete reproducers | This arc's evidence, beginning with current 0.6.x and the Book's main branch. Prior Project03, 07, 08 and 09 reports provide their stated scope. | Initial review recorded. Focused exhaustiveness audit authorized; broader census and synthesis remain open. |
+| [01 ADT capability audit](arc01-adt-capability-audit/arc-plan.md) | A release-pinned guide/Book/support matrix, deferral inventory, comparison and concrete reproducers | This arc's evidence, beginning with current 0.6.x and the Book's main branch. Prior Project03, 07, 08 and 09 reports provide their stated scope. | Focused Slice02 exhaustiveness audit independently reproduced and locally closed; Operator review, broader census and synthesis remain open. |
 | 02 Contract and library decisions | A decision on the level of static assurance Lykn should offer and the minimum optional Option/Result surface, if warranted | A project design record and concrete handoffs to owning arcs. Requires Arc01 evidence and accepted boundary examples from prospective consumers. | Candidate. Detailed planning follows the audit. |
 
 ## Execution and authority
@@ -56,6 +56,16 @@ changes, package implementation, integration, release assignment, push or
 publication require a separate decision. Durable evidence belongs in the owning
 slice's artifacts.
 
+The focused audit's native, public/staged, actual browser and cold macro
+observations are linked from the [Arc01 plan](arc01-adt-capability-audit/arc-plan.md).
+They establish a narrower static guarantee than an unconditional "every match"
+promise. Incorrect reachable-arm warnings and the Boolean documentation
+mismatch need review. Structural open-domain acceptance remains a boundary
+decision. The audit's disclosed empty Python invocation violates the execution
+policy and is not waived; independent evidence used no Python. Neither audit
+closure nor a planning commit closes that Operator review or this project's
+definition of done.
+
 ## Version history
 
 - 2026-12-14 v1.0 — Open the cross-project ADT research home and record the
@@ -63,3 +73,7 @@ slice's artifacts.
 - 2026-12-14 v1.1 — Record the Operator's focused exhaustiveness audit scope,
   selected Autonomous Mode contributors and explicit stop before fixes; Arc01
   Slice02 preserves the broader original census as pending work.
+- 2026-12-14 v1.2 — Arc01 Slice02 delivered independently reproduced focused
+  exhaustiveness findings, including actual browser and cold macro roles.
+  Preserve the broader census, synthesis, full initial-review gates and the
+  Operator's review-before-fixes endpoint.

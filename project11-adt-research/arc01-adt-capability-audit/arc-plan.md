@@ -2,7 +2,7 @@
 project: project11-adt-research
 arc: arc01-adt-capability-audit
 status: active
-version: "1.1"
+version: "1.2"
 ---
 
 # ADT capability audit
@@ -15,7 +15,7 @@ findings while leaving a visible boundary around the full route census.
 | Slice | Useful result | Inputs and downstream |
 | --- | --- | --- |
 | [01 Current support](slice01-current-support/slice-plan.md) | Initial guides and Book review, broad planning scan, primary-source language comparison and exact-pin spot checks | Reads 0.6.x, Book main and the planning inventory. Provides reproductions and priorities for the route audit and design decisions. |
-| [02 Exhaustiveness audit](slice02-exhaustiveness-audit/slice-plan.md) | Independently reviewed position-by-route exhaustiveness matrix, guards/usefulness controls and generated-fallback/runtime observations | Operator-authorized focused audit at 904b13a5. Native check/compile, direct and staged public API, browser compiler and embedded/macro roles. Findings only; compiler fixes wait for Operator review. |
+| [02 Exhaustiveness audit](slice02-exhaustiveness-audit/slice-plan.md) | Closed focused audit evidence: independently reproduced position-by-route matrix, guards/usefulness controls and generated-fallback/runtime observations | At 904b13a5: native 23 check + 23 compile calls and 17 runtime outputs; each public API route 23, actual in-app browser 23; four cold macro controls. Findings await Operator review before fixes. |
 | 03 Developer workflow and synthesis | Evaluate a recursive model, optional/expected failures and one real boundary object. Reconcile documentation, backlogs and optional library operations against those workflows. | Can begin comparative design from slice 01. Final disposition needs the relevant slice 02 evidence and accepted consumer contracts. Feeds Project11 Arc02. Not authorized by this audit run. |
 
 The original v1.0 Slice02 was a broader "Compiler and package contract census"
@@ -25,6 +25,17 @@ increment. Membership, imported metadata and declarations remain explicitly
 unexecuted census work; Project03 Arc04/06 retains engineering ownership. They
 are not discharged by the focused Slice02, and need a separately commissioned
 increment before the full arc can close.
+
+Slice02's [independent record](slice02-exhaustiveness-audit/cdc-verification.md)
+shows that native totality checking reaches direct top-level matches but skips
+the four tested expression positions. Public/staged/browser routes accept the
+tested incomplete matches and reach runtime fallback. Guard and structural
+fallback warnings conflict with reachable runtime arms, and the Book's Boolean
+claim differs from native rejection. Structural-only acceptance remains an
+observed open-domain boundary for contract review. Proposed responses belong
+with existing Project03 compiler ownership and the Operator; no fix is accepted
+or scheduled by this audit close. The explicit empty-Python-invocation policy
+violation is retained in the slice records and is not waived.
 
 ## Dependency and exit
 
@@ -55,3 +66,7 @@ pending after local slice close.
 - 2026-12-14 v1.1 — Operator follow-up opens focused Slice02 exhaustiveness
   audit in Autonomous Mode with selected roles; preserve the broader original
   census explicitly and stop before fixes or Slice03.
+- 2026-12-14 v1.2 — Slice02 independently reproduced the focused route matrix
+  and exposed native traversal, JS route, usefulness and Boolean-contract
+  boundaries. Record the results without closing the broader census, accepting
+  compiler fixes or advancing beyond the Operator-authorized endpoint.

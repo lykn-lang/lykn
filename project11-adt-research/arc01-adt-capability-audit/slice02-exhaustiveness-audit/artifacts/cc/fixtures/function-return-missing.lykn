@@ -1,0 +1,5 @@
+(type Shape (Filled :number amount) Empty)
+(func choose :args (:any shape) :returns :string :body
+  (match shape
+    ((Filled amount) "filled")))
+(console:log (choose Empty))

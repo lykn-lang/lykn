@@ -1,0 +1,5 @@
+(type Shape (Filled :number amount) Empty)
+(match (Filled 5)
+  ((Filled amount) (console:log "first"))
+  ((Filled amount) (console:log "duplicate"))
+  ((Empty) (console:log "empty")))

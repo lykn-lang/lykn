@@ -1,0 +1,4 @@
+(type Shape (Filled :number amount) Empty)
+(bind shape Empty)
+(match shape
+  ((Filled amount) (console:log "filled")))

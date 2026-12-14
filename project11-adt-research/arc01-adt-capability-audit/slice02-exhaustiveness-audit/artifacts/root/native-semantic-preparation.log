@@ -1,0 +1,12 @@
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.03s
+     Running tests/native_semantic_preparation.rs (target/debug/deps/native_semantic_preparation-23c982344143e9c2)
+
+running 5 tests
+test workspace_dist_compiles_an_inline_exported_type_package ... ok
+test repeated_owner_key_is_rejected_at_later_declaration_before_emission ... ok
+test inline_exported_type_is_registered_for_matching_emission_and_dts ... ok
+test check_and_compile_routes_share_semantic_rejections_without_output ... ok
+test raw_kernel_and_macro_produced_export_controls_stay_on_the_same_path ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.39s
+

@@ -1,0 +1,7 @@
+(type Shape (Filled :number amount) Empty)
+(macro selected-empty () `Empty)
+(func choose :returns :string :body
+  (match (selected-empty)
+    ((Filled amount) "filled")
+    ((Empty) "empty")))
+(console:log (choose))

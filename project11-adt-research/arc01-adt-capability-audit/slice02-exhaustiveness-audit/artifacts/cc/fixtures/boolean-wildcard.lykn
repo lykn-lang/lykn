@@ -1,0 +1,3 @@
+(match false
+  (true (console:log "true"))
+  (_ (console:log "other")))
