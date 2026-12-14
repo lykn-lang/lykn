@@ -2,7 +2,7 @@
 project: project03-language-evolution
 arc: arc04-qualified-adts
 status: active
-version: "2.10"
+version: "2.11"
 related: [arc05-binding-semantics-and-hygienic-emission, arc06-adt-modules-and-library-integration, project07-core-library-research]
 ---
 
@@ -19,6 +19,12 @@ imported-ADT feature. S02's NPAT/ZVAR acceptance is preserved and is not proof
 that this export-wrapper witness passed. This routing opens no implementation.
 
 ## Current v2.0 scope and authority
+
+2026-12-14. [S09 closes](slice09-public-resolved-owner-case-unit/closing-report.md)
+at independently verified `b6903e12` based on published release
+`7fb021a3`. Public whole and fragment paths supply private owner and
+case facts. The current flat output and guard behavior carry forward to
+S10 typed boundaries and S11 qualified activation.
 
 2026-12-14. [S08 promotion](slice08-native-resolved-owner-case-unit/artifacts/release-native-owner-case-promotion.md)
 published the independently validated `1435a806` on
@@ -128,7 +134,7 @@ assigns every unfinished criterion. Its accepted prerequisites are reusable
 inputs, not newly fabricated historical slices.
 
 S04–S07 keep their downstream identities and transfer as shown below.
-The local core has completed its native S08 preparation. S09 is active.
+The local core has completed its native S08 and public S09 preparation.
 Size the S10–S13 roadmap entries against actual source before opening each.
 
 | Candidate | Useful result | Principal original obligations / dependencies |
@@ -360,6 +366,9 @@ Project07's original research evidence, final synthesis and library handoffs
 survive this detour, including every YAML and human-review obligation.
 
 ## Version history
+
+- 2026-12-14 v2.11. Close public S09 and carry its exact source and
+  consumer verification to the S10–S13 roadmap and Arc06 audit.
 
 - 2026-12-14 v2.10. Record the native S08 release promotion and open S09
   public owner and case preparation from the published release.

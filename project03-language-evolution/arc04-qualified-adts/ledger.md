@@ -1,5 +1,10 @@
 # Qualified ADTs arc ledger
 
+2026-12-14. [S09 closes](slice09-public-resolved-owner-case-unit/closing-report.md)
+with the five criteria verified at task `b6903e12`. S10 and S11 receive
+the exact public whole and fragment owner/case facts. QA-03 and LC-02/05
+retain their full qualified feature and consumer obligations.
+
 2026-12-14. [S08 is on release](slice08-native-resolved-owner-case-unit/artifacts/release-native-owner-case-promotion.md)
 at independently validated `1435a806`. [S09 opens](slice09-public-resolved-owner-case-unit/ledger.md)
 from that published tip. QA-03 retains the complete public and qualified

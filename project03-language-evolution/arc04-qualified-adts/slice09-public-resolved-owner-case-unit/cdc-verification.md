@@ -106,3 +106,35 @@ from a direct-statement expansion whose item is discarded. The
 [replay packet](artifacts/delivery02-cdc-hold.tar.gz) retain both outcomes.
 [Delivery 03](cc-prompt-iteration03.md) applies that existing distinction
 to private alias observation.
+
+## Delivery 03, final source and slice verification
+
+Sol 6.1 High independently accepted source `b6903e121653fa0d57f3f3f3e58d5f84ffc8870f`
+(tree `b6447924d488fff6ac05dcfb7fe1497ede0b7043`) for PO-01 through
+PO-04. The clean composition descends linearly from the synchronized
+release `7fb021a3`, including the patch-equivalent initial declaration
+work and both corrective commits. [Source review](artifacts/delivery03-cdc-review.md) ·
+[Independent replay](artifacts/delivery03-cdc-replay.tar.gz)
+
+- PO-01. The accepted owner/case registration and actual flat field
+  consumer were replayed in the final compilation and private source
+  witnesses.
+- PO-02. Authentic source owner and case requests preserve scope,
+  occurrence and payload identity. The new forwarded scalar aliases its
+  actual owner and the direct-statement and grouped discarded results
+  remain ordinary values. The original atom roles, alias counts and
+  callable, grouped and scoped-let witnesses still pass.
+- PO-03. Exact whole and fragment finalization, interleaved calls, caller
+  Set, request ownership and plain serialized kernel checks pass.
+- PO-04. Exact standard-workspace canonical verification, focused 37,
+  cold M6 103, mirror comparisons, all six export paths, 15 frozen
+  artifact comparisons, eight runtime runs and the 24-case result
+  shape census pass.
+- PO-05. The [closing report](closing-report.md) walks the same five
+  criteria and names the durable evidence. The
+  [retrospective](cdc-retrospective.md) and
+  [Arc04](../ledger.md) and [Arc06](../../arc06-adt-modules-and-library-integration/ledger.md)
+  handoffs preserve the uncompleted feature and audit obligations.
+  Sol independently accepted the 11-path closure after verifying all
+  five dispositions, the seven packet hashes, the two held candidate
+  records, and the exact final source and downstream scope.

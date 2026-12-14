@@ -2,12 +2,16 @@
 project: project03-language-evolution
 arc: arc04-qualified-adts
 slice: slice09-public-resolved-owner-case-unit
-status: active
-version: "1.4"
+status: closed
+version: "1.5"
 depends-on: [slice08-native-resolved-owner-case-unit]
 ---
 
 # Public resolved owner and case unit
+
+2026-12-14. [Final independent verification](cdc-verification.md#delivery-03-final-source-and-slice-verification)
+accepts the source at `b6903e12`. The [closing report](closing-report.md)
+walks the five rows and routes the remaining feature to S10–S13 and Arc06.
 
 2026-12-14. The operator opens S09 after the independent native S08
 [release promotion](../slice08-native-resolved-owner-case-unit/artifacts/release-native-owner-case-promotion.md).
@@ -112,3 +116,6 @@ and materialized entry points. The first prompt is ready on that basis.
 - 2026-12-14 v1.4. Preserve the independent 24-case result-shape census.
   Correct the scalar scoped-let observation while retaining the existing
   statement outcomes, rejection behavior and original criteria.
+- 2026-12-14 v1.5. Close S09 at independently validated `b6903e12`.
+  Preserve all delivery and review records and hand off the accepted
+  source facts to the existing downstream owners.

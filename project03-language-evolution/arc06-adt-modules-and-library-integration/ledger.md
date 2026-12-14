@@ -1,5 +1,13 @@
 # ADT modules and library integration ledger
 
+2026-12-14. [S09 public preparation](../arc04-qualified-adts/slice09-public-resolved-owner-case-unit/closing-report.md)
+adds `7fb021a3..b6903e12` to LI-04. Capture the six unchanged declared
+package entry points and public/browser, serialized kernel, and embedded
+consumer outputs as the pre-activation audit input. LI-05 retains the
+finding-driven guides, book and human source-shape review. The concurrent
+Project11 sequence proposes paired Book work and later
+exhaustiveness/library consumers under its own planning and approval.
+
 2026-12-14. [S08 final native preparation](../arc04-qualified-adts/slice08-native-resolved-owner-case-unit/closing-report.md)
 adds `4c3d5e44..1435a806` and the complete release-based S08 composition
 `fc7b5277..1435a806` to LI-04. Audit direct and grouped binding declarations,
