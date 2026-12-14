@@ -23,8 +23,10 @@ rows at7d/book2f; accepted S04/S05 retain attribution. Children40 done/0 open;
 arc7 done/2 open. Actual Ubuntu49233551524 verifies exact7d with complete
 official gate/package/clean proof. Mac/book/render output success retains the
 missing author numeric-exit qualification. Root's native0 clean local FFs
-deliver release7d/tree877 and bookmain2f/treea156 with no remote release/book
-push. [Delivery record](artifacts/final-integration-execution.md#local-integration-delivery)
+deliver release7d/tree877 and bookmain2f/treea156. Bookmain2f is now pushed and
+published by49308447248; source7d's fourteen commits still require rebase/push
+onto separately advanced GitHub releasefede5999. [Publication receipt](artifacts/final-integration-execution.md#book-publication-and-source-publication-check)
+records the exact comparison. [Delivery record](artifacts/final-integration-execution.md#local-integration-delivery)
 records completed normal release fresh-artifacts0 and12 ordinary UAT commands0,
 generated4/0 and two automatic registrations using its actual resident binary.
 P08-15 is done; project8done13open. Arc06 A06-08/09 and human P08-11 remain OPEN; this rolling

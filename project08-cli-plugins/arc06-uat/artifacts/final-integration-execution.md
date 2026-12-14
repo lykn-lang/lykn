@@ -674,3 +674,35 @@ activity completed. The [local book preview](http://127.0.0.1:3188/) is ready
 for hands-on UAT. This resolves the preview readiness qualification above;
 it adds no source/book change, criterion or acceptance beyond the recorded
 technical delivery. Rolling/human A06-08/09 and P08-11 remain OPEN.
+
+## Book publication and source publication check
+
+2026-12-14: Duncan explicitly requested pushing the book and asked whether all
+Lykn code had reached GitHub release/0.6.x. Root fetched both remotes and found
+the clean book main three commits ahead of origin/main, with no divergence.
+The normal push of exact `2f2c1ac25bedd822791e69fdfad9dc752c987ec9` to
+`cnbbooks/lykn` main exited0, advancing ee850eab to2f. Subsequent ls-remote
+confirmed exact2f and local/origin main comparison was0/0.
+
+[Book publication run49308447248](https://github.com/cnbbooks/lykn/actions/runs/49308447248)
+completed successfully at exact2f: build, rolling latest EPUB update and Pages
+deployment all succeeded; the tagged-release step was correctly skipped.
+Root's native `gh run watch --exit-status` completion was0. The saved
+[structured publication receipt](book-publication-49308447248.json) preserves
+the actual job/step results. The public chapter returned HTTP200 and contained
+the updated source-semantics help row, actual JSR plugin-add commands and the
+installer-generated JSON explanation. No additional book edit or test rerun
+was needed for these already accepted three commits.
+
+Source publication was NOT already complete. The verified live GitHub
+release/0.6.x head was `fede5999b6b40bc4e35637e7edf95ae759445345`, while the
+clean local release remained accepted `7dcd8a74d322041a51e4a4eab07d8a7b7360f912`.
+The immutable comparison showed fourteen local-only and twelve remote-only
+commits. Native `git cherry -v fede5999 7dcd8a74` marked all fourteen local
+plugin/cache-fix patches `+`, not patch-equivalent remote copies; the incoming
+twelve commits are the other workstream's HTMX changes. The plugin code is
+available on its existing CI witness branch, but has not reached GitHub's
+release branch. This turn did not rebase or push source: that remaining
+catch-up/promotion is reported explicitly rather than implied by book delivery.
+Acceptance counts, rolling UAT, project human acceptance and the separate DWRT
+finding are unchanged.

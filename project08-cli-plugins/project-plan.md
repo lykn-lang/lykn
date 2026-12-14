@@ -28,7 +28,11 @@ closes S01–03's28 remaining technical rows, retaining accepted S04/S05:
 children40/40, arc7done2open. Actual current Ubuntu49233551524 full proof,
 fresh independent30 and explicit prior-input applicability support acceptance;
 Mac author numeric-exit qualification remains visible. Root's clean native0
-FFs deliver local source release7d and bookmain2f; no remote release/book push.
+FFs deliver local source release7d and bookmain2f. Bookmain2f is now pushed and
+published by [run49308447248](https://github.com/cnbbooks/lykn/actions/runs/49308447248);
+the fourteen source commits remain local to release7d, absent from GitHub's
+separately advanced releasefede5999. [Publication receipt](arc06-uat/artifacts/final-integration-execution.md#book-publication-and-source-publication-check)
+records the exact heads and retained source catch-up requirement.
 [Delivery](arc06-uat/artifacts/final-integration-execution.md#release-build-and-ordinary-uat-handoff)
 now includes normal release fresh-artifacts0 and12 actual release-bin commands0
 in a new UAT workspace: publicv1 add/repeat/invoke and generated-localv2
