@@ -592,3 +592,90 @@ fn builtin_type_boundary_fixture_passes_checked_and_stripped_native_cli() {
         );
     }
 }
+
+#[test]
+fn nested_clause_boundary_fixture_preserves_selection_order_and_stripping() {
+    const DENO_ARGS: &[&str] = &[
+        "run",
+        "--no-config",
+        "--cached-only",
+        "--no-npm",
+        "--no-remote",
+        "--deny-net",
+        "--no-prompt",
+    ];
+    let checked = json!([
+        {"label":"selected-valid","value":["seed","seed",4,5,"seed"],"events":["get:user","get:contact","default:name","get:_","get:_","default:after","body"]},
+        {"label":"selected-wrong","error":{"name":"TypeError","message":"selectedWrong: arg 'target' expected object, got string","same":false},"events":["get:user","get:target","default:name","default:discard","default:after"]},
+        {"label":"repeated-selector","value":["one","two"],"events":["get:contact","get:contact","body"]},
+        {"label":"throwing-getter","error":{"name":"Error","message":"nested-getter-sentinel","same":true},"events":["get:user"]},
+        {"label":"tdz-selector","error":{"name":"ReferenceError","message":"Cannot access 'later' before initialization","same":false},"events":[]},
+        {"label":"descendant-before-parent","error":{"name":"TypeError","message":"descendantBeforeParent: arg 'score' expected number, got undefined","same":false},"events":["get:descendant"]},
+        {"label":"unaffected-clause","value":"fallback","events":[]},
+        {"label":"iterator-subtree","value":["leaf-value",1,2],"events":["leaf:get","iterator:start","iterator:next:1","iterator:next:2","iterator:close","iterator:body"]},
+        {"label":"iterator-before-throwing-leaf","error":{"name":"Error","message":"iterator leaf failure","same":true},"events":["leaf:throw"]}
+    ]);
+    let stripped = json!([
+        {"label":"selected-valid","value":["seed","seed",4,5,"seed"],"events":["get:user","get:contact","default:name","get:_","get:_","default:after","body"]},
+        {"label":"selected-wrong","value":["wrong-seed","wrong-seed",6,7,"wrong-seed"],"events":["get:user","get:target","default:name","default:discard","default:after","body"]},
+        {"label":"repeated-selector","value":["one","two"],"events":["get:contact","get:contact","body"]},
+        {"label":"throwing-getter","error":{"name":"Error","message":"nested-getter-sentinel","same":true},"events":["get:user"]},
+        {"label":"tdz-selector","error":{"name":"ReferenceError","message":"Cannot access 'later' before initialization","same":false},"events":[]},
+        {"label":"descendant-before-parent","value":["descendant",null],"events":["get:descendant","descendant-body"]},
+        {"label":"unaffected-clause","value":"fallback","events":[]},
+        {"label":"iterator-subtree","value":["leaf-value",1,2],"events":["leaf:get","iterator:start","iterator:next:1","iterator:next:2","iterator:close","iterator:body"]},
+        {"label":"iterator-before-throwing-leaf","error":{"name":"Error","message":"iterator leaf failure","same":true},"events":["leaf:throw"]}
+    ]);
+    assert_eq!(checked.as_array().unwrap().len(), 9);
+    assert_eq!(stripped.as_array().unwrap().len(), 9);
+
+    let source_path = Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../../test/fixtures/nested-clause-boundaries.lykn");
+    for (name, strip_assertions, expected) in
+        [("checked", false, checked), ("stripped", true, stripped)]
+    {
+        let temp = TempDir::new().expect("create nested clause boundary fixture");
+        let output_path = temp.path().join("nested-clause-boundaries.js");
+        let mut compile = Command::new(env!("CARGO_BIN_EXE_lykn"));
+        compile.current_dir(temp.path()).arg("compile");
+        if strip_assertions {
+            compile.arg("--strip-assertions");
+        }
+        let compiled = execute(compile.arg(&source_path).arg("-o").arg(&output_path))
+            .unwrap_or_else(|error| panic!("{name} native compile did not start: {error}"));
+        assert_eq!(
+            compiled.status.code(),
+            Some(0),
+            "{name} native compile failed: {}",
+            String::from_utf8_lossy(&compiled.stderr)
+        );
+
+        let run = execute(
+            Command::new("deno")
+                .current_dir(temp.path())
+                .args(DENO_ARGS)
+                .arg(&output_path),
+        )
+        .unwrap_or_else(|error| panic!("{name} Deno runtime did not start: {error}"));
+        assert_eq!(
+            run.status.code(),
+            Some(0),
+            "{name} Deno runtime failed: {}",
+            String::from_utf8_lossy(&run.stderr)
+        );
+        assert!(
+            run.stderr.is_empty(),
+            "{name} Deno stderr: {:?}",
+            run.stderr
+        );
+        let records = String::from_utf8_lossy(&run.stdout)
+            .lines()
+            .map(|line| serde_json::from_str::<Value>(line).expect("parse observation record"))
+            .collect::<Vec<_>>();
+        assert_eq!(
+            Value::Array(records),
+            expected,
+            "{name} nested clause runtime"
+        );
+    }
+}

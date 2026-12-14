@@ -295,6 +295,23 @@ function prepareRestChecks(collection, typeKw, funcName, sourceName) {
   return check ? [array(sym("for-of"), element, collection, check)] : [];
 }
 
+function prepareObjectSimpleField(field, funcName) {
+  if (field.skip) return { pattern: field.name, checks: [] };
+  const leaf = prepareLeaf(field.name, field.typeKw, funcName);
+  const pattern = field.defaultValue
+    ? field.name.value === "_"
+      ? array(
+        sym("alias"),
+        field.name,
+        array(sym("default"), leaf.actual, field.defaultValue),
+      )
+      : array(sym("default"), field.name, field.defaultValue)
+    : field.name.value === "_"
+    ? array(sym("alias"), field.name, leaf.actual)
+    : field.name;
+  return { pattern, checks: leaf.checks };
+}
+
 /** Prepare one parsed parameter once for its emitted pattern and guards. */
 export function prepareTypedParam(p, funcName) {
   if (!p.destructured) {
@@ -332,17 +349,9 @@ export function prepareTypedParam(p, funcName) {
           ? array(sym("alias"), field.alias, nested.pattern)
           : nested.pattern;
       }
-      if (field.skip) return field.name;
-      const leaf = prepareLeaf(field.name, field.typeKw, funcName);
-      checks.push(...leaf.checks);
-      if (field.defaultValue) {
-        return field.name.value === "_"
-          ? array(sym("alias"), field.name, array(sym("default"), leaf.actual, field.defaultValue))
-          : array(sym("default"), field.name, field.defaultValue);
-      }
-      return field.name.value === "_"
-        ? array(sym("alias"), field.name, leaf.actual)
-        : field.name;
+      const prepared = prepareObjectSimpleField(field, funcName);
+      checks.push(...prepared.checks);
+      return prepared.pattern;
     });
     return { actual: null, pattern: array(sym("object"), ...fields), checks };
   }
@@ -378,6 +387,106 @@ export function prepareTypedParam(p, funcName) {
     checks.push(...prepareRestChecks(rest.actual, p.rest.typeKw, funcName, p.rest.name.value));
   }
   return { actual: null, pattern: array(sym("array"), ...fields), checks };
+}
+
+function objectProjectionNeeded(p) {
+  if (!p?.destructured || p.kind !== "object") return false;
+  return p.fields.some((field) =>
+    field.nested &&
+    (field.typeKw?.value !== "any" || objectProjectionNeeded(field.pattern))
+  );
+}
+
+function bindOneObjectProperty(owner, property, initializers) {
+  initializers.push(
+    array(sym("const"), array(sym("object"), property), owner),
+  );
+}
+
+function projectObjectFields(fields, owner, funcName, gensym, initializers, checks) {
+  for (const field of fields) {
+    if (field.nested &&
+      (field.typeKw?.value !== "any" || objectProjectionNeeded(field.pattern))) {
+      const selected = gensym("typedSelector");
+      bindOneObjectProperty(
+        owner,
+        array(sym("alias"), field.alias, selected),
+        initializers,
+      );
+      if (field.pattern.kind === "object") {
+        projectObjectFields(
+          field.pattern.fields,
+          selected,
+          funcName,
+          gensym,
+          initializers,
+          checks,
+        );
+      } else {
+        const nested = prepareTypedParam(field.pattern, funcName);
+        initializers.push(
+          array(sym("const"), nested.pattern, selected),
+        );
+        checks.push(...nested.checks);
+      }
+      if (field.typeKw?.value !== "any") {
+        const check = buildTypeCheckFor(
+          selected,
+          field.typeKw,
+          funcName,
+          "arg",
+          field.alias.value,
+        );
+        if (check) checks.push(check);
+      }
+      continue;
+    }
+
+    if (field.nested) {
+      const nested = prepareTypedParam(field.pattern, funcName);
+      bindOneObjectProperty(
+        owner,
+        array(sym("alias"), field.alias, nested.pattern),
+        initializers,
+      );
+      checks.push(...nested.checks);
+      continue;
+    }
+
+    const leaf = prepareObjectSimpleField(field, funcName);
+    bindOneObjectProperty(
+      owner,
+      leaf.pattern,
+      initializers,
+    );
+    checks.push(...leaf.checks);
+  }
+}
+
+/** Prepare a selected multi-clause parameter with exact nested object values. */
+export function prepareMultiClauseParam(p, funcName, gensym, argAccess) {
+  if (!objectProjectionNeeded(p)) {
+    const prepared = prepareTypedParam(p, funcName);
+    const binding = p.destructured
+      ? prepared.pattern
+      : prepared.actual ?? prepared.pattern;
+    return {
+      initializers: [array(sym("const"), binding, argAccess)],
+      checks: prepared.checks,
+    };
+  }
+  const value = gensym("paramValue");
+  const initializers = [array(sym("const"), value, argAccess)];
+  const checks = [];
+  projectObjectFields(
+    p.fields,
+    value,
+    funcName,
+    gensym,
+    initializers,
+    checks,
+  );
+  return { initializers, checks };
 }
 
 /** Lower a normal-source Bind pattern without changing value expressions. */

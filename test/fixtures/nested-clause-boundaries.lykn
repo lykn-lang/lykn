@@ -1,0 +1,159 @@
+(bind events (array))
+(bind contact 5)
+(bind target (obj :misleading true))
+(bind getter-sentinel (new Error "nested-getter-sentinel"))
+(bind c (obj))
+(bind foreign-error (new Error "iterator leaf failure"))
+
+(func mark
+  :args (:string event :any value)
+  :body (events:push event) value)
+
+(func observe
+  :args (:string label :function thunk)
+  :body
+  (try
+    (console:log
+      (JSON:stringify
+        (obj :label label :value (thunk) :events events)))
+    (catch err
+      (console:log
+        (JSON:stringify
+          (obj :label label
+            :error (obj :name err:name :message err:message
+                        :same (or (= err getter-sentinel) (= err foreign-error)))
+            :events events))))))
+
+(func selected-valid
+  (:args ((object
+           :any early
+           (alias :any user
+             (object
+               (alias :object contact
+                 (object (default :any name (mark "default:name" early))))))
+           (alias :any items (array :any first :any second))
+           :any _
+           (default :number _ (mark "default:discard" 9))
+           (default :any after (mark "default:after" name))))
+   :body (events:push "body") (array early name first second after))
+  (:args (:any first :any second) :body "fallback"))
+
+(func selected-wrong
+  (:args ((object
+           :any early
+           (alias :any user
+             (object
+               (alias :object target
+                 (object (default :any name (mark "default:name" early))))))
+           (alias :any items (array :any first :any second))
+           :any _
+           (default :number _ (mark "default:discard" 9))
+           (default :any after (mark "default:after" name))))
+   :body (events:push "body") (array early name first second after))
+  (:args (:any first :any second) :body "fallback"))
+
+(func repeated-selector
+  (:args ((object
+           (alias :object contact (object :any first))
+           (alias :object contact (object :any second))))
+   :body (events:push "body") (array first second))
+  (:args (:any first :any second) :body "fallback"))
+
+(func tdz-selector
+  (:args ((object
+           (alias :object contact
+             (object (default :any name later)))
+           :any later))
+   :body (events:push "body") name)
+  (:args (:any first :any second :any third) :body "fallback"))
+
+(func descendant-before-parent
+  (:args ((object
+           (alias :object contact (object :number score))))
+   :body (events:push "descendant-body") (array "descendant" score))
+  (:args (:any first :any second) :body "fallback"))
+
+(bind iterator-value (obj))
+(Object:define-property iterator-value Symbol:iterator
+  (obj :value (fn ()
+    (bind cursor (cell 0))
+    (events:push "iterator:start")
+    (obj
+      :next (fn ()
+        (swap! cursor (fn (:number n) (+ n 1)))
+        (events:push (+ "iterator:next:" (express cursor)))
+        (obj :done false :value (express cursor)))
+      :return (fn () (events:push "iterator:close") (obj :done true))))))
+
+(bind iterator-child (obj))
+(Object:define-property iterator-child "leaf"
+  (obj :get (fn () (events:push "leaf:get") "leaf-value")))
+(bind throwing-child (obj))
+(Object:define-property throwing-child "leaf"
+  (obj :get (fn () (events:push "leaf:throw") (throw foreign-error))))
+
+(func iterator-control
+  (:args ((object
+           (alias :object c (object :any leaf))
+           (alias :any values (array :any first :any second))))
+   :body (events:push "iterator:body") (array leaf first second))
+  (:args (:any first :any second) :body "fallback"))
+
+(bind valid-source (obj :early "seed" :items (array 4 5)))
+(Object:define-property valid-source "_"
+  (obj :get (fn () (events:push "get:_") 8)))
+(bind valid-user (obj))
+(bind valid-child (obj))
+(Object:define-property valid-child "name"
+  (obj :get (fn () undefined)))
+(Object:define-property valid-user "contact"
+  (obj :get (fn () (events:push "get:contact") valid-child)))
+(Object:define-property valid-source "user"
+  (obj :get (fn () (events:push "get:user") valid-user)))
+(events:splice 0)
+(observe "selected-valid" (fn () (selected-valid valid-source)))
+
+(bind wrong-source (obj :early "wrong-seed" :items (array 6 7)))
+(bind wrong-user (obj :target "not-an-object"))
+(Object:define-property wrong-user "target"
+  (obj :get (fn () (events:push "get:target") "not-an-object")))
+(Object:define-property wrong-source "user"
+  (obj :get (fn () (events:push "get:user") wrong-user)))
+(events:splice 0)
+(observe "selected-wrong" (fn () (selected-wrong wrong-source)))
+
+(bind repeated-source (obj))
+(bind repeated-child (obj :first "one" :second "two"))
+(Object:define-property repeated-source "contact"
+  (obj :get (fn () (events:push "get:contact") repeated-child)))
+(events:splice 0)
+(observe "repeated-selector"
+  (fn () (repeated-selector repeated-source)))
+
+(bind throwing-source (obj))
+(Object:define-property throwing-source "user"
+  (obj :get (fn () (events:push "get:user") (throw getter-sentinel))))
+(events:splice 0)
+(observe "throwing-getter" (fn () (selected-valid throwing-source)))
+
+(events:splice 0)
+(observe "tdz-selector"
+  (fn () (tdz-selector (obj :contact (obj) :later "argument-later"))))
+
+(bind descendant-source (obj))
+(Object:define-property descendant-source "contact"
+  (obj :get (fn () (events:push "get:descendant") "not-an-object")))
+(events:splice 0)
+(observe "descendant-before-parent"
+  (fn () (descendant-before-parent descendant-source)))
+
+(events:splice 0)
+(observe "unaffected-clause" (fn () (selected-valid "first" "second")))
+
+(events:splice 0)
+(observe "iterator-subtree"
+  (fn () (iterator-control (obj :c iterator-child :values iterator-value))))
+
+(events:splice 0)
+(observe "iterator-before-throwing-leaf"
+  (fn () (iterator-control (obj :c throwing-child :values iterator-value))))

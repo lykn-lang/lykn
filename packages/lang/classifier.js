@@ -49,6 +49,7 @@ import {
   isKeyword,
   isPascalCase,
   isStatementOnlyForm,
+  prepareMultiClauseParam,
   prepareTypedParam,
   prepareTypedBind,
   lowerDiscardBindingPattern,
@@ -1176,7 +1177,14 @@ export function buildMultiClauseFunc(funcName, funcNameNode, clauseLists, { gene
 
   for (const clause of parsed) {
     const { clauses, params } = clause;
-    const prepared = params.map((p) => prepareTypedParam(p, funcName));
+    const prepared = params.map((p, i) =>
+      prepareMultiClauseParam(
+        p,
+        funcName,
+        gensym,
+        array(sym("get"), argsVar, { type: "number", value: i }),
+      )
+    );
     const preClause = clauses.get("pre");
     const postClause = clauses.get("post");
     const bodyClause = clauses.get("body");
@@ -1262,21 +1270,7 @@ export function buildMultiClauseFunc(funcName, funcNameNode, clauseLists, { gene
 
     // Bind params from args
     for (let i = 0; i < params.length; i++) {
-      const p = params[i];
-      const argAccess = array(sym("get"), argsVar, {
-        type: "number",
-        value: i,
-      });
-      if (p.destructured) {
-        // const (object name1 name2) = get(args, i)
-        clauseBody.push(
-          array(sym("const"), prepared[i].pattern, argAccess),
-        );
-      } else {
-        clauseBody.push(
-          array(sym("const"), prepared[i].actual ?? prepared[i].pattern, argAccess),
-        );
-      }
+      clauseBody.push(...prepared[i].initializers);
     }
 
     // Full type checks (with NaN exclusion etc.)
