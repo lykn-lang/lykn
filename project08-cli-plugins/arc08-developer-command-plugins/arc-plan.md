@@ -88,8 +88,9 @@ host help; public inventory remains the same fifteen root rows.
 ## Execution, acceptance and ownership
 
 Two contributors: CDC `/root/cdc_arc08`, OpenAI gpt-6.1-sol/high (new bounded
-planning/review context), one CC OpenAI gpt-6-luna/high after root's first-packet
-review/current model-catalog check. Root supplies one fresh Sol6.1/high final
+planning/review context), one CC `/root/cdc_arc08/cc_arc08`, explicitly OpenAI
+gpt-6-luna/high, spawned after root first-packet PASS/commit c61b1daf/GO and
+current model-catalog check. Root supplies one fresh Sol6.1/high final
 composition context. No inherited/default model substitute. CDC owns planning,
 independent slice verification, closure, retrospectives and parent bubble-up;
 CC owns authorized source/index/build/test only during explicit lease. Root

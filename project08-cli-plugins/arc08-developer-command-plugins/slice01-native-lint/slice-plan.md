@@ -47,7 +47,9 @@ artifact inventory and bubble-up. Independent `cdc-verification.md` and
 
 - 2026-12-14 initial `cc-prompt.md`, predecessor none: root full-packet review
   PASS. Current assignment is this prompt, ISSUED on root planning-commit
-  handoff; explicit post-commit root GO/lease still required before execution.
+  handoff at c61b1daf36b25bc11a6dd6419c5978b52b14a7c2; root post-commit GO
+  received. Exact selected CC `/root/cdc_arc08/cc_arc08` spawned after current
+  catalog check; intake/readback precedes CDC's source/build/test lease transfer.
   Pre-issue source refresh af→d5 changes14 incoming paths, none in S01's
   inspected implementation contract; no new iteration, corrections0/5.
 
