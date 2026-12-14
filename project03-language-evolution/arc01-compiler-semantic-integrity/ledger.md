@@ -1,5 +1,11 @@
 # Arc01 compiler semantic integrity ledger
 
+2026-12-14 [S24 scoped](slice24-structural-match-usefulness/slice-plan.md):
+SU-01…05 all open, no implementation dispatch. Promoted115eb9a4/Book26267637
+are prerequisites. Conservative reachability-only admission and genuine
+wildcard/current-object controls leave structural-only compile/runtime,
+open-fallback enforcement and CI-04/05 unchanged.
+
 2026-12-14 [S23 accepted](slice23-guard-aware-match-usefulness/cdc-verification.md):
 GU-01…04 reproduced at source115eb9a4/Book28643306. Guarded-prior-row warnings
 are corrected task-only; structural warnings and broader coverage stay held.

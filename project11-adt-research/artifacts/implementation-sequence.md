@@ -1,9 +1,18 @@
 # ADT implementation sequence across Projects 03 and 11
 
-[S23 promotion](../../project03-language-evolution/arc01-compiler-semantic-integrity/slice23-guard-aware-match-usefulness/artifacts/promotion-receipt.md)
-subsequently advanced `release/0.6.x` to `115eb9a4` and Book `main` to `26267637`.
+**Current scope update, 2026-12-14:** Guard work is now promoted at
+source115eb9a4 with Book26267637, per the
+[S23 promotion receipt](../../project03-language-evolution/arc01-compiler-semantic-integrity/slice23-guard-aware-match-usefulness/artifacts/promotion-receipt.md).
+[Project03 Arc01 S24](../../project03-language-evolution/arc01-compiler-semantic-integrity/slice24-structural-match-usefulness/slice-plan.md)
+scopes the remaining structural-warning/Book §5 component only. Structural-only
+acceptance/runtime stays unchanged; explicit open-fallback enforcement remains
+later work. No implementation dispatch or new publication this turn.
+Published Project03 Arc04 S09 is closed atb6903e12, according to planning5cb9ba18;
+its public owner/case result and downstream S10–S13/Arc06 gates retain their
+own integration authority. The older starting-point narrative below remains
+historical context, not the current S09 or release status.
 
-**Current bounded result, 2026-12-14:**
+**S23 task close, 2026-12-14:**
 [Project03 Arc01 S23 verification](../../project03-language-evolution/arc01-compiler-semantic-integrity/slice23-guard-aware-match-usefulness/cdc-verification.md)
 accepts the guard component at source115eb9a4 with Book28643306 chapter10 §4.
 Structural warning behavior and chapter10 §5 remain a distinct held component.

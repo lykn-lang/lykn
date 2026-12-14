@@ -1,5 +1,9 @@
 # project03-language-evolution ledger
 
+2026-12-14 [Arc01 S24](arc01-compiler-semantic-integrity/slice24-structural-match-usefulness/slice-plan.md)
+is scope-only with all five SU criteria open. Source115eb9a4/Book26267637 are
+promoted prerequisites, not S24 delivery. No project/arc row closes here.
+
 2026-12-14 [Arc01 S23](arc01-compiler-semantic-integrity/slice23-guard-aware-match-usefulness/cdc-verification.md)
 accepts guard-aware native usefulness and paired Book §4 at source115eb9a4 /
 Book28643306, four reproduced GU rows. This task-only delivery does not close

@@ -16,6 +16,15 @@
 
 ## How this list stays honest
 
+### Structural usefulness warning scoped — 2026-12-14
+
+[Arc01 S24](arc01-compiler-semantic-integrity/slice24-structural-match-usefulness/slice-plan.md)
+receives Project11's distinct structural-warning finding after S23 promotion.
+This is planned conservative native reachability plus Book §5, not open-value
+exhaustiveness enforcement. Exact structural-only acceptance/runtime remains
+preserved; prior unconditional wildcard/current-object warnings stay required.
+No source/Book implementation, new defect identity or promotion is opened.
+
 ### Maintenance issue routing — 2026-12-13
 
 [Project08 maintenance](../project08-maintenance/project-plan.md) now owns

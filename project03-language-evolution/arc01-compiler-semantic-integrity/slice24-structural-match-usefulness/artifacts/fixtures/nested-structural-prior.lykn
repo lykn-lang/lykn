@@ -1,0 +1,5 @@
+(type Envelope (Entry :any body :number code))
+(match (Entry (obj :other 7) 2)
+  ((Entry (obj :key value) _) (console:log "first" value))
+  ((Entry _ 2) (console:log "fallback"))
+  ((Entry _ _) (console:log "other")))

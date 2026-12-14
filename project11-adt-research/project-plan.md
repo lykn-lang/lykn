@@ -1,12 +1,22 @@
 ---
 project: project11-adt-research
 status: active
-version: "1.8"
+version: "1.9"
 planned-release: null
 related: [project03-language-evolution, project07-core-library-research, project08-maintenance, project09-htmx-port]
 ---
 
 # Lykn ADT research
+
+## Structural warning follow-up scoped — 2026-12-14
+
+[Project03 Arc01 S24](../project03-language-evolution/arc01-compiler-semantic-integrity/slice24-structural-match-usefulness/slice-plan.md)
+plans the remaining structural-warning component and Book chapter10 §5.
+Promoted source115eb9a4 and Book26267637 are the checked baseline. The scope
+separates opaque prior-row reachability from future explicit open-fallback
+enforcement, with actual matching/missing-key/null, genuine redundancy and
+nested mixed-field controls. Implementation is unstarted; no new publication.
+Uniform/public/traversal/ABI and library decisions retain their existing gates.
 
 ## Guard component delivered by Project03 — 2026-12-14
 
@@ -133,6 +143,10 @@ subject evidence rules and future acceptance cases. Current compiler behavior
 is preserved in the audit. Implementation remains on hold.
 
 ## Version history
+
+- 2026-12-14 v1.9 — Scope the structural warning/Book §5 handoff in
+  Project03 Arc01 S24 after promoted S23. Keep future open-value enforcement,
+  library work and public/ABI scope separate and unstarted here.
 
 - 2026-12-14 v1.8 — Record Project03 Arc01 S23's independently accepted
   guard component and Book §4 pair, retaining the structural candidate,
