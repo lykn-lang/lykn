@@ -11,7 +11,7 @@ depends-on: [slice01-surface-compiler, slice02-source-guidance]
 
 Use the separate Lykn Book repository with dedicated local branch
 `codex/scoped-let-book`, starting at
-`6fefa869081dfebccfd63add862684916b04ce5a`. Audit the full source, revise
+`ee850eab204d43ffe431f9813ba1913495b3e214`. Audit the full source, revise
 Chapter 4 and its navigation and cross-references. Apply the
 [teaching policy and sidebar](../artifacts/scoped-let-design.md#teaching-policy).
 Record runnable, distinctly scoped immutable and kernel-mutable examples
@@ -22,3 +22,14 @@ Build the real mdBook and reproduce all eligible Lykn doctests with
 the accepted source compiler. Preserve and report existing exclusions,
 interpret baseline failures using real execution, and independently
 review exact source and book pins.
+
+## Book base selection
+
+The initial local checkout was `6fefa869` from April. It predated
+the 0.6 edition and its doctest wiring. The upstream main observed
+on 2026-12-14 is `ee850eab204d43ffe431f9813ba1913495b3e214`, which
+contains known edition pin `de0342c`. The dedicated source worktree
+fast-forwarded to that exact revision. The original local main
+checkout is untouched. Use the latest tree's own book instructions,
+fences and toolchain. Prior preflight results from the April tree
+serve only to explain why the Book baseline changed.
