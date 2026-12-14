@@ -137,10 +137,10 @@ impl LexicalOwners {
             if !self.observe_top_level_bindings(form, source_ordinal) {
                 self.observe_top_level_function(form, source_ordinal);
                 if function_payload(form).is_none() {
-                    let mut visible = std::mem::take(&mut self.visible);
+                    let visible = std::mem::take(&mut self.visible);
                     self.observe_surface_children(
                         form,
-                        &mut visible,
+                        &visible,
                         &FunctionLocator::root(source_ordinal),
                     );
                     self.visible = visible;
@@ -189,10 +189,10 @@ impl LexicalOwners {
         pair: usize,
         locator: &FunctionLocator,
     ) {
-        let mut visible = std::mem::take(&mut self.visible);
+        let visible = std::mem::take(&mut self.visible);
         self.observe_expr(
             value,
-            &mut visible,
+            &visible,
             &locator.nested(FunctionPathStep::ModuleBindInitializer { pair }),
         );
         self.visible = visible;
@@ -205,8 +205,8 @@ impl LexicalOwners {
             return;
         };
         let locator = FunctionLocator::root(source_ordinal);
-        let mut incoming = self.visible.clone();
-        self.observe_surface_function(function, &mut incoming, &locator);
+        let incoming = self.visible.clone();
+        self.observe_surface_function(function, &incoming, &locator);
     }
 
     fn observe_classified_clause(
@@ -233,7 +233,7 @@ impl LexicalOwners {
         if let Some(pre) = clause.pre {
             self.observe_expr(
                 pre,
-                &mut clause_scope,
+                &clause_scope,
                 &locator.nested(FunctionPathStep::Precondition {
                     clause: clause_index,
                 }),
@@ -254,7 +254,7 @@ impl LexicalOwners {
         if let Some(post) = clause.post {
             self.observe_expr(
                 post,
-                &mut clause_scope,
+                &clause_scope,
                 &locator.nested(FunctionPathStep::Postcondition {
                     clause: clause_index,
                 }),
@@ -427,7 +427,7 @@ impl LexicalOwners {
     fn observe_expr(
         &mut self,
         expression: &SExpr,
-        scope: &mut HashMap<String, Option<OwnerRef>>,
+        scope: &HashMap<String, Option<OwnerRef>>,
         locator: &FunctionLocator,
     ) {
         if let Some(classified) = classifier::classify_nested_statement(expression)
@@ -444,7 +444,7 @@ impl LexicalOwners {
     fn observe_surface_children(
         &mut self,
         form: &SurfaceForm,
-        scope: &mut HashMap<String, Option<OwnerRef>>,
+        scope: &HashMap<String, Option<OwnerRef>>,
         locator: &FunctionLocator,
     ) {
         match form {
@@ -457,16 +457,11 @@ impl LexicalOwners {
                 self.observe_raw_expression(raw, scope, locator);
             }
             SurfaceForm::FunctionCall { head, args, .. } => {
-                let mut head_scope = scope.clone();
-                self.observe_expr(
-                    head,
-                    &mut head_scope,
-                    &locator.nested(FunctionPathStep::Child(0)),
-                );
+                self.observe_expr(head, scope, &locator.nested(FunctionPathStep::Child(0)));
                 for (index, argument) in args.iter().enumerate() {
                     self.observe_expr(
                         argument,
-                        &mut scope.clone(),
+                        scope,
                         &locator.nested(FunctionPathStep::Child(index + 1)),
                     );
                 }
@@ -474,14 +469,14 @@ impl LexicalOwners {
             SurfaceForm::Async { inner, .. } => {
                 self.observe_surface_form_at(
                     inner,
-                    &mut scope.clone(),
+                    scope,
                     &locator.nested(FunctionPathStep::Child(1)),
                 );
             }
             SurfaceForm::Export { inner, .. } => {
                 self.observe_surface_form_at(
                     inner,
-                    &mut scope.clone(),
+                    scope,
                     &locator.nested(FunctionPathStep::Child(1)),
                 );
             }
@@ -502,7 +497,7 @@ impl LexicalOwners {
             } => {
                 self.observe_expr(
                     target,
-                    &mut scope.clone(),
+                    scope,
                     &locator.nested(FunctionPathStep::MatchSubject),
                 );
                 for (clause_index, clause) in clauses.iter().enumerate() {
@@ -511,7 +506,7 @@ impl LexicalOwners {
                     if let Some(guard) = &clause.guard {
                         self.observe_expr(
                             guard,
-                            &mut clause_scope,
+                            &clause_scope,
                             &locator.nested(FunctionPathStep::MatchGuard {
                                 clause: clause_index,
                             }),
@@ -537,13 +532,13 @@ impl LexicalOwners {
                     if let Some(test) = &clause.test {
                         self.observe_expr(
                             test,
-                            &mut scope.clone(),
+                            scope,
                             &branch_locator.nested(FunctionPathStep::Child(0)),
                         );
                     }
                     self.observe_expr(
                         &clause.result,
-                        &mut scope.clone(),
+                        scope,
                         &branch_locator.nested(FunctionPathStep::Child(1)),
                     );
                 }
@@ -557,7 +552,7 @@ impl LexicalOwners {
             } => {
                 self.observe_expr(
                     expr,
-                    &mut scope.clone(),
+                    scope,
                     &locator
                         .nested(FunctionPathStep::Child(1))
                         .nested(FunctionPathStep::Child(1)),
@@ -566,13 +561,13 @@ impl LexicalOwners {
                 introduce_classified_pattern(pattern, &mut then_scope);
                 self.observe_expr(
                     then_body,
-                    &mut then_scope,
+                    &then_scope,
                     &locator.nested(FunctionPathStep::Child(2)),
                 );
                 if let Some(else_body) = else_body {
                     self.observe_expr(
                         else_body,
-                        &mut scope.clone(),
+                        scope,
                         &locator.nested(FunctionPathStep::Child(3)),
                     );
                 }
@@ -585,7 +580,7 @@ impl LexicalOwners {
             } => {
                 self.observe_expr(
                     expr,
-                    &mut scope.clone(),
+                    scope,
                     &locator
                         .nested(FunctionPathStep::Child(1))
                         .nested(FunctionPathStep::Child(1)),
@@ -618,17 +613,13 @@ impl LexicalOwners {
                 self.observe_class_members(None, superclass, members, None, scope, locator);
             }
             SurfaceForm::Cell { value, .. } => {
-                self.observe_expr(
-                    value,
-                    &mut scope.clone(),
-                    &locator.nested(FunctionPathStep::Child(1)),
-                );
+                self.observe_expr(value, scope, &locator.nested(FunctionPathStep::Child(1)));
             }
             SurfaceForm::Obj { pairs, .. } => {
                 for (index, (_, value)) in pairs.iter().enumerate() {
                     self.observe_expr(
                         value,
-                        &mut scope.clone(),
+                        scope,
                         &locator.nested(FunctionPathStep::Child(index + 1)),
                     );
                 }
@@ -637,7 +628,7 @@ impl LexicalOwners {
                 for (index, argument) in args.iter().enumerate() {
                     self.observe_expr(
                         argument,
-                        &mut scope.clone(),
+                        scope,
                         &locator.nested(FunctionPathStep::Child(index + 1)),
                     );
                 }
@@ -646,49 +637,25 @@ impl LexicalOwners {
             | SurfaceForm::Express {
                 target: operand, ..
             } => {
-                self.observe_expr(
-                    operand,
-                    &mut scope.clone(),
-                    &locator.nested(FunctionPathStep::Child(1)),
-                );
+                self.observe_expr(operand, scope, &locator.nested(FunctionPathStep::Child(1)));
             }
             SurfaceForm::Conj { arr, value, .. } => {
-                self.observe_expr(
-                    arr,
-                    &mut scope.clone(),
-                    &locator.nested(FunctionPathStep::Child(1)),
-                );
-                self.observe_expr(
-                    value,
-                    &mut scope.clone(),
-                    &locator.nested(FunctionPathStep::Child(2)),
-                );
+                self.observe_expr(arr, scope, &locator.nested(FunctionPathStep::Child(1)));
+                self.observe_expr(value, scope, &locator.nested(FunctionPathStep::Child(2)));
             }
             SurfaceForm::Assoc { obj, pairs, .. } => {
-                self.observe_expr(
-                    obj,
-                    &mut scope.clone(),
-                    &locator.nested(FunctionPathStep::Child(1)),
-                );
+                self.observe_expr(obj, scope, &locator.nested(FunctionPathStep::Child(1)));
                 for (index, (_, value)) in pairs.iter().enumerate() {
                     self.observe_expr(
                         value,
-                        &mut scope.clone(),
+                        scope,
                         &locator.nested(FunctionPathStep::Child(index + 2)),
                     );
                 }
             }
             SurfaceForm::Reset { target, value, .. } | SurfaceForm::Set { target, value, .. } => {
-                self.observe_expr(
-                    target,
-                    &mut scope.clone(),
-                    &locator.nested(FunctionPathStep::Child(1)),
-                );
-                self.observe_expr(
-                    value,
-                    &mut scope.clone(),
-                    &locator.nested(FunctionPathStep::Child(2)),
-                );
+                self.observe_expr(target, scope, &locator.nested(FunctionPathStep::Child(1)));
+                self.observe_expr(value, scope, &locator.nested(FunctionPathStep::Child(2)));
             }
             SurfaceForm::Swap {
                 target,
@@ -696,20 +663,12 @@ impl LexicalOwners {
                 extra_args,
                 ..
             } => {
-                self.observe_expr(
-                    target,
-                    &mut scope.clone(),
-                    &locator.nested(FunctionPathStep::Child(1)),
-                );
-                self.observe_expr(
-                    func,
-                    &mut scope.clone(),
-                    &locator.nested(FunctionPathStep::Child(2)),
-                );
+                self.observe_expr(target, scope, &locator.nested(FunctionPathStep::Child(1)));
+                self.observe_expr(func, scope, &locator.nested(FunctionPathStep::Child(2)));
                 for (index, value) in extra_args.iter().enumerate() {
                     self.observe_expr(
                         value,
-                        &mut scope.clone(),
+                        scope,
                         &locator.nested(FunctionPathStep::Child(index + 3)),
                     );
                 }
@@ -718,58 +677,30 @@ impl LexicalOwners {
                 for (index, value) in args.iter().enumerate() {
                     self.observe_expr(
                         value,
-                        &mut scope.clone(),
+                        scope,
                         &locator.nested(FunctionPathStep::Child(index + 1)),
                     );
                 }
             }
             SurfaceForm::NotEq { left, right, .. } => {
-                self.observe_expr(
-                    left,
-                    &mut scope.clone(),
-                    &locator.nested(FunctionPathStep::Child(1)),
-                );
-                self.observe_expr(
-                    right,
-                    &mut scope.clone(),
-                    &locator.nested(FunctionPathStep::Child(2)),
-                );
+                self.observe_expr(left, scope, &locator.nested(FunctionPathStep::Child(1)));
+                self.observe_expr(right, scope, &locator.nested(FunctionPathStep::Child(2)));
             }
             SurfaceForm::Dissoc { obj, .. } => {
-                self.observe_expr(
-                    obj,
-                    &mut scope.clone(),
-                    &locator.nested(FunctionPathStep::Child(1)),
-                );
+                self.observe_expr(obj, scope, &locator.nested(FunctionPathStep::Child(1)));
             }
             SurfaceForm::SetSymbol {
                 obj, key, value, ..
             } => {
-                self.observe_expr(
-                    obj,
-                    &mut scope.clone(),
-                    &locator.nested(FunctionPathStep::Child(1)),
-                );
-                self.observe_expr(
-                    key,
-                    &mut scope.clone(),
-                    &locator.nested(FunctionPathStep::Child(2)),
-                );
-                self.observe_expr(
-                    value,
-                    &mut scope.clone(),
-                    &locator.nested(FunctionPathStep::Child(3)),
-                );
+                self.observe_expr(obj, scope, &locator.nested(FunctionPathStep::Child(1)));
+                self.observe_expr(key, scope, &locator.nested(FunctionPathStep::Child(2)));
+                self.observe_expr(value, scope, &locator.nested(FunctionPathStep::Child(3)));
             }
             SurfaceForm::ThreadFirst { initial, steps, .. }
             | SurfaceForm::ThreadLast { initial, steps, .. }
             | SurfaceForm::SomeThreadFirst { initial, steps, .. }
             | SurfaceForm::SomeThreadLast { initial, steps, .. } => {
-                self.observe_expr(
-                    initial,
-                    &mut scope.clone(),
-                    &locator.nested(FunctionPathStep::Child(1)),
-                );
+                self.observe_expr(initial, scope, &locator.nested(FunctionPathStep::Child(1)));
                 for (step_index, step) in steps.iter().enumerate() {
                     if let crate::ast::surface::ThreadingStep::Call(values) = step {
                         for (argument_index, argument) in values.iter().enumerate() {
@@ -778,7 +709,7 @@ impl LexicalOwners {
                             }
                             self.observe_expr(
                                 argument,
-                                &mut scope.clone(),
+                                scope,
                                 &locator
                                     .nested(FunctionPathStep::Child(step_index + 2))
                                     .nested(FunctionPathStep::Child(argument_index)),
@@ -796,7 +727,7 @@ impl LexicalOwners {
     fn observe_raw_expression(
         &mut self,
         expression: &SExpr,
-        scope: &mut HashMap<String, Option<OwnerRef>>,
+        scope: &HashMap<String, Option<OwnerRef>>,
         locator: &FunctionLocator,
     ) {
         let Some(values) = expression.as_list() else {
@@ -805,7 +736,8 @@ impl LexicalOwners {
         let head = values.first().and_then(SExpr::as_form_head);
         if let Some(head) = head {
             if is_binding_head(expression) {
-                self.observe_binding_form(expression, scope, locator);
+                let mut isolated_scope = scope.clone();
+                self.observe_binding_form(expression, &mut isolated_scope, locator);
                 return;
             }
             if head == "try" {
@@ -828,7 +760,7 @@ impl LexicalOwners {
                 if let Some((index, payload)) = selected {
                     self.observe_expr(
                         payload,
-                        &mut scope.clone(),
+                        scope,
                         &locator.nested(FunctionPathStep::Child(index)),
                     );
                 }
@@ -836,11 +768,7 @@ impl LexicalOwners {
             }
             if head == "async" {
                 if let Some(payload) = values.get(1) {
-                    self.observe_expr(
-                        payload,
-                        &mut scope.clone(),
-                        &locator.nested(FunctionPathStep::Child(1)),
-                    );
+                    self.observe_expr(payload, scope, &locator.nested(FunctionPathStep::Child(1)));
                 }
                 return;
             }
@@ -861,7 +789,7 @@ impl LexicalOwners {
                 for (index, property) in values.iter().enumerate().skip(1) {
                     self.observe_object_property(
                         property,
-                        &mut scope.clone(),
+                        scope,
                         &locator.nested(FunctionPathStep::Child(index)),
                     );
                 }
@@ -871,7 +799,7 @@ impl LexicalOwners {
                 if let Some(discriminant) = values.get(1) {
                     self.observe_expr(
                         discriminant,
-                        &mut scope.clone(),
+                        scope,
                         &locator.nested(FunctionPathStep::Child(1)),
                     );
                 }
@@ -886,7 +814,7 @@ impl LexicalOwners {
                     if items[0].as_atom() != Some("default") {
                         self.observe_expr(
                             &items[0],
-                            &mut switch_scope.clone(),
+                            &switch_scope,
                             &locator
                                 .nested(FunctionPathStep::Child(clause_index))
                                 .nested(FunctionPathStep::Child(0)),
@@ -907,7 +835,7 @@ impl LexicalOwners {
                 return;
             }
             match head {
-                "for" => {
+                "for" | "kernel:for" => {
                     let mut loop_scope = scope.clone();
                     if let Some(init) = values.get(1) {
                         self.observe_sequence(
@@ -919,7 +847,7 @@ impl LexicalOwners {
                         if let Some(header) = values.get(index) {
                             self.observe_expr(
                                 header,
-                                &mut loop_scope.clone(),
+                                &loop_scope,
                                 &locator.nested(FunctionPathStep::Child(index)),
                             );
                         }
@@ -936,7 +864,7 @@ impl LexicalOwners {
                     if let Some(condition) = values.get(1) {
                         self.observe_expr(
                             condition,
-                            &mut scope.clone(),
+                            scope,
                             &locator.nested(FunctionPathStep::Child(1)),
                         );
                     }
@@ -952,7 +880,7 @@ impl LexicalOwners {
                     if let Some(condition) = values.get(1) {
                         self.observe_expr(
                             condition,
-                            &mut scope.clone(),
+                            scope,
                             &locator.nested(FunctionPathStep::Child(1)),
                         );
                     }
@@ -967,11 +895,9 @@ impl LexicalOwners {
                 _ => {}
             }
         }
-        let ordinary_names = scope
-            .iter()
-            .filter_map(|(name, owner)| owner.is_none().then_some(name.clone()))
-            .collect::<Vec<_>>();
-        match resolver::scope_plan(expression, &ordinary_names) {
+        match resolver::scope_plan_with_shadowed(expression, &|name| {
+            has_ordinary_binding(scope, name)
+        }) {
             resolver::ScopePlan::SourceFunction(Some(regions)) => {
                 self.observe_raw_function(expression, &regions, scope, locator);
                 return;
@@ -992,7 +918,7 @@ impl LexicalOwners {
                 for (index, child) in values.iter().enumerate().skip(1) {
                     self.observe_expr(
                         child,
-                        &mut scope.clone(),
+                        scope,
                         &locator.nested(FunctionPathStep::Child(index)),
                     );
                 }
@@ -1010,7 +936,7 @@ impl LexicalOwners {
                     }
                     self.observe_expr(
                         child,
-                        &mut scope.clone(),
+                        scope,
                         &locator.nested(FunctionPathStep::Child(index)),
                     );
                 }
@@ -1031,7 +957,8 @@ impl LexicalOwners {
                 return;
             }
             resolver::ScopePlan::GroupedBind { .. } => {
-                self.observe_binding_form(expression, scope, locator);
+                let mut isolated_scope = scope.clone();
+                self.observe_binding_form(expression, &mut isolated_scope, locator);
                 return;
             }
             resolver::ScopePlan::Sequence if head == Some("block") => {
@@ -1058,14 +985,14 @@ impl LexicalOwners {
         if let Some(SExpr::List { .. }) = values.first() {
             self.observe_expr(
                 &values[0],
-                &mut scope.clone(),
+                scope,
                 &locator.nested(FunctionPathStep::Child(0)),
             );
         }
         for (index, child) in values.iter().enumerate().skip(1) {
             self.observe_expr(
                 child,
-                &mut scope.clone(),
+                scope,
                 &locator.nested(FunctionPathStep::Child(index)),
             );
         }
@@ -1089,7 +1016,7 @@ impl LexicalOwners {
                 | crate::semantic_roles::ChildRole::Inherit => {
                     self.observe_expr(
                         child,
-                        &mut scope.clone(),
+                        scope,
                         &locator.nested(FunctionPathStep::Child(argument_index + 1)),
                     );
                 }
@@ -1113,7 +1040,7 @@ impl LexicalOwners {
     fn observe_object_property(
         &mut self,
         property: &SExpr,
-        scope: &mut HashMap<String, Option<OwnerRef>>,
+        scope: &HashMap<String, Option<OwnerRef>>,
         locator: &FunctionLocator,
     ) {
         use crate::semantic_roles::ObjectPropertyRole;
@@ -1125,27 +1052,15 @@ impl LexicalOwners {
             ObjectPropertyRole::Value => self.observe_expr(property, scope, locator),
             ObjectPropertyRole::Pair => {
                 if let Some(value) = items.get(1) {
-                    self.observe_expr(
-                        value,
-                        &mut scope.clone(),
-                        &locator.nested(FunctionPathStep::Child(1)),
-                    );
+                    self.observe_expr(value, scope, &locator.nested(FunctionPathStep::Child(1)));
                 }
             }
             ObjectPropertyRole::Dynamic => {
                 if let Some(key) = items.first() {
-                    self.observe_expr(
-                        key,
-                        &mut scope.clone(),
-                        &locator.nested(FunctionPathStep::Child(0)),
-                    );
+                    self.observe_expr(key, scope, &locator.nested(FunctionPathStep::Child(0)));
                 }
                 if let Some(value) = items.get(1) {
-                    self.observe_expr(
-                        value,
-                        &mut scope.clone(),
-                        &locator.nested(FunctionPathStep::Child(1)),
-                    );
+                    self.observe_expr(value, scope, &locator.nested(FunctionPathStep::Child(1)));
                 }
             }
             ObjectPropertyRole::Computed => {
@@ -1154,18 +1069,10 @@ impl LexicalOwners {
                     .and_then(SExpr::as_list)
                     .and_then(|marker| marker.get(1))
                 {
-                    self.observe_expr(
-                        key,
-                        &mut scope.clone(),
-                        &locator.nested(FunctionPathStep::Child(0)),
-                    );
+                    self.observe_expr(key, scope, &locator.nested(FunctionPathStep::Child(0)));
                 }
                 if let Some(value) = items.get(1) {
-                    self.observe_expr(
-                        value,
-                        &mut scope.clone(),
-                        &locator.nested(FunctionPathStep::Child(1)),
-                    );
+                    self.observe_expr(value, scope, &locator.nested(FunctionPathStep::Child(1)));
                 }
             }
         }
@@ -1214,7 +1121,7 @@ impl LexicalOwners {
                 }
                 self.observe_expr(
                     pattern,
-                    &mut scope.clone(),
+                    scope,
                     &locator
                         .nested(FunctionPathStep::Child(index))
                         .nested(FunctionPathStep::Child(1)),
@@ -1286,7 +1193,7 @@ impl LexicalOwners {
                     if let Some(value) = crate::lexical_regions::at_path(raw, &default) {
                         self.observe_expr(
                             value,
-                            &mut clause_scope.clone(),
+                            &clause_scope,
                             &locator.nested(FunctionPathStep::RawPath(default.0)),
                         );
                     }
@@ -1310,7 +1217,7 @@ impl LexicalOwners {
         &mut self,
         form: &SurfaceForm,
         raw: Option<&SExpr>,
-        scope: &mut HashMap<String, Option<OwnerRef>>,
+        scope: &HashMap<String, Option<OwnerRef>>,
         locator: &FunctionLocator,
     ) -> bool {
         match form {
@@ -1325,7 +1232,7 @@ impl LexicalOwners {
             SurfaceForm::Async { inner, .. } | SurfaceForm::Export { inner, .. } => {
                 self.observe_surface_form_at(
                     inner,
-                    &mut scope.clone(),
+                    scope,
                     &locator.nested(FunctionPathStep::Child(1)),
                 );
                 true
@@ -1386,7 +1293,7 @@ impl LexicalOwners {
     fn observe_surface_form_at(
         &mut self,
         form: &SurfaceForm,
-        scope: &mut HashMap<String, Option<OwnerRef>>,
+        scope: &HashMap<String, Option<OwnerRef>>,
         locator: &FunctionLocator,
     ) {
         if matches!(
@@ -1424,19 +1331,19 @@ impl LexicalOwners {
         {
             self.observe_expr(
                 base,
-                &mut class_scope.clone(),
+                &class_scope,
                 &locator.nested(FunctionPathStep::RawPath(path.0.clone())),
             );
         } else if let Some(base) = superclass.as_list().and_then(|items| items.first()) {
             self.observe_expr(
                 base,
-                &mut class_scope.clone(),
+                &class_scope,
                 &locator.nested(FunctionPathStep::Child(2)),
             );
         } else {
             self.observe_expr(
                 superclass,
-                &mut class_scope.clone(),
+                &class_scope,
                 &locator.nested(FunctionPathStep::Child(2)),
             );
         }
@@ -1456,13 +1363,13 @@ impl LexicalOwners {
                     {
                         self.observe_expr(
                             init,
-                            &mut class_scope.clone(),
+                            &class_scope,
                             &member_locator.nested(FunctionPathStep::RawPath(path.0.clone())),
                         );
                     } else if let Some(init) = init {
                         self.observe_expr(
                             init,
-                            &mut class_scope.clone(),
+                            &class_scope,
                             &member_locator.nested(FunctionPathStep::Child(2)),
                         );
                     }
@@ -1490,7 +1397,7 @@ impl LexicalOwners {
                                 {
                                     self.observe_expr(
                                         value,
-                                        &mut method_scope.clone(),
+                                        &method_scope,
                                         &member_locator
                                             .nested(FunctionPathStep::RawPath(path.0.clone())),
                                     );
@@ -1502,7 +1409,7 @@ impl LexicalOwners {
                             {
                                 self.observe_expr(
                                     value,
-                                    &mut method_scope.clone(),
+                                    &method_scope,
                                     &member_locator.nested(FunctionPathStep::ParameterDefault {
                                         clause: 0,
                                         parameter: nested.first().copied().unwrap_or(0),
@@ -1541,16 +1448,10 @@ impl LexicalOwners {
                         );
                     }
                 }
-                crate::ast::surface::ClassMemberForm::Raw(raw_member) => {
-                    let member_path = region
-                        .map(|region| region.path.0.clone())
-                        .unwrap_or_default();
-                    self.observe_expr(
-                        raw_member,
-                        &mut class_scope.clone(),
-                        &member_locator.nested(FunctionPathStep::RawPath(member_path)),
-                    );
-                }
+                // Raw members are retained by the native writer, but that
+                // retention does not itself make their contents executable.
+                // Only classified fields and methods above own expression slots.
+                crate::ast::surface::ClassMemberForm::Raw(_) => {}
             }
         }
     }
@@ -1558,7 +1459,7 @@ impl LexicalOwners {
     fn observe_surface_function(
         &mut self,
         function: &SurfaceForm,
-        scope: &mut HashMap<String, Option<OwnerRef>>,
+        scope: &HashMap<String, Option<OwnerRef>>,
         locator: &FunctionLocator,
     ) {
         let mut header_scope = scope.clone();
@@ -1628,7 +1529,7 @@ impl LexicalOwners {
         if let Some(subject) = values.get(1) {
             self.observe_expr(
                 subject,
-                &mut scope.clone(),
+                scope,
                 &locator.nested(FunctionPathStep::MatchSubject),
             );
         }
@@ -1649,7 +1550,7 @@ impl LexicalOwners {
             if let Some((_, guard)) = clause.guard {
                 self.observe_expr(
                     guard,
-                    &mut clause_scope,
+                    &clause_scope,
                     &locator.nested(FunctionPathStep::MatchGuard {
                         clause: clause_index,
                     }),
@@ -2907,16 +2808,15 @@ mod tests {
     }
 
     #[test]
-    fn numeric_for_initializer_alias_flows_through_the_loop_then_restores() {
+    fn kernel_numeric_for_initializer_alias_flows_through_loop_then_restores() {
         let unit = analyzed(
             "(type Packet PacketCase)\n\
-             (bind LoopAlias Packet)\n\
              (func outer :args () :body\n\
                (kernel:for (bind LoopAlias Packet) false undefined (bind callback (fn (:LoopAlias value) value)))\n\
                (fn (:LoopAlias restored) restored))",
         );
         let owner = owner_at(&unit, 0);
-        let outer = FunctionLocator::root(2);
+        let outer = FunctionLocator::root(1);
         let body_fn = outer
             .nested(FunctionPathStep::Body {
                 clause: 0,
@@ -2934,7 +2834,104 @@ mod tests {
         );
         assert_eq!(
             unit.lexical_owners.function_owner(&restored, "LoopAlias"),
+            None
+        );
+
+        let outer_form = match &unit.forms()[1] {
+            SurfaceForm::Func { clauses, .. } => &clauses[0],
+            other => panic!("expected outer function, got {other:?}"),
+        };
+        let raw_loop = &outer_form.body[0];
+        assert_eq!(
+            raw_loop
+                .as_list()
+                .and_then(|values| values[0].as_form_head()),
+            Some("kernel:for"),
+            "the owner witness comes from the explicit kernel form retained in the analyzed unit"
+        );
+        assert_eq!(
+            first_typed_annotation(&raw_loop.as_list().unwrap()[4].as_list().unwrap()[2]),
+            "LoopAlias"
+        );
+    }
+
+    #[test]
+    fn kernel_for_of_iterable_sees_incoming_owner_and_body_sees_binder_shadow() {
+        let unit = analyzed(
+            "(type Packet PacketCase)\n\
+             (bind Alias Packet)\n\
+             (func outer :args () :body\n\
+               (kernel:for-of Alias (fn (:Alias iterable) iterable) (fn (:Alias blocked) blocked)))",
+        );
+        let owner = owner_at(&unit, 0);
+        let outer = FunctionLocator::root(2).nested(FunctionPathStep::Body {
+            clause: 0,
+            expression: 0,
+        });
+        let iterable = outer.nested(FunctionPathStep::Child(2));
+        let body = outer.nested(FunctionPathStep::Child(3));
+        assert_eq!(
+            unit.lexical_owners.function_owner(&iterable, "Alias"),
             Some(&owner)
+        );
+        assert_eq!(unit.lexical_owners.function_owner(&body, "Alias"), None);
+
+        let callable = match &unit.forms()[2] {
+            SurfaceForm::Func { clauses, .. } => &clauses[0].body[0],
+            other => panic!("expected outer function, got {other:?}"),
+        };
+        let raw = match callable {
+            SExpr::List { values, .. } if values[0].as_form_head() == Some("kernel:for-of") => {
+                values
+            }
+            other => panic!("expected the original kernel for-of raw form, got {other:?}"),
+        };
+        assert_eq!(first_typed_annotation(&raw[2]), "Alias");
+        assert_eq!(first_typed_annotation(&raw[3]), "Alias");
+    }
+
+    #[test]
+    fn ignored_raw_class_member_does_not_capture_its_nested_callable() {
+        let unit = analyzed(
+            "(type Packet PacketCase)\n\
+             (bind Alias Packet)\n\
+             (func outer :args () :body\n\
+               (class-expr () ((fn (:Alias marker) marker) ())))",
+        );
+        let raw_class = match &unit.forms()[2] {
+            SurfaceForm::Func { clauses, .. } => &clauses[0].body[0],
+            other => panic!("expected outer function, got {other:?}"),
+        };
+        let classified = classifier::classify_nested_statement(raw_class)
+            .expect("actual raw class-expr reclassifies");
+        let members = match classified {
+            SurfaceForm::ClassExpr { members, .. } => members,
+            other => panic!("expected class-expr, got {other:?}"),
+        };
+        let raw_member = match members.first() {
+            Some(crate::ast::surface::ClassMemberForm::Raw(raw)) => raw,
+            other => panic!("expected the original opaque class member, got {other:?}"),
+        };
+        let raw_children = raw_member
+            .as_list()
+            .expect("the opaque member is the original two-item list");
+        assert_eq!(
+            first_typed_annotation(&raw_children[0]),
+            "Alias",
+            "the ignored member really contains a typed callable under its raw head"
+        );
+        let member_function = FunctionLocator::root(2)
+            .nested(FunctionPathStep::Body {
+                clause: 0,
+                expression: 0,
+            })
+            .nested(FunctionPathStep::ClassMember { member: 0 })
+            .nested(FunctionPathStep::RawPath(vec![2]))
+            .nested(FunctionPathStep::Child(0));
+        assert_eq!(
+            unit.lexical_owners
+                .function_owner(&member_function, "Alias"),
+            None
         );
     }
 

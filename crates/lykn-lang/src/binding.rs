@@ -358,7 +358,15 @@ fn walk(form: &SExpr, out: &mut Vec<BindingSite>, scope: &mut Vec<String>) {
         walk_bind_operands(&values[1..], out, scope);
         return;
     }
-    if matches!(name, "for-of" | "for-in" | "for-await-of") {
+    if matches!(
+        name,
+        "for-of"
+            | "for-in"
+            | "for-await-of"
+            | "kernel:for-of"
+            | "kernel:for-in"
+            | "kernel:for-await-of"
+    ) {
         if let Some(pattern) = values.get(1) {
             walk_pattern_defaults(pattern, out, scope, PatternGrammar::BindingPattern);
         }
@@ -815,7 +823,12 @@ pub(crate) fn binding_occurrences(form: &SExpr) -> Vec<BindingOccurrence<'_>> {
             }
             out
         }
-        "for-of" | "for-in" | "for-await-of" => loop_names(args),
+        "for-of"
+        | "for-in"
+        | "for-await-of"
+        | "kernel:for-of"
+        | "kernel:for-in"
+        | "kernel:for-await-of" => loop_names(args),
         "function" | "function*" | "kernel:function" | "kernel:function*" => {
             kernel_function_names(args)
         }
