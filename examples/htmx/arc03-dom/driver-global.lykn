@@ -6,6 +6,11 @@
 (bind htmx globalThis:htmx)
 (bind request-path (template "/receive?mode=" mode "&case=" case-name))
 
+(if (or (= case-name "inherit-disabled") (= case-name "inherit-all")
+      (= case-name "inherit-named") (= case-name "inherit-bad-name")
+      (= case-name "inherit-multiple"))
+  (set! htmx:config:disableInheritance true))
+
 (func arc03-process
   :args (:any root)
   :returns :void

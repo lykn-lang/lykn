@@ -69,7 +69,7 @@
   (bind current (cell element))
   (bind result (cell null))
   (bind found (cell false))
-  (while (and (!= (express current) null) (not (express found)))
+  (while (and (express current) (not (express found)))
     (bind value (attr-value-with-policy element (express current) name))
     (reset! result value)
     (if value
@@ -134,7 +134,7 @@
   :body
   (bind current (cell element))
   (bind result (cell null))
-  (while (and (!= (express current) null) (= (express result) null))
+  (while (and (express current) (= (express result) null))
     (if (!= (attr-value (express current) name) null)
       (if (instanceof (express current) Element)
         (reset! result (express current))

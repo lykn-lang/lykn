@@ -34,6 +34,16 @@
         "<script type=\"module\" src=\"/driver-global.js\"></script>")))
   (bind main-target
     (match case-name
+      ("inherit-default" " hx-target=\"#swap-target\" hx-select=\"#choice\"")
+      ("inherit-disabled" " hx-target=\"#swap-target\" hx-select=\"#choice\"")
+      ("inherit-all" " hx-target=\"#swap-target\" hx-select=\"#choice\" hx-swap=\"outerHTML\" hx-inherit=\"*\"")
+      ("inherit-named" " hx-target=\"#swap-target\" hx-inherit=\"hx-target\"")
+      ("inherit-bad-name" " hx-target=\"#swap-target\" hx-inherit=\"hx-swap\"")
+      ("inherit-multiple" " hx-target=\"#swap-target\" hx-swap=\"outerHTML\" hx-inherit=\"hx-target hx-swap\"")
+      ("disinherit-baseline" " hx-target=\"#swap-target\" hx-select=\"#choice\" hx-swap=\"outerHTML\"")
+      ("disinherit-single" " hx-target=\"#swap-target\" hx-select=\"#choice\" hx-swap=\"outerHTML\" hx-disinherit=\"hx-select\"")
+      ("disinherit-multiple" " hx-target=\"#swap-target\" hx-select=\"#choice\" hx-swap=\"outerHTML\" hx-disinherit=\"hx-select hx-swap\"")
+      ("disinherit-all" " hx-target=\"#swap-target\" hx-select=\"#choice\" hx-swap=\"outerHTML\" hx-disinherit=\"*\"")
       ("inherited-missing" " hx-target=\"#missing-inherited\"")
       ("this-parent" " hx-target=\"this\"")
       ("this-empty-hx" " hx-target=\"this\"")
@@ -45,6 +55,17 @@
     (match case-name
       ("local-missing" " hx-target=\"#missing-local\"")
       ("inherited-missing" "")
+      ("inherit-default" "")
+      ("inherit-disabled" "")
+      ("inherit-all" "")
+      ("inherit-named" "")
+      ("inherit-bad-name" "")
+      ("inherit-multiple" "")
+      ("disinherit-baseline" "")
+      ("disinherit-single" "")
+      ("disinherit-multiple" "")
+      ("disinherit-all" "")
+      ("disinherit-own" " hx-target=\"#swap-target\"")
       ("this-parent" "")
       ("data-alias" " data-hx-target=\"#swap-target\"")
       ("this-empty-hx" " hx-target=\"\"")
@@ -59,6 +80,19 @@
       (_ " hx-target=\"#swap-target\"")))
   (bind button-disabled
     (if (= case-name "disabled-own") " hx-disable=\"\"" ""))
+  (bind button-extra-attrs
+    (if (= case-name "disinherit-own")
+      " hx-select=\"#choice\" hx-swap=\"outerHTML\" hx-disinherit=\"*\""
+      ""))
+  (bind action-swap
+    (if (or (= case-name "inherit-default") (= case-name "inherit-disabled")
+          (= case-name "inherit-all") (= case-name "inherit-named")
+          (= case-name "inherit-bad-name") (= case-name "inherit-multiple")
+          (= case-name "disinherit-baseline") (= case-name "disinherit-single")
+          (= case-name "disinherit-multiple") (= case-name "disinherit-all")
+          (= case-name "disinherit-own"))
+      ""
+      " hx-swap=\"innerHTML swap:0ms settle:0ms\""))
   (bind query-order-markup
     (if (= case-name "query-order")
       "<div id=\"css-first\">untouched-css-first</div><section id=\"section-target\">"
@@ -88,7 +122,7 @@
     "</head><body><main id=\"fixture-main\"" main-target "><h1>Arc03 " mode " " case-name "</h1>"
     query-previous-markup
     query-order-markup query-wrapper-markup
-    "<" action-tag " id=\"run-response\" " action-attrs button-disabled button-target " hx-swap=\"innerHTML swap:0ms settle:0ms\">Run once"
+    "<" action-tag " id=\"run-response\" " action-attrs button-disabled button-target button-extra-attrs action-swap ">Run once"
     query-find-markup "</" action-tag ">"
     "<div id=\"swap-target\" class=\"query-target\">initial-target</div>"
     query-close-markup
@@ -121,7 +155,22 @@
       :hx-current-url (request:headers:get "HX-Current-URL")
       :body-present body-present
       :body body))
-  (response "<strong id=\"response-marker\">mutated-response</strong>" "text/html; charset=utf-8")))
+  (bind case-name (url:searchParams:get "case"))
+  (bind response-body
+    (match case-name
+      ("inherit-default" "<section><div id=\"choice\">selected-response</div><div id=\"unselected\">unselected-response</div></section>")
+      ("inherit-disabled" "<section><div id=\"choice\">selected-response</div><div id=\"unselected\">unselected-response</div></section>")
+      ("inherit-all" "<section><div id=\"choice\">selected-response</div><div id=\"unselected\">unselected-response</div></section>")
+      ("inherit-named" "<section><div id=\"choice\">selected-response</div><div id=\"unselected\">unselected-response</div></section>")
+      ("inherit-bad-name" "<section><div id=\"choice\">selected-response</div><div id=\"unselected\">unselected-response</div></section>")
+      ("inherit-multiple" "<section><div id=\"choice\">selected-response</div><div id=\"unselected\">unselected-response</div></section>")
+      ("disinherit-baseline" "<section><div id=\"choice\">selected-response</div><div id=\"unselected\">unselected-response</div></section>")
+      ("disinherit-single" "<section><div id=\"choice\">selected-response</div><div id=\"unselected\">unselected-response</div></section>")
+      ("disinherit-multiple" "<section><div id=\"choice\">selected-response</div><div id=\"unselected\">unselected-response</div></section>")
+      ("disinherit-all" "<section><div id=\"choice\">selected-response</div><div id=\"unselected\">unselected-response</div></section>")
+      ("disinherit-own" "<section><div id=\"choice\">selected-response</div><div id=\"unselected\">unselected-response</div></section>")
+      (_ "<strong id=\"response-marker\">mutated-response</strong>")))
+  (response response-body "text/html; charset=utf-8")))
 
 (Deno:serve (obj :hostname "127.0.0.1" :port port)
   (async
