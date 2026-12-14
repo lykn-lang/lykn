@@ -2,7 +2,7 @@
 project: project03-language-evolution
 arc: arc07-scoped-let
 slice: slice03-book-guidance
-status: active
+status: closed
 planned-release: unassigned
 depends-on: [slice01-surface-compiler, slice02-source-guidance]
 ---
