@@ -97,21 +97,22 @@ fn check_match_with_owner_lookup<'a>(
         }
     }
 
-    // Check usefulness (unreachable clauses)
-    let full_matrix: Vec<Vec<DeconPattern>> = decon_patterns
-        .iter()
-        .map(|(p, _)| vec![p.clone()])
-        .collect();
-    for i in 0..full_matrix.len() {
-        let prior = full_matrix[..i].to_vec();
-        let row = &full_matrix[i];
-        if !maranget::is_useful(&prior, row, registry) {
+    // Only prior unguarded rows guarantee coverage. Check every current row,
+    // including guarded rows, against that unconditional prefix.
+    let mut prior_matrix: Vec<Vec<DeconPattern>> = Vec::new();
+    for (i, (pattern, guarded)) in decon_patterns.iter().enumerate() {
+        let row = vec![pattern.clone()];
+        if !maranget::is_useful(&prior_matrix, &row, registry) {
             diagnostics.push(Diagnostic {
                 severity: Severity::Warning,
                 message: "unreachable match clause".into(),
                 span: clauses[i].span,
                 suggestion: Some("remove this clause or reorder patterns".into()),
             });
+        }
+
+        if !guarded {
+            prior_matrix.push(row);
         }
     }
 
@@ -545,6 +546,107 @@ mod tests {
             diags
                 .iter()
                 .any(|d| d.severity == Severity::Error && d.message.contains("non-exhaustive"))
+        );
+    }
+
+    #[test]
+    fn test_guarded_constructor_does_not_hide_later_unguarded_constructor() {
+        let reg = registry_with_option();
+        let some = || Pattern::Constructor {
+            name: "Some".into(),
+            name_span: span(),
+            bindings: vec![Pattern::Wildcard(span())],
+            span: span(),
+        };
+        let none = || Pattern::Constructor {
+            name: "None".into(),
+            name_span: span(),
+            bindings: vec![],
+            span: span(),
+        };
+        let form = match_form(vec![
+            clause(some(), Some(SExpr::atom("guard", span()))),
+            clause(some(), None),
+            clause(none(), None),
+        ]);
+
+        let diags = check_match(&form, &reg);
+        assert!(diags.is_empty(), "expected no diagnostics, got: {diags:?}");
+    }
+
+    #[test]
+    fn test_guarded_rows_do_not_hide_later_guarded_or_fallback_rows() {
+        let reg = registry_with_option();
+        let some = || Pattern::Constructor {
+            name: "Some".into(),
+            name_span: span(),
+            bindings: vec![Pattern::Wildcard(span())],
+            span: span(),
+        };
+        let none = || Pattern::Constructor {
+            name: "None".into(),
+            name_span: span(),
+            bindings: vec![],
+            span: span(),
+        };
+        let guarded = Some(SExpr::atom("guard", span()));
+        let form = match_form(vec![
+            clause(some(), guarded.clone()),
+            clause(some(), guarded),
+            clause(some(), None),
+            clause(none(), None),
+        ]);
+
+        let diags = check_match(&form, &reg);
+        assert!(diags.is_empty(), "expected no diagnostics, got: {diags:?}");
+    }
+
+    #[test]
+    fn test_unguarded_constructor_still_makes_later_guarded_constructor_unreachable() {
+        let reg = registry_with_option();
+        let some = || Pattern::Constructor {
+            name: "Some".into(),
+            name_span: span(),
+            bindings: vec![Pattern::Wildcard(span())],
+            span: span(),
+        };
+        let guarded_span = Span::new(
+            crate::reader::source_loc::SourceLoc { line: 7, column: 4 },
+            crate::reader::source_loc::SourceLoc {
+                line: 7,
+                column: 23,
+            },
+        );
+        let mut guarded_clause = clause(some(), Some(SExpr::atom("guard", span())));
+        guarded_clause.span = guarded_span;
+        let form = match_form(vec![
+            clause(some(), None),
+            guarded_clause,
+            clause(
+                Pattern::Constructor {
+                    name: "None".into(),
+                    name_span: span(),
+                    bindings: vec![],
+                    span: span(),
+                },
+                None,
+            ),
+        ]);
+
+        let diags = check_match(&form, &reg);
+        let warnings: Vec<_> = diags
+            .iter()
+            .filter(|d| d.severity == Severity::Warning)
+            .collect();
+        assert_eq!(warnings.len(), 1, "expected one warning, got: {diags:?}");
+        assert_eq!(
+            warnings[0],
+            &Diagnostic {
+                severity: Severity::Warning,
+                message: "unreachable match clause".into(),
+                span: guarded_span,
+                suggestion: Some("remove this clause or reorder patterns".into()),
+            }
         );
     }
 
