@@ -151,10 +151,9 @@ fn mark_raw_kernel_let_roles(form: SExpr, raw_kernel_file: bool, for_initializer
             }
         }
     } else {
-        for index in 1..values.len() {
+        for (index, value) in values.iter_mut().enumerate().skip(1) {
             let initializer = head.as_deref() == Some("for") && index == 1;
-            values[index] =
-                mark_raw_kernel_let_roles(values[index].clone(), raw_kernel_file, initializer);
+            *value = mark_raw_kernel_let_roles(value.clone(), raw_kernel_file, initializer);
         }
     }
     SExpr::List { values, span }
