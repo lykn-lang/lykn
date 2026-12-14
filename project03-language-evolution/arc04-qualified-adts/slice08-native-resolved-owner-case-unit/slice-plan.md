@@ -3,7 +3,7 @@ project: project03-language-evolution
 arc: arc04-qualified-adts
 slice: slice08-native-resolved-owner-case-unit
 status: active
-version: "0.12"
+version: "0.13"
 ---
 
 # Native resolved owner and case unit
@@ -143,6 +143,13 @@ baseline on the retained scaling fixture. The checkpoint is published on
 `codex/adt-native-nested-forms`. NO-03/04 retain their remaining consumer
 proofs and NO-05 retains the full slice closure.
 
+[Delivery 08](cc-prompt-iteration08.md) opens the remaining native
+consumer work in the same slice. The [re-entry evidence](artifacts/native-consumer-reentry.md)
+records the fresh GitHub release pin and a failing TypeScript consumer
+of native scalar and grouped binding declarations. The assignment pairs
+that declaration consumer with private typed lookup of admitted native
+case patterns.
+
 - Collect typed local declaration and case identities with unit ownership,
   explicit normalized-key and collision facts, actual source occurrence
   binding, forward queries, alias capture and ordinary shadowing. Explain
@@ -174,8 +181,12 @@ proofs and NO-05 retains the full slice closure.
 | 2026-12-13 | [Delivery 05](cc-prompt-iteration05.md) | Delivery 04 | Genuine raw declarations as owner shadow barriers | Accepted at `63c98b46` |
 | 2026-12-14 | [Delivery 06](cc-prompt-iteration06.md) | Delivery 05 | Remaining native nested executable regions | Held at `54de31b4` |
 | 2026-12-14 | [Delivery 07](cc-prompt-iteration07.md) | Delivery 06 | Scope borrowing, raw class member admission and explicit kernel loop frontiers | Accepted at `cc4adeee` |
+| 2026-12-14 | [Delivery 08](cc-prompt-iteration08.md) | Delivery 07 | Binding declaration consumer and typed flat case lookup | Active |
 
 ## Version history
+
+- 2026-12-14 v0.13. Continue native declaration and case consumers from
+  a fresh GitHub release base, preserving the concurrent plugin release.
 
 - 2026-12-14 v0.12. Accept and publish the bounded native nested-region
   checkpoint. Record its exact source range for the API and documentation

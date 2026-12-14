@@ -1,5 +1,11 @@
 # Native resolved owner and case unit ledger
 
+2026-12-14. [Delivery 08](cc-prompt-iteration08.md) opens native binding
+declarations and admitted case resolution from rebase `2fe1a7f9`.
+The [re-entry record](artifacts/native-consumer-reentry.md) retains the
+TypeScript declaration failure and concurrent release boundary.
+NO-03/04/05 remain open during the assignment.
+
 2026-12-14. [Independent CDC](artifacts/native-nested-region-cdc-verification.md)
 accepts the bounded native nested-region checkpoint `cc4adeee`, published
 on `codex/adt-native-nested-forms`. The nested compiler replay and actual
