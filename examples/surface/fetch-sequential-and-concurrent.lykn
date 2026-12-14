@@ -1,0 +1,54 @@
+;; Adapted and consolidated from LFE examples/http-sync.lfe and
+;; examples/http-async.lfe at https://github.com/lfe/lfe, commit
+;; 0aa820e93bb592a821fe0a50b1db7e8926e56b30.
+;; Copyright (c) 2013-2020 Duncan McGreggor <oubiwann@gmail.com>
+;; Licensed under the Apache License, Version 2.0 (the "License");
+;; you may not use this file except in compliance with the License.
+;; You may obtain a copy of the License at:
+;;     http://www.apache.org/licenses/LICENSE-2.0
+;; Unless required by applicable law or agreed to in writing, software
+;; distributed under the License is distributed on an "AS IS" BASIS,
+;; WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+;; See the License for the specific language governing permissions and
+;; limitations under the License.
+;; Run from the repository root: lykn run examples/surface/fetch-sequential-and-concurrent.lykn
+
+;; Fetch is asynchronous in both paths; only the order of starting requests differs.
+(async (func read-body
+  :args (:string url)
+  :returns :string
+  :body
+  (bind response (await (fetch url)))
+  (await (response:text))))
+
+(async (func fetch-sequentially
+  :args (:array urls)
+  :returns :array
+  :body
+  (bind bodies (cell #a()))
+  (for-of url urls
+    ;; Finish this response body before starting the next request.
+    (bind body (await (read-body url)))
+    (swap! bodies (fn (:array values) (conj values body))))
+  (express bodies)))
+
+(async (func fetch-concurrently
+  :args (:array urls)
+  :returns :array
+  :body
+  ;; Calling read-body for each URL starts each independent request before await.
+  (await
+    (Promise:all
+      (urls:map (fn (:string url) (read-body url)))))))
+
+(bind data-urls
+  #a(
+    "data:text/plain,first"
+    "data:text/plain,second"
+    "data:text/plain,caf%C3%A9"))
+(bind sequential (await (fetch-sequentially data-urls)))
+(bind concurrent (await (fetch-concurrently data-urls)))
+
+(console:log
+  (JSON:stringify
+    (obj :sequential sequential :concurrent concurrent)))
