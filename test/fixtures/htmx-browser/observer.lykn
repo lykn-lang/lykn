@@ -10,6 +10,43 @@
   (bind status-output (document:getElementById "observer-status"))
   (bind snapshot-output (document:getElementById "final-observation"))
   (bind event-trace (cell #a()))
+  (bind mutation-trace (cell #a()))
+  (bind seen-events (new WeakSet))
+  (bind class-observer
+    (new MutationObserver
+      (fn (:array records :any observer)
+        (bind pending (Array:from records))
+        (for-of mutation-record pending
+          (if (= mutation-record:type "attributes")
+            (do
+              (bind next-class (cell (mutation-record:target:getAttribute "class")))
+              (bind next-found (cell false))
+              (bind next-index (+ (pending:indexOf mutation-record) 1))
+              (for-of later (pending:slice next-index)
+                (if (and (not (express next-found)) (= later:type "attributes") (= later:target mutation-record:target))
+                  (do
+                    (reset! next-class later:oldValue)
+                    (reset! next-found true))))
+              (bind old-class (?? mutation-record:oldValue ""))
+              (bind new-class (?? (express next-class) ""))
+              (bind old-padded (template " " old-class " "))
+              (bind new-padded (template " " new-class " "))
+              (swap! mutation-trace
+                (fn (:array entries)
+                  (conj entries
+                    (obj
+                      :target-id mutation-record:target:id
+                      :target-connected mutation-record:target:isConnected
+                      :old-class old-class
+                      :new-class new-class
+                      :swapping-before (old-padded:includes " htmx-swapping ")
+                      :swapping-after (new-padded:includes " htmx-swapping ")
+                      :settling-before (old-padded:includes " htmx-settling ")
+                      :settling-after (new-padded:includes " htmx-settling ")
+                      :added-before (old-padded:includes " htmx-added ")
+                      :added-after (new-padded:includes " htmx-added ")))))))))))
+  (class-observer:observe document:body
+    (obj :attributes true :attributeFilter #a("class") :attributeOldValue true :subtree true))
   (bind before-swap-observation (cell null))
   (bind before-on-load-xhr (cell null))
   (bind before-swap-xhr-is-real (cell false))
@@ -23,10 +60,11 @@
   (bind target-before target:textContent)
   (bind sibling-before sibling:textContent)
   (bind page-url-before window:location:href)
-  (bind positive-case (and (!= case-name "cancelled") (!= case-name "cancelled404")))
+  (bind cancelled-case (or (= case-name "cancelled") (= case-name "cancelled404")))
+  (bind positive-case (and (not cancelled-case) (not (case-name:startsWith "style-"))))
   (bind mutation
     "<div id=\"fragment-selected\">mutated-selected-v1</div><div id=\"fragment-decoy\">mutated-decoy-must-not-appear</div>")
-  (bind names #a("htmx:beforeOnLoad" "htmx:beforeSwap" "htmx:afterSwap" "htmx:afterSettle" "htmx:responseError" "htmx:afterRequest" "htmx:afterOnLoad"))
+  (bind names #a("htmx:beforeCleanupElement" "htmx:beforeOnLoad" "htmx:beforeSwap" "htmx:afterSwap" "htmx:afterSettle" "htmx:responseError" "htmx:afterRequest" "htmx:afterOnLoad"))
 
   (func record
     :args (:string name :any event)
@@ -34,6 +72,7 @@
     :body
     (bind detail event:detail)
     (bind event-target detail:target)
+    (bind actual-event-target event:target)
     (bind first-child (if event-target event-target:firstElementChild null))
     (bind settling-class-present
       (if event-target (event-target:classList:contains "htmx-settling") null))
@@ -47,6 +86,7 @@
           (obj
             :name name
             :event-target-id (if event:target event:target:id null)
+            :event-target-connected (if event:target event:target:isConnected null)
             :detail-elt-id (if detail:elt detail:elt:id null)
             :detail-target-id (if detail:target detail:target:id null)
             :status (if detail:xhr detail:xhr:status null)
@@ -54,6 +94,9 @@
             :boosted-defined (!= (typeof detail:boosted) "undefined")
             :boosted-own-property (Reflect:has detail "boosted")
             :etc-present (!= detail:etc null)
+            :actual-target-added-class (if (= actual-event-target:nodeType 1) (actual-event-target:classList:contains "htmx-added") null)
+            :actual-target-swapping-class (if (= actual-event-target:nodeType 1) (actual-event-target:classList:contains "htmx-swapping") null)
+            :actual-target-settling-class (if (= actual-event-target:nodeType 1) (actual-event-target:classList:contains "htmx-settling") null)
             :settling-class-present settling-class-present
             :first-child-added-class first-child-added-class
             :first-child-added-class-removed first-child-added-class-removed
@@ -74,7 +117,8 @@
       (set! detail:shouldSwap false))
     (if positive-case
       (set! detail:serverResponse mutation)
-      (event:preventDefault))
+      null)
+    (if cancelled-case (event:preventDefault))
     (bind final-response detail:serverResponse)
     (reset! before-swap-observation
       (obj
@@ -116,6 +160,7 @@
     (bind counts (await (count-response:json)))
     (bind selected (document:querySelectorAll "#fragment-selected"))
     (bind decoys (document:querySelectorAll "#fragment-decoy"))
+    (bind live-target (document:getElementById "swap-target"))
     (bind receipt
       (obj
         :mode mode
@@ -133,19 +178,27 @@
         :request counts:request
         :dom-before (obj :target target-before :sibling sibling-before)
         :dom-after (obj :target target:textContent :sibling sibling:textContent)
+        :original-target-connected target:isConnected
+        :live-target-exists (!= (document:getElementById "swap-target") null)
+        :live-target-text (if live-target live-target:textContent null)
         :page-url-before page-url-before
         :page-url-after window:location:href
         :selected-fragment-count selected:length
         :decoy-count decoys:length
         :event-trace (express event-trace)
+        :class-mutation-trace (express mutation-trace)
         :quiet-window-ms 150))
     (set! snapshot-output:textContent (JSON:stringify receipt null 2))
     (set! window:__htmxReceipt receipt)
     (set! status-output:textContent "Complete")))
 
-  (for-of name names
-    (document:body:addEventListener name
-      (fn (:any event)
+  (func on-event
+    :args (:string name :any event)
+    :returns :void
+    :body
+    (if (not (seen-events:has event))
+      (do
+        (seen-events:add event)
         (record name event)
         (if (= name "htmx:beforeOnLoad")
           (reset! before-on-load-xhr event:detail:xhr))
@@ -156,6 +209,11 @@
             (on-before-swap event)))
         (if (= name "htmx:afterOnLoad")
           (finish)))))
+  (for-of name names
+    (bind listener (fn (:any event) (on-event name event)))
+    (document:body:addEventListener name listener)
+    (target:addEventListener name listener)
+    (button:addEventListener name listener))
   (document:body:addEventListener "htmx:configRequest"
     (fn (:any event)
       (bind detail event:detail)
