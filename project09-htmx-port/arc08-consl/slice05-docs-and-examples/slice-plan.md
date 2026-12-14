@@ -3,7 +3,7 @@ project: project09-htmx-port
 arc: arc08-consl
 slice: slice05-docs-and-examples
 status: active
-version: "1.3"
+version: "1.4"
 planned-release: null
 depends-on: [slice01-standard-console-package, slice02-live-host-members, slice03-iterable-log-helpers]
 related: [project10-surface-examples, project08-maintenance]
@@ -254,7 +254,8 @@ Five corrective iterations maximum. No automatic source integration/release.
 | --- | --- | --- | --- |
 | 2026-12-14 | cc-prompt.md | Operator authorized remaining Arc08; compose accepted helpers with current docs/examples and Book | continued by iteration01 |
 | 2026-12-14 | cc-prompt-iteration01.md | Actual contracts baseline fails before formatter; authorize two supported guard spellings and exact corrected-native output comparison; refresh actual Book baseline439/0 | continued by iteration02 |
-| 2026-12-14 | cc-prompt-iteration02.md | Explicitly approved904b13a5 composition at946f61ab releases four files, preserves current layouts and makes actual local first-program setup concrete | active |
+| 2026-12-14 | cc-prompt-iteration02.md | Explicitly approved904b13a5 composition at946f61ab releases four files, preserves current layouts and makes actual local first-program setup concrete | continued by iteration03 |
+| 2026-12-14 | cc-prompt-iteration03.md | Actual browser shim rejects static imports; retain valid no-import shim and document/use supported staged compiled-ESM route without runtime changes | active |
 
 v1.1 refreshes the previously planned slice with actual source/book homes,
 explicit cherry-pick authority, preservation/golden boundaries and executable
@@ -271,3 +272,9 @@ handoff and preserved contracts edit, releases the four-file hold and supplies
 verified staged package mapping for first-program onboarding. Corrects descriptive
 emitted postcondition name to isNumber and selects actual18 example tests/484
 source docs/439 Book fences. No scope or acceptance guarantee is reduced.
+
+v1.4 records the real browser run/load eval boundary and paired native negative /
+actual in-app compiled-ESM positive. [Iteration03](cc-prompt-iteration03.md) keeps
+the no-import shim demonstration, resolves module package documentation and
+preserves D-2612-BSMI as an open runtime design gap. The seventeen reviewed
+layout candidate hashes are frozen pending Operator disposition; no #10 repin.

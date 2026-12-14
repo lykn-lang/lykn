@@ -1008,6 +1008,27 @@ recorded the close evidence in
 
 ---
 
+### `D-2612-BSMI` — browser development run/load cannot execute static package imports
+
+During the consl documentation rollout, exact composed language source dcfed09d
+(unchanged by946f61ab) shows packages/browser/compiler.js:24–26 executing
+compiled code with indirect eval; scripts.js uses that route for text/lykn tags.
+Book Chapters27/34 teach the shim alongside browser snippets now acquiring an
+explicit @lykn/consl import. Root's actual built browser/compiler.js run in Deno
+logged the old inline-native specimen, then genuinely rejected static import with
+`SyntaxError: Cannot use import statement outside a module`. No fake DOM, logger
+or compiler was supplied. The actual in-app precompiled ESM consl consumer passes.
+
+`cdc-review` + `probe` · **Guess:** medium onboarding/integration gap · `gap` ·
+**Status:** `open`. Runtime module execution remains unimplemented, not repaired
+or accepted by a prose workaround. Future browser-module design owner is not yet
+assigned; no new arc is dispatched. Current documentation must distinguish the
+valid no-import development shim from supported compiled ESM + real import-map
+package execution. The concrete current documentation obligation lives in
+[Project09 Arc08 Slice05 iteration03](../project09-htmx-port/arc08-consl/slice05-docs-and-examples/cc-prompt-iteration03.md).
+Its real probe source/output are preserved in that slice's artifacts/root-preflight/
+native-before/. This scoped documentation repair does not close the runtime gap.
+
 ## Closed
 
 Kept for trending. `cdc-review` is a "how found" category and must stay
