@@ -626,3 +626,141 @@ approval for19c/product0c. No new witness push/run, fast-forward integration
 or latest-candidate canonical closure is accepted here. A06-08/09 rolling
 closure, P08-11 human acceptance and D-2612-DWRT stay open. Review outputs
 are frozen for CDC's named-path commit; no source/book edits or repairs occurred.
+
+## Latest-base freshness repair — local PASS atc5; exact Ubuntu pending
+
+Reviewer: same sole independent verifier, GPT-6.1-Sol/high. Date:2026-12-13 CST.
+I read validation04 and bounded repair05 fully, retaining earlier contracts and
+evidence. This append supersedes prior local candidate/payload readiness for
+the current integration; it preserves their actual historical dispositions.
+
+### Latest release preservation and actual failure
+
+Release9e67f9800a15e6747977ea5ba83a0ae389d8a4cf adds exactly dist.rs,
+new dist_live_outputs.rs and CLI-guide warm-cache boundary prose. I read the
+complete actual upstream delta/new207-line four-test target and the interacting
+plugin candidate, live-output, nested-member and staging functions. Native
+range-diff345..0c versus9e..156 has all13 ordered `=` entries and no task
+merges. Actual0c→156 is exactly that three-file delta; the new test blob equals
+upstream. Shared member-owned source/output enumeration preserves plugin
+collision/asset checks and nested ownership, while normal runtime/tooling and
+macro staging excludes deleted-source outputs. Explicit build-cache output may
+remain; authored JS supplies staged bytes when it replaces compiled source.
+
+156's full gate nevertheless failed. I inspected the preserved
+[original failed raw](final-integration-latest-base-make-check.raw): native
+Make2/inner Rust101, generated hygiene17 passed/1 failed, with the normal
+JS-backed replay reporting stale build outputs. Root's separately recorded
+native prestate found macro-imports-deno.js source mtime1797220658 versus
+cached1797211266 with equal bytes (cmp0). I independently read the old
+byte-only copy predicate, unchanged main.rs freshness guard and full failing
+test body. The predicate skipped equal-byte newer source, so normal build
+could leave a state the retained mtime guard rejects. Dependent book gates did
+not run at156. This is product defect D-2612-FRJS, not a book/setup failure.
+
+### Exact repair, control strength and fresh gates
+
+Repaired productc5a460bc14e46037be8d88e5a5c6f69fa578d2d7/tree
+9010476252ecd3d259c4012953c6e540749ee30d is a direct child of156. I inspected
+its entire actual diff/body: only dist.rs and dist_live_outputs.rs changed,
+56 insertions/3 deletions, with adjacent required trailers. Copy now occurs
+when bytes differ OR source is newer, with conservative copy on unavailable
+metadata. The main freshness guard, current-output filter, member ownership,
+plugin metadata/admission and existing opposite takeover control are unchanged.
+
+The new real-CLI warm-build regression first establishes equal bytes and
+private fixture output<source mtimes (both in2000), then requires a real build
+to preserve bytes and refresh output>=source. The unchanged opposite control
+requires differing authored bytes to replace a newer cached compiled output.
+Together they discriminate both required conditions. CC records the exact new
+selector's old-code RED as one selected failure/native101 at the final mtime
+assertion after valid preconditions. **That new one-test RED is CC native-tool-
+receipt attestation only; no standalone raw exists and I did not independently
+rerun old code.** The preserved actual156 failure, root prestate and inspected
+predicate/guard interaction are the primary causal evidence.
+
+I inspected the completed author execution append and seven direct freshness
+raws. Normal fresh-artifacts0 rebuilt the real release binary/root packages;
+dist5 and exact formerly failing hygiene1 then passed. The one unchanged
+[full makecheck](final-integration-freshness-make-check.raw) exits0, including
+Rust109/259/1261, dist5, hygiene18/18, native semantic5, source-imports10,
+current bridge/provider controls, main1660 passed/73 steps and docs482 passed
+with15 skipped; build/Clippy/format/syntax/lint197 and final full-bar footer
+pass. There was no guard waiver, cache purge, manual timestamp workaround or
+test weakening.
+
+The fresh [actual book-cwd gate](final-integration-freshness-book-doctest.raw)
+at unchanged2f reports178 generated files/431 blocks/19 skipped/431 passed,
+0 failed, including CLI chapter3/3; native exit0 used the source-resident
+binary with ordinary caches unset. Normal
+[mdBook render](final-integration-freshness-mdbook-build.raw) and
+[EPUB integrity](final-integration-freshness-epub-integrity.raw) exit0.
+My own point-of-use reads confirm semantic Check row HTML188/EPUB chapter19.
+No second full gate/book/render/UI/native15 execution was performed by me.
+
+### Own39 and retained applicability
+
+After explicit author lease return I ran these native commands on immutablec5,
+using the same explicit owned/reused warm DENO_DIR/XDG_CACHE_HOME prefix as
+the preceding21. All four commands exit0, with0 failed/ignored/filtered:
+
+| Actual argv after that environment prefix | Selected passing population |
+|---|---|
+| `cargo test --locked --all-features -p lykn-cli --test dist_live_outputs -- --nocapture` |5: all current-output/removal/takeover/freshness controls. |
+| `cargo test --locked --all-features -p lykn-cli --test plugins_package_dist -- --nocapture` |9: plugin metadata/assets/live outputs/staging/public-key controls; publication is a simulated dry run. |
+| `cargo test --locked --all-features -p lykn-cli --test plugins_add -- --nocapture` |15: real add/profiles/consent/editor/no-build/runtime and generated provider workflow. |
+| `cargo test --locked --all-features -p lykn-cli --test source_module_imports -- --nocapture` |10: source graph/nested ownership/build/run/dist and refusal controls. |
+
+Direct filename-headed receipts are retained in
+[final-composition-freshness-review.raw](final-composition-freshness-review.raw),
+98 lines, SHA256 `0d8fb82a9a9a232621a764b3b4f4a3c835eed7af3d1b5e6fd0e688e47c8466aa`.
+Own before/after binary SHA256 is unchanged:
+`111c31f97f0b63303a51f2613d6ec77ff94fd2860c237bfb0453c7694202d9f8`,
+matching author's before/after-book hash. Sourcec5/book2f tracked states were
+clean, no native process remained, and all build/book-output leases were
+returned before root prepared the final witness.
+
+**Local technical PASS atc5/book2f; D-2612-FRJS repair accepted locally.**
+All28 S01–03 rows retain their explicit table disposition through unchanged13
+task patches, the reviewed upstream three-file delta, exact two-path repair
+and fresh affected39/full Mac/book evidence. Earlier21/51 and actual public-v1/
+generated-local-v2 same-consumer, repeat/noop, integrity/refusal/recovery and
+manifest/lock byte proof retain their original attribution. Unchanged compiler,
+registry/install/runtime inputs justify retention; changed staging is covered
+by fresh39. No prior proof is called a current Linux/manual rerun. A06-05/06/07
+local code/help/guide/book coherence, accepted S04/S05 and earlier limits remain.
+
+### Concrete exact-product Linux witness
+
+I independently read actual full44-line YAML and body at
+607c8d857a62218cd67b9490b71e45fad48f9905/tree
+8f9187412010047c93801c2e905846c8cfd25088, parent EXACTc5. It adds only
+`.github/workflows/arc06-linux-witness.yml`; my native product diff excluding
+ONLY that path exits0. Required trailers are adjacent. Immutable YAML SHA256
+is `86d0fb67a0326030566fd089a5eb3961ecba88250d99f0079740e3dd4097dba7`.
+Compared with19c, only the exact product pin changes0c→c5; the remote v3
+branch filter, read-only token, single45-minute job, fixed Rust1.97/Deno2.9.6,
+frozen prerequisite, unchanged makecheck/package-list/tracked-clean remain.
+Root's local final-witness branch can be ordinarily pushed to the same remote
+v3 branch; local branch naming does not change the reviewed remote filter.
+
+**607 is technically push-ready under root's current one-job/latest-base
+continuation authority; actualc5 Ubuntu remains pending.** Old893's success
+validates3d only; intermediate19c/156 drafts do not validatec5. No new scope,
+tools, permissions, job or automatic pin-only approval gate is introduced.
+Latest Linux/canonical technical closure and fast-forward integration stay
+held until exactc5 witness disposition. A06-08/09 rolling closure, P08-11 human
+acceptance and D-2612-DWRT remain open. All review writes are frozen for CDC;
+I made no source/book edits or repairs.
+
+### Pre-push release-window hold
+
+Before any607 push/run, root observed release advance again to
+72c7e3e5140e9f0043c27ae02f8fcca3bb2a1830 (new native lexical-field ownership;
+no dist change reported). C5's local PASS and607's reviewed configuration
+remain bounded historical proof, not acceptance of that new composition.
+Root paused dependent work and requested a stable release window. No new
+compiler audit, gate, CI push/run or integration is performed here. Any later
+transport of the14 patches requires its own exact-current-input disposition;
+all latest-composition closure and human endpoints remain held. Review/raw
+write leases are returned to CDC/root at this frozen checkpoint.

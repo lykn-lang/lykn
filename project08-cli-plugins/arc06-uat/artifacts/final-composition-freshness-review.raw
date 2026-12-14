@@ -1,0 +1,98 @@
+==> /private/tmp/arc06-final-review.KTPUOz/freshness-dist-live.raw <==
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.10s
+     Running tests/dist_live_outputs.rs (target/debug/deps/dist_live_outputs-6cbd489de3f328c8)
+
+running 5 tests
+test byte_identical_newer_authored_source_refreshes_cached_output ... ok
+test macro_dist_omits_removed_build_output_and_keeps_parent_macro_body ... ok
+test tooling_dist_selects_current_sources_after_removal ... ok
+test runtime_dist_selects_current_sources_after_removal ... ok
+test authored_javascript_replaces_a_newer_cached_lykn_output ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.34s
+
+
+==> /private/tmp/arc06-final-review.KTPUOz/freshness-package-dist.raw <==
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.05s
+     Running tests/plugins_package_dist.rs (target/debug/deps/plugins_package_dist-e20ed28dbb8aeaf9)
+
+running 9 tests
+test asset_symlink_outside_package_is_rejected ... ok
+test js_template_rejects_ambiguous_live_lykn_sources ... ok
+test version_two_command_metadata_is_emitted_into_the_descriptor ... ok
+test invalid_plugin_metadata_fails_through_the_dist_path ... ok
+test removed_export_source_or_asset_cannot_be_satisfied_by_old_build_output ... ok
+provider publish warning: @lykn/plugin-fixture staged in target/lykn/dist/plugin-fixture/
+Publishing to JSR...
+Download https://jsr.io/@std/internal/1.0.14/os.ts
+Download https://jsr.io/@std/internal/1.0.14/_os.ts
+Check target/lykn/dist/plugin-fixture/mod.js
+Check target/lykn/dist/plugin-fixture/cli.js
+Warning Publishing a library with slow types is not recommended. This may lead to poor type checking performance for users of your package, may affect the quality of automatic documentation generation, and your package will not be shipped with a .d.ts file for Node.js users.
+Simulating publish of @lykn/plugin-fixture@0.1.0 with files:
+   file:///Users/oubiwann/Library/Application%20Support/ChatGPT-Profiles/personal/codex-home/worktrees/cli-plugin-onboarding/lang/target/lykn/package-plugin-tests/package%20plugin%20HK4ynT/target/lykn/dist/plugin-fixture/.build-stamp (10B)
+   file:///Users/oubiwann/Library/Application%20Support/ChatGPT-Profiles/personal/codex-home/worktrees/cli-plugin-onboarding/lang/target/lykn/package-plugin-tests/package%20plugin%20HK4ynT/target/lykn/dist/plugin-fixture/LICENSE (811B)
+   file:///Users/oubiwann/Library/Application%20Support/ChatGPT-Profiles/personal/codex-home/worktrees/cli-plugin-onboarding/lang/target/lykn/package-plugin-tests/package%20plugin%20HK4ynT/target/lykn/dist/plugin-fixture/README.md (3.11KB)
+   file:///Users/oubiwann/Library/Application%20Support/ChatGPT-Profiles/personal/codex-home/worktrees/cli-plugin-onboarding/lang/target/lykn/package-plugin-tests/package%20plugin%20HK4ynT/target/lykn/dist/plugin-fixture/cli.d.ts (26B)
+   file:///Users/oubiwann/Library/Application%20Support/ChatGPT-Profiles/personal/codex-home/worktrees/cli-plugin-onboarding/lang/target/lykn/package-plugin-tests/package%20plugin%20HK4ynT/target/lykn/dist/plugin-fixture/cli.js (1.19KB)
+   file:///Users/oubiwann/Library/Application%20Support/ChatGPT-Profiles/personal/codex-home/worktrees/cli-plugin-onboarding/lang/target/lykn/package-plugin-tests/package%20plugin%20HK4ynT/target/lykn/dist/plugin-fixture/deno.json (461B)
+   file:///Users/oubiwann/Library/Application%20Support/ChatGPT-Profiles/personal/codex-home/worktrees/cli-plugin-onboarding/lang/target/lykn/package-plugin-tests/package%20plugin%20HK4ynT/target/lykn/dist/plugin-fixture/helper.d.ts (29B)
+   file:///Users/oubiwann/Library/Application%20Support/ChatGPT-Profiles/personal/codex-home/worktrees/cli-plugin-onboarding/lang/target/lykn/package-plugin-tests/package%20plugin%20HK4ynT/target/lykn/dist/plugin-fixture/helper.js (643B)
+   file:///Users/oubiwann/Library/Application%20Support/ChatGPT-Profiles/personal/codex-home/worktrees/cli-plugin-onboarding/lang/target/lykn/package-plugin-tests/package%20plugin%20HK4ynT/target/lykn/dist/plugin-fixture/lykn-plugin.json (181B)
+   file:///Users/oubiwann/Library/Application%20Support/ChatGPT-Profiles/personal/codex-home/worktrees/cli-plugin-onboarding/lang/target/lykn/package-plugin-tests/package%20plugin%20HK4ynT/target/lykn/dist/plugin-fixture/mod.d.ts (26B)
+   file:///Users/oubiwann/Library/Application%20Support/ChatGPT-Profiles/personal/codex-home/worktrees/cli-plugin-onboarding/lang/target/lykn/package-plugin-tests/package%20plugin%20HK4ynT/target/lykn/dist/plugin-fixture/mod.js (69B)
+   file:///Users/oubiwann/Library/Application%20Support/ChatGPT-Profiles/personal/codex-home/worktrees/cli-plugin-onboarding/lang/target/lykn/package-plugin-tests/package%20plugin%20HK4ynT/target/lykn/dist/plugin-fixture/package.json (520B)
+   file:///Users/oubiwann/Library/Application%20Support/ChatGPT-Profiles/personal/codex-home/worktrees/cli-plugin-onboarding/lang/target/lykn/package-plugin-tests/package%20plugin%20HK4ynT/target/lykn/dist/plugin-fixture/templates/greeting.txt (7B)
+Success Dry run complete
+Done.
+
+test delivered_provider_lock_keeps_documented_publish_recipe_clean ... ok
+test package_imports_cannot_supply_a_runtime_alias ... ok
+test delivered_provider_builds_runs_stages_and_executes_the_selected_export ... ok
+test workspace_alias_maps_to_actual_package_identity_and_public_key ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.29s
+
+
+==> /private/tmp/arc06-final-review.KTPUOz/freshness-plugins-add.raw <==
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.05s
+     Running tests/plugins_add.rs (target/debug/deps/plugins_add-7826ce93fb6d15f9)
+
+running 15 tests
+test add_and_invocation_do_not_run_a_broken_consumer_build ... ok
+test editor_preserves_supported_state_and_refuses_lossy_values_without_mutation ... ok
+test declared_capability_requires_exact_grant_before_any_registration ... ok
+test admitted_provider_runtime_denies_ungranted_resources_and_accepts_scoped_grants ... ok
+test custom_generated_name_selects_declared_command_without_an_override ... ok
+test explicit_selectors_names_and_grants_reject_conflicts_without_editing ... ok
+test add_does_not_run_or_build_unbuilt_provider_and_legacy_policy_stays_opt_in ... ok
+test explicit_path_grants_are_checked_from_consumer_root ... ok
+test existing_build_rejects_missing_escaped_and_changed_assets_before_spawn ... ok
+test comma_asset_paths_refuse_narrow_grant_without_manifest_or_cache_changes ... ok
+test malformed_selected_and_unselected_capability_metadata_stops_public_add ... ok
+test malformed_unselected_and_selected_network_metadata_refuse_without_mutation ... ok
+test package_ambiguity_requires_exact_selectors_and_profiles_leave_bare_exports_available ... ok
+test registry_only_add_flags_and_offline_preconditions_fail_before_mutation ... ok
+test public_create_build_test_dist_add_and_nested_consumer_invocation ... ok
+
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 5.73s
+
+
+==> /private/tmp/arc06-final-review.KTPUOz/freshness-source-imports.raw <==
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.05s
+     Running tests/source_module_imports.rs (target/debug/deps/source_module_imports-ea02ff3257b45d3f)
+
+running 10 tests
+test symlinked_source_import_cannot_escape_the_member ... ok
+test compiler_only_emission_keeps_written_module_suffix ... ok
+test source_resolution_rejects_missing_targets_and_clears_warm_outputs ... ok
+test source_resolution_rejects_member_escapes_and_output_collisions ... ok
+test warm_macro_build_does_not_stage_nested_member_outputs_in_parent ... ok
+test handwritten_javascript_symlink_outside_member_keeps_existing_behavior ... ok
+test source_like_object_properties_are_plain_data_and_standalone_run_is_explicit ... ok
+test nested_member_imports_are_rejected_through_warm_build_run_and_dist ... ok
+test nested_workspace_members_keep_owned_build_dist_and_run_paths ... ok
+test workspace_source_imports_build_and_stage_a_runnable_esm_graph ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.39s
+

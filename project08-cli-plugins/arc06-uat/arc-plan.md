@@ -2,7 +2,7 @@
 arc: arc06-uat
 project: project08-cli-plugins
 status: active
-version: "0.28"
+version: "0.29"
 implementation-source: release/0.6.x
 ---
 
@@ -16,6 +16,20 @@ produced; slice evidence stays in its owning slice's `artifacts/`. No empty
 artifact or close-record placeholders are created during planning.
 
 ## Current final integration assignment
+
+**Current REQUIRED release-window HOLD:** [sole frozen repair/current-input review](artifacts/initial-batch-composition-review.md#latest-base-freshness-repair--local-pass-atc5-exact-ubuntu-pending)
+accepts C5/book2f LOCALLY at base9e67: two-path FRJS repair, actual focused5+1,
+unchanged full Mac/book/render and own39 pass; earlier proof retains explicit
+scope. Exact607 witness is technically ready only for C5. Before push, shared
+release advanced to72c7e3e5140e9f0043c27ae02f8fcca3bb2a1830. NO607 push/run
+or integration occurred; neither C5 PASS nor607 readiness accepts new72 input.
+Root paused dependent validation and asked for a stable release window.
+No next full-gate loop, iteration, compiler audit or workflow expansion is
+authorized before that required coordination answer. All source/Git/build/book
+leases returned to root; no active process. All28/current Linux/canonical
+closure/ff/rolling/human gates and existing counts remain held.
+
+### Repair assignment checkpoint
 
 **Current bounded HOLD/repair:** validation04's single156 full gate failed
 MAKE2/inner Rust101 at generated hygiene17/18 after new dist4/4 passed. Exact
@@ -548,6 +562,10 @@ resolved or explicitly deferred with owners. P08-11 human project acceptance,
 P08-10 project composition and Arc04 adoption remain separate gates.
 
 ## Version history
+
+- v0.29 — 2026-12-13: preserve C5/book2f local repair PASS/own39 and reviewed607,
+  then explicit pre-push hold after release72 advance. Required stable-window
+  coordination precedes further dependent work; no CI/integration/count change.
 
 - v0.28 — 2026-12-13: actual latest156 gate exposed byte-equal/source-newer
   copy versus unchanged freshness guard. Root authorized bounded two-path05,
