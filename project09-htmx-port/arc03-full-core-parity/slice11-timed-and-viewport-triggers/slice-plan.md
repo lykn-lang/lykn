@@ -1,6 +1,6 @@
 ---
 status: planned
-version: "0.2"
+version: "0.3"
 depends-on: [slice04-trigger-language-and-activation]
 blocks: [slice05-request-values-and-validation]
 ---
@@ -53,6 +53,10 @@ upstream skip and catalog obligations remain open until arc reconciliation.
   state, runs the actual filter, and reschedules. Real HTTP286 cancels polling;
   explicit reprocess removes timeout state. Preserve actual field assertions
   in the canonical source-shaped node record, not a private test export.
+  Its private filter input is a genuine native event matching makeEvent's
+  hx:poll:trigger detail; the event is not dispatched. The request handler is
+  still invoked without a triggering Event. Do not manufacture a request event
+  or add htmx:trigger emission to polling where the pinned path has none.
 - Reveal uses real geometry and one-time marker; a genuinely unprocessed node
   discovered by the actual scroll loop can exercise the wait-for-afterProcess
   path without mutating fake internal state. Preserve multiple/revealed-name
@@ -99,6 +103,15 @@ that with an eventual no-request count alone. Case1343 requires load completion
 then a separate click, so full delivery is here even though04 parses trailing
 whitespace. Timed and cache parser ownership remain separate.
 
+Cleanup must follow actual source ownership, not a generalized all-timers rule.
+Source deInitNode clears its polling timeout and removes listener/onHandlers,
+then clears owned record keys except firstInitCompleted. Delayed/throttle
+callbacks have their own exact behavior; do not infer that every detached-node
+event must disappear from the polling-field test. A later delayed request must
+still hit the actual disconnected-owner guard before target selection. The
+postflight no-leaked-request criterion is distinct from observing every source
+event on a retained detached node.
+
 ## Readiness and evidence still owed
 
 No full open set or source assignment exists yet. Before issue, freeze accepted
@@ -115,3 +128,5 @@ before the complete packet and predecessor acceptance.
 
 Version0.2 adds real-task/response-order and reveal prerequisites without issuing
 an assignment or changing the23-record population.
+Version0.3 records private poll-filter event versus missing request-event roles,
+and exact timer cleanup ownership, after re-reading polling/listener paths.
