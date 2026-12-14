@@ -80,6 +80,7 @@
              :foo-after-request (?? window:foo null)
              :temp-count (?? window:tempCount null)
              :cleanup-click-count (?? window:__arc03CleanupClicks 0)
+             :detached-cleanup-checks (?? window:__arc03DetachedCleanupChecks #a())
              :dynamic-click-count (?? window:__arc03DynamicClicks 0)
              :dynamic-disable-applied (?? driver:dynamic-disable-applied null)
              :bar-handler-ran (?? window:bar null)
@@ -139,6 +140,8 @@
       (set! window:__arc03Receipt receipt)
       (set! status:textContent "Complete")))))
 
+(set! window:__arc03Finish finish)
+
 (set! window:__arc03ObserveRoot
   (fn (:any root)
     (for-of name names
@@ -168,7 +171,9 @@
       (if (and (= name "htmx:load") (= event:target document:body))
         (do
           (bind status (document:getElementById "observer-status"))
-          (set! status:textContent "Ready; click once")))
+          (set! status:textContent "Ready; click once")
+          (if (= case-name "wildcard-cleanup")
+            (set! window:__arc03OldButton (document:getElementById "foo")))))
       (if (and (= name "htmx:evalDisallowedError") (= event:target:id "run-response"))
         (set! window:__arc03EvalDenied (+ (?? window:__arc03EvalDenied 0) 1)))
       (if (= name "htmx:afterOnLoad")
@@ -182,6 +187,29 @@
             (if (or (= case-name "security-dynamic-own") (= case-name "security-dynamic-ancestor"))
               null
               (if (= event:target:id "run-response") (finish)))))))))
+
+(document:addEventListener "htmx:afterSwap"
+  (fn (:any event)
+    (if (and (= case-name "wildcard-cleanup") (= event:target:id "wildcard-container"))
+      (do
+        (bind old-button (?? window:__arc03OldButton null))
+        (if old-button
+          (do
+            (bind before-count (?? window:tempCount 0))
+            (bind was-connected old-button:isConnected)
+            (old-button:click)
+            (bind after-count (?? window:tempCount 0))
+            (bind checks (?? window:__arc03DetachedCleanupChecks #a()))
+            (checks:push
+              (obj :old-was-connected was-connected
+                   :handler-count-unchanged (= before-count after-count)))
+            (set! window:__arc03DetachedCleanupChecks checks)
+            (set! window:__arc03OldButton (document:getElementById "foo"))))))))
+
+(document:addEventListener "increment-foo"
+  (fn (:any event) (record "increment-foo" event)))
+(document:addEventListener "increment-bar"
+  (fn (:any event) (record "increment-bar" event)))
 
 (document:addEventListener "click"
   (fn (:any event)
@@ -201,7 +229,7 @@
               (do
                 (bind status (document:getElementById "observer-status"))
                 (set! status:textContent "Ready; click second request"))
-              (if (= clicks 2) (setTimeout (fn () (finish)) 500))))
+              (if (= clicks 2) (setTimeout (fn () (finish)) 500)))))
         (if (and (= case-name "wildcard-innerHTML") (= target:id "bar"))
           (setTimeout (fn () (finish)) 500))
         (if (or (= case-name "security-own-static") (= case-name "security-ancestor-static"))
@@ -211,7 +239,7 @@
           (do
             (bind clicks (+ (?? window:__arc03DynamicClicks 0) 1))
             (set! window:__arc03DynamicClicks clicks)
-            (if (= clicks 2) (setTimeout (fn () (finish)) 500))))))))
+            (if (= clicks 2) (setTimeout (fn () (finish)) 500)))))))
   (obj :capture true))
 
 (document:addEventListener "DOMContentLoaded"

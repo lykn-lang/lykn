@@ -12,6 +12,7 @@
 
 (if (= case-name "wildcard-cleanup") (set! window:tempCount 0))
 (if (= case-name "wildcard-innerHTML") (set! window:bar false))
+(if (= case-name "stable-reprocess") (set! window:tempCount 0))
 (if (or (= case-name "security-dynamic-own") (= case-name "security-dynamic-ancestor"))
   (set! window:tempCount 0))
 
@@ -74,3 +75,19 @@
         (set! driver:dynamic-disable-applied true)
         (bind status (document:getElementById "observer-status"))
         (set! status:textContent "Ready; click disabled control")))))
+
+(document:addEventListener "htmx:load"
+  (fn (:any event)
+    (if (and (= case-name "stable-reprocess") (= event:target document:body))
+      (do
+        (bind button (document:getElementById "run-response"))
+        (htmx:process button)
+        (htmx:process button)))
+    (if (and (= case-name "wildcard-custom") (= event:target document:body))
+      (do
+        (bind button (document:getElementById "run-response"))
+        (set! window:foo 0)
+        (set! window:bar 0)
+        (button:dispatchEvent (new CustomEvent "increment-foo" (obj :bubbles true :cancelable true)))
+        (button:dispatchEvent (new CustomEvent "increment-bar" (obj :bubbles true :cancelable true)))
+        (window:__arc03Finish)))))
