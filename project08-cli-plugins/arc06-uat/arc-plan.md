@@ -1,12 +1,25 @@
 ---
 arc: arc06-uat
 project: project08-cli-plugins
-status: active
-version: "0.36"
+status: blocked
+version: "0.37"
 implementation-source: release/0.6.x
 ---
 
 # Arc06 — user acceptance and follow-on changes
+
+**Operator hold,2026-12-14:** Duncan's CLI/book review expanded the parent
+project to shipped command plugins with a retained compiler-bound subset.
+Hands-on UAT now waits for the conversion and complete chapter rewrite, rather
+than proceeding against the previous interface. See the parent
+[current scope and proposed07–12 roadmap](../project-plan.md#authorization-and-current-status)
+and [design assessment](../artifacts/research/cli-core-and-shipped-plugins.md).
+Keep the initial40 technical rows accepted for their original delivered scope,
+arc7done2open and human A06-08/09/P08-11 OPEN. No child is retroactively failed
+or reopened. Before UAT resumes, current ownership, bootstrap, mdify, book and
+platform/package composition require applicable fresh proof and Duncan's
+resumption decision. No new UAT slice or implementation prompt is issued here.
+The completed delivery records below are the pre-expansion baseline.
 
 Prepared 2026-12-12 (America/Chicago). Parent: [project plan](../project-plan.md).
 Tracking: [arc ledger](ledger.md). This is a rolling UAT arc with an initial
@@ -645,6 +658,10 @@ resolved or explicitly deferred with owners. P08-11 human project acceptance,
 P08-10 project composition and Arc04 adoption remain separate gates.
 
 ## Version history
+
+- v0.37 — 2026-12-14: Operator explicitly holds UAT for the expanded CLI plugin
+  conversion/book rewrite. Initial40 technical rows/7done2open retained; future
+  work follows proposed parent07–12 and explicit design/resumption decisions.
 
 - v0.36 — 2026-12-14: bounded08 fixture fixfc7 passes15+sole2; normal FF/
   push0 and replacement49337164376 SUCCESS6/6 complete source promotion.

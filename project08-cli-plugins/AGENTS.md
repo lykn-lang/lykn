@@ -1,5 +1,19 @@
 # Project 08 — CLI plugins
 
+Current 2026-12-14 — expanded scope, design/planning only: Duncan requested
+conversion of Lykn's CLI commands/subcommands to shipped plugins, subsequently
+allowing a tightly compiler/binary-bound subset to remain core. Exact core list
+and provider architecture await design agreement; see project-plan.md and
+artifacts/research/cli-core-and-shipped-plugins.md. Alphabetical help, project-owned
+`lykn mdify` and complete CLI/book narrative alignment are requirements. Arc06
+hands-on UAT is HELD pending conversion; its prior40 technical rows remain
+accepted only for their original scope. Proposed07–12 roadmap is not a new CC
+assignment or Autonomous implementation scope. Source baseline release1435a806,
+bookmainc76ab71; refresh before future work. Research uses the already-confirmed
+project artifacts/research home. Maintenance arc03 records intake, not a competing
+implementation owner. Preserve existing prompts, verdicts and historical
+authority below. No product/book mutation or remote mutation in this planning pass.
+
 Current 2026-12-12 — initial Arc06 four-slice implementation batch authorized:
 Duncan “AMAZING! Okay, let's do it! (implementation) Same Autonomous Mode :-D”.
 See current project/arc plans. CDC `/root/cdc_arc06` owns planning/design/review;

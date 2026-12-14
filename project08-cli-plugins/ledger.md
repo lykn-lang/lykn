@@ -1,5 +1,15 @@
 # Project 08 ledger
 
+**Current scope amendment2026-12-14:** Duncan now requests conversion to shipped
+plugins with an explicitly retained compiler-bound subset, alphabetical help,
+project-owned `lykn mdify` and rewritten CLI guidance. Exact boundary/mechanism
+remain design decisions in the [proposal](artifacts/research/cli-core-and-shipped-plugins.md).
+P08-16–21 and A07–12 add12 OPEN rows: **8 done/25 open/33 total**. Arc06 UAT is
+HELD; its40 accepted child rows and7done2open arc remain attributed to the
+delivered original scope. No new row closes from this amendment. P08-10/11
+composition/human acceptance and A04/A06 remain open for the expanded result.
+The delivered-baseline checkpoints below retain their earlier populations.
+
 **Current2026-12-14:** Arc06 S01–03's28 remaining technical rows close at
 source7d/book2f after [sole exact-product platform PASS](arc06-uat/artifacts/initial-batch-composition-review.md#final-exact-product-platform-disposition--pass).
 All40 children done; arc7done2open. Root's native0 clean local FFs deliver
@@ -236,8 +246,24 @@ owned; no later arc or whole-project completion.
 | P08-A04 | Bitwig adopts a useful tool through the public capability without provider-specific core changes. | Agree a bounded owning-project operation, independently invoke it through normal Lykn registration/dependency paths and retain the actual host/consumer witness and limitations. | serious | Proposed roadmap, Arc04 | open | Bitwig relationship in project plan. | External readiness is unproven; no host behavior inferred from a generic fixture. |
 | P08-A05 | Book additions compose with accepted plugin behavior and the existing edition work. | Independently reconcile P08-14, actual reference/API versions, rendered chapter/navigation and book-edition obligations; resolve all stale-example or build findings. | serious | Proposed roadmap and Duncan's book request, Arc05 | done | [Fresh Arc05 unconditional PASS](arc05-book-tooling-plugins/cdc-verification.md), [close](arc05-book-tooling-plugins/closing-report.md):eighteen child/eight arc at ee850e, current08/native988/actual formats/navigation, canonical closes/retrospectives. | Current-docs task branch remains unintegrated; historical edition and future design/project gates remain distinct. |
 | P08-A06 | Rolling UAT code/docs changes compose with the plugin system and Duncan dispositions the UAT endpoint. | Reconcile all initial/additional Arc06 slices, independently demonstrate final code/reference/book workflows, disposition feedback and record Duncan's explicit UAT close decision. | serious | Duncan's open-ended UAT arc request, 2026-12-12 | open | [Arc06 ledger](arc06-uat/ledger.md). | Initial batch completion is not automatic arc/project closure; additional concrete slices may be appended. |
+| P08-16 | An agreed retained-core inventory accounts for every command, subcommand and alias, with every remaining command assigned to plugin delivery. | Compare explicit Operator boundary decision, complete actual parser inventory and final ownership map; no unassigned or implicit exceptions. | serious | Duncan's qualified scope expansion,2026-12-14 | open | [Assessment/proposed inventory](artifacts/research/cli-core-and-shipped-plugins.md#recommended-command-boundary--awaiting-duncans-decision) | Proposed check/compile/run plus host facilities; fmt and mechanism require agreement. |
+| P08-17 | One command catalogue supports protected ownership, dispatch and alphabetically ordered core/shipped/project help. | Run real root and nested help/order controls, sentinel no-execution discovery, collisions/duplicates/parser escapes and provider-tail controls. | correctness-grade | Duncan's help review and unified architecture request | open | | Proposed Arc07; retained core names and shipped names remain protected. |
+| P08-18 | All non-core CLI command/subcommand capability actually executes as plugins, preserving public behavior and sensible implementation boundaries. | Demonstrate each agreed non-core root, all six plugin children and supported flags/aliases through the shared host; inspect absence of a parallel built-in dispatcher. | serious | Explicit conversion scope,2026-12-14 | open | | Proposed07–10; native engines can remain Rust; implementation language is not silently changed. |
+| P08-19 | Bootstrap, independent tool preparation and copied-binary installation remain usable with the shipped plugin set. | Actual no-project, malformed plugin metadata, source-provider build, copied binary/assets, independent broken-consumer and applicable platform/package controls. | serious | Source-grounded bootstrap/install dependencies in the assessment | open | | Shipped build/management cannot depend on optional project activation; no implicit new grants or runtime dependency for native-only operations. |
+| P08-20 | Generated explicit setup lets a project expose its own mdify command with correct argv, cwd and scoped file permissions. | Execute setup without nested JSON editing, then both exact requested mdify invocations, output-byte assertions, nested cwd and denial/failure controls. | correctness-grade | Duncan's Chapter36 review | open | | Proposed Arc11; today's installer/launcher reject own-project providers. Exact syntax/build/grant UX await decision. |
+| P08-21 | The rewritten tooling CLI and aligned mdify project material teach the accepted converted system and support renewed UAT. | Execute actual walkthroughs; reconcile command/help inventory, source guide/scaffold/reference, whole-book fences, normal HTML/EPUB and visible navigation; independent composition before UAT resumption. | correctness-grade | Duncan's whole-chapter rewrite and UAT hold | open | | Proposed Arc12; preserve P08-14/15 original acceptance, no Bitwig book examples or inferred REPL. |
+| P08-A07 | The unified catalogue and first shipped plugin form a usable reviewed increment. | Independently compose actual first converted command, protected core, static alphabetic catalogue, external-provider compatibility and relevant gates. | serious | Expanded roadmap07 | open | | Proposed, not assigned. |
+| P08-A08 | Developer workflow commands compose as shipped plugins. | Reconcile test/lint/new delivery, all modes and fresh-project installed-binary runway under the common host. | serious | Expanded roadmap08 | open | | Proposed, not assigned. |
+| P08-A09 | Workspace and dependency commands compose as shipped plugins. | Reconcile build/dist/add/link/unlink/publish and bootstrap/overlay/staging/registry safety with actual consumers and gates. | serious | Expanded roadmap09 | open | | Proposed, not assigned; coordinate maintenance engine owners. |
+| P08-A10 | Plugin management uses the same host and shipped provider lifecycle. | Compose add/create/list/prepare/link/unlink, namespace ownership, generator, locks/cache/overrides and preparation without a shadow dispatcher. | serious | Expanded roadmap10 | open | | Proposed, not assigned. |
+| P08-A11 | Project-owned commands are usable through ordinary generated registration. | Independently run the actual mdify author/setup/invocation/permission workflow and separate/public-provider regression controls. | serious | Expanded roadmap11 | open | | Proposed, not assigned. |
+| P08-A12 | Converted commands and rewritten guidance compose at a current delivered revision before renewed UAT. | Full ownership/behavior row walk, applicable source/platform/package/book checks, independent composition and explicit UAT-resumption decision. | serious | Expanded roadmap12 and UAT hold | open | | Proposed, not assigned; does not close P08-11 or Arc06 automatically. |
 
 ## Version history
+
+- 2026-12-14: explicit qualified conversion scope adds P08-16–21 and A07–12,
+  all OPEN; project8done25open33. Original acceptance retained, UAT held; no
+  implementation or independent acceptance follows from planning.
 
 - **v1.7 — 2026-12-12:** record authorized initial Arc06 implementation and
   first preserved prompt dispatch; no acceptance status or denominator changed.

@@ -1,11 +1,11 @@
 ---
 project: project08-maintenance
 status: active
-version: "1.5"
+version: "1.6"
 planned-release: null
 depends-on: []
 blocks: []
-related: [project01-mvp, project02-language-toolchain-alignment, project03-language-evolution, project07-core-library-research]
+related: [project01-mvp, project02-language-toolchain-alignment, project03-language-evolution, project07-core-library-research, project08-cli-plugins]
 ---
 
 # Lykn maintenance
@@ -49,6 +49,15 @@ Current authority covers these planning changes, a normal push of planning
 the pushed documents are verified. Preserve existing prompts and verdicts.
 
 ## Issue ownership and roadmap
+
+**2026-12-14 CLI review intake:** [Arc03 CLI cleanup](arc03-cli-cleanup/arc-plan.md)
+records the requested `lykn mdify` experience and alphabetical help. Duncan
+expanded the [CLI plugins project](../project08-cli-plugins/project-plan.md)
+to own the conversion and chapter rewrite, allowing a retained compiler-bound
+core. That project owns mechanisms/source/book delivery; this finite maintenance
+batch tracks findings and reconciles actual results, avoiding duplicate edits.
+No implementation or GitHub issue/comment action follows from this new intake.
+Hands-on plugin UAT is held by Duncan until the conversion/guidance are ready.
 
 | Issue | Primary owner / useful result | Inputs and current state |
 | --- | --- | --- |
@@ -127,6 +136,10 @@ no "later" without a trigger. The Operator alone retires this programme after
 every remaining obligation is accepted or transferred to a real committed home.
 
 ## Version history
+
+- 2026-12-14 v1.6: Added finite Arc03 CLI review intake, CLI-01 mdify and CLI-02
+  alphabetical help, cross-linked to the expanded CLI plugins project's actual
+  delivery owners. Programme rows remain open; no implementation assignment.
 
 - 2026-12-13 v1.0: Operator authorized planning/commit/push and nine issue tracking
   notes, confirmed the maintenance name/layout. Accounted for #3-7 and #9-12

@@ -3,6 +3,11 @@
 All rows remain open. Planning coverage is not product acceptance. Read the
 [programme contract](project-plan.md) before advancing any unit.
 
+2026-12-14 intake adds [Arc03 CLI cleanup](arc03-cli-cleanup/arc-plan.md), with
+five OPEN reconciliation rows for mdify/alphabetical help and affected guidance.
+Primary mechanisms and rewrite belong to the expanded CLI plugins project.
+No programme row is closed or new GitHub issue action inferred from this intake.
+
 | ID | Criterion | Verify | Significance | Origin | Status | Evidence | Notes |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | MP-01 | Every live intake issue has one committed primary owner and no lost requirement | Compare GitHub open issues with the issue table, child scope and ledger | correctness-grade | Initial nine-issue intake | open | | Initial population: #3, #4, #5, #6, #7, #9, #10, #11, #12; repeat on intake changes |

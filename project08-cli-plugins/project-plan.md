@@ -1,7 +1,7 @@
 ---
 project: project08-cli-plugins
 status: active
-version: "1.48"
+version: "1.49"
 planned-release: null
 implementation-source: release/0.6.x
 depends-on: []
@@ -10,6 +10,7 @@ related:
   - project02-language-toolchain-alignment
   - project03-language-evolution
   - project07-core-library-research
+  - project08-maintenance
   - bitwig/project01-foundations
   - project02-language-toolchain-alignment/arc16-book-0.6.0-edition
 ---
@@ -21,7 +22,40 @@ entrypoints without modifying Lykn's core command list or conflicting with
 core commands. Bitwig controller tooling is the first motivating consumer;
 the extension contract should serve unrelated domains too.
 
+Expanded 2026-12-14: make the language toolchain itself use shipped command
+plugins, retaining an explicitly agreed compiler-bound core. The book and
+ordinary user-authored commands must teach and exercise that same architecture.
+
 ## Authorization and current status
+
+**Current scope change, 2026-12-14:** Duncan explicitly expanded this project
+from third-party extensions to migration of Lykn's own CLI commands and
+subcommands. His subsequent qualification allows a tightly compiler/binary-bound
+subset to remain core; the exact subset is not yet selected. Alphabetical help
+and `lykn mdify input.md [ -o output.html ]` are concrete usability requirements.
+The whole CLI book section needs rewriting, with related mdify material aligned.
+**Hands-on Arc06 UAT is held until conversion and revised guidance are ready.**
+Previous forty technical criteria and delivered CI remain accepted for their
+original scope, without satisfying the new requirements by inheritance.
+
+The [source-grounded architecture proposal](artifacts/research/cli-core-and-shipped-plugins.md)
+recommends retaining `check`, `compile`, `run` and host help/version/dispatch;
+converting eleven remaining command roots, including `fmt` and the six-child
+`plugin` namespace, through one host; and retaining reusable native engines.
+These boundaries and the native-provider mechanism await Duncan's design
+decision. Arcs07–12 below are a proposed roadmap, not implementation assignments.
+Primary source is refreshed release/0.6.x at1435a8065dedfec3105a372af7f638969e54e775;
+bookmainc76ab7102edd63fbdada648d5b9f1687f030c7dd. No source/book edit, new CC
+assignment or remote mutation is authorized by this planning pass. Existing role
+separation/model choices remain historical until a new execution scope is issued.
+
+[Maintenance CLI cleanup](../project08-maintenance/arc03-cli-cleanup/arc-plan.md)
+records review intake and links its primary delivery owners here, avoiding a
+second refactor. Six new capability rows and six arc rows are OPEN: project
+8 done/25 open/33 total. Arc06 stays7 done/2 open with its original40/40 children.
+P08-11 human acceptance and Arc04 adoption stay open.
+
+### Delivered baseline before the scope expansion
 
 **Current2026-12-14:** [Arc06 exact7d/book2f technical PASS](arc06-uat/artifacts/initial-batch-composition-review.md#final-exact-product-platform-disposition--pass)
 closes S01–03's28 remaining technical rows, retaining accepted S04/S05:
@@ -526,7 +560,7 @@ Arc03 resolves its bundled Lykn generator's bootstrap and template delivery.
 
 ## Requirements and proposed definition of done
 
-The two operator requirements are:
+The original two operator requirements remain:
 
 1. User/developer-provided tools can integrate as arbitrary Lykn CLI commands.
    Adding such a tool must not require a core change for each provider.
@@ -562,6 +596,24 @@ The proposed delivery turns these into a public contract with these outcomes:
    normal installation workflow. Provider defaults and book guidance agree with
    the actual accepted installer. Arc06 carries this follow-on requirement.
 
+The explicit 2026-12-14 expansion adds these outcomes, verified by P08-16–21:
+
+9. Agree a finite retained compiler/language core and account for every command,
+   subcommand and alias; migrate every remaining command through the plugin host.
+10. One catalogue governs core/shipped/project command ownership, dispatch and
+    alphabetically ordered help, preserving static discovery and provider tails.
+11. Shipped plugins retain native engines where appropriate, existing public
+    behavior and useful per-command code boundaries; no parallel shadow dispatcher
+    may make a command a plugin in name alone.
+12. Compiler operations, provider preparation and new-project installation remain
+    usable without a project-plugin bootstrap cycle or missing shipped resources.
+13. A project's own mdify command has generated, explicit setup and scoped
+    permissions, then supports both requested invocations without hand-edited
+    nested host JSON. Preserve independent local and exact-registry providers.
+14. Rewrite the CLI narrative and align the mdify project chapter with actual
+    delivery, then independently verify the converted system before resuming
+    rolling UAT. Historical book acceptance does not close the new rewrite.
+
 JSR is the proposed first registry route; npm plugin-export support remains a
 separate decision. Preserve existing npm behavior. Global installation, ambient
 PATH discovery, build hooks/provider DAGs, native dynamic libraries, an embedded
@@ -572,15 +624,15 @@ re-entry conditions in the contract. No release/publication is authorized.
 
 | Decision | Concrete question | Current state |
 |---|---|---|
-| Discovery and activation | How does a provider opt in? | Explicit consumer `lykn.plugins` v1 registrations; no ambient PATH discovery in first delivery |
-| Provider contract | Which execution and compatibility boundary? | Child processes; Slice01 explicit executable, Slice02 local Lykn-project adapter; v1 context and numeric exits specified in contract |
-| Naming and dispatch | Ownership, duplicates, help and parser escapes | One provider per root command, provider owns tail; disable all duplicate registrations and core conflicts; reserve actual parser names/aliases; static catalogue |
-| Host services | Which build/project services must providers use, and through which stable public interface? | Prefer public CLI orchestration until a concrete API need is established |
-| Project/provider boundaries | Which config/graph owns compilation and execution? | Provider prepares its own code; consumer owns explicit grants/context/tool resolution. Detailed source adapter in Slice02, package transactions in Arc02 |
-| Distribution | Pins/offline behavior, metadata/exports and local overrides | Arc02; JSR-first proposal, npm plugin parity pending; D-2612-TPKG informs bounded staging work |
-| Delivery scope | Source/release home and checks | Implementation source selected: release/0.6.x; release unassigned; six arcs below, with rolling UAT Arc06 planned only |
-| Scaffold and bootstrap | How does create obtain its generator? | Core-owned plugin namespace delegates to bundled Lykn reference; Arc03 specifies version/bundling and normal child consumption |
-| Consumer onboarding | How are dependency, registration and permissions generated? | Arc06 plans explicit local/JSR plugin add from static metadata; ordinary library add never activates commands; exact schema/consent review precedes S03 coding |
+| Discovery and activation | How does a provider opt in? | Delivered explicit consumer registrations; proposed host also registers shipped providers statically. No ambient PATH discovery or implicit activation of library dependencies |
+| Provider contract | Which execution and compatibility boundary? | Delivered external providers use child processes and v1 context/exits; a compiled-in native shipped adapter is proposed and awaits agreement |
+| Naming and dispatch | Ownership, duplicates, help and parser escapes | Retain one owner per command namespace and provider tails; expanded proposal unifies core/shipped/project catalogue and alphabetical help. Exact core boundary and native-provider mechanism await decision |
+| Host services | Which build/project services must providers use, and through which stable public interface? | External tools retain public CLI orchestration; core and proposed native shipped plugins share existing internal engines without a new public compiler SDK |
+| Project/provider boundaries | Which config/graph owns compilation and execution? | Delivered separate-provider graphs and consumer-owned grants remain; proposed own-project commands need an explicit admission/build/cwd decision |
+| Distribution | Pins/offline behavior, metadata/exports and local overrides | Exact JSR route and overrides delivered in Arc02/06; retain locks/integrity. npm plugin parity remains a separate decision |
+| Delivery scope | Source/release home and checks | Implementation source release/0.6.x; release unassigned. Arcs01–03/05 delivered; Arc06 held for proposed07–12 conversion and book work; no new implementation dispatch |
+| Scaffold and bootstrap | How does create obtain its generator? | Delivered bundled Lykn reference remains; proposed shipped management/build providers must work before optional project loading and survive binary copying |
+| Consumer onboarding | How are dependency, registration and permissions generated? | Arc06 delivered local/JSR add from static metadata; proposed Arc11 extends actual setup to project-owned commands with explicit scoped consent |
 
 Use illustrative `lykn bitwig build` / `lykn bitwig deploy` commands and an
 unrelated command to walk through these decisions. The names do not assert
@@ -593,10 +645,16 @@ candidate is specified separately in the contract.
 |---|---|---|---|
 | [Arc01 — local plugins](arc01-local-plugins/arc-plan.md) | Explicit registration, static catalogue, executable and Lykn-project providers, local lifecycle and public guidance | Existing 0.6.x facilities; no consumer build dependency for independent tools | Closed2026-12-09:27/27child and7/7arc done atdacb3a79, fresh review/macOS/PTys/actual Ubuntu48240604239 full gate/final diff |
 | [Arc02 — packaged plugin dependencies](arc02-packaged-plugin-dependencies/arc-plan.md) | Pinned consumer tool dependencies, metadata/exports/assets, graph/lock preparation and reversible local overrides | Accepted Arc01 dacb | Closed27child/7arc at6884, actual JSR/Mac/Ubuntu/fresh assembly; now locally integrated release/0.6.x |
-| [Arc03 — create/reference](arc03-plugin-create-reference/arc-plan.md) | Bundled Lykn scaffolder/reference, ordinary generated plugin and separate consumer, bounded staged-child invocation test | Accepted6884 lineage; source08, validation671 only | Closed18child/7arc, independent Mac/Ubuntu48566784981 and unconditional fresh03; release remains6884 |
+| [Arc03 — create/reference](arc03-plugin-create-reference/arc-plan.md) | Bundled Lykn scaffolder/reference, ordinary generated plugin and separate consumer, bounded staged-child invocation test | Accepted6884 lineage; original source08/validation671 evidence | Closed18child/7arc, independent Mac/Ubuntu48566784981 and fresh03; subsequently integrated into release/0.6.x |
 | `arc04-bitwig-plugin-adoption` | A useful Bitwig tool consumes the public extension contract | Accepted host contract plus an agreed Bitwig operation and available owning-project substrate | Roadmap only; no invented host readiness |
-| [Arc05 — book tooling plugins](arc05-book-tooling-plugins/arc-plan.md) | General tooling chapter teaches the capability through the reference and third-party authoring | Accepted local08 API/reference; coordinate closed Arc16 edition; no specific consumer claims | Closed2026-12-12: eighteen child/eight arc, bookee850e, native988, actual final formats/reader/fresh PASS; current docs do not freeze design |
-| [Arc06 — UAT and follow-on changes](arc06-uat/arc-plan.md) | Rolling code/docs feedback home; initial local/JSR onboarding, provider installation defaults and updated book walkthrough | Existing accepted local08/bookee850e and actual public v1 fixture; no new publication or upstream integration implied | Planned2026-12-12: four detailed slices, 36 child/nine arc rows open; planning only, further concrete slices can be appended |
+| [Arc05 — book tooling plugins](arc05-book-tooling-plugins/arc-plan.md) | General tooling chapter teaches the capability through the reference and third-party authoring | Original accepted08 API/reference; coordinate closed Arc16 edition; no specific consumer claims | Closed2026-12-12: eighteen child/eight arc at bookee850e, native988, formats/reader/fresh PASS; subsequently published, with expanded rewrite now owned by proposed Arc12 |
+| [Arc06 — UAT and follow-on changes](arc06-uat/arc-plan.md) | Rolling code/docs feedback home; local/JSR onboarding, installation defaults and updated book walkthrough | Initial five accepted slices and actual public v1 fixture; source/book delivery evidence retains exact revisions | Initial40child done/arc7done2open; hands-on UAT held2026-12-14 for proposed07–12 conversion/rewrite and Duncan's resumption decision |
+| `arc07-command-catalogue` | One catalogue with alphabetic help and a first actual shipped plugin, proposed `fmt`, while compiler commands remain usable | Agree retained core/native provider contract; preserve current external adapters and protected names | Proposed roadmap; no arc/slice open set or source assignment |
+| `arc08-developer-command-plugins` | `test`, `lint`, `new` are shipped plugins with their existing modes and generated-project runway | Arc07 host, reusable native engines and affected test/docs/compiler consumers | Proposed roadmap; decompose near execution |
+| `arc09-workspace-command-plugins` | `build`, `dist`, `add`, `link`, `unlink`, `publish` use the shared host | Arc07; coordinate maintenance dependency/staging owners, preserve install/preparation and package gates | Proposed roadmap; decompose near execution |
+| `arc10-plugin-management-plugins` | Six `plugin` children use one shipped management provider and the normal host | Arc09 protected build/preparation plus existing installer/package/scaffolder; no shadow dispatcher | Proposed roadmap; decompose near execution |
+| `arc11-project-owned-commands` | A project's own tool becomes `lykn mdify`, with generated setup and explicit scoped access | Arc10; agree own-project admission/build/cwd and permission UX, retaining separate providers | Proposed roadmap; current `plugin add .` is unsupported |
+| `arc12-plugin-cli-book-and-composition` | Rewritten CLI/book examples and complete converted-command composition make renewed UAT useful | Accepted07–11, actual mdify workflow, book-edition owner, current platform/package proof | Proposed roadmap; Arc06 resumption remains Duncan's decision |
 
 Only near implementation slices are planned deeply. Each implementation
 increment includes relevant tests and user/developer guidance; Arc05 is the
@@ -610,7 +668,25 @@ accepted predecessor inputs. Arc06 stays open for concrete further feedback;
 finishing its initial batch does not automatically close UAT, start Arc04 or
 fulfil final human project acceptance.
 
+**2026-12-14 ordering amendment:** Arc06's initial batch has since been accepted
+40/40 and delivered. Duncan now holds hands-on UAT for the conversion above.
+Proposed delivery order is07 →08/09 →10 →11 →12 → renewed06; Arc04 remains a
+separately selected adoption arc. Arcs08 and09 need the accepted host, not each
+other's entire scope; only run parallel mutations with separately owned stable
+worktrees. Plan late/deep after the design choices are agreed. Do not materialize
+six speculative implementation packets or infer execution from roadmap entries.
+
 ## Book arc requirements
+
+**Current expansion:** the closed Arc05 below remains historical delivery.
+Proposed Arc12 owns the complete CLI-section rewrite plus Chapter36 mdify
+setup/entrypoint/workflow, relevant Chapter31 deployment wording and tooling
+cross-references. Teach the selected core/plugin split, alphabetical catalogue,
+shipped and user-authored providers, actual generated setup and permissions.
+Use `lykn mdify` as a working example rather than replacing only two shell lines.
+Keep the book general, credit relevant inspirations and avoid implying a current
+REPL or a dependency-free compiler/runtime. Existing Rust/Make book validation,
+whole-book fence checks, HTML/EPUB and visible navigation checks remain required.
 
 Arc05 adds sections to the existing tooling chapter, principally
 `src/part6/chapter30/4-lykn-cli.md`, with chapter introduction/navigation updates
@@ -662,6 +738,14 @@ initial planning step itself made no book-source/tooling change.
 
 ## Workflow, evidence and next action
 
+**Current next action:** review the architecture proposal and settle the exact
+retained-core inventory, native provider versus compulsory process boundary,
+and project-owned command setup/build/cwd/grant UX with Duncan. Then prepare
+Arc07 and its first useful slice from refreshed source. This assessment/planning
+turn does not issue an implementation prompt, convert source, rewrite book prose,
+restart UAT or authorize a new remote operation. Older issued prompts and
+acceptance evidence below retain their original assignments and limits.
+
 The following planning-phase narrative is historical and superseded for Arc01/02
 by the current authority/preflight above. It does not revoke the subsequent
 implementation authorization.
@@ -702,6 +786,12 @@ implementer has been dispatched and no source files changed. Implementation,
 independent review, composition and human acceptance remain future work.
 
 ## Version history
+
+- v1.49 — 2026-12-14: Duncan's explicit conversion scope, qualified by a retained
+  compiler-bound subset, adds six capability/six arc rows (33 total,8 done25open).
+  Recorded source-grounded core/shipped-provider proposal and07–12 roadmap,
+  alphabetical help/mdify requirements, maintenance intake and UAT hold. Prior
+  forty-row acceptance retained; new design/execution and human gates stay open.
 
 - v1.48 — 2026-12-14: fixture-onlyfc7 preserves all15 assertions; forced-
   colour15+sole2, normal source FF/push0 and replacement49337164376 SUCCESS6/6

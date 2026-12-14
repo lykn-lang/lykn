@@ -1,5 +1,13 @@
 # Arc06 ledger
 
+**Current2026-12-14 Operator hold:** hands-on UAT waits for the expanded
+core/shipped-plugin conversion and chapter rewrite in the
+[parent roadmap](../project-plan.md#arc-roadmap). Existing40 children remain
+done for the original scope; arc7done2open is unchanged. A06-08/09 and P08-11
+stay OPEN. Renewed UAT requires applicable converted-system composition and
+Duncan's resumption decision; no new implementation acceptance is asserted.
+Following delivery checkpoints retain their historical input/count attribution.
+
 **Current2026-12-14: technical children40 done/0 open.** S01 closes10,
 S02 closes9 and S03 closes9 through their final CDC verification/ledger/close/
 retrospective supplements, retaining separately accepted S04's9 and S05's3.
