@@ -693,7 +693,7 @@ fn resolve_pattern(pattern: &SExpr, occurrences: &[BindingOccurrence<'_>]) -> SE
     }
 }
 
-fn grouped_bind_slots(values: &[SExpr]) -> Option<Vec<BindGroupSlot>> {
+pub(crate) fn grouped_bind_slots(values: &[SExpr]) -> Option<Vec<BindGroupSlot>> {
     if values.first().and_then(|e| e.as_atom()) != Some("bind") || values.len() < 5 {
         return None;
     }
