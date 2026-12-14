@@ -205,3 +205,51 @@ fn authored_javascript_replaces_a_newer_cached_lykn_output() {
     assert_eq!(fs::read_to_string(staged).unwrap(), expected);
     assert!(fixture.staged_consumer().contains("authored now"));
 }
+
+#[test]
+fn byte_identical_newer_authored_source_refreshes_cached_output() {
+    let fixture = Fixture::new();
+    fixture.package_config(r#"{"name":"@fixture/demo","version":"0.0.0","exports":"./main.js"}"#);
+    let expected = "export const value = \"authored\";\n";
+    fixture.write("packages/demo/main.js", expected);
+    assert_success(fixture.cli(&["build"]), "initial authored JS build");
+
+    let authored_source = fixture.root.join("packages/demo/main.js");
+    let build_output = fixture.root.join("target/lykn/build/demo/main.js");
+    assert_eq!(
+        fs::read(&authored_source).unwrap(),
+        fs::read(&build_output).unwrap()
+    );
+
+    let old_time = UNIX_EPOCH + Duration::from_secs(946_684_800);
+    let newer_time = UNIX_EPOCH + Duration::from_secs(946_684_802);
+    fs::File::open(&build_output)
+        .expect("open cached build output")
+        .set_times(fs::FileTimes::new().set_modified(old_time))
+        .expect("set old cached-output mtime");
+    fs::File::open(&authored_source)
+        .expect("open authored JS source")
+        .set_times(fs::FileTimes::new().set_modified(newer_time))
+        .expect("set newer authored-source mtime");
+
+    let source_modified = fs::metadata(&authored_source).unwrap().modified().unwrap();
+    let output_modified = fs::metadata(&build_output).unwrap().modified().unwrap();
+    assert!(output_modified < source_modified);
+    assert_eq!(
+        fs::read(&authored_source).unwrap(),
+        fs::read(&build_output).unwrap()
+    );
+
+    assert_success(
+        fixture.cli(&["build"]),
+        "refresh byte-identical authored JS",
+    );
+    assert_eq!(
+        fs::read(&authored_source).unwrap(),
+        fs::read(&build_output).unwrap()
+    );
+    assert!(
+        fs::metadata(&build_output).unwrap().modified().unwrap() >= source_modified,
+        "byte-identical output should be refreshed when authored source is newer"
+    );
+}
