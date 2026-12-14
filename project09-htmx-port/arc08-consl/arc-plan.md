@@ -2,7 +2,7 @@
 project: project09-htmx-port
 arc: arc08-consl
 status: active
-version: "1.8"
+version: "1.9"
 planned-release: null
 depends-on: [arc01-compatibility-baseline]
 related: [project07-core-library-research, project03-language-evolution]
@@ -24,6 +24,20 @@ release and publication are future decisions. Slices01–03 are closed and the
 [acceptance ledger](ledger.md) is open.
 
 ## Active execution authority
+
+**Source promotion update (2026-12-14):** Duncan separately authorized ROOT,
+after successful independent acceptance and validation, to integrate accepted
+LANGUAGE consl package/docs/examples work into release/0.6.x with linear history
+and push it to GitHub. Root owns isolated composition, upstream drift/authority
+reconciliation, exact final make check/runtime replay, workflow-effect review
+and push. This CDC and all source/Book contributors remain prohibited from
+mutating release/origin/remotes; task branches stay stable. Root observed
+904b13a5 locally versus GHfc7b5277 at commonfede5999 (14 local-only/15 GH-only,
+no equivalent patches) and is separately resolving the broader operation's
+authority. Exact Slice05 task verification is not replaced by that integration
+work. Book remains a separate local candidate: no Book main/push approval.
+No package publication or other-arc dispatch is authorized. Actual promotion
+must be recorded from root's final receipt, never inferred from this permission.
 
 **Current remaining-slice authority (2026-12-14):** Duncan authorized remaining
 Arc08 work and formal arc close with the same Sol6.1/high CDC and distinct
@@ -287,6 +301,11 @@ Pin each slice and issue its assignment when execution is authorized.
 
 ## Version history
 
+- 2026-12-14 v1.9. Record the new root-only post-acceptance LANGUAGE linear
+  integration/push authority separately from the still unpromoted Book and
+  pending broader upstream-drift composition. Slice05 uses unchanged selected
+  models with disjoint same-Luna Book batches and retained independent review;
+  missing actual Slice04 caller/formal arc gates remain open.
 - 2026-12-14 v1.8. Activate authorized remaining Arc08 work and independent
   Slice05 rollout on explicit source/Book pins. Slice04 preflight finds no
   accepted real logging caller at Arc03 1539449b; preserve Slice09 prerequisite,
