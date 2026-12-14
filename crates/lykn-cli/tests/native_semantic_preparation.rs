@@ -230,6 +230,44 @@ fn inline_exported_type_is_registered_for_matching_emission_and_dts() {
 }
 
 #[test]
+fn repeated_owner_key_is_rejected_at_later_declaration_before_emission() {
+    let temp = TempDir::new().expect("create repeated owner fixture");
+    let source = write_source(
+        &temp,
+        "duplicate-owner.lykn",
+        "(type Packet First)\n(type Packet Second)\n",
+    );
+
+    for command_name in ["check", "compile"] {
+        let output = execute(
+            cli()
+                .current_dir(temp.path())
+                .arg(command_name)
+                .arg(&source),
+        );
+        let stderr = String::from_utf8_lossy(&output.stderr);
+        assert!(
+            !output.status.success(),
+            "{command_name} accepted duplicate owner"
+        );
+        assert!(output.stdout.is_empty(), "{command_name} emitted output");
+        assert!(
+            stderr.contains("duplicate normalized type owner key"),
+            "{stderr}"
+        );
+        assert!(
+            stderr.contains("2:7: error:"),
+            "later name span missing: {stderr}"
+        );
+        assert!(
+            stderr.contains("rename `Packet`"),
+            "rename suggestion missing: {stderr}"
+        );
+    }
+    assert!(!temp.path().join("duplicate-owner.js").exists());
+}
+
+#[test]
 fn raw_kernel_and_macro_produced_export_controls_stay_on_the_same_path() {
     let temp = TempDir::new().expect("create source mode fixture");
     let raw = write_source(&temp, "raw.lyk", "(const rawValue 41)\n");

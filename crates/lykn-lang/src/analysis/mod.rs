@@ -1,4 +1,5 @@
 pub mod func_check;
+mod local_types;
 pub mod maranget;
 pub mod match_check;
 pub mod pattern;
@@ -11,6 +12,7 @@ use crate::ast::surface::{ClassMemberForm, Pattern, SurfaceForm, ThreadingStep, 
 use crate::binding::{BindingKind, binding_names_in_pattern};
 use crate::diagnostics::{Diagnostic, Severity};
 use crate::reader::source_loc::Span;
+use local_types::LocalTypes;
 use scope::ScopeTracker;
 use std::fmt;
 use type_registry::TypeRegistry;
@@ -38,18 +40,16 @@ use type_registry::TypeRegistry;
 /// This example supplies valid values for every field, so privacy is the only
 /// reason the construction is rejected.
 ///
-/// ```compile_fail
-/// use lykn_lang::analysis::{type_registry::TypeRegistry, AnalyzedUnit};
-/// let _forged = AnalyzedUnit {
-///     forms: Vec::new(),
-///     type_registry: TypeRegistry::default(),
-///     diagnostics: Vec::new(),
-/// };
+/// ```compile_fail,E0451
+/// use lykn_lang::{analysis::{analyze, AnalyzedUnit}, ast::surface::SurfaceForm};
+/// let original: AnalyzedUnit = analyze(Vec::<SurfaceForm>::new()).unwrap();
+/// let _forged = AnalyzedUnit { forms: Vec::<SurfaceForm>::new(), ..original };
 /// ```
 #[derive(Debug)]
 pub struct AnalyzedUnit {
     forms: Vec<SurfaceForm>,
     type_registry: TypeRegistry,
+    local_types: LocalTypes,
     diagnostics: Vec<Diagnostic>,
 }
 
@@ -66,6 +66,14 @@ impl AnalyzedUnit {
 
     pub(crate) fn type_registry(&self) -> &TypeRegistry {
         &self.type_registry
+    }
+
+    pub(crate) fn declared_type_at(
+        &self,
+        source_ordinal: usize,
+    ) -> Option<local_types::TypeDeclaration<'_>> {
+        self.local_types
+            .declaration_at_forms(&self.forms, source_ordinal)
     }
 }
 
@@ -126,11 +134,30 @@ pub fn analyze(forms: Vec<SurfaceForm>) -> Result<AnalyzedUnit, AnalysisFailure>
     let mut registry = TypeRegistry::default();
     let mut scope = ScopeTracker::new();
     let mut diagnostics = Vec::new();
+    let mut local_types = LocalTypes::default();
 
     // Phase 1: Collection
     prelude::register_prelude_types(&mut registry);
-    for form in &forms {
-        diagnostics.extend(form.collect(&mut registry, &mut scope));
+    for (source_ordinal, form) in forms.iter().enumerate() {
+        if let Some(declaration) = local_types::direct_type(form) {
+            match local_types.register(declaration, source_ordinal) {
+                Ok(()) => {
+                    let type_def = local_types
+                        .type_def_at(&forms, source_ordinal)
+                        .expect("a just-registered type resolves in its owning forms");
+                    if let Err(diagnostic) = registry.register_type(type_def) {
+                        diagnostics.push(diagnostic);
+                    }
+                }
+                Err(mut type_diagnostics) => diagnostics.append(&mut type_diagnostics),
+            }
+            for constructor in declaration.constructors {
+                scope.introduce(&constructor.name, constructor.name_span, false, true);
+            }
+            if !declaration.inline_export {
+                scope.introduce(declaration.name, declaration.name_span, false, false);
+            }
+        }
     }
 
     // Phase 2: Checks + scope tracking
@@ -152,6 +179,7 @@ pub fn analyze(forms: Vec<SurfaceForm>) -> Result<AnalyzedUnit, AnalysisFailure>
     Ok(AnalyzedUnit {
         forms,
         type_registry: registry,
+        local_types,
         diagnostics,
     })
 }
@@ -166,12 +194,6 @@ pub fn analyze(forms: Vec<SurfaceForm>) -> Result<AnalyzedUnit, AnalysisFailure>
 /// implementation. Forms that participate in a phase override the
 /// relevant method.
 trait Analyze {
-    /// Phase 1: Register types and constructors into the type registry
-    /// and scope. Called once per form before any checks run.
-    fn collect(&self, _registry: &mut TypeRegistry, _scope: &mut ScopeTracker) -> Vec<Diagnostic> {
-        vec![]
-    }
-
     /// Phase 2: Run semantic checks (exhaustiveness, overlap, etc.).
     fn check(&self, _registry: &TypeRegistry) -> Vec<Diagnostic> {
         vec![]
@@ -182,63 +204,6 @@ trait Analyze {
 }
 
 impl Analyze for SurfaceForm {
-    fn collect(&self, registry: &mut TypeRegistry, scope: &mut ScopeTracker) -> Vec<Diagnostic> {
-        let mut diagnostics = Vec::new();
-        let (declaration, inline_export) = match self {
-            SurfaceForm::Type { .. } => (self, false),
-            SurfaceForm::Export { inner, .. } => (inner.as_ref(), true),
-            _ => return diagnostics,
-        };
-        let SurfaceForm::Type {
-            name,
-            name_span,
-            constructors,
-            span,
-        } = declaration
-        else {
-            return diagnostics;
-        };
-
-        let ctor_defs: Vec<type_registry::ConstructorDef> = constructors
-            .iter()
-            .map(|c| type_registry::ConstructorDef {
-                name: c.name.clone(),
-                fields: c
-                    .fields
-                    .iter()
-                    .map(|f| type_registry::FieldDef {
-                        name: f.name.clone(),
-                        type_keyword: f.type_ann.name.clone(),
-                    })
-                    .collect(),
-                owning_type: name.clone(),
-                span: c.span,
-            })
-            .collect();
-
-        let typedef = type_registry::TypeDef {
-            name: name.clone(),
-            module_path: None,
-            constructors: ctor_defs,
-            is_blessed: false,
-            span: *span,
-        };
-
-        if let Err(diag) = registry.register_type(typedef) {
-            diagnostics.push(diag);
-        }
-
-        for c in constructors {
-            scope.introduce(&c.name, c.name_span, false, true);
-        }
-        // An inline exported type exposes its constructors through the
-        // export wrapper. Its namespace name is not a runtime binding.
-        if !inline_export {
-            scope.introduce(name, *name_span, false, false);
-        }
-        diagnostics
-    }
-
     fn check(&self, registry: &TypeRegistry) -> Vec<Diagnostic> {
         match self {
             SurfaceForm::Match { .. } => match_check::check_match(self, registry),

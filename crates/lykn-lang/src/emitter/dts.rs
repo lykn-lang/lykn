@@ -274,7 +274,26 @@ pub fn emit_dts_module(unit: &AnalyzedUnit, file_path: &str) -> (String, Vec<Dia
     let mut warnings = Vec::new();
     let named_exports = named_export_set(forms);
 
-    for form in forms {
+    for (source_ordinal, form) in forms.iter().enumerate() {
+        if let Some(declaration) = unit.declared_type_at(source_ordinal) {
+            out.push_str(&emit_type_dts(
+                declaration.name,
+                declaration.constructors,
+                declaration.inline_export,
+                registry,
+            ));
+            for constructor in declaration.constructors {
+                if declaration.inline_export || named_exports.contains(&constructor.name) {
+                    out.push_str(&emit_constructor_fn_dts(
+                        declaration.name,
+                        constructor,
+                        true,
+                        registry,
+                    ));
+                }
+            }
+            continue;
+        }
         match form {
             SurfaceForm::Exports { .. } => {}
             SurfaceForm::Export { inner, .. } => match inner.as_ref() {
@@ -315,14 +334,6 @@ pub fn emit_dts_module(unit: &AnalyzedUnit, file_path: &str) -> (String, Vec<Dia
                         ));
                     }
                 }
-                SurfaceForm::Type {
-                    name, constructors, ..
-                } => {
-                    out.push_str(&emit_type_dts(name, constructors, true, registry));
-                    for c in constructors {
-                        out.push_str(&emit_constructor_fn_dts(name, c, true, registry));
-                    }
-                }
                 _ => {}
             },
             SurfaceForm::Func { name, clauses, .. } if named_exports.contains(name) => {
@@ -360,16 +371,6 @@ pub fn emit_dts_module(unit: &AnalyzedUnit, file_path: &str) -> (String, Vec<Dia
                         Some(&named_exports),
                         registry,
                     ));
-                }
-            }
-            SurfaceForm::Type {
-                name, constructors, ..
-            } => {
-                out.push_str(&emit_type_dts(name, constructors, false, registry));
-                for c in constructors {
-                    if named_exports.contains(&c.name) {
-                        out.push_str(&emit_constructor_fn_dts(name, c, true, registry));
-                    }
                 }
             }
             _ => {}
