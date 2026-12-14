@@ -1,7 +1,7 @@
 ---
 project: project11-adt-research
 status: active
-version: "1.4"
+version: "1.5"
 planned-release: null
 related: [project03-language-evolution, project07-core-library-research, project08-maintenance, project09-htmx-port]
 ---
@@ -37,6 +37,47 @@ issue #9 regression. Project09 owns htmx's application and delivery checks.
 | --- | --- | --- | --- |
 | [01 ADT capability audit](arc01-adt-capability-audit/arc-plan.md) | A release-pinned guide/Book/support matrix, deferral inventory, comparison and concrete reproducers | This arc's evidence, beginning with current 0.6.x and the Book's main branch. Prior Project03, 07, 08 and 09 reports provide their stated scope. | Focused Slice02 exhaustiveness audit independently reproduced and locally closed; Operator review, broader census and synthesis remain open. |
 | 02 Contract and library decisions | Establish subject evidence and uniform coverage, then decide the minimum optional Option/Result surface | [Exhaustiveness contract](artifacts/exhaustiveness-contract.md) and [Option/Result design proposal](artifacts/option-result-api-proposal.md). Library work needs accepted consumer evidence. | Exhaustiveness decision recorded. Draft library API awaits review. |
+
+## Lykn Book delivery
+
+Every future implementation plan arising from Project11 includes a Lykn Book
+deliverable in the owning slice. Before the slice opens, name the Book files,
+the lesson each change affects, the author and reviewer, and the language and
+Book revisions the examples will target. Where another project owns
+implementation, carry that deliverable into its plan and retain a link here.
+Book content lives in the separate Lykn Book repository. Its
+[edition plan](../project02-language-toolchain-alignment/arc16-book-0.6.0-edition/arc-plan.md)
+retains edition-wide acceptance.
+
+- **Teach from a concrete example.** Show what the reader is trying to express,
+  walk through a small complete program, then explain the guarantee, its
+  consequences and how to diagnose or migrate a failing case. Keep internals
+  in the compiler chapters and link to them when they help the reader.
+  Preserve the Book's voice and chapter flow.
+- **Pair the Book with the change.** Cover the contract introduced or corrected
+  in the same delivery slice. Include success, expected rejection or fallback,
+  and migration examples where they illuminate different decisions. Keep
+  proposed features out of examples that teach a released version.
+- **Verify both behavior and readability.** Run changed executable fences
+  through the Book's release-appropriate `lykn test --docs` route. Check
+  negative diagnostics and significant output against the pinned compiler
+  routes and package bytes used in the examples. Record the language and
+  Book revisions, outputs, and skipped fences. Read the rendered passages in
+  context and check navigation links, pacing and whether the examples explain
+  the trade-offs a reader will encounter.
+- **Track paired acceptance.** Record the Book revision and review evidence
+  beside the source acceptance. If source and Book land at different times,
+  keep the Book criterion visibly open until the paired revision is reviewed.
+
+Starting points in Book main at `c76ab710` are Chapter 10 §§2–7 and
+Chapter 33 §§4–6 for ADT semantics and compiler diagnostics, Chapter 10 §8
+and Chapter 13 §§4–6 for Option/Result and composition, and Chapter 14 for
+JavaScript boundaries. Chapter 16 is the starting point for module
+imports and consumption. Recheck these locations when planning each slice.
+For Option/Result, use a worked input or decoder example that shows missing
+data, explicit null and an expected failure. Show explicit imports when the
+real package is available. For exhaustiveness, pair a closed ADT example
+with an open object example so readers can see when they own the fallback.
 
 ## Execution and authority
 
@@ -87,3 +128,5 @@ is preserved in the audit. Implementation remains on hold.
   closed subjects and future acceptance cases. Keep implementation on hold.
 - 2026-12-14 v1.4 — Link the design-only Option/Result proposal and its
   qualified ADT, module-interface and generic-signature dependencies.
+- 2026-12-14 v1.5 — Require a readable, verified Lykn Book update in each
+  future implementation plan and pair its acceptance with the source.

@@ -77,6 +77,11 @@ entrypoints have their own contract.
 
 ## Acceptance before a delivery decision
 
+The owning implementation plan includes the
+[Lykn Book delivery requirement](../project-plan.md#lykn-book-delivery). Teach
+the closed and open cases together and reconcile the compiler chapters with
+the delivered route coverage.
+
 A future delivery plan must cover these cases on the real applicable routes:
 
 | Witness | Required behavior |
