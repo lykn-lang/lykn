@@ -1,7 +1,7 @@
 ---
 project: project09-htmx-port
 status: active
-version: "1.3"
+version: "1.4"
 planned-release: null
 depends-on: []
 blocks: []
@@ -99,7 +99,7 @@ Their actual source pins and overlap are checked at dispatch.
 | GitHub issue | Project 09 impact and trigger | Parallel work and coordination |
 | --- | --- | --- |
 | [#11](https://github.com/lykn-lang/lykn/issues/11) — source-module imports | Conditional blocker at Arc01 exit and Arc02 entry. The reported `.lykn` suffix fails in staged JS, while the `.js` sibling spelling passed the issue repro. Project 09 tests that spelling in real `lib/htmx/` before deciding whether it needs the fix. | Module routing and staging lane. Independent of #9 and formatter core in #10. Coordinate later lock integration with #7 and package source maps with #4. [Handoff](../project08-maintenance/slice04-source-module-imports/slice-plan.md#parallel-handoff-for-project-09) |
-| [#9](https://github.com/lykn-lang/lykn/issues/9) — exported ADT pattern binding | Conditional requirement in Arcs02–04 if a module exports a type and also matches on its fields. Imported ADT ABI has a separate owner. | Local ADT metadata and pattern compilation lane. Independent of #11 and #10. Coordinate overlapping compiler changes with Project 03 and with #4 if source maps touch the same emitters. [Handoff](../project08-maintenance/slice03-exported-adt-pattern-bindings/slice-plan.md#parallel-handoff-for-project-09) |
+| [#9](https://github.com/lykn-lang/lykn/issues/9) — exported ADT pattern binding | Same-module matching on an inline exported type passed at release `9e67f980`. [Arc07](arc07-exported-adt-compatibility/arc-plan.md) checks the selected compiler and the actual htmx package before the first port path that depends on it. | [Project08 verified the local regression](../project08-maintenance/slice03-exported-adt-pattern-bindings/closing-report.md). [Project03 Arc06](../project03-language-evolution/arc06-adt-modules-and-library-integration/arc-plan.md) owns typed matching across module boundaries. |
 | [#10](https://github.com/lykn-lang/lykn/issues/10) — formatter layout | Nice-to-have throughout translation and review. Layout and width policy need a decision before implementation. | Formatter and golden cases lane. Separate from routing and ADTs. Coordinate any CLI/config wiring with #11 and keep formatting churn scoped. [Handoff](../project08-maintenance/slice05-formatter-layout/slice-plan.md#parallel-handoff-for-project-09) |
 | [#7](https://github.com/lykn-lang/lykn/issues/7) — project locks | Implicit Arc05 requirement for reproducible inputs. A verified frozen dependency set can satisfy Project 09 independently of the general lock feature. | Design can run alongside all three lanes. Coordinate add, workspace config, build and lock-aware cache work with #5, #11 and #6. [Owner](../project08-maintenance/arc01-dependency-lifecycle/arc-plan.md) |
 | [#4](https://github.com/lykn-lang/lykn/issues/4) — source maps | Nice-to-have with high debugging value in Arcs02–06. | Design and single-file fixtures can proceed in parallel. Coordinate emitter edits with #9 and multi-file delivery with #11. [Owner](../project08-maintenance/arc02-source-map-debugging/arc-plan.md) |
@@ -123,6 +123,7 @@ does not discharge it.
 | 04 SSE extension | Full SSE 2.2.4 lifecycle, swapping, event triggers and close/reconnect behavior. Show core alone has no SSE graph and official extension consumers can use the port | Core extension and swap interfaces from Arc03 | Planned |
 | 05 Package and verify | Complete parity reconciliation, stdlib package and browser distributions, declaration/consumer checks, documentation and reproducible builds | Arc03 and Arc04 plus the Arc01 package gate | Planned |
 | 06 Real Canopy acceptance | Compare Canopy with its own vendored pair, the pinned upstream target and the port. Demonstrate an asset-only swap and rollback in local Canopy | Arc05 candidate and permission to exercise a separate Canopy checkout | Planned |
+| [07 Exported ADT compatibility](arc07-exported-adt-compatibility/arc-plan.md) | Verify #9 on the port's chosen compiler and staged package. Validate one ADT-bearing htmx path or record the product no-op. | Arc01 package gate. Product application follows the relevant Arc02 path and gates only port work that uses the ADT boundary. | Planned |
 
 ## Definition of done
 
@@ -158,3 +159,6 @@ requires separate authority.
   root-only. Arc05 owns final release-form and browser support verification.
   Package support for `.js` sibling specifiers removes the conditional Arc02
   dependency on #11. [Arc close](arc01-compatibility-baseline/closing-report.md)
+- 2026-12-13 v1.4 — Add Arc07 for htmx's use of exported ADTs. Record the
+  verified #9 compiler baseline, package acceptance, and the conditional
+  handoff to Project03 for typed matching across module boundaries.
