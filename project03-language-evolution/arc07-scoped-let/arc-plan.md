@@ -2,7 +2,7 @@
 project: project03-language-evolution
 arc: arc07-scoped-let
 status: active
-version: "0.4"
+version: "0.5"
 planned-release: unassigned
 depends-on: []
 related: [arc05-binding-semantics-and-hygienic-emission, project02-language-toolchain-alignment, project10-surface-examples]
@@ -59,3 +59,12 @@ remains unassigned.
   accepted at `28e5a22b`, including the kernel, empty-scope and macro
   compatibility controls. The slice records open Git metadata cleanup.
   Source-wide teaching audit and book narrative remain pending.
+
+- 2026-12-14 v0.5. Closed Slice 01 at the byte-identical reworded
+  compiler pin. The Operator authorized the rest of the arc in the same
+  Autonomous Mode and asked that the latest examples be included.
+  Slice 02 composes the accepted change with a pinned release baseline
+  containing all 17 Project 10 examples and audits those live sources.
+  Slice 03 delivers and validates the revised book. Both use Sol 6.1/high
+  coordination and distinct Luna 6/high implementation and review.
+  The endpoint is Arc 07 close.

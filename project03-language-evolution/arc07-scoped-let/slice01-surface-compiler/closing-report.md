@@ -27,3 +27,11 @@ mirror edits, the focused code tests, and the immediate docs and
 skill changes. The implementation produced no additional durable
 slice artifacts. The [CDC retrospective](cdc-retrospective.md)
 complements the initial and final checked evidence.
+
+## Closure
+
+SC-05 passed after the Operator-approved local trailer repair.
+[All five tree IDs matched](cdc-verification.md#local-trailer-repair-and-close)
+and Git parsed both trailers in each message. The slice is closed
+at `b04652364e570cc1ca846c5f52fccae36e24caf6`. Slice 02 builds on
+that evidence and the release revision that now contains Project 10.

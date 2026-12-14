@@ -121,3 +121,20 @@ task base and exact candidate. Integration needs its own exact
 revision and checks. The nested `lykn check` distinction noted
 above remains visible. Source-wide examples and book changes remain
 with the next increments.
+
+## Local trailer repair and close
+
+On 2026-12-14 the Operator approved rewording the first three local
+commits. Git now parses both contiguous co-author trailers in all
+
+| Original | Reworded descendant | Identical tree |
+| --- | --- | --- |
+| `15196ca115aa1700f9b4ddc9e3490f83b8322d81` | `5fc7f755fa59a5037872be3843fa5a7f4181637d` | `859ac5c13be56f670c6136e19dfb4b8c16edfc0b` |
+| `0065d26f5e359cbb401d917534eb134896ff5b20` | `c726a8a6d74442d6b314b1f57041f77923e58fe5` | `c3a29065dbc332f4f00ce24ed48f981056dcc714` |
+| `634e41263056528994c99130ba1a1ef94c162acf` | `17642c92b293cc7b2a2d15a1fed62a16da1318a1` | `f152d1dc677f9e59d662293f211ec5c7cde0c718` |
+| `3cc670e35edf0d1c42ddb93477f0af65d1ccd22c` | `bedb40d7b767bf558df76db544f973634a103b61` | `d68b63033abed3fa5270aaab23c95b45080ee8be` |
+| `28e5a22b0a91a69957d54d9fbbb1b209af76f8bf` | `b04652364e570cc1ca846c5f52fccae36e24caf6` | `310866bf0598cb166d6ac20d31b006d1768dd2fc` |
+
+The recoverable old tip is `backup/scoped-let-pre-trailer-reword-28e5a22b`.
+The closed Slice 01 pin is `b04652364e570cc1ca846c5f52fccae36e24caf6`
+on `codex/scoped-let`.

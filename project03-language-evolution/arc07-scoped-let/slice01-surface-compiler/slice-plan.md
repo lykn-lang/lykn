@@ -2,7 +2,7 @@
 project: project03-language-evolution
 arc: arc07-scoped-let
 slice: slice01-surface-compiler
-status: active
+status: closed
 planned-release: unassigned
 depends-on: []
 ---
@@ -120,3 +120,13 @@ records process observations. SC-01–04 pass. SC-05 retains an open
 earlier source-commit trailer issue under the repository's Git
 requirements. The source and verification pin remain the dedicated
 task branch. No later increment has opened.
+
+## Closed compiler increment
+
+The Operator approved the local trailer repair and the remainder of
+the arc on 2026-12-14 in the same Autonomous Mode. SC-01–05 are
+complete. The accepted compiler tree is identical at the reworded
+pin `b04652364e570cc1ca846c5f52fccae36e24caf6`.
+[Commit and tree verification](cdc-verification.md#local-trailer-repair-and-close)
+records the exact comparison. The release composition and source audit
+continue in [Slice 02](../slice02-source-guidance/slice-plan.md).

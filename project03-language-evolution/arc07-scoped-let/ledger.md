@@ -13,3 +13,10 @@ review. [Final runtime evidence](slice01-surface-compiler/cdc-verification.md#fi
 records the acceptance, known diagnostic boundary, and remaining
 slice Git metadata issue. SL-04 and SL-05 retain the wider source
 and book obligations.
+
+The compiler slice closed after the
+[trailer repair](slice01-surface-compiler/cdc-verification.md#local-trailer-repair-and-close).
+Slice 02 updates the audit to include the 17 surface lessons now
+in the release branch. The historical #10 golden snapshots stay
+pinned. Any adoption of revised examples as formatter expectations
+has its own owner and acceptance.

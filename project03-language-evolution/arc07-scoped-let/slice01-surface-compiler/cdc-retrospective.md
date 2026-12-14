@@ -47,3 +47,8 @@ anchors. Continue to verify the actual CLI target, declared commit
 object, and parsed trailer paragraph during handoff. Those actions
 were checked for the last two source commits and the final gates.
 No additional slice was opened.
+
+The repair made the trailer check executable and compared every commit's
+tree and author metadata. Reuse the parser check on both implementer
+and coordinator commits. The unchanged trees let the accepted runtime
+evidence carry forward without doing a compiler build for message text.
