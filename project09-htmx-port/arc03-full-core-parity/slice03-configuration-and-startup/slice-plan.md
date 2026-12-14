@@ -1,6 +1,6 @@
 ---
 status: active
-version: "1.4"
+version: "1.5"
 ---
 
 # Configuration and startup
@@ -118,9 +118,10 @@ and CDC reconciliation at exact388. CC first completes its canonical S02 report
 placement while loading this packet, then implements under the new allowlist.
 Prompt reading item3 uses guides/... as shorthand for actual source docs/guides/...
 (clarified before dependent edits); all named sections and obligations remain.
-No Operator pause. Current assignment is cc-prompt-iteration02.md, which
-repairs the actual74ab observer guard-completion failure; iteration01's
-metadata-return defect is fixed and natively witnessed, with its history kept.
+No Operator pause. Current assignment is cc-prompt-iteration03.md, which records
+root's b2e duplicate-driver-binding correction and requires actual emitted-module
+syntax validation. Iteration02's guard-completion repair passes at8fbb, while
+iteration01's metadata defect is fixed and natively witnessed. History remains.
 
 Version1.1 records dispatch, the resolved guide path and unchanged entry pin.
 
@@ -147,3 +148,10 @@ their case arms extra discarded if operands. Root released the fixture; fresh
 generated-output inspection and complete native guard sequences are required.
 Assignment cc-prompt-iteration02.md succeeds iteration01 and is active; no
 product defect or compiler-fix authority is inferred from this fixture failure.
+
+Version1.5 preserves the third correction: added first-handler projection
+duplicated a driver binding in frozen b2e, so actual browser modules failed to
+parse. Corrected57 sources pass CDC's real browser-bundler syntax validation;
+plain Deno check0 on the exact bad global output did not catch this failure.
+Final native fragment setup occurs after initial BODY process to exclude startup
+rescue. Current iteration03 retains all earlier successful and failed packets.
