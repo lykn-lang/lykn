@@ -2,7 +2,7 @@
 project: project10-surface-examples
 arc: arc02-host-idioms
 slice: slice01-fetch-and-message-channels
-status: active
+status: closed
 planned-release: null
 depends-on: []
 ---
@@ -42,3 +42,9 @@ async layout. The task branch was then rebased at the Operator's request.
 The current layout-review revision is `6d71fa0c6687bd684b8ea53789678a5dad0ad79a`
 on the verified `release/0.6.x` base `9e67f980`. See the
 [rebase evidence](cdc-verification.md#async-refinement-and-linear-rebase).
+
+## Operator disposition
+
+The Operator accepted the revised async layout and approved freezing this
+batch for #10 on 2026-12-13. The local accepted pin is `6d71fa0c`.
+The source is identical to the already verified rebased candidate.

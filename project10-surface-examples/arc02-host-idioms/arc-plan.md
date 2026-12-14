@@ -15,8 +15,8 @@ Review every batch with the Operator before adopting it for #10.
 
 | Slice | Deliverable | State |
 | --- | --- | --- |
-| [01 · Fetch and message channels](slice01-fetch-and-message-channels/slice-plan.md) | Sequential/concurrent Fetch, one-way and round-trip messaging, and a message counter | Active through layout review |
-| 02 · Ring, fish and handler replacement | A finite message ring, state over a port, and switching a first-class handler | Plan when this batch approaches |
+| [01 · Fetch and message channels](slice01-fetch-and-message-channels/slice-plan.md) | Sequential/concurrent Fetch, one-way and round-trip messaging, and a message counter | Closed locally |
+| [02 · Ring, fish and handler replacement](slice02-ring-fish-handler/slice-plan.md) | A finite message ring, state over a port, and switching a first-class handler | Active through layout review |
 
 The existing runtime supplies Fetch, Promise, and MessageChannel. Data URLs
 provide deterministic Fetch inputs, with no external server. Port examples
@@ -33,3 +33,5 @@ this arc at `80fe8209`.
 ## Version history
 
 - 2026-12-13 v1.0. Opened the two host-idiom batches after Arc 01 acceptance.
+- 2026-12-13 v1.1. Froze the first host layouts on the rebased source branch
+  and opened the final three lessons through their layout gate.

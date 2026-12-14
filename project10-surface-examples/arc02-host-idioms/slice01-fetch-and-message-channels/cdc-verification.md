@@ -72,3 +72,9 @@ All 14 direct checks, lints and runs passed. Every stdout line matched
 its earlier oracle, and the two host messaging runs retain their known
 unused-binding advisories. The revised host layout candidate is ready
 for the Operator's golden adoption decision.
+
+## Operator decision
+
+The Operator approved freezing the revised host batch on 2026-12-13.
+The approved revision and source hashes were rechecked at `6d71fa0c`.
+The source files did not change after exact-candidate verification.

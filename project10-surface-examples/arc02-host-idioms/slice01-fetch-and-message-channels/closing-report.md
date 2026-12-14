@@ -34,3 +34,12 @@ rebased the task commits onto the verified linear release tip.
 The active review candidate is `6d71fa0c6687bd684b8ea53789678a5dad0ad79a`.
 The [updated verification](cdc-verification.md#async-refinement-and-linear-rebase)
 covers the rebased source and all fourteen examples.
+
+## Operator decision and slice close
+
+The Operator approved all three reviewed layouts at `6d71fa0c` and
+asked to continue on 2026-12-13. FC-01, FC-02 and FC-04 retain their
+exact-candidate evidence. FC-03 closes with the
+[approved sources and hashes](artifacts/layout-review.md#approved-golden-source).
+The [CDC retrospective](cdc-retrospective.md) records the applicable
+lessons for the final host batch.

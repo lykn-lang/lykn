@@ -51,3 +51,18 @@ this layout at `6d71fa0c6687bd684b8ea53789678a5dad0ad79a`:
 
 The other two host layouts retain their previously reviewed bytes.
 This is the revised layout candidate. [Verification and history](../cdc-verification.md#async-refinement-and-linear-rebase)
+
+## Approved golden source
+
+The Operator approved this batch and the nested async layout on
+2026-12-13. The three files are frozen on
+`codex/project10-surface-examples` at
+`6d71fa0c6687bd684b8ea53789678a5dad0ad79a`.
+
+| Source path | SHA-256 |
+| --- | --- |
+| `examples/surface/fetch-sequential-and-concurrent.lykn` | `5743fe0da16dc103e3a4ef0da802e998d147a4bb3f79bbfdf117d938bce5b8cc` |
+| `examples/surface/message-channel.lykn` | `34a64439feaf6926c9efe511e34fecd9cbbd966c8942813fccc9207be3fdcffd` |
+| `examples/surface/message-counter.lykn` | `d52331cf8dc31ae0742c95c7419ef514a13a071c5f2d6ad21451803737ab049d` |
+
+All fourteen approved goldens are present at this source pin.

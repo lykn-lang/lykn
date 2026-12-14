@@ -93,6 +93,13 @@ commits on the rebased branch are `1a5acb9a` (starter), `ba819705`
 (data and collections), and `fa4a7132` (state and macros). The original
 pins above remain the historical acceptance references.
 
+The fourth approved set adds sequential and concurrent Fetch, the message
+channel and the message counter. Its local pin is
+`6d71fa0c6687bd684b8ea53789678a5dad0ad79a`. The
+[fourth set paths and hashes](../../project10-surface-examples/arc02-host-idioms/slice01-fetch-and-message-channels/artifacts/layout-review.md#approved-golden-source)
+identify the fourteen-file approved corpus. An async wrapper opens on its
+own line, with the complete function indented beneath it.
+
 ## Parallel handoff for Project 09
 
 **First executable result.** Get agreement on representative layouts and
@@ -125,3 +132,5 @@ of the port feasibility decision and of #9. Suggested task branch
   the eleven-file core corpus pin.
 - 2026-12-13 v1.6. Recorded the equivalent approved source pins after the
   Project 10 branch rebase onto linear release history.
+- 2026-12-13 v1.7. Recorded the approved Fetch and native messaging set,
+  including the Operator's nested async layout.
