@@ -1,6 +1,6 @@
 ---
 status: active
-version: "1.2"
+version: "1.3"
 ---
 
 # Ordinary trigger language and activation
@@ -13,7 +13,9 @@ Autonomous implementation is now dispatched. No Operator slice pause is needed.
 
 ## Assignment
 
-- Current issued prompt: cc-prompt.md (initial, v1.0); no corrective iteration.
+- Current issued prompt: cc-prompt-iteration01.md, succeeding preserved initial
+  cc-prompt.md. Source c0 engineering snapshot has actual default-action and
+  empty-trigger-presence findings; full native/TR acceptance remains pending.
 - CC: fresh Luna6/high context arc03_trigger_cc. Reviewer: distinct Luna6/high
   arc03_review. CDC: Sol6.1/high. Root owns in-app CUA and isolated exact gates.
 - Prepared immutable input: d257c9e0a4b12be56a62ee17397d560ed918018a; product
@@ -251,3 +253,11 @@ own outputs are also validated; do not substitute code or claim graph/runtime
 proof from this syntax check. Native browser/HTTP and package gates remain
 separate. CDC passed this binding refinement to CC before its first freeze;
 the initial S04 implementation correction count remains zero.
+
+Version1.3 records first runtime-only checkpoint c0c16b97 (audited compile and
+browser bundle0; root preliminary exact Make0,1662/76 plus482docs, clean), then
+distinct frozen-source findings: action truthiness wrongly forces default
+prevention, and naked empty-trigger presence is skipped. Iteration01 preserves
+their narrow repair plus honest programmatic/native labels, isolated counter
+keys and actual classic script preflight. Current four-count page is scoped
+engineering smoke, not the45+15 acceptance matrix. All six rows remain open.
