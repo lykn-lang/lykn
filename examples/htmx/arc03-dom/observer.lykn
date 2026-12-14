@@ -1,0 +1,105 @@
+(bind arc03-events (cell #a()))
+(bind arc03-click-default-prevented (cell null))
+(bind arc03-click-start (cell null))
+(bind arc03-finish-started (cell false))
+(bind arc03-mode (new URLSearchParams window:location:search))
+(bind arc03-case (arc03-mode:get "case"))
+(bind arc03-names
+  #a("htmx:beforeProcessNode" "htmx:afterProcessNode" "htmx:beforeCleanupElement"
+     "htmx:load" "htmx:beforeOnLoad" "htmx:beforeSwap" "htmx:afterSwap"
+     "htmx:afterSettle" "htmx:afterRequest" "htmx:afterOnLoad" "htmx:targetError"))
+
+(func arc03-record
+  :args (:string name :any event)
+  :returns :void
+  :body
+  (bind detail (?? event:detail (obj)))
+  (bind detail-keys (Object:keys detail))
+  (bind target event:target)
+  (bind detail-elt (if detail detail:elt null))
+  (bind detail-target (if detail detail:target null))
+  (bind target-element (and target (= target:nodeType 1)))
+  (swap! arc03-events
+    (fn (:array entries)
+      (conj entries
+        (obj
+          :name name
+          :ready-state document:readyState
+          :event-target-id (if target-element target:id null)
+          :event-target-tag (if target-element target:tagName null)
+          :event-target-connected (if target-element target:isConnected null)
+          :event-target-is-body (= target document:body)
+          :event-target-is-main (= target (document:querySelector "main"))
+          :detail-elt-id (if detail-elt detail-elt:id null)
+          :detail-target-id (if detail-target detail-target:id null)
+          :target-error-error (if (= name "htmx:targetError") detail:error null)
+          :target-error-error-present
+            (if (= name "htmx:targetError") (detail-keys:includes "error") false)
+          :target-error-selector (if (= name "htmx:targetError") detail:target null)
+          :target-error-elt-id (if (= name "htmx:targetError") detail-elt:id null)
+          :status (if detail:xhr detail:xhr:status null)
+          :successful detail:successful
+          :failed detail:failed
+          :should-swap detail:shouldSwap
+          :default-prevented event:defaultPrevented
+          :elapsed-ms (if (express arc03-click-start)
+                        (- (performance:now) (express arc03-click-start))
+                        null))))))
+
+(async (func arc03-finish
+  :args ()
+  :returns :void
+  :body
+  (if (express arc03-finish-started)
+    null
+    (do
+      (reset! arc03-finish-started true)
+      (await (new Promise (fn (:function resolve) (setTimeout resolve 150))))
+      (bind count-response
+        (await (fetch (template "/counts?mode=" (arc03-mode:get "mode") "&case=" arc03-case))))
+      (bind counts (await (count-response:json)))
+      (bind target (document:getElementById "swap-target"))
+      (bind receipt
+        (obj
+          :mode (arc03-mode:get "mode")
+          :case arc03-case
+          :request-count counts:count
+          :request counts:request
+          :click-default-prevented (express arc03-click-default-prevented)
+          :late-imported (if (= (arc03-mode:get "mode") "late") window:__arc03LateImported null)
+          :late-import-ready-state (if (= (arc03-mode:get "mode") "late") window:__arc03LateReadyState null)
+          :dom-target (if target target:textContent null)
+          :events (express arc03-events)
+          :quiet-window-ms 150))
+      (bind output (document:getElementById "final-observation"))
+      (bind status (document:getElementById "observer-status"))
+      (set! output:textContent (JSON:stringify receipt null 2))
+      (set! window:__arc03Receipt receipt)
+      (set! status:textContent "Complete")))))
+
+(document:addEventListener "DOMContentLoaded"
+  (fn (:any event) (arc03-record "DOMContentLoaded" event)))
+(window:addEventListener "load"
+  (fn (:any event) (arc03-record "window.load" event)))
+
+(for-of name arc03-names
+  (document:addEventListener name
+    (fn (:any event)
+      (arc03-record name event)
+      (if (and (= name "htmx:load") (= event:target document:body))
+        (do
+          (bind status (document:getElementById "observer-status"))
+          (set! status:textContent "Ready; click once")))
+      (if (and (= name "htmx:targetError")
+            (or (= arc03-case "local-missing") (= arc03-case "inherited-missing")))
+        (arc03-finish))
+      (if (and (= name "htmx:afterOnLoad") (= event:target:id "run-response"))
+        (arc03-finish)))))
+
+(document:addEventListener "click"
+  (fn (:any event)
+    (bind target event:target)
+    (if (and target (target:closest "#run-response"))
+      (do
+        (reset! arc03-click-start (performance:now))
+        (reset! arc03-click-default-prevented event:defaultPrevented)))))

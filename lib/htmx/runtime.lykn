@@ -343,13 +343,10 @@
   (bind index (cell 0))
   (while (< (express index) value:length)
     (do
-      (bind next (+ (Math:imul (express hash) 31) (value:charCodeAt (express index))))
-      (bind wrapped (% next 4294967296))
-      (if (< wrapped 0)
-        (reset! hash (+ wrapped 4294967296))
-        (reset! hash wrapped))
-      (if (>= (express hash) 2147483648)
-        (reset! hash (- (express hash) 4294967296)))
+      (reset! hash
+        (| (+ (Math:imul (express hash) 31)
+              (value:charCodeAt (express index)))
+          0))
       (swap! index (fn (:number current) (+ current 1)))))
   (express hash))
 
@@ -391,15 +388,7 @@
   :args (:any element)
   :returns :boolean
   :body
-  (bind disabled (cell false))
-  (bind current (cell element))
-  (while (and (!= (express current) null) (not (express disabled)))
-    (do
-      (bind node (express current))
-      (if (and (= node:nodeType 1) (node:matches config:disableSelector))
-        (reset! disabled true)
-        (reset! current node:parentElement))))
-  (express disabled))
+  (!= (element:closest config:disableSelector) null))
 
 (func find-elements-to-process
   :args (:any root)
@@ -427,14 +416,18 @@
         (if (is-disabled target)
           (do (cleanup-element target) (reset! elements-to-init null))
           (if (maybe-deinitialize-and-hash target)
-            (swap! elements-to-init (fn (:array elements) (conj elements target)))))
+            (do
+              (bind elements (express elements-to-init))
+              (elements:push target))))
         null)
       (if (and (express elements-to-init) target:querySelectorAll)
         (for-of element (find-elements-to-process target)
           (if (is-disabled element)
             (cleanup-element element)
             (if (maybe-deinitialize-and-hash element)
-              (swap! elements-to-init (fn (:array elements) (conj elements element))))))
+              (do
+                (bind elements (express elements-to-init))
+                (elements:push element)))))
         null)
       (if (express elements-to-init)
         (for-of element (express elements-to-init) (process-element element))
@@ -459,7 +452,8 @@
   :body
   (bind target (select-target element))
   (if (= target null)
-    (trigger-event element "htmx:targetError" (obj :target (closest-attr element "hx-target")))
+    (trigger-event element "htmx:targetError"
+      (obj :error "htmx:targetError" :target (closest-attr element "hx-target")))
     (do
       (bind submitter
         (if (= event:type "submit")
