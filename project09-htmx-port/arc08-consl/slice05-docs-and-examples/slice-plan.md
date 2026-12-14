@@ -3,7 +3,7 @@ project: project09-htmx-port
 arc: arc08-consl
 slice: slice05-docs-and-examples
 status: active
-version: "1.6"
+version: "1.7"
 planned-release: null
 depends-on: [slice01-standard-console-package, slice02-live-host-members, slice03-iterable-log-helpers]
 related: [project10-surface-examples, project08-maintenance]
@@ -257,7 +257,8 @@ Five corrective iterations maximum. No automatic source integration/release.
 | 2026-12-14 | cc-prompt-iteration02.md | Explicitly approved904b13a5 composition at946f61ab releases four files, preserves current layouts and makes actual local first-program setup concrete | continued by iteration03 |
 | 2026-12-14 | cc-prompt-iteration03.md | Actual browser shim rejects static imports; retain valid no-import shim and document/use supported staged compiled-ESM route without runtime changes | continued by iteration04 |
 | 2026-12-14 | cc-prompt-iteration04.md | Duncan reviewed examples and requests both true threading double-log bodies use scalar log-lines; preserve branch boundaries, legacy failure and no #10 repin | retained by iteration05 |
-| 2026-12-14 | cc-prompt-iteration05.md | Same-model parallel ordinary Book CC with exact sixteen-path ownership; main CC keeps language/nuanced Book and first-class LLM/public-guide authoring decisions | active |
+| 2026-12-14 | cc-prompt-iteration05.md | Same-model parallel ordinary Book CC with exact sixteen-path ownership; main CC keeps language/nuanced Book and first-class LLM/public-guide authoring decisions | first16 returned45/0; continued by iteration06 |
+| 2026-12-14 | cc-prompt-iteration06.md | Same Luna worker takes eight disjoint Part2 files; record root-only post-acceptance LANGUAGE promotion/push authority and separate Book boundary | active |
 
 v1.1 refreshes the previously planned slice with actual source/book homes,
 explicit cherry-pick authority, preservation/golden boundaries and executable
@@ -300,3 +301,12 @@ floor. It also makes Duncan's explicit LLM authoring-guidance request first-clas
 in source skill/public guide and the four-row walk. Numbered preserved input/
 staffing/user updates are not mislabeled as failed candidate reviews; none has
 occurred yet, and the five corrective-review-cycle limit remains intact.
+
+v1.7 records first16 worker files returned with45/0 focused checks and the
+immediate same-context eight-file Part2 handoff after main CC confirmed clean
+ownership. [Iteration06](cc-prompt-iteration06.md) resolves exact scope/global/
+closure streaming shapes and isolated native before/after proof. It also records
+Duncan's NEW root-only authority to integrate/push accepted LANGUAGE after final
+validation, pending root's separate upstream divergence reconciliation. All
+earlier contributor no-remote restrictions remain; Book is a separate unpromoted
+candidate. No source operation or remote action is delegated to this CDC/CC tree.
