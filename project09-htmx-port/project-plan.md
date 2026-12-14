@@ -1,7 +1,7 @@
 ---
 project: project09-htmx-port
 status: active
-version: "1.19"
+version: "1.20"
 planned-release: null
 depends-on: []
 blocks: []
@@ -124,7 +124,7 @@ does not discharge it.
 | --- | --- | --- | --- |
 | [01 Compatibility baseline](arc01-compatibility-baseline/arc-plan.md) | Pinned upstream artifacts, full surface/test inventory, parity protocol, package and host feasibility decisions | Known upstream inputs and existing Lykn source | Closed |
 | [02 Core request and swap](arc02-core-request-and-swap/arc-plan.md) | Executable Lykn slice for native activation, request construction, response selection, swaps and settlement, with upstream comparison | Arc01 contract and compiler/backend feasibility | Complete locally at b1c16c1c on compiler7c61; three accepted slices and actual independently reviewed composition |
-| [03 Full core parity](arc03-full-core-parity/arc-plan.md) | Remaining triggers, inheritance, validation, synchronization, history, redirects, OOB and partials, configuration, lifecycle, imperative API and extension host | Arc02 baseline and Arc01 inventory | Active Autonomous execution from integrated fede5999; Slice01 DOM lifecycle issued; complete 862 ordinary +1 skipped core population retained |
+| [03 Full core parity](arc03-full-core-parity/arc-plan.md) | Remaining triggers, inheritance, validation, synchronization, history, redirects, OOB and partials, configuration, lifecycle, imperative API and extension host | Arc02 baseline and Arc01 inventory | Active Autonomous execution; S01 bounded lifecycle accepted at1539449b and S02 queries/inheritance active on verified successor. All862 ordinary +1 skipped core dispositions remain required |
 | 04 SSE extension | Full SSE 2.2.4 lifecycle, swapping, event triggers and close/reconnect behavior. Show core alone has no SSE graph and official extension consumers can use the port | Core extension and swap interfaces from Arc03 | Planned |
 | 05 Package and verify | Complete parity reconciliation, stdlib package and browser distributions, declaration/consumer checks, documentation and reproducible builds | Arc03 and Arc04 plus the Arc01 package gate | Planned |
 | 06 Real Canopy acceptance | Compare Canopy with its own vendored pair, the pinned upstream target and the port. Demonstrate an asset-only swap and rollback in local Canopy | Arc05 candidate and permission to exercise a separate Canopy checkout | Planned |
@@ -146,6 +146,11 @@ requires separate authority.
 
 ## Version history
 
+- 2026-12-14 v1.20 — Arc03 S01 closes six bounded criteria at1539449b with
+  independent source/package review,47 actual root native actions and exact
+  final gates. Preserve partial exact-case assertions under FC-01. S02 continues
+  queries/inheritance on the verified successor without a per-slice pause;
+  original proposals remain preserved and unintegrated.
 - 2026-12-14 v1.19 — Close Arc08 Slice03 on independently accepted line helpers,
   retained standard/native behavior, real staged Deno/in-app proof, exact errors/
   cleanup and both full gates. Slices04–05 and integration remain pending;
