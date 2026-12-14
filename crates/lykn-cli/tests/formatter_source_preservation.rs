@@ -2,6 +2,8 @@ use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Output};
 
+const LONG_FORM: &str = "(  call   first-argument   second-argument   third-argument   fourth-argument   fifth-argument   sixth-argument   seventh-argument   eighth-argument )";
+
 fn run(args: &[&str]) -> Output {
     Command::new(env!("CARGO_BIN_EXE_lykn"))
         .args(args)
@@ -100,16 +102,12 @@ fn formatter_cli_accepts_markers_inside_strings_and_comments_and_rejects_bad_sou
         b"(value \"#; and #| text\")\n; #; and #| are comment text\n"
     );
 
-    let long = write_source(
-        temp.path(),
-        "long.lykn",
-        "(  call   first-argument   second-argument   third-argument   fourth-argument   fifth-argument   sixth-argument   seventh-argument   eighth-argument )\n",
-    );
+    let long = write_source(temp.path(), "long.lykn", &format!("{LONG_FORM}\n"));
     let preview = run(&["fmt", long.to_str().unwrap()]);
     assert!(preview.status.success());
     let rendered = String::from_utf8(preview.stdout).unwrap();
     assert!(
-        rendered.contains('\n'),
+        rendered.matches('\n').count() > 1,
         "long list should reflow: {rendered}"
     );
     assert!(rendered.contains("eighth-argument"));
@@ -119,4 +117,59 @@ fn formatter_cli_accepts_markers_inside_strings_and_comments_and_rejects_bad_sou
     let failed = run(&["fmt", "--write", malformed.to_str().unwrap()]);
     assert!(!failed.status.success());
     assert_eq!(fs::read(&malformed).unwrap(), original);
+}
+
+#[test]
+fn formatter_cli_does_not_mix_newline_styles_when_reflowing() {
+    let temp = tempfile::tempdir().expect("create formatter fixture");
+    let source = format!("{LONG_FORM}\r\n(  short   value )\r\n");
+    let path = write_source(temp.path(), "crlf.lykn", &source);
+    let path_arg = path.to_str().unwrap();
+
+    let preview = run(&["fmt", path_arg]);
+    assert!(preview.status.success());
+    let expected = format!("{LONG_FORM}\r\n(short value)\r\n");
+    assert_eq!(preview.stdout, expected.as_bytes());
+    assert!(
+        preview
+            .stdout
+            .windows(2)
+            .filter(|pair| pair[1] == b'\n')
+            .all(|pair| pair[0] == b'\r')
+    );
+
+    let write = run(&["fmt", "--write", path_arg]);
+    assert!(write.status.success());
+    assert_eq!(fs::read(&path).unwrap(), expected.as_bytes());
+    assert!(run(&["fmt", "--write", path_arg]).status.success());
+    assert_eq!(fs::read(&path).unwrap(), expected.as_bytes());
+    assert!(run(&["fmt", "--check", path_arg]).status.success());
+}
+
+#[test]
+fn formatter_cli_retains_existing_mixed_line_terminators() {
+    let temp = tempfile::tempdir().expect("create formatter fixture");
+    let source = format!("{LONG_FORM}\r\n(  first   value )\n(  second   value )\n");
+    let path = write_source(temp.path(), "mixed-eol.lykn", &source);
+    let path_arg = path.to_str().unwrap();
+
+    let preview = run(&["fmt", path_arg]);
+    assert!(preview.status.success());
+    let expected = format!("{LONG_FORM}\r\n(first value)\n(second value)\n");
+    assert_eq!(preview.stdout, expected.as_bytes());
+    assert_eq!(
+        preview
+            .stdout
+            .windows(2)
+            .filter(|pair| pair == &&b"\r\n"[..])
+            .count(),
+        1
+    );
+    assert_eq!(
+        preview.stdout.iter().filter(|byte| **byte == b'\n').count(),
+        3
+    );
+    assert!(run(&["fmt", "--write", path_arg]).status.success());
+    assert_eq!(fs::read(&path).unwrap(), expected.as_bytes());
+    assert!(run(&["fmt", "--check", path_arg]).status.success());
 }

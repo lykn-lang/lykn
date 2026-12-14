@@ -18,6 +18,7 @@ use lykn_lang::reader::source_loc::Span;
 /// Returns a reader diagnostic for malformed input, unsupported reader markers,
 /// or a source mapping / preservation check that cannot be established.
 pub fn format_source(source: &str) -> Result<String, LyknError> {
+    let source_contains_carriage_returns = source.contains('\r');
     let view = lexer::source_view(source)?;
     reject_unsupported_markers(source, &view)?;
     let tokens = view
@@ -46,7 +47,13 @@ pub fn format_source(source: &str) -> Result<String, LyknError> {
         if must_preserve_form(source, body, start, end, &view, expr) {
             output.push_str(body);
         } else {
-            output.push_str(&render_source_expr(expr, &view, source, 0)?);
+            let rendered = render_source_expr(expr, &view, source, 0)?;
+            let adds_line_breaks = rendered.matches('\n').count() > body.matches('\n').count();
+            if source_contains_carriage_returns && adds_line_breaks {
+                output.push_str(body);
+            } else {
+                output.push_str(&rendered);
+            }
         }
         cursor = end;
     }
