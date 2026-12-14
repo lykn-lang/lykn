@@ -334,6 +334,61 @@ Deno.test("macro-expanded source alias values are observed once at their incomin
   }
 });
 
+Deno.test("singleton macro arrays use the scoped-let forwarded item only", async () => {
+  const macroName = "b1-array-owner-result";
+  const hadPrevious = macroEnv.has(macroName);
+  const previous = macroEnv.get(macroName);
+  let evaluations = 0;
+  macroEnv.set(macroName, () => {
+    evaluations += 1;
+    return [{ type: "atom", value: "B1ArrayOwner" }];
+  });
+  try {
+    const source = `
+      (type B1ArrayOwner (B1ArrayCase :number value))
+      (func run :args () :body
+        (bind directAlias (${macroName}))
+        (bind :directAlias directCheck (read-value))
+        directAlias)
+      (let (letAlias (${macroName}))
+        (bind :letAlias letCheck (B1ArrayCase 1)))
+    `;
+    const prepared = prepareExpansionUnit(read(source), {}, (forms) => forms);
+    const requests = prepared.typeContext.inspectRequests();
+    const ownerAlias = requests.find((request) =>
+      request.kind === "bind-rhs" && request.rawName === "B1ArrayOwner"
+    );
+    const directCheck = requests.find((request) =>
+      request.kind === "bind-annotation" && request.rawName === "directAlias"
+    );
+    const letCheck = requests.find((request) =>
+      request.kind === "bind-annotation" && request.rawName === "letAlias"
+    );
+    assertEquals(evaluations, 2);
+    assertEquals(ownerAlias?.resolution !== null && ownerAlias?.resolution !== undefined, true);
+    assertEquals(directCheck?.resolution, null);
+    assertEquals(letCheck?.resolution, ownerAlias.resolution);
+
+    evaluations = 0;
+    macroEnv.set(macroName, () => {
+      evaluations += 1;
+      return [{ type: "atom", value: "undefined" }];
+    });
+    const runtimeSource = `
+      (type B1ArrayOwner (B1ArrayCase :number value))
+      (func run :args () :body
+        (bind directAlias (${macroName}))
+        (console:log directAlias))
+      (run)
+    `;
+    await assertOutput(lykn(runtimeSource), "undefined\n", "lykn-b1-single-array-direct-");
+    assertEquals(evaluations, 1);
+  } finally {
+    if (hadPrevious) macroEnv.set(macroName, previous);
+    else macroEnv.delete(macroName);
+  }
+});
+
 Deno.test("alias RHS values distinguish builtin annotations from exact owner reads", () => {
   const source = `
     (type number (NumberCase))
