@@ -433,7 +433,7 @@ fn duplicates_core_collisions_escape_and_unknown_suggestions_are_safe() {
     );
     let fmt_collision = Harness::registration(
         "fmt",
-        "Must not shadow shipped legacy fmt",
+        "Must not shadow shipped native fmt",
         &PathBuf::from(env!("CARGO_BIN_EXE_lykn")),
         &[
             "run".into(),

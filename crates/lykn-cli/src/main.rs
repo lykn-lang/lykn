@@ -13,7 +13,7 @@ mod plugins;
 mod test_compiler;
 mod validation;
 
-use command_host::{CommandCatalogue, CommandOrigin};
+use command_host::{CommandCatalogue, CommandInvocation, CommandOrigin, NativeInvocation};
 use lykn_cli::config;
 use lykn_cli::dist;
 
@@ -153,17 +153,6 @@ impl RunRuntime {
 
 #[derive(Subcommand)]
 enum Commands {
-    /// Format .lykn files
-    Fmt {
-        /// Files to format
-        files: Vec<PathBuf>,
-        /// Write formatted output back to file
-        #[arg(short, long)]
-        write: bool,
-        /// Check formatting without writing (exit 1 if unformatted)
-        #[arg(short, long)]
-        check: bool,
-    },
     /// Check .lykn source semantics
     Check {
         /// Files to check
@@ -398,6 +387,19 @@ fn main() {
         Ok(matches) => matches,
         Err(error) => error.exit(),
     };
+    if let Some((name, submatches)) = matches.subcommand()
+        && !submatches.try_contains_id("").unwrap_or(false)
+        && let Some(registration) = catalogue.native_registration(name)
+    {
+        let outcome = catalogue
+            .execute(CommandInvocation::Native {
+                registration,
+                matches: submatches,
+                context: NativeInvocation { cwd: cwd.clone() },
+            })
+            .unwrap_or_else(|error| error.exit());
+        process::exit(outcome.exit_code());
+    }
     let cli = Cli::from_arg_matches(&matches).unwrap_or_else(|error| error.exit());
     dispatch(cli, &discovery, &argv, &cwd, &catalogue);
 }
@@ -410,11 +412,6 @@ fn dispatch(
     catalogue: &CommandCatalogue,
 ) -> ! {
     match cli.command {
-        Commands::Fmt {
-            files,
-            write,
-            check,
-        } => cmd_fmt(&files, write, check),
         Commands::Check { files } => cmd_check(&files),
         Commands::Compile {
             file,
@@ -609,31 +606,17 @@ fn dispatch(
                 }
             };
             let tail: Vec<OsString> = values.collect();
-            match plugins::launch(plugin, root, cwd, &executable, &tail) {
-                Ok(status) => match status.code() {
-                    Some(code) => process::exit(code),
-                    None => {
-                        eprintln!(
-                            "error: plugin command {name} terminated without a numeric exit status"
-                        );
-                        process::exit(1);
-                    }
-                },
-                Err(error) => {
-                    eprintln!("error: {error}");
-                    let code = match error {
-                        plugins::PluginError::ContextPath { .. }
-                        | plugins::PluginError::Configuration { .. } => 2,
-                        plugins::PluginError::Spawn { .. }
-                        | plugins::PluginError::Wait { .. }
-                        | plugins::PluginError::BuildSpawn { .. }
-                        | plugins::PluginError::BuildWait { .. }
-                        | plugins::PluginError::BuildStatus { .. }
-                        | plugins::PluginError::PackageInfrastructure { .. } => 1,
-                    };
-                    process::exit(code);
-                }
-            }
+            let outcome = catalogue
+                .execute(CommandInvocation::Project {
+                    name,
+                    plugin,
+                    root,
+                    invocation_cwd: cwd,
+                    executable: &executable,
+                    tail: &tail,
+                })
+                .unwrap_or_else(|error| error.exit());
+            process::exit(outcome.exit_code());
         }
     }
     process::exit(0)
@@ -648,54 +631,6 @@ fn parse_core_only(argv: &[OsString], catalogue: &CommandCatalogue) -> Cli {
     match command.try_get_matches_from(argv) {
         Ok(matches) => Cli::from_arg_matches(&matches).unwrap_or_else(|error| error.exit()),
         Err(error) => error.exit(),
-    }
-}
-
-fn cmd_fmt(files: &[PathBuf], write: bool, check: bool) {
-    if files.is_empty() {
-        eprintln!("Usage: lykn fmt <file.lykn>");
-        process::exit(1);
-    }
-
-    let mut unformatted = 0;
-
-    for path in files {
-        let source = match std::fs::read_to_string(path) {
-            Ok(s) => s,
-            Err(e) => {
-                eprintln!("error reading {}: {e}", path.display());
-                process::exit(1);
-            }
-        };
-
-        let exprs = match lykn_cli::reader::read(&source) {
-            Ok(exprs) => exprs,
-            Err(e) => {
-                eprintln!("{}: {e}", path.display());
-                process::exit(1);
-            }
-        };
-        let formatted = lykn_cli::formatter::format_exprs(&exprs, 0);
-
-        if check {
-            if source != formatted {
-                eprintln!("{}: not formatted", path.display());
-                unformatted += 1;
-            }
-        } else if write {
-            if let Err(e) = std::fs::write(path, &formatted) {
-                eprintln!("error writing {}: {e}", path.display());
-                process::exit(1);
-            }
-            eprintln!("{}: formatted", path.display());
-        } else {
-            print!("{formatted}");
-        }
-    }
-
-    if check && unformatted > 0 {
-        eprintln!("{unformatted} file(s) not formatted");
-        process::exit(1);
     }
 }
 

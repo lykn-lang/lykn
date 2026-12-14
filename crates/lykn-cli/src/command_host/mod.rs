@@ -1,9 +1,13 @@
 //! One owned view of the CLI's runtime commands and static help catalogue.
 
-use clap::Command;
-use std::collections::{BTreeMap, BTreeSet};
+mod native;
 
-use crate::plugins::{Discovery, ProviderBackend};
+use clap::{ArgMatches, Command};
+use std::collections::{BTreeMap, BTreeSet};
+use std::ffi::OsString;
+use std::path::{Path, PathBuf};
+
+use crate::plugins::{self, Discovery, PluginCommand, ProviderBackend};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) enum CommandOrigin {
@@ -16,11 +20,47 @@ pub(crate) enum CommandOrigin {
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) enum CommandBackend {
     Core,
+    NativeRust,
     Legacy,
     Executable,
     LyknProject,
     Package,
     Help,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) struct CommandOutcome {
+    exit_code: i32,
+}
+
+impl CommandOutcome {
+    pub(crate) fn new(exit_code: i32) -> Self {
+        Self { exit_code }
+    }
+
+    pub(crate) fn exit_code(self) -> i32 {
+        self.exit_code
+    }
+}
+
+pub(crate) struct NativeInvocation {
+    pub(crate) cwd: PathBuf,
+}
+
+pub(crate) enum CommandInvocation<'a> {
+    Native {
+        registration: &'static native::NativeRegistration,
+        matches: &'a ArgMatches,
+        context: NativeInvocation,
+    },
+    Project {
+        name: &'a str,
+        plugin: &'a PluginCommand,
+        root: &'a Path,
+        invocation_cwd: &'a Path,
+        executable: &'a Path,
+        tail: &'a [OsString],
+    },
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -59,7 +99,7 @@ pub(crate) struct CommandCatalogue {
 
 impl CommandCatalogue {
     pub(crate) fn from_runtime(command: Command) -> Self {
-        let runtime = sort_tree(command);
+        let runtime = sort_tree(native::augment(command));
         let mut entries = BTreeMap::new();
         let mut protected = BTreeSet::new();
         for command in runtime.get_subcommands() {
@@ -68,10 +108,14 @@ impl CommandCatalogue {
                 .get_all_aliases()
                 .map(str::to_owned)
                 .collect::<BTreeSet<_>>();
-            let (origin, backend) = match name.as_str() {
-                "help" => (CommandOrigin::Host, CommandBackend::Help),
-                "check" | "compile" | "run" => (CommandOrigin::Core, CommandBackend::Core),
-                _ => (CommandOrigin::Shipped, CommandBackend::Legacy),
+            let (origin, backend) = if name == "help" {
+                (CommandOrigin::Host, CommandBackend::Help)
+            } else if matches!(name.as_str(), "check" | "compile" | "run") {
+                (CommandOrigin::Core, CommandBackend::Core)
+            } else if native::registration(&name).is_some() {
+                (CommandOrigin::Shipped, CommandBackend::NativeRust)
+            } else {
+                (CommandOrigin::Shipped, CommandBackend::Legacy)
             };
             let entry = CommandEntry::new(
                 name.clone(),
@@ -131,6 +175,43 @@ impl CommandCatalogue {
         self.runtime.clone()
     }
 
+    pub(crate) fn native_registration(
+        &self,
+        name: &str,
+    ) -> Option<&'static native::NativeRegistration> {
+        self.entry(name)
+            .filter(|entry| entry.backend == CommandBackend::NativeRust)
+            .and_then(|_| native::registration(name))
+    }
+
+    pub(crate) fn execute(
+        &self,
+        invocation: CommandInvocation<'_>,
+    ) -> Result<CommandOutcome, clap::Error> {
+        match invocation {
+            CommandInvocation::Native {
+                registration,
+                matches,
+                context,
+            } => registration.handle(matches, &context),
+            CommandInvocation::Project {
+                name,
+                plugin,
+                root,
+                invocation_cwd,
+                executable,
+                tail,
+            } => Ok(run_project(
+                name,
+                plugin,
+                root,
+                invocation_cwd,
+                executable,
+                tail,
+            )),
+        }
+    }
+
     pub(crate) fn builtins_only_command(&self) -> Command {
         let mut command = self
             .runtime
@@ -157,6 +238,39 @@ impl CommandCatalogue {
     }
 }
 
+fn run_project(
+    name: &str,
+    plugin: &PluginCommand,
+    root: &Path,
+    invocation_cwd: &Path,
+    executable: &Path,
+    tail: &[OsString],
+) -> CommandOutcome {
+    match plugins::launch(plugin, root, invocation_cwd, executable, tail) {
+        Ok(status) => match status.code() {
+            Some(code) => CommandOutcome::new(code),
+            None => {
+                eprintln!("error: plugin command {name} terminated without a numeric exit status");
+                CommandOutcome::new(1)
+            }
+        },
+        Err(error) => {
+            eprintln!("error: {error}");
+            let code = match error {
+                plugins::PluginError::ContextPath { .. }
+                | plugins::PluginError::Configuration { .. } => 2,
+                plugins::PluginError::Spawn { .. }
+                | plugins::PluginError::Wait { .. }
+                | plugins::PluginError::BuildSpawn { .. }
+                | plugins::PluginError::BuildWait { .. }
+                | plugins::PluginError::BuildStatus { .. }
+                | plugins::PluginError::PackageInfrastructure { .. } => 1,
+            };
+            CommandOutcome::new(code)
+        }
+    }
+}
+
 fn sort_tree(mut command: Command) -> Command {
     command.build();
     command = command.display_order(0);
@@ -175,6 +289,7 @@ mod tests {
             .into_iter()
             .collect::<BTreeSet<_>>();
         let mut seen_core = BTreeSet::new();
+        let mut seen_native = BTreeSet::new();
         let mut seen_shipped = BTreeSet::new();
         let mut seen_host = BTreeSet::new();
         for command in catalogue.runtime_command().get_subcommands() {
@@ -186,6 +301,9 @@ mod tests {
             match (entry.origin, entry.backend) {
                 (CommandOrigin::Core, CommandBackend::Core) => {
                     seen_core.insert(entry.name.as_str());
+                }
+                (CommandOrigin::Shipped, CommandBackend::NativeRust) => {
+                    seen_native.insert(entry.name.as_str());
                 }
                 (CommandOrigin::Shipped, CommandBackend::Legacy) => {
                     seen_shipped.insert(entry.name.as_str());
@@ -204,9 +322,13 @@ mod tests {
             }
         }
         assert_eq!(seen_core, core);
-        assert_eq!(seen_shipped.len(), 11);
+        assert_eq!(seen_native, ["fmt"].into_iter().collect());
+        assert_eq!(seen_shipped.len(), 10);
         assert_eq!(seen_host, ["help"].into_iter().collect());
-        assert_eq!(seen_shipped.len() + seen_core.len() + seen_host.len(), 15);
+        assert_eq!(
+            seen_shipped.len() + seen_native.len() + seen_core.len() + seen_host.len(),
+            15
+        );
         assert!(
             catalogue
                 .builtins_only_command()

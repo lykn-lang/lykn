@@ -187,8 +187,9 @@ lykn fmt -w packages/myapp/auth/*.lykn
 ```
 
 The formatter handles S-expression indentation with 80-character line
-width. This formats the `.lykn` source — for formatting compiled JS
-output, use \`deno fmt\`.
+width. `lykn fmt` formats Lykn source directly with the native Rust CLI. It
+does not require Deno or a project directory. Use `-c` / `--check` to check
+formatting without writing; `-w` / `--write` writes formatted source in place.
 
 ---
 
@@ -1133,6 +1134,7 @@ that the JS codegen consumes.
 | `lykn compile FILE --kernel-json` | Debug kernel output |
 | `lykn fmt FILE` | Preview formatted source |
 | `lykn fmt -w FILE` | Format in place |
+| `lykn fmt -c FILE` | Check formatting without writing |
 | `lykn check FILE` | Analyze source without output files |
 | `lykn run FILE` | Run .lykn or .js file |
 | `lykn test [PATTERNS]` | Run tests via Deno |
@@ -1154,6 +1156,6 @@ that the JS codegen consumes.
 - **Type Discipline**: See `05-type-discipline.md` ID-30 for
   `--strip-assertions`
 - **Deno Runtime**: See `12-deno/12-01-runtime-basics.md` for
-  `deno lint` and `deno fmt` on compiled output
+  `deno lint` on compiled output
 - **Surface Forms Reference**: See `00-lykn-surface-forms.md` for the
   complete surface form catalog

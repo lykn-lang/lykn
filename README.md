@@ -252,9 +252,10 @@ lykn compile main.lykn --strip-assertions # omit type checks / contracts
 # Run directly
 lykn run main.lykn
 
-# Format
+# Format Lykn source with the native CLI (no Deno or project required)
 lykn fmt main.lykn                        # stdout
 lykn fmt -w main.lykn                     # in place
+lykn fmt -c main.lykn                     # check without writing
 
 # Syntax check
 lykn check main.lykn
