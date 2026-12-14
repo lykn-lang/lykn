@@ -1,5 +1,8 @@
 # ADT implementation sequence across Projects 03 and 11
 
+[S23 promotion](../../project03-language-evolution/arc01-compiler-semantic-integrity/slice23-guard-aware-match-usefulness/artifacts/promotion-receipt.md)
+subsequently advanced `release/0.6.x` to `115eb9a4` and Book `main` to `26267637`.
+
 **Current bounded result, 2026-12-14:**
 [Project03 Arc01 S23 verification](../../project03-language-evolution/arc01-compiler-semantic-integrity/slice23-guard-aware-match-usefulness/cdc-verification.md)
 accepts the guard component at source115eb9a4 with Book28643306 chapter10 §4.

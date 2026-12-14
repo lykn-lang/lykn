@@ -10,6 +10,9 @@ related: [project07-core-library-research]
 
 # Compiler semantic integrity
 
+The [S23 promotion receipt](slice23-guard-aware-match-usefulness/artifacts/promotion-receipt.md)
+records the release and Book commits published after the task close below.
+
 ## Guard-aware usefulness accepted task-only — 2026-12-14
 
 [S23 verification](slice23-guard-aware-match-usefulness/cdc-verification.md)

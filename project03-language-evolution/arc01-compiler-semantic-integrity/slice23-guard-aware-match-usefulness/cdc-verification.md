@@ -60,9 +60,11 @@ Reviewer inspected source doctest.rs expected-output detection and indirect eval
 Root resolved iteration02: preserve explicit consl imports; readable observed
 output in prose/blockquote; actual native package assertions prove output while
 the unchanged lisp fence gate supplies compile-string checks only. Existing
-owner: [Project09 S05 close](../../../project09-htmx-port/arc08-consl/slice05-docs-and-examples/closing-report.md)
-at planning `bbe9a4e907cd653175d9088fd54027894e4c6025`, lines62–66, and its
-reproduction record line71. No tooling repair, exclusion or dependency is opened.
+owner is [Project09](../../../project09-htmx-port/project-plan.md). Its local
+planning commit `bbe9a4e907cd653175d9088fd54027894e4c6025` retains the record at
+`project09-htmx-port/arc08-consl/slice05-docs-and-examples/closing-report.md`,
+lines 62–66, and its reproduction record, line 71. No tooling repair, exclusion
+or dependency is opened.
 
 Initial canonical make attempt exited2 at macro syntax checking with empty
 Deno subprocess response; prior dependency/citation/release/Clippy/format stages

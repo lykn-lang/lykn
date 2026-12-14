@@ -154,3 +154,6 @@ see [CDC verification](cdc-verification.md). The required
 [CDC retrospective](cdc-retrospective.md) is complete. Planning close commit
 is the commit containing this completed packet; source/Book integration,
 publication, future scope and higher-scale/human gates remain pending.
+
+The [promotion receipt](artifacts/promotion-receipt.md) records the subsequent
+authorized compiler and Book publication.
