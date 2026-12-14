@@ -1,5 +1,10 @@
 # Public resolved owner and case unit closing report
 
+The operator subsequently authorized [S09 release promotion](artifacts/release-public-owner-case-promotion.md).
+GitHub `release/0.6.x` contains all four patch-equivalent S09 commits
+through independently validated `7a5db687`, on top of the concurrent
+native guard-aware match fix. The original source review remains pinned below.
+
 S09 delivered private public-compiler owner and case resolution at
 `b6903e121653fa0d57f3f3f3e58d5f84ffc8870f`, tree
 `b6447924d488fff6ac05dcfb7fe1497ede0b7043`, on
