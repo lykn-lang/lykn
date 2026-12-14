@@ -1,0 +1,6 @@
+(type Shape (Circle :number radius) Point)
+(bind shape (Circle 0))
+(match shape
+  ((Circle radius) :when (> radius 0) (console:log "positive"))
+  ((Circle radius) (console:log "fallback" radius))
+  (Point (console:log "point")))

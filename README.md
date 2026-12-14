@@ -12,6 +12,7 @@ Planning authority lives on branch `planning` in `.worktrees/planning`. Source d
 - [project08-cli-plugins](project08-cli-plugins/project-plan.md) has closed Arcs01–03 and05. Arc06's initial batch is technically accepted40/40, P08-15 done (project8done13open); sourcefc7 is pushed with [normal CI49337164376 SUCCESS6/6](project08-cli-plugins/arc06-uat/artifacts/final-integration-execution.md#replacement-normal-release-ci--success66), and book2f is publicly deployed. The initial failed run and bounded fixture repair are preserved. Hands-on UAT is ready; rolling/human acceptance and Arc04 Bitwig adoption remain open.
 - [project08-maintenance](project08-maintenance/project-plan.md): ongoing small/cross-project maintenance; finite issue slices, dependency lifecycle and source-map arcs. [Nine-issue ownership map](project08-maintenance/project-plan.md#issue-ownership-and-roadmap).
 - [project09-htmx-port](project09-htmx-port/project-plan.md) — Full Lykn port of htmx core and the SSE extension.
+- [project11-adt-research](project11-adt-research/project-plan.md) — ADT capability audit, deferred-work inventory and optional library research.
 
 - [Planning status dashboards](status/status.html)
 - [Cross-project backlog](backlog/README.md)

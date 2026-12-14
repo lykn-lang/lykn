@@ -1,0 +1,2 @@
+(console:log (js:typeof Some) (js:typeof None) (js:typeof Ok) (js:typeof Err))
+(console:log (Some 42) None (Ok 42) (Err "error"))

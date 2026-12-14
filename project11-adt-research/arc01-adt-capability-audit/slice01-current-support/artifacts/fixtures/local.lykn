@@ -1,0 +1,7 @@
+(type Shape (Circle :number radius) Point)
+(func area :args (:any shape) :body
+  (match shape
+    ((Circle radius) radius)
+    (Point 0)))
+(console:log (area (Circle 42)) (area Point))
+(console:log (area (obj :tag "Circle" :radius 17)))

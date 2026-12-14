@@ -1,0 +1,3 @@
+(type Shape (Circle :number radius) Point)
+(bind shape Point)
+(match shape ((Circle radius) (console:log radius)))

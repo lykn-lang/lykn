@@ -1,0 +1,2 @@
+(type Shape (Circle :number radius) Point)
+(console:log (Circle "bad"))
