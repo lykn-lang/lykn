@@ -59,6 +59,12 @@
       ("disabled-ancestor" " hx-disable=\"\"")
       ("custom-disabled" " data-inert=\"\"")
       (_ "")))
+  (bind unset-owner-open
+    (if (= case-name "unset-target")
+      "<section id=\"unset-outer-owner\" hx-target=\"#outer-target\">"
+      ""))
+  (bind unset-owner-close
+    (if (= case-name "unset-target") "</section>" ""))
   (bind button-target
     (match case-name
       ("local-missing" " hx-target=\"#missing-local\"")
@@ -170,7 +176,9 @@
       "<div id=\"outer-target\">initial-outer</div><div id=\"inner-target\">initial-inner-ancestor</div><div id=\"local-target\">initial-local</div>"
       (if (= case-name "late-target-mutation")
         "<div id=\"old-target\">initial-old</div><div id=\"new-target\">initial-new</div>"
-        "")))
+        (if (= case-name "unset-target")
+          "<div id=\"outer-target\">initial-outer</div>"
+          ""))))
   (bind query-next-after
     (if (or (= case-name "query-next") (= case-name "query-next-wrapper") (= case-name "query-next-plain"))
       "<div id=\"next-after\">untouched-after</div>"
@@ -197,7 +205,7 @@
   (template
     "<!doctype html><html><head><meta charset=\"utf-8\"><title>Arc03 " mode " " case-name "</title>"
     "<script src=\"/observer.js\"></script>" product driver
-    "</head><body><main id=\"fixture-main\"" main-target "><h1>Arc03 " mode " " case-name "</h1>"
+    "</head><body>" unset-owner-open "<main id=\"fixture-main\"" main-target "><h1>Arc03 " mode " " case-name "</h1>"
     query-previous-before query-previous-markup
     query-order-markup query-wrapper-markup query-next-before action-parent-open two-level-open
     "<" action-tag " id=\"run-response\" " action-attrs button-disabled button-target button-extra-attrs action-swap ">" action-content
@@ -206,7 +214,7 @@
     "<div id=\"swap-target\" class=\"query-target\">initial-target</div>"
     query-next-after query-previous-after query-close-markup two-level-targets
     (if (= case-name "query-order") "</section>" "")
-    "</main><output id=\"observer-status\">Waiting for initial BODY load</output>"
+    "</main>" unset-owner-close "<output id=\"observer-status\">Waiting for initial BODY load</output>"
     "<pre id=\"final-observation\">No request recorded</pre></body></html>"))
 
 (func count-key
