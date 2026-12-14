@@ -1,5 +1,5 @@
-(import "htmx-dist/mod.js" htmx)
-(import "htmx-dist/mod.js" (version config process))
+(import "htmx/mod.js" htmx)
+(import "htmx/mod.js" (version config process))
 (import-macros "testing" (test is-equal ok))
 
 (test

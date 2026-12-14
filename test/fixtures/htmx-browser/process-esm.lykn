@@ -1,0 +1,14 @@
+(import "/pkg/htmx/mod.js" htmx)
+(bind search (new URLSearchParams window:location:search))
+(bind case-name (search:get "case"))
+(bind mode (search:get "mode"))
+(bind button (document:getElementById "run-response"))
+(bind path (template "/fragment?mode=" mode "&case=" case-name))
+(if (= case-name "changed")
+  (do
+    (button:setAttribute "data-hx-get" path)
+    (htmx:process document:body))
+  (if (= case-name "inactive")
+    (do
+      (button:removeAttribute "data-hx-get")
+      (htmx:process document:body))))

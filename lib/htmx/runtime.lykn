@@ -8,7 +8,6 @@
 
 (bind processed (new WeakMap))
 (bind initialized (cell false))
-(bind start-scheduled (cell false))
 
 (func attr-value
   :args (:any element :string name)
@@ -157,8 +156,18 @@
     (do
       (bind xhr (new XMLHttpRequest))
       (bind request-config (obj :withCredentials false :timeout 0))
-      (bind path-info (obj :requestPath path :finalRequestPath path :responsePath null))
-      (bind response-info (obj :xhr xhr :target target :requestConfig request-config :pathInfo path-info :select (closest-attr element "hx-select")))
+      (bind path-parts (path:split "#"))
+      (bind anchor (get path-parts 1))
+      (bind path-info (obj :requestPath path :finalRequestPath path :responsePath null :anchor anchor))
+      (bind response-info
+        (obj
+          :xhr xhr
+          :target target
+          :requestConfig request-config
+          :etc (obj)
+          :boosted (get globalThis "undefined")
+          :pathInfo path-info
+          :select null))
       (xhr:open "GET" path true)
       (xhr:overrideMimeType "text/html")
       (set! xhr:withCredentials false)
@@ -174,7 +183,8 @@
       (xhr:setRequestHeader "HX-Current-URL" location:href)
       (set! xhr:onload
         (fn ()
-          (set! path-info:responsePath xhr:responseURL)
+          (bind response-url (new URL xhr:responseURL))
+          (set! path-info:responsePath (+ response-url:pathname response-url:search))
           (handle-response element response-info)
           (trigger-event element "htmx:afterRequest" response-info)
           (trigger-event element "htmx:afterOnLoad" response-info)))
@@ -190,18 +200,13 @@
     null
     (do
       (bind details
-        (obj
-          :xhr xhr
-          :target target
-          :requestConfig response-info:requestConfig
-          :pathInfo response-info:pathInfo
-          :status xhr:status
+        (assoc response-info
           :shouldSwap (= xhr:status 200)
           :serverResponse xhr:response
           :isError (!= xhr:status 200)
-          :ignoreTitle false
-          :selectOverride null
-          :swapOverride null))
+          :ignoreTitle (get globalThis "undefined")
+          :selectOverride (get globalThis "undefined")
+          :swapOverride (get globalThis "undefined")))
       (if (not (trigger-event target "htmx:beforeSwap" details))
         null
         (do
@@ -218,7 +223,10 @@
   (bind target response-info:target)
   (bind select-override details:selectOverride)
   (bind swap-override (?? details:swapOverride "innerHTML"))
-  (bind select-value (if (= select-override "unset") null (?? select-override response-info:select)))
+  (bind select-value
+    (if (= select-override "unset")
+      null
+      (?? select-override (?? (closest-attr element "hx-select") response-info:select))))
   (bind selected (get-response-fragment details:serverResponse select-value))
   (target:classList:add config:swappingClass)
   (set! target:innerHTML selected)
@@ -251,11 +259,8 @@
     (do
       (reset! initialized true)
       (if (= document:readyState "loading")
-        (if (not (express start-scheduled))
-          (do
-            (reset! start-scheduled true)
-            (document:addEventListener "DOMContentLoaded" (fn () (process document:body)) (obj :once true)))
-        (process document:body))))))
+        (document:addEventListener "DOMContentLoaded" (fn () (process document:body)) (obj :once true))
+        (process document:body)))))
 
 (bind htmx (obj :version version :config config :process process))
 
