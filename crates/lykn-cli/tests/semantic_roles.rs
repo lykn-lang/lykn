@@ -211,6 +211,14 @@ const FIXTURES: &[Case] = &[
         name: "host-reference-same-spelling-macro",
         expected: b"[\"source-macro\",[2]]\n",
     },
+    Case {
+        name: "adt-exported-fields",
+        expected: b"[42,[\"getter-text\",29],[\"a\",\"b\"],\"guard-fallback\"]\n",
+    },
+    Case {
+        name: "adt-unexported-fields",
+        expected: b"[42,[\"getter-text\",29],[\"a\",\"b\"],\"guard-fallback\"]\n",
+    },
 ];
 
 fn fixture_path(name: &str) -> PathBuf {
@@ -870,6 +878,24 @@ fn recursive_adt_patterns_preserve_guards_reads_and_conditional_bindings() {
 #[test]
 fn compiler_private_pattern_fields_do_not_shadow_user_macros() {
     run_positive_with_declarations(&FIXTURES[45], true);
+}
+
+#[test]
+fn exported_adt_pattern_fields_bind_and_read_once() {
+    let case = FIXTURES
+        .iter()
+        .find(|case| case.name == "adt-exported-fields")
+        .expect("exported ADT field fixture is registered");
+    run_positive_with_declarations(case, true);
+}
+
+#[test]
+fn unexported_adt_pattern_fields_bind_and_read_once() {
+    let case = FIXTURES
+        .iter()
+        .find(|case| case.name == "adt-unexported-fields")
+        .expect("unexported ADT field fixture is registered");
+    run_positive_with_declarations(case, true);
 }
 
 #[test]

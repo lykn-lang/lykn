@@ -49,6 +49,8 @@ const CASES = [
     expected: '[[0,1,2,3],7,[true],[0,1,2,3],[0,1,2,3],7,["before","iterator","next0","next1","done","late","lexical","before","iterator","next0","next1","done","late","before","iterator","next0","next1","getter","before","iterator","next0","next1","done","late",["method","receiver"],"key","getter","before","operand","iterator","next0","next1","done","late",["method","receiver"]]]\n',
   },
   { name: "pure-argument-spread", expected: "[1,2,3]\n" },
+  { name: "adt-exported-fields", expected: '[42,["getter-text",29],["a","b"],"guard-fallback"]\n' },
+  { name: "adt-unexported-fields", expected: '[42,["getter-text",29],["a","b"],"guard-fallback"]\n' },
 ];
 
 const RESERVED_MATCH_CASES = [
