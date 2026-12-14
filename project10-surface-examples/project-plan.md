@@ -1,7 +1,7 @@
 ---
 project: project10-surface-examples
 status: active
-version: "1.2"
+version: "1.3"
 planned-release: null
 depends-on: []
 blocks: []
@@ -52,13 +52,13 @@ and maps each included lesson to a target and observable result. The
 | Arc | Capability and intended destination | Inputs and completion |
 | --- | --- | --- |
 | [Arc 01 · Core language lessons](arc01-core-language-lessons/arc-plan.md) | Runnable functions, data, closures, macros and a small CLI in `examples/surface/`. First useful increment is FizzBuzz, Church numerals and the factorial CLI. | Refresh the source pins, confirm provenance for adapted material, then review the first examples for behavior and layout before handing them to #10. Continue with the other Arc 01 inventory entries. |
-| Arc 02 · Host idioms and corpus handoff | Runnable Fetch and in-process messaging lessons in `examples/surface/`, followed by a combined corpus review and #10 handoff. | Build on the Arc 01 conventions. Confirm the examples demonstrate real host behavior without new infrastructure. Review all accepted files as a set and hand off the exact source revision and coverage map. |
+| [Arc 02 · Host idioms and corpus handoff](arc02-host-idioms/arc-plan.md) | Runnable Fetch and in-process messaging lessons in `examples/surface/`, followed by a combined corpus review and #10 handoff. | Build on the Arc 01 conventions. Confirm the examples demonstrate real host behavior without new infrastructure. Review all accepted files as a set and hand off the exact source revision and coverage map. |
 
 ## Workflow and current status
 
 Planning lives in `.worktrees/planning` on `planning`, under
 `project10-surface-examples/`. Arc 01 began in Autonomous Mode with its first
-three examples, which the Operator accepted as goldens. Arc 02 remains planned.
+three examples. Arc 01 closed with eleven approved goldens. Arc 02 is active.
 Source integration and release target are pending. The
 [starter slice](arc01-core-language-lessons/slice01-starter-examples/slice-plan.md)
 records the implementation, independent review, source pins and layout gate.
@@ -67,8 +67,8 @@ The Operator renewed Autonomous Mode for the remaining portable examples in
 both arcs on 2026-12-13, with Sol 6.1/high CDC and separate Luna 6/high
 implementation and review. Review each batch with the Operator before
 adopting it as #10 goldens. Projects 08 and 10 retain their separate source
-responsibilities. The next batch is the
-[Arc 01 data and collections slice](arc01-core-language-lessons/slice02-data-and-collections/slice-plan.md).
+responsibilities. The current batch is the
+[Arc 02 Fetch and message channels slice](arc02-host-idioms/slice01-fetch-and-message-channels/slice-plan.md).
 
 When authorized, use the standard Two-Contributor Workflow unless the
 Operator selects another arrangement. Plan the next arc in detail when it
@@ -86,3 +86,6 @@ actions are outside this plan's delivery scope.
   Operator layout review before #10 golden adoption.
 - 2026-12-13 v1.2. Recorded renewed scope for the remaining portable examples
   in both arcs, with individual golden review gates.
+- 2026-12-13 v1.3. Closed Arc 01 at its approved source pin and opened
+  the first of two native host batches. The source inventory remains
+  the project-wide scope reference.

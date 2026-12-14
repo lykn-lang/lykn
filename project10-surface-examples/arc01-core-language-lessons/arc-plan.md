@@ -1,7 +1,7 @@
 ---
 project: project10-surface-examples
 arc: arc01-core-language-lessons
-status: active
+status: closed
 planned-release: null
 depends-on: []
 ---
@@ -18,7 +18,7 @@ layout proposal. The Operator accepted the three layouts for #10 on
 | --- | --- | --- |
 | [01 · Starter examples](slice01-starter-examples/slice-plan.md) | FizzBuzz, Church numerals and a factorial CLI, validated and approved as the first #10 golden source set | Closed locally |
 | [02 · Data and collections](slice02-data-and-collections/slice-plan.md) | Geometry and units, collection folds, scripted guessing, and in-memory record queries | Closed locally |
-| [03 · State and macros](slice03-state-and-macros/slice-plan.md) | Closure objects, account snapshots, local macros and a small goal planner | Active through layout review |
+| [03 · State and macros](slice03-state-and-macros/slice-plan.md) | Closure objects, account snapshots, local macros and a small goal planner | Closed locally |
 
 The first increment establishes the authoring and verification convention.
 Later work can reuse that convention. The
@@ -34,3 +34,5 @@ Later work can reuse that convention. The
   collections batch. Review each batch before adopting its #10 goldens.
 - 2026-12-13 v1.3. Closed the data batch at its approved golden revision
   and opened the final core-language batch through its layout gate.
+- 2026-12-13 v1.4. Closed Arc 01 at the approved eleven-file revision
+  after independent composition. Opened the host-idioms arc.
