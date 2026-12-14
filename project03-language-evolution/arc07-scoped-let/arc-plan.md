@@ -2,7 +2,7 @@
 project: project03-language-evolution
 arc: arc07-scoped-let
 status: active
-version: "0.3"
+version: "0.4"
 planned-release: unassigned
 depends-on: []
 related: [arc05-binding-semantics-and-hygienic-emission, project02-language-toolchain-alignment, project10-surface-examples]
@@ -55,3 +55,7 @@ remains unassigned.
   specified the book sidebar, and opened the first compiler slice.
 - 2026-12-13 v0.3. Recorded built-in hygienic lowering to staged
   initializers and nested immutable regions, and resumed increment 01.
+- 2026-12-14 v0.4. Native and public scoped let behavior independently
+  accepted at `28e5a22b`, including the kernel, empty-scope and macro
+  compatibility controls. The slice records open Git metadata cleanup.
+  Source-wide teaching audit and book narrative remain pending.

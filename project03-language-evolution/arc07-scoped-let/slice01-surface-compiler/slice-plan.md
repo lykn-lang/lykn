@@ -108,3 +108,15 @@ results at exact `3cc670e35edf0d1c42ddb93477f0af65d1ccd22c`.
 The full gate passed Rust and lint, then reported three JavaScript
 failures. Two involve prior bare-kernel syntax and diagnostic tests.
 One is a real loss of a sanctioned kernel mark during role traversal.
+
+## Accepted compiler behavior
+
+The final independently accepted source is
+`28e5a22b0a91a69957d54d9fbbb1b209af76f8bf`. Build, lint, Rust,
+1,673 corpus tests, 484 documentation tests and exact runtime controls
+are green. [Verification](cdc-verification.md#final-independent-feature-disposition)
+records the three real gate runs and [retrospective](cdc-retrospective.md)
+records process observations. SC-01–04 pass. SC-05 retains an open
+earlier source-commit trailer issue under the repository's Git
+requirements. The source and verification pin remain the dedicated
+task branch. No later increment has opened.

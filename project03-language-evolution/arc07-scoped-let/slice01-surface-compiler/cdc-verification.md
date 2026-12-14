@@ -83,3 +83,41 @@ The three earlier source commits have both attribution lines in
 their message bodies, separated by a blank line. Git parses only
 the final line as a trailer. The new iterator commit parses both.
 No commit history was rewritten.
+
+## Final independent feature disposition
+
+The independent Luna 6/high reviewer accepted
+`28e5a22b0a91a69957d54d9fbbb1b209af76f8bf` in a fresh private
+checkout. Its parent is `3cc670e35edf0d1c42ddb93477f0af65d1ccd22c`.
+The final delta is the public JS role walk, its byte-identical
+embedded copy, and the strict scalar-let diagnostic test. The
+original lax whole-and-destructure and marked-kernel transport
+tests passed on this revision without changing their assertions.
+
+CC, CDC and the independent reviewer all ran real `make check`
+with exit zero. The CDC run passed dependencies, citations, release
+build, Clippy, formatting, syntax/lint, Rust tests, 1,673 corpus
+tests with 75 steps, and 484 documentation tests. The independent
+reviewer repeated the three affected suites and scoped-let suite
+with 86 passed and no failures, and reproduced the native closure,
+order, array/object, empty-scope, macro-default, control-transfer
+and raw/escaped kernel runs. CDC repeated 16 native programs with
+byte-exact stdout, three identical compiler rejection diagnostics,
+and the public JS empty-scope and value output. The independent
+reviewer reported no remaining feature finding at this exact pin.
+
+The worktree is clean and its five commits from the original base
+are linear. The final two commits parse both co-author trailers.
+The initial implementation, strict-test follow-up, and scope-role
+correction contain both attribution lines with a blank between them.
+Git parses only the final line as part of the trailer block. This
+metadata requirement remains open under SC-05. It is independent
+of the accepted source and runtime behavior and requires explicit
+authority to rewrite those existing commits.
+
+The release branch advanced from `0ad98903` to `7c61da5c` while
+the task was in progress. This acceptance applies to the original
+task base and exact candidate. Integration needs its own exact
+revision and checks. The nested `lykn check` distinction noted
+above remains visible. Source-wide examples and book changes remain
+with the next increments.
