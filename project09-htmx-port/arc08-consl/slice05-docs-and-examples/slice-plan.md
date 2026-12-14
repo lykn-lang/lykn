@@ -3,7 +3,7 @@ project: project09-htmx-port
 arc: arc08-consl
 slice: slice05-docs-and-examples
 status: active
-version: "1.7"
+version: "1.8"
 planned-release: null
 depends-on: [slice01-standard-console-package, slice02-live-host-members, slice03-iterable-log-helpers]
 related: [project10-surface-examples, project08-maintenance]
@@ -258,7 +258,8 @@ Five corrective iterations maximum. No automatic source integration/release.
 | 2026-12-14 | cc-prompt-iteration03.md | Actual browser shim rejects static imports; retain valid no-import shim and document/use supported staged compiled-ESM route without runtime changes | continued by iteration04 |
 | 2026-12-14 | cc-prompt-iteration04.md | Duncan reviewed examples and requests both true threading double-log bodies use scalar log-lines; preserve branch boundaries, legacy failure and no #10 repin | retained by iteration05 |
 | 2026-12-14 | cc-prompt-iteration05.md | Same-model parallel ordinary Book CC with exact sixteen-path ownership; main CC keeps language/nuanced Book and first-class LLM/public-guide authoring decisions | first16 returned45/0; continued by iteration06 |
-| 2026-12-14 | cc-prompt-iteration06.md | Same Luna worker takes eight disjoint Part2 files; record root-only post-acceptance LANGUAGE promotion/push authority and separate Book boundary | active |
+| 2026-12-14 | cc-prompt-iteration06.md | Same Luna worker takes eight disjoint Part2 files; record root-only post-acceptance LANGUAGE promotion/push authority and separate Book boundary | both worker batches returned; retained by iteration07 |
+| 2026-12-14 | cc-prompt-iteration07.md | Root-approved exact Book implicit-return prose/display correction and narrow supported SKILL Counter lesson fidelity disposition | active |
 
 v1.1 refreshes the previously planned slice with actual source/book homes,
 explicit cherry-pick authority, preservation/golden boundaries and executable
@@ -310,3 +311,9 @@ Duncan's NEW root-only authority to integrate/push accepted LANGUAGE after final
 validation, pending root's separate upstream divergence reconciliation. All
 earlier contributor no-remote restrictions remain; Book is a separate unpromoted
 candidate. No source operation or remote action is delegated to this CDC/CC tree.
+
+v1.8 preserves the returned worker's actual implicit-return discrepancy and
+root-approved tiny touched-chapter correction via [iteration07](cc-prompt-iteration07.md).
+It also attributes the source SKILL baseline8/3 and intermediate candidate
+failures correctly, and requires exact supported Counter lesson/warning proof.
+No compiler changes, unrelated repairs, new model settings or relaxed gates.
