@@ -1,6 +1,6 @@
 ---
 status: active
-version: "1.3"
+version: "1.4"
 ---
 
 # Configuration and startup
@@ -118,8 +118,9 @@ and CDC reconciliation at exact388. CC first completes its canonical S02 report
 placement while loading this packet, then implements under the new allowlist.
 Prompt reading item3 uses guides/... as shorthand for actual source docs/guides/...
 (clarified before dependent edits); all named sections and obligations remain.
-No Operator pause. Current assignment is cc-prompt-iteration01.md, which
-repairs the independently observed metadata return defect in provisional1c6.
+No Operator pause. Current assignment is cc-prompt-iteration02.md, which
+repairs the actual74ab observer guard-completion failure; iteration01's
+metadata-return defect is fixed and natively witnessed, with its history kept.
 
 Version1.1 records dispatch, the resolved guide path and unchanged entry pin.
 
@@ -139,3 +140,10 @@ S03 references to future S04 load136/revealed143 delivery now resolve to Slice11
 timed/viewport delivery, executed immediately after ordinary Slice04. Registration
 and ordinary wildcard behaviors remain this slice; public API assertions stay09,
 queue scheduling06. No S03 criterion is reduced and original prompts are preserved.
+
+Version1.4 records the second correction after frozen74ab: full positive cases
+are retained, but eight guard runs timed out because observer parentheses made
+their case arms extra discarded if operands. Root released the fixture; fresh
+generated-output inspection and complete native guard sequences are required.
+Assignment cc-prompt-iteration02.md succeeds iteration01 and is active; no
+product defect or compiler-fix authority is inferred from this fixture failure.
