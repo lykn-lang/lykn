@@ -34,3 +34,18 @@ delivery proof. Keep its three rows and Arc08 CL-04/05 open. Re-enter on an
 accepted Arc03 logging revision with explicit composition authority. Do not
 substitute a handwritten demonstration/logger or weaken formal arc acceptance.
 The independent Slice05 docs rollout continues on its own clean pins.
+
+## Refreshed accepted caller check during Slice05
+
+CDC rechecked the live Arc03 plan after Slice02 closed. Its newly accepted pin
+is `388ce36794c6cf5127f8db61d6faa3ad1a717d96`; Slice03 configuration/startup is
+active and public logging still belongs to future Slice09. The live task branch
+already contains later configuration work, so it was not used as accepted input.
+Read-only commit-qualified `git show` of mod.lykn and `git grep` across lib/htmx,
+examples/htmx and test/htmx confirm the accepted barrel still exports only
+version/config/process/htmx. runtime.lykn:1029 constructs only those three public
+members and line1031 exports them. The accepted tree has no logAll/logNone,
+logger or console caller in that scoped search. The original finding above is
+retained at its actual pin; this refresh independently confirms the same missing
+prerequisite at the later accepted revision. No dirty source was borrowed, no
+new implementation was assigned, and Slice04/arc rows remain open.
