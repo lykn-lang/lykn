@@ -711,6 +711,28 @@ discussion. **Logged so the pending conversation is durable, not to pre-empt it.
 
 ## Language & docs
 
+### `D-2612-FRJS` — byte-equal authored JS can remain falsely stale after build
+
+- **What/where:** At source156e3822, CLI dist.rs `copy_js_to_build` copies only
+  differing bytes. main.rs `check_cross_compiler_freshness` still compares source
+  and built mtimes. Rebase-restamped identical authored JS can stay newer than
+  cached output after normal `lykn build`, so normal test replay refuses it.
+- **How found:** `dogfooding`, Project08 Arc06 final integration validation04.
+  One unchanged full make gate returned2 (Rust101), generated hygiene17/18;
+  `actual_lyk_policy_and_test_preflight_use_exact_source_root_names` failed with
+  stale-build diagnostic. New dist live-output tests4/4 passed separately.
+- **Causal evidence:** macro-imports-deno.js source mtime1797220658 versus built
+  1797211266, native cmp0. Root inspected exact copy/guard/test interaction;
+  no plugin semantic or book setup defect is inferred.
+- **Guess:** High for normal validation/developer usability; **Kind:** `bug`.
+- **Status:** `routed` — [preserved repair05](../project08-cli-plugins/arc06-uat/artifacts/final-integration-cc-prompt-iteration05.md)
+  and [current arc](../project08-cli-plugins/arc06-uat/arc-plan.md) own the
+  root-authorized two-path correction and regression. No new project/slice.
+- **Approved repair:** copy if bytes differ OR source newer; retain upstream
+  current-source staging, old-source/different-byte takeover and unchanged
+  freshness guard. No touch/cache-purge/stamp architecture. Closure requires
+  actual regression, full gates and independent affected review, not this route.
+
 ### `D-2607-N8RP` — surface `try` cannot produce a value; SKILL teaches kernel-only
 
 - **What:** DD-57's W-2 (position-aware `try`, D-2.γ, approved 2026-05-14) never

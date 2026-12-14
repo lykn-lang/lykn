@@ -2,7 +2,7 @@
 arc: arc06-uat
 project: project08-cli-plugins
 status: active
-version: "0.27"
+version: "0.28"
 implementation-source: release/0.6.x
 ---
 
@@ -16,6 +16,23 @@ produced; slice evidence stays in its owning slice's `artifacts/`. No empty
 artifact or close-record placeholders are created during planning.
 
 ## Current final integration assignment
+
+**Current bounded HOLD/repair:** validation04's single156 full gate failed
+MAKE2/inner Rust101 at generated hygiene17/18 after new dist4/4 passed. Exact
+normal JS replay reported stale root build output; dependent book gates halted.
+Actual source/build macro-helper bytes matched (cmp0) while source mtime was
+newer. Upstream byte-only copy failed the retained freshness contract even after
+normal fresh-artifacts. [Repair05](artifacts/final-integration-cc-prompt-iteration05.md)
+is explicitly root-authorized for dist.rs + one existing-target regression only:
+copy if bytes differ OR source newer, preserving live staging and all guards.
+No timestamp/cache/guard workaround or new freshness architecture. Same CC
+source/index/build lease follows narrow ack; sole repair review/affected39 and
+fresh full/book gates follow. Cross-project finding D-2612-FRJS is routed here.
+This is actual product repair; root assesses new exact CI authority after
+concrete review, not automatic expansion of pin-only approval. No CI push yet.
+All28/current platform/closing/ff/human states remain held, counts unchanged.
+
+### Latest-base validation checkpoint
 
 **Latest-base continuation:** the user instructed proceeding after pulling
 latest release9e67f9800a15e6747977ea5ba83a0ae389d8a4cf. Root clean-rebased
@@ -530,6 +547,10 @@ resolved or explicitly deferred with owners. P08-11 human project acceptance,
 P08-10 project composition and Arc04 adoption remain separate gates.
 
 ## Version history
+
+- v0.28 — 2026-12-13: actual latest156 gate exposed byte-equal/source-newer
+  copy versus unchanged freshness guard. Root authorized bounded two-path05,
+  existing-case regression and proper artifact refresh; no broader scope.
 
 - v0.27 — 2026-12-13: explicit latest-pull continuation onto9e67; root rebased
   unchanged13 to156, actual dist overlap retained. Narrow validation04/fresh38
