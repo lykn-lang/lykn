@@ -1,7 +1,7 @@
 ---
 project: project08-cli-plugins
 status: active
-version: "1.41"
+version: "1.42"
 planned-release: null
 implementation-source: release/0.6.x
 depends-on: []
@@ -22,6 +22,16 @@ core commands. Bitwig controller tooling is the first motivating consumer;
 the extension contract should serve unrelated domains too.
 
 ## Authorization and current status
+
+Current rebase: explicit user authority rewrote own task range onto new
+releaseead939c3; root clean3d8d9c9c/treeb27 retains all13 task patches and
+new upstream native semantic preparation. Old141 proof is historical/
+applicability only; obsolete147 CI proposal is cancelled, not approved/pushed.
+[Revalidation02](arc06-uat/artifacts/final-integration-cc-prompt-iteration02.md)
+uses same CC/reviewer, fresh full Mac/book, only one book current-help row,
+normal changed HTML/EPUB and16 fresh affected tests with earlier proof retained
+explicitly. New local-only893 payload/fresh Linux/external decision/integration/
+human gates remain open; all existing denominators/statuses unchanged.
 
 Current: [sole fresh LOCAL composition PASS141](arc06-uat/artifacts/initial-batch-composition-review.md#final-integrated-local-composition--pass-latest-linux-pending)
 reconciles all28 rows with51 selected native tests and actual public-v1/local-v2
@@ -650,6 +660,10 @@ implementer has been dispatched and no source files changed. Implementation,
 independent review, composition and human acceptance remain future work.
 
 ## Version history
+
+- v1.42 — 2026-12-13: Arc06 own-branch rebase authorized onto rewrittenead,
+  new3d tree requires appropriate fresh proof; old141/147 retained as history,
+  obsolete CI proposal cancelled. Narrow revalidation02 adds no feature/slice.
 
 - v1.41 — 2026-12-13: Arc06 sole independent local PASS141; exact local-only147
   Ubuntu payload ready for reserved concrete decision. All platform, integration

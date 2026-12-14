@@ -1,5 +1,11 @@
 # Arc06 ledger
 
+Rebase current: root3d8d9c9c over rewrittenreleaseead under explicit user
+authority; [revalidation02](artifacts/final-integration-cc-prompt-iteration02.md)
+keeps old141 proof as historical/applicability only, obsolete147 CI proposal
+cancelled. Fresh Mac/book/sole16/current893 payload/Linux/external decision/
+integration/human gates pending. Counts12done28open40/arc1done8open unchanged.
+
 Current: [sole fresh LOCAL PASS141](artifacts/initial-batch-composition-review.md#final-integrated-local-composition--pass-latest-linux-pending)
 accounts for28 rows/51 selected native tests/actual same-consumer public-local
 proof. Local-only147 Ubuntu payload is technically reviewed; reserved external

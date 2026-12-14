@@ -1,5 +1,11 @@
 # Project 08 ledger
 
+Rebase current: [authorized narrow revalidation02](arc06-uat/artifacts/final-integration-cc-prompt-iteration02.md)
+follows root3d8d9c9c over newreleaseead. Old141 evidence is historical/retained
+by applicability only; obsolete147 CI proposal cancelled. Fresh required
+current-tree/payload/Linux/integration/human gates stay open; project7done14open
+and Arc06 children12done28open40/arc1done8open unchanged.
+
 Current: [sole fresh local composition PASS141](arc06-uat/artifacts/initial-batch-composition-review.md#final-integrated-local-composition--pass-latest-linux-pending)
 and technically reviewed local-only147 Ubuntu payload reach the reserved
 external decision. No push/job/Linux/final disposition/local integration yet;

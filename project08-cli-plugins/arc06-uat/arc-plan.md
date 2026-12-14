@@ -2,7 +2,7 @@
 arc: arc06-uat
 project: project08-cli-plugins
 status: active
-version: "0.22"
+version: "0.23"
 implementation-source: release/0.6.x
 ---
 
@@ -16,6 +16,27 @@ produced; slice evidence stays in its owning slice's `artifacts/`. No empty
 artifact or close-record placeholders are created during planning.
 
 ## Current final integration assignment
+
+**Current rebase2026-12-13:** the user explicitly authorized own task-history
+rewrite onto new releaseead939c33ea62130b8904e9223c8b297a69b937b. Root's clean
+13-commit rebase is3d8d9c9c1328a87090c00808fb78fc0ff086856f/treeb27d6a0e0fe6be7f996791e3e0cd608fa65b5fc2;
+all13 range-diff entries unchanged. Canonical feature and v2 refs both3d;
+backup/pre-linear refs preserve362/141/147. Only upstream six-file native
+semantic preparation/policy delta changes the product tree. Task-range merges0;
+shared release older ancestry is retained. New [revalidation02](artifacts/final-integration-cc-prompt-iteration02.md)
+is the current assignment with preserved initial/correction01. Same CC/reviewer,
+fresh Mac/book + one book Check-help row + normal HTML/EPUB, sole16 affected
+tests/explicit retained earlier proof. No product feature or S04 reopen.
+
+Old141 LOCAL PASS/Mac/book/public proof below stays historical/applicability
+only. Old147 CI proposal is CANCELLED/obsolete, never approved or pushed.
+New local-only893839d9c11d55ab8ee24279719af2421d8711e6/treeadb226f0efaceb5b75eeae0ca192043523bde430
+has exact3d parent and sole repinned workflow/product diff0; fresh payload
+review and Duncan's reserved concrete external decision remain pending. No
+remote action. All28/current Linux/local integration/human gates and counts
+12done28open40/arc1done8open/project7done14open stay held.
+
+### Prior local checkpoint — superseded as current candidate
 
 **Current2026-12-13:** [sole fresh LOCAL composition PASS](artifacts/initial-batch-composition-review.md#final-integrated-local-composition--pass-latest-linux-pending)
 at141/treec00: all28-row applicability,51 selected native tests, actual saved-
@@ -429,6 +450,10 @@ resolved or explicitly deferred with owners. P08-11 human project acceptance,
 P08-10 project composition and Arc04 adoption remain separate gates.
 
 ## Version history
+
+- v0.23 — 2026-12-13: explicit user rebase authority onto rewrittenead/new3d;
+  preserve old refs/proof, cancel obsolete147 proposal, open narrow revalidation02
+  and repinned893 payload gate. No canonical/platform/integration/human closure.
 
 - v0.22 — 2026-12-13: sole local composition PASS141 with exact28-row
   applicability; actual local-only147 Ubuntu payload technically reviewed and
