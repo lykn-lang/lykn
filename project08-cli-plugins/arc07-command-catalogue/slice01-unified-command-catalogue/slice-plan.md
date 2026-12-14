@@ -2,7 +2,8 @@
 
 2026-12-14; initial assignment issued after root's complete packet review PASS.
 [Arc contract](../arc-plan.md), [acceptance ledger](ledger.md). Current assignment:
-this initial `cc-prompt.md`; CC intake/readback precedes explicit source lease.
+`cc-prompt-iteration01.md`, bounded test-only trait-import correction after the
+first committed gate failed. CC ack precedes the renewed one-path source lease.
 
 ## Useful increment and boundaries
 
@@ -151,3 +152,4 @@ fresh GH/local-release check, explicit path list/body file/adjacent trailers.
 | Assignment | Date/predecessor | Status |
 |---|---|---|
 |`arc07-command-catalogue/slice01-unified-command-catalogue/cc-prompt.md`|2026-12-14, initial|Issued after root full-packet PASS/fresh refs; coherent CC readback then explicit source lease; executed corrections0/5.|
+|`arc07-command-catalogue/slice01-unified-command-catalogue/cc-prompt-iteration01.md`|2026-12-14,466|First fullmake MAKE2 at test-module trait scope; bounded cfg(test) import, focused2 and current full gate. Prior focused pass predates import removal; original full raw absent/tool receipt attested. Correction1/5; no rows accepted.|
