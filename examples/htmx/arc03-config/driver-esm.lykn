@@ -30,7 +30,20 @@
         (set! driver:first-meta-only (= after-config:defaultSwapStyle "outerHTML"))
         (set! driver:nested-shared (= before-nested-config after-config:attributesToSettle))
         (set! driver:after-config-plain (= (Object:getPrototypeOf after-config) Object:prototype))
-        (if (= case-name "external-replacement")
-          (do
-            (set! htmx:config (Object:assign (obj) htmx:config (obj :defaultSwapStyle "outerHTML")))
-            (set! driver:external-export-stale (!= config htmx:config))))))))
+        null))))
+
+(document:addEventListener "htmx:afterOnLoad"
+  (fn (:any event)
+    (if (and (= case-name "external-replacement") (= event:target:id "run-response"))
+      (do
+        (bind driver window:__arc03Driver)
+        (bind first-target (document:getElementById "swap-target"))
+        (set! driver:external-first-target-same (= before-target first-target))
+        (set! driver:external-first-target-text first-target:textContent)
+        (set! htmx:config (Object:assign (obj) htmx:config (obj :defaultSwapStyle "outerHTML")))
+        (set! driver:external-export-stale (!= config htmx:config))
+        (set! driver:external-config-style htmx:config:defaultSwapStyle)
+        (bind second (document:getElementById "second-response"))
+        (bind status (document:getElementById "observer-status"))
+        (set! second:hidden false)
+        (set! status:textContent "Ready; click second request")))))

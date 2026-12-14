@@ -4,6 +4,7 @@
 (bind observer-file "target/lykn/htmx-browser/arc03-config-observer.js")
 (bind driver-esm-file "target/lykn/htmx-browser/arc03-config-driver-esm.js")
 (bind driver-global-file "target/lykn/htmx-browser/arc03-config-driver-global.js")
+(bind late-driver-file "target/lykn/htmx-browser/arc03-config-late-driver.js")
 (bind classic-file "target/lykn/htmx-browser/arc03-config-classic.js")
 (bind counts (new Map))
 (bind records (new Map))
@@ -66,6 +67,8 @@
     ("meta-malformed" (template "<button id=\"run-response\" hx-get=\"" path "\" hx-target=\"#swap-target\">Run</button>"))
     ("styles-disabled" (template "<button id=\"run-response\" hx-get=\"" path "\" hx-target=\"#swap-target\">Run</button>"))
     ("styles-custom" (template "<button id=\"run-response\" hx-get=\"" path "\" hx-target=\"#swap-target\">Run</button>"))
+    ("external-replacement"
+      (template "<button id=\"run-response\" hx-get=\"/receive?mode=" mode "&case=external-first\" hx-target=\"#swap-target\" hx-swap=\"innerHTML swap:0ms settle:0ms\">First request</button><button id=\"second-response\" hidden hx-get=\"/receive?mode=" mode "&case=external-second\" hx-target=\"#swap-target\">Second request</button>"))
     (_ (template "<button id=\"run-response\" hx-get=\"" path "\">Run</button>"))))
 
 (func page
@@ -76,11 +79,13 @@
     (match mode
       ("upstream" "<script src=\"/upstream.js\"></script>")
       ("classic" "<script src=\"/pkg/htmx/classic.js\"></script>")
+      ("late" "")
       (_ "<script type=\"module\" src=\"/pkg/htmx/mod.js\"></script>")))
   (bind driver
-    (if (= mode "esm")
-      "<script type=\"module\" src=\"/driver-esm.js\"></script>"
-      "<script type=\"module\" src=\"/driver-global.js\"></script>"))
+    (match mode
+      ("esm" "<script type=\"module\" src=\"/driver-esm.js\"></script>")
+      ("late" "<script src=\"/late-driver.js\"></script>")
+      (_ "<script type=\"module\" src=\"/driver-global.js\"></script>")))
   (template
     "<!doctype html><html><head><meta charset=\"utf-8\"><title>Arc03 config " mode " " case-name "</title>"
     (meta-markup case-name) "<script src=\"/observer.js\"></script>" product driver
@@ -113,16 +118,21 @@
          :hx-target (request:headers:get "HX-Target")
          :body-present body-present
          :body body))
+  (bind response-case (url:searchParams:get "case"))
   (bind response-body
-    (if (= (url:searchParams:get "case") "meta-truthy")
+    (if (= response-case "meta-truthy")
       "<div id=\"swap-target\">updated-meta-outer</div>"
-      (if (or (= (url:searchParams:get "case") "wildcard-parameter")
-              (= (url:searchParams:get "case") "wildcard-htmx-dash")
-              (= (url:searchParams:get "case") "wildcard-double-colon")
-              (= (url:searchParams:get "case") "wildcard-double-dash")
-              (= (url:searchParams:get "case") "wildcard-data"))
-        body
-        "<strong id=\"response-marker\">updated-response</strong>")))
+      (if (= response-case "external-second")
+        "<div id=\"swap-target\">updated-external-second</div>"
+        (if (= response-case "external-first")
+          "<strong id=\"external-first-marker\">first-response</strong>"
+          (if (or (= response-case "wildcard-parameter")
+              (= response-case "wildcard-htmx-dash")
+              (= response-case "wildcard-double-colon")
+              (= response-case "wildcard-double-dash")
+              (= response-case "wildcard-data"))
+            body
+            "<strong id=\"response-marker\">updated-response</strong>")))))
   (response response-body "text/html; charset=utf-8")))
 
 (async (func handle-request
@@ -147,6 +157,8 @@
       (response (await (Deno:read-text-file driver-esm-file)) "text/javascript; charset=utf-8"))
     ("/driver-global.js"
       (response (await (Deno:read-text-file driver-global-file)) "text/javascript; charset=utf-8"))
+    ("/late-driver.js"
+      (response (await (Deno:read-text-file late-driver-file)) "text/javascript; charset=utf-8"))
     ("/receive" (await (receive request url)))
     ("/fail" (await (receive request url)))
     ("/counts"

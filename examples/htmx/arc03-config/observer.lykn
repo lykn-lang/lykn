@@ -44,6 +44,12 @@
       (bind count-response
         (await (fetch (template "/counts?mode=" mode "&case=" case-name))))
       (bind count-result (await (count-response:json)))
+      (bind external-first-response
+        (await (fetch (template "/counts?mode=" mode "&case=external-first"))))
+      (bind external-first-count (await (external-first-response:json)))
+      (bind external-second-response
+        (await (fetch (template "/counts?mode=" mode "&case=external-second"))))
+      (bind external-second-count (await (external-second-response:json)))
       (bind style (document:querySelector "style"))
       (bind styles (document:querySelectorAll "style"))
       (bind target (document:getElementById "swap-target"))
@@ -53,6 +59,14 @@
              :case case-name
              :request-count count-result:count
              :request count-result:request
+             :external-first-count external-first-count:count
+             :external-first-request external-first-count:request
+             :external-second-count external-second-count:count
+             :external-second-request external-second-count:request
+             :external-first-target-same (?? driver:external-first-target-same null)
+             :external-first-target-text (?? driver:external-first-target-text null)
+             :late-imported (?? window:__arc03LateImported null)
+             :late-ready-state (?? window:__arc03LateReadyState null)
              :click-default-prevented (express click-default-prevented)
              :click-count (?? window:__arc03Clicks 0)
              :click-this (?? window:__arc03This null)
@@ -73,6 +87,8 @@
              :old-config-style-after-meta (?? driver:old-config-style-after-meta null)
              :config-after-style (?? driver:after-swap-style null)
              :config-export-after-same (?? driver:export-same-after null)
+             :external-export-stale (?? driver:external-export-stale null)
+             :external-config-style (?? driver:external-config-style null)
              :config-export-before-same (?? driver:before-export-same null)
              :config-plain-before (?? driver:before-config-plain null)
              :config-plain-after (?? driver:after-config-plain null)
@@ -104,17 +120,20 @@
           (set! status:textContent "Ready; click once")))
       (if (and (= name "htmx:evalDisallowedError") (= event:target:id "run-response"))
         (set! window:__arc03EvalDenied (+ (?? window:__arc03EvalDenied 0) 1)))
-      (if (and (= name "htmx:afterOnLoad") (= event:target:id "run-response"))
-        (finish)))))
+      (if (= name "htmx:afterOnLoad")
+        (if (= case-name "external-replacement")
+          (if (= event:target:id "second-response") (finish))
+          (if (= event:target:id "run-response") (finish)))))))
 
 (document:addEventListener "click"
   (fn (:any event)
     (bind target event:target)
-    (if (and target (target:closest "#run-response"))
+    (if (and target (target:closest "#run-response, #second-response"))
       (do
         (reset! click-start (performance:now))
         (setTimeout (fn () (reset! click-default-prevented event:defaultPrevented)) 0)
-        (setTimeout (fn () (finish)) 500))))
+        (if (or (= case-name "click-only") (= case-name "wildcard-cancel"))
+          (setTimeout (fn () (finish)) 500)))))
   (obj :capture true))
 
 (document:addEventListener "DOMContentLoaded"
