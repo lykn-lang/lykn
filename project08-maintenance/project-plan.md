@@ -1,7 +1,7 @@
 ---
 project: project08-maintenance
 status: active
-version: "1.2"
+version: "1.3"
 planned-release: null
 depends-on: []
 blocks: []
@@ -108,6 +108,13 @@ files after a source deletion. Confirm expected pruning and its interaction
 with handwritten JS, assets and declared exports before opening implementation.
 [Reproduction](slice04-source-module-imports/artifacts/reproduction-and-verification.md#independently-reproduced-maintenance-finding)
 
+[Slice07](slice07-live-dist-outputs/slice-plan.md) delivered the staging
+fix on `release/0.6.x` at `9e67f980`. Dist selects outputs backed by
+current member sources, and replacement JavaScript supplies its authored
+bytes even with an older timestamp. The integrated head passed
+`make check` and all six GitHub CI jobs.
+[Release and CI receipt](slice07-live-dist-outputs/artifacts/reproduction-and-verification.md#release-integration-and-ci-2026-12-13)
+
 ## Intake and programme definition of done
 
 The [project ledger](ledger.md) checks ongoing service obligations, not a claim
@@ -124,3 +131,4 @@ every remaining obligation is accepted or transferred to a real committed home.
   notes, confirmed the maintenance name/layout. Accounted for #3-7 and #9-12
   with six bounded slice candidates and two finite arcs; no implementation opened.
 - 2026-12-13 v1.2: Rolled up Slice04's verified source-import integration and recorded the warm orphan-output finding with a re-entry trigger.
+- 2026-12-13 v1.3: Recorded the completed Slice07 staging fix and release verification.
