@@ -1,0 +1,11 @@
+# Full core acceptance ledger
+
+| ID | Criterion | Verify | Significance | Origin | Status | Evidence | Notes |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| FC-01 | All 862 ordinary core cases, one explicit skip and catalog obligations retain explicit ownership/assertion dispositions | Reconcile immutable Arc01 index and full per-case walk against named slice evidence | correctness-grade | Full port | open | | Allocation is not execution; SSE28 separate. |
+| FC-02 | DOM/config/inheritance/trigger policies match the frozen core | Accepted Slices01–03 plus cross-feature native DOM/HTTP observations | correctness-grade | Arc01/Arc02 | open | | Includes BODY startup, wildcard/shadow and meta identity. |
+| FC-03 | Values, validation, scheduling, failure and security compose through real requests | Accepted Slices04–05, real HTTP/native controls and terminal traces | correctness-grade | Full core | open | | No fake XHR/time or exploit proof. |
+| FC-04 | Response/swap/history match complete core behavior | Accepted Slices06–07 and native multi-step/back-forward cases | correctness-grade | Full core | open | | Matching-ID settlement distinct from lifecycle classes. |
+| FC-05 | Full public API and extension host work for actual consumers | Accepted Slice08/09, native API/representative extension and graph proof | correctness-grade | Full core/SSE prerequisite | open | | Actual SSE remains Arc04. |
+| FC-06 | Final core package and child capabilities compose without unexplained differences | Fresh build/dist/generated-manifest consumer, actual ESM/IIFE, full case walk, independent arc composition | correctness-grade | Project HT-02 | open | | Useful declarations/adapters/full delivery retained by Arc05. |
+| FC-07 | All retained findings and tactical holds have explicit resolutions | Silent-drop walk, exact gates, independent judgment and CDC arc retrospective | serious | CF3.2 | open | | Open ordinary core blocker prevents complete status. |

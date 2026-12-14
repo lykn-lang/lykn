@@ -1,0 +1,111 @@
+---
+project: project09-htmx-port
+arc: 03
+status: active
+version: "1.0"
+planned-release: null
+---
+
+# Full htmx core parity
+
+Deliver the complete frozen htmx 2.0.11 CORE contract in surface Lykn through
+actual `lib/htmx`. The Operator authorized planning and continuous Autonomous
+execution of this arc until completion or a concrete blocker, without a pause
+between slices. Local candidates and planning commits are authorized; integration,
+remote writes, publication and release are separate authorities.
+
+## Current execution contract
+
+Canonical planning is branch `planning`, `.worktrees/planning`, under this
+established Project09 layout. Source is branch `codex/project09-arc03-core-parity`,
+worktree `/Users/oubiwann/lab/lykn/lang/.worktrees/project09-arc03-core`, opening
+commit `fede5999b6b40bc4e35637e7edf95ae759445345` (verified release/0.6.x tip).
+Do not synchronize the entire planning branch or disturb concurrent Arc08,
+scoped-let or other work. Each mutable source checkout has one owner: CC.
+CDC owns this arc's planning; root owns separate exact-commit gates and native
+in-app browser observations.
+
+| Role | Assigned context/settings | Authority |
+| --- | --- | --- |
+| CDC | `/root/slice01_cdc`, requested Sol 6.1/high | Arc design, assignments, reconciliation and local close |
+| Implementation | Luna 6/high, context recorded in issued slice prompt | Explicit source allowlist and CC artifacts |
+| Independent review | `/root/slice01_cdc/arc03_review`, Luna 6/high | Independent source/package verification and acceptance judgment |
+| Browser/integrated gates | `/root` | Actual in-app native interactions and disposable exact-commit Make gates |
+
+Models/settings follow the Operator's explicit selection; no fallback is authorized.
+Apply collaboration-framework 3.2.0, AGENTS and source-owned Lykn guides.
+
+## Full denominator and evidence contract
+
+The immutable [Arc01 case index](../arc01-compatibility-baseline/slice01-upstream-contract/artifacts/case-index.tsv)
+and [file map](../arc01-compatibility-baseline/slice01-upstream-contract/artifacts/test-file-behavior-map.md)
+contain **862 ordinary core declarations plus one explicit upstream skip across
+50 configured files (33 attribute and 17 core)**. SSE's 28 declarations are
+separate. The pinned source is upstream `fa978b24e75fb03c137bf2cdae4fef0e711cf8a1`.
+Each core declaration is identified by repository/path/line and retains its
+assertion obligations, including shared assertions and cases spanning slices.
+A per-case disposition must name responsible slice, actual evidence, checked
+assertions and remaining limits. Allocation or static inspection is not a pass.
+The upstream skipped src-script case remains a named upstream skip, not an
+executed success. No ordinary required case may disappear into an aggregate
+unit-test count or silently become optional. API/config/source contracts outside
+these declarations remain in the denominator through the Arc01 catalogs.
+
+Consume upstream test bodies as immutable behavioral specifications. Do not run
+sinon/fake-XHR/fake-clock paths as acceptance evidence. Use real native HTTP,
+DOM/history/time/browser APIs, actual package consumers, and proportionate source
+inspection for genuinely static claims. All authored research/tool/JSON logic
+is Lykn; no Python execution is permitted and no parity exception exists.
+Preserve unexpected attempts separately from corrections. Harmless local values
+suffice for security-policy checks; exploit proofs are outside scope.
+
+## Ordered usable increments
+
+The following are capability boundaries; detail each just before dispatch and
+split oversized entries while preserving every obligation and iteration history.
+Five corrective iterations per slice are the framework limit; exhaustion is a
+real escalation, not authority to reset by renaming.
+
+| Slice | Capability and dependency |
+| --- | --- |
+| [01 DOM process lifecycle](slice01-dom-process-lifecycle/slice-plan.md) | Startup BODY load, safe public process/re-init, process callbacks, dynamic disable and ordinary target ownership. Builds on accepted Arc02 requests/swaps. |
+| 02 Configuration, inheritance and DOM queries | Full config/default/meta/indicator-style behavior, extended selectors and inheritance/disinherit, wildcard processing and ShadowRoot boundaries. Supplies later trigger/request policies. |
+| 03 Trigger language and native activation | Tokenization, events/filters/modifiers/from/target/once/changed/delay/throttle, polling/reveal/intersect, focused submitter behavior and native lifecycle. |
+| 04 Request values and validation | Include/params/vals/vars, full FormData proxy/coercion, validation/multipart, request/headers/confirm/prompt and public values composition. |
+| 05 Request scheduling and failure | Sync/queue/abort/timeout/network errors, indicators/disabled elements, URL/config security and full lifecycle/error semantics. |
+| 06 Response and swap composition | Headers/redirects/status configuration, OOB/select-OOB/partials/preserve/title/focus/scroll/transitions, matching-ID attributesToSettle, BODY cases and cleanup. |
+| 07 Navigation and history | Boost, push/replace, cache/exclusion/restoration/popstate and actual browser back/forward composition. |
+| 08 Public API and extension host | Complete imperative/DOM/event/logging/internals extension contracts, unmodified representative extension consumer and core-only graph. Actual consl adoption coordinated with Arc08 if its required contract is accepted. |
+| 09 Full-core reconciliation | Remaining regressions/performance/shadow/script/config interactions and all-case assertion walk, cross-slice real core composition and independent arc acceptance. No deferred core feature is waived by this final row. |
+
+## Dependencies and retained boundaries
+
+Accepted Arc02 source is integrated in the opening pin. Its [follow-ups](../arc02-core-request-and-swap/artifacts/full-core-follow-ups.md)
+are adopted here: initial BODY load in Slice01; matching-ID attributesToSettle in
+Slice06; remaining request/trigger/config/security/history/API/extension obligations
+in Slices02–09. Prior paired receipts apply only to their exact behaviors/bytes;
+reconcile affected evidence after changes. The actual package route is already
+proven at the opening pin, but every changed candidate still takes real build/dist,
+fresh generated-manifest consumer and browser artifact checks.
+
+Actual official SSE translation/native EventSource remains Arc04. Full supported
+adapters/declarations/licensing/reproduction remain Arc05, and Canopy adoption and
+explicit human project acceptance remain Arc06/project. These are not excuses to
+defer their required core interfaces. Arc07's historical ADT claims and Arc08's
+independent library lane retain separate owners; no artificial ADT dependency.
+
+## Closure and blockers
+
+A slice closes only after independent row acceptance, exact source/gate attribution,
+CDC reconciliation and retrospective. Root runs clean no-dist `make test-suite`
+and canonical `make check` on final exact commits while review/browser work runs.
+Full arc close requires independent composition, every ordinary core case and
+catalog obligation resolved, no pending core hold, and a retained limitations walk.
+A genuine compiler/host prerequisite blocker names the smallest real witness,
+affected rows, owner and re-entry input; continue independent ready scope first.
+No missing evidence is converted into product parity or a justified no-op.
+
+## Version history
+
+- v1.0, 2026-12-14: Opened under explicit full-core Autonomous authorization,
+  pinned integrated Arc02 baseline and separated ordinary/skip/SSE populations.
