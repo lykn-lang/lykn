@@ -38,6 +38,10 @@ Source paths: `crates/lykn-cli/src/main.rs`,
 fixtures or generated snapshots. Source build/test lease belongs CC only after
 root/CDC handoff; return before independent checks. CDC handles planning.
 
+Current review: HELD atfbef for three process-fixture defects (Unix executable
+copy, UID-dependent read error and inherited colour); product route review
+passes. Correction01 changes only tests/native_lint.rs; no S02 dispatch.
+
 Durable raw results and concise intake/execution evidence live in `artifacts/`
 when needed to preserve actual outputs; `closing-report.md` supplies row walk,
 artifact inventory and bubble-up. Independent `cdc-verification.md` and
@@ -52,6 +56,9 @@ artifact inventory and bubble-up. Independent `cdc-verification.md` and
   catalog check; intake/readback precedes CDC's source/build/test lease transfer.
   Pre-issue source refresh af→d5 changes14 incoming paths, none in S01's
   inspected implementation contract; no new iteration, corrections0/5.
+- 2026-12-14 `cc-prompt-iteration01.md`, predecessor `cc-prompt.md`, issued for
+  root's fixed-ref fixture findings; current assignment correction01,1/5 on
+  acknowledgment. Initial production proof retained; no acceptance yet.
 
 ## Version history
 
