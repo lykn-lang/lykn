@@ -1645,3 +1645,37 @@ All source corrections remain open.
   remote ticket or release action is authorized by this record. Before repair,
   establish the intended expression-role contract and native/public applicability
   with real receipts; preserve this narrow failure and its successful control.
+
+## D-2612-IFAR — extra if operands accepted while later fixture arms disappear
+
+- **Discovered:** 2026-12-14 during Project09 Arc03 S03 native wildcard/disable
+  verification. **How found:** dogfooding plus root generated-output inspection.
+  **Guess:** correctness-grade diagnostic gap: malformed source can compile
+  successfully while author-intended statements are absent. **Kind:** gap
+  candidate. **Status:** open; not a diagnosed compiler implementation defect.
+- **Exact input:** source branch codex/project09-arc03-core-parity-verified,
+  commit `74ab0828c58e6b0feb7678bb743fc5941559c501`,
+  `examples/htmx/arc03-config/observer.lykn:196–214`. A missing close leaves the
+  later innerHTML/static-security/dynamic-security conditionals inside the
+  earlier cleanup `if` as extra operands. The user-authored fixture shape is
+  erroneous; this candidate concerns its acceptance without an arity diagnostic.
+- **Observed evidence:** pinned native CLI SHA
+  `419ea3e2801ba68da853f63bc0b4b2095250d4a44be999afa6e6c30b4d656034`
+  compiled the fixture successfully. Root's real browser run reached the expected
+  static0/dynamic1 HTTP counts but eight guard actions timed out before Complete;
+  root inspected generated observer.js and found the later completion arms
+  missing. CC inspected the corrected generation, and CDC inspected the exact
+  frozen input. This is attributed actual-run evidence, not a fresh isolated
+  minimal reproduction, public-compiler matrix or emitter-cause diagnosis.
+  [Preserved failure and correction receipts](../project09-htmx-port/arc03-full-core-parity/slice03-configuration-and-startup/artifacts/reproduction.md#iteration02-observer-completion-arm-repair-current-native-batch-pending).
+- **Port disposition:** correctly close the independent conditionals in source;
+  never patch generated JS. Corrected fixture commit
+  `8fbb9b4e8217bed3c930ed03bc80e8aadc8c4d29` emits both guard branches and root's
+  fresh native guard sequences completed. This repairs the fixture, not the
+  compiler diagnostic candidate. It is not an Arc03 product blocker.
+- **Owner/destination:** retained in this register pending compiler-maintenance
+  triage; no committed destination assigns a repair, so not routed. Re-entry
+  needs the intended if-arity/diagnostic contract and a tiny real exact-pin
+  reproduction/control before deciding whether and where a diagnostic belongs.
+  No compiler implementation, broad inquiry, external ticket or release action
+  is authorized by this record.
