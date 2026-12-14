@@ -45,6 +45,7 @@
     (match case-name
       ("local-missing" " hx-target=\"#missing-local\"")
       ("inherited-missing" "")
+      ("this-parent" "")
       ("data-alias" " data-hx-target=\"#swap-target\"")
       ("this-empty-hx" " hx-target=\"\"")
       ("this-empty-data" " data-hx-target=\"\"")
