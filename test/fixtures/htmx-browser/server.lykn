@@ -42,9 +42,11 @@
   (bind request-form-case
     (or (= case-name "post-form") (= case-name "get-form") (= case-name "delete-form") (= case-name "put-form")
       (= case-name "config-mutate") (= case-name "config-cancel") (= case-name "beforeRequest-cancel")
-      (= case-name "beforeSend-cancel") (= case-name "config-verb") (= case-name "submitter-override")))
+      (= case-name "beforeSend-cancel") (= case-name "config-verb") (= case-name "submitter-override")
+      (= case-name "config-splice-delete") (= case-name "config-splice-insert")
+      (= case-name "submitter-collision-post") (= case-name "submitter-collision-get")))
   (bind form-verb
-    (if (or (= case-name "get-form") (= case-name "config-verb")) "get"
+    (if (or (= case-name "get-form") (= case-name "config-verb") (= case-name "submitter-collision-get")) "get"
       (if (= case-name "delete-form") "delete"
         (if (= case-name "put-form") "put" "post"))))
   (bind request-route
@@ -71,6 +73,9 @@
         "<input name=\"disabled\" value=\"omit\" disabled><fieldset disabled><input name=\"fieldset\" value=\"omit\"></fieldset>"
         "<select name=\"colors\" multiple><option value=\"red\" selected>Red</option><option value=\"green\">Green</option><option value=\"blue\" selected>Blue</option></select>"
         "<textarea name=\"note\">two words & plus+</textarea>"
+        (if (or (= case-name "submitter-collision-post") (= case-name "submitter-collision-get"))
+          "<input name=\"intent\" value=\"draft\">"
+          "")
         (if (= case-name "submitter-override")
           (template "<button id=\"run-response\" type=\"submit\" name=\"intent\" value=\"normal\" formmethod=\"patch\" formaction=\"/receive?mode=" mode "&case=" case-name "&source=submitter\">Submit PATCH override</button></form>")
           "<button id=\"run-response\" type=\"submit\" name=\"intent\" value=\"save\">Submit form</button></form>"))

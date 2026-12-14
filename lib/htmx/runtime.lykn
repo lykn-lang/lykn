@@ -129,7 +129,8 @@
   (bind name (element:getAttribute "name"))
   (bind kind (if element:type (element:type:toLowerCase) ""))
   (bind disabled-fieldset (element:closest "fieldset[disabled]"))
-  (if (or (= name null) (= name "") element:disabled disabled-fieldset
+  (if (or (not (element:matches "input,select,textarea"))
+        (= name null) (= name "") (= (typeof element:value) "undefined") element:disabled disabled-fieldset
         (= kind "button") (= kind "submit") (= kind "reset") (= kind "image") (= kind "file"))
     null
     (if (and (or (= kind "checkbox") (= kind "radio")) (not element:checked))
@@ -143,7 +144,7 @@
   :args (:any element :string verb :any event :any submitter)
   :returns :any
   :body
-  (bind related-form (if (element:matches "form") element element:form))
+  (bind related-form (if (element:matches "form") element (?? element:form (element:closest "form"))))
   (bind form-data
     (if (element:matches "form")
       (new FormData element)
@@ -157,7 +158,11 @@
       (bind submitter-name (submitter:getAttribute "name"))
       (if (and (!= submitter-name null) (!= submitter-name ""))
         (do
+          (bind existing-values (form-data:getAll submitter-name))
           (form-data:delete submitter-name)
+          (if (!= verb "get")
+            (for-of value existing-values
+              (form-data:append submitter-name value)))
           (form-data:append submitter-name submitter:value)))))
   form-data)
 
@@ -197,8 +202,7 @@
   :returns :void
   :body
   (form-data:delete name)
-  (for-of value values
-    (form-data:append name value)))
+  (values:forEach (fn (:any value) (form-data:append name value))))
 
 (func form-data-array-proxy
   :args (:any form-data :string name :any values)
@@ -208,20 +212,17 @@
     (obj
       :get
         (fn (:any target :any key :any receiver)
-          (bind value (Reflect:get target key receiver))
+          (bind value (Reflect:get target key target))
           (if (= key "push")
-            (fn (:any value)
-              (target:push value)
-              (form-data:append name value)
+            (fn (:any item)
+              (target:push item)
+              (form-data:append name item)
               (get globalThis "undefined"))
-            (if (= key "splice")
-              (fn (:number start :number delete-count :any inserted)
-                (bind removed
-                  (if (= inserted (get globalThis "undefined"))
-                    (target:splice start delete-count)
-                    (target:splice start delete-count inserted)))
+            (if (= (typeof value) "function")
+              (fn ((rest :any args))
+                (Reflect:apply value target args)
                 (sync-form-data-array form-data name target)
-                removed)
+                (get globalThis "undefined"))
               value)))
       :set
         (fn (:any target :any key :any value)

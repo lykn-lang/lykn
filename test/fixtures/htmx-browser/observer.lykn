@@ -15,6 +15,7 @@
   (bind before-swap-xhr-is-real (cell false))
   (bind before-on-load-and-swap-share-xhr (cell false))
   (bind config-request-observation (cell null))
+  (bind splice-result-undefined (cell null))
   (bind before-request-cancelled (cell false))
   (bind before-send-default-prevented (cell false))
   (bind native-click-default-prevented (cell null))
@@ -170,6 +171,14 @@
           (set! detail:timeout 0)))
       (if (= case-name "config-verb")
         (set! detail:verb "post"))
+      (if (or (= case-name "config-splice-delete") (= case-name "config-splice-insert"))
+        (do
+          (bind repeated detail:parameters:tag)
+          (bind result
+            (if (= case-name "config-splice-delete")
+              (repeated:splice 1)
+              (repeated:splice 1 0 "green" "gold")))
+          (reset! splice-result-undefined (= (typeof result) "undefined"))))
       (if (= case-name "external-path")
         (set! detail:path "https://example.invalid/blocked"))
       (if (= case-name "config-cancel")
@@ -180,6 +189,7 @@
           :verb detail:verb
           :path detail:path
           :parameter-tag-count tag-values:length
+          :splice-result-undefined (express splice-result-undefined)
           :cancelled event:defaultPrevented
           :headers-own-config (Reflect:has detail:headers "X-Lykn-Config")))))
   (document:body:addEventListener "htmx:beforeRequest"
