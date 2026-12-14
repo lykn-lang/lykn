@@ -46,17 +46,14 @@
   :body
   (if (= goals:length 0)
     (obj :facts facts :trace #a())
-    (do
-      (bind first-goal (get goals 0))
-      (bind rest-goals (goals:slice 1))
-      (bind first-result
-        (achieve-goal facts first-goal operations active))
+    (let (first-goal (get goals 0)
+          rest-goals (goals:slice 1)
+          first-result (achieve-goal facts first-goal operations active))
       (if (= first-result null)
         null
-        (do
-          (bind rest-result
-            (achieve-preconditions
-              first-result:facts rest-goals operations active))
+        (let (rest-result
+              (achieve-preconditions
+                first-result:facts rest-goals operations active))
           (if (= rest-result null)
             null
             (obj
@@ -74,33 +71,29 @@
     (obj :facts facts :trace #a())
     (if (includes-fact active goal)
       null
-      (do
-        (bind producer
+      (let (producer
           ((get operations "find")
             (fn (:object operation)
               (includes-fact operation:adds goal))))
         (if (= producer undefined)
           null
-          (do
-            (bind next-active (conj active goal))
-            (bind preconditions
+          (let (next-active (conj active goal)
+                preconditions
               (achieve-preconditions
                 facts producer:preconditions operations next-active))
             (if (= preconditions null)
               null
-              (do
-                (bind preconditions-hold
+              (let (preconditions-hold
                   ((get producer:preconditions "every")
                     (fn (:string prerequisite)
                       (includes-fact preconditions:facts prerequisite))))
                 (if (! preconditions-hold)
                   null
-                  (do
-                    (bind with-deletes
+                  (let (with-deletes
                       ((get preconditions:facts "filter")
                         (fn (:string fact)
-                          (not (includes-fact producer:deletes fact)))))
-                    (bind with-adds
+                          (not (includes-fact producer:deletes fact))))
+                        with-adds
                       (array
                         (spread with-deletes)
                         (spread producer:adds)))
@@ -111,7 +104,7 @@
                           (spread preconditions:trace)
                           producer:action))))))))))))
 
-(bind school-operations
+(let (school-operations
   #a((obj
        :action "telephone-shop"
        :preconditions #a("have-phone-book")
@@ -126,14 +119,12 @@
        :action "drive-son-to-school"
        :preconditions #a("car-works" "son-at-home")
        :adds #a("son-at-school")
-       :deletes #a("son-at-home"))))
-
-(bind initial-facts #a("have-phone-book" "car-needs-battery" "son-at-home"))
-(bind already (achieve-goal initial-facts "son-at-home" school-operations #a()))
-(bind solved (achieve-goal initial-facts "son-at-school" school-operations #a()))
-(bind unsolved (achieve-goal #a("son-at-home") "son-at-school" school-operations #a()))
-
-(bind cycle-operations
+       :deletes #a("son-at-home")))
+      initial-facts #a("have-phone-book" "car-needs-battery" "son-at-home")
+      already (achieve-goal initial-facts "son-at-home" school-operations #a())
+      solved (achieve-goal initial-facts "son-at-school" school-operations #a())
+      unsolved (achieve-goal #a("son-at-home") "son-at-school" school-operations #a())
+      cycle-operations
   #a((obj
        :action "cycle-a"
        :preconditions #a("cycle-b")
@@ -143,14 +134,13 @@
        :action "cycle-b"
        :preconditions #a("cycle-a")
        :adds #a("cycle-b")
-       :deletes #a())))
-(bind cycle (achieve-goal #a() "cycle-a" cycle-operations #a()))
-
-(console:log
-  (JSON:stringify
-    (obj
-      :already already:trace
-      :solved solved:trace
-      :removedHome (! (includes-fact solved:facts "son-at-home"))
-      :unsolved unsolved
-      :cycle cycle)))
+       :deletes #a()))
+      cycle (achieve-goal #a() "cycle-a" cycle-operations #a()))
+  (console:log
+    (JSON:stringify
+      (obj
+        :already already:trace
+        :solved solved:trace
+        :removedHome (! (includes-fact solved:facts "son-at-home"))
+        :unsolved unsolved
+        :cycle cycle))))

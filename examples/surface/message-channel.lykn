@@ -26,35 +26,34 @@
       (port:start))))
 
 ;; These local ports carry event data; they do not model cross-process addressing.
-(bind channel (new MessageChannel))
-(bind sender channel:port1)
-(bind receiver channel:port2)
+(let (channel (new MessageChannel)
+      sender channel:port1
+      receiver channel:port2)
+  (try
+    ;; One-way message: listen first, then send and await the port's event.
+    (bind hello-promise (await-message receiver))
+    (sender:postMessage "hello")
+    (bind one-way (await hello-promise))
 
-(try
-  ;; One-way message: listen first, then send and await the port's event.
-  (bind hello-promise (await-message receiver))
-  (sender:postMessage "hello")
-  (bind one-way (await hello-promise))
+    ;; The receiver replies on its opposite-direction port after receiving ping.
+    (bind request-promise
+      (new Promise
+        (fn (:function resolve)
+          (receiver:addEventListener
+            "message"
+            (fn (:any event)
+              (resolve event:data)
+              (receiver:postMessage "pong"))
+            (obj :once true))
+          (receiver:start))))
+    (bind reply-promise (await-message sender))
+    (sender:postMessage "ping")
+    (bind request (await request-promise))
+    (bind reply (await reply-promise))
 
-  ;; The receiver replies on its opposite-direction port after receiving ping.
-  (bind request-promise
-    (new Promise
-      (fn (:function resolve)
-        (receiver:addEventListener
-          "message"
-          (fn (:any event)
-            (resolve event:data)
-            (receiver:postMessage "pong"))
-          (obj :once true))
-        (receiver:start))))
-  (bind reply-promise (await-message sender))
-  (sender:postMessage "ping")
-  (bind request (await request-promise))
-  (bind reply (await reply-promise))
-
-  (console:log
-    (JSON:stringify
-      (obj :oneWay one-way :request request :reply reply)))
-  (finally
-    (sender:close)
-    (receiver:close)))
+    (console:log
+      (JSON:stringify
+        (obj :oneWay one-way :request request :reply reply)))
+    (finally
+      (sender:close)
+      (receiver:close))))

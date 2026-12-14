@@ -44,14 +44,13 @@
       (Promise:all
         (urls:map (fn (:string url) (read-body url)))))))
 
-(bind data-urls
-  #a(
-    "data:text/plain,first"
-    "data:text/plain,second"
-    "data:text/plain,caf%C3%A9"))
-(bind sequential (await (fetch-sequentially data-urls)))
-(bind concurrent (await (fetch-concurrently data-urls)))
-
-(console:log
-  (JSON:stringify
-    (obj :sequential sequential :concurrent concurrent)))
+(let (data-urls
+      #a(
+        "data:text/plain,first"
+        "data:text/plain,second"
+        "data:text/plain,caf%C3%A9")
+      sequential (await (fetch-sequentially data-urls))
+      concurrent (await (fetch-concurrently data-urls)))
+  (console:log
+    (JSON:stringify
+      (obj :sequential sequential :concurrent concurrent))))

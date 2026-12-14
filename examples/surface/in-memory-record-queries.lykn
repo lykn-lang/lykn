@@ -14,6 +14,7 @@
 ;; Run from the repository root: lykn run examples/surface/in-memory-record-queries.lykn
 
 ;; The key is each name, so Map iteration preserves the requested row order.
+;; This module-level table is shared by the three independent query examples.
 (bind people (new Map))
 (people:set "Jean" (obj :city "Paris" :job "waiter"))
 (people:set "Gerard" (obj :city "Paris" :job "driver"))
@@ -25,18 +26,18 @@
   :args (:array entry :string city :any excluded-job)
   :returns :boolean
   :body
-  (bind person (get entry 1))
-  (and
-    (= person:city city)
-    (or (= excluded-job null) (!= person:job excluded-job))))
+  (let (person (get entry 1))
+    (and
+      (= person:city city)
+      (or (= excluded-job null) (!= person:job excluded-job)))))
 
 (func project-person
   :args (:array entry)
   :returns :array
   :body
-  (bind name (get entry 0))
-  (bind person (get entry 1))
-  #a(name person:job))
+  (let (name (get entry 0)
+        person (get entry 1))
+    #a(name person:job)))
 
 (func query-people
   :args (:any employee-map :string city :any excluded-job)
@@ -46,13 +47,12 @@
     (:filter (fn (:array entry) (matches-query entry city excluded-job)))
     (:map (fn (:array entry) (project-person entry)))))
 
-(bind paris (query-people people "Paris" null))
-(bind non-painters (query-people people "Paris" "painter"))
-(bind absent (query-people people "Tokyo" null))
-
-(console:log
-  (JSON:stringify
-    (obj
-      :paris paris
-      :nonPainters non-painters
-      :absent absent)))
+(let (paris (query-people people "Paris" null)
+      non-painters (query-people people "Paris" "painter")
+      absent (query-people people "Tokyo" null))
+  (console:log
+    (JSON:stringify
+      (obj
+        :paris paris
+        :nonPainters non-painters
+        :absent absent))))

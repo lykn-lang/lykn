@@ -130,7 +130,7 @@ Note: document paths are relative to the lykn project root.
 ### Converting JS to lykn
 
 1. **Load surface forms reference**: `docs/guides/00-lykn-surface-forms.md`
-2. **Map declarations**: `const` → `bind`, `let` → `bind` + `cell`, remove all `var`
+2. **Map declarations**: `const` → `bind`; use surface `let` for immutable body-local groups and `cell` for reassigned state; remove all `var`
 3. **Map functions**: `function` → `func` (add type annotations, contracts), arrows → `fn`/`lambda`
 4. **Map control flow**: `if/else` → `(if ...)`, ternary → `(? ...)`, `switch` on tagged data → `match`
 5. **Map objects**: `{ key: val }` → `(obj :key val)`, `{ ...a, key: val }` → `(assoc a :key val)`
@@ -171,11 +171,11 @@ Note: document paths are relative to the lykn project root.
 
 ## Bindings & Mutation
 
-- **`bind` for all values** — immutable by default. No `const`/`let`/`var` in surface syntax. **MUST**
+- **`bind` for surrounding-scope values** — immutable by default. No `const`/`var` in surface syntax. **MUST**
 - **Type annotation on `bind`** (DD-24): `(bind :number result (compute))`. Non-literal initializers get runtime type checks (same checks as `func`/`fn`). Literal initializers are verified at compile time (no runtime check). Type-incompatible literals are compile errors. Stripped by `--strip-assertions`. **SHOULD**
-- **Grouped `bind` for related local values** (D-2608-LBND): one `(bind ...)` may contain several sequential name/value pairs. Later initializers can reference earlier names. Typed pairs use `:type name value` inside the group. **SHOULD**
+- **Grouped `bind` for related surrounding-scope values** (D-2608-LBND): one `(bind ...)` may contain several sequential name/value pairs. Later initializers can reference earlier names. Typed pairs use `:type name value` inside the group. Use `let` when the group belongs only to one body. **SHOULD**
 - **Surface `let` for body-local sequential values**: `(let (name value next-name next-value) body...)` creates immutable bindings visible to later initializers and the body, then discards their lexical scope. Each initializer runs before its own name is introduced. Typed pairs, destructuring patterns, defaults, discards and rest patterns are supported; each initializer runs once. Use `cell` for mutation; `kernel:let` remains the explicit mutable declaration escape.
-- **`cell` for controlled mutation**: `(bind counter (cell 0))`. **MUST** use `cell` when mutation is needed — never reach for kernel `let`.
+- **`cell` for controlled mutation**: `(bind counter (cell 0))`. **MUST** use `cell` when mutation is needed; reserve `kernel:let` for explicit JavaScript declaration interop.
 - **`swap!` to update**: `(swap! counter (fn (:number n) (+ n 1)))`. The `!` suffix signals mutation. **MUST**
 - **`reset!` to replace**: `(reset! counter 0)`. **MUST**
 - **`express` to read**: `(express counter)` reads the cell's current value. **MUST**
@@ -190,11 +190,12 @@ Note: document paths are relative to the lykn project root.
 ;; Type annotation — runtime check on non-literal (DD-24)
 (bind :number result (compute-something))
 
-;; Related local values — sequential, earlier names visible later
-(bind
-  email record:email
-  role (?? record:role "user")
-  label (role-label role))
+;; Related values that feed one result — sequential and body-local
+(let
+  (email record:email
+   role (?? record:role "user")
+   label (role-label role))
+  (obj :email email :role role :label label))
 
 ;; Body-local values — each initializer runs before its own binding exists
 (let (amount 4

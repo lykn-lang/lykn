@@ -1,4 +1,5 @@
 ;; External lykn file loaded via <script src="...">
-(bind el (document:get-element-by-id "output"))
-(bind now (new Date))
-(set! el:inner-HTML (template "<p>Loaded at " (now:to-locale-time-string) "</p>"))
+(let (el (document:get-element-by-id "output")
+      now (new Date))
+  (set! el:inner-HTML
+    (template "<p>Loaded at " (now:to-locale-time-string) "</p>")))

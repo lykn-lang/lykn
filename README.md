@@ -374,6 +374,7 @@ kernel forms at compile time.
 |---|---|
 | `(bind x 1)` | `const x = 1;` |
 | `(bind :number x (compute))` | `const x = compute();` with runtime type check |
+| `(let (x 1 y (+ x 2)) (+ x y))` | Sequential immutable locals scoped to the body |
 | `(bind counter (cell 0))` | `const counter = { value: 0 };` |
 | `(swap! counter f)` | `counter.value = f(counter.value);` |
 | `(reset! counter 0)` | `counter.value = 0;` |

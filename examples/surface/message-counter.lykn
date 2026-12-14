@@ -44,29 +44,28 @@
   :returns :void
   :body
   ;; This callback owns the local count; the ports are one in-process channel.
-  (bind count (cell 0))
-  (receive-port:addEventListener
-    "message"
-    (fn (:any event) (send-counter-reply event count receive-port))
-    (obj))
-  (receive-port:start))
+  (let (count (cell 0))
+    (receive-port:addEventListener
+      "message"
+      (fn (:any event) (send-counter-reply event count receive-port))
+      (obj))
+    (receive-port:start)))
 
-(bind channel (new MessageChannel))
-(bind client channel:port1)
-(bind server channel:port2)
+(let (channel (new MessageChannel)
+      client channel:port1
+      server channel:port2)
+  (try
+    (register-counter server)
+    ;; Install each one-shot reply listener before sending its request.
+    (bind first-reply-promise (await-message client))
+    (client:postMessage "ping")
+    (bind first-reply (await first-reply-promise))
 
-(try
-  (register-counter server)
-  ;; Install each one-shot reply listener before sending its request.
-  (bind first-reply-promise (await-message client))
-  (client:postMessage "ping")
-  (bind first-reply (await first-reply-promise))
+    (bind second-reply-promise (await-message client))
+    (client:postMessage "ping")
+    (bind second-reply (await second-reply-promise))
 
-  (bind second-reply-promise (await-message client))
-  (client:postMessage "ping")
-  (bind second-reply (await second-reply-promise))
-
-  (console:log (JSON:stringify #a(first-reply second-reply)))
-  (finally
-    (client:close)
-    (server:close)))
+    (console:log (JSON:stringify #a(first-reply second-reply)))
+    (finally
+      (client:close)
+      (server:close))))

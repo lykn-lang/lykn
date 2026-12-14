@@ -20,6 +20,7 @@
   :args ()
   :returns :object
   :body
+  ;; Both methods close over this one mutable handler cell.
   (bind current-handler (cell (fn (:string message) message)))
   (obj
     :dispatch
@@ -30,9 +31,8 @@
       (fn (:function next-handler)
         (reset! current-handler next-handler))))
 
-(bind dispatcher (make-dispatcher))
-(bind before (dispatcher:dispatch "hello"))
-(dispatcher:replace (fn (:string message) (message:to-upper-case)))
-(bind after (dispatcher:dispatch "hello"))
-
-(console:log (JSON:stringify (obj :before before :after after)))
+(let (dispatcher (make-dispatcher)
+      before (dispatcher:dispatch "hello"))
+  (dispatcher:replace (fn (:string message) (message:to-upper-case)))
+  (let (after (dispatcher:dispatch "hello"))
+    (console:log (JSON:stringify (obj :before before :after after)))))

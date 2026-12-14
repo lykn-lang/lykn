@@ -1,5 +1,6 @@
 ;; Rotating taglines — lykn port of the LFE site's BiwaScheme script
 
+;; The quotes and element remain module-level for the interval callbacks.
 (bind quotes #a(
   "A proper Lisp."
   "LFE combines the best of both Lisp and Erlang, at the SAME time!"

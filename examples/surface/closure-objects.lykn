@@ -17,6 +17,7 @@
   :args (:string species :string id :array child-ids)
   :returns :object
   :body
+  ;; The methods below share this immutable child-list snapshot.
   (bind children (Array:from child-ids))
   (obj
     :id (fn () id)
@@ -27,22 +28,20 @@
         (template "The " species " swam " distance " feet!"))
     :reproduce
       (fn (:string child-id)
-        (bind child (make-fish species child-id #a()))
-        (bind parent
-          (make-fish species id (conj children child-id)))
-        (obj :parent parent :child child))))
+        (let (child (make-fish species child-id #a())
+              parent (make-fish species id (conj children child-id)))
+          (obj :parent parent :child child)))))
 
-(bind carp (make-fish "Carp" "carp-1" #a()))
-(bind movement (carp:move 12))
-(bind family (carp:reproduce "carp-2"))
-(bind updated-parent family:parent)
-(bind child family:child)
-
-(console:log
-  (JSON:stringify
-    (obj
-      :parent (carp:id)
-      :movement movement
-      :originalChildren (carp:children-count)
-      :updatedChildren (updated-parent:children-count)
-      :child (child:id))))
+(let (carp (make-fish "Carp" "carp-1" #a())
+      movement (carp:move 12)
+      family (carp:reproduce "carp-2")
+      updated-parent family:parent
+      child family:child)
+  (console:log
+    (JSON:stringify
+      (obj
+        :parent (carp:id)
+        :movement movement
+        :originalChildren (carp:children-count)
+        :updatedChildren (updated-parent:children-count)
+        :child (child:id)))))
