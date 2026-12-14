@@ -44,8 +44,8 @@
   :returns :array
   :body
   (-> (Array:from ((get employee-map "entries")))
-    (:filter (fn (:array entry) (matches-query entry city excluded-job)))
-    (:map (fn (:array entry) (project-person entry)))))
+      (:filter (fn (:array entry) (matches-query entry city excluded-job)))
+      (:map (fn (:array entry) (project-person entry)))))
 
 (let (paris (query-people people "Paris" null)
       non-painters (query-people people "Paris" "painter")
