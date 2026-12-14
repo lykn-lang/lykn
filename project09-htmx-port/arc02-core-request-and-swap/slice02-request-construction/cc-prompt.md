@@ -1,8 +1,8 @@
 # CC — Arc02 Slice02 request construction
 
-Prepared under whole-Arc02 Autonomous authority, not yet issued. Start only
-after CDC supplies accepted Slice01 predecessor SHA and explicitly dispatches
-this prompt. No further Operator permission is required. Luna6/high CC,
+Issued under whole-Arc02 Autonomous authority after CDC accepted Slice01 exact
+`2be042c59ba734c06871f02f0596a1f307762fb7`. Proceed now from that predecessor;
+no further Operator permission is required. Luna6/high CC,
 Sol6.1/high CDC, separate Luna6/high independent reviewer. Preserve unrelated
 Arc08 work; source remains dedicated codex/project09-arc02-core-request-swap
 at `.worktrees/project09-arc02-core`, planning remains `.worktrees/planning`.
@@ -10,8 +10,10 @@ at `.worktrees/project09-arc02-core`, planning remains `.worktrees/planning`.
 Read required-full this prompt, sibling slice-plan/ledger and current source
 AGENTS. Reuse already-read CF3.2 Autonomous/intake/evidence/testing/Lykn sections;
 reload consequential section only if context is missing. Read the independent
-arc artifacts/request-construction-source-contract.md, source ordinary form/
-request/event/status functions at pinned upstream fa978b24, and accepted S01
+arc artifacts/request-construction-source-contract.md and
+request-event-projection-contract.md for exact members/undefined values, the
+ordinary form/request/event/status source functions at pinned upstream
+fa978b24, and accepted S01
 closing/independent record. No unrelated full guide or broad corpus before an
 actual changed candidate. Put actual bounded readback/pin/coverage in owned
 artifacts/reproduction.md before edits; disclose truncation rather than guess.

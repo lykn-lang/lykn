@@ -2,8 +2,8 @@
 project: project09-htmx-port
 arc: arc02-core-request-and-swap
 slice: slice01-native-get-response
-status: active
-version: "1.0"
+status: complete
+version: "1.1"
 ---
 
 # Native GET response
@@ -13,6 +13,16 @@ activate native `hx-get` / `data-hx-get`, issue a real asynchronous XHR, select
 the response fragment, preserve mutable/cancelable response events and complete
 an innerHTML swap/settle. The same product code runs in ESM and classic forms.
 This is a useful partial core, not a complete htmx compatibility claim.
+
+## Acceptance
+
+CDC accepted exact source `2be042c59ba734c06871f02f0596a1f307762fb7` after
+independent Luna source/package reproduction, root-owned real in-app comparison
+and clean exact-commit standalone/canonical gates. NG-01–05 are done within
+their stated subset. See [CDC verification](cdc-verification.md),
+[closing report](closing-report.md) and [retrospective](cdc-retrospective.md).
+The following preflight remains historical. Full requestConfig is Slice02;
+Arc07 HC-03–05, full core, useful staged typing and release remain open.
 
 ## Current preflight, authority and ownership
 

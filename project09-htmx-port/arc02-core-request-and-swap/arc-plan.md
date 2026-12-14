@@ -2,7 +2,7 @@
 project: project09-htmx-port
 arc: arc02-core-request-and-swap
 status: active
-version: "1.0"
+version: "1.1"
 planned-release: null
 depends-on: [arc01-compatibility-baseline]
 related: [arc07-exported-adt-compatibility, arc08-consl]
@@ -137,7 +137,22 @@ Arc closure requires all children accepted, a reproduced composition check and
 fresh independent design/composition assessment, plus CDC retrospective. No
 single browser sentinel or child-pointer list establishes full arc composition.
 
+## Execution state
+
+Slice01 is accepted at source `2be042c59ba734c06871f02f0596a1f307762fb7`:
+actual native GET/selected200/innerHTML route, real ESM/classic package/browser
+proof, independent final source/package reproduction and exact clean gates.
+See its [close](slice01-native-get-response/closing-report.md). CR-01 is done;
+full request configuration remains partial. Slice02 is active immediately under
+existing authority, with the independent source/member projection contract
+frozen before new observers. Arc02 and whole-project acceptance remain open.
+
 ## Version history
+
+- 2026-12-14 v1.1 — Accept bounded actual native GET product after independent
+  review; retain failed attempts, partial requestConfig and downstream limits.
+  Record concrete Arc07 caller handoff and activate request construction without
+  a per-slice pause.
 
 - 2026-12-14 v1.0 — Operator authorizes whole Arc02 Autonomous execution until
   a real blocker. Pin the source task at verified current release, open the

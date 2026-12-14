@@ -2,8 +2,8 @@
 project: project09-htmx-port
 arc: arc02-core-request-and-swap
 slice: slice02-request-construction
-status: planned
-version: "1.0"
+status: active
+version: "1.1"
 planned-release: null
 depends-on: [slice01-native-get-response]
 ---
@@ -12,10 +12,10 @@ depends-on: [slice01-native-get-response]
 
 Extend the accepted actual lib/htmx engine to ordinary native form requests,
 basic verbs and URLencoded controls, mutable request events, and default
-status/no-swap/error behavior. This is prepared while Slice01 finishes review;
-implementation starts only after CDC records its acceptance and predecessor
-commit. Existing whole-Arc02 Autonomous authorization permits immediate
-slice-to-slice continuation without another Operator approval.
+status/no-swap/error behavior. CDC accepted Slice01 at source
+`2be042c59ba734c06871f02f0596a1f307762fb7` after independent review and real
+gates, then issued this slice immediately. Existing whole-Arc02 Autonomous
+authorization permits slice-to-slice continuation without another approval.
 
 Use source worktree `.worktrees/project09-arc02-core`, branch
 `codex/project09-arc02-core-request-swap`, retaining the Slice01 commits and
@@ -30,6 +30,10 @@ Protect concurrent Arc08 and unrelated changes. No integration/publication.
 The immutable upstream remains htmx2.0.11
 `fa978b24e75fb03c137bf2cdae4fef0e711cf8a1`. The independent source packet is
 [ordinary request preparation](../artifacts/request-construction-source-contract.md).
+Freeze observer members and identities from the independent
+[event projection checklist](../artifacts/request-event-projection-contract.md).
+The [independent readiness note](artifacts/reviewer-preparation.md) records
+the original-verb derivation caveat and later swap-contract preparation.
 Recover consequential complete function boundaries if needed. Product source,
 not the observer or responder, performs extraction/encoding/events/requests.
 
