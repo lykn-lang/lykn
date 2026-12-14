@@ -10,6 +10,7 @@
 ;; WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 ;; See the License for the specific language governing permissions and
 ;; limitations under the License.
+;; A six-hop relay over native MessageChannels illustrates a finite ring.
 ;; Run from the repository root: lykn run examples/surface/message-ring.lykn
 
 (func forward-hop
