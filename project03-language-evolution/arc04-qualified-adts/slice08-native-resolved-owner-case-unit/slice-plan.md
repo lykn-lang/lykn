@@ -3,7 +3,7 @@ project: project03-language-evolution
 arc: arc04-qualified-adts
 slice: slice08-native-resolved-owner-case-unit
 status: active
-version: "0.10"
+version: "0.11"
 ---
 
 # Native resolved owner and case unit
@@ -132,6 +132,9 @@ at that pin in Autonomous Mode with Luna 6 High CC and separate
 Sol 6.1 High CDC. The [executable-region design](artifacts/native-nested-region-design.md)
 extends the same private scope facts to the remaining callable,
 expression, control-flow and class entry points under NO-03/04.
+Sol held the first candidate `54de31b4` after reproducing a scope-map
+copy regression and identifying an executable fact on an ignored class
+member. [Delivery 07](cc-prompt-iteration07.md) covers both corrections.
 
 - Collect typed local declaration and case identities with unit ownership,
   explicit normalized-key and collision facts, actual source occurrence
@@ -162,9 +165,13 @@ expression, control-flow and class entry points under NO-03/04.
 | 2026-12-13 | [Delivery 03](cc-prompt-iteration03.md) | Delivery 02 | Declared-field owner capture | Accepted |
 | 2026-12-13 | [Delivery 04](cc-prompt-iteration04.md) | Delivery 03 | Header annotations and nested lexical frontiers | Held at `519b626b`, accepted with delivery 05 |
 | 2026-12-13 | [Delivery 05](cc-prompt-iteration05.md) | Delivery 04 | Genuine raw declarations as owner shadow barriers | Accepted at `63c98b46` |
-| 2026-12-14 | [Delivery 06](cc-prompt-iteration06.md) | Delivery 05 | Remaining native nested executable regions | Active |
+| 2026-12-14 | [Delivery 06](cc-prompt-iteration06.md) | Delivery 05 | Remaining native nested executable regions | Held at `54de31b4` |
+| 2026-12-14 | [Delivery 07](cc-prompt-iteration07.md) | Delivery 06 | Read-only scope borrowing and raw class member admission | Active |
 
 ## Version history
+
+- 2026-12-14 v0.11. Retain the held nested-region candidate and assign
+  both scope borrowing and ignored raw class member corrections.
 
 - 2026-12-14 v0.10. Publish the rebased header checkpoint and open the
   remaining native nested-region work.
