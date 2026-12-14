@@ -69,6 +69,20 @@ pub fn classify_expr(expr: &SExpr) -> Result<SurfaceForm, Diagnostic> {
     forms::classify_form(expr)
 }
 
+/// Classify a recursively emitted statement surface using the same head gate
+/// as the native emitter. A lexically bound head is a call, not a declaration.
+pub(crate) fn classify_nested_statement(expr: &SExpr) -> Option<SurfaceForm> {
+    let values = expr.as_list()?;
+    let head = values.first()?.as_form_head()?;
+    if dispatch::is_surface_form(head)
+        || matches!(head, "async" | "export" | "class" | "class-expr")
+    {
+        classify_expr(expr).ok()
+    } else {
+        None
+    }
+}
+
 /// DD-64 (arc15): reject method-call sugar on a parenthesized expression
 /// (`(<paren-expr> :method …)`) at any nesting depth. See
 /// [`forms::validate_method_calls`].

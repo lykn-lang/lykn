@@ -14,6 +14,7 @@ use crate::ast::surface::{ClassMemberForm, Pattern, SurfaceForm, ThreadingStep, 
 use crate::binding::{BindingKind, binding_names_in_pattern};
 use crate::diagnostics::{Diagnostic, Severity};
 use crate::reader::source_loc::Span;
+use lexical_owners::FunctionLocator;
 use lexical_owners::{FieldLocator, LexicalOwners, OwnerFacts};
 use local_types::LocalTypes;
 use scope::ScopeTracker;
@@ -92,6 +93,17 @@ impl AnalyzedUnit {
             constructor_index,
             field_index,
         })?;
+        self.local_types.owner_name(owner, &self.forms)
+    }
+
+    pub(crate) fn captured_function_type_name(
+        &self,
+        source_ordinal: usize,
+        annotation: &str,
+    ) -> Option<&str> {
+        let owner = self
+            .lexical_owners
+            .function_owner(&FunctionLocator::root(source_ordinal), annotation)?;
         self.local_types.owner_name(owner, &self.forms)
     }
 }

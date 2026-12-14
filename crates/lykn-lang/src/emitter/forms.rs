@@ -2819,17 +2819,7 @@ fn emit_sequence_body(
 }
 
 fn classify_statement_surface(expr: &SExpr) -> Option<SurfaceForm> {
-    let SExpr::List { values, .. } = expr else {
-        return None;
-    };
-    let head = values.first().and_then(|v| v.as_form_head())?;
-    if crate::classifier::dispatch::is_surface_form(head)
-        || matches!(head, "async" | "export" | "class" | "class-expr")
-    {
-        crate::classifier::classify_expr(expr).ok()
-    } else {
-        None
-    }
+    crate::classifier::classify_nested_statement(expr)
 }
 
 /// Convert a kernel `(if cond then else)` form to a ternary `(? cond then else)`.

@@ -27,16 +27,24 @@ fn field_type_to_ts(ann: &TypeAnnotation, captured_owner: Option<&str>) -> Strin
     )
 }
 
-pub fn param_shape_to_ts(shape: &ParamShape, registry: &TypeRegistry) -> String {
+pub fn param_shape_to_ts(shape: &ParamShape, _registry: &TypeRegistry) -> String {
+    param_shape_to_ts_with(shape, &mut |_| None)
+}
+
+fn param_shape_to_ts_with<'a>(
+    shape: &ParamShape,
+    captured_owner: &mut impl FnMut(&str) -> Option<&'a str>,
+) -> String {
     match shape {
-        ParamShape::Simple(tp) => lykn_type_to_ts(&tp.type_ann, registry),
+        ParamShape::Simple(tp) => field_type_to_ts(&tp.type_ann, captured_owner(&tp.type_ann.name)),
         ParamShape::DestructuredObject { fields, .. } => {
             let parts: Vec<String> = fields
                 .iter()
                 .map(|f| match f {
                     DestructuredField::Simple(tp) => {
                         let name = to_js_identifier(&tp.name);
-                        let ts_type = lykn_type_to_ts(&tp.type_ann, registry);
+                        let ts_type =
+                            field_type_to_ts(&tp.type_ann, captured_owner(&tp.type_ann.name));
                         if tp.default_value.is_some() {
                             format!("{name}?: {ts_type} | undefined")
                         } else {
@@ -49,7 +57,7 @@ pub fn param_shape_to_ts(shape: &ParamShape, registry: &TypeRegistry) -> String 
                         ..
                     } => {
                         let name = to_js_identifier(alias_name);
-                        let inner = param_shape_to_ts(pattern, registry);
+                        let inner = param_shape_to_ts_with(pattern, captured_owner);
                         format!("{name}: {inner}")
                     }
                 })
@@ -68,7 +76,7 @@ pub fn param_shape_to_ts(shape: &ParamShape, registry: &TypeRegistry) -> String 
             for (index, elem) in elements.iter().enumerate() {
                 match elem {
                     ArrayParamElement::Typed(tp) => {
-                        let ty = lykn_type_to_ts(&tp.type_ann, registry);
+                        let ty = field_type_to_ts(&tp.type_ann, captured_owner(&tp.type_ann.name));
                         if tp.default_value.is_some() {
                             if last_required.is_none_or(|required| index > required) {
                                 parts.push(format!("({ty} | undefined)?"));
@@ -80,7 +88,8 @@ pub fn param_shape_to_ts(shape: &ParamShape, registry: &TypeRegistry) -> String 
                         }
                     }
                     ArrayParamElement::Rest(tp) => {
-                        let inner = lykn_type_to_ts(&tp.type_ann, registry);
+                        let inner =
+                            field_type_to_ts(&tp.type_ann, captured_owner(&tp.type_ann.name));
                         parts.push(format!("...{inner}[]"));
                     }
                     ArrayParamElement::Skip(_) => {
@@ -92,7 +101,7 @@ pub fn param_shape_to_ts(shape: &ParamShape, registry: &TypeRegistry) -> String 
                     }
                     ArrayParamElement::Nested { pattern, .. }
                     | ArrayParamElement::NestedWithAlias { pattern, .. } => {
-                        parts.push(param_shape_to_ts(pattern, registry));
+                        parts.push(param_shape_to_ts_with(pattern, captured_owner));
                     }
                 }
             }
@@ -101,7 +110,10 @@ pub fn param_shape_to_ts(shape: &ParamShape, registry: &TypeRegistry) -> String 
     }
 }
 
-fn emit_func_args(clauses_args: &[ParamShape], registry: &TypeRegistry) -> String {
+fn emit_func_args_with<'a>(
+    clauses_args: &[ParamShape],
+    captured_owner: &mut impl FnMut(&str) -> Option<&'a str>,
+) -> String {
     let last_required = clauses_args.iter().rposition(|shape| match shape {
         ParamShape::Simple(tp) => tp.default_value.is_none() && !tp.is_rest,
         ParamShape::DestructuredObject { .. } | ParamShape::DestructuredArray { .. } => true,
@@ -124,11 +136,11 @@ fn emit_func_args(clauses_args: &[ParamShape], registry: &TypeRegistry) -> Strin
             };
             match shape {
                 ParamShape::Simple(tp) if tp.is_rest => {
-                    let ty = lykn_type_to_ts(&tp.type_ann, registry);
+                    let ty = field_type_to_ts(&tp.type_ann, captured_owner(&tp.type_ann.name));
                     format!("...{arg_name}: {ty}[]")
                 }
                 ParamShape::Simple(tp) if tp.default_value.is_some() => {
-                    let ty = lykn_type_to_ts(&tp.type_ann, registry);
+                    let ty = field_type_to_ts(&tp.type_ann, captured_owner(&tp.type_ann.name));
                     if last_required.is_none_or(|required| index > required) {
                         format!("{arg_name}?: {ty}")
                     } else {
@@ -136,7 +148,7 @@ fn emit_func_args(clauses_args: &[ParamShape], registry: &TypeRegistry) -> Strin
                     }
                 }
                 _ => {
-                    let arg_type = param_shape_to_ts(shape, registry);
+                    let arg_type = param_shape_to_ts_with(shape, captured_owner);
                     format!("{arg_name}: {arg_type}")
                 }
             }
@@ -164,9 +176,20 @@ pub fn emit_func_dts(
     name: &str,
     clauses: &[FuncClause],
     exported: bool,
-    registry: &TypeRegistry,
+    _registry: &TypeRegistry,
     _file_path: &str,
     warnings: &mut Vec<Diagnostic>,
+) -> String {
+    emit_func_dts_with(name, clauses, exported, _file_path, warnings, |_| None)
+}
+
+fn emit_func_dts_with<'a>(
+    name: &str,
+    clauses: &[FuncClause],
+    exported: bool,
+    _file_path: &str,
+    warnings: &mut Vec<Diagnostic>,
+    mut captured_owner: impl FnMut(&str) -> Option<&'a str>,
 ) -> String {
     let modifier = if exported { "export " } else { "declare " };
     let js_name = to_js_identifier(name);
@@ -186,10 +209,10 @@ pub fn emit_func_dts(
             ));
         }
 
-        let args = emit_func_args(&clause.args, registry);
+        let args = emit_func_args_with(&clause.args, &mut captured_owner);
 
         let return_type = match &clause.returns {
-            Some(ann) => lykn_type_to_ts(ann, registry),
+            Some(ann) => field_type_to_ts(ann, captured_owner(&ann.name)),
             None => {
                 if exported {
                     warnings.push(Diagnostic {
@@ -313,13 +336,13 @@ pub fn emit_dts_module(unit: &AnalyzedUnit, file_path: &str) -> (String, Vec<Dia
             SurfaceForm::Exports { .. } => {}
             SurfaceForm::Export { inner, .. } => match inner.as_ref() {
                 SurfaceForm::Func { name, clauses, .. } => {
-                    out.push_str(&emit_func_dts(
+                    out.push_str(&emit_func_dts_with(
                         name,
                         clauses,
                         true,
-                        registry,
                         file_path,
                         &mut warnings,
+                        |annotation| unit.captured_function_type_name(source_ordinal, annotation),
                     ));
                 }
                 SurfaceForm::Bind {
@@ -352,13 +375,13 @@ pub fn emit_dts_module(unit: &AnalyzedUnit, file_path: &str) -> (String, Vec<Dia
                 _ => {}
             },
             SurfaceForm::Func { name, clauses, .. } if named_exports.contains(name) => {
-                out.push_str(&emit_func_dts(
+                out.push_str(&emit_func_dts_with(
                     name,
                     clauses,
                     true,
-                    registry,
                     file_path,
                     &mut warnings,
+                    |annotation| unit.captured_function_type_name(source_ordinal, annotation),
                 ));
             }
             SurfaceForm::Bind {
@@ -719,7 +742,7 @@ mod tests {
             ParamShape::Simple(tp("boolean", "arg0_1")),
         ];
         assert_eq!(
-            emit_func_args(&args, &reg()),
+            emit_func_args_with(&args, &mut |_| None),
             "arg0_2: number, arg1: { field: string }, arg0: number, _value: string, arg0_1: boolean"
         );
     }
@@ -742,7 +765,7 @@ mod tests {
             }),
         ];
         assert_eq!(
-            emit_func_args(&args, &reg()),
+            emit_func_args_with(&args, &mut |_| None),
             "arg0: number | undefined, required: string, ...tail: boolean[]"
         );
     }
