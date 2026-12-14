@@ -270,3 +270,89 @@ receipts. Artifacts written for this assignment are this execution record,
 `final-integration-book-doctest.raw`. The first raw diff capture was preserved
 from initial intake under the narrowed review instruction; no duplicate archive
 was created.
+
+## Authorized upstream rebase and semantic-preparation revalidation
+
+Revalidation addendum02 was read in full, together with full new source and book
+`AGENTS.md`. Root-authorized local rebase landed the 13-commit task range on
+rewritten release `ead939c33ea62130b8904e9223c8b297a69b937b`; native
+range-diff from old8a9/backup141 to ead/current marks all 13 commits `=`.
+Candidate `codex/cli-plugin-onboarding-integration-v2` is clean at
+`3d8d9c9c1328a87090c00808fb78fc0ff086856f`, tree
+`b27d6a0e0fe6be7f996791e3e0cd608fa65b5fc2`. The old141→new3d path delta is
+exactly six files: `AGENTS.md`, CLI `compile.rs` and `main.rs`, new
+`tests/native_semantic_preparation.rs`, language `analysis/mod.rs`, and CLI
+guide. Rebased AGENTS exactly matches ead. Both old and new task ranges have
+zero merge commits; ead is an ancestor of 3d. Canonical feature and v2 refs both
+point to3d; recovery refs preserve old362/141/147. No remote action occurred.
+
+The six-file delta shares only the CLI help line and guide prose with the task
+range. Shared `prepare_source` now carries read/expand/resolve/validation/
+classification/analysis for check, compile and d.ts. Analysis registers
+constructors of inline exported types while keeping the type alias out of the
+runtime namespace. The four new native semantic tests cover shared semantic
+rejections without outputs, inline export emission/d.ts/runtime, raw/macro
+controls, and dist. Current `cmd_check` uses `check_strict`; current help and
+guide say source semantics. Existing per-expression strict/kernel JavaScript
+preflight in test compilation remains independent of this native whole-unit
+analysis. `TestCompiler::new` compiles its two helpers through native
+`compile_source`; its bridge and generated-provider callers received fresh gate
+coverage below. No conflict or product decision remained.
+
+## Book alignment commit
+
+On clean book c29/tree `9510c59625530834c21d5706a606db625a4985a0`, changed
+only the CLI table row from `check    Check .lykn syntax` to
+`check    Check .lykn source semantics`. The full commit message came from
+`/private/tmp/lykn-arc06-book-semantic-check-message.txt`, with adjacent
+Codex/Billo AI trailers. Book commit is
+`2f2c1ac25bedd822791e69fdfad9dc752c987ec9`, tree
+`a156b7c3b422a88021c0bf86e4bd9c7ab6af291a`; its one-path, one-line diff and
+full body were inspected. Book worktree remains clean.
+
+## Fresh post-rebase gates
+
+At source3d, one unchanged `make check` exited 0 after normal clean/rebuild.
+Raw output is `final-integration-rebased-make-check.raw`. It reports fresh
+release build, dependency/cited-path checks, Clippy, formatting, syntax/lint,
+Rust tests, normal Lykn suite and documentation tests passed. The new
+`native_semantic_preparation` integration target ran all 4 tests/4 passed;
+`test_compiler::tests::current_host_bridge_resolves_special_file_macro_paths`
+ran and passed (1); source_module_imports ran 10/10; plugin_create 11/11;
+plugins_add 15/15; plugins_package 1/1; plugins_package_dist 9/9;
+scaffold_runway 2/2. The package/provider and native emitted paths therefore
+ran through the current host. The normal Lykn suite reported 1,660 passed/0
+failed; docs generated 482 blocks, 15 skips, 482 passed/0 failed. No standalone
+docs repeat was run.
+
+After the make build, candidate binary SHA-256 was
+`2040d6171fd2aded926a434c40cc02bd1fc4c3d03892e59baa6005e3d543356d`. The
+whole-book command ran once from the actual book checkout cwd at2f, with ordinary
+`DENO_DIR` and `XDG_CACHE_HOME` unset, using the absolute 3d checkout-resident
+binary and no copied binary or alternate cwd. Native exit 0; raw output is
+`final-integration-rebased-book-doctest.raw`. It generated 178 files/431 blocks,
+19 skipped, then 431 passed/0 failed. After the command the binary hash remained
+`2040d6171fd2aded926a434c40cc02bd1fc4c3d03892e59baa6005e3d543356d`; source3d
+and book2f worktrees remained clean.
+
+`make build-mdbook` in the actual book cwd exited 0; raw output is
+`final-integration-rebased-mdbook-build.raw`. It rendered HTML to
+`book/html` and EPUB to `book/epub/Lykn.epub`. The generated HTML chapter
+`book/html/part6/chapter30/4-lykn-cli.html` contains the exact updated row at
+line 188; direct `unzip -p` of
+`OEBPS/part6/chapter30/4-lykn-cli.html` in the EPUB contained the same row at
+line 19. Native `unzip -t book/epub/Lykn.epub` exited 0 and ended
+`No errors detected in compressed data of book/epub/Lykn.epub.` This confirms
+archive integrity and the new table text in both formats. Existing native15
+and reader/navigation evidence was retained without a broad repeat.
+
+## Rebased lease return and raw evidence
+
+All source/build and book one-line/index/Git/build/doctest leases are returned;
+no mutable process is active. The independent reviewer may now run the
+assigned selected16 proof on immutable source3d/book2f. New rebased raw logs are
+`final-integration-rebased-make-check.raw`,
+`final-integration-rebased-book-doctest.raw`, and
+`final-integration-rebased-mdbook-build.raw`. Earlier pre-rebase logs and raw
+receipts remain intact and are historical, not substitutes for these fresh
+3d/2f observations.
