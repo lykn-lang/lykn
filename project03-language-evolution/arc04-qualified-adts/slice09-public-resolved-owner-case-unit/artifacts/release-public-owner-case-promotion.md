@@ -25,8 +25,10 @@ The authorized retry of the same command passed.
 
 GitHub `release/0.6.x` fast-forwarded from `115eb9a4` to `7a5db687`.
 Direct readback confirmed that tip. The published S09 task branch
-retains its original accepted `b6903e12` tip. The release push triggers
-the normal release CI workflow. [Published release commit](https://github.com/lykn-lang/lykn/commit/7a5db68775731931c081119860bc5557715a4cdc) · [Hosted CI](https://github.com/lykn-lang/lykn/actions/runs/49385596363)
+retains its original accepted `b6903e12` tip. All six hosted release CI
+jobs passed, including the DD-37 bundle size gate, documentation,
+publishing pipeline, and the Rust, JS and Lykn suites.
+[Published release commit](https://github.com/lykn-lang/lykn/commit/7a5db68775731931c081119860bc5557715a4cdc) · [Hosted CI](https://github.com/lykn-lang/lykn/actions/runs/49385596363)
 
 The [independent release replay](release-public-owner-case-promotion-replay.tar.gz)
 preserves the exact ancestry, gate outputs, and release build and
