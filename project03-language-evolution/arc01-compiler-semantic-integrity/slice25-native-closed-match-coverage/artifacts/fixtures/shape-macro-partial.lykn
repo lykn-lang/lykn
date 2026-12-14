@@ -1,0 +1,4 @@
+(type Shape (Filled :number value) Empty)
+(macro only-filled (target)
+  `(match ,target ((Filled value) value)))
+(only-filled (Filled 7))

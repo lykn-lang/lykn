@@ -1,7 +1,7 @@
 ---
 project: project03-language-evolution
 status: research
-version: "1.83"
+version: "1.84"
 planned-release: "0.7.0"
 depends-on: ["project02-language-toolchain-alignment"]
 blocks: []
@@ -9,6 +9,19 @@ related: ["project04-c-lang", "project07-core-library-research"]
 ---
 
 # Language evolution
+
+## Native closed-subject match coverage scoped — 2026-12-14
+
+[Arc01 S25](arc01-compiler-semantic-integrity/slice25-native-closed-match-coverage/slice-plan.md)
+plans the next native closed-subject increment and paired Book chapters10/33.
+One delivery, two ordered gates: sound local subject evidence/migration inventory
+before recursive enforcement. All eight NC rows remain open; no product mutation,
+implementation prompt or publication this turn. Existing top-level unproved
+diagnostics, S23/S24 warnings and broader public/open/nominal/ABI/library owners
+are explicit boundaries. S24 is promoted at source d5dba507/Book6461a26, with
+the immutable receipt linked in Arc01. Published Arc04 S10's first two checkpoints
+are promoted; its delivery02 remains active. No ownership is inferred from stale
+local summaries or transferred to S25.
 
 ## Structural warning and Book §5 accepted locally — 2026-12-14
 
@@ -1225,6 +1238,10 @@ with their source and status distinctions. A future
 implementation definition of done is not established by this migration.
 
 ## Version history
+
+- 2026-12-14 v1.84 — Scope Arc01 S25's native closed-subject proof/traversal
+  and paired Book delivery; preserve legacy compatibility and active nominal/
+  boundary ownership, with implementation/promotion unopened.
 
 - 2026-12-14 v1.83 — Accept Arc01 S24's structural warning/Book §5 pair at
   local candidates4725ad2/6461a26 with independent gates; retain all policy,

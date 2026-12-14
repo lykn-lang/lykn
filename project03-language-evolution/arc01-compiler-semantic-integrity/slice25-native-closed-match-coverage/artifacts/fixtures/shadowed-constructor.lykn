@@ -1,0 +1,6 @@
+(type Shape (Filled :number amount) Empty)
+(func score
+  :args (:any Filled)
+  :returns :any
+  :body (match (Filled 7) ((Filled value) value)))
+(console:log (score (fn (:number amount) (obj :tag "Filled" :amount amount))))

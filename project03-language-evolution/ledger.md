@@ -1,5 +1,10 @@
 # project03-language-evolution ledger
 
+2026-12-14 [Arc01 S25 scoped](arc01-compiler-semantic-integrity/slice25-native-closed-match-coverage/slice-plan.md):
+all eight NC rows open; native closed-subject proof/traversal and Book pair
+planned from promoted d5dba507/Book6461a26. No project/arc criterion or wider
+policy/public/ABI/library gate closes; no implementation or publication.
+
 2026-12-14 [Arc01 S24 accepted locally](arc01-compiler-semantic-integrity/slice24-structural-match-usefulness/cdc-verification.md):
 five SU rows reproduced, source4725ad2/Book6461a26. Bounded native structural
 warning correction and paired lesson pass canonical and actual behavior gates.

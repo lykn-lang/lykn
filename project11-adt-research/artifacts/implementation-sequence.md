@@ -1,6 +1,22 @@
 # ADT implementation sequence across Projects 03 and 11
 
-**Current local result, 2026-12-14:**
+**Current native coverage scope, 2026-12-14:**
+[Project03 Arc01 S25](../../project03-language-evolution/arc01-compiler-semantic-integrity/slice25-native-closed-match-coverage/slice-plan.md)
+plans one native closed-subject delivery with paired Book chapters10/33. First
+prove the narrow subject-owner/membership/discriminant/effects envelope and
+inventory affected native regions/callers; then enable native coverage through
+the reviewed traversal and actual file/build/dist/run routes. Eight NC rows
+remain open. Keep legacy unproved top-level diagnostics separate; do not enable
+the old pattern-only policy recursively. The warning pair is now promoted at
+source d5dba507/Book6461a26, per the
+[S24 receipt](https://github.com/lykn-lang/lykn/blob/59b4ac9af0d5a6822d50f221e03e62ebc9f3dfcc/project03-language-evolution/arc01-compiler-semantic-integrity/slice24-structural-match-usefulness/artifacts/promotion-receipt.md).
+This is planning only, with no mutation prompt or new publication. Open-value
+fallback enforcement, broader provenance, public/staged/browser coverage,
+Boolean/payload policy, nominal/ABI/imported/library and human/edition gates
+remain separate. Published Arc04 S10 has two promoted checkpoints at62120687
+and active delivery02; S11–S13 retain their own dependencies and authority.
+
+**S24 local result before promotion, 2026-12-14:**
 [Project03 Arc01 S24 verification](../../project03-language-evolution/arc01-compiler-semantic-integrity/slice24-structural-match-usefulness/cdc-verification.md)
 accepts all five SU rows at source4725ad2 and Book6461a26 chapter10 §5.
 The native unreachable-warning candidate is now delivered in bounded S23/S24

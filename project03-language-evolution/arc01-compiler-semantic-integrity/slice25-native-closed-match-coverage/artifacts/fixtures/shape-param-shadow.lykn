@@ -1,0 +1,5 @@
+(type Shape (Filled :number value) Empty)
+(func classify :args (:any Filled) :returns :string :body
+  (match (Filled 7)
+    ((Filled value) "filled")
+    (Empty "empty")))

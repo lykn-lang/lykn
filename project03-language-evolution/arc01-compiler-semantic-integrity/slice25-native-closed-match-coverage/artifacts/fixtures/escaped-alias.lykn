@@ -1,0 +1,7 @@
+(type Shape (Filled :number amount) Empty)
+(bind held (Filled 7))
+(bind alias held)
+(Reflect:set held "tag" "Foreign")
+(match alias
+  ((Filled amount) (console:log amount))
+  (Empty (console:log 0)))

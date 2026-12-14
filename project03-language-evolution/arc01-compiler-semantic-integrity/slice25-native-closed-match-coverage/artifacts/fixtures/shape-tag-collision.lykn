@@ -1,0 +1,5 @@
+(type Shape (Filled :string tag) Empty)
+(bind fresh (Filled "foreign"))
+(match fresh
+  ((Filled value) "filled")
+  (Empty "empty"))

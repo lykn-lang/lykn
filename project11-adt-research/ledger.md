@@ -1,5 +1,10 @@
 # Project11 verification ledger
 
+2026-12-14: [Project03 Arc01 S25 scoped](../project03-language-evolution/arc01-compiler-semantic-integrity/slice25-native-closed-match-coverage/slice-plan.md),
+eight NC rows open. Native proof/migration precedes uniform position checking
+and paired Book chapters10/33. S23/S24 warning pair is promoted, but no broader
+AD research/composition/policy/library/human gate closes. Implementation held.
+
 2026-12-14: [Project03 Arc01 S24 accepted locally](../project03-language-evolution/arc01-compiler-semantic-integrity/slice24-structural-match-usefulness/cdc-verification.md),
 source4725ad2/Book6461a26. All five SU rows reproduced: conservative structural
 warning correction and truthful chapter10 §5. Guard S23 is promoted; structural

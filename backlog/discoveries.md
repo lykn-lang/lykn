@@ -1704,3 +1704,46 @@ All source corrections remain open.
   and real HTML/EPUB archive/control checks before choosing source or backend
   work. No new dependency, preprocessor, external ticket, other arc dispatch,
   Book integration or publication is authorized here.
+
+## D-2612-ADTT — payload tag overwrites the current ADT discriminant
+
+- **Discovered:** 2026-12-14 during Project03 Arc01 S25 closure-evidence scoping.
+  Root found the concrete counterexample; distinct CDC reproduced it on the real
+  promoted native compiler. **Kind:** current representation hazard / future
+  acceptance witness. **Status:** open reproduction; no repair is assigned here.
+- **Pinned input:** release `d5dba507541ceca8a9615d9040c53ef8338bbe6b`, debug CLI
+  SHA-256 `7df01d2ad09873ab5e1ea55fcaa92fbed904357301970925417878af626bc51f`.
+  [Exact source](../project03-language-evolution/arc01-compiler-semantic-integrity/slice25-native-closed-match-coverage/artifacts/fixtures/tag-field.lykn):
+
+  ```lisp
+  (type Shape (Filled :string tag) Empty)
+  (match (Filled "Foreign")
+    ((Filled value) (console:log value))
+    (Empty (console:log "empty")))
+  ```
+
+- **Actual result:** ordinary native `lykn check` exit0; ordinary `lykn compile`
+  exit0, with only unused Shape warning1:7. Complete emitted JS contains
+  `return { tag: "Filled", tag: tag };`. The second property replaces the
+  discriminant with `"Foreign"`. Real Deno2.9.6 exits1 with
+  `match: no matching pattern`, despite the fresh producer and both family arms.
+  CDC output is under `/private/tmp/lykn-s25-cdc/target/tag-field.mjs`; source
+  home is the clean dedicated promotion branch `codex/promote-p03-s24-structural`
+  at `/private/tmp/lykn-p03-a01-s24-source`. Native emission begins at
+  `crates/lykn-lang/src/emitter/forms.rs::emit_type` (3806 at this pin).
+- **Existing decision, not a new remedy:** focused duplicate search found no
+  separate backlog reproduction. The accepted prospective
+  [Arc04 qualified ADT contract](../project03-language-evolution/arc04-qualified-adts/slice01-contract-and-emission-design/artifacts/qualified-adt-contract.md)
+  already reserves `tag` as payload and specifies non-writable discriminants
+  and frozen zero-field singletons (naming/representation sections). Those are
+  future nominal representation obligations, not implemented guarantees of this
+  release. Preserve this as an Arc04 S11 acceptance witness and discuss it with
+  that owner; do not invent another representation decision or choose a repair.
+- **S25 disposition:** do not certify current closure when emitted payload keys
+  collide with the discriminant. Keep legacy diagnostics/acceptance for that
+  unproved subject. S25 does not reject the declaration, rewrite emission or
+  activate nominal/ABI semantics. Re-entry for repair requires explicit owner
+  scope, current native/public applicability, source diagnostic/migration choice
+  and real paired tests. No Arc04 implementation, publication or broader audit
+  follows from this note. The candidate remains in this backlog until a committed
+  destination actually assigns the concrete work.

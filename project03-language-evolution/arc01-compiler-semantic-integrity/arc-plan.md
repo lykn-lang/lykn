@@ -1,7 +1,7 @@
 ---
 project: project03-language-evolution
 arc: arc01-compiler-semantic-integrity
-version: "0.31"
+version: "0.32"
 status: in-progress
 planned-release: unassigned
 depends-on: []
@@ -9,6 +9,29 @@ related: [project07-core-library-research]
 ---
 
 # Compiler semantic integrity
+
+## Native closed-subject coverage scoped — 2026-12-14
+
+[S25](slice25-native-closed-match-coverage/slice-plan.md) plans one paired
+native compiler/Book delivery with two ordered gates: prove a narrow scope-aware
+subject/membership envelope and inventory routes/caller migration, then enforce
+full owner-family coverage across native surface positions. Eight NC rows stay
+open; this turn authorizes read-only scoping and a local planning commit only.
+No mutation prompt, implementation, integration or publication is opened.
+Keep legacy pattern-derived top-level diagnostics for unproved subjects and
+one authoritative result for proved ones. Fresh fielded construction needs a
+verified producer/discriminant and effects envelope; names, const aliases,
+mutable singleton values and tag-only/removable checks do not supply proof.
+Public/open-fallback/Boolean/nominal/ABI/library and parent gates stay separate.
+No S26 reservation or roadmap split is needed on current evidence.
+
+S24 is now promoted at source `d5dba507` and Book `6461a26`, per the
+[published receipt](https://github.com/lykn-lang/lykn/blob/59b4ac9af0d5a6822d50f221e03e62ebc9f3dfcc/project03-language-evolution/arc01-compiler-semantic-integrity/slice24-structural-match-usefulness/artifacts/promotion-receipt.md).
+This supersedes its historical local-only integration status below. Its accepted
+warning behavior remains a compatibility prerequisite, not proof of uniform
+coverage. The new current-release tag-field counterexample is retained in
+backlog D-2612-ADTT against the existing prospective Arc04 reserved-tag contract;
+S25 excludes it from closure certification without assigning a remedy.
 
 ## Structural warning accepted locally — 2026-12-14
 
@@ -652,6 +675,10 @@ publication, hosted CI, new dependencies, corpus scan or next unit is authorized
    implementation approval is inferred from this planning request.
 
 ## Version history
+
+2026-12-14 v0.32 — Scope S25 native closed-subject coverage and six-file Book
+pair under two ordered gates, preserving legacy diagnostics and separate
+provenance/nominal/open/public policy owners. Record promoted S24; no execution.
 
 2026-12-14 v0.31 — Accept S24's conservative structural warning and paired
 Book §5 locally after independent gates. Record exact candidates and preserve
