@@ -2,7 +2,7 @@
 
 Date: 2026-12-14
 Assignment: Project09 Arc03 Slice04, ordinary trigger language and activation
-Phase: read-only intake complete; implementation lease not transferred
+Phase: intake complete; implementation in progress, corrected browser candidate pending root-owned CUA
 
 ## Source state and authority
 
@@ -187,3 +187,60 @@ After CDC review identified gaps in the required-source range inventory, I loade
 Together with the previously recorded runtime ranges 1–180, 330–570, 700–935 and 1000–1180, the required current runtime read now covers lines 1–1219, with line 935 intentionally present in both adjacent reads. The added source details confirm that from queries are resolved through the actual extended selector implementation and that S03 wildcard cleanup currently lives in a separate WeakMap; response mutation/swap order and bootstrap/meta/style initialization are existing runtime behavior to preserve. ID-13 confirms function declarations are hoisted by compilation while recommending definition before use for readability.
 
 This was a bounded readback repair only. No implementation, build/dist, server, tests, Make gates, or additional files were touched; the source lease remains untransferred.
+
+
+## Implementation and browser-preflight record
+
+The read-only statements above describe the completed intake phase. CDC later accepted S03 and transferred the source/output/server lease. This section records subsequent implementation snapshots and does not close any TR row.
+
+### Immutable source snapshots
+
+- `c0c16b972f6974e1f0d617e5871e9f9f500f9d15` is an early runtime-only engineering snapshot. The runtime compiled, bundled, and passed a preliminary isolated canonical `make check` (1662 tests/76 steps, 482 docs/build/lint, exit 0; `/private/tmp/lykn-p09-a03-gate.ssmkTR/s04-c0c16b97-preliminary-make-check.log`). This is not behavioral acceptance.
+- `20bd42045ddb818c33349a7d6105b607eaa2e154` was a fixture preview withdrawn before browser actions because it contained handwritten inline JavaScript/query reflection. Root performed zero CUA actions on it; do not use its page as behavior evidence.
+- `185c7f2dbf1ca8ff3ff7bc8d6471560209a66f92` is the corrected preview. Root reported a qualified smoke across upstream, packaged ESM and genuine classic: one native Run click plus eight programmatic DOM actions per mode; direct receiver counts default=1, once=1, multi=2, changed=2; GET, `HX-Request`, `HX-Trigger`, empty body, and all four result regions were observed. This is engineering smoke only, not the 45+15 matrix. Runtime source later changed in `0c97a385` to restore a parser-error payload field, so this earlier browser smoke is not behavior evidence for current runtime bytes. Preliminary isolated `make check` passed at 1662 tests/76 steps, 482 docs/build/lint, exit 0 (`/private/tmp/lykn-p09-a03-gate.ssmkTR/s04-185c7f2d-preliminary-make-check.log`).
+- `0c97a38506b4f13337dbb1a7680a9bf9aeb4aa87` added the bounded parser/cache/filter fixture group and restored the source token-error payload (`error: "htmx:syntax:error"` alongside the parser's shifted `token`). It compiled and browser-bundled, but root's emitted-code review found the `workArea` binding after its first use. This candidate never received CUA actions and is preserved as failed pre-browser readiness, not as a browser/product behavior failure.
+- `2597874f6401cedc2cf0915abe13f07e0470ce22` moves the sole `work-area` binding before its first use in `runner.lykn`; it is the current immutable candidate. Generated `runner.js` and its browser ESM bundle show the declaration before both `appendChild(emptyTrigger)` and `appendChild(cacheSeed)`. Root owns its first browser run; no browser action has yet been attributed to this exact candidate.
+
+### Current source, generated and served bytes
+
+Current source SHA-256 values:
+
+| Input | SHA-256 |
+|---|---|
+| `lib/htmx/runtime.lykn` | `d81c74e3841f58ac42ec278631d1a40a00c069e4b90994db5ce3396c0fb8e3f1` |
+| `examples/htmx/arc03-trigger/cases.lykn` | `492acdeae2ad99577dce5b3e4b46f121000e76b79e1ff043feb7be845814376d` |
+| `examples/htmx/arc03-trigger/runner.lykn` | `975a2e9595fe9396f8e2f2503aaa6208c49ac54331f261dd690a9531bfc460fa` |
+| `examples/htmx/arc03-trigger/server.lykn` | `c92dbbc9fb47294027f882ae7b8be169f2d331a10978daff6202714f0cc697b8` |
+
+The current source `runtime.lykn`, cases, runner, and server compiled with the frozen Lykn CLI `419ea3e2801ba68da853f63bc0b4b2095250d4a44be999afa6e6c30b4d656034`; `lykn build` and `lykn dist` both exited 0. Deno `2.9.6` (`b3ac3bd206e48c26026cadd80c1367e96c149f9c66130952382a642b09fa8a71`) ran browser bundles with `--no-config --no-remote --platform browser --format esm` for runtime, cases and runner (`--external=/cases.js`), an ESM syntax bundle for the actual staged `mod.js` (`--external=./runtime.js`), and `--format iife` for the actual staged `dist/htmx/browser.js`. `deno check --no-config --no-remote target/arc03-trigger/server.js` and `git diff --check` exited 0. Lykn compile emitted existing unused-binding warnings; Deno reported that `deno bundle` is experimental. These checks prove emitted syntax and command/stage integrity only.
+
+Standalone syntax bundles are distinct from server-served raw modules. The server serves compiled raw `cases.js` and `runner.js`, raw staged `runtime.js` and `mod.js`, and only the classic `/pkg/htmx/browser.js` route serves a separate IIFE. The upstream mode serves the immutable audited original `htmx.min.js` (`d6fdc75f204e6bdefa99b69bf1e6d4ac69b8a364f77929f45c13476b4000f717`). The actual staged package file inventory is `.build-stamp`, `LICENSE`, `README.md`, `browser.d.ts`, `browser.js`, `deno.json`, `mod.d.ts`, `mod.js`, `package.json`, `runtime.d.ts`, and `runtime.js`; fixture files remain outside the package.
+
+For candidate `2597874f`, live HTTP SHA-256 matches between local bytes and served routes were checked on loopback:
+
+| Route | Local/served SHA-256 |
+|---|---|
+| `/cases.js` | `32bf990a5e2896a5ae9875e6a1dda85d799fa125270665a07f1d7a790491f1c0` |
+| `/runner.js` | `7c07a3c5734a9aaec7653f9639a5c3e1573bcabf92adf844941a6a87da1b151b` |
+| `/driver-esm.js` | `78903918c15d17f50197a81392ff3d160291eb4c6ce9be5278a5d937d35994bd` |
+| `/driver-global.js` | `4161b7bdac0a44beb27e11ea17d94fe6ac57e5f2f3dd1e9d6a564e7d27b9bc25` |
+| `/pkg/htmx/runtime.js` | `f875cffbe2083306c539850808ad0dc616e0251ed00484f9dc3837af3574c7f5` |
+| `/pkg/htmx/mod.js` | `89b8ed5031f966b97cef1483a86ebbcfd2e066398c8887ce148cd3fe5718d6fc` |
+| `/pkg/htmx/browser.js` (IIFE from staged browser entry) | `ad5c614eb20282c323df55041ef84664f4cd6c16547dd036ba1a7972f5bbadc8` |
+| `/upstream.js` | `d6fdc75f204e6bdefa99b69bf1e6d4ac69b8a364f77929f45c13476b4000f717` |
+
+The separately generated ESM syntax bundle hashes are runtime `f0bd09553bf3af140495f78d8acbefa542a5d3ad9ba7c63c3f9afecb295da8db`, cases `b92503241d14537ea11c159d7bc696c75dd930d6ad15b959dbc3bfacabc93a72`, final runner `0ff6997b220e5c6a067d00ed16295307e34eb16e2304bd9d8823ed817cc629f3`, and mod with runtime external `91a5d2a283e5cbe3d55ed31ac5f29d2567dd6934c7293484015964246bfd75d0`. These are syntax-check outputs, not the raw files above. I initially omitted this distinction in a milestone message; the current table and explicit routes correct that ambiguity.
+
+### Live fixture preflight and expected receipt
+
+Port 8118 was confirmed free before each owned start; unknown port 8116 was left untouched. The server was stopped before the `2597874f` runner reorder and restarted afterward. The currently live server is the real compiled Lykn server, with scoped read access to `target/arc03-trigger`, `target/lykn/dist/htmx`, and the audited upstream minified file. A sandboxed curl initially could not reach loopback; the same real HTTP checks passed with the standard escalated loopback invocation. An initial background `nohup` launch exited immediately; the direct Deno foreground tool session successfully served on 8118. No source or output was changed after the corrected server started.
+
+All three pages returned HTTP 200. Every one of the 17 `/counts` keys for each distinct run key returned `count: 0, request: null` before browser action. Current URLs are:
+
+- `http://127.0.0.1:8118/?mode=esm&run=s04-tr02-20261214-esm-01`
+- `http://127.0.0.1:8118/?mode=global&run=s04-tr02-20261214-global-01`
+- `http://127.0.0.1:8118/?mode=upstream&run=s04-tr02-20261214-upstream-01`
+
+Each page is expected to serialize 40 checks: 23 parser/cache/filter/error-detail assertions plus 17 real HTTP count rows. The count keys are `default`, `once`, `multi`, `changed`, `cache-mutation`, `filter-false`, `filter-true`, `filter-compound`, `filter-this`, `filter-global-function`, `filter-global-property`, `filter-strict-nonboolean`, `filter-empty`, `filter-eval-denied`, `filter-runtime-error`, `trigger-option-error`, and `filter-syntax-error`. Expected counts in that order are `1, 1, 2, 2, 1, 0, 1, 1, 1, 1, 1, 0, 1, 1, 0, 0, 1`, for 15 requests per mode. The final syntax-error count is a hypothesis until the real page receipt confirms it; the fixture dispatches the actual event after construction failure, as upstream source case 510 does. Each run uses one native CUA click on Run followed by 24 programmatic DOM click/dispatch actions; those categories remain separate in the receipt. The runner waits 500 ms before checking counts and rendering `Complete` only if every row passes. No browser/CUA action has yet been executed on candidate 2597874f.
+
+The full 45 ordinary trigger assertions and 15 shared activation obligations remain open, as do later independent review and root-owned canonical gates. The present group makes no claim about private `getTriggerSpecs` array calls, timed/queue delivery, full native submitter behavior, or Slice11/Slice06 contracts. Parent CDC specifically called out the separate event-falsy/window-truthy fallback discriminator for a later group; the current strict-nonboolean filter is not evidence for that fallback.
