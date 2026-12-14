@@ -3,7 +3,7 @@ project: project03-language-evolution
 arc: arc04-qualified-adts
 slice: slice08-native-resolved-owner-case-unit
 status: active
-version: "0.9"
+version: "0.10"
 ---
 
 # Native resolved owner and case unit
@@ -125,6 +125,14 @@ deliveries and failed attempts. The
 [independent replay](artifacts/native-header-owner-cdc-replay.tar.gz)
 has SHA-256 `88707b2440bf5bf15aac041ad5aa970542ee7fe9c67bdebc91771c4c3206916f`.
 
+The [release composition](artifacts/release-header-owner-checkpoint.md)
+published the verified rebase of the header checkpoint as `ba2c6d8d`.
+The operator opened [remaining nested regions](cc-prompt-iteration06.md)
+at that pin in Autonomous Mode with Luna 6 High CC and separate
+Sol 6.1 High CDC. The [executable-region design](artifacts/native-nested-region-design.md)
+extends the same private scope facts to the remaining callable,
+expression, control-flow and class entry points under NO-03/04.
+
 - Collect typed local declaration and case identities with unit ownership,
   explicit normalized-key and collision facts, actual source occurrence
   binding, forward queries, alias capture and ordinary shadowing. Explain
@@ -154,8 +162,12 @@ has SHA-256 `88707b2440bf5bf15aac041ad5aa970542ee7fe9c67bdebc91771c4c3206916f`.
 | 2026-12-13 | [Delivery 03](cc-prompt-iteration03.md) | Delivery 02 | Declared-field owner capture | Accepted |
 | 2026-12-13 | [Delivery 04](cc-prompt-iteration04.md) | Delivery 03 | Header annotations and nested lexical frontiers | Held at `519b626b`, accepted with delivery 05 |
 | 2026-12-13 | [Delivery 05](cc-prompt-iteration05.md) | Delivery 04 | Genuine raw declarations as owner shadow barriers | Accepted at `63c98b46` |
+| 2026-12-14 | [Delivery 06](cc-prompt-iteration06.md) | Delivery 05 | Remaining native nested executable regions | Active |
 
 ## Version history
+
+- 2026-12-14 v0.10. Publish the rebased header checkpoint and open the
+  remaining native nested-region work.
 
 - 2026-12-13 v0.9. Accept the bounded header and nested-scope checkpoint
   with the raw-declaration barrier correction. Retain the remaining

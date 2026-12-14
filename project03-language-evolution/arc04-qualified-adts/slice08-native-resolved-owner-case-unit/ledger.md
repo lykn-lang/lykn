@@ -1,5 +1,10 @@
 # Native resolved owner and case unit ledger
 
+2026-12-14. [Release composition](artifacts/release-header-owner-checkpoint.md)
+publishes `ba2c6d8d` after the accepted header patch and raw barrier
+correction rebase over the latest release. [Delivery 06](cc-prompt-iteration06.md)
+opens the remaining native nested regions from that exact pin.
+
 2026-12-13. [Independent CDC](artifacts/native-header-owner-cdc-verification.md)
 accepts the bounded native header and nested-scope checkpoint at
 `63c98b46`. The full gate and the real checked/stripped native replay
