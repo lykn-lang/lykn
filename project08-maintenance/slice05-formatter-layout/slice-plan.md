@@ -1,7 +1,7 @@
 ---
 project: project08-maintenance
 slice: slice05-formatter-layout
-version: "1.11"
+version: "1.12"
 status: active
 planned-release: null
 depends-on: []
@@ -10,9 +10,10 @@ depends-on: []
 # Readable, stable formatter layouts
 
 Primary owner of [GitHub #10](https://github.com/lykn-lang/lykn/issues/10).
-Active in Autonomous Mode for the source-preservation checkpoint. Apply the
-[programme contract](../project-plan.md) and the
-[current assignment](cc-prompt.md).
+Source-preservation checkpoint accepted on the dedicated task branch.
+The full formatter slice remains active for layout and width policy.
+Apply the [programme contract](../project-plan.md) and see
+[checkpoint verification](cdc-verification.md).
 
 ## Useful result and design gate
 
@@ -218,6 +219,23 @@ example representative of larger browser modules. This lane is independent
 of the port feasibility decision and of #9. Suggested task branch
 `codex/lykn-10-formatter-layout`.
 
+### Preservation correction and accepted checkpoint
+
+[Iteration 01](cc-prompt-iteration01.md) corrects mismatched line endings
+when the live CLI wraps an overlong CRLF form, and strengthens the long-LF
+test so a terminal newline alone cannot satisfy it. CDC and the independent
+reviewer reproduced the mixed result at `b1a71651`. The starting tree is
+identical at `a6fa00b9`, with the two commit trailers made contiguous.
+
+The accepted source-preservation candidate is
+`0885e44976a65ef75ca85917d0df4cecf60b24fc` on the local task branch. The
+[verification record](cdc-verification.md) reconciles the CRLF repair,
+real CLI tests, full gate and formatted runtime replay. FL-P1 and
+FL-P2 are complete. FL-03 stays open against the final composed layout.
+The next assignment needs concrete layout decisions and examples for
+label/value placement, especially short versus block `:body` forms,
+plus the approved width configuration path.
+
 ## Version history
 
 - 2026-12-13 v1.0: Gave #10 a dedicated layout/width delivery home and policy gate.
@@ -255,11 +273,6 @@ of the port feasibility decision and of #9. Suggested task branch
 - 2026-12-14 v1.11. Recorded the Operator-approved 88-column default and
   override precedence, the committed ICU example, and the Autonomous Mode
   source-preservation assignment at the clean task base.
-
-### Current preservation correction
-
-[Iteration 01](cc-prompt-iteration01.md) corrects mismatched line endings
-when the live CLI wraps an overlong CRLF form, and strengthens the long-LF
-test so a terminal newline alone cannot satisfy it. CDC and the independent
-reviewer reproduced the mixed result at `b1a71651`. The starting tree is
-identical at `a6fa00b9`, with the two commit trailers made contiguous.
+- 2026-12-14 v1.12. Recorded independent acceptance of the safe source
+  formatter increment after the isolated CRLF repair and complete checks.
+  Preserved the original and corrective assignments and the later layout gate.
