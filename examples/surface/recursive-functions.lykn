@@ -1,0 +1,69 @@
+;; Run from the repository root: lykn run examples/surface/recursive-functions.lykn
+
+;; Fibonacci branches into two smaller problems. Small inputs keep this
+;; direct translation of the recurrence quick to run.
+(func fibonacci
+  :args (:number n)
+  :returns :number
+  :pre (and (Number:isSafeInteger n) (>= n 0))
+  :body
+  (match n
+    (0 0)
+    (1 1)
+    (_ (+ (fibonacci (- n 1)) (fibonacci (- n 2))))))
+
+;; Ackermann nests one recursive result inside another call. Its growth
+;; is rapid, so the demo uses small arguments.
+(func ackermann
+  :args (:number m :number n)
+  :returns :number
+  :pre (and (Number:isSafeInteger m) (>= m 0)
+            (Number:isSafeInteger n) (>= n 0))
+  :body
+  (match (obj :m m :n n)
+    ((obj :m 0) (+ n 1))
+    ((obj :n 0) (ackermann (- m 1) 1))
+    (_ (ackermann (- m 1) (ackermann m (- n 1))))))
+
+;; The one-argument head unpacks an array pair. The two-argument head
+;; uses Euclid's algorithm, with one recursive call per remainder.
+(func gcd
+  (:args ((array :number a :number b))
+   :returns :number
+   :body (gcd a b))
+  (:args (:number a :number b)
+   :returns :number
+   :pre (and (Number:isSafeInteger a) (>= a 0)
+             (Number:isSafeInteger b) (>= b 0))
+   :body
+   (? (= b 0) a (gcd b (% a b)))))
+
+;; Each predicate calls the other with a smaller non-negative integer.
+;; At zero, even? returns true and odd? returns false.
+(func even?
+  :args (:number n)
+  :returns :boolean
+  :pre (and (Number:isSafeInteger n) (>= n 0))
+  :body
+  (match n
+    (0 true)
+    (_ (odd? (- n 1)))))
+
+(func odd?
+  :args (:number n)
+  :returns :boolean
+  :pre (and (Number:isSafeInteger n) (>= n 0))
+  :body
+  (match n
+    (0 false)
+    (_ (even? (- n 1)))))
+
+(console:log
+  (JSON:stringify
+    (obj
+      :fibonacci
+        (Array:from (obj :length 10)
+          (fn (:any _ :number n) (fibonacci n)))
+      :ackermann (ackermann 3 4)
+      :gcd (gcd #a(1071 462))
+      :parity (obj :n 7 :even (even? 7) :odd (odd? 7)))))
