@@ -1,6 +1,6 @@
 ---
 status: active
-version: "1.1"
+version: "1.2"
 ---
 
 # DOM process lifecycle
@@ -8,7 +8,7 @@ version: "1.1"
 Make a normally loaded core package emit initial BODY `htmx:load`, and let an
 application safely process new/changed content, mutate attributes during process
 callbacks, disable/re-enable controls and select an ordinary target. Deliver a
-reviewable local candidate on `codex/project09-arc03-core-parity`; integration is
+reviewable local candidate on active `codex/project09-arc03-core-parity-verified`; integration is
 root/Operator-owned and is not promised by this slice.
 
 Baseline and roles are the [arc contract](../arc-plan.md#current-execution-contract).
@@ -84,6 +84,10 @@ architecture decision is delegated to CC. Five correction iterations maximum.
 
 ## Version history
 
+- v1.2, 2026-12-14: Root-directed new successor from openingfede preserves
+  reviewed tree4cf0e98a without rebasing or replacing old proposals. Active
+  branch is the verified successor; issued prompts and old source receipts keep
+  their original branch/commit identities. See iterations04–05 and arc v1.2.
 - v1.1, 2026-12-14: Follow arc v1.1 split of unissued successor work; meta config
   now belongs to Slice03 and historical trigger Slice03 references resolve to
   current Slice04. No Slice01 source or acceptance change.

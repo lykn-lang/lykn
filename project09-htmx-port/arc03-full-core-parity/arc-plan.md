@@ -2,7 +2,7 @@
 project: project09-htmx-port
 arc: 03
 status: active
-version: "1.1"
+version: "1.2"
 planned-release: null
 ---
 
@@ -17,9 +17,11 @@ remote writes, publication and release are separate authorities.
 ## Current execution contract
 
 Canonical planning is branch `planning`, `.worktrees/planning`, under this
-established Project09 layout. Source is branch `codex/project09-arc03-core-parity`,
+established Project09 layout. Active source is branch `codex/project09-arc03-core-parity-verified`,
 worktree `/Users/oubiwann/lab/lykn/lang/.worktrees/project09-arc03-core`, opening
 commit `fede5999b6b40bc4e35637e7edf95ae759445345` (verified release/0.6.x tip).
+Original proposal branch `codex/project09-arc03-core-parity` remains at357e.
+Successor recovery76088efa has the identical reviewed tree4cf0e98a; see history.
 Do not synchronize the entire planning branch or disturb concurrent Arc08,
 scoped-let or other work. Each mutable source checkout has one owner: CC.
 CDC owns this arc's planning; root owns separate exact-commit gates and native
@@ -28,7 +30,7 @@ in-app browser observations.
 | Role | Assigned context/settings | Authority |
 | --- | --- | --- |
 | CDC | `/root/slice01_cdc`, requested Sol 6.1/high | Arc design, assignments, reconciliation and local close |
-| Implementation | Luna 6/high, context recorded in issued slice prompt | Explicit source allowlist and CC artifacts |
+| Implementation | `/root/slice01_cdc/arc02_cc`, Luna 6/high | Explicit source allowlist and CC artifacts |
 | Independent review | `/root/slice01_cdc/arc03_review`, Luna 6/high | Independent source/package verification and acceptance judgment |
 | Browser/integrated gates | `/root` | Actual in-app native interactions and disposable exact-commit Make gates |
 
@@ -108,6 +110,11 @@ No missing evidence is converted into product parity or a justified no-op.
 
 ## Version history
 
+- v1.2, 2026-12-14: Preserve malformed-trailer original proposals; root directed
+  a new successor from releasedfede, exact seven-path restore and one correctly
+  trailed commit76088efa. Full tree equals reviewed357e/d60 at4cf0e98a. No existing
+  history/ref was rewritten or integrated. Active lease moves to the named
+  verified successor in the same worktree; own-element fixture completion follows.
 - v1.1, 2026-12-14: Split broad future Slice02 into compact queries/inheritance
   and configuration/startup increments before dispatch. Later unissued slices
   renumber by one; historical Slice01 references to trigger Slice03 now resolve
