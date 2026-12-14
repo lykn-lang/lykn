@@ -1,0 +1,110 @@
+(bind standard-names
+  (new Set (array
+    "assert" "clear" "debug" "error" "info" "log" "table" "trace" "warn"
+    "dir" "dirxml" "count" "countReset" "group" "groupCollapsed" "groupEnd"
+    "time" "timeLog" "timeEnd")))
+
+(bind result (document:get-element-by-id "consl-result"))
+(bind run-button (document:get-element-by-id "consl-run"))
+
+(func ensure :args (:boolean passed :string label) :body
+  (if (not passed)
+    (throw (new Error label))))
+
+(func same-descriptor :args (:object left :object right) :body
+  (and (= left:configurable right:configurable)
+       (= left:enumerable right:enumerable)
+       (= left:writable right:writable)
+       (Object:is left:value right:value)
+       (= left:get right:get)
+       (= left:set right:set)))
+
+(func compare-members :args (:object consl :array native-keys) :body
+  (bind facade-keys (new Set (Reflect:own-keys consl)))
+  (bind extras (array))
+  (bind properties (array))
+  (for-of key native-keys
+    (bind label (String key))
+    (ensure (Reflect:has consl key) (template "Missing member: " label))
+    (ensure (facade-keys:has key) (template "Missing own key: " label))
+    (bind native-descriptor (Object:get-own-property-descriptor console key))
+    (bind projected (Object:get-own-property-descriptor consl key))
+    (ensure (not (= projected undefined)) (template "Missing descriptor: " label))
+    (bind host-member (Reflect:get console key console))
+    (bind actual (Reflect:get consl key consl))
+    (ensure (= (js:typeof host-member) (js:typeof actual))
+      (template "Different member type: " label))
+    (if (not (standard-names:has key))
+      (do
+        (extras:push label)
+        (ensure (= native-descriptor:enumerable projected:enumerable)
+          (template "Different extra enumerability: " label))
+        (if (not (= (js:typeof host-member) "function"))
+          (do
+            (properties:push label)
+            (if (not (= (js:typeof native-descriptor:get) "function"))
+              (ensure (Object:is host-member actual)
+                (template "Different extra data value: " label))))))))
+  (for-of key standard-names
+    (ensure (= (js:typeof (Reflect:get consl key consl)) "function")
+      (template "Missing standard method: " (String key))))
+  (ensure (> extras:length 0) "This browser exposed no observed host extras")
+  (ensure (> properties:length 0) "This browser exposed no observed extra property")
+  (obj :extras extras :properties properties))
+
+(func exercise-host-method :args (:object consl) :body
+  (cond
+    ((= (js:typeof (Reflect:get console "createTask" console)) "function")
+      (do
+      (bind make-task (Reflect:get consl "createTask" consl))
+      (bind task (make-task "consl-a08-s02 browser task"))
+      (ensure (= (task:run (fn () 42)) 42) "Native task result did not survive forwarding")
+      "createTask returned task.run → 42"))
+    ((= (js:typeof (Reflect:get console "timeStamp" console)) "function")
+      (do
+      (bind native-result (console:time-stamp "consl-a08-s02 browser native timestamp"))
+      (bind timestamp (Reflect:get consl "timeStamp" consl))
+      (ensure (Object:is native-result (timestamp "consl-a08-s02 browser forwarded timestamp"))
+        "Native timestamp result did not survive forwarding")
+      "extracted timeStamp returned the native result"))
+    (:else (throw (new Error "Browser supplied neither createTask nor timeStamp")))))
+
+(async
+  (func run-checks :body
+    (try
+      (do
+        (set! result:text-content "RUNNING: consl-a08-s02")
+        (bind native-keys (Reflect:own-keys console))
+        (bind before (Object:get-own-property-descriptors console))
+        (bind imported (await (dynamic-import "@lykn/consl")))
+        (bind consl imported:default)
+        (bind members (compare-members consl native-keys))
+        (bind after (Object:get-own-property-descriptors console))
+        (bind after-keys (Reflect:own-keys console))
+        (ensure (= native-keys:length after-keys:length)
+          "Console own-key count changed after import and reads")
+        (for-of key native-keys
+          (ensure (same-descriptor (Reflect:get before key) (Reflect:get after key))
+            (template "Console descriptor changed: " (String key))))
+        (bind absent "conslA08Slice02DefinitelyAbsent")
+        (ensure (and (not (Reflect:has console absent))
+                     (not (Reflect:has consl absent))
+                     (= (Reflect:get consl absent) undefined)
+                     (= (Object:get-own-property-descriptor consl absent) undefined))
+          "Absent host member appears on the façade")
+        (bind exercised (exercise-host-method consl))
+        (console:count "consl-a08-s02 browser shared count")
+        (consl:count "consl-a08-s02 browser shared count")
+        (consl:count-reset "consl-a08-s02 browser shared count")
+        (console:count "consl-a08-s02 browser shared count")
+        (console:count-reset "consl-a08-s02 browser shared count")
+        (bind detail (template "PASS: 19 standard; " members:extras:length
+          " host extras; " exercised "; live properties " (members:properties:join ", ")
+          "; missing key absent; console descriptors intact"))
+        (set! result:text-content detail)
+        (consl:log "consl-a08-s02 browser" detail))
+      (catch err
+        (set! result:text-content (template "FAIL: " err:message))
+        (console:error "consl-a08-s02 browser failure" err)))))
+
+(run-button:add-event-listener "click" (fn (:any _) (run-checks)))

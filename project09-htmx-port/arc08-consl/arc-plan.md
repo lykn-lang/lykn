@@ -2,7 +2,7 @@
 project: project09-htmx-port
 arc: arc08-consl
 status: active
-version: "1.4"
+version: "1.5"
 planned-release: null
 depends-on: [arc01-compatibility-baseline]
 related: [project07-core-library-research, project03-language-evolution]
@@ -34,7 +34,13 @@ and [assignment](slice02-live-host-members/cc-prompt.md) for the explicit live
 reflection/read-only mutation contract. Root owns browser transport/observation
 and the isolated real existing-data witness; CC owns source/tests/staged Deno.
 Endpoint is Slice02; no helpers/docs/htmx, integration or subsequent slice is
-authorized. The following Slice01 authority is retained as historical context.
+authorized. Slice02 is now closed at `877c8cb8bd62be072214baebe655d99368bc5d04`:
+see its [close](slice02-live-host-members/closing-report.md),
+[independent acceptance](slice02-live-host-members/cdc-verification.md) and
+[retrospective](slice02-live-host-members/cdc-retrospective.md). Real staged
+Deno/browser/live-data/readonly/reflection checks and both full gates passed.
+CL-02 closes; CL-01 regression is retained; CL-04 and Slices03–05 stay open.
+No further slice is dispatched. The following Slice01 authority is historical.
 
 On 2026-12-14 Duncan selected Autonomous Mode for Arc08 Slice01, with
 GPT-6.1 Sol/high CDC and GPT-6 Luna/high for one CC and one distinct
@@ -242,6 +248,9 @@ Pin each slice and issue its assignment when execution is authorized.
 
 ## Version history
 
+- 2026-12-14 v1.5. Close Slice02 after independent exact-candidate native host
+  pass-through/invariant/staged browser proof and full-gate acceptance; preserve
+  actual host differences and pre-integration/type limits. Later slices pending.
 - 2026-12-14 v1.4. Activate Operator-approved Slice02 at accepted fa6441ea,
   resolving Proxy projection/invariant and read-only mutation policy before
   implementation. Root supplies actual browser transport and bounded existing

@@ -1,0 +1,68 @@
+  test/lib/consl_test.lykn -> target/lykn/test/test/lib/consl_test.js
+Compiled 1 .lykn test file(s) to target/lykn/test.
+running 11 tests from ./target/lykn/test/test/lib/consl_test.js
+consl retains all nineteen own enumerable native getter methods ... ok (531µs)
+consl calls every native standard method ...
+------- output -------
+consl-a08-s02 debug [ "left", 3 ]
+consl-a08-s02 error [ "left", 3 ]
+consl-a08-s02 info [ "left", 3 ]
+consl-a08-s02 log [ "left", 3 ]
+┌───────┬───────────────────────┐
+│ (idx) │ Values                │
+├───────┼───────────────────────┤
+│ scope │ "consl-a08-s02 table" │
+│ value │ 3                     │
+└───────┴───────────────────────┘
+Trace: consl-a08-s02 trace [ "left", 3 ]
+    at file:///Users/oubiwann/lab/lykn/lang/.worktrees/project09-arc08-slice02/target/lykn/test/test/lib/consl_test.js:36:28
+    at innerWrapped (ext:cli/40_test.js:300:11)
+    at exitSanitizer (ext:cli/40_test.js:201:33)
+    at outerWrapped (ext:cli/40_test.js:239:28)
+consl-a08-s02 warn [ "left", 3 ]
+{ scope: "consl-a08-s02 dir", value: 3 }
+consl-a08-s02 dirxml [ "left", 3 ]
+consl-a08-s02 method inventory: 1
+consl-a08-s02 group
+  consl-a08-s02 collapsed
+consl-a08-s02 method timer: 0.017ms
+consl-a08-s02 method timer: 0.040ms
+----- output end -----
+consl calls every native standard method ... ok (845µs)
+consl extraction keeps the native receiver and variadic arguments ...
+------- output -------
+consl-a08-s02 extracted [ "first", 42, true ]
+----- output end -----
+consl extraction keeps the native receiver and variadic arguments ... ok (45µs)
+native and consl calls share count state ...
+------- output -------
+consl-a08-s02 shared count: 1
+consl-a08-s02 shared count: 2
+consl-a08-s02 shared count: 1
+----- output end -----
+native and consl calls share count state ... ok (73µs)
+native and consl calls share timer state ...
+------- output -------
+consl-a08-s02 shared timer: 0.015ms
+consl-a08-s02 shared timer: 0.027ms
+consl-a08-s02 reverse timer: 0.004ms
+consl-a08-s02 reverse timer: 0.011ms
+----- output end -----
+native and consl calls share timer state ... ok (80µs)
+consl preserves native defaults for omitted labels ...
+------- output -------
+default: 1
+default: 2
+default: 1
+default: 0.005ms
+default: 0.013ms
+----- output end -----
+consl preserves native defaults for omitted labels ... ok (112µs)
+consl forwards real extra task calls and their result ... ok (73µs)
+consl reflection follows current native keys and projected descriptors ... ok (224µs)
+consl preserves symbols, inherited names, and actual absence ... ok (98µs)
+consl reports the current native prototype and stays extensible ... ok (57µs)
+consl rejects mutations without changing native descriptors or reflection ... ok (388µs)
+
+ok | 11 passed | 0 failed (5ms)
+

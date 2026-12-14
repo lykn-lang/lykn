@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "roots": [
+    "file:///private/tmp/lykn-p09-consl-s02-cc-a08f6b4d/target/consumer/no-import.js"
+  ],
+  "modules": [
+    {
+      "kind": "esm",
+      "local": "/private/tmp/lykn-p09-consl-s02-cc-a08f6b4d/target/consumer/no-import.js",
+      "size": 49,
+      "mediaType": "JavaScript",
+      "specifier": "file:///private/tmp/lykn-p09-consl-s02-cc-a08f6b4d/target/consumer/no-import.js"
+    }
+  ],
+  "redirects": {},
+  "npmPackages": {}
+}

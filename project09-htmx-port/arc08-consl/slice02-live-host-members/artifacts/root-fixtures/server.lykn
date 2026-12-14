@@ -1,0 +1,36 @@
+(bind page-body (await (Deno:read-text-file "./target/consumer/index.html")))
+
+(bind
+  client-body
+  (await (Deno:read-text-file "./target/consumer/browser-client.js")))
+
+(bind
+  package-body
+  (await (Deno:read-text-file "./target/consumer/package/mod.js")))
+
+(bind
+  html-headers
+  (Object:from-entries (array (array "content-type" "text/html; charset=utf-8"))))
+
+(bind
+  js-headers
+  (Object:from-entries
+    (array (array "content-type" "text/javascript; charset=utf-8"))))
+
+(func
+  serve-request
+  :args
+  (:any request)
+  :body
+  (bind url (new URL request:url))
+  (bind path url:pathname)
+  (cond
+    ((= path "/health") (new Response "ready"))
+    ((= path "/") (new Response page-body (obj :headers html-headers)))
+    ((= path "/target/consumer/browser-client.js")
+      (new Response client-body (obj :headers js-headers)))
+    ((= path "/target/consumer/package/mod.js")
+      (new Response package-body (obj :headers js-headers)))
+    (:else (new Response "not found" (obj :status 404)))))
+
+(Deno:serve (obj :hostname "127.0.0.1" :port 8129) serve-request)

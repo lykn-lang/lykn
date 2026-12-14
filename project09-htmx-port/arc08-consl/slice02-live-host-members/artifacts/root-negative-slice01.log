@@ -1,0 +1,5 @@
+error: Uncaught (in promise) Error: Expected the real indentLevel as a projected live getter
+    throw new Error(label);
+          ^
+    at ensure (file:///private/tmp/lykn-consl-a08-s02-root.UxjndOgW/negative/target/consumer/live-deno.js:10:11)
+    at file:///private/tmp/lykn-consl-a08-s02-root.UxjndOgW/negative/target/consumer/live-deno.js:30:1

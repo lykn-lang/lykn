@@ -2,8 +2,8 @@
 project: project09-htmx-port
 arc: arc08-consl
 slice: slice02-live-host-members
-status: active
-version: "1.0"
+status: closed
+version: "1.1"
 planned-release: null
 ---
 
@@ -222,4 +222,28 @@ compiler/scope/public-policy gaps. Five refinements maximum; no next slice.
 
 | Date | Assignment | Predecessor | Reason | Disposition |
 | --- | --- | --- | --- | --- |
-| 2026-12-14 | `cc-prompt.md` | none | Operator authorized live host pass-through increment | active |
+| 2026-12-14 | `cc-prompt.md` | none | Operator authorized live host pass-through increment | independently accepted; slice closed |
+
+## Current candidate and review boundary
+
+Source candidate is `877c8cb8bd62be072214baebe655d99368bc5d04`, tree
+`e2a4c54c25866fb354d146fc34e94bd07afdf80d`, clean with only module/test
+changes and correctly parsed physical trailers. Focused checks and 11 actual
+native tests pass. Real build/dist emits root SHA-256
+`d5cb064354d01ee481c9bb2ea796f7e130afd19206ff5ec1c210a0f01ba34550`.
+Root's independent staged Deno/live-data/inherited-receiver/task and actual
+in-app browser proof passed on these bytes; receipt and exact sources are in
+[root observation](artifacts/root-native-observation.md) and `artifacts/root-fixtures/`.
+The initial prompt is independently accepted. Both CC and reviewer full gates
+exited 0 (1672 suite tests, 76 steps, 482 docs; zero failures). The reviewer
+accepted all six rows, including exact final package/page/client GET matches,
+native data restoration and an outer prototype check. See [verification](cdc-verification.md),
+[close](closing-report.md) and [retrospective](cdc-retrospective.md). Root stopped
+only its owned server after byte checks. Slices03–05 remain pending; endpoint
+reached with no integration or release action.
+
+## Version history
+
+- 2026-12-14 v1.1. Close Slice02 after independent ACCEPT on exact 877c8cb8,
+  actual staged Deno/in-app proof, final-byte replay and both complete full gates.
+  Preserve Deno data-only/accessor observation and public-type limits explicitly.

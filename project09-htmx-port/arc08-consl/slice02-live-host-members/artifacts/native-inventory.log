@@ -1,0 +1,225 @@
+runtime 2.9.6
+own-keys [
+  "log",
+  "debug",
+  "info",
+  "dir",
+  "dirxml",
+  "warn",
+  "error",
+  "assert",
+  "count",
+  "countReset",
+  "table",
+  "time",
+  "timeLog",
+  "timeEnd",
+  "group",
+  "groupCollapsed",
+  "groupEnd",
+  "clear",
+  "trace",
+  "profile",
+  "profileEnd",
+  "timeStamp",
+  "indentLevel",
+  "createTask",
+  "context",
+  Symbol(Symbol.toStringTag),
+  Symbol(isConsoleInstance)
+]
+own-descriptors {
+  log: {
+    value: [Function: log],
+    writable: true,
+    enumerable: true,
+    configurable: true
+  },
+  debug: {
+    value: [Function: debug],
+    writable: true,
+    enumerable: true,
+    configurable: true
+  },
+  info: {
+    value: [Function: info],
+    writable: true,
+    enumerable: true,
+    configurable: true
+  },
+  dir: {
+    value: [Function: dir],
+    writable: true,
+    enumerable: true,
+    configurable: true
+  },
+  dirxml: {
+    value: [Function: dirxml],
+    writable: true,
+    enumerable: true,
+    configurable: true
+  },
+  warn: {
+    value: [Function: warn],
+    writable: true,
+    enumerable: true,
+    configurable: true
+  },
+  error: {
+    value: [Function: error],
+    writable: true,
+    enumerable: true,
+    configurable: true
+  },
+  assert: {
+    value: [Function: assert],
+    writable: true,
+    enumerable: true,
+    configurable: true
+  },
+  count: {
+    value: [Function: count],
+    writable: true,
+    enumerable: true,
+    configurable: true
+  },
+  countReset: {
+    value: [Function: countReset],
+    writable: true,
+    enumerable: true,
+    configurable: true
+  },
+  table: {
+    value: [Function: table],
+    writable: true,
+    enumerable: true,
+    configurable: true
+  },
+  time: {
+    value: [Function: time],
+    writable: true,
+    enumerable: true,
+    configurable: true
+  },
+  timeLog: {
+    value: [Function: timeLog],
+    writable: true,
+    enumerable: true,
+    configurable: true
+  },
+  timeEnd: {
+    value: [Function: timeEnd],
+    writable: true,
+    enumerable: true,
+    configurable: true
+  },
+  group: {
+    value: [Function: group],
+    writable: true,
+    enumerable: true,
+    configurable: true
+  },
+  groupCollapsed: {
+    value: [Function: groupCollapsed],
+    writable: true,
+    enumerable: true,
+    configurable: true
+  },
+  groupEnd: {
+    value: [Function: groupEnd],
+    writable: true,
+    enumerable: true,
+    configurable: true
+  },
+  clear: {
+    value: [Function: clear],
+    writable: true,
+    enumerable: true,
+    configurable: true
+  },
+  trace: {
+    value: [Function: trace],
+    writable: true,
+    enumerable: true,
+    configurable: true
+  },
+  profile: {
+    value: [Function: profile],
+    writable: true,
+    enumerable: true,
+    configurable: true
+  },
+  profileEnd: {
+    value: [Function: profileEnd],
+    writable: true,
+    enumerable: true,
+    configurable: true
+  },
+  timeStamp: {
+    value: [Function: timeStamp],
+    writable: true,
+    enumerable: true,
+    configurable: true
+  },
+  indentLevel: { value: 0, writable: true, enumerable: true, configurable: true },
+  createTask: {
+    value: [Function: createTask],
+    writable: true,
+    enumerable: true,
+    configurable: true
+  },
+  context: {
+    value: [Function: context],
+    writable: true,
+    enumerable: true,
+    configurable: true
+  },
+  Symbol(Symbol.toStringTag): {
+    value: "console",
+    writable: false,
+    enumerable: false,
+    configurable: true
+  },
+  Symbol(isConsoleInstance): { value: true, writable: true, enumerable: true, configurable: true }
+}
+prototype {}
+lookup __proto__ true false undefined undefined
+lookup toString true false [Function: toString] [Function: toString]
+lookup valueOf true false [Function: valueOf] [Function: valueOf]
+lookup indentLevel true true 0 { value: 0, writable: true, enumerable: true, configurable: true }
+lookup createTask true true [Function: createTask] {
+  value: [Function: createTask],
+  writable: true,
+  enumerable: true,
+  configurable: true
+}
+lookup absent-consl-a08-s02 false false undefined undefined
+own-symbols [
+  undefined,
+  undefined,
+  undefined,
+  undefined,
+  undefined,
+  undefined,
+  undefined,
+  undefined,
+  undefined,
+  undefined,
+  undefined,
+  undefined,
+  undefined,
+  undefined,
+  undefined,
+  undefined,
+  undefined,
+  undefined,
+  undefined,
+  undefined,
+  undefined,
+  undefined,
+  undefined,
+  undefined,
+  undefined,
+  "Symbol(Symbol.toStringTag)",
+  "Symbol(isConsoleInstance)"
+]
