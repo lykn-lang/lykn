@@ -1,6 +1,6 @@
 ---
 status: active
-version: "1.6"
+version: "1.7"
 ---
 
 # Ordinary trigger language and activation
@@ -13,12 +13,12 @@ Autonomous implementation is now dispatched. No Operator slice pause is needed.
 
 ## Assignment
 
-- Current issued prompt: cc-prompt-iteration04.md, succeeding preserved initial
-  and iterations01–03. Exact259's real cache/filter comparison agreed on all51
-  HTTP keys but exposed a shared guessed-token oracle and an in-flight cache
-  reprocess confound. Split parser fields and idle/changed-attribute controls
-  resolve those claims. Full native/TR acceptance remains pending; correction
-  count is four of five.
+- Current issued prompt: cc-prompt-iteration05.md, succeeding preserved initial
+  and iterations01–04. Exact61ace's three common failures came from inherited
+  parent target/outerHTML attributes in the fixture. Recovery preserves the
+  original652 surviving-parent/child2 topology through controlled real HTTP.
+  Full native/TR acceptance remains pending; correction count is five of five,
+  with no reset or scope reduction.
 - CC: fresh Luna6/high context arc03_trigger_cc. Reviewer: distinct Luna6/high
   arc03_review. CDC: Sol6.1/high. Root owns in-app CUA and isolated exact gates.
 - Prepared immutable input: d257c9e0a4b12be56a62ee17397d560ed918018a; product
@@ -287,7 +287,8 @@ evidence only; all six rows and complete45+15 reconciliation remain open.
 | cc-prompt-iteration01.md | 2026-12-14 | Initial prompt; actual c0 default-cancel and empty-attribute presence findings | superseded; source repairs retained for verification |
 | cc-prompt-iteration02.md | 2026-12-14 | Iteration01;20bd forbidden inline fixture glue, unchecked reflection and coalesced form-presence guard | superseded;185c smoke and0c97 preview preserve provenance |
 | cc-prompt-iteration03.md | 2026-12-14 | Iteration02;0c97 actual generated runner uses workArea before declaration | superseded;259 executes120 observations across three transports, with fixture discrepancies preserved |
-| cc-prompt-iteration04.md | 2026-12-14 | Iteration03;259 token oracle and confounded cache lifecycle, retained truthy-fallback discriminator and existing TR-05 submitter source findings | active; fresh split field/idle lifecycle and ordinary native submitter evidence pending |
+| cc-prompt-iteration04.md | 2026-12-14 | Iteration03;259 token oracle and confounded cache lifecycle, retained truthy-fallback discriminator and existing TR-05 submitter source findings | superseded;619/439/5d79/259 scoped comparisons passed,61ace fixture failures preserved |
+| cc-prompt-iteration05.md | 2026-12-14 | Iteration04;61ace inherited-swap fixture confound and exact652 real response/topology recovery | active; full remaining original45+15 scope and all six open rows retained |
 
 Version1.6 preserves259's actual three-native/72-programmatic comparison and
 all51 matching HTTP keys without converting the seven failed expectations into
@@ -298,3 +299,10 @@ the same source scope and five-correction cap continue. Parent/CDC source
 inspection also coalesces the original TR-05 detached-submit routing versus
 value cleanup and owner-button fallback distinctions into this issued pass,
 with real paired native/request witnesses still owed.
+
+Version1.7 preserves exact61ace's identical158/161×3 outcome, all actual native
+input and129 direct reads, and the inherited-attribute source cause without a
+product defect claim. Iteration05 repairs the fixture with original652 parent
+retained/child removed/count2 boundaries and real bounded response control.
+All remaining original cases stay assigned; the five-correction limit is not
+reset by component packet labels or a topology rewrite.
