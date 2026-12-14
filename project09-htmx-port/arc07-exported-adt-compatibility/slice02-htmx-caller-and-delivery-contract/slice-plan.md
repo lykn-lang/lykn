@@ -2,8 +2,8 @@
 project: project09-htmx-port
 arc: arc07-exported-adt-compatibility
 slice: slice02-htmx-caller-and-delivery-contract
-status: active
-version: "1.0"
+status: blocked
+version: "1.1"
 ---
 
 # htmx caller and delivery contract
@@ -27,6 +27,15 @@ scratch outputs. This separation targets mutation/cancellation/order errors
 before the oracle is treated as frozen. Local scoped
 planning commits are authorized; no merge, push, publication, release or
 separate Arc02 product implementation is authorized. Endpoint: Slice02 only.
+
+On 2026-12-14 root clarified the existing authority: once an approved actual
+Arc02 caller branch/commit/path is available, the routine evidence-backed
+ADT-versus-boolean/adoption decision may be made and recorded within the
+approved Arc07 scope. It does not require a new mandatory Operator approval.
+Newly widened Arc02 product scope or material architecture/acceptance changes
+still require their existing approval. Earlier issued prompt/readback wording
+that appeared to demand a new approval for every routine adoption decision
+does not add such a gate. No actual caller is available in this assignment.
 
 Canonical planning is `/Users/oubiwann/lab/lykn/lang/.worktrees/planning`, branch
 `planning`, starting this slice at `f0729b9a2fb6395a34e6a0d185b2416f132753ad`.
@@ -136,13 +145,57 @@ silently delegated. The held Arc02 input is explicit rather than guessed.
 - 2026-12-13: `cc-prompt.md`, initial reference/readiness assignment, superseded
   as current assignment by iteration01 and retained as binding scope.
   Product work held on the missing Arc02 input; five corrective iterations max.
-- 2026-12-13: `cc-prompt-iteration01.md`, active. Correct categorical sandbox
+- 2026-12-13: `cc-prompt-iteration01.md`, superseded as current assignment.
+  Correct categorical sandbox
   blocking without an actual escalation attempt, distinguish explicit model
   dispatch from unavailable self-report, and recover inaccurately claimed
-  AGENTS coverage. Current assignment is iteration01; original scope unchanged.
-- 2026-12-13: `cc-prompt-iteration02.md`, active refinement of iteration01,
+  AGENTS coverage. Original scope unchanged.
+- 2026-12-13: `cc-prompt-iteration02.md`, completed reference/readiness
+  refinement of iteration01,
   which is now superseded as current assignment. Root's actual positive
   browser run exposed HTTP 500 from unreturned fragment Responses. Preserve
   that failed run, repair Lykn returns and prove both real endpoints before
   restarting fresh counters for the two browser cases. Current assignment is
   iteration02; product scope and dependency are unchanged.
+
+## Readiness result and actual blocker — 2026-12-14
+
+The fresh Luna reviewer independently reconciled HC-01 and HC-02 in
+[cdc-verification.md](cdc-verification.md). The two real upstream cases are
+frozen in [the adoption/acceptance contract](artifacts/adoption-and-acceptance-contract.md)
+and [reproduction record](artifacts/reproduction.md). Positive mutation swapped
+the selected changed fragment and emitted swap/settle events; cancellation
+kept the initial DOM and emitted no swap/settle through the 150 ms fixture
+window. Each clean case made one request. Independent helper compilation
+matched the actually served observer/server identities; root witnessed the
+actual in-app results and independently hashed served core/observer bytes.
+The failed HTTP 500 attempt, direct warm-ups and clean restart remain distinct.
+The temporary server is stopped; no generated output was removed.
+
+HC-03, HC-04 and HC-05 remain **open**. There is still no approved actual Arc02
+response caller to assess or compare. The precise next input is its source
+branch/worktree and immutable commit, response-owner path/ownership and the
+intended request/response API. The Arc02 owner/Operator supplies that actual
+work input; CDC then records the evidence-backed in-scope adoption or justified
+no-op, without adding a new approval gate for the routine choice. Newly widened
+Arc02 scope or material architecture/acceptance changes retain their approval
+requirements. Once a product compiler pin is selected, replay affected
+semantic/package/browser gates rather than silently inheriting the helper pin.
+
+This slice is dependency-blocked, not closed, deferred or no-op. No separate
+Arc02 implementation, product ADT, package candidate, paired product parity or
+arc composition was invented. Do not repeat readiness collection while the
+input is unchanged. No closing report or closing retrospective is due yet;
+HC-05 preserves those obligations for actual slice closure. Routine preflight
+and fixture failures, including the actual browser failure, are retained in
+the reproduction record and preserved prompts. No source compiler/test files
+changed and no broad `make check` was claimed.
+
+## Version history
+
+- 2026-12-13 v1.0 — Open the Operator-authorized Slice02 and bounded upstream
+  oracle while retaining the actual Arc02 dependency and both model roles.
+- 2026-12-14 v1.1 — Independently reconcile the readiness/reference portion;
+  mark HC-01/02 done and retain HC-03..05 open on the missing approved caller.
+  Preserve failed/clean runs, later release/planning observations and the
+  routine-adoption authority clarification. Stop at the real dependency.

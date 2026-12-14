@@ -1,0 +1,110 @@
+(bind body document:body)
+(bind target (document:get-element-by-id "swap-target"))
+(bind sibling (document:get-element-by-id "swap-sibling"))
+(bind button (document:get-element-by-id "run-response"))
+(bind status-output (document:get-element-by-id "observer-status"))
+(bind snapshot-output (document:get-element-by-id "final-observation"))
+(bind positive-case (= window:location:pathname "/positive"))
+(bind case-name (if positive-case "positive" "cancelled"))
+(bind target-before target:text-content)
+(bind sibling-before sibling:text-content)
+(bind event-trace (cell #a()))
+(bind before-swap-observation (cell null))
+(bind after-swap-count (cell 0))
+(bind after-settle-count (cell 0))
+(bind final-started (cell false))
+(bind mutated-response
+  "<div id=\"fragment-selected\">mutated-selected-v1</div><div id=\"fragment-decoy\">mutated-decoy-must-not-appear</div>")
+
+(func record-event
+  :args (:string event-name :any event)
+  :returns :void
+  :body
+  (bind detail event:detail)
+  (bind target-id (if detail:target detail:target:id null))
+  (bind response-status (if detail:xhr detail:xhr:status null))
+  (swap! event-trace
+    (fn (:array entries)
+      (conj entries
+        (obj
+          :name event-name
+          :target target-id
+          :status response-status
+          :should-swap detail:should-swap
+          :successful detail:successful
+          :failed detail:failed)))))
+
+(func on-before-swap
+  :args (:any event)
+  :returns :any
+  :body
+  (bind original-response event:detail:server-response)
+  (bind contains-original (original-response:includes "original-selected-v1"))
+  (if positive-case
+    (set! event:detail:server-response mutated-response)
+    (event:prevent-default))
+  (bind final-response event:detail:server-response)
+  (reset! before-swap-observation
+    (obj
+      :target (if event:detail:target event:detail:target:id null)
+      :status (if event:detail:xhr event:detail:xhr:status null)
+      :should-swap event:detail:should-swap
+      :default-prevented event:default-prevented
+      :original-marker-before-mutation contains-original
+      :mutated-marker-after-callback (final-response:includes "mutated-selected-v1")
+      :original-marker-after-callback (final-response:includes "original-selected-v1"))))
+
+(bind finish-observation
+  (async (fn ()
+    (await (new Promise (fn (:function resolve) (setTimeout resolve 150))))
+    (bind count-response (await (fetch "/counts")))
+    (bind counts (await (count-response:json)))
+    (bind selected-nodes (document:query-selector-all "#fragment-selected"))
+    (bind decoy-nodes (document:query-selector-all "#fragment-decoy"))
+    (bind final-observation
+      (obj
+        :case case-name
+        :request-count (if positive-case counts:positive counts:cancelled)
+        :before-swap (express before-swap-observation)
+        :dom-before (obj :target target-before :sibling sibling-before)
+        :dom-after (obj :target target:text-content :sibling sibling:text-content)
+        :selected-fragment-count selected-nodes:length
+        :decoy-count decoy-nodes:length
+        :after-swap-count (express after-swap-count)
+        :after-settle-count (express after-settle-count)
+        :event-trace (express event-trace)
+        :quiet-window-ms 150))
+    (set! status-output:text-content "Complete; final observation captured")
+    (set! snapshot-output:text-content (JSON:stringify final-observation null 2)))))
+
+(body:add-event-listener "htmx:beforeOnLoad"
+  (fn (:any event) (record-event "htmx:beforeOnLoad" event)))
+(body:add-event-listener "htmx:beforeSwap"
+  (fn (:any event)
+    (record-event "htmx:beforeSwap" event)
+    (on-before-swap event)))
+(body:add-event-listener "htmx:afterSwap"
+  (fn (:any event)
+    (swap! after-swap-count (fn (:number count) (+ count 1)))
+    (record-event "htmx:afterSwap" event)))
+(body:add-event-listener "htmx:afterSettle"
+  (fn (:any event)
+    (swap! after-settle-count (fn (:number count) (+ count 1)))
+    (record-event "htmx:afterSettle" event)))
+(body:add-event-listener "htmx:afterRequest"
+  (fn (:any event) (record-event "htmx:afterRequest" event)))
+(body:add-event-listener "htmx:afterOnLoad"
+  (async (fn (:any event)
+    (record-event "htmx:afterOnLoad" event)
+    (if (not (express final-started))
+      (block
+        (reset! final-started true)
+        (await (finish-observation)))
+      null))))
+
+(button:add-event-listener "click"
+  (fn (:any _event)
+    (set! button:disabled true)
+    (set! status-output:text-content "Request started; waiting for terminal events")))
+
+(set! status-output:text-content (template "Ready — click Run response (" case-name ")"))

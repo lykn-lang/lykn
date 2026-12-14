@@ -2,7 +2,7 @@
 project: project09-htmx-port
 arc: arc07-exported-adt-compatibility
 status: active
-version: "1.3"
+version: "1.4"
 planned-release: null
 depends-on: [arc01-compatibility-baseline]
 ---
@@ -55,6 +55,16 @@ parity/delivery criteria remain held until an actual approved Arc02 source
 home, immutable revision, response owner and intended path are supplied.
 Missing input is not a justified product no-op. This dependency changes no
 product acceptance obligation or structural slice scope.
+
+On 2026-12-14 Slice02's [upstream-only readiness oracle](slice02-htmx-caller-and-delivery-contract/cdc-verification.md)
+was independently reconciled: the positive callback mutation and fresh canceled
+request produced the observed selected DOM/event projections using actual
+pinned upstream bytes, HTTP and the in-app browser. This completes HC-01/02,
+not the product criteria. Slice02 is now dependency-blocked on the actual
+approved Arc02 response caller/source; HA-03/04 remain open. The routine
+evidence-backed adoption choice is covered by existing Arc07 authority once
+that approved input exists; only newly widened scope/material changes require
+new approval. No product no-op or candidate parity was inferred.
 
 ## Starting evidence
 
@@ -162,6 +172,12 @@ dispatch requires its own scoped execution decision. This planning packet
 creates no source assignment or release action.
 
 ## Version history
+
+- 2026-12-14 v1.4 — Slice02 independently reconciles the real upstream
+  mutation/cancellation readiness oracle, preserves the failed fixture and
+  clean replay, and stops on the actual Arc02 caller dependency. Product
+  adoption/no-op, delivery and composition remain open; clarify that routine
+  in-scope adoption does not add an Operator approval gate.
 
 - 2026-12-13 v1.3 — Operator starts Slice02 in Autonomous Mode with the same
   explicit models. The absent approved Arc02 caller holds product adoption;
