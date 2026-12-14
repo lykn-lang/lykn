@@ -1,0 +1,11 @@
+(type Result
+  (Ok :any value)
+  (Err :string message))
+
+(func handle-result :args (:any r) :returns :string :body
+  (match r
+    ((Ok v) (template "Success: " v))
+    ((Err msg) (template "Error: " msg))))
+
+(console:log (handle-result (Ok 42)))
+(console:log (handle-result (Err "not found")))

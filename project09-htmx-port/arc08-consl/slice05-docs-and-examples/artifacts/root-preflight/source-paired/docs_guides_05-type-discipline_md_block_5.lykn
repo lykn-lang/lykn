@@ -1,0 +1,14 @@
+(type Shape
+  (Circle :number radius)
+  (Rect :number width :number height)
+  (Triangle :number base :number height))
+
+(func area :args (:any shape) :returns :number :body
+  (match shape
+    ((Circle r) (* Math:PI (* r r)))
+    ((Rect w h) (* w h))
+    ((Triangle b h) (/ (* b h) 2))))
+
+(console:log (area (Circle 5)))
+(console:log (area (Rect 3 4)))
+(console:log (area (Triangle 6 10)))

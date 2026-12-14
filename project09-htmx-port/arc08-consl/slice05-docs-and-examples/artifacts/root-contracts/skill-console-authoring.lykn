@@ -1,0 +1,14 @@
+(import "@lykn/consl" consl)
+(bind user (obj :name "Ada"))
+(bind first-name "Grace")
+
+;; Same path, one result per call: pass raw values and keep native inspection.
+(consl:log-lines #a(user first-name))
+
+;; A common unary formatter runs and logs each value before the next value.
+(func user-line :args (:string name) :returns :string :body
+  (template "User: " name))
+(consl:log-lines-with user-line #a("Ada" "Grace"))
+
+;; Multiple arguments remain one native console entry.
+(consl:log "request failed:" 404 (obj :code "NotFound"))

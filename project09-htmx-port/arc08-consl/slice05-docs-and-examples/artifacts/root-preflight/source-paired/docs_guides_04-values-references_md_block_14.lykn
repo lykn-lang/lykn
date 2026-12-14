@@ -1,0 +1,13 @@
+(bind defaults (obj :timeout 3000 :retries 1))
+(bind config (assoc defaults :timeout 5000))
+(console:log config:timeout)
+(console:log defaults:timeout)
+
+(bind user (obj :name "Alice" :password "secret" :ssn "123"))
+(bind public-user (dissoc user :password :ssn))
+(console:log public-user)
+
+(bind items #a(1 2 3))
+(bind with-new (conj items 4))
+(console:log with-new)
+(console:log items)

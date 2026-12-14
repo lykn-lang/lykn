@@ -1,0 +1,17 @@
+(type AppError
+  (NotFound :string resource)
+  (Forbidden :string reason)
+  (ServerError :number status :string message))
+
+(func handle-error :args (:any err) :returns :void :body
+  (match err
+    ((NotFound r)
+      (console:log (template "Not found: " r)))
+    ((Forbidden r)
+      (console:log (template "Forbidden: " r)))
+    ((ServerError s m)
+      (console:log (template "Server error " s ": " m)))))
+
+(handle-error (NotFound "user/42"))
+(handle-error (Forbidden "admin only"))
+(handle-error (ServerError 500 "internal"))

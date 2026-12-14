@@ -1,0 +1,14 @@
+(import "@lykn/consl" consl)
+(bind record (obj :name "Ada"))
+(bind count 3)
+
+;; Same path, one result per call: keep the raw values and native inspection.
+(consl:log-lines #a(record count))
+
+;; One unary formatter runs for this value, logs one result, then advances.
+(func user-line :args (:string name) :returns :string :body
+  (template "User: " name))
+(consl:log-lines-with user-line #a("Ada" "Grace"))
+
+;; This remains one native console entry with three arguments.
+(consl:log "request failed:" 404 (obj :code "NotFound"))

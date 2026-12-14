@@ -1,0 +1,2 @@
+13:1: warning: unused binding 'c'
+  suggestion: prefix with underscore: _c

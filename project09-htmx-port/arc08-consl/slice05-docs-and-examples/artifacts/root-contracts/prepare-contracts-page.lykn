@@ -1,0 +1,23 @@
+(bind
+  import-map
+  (await (Deno:read-text-file "./target/consumer/browser-import-map.json")))
+
+(await
+  (Deno:write-text-file
+    "./target/consumer/index.html"
+    (template
+      "<!doctype html>\n"
+      "<html lang=\"en\">\n"
+      "<head>\n"
+      "<meta charset=\"utf-8\">\n"
+      "<title>Lykn contracts example</title>\n"
+      "<script type=\"importmap\">\n"
+      import-map
+      "\n</script>\n"
+      "</head>\n"
+      "<body>\n"
+      "<h1>Lykn contracts example</h1>\n"
+      "<p>The unchanged compiled module writes its results to the console.</p>\n"
+      "<script type=\"module\" src=\"/target/consumer/browser-client.js\"></script>\n"
+      "</body>\n"
+      "</html>\n")))

@@ -1,0 +1,2 @@
+3:18: warning: unused binding 'opts'
+  suggestion: prefix with underscore: _opts

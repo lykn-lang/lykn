@@ -1,0 +1,14 @@
+;; Compile error (D2) — a JS reserved word cannot be a binding name:
+;; (func f :args (:any if) :body 1)
+
+;; Legal but discouraged — `fn` shadows the macro here (D1); it works, but a
+;; descriptive name reads better:
+;; (func apply-to-all :args (:array items :function fn) :body (items:map fn))
+
+;; Good — a descriptive name
+(func apply-to-all
+  :args (:array items :function f)
+  :returns :array
+  :body (items:map f))
+
+(console:log (apply-to-all #a(1 2 3) (fn (:number x) (* x 2))))

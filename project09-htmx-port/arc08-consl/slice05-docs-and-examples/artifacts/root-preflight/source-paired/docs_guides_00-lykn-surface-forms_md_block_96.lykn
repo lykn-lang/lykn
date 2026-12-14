@@ -1,0 +1,5 @@
+(when true
+  (console:log "it works"))
+
+(when false
+  (console:log "you should not see this"))

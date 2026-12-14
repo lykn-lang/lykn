@@ -1,0 +1,72 @@
+Generated 1 test file(s) with 11 block(s) (0 skipped)
+running 11 tests from ./target/lykn/test/doctest/skills__lykn__SKILL_md.test.js
+skills/lykn/SKILL.md block 1 ... FAILED (19ms)
+skills/lykn/SKILL.md block 2 ... ok (13ms)
+skills/lykn/SKILL.md block 3 ... ok (3ms)
+skills/lykn/SKILL.md block 4 ... ok (4ms)
+skills/lykn/SKILL.md block 5 ... FAILED (1ms)
+skills/lykn/SKILL.md block 6 ... ok (1ms)
+skills/lykn/SKILL.md block 7 ... ok (458µs)
+skills/lykn/SKILL.md block 8 ... ok (1ms)
+skills/lykn/SKILL.md block 9 ... ok (2ms)
+skills/lykn/SKILL.md block 10 ... ok (2ms)
+skills/lykn/SKILL.md block 11 ... FAILED (2ms)
+
+ ERRORS 
+
+skills/lykn/SKILL.md block 1 => ./target/lykn/test/doctest/skills__lykn__SKILL_md.test.js:4:6
+error: AssertionError: Values are not equal.
+
+
+    [Diff] Actual / Expected
+
+
+-   const lyknIntrinsicNumberIsNaN0 = Number.isNaN; const lyknIntrinsicTypeError0 = TypeError; const greeting = "hello"; const maxRetries = 3; const result = computeSomething(); if (typeof result !== "number" || lyknIntrinsicNumberIsNaN0(result)) { throw new lyknIntrinsicTypeError0("bind 'result': expected number, got " + typeof result); } { const let_init__gensym0 = record.email; { const email = let_init__gensym0; { const let_init__gensym1 = record.role ?? "user"; { const role = let_init__gensym1; { const let_init__gensym2 = roleLabel(role); { const label = let_init__gensym2; { ({ email: email, role: role, label: label }); } } } } } } } { const let_init__gensym3 = 4; { const amount = let_init__gensym3; { const let_init__gensym4 = amount * 2; { const doubled = let_init__gensym4; { amount + doubled; } } } } } const counter = { value: 0 }; counter.value = (n => { if (typeof n !== "number" || lyknIntrinsicNumberIsNaN0(n)) { throw new lyknIntrinsicTypeError0("anonymous: arg 'n' expected number, got " + typeof n); } return n + 1; })(counter.value); console.log(counter.value); counter.value = 0;
++   const greeting = "hello"; const maxRetries = 3; const result = computeSomething(); if (typeof result !== "number" || Number.isNaN(result)) throw new TypeError("bind: binding 'result' expected number, got " + typeof result); const counter = {value: 0}; counter.value = ((n) => { if (typeof n !== "number" || Number.isNaN(n)) throw new TypeError("anonymous: arg 'n' expected number, got " + typeof n); return n + 1; })(counter.value); console.log(counter.value); counter.value = 0;
+
+
+  throw new AssertionError(message);
+        ^
+    at assertEquals (https://jsr.io/@std/assert/1.0.19/equals.ts:67:9)
+    at file:///private/tmp/lykn-arc08-doc-baseline.ZiaDZ0pw/target/lykn/test/doctest/skills__lykn__SKILL_md.test.js:34:3
+
+skills/lykn/SKILL.md block 5 => ./target/lykn/test/doctest/skills__lykn__SKILL_md.test.js:136:6
+error: AssertionError: Values are not equal.
+
+
+    [Diff] Actual / Expected
+
+
+-   const user = { name: "Alice", age: 30 }; const updated = { ...user, age: 31 }; const safe = (() => { const {password: ___gensym10, ...rest__gensym11} = user; return rest__gensym11; })(); const items = [1, 2, 3]; const more = [...items, 4];
++   const user = {name: "Alice", age: 30}; const updated = {...user, age: 31};
+
+
+  throw new AssertionError(message);
+        ^
+    at assertEquals (https://jsr.io/@std/assert/1.0.19/equals.ts:67:9)
+    at file:///private/tmp/lykn-arc08-doc-baseline.ZiaDZ0pw/target/lykn/test/doctest/skills__lykn__SKILL_md.test.js:154:3
+
+skills/lykn/SKILL.md block 11 => ./target/lykn/test/doctest/skills__lykn__SKILL_md.test.js:237:6
+error: Error: expected 'object', 'array', 'default', or 'rest' at head of sub-form in :args, got 'Counter'
+        throw new Error(
+              ^
+    at parseTypedParams (file:///private/tmp/lykn-arc08-doc-baseline.ZiaDZ0pw/packages/lang/surface-helpers.js:676:15)
+    at buildSingleClauseFunc (file:///private/tmp/lykn-arc08-doc-baseline.ZiaDZ0pw/packages/lang/classifier.js:874:14)
+    at emitSurfaceForm (file:///private/tmp/lykn-arc08-doc-baseline.ZiaDZ0pw/packages/lang/classifier.js:788:16)
+    at expandExprInner (file:///private/tmp/lykn-arc08-doc-baseline.ZiaDZ0pw/packages/lang/expander-core.js:2242:22)
+    at expandAt (file:///private/tmp/lykn-arc08-doc-baseline.ZiaDZ0pw/packages/lang/expander-core.js:2043:18)
+    at pass2ExpandAll (file:///private/tmp/lykn-arc08-doc-baseline.ZiaDZ0pw/packages/lang/expander-core.js:2639:22)
+    at expandWithMacroImports (file:///private/tmp/lykn-arc08-doc-baseline.ZiaDZ0pw/packages/lang/expander-core.js:2795:18)
+    at expand (file:///private/tmp/lykn-arc08-doc-baseline.ZiaDZ0pw/packages/lang/expander.js:22:10)
+    at lykn (file:///private/tmp/lykn-arc08-doc-baseline.ZiaDZ0pw/packages/lang/mod.js:24:18)
+    at file:///private/tmp/lykn-arc08-doc-baseline.ZiaDZ0pw/target/lykn/test/doctest/skills__lykn__SKILL_md.test.js:238:23
+
+ FAILURES 
+
+skills/lykn/SKILL.md block 1 => ./target/lykn/test/doctest/skills__lykn__SKILL_md.test.js:4:6
+skills/lykn/SKILL.md block 5 => ./target/lykn/test/doctest/skills__lykn__SKILL_md.test.js:136:6
+skills/lykn/SKILL.md block 11 => ./target/lykn/test/doctest/skills__lykn__SKILL_md.test.js:237:6
+
+FAILED | 8 passed | 3 failed (54ms)
+
+error: Test failed

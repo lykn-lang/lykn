@@ -1,0 +1,7 @@
+(func sum :args (:any items) :returns :number :body
+  (bind total (cell 0))
+  (for-of n items
+    (swap! total (fn (:number t) (+ t n))))
+  (express total))
+
+(console:log (sum #a(1 2 3 4 5)))

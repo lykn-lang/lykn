@@ -1,0 +1,17 @@
+(func add
+  :args (:number a :number b)
+  :returns :number
+  :body (+ a b))
+(console:log (add 3 4))
+
+(func greet
+  :args (:string name)
+  :returns :void
+  :body (console:log (template "Hello, " name "!")))
+(greet "world")
+
+(func double
+  :args (:number x) :returns :number
+  :post (> ~ x)
+  :body (* x 2))
+(console:log (double 5))

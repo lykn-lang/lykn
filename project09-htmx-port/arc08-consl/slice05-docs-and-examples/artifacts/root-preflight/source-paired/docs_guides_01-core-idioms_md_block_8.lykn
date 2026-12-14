@@ -1,0 +1,4 @@
+(bind name "world")
+(bind count 3)
+(bind msg (template "Hello, " name "! You have " count " items."))
+(console:log msg)

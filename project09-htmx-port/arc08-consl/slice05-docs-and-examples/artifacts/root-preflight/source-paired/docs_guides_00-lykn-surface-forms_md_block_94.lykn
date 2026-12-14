@@ -1,0 +1,5 @@
+(console:log (= 1 1))
+(console:log (!= 1 2))
+(console:log (and true true false))
+(console:log (or false false 42))
+(console:log (not false))

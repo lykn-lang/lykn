@@ -1,0 +1,6 @@
+2:1: warning: unused binding 'max-retries'
+  suggestion: prefix with underscore: _max-retries
+4:1: warning: unused binding 'record'
+  suggestion: prefix with underscore: _record
+3:1: warning: unused binding 'users'
+  suggestion: prefix with underscore: _users

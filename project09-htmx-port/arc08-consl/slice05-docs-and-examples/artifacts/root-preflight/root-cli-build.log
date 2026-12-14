@@ -1,0 +1,62 @@
+[1;34mCleaning bin directory...[0m
+[1;32m✓ Clean complete[0m
+[1;34mCreating bin directory...[0m
+[1;32m✓ Directory created[0m
+[1;34mBuilding Lykn in release mode...[0m
+[1;36m• Compiling optimized workspace...[0m
+   Compiling proc-macro2 v1.0.106
+   Compiling unicode-ident v1.0.24
+   Compiling quote v1.0.45
+   Compiling libc v0.2.185
+   Compiling version_check v0.9.5
+   Compiling typenum v1.19.0
+   Compiling serde_core v1.0.228
+   Compiling zmij v1.0.21
+   Compiling utf8parse v0.2.2
+   Compiling is_terminal_polyfill v1.70.2
+   Compiling anstyle-query v1.1.5
+   Compiling getrandom v0.4.2
+   Compiling serde v1.0.228
+   Compiling thiserror v2.0.18
+   Compiling rustix v1.1.4
+   Compiling anstyle v1.0.14
+   Compiling serde_json v1.0.150
+   Compiling colorchoice v1.0.5
+   Compiling cfg-if v1.0.4
+   Compiling strsim v0.11.1
+   Compiling clap_lex v1.1.0
+   Compiling itoa v1.0.18
+   Compiling memchr v2.8.0
+   Compiling bitflags v2.11.1
+   Compiling anstyle-parse v1.0.0
+   Compiling heck v0.5.0
+   Compiling hashbrown v0.17.0
+   Compiling equivalent v1.0.2
+   Compiling once_cell v1.21.4
+   Compiling fastrand v2.4.1
+   Compiling generic-array v0.14.7
+   Compiling anstream v1.0.0
+   Compiling clap_builder v4.6.0
+   Compiling syn v2.0.117
+   Compiling include_dir_macros v0.7.4
+   Compiling include_dir v0.7.4
+   Compiling errno v0.3.14
+   Compiling cpufeatures v0.2.17
+   Compiling indexmap v2.14.0
+   Compiling block-buffer v0.10.4
+   Compiling crypto-common v0.1.7
+   Compiling digest v0.10.7
+   Compiling sha2 v0.10.9
+   Compiling tempfile v3.27.0
+   Compiling serde_derive v1.0.228
+   Compiling thiserror-impl v2.0.18
+   Compiling clap_derive v4.6.1
+   Compiling clap v4.6.1
+   Compiling lykn-lang v0.6.0 (/private/tmp/lykn-arc08-doc-baseline.ZiaDZ0pw/crates/lykn-lang)
+   Compiling lykn-cli v0.6.0 (/private/tmp/lykn-arc08-doc-baseline.ZiaDZ0pw/crates/lykn-cli)
+   Compiling lykn v0.6.0 (/private/tmp/lykn-arc08-doc-baseline.ZiaDZ0pw/crates/lykn)
+    Finished `release` profile [optimized] target(s) in 12.48s
+[1;36m• Copying binaries to ./bin/[0m
+  [1;32m✓[0m lykn (size: 4.8M)
+[1;32m✓ Release build complete[0m
+[1;36m→ Optimized binaries in ./bin/[0m

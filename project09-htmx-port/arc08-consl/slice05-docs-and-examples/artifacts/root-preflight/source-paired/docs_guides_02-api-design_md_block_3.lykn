@@ -1,0 +1,8 @@
+;; Good — per-property defaults via ??
+(func move
+  :args (:object opts)
+  :returns :array
+  :body (array (?? opts:x 0) (?? opts:y 0)))
+
+(console:log (move (obj :x 3)))
+(console:log (move (obj)))

@@ -1,0 +1,5 @@
+(func format-user-line :args (:string name) :returns :string :body
+  (template "User: " name))
+
+(console:log (format-user-line "Alice"))
+(console:log (format-user-line "Bob"))
