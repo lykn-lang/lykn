@@ -6,12 +6,35 @@
 use crate::ast::surface::{MatchClause, Pattern, SurfaceForm};
 use crate::diagnostics::{Diagnostic, Severity};
 
+use super::local_types::{LocalTypes, OwnerRef};
 use super::maranget;
 use super::pattern::{DeconPattern, deconstruct_pattern};
 use super::type_registry::TypeRegistry;
 
 /// Check a `Match` form for exhaustiveness and unreachable clauses.
 pub fn check_match(form: &SurfaceForm, registry: &TypeRegistry) -> Vec<Diagnostic> {
+    check_match_with_owner_lookup(form, registry, |_| None)
+}
+
+pub(super) fn check_match_with_local_types(
+    form: &SurfaceForm,
+    registry: &TypeRegistry,
+    local_types: &LocalTypes,
+    forms: &[SurfaceForm],
+) -> Vec<Diagnostic> {
+    check_match_with_owner_lookup(form, registry, |name| {
+        let case = registry.local_case(name)?;
+        local_types
+            .case_owner_name(case, forms)
+            .map(|_| &case.owner)
+    })
+}
+
+fn check_match_with_owner_lookup<'a>(
+    form: &SurfaceForm,
+    registry: &TypeRegistry,
+    local_owner: impl Fn(&str) -> Option<&'a OwnerRef>,
+) -> Vec<Diagnostic> {
     let (_target, clauses, span) = match form {
         SurfaceForm::Match {
             target,
@@ -24,7 +47,7 @@ pub fn check_match(form: &SurfaceForm, registry: &TypeRegistry) -> Vec<Diagnosti
     let mut diagnostics = Vec::new();
 
     // Infer the matched type from patterns
-    let _inferred_type = infer_match_type(clauses, registry, &mut diagnostics);
+    let _inferred_type = infer_match_type(clauses, registry, &local_owner, &mut diagnostics);
     if !diagnostics.is_empty() {
         return diagnostics;
     }
@@ -103,24 +126,27 @@ pub fn check_match(form: &SurfaceForm, registry: &TypeRegistry) -> Vec<Diagnosti
 /// 3. Mixed constructors from different types → error
 /// 4. Literal-only → no type constraint
 /// 5. Combination of constructors and wildcards → use constructor type
-fn infer_match_type(
+fn infer_match_type<'a>(
     clauses: &[MatchClause],
     registry: &TypeRegistry,
+    local_owner: &impl Fn(&str) -> Option<&'a OwnerRef>,
     diagnostics: &mut Vec<Diagnostic>,
 ) -> Option<String> {
-    let mut inferred: Option<String> = None;
+    let mut inferred: Option<(String, Option<&'a OwnerRef>)> = None;
 
     for clause in clauses {
-        if let Some(type_name) = extract_type_from_pattern(&clause.pattern, registry) {
+        if let Some((type_name, owner)) =
+            extract_type_from_pattern(&clause.pattern, registry, local_owner)
+        {
             match &inferred {
-                None => {
-                    inferred = Some(type_name);
-                }
-                Some(existing) if existing != &type_name => {
+                None => inferred = Some((type_name, owner)),
+                Some((existing_name, existing_owner))
+                    if !same_owner(existing_name, existing_owner, &type_name, &owner) =>
+                {
                     diagnostics.push(Diagnostic {
                         severity: Severity::Error,
                         message: format!(
-                            "mixed constructor types in match: expected '{existing}', found '{type_name}'"
+                            "mixed constructor types in match: expected '{existing_name}', found '{type_name}'"
                         ),
                         span: clause.span,
                         suggestion: Some(
@@ -135,16 +161,32 @@ fn infer_match_type(
         }
     }
 
-    inferred
+    inferred.map(|(name, _)| name)
 }
 
 /// Extract the owning type name from a pattern, if it contains a constructor.
-fn extract_type_from_pattern(pat: &Pattern, registry: &TypeRegistry) -> Option<String> {
+fn extract_type_from_pattern<'a>(
+    pat: &Pattern,
+    registry: &TypeRegistry,
+    local_owner: &impl Fn(&str) -> Option<&'a OwnerRef>,
+) -> Option<(String, Option<&'a OwnerRef>)> {
     match pat {
-        Pattern::Constructor { name, .. } => {
-            registry.owning_type_of(name).map(|td| td.name.clone())
-        }
+        Pattern::Constructor { name, .. } => registry
+            .owning_type_of(name)
+            .map(|td| (td.name.clone(), local_owner(name))),
         _ => None,
+    }
+}
+
+fn same_owner(
+    existing_name: &str,
+    existing_owner: &Option<&OwnerRef>,
+    current_name: &str,
+    current_owner: &Option<&OwnerRef>,
+) -> bool {
+    match (existing_owner, current_owner) {
+        (Some(existing), Some(current)) => existing == current,
+        _ => existing_name == current_name,
     }
 }
 
@@ -215,6 +257,63 @@ mod tests {
 
     fn span() -> Span {
         Span::default()
+    }
+
+    fn analyze_source(
+        source: &str,
+    ) -> Result<crate::analysis::AnalyzedUnit, crate::analysis::AnalysisFailure> {
+        let parsed = crate::reader::read(source).expect("fixture parses");
+        let resolved = crate::resolver::resolve(&parsed);
+        let forms = crate::classifier::classify(&resolved).expect("fixture classifies");
+        crate::analysis::analyze(forms)
+    }
+
+    #[test]
+    fn native_flat_case_matches_use_admitted_unit_cases_and_prelude_cases() {
+        let local = analyze_source(
+            "(type Packet (Box :number value) Empty)\n\
+             (match packet ((Box value) value) (Empty 0))",
+        )
+        .expect("local fielded flat match analyzes");
+        assert!(local.type_registry().local_case("Box").is_some());
+        assert!(local.type_registry().local_case("Empty").is_some());
+
+        let prelude = analyze_source("(match option ((Some value) value) (None 0))")
+            .expect("prelude cases remain name-based");
+        assert!(prelude.type_registry().local_case("Some").is_none());
+
+        let shadowed_prelude = analyze_source(
+            "(type Option (Some :number value) (None))\n\
+             (match option ((Some value) value) (None 0))",
+        )
+        .expect("local prelude shadow uses its unit-owned cases");
+        assert!(
+            shadowed_prelude
+                .type_registry()
+                .local_case("Some")
+                .is_some()
+        );
+        assert!(
+            shadowed_prelude
+                .type_registry()
+                .local_case("None")
+                .is_some()
+        );
+    }
+
+    #[test]
+    fn native_mixed_root_patterns_keep_the_existing_diagnostic() {
+        let failure = analyze_source(
+            "(type First (One))\n\
+             (type Second (Two))\n\
+             (match value ((One) 1) ((Two) 2))",
+        )
+        .expect_err("different local owners in one root match are rejected");
+        assert!(
+            failure
+                .to_string()
+                .contains("mixed constructor types in match: expected 'First', found 'Second'")
+        );
     }
 
     fn registry_with_option() -> TypeRegistry {

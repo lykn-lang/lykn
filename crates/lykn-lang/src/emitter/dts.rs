@@ -285,11 +285,20 @@ pub fn emit_bind_dts(
     name: &str,
     type_ann: &TypeAnnotation,
     exported: bool,
-    registry: &TypeRegistry,
+    _registry: &TypeRegistry,
+) -> String {
+    emit_bind_dts_with(name, type_ann, exported, None)
+}
+
+fn emit_bind_dts_with(
+    name: &str,
+    type_ann: &TypeAnnotation,
+    exported: bool,
+    captured_owner: Option<&str>,
 ) -> String {
     let modifier = if exported { "export " } else { "declare " };
     let js_name = to_js_identifier(name);
-    let ts_type = lykn_type_to_ts(type_ann, registry);
+    let ts_type = field_type_to_ts(type_ann, captured_owner);
     format!("{modifier}const {js_name}: {ts_type};\n")
 }
 
@@ -299,7 +308,6 @@ pub fn emit_bind_dts(
 /// file path and exported callable contracts.
 pub fn emit_dts_module(unit: &AnalyzedUnit, file_path: &str) -> (String, Vec<Diagnostic>) {
     let forms = unit.forms();
-    let registry = unit.type_registry();
     let mut out = String::new();
     let mut warnings = Vec::new();
     let named_exports = named_export_set(forms);
@@ -357,18 +365,18 @@ pub fn emit_dts_module(unit: &AnalyzedUnit, file_path: &str) -> (String, Vec<Dia
                         value,
                         true,
                         None,
-                        registry,
+                        unit.captured_module_binding_type_name(source_ordinal, 0),
                     ));
                 }
                 SurfaceForm::BindGroup { bindings, .. } => {
-                    for binding in bindings {
+                    for (pair, binding) in bindings.iter().enumerate() {
                         out.push_str(&emit_bind_pattern_dts(
                             &binding.name,
                             binding.type_ann.as_ref(),
                             &binding.value,
                             true,
                             None,
-                            registry,
+                            unit.captured_module_binding_type_name(source_ordinal, pair),
                         ));
                     }
                 }
@@ -396,18 +404,18 @@ pub fn emit_dts_module(unit: &AnalyzedUnit, file_path: &str) -> (String, Vec<Dia
                     value,
                     true,
                     Some(&named_exports),
-                    registry,
+                    unit.captured_module_binding_type_name(source_ordinal, 0),
                 ));
             }
             SurfaceForm::BindGroup { bindings, .. } => {
-                for binding in bindings {
+                for (pair, binding) in bindings.iter().enumerate() {
                     out.push_str(&emit_bind_pattern_dts(
                         &binding.name,
                         binding.type_ann.as_ref(),
                         &binding.value,
                         true,
                         Some(&named_exports),
-                        registry,
+                        unit.captured_module_binding_type_name(source_ordinal, pair),
                     ));
                 }
             }
@@ -428,7 +436,7 @@ fn emit_bind_pattern_dts(
     value: &SExpr,
     exported: bool,
     selected_names: Option<&HashSet<String>>,
-    registry: &TypeRegistry,
+    captured_owner: Option<&str>,
 ) -> String {
     let scalar_name = pattern.as_atom();
     let mut out = String::new();
@@ -438,19 +446,24 @@ fn emit_bind_pattern_dts(
         }
         if scalar_name == Some(binding.name.as_str()) {
             if let Some(ann) = type_ann {
-                out.push_str(&emit_bind_dts(&binding.name, ann, exported, registry));
+                out.push_str(&emit_bind_dts_with(
+                    &binding.name,
+                    ann,
+                    exported,
+                    captured_owner,
+                ));
             } else {
                 out.push_str(&emit_bind_inferred_dts(&binding.name, value, exported));
             }
         } else {
-            out.push_str(&emit_bind_dts(
+            out.push_str(&emit_bind_dts_with(
                 &binding.name,
                 &TypeAnnotation {
                     name: "any".to_string(),
                     span: binding.span,
                 },
                 exported,
-                registry,
+                None,
             ));
         }
     }
@@ -613,6 +626,34 @@ mod tests {
         let resolved = crate::resolver::resolve(&read);
         let classified = crate::classifier::classify(&resolved).expect("fixture classifies");
         crate::analysis::analyze(classified).expect("fixture analyzes")
+    }
+
+    #[test]
+    fn module_bind_dts_projects_captured_owner_names_for_each_pair() {
+        let unit = analyzed(
+            "(type Packet (Packed :number size))\n\
+             (bind Alias Packet)\n\
+             (bind :Alias direct (Packed 41))\n\
+             (bind first 1 :Alias grouped (Packed 42))\n\
+             (export (bind :Alias inline (Packed 43)))\n\
+             (exports direct grouped)",
+        );
+        let declarations = emit_dts_module(&unit, "aliases.lykn").0;
+        assert!(
+            declarations.contains("export const direct: Packet;"),
+            "{declarations}"
+        );
+        assert!(
+            declarations.contains("export const grouped: Packet;"),
+            "{declarations}"
+        );
+        assert!(
+            declarations.contains("export const inline: Packet;"),
+            "{declarations}"
+        );
+        assert!(!declarations.contains("direct: Alias"), "{declarations}");
+        assert!(!declarations.contains("grouped: Alias"), "{declarations}");
+        assert!(!declarations.contains("inline: Alias"), "{declarations}");
     }
 
     #[test]

@@ -1,5 +1,6 @@
 use std::collections::HashMap;
 
+use super::local_types::CaseRef;
 use crate::diagnostics::{Diagnostic, Severity};
 use crate::reader::source_loc::Span;
 
@@ -36,7 +37,13 @@ pub struct TypeDef {
 #[derive(Debug, Clone, Default)]
 pub struct TypeRegistry {
     types: HashMap<String, TypeDef>,
-    constructor_to_type: HashMap<String, String>,
+    constructor_to_type: HashMap<String, RegisteredConstructor>,
+}
+
+#[derive(Debug, Clone)]
+struct RegisteredConstructor {
+    type_name: String,
+    local_case: Option<CaseRef>,
 }
 
 impl TypeRegistry {
@@ -46,6 +53,21 @@ impl TypeRegistry {
     /// DD-15: "Shadowing allowed — local definitions win, lose compiler
     /// enhancement."
     pub fn register_type(&mut self, typedef: TypeDef) -> Result<(), Diagnostic> {
+        self.register_type_with_local_cases(typedef, None)
+    }
+
+    pub(super) fn register_type_with_local_cases(
+        &mut self,
+        typedef: TypeDef,
+        local_cases: Option<&[CaseRef]>,
+    ) -> Result<(), Diagnostic> {
+        if let Some(cases) = local_cases {
+            assert_eq!(
+                cases.len(),
+                typedef.constructors.len(),
+                "local case projection must align with its registry type"
+            );
+        }
         // Collect blessed type names that will be shadowed so we can clean
         // them up after the validation pass.
         let mut shadowed_blessed: Vec<String> = Vec::new();
@@ -54,13 +76,13 @@ impl TypeRegistry {
             if let Some(existing_type_name) = self.constructor_to_type.get(&ctor.name) {
                 let existing_is_blessed = self
                     .types
-                    .get(existing_type_name)
+                    .get(&existing_type_name.type_name)
                     .is_some_and(|td| td.is_blessed);
 
                 if existing_is_blessed {
                     // Prelude type — shadowing is allowed.
-                    if !shadowed_blessed.contains(existing_type_name) {
-                        shadowed_blessed.push(existing_type_name.clone());
+                    if !shadowed_blessed.contains(&existing_type_name.type_name) {
+                        shadowed_blessed.push(existing_type_name.type_name.clone());
                     }
                 } else {
                     // User-defined type — real duplicate, reject.
@@ -68,7 +90,7 @@ impl TypeRegistry {
                         severity: Severity::Error,
                         message: format!(
                             "duplicate constructor '{}' (already defined in type '{}')",
-                            ctor.name, existing_type_name
+                            ctor.name, existing_type_name.type_name
                         ),
                         span: ctor.span,
                         suggestion: None,
@@ -87,9 +109,18 @@ impl TypeRegistry {
         }
 
         // Insert the new type and its constructor mappings.
-        for ctor in &typedef.constructors {
-            self.constructor_to_type
-                .insert(ctor.name.clone(), typedef.name.clone());
+        for (index, ctor) in typedef.constructors.iter().enumerate() {
+            let local_case = local_cases
+                .as_ref()
+                .and_then(|cases| cases.get(index))
+                .cloned();
+            self.constructor_to_type.insert(
+                ctor.name.clone(),
+                RegisteredConstructor {
+                    type_name: typedef.name.clone(),
+                    local_case,
+                },
+            );
         }
         self.types.insert(typedef.name.clone(), typedef);
         Ok(())
@@ -102,14 +133,14 @@ impl TypeRegistry {
 
     /// Look up a constructor definition by name.
     pub fn lookup_constructor(&self, name: &str) -> Option<&ConstructorDef> {
-        let type_name = self.constructor_to_type.get(name)?;
+        let type_name = &self.constructor_to_type.get(name)?.type_name;
         let typedef = self.types.get(type_name)?;
         typedef.constructors.iter().find(|c| c.name == name)
     }
 
     /// Get the type definition that owns a given constructor.
     pub fn owning_type_of(&self, constructor: &str) -> Option<&TypeDef> {
-        let type_name = self.constructor_to_type.get(constructor)?;
+        let type_name = &self.constructor_to_type.get(constructor)?.type_name;
         self.types.get(type_name)
     }
 
@@ -123,6 +154,10 @@ impl TypeRegistry {
     /// Check whether a given name is a registered constructor.
     pub fn is_constructor(&self, name: &str) -> bool {
         self.constructor_to_type.contains_key(name)
+    }
+
+    pub(super) fn local_case(&self, name: &str) -> Option<&CaseRef> {
+        self.constructor_to_type.get(name)?.local_case.as_ref()
     }
 }
 

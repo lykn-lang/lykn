@@ -21,6 +21,12 @@ pub(super) struct FieldLocator {
     pub(super) field_index: usize,
 }
 
+#[derive(Clone, Copy, Debug, Hash, PartialEq, Eq)]
+pub(super) struct ModuleBindingLocator {
+    pub(super) source_ordinal: usize,
+    pub(super) pair: usize,
+}
+
 #[derive(Clone, Debug, Hash, PartialEq, Eq)]
 pub(super) struct FunctionLocator {
     source_ordinal: usize,
@@ -78,6 +84,7 @@ struct ClassifiedClause<'a> {
 #[derive(Debug)]
 pub(super) struct LexicalOwners {
     fields: HashMap<FieldLocator, OwnerRef>,
+    module_bindings: HashMap<ModuleBindingLocator, OwnerRef>,
     function_headers: HashMap<FunctionLocator, HashMap<String, OwnerRef>>,
     forward_owners: HashMap<String, OwnerRef>,
     visible: HashMap<String, Option<OwnerRef>>,
@@ -86,6 +93,7 @@ pub(super) struct LexicalOwners {
 #[derive(Debug, Default)]
 pub(super) struct OwnerFacts {
     fields: HashMap<FieldLocator, OwnerRef>,
+    module_bindings: HashMap<ModuleBindingLocator, OwnerRef>,
     function_headers: HashMap<FunctionLocator, HashMap<String, OwnerRef>>,
 }
 
@@ -93,6 +101,7 @@ impl LexicalOwners {
     pub(super) fn new(forward_owners: HashMap<String, OwnerRef>) -> Self {
         Self {
             fields: HashMap::new(),
+            module_bindings: HashMap::new(),
             function_headers: HashMap::new(),
             forward_owners,
             visible: HashMap::new(),
@@ -153,26 +162,64 @@ impl LexicalOwners {
     fn observe_top_level_bindings(&mut self, form: &SurfaceForm, source_ordinal: usize) -> bool {
         let locator = FunctionLocator::root(source_ordinal);
         match form {
-            SurfaceForm::Bind { name, value, .. } => {
-                self.observe_binding_pair(name, value, 0, &locator);
+            SurfaceForm::Bind {
+                name,
+                type_ann,
+                value,
+                ..
+            } => {
+                self.observe_binding_pair(
+                    name,
+                    type_ann.as_ref(),
+                    value,
+                    source_ordinal,
+                    0,
+                    &locator,
+                );
                 true
             }
             SurfaceForm::BindGroup { bindings, .. } => {
                 for (pair, binding) in bindings.iter().enumerate() {
-                    self.observe_binding_pair(&binding.name, &binding.value, pair, &locator);
+                    self.observe_binding_pair(
+                        &binding.name,
+                        binding.type_ann.as_ref(),
+                        &binding.value,
+                        source_ordinal,
+                        pair,
+                        &locator,
+                    );
                 }
                 true
             }
             SurfaceForm::Export { inner, .. } => match inner.as_ref() {
-                SurfaceForm::Bind { name, value, .. } => {
+                SurfaceForm::Bind {
+                    name,
+                    type_ann,
+                    value,
+                    ..
+                } => {
                     let inline = locator.nested(FunctionPathStep::Child(1));
-                    self.observe_binding_pair(name, value, 0, &inline);
+                    self.observe_binding_pair(
+                        name,
+                        type_ann.as_ref(),
+                        value,
+                        source_ordinal,
+                        0,
+                        &inline,
+                    );
                     true
                 }
                 SurfaceForm::BindGroup { bindings, .. } => {
                     let inline = locator.nested(FunctionPathStep::Child(1));
                     for (pair, binding) in bindings.iter().enumerate() {
-                        self.observe_binding_pair(&binding.name, &binding.value, pair, &inline);
+                        self.observe_binding_pair(
+                            &binding.name,
+                            binding.type_ann.as_ref(),
+                            &binding.value,
+                            source_ordinal,
+                            pair,
+                            &inline,
+                        );
                     }
                     true
                 }
@@ -185,10 +232,25 @@ impl LexicalOwners {
     fn observe_binding_pair(
         &mut self,
         pattern: &SExpr,
+        type_ann: Option<&TypeAnnotation>,
         value: &SExpr,
+        source_ordinal: usize,
         pair: usize,
         locator: &FunctionLocator,
     ) {
+        if let Some(type_ann) = type_ann
+            && pattern.as_atom().is_some_and(|name| name != "_")
+            && BuiltinDtsType::parse(&type_ann.name).is_none()
+            && let Some(owner) = lookup_owner(&type_ann.name, &self.visible, &self.forward_owners)
+        {
+            self.module_bindings.insert(
+                ModuleBindingLocator {
+                    source_ordinal,
+                    pair,
+                },
+                owner,
+            );
+        }
         let visible = std::mem::take(&mut self.visible);
         self.observe_expr(
             value,
@@ -1578,12 +1640,17 @@ impl LexicalOwners {
     pub(super) fn finish(self) -> OwnerFacts {
         OwnerFacts {
             fields: self.fields,
+            module_bindings: self.module_bindings,
             function_headers: self.function_headers,
         }
     }
 }
 
 impl OwnerFacts {
+    pub(super) fn module_binding_owner(&self, locator: ModuleBindingLocator) -> Option<&OwnerRef> {
+        self.module_bindings.get(&locator)
+    }
+
     pub(super) fn field_owner(&self, locator: FieldLocator) -> Option<&OwnerRef> {
         self.fields.get(&locator)
     }
@@ -1907,6 +1974,35 @@ mod tests {
         unit.local_types
             .owner_at(ordinal)
             .expect("declared owner is registered")
+    }
+
+    #[test]
+    fn module_binding_annotations_capture_only_scalar_visible_owners() {
+        let unit = analyzed(
+            "(type Packet (Packed :number size))\n\
+             (bind Alias Packet)\n\
+             (bind first 1 :Alias grouped (Packed 42))\n\
+             (bind :number builtin 7)\n\
+             (export (bind :Alias inline (Packed 43)))\n\
+             (bind Alias 0)\n\
+             (bind :Alias after-shadow (Packed 44))\n\
+             (bind :Packet Packet (Packed 45))\n\
+             (bind :Packet after-owner-shadow (Packed 46))\n\
+             (bind :packet raw-spelling-miss (Packed 47))\n\
+             (bind :Later forward (LaterCase))\n\
+             (bind :Later _ (make-object))\n\
+             (type Later (LaterCase))",
+        );
+
+        assert_eq!(unit.captured_module_binding_type_name(2, 1), Some("Packet"));
+        assert_eq!(unit.captured_module_binding_type_name(3, 0), None);
+        assert_eq!(unit.captured_module_binding_type_name(4, 0), Some("Packet"));
+        assert_eq!(unit.captured_module_binding_type_name(6, 0), None);
+        assert_eq!(unit.captured_module_binding_type_name(7, 0), Some("Packet"));
+        assert_eq!(unit.captured_module_binding_type_name(8, 0), None);
+        assert_eq!(unit.captured_module_binding_type_name(9, 0), None);
+        assert_eq!(unit.captured_module_binding_type_name(10, 0), Some("Later"));
+        assert_eq!(unit.captured_module_binding_type_name(11, 0), None);
     }
 
     fn first_typed_annotation(raw: &SExpr) -> String {

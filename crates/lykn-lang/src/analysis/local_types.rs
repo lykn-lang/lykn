@@ -36,8 +36,8 @@ impl PartialEq for OwnerRef {
 impl Eq for OwnerRef {}
 
 #[derive(Debug, Clone)]
-struct CaseRef {
-    owner: OwnerRef,
+pub(super) struct CaseRef {
+    pub(super) owner: OwnerRef,
     key: CaseKey,
     constructor_index: usize,
 }
@@ -161,6 +161,20 @@ impl LocalTypes {
     pub(super) fn owner_at(&self, source_ordinal: usize) -> Option<OwnerRef> {
         self.declaration_at(source_ordinal)
             .map(|declaration| declaration.owner.clone())
+    }
+
+    pub(super) fn cases_at(&self, source_ordinal: usize) -> Option<&[CaseRef]> {
+        self.declaration_at(source_ordinal)
+            .map(|declaration| declaration.constructor_refs.as_slice())
+    }
+
+    pub(super) fn case_owner_name<'a>(
+        &'a self,
+        case: &CaseRef,
+        forms: &'a [SurfaceForm],
+    ) -> Option<&'a str> {
+        self.constructor_at(forms, case)?;
+        self.owner_name(&case.owner, forms)
     }
 
     pub(super) fn owner_name<'a>(
@@ -323,7 +337,10 @@ mod tests {
 
     #[test]
     fn owner_and_case_handles_are_scoped_to_their_analyzed_unit() {
-        let source = "(type Packet (Ready :number value))";
+        let source = "(type Packet (Packed :number size))\n\
+                      (type Other (OtherCase :string value))\n\
+                      (bind Alias Packet)\n\
+                      (bind :Alias item (Packed 41))";
         let first_forms = classified(source);
         let second_forms = classified(source);
         let analyzed_first = crate::analysis::analyze(first_forms).expect("first unit analyzes");
@@ -333,6 +350,21 @@ mod tests {
             .local_types
             .test_owner(0)
             .expect("analyzed first owner");
+        let other_owner = analyzed_first
+            .local_types
+            .test_owner(1)
+            .expect("second local owner is registered");
+        let captured_alias_owner = analyzed_first
+            .lexical_owners
+            .module_binding_owner(crate::analysis::lexical_owners::ModuleBindingLocator {
+                source_ordinal: 3,
+                pair: 0,
+            })
+            .expect("module binding annotation captures its visible alias");
+        assert_eq!(
+            analyzed_first.captured_module_binding_type_name(3, 0),
+            Some("Packet")
+        );
         let cloned_owner = owner.clone();
         let foreign_owner = analyzed_second
             .local_types
@@ -345,11 +377,41 @@ mod tests {
             .local_types
             .test_case(0, 0)
             .expect("analyzed first case");
+        assert_eq!(
+            analyzed_first.type_registry().local_case("Packed"),
+            Some(&case),
+            "the registry's admitted spelling carries its original local case"
+        );
+        assert_eq!(captured_alias_owner, &case.owner);
+        assert_ne!(captured_alias_owner, &other_owner);
+        assert_eq!(
+            analyzed_first
+                .local_types
+                .case_owner_name(&case, analyzed_first.forms()),
+            Some("Packet"),
+            "the admitted case validates and resolves through its owning forms"
+        );
+        let other_case = analyzed_first
+            .local_types
+            .test_case(1, 0)
+            .expect("second owner case");
+        assert_ne!(case.owner, other_case.owner);
+        assert_eq!(
+            analyzed_first
+                .local_types
+                .case_owner_name(&other_case, analyzed_first.forms()),
+            Some("Other")
+        );
         let cloned_case = case.clone();
         let foreign_case = analyzed_second
             .local_types
             .test_case(0, 0)
             .expect("analyzed second case");
+        assert_eq!(
+            analyzed_second.type_registry().local_case("Packed"),
+            Some(&foreign_case),
+            "each unit's registry carries only its own case"
+        );
         assert_eq!(case, cloned_case);
         assert_ne!(case, foreign_case);
 
@@ -359,22 +421,34 @@ mod tests {
             .local_types
             .constructor_at(moved_first.forms(), &cloned_case)
             .expect("cloned first case resolves after moving its unit");
-        assert_eq!(first_payload.name, "Ready");
-        assert_eq!(first_payload.fields[0].name, "value");
+        assert_eq!(first_payload.name, "Packed");
+        assert_eq!(first_payload.fields[0].name, "size");
         assert_eq!(first_payload.fields[0].type_ann.name, "number");
 
         let second_payload = analyzed_second
             .local_types
             .constructor_at(analyzed_second.forms(), &foreign_case)
             .expect("second unit resolves its own case");
-        assert_eq!(second_payload.name, "Ready");
-        assert_eq!(second_payload.fields[0].name, "value");
+        assert_eq!(second_payload.name, "Packed");
+        assert_eq!(second_payload.fields[0].name, "size");
         assert_eq!(second_payload.fields[0].type_ann.name, "number");
 
         assert!(
             moved_first
                 .local_types
                 .constructor_at(moved_first.forms(), &foreign_case)
+                .is_none()
+        );
+        assert!(
+            moved_first
+                .local_types
+                .case_owner_name(&foreign_case, moved_first.forms())
+                .is_none()
+        );
+        assert!(
+            analyzed_second
+                .local_types
+                .case_owner_name(&cloned_case, analyzed_second.forms())
                 .is_none()
         );
         assert!(
@@ -385,7 +459,7 @@ mod tests {
         );
 
         let failed_attempt_forms =
-            classified("(type Packet (Ready :number value)) (type Packet Other)");
+            classified("(type Packet (Packed :number size)) (type Packet Other)");
         let (failed_attempt, diagnostics) = prepare(&failed_attempt_forms);
         assert!(!diagnostics.is_empty());
         assert!(failed_attempt.test_owner(1).is_none());
@@ -413,8 +487,8 @@ mod tests {
             .local_types
             .constructor_at(fresh_unit.forms(), &after_failure_case)
             .expect("fresh typed payload resolves");
-        assert_eq!(fresh_payload.name, "Ready");
-        assert_eq!(fresh_payload.fields[0].name, "value");
+        assert_eq!(fresh_payload.name, "Packed");
+        assert_eq!(fresh_payload.fields[0].name, "size");
         assert_eq!(fresh_payload.fields[0].type_ann.name, "number");
         assert!(
             fresh_unit

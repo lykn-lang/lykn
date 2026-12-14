@@ -15,7 +15,7 @@ use crate::binding::{BindingKind, binding_names_in_pattern};
 use crate::diagnostics::{Diagnostic, Severity};
 use crate::reader::source_loc::Span;
 use lexical_owners::FunctionLocator;
-use lexical_owners::{FieldLocator, LexicalOwners, OwnerFacts};
+use lexical_owners::{FieldLocator, LexicalOwners, ModuleBindingLocator, OwnerFacts};
 use local_types::LocalTypes;
 use scope::ScopeTracker;
 use std::fmt;
@@ -106,6 +106,20 @@ impl AnalyzedUnit {
             .function_owner(&FunctionLocator::root(source_ordinal), annotation)?;
         self.local_types.owner_name(owner, &self.forms)
     }
+
+    pub(crate) fn captured_module_binding_type_name(
+        &self,
+        source_ordinal: usize,
+        pair: usize,
+    ) -> Option<&str> {
+        let owner = self
+            .lexical_owners
+            .module_binding_owner(ModuleBindingLocator {
+                source_ordinal,
+                pair,
+            })?;
+        self.local_types.owner_name(owner, &self.forms)
+    }
 }
 
 /// Diagnostics from an analysis run that did not produce an [`AnalyzedUnit`].
@@ -180,7 +194,10 @@ pub fn analyze(forms: Vec<SurfaceForm>) -> Result<AnalyzedUnit, AnalysisFailure>
                     let type_def = local_types
                         .type_def_at(&forms, source_ordinal)
                         .expect("a just-registered type resolves in its owning forms");
-                    if let Err(diagnostic) = registry.register_type(type_def) {
+                    let cases = local_types.cases_at(source_ordinal);
+                    if let Err(diagnostic) =
+                        registry.register_type_with_local_cases(type_def, cases)
+                    {
                         diagnostics.push(diagnostic);
                     }
                 }
@@ -200,7 +217,7 @@ pub fn analyze(forms: Vec<SurfaceForm>) -> Result<AnalyzedUnit, AnalysisFailure>
     // Phase 2: Checks + scope tracking
     for (source_ordinal, form) in forms.iter().enumerate() {
         lexical_owners.observe_form(&forms, source_ordinal, form, &local_types);
-        diagnostics.extend(form.check(&registry));
+        diagnostics.extend(form.check(&registry, &local_types, &forms));
         form.track_scope(&mut scope);
     }
 
@@ -234,7 +251,12 @@ pub fn analyze(forms: Vec<SurfaceForm>) -> Result<AnalyzedUnit, AnalysisFailure>
 /// relevant method.
 trait Analyze {
     /// Phase 2: Run semantic checks (exhaustiveness, overlap, etc.).
-    fn check(&self, _registry: &TypeRegistry) -> Vec<Diagnostic> {
+    fn check(
+        &self,
+        _registry: &TypeRegistry,
+        _local_types: &LocalTypes,
+        _forms: &[SurfaceForm],
+    ) -> Vec<Diagnostic> {
         vec![]
     }
 
@@ -243,9 +265,16 @@ trait Analyze {
 }
 
 impl Analyze for SurfaceForm {
-    fn check(&self, registry: &TypeRegistry) -> Vec<Diagnostic> {
+    fn check(
+        &self,
+        registry: &TypeRegistry,
+        local_types: &LocalTypes,
+        forms: &[SurfaceForm],
+    ) -> Vec<Diagnostic> {
         match self {
-            SurfaceForm::Match { .. } => match_check::check_match(self, registry),
+            SurfaceForm::Match { .. } => {
+                match_check::check_match_with_local_types(self, registry, local_types, forms)
+            }
             SurfaceForm::Func { clauses, .. } if clauses.len() > 1 => {
                 func_check::check_func_overlap(self, registry)
             }
