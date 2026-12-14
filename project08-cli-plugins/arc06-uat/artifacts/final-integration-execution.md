@@ -656,3 +656,21 @@ after a cached old-help page returned connection-refused; no fresh IAB PASS is
 claimed. Root is checking local binding/readiness, separate from the completed
 normal HTML/EPUB build and CLI delivery. Hands-on CLI UAT is ready, while
 Arc06 A06-08/09 and P08-11 remain OPEN.
+
+### Live preview recovery — verified
+
+Root resolved the earlier connection refusal: Make's default server listened
+only on IPv6 `::1`. It stopped its own mdBook PID40905 with INT; session81811's
+native2 is intentional server shutdown, not a build failure. The earlier log
+is preserved at `/private/tmp/lykn-cli-plugins-book-preview-ipv6.log`.
+From unchanged bookmain2f, root restarted the existing pipeline with literal
+`mdbook serve --hostname 127.0.0.1 --port 3188 --dest-dir book`
+(live session12770/PID55759). Host-network curl returned HTTP200.
+
+Root's fresh visible IAB tab verified the live “Check .lykn source semantics”
+row, existing-JSR preview/add/offline recipe, installer-generated JSON wording
+and provider/local-add sections. The tab was marked deliverable and browser
+activity completed. The [local book preview](http://127.0.0.1:3188/) is ready
+for hands-on UAT. This resolves the preview readiness qualification above;
+it adds no source/book change, criterion or acceptance beyond the recorded
+technical delivery. Rolling/human A06-08/09 and P08-11 remain OPEN.
