@@ -54,3 +54,17 @@ reporting diagnostic coverage.
 The source release advanced separately to `78ffea1d` while this
 slice stayed on its original `0ad98903` base. Any future integration
 has its own exact source and validation decision.
+
+## First corrected pin and lint result
+
+The actual branch ref identifies the first corrected commit as
+`634e41263056528994c99130ba1a1ef94c162acf`, parent `0065d26f`.
+An incorrect full suffix in the implementer handoff was caught
+before dispatching tests against a source object. Public and embedded
+mirrors were byte-equal and the diff check passed.
+
+CDC's exact-pin `make check` built the release CLI and reached
+Clippy, where it exited 2 on `needless_range_loop` at
+`crates/lykn-lang/src/expander/mod.rs:154`. This prevented subsequent
+targets in that invocation. [Iteration 06](cc-prompt-iteration06.md)
+covers the iterator correction. Runtime review remains assigned.

@@ -97,3 +97,8 @@ public source paths must expand the executable leaves of binding patterns.
 The dispatch correction's raw-kernel controls now include patterned
 `.lyk` declarations and patterned numeric `for` initializers in
 `.lykn`, both reproduced on the old and initial candidate compilers.
+
+The corrected candidate `634e41263056528994c99130ba1a1ef94c162acf`
+passed the implementer's focused gates and mirror checks.
+[Iteration 06](cc-prompt-iteration06.md) repairs a Clippy error in
+the raw role-walk loop found by the canonical gate.
