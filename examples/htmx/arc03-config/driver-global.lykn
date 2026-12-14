@@ -76,7 +76,6 @@
           (do
             (bind parent (document:getElementById "disable-parent"))
             (parent:setAttribute "hx-disable" "")))
-        (bind driver window:__arc03Driver)
         (set! driver:dynamic-disable-applied true)
         (bind status (document:getElementById "observer-status"))
         (set! status:textContent "Ready; click disabled control")))))
