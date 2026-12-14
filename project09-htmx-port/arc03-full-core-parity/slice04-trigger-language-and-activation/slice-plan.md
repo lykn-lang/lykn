@@ -62,6 +62,10 @@ inspected; recheck S03 final source before freezing implementation recipe.
   firstInitCompleted and supports filters/delay/naked triggers. Optional absent
   Event from load/poll requires integration with request's current event:type
   accesses and triggering-event data; do not fabricate a native Event to mask it.
+  Upstream issueAjaxRequest4319–4345 also rejects a disconnected owner BEFORE
+  target lookup; preserve this actual request guard for delayed callbacks and
+  removed nodes, not merely the initial listener connectedness check. Public
+  returnPromise/body-fallback overloads remain with the actual ajax API owner.
 - Polling stops for disconnected/cancelled nodes; HTTP286 cancellation is part of
   this actual poll lifecycle, not wholesale responseHandling policy. Reveal uses
   actual viewport geometry and source one-time marker/afterProcess wait; real
@@ -99,6 +103,11 @@ excluded from business counts. Each case has distinct request counters and real
 teardown so listeners/timers do not contaminate the next case. Failures retain
 actual intermediate state; Complete only after receipt persistence succeeds.
 Root may independently read receiver payload/counters and served bytes.
+Defer starting the first case to a real later task after the controller click
+finishes bubbling; otherwise a newly installed from:body listener can consume
+the Run button's own click. Disable only the controller while running. At final
+postflight re-read sealed case counters to detect removed-owner or timer leaks;
+do not hide them with test-only cleanup of candidate private state.
 
 Source fake respond() calls become actual asynchronous HTTP completion waits,
 with synchronous pre-response DOM assertions made before yielding. Where the original fixture
