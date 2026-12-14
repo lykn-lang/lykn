@@ -40,15 +40,15 @@
   :args (:object receive-port)
   :returns :void
   :body
-  (bind fish-id "carp-1")
-  (bind species "Carp")
-  (bind children (cell #a()))
-  (receive-port:addEventListener
-    "message"
-    (fn (:object event)
-      (handle-fish-message event fish-id species children receive-port))
-    (obj))
-  (receive-port:start))
+  (let (fish-id "carp-1"
+        species "Carp"
+        children (cell #a()))
+    (receive-port:addEventListener
+      "message"
+      (fn (:object event)
+        (handle-fish-message event fish-id species children receive-port))
+      (obj))
+    (receive-port:start)))
 
 (func request-fish
   :args (:object client-port :object request)
@@ -63,32 +63,31 @@
       (client-port:start)
       (client-port:postMessage request))))
 
-(bind channel (new MessageChannel))
-(bind client channel:port1)
-(bind fish channel:port2)
+(let (channel (new MessageChannel)
+      client channel:port1
+      fish channel:port2)
+  (try
+    (register-fish fish)
+    ;; Each request waits for the real reply before sending the next message.
+    (bind before
+      (await
+        (request-fish client (obj :kind "count"))))
+    (bind child
+      (await
+        (request-fish
+          client (obj :kind "reproduce" :child-id "carp-2"))))
+    (bind info
+      (await
+        (request-fish client (obj :kind "info"))))
 
-(try
-  (register-fish fish)
-  ;; Each request waits for the real reply before sending the next message.
-  (bind before
-    (await
-      (request-fish client (obj :kind "count"))))
-  (bind child
-    (await
-      (request-fish
-        client (obj :kind "reproduce" :child-id "carp-2"))))
-  (bind info
-    (await
-      (request-fish client (obj :kind "info"))))
-
-  (console:log
-    (JSON:stringify
-      (obj
-        :before before
-        :child child
-        :after info:children-count
-        :id info:id
-        :species info:species)))
-  (finally
-    (client:close)
-    (fish:close)))
+    (console:log
+      (JSON:stringify
+        (obj
+          :before before
+          :child child
+          :after info:children-count
+          :id info:id
+          :species info:species)))
+    (finally
+      (client:close)
+      (fish:close))))

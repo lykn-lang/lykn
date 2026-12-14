@@ -17,12 +17,12 @@
   :args (:string node :object event :object outgoing :function resolve)
   :returns :void
   :body
-  (bind message event:data)
-  (bind hops (conj message:hops node))
-  (bind remaining (- message:remaining 1))
-  (if (= remaining 0)
-    (resolve (obj :hops hops :remaining remaining))
-    (outgoing:postMessage (obj :hops hops :remaining remaining))))
+  (let (message event:data
+        hops (conj message:hops node)
+        remaining (- message:remaining 1))
+    (if (= remaining 0)
+      (resolve (obj :hops hops :remaining remaining))
+      (outgoing:postMessage (obj :hops hops :remaining remaining)))))
 
 (func register-hop
   :args (:string node :object incoming :object outgoing :function resolve)
@@ -35,25 +35,24 @@
   (incoming:start))
 
 ;; Three native channels make the directed A → B → C → A topology.
-(bind a-to-b (new MessageChannel))
-(bind b-to-c (new MessageChannel))
-(bind c-to-a (new MessageChannel))
-
-(try
-  (bind result
-    (await
-      (new Promise
-        (fn (:function resolve)
-          (register-hop "A" c-to-a:port2 a-to-b:port1 resolve)
-          (register-hop "B" a-to-b:port2 b-to-c:port1 resolve)
-          (register-hop "C" b-to-c:port2 c-to-a:port1 resolve)
-          ;; Inject at A's incoming port; all three handlers are ready first.
-          (c-to-a:port1:postMessage (obj :hops #a() :remaining 6))))))
-  (console:log (JSON:stringify result))
-  (finally
-    (a-to-b:port1:close)
-    (a-to-b:port2:close)
-    (b-to-c:port1:close)
-    (b-to-c:port2:close)
-    (c-to-a:port1:close)
-    (c-to-a:port2:close)))
+(let (a-to-b (new MessageChannel)
+      b-to-c (new MessageChannel)
+      c-to-a (new MessageChannel))
+  (try
+    (bind result
+      (await
+        (new Promise
+          (fn (:function resolve)
+            (register-hop "A" c-to-a:port2 a-to-b:port1 resolve)
+            (register-hop "B" a-to-b:port2 b-to-c:port1 resolve)
+            (register-hop "C" b-to-c:port2 c-to-a:port1 resolve)
+            ;; Inject at A's incoming port; all three handlers are ready first.
+            (c-to-a:port1:postMessage (obj :hops #a() :remaining 6))))))
+    (console:log (JSON:stringify result))
+    (finally
+      (a-to-b:port1:close)
+      (a-to-b:port2:close)
+      (b-to-c:port1:close)
+      (b-to-c:port2:close)
+      (c-to-a:port1:close)
+      (c-to-a:port2:close))))

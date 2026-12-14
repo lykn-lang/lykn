@@ -50,11 +50,11 @@
   :args ()
   :returns :void
   :body
-  (bind args Deno:args)
-  (bind raw (?? (args:at 0) ""))
-  (bind parsed (parse-factorial-argument raw))
-  (if (or (!= args:length 1) (= parsed null))
-    (block (usage) (Deno:exit 2))
-    (console:log (template "factorial " parsed " = " (factorial parsed)))))
+  (let (args Deno:args
+        raw (?? (args:at 0) "")
+        parsed (parse-factorial-argument raw))
+    (if (or (!= args:length 1) (= parsed null))
+      (block (usage) (Deno:exit 2))
+      (console:log (template "factorial " parsed " = " (factorial parsed))))))
 
 (main)

@@ -17,16 +17,16 @@
   :args (:array values)
   :returns :array
   :body
-  (bind first-value (get values 0))
-  ;; Including the seed again is idempotent for min and max.
-  (bind bounds
-    (values:reduce
-      (fn (:object current :number value)
-        (obj
-          :min (Math:min current:min value)
-          :max (Math:max current:max value)))
-      (obj :min first-value :max first-value)))
-  #a(bounds:min bounds:max))
+  (let (first-value (get values 0)
+        ;; Including the seed again is idempotent for min and max.
+        bounds
+        (values:reduce
+          (fn (:object current :number value)
+            (obj
+              :min (Math:min current:min value)
+              :max (Math:max current:max value)))
+          (obj :min first-value :max first-value)))
+    #a(bounds:min bounds:max)))
 
 (func min-max
   :args (:array values)

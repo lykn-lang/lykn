@@ -10,11 +10,11 @@
   <div id="output"></div>
 
   <script type="text/lykn">
-  (bind el (document:get-element-by-id "output"))
-  (bind items #a("one" "two" "three"))
-  (bind html (items:map (=> (item i)
-    (template "<p>" (+ i 1) ". " item "</p>"))))
-  (set! el:inner-HTML (html:join ""))
+  (let (el (document:get-element-by-id "output")
+        items #a("one" "two" "three")
+        html (items:map (=> (item i)
+          (template "<p>" (+ i 1) ". " item "</p>"))))
+    (set! el:inner-HTML (html:join "")))
   </script>
 
   <p>If you see a numbered list above, the inline script worked.</p>

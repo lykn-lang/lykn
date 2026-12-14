@@ -48,14 +48,13 @@
     ((Circle radius) (* 2 Math:PI radius))
     ((Triangle a b c) (+ a b c))))
 
-(bind fahrenheit (convert-temperature (Celsius 0)))
-(bind celsius (convert-temperature (Fahrenheit 32)))
-
-(console:log
-  (JSON:stringify
-    (obj
-      :fahrenheit (temperature-degrees fahrenheit)
-      :celsius (temperature-degrees celsius)
-      :square (perimeter (Square 3))
-      :circle (perimeter (Circle 1))
-      :triangle (perimeter (Triangle 3 4 5)))))
+(let (fahrenheit (convert-temperature (Celsius 0))
+      celsius (convert-temperature (Fahrenheit 32)))
+  (console:log
+    (JSON:stringify
+      (obj
+        :fahrenheit (temperature-degrees fahrenheit)
+        :celsius (temperature-degrees celsius)
+        :square (perimeter (Square 3))
+        :circle (perimeter (Circle 1))
+        :triangle (perimeter (Triangle 3 4 5))))))

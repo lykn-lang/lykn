@@ -17,15 +17,14 @@
   (macro unless (test (rest body))
     `(if (! ,test) (block ,@body)))
 
-  (bind el (document:get-element-by-id "output"))
-  (bind items #a("macros" "quasiquote" "auto-gensym" "sugar forms"))
+  (let (el (document:get-element-by-id "output")
+        items #a("macros" "quasiquote" "auto-gensym" "sugar forms")
+        html (cell ""))
+    (for-of item items
+      (when item
+        (swap! html (=> (h) (+ h (template "<li>" item "</li>"))))))
 
-  (bind html (cell ""))
-  (for-of item items
-    (when item
-      (swap! html (=> (h) (+ h (template "<li>" item "</li>"))))))
-
-  (set! el:inner-HTML (template "<ul>" (express html) "</ul>"))
+    (set! el:inner-HTML (template "<ul>" (express html) "</ul>")))
   </script>
 
   <p>If you see a list of features above, inline macros work in the browser bundle.</p>

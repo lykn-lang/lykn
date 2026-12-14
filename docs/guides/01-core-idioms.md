@@ -25,11 +25,11 @@ state, wrap the initial value in `cell` and mutate via `swap!` or
 (bind users #a())
 (bind record (obj :email "a@example.test" :role "admin"))
 
-;; Good — related values share one sequential bind group
-(bind
-  email record:email
-  role (?? record:role "member")
-  active? (?? record:active? true))
+;; Good — keep values local when they feed one result
+(let (email record:email
+      role (?? record:role "member")
+      active? (?? record:active? true))
+  (obj :email email :role role :active active?))
 
 ;; Good — controlled mutation via cell
 (bind counter (cell 0))
@@ -49,8 +49,9 @@ and auditable: every mutation site is marked with `!` (`swap!`,
 reassignment.
 
 Grouped `bind` is sequential: later initializers can reference earlier
-names in the same form. Use it for a small cluster of related local
-values, especially normalization and validation setup.
+names in the same form. Use it when those names should remain in the
+surrounding scope, such as values shared by later definitions. Use
+surface `let` for a related group that belongs only to one body.
 
 Use surface `let` when that sequential group belongs only to one expression
 body. Each initializer runs before its own binding is introduced, so a
