@@ -1,7 +1,7 @@
 ---
 project: project08-cli-plugins
 status: active
-version: "1.47"
+version: "1.48"
 planned-release: null
 implementation-source: release/0.6.x
 depends-on: []
@@ -25,20 +25,22 @@ the extension contract should serve unrelated domains too.
 
 **Current2026-12-14:** [Arc06 exact7d/book2f technical PASS](arc06-uat/artifacts/initial-batch-composition-review.md#final-exact-product-platform-disposition--pass)
 closes S01–03's28 remaining technical rows, retaining accepted S04/S05:
-children40/40, arc7done2open. Actual current Ubuntu49233551524 full proof,
+children40/40, arc7done2open. Exact7d Ubuntu49233551524 full proof,
 fresh independent30 and explicit prior-input applicability support acceptance;
 Mac author numeric-exit qualification remains visible. Root's clean native0
 FFs deliver local source release7d and bookmain2f. Bookmain2f is now pushed and
 published by [run49308447248](https://github.com/cnbbooks/lykn/actions/runs/49308447248);
-source is now normally pushed to GitHub release/0.6.x at
-a6db990f0c0aff52c24b901abec7a4b07e46c0db/tree18cbe672c5f0b0ac7642a4ffc8e85f0a289597b1,
-exactly matching validated e974 after14 unchanged rebased patches. True native0
-fullMac/book431 and sole4 retain prior acceptance. [Source promotion receipt](arc06-uat/artifacts/final-integration-execution.md#source-release-promotion-and-normal-ci)
-tracks normal release CI49334924259 FAILED3/6 at plugins_add's ANSI receipt/
-ETXTBSY fixture boundaries. [Bounded08](arc06-uat/artifacts/final-integration-cc-prompt-iteration08.md)
-preserves all15 assertions/parallel gates while reusing neighbour copy/env
-handling; normal replacement CI remains pending. Core feature/book acceptance
-is unchanged; this small harness repair precedes pure hands-on UAT.
+source is normally pushed to GitHub release/0.6.x at
+fc7b5277f0467d64f69f670f91fac3276b95eece/tree0e9ab400f83f4e106d3e1f20b5690456e650c8e2.
+Fourteen unchanged rebased task patches retain validatede974/fullMac/book431/
+sole4 applicability. The separate [bounded08](arc06-uat/artifacts/final-integration-cc-prompt-iteration08.md)
+fixture-only17-insertion correction preserves all15 assertions/parallel gates
+and passes author forced-colour15/native0 plus sole2/native0. Replacement normal
+[CI49337164376](arc06-uat/artifacts/final-integration-execution.md#replacement-normal-release-ci--success66)
+is SUCCESS6/6 at exactfc7: all three repaired jobs show15/0; main1662/76/docs482
+and complete official evidence pass. Source promotion is complete and pure
+hands-on UAT is ready. The [first3/6 failure/history](arc06-uat/artifacts/final-integration-execution.md#first-normal-release-run--failed-fixture-boundary)
+remains preserved without relabelling it green.
 [Delivery](arc06-uat/artifacts/final-integration-execution.md#release-build-and-ordinary-uat-handoff)
 now includes normal release fresh-artifacts0 and12 actual release-bin commands0
 in a new UAT workspace: publicv1 add/repeat/invoke and generated-localv2
@@ -700,6 +702,10 @@ implementer has been dispatched and no source files changed. Implementation,
 independent review, composition and human acceptance remain future work.
 
 ## Version history
+
+- v1.48 — 2026-12-14: fixture-onlyfc7 preserves all15 assertions; forced-
+  colour15+sole2, normal source FF/push0 and replacement49337164376 SUCCESS6/6
+  complete promotion. Product/book acceptance and human-open/counts unchanged.
 
 - v1.47 — 2026-12-14: source normal push reachesa6db/exacte974 tree. Normal
   49334924259 fails3/6 at two fixture boundaries; preserved one-file08 repairs

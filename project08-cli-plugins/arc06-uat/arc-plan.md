@@ -2,7 +2,7 @@
 arc: arc06-uat
 project: project08-cli-plugins
 status: active
-version: "0.35"
+version: "0.36"
 implementation-source: release/0.6.x
 ---
 
@@ -17,7 +17,18 @@ artifact or close-record placeholders are created during planning.
 
 ## Current final integration assignment
 
-**Current source promotion:** root's normal nonforce push0 advances GitHub
+**Current bounded fixture repair/promotion:** [repair08](artifacts/final-integration-cc-prompt-iteration08.md)
+is locally accepted atfc7b5277f0467d64f69f670f91fac3276b95eece/tree
+0e9ab400f83f4e106d3e1f20b5690456e650c8e2: one test path/17 insertions,
+all15 assertions/bodies unchanged, forced-colour15/native0 and sole2/native0.
+Root's normal localFF/push0 deliversfc7 to GitHub release; replacement normal
+[CI49337164376](artifacts/final-integration-execution.md#replacement-normal-release-ci--success66)
+is SUCCESS6/6 with actual repaired15/0 in all three previously failed jobs,
+main1662/76/docs482 and complete official evidence. Source promotion is complete;
+book2f is publicly deployed. Prior49334924259 failed3/6 remains preserved.
+No product/book/workflow change or new human close; hands-on UAT remains next.
+
+**Initial source promotion checkpoint, superseded by fixed normal CI:** root's normal nonforce push0 advances GitHub
 releasefede→a6db990f0c0aff52c24b901abec7a4b07e46c0db/tree
 18cbe672c5f0b0ac7642a4ffc8e85f0a289597b1, exactly matching validatede974
 after14 unchanged canonical rebased patches. [Actual promotion receipt](artifacts/final-integration-execution.md#source-release-promotion-and-normal-ci)
@@ -634,6 +645,10 @@ resolved or explicitly deferred with owners. P08-11 human project acceptance,
 P08-10 project composition and Arc04 adoption remain separate gates.
 
 ## Version history
+
+- v0.36 — 2026-12-14: bounded08 fixture fixfc7 passes15+sole2; normal FF/
+  push0 and replacement49337164376 SUCCESS6/6 complete source promotion.
+  Original failed run/counts/rolling-human boundaries retained; UAT next.
 
 - v0.35 — 2026-12-14: actual normal push0 reachesa6db/exacte974 tree; run
   49334924259 fails3/6 at ANSI receipt/ETXTBSY fixture boundaries. Preserved

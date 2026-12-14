@@ -3,17 +3,19 @@
 **Current2026-12-14:** Arc06 S01–03's28 remaining technical rows close at
 source7d/book2f after [sole exact-product platform PASS](arc06-uat/artifacts/initial-batch-composition-review.md#final-exact-product-platform-disposition--pass).
 All40 children done; arc7done2open. Root's native0 clean local FFs deliver
-source7d/bookmain2f. Bookmain2f is pushed and publicly deployed; source is now
-normally pushed at GitHub releasea6db, tree18cb exactly matching validatede974
-after14 unchanged rebased patches. [Source promotion receipt](arc06-uat/artifacts/final-integration-execution.md#source-release-promotion-and-normal-ci)
-retains actual push0/current fullMac+book0/sole4 and normalCI49334924259
-FAILED3/6 at ANSI/ETXTBSY fixture boundaries. Bounded08 harness-only repair and
-replacement six-job CI remain; no product failure/green claim. Normal fresh release artifacts
+source7d/bookmain2f. Bookmain2f is pushed and publicly deployed; current source
+is normally pushed at GitHub releasefc7/tree0e9ab after14 unchanged validatede974
+patches and the separate17-line fixture fix. Actual fullMac+book0/sole4 plus
+forced-colour15/sole2/native0 retain their exact input attribution. The first
+normal49334924259 FAILED3/6 remains historical; [replacement normal49337164376](arc06-uat/artifacts/final-integration-execution.md#replacement-normal-release-ci--success66)
+is SUCCESS6/6 at exactfc7, with all three repaired targets15/0 and actual
+main1662/76/docs482. Source promotion is complete; first failed run retained.
+Normal fresh release artifacts
 and ordinary separate-consumer publicv1/generated-localv2 smoke now pass with
 the actual release-resident binary; [P08-15 delivery](arc06-uat/artifacts/final-integration-execution.md#release-build-and-ordinary-uat-handoff)
 is done. Project8done13open. A06-08/09 rolling/human, P08-11 and Arc04
-remain open. Mac author scalar-exit limitation stays qualified; exact current
-Ubuntu49233551524 is real full proof. Prior checkpoints below retain history.
+remain open. Historical Mac author scalar-exit limitation stays qualified;
+exact7d Ubuntu49233551524 remains its original full proof. Prior checkpoints below retain history.
 
 Current [rebased LOCAL PASS3d/book2f](arc06-uat/artifacts/initial-batch-composition-review.md#rebased-local-composition--pass-new-linux-witness-pending)
 and exact technically reviewed local-only893 payload reach reserved external

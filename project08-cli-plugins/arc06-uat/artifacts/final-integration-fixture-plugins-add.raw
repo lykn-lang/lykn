@@ -1,0 +1,23 @@
+   Compiling lykn-cli v0.6.0 (/Users/oubiwann/Library/Application Support/ChatGPT-Profiles/personal/codex-home/worktrees/cli-plugin-onboarding/lang/crates/lykn-cli)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.78s
+     Running tests/plugins_add.rs (target/debug/deps/plugins_add-7826ce93fb6d15f9)
+
+running 15 tests
+test add_does_not_run_or_build_unbuilt_provider_and_legacy_policy_stays_opt_in ... ok
+test admitted_provider_runtime_denies_ungranted_resources_and_accepts_scoped_grants ... ok
+test declared_capability_requires_exact_grant_before_any_registration ... ok
+test custom_generated_name_selects_declared_command_without_an_override ... ok
+test explicit_path_grants_are_checked_from_consumer_root ... ok
+test editor_preserves_supported_state_and_refuses_lossy_values_without_mutation ... ok
+test add_and_invocation_do_not_run_a_broken_consumer_build ... ok
+test explicit_selectors_names_and_grants_reject_conflicts_without_editing ... ok
+test comma_asset_paths_refuse_narrow_grant_without_manifest_or_cache_changes ... ok
+test existing_build_rejects_missing_escaped_and_changed_assets_before_spawn ... ok
+test malformed_selected_and_unselected_capability_metadata_stops_public_add ... ok
+test malformed_unselected_and_selected_network_metadata_refuse_without_mutation ... ok
+test package_ambiguity_requires_exact_selectors_and_profiles_leave_bare_exports_available ... ok
+test registry_only_add_flags_and_offline_preconditions_fail_before_mutation ... ok
+test public_create_build_test_dist_add_and_nested_consumer_invocation ... ok
+
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 11.21s
+

@@ -775,3 +775,86 @@ then authorized normal release push/full six-job CI. No new witness, product/
 workflow/book edit, retry/sleep/serialization or acceptance-budget reset.
 Core feature/book delivery remains accepted; fixture repair/current normal
 CI remains outstanding before pure hands-on UAT. Human gates stay OPEN.
+
+## Plugin-add fixture isolation repair — 2026-12-14
+
+Root synchronized the clean v7 task branch to published GitHub source
+`a6db990f0c0aff52c24b901abec7a4b07e46c0db`, tree
+`18cbe672c5f0b0ac7642a4ffc8e85f0a289597b1`; that source tree matched the
+locally validated v7 tree. The bounded repair changes only
+`crates/lykn-cli/tests/plugins_add.rs`. In `Fixture::new`, Unix now copies the
+built executable with external `cp`, null stdin, captured output and existing
+`success(&copy)` status handling, with the adjacent fixture's ETXTBSY comment;
+non-Unix keeps the `fs::copy` fallback. Both child helpers set `NO_COLOR=1` and
+remove `FORCE_COLOR`, while preserving fixture-specific environment values,
+DENO_DIR and plugin-context handling. All15 test bodies and assertions,
+including the exact generated-provider `ok | 4 passed | 0 failed` assertion,
+remain unchanged; test parallelism and cold-cache isolation remain intact.
+
+Commit `fc7b5277f0467d64f69f670f91fac3276b95eece`, tree
+`0e9ab400f83f4e106d3e1f20b5690456e650c8e2`, contains only that named test path.
+The actual commit body was verified against the supplied message file and has
+adjacent Codex and Billo AI co-author trailers.
+
+The one focused forced-color run was
+`env FORCE_COLOR=1 cargo test --locked --all-features -p lykn-cli --test plugins_add -- --nocapture`
+from cwd `/Users/oubiwann/Library/Application Support/ChatGPT-Profiles/personal/codex-home/worktrees/cli-plugin-onboarding/lang`, with stdout/stderr redirected to `final-integration-fixture-plugins-add.raw`. Its original native exec start result had session ID 74780; the retained original final poll result records `exit_code: 0`. Raw population: 15 selected, 15 passed, 0 failed, 0 ignored, 0 filtered. The actual normal release-CI failure archive/result remains preserved and unchanged; this focused local result is not a replacement normal-CI disposition. No full gate, book test/render, remote CI, push or source/product change was performed by CC.
+
+Iteration08 raw inventory: `final-integration-fixture-plugins-add.raw`.
+
+### Fixture review, normal FF push and replacement CI
+
+Sole independent review accepts exactfc7's one-file17-insertion fixture delta:
+all15 test bodies/strict assertions retained, no product difference outside the
+test path, parent/body/trailers checked. Author forced-colour15/native0 plus
+own original workflow1/offline1 under FORCE_COLOR1 each native0/14 filtered
+support local fixture readiness; replacement Linux parallel CI remains decisive.
+All source/Git/build/test leases were returned before root transport.
+
+Root fetched and verified GitHub/canonicala6db clean/unchanged, then normal
+local FF a6db→fc7 and ordinary push of full
+fc7b5277f0467d64f69f670f91fac3276b95eece to GitHub release/0.6.x each exited0.
+No force/history rewrite or workflow/product edit. Initial replacement Actions
+discovery again returned empty during queue lag, then actual
+[normal run49337164376](https://github.com/lykn-lang/lykn/actions/runs/49337164376)
+appeared at exactfc7, IN PROGRESS (root watch session22836). The first failed
+run remains failed3/6, and no replacement six-green claim is made yet.
+
+### Replacement normal release CI — success6/6
+
+Actual [run49337164376](https://github.com/lykn-lang/lykn/actions/runs/49337164376)
+completed SUCCESS at exactfc7b5277f0467d64f69f670f91fac3276b95eece.
+Created16:37:27Z, last job completed16:40:15Z/metadata updated16:40:16Z on
+2026-12-14. Root's original watch session22836 completed native0 and fresh
+GitHub fetch still reported exactfc7. All six normal jobs conclude success:
+
+| Job | Actual job ID | Result |
+|---|---|---|
+|Lint|151822005115|success|
+|Rust + JS + Lykn tests|151822005846|success|
+|Documentation tests|151822005705|success|
+|Layer2 Rust integration, including ignored tests|151822005558|success|
+|Bundle-size check|151822005653|success|
+|Publishing pipeline tests|151822005806|success|
+
+Complete [official archive](source-promotion-49337164376.zip) SHA256
+`eb9b4fe384c603c220cb3856f19d62da4dd5d21107b393e1f78dc4aa70edb367`;
+[structured metadata](source-promotion-49337164376.json) SHA256
+`29dca6d00428a77acbca956eec04dcdceb5a2b57972488e077c6955efbe970bf`.
+Root/CDC read the actual completed metadata and target/tail output: plugins_add
+15/0/0ignored/0filtered in ALL THREE previously failed jobs, including both
+original failure selectors. Main job reaches1662 passed/76 steps/0 failed and
+482 docs/0 failed; separate doc job also482/0. Publishing pipeline reaches
+its success footer. This is actual unchanged normal Linux parallel execution,
+not an assumed outcome from local forced-colour controls or step status alone.
+The sole final same-record disposition retains independent evidence review.
+
+The original run49334924259 remains failed3/6 with complete evidence; bounded
+17-line fixture correction and its native local receipts remain attributed.
+No assertion, product logic, workflow/tool/permission, test-thread count or
+book content changed to obtain green CI. Source promotion is complete atfc7;
+bookmain2f's public Pages/EPUB success remains separate. No new package/tagged
+release publication is implied by publishing tests. Technical children40/40,
+arc7done2open/project8done13open remain; rolling A06-08/09, human P08-11 and
+separate DWRT stay OPEN. No further source/test/render action is required for
+this completed promotion; hands-on UAT remains Duncan's next decision.

@@ -14,8 +14,10 @@ makes project8done13open. Bookmain2f is now pushed and publicly deployed;
 source is now normally pushed at GitHub releasea6db/tree18cb, exactly matching
 validatede974 after14 unchanged rebased patches. [Source promotion receipt](artifacts/final-integration-execution.md#source-release-promotion-and-normal-ci)
 records push0 and normalCI49334924259 FAILED3/6 at ANSI/ETXTBSY fixture
-boundaries. Bounded08 preserves15 assertions/parallel gates; repair/replacement
-six-job CI remain pending without reopening accepted product rows. Earlier checkpoints below are history.
+boundaries. Bounded08 fixfc7 preserves15 assertions/parallel gates, passes15+
+sole2/native0 and is normally pushed; [replacement49337164376](artifacts/final-integration-execution.md#replacement-normal-release-ci--success66)
+is SUCCESS6/6 at exactfc7, all three repaired targets15/0/main1662/76/docs482.
+Source promotion is complete without reopening accepted product rows. Earlier checkpoints below are history.
 
 Current rebased [LOCAL PASS3d/book2f](artifacts/initial-batch-composition-review.md#rebased-local-composition--pass-new-linux-witness-pending)
 has fresh Mac/book/render/16 and explicit prior51/public-proof applicability.

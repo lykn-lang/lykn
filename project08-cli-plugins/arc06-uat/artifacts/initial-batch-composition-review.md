@@ -1071,3 +1071,94 @@ or required. Root owns the already-authorized ordinary release push, final
 target reconciliation and those actual CI receipts; current promotion remains
 pending them. Rolling Arc06 A06-08/09, P08-11 human acceptance and DWRT stay
 OPEN. This append/raw is frozen and its write lease returned to CDC.
+
+## Normal-CI fixture repair — review PASS; replacement CI pending
+
+Reviewer: same sole independent verifier, GPT-6.1-Sol/high. Date:2026-12-14 CST.
+I read bounded08 completely. Publisheda6db990f0c0aff52c24b901abec7a4b07e46c0db
+has tree18cbe672c5f0b0ac7642a4ffc8e85f0a289597b1, identical to validatede974.
+The first [normal release run49334924259](https://github.com/lykn-lang/lykn/actions/runs/49334924259)
+is retained as FAILURE, not promotion success. I independently read its saved
+metadata and all three failing target tails: lint/docs/bundle-size succeed;
+tests and publishing have plugins_add14 passed/1 failed, and Layer2 has13
+passed/2 failed. Every generated-provider invocation reports actual4 passed/0
+failed, but ANSI interrupts the exact plain receipt assertion atline87.
+Layer2 also reports code26/ETXTBSY during the offline-precondition spawn atline51.
+Actual CI FORCE_COLOR inheritance was not measured; ANSI itself is present.
+
+The [official failed archive](source-promotion-49334924259.zip) and
+[metadata](source-promotion-49334924259.json) remain unchanged; I verified their
+SHA256 values5cd821ccddb0c0abeb140bb6f6e302d2babdac1bb2464e81c188ad59996ef3b0
+and9b10eb71c77a8db92934e536a74dccc1ea5b2e3cf50d13ac5d697e553cc8d05d.
+These observed failures establish a fixture boundary problem; no product
+semantic failure is evidenced by them.
+
+I inspected the entire immutable fix/body at
+fc7b5277f0467d64f69f670f91fac3276b95eece/tree
+0e9ab400f83f4e106d3e1f20b5690456e650c8e2, parent EXACTa6db. Only
+crates/lykn-cli/tests/plugins_add.rs changes,17 insertions in new/run/
+run_with_env. Native diff excluding ONLY that test path exits0; all15 test
+bodies and assertions, including the strict generated4-pass string, are
+unchanged. Required trailers are adjacent. I compared the existing neighbouring
+plugin_create fixture: Unix external cp/null stdin/captured status and non-Unix
+fs::copy fallback now match. Executable writes occur outside the parallel Rust
+fixture process. Both child helpers set NO_COLOR1/remove FORCE_COLOR while
+preserving cwd/argv/status, isolated DENO_DIR, plugin-context removal and selected
+ARC06_SECRET values. No retry, sleep, serialization, ignored test, global env
+mutation, ANSI stripping or looser assertion was introduced.
+
+Author [forced-colour full-target raw](final-integration-fixture-plugins-add.raw)
+and retained original session74780/final native0 receipt show all15 passed,
+0 failed/ignored/filtered under `env FORCE_COLOR=1 cargo test --locked
+--all-features -p lykn-cli --test plugins_add -- --nocapture`, with ordinary
+parallelism. After explicit lease return I independently ran its two original
+failure selectors with the same `env FORCE_COLOR=1 cargo test --locked
+--all-features -p lykn-cli --test plugins_add` prefix and
+`-- --exact --nocapture`: `public_create_build_test_dist_add_and_nested_consumer_invocation`
+and `registry_only_add_flags_and_offline_preconditions_fail_before_mutation`.
+Both actual native exits are0, each1 passed/0 failed/0 ignored/14 filtered.
+No parent NO_COLOR override, duplicate15/full gate/book/render or remote action
+was performed by me. Local macOS selected passes do not prove universal Linux
+concurrency; unchanged replacement normal CI remains the decisive platform gate.
+
+Direct filename-headed own receipts are
+[final-composition-fixture-review.raw](final-composition-fixture-review.raw),
+19 lines, SHA256 `19b51d940023ade0c3a7195809bc936951d0c9872fd81837bb61b2b1c1ccd27e`.
+Source tracked state was clean, no native session remained, and all source/
+Git/build/test leases were returned before this append.
+
+**Bounded fixture repair review PASS atfc7.** Product/book implementation and
+prior14-patch/40-row acceptance, full Mac/book/current workspace4, prior39/30/
+21/51/public-local proof retain their established applicability. No source,
+workflow, tool, permission or book behavior changed. Root owns the authorized
+normal release push and all six replacement CI outcomes; source promotion is
+not called complete until those actual outcomes are disposed. Rolling/human
+A06-08/09, P08-11 and DWRT remain OPEN. This same-record append/raw is frozen
+and its review-write lease returned to CDC.
+
+## Terminal normal release-CI disposition — PASS
+
+Same sole verifier, GPT-6.1-Sol/high;2026-12-14. I independently checked
+[normal run49337164376](https://github.com/lykn-lang/lykn/actions/runs/49337164376):
+metadata and all six checkout logs identify exactfc7b5277f0467d64f69f670f91fac3276b95eece.
+All six jobs conclude SUCCESS,16:37:27Z–16:40:16Z; root's native watch is0.
+The [official archive](source-promotion-49337164376.zip) and
+[metadata](source-promotion-49337164376.json) byte-compare equal to the inspected
+originals. Verified SHA256 values respectively:
+`eb9b4fe384c603c220cb3856f19d62da4dd5d21107b393e1f78dc4aa70edb367`;
+`29dca6d00428a77acbca956eec04dcdceb5a2b57972488e077c6955efbe970bf`.
+
+I read all three repaired plugins_add blocks: each actual15 passed/0 failed/
+0 ignored/0 filtered, including both original failure selectors. Complete
+job tails confirm lint226, main1662/76 steps plus docs482, separate docs482,
+Layer2 with ignored tests included, publishing pipeline and bundle-size gate
+all pass. The fixture-only repair succeeds in the normal Linux parallel jobs
+without weakening assertions or changing product/workflow scope. This is the
+replacement run's proof; failed49334924259 remains preserved as FAILURE.
+
+**Normal source-promotion CI condition is satisfied atfc7.** Prior exact-input
+product/book and40-row technical acceptance remain applicable with their
+recorded limits. No new local test, source audit, context, report or remote
+action was performed for this disposition. Rolling A06-08/09, P08-11 human
+acceptance and DWRT remain OPEN. This terminal append is frozen; review-write
+lease returned to CDC for the final named-path checkpoint.

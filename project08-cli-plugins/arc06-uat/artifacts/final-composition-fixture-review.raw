@@ -1,0 +1,19 @@
+==> /private/tmp/arc06-final-review.KTPUOz/fixture-workflow.raw <==
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.06s
+     Running tests/plugins_add.rs (target/debug/deps/plugins_add-7826ce93fb6d15f9)
+
+running 1 test
+test public_create_build_test_dist_add_and_nested_consumer_invocation ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 14 filtered out; finished in 2.89s
+
+
+==> /private/tmp/arc06-final-review.KTPUOz/fixture-offline.raw <==
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.05s
+     Running tests/plugins_add.rs (target/debug/deps/plugins_add-7826ce93fb6d15f9)
+
+running 1 test
+test registry_only_add_flags_and_offline_preconditions_fail_before_mutation ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 14 filtered out; finished in 1.63s
+
