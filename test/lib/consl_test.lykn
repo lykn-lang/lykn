@@ -148,6 +148,12 @@
     (if
       (not (seen:has native-name))
       (do (seen:add native-name) (expected-keys:push native-name))))
+  (for-of
+    owned-name
+    (array "logLines" "logLinesWith")
+    (if
+      (not (seen:has owned-name))
+      (do (seen:add owned-name) (expected-keys:push owned-name))))
   (is-equal projected-keys:length expected-keys:length)
   (for
     (let index 0)
@@ -188,6 +194,22 @@
     (if
       (and (= (js:typeof native-key) "string") native-descriptor:enumerable)
       (is-equal (enumerable-keys:includes native-key) true))))
+
+(test
+  "consl owns both line helpers as immutable enumerable data functions"
+  (bind enumerable-keys (Object:keys consl))
+  (for-of
+    helper-name
+    (array "logLines" "logLinesWith")
+    (bind descriptor (Reflect:get-own-property-descriptor consl helper-name))
+    (is-equal (Object:hasOwn consl helper-name) true)
+    (is-equal (Reflect:has consl helper-name) true)
+    (is-equal (enumerable-keys:includes helper-name) true)
+    (is-equal descriptor:enumerable true)
+    (is-equal descriptor:writable false)
+    (is-equal descriptor:configurable false)
+    (is-equal (js:typeof descriptor:value) "function")
+    (is-strict-equal (Reflect:get consl helper-name consl) descriptor:value)))
 
 (test
   "consl preserves symbols, inherited names, and actual absence"
