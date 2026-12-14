@@ -1,0 +1,38 @@
+==> /private/tmp/arc06-final-review.KTPUOz/promotion-htmx-cold-import.raw <==
+  test/htmx/cold-import_test.lykn -> target/lykn/test/test/htmx/cold-import_test.js
+Compiled 1 .lykn test file(s) to target/lykn/test.
+running 1 test from ./target/lykn/test/test/htmx/cold-import_test.js
+htmx ESM cold import exposes one runtime and stays browser-safe ... ok (464µs)
+
+ok | 1 passed | 0 failed (2ms)
+
+
+==> /private/tmp/arc06-final-review.KTPUOz/promotion-bridge.raw <==
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.07s
+     Running unittests src/main.rs (target/debug/deps/lykn-d393d2868cd909d7)
+
+running 1 test
+test test_compiler::tests::current_host_bridge_resolves_special_file_macro_paths ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 258 filtered out; finished in 0.40s
+
+
+==> /private/tmp/arc06-final-review.KTPUOz/promotion-frontends.raw <==
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.05s
+     Running tests/plugin_create.rs (target/debug/deps/plugin_create-c12578f257557943)
+
+running 1 test
+test public_js_compiler_emission_is_invoked_by_the_same_rust_plugin_host ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 1.45s
+
+
+==> /private/tmp/arc06-final-review.KTPUOz/promotion-generated-workflow.raw <==
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.05s
+     Running tests/plugins_add.rs (target/debug/deps/plugins_add-7826ce93fb6d15f9)
+
+running 1 test
+test public_create_build_test_dist_add_and_nested_consumer_invocation ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 14 filtered out; finished in 2.33s
+

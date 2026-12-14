@@ -988,3 +988,86 @@ canonical row closure/delivery records. A06-08/09 rolling closure, P08-11 human
 acceptance and D-2612-DWRT remain OPEN. No source/book/Git/build/remote action
 was taken by this reviewer. This sole final review append is frozen and its
 write lease returned for CDC's named-path commit.
+
+## Source promotion — local PASS ate974; normal release CI pending
+
+Reviewer: same sole independent verifier, GPT-6.1-Sol/high. Date:2026-12-14 CST.
+I read complete promotion07. The user explicitly authorized latest-GitHub
+rebase/validation/release push and normal CI monitoring. This preserves prior
+technical40/40 acceptance and rolling/human limits; it does not reopen slices
+or introduce another witness/permission/stationary-tip requirement.
+
+Exact producte974f7c21fa8a9df8ea6874197ae9646b6127103/tree
+18cbe672c5f0b0ac7642a4ffc8e85f0a289597b1 is based on immutable
+fede5999b6b40bc4e35637e7edf95ae759445345. My native oldba2..7d versus
+fede..e974 range-diff has all14 ordered `=` and no task merges. Actual7d→e974
+is exactly17 upstream files/1433 insertions/1 deletion, with README the sole
+task-path intersection. Project config adds only the lib/htmx workspace/member
+and htmx/ build alias. The new runtime package has no plugin descriptor.
+Native comparisons show config/HTMX/test inputs equal upstreamfede and all
+crates/packages/scripts/Make/AGENTS/workflows unchanged from accepted7d.
+
+My integration inspection covered actual config/README delta, package metadata,
+mod/browser entrypoints, initialization guard, cold-import test and browser
+fixture interface/boundary. Root/CDC's full HTMX implementation read is retained
+as their own upstream input review; I did not expand this into browser/API
+parity acceptance. Import initialization is guarded without browser globals,
+and the new member introduces no onboarding provider/command collision. The
+upstream root README's older “no forms” prose differs from the library README's
+implemented-form description; root acknowledged this nonblocking upstream
+prose mismatch outside plugin promotion. No source correction was requested.
+
+I inspected the actual [promotion full-gate raw](final-integration-promotion-make-check.raw)
+and author record. Original complete start/completion objects were retained:
+make session52176 has actual native exit0. Current output includes Rust
+109/259/1275, ordinary affected targets, lint226 files, HTMX workspace build
+and cold-import1/1, main1662 passed/76 steps/0 failed, docs482 passed/0 failed
+with15 skipped, and the final build/lint/test footer. These are fresh e974
+observations; earlier1661 results are not relabelled.
+
+Published book remains exact2f/treea156. The fresh
+[actual book-cwd raw](final-integration-promotion-book-doctest.raw) and original
+complete session49386 receipt show native0,178 generated files/431 blocks/
+19 skipped/431 passed/0 failed, including CLI chapter3/3. It used the absolute
+checkout-resident source binary with ordinary DENO_DIR/XDG_CACHE_HOME unset.
+No book edit, render, publication or UI/native15 repeat occurred. Historical
+iteration06 missing exit scalars remain qualified; current receipts do not
+retroactively rewrite them.
+
+After explicit author lease return I ran the agreed4, each actual native0,
+with the same explicit owned/reused warm DENO_DIR/XDG_CACHE_HOME prefix above:
+
+| Actual argv after that environment prefix | Passing population |
+|---|---|
+| `bin/lykn test test/htmx/cold-import_test.lykn` |1 compiled test file/1 passed/0 failed. Browser-global/module-import safety; not network-cold registry evidence. |
+| `cargo test --locked --all-features -p lykn-cli --bin lykn test_compiler::tests -- --nocapture` |1 passed/0 failed/0 ignored,258 filtered. |
+| `cargo test --locked --all-features -p lykn-cli --test plugin_create public_js_compiler_emission_is_invoked_by_the_same_rust_plugin_host -- --exact --nocapture` |1 passed/0 failed/0 ignored,10 filtered. |
+| `cargo test --locked --all-features -p lykn-cli --test plugins_add public_create_build_test_dist_add_and_nested_consumer_invocation -- --exact --nocapture` |1 passed/0 failed/0 ignored,14 filtered. |
+
+Direct filename-headed receipts:
+[final-composition-promotion-review.raw](final-composition-promotion-review.raw),
+38 lines, SHA256 `4a3d25f9e557cc60558f3588245524ecd1df4f970dbbb1870b064f17e8dacf0a`.
+Own before/after source binary SHA256 remains
+`1f76d7c29025a20819c1a5e47f326ce38759f83ebff3657229825ef8ca552a8c`,
+matching the current author's book hashes. Equal bytes to7d are expected with
+unchanged compiled core; these are fresh observations against actuale974 config.
+Sourcee974/book2f tracked states were clean, no command remained active, and
+all source/build/book-output leases were returned before this planning append.
+
+**Local promotion PASS ate974/book2f.** Prior39/30/21/51 and real public-v1/
+generated-local-v2 same-consumer, repeat/noop, integrity/refusal/recovery and
+manifest/lock byte controls retain their original identity through unchanged14
+patches/core inputs. The new workspace route receives actual fresh import and
+current bridge/provider/generated workflow proof. Existing28 technical rows,
+S04/S05, A06-05/06/07 coherence and FRJS repair remain accepted with all earlier
+scope limits. This is not new HTMX browser parity, publication or human UAT.
+
+I read the existing complete normal ci.yml at exacte974. The release push
+triggers six Ubuntu jobs: build/lint, Rust+JS+Lykn tests, docs, Rust integration
+including ignored tests after fresh-artifacts, bundle-size and publishing
+tests. Rust jobs pin1.97; most use Deno v2.x and bundle-size pins2.7.7, so
+actual CI versions/results must be collected. No witness workflow is carried
+or required. Root owns the already-authorized ordinary release push, final
+target reconciliation and those actual CI receipts; current promotion remains
+pending them. Rolling Arc06 A06-08/09, P08-11 human acceptance and DWRT stay
+OPEN. This append/raw is frozen and its write lease returned to CDC.

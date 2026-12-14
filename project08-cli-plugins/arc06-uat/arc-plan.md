@@ -2,7 +2,7 @@
 arc: arc06-uat
 project: project08-cli-plugins
 status: active
-version: "0.33"
+version: "0.34"
 implementation-source: release/0.6.x
 ---
 
@@ -28,6 +28,14 @@ precede root's ordinary FF source push and SIX normal CI jobs; no witness,
 source/book edit, new feature, stationary-tip prerequisite or extra approval
 loop. Capture original COMPLETE native completion objects this pass. Existing
 technical acceptance/counts and human-open boundaries below remain unchanged.
+
+**Promotion local PASS:** [sole current disposition](artifacts/initial-batch-composition-review.md#source-promotion--local-pass-ate974-normal-release-ci-pending)
+accepts exacte974/book2f after original fullMake52176/native0 and actual-book
+49386/native0 (corpus1662/76/docs482/book431/19skip), added HTMX member/cold
+import and independent4/native0. All14 patches/prior proof retain explicit
+applicability; no feature/render/browser-parity repeat. Root owns normal
+release promotion/final target checks and actual SIX CI jobs; these remain
+pending. No row/count/rolling/human change follows this local checkpoint.
 
 **Current technical acceptance/local delivery:** [sole final platform PASS](artifacts/initial-batch-composition-review.md#final-exact-product-platform-disposition--pass)
 and per-slice final verification/close/retrospectives close S01–03's28 technical
@@ -614,6 +622,10 @@ resolved or explicitly deferred with owners. P08-11 human project acceptance,
 P08-10 project composition and Arc04 adoption remain separate gates.
 
 ## Version history
+
+- v0.34 — 2026-12-14: exacte974/book2f local promotion PASS after true native0
+  full/book and sole4; original result objects retained. Normal release push/
+  six-job CI still pending; acceptance counts/human endpoints unchanged.
 
 - v0.33 — 2026-12-14: user authorizes source promotion onto latest immutable
   fede; v7 e974 preserves14 patches. Same-context full/book/sole4 and normal

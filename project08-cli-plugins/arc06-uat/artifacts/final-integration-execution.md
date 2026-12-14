@@ -706,3 +706,18 @@ release branch. This turn did not rebase or push source: that remaining
 catch-up/promotion is reported explicitly rather than implied by book delivery.
 Acceptance counts, rolling UAT, project human acceptance and the separate DWRT
 finding are unchanged.
+
+## Source-promotion v7 local validation — 2026-12-14
+
+This single local pass validated source branch `codex/cli-plugin-onboarding-integration-v7` at `e974f7c21fa8a9df8ea6874197ae9646b6127103`, tree `18cbe672c5f0b0ac7642a4ffc8e85f0a289597b1`, based on exact immutable `fede5999b6b40bc4e35637e7edf95ae759445345`; all14 task patches remain ordered `=`. The sibling published book stayed at `2f2c1ac25bedd822791e69fdfad9dc752c987ec9`, tree `a156b7c3b422a88021c0bf86e4bd9c7ab6af291a`. Neither source nor book was edited. Prior iteration06 exit-receipt limitations remain historical and are not retroactively replaced by this pass.
+
+The unchanged full gate command was `make check`, cwd `/Users/oubiwann/Library/Application Support/ChatGPT-Profiles/personal/codex-home/worktrees/cli-plugin-onboarding/lang`, no explicit environment overrides, stdout/stderr to `final-integration-promotion-make-check.raw`. Native session started with ID 52176 and completed with exit code 0. Current normal Lykn/JS corpus was 1,662 passed/0 failed (76 steps); docs were 482 passed/0 failed; raw ends `All checks passed (build + lint + test)`. The full gate built `@lykn/htmx` into `target/lykn/build/htmx/`; `test/htmx/cold-import_test.lykn` was compiled and its cold-import test ran 1/1 and passed.
+
+Fresh checkout-resident `lang/bin/lykn` SHA-256 before and after book testing was `1f76d7c29025a20819c1a5e47f326ce38759f83ebff3657229825ef8ca552a8c`. From the actual book cwd `/Users/oubiwann/Library/Application Support/ChatGPT-Profiles/personal/codex-home/worktrees/cli-plugin-onboarding/book`, with `DENO_DIR` and `XDG_CACHE_HOME` unset, the command was `env -u DENO_DIR -u XDG_CACHE_HOME /Users/oubiwann/Library/Application Support/ChatGPT-Profiles/personal/codex-home/worktrees/cli-plugin-onboarding/lang/bin/lykn test --docs src --fence lisp`; stdout/stderr went to `final-integration-promotion-book-doctest.raw`. Native session started with ID 49386 and completed with exit code 0. The observed population was 178 generated test files, 431 blocks, 19 skipped, 431 passed, 0 failed. Book remained at its published 2f identity. No render or republication was run.
+
+Iteration07 raw inventory:
+
+- `final-integration-promotion-make-check.raw`
+- `final-integration-promotion-book-doctest.raw`
+
+Both original start and final completion result objects were retained before display; each final native result records `exit_code: 0`. The BUILD/TEST/book-doctest output leases were returned before this append. Root retains Git/index, source promotion, push, CI monitoring, and final target reconciliation.
