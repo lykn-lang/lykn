@@ -63,6 +63,11 @@
       (if (or (= case-name "204") (= case-name "404") (= case-name "cancelled404"))
         request-route
         route)))
+  (bind swap-style
+    (match case-name
+      ("style-outerHTML" "outerHTML swap:0ms settle:0ms")
+        ("delay" "innerHTML")
+      (_ "innerHTML swap:0ms settle:0ms")))
   (bind trigger
     (if request-form-case
       (template
@@ -85,7 +90,7 @@
       (template "<a id=\"run-response\" href=\"/navigation\" " action "=\"" route-value "\" hx-target=\"#swap-target\" hx-select=\"#fragment-selected\" hx-swap=\"innerHTML swap:0ms settle:0ms\">Run response</a>")
       (if (= case-name "form")
         (template "<form action=\"/navigation\" method=\"get\"><button id=\"run-response\" type=\"submit\" " action "=\"" route-value "\" hx-target=\"#swap-target\" hx-select=\"#fragment-selected\" hx-swap=\"innerHTML swap:0ms settle:0ms\">Run response</button></form>")
-        (template "<button id=\"run-response\" " action "=\"" route-value "\" hx-target=\"#swap-target\" hx-select=\"#fragment-selected\" hx-swap=\"" (if (= case-name "delay") "innerHTML" "innerHTML swap:0ms settle:0ms") "\">Run response</button>"))))))
+        (template "<button id=\"run-response\" " action "=\"" route-value "\" hx-target=\"#swap-target\" hx-select=\"#fragment-selected\" hx-swap=\"" swap-style "\">Run response</button>"))))))
   (template
     "<!doctype html><html><head><meta charset=\"utf-8\"><title>" mode " " case-name "</title>" script
     "</head><body><main><h1>" mode " " case-name "</h1>" trigger
