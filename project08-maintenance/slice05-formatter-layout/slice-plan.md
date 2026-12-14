@@ -1,7 +1,7 @@
 ---
 project: project08-maintenance
 slice: slice05-formatter-layout
-version: "1.12"
+version: "1.13"
 status: active
 planned-release: null
 depends-on: []
@@ -11,7 +11,8 @@ depends-on: []
 
 Primary owner of [GitHub #10](https://github.com/lykn-lang/lykn/issues/10).
 Source-preservation checkpoint accepted on the dedicated task branch.
-The full formatter slice remains active for layout and width policy.
+The layout and width checkpoint is active in Autonomous Mode under
+[iteration 02](cc-prompt-iteration02.md).
 Apply the [programme contract](../project-plan.md) and see
 [checkpoint verification](cdc-verification.md).
 
@@ -236,6 +237,20 @@ The next assignment needs concrete layout decisions and examples for
 label/value placement, especially short versus block `:body` forms,
 plus the approved width configuration path.
 
+## Layout and width execution
+
+Iteration 02 starts at accepted source `0885e44976a65ef75ca85917d0df4cecf60b24fc`
+on `codex/lykn-10-formatter-layout`. Each of the 17 pinned goldens is
+byte-identical at this base and the confirmed corpus revision `115eb9a4`.
+Sol 6.1/high coordinates distinct Luna 6/high implementation and independent
+review contributors. The default is 88 display columns. An explicit CLI width
+wins over the nearest project configuration, which wins over the default.
+Fitting authored multiline layouts are retained and eligible overwide source
+is reflowed with source-preservation checks. The candidate must pass the real
+CLI corpus comparison, transformed controls, the 19 runtime cases on
+formatted copies, the exact i18n output comparison, and `make check`. Task
+commits stay local pending a separate integration decision.
+
 ## Version history
 
 - 2026-12-13 v1.0: Gave #10 a dedicated layout/width delivery home and policy gate.
@@ -276,3 +291,6 @@ plus the approved width configuration path.
 - 2026-12-14 v1.12. Recorded independent acceptance of the safe source
   formatter increment after the isolated CRLF repair and complete checks.
   Preserved the original and corrective assignments and the later layout gate.
+
+- 2026-12-14 v1.13. Authorized the layout and width checkpoint and linked
+  the bounded implementation and independent verification assignment.
