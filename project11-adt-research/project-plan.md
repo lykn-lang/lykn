@@ -1,7 +1,7 @@
 ---
 project: project11-adt-research
 status: active
-version: "1.5"
+version: "1.6"
 planned-release: null
 related: [project03-language-evolution, project07-core-library-research, project08-maintenance, project09-htmx-port]
 ---
@@ -37,6 +37,10 @@ issue #9 regression. Project09 owns htmx's application and delivery checks.
 | --- | --- | --- | --- |
 | [01 ADT capability audit](arc01-adt-capability-audit/arc-plan.md) | A release-pinned guide/Book/support matrix, deferral inventory, comparison and concrete reproducers | This arc's evidence, beginning with current 0.6.x and the Book's main branch. Prior Project03, 07, 08 and 09 reports provide their stated scope. | Focused Slice02 exhaustiveness audit independently reproduced and locally closed; Operator review, broader census and synthesis remain open. |
 | 02 Contract and library decisions | Establish subject evidence and uniform coverage, then decide the minimum optional Option/Result surface | [Exhaustiveness contract](artifacts/exhaustiveness-contract.md) and [Option/Result design proposal](artifacts/option-result-api-proposal.md). Library work needs accepted consumer evidence. | Exhaustiveness decision recorded. Draft library API awaits review. |
+
+The [cross-project implementation sequence](artifacts/implementation-sequence.md)
+maps current Project03 checkpoints, proposed parallel work and Book
+deliverables. It is a planning proposal.
 
 ## Lykn Book delivery
 
@@ -130,3 +134,5 @@ is preserved in the audit. Implementation remains on hold.
   qualified ADT, module-interface and generic-signature dependencies.
 - 2026-12-14 v1.5 — Require a readable, verified Lykn Book update in each
   future implementation plan and pair its acceptance with the source.
+- 2026-12-14 v1.6 — Link the proposed Project03/11 implementation sequence,
+  current compiler prerequisites, parallel opportunities and Book deliverables.

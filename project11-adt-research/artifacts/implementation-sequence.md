@@ -1,0 +1,103 @@
+# ADT implementation sequence across Projects 03 and 11
+
+**Planning proposal, 2026-12-14.** Project03 owns the compiler and module
+changes. Project11 owns the exhaustiveness contract, the Option/Result
+proposal and the consumer evidence that would support a library decision.
+Project11 implementation remains on hold. Candidate rows below need normal
+scope and source approval before opening. Existing Project03 assignments
+retain their own authority.
+
+## Starting point
+
+The local Project11 plan has the contracts and the Book requirement. For
+Project03 status, this map uses GitHub's immutable planning revision
+`01758e0fbea23112c55a125e7462172baf148d0d`, which contains newer Project03
+records than the local planning checkout.
+
+- **Arc05 is complete.** The exact native and public naming work and its
+  composition supply accepted prerequisites. The release composition is
+  recorded at `8a9a4e74`. Use the recorded handoff before proposing new
+  binding work. [Arc05 close](https://github.com/lykn-lang/lykn/blob/01758e0fbea23112c55a125e7462172baf148d0d/project03-language-evolution/arc05-binding-semantics-and-hygienic-emission/closing-report.md)
+- **Arc04 S08 is complete and promoted.** Its native owner and case facts
+  reach check, compile and declaration consumers. The three S08 commits
+  through `1435a806` are ancestors of the observed `release/0.6.x` tip,
+  `7fb021a320762b9cfc7059081071ae29d6b7d015`. These are preparation for the
+  nominal feature. [S08 closure and promotion](https://github.com/lykn-lang/lykn/blob/01758e0fbea23112c55a125e7462172baf148d0d/project03-language-evolution/arc04-qualified-adts/slice08-native-resolved-owner-case-unit/closing-report.md)
+- **Arc04 S09 is open.** It starts from promoted `1435a806` and uses an
+  existing flat-pattern consumer to verify public owner and case preparation.
+  The active assignment preserves legacy flat behavior. [S09 plan](https://github.com/lykn-lang/lykn/blob/01758e0fbea23112c55a125e7462172baf148d0d/project03-language-evolution/arc04-qualified-adts/slice09-public-resolved-owner-case-unit/slice-plan.md)
+- **Refresh the exhaustiveness baseline at implementation intake.** The
+  accepted 23-case matrix is pinned to `904b13a5`. Since then, S08 changed
+  native owner lookup, match analysis and declaration consumers, and scoped
+  let changed the source regions to account for. Source inspection still
+  shows direct-form analysis dispatch and guarded rows participating in
+  usefulness. The updated release needs an actual replay before the old
+  diagnostic matrix becomes a new baseline. [Audit](../arc01-adt-capability-audit/slice02-exhaustiveness-audit/closing-report.md) · [Later native owner consumer](https://github.com/lykn-lang/lykn/commit/1435a8065dedfec3105a372af7f638969e54e775)
+
+## Compiler sequence and Book work
+
+Use the [qualified ADT roadmap](https://github.com/lykn-lang/lykn/blob/01758e0fbea23112c55a125e7462172baf148d0d/project03-language-evolution/arc04-qualified-adts/arc-plan.md)
+for existing slice identities. Rows marked **candidate** are additional
+scope proposals for the compiler owner. Detailed slice identity and scope
+belong to the future implementation opening.
+
+| Slice or candidate | Dependency and parallel work | Lykn Book deliverable |
+| --- | --- | --- |
+| **Existing Arc04 S09 — public owner and case preparation** | Continue its existing assignment after S08. Agree the facts consumed by later coverage and resolve them at their owning whole or fragment boundary. | Chapter 33 §§3–6. Explain source expansion, scoped owner facts and how native and public routes consume them. Use a same-module flat example that runs on the delivered source. Reserve qualified examples for S11. |
+| **Candidate — correct native unreachable-arm warnings** | Smallest independent correctness increment after a fresh baseline and explicit opening. Use separate false-guard and partial-object witnesses plus an actually unreachable duplicate. It can run beside S09 from the released native baseline if the two lanes have disjoint source and fixture ownership. Route through the Project03 semantic-analysis owner and retain the existing guarded-match diagnostic evidence. | Chapter 10 §§4–5. Walk through why a false guard or an absent property reaches the fallback, then show a genuinely redundant arm and its diagnostic. |
+| **Existing Arc04 S10 — typed boundaries** | Prepare its case inventory beside S09. Scope built-in guard parity and nested projection/effect checks independently where possible. Any work touching public helpers and finalizers shared with S09 uses an agreed handoff. Its accepted boundary proofs feed S11. | Chapter 10 §2 and Chapter 14. Show what a typed boundary checks, why an unrelated tagged object is insufficient, and which checks apply in the supported modes. Include a nested field with an observed failure. |
+| **Existing Arc04 S11 — local nominal activation** | Join S08 and S09 owner facts, S10 boundary proofs and the accepted Arc05 naming/discard checkpoints. Co-deliver local construction, matching, guards and corpus migration. | Chapter 10 §§2–6 and Chapter 14. Teach qualified construction, bare zero-field values, nested patterns and same-spelled variants from different owners. Show what copying or JSON preserves and how to reconstruct an ADT after validation. |
+| **Candidate — uniform local exhaustiveness enforcement** | Start the source-position inventory and paired fixtures early. Coordinate analysis traversal with S08/S09 facts and S11 scope boundaries. Native and public parity can be developed in parallel after the shared subject-evidence rules and fixture expectations are frozen. Stage enforcement against an inventory of existing partial matches. Keep the public claim held until equivalent native, public, staged and in-app behavior is verified. | Chapter 10 §§3–7, Chapter 13 conditional binding and Chapter 33 §§4–6. Move the same closed match into a statement, a return and a binding, then omit a case. Pair an open JS object with an explicit fallback and an intentional `if-let` or `when-let`. Teach exactly the delivered diagnostic categories and position guarantees. |
+| **Existing Arc04 S12 — declarations and local public consumers** | Follows S11. Check local runtime and generated declaration contracts with actual CLI, TypeScript and supported public consumers. Declaration work and coverage parity can proceed on disjoint paths after agreeing owner and diagnostic inputs. | Chapters 14 and 33. Show a real checked consumer, what the generated declaration conveys, and how the runtime and static routes relate. Annotate the edition and actual compiler route. |
+| **Existing Arc04 S13 — trusted initialization purity** | Uses the reviewed producer/writer contract and S11/S12 consumers. Supplies the initialization provenance that selective emission depends on. | Chapter 33 or its linked toolchain discussion. Use a small retained-effect example to explain which initialization can disappear and which application effects still run. Record what the production route actually does. |
+
+The local exhaustiveness candidate has two concerns that can be sized into
+separate assignments. First make traversal and closed-subject diagnostics
+agree for the supported positions. Then enable the explicit open-fallback
+rule with its caller and Book migrations. The rule applies uniformly once
+delivered. Choose how to identify a finite Boolean domain and how precise a
+nested missing-case witness must be before expanding their acceptance.
+Use the original candidates and current compiler ownership when deciding
+which files can safely overlap. [Exhaustiveness contract](exhaustiveness-contract.md)
+
+## Imported ADTs and package delivery
+
+The [Arc06 roadmap](https://github.com/lykn-lang/lykn/blob/01758e0fbea23112c55a125e7462172baf148d0d/project03-language-evolution/arc06-adt-modules-and-library-integration/arc-plan.md)
+retains its dependency order. Interface design can proceed alongside local
+work. Execution consumes the accepted local semantics and declaration ABI.
+Selective delivery also consumes the applicable initialization provenance.
+
+| Slice or candidate | Dependency and parallel work | Lykn Book deliverable |
+| --- | --- | --- |
+| **Existing Arc06 S01 — imported interfaces and ABI** | Local Arc04 closure and declaration ABI plus applicable Arc05 binding behavior. Prepare the interface design early. Verify aliases, barrels and distinct producer instances on actual module routes. | Chapter 16 §§2–6. Follow a type from producer to importing and re-exporting consumers. Explain how the original owner survives aliases and what happens when two producer instances are distinct. |
+| **Candidate — close imported subjects returned by helpers** | Arc06 S01 establishes owner and case identity across modules. Plan a separate compiler decision for trusted function result facts and their runtime or static proof under the exhaustiveness contract. Imported constructors and results of library functions get distinct acceptance cases. Choose the owning slice during Arc06 planning. | Chapter 16 and Chapter 10 §7. Show an imported constructor, a helper whose declared result carries verified closure evidence, and an untyped foreign value handled with an explicit fallback. |
+| **Existing Arc06 S02 — selective emission comparison** | S01 plus the accepted local core and the recorded Operator decision before running the frozen comparison. Keep the existing receipt obligations. | Prepare the Chapter 33 explanation of owner identity and retained effects for the eventual delivered strategy. Source the published examples from the production S03 outcome. |
+| **Existing Arc06 S03 — build, package and decoder composition** | Follows S02's decision and verifies the real strategy with the relevant Arc04/05 inputs. Re-pin the original decoder. Coordinate with Project07, which owns the format research and actual JSON/YAML library decisions. | Chapters 14 and 16. Use real imports through build and staging in a fresh consumer. Demonstrate the missing-field, explicit-null and error cases without changing external wire shapes. Show the observed optional package loading behavior. |
+| **Existing Arc06 S04 — API and docs audit** | Reconcile actual release-to-candidate routes and documented coverage after feature composition. Review can prepare site inventories earlier. | Check the shipped explanations across Chapters 10, 14, 16, 33 and 34. Reconcile prose, fences, output and browser-route claims against the exact candidate. |
+| **Existing Arc06 S05 — docs and human review** | Implements the findings from S04 and reconciles earlier paired Book deliveries and Project07's original human-source obligations. | Finish cross-links, migration advice, rendered narrative and reader exercises. Keep each earlier feature's first truthful example with that feature's delivery slice. |
+
+## Project 11 library candidates
+
+| Candidate | Dependency and parallel work | Lykn Book deliverable |
+| --- | --- | --- |
+| **Private Option/Result API proof** | After API and trial scope approval, use current `:any` payloads and owner-local matching. This can run beside S09, warning work or module design in its own home. Measure whether common calls and error propagation are readable with real decoder and JS boundary use cases. | Draft the Chapter 10 §8 and Chapter 13 example as candidate material. Teach absence, explicit null and expected failure with one task. Mark draft syntax and package choices as proposals until delivery. |
+| **Canonical optional packages** | After draft API acceptance, Arc04 nominal and declaration support, Arc06 imported interfaces and real package delivery, and the relevant exhaustiveness proofs. Resolve trusted helper results before promising exhaustive matches on their return values. Option and Result can have separate source owners after freezing shared function and callback conventions. Coordinate the shared Book passages. | Chapters 10 §8, 13 and 16. Show real opt-in imports and one runnable pipeline. Explain eager versus lazy fallback, preserved error context, and what users can check with the available payload types. |
+| **Parametric ADTs and helper signatures** | Design can proceed beside the private API proof. The compiler needs a separately scoped Project03 type-system decision for type parameters, callback relationships, result evidence and consumer declarations. Option/Result supplies the use cases. Canonical dynamic-payload delivery can be a separate decision. A promised statically typed decoder pipeline consumes the parametric contracts first. | Extend Chapter 10 §8 and the typing lesson with a matched pair of pipelines. Show where the payload type changes and where the Result error type stays fixed. Demonstrate what the compiler rejects using the delivered syntax. |
+
+[Option/Result proposal](option-result-api-proposal.md) · [Book delivery requirement](../project-plan.md#lykn-book-delivery)
+
+## Suggested opening order
+
+Finish the active public S09 preparation. The smallest new compiler slice is
+the native warning correction, on a refreshed baseline and with separate
+controls for guards and object shapes. In parallel, prepare the private API
+proof, the imported-interface design and Book outlines. Open the actual
+library trial only after its question and scope are approved. For the public
+library, the path runs through local nominal delivery and declarations,
+imported identity and staged package proof, then the applicable route and
+helper-return guarantees. Generics join that path only if the chosen delivery
+promises typed payload composition.
+
+Every implementation slice carries the applicable Book update and the pinned
+Book/readability acceptance evidence. This map remains at the planning
+stage, with implementation and release decisions held.
