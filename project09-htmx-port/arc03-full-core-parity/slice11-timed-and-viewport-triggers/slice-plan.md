@@ -1,6 +1,6 @@
 ---
 status: planned
-version: "0.5"
+version: "0.6"
 depends-on: [slice04-trigger-language-and-activation]
 blocks: [slice05-request-values-and-validation]
 ---
@@ -141,7 +141,7 @@ unchanged. No source implementation is assigned by this draft.
 | Delay/throttle positive and zero | Actual served Lykn runner, started by one native CUA Run, dispatches each original10ms burst in one browser task. Record event timestamps, immediate DOM and synchronous htmx:trigger/configRequest observations, then real HTTP and subsequent50ms phase. Zero variants await each real response before the next action and must deliver all four. Positive throttle sends the first burst action immediately and suppresses the remaining burst; positive delay sends none during that task and later coalesces. A later delayed action must be awaited rather than leak beyond the receipt. | Actual DOM programmatic actions are labeled separately from the native Run. No fake server.respond or fake clock invocation is credited. |
 | Native timed controls | Separate visible buttons with click delay:100ms and click throttle:100ms receive actual root native clicks. Record click default state, actual htmx:trigger/request timestamps and resulting DOM. The adapted100ms interval is named independently of the original10ms burst. | A single native click checks the native event-to-timed-request path; coalescing and suppression come from the precisely timed actual task burst, not assumed UI speed. |
 | Load and reprocess | Fresh real navigation proves automatic load request without a fixture process call. Inserted naked load delay:50ms with the original immutable hx-on::trigger body proves Response→Done. Exact API423 topology starts beforeend, then changes to afterbegin and calls actual process: one request and text test remain. Load true/false filters have distinct request1/0 and marker controls. | Private makeEvent and public event helper calls not actually executed remain API09 obligations; real underlying native Events and visible load behavior are separately recorded. |
-| Polling and cleanup | Real every10ms origin returns200 for requests1–5 and286 on6; record actual statuses, polling state and bounded post-cancel counts. The false-filter5ms subject stays unchanged while its ordinary positive sibling responds. Separate1358 removes the trigger and calls process before the first callback, recording canonical timeout defined→undefined and unchanged marker/count after the real30ms window. | If real in-flight request overlap exposes queued-request policy, retain it as an actual06 composition dependency rather than imitate the old synchronous fake network. No timer field is fabricated. |
+| Polling and cleanup | Real every10ms origin returns200 for requests1–5 and286 on6; record actual statuses, polling state, in-flight identities and bounded post-cancel arrivals rather than require exactly six total arrivals. A separate actual beforeSwap listener sets shouldSwap=false for286 and verifies subsequent real polling; accepted286 is the positive cancellation control. The false-filter5ms subject stays unchanged while its ordinary positive sibling responds. Separate1358 removes the trigger and calls process before the first callback, recording canonical timeout defined→undefined and unchanged marker/count after the real30ms window. | If real in-flight request overlap exposes queued-request policy, retain it as an actual06 composition dependency rather than imitate the old synchronous fake network. No timer field is fabricated. |
 | Revealed geometry | Use actual fixed-top elements for initial visible reveal and a genuinely below-viewport element for scrollIntoView plus actual scroll observation. Preserve two subjects, revealed+click1→2 and unrelated revealedToTheWorld0. For1059 establish the watcher with another processed subject before inserting the unprocessed one, scroll, then process normally and observe the deferred afterProcess delivery. | The original private initHash deletion is not executed by the genuine unprocessed-node alternative and stays an explicit method-specific09 disposition. Root native scroll, real programmatic scrollIntoView and actual emitted events are distinguished. |
 | Intersection root and threshold | Actual open DOM with a real overflow root, offscreen target and stable dimensions; observe zero before entry, real geometry/intersection on entry, and positive request after crossing. A threshold0.5 subject moves from fully visible to still-intersecting below half visible after its first response, discriminating the actual threshold notification from the default0 observer; root clipping is distinct from viewport visibility. Use real root/threshold variants and paired selector wrappers. Invalid:0.5 captures each actual syntax event's error/token/source own/present/defined fields before any disposition. | The1042 HeadlessChrome conditional stays recorded; the in-app supported functionality is an explicit real adaptation with no UA spoof. Source1272's apparent non-null source discrepancy is unresolved until the actual reference run. |
 | Prior wildcard and ordinary regression | Actual wildcard config-request bodies from source136/143 run on native load/reveal, then representative staged ESM and genuine classic ordinary click/filter/form behavior is replayed through the same actual package graph. | Public API/configuration/queue/full response policy owners stay09/06/07, not silently waived by timed success. |
@@ -159,7 +159,25 @@ the original observations, not silently enlarged to make a result pass.
 Source286 cancellation is inside the accepted beforeSwap.shouldSwap branch.
 Do not cancel all polling merely on HTTP286 irrespective of actual response
 cancellation/no-swap decisions. The ordinary representative uses an accepted
-swap; complete response-policy combinations remain the07/06 composition owners.
+swap, paired with the already-supported mutable shouldSwap=false decision so
+the branch is actually discriminated; complete response-policy combinations
+remain the07/06 composition owners. Distinct Luna readiness review confirmed
+that the accepted case alone would pass an incorrect unconditional cancellation.
+The negative control uses actual HTTP286 and the actual product event, then
+ends through ordinary trigger removal/process cleanup after later polling is
+observed. No stubbed status or manually fabricated product callback is used.
+
+Polling schedules its successor before the current XHR completes, so the real
+network can already have further work in flight when286 is handled. Capture
+actual per-request identities/arrival order and browser request/response phase
+timestamps, with an explicit cancellation-response boundary. Responses arriving
+later do not by themselves prove that polling initiated new work afterward.
+Preserve source's actual cancelled state and distinguish pre-boundary in-flight
+work; do not assert exactly six arrivals from a synchronous fake-server example.
+If queued work from earlier attempts begins after that boundary, identify the
+real06 scheduling composition instead of relabeling it a polling leak or
+hiding it through the fixture. The cancellation flag does not itself delete
+the canonical timeout field;1358 separately owns actual deinit field removal.
 No general intersection-observer disconnect policy should be invented: follow
 the actual source initialization and listener/deinit ownership, including its
 limitations, while preserving the real disconnected-request guard.
@@ -210,3 +228,6 @@ source286 cancellation condition and actual provisional S04 integration points;
 it remains unissued and dependent on independently accepted S04.
 Version0.5 adds a discriminating real threshold notification layout and preserves
 source's isIntersecting-only callback policy rather than inventing a ratio gate.
+Version0.6 incorporates distinct Luna source-readiness findings: a real286
+no-swap negative control and explicit in-flight/queued arrival boundaries,
+without treating every late response as new post-cancellation polling.
