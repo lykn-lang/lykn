@@ -86,3 +86,66 @@ The initial long-line assertion illustrates why an EOF newline is
 insufficient as a wrap oracle. Carry exact wrap structure or internal
 line breaks, CRLF and mixed endings, and real program output as separate
 controls into the width increment.
+
+## Native layout and width verification
+
+The separate Luna/high reviewer accepted
+`12f844a190bcad48e777af8337f8a4f67bfae4d2` on
+`codex/lykn-10-native-formatter`, over the native release base
+`d5dba507541ceca8a9615d9040c53ef8338bbe6b`. The Sol/high CDC
+ran the canonical and runtime gates independently. The real release
+CLI reproduced the split function with `(return data)` and lacked a
+width flag. All 17 expected inputs matched the frozen hashes on release.
+
+| Row | Reproduced result |
+| --- | --- |
+| FL-01 | The default is 88 display columns. `--line-width` takes precedence over `fmt.lineWidth` in the nearest `project.json` from the invocation directory. The test included input outside the project. Invalid settings failed before writes. `project.local.json` did not affect formatting. |
+| FL-02 | All 17 default previews matched expected bytes and `--check` exited zero. Independent 100-column checks on all 17 also passed. Real CLI probes exercised function and async layout, nested local repair, trailing delimiters, combining and wide Unicode, display width across tabs and an emoji sequence. |
+| FL-03 | Two actual writes matched on all 17 ports plus recursion and i18n at 88 and 60. All 19 real staged-package runtime cases passed after formatting at each width and the 12 i18n lines matched the authored output. Source tests covered raw spellings, comments, protected bodies, mixed line endings and errors before writing. |
+| FL-04 | Guide 15 and native CLI help expose the accepted controls. All 14 formatter CLI tests and 4 native process tests passed. The native command works without Deno and retains caller-relative and non-UTF-8 paths. See the authoring handoff below. |
+
+CDC ran `make check` at the final SHA with Rust 1.97.0 and Deno 2.9.6.
+It exited zero including Rust tests, lint and format, citation, 1,732
+JS/Lykn cases with 80 steps and 485 docs. Both example replays used
+disposable inputs and the real staged packages. The i18n specimen came
+from the separate local commit `9f0623ba`. It and the 17 goldens are
+outside the code diff.
+
+The initial iteration 02 candidate `9d231310` passed the default
+corpus and runtime replay. Its canonical lint failed, and real
+reviewer probes found closing-delimiter width, continuation-column
+and local nested-layout failures. Those were corrected during the
+[native transport](cc-prompt-iteration03.md) and
+[placement repair](cc-prompt-iteration04.md). Native candidate
+`adcff130` passed `make check` and the default corpus. The real
+60-column corpus exposed second-pass instability in goal planning.
+The final [fixed-point repair](cc-prompt-iteration05.md) rechecks all
+17 at 60 as well as the exact default bytes. Independent review of
+the final SHA found no remaining issues within the assigned scope.
+
+### Authoring handoff
+
+For Project 09, P07 and book editing, use the default 88 columns or
+set a narrower width explicitly when needed. A split function
+`(func\n  json-response\n  :args\n  (:any data :number status) ...)`
+is regrouped into the authored layout below. Existing fitting
+multiline forms retain their breaks.
+
+```lykn
+(func json-response
+  :args (:any data :number status)
+  :returns :any
+  :body (return data))
+```
+
+Delivery record [pull request #14](https://github.com/lykn-lang/lykn/pull/14)
+and [issue #10](https://github.com/lykn-lang/lykn/issues/10).
+
+GitHub's Deno 2.3.1, 2.x and canary checks all passed on PR #14.
+GitHub rebase-merged the PR and closed #10 as completed. The resulting
+`release/0.6.x` head is `1f538e33443e1cbddd1355b0cfa7da295337d434`.
+After fetching it into the verification checkout, CDC confirmed that
+its tree exactly equals the independently accepted candidate tree.
+There are two linear formatter commits on top of the inspected release
+base and zero merge commits. The separate local release checkout's
+i18n commit remains available at `9f0623ba`.

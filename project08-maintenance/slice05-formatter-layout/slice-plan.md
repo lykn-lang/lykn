@@ -1,8 +1,8 @@
 ---
 project: project08-maintenance
 slice: slice05-formatter-layout
-version: "1.16"
-status: active
+version: "1.17"
+status: closed
 planned-release: null
 depends-on: []
 ---
@@ -10,9 +10,8 @@ depends-on: []
 # Readable, stable formatter layouts
 
 Primary owner of [GitHub #10](https://github.com/lykn-lang/lykn/issues/10).
-Source-preservation checkpoint accepted on the dedicated task branch.
-The layout and width checkpoint is active in Autonomous Mode under
-[iteration 02](cc-prompt-iteration02.md).
+The formatter fix is on GitHub release `1f538e334` after a rebase merge of
+[PR #14](https://github.com/lykn-lang/lykn/pull/14). Issue #10 is completed.
 Apply the [programme contract](../project-plan.md) and see
 [checkpoint verification](cdc-verification.md).
 
@@ -272,6 +271,15 @@ initial build, so those remain regression gates.
 on the real 60-column goal-planning golden. The full gate, exact default
 corpus and default runtime replay passed on the native candidate.
 
+## Release closeout
+
+Independent review accepted `12f844a190bcad48e777af8337f8a4f67bfae4d2`.
+[Verification](cdc-verification.md#native-layout-and-width-verification)
+and the [retrospective](cdc-retrospective.md) record the real 17-file
+checks, complete test gate, two-width runtime replay, and exact merged
+tree confirmation. PR #14 was rebase-merged to `release/0.6.x` and
+GitHub closed issue #10 as completed.
+
 ## Version history
 
 - 2026-12-13 v1.0: Gave #10 a dedicated layout/width delivery home and policy gate.
@@ -324,3 +332,6 @@ corpus and default runtime replay passed on the native candidate.
 
 - 2026-12-14 v1.16. Recorded the narrow-width fixed-point regression
   discovered by replaying the actual reference corpus.
+
+- 2026-12-14 v1.17. Closed the slice after independent acceptance,
+  GitHub CI, rebase integration and verification of issue closure.
