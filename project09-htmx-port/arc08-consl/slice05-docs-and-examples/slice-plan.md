@@ -3,7 +3,7 @@ project: project09-htmx-port
 arc: arc08-consl
 slice: slice05-docs-and-examples
 status: active
-version: "1.2"
+version: "1.3"
 planned-release: null
 depends-on: [slice01-standard-console-package, slice02-live-host-members, slice03-iterable-log-helpers]
 related: [project10-surface-examples, project08-maintenance]
@@ -123,6 +123,13 @@ in-memory-record-queries.lykn, message-channel.lykn and threading.lykn. Work on
 Book, complete inventory, baseline build/tests and all other source sites proceeds
 now; this prerequisite is not a reason to stop independent work. CDC coordinates
 the index with CC before any specifically approved composition operation.
+
+That hold is now superseded by [iteration02](cc-prompt-iteration02.md): Duncan
+explicitly approved904b13a5. After CC's empty-index/held-files handoff, CDC
+applied ONLY that commit as 946f61ab31b5a37150b95239f9683890fe0fdc3d, preserved
+CC's contracts edit byte-for-byte and returned ownership. Four current layouts
+are exact904b13a5; accepted consl remains exact6a823051. All four can now migrate;
+no older baseline or silent golden repin is intended.
 
 This clean current release includes all seventeen Project10 examples, scoped-let
 revisions and the existing 19-example integration test. The older Project10 task
@@ -246,7 +253,8 @@ Five corrective iterations maximum. No automatic source integration/release.
 | Date | Assignment | Reason | Disposition |
 | --- | --- | --- | --- |
 | 2026-12-14 | cc-prompt.md | Operator authorized remaining Arc08; compose accepted helpers with current docs/examples and Book | continued by iteration01 |
-| 2026-12-14 | cc-prompt-iteration01.md | Actual contracts baseline fails before formatter; authorize two supported guard spellings and exact corrected-native output comparison; refresh actual Book baseline439/0 | active |
+| 2026-12-14 | cc-prompt-iteration01.md | Actual contracts baseline fails before formatter; authorize two supported guard spellings and exact corrected-native output comparison; refresh actual Book baseline439/0 | continued by iteration02 |
+| 2026-12-14 | cc-prompt-iteration02.md | Explicitly approved904b13a5 composition at946f61ab releases four files, preserves current layouts and makes actual local first-program setup concrete | active |
 
 v1.1 refreshes the previously planned slice with actual source/book homes,
 explicit cherry-pick authority, preservation/golden boundaries and executable
@@ -257,3 +265,9 @@ repair, actual original failure/corrected native oracle, per-row timestamp check
 actual passing439 Book baseline and lossless maintained/excluded census scope.
 See [iteration01](cc-prompt-iteration01.md); no compiler expansion or golden
 adoption is authorized. Four-file layout composition hold remains in effect.
+
+v1.3 records the specifically approved single layout cherry-pick, protected index
+handoff and preserved contracts edit, releases the four-file hold and supplies
+verified staged package mapping for first-program onboarding. Corrects descriptive
+emitted postcondition name to isNumber and selects actual18 example tests/484
+source docs/439 Book fences. No scope or acceptance guarantee is reduced.
