@@ -3,7 +3,7 @@ project: project03-language-evolution
 arc: arc04-qualified-adts
 slice: slice10-typed-boundary-prerequisites
 status: active
-version: "1.0"
+version: "1.2"
 depends-on: [slice08-native-resolved-owner-case-unit, slice09-public-resolved-owner-case-unit]
 ---
 
@@ -49,6 +49,13 @@ nominal consumers without expanding the current builtin work.
    `:promise` through the existing predicate builders. The
    [first assignment](cc-prompt.md) is limited to this deliverable.
 2. Fix admitted nested typed parameter projections in both emitters.
+   [Delivery 01](cc-prompt-iteration01.md) starts inside selected
+   multi-clause `func` bodies, where initialization already occurs
+   at that boundary. It captures object selections in their existing
+   order and retains the broader formal-parameter and iterator work.
+   The [design intake](artifacts/nested-projection-design.md) and
+   [baseline replay](artifacts/nested-projection-baseline.tar.gz)
+   distinguish the two implementation problems.
    Distinguish an external selector key from the captured value and
    from names introduced by the nested pattern. Use actual source
    occurrences and supported roles. Confirm the guard, projection,
@@ -81,3 +88,12 @@ Arc06.
 
 - 2026-12-14 v1.0. Open S10 from the published S09 composition and prepare
   builtin runtime parity as the first independently reviewable delivery.
+- 2026-12-14 v1.1. Include
+  `crates/lykn-cli/tests/contract_predicate_lowering.rs` in the first
+  delivery's named test paths. It runs the existing assignment's shared
+  fixture through actual native checked and stripped compilation and
+  execution. The three approved production paths remain the same.
+- 2026-12-14 v1.2. Independently accept the builtin runtime predicate
+  checkpoint. Open the contained multi-clause object projection
+  increment. Keep broader formal-parameter and iterator paths in
+  TB-02, and preserve the separate overload-selection evidence.
