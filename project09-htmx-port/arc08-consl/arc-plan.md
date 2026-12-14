@@ -2,7 +2,7 @@
 project: project09-htmx-port
 arc: arc08-consl
 status: active
-version: "1.10"
+version: "1.11"
 planned-release: null
 depends-on: [arc01-compatibility-baseline]
 related: [project07-core-library-research, project03-language-evolution]
@@ -24,6 +24,15 @@ release and publication are future decisions. Slices01–03 are closed and the
 [acceptance ledger](ledger.md) is open.
 
 ## Active execution authority
+
+**Slice05 language component accepted:** the SAME distinct Luna6/high reviewer
+accepted exact `aba8847831bc2bb230711e8a1414549263c335cf` after one corrective
+review cycle, with1711 tests/76steps and485 docs/0 failures on both exact full
+gates. See [independent component review](slice05-docs-and-examples/artifacts/source-review.md)
+and [CDC reconciliation](slice05-docs-and-examples/artifacts/source-reconciliation.md).
+All17 human-reviewed layout digests remain unchanged. Book source/build/review
+and whole-Slice05 ledger acceptance remain open; no source-only handoff closes
+CL-06 or Arc08. Root alone owns the separate release composition and validation.
 
 **Source promotion update (2026-12-14):** Duncan separately authorized ROOT,
 after successful independent acceptance and validation, to integrate accepted
@@ -51,7 +60,7 @@ is active independently: its [issued prompt](slice05-docs-and-examples/cc-prompt
 pins current clean source/Book worktrees, approved accepted-package composition,
 real doc/example/book gates and preserved Operator golden review. Slice04's
 [actual caller gate](slice04-htmx-logging-adoption/slice-plan.md) is blocked:
-accepted Arc03 1539449b exposes version/config/process, without logAll/logNone,
+accepted Arc03 388ce367 (refreshed after1539449b) exposes version/config/process, without logAll/logNone,
 custom logger or native error path. Planned Arc03 Slice09 owns that prerequisite.
 No dirty Arc03 code is borrowed and no fake logger may supply adoption proof.
 CL-04/05 and formal arc closure remain open until actual caller/composition
@@ -306,6 +315,10 @@ Pin each slice and issue its assignment when execution is authorized.
 
 ## Version history
 
+- 2026-12-14 v1.11. Record independent exact language component acceptance at
+  aba88478 and unchanged human layout hashes, while Book/whole-S05 remain open.
+  Refresh actual missing-caller check at accepted Arc03 388ce367. Separate root
+  release compatibility/composition checks cannot replace these slice gates.
 - 2026-12-14 v1.10. Record explicit root-only authority to combine both release
   histories and publish the fourteen prior local commits with eventual accepted
   corrected language work. Retain independent Slice05 acceptance, exact combined

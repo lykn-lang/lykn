@@ -3,7 +3,7 @@ project: project09-htmx-port
 arc: arc08-consl
 slice: slice05-docs-and-examples
 status: active
-version: "1.9"
+version: "1.10"
 planned-release: null
 depends-on: [slice01-standard-console-package, slice02-live-host-members, slice03-iterable-log-helpers]
 related: [project10-surface-examples, project08-maintenance]
@@ -260,7 +260,7 @@ Five corrective iterations maximum. No automatic source integration/release.
 | 2026-12-14 | cc-prompt-iteration05.md | Same-model parallel ordinary Book CC with exact sixteen-path ownership; main CC keeps language/nuanced Book and first-class LLM/public-guide authoring decisions | first16 returned45/0; continued by iteration06 |
 | 2026-12-14 | cc-prompt-iteration06.md | Same Luna worker takes eight disjoint Part2 files; record root-only post-acceptance LANGUAGE promotion/push authority and separate Book boundary | both worker batches returned; retained by iteration07 |
 | 2026-12-14 | cc-prompt-iteration07.md | Root-approved exact Book implicit-return prose/display correction and narrow supported SKILL Counter lesson fidelity disposition | retained by iteration08 |
-| 2026-12-14 | cc-prompt-iteration08.md | First independent source review correction: two missed pure same-path helper groups in Guide00 and Guide06 | active; corrective review cycle1 of5 |
+| 2026-12-14 | cc-prompt-iteration08.md | First independent source review correction: two missed pure same-path helper groups in Guide00 and Guide06 | resolved ataba88478; language component accepted aftercycle1 of5, Book active |
 
 v1.1 refreshes the previously planned slice with actual source/book homes,
 explicit cherry-pick authority, preservation/golden boundaries and executable
@@ -325,3 +325,15 @@ This is the FIRST failed final source review cycle. Native outputs and all17
 reviewed layouts remain invariant; two changed after-oracles must be replayed
 and exact final source gates/reviewer acceptance remain pending. Book proceeds
 independently; no scope or quality floor is reduced.
+
+v1.10 records the assigned reviewer's exact language component acceptance at
+aba88478 after the first correction. Both full source gates exit0 with1711
+tests/76steps,485 docs/0 failures; corrected native comparisons replace two
+after-oracles and31 unaffected cases are explicitly retained by identity.
+The complete [source review](artifacts/source-review.md) and
+[CDC reconciliation](artifacts/source-reconciliation.md) preserve the evidence
+and all17 unchanged human-review hashes. This is a component handoff only:
+Book remains on its separate task branch with final build/review pending, all
+four CD rows and whole-S05 acceptance remain open. Root-only release composition
+must independently validate its combined compiler compatibility and final tree;
+it does not change this accepted task pin or authorize Book integration.
