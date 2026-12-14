@@ -65,6 +65,7 @@ Notify actual completion/failure/blocker rather than repeating unchanged running
 status. No duplicate invocation if raw already has a footer: retrieve the
 original native exit. Return source/book test/build/output leases promptly.
 Sole reviewer will inspect current preservation, fresh author proof and affected
-existing compiler tests, retaining unchanged installation/public-consumer proof.
+existing compiler tests: semantic5/source-imports10/bridge1/frontend1 plus
+LocalTypes4 (21 selected), retaining unchanged installation/public-consumer proof.
 All28/latest-candidate Linux/canonical closure/ff integration/human gates remain
 held; no new permissions or implementation are inferred from validation03.
