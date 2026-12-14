@@ -16,6 +16,7 @@ const BUILTIN_TYPES = new Set([
   "any", "number", "string", "boolean", "function", "object", "array",
   "symbol", "bigint", "promise", "void",
 ]);
+const NON_IDENTIFIER_OWNER_VALUES = new Set(["true", "false", "null", "this", "super"]);
 
 function isLexicalOwnerName(name) {
   return typeof name === "string" && name.length > 0 &&
@@ -37,6 +38,7 @@ export function createSurfaceTypeContext() {
   const scopeFacts = new WeakMap();
   const declarationOwners = new WeakMap();
   const bindingEventFacts = new WeakMap();
+  const bindingValueEvents = new WeakMap();
   const sourceBindingEvents = new WeakMap();
   const outputBindingEvents = new WeakMap();
   const outputOwnerBindings = new WeakMap();
@@ -54,7 +56,9 @@ export function createSurfaceTypeContext() {
 
   const makeRequest = (rawName, scope, metadata = {}) => {
     requireOpen();
-    if (!isLexicalOwnerName(rawName) || BUILTIN_TYPES.has(rawName) || !scopeFacts.has(scope)) return null;
+    if (!isLexicalOwnerName(rawName) ||
+        (metadata.kind !== "bind-rhs" && BUILTIN_TYPES.has(rawName)) ||
+        !scopeFacts.has(scope)) return null;
     const handle = Object.freeze(Object.create(null));
     const metadataSnapshot = Object.freeze({
       ...metadata,
@@ -167,12 +171,28 @@ export function createSurfaceTypeContext() {
           isLexicalOwnerName(nameNode.value)
         ? nameNode.value
         : null;
-      const request = name && valueNode?.type === "atom" && isLexicalOwnerName(valueNode.value)
-        ? makeRequest(valueNode.value, scope, { ...metadata, kind: "bind-rhs" })
-        : null;
       const event = Object.freeze(Object.create(null));
-      bindingEventFacts.set(event, { name, request });
+      bindingEventFacts.set(event, { name, scope, metadata, request: null, valueObserved: false });
+      if (name && valueNode && typeof valueNode === "object") bindingValueEvents.set(valueNode, event);
       return event;
+    },
+
+    /** Observe the once-expanded value of an authenticated source initializer. */
+    observeSourceBindingValue(valueNode, expandedValue) {
+      requireOpen();
+      const event = valueNode && typeof valueNode === "object"
+        ? bindingValueEvents.get(valueNode)
+        : null;
+      const eventFact = event && bindingEventFacts.get(event);
+      if (!eventFact || eventFact.valueObserved) return;
+      eventFact.valueObserved = true;
+      if (expandedValue?.type !== "atom" ||
+          NON_IDENTIFIER_OWNER_VALUES.has(expandedValue.value) ||
+          !isLexicalOwnerName(expandedValue.value)) return;
+      eventFact.request = makeRequest(expandedValue.value, eventFact.scope, {
+        ...eventFact.metadata,
+        kind: "bind-rhs",
+      });
     },
 
     /** Associate source occurrence facts with its actual emitted siblings. */

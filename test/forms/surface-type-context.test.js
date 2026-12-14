@@ -286,6 +286,123 @@ Deno.test("direct and grouped source aliases retain ordered owner requests", () 
   assertEquals(grouped[0].handle === grouped[1].handle, false);
 });
 
+Deno.test("macro-expanded source alias values are observed once at their incoming scope", () => {
+  const macroName = "b1-owner-name-value";
+  const hadPrevious = macroEnv.has(macroName);
+  const previous = macroEnv.get(macroName);
+  let evaluations = 0;
+  macroEnv.set(macroName, () => {
+    evaluations += 1;
+    return { type: "atom", value: "B1AliasOwner" };
+  });
+  try {
+    const source = `
+      (type B1AliasOwner (B1AliasCase :number value))
+      (bind B1MacroAlias (${macroName}))
+      (bind :B1MacroAlias macroValue (B1AliasCase 41))
+      (bind B1GroupMacroAlias (${macroName})
+        :B1GroupMacroAlias groupMacroValue (B1AliasCase 42))
+      (bind :B1GroupMacroAlias afterGroup (B1AliasCase 43))
+      (export (bind B1ExportMacroAlias (${macroName})))
+      (bind :B1ExportMacroAlias afterExport (B1AliasCase 44))
+      (let (B1LetMacroAlias (${macroName}))
+        (bind :B1LetMacroAlias insideLet (B1AliasCase 45)))
+    `;
+    const context = prepareExpansionUnit(read(source), {}, (forms) => forms).typeContext;
+    const requests = context.inspectRequests();
+    const aliases = requests.filter((request) =>
+      request.rawName === "B1AliasOwner" && request.kind === "bind-rhs"
+    );
+    const annotation = requests.find((request) =>
+      request.rawName === "B1MacroAlias" && request.kind === "bind-annotation"
+    );
+    assertEquals(evaluations, 4);
+    assertEquals(aliases.length, 4);
+    const owner = aliases[0].resolution;
+    assertEquals(owner !== null && owner !== undefined, true);
+    assertEquals(aliases.every((request) => request.resolution === owner), true);
+    assertEquals(annotation?.resolution, owner);
+    for (const name of ["B1GroupMacroAlias", "B1ExportMacroAlias", "B1LetMacroAlias"]) {
+      const annotationRequest = requests.find((request) =>
+        request.rawName === name && request.kind === "bind-annotation"
+      );
+      assertEquals(annotationRequest?.resolution, owner, name);
+    }
+  } finally {
+    if (hadPrevious) macroEnv.set(macroName, previous);
+    else macroEnv.delete(macroName);
+  }
+});
+
+Deno.test("alias RHS values distinguish builtin annotations from exact owner reads", () => {
+  const source = `
+    (type number (NumberCase))
+    (bind numberAlias number)
+    (bind :number typedNumber 41)
+    (bind :numberAlias numberChecked (NumberCase 42))
+    (type undefined (UndefinedCase))
+    (bind undefinedAlias undefined)
+    (bind :undefinedAlias undefinedChecked (UndefinedCase 43))
+    (type NaN (NanCase))
+    (bind nanAlias NaN)
+    (bind :nanAlias nanChecked (NanCase 44))
+    (type Infinity (InfinityCase))
+    (bind infinityAlias Infinity)
+    (bind :infinityAlias infinityChecked (InfinityCase 45))
+    (bind :number checked 42)
+  `;
+  const requests = prepareExpansionUnit(read(source), {}, (forms) => forms)
+    .typeContext.inspectRequests();
+  const bindAliases = requests.filter((request) => request.kind === "bind-rhs");
+  for (const [rawName, aliasName] of [
+    ["number", "numberAlias"],
+    ["undefined", "undefinedAlias"],
+    ["NaN", "nanAlias"],
+    ["Infinity", "infinityAlias"],
+  ]) {
+    const alias = bindAliases.find((request) => request.rawName === rawName);
+    const annotation = requests.find((request) =>
+      request.rawName === aliasName && request.kind === "bind-annotation"
+    );
+    assertEquals(alias?.resolution !== null && alias?.resolution !== undefined, true, rawName);
+    assertEquals(annotation?.resolution, alias.resolution, aliasName);
+  }
+  assertEquals(requests.some((request) =>
+    request.rawName === "number" && request.kind === "bind-annotation"
+  ), false);
+});
+
+Deno.test("literal and contextual special atoms remain ordinary alias barriers", () => {
+  const source = `
+    (type true (TrueCase))
+    (bind trueAlias true)
+    (bind :trueAlias afterTrue (read-value))
+    (type false (FalseCase))
+    (bind falseAlias false)
+    (bind :falseAlias afterFalse (read-value))
+    (type null (NullCase))
+    (bind nullAlias null)
+    (bind :nullAlias afterNull (read-value))
+    (type this (ThisCase))
+    (bind thisAlias this)
+    (bind :thisAlias afterThis (read-value))
+    (type super (SuperCase))
+    (bind superAlias super)
+    (bind :superAlias afterSuper (read-value))
+  `;
+  const requests = prepareExpansionUnit(read(source), {}, (forms) => forms)
+    .typeContext.inspectRequests();
+  for (const aliasName of ["trueAlias", "falseAlias", "nullAlias", "thisAlias", "superAlias"]) {
+    assertEquals(requests.some((request) =>
+      request.rawName === aliasName && request.kind === "bind-rhs"
+    ), false, aliasName);
+    const annotation = requests.find((request) =>
+      request.rawName === aliasName && request.kind === "bind-annotation"
+    );
+    assertEquals(annotation?.resolution, null, aliasName);
+  }
+});
+
 Deno.test("actual nested case consumers capture the selected owned case", () => {
   const source = `
     (type B1NestedOwner (B1NestedCase :number value))
@@ -423,11 +540,13 @@ Deno.test("owner requests close over exact lexical frames and root declarations"
 
   const barrierScope = context.extendScope(context.rootScope, ["B1Packet"]);
   const shadowed = context.captureOwnerRequest("B1Packet", barrierScope);
+  const aliasValue = { type: "atom", value: "B1Packet" };
   const aliasEvent = context.prepareSourceBinding(
     { type: "atom", value: "B1Alias" },
-    { type: "atom", value: "B1Packet" },
+    aliasValue,
     context.rootScope,
   );
+  context.observeSourceBindingValue(aliasValue, aliasValue);
   const aliasOutput = {};
   context.linkBindingEvent(aliasEvent, aliasOutput);
   const aliasUpdates = context.updatesForBindingEvent(aliasEvent, ["B1Alias"]);
