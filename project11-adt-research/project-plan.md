@@ -1,12 +1,20 @@
 ---
 project: project11-adt-research
 status: active
-version: "1.9"
+version: "1.10"
 planned-release: null
 related: [project03-language-evolution, project07-core-library-research, project08-maintenance, project09-htmx-port]
 ---
 
 # Lykn ADT research
+
+## Structural warning implementation opened — 2026-12-14
+
+Operator opens [Project03 Arc01 S24](../project03-language-evolution/arc01-compiler-semantic-integrity/slice24-structural-match-usefulness/slice-plan.md)
+through local independent verification/closure at source7a5db687/Book26267637,
+with the same selected models. The warning-only and truthful §5 lesson
+boundaries remain unchanged; uniform enforcement, public/traversal/ABI,
+libraries and promotion retain their existing gates.
 
 ## Structural warning follow-up scoped — 2026-12-14
 
@@ -143,6 +151,9 @@ subject evidence rules and future acceptance cases. Current compiler behavior
 is preserved in the audit. Implementation remains on hold.
 
 ## Version history
+
+- 2026-12-14 v1.10 — Record S24 local implementation authority and checked
+  source-pin refresh; no broader policy, publication or library opening.
 
 - 2026-12-14 v1.9 — Scope the structural warning/Book §5 handoff in
   Project03 Arc01 S24 after promoted S23. Keep future open-value enforcement,
