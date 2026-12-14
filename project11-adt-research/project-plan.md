@@ -1,7 +1,7 @@
 ---
 project: project11-adt-research
 status: active
-version: "1.3"
+version: "1.4"
 planned-release: null
 related: [project03-language-evolution, project07-core-library-research, project08-maintenance, project09-htmx-port]
 ---
@@ -36,7 +36,7 @@ issue #9 regression. Project09 owns htmx's application and delivery checks.
 | Arc | Usable result | Delivery home and inputs | Status |
 | --- | --- | --- | --- |
 | [01 ADT capability audit](arc01-adt-capability-audit/arc-plan.md) | A release-pinned guide/Book/support matrix, deferral inventory, comparison and concrete reproducers | This arc's evidence, beginning with current 0.6.x and the Book's main branch. Prior Project03, 07, 08 and 09 reports provide their stated scope. | Focused Slice02 exhaustiveness audit independently reproduced and locally closed; Operator review, broader census and synthesis remain open. |
-| 02 Contract and library decisions | Establish subject evidence and uniform coverage, then decide the minimum optional Option/Result surface if warranted | [Exhaustiveness contract](artifacts/exhaustiveness-contract.md) and subsequent handoffs to owning arcs. Library work needs accepted consumer evidence. | Exhaustiveness decision recorded. The library decision remains open. |
+| 02 Contract and library decisions | Establish subject evidence and uniform coverage, then decide the minimum optional Option/Result surface | [Exhaustiveness contract](artifacts/exhaustiveness-contract.md) and [Option/Result design proposal](artifacts/option-result-api-proposal.md). Library work needs accepted consumer evidence. | Exhaustiveness decision recorded. Draft library API awaits review. |
 
 ## Execution and authority
 
@@ -85,3 +85,5 @@ is preserved in the audit. Implementation remains on hold.
   Operator's review-before-fixes endpoint.
 - 2026-12-14 v1.3 — Record the agreed exhaustiveness contract, evidence for
   closed subjects and future acceptance cases. Keep implementation on hold.
+- 2026-12-14 v1.4 — Link the design-only Option/Result proposal and its
+  qualified ADT, module-interface and generic-signature dependencies.
