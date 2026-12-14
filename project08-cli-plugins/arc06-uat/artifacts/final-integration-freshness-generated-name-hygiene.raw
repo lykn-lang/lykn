@@ -1,0 +1,9 @@
+   Compiling lykn-cli v0.6.0 (/Users/oubiwann/Library/Application Support/ChatGPT-Profiles/personal/codex-home/worktrees/cli-plugin-onboarding/lang/crates/lykn-cli)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.30s
+     Running tests/generated_name_hygiene.rs (target/debug/deps/generated_name_hygiene-79373796bb332936)
+
+running 1 test
+test actual_lyk_policy_and_test_preflight_use_exact_source_root_names ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 17 filtered out; finished in 0.50s
+

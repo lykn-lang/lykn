@@ -1,0 +1,13 @@
+   Compiling lykn-cli v0.6.0 (/Users/oubiwann/Library/Application Support/ChatGPT-Profiles/personal/codex-home/worktrees/cli-plugin-onboarding/lang/crates/lykn-cli)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.70s
+     Running tests/dist_live_outputs.rs (target/debug/deps/dist_live_outputs-6cbd489de3f328c8)
+
+running 5 tests
+test byte_identical_newer_authored_source_refreshes_cached_output ... ok
+test macro_dist_omits_removed_build_output_and_keeps_parent_macro_body ... ok
+test runtime_dist_selects_current_sources_after_removal ... ok
+test authored_javascript_replaces_a_newer_cached_lykn_output ... ok
+test tooling_dist_selects_current_sources_after_removal ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.34s
+

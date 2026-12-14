@@ -416,3 +416,103 @@ commit was made by this pass. Current raw logs added are
 `final-integration-current-release-mdbook-build.raw`, and
 `final-integration-current-release-epub-integrity.raw`. Previous evidence and
 all earlier success/failure logs remain intact.
+
+## Latest-base validation stopped at source gate (iteration04)
+
+Current source v4 was clean before validation at
+`156e382221818ea7db0d2230b4b0bcc5574cee22`, tree
+`3621ab1da5add9154d4ab171aadaf81bf91cd85e`, based on release
+`9e67f9800a15e6747977ea5ba83a0ae389d8a4cf`. Exact old0c→156 upstream paths
+were dist.rs, new `tests/dist_live_outputs.rs`, and CLI guide; all thirteen task
+patches remained `=` in native range-diff. New `dist_live_outputs` integration
+target completed 4/4.
+
+The one authorized unchanged current-base `make check` did not pass: native Make
+exit 2. Its inner Rust test target exited 101 at
+`tests/generated_name_hygiene.rs`, with 17 passed/1 failed. The failing test
+was `actual_lyk_policy_and_test_preflight_use_exact_source_root_names`; its
+normal JS-backed replay reported `stale build dir: target/lykn/build/ is older
+than packages/ sources` and explained that the test import map would therefore
+run stale JS. Full raw output is
+`final-integration-latest-base-make-check.raw`. This exact stale-build finding
+is retained for root/CDC triage; no rerun, source repair, or book-dependent gate
+was performed. The make command had completed its fresh release build and
+previous targets before the Rust failure, but that does not turn exit2 into a
+passing check.
+
+Source/book validation and output leases are returned. No current-base
+whole-book doctest, mdBook render, or EPUB check ran; book remains at its prior
+clean commit2f/treea156. No source or book edit/Git mutation was made. The only
+new raw file for iteration04 is
+`final-integration-latest-base-make-check.raw`; earlier gate evidence remains
+unchanged. No mutable process is active.
+
+## Bounded authored-JS freshness repair and current release validation — 2026-12-13
+
+Root's bounded diagnosis compared the retained main freshness guard, copy
+routine and failed replay. Actual macro-imports-deno.js source mtime1797220658
+exceeded built1797211266 while native cmp returned0; compiler.js source/build
+mtime1797204044 and native cmp also matched. These are root's observed input
+receipts, not a later reconstructed prestate. The original156 full-gate RED
+remains in its own raw; the new focused old-code RED below is explicitly
+tool-receipt attestation without a standalone raw artifact.
+
+Root-authorized iteration05 repaired only `crates/lykn-cli/src/dist.rs` and
+`crates/lykn-cli/tests/dist_live_outputs.rs` on source v4. The new regression
+`byte_identical_newer_authored_source_refreshes_cached_output` warm-builds via
+the actual CLI, sets the cached output mtime to 2000-01-01 and the byte-identical
+authored source mtime two seconds later, verifies those preconditions, then
+requires a subsequent real build to refresh output mtime without changing bytes.
+Before the implementation change, its exact selector
+`cargo test -p lykn-cli --test dist_live_outputs byte_identical_newer_authored_source_refreshes_cached_output -- --exact`
+ran one test and failed at the final `build_output.modified() >= source_modified`
+assertion (0 passed, 1 failed; Cargo test exit 101). The initial build and
+preconditions passed. This is the expected old-code RED.
+
+The implementation now copies when source bytes differ **or** source mtime is
+newer than target mtime, using the existing conservative `unwrap_or(true)`
+metadata fallback pattern from Lykn source compilation. The existing
+`authored_javascript_replaces_a_newer_cached_lykn_output` opposite-case test was
+left unchanged. Commit `c5a460bc14e46037be8d88e5a5c6f69fa578d2d7`, tree
+`9010476252ecd3d259c4012953c6e540749ee30d`, contains exactly those two paths.
+The actual commit body was verified from the supplied full message file and has
+adjacent `Co-authored-by: Codex` and `Co-authored-by: Billo AI` trailers.
+
+Freshness validation ran in the prescribed order. Normal `make fresh-artifacts`
+exited 0 and rebuilt the release CLI plus package build outputs. The locked,
+all-features `dist_live_outputs` target exited 0 (5 passed, 0 failed), including
+the new mtime regression and unchanged takeover control. The exact previously
+failing generated-name hygiene test
+`actual_lyk_policy_and_test_preflight_use_exact_source_root_names` exited 0
+(1 passed, 0 failed). One unchanged full `make check` exited 0; its documentation
+suite reported 482 passed/0 failed and the raw ended `All checks passed (build
++ lint + test)`.
+
+After that pass, the actual sibling book checkout at commit
+`2f2c1ac25bedd822791e69fdfad9dc752c987ec9`, tree
+`a156b7c3b422a88021c0bf86e4bd9c7ab6af291a`, was tested from its own cwd with
+`DENO_DIR` and `XDG_CACHE_HOME` unset and the absolute freshly rebuilt source
+`lang/bin/lykn`. Whole-book `test --docs src --fence lisp` exited 0 (431 passed,
+0 failed). The source binary SHA-256 was
+`111c31f97f0b63303a51f2613d6ec77ff94fd2860c237bfb0453c7694202d9f8` both
+before and after. Normal `make build-mdbook` exited 0; the row “Check .lykn
+source semantics” appears in rendered HTML at line 188 and the EPUB chapter at
+line 19. Native `unzip -t book/epub/Lykn.epub` exited 0 and reported no errors
+in compressed data. Book source stayed unchanged; normal ignored render/doctest
+outputs were generated. Source and book worktrees were clean after their runs.
+All source/build/test/book-output leases were returned before this record append;
+no mutable process remained.
+
+Distinct iteration05 raw inventory:
+
+- `final-integration-freshness-make-fresh-artifacts.raw`
+- `final-integration-freshness-dist-live-outputs.raw`
+- `final-integration-freshness-generated-name-hygiene.raw`
+- `final-integration-freshness-make-check.raw`
+- `final-integration-freshness-book-doctest.raw`
+- `final-integration-freshness-mdbook-build.raw`
+- `final-integration-freshness-epub-integrity.raw`
+
+The original one-test RED has no standalone raw file; its exact native command
+and observed assertion failure are recorded above from the tool receipt. The
+selector was not run a second time against old code.

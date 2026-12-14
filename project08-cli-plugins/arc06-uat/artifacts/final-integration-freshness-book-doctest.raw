@@ -1,0 +1,811 @@
+info: no lykn blocks in src/README.md
+info: no lykn blocks in src/SUMMARY.md
+info: no lykn blocks in src/book-versions.md
+info: no lykn blocks in src/dessert.md
+info: no lykn blocks in src/feedback.md
+info: no lykn blocks in src/fm/copyright.md
+info: no lykn blocks in src/fm/title-page.md
+info: no lykn blocks in src/part0/README.md
+info: no lykn blocks in src/part0/chapter0/0-opening.md
+info: no lykn blocks in src/part0/chapter0/2-why-javascript.md
+info: no lykn blocks in src/part0/chapter0/3-lisp-lineage.md
+info: no lykn blocks in src/part0/chapter0/4-why-lykn.md
+info: no lykn blocks in src/part0/chapter0/5-what-this-book-is.md
+info: no lykn blocks in src/part0/chapter0/6-closing.md
+info: no lykn blocks in src/part0/chapter0/README.md
+info: no lykn blocks in src/part0/chapter1/0-opening.md
+info: no lykn blocks in src/part0/chapter1/1-installing.md
+info: no lykn blocks in src/part0/chapter1/3-running.md
+info: no lykn blocks in src/part0/chapter1/5-what-youll-need.md
+info: no lykn blocks in src/part0/chapter1/6-closing.md
+info: no lykn blocks in src/part0/chapter1/README.md
+info: no lykn blocks in src/part1/README.md
+info: no lykn blocks in src/part1/chapter2/0-opening.md
+info: no lykn blocks in src/part1/chapter2/1-why-two-layers.md
+info: no lykn blocks in src/part1/chapter2/5-the-reader.md
+info: no lykn blocks in src/part1/chapter2/7-closing.md
+info: no lykn blocks in src/part1/chapter2/README.md
+info: no lykn blocks in src/part1/chapter3/0-opening.md
+info: no lykn blocks in src/part1/chapter3/6-what-the-reader-doesnt-do.md
+info: no lykn blocks in src/part1/chapter3/7-closing.md
+info: no lykn blocks in src/part1/chapter3/README.md
+info: no lykn blocks in src/part2/README.md
+info: no lykn blocks in src/part2/chapter10/0-opening.md
+info: no lykn blocks in src/part2/chapter10/9-closing.md
+info: no lykn blocks in src/part2/chapter10/README.md
+info: no lykn blocks in src/part2/chapter4/0-opening.md
+info: no lykn blocks in src/part2/chapter4/2-why-not-let-and-var.md
+info: no lykn blocks in src/part2/chapter4/6-what-about-mutation.md
+info: no lykn blocks in src/part2/chapter4/7-closing.md
+info: no lykn blocks in src/part2/chapter4/README.md
+info: no lykn blocks in src/part2/chapter5/0-opening.md
+info: no lykn blocks in src/part2/chapter5/3-type-coercion.md
+info: no lykn blocks in src/part2/chapter5/7-closing.md
+info: no lykn blocks in src/part2/chapter5/README.md
+info: no lykn blocks in src/part2/chapter6/0-opening.md
+info: no lykn blocks in src/part2/chapter6/7-unary-and-bitwise.md
+info: no lykn blocks in src/part2/chapter6/8-closing.md
+info: no lykn blocks in src/part2/chapter6/README.md
+info: no lykn blocks in src/part2/chapter7/0-opening.md
+info: no lykn blocks in src/part2/chapter7/10-no-this.md
+info: no lykn blocks in src/part2/chapter7/11-closing.md
+info: no lykn blocks in src/part2/chapter7/README.md
+info: no lykn blocks in src/part2/chapter8/0-opening.md
+info: no lykn blocks in src/part2/chapter8/5-strip-assertions.md
+info: no lykn blocks in src/part2/chapter8/7-design-by-contract.md
+info: no lykn blocks in src/part2/chapter8/8-closing.md
+info: no lykn blocks in src/part2/chapter8/README.md
+info: no lykn blocks in src/part2/chapter9/0-opening.md
+info: no lykn blocks in src/part2/chapter9/7-closing.md
+info: no lykn blocks in src/part2/chapter9/README.md
+info: no lykn blocks in src/part3/README.md
+info: no lykn blocks in src/part3/chapter11/0-opening.md
+info: no lykn blocks in src/part3/chapter11/6-closing.md
+info: no lykn blocks in src/part3/chapter11/README.md
+info: no lykn blocks in src/part3/chapter12/0-opening.md
+info: no lykn blocks in src/part3/chapter12/8-closing.md
+info: no lykn blocks in src/part3/chapter12/README.md
+info: no lykn blocks in src/part3/chapter13/1-shared-mutable-state.md
+info: no lykn blocks in src/part3/chapter13/3-when-to-cell.md
+info: no lykn blocks in src/part3/chapter13/9-closing.md
+info: no lykn blocks in src/part3/chapter13/README.md
+info: no lykn blocks in src/part3/chapter14/0-opening.md
+info: no lykn blocks in src/part3/chapter14/4-interop-spectrum.md
+info: no lykn blocks in src/part3/chapter14/5-closing.md
+info: no lykn blocks in src/part3/chapter14/README.md
+info: no lykn blocks in src/part3/chapter15/0-opening.md
+info: no lykn blocks in src/part3/chapter15/7-closing.md
+info: no lykn blocks in src/part3/chapter15/README.md
+info: no lykn blocks in src/part3/chapter16/0-opening.md
+info: no lykn blocks in src/part3/chapter16/1-esm.md
+info: no lykn blocks in src/part3/chapter16/7-closing.md
+info: no lykn blocks in src/part3/chapter16/README.md
+info: no lykn blocks in src/part3/chapter17/0-opening.md
+info: no lykn blocks in src/part3/chapter17/7-event-loop.md
+info: no lykn blocks in src/part3/chapter17/README.md
+info: no lykn blocks in src/part4/README.md
+info: no lykn blocks in src/part4/chapter18/7-closing.md
+info: no lykn blocks in src/part4/chapter18/README.md
+info: no lykn blocks in src/part4/chapter19/0-opening.md
+info: no lykn blocks in src/part4/chapter19/7-closing.md
+info: no lykn blocks in src/part4/chapter19/README.md
+info: no lykn blocks in src/part4/chapter20/1-honest-position.md
+info: no lykn blocks in src/part4/chapter20/7-closing.md
+info: no lykn blocks in src/part4/chapter20/README.md
+info: no lykn blocks in src/part4/chapter21/0-opening.md
+info: no lykn blocks in src/part4/chapter21/7-closing.md
+info: no lykn blocks in src/part4/chapter21/README.md
+info: no lykn blocks in src/part4/chapter22/0-opening.md
+info: no lykn blocks in src/part4/chapter22/5-closing.md
+info: no lykn blocks in src/part4/chapter22/README.md
+info: no lykn blocks in src/part4/chapter23/0-opening.md
+info: no lykn blocks in src/part4/chapter23/4-symbols-vs-keywords.md
+info: no lykn blocks in src/part4/chapter23/5-closing.md
+info: no lykn blocks in src/part4/chapter23/README.md
+info: no lykn blocks in src/part5/README.md
+info: no lykn blocks in src/part5/chapter24/8-closing.md
+info: no lykn blocks in src/part5/chapter24/README.md
+info: no lykn blocks in src/part5/chapter25/0-opening.md
+info: no lykn blocks in src/part5/chapter25/4-closing.md
+info: no lykn blocks in src/part5/chapter25/README.md
+info: no lykn blocks in src/part5/chapter26/3-invariants.md
+info: no lykn blocks in src/part5/chapter26/5-lykn-alternatives.md
+info: no lykn blocks in src/part5/chapter26/7-closing.md
+info: no lykn blocks in src/part5/chapter26/README.md
+info: no lykn blocks in src/part6/README.md
+info: no lykn blocks in src/part6/chapter27/0-opening.md
+info: no lykn blocks in src/part6/chapter27/1-running-in-browser.md
+info: no lykn blocks in src/part6/chapter27/8-closing.md
+info: no lykn blocks in src/part6/chapter27/README.md
+info: no lykn blocks in src/part6/chapter28/0-opening.md
+info: no lykn blocks in src/part6/chapter28/1-why-deno.md
+info: no lykn blocks in src/part6/chapter28/2-event-driven.md
+info: no lykn blocks in src/part6/chapter28/7-closing.md
+info: no lykn blocks in src/part6/chapter28/README.md
+info: no lykn blocks in src/part6/chapter29/0-opening.md
+info: no lykn blocks in src/part6/chapter29/7-running-tests.md
+info: no lykn blocks in src/part6/chapter29/8-closing.md
+info: no lykn blocks in src/part6/chapter29/README.md
+info: no lykn blocks in src/part6/chapter30/0-opening.md
+info: no lykn blocks in src/part6/chapter30/1-workflow.md
+info: no lykn blocks in src/part6/chapter30/2-biome.md
+info: no lykn blocks in src/part6/chapter30/3-eslint.md
+info: no lykn blocks in src/part6/chapter30/5-project-structure.md
+info: no lykn blocks in src/part6/chapter30/6-closing.md
+info: no lykn blocks in src/part6/chapter30/README.md
+info: no lykn blocks in src/part6/chapter31/0-opening.md
+info: no lykn blocks in src/part6/chapter31/1-pipeline.md
+info: no lykn blocks in src/part6/chapter31/2-tasks.md
+info: no lykn blocks in src/part6/chapter31/3-github-actions.md
+info: no lykn blocks in src/part6/chapter31/4-docs-ci.md
+info: no lykn blocks in src/part6/chapter31/5-deployment.md
+info: no lykn blocks in src/part6/chapter31/6-closing.md
+info: no lykn blocks in src/part6/chapter31/README.md
+info: no lykn blocks in src/part7/README.md
+info: no lykn blocks in src/part7/chapter32/0-opening.md
+info: no lykn blocks in src/part7/chapter32/1-pipeline.md
+info: no lykn blocks in src/part7/chapter32/4-estree.md
+info: no lykn blocks in src/part7/chapter32/5-astring.md
+info: no lykn blocks in src/part7/chapter32/6-form-vocabulary.md
+info: no lykn blocks in src/part7/chapter32/7-closing.md
+info: no lykn blocks in src/part7/chapter32/README.md
+info: no lykn blocks in src/part7/chapter33/0-opening.md
+info: no lykn blocks in src/part7/chapter33/1-architecture.md
+info: no lykn blocks in src/part7/chapter33/2-classifier.md
+info: no lykn blocks in src/part7/chapter33/4-three-phases.md
+info: no lykn blocks in src/part7/chapter33/5-maranget.md
+info: no lykn blocks in src/part7/chapter33/6-parallel-compiler.md
+info: no lykn blocks in src/part7/chapter33/7-closing.md
+info: no lykn blocks in src/part7/chapter33/README.md
+info: no lykn blocks in src/part7/chapter34/0-opening.md
+info: no lykn blocks in src/part7/chapter34/1-how-it-works.md
+info: no lykn blocks in src/part7/chapter34/2-bundle.md
+info: no lykn blocks in src/part7/chapter34/3-errors.md
+info: no lykn blocks in src/part7/chapter34/4-heritage.md
+info: no lykn blocks in src/part7/chapter34/5-dev-vs-prod.md
+info: no lykn blocks in src/part7/chapter34/6-closing.md
+info: no lykn blocks in src/part7/chapter34/README.md
+info: no lykn blocks in src/part7/chapter35/0-opening.md
+info: no lykn blocks in src/part7/chapter35/1-why-build.md
+info: no lykn blocks in src/part7/chapter35/2-design-decisions.md
+info: no lykn blocks in src/part7/chapter35/3-heritage.md
+info: no lykn blocks in src/part7/chapter35/4-lessons.md
+info: no lykn blocks in src/part7/chapter35/5-road-ahead.md
+info: no lykn blocks in src/part7/chapter35/6-closing.md
+info: no lykn blocks in src/part7/chapter35/README.md
+info: no lykn blocks in src/part8/README.md
+info: no lykn blocks in src/part8/chapter36/0-opening.md
+info: no lykn blocks in src/part8/chapter36/1-the-project.md
+info: no lykn blocks in src/part8/chapter36/6-testing.md
+info: no lykn blocks in src/part8/chapter36/7-together.md
+info: no lykn blocks in src/part8/chapter36/8-closing.md
+info: no lykn blocks in src/part8/chapter36/README.md
+info: no lykn blocks in src/part8/chapter37/0-opening.md
+info: no lykn blocks in src/part8/chapter37/1-the-project.md
+info: no lykn blocks in src/part8/chapter37/7-testing.md
+info: no lykn blocks in src/part8/chapter37/8-production.md
+info: no lykn blocks in src/part8/chapter37/9-closing.md
+info: no lykn blocks in src/part8/chapter37/README.md
+info: no lykn blocks in src/part8/chapter38/0-opening.md
+info: no lykn blocks in src/part8/chapter38/1-the-project.md
+info: no lykn blocks in src/part8/chapter38/7-trilogy.md
+info: no lykn blocks in src/part8/chapter38/8-closing.md
+info: no lykn blocks in src/part8/chapter38/README.md
+info: no lykn blocks in src/preface/README.md
+info: no lykn blocks in src/preface/about-cover.md
+info: no lykn blocks in src/preface/acknowledgments.md
+info: no lykn blocks in src/preface/dedication.md
+info: no lykn blocks in src/redirects/mdbook.html
+Generated 178 test file(s) with 431 block(s) (19 skipped)
+running 2 tests from ./target/lykn/test/doctest/src__conclusion_md.test.js
+src/conclusion.md block 1 ... ok (4ms)
+src/conclusion.md block 2 ... ok (5ms)
+running 1 test from ./target/lykn/test/doctest/src__part0__chapter0__1-what-is-lykn_md.test.js
+src/part0/chapter0/1-what-is-lykn.md block 1 ... ok (18ms)
+running 2 tests from ./target/lykn/test/doctest/src__part0__chapter1__2-first-program_md.test.js
+src/part0/chapter1/2-first-program.md block 1 ... ok (6ms)
+src/part0/chapter1/2-first-program.md block 2 ... ok (4ms)
+running 1 test from ./target/lykn/test/doctest/src__part0__chapter1__4-what-just-happened_md.test.js
+src/part0/chapter1/4-what-just-happened.md block 1 ... ok (6ms)
+running 3 tests from ./target/lykn/test/doctest/src__part1__chapter2__2-the-kernel_md.test.js
+src/part1/chapter2/2-the-kernel.md block 1 ... ok (5ms)
+src/part1/chapter2/2-the-kernel.md block 2 ... ok (2ms)
+src/part1/chapter2/2-the-kernel.md block 3 ... ok (514µs)
+running 3 tests from ./target/lykn/test/doctest/src__part1__chapter2__3-the-surface_md.test.js
+src/part1/chapter2/3-the-surface.md block 1 ... ok (9ms)
+src/part1/chapter2/3-the-surface.md block 2 ... ok (2ms)
+src/part1/chapter2/3-the-surface.md block 3 ... ok (9ms)
+running 2 tests from ./target/lykn/test/doctest/src__part1__chapter2__4-the-pipeline_md.test.js
+src/part1/chapter2/4-the-pipeline.md block 1 ... ok (6ms)
+src/part1/chapter2/4-the-pipeline.md block 2 ... ok (5ms)
+running 1 test from ./target/lykn/test/doctest/src__part1__chapter2__6-superset_md.test.js
+src/part1/chapter2/6-superset.md block 1 ... ok (8ms)
+running 4 tests from ./target/lykn/test/doctest/src__part1__chapter3__1-what-is-an-s-expression_md.test.js
+src/part1/chapter3/1-what-is-an-s-expression.md block 1 ... ok (4ms)
+src/part1/chapter3/1-what-is-an-s-expression.md block 2 ... ok (2ms)
+src/part1/chapter3/1-what-is-an-s-expression.md block 3 ... ok (367µs)
+src/part1/chapter3/1-what-is-an-s-expression.md block 4 ... ok (380µs)
+running 5 tests from ./target/lykn/test/doctest/src__part1__chapter3__2-five-node-types_md.test.js
+src/part1/chapter3/2-five-node-types.md block 1 ... ok (5ms)
+src/part1/chapter3/2-five-node-types.md block 2 ... ok (240µs)
+src/part1/chapter3/2-five-node-types.md block 3 ... ok (296µs)
+src/part1/chapter3/2-five-node-types.md block 4 ... ok (5ms)
+src/part1/chapter3/2-five-node-types.md block 5 ... ok (196µs)
+running 3 tests from ./target/lykn/test/doctest/src__part1__chapter3__3-prefix-notation_md.test.js
+src/part1/chapter3/3-prefix-notation.md block 1 ... ok (6ms)
+src/part1/chapter3/3-prefix-notation.md block 2 ... ok (1ms)
+src/part1/chapter3/3-prefix-notation.md block 3 ... ok (621µs)
+running 2 tests from ./target/lykn/test/doctest/src__part1__chapter3__4-colon-syntax_md.test.js
+src/part1/chapter3/4-colon-syntax.md block 1 ... ok (6ms)
+src/part1/chapter3/4-colon-syntax.md block 2 ... ok (1ms)
+running 2 tests from ./target/lykn/test/doctest/src__part1__chapter3__5-camelcase_md.test.js
+src/part1/chapter3/5-camelcase.md block 1 ... ok (5ms)
+src/part1/chapter3/5-camelcase.md block 2 ... ok (999µs)
+running 2 tests from ./target/lykn/test/doctest/src__part2__chapter10__1-why-adts_md.test.js
+src/part2/chapter10/1-why-adts.md block 1 ... ok (8ms)
+src/part2/chapter10/1-why-adts.md block 2 ... ok (6ms)
+running 2 tests from ./target/lykn/test/doctest/src__part2__chapter10__2-type_md.test.js
+src/part2/chapter10/2-type.md block 1 ... ok (9ms)
+src/part2/chapter10/2-type.md block 2 ... ok (4ms)
+running 5 tests from ./target/lykn/test/doctest/src__part2__chapter10__3-match_md.test.js
+src/part2/chapter10/3-match.md block 1 ... ok (11ms)
+src/part2/chapter10/3-match.md block 2 ... ok (1ms)
+src/part2/chapter10/3-match.md block 3 ... ok (1ms)
+src/part2/chapter10/3-match.md block 4 ... ok (5ms)
+src/part2/chapter10/3-match.md block 5 ... ok (955µs)
+running 3 tests from ./target/lykn/test/doctest/src__part2__chapter10__4-guards_md.test.js
+src/part2/chapter10/4-guards.md block 1 ... ok (9ms)
+src/part2/chapter10/4-guards.md block 2 ... ok (4ms)
+src/part2/chapter10/4-guards.md block 3 ... ok (6ms)
+running 1 test from ./target/lykn/test/doctest/src__part2__chapter10__5-structural_md.test.js
+src/part2/chapter10/5-structural.md block 1 ... ok (13ms)
+running 1 test from ./target/lykn/test/doctest/src__part2__chapter10__6-match-expression_md.test.js
+src/part2/chapter10/6-match-expression.md block 1 ... ok (9ms)
+running 3 tests from ./target/lykn/test/doctest/src__part2__chapter10__7-exhaustiveness_md.test.js
+src/part2/chapter10/7-exhaustiveness.md block 1 ... ok (9ms)
+src/part2/chapter10/7-exhaustiveness.md block 2 ... ok (1ms)
+src/part2/chapter10/7-exhaustiveness.md block 3 ... ok (2ms)
+running 4 tests from ./target/lykn/test/doctest/src__part2__chapter10__8-option-result_md.test.js
+src/part2/chapter10/8-option-result.md block 1 ... ok (10ms)
+src/part2/chapter10/8-option-result.md block 2 ... ok (4ms)
+src/part2/chapter10/8-option-result.md block 3 ... ok (1ms)
+src/part2/chapter10/8-option-result.md block 4 ... ok (3ms)
+running 2 tests from ./target/lykn/test/doctest/src__part2__chapter4__1-bind_md.test.js
+src/part2/chapter4/1-bind.md block 1 ... ok (7ms)
+src/part2/chapter4/1-bind.md block 2 ... ok (4ms)
+running 3 tests from ./target/lykn/test/doctest/src__part2__chapter4__3-scope_md.test.js
+src/part2/chapter4/3-scope.md block 1 ... ok (7ms)
+src/part2/chapter4/3-scope.md block 2 ... ok (4ms)
+src/part2/chapter4/3-scope.md block 3 ... ok (3ms)
+running 2 tests from ./target/lykn/test/doctest/src__part2__chapter4__4-global-scope_md.test.js
+src/part2/chapter4/4-global-scope.md block 1 ... ok (6ms)
+src/part2/chapter4/4-global-scope.md block 2 ... ok (1ms)
+running 1 test from ./target/lykn/test/doctest/src__part2__chapter4__5-shadowing_md.test.js
+src/part2/chapter4/5-shadowing.md block 1 ... ok (11ms)
+running 4 tests from ./target/lykn/test/doctest/src__part2__chapter5__1-seven-primitives_md.test.js
+src/part2/chapter5/1-seven-primitives.md block 1 ... ok (5ms)
+src/part2/chapter5/1-seven-primitives.md block 2 ... ok (1ms)
+src/part2/chapter5/1-seven-primitives.md block 3 ... ok (460µs)
+src/part2/chapter5/1-seven-primitives.md block 4 ... ok (564µs)
+running 2 tests from ./target/lykn/test/doctest/src__part2__chapter5__2-type-keywords_md.test.js
+src/part2/chapter5/2-type-keywords.md block 1 ... ok (14ms)
+src/part2/chapter5/2-type-keywords.md block 2 ... ok (1ms)
+running 3 tests from ./target/lykn/test/doctest/src__part2__chapter5__4-equality_md.test.js
+src/part2/chapter5/4-equality.md block 1 ... ok (5ms)
+src/part2/chapter5/4-equality.md block 2 ... ok (634µs)
+src/part2/chapter5/4-equality.md block 3 ... ok (3ms)
+running 1 test from ./target/lykn/test/doctest/src__part2__chapter5__5-truthiness_md.test.js
+src/part2/chapter5/5-truthiness.md block 1 ... ok (11ms)
+running 1 test from ./target/lykn/test/doctest/src__part2__chapter5__6-primitives-are-values_md.test.js
+src/part2/chapter5/6-primitives-are-values.md block 1 ... ok (5ms)
+running 3 tests from ./target/lykn/test/doctest/src__part2__chapter6__1-prefix-operators_md.test.js
+src/part2/chapter6/1-prefix-operators.md block 1 ... ok (6ms)
+src/part2/chapter6/1-prefix-operators.md block 2 ... ok (590µs)
+src/part2/chapter6/1-prefix-operators.md block 3 ... ok (961µs)
+running 2 tests from ./target/lykn/test/doctest/src__part2__chapter6__2-arithmetic_md.test.js
+src/part2/chapter6/2-arithmetic.md block 1 ... ok (5ms)
+src/part2/chapter6/2-arithmetic.md block 2 ... ok (3ms)
+running 1 test from ./target/lykn/test/doctest/src__part2__chapter6__3-comparison_md.test.js
+src/part2/chapter6/3-comparison.md block 1 ... ok (7ms)
+running 6 tests from ./target/lykn/test/doctest/src__part2__chapter6__4-logical_md.test.js
+src/part2/chapter6/4-logical.md block 1 ... ok (5ms)
+src/part2/chapter6/4-logical.md block 2 ... ok (1ms)
+src/part2/chapter6/4-logical.md block 3 ... ok (697µs)
+src/part2/chapter6/4-logical.md block 4 ... ok (1ms)
+src/part2/chapter6/4-logical.md block 5 ... ok (634µs)
+src/part2/chapter6/4-logical.md block 6 ... ok (2ms)
+running 3 tests from ./target/lykn/test/doctest/src__part2__chapter6__5-conditional_md.test.js
+src/part2/chapter6/5-conditional.md block 1 ... ok (5ms)
+src/part2/chapter6/5-conditional.md block 2 ... ok (2ms)
+src/part2/chapter6/5-conditional.md block 3 ... ok (946µs)
+running 2 tests from ./target/lykn/test/doctest/src__part2__chapter6__6-assignment_md.test.js
+src/part2/chapter6/6-assignment.md block 1 ... ok (9ms)
+src/part2/chapter6/6-assignment.md block 2 ... ok (641µs)
+running 3 tests from ./target/lykn/test/doctest/src__part2__chapter7__1-func_md.test.js
+src/part2/chapter7/1-func.md block 1 ... ok (12ms)
+src/part2/chapter7/1-func.md block 2 ... ok (2ms)
+src/part2/chapter7/1-func.md block 3 ... ok (1ms)
+running 1 test from ./target/lykn/test/doctest/src__part2__chapter7__2-zero-arg_md.test.js
+src/part2/chapter7/2-zero-arg.md block 1 ... ok (8ms)
+running 4 tests from ./target/lykn/test/doctest/src__part2__chapter7__3-fn-lambda_md.test.js
+src/part2/chapter7/3-fn-lambda.md block 1 ... ok (11ms)
+src/part2/chapter7/3-fn-lambda.md block 2 ... ok (1ms)
+src/part2/chapter7/3-fn-lambda.md block 3 ... ok (3ms)
+src/part2/chapter7/3-fn-lambda.md block 4 ... ok (416µs)
+running 2 tests from ./target/lykn/test/doctest/src__part2__chapter7__4-closures_md.test.js
+src/part2/chapter7/4-closures.md block 1 ... ok (11ms)
+src/part2/chapter7/4-closures.md block 2 ... ok (4ms)
+running 3 tests from ./target/lykn/test/doctest/src__part2__chapter7__5-higher-order_md.test.js
+src/part2/chapter7/5-higher-order.md block 1 ... ok (13ms)
+src/part2/chapter7/5-higher-order.md block 2 ... ok (4ms)
+src/part2/chapter7/5-higher-order.md block 3 ... ok (2ms)
+running 4 tests from ./target/lykn/test/doctest/src__part2__chapter7__6-parameters_md.test.js
+src/part2/chapter7/6-parameters.md block 1 ... ok (11ms)
+src/part2/chapter7/6-parameters.md block 2 ... ok (2ms)
+src/part2/chapter7/6-parameters.md block 3 ... ok (1ms)
+src/part2/chapter7/6-parameters.md block 4 ... ok (2ms)
+running 0 tests from ./target/lykn/test/doctest/src__part2__chapter7__7-kernel-underneath_md.test.js
+running 2 tests from ./target/lykn/test/doctest/src__part2__chapter7__8-functions-as-values_md.test.js
+src/part2/chapter7/8-functions-as-values.md block 1 ... ok (12ms)
+src/part2/chapter7/8-functions-as-values.md block 2 ... ok (5ms)
+running 1 test from ./target/lykn/test/doctest/src__part2__chapter7__9-recursion_md.test.js
+src/part2/chapter7/9-recursion.md block 1 ... ok (10ms)
+running 2 tests from ./target/lykn/test/doctest/src__part2__chapter8__1-contracts_md.test.js
+src/part2/chapter8/1-contracts.md block 1 ... ok (12ms)
+src/part2/chapter8/1-contracts.md block 2 ... ok (3ms)
+running 1 test from ./target/lykn/test/doctest/src__part2__chapter8__2-tilde_md.test.js
+src/part2/chapter8/2-tilde.md block 1 ... ok (6ms)
+running 4 tests from ./target/lykn/test/doctest/src__part2__chapter8__3-multi-clause_md.test.js
+src/part2/chapter8/3-multi-clause.md block 1 ... ok (12ms)
+src/part2/chapter8/3-multi-clause.md block 2 ... ok (4ms)
+src/part2/chapter8/3-multi-clause.md block 3 ... ok (4ms)
+src/part2/chapter8/3-multi-clause.md block 4 ... ok (6ms)
+running 4 tests from ./target/lykn/test/doctest/src__part2__chapter8__4-overlap_md.test.js
+src/part2/chapter8/4-overlap.md block 1 ... ok (4ms)
+src/part2/chapter8/4-overlap.md block 2 ... ok (689µs)
+src/part2/chapter8/4-overlap.md block 3 ... ok (778µs)
+src/part2/chapter8/4-overlap.md block 4 ... ok (10ms)
+running 1 test from ./target/lykn/test/doctest/src__part2__chapter8__6-erlang-heritage_md.test.js
+src/part2/chapter8/6-erlang-heritage.md block 1 ... ok (12ms)
+running 4 tests from ./target/lykn/test/doctest/src__part2__chapter9__1-conditionals_md.test.js
+src/part2/chapter9/1-conditionals.md block 1 ... ok (5ms)
+src/part2/chapter9/1-conditionals.md block 2 ... ok (1ms)
+src/part2/chapter9/1-conditionals.md block 3 ... ok (1ms)
+src/part2/chapter9/1-conditionals.md block 4 ... ok (4ms)
+running 6 tests from ./target/lykn/test/doctest/src__part2__chapter9__2-loops_md.test.js
+src/part2/chapter9/2-loops.md block 1 ... ok (6ms)
+src/part2/chapter9/2-loops.md block 2 ... ok (1ms)
+src/part2/chapter9/2-loops.md block 3 ... ok (934µs)
+src/part2/chapter9/2-loops.md block 4 ... ok (624µs)
+src/part2/chapter9/2-loops.md block 5 ... ok (579µs)
+src/part2/chapter9/2-loops.md block 6 ... ok (622µs)
+running 2 tests from ./target/lykn/test/doctest/src__part2__chapter9__3-break-continue_md.test.js
+src/part2/chapter9/3-break-continue.md block 1 ... ok (7ms)
+src/part2/chapter9/3-break-continue.md block 2 ... ok (1ms)
+running 1 test from ./target/lykn/test/doctest/src__part2__chapter9__4-switch_md.test.js
+src/part2/chapter9/4-switch.md block 1 ... ok (6ms)
+running 5 tests from ./target/lykn/test/doctest/src__part2__chapter9__5-exceptions_md.test.js
+src/part2/chapter9/5-exceptions.md block 1 ... ok (5ms)
+src/part2/chapter9/5-exceptions.md block 2 ... ok (3ms)
+src/part2/chapter9/5-exceptions.md block 3 ... ok (1ms)
+src/part2/chapter9/5-exceptions.md block 4 ... ok (885µs)
+src/part2/chapter9/5-exceptions.md block 5 ... ok (4ms)
+running 1 test from ./target/lykn/test/doctest/src__part2__chapter9__6-match-preview_md.test.js
+src/part2/chapter9/6-match-preview.md block 1 ... ok (15ms)
+running 2 tests from ./target/lykn/test/doctest/src__part3__chapter11__1-string-basics_md.test.js
+src/part3/chapter11/1-string-basics.md block 1 ... ok (6ms)
+src/part3/chapter11/1-string-basics.md block 2 ... ok (2ms)
+running 2 tests from ./target/lykn/test/doctest/src__part3__chapter11__2-template_md.test.js
+src/part3/chapter11/2-template.md block 1 ... ok (5ms)
+src/part3/chapter11/2-template.md block 2 ... ok (2ms)
+running 2 tests from ./target/lykn/test/doctest/src__part3__chapter11__3-tagged-templates_md.test.js
+src/part3/chapter11/3-tagged-templates.md block 1 ... ok (5ms)
+src/part3/chapter11/3-tagged-templates.md block 2 ... ok (2ms)
+running 1 test from ./target/lykn/test/doctest/src__part3__chapter11__4-concatenation_md.test.js
+src/part3/chapter11/4-concatenation.md block 1 ... ok (6ms)
+running 1 test from ./target/lykn/test/doctest/src__part3__chapter11__5-unicode_md.test.js
+src/part3/chapter11/5-unicode.md block 1 ... ok (6ms)
+running 4 tests from ./target/lykn/test/doctest/src__part3__chapter12__1-colon-syntax_md.test.js
+src/part3/chapter12/1-colon-syntax.md block 1 ... ok (5ms)
+src/part3/chapter12/1-colon-syntax.md block 2 ... ok (1ms)
+src/part3/chapter12/1-colon-syntax.md block 3 ... ok (698µs)
+src/part3/chapter12/1-colon-syntax.md block 4 ... ok (468µs)
+running 2 tests from ./target/lykn/test/doctest/src__part3__chapter12__2-get_md.test.js
+src/part3/chapter12/2-get.md block 1 ... ok (6ms)
+src/part3/chapter12/2-get.md block 2 ... ok (690µs)
+running 2 tests from ./target/lykn/test/doctest/src__part3__chapter12__3-keywords-as-keys_md.test.js
+src/part3/chapter12/3-keywords-as-keys.md block 1 ... ok (5ms)
+src/part3/chapter12/3-keywords-as-keys.md block 2 ... ok (617µs)
+running 2 tests from ./target/lykn/test/doctest/src__part3__chapter12__4-this-super_md.test.js
+src/part3/chapter12/4-this-super.md block 1 ... ok (9ms)
+src/part3/chapter12/4-this-super.md block 2 ... ok (1ms)
+running 1 test from ./target/lykn/test/doctest/src__part3__chapter12__5-property-descriptors_md.test.js
+src/part3/chapter12/5-property-descriptors.md block 1 ... ok (8ms)
+running 1 test from ./target/lykn/test/doctest/src__part3__chapter12__6-enumerability_md.test.js
+src/part3/chapter12/6-enumerability.md block 1 ... ok (7ms)
+running 1 test from ./target/lykn/test/doctest/src__part3__chapter12__7-getters-setters_md.test.js
+src/part3/chapter12/7-getters-setters.md block 1 ... ok (9ms)
+running 1 test from ./target/lykn/test/doctest/src__part3__chapter13__0-opening_md.test.js
+src/part3/chapter13/0-opening.md block 1 ... ok (10ms)
+running 1 test from ./target/lykn/test/doctest/src__part3__chapter13__2-cells_md.test.js
+src/part3/chapter13/2-cells.md block 1 ... ok (11ms)
+running 4 tests from ./target/lykn/test/doctest/src__part3__chapter13__4-threading_md.test.js
+src/part3/chapter13/4-threading.md block 1 ... ok (5ms)
+src/part3/chapter13/4-threading.md block 2 ... ok (736µs)
+src/part3/chapter13/4-threading.md block 3 ... ok (1ms)
+src/part3/chapter13/4-threading.md block 4 ... ok (4ms)
+running 2 tests from ./target/lykn/test/doctest/src__part3__chapter13__5-nil-safe_md.test.js
+src/part3/chapter13/5-nil-safe.md block 1 ... ok (9ms)
+src/part3/chapter13/5-nil-safe.md block 2 ... ok (4ms)
+running 5 tests from ./target/lykn/test/doctest/src__part3__chapter13__6-if-let_md.test.js
+src/part3/chapter13/6-if-let.md block 1 ... ok (9ms)
+src/part3/chapter13/6-if-let.md block 2 ... ok (1ms)
+src/part3/chapter13/6-if-let.md block 3 ... ok (1ms)
+src/part3/chapter13/6-if-let.md block 4 ... ok (937µs)
+src/part3/chapter13/6-if-let.md block 5 ... ok (1ms)
+running 4 tests from ./target/lykn/test/doctest/src__part3__chapter13__7-immutable-updates_md.test.js
+src/part3/chapter13/7-immutable-updates.md block 1 ... ok (7ms)
+src/part3/chapter13/7-immutable-updates.md block 2 ... ok (2ms)
+src/part3/chapter13/7-immutable-updates.md block 3 ... ok (640µs)
+src/part3/chapter13/7-immutable-updates.md block 4 ... ok (1ms)
+running 2 tests from ./target/lykn/test/doctest/src__part3__chapter13__8-putting-together_md.test.js
+src/part3/chapter13/8-putting-together.md block 1 ... ok (14ms)
+src/part3/chapter13/8-putting-together.md block 2 ... ok (1ms)
+running 2 tests from ./target/lykn/test/doctest/src__part3__chapter14__1-js-namespace_md.test.js
+src/part3/chapter14/1-js-namespace.md block 1 ... ok (5ms)
+src/part3/chapter14/1-js-namespace.md block 2 ... ok (2ms)
+running 3 tests from ./target/lykn/test/doctest/src__part3__chapter14__2-kernel-passthrough_md.test.js
+src/part3/chapter14/2-kernel-passthrough.md block 1 ... ok (9ms)
+src/part3/chapter14/2-kernel-passthrough.md block 2 ... ok (1ms)
+src/part3/chapter14/2-kernel-passthrough.md block 3 ... ok (544µs)
+running 4 tests from ./target/lykn/test/doctest/src__part3__chapter14__3-library-patterns_md.test.js
+src/part3/chapter14/3-library-patterns.md block 1 ... ok (9ms)
+src/part3/chapter14/3-library-patterns.md block 2 ... ok (4ms)
+src/part3/chapter14/3-library-patterns.md block 3 ... ok (6ms)
+src/part3/chapter14/3-library-patterns.md block 4 ... ok (3ms)
+running 4 tests from ./target/lykn/test/doctest/src__part3__chapter15__1-object-destructuring_md.test.js
+src/part3/chapter15/1-object-destructuring.md block 1 ... ok (8ms)
+src/part3/chapter15/1-object-destructuring.md block 2 ... ok (885µs)
+src/part3/chapter15/1-object-destructuring.md block 3 ... ok (576µs)
+src/part3/chapter15/1-object-destructuring.md block 4 ... ok (517µs)
+running 4 tests from ./target/lykn/test/doctest/src__part3__chapter15__2-array-destructuring_md.test.js
+src/part3/chapter15/2-array-destructuring.md block 1 ... ok (7ms)
+src/part3/chapter15/2-array-destructuring.md block 2 ... ok (477µs)
+src/part3/chapter15/2-array-destructuring.md block 3 ... ok (494µs)
+src/part3/chapter15/2-array-destructuring.md block 4 ... ok (426µs)
+running 10 tests from ./target/lykn/test/doctest/src__part3__chapter15__3-parameter-destructuring_md.test.js
+src/part3/chapter15/3-parameter-destructuring.md block 1 ... ok (11ms)
+src/part3/chapter15/3-parameter-destructuring.md block 2 ... ok (3ms)
+src/part3/chapter15/3-parameter-destructuring.md block 3 ... ok (1ms)
+src/part3/chapter15/3-parameter-destructuring.md block 4 ... ok (1ms)
+src/part3/chapter15/3-parameter-destructuring.md block 5 ... ok (3ms)
+src/part3/chapter15/3-parameter-destructuring.md block 6 ... ok (2ms)
+src/part3/chapter15/3-parameter-destructuring.md block 7 ... ok (3ms)
+src/part3/chapter15/3-parameter-destructuring.md block 8 ... ok (1ms)
+src/part3/chapter15/3-parameter-destructuring.md block 9 ... ok (799µs)
+src/part3/chapter15/3-parameter-destructuring.md block 10 ... ok (1ms)
+running 6 tests from ./target/lykn/test/doctest/src__part3__chapter15__4-spread-rest_md.test.js
+src/part3/chapter15/4-spread-rest.md block 1 ... ok (6ms)
+src/part3/chapter15/4-spread-rest.md block 2 ... ok (1ms)
+src/part3/chapter15/4-spread-rest.md block 3 ... ok (505µs)
+src/part3/chapter15/4-spread-rest.md block 4 ... ok (710µs)
+src/part3/chapter15/4-spread-rest.md block 5 ... ok (646µs)
+src/part3/chapter15/4-spread-rest.md block 6 ... ok (526µs)
+running 2 tests from ./target/lykn/test/doctest/src__part3__chapter15__5-with-immutable-updates_md.test.js
+src/part3/chapter15/5-with-immutable-updates.md block 1 ... ok (7ms)
+src/part3/chapter15/5-with-immutable-updates.md block 2 ... ok (769µs)
+running 5 tests from ./target/lykn/test/doctest/src__part3__chapter15__6-edge-cases_md.test.js
+src/part3/chapter15/6-edge-cases.md block 1 ... ok (6ms)
+src/part3/chapter15/6-edge-cases.md block 2 ... ok (940µs)
+src/part3/chapter15/6-edge-cases.md block 3 ... ok (1ms)
+src/part3/chapter15/6-edge-cases.md block 4 ... ok (283µs)
+src/part3/chapter15/6-edge-cases.md block 5 ... ok (3ms)
+running 4 tests from ./target/lykn/test/doctest/src__part3__chapter16__2-import_md.test.js
+src/part3/chapter16/2-import.md block 1 ... ok (5ms)
+src/part3/chapter16/2-import.md block 2 ... ok (832µs)
+src/part3/chapter16/2-import.md block 3 ... ok (684µs)
+src/part3/chapter16/2-import.md block 4 ... ok (89µs)
+running 4 tests from ./target/lykn/test/doctest/src__part3__chapter16__3-export_md.test.js
+src/part3/chapter16/3-export.md block 1 ... ok (11ms)
+src/part3/chapter16/3-export.md block 2 ... ok (681µs)
+src/part3/chapter16/3-export.md block 3 ... ok (401µs)
+src/part3/chapter16/3-export.md block 4 ... ok (73µs)
+running 1 test from ./target/lykn/test/doctest/src__part3__chapter16__4-dynamic-import_md.test.js
+src/part3/chapter16/4-dynamic-import.md block 1 ... ok (7ms)
+running 3 tests from ./target/lykn/test/doctest/src__part3__chapter16__5-alias-everywhere_md.test.js
+src/part3/chapter16/5-alias-everywhere.md block 1 ... ok (6ms)
+src/part3/chapter16/5-alias-everywhere.md block 2 ... ok (993µs)
+src/part3/chapter16/5-alias-everywhere.md block 3 ... ok (3ms)
+running 1 test from ./target/lykn/test/doctest/src__part3__chapter16__6-module-design_md.test.js
+src/part3/chapter16/6-module-design.md block 1 ... ok (13ms)
+running 1 test from ./target/lykn/test/doctest/src__part3__chapter17__1-why-async_md.test.js
+src/part3/chapter17/1-why-async.md block 1 ... ok (10ms)
+running 2 tests from ./target/lykn/test/doctest/src__part3__chapter17__2-promises_md.test.js
+src/part3/chapter17/2-promises.md block 1 ... ok (10ms)
+src/part3/chapter17/2-promises.md block 2 ... ok (1ms)
+running 3 tests from ./target/lykn/test/doctest/src__part3__chapter17__3-async-await_md.test.js
+src/part3/chapter17/3-async-await.md block 1 ... ok (10ms)
+src/part3/chapter17/3-async-await.md block 2 ... ok (1ms)
+src/part3/chapter17/3-async-await.md block 3 ... ok (877µs)
+running 2 tests from ./target/lykn/test/doctest/src__part3__chapter17__4-error-handling_md.test.js
+src/part3/chapter17/4-error-handling.md block 1 ... ok (12ms)
+src/part3/chapter17/4-error-handling.md block 2 ... ok (6ms)
+running 4 tests from ./target/lykn/test/doctest/src__part3__chapter17__5-combinators_md.test.js
+src/part3/chapter17/5-combinators.md block 1 ... ok (7ms)
+src/part3/chapter17/5-combinators.md block 2 ... ok (851µs)
+src/part3/chapter17/5-combinators.md block 3 ... ok (663µs)
+src/part3/chapter17/5-combinators.md block 4 ... ok (646µs)
+running 3 tests from ./target/lykn/test/doctest/src__part3__chapter17__6-sequential-parallel_md.test.js
+src/part3/chapter17/6-sequential-parallel.md block 1 ... ok (7ms)
+src/part3/chapter17/6-sequential-parallel.md block 2 ... ok (1ms)
+src/part3/chapter17/6-sequential-parallel.md block 3 ... ok (1ms)
+running 1 test from ./target/lykn/test/doctest/src__part3__chapter17__8-closing_md.test.js
+src/part3/chapter17/8-closing.md block 1 ... ok (6ms)
+running 1 test from ./target/lykn/test/doctest/src__part4__chapter18__0-opening_md.test.js
+src/part4/chapter18/0-opening.md block 1 ... ok (5ms)
+running 4 tests from ./target/lykn/test/doctest/src__part4__chapter18__1-obj_md.test.js
+src/part4/chapter18/1-obj.md block 1 ... ok (7ms)
+src/part4/chapter18/1-obj.md block 2 ... ok (2ms)
+src/part4/chapter18/1-obj.md block 3 ... ok (575µs)
+src/part4/chapter18/1-obj.md block 4 ... ok (467µs)
+running 4 tests from ./target/lykn/test/doctest/src__part4__chapter18__2-access-update_md.test.js
+src/part4/chapter18/2-access-update.md block 1 ... ok (4ms)
+src/part4/chapter18/2-access-update.md block 2 ... ok (1ms)
+src/part4/chapter18/2-access-update.md block 3 ... ok (4ms)
+src/part4/chapter18/2-access-update.md block 4 ... ok (7ms)
+running 6 tests from ./target/lykn/test/doctest/src__part4__chapter18__3-object-methods_md.test.js
+src/part4/chapter18/3-object-methods.md block 1 ... ok (7ms)
+src/part4/chapter18/3-object-methods.md block 2 ... ok (1ms)
+src/part4/chapter18/3-object-methods.md block 3 ... ok (789µs)
+src/part4/chapter18/3-object-methods.md block 4 ... ok (583µs)
+src/part4/chapter18/3-object-methods.md block 5 ... ok (706µs)
+src/part4/chapter18/3-object-methods.md block 6 ... ok (552µs)
+running 2 tests from ./target/lykn/test/doctest/src__part4__chapter18__4-prototypes_md.test.js
+src/part4/chapter18/4-prototypes.md block 1 ... ok (7ms)
+src/part4/chapter18/4-prototypes.md block 2 ... ok (2ms)
+running 4 tests from ./target/lykn/test/doctest/src__part4__chapter18__5-copying_md.test.js
+src/part4/chapter18/5-copying.md block 1 ... ok (7ms)
+src/part4/chapter18/5-copying.md block 2 ... ok (514µs)
+src/part4/chapter18/5-copying.md block 3 ... ok (970µs)
+src/part4/chapter18/5-copying.md block 4 ... ok (609µs)
+running 4 tests from ./target/lykn/test/doctest/src__part4__chapter18__6-obj-vs-type_md.test.js
+src/part4/chapter18/6-obj-vs-type.md block 1 ... ok (6ms)
+src/part4/chapter18/6-obj-vs-type.md block 2 ... ok (982µs)
+src/part4/chapter18/6-obj-vs-type.md block 3 ... ok (4ms)
+src/part4/chapter18/6-obj-vs-type.md block 4 ... ok (6ms)
+running 4 tests from ./target/lykn/test/doctest/src__part4__chapter19__1-creating_md.test.js
+src/part4/chapter19/1-creating.md block 1 ... ok (6ms)
+src/part4/chapter19/1-creating.md block 2 ... ok (701µs)
+src/part4/chapter19/1-creating.md block 3 ... ok (1ms)
+src/part4/chapter19/1-creating.md block 4 ... ok (280µs)
+running 4 tests from ./target/lykn/test/doctest/src__part4__chapter19__2-accessing_md.test.js
+src/part4/chapter19/2-accessing.md block 1 ... ok (5ms)
+src/part4/chapter19/2-accessing.md block 2 ... ok (557µs)
+src/part4/chapter19/2-accessing.md block 3 ... ok (246µs)
+src/part4/chapter19/2-accessing.md block 4 ... ok (640µs)
+running 7 tests from ./target/lykn/test/doctest/src__part4__chapter19__3-functional-methods_md.test.js
+src/part4/chapter19/3-functional-methods.md block 1 ... ok (9ms)
+src/part4/chapter19/3-functional-methods.md block 2 ... ok (1ms)
+src/part4/chapter19/3-functional-methods.md block 3 ... ok (1ms)
+src/part4/chapter19/3-functional-methods.md block 4 ... ok (2ms)
+src/part4/chapter19/3-functional-methods.md block 5 ... ok (2ms)
+src/part4/chapter19/3-functional-methods.md block 6 ... ok (954µs)
+src/part4/chapter19/3-functional-methods.md block 7 ... ok (751µs)
+running 2 tests from ./target/lykn/test/doctest/src__part4__chapter19__4-mutating-vs-non_md.test.js
+src/part4/chapter19/4-mutating-vs-non.md block 1 ... ok (6ms)
+src/part4/chapter19/4-mutating-vs-non.md block 2 ... ok (1ms)
+running 4 tests from ./target/lykn/test/doctest/src__part4__chapter19__5-iteration_md.test.js
+src/part4/chapter19/5-iteration.md block 1 ... ok (6ms)
+src/part4/chapter19/5-iteration.md block 2 ... ok (1ms)
+src/part4/chapter19/5-iteration.md block 3 ... ok (1ms)
+src/part4/chapter19/5-iteration.md block 4 ... ok (1ms)
+running 1 test from ./target/lykn/test/doctest/src__part4__chapter19__6-array-like_md.test.js
+src/part4/chapter19/6-array-like.md block 1 ... ok (7ms)
+running 2 tests from ./target/lykn/test/doctest/src__part4__chapter20__0-opening_md.test.js
+src/part4/chapter20/0-opening.md block 1 ... ok (11ms)
+src/part4/chapter20/0-opening.md block 2 ... ok (2ms)
+running 1 test from ./target/lykn/test/doctest/src__part4__chapter20__2-class-syntax_md.test.js
+src/part4/chapter20/2-class-syntax.md block 1 ... ok (9ms)
+running 2 tests from ./target/lykn/test/doctest/src__part4__chapter20__3-fields-private_md.test.js
+src/part4/chapter20/3-fields-private.md block 1 ... ok (7ms)
+src/part4/chapter20/3-fields-private.md block 2 ... ok (2ms)
+running 2 tests from ./target/lykn/test/doctest/src__part4__chapter20__4-accessors-static_md.test.js
+src/part4/chapter20/4-accessors-static.md block 1 ... ok (9ms)
+src/part4/chapter20/4-accessors-static.md block 2 ... ok (907µs)
+running 1 test from ./target/lykn/test/doctest/src__part4__chapter20__5-inheritance_md.test.js
+src/part4/chapter20/5-inheritance.md block 1 ... ok (10ms)
+running 2 tests from ./target/lykn/test/doctest/src__part4__chapter20__6-functional-alternative_md.test.js
+src/part4/chapter20/6-functional-alternative.md block 1 ... ok (12ms)
+src/part4/chapter20/6-functional-alternative.md block 2 ... ok (10ms)
+running 1 test from ./target/lykn/test/doctest/src__part4__chapter21__1-iteration-protocol_md.test.js
+src/part4/chapter21/1-iteration-protocol.md block 1 ... ok (7ms)
+running 2 tests from ./target/lykn/test/doctest/src__part4__chapter21__2-consuming_md.test.js
+src/part4/chapter21/2-consuming.md block 1 ... ok (9ms)
+src/part4/chapter21/2-consuming.md block 2 ... ok (2ms)
+running 6 tests from ./target/lykn/test/doctest/src__part4__chapter21__3-genfunc_md.test.js
+src/part4/chapter21/3-genfunc.md block 1 ... ok (12ms)
+src/part4/chapter21/3-genfunc.md block 2 ... ok (1ms)
+src/part4/chapter21/3-genfunc.md block 3 ... ok (2ms)
+src/part4/chapter21/3-genfunc.md block 4 ... ok (1ms)
+src/part4/chapter21/3-genfunc.md block 5 ... ok (2ms)
+src/part4/chapter21/3-genfunc.md block 6 ... ok (2ms)
+running 3 tests from ./target/lykn/test/doctest/src__part4__chapter21__4-genfn_md.test.js
+src/part4/chapter21/4-genfn.md block 1 ... ok (8ms)
+src/part4/chapter21/4-genfn.md block 2 ... ok (4ms)
+src/part4/chapter21/4-genfn.md block 3 ... ok (3ms)
+running 3 tests from ./target/lykn/test/doctest/src__part4__chapter21__5-async-generators_md.test.js
+src/part4/chapter21/5-async-generators.md block 1 ... ok (11ms)
+src/part4/chapter21/5-async-generators.md block 2 ... ok (903µs)
+src/part4/chapter21/5-async-generators.md block 3 ... ok (2ms)
+running 1 test from ./target/lykn/test/doctest/src__part4__chapter21__6-when-generators_md.test.js
+src/part4/chapter21/6-when-generators.md block 1 ... ok (7ms)
+running 5 tests from ./target/lykn/test/doctest/src__part4__chapter22__1-map_md.test.js
+src/part4/chapter22/1-map.md block 1 ... ok (7ms)
+src/part4/chapter22/1-map.md block 2 ... ok (749µs)
+src/part4/chapter22/1-map.md block 3 ... ok (1ms)
+src/part4/chapter22/1-map.md block 4 ... ok (1ms)
+src/part4/chapter22/1-map.md block 5 ... ok (1ms)
+running 4 tests from ./target/lykn/test/doctest/src__part4__chapter22__2-set_md.test.js
+src/part4/chapter22/2-set.md block 1 ... ok (7ms)
+src/part4/chapter22/2-set.md block 2 ... ok (1ms)
+src/part4/chapter22/2-set.md block 3 ... ok (1ms)
+src/part4/chapter22/2-set.md block 4 ... ok (766µs)
+running 2 tests from ./target/lykn/test/doctest/src__part4__chapter22__3-weak-collections_md.test.js
+src/part4/chapter22/3-weak-collections.md block 1 ... ok (11ms)
+src/part4/chapter22/3-weak-collections.md block 2 ... ok (2ms)
+running 2 tests from ./target/lykn/test/doctest/src__part4__chapter22__4-functional-style_md.test.js
+src/part4/chapter22/4-functional-style.md block 1 ... ok (11ms)
+src/part4/chapter22/4-functional-style.md block 2 ... ok (2ms)
+running 2 tests from ./target/lykn/test/doctest/src__part4__chapter23__1-what-symbols-are_md.test.js
+src/part4/chapter23/1-what-symbols-are.md block 1 ... ok (7ms)
+src/part4/chapter23/1-what-symbols-are.md block 2 ... ok (2ms)
+running 1 test from ./target/lykn/test/doctest/src__part4__chapter23__2-well-known_md.test.js
+src/part4/chapter23/2-well-known.md block 1 ... ok (10ms)
+running 1 test from ./target/lykn/test/doctest/src__part4__chapter23__3-global-registry_md.test.js
+src/part4/chapter23/3-global-registry.md block 1 ... ok (8ms)
+running 1 test from ./target/lykn/test/doctest/src__part5__chapter24__0-opening_md.test.js
+src/part5/chapter24/0-opening.md block 1 ... ok (5ms)
+running 3 tests from ./target/lykn/test/doctest/src__part5__chapter24__1-regex-in-lykn_md.test.js
+src/part5/chapter24/1-regex-in-lykn.md block 1 ... ok (5ms)
+src/part5/chapter24/1-regex-in-lykn.md block 2 ... ok (1ms)
+src/part5/chapter24/1-regex-in-lykn.md block 3 ... ok (896µs)
+running 1 test from ./target/lykn/test/doctest/src__part5__chapter24__2-pattern-syntax_md.test.js
+src/part5/chapter24/2-pattern-syntax.md block 1 ... ok (6ms)
+running 1 test from ./target/lykn/test/doctest/src__part5__chapter24__3-flags_md.test.js
+src/part5/chapter24/3-flags.md block 1 ... ok (6ms)
+running 4 tests from ./target/lykn/test/doctest/src__part5__chapter24__4-methods_md.test.js
+src/part5/chapter24/4-methods.md block 1 ... ok (8ms)
+src/part5/chapter24/4-methods.md block 2 ... ok (862µs)
+src/part5/chapter24/4-methods.md block 3 ... ok (977µs)
+src/part5/chapter24/4-methods.md block 4 ... ok (1ms)
+running 3 tests from ./target/lykn/test/doctest/src__part5__chapter24__5-groups_md.test.js
+src/part5/chapter24/5-groups.md block 1 ... ok (7ms)
+src/part5/chapter24/5-groups.md block 2 ... ok (1ms)
+src/part5/chapter24/5-groups.md block 3 ... ok (1ms)
+running 1 test from ./target/lykn/test/doctest/src__part5__chapter24__6-lookaround_md.test.js
+src/part5/chapter24/6-lookaround.md block 1 ... ok (8ms)
+running 1 test from ./target/lykn/test/doctest/src__part5__chapter24__7-common-patterns_md.test.js
+src/part5/chapter24/7-common-patterns.md block 1 ... ok (9ms)
+running 5 tests from ./target/lykn/test/doctest/src__part5__chapter25__1-dates_md.test.js
+src/part5/chapter25/1-dates.md block 1 ... ok (7ms)
+src/part5/chapter25/1-dates.md block 2 ... ok (1ms)
+src/part5/chapter25/1-dates.md block 3 ... ok (912µs)
+src/part5/chapter25/1-dates.md block 4 ... ok (609µs)
+src/part5/chapter25/1-dates.md block 5 ... ok (942µs)
+running 4 tests from ./target/lykn/test/doctest/src__part5__chapter25__2-json_md.test.js
+src/part5/chapter25/2-json.md block 1 ... ok (6ms)
+src/part5/chapter25/2-json.md block 2 ... ok (5ms)
+src/part5/chapter25/2-json.md block 3 ... ok (714µs)
+src/part5/chapter25/2-json.md block 4 ... ok (1ms)
+running 5 tests from ./target/lykn/test/doctest/src__part5__chapter25__3-math_md.test.js
+src/part5/chapter25/3-math.md block 1 ... ok (4ms)
+src/part5/chapter25/3-math.md block 2 ... ok (2ms)
+src/part5/chapter25/3-math.md block 3 ... ok (6ms)
+src/part5/chapter25/3-math.md block 4 ... ok (521µs)
+src/part5/chapter25/3-math.md block 5 ... ok (646µs)
+running 1 test from ./target/lykn/test/doctest/src__part5__chapter26__0-opening_md.test.js
+src/part5/chapter26/0-opening.md block 1 ... ok (4ms)
+running 1 test from ./target/lykn/test/doctest/src__part5__chapter26__1-what-is-proxy_md.test.js
+src/part5/chapter26/1-what-is-proxy.md block 1 ... ok (11ms)
+running 3 tests from ./target/lykn/test/doctest/src__part5__chapter26__2-traps_md.test.js
+src/part5/chapter26/2-traps.md block 1 ... ok (10ms)
+src/part5/chapter26/2-traps.md block 2 ... ok (3ms)
+src/part5/chapter26/2-traps.md block 3 ... ok (2ms)
+running 3 tests from ./target/lykn/test/doctest/src__part5__chapter26__4-patterns_md.test.js
+src/part5/chapter26/4-patterns.md block 1 ... ok (14ms)
+src/part5/chapter26/4-patterns.md block 2 ... ok (1ms)
+src/part5/chapter26/4-patterns.md block 3 ... ok (1ms)
+running 1 test from ./target/lykn/test/doctest/src__part5__chapter26__6-revocable_md.test.js
+src/part5/chapter26/6-revocable.md block 1 ... ok (7ms)
+running 2 tests from ./target/lykn/test/doctest/src__part6__chapter27__2-dom-selection_md.test.js
+src/part6/chapter27/2-dom-selection.md block 1 ... ok (9ms)
+src/part6/chapter27/2-dom-selection.md block 2 ... ok (683µs)
+running 4 tests from ./target/lykn/test/doctest/src__part6__chapter27__3-creating-modifying_md.test.js
+src/part6/chapter27/3-creating-modifying.md block 1 ... ok (8ms)
+src/part6/chapter27/3-creating-modifying.md block 2 ... ok (748µs)
+src/part6/chapter27/3-creating-modifying.md block 3 ... ok (472µs)
+src/part6/chapter27/3-creating-modifying.md block 4 ... ok (1ms)
+running 4 tests from ./target/lykn/test/doctest/src__part6__chapter27__4-events_md.test.js
+src/part6/chapter27/4-events.md block 1 ... ok (7ms)
+src/part6/chapter27/4-events.md block 2 ... ok (2ms)
+src/part6/chapter27/4-events.md block 3 ... ok (664µs)
+src/part6/chapter27/4-events.md block 4 ... ok (1ms)
+running 3 tests from ./target/lykn/test/doctest/src__part6__chapter27__5-fetch_md.test.js
+src/part6/chapter27/5-fetch.md block 1 ... ok (9ms)
+src/part6/chapter27/5-fetch.md block 2 ... ok (4ms)
+src/part6/chapter27/5-fetch.md block 3 ... ok (2ms)
+running 2 tests from ./target/lykn/test/doctest/src__part6__chapter27__6-storage_md.test.js
+src/part6/chapter27/6-storage.md block 1 ... ok (7ms)
+src/part6/chapter27/6-storage.md block 2 ... ok (1ms)
+running 1 test from ./target/lykn/test/doctest/src__part6__chapter27__7-minimal-app_md.test.js
+src/part6/chapter27/7-minimal-app.md block 1 ... ok (15ms)
+running 2 tests from ./target/lykn/test/doctest/src__part6__chapter28__3-file-system_md.test.js
+src/part6/chapter28/3-file-system.md block 1 ... ok (8ms)
+src/part6/chapter28/3-file-system.md block 2 ... ok (1ms)
+running 3 tests from ./target/lykn/test/doctest/src__part6__chapter28__4-http-servers_md.test.js
+src/part6/chapter28/4-http-servers.md block 1 ... ok (9ms)
+src/part6/chapter28/4-http-servers.md block 2 ... ok (3ms)
+src/part6/chapter28/4-http-servers.md block 3 ... ok (2ms)
+running 1 test from ./target/lykn/test/doctest/src__part6__chapter28__5-streams_md.test.js
+src/part6/chapter28/5-streams.md block 1 ... ok (8ms)
+running 2 tests from ./target/lykn/test/doctest/src__part6__chapter28__6-environment_md.test.js
+src/part6/chapter28/6-environment.md block 1 ... ok (7ms)
+src/part6/chapter28/6-environment.md block 2 ... ok (320µs)
+running 0 tests from ./target/lykn/test/doctest/src__part6__chapter29__1-philosophy_md.test.js
+running 0 tests from ./target/lykn/test/doctest/src__part6__chapter29__2-writing-tests_md.test.js
+running 0 tests from ./target/lykn/test/doctest/src__part6__chapter29__3-assertions_md.test.js
+running 0 tests from ./target/lykn/test/doctest/src__part6__chapter29__4-suites-steps_md.test.js
+running 0 tests from ./target/lykn/test/doctest/src__part6__chapter29__5-test-compiles_md.test.js
+running 3 tests from ./target/lykn/test/doctest/src__part6__chapter29__6-markdown-testing_md.test.js
+src/part6/chapter29/6-markdown-testing.md block 1 ... ok (5ms)
+src/part6/chapter29/6-markdown-testing.md block 2 ... ok (2ms)
+src/part6/chapter29/6-markdown-testing.md block 3 ... ok (5ms)
+running 3 tests from ./target/lykn/test/doctest/src__part6__chapter30__4-lykn-cli_md.test.js
+src/part6/chapter30/4-lykn-cli.md block 1 ... ok (10ms)
+src/part6/chapter30/4-lykn-cli.md block 2 ... ok (928µs)
+src/part6/chapter30/4-lykn-cli.md block 3 ... ok (868µs)
+running 0 tests from ./target/lykn/test/doctest/src__part7__chapter32__2-reader_md.test.js
+running 2 tests from ./target/lykn/test/doctest/src__part7__chapter32__3-compiler_md.test.js
+src/part7/chapter32/3-compiler.md block 1 ... ok (4ms)
+src/part7/chapter32/3-compiler.md block 2 ... ok (2ms)
+running 1 test from ./target/lykn/test/doctest/src__part7__chapter33__3-macros_md.test.js
+src/part7/chapter33/3-macros.md block 1 ... ok (4ms)
+running 1 test from ./target/lykn/test/doctest/src__part8__chapter36__2-the-ir_md.test.js
+src/part8/chapter36/2-the-ir.md block 1 ... ok (14ms)
+running 4 tests from ./target/lykn/test/doctest/src__part8__chapter36__3-parser_md.test.js
+src/part8/chapter36/3-parser.md block 1 ... ok (15ms)
+src/part8/chapter36/3-parser.md block 2 ... ok (4ms)
+src/part8/chapter36/3-parser.md block 3 ... ok (2ms)
+src/part8/chapter36/3-parser.md block 4 ... ok (5ms)
+running 2 tests from ./target/lykn/test/doctest/src__part8__chapter36__4-renderer_md.test.js
+src/part8/chapter36/4-renderer.md block 1 ... ok (25ms)
+src/part8/chapter36/4-renderer.md block 2 ... ok (3ms)
+running 1 test from ./target/lykn/test/doctest/src__part8__chapter36__5-cli_md.test.js
+src/part8/chapter36/5-cli.md block 1 ... ok (27ms)
+running 1 test from ./target/lykn/test/doctest/src__part8__chapter37__2-data-model_md.test.js
+src/part8/chapter37/2-data-model.md block 1 ... ok (11ms)
+running 1 test from ./target/lykn/test/doctest/src__part8__chapter37__3-storage_md.test.js
+src/part8/chapter37/3-storage.md block 1 ... ok (28ms)
+running 1 test from ./target/lykn/test/doctest/src__part8__chapter37__4-codes_md.test.js
+src/part8/chapter37/4-codes.md block 1 ... ok (13ms)
+running 3 tests from ./target/lykn/test/doctest/src__part8__chapter37__5-routes_md.test.js
+src/part8/chapter37/5-routes.md block 1 ... ok (12ms)
+src/part8/chapter37/5-routes.md block 2 ... ok (4ms)
+src/part8/chapter37/5-routes.md block 3 ... ok (8ms)
+running 1 test from ./target/lykn/test/doctest/src__part8__chapter37__6-server_md.test.js
+src/part8/chapter37/6-server.md block 1 ... ok (13ms)
+running 2 tests from ./target/lykn/test/doctest/src__part8__chapter38__2-state_md.test.js
+src/part8/chapter38/2-state.md block 1 ... ok (11ms)
+src/part8/chapter38/2-state.md block 2 ... ok (2ms)
+running 2 tests from ./target/lykn/test/doctest/src__part8__chapter38__3-api_md.test.js
+src/part8/chapter38/3-api.md block 1 ... ok (14ms)
+src/part8/chapter38/3-api.md block 2 ... ok (5ms)
+running 1 test from ./target/lykn/test/doctest/src__part8__chapter38__4-render_md.test.js
+src/part8/chapter38/4-render.md block 1 ... ok (19ms)
+running 1 test from ./target/lykn/test/doctest/src__part8__chapter38__5-wiring_md.test.js
+src/part8/chapter38/5-wiring.md block 1 ... ok (14ms)
+running 1 test from ./target/lykn/test/doctest/src__part8__chapter38__6-deploy_md.test.js
+src/part8/chapter38/6-deploy.md block 1 ... ok (6ms)
+
+ok | 431 passed | 0 failed (9s)
+
