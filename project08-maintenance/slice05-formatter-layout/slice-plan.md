@@ -1,7 +1,7 @@
 ---
 project: project08-maintenance
 slice: slice05-formatter-layout
-version: "1.15"
+version: "1.16"
 status: active
 planned-release: null
 depends-on: []
@@ -268,6 +268,10 @@ layout candidate. The correction is scoped to the renderer during the
 native transport. The 17 default-width and runtime checks passed on the
 initial build, so those remain regression gates.
 
+[Iteration 05](cc-prompt-iteration05.md) addresses a second-pass discrepancy
+on the real 60-column goal-planning golden. The full gate, exact default
+corpus and default runtime replay passed on the native candidate.
+
 ## Version history
 
 - 2026-12-13 v1.0: Gave #10 a dedicated layout/width delivery home and policy gate.
@@ -317,3 +321,6 @@ initial build, so those remain regression gates.
 
 - 2026-12-14 v1.15. Recorded the concrete layout and lint corrections
   required before accepting the release-compatible formatter.
+
+- 2026-12-14 v1.16. Recorded the narrow-width fixed-point regression
+  discovered by replaying the actual reference corpus.
