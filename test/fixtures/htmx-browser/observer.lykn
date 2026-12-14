@@ -163,6 +163,7 @@
           (bind repeated detail:parameters:tag)
           (repeated:push "green")
           (detail:parameters:set "extra" "from-config")
+          (set! detail:parameters:note "changed")
           (set! detail:path (+ detail:path "&mutated=1"))
           (Object:defineProperty detail:headers "X-Lykn-Config"
             (obj :value "changed" :enumerable true :configurable true :writable true))
