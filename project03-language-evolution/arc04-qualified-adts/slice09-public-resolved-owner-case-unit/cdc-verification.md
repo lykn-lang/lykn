@@ -77,3 +77,32 @@ This accepts owned declarations and the existing flat field consumer. It does
 not close PO-02/03, activate lexical aliases/qualified syntax/nominal runtime,
 change guards, or accept all S09 rows. No source/planning edits, external Git
 actions, integration, push, or publication were performed by this reviewer.
+
+## Delivery 01, held after independent source review
+
+Sol reviewed `29ef52d9` (tree `a6480cfe`) on published release
+`7fb021a3`. `c63a9aed` retained the accepted PO-01 patch and the new
+release supplied scoped `let` ahead of S09. The independent full and cold
+gates passed. All 15 frozen artifacts and eight actual runtime executions
+agreed with the refreshed release baseline. The
+[review](artifacts/delivery01-cdc-hold.md) and
+[replay packet](artifacts/delivery01-cdc-hold.tar.gz) retain those
+observations and the three material alias findings. [Delivery 02](cc-prompt-iteration02.md)
+corrects those source roles before final acceptance. The
+[release replay](artifacts/release-rebase-replay.tar.gz) retains the rebase
+range comparison and the 12-case scoped-let baseline.
+
+## Delivery 02, one scalar result-shape case held
+
+Sol independently replayed `8d081a74` (tree `bc880e99`) and
+confirmed the three original initializer-role fixes. Full canonical
+checks, 36 focused checks, 102 cold materialized tests, 15 exact output
+comparisons and all eight ordinary executions passed. The remaining
+case is a scoped-let initializer that consumes the sole result of a
+macro. The new observer sees the array before the single-value consumer
+forwards its item. The 24-case census distinguishes this actual value
+from a direct-statement expansion whose item is discarded. The
+[review](artifacts/delivery02-cdc-hold.md) and
+[replay packet](artifacts/delivery02-cdc-hold.tar.gz) retain both outcomes.
+[Delivery 03](cc-prompt-iteration03.md) applies that existing distinction
+to private alias observation.

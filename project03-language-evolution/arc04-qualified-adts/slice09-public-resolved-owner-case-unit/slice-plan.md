@@ -3,7 +3,7 @@ project: project03-language-evolution
 arc: arc04-qualified-adts
 slice: slice09-public-resolved-owner-case-unit
 status: active
-version: "1.1"
+version: "1.4"
 depends-on: [slice08-native-resolved-owner-case-unit]
 ---
 
@@ -17,6 +17,12 @@ The source checkout is `.worktrees/contract-predicate-lowering`, branch
 `39d01e681f55a92e5d1c1355cf5634c83b42f79d`. Autonomous Mode uses
 Luna 6 High CC and separate Sol 6.1 High CDC. Sync from GitHub before
 source commits and keep release integration linear and separately authorized.
+
+Delivery 01 rebased during implementation onto published `7fb021a3`
+after the local release fast-forward. The first delivery moved from
+`592465fc` to patch-equivalent `c63a9aed`. The new scoped `let` forms
+bring their initializer and body scope, earlier-pair visibility, and
+restoration into PO-02's source occurrence proof.
 
 ## Outcome
 
@@ -86,6 +92,8 @@ and materialized entry points. The first prompt is ready on that basis.
 | --- | --- | --- | --- |
 | 2026-12-14 | [Initial CC prompt](cc-prompt.md) | Unit-owned public declarations and cases with the existing flat field consumer | Issued |
 | 2026-12-14 | [Delivery 01](cc-prompt-iteration01.md) | Source occurrence requests and whole and fragment finalization | Issued from independently accepted `592465fc` |
+| 2026-12-14 | [Delivery 02](cc-prompt-iteration02.md) | Correct the alias initializer observation and distinguish lexical names, literals and annotations | Assigned after independent review held `29ef52d9` |
+| 2026-12-14 | [Delivery 03](cc-prompt-iteration03.md) | Observe the sole macro result actually forwarded by the scalar initializer consumer | Assigned after independent review held one result-shape case at `8d081a74` |
 
 ## Version history
 
@@ -95,3 +103,12 @@ and materialized entry points. The first prompt is ready on that basis.
   case facts at `592465fc`. Issue the source request and finalization
   assignment, including already consumed callable header slots. Keep
   qualified namespace collision enforcement with S11.
+- 2026-12-14 v1.2. Record the concurrent release advance to `7fb021a3`
+  and composition with its new scoped `let` support. The original prompt
+  and its earlier acceptance retain their exact source pins.
+- 2026-12-14 v1.3. Preserve the held candidate and consolidate the three
+  independent alias initializer findings in delivery 02. The five
+  original criteria and the later guard and activation scope carry forward.
+- 2026-12-14 v1.4. Preserve the independent 24-case result-shape census.
+  Correct the scalar scoped-let observation while retaining the existing
+  statement outcomes, rejection behavior and original criteria.
