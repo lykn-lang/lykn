@@ -1,6 +1,6 @@
 ---
 status: active
-version: "1.5"
+version: "1.6"
 ---
 
 # Ordinary trigger language and activation
@@ -13,11 +13,12 @@ Autonomous implementation is now dispatched. No Operator slice pause is needed.
 
 ## Assignment
 
-- Current issued prompt: cc-prompt-iteration03.md, succeeding preserved initial
-  and iterations01–02. Exact0c97 cache/filter preview was withdrawn before CUA
-  for a generated fixture use before its const declaration. Exact185c remains
-  qualified four-count three-transport engineering smoke. Full native/TR
-  acceptance remains pending; correction count is three of five.
+- Current issued prompt: cc-prompt-iteration04.md, succeeding preserved initial
+  and iterations01–03. Exact259's real cache/filter comparison agreed on all51
+  HTTP keys but exposed a shared guessed-token oracle and an in-flight cache
+  reprocess confound. Split parser fields and idle/changed-attribute controls
+  resolve those claims. Full native/TR acceptance remains pending; correction
+  count is four of five.
 - CC: fresh Luna6/high context arc03_trigger_cc. Reviewer: distinct Luna6/high
   arc03_review. CDC: Sol6.1/high. Root owns in-app CUA and isolated exact gates.
 - Prepared immutable input: d257c9e0a4b12be56a62ee17397d560ed918018a; product
@@ -285,4 +286,15 @@ evidence only; all six rows and complete45+15 reconciliation remain open.
 | cc-prompt.md | 2026-12-14 | Initial ordinary-trigger assignment, dispatched after accepted S03 and completed intake | superseded by preserved refinements |
 | cc-prompt-iteration01.md | 2026-12-14 | Initial prompt; actual c0 default-cancel and empty-attribute presence findings | superseded; source repairs retained for verification |
 | cc-prompt-iteration02.md | 2026-12-14 | Iteration01;20bd forbidden inline fixture glue, unchecked reflection and coalesced form-presence guard | superseded;185c smoke and0c97 preview preserve provenance |
-| cc-prompt-iteration03.md | 2026-12-14 | Iteration02;0c97 actual generated runner uses workArea before declaration | active; source reorder and fresh real browser proof pending |
+| cc-prompt-iteration03.md | 2026-12-14 | Iteration02;0c97 actual generated runner uses workArea before declaration | superseded;259 executes120 observations across three transports, with fixture discrepancies preserved |
+| cc-prompt-iteration04.md | 2026-12-14 | Iteration03;259 token oracle and confounded cache lifecycle, retained truthy-fallback discriminator and existing TR-05 submitter source findings | active; fresh split field/idle lifecycle and ordinary native submitter evidence pending |
+
+Version1.6 preserves259's actual three-native/72-programmatic comparison and
+all51 matching HTTP keys without converting the seven failed expectations into
+product findings. Iteration04 corrects the observed single-space token oracle,
+isolates idle and changed-attribute cache controls, and supplies the already
+required false-event/true-global lookup discriminator. All six rows remain open;
+the same source scope and five-correction cap continue. Parent/CDC source
+inspection also coalesces the original TR-05 detached-submit routing versus
+value cleanup and owner-button fallback distinctions into this issued pass,
+with real paired native/request witnesses still owed.
