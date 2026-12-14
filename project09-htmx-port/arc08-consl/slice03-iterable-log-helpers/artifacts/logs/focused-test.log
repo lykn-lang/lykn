@@ -1,0 +1,102 @@
+  test/lib/consl-lines_test.lykn -> target/lykn/test/test/lib/consl-lines_test.js
+  test/lib/consl_test.lykn -> target/lykn/test/test/lib/consl_test.js
+Compiled 2 .lykn test file(s) to target/lykn/test.
+running 5 tests from ./target/lykn/test/test/lib/consl-lines_test.js
+log-lines streams original mixed values and returns void ...
+------- output -------
+literal %s
+42
+true
+{ probe: 7 }
+consl-a08-s03 first physical line
+second physical line
+set one
+2
+true
+----- output end -----
+log-lines streams original mixed values and returns void ... ok (542µs)
+log-lines-with formats a Set once per value and returns void ...
+------- output -------
+"hello"
+42
+true
+----- output end -----
+log-lines-with formats a Set once per value and returns void ... ok (126µs)
+log-lines-with skips formatter for empty input ... ok (158µs)
+formatter failure keeps identity and closes before requesting another value ...
+------- output -------
+consl-a08-s03 formatter prior log
+----- output end -----
+formatter failure keeps identity and closes before requesting another value ... ok (191µs)
+iterator next failure keeps identity and runs generator finally once ...
+------- output -------
+consl-a08-s03 iterator prior log
+----- output end -----
+iterator next failure keeps identity and runs generator finally once ... ok (128µs)
+running 12 tests from ./target/lykn/test/test/lib/consl_test.js
+consl retains all nineteen own enumerable native getter methods ... ok (517µs)
+consl calls every native standard method ...
+------- post-test output -------
+consl-a08-s02 debug [ "left", 3 ]
+consl-a08-s02 error [ "left", 3 ]
+consl-a08-s02 info [ "left", 3 ]
+consl-a08-s02 log [ "left", 3 ]
+┌───────┬───────────────────────┐
+│ (idx) │ Values                │
+├───────┼───────────────────────┤
+│ scope │ "consl-a08-s02 table" │
+│ value │ 3                     │
+└───────┴───────────────────────┘
+Trace: consl-a08-s02 trace [ "left", 3 ]
+    at file:///Users/oubiwann/lab/lykn/lang/.worktrees/project09-arc08-slice03/target/lykn/test/test/lib/consl_test.js:36:28
+    at innerWrapped (ext:cli/40_test.js:300:11)
+    at exitSanitizer (ext:cli/40_test.js:201:33)
+    at outerWrapped (ext:cli/40_test.js:239:28)
+consl-a08-s02 warn [ "left", 3 ]
+{ scope: "consl-a08-s02 dir", value: 3 }
+consl-a08-s02 dirxml [ "left", 3 ]
+consl-a08-s02 method inventory: 1
+consl-a08-s02 group
+  consl-a08-s02 collapsed
+consl-a08-s02 method timer: 0.012ms
+consl-a08-s02 method timer: 0.031ms
+----- post-test output end -----
+consl calls every native standard method ... ok (768µs)
+consl extraction keeps the native receiver and variadic arguments ...
+------- post-test output -------
+consl-a08-s02 extracted [ "first", 42, true ]
+----- post-test output end -----
+consl extraction keeps the native receiver and variadic arguments ... ok (37µs)
+native and consl calls share count state ...
+------- post-test output -------
+consl-a08-s02 shared count: 1
+consl-a08-s02 shared count: 2
+consl-a08-s02 shared count: 1
+----- post-test output end -----
+native and consl calls share count state ... ok (71µs)
+native and consl calls share timer state ...
+------- post-test output -------
+consl-a08-s02 shared timer: 0.027ms
+consl-a08-s02 shared timer: 0.046ms
+consl-a08-s02 reverse timer: 0.005ms
+consl-a08-s02 reverse timer: 0.016ms
+----- post-test output end -----
+native and consl calls share timer state ... ok (151µs)
+consl preserves native defaults for omitted labels ...
+------- post-test output -------
+default: 1
+default: 2
+default: 1
+default: 0.006ms
+default: 0.016ms
+----- post-test output end -----
+consl preserves native defaults for omitted labels ... ok (128µs)
+consl forwards real extra task calls and their result ... ok (73µs)
+consl reflection follows current native keys and projected descriptors ... ok (285µs)
+consl owns both line helpers as immutable enumerable data functions ... ok (128µs)
+consl preserves symbols, inherited names, and actual absence ... ok (96µs)
+consl reports the current native prototype and stays extensible ... ok (42µs)
+consl rejects mutations without changing native descriptors or reflection ... ok (465µs)
+
+ok | 17 passed | 0 failed (33ms)
+

@@ -1,0 +1,5 @@
+error: Uncaught (in promise) NotCapable: Requires read access to "./target/consumer/package/deno.json", run again with the --allow-read flag
+const manifest = JSON.parse(await Deno.readTextFile(manifestPath));
+                                       ^
+    at Object.readTextFile (ext:deno_fs/30_fs.js:1:10048)
+    at file:///private/tmp/lykn-p09-consl-a08-s03-cc-6a823051/target/consumer/prepare-consumer.js:3:40

@@ -1,0 +1,136 @@
+(import "@lykn/consl" consl)
+
+(func ensure :args (:boolean passed :string label) :body
+  (if (not passed) (throw (new Error label))))
+
+;; Exact definition from the accepted contracts example.
+(func format-value
+  (:args (:string s)
+   :returns :string
+   :body (+ "\"" s "\""))
+
+  (:args (:number n)
+   :returns :string
+   :body (+ "" n))
+
+  (:args (:boolean b)
+   :returns :string
+   :body (if b "true" "false")))
+
+(genfunc ordered-values :args () :yields :string :body
+  (console:log "consl-a08-s03 yield alpha")
+  (yield "alpha")
+  (console:log "consl-a08-s03 yield beta")
+  (yield "beta")
+  (console:log "consl-a08-s03 iteration done"))
+
+(func ordered-formatter :args (:string value) :returns :string :body
+  (console:log (template "consl-a08-s03 format " value))
+  (template "consl-a08-s03 log " value))
+
+(genfunc formatter-failure-values
+  :args (:any closed)
+  :yields :string
+  :body
+  (try
+    (do
+      (yield "consl-a08-s03 formatter prior log")
+      (yield "reject")
+      (console:log "UNEXPECTED: consl-a08-s03 formatter advanced")
+      (yield "UNEXPECTED: consl-a08-s03 extra value"))
+    (finally
+      (swap! closed (fn (:number value) (+ value 1)))
+      (console:log "consl-a08-s03 formatter iterator closed"))))
+
+(genfunc iterator-failure-values
+  :args (:any sentinel :any closed)
+  :yields :string
+  :body
+  (try
+    (do
+      (yield "consl-a08-s03 iterator prior log")
+      (throw sentinel))
+    (finally
+      (swap! closed (fn (:number value) (+ value 1)))
+      (console:log "consl-a08-s03 failing iterator closed"))))
+
+(func check-failures :args () :body
+  (bind formatter-error (new Error "consl-a08-s03 formatter sentinel"))
+  (bind formatter-closed (cell 0))
+  (bind formatter-caught (cell false))
+  (try
+    (consl:log-lines-with
+      (fn (:string value)
+        (if (= value "reject")
+          (throw formatter-error))
+        value)
+      (formatter-failure-values formatter-closed))
+    (catch err
+      (ensure (Object:is err formatter-error) "formatter error identity changed")
+      (reset! formatter-caught true)))
+  (ensure (and (express formatter-caught) (= (express formatter-closed) 1))
+    "formatter error must stop iteration and close exactly once")
+
+  (bind iterator-error (new Error "consl-a08-s03 iterator sentinel"))
+  (bind iterator-closed (cell 0))
+  (bind iterator-caught (cell false))
+  (try
+    (consl:log-lines (iterator-failure-values iterator-error iterator-closed))
+    (catch err
+      (ensure (Object:is err iterator-error) "iterator error identity changed")
+      (reset! iterator-caught true)))
+  (ensure (and (express iterator-caught) (= (express iterator-closed) 1))
+    "iteration error must propagate and generator finally must run once"))
+
+(func run-checks :args () :returns :string :body
+  (ensure
+    (and (= (js:typeof consl:log-lines) "function")
+         (= (js:typeof consl:log-lines-with) "function")
+         (Object:has-own consl "logLines")
+         (Object:has-own consl "logLinesWith"))
+    "Expected both line helpers on the staged default facade")
+
+  (consl:log "consl-a08-s03 raw begin")
+  (ensure (= (consl:log-lines
+               (array "literal %s" 42 true (obj :probe 7)
+                      "consl-a08-s03 first physical line\nsecond physical line"))
+             undefined)
+    "log-lines must return void")
+  (consl:log "consl-a08-s03 raw end")
+
+  (consl:log "consl-a08-s03 formatted begin")
+  (ensure (= (consl:log-lines-with format-value
+               (new Set (array "hello" 42 true))) undefined)
+    "log-lines-with must return void")
+  (consl:log "consl-a08-s03 formatted end")
+
+  (consl:log "consl-a08-s03 empty begin")
+  (ensure (= (consl:log-lines (array)) undefined) "empty log-lines must return void")
+  (ensure
+    (= (consl:log-lines-with
+         (fn (:any item) (throw (new Error "UNEXPECTED: empty formatter invoked")))
+         (new Set)) undefined)
+    "empty log-lines-with must return void")
+  (consl:log "consl-a08-s03 empty end")
+
+  (consl:log-lines-with ordered-formatter (ordered-values))
+  (check-failures)
+  "PASS: both staged helpers; unary formatting; iterator order and cleanup; exact errors")
+
+(func run-browser :args (:object result) :body
+  (try
+    (do
+      (set! result:text-content "RUNNING: consl-a08-s03")
+      (bind verdict (run-checks))
+      (set! result:text-content verdict)
+      (consl:log "consl-a08-s03 browser" verdict))
+    (catch err
+      (set! result:text-content (template "FAIL: " err:message))
+      (console:error "consl-a08-s03 browser failure" err))))
+
+(if (= (js:typeof document) "undefined")
+  (console:log (run-checks))
+  (do
+    (bind result (document:get-element-by-id "consl-result"))
+    (bind button (document:get-element-by-id "consl-run"))
+    (button:add-event-listener "click" (fn (:any _) (run-browser result)))))

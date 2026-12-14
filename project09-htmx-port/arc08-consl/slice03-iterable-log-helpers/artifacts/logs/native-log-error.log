@@ -1,0 +1,3 @@
+consl-a08-s03 native log-lines prior log
+consl-a08-s03 native log-lines-with prior log
+PASS: both helpers preserved exact native errors and closed their iterators once

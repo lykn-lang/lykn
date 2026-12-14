@@ -1,0 +1,12 @@
+(bind sentinel (new Error "consl-a08-s03 exact native inspector sentinel"))
+(bind inspectable (obj))
+(Object:define-property inspectable (Symbol:for "Deno.customInspect")
+  (obj :value (fn () (throw sentinel))))
+(try
+  (do
+    (console:log inspectable)
+    (throw (new Error "Native console did not propagate custom inspection error")))
+  (catch err
+    (if (Object:is err sentinel)
+      (console:log "PASS: actual native console propagated the caller-supplied error")
+      (throw err))))

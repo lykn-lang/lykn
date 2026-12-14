@@ -1,0 +1,31 @@
+(import "@lykn/consl" consl)
+
+(bind sentinel (new Error "consl-a08-s03 exact native inspector sentinel"))
+(bind inspectable (obj))
+(Object:define-property inspectable (Symbol:for "Deno.customInspect")
+  (obj :value (fn () (throw sentinel))))
+
+(genfunc actual-values :args (:string label :any closed) :body
+  (try
+    (do
+      (yield (template "consl-a08-s03 native " label " prior log"))
+      (yield inspectable)
+      (throw (new Error "UNEXPECTED: advanced after a failed native log")))
+    (finally (swap! closed (fn (:number value) (+ value 1))))))
+
+(func check-native-error :args (:function consume :string label) :body
+  (bind closed (cell 0))
+  (bind caught (cell false))
+  (try
+    (consume (actual-values label closed))
+    (catch err
+      (if (not (Object:is err sentinel)) (throw err))
+      (reset! caught true)))
+  (if (not (and (express caught) (= (express closed) 1)))
+    (throw (new Error (template label " did not preserve native error/IteratorClose")))))
+
+(check-native-error consl:log-lines "log-lines")
+(check-native-error
+  (fn (:any items) (consl:log-lines-with (fn (:any value) value) items))
+  "log-lines-with")
+(console:log "PASS: both helpers preserved exact native errors and closed their iterators once")

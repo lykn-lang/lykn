@@ -2,7 +2,7 @@
 project: project09-htmx-port
 arc: arc08-consl
 status: active
-version: "1.6"
+version: "1.7"
 planned-release: null
 depends-on: [arc01-compatibility-baseline]
 related: [project07-core-library-research, project03-language-evolution]
@@ -20,7 +20,7 @@ Planning is in `.worktrees/planning` on `planning`, under the existing
 Project 09 arc layout. On 2026-12-13 the Operator selected this package name,
 one import, the full standard method surface, native host pass-throughs,
 and the two line helpers, as a supporting arc of the htmx port. The target
-release and publication are future decisions. Slice01 is closed and its
+release and publication are future decisions. Slices01–03 are closed and the
 [acceptance ledger](ledger.md) is open.
 
 ## Active execution authority
@@ -35,6 +35,20 @@ Deno/browser/native-error transport; CC owns package/tests and full gate; review
 replays exact candidate separately. Endpoint is Slice03; no htmx/docs rollout,
 compiler expansion, integration or later slice is authorized. Prior authorities
 below are retained as historical context.
+
+**Slice03 endpoint reached:** accepted source
+`6a8230512c3c814cae60eb52c14e2dd9373215bc` adds both helpers on the accepted
+native façade. See [close](slice03-iterable-log-helpers/closing-report.md),
+[independent acceptance](slice03-iterable-log-helpers/cdc-verification.md) and
+[retrospective](slice03-iterable-log-helpers/cdc-retrospective.md). Real staged
+Deno/in-app output, unary streaming order, exact errors/cleanup, immutable helper
+descriptors and independent full-gate replay passed (1,678 tests/76 steps,
+482 docs, zero failures). CL-03 closes; CL-01/02 gain regression evidence.
+CL-04 stays open for actual htmx composition; Slices04–05 remain pending.
+No structural plan change or later dispatch is needed or authorized. This closes
+the current Slice03 authority above; earlier endpoint statements below are
+historical. Source remains unintegrated and the declaration shim limitation
+remains explicit.
 
 On 2026-12-14 Duncan authorized Slice02 only in the same Autonomous
 Mode with Sol6.1/high CDC and the reused distinct Luna6/high CC/reviewer contexts.
@@ -259,6 +273,9 @@ Pin each slice and issue its assignment when execution is authorized.
 
 ## Version history
 
+- 2026-12-14 v1.7. Close Slice03 on independently accepted composed helpers,
+  actual staged Deno/in-app/native-error proof, exact final bytes and both full
+  gates. CL-03 closes; remaining htmx/docs and integration/type gates stay open.
 - 2026-12-14 v1.6. Open Operator-approved Slice03 at accepted 877c8cb8 with
   unary streaming/void/exception/normal iterator-cleanup and immutable owned
   helper descriptors resolved before dispatch; reuse real staged Deno/browser

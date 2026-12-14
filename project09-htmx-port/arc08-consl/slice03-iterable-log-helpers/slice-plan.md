@@ -2,8 +2,8 @@
 project: project09-htmx-port
 arc: arc08-consl
 slice: slice03-iterable-log-helpers
-status: active
-version: "1.0"
+status: closed
+version: "1.1"
 planned-release: null
 ---
 
@@ -161,4 +161,18 @@ ledger, independent-verdict record and retrospective after actual acceptance.
 
 | Date | Assignment | Predecessor | Reason | Disposition |
 | --- | --- | --- | --- | --- |
-| 2026-12-14 | `cc-prompt.md` | none | Operator authorized the two iterable helpers | active |
+| 2026-12-14 | `cc-prompt.md` | none | Operator authorized the two iterable helpers | accepted at 6a823051; endpoint reached |
+
+## Accepted result and version history
+
+2026-12-14 v1.1 closes the original six-row contract at
+`6a8230512c3c814cae60eb52c14e2dd9373215bc`, tree
+`487454e76033edd85606a1869c6c811a19ff4284`. Both helpers compose with the
+standard/native façade and pass actual staged Deno/in-app checks. The distinct
+Luna reviewer ACCEPTED all rows without findings after independently rebuilding,
+matching exact served bytes and completing make check (1,678 tests/76 steps,
+482 docs, zero failures, exit 0), matching CC's full-gate outcome. See
+[close](closing-report.md), [verification](cdc-verification.md) and
+[retrospective](cdc-retrospective.md). No contract amendment or corrective
+implementation iteration was required. Slices04–05 remain pending; no integration
+or release occurred. The initial v1.0 contract above remains preserved.

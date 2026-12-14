@@ -1,0 +1,6 @@
+error: Uncaught (in promise) Error: Expected both line helpers on the staged default facade
+    throw new Error(label);
+          ^
+    at ensure (file:///private/tmp/lykn-consl-a08-s03-root.mea601w3/negative/target/consumer/browser-client.js:12:11)
+    at runChecks (file:///private/tmp/lykn-consl-a08-s03-root.mea601w3/negative/target/consumer/browser-client.js:158:3)
+    at file:///private/tmp/lykn-consl-a08-s03-root.mea601w3/negative/target/consumer/browser-client.js:196:15
