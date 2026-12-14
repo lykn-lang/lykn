@@ -3,7 +3,7 @@ project: project03-language-evolution
 arc: arc04-qualified-adts
 slice: slice08-native-resolved-owner-case-unit
 status: active
-version: "0.6"
+version: "0.7"
 ---
 
 # Native resolved owner and case unit
@@ -101,6 +101,16 @@ records three previously unresolved aliases that pass after capture.
 NO-03 has field evidence. Headers, nested scopes and the remaining
 owner/case occurrences retain their proof obligations under NO-03/04.
 
+[Release composition](artifacts/release-lexical-field-checkpoint.md)
+rebased the accepted patch onto the two newer release maintenance
+commits. The independently checked and published release advance runs
+from `9e67f980` to `72c7e3e5`. The operator opened
+[native function header and nested scope lookup](cc-prompt-iteration04.md)
+at the latter pin with Luna 6 High CC and Sol 6.1 High CDC.
+The [design](artifacts/native-header-and-nested-owner-design.md) sets
+the header frontier before parameter introduction and preserves
+original nested syntax occurrence paths.
+
 - Collect typed local declaration and case identities with unit ownership,
   explicit normalized-key and collision facts, actual source occurrence
   binding, forward queries, alias capture and ordinary shadowing. Explain
@@ -120,7 +130,20 @@ owner/case occurrences retain their proof obligations under NO-03/04.
   object-call and context-free raw kernel behavior. Do not infer completion
   of original LC-02/05 from the first increment.
 
+## Assignment history
+
+| Date | Assignment | Predecessor | Purpose | Disposition |
+| --- | --- | --- | --- | --- |
+| 2026-12-13 | [Initial prompt](cc-prompt.md) | — | Shared native preparation | Accepted |
+| 2026-12-13 | [Delivery 01](cc-prompt-iteration01.md) | Initial prompt | Unit-owned declarations and cases | Accepted with delivery 02 |
+| 2026-12-13 | [Delivery 02](cc-prompt-iteration02.md) | Delivery 01 | Handle move and recovery proofs | Accepted |
+| 2026-12-13 | [Delivery 03](cc-prompt-iteration03.md) | Delivery 02 | Declared-field owner capture | Accepted |
+| 2026-12-13 | [Delivery 04](cc-prompt-iteration04.md) | Delivery 03 | Header annotations and nested lexical frontiers | Active |
+
 ## Version history
+
+- 2026-12-13 v0.7. Publish the rebased lexical field checkpoint and
+  open native header and nested scope preparation.
 
 - 2026-12-13 v0.6. Accept native lexical field capture and route its
   declaration output changes to the API and documentation audit.

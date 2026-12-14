@@ -1,5 +1,10 @@
 # Native resolved owner and case unit ledger
 
+2026-12-13. [Release composition](artifacts/release-lexical-field-checkpoint.md)
+publishes the verified lexical field patch at `72c7e3e5`.
+[Native header and nested scope lookup](cc-prompt-iteration04.md)
+opens under NO-03/04 from that exact release pin.
+
 2026-12-13. [Independent CDC](artifacts/native-lexical-field-cdc-verification.md)
 accepts the native lexical field checkpoint at `792bd5c5`. Actual
 tagged-union fields and constructor signatures consume lexical owner
