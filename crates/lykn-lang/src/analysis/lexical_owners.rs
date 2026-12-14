@@ -1023,6 +1023,33 @@ impl LexicalOwners {
                 self.observe_binding_form(expression, &mut isolated_scope, locator);
                 return;
             }
+            resolver::ScopePlan::ScopedLet { slots } => {
+                let Some(items) = values.get(1).and_then(SExpr::as_list) else {
+                    return;
+                };
+                let mut let_scope = scope.clone();
+                for (pair, slot) in slots.iter().enumerate() {
+                    let (Some(pattern), Some(value)) =
+                        (items.get(slot.name_index), items.get(slot.value_index))
+                    else {
+                        continue;
+                    };
+                    self.observe_expr(
+                        value,
+                        &let_scope,
+                        &locator.nested(FunctionPathStep::BindInitializer { pair }),
+                    );
+                    let owner = alias_owner(pattern, value, &let_scope, &self.forward_owners);
+                    introduce_pattern(pattern, owner, &mut let_scope);
+                }
+                self.observe_sequence(
+                    values.iter().enumerate().skip(2).map(|(index, child)| {
+                        (child, locator.nested(FunctionPathStep::Child(index)))
+                    }),
+                    &mut let_scope,
+                );
+                return;
+            }
             resolver::ScopePlan::Sequence if head == Some("block") => {
                 let mut local_scope = scope.clone();
                 self.observe_sequence(
@@ -3050,6 +3077,48 @@ mod tests {
              (export (func later :args (:Alias value) :returns :Alias :body value))",
         );
         assert_eq!(unit.captured_function_type_name(3, "Alias"), None);
+    }
+
+    #[test]
+    fn scoped_let_initializers_and_body_follow_sequential_owner_shadowing() {
+        let unit = analyzed(
+            "(type Packet PacketCase)\n\
+             (bind Alias Packet)\n\
+             (func outer :args () :body\n\
+               (let (first (fn (:Alias initial) initial)\n\
+                     Alias 1\n\
+                     later (fn (:Alias blocked) blocked))\n\
+                 (fn (:Alias body) body))\n\
+               (fn (:Alias sibling) sibling))",
+        );
+        let owner = owner_at(&unit, 0);
+        let outer = FunctionLocator::root(2).nested(FunctionPathStep::Body {
+            clause: 0,
+            expression: 0,
+        });
+        let first_initializer = outer.nested(FunctionPathStep::BindInitializer { pair: 0 });
+        let later_initializer = outer.nested(FunctionPathStep::BindInitializer { pair: 2 });
+        let let_body = outer.nested(FunctionPathStep::Child(2));
+        let after_let = FunctionLocator::root(2).nested(FunctionPathStep::Body {
+            clause: 0,
+            expression: 1,
+        });
+
+        assert_eq!(
+            unit.lexical_owners
+                .function_owner(&first_initializer, "Alias"),
+            Some(&owner)
+        );
+        assert_eq!(
+            unit.lexical_owners
+                .function_owner(&later_initializer, "Alias"),
+            None
+        );
+        assert_eq!(unit.lexical_owners.function_owner(&let_body, "Alias"), None);
+        assert_eq!(
+            unit.lexical_owners.function_owner(&after_let, "Alias"),
+            Some(&owner)
+        );
     }
 
     #[test]
