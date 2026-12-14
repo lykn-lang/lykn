@@ -81,6 +81,12 @@ scripted guessing game and native in-memory record queries. Its local pin is
 [second set paths and hashes](../../project10-surface-examples/arc01-core-language-lessons/slice02-data-and-collections/artifacts/layout-review.md#approved-golden-source)
 identify the accepted bytes and bring the corpus to seven references.
 
+The third approved set adds closure objects, account transitions, the
+short-circuit macro and goal planning. Its local pin is
+`80fe82097e211a8db8aefca6ca54f0c012f8cb84`. The
+[third set paths and hashes](../../project10-surface-examples/arc01-core-language-lessons/slice03-state-and-macros/artifacts/layout-review.md#approved-golden-source)
+identify the accepted bytes. This pin contains all eleven approved core files.
+
 ## Parallel handoff for Project 09
 
 **First executable result.** Get agreement on representative layouts and
@@ -109,3 +115,5 @@ of the port feasibility decision and of #9. Suggested task branch
 - 2026-12-13 v1.3: Recorded the first three Operator-approved golden source
   files and the exact Project 10 source revision.
 - 2026-12-13 v1.4. Recorded the four approved data and collections goldens.
+- 2026-12-13 v1.5. Recorded the four approved state and macros goldens and
+  the eleven-file core corpus pin.

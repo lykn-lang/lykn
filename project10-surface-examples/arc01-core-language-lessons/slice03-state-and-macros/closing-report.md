@@ -26,3 +26,12 @@ The [layout comparison](artifacts/layout-review.md) is the supporting
 artifact. The four new candidates complete the Arc 01 source scope at
 this pin. Operator approval still gates their use as #10 goldens and
 formal Arc 01 closure.
+
+## Operator decision and slice close
+
+On 2026-12-13 the Operator accepted the proposed layouts, including
+the macro shorthand and planner indentation. CM-01, CM-02 and CM-04
+retain the exact-candidate evidence. CM-03 is done. The four examples
+are now an approved local reference set. The
+[layout record](artifacts/layout-review.md#approved-golden-source) pins
+the accepted bytes. [CDC retrospective](cdc-retrospective.md)

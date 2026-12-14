@@ -2,7 +2,7 @@
 project: project10-surface-examples
 arc: arc01-core-language-lessons
 slice: slice03-state-and-macros
-status: active
+status: closed
 planned-release: null
 depends-on: [slice02-data-and-collections]
 ---
@@ -27,7 +27,7 @@ Present this batch's runnable and verified layouts to the Operator before
 any #10 golden adoption. Arc 01 closes after its approved composition.
 Source integration and external action are separate from this assignment.
 
-## Candidate ready for layout review
+## Initial candidate at the layout gate
 
 The exact local candidate is `80fe82097e211a8db8aefca6ca54f0c012f8cb84`.
 The [implementation return](closing-report.md), [independent verification](cdc-verification.md)
@@ -41,3 +41,5 @@ remains open before golden adoption and arc closure.
 - 2026-12-13 v1.0. Opened the last core-language batch through its layout review.
 - 2026-12-13 v1.1. Recorded the candidate, independent evidence, and core
   corpus run at the exact layout-review pin.
+- 2026-12-13 v1.2. The Operator approved the macro shorthand and planner
+  indentation. Closed the slice locally at its existing pin `80fe8209`.

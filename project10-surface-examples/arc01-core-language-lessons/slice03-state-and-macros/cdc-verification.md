@@ -46,3 +46,10 @@ The four core lessons are ready for layout review. Arc 01 has the
 combined runnable source candidate and retains the existing infrastructure
 boundary. Golden adoption and Arc 01 closure await the Operator's
 layout decision.
+
+## Operator decision
+
+The previously open layout gate closed when the Operator accepted the
+four exact layouts at `80fe8209` on 2026-12-13. The source pin and
+hashes were rechecked. The approval applied to the reviewed revision,
+including the checked provenance correction.

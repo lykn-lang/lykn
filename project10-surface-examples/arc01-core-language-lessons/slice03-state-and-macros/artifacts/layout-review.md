@@ -31,3 +31,19 @@ changes still belong to #10.
 The current compiler emits unused-binding advisories on some values used
 through member access and on the helper invoked by the macro. The
 teaching files keep the direct forms and the verified behavior.
+
+## Approved golden source
+
+The Operator accepted the four layouts on 2026-12-13 and asked to continue.
+The source is frozen for #10 on `codex/project10-surface-examples` at
+`80fe82097e211a8db8aefca6ca54f0c012f8cb84`. Acceptance uses the existing
+independently reviewed bytes.
+
+| Source path | SHA-256 |
+| --- | --- |
+| `examples/surface/closure-objects.lykn` | `56653d563feda8f3952e8f9137eb62dc396b96fde245ce13c148ebb07525d56e` |
+| `examples/surface/account-transitions.lykn` | `66048b618a7b2be094d6e6655fb70d220bdeda0ea45d6a693dd19e6bb98bb92d` |
+| `examples/surface/short-circuit-macro.lykn` | `5186e9fc249c672879edf406dc5e5927f81ffb06811d5517aee5746b88e305e1` |
+| `examples/surface/goal-planning.lykn` | `d55b98c15cfe3a4db09b2454dbc931b29193cf8ec019150fcb59273321d7b73a` |
+
+The eleven approved core files are present at this revision.
