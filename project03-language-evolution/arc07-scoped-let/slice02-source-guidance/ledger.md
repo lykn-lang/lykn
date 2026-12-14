@@ -6,3 +6,8 @@
 | SG-02 | Examples and guidance follow the agreed scope policy | Full audit dispositions, all 17 Project 10 examples, docs, READMEs and skill | serious | SL-04 | open | | Preserve historical golden revisions |
 | SG-03 | Edited lessons retain behavior and validation | Actual baseline and candidate check/lint/run or applicable real recipe, exact oracle, full docs gate | correctness-grade | SL-04 | open | | Record special-input and host cases |
 | SG-04 | Independent review accepts the exact candidate | Reproduced evidence, clean linear source, Git trailers, closing report and retrospective | serious | SL-04 | open | | Handoff compiler to the book |
+
+The first release composition exposed two real raw declaration
+regressions under the native lexical owners pass. The exact release
+baseline passes both. [Iteration 01](cc-prompt-iteration01.md) owns
+the focused repair and repeat of the composition gate.
