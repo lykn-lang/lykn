@@ -1,7 +1,13 @@
 (import "/pkg/htmx/mod.js" (htmx))
-(import "/runner.js" (run))
+(import "/runner.js" (run run-native-regressions))
 
 (bind controller (document:getElementById "run-cases"))
 (controller:addEventListener "click"
   (fn (:any _event)
-    (setTimeout (fn () (run htmx)) 0)))
+    (bind query (new URLSearchParams window:location:search))
+    (setTimeout
+      (fn ()
+        (if (= (query:get "group") "native-regressions")
+          (run-native-regressions htmx)
+          (run htmx)))
+      0)))

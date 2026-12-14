@@ -19,6 +19,12 @@
   :body
   (or (= mode "esm") (= mode "global") (= mode "upstream")))
 
+(func valid-group?
+  :args (:any group)
+  :returns :boolean
+  :body
+  (or (= group "all") (= group "native-regressions")))
+
 (func valid-run-id?
   :args (:any run-id)
   :returns :boolean
@@ -31,7 +37,7 @@
   :args (:any name)
   :returns :boolean
   :body
-  (or (= name "default") (= name "native-default-form") (= name "native-default-input") (= name "native-data-alias") (= name "once") (= name "multi") (= name "changed") (= name "changed-click") (= name "multi-once")
+  (or (= name "default") (= name "native-default-form") (= name "native-default-input") (= name "native-data-alias") (= name "native-input-focus") (= name "native-input-blur-inside") (= name "native-remove-before-track") (= name "once") (= name "multi") (= name "changed") (= name "changed-click") (= name "multi-once")
     (= name "cache-mutation") (= name "filter-false") (= name "filter-true")
     (= name "filter-compound") (= name "filter-this") (= name "filter-global-function")
     (= name "filter-global-property") (= name "filter-strict-nonboolean")
@@ -103,9 +109,10 @@
       (do
         (bind mode (url:searchParams:get "mode"))
         (bind run-id (url:searchParams:get "run"))
-        (if (and (valid-mode? mode) (valid-run-id? run-id))
+        (bind group (?? (url:searchParams:get "group") "all"))
+        (if (and (valid-mode? mode) (valid-run-id? run-id) (valid-group? group))
           (response (page mode run-id) "text/html; charset=utf-8")
-          (new Response "mode and bounded run identifier are required" (obj :status 400)))))
+          (new Response "mode, bounded run identifier and known group are required" (obj :status 400)))))
     ("/cases.js" (response (await (Deno:read-text-file (template fixture-root "/cases.js"))) "text/javascript; charset=utf-8"))
     ("/runner.js" (response (await (Deno:read-text-file (template fixture-root "/runner.js"))) "text/javascript; charset=utf-8"))
     ("/driver-esm.js" (response (await (Deno:read-text-file (template fixture-root "/driver-esm.js"))) "text/javascript; charset=utf-8"))
