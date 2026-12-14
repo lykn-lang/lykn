@@ -61,10 +61,10 @@
   (bind sibling-before sibling:textContent)
   (bind page-url-before window:location:href)
   (bind cancelled-case (or (= case-name "cancelled") (= case-name "cancelled404")))
-  (bind positive-case (and (not cancelled-case) (not (case-name:startsWith "style-"))))
+  (bind positive-case (and (not cancelled-case) (not (= case-name "composite")) (not (case-name:startsWith "style-"))))
   (bind mutation
     "<div id=\"fragment-selected\">mutated-selected-v1</div><div id=\"fragment-decoy\">mutated-decoy-must-not-appear</div>")
-  (bind names #a("htmx:beforeCleanupElement" "htmx:beforeOnLoad" "htmx:beforeSwap" "htmx:afterSwap" "htmx:afterSettle" "htmx:responseError" "htmx:afterRequest" "htmx:afterOnLoad"))
+  (bind names #a("htmx:beforeCleanupElement" "htmx:beforeOnLoad" "htmx:beforeSwap" "htmx:afterSwap" "htmx:afterSettle" "htmx:load" "htmx:responseError" "htmx:afterRequest" "htmx:afterOnLoad"))
 
   (func record
     :args (:string name :any event)
@@ -161,6 +161,14 @@
     (bind selected (document:querySelectorAll "#fragment-selected"))
     (bind decoys (document:querySelectorAll "#fragment-decoy"))
     (bind live-target (document:getElementById "swap-target"))
+    (bind composite-post (cell null))
+    (bind composite-second (cell null))
+    (if (= case-name "composite")
+      (do
+        (bind post-response (await (fetch (template "/counts?mode=" mode "&case=composite-post"))))
+        (reset! composite-post (await (post-response:json)))
+        (bind second-response (await (fetch (template "/counts?mode=" mode "&case=composite-second"))))
+        (reset! composite-second (await (second-response:json)))))
     (bind receipt
       (obj
         :mode mode
@@ -176,6 +184,8 @@
         :late-package-imported (if (= mode "late") window:__htmxLateImported null)
         :late-package-ready-state (if (= mode "late") window:__htmxLateReadyState null)
         :request counts:request
+        :composite-post (express composite-post)
+        :composite-second (express composite-second)
         :dom-before (obj :target target-before :sibling sibling-before)
         :dom-after (obj :target target:textContent :sibling sibling:textContent)
         :original-target-connected target:isConnected
@@ -207,8 +217,12 @@
             (reset! before-swap-xhr-is-real (instanceof event:detail:xhr XMLHttpRequest))
             (reset! before-on-load-and-swap-share-xhr (= (express before-on-load-xhr) event:detail:xhr))
             (on-before-swap event)))
+        (if (and (= case-name "composite") (= name "htmx:afterSettle") (= event:target:id "swap-next"))
+          (set! status-output:textContent "Settled; click #inserted-control once"))
         (if (= name "htmx:afterOnLoad")
-          (finish)))))
+          (if (= case-name "composite")
+            (if (= event:target:id "swap-next") (finish))
+            (finish))))))
   (for-of name names
     (bind listener (fn (:any event) (on-event name event)))
     (document:body:addEventListener name listener)
