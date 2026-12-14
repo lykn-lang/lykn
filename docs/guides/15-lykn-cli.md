@@ -184,12 +184,27 @@ lykn fmt -w packages/myapp/main.lykn
 
 # Format multiple files
 lykn fmt -w packages/myapp/auth/*.lykn
+
+# Use a 60-column display width for this invocation
+lykn fmt --line-width 60 packages/myapp/main.lykn
 ```
 
-The formatter handles S-expression indentation with 80-character line
-width. `lykn fmt` formats Lykn source directly with the native Rust CLI. It
-does not require Deno or a project directory. Use `-c` / `--check` to check
-formatting without writing; `-w` / `--write` writes formatted source in place.
+The formatter uses an 88-column display width by default. It reads
+`fmt.lineWidth` from the nearest `project.json` when present; the CLI
+`--line-width N` option overrides that value. Widths must be positive
+integers. `project.local.json` does not configure formatting. Without a
+project directory, the default is still 88 columns.
+
+Columns use Unicode display width, including wide and combining characters;
+tabs advance to the next eight-column stop. Existing fitting multiline layout
+and source gaps are retained. Long indivisible tokens, literals, comments, and
+protected source may exceed the width. `--check` is read-only and takes
+precedence over `--write` when both are supplied.
+
+`lykn fmt` formats Lykn source directly with the native Rust CLI. It does not
+require Deno. Compiled JavaScript is compiler-owned output; users do not run a
+separate formatter over it. Use `-c` / `--check` to check formatting without
+writing; `-w` / `--write` writes formatted source in place.
 
 ---
 
@@ -1135,6 +1150,7 @@ that the JS codegen consumes.
 | `lykn fmt FILE` | Preview formatted source |
 | `lykn fmt -w FILE` | Format in place |
 | `lykn fmt -c FILE` | Check formatting without writing |
+| `lykn fmt --line-width N FILE` | Preview using a positive display-column width |
 | `lykn check FILE` | Analyze source without output files |
 | `lykn run FILE` | Run .lykn or .js file |
 | `lykn test [PATTERNS]` | Run tests via Deno |

@@ -128,7 +128,7 @@ fn copied_cli_previews_multiple_caller_relative_files_without_deno() {
     assert_eq!(output.status.code(), Some(0));
     assert_eq!(
         stdout(&output),
-        "(define greeting \"雪\")\n(define x 1)\n\n(define y 2)\n"
+        "(define greeting \"雪\")(define x 1)\n(define y 2)"
     );
     assert_eq!(stderr(&output), "");
     assert_eq!(
@@ -149,7 +149,7 @@ fn write_check_and_both_flags_preserve_bytes_streams_and_precedence() {
     assert_eq!(write.status.code(), Some(0));
     assert_eq!(stdout(&write), "");
     assert_eq!(stderr(&write), "nested/space file.lykn: formatted\n");
-    assert_eq!(fs::read_to_string(&spaced).unwrap(), "(define value 9)\n");
+    assert_eq!(fs::read_to_string(&spaced).unwrap(), "(define value 9)");
 
     let check_formatted = fixture.run(&fixture.work, &["fmt", "-c", "nested/space file.lykn"]);
     assert_eq!(check_formatted.status.code(), Some(0));
@@ -198,6 +198,7 @@ fn failures_keep_usage_read_parse_and_first_error_behavior() {
     assert_eq!(stdout(&fmt_help), stdout(&named_fmt_help));
     assert!(stdout(&fmt_help).contains("-w, --write"));
     assert!(stdout(&fmt_help).contains("-c, --check"));
+    assert!(stdout(&fmt_help).contains("--line-width <N>"));
 
     fs::write(fixture.work.join("first.lykn"), "(first   file)").unwrap();
     fs::write(fixture.work.join("third.lykn"), "(third file)").unwrap();
@@ -206,7 +207,7 @@ fn failures_keep_usage_read_parse_and_first_error_behavior() {
         &["fmt", "first.lykn", "missing-between.lykn", "third.lykn"],
     );
     assert_eq!(first_error.status.code(), Some(1));
-    assert_eq!(stdout(&first_error), "(first file)\n");
+    assert_eq!(stdout(&first_error), "(first file)");
     assert!(stderr(&first_error).starts_with("error reading missing-between.lykn:"));
 }
 
@@ -231,7 +232,7 @@ fn non_utf8_caller_and_operand_work_for_fmt_and_root_help() {
 
     let fmt = fixture.run_os(&caller, &[OsString::from("fmt"), operand]);
     assert_eq!(fmt.status.code(), Some(0));
-    assert_eq!(stdout(&fmt), "(define path 4)\n");
+    assert_eq!(stdout(&fmt), "(define path 4)");
     assert_eq!(stderr(&fmt), "");
 }
 
