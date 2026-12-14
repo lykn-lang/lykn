@@ -1,5 +1,9 @@
 # Project11 verification ledger
 
+2026-12-14: [Project03 Arc01 S24](../project03-language-evolution/arc01-compiler-semantic-integrity/slice24-structural-match-usefulness/slice-plan.md)
+scopes structural warnings and Book §5 from promoted115eb9a4/Book26267637.
+All SU rows remain open; no AD row is closed by planning this follow-up.
+
 2026-12-14: [Project03 Arc01 S23](../project03-language-evolution/arc01-compiler-semantic-integrity/slice23-guard-aware-match-usefulness/cdc-verification.md)
 delivers one task-only guard-warning/Book pair (source115eb9a4, Book28643306).
 This receiving-owner evidence does not close the project's broader rows.

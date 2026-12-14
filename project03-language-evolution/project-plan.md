@@ -1,7 +1,7 @@
 ---
 project: project03-language-evolution
 status: research
-version: "1.80"
+version: "1.81"
 planned-release: "0.7.0"
 depends-on: ["project02-language-toolchain-alignment"]
 blocks: []
@@ -9,6 +9,15 @@ related: ["project04-c-lang", "project07-core-library-research"]
 ---
 
 # Language evolution
+
+## Structural warning and Book §5 scoped — 2026-12-14
+
+[Arc01 S24](arc01-compiler-semantic-integrity/slice24-structural-match-usefulness/slice-plan.md)
+is planned from promoted source115eb9a4/Book26267637. This turn scopes a
+conservative native reachability correction and paired structural lesson,
+without changing coverage acceptance or execution. All five SU rows remain
+open; implementation/promotion are unstarted. Published Arc04 S09 closed at
+b6903e12; S10–S13/Arc06 ownership and public/traversal/ABI policy remain separate.
 
 ## Guard-warning component accepted task-only — 2026-12-14
 
@@ -1198,6 +1207,10 @@ with their source and status distinctions. A future
 implementation definition of done is not established by this migration.
 
 ## Version history
+
+- 2026-12-14 v1.81 — Arc01 S24 scopes the remaining structural warning and
+  Book lesson after S23 promotion; preserve future enforcement and parallel
+  owner/ABI gates. No source or Book implementation this turn.
 
 - 2026-12-14 v1.80 — Arc01 S23 independently closes the guarded warning
   component and paired Book lesson; preserve structural and broader owners,

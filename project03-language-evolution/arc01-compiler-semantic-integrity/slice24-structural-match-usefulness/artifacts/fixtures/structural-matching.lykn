@@ -1,0 +1,3 @@
+(match (obj :key 7)
+  ((obj :key value) (console:log value))
+  (_ (console:log "other")))

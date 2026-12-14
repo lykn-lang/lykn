@@ -1,7 +1,7 @@
 ---
 project: project03-language-evolution
 arc: arc01-compiler-semantic-integrity
-version: "0.28"
+version: "0.29"
 status: in-progress
 planned-release: unassigned
 depends-on: []
@@ -9,6 +9,23 @@ related: [project07-core-library-research]
 ---
 
 # Compiler semantic integrity
+
+## Structural warning follow-up scoped — 2026-12-14
+
+[S24](slice24-structural-match-usefulness/slice-plan.md) plans the next
+warnings-only structural component with Book chapter10 §5, from promoted
+source115eb9a4 and Book26267637. Seven real baseline programs separate false
+prior-structure coverage, genuine prior-wildcard/current-structure redundancy
+and unchanged structural-only runtime failure. Proposed prior-row admission
+is conservative and recursive; shared coverage/default handling stays intact.
+This turn is scoping only: all five SU rows remain open, no implementation
+prompt or dispatch, and no new publication. Explicit open-fallback enforcement,
+public/traversal/ABI and parent CI-04/05 remain with their existing gates.
+
+The [published S23 promotion receipt](https://github.com/lykn-lang/lykn/blob/5cb9ba188c5c22ff98c855ed5b2417e150ec4172/project03-language-evolution/arc01-compiler-semantic-integrity/slice23-guard-aware-match-usefulness/artifacts/promotion-receipt.md)
+supersedes the historical task-only release status below. Published Project03
+Arc04 S09 is independently closed atb6903e12; its downstream owners remain
+separate from this native warnings-only follow-up.
 
 ## Guard-aware usefulness accepted task-only — 2026-12-14
 
@@ -612,6 +629,10 @@ publication, hosted CI, new dependencies, corpus scan or next unit is authorized
    implementation approval is inferred from this planning request.
 
 ## Version history
+
+2026-12-14 v0.29 — Scope S24's structural warning/Book §5 increment after
+promoted S23, preserving structural-only acceptance and the held open-fallback
+policy. Record current published S09 ownership without importing its lane.
 
 2026-12-14 v0.28 — S23 closes the guarded component with paired Book §4
 and independent gates. Preserve the structural component and all other
