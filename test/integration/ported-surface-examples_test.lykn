@@ -1,0 +1,131 @@
+(import-macros "testing" (test is-equal))
+
+(func run-example
+  :args (:string name :array cli-args)
+  :returns :object
+  :body
+  (bind lykn-bin (?? (Deno:env:get "LYKN_BIN") "./bin/lykn"))
+  (bind path (template "examples/surface/" name ".lykn"))
+  (bind command
+    (new Deno:Command lykn-bin
+      (obj
+        :args (array "run" path "--" (spread cli-args))
+        :stdout "piped"
+        :stderr "piped")))
+  (bind result (command:outputSync))
+  (bind decoder (new TextDecoder))
+  (obj
+    :code result:code
+    :stdout (decoder:decode result:stdout)
+    :stderr (decoder:decode result:stderr)))
+
+(func example-output
+  :args (:string name (rest :string cli-args))
+  :returns :string
+  :body
+  (bind result (run-example name cli-args))
+  (match result:code
+    (0 result:stdout)
+    (_ (throw (new Error
+         (template name " exited " result:code "\n" result:stderr))))))
+
+(test "account-transitions keeps the original balance and rejects an overdraft"
+  (is-equal (JSON:parse (example-output "account-transitions"))
+    (obj
+      :original 10000
+      :with-interest 10600
+      :after-deposit 13100
+      :after-withdrawal 10100
+      :rejected true
+      :balance-after-rejection 10100)))
+
+(test "church-numerals decodes zero and composed numerals"
+  (is-equal (JSON:parse (example-output "church-numerals"))
+    #a(0 3 5 25)))
+
+(test "closure-objects reproduces without changing the original fish"
+  (is-equal (JSON:parse (example-output "closure-objects"))
+    (obj
+      :parent "carp-1"
+      :movement "The Carp swam 12 feet!"
+      :original-children 0
+      :updated-children 1
+      :child "carp-2")))
+
+(test "collection-folds handles mixed, singleton, and empty collections"
+  (is-equal (JSON:parse (example-output "collection-folds"))
+    (obj :range #a(-2 9) :single #a(7 7) :empty null :date "240207")))
+
+(test "factorial-cli prints exact results for zero, 12, and 25"
+  (is-equal (example-output "factorial-cli" "0") "factorial 0 = 1\n")
+  (is-equal (example-output "factorial-cli" "12") "factorial 12 = 479001600\n")
+  (is-equal (example-output "factorial-cli" "25")
+    "factorial 25 = 15511210043330985984000000\n"))
+
+(test "factorial-cli rejects an argument outside its supported range"
+  (let (result (run-example "factorial-cli" #a("101")))
+    (is-equal result:code 2)
+    (is-equal result:stdout "")
+    (is-equal result:stderr
+      "Usage: lykn run examples/surface/factorial-cli.lykn <integer 0–100>\n")))
+
+(test "fetch-sequential-and-concurrent preserves response order and Unicode"
+  (is-equal (JSON:parse (example-output "fetch-sequential-and-concurrent"))
+    (obj
+      :sequential #a("first" "second" "café")
+      :concurrent #a("first" "second" "café"))))
+
+(test "fish-messages reports the new child and reads back the updated count"
+  (is-equal (JSON:parse (example-output "fish-messages"))
+    (obj :before 0 :child "carp-2" :after 1 :id "carp-1" :species "Carp")))
+
+(test "fizzbuzz preserves the original Buzz, Fizz, and combined cases"
+  (is-equal (JSON:parse (example-output "fizzbuzz"))
+    #a(1 2 "Buzz" 4 "Fizz" "Buzz" 7 8 "Buzz" "Fizz" 11 "Buzz" 13 14 "FizzBuzz")))
+
+(test "geometry-and-units converts temperatures and computes perimeters"
+  (is-equal (JSON:parse (example-output "geometry-and-units"))
+    (obj :fahrenheit 32 :celsius 0 :square 12 :circle 6.283185307179586 :triangle 12)))
+
+(test "goal-planning solves reachable goals and stops on missing or cyclic prerequisites"
+  (is-equal (JSON:parse (example-output "goal-planning"))
+    (obj
+      :already #a()
+      :solved #a("telephone-shop" "shop-installs-battery" "drive-son-to-school")
+      :removed-home true
+      :unsolved null
+      :cycle null)))
+
+(test "guessing-game gives high and low hints and stops after a correct guess"
+  (is-equal (JSON:parse (example-output "guessing-game"))
+    #a("too high" "too low" "too low" "correct")))
+
+(test "handler-replacement changes the reply from the same dispatcher"
+  (is-equal (JSON:parse (example-output "handler-replacement"))
+    (obj :before "hello" :after "HELLO")))
+
+(test "in-memory-record-queries projects records and excludes painters"
+  (is-equal (JSON:parse (example-output "in-memory-record-queries"))
+    (obj
+      :paris #a(#a("Jean" "waiter")
+                #a("Gerard" "driver")
+                #a("Claude" "painter")
+                #a("Yves" "waiter"))
+      :non-painters #a(#a("Jean" "waiter") #a("Gerard" "driver") #a("Yves" "waiter"))
+      :absent #a())))
+
+(test "message-channel completes one-way delivery and a round trip"
+  (is-equal (JSON:parse (example-output "message-channel"))
+    (obj :one-way "hello" :request "ping" :reply "pong")))
+
+(test "message-counter retains state across two native messages"
+  (is-equal (JSON:parse (example-output "message-counter"))
+    #a(1 2)))
+
+(test "message-ring completes six native hops in order"
+  (is-equal (JSON:parse (example-output "message-ring"))
+    (obj :hops #a("A" "B" "C" "A" "B" "C") :remaining 0)))
+
+(test "short-circuit-macro evaluates only the selected paths"
+  (is-equal (JSON:parse (example-output "short-circuit-macro"))
+    #a("false first" "true first" "true second" "first body" "second body")))
