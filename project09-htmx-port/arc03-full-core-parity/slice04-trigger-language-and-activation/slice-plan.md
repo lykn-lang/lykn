@@ -1,6 +1,6 @@
 ---
 status: active
-version: "1.4"
+version: "1.5"
 ---
 
 # Ordinary trigger language and activation
@@ -13,10 +13,11 @@ Autonomous implementation is now dispatched. No Operator slice pause is needed.
 
 ## Assignment
 
-- Current issued prompt: cc-prompt-iteration02.md, succeeding preserved initial
-  and iteration01. Corrected20bd source/fixture preview was withdrawn before CUA
-  for handwritten inline context glue and unchecked reflection. Full native/TR
-  acceptance remains pending; correction count is two of five.
+- Current issued prompt: cc-prompt-iteration03.md, succeeding preserved initial
+  and iterations01–02. Exact0c97 cache/filter preview was withdrawn before CUA
+  for a generated fixture use before its const declaration. Exact185c remains
+  qualified four-count three-transport engineering smoke. Full native/TR
+  acceptance remains pending; correction count is three of five.
 - CC: fresh Luna6/high context arc03_trigger_cc. Reviewer: distinct Luna6/high
   arc03_review. CDC: Sol6.1/high. Root owns in-app CUA and isolated exact gates.
 - Prepared immutable input: d257c9e0a4b12be56a62ee17397d560ed918018a; product
@@ -270,3 +271,18 @@ owned identifiers, coalesces the raw form-attribute-presence source fix, and
 requires fresh staged/IIFE/upstream bytes and known counters. No exploit proof
 or browser result is invented. The real four-count smoke and complete45+15
 acceptance remain separate; all six rows are open.
+
+Version1.5 preserves exact0c97 pre-browser TDZ finding and iteration03's sole
+binding reorder, emitted-order check and raw-versus-bundled hash attribution.
+No CUA action or product runtime failure is claimed for that withdrawn preview.
+The185c three-transport smoke and preliminary Make gate remain engineering
+evidence only; all six rows and complete45+15 reconciliation remain open.
+
+## Assignment history
+
+| Issued path | Date | Predecessor and reason | Disposition |
+| --- | --- | --- | --- |
+| cc-prompt.md | 2026-12-14 | Initial ordinary-trigger assignment, dispatched after accepted S03 and completed intake | superseded by preserved refinements |
+| cc-prompt-iteration01.md | 2026-12-14 | Initial prompt; actual c0 default-cancel and empty-attribute presence findings | superseded; source repairs retained for verification |
+| cc-prompt-iteration02.md | 2026-12-14 | Iteration01;20bd forbidden inline fixture glue, unchecked reflection and coalesced form-presence guard | superseded;185c smoke and0c97 preview preserve provenance |
+| cc-prompt-iteration03.md | 2026-12-14 | Iteration02;0c97 actual generated runner uses workArea before declaration | active; source reorder and fresh real browser proof pending |
