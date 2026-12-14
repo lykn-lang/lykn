@@ -1,7 +1,7 @@
 ---
 project: project03-language-evolution
 arc: arc01-compiler-semantic-integrity
-version: "0.30"
+version: "0.31"
 status: in-progress
 planned-release: unassigned
 depends-on: []
@@ -9,6 +9,20 @@ related: [project07-core-library-research]
 ---
 
 # Compiler semantic integrity
+
+## Structural warning accepted locally — 2026-12-14
+
+[S24 verification](slice24-structural-match-usefulness/cdc-verification.md)
+accepts source4725ad2 and Book6461a26 chapter10 §5, all five SU rows.
+Prior rows containing structural constraints no longer establish guaranteed
+reachability coverage; genuine current-row warnings remain. Seven native
+controls retain exact generated JS/runtime, including structural-only acceptance
+and its possible unmatched throw. Independent canonical source gate and actual
+Book/native/rendered proof pass. The warnings pair with promoted S23 is delivered
+at task scale; no new roadmap or sequencing change is needed. CI-04/05, uniform
+open-value fallback enforcement, public/traversal/ABI and human/edition gates
+stay open. Source/Book promotion, push and further implementation remain pending
+future authority. Historical scope/opening entries below are retained.
 
 ## Structural warning implementation opened — 2026-12-14
 
@@ -638,6 +652,10 @@ publication, hosted CI, new dependencies, corpus scan or next unit is authorized
    implementation approval is inferred from this planning request.
 
 ## Version history
+
+2026-12-14 v0.31 — Accept S24's conservative structural warning and paired
+Book §5 locally after independent gates. Record exact candidates and preserve
+shared coverage, policy and parent gates; no new sequencing or promotion.
 
 2026-12-14 v0.30 — Open S24 execution after root checked the source advance
 and fresh native seven-program replay. Preserve115 historical evidence and

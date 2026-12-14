@@ -1,5 +1,10 @@
 # project03-language-evolution ledger
 
+2026-12-14 [Arc01 S24 accepted locally](arc01-compiler-semantic-integrity/slice24-structural-match-usefulness/cdc-verification.md):
+five SU rows reproduced, source4725ad2/Book6461a26. Bounded native structural
+warning correction and paired lesson pass canonical and actual behavior gates.
+No parent row closes; promotion and wider policy/library/human gates stay open.
+
 2026-12-14 [Arc01 S24](arc01-compiler-semantic-integrity/slice24-structural-match-usefulness/slice-plan.md)
 is scope-only with all five SU criteria open. Source115eb9a4/Book26267637 are
 promoted prerequisites, not S24 delivery. No project/arc row closes here.

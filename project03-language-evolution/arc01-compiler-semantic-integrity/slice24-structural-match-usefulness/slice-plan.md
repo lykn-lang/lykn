@@ -2,8 +2,8 @@
 project: project03-language-evolution
 arc: arc01-compiler-semantic-integrity
 slice: slice24-structural-match-usefulness
-version: "1.2"
-status: active
+version: "1.4"
+status: closed
 planned-release: unassigned
 depends-on: [slice23-guard-aware-match-usefulness]
 related: [project11-adt-research]
@@ -11,13 +11,36 @@ related: [project11-adt-research]
 
 # Conservative structural reachability warnings
 
+## Local acceptance — 2026-12-14
+
+[Independent verification](cdc-verification.md) accepts all five SU rows at
+source `4725ad292fa201ba3919df007c2ee4cc6af0b1a4` and Book
+`6461a26dfd4dca82125de40a8637c9a8397e626d`. The sole source and Book files
+are committed on their dedicated branches, both clean. Current iteration02's
+evidence close, [CC report](closing-report.md), [ledger](ledger.md) and
+[retrospective](cdc-retrospective.md) complete this bounded endpoint.
+Independent canonical Make passed2073Rust/1730corpus(76steps)/485docs;
+seven structural plus retained guard controls preserve runtime/generated JS.
+Four Book compile-string fences and seven actual imported native variants,
+configured render/archive, root's actual in-app reading and15Book-tool tests
+supply distinct paired evidence. No source/Book integration, publication,
+push, remote CI trigger, next slice or library work is authorized/performed.
+Open-value fallback enforcement, public/traversal/ABI, parent CI-04/05 and
+edition/human gates remain with their existing owners. Older scope/opening
+statements below retain their actual historical status.
+
 ## Implementation opening — 2026-12-14
 
 Operator now authorizes this bounded slice through local independent verification
 and closure in Autonomous Mode, Sol6.1 High CDC and separate Luna6 High CC.
 No promotion, push, publication, hosted CI trigger or next slice is authorized.
-Current assignment is `cc-prompt-iteration01.md`; initial `cc-prompt.md` is
-preserved. Refinement01/5 completes the interrupted intake/readback and source
+Current assignment is `cc-prompt-iteration02.md`; initial and iteration01 are
+preserved. Refinement02/5 completes the missing canonical close and corrects
+the original source/Book commit-message provenance. Root authorized metadata-
+only amendments, identical trees/parents: source6bf5a083→4725ad2 and
+Book56d29084→6461a26. Both now have contiguous trailers. Existing software
+evidence remains at actual pins; CDC re-runs the final full gate at4725ad2.
+No further product mutation is assigned. Refinement01 completed intake/source
 reassessment after actual test/predicate edits and21-test red/green occurred
 before all required reads were completed. Root permits continuation once
 coherent; valid existing evidence is retained at its actual chronology.
@@ -199,3 +222,11 @@ question blocks that design. The intentional conservative precision limit and
 held enforcement gate are explicit. Execution remains unstarted and all ledger
 rows remain open. A full make check/render was not run this turn because no
 source or Book content changed. No implementation prompt is prepared/issued.
+
+## Version history
+
+2026-12-14 v1.4 — Accept all five SU rows after independent source/native/Book
+gates at corrected local candidates4725ad2/6461a26. Preserve historical scope,
+intake deviation, issued refinements and old/new message provenance. Parent
+handoffs record delivered warning components while policy/promotion gates stay
+open. No new scope, sequencing or external action is introduced.

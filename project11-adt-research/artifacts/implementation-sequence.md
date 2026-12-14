@@ -1,6 +1,18 @@
 # ADT implementation sequence across Projects 03 and 11
 
-**Current scope update, 2026-12-14:** Guard work is now promoted at
+**Current local result, 2026-12-14:**
+[Project03 Arc01 S24 verification](../../project03-language-evolution/arc01-compiler-semantic-integrity/slice24-structural-match-usefulness/cdc-verification.md)
+accepts all five SU rows at source4725ad2 and Book6461a26 chapter10 §5.
+The native unreachable-warning candidate is now delivered in bounded S23/S24
+components: guard S23 promoted, structural S24 locally accepted pending future
+promotion authority. Seven structural controls preserve emitted JS/runtime,
+including structural-only compile acceptance and unmatched throw. This does not
+deliver explicit open-fallback enforcement, uniform traversal/public parity,
+Boolean/payload-domain policy or ABI/caller migration. Those existing candidates
+and qualified/imported/library owners remain held/open. No next slice, push or
+remote CI is opened. Earlier scope/proposal entries below are historical.
+
+**Scope update before S24 implementation, 2026-12-14:** Guard work is promoted at
 source115eb9a4 with Book26267637, per the
 [S23 promotion receipt](../../project03-language-evolution/arc01-compiler-semantic-integrity/slice23-guard-aware-match-usefulness/artifacts/promotion-receipt.md).
 [Project03 Arc01 S24](../../project03-language-evolution/arc01-compiler-semantic-integrity/slice24-structural-match-usefulness/slice-plan.md)

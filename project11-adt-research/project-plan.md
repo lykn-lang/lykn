@@ -1,12 +1,24 @@
 ---
 project: project11-adt-research
 status: active
-version: "1.10"
+version: "1.11"
 planned-release: null
 related: [project03-language-evolution, project07-core-library-research, project08-maintenance, project09-htmx-port]
 ---
 
 # Lykn ADT research
+
+## Structural warning pair delivered locally — 2026-12-14
+
+[Project03 Arc01 S24](../project03-language-evolution/arc01-compiler-semantic-integrity/slice24-structural-match-usefulness/cdc-verification.md)
+independently closes source4725ad2 and Book6461a26 chapter10 §5, all five SU
+rows. Guard and structural native warning components now have paired lessons;
+S23 is promoted, S24 remains a clean local candidate pending promotion authority.
+Opaque prior-row coverage is conservative, with structural-only acceptance and
+runtime unchanged. Uniform/open-fallback enforcement, public/traversal/ABI,
+caller migration, Option/Result/library decisions and edition/human acceptance
+remain held/open. This updates the existing handoff, not the research project's
+definition of done or a new implementation opening.
 
 ## Structural warning implementation opened — 2026-12-14
 
@@ -151,6 +163,10 @@ subject evidence rules and future acceptance cases. Current compiler behavior
 is preserved in the audit. Implementation remains on hold.
 
 ## Version history
+
+- 2026-12-14 v1.11 — Record S24's independently accepted local structural
+  warning/Book §5 pair; retain open-fallback/public/migration/library and
+  higher-scale gates, with no promotion or next opening.
 
 - 2026-12-14 v1.10 — Record S24 local implementation authority and checked
   source-pin refresh; no broader policy, publication or library opening.
