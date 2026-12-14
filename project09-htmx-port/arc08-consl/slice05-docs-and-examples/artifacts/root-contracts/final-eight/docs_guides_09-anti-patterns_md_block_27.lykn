@@ -1,0 +1,14 @@
+;; Bad — assoc requires key-value pairs
+;; (bind copy (assoc original))
+;; Throws: "assoc requires at least 3 arguments"
+
+;; Good — use kernel spread for shallow copies
+(import "@lykn/consl" consl)
+
+(bind original (obj :name "Alice" :age 30))
+(bind copy (object (spread original)))
+(consl:log copy)
+
+;; Good — structuredClone for deep copies
+(bind deep (structuredClone original))
+(consl:log deep)

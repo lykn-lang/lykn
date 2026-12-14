@@ -1,0 +1,16 @@
+;; Bad — double parens make name a function call
+;; (class Dog ()
+;;   (speak ((name)) (return name)))
+;; Compiles to: speak(name()) — not what you want
+
+;; Good — single paren list for parameters
+(import "@lykn/consl" consl)
+
+(class Dog ()
+  (constructor (name)
+    (assign this:name name))
+  (speak ()
+    (return (template this:name " says woof"))))
+
+(bind d (new Dog "Rex"))
+(consl:log (d:speak))

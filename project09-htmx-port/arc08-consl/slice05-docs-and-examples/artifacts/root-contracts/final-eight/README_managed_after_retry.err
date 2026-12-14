@@ -1,0 +1,8 @@
+13:1: warning: unused binding 'result'
+  suggestion: prefix with underscore: _result
+24:10: warning: unused binding 'range'
+  suggestion: prefix with underscore: _range
+16:1: warning: unused binding 'user'
+  suggestion: prefix with underscore: _user
+7:7: warning: unused binding 'greet'
+  suggestion: prefix with underscore: _greet

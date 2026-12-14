@@ -1,0 +1,8 @@
+(import "@lykn/consl" consl)
+
+(bind name "  Hello World  ")
+(bind result (-> name
+  (:trim)
+  (:to-lower-case)
+  (:replace (regex "\\s+" "g") "-")))
+(consl:log result)
