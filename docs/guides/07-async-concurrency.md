@@ -41,10 +41,12 @@ and write.
 event loop picks up the next timer/IO callback (macrotask).
 
 ```lykn
-(console:log "1: sync")
-(setTimeout (fn () (console:log "4: macrotask")) 0)
-(-> (Promise:resolve) (:then (fn () (console:log "2: microtask"))))
-(queueMicrotask (fn () (console:log "3: microtask")))
+(import "@lykn/consl" consl)
+
+(consl:log "1: sync")
+(setTimeout (fn () (consl:log "4: macrotask")) 0)
+(-> (Promise:resolve) (:then (fn () (consl:log "2: microtask"))))
+(queueMicrotask (fn () (consl:log "3: microtask")))
 ;; Output: 1 → 2 → 3 → 4
 ```
 
@@ -77,8 +79,10 @@ computation on the main thread.
 sync code, before the next macrotask.
 
 ```lykn
+(import "@lykn/consl" consl)
+
 (queueMicrotask (fn ()
-  (console:log "runs before any setTimeout")))
+  (consl:log "runs before any setTimeout")))
 ```
 
 ---
@@ -91,12 +95,14 @@ sync code, before the next macrotask.
 notifications are always delivered as microtasks.
 
 ```lykn
-(console:log "1: before")
+(import "@lykn/consl" consl)
+
+(consl:log "1: before")
 (bind p (new Promise (fn (:function resolve)
-  (console:log "2: executor (synchronous)")
+  (consl:log "2: executor (synchronous)")
   (resolve "done"))))
-(p:then (fn (:any v) (console:log (template "4: then (" v ")"))))
-(console:log "3: after")
+(p:then (fn (:any v) (consl:log (template "4: then (" v ")"))))
+(consl:log "3: after")
 ;; Output: 1 → 2 → 3 → 4
 ```
 
@@ -246,6 +252,8 @@ for all to complete.
 individual failures.
 
 ```lykn
+(import "@lykn/consl" consl)
+
 (bind results (await (Promise:allSettled #a(
   (fetch "/api/users")
   (fetch "/api/posts")
@@ -254,7 +262,7 @@ individual failures.
 (for-of result results
   (if (= result:status "fulfilled")
     (process-response result:value)
-    (console:warn "Failed:" result:reason:message)))
+    (consl:warn "Failed:" result:reason:message)))
 ```
 
 **See also**: `03-error-handling.md` ID-16
@@ -409,6 +417,8 @@ iterable into an array.
 **Summary**: Use `AbortController` to cancel async operations.
 
 ```lykn
+(import "@lykn/consl" consl)
+
 (bind controller (new AbortController))
 (bind response (await (fetch "/api/data" (obj :signal controller:signal))))
 ;; Cancel from elsewhere:
@@ -420,7 +430,7 @@ iterable into an array.
   (await (data:json))
   (catch err
     (if (= err:name "AbortError")
-      (block (console:log "Request was cancelled") null)
+      (block (consl:log "Request was cancelled") null)
       (throw err))))
 ```
 
@@ -545,13 +555,15 @@ consumer's read speed controls the producer's output rate.
 
 ```lykn
 ;; main.lykn (compiled to main.js)
+(import "@lykn/consl" consl)
+
 (bind worker (new Worker
   (-> (new URL "./worker.js" import:meta:url) :href)
   (obj :type "module" :deno (obj :permissions "inherit"))))
 
 (worker:postMessage (obj :data large-data-set))
 (worker:addEventListener "message" (fn (:any event)
-  (console:log "Result:" event:data)))
+  (consl:log "Result:" event:data)))
 ```
 
 ---

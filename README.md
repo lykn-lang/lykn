@@ -49,7 +49,13 @@ lykn test
 
 ## Quick taste
 
+The sample below imports `@lykn/consl`, a local source package that is not yet
+published. In a Lykn checkout use `lykn build`; for a separate consumer, follow
+the [local package resolution steps](lib/consl/README.md#local-package-resolution).
+
 ```lykn
+(import "@lykn/consl" consl)
+
 ;; Immutable bindings
 (bind greeting "hello, world")
 
@@ -68,7 +74,7 @@ lykn test
 ;; Controlled mutation via cells
 (bind counter (cell 0))
 (swap! counter (=> (n) (+ n 1)))
-(console:log (express counter))
+(consl:log (express counter))
 
 ;; Generator with typed yields
 (genfunc range
@@ -83,15 +89,12 @@ lykn test
   `(if ,test (block ,@body)))
 
 (when (> result 0)
-  (console:log "positive"))
+  (consl:log "positive"))
 ```
 
-Output:
-
-```
-1
-positive
-```
+The native console receives two entries, `1` and `positive`, in that order.
+For the host-forwarding contract, local package mapping and synchronous line
+helpers, see [`@lykn/consl`](lib/consl/README.md).
 
 ## Architecture
 
@@ -443,7 +446,7 @@ namespace is available directly.
 | `(const x 1)` | `const x = 1;` |
 | `(let x 1)` | `let x = 1;` |
 | `my-function` | `myFunction` |
-| `console:log` | `console.log` |
+| `consl:log` | `consl.log` |
 | `this:-name` | `this.#_name` |
 | `(get arr 0)` | `arr[0]` |
 
@@ -588,8 +591,9 @@ for the full doc with rationale, implications, and audit checklist.
   producing JavaScript that's properly formatted, lint-clean, and
   behaviorally correct. Errors in compiled JS are compiler bugs, not
   user-facing issues.
-- **No runtime.** Compiled Lykn is just JavaScript — no runtime library
-  shipped to the browser, nothing extra in published packages.
+- **No mandatory runtime.** Surface code compiles to JavaScript without a
+  required Lykn runtime library. Projects can opt into source packages such
+  as `@lykn/consl`, which compile to ordinary ESM imports.
 - **Self-contained.** The Rust compiler is a single binary with no runtime
   dependencies. The browser bundle is ~73 KB and inspectable.
 - **Two implementations.** Rust for the compiler and dev-side tooling

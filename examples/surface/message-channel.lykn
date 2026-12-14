@@ -12,6 +12,7 @@
 ;; See the License for the specific language governing permissions and
 ;; limitations under the License.
 ;; Run from the repository root: lykn run examples/surface/message-channel.lykn
+(import "@lykn/consl" consl)
 
 (func await-message
   :args (:any port)
@@ -50,7 +51,7 @@
     (sender:postMessage "ping")
     (let (request (await request-promise)
           reply (await reply-promise))
-      (console:log
+      (consl:log
         (JSON:stringify
           (obj :oneWay one-way :request request :reply reply))))
     (finally

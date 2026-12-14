@@ -33,6 +33,7 @@
 ;; This bounded lesson uses three school actions, one producer per fact, and a
 ;; local active-goal cycle guard in place of GPS's broader search behavior.
 ;; Run from the repository root: lykn run examples/surface/goal-planning.lykn
+(import "@lykn/consl" consl)
 
 (func includes-fact
   :args (:array facts :string target)
@@ -136,7 +137,7 @@
        :adds #a("cycle-b")
        :deletes #a()))
       cycle (achieve-goal #a() "cycle-a" cycle-operations #a()))
-  (console:log
+  (consl:log
     (JSON:stringify
       (obj
         :already already:trace

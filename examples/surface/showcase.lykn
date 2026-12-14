@@ -1,5 +1,6 @@
 ; lykn surface syntax showcase
 ; Features that distinguish surface from kernel syntax.
+(import "@lykn/consl" consl)
 
 ;; --- Algebraic Data Types ---
 
@@ -18,23 +19,23 @@
     ((Rect w h) (+ w "×" h " rectangle"))
     ((Point) "a point")))
 
-(console:log (describe (Circle 5)))
-(console:log (describe (Rect 3 4)))
-(console:log (describe (Point)))
+(consl:log (describe (Circle 5)))
+(consl:log (describe (Rect 3 4)))
+(consl:log (describe (Point)))
 
 ;; --- Controlled Mutation with Cells ---
 
 (bind counter (cell 0))
 (swap! counter (=> (n) (+ n 1)))
 (swap! counter (=> (n) (+ n 1)))
-(console:log "counter:" (express counter))
+(consl:log "counter:" (express counter))
 
 ;; --- Threading Macros ---
 
 (bind result (-> 5 (+ 3) (* 2)))
-(console:log "threaded:" result)
+(consl:log "threaded:" result)
 
 ;; --- Objects with Keyword Syntax ---
 
 (bind user (obj :name "lykn" :version "0.4.0" :compiled true))
-(console:log "user:" user)
+(consl:log "user:" user)

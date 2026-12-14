@@ -132,8 +132,10 @@ prefix.
 
 ```lykn
 ;; Anti-pattern — wrapper objects
+(import "@lykn/consl" consl)
+
 (bind flag (new Boolean false))
-(if flag (console:log "this runs!"))  ;; objects are always truthy
+(if flag (consl:log "this runs!"))  ;; objects are always truthy
 
 ;; Fix — call without new for conversion
 (bind flag (Boolean false))
@@ -214,19 +216,21 @@ additional safety net.
 
 ```lykn
 ;; Anti-pattern — shadow hides outer, adjustment lost
+(import "@lykn/consl" consl)
+
 (bind result (compute-initial))
 (if needs-adjustment
   (block
     (bind result (compute-adjusted))  ;; NEW binding — outer unchanged
-    (console:log result)))
-(console:log result)   ;; still the initial value
+    (consl:log result)))
+(consl:log result)   ;; still the initial value
 
 ;; Fix — use distinct names
 (bind result (compute-initial))
 (if needs-adjustment
   (block
     (bind adjusted (compute-adjusted))
-    (console:log adjusted)))
+    (consl:log adjusted)))
 ```
 
 **Fix**: `06-functions-closures.md` ID-14.
@@ -255,14 +259,16 @@ parameter mutates the caller's data.
 
 ```lykn
 ;; Anti-pattern — mutates caller's array
+(import "@lykn/consl" consl)
+
 (func log-all :args (:array arr) :returns :void :body
   (while (> arr:length 0)
-    (console:log (arr:shift))))
+    (consl:log (arr:shift))))
 
 ;; Fix — iterate without mutation
 (func log-all :args (:array arr) :returns :void :body
   (for-of item arr
-    (console:log item)))
+    (consl:log item)))
 
 ;; Fix — use toSorted instead of sort
 (func get-sorted :args (:array arr) :returns :array :body
@@ -396,13 +402,15 @@ In Deno, this terminates the process.
 
 ```lykn
 ;; Anti-pattern
+(import "@lykn/consl" consl)
+
 (log-request req)    ;; async, unawaited
 
 ;; Fix — await it
 (await (log-request req))
 
 ;; Fix — explicit catch for intentional fire-and-forget
-(-> (log-request req) (:catch (fn (:any err) (console:error "Log failed:" err))))
+(-> (log-request req) (:catch (fn (:any err) (consl:error "Log failed:" err))))
 ```
 
 **Fix**: `03-error-handling.md` ID-20.
@@ -541,11 +549,13 @@ inherited ones. Use `for-of`.
 
 ```lykn
 ;; Good — for-of for values
-(for-of value arr (console:log value))
+(import "@lykn/consl" consl)
+
+(for-of value arr (consl:log value))
 
 ;; Good — for-of with entries for index + value
 (for-of (array i value) (arr:entries)
-  (console:log (template i ": " value)))
+  (consl:log (template i ": " value)))
 ```
 
 **Fix**: `01-core-idioms.md` ID-25.
@@ -638,14 +648,16 @@ into silent success. Handle, rethrow, or both.
 
 ```lykn
 ;; Anti-pattern — swallowed
+(import "@lykn/consl" consl)
+
 (try (await (process-data input))
-  (catch err (console:log err)))
+  (catch err (consl:log err)))
 (continue-with-assumption)
 
 ;; Fix — rethrow after logging
 (try (await (process-data input))
   (catch err
-    (console:error "processData failed:" err)
+    (consl:error "processData failed:" err)
     (throw err)))
 ```
 
@@ -670,11 +682,13 @@ cell without `express` gives you the wrapper object, not the value.
 
 ```lykn
 ;; Anti-pattern — gets the wrapper object {value: 0}, not 0
+(import "@lykn/consl" consl)
+
 (bind counter (cell 0))
-(console:log counter)          ;; logs {value: 0}
+(consl:log counter)          ;; logs {value: 0}
 
 ;; Fix — use express to read the value
-(console:log (express counter))  ;; logs 0
+(consl:log (express counter))  ;; logs 0
 ```
 
 **Why it's wrong**: `cell` creates `{ value: 0 }`. Without `express`,
@@ -845,17 +859,17 @@ choice:
 ;; (func apply-to-all :args (:array items :function fn) :body (items:map fn))
 
 ;; Good — a descriptive name
+(import "@lykn/consl" consl)
+
 (func apply-to-all
   :args (:array items :function f)
   :returns :array
   :body (items:map f))
 
-(console:log (apply-to-all #a(1 2 3) (fn (:number x) (* x 2))))
+(consl:log (apply-to-all #a(1 2 3) (fn (:number x) (* x 2))))
 ```
 
-```
-[ 2, 4, 6 ]
-```
+The call returns `[2, 4, 6]`, which is logged as one array value.
 
 **What's actually reserved**: only the JS reserved words (D2) — `if`, `for`,
 `while`, `class`, `const`, `return`, `function`, `import`, `export`, `new`,
@@ -885,19 +899,19 @@ identifiers since arc13; they legally shadow. (Accidentally shadowing an
 ;; Throws: "assoc requires at least 3 arguments"
 
 ;; Good — use kernel spread for shallow copies
+(import "@lykn/consl" consl)
+
 (bind original (obj :name "Alice" :age 30))
 (bind copy (object (spread original)))
-(console:log copy)
+(consl:log copy)
 
 ;; Good — structuredClone for deep copies
 (bind deep (structuredClone original))
-(console:log deep)
+(consl:log deep)
 ```
 
-```
-{ name: "Alice", age: 30 }
-{ name: "Alice", age: 30 }
-```
+Each call logs an object with `name: "Alice"` and `age: 30`; the first
+is a shallow copy, and the second is a deep copy.
 
 **Fix**: `04-values-references.md` ID-08, ID-09.
 
@@ -918,16 +932,14 @@ the binding in `(const ...)` causes a compilation error.
 ;; Throws: "for-of requires binding, iterable, and body"
 
 ;; Good — destructuring pattern directly
+(import "@lykn/consl" consl)
+
 (bind items #a("a" "b" "c"))
 (for-of (array i v) (items:entries)
-  (console:log (template i ": " v)))
+  (consl:log (template i ": " v)))
 ```
 
-```
-0: a
-1: b
-2: c
-```
+The loop logs one indexed item per iteration, from `0: a` through `2: c`.
 
 **Fix**: `00-lykn-surface-forms.md` Control Flow.
 
@@ -950,6 +962,8 @@ the parameter a function call in the compiled output.
 ;; Compiles to: speak(name()) — not what you want
 
 ;; Good — single paren list for parameters
+(import "@lykn/consl" consl)
+
 (class Dog ()
   (constructor (name)
     (assign this:name name))
@@ -957,12 +971,10 @@ the parameter a function call in the compiled output.
     (return (template this:name " says woof"))))
 
 (bind d (new Dog "Rex"))
-(console:log (d:speak))
+(consl:log (d:speak))
 ```
 
-```
-Rex says woof
-```
+The call logs `Rex says woof`.
 
 **Fix**: `00-lykn-surface-forms.md` Classes.
 
@@ -985,6 +997,8 @@ assignment.
 ;;     (= this:x x)))   ;; this === x, not this.x = x
 
 ;; Good — assign for property assignment
+(import "@lykn/consl" consl)
+
 (class Counter ()
   (constructor (initial)
     (assign this:count initial))
@@ -992,12 +1006,10 @@ assignment.
     (return this:count)))
 
 (bind c (new Counter 42))
-(console:log (c:get-count))
+(consl:log (c:get-count))
 ```
 
-```
-42
-```
+The call logs `42`.
 
 **Fix**: `00-lykn-surface-forms.md` Classes.
 

@@ -17,6 +17,7 @@
 ;; OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 ;; THE SOFTWARE.
 ;; Run from the repository root: lykn run examples/surface/message-counter.lykn
+(import "@lykn/consl" consl)
 
 (func await-message
   :args (:any port)
@@ -65,7 +66,7 @@
     (client:postMessage "ping")
     (bind second-reply (await second-reply-promise))
 
-    (console:log (JSON:stringify #a(first-reply second-reply)))
+    (consl:log (JSON:stringify #a(first-reply second-reply)))
     (finally
       (client:close)
       (server:close))))

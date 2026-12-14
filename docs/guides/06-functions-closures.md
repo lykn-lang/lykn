@@ -587,12 +587,14 @@ captured configuration.
 
 ```lykn
 ;; Good — factory captures configuration
+(import "@lykn/consl" consl)
+
 (func create-logger
   :args (:string prefix)
   :returns :function
   :body
   (bind logger (fn (:string message)
-    (console:log (template "[" prefix "] " message))))
+    (consl:log (template "[" prefix "] " message))))
   logger)
 
 (bind db-log (create-logger "DB"))
@@ -710,11 +712,13 @@ But defining before use is the recommended style for clarity.
 The inner binding hides the outer within its scope.
 
 ```lykn
+(import "@lykn/consl" consl)
+
 (bind x "outer")
 (block
   (bind x "inner")
-  (console:log x))    ;; "inner"
-(console:log x)       ;; "outer" — unaffected
+  (consl:log x))    ;; "inner"
+(consl:log x)       ;; "outer" — unaffected
 ```
 
 **Caution**: Accidental shadowing can cause bugs when a developer
@@ -895,8 +899,10 @@ or when the primary purpose is side effects.
   (await (save data)))
 
 ;; Good — for-of for side effects
+(import "@lykn/consl" consl)
+
 (for-of user users
-  (console:log user:name))
+  (consl:log user:name))
 ```
 
 | Use case | Preferred |
@@ -931,17 +937,17 @@ pattern. It is built into the language — no utility function needed.
 ```
 
 ```lykn
+(import "@lykn/consl" consl)
+
 (bind name "  Hello World  ")
 (bind result (-> name
   (:trim)
   (:to-lower-case)
   (:replace (regex "\\s+" "g") "-")))
-(console:log result)
+(consl:log result)
 ```
 
-```
-hello-world
-```
+The logged result is `hello-world`.
 
 **Rationale**: `->` and `->>` are built-in threading macros that
 replace the `pipe()`/`compose()` utility pattern. They read left-to-
@@ -1067,11 +1073,13 @@ Keep the core logic pure.
   (filtered:map normalize))
 
 ;; Side effects at the edge
+(import "@lykn/consl" consl)
+
 (async (func main :returns :void :body
   (bind raw (await (Deno:readTextFile "data.csv")))
   (bind result (process-data raw))
   (await (Deno:writeTextFile "output.json" (JSON:stringify result)))
-  (console:log (template "Processed " result:length " records"))))
+  (consl:log (template "Processed " result:length " records"))))
 ```
 
 **Rationale**: The goal is not purity for its own sake but containment
@@ -1089,6 +1097,8 @@ This replaces JS overloading patterns.
 
 ```lykn
 ;; Good — multi-clause: different behavior by arity/type
+(import "@lykn/consl" consl)
+
 (func greet
   (:args (:string name)
    :returns :string
@@ -1097,14 +1107,11 @@ This replaces JS overloading patterns.
    :returns :string
    :body (template greeting ", " name "!")))
 
-(console:log (greet "world"))
-(console:log (greet "Howdy" "world"))
+(consl:log (greet "world"))
+(consl:log (greet "Howdy" "world"))
 ```
 
-```
-Hello, world!
-Howdy, world!
-```
+The two calls log `Hello, world!` and `Howdy, world!`.
 
 **Rationale**: Multi-clause dispatch replaces the JS pattern of
 checking `arguments.length` or `typeof` inside the function body. Each

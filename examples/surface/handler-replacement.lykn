@@ -15,6 +15,7 @@
 ;; The original account is linked here; its prose is not copied:
 ;; https://joearms.github.io/published/2013-11-21-My-favorite-erlang-program.html
 ;; Run from the repository root: lykn run examples/surface/handler-replacement.lykn
+(import "@lykn/consl" consl)
 
 (func make-dispatcher
   :args ()
@@ -35,4 +36,4 @@
       before (dispatcher:dispatch "hello"))
   (dispatcher:replace (fn (:string message) (message:to-upper-case)))
   (let (after (dispatcher:dispatch "hello"))
-    (console:log (JSON:stringify (obj :before before :after after)))))
+    (consl:log (JSON:stringify (obj :before before :after after)))))

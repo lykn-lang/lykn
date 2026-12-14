@@ -12,6 +12,7 @@
 ;; limitations under the License.
 ;; This Lykn adaptation uses a built-in Map and array filtering/projection.
 ;; Run from the repository root: lykn run examples/surface/in-memory-record-queries.lykn
+(import "@lykn/consl" consl)
 
 ;; The key is each name, so Map iteration preserves the requested row order.
 ;; This module-level table is shared by the three independent query examples.
@@ -50,7 +51,7 @@
 (let (paris (query-people people "Paris" null)
       non-painters (query-people people "Paris" "painter")
       absent (query-people people "Tokyo" null))
-  (console:log
+  (consl:log
     (JSON:stringify
       (obj
         :paris paris

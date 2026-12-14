@@ -12,6 +12,7 @@
 ;; limitations under the License.
 ;; This Lykn adaptation reduces explicit inputs and formats the date locally.
 ;; Run from the repository root: lykn run examples/surface/collection-folds.lykn
+(import "@lykn/consl" consl)
 
 (func min-max-nonempty
   :args (:array values)
@@ -51,7 +52,7 @@
     (pad-two month)
     (pad-two day)))
 
-(console:log
+(consl:log
   (JSON:stringify
     (obj
       :range (min-max #a(5 -2 9 2))

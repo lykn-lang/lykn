@@ -1,4 +1,5 @@
 ;; Run from the repository root: lykn run examples/surface/recursive-functions.lykn
+(import "@lykn/consl" consl)
 
 ;; Fibonacci branches into two smaller problems. Small inputs keep this
 ;; direct translation of the recurrence quick to run.
@@ -58,7 +59,7 @@
     (0 false)
     (_ (even? (- n 1)))))
 
-(console:log
+(consl:log
   (JSON:stringify
     (obj
       :fibonacci

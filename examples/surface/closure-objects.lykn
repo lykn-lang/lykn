@@ -11,6 +11,7 @@
 ;; See the License for the specific language governing permissions and
 ;; limitations under the License.
 ;; Run from the repository root: lykn run examples/surface/closure-objects.lykn
+(import "@lykn/consl" consl)
 
 ;; Each method closes over the fish's identity and child list.
 (func make-fish
@@ -37,7 +38,7 @@
       family (carp:reproduce "carp-2")
       updated-parent family:parent
       child family:child)
-  (console:log
+  (consl:log
     (JSON:stringify
       (obj
         :parent (carp:id)

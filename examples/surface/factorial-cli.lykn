@@ -12,6 +12,7 @@
 ;; See the License for the specific language governing permissions and
 ;; limitations under the License.
 ;; This Lykn adaptation uses Deno args and exact BigInt arithmetic.
+(import "@lykn/consl" consl)
 
 ;; 100 bounds this teaching program's input and work while keeping the
 ;; displayed factorial exact. :any carries native BigInt without this
@@ -32,7 +33,7 @@
   :args ()
   :returns :void
   :body
-  (console:error
+  (consl:error
     "Usage: lykn run examples/surface/factorial-cli.lykn <integer 0–100>"))
 
 (func parse-factorial-argument
@@ -55,6 +56,6 @@
         parsed (parse-factorial-argument raw))
     (if (or (!= args:length 1) (= parsed null))
       (block (usage) (Deno:exit 2))
-      (console:log (template "factorial " parsed " = " (factorial parsed))))))
+      (consl:log (template "factorial " parsed " = " (factorial parsed))))))
 
 (main)

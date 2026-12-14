@@ -268,6 +268,7 @@ lykn, the surface language makes this natural — use `assoc`/`conj`
 instead of mutation.
 
 ```lykn
+(import "@lykn/consl" consl)
 ;; Good — non-destructive, original untouched
 (func get-sorted :args (:array arr) :returns :array :body
   (arr:toSorted))
@@ -275,7 +276,7 @@ instead of mutation.
 ;; Good — iterate without mutation
 (func log-all :args (:array arr) :returns :void :body
   (for-of item arr
-    (console:log item)))
+    (consl:log item)))
 ```
 
 **Rationale**: The caller does not expect passing an argument to
@@ -329,28 +330,22 @@ non-destructive data updates.
 ```
 
 ```lykn
+(import "@lykn/consl" consl)
 (bind defaults (obj :timeout 3000 :retries 1))
 (bind config (assoc defaults :timeout 5000))
-(console:log config:timeout)
-(console:log defaults:timeout)
+(consl:log-lines #a(config:timeout defaults:timeout))
 
 (bind user (obj :name "Alice" :password "secret" :ssn "123"))
 (bind public-user (dissoc user :password :ssn))
-(console:log public-user)
+(consl:log public-user)
 
 (bind items #a(1 2 3))
 (bind with-new (conj items 4))
-(console:log with-new)
-(console:log items)
+(consl:log-lines #a(with-new items))
 ```
 
-```
-5000
-3000
-{ name: "Alice" }
-[ 1, 2, 3, 4 ]
-[ 1, 2, 3 ]
-```
+The calls produce five native console entries in order: `5000`, `3000`,
+`{ name: "Alice" }`, `[ 1, 2, 3, 4 ]`, and `[ 1, 2, 3 ]`.
 
 **Override order**: `assoc` places new values after the spread, so
 overrides always win. This matches `{ ...obj, key: value }` semantics.
@@ -474,35 +469,34 @@ never change at runtime.
 mutation explicit, auditable, and contained.
 
 ```lykn
+(import "@lykn/consl" consl)
 ;; Create a cell — wraps value in { value: ... }
 (bind counter (cell 0))
 
 ;; Read the current value
-(console:log (express counter))   ;; 0
+(consl:log (express counter))   ;; 0
 
 ;; Update via function (swap!)
 (swap! counter (fn (:number n) (+ n 1)))
-(console:log (express counter))   ;; 1
+(consl:log (express counter))   ;; 1
 
 ;; Set directly (reset!)
 (reset! counter 0)
-(console:log (express counter))   ;; 0
+(consl:log (express counter))   ;; 0
 ```
 
 ```lykn
+(import "@lykn/consl" consl)
 (bind counter (cell 0))
-(console:log (express counter))
+(consl:log (express counter))
 (swap! counter (fn (:number n) (+ n 1)))
-(console:log (express counter))
+(consl:log (express counter))
 (reset! counter 0)
-(console:log (express counter))
+(consl:log (express counter))
 ```
 
-```
-0
-1
-0
-```
+This produces `0`, `1`, and `0` in three native console entries, with each
+mutation occurring between its corresponding reads.
 
 **When to use `cell`**: Counters, accumulators, caches, and state that
 genuinely changes over time. Prefer `assoc`/`conj` for data
@@ -581,19 +575,14 @@ identity (same reference) and primitive value (same content).
 ```
 
 ```lykn
-(console:log (= 1 1))
-(console:log (= "abc" "abc"))
-(console:log (= (obj) (obj)))
+(import "@lykn/consl" consl)
+(consl:log-lines #a((= 1 1) (= "abc" "abc") (= (obj) (obj))))
 (bind a (obj))
-(console:log (= a a))
+(consl:log (= a a))
 ```
 
-```
-true
-true
-false
-true
-```
+This produces the native console entries `true`, `true`, `false`, and
+`true`, in order.
 
 **Rationale**: `=` answers "are these the same object?" not "do these
 objects contain the same data?" For deep structural comparison, use

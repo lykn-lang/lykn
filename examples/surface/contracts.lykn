@@ -1,5 +1,6 @@
 ; lykn surface syntax — contracts, typed functions, and controlled mutation
 ; Demonstrates func with :pre/:post, cell, swap!, and express.
+(import "@lykn/consl" consl)
 
 ;; --- Simple contracted function ---
 
@@ -10,23 +11,23 @@
   :post (and (>= ~ lo) (<= ~ hi))
   :body (Math:max lo (Math:min hi x)))
 
-(console:log "clamp 15 to [0,10]:" (clamp 15 0 10))
-(console:log "clamp -5 to [0,10]:" (clamp -5 0 10))
-(console:log "clamp 5 to [0,10]:" (clamp 5 0 10))
+(consl:log "clamp 15 to [0,10]:" (clamp 15 0 10))
+(consl:log "clamp -5 to [0,10]:" (clamp -5 0 10))
+(consl:log "clamp 5 to [0,10]:" (clamp 5 0 10))
 
 ;; --- Function with full contract and multi-expression body ---
 
 (func safe-divide
   :args (:number numerator :number denominator)
   :returns :number
-  :pre (not= denominator 0)
-  :post (number? ~)
+  :pre (!= denominator 0)
+  :post (= (js:typeof ~) "number")
   :body
   (bind result (/ numerator denominator))
-  (console:log "dividing" numerator "by" denominator)
+  (consl:log "dividing" numerator "by" denominator)
   result)
 
-(console:log "result:" (safe-divide 10 3))
+(consl:log "result:" (safe-divide 10 3))
 
 ;; --- Multi-clause polymorphic dispatch ---
 
@@ -43,9 +44,7 @@
    :returns :string
    :body (if b "true" "false")))
 
-(console:log (format-value "hello"))
-(console:log (format-value 42))
-(console:log (format-value true))
+(consl:log-lines-with format-value #a("hello" 42 true))
 
 ;; --- Typed bindings and zero-arg functions ---
 
@@ -54,8 +53,8 @@
 (func make-timestamp
   (Date:now))
 
-(console:log "pi:" pi)
-(console:log "timestamp:" (make-timestamp))
+(consl:log "pi:" pi)
+(consl:log "timestamp:" (make-timestamp))
 
 ;; --- Controlled mutation with cells ---
 
@@ -70,7 +69,7 @@
 (increment 1)
 (increment 5)
 (increment 10)
-(console:log "counter:" (express counter))
+(consl:log "counter:" (express counter))
 
 ;; --- Cell with accumulator pattern ---
 
@@ -86,4 +85,4 @@
 (add-entry "started")
 (add-entry "processing")
 (add-entry "done")
-(console:log "log:" (express log-entries))
+(consl:log "log:" (express log-entries))

@@ -1,5 +1,6 @@
 ; lykn example — main.lykn
 ; Surface syntax: typed functions, immutable bindings, clean JS output.
+(import "@lykn/consl" consl)
 
 ; Immutable bindings with `bind`
 (bind greeting "hello, world")
@@ -8,7 +9,7 @@
 (func greet
   :args (:string name)
   :returns :void
-  :body (console:log (+ greeting ", " name "!")))
+  :body (consl:log (+ greeting ", " name "!")))
 
 ; Call the function
 (greet "lykn")
@@ -25,4 +26,4 @@
   (bind idx (Math:floor (* (Math:random) taglines:length)))
   (taglines:at idx))
 
-(console:log (pick))
+(consl:log (pick))

@@ -14,7 +14,7 @@ description: |
 
 # lykn Skill — Language Reference
 
-lykn is a Lisp-flavoured JavaScript — s-expression syntax compiling to clean, readable JS with no runtime dependencies in the generated program. Expanding user-defined macros during CLI compilation requires Deno. lykn has two syntax layers: **surface syntax** (the recommended authoring language) and **kernel syntax** (the compilation target). All examples in this skill use surface syntax unless explicitly marked otherwise.
+lykn is a Lisp-flavoured JavaScript — s-expression syntax compiling to clean, readable JS without a mandatory Lykn runtime library. A program can opt into source packages such as `@lykn/consl`, which compile to ordinary ESM imports. Expanding user-defined macros during CLI compilation requires Deno. lykn has two syntax layers: **surface syntax** (the recommended authoring language) and **kernel syntax** (the compilation target). All examples in this skill use surface syntax unless explicitly marked otherwise.
 
 **Design principles**: thin skin over JS (no runtime, no invented semantics), JS-aligned naming over Lisp conventions, lisp-case→camelCase auto-conversion, functional by default (immutable bindings, controlled mutation), required type annotations on all boundaries, clean compiled output.
 
@@ -183,6 +183,7 @@ Note: document paths are relative to the lykn project root.
 - **lisp-case for all identifiers**: `my-function` → compiles to `myFunction`. **MUST**
 
 ```lykn
+(import "@lykn/consl" consl)
 ;; Immutable binding — no type annotation needed for literals
 (bind greeting "hello")
 (bind max-retries 3)
@@ -205,28 +206,14 @@ Note: document paths are relative to the lykn project root.
 ;; Mutation via cell
 (bind counter (cell 0))
 (swap! counter (fn (:number n) (+ n 1)))
-(console:log (express counter))  ;; => 1
+(consl:log (express counter))  ;; => 1
 (reset! counter 0)
 ```
 
-Compiles to:
-
-```js
-const greeting = "hello";
-const maxRetries = 3;
-const result = computeSomething();
-if (typeof result !== "number" || Number.isNaN(result))
-  throw new TypeError("bind: binding 'result' expected number, got " + typeof result);
-
-const counter = {value: 0};
-counter.value = ((n) => {
-  if (typeof n !== "number" || Number.isNaN(n))
-    throw new TypeError("anonymous: arg 'n' expected number, got " + typeof n);
-  return n + 1;
-})(counter.value);
-console.log(counter.value);
-counter.value = 0;
-```
+The compiler emits an ESM import and runtime type-check helpers where needed.
+The body-local `let` groups lower into nested blocks that preserve
+initializer-before-binding scope; the generated temporary names are private
+implementation details.
 
 > **Note (DD-24):** `bind` type annotations are enforced at runtime for
 > non-literal initializers. Literal initializers are verified at compile
@@ -327,6 +314,7 @@ counter.value = 0;
 - **Constructor patterns**: `(Some v)` matches `{ tag: "Some", value: v }`. **MUST** use constructor syntax in patterns, not raw object checks.
 
 ```lykn
+(import "@lykn/consl" consl)
 ;; Define a type
 (type Option
   (Some :any value)
@@ -355,7 +343,7 @@ counter.value = 0;
 
 ;; when-let (no else branch)
 (when-let ((Some user) (find-user id))
-  (console:log user:name))
+  (consl:log user:name))
 ```
 
 ---
@@ -383,12 +371,9 @@ counter.value = 0;
 (bind more (conj items 4))
 ```
 
-Compiles to:
-
-```js
-const user = {name: "Alice", age: 30};
-const updated = {...user, age: 31};
-```
+The compiler emits an ESM import, a plain object literal, a spread-based
+immutable update, rest destructuring for `dissoc`, and a copied array for
+`conj`.
 
 ---
 
@@ -417,15 +402,16 @@ const updated = {...user, age: 31};
 
 ## Colon Syntax & Member Access
 
-- **Colon for member access**: `console:log` → `console.log`. **MUST**
+- **Colon for member access**: `consl:log` → `consl.log`. Ordinary Lykn console operations use the explicitly imported `consl` package; `console:log` is still a native host call when a compiler/kernel specimen specifically needs it. **MUST**
 - **Chained access**: `a:b:c` → `a.b.c`. **MUST**
 - **`get` for computed access**: `(get obj expr)` → `obj[expr]`. **MUST**
 - **Leading colon = keyword**: `:name` → `"name"`. Reader-level type. **MUST**
 - **`js:` namespace for JS interop**: escape hatch for JS features not in surface syntax. Greppable, auditable. **SHOULD** use sparingly.
 
 ```lykn
+(import "@lykn/consl" consl)
 ;; Member access
-(console:log "hello")           ;; => console.log("hello")
+(consl:log "hello")             ;; => consl.log("hello")
 (bind len my-array:length)      ;; => const len = myArray.length
 
 ;; Computed access
@@ -437,6 +423,42 @@ const updated = {...user, age: 31};
 
 ---
 
+## Console Output and Helper Selection
+
+When the local source package is available, import the supported default
+binding once and use `consl:*` for ordinary Lykn console operations. The
+package is not published yet; use the [local package setup](../../lib/consl/README.md#local-package-resolution).
+
+```lykn
+(import "@lykn/consl" consl)
+(bind user (obj :name "Ada"))
+(bind first-name "Grace")
+
+;; Same path, one result per call: pass raw values and keep native inspection.
+(consl:log-lines #a(user first-name))
+
+;; A common unary formatter runs and logs each value before the next value.
+(func user-line :args (:string name) :returns :string :body
+  (template "User: " name))
+(consl:log-lines-with user-line #a("Ada" "Grace"))
+
+;; Multiple arguments remain one native console entry.
+(consl:log "request failed:" 404 (obj :code "NotFound"))
+```
+
+Use helpers only when their boundary matches the original execution path.
+`log-lines` consumes its iterable one item at a time. With an array literal,
+the array elements are evaluated before the helper call; keep direct calls if
+an element can have an effect or throw before an earlier log. `log-lines-with`
+calls a unary formatter, logs its single result as one native argument, and
+then advances. Keep branches, separate callbacks, and loop bodies as written
+when they teach distinct control flow. Do not join, stringify, or spread
+variadic arguments to imitate native logging. The browser text/lykn development
+shim cannot execute static imports; package-backed browser modules use compiled
+ESM with an import map. Preserve native console calls in compiler/reader
+specimens, host tests, and quoted historical source when the native call itself
+is the subject.
+
 ## Modules
 
 - **ESM only**: `import`/`export` forms. No `require()`, no CommonJS. **MUST**
@@ -444,9 +466,10 @@ const updated = {...user, age: 31};
 - **Inline export compatibility**: `(export (func ...))`, `(export (bind ...))`, and `(export (type ...))` remain accepted for 0.6.0 compatibility, but do not use them as the default teaching style. **CONSIDER**
 - **`mod.lykn` as barrel**: use `mod.lykn` for package/API re-exports from sibling modules; use `(exports ...)` to expose names defined in the current module. **SHOULD**
 - **Import with binding list**: `(import "./module.js" (name1 name2))`. **MUST** — path first, then bindings.
+- **Supported package default import**: `(import "@lykn/consl" consl)` binds the source package's default export. Import it once per module when available; do not use a star import or assume an implicit global. The package is currently unpublished; follow the [local setup](../../lib/consl/README.md#local-package-resolution).
 - **`alias` for rename**: `(import "./module.js" ((alias original renamed)))`. **SHOULD**
 - **File extensions required** on local imports. **MUST**
-- **No `export *` or namespace imports**: banned by design. **MUST**
+- **No `export *` or `import * as` namespace imports**: banned by design. The specific default `consl` package import above is supported and is not a namespace import. **MUST**
 
 ```lykn
 ;; Import — path first, then bindings
@@ -549,7 +572,7 @@ Classes are available but de-emphasized in surface lykn. Prefer `type` + `func` 
   (Counter :number count))
 
 (func increment
-  :args ((Counter c))
+  :args (:Counter c)
   :body (Counter (+ c:count 1)))
 ```
 

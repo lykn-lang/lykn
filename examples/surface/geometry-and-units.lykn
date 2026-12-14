@@ -12,6 +12,7 @@
 ;; limitations under the License.
 ;; This Lykn adaptation uses tagged values and corrects circle circumference.
 ;; Run from the repository root: lykn run examples/surface/geometry-and-units.lykn
+(import "@lykn/consl" consl)
 
 (type Temperature
   (Celsius :number degrees)
@@ -50,7 +51,7 @@
 
 (let (fahrenheit (convert-temperature (Celsius 0))
       celsius (convert-temperature (Fahrenheit 32)))
-  (console:log
+  (consl:log
     (JSON:stringify
       (obj
         :fahrenheit (temperature-degrees fahrenheit)

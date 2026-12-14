@@ -12,6 +12,7 @@
 ;; limitations under the License.
 ;; A six-hop relay over native MessageChannels illustrates a finite ring.
 ;; Run from the repository root: lykn run examples/surface/message-ring.lykn
+(import "@lykn/consl" consl)
 
 (func forward-hop
   :args (:string node :object event :object outgoing :function resolve)
@@ -48,7 +49,7 @@
             (register-hop "C" b-to-c:port2 c-to-a:port1 resolve)
             ;; Inject at A's incoming port; all three handlers are ready first.
             (c-to-a:port1:postMessage (obj :hops #a() :remaining 6))))))
-    (console:log (JSON:stringify result))
+    (consl:log (JSON:stringify result))
     (finally
       (a-to-b:port1:close)
       (a-to-b:port2:close)

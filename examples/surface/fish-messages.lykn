@@ -12,6 +12,7 @@
 ;; limitations under the License.
 ;; A fish owns its child list and answers requests through a native port.
 ;; Run from the repository root: lykn run examples/surface/fish-messages.lykn
+(import "@lykn/consl" consl)
 
 (func handle-fish-message
   :args (:object event :string id :string species :object children :object reply-port)
@@ -80,7 +81,7 @@
       (await
         (request-fish client (obj :kind "info"))))
 
-    (console:log
+    (consl:log
       (JSON:stringify
         (obj
           :before before

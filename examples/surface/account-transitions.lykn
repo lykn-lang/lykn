@@ -31,6 +31,7 @@
 ;; OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 ;; SOFTWARE.
 ;; Run from the repository root: lykn run examples/surface/account-transitions.lykn
+(import "@lykn/consl" consl)
 
 ;; These rates are module-level because each account closure uses both.
 (bind interest-basis-points 600)
@@ -71,7 +72,7 @@
       after-withdrawal withdrawal:account
       rejected-withdrawal (after-withdrawal:withdraw 20000)
       after-rejection rejected-withdrawal:account)
-  (console:log
+  (consl:log
     (JSON:stringify
       (obj
         :original original:balance

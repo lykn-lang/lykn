@@ -10,6 +10,7 @@
 ;; See the License for the specific language governing permissions and
 ;; limitations under the License.
 ;; This Lykn adaptation keeps the sample's 3 → Buzz and 5 → Fizz convention.
+(import "@lykn/consl" consl)
 
 ;; Match both remainders together so neither single rule hides the combined case.
 (func fizzbuzz
@@ -33,4 +34,4 @@
       (fn (:any _ :number i) (+ i 1))))
   (numbers:map (fn (:number n) (fizzbuzz n))))
 
-(console:log (JSON:stringify (fizzbuzz-range 15)))
+(consl:log (JSON:stringify (fizzbuzz-range 15)))

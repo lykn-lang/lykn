@@ -12,6 +12,7 @@
 ;; See the License for the specific language governing permissions and
 ;; limitations under the License.
 ;; Run from the repository root: lykn run examples/surface/fetch-sequential-and-concurrent.lykn
+(import "@lykn/consl" consl)
 
 ;; Fetch is asynchronous in both paths; only the order of starting requests differs.
 (async
@@ -51,6 +52,6 @@
         "data:text/plain,caf%C3%A9")
       sequential (await (fetch-sequentially data-urls))
       concurrent (await (fetch-concurrently data-urls)))
-  (console:log
+  (consl:log
     (JSON:stringify
       (obj :sequential sequential :concurrent concurrent))))
