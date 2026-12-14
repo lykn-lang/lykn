@@ -9,7 +9,7 @@ keywords = ["lisp", "javascript", "s-expression", "compiler", "formatter"]
 categories = ["compilers", "development-tools", "command-line-utilities"]
 
 [dependencies]
-clap = { version = "4", features = ["derive"] }
+clap = { version = "4", features = ["derive", "string"] }
 indexmap = { version = "2", features = ["serde"] }
 lykn-lang = { workspace = true }
 serde = { version = "1", features = ["derive"] }

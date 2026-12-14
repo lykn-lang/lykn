@@ -294,9 +294,13 @@ A project can register an explicit executable as a top-level `lykn` command in
 ```
 
 Run `lykn plugin list` to inspect registrations and `lykn test-plugin
-test-command` to invoke one. `lykn --help` includes sorted command summaries;
-`lykn test-plugin --help` is forwarded to the configured program. The program
-path is explicit: relative paths resolve from the project root and are never
+test-command` to invoke one. `lykn --help`, `lykn -h`, and `lykn help` show one
+alphabetically sorted root command list with shipped and valid project
+commands. Core commands, all other shipped commands (including `fmt`), and
+their aliases are protected from project registrations. Project commands are
+rendered in root help only; `lykn help NAME` does not invoke one, while
+`lykn NAME --help` is forwarded to the configured program and may run code.
+The program path is explicit: relative paths resolve from the project root and are never
 looked up through `PATH`. Lykn passes configured prefix arguments first, then
 the command tail as separate native arguments. The child runs in the project
 root and receives `LYKN` (the running CLI path) plus `LYKN_PLUGIN_CONTEXT`

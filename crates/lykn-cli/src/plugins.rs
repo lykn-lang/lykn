@@ -44,6 +44,19 @@ enum Provider {
     Package(package::PackageProvider),
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum ProviderBackend {
+    Executable,
+    LyknProject,
+    Package,
+}
+
+pub(crate) struct PluginMetadata<'a> {
+    pub(crate) name: &'a str,
+    pub(crate) summary: &'a str,
+    pub(crate) backend: ProviderBackend,
+}
+
 #[derive(Debug, Clone)]
 struct LyknProjectProvider {
     project: PathBuf,
@@ -95,6 +108,18 @@ pub(crate) struct Discovery {
 }
 
 impl Discovery {
+    pub(crate) fn metadata(&self) -> impl Iterator<Item = PluginMetadata<'_>> {
+        self.commands.values().map(|command| PluginMetadata {
+            name: &command.name.0,
+            summary: &command.summary,
+            backend: match &command.provider {
+                Provider::Executable { .. } => ProviderBackend::Executable,
+                Provider::LyknProject(_) => ProviderBackend::LyknProject,
+                Provider::Package(_) => ProviderBackend::Package,
+            },
+        })
+    }
+
     pub(crate) fn get(&self, name: &str) -> Option<&PluginCommand> {
         CommandName::parse(name)
             .ok()
@@ -113,18 +138,6 @@ impl Discovery {
         for diagnostic in &self.diagnostics {
             eprintln!("error: {}", diagnostic.format());
         }
-    }
-
-    pub(crate) fn catalogue_text(&self) -> String {
-        let mut text = String::from("\nRegistered plugin commands:\n");
-        if self.commands.is_empty() {
-            text.push_str("  (none)\n");
-        } else {
-            for plugin in self.commands.values() {
-                text.push_str(&format!("  {:<20} {}\n", plugin.name.0, plugin.summary));
-            }
-        }
-        text
     }
 
     pub(crate) fn list(&self) -> i32 {
@@ -1339,6 +1352,7 @@ fn wait_for_plugin(mut child: Child, command: &str) -> Result<ExitStatus, Plugin
 #[cfg(test)]
 mod tests {
     use super::*;
+    use clap::CommandFactory;
     #[cfg(unix)]
     use std::os::unix::ffi::OsStringExt;
 
@@ -1377,10 +1391,58 @@ mod tests {
             &discovery.get("alpha").unwrap().provider,
             Provider::Executable { program, .. } if program == &root.join("a")
         ));
-        assert!(
-            discovery.catalogue_text().find("alpha").unwrap()
-                < discovery.catalogue_text().find("zeta").unwrap()
+        let metadata = discovery
+            .metadata()
+            .map(|entry| entry.name)
+            .collect::<Vec<_>>();
+        assert_eq!(metadata, ["alpha", "zeta"]);
+    }
+
+    #[test]
+    fn admitted_metadata_reports_each_existing_provider_backend() {
+        let temp = tempfile::tempdir().unwrap();
+        let imports = serde_json::json!({"dep":"jsr:@example/tool@1.2.3"});
+        let rows = [
+            serde_json::json!({"name":"exec","summary":"exec","provider":{"kind":"executable","program":"./tool"}}),
+            serde_json::json!({"name":"lykn","summary":"lykn","provider":{"kind":"lykn-project","project":"../provider","package":"@example/tool","entrypoint":"./cli"}}),
+            serde_json::json!({"name":"package","summary":"package","provider":{"kind":"package","dependency":"dep","entrypoint":"./cli"}}),
+        ];
+        let commands = rows
+            .iter()
+            .enumerate()
+            .map(|(index, row)| {
+                let plugin = parse_entry(index, row, temp.path(), Some(&imports)).unwrap();
+                (plugin.name.clone(), plugin)
+            })
+            .collect();
+        let discovery = Discovery {
+            commands,
+            ..Discovery::default()
+        };
+        let backends = discovery
+            .metadata()
+            .map(|metadata| (metadata.name, metadata.backend))
+            .collect::<Vec<_>>();
+        assert_eq!(
+            backends,
+            [
+                ("exec", ProviderBackend::Executable),
+                ("lykn", ProviderBackend::LyknProject),
+                ("package", ProviderBackend::Package),
+            ]
         );
+        let mut catalogue =
+            crate::command_host::CommandCatalogue::from_runtime(crate::Cli::command());
+        catalogue.include_project_metadata(&discovery);
+        for (name, backend) in [
+            ("exec", crate::command_host::CommandBackend::Executable),
+            ("lykn", crate::command_host::CommandBackend::LyknProject),
+            ("package", crate::command_host::CommandBackend::Package),
+        ] {
+            let entry = catalogue.entry(name).unwrap();
+            assert_eq!(entry.origin, crate::command_host::CommandOrigin::Project);
+            assert_eq!(entry.backend, backend);
+        }
     }
 
     #[test]

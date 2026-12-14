@@ -1,11 +1,11 @@
 use clap::{Args, CommandFactory, FromArgMatches, Parser, Subcommand};
-use std::collections::BTreeSet;
 use std::ffi::{OsStr, OsString};
 use std::fs;
 use std::io::IsTerminal;
 use std::path::{Path, PathBuf};
 use std::process::{self, Command};
 
+mod command_host;
 mod compile;
 mod doctest;
 mod lint;
@@ -13,6 +13,7 @@ mod plugins;
 mod test_compiler;
 mod validation;
 
+use command_host::{CommandCatalogue, CommandOrigin};
 use lykn_cli::config;
 use lykn_cli::dist;
 
@@ -383,23 +384,22 @@ enum PluginCommands {
 fn main() {
     let argv: Vec<OsString> = std::env::args_os().collect();
     let cwd = std::env::current_dir().unwrap_or_else(|_| PathBuf::from("."));
-    let mut command = Cli::command();
-    command.build();
-    let reserved = core_command_names(&command);
-    let discovery = plugins::discover(&cwd, &reserved);
+    let mut catalogue = CommandCatalogue::from_runtime(Cli::command());
+    let discovery = plugins::discover(&cwd, catalogue.protected_names());
+    catalogue.include_project_metadata(&discovery);
 
     if is_root_help(&argv) {
-        print!("{}", command.render_help());
-        print!("{}", discovery.catalogue_text());
+        print!("{}", catalogue.root_help());
         discovery.print_diagnostics();
         return;
     }
 
-    let cli = match Cli::try_parse_from(&argv) {
-        Ok(cli) => cli,
+    let matches = match catalogue.runtime_command().try_get_matches_from(&argv) {
+        Ok(matches) => matches,
         Err(error) => error.exit(),
     };
-    dispatch(cli, &discovery, &argv, &cwd, &reserved);
+    let cli = Cli::from_arg_matches(&matches).unwrap_or_else(|error| error.exit());
+    dispatch(cli, &discovery, &argv, &cwd, &catalogue);
 }
 
 fn dispatch(
@@ -407,7 +407,7 @@ fn dispatch(
     discovery: &plugins::Discovery,
     argv: &[OsString],
     cwd: &Path,
-    reserved: &BTreeSet<String>,
+    catalogue: &CommandCatalogue,
 ) -> ! {
     match cli.command {
         Commands::Fmt {
@@ -478,7 +478,7 @@ fn dispatch(
         } => process::exit(plugins::onboarding::add(
             discovery,
             cwd,
-            reserved,
+            catalogue.protected_names(),
             plugins::onboarding::AddOptions {
                 source: &source,
                 package_selector: package.as_deref(),
@@ -552,8 +552,17 @@ fn dispatch(
                 eprintln!("error: plugin command name is not valid UTF-8");
                 process::exit(2);
             };
-            if reserved.contains(name) {
-                dispatch(parse_core_only(argv), discovery, argv, cwd, reserved);
+            if catalogue
+                .entry(name)
+                .is_some_and(|entry| entry.origin != CommandOrigin::Project)
+            {
+                dispatch(
+                    parse_core_only(argv, catalogue),
+                    discovery,
+                    argv,
+                    cwd,
+                    catalogue,
+                );
             }
             if discovery.is_disabled(name) {
                 let diagnostics = discovery.diagnostics_for(name);
@@ -562,11 +571,35 @@ fn dispatch(
                 }
                 process::exit(2);
             }
+            if !catalogue
+                .entry(name)
+                .is_some_and(|entry| entry.origin == CommandOrigin::Project)
+            {
+                dispatch(
+                    parse_core_only(argv, catalogue),
+                    discovery,
+                    argv,
+                    cwd,
+                    catalogue,
+                );
+            }
             let Some(plugin) = discovery.get(name) else {
-                dispatch(parse_core_only(argv), discovery, argv, cwd, reserved);
+                dispatch(
+                    parse_core_only(argv, catalogue),
+                    discovery,
+                    argv,
+                    cwd,
+                    catalogue,
+                );
             };
             let Some(root) = discovery.root.as_deref() else {
-                dispatch(parse_core_only(argv), discovery, argv, cwd, reserved);
+                dispatch(
+                    parse_core_only(argv, catalogue),
+                    discovery,
+                    argv,
+                    cwd,
+                    catalogue,
+                );
             };
             let executable = match std::env::current_exe() {
                 Ok(path) => path,
@@ -607,33 +640,15 @@ fn dispatch(
 }
 
 fn is_root_help(argv: &[OsString]) -> bool {
-    argv.len() == 2 && matches!(argv[1].to_str(), Some("--help" | "-h"))
+    argv.len() == 2 && matches!(argv[1].to_str(), Some("--help" | "-h" | "help"))
 }
 
-fn core_command_names(command: &clap::Command) -> BTreeSet<String> {
-    let mut names = BTreeSet::new();
-    for subcommand in command.get_subcommands() {
-        names.insert(subcommand.get_name().to_owned());
-        names.extend(subcommand.get_all_aliases().map(str::to_owned));
-    }
-    names
-}
-
-fn parse_core_only(argv: &[OsString]) -> Cli {
-    let command = core_only_command();
+fn parse_core_only(argv: &[OsString], catalogue: &CommandCatalogue) -> Cli {
+    let command = catalogue.builtins_only_command();
     match command.try_get_matches_from(argv) {
         Ok(matches) => Cli::from_arg_matches(&matches).unwrap_or_else(|error| error.exit()),
         Err(error) => error.exit(),
     }
-}
-
-fn core_only_command() -> clap::Command {
-    let mut command = Cli::command()
-        .external_subcommand_value_parser(None::<clap::builder::ValueParser>)
-        .allow_external_subcommands(false);
-    command.build();
-    debug_assert!(command.get_external_subcommand_value_parser().is_none());
-    command
 }
 
 fn cmd_fmt(files: &[PathBuf], write: bool, check: bool) {
@@ -2330,19 +2345,21 @@ esbuild.stop();
 #[cfg(test)]
 mod tests {
     use super::*;
+    use std::collections::BTreeSet;
 
     #[test]
     fn core_only_command_build_clears_external_parser_and_setting() {
-        let command = core_only_command();
+        let catalogue = CommandCatalogue::from_runtime(Cli::command());
+        let command = catalogue.builtins_only_command();
         assert!(!command.is_allow_external_subcommands_set());
         assert!(command.get_external_subcommand_value_parser().is_none());
     }
 
     #[test]
     fn reserved_names_follow_built_clap_commands_aliases_and_synthetic_help() {
-        let mut command = Cli::command();
-        command.build();
-        let actual = command
+        let catalogue = CommandCatalogue::from_runtime(Cli::command());
+        let actual = catalogue
+            .runtime_command()
             .get_subcommands()
             .flat_map(|subcommand| {
                 std::iter::once(subcommand.get_name().to_owned())
@@ -2354,7 +2371,7 @@ mod tests {
         assert!(actual.contains("compile"));
         assert!(actual.contains("plugin"));
         assert!(actual.contains("help"), "Clap's synthetic help is reserved");
-        assert_eq!(core_command_names(&command), actual);
+        assert_eq!(catalogue.protected_names(), &actual);
     }
 
     // -- check_project_name --

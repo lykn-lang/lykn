@@ -108,6 +108,8 @@ impl Harness {
         Command::new(env!("CARGO_BIN_EXE_lykn"))
             .args(args)
             .current_dir(cwd)
+            .env("NO_COLOR", "1")
+            .env_remove("FORCE_COLOR")
             .stdin(Stdio::null())
             .output()
             .unwrap()
@@ -260,8 +262,20 @@ fn catalogue_is_static_sorted_and_diagnostics_are_isolated() {
         ],
     );
     let probe = h.probe_registration();
+    let aardvark = Harness::registration(
+        "aardvark-tool",
+        "Alphabetically first project command",
+        &PathBuf::from(env!("CARGO_BIN_EXE_lykn")),
+        &[],
+    );
+    let zebra = Harness::registration(
+        "zebra-tool",
+        "Alphabetically last project command",
+        &PathBuf::from(env!("CARGO_BIN_EXE_lykn")),
+        &[],
+    );
     let invalid = json!({"name":"broken-entry","summary":false,"provider":{}});
-    h.set_plugins(vec![sentinel.clone(), probe, invalid]);
+    h.set_plugins(vec![sentinel.clone(), probe, aardvark, zebra, invalid]);
 
     let core_build = h.run(&h.consumer, &["build"]);
     assert_eq!(core_build.status.code(), Some(1));
@@ -280,9 +294,76 @@ fn catalogue_is_static_sorted_and_diagnostics_are_isolated() {
     let help = h.run(&h.consumer, &["--help"]);
     assert_success(&help);
     let help_text = stdout(&help);
-    assert!(help_text.find("sentinel").unwrap() < help_text.find("test-plugin").unwrap());
-    assert!(stderr(&help).contains("registration 2 (broken-entry)"));
+    let short_help = h.run(&h.consumer, &["-h"]);
+    let command_help = h.run(&h.consumer, &["help"]);
+    assert_success(&short_help);
+    assert_success(&command_help);
+    assert_eq!(stdout(&short_help), help_text);
+    assert_eq!(stdout(&command_help), help_text);
+    assert_eq!(help_text.matches("Commands:").count(), 1);
+    let expected = [
+        "aardvark-tool",
+        "add",
+        "build",
+        "check",
+        "compile",
+        "dist",
+        "fmt",
+        "help",
+        "link",
+        "lint",
+        "new",
+        "plugin",
+        "publish",
+        "run",
+        "sentinel",
+        "test",
+        "test-plugin",
+        "unlink",
+        "zebra-tool",
+    ];
+    let rows = help_text
+        .split_once("Commands:\n")
+        .unwrap()
+        .1
+        .lines()
+        .take_while(|line| !line.trim().is_empty())
+        .map(|line| line.split_whitespace().next().unwrap().to_owned())
+        .collect::<Vec<_>>();
+    assert_eq!(rows, expected);
+    assert!(stderr(&help).contains("registration 4 (broken-entry)"));
     assert!(!marker.exists(), "root help ran a provider");
+
+    let help_project = h.run(&h.consumer, &["help", "sentinel"]);
+    assert_eq!(help_project.status.code(), Some(2));
+    assert!(!marker.exists(), "help PROJECT ran a provider");
+    let provider_help = h.run(&h.consumer, &["test-plugin", "--help"]);
+    assert_success(&provider_help);
+    let provider_text = stdout(&provider_help);
+    let provider_args = provider_text
+        .lines()
+        .find(|line| line.starts_with('['))
+        .unwrap();
+    assert_eq!(
+        serde_json::from_str::<Vec<String>>(provider_args).unwrap(),
+        ["--help"]
+    );
+
+    for args in [["plugin", "--help"], ["help", "plugin"], ["plugin", "help"]] {
+        let nested = h.run(&h.consumer, &args);
+        assert_success(&nested);
+        let nested_text = stdout(&nested);
+        let expected_nested = ["add", "create", "help", "link", "list", "prepare", "unlink"];
+        let nested_rows = nested_text
+            .split_once("Commands:\n")
+            .unwrap()
+            .1
+            .lines()
+            .take_while(|line| !line.trim().is_empty())
+            .map(|line| line.split_whitespace().next().unwrap().to_owned())
+            .collect::<Vec<_>>();
+        assert_eq!(nested_rows, expected_nested, "{nested_text}");
+    }
 
     let list = h.run(&h.consumer, &["plugin", "list"]);
     assert_eq!(list.status.code(), Some(2));
@@ -293,7 +374,7 @@ fn catalogue_is_static_sorted_and_diagnostics_are_isolated() {
     let invalid_selected = h.run(&h.consumer, &["broken-entry"]);
     assert_eq!(invalid_selected.status.code(), Some(2));
     assert!(
-        stderr(&invalid_selected).contains("registration 2 (broken-entry)"),
+        stderr(&invalid_selected).contains("registration 4 (broken-entry)"),
         "{}",
         stderr(&invalid_selected)
     );
@@ -350,6 +431,18 @@ fn duplicates_core_collisions_escape_and_unknown_suggestions_are_safe() {
             marker.display().to_string(),
         ],
     );
+    let fmt_collision = Harness::registration(
+        "fmt",
+        "Must not shadow shipped legacy fmt",
+        &PathBuf::from(env!("CARGO_BIN_EXE_lykn")),
+        &[
+            "run".into(),
+            "--no-prompt".into(),
+            format!("--allow-write={}", marker.display()),
+            h.sentinel.display().to_string(),
+            marker.display().to_string(),
+        ],
+    );
     let duplicate_a = Harness::registration(
         "duplicate",
         "first",
@@ -367,6 +460,7 @@ fn duplicates_core_collisions_escape_and_unknown_suggestions_are_safe() {
         colliding,
         compile_collision,
         help_collision,
+        fmt_collision,
         duplicate_a,
         duplicate_b,
         probe,
@@ -382,9 +476,16 @@ fn duplicates_core_collisions_escape_and_unknown_suggestions_are_safe() {
     assert_eq!(listing.status.code(), Some(2));
     assert!(!stdout(&listing).contains("Must not shadow generated help"));
     assert!(stderr(&listing).contains("registration 2 (help)"));
+    assert!(stderr(&listing).contains("registration 3 (fmt)"));
     let core_help = h.run(&h.consumer, &["--", "build", "--help"]);
     assert_eq!(core_help.status.code(), Some(2));
     assert!(!stderr(&core_help).contains("cannot be selected with an escape separator"));
+    assert!(!marker.exists());
+    let escaped_fmt_help = h.run(&h.consumer, &["--", "fmt", "--help"]);
+    assert_eq!(escaped_fmt_help.status.code(), Some(2));
+    let invalid_fmt = h.run(&h.consumer, &["fmt", "--not-a-real-option"]);
+    assert_eq!(invalid_fmt.status.code(), Some(2));
+    assert!(!stderr(&invalid_fmt).contains("cannot be selected with an escape separator"));
     assert!(!marker.exists());
     let ordinary_help = h.run(&h.consumer, &["build", "--help"]);
     assert_success(&ordinary_help);

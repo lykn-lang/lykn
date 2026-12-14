@@ -339,11 +339,19 @@ overwrites `LYKN` with the current executable path and
 
 Root help and `lykn plugin list` read registration metadata without starting,
 building, fetching or checking provider executables. Root help also shows
-sorted summaries. Invalid entries and duplicate names are diagnosed; all
-duplicate claimants are disabled, while unrelated valid entries remain
-available. Core commands and aliases are reserved. Plugin-list diagnostics
-return status 2; a child’s numeric status is returned unchanged. Launch and
-wait failures return 1.
+one alphabetically sorted Commands list containing the shipped commands and
+valid project commands. `lykn --help`, `lykn -h`, and `lykn help` show the same
+root help. `lykn help NAME` is reserved for known Lykn help and does not invoke
+a project command; use `lykn NAME --help` to pass `--help` to that explicitly
+selected provider, which may run code. Project commands appear in rendered
+root help only; they do not become Lykn parser commands.
+
+Core commands (`check`, `compile`, and `run`), every other shipped command
+(including `fmt`), and their aliases are protected from project registrations.
+Invalid entries and duplicate names are diagnosed; all duplicate claimants
+are disabled, while unrelated valid entries remain available. Plugin-list
+diagnostics return status 2; a child’s numeric status is returned unchanged.
+Launch and wait failures return 1.
 
 The executable adapter runs its explicitly configured program; it does not
 build provider source or install packages. If the configured executable is a
