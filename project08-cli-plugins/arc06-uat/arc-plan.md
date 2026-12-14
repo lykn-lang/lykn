@@ -29,6 +29,15 @@ authorized before that required coordination answer. All source/Git/build/book
 leases returned to root; no active process. All28/current Linux/canonical
 closure/ff/rolling/human gates and existing counts remain held.
 
+Root completed independent linear transport while coordination waits: new
+local v5 candidate6f74df19fdd3bf673e2ed46a6b4c89550137d05e/tree
+01296454d894bd5b0d9e1ea2846faa64020811c4 is based on72. All14 task patches
+(original13 + freshness repair) remain `=`; no conflicts. C5→6f changes only
+the six upstream compiler files. Old v4/C5 and witness-final/607 remain
+immutable recovery inputs. Source release checkout is clean72. No new gate,
+compiler audit, witness generation or push occurred; validation of6f remains
+held for the required release-window answer, with no status/count change.
+
 ### Repair assignment checkpoint
 
 **Current bounded HOLD/repair:** validation04's single156 full gate failed
