@@ -2136,7 +2136,23 @@ function expandExprInner(form, env, use = "Legacy", computedMemberCallRequest = 
       if (Array.isArray(kernel)) {
         return kernel.map(k => expandAt(markKernel(k), childEnv, kernelUse));
       }
-      return expandAt(markKernel(kernel), childEnv, kernelUse);
+      const expandedKernel = expandAt(markKernel(kernel), childEnv, kernelUse);
+      if (astNode.type === "Fn" && expandedKernel?.type === "list" &&
+          expandedKernel.values.length === 3 &&
+          formHead(expandedKernel.values[0]) === "=>") {
+        const [arrow, params, body] = expandedKernel.values;
+        const bodyHead = body?.type === "list" && body.values.length > 0
+          ? formHead(body.values[0])
+          : null;
+        if (bodyHead !== "block" && (isExpandedStatement(body) || isDirectTransfer(body))) {
+          const block = markKernel(array(sym("block"), body));
+          return markKernel({
+            ...expandedKernel,
+            values: [arrow, params, block],
+          });
+        }
+      }
+      return expandedKernel;
     }
   }
 

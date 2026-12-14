@@ -664,11 +664,12 @@ const macros = {
     const bodyExprs = args.slice(1);
     if (bodyExprs.length === 1) {
       const compiled = compileExpr(bodyExprs[0], 'expression');
+      const isBlock = compiled.type === 'BlockStatement';
       return {
         type: 'ArrowFunctionExpression',
         params,
         body: compiled,
-        expression: true,
+        expression: !isBlock,
         async: false,
       };
     }

@@ -1,0 +1,30 @@
+(bind handler (fn (:any ready) (if ready (console:log "ready"))))
+(bind handler-false (handler false))
+(console:log (= handler-false undefined))
+(bind handler-true (handler true))
+(console:log (= handler-true undefined))
+
+(bind block-handler (fn (:any ready) (block (if ready (console:log "block-ready")))))
+(bind block-false (block-handler false))
+(console:log (= block-false undefined))
+(bind block-true (block-handler true))
+(console:log (= block-true undefined))
+
+(bind boolean-handler (fn (:boolean ready) (if ready (console:log "boolean-ready"))))
+(bind boolean-false (boolean-handler false))
+(console:log (= boolean-false undefined))
+(bind boolean-true (boolean-handler true))
+(console:log (= boolean-true undefined))
+
+(bind async-handler (async (fn (:any ready) (if ready (console:log "async-ready")))))
+(bind async-false (await (async-handler false)))
+(console:log (= async-false undefined))
+(bind async-true (await (async-handler true)))
+(console:log (= async-true undefined))
+
+(bind explicit-return (fn (:any _value) (return 42)))
+(bind value-handler (fn (:boolean ready) (if ready 42 0)))
+(console:log (JSON:stringify (array (explicit-return 0) (value-handler false) (value-handler true))))
+
+(bind calc (fn (:any label) (label 41)))
+(console:log (calc (fn (:any value) (+ value 1))))

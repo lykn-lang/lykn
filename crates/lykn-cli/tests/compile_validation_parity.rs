@@ -10,7 +10,7 @@ struct InvalidCase {
     diagnostic: &'static str,
 }
 
-fn invalid_cases() -> [InvalidCase; 5] {
+fn invalid_cases() -> [InvalidCase; 6] {
     [
         InvalidCase {
             name: "reserved binding",
@@ -30,6 +30,11 @@ fn invalid_cases() -> [InvalidCase; 5] {
         InvalidCase {
             name: "no-else if expression",
             source: "(bind label (if (> 1 0) \"items\"))",
+            diagnostic: "if in expression position requires an else branch",
+        },
+        InvalidCase {
+            name: "consumed statement-only if",
+            source: "(bind result (if true (console:log \"ready\")))",
             diagnostic: "if in expression position requires an else branch",
         },
         InvalidCase {

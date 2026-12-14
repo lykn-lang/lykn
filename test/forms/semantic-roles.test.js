@@ -51,6 +51,7 @@ const CASES = [
   { name: "pure-argument-spread", expected: "[1,2,3]\n" },
   { name: "adt-exported-fields", expected: '[42,["getter-text",29],["a","b"],"guard-fallback"]\n' },
   { name: "adt-unexported-fields", expected: '[42,["getter-text",29],["a","b"],"guard-fallback"]\n' },
+  { name: "fn-statement-body", expected: 'true\nready\ntrue\ntrue\nblock-ready\ntrue\ntrue\nboolean-ready\ntrue\ntrue\nasync-ready\ntrue\n[42,0,42]\n42\n' },
 ];
 
 const RESERVED_MATCH_CASES = [
@@ -197,6 +198,14 @@ Deno.test("public JavaScript compiler preserves shared semantic-role fixtures", 
       }
     });
   }
+});
+
+Deno.test("public JavaScript compiler rejects a consumed one-arm if", () => {
+  assertThrows(
+    () => lykn('(bind result (if true (console:log "ready")))'),
+    Error,
+    "if in expression position requires an else branch",
+  );
 });
 
 async function runPublicOrderedMemberProvider(providerName, expectedProviderKind) {

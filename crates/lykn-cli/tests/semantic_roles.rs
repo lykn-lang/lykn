@@ -219,6 +219,10 @@ const FIXTURES: &[Case] = &[
         name: "adt-unexported-fields",
         expected: b"[42,[\"getter-text\",29],[\"a\",\"b\"],\"guard-fallback\"]\n",
     },
+    Case {
+        name: "fn-statement-body",
+        expected: b"true\nready\ntrue\ntrue\nblock-ready\ntrue\ntrue\nboolean-ready\ntrue\ntrue\nasync-ready\ntrue\n[42,0,42]\n42\n",
+    },
 ];
 
 fn fixture_path(name: &str) -> PathBuf {
@@ -260,6 +264,16 @@ fn native_owned_intrinsics_survive_module_shadowing() {
 #[test]
 fn native_owned_guard_does_not_call_same_spelling_source_macro() {
     run_positive(&FIXTURES[49]);
+}
+
+#[test]
+fn anonymous_fn_statement_bodies_preserve_statement_and_value_roles() {
+    let case = FIXTURES
+        .iter()
+        .find(|case| case.name == "fn-statement-body")
+        .expect("anonymous fn statement-body fixture is registered");
+    run_positive_mode(case, false, false);
+    run_positive_mode(case, false, true);
 }
 
 #[test]

@@ -3988,11 +3988,22 @@ fn emit_fn_expr(
             let converted = convert_to_expression(last, ctx, Span::default());
             items.push(list(vec![atom("return"), converted]));
         }
+    } else if let [last] = emitted_body.as_slice()
+        && should_skip_return_wrap(last)
+        && !is_explicit_block(last)
+    {
+        // A sole statement/control form needs an arrow block, but must
+        // remain a direct statement so its control target is unchanged.
+        items.push(list(vec![atom("block"), last.clone()]));
     } else {
         items.extend(emitted_body);
     }
     ctx.direct_return_region = saved_direct_region;
     list(items)
+}
+
+fn is_explicit_block(expr: &SExpr) -> bool {
+    matches!(expr, SExpr::List { values, .. } if values.first().and_then(|head| head.as_form_head()) == Some("block"))
 }
 
 // ---------------------------------------------------------------------------
