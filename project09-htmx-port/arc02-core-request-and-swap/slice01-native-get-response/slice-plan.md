@@ -113,7 +113,8 @@ PID/session and exact consumed hashes promptly. Syntax checks alone do not prove
 browser behavior. Product `./sse` remains absent until Arc04; the current-pin
 Arc01 two-entrypoint fixture is only separate substrate evidence.
 
-Source allowlist: `project.json`, `README.md` (scoped stdlib/provenance addition),
+Source allowlist: `project.json`, `deno.lock` (only the generated local
+`@lykn/htmx@0.0.0-dev` workspace-link metadata), `README.md` (scoped stdlib/provenance addition),
 `lib/htmx/deno.json`, `lib/htmx/mod.lykn`, `lib/htmx/runtime.lykn`,
 `lib/htmx/browser.lykn`, `lib/htmx/README.md`, `lib/htmx/UPSTREAM.md`,
 `test/htmx/` Lykn tests/fixtures/config only, and
