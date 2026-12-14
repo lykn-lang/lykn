@@ -2,7 +2,7 @@
 project: project09-htmx-port
 arc: arc08-consl
 status: planned
-version: "1.0"
+version: "1.1"
 planned-release: null
 depends-on: [arc01-compatibility-baseline]
 related: [project07-core-library-research, project03-language-evolution]
@@ -133,6 +133,7 @@ by itself provides no evidence of usable staged public types.
 | 02 Live host members | Extend the same import to the host's extra methods, data and accessors. Check lookup, absence, reflection, receiver, results and native state on actual hosts. | Slice01 forwarding contract and package |
 | 03 Iterable log helpers | Ship both helpers through the same import with examples and a real multi-clause formatter witness. Stage the composed standalone package. | Slice01's native logging route. Work on the helper internals can run alongside Slice02 when ownership is separate. Compose both before accepting this slice. |
 | 04 htmx logging adoption | Use the accepted package on a real approved Lykn htmx logging path, reproduce native event and error logging, and stage the actual package and browser artifacts. | Slices01–03 and a pinned product caller or logging implementation in the htmx port |
+| [05 Documentation and examples rollout](slice05-docs-and-examples/slice-plan.md) | Teach one consl import throughout the Lykn guides, book, surface examples and READMEs. Group consecutive logs and apply one formatter per line where the output contract allows. | Accepted standard package, host forwarding and both helpers from Slices01–03. Coordinate with the live Project 10 and #10 golden pins. This rollout can run alongside Slice04. |
 
 ### Slice 01 verification
 
@@ -203,3 +204,7 @@ Pin each slice and issue its assignment when execution is authorized.
 
 - 2026-12-13 v1.0. Record the Operator's decision to add `@lykn/consl` as
   an optional library arc of the htmx port and plan four staged increments.
+- 2026-12-14 v1.1. Add Slice05 for the Lykn-facing documentation, book,
+  README and example rollout, with evaluation-order and formatter-golden
+  checks. It uses the accepted standalone package and can proceed alongside
+  htmx adoption.

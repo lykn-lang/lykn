@@ -1,0 +1,8 @@
+# Documentation and examples rollout ledger
+
+| ID | Criterion | Verify | Significance | Origin | Status | Evidence | Notes |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| CD-01 | The complete maintained Lykn-facing population uses one consl import and the corresponding console call names | Compare the tracked guides, book source, examples, READMEs and other snippets against a recorded site inventory. Account for each retained native-host example and verify real package resolution | correctness-grade | Operator, CL-06 | open | | Identify language and book source pins separately |
+| CD-02 | Adjacent logs use the appropriate helper while preserving prior observable behavior | Verify log-lines and formatter-first log-lines-with against staged consl. Compare exact outputs, order, effects and exits, including variadic and effectful boundaries | correctness-grade | Operator, CL-03 and CL-06 | open | | Reconcile any behavior-changing grouping case before closure |
+| CD-03 | New surface examples remain runnable and any approved formatter golden revisions have exact reviewable pins | Compare staged example runs and hand-authored layout against Project 10 and #10. Obtain the layout disposition and record revised digests for affected goldens | correctness-grade | Operator, Project10, #10 | open | | Record agreement with current owners |
+| CD-04 | The revised documentation and book compose with the same installed package | Run Lykn's source/doc gates, the maintained separate book build and the changed executable examples. Verify rendered references and record exact consumed package and source revisions | correctness-grade | CL-04 and CL-06 | open | | Review two separate repositories and generated outputs |
