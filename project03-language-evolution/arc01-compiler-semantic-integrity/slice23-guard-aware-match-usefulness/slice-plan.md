@@ -79,7 +79,19 @@ target/. All research/helper/orchestration/validator/evidence-processing/JSON/
 command construction logic must be Lykn; native direct CLI/simple lifecycle is
 allowed. No Python execution is permitted; no parity exception.
 
-Current assignment: `cc-prompt.md`, initial 2026-12-14. Five-refinement cap.
+Current assignment: `cc-prompt-iteration02.md`, 2026-12-14, root-resolved Book
+doctest import/eval limit. Keep explicit consl imports and observed output in
+prose/blockquote; the real lisp fence route proves compile-string behavior,
+while exact native local-package execution proves output. Preserve failed
+output-fence receipts and link/route the existing tooling finding. No tooling
+fix or dependency is opened. Two of five refinements used; prior prompts remain.
+
+Assignment history: initial `cc-prompt.md`; iteration01 early Book draft review:
+the draft Lunch match appeared inside a bind, outside current native traversal;
+the correction moves the authored example to the direct checked boundary,
+retaining source scope and all gates. No source algorithm concern was found;
+source acceptance remains pending independent/full validation.
+Five-refinement cap.
 Report first unresolved substantive failure or policy/scope conflict. Exit:
 all four ledger rows independently reproduced; local source/Book commits and
 planning close; clear task-only state.
