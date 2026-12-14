@@ -3,7 +3,7 @@ project: project09-htmx-port
 arc: arc08-consl
 slice: slice05-docs-and-examples
 status: active
-version: "1.13"
+version: "1.14"
 planned-release: null
 depends-on: [slice01-standard-console-package, slice02-live-host-members, slice03-iterable-log-helpers]
 related: [project10-surface-examples, project08-maintenance]
@@ -263,6 +263,7 @@ Five corrective iterations maximum. No automatic source integration/release.
 | 2026-12-14 | cc-prompt-iteration08.md | First independent source review correction: two missed pure same-path helper groups in Guide00 and Guide06 | resolved ataba88478; language component accepted aftercycle1 of5, Book active |
 | 2026-12-14 | cc-prompt-iteration09.md | Root corrects CDC's pre-review regex recipe: same unary digits:test function uses formatter-first helper, with exact native fence replay | Book active; language unchanged |
 | 2026-12-14 | cc-prompt-iteration10.md | Distinct Book reviewer finds ordinary cell source still uses console despite existing consl import/display | active; corrective review cycle2 of5 |
+| 2026-12-14 | cc-prompt-iteration11.md | Consolidate cycle2 browser instruction mismatch: actual page import map and separate Deno setup consumer | active within cycle2; final frozen Book gates follow both fixes |
 
 v1.1 refreshes the previously planned slice with actual source/book homes,
 explicit cherry-pick authority, preservation/golden boundaries and executable
@@ -362,3 +363,9 @@ example correction, real whole-fence native replay, focused/full final Book
 gates and exact commit review. This is review cycle2 of5, not a new source
 change or reduced retained-native policy. Book b5's440/0 gate remains attributed
 to that pre-correction candidate; no mdbook build had dispatched at handoff.
+
+v1.14 consolidates cycle2's second independent Book finding via
+[iteration11](cc-prompt-iteration11.md): a concrete HTML import map using the
+existing copied-stage route and an explicit Deno/browser configuration split.
+The same candidate review now covers both namespace and browser instructions
+before final aggregate gates; no new source/runtime scope or browser action gate.
