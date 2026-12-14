@@ -44,3 +44,47 @@ and the independent canonical run as complete logs.
   published native baseline for this witness. Chapter 10 §2 can
   use that result when the paired S10 Book work lands.
   [Book-facing replay](artifacts/builtin-book-witness.tar.gz)
+
+## Delivery 01 — selected clause-body object projection
+
+Sol 6.1 High independently verified `d3e130c0e8bf1681f69748800d3829ebae5b083c` (tree
+`22b5cdff5bde672d2f5bffb9fa29e0ebd73aaf1d`) atop the accepted builtin-guard checkpoint. This
+accepts the part of TB-02 that binds arguments inside an already
+selected multi-clause `func` body. The parent guard now receives the
+actual value selected by the object key. Declarations and defaults
+stay in the same clause block and in their existing initialization
+order. Guards remain after initialization. The native stripped mode
+keeps the original parameter patterns for this path.
+
+The exact canonical gate passed with 1,732 JS/Lykn tests, 80 steps
+and 485 documentation tests. The native checked and stripped fixture
+and the public and browser fixture each passed nine observations.
+The cold copied-CLI verification retained its 103-test, six-step
+population and separately passed the builtin and nested tests with
+two steps each. Twenty materialized mirror comparisons passed.
+
+The independent clause, order, iterator and wrong-selected-value
+replay passed 16 candidate executions. Getter and default order,
+TDZ, iterator closing and the thrown object's identity survived.
+Four native stripped outputs match the release baseline. A
+[separate repeated-selector witness](artifacts/nested-clause-distinct-values.tar.gz)
+returned different values on successive reads. Native checked, public
+and browser all read twice and reject the first selected number
+before the user body. Native stripped retains both reads and the
+original body result.
+
+[Independent review](artifacts/nested-clause-cdc-review.md) and
+[raw replay](artifacts/nested-clause-cdc-replay.tar.gz) record the
+exact source and observed outcomes. Replay SHA-256 is
+`579fc225a85bba41c97d7c796903e48742ed7dc904c91713ccaa2e8a30ed43ba`.
+The earlier
+[design intake](artifacts/nested-projection-design.md) and
+[frozen baseline](artifacts/nested-projection-baseline.tar.gz)
+remain evidence of the original behavior and the scope decision.
+
+TB-02 remains open for affected selectors in actual callable
+parameter signatures and paths that cross array iterators. Those
+paths need parameter-initialization lowering that retains call-time
+generator defaults and original iterator advancement and closing.
+TB-03 and the full TB-04/05 composition, Book and handoff work remain
+with S10. Qualified and nominal activation remains in S11.

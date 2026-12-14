@@ -3,7 +3,7 @@ project: project03-language-evolution
 arc: arc04-qualified-adts
 slice: slice10-typed-boundary-prerequisites
 status: active
-version: "1.2"
+version: "1.3"
 depends-on: [slice08-native-resolved-owner-case-unit, slice09-public-resolved-owner-case-unit]
 ---
 
@@ -97,3 +97,8 @@ Arc06.
   checkpoint. Open the contained multi-clause object projection
   increment. Keep broader formal-parameter and iterator paths in
   TB-02, and preserve the separate overload-selection evidence.
+- 2026-12-14 v1.3. Independently accept the selected clause-body object
+  increment at `d3e130c0`. Preserve exact initialization and guard
+  evidence. Continue TB-02 with the formal-parameter and iterator
+  paths through the existing design boundary, followed by TB-03 and
+  paired Book and guide work.

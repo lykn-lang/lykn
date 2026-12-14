@@ -1,5 +1,11 @@
 # Qualified ADTs arc ledger
 
+2026-12-14. [S10 checkpoint](slice10-typed-boundary-prerequisites/cdc-verification.md)
+accepts builtin runtime guards and the first selected clause-body
+object projection increment at task `d3e130c0`. Formal parameters
+and iterator-crossing paths remain in S10, with nominal activation
+remaining in S11.
+
 2026-12-14. [S09 is on release](slice09-public-resolved-owner-case-unit/artifacts/release-public-owner-case-promotion.md)
 at independently validated `7a5db687`. [S10 opens](slice10-typed-boundary-prerequisites/ledger.md)
 with its five typed guard and boundary prerequisites. The original
