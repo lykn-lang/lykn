@@ -32,7 +32,8 @@ those declarations.
   existing atom and destructuring grammar for targets, including
   object aliases, array rest, defaults, nested patterns and discards.
   The first operand is syntax inspected by the surface compiler. It
-  uses the existing reader's list grammar.
+  uses the existing reader’s list grammar. In surface position its
+  first member can be any legal name, including `array` or `object`.
 - Evaluate each initializer exactly once, left to right. Resolve it in
   the enclosing environment plus all bindings already introduced in
   this list. Introduce the current target's names only after evaluating

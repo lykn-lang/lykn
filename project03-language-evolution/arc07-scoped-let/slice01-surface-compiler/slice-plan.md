@@ -73,3 +73,15 @@ files and execution endpoint are those of the initial slice.
 [Iteration 02](cc-prompt-iteration02.md) corrects a name in the
 shadowing oracles. The existing reserved rules make `do` a rejection
 control. Positive controls are `bind` and `array`.
+
+## Candidate and dispatch correction
+
+Candidate `15196ca1` passed focused checks. Its full gate exposed an
+old strict-mode expectation for the bare scalar JavaScript declaration.
+Test-only follow-up `0065d26f` updates that assertion. Independent review
+then confirmed a real defect at `15196ca1`. A valid surface binding list
+starting with `array` or `object` overlaps the legacy kernel-shape probe.
+[Iteration 03](cc-prompt-iteration03.md) narrows surface dispatch to the
+actual source grammar and retains the kernel paths. Both earlier
+commits and any gate outcomes are historical evidence. The release
+branch advanced separately. Review remains on the original task base.
