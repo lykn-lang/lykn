@@ -1,7 +1,7 @@
 ---
 project: project03-language-evolution
 status: research
-version: "1.77"
+version: "1.78"
 planned-release: "0.7.0"
 depends-on: ["project02-language-toolchain-alignment"]
 blocks: []
@@ -167,7 +167,7 @@ historical S03 assignment22 remains unexecuted.
 | [Arc05 binding semantics and hygienic emission](arc05-binding-semantics-and-hygienic-emission/arc-plan.md) | Complete discard semantics/declarations and preserve source/compiler binding identities through emitted JS | BS-01–06/10 done, latest a170 with separate source/runtime/root-metadata acceptance; BS-07–09 remain open |
 | [Arc04 qualified ADTs](arc04-qualified-adts/arc-plan.md) | Closed owner/case semantics, coherent local qualified values/matching/guards, declarations and trusted initialization | Existing identity retained; S01/S02 and bounded prerequisites accepted; remaining local candidates S08–S13 are roadmap only |
 | [Arc06 ADT modules and library integration](arc06-adt-modules-and-library-integration/arc-plan.md) | Imported ABI, selective emission, actual build/JSON composition and API/docs/book/human handoff | Planning stub receives former Arc04 S04–S07 responsibilities, preserving the existing experiment checkpoint |
-| [Arc07 scoped let and binding guidance](arc07-scoped-let/arc-plan.md) | Sequential body-scoped let with existing destructuring and ordinary shadowing, plus source and book guidance | Design and roadmap recorded. Implementation and release target pending. |
+| [Arc07 scoped let and binding guidance](arc07-scoped-let/arc-plan.md) | Sequential body-scoped let with existing destructuring and ordinary shadowing, plus source and book guidance | Closed at independently verified local source and Book pins. Release target unassigned. |
 
 Numbers identify records, not execution order. Arc04 metadata work can consume
 already accepted lexical/unit inputs; nominal activation and Arc06 consumers
@@ -1178,6 +1178,9 @@ with their source and status distinctions. A future
 implementation definition of done is not established by this migration.
 
 ## Version history
+
+- 2026-12-14 v1.78. Closed Arc07 after exact source and Book verification.
+  The source audit includes all 17 released Project 10 lessons.
 
 - 2026-12-13 v1.77. Recorded Arc07 scoped let and its compiler, repository
   guidance and book delivery roadmap.

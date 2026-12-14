@@ -1,8 +1,8 @@
 ---
 project: project03-language-evolution
 arc: arc07-scoped-let
-status: active
-version: "0.5"
+status: closed
+version: "0.6"
 planned-release: unassigned
 depends-on: []
 related: [arc05-binding-semantics-and-hygienic-emission, project02-language-toolchain-alignment, project10-surface-examples]
@@ -68,3 +68,9 @@ remains unassigned.
   Slice 03 delivers and validates the revised book. Both use Sol 6.1/high
   coordination and distinct Luna 6/high implementation and review.
   The endpoint is Arc 07 close.
+
+- 2026-12-14 v0.6. Closed both guidance slices and Arc 07. The
+  scoped compiler was composed with the release containing all
+  Project 10 lessons. Source and Book guidance are independently
+  accepted at the exact local pins in the
+  [closing report](closing-report.md). Release targeting is unassigned.

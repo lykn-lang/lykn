@@ -2,7 +2,7 @@
 project: project03-language-evolution
 arc: arc07-scoped-let
 slice: slice02-source-guidance
-status: active
+status: closed
 planned-release: unassigned
 depends-on: [slice01-surface-compiler]
 ---
@@ -34,3 +34,12 @@ with exact observable behavior controls against release baseline, and
 check applicable documentation fences. Independent review consumes the
 exact candidate, and CDC owns acceptance and retrospective. Continue to
 [Slice 03](../slice03-book-guidance/slice-plan.md).
+
+## Closure
+
+The source branch is independently accepted at
+`fe14d206619a58aa95d6a9949b249f931be1ae5d`. The
+[ledger](ledger.md) and [verification](cdc-verification.md) cover the
+release overlap, auditable example behavior, retained historical
+goldens and the complete exact-commit gate. The Book consumed
+this compiler tree in [Slice 03](../slice03-book-guidance/slice-plan.md).
