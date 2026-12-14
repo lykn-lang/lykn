@@ -245,7 +245,9 @@
               (form-data:delete key)
               (for-of item value
                 (form-data:append key item)))
-            (form-data:set key value))
+            (do
+              (form-data:delete key)
+              (form-data:append key value)))
           true)
       :deleteProperty
         (fn (:any target :string key)
