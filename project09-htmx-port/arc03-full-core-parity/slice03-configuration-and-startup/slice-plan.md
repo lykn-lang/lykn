@@ -1,6 +1,6 @@
 ---
 status: active
-version: "1.2"
+version: "1.3"
 ---
 
 # Configuration and startup
@@ -133,3 +133,9 @@ Assignment history: initial cc-prompt.md dispatched after S02 acceptance from388
 returned through provisional1c6. cc-prompt-iteration01.md, issued2026-12-14 after
 that initial prompt, is active for explicit parse-result repair and preserves
 guide-path/baseline clarifications. No criterion or full-core obligation changes.
+
+Version1.3 records the authorized unissued trigger split in arc-plan1.5. Issued
+S03 references to future S04 load136/revealed143 delivery now resolve to Slice11
+timed/viewport delivery, executed immediately after ordinary Slice04. Registration
+and ordinary wildcard behaviors remain this slice; public API assertions stay09,
+queue scheduling06. No S03 criterion is reduced and original prompts are preserved.

@@ -1,9 +1,9 @@
 ---
 status: planned
-version: "0.1"
+version: "0.2"
 ---
 
-# Trigger language and activation
+# Ordinary trigger language and activation
 
 Prepared during S03, not an executable assignment or complete open set yet.
 S03 independent acceptance/final source pin and this slice's full ledger/prompt
@@ -13,9 +13,12 @@ roles/endpoint and sole-writer source lease. No extra Operator slice approval.
 ## Source-grounded usable increment
 
 Replace the single default-trigger/request listener with actual parsed trigger
-specifications and owned native event lifecycle: defaults/aliases/multiple
-triggers, filters, from/target/consume/changed/once, delays/throttle, load,
-poll/reveal/intersection and trigger cache. Root authorizes a real compiled-Lykn
+specifications and owned native event lifecycle: defaults/aliases/ordinary
+multiple triggers, filters, from/target/consume/changed/once and trigger cache.
+Parse the complete source grammar, but actual delay/throttle/load/poll/reveal/
+intersection delivery belongs to new Slice11 immediately after this one. Root
+approved this unissued split to preserve context and recovery headroom without
+changing scope or renumbering05–10. Root authorizes a real compiled-Lykn
 browser test page interacted with by CUA for assertion batches: actual DOM,
 product APIs/events, HTTP and real timers only. Preserve distinct native click/
 key/form controls wherever semantics require native input. This is an actual
@@ -31,7 +34,7 @@ its sinon fake server/time paths. Current Lykn entry388 default-trigger,
 action-info, processed WeakMap and request optional-event consumers were also
 inspected; recheck S03 final source before freezing implementation recipe.
 
-## Consequential design to preserve at final authoring
+## Shared source contracts to preserve at final authoring
 
 - Tokenization preserves symbols, quoted/regex stringish spans and whitespace.
   Parse comma boundaries and paired selector wrappers exactly; no split-on-space
@@ -54,10 +57,10 @@ inspected; recheck S03 final source before freezing implementation recipe.
   nodes; once is owner-node state. Reused Event objects retain handledFor data.
 - Preserve firstInitCompleted on deinit while clearing other owned state. Current
   WeakMap deletion would replay load on attribute reprocess; S01 api423 depends on
-  this. Prefer source-compatible canonical node state; inspect actual S03 choice
-  before prescribing data mechanics. Direct internal timeout/initHash assertions
+  this in Slice11. The canonical state decision below resolves the mechanics;
+  recheck actual S03 input before integrating it. Direct timeout/initHash assertions
   are named, not silently omitted. No public accessor solely for testing.
-- Timers are real. Positive throttle sends immediately then locks; delay replaces
+- Slice11 (not current04) owns real timers. Positive throttle sends immediately then locks; delay replaces
   pending work. Zero values follow immediate branch. Load occurs once before
   firstInitCompleted and supports filters/delay/naked triggers. Optional absent
   Event from load/poll requires integration with request's current event:type
@@ -66,22 +69,23 @@ inspected; recheck S03 final source before freezing implementation recipe.
   target lookup; preserve this actual request guard for delayed callbacks and
   removed nodes, not merely the initial listener connectedness check. Public
   returnPromise/body-fallback overloads remain with the actual ajax API owner.
-- Polling stops for disconnected/cancelled nodes; HTTP286 cancellation is part of
+- Slice11 owns polling/disconnected cancellation; HTTP286 cancellation is part of
   this actual poll lifecycle, not wholesale responseHandling policy. Reveal uses
   actual viewport geometry and source one-time marker/afterProcess wait; real
   IntersectionObserver uses actual root and threshold. No fake clocks/observers.
 
 ## Population and current boundaries
 
-72 declarations in test/attributes/hx-trigger.js. Four queue behavior cases
-904/927/950/973 remain S06 request-scheduling composition; parser stores queue
-values now without claiming that policy. Remaining68 retain individual assertions
-and shared witnesses. Exact private getTriggerSpecs/makeEvent or public on/off/
+72 declarations in test/attributes/hx-trigger.js:45 ordinary/parser declarations
+are current04;23 timed/viewport records below belong11; four queue behavior cases
+904/927/950/973 remain S06 request-scheduling composition. Parser stores all
+source fields now without claiming timed/queue delivery. All72 retain individual
+assertions and shared witnesses. Exact private getTriggerSpecs/makeEvent or public on/off/
 trigger calls in their bodies stay S09 where not implemented; actual DOM event
 and public trigger-cache observations can establish underlying behaviors without
 claiming those calls ran. Map partial method-specific assertions explicitly.
-S03 wildcard load136/revealed143 and S01 api423 load re-init are current follow-
-through. S02 disinherit84 parent keyup versus child click is current composition.
+S03 wildcard load136/revealed143 and S01 api423 load re-init move to11 follow-
+through. S02 disinherit84 parent keyup versus child click is current04 composition.
 Broader boost control-click behavior stays S08. No whole-file claim from native
 case totals or parser source presence.
 
@@ -91,6 +95,37 @@ but inspected parse unknown-token branches pass token only and triggerErrorEvent
 adds no source. This is a possible frozen test/runtime discrepancy, not yet a
 verified failure or waived assertion. Project the actual event own/present/source
 and token before disposition. Other syntax/filter errors have separate sources.
+This declaration belongs to Slice11's actual intersection context; it does not
+hold ready ordinary Slice04 implementation.
+
+### Canonical state decision and language primitive preflight
+
+Binding for the ordinary event refactor: use the source's lazy plain record at
+the literal property `htmx-internal-data` as canonical node/event state. Multiple
+listenerInfos, per-event handledFor/triggerSpec, changed/once ownership and the
+retained firstInitCompleted field share that actual record. This is an observable
+source contract used by timed cleanup assertions and future internal consumers,
+not a new test accessor. Preserve the record's identity on deinit, clearing its
+owned fields except firstInitCompleted. Scope the existing S03 wildcard owner
+into this same canonical record (onHandlers) with source-equivalent removal;
+replay affected ordinary wildcard controls after this state integration. No
+immutable ADT or wrapper replaces publicly observable mutable fields.
+
+Use surface `set-symbol!` with the literal string key for the required computed
+write. Despite its name it emits native bracket assignment for this string;
+do not substitute a Symbol or a differently cased property. Guide02 ID26's
+Symbol recommendation is contextual and does not override this frozen visible
+string contract. Source classifier/corpus confirm the three-argument operation;
+no kernel escape is necessary for this property write.
+
+CDC verified both surface and admitted kernel computed assignments in a tiny
+real language-operation unit under /private/tmp/lykn-p09-a03-node-state.y1r8RZJe:
+write.lykn compiled with frozen CLI419ea3e2, emitted bracket assignment in both
+functions, and real Deno2.9.6 printed computed-state-write:pass (both exits0).
+It checked actual plain-object stored identity and enumerable descriptors. Five
+unused-binding warnings were retained despite the bindings' actual use. This is
+language primitive proof only, not a second getInternalData implementation, fake
+DOM or browser acceptance; real product state/cleanup assertions remain required.
 
 ## Concrete real-test route
 
@@ -134,11 +169,25 @@ scroll/intersection witnesses complement real custom-event API cases. Conditiona
 headless-only upstream1042 retains its platform context while an actual supported
 in-app IntersectionObserver witness can test equivalent behavior; no UA spoofing.
 
+## Exact population query and owner crosswalk
+
+Arc01 case-index.tsv SHA256
+1dc22c7a7e8592ee31443edcc953de62e50f1e152aea62b40a9d8e56b7db8e0a.
+Direct rg queries on exact core/hx-trigger.js records returned72 total,23 for
+245/271/466/770/808/839/874/996/1004/1012/1026/1042/1059/1080/1088/1103/
+1144/1161/1240/1256/1272/1343/1358 (Slice11), and4 for904/927/950/973 (S06).
+The complete inverse query projection was inspected:45 current records
+11/20/43/68/111/154/196/219/262/286/319/325/331/342/354/368/381/394/408/
+429/449/481/499/510/528/540/557/570/583/596/610/624/638/652/684/701/721/
+755/1115/1130/1183/1196/1225/1290/1322. Counts are allocation, not passes.
+Arc-plan1.5 resolves historical broad-S04 references without editing prompts;
+other05–10 numbers stay unchanged and11 executes between04 and05.
+
 ## Readiness still owed before issue
 
-Finalize exact S03 pin/source mechanics and guide application; resolve optional
-Event and firstInitCompleted integration; choose bounded real assertion groups/
-rollback and timer cleanup; finalize case-by-case72 allocation and concrete
+Finalize exact S03 pin/source mechanics and guide application; integrate the
+specified ordinary listener/request and canonical state contracts; choose bounded real
+assertion groups/cleanup; finalize the45 current assertion maps and concrete
 native controls. Read required actual guides completely before declaring ready.
 Pre-read async guide07 IDs01–03/09–12/18/31–32 and testing guide16 IDs04–05 supports
 run-to-completion, real promisified timers, serial dependent cases and explicit
@@ -148,3 +197,7 @@ real build/dist/generated-manifest consumer/IIFE/no-import gates, independent re
 and root final exact no-dist test-suite plus canonical Make. No source edits are
 commissioned by this draft; it preserves consequential author work for the next
 full packet, rather than assume directory presence grants entry.
+
+Version0.2 records root's authorized ordinary04→timed11 split, exact full-index
+partition query and historical-owner resolution. Earlier broad draft is retained
+in Git; no implementation prompt or fix loop existed when it was split.

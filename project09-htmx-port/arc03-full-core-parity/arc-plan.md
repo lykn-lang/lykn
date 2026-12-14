@@ -2,7 +2,7 @@
 project: project09-htmx-port
 arc: 03
 status: active
-version: "1.4"
+version: "1.5"
 planned-release: null
 ---
 
@@ -73,7 +73,8 @@ real escalation, not authority to reset by renaming.
 | [01 DOM process lifecycle](slice01-dom-process-lifecycle/slice-plan.md) | Closed locally at1539449b; six independently accepted bounded rows. Startup/process/disable/ordinary-target capability; exact upstream assertion partials retained in child reconciliation. |
 | [02 DOM queries and inheritance](slice02-dom-queries-and-inheritance/slice-plan.md) | Closed locally at388ce367: six independently accepted bounded rows,27-declaration map and101-action primary evidence, retaining all failed attempts and future owners. Extended queries and actual target/select/swap inheritance include local/global/host boundaries. |
 | [03 Configuration and startup](slice03-configuration-and-startup/slice-plan.md) | Active from388: config schema/default identity, meta replacement/consumption, indicator styles and ordinary wildcard processing. A field's presence does not prove its effective policy; load/revealed wildcard composition stays with trigger delivery in04 and public dispatch assertions in09. |
-| 04 Trigger language and native activation | Tokenization, events/filters/modifiers/from/target/once/changed/delay/throttle, polling/reveal/intersect, focused submitter behavior and native lifecycle. |
+| [04 Ordinary trigger language and activation](slice04-trigger-language-and-activation/slice-plan.md) | Complete parser/cache shape and ordinary events/filters/from/target/consume/once/changed plus owned native listeners;45 assigned trigger declarations. |
+| [11 Timed and viewport trigger delivery](slice11-timed-and-viewport-triggers/slice-plan.md) | Execute immediately after04, before05: delay/throttle/load/poll/reveal/intersect and their23 trigger declarations, plus S01/S03 timed follow-through. Numeric directory order is not dependency order. |
 | 05 Request values and validation | Include/params/vals/vars, full FormData proxy/coercion, validation/multipart, request/headers/confirm/prompt and public values composition. |
 | 06 Request scheduling and failure | Sync/queue/abort/timeout/network errors, indicators/disabled elements, URL/config security and full lifecycle/error semantics. |
 | 07 Response and swap composition | Headers/redirects/status configuration, OOB/select-OOB/partials/preserve/title/focus/scroll/transitions, matching-ID attributesToSettle, BODY cases and cleanup. |
@@ -82,6 +83,28 @@ real escalation, not authority to reset by renaming.
 | 10 Full-core reconciliation | Remaining regressions/performance/shadow/script/config interactions and all-case assertion walk, cross-slice real core composition and independent arc acceptance. No deferred core feature is waived by this final row. |
 
 ## Dependencies and retained boundaries
+
+### Trigger split and historical-owner crosswalk
+
+Execution dependency order is01→02→03→04→11→05→06→07→08→09→10.
+The unissued broad trigger entry was split with root agreement before execution
+to leave implementation/native/review recovery headroom. All72 hx-trigger
+declarations remain:45 ordinary/parser cases in04,23 timed/viewport cases in11,
+four queue behavior cases904/927/950/973 in06. Parser recognition is not delivery
+of timed or queue policy. Full-core/catalog obligations and five-iteration
+limits are unchanged; this is not a reset of an executed fix loop.
+
+| Historical reference retained in issued records | Current owner |
+| --- | --- |
+| S01 api.js423 load-trigger re-init, formerly broad trigger04 (and pre-first-split03) | Slice11 actual load/firstInitCompleted lifecycle |
+| S03 hx-on-wildcard136 load and143 revealed delivery, previously broad04 | Slice11; ordinary wildcard registration/handlers remain03 |
+| S02 hx-disinherit84 parent keyup versus child click | Slice04 ordinary trigger composition |
+| Trigger queue cases904/927/950/973 | Slice06 unchanged |
+| Other05–10 names/numbers in accepted or issued records | Unchanged; new11 is dependency-ordered after04 |
+
+Original prompts are not rewritten. Current slice plans/ledger notes carry this
+crosswalk so a fresh contributor does not treat historical numbers as a waiver
+or take a later owner before its actual prerequisite.
 
 Accepted Arc02 source is integrated in the opening pin. Its [follow-ups](../arc02-core-request-and-swap/artifacts/full-core-follow-ups.md)
 are adopted here: initial BODY load in Slice01; matching-ID attributesToSettle in
@@ -110,6 +133,13 @@ No missing evidence is converted into product parity or a justified no-op.
 
 ## Version history
 
+- v1.5, 2026-12-14: Split unissued broad trigger04 into ordinary04 then new11
+  timed/viewport delivery, with explicit dependency order and historical-owner
+  crosswalk. Root approved45+23+4 declaration allocation; complete72 population
+  checked against the immutable Arc01 index. Other05–10 numbers stay stable.
+  Real compiled-Lykn in-app test page and controlled real HTTP response release
+  are approved verification methods, with native controls where semantics need
+  them; no fake substrate or altered parity denominator.
 - v1.4, 2026-12-14: S02 closes at388 with six-row independent acceptance,
   source-shaped27-declaration accounting and101 native actions across preserved
   attempts. CSS-parent S01 follow-through is now witnessed. Narrow reset/if

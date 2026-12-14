@@ -97,3 +97,11 @@ architecture decision is delegated to CC. Five correction iterations maximum.
   current Slice04. No Slice01 source or acceptance change.
 - v1.0, 2026-12-14: Opened first useful dynamic-DOM capability; complete bootstrap
   and full-core completion remain explicit later obligations.
+
+## Later trigger-owner resolution
+
+Arc-plan1.5 split the unissued broad trigger slice after this close. Historical
+api.js423 load-trigger re-init references to current04 (or pre-first-split03)
+now resolve to Slice11 timed/viewport delivery, executed immediately after
+ordinary04 and before05. Other method/security/response owners stay unchanged.
+Issued prompts and the accepted source/native history are preserved.

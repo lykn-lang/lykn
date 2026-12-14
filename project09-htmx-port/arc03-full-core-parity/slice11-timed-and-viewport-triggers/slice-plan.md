@@ -1,0 +1,87 @@
+---
+status: planned
+version: "0.1"
+depends-on: [slice04-trigger-language-and-activation]
+blocks: [slice05-request-values-and-validation]
+---
+
+# Timed and viewport trigger delivery
+
+Prepared, not dispatched. Execute after accepted ordinary Slice04 and before
+request-values Slice05. Numeric directory order is not dependency order. The
+Operator's whole-Arc03 Autonomous endpoint and selected Sol6.1/high CDC plus
+Luna6/high implementation/distinct review continue; no routine slice approval.
+Root explicitly agreed the unissued trigger split; arc-plan1.5 preserves the
+historical-owner crosswalk without rewriting prompts or resetting a fix loop.
+
+Deliver real delay/throttle/load/poll/revealed/intersection behavior using the
+complete parser and owned listener/state substrate from04. Actual timers,
+viewport geometry, IntersectionObserver, native XHR/HTTP and DOM events are the
+substrate. No fake clocks/observers/XHR/service or second core behavior engine.
+All authored research/helper/observer/JSON/command logic is Lykn; no Python
+execution is permitted and no temporary parity exception exists.
+
+## Exact population and retained obligations
+
+The frozen hx-trigger.js declarations assigned here are
+245/271/466/770/808/839/874/996/1004/1012/1026/1042/1059/1080/1088/1103/
+1144/1161/1240/1256/1272/1343/1358:23 declarations, not23 assertions or passes.
+Direct queries against Arc01 case-index.tsv SHA256
+1dc22c7a7e8592ee31443edcc953de62e50f1e152aea62b40a9d8e56b7db8e0a
+returned23 selected records; all72 split into45 ordinary04,23 here,4 queue06.
+All source bodies were inspected during preparation; executing CC reloads its
+bounded required sections before work. Preserve shared public/private method
+assertions for09 when not executed through their actual APIs.
+
+S03 wildcard136 load/143 revealed delivery and S01 api423 load-trigger re-init
+are this slice's explicit follow-through. Earlier issued references to broad04
+(or pre-first-split03) resolve here. S02 disinherit84 stays ordinary04. All other
+05–10 numbers stay unchanged. The full862 ordinary core declarations plus one
+upstream skip and catalog obligations remain open until arc reconciliation.
+
+## Source-grounded delivery shape to finalize at entry
+
+- Positive throttle sends immediately then locks; delay replaces pending work;
+  zero follows the immediate branch. Do not use a generic debounce/throttle
+  library whose order differs from pinned source. Emit htmx:trigger at actual
+  dispatch time, including delayed naked triggers.
+- Load checks firstInitCompleted, filters, owner-local loaded flag and optional
+  delay; preserve source fallback behavior after reprocess. A missing event
+  reaches the real request path as missing, not a fabricated Event. The request
+  connection guard rejects detached owners before target lookup.
+- Polling schedules real timeouts, tests composed-document connection/cancelled
+  state, runs the actual filter, and reschedules. Real HTTP286 cancels polling;
+  explicit reprocess removes timeout state. Preserve actual field assertions
+  in the canonical source-shaped node record, not a private test export.
+- Reveal uses real geometry and one-time marker; a genuinely unprocessed node
+  discovered by the actual scroll loop can exercise the wait-for-afterProcess
+  path without mutating fake internal state. Preserve multiple/revealed-name
+  distinctions. Actual IntersectionObserver consumes parsed root/threshold.
+- Existing source case1042 has a headless conditional. Keep that provenance and
+  exercise equivalent actual in-app supported functionality without spoofing UA.
+  Source case1272 may have an upstream test/runtime discrepancy: its non-null
+  syntax:error.source assertion is not evident in the unknown-token branch.
+  Observe the harmless original invalid:0.5 input before disposition; no waiver
+  or claim of a reproduced baseline failure is made by this draft.
+
+Reuse the real compiled-Lykn integration page from04, with per-assertion scalar
+receipts and real HTTP release controls only where causal response order needs
+them. Root CUA drives actual served pages and native input controls. Real task
+bursts and monotonic timestamps avoid stretching10ms tests across slow UI calls;
+use explicit tolerances/deadlines and retain missed-event receipts. Control URLs
+are excluded from business counters. Final postflight catches leaked callbacks.
+No fixture contains another parser/scheduler or fabricates product events/results.
+
+## Readiness and evidence still owed
+
+No full open set or source assignment exists yet. Before issue, freeze accepted
+Slice04 source and compiler identity, inspect actual state/request integration,
+finish the23-case assertion map and source/guideline application, choose exact
+allowed paths and native timing/viewport controls, and specify package/graph and
+root final no-dist suite/canonical Make gates. Supporting evidence belongs in
+this slice's artifacts/ when needed. Source implementation and generated output
+remain in the existing dedicated task worktree and ignored target paths.
+
+This draft preserves the retained timed contract and its dependency boundary;
+it neither claims behavior from parser field presence nor authorizes implementation
+before the complete packet and predecessor acceptance.
