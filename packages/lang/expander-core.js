@@ -2082,6 +2082,7 @@ function expandAt(form, env, use, computedMemberCallRequest = null,
     directCallArgumentRequest,
     resultSlot,
   );
+  env.typeContext.observeSourceBindingValue(form, result);
   env.typeContext.linkExpansion(form, result);
   if (!sanctioned && form?.type === "list" && !env.bindings.has("export") &&
       form.values?.[0]?.type === "atom" && form.values[0].value === "export" &&
