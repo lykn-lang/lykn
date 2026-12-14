@@ -255,3 +255,11 @@ of the port feasibility decision and of #9. Suggested task branch
 - 2026-12-14 v1.11. Recorded the Operator-approved 88-column default and
   override precedence, the committed ICU example, and the Autonomous Mode
   source-preservation assignment at the clean task base.
+
+### Current preservation correction
+
+[Iteration 01](cc-prompt-iteration01.md) corrects mismatched line endings
+when the live CLI wraps an overlong CRLF form, and strengthens the long-LF
+test so a terminal newline alone cannot satisfy it. CDC and the independent
+reviewer reproduced the mixed result at `b1a71651`. The starting tree is
+identical at `a6fa00b9`, with the two commit trailers made contiguous.
