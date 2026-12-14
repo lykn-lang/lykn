@@ -1,5 +1,13 @@
 # Native resolved owner and case unit ledger
 
+2026-12-13. [Independent CDC](artifacts/native-header-owner-cdc-verification.md)
+accepts the bounded native header and nested-scope checkpoint at
+`63c98b46`. The full gate and the real checked/stripped native replay
+passed. Supported nested headers preserve their original lexical owner
+facts, and the strict raw declaration proof distinguishes corrected
+fallback from the held candidate. NO-03/04 have partial header and
+nested occurrence evidence. NO-03/04/05 remain open.
+
 2026-12-13. [Independent review](artifacts/native-header-owner-hold-519b626b.md)
 holds the header candidate `519b626b` on a raw `let` shadow barrier
 masked by a same-named type owner. [Replay receipts](artifacts/native-header-owner-hold-519b626b.tar.gz)

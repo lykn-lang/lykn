@@ -3,7 +3,7 @@ project: project03-language-evolution
 arc: arc04-qualified-adts
 slice: slice08-native-resolved-owner-case-unit
 status: active
-version: "0.8"
+version: "0.9"
 ---
 
 # Native resolved owner and case unit
@@ -111,6 +111,20 @@ The [design](artifacts/native-header-and-nested-owner-design.md) sets
 the header frontier before parameter introduction and preserves
 original nested syntax occurrence paths.
 
+[Independent review](artifacts/native-header-owner-cdc-verification.md)
+accepts the bounded header and nested-scope checkpoint at
+`63c98b462d20266650eed01e73549b2fb5e2f167`, tree `4ded26c0`, on
+`codex/adt-native-header-scopes`. Actual native TypeScript declarations
+consume parameter and return owner captures. Nested proofs exercise
+ordered body and bind scopes, the supported `do` and match paths, and
+reclassification of original occurrences. The raw declaration correction
+preserves the owner barrier and keeps a value-bound head a call. The
+[CC return](artifacts/native-header-owner-cc-return.md) and
+[CC packet](artifacts/native-header-owner-cc-replay.tar.gz) retain both
+deliveries and failed attempts. The
+[independent replay](artifacts/native-header-owner-cdc-replay.tar.gz)
+has SHA-256 `88707b2440bf5bf15aac041ad5aa970542ee7fe9c67bdebc91771c4c3206916f`.
+
 - Collect typed local declaration and case identities with unit ownership,
   explicit normalized-key and collision facts, actual source occurrence
   binding, forward queries, alias capture and ordinary shadowing. Explain
@@ -138,10 +152,14 @@ original nested syntax occurrence paths.
 | 2026-12-13 | [Delivery 01](cc-prompt-iteration01.md) | Initial prompt | Unit-owned declarations and cases | Accepted with delivery 02 |
 | 2026-12-13 | [Delivery 02](cc-prompt-iteration02.md) | Delivery 01 | Handle move and recovery proofs | Accepted |
 | 2026-12-13 | [Delivery 03](cc-prompt-iteration03.md) | Delivery 02 | Declared-field owner capture | Accepted |
-| 2026-12-13 | [Delivery 04](cc-prompt-iteration04.md) | Delivery 03 | Header annotations and nested lexical frontiers | Held at `519b626b` |
-| 2026-12-13 | [Delivery 05](cc-prompt-iteration05.md) | Delivery 04 | Genuine raw declarations as owner shadow barriers | Active |
+| 2026-12-13 | [Delivery 04](cc-prompt-iteration04.md) | Delivery 03 | Header annotations and nested lexical frontiers | Held at `519b626b`, accepted with delivery 05 |
+| 2026-12-13 | [Delivery 05](cc-prompt-iteration05.md) | Delivery 04 | Genuine raw declarations as owner shadow barriers | Accepted at `63c98b46` |
 
 ## Version history
+
+- 2026-12-13 v0.9. Accept the bounded header and nested-scope checkpoint
+  with the raw-declaration barrier correction. Retain the remaining
+  native occurrence and slice closure gates.
 
 - 2026-12-13 v0.8. Preserve the header candidate hold and issue a bounded
   raw-declaration barrier correction.

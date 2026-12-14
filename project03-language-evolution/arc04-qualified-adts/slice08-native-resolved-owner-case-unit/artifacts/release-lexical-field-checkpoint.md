@@ -37,3 +37,9 @@ the emitted DTS resolved to `WirePacket`.
 All six hosted CI jobs passed on the exact published commit, including
 DD-37 bundle size and the publishing pipeline tests.
 [GitHub Actions receipt](https://github.com/lykn-lang/lykn/actions/runs/49209671902)
+
+The next GitHub fetch brought in exported ADT field regression tests at
+`0ad9890341de5350f9da662a52d8a9bd0f91ac70`. The local release checkout
+fast-forwarded to that published descendant of `72c7e3e5`. The new commit
+contains test changes, and its hosted CI passed.
+[Newer release CI](https://github.com/lykn-lang/lykn/actions/runs/49212509957)
