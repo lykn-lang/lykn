@@ -75,6 +75,8 @@
       (bind target (document:getElementById "swap-target"))
       (bind main (document:querySelector "main"))
       (bind css-first (document:getElementById "css-first"))
+      (bind find-target (document:getElementById "find-target"))
+      (bind find-competitor (document:getElementById "find-competitor"))
       (bind receipt
         (obj
           :mode (arc03-mode:get "mode")
@@ -93,6 +95,8 @@
               (_ null))
           :dom-target (if target target:textContent null)
           :css-first-text (if css-first css-first:textContent null)
+          :find-target-text (if find-target find-target:textContent null)
+          :find-competitor-text (if find-competitor find-competitor:textContent null)
           :main-text (if main main:textContent null)
           :events (express arc03-events)
           :quiet-window-ms 150))
@@ -117,7 +121,7 @@
           (set! status:textContent "Ready; click once")))
       (if (and (= name "htmx:targetError")
             (or (= arc03-case "local-missing") (= arc03-case "inherited-missing")
-              (= arc03-case "window-target")))
+              (= arc03-case "window-target") (= arc03-case "query-find-miss")))
         (arc03-finish))
       (bind current-target event:target)
       (if (and (= name "htmx:beforeProcessNode") (= current-target:nodeType 1)

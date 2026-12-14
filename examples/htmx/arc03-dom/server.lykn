@@ -51,7 +51,8 @@
       ("this-empty-data" " data-hx-target=\"\"")
       ("query-order" " hx-target=\"#css-first, closest section\"")
       ("query-closest" " hx-target=\"closest .query-owner\"")
-      ("query-find" " hx-target=\"find <div/>\"")
+      ("query-find" " hx-target=\"find <span/>\"")
+      ("query-find-miss" " hx-target=\"find <span/>\"")
       ("query-next" " hx-target=\"next .query-target\"")
       ("query-previous" " hx-target=\"previous h1\"")
       ("window-target" " hx-target=\"window\"")
@@ -66,6 +67,12 @@
     (if (= case-name "query-closest") "<div class=\"query-owner\">" ""))
   (bind query-close-markup
     (if (= case-name "query-closest") "</div>" ""))
+  (bind action-tag
+    (if (= case-name "query-find") "div" "button"))
+  (bind query-find-markup
+    (if (= case-name "query-find")
+      "<span id=\"find-target\">initial-find</span><span id=\"find-competitor\">untouched-find</span>"
+      ""))
   (bind query-previous-markup
     (if (= case-name "query-previous") "<h1 id=\"previous-target\">initial-previous</h1>" ""))
   (bind action-attrs
@@ -81,7 +88,8 @@
     "</head><body><main id=\"fixture-main\"" main-target "><h1>Arc03 " mode " " case-name "</h1>"
     query-previous-markup
     query-order-markup query-wrapper-markup
-    "<button id=\"run-response\" " action-attrs button-disabled button-target " hx-swap=\"innerHTML swap:0ms settle:0ms\">Run once</button>"
+    "<" action-tag " id=\"run-response\" " action-attrs button-disabled button-target " hx-swap=\"innerHTML swap:0ms settle:0ms\">Run once"
+    query-find-markup "</" action-tag ">"
     "<div id=\"swap-target\" class=\"query-target\">initial-target</div>"
     query-close-markup
     (if (= case-name "query-order") "</section>" "")
