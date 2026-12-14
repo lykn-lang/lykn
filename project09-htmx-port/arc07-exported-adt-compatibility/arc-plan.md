@@ -2,7 +2,7 @@
 project: project09-htmx-port
 arc: arc07-exported-adt-compatibility
 status: active
-version: "1.2"
+version: "1.3"
 planned-release: null
 depends-on: [arc01-compatibility-baseline]
 ---
@@ -40,6 +40,21 @@ pin. Build declarations contain the owner signatures; dist declaration paths
 are forwarding shims, so no substantive staged typed API is proven. This
 selected JavaScript delivery witness closes HA-01/02. HA-03/04 remain open;
 Slice02 and arc composition are outside this execution endpoint.
+
+The Operator subsequently authorized **Slice02 only** in the same Autonomous
+Mode with Sol 6.1/high CDC and Luna 6/high CC plus a distinct fresh Luna
+reviewer. This later decision supersedes the Slice01-only stop for Slice02;
+integration, remote mutation, release and separate Arc02 implementation remain
+unauthorized. The [Slice02 plan](slice02-htmx-caller-and-delivery-contract/slice-plan.md)
+records its actual dependency, ownership and bounded reference-only assignment.
+
+Current canonical repository/remote evidence contains no approved Arc02
+response caller. Slice02 therefore starts with readiness and two real upstream
+mutation/cancellation oracle cases. The adoption/no-op decision and candidate
+parity/delivery criteria remain held until an actual approved Arc02 source
+home, immutable revision, response owner and intended path are supplied.
+Missing input is not a justified product no-op. This dependency changes no
+product acceptance obligation or structural slice scope.
 
 ## Starting evidence
 
@@ -147,6 +162,11 @@ dispatch requires its own scoped execution decision. This planning packet
 creates no source assignment or release action.
 
 ## Version history
+
+- 2026-12-13 v1.3 — Operator starts Slice02 in Autonomous Mode with the same
+  explicit models. The absent approved Arc02 caller holds product adoption;
+  open bounded source-grounded readiness and the real upstream oracle without
+  inventing a port or treating absence as no-op.
 
 - 2026-12-13 v1.2 — Slice01 independently passes the selected-pin compiler,
   package and browser witness. Close HA-01/02, preserve the staged declaration

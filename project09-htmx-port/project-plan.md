@@ -1,7 +1,7 @@
 ---
 project: project09-htmx-port
 status: active
-version: "1.5"
+version: "1.6"
 planned-release: null
 depends-on: []
 blocks: []
@@ -123,7 +123,7 @@ does not discharge it.
 | 04 SSE extension | Full SSE 2.2.4 lifecycle, swapping, event triggers and close/reconnect behavior. Show core alone has no SSE graph and official extension consumers can use the port | Core extension and swap interfaces from Arc03 | Planned |
 | 05 Package and verify | Complete parity reconciliation, stdlib package and browser distributions, declaration/consumer checks, documentation and reproducible builds | Arc03 and Arc04 plus the Arc01 package gate | Planned |
 | 06 Real Canopy acceptance | Compare Canopy with its own vendored pair, the pinned upstream target and the port. Demonstrate an asset-only swap and rollback in local Canopy | Arc05 candidate and permission to exercise a separate Canopy checkout | Planned |
-| [07 Exported ADT compatibility](arc07-exported-adt-compatibility/arc-plan.md) | Verify #9 on the port's chosen compiler and staged package. Validate one ADT-bearing htmx path or record the product no-op. | Arc01 package gate. Product application follows the relevant Arc02 path and gates only port work that uses the ADT boundary. | Active; Slice01 independently closed at 72c7e3e5, Slice02 unstarted |
+| [07 Exported ADT compatibility](arc07-exported-adt-compatibility/arc-plan.md) | Verify #9 on the port's chosen compiler and staged package. Validate one ADT-bearing htmx path or record the product no-op. | Arc01 package gate. Product application follows the relevant Arc02 path and gates only port work that uses the ADT boundary. | Active; Slice01 closed at 72c7e3e5. Slice02 readiness started; product work held on actual Arc02 caller |
 
 ## Definition of done
 
@@ -167,3 +167,7 @@ requires separate authority.
   `72c7e3e5`. Retain forwarding-only staged declarations as a claim boundary.
   Stop at the Slice01-only Autonomous endpoint; the product caller and
   Arc05/project composition remain open.
+- 2026-12-13 v1.6 — Operator starts Arc07 Slice02 with the same Autonomous
+  model assignments. Record the absent approved Arc02 response caller as an
+  explicit product dependency; bounded upstream/readiness work does not create
+  a product no-op, candidate implementation or parity claim.
