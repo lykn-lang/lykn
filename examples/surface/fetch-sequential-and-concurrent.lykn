@@ -14,32 +14,35 @@
 ;; Run from the repository root: lykn run examples/surface/fetch-sequential-and-concurrent.lykn
 
 ;; Fetch is asynchronous in both paths; only the order of starting requests differs.
-(async (func read-body
-  :args (:string url)
-  :returns :string
-  :body
-  (bind response (await (fetch url)))
-  (await (response:text))))
+(async
+  (func read-body
+    :args (:string url)
+    :returns :string
+    :body
+    (bind response (await (fetch url)))
+    (await (response:text))))
 
-(async (func fetch-sequentially
-  :args (:array urls)
-  :returns :array
-  :body
-  (bind bodies (cell #a()))
-  (for-of url urls
-    ;; Finish this response body before starting the next request.
-    (bind body (await (read-body url)))
-    (swap! bodies (fn (:array values) (conj values body))))
-  (express bodies)))
+(async
+  (func fetch-sequentially
+    :args (:array urls)
+    :returns :array
+    :body
+    (bind bodies (cell #a()))
+    (for-of url urls
+      ;; Finish this response body before starting the next request.
+      (bind body (await (read-body url)))
+      (swap! bodies (fn (:array values) (conj values body))))
+    (express bodies)))
 
-(async (func fetch-concurrently
-  :args (:array urls)
-  :returns :array
-  :body
-  ;; Calling read-body for each URL starts each independent request before await.
-  (await
-    (Promise:all
-      (urls:map (fn (:string url) (read-body url)))))))
+(async
+  (func fetch-concurrently
+    :args (:array urls)
+    :returns :array
+    :body
+    ;; Calling read-body for each URL starts each independent request before await.
+    (await
+      (Promise:all
+        (urls:map (fn (:string url) (read-body url)))))))
 
 (bind data-urls
   #a(
