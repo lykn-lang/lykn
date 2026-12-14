@@ -50,3 +50,19 @@ two approved guard-form repairs. Book has no integration/push approval and is
 still being authored/reviewed on its separate c76ab71 baseline. Slice04's real
 caller prerequisite remains absent at accepted Arc03 388ce367; no fake caller
 or partial source promotion closes that adoption/composition gate.
+
+## Subsequent root-owned delivery and terminal CI
+
+Root's original [promotion receipt](root-promotion/root-release-promotion.md)
+records actual validated linear delivery to release/0.6.x at exact
+`7fb021a320762b9cfc7059081071ae29d6b7d015`, tree
+`d0bbd81ca2581805ab7e59bcb8faedde2d5334b5`, with local/tracking/fresh remote-ref
+agreement and a clean release worktree. The receipt and original complete gate
+logs are preserved without altering their in-progress CI cutoff.
+
+The later immutable [CI receipt](root-promotion/root-release-github-ci.md)
+records actual watch exit0 and subsequent exact-head view: completed/success,
+all six jobs passed, including publishing pipeline TESTS. This closes root's
+monitoring for that source push. It does not publish a package or promote Book.
+This CDC read both complete root receipts; the remote actions/observations are
+root's evidence, not independently rerun remote writes by CDC.
