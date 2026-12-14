@@ -1,5 +1,27 @@
 # Project 08 — CLI plugins
 
+CURRENT 2026-12-14 — Duncan authorized the whole finite Arc08 in Autonomous
+Mode with the same explicitly selected models, after GitHub refresh and an
+explicit rebase onto latest release/0.6.x. Task branch
+`codex/cli-developer-commands` now starts at freshly fetched/rebased
+d5dba507541ceca8a9615d9040c53ef8338bbe6b/
+tree6ee599195ce1355c85f7a61de9d009eeab7f037a in the existing attached
+cli-plugin-onboarding/lang checkout. af817 remains accepted Arc07 dependency
+history. Root's incoming14-path delta changes no inspected S01 contract path;
+new-tree validation remains required. CDC `/root/cdc_arc08` uses OpenAI
+gpt-6.1-sol/high for co-design/planning and independent slice review; CC uses
+OpenAI gpt-6-luna/high; root supplies one fresh Sol6.1/high final composition
+context. No fallback. Arc08 is lint → new → test, first packet
+`arc08-developer-command-plugins/slice01-native-lint/cc-prompt.md`: root packet
+review PASS, current initial prompt ISSUED on root's planning-commit handoff.
+Explicit post-commit root GO/lease is required before CC execution. Root owns
+network, fresh release facts before every source
+commit, overlap/rebase and final transport; no source/build lease transfers
+until that GO. Endpoint Arc08 only; Arcs09–12/book/Bitwig/human UAT
+remain held. Project11done22open33; new arc9open and S018open. This paragraph
+supersedes the prior STOP07 endpoint for Arc08 only; all older records
+below remain historical provenance with their original scope.
+
 Current 2026-12-14 — Arc07 CLOSED9/9, children16/16, source
 af817e59f5b04f3d7eb35d8da866ac5ff46b3009/tree84a01a9881e323b6284004a676557cbb6a612e9c.
 Core check/compile/run retained; real native Rust fmt/shared host and alphabetical

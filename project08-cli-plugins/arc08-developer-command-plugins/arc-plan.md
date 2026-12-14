@@ -1,0 +1,132 @@
+---
+arc: arc08-developer-command-plugins
+project: project08-cli-plugins
+status: active
+version: "0.1"
+implementation-source: release/0.6.x
+---
+
+# Arc08 — developer commands as shipped plugins
+
+2026-12-14. [Project](../project-plan.md); [composition ledger](ledger.md).
+Duncan explicitly authorized planning and the whole Arc08 in Autonomous Mode
+with the same selected models, after GitHub refresh and explicit rebase onto
+latest release/0.6.x. Endpoint is Arc08 only. Core remains check/compile/run;
+shipped providers are statically linked native Rust. Arcs09–12, Bitwig, book
+rewriting and renewed human UAT are outside this authorization.
+
+## Capability and source-grounded design
+
+Users retain `lykn lint`, `lykn new`, and `lykn test`, including existing flags,
+diagnostics, byte outputs, statuses, paths and generated-project runway. Each
+actually executes through Arc07's parser/handler registration and shared typed
+outcome; a catalogue relabel or central legacy callback is insufficient.
+Engines and actual compiler selection remain intact; no grammar, SDK, ABI,
+runtime, dependency, public API or developer-tool feature redesign.
+
+Dependency is accepted Arc07 af817e59f5b04f3d7eb35d8da866ac5ff46b3009,
+tree84a01a9881e323b6284004a676557cbb6a612e9c. Current execution baseline is
+d5dba507541ceca8a9615d9040c53ef8338bbe6b/
+tree6ee599195ce1355c85f7a61de9d009eeab7f037a after root's fresh GitHub check,
+clean release621→d5 FF and explicit taskaf→d5 rebase, native0. Three incoming
+commits (0aea6e2b,62120687,d5dba507) change14 type-boundary/emitter/classifier/
+helper/match-warning/test paths. Root's complete relevant S01 source/guidance/
+host/lint/corpus/Make/workflow/lock af→d5 delta is zero; design unchanged.
+Arc07 proof retains its original identity; new-tree validation remains required.
+Source inspection in branch
+`codex/cli-developer-commands`, attached task worktree
+`/Users/oubiwann/Library/Application Support/ChatGPT-Profiles/personal/codex-home/worktrees/cli-plugin-onboarding/lang`:
+
+- `crates/lykn-cli/src/command_host/native/{mod.rs,fmt.rs}` already pairs typed
+  Clap Args/parser/handler and returns CommandOutcome through catalogue.execute.
+  Add private sibling modules and registrations, not crates per command.
+- `main.rs` owns Test/Lint/New enum variants, dispatch arms and cmd helpers.
+  Lint is a standalone read/discover/render wrapper around unchanged `lint`.
+  Move orchestration, remove the old variant/arm/helper and preserve its exact
+  text/json and 0/1/2 boundary. Do not replace String format with ValueEnum:
+  that changes existing unknown-format diagnostics and error timing.
+- New owns scaffold templates, binary copy/mode0755, optional local testing
+  overlay and best-effort silent git init. Move its owned helpers/templates;
+  check callers before moving shared name validation (plugin create consumes
+  the existing validation contract). Preserve partial-write behavior, not an
+  invented transaction. New must work from a copied binary without a project
+  or Deno; generated source/config/templates and local binary remain usable.
+- Test owns discovery/output wiping, freshness check, JS compiler bridge,
+  effective config and Deno launch. `test_compiler.rs` owns current embedded
+  JS compiler resource resolution; do not replace this with the native compiler.
+  `doctest.rs::run_doc_tests` currently exits and needs a status-returning path
+  so actual registered execution can return to the host. Preserve callers with
+  a thin compatibility adapter only if needed; no migrated path may hide an
+  exit inside that adapter. Keep docs-only versus explicit corpus+docs order,
+  compile-only interactions, selected fence tags, effective config precedence,
+  consumer cwd and output rooting. Current test and docs launchers already
+  include `-A`; retain existing exact argv without adding grants or choosing a
+  new permission policy. Test resource/compiler changes require current-host
+  consumer and checkout-local witnesses, not compile-only acceptance.
+
+Native I/O uses invocation cwd/PathBuf; do not mutate global cwd/env or eagerly
+construct external context JSON. Preserve native raw-path viability already
+established in Arc07. Existing executable/local-Lykn/exact-JSR providers remain
+opaque, with their grants, argv, cwd, context and lifecycle unchanged. Static
+alphabetical help and protected ownership remain derived from the catalogue.
+
+## Finite usable slices
+
+| Slice | Usable result | Dependencies and proof |
+|---|---|---|
+|[S01 native lint](slice01-native-lint/slice-plan.md)|Actual native lint with unchanged source-level behavior and cold installation|Arc07 host; source/unit/public controls, existing 16-rule corpus plus existing method-rule coverage (17 live registry rules), full make check and independent review|
+|S02 native new|Actual native scaffolding with unchanged templates/bootstrap and project-local runway|Accepted S01; full new open set prepared then; native handler return plus copied-binary create, templates/refusal/partial failure, existing scaffold runway and full make check|
+|S03 native test|Actual native test wrapper with returning lifecycle and unchanged compiler/config/permissions/docs modes|Accepted S02; full open set prepared then; registered returns, real consumer and local JS compiler, docs/fence/compile-only/argv/failures, full make check; final Linux and composition within this increment|
+
+No validation-only slice. Lint first isolates the smallest migration; new next
+establishes the consumer project used to verify test's broader orchestration.
+S02/S03 are roadmap entries until their predecessors close. Each slice owns
+its affected README/CLI-guide alignment. Book remains Arc12. At final pin:
+three core, four native shipped (fmt/lint/new/test), seven legacy shipped and
+host help; public inventory remains the same fifteen root rows.
+
+## Execution, acceptance and ownership
+
+Two contributors: CDC `/root/cdc_arc08`, OpenAI gpt-6.1-sol/high (new bounded
+planning/review context), one CC OpenAI gpt-6-luna/high after root's first-packet
+review/current model-catalog check. Root supplies one fresh Sol6.1/high final
+composition context. No inherited/default model substitute. CDC owns planning,
+independent slice verification, closure, retrospectives and parent bubble-up;
+CC owns authorized source/index/build/test only during explicit lease. Root
+owns network, fresh GitHub/local release receipts before EACH source commit,
+overlap/rebase/integration and final transport. No stationary-tip prerequisite.
+
+Planning home `.worktrees/planning`, branch planning, initial21489050 and current
+concurrentae77cec6fc2d7a9d478384d0d97600d068dc9ebc; preserve incoming Project11
+S10 record/tar as well as
+the two preexisting untracked Arc06 S04 prestate artifacts. Do not touch other
+streams' source or canonical outputs. Root first-packet review PASS; root
+commits/ISSUES the initial prompt, then explicit post-commit GO transfers the
+CC source/build/test lease. Root sole Git until explicit delegation.
+Later commits use exact named paths and `git commit --only`, both contiguous
+Codex/Billo AI trailers. No remote action by contributors. Root assesses normal
+release FF/nonforce push and six existing Ubuntu jobs under persistent authority
+at concrete final review; old Arc06 witness/retry budgets do not transfer.
+
+Local slice acceptance can precede arc platform/delivery acceptance. Arc close
+requires all child rows, actual final local full gate and Linux proof, fresh
+independent composition, canonical closing/retrospective and agreed usable
+source home. Root must run actual canonical fresh-artifacts and public smoke:
+ignored bin can remain stale after a source FF. No registry publication.
+Project P08-A08 closes only at full arc endpoint; P08-18 remains partial/open
+for remaining conversions. Human P08-11/Arc06 and Arc04 remain open.
+
+Capture whole original native exec/poll objects before formatting, completed
+exits, actual counts and full direct raws; never rerun solely for printing.
+Preserve failures, timeouts and raw-limit attempts. Five executed corrective
+passes per slice; stop/escalate at cap. No assertion weakening, skips, hidden
+bypasses, retry/sleep/serialization fixes or broadened permissions. All authored
+helper/validator/evidence/orchestration/JSON logic MUST be Lykn; direct native
+CLI and product Rust are proper. No Python execution/parity exception, Node,
+or shell-as-logic. Supporting artifacts only for an actual unmet evidence need.
+
+## Version history
+
+- v0.1 — 2026-12-14: authorized Arc08 opens with accepted af817 dependency and
+  current refreshed/rebased d5/6ee execution input after14-path upstream delta;
+  three source-grounded useful migrations; S01 detailed, all acceptance open.

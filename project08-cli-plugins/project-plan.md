@@ -1,7 +1,7 @@
 ---
 project: project08-cli-plugins
 status: active
-version: "1.54"
+version: "1.55"
 planned-release: null
 implementation-source: release/0.6.x
 depends-on: []
@@ -27,6 +27,36 @@ plugins, retaining an explicitly agreed compiler-bound core. The book and
 ordinary user-authored commands must teach and exercise that same architecture.
 
 ## Authorization and current status
+
+### Arc08 authorized and opened — 2026-12-14
+
+Duncan: “Let's plan Arc08 down to its first slice, then work through the whole
+arc in Autonomous Mode with the same models :-D Refresh from GH and rebase
+onto the latest release/0.6.x first.” Root refreshed GitHub and explicitly
+rebased the clean existing task checkout at accepted af817 before creating
+`codex/cli-developer-commands`. Pre-issue refresh then fetched d5dba507, FF'd
+clean local release621→d5 and explicitly clean-rebased taskaf→d5/native0;
+current source d5dba507541ceca8a9615d9040c53ef8338bbe6b/
+tree6ee599195ce1355c85f7a61de9d009eeab7f037a. Incoming three commits change14
+type-boundary/emitter/JS-classifier/helper/match-warning/test paths; root's
+complete S01-contract-path delta is zero. af817 acceptance stays historical;
+no validation inheritance for the new tree. Concurrent planningae77cec6's
+Project11 S10 record/tar is preserved.
+[Arc08](arc08-developer-command-plugins/arc-plan.md)
+now opens three useful native migrations: lint, new, test. Its first detailed
+[S01 packet](arc08-developer-command-plugins/slice01-native-lint/cc-prompt.md)
+has root first-packet review PASS and is ISSUED on root planning-commit handoff;
+explicit post-commit root GO/lease precedes execution. Open arc9/9 and S01 8/8; no acceptance or source
+change follows from planning. Project remains11done22open33.
+
+Same explicit models: OpenAI gpt-6.1-sol/high CDC/independent review and final
+composition, gpt-6-luna/high CC, no fallback. CDC is new bounded context
+`/root/cdc_arc08`, not the unavailable historical doer/reviewer; root supplies
+one fresh final context. Arc08 only; Arcs09–12/book/Bitwig/human UAT stay held.
+Root owns fresh release facts/overlap before every source commit and eventual
+linear transport/concrete normal-release CI authority review. No old Arc06
+witness limits transfer. Current Arc08 authority supersedes the preceding
+Arc07 stop only for Arc08; prior scope/acceptance records remain historical.
 
 **Current scope change, 2026-12-14:** Duncan explicitly expanded this project
 from third-party extensions to migration of Lykn's own CLI commands and
@@ -670,7 +700,7 @@ candidate is specified separately in the contract.
 | [Arc05 — book tooling plugins](arc05-book-tooling-plugins/arc-plan.md) | General tooling chapter teaches the capability through the reference and third-party authoring | Original accepted08 API/reference; coordinate closed Arc16 edition; no specific consumer claims | Closed2026-12-12: eighteen child/eight arc at bookee850e, native988, formats/reader/fresh PASS; subsequently published, with expanded rewrite now owned by proposed Arc12 |
 | [Arc06 — UAT and follow-on changes](arc06-uat/arc-plan.md) | Rolling code/docs feedback home; local/JSR onboarding, installation defaults and updated book walkthrough | Initial five accepted slices and actual public v1 fixture; source/book delivery evidence retains exact revisions | Initial40child done/arc7done2open; hands-on UAT held2026-12-14 for proposed07–12 conversion/rewrite and Duncan's resumption decision |
 | [Arc07 — command catalogue](arc07-command-catalogue/arc-plan.md) | One catalogue with alphabetic root/nested help and real native Rust fmt; core check/compile/run retained | Accepted sourceaf817/core3-nativefmt1-legacy10 and external contracts | CLOSED9/9/children16of16; actualMac0/CDC12native0/Ubuntu6of6/physicalnative5/solefinalPASS, delivered usable releaseaf817 |
-| `arc08-developer-command-plugins` | `test`, `lint`, `new` are shipped plugins with their existing modes and generated-project runway | Arc07 host, reusable native engines and affected test/docs/compiler consumers | Proposed roadmap; decompose near execution |
+| [`arc08-developer-command-plugins`](arc08-developer-command-plugins/arc-plan.md) | `test`, `lint`, `new` are shipped plugins with their existing modes and generated-project runway | Arc07 host, reusable native engines and affected test/docs/compiler consumers | Active authorized Autonomous Mode; lint → new → test, reviewed first prompt issued on commit handoff at currentd5 |
 | `arc09-workspace-command-plugins` | `build`, `dist`, `add`, `link`, `unlink`, `publish` use the shared host | Arc07; coordinate maintenance dependency/staging owners, preserve install/preparation and package gates | Proposed roadmap; decompose near execution |
 | `arc10-plugin-management-plugins` | Six `plugin` children use one shipped management provider and the normal host | Arc09 protected build/preparation plus existing installer/package/scaffolder; no shadow dispatcher | Proposed roadmap; decompose near execution |
 | `arc11-project-owned-commands` | A project's own tool becomes `lykn mdify`, with generated setup and explicit scoped access | Arc10; agree own-project admission/build/cwd and permission UX, retaining separate providers | Proposed roadmap; current `plugin add .` is unsupported |
@@ -759,9 +789,11 @@ initial planning step itself made no book-source/tooling change.
 ## Workflow, evidence and next action
 
 **Current endpoint:** Arc07 and its two slices are closed, reviewed and delivered.
-Stop at07; no next implementation assignment is issued. Preserve exact source/
-platform/delivery evidence and all earlier failed/proposed records.
-No Arc08/11/12/UAT advancement or book writes.
+The 2026-12-14 Arc08 authorization above supersedes the previous stop-at07 for
+Arc08 only. First S01 packet has root review PASS, issued on commit handoff;
+explicit post-commit root GO remains before execution. No source implementation
+yet. Preserve exact source/platform/delivery evidence and all earlier failed/
+proposed records. No Arc09–12/UAT advancement or book writes.
 Project-owned setup/cwd/grants stay a later decision; no longer a blocker to
 the selected Arc07 core/native design. Arc07's concrete root receipts resolve
 its platform/integration gates; future effects retain their own scope. Older issued assignments
@@ -807,6 +839,11 @@ implementer has been dispatched and no source files changed. Implementation,
 independent review, composition and human acceptance remain future work.
 
 ## Version history
+
+- v1.55 — 2026-12-14: explicit whole-Arc08 authorization and refreshed/rebased
+  af817 dependency/currentd5 execution baseline; open lint/new/test arc and
+  reviewed first lint packet issued on root commit handoff. Same
+  selected models, new bounded contexts, all33 project statuses unchanged.
 
 - v1.54 — 2026-12-14: Arc07 CLOSED9/9/children16of16 at publishedaf817,
   actual current Mac/Ubuntu/physical native paths/sole final PASS and canonical

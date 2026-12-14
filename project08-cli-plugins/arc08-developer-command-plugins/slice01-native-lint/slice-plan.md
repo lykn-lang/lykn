@@ -1,0 +1,58 @@
+---
+slice: slice01-native-lint
+arc: arc08-developer-command-plugins
+project: project08-cli-plugins
+status: open
+version: "0.1"
+---
+
+# S01 — native lint
+
+[Arc](../arc-plan.md); [ledger](ledger.md). Current initial source
+d5dba507541ceca8a9615d9040c53ef8338bbe6b/
+tree6ee599195ce1355c85f7a61de9d009eeab7f037a
+in assigned `codex/cli-developer-commands` task checkout, not release home.
+Replace legacy lint routing with real native registration while keeping the
+unchanged pre-expansion Rust lint engine and exact public contract. This makes
+the next developer command a genuine shipped provider in the ordinary binary.
+Reviewable local task candidate is the slice delivery; root owns later release
+transport, actual Linux/final arc platform and canonical binary gates.
+
+Implementation and falsifiable controls are fully specified in
+[current assignment](cc-prompt.md). No held product choices. Source inspection
+covered main's Args/dispatch/cmd_lint, shared catalogue/native fmt and existing
+p11 corpus. Readiness: recipe names all wiring/removal sites, String format
+validation timing and cwd/display separation; native handler return rejects a
+relabelled legacy route; public exact stream/status controls preserve behavior.
+Rust CLI-05 supports Args derive, CLI-16 preserves numeric statuses and CLI-55
+supports returning rather than deep exit; CLI-34 supports real-binary tests
+(use existing std::process conventions without adding assert_cmd). Existing format validation stays in handler
+for byte/status compatibility despite the generic advice to validate in Clap.
+
+Source paths: `crates/lykn-cli/src/main.rs`,
+`crates/lykn-cli/src/command_host/mod.rs`,
+`crates/lykn-cli/src/command_host/native/mod.rs`, new
+`crates/lykn-cli/src/command_host/native/lint.rs`, new
+`crates/lykn-cli/tests/native_lint.rs`, `README.md`,
+`docs/guides/15-lykn-cli.md`. Read engine/corpus; do not change rule semantics,
+fixtures or generated snapshots. Source build/test lease belongs CC only after
+root/CDC handoff; return before independent checks. CDC handles planning.
+
+Durable raw results and concise intake/execution evidence live in `artifacts/`
+when needed to preserve actual outputs; `closing-report.md` supplies row walk,
+artifact inventory and bubble-up. Independent `cdc-verification.md` and
+`cdc-retrospective.md` close the slice. All 8 rows open; correction passes 0/5.
+
+## Assignment history
+
+- 2026-12-14 initial `cc-prompt.md`, predecessor none: root full-packet review
+  PASS. Current assignment is this prompt, ISSUED on root planning-commit
+  handoff; explicit post-commit root GO/lease still required before execution.
+  Pre-issue source refresh af→d5 changes14 incoming paths, none in S01's
+  inspected implementation contract; no new iteration, corrections0/5.
+
+## Version history
+
+- v0.1 — 2026-12-14: source-grounded initial eight-row contract and packet.
+  Pre-issue root refresh/rebase updates current input to d5/6ee; af817 accepted
+  dependency evidence remains historical, not validation of the new tree.
