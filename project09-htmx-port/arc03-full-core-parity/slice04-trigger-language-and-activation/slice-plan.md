@@ -1,14 +1,15 @@
 ---
-status: planned
-version: "1.0"
+status: active
+version: "1.1"
 ---
 
 # Ordinary trigger language and activation
 
-Complete open packet prepared during S03. The initial assignment is read-only
-intake; implementation awaits S03 independent acceptance, the final source pin
-and explicit CDC source-lease transfer. Preserve whole-Arc03 Autonomous roles/
-endpoint. No extra Operator slice approval is required.
+Complete open packet prepared during S03. The initial read-only intake and
+bounded missing-range reconciliation are complete at da21015b/ae5b7f1a. S03 is
+independently accepted at81258851 on exact57b91; CDC accepts its bounded six rows
+and explicitly transfers the clean source lease to the fresh S04 CC. Continuous
+Autonomous implementation is now dispatched. No Operator slice pause is needed.
 
 ## Assignment
 
@@ -17,12 +18,16 @@ endpoint. No extra Operator slice approval is required.
   arc03_review. CDC: Sol6.1/high. Root owns in-app CUA and isolated exact gates.
 - Prepared immutable input: d257c9e0a4b12be56a62ee17397d560ed918018a; product
   inputs match independently reviewed da7f4c32306a099b8d60d873067401e994f98015.
-  Final accepted S03 SHA/lease handoff remains pending and must be recorded here
-  before implementation. Fixture-only pin changes require exact applicability;
-  production changes require author reconciliation. Read-only intake may overlap.
+  Final accepted entry is57b91ad06525380c4a8bb2a841a5bc4360663f16, tree
+  f10170d7137a7a9a789725e0846dba24a11c24ee. CDC and distinct S03 reviewer
+  independently inspected the d257/da7→57 delta: only the same five config
+  fixture paths, no product/package inputs. Frozen compiler419ea3e2 is unchanged.
+  Prior CC explicitly released clean57 and stopped its owned8118 server.
 - Source home: /Users/oubiwann/lab/lykn/lang/.worktrees/project09-arc03-core,
   codex/project09-arc03-core-parity-verified. Allowed paths and artifact ownership
-  are explicit in the prompt. No shared output mutation during intake.
+  are explicit in the prompt. Sole mutable source/output ownership is now
+  arc03_trigger_cc. Root/reviewer use independent exact snapshots; unknown8116
+  listener remains untouched. Verify8118 is free before any new owned fixture.
 
 ## Source-grounded usable increment
 
@@ -223,8 +228,16 @@ filter rejection, as separate meaningful discriminators.
 The prompt and six-row ledger specify bounded assertion groups, teardown,
 native controls, allowed files, package/graph/IIFE proof and exact final root
 gates. Intake must still independently read these inputs and record all45+15
-assertion dispositions. S03 final acceptance/source lease is the only pending
-implementation entry dependency; it does not prevent useful read-only intake.
+assertion dispositions. The final intake range reconciliation at ae5b7f1a
+recovers query/wildcard/response/bootstrap sections and guide06 ID13; it does
+not infer a read from a prior summary. All implementation-entry dependencies
+are satisfied. Start with a real ordinary vertical path, preserving early
+immutable commits for root native/gates and independent review overlap.
 Version1.0 completes the open set. Historical broad drafts and the v0.2 approved
 ordinary04→timed11 split remain in Git; no implementation correction loop was
 reset by that split.
+
+Version1.1 records actual intake completion, independent S03 acceptance and
+explicit source ownership transfer. The preserved initial prompt's conditional
+entry is now satisfied; this is dispatch, not a corrective iteration or scope
+expansion. S03 canonical close metadata is completed in parallel on planning.
