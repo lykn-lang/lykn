@@ -1,12 +1,21 @@
 ---
 project: project11-adt-research
 status: active
-version: "1.7"
+version: "1.8"
 planned-release: null
 related: [project03-language-evolution, project07-core-library-research, project08-maintenance, project09-htmx-port]
 ---
 
 # Lykn ADT research
+
+## Guard component delivered by Project03 — 2026-12-14
+
+[Project03 Arc01 S23](../project03-language-evolution/arc01-compiler-semantic-integrity/slice23-guard-aware-match-usefulness/cdc-verification.md)
+is independently closed at task source115eb9a4 and paired Book28643306. Only
+guarded prior-row native usefulness and chapter10 §4 are delivered. Structural
+warning/open-fallback work, uniform enforcement, public parity and all library
+candidates remain held. Source/Book promotion, broader research synthesis and
+human/edition gates remain pending; no next implementation is opened here.
 
 Establish what Lykn's algebraic data types guarantee today, which guarantees
 developers need at module and JavaScript boundaries, and which common operations
@@ -124,6 +133,10 @@ subject evidence rules and future acceptance cases. Current compiler behavior
 is preserved in the audit. Implementation remains on hold.
 
 ## Version history
+
+- 2026-12-14 v1.8 — Record Project03 Arc01 S23's independently accepted
+  guard component and Book §4 pair, retaining the structural candidate,
+  all broader research/library/coverage work and promotion gates.
 
 - 2026-12-14 v1.7 — Project03 Arc01 S23 opens only the guard-warning
   component with paired Book §4; structural diagnostics and all library and

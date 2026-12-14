@@ -1,5 +1,10 @@
 # project03-language-evolution ledger
 
+2026-12-14 [Arc01 S23](arc01-compiler-semantic-integrity/slice23-guard-aware-match-usefulness/cdc-verification.md)
+accepts guard-aware native usefulness and paired Book §4 at source115eb9a4 /
+Book28643306, four reproduced GU rows. This task-only delivery does not close
+CI-04/05, project composition, qualified/module/library or human/edition gates.
+
 2026-12-13. [Arc05 closes](arc05-binding-semantics-and-hygienic-emission/closing-report.md)
 after independent exact-tree native/public composition. P-BIND is done.
 Local release `8a9a4e74` contains the evidence-tested integration. P-QADT

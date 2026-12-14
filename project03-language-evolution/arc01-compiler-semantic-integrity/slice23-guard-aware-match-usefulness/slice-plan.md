@@ -2,12 +2,25 @@
 project: project03-language-evolution
 arc: arc01-compiler-semantic-integrity
 slice: slice23-guard-aware-match-usefulness
-status: active
+status: closed
 planned-release: unassigned
 related: [project11-adt-research]
 ---
 
 # Guard-aware native match usefulness
+
+## Accepted task candidates — 2026-12-14
+
+All four GU rows are independently reproduced in [CDC verification](cdc-verification.md).
+Source `115eb9a4f0bc14f697a977c67bf594ec0d8e7d44` and Book
+`28643306cee56cd3151fd4149928359ecc6abdbf` are committed and clean in their
+dedicated worktrees. The canonical [close](closing-report.md) and
+[retrospective](cdc-retrospective.md) complete this one-slice endpoint.
+Full independent make passes2068 Rust/1711 corpus(+76steps)/485docs;
+Book fences3/3, real native outputs/negative and actual in-app reading pass.
+Source/Book integration and publication, wider candidate scope, arc/project
+acceptance and designated human/edition gates remain pending. No next slice
+is opened. Opening and refinement records below remain history.
 
 Operator on 2026-12-14 authorized the first implementation opening from the
 cross-project ADT sequence in Autonomous Mode, with CDC Sol 6.1 High and CC
@@ -67,6 +80,13 @@ then same-constructor fallback; actual output; fully defined guarded-only
 negative witness; authentic unguarded duplicate warning. Preserve short pacing
 and wildcard alternative, lisp fences and Lykn-only user commands. No structural
 §5 edit or wider native-position guarantees.
+
+Root's final readability direction within iteration02's local-package setup
+obligation: the Book base has no consl installation passage, so §4 includes a
+short link to the published source pin's
+`https://github.com/lykn-lang/lykn/blob/7fb021a320762b9cfc7059081071ae29d6b7d015/lib/consl/README.md#local-package-resolution`.
+The heading exists at source line58. Reader review checks the rendered link;
+no second Book file or source tooling change is opened.
 
 Held separately: structural warning/open fallback enforcement (remaining
 Project11 candidate), traversal, Boolean domain, nested precision, payload

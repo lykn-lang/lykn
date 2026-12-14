@@ -1,5 +1,13 @@
 # ADT implementation sequence across Projects 03 and 11
 
+**Current bounded result, 2026-12-14:**
+[Project03 Arc01 S23 verification](../../project03-language-evolution/arc01-compiler-semantic-integrity/slice23-guard-aware-match-usefulness/cdc-verification.md)
+accepts the guard component at source115eb9a4 with Book28643306 chapter10 §4.
+Structural warning behavior and chapter10 §5 remain a distinct held component.
+The source and Book are clean dedicated task candidates; no integration,
+publication, wider coverage or library opening follows this close. The original
+planning proposal and its remaining obligations below are preserved.
+
 **Planning proposal, 2026-12-14.** Project03 owns the compiler and module
 changes. Project11 owns the exhaustiveness contract, the Option/Result
 proposal and the consumer evidence that would support a library decision.
