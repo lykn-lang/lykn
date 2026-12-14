@@ -21,7 +21,7 @@ seven paths, independently checked by CDC and root, are:
 - `examples/htmx/arc03-dom/observer.lykn`
 - `examples/htmx/arc03-dom/server.lykn`
 
-Create the named successor from fede; `git restore --source357e` these explicit
+Create the named successor from fede; `git restore --source=357e61cc564998743f79bece486c09f861bfa7ca --` these explicit
 paths only, stage/commit only them with a plain-text message file and actual
 contiguous co-author lines. Verify complete HEAD tree equals
 `4cf0e98ac85029204536e5e7e50856ec387c4489`, original branch remains357e, and the
