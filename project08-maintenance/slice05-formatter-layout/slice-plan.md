@@ -1,7 +1,7 @@
 ---
 project: project08-maintenance
 slice: slice05-formatter-layout
-version: "1.14"
+version: "1.15"
 status: active
 planned-release: null
 depends-on: []
@@ -262,6 +262,12 @@ width option. The 17 golden sources are byte-identical at this release tip.
 through the registered native handler and verifying the release-compatible
 result before closing the ticket.
 
+[Iteration 04](cc-prompt-iteration04.md) records independent width and
+indentation failures and the canonical lint failure on the initial
+layout candidate. The correction is scoped to the renderer during the
+native transport. The 17 default-width and runtime checks passed on the
+initial build, so those remain regression gates.
+
 ## Version history
 
 - 2026-12-13 v1.0: Gave #10 a dedicated layout/width delivery home and policy gate.
@@ -308,3 +314,6 @@ result before closing the ticket.
 
 - 2026-12-14 v1.14. Recorded the current release routing change and the
   Operator’s conditional request to close the live issue after verification.
+
+- 2026-12-14 v1.15. Recorded the concrete layout and lint corrections
+  required before accepting the release-compatible formatter.
