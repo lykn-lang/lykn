@@ -4,6 +4,8 @@
     :added-class "htmx-added"
     :swapping-class "htmx-swapping"
     :settling-class "htmx-settling"
+    :methods-that-use-url-params #a("get" "delete")
+    :self-requests-only true
     :default-settle-delay 20))
 
 (bind processed (new WeakMap))
@@ -38,18 +40,20 @@
   :args (:any event :any element)
   :returns :boolean
   :body
-  (if (= event:type "click")
-    (do
-      (bind button (element:closest "input[type=submit],button"))
-      (bind anchor (element:closest "a"))
-      (bind href (if anchor (anchor:getAttribute "href") null))
-      (if (and (!= button null) (!= button:form null) (= button:type "submit"))
-        true
-      (if (and (!= anchor null) anchor:href
-            (or (= href null) (= href "") (= href "#") (!= (get href 0) "#")))
+  (if (= event:type "submit")
+    (element:matches "form")
+    (if (= event:type "click")
+      (do
+        (bind button (element:closest "input[type=submit],button"))
+        (bind anchor (element:closest "a"))
+        (bind href (if anchor (anchor:getAttribute "href") null))
+        (if (and (!= button null) (!= button:form null) (= button:type "submit"))
           true
-          false)))
-    false))
+          (if (and (!= anchor null) anchor:href
+                (or (= href null) (= href "") (= href "#") (!= (get href 0) "#")))
+            true
+            false)))
+      false)))
 
 (func make-event
   :args (:string name :any details)
@@ -96,6 +100,201 @@
         (reset! current parent))))
   (express result))
 
+(func action-info
+  :args (:any element)
+  :returns :any
+  :body
+  (bind result (cell null))
+  (for-of verb #a("get" "post" "put" "patch" "delete")
+    (do
+      (bind path (attr-value element (template "hx-" verb)))
+      (if (and (= (express result) null) (!= path null))
+        (reset! result (obj :verb verb :path path)))))
+  (express result))
+
+(func default-trigger
+  :args (:any element)
+  :returns :string
+  :body
+  (if (element:matches "form")
+    "submit"
+    (if (or (element:matches "button") (element:matches "input[type=button],input[type=submit]"))
+      "click"
+      (if (element:matches "input,select,textarea") "change" "click"))))
+
+(func append-control-value
+  :args (:any form-data :any element)
+  :returns :void
+  :body
+  (bind name (element:getAttribute "name"))
+  (bind kind (if element:type (element:type:toLowerCase) ""))
+  (bind disabled-fieldset (element:closest "fieldset[disabled]"))
+  (if (or (= name null) (= name "") element:disabled disabled-fieldset
+        (= kind "button") (= kind "submit") (= kind "reset") (= kind "image") (= kind "file"))
+    null
+    (if (and (or (= kind "checkbox") (= kind "radio")) (not element:checked))
+      null
+      (if (and (= element:tagName "SELECT") element:multiple)
+        (for-of option (element:querySelectorAll "option:checked")
+          (form-data:append name option:value))
+        (form-data:append name element:value)))))
+
+(func request-form-data
+  :args (:any element :string verb :any event :any submitter)
+  :returns :any
+  :body
+  (bind related-form (if (element:matches "form") element element:form))
+  (bind form-data
+    (if (element:matches "form")
+      (new FormData element)
+      (if (and related-form (!= verb "get"))
+        (new FormData related-form)
+        (new FormData))))
+  (if (or (= related-form null) (and (not (element:matches "form")) (= verb "get")))
+    (append-control-value form-data element))
+  (if submitter
+    (do
+      (bind submitter-name (submitter:getAttribute "name"))
+      (if (and (!= submitter-name null) (!= submitter-name ""))
+        (do
+          (form-data:delete submitter-name)
+          (form-data:append submitter-name submitter:value)))))
+  form-data)
+
+(func form-data-proxy-get
+  :args (:any form-data :any target :any key :any receiver)
+  :returns :any
+  :body
+  (if (= (typeof key) "symbol")
+    (if (= key Symbol:iterator)
+      (fn () (form-data:entries))
+      (Reflect:get target key receiver))
+    (do
+      (bind methods
+        (obj
+          :get (fn (:string name) (form-data:get name))
+          :getAll (fn (:string name) (form-data:getAll name))
+          :has (fn (:string name) (form-data:has name))
+          :set (fn (:string name :any value) (form-data:set name value))
+          :append (fn (:string name :any value) (form-data:append name value))
+          :delete (fn (:string name) (form-data:delete name))
+          :entries (fn () (form-data:entries))
+          :keys (fn () (form-data:keys))
+          :values (fn () (form-data:values))
+          :forEach (fn (:function callback) (form-data:forEach callback))
+          :toJSON (fn () (Object:fromEntries form-data))))
+      (bind method (get methods key))
+      (if method
+        method
+        (do
+          (bind values (form-data:getAll key))
+          (if (= values:length 0)
+            (get globalThis "undefined")
+            (if (= values:length 1) (get values 0) (form-data-array-proxy form-data key values))))))))
+
+(func sync-form-data-array
+  :args (:any form-data :string name :any values)
+  :returns :void
+  :body
+  (form-data:delete name)
+  (for-of value values
+    (form-data:append name value)))
+
+(func form-data-array-proxy
+  :args (:any form-data :string name :any values)
+  :returns :any
+  :body
+  (new Proxy values
+    (obj
+      :get
+        (fn (:any target :any key :any receiver)
+          (bind value (Reflect:get target key receiver))
+          (if (= key "push")
+            (fn (:any value)
+              (target:push value)
+              (form-data:append name value)
+              (get globalThis "undefined"))
+            (if (= key "splice")
+              (fn (:number start :number delete-count :any inserted)
+                (bind removed
+                  (if (= inserted (get globalThis "undefined"))
+                    (target:splice start delete-count)
+                    (target:splice start delete-count inserted)))
+                (sync-form-data-array form-data name target)
+                removed)
+              value)))
+      :set
+        (fn (:any target :any key :any value)
+          (bind accepted (Reflect:set target key value))
+          (sync-form-data-array form-data name target)
+          accepted))))
+
+(func make-form-data-proxy
+  :args (:any form-data)
+  :returns :any
+  :body
+  (new Proxy form-data
+    (obj
+      :get
+        (fn (:any target :any key :any receiver)
+          (form-data-proxy-get form-data target key receiver))
+      :set
+        (fn (:any target :string key :any value)
+          (if (Array:isArray value)
+            (do
+              (form-data:delete key)
+              (for-of item value
+                (form-data:append key item)))
+            (form-data:set key value))
+          true)
+      :deleteProperty
+        (fn (:any target :string key)
+          (form-data:delete key)
+          true))))
+
+(func append-param
+  :args (:string output :string name :any value)
+  :returns :string
+  :body
+  (bind prefix (if (= output "") "" "&"))
+  (template output prefix (encodeURIComponent name) "=" (encodeURIComponent value)))
+
+(func encode-form-data
+  :args (:any form-data)
+  :returns :string
+  :body
+  (bind output (cell ""))
+  (for-of pair (form-data:entries)
+    (swap! output (fn (:string current) (append-param current (get pair 0) (get pair 1)))))
+  (express output))
+
+(func form-data-from-parameters
+  :args (:any parameters)
+  :returns :any
+  :body
+  (if (instanceof parameters FormData)
+    parameters
+    (do
+      (bind form-data (new FormData))
+      (for-of key (Object:keys parameters)
+        (do
+          (bind value (get parameters key))
+          (if (Array:isArray value)
+            (for-of item value (form-data:append key item))
+            (form-data:append key value))))
+      form-data)))
+
+(func same-origin-path
+  :args (:string path)
+  :returns :boolean
+  :body
+  (bind same-origin (cell false))
+  (try
+    (bind parsed (new URL path location:href))
+    (reset! same-origin (= parsed:origin location:origin))
+    (catch error (reset! same-origin false)))
+  (express same-origin))
+
 (func get-response-fragment
   :args (:string response :any select)
   :returns :string
@@ -115,23 +314,25 @@
   :args (:any element)
   :returns :void
   :body
-  (bind current-get (attr-value element "hx-get"))
+  (bind action (action-info element))
+  (bind trigger (default-trigger element))
   (bind old (processed:get element))
-  (if (and old (= old:attribute current-get))
+  (bind signature (if action (template action:verb "|" action:path "|" trigger) null))
+  (if (and old (= old:signature signature))
     null
     (do
       (if old
-        (element:removeEventListener "click" old:listener))
-      (if (= current-get null)
+        (element:removeEventListener old:trigger old:listener))
+      (if (= action null)
         (processed:delete element)
         (do
           (bind listener
             (fn (:any event)
               (if (is-native-cancel event element)
                 (event:preventDefault))
-              (request-get element current-get event)))
-          (element:addEventListener "click" listener)
-          (processed:set element (obj :attribute current-get :listener listener)))))))
+              (request element action:verb action:path event)))
+          (element:addEventListener trigger listener)
+          (processed:set element (obj :signature signature :trigger trigger :listener listener)))))))
 
 (func process
   :args (:any root)
@@ -143,52 +344,135 @@
       (process-element root)
       (bind descendants (root:querySelectorAll "*"))
       (for-of element descendants
-        (if (or (processed:has element) (not (= (attr-value element "hx-get") null)))
+        (if (or (processed:has element) (!= (action-info element) null))
           (process-element element))))))
 
-(func request-get
-  :args (:any element :string path :any event)
+(func request
+  :args (:any element :string initial-verb :string initial-path :any event)
   :returns :void
   :body
   (bind target (select-target element))
   (if (= target null)
     null
     (do
-      (bind xhr (new XMLHttpRequest))
-      (bind request-config (obj :withCredentials false :timeout 0))
-      (bind path-parts (path:split "#"))
-      (bind anchor (get path-parts 1))
-      (bind path-info (obj :requestPath path :finalRequestPath path :responsePath null :anchor anchor))
-      (bind response-info
-        (obj
-          :xhr xhr
-          :target target
-          :requestConfig request-config
-          :etc (obj)
-          :boosted (get globalThis "undefined")
-          :pathInfo path-info
-          :select null))
-      (xhr:open "GET" path true)
-      (xhr:overrideMimeType "text/html")
-      (set! xhr:withCredentials false)
-      (set! xhr:timeout 0)
-      (xhr:setRequestHeader "HX-Request" "true")
-      (if (!= (element:getAttribute "id") null)
-        (xhr:setRequestHeader "HX-Trigger" (element:getAttribute "id")))
-      (if (!= (element:getAttribute "name") null)
-        (xhr:setRequestHeader "HX-Trigger-Name" (element:getAttribute "name")))
-      (bind target-id (target:getAttribute "id"))
-      (if (!= target-id null)
-        (xhr:setRequestHeader "HX-Target" target-id))
-      (xhr:setRequestHeader "HX-Current-URL" location:href)
-      (set! xhr:onload
-        (fn ()
-          (bind response-url (new URL xhr:responseURL))
-          (set! path-info:responsePath (+ response-url:pathname response-url:search))
-          (handle-response element response-info)
-          (trigger-event element "htmx:afterRequest" response-info)
-          (trigger-event element "htmx:afterOnLoad" response-info)))
-      (xhr:send null))))
+      (bind submitter
+        (if (= event:type "submit")
+          event:submitter
+          (if (= event:type "click") (event:target:closest "input[type=submit],button") null)))
+      (bind verb (cell initial-verb))
+      (bind path (cell initial-path))
+      (bind form-action (if submitter (submitter:getAttribute "formaction") null))
+      (bind form-method (if submitter (submitter:getAttribute "formmethod") null))
+      (if (!= form-action null)
+        (reset! path form-action))
+      (if (!= form-method null)
+        (do
+          (bind normalized-method (form-method:toLowerCase))
+          (if (or (= normalized-method "get") (= normalized-method "post") (= normalized-method "put") (= normalized-method "patch") (= normalized-method "delete"))
+            (reset! verb normalized-method)
+            (reset! verb ""))))
+      (if (or (= (express verb) "") (= (express verb) null))
+        null
+        (do
+          (if (or (= (express path) null) (= (express path) ""))
+            (reset! path location:href))
+          (bind form-data (request-form-data element (express verb) event submitter))
+          (bind headers (obj))
+          (Object:defineProperty headers "HX-Request" (obj :value "true" :enumerable true :configurable true :writable true))
+          (Object:defineProperty headers "HX-Trigger" (obj :value (element:getAttribute "id") :enumerable true :configurable true :writable true))
+          (Object:defineProperty headers "HX-Trigger-Name" (obj :value (element:getAttribute "name") :enumerable true :configurable true :writable true))
+          (Object:defineProperty headers "HX-Target" (obj :value (target:getAttribute "id") :enumerable true :configurable true :writable true))
+          (Object:defineProperty headers "HX-Current-URL" (obj :value location:href :enumerable true :configurable true :writable true))
+          (if (!= (express verb) "get")
+            (Object:defineProperty headers "Content-Type" (obj :value "application/x-www-form-urlencoded" :enumerable true :configurable true :writable true)))
+          (bind use-url-params (config:methodsThatUseUrlParams:includes (express verb)))
+          (bind request-config
+            (obj
+              :boosted (get globalThis "undefined")
+              :useUrlParams use-url-params
+              :formData form-data
+              :parameters (make-form-data-proxy form-data)
+              :unfilteredFormData form-data
+              :unfilteredParameters (make-form-data-proxy form-data)
+              :headers headers
+              :elt element
+              :target target
+              :verb (express verb)
+              :errors #a()
+              :withCredentials false
+              :timeout 0
+              :path (express path)
+              :triggeringEvent event))
+          (if (not (trigger-event element "htmx:configRequest" request-config))
+            null
+            (do
+              (reset! path request-config:path)
+              (reset! verb request-config:verb)
+              (bind current-headers request-config:headers)
+              (bind current-data (form-data-from-parameters request-config:parameters))
+              (bind errors request-config:errors)
+              (bind current-use-url-params request-config:useUrlParams)
+              (if (and errors (> errors:length 0))
+                null
+                (do
+                  (bind request-path (express path))
+                  (bind path-parts (request-path:split "#"))
+                  (bind path-without-anchor (get path-parts 0))
+                  (bind anchor (get path-parts 1))
+                  (bind final-path (cell (express path)))
+                  (if current-use-url-params
+                    (do
+                      (reset! final-path path-without-anchor)
+                      (bind parameter-keys (current-data:keys))
+                      (bind first-key (parameter-keys:next))
+                      (if (not first-key:done)
+                        (do
+                          (bind current-final-path (express final-path))
+                          (reset! final-path (+ current-final-path (if (current-final-path:includes "?") "&" "?")))
+                          (reset! final-path (+ (express final-path) (encode-form-data current-data)))
+                          (if anchor
+                            (reset! final-path (+ (express final-path) "#" anchor)))))))
+                  (if (and config:selfRequestsOnly (not (same-origin-path (express final-path))))
+                    (trigger-event element "htmx:invalidPath" request-config)
+                    (do
+                  (bind xhr (new XMLHttpRequest))
+                  (bind final-verb (express verb))
+                  (xhr:open (final-verb:toUpperCase) (express final-path) true)
+                  (xhr:overrideMimeType "text/html")
+                  (set! xhr:withCredentials request-config:withCredentials)
+                  (set! xhr:timeout request-config:timeout)
+                  (for-of pair (Object:entries current-headers)
+                    (bind header-name (get pair 0))
+                    (bind header-value (get pair 1))
+                    (if (!= header-value null)
+                      (xhr:setRequestHeader header-name header-value)))
+                  (bind path-info
+                    (obj
+                      :requestPath (express path)
+                      :finalRequestPath (express final-path)
+                      :responsePath null
+                      :anchor anchor))
+                  (bind response-info
+                    (obj
+                      :xhr xhr
+                      :target target
+                      :requestConfig request-config
+                      :etc (obj)
+                      :boosted (get globalThis "undefined")
+                      :pathInfo path-info
+                      :select null))
+                  (set! xhr:onload
+                    (fn ()
+                      (bind response-url (new URL xhr:responseURL))
+                      (set! path-info:responsePath (+ response-url:pathname response-url:search))
+                      (handle-response element response-info)
+                      (trigger-event element "htmx:afterRequest" response-info)
+                      (trigger-event element "htmx:afterOnLoad" response-info)))
+                  (if (not (trigger-event element "htmx:beforeRequest" response-info))
+                    null
+                    (do
+                      (trigger-event element "htmx:beforeSend" response-info)
+                      (xhr:send (if current-use-url-params null (encode-form-data current-data))))))))))))))))
 
 (func handle-response
   :args (:any element :any response-info)
@@ -199,11 +483,15 @@
   (if (not (trigger-event element "htmx:beforeOnLoad" response-info))
     null
     (do
+      (bind status xhr:status)
+      (bind no-content (= status 204))
+      (bind should-swap (and (>= status 200) (< status 400) (not no-content)))
+      (bind is-error (and (>= status 400) (< status 600)))
       (bind details
         (assoc response-info
-          :shouldSwap (= xhr:status 200)
+          :shouldSwap should-swap
           :serverResponse xhr:response
-          :isError (!= xhr:status 200)
+          :isError is-error
           :ignoreTitle (get globalThis "undefined")
           :selectOverride (get globalThis "undefined")
           :swapOverride (get globalThis "undefined")))
@@ -214,7 +502,12 @@
           (set! response-info:failed details:isError)
           (set! response-info:successful (not details:isError))
           (if details:shouldSwap
-            (swap-response element response-info details)))))))
+            (swap-response element response-info details))
+          (if details:isError
+            (do
+              (bind response-error
+                (assoc response-info :error (template "Response Status Error Code " status " from " response-info:pathInfo:requestPath)))
+              (trigger-event element "htmx:responseError" response-error))))))))
 
 (func swap-response
   :args (:any element :any response-info :any details)
