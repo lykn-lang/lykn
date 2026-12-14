@@ -53,9 +53,11 @@ escape remains available for JavaScript declaration interop.
 Grouped `bind` is sequential: later initializers can reference earlier
 names in the same form. Use it when those names should remain in the
 surrounding scope, such as a deliberately shared module-level group used
-by later definitions. Use surface `let` for a related group that belongs
-only to one expression body. Each initializer runs before its own binding
-is introduced, so a self-shadowing initializer still reads the outer value:
+by later definitions. Add a brief comment explaining why a related group
+needs module scope; independent module declarations need no routine
+comment. Use surface `let` for a related group that belongs only to one
+expression body. Each initializer runs before its own binding is
+introduced, so a self-shadowing initializer still reads the outer value:
 
 ```lykn
 (bind x 41)
