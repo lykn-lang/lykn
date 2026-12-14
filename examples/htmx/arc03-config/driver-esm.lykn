@@ -1,0 +1,36 @@
+(import "/pkg/htmx/mod.js" htmx)
+(import "/pkg/htmx/mod.js" (config))
+
+(bind before-config htmx:config)
+(bind before-nested-config htmx:config:attributesToSettle)
+(bind before-swap-style htmx:config:defaultSwapStyle)
+(bind before-export config)
+(bind before-target (document:getElementById "swap-target"))
+(bind search (new URLSearchParams window:location:search))
+(bind case-name (search:get "case"))
+
+(set! window:__arc03Driver
+  (obj :before-swap-style before-swap-style
+       :before-config-plain (= (Object:getPrototypeOf before-config) Object:prototype)
+       :before-export-same (= before-config before-export)))
+
+(document:addEventListener "htmx:load"
+  (fn (:any event)
+    (if (= event:target document:body)
+      (do
+        (bind after-config htmx:config)
+        (bind driver window:__arc03Driver)
+        (set! driver:same-config (= before-config after-config))
+        (set! driver:after-swap-style after-config:defaultSwapStyle)
+        (set! driver:old-config-style-after-meta before-config:defaultSwapStyle)
+        (set! driver:target-before before-target)
+        (set! driver:target-before-same (= before-target (document:getElementById "swap-target")))
+        (set! driver:export-same-after (= config after-config))
+        (set! driver:unknown-value (?? after-config:arc03Unknown null))
+        (set! driver:first-meta-only (= after-config:defaultSwapStyle "outerHTML"))
+        (set! driver:nested-shared (= before-nested-config after-config:attributesToSettle))
+        (set! driver:after-config-plain (= (Object:getPrototypeOf after-config) Object:prototype))
+        (if (= case-name "external-replacement")
+          (do
+            (set! htmx:config (Object:assign (obj) htmx:config (obj :defaultSwapStyle "outerHTML")))
+            (set! driver:external-export-stale (!= config htmx:config))))))))

@@ -10,7 +10,18 @@ a classic script, contributors can bundle the staged browser entry with Deno's
 bundler using `--format iife`; the bundled script assigns that same global
 object. Normal Lykn users build with `lykn build` and stage with `lykn dist`.
 
-Implemented here: native form submit, input change, and button click triggers
+Implemented here: the plain mutable `htmx.config` object, the upstream default
+configuration values, and the first `meta[name=htmx-config]` shallow merge
+before initial processing. The runtime reads the current public config object;
+an internal metadata merge also refreshes the Lykn named `config` export, while
+a later external whole-object assignment to `htmx.config` does not change that
+separate named export. The initial indicator stylesheet uses the current class
+names and optional style nonce. Declarative `hx-on:*`, `hx-on-*`, and their
+`data-hx-on` forms are processed with guarded native handlers; setting
+`allowEval` to false disables their bodies and emits
+`htmx:evalDisallowedError`.
+
+Also implemented here: native form submit, input change, and button click triggers
 for basic GET, DELETE, POST, PUT, and PATCH requests; successful form controls
 and repeated values; URL query and URLencoded body construction; basic submitter
 overrides; mutable `configRequest` parameters and headers; request cancellation
@@ -33,10 +44,12 @@ nested host references live. `requestConfig` exposes the implemented form and
 request fields, but it is not the full upstream input filtering,
 configuration, validation, event, or type surface.
 
-This is not a complete htmx port. Extended trigger grammar and control
-inheritance, multipart/files, the full configuration/extension API, advanced
-swap options, `hx-trigger="load"`, full initial load-event timing coverage,
-SSE and published type declarations are not implemented.
+This is not a complete htmx port. The config object has the upstream default
+shape, but history, response handling, scripts, transitions, extension hooks,
+and other policy consumers remain incomplete. Extended trigger grammar and
+control inheritance, multipart/files, advanced swap options,
+`hx-trigger="load"`, full initial load-event timing coverage, SSE and published
+type declarations are not implemented.
 Use the normal Lykn CLI workflow for project operations; compiled JavaScript is
 generated output.
 

@@ -1,0 +1,44 @@
+(bind search (new URLSearchParams window:location:search))
+(bind case-name (search:get "case"))
+(bind htmx window:htmx)
+(bind before-config htmx:config)
+(bind before-swap-style htmx:config:defaultSwapStyle)
+(bind before-target (document:getElementById "swap-target"))
+
+(set! window:__arc03Driver
+  (obj :before-swap-style before-swap-style
+       :before-config-plain (= (Object:getPrototypeOf before-config) Object:prototype)))
+
+(document:addEventListener "htmx:load"
+  (fn (:any event)
+    (if (and htmx (= event:target document:body))
+      (do
+        (bind driver window:__arc03Driver)
+        (bind after-config htmx:config)
+        (set! driver:same-config (= before-config after-config))
+        (set! driver:after-swap-style after-config:defaultSwapStyle)
+        (set! driver:old-config-style-after-meta before-config:defaultSwapStyle)
+        (set! driver:target-before before-target)
+        (set! driver:target-before-same (= before-target (document:getElementById "swap-target")))
+        (set! driver:export-same-after null)
+        (set! driver:unknown-value (?? after-config:arc03Unknown null))
+        (set! driver:first-meta-only (= after-config:defaultSwapStyle "outerHTML"))
+        (set! driver:nested-shared (= before-config:attributesToSettle after-config:attributesToSettle))
+        (set! driver:after-config-plain (= (Object:getPrototypeOf after-config) Object:prototype))
+        (if (= case-name "external-replacement")
+          (do
+            (set! htmx:config (Object:assign (obj) htmx:config (obj :defaultSwapStyle "outerHTML")))
+            (set! driver:external-config-style htmx:config:defaultSwapStyle)))
+        (if (or (= case-name "stable-reprocess") (= case-name "dynamic-disabled")
+                (= case-name "dynamic-reenabled"))
+          (do
+            (bind button (document:getElementById "run-response"))
+            (if (= case-name "stable-reprocess")
+              (do (htmx:process button) (htmx:process button))
+              (if (= case-name "dynamic-disabled")
+                (button:setAttribute "hx-disable" "")
+                (do
+                  (button:setAttribute "hx-disable" "")
+                  (htmx:process button)
+                  (button:removeAttribute "hx-disable")
+                  (htmx:process button))))))))))

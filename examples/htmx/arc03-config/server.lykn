@@ -1,0 +1,170 @@
+(bind port 8116)
+(bind upstream-file "/private/tmp/lykn-htmx-baseline.nAtBUK1S/core-source/dist/htmx.min.js")
+(bind dist-root "target/lykn/dist/htmx/")
+(bind observer-file "target/lykn/htmx-browser/arc03-config-observer.js")
+(bind driver-esm-file "target/lykn/htmx-browser/arc03-config-driver-esm.js")
+(bind driver-global-file "target/lykn/htmx-browser/arc03-config-driver-global.js")
+(bind classic-file "target/lykn/htmx-browser/arc03-config-classic.js")
+(bind counts (new Map))
+(bind records (new Map))
+
+(func response
+  :args (:string body :string content-type)
+  :returns :object
+  :body
+  (new Response body (obj :headers (new Headers #a(#a("content-type" content-type))))))
+
+(func meta-markup
+  :args (:string case-name)
+  :returns :string
+  :body
+  (match case-name
+    ("meta-truthy" "<meta name=\"htmx-config\" content=\"{&quot;defaultSwapStyle&quot;:&quot;outerHTML&quot;,&quot;indicatorClass&quot;:&quot;custom-indicator&quot;,&quot;requestClass&quot;:&quot;custom-request&quot;,&quot;inlineStyleNonce&quot;:&quot;arc03-nonce&quot;,&quot;arc03Unknown&quot;:17}\"><meta name=\"htmx-config\" content=\"{&quot;defaultSwapStyle&quot;:&quot;none&quot;}\">")
+    ("meta-false" "<meta name=\"htmx-config\" content=\"false\">")
+    ("meta-null" "<meta name=\"htmx-config\" content=\"null\">")
+    ("meta-malformed" "<meta name=\"htmx-config\" content=\"{bad-json\">")
+    ("styles-disabled" "<meta name=\"htmx-config\" content=\"{&quot;includeIndicatorStyles&quot;:false}\">")
+    ("styles-custom" "<meta name=\"htmx-config\" content=\"{&quot;indicatorClass&quot;:&quot;custom-indicator&quot;,&quot;requestClass&quot;:&quot;custom-request&quot;,&quot;inlineStyleNonce&quot;:&quot;arc03-nonce&quot;}\">")
+    ("eval-disabled" "<meta name=\"htmx-config\" content=\"{&quot;allowEval&quot;:false}\">")
+    (_ "")))
+
+(func action-markup
+  :args (:string mode :string case-name)
+  :returns :string
+  :body
+  (bind path (template "/receive?mode=" mode "&case=" case-name))
+  (bind parameter-handler
+    (match case-name
+      ("wildcard-parameter" "hx-on:htmx:config-request='event.detail.parameters.foo = &quot;bar&quot;'")
+      ("wildcard-htmx-dash" "hx-on-htmx-config-request='event.detail.parameters.foo = &quot;bar&quot;'")
+      ("wildcard-double-colon" "hx-on::config-request='event.detail.parameters.foo = &quot;bar&quot;'")
+      ("wildcard-double-dash" "hx-on--config-request='event.detail.parameters.foo = &quot;bar&quot;'")
+      ("wildcard-data" "data-hx-on:htmx:config-request='event.detail.parameters.foo = &quot;bar&quot;'")
+      (_ "")))
+  (match case-name
+    ("click-only" "<button id=\"run-response\" hx-on:click='window.foo = true'>Run</button>")
+    ("wildcard-parameter" (template "<button id=\"run-response\" hx-post=\"" path "\" hx-target=\"#swap-target\" hx-swap=\"innerHTML swap:0ms settle:0ms\" " parameter-handler ">Run</button>"))
+    ("wildcard-htmx-dash" (template "<button id=\"run-response\" hx-post=\"" path "\" hx-target=\"#swap-target\" hx-swap=\"innerHTML swap:0ms settle:0ms\" " parameter-handler ">Run</button>"))
+    ("wildcard-double-colon" (template "<button id=\"run-response\" hx-post=\"" path "\" hx-target=\"#swap-target\" hx-swap=\"innerHTML swap:0ms settle:0ms\" " parameter-handler ">Run</button>"))
+    ("wildcard-double-dash" (template "<button id=\"run-response\" hx-post=\"" path "\" hx-target=\"#swap-target\" hx-swap=\"innerHTML swap:0ms settle:0ms\" " parameter-handler ">Run</button>"))
+    ("wildcard-data" (template "<button id=\"run-response\" hx-post=\"" path "\" hx-target=\"#swap-target\" hx-swap=\"innerHTML swap:0ms settle:0ms\" " parameter-handler ">Run</button>"))
+    ("wildcard-cancel"
+      (template "<button id=\"run-response\" hx-post=\"" path "\" hx-target=\"#swap-target\" hx-swap=\"outerHTML\" hx-on:htmx:config-request='event.preventDefault()'>Run</button>"))
+    ("wildcard-this"
+      (template "<button id=\"run-response\" hx-get=\"" path "\" hx-target=\"#swap-target\" hx-swap=\"innerHTML swap:0ms settle:0ms\" hx-on:htmx:config-request='window.elt = this'>Run</button>"))
+    ("wildcard-multiline"
+      (template "<button id=\"run-response\" hx-get=\"" path "\" hx-target=\"#swap-target\" hx-swap=\"innerHTML swap:0ms settle:0ms\" hx-on:htmx:config-request='window.elt = {foo: true,&#10;                                                             bar: false}'>Run</button>"))
+    ("wildcard-multiple"
+      (template "<button id=\"run-response\" hx-get=\"" path "\" hx-target=\"#swap-target\" hx-swap=\"innerHTML swap:0ms settle:0ms\" hx-on:htmx:config-request='window.elt = {foo: true,&#10;                                                             bar: false}&#10;' hx-on:htmx:after-request='window.foo = true'>Run</button>"))
+    ("wildcard-dash"
+      "<button id=\"run-response\" hx-on-click='window.foo = true'>Run</button>")
+    ("eval-disabled"
+      (template "<button id=\"run-response\" hx-get=\"" path "\" hx-target=\"#swap-target\" hx-swap=\"innerHTML swap:0ms settle:0ms\" hx-on:click='window.foo = true'>Run</button>"))
+    ("meta-truthy" (template "<button id=\"run-response\" hx-get=\"" path "\" hx-target=\"#swap-target\">Run</button>"))
+    ("meta-false" (template "<button id=\"run-response\" hx-get=\"" path "\" hx-target=\"#swap-target\">Run</button>"))
+    ("meta-null" (template "<button id=\"run-response\" hx-get=\"" path "\" hx-target=\"#swap-target\">Run</button>"))
+    ("meta-malformed" (template "<button id=\"run-response\" hx-get=\"" path "\" hx-target=\"#swap-target\">Run</button>"))
+    ("styles-disabled" (template "<button id=\"run-response\" hx-get=\"" path "\" hx-target=\"#swap-target\">Run</button>"))
+    ("styles-custom" (template "<button id=\"run-response\" hx-get=\"" path "\" hx-target=\"#swap-target\">Run</button>"))
+    (_ (template "<button id=\"run-response\" hx-get=\"" path "\">Run</button>"))))
+
+(func page
+  :args (:string mode :string case-name)
+  :returns :string
+  :body
+  (bind product
+    (match mode
+      ("upstream" "<script src=\"/upstream.js\"></script>")
+      ("classic" "<script src=\"/pkg/htmx/classic.js\"></script>")
+      (_ "<script type=\"module\" src=\"/pkg/htmx/mod.js\"></script>")))
+  (bind driver
+    (if (= mode "esm")
+      "<script type=\"module\" src=\"/driver-esm.js\"></script>"
+      "<script type=\"module\" src=\"/driver-global.js\"></script>"))
+  (template
+    "<!doctype html><html><head><meta charset=\"utf-8\"><title>Arc03 config " mode " " case-name "</title>"
+    (meta-markup case-name) "<script src=\"/observer.js\"></script>" product driver
+    "</head><body><main><h1>Arc03 config " mode " " case-name "</h1>"
+    (action-markup mode case-name)
+    "<div id=\"swap-target\">initial-target</div>"
+    "<output id=\"observer-status\">Waiting</output><pre id=\"final-observation\">No receipt</pre>"
+    "</main></body></html>"))
+
+(func case-key
+  :args (:any url)
+  :returns :string
+  :body
+  (template (url:searchParams:get "mode") "-" (url:searchParams:get "case")))
+
+(async (func receive
+  :args (:any request :any url)
+  :returns :object
+  :body
+  (bind key (case-key url))
+  (bind count (?? (counts:get key) 0))
+  (bind body-present (!= request:body null))
+  (bind body (if body-present (await (request:text)) ""))
+  (counts:set key (+ count 1))
+  (records:set key
+    (obj :method request:method
+         :path (+ url:pathname url:search)
+         :hx-request (request:headers:get "HX-Request")
+         :hx-trigger (request:headers:get "HX-Trigger")
+         :hx-target (request:headers:get "HX-Target")
+         :body-present body-present
+         :body body))
+  (bind response-body
+    (if (= (url:searchParams:get "case") "meta-truthy")
+      "<div id=\"swap-target\">updated-meta-outer</div>"
+      (if (or (= (url:searchParams:get "case") "wildcard-parameter")
+              (= (url:searchParams:get "case") "wildcard-htmx-dash")
+              (= (url:searchParams:get "case") "wildcard-double-colon")
+              (= (url:searchParams:get "case") "wildcard-double-dash")
+              (= (url:searchParams:get "case") "wildcard-data"))
+        body
+        "<strong id=\"response-marker\">updated-response</strong>")))
+  (response response-body "text/html; charset=utf-8")))
+
+(async (func handle-request
+  :args (:any request)
+  :returns :object
+  :body
+  (bind url (new URL request:url))
+  (bind path url:pathname)
+  (match path
+    ("/health" (new Response "ready"))
+    ("/case"
+      (if (= (request:headers:get "HX-Request") "true")
+        (await (receive request url))
+        (response (page (?? (url:searchParams:get "mode") "esm")
+                        (?? (url:searchParams:get "case") "defaults"))
+                  "text/html; charset=utf-8")))
+    ("/upstream.js"
+      (response (await (Deno:read-text-file upstream-file)) "text/javascript; charset=utf-8"))
+    ("/observer.js"
+      (response (await (Deno:read-text-file observer-file)) "text/javascript; charset=utf-8"))
+    ("/driver-esm.js"
+      (response (await (Deno:read-text-file driver-esm-file)) "text/javascript; charset=utf-8"))
+    ("/driver-global.js"
+      (response (await (Deno:read-text-file driver-global-file)) "text/javascript; charset=utf-8"))
+    ("/receive" (await (receive request url)))
+    ("/fail" (await (receive request url)))
+    ("/counts"
+      (do
+        (bind key (case-key url))
+        (response (JSON:stringify
+          (obj :count (?? (counts:get key) 0)
+               :request (?? (records:get key) null)))
+          "application/json; charset=utf-8")))
+    (_
+      (if (path:startsWith "/pkg/htmx/")
+        (do
+          (bind name (path:replace "/pkg/htmx/" ""))
+          (if (= name "classic.js")
+            (response (await (Deno:read-text-file classic-file)) "text/javascript; charset=utf-8")
+            (if (or (= name "mod.js") (= name "runtime.js") (= name "browser.js"))
+              (response (await (Deno:read-text-file (template dist-root name))) "text/javascript; charset=utf-8")
+              (new Response "not found" (obj :status 404)))))
+        (new Response "not found" (obj :status 404)))))))
+
+(Deno:serve (obj :hostname "127.0.0.1" :port port) handle-request)

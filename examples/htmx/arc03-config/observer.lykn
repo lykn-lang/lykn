@@ -1,0 +1,123 @@
+(bind search (new URLSearchParams window:location:search))
+(bind mode (search:get "mode"))
+(bind case-name (search:get "case"))
+(bind events (cell #a()))
+(bind click-default-prevented (cell null))
+(bind click-start (cell null))
+(bind finish-started (cell false))
+(bind names
+  #a("htmx:beforeProcessNode" "htmx:afterProcessNode" "htmx:beforeCleanupElement"
+     "htmx:load" "htmx:beforeOnLoad" "htmx:beforeSwap" "htmx:afterSwap"
+     "htmx:afterSettle" "htmx:afterRequest" "htmx:afterOnLoad"
+     "htmx:evalDisallowedError"))
+
+(func record
+  :args (:string name :any event)
+  :returns :void
+  :body
+  (bind detail (?? event:detail (obj)))
+  (bind target event:target)
+  (bind detail-elt (?? detail:elt null))
+  (bind detail-target (?? detail:target null))
+  (swap! events
+    (fn (:array entries)
+      (conj entries
+        (obj :name name
+             :ready-state document:readyState
+             :event-target-id (if (and target (= target:nodeType 1)) target:id null)
+             :detail-elt-id (if detail-elt detail-elt:id null)
+             :detail-target-id (if detail-target detail-target:id null)
+             :status (if detail:xhr detail:xhr:status null)
+             :should-swap detail:shouldSwap
+             :default-prevented event:defaultPrevented))))
+  null)
+
+(async (func finish
+  :args ()
+  :returns :void
+  :body
+  (if (express finish-started)
+    null
+    (do
+      (reset! finish-started true)
+      (await (new Promise (fn (:function resolve) (setTimeout resolve 150))))
+      (bind count-response
+        (await (fetch (template "/counts?mode=" mode "&case=" case-name))))
+      (bind count-result (await (count-response:json)))
+      (bind style (document:querySelector "style"))
+      (bind styles (document:querySelectorAll "style"))
+      (bind target (document:getElementById "swap-target"))
+      (bind driver (?? window:__arc03Driver (obj)))
+      (bind receipt
+        (obj :mode mode
+             :case case-name
+             :request-count count-result:count
+             :request count-result:request
+             :click-default-prevented (express click-default-prevented)
+             :click-count (?? window:__arc03Clicks 0)
+             :click-this (?? window:__arc03This null)
+             :foo (?? window:foo null)
+             :foo-present (if (= (typeof window:foo) "undefined") false true)
+             :elt-is-run-button (= window:elt (document:getElementById "run-response"))
+             :elt-foo (if window:elt (?? window:elt:foo null) null)
+             :elt-bar (if window:elt (?? window:elt:bar null) null)
+             :foo-after-request (?? window:foo null)
+             :before-handler-count (?? window:__arc03Before 0)
+             :dash-handler-count (?? window:__arc03Dash 0)
+             :data-handler-count (?? window:__arc03Data 0)
+             :eval-disallowed-count (?? window:__arc03EvalDenied 0)
+             :target-text (if target target:textContent null)
+             :target-connected (if target target:isConnected null)
+             :config-before-same-after (?? driver:same-config null)
+             :config-before-style (?? driver:before-swap-style null)
+             :old-config-style-after-meta (?? driver:old-config-style-after-meta null)
+             :config-after-style (?? driver:after-swap-style null)
+             :config-export-after-same (?? driver:export-same-after null)
+             :config-export-before-same (?? driver:before-export-same null)
+             :config-plain-before (?? driver:before-config-plain null)
+             :config-plain-after (?? driver:after-config-plain null)
+             :config-nested-shared (?? driver:nested-shared null)
+             :config-unknown (?? driver:unknown-value null)
+             :first-meta-only (?? driver:first-meta-only null)
+             :target-before-same (?? driver:target-before-same null)
+             :target-before-after-same (= (?? driver:target-before null) target)
+             :style-present (if style true false)
+             :style-count styles:length
+             :style-text (if style style:textContent null)
+             :style-nonce (if style style:nonce null)
+             :style-has-nonce (if style (style:hasAttribute "nonce") false)
+             :events (express events)
+             :quiet-window-ms 150))
+      (bind output (document:getElementById "final-observation"))
+      (bind status (document:getElementById "observer-status"))
+      (set! output:textContent (JSON:stringify receipt null 2))
+      (set! window:__arc03Receipt receipt)
+      (set! status:textContent "Complete")))))
+
+(for-of name names
+  (document:addEventListener name
+    (fn (:any event)
+      (record name event)
+      (if (and (= name "htmx:load") (= event:target document:body))
+        (do
+          (bind status (document:getElementById "observer-status"))
+          (set! status:textContent "Ready; click once")))
+      (if (and (= name "htmx:evalDisallowedError") (= event:target:id "run-response"))
+        (set! window:__arc03EvalDenied (+ (?? window:__arc03EvalDenied 0) 1)))
+      (if (and (= name "htmx:afterOnLoad") (= event:target:id "run-response"))
+        (finish)))))
+
+(document:addEventListener "click"
+  (fn (:any event)
+    (bind target event:target)
+    (if (and target (target:closest "#run-response"))
+      (do
+        (reset! click-start (performance:now))
+        (setTimeout (fn () (reset! click-default-prevented event:defaultPrevented)) 0)
+        (setTimeout (fn () (finish)) 500))))
+  (obj :capture true))
+
+(document:addEventListener "DOMContentLoaded"
+  (fn (:any event) (record "DOMContentLoaded" event)))
+(window:addEventListener "load"
+  (fn (:any event) (record "window.load" event)))

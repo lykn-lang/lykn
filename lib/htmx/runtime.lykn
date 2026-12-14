@@ -42,6 +42,7 @@
     :report-validity-of-forms false))
 
 (bind processed (new WeakMap))
+(bind wildcard-handlers (new WeakMap))
 (bind initialized (cell false))
 
 (func raw-attr
@@ -565,6 +566,115 @@
       (processed:set element (obj :initHash old:initHash :trigger trigger :listener listener))))
   (trigger-event element "htmx:afterProcessNode" (obj)))
 
+(func wildcard-name?
+  :args (:string name)
+  :returns :boolean
+  :body
+  (or (name:startsWith "hx-on:")
+      (name:startsWith "data-hx-on:")
+      (name:startsWith "hx-on-")
+      (name:startsWith "data-hx-on-")))
+
+(func has-wildcard-attributes?
+  :args (:any element)
+  :returns :boolean
+  :body
+  (bind found (cell false))
+  (if (instanceof element Element)
+    (for-of attribute element:attributes
+      (if (wildcard-name? attribute:name)
+        (reset! found true)))
+    null)
+  (express found))
+
+(func collect-wildcard-root
+  :args (:any root :any elements)
+  :returns :void
+  :body
+  (if (instanceof root Element)
+    (do
+      (if (has-wildcard-attributes? root)
+        (elements:push root))
+      (for-of descendant (root:querySelectorAll "*")
+        (if (has-wildcard-attributes? descendant)
+          (elements:push descendant))))
+    null))
+
+(func find-wildcard-elements
+  :args (:any root)
+  :returns :array
+  :body
+  (bind elements #a())
+  (if (instanceof root DocumentFragment)
+    (for-of child root:childNodes
+      (collect-wildcard-root child elements))
+    (if (instanceof root Element)
+      (collect-wildcard-root root elements)
+      (if (get root "querySelectorAll")
+        (for-of descendant (root:querySelectorAll "*")
+          (if (has-wildcard-attributes? descendant)
+            (elements:push descendant))))))
+  elements)
+
+(func deinitialize-wildcard
+  :args (:any element)
+  :returns :void
+  :body
+  (bind handlers (wildcard-handlers:get element))
+  (if handlers
+    (for-of handler handlers
+      (element:removeEventListener handler:event handler:listener))
+    null)
+  (wildcard-handlers:delete element))
+
+(func add-wildcard-handler
+  :args (:any element :string event-name :string code)
+  :returns :void
+  :body
+  (bind cached (cell null))
+  (bind listener
+    (fn (:any event)
+      (if htmx:config:allowEval
+        (if (not (is-disabled element))
+          (do
+            (if (not (express cached))
+              (reset! cached (new Function "event" code)))
+            (bind handler (express cached))
+            (handler:call element event))
+          null)
+        (trigger-event element "htmx:evalDisallowedError"
+          (obj :error "htmx:evalDisallowedError")))))
+  (element:addEventListener event-name listener)
+  (bind handlers (or (wildcard-handlers:get element) #a()))
+  (handlers:push (obj :event event-name :listener listener))
+  (wildcard-handlers:set element handlers))
+
+(func process-wildcard-element
+  :args (:any element)
+  :returns :void
+  :body
+  (deinitialize-wildcard element)
+  (for-of attribute element:attributes
+    (if (wildcard-name? attribute:name)
+      (do
+        (bind name attribute:name)
+        (bind start (+ (name:indexOf "-on") 3))
+        (bind next-char (name:slice start (+ start 1)))
+        (if (or (= next-char "-") (= next-char ":"))
+          (do
+            (bind raw-event-name (name:slice (+ start 1)))
+            (bind event-name
+              (if (raw-event-name:startsWith ":")
+                (+ "htmx" raw-event-name)
+                (if (raw-event-name:startsWith "-")
+                  (+ "htmx:" (raw-event-name:slice 1))
+                  (if (raw-event-name:startsWith "htmx-")
+                    (+ "htmx:" (raw-event-name:slice 5))
+                    raw-event-name))))
+            (add-wildcard-handler element event-name attribute:value))
+          null))))
+  null)
+
 (func string-hash
   :args (:string value :number initial)
   :returns :number
@@ -599,6 +709,7 @@
   (bind old (processed:get element))
   (if (and old old:listener)
     (element:removeEventListener old:trigger old:listener))
+  (deinitialize-wildcard element)
   (processed:delete element))
 
 (func maybe-deinitialize-and-hash
@@ -658,6 +769,10 @@
               (do
                 (bind elements (express elements-to-init))
                 (elements:push element)))))
+        null)
+      (if (express elements-to-init)
+        (for-of element (find-wildcard-elements target)
+          (process-wildcard-element element))
         null)
       (if (express elements-to-init)
         (for-of element (express elements-to-init) (process-element element))
@@ -1060,14 +1175,15 @@
 (func get-meta-config
   :returns :any
   :body
+  (bind result (cell null))
   (bind element (document:querySelector "meta[name=htmx-config]"))
   (if element
     (try
-      (JSON:parse element:content)
+      (reset! result (JSON:parse element:content))
       (catch error
-        (console:error error)
-        null))
-    null))
+        (console:error error)))
+    null)
+  (express result))
 
 (func merge-meta-config
   :returns :void
@@ -1096,7 +1212,7 @@
           "{opacity:1;visibility: visible;transition: opacity 200ms ease-in}</style>"))))
   null)
 
-(kernel:let htmx (obj :version version :config config :process process))
+(bind htmx (obj :version version :config config :process process))
 
 (exports version config process htmx)
 
