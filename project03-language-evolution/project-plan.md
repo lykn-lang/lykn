@@ -1,7 +1,7 @@
 ---
 project: project03-language-evolution
 status: research
-version: "1.81"
+version: "1.82"
 planned-release: "0.7.0"
 depends-on: ["project02-language-toolchain-alignment"]
 blocks: []
@@ -9,6 +9,13 @@ related: ["project04-c-lang", "project07-core-library-research"]
 ---
 
 # Language evolution
+
+## Structural warning implementation opened — 2026-12-14
+
+[Arc01 S24](arc01-compiler-semantic-integrity/slice24-structural-match-usefulness/slice-plan.md)
+now executes through local independent closure, with the selected Luna6 High
+CC and Sol6.1 High CDC. Source7a5db687 and Book26267637 are isolated task pins;
+five SU rows remain open. No new promotion, CI trigger or other project edits.
 
 ## Structural warning and Book §5 scoped — 2026-12-14
 
@@ -1224,6 +1231,10 @@ with their source and status distinctions. A future
 implementation definition of done is not established by this migration.
 
 ## Version history
+
+- 2026-12-14 v1.82 — Open bounded Arc01 S24 implementation and paired Book
+  after checked public S09 source advance; independent local closure is the
+  endpoint, with later enforcement/public/ABI and promotion gates unchanged.
 
 - 2026-12-14 v1.81 — Arc01 S24 scopes the remaining structural warning and
   Book lesson after S23 promotion; preserve future enforcement and parallel

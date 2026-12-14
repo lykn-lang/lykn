@@ -1,5 +1,25 @@
 # Structural warning scope evidence — 2026-12-14
 
+## Fresh implementation-intake replay at7a5db687
+
+Root found published release advanced through four Arc04 S09 commits only;
+native analysis/emitter, consl, Makefile and AGENTS are unchanged from115.
+CDC created clean dedicated source `/private/tmp/lykn-p03-a01-s24-source` at
+exact7a5db68775731931c081119860bc5557715a4cdc and built a fresh native CLI
+with actual `cargo +1.97.0 build --offline --bin lykn`, exit0 (11.71s).
+The preserved baseline binary is `target/s24-baseline/lykn`, SHA-256
+8cf4873056b7b40ac0c26ac334aa789c1238f0aad67b1b7e6664f32ac9d8a3ef.
+Build log and generated originals remain under target/s24-baseline/.
+
+Before production or test edits, CDC compiled all seven exact programs below
+with this fresh binary:7/7 compile exit0. Real Deno2.9.6 ran all seven outputs:
+structural-wildcard `other`, matching `7`, null `other`, prior wildcard `first`,
+nested prior `fallback`, nested current `first` (all exit0); structural-only
+throws `match: no matching pattern` at JS line14 (exit1). Warning sites and
+unrelated Envelope warning are exactly the historical table below. The new
+candidate's generated JS must compare with these fresh7a5 originals, not
+silently reuse115 binaries. Historical115 results remain unchanged below.
+
 Author: Sol6.1 High CDC. Scope-only real replay, not candidate implementation
 or an independent acceptance claim for new software. Source/Book were not
 edited, and no implementation contributor was dispatched this turn.

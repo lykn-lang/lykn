@@ -2,14 +2,57 @@
 project: project03-language-evolution
 arc: arc01-compiler-semantic-integrity
 slice: slice24-structural-match-usefulness
-version: "1.0"
-status: planned
+version: "1.1"
+status: active
 planned-release: unassigned
 depends-on: [slice23-guard-aware-match-usefulness]
 related: [project11-adt-research]
 ---
 
 # Conservative structural reachability warnings
+
+## Implementation opening — 2026-12-14
+
+Operator now authorizes this bounded slice through local independent verification
+and closure in Autonomous Mode, Sol6.1 High CDC and separate Luna6 High CC.
+No promotion, push, publication, hosted CI trigger or next slice is authorized.
+Current assignment is `cc-prompt.md`; five-refinement limit remains in force.
+
+Source advanced during intake: root independently checked published7a5db687
+descends from115eb9a4 through four Project03 Arc04 S09 commits only. Native
+analysis/emitter, consl, Makefile and AGENTS are unchanged; public/mirrored JS
+and its tests are updated. Preserve115's historical evidence; fresh7a5 baseline
+replay precedes new red/candidate conclusions and generated JS comparisons.
+
+- Source task: `/private/tmp/lykn-p03-a01-s24-source`, branch
+  `codex/p03-a01-s24-structural-usefulness`, clean starting pin
+  `7a5db68775731931c081119860bc5557715a4cdc`.
+- Book task: `/private/tmp/lykn-p03-a01-s24-book`, branch
+  `codex/p03-a01-s24-structural-book`, clean starting pin
+  `26267637b77ca84429738314f0c92c231f564b3f`.
+- Canonical planning is retained, with concurrent unrelated Project09 evidence
+  preserved. Dirty canonical release/i18n/formatter homes are not task homes.
+- CC owns both dedicated product worktrees during implementation; CDC owns
+  planning and independent review. Source ownership transfers explicitly before
+  CDC's full gate. Root owns actual in-app Book observation and technical spot-check.
+- Product allowlist: match_check.rs only, and Book chapter10/5-structural.md
+  only. Distinct source/Book commits require both contiguous co-author trailers.
+
+CDC refreshed prompt-authoring guidance (source investigation/design/test and
+required-reading/readiness sections), Rust2.0 entry/routed AP-04/08/12/58,
+testing1.3 validation discipline, and source match checker/Book §5 at these pins.
+Collaboration3.2, PM open/close, verification and retrospective contracts remain
+loaded from this session. The in-repo Lykn skill/guides were read during S23 and
+scoping; `git diff115..7a -- skills docs` is empty. CC must independently load
+the current required manifest before edits. Real Cargo1.97.0 and Deno2.9.6,
+mdBook/Mermaid/EPUB binaries and actual npm+remote caches are present; all
+runtime/cache paths in the prompt are absolute. No Python execution is permitted.
+
+Author readiness: actual source shape, recursive mixed-field controls, shared
+exhaustiveness hazard and meaningful negative/retained Warning oracles are
+resolved in the scoped contract below. No public representation or language
+policy decision is delegated. Prior scope-only statements below are history,
+superseded only as to execution authority and fresh source pin.
 
 ## Authority and current state
 

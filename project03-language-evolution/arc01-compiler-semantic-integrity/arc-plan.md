@@ -1,7 +1,7 @@
 ---
 project: project03-language-evolution
 arc: arc01-compiler-semantic-integrity
-version: "0.29"
+version: "0.30"
 status: in-progress
 planned-release: unassigned
 depends-on: []
@@ -9,6 +9,15 @@ related: [project07-core-library-research]
 ---
 
 # Compiler semantic integrity
+
+## Structural warning implementation opened — 2026-12-14
+
+Operator authorizes [S24](slice24-structural-match-usefulness/slice-plan.md)
+through local independent closure with Luna6 High CC/Sol6.1 High CDC. Fresh
+source pin7a5db687 incorporates the separately accepted public S09 work;
+Book remains26267637. Dedicated task worktrees preserve all unrelated release
+and planning edits. Five SU rows remain open until actual candidate gates;
+no promotion, remote CI trigger or next slice is authorized.
 
 ## Structural warning follow-up scoped — 2026-12-14
 
@@ -629,6 +638,10 @@ publication, hosted CI, new dependencies, corpus scan or next unit is authorized
    implementation approval is inferred from this planning request.
 
 ## Version history
+
+2026-12-14 v0.30 — Open S24 execution after root checked the source advance
+and fresh native seven-program replay. Preserve115 historical evidence and
+require generated parity against7a5; local closure only.
 
 2026-12-14 v0.29 — Scope S24's structural warning/Book §5 increment after
 promoted S23, preserving structural-only acceptance and the held open-fallback
