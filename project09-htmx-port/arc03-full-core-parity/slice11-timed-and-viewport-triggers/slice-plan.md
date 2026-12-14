@@ -1,6 +1,6 @@
 ---
 status: planned
-version: "0.4"
+version: "0.5"
 depends-on: [slice04-trigger-language-and-activation]
 blocks: [slice05-request-values-and-validation]
 ---
@@ -143,7 +143,7 @@ unchanged. No source implementation is assigned by this draft.
 | Load and reprocess | Fresh real navigation proves automatic load request without a fixture process call. Inserted naked load delay:50ms with the original immutable hx-on::trigger body proves Response→Done. Exact API423 topology starts beforeend, then changes to afterbegin and calls actual process: one request and text test remain. Load true/false filters have distinct request1/0 and marker controls. | Private makeEvent and public event helper calls not actually executed remain API09 obligations; real underlying native Events and visible load behavior are separately recorded. |
 | Polling and cleanup | Real every10ms origin returns200 for requests1–5 and286 on6; record actual statuses, polling state and bounded post-cancel counts. The false-filter5ms subject stays unchanged while its ordinary positive sibling responds. Separate1358 removes the trigger and calls process before the first callback, recording canonical timeout defined→undefined and unchanged marker/count after the real30ms window. | If real in-flight request overlap exposes queued-request policy, retain it as an actual06 composition dependency rather than imitate the old synchronous fake network. No timer field is fabricated. |
 | Revealed geometry | Use actual fixed-top elements for initial visible reveal and a genuinely below-viewport element for scrollIntoView plus actual scroll observation. Preserve two subjects, revealed+click1→2 and unrelated revealedToTheWorld0. For1059 establish the watcher with another processed subject before inserting the unprocessed one, scroll, then process normally and observe the deferred afterProcess delivery. | The original private initHash deletion is not executed by the genuine unprocessed-node alternative and stays an explicit method-specific09 disposition. Root native scroll, real programmatic scrollIntoView and actual emitted events are distinguished. |
-| Intersection root and threshold | Actual open DOM with a real overflow root, offscreen target and stable dimensions; observe zero before entry, real geometry/intersection on entry, and positive request after crossing. Use real root/threshold variants and paired selector wrappers. Invalid:0.5 captures each actual syntax event's error/token/source own/present/defined fields before any disposition. | The1042 HeadlessChrome conditional stays recorded; the in-app supported functionality is an explicit real adaptation with no UA spoof. Source1272's apparent non-null source discrepancy is unresolved until the actual reference run. |
+| Intersection root and threshold | Actual open DOM with a real overflow root, offscreen target and stable dimensions; observe zero before entry, real geometry/intersection on entry, and positive request after crossing. A threshold0.5 subject moves from fully visible to still-intersecting below half visible after its first response, discriminating the actual threshold notification from the default0 observer; root clipping is distinct from viewport visibility. Use real root/threshold variants and paired selector wrappers. Invalid:0.5 captures each actual syntax event's error/token/source own/present/defined fields before any disposition. | The1042 HeadlessChrome conditional stays recorded; the in-app supported functionality is an explicit real adaptation with no UA spoof. Source1272's apparent non-null source discrepancy is unresolved until the actual reference run. |
 | Prior wildcard and ordinary regression | Actual wildcard config-request bodies from source136/143 run on native load/reveal, then representative staged ESM and genuine classic ordinary click/filter/form behavior is replayed through the same actual package graph. | Public API/configuration/queue/full response policy owners stay09/06/07, not silently waived by timed success. |
 
 For positive delay's monotonic interval, record raw performance.now values and
@@ -163,6 +163,19 @@ swap; complete response-policy combinations remain the07/06 composition owners.
 No general intersection-observer disconnect policy should be invented: follow
 the actual source initialization and listener/deinit ownership, including its
 limitations, while preserving the real disconnected-request guard.
+
+For the threshold representative, source's native observer callback tests only
+entry.isIntersecting; it does not gate requests on intersectionRatio>=threshold.
+Do not impose that different policy in a fixture or product implementation.
+An illustrative real layout has a200px-tall overflow root and100px-tall target
+at content offset300: scrollTop300 shows the target fully, then375 leaves25px
+visible. Record actual DOM rectangles and stable clipping, await the first
+response/settle, then make the second real scroll. The0.5 crossing while still
+intersecting can produce a second source event/request, whereas a threshold0
+control need not receive a new notification. These are source-grounded proposed
+stimuli, not an already observed browser result; freeze exact reference behavior
+and layout measurements before finalizing the acceptance values. No replacement
+IntersectionObserver, private observer accessor or fake geometry is allowed.
 
 ### Actual integration points to recheck at accepted S04 entry
 
@@ -195,3 +208,5 @@ and exact timer cleanup ownership, after re-reading polling/listener paths.
 Version0.4 prepares real native/programmatic timing/viewport representatives,
 source286 cancellation condition and actual provisional S04 integration points;
 it remains unissued and dependent on independently accepted S04.
+Version0.5 adds a discriminating real threshold notification layout and preserves
+source's isIntersecting-only callback policy rather than inventing a ratio gate.
