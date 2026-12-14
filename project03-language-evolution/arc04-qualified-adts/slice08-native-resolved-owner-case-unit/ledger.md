@@ -1,11 +1,16 @@
 # Native resolved owner and case unit ledger
 
-2026-12-14. CDC holds nested-region candidate `54de31b4`. Its canonical
+2026-12-14. [Independent CDC](artifacts/native-nested-region-hold-54de31b4.md)
+holds nested-region candidate `54de31b4`. Its canonical
 gate passed, but the [interleaved scale witness](artifacts/native-nested-scope-scaling-hold.tar.gz)
 reproduced an approximately ninefold local slowdown from copying the
 visible map per expression operand. Review also found an ignored raw
-class member yielding an owner fact. [Delivery 07](cc-prompt-iteration07.md)
-opens the bounded corrections. NO-03/04/05 remain open.
+class member yielding an owner fact and explicit kernel loop heads
+bypassing their lexical frontiers. The
+[independent replay](artifacts/native-nested-region-hold-54de31b4.tar.gz)
+has SHA-256 `bbead5915909c873a4e9b5f4a2ee43a68a2dc36ae3fe4326f2520fb42f5e7ad5`.
+[Delivery 07](cc-prompt-iteration07.md) covers the bounded corrections.
+NO-03/04/05 remain open.
 
 2026-12-14. [Release composition](artifacts/release-header-owner-checkpoint.md)
 publishes `ba2c6d8d` after the accepted header patch and raw barrier

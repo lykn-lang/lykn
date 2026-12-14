@@ -33,7 +33,12 @@ This violates the [nested-region design](artifacts/native-nested-region-design.m
    empty class, yet the held walk records the ignored member's head as
    an executable typed function. Add a discriminating owner test for
    that member and preserve admitted class regions and emitted syntax.
-4. Keep the change private. Commit only affected source paths and retain
+4. Prove typed children of nested `kernel:for` and `kernel:for-of`
+   see the actual loop scope. Keep the explicit kernel root direction.
+   Use an initializer alias absent from the outer scope to distinguish
+   numeric header flow. For for-of, prove an active owner in the iterable
+   and that the loop binder makes the same spelling ordinary in its body.
+5. Keep the change private. Commit only affected source paths and retain
    the held commit and evidence. Return the clean exact lease before
    packaging. Use Lykn for authored evidence tooling, and keep the
    repository's language and commit-trailer requirements.

@@ -133,8 +133,9 @@ Sol 6.1 High CDC. The [executable-region design](artifacts/native-nested-region-
 extends the same private scope facts to the remaining callable,
 expression, control-flow and class entry points under NO-03/04.
 Sol held the first candidate `54de31b4` after reproducing a scope-map
-copy regression and identifying an executable fact on an ignored class
-member. [Delivery 07](cc-prompt-iteration07.md) covers both corrections.
+copy regression, identifying an executable fact on an ignored class
+member, and finding mismatched scope projection for explicit kernel loops.
+[Delivery 07](cc-prompt-iteration07.md) covers the bounded corrections.
 
 - Collect typed local declaration and case identities with unit ownership,
   explicit normalized-key and collision facts, actual source occurrence
@@ -166,12 +167,13 @@ member. [Delivery 07](cc-prompt-iteration07.md) covers both corrections.
 | 2026-12-13 | [Delivery 04](cc-prompt-iteration04.md) | Delivery 03 | Header annotations and nested lexical frontiers | Held at `519b626b`, accepted with delivery 05 |
 | 2026-12-13 | [Delivery 05](cc-prompt-iteration05.md) | Delivery 04 | Genuine raw declarations as owner shadow barriers | Accepted at `63c98b46` |
 | 2026-12-14 | [Delivery 06](cc-prompt-iteration06.md) | Delivery 05 | Remaining native nested executable regions | Held at `54de31b4` |
-| 2026-12-14 | [Delivery 07](cc-prompt-iteration07.md) | Delivery 06 | Read-only scope borrowing and raw class member admission | Active |
+| 2026-12-14 | [Delivery 07](cc-prompt-iteration07.md) | Delivery 06 | Scope borrowing, raw class member admission and explicit kernel loop frontiers | Active |
 
 ## Version history
 
 - 2026-12-14 v0.11. Retain the held nested-region candidate and assign
-  both scope borrowing and ignored raw class member corrections.
+  scope borrowing, raw class member admission and explicit kernel loop
+  corrections.
 
 - 2026-12-14 v0.10. Publish the rebased header checkpoint and open the
   remaining native nested-region work.
