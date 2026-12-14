@@ -77,3 +77,17 @@ SHA-256 `0912f533da0e28a96461d2b683d85809dfb086907f2d7e5fd5cc1f29d151f6c2`.
 A final GitHub ref read still returned `345cdfcd`. The old branch tips
 are recoverable at `backup/lykn-release-0.6.x-before-linear-sync` and
 `backup/lykn-live-dist-outputs-before-linear-rebase`.
+
+## Release integration and CI, 2026-12-13
+
+The local `release/0.6.x` branch fast-forwarded from `345cdfcd` to
+`9e67f9800a15e6747977ea5ba83a0ae389d8a4cf`. The integrated range is two
+linear commits. The full `make check` passed again on the exact integrated
+head, including 482 documentation examples. Transcript
+`/private/tmp/lykn-live-dist-integrated-make-check.log`, SHA-256
+`991d4b18f3dd486dc232b9fdf2c8af565cbab8525eb36a2fb7fb62585579e89a`.
+
+GitHub read back the exact head after the push. [CI run 49196210506](https://github.com/lykn-lang/lykn/actions/runs/49196210506)
+completed successfully on that commit. All six jobs passed, including
+lint, documentation, bundle size, publishing, Rust integration, and the
+combined Rust, JavaScript, and Lykn suite.
