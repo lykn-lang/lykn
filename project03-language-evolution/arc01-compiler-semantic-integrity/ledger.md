@@ -1,5 +1,11 @@
 # Arc01 compiler semantic integrity ledger
 
+2026-12-14 [S24 accepted locally](slice24-structural-match-usefulness/cdc-verification.md):
+all five SU rows reproduced at source4725ad2/Book6461a26. False structural-prior
+warnings removed; current genuine warnings, coverage/runtime and emitted JS
+preserved. Native/Book gates pass; no CI-04/05 or parent close. Promotion,
+open-value enforcement/public/traversal/ABI and human/edition gates remain open.
+
 2026-12-14 [S24 scoped](slice24-structural-match-usefulness/slice-plan.md):
 SU-01…05 all open, no implementation dispatch. Promoted115eb9a4/Book26267637
 are prerequisites. Conservative reachability-only admission and genuine

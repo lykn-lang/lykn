@@ -1,7 +1,7 @@
 ---
 project: project03-language-evolution
 status: research
-version: "1.82"
+version: "1.83"
 planned-release: "0.7.0"
 depends-on: ["project02-language-toolchain-alignment"]
 blocks: []
@@ -9,6 +9,17 @@ related: ["project04-c-lang", "project07-core-library-research"]
 ---
 
 # Language evolution
+
+## Structural warning and Book §5 accepted locally — 2026-12-14
+
+[Arc01 S24](arc01-compiler-semantic-integrity/slice24-structural-match-usefulness/cdc-verification.md)
+closes all five SU rows at source4725ad2 and Book6461a26, clean dedicated
+candidates. The private native warning correction and complete structural
+lesson pass independent canonical source, runtime/JS and Book gates. Explicit
+open-value fallback enforcement, public/traversal/ABI, qualified/module/library
+and human/edition obligations retain their owners. No parent row, integration,
+remote CI or next slice is opened by this bounded local endpoint. Prior entries
+retain their historical status.
 
 ## Structural warning implementation opened — 2026-12-14
 
@@ -1214,6 +1225,10 @@ with their source and status distinctions. A future
 implementation definition of done is not established by this migration.
 
 ## Version history
+
+- 2026-12-14 v1.83 — Accept Arc01 S24's structural warning/Book §5 pair at
+  local candidates4725ad2/6461a26 with independent gates; retain all policy,
+  integration and higher-scale acceptance duties.
 
 - 2026-12-14 v1.82 — Open bounded Arc01 S24 implementation and paired Book
   after checked public S09 source advance; independent local closure is the

@@ -1,5 +1,11 @@
 # Project11 verification ledger
 
+2026-12-14: [Project03 Arc01 S24 accepted locally](../project03-language-evolution/arc01-compiler-semantic-integrity/slice24-structural-match-usefulness/cdc-verification.md),
+source4725ad2/Book6461a26. All five SU rows reproduced: conservative structural
+warning correction and truthful chapter10 §5. Guard S23 is promoted; structural
+S24 is task-only. AD-04/05 retain broader composition, migration, edition/human
+and library duties; no research/project or policy gate is inferred closed.
+
 2026-12-14: [Project03 Arc01 S24](../project03-language-evolution/arc01-compiler-semantic-integrity/slice24-structural-match-usefulness/slice-plan.md)
 scopes structural warnings and Book §5 from promoted115eb9a4/Book26267637.
 All SU rows remain open; no AD row is closed by planning this follow-up.
