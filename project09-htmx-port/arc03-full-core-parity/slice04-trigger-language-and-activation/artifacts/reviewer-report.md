@@ -138,3 +138,18 @@ executed.
   Make gate, full native matrix, full assertion walk, and final slice acceptance
   remain owed. Do not carry forward the 185c package proof without an explicit
   exact-input applicability check.
+
+## Review-process provenance
+
+During this report update, an attempted Python wording-helper command was rejected
+by auto-review before execution; no Python ran. A direct `sed` replacement then
+completed the two textual corrections. A malformed commit command was also
+rejected before execution and created no commit. The report was first committed
+locally as `8ac46e6a911edf26fde2aec5b947ee7bb76f839a`, then amended with
+`git commit --amend --only` on this report path to produce
+`2ab4edca6b86ffc1f1d4dfe2f5bb510a779b7ec9` with contiguous required trailers.
+CDC preserved the predecessor under
+`refs/codex/recovery/project09-s04-review-8ac46e6a`. The amended commit's parent
+was `3acae9208c5f2d8db1d907a47641793871735ff6`; the current worktree had advanced
+past that commit before this note. This provenance records the local history
+correction only; it does not alter the review or acceptance status.
