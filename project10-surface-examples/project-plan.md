@@ -68,7 +68,9 @@ both arcs on 2026-12-13, with Sol 6.1/high CDC and separate Luna 6/high
 implementation and review. Review each batch with the Operator before
 adopting it as #10 goldens. Projects 08 and 10 retain their separate source
 responsibilities. The current batch is the
-[Arc 02 Fetch and message channels slice](arc02-host-idioms/slice01-fetch-and-message-channels/slice-plan.md).
+[final Arc 02 batch](arc02-host-idioms/slice02-ring-fish-handler/slice-plan.md),
+which brings the verified runnable corpus to seventeen examples. The final
+three layouts await Operator review and #10 adoption.
 
 When authorized, use the standard Two-Contributor Workflow unless the
 Operator selects another arrangement. Plan the next arc in detail when it

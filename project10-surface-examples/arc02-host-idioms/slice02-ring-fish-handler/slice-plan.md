@@ -34,3 +34,17 @@ last layout review and project composition acceptance.
 following exact-candidate independent review at `05dc30a3`. The reviewer
 reproduced the final three lessons and the combined seventeen example runs.
 The correction keeps the authorized behavior, scope and layout decision.
+
+## Final layout candidate
+
+The corrected source at `d80b3d07fe3ffb8e9a79b4e948b4d3d770e7d576`
+is the layout review candidate. CDC applied the reloaded
+collaboration-framework v3.2.0 during implementation and review,
+restating design intent and allowing CC engineering discretion within
+the issued contract. The two assignments retain their original form.
+
+[Implementation return](closing-report.md) and
+[verification](cdc-verification.md) record the exact candidate and
+composition checks. See the [authored layouts and hashes](artifacts/layout-review.md).
+The Operator decides RH-03 before #10 adoption and before the slice,
+arc and project close.
