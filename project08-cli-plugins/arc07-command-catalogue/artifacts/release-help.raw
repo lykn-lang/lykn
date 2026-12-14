@@ -1,0 +1,24 @@
+lykn language toolchain
+
+Usage: lykn <COMMAND>
+
+Commands:
+  add      Add an exact-pinned registry dependency to the root project.json
+  build    Build all workspace packages to target/lykn/build/
+  check    Check .lykn source semantics
+  compile  Compile .lykn to JavaScript
+  dist     Stage all workspace packages into target/lykn/dist/ for publishing
+  fmt      Format .lykn files
+  help     Print this message or the help of the given subcommand(s)
+  link     Point a dependency at a local build for development (git-ignored overlay)
+  lint     Lint lykn source (.lykn) for idiom/style issues
+  new      Create a new lykn project
+  plugin   Inspect registered plugin commands
+  publish  Publish package(s)
+  run      Run a .lykn or .js file
+  test     Run tests via Deno
+  unlink   Remove a local override, restoring the committed registry pin
+
+Options:
+  -h, --help     Print help
+  -V, --version  Print version
