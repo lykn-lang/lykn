@@ -206,13 +206,25 @@ them is side-effect-free).
 
 ## Multi-line ICU strings
 
-ICU strings preserve whitespace verbatim, including newlines and
-indentation. To keep templates readable without leaking whitespace
-into the output, write them on a single line:
+Put each `select` or `plural` arm on its own line inside one string
+literal. The ICU parser skips whitespace between arms. Message text
+preserves whitespace, so any line break you add inside the text of an
+arm appears in the output.
 
 ```lykn
-(template "{role, select, owner {Welcome, {name}!} other {Hello.}}" :role r :name n)
+(template
+  "{role, select,
+    owner {Welcome, {name}!}
+    other {Hello.}
+  }"
+  :role "owner"
+  :name "Ada")
 ```
+
+For ordinary interpolation, concat mode lets you spread string
+fragments across source lines. Include any spaces you want between
+those fragments. ICU mode requires a single literal message so the
+compiler can validate the slots and selectors.
 
 ---
 

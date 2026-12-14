@@ -34,7 +34,13 @@
   :args (:string role)
   :returns :string
   :body
-  (template "{role, select, owner {You own this repository.} member {You are a member.} other {You have read access.}}" :role role))
+  (template
+    "{role, select,
+      owner {You own this repository.}
+      member {You are a member.}
+      other {You have read access.}
+    }"
+    :role role))
 
 (consl:log-lines-with access-message #a("owner" "member" "viewer"))
 
@@ -44,7 +50,23 @@
   :args (:string role :string name :number count)
   :returns :string
   :body
-  (template "{role, select, owner {Welcome back, {name}! You have {count, plural, =0 {no pending tasks} one {1 pending task} other {# pending tasks}}.} member {Hi {name}. You have {count, plural, =0 {no items to review} one {1 item to review} other {# items to review}}.} other {Hello, guest.}}" :role role :name name :count count))
+  (template
+    "{role, select,
+      owner {Welcome back, {name}! You have {count, plural,
+        =0 {no pending tasks}
+        one {1 pending task}
+        other {# pending tasks}
+      }.}
+      member {Hi {name}. You have {count, plural,
+        =0 {no items to review}
+        one {1 item to review}
+        other {# items to review}
+      }.}
+      other {Hello, guest.}
+    }"
+    :role role
+    :name name
+    :count count))
 
 (consl:log-lines-with
   (fn (:array args)
