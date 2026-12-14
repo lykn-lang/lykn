@@ -68,3 +68,18 @@ Clippy, where it exited 2 on `needless_range_loop` at
 `crates/lykn-lang/src/expander/mod.rs:154`. This prevented subsequent
 targets in that invocation. [Iteration 06](cc-prompt-iteration06.md)
 covers the iterator correction. Runtime review remains assigned.
+
+The independent CDC focused matrix at `634e4126` reproduced 16
+native successes, all stdout exact, three compile rejection controls,
+and the public JS empty-scope/body-value cases. A separate warm
+`make test` hit a stale-build refusal during Rust integration.
+CDC retained that scratch build directory and generated fresh
+packages for the exact `3cc670e3` gate. The freshness refusal
+did not recur on the fresh build. Clippy, formatting, syntax,
+and Rust all passed. The Deno suite exited with 1,669 passed,
+75 steps and three failures. The specific test names and next
+correction are recorded in [iteration 07](cc-prompt-iteration07.md).
+The three earlier source commits have both attribution lines in
+their message bodies, separated by a blank line. Git parses only
+the final line as a trailer. The new iterator commit parses both.
+No commit history was rewritten.

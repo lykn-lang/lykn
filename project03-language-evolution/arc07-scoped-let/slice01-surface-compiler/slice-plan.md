@@ -102,3 +102,9 @@ The corrected candidate `634e41263056528994c99130ba1a1ef94c162acf`
 passed the implementer's focused gates and mirror checks.
 [Iteration 06](cc-prompt-iteration06.md) repairs a Clippy error in
 the raw role-walk loop found by the canonical gate.
+
+[Iteration 07](cc-prompt-iteration07.md) addresses the JavaScript
+results at exact `3cc670e35edf0d1c42ddb93477f0af65d1ccd22c`.
+The full gate passed Rust and lint, then reported three JavaScript
+failures. Two involve prior bare-kernel syntax and diagnostic tests.
+One is a real loss of a sanctioned kernel mark during role traversal.
