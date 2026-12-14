@@ -1,5 +1,5 @@
 {
-    "workspace": ["./packages/lang", "./packages/browser", "./packages/testing"],
+    "workspace": ["./packages/lang", "./packages/browser", "./packages/testing", "./lib/consl"],
     "lint": {
         "rules": {
             "exclude": ["no-slow-types"]
@@ -9,6 +9,7 @@
         "lang/": "./target/lykn/build/lang/",
         "browser/": "./target/lykn/build/browser/",
         "testing/": "./target/lykn/build/testing/",
+        "@lykn/consl": "./target/lykn/build/consl/mod.js",
         "astring": "npm:astring@^1.9.0"
     },
     "tasks": {

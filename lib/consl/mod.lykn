@@ -1,0 +1,42 @@
+(bind
+  standard-console-methods
+  (array
+    "assert"
+    "clear"
+    "debug"
+    "error"
+    "info"
+    "log"
+    "table"
+    "trace"
+    "warn"
+    "dir"
+    "dirxml"
+    "count"
+    "countReset"
+    "group"
+    "groupCollapsed"
+    "groupEnd"
+    "time"
+    "timeLog"
+    "timeEnd"))
+
+(bind consl (obj))
+
+(for-of
+  native-name
+  standard-console-methods
+  (Object:define-property
+    consl
+    native-name
+    (obj
+      :enumerable
+      true
+      :get
+      (fn
+        ()
+        (bind host globalThis:console)
+        (bind member (get host native-name))
+        (js:bind member host)))))
+
+(export default consl)
