@@ -1,0 +1,17 @@
+Generated 1 test file(s) with 12 block(s) (0 skipped)
+running 12 tests from ./target/lykn/test/doctest/skills__lykn__SKILL_md.test.js
+skills/lykn/SKILL.md block 1 ... ok (13ms)
+skills/lykn/SKILL.md block 2 ... ok (12ms)
+skills/lykn/SKILL.md block 3 ... ok (3ms)
+skills/lykn/SKILL.md block 4 ... ok (4ms)
+skills/lykn/SKILL.md block 5 ... ok (1ms)
+skills/lykn/SKILL.md block 6 ... ok (1ms)
+skills/lykn/SKILL.md block 7 ... ok (438µs)
+skills/lykn/SKILL.md block 8 ... ok (1ms)
+skills/lykn/SKILL.md block 9 ... ok (1ms)
+skills/lykn/SKILL.md block 10 ... ok (1ms)
+skills/lykn/SKILL.md block 11 ... ok (2ms)
+skills/lykn/SKILL.md block 12 ... ok (2ms)
+
+ok | 12 passed | 0 failed (50ms)
+

@@ -3,7 +3,7 @@ project: project09-htmx-port
 arc: arc08-consl
 slice: slice05-docs-and-examples
 status: active
-version: "1.11"
+version: "1.12"
 planned-release: null
 depends-on: [slice01-standard-console-package, slice02-live-host-members, slice03-iterable-log-helpers]
 related: [project10-surface-examples, project08-maintenance]
@@ -345,3 +345,12 @@ unary function now formats/logs each input before the next; known property-value
 groups remain raw helpers. This is attributed to CDC design advice, not hidden
 as an implementer miss, and requires a real whole-fence native comparison. Book
 is not yet a final independently reviewed candidate; source acceptance stands.
+
+v1.12 records root's actual authorized language-only release/0.6.x promotion and
+normal GitHub push at7fb021a3, exact final1711/76steps and485 docs/0 failures,
+separate SKILL12/0 and byte-identical staged module. Original
+[promotion receipt](artifacts/root-promotion/root-release-promotion.md) and full
+logs are preserved; CI is pending at that cutoff. The independent combined
+compiler compatibility review is separate from accepted task aba88478. Initial
+Book candidate d6341d5f is not accepted; iteration09 correction/final Book gates
+and same-reviewer replay continue. All four CD rows and whole-S05 remain open.

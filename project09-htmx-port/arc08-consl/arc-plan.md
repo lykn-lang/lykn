@@ -2,7 +2,7 @@
 project: project09-htmx-port
 arc: arc08-consl
 status: active
-version: "1.11"
+version: "1.12"
 planned-release: null
 depends-on: [arc01-compatibility-baseline]
 related: [project07-core-library-research, project03-language-evolution]
@@ -20,10 +20,27 @@ Planning is in `.worktrees/planning` on `planning`, under the existing
 Project 09 arc layout. On 2026-12-13 the Operator selected this package name,
 one import, the full standard method surface, native host pass-throughs,
 and the two line helpers, as a supporting arc of the htmx port. The target
-release and publication are future decisions. Slices01–03 are closed and the
+tagged release and package publication remain separate decisions. The later
+explicit language release-branch promotion is recorded below. Slices01–03 are closed and the
 [acceptance ledger](ledger.md) is open.
 
 ## Active execution authority
+
+**Language promotion completed by root:** after independent task acceptance and
+the separately approved combined-history compatibility review, root promoted
+and normally pushed exact `7fb021a320762b9cfc7059081071ae29d6b7d015`, tree
+`d0bbd81ca2581805ab7e59bcb8faedde2d5334b5`, to GitHub release/0.6.x. Local,
+tracking and fresh remote-ref reads agree; the release worktree is clean and the
+range has zero merge commits. Exact final make check passed1711 tests/76steps,
+485 docs/0 failures, separate SKILL12/0, and staged module bytes match the actual
+Deno/in-app cabc519a anchor. See the original root
+[promotion receipt](slice05-docs-and-examples/artifacts/root-promotion/root-release-promotion.md)
+and complete final logs beside it. The combined compiler's narrow ScopedLet
+observer support received separate independent Luna Rust review; its disclosed
+future coverage watch item is not represented as proven production loss.
+GitHub CI was still in progress at that receipt's cutoff. Root monitors it.
+This is language-only promotion: Book and the actual htmx adoption/formal-arc
+gates below remain independent and open. No Book main integration was done.
 
 **Slice05 language component accepted:** the SAME distinct Luna6/high reviewer
 accepted exact `aba8847831bc2bb230711e8a1414549263c335cf` after one corrective
@@ -315,6 +332,10 @@ Pin each slice and issue its assignment when execution is authorized.
 
 ## Version history
 
+- 2026-12-14 v1.12. Record actual root-owned language promotion/push to7fb021a3,
+  exact combined-history compatibility acceptance and final native/source gates.
+  CI remains pending at receipt cutoff; Book and actual caller/formal-arc gates
+  remain open. Branch promotion is not a tagged release/package publication.
 - 2026-12-14 v1.11. Record independent exact language component acceptance at
   aba88478 and unchanged human layout hashes, while Book/whole-S05 remain open.
   Refresh actual missing-caller check at accepted Arc03 388ce367. Separate root
