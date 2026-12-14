@@ -2,8 +2,8 @@
 project: project09-htmx-port
 arc: arc07-exported-adt-compatibility
 slice: slice01-compiler-and-package-witness
-status: active
-version: "1.0"
+status: closed
+version: "1.1"
 ---
 
 # Compiler and package witness
@@ -25,6 +25,15 @@ the Operator. Two-contributor arrangement with an additional fresh independent
 review context for reproduced acceptance. Its reviewer writes
 `cdc-verification.md`, identifying its actual context; CDC owns coordination
 and retrospective, and does not claim that review as its own execution.
+
+Actual CC context is `/root/slice01_cdc/slice01_cc`; independent reviewer is
+`/root/slice01_cdc/slice01_review`, both explicitly dispatched Luna 6/high.
+Reviewer begins with the frozen six pair/helper sources and immutable compiler
+tree in a separate scratch/Cargo target while CC finishes package/browser
+inputs. CC confirmed those six files frozen. Reviewer does not traverse mutable
+package/browser fixtures until an explicit final handoff; review and source
+outputs have distinct ownership. Its final verdict covers the whole stable
+candidate after that handoff, not a prefilled success record.
 
 Planning is `/Users/oubiwann/lab/lykn/lang/.worktrees/planning`, branch
 `planning`, starting at `fe85f5c4d80620fad6fd57119238c31abc696a79`.
@@ -106,11 +115,38 @@ CC discretion. No new library API or compiler behavior is authorized.
 
 ## Assignment history
 
-- 2026-12-13: `cc-prompt.md`, initial Slice01 assignment, active. No predecessor.
+- 2026-12-13: `cc-prompt.md`, initial Slice01 assignment, superseded as current
+  assignment by iteration01. No predecessor.
   Endpoint is independent Slice01 acceptance; five corrective iterations maximum.
-- 2026-12-13: `cc-prompt-iteration01.md`, active refinement of `cc-prompt.md`.
+- 2026-12-13: `cc-prompt-iteration01.md`, accepted refinement of `cc-prompt.md`.
   Correct inaccurate intake extents and recover partially read README before
   dependent behavior work. Behavioral/package scope is unchanged; initial
   prompt is preserved and remains binding. Native build already exited 0.
-  Current assignment: `cc-prompt-iteration01.md`; initial prompt superseded as
+  Closed assignment: `cc-prompt-iteration01.md`; initial prompt superseded as
   current assignment, retained as its binding implementation contract.
+
+## Accepted result
+
+The fresh Luna reviewer accepted all five scoped criteria in
+[cdc-verification.md](cdc-verification.md). CDC reconciled the ledger and
+closing metadata after that independent review. Native/public pairs, real
+`lib/htmx` build/dist and fresh consumers, owner-local matching and ESM/classic
+browser delivery passed on the selected exact pin. The same real comparator
+rejected a wrong expectation. Source remains unchanged at `72c7e3e5`.
+
+The later observed `0ad98903` is a test-only child of that pin; this record does
+not claim a build on it. Build declarations contain the owner signature, but
+dist declarations are forwarding shims and no staged typed consumer is proven.
+`make check` was not run for this evidence-only, unchanged compiler source.
+The temporary server is stopped. All five rows are done; none is deferred or
+silently dropped. Slice02, Arc07 composition and Arc05 remain unstarted/open
+under their own authority. See [closing-report.md](closing-report.md) and
+[cdc-retrospective.md](cdc-retrospective.md).
+
+## Version history
+
+- 2026-12-13 v1.0 — Open the Operator-authorized Slice01 witness and record its
+  selected pin, ownership and mandatory real gates.
+- 2026-12-13 v1.1 — Close after fresh independent native/public/package replay,
+  byte-identical browser rebuild and root's in-app observation. Preserve the
+  intake correction and subsequent disclosed checksum reconciliation.

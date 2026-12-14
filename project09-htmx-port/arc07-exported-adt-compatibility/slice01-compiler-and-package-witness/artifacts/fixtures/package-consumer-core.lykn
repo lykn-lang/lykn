@@ -1,0 +1,9 @@
+(import "@canopy/htmx-feasibility" (root-sentinel adt-witness))
+(exports consumer-result)
+
+(bind witness (adt-witness))
+(bind consumer-result (template "core-consumer:" root-sentinel ":" witness))
+(if (and (= root-sentinel "root:sibling-helper-retained")
+         (= witness "[42,[\"getter-text\",29],[\"a\",\"b\"],\"guard-fallback\"]"))
+  (console:log consumer-result)
+  (throw (new Error "root, ADT witness, or sibling export mismatch")))

@@ -1,0 +1,7 @@
+(import "file:///Users/oubiwann/lab/lykn/lang/.worktrees/project09-arc07-slice01/packages/lang/mod.js" (lykn))
+(bind cli-args Deno:args)
+(bind source-path (get cli-args 0))
+(bind output-path (get cli-args 1))
+(bind source (await (Deno:read-text-file source-path)))
+(bind compiled (lykn source))
+(await (Deno:write-text-file output-path compiled))

@@ -1,0 +1,24 @@
+(type T (E :string a :number b))
+
+(func f :args (:any x) :body
+  (match x
+    ((E a b) (+ b 1))))
+
+(func inspect :args (:any value) :returns :any :body
+  (match value
+    ((E display amount) :when (> amount 0) (array display amount))
+    (_ "guard-fallback")))
+
+(bind reads (array))
+(bind getter-subject (obj :tag "E"))
+(Object:defineProperty getter-subject "b"
+  (obj :get (fn () (reads:push "b") 29)))
+(Object:defineProperty getter-subject "a"
+  (obj :get (fn () (reads:push "a") "getter-text")))
+
+(bind issue-result (f (E "x" 41)))
+(bind inspected (inspect getter-subject))
+(bind guard-result (inspect (E "negative-text" -7)))
+
+(console:log (JSON:stringify
+  (array issue-result inspected reads guard-result)))

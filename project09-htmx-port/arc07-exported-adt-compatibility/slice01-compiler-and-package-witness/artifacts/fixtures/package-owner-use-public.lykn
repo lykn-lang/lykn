@@ -1,0 +1,2 @@
+(import "../../public/adt-owner.js" (adt-witness))
+(console:log (adt-witness))

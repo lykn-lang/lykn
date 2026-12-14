@@ -2,7 +2,7 @@
 project: project09-htmx-port
 arc: arc07-exported-adt-compatibility
 status: active
-version: "1.1"
+version: "1.2"
 planned-release: null
 depends-on: [arc01-compatibility-baseline]
 ---
@@ -31,6 +31,15 @@ the remote release/0.6.x tip checked at dispatch. Its dedicated task branch is
 `codex/project09-arc07-slice01-adt-witness`, worktree
 `/Users/oubiwann/lab/lykn/lang/.worktrees/project09-arc07-slice01`.
 This selection does not relabel Arc01 or Project08 historical observations.
+
+Slice01 is now [independently accepted](slice01-compiler-and-package-witness/cdc-verification.md).
+Its unchanged compiler pin passed both semantic routes and the real fixture
+build/dist, fresh entrypoints and browser formats. The later observed local
+`0ad98903` is a direct test-only child and is not claimed as another rebuilt
+pin. Build declarations contain the owner signatures; dist declaration paths
+are forwarding shims, so no substantive staged typed API is proven. This
+selected JavaScript delivery witness closes HA-01/02. HA-03/04 remain open;
+Slice02 and arc composition are outside this execution endpoint.
 
 ## Starting evidence
 
@@ -85,7 +94,7 @@ return to Project08 Slice03 with the exact failing compiler pin and witness.
 
 | Slice | Useful result | Required input |
 | --- | --- | --- |
-| 01 Compiler and package witness | Pin the actual compiler. Reuse the verified #9 pair and exercise the same owner-module pattern in a real `lib/htmx` fixture, through fresh native, public and staged consumers. Classify any discrepancy by compiler or delivery owner. | Arc01's staging recipe, Project08's regression and exact evidence, and an approved clean source/toolchain pin |
+| 01 Compiler and package witness — closed | Pin the actual compiler. Reuse the verified #9 pair and exercise the same owner-module pattern in a real `lib/htmx` fixture, through fresh native, public and staged consumers. Classify any discrepancy by compiler or delivery owner. [Accepted result](slice01-compiler-and-package-witness/closing-report.md) | Arc01's staging recipe, Project08's regression and exact evidence, and an approved clean source/toolchain pin |
 | 02 htmx caller and delivery contract | Apply the verified boundary to one approved Arc02 response path, or record the evidence-backed product no-op. Reproduce the affected browser behavior and verify that the actual staged package keeps the existing root/SSE boundary. | Slice01 accepted. For product adoption, the corresponding Arc02 request and response path and Arc01 upstream reference |
 
 ### Slice01 verification
@@ -138,6 +147,11 @@ dispatch requires its own scoped execution decision. This planning packet
 creates no source assignment or release action.
 
 ## Version history
+
+- 2026-12-13 v1.2 — Slice01 independently passes the selected-pin compiler,
+  package and browser witness. Close HA-01/02, preserve the staged declaration
+  limitation, and stop at the Operator's Slice01-only endpoint. Slice02 and
+  higher-scale composition remain open; no structural scope change is made.
 
 - 2026-12-13 v1.1 — Operator starts Slice01 only in Autonomous Mode with
   explicit contributor models. Establish its current port verification pin
