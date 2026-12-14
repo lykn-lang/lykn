@@ -74,3 +74,35 @@ I also replayed the raw-arrow controls on both backends. A raw two-arm
 conditional still evaluates to `0 42`. A raw async arrow with a one-arm
 conditional still reports the missing-else diagnostic through both compiler
 entrypoints, matching the pinned baseline.
+
+## Release integration and GitHub CI
+
+On 2026-12-13 Central time, the clean release worktree fast-forwarded
+`release/0.6.x` from `0ad9890341de5350f9da662a52d8a9bd0f91ac70` to
+`78ffea1d2d93d8f4ed18ed4ee2ef11be89a4df7a`, tree
+`75b7e75d63cf0470f5a567bfab54720c1d0b56c6`. A fresh `make check` invocation
+after integration used an isolated checkout of that exact release head with
+Rust 1.97.0 and Deno 2.9.6. Build, citations, lint, Rust suites,
+1,661 JS and Lykn tests with 76 steps, and 482 documentation examples passed.
+The local transcript is `/private/tmp/lykn-13-integrated-make-check.log`.
+SHA-256: `b42ffdb315f0a4d35eff5067a739f5b9d90e2b794ada15f2ead179d569fd0f94`.
+
+The normal push updated GitHub `release/0.6.x` to `78ffea1d`. The
+push-triggered CI run for the exact commit completed successfully, attempt 1,
+at 2026-12-14 05:38:54 UTC. [CI run 49220628965](https://github.com/lykn-lang/lykn/actions/runs/49220628965)
+
+| Job | Result | Receipt |
+| --- | --- | --- |
+| Documentation tests | Success | [Job 151421191208](https://github.com/lykn-lang/lykn/actions/runs/49220628965/job/151421191208) |
+| Lint | Success | [Job 151421191400](https://github.com/lykn-lang/lykn/actions/runs/49220628965/job/151421191400) |
+| Rust + JS + lykn tests | Success | [Job 151421191406](https://github.com/lykn-lang/lykn/actions/runs/49220628965/job/151421191406) |
+| Layer 2 Rust integration tests | Success | [Job 151421191492](https://github.com/lykn-lang/lykn/actions/runs/49220628965/job/151421191492) |
+| Publishing pipeline tests | Success | [Job 151421191560](https://github.com/lykn-lang/lykn/actions/runs/49220628965/job/151421191560) |
+| Bundle size check (DD-37) | Success | [Job 151421191568](https://github.com/lykn-lang/lykn/actions/runs/49220628965/job/151421191568) |
+
+GitHub readback confirmed issue #13 closed as completed at
+2026-12-14 05:39:32 UTC. [Issue #13](https://github.com/lykn-lang/lykn/issues/13)
+
+Planning publication was assembled on the published planning branch from
+this slice's records and its maintenance roadmap row. The canonical local
+planning branch retained its other commits and work.

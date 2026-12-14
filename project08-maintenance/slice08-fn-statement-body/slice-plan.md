@@ -2,7 +2,7 @@
 project: project08-maintenance
 slice: slice08-fn-statement-body
 status: closed
-version: "1.1"
+version: "1.2"
 ---
 
 # Slice08 · Statement-only anonymous function bodies
@@ -55,5 +55,12 @@ The accepted local source candidate is
 [delivery and full gate](artifacts/delivery-verification.md),
 [implementation receipt](closing-report.md) and
 [retrospective](cdc-retrospective.md) account for the four ledger rows.
-Local verification is complete. Release integration and GitHub issue
-disposition remain the Operator's separate decisions.
+Local verification established the pre-merge handoff.
+
+## Release close
+
+The Operator authorized fast-forward integration, the integrated
+`make check`, the GitHub push and CI wait, then issue closure and selective
+planning publication. `release/0.6.x` now includes `78ffea1d`. The integrated
+gate and all six GitHub CI jobs passed, and GitHub closed issue #13 as
+completed. [Release and CI receipt](artifacts/delivery-verification.md#release-integration-and-github-ci)

@@ -1,7 +1,7 @@
 ---
 project: project08-maintenance
 status: active
-version: "1.5"
+version: "1.6"
 planned-release: null
 depends-on: []
 blocks: []
@@ -61,7 +61,7 @@ the pushed documents are verified. Preserve existing prompts and verdicts.
 | [#10 formatter layout](https://github.com/lykn-lang/lykn/issues/10) | [Slice05 formatter layout](slice05-formatter-layout/slice-plan.md): readable stable layouts and explicit width policy | Coordinate P07 authoring feedback; formatting policy not yet approved |
 | [#11 source imports](https://github.com/lykn-lang/lykn/issues/11) | [Slice04 source-module imports](slice04-source-module-imports/slice-plan.md) | Published on `release/0.6.x` at `f0504067`, with passing local and GitHub CI. Issue closed as completed. [Release receipt](slice04-source-module-imports/artifacts/reproduction-and-verification.md#release-integration-2026-12-13) |
 | [#12 tail try](https://github.com/lykn-lang/lykn/issues/12) | [Slice06 tail-try contract](slice06-tail-try-contract/slice-plan.md): explicit documented return semantics | DD-50.6 and P03 completion/finally design; Operator policy decision required |
-| [#13 one-arm if in fn](https://github.com/lykn-lang/lykn/issues/13) | [Slice08 statement-only anonymous function bodies](slice08-fn-statement-body/slice-plan.md) | Verified locally at `78ffea1d` in both backends and their delivered packages. Release integration awaits the Operator. |
+| [#13 one-arm if in fn](https://github.com/lykn-lang/lykn/issues/13) | [Slice08 statement-only anonymous function bodies](slice08-fn-statement-body/slice-plan.md) | Integrated at `78ffea1d` on `release/0.6.x`. The integrated gate and all six CI jobs passed, and GitHub closed #13 as completed. [Release and CI receipt](slice08-fn-statement-body/artifacts/delivery-verification.md#release-integration-and-github-ci) |
 
 Slice01 is the first bounded reconciliation candidate, not permission to run
 it now. Slice02 can proceed independently once phase policy is settled. Slices03
@@ -170,3 +170,4 @@ every remaining obligation is accepted or transferred to a real committed home.
 - 2026-12-13 v1.3: Recorded the published #11 merge and completed Slice07's local stale-dist fix.
 - 2026-12-13 v1.4: Recorded Slice03's verified release behavior and local exported-ADT regression coverage.
 - 2026-12-13 v1.5: Assigned issue #13 to Slice08, with a dedicated source branch and a separate pre-merge decision.
+- 2026-12-13 v1.6: Recorded #13's release integration, CI result and GitHub closure.
