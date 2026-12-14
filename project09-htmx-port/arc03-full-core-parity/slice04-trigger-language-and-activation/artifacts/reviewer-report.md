@@ -184,3 +184,36 @@ names that exact runtime input. It does not fill the native default-action,
 from/target/consume, cleanup, or full shared-activation gaps listed above. The
 complete 45+15 assertion map, current exact package and final gates remain open;
 TR-01 through TR-06 remain **open**.
+
+## Bounded evidence crosswalk after 259162
+
+This update reconciles the current source-body map with root's exact-259162
+receipt, primary-file SHA-256
+`bfc2227f59308617c5620c6802d62feb75054bceb5d85aaab97ad2e5a38ac51e`. The
+candidate preserves the 4e5 runtime, so the 259162 fixture-only changes do not
+invalidate the named 4e5 runtime observations. Root reports 151/151 observations
+per upstream, ESM, and classic mode (453 total), 117 independently checked
+receiver keys, and 114 actual HTTP requests across modes. The packet is strong
+bounded native/HTTP evidence; its counts do not turn every original assertion
+in a source body into a pass.
+
+| Source record(s) | Bounded evidence now present | Remaining assertion or owner |
+|---|---|---|
+| `hx-trigger.js:20` | The added `changed-click` case now uses `click changed` and native clicks; checkpoints are `0, 0, 1, 1`. | This is the source-shaped click/value-history witness. The older `input changed` case is supplemental, not a substitute for this result. Other changed histories at `43/68/111/154` remain distinct. |
+| `hx-trigger.js:196/219` | Once suppresses repeated clicks; `click once, foo` yields counts `1, 1, 1, 1, 2` after actual click attempts and a real `foo` event. | The source's `htmx.trigger(input, 'foo')` call is not executed by the fixture; retain that method-specific API invocation with S09. Do not claim the direct API assertion from an equivalent DOM event. |
+| `hx-trigger.js:286/1290/1322` | The preceding 619 group has actual cache identity/mutation and selected parser-shape observations; 259's additional controls do not enumerate every parser example and every expected cache entry/field vector. | Full `286` example vectors and `1290` cache examples/count remain pending TR-01. Exact raw-spec array reuse and mutated contents at `1322` have bounded evidence, but direct `getTriggerSpecs` calls/returned arrays remain S09 unless actually invoked. |
+| `hx-trigger.js:540/557/570/583/596/610/624/638` | Root observed one request for body, document, window, closest, find, next, previous, and shadow-root consumers. | These are real listener routes, but the closest/find/next/previous fixture selectors and event shapes are not all identical to their bodies. The external `from:#selector` record at `540` and any source-specific selector/body assertions not named in the packet remain separately mapped; do not infer them from the aggregate “from” label. |
+| `hx-trigger.js:652` | A real outerHTML swap removed `listenerInfos` from the canonical old record before a later body event; the removed owner stayed at one request. | This is direct bounded cleanup evidence for the recorded swap path, not every reprocess/detachment lifecycle. |
+| `hx-trigger.js:684/701/1196` | The two mixed external targets at `701` produced two serialized requests; body/document/window and extended-selector routes were exercised. | `684`'s owner-local plus external-spec pairing and `1196`'s paired CSS descendant selectors are not established by the two external-target count. Keep those exact topology/selector assertions open unless the receipt names them. |
+| `hx-trigger.js:721/755/1225` | The rejected target showed `consume` stopping propagation before an ancestor observation/request; the accepted target sent one request. | This does not execute the full body/owner/wrong-target matrix at `721`, the nested parent-action/request-and-swap assertions at `755`, or the paired descendant CSS competitor at `1225`. Preserve those body-level gaps. |
+| `parameters.js:127/173/185` | The earlier focus receipt covers trusted focus tracking and outside-form clearing; 259 adds a real nested-submit click whose trusted event has the same submitter, is prevented, and sends `nestedSubmit=nestedValue`. | This is native evidence for the nested-descendant submitter value path in `185`, not a private `getInputValues` call. `144` (submit input) and `161` (focusout to another control inside the form) remain distinct; the private method call remains S09. |
+| `regressions.js:274/324/345/366/388/410/432/454/475` | The 259 packet exercises nested submit and some real listener routes, but does not report the source-specific native default-action outcomes for this regression set. | Keep date-input default, nested link/button/form prevention, external listened-on controls and removed-button miss open until their actual default-action/result assertions are observed. Submit-event `defaultPrevented` alone does not prove click-event cancellation. |
+| `hx-disinherit.js:84` | The 259 receipt does not add the exact parent-keyup/child-click plus isolated-snowflake topology. | Retain as S04 composition with S02; earlier S02 disinherit cases do not cover this record. |
+| `hx-trigger.js:1115/1130/1183`, other filter records | Prior 5d79/619 evidence remains available for its named action, naked-trigger, this/class and filter/cache assertions. | Keep each unobserved source assertion and its original event/API call distinct; the 259 route and count totals do not expand those proofs. Exact direct `htmx.trigger`, `htmx.on/off`, and private parser calls remain S09 when not executed. |
+
+The source-specific additions in this packet close the earlier mapping concern
+for the `click changed` body and materially strengthen real from routing,
+cleanup, consume, and nested submission. They do not close TR-01 through TR-06
+or the 45+15 assertion map. Current package/gate evidence and the final native
+matrix remain separately owed; no result here upgrades an entire declaration
+or source test body to passed.
