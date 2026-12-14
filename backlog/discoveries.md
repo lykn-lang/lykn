@@ -1592,3 +1592,35 @@ All source corrections remain open.
   applicability. Preserve the current failure and investigate before selecting
   lowering or a diagnostic contract. Arc06 LI-04 retains resulting API/guide/book
   impacts. This record opens no source repair, new matrix or release action.
+
+## D-2612-RSIF — native reset! value-if emits a statement in JavaScript expression position
+
+- **Discovered:**2026-12-14 during Project09 Arc03 S02 real package/IIFE work.
+- **How found:** dogfooding plus independent review. **Guess:** serious, because
+  accepted source can be staged with syntactically unusable generated output.
+  **Kind:** bug. **Status:** open.
+- **Where/pin:** actual native CLI from released opening
+  `fede5999b6b40bc4e35637e7edf95ae759445345`, binary SHA
+  `419ea3e2801ba68da853f63bc0b4b2095250d4a44be999afa6e6c30b4d656034`.
+  Source form is `reset!` whose value is an `if`; emitter cause/location is not
+  traced. This is not a reader diagnosis or a public/JS compiler matrix.
+- **Observed:** Project09's initial S02 working package built/dist-staged with
+  exit0, but real pinned Deno bundling rejected emitted `result.value = if ...`
+  at runtime.js:112:22. The vanished original Lykn working form is explicitly
+  reconstructed, not claimed as a committed exact source witness.
+- **Independent reproduction:** separate Luna reviewer compiled that labeled
+  reconstructed form in a fresh scratch module: native compile0, then pinned
+  Deno check1 with SyntaxError at compiler-candidate.js:3:16. A bind-with-if
+  value control compiled/checked0 as a ternary. This is an exact fresh
+  reproduction of the recorded form, with the original-input caveat retained.
+  [Source, generated excerpt, commands and attributed receipts](../project09-htmx-port/arc03-full-core-parity/slice02-dom-queries-and-inheritance/artifacts/reproduction.md#preserved-early-compiler-output-failure).
+- **Port disposition:** ordinary Lykn conditional branches with separate reset!
+  statements compile and bundle; generated JS was never hand-repaired. This
+  workaround does not repair or close the compiler finding and is not currently
+  an Arc03 blocker.
+- **Owner/destination:** retained at Project09 Arc03 S02 pending compiler
+  maintenance triage. No destination record yet contains an assigned repair, so
+  this row remains open, not routed. No compiler implementation, broader inquiry,
+  remote ticket or release action is authorized by this record. Before repair,
+  establish the intended expression-role contract and native/public applicability
+  with real receipts; preserve this narrow failure and its successful control.
