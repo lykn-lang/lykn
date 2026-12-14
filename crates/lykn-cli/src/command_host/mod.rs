@@ -166,6 +166,7 @@ fn sort_tree(mut command: Command) -> Command {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use clap::CommandFactory;
 
     #[test]
     fn built_in_inventory_is_reflected_from_the_prepared_clap_tree() {
