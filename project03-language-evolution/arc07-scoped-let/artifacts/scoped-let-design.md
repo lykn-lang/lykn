@@ -135,7 +135,8 @@ bind the target from that value. Evaluate any pattern defaults in
 their existing destructuring positions. The remaining pairs and body
 are inside the new region. Compiler-created binding, block and
 completion operations retain their identity even where a legal local
-shadows a Lykn form such as `bind`, `do` or `array`.
+shadows a Lykn form such as `bind` or `array`. The JavaScript-reserved name
+`do` remains unavailable as a lexical binding.
 
 For `(let (x (+ x 1) y (* x 2)) (+ x y))` the expansion has this
 logical shape. The temporary names are schematic.

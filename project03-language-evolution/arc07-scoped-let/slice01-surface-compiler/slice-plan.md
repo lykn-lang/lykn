@@ -69,3 +69,7 @@ baseline `make check` completed successfully (1,660 corpus tests,
 [Iteration 01](cc-prompt-iteration01.md) supplements the original
 assignment with the approved built-in expansion. The source contract,
 files and execution endpoint are those of the initial slice.
+
+[Iteration 02](cc-prompt-iteration02.md) corrects a name in the
+shadowing oracles. The existing reserved rules make `do` a rejection
+control. Positive controls are `bind` and `array`.
