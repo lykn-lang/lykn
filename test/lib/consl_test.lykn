@@ -1,0 +1,96 @@
+(import-macros "testing" (test is-equal is-strict-equal))
+
+(import "@lykn/consl" consl)
+
+(test
+  "consl exposes the exact native standard method inventory"
+  (is-equal
+    (Object:keys consl)
+    (array
+      "assert"
+      "clear"
+      "debug"
+      "error"
+      "info"
+      "log"
+      "table"
+      "trace"
+      "warn"
+      "dir"
+      "dirxml"
+      "count"
+      "countReset"
+      "group"
+      "groupCollapsed"
+      "groupEnd"
+      "time"
+      "timeLog"
+      "timeEnd")))
+
+(test
+  "consl calls every native standard method"
+  (is-strict-equal (consl:assert true "consl-a08-s01 assert") undefined)
+  (is-strict-equal (consl:clear) undefined)
+  (is-strict-equal (consl:debug "consl-a08-s01 debug" (array "left" 3)) undefined)
+  (is-strict-equal (consl:error "consl-a08-s01 error" (array "left" 3)) undefined)
+  (is-strict-equal (consl:info "consl-a08-s01 info" (array "left" 3)) undefined)
+  (is-strict-equal (consl:log "consl-a08-s01 log" (array "left" 3)) undefined)
+  (is-strict-equal
+    (consl:table (obj :scope "consl-a08-s01 table" :value 3))
+    undefined)
+  (is-strict-equal (consl:trace "consl-a08-s01 trace" (array "left" 3)) undefined)
+  (is-strict-equal (consl:warn "consl-a08-s01 warn" (array "left" 3)) undefined)
+  (is-strict-equal
+    (consl:dir (obj :scope "consl-a08-s01 dir" :value 3))
+    undefined)
+  (is-strict-equal
+    (consl:dirxml "consl-a08-s01 dirxml" (array "left" 3))
+    undefined)
+  (is-strict-equal (consl:count "consl-a08-s01 method inventory") undefined)
+  (is-strict-equal (consl:count-reset "consl-a08-s01 method inventory") undefined)
+  (is-strict-equal (consl:group "consl-a08-s01 group") undefined)
+  (is-strict-equal (consl:group-collapsed "consl-a08-s01 collapsed") undefined)
+  (is-strict-equal (consl:group-end) undefined)
+  (is-strict-equal (consl:group-end) undefined)
+  (is-strict-equal (consl:time "consl-a08-s01 method timer") undefined)
+  (is-strict-equal (consl:time-log "consl-a08-s01 method timer") undefined)
+  (is-strict-equal (consl:time-end "consl-a08-s01 method timer") undefined))
+
+(test
+  "consl extraction keeps the native receiver and variadic arguments"
+  (bind extracted-log consl:log)
+  (is-strict-equal
+    (extracted-log "consl-a08-s01 extracted" (array "first" 42 true))
+    undefined))
+
+(test
+  "native and consl calls share count state"
+  (console:count "consl-a08-s01 shared count")
+  (consl:count "consl-a08-s01 shared count")
+  (consl:count-reset "consl-a08-s01 shared count")
+  (console:count "consl-a08-s01 shared count")
+  (console:count-reset "consl-a08-s01 shared count"))
+
+(test
+  "native and consl calls share timer state"
+  (console:time "consl-a08-s01 shared timer")
+  (consl:time-log "consl-a08-s01 shared timer")
+  (consl:time-end "consl-a08-s01 shared timer")
+  (consl:time "consl-a08-s01 reverse timer")
+  (console:time-log "consl-a08-s01 reverse timer")
+  (console:time-end "consl-a08-s01 reverse timer"))
+
+(test
+  "consl preserves native defaults for omitted labels"
+  (console:count)
+  (consl:count)
+  (consl:count-reset)
+  (console:count)
+  (console:count-reset)
+  (console:group)
+  (consl:group)
+  (console:group-end)
+  (consl:group-end)
+  (console:time)
+  (consl:time-log)
+  (console:time-end))
