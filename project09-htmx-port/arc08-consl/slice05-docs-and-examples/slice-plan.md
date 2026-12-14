@@ -3,7 +3,7 @@ project: project09-htmx-port
 arc: arc08-consl
 slice: slice05-docs-and-examples
 status: active
-version: "1.10"
+version: "1.11"
 planned-release: null
 depends-on: [slice01-standard-console-package, slice02-live-host-members, slice03-iterable-log-helpers]
 related: [project10-surface-examples, project08-maintenance]
@@ -261,6 +261,7 @@ Five corrective iterations maximum. No automatic source integration/release.
 | 2026-12-14 | cc-prompt-iteration06.md | Same Luna worker takes eight disjoint Part2 files; record root-only post-acceptance LANGUAGE promotion/push authority and separate Book boundary | both worker batches returned; retained by iteration07 |
 | 2026-12-14 | cc-prompt-iteration07.md | Root-approved exact Book implicit-return prose/display correction and narrow supported SKILL Counter lesson fidelity disposition | retained by iteration08 |
 | 2026-12-14 | cc-prompt-iteration08.md | First independent source review correction: two missed pure same-path helper groups in Guide00 and Guide06 | resolved ataba88478; language component accepted aftercycle1 of5, Book active |
+| 2026-12-14 | cc-prompt-iteration09.md | Root corrects CDC's pre-review regex recipe: same unary digits:test function uses formatter-first helper, with exact native fence replay | Book active; language unchanged |
 
 v1.1 refreshes the previously planned slice with actual source/book homes,
 explicit cherry-pick authority, preservation/golden boundaries and executable
@@ -337,3 +338,10 @@ Book remains on its separate task branch with final build/review pending, all
 four CD rows and whole-S05 acceptance remain open. Root-only release composition
 must independently validate its combined compiler compatibility and final tree;
 it does not change this accepted task pin or authorize Book integration.
+
+v1.11 preserves root's exact Book working-diff finding and corrects CDC's earlier
+raw-array regex recipe via [iteration09](cc-prompt-iteration09.md). The same
+unary function now formats/logs each input before the next; known property-value
+groups remain raw helpers. This is attributed to CDC design advice, not hidden
+as an implementer miss, and requires a real whole-fence native comparison. Book
+is not yet a final independently reviewed candidate; source acceptance stands.
