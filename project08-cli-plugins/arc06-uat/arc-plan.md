@@ -2,7 +2,7 @@
 arc: arc06-uat
 project: project08-cli-plugins
 status: active
-version: "0.32"
+version: "0.33"
 implementation-source: release/0.6.x
 ---
 
@@ -16,6 +16,18 @@ produced; slice evidence stays in its owning slice's `artifacts/`. No empty
 artifact or close-record placeholders are created during planning.
 
 ## Current final integration assignment
+
+**Current source-promotion continuation07:** user explicitly authorized latest
+GitHub rebase, validation, source release push and normal CI monitoring.
+[Compact07](artifacts/final-integration-cc-prompt-iteration07.md) pins v7
+e974f7c21fa8a9df8ea6874197ae9646b6127103/tree18cbe672c5f0b0ac7642a4ffc8e85f0a289597b1
+on immutablefede5999b6b40bc4e35637e7edf95ae759445345. All14 task patches are
+ordered `=`; incoming17-file HTMX package/workspace/fixture delta intersects
+task paths only at README. Same CC fullMac/published-book431 then sole4
+precede root's ordinary FF source push and SIX normal CI jobs; no witness,
+source/book edit, new feature, stationary-tip prerequisite or extra approval
+loop. Capture original COMPLETE native completion objects this pass. Existing
+technical acceptance/counts and human-open boundaries below remain unchanged.
 
 **Current technical acceptance/local delivery:** [sole final platform PASS](artifacts/initial-batch-composition-review.md#final-exact-product-platform-disposition--pass)
 and per-slice final verification/close/retrospectives close S01–03's28 technical
@@ -602,6 +614,11 @@ resolved or explicitly deferred with owners. P08-11 human project acceptance,
 P08-10 project composition and Arc04 adoption remain separate gates.
 
 ## Version history
+
+- v0.33 — 2026-12-14: user authorizes source promotion onto latest immutable
+  fede; v7 e974 preserves14 patches. Same-context full/book/sole4 and normal
+  release push/CI continuation, with complete native receipt retention; no
+  acceptance-row/count/rolling/human change or new witness.
 
 - v0.32 — 2026-12-14: release-resident fresh build and ordinary public/local
   UAT smoke pass; P08-15 done/project8done13open. Source/book identities,
