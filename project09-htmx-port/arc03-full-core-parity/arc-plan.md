@@ -2,7 +2,7 @@
 project: project09-htmx-port
 arc: 03
 status: active
-version: "1.0"
+version: "1.1"
 planned-release: null
 ---
 
@@ -69,21 +69,22 @@ real escalation, not authority to reset by renaming.
 | Slice | Capability and dependency |
 | --- | --- |
 | [01 DOM process lifecycle](slice01-dom-process-lifecycle/slice-plan.md) | Startup BODY load, safe public process/re-init, process callbacks, dynamic disable and ordinary target ownership. Builds on accepted Arc02 requests/swaps. |
-| 02 Configuration, inheritance and DOM queries | Full config/default/meta/indicator-style behavior, extended selectors and inheritance/disinherit, wildcard processing and ShadowRoot boundaries. Supplies later trigger/request policies. |
-| 03 Trigger language and native activation | Tokenization, events/filters/modifiers/from/target/once/changed/delay/throttle, polling/reveal/intersect, focused submitter behavior and native lifecycle. |
-| 04 Request values and validation | Include/params/vals/vars, full FormData proxy/coercion, validation/multipart, request/headers/confirm/prompt and public values composition. |
-| 05 Request scheduling and failure | Sync/queue/abort/timeout/network errors, indicators/disabled elements, URL/config security and full lifecycle/error semantics. |
-| 06 Response and swap composition | Headers/redirects/status configuration, OOB/select-OOB/partials/preserve/title/focus/scroll/transitions, matching-ID attributesToSettle, BODY cases and cleanup. |
-| 07 Navigation and history | Boost, push/replace, cache/exclusion/restoration/popstate and actual browser back/forward composition. |
-| 08 Public API and extension host | Complete imperative/DOM/event/logging/internals extension contracts, unmodified representative extension consumer and core-only graph. Actual consl adoption coordinated with Arc08 if its required contract is accepted. |
-| 09 Full-core reconciliation | Remaining regressions/performance/shadow/script/config interactions and all-case assertion walk, cross-slice real core composition and independent arc acceptance. No deferred core feature is waived by this final row. |
+| [02 DOM queries and inheritance](slice02-dom-queries-and-inheritance/slice-plan.md) | Extended target queries, exact inheritance/disinherit and shared select/swap policy, including local/global/host query boundaries. |
+| 03 Configuration and startup | Config schema/default identity, meta replacement/consumption, indicator styles, wildcard processing and remaining startup policy. A field's presence does not prove its effective policy; those cases stay with their consumers. |
+| 04 Trigger language and native activation | Tokenization, events/filters/modifiers/from/target/once/changed/delay/throttle, polling/reveal/intersect, focused submitter behavior and native lifecycle. |
+| 05 Request values and validation | Include/params/vals/vars, full FormData proxy/coercion, validation/multipart, request/headers/confirm/prompt and public values composition. |
+| 06 Request scheduling and failure | Sync/queue/abort/timeout/network errors, indicators/disabled elements, URL/config security and full lifecycle/error semantics. |
+| 07 Response and swap composition | Headers/redirects/status configuration, OOB/select-OOB/partials/preserve/title/focus/scroll/transitions, matching-ID attributesToSettle, BODY cases and cleanup. |
+| 08 Navigation and history | Boost, push/replace, cache/exclusion/restoration/popstate and actual browser back/forward composition. |
+| 09 Public API and extension host | Complete imperative/DOM/event/logging/internals extension contracts, unmodified representative extension consumer and core-only graph. Actual consl adoption coordinated with Arc08 if its required contract is accepted. |
+| 10 Full-core reconciliation | Remaining regressions/performance/shadow/script/config interactions and all-case assertion walk, cross-slice real core composition and independent arc acceptance. No deferred core feature is waived by this final row. |
 
 ## Dependencies and retained boundaries
 
 Accepted Arc02 source is integrated in the opening pin. Its [follow-ups](../arc02-core-request-and-swap/artifacts/full-core-follow-ups.md)
 are adopted here: initial BODY load in Slice01; matching-ID attributesToSettle in
-Slice06; remaining request/trigger/config/security/history/API/extension obligations
-in Slices02–09. Prior paired receipts apply only to their exact behaviors/bytes;
+Slice07; remaining request/trigger/config/security/history/API/extension obligations
+in Slices02–10. Prior paired receipts apply only to their exact behaviors/bytes;
 reconcile affected evidence after changes. The actual package route is already
 proven at the opening pin, but every changed candidate still takes real build/dist,
 fresh generated-manifest consumer and browser artifact checks.
@@ -107,5 +108,9 @@ No missing evidence is converted into product parity or a justified no-op.
 
 ## Version history
 
+- v1.1, 2026-12-14: Split broad future Slice02 into compact queries/inheritance
+  and configuration/startup increments before dispatch. Later unissued slices
+  renumber by one; historical Slice01 references to trigger Slice03 now resolve
+  to Slice04. No Slice01 behavior or full-core obligation changes.
 - v1.0, 2026-12-14: Opened under explicit full-core Autonomous authorization,
   pinned integrated Arc02 baseline and separated ordinary/skip/SSE populations.
