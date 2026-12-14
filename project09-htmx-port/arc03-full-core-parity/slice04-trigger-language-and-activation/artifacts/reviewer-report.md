@@ -222,3 +222,109 @@ Commit `8835987b92e093a11ed51c7abd1c555488f79c38` contains this crosswalk but
 its final Billo co-author trailer is missing the closing angle bracket. I
 preserve that commit and correct the trailer provenance with this follow-up
 report commit; no source or evidence content is changed by the correction.
+
+## Exact beeb8 package reproduction and current gap walk
+
+I archived exact source commit beeb8a6ae7f3dbefefee8c2d9ed1a2450afb9288 to
+/private/tmp/p09-s04-review-beeb8.9jf9PI. The source delta from accepted
+fixture predecessor 7ae800331952983f2668ae471eb51f2e146f33f3 is limited to
+examples/htmx/arc03-trigger/{cases,runner,server}.lykn; the product runtime
+is unchanged at source SHA-256
+2b013a90f87481528c3413e5026548ce05613133282e156c29cc8cca31fa9641.
+
+Using audited CLI binary
+419ea3e2801ba68da853f63bc0b4b2095250d4a44be999afa6e6c30b4d656034,
+lykn build and lykn dist both exited 0. The fresh Deno workspace included the
+staged htmx directory unchanged as a member with generated name @lykn/htmx and
+export ./mod.js; no import map or direct-file alias was used. Pinned Deno 2.9.6
+(b3ac3bd206e48c26026cadd80c1367e96c149f9c66130952382a642b09fa8a71) reported
+the bare-name Lykn consumer graph as consumer → staged htmx/mod.js →
+htmx/runtime.js (two local dependency modules), and check/run passed with
+generated-manifest-consumer:pass. The separate no-import Lykn consumer had
+zero dependencies in deno info, checked, and ran with no-import:pass.
+
+The staged browser entry bundled successfully with the real cached esbuild
+through Deno (deno bundle --no-config --no-remote --format iife --platform
+browser): two modules, 81.74KB. Deno emitted its experimental-bundle warning;
+the command exited 0. Independently staged output hashes were runtime
+4aade131a8e0ea95fbf310abf88f21ceebb569ca02e36ff746767187306f668c, mod
+89b8ed5031f966b97cef1483a86ebbcfd2e066398c8887ce148cd3fe5718d6fc, browser
+adapter 8f47d7550563c99074b3b453f115ade1476d237b8987754c6d73282084b9457b,
+generated deno.json a0413699d832483f816a3281d929978e9a76807b35fe4280643b5fd4a4d98e63,
+and IIFE 34450eebf97648ca7179bc0a9c2d3c8da2036049bfdf01e7d5deb6f9453cd14f.
+The runtime, mod, adapter, and IIFE hashes match the exact-beeb8 served assets
+in root's primary receipt; the manifest is the package's generated manifest.
+I inspected the staged file list: it contains the htmx module/runtime/browser,
+their declarations, package manifests, README, license and build stamp, with
+no Arc03 runner/cases/server files. The declaration files are re-export stubs;
+they do not add runtime or fixture behavior. This proves package staging,
+manifest resolution, the zero-import control and IIFE bundling for exact beeb8;
+it is not DOM parity or a TR-row acceptance.
+
+Root's current primary receipt separately reports the exact-beeb8 native
+default-trigger group: all 188/188 scoped observations per upstream, ESM and
+classic mode; 141 real HTTP requests across modes; trusted input edit with zero
+request before blur and the default-input POST; native default-form submit;
+and the explicit data-hx-* form click. This is root-attributed browser/wire
+evidence, not my reproduction. It supports the bounded source bodies
+hx-trigger.js:262/319/325; it does not cover the remaining source bodies or
+the separate native cancellation regression family.
+
+### Remaining discriminators
+
+This is a readiness crosswalk, not a final source-body pass list. The precise
+unexecuted distinctions after the named receipts are:
+
+- TR-01 parser/cache vectors: retain every 286 example vector and the exact
+  1290 thirteen nonempty cache-key examples, entry count and fields. Upstream
+  does not cache raw empty ''; raw whitespace '  ' caches an empty array,
+  with default click supplied separately by trigger setup. A real initialized
+  listener plus a real click and its canonical triggerSpec can observe fallback
+  behavior without calling private getTriggerSpecs. The earlier 619 cache
+  identity/mutation observations do not enumerate these vectors. The literal
+  private getter/returned-array API checks remain S09.
+- TR-03 changed histories: hx-trigger.js:43/68/111/154 still need independent
+  intermediate counts for from-input target value history, two event targets,
+  two owners, and two distinct from specs. The exact :20 click-changed witness
+  and 5d79 focus/once receipts do not imply these four arrangements.
+- TR-03/04 selectors and target: :540 needs the source external from selector
+  behavior if no exact receipt is attributed; :721 needs body, owner, wrong
+  child and matching child outcomes; :1196 needs both actual descendant-CSS
+  from selectors and resulting owner swaps; :1225 needs the competing
+  descendant target and matching target. :368 dynamic target-class remains
+  distinct from :1183 this.classList. The 259 target/consume count does not
+  fill those body assertions.
+- TR-04 lifecycle and consume: exact :652 recovery passed in all three modes
+  on 7ae, including real manual hold/release and final child2/parent1 counts.
+  The :684 local-plus-external pairing is also in 7ae. For :755, the current
+  runner proves child1 request, no parent request after the consumed click,
+  and a later live parent click; it does not record the original body's
+  child-still-parent relationship or child response text assertion
+  (parentElement identity and bar text). Keep that source body bounded/partial
+  unless those two scalars are recorded.
+- TR-05 shared parameters: beeb8's new input/default cases do not prove
+  parameters.js:144 (focused submit INPUT name/value) or :161 (focusout to
+  another control still inside the form). Actual :127/:173 focused-button
+  and outside-form-clear evidence and 7ae's nested descendant submit wire at
+  :185 remain bounded to their own controls. Private getInputValues calls
+  remain S09.
+- TR-05 shared native cancellation: the beeb8 receipt does not cover
+  regressions.js:274/324/345/366/388/410/432/454. Keep date-input
+  defaultPrevented=false separate from nested link/button, nested form-button,
+  and external form/button/link defaultPrevented=true outcomes. Observe the
+  actual dispatched event after the product listener; a prevented SubmitEvent
+  does not establish click-event cancellation. :475 remains its own
+  removed-button-during-click no-exception miss. Literal public htmx.on stays
+  S09 when not run.
+- TR-04 shared inheritance: hx-disinherit.js:84 still requires the exact
+  parent-keyup/child-click pairing and isolated snowflake text; prior S02 and
+  current route evidence do not establish this composition case.
+- S09 method boundary: direct private getTriggerSpecs and getInputValues,
+  plus method-specific public htmx.trigger/on/off, remain with their method
+  owner whenever the original calls were not executed. Equivalent native or
+  CustomEvent dispatch proves event behavior only.
+
+TR-01 through TR-06 remain open. The exact-beeb8 package reproduction and
+root's bounded default-trigger receipt do not establish full 45+15 assertion
+closure or final slice acceptance; root's final no-dist/Make gates and the
+remaining native and source-body assertions are still required.
