@@ -1,7 +1,7 @@
 ---
 project: project09-htmx-port
 status: active
-version: "1.6"
+version: "1.7"
 planned-release: null
 depends-on: []
 blocks: []
@@ -67,6 +67,11 @@ Apply the [approved stdlib model](../project07-core-library-research/project-pla
 and its [packaging and effect contract](../project03-language-evolution/project-plan.md).
 Verify actual `lib/` build and package support before relying on it.
 
+[Arc08](arc08-consl/arc-plan.md) delivers `@lykn/consl` as an independently
+opt-in package. Its adoption in the Lykn htmx logging path preserves the
+public logger and native console behavior. Arc05 incorporates that resolved
+dependency into the verified htmx package and browser forms.
+
 Author the runtime and new research tooling in surface Lykn. Use the compiled
 output, a classic browser script that supplies the expected `htmx` global,
 and an explicit ESM package interface. Reconcile each pinned distribution
@@ -124,6 +129,7 @@ does not discharge it.
 | 05 Package and verify | Complete parity reconciliation, stdlib package and browser distributions, declaration/consumer checks, documentation and reproducible builds | Arc03 and Arc04 plus the Arc01 package gate | Planned |
 | 06 Real Canopy acceptance | Compare Canopy with its own vendored pair, the pinned upstream target and the port. Demonstrate an asset-only swap and rollback in local Canopy | Arc05 candidate and permission to exercise a separate Canopy checkout | Planned |
 | [07 Exported ADT compatibility](arc07-exported-adt-compatibility/arc-plan.md) | Verify #9 on the port's chosen compiler and staged package. Validate one ADT-bearing htmx path or record the product no-op. | Arc01 package gate. Product application follows the relevant Arc02 path and gates only port work that uses the ADT boundary. | Active; Slice01 closed at 72c7e3e5. Slice02 readiness started; product work held on actual Arc02 caller |
+| [08 Console standard library](arc08-consl/arc-plan.md) | Stage `@lykn/consl` with one import for the 19 native methods, host extras and the two line helpers. Verify its adoption on the actual htmx logging path. | Arc01 package route for the library. Adoption follows the actual port caller and supplies the logging dependency evidence to Arc05. | Planned |
 
 ## Definition of done
 
@@ -171,3 +177,6 @@ requires separate authority.
   model assignments. Record the absent approved Arc02 response caller as an
   explicit product dependency; bounded upstream/readiness work does not create
   a product no-op, candidate implementation or parity claim.
+- 2026-12-13 v1.7 — Add Arc08 for the optional `@lykn/consl` package and
+  its use in the htmx logging path. Keep stand-alone package proof and actual
+  port adoption independently verifiable through HT-07.

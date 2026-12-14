@@ -1,0 +1,205 @@
+---
+project: project09-htmx-port
+arc: arc08-consl
+status: planned
+version: "1.0"
+planned-release: null
+depends-on: [arc01-compatibility-baseline]
+related: [project07-core-library-research, project03-language-evolution]
+---
+
+# Console standard library
+
+Deliver `@lykn/consl` as a separately opt-in Lykn standard-library package
+under `lang/lib/consl/`. One root import gives callers all 19 standard
+console methods, the current host's additional console members, and the
+Lykn conveniences `log-lines` and `log-lines-with`. The htmx port is the
+first intended product consumer. The package also works on its own.
+
+Planning is in `.worktrees/planning` on `planning`, under the existing
+Project 09 arc layout. On 2026-12-13 the Operator selected this package name,
+one import, the full standard method surface, native host pass-throughs,
+and the two line helpers, as a supporting arc of the htmx port. The target
+release, execution mode, source assignment, and publication are future
+decisions. This arc is planned and its [acceptance ledger](ledger.md) is open.
+
+## Public contract
+
+Proposed root default import and call-site shape, once the package
+specifier resolves through the consumer's import map:
+
+```lykn
+(import "@lykn/consl" consl)
+
+(consl:log "request" request)
+(consl:time-log "render")
+(consl:log-lines #a("first" "second"))
+(consl:log-lines-with format-value #a("hello" 42 true))
+```
+
+| Portable group | Count | Lykn member names |
+| --- | ---: | --- |
+| Logging and inspection | 11 | `assert`, `clear`, `debug`, `error`, `info`, `log`, `table`, `trace`, `warn`, `dir`, `dirxml` |
+| Counting | 2 | `count`, `count-reset` |
+| Grouping | 3 | `group`, `group-collapsed`, `group-end` |
+| Timing | 3 | `time`, `time-log`, `time-end` |
+
+The [WHATWG Console Standard](https://console.spec.whatwg.org/#console-namespace)
+defines these 19 methods. Each forwards to the current host method with the
+native console as receiver, preserving all argument values, identity and
+order, omitted arguments, the exact return value and any thrown error.
+The native console owns rendering, counters, groups, timers and severity.
+Import and member lookup remain free of logging, host writes and changes to
+console state. Calling a method has the normal native effects, shared with
+direct calls. Check browser caller attribution for log and trace when choosing
+the forwarding mechanism.
+
+The same object exposes additional members the host actually supplies.
+A callable member uses the same receiver and argument contract. Data and
+accessor members remain live reads from the native object with native
+receiver semantics. Resolve the member at access time. Preserve ordinary
+availability checks and exact host keys, including symbols where exposed.
+Missing extras look absent and read as undefined. The façade owns
+`logLines` and `logLinesWith` and delegates the other names. The planned
+writing policy keeps the host global and its members outside the façade's
+mutation surface.
+
+Deno 2.9.6 exposed 24 methods in the earlier real scratch CLI check. The
+five beyond the standard are `profile`, `profileEnd`, `timeStamp`,
+`createTask`, and `context`. That observation also found the live-capable
+`indentLevel` state and two symbol-keyed values. The engine sources show
+other extensions, including Firefox's `exception`, WebKit's `record`,
+`recordEnd`, `screenshot`, and `takeHeapSnapshot`, and V8's inspector
+`memory` accessor. These observations illustrate the runtime-dependent
+surface. Tests record availability at the actual runtime pin.
+[Firefox Console IDL](https://github.com/mozilla/gecko-dev/blob/master/dom/webidl/Console.webidl) ·
+[WebKit console bindings](https://github.com/WebKit/WebKit/blob/main/Source/JavaScriptCore/runtime/ConsoleObject.cpp) ·
+[V8 inspector console](https://github.com/v8/v8/blob/main/src/inspector/v8-console.cc)
+
+`log-lines` accepts a synchronous iterable and issues one call to native
+`log` per yielded value in iteration order. `log-lines-with` takes a
+formatter first and the iterable second. It calls the formatter once with
+exactly the current value, logs the result as a single argument, then advances
+to the next value. Both return void. Empty input emits nothing. The helpers
+preserve host object inspection and embedded newlines. Iterator, callback and
+native logging failures propagate, retaining completed calls and normal
+iteration cleanup.
+
+## Design and starting evidence
+
+Use the native console as the sole state owner. A small surface-Lykn
+forwarding mechanism and a default façade are the preferred shape. Native
+binding at lookup is worth checking first because it preserves the receiver
+without an extra authored call frame. For host extras, prefer runtime
+delegation over a fixed per-browser name list. An ordinary JavaScript Proxy
+over a separate façade target is one candidate. Prove live lookup, receiver
+binding, property existence and reflection invariants on the selected
+compiler and hosts before choosing the final implementation. Keep any
+browser-dependent behavior in the host. Use `for-of` and a unary call for
+the line helpers.
+
+Source reconnaissance used Lykn's `.worktrees/0.6.x` worktree on
+`release/0.6.x` at `78ffea1d2d93d8f4ed18ed4ee2ef11be89a4df7a`.
+This is a planning reference. Select and rebuild the actual compiler at
+dispatch. The surface reference documents default imports, native receiver
+binding and iteration. The repository stages workspace members from their
+package roots. Earlier scratch execution with Lykn 0.6 and Deno 2.9.6
+confirmed that the multi-clause `format-value` in `examples/surface/contracts.lykn`
+prints the expected three lines through a unary loop and rejects direct use
+as a JavaScript array map callback, which passes three arguments. Use that
+same Lykn definition as the discriminating line-helper test.
+[Surface forms](https://github.com/lykn-lang/lykn/blob/78ffea1d2d93d8f4ed18ed4ee2ef11be89a4df7a/docs/guides/00-lykn-surface-forms.md) ·
+[Build and dist guide](https://github.com/lykn-lang/lykn/blob/78ffea1d2d93d8f4ed18ed4ee2ef11be89a4df7a/docs/guides/15-lykn-cli.md#id-04d-lykn-dist--stage-packages-for-publishing) ·
+[Contracts example](https://github.com/lykn-lang/lykn/blob/78ffea1d2d93d8f4ed18ed4ee2ef11be89a4df7a/examples/surface/contracts.lykn)
+
+Follow the [approved opt-in stdlib model](../../project07-core-library-research/project-plan.md#core-library-research)
+and [Arc01's verified packaging route](../arc01-compatibility-baseline/closing-report.md).
+Build the real `lib/consl` member with `lykn build` and `lykn dist`.
+Check generated manifests, entrypoint, actual JavaScript and claimed
+declarations. Exercise resolution by package name from a fresh consumer
+outside the source and build trees and execute the browser artifact through
+the project's in-app browser route. Inspect real retained import graphs.
+An app with zero stdlib imports retains zero stdlib payload. A standalone
+`consl` consumer imports neither htmx nor SSE. Keep published exports intact
+and quantify the retained façade in actual application bundles. A
+[forwarding declaration shim](../arc07-exported-adt-compatibility/slice01-compiler-and-package-witness/cdc-verification.md)
+by itself provides no evidence of usable staged public types.
+
+## Slice breakdown
+
+| Slice | Usable increment | Input |
+| --- | --- | --- |
+| 01 Standard console package | A real `lib/consl` package with one root default import and all 19 native methods. Stage it, resolve it by package name in a fresh consumer, and prove the base surface in Deno and the in-app browser. | Arc01 packaging/browser route and an approved compiler/source pin |
+| 02 Live host members | Extend the same import to the host's extra methods, data and accessors. Check lookup, absence, reflection, receiver, results and native state on actual hosts. | Slice01 forwarding contract and package |
+| 03 Iterable log helpers | Ship both helpers through the same import with examples and a real multi-clause formatter witness. Stage the composed standalone package. | Slice01's native logging route. Work on the helper internals can run alongside Slice02 when ownership is separate. Compose both before accepting this slice. |
+| 04 htmx logging adoption | Use the accepted package on a real approved Lykn htmx logging path, reproduce native event and error logging, and stage the actual package and browser artifacts. | Slices01–03 and a pinned product caller or logging implementation in the htmx port |
+
+### Slice 01 verification
+
+Compare the 19 named members with the standard. Use real native calls in
+Deno and an isolated browser page. Compare severity and variadic string
+formatting, argument order and object identity where exposed. Exercise native
+counts, groups and timers across direct and façade calls with distinct
+labels, matching the native behavior for defaults and errors. Include a real
+inspection case and a trace. Verify passive import, correct member spellings
+and the installed entrypoint. Keep actual host output and tool exits.
+
+### Slice 02 verification
+
+Record the host's member descriptors and runtime version before exercising
+the staged package. Check a real supported nonstandard method and preserve
+its result, a live property or accessor, symbols, a missing name, normal
+property lookup and no host property mutation. Use actual native state such
+as current Deno group indentation, and browser features only when available.
+Review façade property invariants independently. Treat a source listing of
+a browser method as a candidate check until a real host supplies it.
+
+### Slice 03 verification
+
+Assert exact calls and output for empty and populated iterables, including a
+non-array iterable and mixed values. Run the existing `format-value` witness
+with exactly one argument per call, check interleaved formatting and logging
+order, and assert synchronous error propagation and iteration cleanup. Verify
+the installed root includes the 19 standard methods, live extras, and both
+helpers. Retain the previous host and package checks on the exact composed
+candidate. Document one import and the host availability rules.
+
+### Slice 04 verification
+
+At pinned htmx 2.0.11, `logAll` sets `htmx.logger` to a callback that
+calls console log with event name, element and event detail. `logNone` sets
+the logger to null. The public custom logger takes element, event name and
+detail. Error reporting also calls native console error. Compare the port
+against the pinned upstream scripts using real HTTP/events and the in-app
+browser. Check the native log and error paths, actual values and ordering,
+`logAll`/`logNone` transitions, existing event suppression, and custom logger
+ordering and identity.
+Keep the public htmx contract and the distinction between event objects and
+formatted diagnostics. Check actual htmx and consl staged package resolution,
+generated ESM and classic browser delivery, and the root/SSE import boundary.
+[Pinned upstream logging functions](https://github.com/bigskysoftware/htmx/blob/fa978b24e75fb03c137bf2cdae4fef0e711cf8a1/src/htmx.js#L850-L865) ·
+[Pinned upstream error and event path](https://github.com/bigskysoftware/htmx/blob/fa978b24e75fb03c137bf2cdae4fef0e711cf8a1/src/htmx.js#L2951-L3014)
+
+## Scheduling and acceptance
+
+Slices01–03 can proceed independently of the port's request, swap, ADT, and
+SSE work. Slice04 consumes an actual approved htmx logging caller. The
+dependency applies to the logging adoption path and its delivery evidence.
+Arc05 composes the verified dependency with the chosen htmx package and
+browser formats. The [existing lib/htmx gate](../arc01-compatibility-baseline/arc-plan.md#real-libhtmx-build-and-dist-gate)
+and the project-level htmx, SSE and Canopy parity checks also apply.
+
+Use the [arc ledger](ledger.md) to close the package and adoption claims.
+Preserve source, compiler, host, generated artifact and consumer identities.
+Run real source and runtime checks on the chosen final candidate, including
+the canonical source gate `make check` for implementation changes. Use
+real native console and browser behavior as evidence. Author source and
+new verification logic in Lykn, use normal project commands, and retain
+generated output under ignored target paths. Reconcile open package or
+compiler issues with their owners before relying on affected behavior.
+Pin each slice and issue its assignment when execution is authorized.
+
+## Version history
+
+- 2026-12-13 v1.0. Record the Operator's decision to add `@lykn/consl` as
+  an optional library arc of the htmx port and plan four staged increments.
