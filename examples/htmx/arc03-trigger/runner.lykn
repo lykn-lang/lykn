@@ -375,6 +375,7 @@
       (bind denied-event-shape (cell false))
       (bind filter-denied (document:createElement "button"))
       (set! filter-denied:type "button")
+      (set! filter-denied:tabIndex -1)
       (set! filter-denied:textContent "filter-eval-denied")
       (filter-denied:setAttribute "hx-trigger" "arc03:denied[false]")
       (filter-denied:setAttribute "hx-get" (request-path mode run-id "filter-eval-denied"))
