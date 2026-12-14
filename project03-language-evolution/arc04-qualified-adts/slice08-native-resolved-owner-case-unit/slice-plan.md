@@ -3,7 +3,7 @@ project: project03-language-evolution
 arc: arc04-qualified-adts
 slice: slice08-native-resolved-owner-case-unit
 status: active
-version: "0.4"
+version: "0.5"
 ---
 
 # Native resolved owner and case unit
@@ -77,6 +77,14 @@ lookup after a unit move, payload retrieval in both units, and a successful
 fresh analysis after an error. NO-03 remains open for actual lexical
 owner queries.
 
+[Published release integration](artifacts/release-typed-owner-checkpoint.md)
+fast-forwarded GitHub `release/0.6.x` to `345cdfcd`. The operator opened
+[native lexical field capture](cc-prompt-iteration03.md) from that fetched
+release tip. This bounded delivery captures aliases and forward owners at
+the annotation's top-level declaration frontier and gives those facts a
+real consumer in native tagged-union and constructor declarations. Sol
+reviewed the exact source boundaries and shadowing/fallback proofs.
+
 - Collect typed local declaration and case identities with unit ownership,
   explicit normalized-key and collision facts, actual source occurrence
   binding, forward queries, alias capture and ordinary shadowing. Explain
@@ -97,6 +105,10 @@ owner queries.
   of original LC-02/05 from the first increment.
 
 ## Version history
+
+- 2026-12-13 v0.5. Publish the independently verified declaration and case
+  checkpoint and open native lexical lookup for declared fields at the
+  confirmed release pin.
 
 - 2026-12-13 v0.4. Accept the typed declaration and case checkpoint and
   preserve the lifetime proof correction. Carry the diagnostics to LI-04.

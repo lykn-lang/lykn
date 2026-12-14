@@ -1,5 +1,10 @@
 # Native resolved owner and case unit ledger
 
+2026-12-13. [GitHub release integration](artifacts/release-typed-owner-checkpoint.md)
+fast-forwards the accepted typed checkpoint to `345cdfcd`.
+[Native lexical field capture](cc-prompt-iteration03.md) opens under
+NO-03 at that pin. Later occurrence scopes keep their recorded work.
+
 2026-12-13. [Native typed declaration and case checkpoint](artifacts/typed-native-cdc-verification.md)
 is independently accepted at `345cdfcd`. Actual cross-unit isolation,
 move/recovery, valid output parity and collision diagnostics passed. This
