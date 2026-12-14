@@ -3,7 +3,7 @@ project: project03-language-evolution
 arc: arc04-qualified-adts
 slice: slice10-typed-boundary-prerequisites
 status: active
-version: "1.4"
+version: "1.5"
 depends-on: [slice08-native-resolved-owner-case-unit, slice09-public-resolved-owner-case-unit]
 ---
 
@@ -26,6 +26,9 @@ on the current release. Work continues in the same source worktree on
 `codex/adt-typed-boundaries-06`, preserving the original published
 task branch. [Delivery 02](cc-prompt-iteration02.md) opens the formal
 parameter proof with Luna 6 High and independent Sol 6.1 High.
+The [formal-parameter proof](artifacts/formal-parameter-proof.md)
+records the independently reproduced scope discriminator and generator
+setup mechanism. Formal-parameter code generation remains open.
 
 Luna completed the source and fixture intake. Sol independently checked
 the source and Book pins, existing predicate and assertion paths, and
@@ -112,3 +115,6 @@ Arc06.
 - 2026-12-14 v1.4. Publish the two accepted increments after rebased
   release validation and open the TB-02 formal-parameter proof. Retain
   the callable, iterator, and later composition requirements.
+- 2026-12-14 v1.5. Record the ordinary parameter/body scope and generator
+  formal-phase mechanism proofs, preserving the implementation and
+  iterator obligations.
