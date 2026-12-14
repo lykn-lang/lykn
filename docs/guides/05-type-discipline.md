@@ -48,8 +48,14 @@ keyword. Use `:any` as the explicit opt-out.
 | `:array` | `!Array.isArray(...)` |
 | `:symbol` | `typeof !== "symbol"` |
 | `:bigint` | `typeof !== "bigint"` |
+| `:promise` | non-null object that is an instance of `Promise` |
 | `:any` | No check |
 | `:void` | No return (`:returns` only) |
+
+`:promise` checks for a non-null object satisfying `instanceof Promise`. A
+thenable or an object with a `tag` property alone is not sufficient. This is a
+constructor test, not a settlement check, and it does not read a `then`
+property.
 
 **Rationale**: lykn replaces JSDoc annotations with built-in type
 keywords that the compiler enforces at runtime. Every function boundary

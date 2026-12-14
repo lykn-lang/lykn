@@ -103,6 +103,16 @@ fn build_check(actual: &SExpr, type_keyword: &str, span: Span) -> Option<SExpr> 
             list(vec![atom("typeof"), p]),
             str_lit("function"),
         ])),
+        "symbol" => Some(list(vec![
+            atom("!=="),
+            list(vec![atom("typeof"), p]),
+            str_lit("symbol"),
+        ])),
+        "bigint" => Some(list(vec![
+            atom("!=="),
+            list(vec![atom("typeof"), p]),
+            str_lit("bigint"),
+        ])),
         "object" => Some(list(vec![
             atom("||"),
             list(vec![
@@ -265,6 +275,34 @@ mod tests {
     fn test_function_check() {
         let result = emit_type_check("cb", "function", "f", "arg", Span::default()).unwrap();
         assert!(result.is_list());
+    }
+
+    #[test]
+    fn test_symbol_check() {
+        let result = emit_type_check("value", "symbol", "f", "arg", Span::default()).unwrap();
+        let SExpr::List { values, .. } = &result else {
+            panic!("expected type check");
+        };
+        let SExpr::List { values: check, .. } = &values[1] else {
+            panic!("expected predicate");
+        };
+        assert_eq!(check[0].as_atom(), Some("!=="));
+        assert_eq!(check[1].as_list().unwrap()[0].as_atom(), Some("typeof"));
+        assert!(matches!(&check[2], SExpr::String { value, .. } if value == "symbol"));
+    }
+
+    #[test]
+    fn test_bigint_check() {
+        let result = emit_type_check("value", "bigint", "f", "arg", Span::default()).unwrap();
+        let SExpr::List { values, .. } = &result else {
+            panic!("expected type check");
+        };
+        let SExpr::List { values: check, .. } = &values[1] else {
+            panic!("expected predicate");
+        };
+        assert_eq!(check[0].as_atom(), Some("!=="));
+        assert_eq!(check[1].as_list().unwrap()[0].as_atom(), Some("typeof"));
+        assert!(matches!(&check[2], SExpr::String { value, .. } if value == "bigint"));
     }
 
     #[test]

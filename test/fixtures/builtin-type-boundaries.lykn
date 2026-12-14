@@ -1,0 +1,93 @@
+(bind check-effects (cell 0))
+
+(func check-symbol :args (:symbol value) :returns :string :body
+  (swap! check-effects (fn (:number count) (+ count 1)))
+  (if (= value value) "accepted" "unreachable"))
+(func check-bigint :args (:bigint value) :returns :string :body
+  (swap! check-effects (fn (:number count) (+ count 1)))
+  (if (= value value) "accepted" "unreachable"))
+(func check-promise :args (:promise value :any Promise) :returns :string :body
+  (swap! check-effects (fn (:number count) (+ count 1)))
+  (if (and (not Promise) (= value value)) "accepted" "shadowed"))
+
+(func bind-symbol :args (:any value) :returns :string :body
+  (bind :symbol checked value)
+  (js:typeof checked))
+(func bind-group :args (:any first :any second) :returns :string :body
+  (bind :symbol checked-symbol first :bigint checked-bigint second)
+  (+ (js:typeof checked-symbol) "/" (js:typeof checked-bigint)))
+
+(type Envelope (Box :symbol value))
+(func check-named :args (:Envelope value) :returns :string :body
+  (if (= value value) "accepted" "unreachable"))
+
+(func return-symbol :args (:any value) :returns :symbol :body value)
+(func return-bigint :args (:any value) :returns :bigint :body value)
+(func return-promise :args (:any value) :returns :promise :body value)
+
+(genfunc yield-symbol :args (:any value) :yields :symbol :body (yield value))
+(func consume-symbol-yield :args (:any value) :returns :string :body
+  (bind stream (yield-symbol value))
+  (get (stream:next) :value)
+  "accepted")
+
+(async (func async-promise-wrapper :args () :returns :any :body "resolved"))
+(func check-async-promise :args () :returns :string :body
+  (bind :promise result (async-promise-wrapper))
+  (js:typeof result))
+
+(func tagged-value :args () :returns :any :body (obj :tag "Fake"))
+(func thenable-value :args () :returns :any :body
+  (bind candidate (obj))
+  (Object:defineProperty candidate "then"
+    (obj :get (fn () (throw (new Error "then getter was read")))))
+  candidate)
+
+(func attempt :args (:string label :function thunk) :returns :any :body
+  (try
+    (bind result (thunk))
+    (return (array label "accepted" (js:typeof result)))
+    (catch problem
+      (return (array label problem:name problem:message)))))
+(func observe-effect :args (:string label :function thunk) :returns :any :body
+  (reset! check-effects 0)
+  (bind result (attempt label thunk))
+  (array result (express check-effects)))
+(func attempt-class :args (:string label :function thunk) :returns :any :body
+  (try
+    (thunk)
+    (return (array label "accepted"))
+    (catch problem (return (array label problem:name)))) )
+
+(console:log (JSON:stringify (array
+  (attempt "symbol:param" (fn () (check-symbol (Symbol "boundary"))))
+  (attempt "symbol:tagged" (fn () (check-symbol (tagged-value))))
+  (attempt "symbol:primitive" (fn () (check-symbol 7)))
+  (attempt "symbol:null" (fn () (check-symbol null)))
+  (attempt "bigint:param" (fn () (check-bigint (BigInt "42"))))
+  (attempt "bigint:tagged" (fn () (check-bigint (tagged-value))))
+  (attempt "bigint:primitive" (fn () (check-bigint 7)))
+  (attempt "bigint:null" (fn () (check-bigint null)))
+  (attempt "promise:param-shadow" (fn () (check-promise (Promise:resolve 42) null)))
+  (attempt "promise:tagged" (fn () (check-promise (tagged-value) null)))
+  (attempt "promise:primitive" (fn () (check-promise 7 null)))
+  (attempt "promise:null" (fn () (check-promise null null)))
+  (attempt "promise:thenable" (fn () (check-promise (thenable-value) null)))
+  (attempt "symbol:bind" (fn () (bind-symbol (Symbol "boundary"))))
+  (attempt "symbol:bind-tagged" (fn () (bind-symbol (tagged-value))))
+  (attempt "grouped:bind" (fn () (bind-group (Symbol "boundary") (BigInt "42"))))
+  (attempt "symbol:field" (fn () (Box (Symbol "boundary"))))
+  (attempt "named:tagged-control" (fn () (check-named (tagged-value))))
+  (attempt "symbol:return" (fn () (return-symbol (Symbol "boundary"))))
+  (attempt "symbol:return-tagged" (fn () (return-symbol (tagged-value))))
+  (attempt "bigint:return" (fn () (return-bigint (BigInt "42"))))
+  (attempt "promise:return" (fn () (return-promise (Promise:resolve 42))))
+  (attempt "promise:async-bind" (fn () (check-async-promise)))
+  (attempt "symbol:yield" (fn () (consume-symbol-yield (Symbol "boundary"))))
+  (attempt-class "symbol:yield-tagged" (fn () (consume-symbol-yield (tagged-value))))
+  (observe-effect "symbol:effect-valid" (fn () (check-symbol (Symbol "boundary"))))
+  (observe-effect "symbol:effect-tagged" (fn () (check-symbol (tagged-value))))
+  (observe-effect "bigint:effect-valid" (fn () (check-bigint (BigInt "42"))))
+  (observe-effect "bigint:effect-tagged" (fn () (check-bigint (tagged-value))))
+  (observe-effect "promise:effect-valid" (fn () (check-promise (Promise:resolve 42) null)))
+  (observe-effect "promise:effect-tagged" (fn () (check-promise (tagged-value) null))))))
