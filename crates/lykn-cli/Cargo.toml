@@ -17,6 +17,7 @@ serde_json = "1"
 sha2 = "0.10.9"
 tempfile = "3"
 thiserror = "2"
+unicode-width = { version = "0.2", default-features = false }
 
 [lib]
 name = "lykn_cli"

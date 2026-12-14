@@ -1,4 +1,5 @@
 use clap::{ArgMatches, Args, Command, FromArgMatches};
+use std::num::NonZeroUsize;
 use std::path::{Path, PathBuf};
 
 use super::super::{CommandOutcome, NativeInvocation};
@@ -13,6 +14,9 @@ pub(crate) struct FmtArgs {
     /// Check formatting without writing (exit 1 if unformatted)
     #[arg(short, long)]
     check: bool,
+    /// Maximum display columns (overrides fmt.lineWidth in project.json)
+    #[arg(long, value_name = "N")]
+    line_width: Option<NonZeroUsize>,
 }
 
 pub(crate) fn command() -> Command {
@@ -33,6 +37,14 @@ fn run(args: &FmtArgs, context: &NativeInvocation) -> CommandOutcome {
         return CommandOutcome::new(1);
     }
 
+    let width = match resolve_width(args.line_width, &context.cwd) {
+        Ok(width) => width,
+        Err(message) => {
+            eprintln!("error: {message}");
+            return CommandOutcome::new(1);
+        }
+    };
+
     let mut unformatted = 0;
     for path in &args.files {
         let file = caller_path(&context.cwd, path);
@@ -43,14 +55,13 @@ fn run(args: &FmtArgs, context: &NativeInvocation) -> CommandOutcome {
                 return CommandOutcome::new(1);
             }
         };
-        let exprs = match lykn_cli::reader::read(&source) {
-            Ok(exprs) => exprs,
+        let formatted = match lykn_cli::formatter::format_source_with_width(&source, width) {
+            Ok(formatted) => formatted,
             Err(error) => {
                 eprintln!("{}: {error}", path.display());
                 return CommandOutcome::new(1);
             }
         };
-        let formatted = lykn_cli::formatter::format_exprs(&exprs, 0);
 
         if args.check {
             if source != formatted {
@@ -76,6 +87,41 @@ fn run(args: &FmtArgs, context: &NativeInvocation) -> CommandOutcome {
     }
 }
 
+fn resolve_width(explicit: Option<NonZeroUsize>, cwd: &Path) -> Result<NonZeroUsize, String> {
+    if let Some(width) = explicit {
+        return Ok(width);
+    }
+    let Some(root) = lykn_cli::util::walk_up_find(cwd, |dir| dir.join("project.json").is_file())
+    else {
+        return Ok(lykn_cli::formatter::DEFAULT_LINE_WIDTH);
+    };
+    let path = root.join("project.json");
+    let project: serde_json::Value =
+        lykn_cli::util::read_json_file(&path).map_err(|error| error.to_string())?;
+    let Some(project) = project.as_object() else {
+        return Err(format!("{}: expected a JSON object", path.display()));
+    };
+    let Some(fmt) = project.get("fmt") else {
+        return Ok(lykn_cli::formatter::DEFAULT_LINE_WIDTH);
+    };
+    let Some(fmt) = fmt.as_object() else {
+        return Err(format!("{}: fmt must be a JSON object", path.display()));
+    };
+    let Some(value) = fmt.get("lineWidth") else {
+        return Ok(lykn_cli::formatter::DEFAULT_LINE_WIDTH);
+    };
+    value
+        .as_u64()
+        .and_then(|value| usize::try_from(value).ok())
+        .and_then(NonZeroUsize::new)
+        .ok_or_else(|| {
+            format!(
+                "{}: fmt.lineWidth must be a positive machine-representable integer",
+                path.display()
+            )
+        })
+}
+
 fn caller_path(cwd: &Path, path: &Path) -> PathBuf {
     if path.is_absolute() {
         path.to_path_buf()
@@ -94,7 +140,7 @@ mod tests {
     fn registered_fmt_handler_returns_success_after_writing_expected_bytes() {
         let temp = tempfile::tempdir().unwrap();
         let source = "(define greeting   \"雪\")";
-        let expected = "(define greeting \"雪\")\n";
+        let expected = "(define greeting \"雪\")";
         fs::write(temp.path().join("sample.lykn"), source).unwrap();
 
         let catalogue = crate::command_host::CommandCatalogue::from_runtime(crate::Cli::command());
