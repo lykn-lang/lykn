@@ -1,8 +1,8 @@
 ---
 project: project09-htmx-port
 arc: arc07-exported-adt-compatibility
-status: planned
-version: "1.0"
+status: active
+version: "1.1"
 planned-release: null
 depends-on: [arc01-compatibility-baseline]
 ---
@@ -14,6 +14,23 @@ own Lykn module, and match on its fields in that same module using the compiler
 the port will actually build with. Verify the result through the real package
 and browser delivery routes. Where the port uses the pattern, prove one
 representative call path while preserving htmx's public JavaScript contract.
+
+## Authorized execution
+
+On 2026-12-13 the Operator authorized Autonomous Mode for Slice01 only,
+with Sol 6.1/high as CDC and Luna 6/high for implementation and fresh
+independent review. Local scoped commits are authorized. Stop after Slice01;
+Slice02, integration, remote mutation, publication and release remain outside
+this execution decision. The [Slice01 plan](slice01-compiler-and-package-witness/slice-plan.md)
+records exact worktree ownership, role assignments, gates and artifact homes.
+
+Arc01 recorded actual compiler `2d0470ea`; no later active port compiler pin
+exists in current Project09 records. Slice01 explicitly selects
+`72c7e3e5140e9f0043c27ae02f8fcca3bb2a1830` as its port verification pin,
+the remote release/0.6.x tip checked at dispatch. Its dedicated task branch is
+`codex/project09-arc07-slice01-adt-witness`, worktree
+`/Users/oubiwann/lab/lykn/lang/.worktrees/project09-arc07-slice01`.
+This selection does not relabel Arc01 or Project08 historical observations.
 
 ## Starting evidence
 
@@ -121,6 +138,10 @@ dispatch requires its own scoped execution decision. This planning packet
 creates no source assignment or release action.
 
 ## Version history
+
+- 2026-12-13 v1.1 — Operator starts Slice01 only in Autonomous Mode with
+  explicit contributor models. Establish its current port verification pin
+  separately from the historical Arc01 compiler.
 
 - 2026-12-13 v1.0 — Open the planning arc for htmx's use of the verified #9
   behavior. Record the later native ownership change and the conditional

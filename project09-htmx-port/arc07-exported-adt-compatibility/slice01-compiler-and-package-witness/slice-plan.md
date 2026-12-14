@@ -1,0 +1,110 @@
+---
+project: project09-htmx-port
+arc: arc07-exported-adt-compatibility
+slice: slice01-compiler-and-package-witness
+status: active
+version: "1.0"
+---
+
+# Compiler and package witness
+
+Verify issue #9 at the compiler selected for the next htmx port work, and prove
+that its owner-module pattern survives a real `lib/htmx` build, dist and fresh
+consumer. This is a verification candidate, not integration or a release.
+
+## Current preflight and authority
+
+The Operator authorized Slice01 only in Autonomous Mode on 2026-12-13:
+“Let's commit the Arc07 plan, then kick off Slice 01 in Autonomous Mode with
+Sol 6.1/high and Luna 6/high. Verify #9 on the port's compiler pin and through
+the real lib/htmx build/dist gate.” Stop after this slice; do not open Slice02.
+
+CDC is the explicitly selected Sol 6.1/high context. CC and the subsequent
+fresh independent reviewer are OpenAI gpt-6-luna/high contexts, as selected by
+the Operator. Two-contributor arrangement with an additional fresh independent
+review context for reproduced acceptance. Its reviewer writes
+`cdc-verification.md`, identifying its actual context; CDC owns coordination
+and retrospective, and does not claim that review as its own execution.
+
+Planning is `/Users/oubiwann/lab/lykn/lang/.worktrees/planning`, branch
+`planning`, starting at `fe85f5c4d80620fad6fd57119238c31abc696a79`.
+Dedicated source is `/Users/oubiwann/lab/lykn/lang/.worktrees/project09-arc07-slice01`,
+branch `codex/project09-arc07-slice01-adt-witness`, starting clean at
+`72c7e3e5140e9f0043c27ae02f8fcca3bb2a1830`. CC owns its mutable build outputs
+and the slice evidence subtree while executing; CDC waits for its handoff before
+mutating that subtree. All other worktrees and unrelated changes are protected.
+Local scoped commits are authorized; no merge, rebase, remote push, publication,
+remote CI, or Slice02 work is authorized.
+
+Arc01's recorded compiler was `2d0470ea3ecddfe63bad77eeb062815021bf7314`.
+Project09 has no later active compiler pin or implementation branch. This slice
+therefore establishes `72c7e3e5140e9f0043c27ae02f8fcca3bb2a1830` as its explicit
+port verification pin, selected from current release/0.6.x. It is not a claim
+that the historical fixture used those bytes. Project08's `9e67f980` pass and
+`1a1cb052` regression source remain distinct historical evidence.
+
+## Scope and engineering route
+
+Reuse the exact committed issue forms and stronger paired fixtures from
+Project08 `1a1cb052`, without using its compiler binaries. The only difference
+between paired source fixtures must be the export wrapper. Build the native
+CLI from the selected clean pin and import the public compiler from that same
+pin. Both original forms print `42`; both stronger forms print
+`[42,["getter-text",29],["a","b"],"guard-fallback"]`.
+
+Copy Arc01 Slice02's actual `lib/htmx` workspace fixture to a new scratch home.
+Add a separate owner module containing an inline exported typed ADT and local
+match, expose an ordinary function through the root, and call it from a fresh
+consumer of actual `lykn dist` bytes. Keep root and opt-in SSE entrypoints and
+sibling-helper positive controls. Compile that fixture owner with the native
+and public paths. Check generated JavaScript and required `.d.ts` paths without
+hand-editing generated files. Imported-constructor typed matching is excluded.
+
+Build both the ESM and classic browser delivery forms from the actual staged
+fixture and exercise owner matching through the ordinary function. Use a tiny
+Lykn-authored HTTP server and browser page, with original #9 output and stronger
+fixture output visible. Root owns in-app browser interaction when supplied a
+ready loopback URL, expected values and hashes. Deno execution of a browser
+bundle alone must not be reported as an in-app browser observation.
+
+Use a deliberate expected-value mismatch through the same real comparator as
+the positive result (or reuse the real historical failing native compiler).
+No compiler repair is authorized: a same-module failure returns to Project08
+with exact pin and witness; a delivery discrepancy is classified separately.
+This bounded verification stops at acceptance, an identified real failure, or
+unavailable prerequisite requiring Operator resolution.
+
+## Proof and artifacts
+
+Artifacts live in `artifacts/` because reproducible witness source and distinct
+command/runtime receipts are needed for review. Generated outputs stay in
+ignored `target/` directories under disposable scratch/source homes. Preserve
+significant failed attempts and their true exits. Record versions, source pins,
+commands, output, consumed artifact hashes and limitations in
+`artifacts/reproduction.md`; do not manufacture a log per trivial command.
+
+Required gates are native/public pair, stronger fixture, negative comparator,
+real fixture `lykn build` and `lykn dist`, both staged entrypoints, fresh
+consumer, generated declarations where emitted, browser ESM/classic compilation
+and real in-app execution. Run source `make check` if source implementation or
+tests change; otherwise exact-pin native build plus the explicit behavioral and
+package gates establish this evidence-only slice, not a full compiler audit.
+Independent reviewer reproduces every newly proposed done row.
+
+## Applied guidance and readiness
+
+Testing 1.3.0 Validation Gates, Proportionate Proof and Execution substrate:
+use real compiler/stage/runtime paths, a rejected expected value through the
+same comparator, and distinguish source, package and browser observations.
+Collaboration Framework 3.2.0 Independent Verification: CC evidence remains
+attested until a fresh reviewer replays it. Lykn skill Types & Pattern Matching
+and project AGENTS: keep owner-local typed matching, ordinary function exports,
+source-root packages and generated output untouched. Existing Arc01 fixture
+and Project08 exact paired witness are inspected and supply executable shapes.
+Consequential choices are resolved; local helper names and port selection are
+CC discretion. No new library API or compiler behavior is authorized.
+
+## Assignment history
+
+- 2026-12-13: `cc-prompt.md`, initial Slice01 assignment, active. No predecessor.
+  Endpoint is independent Slice01 acceptance; five corrective iterations maximum.

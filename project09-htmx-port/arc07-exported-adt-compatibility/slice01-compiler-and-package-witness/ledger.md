@@ -1,0 +1,9 @@
+# Compiler and package witness ledger
+
+| ID | Criterion | Verify | Significance | Origin | Status | Evidence | Notes |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| HW-01 | Actual compiler selection and baseline provenance are explicit | Inspect Project09/Arc01 records and exact source revision; record native/public tool identity and artifact hashes | serious | HA-01, Operator pin request | open | | Historical 2d0470ea and Project08 baseline remain distinct from selected 72c7e3e5. |
+| HW-02 | Native and public same-module #9 behavior passes with a discriminating oracle | Run original exported/unexported pair for 42, exact stronger pair for field names, renamed bindings, declaration order, once-only reads and fallback; reject a deliberately wrong expectation with the real comparator | correctness-grade | HA-01 | open | | Exact committed Project08 fixtures; no mocks or fake CLIs. |
+| HW-03 | Owner-local typed matching works through actual staged htmx package consumers | Real lib/htmx lykn build/dist, fresh copied stage, root ordinary function call and opt-in SSE; inspect import graph, values, syntax and emitted declaration paths; compare native/public fixture compilation | correctness-grade | HA-02, Arc01 package gate | open | | No imported typed-match claim. |
+| HW-04 | Actual browser delivery executes the package witness | Build ESM/classic from staged package, identify hashes, execute in-app via real loopback HTTP and observe exact owner-match outputs | correctness-grade | HA-02 | open | | Root supplies in-app witness; reviewer independently reruns affected artifacts. |
+| HW-05 | Scope, discrepancy ownership and handoff are complete | Independent full row walk, scope diff and slice-to-arc bubble-up; preserve failures and unrun gates; CDC retrospective | serious | Framework closure | open | | Slice02 and higher-scale acceptance remain open. |
