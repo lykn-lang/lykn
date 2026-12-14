@@ -23,3 +23,14 @@ The three-source candidate provides the first half of the host lessons.
 The [layout review](artifacts/layout-review.md) is the only durable
 supporting artifact. Later host lessons and the wider width policy remain
 in their own scopes. Operator review gates golden adoption.
+
+## Requested layout refinement and source update
+
+CC applied the Operator's nested async layout in
+[iteration 01](cc-prompt-iteration01.md), commit `1c2a67c9`. The change
+is whitespace-only in the Fetch example. The generated JavaScript was
+byte-identical before and after. At the Operator's request, CDC then
+rebased the task commits onto the verified linear release tip.
+The active review candidate is `6d71fa0c6687bd684b8ea53789678a5dad0ad79a`.
+The [updated verification](cdc-verification.md#async-refinement-and-linear-rebase)
+covers the rebased source and all fourteen examples.

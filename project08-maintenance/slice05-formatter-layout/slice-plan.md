@@ -87,6 +87,12 @@ short-circuit macro and goal planning. Its local pin is
 [third set paths and hashes](../../project10-surface-examples/arc01-core-language-lessons/slice03-state-and-macros/artifacts/layout-review.md#approved-golden-source)
 identify the accepted bytes. This pin contains all eleven approved core files.
 
+The Project 10 task branch was rebased onto the linear release tip
+`9e67f980`. The accepted source sets are byte-identical. Their equivalent
+commits on the rebased branch are `1a5acb9a` (starter), `ba819705`
+(data and collections), and `fa4a7132` (state and macros). The original
+pins above remain the historical acceptance references.
+
 ## Parallel handoff for Project 09
 
 **First executable result.** Get agreement on representative layouts and
@@ -117,3 +123,5 @@ of the port feasibility decision and of #9. Suggested task branch
 - 2026-12-13 v1.4. Recorded the four approved data and collections goldens.
 - 2026-12-13 v1.5. Recorded the four approved state and macros goldens and
   the eleven-file core corpus pin.
+- 2026-12-13 v1.6. Recorded the equivalent approved source pins after the
+  Project 10 branch rebase onto linear release history.

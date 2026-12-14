@@ -37,3 +37,38 @@ unused-binding advisories on stderr, while lint had no findings.
 The exact-pin normal `make check` passed in the verified space-free clone.
 Build, lint and Rust tests passed, alongside 1,592 suite tests with 73 steps
 and 482 documentation tests. These three examples remain layout candidates.
+
+## Async refinement and linear rebase
+
+Independent review reproduced the whitespace-only requested layout at
+`1c2a67c9f60a756578cbaea19b7871d74f50c9e4`. Its three async wrappers
+each contain a nested complete func, and the real compiler produced
+byte-identical JS before and after the layout change. Fetch check,
+lint and run passed in a private snapshot.
+
+CDC verified that the GitHub and local `release/0.6.x` tips both resolved
+to `9e67f9800a15e6747977ea5ba83a0ae389d8a4cf`. GitHub allowed rebase
+and squash, with merge commits disabled. No remote task branch was
+present. The task range relative to its old base `64161801` had ten
+commits and zero merges. The old base was outside the new release
+ancestry, so CDC preserved recovery branch
+`backup/project10-pre-linear-rebase-1c2a67c9` and explicitly replayed
+only the task range on top of the verified release tip. The result is
+`6d71fa0c6687bd684b8ea53789678a5dad0ad79a`.
+
+Git range-diff marked all ten patches equal. The binary patch and all
+fourteen example files compared byte-identical before and after the
+rebase. The release tip is an ancestor, the release-to-task range
+contains ten commits and zero merges, and the worktree and diff checks
+are clean. The branch inherits the release's linear-history AGENTS.md.
+The reviewer independently confirmed the exact new base, source scope,
+layout and byte-equivalence.
+
+At the rebased pin CDC rebuilt the actual compiler and ran `make check`
+in a space-free checkout, with all Rust, build and lint gates passing,
+1,660 suite tests with 73 steps and 482 documentation tests. The rebased
+compiler produced the same JS before and after the Fetch layout change.
+All 14 direct checks, lints and runs passed. Every stdout line matched
+its earlier oracle, and the two host messaging runs retain their known
+unused-binding advisories. The revised host layout candidate is ready
+for the Operator's golden adoption decision.

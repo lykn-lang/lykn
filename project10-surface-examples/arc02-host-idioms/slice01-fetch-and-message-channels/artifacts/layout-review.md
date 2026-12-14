@@ -32,3 +32,22 @@ bindings even though lint and runtime output pass.
 The runtime checks use real data URLs and MessageChannel. The Fetch
 example shows order of initiation and awaiting. It makes no throughput
 or HTTP transport claims. Layout approval is pending before #10 adoption.
+
+## Requested async layout at the rebased pin
+
+The Operator requested that the wrapper open on its own line and the
+entire function be indented under it. All three Fetch functions use
+this layout at `6d71fa0c6687bd684b8ea53789678a5dad0ad79a`:
+
+```lykn
+(async
+  (func read-body
+    :args (:string url)
+    :returns :string
+    :body
+    (bind response (await (fetch url)))
+    (await (response:text))))
+```
+
+The other two host layouts retain their previously reviewed bytes.
+This is the revised layout candidate. [Verification and history](../cdc-verification.md#async-refinement-and-linear-rebase)

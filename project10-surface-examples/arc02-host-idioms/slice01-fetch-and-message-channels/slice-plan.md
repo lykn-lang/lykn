@@ -34,3 +34,11 @@ It passed independent verification and full `make check`. Read
 [the verification record](cdc-verification.md) and
 [the layout comparison](artifacts/layout-review.md). The Operator layout
 decision remains open before golden adoption.
+
+## Revised candidate
+
+[Iteration 01](cc-prompt-iteration01.md) applied the Operator's nested
+async layout. The task branch was then rebased at the Operator's request.
+The current layout-review revision is `6d71fa0c6687bd684b8ea53789678a5dad0ad79a`
+on the verified `release/0.6.x` base `9e67f980`. See the
+[rebase evidence](cdc-verification.md#async-refinement-and-linear-rebase).
