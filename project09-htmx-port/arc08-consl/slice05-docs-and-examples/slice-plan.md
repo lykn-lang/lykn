@@ -3,7 +3,7 @@ project: project09-htmx-port
 arc: arc08-consl
 slice: slice05-docs-and-examples
 status: active
-version: "1.4"
+version: "1.5"
 planned-release: null
 depends-on: [slice01-standard-console-package, slice02-live-host-members, slice03-iterable-log-helpers]
 related: [project10-surface-examples, project08-maintenance]
@@ -255,7 +255,8 @@ Five corrective iterations maximum. No automatic source integration/release.
 | 2026-12-14 | cc-prompt.md | Operator authorized remaining Arc08; compose accepted helpers with current docs/examples and Book | continued by iteration01 |
 | 2026-12-14 | cc-prompt-iteration01.md | Actual contracts baseline fails before formatter; authorize two supported guard spellings and exact corrected-native output comparison; refresh actual Book baseline439/0 | continued by iteration02 |
 | 2026-12-14 | cc-prompt-iteration02.md | Explicitly approved904b13a5 composition at946f61ab releases four files, preserves current layouts and makes actual local first-program setup concrete | continued by iteration03 |
-| 2026-12-14 | cc-prompt-iteration03.md | Actual browser shim rejects static imports; retain valid no-import shim and document/use supported staged compiled-ESM route without runtime changes | active |
+| 2026-12-14 | cc-prompt-iteration03.md | Actual browser shim rejects static imports; retain valid no-import shim and document/use supported staged compiled-ESM route without runtime changes | continued by iteration04 |
+| 2026-12-14 | cc-prompt-iteration04.md | Duncan reviewed examples and requests both true threading double-log bodies use scalar log-lines; preserve branch boundaries, legacy failure and no #10 repin | active |
 
 v1.1 refreshes the previously planned slice with actual source/book homes,
 explicit cherry-pick authority, preservation/golden boundaries and executable
@@ -278,3 +279,11 @@ actual in-app compiled-ESM positive. [Iteration03](cc-prompt-iteration03.md) kee
 the no-import shim demonstration, resolves module package documentation and
 preserves D-2612-BSMI as an open runtime design gap. The seventeen reviewed
 layout candidate hashes are frozen pending Operator disposition; no #10 repin.
+
+v1.5 records the Operator's positive example review and specific threading
+refinement via [iteration04](cc-prompt-iteration04.md). Its two actual consecutive
+bodies become complete scalar lines; if-let alternatives remain distinct. Other
+reviewed layouts are approved in substance, and the seventeen exact hashes stay
+frozen without #10 adoption. Root supplied all33 successful native source paired-
+output baselines, including the documented macro continuation; Book compile-only
+coverage remains separately characterized.
