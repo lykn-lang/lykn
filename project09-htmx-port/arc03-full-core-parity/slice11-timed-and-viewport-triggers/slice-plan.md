@@ -1,6 +1,6 @@
 ---
 status: planned
-version: "0.3"
+version: "0.4"
 depends-on: [slice04-trigger-language-and-activation]
 blocks: [slice05-request-values-and-validation]
 ---
@@ -126,7 +126,72 @@ This draft preserves the retained timed contract and its dependency boundary;
 it neither claims behavior from parser field presence nor authorizes implementation
 before the complete packet and predecessor acceptance.
 
+## Prepared real-browser representatives, still unissued
+
+CDC re-read the exact pinned upstream timed bodies245–285/466–480/770–903/
+996–1114/1144–1182/1240–1373, API423 and wildcard136/143 alongside source
+processPolling2409 onward, ordinary timer branches2600 onward, reveal/load/
+addTriggerHandler2670–2797 and response286 branch4947–4950. These are source
+design inputs, not reproduced native results. Root asked for this readiness
+work in parallel with S04; its acceptance gate and mutable source lease remain
+unchanged. No source implementation is assigned by this draft.
+
+| Representative | Genuine stimulus and discriminating observations | Remaining exact-method boundary |
+| --- | --- | --- |
+| Delay/throttle positive and zero | Actual served Lykn runner, started by one native CUA Run, dispatches each original10ms burst in one browser task. Record event timestamps, immediate DOM and synchronous htmx:trigger/configRequest observations, then real HTTP and subsequent50ms phase. Zero variants await each real response before the next action and must deliver all four. Positive throttle sends the first burst action immediately and suppresses the remaining burst; positive delay sends none during that task and later coalesces. A later delayed action must be awaited rather than leak beyond the receipt. | Actual DOM programmatic actions are labeled separately from the native Run. No fake server.respond or fake clock invocation is credited. |
+| Native timed controls | Separate visible buttons with click delay:100ms and click throttle:100ms receive actual root native clicks. Record click default state, actual htmx:trigger/request timestamps and resulting DOM. The adapted100ms interval is named independently of the original10ms burst. | A single native click checks the native event-to-timed-request path; coalescing and suppression come from the precisely timed actual task burst, not assumed UI speed. |
+| Load and reprocess | Fresh real navigation proves automatic load request without a fixture process call. Inserted naked load delay:50ms with the original immutable hx-on::trigger body proves Response→Done. Exact API423 topology starts beforeend, then changes to afterbegin and calls actual process: one request and text test remain. Load true/false filters have distinct request1/0 and marker controls. | Private makeEvent and public event helper calls not actually executed remain API09 obligations; real underlying native Events and visible load behavior are separately recorded. |
+| Polling and cleanup | Real every10ms origin returns200 for requests1–5 and286 on6; record actual statuses, polling state and bounded post-cancel counts. The false-filter5ms subject stays unchanged while its ordinary positive sibling responds. Separate1358 removes the trigger and calls process before the first callback, recording canonical timeout defined→undefined and unchanged marker/count after the real30ms window. | If real in-flight request overlap exposes queued-request policy, retain it as an actual06 composition dependency rather than imitate the old synchronous fake network. No timer field is fabricated. |
+| Revealed geometry | Use actual fixed-top elements for initial visible reveal and a genuinely below-viewport element for scrollIntoView plus actual scroll observation. Preserve two subjects, revealed+click1→2 and unrelated revealedToTheWorld0. For1059 establish the watcher with another processed subject before inserting the unprocessed one, scroll, then process normally and observe the deferred afterProcess delivery. | The original private initHash deletion is not executed by the genuine unprocessed-node alternative and stays an explicit method-specific09 disposition. Root native scroll, real programmatic scrollIntoView and actual emitted events are distinguished. |
+| Intersection root and threshold | Actual open DOM with a real overflow root, offscreen target and stable dimensions; observe zero before entry, real geometry/intersection on entry, and positive request after crossing. Use real root/threshold variants and paired selector wrappers. Invalid:0.5 captures each actual syntax event's error/token/source own/present/defined fields before any disposition. | The1042 HeadlessChrome conditional stays recorded; the in-app supported functionality is an explicit real adaptation with no UA spoof. Source1272's apparent non-null source discrepancy is unresolved until the actual reference run. |
+| Prior wildcard and ordinary regression | Actual wildcard config-request bodies from source136/143 run on native load/reveal, then representative staged ESM and genuine classic ordinary click/filter/form behavior is replayed through the same actual package graph. | Public API/configuration/queue/full response policy owners stay09/06/07, not silently waived by timed success. |
+
+For positive delay's monotonic interval, record raw performance.now values and
+the measured clock resolution. A provisional2ms measurement allowance for a
+10ms interval is a declared observation tolerance, not timer replacement; flag
+coarser resolution explicitly. The primary causal discriminator is no delivery
+in the input task versus later real delivery. Use bounded real-event waits
+(initially2s for HTTP/timed phases and5s for viewport phases) and preserve timeout
+receipts. These deadlines limit fixture waits, not product performance claims.
+Any changed allowance after observed reference behavior must be disclosed with
+the original observations, not silently enlarged to make a result pass.
+
+Source286 cancellation is inside the accepted beforeSwap.shouldSwap branch.
+Do not cancel all polling merely on HTTP286 irrespective of actual response
+cancellation/no-swap decisions. The ordinary representative uses an accepted
+swap; complete response-policy combinations remain the07/06 composition owners.
+No general intersection-observer disconnect policy should be invented: follow
+the actual source initialization and listener/deinit ownership, including its
+limitations, while preserving the real disconnected-request guard.
+
+### Actual integration points to recheck at accepted S04 entry
+
+Current provisional259 source process-element installs every parsed spec through
+install-trigger-listener; handle-ordinary-trigger directly emits htmx:trigger
+then invokes the action. Factor the existing action invocation so ordinary
+Event delivery and eventless load/poll can share disabled cleanup/request
+behavior without manufacturing an Event. A small private invoke-trigger-action
+helper is a recommended shape; exact signature is finalized against accepted
+S04 rather than prescribed from a mutable predecessor. Timed dispatch belongs
+after the source changed/once state updates, delay cancellation and throttle
+guard in the ordinary handler. Specialized reveal/intersection/load/poll
+installation belongs at the per-spec installation boundary before setting
+firstInitCompleted, retaining canonical state identity and actual listenerInfos.
+
+The current request's event:type button fallback is under explicit existing
+S04 TR-05 correction; recheck its final routing/value split before11. Preserve
+actual undefined triggeringEvent for load/poll in requestConfig, and separately
+construct only the real private filter Event specified by source. No changes
+to full values/validation05, scheduling06 or public APIs09 are inferred here.
+Actual final source, allowlist, guide-section application, full23-case assertion
+map, package graphs and independent acceptance still belong to the full open
+packet at entry. This preparation reduces that remaining work without bypassing
+predecessor acceptance or dispatching implementation early.
+
 Version0.2 adds real-task/response-order and reveal prerequisites without issuing
 an assignment or changing the23-record population.
 Version0.3 records private poll-filter event versus missing request-event roles,
 and exact timer cleanup ownership, after re-reading polling/listener paths.
+Version0.4 prepares real native/programmatic timing/viewport representatives,
+source286 cancellation condition and actual provisional S04 integration points;
+it remains unissued and dependent on independently accepted S04.
