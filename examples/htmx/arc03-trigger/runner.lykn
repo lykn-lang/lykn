@@ -16,6 +16,18 @@
   (bind result (await (response:json)))
   result:request))
 
+(async (func wait-response-count
+  :args (:string mode :string run-id :string case-name :number expected)
+  :returns :number
+  :body
+  (bind started (Date:now))
+  (bind observed (cell (await (response-count mode run-id case-name))))
+  (while (and (< (express observed) expected) (< (- (Date:now) started) 5000))
+    (do
+      (await (new Promise (fn (:function resolve) (setTimeout resolve 25))))
+      (reset! observed (await (response-count mode run-id case-name)))))
+  (express observed)))
+
 (func record-case
   :args (:any output :string mode :string run-id :any definition :number actual)
   :returns :void
@@ -24,7 +36,7 @@
     (obj :mode mode :run-id run-id :case definition:id
          :source definition:source
          :line definition:line
-         :phase "real HTTP count after native Run/fixture controls and programmatic DOM actions"
+         :phase "real HTTP count after native Run/Tab/fixture controls and programmatic DOM actions"
          :actual actual
          :expected definition:expected
          :executed true
@@ -58,6 +70,45 @@
          :actual null :expected expected :executed false :pass false))
   null)
 
+(func record-unexecuted-focus-phase
+  :args (:any output :string mode :string run-id :string phase :number expected-count :boolean focus-in-phase)
+  :returns :void
+  :body
+  (record-unexecuted output mode run-id (template "TR05-" phase "-trusted") "native focus transition adapted from parameters.js:127,173" (if focus-in-phase 127 173) "focus event isTrusted" true)
+  (record-unexecuted output mode run-id (template "TR05-" phase "-button-state-before") "parameters.js:127,173 focused submitter then outside-form focusout" (if focus-in-phase 127 173) "actual lastButtonClicked before requestSubmit" focus-in-phase)
+  (record-unexecuted output mode run-id (template "TR05-" phase "-count") "requestSubmit wire adaptation of parameters.js:127,173" (if focus-in-phase 127 173) "real HTTP count after focus phase" expected-count)
+  (record-unexecuted output mode run-id (template "TR05-" phase "-submitter-null") "requestSubmit() without a supplied submitter" 127 "SubmitEvent.submitter is null" true)
+  (record-unexecuted output mode run-id (template "TR05-" phase "-method") "actual HTTP method from the focus/value adaptation" (if focus-in-phase 127 173) "real HTTP method" "POST")
+  (record-unexecuted output mode run-id (template "TR05-" phase "-body") "actual HTTP values from the focus/value adaptation" (if focus-in-phase 127 173) "real HTTP body" (if focus-in-phase "focusSubmit=focusValue" ""))
+  (record-unexecuted output mode run-id (template "TR05-" phase "-button-state-after") "actual form record after request value collection" 3664 "lastButtonClicked after actual request" true)
+  null)
+
+(async (func run-native-focus-phase
+  :args (:any form :any form-data :any button :any submitter-events :any assertions :any status :any native-focus-completed :string mode :string run-id :number expected-count :string phase :boolean trusted)
+  :returns :void
+  :body
+  (bind focus-in-phase (= phase "focusin"))
+  (bind state-before (= (get form-data "lastButtonClicked") button))
+  (record-value assertions mode run-id (template "TR05-" phase "-trusted") "native focus transition adapted from parameters.js:127,173" (if focus-in-phase 127 173) "focus event isTrusted" trusted true)
+  (record-value assertions mode run-id (template "TR05-" phase "-button-state-before") "parameters.js:127,173 focused submitter then outside-form focusout" (if focus-in-phase 127 173) "actual lastButtonClicked before requestSubmit" state-before focus-in-phase)
+  (form:requestSubmit)
+  (bind count (await (wait-response-count mode run-id "native-focus-submit" expected-count)))
+  (record-value assertions mode run-id (template "TR05-" phase "-count") "requestSubmit wire adaptation of parameters.js:127,173" (if focus-in-phase 127 173) "real HTTP count after focus phase" count expected-count)
+  (bind request (await (response-request mode run-id "native-focus-submit")))
+  (bind submitter-index (- expected-count 1))
+  (bind actual-submitter-null (= (get (express submitter-events) submitter-index) null))
+  (record-value assertions mode run-id (template "TR05-" phase "-submitter-null") "requestSubmit() without a supplied submitter" 127 "SubmitEvent.submitter is null" actual-submitter-null true)
+  (record-value assertions mode run-id (template "TR05-" phase "-method") "actual HTTP method from the focus/value adaptation" (if focus-in-phase 127 173) "real HTTP method" (if request request:method "missing") "POST")
+  (record-value assertions mode run-id (template "TR05-" phase "-body") "actual HTTP values from the focus/value adaptation" (if focus-in-phase 127 173) "real HTTP body" (if request request:body "missing") (if focus-in-phase "focusSubmit=focusValue" ""))
+  (bind state-after (= (get form-data "lastButtonClicked") (if focus-in-phase button null)))
+  (record-value assertions mode run-id (template "TR05-" phase "-button-state-after") "actual form record after request value collection" 3664 "lastButtonClicked after actual request" state-after true)
+  (if focus-in-phase
+    (set! status:textContent "Focus request recorded; press Tab once to move focus to the neutral field")
+    (do
+      (reset! native-focus-completed true)
+      (set! status:textContent "Focusout request recorded; click the source button, then the tracked submitter")
+      null))))
+
 (func request-path
   :args (:string mode :string run-id :string case-name)
   :returns :string
@@ -71,6 +122,7 @@
   :body
   (bind owner (document:createElement "button"))
   (set! owner:type "button")
+  (set! owner:tabIndex -1)
   (set! owner:textContent case-name)
   (owner:setAttribute "hx-trigger" trigger)
   (owner:setAttribute "hx-get" (request-path mode run-id case-name))
@@ -101,17 +153,41 @@
       (bind once-button (document:getElementById "case-once"))
       (bind multi-button (document:getElementById "case-multi"))
       (bind changed-input (document:getElementById "case-changed"))
+      (bind controller (document:getElementById "run-cases"))
+      (set! default-button:tabIndex -1)
+      (set! once-button:tabIndex -1)
+      (set! multi-button:tabIndex -1)
+      (set! changed-input:tabIndex -1)
+      (record-value (express assertions) mode run-id "TR05-focus-start-active-element" "native Run click retains the keyboard focus anchor" 127 "actual document.activeElement before Tab" document:activeElement:id "run-cases")
       (default-button:click)
       (once-button:click)
       (once-button:click)
       (multi-button:click)
       (multi-button:dispatchEvent
         (new CustomEvent "arc03:probe" (obj :bubbles true :cancelable true)))
+      (record-value (express assertions) mode run-id "TR03-changed-intermediate-zero" "upstream test/attributes/hx-trigger.js:20 changed starts without requests" 20 "real HTTP count before first changed input" (await (response-count mode run-id "changed")) 0)
       (set! changed-input:value "first")
       (changed-input:dispatchEvent (new Event "input" (obj :bubbles true :cancelable true)))
+      (bind changed-first-count (await (wait-response-count mode run-id "changed" 1)))
+      (record-value (express assertions) mode run-id "TR03-changed-intermediate-one" "upstream test/attributes/hx-trigger.js:20 changed admits first value" 20 "real HTTP count after first changed input" changed-first-count 1)
       (set! changed-input:value "second")
       (changed-input:dispatchEvent (new Event "input" (obj :bubbles true :cancelable true)))
+      (bind changed-second-count (await (wait-response-count mode run-id "changed" 2)))
+      (record-value (express assertions) mode run-id "TR03-changed-intermediate-two" "upstream test/attributes/hx-trigger.js:20 changed admits second value" 20 "real HTTP count after second changed input" changed-second-count 2)
       (changed-input:dispatchEvent (new Event "input" (obj :bubbles true :cancelable true)))
+      (record-value (express assertions) mode run-id "TR03-changed-repeated-value" "upstream test/attributes/hx-trigger.js:20 repeated value is suppressed" 20 "real HTTP count after repeated unchanged input" (await (response-count mode run-id "changed")) 2)
+
+      (bind once-node-owner (create-request-owner api mode run-id "once-node-first" "arc03:onceFirst once, arc03:onceSecond once"))
+      (bind once-other-owner (create-request-owner api mode run-id "once-other-owner" "arc03:onceSecond once"))
+      (once-node-owner:dispatchEvent (new CustomEvent "arc03:onceFirst" (obj :bubbles true :cancelable true)))
+      (bind once-first-count (await (wait-response-count mode run-id "once-node-first" 1)))
+      (record-value (express assertions) mode run-id "TR04-once-node-first" "upstream htmx.js:2598 node-level once accepts first specification" 2598 "first specification count on one owner" once-first-count 1)
+      (once-node-owner:dispatchEvent (new CustomEvent "arc03:onceSecond" (obj :bubbles true :cancelable true)))
+      (record-value (express assertions) mode run-id "TR04-once-node-second" "upstream htmx.js:2598 node-level once blocks later specification" 2598 "shared real request key remains at one after second specification" (await (response-count mode run-id "once-node-first")) 1)
+      (once-other-owner:dispatchEvent (new CustomEvent "arc03:onceSecond" (obj :bubbles true :cancelable true)))
+      (once-other-owner:dispatchEvent (new CustomEvent "arc03:onceSecond" (obj :bubbles true :cancelable true)))
+      (bind once-other-count (await (wait-response-count mode run-id "once-other-owner" 1)))
+      (record-value (express assertions) mode run-id "TR04-once-independent-owner" "upstream htmx.js:2598 once state belongs to each owner" 2598 "independent owner count after two events" once-other-count 1)
 
       ;; Public triggerSpecsCache exposes source parser records and exact array identity.
       (bind previous-cache api:config:triggerSpecsCache)
@@ -120,6 +196,7 @@
       (bind work-area (document:getElementById "work-area"))
       (bind empty-trigger (document:createElement "button"))
       (set! empty-trigger:type "button")
+      (set! empty-trigger:tabIndex -1)
       (empty-trigger:setAttribute "hx-trigger" "")
       (bind empty-trigger-events (cell 0))
       (bind empty-trigger-spec (cell ""))
@@ -213,6 +290,7 @@
       (bind owner-button (document:createElement "button"))
       (set! owner-button:id "owner-button-custom")
       (set! owner-button:type "button")
+      (set! owner-button:tabIndex -1)
       (set! owner-button:name "ownerButton")
       (set! owner-button:value "ownerValue")
       (owner-button:setAttribute "hx-post" (request-path mode run-id "owner-button-custom"))
@@ -236,9 +314,18 @@
       (filter-compound:dispatchEvent compound-event)
       (set! compound-event:bar true)
       (filter-compound:dispatchEvent compound-event)
-      (bind filter-this (create-request-owner api mode run-id "filter-this" "arc03:this[this.classList.contains('doIt')]"))
-      (filter-this:classList:add "doIt")
-      (filter-this:dispatchEvent (new CustomEvent "arc03:this" (obj :bubbles true :cancelable true)))
+      (bind filter-this (document:createElement "form"))
+      (set! filter-this:id "filter-this")
+      (filter-this:setAttribute "hx-trigger" "click[this.classList.contains('bar')]" )
+      (filter-this:setAttribute "hx-get" (request-path mode run-id "filter-this"))
+      (set! filter-this:textContent "Not Called")
+      (work-area:appendChild filter-this)
+      (api:process filter-this)
+      (filter-this:click)
+      (record-value (express assertions) mode run-id "TR02-this-filter-negative" "upstream test/attributes/hx-trigger.js:1183-1192 this reference begins false" 1183 "real HTTP count before adding bar class" (await (response-count mode run-id "filter-this")) 0)
+      (filter-this:classList:add "bar")
+      (filter-this:click)
+      (record-value (express assertions) mode run-id "TR02-this-filter-positive" "upstream test/attributes/hx-trigger.js:1183-1192 this reference reads the current form" 1183 "real HTTP count after adding bar class" (await (wait-response-count mode run-id "filter-this" 1)) 1)
 
       (set! window:globalFun (fn (:any event) event:bar))
       (bind filter-global-function (create-request-owner api mode run-id "filter-global-function" "arc03:globalFun[globalFun(event)]"))
@@ -338,6 +425,7 @@
       (bind option-error-token (cell ""))
       (bind option-error-owner (document:createElement "button"))
       (set! option-error-owner:type "button")
+      (set! option-error-owner:tabIndex -1)
       (option-error-owner:setAttribute "hx-trigger" "arc03:option mystery once")
       (option-error-owner:addEventListener "htmx:syntax:error"
         (fn (:any event)
@@ -385,14 +473,77 @@
       (bind detached-tracked-before-removal (cell false))
       (bind detached-tracked-after-removal (cell false))
       (bind detached-form-data (cell null))
+      (bind native-focus-in-started (cell false))
+      (bind native-focus-out-started (cell false))
+      (bind native-focus-in-trusted (cell false))
+      (bind native-focus-out-trusted (cell false))
+      (bind native-focus-completed (cell false))
+      (bind focus-submit-events (cell #a()))
       (bind finish-native-controls (cell null))
       (bind native-controls-promise
         (new Promise (fn (:function resolve) (reset! finish-native-controls resolve))))
       (bind native-timeout-id (cell null))
 
+      (bind focus-form (document:createElement "form"))
+      (set! focus-form:id "arc03-native-focus-form")
+      (focus-form:setAttribute "hx-post" (request-path mode run-id "native-focus-submit"))
+      (focus-form:setAttribute "hx-trigger" "submit")
+      (bind focus-result (document:createElement "div"))
+      (set! focus-result:id "arc03-native-focus-result")
+      (work-area:appendChild focus-result)
+      (focus-form:setAttribute "hx-target" "#arc03-native-focus-result")
+      (work-area:appendChild focus-form)
+      (bind focus-submit-button (document:createElement "button"))
+      (set! focus-submit-button:id "arc03-native-focus-button")
+      (set! focus-submit-button:type "submit")
+      (set! focus-submit-button:tabIndex 0)
+      (set! focus-submit-button:name "focusSubmit")
+      (set! focus-submit-button:value "focusValue")
+      (set! focus-submit-button:textContent "Native Tab focus submitter")
+      (focus-form:appendChild focus-submit-button)
+      (bind focus-neutral-input (document:createElement "input"))
+      (set! focus-neutral-input:id "arc03-native-focus-neutral")
+      (set! focus-neutral-input:type "text")
+      (set! focus-neutral-input:placeholder "Neutral focus destination")
+      (work-area:appendChild focus-neutral-input)
+      (api:process focus-form)
+      (bind focus-form-data (get focus-form "htmx-internal-data"))
+      (set! status:textContent "Press Tab to focus the submitter button; after the first request, press Tab again to focus the neutral field")
+      (focus-form:addEventListener "submit"
+        (fn (:any event)
+          (do
+            (bind submitter-values (express focus-submit-events))
+            (submitter-values:push event:submitter)
+            null)))
+      (focus-form:addEventListener "focusin"
+        (fn (:any event)
+          (if (and (= event:target focus-submit-button) (not (express native-focus-in-started)))
+            (do
+              (reset! native-focus-in-started true)
+              (reset! native-focus-in-trusted event:isTrusted)
+              (setTimeout
+                (fn ()
+                  (run-native-focus-phase focus-form focus-form-data focus-submit-button focus-submit-events
+                    (express assertions) status native-focus-completed mode run-id 1 "focusin" (express native-focus-in-trusted)))
+                0))
+            null)))
+      (focus-form:addEventListener "focusout"
+        (fn (:any event)
+          (if (and (= event:target focus-submit-button) (not (express native-focus-out-started)))
+            (do
+              (reset! native-focus-out-started true)
+              (reset! native-focus-out-trusted event:isTrusted)
+              (setTimeout
+                (fn ()
+                  (run-native-focus-phase focus-form focus-form-data focus-submit-button focus-submit-events
+                    (express assertions) status native-focus-completed mode run-id 2 "focusout" (express native-focus-out-trusted)))
+                0))
+            null)))
+
       (bind from-source-button (document:createElement "button"))
       (set! from-source-button:id "arc03-native-source-button")
       (set! from-source-button:type "button")
+      (set! from-source-button:tabIndex -1)
       (set! from-source-button:name "foreignButton")
       (set! from-source-button:value "must-not-be-included")
       (set! from-source-button:textContent "Native click source button for DIV owner")
@@ -409,7 +560,7 @@
           (do
             (reset! from-native-clicked true)
             (reset! from-native-click-trusted event:isTrusted)
-            (if (and (express detached-native-clicked) (express detached-native-click-trusted))
+            (if (and (express detached-native-clicked) (express detached-native-click-trusted) (express native-focus-completed))
               ((express finish-native-controls) true)
               null))))
 
@@ -425,6 +576,7 @@
       (bind detached-button (document:createElement "button"))
       (set! detached-button:id "arc03-detached-submitter")
       (set! detached-button:type "button")
+      (set! detached-button:tabIndex -1)
       (set! detached-button:name "detachedButton")
       (set! detached-button:value "must-not-be-included")
       (detached-button:setAttribute "formaction" (request-path mode run-id "detached-route-override"))
@@ -448,12 +600,12 @@
                     (detached-form:removeChild detached-button)
                     (reset! detached-tracked-after-removal (= (get detached-data "lastButtonClicked") detached-button))
                     (detached-form:dispatchEvent (new CustomEvent "arc03:detachedRequest" (obj :bubbles true :cancelable true)))
-                    (if (and (express from-native-click-trusted) (express detached-native-click-trusted))
+                    (if (and (express from-native-click-trusted) (express detached-native-click-trusted) (express native-focus-completed))
                       ((express finish-native-controls) true)
                       null)))
                 0))
             null)))
-      (set! status:textContent "Waiting for native clicks: click the source button, then the tracked submitter button")
+      (set! status:textContent "Press Tab to focus the submitter button; after the first request, press Tab again to focus the neutral field")
       (bind native-timeout-promise
         (new Promise (fn (:function resolve) (reset! native-timeout-id (setTimeout (fn () (resolve false)) 60000)))))
       (bind native-actions-completed
@@ -461,8 +613,14 @@
       (clearTimeout (express native-timeout-id))
       (bind native-controls-timed-out (not native-actions-completed))
       (if native-controls-timed-out
-        (set! status:textContent "Native controls timed out; one or more required native clicks are missing")
+        (set! status:textContent "Native controls timed out; a required native focus or click action is missing")
         null)
+      (if (express native-focus-in-started)
+        null
+        (record-unexecuted-focus-phase (express assertions) mode run-id "focusin" 1 true))
+      (if (express native-focus-out-started)
+        null
+        (record-unexecuted-focus-phase (express assertions) mode run-id "focusout" 2 false))
       (await (new Promise (fn (:function resolve) (setTimeout resolve 500))))
 
       (if (express from-native-clicked)
@@ -520,13 +678,14 @@
           (record-unexecuted (express assertions) mode run-id "TR05-detached-route-hx-request" "actual detached override request headers" 4347 "HX-Request" "true")
           (record-unexecuted (express assertions) mode run-id "TR05-detached-route-hx-trigger" "actual detached override request headers" 4347 "HX-Trigger" "detached-form-owner")))
 
+      (record-value (express assertions) mode run-id "TR04-once-node-final-count" "upstream htmx.js:2598 triggeredOnce remains set on the owner node" 2598 "shared request key after all later actions" (await (response-count mode run-id "once-node-first")) 1)
       (for-of definition cases
         (record-case (express assertions) mode run-id definition (await (response-count mode run-id definition:id))))
       (bind passed (cell true))
       (for-of assertion (express assertions)
         (if (not assertion:pass) (reset! passed false) null))
       (bind receipt
-        (obj :source "compiled Lykn runner using programmatic DOM events and real HTTP"
+        (obj :source "compiled Lykn runner using native keyboard controls, programmatic DOM events and real HTTP"
              :mode mode
              :run-id run-id
              :checks (express assertions)
