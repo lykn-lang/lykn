@@ -1,0 +1,9 @@
+# Request construction ledger
+
+| ID | Criterion | Verify | Significance | Origin | Status | Evidence | Notes |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| RQ-01 | Native form/input activation and ordinary successful controls preserve source semantics | Real native submit/edit, browser FormData, duplicate/checked/multiple/disabled and named submitter override HTTP receipts | correctness-grade | CR-02, pinned request contract | open | | No synthetic activation or fixture extraction engine. |
+| RQ-02 | Basic verbs construct actual URL/body/headers correctly | GET/DELETE query/null body; POST/PUT/PATCH URLencoded body, repeated pairs/existing query, actual HX and Content-Type server observations | correctness-grade | CR-02 | open | | Multipart and full value inheritance remain Arc03. |
+| RQ-03 | Public request details and cancellation remain ordinary/live | configRequest mutable field reread to HTTP; shared live XHR/responseInfo; zero-hit pre-send cancellations versus ignored beforeSend cancellation | correctness-grade | CR-02, mutable event contract | open | | Do not conflate progress details or beforeSwap cancellation. |
+| RQ-04 | Selected status/no-swap/error routes retain response outcomes | Real200/204/404 plus accepted no-swap200 and canceled404, DOM/events/flag absence/error distinctions against upstream | correctness-grade | CR-02/03, Arc07 caller contract | open | | Actual selected statuses only; full error/network policy remains Arc03. |
+| RQ-05 | Product/package/repository and independent close remain valid | Actual clean build/dist/fresh export consumer/affected graphs+ESM/classic, standalone stock test-suite, exact-commit make check, independent row walk and CDC retro | serious | CR-04/05 | open | | Preserve previous/fresh bytes and exact UI denominator, continue Slice03 after acceptance. |
