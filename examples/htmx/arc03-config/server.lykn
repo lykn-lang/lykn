@@ -4,6 +4,7 @@
 (bind observer-file "target/lykn/htmx-browser/arc03-config-observer.js")
 (bind driver-esm-file "target/lykn/htmx-browser/arc03-config-driver-esm.js")
 (bind driver-global-file "target/lykn/htmx-browser/arc03-config-driver-global.js")
+(bind driver-dual-file "target/lykn/htmx-browser/arc03-config-driver-dual.js")
 (bind late-driver-file "target/lykn/htmx-browser/arc03-config-late-driver.js")
 (bind classic-file "target/lykn/htmx-browser/arc03-config-classic.js")
 (bind counts (new Map))
@@ -21,6 +22,7 @@
   :body
   (match case-name
     ("meta-truthy" "<meta name=\"htmx-config\" content=\"{&quot;defaultSwapStyle&quot;:&quot;outerHTML&quot;,&quot;indicatorClass&quot;:&quot;custom-indicator&quot;,&quot;requestClass&quot;:&quot;custom-request&quot;,&quot;inlineStyleNonce&quot;:&quot;arc03-nonce&quot;,&quot;arc03Unknown&quot;:17}\"><meta name=\"htmx-config\" content=\"{&quot;defaultSwapStyle&quot;:&quot;none&quot;}\">")
+    ("meta-absent" "")
     ("meta-false" "<meta name=\"htmx-config\" content=\"false\">")
     ("meta-null" "<meta name=\"htmx-config\" content=\"null\">")
     ("meta-zero" "<meta name=\"htmx-config\" content=\"0\">")
@@ -60,11 +62,16 @@
       (template "<button id=\"run-response\" hx-get=\"" path "\" hx-target=\"#swap-target\" hx-swap=\"innerHTML swap:0ms settle:0ms\" hx-on:htmx:config-request='window.elt = {foo: true,&#10;                                                             bar: false}'>Run</button>"))
     ("wildcard-multiple"
       (template "<button id=\"run-response\" hx-get=\"" path "\" hx-target=\"#swap-target\" hx-swap=\"innerHTML swap:0ms settle:0ms\" hx-on:htmx:config-request='window.elt = {foo: true,&#10;                                                             bar: false}&#10;' hx-on:htmx:after-request='window.foo = true'>Run</button>"))
+    ("wildcard-innerHTML"
+      (template "<button id=\"run-response\" hx-get=\"" path "\" hx-target=\"#swap-target\" hx-swap=\"innerHTML swap:0ms settle:0ms\">Swap</button>"))
+    ("wildcard-cleanup"
+      (template "<button id=\"run-response\" hx-get=\"" path "\" hx-target=\"#wildcard-container\" hx-swap=\"innerHTML swap:0ms settle:0ms\">Replace</button>"))
     ("wildcard-dash"
       "<button id=\"run-response\" hx-on-click='window.foo = true'>Run</button>")
     ("eval-disabled"
       (template "<button id=\"run-response\" hx-get=\"" path "\" hx-target=\"#swap-target\" hx-swap=\"innerHTML swap:0ms settle:0ms\" hx-on:click='window.foo = true'>Run</button>"))
     ("meta-truthy" (template "<button id=\"run-response\" hx-get=\"" path "\" hx-target=\"#swap-target\">Run</button>"))
+    ("meta-absent" (template "<button id=\"run-response\" hx-get=\"" path "\" hx-target=\"#swap-target\">Run</button>"))
     ("meta-false" (template "<button id=\"run-response\" hx-get=\"" path "\" hx-target=\"#swap-target\">Run</button>"))
     ("meta-null" (template "<button id=\"run-response\" hx-get=\"" path "\" hx-target=\"#swap-target\">Run</button>"))
     ("meta-zero" (template "<button id=\"run-response\" hx-get=\"" path "\" hx-target=\"#swap-target\">Run</button>"))
@@ -86,10 +93,12 @@
       ("upstream" "<script src=\"/upstream.js\"></script>")
       ("classic" "<script src=\"/pkg/htmx/classic.js\"></script>")
       ("late" "")
+      ("dual" "")
       (_ "<script type=\"module\" src=\"/pkg/htmx/mod.js\"></script>")))
   (bind driver
     (match mode
       ("esm" "<script type=\"module\" src=\"/driver-esm.js\"></script>")
+      ("dual" "<script type=\"module\" src=\"/driver-dual.js\"></script>")
       ("late" "<script src=\"/late-driver.js\"></script>")
       (_ "<script type=\"module\" src=\"/driver-global.js\"></script>")))
   (template
@@ -98,6 +107,9 @@
     "</head><body><main><h1>Arc03 config " mode " " case-name "</h1>"
     (action-markup mode case-name)
     "<div id=\"swap-target\">initial-target</div>"
+    (if (= case-name "wildcard-cleanup")
+      "<div id=\"wildcard-container\"><button id=\"foo\" hx-on:click=\"window.tempCount++;\">Old</button></div>"
+      "")
     "<output id=\"observer-status\">Waiting</output><pre id=\"final-observation\">No receipt</pre>"
     "</main></body></html>"))
 
@@ -132,13 +144,17 @@
         "<div id=\"swap-target\">updated-external-second</div>"
         (if (= response-case "external-first")
           "<strong id=\"external-first-marker\">first-response</strong>"
+          (if (= response-case "wildcard-innerHTML")
+            "<button id=\"bar\" hx-on:click=\"window.bar = true\">Bar</button>"
+            (if (= response-case "wildcard-cleanup")
+              "<button id=\"foo\" hx-on:click=\"window.tempCount++;\">increment</button>"
           (if (or (= response-case "wildcard-parameter")
               (= response-case "wildcard-htmx-dash")
               (= response-case "wildcard-double-colon")
               (= response-case "wildcard-double-dash")
               (= response-case "wildcard-data"))
             body
-            "<strong id=\"response-marker\">updated-response</strong>")))))
+            "<strong id=\"response-marker\">updated-response</strong>")))))))
   (response response-body "text/html; charset=utf-8")))
 
 (async (func handle-request
@@ -161,6 +177,8 @@
       (response (await (Deno:read-text-file observer-file)) "text/javascript; charset=utf-8"))
     ("/driver-esm.js"
       (response (await (Deno:read-text-file driver-esm-file)) "text/javascript; charset=utf-8"))
+    ("/driver-dual.js"
+      (response (await (Deno:read-text-file driver-dual-file)) "text/javascript; charset=utf-8"))
     ("/driver-global.js"
       (response (await (Deno:read-text-file driver-global-file)) "text/javascript; charset=utf-8"))
     ("/late-driver.js"

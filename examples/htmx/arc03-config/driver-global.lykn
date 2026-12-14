@@ -5,6 +5,9 @@
 (bind before-swap-style htmx:config:defaultSwapStyle)
 (bind before-target (document:getElementById "swap-target"))
 
+(if (= case-name "wildcard-cleanup") (set! window:tempCount 0))
+(if (= case-name "wildcard-innerHTML") (set! window:bar false))
+
 (set! window:__arc03Driver
   (obj :before-swap-style before-swap-style
        :before-config-plain (= (Object:getPrototypeOf before-config) Object:prototype)))
