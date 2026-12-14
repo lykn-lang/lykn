@@ -427,3 +427,98 @@ root owns any later action. A06-08/09 rolling closure, P08-11 human acceptance,
 unrelated Arc04 and D-2612-DWRT remain open. All earlier numeric/editor,
 source-freshness, public-v1/local-or-staged-v2, compiler-host, cache/concurrency,
 Windows and cross-file atomicity boundaries remain unchanged.
+
+## Ubuntu disposition — PASS at3d; newer release composition pending
+
+Reviewer: sole independent final-composition verifier, GPT-6.1-Sol/high.
+Date:2026-12-13 CST (2026-12-14 UTC). This append preserves all preceding
+HOLD, local-PASS and pending-Linux observations at their actual dates/inputs.
+
+I independently inspected the official saved run metadata and raw job archive
+for [run49186786470, attempt1](https://github.com/lykn-lang/lykn/actions/runs/49186786470),
+push event at witness893839d9c11d55ab8ee24279719af2421d8711e6. The observed
+run interval was00:42:25–00:46:38Z on2026-12-14 (Dec13 local); the single
+witness job and every executed step have success conclusions. This run was
+already present when root checked after Duncan's current explicit approval.
+Root did not publish or trigger it this turn; its publisher/initiator is not
+established here. Current approval is not attributed retrospectively to that
+earlier run. No duplicate push, rerun or new product execution was needed.
+
+### Exact inputs and raw-evidence recovery
+
+The archive records checkout893, followed by the successful exact-product
+guard `git diff --exit-code 3d8d9c9c1328a87090c00808fb78fc0ff086856f HEAD -- . ':(exclude).github/workflows/arc06-linux-witness.yml'`.
+This is the previously reviewed sole44-line workflow addition, parent3d,
+with product treeb27d6a0e0fe6be7f996791e3e0cd608fa65b5fc2. The exclusion
+is only that workflow; the product under test is exactly the reviewed3d.
+
+The first saved `gh run view --log` output is retained as
+[final-integration-ubuntu-49186786470.log](final-integration-ubuntu-49186786470.log),
+SHA256 `3b1dd514ce19ed1f1c4ce9760dce29990ed4348086d524ebd92312a0df1301aa`.
+It has4,166 lines and omits the latter gate output: line4032 ends midway
+through semantic_roles, then line4033 starts package inclusion. I held the
+Linux verdict when that gap was found; step success alone was insufficient.
+
+Root recovered the official complete job-log archive, retained unchanged as
+[final-integration-ubuntu-49186786470.zip](final-integration-ubuntu-49186786470.zip),
+SHA256 `dc1e32e541139324e4305a7031b04feaefa88e41df4b5bcf9c83908e3dd6772a`.
+Its `witness/12_Run unchanged canonical gate.txt` contains12,534 lines,
+SHA256 `4ecb0f1b275a88f959d55021d0ba5cf77c41b50c801e8dbffffab0c23d28eb90`;
+my native comparison against the recovered gate text exits0. The complete
+archive closes the first-log omission. The saved
+[metadata JSON](final-integration-ubuntu-49186786470-metadata.json) has SHA256
+`03a044db370f20e82aa8943e6668b4dddf3f68b13bb994f6b98759b91b483cc2`.
+I checked all three durable hashes independently.
+
+### Actual Linux gate and package disposition
+
+Actual OS is Ubuntu26.04.1 LTS, x86_64 GNU/Linux, kernel7.0.0-1020-azure.
+Actual tools are rustc1.97.0 (2d8144b78), Deno2.9.6 x86_64-unknown-linux-gnu,
+V8 15.0.245.2-rusty and TypeScript6.0.3. The frozen-lockfile assertion-cache
+prerequisite ran before the unchanged `make check`, with NO_COLOR1 and
+RUST_TEST_NOCAPTURE1. The archive and metadata agree on successful completion.
+
+The actual full bar includes release build, Clippy, rustfmt, syntax and
+lint197 files; Rust unit populations109/259/1257; native semantic4 and
+semantic_roles59; source-module10; current test-compiler bridge1; generated
+provider11 (including the actual JS/native emission/same-Rust-host witness);
+add15, local-override15, package1, package-dist9 and scaffold2. All have zero
+failed/ignored/filtered tests in their full target populations. The20 package
+unit controls and4 embedded-cache controls are individually green inside the
+full unit runs, including FS-root rejection/scoped positives and exact-byte
+cache freshness/owned concurrent materialization. The remaining Rust target
+and doctest result summaries are green. Rust error annotations in the two
+compile-fail doctests are expected diagnostics; both tests pass.
+
+The main corpus finishes1660 passed (73 steps),0 failed. Documentation
+generation reports22 files/482 blocks/15 skipped and finishes482 passed,0
+failed. The last gate line is `All checks passed (build + lint + test)`.
+The package-dist publication control explicitly reports a simulated publish
+and successful dry run. `cargo package -p lykn-cli --list` succeeds and
+includes onboarding.rs, test_compiler.rs, test-compile.lykn, test-resolve.lykn,
+the bundled generator source/templates/assets/config and affected test inputs.
+The final `git diff --exit-code` succeeds with no tracked differences.
+Package listing is inclusion evidence, not a package publication claim.
+
+### Applicability and bounded technical verdict
+
+**PASS for source3d/book2f with exact-product Ubuntu witness893.** The held
+Linux condition for the complete28-row S01–03 disposition above is met at
+these immutable inputs. The rebased Mac full gate, actual book2f431/0 gate,
+render/help coherence and my fresh16 retain their recorded identities. My
+earlier51 plus actual same-consumer public-v1/generated-local-v2, repeat/noop,
+integrity refusal/recovery and paired manifest/lock byte comparisons remain
+applicable through the explicit unchanged-path/13-equal-patch disposition
+above; they are not relabelled as new Linux manual executions. S04's9 and
+S05's3 accepted rows remain separately attributed. No further product claim
+or general compiler-host/concurrency/atomicity/Windows claim is added.
+
+During this review root reported release/0.6.x had advanced to
+345cdfcd30edd6e26a16e7713780d64ab6df9433, including new native ADT ownership/
+lifecycle changes. That release is divergent from3d. This PASS does not cover
+its new composition: no fast-forward integration or current-release canonical
+closure is recommended until the rebased candidate and affected gates have
+their own disposition. The28 rows are technically met at3d/2f; CDC retains
+the latest-release closing gate. A06-08/09 rolling closure, P08-11 human
+acceptance, unrelated Arc04 and D-2612-DWRT remain open. This append is the
+sole new review record; source/book/Git/build outputs were not mutated.
