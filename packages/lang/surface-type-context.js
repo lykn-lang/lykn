@@ -12,6 +12,16 @@ const PRELUDE_CASES = [
   ["Err", ["error"]],
 ];
 
+const BUILTIN_TYPES = new Set([
+  "any", "number", "string", "boolean", "function", "object", "array",
+  "symbol", "bigint", "promise", "void",
+]);
+
+function isLexicalOwnerName(name) {
+  return typeof name === "string" && name.length > 0 &&
+    !/[:.[\]]/.test(name);
+}
+
 /**
  * Create fresh type metadata for one public expansion.
  *
@@ -23,7 +33,94 @@ const PRELUDE_CASES = [
 export function createSurfaceTypeContext() {
   const ownerFacts = new WeakMap();
   const caseFacts = new WeakMap();
+  const requestFacts = new WeakMap();
+  const scopeFacts = new WeakMap();
+  const declarationOwners = new WeakMap();
+  const bindingEventFacts = new WeakMap();
+  const sourceBindingEvents = new WeakMap();
+  const outputBindingEvents = new WeakMap();
+  const outputOwnerBindings = new WeakMap();
+  const publishedModuleOwners = new WeakSet();
   const flatCases = new Map();
+  const declarationsByName = new Map();
+  const requests = [];
+  let sealed = false;
+  const rootScope = Object.freeze(Object.create(null));
+  scopeFacts.set(rootScope, { parent: null, entries: new Map() });
+
+  const requireOpen = () => {
+    if (sealed) throw new TypeError("surface type context is sealed");
+  };
+
+  const makeRequest = (rawName, scope, metadata = {}) => {
+    requireOpen();
+    if (!isLexicalOwnerName(rawName) || BUILTIN_TYPES.has(rawName) || !scopeFacts.has(scope)) return null;
+    const handle = Object.freeze(Object.create(null));
+    const metadataSnapshot = Object.freeze({
+      ...metadata,
+      slot: Array.isArray(metadata.slot) ? Object.freeze([...metadata.slot]) : metadata.slot,
+    });
+    requestFacts.set(handle, { rawName, scope, metadata: metadataSnapshot, resolution: undefined });
+    requests.push(handle);
+    return handle;
+  };
+
+  const resolveRequest = (handle) => {
+    const seen = new Set();
+    let current = handle;
+    while (current) {
+      if (seen.has(current)) return null;
+      seen.add(current);
+      const fact = requestFacts.get(current);
+      if (!fact || fact.metadata.kind === "case") return null;
+      if (fact.resolution !== undefined) return fact.resolution;
+      let frame = fact.scope;
+      let aliasRequest = null;
+      let blocked = false;
+      while (frame) {
+        const frameFact = scopeFacts.get(frame);
+        if (!frameFact) return null;
+        if (frameFact.entries.has(fact.rawName)) {
+          const entry = frameFact.entries.get(fact.rawName);
+          if (entry.kind === "owner-alias") aliasRequest = entry.request;
+          else if (entry.kind === "owner") return entry.owner;
+          else blocked = true;
+          break;
+        }
+        frame = frameFact.parent;
+      }
+      if (blocked) return null;
+      if (aliasRequest) {
+        current = aliasRequest;
+        continue;
+      }
+      const declarations = declarationsByName.get(fact.rawName) ?? [];
+      return declarations.length === 1 ? declarations[0] : null;
+    }
+    return null;
+  };
+
+  const linkEventToResult = (event, result) => {
+    const eventFact = bindingEventFacts.get(event);
+    if (!eventFact?.request) return;
+    const outputs = Array.isArray(result) ? result : [result];
+    const output = outputs.find((candidate) => candidate && typeof candidate === "object");
+    if (!output) return;
+    const existing = outputBindingEvents.get(output) ?? [];
+    if (!existing.includes(event)) outputBindingEvents.set(output, [...existing, event]);
+  };
+
+  const updatesForEvent = (event, names) => {
+    const fact = bindingEventFacts.get(event);
+    if (!fact) return new Map();
+    const result = new Map();
+    for (const name of names) {
+      if (name === fact.name && fact.request) {
+        result.set(name, { kind: "owner-alias", request: fact.request });
+      }
+    }
+    return result;
+  };
 
   for (const [rawName, fields] of PRELUDE_CASES) {
     const handle = Object.freeze(Object.create(null));
@@ -39,8 +136,181 @@ export function createSurfaceTypeContext() {
   }
 
   return {
+    rootScope,
+
+    /** Add a persistent exact-spelling value frame; absent entries are barriers. */
+    extendScope(parent, names, updates = new Map()) {
+      requireOpen();
+      if (!scopeFacts.has(parent)) throw new TypeError("foreign surface type scope");
+      const entries = new Map();
+      for (const name of names) {
+        if (isLexicalOwnerName(name)) entries.set(name, updates.get(name) ?? { kind: "barrier" });
+      }
+      for (const [name, update] of updates) {
+        if (isLexicalOwnerName(name)) entries.set(name, update);
+      }
+      if (entries.size === 0) return parent;
+      const frame = Object.freeze(Object.create(null));
+      scopeFacts.set(frame, { parent, entries });
+      return frame;
+    },
+
+    /** Capture an exact source type-name query at this lexical occurrence. */
+    captureOwnerRequest(rawName, scope, metadata = {}) {
+      return makeRequest(rawName, scope, metadata);
+    },
+
+    /** Capture an immutable scalar source Bind alias from its incoming scope. */
+    prepareSourceBinding(nameNode, valueNode, scope, metadata = {}) {
+      requireOpen();
+      const name = nameNode?.type === "atom" && nameNode.value !== "_" &&
+          isLexicalOwnerName(nameNode.value)
+        ? nameNode.value
+        : null;
+      const request = name && valueNode?.type === "atom" && isLexicalOwnerName(valueNode.value)
+        ? makeRequest(valueNode.value, scope, { ...metadata, kind: "bind-rhs" })
+        : null;
+      const event = Object.freeze(Object.create(null));
+      bindingEventFacts.set(event, { name, request });
+      return event;
+    },
+
+    /** Associate source occurrence facts with its actual emitted siblings. */
+    registerSourceBinding(form, event) {
+      requireOpen();
+      if (form && typeof form === "object" && bindingEventFacts.has(event)) {
+        sourceBindingEvents.set(form, event);
+      }
+    },
+
+    linkBindingEvent(event, result) {
+      requireOpen();
+      linkEventToResult(event, result);
+    },
+
+    updatesForBindingEvent(event, names) {
+      requireOpen();
+      return updatesForEvent(event, names);
+    },
+
+    linkExpansion(form, result) {
+      requireOpen();
+      const event = form && typeof form === "object" ? sourceBindingEvents.get(form) : null;
+      if (event) linkEventToResult(event, result);
+      const owner = form && typeof form === "object" ? declarationOwners.get(form) : null;
+      if (owner) {
+        const outputs = Array.isArray(result) ? result : [result];
+        const output = outputs.find((candidate) => candidate && typeof candidate === "object");
+        if (output) outputOwnerBindings.set(output, owner);
+      }
+    },
+
+    /** Preserve a consumed inline type export through its wrapper result. */
+    linkInlineExportExpansion(form, result) {
+      requireOpen();
+      if (!form || form.type !== "list" || form.values?.[0]?.type !== "atom" ||
+          form.values[0].value !== "export") return;
+      const declaration = form.values[1];
+      if (declaration?.type !== "list" || declaration.values?.[0]?.type !== "atom" ||
+          declaration.values[0].value !== "type") return;
+      const owner = declarationOwners.get(declaration);
+      if (!owner) return;
+      const outputs = Array.isArray(result) ? result : [result];
+      const output = outputs.find((candidate) => candidate && typeof candidate === "object");
+      if (output) outputOwnerBindings.set(output, owner);
+    },
+
+    bindingUpdatesForOutput(output, names) {
+      requireOpen();
+      const updates = new Map();
+      for (const event of outputBindingEvents.get(output) ?? []) {
+        for (const [name, value] of updatesForEvent(event, names)) updates.set(name, value);
+      }
+      const owner = outputOwnerBindings.get(output);
+      if (owner) {
+        const ownerFact = ownerFacts.get(owner);
+        if (ownerFact) updates.set(ownerFact.rawName, { kind: "owner", owner });
+      }
+      return updates;
+    },
+
+    /** Admit only an actual Pass-2 root sibling to the forward owner pool. */
+    observeModuleOutput(output) {
+      requireOpen();
+      if (!output || typeof output !== "object") return;
+      const owner = outputOwnerBindings.get(output);
+      if (!owner || publishedModuleOwners.has(owner)) return;
+      publishedModuleOwners.add(owner);
+      const ownerFact = ownerFacts.get(owner);
+      if (!ownerFact) return;
+      const declarations = declarationsByName.get(ownerFact.rawName) ?? [];
+      declarations.push(owner);
+      declarationsByName.set(ownerFact.rawName, declarations);
+    },
+
+    captureCaseRequest(rawName, scope, selectedHandle, metadata = {}) {
+      requireOpen();
+      const caseFact = caseFacts.get(selectedHandle);
+      if (!caseFact || !scopeFacts.has(scope)) return null;
+      const request = Object.freeze(Object.create(null));
+      requestFacts.set(request, {
+        rawName,
+        scope,
+        metadata: Object.freeze({
+          ...metadata,
+          slot: Array.isArray(metadata.slot) ? Object.freeze([...metadata.slot]) : metadata.slot,
+          kind: "case",
+          selectedHandle,
+        }),
+        resolution: caseFact.prelude ? null : caseFact,
+      });
+      requests.push(request);
+      return request;
+    },
+
+    inspectRequest(handle) {
+      const fact = requestFacts.get(handle);
+      if (!fact || !sealed) return null;
+      return fact.resolution ?? null;
+    },
+
+    /** Private prepared-unit inspection: closed owner/case identities only. */
+    inspectRequests() {
+      if (!sealed) return null;
+      return Object.freeze(requests.map((handle) => {
+        const fact = requestFacts.get(handle);
+        return Object.freeze({
+          handle,
+          rawName: fact.rawName,
+          kind: fact.metadata.kind ?? null,
+          occurrence: fact.metadata.occurrence ?? fact.metadata.declarationOccurrence ?? null,
+          patternNode: fact.metadata.patternNode ?? null,
+          slot: fact.metadata.slot ?? null,
+          clauseIndex: fact.metadata.clauseIndex ?? null,
+          callable: fact.metadata.callable ?? null,
+          resolution: fact.resolution ?? null,
+        });
+      }));
+    },
+
+    seal() {
+      if (sealed) return;
+      for (const request of requests) {
+        const fact = requestFacts.get(request);
+        if (!fact) continue;
+        if (fact.metadata.kind === "case") {
+          const selected = caseFacts.get(fact.metadata.selectedHandle);
+          fact.resolution = selected?.prelude ? null : selected ?? null;
+        } else {
+          fact.resolution = resolveRequest(request) ?? null;
+        }
+      }
+      sealed = true;
+    },
+
     /** Record a fully parsed declaration from the actual Pass-2 emitter. */
     recordDeclaration(typeName, declarationOccurrence, cases) {
+      requireOpen();
       const owner = Object.freeze(Object.create(null));
       const casesByRawName = new Map();
       const fact = Object.freeze({
@@ -49,6 +319,9 @@ export function createSurfaceTypeContext() {
         casesByRawName,
       });
       ownerFacts.set(owner, fact);
+      if (declarationOccurrence && typeof declarationOccurrence === "object") {
+        declarationOwners.set(declarationOccurrence, owner);
+      }
       const emittedCases = [];
       for (const item of cases) {
         const handle = Object.freeze(Object.create(null));
@@ -74,16 +347,19 @@ export function createSurfaceTypeContext() {
 
     /** Look up the current flat-admission case handle by exact spelling. */
     lookupCase(rawName) {
+      requireOpen();
       return flatCases.get(rawName) ?? null;
     },
 
     /** Resolve an exact case spelling relative to an authentic same-unit owner. */
     lookupOwnedCase(owner, rawName) {
+      requireOpen();
       return ownerFacts.get(owner)?.casesByRawName.get(rawName) ?? null;
     },
 
     /** Resolve an authentic case handle; foreign and forged handles miss. */
     resolveCase(handle) {
+      requireOpen();
       return caseFacts.get(handle) ?? null;
     },
   };

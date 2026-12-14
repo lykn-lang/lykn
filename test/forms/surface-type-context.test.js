@@ -4,6 +4,10 @@ import { macroEnv } from "lang/expander-core.js";
 import { lykn } from "lang/mod.js";
 import { compileLykn } from "../../packages/browser/compiler.js";
 import { createSurfaceTypeContext } from "lang/surface-type-context.js";
+import {
+  prepareExpansionUnit,
+  prepareExprExpansionUnit,
+} from "lang/expander-core.js";
 
 const identitySource = `
   (console:log
@@ -199,6 +203,140 @@ Deno.test("macro-emitted declarations reach the same admitted public field consu
   await assertOutput(generated, "macro value\n", "lykn-b1-macro-owned-");
 });
 
+Deno.test("root inline type exports resolve owner requests on both sides and retain flat cases", async () => {
+  const source = `
+    (bind :B1ExportedOwner before (B1ExportedCase 41))
+    (export (type B1ExportedOwner (B1ExportedCase :number value)))
+    (bind :B1ExportedOwner after (B1ExportedCase 42))
+    (console:log
+      (match (obj :tag "B1ExportedCase" :decoy "decoy" :value "export value")
+        ((B1ExportedCase picked) picked)))
+  `;
+  const generated = lykn(source);
+  await assertOutput(generated, "export value\n", "lykn-b1-exported-owner-");
+  assertEquals(generated.includes("function B1ExportedCase(value)"), true);
+  assertEquals(generated.includes("bind 'before': expected B1ExportedOwner"), true);
+  assertEquals(generated.includes("bind 'after': expected B1ExportedOwner"), true);
+
+  const prepared = prepareExpansionUnit(read(source), {}, (forms) => forms);
+  const ownerRequests = prepared.typeContext.inspectRequests().filter((request) =>
+    request.rawName === "B1ExportedOwner"
+  );
+  assertEquals(ownerRequests.length, 2);
+  assertEquals(ownerRequests[0].resolution !== null, true);
+  assertEquals(ownerRequests[1].resolution, ownerRequests[0].resolution);
+});
+
+Deno.test("macro-produced whole inline exports preserve their actual type owner", async () => {
+  const macroName = "b1-make-whole-export";
+  const hadPrevious = macroEnv.has(macroName);
+  const previous = macroEnv.get(macroName);
+  const source = `
+    (macro b1-make-whole-export (annotation)
+      \`(export (type B1MacroExportOwner (B1MacroExportCase ,annotation value))))
+    (bind :B1MacroExportOwner before (B1MacroExportCase 41))
+    (b1-make-whole-export :number)
+    (bind :B1MacroExportOwner after (B1MacroExportCase 42))
+    (console:log
+      (match (obj :tag "B1MacroExportCase" :decoy "decoy" :value "macro export value")
+        ((B1MacroExportCase picked) picked)))
+  `;
+  try {
+    const generated = lykn(source);
+    await assertOutput(generated, "macro export value\n", "lykn-b1-macro-whole-export-");
+    assertEquals(generated.includes("bind 'before': expected B1MacroExportOwner"), true);
+    assertEquals(generated.includes("bind 'after': expected B1MacroExportOwner"), true);
+    macroEnv.delete(macroName);
+    const prepared = prepareExpansionUnit(read(source), {}, (forms) => forms);
+    const requests = prepared.typeContext.inspectRequests().filter((request) =>
+      request.rawName === "B1MacroExportOwner"
+    );
+    assertEquals(requests.length, 2);
+    assertEquals(requests[0].resolution !== null, true);
+    assertEquals(requests[1].resolution, requests[0].resolution);
+  } finally {
+    if (hadPrevious) macroEnv.set(macroName, previous);
+    else macroEnv.delete(macroName);
+  }
+});
+
+Deno.test("direct and grouped source aliases retain ordered owner requests", () => {
+  const source = `
+    (type B1AliasOwner (B1AliasCase :number value))
+    (bind B1DirectAlias B1AliasOwner)
+    (bind :B1DirectAlias directValue (B1AliasCase 41))
+    (bind B1GroupedAlias B1AliasOwner
+      :B1GroupedAlias groupedValue (B1AliasCase 42))
+    (bind :B1GroupedAlias afterGroup (B1AliasCase 43))
+  `;
+  const context = prepareExpansionUnit(read(source), {}, (forms) => forms).typeContext;
+  const requests = context.inspectRequests();
+  const owner = requests.find((request) => request.rawName === "B1AliasOwner")?.resolution;
+  assertEquals(owner !== null && owner !== undefined, true);
+  const direct = requests.filter((request) =>
+    request.rawName === "B1DirectAlias" && request.kind === "bind-annotation"
+  );
+  const grouped = requests.filter((request) =>
+    request.rawName === "B1GroupedAlias" && request.kind === "bind-annotation"
+  );
+  assertEquals(direct.length, 1);
+  assertEquals(direct[0].resolution, owner);
+  assertEquals(grouped.length, 2);
+  assertEquals(grouped.every((request) => request.resolution === owner), true);
+  assertEquals(grouped[0].handle === grouped[1].handle, false);
+});
+
+Deno.test("actual nested case consumers capture the selected owned case", () => {
+  const source = `
+    (type B1NestedOwner (B1NestedCase :number value))
+    (bind :B1NestedOwner checked (B1NestedCase 41))
+    (console:log
+      (match (obj :tag "Container" :payload (obj :tag "B1NestedCase" :decoy 0 :value 42))
+        ((obj :payload (B1NestedCase picked) :other (B1NestedCase second)) picked)))
+    (console:log
+      (match (obj :tag "Some" :decoy 0 :value 43)
+        ((Some picked) picked)))
+  `;
+  const context = prepareExpansionUnit(read(source), {}, (forms) => forms).typeContext;
+  const requests = context.inspectRequests();
+  const owner = requests.find((request) =>
+    request.rawName === "B1NestedOwner" && request.kind === "bind-annotation"
+  )?.resolution;
+  const nestedCases = requests.filter((request) =>
+    request.kind === "case" && request.rawName === "B1NestedCase"
+  );
+  const preludeCase = requests.find((request) =>
+    request.kind === "case" && request.rawName === "Some"
+  );
+  assertEquals(nestedCases.length, 2);
+  assertEquals(nestedCases.every((request) => request.resolution?.owner === owner), true);
+  assertEquals(nestedCases[0].occurrence, nestedCases[1].occurrence);
+  assertEquals(nestedCases[0].patternNode === nestedCases[1].patternNode, false);
+  assertEquals(preludeCase?.resolution, null);
+});
+
+Deno.test("scoped let captures each owner request before its sequential binder", () => {
+  const source = `
+    (type B1LetOwner (B1LetCase :number value))
+    (bind B1LetAlias B1LetOwner)
+    (let (copied B1LetAlias
+          B1LetAlias 0
+          :B1LetAlias afterShadow (B1LetCase 41))
+      (bind :B1LetAlias inBody (B1LetCase 42)))
+    (bind :B1LetAlias afterLet (B1LetCase 43))
+  `;
+  const context = prepareExpansionUnit(read(source), {}, (forms) => forms).typeContext;
+  const requests = context.inspectRequests();
+  const owner = requests.find((request) => request.rawName === "B1LetOwner")?.resolution;
+  const aliases = requests.filter((request) => request.rawName === "B1LetAlias");
+  assertEquals(aliases.length, 4);
+  assertEquals(aliases[0].kind, "bind-rhs");
+  assertEquals(aliases[0].resolution, owner);
+  assertEquals(aliases[1].resolution, null);
+  assertEquals(aliases[2].resolution, null);
+  assertEquals(aliases[3].resolution, owner);
+});
+
 Deno.test("field discovery does not consult a later macro declaration or re-evaluate it", async () => {
   const macroName = "b1-late-public-envelope";
   const hadPrevious = macroEnv.has(macroName);
@@ -233,6 +371,8 @@ Deno.test("owned case handles retain their declaration occurrence and reject for
     { name: "B1Zero", fields: [] },
   ]);
   const handle = first.lookupOwnedCase(owner, "B1Case");
+  const capturedCase = first.captureCaseRequest("B1Case", first.rootScope, handle);
+  const capturedCaseFact = first.resolveCase(handle);
   assertEquals(first.resolveCase(handle), {
     owner,
     declarationOccurrence: occurrence,
@@ -261,4 +401,158 @@ Deno.test("owned case handles retain their declaration occurrence and reject for
   assertEquals(first.resolveCase(handle)?.fields, ["first", "value"]);
   assertEquals(first.resolveCase(laterHandle)?.fields, ["later"]);
   assertEquals(first.resolveCase(handle) === first.resolveCase(laterHandle), false);
+  first.seal();
+  assertEquals(first.inspectRequest(capturedCase), capturedCaseFact);
+  assertEquals(first.inspectRequest(Object.freeze({ ...capturedCase })), null);
+  assertThrows(() => first.lookupCase("B1Case"), TypeError);
+  assertThrows(() => first.lookupOwnedCase(owner, "B1Case"), TypeError);
+  assertThrows(() => first.resolveCase(handle), TypeError);
+});
+
+Deno.test("owner requests close over exact lexical frames and root declarations", () => {
+  const context = createSurfaceTypeContext();
+  const typeForm = {};
+  const typeOutput = {};
+  const owner = context.recordDeclaration("B1Packet", typeForm, [
+    { name: "B1Packed", fields: ["value"] },
+  ]);
+  context.linkExpansion(typeForm, typeOutput);
+
+  const forward = context.captureOwnerRequest("B1Packet", context.rootScope);
+  context.observeModuleOutput(typeOutput);
+
+  const barrierScope = context.extendScope(context.rootScope, ["B1Packet"]);
+  const shadowed = context.captureOwnerRequest("B1Packet", barrierScope);
+  const aliasEvent = context.prepareSourceBinding(
+    { type: "atom", value: "B1Alias" },
+    { type: "atom", value: "B1Packet" },
+    context.rootScope,
+  );
+  const aliasOutput = {};
+  context.linkBindingEvent(aliasEvent, aliasOutput);
+  const aliasUpdates = context.updatesForBindingEvent(aliasEvent, ["B1Alias"]);
+  const aliasScope = context.extendScope(context.rootScope, ["B1Alias"], aliasUpdates);
+  const aliasRequest = context.captureOwnerRequest("B1Alias", aliasScope);
+  const nestedForm = {};
+  const nestedOutput = {};
+  context.recordDeclaration("B1NestedPacket", nestedForm, [
+    { name: "B1NestedCase", fields: ["value"] },
+  ]);
+  context.linkExpansion(nestedForm, nestedOutput);
+  const nestedForward = context.captureOwnerRequest("B1NestedPacket", context.rootScope);
+  const blockedAliasEvent = context.prepareSourceBinding(
+    { type: "atom", value: "B1Alias" },
+    { type: "number", value: "1" },
+    aliasScope,
+  );
+  const blockedScope = context.extendScope(
+    aliasScope,
+    ["B1Alias"],
+    context.updatesForBindingEvent(blockedAliasEvent, ["B1Alias"]),
+  );
+  const blocked = context.captureOwnerRequest("B1Alias", blockedScope);
+
+  assertEquals(context.bindingUpdatesForOutput(aliasOutput, ["B1Alias"]).get("B1Alias")?.kind,
+    "owner-alias");
+  context.seal();
+  assertEquals(context.inspectRequest(forward), owner);
+  assertEquals(context.inspectRequest(shadowed), null);
+  assertEquals(context.inspectRequest(aliasRequest), owner);
+  assertEquals(context.inspectRequest(blocked), null);
+  assertEquals(context.inspectRequest(nestedForward), null);
+  assertEquals(context.inspectRequest(Object.freeze({ ...forward })), null);
+  context.seal();
+  assertEquals(context.inspectRequest(forward), owner);
+});
+
+Deno.test("surface owner request and case handles are unit-owned and closed at seal", () => {
+  const first = createSurfaceTypeContext();
+  const second = createSurfaceTypeContext();
+  const owner = first.recordDeclaration("B1Packet", {}, [
+    { name: "B1Packed", fields: ["value"] },
+  ]);
+  const handle = first.lookupOwnedCase(owner, "B1Packed");
+  const request = first.captureCaseRequest(
+    "B1Packed",
+    first.rootScope,
+    handle,
+  );
+  const foreignScope = second.captureOwnerRequest("B1Packet", first.rootScope);
+  assertEquals(foreignScope, null);
+  assertThrows(() => second.extendScope(first.rootScope, ["B1Packet"]), TypeError);
+  assertEquals(second.resolveCase(handle), null);
+  first.seal();
+  assertEquals(first.inspectRequest(request)?.owner, owner);
+  assertThrows(() => first.captureOwnerRequest("B1Packet", first.rootScope), TypeError);
+  assertThrows(() => first.captureCaseRequest("None", first.rootScope,
+    first.lookupCase("None")), TypeError);
+  assertThrows(() => first.extendScope(first.rootScope, ["B1Packet"]), TypeError);
+});
+
+Deno.test("prepared fragment captures caller bindings as barriers and keeps results plain", () => {
+  const form = read("(bind :B1Packet typed (B1Constructor 41))")[0];
+  const callerBindings = new Set(["B1Packet"]);
+  const prepared = prepareExprExpansionUnit(form, callerBindings);
+  const requests = prepared.typeContext.inspectRequests();
+  assertEquals(requests.length, 1);
+  assertEquals(requests[0].rawName, "B1Packet");
+  assertEquals(requests[0].resolution, null);
+  assertEquals(callerBindings, new Set(["B1Packet"]));
+  assertEquals(typeof prepared.result, "object");
+  assertEquals(Object.hasOwn(prepared.result, "typeContext"), false);
+  assertEquals(typeof expandExpr(form, callerBindings), "object");
+});
+
+Deno.test("prepared whole units retain authentic callable occurrence and slot facts", () => {
+  const source = `
+    (type B1CallableOwner (B1CallableCase :number value))
+    (func B1Self :args (:B1CallableOwner value) :returns :B1Self :body value)
+    (func B1Multi
+      (:args (:B1CallableOwner left) :returns :B1CallableOwner :body left)
+      (:args (:B1CallableOwner right :B1CallableOwner extra)
+        :returns :B1CallableOwner :body right))
+    (genfunc B1Generator :args (:B1CallableOwner value)
+      :yields :B1CallableOwner :body (yield value))
+    (bind nested (fn (:B1CallableOwner value) value))
+    (bind generated (genfn (:B1CallableOwner value)
+      :yields :B1CallableOwner (yield value)))
+  `;
+  const first = prepareExpansionUnit(read(source), {}, (forms) => forms).typeContext;
+  const requests = first.inspectRequests().filter((request) =>
+    request.kind === "callable-header"
+  );
+  assertEquals(requests.length > 10, true);
+  assertEquals(requests.every((request) => request.occurrence?.type === "list"), true);
+  const multi = requests.filter((request) => request.callable === "B1Multi");
+  assertEquals([...new Set(multi.map((request) => request.clauseIndex))], [0, 1]);
+  assertEquals(multi.every((request) => request.occurrence === multi[0].occurrence), true);
+  assertEquals(multi.filter((request) => request.slot === "returns").length, 2);
+  const recursive = requests.find((request) =>
+    request.callable === "B1Self" && request.rawName === "B1Self"
+  );
+  assertEquals(recursive?.resolution, null);
+  const ownerRequests = requests.filter((request) => request.rawName === "B1CallableOwner");
+  assertEquals(ownerRequests.every((request) => request.resolution === ownerRequests[0].resolution), true);
+  assertEquals(Object.isFrozen(ownerRequests[0].slot), true);
+  const forged = Object.freeze({ ...ownerRequests[0].handle });
+  assertEquals(first.inspectRequest(forged), null);
+
+  const second = prepareExpansionUnit(read(source), {}, (forms) => forms).typeContext;
+  assertEquals(second.inspectRequest(ownerRequests[0].handle), null);
+});
+
+Deno.test("a caller-bound export spelling stays on the ordinary fragment route", () => {
+  const form = read(`
+    (block
+      (export (type B1BoundExportOwner B1BoundExportCase))
+      (bind :B1BoundExportOwner after (B1BoundExportCase)))
+  `)[0];
+  const expanded = expandExpr(form, new Set(["export"]));
+  const generated = compile(Array.isArray(expanded) ? expanded : [expanded]);
+  assertEquals(generated.includes("export("), true);
+  const prepared = prepareExprExpansionUnit(form, new Set(["export"]));
+  const ownerRequest = prepared.typeContext.inspectRequests().find((request) =>
+    request.rawName === "B1BoundExportOwner"
+  );
+  assertEquals(ownerRequest?.resolution, null);
 });

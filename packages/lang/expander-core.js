@@ -747,15 +747,29 @@ const dispatchTable = Object.assign(Object.create(null), {
 const EMPTY_ENV = new Set();
 
 function createExpansionEnvironment(bindings, typeContext, generatedNames) {
-  return { bindings: new Set(bindings), typeContext, generatedNames };
+  const names = new Set(bindings);
+  return {
+    bindings: names,
+    typeContext,
+    ownerScope: typeContext.extendScope(typeContext.rootScope, names),
+    generatedNames,
+  };
 }
 
-function extendEnv(env, names) {
+function extendEnv(env, names, ownerUpdates = new Map()) {
   return {
     bindings: extendBindingEnv(env.bindings, names),
     typeContext: env.typeContext,
+    ownerScope: env.typeContext.extendScope(env.ownerScope, names, ownerUpdates),
     generatedNames: env.generatedNames,
   };
+}
+
+function extendAfterExpanded(env, sibling) {
+  const hoist = actualExpandedHoists(sibling, env);
+  const ownerUpdates = env.typeContext.bindingUpdatesForOutput(sibling, hoist);
+  if (hoist.length === 0 && ownerUpdates.size === 0) return env;
+  return extendEnv(env, hoist, ownerUpdates);
 }
 
 function reserveOwnedGeneratedNames(generatedNames, syntax) {
@@ -913,8 +927,7 @@ function expandChildrenSeq(children, env, use = "Legacy") {
     const siblings = Array.isArray(expanded) ? expanded : [expanded];
     for (const sibling of siblings) {
       if (sibling !== null && sibling !== undefined) out.push(sibling);
-      const hoist = actualExpandedHoists(sibling, cur);
-      if (hoist.length) cur = extendEnv(cur, hoist);
+      cur = extendAfterExpanded(cur, sibling);
     }
   }
   return out;
@@ -929,8 +942,7 @@ function expandChildrenTail(children, env, prefixUse, tailUse) {
     const siblings = Array.isArray(expanded) ? expanded : [expanded];
     for (const sibling of siblings) {
       if (sibling !== null && sibling !== undefined) prefix.push(sibling);
-      const hoist = actualExpandedHoists(sibling, cur);
-      if (hoist.length) cur = extendEnv(cur, hoist);
+      cur = extendAfterExpanded(cur, sibling);
     }
   }
   const tail = expandAt(children[children.length - 1], cur, tailUse);
@@ -1032,8 +1044,7 @@ function expandChildrenPlan(form, env, use = "Legacy") {
       pushExpanded(out, expanded);
       const actual = Array.isArray(expanded) ? expanded : [expanded];
       for (const sibling of actual) {
-        const hoist = actualExpandedHoists(sibling, cur);
-        if (hoist.length) cur = extendEnv(cur, hoist);
+        cur = extendAfterExpanded(cur, sibling);
       }
     }
     return out;
@@ -1063,8 +1074,7 @@ function expandChildrenPlan(form, env, use = "Legacy") {
       pushExpanded(out, expanded);
       const actual = Array.isArray(expanded) ? expanded : [expanded];
       for (const sibling of actual) {
-        const hoist = actualExpandedHoists(sibling, cur);
-        if (hoist.length) cur = extendEnv(cur, hoist);
+        cur = extendAfterExpanded(cur, sibling);
       }
     }
   }
@@ -1073,7 +1083,8 @@ function expandChildrenPlan(form, env, use = "Legacy") {
 
 function expandFunctionRegions(form, env, layout, use) {
   const name = layout.namePath ? atOccurrencePath(form, layout.namePath) : null;
-  const functionEnv = name?.type === "atom" ? extendEnv(env, [name.value]) : env;
+  const incomingEnv = env;
+  const functionEnv = name?.type === "atom" ? extendEnv(incomingEnv, [name.value]) : incomingEnv;
   const clause = layout.clauses[0];
   if (!clause) return form.values.slice();
   const params = clause.paramsPath ? atOccurrencePath(form, clause.paramsPath) : null;
@@ -1099,8 +1110,7 @@ function expandFunctionRegions(form, env, layout, use) {
           : RESULT_SLOT.SINGLE);
     pushExpanded(body, expanded);
     for (const sibling of Array.isArray(expanded) ? expanded : [expanded]) {
-      const hoist = actualExpandedHoists(sibling, cur);
-      if (hoist.length) cur = extendEnv(cur, hoist);
+      cur = extendAfterExpanded(cur, sibling);
     }
   }
   const bodyStart = clause.bodyPaths[0]?.[0] ?? values.length;
@@ -1210,8 +1220,7 @@ function expandTryStatement(form, env, use = "Statement") {
     const siblings = Array.isArray(expanded) ? expanded : [expanded];
     for (const sibling of siblings) {
       if (sibling !== null && sibling !== undefined) out.push(sibling);
-      const hoist = actualExpandedHoists(sibling, cur);
-      if (hoist.length) cur = extendEnv(cur, hoist);
+      cur = extendAfterExpanded(cur, sibling);
     }
   }
   if (hasCatch) {
@@ -1354,6 +1363,7 @@ function emitSurfaceMatchStatement(args, env) {
     env,
     extendEnv,
     typeContext: env.typeContext,
+    semanticScope: env.ownerScope,
     expandValue: (form, scope) => expandSingle(form, scope, "Value", "match expression"),
     expandBody: (forms, scope) => expandChildrenSeq(forms, scope, "Statement"),
     reserveNames: emittedNames,
@@ -1366,6 +1376,7 @@ function emitSurfaceMatchDirect(args, env) {
     env,
     extendEnv,
     typeContext: env.typeContext,
+    semanticScope: env.ownerScope,
     expandValue: (form, scope) => expandSingle(form, scope, "Value", "match expression"),
     expandHeader: (form, scope) => expandDirectValuePlan(form, scope),
     expandBody: (forms, scope) => expandChildrenSeq(forms, scope, "DirectStatement"),
@@ -1423,6 +1434,7 @@ function emitSurfaceMatchResult(args, env, use) {
     env,
     extendEnv,
     typeContext: env.typeContext,
+    semanticScope: env.ownerScope,
     expandValue: (form, scope) => expandSingle(form, scope, "Value", "match expression"),
     expandHeader: (form, scope) => expandDirectValuePlan(form, scope),
     expandBody: (forms, scope) => expandResultClause(forms, scope, use),
@@ -1895,7 +1907,7 @@ function expandDirectBind(args, env) {
   const emitted = emitSurfaceForm(
     { type: 'Bind', args },
     { sym, array, gensym: env.generatedNames.next, generatedNames: env.generatedNames,
-      isKeyword, typeContext: env.typeContext },
+      isKeyword, typeContext: env.typeContext, ownerScope: env.ownerScope },
   );
   const emittedForms = Array.isArray(emitted) ? emitted : [emitted];
   const kernel = emittedForms[0];
@@ -1950,6 +1962,16 @@ function expandScopedLet(node, env, use) {
   let cur = env;
   const stages = node.bindings.map((binding) => {
     const { typeKw, valueNode } = binding;
+    const sourceBindingEvent = cur.typeContext.prepareSourceBinding(
+      binding.nameNode,
+      valueNode,
+      cur.ownerScope,
+      { occurrence: binding.nameNode, kind: "scoped-let-initializer" },
+    );
+    if (typeKw) cur.typeContext.captureOwnerRequest(typeKw.value, cur.ownerScope, {
+      kind: "bind-annotation",
+      occurrence: binding.nameNode,
+    });
     const nameNode = expandBindingPatternDefaults(binding.nameNode, cur);
     const init = isResultOperandUse(use)
       ? expandDirectValuePlan(valueNode, cur)
@@ -1962,11 +1984,13 @@ function expandScopedLet(node, env, use) {
     const emitted = emitSurfaceForm(
       { type: "Bind", args },
       { sym, array, gensym: cur.generatedNames.next, generatedNames: cur.generatedNames,
-        isKeyword, typeContext: cur.typeContext },
+        isKeyword, typeContext: cur.typeContext, ownerScope: cur.ownerScope,
+      },
     );
     const declarations = (Array.isArray(emitted) ? emitted : [emitted]).map(markKernel);
     const names = bindingNamesInPattern(nameNode).map((site) => site.name);
-    if (names.length) cur = extendEnv(cur, names);
+    if (names.length) cur = extendEnv(cur, names,
+      cur.typeContext.updatesForBindingEvent(sourceBindingEvent, names));
     return { init, temporary, declarations };
   });
 
@@ -2010,7 +2034,7 @@ function expandScopedLet(node, env, use) {
  * @param {Set<string>} [env] - in-scope value names (DD-60 D1); defaults empty
  * @returns {* | *[]} Expanded form(s)
  */
-export function expandExpr(form, env = EMPTY_ENV) {
+export function prepareExprExpansionUnit(form, env = EMPTY_ENV) {
   form = cloneOccurrenceSyntax(form);
   const generatedNames = createGeneratedNameAllocator(gensym);
   reserveOwnedGeneratedNames(generatedNames, form);
@@ -2018,10 +2042,13 @@ export function expandExpr(form, env = EMPTY_ENV) {
   const privateCountAtStart = compilerPrivateAtomCount;
   const expansionEnv = createExpansionEnvironment(env, createSurfaceTypeContext(), generatedNames);
   let result = expandAt(form, expansionEnv, "Legacy");
+  expansionEnv.typeContext.seal();
   if (compilerPrivateAtomCount !== privateCountAtStart) {
     finalizeCompilerPrivateAtoms(Array.isArray(result) ? result : [result]);
   }
-  if (result === null || result === undefined) return result;
+  if (result === null || result === undefined) {
+    return { result, typeContext: expansionEnv.typeContext };
+  }
   validateReservedNames(Array.isArray(result) ? result : [result], { bindings: env });
   result = transportSourceBindings(result, {
     fragment: true,
@@ -2029,7 +2056,14 @@ export function expandExpr(form, env = EMPTY_ENV) {
   });
   const forms = Array.isArray(result) ? result : [result];
   lowerHostReferences(forms);
-  return Array.isArray(result) || forms.length > 1 ? forms : forms[0];
+  return {
+    result: Array.isArray(result) || forms.length > 1 ? forms : forms[0],
+    typeContext: expansionEnv.typeContext,
+  };
+}
+
+export function expandExpr(form, env = EMPTY_ENV) {
+  return prepareExprExpansionUnit(form, env).result;
 }
 
 function expandAt(form, env, use, computedMemberCallRequest = null,
@@ -2048,6 +2082,12 @@ function expandAt(form, env, use, computedMemberCallRequest = null,
     directCallArgumentRequest,
     resultSlot,
   );
+  env.typeContext.linkExpansion(form, result);
+  if (!sanctioned && form?.type === "list" && !env.bindings.has("export") &&
+      form.values?.[0]?.type === "atom" && form.values[0].value === "export" &&
+      form.values[0].binding !== "ref") {
+    env.typeContext.linkInlineExportExpansion(form, result);
+  }
   if (computedMemberCallRequest?.handled) return computedMemberCallRequest.result;
   if (directCallArgumentRequest?.handled) return directCallArgumentRequest.result;
   if (sanctioned) {
@@ -2171,6 +2211,20 @@ function expandExprInner(form, env, use = "Legacy", computedMemberCallRequest = 
   if (surfaceHead !== null && !isKernel(form)) {
     const astNode = classifySurfaceForm(surfaceHead, form.values.slice(1));
     if (astNode) {
+      if (astNode.type === "Bind") {
+        const args = astNode.args;
+        const typed = args[0]?.type === "keyword";
+        const nameNode = typed ? args[1] : args[0];
+        const valueNode = typed ? args[2] : args[1];
+        const event = env.typeContext.prepareSourceBinding(nameNode, valueNode, env.ownerScope, {
+          occurrence: form,
+        });
+        env.typeContext.registerSourceBinding(form, event);
+        if (typed) env.typeContext.captureOwnerRequest(args[0].value, env.ownerScope, {
+          kind: "bind-annotation",
+          occurrence: nameNode,
+        });
+      }
       // Lower first; the emitted kernel function carries each actual parameter
       // list and the ordinary scope walker handles its local body sequence.
       const childEnv = env;
@@ -2201,26 +2255,44 @@ function expandExprInner(form, env, use = "Legacy", computedMemberCallRequest = 
         const out = [];
         let cur = env;
         for (const binding of astNode.bindings) {
+          const event = cur.typeContext.prepareSourceBinding(
+            binding.nameNode,
+            binding.valueNode,
+            cur.ownerScope,
+            { occurrence: binding.nameNode },
+          );
+          if (binding.typeKw) cur.typeContext.captureOwnerRequest(binding.typeKw.value,
+            cur.ownerScope, { kind: "bind-annotation", occurrence: binding.nameNode });
           const args = binding.typeKw
             ? [binding.typeKw, binding.nameNode, binding.valueNode]
             : [binding.nameNode, binding.valueNode];
           if (use === "DirectStatement" && simpleDirectBind(args)) {
-            pushExpanded(out, expandDirectBind(args, cur));
+            const expanded = expandDirectBind(args, cur);
+            pushExpanded(out, expanded);
+            cur.typeContext.linkBindingEvent(event, expanded);
             const names = bindingNamesInPattern(binding.nameNode).map((site) => site.name);
-            if (names.length) cur = extendEnv(cur, names);
+            if (names.length) cur = extendEnv(cur, names,
+              cur.typeContext.updatesForBindingEvent(event, names));
             continue;
           }
           const kernel = emitSurfaceForm(
             { type: "Bind", args },
             { sym, array, gensym: cur.generatedNames.next, generatedNames: cur.generatedNames,
-              isKeyword, typeContext: cur.typeContext },
+              isKeyword, typeContext: cur.typeContext, ownerScope: cur.ownerScope,
+              sourceOccurrence: form },
           );
           const emitted = Array.isArray(kernel) ? kernel : [kernel];
+          const pairOutput = [];
           for (const item of emitted) {
-            pushExpanded(out, expandAt(markKernel(item), cur, "Legacy"));
+            const expanded = expandAt(markKernel(item), cur, "Legacy");
+            pushExpanded(out, expanded);
+            if (Array.isArray(expanded)) pairOutput.push(...expanded);
+            else pairOutput.push(expanded);
           }
+          cur.typeContext.linkBindingEvent(event, pairOutput);
           const names = bindingNamesInPattern(binding.nameNode).map((site) => site.name);
-          if (names.length) cur = extendEnv(cur, names);
+          if (names.length) cur = extendEnv(cur, names,
+            cur.typeContext.updatesForBindingEvent(event, names));
         }
         return out;
       }
@@ -2241,7 +2313,8 @@ function expandExprInner(form, env, use = "Legacy", computedMemberCallRequest = 
 
       const kernel = emitSurfaceForm(astNode, {
         sym, array, gensym: env.generatedNames.next, generatedNames: env.generatedNames,
-        isKeyword, typeContext: env.typeContext,
+        isKeyword, typeContext: env.typeContext, ownerScope: env.ownerScope,
+        sourceOccurrence: form,
       });
       const kernelUse = use === "Protected"
         ? "Protected"
@@ -2309,8 +2382,7 @@ function expandExprInner(form, env, use = "Legacy", computedMemberCallRequest = 
           const siblings = Array.isArray(expanded) ? expanded : [expanded];
           for (const sibling of siblings) {
             if (sibling !== null && sibling !== undefined) out.push(sibling);
-            const hoist = actualExpandedHoists(sibling, cur);
-            if (hoist.length) cur = extendEnv(cur, hoist);
+            cur = extendAfterExpanded(cur, sibling);
           }
         }
         return out;
@@ -2640,14 +2712,15 @@ function pass2ExpandAll(forms, generatedNames) {
     const siblings = Array.isArray(expanded) ? expanded : [expanded];
     for (const sibling of siblings) {
       if (sibling !== null && sibling !== undefined) result.push(sibling);
-      const hoist = actualExpandedHoists(sibling, env);
-      if (hoist.length) env = extendEnv(env, hoist);
+      env.typeContext.observeModuleOutput(sibling);
+      env = extendAfterExpanded(env, sibling);
     }
   }
+  env.typeContext.seal();
   if (compilerPrivateAtomCount !== compilerPrivateAtomsAtStart) {
     finalizeCompilerPrivateAtoms(result);
   }
-  return result;
+  return { result, typeContext: env.typeContext };
 }
 
 /**
@@ -2768,7 +2841,7 @@ function markRawKernelLetRoles(form, kernelDialect, strict, forInitializer = fal
  *   processImports - Host-specific Pass 0 implementation
  * @returns {*[]} Expanded forms ready for the compiler
  */
-export function expandWithMacroImports(forms, context = {}, processImports) {
+function expandWithMacroImportsPrepared(forms, context = {}, processImports) {
   // Ensure the surface macros are registered (idempotent). Key on a name the
   // registration actually installs: since DD-37 moved `bind` (and the rest) to
   // the classifier, `registerSurfaceMacros` only registers the `js:*` interop
@@ -2792,7 +2865,8 @@ export function expandWithMacroImports(forms, context = {}, processImports) {
   const afterPass0 = processImports(ownedForms, { filePath, compilationStack });
   reserveOwnedGeneratedNames(generatedNames, afterPass0);
   const afterPass1 = pass1RegisterMacros(afterPass0);
-  let expanded = pass2ExpandAll(afterPass1, generatedNames);
+  const prepared = pass2ExpandAll(afterPass1, generatedNames);
+  let expanded = prepared.result;
   validateReservedNames(expanded);
   // DD-58 strict (default-on): reject unsanctioned top-level kernel-only decls
   // in the fully-expanded output — covers user-written bare decls and
@@ -2812,5 +2886,17 @@ export function expandWithMacroImports(forms, context = {}, processImports) {
     moduleBindsReflect,
     validateProtectedHost,
   });
-  return lowerHostReferences(expanded);
+  return {
+    result: lowerHostReferences(expanded),
+    typeContext: prepared.typeContext,
+  };
+}
+
+/** Internal per-invocation inspection boundary; omitted from package exports. */
+export function prepareExpansionUnit(forms, context = {}, processImports) {
+  return expandWithMacroImportsPrepared(forms, context, processImports);
+}
+
+export function expandWithMacroImports(forms, context = {}, processImports) {
+  return prepareExpansionUnit(forms, context, processImports).result;
 }

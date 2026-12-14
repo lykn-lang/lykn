@@ -521,8 +521,86 @@ function emitCondChain(clauses, h) {
   return chain ?? sym("undefined");
 }
 
+function captureOwnerTypeRequest(typeContext, ownerScope, typeKw, metadata) {
+  if (typeKw?.type === "keyword") {
+    typeContext?.captureOwnerRequest?.(typeKw.value, ownerScope, metadata);
+  }
+}
+
+function captureParameterOwnerRequests(typeContext, ownerScope, params, metadata) {
+  const captureParam = (param, path) => {
+    captureOwnerTypeRequest(typeContext, ownerScope, param?.typeKw, {
+      ...metadata,
+      slot: path,
+      name: param?.name?.value,
+    });
+    for (let index = 0; index < (param?.fields?.length ?? 0); index++) {
+      const field = param.fields[index];
+      captureOwnerTypeRequest(typeContext, ownerScope, field.typeKw, {
+        ...metadata,
+        slot: [...path, "field", index],
+        name: field.name?.value ?? field.alias?.value,
+      });
+      if (field.nested) captureParam(field.pattern, [...path, "nested", index]);
+    }
+    if (param?.rest) {
+      captureOwnerTypeRequest(typeContext, ownerScope, param.rest.typeKw, {
+        ...metadata,
+        slot: [...path, "rest"],
+        name: param.rest.name?.value,
+      });
+    }
+  };
+  for (let index = 0; index < params.length; index++) {
+    captureParam(params[index], [index]);
+  }
+}
+
+function captureCallableClauseOwnerRequests(typeContext, ownerScope, clauseArgs, metadata) {
+  const clauses = parseKeywordClauses(clauseArgs);
+  const args = clauses.get("args");
+  if (args?.length === 1 && isArray(args[0])) {
+    captureParameterOwnerRequests(typeContext, ownerScope, parseTypedParams(args[0]), metadata);
+  }
+  const returns = clauses.get("returns");
+  captureOwnerTypeRequest(typeContext, ownerScope, returns?.[0], {
+    ...metadata,
+    slot: "returns",
+  });
+  const yields = clauses.get("yields");
+  captureOwnerTypeRequest(typeContext, ownerScope, yields?.[0], {
+    ...metadata,
+    slot: "yields",
+  });
+}
+
+function captureNamedCallableOwnerRequests(
+  typeContext,
+  ownerScope,
+  funcName,
+  clauseLists,
+  occurrence,
+) {
+  const headerScope = funcName && typeContext?.extendScope
+    ? typeContext.extendScope(ownerScope, [funcName])
+    : ownerScope;
+  for (let index = 0; index < clauseLists.length; index++) {
+    const clause = clauseLists[index];
+    const values = clause?.type === "list" ? clause.values : clause;
+    if (Array.isArray(values)) {
+      captureCallableClauseOwnerRequests(typeContext, headerScope, values, {
+        kind: "callable-header",
+        occurrence,
+        callable: funcName ?? "anonymous",
+        clauseIndex: index,
+      });
+    }
+  }
+}
+
 export function emitSurfaceForm(node, h) {
   const { sym, array, typeContext } = h;
+  const ownerScope = h.ownerScope ?? typeContext?.rootScope;
   const generatedNames = allocatorFor(node, h.generatedNames, h.gensym ?? gensym);
   const nextName = generatedNames.next;
   switch (node.type) {
@@ -644,7 +722,11 @@ export function emitSurfaceForm(node, h) {
       const expr = node.bindingPair.values[1];
       const tempVar = nextName("t");
       const stmts = [array(sym("const"), tempVar, expr)];
-      const result = compileLetPattern(pattern, tempVar, { typeContext });
+      const result = compileLetPattern(pattern, tempVar, {
+        typeContext,
+        semanticScope: ownerScope,
+        patternOccurrence: pattern,
+      });
       if (!result) {
         throw new Error(
           `if-let: unrecognized pattern: ${formatSExpr(pattern)}`,
@@ -674,7 +756,11 @@ export function emitSurfaceForm(node, h) {
       const expr = node.bindingPair.values[1];
       const tempVar = nextName("t");
       const stmts = [array(sym("const"), tempVar, expr)];
-      const result = compileLetPattern(pattern, tempVar, { typeContext });
+      const result = compileLetPattern(pattern, tempVar, {
+        typeContext,
+        semanticScope: ownerScope,
+        patternOccurrence: pattern,
+      });
       if (!result) {
         throw new Error(
           `when-let: unrecognized pattern: ${formatSExpr(pattern)}`,
@@ -697,6 +783,11 @@ export function emitSurfaceForm(node, h) {
     }
     case "Fn": {
       const params = parseTypedParams(node.paramList);
+      captureParameterOwnerRequests(typeContext, ownerScope, params, {
+        kind: "callable-header",
+        callable: "fn",
+        occurrence: h.sourceOccurrence ?? node,
+      });
       const prepared = params.map((p) => prepareTypedParam(p, "anonymous"));
       const pNames = prepared.map((p) => p.pattern);
       const typeChecks = prepared.flatMap((p) => p.checks);
@@ -782,9 +873,25 @@ export function emitSurfaceForm(node, h) {
         firstAfterName.values[0].type === "keyword"
       ) {
         assertMultiClauseSignatureSupported(restArgs);
+        captureNamedCallableOwnerRequests(
+          typeContext,
+          ownerScope,
+          funcName,
+          restArgs.map((clause) => clause.values),
+          h.sourceOccurrence ?? node,
+        );
         return buildMultiClauseFunc(funcName, nameNode, restArgs, { generatedNames });
       }
       if (firstAfterName && firstAfterName.type === "keyword") {
+        const headerScope = typeContext?.extendScope
+          ? typeContext.extendScope(ownerScope, [funcName])
+          : ownerScope;
+        captureCallableClauseOwnerRequests(typeContext, headerScope, restArgs, {
+          kind: "callable-header",
+          occurrence: h.sourceOccurrence ?? node,
+          callable: funcName,
+          clauseIndex: 0,
+        });
         return buildSingleClauseFunc(funcName, nameNode, restArgs, { generatedNames });
       }
       return array(
@@ -795,6 +902,8 @@ export function emitSurfaceForm(node, h) {
       );
     }
     case "GenFunc":
+      captureNamedCallableOwnerRequests(typeContext, ownerScope, node.nameNode.value,
+        [node.restArgs], h.sourceOccurrence ?? node);
       return emitGenfuncMacro([node.nameNode, ...node.restArgs], { generatedNames });
     case "GenFn": {
       const a = node.args;
@@ -807,6 +916,17 @@ export function emitSurfaceForm(node, h) {
         : a[layout.yieldsPayloadIndex];
       const bodyForms = a.slice(layout.bodyStart);
       const params = parseTypedParams(node.paramList);
+      captureParameterOwnerRequests(typeContext, ownerScope, params, {
+        kind: "callable-header",
+        callable: "genfn",
+        occurrence: h.sourceOccurrence ?? node,
+      });
+      captureOwnerTypeRequest(typeContext, ownerScope, yieldsType, {
+        kind: "callable-header",
+        callable: "genfn",
+        occurrence: h.sourceOccurrence ?? node,
+        slot: "yields",
+      });
       const prepared = params.map((p) => prepareTypedParam(p, "anonymous"));
       const pNames = prepared.map((p) => p.pattern);
       const typeChecks = prepared.flatMap((p) => p.checks);
@@ -827,11 +947,16 @@ export function emitSurfaceForm(node, h) {
       );
     }
     case "Match":
-      return emitMatchMacro([node.expr, ...node.clauses], { typeContext, generatedNames });
+      return emitMatchMacro([node.expr, ...node.clauses], {
+        typeContext,
+        semanticScope: ownerScope,
+        generatedNames,
+      });
     case "TypeDef":
       return emitTypeMacro([node.typeName, ...node.constructors], {
         typeContext,
-        declarationOccurrence: node,
+        declarationOccurrence: h.sourceOccurrence ?? node,
+        ownerScope,
       });
     default:
       throw new Error(`Unknown surface AST node type: ${node.type}`);
@@ -1411,7 +1536,7 @@ function parseMatchClause(clause, i) {
   return { pattern, guard, bodyForms };
 }
 
-export function emitMatchMacro(args, { typeContext, generatedNames } = {}) {
+export function emitMatchMacro(args, { typeContext, semanticScope, generatedNames } = {}) {
   if (args.length < 2) {
     throw new Error("match requires an expression and at least one clause");
   }
@@ -1425,7 +1550,11 @@ export function emitMatchMacro(args, { typeContext, generatedNames } = {}) {
   for (let i = 0; i < clauses.length; i++) {
     const { pattern, guard, bodyForms } = parseMatchClause(clauses[i], i);
 
-    const { checks, bindings, declarations } = compilePattern(pattern, targetVar, { typeContext });
+    const { checks, bindings, declarations } = compilePattern(pattern, targetVar, {
+      typeContext,
+      semanticScope,
+      patternOccurrence: pattern,
+    });
     stmts.push(...declarations);
 
     // Add guard to checks
@@ -1532,6 +1661,7 @@ export function emitMatchStatementMacro(args, {
   env,
   extendEnv,
   typeContext,
+  semanticScope,
   reserveNames,
   generatedNames,
 }) {
@@ -1545,7 +1675,11 @@ export function emitMatchStatementMacro(args, {
   const clauses = [];
   for (let i = 0; i < args.length - 1; i++) {
     const { pattern, guard, bodyForms } = parseMatchClause(args[i + 1], i);
-    const compiled = compilePattern(pattern, provisional, { typeContext });
+    const compiled = compilePattern(pattern, provisional, {
+      typeContext,
+      semanticScope,
+      patternOccurrence: pattern,
+    });
     const names = compiled.bindings.flatMap((binding) =>
       binding?.type === "list" && binding.values[0]?.value === "const" &&
         binding.values[1]?.type === "atom" ? [binding.values[1].value] : []
@@ -1616,7 +1750,11 @@ export function emitMatchStatementMacro(args, {
 }
 
 
-export function emitTypeMacro(args, { typeContext, declarationOccurrence = null } = {}) {
+export function emitTypeMacro(args, {
+  typeContext,
+  declarationOccurrence = null,
+  ownerScope,
+} = {}) {
   if (args.length < 2) {
     throw new Error("type requires a name and at least one constructor");
   }
@@ -1653,6 +1791,12 @@ export function emitTypeMacro(args, { typeContext, declarationOccurrence = null 
       const fields = parseTypedParams({
         type: "list",
         values: ctor.values.slice(1),
+      });
+      captureParameterOwnerRequests(typeContext, ownerScope, fields, {
+        kind: "type-field",
+        owner: typeName.value,
+        caseName: ctorName,
+        declarationOccurrence,
       });
       const fieldNames = fields.map((f) => f.name.value);
       caseFacts.push({ name: ctorName, fields: fieldNames });
