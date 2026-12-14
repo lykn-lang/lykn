@@ -1,15 +1,20 @@
 ---
 status: planned
-version: "0.1"
+version: "1.0"
 ---
 
 # DOM queries and inheritance
 
-Planning preparation while Slice01 executes; this is not an issued assignment.
-Entry requires independently accepted Slice01, its exact committed source/CLI
-pin recorded here, and the complete ledger/prompt open set before CC starts.
-Current inspected source is opening fede5999 and provisional Slice01 62c534d0;
-that provisional snapshot is not the accepted entry pin.
+Entry source is exact1539449b40084f9973a742a71a456ed20d790a6a on active branch
+`codex/project09-arc03-core-parity-verified`, worktree
+`/Users/oubiwann/lab/lykn/lang/.worktrees/project09-arc03-core`. Root exact gates
+and native S01 proof pass; implementation waits for CDC's S01 independent
+acceptance/dispatch message. Intake may prepare while final review completes.
+The complete open set is this plan, ledger.md and cc-prompt.md. Runtimee987009a
+was inspected at this immutable entry; compiler remains frozen419ea3e2 from
+released openingfede. Arc03 authority/models and source-only workflow persist.
+CC owns the prompt's explicit source paths and this slice's CC artifacts;
+root owns primary native receipts, distinct reviewer its report, CDC plans.
 
 ## Useful capability
 
@@ -72,13 +77,29 @@ these exact functions; no new architecture decision is delegated.
   fresh generated-manifest consumer, graph/cold import and affected regression
   applicability; final no-dist test-suite plus canonical Make gates by root.
 
-Durable evidence belongs in this slice's `artifacts/`. Source ownership and
-complete allowlist will be frozen with the issued prompt after Slice01 closes;
+Durable evidence belongs in this slice's `artifacts/`. The issued prompt freezes
+the complete ownership/allowlist; source entry follows Slice01 acceptance.
 reuse the actual Lykn fixture as a passive observer/real HTTP service, preserving
 old receipts at their exact commits. All authored helpers/JSON logic are Lykn;
 no Python, mocks, fake substrate, second behavior engine or exploit proof.
 
+## Author readiness
+
+CDC inspected exact153 attribute/target helpers and request/select/swap callers,
+complete upstream query/inheritance functions and all27 assigned case bodies.
+The existing trim/nullish swap caller and selector filter would mishandle a false
+shadow-boundary result; the prompt resolves this consumer integration rather
+than prescribing only helper-name substitution. Source truthiness overrides
+generic nullish-default preferences; native identity/root/position rules govern
+instead of invented sorting or inheritance across hosts. Applied guide sections
+retain explicit mutation, live references and closure semantics. Actual native
+groups, per-case checks, generated-manifest consumer and independent gates are
+specified in the prompt/ledger. Private names remain discretion; no unresolved
+design blocks entry after independent Slice01 acceptance.
+
 ## Version history
 
+- v1.0, 2026-12-14: Freeze exact source/lease and full open set with worked
+  helper-consumer integration; entry remains held only for S01 acceptance.
 - v0.1, 2026-12-14: Prepared source-grounded compact successor during Slice01;
   entry pin and dispatch remain pending Slice01 independent acceptance.
