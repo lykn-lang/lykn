@@ -28,44 +28,51 @@
 
 ;; --- Thread-last: ->> ---
 
-(let (numbers #a(1 2 3 4 5 6 7 8 9 10)
-      total
-      (->> numbers
-        (filter (fn (:number n) (= (% n 2) 0)))
-        (map (fn (:number n) (* n 10)))
-        (reduce (fn (:number acc :number n) (+ acc n)) 0)))
-  (console:log "sum of evens*10:" total))
+(bind numbers #a(1 2 3 4 5 6 7 8 9 10))
+
+(bind total
+  (->> numbers
+    (filter (fn (:number n) (= (% n 2) 0)))
+    (map (fn (:number n) (* n 10)))
+    (reduce (fn (:number acc :number n) (+ acc n)) 0)))
+
+(console:log "sum of evens*10:" total)
 
 ;; --- Nil-safe threading: some-> ---
 
-(let (user (obj :name "Duncan" :address (obj :city "Tulsa" :zip "74101"))
-      no-address (obj :name "Ghost")
-      city
-      (some-> user
-        (get :address)
-        (get :city)
-        (str:toUpperCase))
-      missing-city
-      (some-> no-address
-        (get :address)
-        (get :city)
-        (str:toUpperCase)))
-  (console:log "city:" city)
-  (console:log "missing:" missing-city))
+(bind user (obj :name "Duncan" :address (obj :city "Tulsa" :zip "74101")))
+(bind no-address (obj :name "Ghost"))
+
+(bind city
+  (some-> user
+    (get :address)
+    (get :city)
+    (str:toUpperCase)))
+
+(bind missing-city
+  (some-> no-address
+    (get :address)
+    (get :city)
+    (str:toUpperCase)))
+
+(console:log "city:" city)
+(console:log "missing:" missing-city)
 
 ;; --- Nil-safe thread-last: some->> ---
+
+(bind items #a(1 2 null 4 5))
 
 (func find-first
   :args (:function pred :array arr)
   :returns :any
   :body (arr:find pred))
 
-(let (items #a(1 2 null 4 5)
-      result
-      (some->> items
-        (find-first (fn (:any x) (> x 3)))
-        (multiply 10)))
-  (console:log "some->> result:" result))
+(bind result
+  (some->> items
+    (find-first (fn (:any x) (> x 3)))
+    (multiply 10)))
+
+(console:log "some->> result:" result)
 
 ;; --- if-let with ADT patterns ---
 
