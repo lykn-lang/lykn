@@ -25,9 +25,6 @@
 (if (= case-name "wildcard-shadow")
   (window:__arc03InstallShadowCase htmx (search:get "mode")))
 
-(if (= case-name "wildcard-fragment")
-  (window:__arc03InstallFragmentCase htmx (search:get "mode")))
-
 (document:addEventListener "htmx:load"
   (fn (:any event)
     (if (= event:target document:body)
@@ -41,6 +38,8 @@
         (set! driver:target-before-same (= before-target (document:getElementById "swap-target")))
         (set! driver:export-same-after (= config after-config))
         (set! driver:unknown-value (?? after-config:arc03Unknown null))
+        (if (= case-name "wildcard-fragment")
+          (window:__arc03InstallFragmentCase htmx (search:get "mode")))
         (set! driver:first-meta-only (= after-config:defaultSwapStyle "outerHTML"))
         (set! driver:nested-shared (= before-nested-config after-config:attributesToSettle))
         (set! driver:after-config-plain (= (Object:getPrototypeOf after-config) Object:prototype))

@@ -11,7 +11,6 @@
 (if (or (= case-name "security-dynamic-own") (= case-name "security-dynamic-ancestor"))
   (set! window:tempCount 0))
 (if (= case-name "wildcard-shadow") (window:__arc03InstallShadowCase htmx (search:get "mode")))
-(if (= case-name "wildcard-fragment") (window:__arc03InstallFragmentCase htmx (search:get "mode")))
 
 (set! window:__arc03Driver
   (obj :before-swap-style before-swap-style
@@ -26,6 +25,8 @@
         (set! driver:same-config (= before-config after-config))
         (set! driver:after-swap-style after-config:defaultSwapStyle)
         (set! driver:old-config-style-after-meta before-config:defaultSwapStyle)
+        (if (= case-name "wildcard-fragment")
+          (window:__arc03InstallFragmentCase htmx (search:get "mode")))
         (set! driver:target-before before-target)
         (set! driver:target-before-same (= before-target (document:getElementById "swap-target")))
         (set! driver:export-same-after null)

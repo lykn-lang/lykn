@@ -1,4 +1,5 @@
-(bind port 8116)
+(bind args Deno:args)
+(bind port (Number (?? (args:at 0) "8116")))
 (bind upstream-file "/private/tmp/lykn-htmx-baseline.nAtBUK1S/core-source/dist/htmx.min.js")
 (bind dist-root "target/lykn/dist/htmx/")
 (bind observer-file "target/lykn/htmx-browser/arc03-config-observer.js")
