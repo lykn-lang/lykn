@@ -172,3 +172,18 @@ Ordinary parser/state/native implementation can begin as soon as CDC records S03
 The source’s set-symbol! computed string write and computed delete preflights in the slice plan were read as CDC-provided real compiler/Deno evidence, not independently rerun here. They establish language primitive behavior only; actual DOM state and cleanup still need real product browser evidence. The unrelated conditional fixture-reuse gate is not triggered during this read-only phase. No helper/test logic, mocks, test executions, Make gates, server actions, Git identity edits, source changes, integration, or external actions occurred in the intake phase.
 
 No source conclusion was executed. All source-body rows remain open for real implementation evidence and independent review; root owns browser observations and exact Make gates.
+
+
+## Bounded intake range reconciliation
+
+After CDC review identified gaps in the required-source range inventory, I loaded these exact missing extents from immutable d257c9e0a4b12be56a62ee17397d560ed918018a and the assigned source guide:
+
+- runtime.lykn lines 181–329: query roots, selector normalization, combined-selector splitting, forward/backward scans, special selectors and extended query selection.
+- runtime.lykn lines 571–699: wildcard attribute recognition, traversal, registration, lazy handler evaluation and teardown, then attribute hashing.
+- runtime.lykn lines 935–999: complete response handling through beforeOnLoad/beforeSwap mutation, response status fields, swapping and responseError, plus swap delay/spec parsing.
+- runtime.lykn lines 1181–1219: meta-config read/merge, indicator styles, runtime object exports and initialize call.
+- docs/guides/06-functions-closures.md lines 680–704: required ID-13, function declaration hoisting versus the source convention to define before use.
+
+Together with the previously recorded runtime ranges 1–180, 330–570, 700–935 and 1000–1180, the required current runtime read now covers lines 1–1219, with line 935 intentionally present in both adjacent reads. The added source details confirm that from queries are resolved through the actual extended selector implementation and that S03 wildcard cleanup currently lives in a separate WeakMap; response mutation/swap order and bootstrap/meta/style initialization are existing runtime behavior to preserve. ID-13 confirms function declarations are hoisted by compilation while recommending definition before use for readability.
+
+This was a bounded readback repair only. No implementation, build/dist, server, tests, Make gates, or additional files were touched; the source lease remains untransferred.
