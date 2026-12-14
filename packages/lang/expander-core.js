@@ -944,6 +944,27 @@ function expandChildrenTail(children, env, prefixUse, tailUse) {
 function expandChildrenPlan(form, env, use = "Legacy") {
   const plan = bindingScopePlan(form, formHead(form.values[0]));
   const children = form.values;
+  if (formHead(children[0]) === "object" || formHead(children[0]) === "kernel:object") {
+    const out = [...children];
+    for (let index = 1; index < out.length; index++) {
+      const property = out[index];
+      if (property?.type !== "list" || property.values.length === 0) continue;
+      const parts = [...property.values];
+      const first = parts[0];
+      if (first?.type === "list" && formHead(first.values[0]) === "computed") {
+        const computed = [...first.values];
+        for (let key = 1; key < computed.length; key++) {
+          computed[key] = expandAt(computed[key], env, "Legacy");
+        }
+        parts[0] = { ...first, values: computed };
+      }
+      for (let part = 1; part < parts.length; part++) {
+        parts[part] = expandAt(parts[part], env, "Legacy");
+      }
+      out[index] = { ...property, values: parts };
+    }
+    return out;
+  }
   if (plan.kind === "class") return expandClassRegions(form, env, plan.layout, use);
   if (plan.kind === "function") return expandFunctionRegions(form, env, plan.layout, use);
   if (plan.kind === "call") return children.map((child) => expandAt(child, env, "Legacy"));
@@ -951,10 +972,13 @@ function expandChildrenPlan(form, env, use = "Legacy") {
     const bindingList = { ...children[1], values: [...plan.items] };
     let cur = env;
     for (const { nameIndex, valueIndex } of plan.slots) {
+      bindingList.values[nameIndex] = expandBindingPatternDefaults(
+        plan.items[nameIndex], cur,
+      );
       bindingList.values[valueIndex] = expandSingle(
         plan.items[valueIndex], cur, "Value", "let initializer",
       );
-      const names = bindingNamesInPattern(plan.items[nameIndex]).map((site) => site.name);
+      const names = bindingNamesInPattern(bindingList.values[nameIndex]).map((site) => site.name);
       if (names.length) cur = extendEnv(cur, names);
     }
     return [children[0], bindingList, ...expandChildrenSeq(children.slice(2), cur, use)];
@@ -1894,10 +1918,38 @@ function expandDirectBind(args, env) {
   ];
 }
 
+function expandBindingPatternDefaults(pattern, env) {
+  if (pattern?.type !== "list") return pattern;
+  const values = [...pattern.values];
+  const head = values[0]?.type === "atom" ? values[0].value : "";
+  if (head === "default") {
+    if (values[1]) values[1] = expandBindingPatternDefaults(values[1], env);
+    if (values[2]) values[2] = expandSingle(values[2], env, "Value", "let pattern default");
+  } else if (head === "rest") {
+    if (values[1]) values[1] = expandBindingPatternDefaults(values[1], env);
+  } else if (head === "array" || head === "object") {
+    for (let index = 1; index < values.length; index++) {
+      const member = values[index];
+      if (member?.type !== "list") continue;
+      const memberHead = member.values[0]?.type === "atom" ? member.values[0].value : "";
+      if (["default", "rest", "array", "object"].includes(memberHead)) {
+        values[index] = expandBindingPatternDefaults(member, env);
+      } else if (memberHead === "alias") {
+        const parts = [...member.values];
+        if (parts[2]) parts[2] = expandBindingPatternDefaults(parts[2], env);
+        if (parts[3]) parts[3] = expandSingle(parts[3], env, "Value", "let pattern default");
+        values[index] = { ...member, values: parts };
+      }
+    }
+  }
+  return { ...pattern, values };
+}
+
 function expandScopedLet(node, env, use) {
   let cur = env;
   const stages = node.bindings.map((binding) => {
-    const { typeKw, nameNode, valueNode } = binding;
+    const { typeKw, valueNode } = binding;
+    const nameNode = expandBindingPatternDefaults(binding.nameNode, cur);
     const init = isResultOperandUse(use)
       ? expandDirectValuePlan(valueNode, cur)
       : { prefix: [], value: expandSingle(valueNode, cur, "Value", "let initializer") };
@@ -1932,6 +1984,9 @@ function expandScopedLet(node, env, use) {
       body.push(array(sym("return"), tail));
     }
   }
+
+  const bodyForms = Array.isArray(body) ? body : [body];
+  body = markKernel(array(sym("block"), ...bodyForms));
 
   for (const stage of stages.reverse()) {
     const bodyForms = Array.isArray(body) ? body : [body];
@@ -2597,8 +2652,7 @@ function enforceStrictTopLevel(forms) {
       const head = form.values[0];
       const args = form.values.slice(1);
       const legacyLet = head?.type === 'atom' && head.value === 'let' && args.length === 2 &&
-        (args[0]?.type === 'atom' ||
-          (args[0]?.type === 'list' && ['array', 'object'].includes(args[0].values[0]?.value)));
+        args[0]?.type === 'atom';
       if (legacyLet && !isKernel(form)) {
         throw new Error("legacy kernel declaration shape for 'let'; use '(kernel:let name value)' or the surface '(let (name value) body)' form");
       }
@@ -2611,6 +2665,42 @@ function enforceStrictTopLevel(forms) {
       }
     }
   }
+}
+
+function markRawKernelLetRoles(form, kernelDialect, forInitializer = false) {
+  if (form?.type !== "list" || form.values.length === 0) return form;
+  const values = [...form.values];
+  const head = formHead(values[0]);
+  if (head === "quote" || head === "quasiquote") return form;
+  const rawLet = head === "let" && (kernelDialect || forInitializer);
+  if (rawLet) {
+    values[0] = { ...values[0], value: "kernel:let" };
+  }
+  if (rawLet) {
+    if (values[2]) values[2] = markRawKernelLetRoles(values[2], kernelDialect);
+  } else if (head === "object") {
+    for (let index = 1; index < values.length; index++) {
+      const member = values[index];
+      if (member?.type === "list") {
+        const parts = [...member.values];
+        for (let part = 1; part < parts.length; part++) {
+          parts[part] = markRawKernelLetRoles(parts[part], kernelDialect);
+        }
+        values[index] = { ...member, values: parts };
+      } else {
+        values[index] = markRawKernelLetRoles(member, kernelDialect);
+      }
+    }
+  } else {
+    for (let index = 1; index < values.length; index++) {
+      values[index] = markRawKernelLetRoles(
+        values[index],
+        kernelDialect,
+        head === "for" && index === 1,
+      );
+    }
+  }
+  return { ...form, values };
 }
 
 /**
@@ -2631,13 +2721,15 @@ export function expandWithMacroImports(forms, context = {}, processImports) {
   if (!macroEnv.has('js:eq')) {
     registerSurfaceMacros(macroEnv);
   }
-  const { filePath = null, compilationStack = [], strict = true } = context;
+  const { filePath = null, compilationStack = [], strict = true, kernelDialect = false } = context;
   // DD-60 D2 (via DD-61 §A2's binding walker): a JS reserved word in any
   // binding position is a compile error — checked on the surface forms before
   // lowering, so `func`/`fn` params are still visible (the JS expander lowers
   // surface forms to kernel during expansion). Covers `export`ed names and the
   // `kernel:` name slot.
-  const ownedForms = cloneOccurrenceSyntax(forms);
+  const ownedForms = cloneOccurrenceSyntax(forms).map((form) =>
+    markRawKernelLetRoles(form, kernelDialect),
+  );
   const generatedNames = createGeneratedNameAllocator(gensym);
   reserveOwnedGeneratedNames(generatedNames, ownedForms);
   validateReservedNames(ownedForms);
