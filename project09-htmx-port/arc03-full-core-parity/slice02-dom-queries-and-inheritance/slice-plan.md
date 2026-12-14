@@ -119,7 +119,7 @@ design blocks entry after independent Slice01 acceptance.
   inference and narrow compiler-output evidence. Implemented; retained.
 - cc-prompt-iteration02.md, issued 2026-12-14 after iteration01: preserves
   source-shaped disinherit/duplicate-payload correction through ed5888b9 and
-  requires a farther ancestor for the final unset discriminator. Active.
+  requires a farther ancestor for the final unset discriminator. Accepted388.
   These are evidence refinements within DQ-02/06; no acceptance reduction.
 
 Final assignment cc-prompt-iteration02.md is accepted through388ce367. All

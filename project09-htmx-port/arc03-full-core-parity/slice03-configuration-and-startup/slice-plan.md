@@ -1,6 +1,6 @@
 ---
 status: active
-version: "1.1"
+version: "1.2"
 ---
 
 # Configuration and startup
@@ -118,6 +118,18 @@ and CDC reconciliation at exact388. CC first completes its canonical S02 report
 placement while loading this packet, then implements under the new allowlist.
 Prompt reading item3 uses guides/... as shorthand for actual source docs/guides/...
 (clarified before dependent edits); all named sections and obligations remain.
-No Operator pause or new source blocker. Current assignment is cc-prompt.md.
+No Operator pause. Current assignment is cc-prompt-iteration01.md, which
+repairs the independently observed metadata return defect in provisional1c6.
 
 Version1.1 records dispatch, the resolved guide path and unchanged entry pin.
+
+Version1.2 preserves the first correction: exact1c6 build/gates/default checks
+were green, but independent generated-output inspection found getMetaConfig's
+tail try returned undefined, skipping truthy metadata. Use explicit captured
+result/return compatible with the existing compiler policy; no compiler scope.
+Fresh real truthy-meta identity/policy observations remain required CS02.
+
+Assignment history: initial cc-prompt.md dispatched after S02 acceptance from388;
+returned through provisional1c6. cc-prompt-iteration01.md, issued2026-12-14 after
+that initial prompt, is active for explicit parse-result repair and preserves
+guide-path/baseline clarifications. No criterion or full-core obligation changes.
