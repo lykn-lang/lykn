@@ -84,6 +84,11 @@
           :click-default-prevented (express arc03-click-default-prevented)
           :late-imported (if (= (arc03-mode:get "mode") "late") window:__arc03LateImported null)
           :late-import-ready-state (if (= (arc03-mode:get "mode") "late") window:__arc03LateReadyState null)
+          :own-disable-sequence
+            (match arc03-case
+              ("own-dynamic-disabled" "BODY load after init; add hx-disable to button; native click without process")
+              ("own-reenabled" "BODY load after init; add hx-disable to button; process button cleanup; remove disable; process button; native click")
+              (_ null))
           :dom-target (if target target:textContent null)
           :main-text (if main main:textContent null)
           :events (express arc03-events)
