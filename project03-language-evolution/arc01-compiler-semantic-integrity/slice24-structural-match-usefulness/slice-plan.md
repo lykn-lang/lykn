@@ -2,7 +2,7 @@
 project: project03-language-evolution
 arc: arc01-compiler-semantic-integrity
 slice: slice24-structural-match-usefulness
-version: "1.1"
+version: "1.2"
 status: active
 planned-release: unassigned
 depends-on: [slice23-guard-aware-match-usefulness]
@@ -16,7 +16,12 @@ related: [project11-adt-research]
 Operator now authorizes this bounded slice through local independent verification
 and closure in Autonomous Mode, Sol6.1 High CDC and separate Luna6 High CC.
 No promotion, push, publication, hosted CI trigger or next slice is authorized.
-Current assignment is `cc-prompt.md`; five-refinement limit remains in force.
+Current assignment is `cc-prompt-iteration01.md`; initial `cc-prompt.md` is
+preserved. Refinement01/5 completes the interrupted intake/readback and source
+reassessment after actual test/predicate edits and21-test red/green occurred
+before all required reads were completed. Root permits continuation once
+coherent; valid existing evidence is retained at its actual chronology.
+The original five-refinement limit and acceptance bar remain in force.
 
 Source advanced during intake: root independently checked published7a5db687
 descends from115eb9a4 through four Project03 Arc04 S09 commits only. Native
@@ -47,6 +52,10 @@ scoping; `git diff115..7a -- skills docs` is empty. CC must independently load
 the current required manifest before edits. Real Cargo1.97.0 and Deno2.9.6,
 mdBook/Mermaid/EPUB binaries and actual npm+remote caches are present; all
 runtime/cache paths in the prompt are absolute. No Python execution is permitted.
+
+CDC also refreshed the complete source09-anti-patterns.md (1129lines, contiguous
+reads1–245/246–535/536–825/826–1129) during CC intake, including source surface
+forms, explicit consl, null/object boundaries and reserved-name guidance.
 
 Author readiness: actual source shape, recursive mixed-field controls, shared
 exhaustiveness hazard and meaningful negative/retained Warning oracles are
