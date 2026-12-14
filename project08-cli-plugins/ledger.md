@@ -3,10 +3,12 @@
 **Current2026-12-14:** Arc06 S01–03's28 remaining technical rows close at
 source7d/book2f after [sole exact-product platform PASS](arc06-uat/artifacts/initial-batch-composition-review.md#final-exact-product-platform-disposition--pass).
 All40 children done; arc7done2open. Root's native0 clean local FFs deliver
-source7d/bookmain2f. Bookmain2f is now pushed and publicly deployed; source7d's
-fourteen commits remain absent from GitHub releasefede5999 and need rebase/push.
-[Publication receipt](arc06-uat/artifacts/final-integration-execution.md#book-publication-and-source-publication-check)
-preserves that distinction. Normal fresh release artifacts
+source7d/bookmain2f. Bookmain2f is pushed and publicly deployed; source is now
+normally pushed at GitHub releasea6db, tree18cb exactly matching validatede974
+after14 unchanged rebased patches. [Source promotion receipt](arc06-uat/artifacts/final-integration-execution.md#source-release-promotion-and-normal-ci)
+retains actual push0/current fullMac+book0/sole4 and normalCI49334924259
+FAILED3/6 at ANSI/ETXTBSY fixture boundaries. Bounded08 harness-only repair and
+replacement six-job CI remain; no product failure/green claim. Normal fresh release artifacts
 and ordinary separate-consumer publicv1/generated-localv2 smoke now pass with
 the actual release-resident binary; [P08-15 delivery](arc06-uat/artifacts/final-integration-execution.md#release-build-and-ordinary-uat-handoff)
 is done. Project8done13open. A06-08/09 rolling/human, P08-11 and Arc04

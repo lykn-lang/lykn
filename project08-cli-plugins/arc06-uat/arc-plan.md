@@ -2,7 +2,7 @@
 arc: arc06-uat
 project: project08-cli-plugins
 status: active
-version: "0.34"
+version: "0.35"
 implementation-source: release/0.6.x
 ---
 
@@ -17,7 +17,18 @@ artifact or close-record placeholders are created during planning.
 
 ## Current final integration assignment
 
-**Current source-promotion continuation07:** user explicitly authorized latest
+**Current source promotion:** root's normal nonforce push0 advances GitHub
+releasefede→a6db990f0c0aff52c24b901abec7a4b07e46c0db/tree
+18cbe672c5f0b0ac7642a4ffc8e85f0a289597b1, exactly matching validatede974
+after14 unchanged canonical rebased patches. [Actual promotion receipt](artifacts/final-integration-execution.md#source-release-promotion-and-normal-ci)
+records normal release CI49334924259 at exacta6db FAILED3/6. Core/book delivery
+is accepted; [bounded fixture08](artifacts/final-integration-cc-prompt-iteration08.md)
+repairs only plugins_add's Unix executable-copy and child plain-output boundary,
+retaining all15 assertions/isolation/parallel six-job gates. Author forced-
+colour15 and sole fixture review precede normal release push/full CI. No new
+witness/force/approval loop. Technical counts/human-open endpoints stay unchanged.
+
+**Completed local source-promotion assignment07, retained contract:** user explicitly authorized latest
 GitHub rebase, validation, source release push and normal CI monitoring.
 [Compact07](artifacts/final-integration-cc-prompt-iteration07.md) pins v7
 e974f7c21fa8a9df8ea6874197ae9646b6127103/tree18cbe672c5f0b0ac7642a4ffc8e85f0a289597b1
@@ -34,8 +45,9 @@ accepts exacte974/book2f after original fullMake52176/native0 and actual-book
 49386/native0 (corpus1662/76/docs482/book431/19skip), added HTMX member/cold
 import and independent4/native0. All14 patches/prior proof retain explicit
 applicability; no feature/render/browser-parity repeat. Root owns normal
-release promotion/final target checks and actual SIX CI jobs; these remain
-pending. No row/count/rolling/human change follows this local checkpoint.
+release promotion/final target checks and actual SIX CI jobs. The later normal
+push is recorded above; six-job disposition remains pending. No row/count/
+rolling/human change follows this local checkpoint.
 
 **Current technical acceptance/local delivery:** [sole final platform PASS](artifacts/initial-batch-composition-review.md#final-exact-product-platform-disposition--pass)
 and per-slice final verification/close/retrospectives close S01–03's28 technical
@@ -44,9 +56,9 @@ arc7 done/2 open. Actual Ubuntu49233551524 verifies exact7d with complete
 official gate/package/clean proof. Mac/book/render output success retains the
 missing author numeric-exit qualification. Root's native0 clean local FFs
 deliver release7d/tree877 and bookmain2f/treea156. Bookmain2f is now pushed and
-published by49308447248; source7d's fourteen commits still require rebase/push
-onto separately advanced GitHub releasefede5999. [Publication receipt](artifacts/final-integration-execution.md#book-publication-and-source-publication-check)
-records the exact comparison. [Delivery record](artifacts/final-integration-execution.md#local-integration-delivery)
+published by49308447248; the source catch-up comparison below is historical,
+now superseded by the actuala6db normal push/current CI receipt above.
+[Delivery record](artifacts/final-integration-execution.md#local-integration-delivery)
 records completed normal release fresh-artifacts0 and12 ordinary UAT commands0,
 generated4/0 and two automatic registrations using its actual resident binary.
 P08-15 is done; project8done13open. Arc06 A06-08/09 and human P08-11 remain OPEN; this rolling
@@ -622,6 +634,10 @@ resolved or explicitly deferred with owners. P08-11 human project acceptance,
 P08-10 project composition and Arc04 adoption remain separate gates.
 
 ## Version history
+
+- v0.35 — 2026-12-14: actual normal push0 reachesa6db/exacte974 tree; run
+  49334924259 fails3/6 at ANSI receipt/ETXTBSY fixture boundaries. Preserved
+  official evidence and bounded one-file08; no counts/human change or green claim.
 
 - v0.34 — 2026-12-14: exacte974/book2f local promotion PASS after true native0
   full/book and sole4; original result objects retained. Normal release push/

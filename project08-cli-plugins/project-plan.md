@@ -1,7 +1,7 @@
 ---
 project: project08-cli-plugins
 status: active
-version: "1.46"
+version: "1.47"
 planned-release: null
 implementation-source: release/0.6.x
 depends-on: []
@@ -30,9 +30,15 @@ fresh independent30 and explicit prior-input applicability support acceptance;
 Mac author numeric-exit qualification remains visible. Root's clean native0
 FFs deliver local source release7d and bookmain2f. Bookmain2f is now pushed and
 published by [run49308447248](https://github.com/cnbbooks/lykn/actions/runs/49308447248);
-the fourteen source commits remain local to release7d, absent from GitHub's
-separately advanced releasefede5999. [Publication receipt](arc06-uat/artifacts/final-integration-execution.md#book-publication-and-source-publication-check)
-records the exact heads and retained source catch-up requirement.
+source is now normally pushed to GitHub release/0.6.x at
+a6db990f0c0aff52c24b901abec7a4b07e46c0db/tree18cbe672c5f0b0ac7642a4ffc8e85f0a289597b1,
+exactly matching validated e974 after14 unchanged rebased patches. True native0
+fullMac/book431 and sole4 retain prior acceptance. [Source promotion receipt](arc06-uat/artifacts/final-integration-execution.md#source-release-promotion-and-normal-ci)
+tracks normal release CI49334924259 FAILED3/6 at plugins_add's ANSI receipt/
+ETXTBSY fixture boundaries. [Bounded08](arc06-uat/artifacts/final-integration-cc-prompt-iteration08.md)
+preserves all15 assertions/parallel gates while reusing neighbour copy/env
+handling; normal replacement CI remains pending. Core feature/book acceptance
+is unchanged; this small harness repair precedes pure hands-on UAT.
 [Delivery](arc06-uat/artifacts/final-integration-execution.md#release-build-and-ordinary-uat-handoff)
 now includes normal release fresh-artifacts0 and12 actual release-bin commands0
 in a new UAT workspace: publicv1 add/repeat/invoke and generated-localv2
@@ -694,6 +700,10 @@ implementer has been dispatched and no source files changed. Implementation,
 independent review, composition and human acceptance remain future work.
 
 ## Version history
+
+- v1.47 — 2026-12-14: source normal push reachesa6db/exacte974 tree. Normal
+  49334924259 fails3/6 at two fixture boundaries; preserved one-file08 repairs
+  harness only. Acceptance/counts/rolling/human endpoints unchanged.
 
 - v1.46 — 2026-12-14: actual release-resident fresh build and ordinary UAT
   smoke complete P08-15; project8done13open. Source7d/book2f unchanged,

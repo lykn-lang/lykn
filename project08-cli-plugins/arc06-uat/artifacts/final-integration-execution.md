@@ -721,3 +721,57 @@ Iteration07 raw inventory:
 - `final-integration-promotion-book-doctest.raw`
 
 Both original start and final completion result objects were retained before display; each final native result records `exit_code: 0`. The BUILD/TEST/book-doctest output leases were returned before this append. Root retains Git/index, source promotion, push, CI monitoring, and final target reconciliation.
+
+## Source release promotion and normal CI
+
+2026-12-14, under the user's explicit source-promotion authorization: root
+reconciled clean canonical local release7d by rebasing its14 unpublished task
+commits onto unchanged verified GitHub base
+fede5999b6b40bc4e35637e7edf95ae759445345. Canonical result is
+a6db990f0c0aff52c24b901abec7a4b07e46c0db/tree
+18cbe672c5f0b0ac7642a4ffc8e85f0a289597b1. Native tree diff to validated
+e974f7c21fa8a9df8ea6874197ae9646b6127103 exited0; all14 ordered patches
+remain `=`, task merge count0 and tracked state clean. Changed commit IDs
+therefore retain the exact tested product tree. Recovery refs remain; no
+force push or published-history rewrite was used.
+
+Root's normal push `github <full a6db SHA>:release/0.6.x` exited0, advancing
+fede→a6db. Initial Actions discovery returned an empty list during queue lag;
+the actual normal [release run49334924259](https://github.com/lykn-lang/lykn/actions/runs/49334924259)
+then appeared as a push run at exacta6db and is in progress. Existing six jobs
+are build/lint, tests, docs, Rust integration including ignored tests,
+bundle-size and publishing tests. Their actual completion remains pending;
+no six-green claim or new witness is inferred. Bookmain2f's successful public
+Pages/EPUB deployment remains separately recorded. Technical acceptance40/40,
+arc7done2open/project8done13open and human-open endpoints are unchanged.
+
+### First normal release run — failed fixture boundary
+
+Actual run49334924259 completed FAILURE: lint, documentation and bundle-size
+pass; main tests, Layer2 Rust integration and publishing tests fail. Official
+[archive](source-promotion-49334924259.zip) SHA256
+`5cd821ccddb0c0abeb140bb6f6e302d2babdac1bb2464e81c188ad59996ef3b0`
+and [structured metadata](source-promotion-49334924259.json) SHA256
+`9b10eb71c77a8db92934e536a74dccc1ea5b2e3cf50d13ac5d697e553cc8d05d`
+preserve complete original evidence at exacta6db,16:27:17Z–16:29:22Z.
+Root/CDC/sole independently read actual failed job tails and exact helpers.
+
+Main/publishing `plugins_add` have14 pass/1 fail: all4 generated-provider tests
+passed, but actual ANSI escapes split the plain-text receipt assertion at
+line87. Layer2 has13 pass/2 fail: same ANSI failure plus offline-precondition
+spawn atline51, Linux code26/ETXTBSY. Actual ANSI is proved; the inherited
+FORCE_COLOR value was not measured in those logs. Unix external-copy process
+and child NO_COLOR1/removeFORCE_COLOR are already proven neighbouring fixture
+patterns in plugin_create.rs; plugins_add lacks both. No product semantic
+failure is evidenced. [Bounded08](final-integration-cc-prompt-iteration08.md)
+authorizes only its new/run/run_with_env methods, preserving all15 assertions,
+cold/cache isolation and parallel/default six-job CI.
+
+Before08, root fetched unchanged GitHuba6db and synchronized the clean taskv7
+e974→a6db using a native zero-commit rebase; tree18cb unchanged. Root grants
+one-path authoring after narrow ack, retains network/final reconciliation and
+requires actual focused15 under inherited FORCE_COLOR1, sole fixture review,
+then authorized normal release push/full six-job CI. No new witness, product/
+workflow/book edit, retry/sleep/serialization or acceptance-budget reset.
+Core feature/book delivery remains accepted; fixture repair/current normal
+CI remains outstanding before pure hands-on UAT. Human gates stay OPEN.

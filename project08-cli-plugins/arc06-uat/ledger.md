@@ -11,9 +11,11 @@ source7d/tree877 and book2f/treea156. A06-01/02/03/05/06/07 join04:7 done/2 open
 A06-08/09 rolling/human acceptance remain open. Release fresh-artifacts0 and
 ordinary public/local UAT smoke12native0 are complete; [P08-15 delivery](artifacts/final-integration-execution.md#release-build-and-ordinary-uat-handoff)
 makes project8done13open. Bookmain2f is now pushed and publicly deployed;
-source7d's fourteen commits still need rebase/push onto GitHub releasefede5999.
-[Publication receipt](artifacts/final-integration-execution.md#book-publication-and-source-publication-check)
-retains the actual heads. Earlier checkpoints below are history.
+source is now normally pushed at GitHub releasea6db/tree18cb, exactly matching
+validatede974 after14 unchanged rebased patches. [Source promotion receipt](artifacts/final-integration-execution.md#source-release-promotion-and-normal-ci)
+records push0 and normalCI49334924259 FAILED3/6 at ANSI/ETXTBSY fixture
+boundaries. Bounded08 preserves15 assertions/parallel gates; repair/replacement
+six-job CI remain pending without reopening accepted product rows. Earlier checkpoints below are history.
 
 Current rebased [LOCAL PASS3d/book2f](artifacts/initial-batch-composition-review.md#rebased-local-composition--pass-new-linux-witness-pending)
 has fresh Mac/book/render/16 and explicit prior51/public-proof applicability.
