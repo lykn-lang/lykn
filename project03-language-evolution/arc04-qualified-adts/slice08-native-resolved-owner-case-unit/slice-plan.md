@@ -3,7 +3,7 @@ project: project03-language-evolution
 arc: arc04-qualified-adts
 slice: slice08-native-resolved-owner-case-unit
 status: active
-version: "0.2"
+version: "0.3"
 ---
 
 # Native resolved owner and case unit
@@ -61,6 +61,15 @@ registration before typed occurrence work. The initial assignment is
 
 ## Subsequent S08 proof
 
+The first native preparation increment now lives in local
+`release/0.6.x` at `ead939c3` after
+[independently verified linear integration](artifacts/release-linear-integration.md).
+The [first typed delivery](cc-prompt-iteration01.md) starts there with
+[typed local declaration and case identities](artifacts/native-owner-case-design.md).
+Separate read-only Sol readiness found the tranche feasible and
+confirmed foreign-unit isolation, collision and DTS visibility oracles.
+NO-03 remains open for actual lexical owner queries.
+
 - Collect typed local declaration and case identities with unit ownership,
   explicit normalized-key and collision facts, actual source occurrence
   binding, forward queries, alias capture and ordinary shadowing. Explain
@@ -81,6 +90,10 @@ registration before typed occurrence work. The initial assignment is
   of original LC-02/05 from the first increment.
 
 ## Version history
+
+- 2026-12-13 v0.3. Record the linear history rewrite and independently
+  validated fast-forward of native preparation. Issue the first typed
+  local declaration and case delivery without closing later NO-03 proofs.
 
 - 2026-12-13 v0.2. Accept NO-01/02, record actual flat declaration/dist
   boundaries and retain the fielded macro witness for NO-03. S08 stays active.

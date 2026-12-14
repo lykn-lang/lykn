@@ -1,5 +1,10 @@
 # Native resolved owner and case unit ledger
 
+2026-12-13. [Linear integration](artifacts/release-linear-integration.md)
+fast-forwards the verified NO-01/02 patch to local release `ead939c3`.
+[Typed declaration and case delivery](cc-prompt-iteration01.md) opens
+under NO-03. Later occurrence, alias and forward queries remain open.
+
 2026-12-13. Sol 6.1 High independently accepts the first increment at
 `d8e75d81`. S08 remains active for typed owner/case queries, nested
 reconstruction and full slice closure.
