@@ -128,3 +128,40 @@ sequence. Do not infer it from final DOM or a hand-built simulated lifecycle.
 Static source references above all resolve at the immutable upstream commit;
 this note does not prescribe the final S03 denominator or implementation
 architecture.
+
+## Per-style lifecycle targets for the S03 matrix
+
+Under the stated ordinary case (live target and live parent, no extension
+claim, no exceptional DOM mutation), `makeSettleInfo(target)` begins with
+`elts:[target]` (`3911–3913`). `swap` dispatches `afterSwap` and `afterSettle`
+once for each element left in this array (`2033–2039,2047–2057`). The concrete
+style path then determines which elements remain:
+
+| Style | Final `settleInfo.elts` and count | Connected at lifecycle dispatch? | Observable route |
+| --- | --- | --- | --- |
+| `innerHTML` | `[target]`, one each | Yes; target is retained | Inserted children are inside target; events target the container, not each child. |
+| `outerHTML` | Target is filtered out; each inserted top-level `Element` is appended, so one event per inserted element; zero if none | Replacements are connected; original target is removed before events | Put listeners on the live parent/document for replacement events. `BODY` is a special case and delegates to `innerHTML`, so it remains the one connected target. |
+| `beforebegin` | `[target]`, one each | Yes | Inserted siblings do not become settle elements; lifecycle targets remain the original target. |
+| `afterbegin` | `[target]`, one each | Yes | Lifecycle targets remain the original container. |
+| `beforeend` | `[target]`, one each | Yes | Lifecycle targets remain the original container. |
+| `afterend` | `[target]`, one each | Yes | Inserted siblings do not become settle elements; lifecycle targets remain the original target. |
+| `delete` | `[target]`, one each | **No.** `swapDelete` cleans and removes target, but does not remove it from settleInfo | Attach a non-canceling native lifecycle listener directly to the original target before interaction. A document/parent listener will not see bubbling from a detached node. |
+| `none` | `[target]`, one each | Yes | No DOM insertion/removal, but the normal swapping/settling classes and afterSwap/afterSettle events still run on target. |
+| `textContent` | `[target]`, one each | Yes | Direct `target.textContent = content`; ordinary fragment insertion and `htmx-added`/load tasks are bypassed. |
+| Unsupported style | If no extension handles it, follows configured default style. With default `innerHTML`, `[target]`, one each | Same as the selected fallback | The upstream extension hook can change behavior; only claim this fallback in a no-extension/default-innerHTML case. |
+
+Source: style operations `swapOuterHTML`, `swapAfterBegin`, `swapBeforeBegin`,
+`swapBeforeEnd`, `swapAfterEnd`, `swapDelete`, `swapInnerHTML` at
+`src/htmx.js:1692–1784`; dispatch table and fallback at `1794–1843`; direct
+textContent path at `1953–1961`; post-swap iteration at `2033–2057`.
+
+For accurate event attribution, instrument ordinary native listeners without
+dispatching synthetic lifecycle events. A stable document/parent listener sees
+events from connected inserted replacements, while a direct listener attached
+to the original target before action is necessary for `delete`'s detached
+`afterSwap`/`afterSettle`. Record `event.target`, `event.currentTarget`,
+`event.detail.elt` (when present), IDs and `isConnected` at callback time. The
+upstream `triggerEvent` dispatches the event on each settle element; never infer
+that a container event stands in for per-child events. `outerHTML` especially
+differs from adjacent insertion styles: replacements become the event targets,
+but before/after-begin/end styles keep the original target as event target.
