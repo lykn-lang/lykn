@@ -480,6 +480,10 @@ state, use `cell` explicitly.
 
 Surface `let` also creates immutable bindings, scoped to its body. Its
 initializers are sequential and run before introducing their own target.
+The first parenthesized argument is always the binding list, including when
+the first target is named `array` or `object`; an empty list still creates a
+lexical body region. Bare `(let name value)` is retained only for raw `.lyk`
+kernel declarations or the explicit `(kernel:let name value)` escape.
 `kernel:let` remains the explicit mutable declaration escape.
 
 ```lykn
