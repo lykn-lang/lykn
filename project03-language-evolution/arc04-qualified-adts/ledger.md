@@ -1,5 +1,10 @@
 # Qualified ADTs arc ledger
 
+2026-12-13. [S08 typed declaration and case checkpoint](slice08-native-resolved-owner-case-unit/artifacts/typed-native-cdc-verification.md)
+is accepted at `345cdfcd`. Native analysis and declarations consume the
+unit-owned identity table. Actual lexical owner queries and any nominal
+activation still have their separate proofs under S08 and S11.
+
 2026-12-13. [S08 NO-01/02](slice08-native-resolved-owner-case-unit/cdc-verification.md)
 close at `d8e75d81`. QA-03 remains open, including typed identities and their
 actual downstream consumers. The native source behavior range goes to Arc06

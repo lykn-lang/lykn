@@ -3,7 +3,7 @@ project: project03-language-evolution
 arc: arc04-qualified-adts
 slice: slice08-native-resolved-owner-case-unit
 status: active
-version: "0.3"
+version: "0.4"
 ---
 
 # Native resolved owner and case unit
@@ -64,11 +64,18 @@ registration before typed occurrence work. The initial assignment is
 The first native preparation increment now lives in local
 `release/0.6.x` at `ead939c3` after
 [independently verified linear integration](artifacts/release-linear-integration.md).
+The operator's subsequent fast-forward push put the same commit on GitHub.
 The [first typed delivery](cc-prompt-iteration01.md) starts there with
 [typed local declaration and case identities](artifacts/native-owner-case-design.md).
 Separate read-only Sol readiness found the tranche feasible and
 confirmed foreign-unit isolation, collision and DTS visibility oracles.
-NO-03 remains open for actual lexical owner queries.
+Sol independently [accepted the declaration and case checkpoint](artifacts/typed-native-cdc-verification.md)
+on the exact tree `f01fa452`, final source pin `345cdfcd`. The native
+table supplies the existing analyzer and DTS emitter. The
+[bounded proof correction](cc-prompt-iteration02.md) established actual cloned
+lookup after a unit move, payload retrieval in both units, and a successful
+fresh analysis after an error. NO-03 remains open for actual lexical
+owner queries.
 
 - Collect typed local declaration and case identities with unit ownership,
   explicit normalized-key and collision facts, actual source occurrence
@@ -90,6 +97,10 @@ NO-03 remains open for actual lexical owner queries.
   of original LC-02/05 from the first increment.
 
 ## Version history
+
+- 2026-12-13 v0.4. Accept the typed declaration and case checkpoint and
+  preserve the lifetime proof correction. Carry the diagnostics to LI-04.
+  Lexical owner queries and nested reconstruction retain their proof gates.
 
 - 2026-12-13 v0.3. Record the linear history rewrite and independently
   validated fast-forward of native preparation. Issue the first typed

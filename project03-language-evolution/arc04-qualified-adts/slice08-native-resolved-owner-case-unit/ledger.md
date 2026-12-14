@@ -1,5 +1,10 @@
 # Native resolved owner and case unit ledger
 
+2026-12-13. [Native typed declaration and case checkpoint](artifacts/typed-native-cdc-verification.md)
+is independently accepted at `345cdfcd`. Actual cross-unit isolation,
+move/recovery, valid output parity and collision diagnostics passed. This
+supplies partial NO-03 evidence. NO-03/04/05 remain open.
+
 2026-12-13. [Linear integration](artifacts/release-linear-integration.md)
 fast-forwards the verified NO-01/02 patch to local release `ead939c3`.
 [Typed declaration and case delivery](cc-prompt-iteration01.md) opens

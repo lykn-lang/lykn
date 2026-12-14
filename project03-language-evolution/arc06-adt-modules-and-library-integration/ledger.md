@@ -1,5 +1,12 @@
 # ADT modules and library integration ledger
 
+2026-12-13. [S08 native declaration and case checkpoint](../arc04-qualified-adts/slice08-native-resolved-owner-case-unit/artifacts/typed-native-cdc-verification.md)
+adds `ead939c3..345cdfcd` to LI-04. Include the new scoped native
+duplicate owner and case diagnostics and the additional diagnostic on
+already-rejected normalized JavaScript collisions. The reviewed valid
+JS, kernel JSON and declaration outputs matched the preceding source
+on the selected exact consumers. Whole API and documentation gates remain open.
+
 2026-12-13. [Arc04 S08 first increment](../arc04-qualified-adts/slice08-native-resolved-owner-case-unit/cdc-verification.md)
 adds `8a9a4e74..d8e75d81` to LI-04. Audit the additional semantic errors
 reported by native `lykn check`, CLI help and guide changes, and constructor
