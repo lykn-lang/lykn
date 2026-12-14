@@ -19,8 +19,12 @@ readiness and the upstream oracle. Absence is not a product no-op.
 On 2026-12-13 the Operator explicitly requested: “Let’s kick off Arc07 Slice
 02 in the same Autonomous Mode with Sol 6.1/high and Luna 6/high.” CDC remains
 Sol 6.1/high. CC and a distinct fresh independent reviewer are OpenAI Luna
-6/high. CC is `/root/slice01_cdc/slice02_cc`; the fresh reviewer is assigned
-after the source/oracle handoff and recorded here. Local scoped
+6/high. CC is `/root/slice01_cdc/slice02_cc`; fresh independent reviewer is
+`/root/slice01_cdc/slice02_review`. The reviewer first checks stable upstream
+contracts and dependency evidence while CC owns the mutable artifact sources;
+it waits for explicit freeze before traversing those sources and uses separate
+scratch outputs. This separation targets mutation/cancellation/order errors
+before the oracle is treated as frozen. Local scoped
 planning commits are authorized; no merge, push, publication, release or
 separate Arc02 product implementation is authorized. Endpoint: Slice02 only.
 
@@ -38,7 +42,7 @@ proved same-module #9, native/public owner routes, real fixture build/dist,
 fresh root/SSE consumers and ESM/classic delivery on exact
 `72c7e3e5140e9f0043c27ae02f8fcca3bb2a1830`. Its CLI and Deno bytes can be
 retained with identity checks for the reference-only helper compilation. This
-is not a rebuild on current release `0ad98903`, a test-only child of that pin.
+is not a rebuild on kickoff release `0ad98903`, a test-only child of that pin.
 Build declarations are substantive; staged declarations are forwarding shims.
 A typed staged consumer, imported ADT matching and actual port parity remain
 unproven.
@@ -51,6 +55,13 @@ repository observations, not proof that no work can exist anywhere. The actual
 Arc02 source home, immutable commit, response owner and approved intended path
 are required before product adoption. Its owner and the Operator supply that
 input; CDC then records the choice before resuming product work.
+
+During the readiness run, the fresh reviewer observed the release worktree at
+`78ffea1d2d93d8f4ed18ed4ee2ef11be89a4df7a`, with no `lib/` entry in its root
+tree. This later concurrent movement is distinct from root's earlier kickoff
+observation. The reference helpers retain the accepted `72c7e3e5` CLI; no claim
+of rebuilding or validating the later compiler is made. Any actual product
+compiler selection must be pinned and its affected gates replayed at re-entry.
 
 ## Present useful increment
 
@@ -129,3 +140,9 @@ silently delegated. The held Arc02 input is explicit rather than guessed.
   blocking without an actual escalation attempt, distinguish explicit model
   dispatch from unavailable self-report, and recover inaccurately claimed
   AGENTS coverage. Current assignment is iteration01; original scope unchanged.
+- 2026-12-13: `cc-prompt-iteration02.md`, active refinement of iteration01,
+  which is now superseded as current assignment. Root's actual positive
+  browser run exposed HTTP 500 from unreturned fragment Responses. Preserve
+  that failed run, repair Lykn returns and prove both real endpoints before
+  restarting fresh counters for the two browser cases. Current assignment is
+  iteration02; product scope and dependency are unchanged.
