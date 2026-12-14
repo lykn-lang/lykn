@@ -5,6 +5,13 @@
 (test
   "htmx ESM cold import exposes one runtime and stays browser-safe"
   (is-equal htmx:version version)
-  (is-equal config:defaultSettleDelay 20)
+  (is-equal
+    (JSON:stringify config)
+    "{\"historyEnabled\":true,\"historyCacheSize\":10,\"refreshOnHistoryMiss\":false,\"defaultSwapStyle\":\"innerHTML\",\"defaultSwapDelay\":0,\"defaultSettleDelay\":20,\"includeIndicatorStyles\":true,\"indicatorClass\":\"htmx-indicator\",\"requestClass\":\"htmx-request\",\"addedClass\":\"htmx-added\",\"settlingClass\":\"htmx-settling\",\"swappingClass\":\"htmx-swapping\",\"allowEval\":true,\"allowScriptTags\":true,\"inlineScriptNonce\":\"\",\"inlineStyleNonce\":\"\",\"attributesToSettle\":[\"class\",\"style\",\"width\",\"height\"],\"withCredentials\":false,\"timeout\":0,\"wsReconnectDelay\":\"full-jitter\",\"wsBinaryType\":\"blob\",\"disableSelector\":\"[hx-disable], [data-hx-disable]\",\"scrollBehavior\":\"instant\",\"defaultFocusScroll\":false,\"getCacheBusterParam\":false,\"globalViewTransitions\":false,\"methodsThatUseUrlParams\":[\"get\",\"delete\"],\"selfRequestsOnly\":true,\"ignoreTitle\":false,\"scrollIntoViewOnBoost\":true,\"triggerSpecsCache\":null,\"disableInheritance\":false,\"responseHandling\":[{\"code\":\"204\",\"swap\":false},{\"code\":\"[23]..\",\"swap\":true},{\"code\":\"[45]..\",\"swap\":false,\"error\":true}],\"allowNestedOobSwaps\":true,\"historyRestoreAsHxRequest\":true,\"reportValidityOfForms\":false}")
   (ok (= htmx:process process))
+  (ok (= config htmx:config))
+  (bind original-delay config:defaultSettleDelay)
+  (set! config:defaultSettleDelay 31)
+  (is-equal htmx:config:defaultSettleDelay 31)
+  (set! config:defaultSettleDelay original-delay)
   (process null))

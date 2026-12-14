@@ -1,16 +1,45 @@
 (bind version "0.0.0-dev")
-(bind config
+(kernel:let config
   (obj
-    :added-class "htmx-added"
-    :swapping-class "htmx-swapping"
-    :settling-class "htmx-settling"
-    :disable-selector "[hx-disable], [data-hx-disable]"
-    :disable-inheritance false
-    :methods-that-use-url-params #a("get" "delete")
-    :self-requests-only true
+    :history-enabled true
+    :history-cache-size 10
+    :refresh-on-history-miss false
     :default-swap-style "innerHTML"
     :default-swap-delay 0
-    :default-settle-delay 20))
+    :default-settle-delay 20
+    :include-indicator-styles true
+    :indicator-class "htmx-indicator"
+    :request-class "htmx-request"
+    :added-class "htmx-added"
+    :settling-class "htmx-settling"
+    :swapping-class "htmx-swapping"
+    :allow-eval true
+    :allow-script-tags true
+    :inline-script-nonce ""
+    :inline-style-nonce ""
+    :attributes-to-settle #a("class" "style" "width" "height")
+    :with-credentials false
+    :timeout 0
+    :ws-reconnect-delay "full-jitter"
+    :ws-binary-type "blob"
+    :disable-selector "[hx-disable], [data-hx-disable]"
+    :scroll-behavior "instant"
+    :default-focus-scroll false
+    :get-cache-buster-param false
+    :global-view-transitions false
+    :methods-that-use-url-params #a("get" "delete")
+    :self-requests-only true
+    :ignore-title false
+    :scroll-into-view-on-boost true
+    :trigger-specs-cache null
+    :disable-inheritance false
+    :response-handling #a(
+      (obj :code "204" :swap false)
+      (obj :code "[23].." :swap true)
+      (obj :code "[45].." :swap false :error true))
+    :allow-nested-oob-swaps true
+    :history-restore-as-hx-request true
+    :report-validity-of-forms false))
 
 (bind processed (new WeakMap))
 (bind initialized (cell false))
@@ -57,7 +86,7 @@
   (bind disinherit (attr-value ancestor "hx-disinherit"))
   (bind inherit (attr-value ancestor "hx-inherit"))
   (if (!= initial ancestor)
-    (if config:disableInheritance
+    (if htmx:config:disableInheritance
       (if (attribute-list-includes inherit name) value null)
       (if (attribute-list-includes disinherit name) "unset" value))
     value))
@@ -589,7 +618,7 @@
   :args (:any element)
   :returns :boolean
   :body
-  (!= (element:closest config:disableSelector) null))
+  (!= (element:closest htmx:config:disableSelector) null))
 
 (func find-elements-to-process
   :args (:any root)
@@ -686,7 +715,7 @@
           (Object:defineProperty headers "HX-Current-URL" (obj :value location:href :enumerable true :configurable true :writable true))
           (if (!= (express verb) "get")
             (Object:defineProperty headers "Content-Type" (obj :value "application/x-www-form-urlencoded" :enumerable true :configurable true :writable true)))
-          (bind use-url-params (config:methodsThatUseUrlParams:includes (express verb)))
+          (bind use-url-params (htmx:config:methodsThatUseUrlParams:includes (express verb)))
           (bind request-config
             (obj
               :boosted (get globalThis "undefined")
@@ -733,7 +762,7 @@
                           (reset! final-path (+ (express final-path) (encode-form-data current-data)))
                           (if anchor
                             (reset! final-path (+ (express final-path) "#" anchor)))))))
-                  (if (and config:selfRequestsOnly (not (same-origin-path (express final-path))))
+                  (if (and htmx:config:selfRequestsOnly (not (same-origin-path (express final-path))))
                     (trigger-event element "htmx:invalidPath" request-config)
                     (do
                   (bind xhr (new XMLHttpRequest))
@@ -839,9 +868,9 @@
   :body
   (bind spec
     (obj
-      :swapStyle config:defaultSwapStyle
-      :swapDelay config:defaultSwapDelay
-      :settleDelay config:defaultSettleDelay))
+      :swapStyle htmx:config:defaultSwapStyle
+      :swapDelay htmx:config:defaultSwapDelay
+      :settleDelay htmx:config:defaultSettleDelay))
   (bind swap-info (or swap-override (closest-attr element "hx-swap")))
   (if swap-info
     (do
@@ -892,7 +921,7 @@
     (do
       (bind child fragment:firstChild)
       (if (= child:nodeType 1)
-        (child:classList:add config:addedClass))
+        (child:classList:add htmx:config:addedClass))
       (parent:insertBefore child before)
       (inserted:push child)
       (if (and (!= child:nodeType 3) (!= child:nodeType 8))
@@ -900,7 +929,7 @@
           (bind task
             (fn ()
               (if (= child:nodeType 1)
-                (child:classList:remove config:addedClass))
+                (child:classList:remove htmx:config:addedClass))
               (process child)
               (trigger-event child "htmx:load" (obj))))
           (settle-info:tasks:push task)))))
@@ -951,7 +980,7 @@
         (cleanup-element target)
         (bind parent target:parentNode)
         (if parent (parent:removeChild target))))
-    (_ (swap-with-style config:defaultSwapStyle element target fragment settle-info))))
+    (_ (swap-with-style htmx:config:defaultSwapStyle element target fragment settle-info))))
 
 (func swap-response
   :args (:any element :any response-info :any details)
@@ -974,10 +1003,10 @@
       (if (= swap-spec:swapStyle "textContent")
         (set! target:textContent response)
         (swap-with-style swap-spec:swapStyle element target (response-fragment response) settle-info))
-      (target:classList:remove config:swappingClass)
+      (target:classList:remove htmx:config:swappingClass)
       (for-of settle-element settle-info:elements
         (do
-          (settle-element:classList:add config:settlingClass)
+          (settle-element:classList:add htmx:config:settlingClass)
           (trigger-event settle-element "htmx:afterSwap" response-info)))
       (bind settle
         (fn ()
@@ -985,12 +1014,12 @@
             (task))
           (for-of settle-element settle-info:elements
             (do
-              (settle-element:classList:remove config:settlingClass)
+              (settle-element:classList:remove htmx:config:settlingClass)
               (trigger-event settle-element "htmx:afterSettle" response-info)))))
       (if (> swap-spec:settleDelay 0)
         (globalThis:setTimeout settle swap-spec:settleDelay)
         (settle))))
-  (target:classList:add config:swappingClass)
+  (target:classList:add htmx:config:swappingClass)
   (if (> swap-spec:swapDelay 0)
     (globalThis:setTimeout do-swap swap-spec:swapDelay)
     (do-swap)))
@@ -998,6 +1027,8 @@
 (func dispatch-initial-load
   :returns :void
   :body
+  (merge-meta-config)
+  (insert-indicator-styles)
   (bind body document:body)
   (if body
     (do
@@ -1024,9 +1055,48 @@
       (reset! initialized true)
       (if (or (= document:readyState "complete") (dom-content-loaded-started?))
         (dispatch-initial-load)
-        (document:addEventListener "DOMContentLoaded" (fn () (dispatch-initial-load)) (obj :once true))))))
+      (document:addEventListener "DOMContentLoaded" (fn () (dispatch-initial-load)) (obj :once true))))))
 
-(bind htmx (obj :version version :config config :process process))
+(func get-meta-config
+  :returns :any
+  :body
+  (bind element (document:querySelector "meta[name=htmx-config]"))
+  (if element
+    (try
+      (JSON:parse element:content)
+      (catch error
+        (console:error error)
+        null))
+    null))
+
+(func merge-meta-config
+  :returns :void
+  :body
+  (bind meta-config (get-meta-config))
+  (if meta-config
+    (do
+      (kernel:= config (Object:assign (obj) htmx:config meta-config))
+      (set! htmx:config config)))
+  null)
+
+(func insert-indicator-styles
+  :returns :void
+  :body
+  (if (!= htmx:config:includeIndicatorStyles false)
+    (do
+      (bind nonce (if htmx:config:inlineStyleNonce
+                    (template " nonce=\"" htmx:config:inlineStyleNonce "\"")
+                    ""))
+      (bind indicator htmx:config:indicatorClass)
+      (bind request htmx:config:requestClass)
+      (document:head:insertAdjacentHTML "beforeend"
+        (template
+          "<style" nonce ">." indicator "{opacity:0;visibility: hidden} ."
+          request " ." indicator ", ." request "." indicator
+          "{opacity:1;visibility: visible;transition: opacity 200ms ease-in}</style>"))))
+  null)
+
+(kernel:let htmx (obj :version version :config config :process process))
 
 (exports version config process htmx)
 
