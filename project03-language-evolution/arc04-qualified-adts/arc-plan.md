@@ -2,7 +2,7 @@
 project: project03-language-evolution
 arc: arc04-qualified-adts
 status: active
-version: "2.12"
+version: "2.13"
 related: [arc05-binding-semantics-and-hygienic-emission, arc06-adt-modules-and-library-integration, project07-core-library-research]
 ---
 
@@ -19,6 +19,11 @@ imported-ADT feature. S02's NPAT/ZVAR acceptance is preserved and is not proof
 that this export-wrapper witness passed. This routing opens no implementation.
 
 ## Current v2.0 scope and authority
+
+2026-12-14. [S10's first two checkpoints](slice10-typed-boundary-prerequisites/artifacts/release-s10-promotion.md)
+were independently revalidated with the current CLI changes and published
+at `62120687`. [Delivery 02](slice10-typed-boundary-prerequisites/cc-prompt-iteration02.md)
+continues TB-02 with formal-parameter lowering evidence.
 
 2026-12-14. [S09 release promotion](slice09-public-resolved-owner-case-unit/artifacts/release-public-owner-case-promotion.md)
 published the independently verified `7a5db687`.
@@ -373,6 +378,8 @@ survive this detour, including every YAML and human-review obligation.
 
 ## Version history
 
+- 2026-12-14 v2.13. Record the first two S10 release checkpoints and
+  continue TB-02 with formal-parameter evidence.
 - 2026-12-14 v2.12. Record S09 release promotion and open S10 with the
   first bounded builtin guard parity assignment.
 

@@ -3,7 +3,7 @@ project: project03-language-evolution
 arc: arc04-qualified-adts
 slice: slice10-typed-boundary-prerequisites
 status: active
-version: "1.3"
+version: "1.4"
 depends-on: [slice08-native-resolved-owner-case-unit, slice09-public-resolved-owner-case-unit]
 ---
 
@@ -19,6 +19,13 @@ in `.worktrees/contract-predicate-lowering`. Use Autonomous Mode with
 Luna 6 High implementing and Sol 6.1 High independently reviewing. Fetch
 GitHub before source commits, retain exact evidence, and integrate by
 fast-forward under separate release authorization.
+
+The [S10 release promotion](artifacts/release-s10-promotion.md) published
+both accepted checkpoints at `62120687` after independent revalidation
+on the current release. Work continues in the same source worktree on
+`codex/adt-typed-boundaries-06`, preserving the original published
+task branch. [Delivery 02](cc-prompt-iteration02.md) opens the formal
+parameter proof with Luna 6 High and independent Sol 6.1 High.
 
 Luna completed the source and fixture intake. Sol independently checked
 the source and Book pins, existing predicate and assertion paths, and
@@ -102,3 +109,6 @@ Arc06.
   evidence. Continue TB-02 with the formal-parameter and iterator
   paths through the existing design boundary, followed by TB-03 and
   paired Book and guide work.
+- 2026-12-14 v1.4. Publish the two accepted increments after rebased
+  release validation and open the TB-02 formal-parameter proof. Retain
+  the callable, iterator, and later composition requirements.
