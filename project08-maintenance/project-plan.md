@@ -1,7 +1,7 @@
 ---
 project: project08-maintenance
 status: active
-version: "1.3"
+version: "1.4"
 planned-release: null
 depends-on: []
 blocks: []
@@ -57,7 +57,7 @@ the pushed documents are verified. Preserve existing prompts and verdicts.
 | [#5 dependency addition](https://github.com/lykn-lang/lykn/issues/5) | [Slice01 dependency-add reconciliation](slice01-dependency-add-reconciliation/slice-plan.md): reconcile the ticket with accepted `add` behavior | P02 Arc06/S03 and host acceptance; fresh reconciliation required |
 | [#6 cache wrapper](https://github.com/lykn-lang/lykn/issues/6) | [Arc01 dependency lifecycle, DL-02](arc01-dependency-lifecycle/ledger.md): an explicit optional-wrapper disposition, and usable delivery if adopted | Accepted add-time cache preparation; lock interaction must be explicit |
 | [#7 project locks](https://github.com/lykn-lang/lykn/issues/7) | [Arc01 dependency lifecycle, DL-01](arc01-dependency-lifecycle/ledger.md): reproducible project dependency contract | Exact direct pins/deno.lock are inputs, not complete lifecycle proof |
-| [#9 exported ADT bindings](https://github.com/lykn-lang/lykn/issues/9) | [Slice03 exported ADT pattern bindings](slice03-exported-adt-pattern-bindings/slice-plan.md): exporting a local type preserves matching | P03 Arc04/S02 is bounded NPAT/ZVAR acceptance; this witness remains separate |
+| [#9 exported ADT bindings](https://github.com/lykn-lang/lykn/issues/9) | [Slice03 exported ADT pattern bindings](slice03-exported-adt-pattern-bindings/slice-plan.md) | Verified on the pinned `release/0.6.x` compiler at `9e67f980`. The paired native/public regression is locally verified at `1a1cb052`. [Evidence](slice03-exported-adt-pattern-bindings/cdc-verification.md) |
 | [#10 formatter layout](https://github.com/lykn-lang/lykn/issues/10) | [Slice05 formatter layout](slice05-formatter-layout/slice-plan.md): readable stable layouts and explicit width policy | Coordinate P07 authoring feedback; formatting policy not yet approved |
 | [#11 source imports](https://github.com/lykn-lang/lykn/issues/11) | [Slice04 source-module imports](slice04-source-module-imports/slice-plan.md) | Published on `release/0.6.x` at `f0504067`, with passing local and GitHub CI. Issue closed as completed. [Release receipt](slice04-source-module-imports/artifacts/reproduction-and-verification.md#release-integration-2026-12-13) |
 | [#12 tail try](https://github.com/lykn-lang/lykn/issues/12) | [Slice06 tail-try contract](slice06-tail-try-contract/slice-plan.md): explicit documented return semantics | DD-50.6 and P03 completion/finally design; Operator policy decision required |
@@ -139,6 +139,15 @@ Project 09's independently verified `lib/htmx` feasibility gate used a
 `./sse`. The checked-in conclusion is that its next arc can continue
 using that spelling. [Project 09 close](../project09-htmx-port/arc01-compatibility-baseline/slice02-reference-and-feasibility/closing-report.md)
 
+## Same-module ADT field binding
+
+Slice03 verified equal typed-field matching for inline exported and local
+ADT declarations on the pinned release. The regression protects native
+and public consumers. The existing qualified-ADT and module-interface
+plans continue to own their identity and cross-module changes. P07 and
+Project 09 can use this verified same-module behavior in authored code.
+[Slice03 close](slice03-exported-adt-pattern-bindings/closing-report.md)
+
 ## Intake and programme definition of done
 
 The [project ledger](ledger.md) checks ongoing service obligations, not a claim
@@ -158,3 +167,4 @@ every remaining obligation is accepted or transferred to a real committed home.
   the Project 09 inventory. Record integration overlap and consumer triggers.
 - 2026-12-13 v1.2: Rolled up Slice04's verified local source-import fix and recorded the warm orphan-output finding with a re-entry trigger.
 - 2026-12-13 v1.3: Recorded the published #11 merge and completed Slice07's local stale-dist fix.
+- 2026-12-13 v1.4: Recorded Slice03's verified release behavior and local exported-ADT regression coverage.

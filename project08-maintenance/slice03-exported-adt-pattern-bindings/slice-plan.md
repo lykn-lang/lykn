@@ -1,7 +1,7 @@
 ---
 project: project08-maintenance
 slice: slice03-exported-adt-pattern-bindings
-status: active
+status: closed
 planned-release: null
 depends-on: []
 ---
@@ -9,7 +9,7 @@ depends-on: []
 # Exported local ADT pattern bindings
 
 Primary owner of [GitHub #9](https://github.com/lykn-lang/lykn/issues/9).
-Active in Autonomous Mode under the [programme contract](../project-plan.md).
+Locally verified in Autonomous Mode under the [programme contract](../project-plan.md).
 
 ## Useful result and dependencies
 
@@ -44,9 +44,8 @@ and independent delivery check rather than authoring an unnecessary change.
 
 ## Re-entry and exit
 
-CDC refreshes source and overlaps with the Arc04 implementer, then prepares a
-bounded implementation prompt after design readiness. No source work or prompt
-is issued now. Retain supporting observations under `artifacts/` if needed.
+The intake assigned CDC to refresh source and coordinate Arc04 overlap.
+Retain supporting observations under `artifacts/` when needed.
 Exit requires all [EA rows](ledger.md), independent verification at the final
 candidate, explicit integration state, and a bubble-up to Arc04/Arc06 and P07
 authoring consumers. No source propagation or issue closure is implied.
@@ -73,7 +72,7 @@ commit if the port chooses exported, locally matched ADTs. Keep the
 same-module fix distinct from imported ADT interfaces. Suggested task
 branch `codex/lykn-9-exported-adt-bindings`.
 
-## Active assignment, 2026-12-13
+## Assignment and baseline, 2026-12-13
 
 The Operator selected GPT-6.1 Sol/high coordination and separate GPT-6
 Luna/high implementation and independent review, with collaboration-framework
@@ -97,8 +96,20 @@ existing test drivers and verifies delivery. The compiler, payload and
 public API designs stay outside the test-only scope. Release integration,
 GitHub closure and publication require separate authority.
 
+## Verified local close
+
+The regression candidate is
+`1a1cb0520ea81b7576bc9bd1604023aba33d951a` on
+`codex/lykn-9-exported-adt-bindings`. Exact-source independent review,
+the full gate, and the delivered compiler replay passed.
+[Closing report](closing-report.md), [verification](cdc-verification.md),
+and [retrospective](cdc-retrospective.md) record the EA decisions.
+The same-module native and public behavior already works on the pinned
+release. The new test coverage awaits release integration.
+
 ## Version history
 
 - 2026-12-13 v1.0: Own #9 as a bounded correctness regression, not new ADT semantics.
 - 2026-12-13 v1.1: Prepared the isolated parallel handoff for Project 09.
 - 2026-12-13 v1.2: Opened #9 with a reproduced historical failure and a test-only regression assignment against the current working compiler.
+- 2026-12-13 v1.3: Closed the locally verified regression and recorded the same-module result for Arc04, Arc06, P07, and Project 09.
