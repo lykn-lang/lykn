@@ -6,6 +6,8 @@ fn run(cwd: &Path, args: &[&str]) -> Output {
     Command::new(env!("CARGO_BIN_EXE_lykn"))
         .args(args)
         .current_dir(cwd)
+        .env("NO_COLOR", "1")
+        .env_remove("FORCE_COLOR")
         .env_remove("LYKN_PLUGIN_CONTEXT")
         .stdin(Stdio::null())
         .output()
@@ -159,15 +161,11 @@ fn typed_help_invalid_flag_and_project_collision_are_protected() {
     assert_eq!(stderr(&lint), "✓ no lint findings (1 file(s))\n");
 }
 
-#[cfg(unix)]
 #[test]
 fn unreadable_file_returns_the_original_read_error() {
-    use std::os::unix::fs::PermissionsExt;
-
     let temp = tempfile::tempdir().unwrap();
     let unreadable = temp.path().join("unreadable.lykn");
-    fs::write(&unreadable, "").unwrap();
-    fs::set_permissions(&unreadable, fs::Permissions::from_mode(0o000)).unwrap();
+    fs::write(&unreadable, [0xff]).unwrap();
 
     let output = run(temp.path(), &["lint", "unreadable.lykn"]);
     assert_eq!(output.status.code(), Some(2));
@@ -231,6 +229,23 @@ fn copied_binary_lints_relative_unicode_paths_without_project_or_path_tools() {
     let bin = root.join("copied bin");
     fs::create_dir(&bin).unwrap();
     let copied = bin.join("lykn");
+    #[cfg(unix)]
+    {
+        let copy = Command::new("cp")
+            .arg(env!("CARGO_BIN_EXE_lykn"))
+            .arg(&copied)
+            .stdin(Stdio::null())
+            .output()
+            .expect("copy built Lykn executable in a separate process");
+        assert!(
+            copy.status.success(),
+            "cp status={:?}\nstdout={}\nstderr={}",
+            copy.status.code(),
+            String::from_utf8_lossy(&copy.stdout),
+            String::from_utf8_lossy(&copy.stderr)
+        );
+    }
+    #[cfg(not(unix))]
     fs::copy(env!("CARGO_BIN_EXE_lykn"), &copied).unwrap();
     #[cfg(unix)]
     {
@@ -243,6 +258,8 @@ fn copied_binary_lints_relative_unicode_paths_without_project_or_path_tools() {
             .args(args)
             .current_dir(&work)
             .env("PATH", "")
+            .env("NO_COLOR", "1")
+            .env_remove("FORCE_COLOR")
             .env_remove("LYKN_PLUGIN_CONTEXT")
             .stdin(Stdio::null())
             .output()
