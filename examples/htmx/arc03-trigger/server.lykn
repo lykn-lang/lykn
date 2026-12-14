@@ -30,13 +30,18 @@
   :args (:any name)
   :returns :boolean
   :body
-  (or (= name "default") (= name "once") (= name "multi") (= name "changed")
+  (or (= name "default") (= name "once") (= name "multi") (= name "changed") (= name "changed-click") (= name "multi-once")
     (= name "cache-mutation") (= name "filter-false") (= name "filter-true")
     (= name "filter-compound") (= name "filter-this") (= name "filter-global-function")
     (= name "filter-global-property") (= name "filter-strict-nonboolean")
     (= name "filter-event-false-global-true") (= name "filter-event-false-global-false")
     (= name "filter-empty") (= name "filter-eval-denied")
-    (= name "filter-runtime-error") (= name "once-node-first")
+    (= name "filter-runtime-error") (= name "from-body")
+    (= name "from-document") (= name "from-window") (= name "from-closest")
+    (= name "from-find") (= name "from-next") (= name "from-previous")
+    (= name "from-mixed-selectors") (= name "from-shadow-root")
+    (= name "target-consume") (= name "native-nested-submit")
+    (= name "once-node-first")
     (= name "once-other-owner")
     (= name "native-focus-submit") (= name "owner-button-custom")
     (= name "from-button-owner-div") (= name "detached-route-override")
@@ -65,6 +70,8 @@
   (bind once-path (request-path mode run-id "once"))
   (bind multi-path (request-path mode run-id "multi"))
   (bind changed-path (request-path mode run-id "changed"))
+  (bind changed-click-path (request-path mode run-id "changed-click"))
+  (bind multi-once-path (request-path mode run-id "multi-once"))
   (template
     "<!doctype html><html><head><meta charset=\"utf-8\"><title>Arc03 ordinary trigger</title>"
     product "<script type=\"module\" src=\"" driver "\"></script></head><body>"
@@ -77,8 +84,10 @@
     "<button id=\"case-once\" hx-get=\"" once-path "\" hx-trigger=\"click once\" hx-target=\"#once-result\">Once</button>"
     "<button id=\"case-multi\" hx-get=\"" multi-path "\" hx-trigger=\"click, arc03:probe\" hx-target=\"#multi-result\">Multiple</button>"
     "<input id=\"case-changed\" value=\"initial\" hx-get=\"" changed-path "\" hx-trigger=\"input changed\" hx-target=\"#changed-result\">"
+    "<input id=\"case-changed-click\" value=\"initial\" hx-get=\"" changed-click-path "\" hx-trigger=\"click changed\" hx-target=\"#changed-click-result\">"
+    "<input id=\"case-multi-once\" type=\"button\" value=\"foo\" hx-get=\"" multi-once-path "\" hx-trigger=\"click once, foo\" hx-target=\"#multi-once-result\">"
     "<div id=\"default-result\"></div><div id=\"once-result\"></div>"
-    "<div id=\"multi-result\"></div><div id=\"changed-result\"></div></section></main></body></html>"))
+    "<div id=\"multi-result\"></div><div id=\"changed-result\"></div><div id=\"changed-click-result\"></div><div id=\"multi-once-result\"></div></section></main></body></html>"))
 
 (async (func handle-request
   :args (:any request)
