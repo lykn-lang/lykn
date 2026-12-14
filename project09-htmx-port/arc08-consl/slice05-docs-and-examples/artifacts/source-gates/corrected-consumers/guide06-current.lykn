@@ -1,0 +1,11 @@
+(import "@lykn/consl" consl)
+
+(func greet
+  (:args (:string name)
+   :returns :string
+   :body (template "Hello, " name "!"))
+  (:args (:string greeting :string name)
+   :returns :string
+   :body (template greeting ", " name "!")))
+
+(consl:log-lines #a((greet "world") (greet "Howdy" "world")))
