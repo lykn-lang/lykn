@@ -158,11 +158,8 @@
       (bind submitter-name (submitter:getAttribute "name"))
       (if (and (!= submitter-name null) (!= submitter-name ""))
         (do
-          (bind existing-values (form-data:getAll submitter-name))
-          (form-data:delete submitter-name)
-          (if (!= verb "get")
-            (for-of value existing-values
-              (form-data:append submitter-name value)))
+          (if (= verb "get")
+            (form-data:delete submitter-name))
           (form-data:append submitter-name submitter:value)))))
   form-data)
 

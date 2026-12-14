@@ -67,15 +67,15 @@
     (if request-form-case
       (template
         "<form id=\"request-form\" " action "=\"" request-route "\" hx-target=\"#swap-target\" hx-select=\"#fragment-selected\" hx-swap=\"innerHTML swap:0ms settle:0ms\">"
+        (if (or (= case-name "submitter-collision-post") (= case-name "submitter-collision-get"))
+          "<input name=\"intent\" value=\"draft\">"
+          "")
         "<input name=\"tag\" value=\"red\"><input name=\"tag\" value=\"blue\">"
         "<input name=\"checked\" type=\"checkbox\" value=\"yes\" checked><input name=\"unchecked\" type=\"checkbox\" value=\"no\">"
         "<input name=\"radio\" type=\"radio\" value=\"left\" checked><input name=\"radio\" type=\"radio\" value=\"right\">"
         "<input name=\"disabled\" value=\"omit\" disabled><fieldset disabled><input name=\"fieldset\" value=\"omit\"></fieldset>"
         "<select name=\"colors\" multiple><option value=\"red\" selected>Red</option><option value=\"green\">Green</option><option value=\"blue\" selected>Blue</option></select>"
         "<textarea name=\"note\">two words & plus+</textarea>"
-        (if (or (= case-name "submitter-collision-post") (= case-name "submitter-collision-get"))
-          "<input name=\"intent\" value=\"draft\">"
-          "")
         (if (= case-name "submitter-override")
           (template "<button id=\"run-response\" type=\"submit\" name=\"intent\" value=\"normal\" formmethod=\"patch\" formaction=\"/receive?mode=" mode "&case=" case-name "&source=submitter\">Submit PATCH override</button></form>")
           "<button id=\"run-response\" type=\"submit\" name=\"intent\" value=\"save\">Submit form</button></form>"))
