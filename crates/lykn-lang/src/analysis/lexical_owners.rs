@@ -5,7 +5,7 @@ use crate::{
         sexpr::SExpr,
         surface::{ArrayParamElement, DestructuredField, ParamShape, SurfaceForm, TypeAnnotation},
     },
-    binding::{BindingKind, binding_names_in_pattern},
+    binding::{BindingKind, binding_names_in_pattern, binding_occurrences, kernel_param_names},
     classifier, resolver,
 };
 
@@ -61,6 +61,10 @@ enum FunctionPathStep {
         clause: usize,
         expression: usize,
     },
+    ClassMember {
+        member: usize,
+    },
+    RawPath(Vec<usize>),
     Child(usize),
 }
 
@@ -132,6 +136,15 @@ impl LexicalOwners {
         } else {
             if !self.observe_top_level_bindings(form, source_ordinal) {
                 self.observe_top_level_function(form, source_ordinal);
+                if function_payload(form).is_none() {
+                    let mut visible = std::mem::take(&mut self.visible);
+                    self.observe_surface_children(
+                        form,
+                        &mut visible,
+                        &FunctionLocator::root(source_ordinal),
+                    );
+                    self.visible = visible;
+                }
                 collect_visible_bindings(form, true, &self.forward_owners, &mut self.visible);
             }
         }
@@ -417,30 +430,62 @@ impl LexicalOwners {
         scope: &mut HashMap<String, Option<OwnerRef>>,
         locator: &FunctionLocator,
     ) {
-        let Some(values) = expression.as_list() else {
-            return;
-        };
-        let Some(head) = values.first().and_then(SExpr::as_form_head) else {
-            return;
-        };
-        if !matches!(
-            head,
-            "func" | "genfunc" | "fn" | "genfn" | "lambda" | "do" | "match" | "export"
-        ) {
+        if let Some(classified) = classifier::classify_nested_statement(expression)
+            && !matches!(classified, SurfaceForm::KernelPassthrough { .. })
+            && self.observe_classified(&classified, Some(expression), scope, locator)
+        {
             return;
         }
-        let Some(classified) = classifier::classify_nested_statement(expression) else {
-            return;
-        };
-        match classified {
-            function @ (SurfaceForm::Func { .. }
+        self.observe_raw_expression(expression, scope, locator);
+    }
+
+    /// Visit the executable children retained by a classified module root or
+    /// nested surface form. Grammar data stays in the classifier's records.
+    fn observe_surface_children(
+        &mut self,
+        form: &SurfaceForm,
+        scope: &mut HashMap<String, Option<OwnerRef>>,
+        locator: &FunctionLocator,
+    ) {
+        match form {
+            SurfaceForm::Func { .. }
             | SurfaceForm::Genfunc { .. }
             | SurfaceForm::Fn { .. }
             | SurfaceForm::Genfn { .. }
-            | SurfaceForm::Lambda { .. }) => {
-                self.observe_surface_function(&function, scope, locator);
+            | SurfaceForm::Lambda { .. } => {}
+            SurfaceForm::KernelPassthrough { raw, .. } => {
+                self.observe_raw_expression(raw, scope, locator);
             }
-            SurfaceForm::Do { body, .. } if head == "do" => {
+            SurfaceForm::FunctionCall { head, args, .. } => {
+                let mut head_scope = scope.clone();
+                self.observe_expr(
+                    head,
+                    &mut head_scope,
+                    &locator.nested(FunctionPathStep::Child(0)),
+                );
+                for (index, argument) in args.iter().enumerate() {
+                    self.observe_expr(
+                        argument,
+                        &mut scope.clone(),
+                        &locator.nested(FunctionPathStep::Child(index + 1)),
+                    );
+                }
+            }
+            SurfaceForm::Async { inner, .. } => {
+                self.observe_surface_form_at(
+                    inner,
+                    &mut scope.clone(),
+                    &locator.nested(FunctionPathStep::Child(1)),
+                );
+            }
+            SurfaceForm::Export { inner, .. } => {
+                self.observe_surface_form_at(
+                    inner,
+                    &mut scope.clone(),
+                    &locator.nested(FunctionPathStep::Child(1)),
+                );
+            }
+            SurfaceForm::Do { body, .. } => {
                 let mut local_scope = scope.clone();
                 self.observe_sequence(
                     body.iter().enumerate().map(|(index, expression)| {
@@ -452,18 +497,1061 @@ impl LexicalOwners {
                     &mut local_scope,
                 );
             }
-            SurfaceForm::Match { .. } if head == "match" => {
-                self.observe_match(expression, scope, locator);
+            SurfaceForm::Match {
+                target, clauses, ..
+            } => {
+                self.observe_expr(
+                    target,
+                    &mut scope.clone(),
+                    &locator.nested(FunctionPathStep::MatchSubject),
+                );
+                for (clause_index, clause) in clauses.iter().enumerate() {
+                    let mut clause_scope = scope.clone();
+                    introduce_classified_pattern(&clause.pattern, &mut clause_scope);
+                    if let Some(guard) = &clause.guard {
+                        self.observe_expr(
+                            guard,
+                            &mut clause_scope,
+                            &locator.nested(FunctionPathStep::MatchGuard {
+                                clause: clause_index,
+                            }),
+                        );
+                    }
+                    self.observe_sequence(
+                        clause.body.iter().enumerate().map(|(expression, value)| {
+                            (
+                                value,
+                                locator.nested(FunctionPathStep::MatchBody {
+                                    clause: clause_index,
+                                    expression,
+                                }),
+                            )
+                        }),
+                        &mut clause_scope,
+                    );
+                }
             }
-            SurfaceForm::Export { inner, .. } => {
-                if let Some(inner_values) = expression.as_list().and_then(|items| items.get(1)) {
-                    let inner_locator = locator.nested(FunctionPathStep::Child(1));
-                    self.observe_expr(inner_values, scope, &inner_locator);
-                } else {
-                    self.observe_surface_function(&inner, scope, locator);
+            SurfaceForm::Cond { clauses, .. } => {
+                for (index, clause) in clauses.iter().enumerate() {
+                    let branch_locator = locator.nested(FunctionPathStep::Child(index + 1));
+                    if let Some(test) = &clause.test {
+                        self.observe_expr(
+                            test,
+                            &mut scope.clone(),
+                            &branch_locator.nested(FunctionPathStep::Child(0)),
+                        );
+                    }
+                    self.observe_expr(
+                        &clause.result,
+                        &mut scope.clone(),
+                        &branch_locator.nested(FunctionPathStep::Child(1)),
+                    );
+                }
+            }
+            SurfaceForm::IfLet {
+                pattern,
+                expr,
+                then_body,
+                else_body,
+                ..
+            } => {
+                self.observe_expr(
+                    expr,
+                    &mut scope.clone(),
+                    &locator
+                        .nested(FunctionPathStep::Child(1))
+                        .nested(FunctionPathStep::Child(1)),
+                );
+                let mut then_scope = scope.clone();
+                introduce_classified_pattern(pattern, &mut then_scope);
+                self.observe_expr(
+                    then_body,
+                    &mut then_scope,
+                    &locator.nested(FunctionPathStep::Child(2)),
+                );
+                if let Some(else_body) = else_body {
+                    self.observe_expr(
+                        else_body,
+                        &mut scope.clone(),
+                        &locator.nested(FunctionPathStep::Child(3)),
+                    );
+                }
+            }
+            SurfaceForm::WhenLet {
+                pattern,
+                expr,
+                body,
+                ..
+            } => {
+                self.observe_expr(
+                    expr,
+                    &mut scope.clone(),
+                    &locator
+                        .nested(FunctionPathStep::Child(1))
+                        .nested(FunctionPathStep::Child(1)),
+                );
+                let mut body_scope = scope.clone();
+                introduce_classified_pattern(pattern, &mut body_scope);
+                self.observe_sequence(
+                    body.iter().enumerate().map(|(index, expression)| {
+                        (
+                            expression,
+                            locator.nested(FunctionPathStep::Child(index + 2)),
+                        )
+                    }),
+                    &mut body_scope,
+                );
+            }
+            SurfaceForm::Class {
+                name,
+                superclass,
+                members,
+                ..
+            } => {
+                self.observe_class_members(Some(name), superclass, members, None, scope, locator);
+            }
+            SurfaceForm::ClassExpr {
+                superclass,
+                members,
+                ..
+            } => {
+                self.observe_class_members(None, superclass, members, None, scope, locator);
+            }
+            SurfaceForm::Cell { value, .. } => {
+                self.observe_expr(
+                    value,
+                    &mut scope.clone(),
+                    &locator.nested(FunctionPathStep::Child(1)),
+                );
+            }
+            SurfaceForm::Obj { pairs, .. } => {
+                for (index, (_, value)) in pairs.iter().enumerate() {
+                    self.observe_expr(
+                        value,
+                        &mut scope.clone(),
+                        &locator.nested(FunctionPathStep::Child(index + 1)),
+                    );
+                }
+            }
+            SurfaceForm::And { args, .. } | SurfaceForm::Or { args, .. } => {
+                for (index, argument) in args.iter().enumerate() {
+                    self.observe_expr(
+                        argument,
+                        &mut scope.clone(),
+                        &locator.nested(FunctionPathStep::Child(index + 1)),
+                    );
+                }
+            }
+            SurfaceForm::Not { operand, .. }
+            | SurfaceForm::Express {
+                target: operand, ..
+            } => {
+                self.observe_expr(
+                    operand,
+                    &mut scope.clone(),
+                    &locator.nested(FunctionPathStep::Child(1)),
+                );
+            }
+            SurfaceForm::Conj { arr, value, .. } => {
+                self.observe_expr(
+                    arr,
+                    &mut scope.clone(),
+                    &locator.nested(FunctionPathStep::Child(1)),
+                );
+                self.observe_expr(
+                    value,
+                    &mut scope.clone(),
+                    &locator.nested(FunctionPathStep::Child(2)),
+                );
+            }
+            SurfaceForm::Assoc { obj, pairs, .. } => {
+                self.observe_expr(
+                    obj,
+                    &mut scope.clone(),
+                    &locator.nested(FunctionPathStep::Child(1)),
+                );
+                for (index, (_, value)) in pairs.iter().enumerate() {
+                    self.observe_expr(
+                        value,
+                        &mut scope.clone(),
+                        &locator.nested(FunctionPathStep::Child(index + 2)),
+                    );
+                }
+            }
+            SurfaceForm::Reset { target, value, .. } | SurfaceForm::Set { target, value, .. } => {
+                self.observe_expr(
+                    target,
+                    &mut scope.clone(),
+                    &locator.nested(FunctionPathStep::Child(1)),
+                );
+                self.observe_expr(
+                    value,
+                    &mut scope.clone(),
+                    &locator.nested(FunctionPathStep::Child(2)),
+                );
+            }
+            SurfaceForm::Swap {
+                target,
+                func,
+                extra_args,
+                ..
+            } => {
+                self.observe_expr(
+                    target,
+                    &mut scope.clone(),
+                    &locator.nested(FunctionPathStep::Child(1)),
+                );
+                self.observe_expr(
+                    func,
+                    &mut scope.clone(),
+                    &locator.nested(FunctionPathStep::Child(2)),
+                );
+                for (index, value) in extra_args.iter().enumerate() {
+                    self.observe_expr(
+                        value,
+                        &mut scope.clone(),
+                        &locator.nested(FunctionPathStep::Child(index + 3)),
+                    );
+                }
+            }
+            SurfaceForm::Eq { args, .. } => {
+                for (index, value) in args.iter().enumerate() {
+                    self.observe_expr(
+                        value,
+                        &mut scope.clone(),
+                        &locator.nested(FunctionPathStep::Child(index + 1)),
+                    );
+                }
+            }
+            SurfaceForm::NotEq { left, right, .. } => {
+                self.observe_expr(
+                    left,
+                    &mut scope.clone(),
+                    &locator.nested(FunctionPathStep::Child(1)),
+                );
+                self.observe_expr(
+                    right,
+                    &mut scope.clone(),
+                    &locator.nested(FunctionPathStep::Child(2)),
+                );
+            }
+            SurfaceForm::Dissoc { obj, .. } => {
+                self.observe_expr(
+                    obj,
+                    &mut scope.clone(),
+                    &locator.nested(FunctionPathStep::Child(1)),
+                );
+            }
+            SurfaceForm::SetSymbol {
+                obj, key, value, ..
+            } => {
+                self.observe_expr(
+                    obj,
+                    &mut scope.clone(),
+                    &locator.nested(FunctionPathStep::Child(1)),
+                );
+                self.observe_expr(
+                    key,
+                    &mut scope.clone(),
+                    &locator.nested(FunctionPathStep::Child(2)),
+                );
+                self.observe_expr(
+                    value,
+                    &mut scope.clone(),
+                    &locator.nested(FunctionPathStep::Child(3)),
+                );
+            }
+            SurfaceForm::ThreadFirst { initial, steps, .. }
+            | SurfaceForm::ThreadLast { initial, steps, .. }
+            | SurfaceForm::SomeThreadFirst { initial, steps, .. }
+            | SurfaceForm::SomeThreadLast { initial, steps, .. } => {
+                self.observe_expr(
+                    initial,
+                    &mut scope.clone(),
+                    &locator.nested(FunctionPathStep::Child(1)),
+                );
+                for (step_index, step) in steps.iter().enumerate() {
+                    if let crate::ast::surface::ThreadingStep::Call(values) = step {
+                        for (argument_index, argument) in values.iter().enumerate() {
+                            if argument_index == 0 && argument.is_keyword() {
+                                continue;
+                            }
+                            self.observe_expr(
+                                argument,
+                                &mut scope.clone(),
+                                &locator
+                                    .nested(FunctionPathStep::Child(step_index + 2))
+                                    .nested(FunctionPathStep::Child(argument_index)),
+                            );
+                        }
+                    }
                 }
             }
             _ => {}
+        }
+    }
+
+    /// Classify genuine nested surface heads first, then follow only the
+    /// resolver and writer's actual raw expression roles.
+    fn observe_raw_expression(
+        &mut self,
+        expression: &SExpr,
+        scope: &mut HashMap<String, Option<OwnerRef>>,
+        locator: &FunctionLocator,
+    ) {
+        let Some(values) = expression.as_list() else {
+            return;
+        };
+        let head = values.first().and_then(SExpr::as_form_head);
+        if let Some(head) = head {
+            if is_binding_head(expression) {
+                self.observe_binding_form(expression, scope, locator);
+                return;
+            }
+            if head == "try" {
+                self.observe_try(expression, scope, locator);
+                return;
+            }
+            if head == "export" {
+                let selected = match values.get(1).and_then(SExpr::as_atom) {
+                    Some("default") => values.get(2).map(|value| (2, value)),
+                    _ => match values.get(1) {
+                        Some(SExpr::String { .. }) => None,
+                        Some(SExpr::List { values: items, .. })
+                            if items.first().and_then(SExpr::as_atom) == Some("names") =>
+                        {
+                            None
+                        }
+                        value => value.map(|value| (1, value)),
+                    },
+                };
+                if let Some((index, payload)) = selected {
+                    self.observe_expr(
+                        payload,
+                        &mut scope.clone(),
+                        &locator.nested(FunctionPathStep::Child(index)),
+                    );
+                }
+                return;
+            }
+            if head == "async" {
+                if let Some(payload) = values.get(1) {
+                    self.observe_expr(
+                        payload,
+                        &mut scope.clone(),
+                        &locator.nested(FunctionPathStep::Child(1)),
+                    );
+                }
+                return;
+            }
+            if matches!(
+                head,
+                "quote"
+                    | "quasiquote"
+                    | "macro"
+                    | "import-macros"
+                    | "import"
+                    | "exports"
+                    | "type"
+                    | "kernel:import"
+            ) {
+                return;
+            }
+            if head == "object" {
+                for (index, property) in values.iter().enumerate().skip(1) {
+                    self.observe_object_property(
+                        property,
+                        &mut scope.clone(),
+                        &locator.nested(FunctionPathStep::Child(index)),
+                    );
+                }
+                return;
+            }
+            if head == "switch" {
+                if let Some(discriminant) = values.get(1) {
+                    self.observe_expr(
+                        discriminant,
+                        &mut scope.clone(),
+                        &locator.nested(FunctionPathStep::Child(1)),
+                    );
+                }
+                let mut switch_scope = scope.clone();
+                for (clause_index, clause) in values.iter().enumerate().skip(2) {
+                    let Some(items) = clause.as_list() else {
+                        continue;
+                    };
+                    if items.is_empty() {
+                        continue;
+                    }
+                    if items[0].as_atom() != Some("default") {
+                        self.observe_expr(
+                            &items[0],
+                            &mut switch_scope.clone(),
+                            &locator
+                                .nested(FunctionPathStep::Child(clause_index))
+                                .nested(FunctionPathStep::Child(0)),
+                        );
+                    }
+                    self.observe_sequence(
+                        items.iter().enumerate().skip(1).map(|(index, body)| {
+                            (
+                                body,
+                                locator
+                                    .nested(FunctionPathStep::Child(clause_index))
+                                    .nested(FunctionPathStep::Child(index)),
+                            )
+                        }),
+                        &mut switch_scope,
+                    );
+                }
+                return;
+            }
+            match head {
+                "for" => {
+                    let mut loop_scope = scope.clone();
+                    if let Some(init) = values.get(1) {
+                        self.observe_sequence(
+                            std::iter::once((init, locator.nested(FunctionPathStep::Child(1)))),
+                            &mut loop_scope,
+                        );
+                    }
+                    for index in 2..=3 {
+                        if let Some(header) = values.get(index) {
+                            self.observe_expr(
+                                header,
+                                &mut loop_scope.clone(),
+                                &locator.nested(FunctionPathStep::Child(index)),
+                            );
+                        }
+                    }
+                    self.observe_sequence(
+                        values.iter().enumerate().skip(4).map(|(index, child)| {
+                            (child, locator.nested(FunctionPathStep::Child(index)))
+                        }),
+                        &mut loop_scope,
+                    );
+                    return;
+                }
+                "while" => {
+                    if let Some(condition) = values.get(1) {
+                        self.observe_expr(
+                            condition,
+                            &mut scope.clone(),
+                            &locator.nested(FunctionPathStep::Child(1)),
+                        );
+                    }
+                    self.observe_sequence(
+                        values.iter().enumerate().skip(2).map(|(index, child)| {
+                            (child, locator.nested(FunctionPathStep::Child(index)))
+                        }),
+                        &mut scope.clone(),
+                    );
+                    return;
+                }
+                "do-while" => {
+                    if let Some(condition) = values.get(1) {
+                        self.observe_expr(
+                            condition,
+                            &mut scope.clone(),
+                            &locator.nested(FunctionPathStep::Child(1)),
+                        );
+                    }
+                    self.observe_sequence(
+                        values.iter().enumerate().skip(2).map(|(index, child)| {
+                            (child, locator.nested(FunctionPathStep::Child(index)))
+                        }),
+                        &mut scope.clone(),
+                    );
+                    return;
+                }
+                _ => {}
+            }
+        }
+        let ordinary_names = scope
+            .iter()
+            .filter_map(|(name, owner)| owner.is_none().then_some(name.clone()))
+            .collect::<Vec<_>>();
+        match resolver::scope_plan(expression, &ordinary_names) {
+            resolver::ScopePlan::SourceFunction(Some(regions)) => {
+                self.observe_raw_function(expression, &regions, scope, locator);
+                return;
+            }
+            resolver::ScopePlan::Class(Some(_)) if matches!(head, Some("class" | "class-expr")) => {
+                if let Some(classified) = classifier::classify_nested_statement(expression)
+                    && self.observe_classified(&classified, Some(expression), scope, locator)
+                {
+                    return;
+                }
+                return;
+            }
+            resolver::ScopePlan::Match { .. } if head == Some("match") => {
+                self.observe_match(expression, scope, locator);
+                return;
+            }
+            resolver::ScopePlan::Conditional => {
+                for (index, child) in values.iter().enumerate().skip(1) {
+                    self.observe_expr(
+                        child,
+                        &mut scope.clone(),
+                        &locator.nested(FunctionPathStep::Child(index)),
+                    );
+                }
+                return;
+            }
+            resolver::ScopePlan::Body { names, body_start } => {
+                for (index, child) in values
+                    .iter()
+                    .enumerate()
+                    .skip(1)
+                    .take(body_start.saturating_sub(1))
+                {
+                    if index == 1 && matches!(head, Some("for-of" | "for-in" | "for-await-of")) {
+                        continue;
+                    }
+                    self.observe_expr(
+                        child,
+                        &mut scope.clone(),
+                        &locator.nested(FunctionPathStep::Child(index)),
+                    );
+                }
+                let mut body_scope = scope.clone();
+                for name in names {
+                    body_scope.insert(name, None);
+                }
+                self.observe_sequence(
+                    values
+                        .iter()
+                        .enumerate()
+                        .skip(body_start)
+                        .map(|(index, child)| {
+                            (child, locator.nested(FunctionPathStep::Child(index)))
+                        }),
+                    &mut body_scope,
+                );
+                return;
+            }
+            resolver::ScopePlan::GroupedBind { .. } => {
+                self.observe_binding_form(expression, scope, locator);
+                return;
+            }
+            resolver::ScopePlan::Sequence if head == Some("block") => {
+                let mut local_scope = scope.clone();
+                self.observe_sequence(
+                    values.iter().enumerate().skip(1).map(|(index, child)| {
+                        (child, locator.nested(FunctionPathStep::Child(index)))
+                    }),
+                    &mut local_scope,
+                );
+                return;
+            }
+            resolver::ScopePlan::Sequence => {
+                if let Some(head) = values.first() {
+                    self.observe_kernel_value_children(values, head, scope, locator);
+                }
+                return;
+            }
+            resolver::ScopePlan::Call => {}
+            resolver::ScopePlan::SourceFunction(None) | resolver::ScopePlan::Class(None) => return,
+            resolver::ScopePlan::Class(Some(_)) => return,
+            resolver::ScopePlan::Match { .. } => return,
+        }
+        if let Some(SExpr::List { .. }) = values.first() {
+            self.observe_expr(
+                &values[0],
+                &mut scope.clone(),
+                &locator.nested(FunctionPathStep::Child(0)),
+            );
+        }
+        for (index, child) in values.iter().enumerate().skip(1) {
+            self.observe_expr(
+                child,
+                &mut scope.clone(),
+                &locator.nested(FunctionPathStep::Child(index)),
+            );
+        }
+    }
+
+    fn observe_kernel_value_children(
+        &mut self,
+        values: &[SExpr],
+        head: &SExpr,
+        scope: &HashMap<String, Option<OwnerRef>>,
+        locator: &FunctionLocator,
+    ) {
+        for (argument_index, child) in values
+            .iter()
+            .enumerate()
+            .skip(1)
+            .map(|(i, child)| (i - 1, child))
+        {
+            match crate::semantic_roles::normalized_child_role(head, argument_index) {
+                crate::semantic_roles::ChildRole::Value
+                | crate::semantic_roles::ChildRole::Inherit => {
+                    self.observe_expr(
+                        child,
+                        &mut scope.clone(),
+                        &locator.nested(FunctionPathStep::Child(argument_index + 1)),
+                    );
+                }
+                crate::semantic_roles::ChildRole::Statement => {}
+                crate::semantic_roles::ChildRole::StatementSequence
+                | crate::semantic_roles::ChildRole::InheritedSequence => {
+                    self.observe_sequence(
+                        values.iter().enumerate().skip(argument_index + 1).map(
+                            |(index, expression)| {
+                                (expression, locator.nested(FunctionPathStep::Child(index)))
+                            },
+                        ),
+                        &mut scope.clone(),
+                    );
+                    break;
+                }
+            }
+        }
+    }
+
+    fn observe_object_property(
+        &mut self,
+        property: &SExpr,
+        scope: &mut HashMap<String, Option<OwnerRef>>,
+        locator: &FunctionLocator,
+    ) {
+        use crate::semantic_roles::ObjectPropertyRole;
+        let Some(items) = property.as_list() else {
+            return;
+        };
+        match crate::semantic_roles::object_property_role(property) {
+            ObjectPropertyRole::Shorthand => {}
+            ObjectPropertyRole::Value => self.observe_expr(property, scope, locator),
+            ObjectPropertyRole::Pair => {
+                if let Some(value) = items.get(1) {
+                    self.observe_expr(
+                        value,
+                        &mut scope.clone(),
+                        &locator.nested(FunctionPathStep::Child(1)),
+                    );
+                }
+            }
+            ObjectPropertyRole::Dynamic => {
+                if let Some(key) = items.first() {
+                    self.observe_expr(
+                        key,
+                        &mut scope.clone(),
+                        &locator.nested(FunctionPathStep::Child(0)),
+                    );
+                }
+                if let Some(value) = items.get(1) {
+                    self.observe_expr(
+                        value,
+                        &mut scope.clone(),
+                        &locator.nested(FunctionPathStep::Child(1)),
+                    );
+                }
+            }
+            ObjectPropertyRole::Computed => {
+                if let Some(key) = items
+                    .first()
+                    .and_then(SExpr::as_list)
+                    .and_then(|marker| marker.get(1))
+                {
+                    self.observe_expr(
+                        key,
+                        &mut scope.clone(),
+                        &locator.nested(FunctionPathStep::Child(0)),
+                    );
+                }
+                if let Some(value) = items.get(1) {
+                    self.observe_expr(
+                        value,
+                        &mut scope.clone(),
+                        &locator.nested(FunctionPathStep::Child(1)),
+                    );
+                }
+            }
+        }
+    }
+
+    fn observe_try(
+        &mut self,
+        expression: &SExpr,
+        scope: &HashMap<String, Option<OwnerRef>>,
+        locator: &FunctionLocator,
+    ) {
+        let Some(values) = expression.as_list() else {
+            return;
+        };
+        let mut catch = None;
+        let mut finally = None;
+        let mut body = Vec::new();
+        for (index, child) in values.iter().enumerate().skip(1) {
+            let marker = child
+                .as_list()
+                .and_then(|items| items.first())
+                .and_then(SExpr::as_atom);
+            match marker {
+                Some("catch") => catch = Some((index, child)),
+                Some("finally") => finally = Some((index, child)),
+                _ => body.push((index, child)),
+            }
+        }
+        let mut body_scope = scope.clone();
+        self.observe_sequence(
+            body.into_iter()
+                .map(|(index, child)| (child, locator.nested(FunctionPathStep::Child(index)))),
+            &mut body_scope,
+        );
+        if let Some((index, clause)) = catch {
+            let Some(items) = clause.as_list() else {
+                return;
+            };
+            let mut catch_scope = scope.clone();
+            if let Some(pattern) = items.get(1) {
+                for occurrence in binding_occurrences(clause) {
+                    if occurrence.kind.shadows_values() {
+                        let site = occurrence.project();
+                        catch_scope.insert(site.name, None);
+                    }
+                }
+                self.observe_expr(
+                    pattern,
+                    &mut scope.clone(),
+                    &locator
+                        .nested(FunctionPathStep::Child(index))
+                        .nested(FunctionPathStep::Child(1)),
+                );
+            }
+            self.observe_sequence(
+                items
+                    .iter()
+                    .enumerate()
+                    .skip(2)
+                    .map(|(child_index, child)| {
+                        (
+                            child,
+                            locator
+                                .nested(FunctionPathStep::Child(index))
+                                .nested(FunctionPathStep::Child(child_index)),
+                        )
+                    }),
+                &mut catch_scope,
+            );
+        }
+        if let Some((index, clause)) = finally
+            && let Some(items) = clause.as_list()
+        {
+            let mut finally_scope = scope.clone();
+            self.observe_sequence(
+                items
+                    .iter()
+                    .enumerate()
+                    .skip(1)
+                    .map(|(child_index, child)| {
+                        (
+                            child,
+                            locator
+                                .nested(FunctionPathStep::Child(index))
+                                .nested(FunctionPathStep::Child(child_index)),
+                        )
+                    }),
+                &mut finally_scope,
+            );
+        }
+    }
+
+    fn observe_raw_function(
+        &mut self,
+        raw: &SExpr,
+        regions: &crate::lexical_regions::FunctionRegions,
+        scope: &HashMap<String, Option<OwnerRef>>,
+        locator: &FunctionLocator,
+    ) {
+        let mut callable_scope = scope.clone();
+        if let Some(path) = &regions.name_path
+            && let Some(name) = crate::lexical_regions::at_path(raw, path).and_then(SExpr::as_atom)
+        {
+            callable_scope.insert(name.to_string(), None);
+        }
+        for clause in &regions.clauses {
+            let mut clause_scope = callable_scope.clone();
+            if let Some(params_path) = &clause.params_path
+                && let Some(params) = crate::lexical_regions::at_path(raw, params_path)
+            {
+                for occurrence in kernel_param_names(params) {
+                    if occurrence.kind.shadows_values() {
+                        let site = occurrence.project();
+                        clause_scope.insert(site.name, None);
+                    }
+                }
+                for default in crate::lexical_regions::raw_binding_default_paths(raw, params_path) {
+                    if let Some(value) = crate::lexical_regions::at_path(raw, &default) {
+                        self.observe_expr(
+                            value,
+                            &mut clause_scope.clone(),
+                            &locator.nested(FunctionPathStep::RawPath(default.0)),
+                        );
+                    }
+                }
+            }
+            self.observe_sequence(
+                clause.body_paths.iter().filter_map(|path| {
+                    crate::lexical_regions::at_path(raw, path).map(|body| {
+                        (
+                            body,
+                            locator.nested(FunctionPathStep::RawPath(path.0.clone())),
+                        )
+                    })
+                }),
+                &mut clause_scope,
+            );
+        }
+    }
+
+    fn observe_classified(
+        &mut self,
+        form: &SurfaceForm,
+        raw: Option<&SExpr>,
+        scope: &mut HashMap<String, Option<OwnerRef>>,
+        locator: &FunctionLocator,
+    ) -> bool {
+        match form {
+            SurfaceForm::Func { .. }
+            | SurfaceForm::Genfunc { .. }
+            | SurfaceForm::Fn { .. }
+            | SurfaceForm::Genfn { .. }
+            | SurfaceForm::Lambda { .. } => {
+                self.observe_surface_function(form, scope, locator);
+                true
+            }
+            SurfaceForm::Async { inner, .. } | SurfaceForm::Export { inner, .. } => {
+                self.observe_surface_form_at(
+                    inner,
+                    &mut scope.clone(),
+                    &locator.nested(FunctionPathStep::Child(1)),
+                );
+                true
+            }
+            SurfaceForm::Match { .. } => {
+                self.observe_surface_children(form, scope, locator);
+                true
+            }
+            SurfaceForm::Do { .. }
+            | SurfaceForm::FunctionCall { .. }
+            | SurfaceForm::Cond { .. }
+            | SurfaceForm::IfLet { .. }
+            | SurfaceForm::WhenLet { .. }
+            | SurfaceForm::Cell { .. }
+            | SurfaceForm::Obj { .. }
+            | SurfaceForm::And { .. }
+            | SurfaceForm::Or { .. }
+            | SurfaceForm::Not { .. }
+            | SurfaceForm::Express { .. }
+            | SurfaceForm::Conj { .. }
+            | SurfaceForm::Assoc { .. }
+            | SurfaceForm::Reset { .. }
+            | SurfaceForm::Set { .. }
+            | SurfaceForm::Swap { .. }
+            | SurfaceForm::Eq { .. }
+            | SurfaceForm::NotEq { .. }
+            | SurfaceForm::Dissoc { .. }
+            | SurfaceForm::SetSymbol { .. }
+            | SurfaceForm::ThreadFirst { .. }
+            | SurfaceForm::ThreadLast { .. }
+            | SurfaceForm::SomeThreadFirst { .. }
+            | SurfaceForm::SomeThreadLast { .. }
+            | SurfaceForm::KernelPassthrough { .. } => {
+                self.observe_surface_children(form, scope, locator);
+                true
+            }
+            SurfaceForm::Class {
+                name,
+                superclass,
+                members,
+                ..
+            } => {
+                self.observe_class_members(Some(name), superclass, members, raw, scope, locator);
+                true
+            }
+            SurfaceForm::ClassExpr {
+                superclass,
+                members,
+                ..
+            } => {
+                self.observe_class_members(None, superclass, members, raw, scope, locator);
+                true
+            }
+            _ => false,
+        }
+    }
+
+    fn observe_surface_form_at(
+        &mut self,
+        form: &SurfaceForm,
+        scope: &mut HashMap<String, Option<OwnerRef>>,
+        locator: &FunctionLocator,
+    ) {
+        if matches!(
+            form,
+            SurfaceForm::Func { .. }
+                | SurfaceForm::Genfunc { .. }
+                | SurfaceForm::Fn { .. }
+                | SurfaceForm::Genfn { .. }
+                | SurfaceForm::Lambda { .. }
+        ) {
+            self.observe_surface_function(form, scope, locator);
+        } else {
+            self.observe_surface_children(form, scope, locator);
+        }
+    }
+
+    fn observe_class_members(
+        &mut self,
+        name: Option<&SExpr>,
+        superclass: &SExpr,
+        members: &[crate::ast::surface::ClassMemberForm],
+        raw: Option<&SExpr>,
+        scope: &HashMap<String, Option<OwnerRef>>,
+        locator: &FunctionLocator,
+    ) {
+        let mut class_scope = scope.clone();
+        if let Some(class_name) = name.and_then(SExpr::as_atom) {
+            class_scope.insert(class_name.to_string(), None);
+        }
+        let regions = raw.and_then(crate::lexical_regions::class_regions);
+        if let Some(path) = regions
+            .as_ref()
+            .and_then(|layout| layout.base_paths.first())
+            && let Some(base) = raw.and_then(|form| crate::lexical_regions::at_path(form, path))
+        {
+            self.observe_expr(
+                base,
+                &mut class_scope.clone(),
+                &locator.nested(FunctionPathStep::RawPath(path.0.clone())),
+            );
+        } else if let Some(base) = superclass.as_list().and_then(|items| items.first()) {
+            self.observe_expr(
+                base,
+                &mut class_scope.clone(),
+                &locator.nested(FunctionPathStep::Child(2)),
+            );
+        } else {
+            self.observe_expr(
+                superclass,
+                &mut class_scope.clone(),
+                &locator.nested(FunctionPathStep::Child(2)),
+            );
+        }
+        for (member_index, member) in members.iter().enumerate() {
+            let member_locator = locator.nested(FunctionPathStep::ClassMember {
+                member: member_index,
+            });
+            let region = regions
+                .as_ref()
+                .and_then(|layout| layout.members.get(member_index))
+                .and_then(class_member_leaf_region);
+            match member {
+                crate::ast::surface::ClassMemberForm::Field { init, .. } => {
+                    if let Some(path) = region.and_then(|member| member.init_paths.first())
+                        && let Some(init) =
+                            raw.and_then(|form| crate::lexical_regions::at_path(form, path))
+                    {
+                        self.observe_expr(
+                            init,
+                            &mut class_scope.clone(),
+                            &member_locator.nested(FunctionPathStep::RawPath(path.0.clone())),
+                        );
+                    } else if let Some(init) = init {
+                        self.observe_expr(
+                            init,
+                            &mut class_scope.clone(),
+                            &member_locator.nested(FunctionPathStep::Child(2)),
+                        );
+                    }
+                }
+                crate::ast::surface::ClassMemberForm::Method { prefix, body, .. } => {
+                    let mut method_scope = class_scope.clone();
+                    let params = region
+                        .and_then(|member| member.params_path.as_ref())
+                        .and_then(|path| {
+                            raw.and_then(|form| crate::lexical_regions::at_path(form, path))
+                        })
+                        .or_else(|| prefix.last());
+                    if let Some(params) = params {
+                        let occurrences = kernel_param_names(params);
+                        for occurrence in &occurrences {
+                            if occurrence.kind.shadows_values() {
+                                let site = occurrence.project();
+                                method_scope.insert(site.name, None);
+                            }
+                        }
+                        if let Some(region) = region {
+                            for path in &region.default_paths {
+                                if let Some(value) =
+                                    raw.and_then(|form| crate::lexical_regions::at_path(form, path))
+                                {
+                                    self.observe_expr(
+                                        value,
+                                        &mut method_scope.clone(),
+                                        &member_locator
+                                            .nested(FunctionPathStep::RawPath(path.0.clone())),
+                                    );
+                                }
+                            }
+                        } else {
+                            for (nested, value) in
+                                crate::lexical_regions::binding_default_values(params)
+                            {
+                                self.observe_expr(
+                                    value,
+                                    &mut method_scope.clone(),
+                                    &member_locator.nested(FunctionPathStep::ParameterDefault {
+                                        clause: 0,
+                                        parameter: nested.first().copied().unwrap_or(0),
+                                        nested: nested.into_iter().skip(1).collect(),
+                                    }),
+                                );
+                            }
+                        }
+                    }
+                    if let Some(region) = region {
+                        self.observe_sequence(
+                            region.body_paths.iter().filter_map(|path| {
+                                raw.and_then(|form| crate::lexical_regions::at_path(form, path))
+                                    .map(|expression| {
+                                        (
+                                            expression,
+                                            member_locator
+                                                .nested(FunctionPathStep::RawPath(path.0.clone())),
+                                        )
+                                    })
+                            }),
+                            &mut method_scope,
+                        );
+                    } else {
+                        self.observe_sequence(
+                            body.iter().enumerate().map(|(index, expression)| {
+                                (
+                                    expression,
+                                    member_locator.nested(FunctionPathStep::Body {
+                                        clause: 0,
+                                        expression: index,
+                                    }),
+                                )
+                            }),
+                            &mut method_scope,
+                        );
+                    }
+                }
+                crate::ast::surface::ClassMemberForm::Raw(raw_member) => {
+                    let member_path = region
+                        .map(|region| region.path.0.clone())
+                        .unwrap_or_default();
+                    self.observe_expr(
+                        raw_member,
+                        &mut class_scope.clone(),
+                        &member_locator.nested(FunctionPathStep::RawPath(member_path)),
+                    );
+                }
+            }
         }
     }
 
@@ -623,6 +1711,38 @@ impl FunctionLocator {
             source_ordinal: self.source_ordinal,
             path,
         }
+    }
+}
+
+fn class_member_leaf_region(
+    mut region: &crate::lexical_regions::ClassMemberRegions,
+) -> Option<&crate::lexical_regions::ClassMemberRegions> {
+    while region.grammar == crate::lexical_regions::ClassMemberGrammar::Wrapper {
+        region = region.inner.as_deref()?;
+    }
+    Some(region)
+}
+
+fn introduce_classified_pattern(
+    pattern: &crate::ast::surface::Pattern,
+    scope: &mut HashMap<String, Option<OwnerRef>>,
+) {
+    use crate::ast::surface::Pattern;
+    match pattern {
+        Pattern::Binding { name, .. } if name != "_" => {
+            scope.insert(name.clone(), None);
+        }
+        Pattern::Constructor { bindings, .. } => {
+            for binding in bindings {
+                introduce_classified_pattern(binding, scope);
+            }
+        }
+        Pattern::Obj { pairs, .. } => {
+            for (_, value) in pairs {
+                introduce_classified_pattern(value, scope);
+            }
+        }
+        Pattern::Wildcard(_) | Pattern::Literal(_) | Pattern::Binding { .. } => {}
     }
 }
 
@@ -886,6 +2006,25 @@ mod tests {
         unit.local_types
             .owner_at(ordinal)
             .expect("declared owner is registered")
+    }
+
+    fn first_typed_annotation(raw: &SExpr) -> String {
+        match classifier::classify_nested_statement(raw)
+            .expect("real raw source function reclassifies")
+        {
+            SurfaceForm::Fn { params, .. }
+            | SurfaceForm::Lambda { params, .. }
+            | SurfaceForm::Genfn { params, .. } => {
+                params[0].typed_params()[0].type_ann.name.clone()
+            }
+            SurfaceForm::Func { clauses, .. } => {
+                clauses[0].args[0].typed_params()[0].type_ann.name.clone()
+            }
+            SurfaceForm::Genfunc { clauses, .. } => {
+                clauses[0].args[0].typed_params()[0].type_ann.name.clone()
+            }
+            other => panic!("expected a typed source callable, got {other:?}"),
+        }
     }
 
     #[test]
@@ -1431,6 +2570,371 @@ mod tests {
         assert!(
             declarations.contains("export function later(value: Alias): Alias;"),
             "{declarations}"
+        );
+    }
+
+    #[test]
+    fn executable_calls_branches_cond_arms_keep_isolated_occurrence_scopes() {
+        let unit = analyzed(
+            "(type Packet PacketCase)\n\
+             (bind OwnerAlias Packet)\n\
+             (func outer :args () :body\n\
+               (consume (do (bind OwnerAlias 1) 1) (fn (:OwnerAlias call) call))\n\
+               (if flag (do (bind OwnerAlias 2) (fn (:OwnerAlias then) then)) (fn (:OwnerAlias else) else))\n\
+               (cond (flag (do (bind OwnerAlias 3) (fn (:OwnerAlias arm) arm))) (true (fn (:OwnerAlias fallback) fallback))))",
+        );
+        let owner = owner_at(&unit, 0);
+        let outer = FunctionLocator::root(2);
+        let call = outer
+            .nested(FunctionPathStep::Body {
+                clause: 0,
+                expression: 0,
+            })
+            .nested(FunctionPathStep::Child(2));
+        let then_branch = outer
+            .nested(FunctionPathStep::Body {
+                clause: 0,
+                expression: 1,
+            })
+            .nested(FunctionPathStep::Child(2))
+            .nested(FunctionPathStep::DoBody { expression: 1 });
+        let else_branch = outer
+            .nested(FunctionPathStep::Body {
+                clause: 0,
+                expression: 1,
+            })
+            .nested(FunctionPathStep::Child(3));
+        let cond_arm = outer
+            .nested(FunctionPathStep::Body {
+                clause: 0,
+                expression: 2,
+            })
+            .nested(FunctionPathStep::Child(1))
+            .nested(FunctionPathStep::Child(1))
+            .nested(FunctionPathStep::DoBody { expression: 1 });
+        let cond_fallback = outer
+            .nested(FunctionPathStep::Body {
+                clause: 0,
+                expression: 2,
+            })
+            .nested(FunctionPathStep::Child(2))
+            .nested(FunctionPathStep::Child(1));
+        assert_eq!(
+            unit.lexical_owners.function_owner(&call, "OwnerAlias"),
+            Some(&owner)
+        );
+        assert_eq!(
+            unit.lexical_owners
+                .function_owner(&then_branch, "OwnerAlias"),
+            None
+        );
+        assert_eq!(
+            unit.lexical_owners
+                .function_owner(&else_branch, "OwnerAlias"),
+            Some(&owner)
+        );
+        assert_eq!(
+            unit.lexical_owners.function_owner(&cond_arm, "OwnerAlias"),
+            None
+        );
+        assert_eq!(
+            unit.lexical_owners
+                .function_owner(&cond_fallback, "OwnerAlias"),
+            Some(&owner)
+        );
+
+        let outer_form = match &unit.forms()[2] {
+            SurfaceForm::Func { clauses, .. } => &clauses[0],
+            other => panic!("expected outer source function, got {other:?}"),
+        };
+        for raw in [
+            outer_form.body[0].as_list().unwrap()[2].clone(),
+            outer_form.body[1].as_list().unwrap()[2].clone(),
+        ] {
+            assert!(
+                classifier::classify_nested_statement(&raw).is_some(),
+                "raw source child must reclassify"
+            );
+        }
+    }
+
+    #[test]
+    fn module_roots_follow_calls_async_selected_exports_and_classified_values() {
+        let unit = analyzed(
+            "(type Packet PacketCase)\n\
+             (bind ownerAlias Packet)\n\
+             (consume (fn (:ownerAlias called) called))\n\
+             (async (fn (:ownerAlias awaited) awaited))\n\
+             (= (fn (:ownerAlias compared) compared) 1)\n\
+             (export default 7 (fn (:ownerAlias ignored) ignored))\n\
+             (export default (fn (:ownerAlias exported) exported))",
+        );
+        let owner = owner_at(&unit, 0);
+        for locator in [
+            FunctionLocator::root(2).nested(FunctionPathStep::Child(1)),
+            FunctionLocator::root(3).nested(FunctionPathStep::Child(1)),
+            FunctionLocator::root(4).nested(FunctionPathStep::Child(1)),
+        ] {
+            assert_eq!(
+                unit.lexical_owners.function_owner(&locator, "ownerAlias"),
+                Some(&owner)
+            );
+        }
+        let ignored = FunctionLocator::root(5).nested(FunctionPathStep::Child(3));
+        assert_eq!(
+            unit.lexical_owners.function_owner(&ignored, "ownerAlias"),
+            None
+        );
+        let exported = FunctionLocator::root(6).nested(FunctionPathStep::Child(2));
+        assert_eq!(
+            unit.lexical_owners.function_owner(&exported, "ownerAlias"),
+            Some(&owner)
+        );
+        let raw_call = match &unit.forms()[2] {
+            SurfaceForm::FunctionCall { args, .. } => &args[0],
+            other => panic!("expected a module call root, got {other:?}"),
+        };
+        assert_eq!(first_typed_annotation(raw_call), "ownerAlias");
+        let raw_async = match &unit.forms()[3] {
+            SurfaceForm::Async { inner, .. } => match inner.as_ref() {
+                SurfaceForm::Fn { params, .. } => params[0].typed_params()[0].type_ann.name.clone(),
+                other => panic!("expected async source function, got {other:?}"),
+            },
+            other => panic!("expected module async, got {other:?}"),
+        };
+        assert_eq!(raw_async, "ownerAlias");
+    }
+
+    #[test]
+    fn loops_iflet_and_try_use_their_selected_binding_regions() {
+        let unit = analyzed(
+            "(type Packet PacketCase)\n\
+             (bind ownerAlias Packet)\n\
+             (func outer :args () :body\n\
+               (for-of ownerAlias values (fn (:ownerAlias looped) looped))\n\
+               (if-let (ownerAlias value) (fn (:ownerAlias then) then) (fn (:ownerAlias fallback) fallback))\n\
+               (try (fn (:ownerAlias tried) tried) (catch ownerAlias (fn (:ownerAlias caught) caught)) (finally (fn (:ownerAlias cleaned) cleaned))))",
+        );
+        let owner = owner_at(&unit, 0);
+        let outer = FunctionLocator::root(2);
+        let loop_fn = outer
+            .nested(FunctionPathStep::Body {
+                clause: 0,
+                expression: 0,
+            })
+            .nested(FunctionPathStep::Child(3));
+        let iflet = outer.nested(FunctionPathStep::Body {
+            clause: 0,
+            expression: 1,
+        });
+        let then_fn = iflet.nested(FunctionPathStep::Child(2));
+        let else_fn = iflet.nested(FunctionPathStep::Child(3));
+        let try_root = outer.nested(FunctionPathStep::Body {
+            clause: 0,
+            expression: 2,
+        });
+        let try_fn = try_root.nested(FunctionPathStep::Child(1));
+        let catch_fn = try_root
+            .nested(FunctionPathStep::Child(2))
+            .nested(FunctionPathStep::Child(2));
+        let finally_fn = try_root
+            .nested(FunctionPathStep::Child(3))
+            .nested(FunctionPathStep::Child(1));
+        assert_eq!(
+            unit.lexical_owners.function_owner(&loop_fn, "ownerAlias"),
+            None
+        );
+        assert_eq!(
+            unit.lexical_owners.function_owner(&then_fn, "ownerAlias"),
+            None
+        );
+        assert_eq!(
+            unit.lexical_owners.function_owner(&else_fn, "ownerAlias"),
+            Some(&owner)
+        );
+        assert_eq!(
+            unit.lexical_owners.function_owner(&try_fn, "ownerAlias"),
+            Some(&owner)
+        );
+        assert_eq!(
+            unit.lexical_owners.function_owner(&catch_fn, "ownerAlias"),
+            None
+        );
+        assert_eq!(
+            unit.lexical_owners
+                .function_owner(&finally_fn, "ownerAlias"),
+            Some(&owner)
+        );
+
+        let outer_form = match &unit.forms()[2] {
+            SurfaceForm::Func { clauses, .. } => &clauses[0],
+            other => panic!("expected outer source function, got {other:?}"),
+        };
+        let raw_loop = &outer_form.body[0];
+        assert_eq!(
+            first_typed_annotation(&raw_loop.as_list().unwrap()[3]),
+            "ownerAlias"
+        );
+        let raw_iflet = &outer_form.body[1];
+        let classified =
+            classifier::classify_nested_statement(raw_iflet).expect("actual if-let reclassifies");
+        let SurfaceForm::IfLet {
+            then_body,
+            else_body,
+            ..
+        } = classified
+        else {
+            panic!("expected selected if-let slots")
+        };
+        assert_eq!(first_typed_annotation(&then_body), "ownerAlias");
+        assert_eq!(
+            first_typed_annotation(else_body.as_ref().expect("else arm")),
+            "ownerAlias"
+        );
+    }
+
+    #[test]
+    fn class_member_parameters_shadow_only_their_method_and_fields_use_incoming_scope() {
+        let unit = analyzed(
+            "(type Packet PacketCase)\n\
+             (bind ownerAlias Packet)\n\
+             (func outer :args () :body\n\
+               (class-expr ()\n\
+                 (static (async (method () (fn (:ownerAlias active) active))))\n\
+                 (method (ownerAlias) (fn (:ownerAlias blocked) blocked))\n\
+                 (field callback (fn (:ownerAlias field) field))))",
+        );
+        let owner = owner_at(&unit, 0);
+        let class = FunctionLocator::root(2).nested(FunctionPathStep::Body {
+            clause: 0,
+            expression: 0,
+        });
+        let active = class
+            .nested(FunctionPathStep::ClassMember { member: 0 })
+            .nested(FunctionPathStep::RawPath(vec![2, 1, 1, 2]));
+        let blocked = class
+            .nested(FunctionPathStep::ClassMember { member: 1 })
+            .nested(FunctionPathStep::RawPath(vec![3, 2]));
+        let field = class
+            .nested(FunctionPathStep::ClassMember { member: 2 })
+            .nested(FunctionPathStep::RawPath(vec![4, 2]));
+        assert_eq!(
+            unit.lexical_owners.function_owner(&blocked, "ownerAlias"),
+            None
+        );
+        assert_eq!(
+            unit.lexical_owners.function_owner(&active, "ownerAlias"),
+            Some(&owner)
+        );
+        assert_eq!(
+            unit.lexical_owners.function_owner(&field, "ownerAlias"),
+            Some(&owner)
+        );
+
+        let outer = match &unit.forms()[2] {
+            SurfaceForm::Func { clauses, .. } => &clauses[0],
+            other => panic!("expected outer source function, got {other:?}"),
+        };
+        let classified = classifier::classify_nested_statement(&outer.body[0])
+            .expect("actual class-expr reclassifies");
+        let SurfaceForm::ClassExpr { members, .. } = classified else {
+            panic!("expected class-expr")
+        };
+        let crate::ast::surface::ClassMemberForm::Method { body, .. } = &members[0] else {
+            panic!("expected wrapped method")
+        };
+        assert_eq!(first_typed_annotation(&body[0]), "ownerAlias");
+    }
+
+    #[test]
+    fn raw_kernel_callable_defaults_and_values_follow_shared_parameter_paths() {
+        let unit = analyzed(
+            "(type Packet PacketCase)\n\
+             (bind ownerAlias Packet)\n\
+             (kernel:=> ((spread (object (default value (fn (:ownerAlias defaulted) defaulted))))) (bind ownerAlias 1) (fn (:ownerAlias blocked) blocked))",
+        );
+        let owner = owner_at(&unit, 0);
+        let raw_arrow = FunctionLocator::root(2);
+        let default = raw_arrow.nested(FunctionPathStep::RawPath(vec![1, 0, 1, 1, 2]));
+        let blocked = raw_arrow.nested(FunctionPathStep::RawPath(vec![3]));
+        assert_eq!(
+            unit.lexical_owners.function_owner(&default, "ownerAlias"),
+            Some(&owner)
+        );
+        assert_eq!(
+            unit.lexical_owners.function_owner(&blocked, "ownerAlias"),
+            None
+        );
+    }
+
+    #[test]
+    fn raw_switch_uses_clause_tests_and_ordered_statement_bodies() {
+        let unit = analyzed(
+            "(type Packet PacketCase)\n\
+             (bind OwnerAlias Packet)\n\
+             (func outer :args () :body\n\
+               (switch subject (1 (bind OwnerAlias 3) (fn (:OwnerAlias blocked) blocked)) (default (fn (:OwnerAlias fallback) fallback)))\n\
+               (fn (:OwnerAlias restored) restored))",
+        );
+        let owner = owner_at(&unit, 0);
+        let switch = FunctionLocator::root(2).nested(FunctionPathStep::Body {
+            clause: 0,
+            expression: 0,
+        });
+        let first_arm = switch
+            .nested(FunctionPathStep::Child(2))
+            .nested(FunctionPathStep::Child(2));
+        let default_arm = switch
+            .nested(FunctionPathStep::Child(3))
+            .nested(FunctionPathStep::Child(1));
+        let restored = FunctionLocator::root(2).nested(FunctionPathStep::Body {
+            clause: 0,
+            expression: 1,
+        });
+        assert_eq!(
+            unit.lexical_owners.function_owner(&first_arm, "OwnerAlias"),
+            None
+        );
+        assert_eq!(
+            unit.lexical_owners
+                .function_owner(&default_arm, "OwnerAlias"),
+            None
+        );
+        assert_eq!(
+            unit.lexical_owners.function_owner(&restored, "OwnerAlias"),
+            Some(&owner)
+        );
+    }
+
+    #[test]
+    fn numeric_for_initializer_alias_flows_through_the_loop_then_restores() {
+        let unit = analyzed(
+            "(type Packet PacketCase)\n\
+             (bind LoopAlias Packet)\n\
+             (func outer :args () :body\n\
+               (kernel:for (bind LoopAlias Packet) false undefined (bind callback (fn (:LoopAlias value) value)))\n\
+               (fn (:LoopAlias restored) restored))",
+        );
+        let owner = owner_at(&unit, 0);
+        let outer = FunctionLocator::root(2);
+        let body_fn = outer
+            .nested(FunctionPathStep::Body {
+                clause: 0,
+                expression: 0,
+            })
+            .nested(FunctionPathStep::Child(4))
+            .nested(FunctionPathStep::BindInitializer { pair: 0 });
+        let restored = outer.nested(FunctionPathStep::Body {
+            clause: 0,
+            expression: 1,
+        });
+        assert_eq!(
+            unit.lexical_owners.function_owner(&body_fn, "LoopAlias"),
+            Some(&owner)
+        );
+        assert_eq!(
+            unit.lexical_owners.function_owner(&restored, "LoopAlias"),
+            Some(&owner)
         );
     }
 

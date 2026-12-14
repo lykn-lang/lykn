@@ -527,6 +527,30 @@ fn binding_default_paths(params: &SExpr, params_path: &OccurrencePath) -> Vec<Oc
     out
 }
 
+pub(crate) fn raw_binding_default_paths(
+    root: &SExpr,
+    params_path: &OccurrencePath,
+) -> Vec<OccurrencePath> {
+    at_path(root, params_path)
+        .map(|params| binding_default_paths(params, params_path))
+        .unwrap_or_default()
+}
+
+/// Return the raw kernel default expressions and their child paths within one
+/// parameter list. Classified class members retain the parameter list but not
+/// its enclosing class tree, so this keeps the shared default projection while
+/// letting that consumer attach its own member locator.
+pub(crate) fn binding_default_values(params: &SExpr) -> Vec<(Vec<usize>, &SExpr)> {
+    let root = OccurrencePath(Vec::new());
+    binding_default_paths(params, &root)
+        .into_iter()
+        .filter_map(|path| {
+            let value = at_path(params, &path)?;
+            Some((path.0, value))
+        })
+        .collect()
+}
+
 /// Resolve a path against the original tree without node-identity guessing.
 pub(crate) fn at_path<'a>(root: &'a SExpr, path: &OccurrencePath) -> Option<&'a SExpr> {
     path.0.iter().try_fold(root, |node, index| match node {
