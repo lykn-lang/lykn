@@ -184,10 +184,9 @@ export function createSurfaceTypeContext() {
         ? bindingValueEvents.get(valueNode)
         : null;
       const eventFact = event && bindingEventFacts.get(event);
-      if (!eventFact || eventFact.valueObserved) return;
+      if (!eventFact || eventFact.valueObserved || expandedValue?.type !== "atom") return;
       eventFact.valueObserved = true;
-      if (expandedValue?.type !== "atom" ||
-          NON_IDENTIFIER_OWNER_VALUES.has(expandedValue.value) ||
+      if (NON_IDENTIFIER_OWNER_VALUES.has(expandedValue.value) ||
           !isLexicalOwnerName(expandedValue.value)) return;
       eventFact.request = makeRequest(expandedValue.value, eventFact.scope, {
         ...eventFact.metadata,

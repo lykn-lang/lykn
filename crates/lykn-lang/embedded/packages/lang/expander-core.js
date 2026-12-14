@@ -908,7 +908,9 @@ function expandSingle(form, env, use, context) {
   const result = expandAt(form, env, use);
   if (Array.isArray(result)) {
     if (result.length !== 1) throw new Error(`${context} must expand to a single form`);
-    return result[0];
+    const value = result[0];
+    env.typeContext.observeSourceBindingValue(form, value);
+    return value;
   }
   return result;
 }
