@@ -3,7 +3,7 @@ project: project09-htmx-port
 arc: arc08-consl
 slice: slice05-docs-and-examples
 status: active
-version: "1.12"
+version: "1.13"
 planned-release: null
 depends-on: [slice01-standard-console-package, slice02-live-host-members, slice03-iterable-log-helpers]
 related: [project10-surface-examples, project08-maintenance]
@@ -262,6 +262,7 @@ Five corrective iterations maximum. No automatic source integration/release.
 | 2026-12-14 | cc-prompt-iteration07.md | Root-approved exact Book implicit-return prose/display correction and narrow supported SKILL Counter lesson fidelity disposition | retained by iteration08 |
 | 2026-12-14 | cc-prompt-iteration08.md | First independent source review correction: two missed pure same-path helper groups in Guide00 and Guide06 | resolved ataba88478; language component accepted aftercycle1 of5, Book active |
 | 2026-12-14 | cc-prompt-iteration09.md | Root corrects CDC's pre-review regex recipe: same unary digits:test function uses formatter-first helper, with exact native fence replay | Book active; language unchanged |
+| 2026-12-14 | cc-prompt-iteration10.md | Distinct Book reviewer finds ordinary cell source still uses console despite existing consl import/display | active; corrective review cycle2 of5 |
 
 v1.1 refreshes the previously planned slice with actual source/book homes,
 explicit cherry-pick authority, preservation/golden boundaries and executable
@@ -354,3 +355,10 @@ logs are preserved; CI is pending at that cutoff. The independent combined
 compiler compatibility review is separate from accepted task aba88478. Initial
 Book candidate d6341d5f is not accepted; iteration09 correction/final Book gates
 and same-reviewer replay continue. All four CD rows and whole-S05 remain open.
+
+v1.13 preserves the actual independent remaining Book namespace finding at
+d634/b5 via [iteration10](cc-prompt-iteration10.md): a one-token ordinary cell
+example correction, real whole-fence native replay, focused/full final Book
+gates and exact commit review. This is review cycle2 of5, not a new source
+change or reduced retained-native policy. Book b5's440/0 gate remains attributed
+to that pre-correction candidate; no mdbook build had dispatched at handoff.
