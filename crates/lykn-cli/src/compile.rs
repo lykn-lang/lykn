@@ -599,9 +599,10 @@ mod tests {
 
     #[test]
     fn compile_source_strict_rejects_bare_kernel_in_lykn() {
-        // A `.lykn` surface file must reject the 5 kernel-only declaration
-        // forms without the `kernel:` prefix.
-        for form in ["(const x 1)", "(let x 1)", "(var x 1)", "(function f () 1)"] {
+        // A `.lykn` surface file must reject kernel-only declarations without
+        // the `kernel:` prefix. Bare `let` now has a surface binding-list
+        // form, so its legacy declaration shape gets a migration diagnostic.
+        for form in ["(const x 1)", "(var x 1)", "(function f () 1)"] {
             let path = Path::new("surface.lykn");
             let result = compile_source(form, Some(path), false, false);
             assert!(
@@ -614,6 +615,16 @@ mod tests {
                 "expected DD-58 kernel-only diagnostic for {form}, got: {msg}"
             );
         }
+
+        let path = Path::new("surface.lykn");
+        let error = compile_source("(let x 1)", Some(path), false, false)
+            .expect_err("legacy bare kernel let is rejected");
+        let message = format!("{error}");
+        assert!(
+            message.contains("legacy kernel declaration shape for 'let'")
+                && message.contains("(kernel:let name value)"),
+            "expected let migration diagnostic, got: {message}"
+        );
     }
 
     #[test]
