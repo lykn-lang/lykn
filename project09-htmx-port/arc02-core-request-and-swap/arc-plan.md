@@ -1,8 +1,8 @@
 ---
 project: project09-htmx-port
 arc: arc02-core-request-and-swap
-status: active
-version: "1.3"
+status: complete
+version: "1.4"
 planned-release: null
 depends-on: [arc01-compatibility-baseline]
 related: [arc07-exported-adt-compatibility, arc08-consl]
@@ -153,10 +153,20 @@ frozen before new observers. S02 is now accepted at source
 `880cb7289aacf26875c759b7d074eeb075345b3d`: all five basic verbs, native
 successful controls/ordered submitter data, mutable selected request surface,
 cancellation and real status/no-swap cases. See [S02 close](slice02-request-construction/closing-report.md).
-CR-02 is done. S03 implementation is fully active from accepted880; full arc
-style/settle/composition proof and whole-project acceptance remain open.
+CR-02 is done. S03 is now accepted at source
+`b1c16c1c27cc9656d3dd2fb7a31ed8cba28501ff` with all named ordinary styles,
+native class/timing evidence and actual three-mode POST→replacement→nativeGET
+composition. Fresh independent final source/package/design and full CR row
+walk pass; all CR-01–05 are done. See [arc close](closing-report.md) and
+[CDC composition acceptance](cdc-verification.md). Whole-project acceptance,
+full core, SSE, useful typing/adapters and release remain open.
 
 ## Version history
+
+- 2026-12-14 v1.4 — Close all three slices and the bounded Arc02 capability at
+  exact b1 after actual integrated native/HTTP/ESM/classic proof, final clean
+  gates and fresh independent composition. Preserve BODY source-only coverage,
+  observed startup-load gap and all later project obligations.
 
 - 2026-12-14 v1.3 — Independently accept exact880 request construction and
   fully admit S03 ordinary styles/settlement; retain explicit broader proxy,

@@ -1,7 +1,7 @@
 ---
 project: project09-htmx-port
 status: active
-version: "1.13"
+version: "1.14"
 planned-release: null
 depends-on: []
 blocks: []
@@ -123,12 +123,12 @@ does not discharge it.
 | Arc | Deliverable | Prerequisite | Status |
 | --- | --- | --- | --- |
 | [01 Compatibility baseline](arc01-compatibility-baseline/arc-plan.md) | Pinned upstream artifacts, full surface/test inventory, parity protocol, package and host feasibility decisions | Known upstream inputs and existing Lykn source | Closed |
-| [02 Core request and swap](arc02-core-request-and-swap/arc-plan.md) | Executable Lykn slice for native activation, request construction, response selection, swaps and settlement, with upstream comparison | Arc01 contract and compiler/backend feasibility | Active Autonomous; S01 accepted2be, S02 accepted880 on compiler7c61; S03 styles/settlement and final composition active |
+| [02 Core request and swap](arc02-core-request-and-swap/arc-plan.md) | Executable Lykn slice for native activation, request construction, response selection, swaps and settlement, with upstream comparison | Arc01 contract and compiler/backend feasibility | Complete locally at b1c16c1c on compiler7c61; three accepted slices and actual independently reviewed composition |
 | 03 Full core parity | Remaining triggers, inheritance, validation, synchronization, history, redirects, OOB and partials, configuration, lifecycle, imperative API and extension host | Arc02 baseline and Arc01 inventory | Planned |
 | 04 SSE extension | Full SSE 2.2.4 lifecycle, swapping, event triggers and close/reconnect behavior. Show core alone has no SSE graph and official extension consumers can use the port | Core extension and swap interfaces from Arc03 | Planned |
 | 05 Package and verify | Complete parity reconciliation, stdlib package and browser distributions, declaration/consumer checks, documentation and reproducible builds | Arc03 and Arc04 plus the Arc01 package gate | Planned |
 | 06 Real Canopy acceptance | Compare Canopy with its own vendored pair, the pinned upstream target and the port. Demonstrate an asset-only swap and rollback in local Canopy | Arc05 candidate and permission to exercise a separate Canopy checkout | Planned |
-| [07 Exported ADT compatibility](arc07-exported-adt-compatibility/arc-plan.md) | Verify #9 on the port's chosen compiler and staged package. Validate one ADT-bearing htmx path or record the product no-op. | Arc01 package gate. Product application follows the relevant Arc02 path and gates only port work that uses the ADT boundary. | Active; historical Slice01 at72c7. Actual Arc02 request caller accepted880 with local boolean; Arc07 product/pin/composition reconciliation remains separately open |
+| [07 Exported ADT compatibility](arc07-exported-adt-compatibility/arc-plan.md) | Verify #9 on the port's chosen compiler and staged package. Validate one ADT-bearing htmx path or record the product no-op. | Arc01 package gate. Product application follows the relevant Arc02 path and gates only port work that uses the ADT boundary. | Active; historical Slice01 at72c7. Actual Arc02 owner acceptedb1 with source-backed boolean decision; Arc07 product/pin/composition reconciliation remains separately open |
 | [08 Console standard library](arc08-consl/arc-plan.md) | Stage `@lykn/consl` with one import for the 19 native methods, host extras and the two line helpers. Verify its adoption on the actual htmx logging path. | Arc01 package route for the library. Adoption follows the actual port caller and supplies the logging dependency evidence to Arc05. | Slice01 closed at fa6441ea; Slices02–05 pending |
 
 ## Definition of done
@@ -145,6 +145,12 @@ Project acceptance uses the [ledger](ledger.md). A release or remote action
 requires separate authority.
 
 ## Version history
+
+- 2026-12-14 v1.14 — Arc02 completes its bounded native request/swap capability
+  at b1 after three accepted slices, real integrated native/HTTP/ESM/classic
+  proof, final exact gates and fresh independent composition. Full core,
+  observed startup/transition gaps, SSE/typing/adapters/licensing and project
+  adoption remain open; no next-arc implementation or release is inferred.
 
 - 2026-12-14 v1.13 — Arc02 S02 independently accepts ordered native form,
   five-verb, mutable request/cancellation and selected status routes at880.

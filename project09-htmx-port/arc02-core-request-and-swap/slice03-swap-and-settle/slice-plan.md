@@ -2,8 +2,8 @@
 project: project09-htmx-port
 arc: arc02-core-request-and-swap
 slice: slice03-swap-and-settle
-status: active
-version: "1.2"
+status: complete
+version: "1.3"
 planned-release: null
 depends-on: [slice02-request-construction]
 ---
@@ -16,6 +16,16 @@ admitted from that predecessor. The earlier lead-authorized conditional intake
 while explicit S02 corrections were checked remains preserved in the original
 issued prompt and its superseding iteration. Whole-arc Autonomous authority
 permits this continuation and final composition without another approval.
+
+## Acceptance
+
+CDC accepted exact `b1c16c1c27cc9656d3dd2fb7a31ed8cba28501ff` after fresh
+independent S03/whole-arc source/package review, actual root native/HTTP
+composition and clean final no-dist/canonical gates. SW-01–05 are done for
+the stated scope. BODY outerHTML is source-only delegation verification;
+the native matrix exercised all named styles on ordinary targets. See
+[CDC verification](cdc-verification.md), [close](closing-report.md) and
+[retrospective](cdc-retrospective.md). The earlier admission text is history.
 
 Source remains `.worktrees/project09-arc02-core`, branch
 `codex/project09-arc02-core-request-swap`, compiler exact7c61da5c, predecessor
