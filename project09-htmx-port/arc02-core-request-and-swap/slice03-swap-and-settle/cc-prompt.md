@@ -1,13 +1,22 @@
 # CC — Arc02 Slice03 swaps and final composition
 
-Prepared, not issued. Start after CDC accepts S02 and supplies its source SHA.
-Whole-Arc02 Autonomous authority already permits this continuation: Luna6/high
+Issued for conditional admission: after freezing the final small S02 repeated-
+array correction, start bounded intake/source preparation while its explicit
+RQ-03 proof is checked. Keep S02 assets frozen during active root UI; no S03
+acceptance before S02 closes. Record that corrective predecessor SHA. The lead
+authorized this parallel continuation, without another Operator gate.
+Whole-Arc02 Autonomous authority permits this work: Luna6/high
 CC, Sol6.1/high CDC, separate Luna6/high independent review. Same dedicated
 source branch/worktree/compiler; protect all unrelated work. Root owns in-app
 interaction and isolated canonical full gate. CC owns only sibling plan's
 source allowlist/index/ignored outputs/reproduction/proposed close.
 
-Read this prompt, sibling plan/ledger, current AGENTS and accepted S02 close;
+Separate lifecycle classes/timing from matching-ID attributesToSettle
+preservation (class/style/width/height); the latter stays explicitly Arc03.
+
+Read this prompt, sibling plan/ledger, current AGENTS and current S02 ledger/
+corrective record. Read accepted S02 close when it lands, before S03 acceptance;
+its pending file is not a new intake blocker.
 reuse bounded guidance already read unless missing context. Read complete
 relevant pinned swap/style/settle/inserted-processing functions and the
 independent S02 reviewer-preparation per-style table;

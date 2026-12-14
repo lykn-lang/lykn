@@ -2,7 +2,7 @@
 project: project09-htmx-port
 arc: arc02-core-request-and-swap
 status: active
-version: "1.1"
+version: "1.3"
 planned-release: null
 depends-on: [arc01-compatibility-baseline]
 related: [arc07-exported-adt-compatibility, arc08-consl]
@@ -103,7 +103,11 @@ mutable event objects or live xhr with closed ADTs or fetch-shaped surrogates.
 | 02 Request construction | Extend the same engine to native form submission/basic HTTP verbs, successful controls/query/body and request headers/events; default status/no-swap/error cases | Accepted Slice01 and pinned request contract; extended trigger/validation/sync remains Arc03 |
 | 03 Swap and settle | Compose ordinary in-band styles and timing/class/inserted-control behavior, rerun affected native request routes and package/browser forms | Accepted request engine and pinned swap contract; OOB/partials/history/extension host remain Arc03 |
 
-Detail each next slice only when its predecessor is accepted. Do not turn the
+Prepare stable contracts in parallel. Source execution follows predecessor
+acceptance, except the recorded lead-authorized conditional S03 preparation
+while the final S02 snapshot was checked. That condition is now discharged by
+accepted880; preserve its history. Keep assets isolated during active UI.
+Do not turn the
 roadmap into permission to execute a later unrelated arc. If a real compiler
 or package limitation blocks a promised route, retain the minimal source,
 exact pin, actual failed command/output and affected rows, identify its owner,
@@ -145,9 +149,22 @@ proof, independent final source/package reproduction and exact clean gates.
 See its [close](slice01-native-get-response/closing-report.md). CR-01 is done;
 full request configuration remains partial. Slice02 is active immediately under
 existing authority, with the independent source/member projection contract
-frozen before new observers. Arc02 and whole-project acceptance remain open.
+frozen before new observers. S02 is now accepted at source
+`880cb7289aacf26875c759b7d074eeb075345b3d`: all five basic verbs, native
+successful controls/ordered submitter data, mutable selected request surface,
+cancellation and real status/no-swap cases. See [S02 close](slice02-request-construction/closing-report.md).
+CR-02 is done. S03 implementation is fully active from accepted880; full arc
+style/settle/composition proof and whole-project acceptance remain open.
 
 ## Version history
+
+- 2026-12-14 v1.3 — Independently accept exact880 request construction and
+  fully admit S03 ordinary styles/settlement; retain explicit broader proxy,
+  focus/trigger, transition/configuration and delivery obligations.
+
+- 2026-12-14 v1.2 — Record conditional S03 preparation while explicit S02
+  proxy/submitter corrections are validated; preserve predecessor acceptance
+  and matching-ID transition/configuration follow-up boundaries.
 
 - 2026-12-14 v1.1 — Accept bounded actual native GET product after independent
   review; retain failed attempts, partial requestConfig and downstream limits.

@@ -2,22 +2,25 @@
 project: project09-htmx-port
 arc: arc02-core-request-and-swap
 slice: slice03-swap-and-settle
-status: planned
-version: "1.0"
+status: active
+version: "1.2"
 planned-release: null
 depends-on: [slice02-request-construction]
 ---
 
 # Ordinary swaps and settlement
 
-Prepare the final Arc02 increment while Slice02 implements request construction.
-Do not edit product source for this slice until CDC accepts the predecessor and
-issues its prompt. Existing whole-arc Autonomous authority permits immediate
-continuation and final arc composition without another per-slice approval.
+S02 is accepted at `880cb7289aacf26875c759b7d074eeb075345b3d` after fresh
+independent review and real UI/repository gates. S03 implementation is fully
+admitted from that predecessor. The earlier lead-authorized conditional intake
+while explicit S02 corrections were checked remains preserved in the original
+issued prompt and its superseding iteration. Whole-arc Autonomous authority
+permits this continuation and final composition without another approval.
 
 Source remains `.worktrees/project09-arc02-core`, branch
-`codex/project09-arc02-core-request-swap`, compiler exact7c61da5c. Record the
-accepted S02 source SHA on admission. CC owns product/index/outputs and
+`codex/project09-arc02-core-request-swap`, compiler exact7c61da5c, predecessor
+880cb728 above. Intake began at5fe; actual implementation follows accepted880.
+CC owns product/index/outputs and
 artifacts/reproduction.md plus proposed close. Independent reviewer owns
 artifacts/reviewer-report.md; CDC owns planning/index, root owns real in-app
 interaction and isolated exact-commit full gates. Preserve unrelated work.
@@ -40,6 +43,9 @@ ordinary swap/settle timing modifiers. Bound any unsupported advanced modifier
 explicitly; scroll/show/focus/full-title policy belongs with Arc03's remaining
 configuration rather than silently implying full swap-spec parity. Preserve
 real DOM node/text behavior, normal cleanup and top-level insertion tasks.
+Matching-ID attributesToSettle preservation (class/style/width/height through
+settlement) remains an explicit Arc03 transition/configuration follow-up. The
+verified lifecycle classes and timers do not establish that distinct behavior.
 
 Settle elements determine lifecycle targets/counts. innerHTML, adjacent styles,
 none, textContent and innerHTML fallback retain the target. outerHTML replaces

@@ -2,8 +2,8 @@
 project: project09-htmx-port
 arc: arc02-core-request-and-swap
 slice: slice02-request-construction
-status: active
-version: "1.1"
+status: complete
+version: "1.2"
 planned-release: null
 depends-on: [slice01-native-get-response]
 ---
@@ -16,6 +16,16 @@ status/no-swap/error behavior. CDC accepted Slice01 at source
 `2be042c59ba734c06871f02f0596a1f307762fb7` after independent review and real
 gates, then issued this slice immediately. Existing whole-Arc02 Autonomous
 authorization permits slice-to-slice continuation without another approval.
+
+## Acceptance
+
+CDC accepted exact source `880cb7289aacf26875c759b7d074eeb075345b3d` after
+fresh independent final review, root's genuine native/HTTP comparisons and
+clean exact no-dist/canonical gates. RQ-01–05 are done for this selected
+ordinary request matrix. See [CDC verification](cdc-verification.md),
+[close](closing-report.md) and [retrospective](cdc-retrospective.md).
+S03 proceeds fully from this source; its earlier conditional admission is
+historical. Full Arc02/project and downstream obligations remain open.
 
 Use source worktree `.worktrees/project09-arc02-core`, branch
 `codex/project09-arc02-core-request-swap`, retaining the Slice01 commits and
