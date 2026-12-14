@@ -1,0 +1,5 @@
+(type Shape (Filled :number amount) Empty)
+(Reflect:set Empty "tag" "Foreign")
+(match Empty
+  ((Filled amount) (console:log amount))
+  (Empty (console:log 0)))

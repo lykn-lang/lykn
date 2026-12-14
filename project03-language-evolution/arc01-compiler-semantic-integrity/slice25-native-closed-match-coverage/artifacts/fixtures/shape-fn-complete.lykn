@@ -1,0 +1,5 @@
+(type Shape (Filled :number value) Empty)
+(func shape-score :returns :number :body
+  (match (Filled 7)
+    ((Filled value) value)
+    (Empty 0)))

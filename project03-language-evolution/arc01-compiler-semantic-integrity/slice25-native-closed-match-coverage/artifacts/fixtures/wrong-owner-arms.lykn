@@ -1,0 +1,5 @@
+(type Shape (Filled :number amount) Empty)
+(type Stoplight Red Green)
+(match (Filled 7)
+  (Red (console:log "stop"))
+  (Green (console:log "go")))

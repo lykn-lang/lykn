@@ -1,0 +1,264 @@
+---
+project: project03-language-evolution
+arc: arc01-compiler-semantic-integrity
+slice: slice25-native-closed-match-coverage
+version: "1.0"
+status: planned
+planned-release: unassigned
+depends-on: [slice24-structural-match-usefulness]
+related: [project11-adt-research, arc04-qualified-adts, arc06-adt-modules-and-library-integration]
+---
+
+# Native closed-subject coverage across match positions
+
+## Authority and intake — 2026-12-14
+
+Operator authorizes planning only in the same Autonomous contributor arrangement:
+Sol6.1 High CDC owns design, scoped canonical planning and the local commit;
+the existing Luna6 High Rust-principal CC performs explicitly read-only source,
+route inventory and real named baseline replay. Root independently investigates
+closure discrimination and Book selection. No compiler/Book mutation, mutation
+prompt, implementation dispatch, integration, push or remote CI is authorized.
+The endpoint is a reviewable scoped plan and evidence, not implementation close.
+No `cc-prompt.md` or close-set acceptance documents are issued at this stage.
+
+Canonical planning starts at `d11c983c851149bf67f3f5471fc855d5411c1bf9`, with
+the unrelated Project09 receipt modified and preserved. Published planning
+`59b4ac9af0d5a6822d50f221e03e62ebc9f3dfcc` is read in the isolated snapshot
+`/private/tmp/lykn-p03-s24-plan-publish`. Both Arc01 slice-plan inventories end
+at S24; S25 is free. Do not merge/rebase this shared planning checkout.
+
+Source is promoted `release/0.6.x` at
+`d5dba507541ceca8a9615d9040c53ef8338bbe6b`, read in clean dedicated worktree
+`/private/tmp/lykn-p03-a01-s24-source`, branch
+`codex/promote-p03-s24-structural`. The existing real debug CLI matches this
+pin. Book main is `6461a26dfd4dca82125de40a8637c9a8397e626d`, read in clean
+`/private/tmp/lykn-p03-a01-s24-book`, branch
+`codex/p03-a01-s24-structural-book`. Future implementation needs fresh named
+non-default source and Book task branches at refreshed exact pins; these read
+homes confer no write authority. Canonical release's unrelated i18n work stays
+untouched. [Published S24 promotion](https://github.com/lykn-lang/lykn/blob/59b4ac9af0d5a6822d50f221e03e62ebc9f3dfcc/project03-language-evolution/arc01-compiler-semantic-integrity/slice24-structural-match-usefulness/artifacts/promotion-receipt.md)
+supersedes S24's historical local-only status.
+
+Published Arc04 status at that snapshot is authoritative: S08/S09 owner/case
+preparation is promoted; S10's first two typed-boundary checkpoints reached
+62120687 and delivery02 remains active. S11 nominal activation, S12 declarations/
+ABI and S13 purity are separate gates. Annotation/name metadata is not current
+runtime membership. S25 neither transfers those owners nor enables the nominal
+feature. Legacy Project03 Slice18/19 walker records are precedent, not an
+acceptance claim for a new exhaustiveness traversal.
+
+## Capability and compatibility boundary
+
+Implement the native portion of the approved [Project11 contract](../../../project11-adt-research/artifacts/exhaustiveness-contract.md)
+for subjects whose local ADT membership can actually be proved, independent of
+where their surface `match` appears. For the same proved subject, complete
+coverage succeeds and missing coverage rejects after expansion, in native check,
+compile, file/build/dist and user-visible run. Checked and assertion-stripped
+compilation use the same static decision. The domain is the owner's full declared
+family, even if the subject is freshly constructed as one known variant.
+
+Today the direct top-level checker infers its domain from patterns and ignores
+the target. Those legacy diagnostics are a separate compatibility lane. Preserve
+their current acceptance, category, warnings and spans for unproved subjects;
+do not recursively apply the old policy to every nested expression. At proved
+subjects, use one authoritative subject-owner coverage result, including at
+top level: do not double-report legacy and new coverage. Constructor resolution
+and genuine reachability still apply; preserve S23/S24 guard/structural warning
+results and Maranget's other consumers. An unrelated owner's complete arm set
+does not cover this subject. Prefer one primary owner-mismatch report rather
+than cascading missing-family reports from the same invalid arms.
+
+Newly visited unproved subjects receive no new coverage rejection in S25. This
+is a deliberately bounded native proof envelope, not delivery of every closure
+source allowed by the broader contract. Open JS fallback enforcement, Boolean
+finite-domain policy, precise structural coverage, public JS/staged/browser
+parity, imported interfaces, Option/Result and ABI remain separate.
+
+## One delivery, two ordered gates
+
+Keep compiler enforcement and its Book guarantee in one S25 delivery. Do not
+reserve S26 merely to separate engineering phases. A real dependency or large
+shared rework can justify a later proposed sibling split; return to the Operator
+before changing scope. No nominal dependency blocks the narrow safe case below.
+
+**Gate A: proof envelope and complete migration preflight, before enforcement.**
+Establish private, scope-aware facts for subject provenance, distinct from
+existing annotation/owner metadata. Resolve the constructor head to its actual
+local producer and case identity; names, arm spellings, tags and removable
+runtime guards are insufficient. Verify the producer's emitted discriminant
+corresponds to that case in both modes. Start with a freshly evaluated fielded
+constructor target whose lexical producer is proved and whose owner's emitted
+payload property names cannot overwrite the runtime discriminant in any case.
+A shadowed/reassigned/ambiguous
+callee, wrong producer, or tag-colliding declaration is unproved. Respect actual
+callee/argument evaluation order and any effect that invalidates producer facts.
+
+Facts must survive through pattern/guard evaluation between arm attempts, not
+merely hold at subject construction. The initial envelope permits unguarded
+matches and literal-Boolean guard expressions only. Every guarded arm remains
+partial, including literal true: no constant-guard folding. Decline new subject
+certification for any other guard until a broader effect rule is reviewed, as
+motivated by `guard-mutates-subject.lykn`. This is the enclosing match's proof
+boundary: an independently proved real nested match inside a guard is still
+visited and checked as its own native occurrence.
+No general effect system, runtime freeze or new guard execution behavior is
+required. Do not rely on mutable payload-domain facts after invalidating reads
+or writes. Keep this within the existing proof/mutation control set.
+
+The initial proposed envelope is fixed: safe fresh resolved fielded targets
+only; all aliases, including immediate immutable aliases, are deferred and
+remain unproved. Const syntax alone is insufficient. Escaped/mutated aliases,
+arbitrary joins/results/parameters, tag-only checked
+boundaries, copied/JSON values and imported values are outside this first proof.
+Bare zero-field singleton subjects are unproved unless separately justified:
+the current singleton is shared and mutable. Zero-field *cases still belong to
+the full owner domain* and must be counted as coverage arms. No pattern-based
+narrowing to the observed constructor.
+
+The discriminant collision is already prohibited by the prospective Arc04
+contract; current release behavior is a [separate reproduction](../../../backlog/discoveries.md#d-2612-adtt--payload-tag-overwrites-the-current-adt-discriminant).
+Exclude it from certification here; do not implement a reserved-field remedy,
+runtime freeze/brand or ABI change under S25. Nominal preparation is required
+before relying on broader mutable/foreign/boundary membership, not for the
+verified narrow fresh producer.
+
+Complete the actual native source-position and corpus migration inventories
+before enabling diagnostics. Prototype proof/visitor unit tests may be needed
+under future authority, but they must not silently switch policy. If an explicit
+sound envelope cannot be represented with current identities and evaluation
+order, stop Gate A and name the prerequisite/design choice; do not infer proof
+from patterns or shrink the promised inventory invisibly.
+
+**Gate B: uniform native checking and paired lesson.** Consume the reviewed
+facts through a scope-aware traversal of recognized expanded surface forms,
+checking every applicable occurrence exactly once. Cover subject/guard/clause
+bodies, consumed returns/tails, binding/let initializers, calls and arguments,
+conditionals/loops, function/lambda/class regions and other executable positions
+in the frozen inventory. Do not treat quoted data, patterns, annotations or a
+shadowed identifier named `match` as executable surface match. Raw kernel
+entrypoints retain their own contract. Preserve actual source spans, including
+real macro expansion provenance, and classifier statement/value legality.
+
+Use the subject owner's full case inventory to check coverage, including when
+there are no unguarded constructor rows (all guarded, literal/shape-only or
+wrong-owner arms). A generic pattern-derived `_` witness is insufficient when
+the proved family is known. Unrestricted payload bindings can cover a case;
+guarded or constrained/open payloads are partial. Do not invent finite Boolean
+or nested mutable-field proof. Retain defensive unmatched checks and ordinary
+subject/property/guard exceptions. Emission/runtime behavior for accepted
+programs must remain unchanged.
+
+Suggested source home is private native analysis alongside LocalTypes/owner
+facts, `analysis/mod.rs` traversal integration and `match_check.rs` coverage
+input, with real production and CLI tests. Reuse existing binding/classifier
+semantics and typed local case handles; do not add a second parser, pattern
+engine, public signature or process-global proof registry. Any required resolver,
+emitter/representation or public change is a dependency escalation, not assumed
+authority. Rust guidance favors borrowed facts, exhaustive typed cases, explicit
+failure and source ownership over name-string guesses or fallback success.
+
+## Native route and migration acceptance
+
+Freeze one paired canonical native region suite, with complete/incomplete
+modules for each named executable region and a small set of the
+shadow/rebinding/escape/zero-field/tag/wrong-owner controls. Include guards with
+and without fallback, real macro expansion, nested matches and multiple matches
+in one module, complete/full-family and constrained payload cases. Incomplete
+fresh Filled must name missing Empty despite its current runtime value being
+Filled. Doer and independent reviewer retain real exits/diagnostics and inspect
+accepted generated JS/runtime. Preserve old top-level unproved controls as a
+distinct table; no global policy claim follows from a broader traversal.
+
+Use ordinary `lykn check` (there is no strip flag), `lykn compile`, and
+`lykn compile --strip-assertions`. Compare the static decision and missing
+coverage, and exact meaningful source spans. Exercise actual `lykn run` with
+one accepted module and one early diagnostic. Real isolated workspace build
+and runtime-package dist fixtures must preserve complete/incomplete results.
+Warm build must analyze an incomplete source even with genuine pre-existing
+outputs generated by the pinned old compiler; emission caching cannot make it
+appear accepted. Dist owns/clears its isolated `target/lykn/dist`; never use a
+shared consumer. Native `build --browser`/public bundles remain out of scope.
+
+Migration preflight must inventory actual affected surface sources, macro
+outputs, tests, libraries, source guides and Book examples under the chosen
+envelope. Static grep is a lead, not a parsed census. Classify complete, expected
+negative, newly invalid, and unproved cases; record exact pins/paths and choose
+caller-authored source migrations before enforcement. Do not add blanket `_`,
+skip fixtures, patch generated output or broaden policy to make the gate pass.
+`lib/htmx` is an active separate application owner: coordinate any actual caller
+migration; this planning authorization does not grant its product edits.
+
+Future canonical source bar is unchanged `make check` with real toolchain and
+absolute caches; actual native route/macro/package negatives are separate from
+compile-string docs tests. No full implementation gate was run in this planning
+pass. Research helpers/validators/orchestration/evidence/JSON/command logic must
+be Lykn, native direct CLI/simple lifecycle only; no Python execution, fake
+substrate, new research dependency or permission-bypass is permitted.
+
+## Paired Lykn Book delivery
+
+Proposed six-file Book scope at6461a26:
+
+- `src/part2/chapter10/3-match.md`: narrow the blanket guarantee, use complete
+  declared local ADT source and safe fresh construction, distinguish patterns
+  from subject evidence. Correct unsupported Boolean/general nested claims.
+- `src/part2/chapter10/6-match-expression.md`: the same complete/incomplete
+  family in binding/return/nested positions; actual native decisions and outputs.
+- `src/part2/chapter10/7-exhaustiveness.md`: walk from a working full-family
+  program to one removed sibling, all-guarded failure and caller-chosen `_`;
+  explain the delivered proof envelope and held open/Boolean/nested domains.
+- `src/part7/chapter33/4-three-phases.md`: explain native proof plus traversal
+  and pre-emission checking, with legacy pattern diagnostics named separately;
+  correct metadata-prelude versus actual library availability.
+- `src/part7/chapter33/5-maranget.md`: separate domain evidence from the pattern
+  matrix; show missing owner cases even without constructor rows, and avoid
+  claiming every Book match/public route already receives the same check.
+- `src/part7/chapter33/6-parallel-compiler.md`: correct the stale public module
+  path from actual source, state native delivery versus public analysis status
+  and preserve the held parity gate rather than promising equality.
+
+Keep ordinary users on Lykn source/CLI. Begin with a safe fresh fielded case
+and name its zero-field sibling as an arm; do not teach the mutable singleton
+itself as proof. Use explicit real consl and pinned setup instructions. Reuse
+the same readable program across positions and show exact observed errors and
+outputs. Chapter10 §5's fallback and chapter13 §6 conditional binding can be
+cross-referenced precisely; edit those only if an actual contradiction requires
+separate scope approval. No Option/Result API invention or ABI lesson is added.
+
+Require real native positive/negative examples at paired compiler/Book commits,
+checked/stripped decisions, focused Book fence tests with actual assertion kinds
+disclosed, original configured mdBook HTML+EPUB render, archive inspection and
+actual in-app reading/navigation. Edition/designated human acceptance remains
+separate. Book/source branches must commit exact authorized paths and both
+contiguous co-author trailers before independent local acceptance.
+
+## Evidence, readiness and future handoff
+
+Durable scoped evidence belongs under `artifacts/`; named source fixtures are
+preserved there. [Scope evidence](artifacts/scope-evidence.md) distinguishes
+CC's read-only inventory, CDC's direct reproductions and root's separate review.
+These observations inform design; they do not close any implementation row.
+Skills retained/refreshed include collaboration3.2, PM wayfinder/layout/top-down,
+agent coordination2.0.1, Rust2.0, testing1.3 and verification2.8, with source
+Lykn skill/relevant guide at the assigned source home. S24's complete read
+receipts are history; current changed source/route facts are reassessed here.
+
+Implementation opening remains a new Operator decision. Before issuing a future
+mutation prompt, turn the fixed fresh-target/literal-guard envelope into exact
+source-backed proof/invalidation guidance and enumerated executable regions,
+refresh source/Book/parallel-owner pins,
+preserve this scope evidence and load prompt-authoring/domain guidance fully.
+Gate A must prove this envelope soundly or stop with the concrete dependency;
+it cannot silently replace proof with spelling. Aliases and other guards remain
+deferred; widening them requires an explicit reviewed plan amendment.
+Broader provenance remains deferred, not another automatic investigation.
+No additional policy choice is delegated to a future implementer. All ledger
+rows stay open.
+
+## Version history
+
+2026-12-14 v1.0 — Scope one native closed-subject delivery with two ordered
+gates, legacy compatibility and paired Book; record current proof hazards,
+native routes/migration obligations and separate nominal/open/public owners.
+Planning only, no implementation prompt or product change.

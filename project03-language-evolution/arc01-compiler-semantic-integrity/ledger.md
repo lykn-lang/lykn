@@ -1,5 +1,11 @@
 # Arc01 compiler semantic integrity ledger
 
+2026-12-14 [S25 scoped](slice25-native-closed-match-coverage/slice-plan.md):
+eight NC rows open. Subject-proof and migration gate precedes native recursive
+coverage/paired Book; keep legacy unproved policy and current warning behavior.
+S24 promoted at d5dba507/Book6461a26; CI-04/05 and parent composition stay open.
+No S25 implementation or publication is authorized by this planning pass.
+
 2026-12-14 [S24 accepted locally](slice24-structural-match-usefulness/cdc-verification.md):
 all five SU rows reproduced at source4725ad2/Book6461a26. False structural-prior
 warnings removed; current genuine warnings, coverage/runtime and emitted JS

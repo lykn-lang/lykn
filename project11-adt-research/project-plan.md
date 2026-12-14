@@ -1,12 +1,26 @@
 ---
 project: project11-adt-research
 status: active
-version: "1.11"
+version: "1.12"
 planned-release: null
 related: [project03-language-evolution, project07-core-library-research, project08-maintenance, project09-htmx-port]
 ---
 
 # Lykn ADT research
+
+## Native closed-subject implementation scoped — 2026-12-14
+
+[Project03 Arc01 S25](../project03-language-evolution/arc01-compiler-semantic-integrity/slice25-native-closed-match-coverage/slice-plan.md)
+scopes the native closed-ADT positions portion of the approved contract, with
+paired Book chapters10/33 and eight open NC rows. Read-only real baseline and
+source inventory show that pattern/declaration facts do not establish subject
+membership. One delivery first proves a narrow local producer/discriminant/
+effects envelope and inventories migration, then enables native diagnostics.
+Guard/structural warning S23/S24 are now promoted (current source d5dba507,
+Book6461a26). Legacy unproved top-level diagnostics remain compatible. Open-value
+fallback enforcement, broader provenance/public/staged/browser parity, Boolean/
+payload domains, nominal/ABI/imported/library and human/edition acceptance stay
+with their existing gates. No mutation prompt or implementation is opened.
 
 ## Structural warning pair delivered locally — 2026-12-14
 
@@ -163,6 +177,10 @@ subject evidence rules and future acceptance cases. Current compiler behavior
 is preserved in the audit. Implementation remains on hold.
 
 ## Version history
+
+- 2026-12-14 v1.12 — Scope the approved contract's native closed-subject
+  positions delivery in Project03 Arc01 S25, including proof/compatibility,
+  migration and Book obligations. Record promoted warning pair; later gates held.
 
 - 2026-12-14 v1.11 — Record S24's independently accepted local structural
   warning/Book §5 pair; retain open-fallback/public/migration/library and

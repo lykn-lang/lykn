@@ -1,0 +1,5 @@
+(type Shape (Filled :number value) Empty)
+(type Stoplight Red Green)
+(match (Filled 7)
+  (Red "red")
+  (Green "green"))
