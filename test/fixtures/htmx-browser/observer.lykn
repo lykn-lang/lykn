@@ -1,0 +1,116 @@
+(func start-observer
+  :returns :void
+  :body
+  (bind search (new URLSearchParams window:location:search))
+  (bind case-name (search:get "case"))
+  (bind mode (search:get "mode"))
+  (bind button (document:getElementById "run-response"))
+  (bind target (document:getElementById "swap-target"))
+  (bind sibling (document:getElementById "swap-sibling"))
+  (bind status-output (document:getElementById "observer-status"))
+  (bind snapshot-output (document:getElementById "final-observation"))
+  (bind event-trace (cell #a()))
+  (bind before-swap-observation (cell null))
+  (bind before-on-load-xhr (cell null))
+  (bind before-swap-xhr-is-real (cell false))
+  (bind before-on-load-and-swap-share-xhr (cell false))
+  (bind native-click-default-prevented (cell null))
+  (bind target-before target:textContent)
+  (bind sibling-before sibling:textContent)
+  (bind positive-case (= case-name "positive"))
+  (bind mutation
+    "<div id=\"fragment-selected\">mutated-selected-v1</div><div id=\"fragment-decoy\">mutated-decoy-must-not-appear</div>")
+  (bind names #a("htmx:beforeOnLoad" "htmx:beforeSwap" "htmx:afterSwap" "htmx:afterSettle" "htmx:afterRequest" "htmx:afterOnLoad"))
+
+  (func record
+    :args (:string name :any event)
+    :returns :void
+    :body
+    (bind detail event:detail)
+    (swap! event-trace
+      (fn (:array entries)
+        (conj entries
+          (obj
+            :name name
+            :event-target-id (if event:target event:target:id null)
+            :detail-elt-id (if detail:elt detail:elt:id null)
+            :detail-target-id (if detail:target detail:target:id null)
+            :status (if detail:xhr detail:xhr:status null)
+            :shouldSwap detail:shouldSwap
+            :successful detail:successful
+            :failed detail:failed)))))
+
+  (func on-before-swap
+    :args (:any event)
+    :returns :void
+    :body
+    (bind detail event:detail)
+    (bind original-response detail:serverResponse)
+    (bind original-marker (original-response:includes "original-selected-v1"))
+    (bind xhr-instance (instanceof detail:xhr XMLHttpRequest))
+    (if positive-case
+      (set! detail:serverResponse mutation)
+      (event:preventDefault))
+    (bind final-response detail:serverResponse)
+    (reset! before-swap-observation
+      (obj
+        :target (if detail:target detail:target:id null)
+        :status (if detail:xhr detail:xhr:status null)
+        :shouldSwap detail:shouldSwap
+        :defaultPrevented event:defaultPrevented
+        :xhr-instanceof-XMLHttpRequest xhr-instance
+        :original-marker-before-mutation original-marker
+        :mutated-marker-after-callback (final-response:includes "mutated-selected-v1")
+        :original-marker-after-callback (final-response:includes "original-selected-v1"))))
+
+(async (func finish
+    :args ()
+    :returns :void
+    :body
+    (await (new Promise (fn (:function resolve) (setTimeout resolve 150))))
+    (bind count-response (await (fetch (template "/counts?mode=" mode "&case=" case-name))))
+    (bind counts (await (count-response:json)))
+    (bind selected (document:querySelectorAll "#fragment-selected"))
+    (bind decoys (document:querySelectorAll "#fragment-decoy"))
+    (bind receipt
+      (obj
+        :mode mode
+        :case case-name
+        :request-count counts:count
+        :before-swap (express before-swap-observation)
+        :before-on-load-and-swap-share-xhr (express before-on-load-and-swap-share-xhr)
+        :before-swap-xhr-is-real (express before-swap-xhr-is-real)
+        :native-click-default-prevented (express native-click-default-prevented)
+        :request counts:request
+        :dom-before (obj :target target-before :sibling sibling-before)
+        :dom-after (obj :target target:textContent :sibling sibling:textContent)
+        :selected-fragment-count selected:length
+        :decoy-count decoys:length
+        :event-trace (express event-trace)
+        :quiet-window-ms 150))
+    (set! window:__htmxReceipt receipt)
+    (set! status-output:textContent "Complete")
+    (set! snapshot-output:textContent (JSON:stringify receipt null 2))))
+
+  (for-of name names
+    (document:body:addEventListener name
+      (fn (:any event)
+        (record name event)
+        (if (= name "htmx:beforeOnLoad")
+          (reset! before-on-load-xhr event:detail:xhr))
+        (if (= name "htmx:beforeSwap")
+          (do
+            (reset! before-swap-xhr-is-real (instanceof event:detail:xhr XMLHttpRequest))
+            (reset! before-on-load-and-swap-share-xhr (= (express before-on-load-xhr) event:detail:xhr))
+            (on-before-swap event)))
+        (if (= name "htmx:afterOnLoad")
+          (finish)))))
+  (document:body:addEventListener "click"
+    (fn (:any event)
+      (if (= event:target:id "run-response")
+        (reset! native-click-default-prevented event:defaultPrevented))))
+  (button:setAttribute "data-observer-ready" "true")
+  (set! status-output:textContent "Ready; click once"))
+
+(exports start-observer)
+(start-observer)

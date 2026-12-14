@@ -1,0 +1,10 @@
+(import "htmx-dist/mod.js" htmx)
+(import "htmx-dist/mod.js" (version config process))
+(import-macros "testing" (test is-equal ok))
+
+(test
+  "htmx ESM cold import exposes one runtime and stays browser-safe"
+  (is-equal htmx:version version)
+  (is-equal config:defaultSettleDelay 20)
+  (ok (= htmx:process process))
+  (process null))

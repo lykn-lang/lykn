@@ -1,0 +1,4 @@
+(import "/pkg/htmx/mod.js" htmx)
+
+(htmx:process document:body)
+(htmx:process document:body)

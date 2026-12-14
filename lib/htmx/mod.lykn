@@ -1,0 +1,4 @@
+(import "./runtime.js" (version config process htmx))
+
+(exports version config process htmx)
+(export default htmx)

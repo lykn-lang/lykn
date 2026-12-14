@@ -1,0 +1,87 @@
+(bind port 8116)
+(bind upstream-core "/private/tmp/lykn-htmx-baseline.nAtBUK1S/upstream-core/dist/htmx.min.js")
+(bind dist-root "target/lykn/dist/htmx/")
+(bind candidate-files
+  (obj
+    :candidate-esm "target/lykn/htmx-browser/candidate-esm.js"
+    :observer "target/lykn/htmx-browser/observer.js"))
+(bind request-counts (new Map))
+(bind request-records (new Map))
+(bind original-fragment
+  "<div id=\"fragment-selected\">original-selected-v1</div><div id=\"fragment-decoy\">original-decoy-must-not-appear</div>")
+
+(func response
+  :args (:string content :string content-type)
+  :returns :object
+  :body
+  (new Response content
+    (obj :headers (new Headers #a(#a("content-type" content-type))))))
+
+(func page
+  :args (:string mode :string case-name :string alias)
+  :returns :string
+  :body
+  (bind script
+    (if (= mode "upstream")
+      "<script src=\"/upstream.js\"></script><script type=\"module\" src=\"/observer.js\"></script>"
+      (if (= mode "global")
+        "<script src=\"/pkg/htmx/classic.js\"></script><script type=\"module\" src=\"/observer.js\"></script>"
+        "<script type=\"module\" src=\"/candidate-esm.js\"></script><script type=\"module\" src=\"/observer.js\"></script>")))
+  (bind route (template "/fragment?mode=" mode "&case=" case-name))
+  (bind action (if (= alias "data") "data-hx-get" "hx-get"))
+  (template
+    "<!doctype html><html><head><meta charset=\"utf-8\"><title>" mode " " case-name "</title>" script
+    "</head><body><main><h1>" mode " " case-name "</h1><button id=\"run-response\" " action "=\"" route
+    "\" hx-target=\"#swap-target\" hx-select=\"#fragment-selected\" hx-swap=\"innerHTML swap:0ms settle:0ms\">Run response</button>"
+    "<output id=\"observer-status\">Loading observer</output><div id=\"swap-target\">initial-target</div>"
+    "<aside id=\"swap-sibling\">sibling-untouched</aside><h2>Final observation</h2>"
+    "<pre id=\"final-observation\">Waiting for one response</pre></main></body></html>"))
+
+(Deno:serve (obj :hostname "127.0.0.1" :port port)
+  (async
+    (fn (:any request)
+      (bind url (new URL request:url))
+      (bind path url:pathname)
+      (if (= path "/health")
+        (new Response "ready")
+        (if (= path "/case")
+          (response (page (?? (url:searchParams:get "mode") "upstream")
+                          (?? (url:searchParams:get "case") "positive")
+                          (?? (url:searchParams:get "alias") "hx")) "text/html; charset=utf-8")
+          (if (= path "/upstream.js")
+            (response (await (Deno:read-text-file upstream-core)) "text/javascript; charset=utf-8")
+            (if (= path "/observer.js")
+              (response (await (Deno:read-text-file (get candidate-files :observer))) "text/javascript; charset=utf-8")
+              (if (= path "/candidate-esm.js")
+                (response (await (Deno:read-text-file (get candidate-files :candidate-esm))) "text/javascript; charset=utf-8")
+                (if (url:pathname:startsWith "/pkg/htmx/")
+                  (do
+                    (bind name (url:pathname:replace "/pkg/htmx/" ""))
+                    (if (or (= name "mod.js") (= name "runtime.js") (= name "browser.js") (= name "classic.js"))
+                      (response (await (Deno:read-text-file (template dist-root name))) "text/javascript; charset=utf-8")
+                      (new Response "not found" (obj :status 404))))
+                  (if (= path "/fragment")
+                    (do
+                      (bind key (template (url:searchParams:get "mode") "-" (url:searchParams:get "case")))
+                      (bind count (?? (request-counts:get key) 0))
+                      (request-counts:set key (+ count 1))
+                      (request-records:set key
+                        (obj
+                          :method request:method
+                          :hx-request (request:headers:get "HX-Request")
+                          :hx-trigger (request:headers:get "HX-Trigger")
+                          :hx-trigger-name (request:headers:get "HX-Trigger-Name")
+                          :hx-target (request:headers:get "HX-Target")
+                          :hx-current-url (request:headers:get "HX-Current-URL")
+                          :body-present (!= request:body null)))
+                      (response original-fragment "text/html; charset=utf-8"))
+                    (if (= path "/counts")
+                      (do
+                        (bind key (template (url:searchParams:get "mode") "-" (url:searchParams:get "case")))
+                        (response
+                          (JSON:stringify
+                            (obj
+                              :count (?? (request-counts:get key) 0)
+                              :request (?? (request-records:get key) null)))
+                          "application/json; charset=utf-8"))
+                      (new Response "not found" (obj :status 404)))))))))))))
