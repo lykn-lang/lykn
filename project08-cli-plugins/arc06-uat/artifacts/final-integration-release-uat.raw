@@ -1,0 +1,135 @@
+Created Lykn project: public-consumer
+
+Next steps:
+  cd public-consumer
+  ./bin/lykn run packages/public-consumer/mod.lykn   # run the program
+  ./bin/lykn test                            # run the test suite
+
+To prepare for publishing:
+  git add .
+  git commit -m "Initial commit"
+  ./bin/lykn dist
+  ./bin/lykn publish --jsr --dry-run
+  ./bin/lykn publish --jsr
+Would add registry plugin registration:
+  package: jsr:@lykn/plugin-fixture@0.1.0
+  dependency key: plugin-fixture
+  entrypoint: ./cli
+  command: fixture-tool
+  summary: "Run fixture-tool plugin"
+  metadata integrity: sha256-f6e60b4ca95c770a510db716c27d4ef325313a7cff894a46c6490ca8a20da0ea
+  runtime grants: '--no-prompt' '--allow-env=LYKN,LYKN_PLUGIN_CONTEXT' '--allow-read=target/lykn/plugins/packages/lykn/plugin-fixture/0.1.0/f6e60b4ca95c770a510db716c27d4ef325313a7cff894a46c6490ca8a20da0ea/files/templates/greeting.txt'
+  declared assets: templates/greeting.txt
+  verified package files: .build-stamp, LICENSE, README.md, cli.d.ts, cli.js, deno.json, helper.d.ts, helper.js, lykn-plugin.json, mod.d.ts, mod.js, package.json, templates/greeting.txt
+  planned changes: exact root import "plugin-fixture" = jsr:@lykn/plugin-fixture@0.1.0; package command registration named "fixture-tool"; verified generation and selected dependency lock
+  consumer project: /private/tmp/lykn-cli-plugins-uat.03Vlrn/public-consumer/project.json
+  dry run fetches bounded registry metadata and descriptor but writes no persistent consumer cache, tool lock, or manifest; it does not run package graph preflight or evaluate provider code
+Preparing registry plugin registration:
+  package: jsr:@lykn/plugin-fixture@0.1.0
+  dependency key: plugin-fixture
+  entrypoint: ./cli
+  command: fixture-tool
+  summary: "Run fixture-tool plugin"
+  metadata integrity: sha256-f6e60b4ca95c770a510db716c27d4ef325313a7cff894a46c6490ca8a20da0ea
+  runtime grants: '--no-prompt' '--allow-env=LYKN,LYKN_PLUGIN_CONTEXT' '--allow-read=target/lykn/plugins/packages/lykn/plugin-fixture/0.1.0/f6e60b4ca95c770a510db716c27d4ef325313a7cff894a46c6490ca8a20da0ea/files/templates/greeting.txt'
+  declared assets: templates/greeting.txt
+  verified package files: .build-stamp, LICENSE, README.md, cli.d.ts, cli.js, deno.json, helper.d.ts, helper.js, lykn-plugin.json, mod.d.ts, mod.js, package.json, templates/greeting.txt
+  planned changes: exact root import "plugin-fixture" = jsr:@lykn/plugin-fixture@0.1.0; package command registration named "fixture-tool"; verified generation and selected dependency lock
+  consumer project: /private/tmp/lykn-cli-plugins-uat.03Vlrn/public-consumer/project.json
+Added registry plugin command "fixture-tool" from jsr:@lykn/plugin-fixture@0.1.0.
+Preparing registry plugin registration:
+  package: jsr:@lykn/plugin-fixture@0.1.0
+  dependency key: plugin-fixture
+  entrypoint: ./cli
+  command: fixture-tool
+  summary: "Run fixture-tool plugin"
+  metadata integrity: sha256-f6e60b4ca95c770a510db716c27d4ef325313a7cff894a46c6490ca8a20da0ea
+  runtime grants: '--no-prompt' '--allow-env=LYKN,LYKN_PLUGIN_CONTEXT' '--allow-read=target/lykn/plugins/packages/lykn/plugin-fixture/0.1.0/f6e60b4ca95c770a510db716c27d4ef325313a7cff894a46c6490ca8a20da0ea/files/templates/greeting.txt'
+  declared assets: templates/greeting.txt
+  verified package files: .build-stamp, LICENSE, README.md, cli.d.ts, cli.js, deno.json, helper.d.ts, helper.js, lykn-plugin.json, mod.d.ts, mod.js, package.json, templates/greeting.txt
+  planned changes: exact root import "plugin-fixture" = jsr:@lykn/plugin-fixture@0.1.0; package command registration named "fixture-tool"; verified generation and selected dependency lock
+  consumer project: /private/tmp/lykn-cli-plugins-uat.03Vlrn/public-consumer/project.json
+plugin command "fixture-tool" is already configured identically; verified package state is ready
+Hello, Ada!
+Created source plugin project: /private/tmp/lykn-cli-plugins-uat.03Vlrn/test-plugin
+Next steps (from the project directory):
+  lykn build
+  lykn test
+  lykn dist
+See README.md for more usage and publishing guidance.
+@your-scope/test-plugin built in target/lykn/build/test-plugin/
+  test/mod_test.lykn -> target/lykn/test/test/mod_test.js
+Compiled 1 .lykn test file(s) to target/lykn/test.
+running 4 tests from ./target/lykn/test/test/mod_test.js
+test-plugin: greeting ... ok (404µs)
+test-plugin: default-name greeting ... ok (49µs)
+test-plugin: Unicode greeting ... ok (23µs)
+test-plugin: empty-name greeting ... ok (34µs)
+
+ok | 4 passed | 0 failed (2ms)
+
+@your-scope/test-plugin staged in target/lykn/dist/test-plugin/
+Adding local plugin registration:
+  provider package: @your-scope/test-plugin
+  entrypoint: ./cli
+  command: test-plugin
+  selected provider declaration: "test-plugin"
+  summary: "Greet a person"
+  runtime grants: '--no-prompt' '--allow-env=LYKN,LYKN_PLUGIN_CONTEXT' '--allow-read=../test-plugin/target/lykn/build/test-plugin/templates/greeting.txt'
+  --allow-read= consumer-root interpretation: ../test-plugin/target/lykn/build/test-plugin/templates/greeting.txt => /private/tmp/lykn-cli-plugins-uat.03Vlrn/public-consumer/../test-plugin/target/lykn/build/test-plugin/templates/greeting.txt
+  manifest: /private/tmp/lykn-cli-plugins-uat.03Vlrn/public-consumer/project.json
+  before lykn.plugins.commands: [
+  {
+    "name": "fixture-tool",
+    "summary": "Run fixture-tool plugin",
+    "provider": {
+      "kind": "package",
+      "dependency": "plugin-fixture",
+      "entrypoint": "./cli",
+      "runtimeArgs": [
+        "--no-prompt",
+        "--allow-env=LYKN,LYKN_PLUGIN_CONTEXT",
+        "--allow-read=target/lykn/plugins/packages/lykn/plugin-fixture/0.1.0/f6e60b4ca95c770a510db716c27d4ef325313a7cff894a46c6490ca8a20da0ea/files/templates/greeting.txt"
+      ]
+    }
+  }
+]
+  after lykn.plugins.commands: [
+  {
+    "name": "fixture-tool",
+    "summary": "Run fixture-tool plugin",
+    "provider": {
+      "kind": "package",
+      "dependency": "plugin-fixture",
+      "entrypoint": "./cli",
+      "runtimeArgs": [
+        "--no-prompt",
+        "--allow-env=LYKN,LYKN_PLUGIN_CONTEXT",
+        "--allow-read=target/lykn/plugins/packages/lykn/plugin-fixture/0.1.0/f6e60b4ca95c770a510db716c27d4ef325313a7cff894a46c6490ca8a20da0ea/files/templates/greeting.txt"
+      ]
+    }
+  },
+  {
+    "name": "test-plugin",
+    "summary": "Greet a person",
+    "provider": {
+      "kind": "lykn-project",
+      "project": "../test-plugin",
+      "package": "@your-scope/test-plugin",
+      "entrypoint": "./cli",
+      "runtimeArgs": [
+        "--no-prompt",
+        "--allow-env=LYKN,LYKN_PLUGIN_CONTEXT",
+        "--allow-read=../test-plugin/target/lykn/build/test-plugin/templates/greeting.txt"
+      ],
+      "buildPolicy": "existing"
+    }
+  }
+]
+  formatting: commit normalizes the complete JSON document to two-space indentation; object key order and supported integer values are preserved
+  safe-editing numeric support: exact i64/u64 only; decimal, exponent, negative-zero and out-of-range numbers are refused unchanged
+Added local plugin command "test-plugin". Build the provider with `lykn build` before invoking it.
+test-plugin: Hello, Ada!
+Registered plugin commands:
+  fixture-tool         Run fixture-tool plugin
+  test-plugin          Greet a person

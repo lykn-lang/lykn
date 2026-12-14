@@ -596,3 +596,63 @@ Root is preparing normal release-checkout fresh artifacts and ordinary UAT
 smoke in the new empty `/private/tmp/lykn-cli-plugins-uat.03Vlrn`; those outcomes
 are pending and will use its actual source-resident release binary. Earlier
 review workspace/bin and human acceptance remain unchanged.
+
+## Release build and ordinary UAT handoff
+
+2026-12-14: root completed normal `make fresh-artifacts` in the actual release
+checkout `/Users/oubiwann/lab/lykn/lang/.worktrees/0.6.x`; original session88659
+returned native0. Source HEAD/tree stayed exact7d/877, tracked-clean before and
+after. The resulting resident `bin/lykn` SHA256 is
+`77dcdc2576e73918fd132324984bd8abdcfeead76f62547915f3904a9fb44706`,
+unchanged before/after smoke. This is a separate build in the release checkout;
+its hash differs from the task-checkout binary and no byte-identity is claimed.
+Normal source resources and checkout ancestry stay intact; no global install.
+[Fresh-artifacts raw](final-integration-release-fresh-artifacts.raw) SHA256:
+`d175aef8518ddb4e75e9cf2b37ee1f8fab3fcb15319e0842674c7fb9007ce97c`.
+
+Root used that explicit absolute release binary in NEW workspace
+`/private/tmp/lykn-cli-plugins-uat.03Vlrn`. All12 ordinary commands returned
+actual native0, including original online-add session84248's final poll0.
+The separate `public-consumer` previewed/installed immutable public
+`jsr:@lykn/plugin-fixture@0.1.0`, repeated offline and invoked `Hello, Ada!`.
+Sibling generated `test-plugin` built normally, passed its4 tests/0 failed,
+dist-staged, was added to that same consumer and invoked `test-plugin: Hello,
+Ada!`; plugin list shows both. [UAT raw](final-integration-release-uat.raw)
+SHA256 `a842ac8a89c36e467f86091450370eec83e094b7e2561340cf245da8835c6309`.
+CDC read the complete raw and generated consumer project.json: exact JSR
+dependency and both registrations are present, with package versus local
+provider kinds, scoped asset grants and local `buildPolicy:"existing"`.
+Root attests those records were automatically written, with no manual host JSON.
+This is ordinary warm/public smoke, not a new cold-registry/integrity repeat.
+
+Literal command receipt (root attestation, each original native exit0): every
+row uses `/Users/oubiwann/lab/lykn/lang/.worktrees/0.6.x/bin/lykn` as executable.
+`UAT` below abbreviates only the cwd prefix
+`/private/tmp/lykn-cli-plugins-uat.03Vlrn`; it is not a script variable.
+
+| # | Actual cwd | Literal arguments |
+|---|---|---|
+|1|UAT|`new public-consumer --path /private/tmp/lykn-cli-plugins-uat.03Vlrn`|
+|2|UAT/public-consumer|`plugin add jsr:@lykn/plugin-fixture@0.1.0 --dependency plugin-fixture --as fixture-tool --dry-run`|
+|3|UAT/public-consumer|`plugin add jsr:@lykn/plugin-fixture@0.1.0 --dependency plugin-fixture --as fixture-tool`|
+|4|UAT/public-consumer|`plugin add jsr:@lykn/plugin-fixture@0.1.0 --dependency plugin-fixture --as fixture-tool --offline`|
+|5|UAT/public-consumer|`fixture-tool Ada`|
+|6|UAT/public-consumer|`plugin create test-plugin --path ..`|
+|7|UAT/test-plugin|`build`|
+|8|UAT/test-plugin|`test`|
+|9|UAT/test-plugin|`dist`|
+|10|UAT/public-consumer|`plugin add ../test-plugin`|
+|11|UAT/public-consumer|`test-plugin test-command Ada`|
+|12|UAT/public-consumer|`plugin list`|
+
+P08-15 is now technically done, project8done13open; children40/40 and
+Arc06's7done2open remain. Prior exact-product independent process/platform
+proof supplies full negative/override/repeat criteria; this smoke establishes
+usable release-checkout delivery. Source7d/bookmain2f remain clean and unchanged;
+no release/book publication occurred. The local book preview uses main2f at
+port3188 (root-owned `make serve PORT=3188`, session81811,
+`/private/tmp/lykn-cli-plugins-book-preview.log`). Initial browser navigation
+after a cached old-help page returned connection-refused; no fresh IAB PASS is
+claimed. Root is checking local binding/readiness, separate from the completed
+normal HTML/EPUB build and CLI delivery. Hands-on CLI UAT is ready, while
+Arc06 A06-08/09 and P08-11 remain OPEN.

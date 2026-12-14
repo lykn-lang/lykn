@@ -8,8 +8,9 @@ accepts source7d/book2f, fresh affected30/native0, actual current Ubuntu
 49233551524 and retained explicit prior-input applicability. Author Mac/book/
 render scalar-exit gaps stay qualified. Root's native0 local FFs deliver exact
 source7d/tree877 and book2f/treea156. A06-01/02/03/05/06/07 join04:7 done/2 open.
-A06-08/09 rolling/human acceptance remain open. Release fresh artifacts and
-ordinary UAT smoke are root-owned; P08-15 waits those receipts. No remote
+A06-08/09 rolling/human acceptance remain open. Release fresh-artifacts0 and
+ordinary public/local UAT smoke12native0 are complete; [P08-15 delivery](artifacts/final-integration-execution.md#release-build-and-ordinary-uat-handoff)
+makes project8done13open. No remote
 release/book push occurred. Earlier checkpoints below are history.
 
 Current rebased [LOCAL PASS3d/book2f](artifacts/initial-batch-composition-review.md#rebased-local-composition--pass-new-linux-witness-pending)

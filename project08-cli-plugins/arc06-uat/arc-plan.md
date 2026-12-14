@@ -2,7 +2,7 @@
 arc: arc06-uat
 project: project08-cli-plugins
 status: active
-version: "0.31"
+version: "0.32"
 implementation-source: release/0.6.x
 ---
 
@@ -25,8 +25,9 @@ official gate/package/clean proof. Mac/book/render output success retains the
 missing author numeric-exit qualification. Root's native0 clean local FFs
 deliver release7d/tree877 and bookmain2f/treea156 with no remote release/book
 push. [Delivery record](artifacts/final-integration-execution.md#local-integration-delivery)
-tracks root's pending fresh release artifacts and ordinary UAT smoke before
-P08-15 completion. Arc06 A06-08/09 and human P08-11 remain OPEN; this rolling
+records completed normal release fresh-artifacts0 and12 ordinary UAT commands0,
+generated4/0 and two automatic registrations using its actual resident binary.
+P08-15 is done; project8done13open. Arc06 A06-08/09 and human P08-11 remain OPEN; this rolling
 arc is not closed. D-2612-FRJS is resolved by bounded repair/current proof;
 separate D-2612-DWRT and existing UX debt remain open.
 
@@ -599,6 +600,10 @@ resolved or explicitly deferred with owners. P08-11 human project acceptance,
 P08-10 project composition and Arc04 adoption remain separate gates.
 
 ## Version history
+
+- v0.32 — 2026-12-14: release-resident fresh build and ordinary public/local
+  UAT smoke pass; P08-15 done/project8done13open. Source/book identities,
+  children40/40/arc7done2open and rolling/human open endpoints unchanged.
 
 - v0.31 — 2026-12-14: exact7d/book2f final technical/platform PASS closes28
   remaining children;40/40 done. Actual local FF delivery makes arc7done2open;

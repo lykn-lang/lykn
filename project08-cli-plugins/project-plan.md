@@ -1,7 +1,7 @@
 ---
 project: project08-cli-plugins
 status: active
-version: "1.45"
+version: "1.46"
 planned-release: null
 implementation-source: release/0.6.x
 depends-on: []
@@ -29,9 +29,11 @@ children40/40, arc7done2open. Actual current Ubuntu49233551524 full proof,
 fresh independent30 and explicit prior-input applicability support acceptance;
 Mac author numeric-exit qualification remains visible. Root's clean native0
 FFs deliver local source release7d and bookmain2f; no remote release/book push.
-[Delivery](arc06-uat/artifacts/final-integration-execution.md#local-integration-delivery)
-awaits normal release artifacts/ordinary UAT smoke before P08-15 completion.
-Project remains7done14open meanwhile; A06-08/09, P08-11 human acceptance and
+[Delivery](arc06-uat/artifacts/final-integration-execution.md#release-build-and-ordinary-uat-handoff)
+now includes normal release fresh-artifacts0 and12 actual release-bin commands0
+in a new UAT workspace: publicv1 add/repeat/invoke and generated-localv2
+build/test4/0/dist/add/invoke without manual host JSON. P08-15 is done;
+project8done13open. A06-08/09, P08-11 human acceptance and
 Arc04 adoption stay open. Earlier checkpoints below retain their original input.
 
 Current shared release345 advanced during evidence review. Root clean-rebased
@@ -688,6 +690,10 @@ implementer has been dispatched and no source files changed. Implementation,
 independent review, composition and human acceptance remain future work.
 
 ## Version history
+
+- v1.46 — 2026-12-14: actual release-resident fresh build and ordinary UAT
+  smoke complete P08-15; project8done13open. Source7d/book2f unchanged,
+  children40/40/arc7done2open, rolling/human/publication boundaries retained.
 
 - v1.45 — 2026-12-14: Arc06 exact7d/book2f final platform acceptance closes
   remaining28 children;40done0open, arc7done2open. Root local FFs are actual;
