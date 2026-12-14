@@ -754,6 +754,9 @@ fn emit_expr_inner(expr: &SExpr, ctx: &mut EmitterContext, registry: &TypeRegist
                 {
                     return emit_direct_try_children(values, *span, ctx, registry);
                 }
+                if head_name == "object" {
+                    return emit_kernel_object(values, *span, ctx, registry);
+                }
                 if head_name == "if"
                     && ctx.direct_return_region
                     && ctx.expr_context == ExprContext::Statement
@@ -2701,7 +2704,11 @@ fn emit_direct_let_tail(
     registry: &TypeRegistry,
 ) -> DirectTailResult {
     validate_let_literal_types(bindings, ctx);
-    let mut region = emit_direct_consumed_body(body, destination, ctx, registry);
+    let mut region = vec![list(
+        std::iter::once(atom("block"))
+            .chain(emit_direct_consumed_body(body, destination, ctx, registry))
+            .collect(),
+    )];
     for binding in bindings.iter().rev() {
         let temporary = ctx.gensym.next("let_init");
         let mut stage = vec![list(vec![atom("let"), atom(&temporary), atom("undefined")])];
@@ -3290,6 +3297,7 @@ fn emit_let(
     } else {
         vec![emit_do(body, ctx, registry)]
     };
+    region = vec![list(std::iter::once(atom("block")).chain(region).collect())];
 
     for binding in bindings.iter().rev() {
         let temporary = SExpr::atom(ctx.gensym.next("let_init"), binding.span);
@@ -5952,6 +5960,17 @@ mod tests {
         let emitted = emit_form(&form, &mut ctx(), &reg()).expect("function emits");
         let javascript = crate::codegen::emit_module_js(&emitted).expect("JavaScript emits");
         assert!(javascript.contains("return outer + later;"), "{javascript}");
+    }
+
+    #[test]
+    fn empty_scoped_let_body_uses_a_lexical_block_in_direct_tail() {
+        let source = "(func read-empty :args () :body (bind x 1) (let () (bind x 42) x))";
+        let forms = crate::reader::read(source).expect("function source reads");
+        let form = crate::classifier::classify_expr(&forms[0]).expect("function classifies");
+        let emitted = emit_form(&form, &mut ctx(), &reg()).expect("function emits");
+        let javascript = crate::codegen::emit_module_js(&emitted).expect("JavaScript emits");
+        assert_eq!(javascript.matches("const x =").count(), 2, "{javascript}");
+        assert!(javascript.contains("return x;"), "{javascript}");
     }
 
     #[test]

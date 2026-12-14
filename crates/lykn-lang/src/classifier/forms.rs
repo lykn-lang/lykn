@@ -1041,11 +1041,6 @@ fn is_legacy_kernel_let(args: &[SExpr]) -> bool {
         return false;
     }
     args[0].is_atom()
-        || args[0]
-            .as_list()
-            .and_then(|values| values.first())
-            .and_then(SExpr::as_atom)
-            .is_some_and(|head| matches!(head, "array" | "object"))
 }
 
 /// DD-58 kernel-only classification for `.lyk` files. Post-expansion,
@@ -5855,7 +5850,7 @@ mod tests {
 
     #[test]
     fn test_classify_form_various_kernel_forms() {
-        for kf in &["let", "if", "while", "for", "import", "+", "==="] {
+        for kf in &["if", "while", "for", "import", "+", "==="] {
             let expr = list(vec![atom(kf), atom("x")]);
             let result = classify_form(&expr).unwrap();
             assert!(
@@ -5863,6 +5858,16 @@ mod tests {
                 "expected KernelPassthrough for {kf}"
             );
         }
+        let kernel_let = crate::reader::read("(kernel:let x 1)").expect("kernel escape reads");
+        assert!(matches!(
+            crate::classifier::classify_expr(&kernel_let[0]).unwrap(),
+            SurfaceForm::KernelPassthrough { .. }
+        ));
+        let raw_let = crate::reader::read("(let x 1)").expect("raw kernel form reads");
+        assert!(matches!(
+            crate::classifier::classify_expr_kernel_only(&raw_let[0]).unwrap(),
+            SurfaceForm::KernelPassthrough { .. }
+        ));
     }
 
     #[test]

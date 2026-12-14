@@ -71,6 +71,38 @@ Deno.test("surface let avoids source collisions with staged names", async () => 
   );
 });
 
+Deno.test("surface let accepts array and object as binding names", async () => {
+  assertEquals(
+    await execute(`
+      (console:log
+        (let (array (fn (:number value) (+ value 40))) (array 2))
+        (let (object (fn (:number value) (+ value 50))) (object 2)))
+    `),
+    "42 52\n",
+  );
+});
+
+Deno.test("empty surface let still scopes its body in statement and value positions", async () => {
+  assertEquals(
+    await execute(`
+      (let () (bind own-value 42) (console:log own-value))
+      (console:log (js:typeof own-value))
+      (console:log (let () (+ 21 21)))
+    `),
+    "42\nundefined\n42\n",
+  );
+});
+
+Deno.test("surface let expands macros in destructuring default expressions", async () => {
+  assertEquals(
+    await execute(`
+      (macro default-probe () \`40)
+      (console:log (let ((array (default x (default-probe))) #a()) x))
+    `),
+    "40\n",
+  );
+});
+
 Deno.test("surface let keeps generated bind operations when bind is shadowed", async () => {
   assertEquals(
     await execute(`
@@ -121,4 +153,14 @@ Deno.test("surface let validates shape, duplicate and reserved targets", () => {
 Deno.test("surface and kernel let keep distinct meanings", () => {
   assertStringIncludes(compileSource("(let () 42)"), "42;");
   assertStringIncludes(compileSource("(kernel:let count 1)"), "let count = 1;");
+});
+
+Deno.test("raw kernel role transport preserves object property keys", () => {
+  const forms = expand(read('(const item (object (let 42))) (console:log (get item "let"))'),
+    { strict: false, kernelDialect: true });
+  assertStringIncludes(compile(forms), 'let: 42');
+  const quoted = expand(read("(quote (let name value))"),
+    { strict: false, kernelDialect: true });
+  assertEquals(JSON.stringify(quoted).includes("kernel:let"), false);
+  assertStringIncludes(JSON.stringify(quoted), '"let"');
 });
