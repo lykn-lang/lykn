@@ -48,6 +48,11 @@
           "<script type=\"module\" src=\"/candidate-late.js\"></script><script type=\"module\" src=\"/observer.js\"></script>"
           (template "<script type=\"module\" src=\"/candidate-esm.js\"></script>" (if process-case process-driver "") config-driver "<script type=\"module\" src=\"/observer.js\"></script>")))))
   (bind route (template "/fragment?mode=" mode "&case=" case-name))
+  (bind composite-target
+    (if (= case-name "composite")
+      (template
+        "<form id=\"swap-target\" hx-post=\"/receive?mode=" mode "&case=composite-post\" hx-target=\"#swap-target\" hx-swap=\"outerHTML swap:0ms settle:0ms\"><input name=\"tag\" value=\"red\"><button id=\"run-response\" type=\"submit\" name=\"intent\" value=\"save\">Submit and continue</button></form>")
+      "<div id=\"swap-target\">initial-target</div>"))
   (bind request-form-case
     (or (= case-name "post-form") (= case-name "get-form") (= case-name "delete-form") (= case-name "put-form")
       (= case-name "config-mutate") (= case-name "config-cancel") (= case-name "beforeRequest-cancel")
@@ -75,6 +80,7 @@
   (bind swap-style
     (match case-name
       ("style-outerHTML" "outerHTML swap:0ms settle:0ms")
+      ("style-outerHTML-empty" "outerHTML swap:0ms settle:0ms")
         ("style-outerHTML-multiple" "outerHTML swap:0ms settle:0ms")
         ("style-beforebegin" "beforebegin swap:0ms settle:0ms")
         ("style-afterbegin" "afterbegin swap:0ms settle:0ms")
@@ -95,7 +101,9 @@
       ""
       "hx-select=\"#fragment-selected\""))
   (bind trigger
-    (if request-form-case
+    (if (= case-name "composite")
+      ""
+      (if request-form-case
       (template
         "<form id=\"request-form\" " action "=\"" request-route "\" hx-target=\"#swap-target\" hx-select=\"#fragment-selected\" hx-swap=\"innerHTML swap:0ms settle:0ms\">"
         (if (or (= case-name "submitter-collision-post") (= case-name "submitter-collision-get"))
@@ -116,11 +124,11 @@
       (template "<a id=\"run-response\" href=\"/navigation\" " action "=\"" route-value "\" hx-target=\"#swap-target\" hx-select=\"#fragment-selected\" hx-swap=\"innerHTML swap:0ms settle:0ms\">Run response</a>")
       (if (= case-name "form")
         (template "<form action=\"/navigation\" method=\"get\"><button id=\"run-response\" type=\"submit\" " action "=\"" route-value "\" hx-target=\"#swap-target\" hx-select=\"#fragment-selected\" hx-swap=\"innerHTML swap:0ms settle:0ms\">Run response</button></form>")
-        (template "<button id=\"run-response\" " action "=\"" route-value "\" hx-target=\"#swap-target\" " select-attribute " hx-swap=\"" swap-style "\">Run response</button>"))))))
+        (template "<button id=\"run-response\" " action "=\"" route-value "\" hx-target=\"#swap-target\" " select-attribute " hx-swap=\"" swap-style "\">Run response</button>")))))))
   (template
     "<!doctype html><html><head><meta charset=\"utf-8\"><title>" mode " " case-name "</title>" script
     "</head><body><main><h1>" mode " " case-name "</h1>" trigger
-    "<output id=\"observer-status\">Loading observer</output><div id=\"swap-target\">initial-target</div>"
+    "<output id=\"observer-status\">Loading observer</output>" composite-target
     "<aside id=\"swap-sibling\">sibling-untouched</aside><h2>Final observation</h2>"
     "<pre id=\"final-observation\">Waiting for one response</pre></main></body></html>"))
 
@@ -147,12 +155,18 @@
       :body-present body-present
       :body body))
   (bind case-name (url:searchParams:get "case"))
-  (if (= case-name "204")
-    (new Response null (obj :status 204))
+  (bind composite-fragment
+    (template
+      "<form id=\"swap-next\" hx-get=\"/fragment?mode=" (url:searchParams:get "mode") "&case=composite-second\" hx-target=\"#swap-sibling\" hx-swap=\"innerHTML swap:0ms settle:0ms\"><button id=\"inserted-control\" type=\"submit\">Continue with GET</button></form>"))
+  (if (= case-name "composite-post")
+    (response composite-fragment "text/html; charset=utf-8")
+    (if (= case-name "204")
+      (new Response null (obj :status 204))
     (if (or (= case-name "404") (= case-name "cancelled404"))
       (new Response "missing" (obj :status 404))
       (new Response original-fragment (obj :headers (new Headers #a(#a("content-type" "text/html; charset=utf-8")))))))))
 
+)
 (Deno:serve (obj :hostname "127.0.0.1" :port port)
   (async
     (fn (:any request)
@@ -204,7 +218,10 @@
                           :hx-target (request:headers:get "HX-Target")
                           :hx-current-url (request:headers:get "HX-Current-URL")
                           :body-present (!= request:body null)))
-                      (response (if (= (url:searchParams:get "case") "style-outerHTML") outer-single-fragment original-fragment) "text/html; charset=utf-8"))
+                      (response
+                        (if (= (url:searchParams:get "case") "style-outerHTML-empty") ""
+                          (if (= (url:searchParams:get "case") "style-outerHTML") outer-single-fragment original-fragment))
+                        "text/html; charset=utf-8"))
                     (if (= path "/counts")
                       (do
                         (bind key (template (url:searchParams:get "mode") "-" (url:searchParams:get "case")))
