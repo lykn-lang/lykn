@@ -1,5 +1,21 @@
 # Project 08 — CLI plugins
 
+Current 2026-12-14 — Arc07 authorized Autonomous: Duncan selects core
+check/compile/run and statically linked native Rust shipped providers. Execute
+the two-slice arc in arc07-command-catalogue/arc-plan.md; S01's reviewed initial
+prompt opens catalogue/static alphabetic help, then S02 opens genuine native
+fmt after S01 acceptance. Same retained Luna6/high CC, Sol6.1/high CDC/slice
+review and independent final composition contexts; no model substitution.
+Task branch codex/cli-command-catalogue starts clean7a5db68775731931c081119860bc5557715a4cdc
+in the existing attached cli-plugin-onboarding/lang checkout. CDC owns project
+planning; CC receives only named source/index/build/test leases after readback;
+root owns network/reconciliation/final transport. Leave shared release, other
+streams and book untouched. Local implementation/reviews/closure/retrospectives
+are authorized; concrete remote CI/publication/integration effects remain held
+for root's scoped authority decision. No reuse of Arc06 witness permissions.
+Arc06 human UAT/P08-11 and Arcs08–12 remain held. The older planning-only
+paragraph below is historical and superseded for this accepted Arc07 scope.
+
 Current 2026-12-14 — expanded scope, design/planning only: Duncan requested
 conversion of Lykn's CLI commands/subcommands to shipped plugins, subsequently
 allowing a tightly compiler/binary-bound subset to remain core. Exact core list

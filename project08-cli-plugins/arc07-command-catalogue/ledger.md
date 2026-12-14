@@ -1,0 +1,17 @@
+# Arc07 composition ledger
+
+[Plan](arc-plan.md). Opened2026-12-14:9 open,0 done/deferred/no-op.
+Planning/approved design is not implementation acceptance. Arc06's earlier
+40/40 and source CI retain their own scope; human UAT remains held.
+
+| ID | Criterion | Verify | Significance | Origin | Status | Evidence | Notes |
+|---|---|---|---|---|---|---|---|
+|A07-01|S01 delivers an independently accepted unified catalogue/help increment.|Reconcile S01 rows, actual root/nested help and static/collision/tail controls at its candidate.|correctness-grade|User catalogue/alphabetic request|open||Interim fmt may be explicitly shipped legacy.|
+|A07-02|S02 delivers a genuine native Rust fmt provider through the shared host.|Reconcile S02; invoke the registered handler returning typed outcome, inspect removal of central Fmt path, run cold installed CLI controls.|correctness-grade|Accepted native-provider decision|open||No fake metadata-only migration.|
+|A07-03|Final ownership and parser inventory agree for all roots/aliases and plugin children.|Compare actual built Clap catalogue with three core, one native fmt, ten explicit legacy shipped roots, host help and admitted project entries; exact alphabetical help.|correctness-grade|Complete inventory/no silent drop|open||Origin independent of backend; generated help included.|
+|A07-04|Protected/static discovery composes with existing external-provider contracts.|Actual sentinel positive/negative, malformed/duplicates/no-project, help/escape/collision, exact argv/context/cwd/grants/exit/signal and selected existing local/JSR/profile controls.|correctness-grade|Existing host invariants|open||No fetch/build/import/execute during discovery.|
+|A07-05|Native formatting preserves user behavior and installation/bootstrap properties.|Actual caller-relative/multi-file/streams/write/check/error controls, copied binary without project/Deno; core check/compile/run and legacy services still usable.|correctness-grade|Native formatter/engine boundary|open||Both write/check keeps check precedence; no-files1.|
+|A07-06|Current source guidance/package contents describe actual Arc07 delivery.|Inspect touched CLI guide/README, package-list inclusion and installed command behavior; preserve useful workflows and explicit remaining legacy boundaries.|serious|Usable source-first toolchain|open||No book rewrite/final book-alignment claim.|
+|A07-07|Final combined candidate has required current local and actual Linux proof.|Review canonical full makecheck/native exits/counts plus actual authorized Linux gate at exact product, affected reproduction and failures/limitations.|correctness-grade|Supported-platform/release quality floor|open||Old Arc06 CI does not satisfy this row; remote authority held until concrete payload.|
+|A07-08|Independent arc composition, closing row walk and CDC retrospective complete.|Final verifier reconciles full ledger/child findings at one final pin; CDC closes/bubbles up with preserved evidence and follow-through.|serious|Autonomous whole-arc endpoint|open||No automatic Arc08 or UAT advancement.|
+|A07-09|Accepted result reaches its agreed usable source home without losing parallel work.|Root verifies final target delta, linear/FF transport and usable artifacts at accepted tree; record actual integrated versus unpublished state and authority.|serious|Delivery/worktree ownership|open||Shared release untouched during slice authoring; publication never inferred.|

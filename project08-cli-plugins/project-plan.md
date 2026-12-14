@@ -1,7 +1,7 @@
 ---
 project: project08-cli-plugins
 status: active
-version: "1.49"
+version: "1.50"
 planned-release: null
 implementation-source: release/0.6.x
 depends-on: []
@@ -30,24 +30,41 @@ ordinary user-authored commands must teach and exercise that same architecture.
 
 **Current scope change, 2026-12-14:** Duncan explicitly expanded this project
 from third-party extensions to migration of Lykn's own CLI commands and
-subcommands. His subsequent qualification allows a tightly compiler/binary-bound
-subset to remain core; the exact subset is not yet selected. Alphabetical help
+subcommands. He now explicitly retains `check`, `compile`, `run` in core and
+selects native Rust providers for shipped plugins. Alphabetical help
 and `lykn mdify input.md [ -o output.html ]` are concrete usability requirements.
 The whole CLI book section needs rewriting, with related mdify material aligned.
 **Hands-on Arc06 UAT is held until conversion and revised guidance are ready.**
 Previous forty technical criteria and delivered CI remain accepted for their
 original scope, without satisfying the new requirements by inheritance.
 
-The [source-grounded architecture proposal](artifacts/research/cli-core-and-shipped-plugins.md)
-recommends retaining `check`, `compile`, `run` and host help/version/dispatch;
-converting eleven remaining command roots, including `fmt` and the six-child
-`plugin` namespace, through one host; and retaining reusable native engines.
-These boundaries and the native-provider mechanism await Duncan's design
-decision. Arcs07–12 below are a proposed roadmap, not implementation assignments.
-Primary source is refreshed release/0.6.x at1435a8065dedfec3105a372af7f638969e54e775;
-bookmainc76ab7102edd63fbdada648d5b9f1687f030c7dd. No source/book edit, new CC
-assignment or remote mutation is authorized by this planning pass. Existing role
-separation/model choices remain historical until a new execution scope is issued.
+### Accepted Arc07 decision and execution scope
+
+Duncan: “Let's keep check, compile and run in core, and use native Rust
+providers for shipped plugins. Plan Arc07 down to its first slice, then work
+through the whole arc in Autonomous Mode with the same models.” The
+[proposal](artifacts/research/cli-core-and-shipped-plugins.md) remains historical;
+its unresolved core/native alternatives are superseded by this explicit choice.
+Host help/version/selection remain host facilities. Reusable engines stay Rust;
+no new runtime/dynamic ABI/dependencies or public SDK is selected.
+
+[Arc07](arc07-command-catalogue/arc-plan.md) is active with two useful slices:
+S01 common catalogue/static alphabetic help and protected ownership; S02 genuine
+registered native fmt with typed return/cold installed behavior. The other ten
+non-core roots retain explicit temporary legacy adapters for Arcs08–10. Later
+arcs stay roadmap-only; own-project setup/permissions remain Arc11 decisions,
+book rewrite Arc12 and UAT resumption held. No book modification in Arc07.
+
+The first open set is [S01](arc07-command-catalogue/slice01-unified-command-catalogue/slice-plan.md),
+approved by root's complete first-packet review and issued to the same Luna6/high CC. CDC remains
+Sol6.1/high for planning/co-design/independent slice review; the retained
+Sol6.1/high final verifier checks arc composition. Source is the clean dedicated
+`codex/cli-command-catalogue` task checkout at
+7a5db68775731931c081119860bc5557715a4cdc/tree3533955391cfd259c95e7c7e3f5613b960f708fa,
+now equal to fetched GitHub release. Shared release/output work stays untouched;
+root owns fresh-ref checks/network/final transport. Local task work is authorized;
+any remote source/CI/integration effect requires concrete scoped authority on
+the reviewed payload. No old Arc06 permission/CI evidence is reused as approval.
 
 [Maintenance CLI cleanup](../project08-maintenance/arc03-cli-cleanup/arc-plan.md)
 records review intake and links its primary delivery owners here, avoiding a
@@ -625,12 +642,12 @@ re-entry conditions in the contract. No release/publication is authorized.
 | Decision | Concrete question | Current state |
 |---|---|---|
 | Discovery and activation | How does a provider opt in? | Delivered explicit consumer registrations; proposed host also registers shipped providers statically. No ambient PATH discovery or implicit activation of library dependencies |
-| Provider contract | Which execution and compatibility boundary? | Delivered external providers use child processes and v1 context/exits; a compiled-in native shipped adapter is proposed and awaits agreement |
-| Naming and dispatch | Ownership, duplicates, help and parser escapes | Retain one owner per command namespace and provider tails; expanded proposal unifies core/shipped/project catalogue and alphabetical help. Exact core boundary and native-provider mechanism await decision |
+| Provider contract | Which execution and compatibility boundary? | Delivered external providers retain child processes and v1 context/exits; user selects statically linked native Rust shipped providers through the shared host, beginning with fmt in Arc07 S02 |
+| Naming and dispatch | Ownership, duplicates, help and parser escapes | Accepted core check/compile/run; common core/shipped/project catalogue, alphabetic static help, protected aliases and opaque external tails. External `help NAME` remains unsupported usage2 |
 | Host services | Which build/project services must providers use, and through which stable public interface? | External tools retain public CLI orchestration; core and proposed native shipped plugins share existing internal engines without a new public compiler SDK |
 | Project/provider boundaries | Which config/graph owns compilation and execution? | Delivered separate-provider graphs and consumer-owned grants remain; proposed own-project commands need an explicit admission/build/cwd decision |
 | Distribution | Pins/offline behavior, metadata/exports and local overrides | Exact JSR route and overrides delivered in Arc02/06; retain locks/integrity. npm plugin parity remains a separate decision |
-| Delivery scope | Source/release home and checks | Implementation source release/0.6.x; release unassigned. Arcs01–03/05 delivered; Arc06 held for proposed07–12 conversion and book work; no new implementation dispatch |
+| Delivery scope | Source/release home and checks | Arc07 local Autonomous work uses dedicated codex/cli-command-catalogue from current7a5; release transport and concrete remote effects remain root-owned/held. Arc06 human UAT stays held; later arcs remain unassigned |
 | Scaffold and bootstrap | How does create obtain its generator? | Delivered bundled Lykn reference remains; proposed shipped management/build providers must work before optional project loading and survive binary copying |
 | Consumer onboarding | How are dependency, registration and permissions generated? | Arc06 delivered local/JSR add from static metadata; proposed Arc11 extends actual setup to project-owned commands with explicit scoped consent |
 
@@ -649,7 +666,7 @@ candidate is specified separately in the contract.
 | `arc04-bitwig-plugin-adoption` | A useful Bitwig tool consumes the public extension contract | Accepted host contract plus an agreed Bitwig operation and available owning-project substrate | Roadmap only; no invented host readiness |
 | [Arc05 — book tooling plugins](arc05-book-tooling-plugins/arc-plan.md) | General tooling chapter teaches the capability through the reference and third-party authoring | Original accepted08 API/reference; coordinate closed Arc16 edition; no specific consumer claims | Closed2026-12-12: eighteen child/eight arc at bookee850e, native988, formats/reader/fresh PASS; subsequently published, with expanded rewrite now owned by proposed Arc12 |
 | [Arc06 — UAT and follow-on changes](arc06-uat/arc-plan.md) | Rolling code/docs feedback home; local/JSR onboarding, installation defaults and updated book walkthrough | Initial five accepted slices and actual public v1 fixture; source/book delivery evidence retains exact revisions | Initial40child done/arc7done2open; hands-on UAT held2026-12-14 for proposed07–12 conversion/rewrite and Duncan's resumption decision |
-| `arc07-command-catalogue` | One catalogue with alphabetic help and a first actual shipped plugin, proposed `fmt`, while compiler commands remain usable | Agree retained core/native provider contract; preserve current external adapters and protected names | Proposed roadmap; no arc/slice open set or source assignment |
+| [Arc07 — command catalogue](arc07-command-catalogue/arc-plan.md) | One catalogue with alphabetic root/nested help and real native Rust fmt; core check/compile/run retained | Explicit user core/native decision; current7a5; external contracts and ten remaining legacy adapters preserved | Active Autonomous two-slice arc; root full-packet PASS, S01 initial prompt issued for intake/readback; no implementation acceptance yet |
 | `arc08-developer-command-plugins` | `test`, `lint`, `new` are shipped plugins with their existing modes and generated-project runway | Arc07 host, reusable native engines and affected test/docs/compiler consumers | Proposed roadmap; decompose near execution |
 | `arc09-workspace-command-plugins` | `build`, `dist`, `add`, `link`, `unlink`, `publish` use the shared host | Arc07; coordinate maintenance dependency/staging owners, preserve install/preparation and package gates | Proposed roadmap; decompose near execution |
 | `arc10-plugin-management-plugins` | Six `plugin` children use one shipped management provider and the normal host | Arc09 protected build/preparation plus existing installer/package/scaffolder; no shadow dispatcher | Proposed roadmap; decompose near execution |
@@ -738,13 +755,15 @@ initial planning step itself made no book-source/tooling change.
 
 ## Workflow, evidence and next action
 
-**Current next action:** review the architecture proposal and settle the exact
-retained-core inventory, native provider versus compulsory process boundary,
-and project-owned command setup/build/cwd/grant UX with Duncan. Then prepare
-Arc07 and its first useful slice from refreshed source. This assessment/planning
-turn does not issue an implementation prompt, convert source, rewrite book prose,
-restart UAT or authorize a new remote operation. Older issued prompts and
-acceptance evidence below retain their original assignments and limits.
+**Current next action:** retained CC reads the issued root-approved Arc07/S01
+prompt; CDC accepts coherent source-cited readback and transfers the explicit
+task lease. Work through accepted S01→S02→independent
+arc composition/close/retrospective under the arc's exact gates. No S02 detailed
+packet before S01 acceptance, no Arc08/11/12/UAT advancement or book writes.
+Project-owned setup/cwd/grants stay a later decision; no longer a blocker to
+the selected Arc07 core/native design. Remote/platform/integration holds remain
+explicit until root's concrete authorized payload. Older issued assignments
+and acceptance evidence retain their original scope and limits.
 
 The following planning-phase narrative is historical and superseded for Arc01/02
 by the current authority/preflight above. It does not revoke the subsequent
@@ -786,6 +805,12 @@ implementer has been dispatched and no source files changed. Implementation,
 independent review, composition and human acceptance remain future work.
 
 ## Version history
+
+- v1.50 — 2026-12-14: user selects core check/compile/run and shipped native
+  Rust; authorizes whole Arc07 Autonomous/same models. Root approves two useful
+  slices/static help policy; root reads/passes complete current7a5 first S01
+  packet and the initial prompt is issued for intake/readback before source lease.
+  Project33 rows8done25open and held human/UAT/later-arc boundaries unchanged.
 
 - v1.49 — 2026-12-14: Duncan's explicit conversion scope, qualified by a retained
   compiler-bound subset, adds six capability/six arc rows (33 total,8 done25open).
