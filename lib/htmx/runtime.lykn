@@ -41,8 +41,7 @@
     :history-restore-as-hx-request true
     :report-validity-of-forms false))
 
-(bind processed (new WeakMap))
-(bind wildcard-handlers (new WeakMap))
+(bind internal-data-key "htmx-internal-data")
 (bind initialized (cell false))
 
 (func raw-attr
@@ -59,6 +58,31 @@
   :body
   (or (raw-attr element name)
       (raw-attr element (template "data-" name))))
+
+(func get-internal-data
+  :args (:any target)
+  :returns :any
+  :body
+  (bind current (get target internal-data-key))
+  (if current
+    current
+    (do
+      (bind created (obj))
+      (set-symbol! target internal-data-key created)
+      created)))
+
+(func has-attribute
+  :args (:any element :string name)
+  :returns :boolean
+  :body
+  (or (element:hasAttribute name)
+      (element:hasAttribute (template "data-" name))))
+
+(func body-contains
+  :args (:any element)
+  :returns :boolean
+  :body
+  (= (element:getRootNode (obj :composed true)) document))
 
 (func parent-elt
   :args (:any element)
@@ -114,7 +138,7 @@
   :returns :boolean
   :body
   (if (= event:type "submit")
-    (element:matches "form")
+    (= element:tagName "FORM")
     (if (= event:type "click")
       (do
         (bind button (element:closest "input[type=submit],button"))
@@ -332,30 +356,247 @@
   :body
   (?? (get (query-selector-all-ext element selector false) 0) null))
 
-(func action-info
+(func action-infos
   :args (:any element)
-  :returns :any
+  :returns :array
   :body
-  (bind result (cell null))
+  (bind actions #a())
   (for-of verb #a("get" "post" "put" "delete" "patch")
     (do
       (bind name (template "hx-" verb))
       (bind path (attr-value element name))
-      (if (and (= (express result) null)
-            (or (element:hasAttribute name)
-                (element:hasAttribute (template "data-" name))))
-        (reset! result (obj :verb verb :path path)))))
-  (express result))
+      (if (has-attribute element name)
+        (actions:push (obj :verb verb :path path))
+        null)))
+  actions)
 
-(func default-trigger
-  :args (:any element)
+(func tokenize-trigger-string
+  :args (:string value)
+  :returns :array
+  :body
+  (bind tokens #a())
+  (bind position (cell 0))
+  (bind symbol-start (new RegExp "[_$a-zA-Z]"))
+  (bind symbol-cont (new RegExp "[_$a-zA-Z0-9]"))
+  (while (< (express position) value:length)
+    (do
+      (bind char (value:charAt (express position)))
+      (if (symbol-start:test char)
+        (do
+          (bind start (express position))
+          (while (and (< (+ (express position) 1) value:length)
+                   (symbol-cont:test (value:charAt (+ (express position) 1))))
+            (swap! position (fn (:number n) (+ n 1))))
+          (tokens:push (value:slice start (+ (express position) 1))))
+        (if (or (= char "\"") (= char "'") (= char "/"))
+          (do
+            (bind start-char char)
+            (bind start (express position))
+            (swap! position (fn (:number n) (+ n 1)))
+            (while (and (< (express position) value:length)
+                     (!= (value:charAt (express position)) start-char))
+              (do
+                (if (= (value:charAt (express position)) "\\")
+                  (swap! position (fn (:number n) (+ n 1)))
+                  null)
+                (swap! position (fn (:number n) (+ n 1)))))
+            (tokens:push (value:slice start (+ (express position) 1))))
+          (tokens:push char)))
+      (swap! position (fn (:number n) (+ n 1)))))
+  tokens)
+
+(func consume-trigger-until
+  :args (:any tokens :any match)
   :returns :string
   :body
-  (if (element:matches "form")
-    "submit"
-    (if (or (element:matches "button") (element:matches "input[type=button],input[type=submit]"))
-      "click"
-      (if (element:matches "input,select,textarea") "change" "click"))))
+  (bind result (cell ""))
+  (while (and (> tokens:length 0) (not (match:test (get tokens 0))))
+    (swap! result (fn (:string value) (+ value (tokens:shift)))))
+  (express result))
+
+(func parse-trigger-interval
+  :args (:string value)
+  :returns :any
+  :body
+  (bind interval
+    (if (value:endsWith "ms")
+      (Number:parseFloat (value:slice 0 (- value:length 2)))
+      (if (value:endsWith "s")
+        (* (Number:parseFloat (value:slice 0 (- value:length 1))) 1000)
+        (if (value:endsWith "m")
+          (* (Number:parseFloat (value:slice 0 (- value:length 1))) 60000)
+          (Number:parseFloat value)))))
+  (if (Number:isNaN interval) (get globalThis "undefined") interval))
+
+(func consume-trigger-selector
+  :args (:any tokens)
+  :returns :string
+  :body
+  (bind start (new RegExp "[{(]"))
+  (bind end (new RegExp "[})]"))
+  (if (and (> tokens:length 0) (start:test (get tokens 0)))
+    (do
+      (tokens:shift)
+      (bind result (consume-trigger-until tokens end))
+      (tokens:shift)
+      (result:trim))
+    (consume-trigger-until tokens (new RegExp "[\\s,]"))))
+
+(func maybe-generate-trigger-filter
+  :args (:any element :any tokens :string parameter)
+  :returns :any
+  :body
+  (if (= (get tokens 0) "[")
+    (do
+      (tokens:shift)
+      (bind depth (cell 1))
+      (bind source (cell (template " return (function(" parameter "){ return (")))
+      (bind last (cell null))
+      (bind relative (new RegExp "[_$a-zA-Z]"))
+      (bind filter-result (cell null))
+      (while (and (> tokens:length 0) (> (express depth) 0))
+        (do
+          (bind token (get tokens 0))
+          (if (= token "]")
+            (do
+              (swap! depth (fn (:number n) (- n 1)))
+              (if (= (express depth) 0)
+                (do
+                  (if (= (express last) null) (swap! source (fn (:string s) (+ s "true"))))
+                  (tokens:shift)
+                  (swap! source (fn (:string s) (+ s ")})"))))
+                null))
+            (if (= token "[") (swap! depth (fn (:number n) (+ n 1))) null))
+          (if (= (express depth) 0)
+            null
+            (do
+                  (if (and (relative:test (token:charAt 0)) (!= token "true") (!= token "false")
+                    (!= token "this") (!= token parameter) (!= (express last) "."))
+                (swap! source (fn (:string s)
+                  (+ s "((" parameter "." token ") ? (" parameter "." token ") : (window." token "))")))
+                (swap! source (fn (:string s) (+ s token))))
+              (reset! last (tokens:shift))))))
+      (if (= (express depth) 0)
+        (try
+          (bind filter (if htmx:config:allowEval
+            ((new Function (express source)))
+            (do
+              (trigger-event element "htmx:evalDisallowedError" (obj :error "htmx:evalDisallowedError"))
+              (fn (:any event) true))))
+          (set! filter:source (express source))
+          (reset! filter-result filter)
+          (catch error
+            (trigger-event document:body "htmx:syntax:error" (obj :error error :source (express source)))
+            (reset! filter-result null)))
+        null)
+      (express filter-result))
+    null))
+
+(func parse-trigger-options
+  :args (:any element :any spec :any tokens)
+  :returns :void
+  :body
+  (consume-trigger-until tokens (new RegExp "[^\\s]"))
+  (while (and (> tokens:length 0) (!= (get tokens 0) ","))
+    (do
+      (bind token (tokens:shift))
+      (bind recognized (cell false))
+      (if (= token "changed") (do (set! spec:changed true) (reset! recognized true)) null)
+      (if (= token "once") (do (set! spec:once true) (reset! recognized true)) null)
+      (if (= token "consume") (do (set! spec:consume true) (reset! recognized true)) null)
+      (if (and (= token "delay") (= (get tokens 0) ":"))
+        (do (tokens:shift) (set! spec:delay (parse-trigger-interval (consume-trigger-until tokens (new RegExp "[\\s,]")))) (reset! recognized true)) null)
+      (if (and (= token "throttle") (= (get tokens 0) ":"))
+        (do (tokens:shift) (set! spec:throttle (parse-trigger-interval (consume-trigger-until tokens (new RegExp "[\\s,]")))) (reset! recognized true)) null)
+      (if (and (= token "from") (= (get tokens 0) ":"))
+        (do
+          (tokens:shift)
+          (bind combined-selector (new RegExp "[{(]"))
+          (if (and (> tokens:length 0) (combined-selector:test (get tokens 0)))
+            (set! spec:from (consume-trigger-selector tokens))
+            (do
+              (bind from-arg (cell (consume-trigger-until tokens (new RegExp "[\\s,]"))))
+              (if (or (= (express from-arg) "closest") (= (express from-arg) "find")
+                    (= (express from-arg) "next") (= (express from-arg) "previous"))
+                (do
+                  (tokens:shift)
+                  (bind selector (consume-trigger-selector tokens))
+                  (if (!= selector "") (reset! from-arg (+ (express from-arg) " " selector)) null))
+                null)
+              (set! spec:from (express from-arg))))
+          (reset! recognized true))
+        null)
+      (if (and (= token "target") (= (get tokens 0) ":"))
+        (do (tokens:shift) (set! spec:target (consume-trigger-selector tokens)) (reset! recognized true)) null)
+      (if (and (= token "queue") (= (get tokens 0) ":"))
+        (do (tokens:shift) (set! spec:queue (consume-trigger-until tokens (new RegExp "[\\s,]"))) (reset! recognized true)) null)
+      (if (and (= token "root") (= (get tokens 0) ":"))
+        (do (tokens:shift) (set! spec:root (consume-trigger-selector tokens)) (reset! recognized true)) null)
+      (if (and (= token "threshold") (= (get tokens 0) ":"))
+        (do (tokens:shift) (set! spec:threshold (consume-trigger-until tokens (new RegExp "[\\s,]"))) (reset! recognized true)) null)
+      (if (not (express recognized))
+        (trigger-event element "htmx:syntax:error" (obj :token (tokens:shift)))
+        null)
+      (consume-trigger-until tokens (new RegExp "[^\\s]"))))
+  null)
+
+(func default-trigger-specs
+  :args (:any element)
+  :returns :array
+  :body
+  (if (element:matches "form") #a((obj :trigger "submit"))
+    (if (element:matches "input[type=\"button\"], input[type=\"submit\"]") #a((obj :trigger "click"))
+      (if (element:matches "input, textarea, select") #a((obj :trigger "change"))
+        #a((obj :trigger "click"))))))
+
+(func parse-trigger-specs
+  :args (:any element)
+  :returns :array
+  :body
+  (bind explicit (attr-value element "hx-trigger"))
+  (bind cache htmx:config:triggerSpecsCache)
+  (bind cached (if (and explicit cache) (get cache explicit) null))
+  (if cached
+    (if (> cached:length 0) cached (default-trigger-specs element))
+    (do
+      (bind specs #a())
+      (if explicit
+        (do
+          (bind tokens (tokenize-trigger-string explicit))
+          (bind parse-again (cell true))
+          (while (express parse-again)
+            (do
+              (reset! parse-again false)
+              (consume-trigger-until tokens (new RegExp "[^\\s]"))
+              (bind initial-length tokens:length)
+              (bind trigger (consume-trigger-until tokens (new RegExp "[,\\[\\s]")))
+              (if (!= trigger "")
+                (if (= trigger "every")
+                  (do
+                    (bind every-spec (obj :trigger "every"))
+                    (consume-trigger-until tokens (new RegExp "[^\\s]"))
+                    (set! every-spec:pollInterval (parse-trigger-interval (consume-trigger-until tokens (new RegExp "[,\\[\\s]"))))
+                    (consume-trigger-until tokens (new RegExp "[^\\s]"))
+                    (bind filter (maybe-generate-trigger-filter element tokens "event"))
+                    (if filter (set! every-spec:eventFilter filter) null)
+                    (specs:push every-spec))
+                  (do
+                    (bind spec (obj :trigger trigger))
+                    (bind filter (maybe-generate-trigger-filter element tokens "event"))
+                    (if filter (set! spec:eventFilter filter) null)
+                    (parse-trigger-options element spec tokens)
+                    (specs:push spec)))
+                null)
+              (if (= tokens:length initial-length)
+                (trigger-event element "htmx:syntax:error" (obj :token (tokens:shift)))
+                null)
+              (consume-trigger-until tokens (new RegExp "[^\\s]"))
+              (if (= (get tokens 0) ",")
+                (do (tokens:shift) (reset! parse-again true))
+                null)))
+          (if cache (set-symbol! cache explicit specs) null))
+        null)
+      (if (> specs:length 0) specs (default-trigger-specs element)))))
 
 (func append-control-value
   :args (:any form-data :any element)
@@ -545,25 +786,181 @@
         (swap! html (fn (:string value) (+ value node:outerHTML))))
       (express html))))
 
+(func maybe-filter-trigger-event
+  :args (:any spec :any element :any event)
+  :returns :boolean
+  :body
+  (if spec:eventFilter
+    (do
+      (bind filtered (cell true))
+      (try
+        (reset! filtered (not (= (spec:eventFilter:call element event) true)))
+        (catch error
+          (trigger-event document:body "htmx:eventFilter:error"
+            (obj :error error :source spec:eventFilter:source))
+          (reset! filtered true)))
+      (express filtered))
+    false))
+
+(func handle-ordinary-trigger
+  :args (:any element :any event :any spec :any action :any listen-target :any data :any listener)
+  :returns :void
+  :body
+  (if (not (body-contains element))
+    (listen-target:removeEventListener spec:trigger listener)
+    (do
+      (if (or action (is-native-cancel event listen-target)) (event:preventDefault) null)
+      (bind ready (cell (not (maybe-filter-trigger-event spec element event))))
+      (bind event-data (cell null))
+      (bind handled-for (cell #a()))
+      (if (express ready)
+        (do
+          (reset! event-data (get-internal-data event))
+          (bind event-record (express event-data))
+          (set-symbol! event-record "triggerSpec" spec)
+          (if (not (get event-record "handledFor"))
+            (set-symbol! event-record "handledFor" #a())
+            null)
+          (reset! handled-for (get event-record "handledFor"))
+          (bind current-handled (express handled-for))
+          (if (current-handled:includes element)
+            (reset! ready false)
+            null))
+        null)
+      (if (express ready)
+        (do
+          (bind current-handled (express handled-for))
+          (current-handled:push element)
+          (if spec:consume (event:stopPropagation) null)
+          (if (and spec:target
+                (or (not (instanceof event:target Element))
+                  (not (event:target:matches spec:target))))
+            (reset! ready false)
+            null))
+        null)
+      (if (and (express ready) spec:once data:triggeredOnce)
+        (reset! ready false)
+        null)
+      (if (and (express ready) spec:once)
+        (set! data:triggeredOnce true)
+        null)
+      (if (and (express ready) spec:changed)
+        (do
+          (bind last-value (data:lastValue:get spec))
+          (bind node event:target)
+          (bind value node:value)
+          (if (and (last-value:has node) (= (last-value:get node) value))
+            (reset! ready false)
+            (last-value:set node value)))
+        null)
+      (if (express ready)
+        (do
+          (trigger-event element "htmx:trigger" (obj))
+          (if action
+            (if (is-disabled element)
+              (cleanup-element element)
+              (request element action:verb action:path event))
+            null))
+        null))))
+
+(func get-target-button
+  :args (:any target)
+  :returns :any
+  :body
+  (if (instanceof target Element)
+    (target:closest "button, input[type='submit']")
+    null))
+
+(func maybe-set-last-button-clicked
+  :args (:any event)
+  :returns :void
+  :body
+  (bind button (get-target-button event:target))
+  (if button
+    (do
+      (bind form (if button:form button:form (button:closest "form")))
+      (if form
+        (do (bind data (get-internal-data form)) (set! data:lastButtonClicked button))
+        null))
+    null))
+
+(func maybe-unset-last-button-clicked
+  :args (:any event)
+  :returns :void
+  :body
+  (bind button (get-target-button event:target))
+  (if button
+    (do
+      (bind form (if button:form button:form (button:closest "form")))
+      (if form
+        (do (bind data (get-internal-data form)) (set! data:lastButtonClicked null))
+        null))
+    null))
+
+(func init-button-tracking
+  :args (:any element)
+  :returns :void
+  :body
+  (element:addEventListener "click" maybe-set-last-button-clicked)
+  (element:addEventListener "focusin" maybe-set-last-button-clicked)
+  (element:addEventListener "focusout" maybe-unset-last-button-clicked))
+
+(func install-trigger-listener
+  :args (:any element :any spec :any action :any data :any listener-infos)
+  :returns :void
+  :body
+  (bind listened-on
+    (if spec:from
+      (query-selector-all-ext element spec:from false)
+      #a(element)))
+  (if spec:changed
+    (do
+      (if (not data:lastValue) (set! data:lastValue (new WeakMap)) null)
+      (bind all-last-values data:lastValue)
+      (if (not (all-last-values:has spec))
+        (all-last-values:set spec (new WeakMap))
+        null)
+      (bind last-values (all-last-values:get spec))
+      (for-of listen-target listened-on
+        (last-values:set listen-target listen-target:value)))
+    null)
+  (for-of listen-target listened-on
+    (do
+      (bind listener
+        (fn (:any event)
+          (handle-ordinary-trigger element event spec action listen-target data listener)))
+      (listen-target:addEventListener spec:trigger listener)
+      (listener-infos:push
+        (obj :trigger spec:trigger :listener listener :on listen-target))))
+  null)
+
 (func process-element
   :args (:any element)
   :returns :void
   :body
   (trigger-event element "htmx:beforeProcessNode" (obj))
-  (bind action (action-info element))
-  (bind trigger (default-trigger element))
-  (if action
-    (do
-      (bind listener
-        (fn (:any event)
-          (if (is-native-cancel event element)
-            (event:preventDefault))
-          (if (is-disabled element)
-            (cleanup-element element)
-            (request element action:verb action:path event))))
-      (element:addEventListener trigger listener)
-      (bind old (processed:get element))
-      (processed:set element (obj :initHash old:initHash :trigger trigger :listener listener))))
+  (bind actions (action-infos element))
+  (bind explicit-trigger (attr-value element "hx-trigger"))
+  (bind specs (parse-trigger-specs element))
+  (bind data (get-internal-data element))
+  (bind listener-infos #a())
+  (if (> actions:length 0)
+    (for-of action actions
+      (do
+        (set! data:path action:path)
+        (set! data:verb action:verb)
+        (for-of spec specs
+          (install-trigger-listener element spec action data listener-infos))))
+    (if explicit-trigger
+      (for-of spec specs
+        (install-trigger-listener element spec null data listener-infos))
+      null))
+  (set! data:listenerInfos listener-infos)
+  (if (or (element:matches "form")
+        (and (= (element:getAttribute "type") "submit") (element:getAttribute "form")))
+    (init-button-tracking element)
+    null)
+  (set! data:firstInitCompleted true)
   (trigger-event element "htmx:afterProcessNode" (obj)))
 
 (func wildcard-name?
@@ -620,12 +1017,13 @@
   :args (:any element)
   :returns :void
   :body
-  (bind handlers (wildcard-handlers:get element))
+  (bind data (get-internal-data element))
+  (bind handlers (if data data:onHandlers null))
   (if handlers
     (for-of handler handlers
       (element:removeEventListener handler:event handler:listener))
     null)
-  (wildcard-handlers:delete element))
+  (if data (delete data:onHandlers) null))
 
 (func add-wildcard-handler
   :args (:any element :string event-name :string code)
@@ -645,9 +1043,10 @@
         (trigger-event element "htmx:evalDisallowedError"
           (obj :error "htmx:evalDisallowedError")))))
   (element:addEventListener event-name listener)
-  (bind handlers (or (wildcard-handlers:get element) #a()))
+  (bind data (get-internal-data element))
+  (bind handlers (or data:onHandlers #a()))
   (handlers:push (obj :event event-name :listener listener))
-  (wildcard-handlers:set element handlers))
+  (set! data:onHandlers handlers))
 
 (func process-wildcard-element
   :args (:any element)
@@ -706,22 +1105,31 @@
   :args (:any element)
   :returns :void
   :body
-  (bind old (processed:get element))
-  (if (and old old:listener)
-    (element:removeEventListener old:trigger old:listener))
-  (deinitialize-wildcard element)
-  (processed:delete element))
+  (bind data (get element internal-data-key))
+  (if data
+    (do
+      (if data:listenerInfos
+        (for-of info data:listenerInfos
+          (if info:on (info:on:removeEventListener info:trigger info:listener) null))
+        null)
+      (deinitialize-wildcard element)
+      (for-of key (Object:keys data)
+        (if (!= key "firstInitCompleted")
+          (delete (get data key))
+          null)))
+    null))
 
 (func maybe-deinitialize-and-hash
   :args (:any element)
   :returns :boolean
   :body
   (bind hash (attribute-hash element))
-  (bind old (processed:get element))
-  (if (or (js:eq old null) (!= old:initHash hash))
+  (bind old (get element internal-data-key))
+  (if (or (not old) (!= old:initHash hash))
     (do
       (deinitialize-node element)
-      (processed:set element (obj :initHash hash))
+      (bind data (get-internal-data element))
+      (set! data:initHash hash)
       true)
     false))
 
@@ -795,15 +1203,25 @@
   :args (:any element :string initial-verb :any initial-path :any event)
   :returns :void
   :body
-  (bind target (select-target element))
-  (if (not (instanceof target Element))
-    (trigger-event element "htmx:targetError"
-      (obj :error "htmx:targetError" :target (closest-attr element "hx-target")))
+  (if (not (body-contains element))
+    null
     (do
-      (bind submitter
-        (if (= event:type "submit")
-          event:submitter
-          (if (= event:type "click") (event:target:closest "input[type=submit],button") null)))
+      (bind target (select-target element))
+      (if (not (instanceof target Element))
+        (trigger-event element "htmx:targetError"
+          (obj :error "htmx:targetError" :target (closest-attr element "hx-target")))
+        (do
+      (bind element-data (get-internal-data element))
+      (bind last-button (cell element-data:lastButtonClicked))
+      (if (and (express last-button) (not (body-contains (express last-button))))
+        (do
+          (set! element-data:lastButtonClicked null)
+          (reset! last-button null))
+        null)
+      (bind submitter (express last-button))
+      (bind input-submitter
+        (if submitter submitter
+          (if (= event:type "click") (get-target-button event:target) null)))
       (bind verb (cell initial-verb))
       (bind path (cell initial-path))
       (bind form-action (if submitter (submitter:getAttribute "formaction") null))
@@ -814,14 +1232,14 @@
         (do
           (bind normalized-method (form-method:toLowerCase))
           (if (or (= normalized-method "get") (= normalized-method "post") (= normalized-method "put") (= normalized-method "patch") (= normalized-method "delete"))
-            (reset! verb normalized-method)
+            (reset! verb form-method)
             (reset! verb ""))))
       (if (or (= (express verb) "") (= (express verb) null))
         null
         (do
           (if (or (= (express path) null) (= (express path) ""))
             (reset! path location:href))
-          (bind form-data (request-form-data element (express verb) event submitter))
+          (bind form-data (request-form-data element (express verb) event input-submitter))
           (bind headers (obj))
           (Object:defineProperty headers "HX-Request" (obj :value "true" :enumerable true :configurable true :writable true))
           (Object:defineProperty headers "HX-Trigger" (obj :value (element:getAttribute "id") :enumerable true :configurable true :writable true))
@@ -928,7 +1346,7 @@
                     null
                     (do
                       (trigger-event element "htmx:beforeSend" response-info)
-                      (xhr:send (if current-use-url-params null (encode-form-data current-data))))))))))))))))
+                      (xhr:send (if current-use-url-params null (encode-form-data current-data))))))))))))))))))
 
 (func handle-response
   :args (:any element :any response-info)
