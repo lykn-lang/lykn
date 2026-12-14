@@ -3,7 +3,7 @@ project: project03-language-evolution
 arc: arc04-qualified-adts
 slice: slice08-native-resolved-owner-case-unit
 status: active
-version: "0.5"
+version: "0.6"
 ---
 
 # Native resolved owner and case unit
@@ -85,6 +85,22 @@ the annotation's top-level declaration frontier and gives those facts a
 real consumer in native tagged-union and constructor declarations. Sol
 reviewed the exact source boundaries and shadowing/fallback proofs.
 
+The [independently accepted lexical field checkpoint](artifacts/native-lexical-field-cdc-verification.md)
+is `792bd5c597c7be3984b67cc8beaf201f3e1bc08f`, tree `43a7653e`.
+Native declaration fields and constructor parameters use the captured
+owner's name for direct, grouped, forward and macro-produced aliases.
+Independent CLI replay passed in checked and stripped mode. The tested
+JavaScript and kernel JSON artifacts matched the baseline byte for byte.
+The [independent replay](artifacts/native-lexical-field-cdc-replay.tar.gz)
+has SHA-256 `c107f013e1c2c13dd11b22caf75752216ed3eab134bcc95c1e7fee8a92837a50`.
+The [CC return](artifacts/native-lexical-field-cc-return.md)
+and [CC replay](artifacts/native-lexical-field-cc-replay.tar.gz) preserve
+the implementation evidence and the cold JSR retry.
+The [TypeScript consumer replay](artifacts/native-lexical-field-dts-consumer-replay.tar.gz)
+records three previously unresolved aliases that pass after capture.
+NO-03 has field evidence. Headers, nested scopes and the remaining
+owner/case occurrences retain their proof obligations under NO-03/04.
+
 - Collect typed local declaration and case identities with unit ownership,
   explicit normalized-key and collision facts, actual source occurrence
   binding, forward queries, alias capture and ordinary shadowing. Explain
@@ -105,6 +121,9 @@ reviewed the exact source boundaries and shadowing/fallback proofs.
   of original LC-02/05 from the first increment.
 
 ## Version history
+
+- 2026-12-13 v0.6. Accept native lexical field capture and route its
+  declaration output changes to the API and documentation audit.
 
 - 2026-12-13 v0.5. Publish the independently verified declaration and case
   checkpoint and open native lexical lookup for declared fields at the

@@ -1,5 +1,14 @@
 # ADT modules and library integration ledger
 
+2026-12-13. [S08 native lexical field checkpoint](../arc04-qualified-adts/slice08-native-resolved-owner-case-unit/artifacts/native-lexical-field-cdc-verification.md)
+adds `345cdfcd..792bd5c5` to LI-04. Audit the native declaration
+change from written alias to exact owner name in tagged-union payload
+fields and constructor parameters, including forward/grouped aliases
+and source-order shadowing. Include the observed TypeScript consumer
+outcomes, builtin precedence and ordinary/imported fallback. Checked
+and stripped JS and kernel JSON matched on the replayed population.
+LI-04 and the conditional documentation work in LI-05 remain open.
+
 2026-12-13. [S08 native declaration and case checkpoint](../arc04-qualified-adts/slice08-native-resolved-owner-case-unit/artifacts/typed-native-cdc-verification.md)
 adds `ead939c3..345cdfcd` to LI-04. Include the new scoped native
 duplicate owner and case diagnostics and the additional diagnostic on
