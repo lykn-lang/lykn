@@ -1,5 +1,10 @@
 # Native resolved owner and case unit closing report
 
+The operator subsequently authorized the [S08 release promotion](artifacts/release-native-owner-case-promotion.md).
+GitHub `release/0.6.x` now contains the three reviewed S08 commits
+through `1435a806`. The original task-branch closure below retains its
+source and evidence context.
+
 ## Final disposition
 
 Sol independently accepted the source at

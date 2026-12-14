@@ -1,5 +1,10 @@
 # Qualified ADTs arc ledger
 
+2026-12-14. [S08 is on release](slice08-native-resolved-owner-case-unit/artifacts/release-native-owner-case-promotion.md)
+at independently validated `1435a806`. [S09 opens](slice09-public-resolved-owner-case-unit/ledger.md)
+from that published tip. QA-03 retains the complete public and qualified
+feature and consumer obligations.
+
 2026-12-14. [S08 closes](slice08-native-resolved-owner-case-unit/closing-report.md)
 at task `1435a806`. The five native preparation criteria pass independent
 review. The accepted owner/case, lexical-scope, and declaration evidence

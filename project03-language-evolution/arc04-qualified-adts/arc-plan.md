@@ -2,7 +2,7 @@
 project: project03-language-evolution
 arc: arc04-qualified-adts
 status: active
-version: "2.9"
+version: "2.10"
 related: [arc05-binding-semantics-and-hygienic-emission, arc06-adt-modules-and-library-integration, project07-core-library-research]
 ---
 
@@ -19,6 +19,13 @@ imported-ADT feature. S02's NPAT/ZVAR acceptance is preserved and is not proof
 that this export-wrapper witness passed. This routing opens no implementation.
 
 ## Current v2.0 scope and authority
+
+2026-12-14. [S08 promotion](slice08-native-resolved-owner-case-unit/artifacts/release-native-owner-case-promotion.md)
+published the independently validated `1435a806` on
+`release/0.6.x`. [S09 public resolved owner and case unit](slice09-public-resolved-owner-case-unit/slice-plan.md)
+opens from that exact release under the existing Autonomous Mode. Its
+first assignment retains flat public behavior and establishes unit-owned
+case identities through an existing consumer.
 
 2026-12-14. [S08 closes](slice08-native-resolved-owner-case-unit/closing-report.md)
 at independently verified and published task source `1435a806`. Native
@@ -121,14 +128,13 @@ assigns every unfinished criterion. Its accepted prerequisites are reusable
 inputs, not newly fabricated historical slices.
 
 S04–S07 keep their downstream identities and transfer as shown below.
-The local core has completed its native S08 preparation. S09–S13 remain
-roadmap entries. Size each against actual source before opening it,
-splitting further if needed.
+The local core has completed its native S08 preparation. S09 is active.
+Size the S10–S13 roadmap entries against actual source before opening each.
 
 | Candidate | Useful result | Principal original obligations / dependencies |
 | --- | --- | --- |
 | [S08 native resolved owner/case unit](slice08-native-resolved-owner-case-unit/slice-plan.md) | Typed owner/case/query facts and scoped native consumers, including semantic check/compile/DTS pairing and nested reconstruction boundaries | LC-02/05; accepted B2-LX/B2-UNIT and settled identity contracts |
-| S09 public resolved owner/case unit | Per-occurrence private requests and closed per-call owner/case facts through actual expansion and fragment/finalizer boundaries | LC-02/05; accepted B1/B2-LX, no macro replay or global active unit |
+| [S09 public resolved owner/case unit](slice09-public-resolved-owner-case-unit/slice-plan.md) | Per-occurrence private requests and closed per-call owner/case facts through actual expansion and fragment/finalizer boundaries | LC-02/05, accepted B1/B2-LX, one existing macro expansion pass and per-call ownership |
 | S10 typed-boundary prerequisites | Proper builtin-guard parity and nested annotation value/projection/effect handling required by the nominal feature | LC-04/05; known symbol/bigint/promise and nested-selector gaps require explicit dispositions; no new simple-multi default/rest support inferred |
 | S11 coherent local nominal activation | Qualified construction, nominal namespace/values, recursive qualified matching and required ADT guards agree across both compilers; necessary corpus migration lands with it | LC-02/03/04; S08/S09 facts, S10 prerequisites and relevant Arc05 native/public hygiene |
 | S12 declarations and local public consumers | Exact JS/TS type/value ABI, CLI/browser-compile/embedded/JSON behavior and real declaration consumers describe the same local feature | LC-05/07; S11 and actual supported consumer policies |
@@ -354,6 +360,9 @@ Project07's original research evidence, final synthesis and library handoffs
 survive this detour, including every YAML and human-review obligation.
 
 ## Version history
+
+- 2026-12-14 v2.10. Record the native S08 release promotion and open S09
+  public owner and case preparation from the published release.
 
 - 2026-12-14 v2.9. Close the five native S08 criteria and pass the scoped
   native evidence to the existing S09–S13 and Arc06 owners.

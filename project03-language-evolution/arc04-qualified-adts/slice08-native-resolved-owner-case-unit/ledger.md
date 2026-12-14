@@ -1,5 +1,11 @@
 # Native resolved owner and case unit ledger
 
+2026-12-14. The [confirmed release promotion](artifacts/release-native-owner-case-promotion.md)
+fast-forwards GitHub `release/0.6.x` to independently validated
+`1435a806`. All five native criteria retain their accepted scope.
+[S09](../slice09-public-resolved-owner-case-unit/slice-plan.md) opens
+from the published release.
+
 2026-12-14. [Final independent review](cdc-verification.md#final-s08-native-consumer-and-slice-verification)
 accepts all five NO criteria at `1435a806`. The release-based branch
 `codex/adt-native-owner-consumers` is published. [Slice closure](closing-report.md)
