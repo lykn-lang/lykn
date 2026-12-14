@@ -217,3 +217,8 @@ cleanup, consume, and nested submission. They do not close TR-01 through TR-06
 or the 45+15 assertion map. Current package/gate evidence and the final native
 matrix remain separately owed; no result here upgrades an entire declaration
 or source test body to passed.
+
+Commit `8835987b92e093a11ed51c7abd1c555488f79c38` contains this crosswalk but
+its final Billo co-author trailer is missing the closing angle bracket. I
+preserve that commit and correct the trailer provenance with this follow-up
+report commit; no source or evidence content is changed by the correction.
