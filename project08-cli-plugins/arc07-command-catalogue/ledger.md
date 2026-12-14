@@ -2,13 +2,14 @@
 
 [Plan](arc-plan.md). Opened2026-12-14:9 open,0 done/deferred/no-op.
 Current2026-12-14:1 done/8 open/9 total; S01 accepted8/8 at9ff, correction1/5.
-Final native fmt/platform/composition/delivery remain open. Arc06's earlier
+S02 local6done2open8 ataf817/fullmake0/independent12native0; children14done2open16.
+Linux native-path case/formal S02 close/platform/composition/delivery remain open. Arc06's earlier
 40/40 and source CI retain their own scope; human UAT remains held.
 
 | ID | Criterion | Verify | Significance | Origin | Status | Evidence | Notes |
 |---|---|---|---|---|---|---|---|
 |A07-01|S01 delivers an independently accepted unified catalogue/help increment.|Reconcile S01 rows, actual root/nested help and static/collision/tail controls at its candidate.|correctness-grade|User catalogue/alphabetic request|done|[S01 CDC PASS](slice01-unified-command-catalogue/cdc-verification.md)|Accepted9ff/8rows/currentfullmake0/independent9native0; all11 non-core roots explicitly legacy.|
-|A07-02|S02 delivers a genuine native Rust fmt provider through the shared host.|Reconcile S02; invoke the registered handler returning typed outcome, inspect removal of central Fmt path, run cold installed CLI controls.|correctness-grade|Accepted native-provider decision|open|[S02 plan/8row ledger](slice02-native-fmt/slice-plan.md)|Initial assignment issued from accepted9ff; no fake metadata-only migration.|
+|A07-02|S02 delivers a genuine native Rust fmt provider through the shared host.|Reconcile S02; invoke the registered handler returning typed outcome, inspect removal of central Fmt path, run cold installed CLI controls.|correctness-grade|Accepted native-provider decision|open|[S02 local PASS](slice02-native-fmt/cdc-verification.md)|6done2open8/af817/fullmake0/independent12native0; successful Linux native filesystem case and formal close remain.|
 |A07-03|Final ownership and parser inventory agree for all roots/aliases and plugin children.|Compare actual built Clap catalogue with three core, one native fmt, ten explicit legacy shipped roots, host help and admitted project entries; exact alphabetical help.|correctness-grade|Complete inventory/no silent drop|open||Origin independent of backend; generated help included.|
 |A07-04|Protected/static discovery composes with existing external-provider contracts.|Actual sentinel positive/negative, malformed/duplicates/no-project, help/escape/collision, exact argv/context/cwd/grants/exit/signal and selected existing local/JSR/profile controls.|correctness-grade|Existing host invariants|open||No fetch/build/import/execute during discovery.|
 |A07-05|Native formatting preserves user behavior and installation/bootstrap properties.|Actual caller-relative/multi-file/streams/write/check/error controls, copied binary without project/Deno; core check/compile/run and legacy services still usable.|correctness-grade|Native formatter/engine boundary|open||Both write/check keeps check precedence; no-files1.|

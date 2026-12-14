@@ -5,6 +5,10 @@
 Input is accepted S01/source9ff6e5f1c6759a9f2cdc261043c95e5ba782dc7e,
 tree14288c6c72840a1392ffc7088abe5fed97a3826d, clean dedicated
 `codex/cli-command-catalogue`. No new context/model or first-arc intake.
+Current local candidateaf817e59f5b04f3d7eb35d8da866ac5ff46b3009/tree84a01a9881e323b6284004a676557cbb6a612e9c
+has actual fullmake0 and [CDC independent12/native0](cdc-verification.md):6done2open8.
+Actual successful Linux native-path proof and formal close/retro remain open.
+All source/output leases returned; no current author source assignment is active.
 
 ## Usable result and actual source
 
@@ -116,4 +120,4 @@ concrete final transport/normal CI effects under current standing authority.
 |Assignment|Predecessor|State|
 |---|---|---|
 |cc-prompt.md|accepted S01/source9ff|Issued/readback accepted; draft implementation8paths. First native_fmt101 from Mac fixture mkdir/EILSEQ before product launch,3other cases pass.|
-|cc-prompt-iteration01.md|uncommitted8path draft/initial native_fmt raw|Root-approved onefixturepath platform correction; full Linuxcase retained, commonUnix native-I/O negative; used1/5, actual LinuxFS proof still required.|
+|cc-prompt-iteration01.md|uncommitted8path draft/initial native_fmt raw|Completed local af817: finalMac4/no warning, host3/context1/provider4, normalpackage0/fullmake0, independent12native0.6done2open8; LinuxFS+formalclose held; used1/5.|

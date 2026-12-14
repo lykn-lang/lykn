@@ -2,7 +2,7 @@
 arc: arc07-command-catalogue
 project: project08-cli-plugins
 status: active
-version: "0.3"
+version: "0.4"
 implementation-source: release/0.6.x
 ---
 
@@ -18,10 +18,11 @@ Arcs08–12, project-owned mdify setup, book rewriting or renewed Arc06 UAT.
 
 Current: S01 closes8/8 locally at9ff6e5f1c6759a9f2cdc261043c95e5ba782dc7e
 after actual fullmake0 and independent9/native0; [verification](slice01-unified-command-catalogue/cdc-verification.md).
-Arc1done8open9; [S02 open set](slice02-native-fmt/slice-plan.md) is issued under
-existing authorization (8 open rows; coherent CC readback then named lease).
-All11 shipped roots still use legacy paths until S02; no native-fmt/arc close,
-Linux or release integration/publication is claimed by this S01 acceptance.
+Arc1done8open9; [S02](slice02-native-fmt/slice-plan.md) locally passes6/8 ataf817,
+actual fullmake0/independent12native0. Current task catalogue has core3/nativefmt1/
+legacy10/hosthelp; children14done2open16. Successful Linux native filesystem case,
+S02 formal close/retro, final composition and source delivery remain open.
+No Linux/release integration/publication is claimed by this local checkpoint.
 
 ## Accepted outcome and inventory
 
@@ -51,7 +52,7 @@ ABI. No runtime/dependency/crate-per-command/SDK/plugin-grammar expansion.
 | Slice | Usable result | Dependencies and delivery |
 |---|---|---|
 |[S01 unified catalogue](slice01-unified-command-catalogue/slice-plan.md)|CLOSED8/8 locally at9ff: merged/static root help, sorted nested help and protected ownership; external tails preserved|Actual fullmake0/independent9/native0. All11 non-core roots, including fmt, explicitly remain legacy in this interim increment.|
-|[S02 native fmt provider](slice02-native-fmt/slice-plan.md)|Real registered native formatter with typed return to host, copied-binary/no-Deno operation and retained formatting semantics; current source guidance|Accepted S01/source9ff. Issued initial8row open set; only fmt leaves legacy, other10 remain assigned above.|
+|[S02 native fmt provider](slice02-native-fmt/slice-plan.md)|LOCAL6done2open8 ataf817: real registered formatter/typed host return/cold behavior; source guidance|Current fullmake0/independent12native0; Linux successful filesystem case and formal close still required. Only fmt leaves legacy, other10 remain assigned above.|
 
 Both increments include affected tests, source docs and canonical full `make
 check`; no separate validation slice. S01 can close on actual local proof and
@@ -166,6 +167,10 @@ permission widening. No book writes or final-book alignment claim; commands
 retain their spelling, full book rewrite remains Arc12 and UAT stays held.
 
 ## Version history
+
+- v0.4 — 2026-12-14: S02 local6done2open ataf817, fullmake0/independent12native0,
+  used1/5 fixture correction; children14done2open16, arc1done8open9. Linux physical
+  case and formal close/composition/delivery remain explicit; no later arc begins.
 
 - v0.3 — 2026-12-14: detailed S02 open set issued from accepted9ff; static
   parser/handler registration, native-before-typed conversion and shared typed

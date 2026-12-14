@@ -1,0 +1,12 @@
+   Compiling lykn-cli v0.6.0 (/Users/oubiwann/Library/Application Support/ChatGPT-Profiles/personal/codex-home/worktrees/cli-plugin-onboarding/lang/crates/lykn-cli)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.30s
+     Running tests/native_fmt.rs (target/debug/deps/native_fmt-fb329660d992474f)
+
+running 4 tests
+test failures_keep_usage_read_parse_and_first_error_behavior ... ok
+test non_utf8_operand_reaches_native_file_io_before_external_context_encoding ... ok
+test write_check_and_both_flags_preserve_bytes_streams_and_precedence ... ok
+test copied_cli_previews_multiple_caller_relative_files_without_deno ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.02s
+

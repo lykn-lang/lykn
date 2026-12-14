@@ -1,0 +1,23 @@
+   Compiling lykn-cli v0.6.0 (/Users/oubiwann/Library/Application Support/ChatGPT-Profiles/personal/codex-home/worktrees/cli-plugin-onboarding/lang/crates/lykn-cli)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.26s
+     Running tests/native_fmt.rs (target/debug/deps/native_fmt-fb329660d992474f)
+
+running 4 tests
+
+thread 'non_utf8_caller_and_operand_work_for_fmt_and_root_help' (162104061) panicked at crates/lykn-cli/tests/native_fmt.rs:222:29:
+called `Result::unwrap()` on an `Err` value: Os { code: 92, kind: Uncategorized, message: "Illegal byte sequence" }
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+preserved native fmt fixture after failure: /var/folders/dt/kc8ndn6d3kx8c1jnxr05drsh0000gn/T/.tmp9Ide6H
+test non_utf8_caller_and_operand_work_for_fmt_and_root_help ... FAILED
+test copied_cli_previews_multiple_caller_relative_files_without_deno ... ok
+test failures_keep_usage_read_parse_and_first_error_behavior ... ok
+test write_check_and_both_flags_preserve_bytes_streams_and_precedence ... ok
+
+failures:
+
+failures:
+    non_utf8_caller_and_operand_work_for_fmt_and_root_help
+
+test result: FAILED. 3 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.81s
+
+error: test failed, to rerun pass `-p lykn-cli --test native_fmt`

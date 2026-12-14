@@ -1,0 +1,12 @@
+   Compiling lykn-cli v0.6.0 (/Users/oubiwann/Library/Application Support/ChatGPT-Profiles/personal/codex-home/worktrees/cli-plugin-onboarding/lang/crates/lykn-cli)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.33s
+     Running tests/plugins_executable.rs (target/debug/deps/plugins_executable-799f7b0bff0daa88)
+
+running 4 tests
+test malformed_namespace_missing_program_and_absent_project_have_defined_results ... ok
+test duplicates_core_collisions_escape_and_unknown_suggestions_are_safe ... ok
+test real_child_receives_exact_tail_context_cwd_io_and_exit_status ... ok
+test catalogue_is_static_sorted_and_diagnostics_are_isolated ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.53s
+
