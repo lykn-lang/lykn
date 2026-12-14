@@ -1,0 +1,20 @@
+(import-macros "testing" (test is-equal))
+
+(test "recursive functions example prints the expected results"
+  (let (lykn-bin (?? (Deno:env:get "LYKN_BIN") "./bin/lykn")
+        command
+          (new Deno:Command lykn-bin
+            (obj
+              :args #a("run" "examples/surface/recursive-functions.lykn")
+              :stdout "piped"
+              :stderr "inherit"))
+        result (command:outputSync)
+        decoder (new TextDecoder))
+    (is-equal result:code 0)
+    (is-equal
+      (JSON:parse (decoder:decode result:stdout))
+      (obj
+        :fibonacci #a(0 1 1 2 3 5 8 13 21 34)
+        :ackermann 125
+        :gcd 21
+        :parity (obj :n 7 :even false :odd true)))))
