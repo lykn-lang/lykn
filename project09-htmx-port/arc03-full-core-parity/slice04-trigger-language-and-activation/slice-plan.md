@@ -1,6 +1,6 @@
 ---
 status: active
-version: "1.3"
+version: "1.4"
 ---
 
 # Ordinary trigger language and activation
@@ -13,9 +13,10 @@ Autonomous implementation is now dispatched. No Operator slice pause is needed.
 
 ## Assignment
 
-- Current issued prompt: cc-prompt-iteration01.md, succeeding preserved initial
-  cc-prompt.md. Source c0 engineering snapshot has actual default-action and
-  empty-trigger-presence findings; full native/TR acceptance remains pending.
+- Current issued prompt: cc-prompt-iteration02.md, succeeding preserved initial
+  and iteration01. Corrected20bd source/fixture preview was withdrawn before CUA
+  for handwritten inline context glue and unchecked reflection. Full native/TR
+  acceptance remains pending; correction count is two of five.
 - CC: fresh Luna6/high context arc03_trigger_cc. Reviewer: distinct Luna6/high
   arc03_review. CDC: Sol6.1/high. Root owns in-app CUA and isolated exact gates.
 - Prepared immutable input: d257c9e0a4b12be56a62ee17397d560ed918018a; product
@@ -261,3 +262,11 @@ prevention, and naked empty-trigger presence is skipped. Iteration01 preserves
 their narrow repair plus honest programmatic/native labels, isolated counter
 keys and actual classic script preflight. Current four-count page is scoped
 engineering smoke, not the45+15 acceptance matrix. All six rows remain open.
+
+Version1.4 preserves actual20bd fixture-policy finding before CUA: query values
+are embedded in new executable inline JS and unchecked action attributes.
+Iteration02 removes the glue in favor of compiled Lykn context reads and safe
+owned identifiers, coalesces the raw form-attribute-presence source fix, and
+requires fresh staged/IIFE/upstream bytes and known counters. No exploit proof
+or browser result is invented. The real four-count smoke and complete45+15
+acceptance remain separate; all six rows are open.
