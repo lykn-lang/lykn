@@ -101,8 +101,16 @@ actual intermediate state; Complete only after receipt persistence succeeds.
 Root may independently read receiver payload/counters and served bytes.
 
 Source fake respond() calls become actual asynchronous HTTP completion waits,
-with synchronous pre-response DOM assertions made before yielding. Burst delay/
-throttle actions happen in one real JS task through compiled Lykn DOM dispatch,
+with synchronous pre-response DOM assertions made before yielding. Where the original fixture
+imposes response order (such as two changed/from owners updating one target),
+a real HTTP origin may hold its own Response on a pending Promise and expose
+an explicit release control endpoint. The runner releases one real response,
+awaits its actual lifecycle event, then releases the next. Root agreed this
+real-network control: control URLs are excluded from business request counters,
+and all waits have bounded deadlines with concrete missing-event receipts. It
+must not fake XHR/clock/events or choose responses by reimplementing core policy.
+
+Burst delay/throttle actions happen in one real JS task through compiled Lykn DOM dispatch,
 then real elapsed-time/receiver checks; do not stretch a10ms burst across slow
 native CUA actions. Separate native representatives use an observable longer
 configured interval. Record lower-bound/tolerance/deadline honestly, not exact
