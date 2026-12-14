@@ -15,9 +15,12 @@ and repeated values; URL query and URLencoded body construction; basic submitter
 overrides; mutable `configRequest` parameters and headers; request cancellation
 events; and same-origin request checking. The response path includes HX
 headers, `hx-target`/`hx-select`, mutable and cancelable `beforeOnLoad` and
-`beforeSwap` events, the `innerHTML` swap, added/swapping/settling classes,
-basic status handling, and response completion events. `process(root)` can
-activate inserted nodes and recheck changed attributes.
+`beforeSwap` events, ordinary `innerHTML`, `outerHTML`, adjacent-position,
+`delete`, `none`, and `textContent` swaps, swap/settle delays, normal cleanup,
+added/swapping/settling classes, and inserted-node activation during settle.
+Completion events from a detached request element are also delivered to a
+surviving ancestor. `process(root)` can activate inserted nodes and recheck
+changed attributes.
 
 The event detail exposes this route's response-info fields and keeps their
 nested host references live. `requestConfig` exposes the implemented form and
@@ -25,8 +28,8 @@ request fields, but it is not the full upstream input filtering,
 configuration, validation, event, or type surface.
 
 This is not a complete htmx port. Extended trigger grammar and control
-inheritance, multipart/files, the full configuration/extension API, complete
-swap strategies, SSE and published type declarations are not implemented.
+inheritance, multipart/files, the full configuration/extension API, advanced
+swap options, SSE and published type declarations are not implemented.
 Use the normal Lykn CLI workflow for project operations; compiled JavaScript is
 generated output.
 

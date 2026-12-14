@@ -86,7 +86,10 @@
           (obj
             :name name
             :event-target-id (if event:target event:target:id null)
+            :event-target-tag-name (if event:target event:target:tagName null)
             :event-target-connected (if event:target event:target:isConnected null)
+            :event-target-is-main (= event:target (document:querySelector "main"))
+            :event-target-is-body (= event:target document:body)
             :detail-elt-id (if detail:elt detail:elt:id null)
             :detail-target-id (if detail:target detail:target:id null)
             :status (if detail:xhr detail:xhr:status null)
