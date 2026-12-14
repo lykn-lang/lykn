@@ -112,22 +112,21 @@
                           producer:action))))))))))))
 
 (bind school-operations
-  #a(
-    (obj
-      :action "telephone-shop"
-      :preconditions #a("have-phone-book")
-      :adds #a("in-communication-with-shop")
-      :deletes #a())
-    (obj
-      :action "shop-installs-battery"
-      :preconditions #a("car-needs-battery" "in-communication-with-shop")
-      :adds #a("car-works")
-      :deletes #a())
-    (obj
-      :action "drive-son-to-school"
-      :preconditions #a("car-works" "son-at-home")
-      :adds #a("son-at-school")
-      :deletes #a("son-at-home"))))
+  #a((obj
+       :action "telephone-shop"
+       :preconditions #a("have-phone-book")
+       :adds #a("in-communication-with-shop")
+       :deletes #a())
+     (obj
+       :action "shop-installs-battery"
+       :preconditions #a("car-needs-battery" "in-communication-with-shop")
+       :adds #a("car-works")
+       :deletes #a())
+     (obj
+       :action "drive-son-to-school"
+       :preconditions #a("car-works" "son-at-home")
+       :adds #a("son-at-school")
+       :deletes #a("son-at-home"))))
 
 (bind initial-facts #a("have-phone-book" "car-needs-battery" "son-at-home"))
 (bind already (achieve-goal initial-facts "son-at-home" school-operations #a()))
@@ -135,17 +134,16 @@
 (bind unsolved (achieve-goal #a("son-at-home") "son-at-school" school-operations #a()))
 
 (bind cycle-operations
-  #a(
-    (obj
-      :action "cycle-a"
-      :preconditions #a("cycle-b")
-      :adds #a("cycle-a")
-      :deletes #a())
-    (obj
-      :action "cycle-b"
-      :preconditions #a("cycle-a")
-      :adds #a("cycle-b")
-      :deletes #a())))
+  #a((obj
+       :action "cycle-a"
+       :preconditions #a("cycle-b")
+       :adds #a("cycle-a")
+       :deletes #a())
+     (obj
+       :action "cycle-b"
+       :preconditions #a("cycle-a")
+       :adds #a("cycle-b")
+       :deletes #a())))
 (bind cycle (achieve-goal #a() "cycle-a" cycle-operations #a()))
 
 (console:log
