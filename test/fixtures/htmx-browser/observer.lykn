@@ -69,6 +69,8 @@
     (bind original-response detail:serverResponse)
     (bind original-marker (original-response:includes "original-selected-v1"))
     (bind xhr-instance (instanceof detail:xhr XMLHttpRequest))
+    (if (= case-name "no-swap")
+      (set! detail:shouldSwap false))
     (if positive-case
       (set! detail:serverResponse mutation)
       (event:preventDefault))
