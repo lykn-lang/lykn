@@ -65,6 +65,13 @@ pub fn expand(
     file_path: Option<&Path>,
     imports: Option<&HashMap<String, String>>,
 ) -> Result<Vec<SExpr>, LyknError> {
+    let raw_kernel_file = file_path
+        .and_then(Path::extension)
+        .is_some_and(|extension| extension == "lyk");
+    let forms: Vec<SExpr> = forms
+        .into_iter()
+        .map(|form| mark_raw_kernel_let_roles(form, raw_kernel_file, false))
+        .collect();
     // Quick scan: do any forms contain macro definitions or import directives?
     let has_macros = forms.iter().any(|f| {
         if let SExpr::List { values, .. } = f
@@ -111,6 +118,46 @@ pub fn expand(
     let forms = pass2::expand_all(forms, &mut deno, &env)?;
 
     Ok(forms)
+}
+
+/// Preserve kernel declaration roles before resolver and macro walkers inspect
+/// binding patterns. In `.lyk` files every executable `let` is a kernel
+/// declaration; in surface files only a `for` initializer's kernel `let` has
+/// that role. Quoted syntax remains data.
+fn mark_raw_kernel_let_roles(form: SExpr, raw_kernel_file: bool, for_initializer: bool) -> SExpr {
+    let SExpr::List { mut values, span } = form else {
+        return form;
+    };
+    let head = values.first().and_then(SExpr::as_atom).map(str::to_string);
+    if matches!(head.as_deref(), Some("quote" | "quasiquote")) {
+        return SExpr::List { values, span };
+    }
+    let is_raw_let = head.as_deref() == Some("let") && (raw_kernel_file || for_initializer);
+    if is_raw_let {
+        values[0] = SExpr::atom("kernel:let", values[0].span());
+    }
+    if is_raw_let {
+        if values.len() > 2 {
+            values[2] = mark_raw_kernel_let_roles(values[2].clone(), raw_kernel_file, false);
+        }
+    } else if head.as_deref() == Some("object") {
+        for member in values.iter_mut().skip(1) {
+            if let SExpr::List { values: parts, .. } = member {
+                for value in parts.iter_mut().skip(1) {
+                    *value = mark_raw_kernel_let_roles(value.clone(), raw_kernel_file, false);
+                }
+            } else {
+                *member = mark_raw_kernel_let_roles(member.clone(), raw_kernel_file, false);
+            }
+        }
+    } else {
+        for index in 1..values.len() {
+            let initializer = head.as_deref() == Some("for") && index == 1;
+            values[index] =
+                mark_raw_kernel_let_roles(values[index].clone(), raw_kernel_file, initializer);
+        }
+    }
+    SExpr::List { values, span }
 }
 
 #[cfg(test)]

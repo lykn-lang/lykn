@@ -211,6 +211,14 @@ fn expand_children_scoped(
     env: &MacroEnv,
     scope: &mut Vec<String>,
 ) -> Result<Vec<SExpr>, LyknError> {
+    if matches!(
+        form.as_list()
+            .and_then(|items| items.first())
+            .and_then(SExpr::as_atom),
+        Some("object" | "kernel:object")
+    ) {
+        return expand_object_properties(values, deno, env, scope);
+    }
     match crate::resolver::scope_plan(form, scope) {
         crate::resolver::ScopePlan::Sequence => expand_seq(values, deno, env, scope),
         crate::resolver::ScopePlan::Body { names, body_start } => {
@@ -284,12 +292,18 @@ fn expand_children_scoped(
             let mark = scope.len();
             let mut expanded_items = items.clone();
             for slot in slots {
+                expanded_items[slot.name_index] = expand_binding_pattern_defaults(
+                    items[slot.name_index].clone(),
+                    deno,
+                    env,
+                    scope,
+                )?;
                 expanded_items[slot.value_index] =
                     expand_expr(items[slot.value_index].clone(), deno, env, scope)?
                         .unwrap_or_else(|| items[slot.value_index].clone());
                 scope.extend(
                     crate::binding::binding_names_in_pattern(
-                        &items[slot.name_index],
+                        &expanded_items[slot.name_index],
                         crate::binding::BindingKind::Bind,
                     )
                     .into_iter()
@@ -356,6 +370,117 @@ fn expand_children_scoped(
             expand_class(form, values, &layout, deno, env, scope)
         }
     }
+}
+
+fn expand_object_properties(
+    values: &[SExpr],
+    deno: &mut DenoSubprocess,
+    env: &MacroEnv,
+    scope: &mut Vec<String>,
+) -> Result<Vec<SExpr>, LyknError> {
+    let mut out = values.to_vec();
+    for property in out.iter_mut().skip(1) {
+        let role = crate::semantic_roles::object_property_role(property);
+        if role == crate::semantic_roles::ObjectPropertyRole::Shorthand {
+            continue;
+        }
+        if role == crate::semantic_roles::ObjectPropertyRole::Value {
+            *property = expand_expr(property.clone(), deno, env, scope)?
+                .unwrap_or_else(|| property.clone());
+            continue;
+        }
+        let SExpr::List {
+            values: original,
+            span,
+        } = property
+        else {
+            continue;
+        };
+        let mut parts = original.clone();
+        match role {
+            crate::semantic_roles::ObjectPropertyRole::Dynamic => {
+                if let Some(key) = parts.first_mut() {
+                    *key =
+                        expand_expr(key.clone(), deno, env, scope)?.unwrap_or_else(|| key.clone());
+                }
+            }
+            crate::semantic_roles::ObjectPropertyRole::Computed => {
+                if let Some((mut marker, marker_span)) = parts.first().and_then(|item| {
+                    if let SExpr::List { values, span } = item {
+                        Some((values.clone(), *span))
+                    } else {
+                        None
+                    }
+                }) {
+                    if let Some(key) = marker.get_mut(1) {
+                        *key = expand_expr(key.clone(), deno, env, scope)?
+                            .unwrap_or_else(|| key.clone());
+                    }
+                    parts[0] = SExpr::List {
+                        values: marker,
+                        span: marker_span,
+                    };
+                }
+            }
+            crate::semantic_roles::ObjectPropertyRole::Pair
+            | crate::semantic_roles::ObjectPropertyRole::Shorthand
+            | crate::semantic_roles::ObjectPropertyRole::Value => {}
+        }
+        if let Some(value) = parts.get_mut(1) {
+            *value = expand_expr(value.clone(), deno, env, scope)?.unwrap_or_else(|| value.clone());
+        }
+        *property = SExpr::List {
+            values: parts,
+            span: *span,
+        };
+    }
+    Ok(out)
+}
+
+fn expand_binding_pattern_defaults(
+    pattern: SExpr,
+    deno: &mut DenoSubprocess,
+    env: &MacroEnv,
+    scope: &mut Vec<String>,
+) -> Result<SExpr, LyknError> {
+    let SExpr::List { mut values, span } = pattern else {
+        return Ok(pattern);
+    };
+    let head = values.first().and_then(SExpr::as_atom);
+    if head == Some("default") {
+        if let Some(binding) = values.get(1).cloned() {
+            values[1] = expand_binding_pattern_defaults(binding, deno, env, scope)?;
+        }
+        if let Some(default) = values.get(2).cloned() {
+            values[2] = expand_expr(default, deno, env, scope)?.unwrap_or(values[2].clone());
+        }
+    } else if head == Some("rest") {
+        if let Some(binding) = values.get(1).cloned() {
+            values[1] = expand_binding_pattern_defaults(binding, deno, env, scope)?;
+        }
+    } else if matches!(head, Some("array" | "object")) {
+        for member in values.iter_mut().skip(1) {
+            let SExpr::List { values: parts, .. } = member else {
+                continue;
+            };
+            match parts.first().and_then(SExpr::as_atom) {
+                Some("default" | "rest" | "array" | "object") => {
+                    *member = expand_binding_pattern_defaults(member.clone(), deno, env, scope)?;
+                }
+                Some("alias") => {
+                    if let Some(binding) = parts.get(2).cloned() {
+                        parts[2] = expand_binding_pattern_defaults(binding, deno, env, scope)?;
+                    }
+                    if let Some(default) = parts.get(3).cloned() {
+                        parts[3] =
+                            expand_expr(default, deno, env, scope)?.unwrap_or(parts[3].clone());
+                    }
+                }
+                _ => {}
+            }
+        }
+    }
+    Ok(SExpr::List { values, span })
 }
 
 fn expand_source_function(

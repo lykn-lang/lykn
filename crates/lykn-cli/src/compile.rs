@@ -664,6 +664,38 @@ mod tests {
     }
 
     #[test]
+    fn compile_source_lyk_preserves_raw_let_pattern_and_object_property_roles() {
+        let source = "(let (array first) (array 42)) (const item (object (let 42))) (console:log first (get item \"let\"))";
+        let emitted = compile_source(source, Some(Path::new("raw-kernel.lyk")), false, false)
+            .expect("raw kernel declarations and object property keys compile");
+        assert!(emitted.contains("let [first] = [42];"), "{emitted}");
+        assert!(emitted.contains("let: 42"), "{emitted}");
+    }
+
+    #[test]
+    fn compile_source_lykn_preserves_kernel_for_initializer_pattern() {
+        let source =
+            "(for (let (array index) (array 0)) (< index 2) (++ index) (console:log index))";
+        let emitted = compile_source(source, Some(Path::new("raw-loop.lykn")), false, false)
+            .expect("kernel for initializer pattern compiles");
+        assert!(emitted.contains("let [index] = [0]"), "{emitted}");
+    }
+
+    #[test]
+    fn compile_source_expands_macro_in_scoped_let_pattern_default() {
+        let source = "(macro default-probe () `40) (console:log (let ((array (default x (default-probe))) #a()) x))";
+        let emitted = compile_source(
+            source,
+            Some(Path::new("let-pattern-default.lykn")),
+            false,
+            false,
+        )
+        .expect("pattern default macro expands in scoped let");
+        assert!(emitted.contains("x = 40"), "{emitted}");
+        assert!(!emitted.contains("defaultProbe"), "{emitted}");
+    }
+
+    #[test]
     fn compile_source_strict_allows_operators_and_surface() {
         // DD-58 strict rejects ONLY the 5 declaration forms; operators
         // (`===`/`&&`/`==`) and surface forms stay legal.

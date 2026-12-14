@@ -290,8 +290,7 @@ export function classifySurfaceForm(head, args) {
       }
       return BindGroup(parseBindGroup(args));
     case "let": {
-      if (args.length === 2 && (args[0]?.type === "atom" ||
-        (args[0]?.type === "list" && ["array", "object"].includes(args[0].values[0]?.value)))) {
+      if (args.length === 2 && args[0]?.type === "atom") {
         return null;
       }
       if (args.length < 2 || args[0]?.type !== "list") {
