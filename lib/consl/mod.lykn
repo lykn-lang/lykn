@@ -21,13 +21,44 @@
     "timeLog"
     "timeEnd"))
 
-(bind consl (obj))
+(func
+  read-native-member
+  :args
+  (:any key)
+  :returns
+  :any
+  :body
+  (bind host globalThis:console)
+  (bind value (Reflect:get host key host))
+  (? (= (js:typeof value) "function") (js:bind value host) value))
+
+(func
+  projected-native-descriptor
+  :args
+  (:any key)
+  :returns
+  :any
+  :body
+  (bind host globalThis:console)
+  (bind native-descriptor (Reflect:get-own-property-descriptor host key))
+  (?
+    (= native-descriptor undefined)
+    undefined
+    (obj
+      :configurable
+      true
+      :enumerable
+      native-descriptor:enumerable
+      :get
+      (fn () (read-native-member key)))))
+
+(bind consl-target (obj))
 
 (for-of
   native-name
   standard-console-methods
   (Object:define-property
-    consl
+    consl-target
     native-name
     (obj
       :enumerable
@@ -38,5 +69,58 @@
         (bind host globalThis:console)
         (bind member (get host native-name))
         (js:bind member host)))))
+
+(func
+  current-own-keys
+  :returns
+  :array
+  :body
+  (bind host globalThis:console)
+  (bind host-keys (Reflect:own-keys host))
+  (bind result (Array:from host-keys))
+  (bind seen (new Set host-keys))
+  (for-of
+    key
+    (Reflect:own-keys consl-target)
+    (if (not (seen:has key)) (do (seen:add key) (result:push key))))
+  result)
+
+(bind
+  consl-handler
+  (obj
+    :get
+    (fn
+      (:any target :any key :any receiver)
+      (?
+        (Object:hasOwn target key)
+        (Reflect:get target key receiver)
+        (read-native-member key)))
+    :has
+    (fn
+      (:any target :any key)
+      (or (Object:hasOwn target key) (Reflect:has globalThis:console key)))
+    :own-keys
+    (fn (:any target) (current-own-keys))
+    :get-own-property-descriptor
+    (fn
+      (:any target :any key)
+      (?
+        (Object:hasOwn target key)
+        (Reflect:get-own-property-descriptor target key)
+        (projected-native-descriptor key)))
+    :get-prototype-of
+    (fn (:any target) (Reflect:get-prototype-of globalThis:console))
+    :set
+    (fn (:any target :any key :any value :any receiver) false)
+    :define-property
+    (fn (:any target :any key :any descriptor) false)
+    :delete-property
+    (fn (:any target :any key) false)
+    :prevent-extensions
+    (fn (:any target) false)
+    :set-prototype-of
+    (fn (:any target :any prototype) false)))
+
+(bind consl (new Proxy consl-target consl-handler))
 
 (export default consl)
