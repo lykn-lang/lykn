@@ -2,7 +2,7 @@
 project: project09-htmx-port
 arc: 03
 status: active
-version: "1.2"
+version: "1.3"
 planned-release: null
 ---
 
@@ -70,8 +70,8 @@ real escalation, not authority to reset by renaming.
 
 | Slice | Capability and dependency |
 | --- | --- |
-| [01 DOM process lifecycle](slice01-dom-process-lifecycle/slice-plan.md) | Startup BODY load, safe public process/re-init, process callbacks, dynamic disable and ordinary target ownership. Builds on accepted Arc02 requests/swaps. |
-| [02 DOM queries and inheritance](slice02-dom-queries-and-inheritance/slice-plan.md) | Extended target queries, exact inheritance/disinherit and shared select/swap policy, including local/global/host query boundaries. |
+| [01 DOM process lifecycle](slice01-dom-process-lifecycle/slice-plan.md) | Closed locally at1539449b; six independently accepted bounded rows. Startup/process/disable/ordinary-target capability; exact upstream assertion partials retained in child reconciliation. |
+| [02 DOM queries and inheritance](slice02-dom-queries-and-inheritance/slice-plan.md) | Active from153: extended target queries, exact inheritance/disinherit and shared select/swap policy, including local/global/host query boundaries. |
 | 03 Configuration and startup | Config schema/default identity, meta replacement/consumption, indicator styles, wildcard processing and remaining startup policy. A field's presence does not prove its effective policy; those cases stay with their consumers. |
 | 04 Trigger language and native activation | Tokenization, events/filters/modifiers/from/target/once/changed/delay/throttle, polling/reveal/intersect, focused submitter behavior and native lifecycle. |
 | 05 Request values and validation | Include/params/vals/vars, full FormData proxy/coercion, validation/multipart, request/headers/confirm/prompt and public values composition. |
@@ -110,6 +110,10 @@ No missing evidence is converted into product parity or a justified no-op.
 
 ## Version history
 
+- v1.3, 2026-12-14: Close bounded S01 at153 with independent six-row acceptance,
+  real47-action root evidence and exact final gates. Full FC-01 remains open,
+  including method-specific/CSS-parent/outer/load and sequence replay assertions.
+  Dispatch S02 on the verified lease without a per-slice permission pause.
 - v1.2, 2026-12-14: Preserve malformed-trailer original proposals; root directed
   a new successor from releasedfede, exact seven-path restore and one correctly
   trailed commit76088efa. Full tree equals reviewed357e/d60 at4cf0e98a. No existing

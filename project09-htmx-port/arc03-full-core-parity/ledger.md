@@ -9,3 +9,9 @@
 | FC-05 | Full public API and extension host work for actual consumers | Accepted Slice09/10, native API/representative extension and graph proof | correctness-grade | Full core/SSE prerequisite | open | | Actual SSE remains Arc04. |
 | FC-06 | Final core package and child capabilities compose without unexplained differences | Fresh build/dist/generated-manifest consumer, actual ESM/IIFE, full case walk, independent arc composition | correctness-grade | Project HT-02 | open | | Useful declarations/adapters/full delivery retained by Arc05. |
 | FC-07 | All retained findings and tactical holds have explicit resolutions | Silent-drop walk, exact gates, independent judgment and CDC arc retrospective | serious | CF3.2 | open | | Open ordinary core blocker prevents complete status. |
+
+Current child evidence: [S01 accepted six-row reconciliation](slice01-dom-process-lifecycle/cdc-verification.md)
+at source1539449b supports only its bounded DOM lifecycle capability. S02 is
+active on the verified lease. FC-01 and every arc composition row remain open;
+exact method/CSS-parent/outer/load and sequence assertions keep the child-recorded
+future owners. No project core-parity acceptance is inferred from child closure.

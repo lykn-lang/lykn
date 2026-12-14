@@ -1,6 +1,6 @@
 ---
-status: planned
-version: "1.0"
+status: active
+version: "1.1"
 ---
 
 # DOM queries and inheritance
@@ -8,8 +8,8 @@ version: "1.0"
 Entry source is exact1539449b40084f9973a742a71a456ed20d790a6a on active branch
 `codex/project09-arc03-core-parity-verified`, worktree
 `/Users/oubiwann/lab/lykn/lang/.worktrees/project09-arc03-core`. Root exact gates
-and native S01 proof pass; implementation waits for CDC's S01 independent
-acceptance/dispatch message. Intake may prepare while final review completes.
+and native S01 proof pass; CDC independently reconciled the accepted six-row
+S01 result and dispatched S02 under promptd67b9908 without an Operator pause.
 The complete open set is this plan, ledger.md and cc-prompt.md. Runtimee987009a
 was inspected at this immutable entry; compiler remains frozen419ea3e2 from
 released openingfede. Arc03 authority/models and source-only workflow persist.
@@ -99,6 +99,8 @@ design blocks entry after independent Slice01 acceptance.
 
 ## Version history
 
+- v1.1, 2026-12-14: S01 independently accepted and S02 dispatched from exact153;
+  source lease/model/allowlist unchanged, scope remains queries/inheritance.
 - v1.0, 2026-12-14: Freeze exact source/lease and full open set with worked
   helper-consumer integration; entry remains held only for S01 acceptance.
 - v0.1, 2026-12-14: Prepared source-grounded compact successor during Slice01;

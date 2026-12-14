@@ -1,6 +1,6 @@
 ---
-status: active
-version: "1.2"
+status: complete
+version: "1.3"
 ---
 
 # DOM process lifecycle
@@ -84,6 +84,10 @@ architecture decision is delegated to CC. Five correction iterations maximum.
 
 ## Version history
 
+- v1.3, 2026-12-14: All six bounded criteria independently accepted at1539449b;
+  root final gates/native receipts and reviewer package/source proof reconciled.
+  Exact upstream assertion partials retain owners in CDC verification/FC-01.
+  S02 continues autonomously on the same verified lease; no integration implied.
 - v1.2, 2026-12-14: Root-directed new successor from openingfede preserves
   reviewed tree4cf0e98a without rebasing or replacing old proposals. Active
   branch is the verified successor; issued prompts and old source receipts keep
