@@ -90,3 +90,10 @@ branch advanced separately. Review remains on the original task base.
 defect into the current correction. A zero-binding `let` must still
 own a lexical region. CDC reproduced public JS statement leakage and
 value failure, and native direct-tail redeclaration, at `15196ca1`.
+
+[Iteration 05](cc-prompt-iteration05.md) adds the reproduced macro
+default-expression regression to this same correction. The native and
+public source paths must expand the executable leaves of binding patterns.
+The dispatch correction's raw-kernel controls now include patterned
+`.lyk` declarations and patterned numeric `for` initializers in
+`.lykn`, both reproduced on the old and initial candidate compilers.
