@@ -3,8 +3,9 @@
 Current 2026-12-14 — Arc07 authorized Autonomous: Duncan selects core
 check/compile/run and statically linked native Rust shipped providers. Execute
 the two-slice arc in arc07-command-catalogue/arc-plan.md; S01's reviewed initial
-prompt opens catalogue/static alphabetic help, then S02 opens genuine native
-fmt after S01 acceptance. Same retained Luna6/high CC, Sol6.1/high CDC/slice
+prompt delivered catalogue/static alphabetic help: S01closed8/8 at9ff with
+fullmake0/independent9native0, correction1/5. Arc1done8open9; detailed S02 opens
+genuine native fmt next. Same retained Luna6/high CC, Sol6.1/high CDC/slice
 review and independent final composition contexts; no model substitution.
 Task branch codex/cli-command-catalogue starts clean7a5db68775731931c081119860bc5557715a4cdc
 in the existing attached cli-plugin-onboarding/lang checkout. CDC owns project

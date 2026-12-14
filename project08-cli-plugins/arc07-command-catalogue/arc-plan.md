@@ -2,7 +2,7 @@
 arc: arc07-command-catalogue
 project: project08-cli-plugins
 status: active
-version: "0.1"
+version: "0.2"
 implementation-source: release/0.6.x
 ---
 
@@ -15,6 +15,12 @@ remains historical design evidence. Duncan now explicitly selected `check`,
 authorized this whole finite arc in Autonomous Mode with the same models.
 This resolves those proposal choices; it does not implement or authorize
 Arcs08–12, project-owned mdify setup, book rewriting or renewed Arc06 UAT.
+
+Current: S01 closes8/8 locally at9ff6e5f1c6759a9f2cdc261043c95e5ba782dc7e
+after actual fullmake0 and independent9/native0; [verification](slice01-unified-command-catalogue/cdc-verification.md).
+Arc1done8open9; S02 detailed open set is next under existing authorization.
+All11 shipped roots still use legacy paths until S02; no native-fmt/arc close,
+Linux or release integration/publication is claimed by this S01 acceptance.
 
 ## Accepted outcome and inventory
 
@@ -43,7 +49,7 @@ ABI. No runtime/dependency/crate-per-command/SDK/plugin-grammar expansion.
 
 | Slice | Usable result | Dependencies and delivery |
 |---|---|---|
-|[S01 unified catalogue](slice01-unified-command-catalogue/slice-plan.md)|Merged/static root help, sorted nested help and protected ownership from one catalogue; external tails preserved|Pinned current CLI; reviewed usable task-branch candidate. All11 non-core roots, including fmt, explicitly remain legacy in this interim increment.|
+|[S01 unified catalogue](slice01-unified-command-catalogue/slice-plan.md)|CLOSED8/8 locally at9ff: merged/static root help, sorted nested help and protected ownership; external tails preserved|Actual fullmake0/independent9/native0. All11 non-core roots, including fmt, explicitly remain legacy in this interim increment.|
 |S02 native fmt provider|Real registered native formatter with typed return to host, copied-binary/no-Deno operation and retained formatting semantics; current source guidance|Accepted S01. Only fmt leaves the legacy adapter; the other10 remain explicitly assigned above. Detailed open set at handoff, not a speculative prompt now.|
 
 Both increments include affected tests, source docs and canonical full `make
@@ -142,8 +148,10 @@ network/rebase/final transport and protected incoming work. Use named paths,
 protected codehome mutations escalate up front. No blanket staging or force.
 
 Arc06 remote permissions/witness limits do NOT apply. Linux proof and release
-integration/publication effects stay held until root obtains the needed
-concrete scoped authority on a reviewable final payload. Existing normal source
+integration/publication effects await root's concrete reviewed-payload
+authorization disposition. Root assesses persistent explicit release instructions
+and current whole-arc authority; contributors gain no remote permission or old
+witness budget. Existing normal source
 push triggers six Ubuntu jobs (including ignored Rust integration, bundle-size
 and publishing tests); no new workflow or VM survey. Prepare all independent
 local work first and leave unavailable proof explicit, never call old CI green
@@ -157,6 +165,10 @@ permission widening. No book writes or final-book alignment claim; commands
 retain their spelling, full book rewrite remains Arc12 and UAT stays held.
 
 ## Version history
+
+- v0.2 — 2026-12-14: S01 closes8/8 at9ff after correction1/5, actual current
+  fullmake0 and independent9/native0; arc1done8open, S02 next. Original failures
+  and evidence limits retained; final platform/composition/delivery remain open.
 
 - v0.1 — 2026-12-14: user accepts core/native boundary; root approves two
   useful slices and static help preservation policy. Initial S01 packet opens

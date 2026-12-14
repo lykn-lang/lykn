@@ -1,0 +1,68 @@
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.07s
+     Running unittests src/main.rs (target/debug/deps/lykn-721aa3a2b880f150)
+
+running 2 tests
+test command_host::tests::reserved_aliases_come_from_actual_clap_metadata ... ok
+test command_host::tests::built_in_inventory_is_reflected_from_the_prepared_clap_tree ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 263 filtered out; finished in 0.00s
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.05s
+     Running unittests src/main.rs (target/debug/deps/lykn-721aa3a2b880f150)
+
+running 1 test
+test plugins::tests::admitted_metadata_reports_each_existing_provider_backend ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 264 filtered out; finished in 0.00s
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.05s
+     Running unittests src/main.rs (target/debug/deps/lykn-721aa3a2b880f150)
+
+running 1 test
+test tests::reserved_names_follow_built_clap_commands_aliases_and_synthetic_help ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 264 filtered out; finished in 0.00s
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.04s
+     Running unittests src/main.rs (target/debug/deps/lykn-721aa3a2b880f150)
+
+running 1 test
+test tests::core_only_command_build_clears_external_parser_and_setting ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 264 filtered out; finished in 0.00s
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.05s
+     Running tests/plugins_executable.rs (target/debug/deps/plugins_executable-799f7b0bff0daa88)
+
+running 4 tests
+test malformed_namespace_missing_program_and_absent_project_have_defined_results ... ok
+test real_child_receives_exact_tail_context_cwd_io_and_exit_status ... ok
+test duplicates_core_collisions_escape_and_unknown_suggestions_are_safe ... ok
+test catalogue_is_static_sorted_and_diagnostics_are_isolated ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.42s
+
+lykn language toolchain
+
+Usage: lykn <COMMAND>
+
+Commands:
+  add      Add an exact-pinned registry dependency to the root project.json
+  build    Build all workspace packages to target/lykn/build/
+  check    Check .lykn source semantics
+  compile  Compile .lykn to JavaScript
+  dist     Stage all workspace packages into target/lykn/dist/ for publishing
+  fmt      Format .lykn files
+  help     Print this message or the help of the given subcommand(s)
+  link     Point a dependency at a local build for development (git-ignored overlay)
+  lint     Lint lykn source (.lykn) for idiom/style issues
+  new      Create a new lykn project
+  plugin   Inspect registered plugin commands
+  publish  Publish package(s)
+  run      Run a .lykn or .js file
+  test     Run tests via Deno
+  unlink   Remove a local override, restoring the committed registry pin
+
+Options:
+  -h, --help     Print help
+  -V, --version  Print version

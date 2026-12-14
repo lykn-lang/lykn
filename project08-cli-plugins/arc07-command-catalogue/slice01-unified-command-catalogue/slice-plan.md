@@ -1,9 +1,9 @@
 # Arc07 S01 — unified command catalogue and static help
 
-2026-12-14; initial assignment issued after root's complete packet review PASS.
-[Arc contract](../arc-plan.md), [acceptance ledger](ledger.md). Current assignment:
-`cc-prompt-iteration01.md`, bounded test-only trait-import correction after the
-first committed gate failed. CC ack precedes the renewed one-path source lease.
+2026-12-14; CLOSED8/8 at9ff after [independent CDC PASS](cdc-verification.md),
+[close](closing-report.md) and [retro](cdc-retrospective.md). [Arc contract](../arc-plan.md),
+[acceptance ledger](ledger.md). Initial and correction01 assignments are complete;
+their issued texts remain immutable. Used1/5 corrections; all source/output leases returned.
 
 ## Useful increment and boundaries
 
@@ -133,7 +133,8 @@ verified pinned Clap source APIs/string feature. Root approved two-slice spine,
 help policy and clone/order mechanism. No unresolved S01 product decision.
 Root read the complete five-file packet and approved recipe/read manifest/oracles.
 Fresh root checks confirm task/local/GitHub source7a5 and nondivergent planning1c399.
-No runtime/gate/implementation result is claimed yet.
+Current acceptance/native gate evidence is in CDC verification; those initial
+readiness observations are retained as pre-execution history.
 
 ## Ownership and records
 
@@ -152,4 +153,4 @@ fresh GH/local-release check, explicit path list/body file/adjacent trailers.
 | Assignment | Date/predecessor | Status |
 |---|---|---|
 |`arc07-command-catalogue/slice01-unified-command-catalogue/cc-prompt.md`|2026-12-14, initial|Issued after root full-packet PASS/fresh refs; coherent CC readback then explicit source lease; executed corrections0/5.|
-|`arc07-command-catalogue/slice01-unified-command-catalogue/cc-prompt-iteration01.md`|2026-12-14,466|First fullmake MAKE2 at test-module trait scope; bounded cfg(test) import, focused2 and current full gate. Prior focused pass predates import removal; original full raw absent/tool receipt attested. Correction1/5; no rows accepted.|
+|`arc07-command-catalogue/slice01-unified-command-catalogue/cc-prompt-iteration01.md`|2026-12-14,466|Completed9ff: one cfg(test) import, committed catalogue2/package0/fullmake0, independent9/native0. OriginalMAKE2/rawlimit/focusgap retained. Accepted8/8; correction1/5.|
