@@ -7,7 +7,8 @@
     :candidate-late "target/lykn/htmx-browser/candidate-late.js"
     :process-esm "target/lykn/htmx-browser/process-esm.js"
     :process-upstream "target/lykn/htmx-browser/process-upstream.js"
-    :observer "target/lykn/htmx-browser/observer.js"))
+    :observer "target/lykn/htmx-browser/observer.js"
+    :classic "target/lykn/htmx-browser/classic.js"))
 (bind request-counts (new Map))
 (bind request-records (new Map))
 (bind original-fragment
@@ -38,20 +39,83 @@
           "<script type=\"module\" src=\"/candidate-late.js\"></script><script type=\"module\" src=\"/observer.js\"></script>"
           (template "<script type=\"module\" src=\"/candidate-esm.js\"></script>" (if process-case process-driver "") "<script type=\"module\" src=\"/observer.js\"></script>")))))
   (bind route (template "/fragment?mode=" mode "&case=" case-name))
-  (bind action (if (or (= alias "data") process-case) "data-hx-get" "hx-get"))
-  (bind route-value (if process-case (template "/fragment?mode=" mode "&case=stale") route))
+  (bind request-form-case
+    (or (= case-name "post-form") (= case-name "get-form") (= case-name "delete-form") (= case-name "put-form")
+      (= case-name "config-mutate") (= case-name "config-cancel") (= case-name "beforeRequest-cancel")
+      (= case-name "beforeSend-cancel") (= case-name "config-verb") (= case-name "submitter-override")))
+  (bind form-verb
+    (if (or (= case-name "get-form") (= case-name "config-verb")) "get"
+      (if (= case-name "delete-form") "delete"
+        (if (= case-name "put-form") "put" "post"))))
+  (bind request-route
+    (if (or request-form-case (= case-name "204") (= case-name "404") (= case-name "cancelled404"))
+      (template "/receive?mode=" mode "&case=" case-name)
+      route))
+  (bind action
+    (if process-case "data-hx-get"
+      (if request-form-case (template "hx-" form-verb)
+        (if (= alias "data") "data-hx-get" "hx-get"))))
+  (bind route-value
+    (if process-case
+      (template "/fragment?mode=" mode "&case=stale")
+      (if (or (= case-name "204") (= case-name "404") (= case-name "cancelled404"))
+        request-route
+        route)))
   (bind trigger
-    (if (= case-name "anchor")
+    (if request-form-case
+      (template
+        "<form id=\"request-form\" " action "=\"" request-route "\" hx-target=\"#swap-target\" hx-select=\"#fragment-selected\" hx-swap=\"innerHTML swap:0ms settle:0ms\">"
+        "<input name=\"tag\" value=\"red\"><input name=\"tag\" value=\"blue\">"
+        "<input name=\"checked\" type=\"checkbox\" value=\"yes\" checked><input name=\"unchecked\" type=\"checkbox\" value=\"no\">"
+        "<input name=\"radio\" type=\"radio\" value=\"left\" checked><input name=\"radio\" type=\"radio\" value=\"right\">"
+        "<input name=\"disabled\" value=\"omit\" disabled><fieldset disabled><input name=\"fieldset\" value=\"omit\"></fieldset>"
+        "<select name=\"colors\" multiple><option value=\"red\" selected>Red</option><option value=\"green\">Green</option><option value=\"blue\" selected>Blue</option></select>"
+        "<textarea name=\"note\">two words & plus+</textarea>"
+        (if (= case-name "submitter-override")
+          (template "<button id=\"run-response\" type=\"submit\" name=\"intent\" value=\"normal\" formmethod=\"patch\" formaction=\"/receive?mode=" mode "&case=" case-name "&source=submitter\">Submit PATCH override</button></form>")
+          "<button id=\"run-response\" type=\"submit\" name=\"intent\" value=\"save\">Submit form</button></form>"))
+      (if (= case-name "change")
+        (template "<input id=\"run-response\" type=\"checkbox\" name=\"changed\" value=\"yes\" " action "=\"" route-value "\" hx-target=\"#swap-target\" hx-select=\"#fragment-selected\" hx-swap=\"innerHTML swap:0ms settle:0ms\">")
+      (if (= case-name "anchor")
       (template "<a id=\"run-response\" href=\"/navigation\" " action "=\"" route-value "\" hx-target=\"#swap-target\" hx-select=\"#fragment-selected\" hx-swap=\"innerHTML swap:0ms settle:0ms\">Run response</a>")
       (if (= case-name "form")
         (template "<form action=\"/navigation\" method=\"get\"><button id=\"run-response\" type=\"submit\" " action "=\"" route-value "\" hx-target=\"#swap-target\" hx-select=\"#fragment-selected\" hx-swap=\"innerHTML swap:0ms settle:0ms\">Run response</button></form>")
-        (template "<button id=\"run-response\" " action "=\"" route-value "\" hx-target=\"#swap-target\" hx-select=\"#fragment-selected\" hx-swap=\"" (if (= case-name "delay") "innerHTML" "innerHTML swap:0ms settle:0ms") "\">Run response</button>"))))
+        (template "<button id=\"run-response\" " action "=\"" route-value "\" hx-target=\"#swap-target\" hx-select=\"#fragment-selected\" hx-swap=\"" (if (= case-name "delay") "innerHTML" "innerHTML swap:0ms settle:0ms") "\">Run response</button>"))))))
   (template
     "<!doctype html><html><head><meta charset=\"utf-8\"><title>" mode " " case-name "</title>" script
     "</head><body><main><h1>" mode " " case-name "</h1>" trigger
     "<output id=\"observer-status\">Loading observer</output><div id=\"swap-target\">initial-target</div>"
     "<aside id=\"swap-sibling\">sibling-untouched</aside><h2>Final observation</h2>"
     "<pre id=\"final-observation\">Waiting for one response</pre></main></body></html>"))
+
+(async (func record-receiver
+  :args (:any request :any url)
+  :returns :object
+  :body
+  (bind key (template (url:searchParams:get "mode") "-" (url:searchParams:get "case")))
+  (bind count (?? (request-counts:get key) 0))
+  (bind body-present (!= request:body null))
+  (bind body (await (request:text)))
+  (request-counts:set key (+ count 1))
+  (request-records:set key
+    (obj
+      :method request:method
+      :url (+ url:pathname url:search)
+      :content-type (request:headers:get "content-type")
+      :hx-request (request:headers:get "HX-Request")
+      :hx-trigger (request:headers:get "HX-Trigger")
+      :hx-trigger-name (request:headers:get "HX-Trigger-Name")
+      :hx-target (request:headers:get "HX-Target")
+      :hx-current-url (request:headers:get "HX-Current-URL")
+      :config-header (request:headers:get "X-Lykn-Config")
+      :body-present body-present
+      :body body))
+  (bind case-name (url:searchParams:get "case"))
+  (if (= case-name "204")
+    (new Response null (obj :status 204))
+    (if (or (= case-name "404") (= case-name "cancelled404"))
+      (new Response "missing" (obj :status 404))
+      (new Response original-fragment (obj :headers (new Headers #a(#a("content-type" "text/html; charset=utf-8")))))))))
 
 (Deno:serve (obj :hostname "127.0.0.1" :port port)
   (async
@@ -79,10 +143,14 @@
                 (if (url:pathname:startsWith "/pkg/htmx/")
                   (do
                     (bind name (url:pathname:replace "/pkg/htmx/" ""))
-                    (if (or (= name "mod.js") (= name "runtime.js") (= name "browser.js") (= name "classic.js"))
+                    (if (= name "classic.js")
+                      (response (await (Deno:read-text-file (get candidate-files :classic))) "text/javascript; charset=utf-8")
+                      (if (or (= name "mod.js") (= name "runtime.js") (= name "browser.js"))
                       (response (await (Deno:read-text-file (template dist-root name))) "text/javascript; charset=utf-8")
-                      (new Response "not found" (obj :status 404))))
-                  (if (= path "/fragment")
+                      (new Response "not found" (obj :status 404)))))
+                  (if (= path "/receive")
+                    (await (record-receiver request url))
+                    (if (= path "/fragment")
                     (do
                       (bind key (template (url:searchParams:get "mode") "-" (url:searchParams:get "case")))
                       (bind count (?? (request-counts:get key) 0))
@@ -106,4 +174,4 @@
                               :count (?? (request-counts:get key) 0)
                               :request (?? (request-records:get key) null)))
                           "application/json; charset=utf-8"))
-                      (new Response "not found" (obj :status 404))))))))))))))))
+                      (new Response "not found" (obj :status 404)))))))))))))))))

@@ -14,15 +14,18 @@
   (bind before-on-load-xhr (cell null))
   (bind before-swap-xhr-is-real (cell false))
   (bind before-on-load-and-swap-share-xhr (cell false))
+  (bind config-request-observation (cell null))
+  (bind before-request-cancelled (cell false))
+  (bind before-send-default-prevented (cell false))
   (bind native-click-default-prevented (cell null))
   (bind click-start (cell null))
   (bind target-before target:textContent)
   (bind sibling-before sibling:textContent)
   (bind page-url-before window:location:href)
-  (bind positive-case (!= case-name "cancelled"))
+  (bind positive-case (and (!= case-name "cancelled") (!= case-name "cancelled404")))
   (bind mutation
     "<div id=\"fragment-selected\">mutated-selected-v1</div><div id=\"fragment-decoy\">mutated-decoy-must-not-appear</div>")
-  (bind names #a("htmx:beforeOnLoad" "htmx:beforeSwap" "htmx:afterSwap" "htmx:afterSettle" "htmx:afterRequest" "htmx:afterOnLoad"))
+  (bind names #a("htmx:beforeOnLoad" "htmx:beforeSwap" "htmx:afterSwap" "htmx:afterSettle" "htmx:responseError" "htmx:afterRequest" "htmx:afterOnLoad"))
 
   (func record
     :args (:string name :any event)
@@ -116,6 +119,9 @@
         :case case-name
         :request-count counts:count
         :before-swap (express before-swap-observation)
+        :config-request (express config-request-observation)
+        :before-request-cancelled (express before-request-cancelled)
+        :before-send-default-prevented (express before-send-default-prevented)
         :before-on-load-and-swap-share-xhr (express before-on-load-and-swap-share-xhr)
         :before-swap-xhr-is-real (express before-swap-xhr-is-real)
         :native-click-default-prevented (express native-click-default-prevented)
@@ -147,13 +153,52 @@
             (on-before-swap event)))
         (if (= name "htmx:afterOnLoad")
           (finish)))))
+  (document:body:addEventListener "htmx:configRequest"
+    (fn (:any event)
+      (bind detail event:detail)
+      (if (= case-name "config-mutate")
+        (do
+          (bind repeated detail:parameters:tag)
+          (repeated:push "green")
+          (detail:parameters:set "extra" "from-config")
+          (set! detail:path (+ detail:path "&mutated=1"))
+          (Object:defineProperty detail:headers "X-Lykn-Config"
+            (obj :value "changed" :enumerable true :configurable true :writable true))
+          (set! detail:timeout 0)))
+      (if (= case-name "config-verb")
+        (set! detail:verb "post"))
+      (if (= case-name "external-path")
+        (set! detail:path "https://example.invalid/blocked"))
+      (if (= case-name "config-cancel")
+        (event:preventDefault))
+      (bind tag-values (detail:parameters:getAll "tag"))
+      (reset! config-request-observation
+        (obj
+          :verb detail:verb
+          :path detail:path
+          :parameter-tag-count tag-values:length
+          :cancelled event:defaultPrevented
+          :headers-own-config (Reflect:has detail:headers "X-Lykn-Config")))))
+  (document:body:addEventListener "htmx:beforeRequest"
+    (fn (:any event)
+      (if (= case-name "beforeRequest-cancel")
+        (do
+          (event:preventDefault)
+          (reset! before-request-cancelled event:defaultPrevented)))))
+  (document:body:addEventListener "htmx:beforeSend"
+    (fn (:any event)
+      (if (= case-name "beforeSend-cancel")
+        (do
+          (event:preventDefault)
+          (reset! before-send-default-prevented event:defaultPrevented)))))
   (document:body:addEventListener "click"
     (fn (:any event)
       (if (= event:target:id "run-response")
         (do
           (reset! click-start (performance:now))
           (reset! native-click-default-prevented event:defaultPrevented)
-          (if (= case-name "inactive")
+          (if (or (= case-name "inactive") (= case-name "config-cancel")
+                  (= case-name "beforeRequest-cancel") (= case-name "external-path"))
             (setTimeout finish 250))))))
   (button:setAttribute "data-observer-ready" "true")
   (if (= mode "late")
