@@ -15,11 +15,52 @@
   (output:push
     (obj :mode mode :run-id run-id :case definition:id
          :source definition:source
+         :line definition:line
          :phase "real HTTP count after native Run input then programmatic DOM actions"
          :actual actual
          :expected definition:expected
+         :executed true
          :pass (= actual definition:expected)))
   null)
+
+(func record-value
+  :args (:any output :string mode :string run-id :string case-name :string source :number line :string phase :any actual :any expected)
+  :returns :void
+  :body
+  (output:push
+    (obj :mode mode :run-id run-id :case case-name :source source :line line :phase phase
+         :actual actual :expected expected :executed true :pass (= actual expected)))
+  null)
+
+(func record-observation
+  :args (:any output :string mode :string run-id :string case-name :string source :number line :string phase :any actual :any expected :boolean passed)
+  :returns :void
+  :body
+  (output:push
+    (obj :mode mode :run-id run-id :case case-name :source source :line line :phase phase
+         :actual actual :expected expected :executed true :pass passed))
+  null)
+
+(func request-path
+  :args (:string mode :string run-id :string case-name)
+  :returns :string
+  :body
+  (bind query (new URLSearchParams (obj :mode mode :run run-id :case case-name)))
+  (template "/receive?" (query:toString)))
+
+(func create-request-owner
+  :args (:any api :string mode :string run-id :string case-name :string trigger)
+  :returns :any
+  :body
+  (bind owner (document:createElement "button"))
+  (set! owner:type "button")
+  (set! owner:textContent case-name)
+  (owner:setAttribute "hx-trigger" trigger)
+  (owner:setAttribute "hx-get" (request-path mode run-id case-name))
+  (bind work-area (document:getElementById "work-area"))
+  (work-area:appendChild owner)
+  (api:process owner)
+  owner)
 
 (async (func run
   :args (:any api)
@@ -34,6 +75,7 @@
       (bind search (new URLSearchParams window:location:search))
       (bind mode (search:get "mode"))
       (bind run-id (search:get "run"))
+      (bind assertions (cell #a()))
       (set! status:textContent "Running actual DOM and HTTP cases")
       ;; Let the controller click finish bubbling before product listeners run.
       (await (new Promise (fn (:function resolve) (setTimeout resolve 0))))
@@ -53,8 +95,226 @@
       (set! changed-input:value "second")
       (changed-input:dispatchEvent (new Event "input" (obj :bubbles true :cancelable true)))
       (changed-input:dispatchEvent (new Event "input" (obj :bubbles true :cancelable true)))
+
+      ;; Public triggerSpecsCache exposes source parser records and exact array identity.
+      (bind previous-cache api:config:triggerSpecsCache)
+      (bind cache (obj))
+      (set! api:config:triggerSpecsCache cache)
+      (bind empty-trigger (document:createElement "button"))
+      (set! empty-trigger:type "button")
+      (empty-trigger:setAttribute "hx-trigger" "")
+      (bind empty-trigger-events (cell 0))
+      (bind empty-trigger-spec (cell ""))
+      (empty-trigger:addEventListener "htmx:trigger"
+        (fn (:any event)
+          (swap! empty-trigger-events (fn (:number count) (+ count 1)))))
+      (work-area:appendChild empty-trigger)
+      (api:process empty-trigger)
+      (empty-trigger:addEventListener "click"
+        (fn (:any event)
+          (do
+            (bind event-state (get event "htmx-internal-data"))
+            (bind actual-spec (get event-state "triggerSpec"))
+            (reset! empty-trigger-spec (JSON:stringify actual-spec)))))
+      (empty-trigger:click)
+      (record-value (express assertions) mode run-id "TR01-empty-naked-default" "upstream initNode:hasAttribute hx-trigger and default-trigger.js" 2380 "actual Event triggerSpec and htmx:trigger for empty hx-trigger" (and (= (express empty-trigger-spec) "{\"trigger\":\"click\"}") (= (express empty-trigger-events) 1)) true)
+      (record-value (express assertions) mode run-id "TR01-empty-not-cached" "upstream getTriggerSpecs truthy raw cache key" 2360 "empty explicit attribute leaves caller cache untouched" (= (typeof (get cache "")) "undefined") true)
+      (bind raw-spec "arc03:cache changed once delay:1s")
+      (bind cache-seed (document:createElement "div"))
+      (cache-seed:setAttribute "hx-trigger" raw-spec)
+      (bind work-area (document:getElementById "work-area"))
+      (work-area:appendChild cache-seed)
+      (api:process cache-seed)
+      (bind cached-first (get cache raw-spec))
+      (record-value (express assertions) mode run-id "TR01-cache-fields" "hx-trigger.js:1311-1338 uses trigger specs cache" 1311 "public cache JSON of actual parsed fields" (JSON:stringify cached-first) "[{\"trigger\":\"arc03:cache\",\"changed\":true,\"once\":true,\"delay\":1000}]")
+      (bind spaced-left (document:createElement "div"))
+      (bind spaced-right (document:createElement "div"))
+      (spaced-left:setAttribute "hx-trigger" "arc03:space ")
+      (spaced-right:setAttribute "hx-trigger" " arc03:space")
+      (work-area:appendChild spaced-left)
+      (work-area:appendChild spaced-right)
+      (api:process spaced-left)
+      (api:process spaced-right)
+      (record-value (express assertions) mode run-id "TR01-cache-raw-keys" "upstream trigger cache is keyed by the raw hx-trigger string" 2372 "distinct whitespace-bearing raw keys retain distinct actual arrays" (and (get cache "arc03:space ") (get cache " arc03:space") (!= (get cache "arc03:space ") (get cache " arc03:space"))) true)
+
+      (bind poll-shape (document:createElement "div"))
+      (poll-shape:setAttribute "hx-trigger" "every 1s")
+      (work-area:appendChild poll-shape)
+      (api:process poll-shape)
+      (record-value (express assertions) mode run-id "TR01-poll-field-recognized" "hx-trigger.js:293-307 parsed trigger field shape; delivery owned by S11" 293 "cached parser field without claiming timer delivery" (JSON:stringify (get cache "every 1s")) "[{\"trigger\":\"every\",\"pollInterval\":1000}]")
+
+      (bind option-shape (document:createElement "div"))
+      (option-shape:setAttribute "hx-trigger" "click consume target:(.d1 .a2) from:(previous button, next a)")
+      (work-area:appendChild option-shape)
+      (api:process option-shape)
+      (record-value (express assertions) mode run-id "TR01-selector-fields-recognized" "hx-trigger.js:708,1205-1228 paired selector wrappers" 708 "cached consume, target and mixed from fields" (JSON:stringify (get cache "click consume target:(.d1 .a2) from:(previous button, next a)")) "[{\"trigger\":\"click\",\"consume\":true,\"target\":\".d1 .a2\",\"from\":\"previous button, next a\"}]")
+      (cached-first:push (obj :trigger "arc03:cacheMutation"))
+      (bind cache-owner (create-request-owner api mode run-id "cache-mutation" raw-spec))
+      (bind cached-second (get cache raw-spec))
+      (record-value (express assertions) mode run-id "TR01-cache-array-identity" "hx-trigger.js:1323-1338 mutates and reuses the cache array" 1323 "same source array identity and caller mutation" (= cached-first cached-second) true)
+      (bind first-spec (get cached-first 0))
+      (bind second-first-spec (get cached-second 0))
+      (bind mutated-spec (get cached-second 1))
+      (record-value (express assertions) mode run-id "TR01-cache-spec-identity" "hx-trigger.js:1323-1338 shared spec identity" 1323 "same parsed object in the shared array" (= first-spec second-first-spec) true)
+      (bind cache-data (get cache-owner "htmx-internal-data"))
+      (bind cache-listeners (get cache-data "listenerInfos"))
+      (bind original-cache-listener (get (get cache-listeners 0) "listener"))
+      (bind mutation-listener (get (get cache-listeners 1) "listener"))
+      (record-value (express assertions) mode run-id "TR01-cache-listener-shape" "real htmx-internal-data listenerInfos from cache-owner" 1323 "actual per-spec listener records exist" (and (= cache-listeners:length 2) (= (typeof mutation-listener) "function")) true)
+      (record-value (express assertions) mode run-id "TR01-cache-before-mutation-event" "hx-trigger.js:1323-1338 caller mutation changes later dispatch" 1323 "actual real-origin count before mutated event" (await (response-count mode run-id "cache-mutation")) 0)
+      (bind mutation-event-spec (cell false))
+      (cache-owner:addEventListener "arc03:cacheMutation"
+        (fn (:any event)
+          (do
+            (bind event-state (get event "htmx-internal-data"))
+            (reset! mutation-event-spec (= (get event-state "triggerSpec") mutated-spec)))))
+      (cache-owner:dispatchEvent (new CustomEvent "arc03:cacheMutation" (obj :bubbles true :cancelable true)))
+      (api:process cache-owner)
+      (bind cache-data-after (get cache-owner "htmx-internal-data"))
+      (bind cache-listeners-after (get cache-data-after "listenerInfos"))
+      (bind original-cache-listener-after (get (get cache-listeners-after 0) "listener"))
+      (bind mutation-listener-after (get (get cache-listeners-after 1) "listener"))
+      (record-value (express assertions) mode run-id "TR01-cache-event-spec-identity" "actual Event triggerSpec after cache-mutated dispatch" 1323 "listener carried the caller-mutated spec object" (express mutation-event-spec) true)
+      (record-value (express assertions) mode run-id "TR01-cache-listener-identity" "reprocess of unchanged cache-owner is stable" 1323 "same actual registered functions after process" (and (= original-cache-listener original-cache-listener-after) (= mutation-listener mutation-listener-after)) true)
+
+      ;; The generated filter uses actual Events, strict true, the element as this, and live globals.
+      (bind filter-false (create-request-owner api mode run-id "filter-false" "arc03:false[foo]"))
+      (filter-false:dispatchEvent (new CustomEvent "arc03:false" (obj :bubbles true :cancelable true)))
+      (bind filter-true (create-request-owner api mode run-id "filter-true" "arc03:true[foo]"))
+      (bind true-event (new CustomEvent "arc03:true" (obj :bubbles true :cancelable true)))
+      (set! true-event:foo true)
+      (filter-true:dispatchEvent true-event)
+      (bind filter-compound (create-request-owner api mode run-id "filter-compound" "arc03:compound[foo&&bar]"))
+      (bind compound-event (new CustomEvent "arc03:compound" (obj :bubbles true :cancelable true)))
+      (set! compound-event:foo true)
+      (filter-compound:dispatchEvent compound-event)
+      (set! compound-event:bar true)
+      (filter-compound:dispatchEvent compound-event)
+      (bind filter-this (create-request-owner api mode run-id "filter-this" "arc03:this[this.classList.contains('doIt')]"))
+      (filter-this:classList:add "doIt")
+      (filter-this:dispatchEvent (new CustomEvent "arc03:this" (obj :bubbles true :cancelable true)))
+
+      (set! window:globalFun (fn (:any event) event:bar))
+      (bind filter-global-function (create-request-owner api mode run-id "filter-global-function" "arc03:globalFun[globalFun(event)]"))
+      (bind global-event (new CustomEvent "arc03:globalFun" (obj :bubbles true :cancelable true)))
+      (set! global-event:bar false)
+      (filter-global-function:dispatchEvent global-event)
+      (set! global-event:bar true)
+      (filter-global-function:dispatchEvent global-event)
+      (delete (get window "globalFun"))
+
+      (bind global-property (obj :bar false))
+      (set! window:foo global-property)
+      (bind filter-global-property (create-request-owner api mode run-id "filter-global-property" "arc03:globalProperty[foo.bar]"))
+      (bind property-event (new CustomEvent "arc03:globalProperty" (obj :bubbles true :cancelable true)))
+      (filter-global-property:dispatchEvent property-event)
+      (set! global-property:bar true)
+      (filter-global-property:dispatchEvent property-event)
+      (delete (get window "foo"))
+
+      (set! window:foo true)
+      (bind filter-strict (create-request-owner api mode run-id "filter-strict-nonboolean" "arc03:strict[foo]"))
+      (bind strict-event (new CustomEvent "arc03:strict" (obj :bubbles true :cancelable true)))
+      (set! strict-event:foo "truthy but not boolean true")
+      (filter-strict:dispatchEvent strict-event)
+      (delete (get window "foo"))
+
+      (bind filter-empty (create-request-owner api mode run-id "filter-empty" "arc03:empty[]"))
+      (filter-empty:dispatchEvent (new CustomEvent "arc03:empty" (obj :bubbles true :cancelable true)))
+
+      (bind previous-allow-eval api:config:allowEval)
+      (set! api:config:allowEval false)
+      (bind denied-count (cell 0))
+      (bind denied-event-shape (cell false))
+      (bind filter-denied (document:createElement "button"))
+      (set! filter-denied:type "button")
+      (set! filter-denied:textContent "filter-eval-denied")
+      (filter-denied:setAttribute "hx-trigger" "arc03:denied[false]")
+      (filter-denied:setAttribute "hx-get" (request-path mode run-id "filter-eval-denied"))
+      (filter-denied:addEventListener "htmx:evalDisallowedError"
+        (fn (:any event)
+          (do
+            (swap! denied-count (fn (:number count) (+ count 1)))
+            (reset! denied-event-shape
+              (and (= event:target filter-denied)
+                   (= event:detail:error "htmx:evalDisallowedError"))))))
+      (work-area:appendChild filter-denied)
+      (api:process filter-denied)
+      (filter-denied:dispatchEvent (new CustomEvent "arc03:denied" (obj :bubbles true :cancelable true)))
+      (set! api:config:allowEval previous-allow-eval)
+      (record-value (express assertions) mode run-id "TR02-eval-denied-event" "upstream maybeEval at htmx.js:4019-4029" 4019 "actual htmx:evalDisallowedError count" (express denied-count) 1)
+      (record-value (express assertions) mode run-id "TR02-eval-denied-event-shape" "upstream maybeEval at htmx.js:4019-4029" 4019 "actual event target and error detail" (express denied-event-shape) true)
+
+      (bind filter-error-count (cell 0))
+      (bind filter-error-type (cell false))
+      (bind filter-error-target (cell false))
+      (bind filter-error-source (cell false))
+      (bind filter-error-name (cell ""))
+      (bind filter-error-source-text (cell ""))
+      (bind filter-error-listener
+        (fn (:any event)
+          (do
+            (swap! filter-error-count (fn (:number count) (+ count 1)))
+            (reset! filter-error-type (instanceof event:detail:error TypeError))
+            (reset! filter-error-target (= event:target document:body))
+            (reset! filter-error-name event:detail:error:name)
+            (reset! filter-error-source-text event:detail:source)
+            (reset! filter-error-source (= (typeof event:detail:source) "string")))))
+      (document:body:addEventListener "htmx:eventFilter:error" filter-error-listener)
+      (set! window:foo null)
+      (bind filter-runtime-error (create-request-owner api mode run-id "filter-runtime-error" "arc03:runtime[foo.bar]"))
+      (filter-runtime-error:dispatchEvent (new CustomEvent "arc03:runtime" (obj :bubbles true :cancelable true)))
+      (document:body:removeEventListener "htmx:eventFilter:error" filter-error-listener)
+      (delete (get window "foo"))
+      (record-value (express assertions) mode run-id "TR02-runtime-error-count" "hx-trigger.js:483 runtime filter error" 483 "actual htmx:eventFilter:error count" (express filter-error-count) 1)
+      (record-value (express assertions) mode run-id "TR02-runtime-error-shape" "hx-trigger.js:483 runtime filter error" 483 "native TypeError, body target and source string" (and (express filter-error-type) (express filter-error-target) (express filter-error-source)) true)
+      (record-observation (express assertions) mode run-id "TR02-runtime-error-type" "hx-trigger.js:483 runtime filter error" 483 "actual native error name" (express filter-error-name) "TypeError" (and (express filter-error-type) (= (express filter-error-name) "TypeError")))
+      (bind actual-filter-source (express filter-error-source-text))
+      (record-observation (express assertions) mode run-id "TR02-runtime-error-source" "hx-trigger.js:483 runtime filter error" 483 "original Function source attached to the real event" actual-filter-source "non-empty source string" (and (express filter-error-source) (> actual-filter-source:length 0)))
+
+      (bind option-error-count (cell 0))
+      (bind option-error-target (cell false))
+      (bind option-error-string (cell false))
+      (bind option-error-token (cell ""))
+      (bind option-error-owner (document:createElement "button"))
+      (set! option-error-owner:type "button")
+      (option-error-owner:setAttribute "hx-trigger" "arc03:option mystery once")
+      (option-error-owner:addEventListener "htmx:syntax:error"
+        (fn (:any event)
+          (do
+            (swap! option-error-count (fn (:number count) (+ count 1)))
+            (reset! option-error-target (= event:target option-error-owner))
+            (reset! option-error-string (= event:detail:error "htmx:syntax:error"))
+            (reset! option-error-token event:detail:token))))
+      (work-area:appendChild option-error-owner)
+      (api:process option-error-owner)
+      (record-value (express assertions) mode run-id "TR01-token-error-payload" "upstream htmx.js:3109-3110 and hx-trigger.js:2355-2361" 2355 "parser error default string, target and next shifted token" (and (= (express option-error-count) 1) (express option-error-target) (express option-error-string) (= (express option-error-token) "once")) true)
+      (record-observation (express assertions) mode run-id "TR01-token-error-token" "upstream hx-trigger.js:2355-2361" 2355 "actual token shifted into syntax error detail" (express option-error-token) "once" (= (express option-error-token) "once"))
+
+      (bind syntax-error-count (cell 0))
+      (bind syntax-error-shape (cell false))
+      (bind syntax-error-name (cell ""))
+      (bind syntax-error-source (cell ""))
+      (bind syntax-error-listener
+        (fn (:any event)
+          (do
+            (swap! syntax-error-count (fn (:number count) (+ count 1)))
+            (reset! syntax-error-shape
+              (and (= event:target document:body)
+                   (instanceof event:detail:error SyntaxError)
+                   (= (typeof event:detail:source) "string")))
+            (reset! syntax-error-name event:detail:error:name)
+            (reset! syntax-error-source event:detail:source))))
+      (document:body:addEventListener "htmx:syntax:error" syntax-error-listener)
+      (bind filter-syntax (create-request-owner api mode run-id "filter-syntax-error" "arc03:syntax[{]"))
+      (filter-syntax:dispatchEvent (new CustomEvent "arc03:syntax" (obj :bubbles true :cancelable true)))
+      (document:body:removeEventListener "htmx:syntax:error" syntax-error-listener)
+      (record-value (express assertions) mode run-id "TR02-filter-syntax-error" "hx-trigger.js:510-527 constructor syntax error followed by real Event dispatch" 510 "constructor error target/type/source; actual request count is separately observed" (and (> (express syntax-error-count) 0) (express syntax-error-shape)) true)
+      (record-observation (express assertions) mode run-id "TR02-filter-syntax-error-type" "hx-trigger.js:510-527 constructor syntax error" 510 "actual parser error name at body target" (express syntax-error-name) "SyntaxError" (= (express syntax-error-name) "SyntaxError"))
+      (bind actual-syntax-source (express syntax-error-source))
+      (record-observation (express assertions) mode run-id "TR02-filter-syntax-error-source" "hx-trigger.js:510-527 constructor syntax error" 510 "original attempted Function source" actual-syntax-source "non-empty source string" (> actual-syntax-source:length 0))
+      (set! api:config:triggerSpecsCache previous-cache)
       (await (new Promise (fn (:function resolve) (setTimeout resolve 500))))
-      (bind assertions (cell #a()))
       (for-of definition cases
         (record-case (express assertions) mode run-id definition (await (response-count mode run-id definition:id))))
       (bind passed (cell true))

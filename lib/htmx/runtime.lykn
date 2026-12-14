@@ -535,7 +535,8 @@
       (if (and (= token "threshold") (= (get tokens 0) ":"))
         (do (tokens:shift) (set! spec:threshold (consume-trigger-until tokens (new RegExp "[\\s,]"))) (reset! recognized true)) null)
       (if (not (express recognized))
-        (trigger-event element "htmx:syntax:error" (obj :token (tokens:shift)))
+        (trigger-event element "htmx:syntax:error"
+          (obj :error "htmx:syntax:error" :token (tokens:shift)))
         null)
       (consume-trigger-until tokens (new RegExp "[^\\s]"))))
   null)
@@ -588,7 +589,8 @@
                     (specs:push spec)))
                 null)
               (if (= tokens:length initial-length)
-                (trigger-event element "htmx:syntax:error" (obj :token (tokens:shift)))
+                (trigger-event element "htmx:syntax:error"
+                  (obj :error "htmx:syntax:error" :token (tokens:shift)))
                 null)
               (consume-trigger-until tokens (new RegExp "[^\\s]"))
               (if (= (get tokens 0) ",")

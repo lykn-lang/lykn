@@ -30,7 +30,12 @@
   :args (:any name)
   :returns :boolean
   :body
-  (or (= name "default") (= name "once") (= name "multi") (= name "changed")))
+  (or (= name "default") (= name "once") (= name "multi") (= name "changed")
+    (= name "cache-mutation") (= name "filter-false") (= name "filter-true")
+    (= name "filter-compound") (= name "filter-this") (= name "filter-global-function")
+    (= name "filter-global-property") (= name "filter-strict-nonboolean")
+    (= name "filter-empty") (= name "filter-eval-denied")
+    (= name "filter-runtime-error") (= name "trigger-option-error") (= name "filter-syntax-error")))
 
 (func request-path
   :args (:string mode :string run-id :string name)
