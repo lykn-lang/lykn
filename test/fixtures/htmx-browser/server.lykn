@@ -127,7 +127,7 @@
         (template "<button id=\"run-response\" " action "=\"" route-value "\" hx-target=\"#swap-target\" " select-attribute " hx-swap=\"" swap-style "\">Run response</button>")))))))
   (template
     "<!doctype html><html><head><meta charset=\"utf-8\"><title>" mode " " case-name "</title>" script
-    "</head><body><main><h1>" mode " " case-name "</h1>" trigger
+    "</head><body id=\"fixture-body\"><main id=\"fixture-main\"><h1>" mode " " case-name "</h1>" trigger
     "<output id=\"observer-status\">Loading observer</output>" composite-target
     "<aside id=\"swap-sibling\">sibling-untouched</aside><h2>Final observation</h2>"
     "<pre id=\"final-observation\">Waiting for one response</pre></main></body></html>"))
