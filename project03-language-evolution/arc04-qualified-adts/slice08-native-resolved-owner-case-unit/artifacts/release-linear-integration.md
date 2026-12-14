@@ -55,8 +55,8 @@ verified archive SHA-256 is
 After the independent release of the build lease, local
 `release/0.6.x` fast-forwarded from `3bdca96c` to `ead939c3`.
 Committed citations passed again for 64 documents and 601 historical
-citations. The checkout was clean. GitHub remains at the verified
-history-and-policy revision `3bdca96c`.
+citations. The checkout was clean. At that checkpoint GitHub was at the
+verified history-and-policy revision `3bdca96c`.
 
 The exact local release checkout built successfully with
 `make build-release`. Its `bin/lykn` SHA-256 is
@@ -64,6 +64,11 @@ The exact local release checkout built successfully with
 That binary rejected the incompatible typed literal through `check`
 with an empty stdout and compiled the complete inline-exported match.
 The emitted module printed `hello`.
+
+The operator then authorized the S08 push. After a fresh fetch verified
+GitHub still at `3bdca96c`, a regular push fast-forwarded GitHub
+`release/0.6.x` to `ead939c33ea62130b8904e9223c8b297a69b937b`. A fresh
+remote query confirmed that exact tip.
 
 The synchronized guidance is committed locally in main, the managed release
 and planning worktrees, and the Lykn task worktrees used by this project.
