@@ -10,6 +10,16 @@ related: ["project04-c-lang", "project07-core-library-research"]
 
 # Language evolution
 
+## Guard-warning component opened — 2026-12-14
+
+[Arc01 S23](arc01-compiler-semantic-integrity/slice23-guard-aware-match-usefulness/slice-plan.md)
+is the first bounded implementation from Project11's cross-project sequence:
+native guarded-prior-row reachability warnings plus Book chapter10 §4, exact
+release baseline `7fb021a3`. Operator selects Autonomous Mode through this
+slice only, Luna6 High CC and separate Sol6.1 High CDC. Structural diagnostics,
+uniform coverage and library work remain held. Existing S09 public owner/case
+work retains its own assignment. No source/Book integration or push is opened.
+
 ## Current approved structure —2026-11-13
 
 2026-12-13. [Arc05 closes](arc05-binding-semantics-and-hygienic-emission/closing-report.md)

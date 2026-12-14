@@ -7,6 +7,14 @@ Project11 implementation remains on hold. Candidate rows below need normal
 scope and source approval before opening. Existing Project03 assignments
 retain their own authority.
 
+**Bounded opening, 2026-12-14:** Operator authorized the guarded-prior-row
+component of the native warning candidate as
+[Project03 Arc01 S23](../../project03-language-evolution/arc01-compiler-semantic-integrity/slice23-guard-aware-match-usefulness/slice-plan.md),
+after exact release `7fb021a3` native replay. Its paired Book delivery is
+chapter10 §4. Structural-wildcard warnings remain a distinct held component
+with chapter10 §5; no candidate obligation is dropped and no library trial,
+uniform coverage, public analyzer or source integration is opened.
+
 ## Starting point
 
 The local Project11 plan has the contracts and the Book requirement. For

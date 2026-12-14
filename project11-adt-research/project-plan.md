@@ -42,6 +42,12 @@ The [cross-project implementation sequence](artifacts/implementation-sequence.md
 maps current Project03 checkpoints, proposed parallel work and Book
 deliverables. It is a planning proposal.
 
+On 2026-12-14 the Operator opened the guard-warning component only as
+[Project03 Arc01 S23](../project03-language-evolution/arc01-compiler-semantic-integrity/slice23-guard-aware-match-usefulness/slice-plan.md),
+with chapter10 §4 in a paired dedicated Book branch. Native release preflight
+at `7fb021a3` reproduced the false guarded fallback warning; structural warning
+and coverage candidates remain held. Library implementation remains unopened.
+
 ## Lykn Book delivery
 
 Every future implementation plan arising from Project11 includes a Lykn Book

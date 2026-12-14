@@ -1,5 +1,10 @@
 # Arc01 compiler semantic integrity ledger
 
+2026-12-14 [S23](slice23-guard-aware-match-usefulness/slice-plan.md) opens the
+guard-only residual usefulness warning from NE-C13/Project11. Four GU rows
+start open. This bounded correction does not close CI-05's distinct unused
+warning or CI-04 completion obligations, and structural coverage stays held.
+
 2026-11-11 [Arc04 S02 interaction](../arc04-qualified-adts/slice02-existing-adt-correctness/slice-plan.md)
 is retained under S04 I4/CV-03: correcting guarded-match continuation exposes
 the baseline checked-prefix early-return bypass. CI-04 remains open; bounded
