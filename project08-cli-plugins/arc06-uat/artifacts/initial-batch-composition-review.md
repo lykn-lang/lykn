@@ -522,3 +522,107 @@ their own disposition. The28 rows are technically met at3d/2f; CDC retains
 the latest-release closing gate. A06-08/09 rolling closure, P08-11 human
 acceptance, unrelated Arc04 and D-2612-DWRT remain open. This append is the
 sole new review record; source/book/Git/build outputs were not mutated.
+
+## Current-release composition — local PASS at0c; new Ubuntu pending
+
+Reviewer: same sole independent verifier, GPT-6.1-Sol/high. Date:2026-12-13 CST.
+Current validation03 addendum was read fully; prior contracts/intake/evidence
+were retained. This is bounded rebase applicability and affected proof, with
+no new feature implementation, broad audit or manual-public workflow repeat.
+
+### Immutable preservation and changed compiler input
+
+New product is0c2ee50055362cc8ea813fac08f8d17dc544f051/tree
+014dd5e2a11e358d7136bf4bde5a1fa1cd09259a, based on release
+345cdfcd30edd6e26a16e7713780d64ab6df9433. Book remains2f2c1ac25bedd822791e69fdfad9dc752c987ec9/tree
+a156b7c3b422a88021c0bf86e4bd9c7ab6af291a. Native range-diff
+ead..3d versus345..0c has exactly13 ordered `=` entries; no task merges
+exist above345. Old3d→0c changes exactly the four upstream files listed in
+validation03. Their blobs at0c equal345 byte-for-byte; no feature patch was
+changed and no conflict resolution or new product decision was needed.
+
+I read the complete new477-line analysis/local_types.rs, complete analysis/
+d.ts deltas, the added CLI negative test and relevant d.ts caller. Local
+owner/case references are private to an analyzed unit, retain their unit
+identity after moves/clones, and resolve through that unit's immutable forms.
+Registration rejects duplicate normalized owner keys and within-owner case
+keys before analysis can produce an emitted unit; flat constructor-namespace
+refusal is retained. d.ts now obtains direct and inline-export declarations
+through that same analyzed-unit view, preserving constructor/export selection.
+The new CLI test requires the later-name diagnostic and no emission. I found
+no task-composition defect or discrepancy with these bounded controls.
+
+### Fresh author gates and own21
+
+I inspected the current author execution append and direct
+[make-check raw](final-integration-current-release-make-check.raw), including
+its full target summaries and final build/lint/test footer. Native exit0
+includes build/Clippy/format/syntax/lint197, Rust109/259/1261, all four new
+LocalTypes tests, native semantic5, source-imports10, bridge1, provider11,
+add15/local-override15/package1/package-dist9/scaffold2, main1660/73 steps,
+and docs482/0 with15 skips. The growth1257→1261 and semantic4→5 is actual
+new evidence, not reuse of the preceding3d populations.
+
+The fresh actual-book-cwd command at unchanged2f exited0:
+[book raw](final-integration-current-release-book-doctest.raw) reports178
+generated files/431 blocks/19 skipped, then431 passed/0 failed; the current
+CLI chapter's3 blocks pass. It used the new checkout-resident binary with
+ordinary DENO_DIR/XDG_CACHE_HOME unset and no copy/config/cwd substitution.
+Normal `make build-mdbook` exited0 in the
+[render raw](final-integration-current-release-mdbook-build.raw); the
+[EPUB integrity raw](final-integration-current-release-epub-integrity.raw)
+ends with no compressed-data errors. My own read-only point-of-use checks
+confirm the exact semantic Check row in HTML line188 and EPUB chapter line19,
+matching my actual new binary help. No second build/doctest/UI/native15 run.
+
+After explicit author lease return I ran the following on immutable0c, with
+the same explicit owned, reused/warm cache environment as before:
+`env DENO_DIR=/private/tmp/arc06-final-review.KTPUOz/deno XDG_CACHE_HOME=/private/tmp/arc06-final-review.KTPUOz/xdg`.
+
+| Actual argv after the environment prefix | Native result |
+|---|---|
+| `cargo test --locked --all-features -p lykn-cli --test native_semantic_preparation -- --nocapture` |0;5 passed/0 failed/0 ignored/0 filtered. Includes duplicate owner no-emission plus existing semantic/inline-export/d.ts/raw/macro/dist controls. |
+| `cargo test --locked --all-features -p lykn-cli --test source_module_imports -- --nocapture` |0;10 passed/0 failed/0 ignored/0 filtered. |
+| `cargo test --locked --all-features -p lykn-cli --bin lykn test_compiler::tests -- --nocapture` |0;1 passed/0 failed/0 ignored,258 filtered. |
+| `cargo test --locked --all-features -p lykn-cli --test plugin_create public_js_compiler_emission_is_invoked_by_the_same_rust_plugin_host -- --exact --nocapture` |0;1 passed/0 failed/0 ignored,10 filtered. |
+| `cargo test --locked --all-features -p lykn-lang --lib analysis::local_types::tests -- --nocapture` |0;4 passed/0 failed/0 ignored,1257 filtered. Unit identity/move/clone/failed-analysis isolation, separate owner/case keys, normalized collisions and retained flat-registry refusal all pass. |
+
+The filename-headed direct native receipts and actual help are retained as
+[final-composition-current-release-review.raw](final-composition-current-release-review.raw),
+102 lines, SHA256 `e14c14d9334dd0251a28c88262ff1f409c93115809da57f16a27050914ef0a93`.
+New checkout binary SHA256 was independently checked before and after own
+proof: `54e04a2a291b39de99dcee2c03e52b0676e6c247e34d4bd34a9d581fa4ccc911`.
+It matches the author's before/after-book hash. Source0c and book2f tracked
+trees were clean, all native sessions completed, and the source/build/book
+output leases were returned to root before witness preparation.
+
+### Current applicability and concrete external proposal
+
+**Local technical PASS at0c/book2f.** All28 S01–03 rows retain their explicit
+table disposition through all13 unchanged task patches and the four-file
+upstream review/fresh21/full Mac/book proof above. The prior51 and actual
+same-clean-consumer public-v1/generated-local-v2, repeat/noop, integrity and
+manifest/lock byte controls retain their original attribution and unchanged
+installation/registry/generator/runtime-input applicability. They were not
+blindly repeated or called fresh Linux/manual proof. A06-05/06/07 local
+code/help/guide/book coherence is preserved; separately accepted S04/S05 and
+earlier compiler-host/public-version/editor/cache/atomicity limits remain.
+
+I independently read the complete committed44-line replacement workflow and
+actual body at19c3ddeb8b18a33907892a65cb56a04a2fd41e74/tree
+fc866eccb5c84a518ad835cf147285a0ad08088a, parent EXACT0c. It adds only
+`.github/workflows/arc06-linux-witness.yml`; my native product diff excluding
+ONLY that path exits0. Both required coauthor trailers are adjacent. Immutable
+YAML SHA256 is `47b6912dd12fdf5204d8508a7a9e20c1380a1088f4ad219b98fa06961f1eb0a2`.
+Compared with893, the only payload changes are the branch filter to
+`codex/cli-plugin-onboarding-linux-witness-v3` and the exact product pin to0c.
+The read-only/single45-minute-job, Rust1.97/Deno2.9.6, frozen prerequisite,
+unchanged makecheck/package-list/tracked-clean semantics remain intact.
+
+**Witness19c is technically ready for root's concrete external approval
+decision. New0c Ubuntu evidence remains pending.** The historical successful
+893 run validates3d only. Approval for893/product3d is not reinterpreted as
+approval for19c/product0c. No new witness push/run, fast-forward integration
+or latest-candidate canonical closure is accepted here. A06-08/09 rolling
+closure, P08-11 human acceptance and D-2612-DWRT stay open. Review outputs
+are frozen for CDC's named-path commit; no source/book edits or repairs occurred.

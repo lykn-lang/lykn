@@ -2,7 +2,7 @@
 arc: arc06-uat
 project: project08-cli-plugins
 status: active
-version: "0.25"
+version: "0.26"
 implementation-source: release/0.6.x
 ---
 
@@ -16,6 +16,28 @@ produced; slice evidence stays in its owning slice's `artifacts/`. No empty
 artifact or close-record placeholders are created during planning.
 
 ## Current final integration assignment
+
+**Current LOCAL PASS0c/book2f:** [sole current-release disposition](artifacts/initial-batch-composition-review.md#current-release-composition--local-pass-at0c-new-ubuntu-pending)
+accepts source0c2ee50055362cc8ea813fac08f8d17dc544f051/tree014dd5e2a11e358d7136bf4bde5a1fa1cd09259a
+and unchanged book2f. Fresh full Mac0 (Rust109/259/1261, native semantic5,
+main1660/73/docs482), actual book431/0/19skips/render/archive0 and sole21 pass.
+Earlier51/public consumer proof retains its original identity under explicit
+unchanged-patch/input applicability. All source/Git/build/book leases returned
+to root; no active process.
+
+Concrete local-only witness19c3ddeb8b18a33907892a65cb56a04a2fd41e74/treefc866eccb5c84a518ad835cf147285a0ad08088a,
+parent EXACT0c, adds only the44-line workflow. YAML SHA256
+47b6912dd12fdf5204d8508a7a9e20c1380a1088f4ad219b98fa06961f1eb0a2;
+branch `codex/cli-plugin-onboarding-linux-witness-v3`, product diff excluding
+ONLY workflow0, adjacent trailers and unchanged read-only/single-job/full-gate
+semantics independently verified. Root's new exact branch push + ONE Ubuntu
+run proposal awaits Duncan's approval. Old893/product3d approval and verified
+Ubuntu run49186786470 remain bounded to3d, not new0c. No new witness push/run,
+current0c Linux proof or ff integration occurred. All28/current platform/
+canonical close/integration/rolling/human gates and counts12done28open40/
+arc1done8open/project7done14open remain unchanged.
+
+### Current-release rebase assignment checkpoint
 
 **Current release advance:** root observed shared release345cdfcd30edd6e26a16e7713780d64ab6df9433
 afteread and rebased13 unchanged task patches cleanly onto it. Active v3 source
@@ -492,6 +514,10 @@ resolved or explicitly deferred with owners. P08-11 human project acceptance,
 P08-10 project composition and Arc04 adoption remain separate gates.
 
 ## Version history
+
+- v0.26 — 2026-12-13: current0c/book2f LOCAL PASS after fresh full/render/21;
+  exact19c new-branch/one-Ubuntu proposal technically ready but approval held.
+  No canonical count, current-Linux, integration or human closure change.
 
 - v0.25 — 2026-12-13: release advanced to345 during final evidence review;
   preserve verified3d Ubuntu proof but hold current-composition closure. Root

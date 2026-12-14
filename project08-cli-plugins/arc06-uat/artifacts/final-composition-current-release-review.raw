@@ -1,0 +1,102 @@
+==> /private/tmp/arc06-final-review.KTPUOz/current-release-semantic.raw <==
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.12s
+     Running tests/native_semantic_preparation.rs (target/debug/deps/native_semantic_preparation-1a87343e493d30c9)
+
+running 5 tests
+test workspace_dist_compiles_an_inline_exported_type_package ... ok
+NATIVE_SEMANTIC route=check case="typed literal mismatch" status=Some(1) stdout=[] stderr="/var/folders/dt/kc8ndn6d3kx8c1jnxr05drsh0000gn/T/.tmpzLQkyI/input.lykn: error: 1:1: error: bind 'amount': type annotation :number is incompatible with string literal\n  suggestion: change the type annotation to :string or use a different value\n"
+NATIVE_SEMANTIC route=stdout stripped=false case="typed literal mismatchtest repeated_owner_key_is_rejected_at_later_declaration_before_emission ... ok
+" status=Some(1) stdout=[] stderr="1:1: error: bind 'amount': type annotation :number is incompatible with string literal\n  suggestion: change the type annotation to :string or use a different value\n"
+NATIVE_INLINE_EXPORT js="const lyknIntrinsicError0 = Error;\nexport const Accepted = { tag: \"Accepted\" };\nexport const Rejected = { tag: \"Rejected\" };\n{\n  const target__gensym0 = Accepted;\n  let matched__gensym1 = false;\n  if (!matched__gensym1 && (target__gensym0 != null && target__gensym0.tag === \"Accepted\")) {\n    {\n      matched__gensym1 = true;\n      console.log(\"accepted\");\n    }\n  }\n  if (!matched__gensym1 && (target__gensym0 != null && target__gensym0.tag === \"Rejected\")) {\n    {\n      matched__gensym1 = true;\n      console.log(\"rejected\");\n    }\n  }\n  if (!matched__gensym1) {\n    throw new lyknIntrinsicError0(\"match: no matching pattern\");\n  }\n}\n" dts="export type Outcome =\n  | { tag: \"Accepted\" }\n  | { tag: \"Rejected\" };\nexport const Accepted: Outcome;\nexport const Rejected: Outcome;\n"
+NATIVE_SEMANTIC route=stdout stripped=true case="typed literal mismatch" status=Some(1) stdout=[] stderr="1:1: error: bind 'amount': type annotation :number is incompatible with string literal\n  suggestion: change the type annotation to :string or use a different value\n"
+NATIVE_SEMANTIC route=check case="incomplete top-level match" status=Some(1) stdout=[] stderr="/var/folders/dt/kc8ndn6d3kx8c1jnxr05drsh0000gn/T/.tmp0xZnPS/input.lykn: error: 2:1: error: non-exhaustive match: missing 'Rejected'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+NATIVE_SEMANTIC route=stdout stripped=false case="incomplete top-level match" status=Some(1) stdout=[] stderr="2:1: error: non-exhaustive match: missing 'Rejected'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+NATIVE_SEMANTIC route=stdout stripped=true case="incomplete top-level match" status=Some(1) stdout=[] stderr="2:1: error: non-exhaustive match: missing 'Rejected'\n  suggestion: add a wildcard `_` clause or cover all variants\n"
+test check_and_compile_routes_share_semantic_rejections_without_output ... ok
+test inline_exported_type_is_registered_for_matching_emission_and_dts ... ok
+test raw_kernel_and_macro_produced_export_controls_stay_on_the_same_path ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.42s
+
+
+==> /private/tmp/arc06-final-review.KTPUOz/current-release-source-imports.raw <==
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.05s
+     Running tests/source_module_imports.rs (target/debug/deps/source_module_imports-ea02ff3257b45d3f)
+
+running 10 tests
+test symlinked_source_import_cannot_escape_the_member ... ok
+test compiler_only_emission_keeps_written_module_suffix ... ok
+test source_resolution_rejects_missing_targets_and_clears_warm_outputs ... ok
+test source_resolution_rejects_member_escapes_and_output_collisions ... ok
+test warm_macro_build_does_not_stage_nested_member_outputs_in_parent ... ok
+test handwritten_javascript_symlink_outside_member_keeps_existing_behavior ... ok
+test source_like_object_properties_are_plain_data_and_standalone_run_is_explicit ... ok
+test nested_member_imports_are_rejected_through_warm_build_run_and_dist ... ok
+test nested_workspace_members_keep_owned_build_dist_and_run_paths ... ok
+test workspace_source_imports_build_and_stage_a_runnable_esm_graph ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.41s
+
+
+==> /private/tmp/arc06-final-review.KTPUOz/current-release-test-compiler.raw <==
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.05s
+     Running unittests src/main.rs (target/debug/deps/lykn-d393d2868cd909d7)
+
+running 1 test
+test test_compiler::tests::current_host_bridge_resolves_special_file_macro_paths ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 258 filtered out; finished in 0.42s
+
+
+==> /private/tmp/arc06-final-review.KTPUOz/current-release-frontends.raw <==
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.05s
+     Running tests/plugin_create.rs (target/debug/deps/plugin_create-c12578f257557943)
+
+running 1 test
+test public_js_compiler_emission_is_invoked_by_the_same_rust_plugin_host ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 1.36s
+
+
+==> /private/tmp/arc06-final-review.KTPUOz/current-release-local-types.raw <==
+   Compiling lykn-lang v0.6.0 (/Users/oubiwann/Library/Application Support/ChatGPT-Profiles/personal/codex-home/worktrees/cli-plugin-onboarding/lang/crates/lykn-lang)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 4.48s
+     Running unittests src/lib.rs (target/debug/deps/lykn_lang-acd79b76ebf8b533)
+
+running 4 tests
+test analysis::local_types::tests::type_and_case_names_have_separate_local_keys ... ok
+test analysis::local_types::tests::duplicate_normalized_owner_and_case_keys_point_at_later_names ... ok
+test analysis::local_types::tests::equal_short_cases_have_typed_owners_but_keep_flat_registry_rejection ... ok
+test analysis::local_types::tests::owner_and_case_handles_are_scoped_to_their_analyzed_unit ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 1257 filtered out; finished in 0.00s
+
+
+==> /private/tmp/arc06-final-review.KTPUOz/current-release-help.raw <==
+lykn language toolchain
+
+Usage: lykn <COMMAND>
+
+Commands:
+  fmt      Format .lykn files
+  check    Check .lykn source semantics
+  compile  Compile .lykn to JavaScript
+  run      Run a .lykn or .js file
+  test     Run tests via Deno
+  lint     Lint lykn source (.lykn) for idiom/style issues
+  new      Create a new lykn project
+  build    Build all workspace packages to target/lykn/build/
+  dist     Stage all workspace packages into target/lykn/dist/ for publishing
+  add      Add an exact-pinned registry dependency to the root project.json
+  link     Point a dependency at a local build for development (git-ignored overlay)
+  unlink   Remove a local override, restoring the committed registry pin
+  publish  Publish package(s)
+  plugin   Inspect registered plugin commands
+  help     Print this message or the help of the given subcommand(s)
+
+Options:
+  -h, --help     Print help
+  -V, --version  Print version
+
+Registered plugin commands:
+  (none)
