@@ -331,22 +331,35 @@ mod tests {
             .expect("analyzed second case");
         assert_eq!(case, cloned_case);
         assert_ne!(case, foreign_case);
+
+        let moved_first = analyzed_first;
+        assert_eq!(cloned_case.owner, cloned_owner);
+        let first_payload = moved_first
+            .local_types
+            .constructor_at(moved_first.forms(), &cloned_case)
+            .expect("cloned first case resolves after moving its unit");
+        assert_eq!(first_payload.name, "Ready");
+        assert_eq!(first_payload.fields[0].name, "value");
+        assert_eq!(first_payload.fields[0].type_ann.name, "number");
+
+        let second_payload = analyzed_second
+            .local_types
+            .constructor_at(analyzed_second.forms(), &foreign_case)
+            .expect("second unit resolves its own case");
+        assert_eq!(second_payload.name, "Ready");
+        assert_eq!(second_payload.fields[0].name, "value");
+        assert_eq!(second_payload.fields[0].type_ann.name, "number");
+
         assert!(
-            analyzed_first
+            moved_first
                 .local_types
-                .test_resolve_case(analyzed_first.forms(), &case)
-                .is_some()
-        );
-        assert!(
-            analyzed_first
-                .local_types
-                .test_resolve_case(analyzed_first.forms(), &foreign_case)
+                .constructor_at(moved_first.forms(), &foreign_case)
                 .is_none()
         );
         assert!(
             analyzed_second
                 .local_types
-                .test_resolve_case(analyzed_second.forms(), &case)
+                .constructor_at(analyzed_second.forms(), &cloned_case)
                 .is_none()
         );
 
@@ -354,10 +367,40 @@ mod tests {
             classified("(type Packet (Ready :number value)) (type Packet Other)");
         let (failed_attempt, diagnostics) = prepare(&failed_attempt_forms);
         assert!(!diagnostics.is_empty());
-        let fresh = prepare(&classified(source)).0;
-        let after_failure = fresh.test_owner(0).expect("fresh owner");
-        assert_ne!(owner, after_failure);
         assert!(failed_attempt.test_owner(1).is_none());
+        let failure = crate::analysis::analyze(failed_attempt_forms)
+            .expect_err("repeated owners fail actual analysis");
+        assert!(
+            failure
+                .to_string()
+                .contains("duplicate normalized type owner key")
+        );
+
+        let fresh_unit =
+            crate::analysis::analyze(classified(source)).expect("fresh valid unit analyzes");
+        let after_failure_owner = fresh_unit
+            .local_types
+            .test_owner(0)
+            .expect("fresh analyzed owner");
+        let after_failure_case = fresh_unit
+            .local_types
+            .test_case(0, 0)
+            .expect("fresh analyzed case");
+        assert_ne!(owner, after_failure_owner);
+        assert_ne!(cloned_case, after_failure_case);
+        let fresh_payload = fresh_unit
+            .local_types
+            .constructor_at(fresh_unit.forms(), &after_failure_case)
+            .expect("fresh typed payload resolves");
+        assert_eq!(fresh_payload.name, "Ready");
+        assert_eq!(fresh_payload.fields[0].name, "value");
+        assert_eq!(fresh_payload.fields[0].type_ann.name, "number");
+        assert!(
+            fresh_unit
+                .local_types
+                .constructor_at(fresh_unit.forms(), &cloned_case)
+                .is_none()
+        );
         let no_prelude_handles = crate::analysis::analyze(Vec::new()).expect("empty unit analyzes");
         assert!(no_prelude_handles.local_types.test_owner(0).is_none());
     }
