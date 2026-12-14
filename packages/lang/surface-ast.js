@@ -69,6 +69,7 @@ export function Cell(value) { return { type: "Cell", value }; }
 // Batch 8+9: remaining forms
 export function Bind(args) { return { type: "Bind", args }; }
 export function BindGroup(bindings) { return { type: "BindGroup", bindings }; }
+export function Let(bindings, body) { return { type: "Let", bindings, body }; }
 export function Eq(args) { return { type: "Eq", args }; }
 export function Neq(a, b) { return { type: "Neq", a, b }; }
 export function Exports(names) { return { type: "Exports", names }; }

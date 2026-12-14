@@ -265,6 +265,11 @@ pub enum SurfaceForm {
         bindings: Vec<BindBinding>,
         span: Span,
     },
+    Let {
+        bindings: Vec<BindBinding>,
+        body: Vec<SExpr>,
+        span: Span,
+    },
     Func {
         name: String,
         name_span: Span,

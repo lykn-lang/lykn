@@ -273,6 +273,43 @@ fn expand_children_scoped(
             scope.truncate(mark);
             Ok(out)
         }
+        crate::resolver::ScopePlan::ScopedLet { slots } => {
+            let Some(SExpr::List {
+                values: items,
+                span,
+            }) = values.get(1)
+            else {
+                return Ok(values.to_vec());
+            };
+            let mark = scope.len();
+            let mut expanded_items = items.clone();
+            for slot in slots {
+                expanded_items[slot.value_index] =
+                    expand_expr(items[slot.value_index].clone(), deno, env, scope)?
+                        .unwrap_or_else(|| items[slot.value_index].clone());
+                scope.extend(
+                    crate::binding::binding_names_in_pattern(
+                        &items[slot.name_index],
+                        crate::binding::BindingKind::Bind,
+                    )
+                    .into_iter()
+                    .map(|site| site.name),
+                );
+            }
+            let mut out = vec![values[0].clone()];
+            out.push(SExpr::List {
+                values: expanded_items,
+                span: *span,
+            });
+            out.extend(expand_seq(
+                values.get(2..).unwrap_or_default(),
+                deno,
+                env,
+                scope,
+            )?);
+            scope.truncate(mark);
+            Ok(out)
+        }
         crate::resolver::ScopePlan::Conditional => {
             let mut out = Vec::with_capacity(values.len());
             for child in values {

@@ -881,6 +881,10 @@ fn classify_form_inner<'tree>(
             // (`as_form_head` → `None`) falls through to the plain-call path.
             if let Some(head_name) = values[0].as_form_head() {
                 let args = &values[1..];
+                if head_name == "let" && is_legacy_kernel_let(args) {
+                    return classify_kernel_escape("let", values, *span)
+                        .map(|raw| SurfaceForm::KernelPassthrough { raw, span: *span });
+                }
                 // DD-58: kernel: prefix escape — strip prefix, validate
                 // against kernel whitelist, emit KernelPassthrough with
                 // the stripped form. Takes precedence over all other dispatch.
@@ -941,6 +945,14 @@ pub fn classify_form_strict(expr: &SExpr) -> Result<SurfaceForm, Diagnostic> {
             // (`as_form_head` → `None`) falls through to the plain-call path.
             if let Some(head_name) = values[0].as_form_head() {
                 let args = &values[1..];
+                if head_name == "let" && is_legacy_kernel_let(args) {
+                    return Err(Diagnostic {
+                        message: "legacy kernel declaration shape for 'let'; use '(kernel:let name value)' or the surface '(let (name value) body)' form".to_string(),
+                        severity: Severity::Error,
+                        span: *span,
+                        suggestion: Some("(kernel:let name value)".to_string()),
+                    });
+                }
                 // DD-58 §"The kernel: escape syntax" — same logic as lax mode (M17)
                 if let Some(kernel_form) = head_name.strip_prefix("kernel:") {
                     return classify_kernel_escape(kernel_form, values, *span)
@@ -1022,6 +1034,18 @@ pub fn classify_form_strict(expr: &SExpr) -> Result<SurfaceForm, Diagnostic> {
             span: expr.span(),
         }),
     }
+}
+
+fn is_legacy_kernel_let(args: &[SExpr]) -> bool {
+    if args.len() != 2 {
+        return false;
+    }
+    args[0].is_atom()
+        || args[0]
+            .as_list()
+            .and_then(|values| values.first())
+            .and_then(SExpr::as_atom)
+            .is_some_and(|head| matches!(head, "array" | "object"))
 }
 
 /// DD-58 kernel-only classification for `.lyk` files. Post-expansion,
@@ -1157,6 +1181,7 @@ fn classify_surface_form_with_capture<'tree>(
 ) -> Result<SurfaceForm, Diagnostic> {
     match name {
         "bind" => classify_bind(args, span),
+        "let" => classify_let(args, span),
         "exports" => classify_exports(args, span),
         "cond" => classify_cond(args, span),
         "obj" => classify_obj(args, span),
@@ -1241,6 +1266,12 @@ fn classify_bind(args: &[SExpr], span: Span) -> Result<SurfaceForm, Diagnostic> 
         }
         len if len >= 4 => {
             let bindings = parse_bind_group(args, span)?;
+            if bindings.len() < 2 {
+                return Err(err(
+                    "grouped bind requires at least two name/value pairs",
+                    span,
+                ));
+            }
             validate_bind_group_duplicates(&bindings)?;
             Ok(SurfaceForm::BindGroup { bindings, span })
         }
@@ -1250,6 +1281,39 @@ fn classify_bind(args: &[SExpr], span: Span) -> Result<SurfaceForm, Diagnostic> 
             span,
         )),
     }
+}
+
+fn classify_let(args: &[SExpr], span: Span) -> Result<SurfaceForm, Diagnostic> {
+    if args.len() < 2 {
+        return Err(err(
+            "let requires a binding list and at least one body form",
+            span,
+        ));
+    }
+    let Some(binding_values) = args[0].as_list() else {
+        return Err(err(
+            "let requires a parenthesized binding list",
+            args[0].span(),
+        ));
+    };
+    let slots = bind_binding_arg_slots(binding_values);
+    if slots
+        .last()
+        .map_or(0, |(_, value_index, _)| value_index + 1)
+        != binding_values.len()
+    {
+        return Err(err(
+            "let binding list has an incomplete name/value pair",
+            args[0].span(),
+        ));
+    }
+    let bindings = parse_bind_group(binding_values, args[0].span())?;
+    validate_bind_group_duplicates(&bindings)?;
+    Ok(SurfaceForm::Let {
+        bindings,
+        body: args[1..].to_vec(),
+        span,
+    })
 }
 
 fn classify_exports(args: &[SExpr], span: Span) -> Result<SurfaceForm, Diagnostic> {
@@ -1375,12 +1439,6 @@ fn parse_bind_group(args: &[SExpr], span: Span) -> Result<Vec<BindBinding>, Diag
             value: value.clone(),
             span,
         });
-    }
-    if bindings.len() < 2 {
-        return Err(err(
-            "grouped bind requires at least two name/value pairs",
-            span,
-        ));
     }
     Ok(bindings)
 }

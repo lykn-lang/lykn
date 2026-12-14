@@ -5,6 +5,7 @@ pub fn is_surface_form(name: &str) -> bool {
             | "genfunc"
             | "genfn"
             | "bind"
+            | "let"
             | "exports"
             | "cond"
             | "match"
@@ -47,6 +48,7 @@ pub fn is_surface_form_strict(name: &str) -> bool {
         name,
         // ── Flavor (a) — Rich, surface-unique ──
         "bind"
+            | "let"
             | "exports"
             | "cond"
             | "func"
@@ -196,7 +198,7 @@ pub fn is_surface_form_strict(name: &str) -> bool {
 /// 2026-05-17 quote/quasiquote correction moving those two forms to
 /// flavor (b) passthrough — see DD-58 refinement log).
 pub fn is_kernel_only_form(name: &str) -> bool {
-    matches!(name, "function" | "function*" | "const" | "let" | "var")
+    matches!(name, "function" | "function*" | "const" | "var")
 }
 
 /// All kernel-form atoms recognised by the Rust codegen. Single source of

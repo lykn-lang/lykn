@@ -431,6 +431,7 @@ fn emit_form_inner(
             span,
         } => emit_bind(name, type_ann.as_ref(), value, *span, ctx, registry),
         SurfaceForm::BindGroup { bindings, .. } => emit_bind_group(bindings, ctx, registry),
+        SurfaceForm::Let { bindings, body, .. } => emit_let(bindings, body, ctx, registry),
         SurfaceForm::Exports { names, .. } => vec![emit_exports(names)],
         SurfaceForm::Obj { pairs, .. } => vec![emit_obj(pairs, ctx, registry)],
         SurfaceForm::Cell { value, .. } => vec![emit_cell(value, ctx, registry)],
@@ -581,7 +582,7 @@ fn emit_form_inner(
         SurfaceForm::Do { body, .. } => vec![emit_do(body, ctx, registry)],
         SurfaceForm::KernelPassthrough { raw, .. } => {
             let emitted = if matches!(raw, SExpr::List { values, .. }
-                if values.first().and_then(SExpr::as_form_head) == Some("object"))
+                if matches!(values.first().and_then(SExpr::as_form_head), Some("object" | "let")))
             {
                 emit_kernel_root(raw, ctx, registry)
             } else {
@@ -2607,6 +2608,12 @@ fn emit_direct_tail(
     };
 
     match head {
+        "let" => match crate::classifier::classify_expr(expr) {
+            Ok(SurfaceForm::Let { bindings, body, .. }) => {
+                emit_direct_let_tail(&bindings, &body, destination, ctx, registry)
+            }
+            _ => emit_direct_value_tail(expr, destination, ctx, registry),
+        },
         "if" => emit_direct_if_tail(&values[1..], expr.span(), destination, ctx, registry),
         "and" | "or" => match crate::classifier::classify_expr(expr) {
             Ok(SurfaceForm::And { args, .. }) => {
@@ -2684,6 +2691,45 @@ fn emit_direct_tail(
         }
         _ => emit_direct_value_tail(expr, destination, ctx, registry),
     }
+}
+
+fn emit_direct_let_tail(
+    bindings: &[BindBinding],
+    body: &[SExpr],
+    destination: &DirectDestination,
+    ctx: &mut EmitterContext,
+    registry: &TypeRegistry,
+) -> DirectTailResult {
+    validate_let_literal_types(bindings, ctx);
+    let mut region = emit_direct_consumed_body(body, destination, ctx, registry);
+    for binding in bindings.iter().rev() {
+        let temporary = ctx.gensym.next("let_init");
+        let mut stage = vec![list(vec![atom("let"), atom(&temporary), atom("undefined")])];
+        match emit_direct_tail(
+            &binding.value,
+            &DirectDestination::Assign(atom(&temporary)),
+            ctx,
+            registry,
+        ) {
+            DirectTailResult::Value(value) => {
+                stage.push(list(vec![atom("="), atom(&temporary), value]))
+            }
+            DirectTailResult::Statements(initializer) => stage.extend(initializer),
+        }
+        let mut nested = vec![atom("block")];
+        nested.extend(emit_bind(
+            &binding.name,
+            binding.type_ann.as_ref(),
+            &atom(&temporary),
+            binding.span,
+            ctx,
+            registry,
+        ));
+        nested.extend(region);
+        stage.push(list(nested));
+        region = vec![list(std::iter::once(atom("block")).chain(stage).collect())];
+    }
+    DirectTailResult::Statements(region)
 }
 
 fn direct_destination_arm(result: DirectTailResult, destination: &DirectDestination) -> Vec<SExpr> {
@@ -3231,6 +3277,86 @@ fn emit_bind_group(
         ));
     }
     out
+}
+
+fn emit_let(
+    bindings: &[BindBinding],
+    body: &[SExpr],
+    ctx: &mut EmitterContext,
+    registry: &TypeRegistry,
+) -> Vec<SExpr> {
+    validate_let_literal_types(bindings, ctx);
+    let expression = ctx.expr_context != ExprContext::Statement;
+    let saved_context = ctx.expr_context;
+    ctx.expr_context = if expression {
+        ExprContext::Value
+    } else {
+        ExprContext::Statement
+    };
+
+    let mut region = if expression {
+        let value = emit_do(body, ctx, registry);
+        vec![list(vec![atom("return"), value])]
+    } else {
+        vec![emit_do(body, ctx, registry)]
+    };
+
+    for binding in bindings.iter().rev() {
+        let temporary = SExpr::atom(ctx.gensym.next("let_init"), binding.span);
+        let mut inner = vec![atom("block")];
+        inner.extend(emit_bind(
+            &binding.name,
+            binding.type_ann.as_ref(),
+            &temporary,
+            binding.span,
+            ctx,
+            registry,
+        ));
+        inner.extend(region);
+
+        let initializer = emit_in_context(&binding.value, ExprContext::Value, ctx, registry);
+        region = vec![list(vec![
+            atom("block"),
+            list(vec![atom("const"), temporary, initializer]),
+            list(inner),
+        ])];
+    }
+
+    ctx.expr_context = saved_context;
+    if expression {
+        let mut block = vec![atom("block")];
+        block.extend(region);
+        let arrow = list(vec![atom("=>"), list(vec![]), list(block)]);
+        vec![list(vec![arrow])]
+    } else {
+        region
+    }
+}
+
+/// Check typed scoped-let literals before staging replaces them with temps.
+fn validate_let_literal_types(bindings: &[BindBinding], ctx: &mut EmitterContext) {
+    for binding in bindings {
+        let Some(annotation) = binding.type_ann.as_ref() else {
+            continue;
+        };
+        if annotation.name == "any" {
+            continue;
+        }
+        let Some(literal_type) = literal_type_name(&binding.value) else {
+            continue;
+        };
+        if literal_type == annotation.name && binding.value.as_atom() != Some("NaN") {
+            continue;
+        }
+        let name = binding.name.as_atom().unwrap_or("<expr>");
+        ctx.record_fatal(codegen_error(
+            format!(
+                "bind '{name}': type annotation :{} is incompatible with {literal_type} literal",
+                annotation.name
+            ),
+            binding.span,
+        ));
+    }
 }
 
 fn emit_exports(names: &[SExpr]) -> SExpr {
@@ -5815,6 +5941,30 @@ mod tests {
 
     fn reg() -> TypeRegistry {
         TypeRegistry::default()
+    }
+
+    #[test]
+    fn scoped_let_value_tail_returns_from_ordinary_function() {
+        let source = "(func scoped-let-result (let (outer 41 later (* outer 2)) (+ outer later)))";
+        let forms = crate::reader::read(source).expect("function source reads");
+        let form = crate::classifier::classify_expr(&forms[0]).expect("function classifies");
+        let emitted = emit_form(&form, &mut ctx(), &reg()).expect("function emits");
+        let javascript = crate::codegen::emit_module_js(&emitted).expect("JavaScript emits");
+        assert!(javascript.contains("return outer + later;"), "{javascript}");
+    }
+
+    #[test]
+    fn nested_scoped_let_rejects_incompatible_typed_literals_before_staging() {
+        let forms = crate::reader::read("(console:log (let (:number n \"wrong\") n))")
+            .expect("nested let source reads");
+        let form = crate::classifier::classify_expr(&forms[0]).expect("form classifies");
+        let error = emit_form(&form, &mut ctx(), &reg()).expect_err("literal mismatch fails");
+        assert!(
+            error.to_string().contains("bind 'n'")
+                && error.to_string().contains(":number")
+                && error.to_string().contains("string literal"),
+            "diagnostic should retain original initializer details: {error}"
+        );
     }
 
     #[test]
