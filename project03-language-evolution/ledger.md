@@ -1,5 +1,10 @@
 # project03-language-evolution ledger
 
+2026-12-14 [Arc01 S23](arc01-compiler-semantic-integrity/slice23-guard-aware-match-usefulness/cdc-verification.md)
+accepts guard-aware native usefulness and paired Book §4 at source115eb9a4 /
+Book28643306, four reproduced GU rows. This task-only delivery does not close
+CI-04/05, project composition, qualified/module/library or human/edition gates.
+
 Final2026-11-14: S10 all six TK/BS-10 independently accepted at a170, including
 separate root-metadata PASS. BS-01–06/10 done; BS-07–09/P-BIND/P-QADT and later
 owners open. Source a170/release82 stay distinct, earlier pending rows history.

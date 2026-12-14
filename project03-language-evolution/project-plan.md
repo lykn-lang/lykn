@@ -1,7 +1,7 @@
 ---
 project: project03-language-evolution
 status: research
-version: "1.79"
+version: "1.80"
 planned-release: "0.7.0"
 depends-on: ["project02-language-toolchain-alignment"]
 blocks: []
@@ -9,6 +9,16 @@ related: ["project04-c-lang", "project07-core-library-research"]
 ---
 
 # Language evolution
+
+## Guard-warning component accepted task-only — 2026-12-14
+
+[Arc01 S23](arc01-compiler-semantic-integrity/slice23-guard-aware-match-usefulness/cdc-verification.md)
+independently accepts source115eb9a4 and paired Book28643306, all four GU rows.
+The bounded native warning correction and chapter10 §4 have full source,
+exact native output/negative and rendered reader proof. Structural usefulness,
+uniform coverage, Project03 Arc04 S09 and library work retain their distinct
+owners. Release7fb remains unchanged; future promotion, scope and human/
+edition gates require their existing authority. This one-slice endpoint ends.
 
 ## Guard-warning component opened — 2026-12-14
 
@@ -1188,6 +1198,10 @@ with their source and status distinctions. A future
 implementation definition of done is not established by this migration.
 
 ## Version history
+
+- 2026-12-14 v1.80 — Arc01 S23 independently closes the guarded warning
+  component and paired Book lesson; preserve structural and broader owners,
+  source/Book promotion and higher-scale/human gates.
 
 - 2026-12-14 v1.79 — Arc01 S23 opens the guarded-prior-row usefulness
   correction and Book §4 on exact release7fb; the structural component and

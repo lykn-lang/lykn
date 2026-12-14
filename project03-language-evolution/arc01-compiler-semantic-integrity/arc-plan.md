@@ -1,7 +1,7 @@
 ---
 project: project03-language-evolution
 arc: arc01-compiler-semantic-integrity
-version: "0.27"
+version: "0.28"
 status: in-progress
 planned-release: unassigned
 depends-on: []
@@ -9,6 +9,16 @@ related: [project07-core-library-research]
 ---
 
 # Compiler semantic integrity
+
+## Guard-aware usefulness accepted task-only — 2026-12-14
+
+[S23 verification](slice23-guard-aware-match-usefulness/cdc-verification.md)
+accepts source `115eb9a4` paired with Book `28643306`; all four GU rows are
+reproduced, full independent Make and real native/Book/reader gates pass.
+Only earlier guarded-row usefulness is corrected. Structural warnings/open
+fallback enforcement and wider native/public coverage remain held. CI-04/05
+remain open, including CI-05's distinct unused-warning obligation. Release
+remains7fb021a3; no source/Book integration, further slice or push is opened.
 
 ## Guard-aware usefulness opened — 2026-12-14
 
@@ -602,6 +612,10 @@ publication, hosted CI, new dependencies, corpus scan or next unit is authorized
    implementation approval is inferred from this planning request.
 
 ## Version history
+
+2026-12-14 v0.28 — S23 closes the guarded component with paired Book §4
+and independent gates. Preserve the structural component and all other
+analysis/ADT/library/edition/human owners; task delivery is not integration.
 
 2026-12-14 v0.27 — Open S23 for the guard-only component of Project11's native
 warning candidate after exact-release preflight. Structural diagnostics remain

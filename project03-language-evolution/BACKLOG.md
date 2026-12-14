@@ -865,6 +865,14 @@ and release5408 unchanged; all Project07/future package/type/human duties persis
 
 #### NE-C13 — statement-position guarded match continuation (source-only)
 
+**Residual guarded-row warning accepted task-only 2026-12-14.**
+[Arc01 S23 review](arc01-compiler-semantic-integrity/slice23-guard-aware-match-usefulness/cdc-verification.md)
+accepts source115eb9a4 and paired Book28643306. False guarded-fallback warnings
+are removed; true unguarded subsumption, guarded-only errors and runtime
+progression are independently preserved. Structural analysis, wider coverage
+and earlier runtime/scope/composition obligations remain separate. No release
+promotion or broader NE-C13 closure is inferred.
+
 **Residual warning component opened 2026-12-14.**
 [Arc01 S23](arc01-compiler-semantic-integrity/slice23-guard-aware-match-usefulness/slice-plan.md)
 owns earlier guarded rows incorrectly contributing guaranteed usefulness

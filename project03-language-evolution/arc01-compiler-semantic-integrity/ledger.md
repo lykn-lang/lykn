@@ -1,5 +1,10 @@
 # Arc01 compiler semantic integrity ledger
 
+2026-12-14 [S23 accepted](slice23-guard-aware-match-usefulness/cdc-verification.md):
+GU-01…04 reproduced at source115eb9a4/Book28643306. Guarded-prior-row warnings
+are corrected task-only; structural warnings and broader coverage stay held.
+CI-04/05 and arc composition remain open. No release integration or next opening.
+
 2026-12-14 [S23](slice23-guard-aware-match-usefulness/slice-plan.md) opens the
 guard-only residual usefulness warning from NE-C13/Project11. Four GU rows
 start open. This bounded correction does not close CI-05's distinct unused
