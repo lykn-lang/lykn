@@ -3,7 +3,7 @@ project: project03-language-evolution
 arc: arc04-qualified-adts
 slice: slice09-public-resolved-owner-case-unit
 status: active
-version: "1.0"
+version: "1.1"
 depends-on: [slice08-native-resolved-owner-case-unit]
 ---
 
@@ -85,8 +85,13 @@ and materialized entry points. The first prompt is ready on that basis.
 | Date | Assignment | Purpose | Disposition |
 | --- | --- | --- | --- |
 | 2026-12-14 | [Initial CC prompt](cc-prompt.md) | Unit-owned public declarations and cases with the existing flat field consumer | Issued |
+| 2026-12-14 | [Delivery 01](cc-prompt-iteration01.md) | Source occurrence requests and whole and fragment finalization | Issued from independently accepted `592465fc` |
 
 ## Version history
 
 - 2026-12-14 v1.0. Open public owner and case preparation from the
   verified S08 release and issue the first bounded implementation prompt.
+- 2026-12-14 v1.1. Record independent acceptance of the declaration and
+  case facts at `592465fc`. Issue the source request and finalization
+  assignment, including already consumed callable header slots. Keep
+  qualified namespace collision enforcement with S11.
