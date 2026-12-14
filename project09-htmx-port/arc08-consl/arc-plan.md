@@ -2,7 +2,7 @@
 project: project09-htmx-port
 arc: arc08-consl
 status: active
-version: "1.3"
+version: "1.4"
 planned-release: null
 depends-on: [arc01-compatibility-baseline]
 related: [project07-core-library-research, project03-language-evolution]
@@ -24,6 +24,17 @@ release and publication are future decisions. Slice01 is closed and its
 [acceptance ledger](ledger.md) is open.
 
 ## Active execution authority
+
+**Current:** on 2026-12-14 Duncan authorized Slice02 only in the same Autonomous
+Mode with Sol6.1/high CDC and the reused distinct Luna6/high CC/reviewer contexts.
+Its dedicated source is `.worktrees/project09-arc08-slice02`, branch
+`codex/project09-arc08-slice02-consl`, based directly on accepted fa6441ea;
+the newer release remains separate. See the [Slice02 plan](slice02-live-host-members/slice-plan.md)
+and [assignment](slice02-live-host-members/cc-prompt.md) for the explicit live
+reflection/read-only mutation contract. Root owns browser transport/observation
+and the isolated real existing-data witness; CC owns source/tests/staged Deno.
+Endpoint is Slice02; no helpers/docs/htmx, integration or subsequent slice is
+authorized. The following Slice01 authority is retained as historical context.
 
 On 2026-12-14 Duncan selected Autonomous Mode for Arc08 Slice01, with
 GPT-6.1 Sol/high CDC and GPT-6 Luna/high for one CC and one distinct
@@ -50,7 +61,7 @@ and [retrospective](slice01-standard-console-package/cdc-retrospective.md).
 This is a dedicated-branch candidate, not an integrated release; the live 0.6.x
 tip moved during work and requires future authorized drift review/replay.
 CL-01 is closed, while composed delivery CL-04 and Slices02–05 remain open.
-The Slice01 execution endpoint has been reached; no next slice is dispatched.
+The Slice01 execution endpoint was reached before the new Slice02 authorization.
 
 ## Public contract
 
@@ -231,6 +242,10 @@ Pin each slice and issue its assignment when execution is authorized.
 
 ## Version history
 
+- 2026-12-14 v1.4. Activate Operator-approved Slice02 at accepted fa6441ea,
+  resolving Proxy projection/invariant and read-only mutation policy before
+  implementation. Root supplies actual browser transport and bounded existing
+  writable-data proof, with exact native restoration; later slices stay pending.
 - 2026-12-14 v1.3. Close Slice01 on independently accepted native package,
   installed-consumer/browser bytes and full gates. Preserve runtime declaration
   limitations and future integration drift; later slices remain pending.
