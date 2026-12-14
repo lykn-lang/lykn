@@ -105,3 +105,18 @@ design blocks entry after independent Slice01 acceptance.
   helper-consumer integration; entry remains held only for S01 acceptance.
 - v0.1, 2026-12-14: Prepared source-grounded compact successor during Slice01;
   entry pin and dispatch remain pending Slice01 independent acceptance.
+
+## Assignment history
+
+- Initial cc-prompt.md, issued at d67b9908 after S01 acceptance: full S02
+  implementation; returned through incremental frozen source/native groups.
+- cc-prompt-iteration01.md, issued 2026-12-14 at0785c53c after the initial
+  prompt: corrected positive find setup, preserved the retracted ShadowRoot
+  inference and narrow compiler-output evidence. Implemented; retained.
+- cc-prompt-iteration02.md, issued 2026-12-14 after iteration01: preserves
+  source-shaped disinherit/duplicate-payload correction through ed5888b9 and
+  requires a farther ancestor for the final unset discriminator. Active.
+  These are evidence refinements within DQ-02/06; no acceptance reduction.
+
+Current assignment is cc-prompt-iteration02.md. All issued prompts remain in
+place. Root retains ownership of the primary native/gate receipt until handoff.
