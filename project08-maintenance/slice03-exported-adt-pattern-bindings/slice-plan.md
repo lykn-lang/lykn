@@ -1,7 +1,7 @@
 ---
 project: project08-maintenance
 slice: slice03-exported-adt-pattern-bindings
-status: planned
+status: active
 planned-release: null
 depends-on: []
 ---
@@ -9,7 +9,7 @@ depends-on: []
 # Exported local ADT pattern bindings
 
 Primary owner of [GitHub #9](https://github.com/lykn-lang/lykn/issues/9).
-Planned, not assigned; the [programme contract](../project-plan.md) governs.
+Active in Autonomous Mode under the [programme contract](../project-plan.md).
 
 ## Useful result and dependencies
 
@@ -73,7 +73,32 @@ commit if the port chooses exported, locally matched ADTs. Keep the
 same-module fix distinct from imported ADT interfaces. Suggested task
 branch `codex/lykn-9-exported-adt-bindings`.
 
+## Active assignment, 2026-12-13
+
+The Operator selected GPT-6.1 Sol/high coordination and separate GPT-6
+Luna/high implementation and independent review, with collaboration-framework
+3.2.0. The endpoint is this issue's locally verified slice. The managed
+Lykn task worktree uses `codex/lykn-9-exported-adt-bindings` at exact
+GitHub `release/0.6.x` base `9e67f9800a15e6747977ea5ba83a0ae389d8a4cf`.
+The canonical planning worktree owns this plan. The independent reviewer
+records the exact-candidate verdict in `cdc-verification.md`.
+
+CDC directly reproduced the old native failure at `64161801` and verified
+that both spellings return 42 in the native CLI and the public ESM on the
+current release. Native analysis collects direct type declarations through
+`SurfaceForm::Export` at the current pin. `ead939c3` introduced direct
+exported ADT registration, and `b44b52ef` now supplies unit-local type
+ownership. The current native tests cover zero-field inline exports, and
+the cross-compiler suites cover recursive unexported patterns. The
+paired typed-field case in the issue lacks a dedicated regression.
+
+The [current assignment](cc-prompt.md) adds that regression with the
+existing test drivers and verifies delivery. The compiler, payload and
+public API designs stay outside the test-only scope. Release integration,
+GitHub closure and publication require separate authority.
+
 ## Version history
 
 - 2026-12-13 v1.0: Own #9 as a bounded correctness regression, not new ADT semantics.
 - 2026-12-13 v1.1: Prepared the isolated parallel handoff for Project 09.
+- 2026-12-13 v1.2: Opened #9 with a reproduced historical failure and a test-only regression assignment against the current working compiler.
