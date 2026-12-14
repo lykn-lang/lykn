@@ -22,7 +22,7 @@ struct DeclarationId(String);
 struct CaseKey(String);
 
 #[derive(Debug, Clone)]
-struct OwnerRef {
+pub(super) struct OwnerRef {
     unit: Arc<()>,
     declaration: DeclarationId,
 }
@@ -156,6 +156,27 @@ impl LocalTypes {
             && declaration.owner.declaration == *id
             && declaration.source_ordinal == source_ordinal)
             .then_some(declaration)
+    }
+
+    pub(super) fn owner_at(&self, source_ordinal: usize) -> Option<OwnerRef> {
+        self.declaration_at(source_ordinal)
+            .map(|declaration| declaration.owner.clone())
+    }
+
+    pub(super) fn owner_name<'a>(
+        &'a self,
+        owner: &OwnerRef,
+        forms: &'a [SurfaceForm],
+    ) -> Option<&'a str> {
+        if !Arc::ptr_eq(&self.unit, &owner.unit) {
+            return None;
+        }
+        let declaration = self.declarations.get(&owner.declaration)?;
+        if declaration.owner != *owner {
+            return None;
+        }
+        self.declaration_at_forms(forms, declaration.source_ordinal)
+            .map(|view| view.name)
     }
 
     fn constructor_at<'a>(

@@ -1,10 +1,12 @@
 pub mod func_check;
+mod lexical_owners;
 mod local_types;
 pub mod maranget;
 pub mod match_check;
 pub mod pattern;
 pub mod prelude;
 pub mod scope;
+mod type_names;
 pub mod type_registry;
 
 use crate::ast::sexpr::SExpr;
@@ -12,9 +14,11 @@ use crate::ast::surface::{ClassMemberForm, Pattern, SurfaceForm, ThreadingStep, 
 use crate::binding::{BindingKind, binding_names_in_pattern};
 use crate::diagnostics::{Diagnostic, Severity};
 use crate::reader::source_loc::Span;
+use lexical_owners::{FieldLocator, LexicalOwners, OwnerFacts};
 use local_types::LocalTypes;
 use scope::ScopeTracker;
 use std::fmt;
+pub(crate) use type_names::BuiltinDtsType;
 use type_registry::TypeRegistry;
 
 /// A surface program and the registry produced by successful semantic analysis.
@@ -50,6 +54,7 @@ pub struct AnalyzedUnit {
     forms: Vec<SurfaceForm>,
     type_registry: TypeRegistry,
     local_types: LocalTypes,
+    lexical_owners: OwnerFacts,
     diagnostics: Vec<Diagnostic>,
 }
 
@@ -74,6 +79,20 @@ impl AnalyzedUnit {
     ) -> Option<local_types::TypeDeclaration<'_>> {
         self.local_types
             .declaration_at_forms(&self.forms, source_ordinal)
+    }
+
+    pub(crate) fn captured_field_type_name(
+        &self,
+        source_ordinal: usize,
+        constructor_index: usize,
+        field_index: usize,
+    ) -> Option<&str> {
+        let owner = self.lexical_owners.field_owner(FieldLocator {
+            source_ordinal,
+            constructor_index,
+            field_index,
+        })?;
+        self.local_types.owner_name(owner, &self.forms)
     }
 }
 
@@ -135,6 +154,7 @@ pub fn analyze(forms: Vec<SurfaceForm>) -> Result<AnalyzedUnit, AnalysisFailure>
     let mut scope = ScopeTracker::new();
     let mut diagnostics = Vec::new();
     let mut local_types = LocalTypes::default();
+    let mut forward_owners = std::collections::HashMap::new();
 
     // Phase 1: Collection
     prelude::register_prelude_types(&mut registry);
@@ -142,6 +162,9 @@ pub fn analyze(forms: Vec<SurfaceForm>) -> Result<AnalyzedUnit, AnalysisFailure>
         if let Some(declaration) = local_types::direct_type(form) {
             match local_types.register(declaration, source_ordinal) {
                 Ok(()) => {
+                    if let Some(owner) = local_types.owner_at(source_ordinal) {
+                        forward_owners.insert(declaration.name.to_string(), owner);
+                    }
                     let type_def = local_types
                         .type_def_at(&forms, source_ordinal)
                         .expect("a just-registered type resolves in its owning forms");
@@ -160,8 +183,11 @@ pub fn analyze(forms: Vec<SurfaceForm>) -> Result<AnalyzedUnit, AnalysisFailure>
         }
     }
 
+    let mut lexical_owners = LexicalOwners::new(forward_owners);
+
     // Phase 2: Checks + scope tracking
-    for form in &forms {
+    for (source_ordinal, form) in forms.iter().enumerate() {
+        lexical_owners.observe_form(&forms, source_ordinal, form, &local_types);
         diagnostics.extend(form.check(&registry));
         form.track_scope(&mut scope);
     }
@@ -180,6 +206,7 @@ pub fn analyze(forms: Vec<SurfaceForm>) -> Result<AnalyzedUnit, AnalysisFailure>
         forms,
         type_registry: registry,
         local_types,
+        lexical_owners: lexical_owners.finish(),
         diagnostics,
     })
 }
