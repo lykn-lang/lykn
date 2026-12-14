@@ -1,6 +1,6 @@
 ---
 status: planned
-version: "0.1"
+version: "0.2"
 depends-on: [slice04-trigger-language-and-activation]
 blocks: [slice05-request-values-and-validation]
 ---
@@ -72,6 +72,33 @@ use explicit tolerances/deadlines and retain missed-event receipts. Control URLs
 are excluded from business counters. Final postflight catches leaked callbacks.
 No fixture contains another parser/scheduler or fabricates product events/results.
 
+### Real-time case design checkpoints
+
+CDC re-read complete timed bodies770–903/996–1114/1240–1290/1343–1373 against
+the source implementation. The original synchronous fake respond() calls must
+not become a succession of HTTP awaits that stretches a10ms throttle burst over
+its lock interval. Dispatch each source burst within one real task, preserve the
+immediate pre-response DOM assertion, then await actual responses/timers with
+monotonic time and a bounded deadline. The zero-delay/zero-throttle cases may
+await each actual response before the next action because their assertion is
+unrestricted delivery, not a positive lock. Record actual wire counts and
+intermediate state, not just the final marker. Any longer native representative
+interval is an explicitly adapted stimulus, separate from the source10ms run.
+
+For the genuinely uninitialized reveal witness, establish the real global
+reveal scroll watcher with another normally processed revealed control before
+inserting the unprocessed subject. Exercise actual geometry/scroll, then normal
+process on that subject and await the real event/request. No private initHash
+deletion or fabricated initialization state is needed. Preserve the original
+test's explicit private mutation as a method-specific assertion not executed by
+this alternative, with its later internal-API disposition still named.
+
+Case1358 additionally asserts the actual canonical node record's timeout field
+is defined before removing hx-trigger and undefined after process; do not replace
+that with an eventual no-request count alone. Case1343 requires load completion
+then a separate click, so full delivery is here even though04 parses trailing
+whitespace. Timed and cache parser ownership remain separate.
+
 ## Readiness and evidence still owed
 
 No full open set or source assignment exists yet. Before issue, freeze accepted
@@ -85,3 +112,6 @@ remain in the existing dedicated task worktree and ignored target paths.
 This draft preserves the retained timed contract and its dependency boundary;
 it neither claims behavior from parser field presence nor authorizes implementation
 before the complete packet and predecessor acceptance.
+
+Version0.2 adds real-task/response-order and reveal prerequisites without issuing
+an assignment or changing the23-record population.
