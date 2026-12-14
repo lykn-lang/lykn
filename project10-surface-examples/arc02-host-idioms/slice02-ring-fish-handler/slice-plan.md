@@ -27,3 +27,10 @@ actual source layouts with the Operator before any #10 adoption. Verify
 the combined 17-lesson corpus at one source revision. Local work holds
 no release integration or push authority. The project closes after the
 last layout review and project composition acceptance.
+
+## Current assignment
+
+[Iteration 01](cc-prompt-iteration01.md) corrects two lesson headers
+following exact-candidate independent review at `05dc30a3`. The reviewer
+reproduced the final three lessons and the combined seventeen example runs.
+The correction keeps the authorized behavior, scope and layout decision.
