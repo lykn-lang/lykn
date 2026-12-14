@@ -1,7 +1,7 @@
 ---
 project: project08-cli-plugins
 status: active
-version: "1.51"
+version: "1.52"
 planned-release: null
 implementation-source: release/0.6.x
 depends-on: []
@@ -58,7 +58,8 @@ book rewrite Arc12 and UAT resumption held. No book modification in Arc07.
 [S01](arc07-command-catalogue/slice01-unified-command-catalogue/slice-plan.md)
 now closes8/8 locally at9ff6e5f1c6759a9f2cdc261043c95e5ba782dc7e/tree14288c6c72840a1392ffc7088abe5fed97a3826d,
 after actual fullmake0 and independent9/native0, correction1/5. Arc1done8open9;
-S02 detailed native-fmt open set is next. The same Luna6/high CC and CDC remain
+[S02 detailed native-fmt open set](arc07-command-catalogue/slice02-native-fmt/slice-plan.md)
+is issued for coherent readback then exact named lease. The same Luna6/high CC and CDC remain
 Sol6.1/high for planning/co-design/independent slice review; the retained
 Sol6.1/high final verifier checks arc composition. Source is the clean dedicated
 `codex/cli-command-catalogue` task checkout, initially
@@ -668,7 +669,7 @@ candidate is specified separately in the contract.
 | `arc04-bitwig-plugin-adoption` | A useful Bitwig tool consumes the public extension contract | Accepted host contract plus an agreed Bitwig operation and available owning-project substrate | Roadmap only; no invented host readiness |
 | [Arc05 — book tooling plugins](arc05-book-tooling-plugins/arc-plan.md) | General tooling chapter teaches the capability through the reference and third-party authoring | Original accepted08 API/reference; coordinate closed Arc16 edition; no specific consumer claims | Closed2026-12-12: eighteen child/eight arc at bookee850e, native988, formats/reader/fresh PASS; subsequently published, with expanded rewrite now owned by proposed Arc12 |
 | [Arc06 — UAT and follow-on changes](arc06-uat/arc-plan.md) | Rolling code/docs feedback home; local/JSR onboarding, installation defaults and updated book walkthrough | Initial five accepted slices and actual public v1 fixture; source/book delivery evidence retains exact revisions | Initial40child done/arc7done2open; hands-on UAT held2026-12-14 for proposed07–12 conversion/rewrite and Duncan's resumption decision |
-| [Arc07 — command catalogue](arc07-command-catalogue/arc-plan.md) | One catalogue with alphabetic root/nested help and real native Rust fmt; core check/compile/run retained | Accepted S01 catalogue9ff; external contracts and final ten legacy adapters preserved | Active Autonomous: S01closed8/8, arc1done8open9; detailed S02next, nativefmt/finalplatform/delivery stillopen |
+| [Arc07 — command catalogue](arc07-command-catalogue/arc-plan.md) | One catalogue with alphabetic root/nested help and real native Rust fmt; core check/compile/run retained | Accepted S01 catalogue9ff; external contracts and final ten legacy adapters preserved | Active Autonomous: S01closed8/8, arc1done8open9; S02initial8row assignment issued, nativefmt/finalplatform/delivery stillopen |
 | `arc08-developer-command-plugins` | `test`, `lint`, `new` are shipped plugins with their existing modes and generated-project runway | Arc07 host, reusable native engines and affected test/docs/compiler consumers | Proposed roadmap; decompose near execution |
 | `arc09-workspace-command-plugins` | `build`, `dist`, `add`, `link`, `unlink`, `publish` use the shared host | Arc07; coordinate maintenance dependency/staging owners, preserve install/preparation and package gates | Proposed roadmap; decompose near execution |
 | `arc10-plugin-management-plugins` | Six `plugin` children use one shipped management provider and the normal host | Arc09 protected build/preparation plus existing installer/package/scaffolder; no shadow dispatcher | Proposed roadmap; decompose near execution |
@@ -757,8 +758,8 @@ initial planning step itself made no book-source/tooling change.
 
 ## Workflow, evidence and next action
 
-**Current next action:** open detailed S02 from accepted S01/source9ff, then
-handoff the bounded native-fmt assignment to the same CC after coherent readback.
+**Current next action:** same CC reads issued S02 from accepted S01/source9ff;
+CDC accepts coherent changed-contract readback and transfers the exact8path lease.
 Work through S02→independent
 arc composition/close/retrospective under the arc's exact gates. No S02 detailed
 packet before S01 acceptance, no Arc08/11/12/UAT advancement or book writes.
@@ -807,6 +808,10 @@ implementer has been dispatched and no source files changed. Implementation,
 independent review, composition and human acceptance remain future work.
 
 ## Version history
+
+- v1.52 — 2026-12-14: root reads/passes the detailed S02 plan/prompt;
+  initial8row assignment issued from9ff, samecontexts/models. No source edit or
+  implementation acceptance follows planning; final arc/remote effects open.
 
 - v1.51 — 2026-12-14: S01 closes8/8 locally at9ff after correction1/5,
   actualfullmake0 and independent9/native0; arc1done8open9, S02 detail next.
