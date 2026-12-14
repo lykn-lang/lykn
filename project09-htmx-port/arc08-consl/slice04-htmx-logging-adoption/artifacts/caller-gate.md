@@ -1,0 +1,36 @@
+# Slice04 caller prerequisite inspection
+
+2026-12-14 read-only inspection by the assigned distinct Luna6/high reviewer
+`/root/consl_cdc/consl_reviewer`, reconciled by Sol6.1/high CDC. This is a
+prerequisite finding, not implementation acceptance or a waived arc criterion.
+
+Exact committed port pin:
+`1539449b40084f9973a742a71a456ed20d790a6a` on the active Arc03 task branch.
+The working tree had active modifications to examples/htmx/arc03-dom/observer.lykn,
+server.lykn and lib/htmx/runtime.lykn. Reviewer used git show/git grep at the
+commit object only and did not inspect or borrow those edits. CDC subsequently
+read the same exact committed module and full runtime.
+
+Observed source:
+
+- lib/htmx/mod.lykn:1–4 imports/exports version, config, process and default htmx.
+- lib/htmx/runtime.lykn:824 constructs htmx with version/config/process only;
+  line826 exports those names.
+- browser.lykn:1–10 re-exports that API and assigns it to globalThis.htmx.
+- runtime.lykn:449–456 dispatches htmx:targetError; 588–621 dispatches
+  htmx:responseError. Neither route calls native console.error.
+- Commit-qualified searches of lib/htmx, examples/htmx and test/htmx found no
+  logAll, logNone, htmx.logger/custom logger, console.log or console.error caller.
+
+The same logging symbols are absent at clean release commits bed5ac78 and
+904b13a5. Upstream provenance remains htmx2.0.11 commit
+fa978b24e75fb03c137bf2cdae4fef0e711cf8a1; that reference supplies the required
+contract but does not implement it in the port. Arc08's existing CL-05 says an
+approved caller is required. Arc03's current Slice09 plan owns the future public
+API/extension/logging increment; Slice02 is active and Slice09 is not issued.
+
+Conclusion: no accepted caller currently enables Slice04's named parity and
+delivery proof. Keep its three rows and Arc08 CL-04/05 open. Re-enter on an
+accepted Arc03 logging revision with explicit composition authority. Do not
+substitute a handwritten demonstration/logger or weaken formal arc acceptance.
+The independent Slice05 docs rollout continues on its own clean pins.

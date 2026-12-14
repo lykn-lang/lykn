@@ -2,7 +2,7 @@
 project: project09-htmx-port
 arc: arc08-consl
 status: active
-version: "1.7"
+version: "1.8"
 planned-release: null
 depends-on: [arc01-compatibility-baseline]
 related: [project07-core-library-research, project03-language-evolution]
@@ -24,6 +24,20 @@ release and publication are future decisions. Slices01–03 are closed and the
 [acceptance ledger](ledger.md) is open.
 
 ## Active execution authority
+
+**Current remaining-slice authority (2026-12-14):** Duncan authorized remaining
+Arc08 work and formal arc close with the same Sol6.1/high CDC and distinct
+Luna6/high implementer/reviewer. [Slice05](slice05-docs-and-examples/slice-plan.md)
+is active independently: its [issued prompt](slice05-docs-and-examples/cc-prompt.md)
+pins current clean source/Book worktrees, approved accepted-package composition,
+real doc/example/book gates and preserved Operator golden review. Slice04's
+[actual caller gate](slice04-htmx-logging-adoption/slice-plan.md) is blocked:
+accepted Arc03 1539449b exposes version/config/process, without logAll/logNone,
+custom logger or native error path. Planned Arc03 Slice09 owns that prerequisite.
+No dirty Arc03 code is borrowed and no fake logger may supply adoption proof.
+CL-04/05 and formal arc closure remain open until actual caller/composition
+criteria pass or the Operator explicitly amends the plan. No other arc or
+publication is authorized. Earlier execution endpoints below are historical.
 
 **Current Slice03:** Duncan authorized only the two iterable helpers in the same
 Sol6.1/high CDC and distinct Luna6/high CC/reviewer Autonomous Mode. Source is
@@ -203,7 +217,7 @@ by itself provides no evidence of usable staged public types.
 | 01 Standard console package | A real `lib/consl` package with one root default import and all 19 native methods. Stage it, resolve it by package name in a fresh consumer, and prove the base surface in Deno and the in-app browser. | Arc01 packaging/browser route and an approved compiler/source pin |
 | 02 Live host members | Extend the same import to the host's extra methods, data and accessors. Check lookup, absence, reflection, receiver, results and native state on actual hosts. | Slice01 forwarding contract and package |
 | 03 Iterable log helpers | Ship both helpers through the same import with examples and a real multi-clause formatter witness. Stage the composed standalone package. | Slice01's native logging route. Work on the helper internals can run alongside Slice02 when ownership is separate. Compose both before accepting this slice. |
-| 04 htmx logging adoption | Use the accepted package on a real approved Lykn htmx logging path, reproduce native event and error logging, and stage the actual package and browser artifacts. | Slices01–03 and a pinned product caller or logging implementation in the htmx port |
+| [04 htmx logging adoption](slice04-htmx-logging-adoption/slice-plan.md) | Use the accepted package on a real approved Lykn htmx logging path, reproduce native event and error logging, and stage the actual package and browser artifacts. | Blocked on actual accepted caller; Arc03 Slice09 owns the public logging prerequisite. Slices01–03 accepted. |
 | [05 Documentation and examples rollout](slice05-docs-and-examples/slice-plan.md) | Teach one consl import throughout the Lykn guides, book, surface examples and READMEs. Group consecutive logs and apply one formatter per line where the output contract allows. | Accepted standard package, host forwarding and both helpers from Slices01–03. Coordinate with the live Project 10 and #10 golden pins. This rollout can run alongside Slice04. |
 
 ### Slice 01 verification
@@ -273,6 +287,11 @@ Pin each slice and issue its assignment when execution is authorized.
 
 ## Version history
 
+- 2026-12-14 v1.8. Activate authorized remaining Arc08 work and independent
+  Slice05 rollout on explicit source/Book pins. Slice04 preflight finds no
+  accepted real logging caller at Arc03 1539449b; preserve Slice09 prerequisite,
+  actual adoption/composition and formal closure gates rather than substituting
+  a demonstration. Golden review and integration authority remain explicit.
 - 2026-12-14 v1.7. Close Slice03 on independently accepted composed helpers,
   actual staged Deno/in-app/native-error proof, exact final bytes and both full
   gates. CL-03 closes; remaining htmx/docs and integration/type gates stay open.
