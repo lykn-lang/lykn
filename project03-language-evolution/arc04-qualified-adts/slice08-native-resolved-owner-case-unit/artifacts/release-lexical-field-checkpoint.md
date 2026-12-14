@@ -27,3 +27,13 @@ A normal GitHub push succeeded and a direct `git ls-remote` returned
 `72c7e3e5140e9f0043c27ae02f8fcca3bb2a1830` for
 `refs/heads/release/0.6.x`. This records the local gates and remote ref
 verification. The branch workflow runs its own normal hosted checks.
+
+Root then ran `make build-release` in the release checkout. The resulting
+binary SHA-256 was `fac5a48d27bdfd7bcf12efb2fe030b19da49dccdfc4efba5df8fa17abdc31384`.
+It passed `lykn check` and real file compilation on the grouped
+forward alias fixture. Both fields and both constructor parameters in
+the emitted DTS resolved to `WirePacket`.
+
+All six hosted CI jobs passed on the exact published commit, including
+DD-37 bundle size and the publishing pipeline tests.
+[GitHub Actions receipt](https://github.com/lykn-lang/lykn/actions/runs/49209671902)
