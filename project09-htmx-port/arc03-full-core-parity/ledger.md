@@ -5,16 +5,17 @@
 | FC-01 | All 862 ordinary core cases, one explicit skip and catalog obligations retain explicit ownership/assertion dispositions | Reconcile immutable Arc01 index and full per-case walk against named slice evidence | correctness-grade | Full port | open | | Allocation is not execution; SSE28 separate. |
 | FC-02 | DOM/config/inheritance/trigger policies match the frozen core | Accepted Slices01–04 and11 plus cross-feature native DOM/HTTP observations | correctness-grade | Arc01/Arc02 | open | [S03 bounded acceptance](slice03-configuration-and-startup/cdc-verification.md), [active S04](slice04-trigger-language-and-activation/slice-plan.md) | S01–03 accepted locally; ordinary04 active from57, timed11 follows before05. Full trigger and cross-feature obligations remain open. |
 | FC-03 | Values, validation, scheduling, failure and security compose through real requests | Accepted Slices05–06, real HTTP/native controls and terminal traces | correctness-grade | Full core | open | | No fake XHR/time or exploit proof; shared generic error/logging policy remains open after S01 targetError payload proof. |
-| FC-04 | Response/swap/history match complete core behavior | Accepted Slices07–08 and native multi-step/back-forward cases | correctness-grade | Full core | open | | Matching-ID settlement distinct from lifecycle classes. |
-| FC-05 | Full public API and extension host work for actual consumers | Accepted Slice09/10, native API/representative extension and graph proof | correctness-grade | Full core/SSE prerequisite | open | | Actual SSE remains Arc04. |
+| FC-04 | Response/swap/history match complete core behavior | Accepted Slices07–08 and native multi-step/back-forward cases | correctness-grade | Full core | open | [Retained source edges](slice04-trigger-language-and-activation/artifacts/retained-source-edges.md) | Matching-ID settlement distinct from lifecycle classes. Slice08 owns SE-01 raw-fragment regexp/native cancellation reconciliation. |
+| FC-05 | Full public API and extension host work for actual consumers | Accepted Slice09/10, native API/representative extension and graph proof | correctness-grade | Full core/SSE prerequisite | open | [Retained source edges](slice04-trigger-language-and-activation/artifacts/retained-source-edges.md) | Slice09 owns SE-02 direct-listener absent-target boundary. Actual SSE remains Arc04. |
 | FC-06 | Final core package and child capabilities compose without unexplained differences | Fresh build/dist/generated-manifest consumer, actual ESM/IIFE, full case walk, independent arc composition | correctness-grade | Project HT-02 | open | | Useful declarations/adapters/full delivery retained by Arc05. |
-| FC-07 | All retained findings and tactical holds have explicit resolutions | Silent-drop walk, exact gates, independent judgment and CDC arc retrospective | serious | CF3.2 | open | | Open ordinary core blocker prevents complete status. |
+| FC-07 | All retained findings and tactical holds have explicit resolutions | Silent-drop walk, exact gates, independent judgment and CDC arc retrospective | serious | CF3.2 | open | [Retained source edges](slice04-trigger-language-and-activation/artifacts/retained-source-edges.md) | SE-01/02 stay open with actual FC-04/05 owners; no source-only edge is a native failure or waiver. Open ordinary core blocker prevents complete status. |
 
 Current child evidence: [S01 accepted six-row reconciliation](slice01-dom-process-lifecycle/cdc-verification.md)
 at source1539449b supports only its bounded DOM lifecycle capability.
 [S02 accepted six-row reconciliation](slice02-dom-queries-and-inheritance/cdc-verification.md)
 at source388ce367 adds queries/inheritance, including the actual CSS-parent
-follow-through. S03 is active on the same verified lease. FC-01 and every arc
+follow-through. S03 is accepted at57b91 and S04 is active on the same verified
+lease. FC-01 and every arc
 composition row remain open; exact method/outer/load/sequence assertions keep
 their child-recorded future owners. The narrow reset-if codegen discovery
 D-2612-RSIF remains open/unrouted in backlog with its successful local source

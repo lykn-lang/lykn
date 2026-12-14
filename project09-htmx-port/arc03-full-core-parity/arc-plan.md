@@ -2,7 +2,7 @@
 project: project09-htmx-port
 arc: 03
 status: active
-version: "1.6"
+version: "1.7"
 planned-release: null
 ---
 
@@ -78,8 +78,8 @@ real escalation, not authority to reset by renaming.
 | 05 Request values and validation | Include/params/vals/vars, full FormData proxy/coercion, validation/multipart, request/headers/confirm/prompt and public values composition. |
 | 06 Request scheduling and failure | Sync/queue/abort/timeout/network errors, indicators/disabled elements, URL/config security and full lifecycle/error semantics. |
 | 07 Response and swap composition | Headers/redirects/status configuration, OOB/select-OOB/partials/preserve/title/focus/scroll/transitions, matching-ID attributesToSettle, BODY cases and cleanup. |
-| 08 Navigation and history | Boost, push/replace, cache/exclusion/restoration/popstate and actual browser back/forward composition. |
-| 09 Public API and extension host | Complete imperative/DOM/event/logging/internals extension contracts, unmodified representative extension consumer and core-only graph. Actual consl adoption coordinated with Arc08 if its required contract is accepted. |
+| 08 Navigation and history | Boost, push/replace, cache/exclusion/restoration/popstate and actual browser back/forward composition. FC-04 additionally owns retained SE-01 raw-fragment regexp/native cancellation reconciliation. |
+| 09 Public API and extension host | Complete imperative/DOM/event/logging/internals extension contracts, unmodified representative extension consumer and core-only graph. FC-05 additionally owns retained SE-02 direct-listener absent-target boundary. Actual consl adoption coordinated with Arc08 if its required contract is accepted. |
 | 10 Full-core reconciliation | Remaining regressions/performance/shadow/script/config interactions and all-case assertion walk, cross-slice real core composition and independent arc acceptance. No deferred core feature is waived by this final row. |
 
 ## Dependencies and retained boundaries
@@ -132,6 +132,13 @@ affected rows, owner and re-entry input; continue independent ready scope first.
 No missing evidence is converted into product parity or a justified no-op.
 
 ## Version history
+
+- v1.7, 2026-12-14: Retain S04 source-only raw-fragment predicate and direct-
+  listener absent-target edges with actual FC-04/Slice08 and FC-05/Slice09
+  owners in the [source-edge record](slice04-trigger-language-and-activation/artifacts/retained-source-edges.md).
+  FC-07 requires explicit resolution at full core close; no native failure,
+  skipped ordinary core behavior or waived parity is inferred. Refresh stale
+  ledger child wording to accepted S03/active S04, preserving all open rows.
 
 - v1.6, 2026-12-14: S03 closes six bounded rows at57b91 with distinct review,
   actual128 native attempts/eight separately labeled DOM actions and exact final
