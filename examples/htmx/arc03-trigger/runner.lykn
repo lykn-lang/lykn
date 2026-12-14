@@ -15,7 +15,7 @@
   (output:push
     (obj :mode mode :run-id run-id :case definition:id
          :source definition:source
-         :phase "real HTTP request count after native DOM events"
+         :phase "real HTTP count after native Run input then programmatic DOM actions"
          :actual actual
          :expected definition:expected
          :pass (= actual definition:expected)))
@@ -31,8 +31,9 @@
       (set! window:__arc03RunStarted true)
       (bind status (document:getElementById "status"))
       (bind result-node (document:getElementById "result"))
-      (bind mode (get window "__arc03Mode"))
-      (bind run-id (get window "__arc03RunId"))
+      (bind search (new URLSearchParams window:location:search))
+      (bind mode (search:get "mode"))
+      (bind run-id (search:get "run"))
       (set! status:textContent "Running actual DOM and HTTP cases")
       ;; Let the controller click finish bubbling before product listeners run.
       (await (new Promise (fn (:function resolve) (setTimeout resolve 0))))

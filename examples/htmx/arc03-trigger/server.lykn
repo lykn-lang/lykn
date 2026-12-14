@@ -10,7 +10,35 @@
   :args (:string body :string content-type)
   :returns :object
   :body
-  (new Response body (obj :headers (new Headers #a(#a("content-type" content-type))))))
+  (new Response body (obj :headers (new Headers #a(#a("content-type" content-type) #a("cache-control" "no-store"))))))
+
+(func valid-mode?
+  :args (:any mode)
+  :returns :boolean
+  :body
+  (or (= mode "esm") (= mode "global") (= mode "upstream")))
+
+(func valid-run-id?
+  :args (:any run-id)
+  :returns :boolean
+  :body
+  (bind identifier-pattern (new RegExp "^[A-Za-z0-9-]{1,64}$"))
+  (and (= (typeof run-id) "string")
+       (identifier-pattern:test run-id)))
+
+(func valid-case?
+  :args (:any name)
+  :returns :boolean
+  :body
+  (or (= name "default") (= name "once") (= name "multi") (= name "changed")))
+
+(func request-path
+  :args (:string mode :string run-id :string name)
+  :returns :string
+  :body
+  (bind parameters (new URLSearchParams (obj :mode mode :run run-id :case name)))
+  (bind query (parameters:toString))
+  (template "/receive?" (query:replaceAll "&" "&amp;")))
 
 (func page
   :args (:string mode :string run-id)
@@ -23,19 +51,22 @@
         "<script src=\"/upstream.js\"></script>"
         "<script type=\"module\" src=\"/pkg/htmx/mod.js\"></script>")))
   (bind driver (if (= mode "esm") "/driver-esm.js" "/driver-global.js"))
+  (bind default-path (request-path mode run-id "default"))
+  (bind once-path (request-path mode run-id "once"))
+  (bind multi-path (request-path mode run-id "multi"))
+  (bind changed-path (request-path mode run-id "changed"))
   (template
     "<!doctype html><html><head><meta charset=\"utf-8\"><title>Arc03 ordinary trigger</title>"
     product "<script type=\"module\" src=\"" driver "\"></script></head><body>"
-    "<script>window.__arc03Mode=\"" mode "\";window.__arc03RunId=\"" run-id "\";</script>"
-    "<main><h1>Arc03 ordinary trigger</h1>"
+    "<main id=\"fixture-main\" data-arc03-mode=\"" mode "\" data-arc03-run-id=\"" run-id "\"><h1>Arc03 ordinary trigger</h1>"
     "<button id=\"run-cases\" type=\"button\">Run actual DOM and HTTP cases</button>"
     "<p>The user click on Run is native. The Lykn runner then uses programmatic DOM clicks and dispatched events; separate form and navigation checks remain independent.</p>"
     "<output id=\"status\">Ready</output><pre id=\"result\">No receipt</pre>"
     "<section id=\"work-area\">"
-    "<button id=\"case-default\" hx-get=\"/receive?mode=" mode "&amp;run=" run-id "&amp;case=default\" hx-target=\"#default-result\">Default</button>"
-    "<button id=\"case-once\" hx-get=\"/receive?mode=" mode "&amp;run=" run-id "&amp;case=once\" hx-trigger=\"click once\" hx-target=\"#once-result\">Once</button>"
-    "<button id=\"case-multi\" hx-get=\"/receive?mode=" mode "&amp;run=" run-id "&amp;case=multi\" hx-trigger=\"click, arc03:probe\" hx-target=\"#multi-result\">Multiple</button>"
-    "<input id=\"case-changed\" value=\"initial\" hx-get=\"/receive?mode=" mode "&amp;run=" run-id "&amp;case=changed\" hx-trigger=\"input changed\" hx-target=\"#changed-result\">"
+    "<button id=\"case-default\" hx-get=\"" default-path "\" hx-target=\"#default-result\">Default</button>"
+    "<button id=\"case-once\" hx-get=\"" once-path "\" hx-trigger=\"click once\" hx-target=\"#once-result\">Once</button>"
+    "<button id=\"case-multi\" hx-get=\"" multi-path "\" hx-trigger=\"click, arc03:probe\" hx-target=\"#multi-result\">Multiple</button>"
+    "<input id=\"case-changed\" value=\"initial\" hx-get=\"" changed-path "\" hx-trigger=\"input changed\" hx-target=\"#changed-result\">"
     "<div id=\"default-result\"></div><div id=\"once-result\"></div>"
     "<div id=\"multi-result\"></div><div id=\"changed-result\"></div></section></main></body></html>"))
 
@@ -46,7 +77,13 @@
   (bind url (new URL request:url))
   (match url:pathname
     ("/health" (new Response "ready"))
-    ("/" (response (page (?? (url:searchParams:get "mode") "esm") (?? (url:searchParams:get "run") (crypto:randomUUID))) "text/html; charset=utf-8"))
+    ("/"
+      (do
+        (bind mode (url:searchParams:get "mode"))
+        (bind run-id (url:searchParams:get "run"))
+        (if (and (valid-mode? mode) (valid-run-id? run-id))
+          (response (page mode run-id) "text/html; charset=utf-8")
+          (new Response "mode and bounded run identifier are required" (obj :status 400)))))
     ("/cases.js" (response (await (Deno:read-text-file (template fixture-root "/cases.js"))) "text/javascript; charset=utf-8"))
     ("/runner.js" (response (await (Deno:read-text-file (template fixture-root "/runner.js"))) "text/javascript; charset=utf-8"))
     ("/driver-esm.js" (response (await (Deno:read-text-file (template fixture-root "/driver-esm.js"))) "text/javascript; charset=utf-8"))
@@ -61,25 +98,30 @@
         (bind mode (?? (url:searchParams:get "mode") "unknown"))
         (bind run-id (?? (url:searchParams:get "run") "unknown"))
         (bind key (template mode ":" run-id ":" name))
-        (bind count (+ (?? (counts:get key) 0) 1))
-        (bind body (if request:body (await (request:text)) ""))
-        (counts:set key count)
-        (records:set key
-          (obj :mode mode :runId run-id :case name :method request:method
-               :path (+ url:pathname url:search)
-               :hx-request (request:headers:get "HX-Request")
-               :hx-trigger (request:headers:get "HX-Trigger")
-               :body body))
-        (response (template "<div id=\"response-" name "\">updated</div>") "text/html; charset=utf-8")))
+        (if (and (valid-mode? mode) (valid-run-id? run-id) (valid-case? name))
+          (do
+            (bind count (+ (?? (counts:get key) 0) 1))
+            (bind body (if request:body (await (request:text)) ""))
+            (counts:set key count)
+            (records:set key
+              (obj :mode mode :runId run-id :case name :method request:method
+                   :path (+ url:pathname url:search)
+                   :hx-request (request:headers:get "HX-Request")
+                   :hx-trigger (request:headers:get "HX-Trigger")
+                   :body body))
+            (response (template "<div id=\"response-" name "\">updated</div>") "text/html; charset=utf-8"))
+          (new Response "invalid mode, run identifier or case" (obj :status 400)))))
     ("/counts"
       (do
         (bind name (?? (url:searchParams:get "case") "unknown"))
         (bind mode (?? (url:searchParams:get "mode") "unknown"))
         (bind run-id (?? (url:searchParams:get "run") "unknown"))
         (bind key (template mode ":" run-id ":" name))
-        (response (JSON:stringify
-          (obj :mode mode :runId run-id :case name :count (?? (counts:get key) 0) :request (?? (records:get key) null)))
-          "application/json; charset=utf-8")))
+        (if (and (valid-mode? mode) (valid-run-id? run-id) (valid-case? name))
+          (response (JSON:stringify
+            (obj :mode mode :runId run-id :case name :count (?? (counts:get key) 0) :request (?? (records:get key) null)))
+            "application/json; charset=utf-8")
+          (new Response "invalid mode, run identifier or case" (obj :status 400)))))
     (_ (new Response "not found" (obj :status 404))))))
 
 (Deno:serve (obj :hostname "127.0.0.1" :port port) handle-request)

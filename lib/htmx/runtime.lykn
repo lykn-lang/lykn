@@ -957,7 +957,7 @@
       null))
   (set! data:listenerInfos listener-infos)
   (if (or (element:matches "form")
-        (and (= (element:getAttribute "type") "submit") (element:getAttribute "form")))
+        (and (= (element:getAttribute "type") "submit") (has-attribute element "form")))
     (init-button-tracking element)
     null)
   (set! data:firstInitCompleted true)
