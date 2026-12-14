@@ -619,9 +619,20 @@
         (form-data:append name element:value)))))
 
 (func request-form-data
-  :args (:any element :string verb :any event :any submitter)
+  :args (:any element :string verb)
   :returns :any
   :body
+  (bind element-data (get-internal-data element))
+  (bind last-button (cell element-data:lastButtonClicked))
+  (if (and (express last-button) (not (body-contains (express last-button))))
+    (do
+      (set! element-data:lastButtonClicked null)
+      (reset! last-button null))
+    null)
+  (bind submitter
+    (if (express last-button) (express last-button)
+      (if (= element:tagName "BUTTON") element
+        (if (and (= element:tagName "INPUT") (= (element:getAttribute "type") "submit")) element null))))
   (bind related-form (if (element:matches "form") element (?? element:form (element:closest "form"))))
   (bind form-data
     (if (element:matches "form")
@@ -1214,16 +1225,7 @@
           (obj :error "htmx:targetError" :target (closest-attr element "hx-target")))
         (do
       (bind element-data (get-internal-data element))
-      (bind last-button (cell element-data:lastButtonClicked))
-      (if (and (express last-button) (not (body-contains (express last-button))))
-        (do
-          (set! element-data:lastButtonClicked null)
-          (reset! last-button null))
-        null)
-      (bind submitter (express last-button))
-      (bind input-submitter
-        (if submitter submitter
-          (if (= event:type "click") (get-target-button event:target) null)))
+      (bind submitter element-data:lastButtonClicked)
       (bind verb (cell initial-verb))
       (bind path (cell initial-path))
       (bind form-action (if submitter (submitter:getAttribute "formaction") null))
@@ -1241,7 +1243,7 @@
         (do
           (if (or (= (express path) null) (= (express path) ""))
             (reset! path location:href))
-          (bind form-data (request-form-data element (express verb) event input-submitter))
+          (bind form-data (request-form-data element (express verb)))
           (bind headers (obj))
           (Object:defineProperty headers "HX-Request" (obj :value "true" :enumerable true :configurable true :writable true))
           (Object:defineProperty headers "HX-Trigger" (obj :value (element:getAttribute "id") :enumerable true :configurable true :writable true))
