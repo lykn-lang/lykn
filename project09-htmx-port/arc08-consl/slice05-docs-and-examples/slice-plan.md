@@ -3,7 +3,7 @@ project: project09-htmx-port
 arc: arc08-consl
 slice: slice05-docs-and-examples
 status: active
-version: "1.14"
+version: "1.15"
 planned-release: null
 depends-on: [slice01-standard-console-package, slice02-live-host-members, slice03-iterable-log-helpers]
 related: [project10-surface-examples, project08-maintenance]
@@ -264,6 +264,7 @@ Five corrective iterations maximum. No automatic source integration/release.
 | 2026-12-14 | cc-prompt-iteration09.md | Root corrects CDC's pre-review regex recipe: same unary digits:test function uses formatter-first helper, with exact native fence replay | Book active; language unchanged |
 | 2026-12-14 | cc-prompt-iteration10.md | Distinct Book reviewer finds ordinary cell source still uses console despite existing consl import/display | active; corrective review cycle2 of5 |
 | 2026-12-14 | cc-prompt-iteration11.md | Consolidate cycle2 browser instruction mismatch: actual page import map and separate Deno setup consumer | active within cycle2; final frozen Book gates follow both fixes |
+| 2026-12-14 | cc-prompt-iteration12.md | Root actual fresh browser recipe fails without dist parent; add documented mkdir lifecycle step | active; conservative corrective review cycle3 of5 |
 
 v1.1 refreshes the previously planned slice with actual source/book homes,
 explicit cherry-pick authority, preservation/golden boundaries and executable
@@ -369,3 +370,10 @@ v1.14 consolidates cycle2's second independent Book finding via
 existing copied-stage route and an explicit Deno/browser configuration split.
 The same candidate review now covers both namespace and browser instructions
 before final aggregate gates; no new source/runtime scope or browser action gate.
+
+v1.15 preserves root's actual fresh-consumer failure at submitted9e36f4c and
+sole mkdir-before-compile repair via [iteration12](cc-prompt-iteration12.md).
+The producer's earlier real consumer had an existing dist/ and did not prove
+the fresh-directory precondition. Root's exact positive rerun already passes;
+final rendered command/build/Book disposition remain pending. This new recipe
+finding is conservatively cycle3 of5, without broad source or runtime changes.
