@@ -11,6 +11,8 @@
      (obj :id "filter-global-function" :source "upstream test/attributes/hx-trigger.js:414 live global function lookup" :line 414 :expected 1)
      (obj :id "filter-global-property" :source "upstream test/attributes/hx-trigger.js:435 live global property lookup" :line 435 :expected 1)
      (obj :id "filter-strict-nonboolean" :source "strict-true discriminator for upstream test/attributes/hx-trigger.js:452" :line 452 :expected 0)
+     (obj :id "filter-event-false-global-true" :source "upstream test/attributes/hx-trigger.js:449 event false falls back to truthy window global" :line 449 :expected 1)
+     (obj :id "filter-event-false-global-false" :source "upstream test/attributes/hx-trigger.js:449 event false and false window global reject" :line 449 :expected 0)
      (obj :id "filter-empty" :source "upstream test/attributes/hx-trigger.js:501 empty filter means true" :line 501 :expected 1)
      (obj :id "filter-eval-denied" :source "upstream maybeEval fallback-true contract" :line 4019 :expected 1)
      (obj :id "filter-runtime-error" :source "upstream test/attributes/hx-trigger.js:483 runtime filter error" :line 483 :expected 0)

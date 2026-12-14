@@ -34,6 +34,7 @@
     (= name "cache-mutation") (= name "filter-false") (= name "filter-true")
     (= name "filter-compound") (= name "filter-this") (= name "filter-global-function")
     (= name "filter-global-property") (= name "filter-strict-nonboolean")
+    (= name "filter-event-false-global-true") (= name "filter-event-false-global-false")
     (= name "filter-empty") (= name "filter-eval-denied")
     (= name "filter-runtime-error") (= name "trigger-option-error") (= name "filter-syntax-error")))
 
