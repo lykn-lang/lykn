@@ -322,8 +322,8 @@ mod tests {
             }
         }
         assert_eq!(seen_core, core);
-        assert_eq!(seen_native, ["fmt"].into_iter().collect());
-        assert_eq!(seen_shipped.len(), 10);
+        assert_eq!(seen_native, ["fmt", "lint"].into_iter().collect());
+        assert_eq!(seen_shipped.len(), 9);
         assert_eq!(seen_host, ["help"].into_iter().collect());
         assert_eq!(
             seen_shipped.len() + seen_native.len() + seen_core.len() + seen_host.len(),

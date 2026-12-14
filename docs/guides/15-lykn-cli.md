@@ -936,12 +936,15 @@ lykn lint packages/ examples/ test/
 lykn lint --format=json src/app.lykn
 ```
 
-**Rule set** (16 rules; see `09-anti-patterns.md` for each rule's fix):
+`lykn lint` is a native shipped command on the shared CLI host. Source linting
+does not require a Lykn project or a Deno installation.
+
+**Rule set** (17 rules; see `09-anti-patterns.md` for each rule's fix):
 `no-require`, `no-eval`, `no-new-wrappers`, `global-isnan`, `no-arguments`,
 `no-iife`, `no-delete-on-array`, `no-json-deep-copy`,
 `prefer-surface-operators`, `or-for-defaults`, `for-in-on-arrays`,
 `parseint-radix`, `sort-without-comparator`, `shadowing` (accidental shadowing
-of an enclosing binding), plus two test-file conventions
+of an enclosing binding), `no-method-on-expression`, plus two test-file conventions
 (`no-relative-source-imports`, `no-dirname-fixtures`). The linter is
 **resolution-aware**: a lexically-bound name that matches a rule's trigger (a
 param named `parseInt`) is a call to your binding, not a finding.

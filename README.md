@@ -190,9 +190,11 @@ lykn publish --npm        # publish to npm
 lykn publish --jsr --dry-run   # verify without publishing
 ```
 
-`lykn lint` checks Lykn source for idiom and style issues and is part of the
-default `make check` gate — see [`docs/philosophy.md`](docs/philosophy.md)
-§0.6.0 commitments for the rationale. `lykn dist` supersedes the older
+`lykn lint` is a native shipped command on the shared CLI host. It checks Lykn
+source for idiom and style issues without a project or Deno installation, and
+is part of the default `make check` gate — see
+[`docs/philosophy.md`](docs/philosophy.md) §0.6.0 commitments for the rationale.
+`lykn dist` supersedes the older
 `lykn build --dist` / `lykn build --npm` staging flags.
 
 ### Contributor commands (working on Lykn itself)

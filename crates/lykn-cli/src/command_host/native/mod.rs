@@ -1,6 +1,7 @@
 //! Statically linked native shipped-command registrations.
 
 mod fmt;
+mod lint;
 
 use clap::{ArgMatches, Command};
 
@@ -26,11 +27,18 @@ impl NativeRegistration {
     }
 }
 
-static REGISTRATIONS: [NativeRegistration; 1] = [NativeRegistration {
-    name: "fmt",
-    parser: fmt::command,
-    handler: fmt::handle,
-}];
+static REGISTRATIONS: [NativeRegistration; 2] = [
+    NativeRegistration {
+        name: "fmt",
+        parser: fmt::command,
+        handler: fmt::handle,
+    },
+    NativeRegistration {
+        name: "lint",
+        parser: lint::command,
+        handler: lint::handle,
+    },
+];
 
 pub(crate) fn registrations() -> &'static [NativeRegistration] {
     &REGISTRATIONS
