@@ -108,3 +108,59 @@ Candidate `8fbb9b4e8217bed3c930ed03bc80e8aadc8c4d29` fixes the observer forms an
 The cleanup observer retains the actual old `#foo` Element across replacement and calls its native `HTMLElement.click()` method after it is detached. This is a programmatic DOM method call, explicitly not a root/CUA native click; its scalar receipt checks `oldWasConnected:false` and an unchanged `tempCount`. The guard cases remain real native clicks. The custom event route is likewise a disclosed programmatic `CustomEvent` control corresponding to upstream's `htmx.trigger` behavioral input; it does not claim the separate public trigger API.
 
 Fresh owned server session61096 preflighted `/health`, upstream/ESM static/dynamic pages, stable-reprocess, custom-event, and classic-shadow at HTTP200. Eight own/ancestor guard counters (upstream and ESM) were each0 before browser actions. Frozen served fixture hashes: observer `2caf17f52b6dfc603c499721b17fff1768fa4ccd818cdf896a782f74171f8ddc`; ESM driver `4efebf7f3bff3c659f231b3523283f4666a0e9f5ad422449aeab43be97a8e8d5`; global driver `ac517773612328afedce7e80df1b6de2c3f8901599978fa5e5eabea60107577a`; compiled server `e94b6837a72e8877ec156dace03d3b6be5fa5ec43761ece03c3c3d27877cc487`. Unchanged product hashes: runtime `d849eb581378f7d4f1c7e77d9ba10f143c72ae2d76db0e83372116a587ac806d`; mod `89b8ed5031f966b97cef1483a86ebbcfd2e066398c8887ce148cd3fe5718d6fc`; genuine browser IIFE `ec9a666318c67f135f1be73d68307849ad43e40156f441c670529607f5d003c7`; immutable upstream `d6fdc75f204e6bdefa99b69bf1e6d4ac69b8a364f77929f45c13476b4000f717`. Root owns the pending browser matrix and must attribute the actual event, direct HTTP and body receipts separately.
+
+## Final fragment and dynamic-count receipt
+
+The attempted `85e` top-level fragment helper and `b2e` duplicate-binding run
+remain distinct failed fixture attempts; neither is product evidence. Current
+source candidate `57b91ad06525380c4a8bb2a841a5bc4360663f16` fixes only the
+two dynamic fixture bindings and retains the normal BODY-load fragment order.
+Root's fresh final batch contained six route/mode cases, ten actual native
+clicks, and six independent direct receiver reads of count1:
+
+- Upstream and ESM `wildcard-fragment`: each began with a real nodeType11
+  `DocumentFragment` containing the action. Actual `beforeProcessNode` was
+  observed once before append; the processed button was disconnected then and
+  connected after append. No later process call rescued the case. The native
+  click ran `window.foo = true`, made one real GET with `HX-Target:
+  run-response`, and mutated the selected response.
+- Upstream and ESM `security-dynamic-own` and `security-dynamic-ancestor`:
+  each ran two native clicks. For every mode/case, first handler count was1
+  immediately before adding `hx-disable` to the actual button or parent; the
+  expected owner had `hx-disable` before the second click. Final handler count
+  remained1, with exactly one GET targeting `swap-target` per case. The second
+  click produced no extra request or handler increment.
+
+The owned server used pinned Deno2.9.6 on127.0.0.1:8118 with scoped read and
+loopback grants and fresh zero counts before root acted. It was stopped after
+root released the bytes. The direct-served source/product hashes and preflight
+are recorded above; exact UI event/body receipts are in the root-owned
+`artifacts/root-ui-receipts.md`. Root's exact no-dist and canonical gates on
+57b91 both passed: standalone `make test-suite` from absent dist (1,662 tests,
+76 steps) and `make check` (same suite plus482 documentation tests and build/
+lint), exit0, clean exact checkout. Logs are recorded in the root receipt.
+
+## Iteration03: validate emitted browser-driver syntax
+
+Read the complete preserved `cc-prompt-iteration03.md` at planning
+`7591da3d`. It records the b2e duplicate-binding failure and narrow57b91 source
+repair, requires real browser-target Deno bundling of both corrected driver
+outputs, and preserves the denominator and future owners. No product/compiler
+scope changed. CDC compiled the exact broken b2e global output in
+`/private/tmp/lykn-p09-a03-driver-parse.VAcz8TzL` with the pinned CLI: Lykn
+compile exited0 with its unused-search warning; bare Deno
+`check --no-config --no-remote` exited0, while the actual browser-platform
+bundle exited1 with `error: The symbol "driver" has already been declared` at
+`failed-global.js:83:10`, corresponding to the source binding at75:10. Root's
+separate in-app browser reported `SyntaxError: Identifier 'driver' has already
+been declared` in both real driver modules. This shows the bare check did not
+exercise the bundler/browser failure.
+
+For corrected exact57b91 ESM and global fixture outputs, actual Deno browser
+bundles exited0. ESM used
+`deno bundle --no-config --no-remote --platform browser --format esm
+--external=/pkg/htmx/mod.js --output <ignored-syntax-output> <actual-driver.js>`;
+the global bundle used the same command and external flag (inert because it
+has no imports). The external is the real browser-served package URL; no dependency or
+generated input was substituted. This establishes emitted syntax and symbol
+validity, while root's actual native clicks remain the behavior evidence.
