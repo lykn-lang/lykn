@@ -28,8 +28,9 @@ copy if bytes differ OR source newer, preserving live staging and all guards.
 No timestamp/cache/guard workaround or new freshness architecture. Same CC
 source/index/build lease follows narrow ack; sole repair review/affected39 and
 fresh full/book gates follow. Cross-project finding D-2612-FRJS is routed here.
-This is actual product repair; root assesses new exact CI authority after
-concrete review, not automatic expansion of pin-only approval. No CI push yet.
+This is actual product repair; root assesses its concrete reviewed CI payload
+within current one-Ubuntu/latest-base authority, without an automatic new
+Operator approval loop or tools/permissions/gate/job expansion. No CI push yet.
 All28/current platform/closing/ff/human states remain held, counts unchanged.
 
 ### Latest-base validation checkpoint

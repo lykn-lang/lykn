@@ -74,7 +74,9 @@ Return all source/index/build/book-output leases immediately after commands.
 
 Sole reviewer independently owns repaired source/assertions and affected39
 (dist5/package-dist9/add15/import10), plus applicability of prior controls.
-This is a PRODUCT change, not a pin-only CI change. Previous fixed156/19c
-permission is not expanded to arbitrary repaired code; root assesses the exact
-new immutable witness/authorization after review. No CI attempt/push by CC.
+This is a PRODUCT repair, not merely CI metadata. The user's one-Ubuntu/latest-
+base continuation remains current; root assesses the exact reviewed payload
+within that authority after sole PASS. No automatic new Operator approval gate
+is created, and no tools/permissions/gate/job expansion is authorized. No CI
+attempt/push by CC.
 All28/latest Linux/canonical closure/ff/human endpoints remain held.
