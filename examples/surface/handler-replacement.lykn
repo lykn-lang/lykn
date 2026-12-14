@@ -1,0 +1,38 @@
+;; Adapted from LFE examples/joes-fav.lfe at
+;; https://github.com/lfe/lfe, commit 0aa820e93bb592a821fe0a50b1db7e8926e56b30.
+;; Copyright (c) 2013 Joe Armstrong <joearms@gmail.com>, Original Erlang version
+;; Copyright (c) 2013-2020 Duncan McGreggor <oubiwann@gmail.com>, LFE version
+;; Licensed under the Apache License, Version 2.0 (the "License");
+;; you may not use this file except in compliance with the License.
+;; You may obtain a copy of the License at:
+;;     http://www.apache.org/licenses/LICENSE-2.0
+;; Unless required by applicable law or agreed to in writing, software
+;; distributed under the License is distributed on an "AS IS" BASIS,
+;; WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+;; See the License for the specific language governing permissions and
+;; limitations under the License.
+;; A cell-backed local dispatcher shows the handler swap without a spawned process.
+;; The original account is linked here; its prose is not copied:
+;; https://joearms.github.io/published/2013-11-21-My-favorite-erlang-program.html
+;; Run from the repository root: lykn run examples/surface/handler-replacement.lykn
+
+(func make-dispatcher
+  :args ()
+  :returns :object
+  :body
+  (bind current-handler (cell (fn (:string message) message)))
+  (obj
+    :dispatch
+      (fn (:string message)
+        (bind handler (express current-handler))
+        (handler message))
+    :replace
+      (fn (:function next-handler)
+        (reset! current-handler next-handler))))
+
+(bind dispatcher (make-dispatcher))
+(bind before (dispatcher:dispatch "hello"))
+(dispatcher:replace (fn (:string message) (message:to-upper-case)))
+(bind after (dispatcher:dispatch "hello"))
+
+(console:log (JSON:stringify (obj :before before :after after)))

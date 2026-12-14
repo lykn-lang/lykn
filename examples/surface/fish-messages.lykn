@@ -1,0 +1,93 @@
+;; Adapted from LFE examples/object-via-process.lfe at
+;; https://github.com/lfe/lfe, commit 0aa820e93bb592a821fe0a50b1db7e8926e56b30.
+;; Copyright (c) 2013-2020 Duncan McGreggor <oubiwann@gmail.com>
+;; Licensed under the Apache License, Version 2.0 (the "License");
+;; you may not use this file except in compliance with the License.
+;; You may obtain a copy of the License at:
+;;     http://www.apache.org/licenses/LICENSE-2.0
+;; Unless required by applicable law or agreed to in writing, software
+;; distributed under the License is distributed on an "AS IS" BASIS,
+;; WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+;; See the License for the specific language governing permissions and
+;; limitations under the License.
+;; Run from the repository root: lykn run examples/surface/fish-messages.lykn
+
+(func handle-fish-message
+  :args (:object event :string id :string species :object children :object reply-port)
+  :returns :void
+  :body
+  (bind request event:data)
+  (if (= request:kind "count")
+    (do
+      (bind current-children (express children))
+      (reply-port:postMessage current-children:length))
+    (if (= request:kind "reproduce")
+      (do
+        (swap! children
+          (fn (:array child-ids) (conj child-ids request:child-id)))
+        (reply-port:postMessage request:child-id))
+      (if (= request:kind "info")
+        (do
+          (bind current-children (express children))
+          (reply-port:postMessage
+            (obj
+              :id id
+              :species species
+              :children-count current-children:length)))))))
+
+(func register-fish
+  :args (:object receive-port)
+  :returns :void
+  :body
+  (bind fish-id "carp-1")
+  (bind species "Carp")
+  (bind children (cell #a()))
+  (receive-port:addEventListener
+    "message"
+    (fn (:object event)
+      (handle-fish-message event fish-id species children receive-port))
+    (obj))
+  (receive-port:start))
+
+(func request-fish
+  :args (:object client-port :object request)
+  :returns :promise
+  :body
+  (new Promise
+    (fn (:function resolve)
+      (client-port:addEventListener
+        "message"
+        (fn (:object event) (resolve event:data))
+        (obj :once true))
+      (client-port:start)
+      (client-port:postMessage request))))
+
+(bind channel (new MessageChannel))
+(bind client channel:port1)
+(bind fish channel:port2)
+
+(try
+  (register-fish fish)
+  ;; Each request waits for the real reply before sending the next message.
+  (bind before
+    (await
+      (request-fish client (obj :kind "count"))))
+  (bind child
+    (await
+      (request-fish
+        client (obj :kind "reproduce" :child-id "carp-2"))))
+  (bind info
+    (await
+      (request-fish client (obj :kind "info"))))
+
+  (console:log
+    (JSON:stringify
+      (obj
+        :before before
+        :child child
+        :after info:children-count
+        :id info:id
+        :species info:species)))
+  (finally
+    (client:close)
+    (fish:close)))
