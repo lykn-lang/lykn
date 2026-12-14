@@ -127,7 +127,7 @@ difference is not a blocker or a discrepancy in the assigned native bodies. No
 waiver is implied for any actual public/private direct-listener caller if later
 executed.
 
-## Current status after interim updates
+## Status at the 4e5dee9 interim review
 
 - TR-01 through TR-06 remain **open**; this report accepts no S04 row.
 - Root-attributed 619 browser evidence is bounded to its recorded cache/filter
@@ -153,3 +153,34 @@ CDC preserved the predecessor under
 was `3acae9208c5f2d8db1d907a47641793871735ff6`; the current worktree had advanced
 past that commit before this note. This provenance records the local history
 correction only; it does not alter the review or acceptance status.
+
+## Bounded evidence crosswalk after 5d79
+
+This crosswalk reconciles CC's committed semantic 45+15 map at planning
+`cefea8ed2697c7bb57218214861f447eb4df5c95` with root's exact-5d79 primary
+receipt (working-file SHA-256 `da73898a74ca709fdf38f7dda189e1c2bc27dfcb6c2138bcbb6a78766954298e`).
+Root's upstream/ESM/classic runs passed 102/102 observations per mode for this
+fixture group. These rows identify bounded coverage and remaining assertions;
+they do not accept any TR ledger row.
+
+| Source record(s) | Bounded observed evidence | Remaining distinction / owner |
+|---|---|---|
+| `hx-trigger.js:20` | Root observed the `changed` owner counts `0→1→2→2`. | The fixture uses `hx-trigger="input changed"` and dispatches `input`; the source body uses `click changed` and `.click()`. Treat the observed value-history result as useful changed behavior, not exact source-body execution; retain an exact click-shaped witness or explicit partial mapping. `:43/68/111/154` changed-from, separate target histories, and per-owner/spec cases remain to be executed. |
+| `hx-trigger.js:196` | Repeated native/programmatic clicks on the `click once` owner left its route count at one. | This is bounded support for the base once body. The separate two-once-spec / second-owner controls test node-level state and ownership, not the line-219 body. |
+| `hx-trigger.js:219` | The fixture’s `multi` route received two events. | The source body is `click once, foo`, then the separate `foo` action via `htmx.trigger(input, 'foo')`. Current fixture uses `click, arc03:probe` without `once`. This does not execute the assigned body or its public API call; keep the exact API invocation with S09 unless actually exercised. |
+| `hx-trigger.js:1183` | The 5d79 fixture uses the source-shaped form click and live `classList.contains('bar')` filter; root observed its real request. | This exact body is covered in the bounded 5d79 receipt. |
+| `hx-trigger.js:540` | The 439 native packet observed one external button event reaching a DIV owner, with the expected empty request body. | This is one positive simple-`from` witness. The full from population and cleanup/order cases remain: `557/570/583/596/610/624/638`, `652/684/701/1196`. S02 selector-helper evidence does not execute these S04 listeners. |
+| `hx-trigger.js:368/721/1225` and `755` | No matching 5d79 native result is attributed in the primary receipt. | Dynamic conditional target class, body/owner/competitor target rejection plus matching target, CSS target competitor, and nested consume propagation remain open. |
+| `hx-trigger.js:11/262/319/325` | Current focus request uses an explicit submit trigger. | It does not exercise form click, `data-hx-*` activation aliases, or default form-submit/input-change triggers. Direct parser-array calls in `319/325` remain S09 when not invoked. |
+| `parameters.js:127/173` | Root observed trusted focusin/focusout, actual `requestSubmit()` calls with `SubmitEvent.submitter === null`, a focused button value on the first wire, and no submitter value after focusout. | This is an actual DOM/HTTP adaptation, not a private `getInputValues` invocation. `parameters.js:144/161/185` (submit input, inside-form focusout, nested descendant click) remain distinct; exact private method calls remain their assigned API owner. |
+| `regressions.js:274/324/345/366/388/410/432/454/475` | Not covered by the 5d79 focus receipt or 439 submitter route/value group. | Native date-input default, nested link/button/form prevention, external listened-on controls, and removed-button miss still require their source-specific actual default-action observations. |
+| `hx-disinherit.js:84` | S02 owns the earlier disinherit policy witnesses; its closing record explicitly carries this parent-keyup/child-click body to S04. | The exact two-event topology and isolated snowflake text remains S04 composition evidence; do not inherit it from the first five S02 disinherit declarations. |
+| `hx-trigger.js:286/319/325/1290/1322` and direct trigger helpers | 619 provides bounded public-cache shape/identity/mutation observations; the runner dispatches actual DOM Events in several cases. | Exact private `getTriggerSpecs` calls/arrays and original `htmx.trigger`/`htmx.on`/`htmx.off` invocations remain S09 when not executed. Underlying runtime behavior is not a pass of those method-specific calls. |
+
+The 439 route/value packet and 5d79 focus packet are source/output-specific,
+root-attributed receipts. The 4e5 product runtime is unchanged through 5d79;
+this supports retaining the 439 runtime observations where the primary receipt
+names that exact runtime input. It does not fill the native default-action,
+from/target/consume, cleanup, or full shared-activation gaps listed above. The
+complete 45+15 assertion map, current exact package and final gates remain open;
+TR-01 through TR-06 remain **open**.
