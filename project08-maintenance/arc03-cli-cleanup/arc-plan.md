@@ -1,8 +1,8 @@
 ---
 project: project08-maintenance
 arc: arc03-cli-cleanup
-status: planned
-version: "0.1"
+status: active
+version: "0.2"
 planned-release: null
 depends-on: []
 related: [project08-cli-plugins, project02-language-toolchain-alignment]
@@ -23,15 +23,17 @@ plugins project to convert Lykn's commands, subsequently allowing a retained
 compiler/binary-bound subset. [Project08 CLI plugins](../../project08-cli-plugins/project-plan.md)
 therefore owns the conversion, its mechanisms and chapter rewrite. This arc
 keeps intake and cross-project delivery reconciliation; it does not duplicate
-their implementation or start an independent CLI redesign. Planning only; no
-source/book mutation, CC prompt, remote update or independent acceptance here.
+their implementation or start an independent CLI redesign. Current reconciliation:
+CLI-02/CCU-02 consumes actual accepted/delivered Arc07 help proof,1done4open5.
+No local source/book mutation, CC assignment or remote action is commissioned
+here; CLI-01/mdify/book/batch composition and human UAT remain open.
 
 ## Initial findings and primary delivery owners
 
 | ID | Reported / desired behavior | Primary owner and verification |
 |---|---|---|
 | CLI-01 | Replace `lykn run mdify.lykn input.md` and its `-o output.html` form with `lykn mdify input.md` and `lykn mdify input.md -o output.html` | CLI plugins P08-20/proposed Arc11 owns actual generated setup, own-project support and scoped file access; P08-21/Arc12 aligns the book. Run both invocations and assert stdout/file bytes after the documented setup |
-| CLI-02 | Root help currently lists native commands in declaration order; all commands must be alphabetical | CLI plugins P08-17/proposed Arc07 owns the common alphabetic core/shipped/project catalogue and nested shipped help. Compare actual complete displayed command order, including help and a registered plugin |
+| CLI-02 | Root help currently lists native commands in declaration order; all commands must be alphabetical | RESOLVED by accepted P08-17/Arc07 at deliveredaf817: actual complete root/nested/registered-project arrays, generatedhelp/static controls, Mac/Ubuntu6of6/sole finalPASS; see primary CDC verification |
 
 The [source-grounded assessment](../../project08-cli-plugins/artifacts/research/cli-core-and-shipped-plugins.md)
 pins release1435a806/bookc76ab71 and distinguishes observed limitations from
@@ -62,7 +64,9 @@ primary owner once the design is agreed.
 
 ## Acceptance and re-entry
 
-[Ledger](ledger.md) rows remain OPEN. Verify actual integrated source/help,
+[Ledger](ledger.md) has CCU-02 DONE/4other rows OPEN, using actual primary
+[Arc07 verification](../../project08-cli-plugins/arc07-command-catalogue/cdc-verification.md),
+not a planning link. Remaining work must verify
 generated setup without nested JSON editing, both mdify outputs, permission and
 argv/cwd behavior, and affected rendered documentation using the owning
 project's applicable evidence. No implicit `-A`, shell fallback, assertion
@@ -76,6 +80,10 @@ implementation assignment or external GitHub action needs its own applicable
 authority. All authored helpers remain Lykn; no Python execution is permitted.
 
 ## Version history
+
+- v0.2 — 2026-12-14: reconcile actual accepted/pushedaf817 alphabetic root/nested
+  help and static registered-command controls from Arc07; CCU-02done/4open.
+  No competing implementation, mdify/book/batch acceptance or UAT resumption.
 
 - v0.1 — 2026-12-14: Duncan requested CLI-cleanup intake during book review.
   Recorded CLI-01/02 with real primary owners in the explicitly expanded CLI

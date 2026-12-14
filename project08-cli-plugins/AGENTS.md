@@ -1,5 +1,17 @@
 # Project 08 — CLI plugins
 
+Current 2026-12-14 — Arc07 CLOSED9/9, children16/16, source
+af817e59f5b04f3d7eb35d8da866ac5ff46b3009/tree84a01a9881e323b6284004a676557cbb6a612e9c.
+Core check/compile/run retained; real native Rust fmt/shared host and alphabetical
+static catalogue delivered. S01/S02 eachuse1/5, actual Macfullmake0/CDC12native0,
+normal Ubuntu6/6 including successful physical nonUTF8case, sole final
+product/platform/delivery PASS. Root normally ff/pushed release and refreshed
+canonical bin/all5packages/help/nativefmt with native0; no registry/book change.
+P08-16/P08-17/P08-A07 done: project11done22open33. All contributor leases returned;
+no active CC assignment. STOP at07; Arc08–12, unrelatedArc04 and Arc06/P08-11
+human UAT remain open/held. Current canonical close/verification/retro govern;
+all older current-status/authority paragraphs below are historical provenance.
+
 Current 2026-12-14 — Arc07 authorized Autonomous: Duncan selects core
 check/compile/run and statically linked native Rust shipped providers. Execute
 the two-slice arc in arc07-command-catalogue/arc-plan.md; S01's reviewed initial

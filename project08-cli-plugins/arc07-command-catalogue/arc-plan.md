@@ -1,8 +1,8 @@
 ---
 arc: arc07-command-catalogue
 project: project08-cli-plugins
-status: active
-version: "0.4"
+status: closed
+version: "1.0"
 implementation-source: release/0.6.x
 ---
 
@@ -16,13 +16,13 @@ authorized this whole finite arc in Autonomous Mode with the same models.
 This resolves those proposal choices; it does not implement or authorize
 Arcs08–12, project-owned mdify setup, book rewriting or renewed Arc06 UAT.
 
-Current: S01 closes8/8 locally at9ff6e5f1c6759a9f2cdc261043c95e5ba782dc7e
-after actual fullmake0 and independent9/native0; [verification](slice01-unified-command-catalogue/cdc-verification.md).
-Arc1done8open9; [S02](slice02-native-fmt/slice-plan.md) locally passes6/8 ataf817,
-actual fullmake0/independent12native0. Current task catalogue has core3/nativefmt1/
-legacy10/hosthelp; children14done2open16. Successful Linux native filesystem case,
-S02 formal close/retro, final composition and source delivery remain open.
-No Linux/release integration/publication is claimed by this local checkpoint.
+Final2026-12-14: CLOSED9/9, children16/16 ataf817e59f5b04f3d7eb35d8da866ac5ff46b3009/
+tree84a01a9881e323b6284004a676557cbb6a612e9c. S01/S02 eachclose8/8/use1of5.
+Actual Macfullmake0/CDC12native0, normal Ubuntu6/6/native_fmt5physicalcase,
+sole unconditional composition and usable canonical source/bin delivery PASS;
+[CDC verification](cdc-verification.md), [close](closing-report.md), [retro](cdc-retrospective.md).
+Task/canonical/GitHub release are exactaf817; core3/nativefmt1/legacy10/hosthelp.
+P08-16/P08-17/P08-A07 done, project11done22open33. Stop07; later arcs/book/UAT held.
 
 ## Accepted outcome and inventory
 
@@ -52,7 +52,7 @@ ABI. No runtime/dependency/crate-per-command/SDK/plugin-grammar expansion.
 | Slice | Usable result | Dependencies and delivery |
 |---|---|---|
 |[S01 unified catalogue](slice01-unified-command-catalogue/slice-plan.md)|CLOSED8/8 locally at9ff: merged/static root help, sorted nested help and protected ownership; external tails preserved|Actual fullmake0/independent9/native0. All11 non-core roots, including fmt, explicitly remain legacy in this interim increment.|
-|[S02 native fmt provider](slice02-native-fmt/slice-plan.md)|LOCAL6done2open8 ataf817: real registered formatter/typed host return/cold behavior; source guidance|Current fullmake0/independent12native0; Linux successful filesystem case and formal close still required. Only fmt leaves legacy, other10 remain assigned above.|
+|[S02 native fmt provider](slice02-native-fmt/slice-plan.md)|CLOSED8/8 ataf817: real registered formatter/typed host return/cold behavior and source guidance|Current fullmake0/independent12native0, actualUbuntu6/6/native_fmt5 physicalcase, final close/retro. Only fmt leaves legacy, other10 stay assigned above.|
 
 Both increments include affected tests, source docs and canonical full `make
 check`; no separate validation slice. S01 can close on actual local proof and
@@ -149,11 +149,11 @@ network/rebase/final transport and protected incoming work. Use named paths,
 `git commit --only`, full literal body files and adjacent Codex/Billo AI trailers;
 protected codehome mutations escalate up front. No blanket staging or force.
 
-Arc06 remote permissions/witness limits do NOT apply. Linux proof and release
-integration/publication effects await root's concrete reviewed-payload
-authorization disposition. Root assesses persistent explicit release instructions
-and current whole-arc authority; contributors gain no remote permission or old
-witness budget. Existing normal source
+Arc06 remote permissions/witness limits do NOT apply. Root's concrete af817
+reviewed-payload disposition/actual ff/nonforcepush and normal6job CI are now
+recorded in its delivery artifact under persistent release/whole-arc authority.
+Contributors gain no remote permission or old witness budget. Future work needs
+its own applicable scope. Existing normal source
 push triggers six Ubuntu jobs (including ignored Rust integration, bundle-size
 and publishing tests); no new workflow or VM survey. Prepare all independent
 local work first and leave unavailable proof explicit, never call old CI green
@@ -167,6 +167,10 @@ permission widening. No book writes or final-book alignment claim; commands
 retain their spelling, full book rewrite remains Arc12 and UAT stays held.
 
 ## Version history
+
+- v1.0 — 2026-12-14: closed9/9/children16of16, sourceaf817 delivered/pushed,
+  normalUbuntu6of6/physicalnative5 and freshcanonicalendpoint0; sole finalPASS,
+  completeCDCclose/retro/parent3rowbubble. Later arcs/book/humanUAT stayheld.
 
 - v0.4 — 2026-12-14: S02 local6done2open ataf817, fullmake0/independent12native0,
   used1/5 fixture correction; children14done2open16, arc1done8open9. Linux physical

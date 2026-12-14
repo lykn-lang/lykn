@@ -1,10 +1,11 @@
-# CDC verification — S02 local PASS, Linux proof pending
+# CDC verification — S02 PASS
 
 2026-12-14; Sol6.1/high CDC `/root/cdc_arc06_finish` independently reviews
 Luna6/high CC. Immutable sourceaf817e59f5b04f3d7eb35d8da866ac5ff46b3009,
 tree84a01a9881e323b6284004a676557cbb6a612e9c, parent9ff; branch
 `codex/cli-command-catalogue` in the assigned attached source checkout.
-**6done/2open/8.** No full slice/arc or platform acceptance yet.
+**Final8done/0open/8**, after the platform completion below. The initial local
+6done/2open checkpoint and its evidence limits remain historical provenance.
 All source/index/Git/build/test/output leases returned to root before this record.
 
 ## Actual route and source review
@@ -79,12 +80,32 @@ weaker Linux assertion, suppressed warning, mount/VM or parity exception.
 |A07-S02-01|DONE: actual paired Native route, removed old central paths and independent registered-handler return/bytes.|
 |A07-S02-02|DONE: independent literal stdout/multi-file/write/check/both/error/usage/first-error cases plus complete moved-loop review.|
 |A07-S02-03|DONE: actual copied binary outside checkout/project, emptyPATH/noDeno, Unicode/spaces/nested operands; externalcp convention.|
-|A07-S02-04|OPEN: native raw-argument IO1/external context rejection/child controls pass; successful nonUTF8cwd/file/roothelp still requires actual Linux.|
+|A07-S02-04|DONE: commonUnix argument/control evidence plus actual normal Ubuntu native_fmt5/5 physical nonUTF8cwd/file/roothelp; final Sol verifies both jobs.|
 |A07-S02-05|DONE: independent core3/native1/legacy10/host/alias and exact static root/nested/escape/provider-tail controls; unchanged core/legacy engines/callers.|
 |A07-S02-06|DONE: complete touched formatter prose review, normal package contents0 and current docs gate; no book claim.|
 |A07-S02-07|DONE: current actual fullmake0/direct raw plus independent12/native0, failures/provenance qualified; no outstanding local implementation finding.|
-|A07-S02-08|OPEN: final Linux disposition, complete row walk/close/retro and actual arc handoff await real evidence.|
+|A07-S02-08|DONE: actual platform PASS, this completed row walk, [close](closing-report.md)/[retro](cdc-retrospective.md) and final arc handoff.|
 
-Root's independent final composition/normal-release transport/actual six-job CI
-disposition remains outstanding. No contributor remote action, later arc,
-book work or Arc06 human UAT is authorized by this local PASS.
+At the original local checkpoint, root's final composition/normal-release
+transport/actual six-job CI were outstanding; the completion below resolves
+those proof holds. No contributor remote action, later arc, book work or
+Arc06 human UAT is authorized by that earlier local PASS.
+
+## Platform completion and final slice acceptance — 2026-12-14
+
+The prior local holds are resolved by exact-af817 normal
+[CI49406634392](https://github.com/lykn-lang/lykn/actions/runs/49406634392),6/6success.
+The sole [final verifier](../artifacts/final-composition-review.md) independently
+checks complete official metadata/archive, all six checkout identities, and
+native_fmt5/5 in both normal and include-ignored jobs. The named physical
+nonUTF8cwd/existingoperand/roothelp case passes; no failed/ignored/filtered case.
+Actual Ubuntu26.04.1/x86_64, Rust1.97.0, Deno2.9.9 are the normal workflow's
+observed environment, not old witness pins. Main109/266/1300,1730/76,docs485
+agree; normal split-job CI is not misreported as a remote makecheck command.
+
+Thus row04 is done; row08 closes with this walk and slice closing/retrospective.
+**S02 PASS8/8, correction1/5.** Parent source transport is actual ff/nonforce
+release7a5→af817; root separately refreshed the canonical binary and observed
+emptyPATHhelp/nativefmt0. Delivery proof and final whole-arc acceptance live
+with root/sole composition; no additional slice execution or book work occurred.
+Original MacEILSEQ and narrower Mac argument proof remain correctly qualified.
