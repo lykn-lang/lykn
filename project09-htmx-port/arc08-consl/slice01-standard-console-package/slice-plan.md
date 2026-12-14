@@ -26,6 +26,17 @@ reviewer. CDC owns all planning mutations and records the actual reviewer
 return in `cdc-verification.md`; that record attributes the review context.
 Root separately owns actual in-app browser observation.
 
+| Actual context | Role and requested configuration | Ownership |
+| --- | --- | --- |
+| `/root/consl_cdc` | Operator-selected GPT-6.1 Sol/high CDC | Planning, assignments and closure |
+| `/root/consl_cdc/consl_cc` | Explicit `gpt-6-luna`, high, fresh context | Sole source/index/build mutation owner |
+| `/root/consl_cdc/consl_reviewer` | Explicit `gpt-6-luna`, high, distinct fresh context | Read-only independent review; owned temporary replay clone/output |
+| `/root` | Browser observer; no substitute runtime identity claim | Actual ChatGPT in-app CUA/native dev.logs receipt |
+
+Contributor launch requests used the exact approved settings; no unreported
+backend identity is inferred. Reviewer may replay in its own fresh local clone
+of the stable candidate so Git-aware gates and outputs do not collide with CC.
+
 - Planning: `.worktrees/planning`, branch `planning`, initial Arc08 plan
   v1.1 at `3f03d3f0`; existing Project09 layout remains authoritative.
 - Source: `.worktrees/project09-arc08-slice01`, branch
