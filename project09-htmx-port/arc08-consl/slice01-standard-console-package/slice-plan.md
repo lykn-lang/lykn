@@ -3,7 +3,7 @@ project: project09-htmx-port
 arc: arc08-consl
 slice: slice01-standard-console-package
 status: active
-version: "1.0"
+version: "1.1"
 planned-release: null
 ---
 
@@ -80,7 +80,12 @@ dependencies. Missing host-standard behavior follows the native lookup/bind
 failure; no polyfill. Only the separate façade receives descriptor writes.
 
 The package root is `mod.lykn`, runtime kind, version `0.6.0`, scoped
-name `@lykn/consl`. Use native `lykn build` and `lykn dist`; inspect generated
+name `@lykn/consl`. The initial `exports: "./mod.lykn"` declaration is
+superseded by `exports: {".": "./mod.js"}`: root inspected the first real
+dist and found the string unchanged while runtime staging includes only JS.
+The manifest's actual export must exist; derive fresh consumer import maps
+from that generated export instead of bypassing it with a handpicked JS path.
+Use native `lykn build` and `lykn dist`; inspect generated
 manifests/ESM/declarations rather than editing them. A forwarding `.d.ts`
 shim does not establish useful public types. Preserve that limitation honestly.
 
@@ -169,7 +174,18 @@ to CC; compiler/package gaps stop affected work and return to CDC.
 
 | Date | Assignment | Predecessor | Reason | Disposition |
 | --- | --- | --- | --- | --- |
-| 2026-12-14 | `cc-prompt.md` | none | Operator authorized first standard package increment | active |
+| 2026-12-14 | `cc-prompt.md` | none | Operator authorized first standard package increment | superseded by iteration01 after draft implementation |
+| 2026-12-14 | `cc-prompt-iteration01.md` | `cc-prompt.md` | Root's real dist inspection found a nonexistent source-extension export target; repair manifest and prove generated-export-based resolution | active |
+
+Current assignment: `cc-prompt-iteration01.md`. Initial prompt is preserved.
+This is the first refinement pass; the five-iteration budget is unchanged.
+
+## Version history
+
+- 2026-12-14 v1.1. Root's first staged-manifest check found an unchanged
+  `.lykn` export with only `.js` runtime bytes. Correct the local source
+  manifest declaration and require consumer maps derived from generated
+  exports; preserve initial failed staging as evidence. No scope change.
 
 Five refinement iterations maximum. This assignment ends with independently
 reviewed candidate and scoped close/retrospective, with later slices pending.
