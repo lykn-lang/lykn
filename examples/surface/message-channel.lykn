@@ -1,0 +1,60 @@
+;; Adapted and consolidated from LFE examples/messenger.lfe and
+;; examples/messenger-back.lfe at https://github.com/lfe/lfe, commit
+;; 0aa820e93bb592a821fe0a50b1db7e8926e56b30.
+;; Copyright (c) 2013-2020 Duncan McGreggor <oubiwann@cogitat.io>
+;; Licensed under the Apache License, Version 2.0 (the "License");
+;; you may not use this file except in compliance with the License.
+;; You may obtain a copy of the License at:
+;;     http://www.apache.org/licenses/LICENSE-2.0
+;; Unless required by applicable law or agreed to in writing, software
+;; distributed under the License is distributed on an "AS IS" BASIS,
+;; WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+;; See the License for the specific language governing permissions and
+;; limitations under the License.
+;; Run from the repository root: lykn run examples/surface/message-channel.lykn
+
+(func await-message
+  :args (:any port)
+  :returns :promise
+  :body
+  (new Promise
+    (fn (:function resolve)
+      (port:addEventListener
+        "message"
+        (fn (:any event) (resolve event:data))
+        (obj :once true))
+      (port:start))))
+
+;; These local ports carry event data; they do not model cross-process addressing.
+(bind channel (new MessageChannel))
+(bind sender channel:port1)
+(bind receiver channel:port2)
+
+(try
+  ;; One-way message: listen first, then send and await the port's event.
+  (bind hello-promise (await-message receiver))
+  (sender:postMessage "hello")
+  (bind one-way (await hello-promise))
+
+  ;; The receiver replies on its opposite-direction port after receiving ping.
+  (bind request-promise
+    (new Promise
+      (fn (:function resolve)
+        (receiver:addEventListener
+          "message"
+          (fn (:any event)
+            (resolve event:data)
+            (receiver:postMessage "pong"))
+          (obj :once true))
+        (receiver:start))))
+  (bind reply-promise (await-message sender))
+  (sender:postMessage "ping")
+  (bind request (await request-promise))
+  (bind reply (await reply-promise))
+
+  (console:log
+    (JSON:stringify
+      (obj :oneWay one-way :request request :reply reply)))
+  (finally
+    (sender:close)
+    (receiver:close)))
