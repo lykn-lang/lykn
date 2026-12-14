@@ -36,7 +36,9 @@
     (= name "filter-global-property") (= name "filter-strict-nonboolean")
     (= name "filter-event-false-global-true") (= name "filter-event-false-global-false")
     (= name "filter-empty") (= name "filter-eval-denied")
-    (= name "filter-runtime-error") (= name "trigger-option-error") (= name "filter-syntax-error")))
+    (= name "filter-runtime-error") (= name "owner-button-custom")
+    (= name "from-button-owner-div") (= name "detached-route-override")
+    (= name "detached-default-route") (= name "trigger-option-error") (= name "filter-syntax-error")))
 
 (func request-path
   :args (:string mode :string run-id :string name)
@@ -66,7 +68,7 @@
     product "<script type=\"module\" src=\"" driver "\"></script></head><body>"
     "<main id=\"fixture-main\" data-arc03-mode=\"" mode "\" data-arc03-run-id=\"" run-id "\"><h1>Arc03 ordinary trigger</h1>"
     "<button id=\"run-cases\" type=\"button\">Run actual DOM and HTTP cases</button>"
-    "<p>The user click on Run is native. The Lykn runner then uses programmatic DOM clicks and dispatched events; separate form and navigation checks remain independent.</p>"
+    "<p>Run starts the checks. When the status asks, click the native source button and tracked submitter button below. The other test events are dispatched by the Lykn runner.</p>"
     "<output id=\"status\">Ready</output><pre id=\"result\">No receipt</pre>"
     "<section id=\"work-area\">"
     "<button id=\"case-default\" hx-get=\"" default-path "\" hx-target=\"#default-result\">Default</button>"

@@ -16,6 +16,10 @@
      (obj :id "filter-empty" :source "upstream test/attributes/hx-trigger.js:501 empty filter means true" :line 501 :expected 1)
      (obj :id "filter-eval-denied" :source "upstream maybeEval fallback-true contract" :line 4019 :expected 1)
      (obj :id "filter-runtime-error" :source "upstream test/attributes/hx-trigger.js:483 runtime filter error" :line 483 :expected 0)
+     (obj :id "owner-button-custom" :source "upstream htmx.js:3682-3688 owner BUTTON supplies submitter value for CustomEvent" :line 3682 :expected 1)
+     (obj :id "from-button-owner-div" :source "upstream htmx.js:3682-3688 click from independent button does not supply owner value" :line 3682 :expected 1)
+     (obj :id "detached-route-override" :source "upstream htmx.js:4347-4365 detached tracked submitter routes before value cleanup" :line 4347 :expected 1)
+     (obj :id "detached-default-route" :source "upstream htmx.js:4347-4365 default owner route remains unused when raw override applies" :line 4347 :expected 0)
      (obj :id "trigger-option-error" :source "upstream hx-trigger.js:2355-2361 triggerErrorEvent default error plus shifted token" :line 2355 :expected 0)
      (obj :id "filter-syntax-error" :source "upstream test/attributes/hx-trigger.js:510-527 constructor syntax error followed by real Event dispatch" :line 510 :expected 1)))
 

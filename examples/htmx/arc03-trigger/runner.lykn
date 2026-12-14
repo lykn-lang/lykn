@@ -8,6 +8,14 @@
   (bind result (await (response:json)))
   result:count))
 
+(async (func response-request
+  :args (:string mode :string run-id :string case-name)
+  :returns :any
+  :body
+  (bind response (await (fetch (template "/counts?mode=" mode "&run=" run-id "&case=" case-name))))
+  (bind result (await (response:json)))
+  result:request))
+
 (func record-case
   :args (:any output :string mode :string run-id :any definition :number actual)
   :returns :void
@@ -16,7 +24,7 @@
     (obj :mode mode :run-id run-id :case definition:id
          :source definition:source
          :line definition:line
-         :phase "real HTTP count after native Run input then programmatic DOM actions"
+         :phase "real HTTP count after native Run/fixture controls and programmatic DOM actions"
          :actual actual
          :expected definition:expected
          :executed true
@@ -39,6 +47,15 @@
   (output:push
     (obj :mode mode :run-id run-id :case case-name :source source :line line :phase phase
          :actual actual :expected expected :executed true :pass passed))
+  null)
+
+(func record-unexecuted
+  :args (:any output :string mode :string run-id :string case-name :string source :number line :string phase :any expected)
+  :returns :void
+  :body
+  (output:push
+    (obj :mode mode :run-id run-id :case case-name :source source :line line :phase phase
+         :actual null :expected expected :executed false :pass false))
   null)
 
 (func request-path
@@ -191,6 +208,20 @@
             (reset! mutation-event-spec (= (get event-state "triggerSpec") mutated-spec)))))
       (cache-owner:dispatchEvent (new CustomEvent "arc03:cacheMutation" (obj :bubbles true :cancelable true)))
       (record-value (express assertions) mode run-id "TR01-cache-event-spec-identity" "actual Event triggerSpec after cache-mutated dispatch" 1323 "listener carried the caller-mutated spec object" (express mutation-event-spec) true)
+
+      (bind owner-button-form (document:createElement "form"))
+      (bind owner-button (document:createElement "button"))
+      (set! owner-button:id "owner-button-custom")
+      (set! owner-button:type "button")
+      (set! owner-button:name "ownerButton")
+      (set! owner-button:value "ownerValue")
+      (owner-button:setAttribute "hx-post" (request-path mode run-id "owner-button-custom"))
+      (owner-button:setAttribute "hx-trigger" "arc03:ownerCustom")
+      (set! owner-button:textContent "Owner button CustomEvent")
+      (owner-button-form:appendChild owner-button)
+      (work-area:appendChild owner-button-form)
+      (api:process owner-button)
+      (owner-button:dispatchEvent (new CustomEvent "arc03:ownerCustom" (obj :bubbles true :cancelable true)))
 
       ;; The generated filter uses actual Events, strict true, the element as this, and live globals.
       (bind filter-false (create-request-owner api mode run-id "filter-false" "arc03:false[foo]"))
@@ -345,7 +376,150 @@
       (bind actual-syntax-source (express syntax-error-source))
       (record-observation (express assertions) mode run-id "TR02-filter-syntax-error-source" "hx-trigger.js:510-527 constructor syntax error" 510 "exact attempted Function source" actual-syntax-source " return (function(event){ return ({)})" (= actual-syntax-source " return (function(event){ return ({)})"))
       (set! api:config:triggerSpecsCache previous-cache)
+
+      ;; These two native controls remain visible for the root-owned real browser clicks.
+      (bind from-native-click-trusted (cell false))
+      (bind from-native-clicked (cell false))
+      (bind detached-native-click-trusted (cell false))
+      (bind detached-native-clicked (cell false))
+      (bind detached-tracked-before-removal (cell false))
+      (bind detached-tracked-after-removal (cell false))
+      (bind detached-form-data (cell null))
+      (bind finish-native-controls (cell null))
+      (bind native-controls-promise
+        (new Promise (fn (:function resolve) (reset! finish-native-controls resolve))))
+      (bind native-timeout-id (cell null))
+
+      (bind from-source-button (document:createElement "button"))
+      (set! from-source-button:id "arc03-native-source-button")
+      (set! from-source-button:type "button")
+      (set! from-source-button:name "foreignButton")
+      (set! from-source-button:value "must-not-be-included")
+      (set! from-source-button:textContent "Native click source button for DIV owner")
+      (work-area:appendChild from-source-button)
+      (bind from-owner-div (document:createElement "div"))
+      (set! from-owner-div:id "from-button-owner-div")
+      (from-owner-div:setAttribute "hx-post" (request-path mode run-id "from-button-owner-div"))
+      (from-owner-div:setAttribute "hx-trigger" "click from:#arc03-native-source-button")
+      (set! from-owner-div:textContent "DIV request owner listening on separate button")
+      (work-area:appendChild from-owner-div)
+      (api:process from-owner-div)
+      (from-source-button:addEventListener "click"
+        (fn (:any event)
+          (do
+            (reset! from-native-clicked true)
+            (reset! from-native-click-trusted event:isTrusted)
+            (if (and (express detached-native-clicked) (express detached-native-click-trusted))
+              ((express finish-native-controls) true)
+              null))))
+
+      (bind detached-result (document:createElement "div"))
+      (set! detached-result:id "detached-result")
+      (work-area:appendChild detached-result)
+      (bind detached-form (document:createElement "form"))
+      (set! detached-form:id "detached-form-owner")
+      (detached-form:setAttribute "hx-post" (request-path mode run-id "detached-default-route"))
+      (detached-form:setAttribute "hx-trigger" "arc03:detachedRequest")
+      (detached-form:setAttribute "hx-target" "#detached-result")
+      (work-area:appendChild detached-form)
+      (bind detached-button (document:createElement "button"))
+      (set! detached-button:id "arc03-detached-submitter")
+      (set! detached-button:type "button")
+      (set! detached-button:name "detachedButton")
+      (set! detached-button:value "must-not-be-included")
+      (detached-button:setAttribute "formaction" (request-path mode run-id "detached-route-override"))
+      (detached-button:setAttribute "formmethod" "patch")
+      (set! detached-button:textContent "Native click tracked submitter, then remove")
+      (detached-button:addEventListener "mousedown" (fn (:any event) (event:preventDefault)))
+      (detached-form:appendChild detached-button)
+      (api:process detached-form)
+      (detached-form:addEventListener "click"
+        (fn (:any event)
+          (if (= event:target detached-button)
+            (do
+              (reset! detached-native-clicked true)
+              (reset! detached-native-click-trusted event:isTrusted)
+              (bind detached-data (get detached-form "htmx-internal-data"))
+              (reset! detached-form-data detached-data)
+              (reset! detached-tracked-before-removal (= (get detached-data "lastButtonClicked") detached-button))
+              (setTimeout
+                (fn ()
+                  (do
+                    (detached-form:removeChild detached-button)
+                    (reset! detached-tracked-after-removal (= (get detached-data "lastButtonClicked") detached-button))
+                    (detached-form:dispatchEvent (new CustomEvent "arc03:detachedRequest" (obj :bubbles true :cancelable true)))
+                    (if (and (express from-native-click-trusted) (express detached-native-click-trusted))
+                      ((express finish-native-controls) true)
+                      null)))
+                0))
+            null)))
+      (set! status:textContent "Waiting for native clicks: click the source button, then the tracked submitter button")
+      (bind native-timeout-promise
+        (new Promise (fn (:function resolve) (reset! native-timeout-id (setTimeout (fn () (resolve false)) 60000)))))
+      (bind native-actions-completed
+        (await (Promise.race #a(native-controls-promise native-timeout-promise))))
+      (clearTimeout (express native-timeout-id))
+      (bind native-controls-timed-out (not native-actions-completed))
+      (if native-controls-timed-out
+        (set! status:textContent "Native controls timed out; one or more required native clicks are missing")
+        null)
       (await (new Promise (fn (:function resolve) (setTimeout resolve 500))))
+
+      (if (express from-native-clicked)
+        (do
+          (record-value (express assertions) mode run-id "TR05-from-source-native-trusted" "real browser click from independent named button" 3682 "source click isTrusted" (express from-native-click-trusted) true)
+          null)
+        (record-unexecuted (express assertions) mode run-id "TR05-from-source-native-trusted" "real browser click from independent named button" 3682 "source click isTrusted" true))
+      (if (express detached-native-clicked)
+        (do
+          (record-value (express assertions) mode run-id "TR05-detached-native-trusted" "real browser click seeds actual form button tracking" 4347 "submitter click isTrusted" (express detached-native-click-trusted) true)
+          (record-value (express assertions) mode run-id "TR05-detached-tracked-before-removal" "actual htmx-internal-data lastButtonClicked after native click" 4347 "tracked submitter identity before removal" (express detached-tracked-before-removal) true)
+          (record-value (express assertions) mode run-id "TR05-detached-tracked-after-removal" "actual htmx-internal-data lastButtonClicked after detached removal" 4347 "tracked submitter identity retained until values phase" (express detached-tracked-after-removal) true))
+        (do
+          (record-unexecuted (express assertions) mode run-id "TR05-detached-native-trusted" "real browser click seeds actual form button tracking" 4347 "submitter click isTrusted" true)
+          (record-unexecuted (express assertions) mode run-id "TR05-detached-tracked-before-removal" "actual htmx-internal-data lastButtonClicked after native click" 4347 "tracked submitter identity before removal" true)
+          (record-unexecuted (express assertions) mode run-id "TR05-detached-tracked-after-removal" "actual htmx-internal-data lastButtonClicked after detached removal" 4347 "tracked submitter identity retained until values phase" true)))
+
+      (bind owner-button-request (await (response-request mode run-id "owner-button-custom")))
+      (record-value (express assertions) mode run-id "TR05-owner-button-method" "request owner BUTTON activated by CustomEvent" 3682 "actual wire method" (if owner-button-request owner-button-request:method "") "POST")
+      (record-value (express assertions) mode run-id "TR05-owner-button-path" "request owner BUTTON actual custom-event wire" 3682 "actual wire path" (if owner-button-request owner-button-request:path "") (template "/receive?mode=" mode "&run=" run-id "&case=owner-button-custom"))
+      (record-value (express assertions) mode run-id "TR05-owner-button-body" "upstream owner BUTTON fallback value" 3682 "actual form body includes owner name/value" (if owner-button-request owner-button-request:body "missing") "ownerButton=ownerValue")
+      (record-value (express assertions) mode run-id "TR05-owner-button-hx-request" "actual custom-event request headers" 3682 "HX-Request" (if owner-button-request owner-button-request:hxRequest "") "true")
+      (record-value (express assertions) mode run-id "TR05-owner-button-hx-trigger" "actual custom-event request headers" 3682 "HX-Trigger" (if owner-button-request owner-button-request:hxTrigger "") "owner-button-custom")
+
+      (bind from-owner-request (await (response-request mode run-id "from-button-owner-div")))
+      (if from-owner-request
+        (do
+          (record-value (express assertions) mode run-id "TR05-from-owner-method" "DIV request owner listens on independent button" 3682 "actual wire method" from-owner-request:method "POST")
+          (record-value (express assertions) mode run-id "TR05-from-owner-path" "DIV request owner click-from wire" 3682 "actual wire path" from-owner-request:path (template "/receive?mode=" mode "&run=" run-id "&case=from-button-owner-div"))
+          (record-value (express assertions) mode run-id "TR05-from-owner-body" "unrelated listened-on button is not a submitter" 3682 "actual form body stays empty" from-owner-request:body "")
+          (record-value (express assertions) mode run-id "TR05-from-owner-hx-request" "actual click-from request headers" 3682 "HX-Request" from-owner-request:hxRequest "true")
+          (record-value (express assertions) mode run-id "TR05-from-owner-hx-trigger" "actual click-from request headers" 3682 "HX-Trigger" from-owner-request:hxTrigger "from-button-owner-div"))
+        (do
+          (record-unexecuted (express assertions) mode run-id "TR05-from-owner-method" "DIV request owner listens on independent button" 3682 "actual wire method" "POST")
+          (record-unexecuted (express assertions) mode run-id "TR05-from-owner-path" "DIV request owner click-from wire" 3682 "actual wire path" "from-button-owner-div")
+          (record-unexecuted (express assertions) mode run-id "TR05-from-owner-body" "unrelated listened-on button is not a submitter" 3682 "actual form body stays empty" "")
+          (record-unexecuted (express assertions) mode run-id "TR05-from-owner-hx-request" "actual click-from request headers" 3682 "HX-Request" "true")
+          (record-unexecuted (express assertions) mode run-id "TR05-from-owner-hx-trigger" "actual click-from request headers" 3682 "HX-Trigger" "from-button-owner-div")))
+
+      (bind detached-route-request (await (response-request mode run-id "detached-route-override")))
+      (if (express detached-native-clicked)
+        (record-value (express assertions) mode run-id "TR05-detached-button-cleared-after-values" "upstream getInputValues clears disconnected lastButtonClicked" 3664 "actual canonical form record after the request values phase" (and (express detached-form-data) (= (get (express detached-form-data) "lastButtonClicked") null)) true)
+        (record-unexecuted (express assertions) mode run-id "TR05-detached-button-cleared-after-values" "upstream getInputValues clears disconnected lastButtonClicked" 3664 "actual canonical form record after the request values phase" true))
+      (if detached-route-request
+        (do
+          (record-value (express assertions) mode run-id "TR05-detached-route-method" "retained detached submitter raw method override" 4347 "actual wire method" detached-route-request:method "PATCH")
+          (record-value (express assertions) mode run-id "TR05-detached-route-path" "retained detached submitter raw action override" 4347 "actual wire path" detached-route-request:path (template "/receive?mode=" mode "&run=" run-id "&case=detached-route-override"))
+          (record-value (express assertions) mode run-id "TR05-detached-route-body" "detached submitter is excluded during values collection" 3682 "actual wire body excludes detached button value" detached-route-request:body "")
+          (record-value (express assertions) mode run-id "TR05-detached-route-hx-request" "actual detached override request headers" 4347 "HX-Request" detached-route-request:hxRequest "true")
+          (record-value (express assertions) mode run-id "TR05-detached-route-hx-trigger" "actual detached override request headers" 4347 "HX-Trigger" detached-route-request:hxTrigger "detached-form-owner"))
+        (do
+          (record-unexecuted (express assertions) mode run-id "TR05-detached-route-method" "retained detached submitter raw method override" 4347 "actual wire method" "PATCH")
+          (record-unexecuted (express assertions) mode run-id "TR05-detached-route-path" "retained detached submitter raw action override" 4347 "actual wire path" "detached-route-override")
+          (record-unexecuted (express assertions) mode run-id "TR05-detached-route-body" "detached submitter is excluded during values collection" 3682 "actual wire body excludes detached button value" "")
+          (record-unexecuted (express assertions) mode run-id "TR05-detached-route-hx-request" "actual detached override request headers" 4347 "HX-Request" "true")
+          (record-unexecuted (express assertions) mode run-id "TR05-detached-route-hx-trigger" "actual detached override request headers" 4347 "HX-Trigger" "detached-form-owner")))
+
       (for-of definition cases
         (record-case (express assertions) mode run-id definition (await (response-count mode run-id definition:id))))
       (bind passed (cell true))
@@ -356,10 +530,11 @@
              :mode mode
              :run-id run-id
              :checks (express assertions)
-             :status (if (express passed) "Complete" "Failed")))
+             :native-controls-timed-out native-controls-timed-out
+             :status (if native-controls-timed-out "Native controls timed out" (if (express passed) "Complete" "Failed"))))
       (set! result-node:textContent (JSON:stringify receipt null 2))
       (set! window:__arc03Receipt receipt)
-      (bind final-status (if (express passed) "Complete" "Failed"))
+      (bind final-status (if native-controls-timed-out "Native controls timed out" (if (express passed) "Complete" "Failed")))
       (set! status:textContent final-status)))))
 
 (exports run)
