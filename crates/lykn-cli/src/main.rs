@@ -3,6 +3,7 @@ use std::collections::BTreeSet;
 use std::ffi::{OsStr, OsString};
 use std::fs;
 use std::io::IsTerminal;
+use std::num::NonZeroUsize;
 use std::path::{Path, PathBuf};
 use std::process::{self, Command};
 
@@ -162,6 +163,9 @@ enum Commands {
         /// Check formatting without writing (exit 1 if unformatted)
         #[arg(short, long)]
         check: bool,
+        /// Maximum display columns (overrides fmt.lineWidth in project.json)
+        #[arg(long, value_name = "N")]
+        line_width: Option<NonZeroUsize>,
     },
     /// Check .lykn source semantics
     Check {
@@ -414,7 +418,8 @@ fn dispatch(
             files,
             write,
             check,
-        } => cmd_fmt(&files, write, check),
+            line_width,
+        } => cmd_fmt(&files, write, check, line_width),
         Commands::Check { files } => cmd_check(&files),
         Commands::Compile {
             file,
@@ -636,11 +641,19 @@ fn core_only_command() -> clap::Command {
     command
 }
 
-fn cmd_fmt(files: &[PathBuf], write: bool, check: bool) {
+fn cmd_fmt(files: &[PathBuf], write: bool, check: bool, line_width: Option<NonZeroUsize>) {
     if files.is_empty() {
         eprintln!("Usage: lykn fmt <file.lykn>");
         process::exit(1);
     }
+
+    let width = match resolve_fmt_width(line_width) {
+        Ok(width) => width,
+        Err(message) => {
+            eprintln!("error: {message}");
+            process::exit(1);
+        }
+    };
 
     let mut unformatted = 0;
 
@@ -653,7 +666,7 @@ fn cmd_fmt(files: &[PathBuf], write: bool, check: bool) {
             }
         };
 
-        let formatted = match lykn_cli::formatter::format_source(&source) {
+        let formatted = match lykn_cli::formatter::format_source_with_width(&source, width) {
             Ok(formatted) => formatted,
             Err(e) => {
                 eprintln!("{}: {e}", path.display());
@@ -681,6 +694,40 @@ fn cmd_fmt(files: &[PathBuf], write: bool, check: bool) {
         eprintln!("{unformatted} file(s) not formatted");
         process::exit(1);
     }
+}
+
+fn resolve_fmt_width(cli_width: Option<NonZeroUsize>) -> Result<NonZeroUsize, String> {
+    if let Some(width) = cli_width {
+        return Ok(width);
+    }
+    let Some(root) = config::find_project_root() else {
+        return Ok(lykn_cli::formatter::DEFAULT_LINE_WIDTH);
+    };
+    let path = root.join("project.json");
+    let project: serde_json::Value =
+        lykn_cli::util::read_json_file(&path).map_err(|error| error.to_string())?;
+    let Some(project) = project.as_object() else {
+        return Err(format!("{}: expected a JSON object", path.display()));
+    };
+    let Some(fmt) = project.get("fmt") else {
+        return Ok(lykn_cli::formatter::DEFAULT_LINE_WIDTH);
+    };
+    let Some(fmt) = fmt.as_object() else {
+        return Err(format!("{}: fmt must be a JSON object", path.display()));
+    };
+    let Some(value) = fmt.get("lineWidth") else {
+        return Ok(lykn_cli::formatter::DEFAULT_LINE_WIDTH);
+    };
+    value
+        .as_u64()
+        .and_then(|value| usize::try_from(value).ok())
+        .and_then(NonZeroUsize::new)
+        .ok_or_else(|| {
+            format!(
+                "{}: fmt.lineWidth must be a positive machine-representable integer",
+                path.display()
+            )
+        })
 }
 
 fn cmd_check(files: &[PathBuf]) {

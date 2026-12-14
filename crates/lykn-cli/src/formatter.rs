@@ -8,6 +8,11 @@ use lykn_lang::error::LyknError;
 use lykn_lang::reader::lexer::{self, SourceView, Token};
 use lykn_lang::reader::parser;
 use lykn_lang::reader::source_loc::Span;
+use std::num::NonZeroUsize;
+use unicode_width::UnicodeWidthStr;
+
+/// Default maximum display width used by `lykn fmt`.
+pub const DEFAULT_LINE_WIDTH: NonZeroUsize = NonZeroUsize::new(88).unwrap();
 
 /// Format source while retaining every non-whitespace lexeme and comment.
 ///
@@ -18,6 +23,17 @@ use lykn_lang::reader::source_loc::Span;
 /// Returns a reader diagnostic for malformed input, unsupported reader markers,
 /// or a source mapping / preservation check that cannot be established.
 pub fn format_source(source: &str) -> Result<String, LyknError> {
+    format_source_with_width(source, DEFAULT_LINE_WIDTH)
+}
+
+/// Format source using a caller-selected display-column budget.
+///
+/// Existing coherent multiline structure is retained. The width guides new
+/// packing and wrapping; indivisible literals and protected source may exceed it.
+///
+/// # Errors
+/// Returns reader or source-preservation diagnostics as [`format_source`] does.
+pub fn format_source_with_width(source: &str, width: NonZeroUsize) -> Result<String, LyknError> {
     let source_contains_carriage_returns = source.contains('\r');
     let view = lexer::source_view(source)?;
     reject_unsupported_markers(source, &view)?;
@@ -44,10 +60,15 @@ pub fn format_source(source: &str) -> Result<String, LyknError> {
         }
         output.push_str(&source[cursor..start]);
         let body = &source[start..end];
-        if must_preserve_form(source, body, start, end, &view, expr) {
+        let column = current_column(&output);
+        if must_preserve_form(source, body, start, end, &view, expr)
+            || (body.contains('\n')
+                && max_display_width(body, column) <= width.get()
+                && !needs_layout_correction(expr, &view, source))
+        {
             output.push_str(body);
         } else {
-            let rendered = render_source_expr(expr, &view, source, 0)?;
+            let rendered = render_source_expr(expr, &view, source, width.get(), column)?;
             let adds_line_breaks = rendered.matches('\n').count() > body.matches('\n').count();
             if source_contains_carriage_returns && adds_line_breaks {
                 output.push_str(body);
@@ -111,6 +132,111 @@ fn span_range(span: Span, view: &SourceView) -> Option<(usize, usize)> {
     Some((start, end))
 }
 
+fn current_column(output: &str) -> usize {
+    let line = output.rsplit('\n').next().unwrap_or(output);
+    display_width(line.strip_suffix('\r').unwrap_or(line), 0)
+}
+
+fn display_width(text: &str, start_column: usize) -> usize {
+    let mut column = start_column;
+    let mut segment_start = 0;
+    for (index, character) in text.char_indices() {
+        match character {
+            '\t' | '\r' | '\n' => {
+                column += UnicodeWidthStr::width(&text[segment_start..index]);
+                match character {
+                    '\t' => column += 8 - column % 8,
+                    '\r' => {}
+                    '\n' => column = 0,
+                    _ => unreachable!(),
+                }
+                segment_start = index + character.len_utf8();
+            }
+            _ => {}
+        }
+    }
+    column += UnicodeWidthStr::width(&text[segment_start..]);
+    column.saturating_sub(start_column)
+}
+
+fn max_display_width(text: &str, start_column: usize) -> usize {
+    let mut column = start_column;
+    let mut maximum = column;
+    let mut segment_start = 0;
+    for (index, character) in text.char_indices() {
+        match character {
+            '\t' | '\r' | '\n' => {
+                column += UnicodeWidthStr::width(&text[segment_start..index]);
+                maximum = maximum.max(column);
+                match character {
+                    '\t' => column += 8 - column % 8,
+                    '\r' => {}
+                    '\n' => column = 0,
+                    _ => unreachable!(),
+                }
+                segment_start = index + character.len_utf8();
+            }
+            _ => {}
+        }
+    }
+    column += UnicodeWidthStr::width(&text[segment_start..]);
+    maximum.max(column)
+}
+
+fn raw_expr<'a>(expr: &SExpr, view: &SourceView, source: &'a str) -> Option<&'a str> {
+    let (start, end) = span_range(expr.span(), view)?;
+    source.get(start..end)
+}
+
+fn is_named(expr: &SExpr, name: &str) -> bool {
+    expr.as_atom() == Some(name)
+}
+
+fn needs_layout_correction(expr: &SExpr, view: &SourceView, source: &str) -> bool {
+    let SExpr::List { values, span } = expr else {
+        return false;
+    };
+    if values.first().is_some_and(|item| is_named(item, "func")) && values.len() > 1 {
+        let Some((form_start, _)) = span_range(*span, view) else {
+            return false;
+        };
+        let Some(name_range) = span_range(values[1].span(), view) else {
+            return false;
+        };
+        let head_start = view
+            .tokens
+            .iter()
+            .find(|token| token.range.start == form_start)
+            .map(|token| token.range.end);
+        if head_start.is_some_and(|head_end| source[head_end..name_range.0].contains('\n')) {
+            return true;
+        }
+        for pair in values[2..].windows(2) {
+            if raw_expr(&pair[1], view, source).is_some_and(|text| !text.contains('\n'))
+                && matches!(&pair[0], SExpr::Keyword { value, .. } if matches!(value.as_str(), "args" | "returns" | "pre" | "post"))
+                && let (Some((_, label_end)), Some((value_start, _))) = (
+                    span_range(pair[0].span(), view),
+                    span_range(pair[1].span(), view),
+                )
+                && source[label_end..value_start].contains('\n')
+            {
+                return true;
+            }
+        }
+    }
+    if values.first().is_some_and(|item| is_named(item, "async")) && values.len() == 2 {
+        let Some((start, _)) = span_range(*span, view) else {
+            return false;
+        };
+        let Some((child_start, _)) = span_range(values[1].span(), view) else {
+            return false;
+        };
+        return matches!(&values[1], SExpr::List { values: inner, .. } if inner.first().is_some_and(|item| is_named(item, "func")))
+            && !source[start..child_start].contains('\n');
+    }
+    false
+}
+
 fn must_preserve_form(
     source: &str,
     body: &str,
@@ -171,7 +297,8 @@ fn render_source_expr(
     expr: &SExpr,
     view: &SourceView,
     source: &str,
-    indent: usize,
+    width: usize,
+    column: usize,
 ) -> Result<String, LyknError> {
     if let SExpr::List { values, span } = expr {
         let (start, end) = span_range(*span, view).ok_or_else(|| LyknError::Read {
@@ -189,22 +316,45 @@ fn render_source_expr(
         {
             return Ok(original.to_owned());
         }
+        if values.first().is_some_and(|item| is_named(item, "func")) {
+            let compact = render_compact_expr(expr, view, source)?;
+            if !original.contains('\n') && max_display_width(&compact, column) <= width {
+                return Ok(compact);
+            }
+            return render_function(expr, view, source, width, column);
+        }
+        if needs_layout_correction(expr, view, source) {
+            if values.first().is_some_and(|item| is_named(item, "async")) {
+                let function = values.get(1).ok_or_else(|| LyknError::Read {
+                    message: "formatter could not map async function wrapper".into(),
+                    location: span.start,
+                })?;
+                let function_text = render_function(function, view, source, width, column + 2)?;
+                return Ok(format!(
+                    "(async\n{}{})",
+                    " ".repeat(column + 2),
+                    function_text
+                ));
+            }
+        }
         if values.is_empty() {
             return Ok(original.to_owned());
         }
-        let rendered = values
-            .iter()
-            .map(|value| render_source_expr(value, view, source, indent + 2))
-            .collect::<Result<Vec<_>, _>>()?;
-        let inline = format!("({})", rendered.join(" "));
-        if inline.len() + indent <= 80 && !inline.contains('\n') {
+        let inline = render_compact_expr(expr, view, source)?;
+        if !inline.contains('\n') && max_display_width(&inline, column) <= width {
             return Ok(inline);
         }
-        let mut output = format!("({}", rendered[0]);
-        for value in &rendered[1..] {
+        if values.first().is_some_and(|item| is_named(item, "obj")) {
+            return render_pair_list(expr, view, source, width, column, true);
+        }
+        let mut output = String::from("(");
+        let first = render_source_expr(&values[0], view, source, width, column + 1)?;
+        output.push_str(&first);
+        for value in &values[1..] {
             output.push('\n');
-            output.push_str(&" ".repeat(indent + 2));
-            output.push_str(value);
+            output.push_str(&" ".repeat(column + 2));
+            let rendered = render_source_expr(value, view, source, width, column + 2)?;
+            output.push_str(&rendered);
         }
         output.push(')');
         return Ok(output);
@@ -219,6 +369,232 @@ fn render_source_expr(
         message: "formatter could not map a parsed token to source bytes".into(),
         location: span.start,
     })
+}
+
+fn render_compact_expr(expr: &SExpr, view: &SourceView, source: &str) -> Result<String, LyknError> {
+    if let SExpr::List { values, span } = expr {
+        let (start, end) = span_range(*span, view).ok_or_else(|| LyknError::Read {
+            message: "formatter could not map a compact list to source bytes".into(),
+            location: span.start,
+        })?;
+        let original = &source[start..end];
+        if original.starts_with('\'')
+            || original.starts_with('`')
+            || original.starts_with(',')
+            || original.starts_with('#')
+            || values
+                .iter()
+                .any(|value| matches!(value, SExpr::Cons { .. }))
+        {
+            return Ok(original.to_owned());
+        }
+        let mut result = String::from("(");
+        for (index, value) in values.iter().enumerate() {
+            if index > 0 {
+                result.push(' ');
+            }
+            result.push_str(&render_compact_expr(value, view, source)?);
+        }
+        result.push(')');
+        return Ok(result);
+    }
+    raw_expr(expr, view, source)
+        .map(str::to_owned)
+        .ok_or_else(|| LyknError::Read {
+            message: "formatter could not map a compact token to source bytes".into(),
+            location: expr.span().start,
+        })
+}
+
+fn render_pair_list(
+    expr: &SExpr,
+    view: &SourceView,
+    source: &str,
+    width: usize,
+    column: usize,
+    has_head: bool,
+) -> Result<String, LyknError> {
+    let SExpr::List { values, .. } = expr else {
+        return render_source_expr(expr, view, source, width, column);
+    };
+    let pair_start = usize::from(has_head);
+    let mut output = String::from("(");
+    if has_head {
+        output.push_str(&render_source_expr(
+            &values[0],
+            view,
+            source,
+            width,
+            column + 1,
+        )?);
+    }
+    let mut index = pair_start;
+    while index < values.len() {
+        let first_column = column + 2;
+        let first = render_source_expr(&values[index], view, source, width, first_column)?;
+        let second = values.get(index + 1).map(|value| {
+            let second_column = first_column + display_width(&first, first_column) + 1;
+            render_source_expr(value, view, source, width, second_column)
+        });
+        let second = second.transpose()?;
+        let pair_fits = second.as_ref().is_some_and(|second| {
+            !first.contains('\n')
+                && !second.contains('\n')
+                && max_display_width(&format!("{first} {second}"), first_column) <= width
+        });
+        output.push('\n');
+        output.push_str(&" ".repeat(first_column));
+        output.push_str(&first);
+        if pair_fits {
+            output.push(' ');
+            output.push_str(second.as_deref().unwrap_or_default());
+            index += 2;
+        } else {
+            if let Some(second) = second {
+                output.push('\n');
+                output.push_str(&" ".repeat(first_column));
+                output.push_str(&second);
+                index += 2;
+            } else {
+                index += 1;
+            }
+        }
+    }
+    output.push(')');
+    Ok(output)
+}
+
+fn is_typed_argument_list(expr: &SExpr) -> bool {
+    let SExpr::List { values, .. } = expr else {
+        return false;
+    };
+    values.len() >= 2
+        && values.len() % 2 == 0
+        && values
+            .iter()
+            .step_by(2)
+            .all(|value| matches!(value, SExpr::Keyword { .. }))
+}
+
+fn render_function(
+    expr: &SExpr,
+    view: &SourceView,
+    source: &str,
+    width: usize,
+    column: usize,
+) -> Result<String, LyknError> {
+    let SExpr::List { values, span } = expr else {
+        return Err(LyknError::Read {
+            message: "formatter expected a function list".into(),
+            location: expr.span().start,
+        });
+    };
+    if values.len() < 2 {
+        return render_compact_expr(expr, view, source);
+    }
+    let function_name = raw_expr(&values[1], view, source).ok_or_else(|| LyknError::Read {
+        message: "formatter could not map function name to source bytes".into(),
+        location: values[1].span().start,
+    })?;
+    let mut output = format!("(func {function_name}");
+    let mut index = 2;
+    while index < values.len() {
+        if !matches!(values[index], SExpr::Keyword { .. }) {
+            let rendered = render_source_expr(&values[index], view, source, width, column + 2)?;
+            output.push('\n');
+            output.push_str(&" ".repeat(column + 2));
+            output.push_str(&rendered);
+            index += 1;
+            continue;
+        }
+        let label = raw_expr(&values[index], view, source).ok_or_else(|| LyknError::Read {
+            message: "formatter could not map function label to source bytes".into(),
+            location: values[index].span().start,
+        })?;
+        index += 1;
+        let value_start = index;
+        let is_body = label == ":body";
+        if is_body {
+            while index < values.len() && !matches!(values[index], SExpr::Keyword { .. }) {
+                index += 1;
+            }
+        } else if index < values.len() {
+            index += 1;
+        }
+        let group = &values[value_start..index];
+        let label_column = column + 2;
+        if is_body {
+            if group.len() == 1 {
+                let value = render_source_expr(
+                    &group[0],
+                    view,
+                    source,
+                    width,
+                    label_column + label.len() + 1,
+                )?;
+                if !value.contains('\n')
+                    && max_display_width(&format!("{} {}", label, value), label_column) <= width
+                {
+                    output.push('\n');
+                    output.push_str(&" ".repeat(label_column));
+                    output.push_str(label);
+                    output.push(' ');
+                    output.push_str(&value);
+                } else {
+                    output.push('\n');
+                    output.push_str(&" ".repeat(label_column));
+                    output.push_str(label);
+                    output.push('\n');
+                    output.push_str(&" ".repeat(label_column + 2));
+                    output.push_str(&value);
+                }
+            } else {
+                output.push('\n');
+                output.push_str(&" ".repeat(label_column));
+                output.push_str(label);
+                for value in group {
+                    let rendered =
+                        render_source_expr(value, view, source, width, label_column + 2)?;
+                    output.push('\n');
+                    output.push_str(&" ".repeat(label_column + 2));
+                    output.push_str(&rendered);
+                }
+            }
+            continue;
+        }
+        if group.len() == 1 {
+            let value_column = label_column + label.len() + 1;
+            let value = if label == ":args" && is_typed_argument_list(&group[0]) {
+                let compact = render_compact_expr(&group[0], view, source)?;
+                if max_display_width(&compact, value_column) <= width {
+                    compact
+                } else {
+                    render_pair_list(&group[0], view, source, width, label_column + 2, false)?
+                }
+            } else {
+                render_source_expr(&group[0], view, source, width, value_column)?
+            };
+            if !value.contains('\n')
+                && max_display_width(&format!("{} {}", label, value), label_column) <= width
+            {
+                output.push('\n');
+                output.push_str(&" ".repeat(label_column));
+                output.push_str(label);
+                output.push(' ');
+                output.push_str(&value);
+            } else {
+                output.push('\n');
+                output.push_str(&" ".repeat(label_column));
+                output.push_str(label);
+                output.push('\n');
+                output.push_str(&" ".repeat(label_column + 2));
+                output.push_str(&value);
+            }
+        }
+    }
+    output.push(')');
+    let _ = span;
+    Ok(output)
 }
 
 pub fn format_exprs(exprs: &[SExpr], indent: usize) -> String {

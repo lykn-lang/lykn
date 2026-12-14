@@ -3,12 +3,21 @@ use std::path::{Path, PathBuf};
 use std::process::{Command, Output};
 
 const LONG_FORM: &str = "(  call   first-argument   second-argument   third-argument   fourth-argument   fifth-argument   sixth-argument   seventh-argument   eighth-argument )";
+const WIDTH_FORM: &str = "(call one two three four five six seven eight nine ten eleven)";
 
 fn run(args: &[&str]) -> Output {
     Command::new(env!("CARGO_BIN_EXE_lykn"))
         .args(args)
         .output()
         .expect("run real lykn CLI")
+}
+
+fn run_in(args: &[&str], cwd: &Path) -> Output {
+    Command::new(env!("CARGO_BIN_EXE_lykn"))
+        .args(args)
+        .current_dir(cwd)
+        .output()
+        .expect("run real lykn CLI in fixture directory")
 }
 
 fn write_source(dir: &Path, name: &str, source: &str) -> PathBuf {
@@ -172,4 +181,347 @@ fn formatter_cli_retains_existing_mixed_line_terminators() {
     assert!(run(&["fmt", "--write", path_arg]).status.success());
     assert_eq!(fs::read(&path).unwrap(), expected.as_bytes());
     assert!(run(&["fmt", "--check", path_arg]).status.success());
+}
+
+#[test]
+fn formatter_cli_width_option_controls_reflow_and_display_columns() {
+    let temp = tempfile::tempdir().expect("create formatter fixture");
+    let help = run(&["fmt", "--help"]);
+    assert!(help.status.success());
+    assert!(String::from_utf8_lossy(&help.stdout).contains("--line-width <N>"));
+    let path = write_source(temp.path(), "width.lykn", &format!("{WIDTH_FORM}\n"));
+    let path_arg = path.to_str().unwrap();
+
+    for width in ["60", "88", "100"] {
+        let output = run(&["fmt", "--line-width", width, path_arg]);
+        assert!(
+            output.status.success(),
+            "{}",
+            String::from_utf8_lossy(&output.stderr)
+        );
+        let rendered = String::from_utf8(output.stdout).unwrap();
+        if width == "60" {
+            assert!(rendered.matches('\n').count() > 1, "{rendered}");
+        } else {
+            assert_eq!(rendered, format!("{WIDTH_FORM}\n"));
+        }
+    }
+
+    let indented = write_source(temp.path(), "indent.lykn", "  (a b c)\n");
+    let indented_arg = indented.to_str().unwrap();
+    assert_eq!(
+        run(&["fmt", "--line-width", "9", indented_arg]).stdout,
+        b"  (a b c)\n"
+    );
+    assert!(
+        String::from_utf8(run(&["fmt", "--line-width", "8", indented_arg]).stdout)
+            .unwrap()
+            .contains('\n')
+    );
+
+    let tabbed = write_source(temp.path(), "tab.lykn", "\t(a b)\n");
+    assert_eq!(
+        run(&["fmt", "--line-width", "13", tabbed.to_str().unwrap()]).stdout,
+        b"\t(a b)\n"
+    );
+    assert!(
+        String::from_utf8(run(&["fmt", "--line-width", "12", tabbed.to_str().unwrap()]).stdout)
+            .unwrap()
+            .contains('\n')
+    );
+
+    let unicode = write_source(temp.path(), "unicode.lykn", "(界 e\u{0301})\n");
+    assert_eq!(
+        run(&["fmt", "--line-width", "6", unicode.to_str().unwrap()]).stdout,
+        "(界 e\u{0301})\n".as_bytes()
+    );
+    assert!(
+        String::from_utf8(run(&["fmt", "--line-width", "5", unicode.to_str().unwrap()]).stdout)
+            .unwrap()
+            .contains('\n')
+    );
+
+    let emoji = write_source(temp.path(), "emoji.lykn", "(\"👩‍💻\" a)\n");
+    assert_eq!(
+        run(&["fmt", "--line-width", "8", emoji.to_str().unwrap()]).stdout,
+        "(\"👩‍💻\" a)\n".as_bytes()
+    );
+}
+
+#[test]
+fn formatter_cli_uses_nearest_project_width_and_cli_override() {
+    let temp = tempfile::tempdir().expect("create formatter project");
+    let root = temp.path();
+    fs::write(root.join("project.json"), r#"{"fmt":{"lineWidth":100}}"#).unwrap();
+    let nested = root.join("packages/app/src");
+    fs::create_dir_all(&nested).unwrap();
+    fs::write(
+        root.join("packages/app/project.json"),
+        r#"{"fmt":{"lineWidth":60}}"#,
+    )
+    .unwrap();
+    fs::write(
+        root.join("packages/app/project.local.json"),
+        r#"{"fmt":{"lineWidth":1}}"#,
+    )
+    .unwrap();
+    let path = write_source(&nested, "input.lykn", &format!("{WIDTH_FORM}\n"));
+    let path_arg = path.to_str().unwrap();
+
+    let nearest = run_in(&["fmt", path_arg], &nested);
+    assert!(nearest.status.success());
+    assert!(
+        String::from_utf8(nearest.stdout)
+            .unwrap()
+            .matches('\n')
+            .count()
+            > 1
+    );
+
+    let override_width = run_in(&["fmt", "--line-width", "100", path_arg], &nested);
+    assert!(override_width.status.success());
+    assert_eq!(override_width.stdout, format!("{WIDTH_FORM}\n").as_bytes());
+}
+
+#[test]
+fn formatter_cli_rejects_invalid_width_settings_before_write() {
+    let temp = tempfile::tempdir().expect("create formatter project");
+    let input = write_source(temp.path(), "guard.lykn", "(  keep   spaces )\n");
+    let original = fs::read(&input).unwrap();
+    let path_arg = input.to_str().unwrap();
+
+    for (index, config) in [
+        "{",
+        r#"{"fmt":null}"#,
+        r#"{"fmt":{"lineWidth":null}}"#,
+        r#"{"fmt":{"lineWidth":0}}"#,
+        r#"{"fmt":{"lineWidth":-1}}"#,
+        r#"{"fmt":{"lineWidth":1.5}}"#,
+        r#"{"fmt":{"lineWidth":"80"}}"#,
+        r#"{"fmt":{"lineWidth":18446744073709551616}}"#,
+    ]
+    .into_iter()
+    .enumerate()
+    {
+        fs::write(temp.path().join("project.json"), config).unwrap();
+        let failed = run_in(&["fmt", "--write", path_arg], temp.path());
+        assert!(
+            !failed.status.success(),
+            "config case {index} unexpectedly passed"
+        );
+        assert_eq!(
+            fs::read(&input).unwrap(),
+            original,
+            "config case {index} wrote input"
+        );
+    }
+
+    let cli_override = run_in(
+        &["fmt", "--line-width", "88", "--write", path_arg],
+        temp.path(),
+    );
+    assert!(
+        cli_override.status.success(),
+        "CLI override must bypass invalid config"
+    );
+    assert_ne!(fs::read(&input).unwrap(), original);
+
+    fs::write(&input, &original).unwrap();
+    let invalid_flag = run_in(
+        &["fmt", "--line-width", "0", "--write", path_arg],
+        temp.path(),
+    );
+    assert!(!invalid_flag.status.success());
+    assert_eq!(fs::read(&input).unwrap(), original);
+}
+
+#[test]
+fn formatter_cli_reformats_issue_and_inline_async_heads() {
+    let temp = tempfile::tempdir().expect("create formatter fixture");
+    let issue = write_source(
+        temp.path(),
+        "issue.lykn",
+        "(func\n  json-response\n  :args\n    (:any data :number status)\n  :returns\n    :any\n  :body\n    (return data))\n",
+    );
+    let result = run(&["fmt", issue.to_str().unwrap()]);
+    assert!(result.status.success());
+    assert_eq!(
+        result.stdout,
+        b"(func json-response\n  :args (:any data :number status)\n  :returns :any\n  :body (return data))\n"
+    );
+
+    let asynchronous = write_source(
+        temp.path(),
+        "async.lykn",
+        "(async (func load :args (:string url) :returns :string :body (read url)))\n",
+    );
+    let result = run(&["fmt", asynchronous.to_str().unwrap()]);
+    assert!(result.status.success());
+    assert_eq!(
+        result.stdout,
+        b"(async\n  (func load\n    :args (:string url)\n    :returns :string\n    :body (read url)))\n"
+    );
+}
+
+#[test]
+fn formatter_cli_keeps_pairs_and_closers_attached_at_narrow_widths() {
+    let temp = tempfile::tempdir().expect("create formatter fixture");
+    let object = write_source(
+        temp.path(),
+        "object.lykn",
+        "(obj :name \"Ada\" :age 42 :active true :country \"Finland\")\n",
+    );
+    let object_output = run(&["fmt", "--line-width", "24", object.to_str().unwrap()]);
+    assert!(object_output.status.success());
+    assert_eq!(
+        object_output.stdout,
+        b"(obj\n  :name \"Ada\"\n  :age 42\n  :active true\n  :country \"Finland\")\n"
+    );
+
+    let args = write_source(
+        temp.path(),
+        "args.lykn",
+        "(func pair-test :args (:string first :number count :boolean enabled) :returns :any :body (build first count enabled))\n",
+    );
+    let args_output = run(&["fmt", "--line-width", "32", args.to_str().unwrap()]);
+    assert!(args_output.status.success());
+    let args_rendered = String::from_utf8(args_output.stdout).unwrap();
+    assert!(args_rendered.contains(":string first"), "{args_rendered}");
+    assert!(args_rendered.contains(":number count"), "{args_rendered}");
+    assert!(
+        args_rendered.contains(":boolean enabled"),
+        "{args_rendered}"
+    );
+
+    let nested = write_source(
+        temp.path(),
+        "nested.lykn",
+        "(outer\n  (inner first-argument second-argument third-argument fourth-argument fifth-argument sixth-argument)\n)\n",
+    );
+    let nested_output = run(&["fmt", "--line-width", "28", nested.to_str().unwrap()]);
+    assert!(nested_output.status.success());
+    let nested_rendered = String::from_utf8(nested_output.stdout).unwrap();
+    assert!(
+        nested_rendered.contains("))\n"),
+        "closers should share the final child line: {nested_rendered}"
+    );
+    assert!(
+        run(&[
+            "fmt",
+            "--line-width",
+            "28",
+            "--write",
+            nested.to_str().unwrap()
+        ])
+        .status
+        .success()
+    );
+    let once = fs::read(&nested).unwrap();
+    assert!(
+        run(&[
+            "fmt",
+            "--line-width",
+            "28",
+            "--write",
+            nested.to_str().unwrap()
+        ])
+        .status
+        .success()
+    );
+    assert_eq!(fs::read(&nested).unwrap(), once);
+
+    let literal = write_source(
+        temp.path(),
+        "literal.lykn",
+        "(call \"This is an indivisible literal that exceeds the narrow width\")\n",
+    );
+    let literal_output = run(&["fmt", "--line-width", "20", literal.to_str().unwrap()]);
+    assert!(literal_output.status.success());
+    assert_eq!(
+        literal_output.stdout,
+        b"(call\n  \"This is an indivisible literal that exceeds the narrow width\")\n"
+    );
+}
+
+#[test]
+fn formatter_cli_handles_short_functions_and_overwide_pairs() {
+    let temp = tempfile::tempdir().expect("create formatter fixture");
+    let singleton = write_source(temp.path(), "singleton.lykn", "(func)\n");
+    let singleton_output = run(&["fmt", singleton.to_str().unwrap()]);
+    assert!(
+        singleton_output.status.success(),
+        "{}",
+        String::from_utf8_lossy(&singleton_output.stderr)
+    );
+    assert_eq!(singleton_output.stdout, b"(func)\n");
+
+    let short = write_source(
+        temp.path(),
+        "short-func.lykn",
+        "(func greet :body (return \"hi\"))\n",
+    );
+    let short_output = run(&["fmt", short.to_str().unwrap()]);
+    assert!(short_output.status.success());
+    assert_eq!(short_output.stdout, b"(func greet :body (return \"hi\"))\n");
+
+    let pairs = write_source(
+        temp.path(),
+        "pairs.lykn",
+        "(obj :description \"This literal cannot fit beside its key\" :next 2)\n",
+    );
+    let pair_output = run(&["fmt", "--line-width", "24", pairs.to_str().unwrap()]);
+    assert!(
+        pair_output.status.success(),
+        "{}",
+        String::from_utf8_lossy(&pair_output.stderr)
+    );
+    assert_eq!(
+        pair_output.stdout,
+        b"(obj\n  :description\n  \"This literal cannot fit beside its key\"\n  :next 2)\n"
+    );
+}
+
+#[test]
+fn formatter_cli_check_accepts_all_pinned_default_width_sources() {
+    let root = Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../..")
+        .canonicalize()
+        .expect("source repository root");
+    let files = [
+        "account-transitions",
+        "church-numerals",
+        "closure-objects",
+        "collection-folds",
+        "factorial-cli",
+        "fetch-sequential-and-concurrent",
+        "fish-messages",
+        "fizzbuzz",
+        "geometry-and-units",
+        "goal-planning",
+        "guessing-game",
+        "handler-replacement",
+        "in-memory-record-queries",
+        "message-channel",
+        "message-counter",
+        "message-ring",
+        "short-circuit-macro",
+    ];
+    let paths = files
+        .iter()
+        .map(|name| format!("examples/surface/{name}.lykn"))
+        .collect::<Vec<_>>();
+    let mut command = Command::new(env!("CARGO_BIN_EXE_lykn"));
+    command
+        .arg("fmt")
+        .arg("--check")
+        .args(&paths)
+        .current_dir(root);
+    let result = command
+        .output()
+        .expect("run real formatter against pinned sources");
+    assert!(
+        result.status.success(),
+        "pinned source check failed:\n{}",
+        String::from_utf8_lossy(&result.stderr)
+    );
 }
