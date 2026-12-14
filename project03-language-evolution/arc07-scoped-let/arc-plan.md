@@ -2,7 +2,7 @@
 project: project03-language-evolution
 arc: arc07-scoped-let
 status: active
-version: "0.2"
+version: "0.3"
 planned-release: unassigned
 depends-on: []
 related: [arc05-binding-semantics-and-hygienic-emission, project02-language-toolchain-alignment, project10-surface-examples]
@@ -53,3 +53,5 @@ remains unassigned.
   decision, kernel boundary, teaching policy, and source and book roadmap.
 - 2026-12-13 v0.2. Clarified immutable bindings and object references,
   specified the book sidebar, and opened the first compiler slice.
+- 2026-12-13 v0.3. Recorded built-in hygienic lowering to staged
+  initializers and nested immutable regions, and resumed increment 01.

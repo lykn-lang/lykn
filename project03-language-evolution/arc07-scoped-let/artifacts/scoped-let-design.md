@@ -119,6 +119,46 @@ release before opening implementation and coordinate with
 [Arc 05's binding-identity work](../../arc05-binding-semantics-and-hygienic-emission/arc-plan.md).
 The observation is scoped to the recorded probe and source pin.
 
+### Built-in hygienic expansion
+
+The Operator approved built-in macro-style lowering on 2026-12-13.
+Surface `let` expands to ordinary immutable bindings in nested lexical
+regions. It is available to files with no macro definitions or imports.
+The compilers can carry a structured surface node through name resolution
+and lower it at their always-run surface stage. User macros that produce
+a `let` reach the same lowering after macro expansion.
+
+For each pair, expand and evaluate the initializer in the incoming
+region with all earlier pairs visible. Save its value in a hygienic
+compiler-created temporary, then enter the next lexical region and
+bind the target from that value. Evaluate any pattern defaults in
+their existing destructuring positions. The remaining pairs and body
+are inside the new region. Compiler-created binding, block and
+completion operations retain their identity even where a legal local
+shadows a Lykn form such as `bind`, `do` or `array`.
+
+For `(let (x (+ x 1) y (* x 2)) (+ x y))` the expansion has this
+logical shape. The temporary names are schematic.
+
+```text
+evaluate x-init = outer x + 1
+enter local region
+  bind x to x-init
+  evaluate y-init = local x * 2
+  enter local region
+    bind y to y-init
+    evaluate local x + y
+```
+
+The final expression yields the result in value position. Use the
+existing scoped completion machinery for statement, returned and
+consumed positions so source transfers target the correct function
+or loop. Reuse existing type checks and preserve exactly-once
+initializer behavior, including discards. Different physical shapes
+are acceptable when they implement these lexical boundaries and the
+same evaluation order. Keep the explicit kernel declaration route.
+
+
 ## Teaching policy
 
 | Situation | Default guidance |

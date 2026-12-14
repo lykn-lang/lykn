@@ -56,3 +56,16 @@ the canonical `make check` result, and an independent disposition
 against the exact candidate. CDC owns the closing retrospective.
 The distinct kernel, guides, examples and book gates remain visible
 in [the arc ledger](../ledger.md).
+
+## Resumed assignment
+
+The Operator resumed the first compiler slice in the same Autonomous
+Mode with Sol 6.1/high coordination and separate Luna 6/high
+implementation and review. Source was clean at the original base
+when work paused and remains at that pin on resumption. The full real
+baseline `make check` completed successfully (1,660 corpus tests,
+75 steps and 482 documentation tests, plus Rust, build and lint).
+
+[Iteration 01](cc-prompt-iteration01.md) supplements the original
+assignment with the approved built-in expansion. The source contract,
+files and execution endpoint are those of the initial slice.
