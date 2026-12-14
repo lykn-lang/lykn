@@ -594,10 +594,12 @@ export function compilePattern(pattern, targetSym, { typeContext } = {}) {
     }
     if (head.type === "atom" && isPascalCase(head.value)) {
       const ctorName = head.value;
-      if (!typeContext?.constructors) {
+      if (!typeContext?.lookupCase || !typeContext?.resolveCase) {
         throw new TypeError("compilePattern: typeContext is required for constructor patterns");
       }
-      const fields = typeContext.constructors.get(ctorName);
+      const caseHandle = typeContext.lookupCase(ctorName);
+      const caseFact = typeContext.resolveCase(caseHandle);
+      const fields = caseFact?.fields;
       const children = node.values.slice(1);
       if (!fields) {
         // Compatibility: unregistered constructors retain positional Object.values mapping.

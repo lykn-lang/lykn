@@ -829,7 +829,10 @@ export function emitSurfaceForm(node, h) {
     case "Match":
       return emitMatchMacro([node.expr, ...node.clauses], { typeContext, generatedNames });
     case "TypeDef":
-      return emitTypeMacro([node.typeName, ...node.constructors], { typeContext });
+      return emitTypeMacro([node.typeName, ...node.constructors], {
+        typeContext,
+        declarationOccurrence: node,
+      });
     default:
       throw new Error(`Unknown surface AST node type: ${node.type}`);
   }
@@ -1613,7 +1616,7 @@ export function emitMatchStatementMacro(args, {
 }
 
 
-export function emitTypeMacro(args, { typeContext } = {}) {
+export function emitTypeMacro(args, { typeContext, declarationOccurrence = null } = {}) {
   if (args.length < 2) {
     throw new Error("type requires a name and at least one constructor");
   }
@@ -1621,18 +1624,19 @@ export function emitTypeMacro(args, { typeContext } = {}) {
   if (typeName.type !== "atom") {
     throw new Error("type: first argument must be a type name");
   }
-  if (!typeContext?.constructors) {
+  if (!typeContext?.recordDeclaration) {
     throw new TypeError("emitTypeMacro: typeContext is required for type declarations");
   }
 
   const constructors = args.slice(1);
   const forms = [];
+  const caseFacts = [];
 
   for (const ctor of constructors) {
     if (ctor.type === "atom") {
       // Zero-field constructor: (const None (object (tag "None")))
       const ctorName = ctor.value;
-      typeContext.constructors.set(ctorName, []);
+      caseFacts.push({ name: ctorName, fields: [] });
       forms.push(
         array(
           sym("const"),
@@ -1651,7 +1655,7 @@ export function emitTypeMacro(args, { typeContext } = {}) {
         values: ctor.values.slice(1),
       });
       const fieldNames = fields.map((f) => f.name.value);
-      typeContext.constructors.set(ctorName, fieldNames);
+      caseFacts.push({ name: ctorName, fields: fieldNames });
 
       if (fields.length === 0) {
         forms.push(array(sym("const"), sym(ctorName),
@@ -1685,6 +1689,7 @@ export function emitTypeMacro(args, { typeContext } = {}) {
     }
   }
 
+  typeContext.recordDeclaration(typeName.value, declarationOccurrence, caseFacts);
   if (forms.length === 1) return forms[0];
   return forms;
 }
