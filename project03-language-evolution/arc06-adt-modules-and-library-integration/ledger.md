@@ -1,5 +1,14 @@
 # ADT modules and library integration ledger
 
+2026-12-14. [S08 final native preparation](../arc04-qualified-adts/slice08-native-resolved-owner-case-unit/closing-report.md)
+adds `4c3d5e44..1435a806` and the complete release-based S08 composition
+`fc7b5277..1435a806` to LI-04. Audit direct and grouped binding declarations,
+including inline and named exports, forward and ordinary-shadow boundaries,
+and the typed local identity used for admitted flat case checks. The test
+consumer verifies `Packet.size` and rejects a nonexistent field. The replay
+retains actual checked and stripped JS, kernel JSON, warnings, and native
+diagnostics. LI-04 and conditional LI-05 retain their full acceptance.
+
 2026-12-14. [S08 native nested regions](../arc04-qualified-adts/slice08-native-resolved-owner-case-unit/artifacts/native-nested-region-cdc-verification.md)
 add `ba2c6d8d..cc4adeee` to LI-04. Audit retained native occurrence
 paths and executable roles, explicit kernel loop binding projections,

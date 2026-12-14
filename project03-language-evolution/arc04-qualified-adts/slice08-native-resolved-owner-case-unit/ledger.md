@@ -1,5 +1,16 @@
 # Native resolved owner and case unit ledger
 
+2026-12-14. [Final independent review](cdc-verification.md#final-s08-native-consumer-and-slice-verification)
+accepts all five NO criteria at `1435a806`. The release-based branch
+`codex/adt-native-owner-consumers` is published. [Slice closure](closing-report.md)
+and its [retrospective](cdc-retrospective.md) record the Arc04 and Arc06
+handoffs. QA-03, LC-02/05, S09–S13, and later module/API/doc work retain
+their existing scope.
+
+The [final replay archive](artifacts/native-consumer-cdc-replay.tar.gz)
+preserves the independent receipts and rebuild fingerprints. Its SHA-256
+is `866f7ccee93cf3dc9e1e673759cf3195949d52d6f5df5e33a61a907929a98b23`.
+
 2026-12-14. [Delivery 08](cc-prompt-iteration08.md) opens native binding
 declarations and admitted case resolution from rebase `2fe1a7f9`.
 The [re-entry record](artifacts/native-consumer-reentry.md) retains the
@@ -95,6 +106,6 @@ reconstruction and full slice closure.
 | --- | --- | --- | --- |
 | NO-01 | Native check and compile share canonical pre-emission semantic preparation. | [Independent verification](cdc-verification.md) reproduces diagnostic parity across check, checked/stripped compile, file and kernel JSON; preserves file sentinels, check status/count, raw mode and the actual macro expansion boundary. | done |
 | NO-02 | Bare and inline-exported native top-level type declarations reach the same semantic registry. | [Independent verification](cdc-verification.md) runs complete and incomplete matches, duplicate constructor and prelude controls, flat JS/DTS and real workspace dist. | done |
-| NO-03 | Successful native units own typed local declaration/case identities with lexical owner queries. | Actual expanded declarations, private unit isolation and foreign handles, aliases, shadowing, forward lookup, normalized keys and prelude controls. [Accepted top-level field capture](artifacts/native-lexical-field-cdc-verification.md) consumes those facts in native declarations. | open |
-| NO-04 | Actual source scopes survive nested reconstruction and reach applicable check/compile/DTS consumers. | Header/group/clause/nested witnesses, correct recovery and preserved ordinary/raw boundaries. | open |
-| NO-05 | Independent native S08 delivery and downstream handoff reconcile the full slice. | Required full and focused gates, closure report, retrospective, and open LC/QA/API owners. | open |
+| NO-03 | Successful native units own typed local declaration/case identities with lexical owner queries. | [Final owned alias/case/payload proof](artifacts/native-consumer-cdc-review.md) and original forward, shadowing, isolation, normalization, and prelude evidence. | done |
+| NO-04 | Actual source scopes survive nested reconstruction and reach applicable check/compile/DTS consumers. | [Nested preparation](artifacts/native-nested-region-cdc-verification.md) and [final binding declaration and case replay](artifacts/native-consumer-cdc-review.md) preserve applicable consumers, source frontiers, and ordinary/raw paths. | done |
+| NO-05 | Independent native S08 delivery and downstream handoff reconcile the full slice. | [Final verification](cdc-verification.md#final-s08-native-consumer-and-slice-verification), [closure](closing-report.md) and [retrospective](cdc-retrospective.md), with parent and Arc06 handoffs. | done |

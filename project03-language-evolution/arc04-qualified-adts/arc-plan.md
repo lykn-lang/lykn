@@ -2,7 +2,7 @@
 project: project03-language-evolution
 arc: arc04-qualified-adts
 status: active
-version: "2.8"
+version: "2.9"
 related: [arc05-binding-semantics-and-hygienic-emission, arc06-adt-modules-and-library-integration, project07-core-library-research]
 ---
 
@@ -19,6 +19,13 @@ imported-ADT feature. S02's NPAT/ZVAR acceptance is preserved and is not proof
 that this export-wrapper witness passed. This routing opens no implementation.
 
 ## Current v2.0 scope and authority
+
+2026-12-14. [S08 closes](slice08-native-resolved-owner-case-unit/closing-report.md)
+at independently verified and published task source `1435a806`. Native
+check, compilation, and declarations share an owned unit with typed local
+identities and applicable lexical consumers. S09 receives this native
+preparation and the alias-to-case and unit-isolation witness. S09–S13 remain
+roadmap work, with QA-03 and original LC-02/05 retaining their broader gates.
 
 2026-12-13. [S08's first native increment](slice08-native-resolved-owner-case-unit/cdc-verification.md)
 is independently accepted at `d8e75d81`. NO-01/02 close for shared source
@@ -114,9 +121,9 @@ assigns every unfinished criterion. Its accepted prerequisites are reusable
 inputs, not newly fabricated historical slices.
 
 S04–S07 keep their downstream identities and transfer as shown below.
-The local core begins with the active S08 slice. S09–S13 remain roadmap
-entries. Size each against actual source before opening it, splitting
-further if needed.
+The local core has completed its native S08 preparation. S09–S13 remain
+roadmap entries. Size each against actual source before opening it,
+splitting further if needed.
 
 | Candidate | Useful result | Principal original obligations / dependencies |
 | --- | --- | --- |
@@ -347,6 +354,9 @@ Project07's original research evidence, final synthesis and library handoffs
 survive this detour, including every YAML and human-review obligation.
 
 ## Version history
+
+- 2026-12-14 v2.9. Close the five native S08 criteria and pass the scoped
+  native evidence to the existing S09–S13 and Arc06 owners.
 
 - 2026-12-13 v2.8. Accept S08 NO-01/02 and carry the exact native CLI/analysis
   range to Arc06. Preserve the remaining owner/case and qualified activation

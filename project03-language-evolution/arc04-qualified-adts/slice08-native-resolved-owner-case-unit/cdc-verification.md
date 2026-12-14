@@ -1,5 +1,27 @@
 # Independent CDC review: S08 NO-01/02
 
+## Final S08 native consumer and slice verification
+
+Sol 6.1 High independently accepted `1435a806` on the exact
+`39d01e68` tree after a fresh canonical `make check` and focused
+gates. The canonical suite passed 2,053 Rust tests, 1,662 JS/Lykn tests
+with 76 steps, and 482 documentation tests. The independent replay
+passed 60 native routes, 200 artifact and receipt comparisons, eight
+ordinary runtime executions, and the actual checked and stripped
+TypeScript sidecar controls. The [exact review](artifacts/native-consumer-cdc-review.md)
+has per-command and source provenance.
+
+NO-01/02 retain their earlier independent acceptance below and their
+fresh native parity controls. NO-03 joins the source-derived lexical
+alias to the admitted case and original payload, with separate owner
+and foreign-unit controls. NO-04 covers the assigned nested preparation
+and applicable native consumers, including the now-correct module
+binding declarations. NO-05's closing review accounts for the five
+criteria, preserved records, and outstanding parent obligations.
+[Closing report](closing-report.md) · [Retrospective](cdc-retrospective.md)
+
+## Original NO-01/02 verification
+
 **ACCEPT NO-01/02 only** at source
 `d8e75d817d9e66eba6839c8ff6c5d12f23914140`, tree
 `3a114db6ab466fd1859c4a67c47f26091ca4ecc2`, branch

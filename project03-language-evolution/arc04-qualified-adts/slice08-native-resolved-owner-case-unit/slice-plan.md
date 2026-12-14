@@ -2,11 +2,17 @@
 project: project03-language-evolution
 arc: arc04-qualified-adts
 slice: slice08-native-resolved-owner-case-unit
-status: active
-version: "0.13"
+status: closed
+version: "0.14"
 ---
 
 # Native resolved owner and case unit
+
+2026-12-14. [Final independent verification](cdc-verification.md#final-s08-native-consumer-and-slice-verification)
+closes NO-01–05 at published task source `1435a806`, based on local
+and GitHub release `fc7b5277`. [Closing report](closing-report.md) and
+[retrospective](cdc-retrospective.md) carry the native semantic preparation
+to its existing Arc04 and Arc06 consumers. S09–S13 remain roadmap work.
 
 2026-12-13. The operator resumes the next roadmap slice in the established
 Autonomous Mode with Luna 6 High CC and separate Sol 6.1 High CDC. The
@@ -181,9 +187,13 @@ case patterns.
 | 2026-12-13 | [Delivery 05](cc-prompt-iteration05.md) | Delivery 04 | Genuine raw declarations as owner shadow barriers | Accepted at `63c98b46` |
 | 2026-12-14 | [Delivery 06](cc-prompt-iteration06.md) | Delivery 05 | Remaining native nested executable regions | Held at `54de31b4` |
 | 2026-12-14 | [Delivery 07](cc-prompt-iteration07.md) | Delivery 06 | Scope borrowing, raw class member admission and explicit kernel loop frontiers | Accepted at `cc4adeee` |
-| 2026-12-14 | [Delivery 08](cc-prompt-iteration08.md) | Delivery 07 | Binding declaration consumer and typed flat case lookup | Active |
+| 2026-12-14 | [Delivery 08](cc-prompt-iteration08.md) | Delivery 07 | Binding declaration consumer and typed flat case lookup | Accepted at `1435a806` |
 
 ## Version history
+
+- 2026-12-14 v0.14. Close the five native preparation criteria after
+  exact independent verification. Preserve the broader public, nominal,
+  module, and API/documentation owners.
 
 - 2026-12-14 v0.13. Continue native declaration and case consumers from
   a fresh GitHub release base, preserving the concurrent plugin release.

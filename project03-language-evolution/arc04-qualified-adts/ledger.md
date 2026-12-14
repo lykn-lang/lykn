@@ -1,5 +1,11 @@
 # Qualified ADTs arc ledger
 
+2026-12-14. [S08 closes](slice08-native-resolved-owner-case-unit/closing-report.md)
+at task `1435a806`. The five native preparation criteria pass independent
+review. The accepted owner/case, lexical-scope, and declaration evidence
+feeds the S09 public preparation and later S10–S13 roadmap. QA-03,
+LC-02/05 and the Arc06 module and library obligations remain open.
+
 2026-12-14. [S08 native nested regions](slice08-native-resolved-owner-case-unit/artifacts/native-nested-region-cdc-verification.md)
 are independently accepted at `cc4adeee`. The private native pass records
 owner facts at executable nested locations and preserves the checked
