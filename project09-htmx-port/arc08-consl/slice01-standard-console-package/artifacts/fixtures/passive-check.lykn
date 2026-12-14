@@ -1,0 +1,27 @@
+(bind before-keys (Reflect:own-keys console))
+(bind before (Object:get-own-property-descriptors console))
+(bind imported (await (dynamic-import "@lykn/consl")))
+(bind consl imported:default)
+(for-of native-name (Object:keys consl) (get consl native-name))
+(bind after-keys (Reflect:own-keys console))
+(bind after (Object:get-own-property-descriptors console))
+(if (!= before-keys:length after-keys:length)
+  (throw (new Error "native console own-key count changed during import/member reads")))
+(for-of index (Object:keys before-keys)
+  (bind native-key (get before-keys index))
+  (if (not (= native-key (get after-keys index)))
+    (throw (new Error "native console own keys changed during import/member reads")))
+  (bind prior (get before native-key))
+  (bind current (get after native-key))
+  (if (or
+        (not (= prior:configurable current:configurable))
+        (not (= prior:enumerable current:enumerable))
+        (not (= prior:writable current:writable))
+        (not (= prior:value current:value))
+        (not (= prior:get current:get))
+        (not (= prior:set current:set)))
+    (throw (new Error "native console descriptor changed during import/member reads"))))
+(await
+  (Deno:write-text-file
+    "/private/tmp/lykn-p09-consl-review-luna/passive-check-result.txt"
+    "PASS: dynamic import and all 19 member reads preserved native console keys/descriptors"))

@@ -1,0 +1,1 @@
+PASS: dynamic import and all 19 member reads preserved native console keys/descriptors

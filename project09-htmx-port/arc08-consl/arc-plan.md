@@ -2,7 +2,7 @@
 project: project09-htmx-port
 arc: arc08-consl
 status: active
-version: "1.2"
+version: "1.3"
 planned-release: null
 depends-on: [arc01-compatibility-baseline]
 related: [project07-core-library-research, project03-language-evolution]
@@ -20,7 +20,7 @@ Planning is in `.worktrees/planning` on `planning`, under the existing
 Project 09 arc layout. On 2026-12-13 the Operator selected this package name,
 one import, the full standard method surface, native host pass-throughs,
 and the two line helpers, as a supporting arc of the htmx port. The target
-release and publication are future decisions. Slice01 is active and its
+release and publication are future decisions. Slice01 is closed and its
 [acceptance ledger](ledger.md) is open.
 
 ## Active execution authority
@@ -39,6 +39,18 @@ actual in-app browser observation. See the
 [preserved assignment](slice01-standard-console-package/cc-prompt.md).
 Local scoped commits are authorized; integration, rebase, pushing, remote CI,
 publication and release are outside this assignment.
+
+Slice01 is accepted at `fa6441ea9fb2ed74549586e1f4fd9b0825837b33`, with
+19 native pass-throughs, actual staged fresh Deno and in-app browser execution,
+exact-byte reconciliation and independent full-gate replay (1667 suite tests,
+76 steps and 482 docs; zero failures). See the
+[close](slice01-standard-console-package/closing-report.md),
+[independent verification](slice01-standard-console-package/cdc-verification.md)
+and [retrospective](slice01-standard-console-package/cdc-retrospective.md).
+This is a dedicated-branch candidate, not an integrated release; the live 0.6.x
+tip moved during work and requires future authorized drift review/replay.
+CL-01 is closed, while composed delivery CL-04 and Slices02–05 remain open.
+The Slice01 execution endpoint has been reached; no next slice is dispatched.
 
 ## Public contract
 
@@ -219,6 +231,9 @@ Pin each slice and issue its assignment when execution is authorized.
 
 ## Version history
 
+- 2026-12-14 v1.3. Close Slice01 on independently accepted native package,
+  installed-consumer/browser bytes and full gates. Preserve runtime declaration
+  limitations and future integration drift; later slices remain pending.
 - 2026-12-14 v1.2. Activate Slice01 under the Operator-selected Autonomous
   roles and dedicated source pin; retain all later slices pending.
 - 2026-12-13 v1.0. Record the Operator's decision to add `@lykn/consl` as

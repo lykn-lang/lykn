@@ -2,8 +2,8 @@
 project: project09-htmx-port
 arc: arc08-consl
 slice: slice01-standard-console-package
-status: active
-version: "1.1"
+status: closed
+version: "1.3"
 planned-release: null
 ---
 
@@ -175,13 +175,37 @@ to CC; compiler/package gaps stop affected work and return to CDC.
 | Date | Assignment | Predecessor | Reason | Disposition |
 | --- | --- | --- | --- | --- |
 | 2026-12-14 | `cc-prompt.md` | none | Operator authorized first standard package increment | superseded by iteration01 after draft implementation |
-| 2026-12-14 | `cc-prompt-iteration01.md` | `cc-prompt.md` | Root's real dist inspection found a nonexistent source-extension export target; repair manifest and prove generated-export-based resolution | active |
+| 2026-12-14 | `cc-prompt-iteration01.md` | `cc-prompt.md` | Root's real dist inspection found a nonexistent source-extension export target; repair manifest and prove generated-export-based resolution | accepted; slice closed |
 
 Current assignment: `cc-prompt-iteration01.md`. Initial prompt is preserved.
 This is the first refinement pass; the five-iteration budget is unchanged.
 
+Current candidate is `fa6441ea9fb2ed74549586e1f4fd9b0825837b33`, tree
+`0d202b2bdd288302671e194cd6f4fd94239b7cfa`, with clean source status.
+Its predecessor `022c541de12ab360e40da89e7dbf5c03374a21dc` had literal
+backslash-n between co-author values. Root authorized CC's metadata-only
+amend using an actual multiline message file; old/new trees are identical,
+and CDC independently parsed the required two physical trailers afterward.
+Code/gate observations on that unchanged tree retain their original SHA
+attribution. CC's final `make check` exited 0. The distinct reviewer ACCEPTED
+all six rows, including its own escalated full-gate exit0, fresh Deno/error/
+passive checks and exact served-byte reconciliation. See
+[verification](cdc-verification.md), [close](closing-report.md) and
+[retrospective](cdc-retrospective.md). Only the owned loopback server was stopped
+after its byte checks. Later slices remain pending; this endpoint is reached.
+
+Live `release/0.6.x` advanced during execution (observed
+`7c61da5c94f96a2a4323e43602ffdaa422357e1f`, 13 commits beyond the assigned
+baseline). This candidate stays pinned to the approved `78ffea1d` input.
+Future integration requires explicit authority plus drift review/replay;
+this slice does not rebase or claim validation against the newer release.
+
 ## Version history
 
+- 2026-12-14 v1.3. Close all six rows after independent ACCEPT at fa6441ea,
+  complete native/browser/byte/full-gate replay and owned-server cleanup.
+- 2026-12-14 v1.2. Record the stable candidate, identical-tree trailer
+  correction and concurrent release drift before independent review.
 - 2026-12-14 v1.1. Root's first staged-manifest check found an unchanged
   `.lykn` export with only `.js` runtime bytes. Correct the local source
   manifest declaration and require consumer maps derived from generated

@@ -1,7 +1,7 @@
 ---
 project: project09-htmx-port
 status: active
-version: "1.10"
+version: "1.11"
 planned-release: null
 depends-on: []
 blocks: []
@@ -129,7 +129,7 @@ does not discharge it.
 | 05 Package and verify | Complete parity reconciliation, stdlib package and browser distributions, declaration/consumer checks, documentation and reproducible builds | Arc03 and Arc04 plus the Arc01 package gate | Planned |
 | 06 Real Canopy acceptance | Compare Canopy with its own vendored pair, the pinned upstream target and the port. Demonstrate an asset-only swap and rollback in local Canopy | Arc05 candidate and permission to exercise a separate Canopy checkout | Planned |
 | [07 Exported ADT compatibility](arc07-exported-adt-compatibility/arc-plan.md) | Verify #9 on the port's chosen compiler and staged package. Validate one ADT-bearing htmx path or record the product no-op. | Arc01 package gate. Product application follows the relevant Arc02 path and gates only port work that uses the ADT boundary. | Active; Slice01 closed at 72c7e3e5. Slice02 readiness independently reconciled; product rows dependency-blocked on actual Arc02 caller |
-| [08 Console standard library](arc08-consl/arc-plan.md) | Stage `@lykn/consl` with one import for the 19 native methods, host extras and the two line helpers. Verify its adoption on the actual htmx logging path. | Arc01 package route for the library. Adoption follows the actual port caller and supplies the logging dependency evidence to Arc05. | Slice01 active; Slices02–05 pending |
+| [08 Console standard library](arc08-consl/arc-plan.md) | Stage `@lykn/consl` with one import for the 19 native methods, host extras and the two line helpers. Verify its adoption on the actual htmx logging path. | Arc01 package route for the library. Adoption follows the actual port caller and supplies the logging dependency evidence to Arc05. | Slice01 closed at fa6441ea; Slices02–05 pending |
 
 ## Definition of done
 
@@ -145,6 +145,11 @@ Project acceptance uses the [ledger](ledger.md). A release or remote action
 requires separate authority.
 
 ## Version history
+
+- 2026-12-14 v1.11 — Arc08 Slice01 independently accepted the 19-method
+  standard console package, fresh staged Deno/in-app consumers and exact-byte
+  proof with full gates. Local source fa6441ea is pre-integration; later slices
+  and newer-release drift review remain pending. Parallel Arc02 work is intact.
 
 - 2026-12-14 v1.10 — Operator authorizes whole Arc02 Autonomous execution until
   completion or a concrete blocker with Sol 6.1/high and distinct Luna 6/high

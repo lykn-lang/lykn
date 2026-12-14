@@ -1,0 +1,18 @@
+(import "@lykn/consl" consl)
+
+(func observe
+  :args (:function operation)
+  :body
+  (try
+    (do
+      (operation)
+      (return (array false)))
+    (catch err
+      (return (array true err:name err:message)))))
+
+(bind native-result (observe (fn () (console:table (array "value") 123))))
+(bind facade-result (observe (fn () (consl:table (array "value") 123))))
+(console:log (JSON:stringify (obj :native native-result :facade facade-result)))
+(if (or (not (get native-result 0))
+        (not (= (JSON:stringify native-result) (JSON:stringify facade-result))))
+  (Deno:exit 1))
