@@ -1,8 +1,8 @@
 ---
 project: project09-htmx-port
 arc: arc08-consl
-status: planned
-version: "1.1"
+status: active
+version: "1.2"
 planned-release: null
 depends-on: [arc01-compatibility-baseline]
 related: [project07-core-library-research, project03-language-evolution]
@@ -20,8 +20,25 @@ Planning is in `.worktrees/planning` on `planning`, under the existing
 Project 09 arc layout. On 2026-12-13 the Operator selected this package name,
 one import, the full standard method surface, native host pass-throughs,
 and the two line helpers, as a supporting arc of the htmx port. The target
-release, execution mode, source assignment, and publication are future
-decisions. This arc is planned and its [acceptance ledger](ledger.md) is open.
+release and publication are future decisions. Slice01 is active and its
+[acceptance ledger](ledger.md) is open.
+
+## Active execution authority
+
+On 2026-12-14 Duncan selected Autonomous Mode for Arc08 Slice01, with
+GPT-6.1 Sol/high CDC and GPT-6 Luna/high for one CC and one distinct
+read-only independent reviewer. The current execution endpoint is Slice01;
+Slices02–05 remain pending. Source is the dedicated non-default branch
+`codex/project09-arc08-slice01-consl` in
+`.worktrees/project09-arc08-slice01`, created from clean `release/0.6.x`
+at `78ffea1d2d93d8f4ed18ed4ee2ef11be89a4df7a`. CDC owns planning and
+closure; CC owns source/index/generated output until its candidate commit;
+the separate reviewer checks stable committed input read-only. Root owns
+actual in-app browser observation. See the
+[Slice01 plan](slice01-standard-console-package/slice-plan.md) and
+[preserved assignment](slice01-standard-console-package/cc-prompt.md).
+Local scoped commits are authorized; integration, rebase, pushing, remote CI,
+publication and release are outside this assignment.
 
 ## Public contract
 
@@ -202,6 +219,8 @@ Pin each slice and issue its assignment when execution is authorized.
 
 ## Version history
 
+- 2026-12-14 v1.2. Activate Slice01 under the Operator-selected Autonomous
+  roles and dedicated source pin; retain all later slices pending.
 - 2026-12-13 v1.0. Record the Operator's decision to add `@lykn/consl` as
   an optional library arc of the htmx port and plan four staged increments.
 - 2026-12-14 v1.1. Add Slice05 for the Lykn-facing documentation, book,
