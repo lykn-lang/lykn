@@ -3867,6 +3867,13 @@ struct PreparedParam {
     checks: Vec<SExpr>,
 }
 
+/// One selected multi-clause parameter, optionally lowered into ordered
+/// one-property declarations so nested object selector values can be guarded.
+struct PreparedMultiClauseParam {
+    initializers: Vec<SExpr>,
+    checks: Vec<SExpr>,
+}
+
 fn parameter_name(tp: &crate::ast::surface::TypedParam, ctx: &mut EmitterContext) -> SExpr {
     if tp.name == "_" {
         SExpr::completion_value_atom(ctx.next_completion_value_id(), tp.name_span)
@@ -3925,6 +3932,32 @@ fn prepare_typed_param(
     (pattern, checks)
 }
 
+fn prepare_object_simple_field(
+    tp: &crate::ast::surface::TypedParam,
+    ctx: &mut EmitterContext,
+    func_name: &str,
+    label: &str,
+) -> (SExpr, Vec<SExpr>) {
+    let (local, checks) = prepare_typed_param(tp, ctx, func_name, label);
+    if tp.name != "_" {
+        return (local, checks);
+    }
+    let pattern = if let Some(default) = &tp.default_value {
+        let local_name = match &local {
+            SExpr::List { values, .. }
+                if values.first().and_then(SExpr::as_atom) == Some("default") =>
+            {
+                values[1].clone()
+            }
+            _ => local.clone(),
+        };
+        list(vec![atom("alias"), atom("_"), local_name, default.clone()])
+    } else {
+        list(vec![atom("alias"), atom("_"), local])
+    };
+    (pattern, checks)
+}
+
 fn param_pattern_node(prepared: PreparedParam) -> SExpr {
     if prepared.pattern.len() == 1 {
         prepared.pattern.into_iter().next().unwrap()
@@ -3954,31 +3987,10 @@ fn prepare_param(
             for field in fields {
                 match field {
                     DestructuredField::Simple(tp) => {
-                        let (local, leaf_checks) = prepare_typed_param(tp, ctx, func_name, label);
+                        let (local, leaf_checks) =
+                            prepare_object_simple_field(tp, ctx, func_name, label);
                         checks.extend(leaf_checks);
-                        if tp.name == "_" {
-                            if let Some(default) = &tp.default_value {
-                                let local_name = match &local {
-                                    SExpr::List { values, .. }
-                                        if values.first().and_then(SExpr::as_atom)
-                                            == Some("default") =>
-                                    {
-                                        values[1].clone()
-                                    }
-                                    _ => local.clone(),
-                                };
-                                pattern.push(list(vec![
-                                    atom("alias"),
-                                    atom("_"),
-                                    local_name,
-                                    default.clone(),
-                                ]));
-                            } else {
-                                pattern.push(list(vec![atom("alias"), atom("_"), local]));
-                            }
-                        } else {
-                            pattern.push(local);
-                        }
+                        pattern.push(local);
                     }
                     DestructuredField::Nested {
                         alias_name,
@@ -4061,6 +4073,156 @@ fn prepare_param(
                 checks,
             }
         }
+    }
+}
+
+fn object_projection_needed(param: &ParamShape) -> bool {
+    let ParamShape::DestructuredObject { fields, .. } = param else {
+        // A typed selector reached through an array iterator remains on the
+        // existing iterator-boundary path for this delivery.
+        return false;
+    };
+    fields.iter().any(|field| match field {
+        DestructuredField::Simple(_) => false,
+        DestructuredField::Nested {
+            type_ann, pattern, ..
+        } => type_ann.name != "any" || object_projection_needed(pattern),
+    })
+}
+
+fn bind_one_object_property(owner: &SExpr, property: SExpr, out: &mut Vec<SExpr>) {
+    out.push(list(vec![
+        atom("const"),
+        list(vec![atom("object"), property]),
+        owner.clone(),
+    ]));
+}
+
+fn project_object_fields(
+    fields: &[DestructuredField],
+    owner: &SExpr,
+    func_name: &str,
+    ctx: &mut EmitterContext,
+    initializers: &mut Vec<SExpr>,
+    checks: &mut Vec<SExpr>,
+) {
+    for field in fields {
+        match field {
+            DestructuredField::Simple(tp) => {
+                let (pattern, field_checks) =
+                    prepare_object_simple_field(tp, ctx, func_name, "arg");
+                bind_one_object_property(owner, pattern, initializers);
+                checks.extend(field_checks);
+            }
+            DestructuredField::Nested {
+                alias_name,
+                alias_name_span,
+                type_ann,
+                pattern,
+                ..
+            } if type_ann.name != "any" || object_projection_needed(pattern) => {
+                let selected_name = ctx.gensym.next("typed_selector");
+                let selected = SExpr::atom(&selected_name, *alias_name_span);
+                bind_one_object_property(
+                    owner,
+                    list(vec![atom("alias"), atom(alias_name), selected.clone()]),
+                    initializers,
+                );
+
+                match pattern.as_ref() {
+                    ParamShape::DestructuredObject { fields, .. } => project_object_fields(
+                        fields,
+                        &selected,
+                        func_name,
+                        ctx,
+                        initializers,
+                        checks,
+                    ),
+                    _ => {
+                        // Preserve an array subtree intact. Its native
+                        // iterator operations remain in parameter
+                        // initialization, before all guards.
+                        let prepared = prepare_param(pattern, ctx, func_name, "arg");
+                        let binding = param_pattern_node(PreparedParam {
+                            pattern: prepared.pattern,
+                            checks: Vec::new(),
+                        });
+                        initializers.push(list(vec![atom("const"), binding, selected.clone()]));
+                        checks.extend(prepared.checks);
+                    }
+                }
+
+                if let Some(check) = emit_type_check_value(
+                    &selected,
+                    alias_name,
+                    &type_ann.name,
+                    func_name,
+                    "arg",
+                    *alias_name_span,
+                ) {
+                    checks.push(check);
+                }
+            }
+            DestructuredField::Nested {
+                alias_name,
+                pattern,
+                ..
+            } => {
+                let prepared = prepare_param(pattern, ctx, func_name, "arg");
+                let binding = param_pattern_node(PreparedParam {
+                    pattern: prepared.pattern,
+                    checks: Vec::new(),
+                });
+                bind_one_object_property(
+                    owner,
+                    list(vec![atom("alias"), atom(alias_name), binding]),
+                    initializers,
+                );
+                checks.extend(prepared.checks);
+            }
+        }
+    }
+}
+
+fn prepare_multi_clause_param(
+    param: &ParamShape,
+    arg_access: SExpr,
+    ctx: &mut EmitterContext,
+    func_name: &str,
+) -> PreparedMultiClauseParam {
+    if ctx.strip_assertions || !object_projection_needed(param) {
+        let prepared = prepare_param(param, ctx, func_name, "arg");
+        return PreparedMultiClauseParam {
+            initializers: vec![list(vec![
+                atom("const"),
+                param_pattern_node(PreparedParam {
+                    pattern: prepared.pattern,
+                    checks: Vec::new(),
+                }),
+                arg_access,
+            ])],
+            checks: prepared.checks,
+        };
+    }
+
+    let ParamShape::DestructuredObject { fields, span } = param else {
+        unreachable!("object projection requires an object parameter")
+    };
+    let value_name = ctx.gensym.next("param_value");
+    let value = SExpr::atom(&value_name, *span);
+    let mut initializers = vec![list(vec![atom("const"), value.clone(), arg_access])];
+    let mut checks = Vec::new();
+    project_object_fields(
+        fields,
+        &value,
+        func_name,
+        ctx,
+        &mut initializers,
+        &mut checks,
+    );
+    PreparedMultiClauseParam {
+        initializers,
+        checks,
     }
 }
 
@@ -4384,7 +4546,11 @@ fn emit_func_multi(
         let prepared: Vec<_> = clause
             .args
             .iter()
-            .map(|param| prepare_param(param, ctx, name, "arg"))
+            .enumerate()
+            .map(|(i, param)| {
+                let arg_access = list(vec![atom("get"), atom(&args_name), num(i as f64)]);
+                prepare_multi_clause_param(param, arg_access, ctx, name)
+            })
             .collect();
         let arity = clause.args.len();
 
@@ -4419,12 +4585,8 @@ fn emit_func_multi(
         let mut block_items = vec![atom("block")];
 
         // Bind parameters from args array
-        for (i, _param) in clause.args.iter().enumerate() {
-            let arg_access = list(vec![atom("get"), atom(&args_name), num(i as f64)]);
-            let binding = &prepared[i].pattern;
-            if binding.len() == 1 {
-                block_items.push(list(vec![atom("const"), binding[0].clone(), arg_access]));
-            }
+        for prepared_param in &prepared {
+            block_items.extend(prepared_param.initializers.iter().cloned());
         }
 
         // Full type checks

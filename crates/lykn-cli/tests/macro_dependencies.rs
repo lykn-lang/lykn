@@ -1138,8 +1138,10 @@ fn m6_embedded_compiler_payload_matches_canonical_and_runs_from_cold_cache() {
         repository.join("test/forms/remaining-discard-bindings.test.js"),
     ];
     let builtin_boundary_test = repository.join("test/forms/builtin-type-boundaries.test.js");
+    let nested_clause_test = repository.join("test/forms/nested-clause-boundaries.test.js");
     let mut public_preparation_tests = public_tests.to_vec();
     public_preparation_tests.push(builtin_boundary_test.clone());
+    public_preparation_tests.push(nested_clause_test.clone());
 
     // Prepare the full test graph before enforcing cached-only execution.
     // Compiler materialization alone does not cache assertion dependencies.
@@ -1226,5 +1228,38 @@ fn m6_embedded_compiler_payload_matches_canonical_and_runs_from_cold_cache() {
     assert!(
         boundary_output.contains("ok | 1 passed (2 steps)") && boundary_output.contains("0 failed"),
         "M6 materialized typed-boundary route must run exactly one test with two compiler cases; output: {boundary_output}"
+    );
+
+    let mut strict_nested_clause = Command::new(&deno);
+    strict_nested_clause
+        .current_dir(&repository)
+        .env("DENO_DIR", &deno_dir)
+        .env("NO_COLOR", "1")
+        .args(["test", "-A", "--cached-only", "--no-prompt", "--config"])
+        .arg(&config_path)
+        .arg(&nested_clause_test);
+    record_command(
+        "m6-nested-clause-boundaries-materialized",
+        &strict_nested_clause,
+        None,
+    );
+    let nested_result = strict_nested_clause
+        .output()
+        .expect("run nested selector test against the materialized package");
+    record_output("m6-nested-clause-boundaries-materialized", &nested_result);
+    assert_eq!(
+        nested_result.status.code(),
+        Some(0),
+        "M6 materialized nested selector route failed: {:?}",
+        nested_result.stderr
+    );
+    let nested_output = format!(
+        "{}{}",
+        String::from_utf8_lossy(&nested_result.stdout),
+        String::from_utf8_lossy(&nested_result.stderr)
+    );
+    assert!(
+        nested_output.contains("ok | 1 passed (2 steps)") && nested_output.contains("0 failed"),
+        "M6 materialized nested selector route must run exactly one test with two compiler cases; output: {nested_output}"
     );
 }
