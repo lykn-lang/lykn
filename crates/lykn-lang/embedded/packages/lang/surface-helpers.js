@@ -544,7 +544,11 @@ function lowerBindingPatternChild(child) {
  * checks are conditions (to be &&'d together).
  * bindings are (const ...) forms.
  */
-export function compilePattern(pattern, targetSym, { typeContext } = {}) {
+export function compilePattern(pattern, targetSym, {
+  typeContext,
+  semanticScope,
+  patternOccurrence = pattern,
+} = {}) {
   const declarations = [];
   const checks = [];
   const bindings = [];
@@ -569,6 +573,12 @@ export function compilePattern(pattern, targetSym, { typeContext } = {}) {
       return;
     }
     if (node.type === "atom" && isPascalCase(node.value)) {
+      typeContext?.captureCaseRequest?.(
+        node.value,
+        semanticScope,
+        typeContext.lookupCase?.(node.value),
+        { occurrence: patternOccurrence, patternNode: node },
+      );
       checks.push(array(sym("!="), target, sym("null")));
       checks.push(array(sym("==="), member(target, "tag"), { type: "string", value: node.value }));
       return;
@@ -599,6 +609,10 @@ export function compilePattern(pattern, targetSym, { typeContext } = {}) {
       }
       const caseHandle = typeContext.lookupCase(ctorName);
       const caseFact = typeContext.resolveCase(caseHandle);
+      typeContext.captureCaseRequest?.(ctorName, semanticScope, caseHandle, {
+        occurrence: patternOccurrence,
+        patternNode: node,
+      });
       const fields = caseFact?.fields;
       const children = node.values.slice(1);
       if (!fields) {
@@ -635,7 +649,11 @@ export function compilePattern(pattern, targetSym, { typeContext } = {}) {
   return { checks, bindings, declarations };
 }
 
-export function compileLetPattern(pattern, tempVar, { typeContext } = {}) {
+export function compileLetPattern(pattern, tempVar, {
+  typeContext,
+  semanticScope,
+  patternOccurrence = pattern,
+} = {}) {
   const isLiteral = ["number", "string", "keyword", "null"].includes(pattern.type) ||
     (pattern.type === "atom" && ["true", "false", "null", "undefined"].includes(pattern.value));
   const isObject = isArray(pattern) && pattern.values[0]?.type === "atom" && pattern.values[0].value === "obj";
@@ -643,14 +661,14 @@ export function compileLetPattern(pattern, tempVar, { typeContext } = {}) {
   if (pattern.type === "atom" && !isPascalCase(pattern.value) && !isObject && !isConstructor) {
     if (pattern.value === "_") return { condition: sym("true"), bindings: [], declarations: [] };
     if (["true", "false", "null", "undefined"].includes(pattern.value)) {
-      const plan = compilePattern(pattern, tempVar, { typeContext });
+      const plan = compilePattern(pattern, tempVar, { typeContext, semanticScope, patternOccurrence });
       return { condition: andChain(plan.checks) ?? sym("true"), ...plan };
     }
     const condition = kernelArray(sym("!="), tempVar, sym("null"));
     return { condition, bindings: [array(sym("const"), pattern, tempVar)], declarations: [] };
   }
   if (isLiteral || (pattern.type === "atom" && isPascalCase(pattern.value)) || isObject || isConstructor) {
-    const plan = compilePattern(pattern, tempVar, { typeContext });
+    const plan = compilePattern(pattern, tempVar, { typeContext, semanticScope, patternOccurrence });
     return { condition: andChain(plan.checks) ?? sym("true"), ...plan };
   }
   return null;
