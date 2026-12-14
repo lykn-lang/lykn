@@ -141,6 +141,9 @@ pub(crate) enum ScopePlan<'tree> {
     /// that pair's names enter scope, then those names are visible to later
     /// grouped initializers.
     GroupedBind { slots: Vec<BindGroupSlot> },
+    /// A surface `let` stores its sequential pairs in one nested binding list;
+    /// each pair's initializer is resolved before its target enters scope.
+    ScopedLet { slots: Vec<BindGroupSlot> },
     /// A conditional's test, consequent, and optional alternate each see the
     /// same incoming scope; declarations in one operand do not leak to another.
     Conditional,
@@ -298,6 +301,7 @@ fn scope_plan_with_occurrences<'tree>(
         Some("bind") if let Some(slots) = grouped_bind_slots(values) => {
             ScopePlan::GroupedBind { slots }
         }
+        Some("let") if let Some(slots) = scoped_let_slots(values) => ScopePlan::ScopedLet { slots },
         // Iterable / scrutinee stays outside the binding's scope.
         Some(
             "for-of"
@@ -403,6 +407,9 @@ fn resolve_form(
                 }
                 ScopePlan::GroupedBind { slots } => {
                     resolve_grouped_bind(values, scope, &child_defs, &slots)
+                }
+                ScopePlan::ScopedLet { slots } => {
+                    resolve_scoped_let(values, scope, &child_defs, &slots)
                 }
                 ScopePlan::Conditional => values
                     .iter()
@@ -743,6 +750,69 @@ pub(crate) fn grouped_bind_slots(values: &[SExpr]) -> Option<Vec<BindGroupSlot>>
     (slots.len() >= 2).then_some(slots)
 }
 
+fn scoped_let_slots(values: &[SExpr]) -> Option<Vec<BindGroupSlot>> {
+    let items = values.get(1)?.as_list()?;
+    let mut slots = Vec::new();
+    let mut index = 0;
+    while index < items.len() {
+        let name_index = if matches!(items.get(index), Some(SExpr::Keyword { .. })) {
+            index + 1
+        } else {
+            index
+        };
+        let value_index = name_index + 1;
+        if value_index >= items.len() {
+            return None;
+        }
+        slots.push(BindGroupSlot {
+            name_index,
+            value_index,
+        });
+        index = value_index + 1;
+    }
+    Some(slots)
+}
+
+fn resolve_scoped_let(
+    values: &[SExpr],
+    scope: &mut Vec<String>,
+    def_occurrences: &[BindingOccurrence<'_>],
+    slots: &[BindGroupSlot],
+) -> Vec<SExpr> {
+    let mark = scope.len();
+    let Some(SExpr::List {
+        values: items,
+        span,
+    }) = values.get(1)
+    else {
+        return values.to_vec();
+    };
+    let mut resolved_items = items.clone();
+    for slot in slots {
+        resolved_items[slot.name_index] =
+            resolve_form(&items[slot.name_index], scope, def_occurrences);
+        resolved_items[slot.value_index] =
+            resolve_form(&items[slot.value_index], scope, def_occurrences);
+        for site in binding_names_in_pattern(&items[slot.name_index], BindingKind::Bind) {
+            if site.kind.shadows_values() {
+                scope.push(site.name);
+            }
+        }
+    }
+    let mut out = vec![values[0].clone()];
+    out.push(SExpr::List {
+        values: resolved_items,
+        span: *span,
+    });
+    out.extend(resolve_seq(
+        values.get(2..).unwrap_or_default(),
+        scope,
+        def_occurrences,
+    ));
+    scope.truncate(mark);
+    out
+}
+
 fn resolve_grouped_bind(
     values: &[SExpr],
     scope: &mut Vec<String>,
@@ -926,6 +996,9 @@ fn shadow_form(form: &SExpr, scope: &mut Vec<String>, out: &mut Vec<BindingSite>
             }
             ScopePlan::GroupedBind { slots } => {
                 shadow_grouped_bind(values, &slots, scope, out);
+            }
+            ScopePlan::ScopedLet { slots } => {
+                shadow_scoped_let(values, &slots, scope, out);
             }
             ScopePlan::Conditional => {
                 for child in values {
@@ -1153,6 +1226,31 @@ fn shadow_grouped_bind(
         next_index += 1;
     }
 
+    scope.truncate(mark);
+}
+
+fn shadow_scoped_let(
+    values: &[SExpr],
+    slots: &[BindGroupSlot],
+    scope: &mut Vec<String>,
+    out: &mut Vec<BindingSite>,
+) {
+    let mark = scope.len();
+    let Some(items) = values.get(1).and_then(SExpr::as_list) else {
+        return;
+    };
+    for slot in slots {
+        shadow_form(&items[slot.value_index], scope, out);
+        let pattern = &items[slot.name_index];
+        shadow_form(pattern, scope, out);
+        for site in binding_names_in_pattern(pattern, BindingKind::Bind) {
+            if scope[..mark].iter().any(|name| name == &site.name) {
+                out.push(site.clone());
+            }
+            scope.push(site.name);
+        }
+    }
+    shadow_seq(values.get(2..).unwrap_or_default(), scope, out);
     scope.truncate(mark);
 }
 

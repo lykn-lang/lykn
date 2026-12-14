@@ -349,6 +349,10 @@ fn walk(form: &SExpr, out: &mut Vec<BindingSite>, scope: &mut Vec<String>) {
             walk_typed_function(form, out, scope);
             return;
         }
+        "let" => {
+            walk_let_operands(&values[1..], out, scope);
+            return;
+        }
         _ => {}
     }
 
@@ -450,6 +454,41 @@ fn walk(form: &SExpr, out: &mut Vec<BindingSite>, scope: &mut Vec<String>) {
     }
     scope.truncate(mark);
     let _ = raw;
+}
+
+fn walk_let_operands(args: &[SExpr], out: &mut Vec<BindingSite>, scope: &mut Vec<String>) {
+    let Some(items) = args.first().and_then(SExpr::as_list) else {
+        for body in args.iter().skip(1) {
+            walk(body, out, scope);
+        }
+        return;
+    };
+    let mark = scope.len();
+    let mut index = 0;
+    while index < items.len() {
+        let name_index = if matches!(items.get(index), Some(SExpr::Keyword { .. })) {
+            index + 1
+        } else {
+            index
+        };
+        let value_index = name_index + 1;
+        let (Some(pattern), Some(value)) = (items.get(name_index), items.get(value_index)) else {
+            break;
+        };
+        walk(value, out, scope);
+        walk_pattern_defaults(pattern, out, scope, PatternGrammar::BindingPattern);
+        let sites = binding_names_in_pattern(pattern, BindingKind::Bind);
+        out.extend(sites.iter().cloned());
+        scope.extend(
+            sites
+                .into_iter()
+                .filter(|site| site.kind.shadows_values())
+                .map(|site| site.name),
+        );
+        index = value_index + 1;
+    }
+    walk_sequence(args.get(1..).unwrap_or_default(), out, scope);
+    scope.truncate(mark);
 }
 
 fn walk_class_regions(form: &SExpr, out: &mut Vec<BindingSite>, scope: &[String]) {
@@ -802,6 +841,7 @@ pub(crate) fn binding_occurrences(form: &SExpr) -> Vec<BindingOccurrence<'_>> {
     let args = &values[1..];
     match head {
         "bind" => bind_names(args),
+        "let" => let_names(args),
         "func" | "genfunc" | "fn" | "lambda" | "genfn" | "if-let" | "when-let" | "match" => {
             crate::classifier::forms::classify_form_with_bindings(form).unwrap_or_default()
         }
@@ -958,6 +998,37 @@ pub(crate) fn binding_names_in_pattern(pat: &SExpr, kind: BindingKind) -> Vec<Bi
     let mut out = Vec::new();
     pattern_occurrences(pat, kind, PatternGrammar::BindingPattern, &mut out);
     out.into_iter().map(BindingOccurrence::project).collect()
+}
+
+pub(crate) fn binding_occurrences_in_pattern(
+    pat: &SExpr,
+    kind: BindingKind,
+) -> Vec<BindingOccurrence<'_>> {
+    let mut out = Vec::new();
+    pattern_occurrences(pat, kind, PatternGrammar::BindingPattern, &mut out);
+    out
+}
+
+fn let_names(args: &[SExpr]) -> Vec<BindingOccurrence<'_>> {
+    let Some(items) = args.first().and_then(SExpr::as_list) else {
+        return Vec::new();
+    };
+    let mut out = Vec::new();
+    let mut index = 0;
+    while index < items.len() {
+        let name_index = if matches!(items.get(index), Some(SExpr::Keyword { .. })) {
+            index + 1
+        } else {
+            index
+        };
+        let value_index = name_index + 1;
+        let Some(pattern) = items.get(name_index) else {
+            break;
+        };
+        out.extend(binding_occurrences_in_pattern(pattern, BindingKind::Bind));
+        index = value_index + 1;
+    }
+    out
 }
 
 /// Loop binding: `(for-of binding iterable body…)` — binding is an atom or a

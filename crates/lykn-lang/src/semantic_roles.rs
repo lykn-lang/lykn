@@ -182,10 +182,22 @@ pub(crate) fn is_statement_form(expr: &SExpr) -> bool {
         "export",
         "import",
     ];
-    expr.as_list()
+    let Some(head) = expr
+        .as_list()
         .and_then(|values| values.first())
         .and_then(SExpr::as_form_head)
-        .is_some_and(|head| STATEMENT_FORMS.contains(&head))
+    else {
+        return false;
+    };
+    if head == "let"
+        && matches!(
+            crate::classifier::classify_expr(expr),
+            Ok(crate::ast::surface::SurfaceForm::Let { .. })
+        )
+    {
+        return false;
+    }
+    STATEMENT_FORMS.contains(&head)
 }
 
 pub(crate) fn function_body_use(
@@ -296,6 +308,40 @@ mod tests {
         assert_eq!(sequence_use(0, 2, ExprUse::Tail), ExprUse::Statement);
         assert_eq!(sequence_use(1, 2, ExprUse::Tail), ExprUse::Tail);
         assert_eq!(sequence_use(1, 2, ExprUse::Statement), ExprUse::Statement);
+    }
+
+    #[test]
+    fn surface_let_is_a_value_tail_while_kernel_let_remains_a_statement() {
+        let surface_let =
+            crate::reader::read("(let (outer (+ outer 1) later (* outer 2)) (+ outer later))")
+                .expect("surface let reads")
+                .remove(0);
+        assert!(!is_statement_form(&surface_let));
+        assert_eq!(
+            function_body_use(&surface_let, 0, 1, BodyPolicy::FunctionValueTail),
+            ExprUse::Tail
+        );
+
+        let function = crate::reader::read(
+            "(func scoped-let-result (let (outer 41 later (* outer 2)) (+ outer later)))",
+        )
+        .expect("function reads")
+        .remove(0);
+        let Ok(crate::ast::surface::SurfaceForm::Func { clauses, .. }) =
+            crate::classifier::classify_expr(&function)
+        else {
+            panic!("function classifies");
+        };
+        assert_eq!(clauses[0].body.len(), 1);
+        assert_eq!(
+            function_body_use(&clauses[0].body[0], 0, 1, BodyPolicy::FunctionValueTail),
+            ExprUse::Tail
+        );
+
+        let kernel_let = crate::reader::read("(let value 41)")
+            .expect("kernel let reads")
+            .remove(0);
+        assert!(is_statement_form(&kernel_let));
     }
 
     #[test]
