@@ -33,6 +33,29 @@
   (? (= (js:typeof value) "function") (js:bind value host) value))
 
 (func
+  log-lines
+  :args
+  (:any values)
+  :returns
+  :void
+  :body
+  (for-of value values (bind log (read-native-member "log")) (log value)))
+
+(func
+  log-lines-with
+  :args
+  (:any formatter :any values)
+  :returns
+  :void
+  :body
+  (for-of
+    value
+    values
+    (bind formatted (formatter value))
+    (bind log (read-native-member "log"))
+    (log formatted)))
+
+(func
   projected-native-descriptor
   :args
   (:any key)
@@ -69,6 +92,16 @@
         (bind host globalThis:console)
         (bind member (get host native-name))
         (js:bind member host)))))
+
+(Object:define-property
+  consl-target
+  "logLines"
+  (obj :value log-lines :writable false :enumerable true :configurable false))
+
+(Object:define-property
+  consl-target
+  "logLinesWith"
+  (obj :value log-lines-with :writable false :enumerable true :configurable false))
 
 (func
   current-own-keys

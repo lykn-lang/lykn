@@ -1,0 +1,98 @@
+(import-macros "testing" (test is-equal is-strict-equal))
+
+(import "@lykn/consl" consl)
+
+(func
+  format-value
+  (:args (:string s) :returns :string :body (+ "\"" s "\""))
+  (:args (:number n) :returns :string :body (+ "" n))
+  (:args (:boolean b) :returns :string :body (if b "true" "false")))
+
+(genfunc
+  formatter-failure-values
+  :args
+  (:any closed :any requested)
+  :yields
+  :any
+  :body
+  (try
+    (do
+      (yield "consl-a08-s03 formatter prior log")
+      (yield "reject")
+      (swap! requested (fn (:number count) (+ count 1)))
+      (yield "unexpected formatter next"))
+    (finally (swap! closed (fn (:number count) (+ count 1))))))
+
+(genfunc
+  iterator-failure-values
+  :args
+  (:any sentinel :any closed)
+  :yields
+  :any
+  :body
+  (try
+    (do (yield "consl-a08-s03 iterator prior log") (throw sentinel))
+    (finally (swap! closed (fn (:number count) (+ count 1))))))
+
+(test
+  "log-lines streams original mixed values and returns void"
+  (bind
+    mixed
+    (array
+      "literal %s"
+      42
+      true
+      (obj :probe 7)
+      "consl-a08-s03 first physical line\nsecond physical line"))
+  (is-strict-equal (consl:log-lines mixed) undefined)
+  (is-strict-equal (consl:log-lines (new Set (array "set one" 2 true))) undefined)
+  (is-strict-equal (consl:log-lines (array)) undefined)
+  (is-strict-equal (consl:log-lines (new Set)) undefined))
+
+(test
+  "log-lines-with formats a Set once per value and returns void"
+  (bind values (new Set (array "hello" 42 true)))
+  (is-strict-equal (consl:log-lines-with format-value values) undefined)
+  (is-strict-equal (consl:log-lines-with format-value (array)) undefined))
+
+(test
+  "log-lines-with skips formatter for empty input"
+  (bind calls (cell 0))
+  (is-strict-equal
+    (consl:log-lines-with
+      (fn (:any value) (swap! calls (fn (:number count) (+ count 1))) value)
+      (new Set))
+    undefined)
+  (is-equal (express calls) 0))
+
+(test
+  "formatter failure keeps identity and closes before requesting another value"
+  (bind sentinel (new Error "consl-a08-s03 formatter sentinel"))
+  (bind closed (cell 0))
+  (bind requested (cell 0))
+  (bind caught (cell false))
+  (try
+    (consl:log-lines-with
+      (fn (:any value) (if (= value "reject") (throw sentinel)) value)
+      (formatter-failure-values closed requested))
+    (catch
+      error
+      (if (not (Object:is error sentinel)) (throw error))
+      (reset! caught true)))
+  (is-equal (express caught) true)
+  (is-equal (express closed) 1)
+  (is-equal (express requested) 0))
+
+(test
+  "iterator next failure keeps identity and runs generator finally once"
+  (bind sentinel (new Error "consl-a08-s03 iterator sentinel"))
+  (bind closed (cell 0))
+  (bind caught (cell false))
+  (try
+    (consl:log-lines (iterator-failure-values sentinel closed))
+    (catch
+      error
+      (if (not (Object:is error sentinel)) (throw error))
+      (reset! caught true)))
+  (is-equal (express caught) true)
+  (is-equal (express closed) 1))
