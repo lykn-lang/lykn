@@ -1,7 +1,7 @@
 ---
 project: project08-cli-plugins
 status: active
-version: "1.43"
+version: "1.44"
 planned-release: null
 implementation-source: release/0.6.x
 depends-on: []
@@ -22,6 +22,15 @@ core commands. Bitwig controller tooling is the first motivating consumer;
 the extension contract should serve unrelated domains too.
 
 ## Authorization and current status
+
+Current shared release345 advanced during evidence review. Root clean-rebased
+unchanged13 task patches onto it as v3 candidate0c2ee500/tree014dd5e2;
+[validation03](arc06-uat/artifacts/final-integration-cc-prompt-iteration03.md)
+is focused build/test only, book2f unchanged. Verified Ubuntu run49186786470
+passes old3d/2f through893 with actual official full log; it does not establish
+new0c composition. Discovery occurred after current approval with no new root
+push/trigger; prior publisher unknown, no retroactive authority claim. All28/
+latest-candidate gates/ff/human statuses stay held; no new-product CI authority.
 
 Current: [rebased source3d/book2f LOCAL composition PASS](arc06-uat/artifacts/initial-batch-composition-review.md#rebased-local-composition--pass-new-linux-witness-pending)
 has fresh full Mac/book431/changed HTML-EPUB/own16 proof and explicit earlier
@@ -668,6 +677,10 @@ implementer has been dispatched and no source files changed. Implementation,
 independent review, composition and human acceptance remain future work.
 
 ## Version history
+
+- v1.44 — 2026-12-13: release345 advance requires focused0c revalidation;
+  preserve actual3d Ubuntu PASS and exact approval/observation attribution.
+  No implementation, row closure or permission expansion follows.
 
 - v1.43 — 2026-12-13: Arc06 new3d/2f LOCAL PASS after required fresh gates and
   sole16; replacement893 payload ready for reserved external decision. Old

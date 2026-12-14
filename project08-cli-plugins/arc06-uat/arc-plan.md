@@ -2,7 +2,7 @@
 arc: arc06-uat
 project: project08-cli-plugins
 status: active
-version: "0.24"
+version: "0.25"
 implementation-source: release/0.6.x
 ---
 
@@ -16,6 +16,24 @@ produced; slice evidence stays in its owning slice's `artifacts/`. No empty
 artifact or close-record placeholders are created during planning.
 
 ## Current final integration assignment
+
+**Current release advance:** root observed shared release345cdfcd30edd6e26a16e7713780d64ab6df9433
+afteread and rebased13 unchanged task patches cleanly onto it. Active v3 source
+is0c2ee50055362cc8ea813fac08f8d17dc544f051/tree014dd5e2a11e358d7136bf4bde5a1fa1cd09259a;
+backup/before-345 preserves3d. Four upstream-only ADT/analysis/d.ts/native-test
+files change; our task feature paths do not. [Validation03](artifacts/final-integration-cc-prompt-iteration03.md)
+is the same CC's focused build/test-only assignment; book2f stays unchanged.
+Fresh current-tree gates/review precede latest-candidate Linux/closure/ff.
+
+The complete official Ubuntu evidence establishes actual old3d/2f PASS at run
+49186786470 through893; the original gh-view truncated/gapped log is retained.
+Root discovered the existing successful run after current explicit CI approval
+and did not push/trigger it this turn; publisher attribution is unknown here.
+No retroactive claim that current approval caused/preceded that run. Current
+approval froze893/product3d; it grants no new-product witness push. All28/current
+345-composition/Linux/closure/integration/human gates and counts remain held.
+
+### Earlier current-input checkpoint — now historical
 
 **Current LOCAL PASS after rebase:** [sole current disposition](artifacts/initial-batch-composition-review.md#rebased-local-composition--pass-new-linux-witness-pending)
 accepts source3d8d9c9c1328a87090c00808fb78fc0ff086856f/treeb27d6a0e0fe6be7f996791e3e0cd608fa65b5fc2
@@ -474,6 +492,10 @@ resolved or explicitly deferred with owners. P08-11 human project acceptance,
 P08-10 project composition and Arc04 adoption remain separate gates.
 
 ## Version history
+
+- v0.25 — 2026-12-13: release advanced to345 during final evidence review;
+  preserve verified3d Ubuntu proof but hold current-composition closure. Root
+  rebase13 unchanged patches to0c; focused validation03 adds no implementation.
 
 - v0.24 — 2026-12-13: fresh source3d/book2f author and sole16 LOCAL PASS with
   explicit retained prior proof; exact replacement893 payload technically ready
