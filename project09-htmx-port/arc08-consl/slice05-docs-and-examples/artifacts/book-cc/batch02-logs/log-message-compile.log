@@ -1,0 +1,10 @@
+2:7: warning: unused binding 'log-message'
+  suggestion: prefix with underscore: _log-message
+const lyknIntrinsicTypeError0 = TypeError;
+import consl from "@lykn/consl";
+function logMessage(msg) {
+  if (typeof msg !== "string") {
+    throw new lyknIntrinsicTypeError0("logMessage: arg 'msg' expected string, got " + typeof msg);
+  }
+  return consl.log(msg);
+}

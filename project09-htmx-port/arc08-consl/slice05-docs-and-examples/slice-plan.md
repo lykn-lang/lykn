@@ -2,14 +2,28 @@
 project: project09-htmx-port
 arc: arc08-consl
 slice: slice05-docs-and-examples
-status: active
-version: "1.16"
+status: closed
+version: "1.17"
 planned-release: null
 depends-on: [slice01-standard-console-package, slice02-live-host-members, slice03-iterable-log-helpers]
 related: [project10-surface-examples, project08-maintenance]
 ---
 
 # Roll out consl in Lykn documentation and examples
+
+## Final reconciled close
+
+All four original CD rows close at independently accepted language aba88478
+and Book f6fc842. See [closing report](closing-report.md),
+[CDC verification](cdc-verification.md) and [retrospective](cdc-retrospective.md).
+Root separately promoted language7fb021a3 with successful exact CI; Book remains
+a verified local task branch without main/push authority. Final source gates
+pass1711/76steps and485 docs, Book440/0 and original-config HTML+EPUB builds/
+archive checks pass. Four conservative actual corrective cycles resolved;
+initial plus iterations01–13 remain preserved. S04/actual htmx composition and
+formal Arc08 close remain blocked on the accepted real logging caller. Earlier
+execution-cutoff paragraphs below retain their history rather than superseding
+this final disposition.
 
 Teach `consl` as the Lykn console vocabulary once the staged package
 supports all standard methods, live host extras and both line helpers.
@@ -386,3 +400,9 @@ all recipe/code/heading/config bytes stay unchanged. D-2612-BEIL remains open
 for the systemic baseline link issue. This is conservative cycle4 of5; final
 native/rendered/build evidence must identify the corrected Book commit. No
 global EPUB-link correctness or backend fix is claimed.
+
+v1.17 closes all four rows after actual independent final source/Book and root
+reconciliation. Language promotion+terminal CI is complete; Book stays local.
+Named TOC navigation, real fresh compile setup and all code/output preservation
+are verified. CL-06 bubbles up done; actual htmx caller/composition gates and
+formal arc close remain open, with no other arc dispatch or fake product caller.

@@ -1,0 +1,12 @@
+Generated 1 test file(s) with 7 block(s) (0 skipped)
+running 7 tests from ./target/lykn/test/doctest/src__part1__chapter2__3-the-surface_md.test.js
+src/part1/chapter2/3-the-surface.md block 1 ... ok (8ms)
+src/part1/chapter2/3-the-surface.md block 2 ... ok (704µs)
+src/part1/chapter2/3-the-surface.md block 3 ... ok (2ms)
+src/part1/chapter2/3-the-surface.md block 4 ... ok (926µs)
+src/part1/chapter2/3-the-surface.md block 5 ... ok (714µs)
+src/part1/chapter2/3-the-surface.md block 6 ... ok (8ms)
+src/part1/chapter2/3-the-surface.md block 7 ... ok (5ms)
+
+ok | 7 passed | 0 failed (30ms)
+

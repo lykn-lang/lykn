@@ -1,0 +1,14 @@
+{
+  "exports": {
+    ".": "./mod.js"
+  },
+  "lint": {
+    "rules": {
+      "exclude": [
+        "no-slow-types"
+      ]
+    }
+  },
+  "name": "@lykn/consl",
+  "version": "0.6.0"
+}

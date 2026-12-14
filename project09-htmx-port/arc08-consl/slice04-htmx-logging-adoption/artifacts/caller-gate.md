@@ -49,3 +49,22 @@ logger or console caller in that scoped search. The original finding above is
 retained at its actual pin; this refresh independently confirms the same missing
 prerequisite at the later accepted revision. No dirty source was borrowed, no
 new implementation was assigned, and Slice04/arc rows remain open.
+
+## Final refresh after accepted Arc03 configuration slice
+
+Arc03 Slice03 subsequently closed at exact accepted
+`57b91ad06525380c4a8bb2a841a5bc4360663f16`. CDC used commit-qualified show/
+grep and read the whole get-meta-config function: runtime.lykn:1184 NOW calls
+native console:error on a real JSON parse exception. Root independently read
+that exact caller and public object. The earlier no-error-caller findings above
+remain historical observations of their earlier pins, not current assertions.
+
+The public htmx object at1215 still exposes only version/config/process, with
+exports at1217. Accepted logAll/logNone/custom logger/event logging APIs remain
+absent. The one meta-error caller is real partial substrate, but does not meet
+the existing required transition/argument/order/upstream/composition contract.
+Root expressly directed no unilateral Slice04 split/replan/composition into the
+active Arc03 work: close verified Slice05 only and keep this precise full public
+logging prerequisite open for future Arc03 Slice09. No fake caller or source
+adoption is claimed; no extra user permission question is needed for optional
+partial work this turn.

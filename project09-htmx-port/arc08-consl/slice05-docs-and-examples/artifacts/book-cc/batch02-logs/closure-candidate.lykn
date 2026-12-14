@@ -1,0 +1,15 @@
+(import "@lykn/consl" consl)
+
+(func make-greeter
+  :args (:string prefix)
+  :returns :function
+  :body (fn (:string name) (template prefix ", " name "!")))
+
+(bind hello (make-greeter "Hello"))
+(bind howdy (make-greeter "Howdy"))
+
+(consl:log-lines-with
+  (fn (:function step) (step))
+  #a(
+    (fn () (hello "World"))
+    (fn () (howdy "Partner"))))

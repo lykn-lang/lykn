@@ -1,0 +1,5 @@
+{
+  "imports": {
+    "@lykn/consl": "./target/consumer/package/mod.js"
+  }
+}

@@ -1,0 +1,15 @@
+2:7: warning: unused binding 'greet-and-log'
+  suggestion: prefix with underscore: _greet-and-log
+const lyknIntrinsicTypeError0 = TypeError;
+import consl from "@lykn/consl";
+function greetAndLog(name) {
+  if (typeof name !== "string") {
+    throw new lyknIntrinsicTypeError0("greetAndLog: arg 'name' expected string, got " + typeof name);
+  }
+  consl.log(`Greeting ${name}`);
+  const result__gensym0 = `Hello, ${name}!`;
+  if (typeof result__gensym0 !== "string") {
+    throw new lyknIntrinsicTypeError0("greetAndLog: return value expected string, got " + typeof result__gensym0);
+  }
+  return result__gensym0;
+}

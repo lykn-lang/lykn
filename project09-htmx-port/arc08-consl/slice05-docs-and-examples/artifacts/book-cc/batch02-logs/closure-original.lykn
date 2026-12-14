@@ -1,0 +1,10 @@
+(func make-greeter
+  :args (:string prefix)
+  :returns :function
+  :body (fn (:string name) (template prefix ", " name "!")))
+
+(bind hello (make-greeter "Hello"))
+(bind howdy (make-greeter "Howdy"))
+
+(console:log (hello "World"))
+(console:log (howdy "Partner"))

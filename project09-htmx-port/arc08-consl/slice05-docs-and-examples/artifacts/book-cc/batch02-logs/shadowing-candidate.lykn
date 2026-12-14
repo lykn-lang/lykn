@@ -1,0 +1,14 @@
+(import "@lykn/consl" consl)
+
+(bind x 10)
+
+(func double-it
+  :args (:number x)
+  :returns :number
+  :body (* x 2))
+
+(consl:log-lines #a(
+  (double-it 5)
+  x
+  (let (x (+ x 1)) x)
+  x))

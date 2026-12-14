@@ -2,7 +2,7 @@
 project: project09-htmx-port
 arc: arc08-consl
 status: active
-version: "1.12"
+version: "1.13"
 planned-release: null
 depends-on: [arc01-compatibility-baseline]
 related: [project07-core-library-research, project03-language-evolution]
@@ -26,6 +26,19 @@ explicit language release-branch promotion is recorded below. Slices01–03 are 
 
 ## Active execution authority
 
+**Current final status:** Slice05 closes all four CD rows on independent
+language aba88478 and Book f6fc842 acceptance; see its
+[close](slice05-docs-and-examples/closing-report.md),
+[verification](slice05-docs-and-examples/cdc-verification.md) and
+[retrospective](slice05-docs-and-examples/cdc-retrospective.md). CL-06 is done.
+Root's language promotion7fb021a3 and terminal GitHub CI are successful. Book
+is a verified local candidate, not promoted. Slices01–03 remain closed; S04,
+CL-04/05 and formal arc close remain blocked on the required accepted public
+htmx event/logAll/logNone/custom logger contract. Accepted57b91ad now has a real
+meta parse-error console call, but root directs no unilateral partial split/
+composition. No other arc is dispatched. The permission/cutoff records below retain
+their chronology; this final status governs current disposition.
+
 **Language promotion completed by root:** after independent task acceptance and
 the separately approved combined-history compatibility review, root promoted
 and normally pushed exact `7fb021a320762b9cfc7059081071ae29d6b7d015`, tree
@@ -38,7 +51,9 @@ Deno/in-app cabc519a anchor. See the original root
 and complete final logs beside it. The combined compiler's narrow ScopedLet
 observer support received separate independent Luna Rust review; its disclosed
 future coverage watch item is not represented as proven production loss.
-GitHub CI was still in progress at that receipt's cutoff. Root monitors it.
+GitHub CI was still in progress at that receipt's cutoff; the later immutable
+[terminal receipt](slice05-docs-and-examples/artifacts/root-promotion/root-release-github-ci.md)
+records exact-head success of all six jobs and completed monitoring.
 This is language-only promotion: Book and the actual htmx adoption/formal-arc
 gates below remain independent and open. No Book main integration was done.
 
@@ -47,9 +62,10 @@ accepted exact `aba8847831bc2bb230711e8a1414549263c335cf` after one corrective
 review cycle, with1711 tests/76steps and485 docs/0 failures on both exact full
 gates. See [independent component review](slice05-docs-and-examples/artifacts/source-review.md)
 and [CDC reconciliation](slice05-docs-and-examples/artifacts/source-reconciliation.md).
-All17 human-reviewed layout digests remain unchanged. Book source/build/review
-and whole-Slice05 ledger acceptance remain open; no source-only handoff closes
-CL-06 or Arc08. Root alone owns the separate release composition and validation.
+All17 human-reviewed layout digests remain unchanged. The later independent
+Book/whole-Slice05 close above completes CL-06, while actual htmx composition
+still prevents formal arc close. Root alone performed the separately authorized
+release composition and validation.
 
 **Source promotion update (2026-12-14):** Duncan separately authorized ROOT,
 after successful independent acceptance and validation, to integrate accepted
@@ -73,12 +89,14 @@ must be recorded from root's final receipt, never inferred from this permission.
 **Current remaining-slice authority (2026-12-14):** Duncan authorized remaining
 Arc08 work and formal arc close with the same Sol6.1/high CDC and distinct
 Luna6/high implementer/reviewer. [Slice05](slice05-docs-and-examples/slice-plan.md)
-is active independently: its [issued prompt](slice05-docs-and-examples/cc-prompt.md)
+closed independently: its [issued prompt](slice05-docs-and-examples/cc-prompt.md)
 pins current clean source/Book worktrees, approved accepted-package composition,
 real doc/example/book gates and preserved Operator golden review. Slice04's
 [actual caller gate](slice04-htmx-logging-adoption/slice-plan.md) is blocked:
-accepted Arc03 388ce367 (refreshed after1539449b) exposes version/config/process, without logAll/logNone,
-custom logger or native error path. Planned Arc03 Slice09 owns that prerequisite.
+accepted Arc03 57b91ad exposes version/config/process without logAll/logNone or
+custom logger. Its new real meta parse-error console:error is explicitly
+recorded partial substrate, not the full required public logging contract.
+Planned Arc03 Slice09 owns that prerequisite.
 No dirty Arc03 code is borrowed and no fake logger may supply adoption proof.
 CL-04/05 and formal arc closure remain open until actual caller/composition
 criteria pass or the Operator explicitly amends the plan. No other arc or
@@ -263,7 +281,7 @@ by itself provides no evidence of usable staged public types.
 | 02 Live host members | Extend the same import to the host's extra methods, data and accessors. Check lookup, absence, reflection, receiver, results and native state on actual hosts. | Slice01 forwarding contract and package |
 | 03 Iterable log helpers | Ship both helpers through the same import with examples and a real multi-clause formatter witness. Stage the composed standalone package. | Slice01's native logging route. Work on the helper internals can run alongside Slice02 when ownership is separate. Compose both before accepting this slice. |
 | [04 htmx logging adoption](slice04-htmx-logging-adoption/slice-plan.md) | Use the accepted package on a real approved Lykn htmx logging path, reproduce native event and error logging, and stage the actual package and browser artifacts. | Blocked on actual accepted caller; Arc03 Slice09 owns the public logging prerequisite. Slices01–03 accepted. |
-| [05 Documentation and examples rollout](slice05-docs-and-examples/slice-plan.md) | Teach one consl import throughout the Lykn guides, book, surface examples and READMEs. Group consecutive logs and apply one formatter per line where the output contract allows. | Accepted standard package, host forwarding and both helpers from Slices01–03. Coordinate with the live Project 10 and #10 golden pins. This rollout can run alongside Slice04. |
+| [05 Documentation and examples rollout](slice05-docs-and-examples/slice-plan.md) | Teach one consl import throughout the Lykn guides, book, surface examples and READMEs. Group consecutive logs and apply one formatter per line where the output contract allows. | Closed: all4 rows accepted ataba88478/f6fc842; source promoted7fb021a3/CI success, Book local. All17 human layout hashes reconciled; no #10 registry repin. Independent of still-blocked Slice04. |
 
 ### Slice 01 verification
 
@@ -332,6 +350,10 @@ Pin each slice and issue its assignment when execution is authorized.
 
 ## Version history
 
+- 2026-12-14 v1.13. Close Slice05/CL-06 after actual four-row source/Book/native/
+  rendered reconciliation and retrospective. Record completed language push/CI
+  separately from unpromoted Book. Preserve actual caller/composition criteria,
+  open Slice04/CL-04/05 and blocked formal arc close; no other arc is dispatched.
 - 2026-12-14 v1.12. Record actual root-owned language promotion/push to7fb021a3,
   exact combined-history compatibility acceptance and final native/source gates.
   CI remains pending at receipt cutoff; Book and actual caller/formal-arc gates

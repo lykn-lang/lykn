@@ -1,0 +1,15 @@
+7:1: warning: unused binding 'proxy'
+  suggestion: prefix with underscore: _proxy
+const lyknIntrinsicTypeError0 = TypeError;
+import consl from "@lykn/consl";
+const target = { name: "Arthur", title: "King" };
+const handler = { get: (target, prop, receiver) => {
+  if (typeof prop !== "string") {
+    throw new lyknIntrinsicTypeError0("anonymous: arg 'prop' expected string, got " + typeof prop);
+  }
+  consl.log(`Accessing ${prop}`);
+  return Reflect.get(target, prop, receiver);
+} };
+const proxy = new Proxy(target, handler);
+proxy.name;
+proxy.title;

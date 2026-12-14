@@ -1,7 +1,7 @@
 ---
 project: project09-htmx-port
 status: active
-version: "1.23"
+version: "1.24"
 planned-release: null
 depends-on: []
 blocks: []
@@ -129,7 +129,7 @@ does not discharge it.
 | 05 Package and verify | Complete parity reconciliation, stdlib package and browser distributions, declaration/consumer checks, documentation and reproducible builds | Arc03 and Arc04 plus the Arc01 package gate | Planned |
 | 06 Real Canopy acceptance | Compare Canopy with its own vendored pair, the pinned upstream target and the port. Demonstrate an asset-only swap and rollback in local Canopy | Arc05 candidate and permission to exercise a separate Canopy checkout | Planned |
 | [07 Exported ADT compatibility](arc07-exported-adt-compatibility/arc-plan.md) | Verify #9 on the port's chosen compiler and staged package. Validate one ADT-bearing htmx path or record the product no-op. | Arc01 package gate. Product application follows the relevant Arc02 path and gates only port work that uses the ADT boundary. | Active; historical Slice01 at72c7. Actual Arc02 owner acceptedb1 with source-backed boolean decision; Arc07 product/pin/composition reconciliation remains separately open |
-| [08 Console standard library](arc08-consl/arc-plan.md) | Stage `@lykn/consl` with one import for the 19 native methods, host extras and the two line helpers. Verify its adoption on the actual htmx logging path. | Arc01 package route for the library. Adoption follows the actual port caller and supplies the logging dependency evidence to Arc05. | Slices01–03 closed; Slice05 active independently; Slice04 blocked on Arc03 Slice09 accepted logging caller; formal composition/close open |
+| [08 Console standard library](arc08-consl/arc-plan.md) | Stage `@lykn/consl` with one import for the 19 native methods, host extras and the two line helpers. Verify its adoption on the actual htmx logging path. | Arc01 package route for the library. Adoption follows the actual port caller and supplies the logging dependency evidence to Arc05. | Slices01–03/05 closed; language promoted7fb021a3/CI green, Bookf6fc842 verified local. Slice04/formal close blocked on required public event/logAll/logNone/custom logger contract in Arc03 Slice09; accepted57b91 meta-error caller is partial substrate only |
 
 ## Definition of done
 
@@ -146,6 +146,11 @@ requires separate authority.
 
 ## Version history
 
+- 2026-12-14 v1.24 — Close Arc08 Slice05's four independently reconciled rows:
+  source aba88478 promoted7fb021a3 with successful CI, Book f6fc842 verified and
+  unpromoted. Preserve Arc03 S03 acceptance/status and refresh the precise
+  Slice04 gate: real meta parse-error caller exists at57b91, required public
+  logging contract still absent; no unilateral partial split or formal arc close.
 - 2026-12-14 v1.23 — Arc03 S03 closes six independently accepted bounded rows
   at57b91, with actual configuration/wildcard/fragment evidence and exact gates.
   S04 intake and range reconciliation completed before explicit source lease

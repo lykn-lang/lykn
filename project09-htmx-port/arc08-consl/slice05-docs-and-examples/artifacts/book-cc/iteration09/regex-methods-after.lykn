@@ -1,0 +1,12 @@
+(import "@lykn/consl" consl)
+
+;; test — boolean match
+(bind digits (regex "^\\d+$"))
+(consl:log-lines-with
+  (fn (:string text) (digits:test text))
+  #a("42" "hello"))
+
+;; exec — detailed match with groups
+(bind date-rx (regex "(\\d{4})-(\\d{2})-(\\d{2})"))
+(bind m (date-rx:exec "2026-04-15"))
+(consl:log-lines #a((get m 0) (get m 1)))
