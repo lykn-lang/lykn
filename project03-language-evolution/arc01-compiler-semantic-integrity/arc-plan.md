@@ -1,6 +1,7 @@
 ---
 project: project03-language-evolution
 arc: arc01-compiler-semantic-integrity
+version: "0.27"
 status: in-progress
 planned-release: unassigned
 depends-on: []
@@ -602,7 +603,7 @@ publication, hosted CI, new dependencies, corpus scan or next unit is authorized
 
 ## Version history
 
-2026-12-14 — Open S23 for the guard-only component of Project11's native
+2026-12-14 v0.27 — Open S23 for the guard-only component of Project11's native
 warning candidate after exact-release preflight. Structural diagnostics remain
 a separate held component; existing completion and public ADT owners unchanged.
 

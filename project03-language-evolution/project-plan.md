@@ -1,7 +1,7 @@
 ---
 project: project03-language-evolution
 status: research
-version: "1.78"
+version: "1.79"
 planned-release: "0.7.0"
 depends-on: ["project02-language-toolchain-alignment"]
 blocks: []
@@ -1188,6 +1188,10 @@ with their source and status distinctions. A future
 implementation definition of done is not established by this migration.
 
 ## Version history
+
+- 2026-12-14 v1.79 — Arc01 S23 opens the guarded-prior-row usefulness
+  correction and Book §4 on exact release7fb; the structural component and
+  other Project11 candidates remain held under their original owners.
 
 - 2026-12-14 v1.78. Closed Arc07 after exact source and Book verification.
   The source audit includes all 17 released Project 10 lessons.

@@ -1,7 +1,7 @@
 ---
 project: project11-adt-research
 status: active
-version: "1.6"
+version: "1.7"
 planned-release: null
 related: [project03-language-evolution, project07-core-library-research, project08-maintenance, project09-htmx-port]
 ---
@@ -124,6 +124,10 @@ subject evidence rules and future acceptance cases. Current compiler behavior
 is preserved in the audit. Implementation remains on hold.
 
 ## Version history
+
+- 2026-12-14 v1.7 — Project03 Arc01 S23 opens only the guard-warning
+  component with paired Book §4; structural diagnostics and all library and
+  wider coverage candidates retain their original held scope.
 
 - 2026-12-14 v1.0 — Open the cross-project ADT research home and record the
   current-support audit, backlog reconciliation and standard-library comparison.
