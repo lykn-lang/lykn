@@ -1,7 +1,7 @@
 # Arc07 S02 — native Rust fmt through the shared host
 
 2026-12-14; issued under the existing whole-arc Autonomous authorization.
-[Arc](../arc-plan.md), [ledger](ledger.md), current assignment [initial prompt](cc-prompt.md).
+[Arc](../arc-plan.md), [ledger](ledger.md), current assignment [correction01](cc-prompt-iteration01.md).
 Input is accepted S01/source9ff6e5f1c6759a9f2cdc261043c95e5ba782dc7e,
 tree14288c6c72840a1392ffc7088abe5fed97a3826d, clean dedicated
 `codex/cli-command-catalogue`. No new context/model or first-arc intake.
@@ -78,8 +78,12 @@ explicitly temporary and otherwise unchanged.
   non-Unix fs::copy convention (no inherited writable-fd ETXTBSY). Child has
   empty PATH, empty/no-project cwd, NO_COLOR1/remove FORCE_COLOR. Real Unicode/
   spaces and nested caller-relative operands work without Deno/workspace.
-- One Unix case has non-UTF8 cwd and operand, proving fmt and root help avoid
-  eager external-context encoding. Retain existing external
+- The full non-UTF8 cwd/existing operand/roothelp case is explicitly Linux:
+  initial Mac fixture mkdir returned EILSEQ before launch (native101,3pass/1fail).
+  Preserve it unchanged there; actual Linux execution is mandatory before arc
+  acceptance. A common Unix raw nonexistent nonUTF8 operand→readerror1 control
+  proves argument bytes reach native file I/O, not successful Mac filename/cwd
+  operation. No runtime skip/ignore or weaker Linux assertion. Retain existing external
   unrepresentable_context_path_fails_before_spawn behavior and native tail test.
 - Reuse S01 full plugins_executable controls, updating only interim description
   to native fmt where needed; exact root/nested arrays remain unchanged. Preserve
@@ -105,10 +109,11 @@ context/typed return/cold proof, without rereading unrelated history.
 CC writes only its execution/direct raw and proposed close; CDC owns all
 canonical acceptance/retro/bubble-up. Artifacts on need, no readiness packet.
 All helpers/validator/orchestration logic must be Lykn; product Rust tests and
-direct native CLI are proper. Correction budget0/5. Return leases before long
+direct native CLI are proper. Correction budget1/5 used. Return leases before long
 appends. No contributor remote actions or old witness budgets. Root disposes
 concrete final transport/normal CI effects under current standing authority.
 
 |Assignment|Predecessor|State|
 |---|---|---|
-|cc-prompt.md|accepted S01/source9ff|Issued initial S02; coherent readback then named lease. Corrections0/5.|
+|cc-prompt.md|accepted S01/source9ff|Issued/readback accepted; draft implementation8paths. First native_fmt101 from Mac fixture mkdir/EILSEQ before product launch,3other cases pass.|
+|cc-prompt-iteration01.md|uncommitted8path draft/initial native_fmt raw|Root-approved onefixturepath platform correction; full Linuxcase retained, commonUnix native-I/O negative; used1/5, actual LinuxFS proof still required.|
