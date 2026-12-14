@@ -2,7 +2,7 @@
 project: project09-htmx-port
 arc: arc08-consl
 status: active
-version: "1.5"
+version: "1.6"
 planned-release: null
 depends-on: [arc01-compatibility-baseline]
 related: [project07-core-library-research, project03-language-evolution]
@@ -25,7 +25,18 @@ release and publication are future decisions. Slice01 is closed and its
 
 ## Active execution authority
 
-**Current:** on 2026-12-14 Duncan authorized Slice02 only in the same Autonomous
+**Current Slice03:** Duncan authorized only the two iterable helpers in the same
+Sol6.1/high CDC and distinct Luna6/high CC/reviewer Autonomous Mode. Source is
+`.worktrees/project09-arc08-slice03`, branch
+`codex/project09-arc08-slice03-consl`, based on accepted 877c8cb8. See its
+[plan](slice03-iterable-log-helpers/slice-plan.md) and
+[assignment](slice03-iterable-log-helpers/cc-prompt.md). Root owns actual staged
+Deno/browser/native-error transport; CC owns package/tests and full gate; reviewer
+replays exact candidate separately. Endpoint is Slice03; no htmx/docs rollout,
+compiler expansion, integration or later slice is authorized. Prior authorities
+below are retained as historical context.
+
+On 2026-12-14 Duncan authorized Slice02 only in the same Autonomous
 Mode with Sol6.1/high CDC and the reused distinct Luna6/high CC/reviewer contexts.
 Its dedicated source is `.worktrees/project09-arc08-slice02`, branch
 `codex/project09-arc08-slice02-consl`, based directly on accepted fa6441ea;
@@ -248,6 +259,10 @@ Pin each slice and issue its assignment when execution is authorized.
 
 ## Version history
 
+- 2026-12-14 v1.6. Open Operator-approved Slice03 at accepted 877c8cb8 with
+  unary streaming/void/exception/normal iterator-cleanup and immutable owned
+  helper descriptors resolved before dispatch; reuse real staged Deno/browser
+  and native inspection-error fixtures. Slices04–05 remain pending.
 - 2026-12-14 v1.5. Close Slice02 after independent exact-candidate native host
   pass-through/invariant/staged browser proof and full-gate acceptance; preserve
   actual host differences and pre-integration/type limits. Later slices pending.
