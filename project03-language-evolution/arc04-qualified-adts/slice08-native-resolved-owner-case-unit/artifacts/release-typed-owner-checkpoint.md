@@ -17,6 +17,12 @@ The normal GitHub push fast-forwarded `ead939c3..345cdfcd` and a fresh
 remote query confirmed the exact published tip
 `345cdfcd30edd6e26a16e7713780d64ab6df9433`.
 
+The release checkout also rebuilt its local CLI successfully and used it
+to check a repeated `Packet` declaration. The CLI rejected the second
+declaration at its exact name span with empty stdout. The rebuilt binary
+SHA-256 was
+`9d89a96bd63ba852a55e1a79f0f9095e6173f07964820797523f40cf876d0ab9`.
+
 Use the freshly fetched remote release tip for future integrations.
 Rebase and revalidate divergent task work, then verify the remote tip
 after each authorized push. The next native lexical owner increment
