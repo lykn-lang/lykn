@@ -5,6 +5,7 @@
 (bind upstream-file "/private/tmp/lykn-p09-inventory.oOHLoIhs/core/htmx.min.js")
 (bind counts (new Map))
 (bind records (new Map))
+(bind pending-holds (new Map))
 
 (func response
   :args (:string body :string content-type)
@@ -113,6 +114,21 @@
     ("/pkg/htmx/runtime.js" (response (await (Deno:read-text-file (template package-root "/runtime.js"))) "text/javascript; charset=utf-8"))
     ("/pkg/htmx/mod.js" (response (await (Deno:read-text-file (template package-root "/mod.js"))) "text/javascript; charset=utf-8"))
     ("/pkg/htmx/browser.js" (response (await (Deno:read-text-file (template fixture-root "/browser.iife.js"))) "text/javascript; charset=utf-8"))
+    ("/release-parent"
+      (do
+        (bind mode (url:searchParams:get "mode"))
+        (bind run-id (url:searchParams:get "run"))
+        (bind name (url:searchParams:get "case"))
+        (bind key (template mode ":" run-id ":" name))
+        (bind pending (pending-holds:get key))
+        (if (and (valid-mode? mode) (valid-run-id? run-id) (= name "from-body-swap-parent") pending)
+          (do
+            (bind record (get pending "record"))
+            (set! record:holdRelease "manual")
+            (bind resolve (get pending "resolve"))
+            (resolve true)
+            (response "released" "text/plain; charset=utf-8"))
+          (new Response "no pending parent response for this mode/run/case" (obj :status 409)))))
     ("/receive"
       (do
         (bind name (?? (url:searchParams:get "case") "unknown"))
@@ -121,16 +137,36 @@
         (bind key (template mode ":" run-id ":" name))
         (if (and (valid-mode? mode) (valid-run-id? run-id) (valid-case? name))
           (do
-            (bind count (+ (?? (counts:get key) 0) 1))
             (bind body (if request:body (await (request:text)) ""))
+            (bind count (+ (?? (counts:get key) 0) 1))
             (counts:set key count)
-            (records:set key
+            (bind record
               (obj :mode mode :runId run-id :case name :method request:method
                    :path (+ url:pathname url:search)
                    :hx-request (request:headers:get "HX-Request")
+                   :hx-target (request:headers:get "HX-Target")
                    :hx-trigger (request:headers:get "HX-Trigger")
-                   :body body))
-            (response (template "<div id=\"response-" name "\">updated</div>") "text/html; charset=utf-8"))
+                   :body body
+                   :holdRelease (if (= name "from-body-swap-parent") "pending" "none")))
+            (records:set key record)
+            (if (= name "from-body-swap-parent")
+              (do
+                (bind resolve-cell (cell null))
+                (bind gate (new Promise (fn (:function resolve) (reset! resolve-cell resolve))))
+                (bind pending (obj :resolve (express resolve-cell) :record record :timer null))
+                (pending-holds:set key pending)
+                (set! pending:timer
+                  (setTimeout
+                    (fn ()
+                      (set! record:holdRelease "timeout")
+                      (bind resolve-parent (get pending "resolve"))
+                      (resolve-parent false))
+                    15000))
+                (await gate)
+                (clearTimeout pending:timer)
+                (pending-holds:delete key)
+                (response (template "<div id=\"response-" name "\">updated</div>") "text/html; charset=utf-8"))
+              (response (template "<div id=\"response-" name "\">updated</div>") "text/html; charset=utf-8")))
           (new Response "invalid mode, run identifier or case" (obj :status 400)))))
     ("/counts"
       (do

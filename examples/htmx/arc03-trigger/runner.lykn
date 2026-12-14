@@ -127,6 +127,18 @@
       (reset! updated (= element:textContent "updated"))))
   (express updated)))
 
+(async (func wait-cell-at-least
+  :args (:any counter :number expected :number timeout-ms)
+  :returns :boolean
+  :body
+  (bind started (Date:now))
+  (bind reached (cell (>= (express counter) expected)))
+  (while (and (not (express reached)) (< (- (Date:now) started) timeout-ms))
+    (do
+      (await (new Promise (fn (:function resolve) (setTimeout resolve 25))))
+      (reset! reached (>= (express counter) expected))))
+  (express reached)))
+
 (async (func run-native-focus-phase
   :args (:any form :any form-data :any button :any submitter-events :any assertions :any status :any native-focus-completed :string mode :string run-id :number expected-count :string phase :boolean trusted)
   :returns :void
@@ -159,6 +171,13 @@
   :body
   (bind query (new URLSearchParams (obj :mode mode :run run-id :case case-name)))
   (template "/receive?" (query:toString)))
+
+(func release-parent-path
+  :args (:string mode :string run-id)
+  :returns :string
+  :body
+  (bind query (new URLSearchParams (obj :mode mode :run run-id :case "from-body-swap-parent")))
+  (template "/release-parent?" (query:toString)))
 
 (func create-request-owner
   :args (:any api :string mode :string run-id :string case-name :string trigger)
@@ -405,26 +424,64 @@
       (filter-this:click)
       (record-value (express assertions) mode run-id "TR02-this-filter-positive" "upstream test/attributes/hx-trigger.js:1183-1192 this reference reads the current form" 1183 "real HTTP count after adding bar class" (await (wait-response-count mode run-id "filter-this" 1)) 1)
 
-      ;; Resolve real from targets at process time, then dispatch on those targets.
+      ;; Preserve the upstream body-listener child and parent innerHTML lifecycle.
       (bind from-body-parent (document:createElement "div"))
+      (set! from-body-parent:id "arc03-from-body-parent")
       (from-body-parent:setAttribute "hx-get" (request-path mode run-id "from-body-swap-parent"))
       (from-body-parent:setAttribute "hx-target" "this")
-      (from-body-parent:setAttribute "hx-swap" "outerHTML")
-      (bind from-body-owner (document:createElement "button"))
-      (prepare-from-owner api from-body-owner mode run-id "from-body" "arc03:fromBody from:body")
+      (from-body-parent:setAttribute "hx-swap" "innerHTML")
+      (bind from-body-owner (document:createElement "div"))
+      (set! from-body-owner:id "arc03-from-body-child")
+      (prepare-from-owner api from-body-owner mode run-id "from-body" "click from:body")
+      (from-body-owner:setAttribute "hx-target" "this")
+      (from-body-owner:setAttribute "hx-swap" "innerHTML")
       (from-body-parent:appendChild from-body-owner)
       (work-area:appendChild from-body-parent)
+      (bind from-body-settles (cell 0))
+      (bind from-body-settle-target (cell false))
+      (from-body-owner:addEventListener "htmx:afterSettle"
+        (fn (:any event)
+          (do
+            (swap! from-body-settles (fn (:number count) (+ count 1)))
+            (reset! from-body-settle-target (= event:target from-body-owner)))))
       (api:process from-body-parent)
       (bind from-body-data (get from-body-owner "htmx-internal-data"))
-      (document:body:dispatchEvent (new CustomEvent "arc03:fromBody" (obj :bubbles true :cancelable true)))
+      (document:body:click)
       (bind from-body-count (await (wait-response-count mode run-id "from-body" 1)))
-      (record-value (express assertions) mode run-id "TR04-from-body-first-settled" "upstream hx-trigger.js:651-676 nested from:body owner receives first body event" 651 "nested request owner has completed its real response" (await (wait-element-updated from-body-owner)) true)
+      (bind first-child-settled (await (wait-cell-at-least from-body-settles 1 5000)))
+      (record-value (express assertions) mode run-id "TR04-from-body-first-settled" "upstream hx-trigger.js:652-683 nested from:body owner receives first body click" 652 "first child request reached afterSettle on the actual child owner" (and first-child-settled (express from-body-settle-target) (await (wait-element-updated from-body-owner))) true)
+      (bind first-child-request (await (response-request mode run-id "from-body")))
+      (record-value (express assertions) mode run-id "TR04-from-body-child-target-header" "actual first child request target" 652 "HX-Target names the real child DIV" (if first-child-request first-child-request:hxTarget "missing") "arc03-from-body-child")
       (from-body-parent:click)
       (bind from-body-parent-count (await (wait-response-count mode run-id "from-body-swap-parent" 1)))
-      (bind from-body-detached (await (wait-owner-detached from-body-parent)))
-      (record-value (express assertions) mode run-id "TR04-from-body-cleanup-listeners" "upstream deinitializeNode deletes listenerInfos when owner swaps" 563 "old canonical record no longer owns listenerInfos after cleanup" (not (Object:hasOwn from-body-data "listenerInfos")) true)
-      (document:body:dispatchEvent (new CustomEvent "arc03:fromBody" (obj :bubbles true :cancelable true)))
-      (record-value (express assertions) mode run-id "TR04-from-body-detached-cleanup" "upstream hx-trigger.js:651-676 swapped parent removes its nested body listener" 651 "detached parent plus no second child request after another body event" (and from-body-detached (= (await (response-count mode run-id "from-body")) 1) (= from-body-parent-count 1)) true)
+      (record-observation (express assertions) mode run-id "TR04-from-body-parent-response-bound" "upstream hx-trigger.js:652-683 parent request is awaited with a bounded client wait" 652 "parent HTTP request recorded within five seconds" from-body-parent-count 1 (= from-body-parent-count 1))
+      (bind from-body-second-count (await (wait-response-count mode run-id "from-body" 2)))
+      (bind pending-parent-request (await (response-request mode run-id "from-body-swap-parent")))
+      (record-value (express assertions) mode run-id "TR04-from-body-parent-held" "real server holds the parent HTTP response after recording parent1" 652 "parent response is visibly pending before child2 settles" (if pending-parent-request pending-parent-request:holdRelease "missing") "pending")
+      (bind second-child-settled (await (wait-cell-at-least from-body-settles 2 5000)))
+      (bind child-connected-before-release (= (from-body-owner:getRootNode (obj :composed true)) document))
+      (bind child-content-before-release (= from-body-owner:textContent "updated"))
+      (bind parent-connected-before-release (= (from-body-parent:getRootNode (obj :composed true)) document))
+      (record-observation (express assertions) mode run-id "TR04-from-body-child2-lifecycle-bound" "upstream hx-trigger.js:652-683 child2 lifecycle has a bounded client wait" 652 "child2 afterSettle observed within five seconds before releasing parent" second-child-settled true second-child-settled)
+      (record-value (express assertions) mode run-id "TR04-from-body-second-settled-before-release" "upstream hx-trigger.js:652-683 parent click also reaches the body listener" 652 "child2 actually settled while parent response remains held and both owners are connected" (and second-child-settled child-connected-before-release child-content-before-release parent-connected-before-release (= from-body-second-count 2)) true)
+      (bind release-response (await (fetch (release-parent-path mode run-id))))
+      (bind release-result (await (release-response:text)))
+      (record-value (express assertions) mode run-id "TR04-from-body-parent-release" "actual server response control releases parent1 after child2 lifecycle" 652 "real hold release endpoint response" release-result "released")
+      (bind parent-request (await (response-request mode run-id "from-body-swap-parent")))
+      (record-value (express assertions) mode run-id "TR04-from-body-parent-release-mode" "server receipt distinguishes manual release from timeout fallback" 652 "real recorded hold release mode" (if parent-request parent-request:holdRelease "missing") "manual")
+      (record-value (express assertions) mode run-id "TR04-from-body-parent-target-header" "actual parent request target" 652 "HX-Target names the real parent DIV" (if parent-request parent-request:hxTarget "missing") "arc03-from-body-parent")
+      (bind from-body-parent-updated (await (wait-element-updated from-body-parent)))
+      (bind from-body-parent-connected (= (from-body-parent:getRootNode (obj :composed true)) document))
+      (bind from-body-child-detached (!= (from-body-owner:getRootNode (obj :composed true)) document))
+      (bind from-body-data-after (get from-body-owner "htmx-internal-data"))
+      (record-value (express assertions) mode run-id "TR04-from-body-parent-innerhtml" "upstream hx-trigger.js:652-683 parent innerHTML swap keeps the parent connected" 652 "parent remains connected after its actual innerHTML response" (and from-body-parent-updated from-body-parent-connected) true)
+      (record-value (express assertions) mode run-id "TR04-from-body-child-detached" "upstream hx-trigger.js:652-683 innerHTML removes its child" 652 "child is detached after actual parent response" from-body-child-detached true)
+      (record-value (express assertions) mode run-id "TR04-from-body-record-retained" "upstream deinitializeNode retains the canonical child record" 1675 "old detached child still reads the same internal record object" (= from-body-data from-body-data-after) true)
+      (record-value (express assertions) mode run-id "TR04-from-body-cleanup-listeners" "upstream deinitializeNode deletes listenerInfos when the child swaps out" 1675 "old canonical child record no longer owns listenerInfos after cleanup" (not (Object:hasOwn from-body-data-after "listenerInfos")) true)
+      (document:body:click)
+      (await (new Promise (fn (:function resolve) (setTimeout resolve 500))))
+      (record-value (express assertions) mode run-id "TR04-from-body-child-count-after-cleanup" "upstream hx-trigger.js:652-683 later body click finds no child listener" 652 "child count after bounded quiet interval" (await (response-count mode run-id "from-body")) 2)
+      (record-value (express assertions) mode run-id "TR04-from-body-parent-count-after-cleanup" "upstream hx-trigger.js:652-683 parent route count remains one" 652 "parent count after bounded quiet interval" (await (response-count mode run-id "from-body-swap-parent")) 1)
 
       (bind from-document-owner (document:createElement "button"))
       (prepare-from-owner api from-document-owner mode run-id "from-document" "arc03:fromDocument from:document")
