@@ -1,8 +1,8 @@
 ---
 project: project08-maintenance
 slice: slice05-formatter-layout
-version: "1.10"
-status: planned
+version: "1.11"
+status: active
 planned-release: null
 depends-on: []
 ---
@@ -10,7 +10,9 @@ depends-on: []
 # Readable, stable formatter layouts
 
 Primary owner of [GitHub #10](https://github.com/lykn-lang/lykn/issues/10).
-Planned; apply the [programme contract](../project-plan.md). No CC assignment.
+Active in Autonomous Mode for the source-preservation checkpoint. Apply the
+[programme contract](../project-plan.md) and the
+[current assignment](cc-prompt.md).
 
 ## Useful result and design gate
 
@@ -53,8 +55,9 @@ source changes tightly; corpus-wide formatting needs its own reviewed decision.
 
 ## Re-entry and exit
 
-Open implementation only after layout/width agreement, source-guided recipe and
-sizing. Supporting goldens/observations default to `artifacts/` when needed;
+Open source preservation with the scoped recipe and recorded authorization below.
+Open layout work after its representative layout decisions and concrete
+assignment. Supporting goldens/observations default to `artifacts/` when needed;
 product goldens belong in the source test home. Exit requires all [FL rows](ledger.md),
 independent golden/idempotence/semantic and required full-gate review, docs and
 affected authoring/book handoff. No claim of fresh runtime validation is made here.
@@ -119,21 +122,23 @@ verified [long-template reproduction](artifacts/release-formatter-baseline.md#lo
 as a supplemental preservation control. The i18n draft illustrates
 line breaks in ICU selector syntax while retaining a single literal.
 
-### Recommended layout and width policy for Operator review
+### Layout and width policy
 
 | Concern | Recommended policy and discriminator |
 | --- | --- |
-| Default and override | Start with **88 display columns** so the two existing 86-column authored lines can fit. Count the indent and both delimiters. Review the Unicode display-width model with combining and wide characters. Use 60 and 100 as narrow/wide controls; exceed the budget for indivisible tokens and preserved comment text. |
-| Configuration | Propose `lykn fmt --line-width N` over `fmt.lineWidth` in the nearest `project.json` found from the invocation directory, over the built-in default. Reuse existing project-root discovery. Keep `project.local.json` import-only. Require a positive integer and an explicit configuration diagnostic before writes. Decide the exact diagnostic and overflow behavior in the implementation recipe. |
+| Default and override | Use **88 display columns** so the two existing 86-column authored lines can fit. Count the indent and both delimiters. Review the Unicode display-width model with combining and wide characters. Use 60 and 100 as narrow/wide controls; exceed the budget for indivisible tokens and preserved comment text. |
+| Configuration | Use `lykn fmt --line-width N` over `fmt.lineWidth` in the nearest `project.json` found from the invocation directory, over the built-in default. Reuse existing project-root discovery. Keep `project.local.json` import-only. Require a positive integer and an explicit configuration diagnostic before writes. Decide the exact diagnostic and overflow behavior in the implementation recipe. |
 | Function and value grouping | Keep `(func name` together. Keep short `:args`, `:pre`, and `:returns` values with their labels. Use the concrete issue fixture and authored examples to decide where short `:body` values stay on the label line and where a body starts below its label. Preserve the approved standalone `async` wrapper, with the complete function indented under it. |
 | Binding and control boundaries | Use the scoped sequential binding group in collection folds, the nested groups in goal planning, the pipeline in record queries, and the `try`/`finally` layout in message channel. Include a typed/destructured binding control. Keep comments between entries and keep callbacks and seed values visibly aligned with their sibling arguments. |
 | Imports and package calls | Include the explicit `@lykn/consl` import and alias, colon calls, and an existing guide excerpt with `log-lines` or `log-lines-with`. Preserve token spelling, call boundaries, evaluation order and the distinction between conditional branches and sequential statements. |
 | Long strings | Wrap the call and its keyword arguments around a literal. Preserve bytes within quotes, including authored ICU selector line breaks, literal spaces, escapes and text newlines. Permit an indivisible long literal to exceed the width budget. Use both the selector-break specimen and an uninterrupted prose control. |
 | Modes | Preserve stdout preview, write mode and read-only check mode. Retain the existing read-only check precedence when both write and check are supplied unless the Operator prefers to reject the combination. Validate configuration before formatting any file. Keep malformed or unsupported inputs untouched. |
 
-The policies above are proposals. The pinned example approvals settle the
-reference corpus; FL-01 still records approval of the width, CLI/config
-contract, and the representative layout decisions the examples do not settle.
+On 2026-12-14 the Operator approved the **88-column default** and the
+override order of CLI over nearest project configuration over default.
+The pinned example approvals settle the reference corpus. FL-01 remains
+open for the width measurement details and representative layout decisions
+the examples do not settle.
 
 ### Recommended implementation and verification order
 
@@ -161,6 +166,38 @@ contract, and the representative layout decisions the examples do not settle.
    Run the full `make check` gate and independently assess the exact
    candidate. Use the runnable record-query pipeline for thread alignment;
    the legacy threading script still has its separate baseline runtime defect.
+
+## Current execution preflight
+
+On 2026-12-14 the Operator requested the i18n commit and opened #10 in
+Autonomous Mode with the existing selections. This dispatch runs through
+implementation, independent review and local evidence for the first
+source-preservation checkpoint. The later layout and width increment
+requires its representative layout decisions and separate assignment.
+
+| Role | Operator selection and ownership |
+| --- | --- |
+| CDC | Sol 6.1/high for design, scoped planning commits and acceptance reconciliation. |
+| CC | Luna 6/high, sole writer in `codex/lykn-10-formatter-layout` at `/Users/oubiwann/lab/lykn/lang/.worktrees/issue10-formatter-layout`. |
+| Independent reviewer | Separate Luna 6/high context, reads the committed candidate and runs checks in an isolated checkout. |
+
+Source parent `9f0623ba2f389b4b49b2686851cc50c6523d775e` is the clean local
+`release/0.6.x` commit with the reviewed multiline ICU example and guide.
+The 17 approved golden files match the earlier pin at `115eb9a4` byte
+for byte. Planning and evidence use `.worktrees/planning` on `planning`.
+The [CC assignment](cc-prompt.md) carries the concrete recipe and
+required-reading/readback contract. The checkpoint covers FL-P1 and FL-P2
+and supplies the preservation component of FL-03. No integration,
+publication or external mutation is included.
+
+**Readiness.** The canonical lexer already owns comments and token boundaries.
+Its normalized values alone lose the information reproduced in the
+[baseline](artifacts/release-formatter-baseline.md#observed-baseline).
+Borrowing UTF-8 source ranges reuses its grammar. Preserving top-level trivia,
+opaque forms and comment-containing bodies resolves the temporary layout
+boundary. Tests require a useful transformation of ordinary forms, round-trip
+source and runtime evidence, and no-write failures through the normal CLI.
+The canonical `make check` gate and independent verification apply to source.
 
 ## Parallel handoff for Project 09
 
@@ -214,3 +251,7 @@ of the port feasibility decision and of #9. Suggested task branch
   #10 reproduction, made source preservation an explicit technical
   prerequisite, and proposed width/configuration and verification policy.
   Added the Operator's long ICU string case with the exact-output control.
+
+- 2026-12-14 v1.11. Recorded the Operator-approved 88-column default and
+  override precedence, the committed ICU example, and the Autonomous Mode
+  source-preservation assignment at the clean task base.
