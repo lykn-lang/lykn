@@ -3,7 +3,7 @@ project: project09-htmx-port
 arc: arc08-consl
 slice: slice05-docs-and-examples
 status: active
-version: "1.5"
+version: "1.6"
 planned-release: null
 depends-on: [slice01-standard-console-package, slice02-live-host-members, slice03-iterable-log-helpers]
 related: [project10-surface-examples, project08-maintenance]
@@ -256,7 +256,8 @@ Five corrective iterations maximum. No automatic source integration/release.
 | 2026-12-14 | cc-prompt-iteration01.md | Actual contracts baseline fails before formatter; authorize two supported guard spellings and exact corrected-native output comparison; refresh actual Book baseline439/0 | continued by iteration02 |
 | 2026-12-14 | cc-prompt-iteration02.md | Explicitly approved904b13a5 composition at946f61ab releases four files, preserves current layouts and makes actual local first-program setup concrete | continued by iteration03 |
 | 2026-12-14 | cc-prompt-iteration03.md | Actual browser shim rejects static imports; retain valid no-import shim and document/use supported staged compiled-ESM route without runtime changes | continued by iteration04 |
-| 2026-12-14 | cc-prompt-iteration04.md | Duncan reviewed examples and requests both true threading double-log bodies use scalar log-lines; preserve branch boundaries, legacy failure and no #10 repin | active |
+| 2026-12-14 | cc-prompt-iteration04.md | Duncan reviewed examples and requests both true threading double-log bodies use scalar log-lines; preserve branch boundaries, legacy failure and no #10 repin | retained by iteration05 |
+| 2026-12-14 | cc-prompt-iteration05.md | Same-model parallel ordinary Book CC with exact sixteen-path ownership; main CC keeps language/nuanced Book and first-class LLM/public-guide authoring decisions | active |
 
 v1.1 refreshes the previously planned slice with actual source/book homes,
 explicit cherry-pick authority, preservation/golden boundaries and executable
@@ -287,3 +288,15 @@ reviewed layouts are approved in substance, and the seventeen exact hashes stay
 frozen without #10 adoption. Root supplied all33 successful native source paired-
 output baselines, including the documented macro continuation; Book compile-only
 coverage remains separately characterized.
+
+v1.6 records the root-authorized adapted staffing with an additional exact
+GPT-6 Luna/high implementation context for sixteen disjoint ordinary Book files,
+while the main Luna CC keeps language and nuanced Book work. The SAME distinct
+reviewer yields preflight and resumes exact final acceptance after the worker
+returns. Worker has no index/build/commit ownership; full book consolidation
+stays main CC. [Iteration05](cc-prompt-iteration05.md) gives exact paths and an
+isolated real focused-test route. This changes neither model/provider nor review
+floor. It also makes Duncan's explicit LLM authoring-guidance request first-class
+in source skill/public guide and the four-row walk. Numbered preserved input/
+staffing/user updates are not mislabeled as failed candidate reviews; none has
+occurred yet, and the five corrective-review-cycle limit remains intact.
