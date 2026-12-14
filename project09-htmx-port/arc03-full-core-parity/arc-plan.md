@@ -2,7 +2,7 @@
 project: project09-htmx-port
 arc: 03
 status: active
-version: "1.7"
+version: "1.8"
 planned-release: null
 ---
 
@@ -17,11 +17,18 @@ remote writes, publication and release are separate authorities.
 ## Current execution contract
 
 Canonical planning is branch `planning`, `.worktrees/planning`, under this
-established Project09 layout. Active source is branch `codex/project09-arc03-core-parity-verified`,
+established Project09 layout. Active source is branch `codex/project09-arc03-core-parity-s04-verified`,
 worktree `/Users/oubiwann/lab/lykn/lang/.worktrees/project09-arc03-core`, opening
 commit `fede5999b6b40bc4e35637e7edf95ae759445345` (verified release/0.6.x tip).
 Original proposal branch `codex/project09-arc03-core-parity` remains at357e.
 Successor recovery76088efa has the identical reviewed tree4cf0e98a; see history.
+The former verified branch is preserved at proposal6dc7bc75. Root authorized a
+new S04 successor from61ace767, restoring only its three fixture paths; new
+7ae800331952983f2668ae471eb51f2e146f33f3 and preserved6dc share full tree
+576f4b5cfa2d133330e2df5828da52f1887ffa29 and the same61ace parent. Both were
+independently checked. No existing ref, source content or generated/server byte
+was rewritten; the new commit has the required contiguous trailers. The same
+worktree and sole CC source ownership continue, without a correction-count reset.
 Do not synchronize the entire planning branch or disturb concurrent Arc08,
 scoped-let or other work. Each mutable source checkout has one owner: CC.
 CDC owns this arc's planning; root owns separate exact-commit gates and native
@@ -132,6 +139,12 @@ affected rows, owner and re-entry input; continue independent ready scope first.
 No missing evidence is converted into product parity or a justified no-op.
 
 ## Version history
+
+- v1.8, 2026-12-14: Record the explicitly authorized S04 source successor7ae
+  from61ace, full-tree equivalence with preserved6dc and unchanged source home/
+  compiler/output identities. The old verified proposal ref remains intact;
+  active lease moves to codex/project09-arc03-core-parity-s04-verified. The fifth
+  correction remains active with all original obligations and open arc rows.
 
 - v1.7, 2026-12-14: Retain S04 source-only raw-fragment predicate and direct-
   listener absent-target edges with actual FC-04/Slice08 and FC-05/Slice09

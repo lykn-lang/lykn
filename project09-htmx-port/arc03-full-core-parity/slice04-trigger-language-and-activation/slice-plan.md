@@ -1,6 +1,6 @@
 ---
 status: active
-version: "1.7"
+version: "1.8"
 ---
 
 # Ordinary trigger language and activation
@@ -29,10 +29,17 @@ Autonomous implementation is now dispatched. No Operator slice pause is needed.
   fixture paths, no product/package inputs. Frozen compiler419ea3e2 is unchanged.
   Prior CC explicitly released clean57 and stopped its owned8118 server.
 - Source home: /Users/oubiwann/lab/lykn/lang/.worktrees/project09-arc03-core,
-  codex/project09-arc03-core-parity-verified. Allowed paths and artifact ownership
+  codex/project09-arc03-core-parity-s04-verified. Allowed paths and artifact ownership
   are explicit in the prompt. Sole mutable source/output ownership is now
   arc03_trigger_cc. Root/reviewer use independent exact snapshots; unknown8116
   listener remains untouched. Verify8118 is free before any new owned fixture.
+- Root-authorized metadata successor:7ae800331952983f2668ae471eb51f2e146f33f3
+  has the same61ace767 parent and full tree576f4b5cfa2d133330e2df5828da52f1887ffa29
+  as preserved6dc7bc7529ea6cf53a2b9dd888c8b7b1e9084630. Only the three fixture
+  paths were restored onto the new branch and committed with contiguous trailers.
+  The former verified branch still points at6dc; no amend/rebase/existing-ref
+  rewrite occurred. Working tree and server/output bytes were unchanged after
+  restoration. Historical prompts/source contexts remain immutable.
 
 ## Source-grounded usable increment
 
@@ -288,7 +295,7 @@ evidence only; all six rows and complete45+15 reconciliation remain open.
 | cc-prompt-iteration02.md | 2026-12-14 | Iteration01;20bd forbidden inline fixture glue, unchecked reflection and coalesced form-presence guard | superseded;185c smoke and0c97 preview preserve provenance |
 | cc-prompt-iteration03.md | 2026-12-14 | Iteration02;0c97 actual generated runner uses workArea before declaration | superseded;259 executes120 observations across three transports, with fixture discrepancies preserved |
 | cc-prompt-iteration04.md | 2026-12-14 | Iteration03;259 token oracle and confounded cache lifecycle, retained truthy-fallback discriminator and existing TR-05 submitter source findings | superseded;619/439/5d79/259 scoped comparisons passed,61ace fixture failures preserved |
-| cc-prompt-iteration05.md | 2026-12-14 | Iteration04;61ace inherited-swap fixture confound and exact652 real response/topology recovery | active; full remaining original45+15 scope and all six open rows retained |
+| cc-prompt-iteration05.md | 2026-12-14 | Iteration04;61ace inherited-swap fixture confound and exact652 real response/topology recovery | active; recovered652 comparison green on equivalent7ae tree, full remaining original45+15 scope and all six open rows retained |
 
 Version1.6 preserves259's actual three-native/72-programmatic comparison and
 all51 matching HTTP keys without converting the seven failed expectations into
@@ -306,3 +313,10 @@ product defect claim. Iteration05 repairs the fixture with original652 parent
 retained/child removed/count2 boundaries and real bounded response control.
 All remaining original cases stay assigned; the five-correction limit is not
 reset by component packet labels or a topology rewrite.
+
+Version1.8 records the explicit new-branch metadata recovery from61ace to7ae,
+identical full tree with preserved6dc, and source lease continuity. Root reports
+the corrected652 group green173/173 per mode with real manual parent response
+release, parent retained/child removed and child2/parent1 after quiet. This is
+bounded group evidence under the existing fifth correction, not whole-slice
+acceptance or a reset. Remaining original witness implementation continues.
