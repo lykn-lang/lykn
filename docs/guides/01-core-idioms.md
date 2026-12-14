@@ -15,9 +15,10 @@ output, lykn/surface syntax throughout.
 
 **Strength**: MUST (compiler-enforced)
 
-**Summary**: Use `bind` for all values. When you genuinely need mutable
-state, wrap the initial value in `cell` and mutate via `swap!` or
-`reset!`.
+**Summary**: Choose the scope that fits the values: use `bind` for an
+immutable name in the surrounding scope and surface `let` for a sequential
+immutable group local to one body. When a value must change, wrap it in
+`cell` and mutate via `swap!` or `reset!`.
 
 ```lykn
 ;; Good — immutable bindings
@@ -41,21 +42,20 @@ state, wrap the initial value in `cell` and mutate via `swap!` or
 1
 ```
 
-**Rationale**: lykn eliminates JS's `const`/`let`/`var` distinction
-entirely. `bind` always emits `const` — the binding is immutable. When
-you need state that changes over time, `cell` makes mutation explicit
-and auditable: every mutation site is marked with `!` (`swap!`,
-`reset!`), and reading a cell requires `express`. There is no silent
-reassignment.
+**Rationale**: Surface `bind` and `let` both introduce immutable names.
+`bind` keeps the name in the surrounding scope; surface `let` keeps a
+sequential group within its body. Their values may still refer to mutable
+JavaScript objects, so use `cell` when the value itself must change. That
+makes mutation explicit and auditable: every cell update uses `swap!` or
+`reset!`, and reading a cell requires `express`. The explicit `kernel:let`
+escape remains available for JavaScript declaration interop.
 
 Grouped `bind` is sequential: later initializers can reference earlier
 names in the same form. Use it when those names should remain in the
-surrounding scope, such as values shared by later definitions. Use
-surface `let` for a related group that belongs only to one body.
-
-Use surface `let` when that sequential group belongs only to one expression
-body. Each initializer runs before its own binding is introduced, so a
-self-shadowing initializer still reads the outer value:
+surrounding scope, such as a deliberately shared module-level group used
+by later definitions. Use surface `let` for a related group that belongs
+only to one expression body. Each initializer runs before its own binding
+is introduced, so a self-shadowing initializer still reads the outer value:
 
 ```lykn
 (bind x 41)
@@ -81,8 +81,9 @@ pairs work as they do for grouped `bind`; use `cell` when a value must change.
 (equality) is a pervasive source of bugs.
 
 lykn eliminates this entirely: `(= a b)` compiles to `a === b` (strict
-equality). There is no assignment operator in surface syntax — all
-mutation goes through named forms (`bind`, `reset!`, `swap!`). Loose
+equality). There is no rebinding operator in surface syntax. Use `cell`
+with `reset!` or `swap!` for mutation; `bind` introduces a name but does
+not mutate an existing one. Loose
 equality (`==`) is only available via the `js:eq` escape hatch for the
 `== null` idiom. See DD-22 and `00-lykn-surface-forms.md`.
 
