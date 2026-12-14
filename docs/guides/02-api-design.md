@@ -61,20 +61,17 @@ natural.
 to provide defaults per-property.
 
 ```lykn
+(import "@lykn/consl" consl)
 ;; Good — per-property defaults via ??
 (func move
   :args (:object opts)
   :returns :array
   :body (array (?? opts:x 0) (?? opts:y 0)))
 
-(console:log (move (obj :x 3)))
-(console:log (move (obj)))
+(consl:log-lines-with move #a((obj :x 3) (obj)))
 ```
 
-```
-[ 3, 0 ]
-[ 0, 0 ]
-```
+The calls produce two native console entries: `[ 3, 0 ]` and `[ 0, 0 ]`.
 
 **Rationale**: `??` only triggers on `null`/`undefined`, preserving
 `0`, `""`, and `false` as valid values. This matches the per-property
@@ -178,18 +175,17 @@ via `for-of`. When it returns a collection, return a concrete array.
 ```
 
 ```lykn
+(import "@lykn/consl" consl)
 (func sum :args (:any items) :returns :number :body
   (bind total (cell 0))
   (for-of n items
     (swap! total (fn (:number t) (+ t n))))
   (express total))
 
-(console:log (sum #a(1 2 3 4 5)))
+(consl:log (sum #a(1 2 3 4 5)))
 ```
 
-```
-15
-```
+This produces the native console entry `15`.
 
 **Rationale**: Accepting iterables makes APIs composable with arrays,
 Sets, Maps, generators, and custom iterables. Returning arrays gives
@@ -284,6 +280,7 @@ internal reorganization.
 all side effects inside exported functions.
 
 ```lykn
+(import "@lykn/consl" consl)
 ;; Good — no side effects at module level
 (bind DEFAULT-TIMEOUT 5000)
 
@@ -296,7 +293,7 @@ all side effects inside exported functions.
     (?? options:timeout DEFAULT-TIMEOUT))))
 
 ;; Bad — side effect at import time
-(console:log "stats module loaded")
+(consl:log "stats module loaded")
 (bind db (await (connect "localhost:5432")))
 ```
 
@@ -638,6 +635,7 @@ external code.
 `Symbol:iterator` to work with `for-of`, spread, and destructuring.
 
 ```lykn
+(import "@lykn/consl" consl)
 ;; Good — class with Symbol.iterator via generator
 (class NumberRange ()
   (constructor (from to)
@@ -650,7 +648,7 @@ external code.
       (yield i))))
 
 ;; Works with all iteration consumers
-(for-of n (new NumberRange 1 5) (console:log n))
+(for-of n (new NumberRange 1 5) (consl:log n))
 (bind arr (array (spread (new NumberRange 1 5))))
 ```
 
@@ -693,6 +691,7 @@ boilerplate.
 `Symbol:iterator` returns a fresh, independent iterator.
 
 ```lykn
+(import "@lykn/consl" consl)
 ;; Good — many-times iterable (generator method on class)
 (class Evens ()
   (constructor (limit)
@@ -702,8 +701,8 @@ boilerplate.
       (yield i))))
 
 (bind evens (new Evens 10))
-(console:log (array (spread evens)))  ;; [0, 2, 4, 6, 8]
-(console:log (array (spread evens)))  ;; [0, 2, 4, 6, 8] — still works
+;; Each fresh iterator produces the same values.
+(consl:log-lines #a((array (spread evens)) (array (spread evens))))
 ```
 
 **Rationale**: One-time iterables silently produce incomplete results
@@ -720,11 +719,12 @@ safe to pass to multiple consumers.
 value or when a lookup finds nothing.
 
 ```lykn
+(import "@lykn/consl" consl)
 ;; Good — void functions return nothing (implicit undefined)
 (func log-message
   :args (:string msg)
   :returns :void
-  :body (console:log msg))
+  :body (consl:log msg))
 
 ;; Good — undefined for "not found" (matches Map:get)
 (func find-user :args (:string id) :returns :any
@@ -804,19 +804,17 @@ Promise automatically. Let callers choose their consumption style
 should not appear in `Object:keys`, `for-in`, or `JSON:stringify`.
 
 ```lykn
+(import "@lykn/consl" consl)
 ;; Good — Symbol key for internal metadata
 (bind META (Symbol "meta"))
 (bind item (obj :name "widget" :price 10))
 (set-symbol! item META (obj :version 1))
 
-(console:log (Object:keys item))
-(console:log (get item META))
+(consl:log-lines #a((Object:keys item) (get item META)))
 ```
 
-```
-[ "name", "price" ]
-{ version: 1 }
-```
+This produces two native console entries: `[ "name", "price" ]` and
+`{ version: 1 }`.
 
 **Rationale**: Symbol-keyed properties are non-enumerable by default,
 cannot collide with string keys, and operate at a separate meta level.

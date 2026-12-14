@@ -13,6 +13,7 @@
 ;; limitations under the License.
 ;; This Lykn adaptation uses a tagged status and a scripted transcript.
 ;; Run from the repository root: lykn run examples/surface/guessing-game.lykn
+(import "@lykn/consl" consl)
 
 (type GuessStatus TooHigh TooLow Correct)
 
@@ -47,4 +48,4 @@
     (if (= status Correct) (break)))
   (express transcript))
 
-(console:log (JSON:stringify (play-guesses 7 #a(10 1 5 7 2))))
+(consl:log (JSON:stringify (play-guesses 7 #a(10 1 5 7 2))))

@@ -221,9 +221,10 @@ Requires `--allow-net`.
 **Strength**: SHOULD-AVOID
 
 ```lykn
+(import "@lykn/consl" consl)
 (bind cmd (new Deno:Command "git" (obj :args #a("log" "--oneline"))))
 (bind output (await (cmd:output)))
-(console:log (-> (new TextDecoder) (:decode output:stdout)))
+(consl:log (-> (new TextDecoder) (:decode output:stdout)))
 ```
 
 Requires `--allow-run`.

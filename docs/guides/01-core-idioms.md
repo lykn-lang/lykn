@@ -4,10 +4,50 @@ Essential lykn idioms for writing clean, idiomatic surface code. These
 patterns leverage lykn's surface language — immutable bindings, required
 type annotations, controlled mutation via cells, strict equality by
 default, and short-circuit logical operators — to produce clean, safe
-JavaScript with no runtime dependencies.
+JavaScript without a mandatory Lykn runtime library; projects can opt into
+source packages such as `@lykn/consl` where they are available.
 
 Target environment: **Deno**, **ESM-only**, **`deno lint` + `deno fmt`** on compiled
 output, lykn/surface syntax throughout.
+
+## Console Output: Preserve Entries and Timing
+
+When a project has the local `@lykn/consl` package available, import its
+default binding once and use it for ordinary Lykn console operations. The
+package is not published yet; see the [local package setup](../../lib/consl/README.md#local-package-resolution).
+
+```lykn
+(import "@lykn/consl" consl)
+(bind record (obj :name "Ada"))
+(bind count 3)
+
+;; Same path, one result per call: keep the raw values and native inspection.
+(consl:log-lines #a(record count))
+
+;; One unary formatter runs for this value, logs one result, then advances.
+(func user-line :args (:string name) :returns :string :body
+  (template "User: " name))
+(consl:log-lines-with user-line #a("Ada" "Grace"))
+
+;; This remains one native console entry with three arguments.
+(consl:log "request failed:" 404 (obj :code "NotFound"))
+```
+
+Use `log-lines` only for consecutive one-result calls on the same execution
+path. It consumes the iterable one item at a time; with an array literal, the
+array elements are evaluated before the helper call. Keep direct calls when an
+element computation can have effects or throw before an earlier log would have
+happened. `log-lines-with` is for one shared unary formatter; it formats and
+logs the current input before advancing to the next.
+Do not combine calls from alternative branches, separate callbacks, or loops
+whose control boundary is part of the example. Keep a variadic native call as
+one `consl:log` call; joining, stringifying, or spreading its arguments changes
+native formatting and entry count.
+
+Compiler/reader specimens and quoted historical Lykn remain unchanged when
+their native `console` token is the subject. The browser development shim also
+cannot run static package imports; imported browser examples use compiled ESM
+and an import map instead.
 
 ---
 
@@ -21,6 +61,7 @@ immutable group local to one body. When a value must change, wrap it in
 `cell` and mutate via `swap!` or `reset!`.
 
 ```lykn
+(import "@lykn/consl" consl)
 ;; Good — immutable bindings
 (bind max-retries 3)
 (bind users #a())
@@ -35,12 +76,10 @@ immutable group local to one body. When a value must change, wrap it in
 ;; Good — controlled mutation via cell
 (bind counter (cell 0))
 (swap! counter (fn (:number n) (+ n 1)))
-(console:log (express counter))
+(consl:log (express counter))
 ```
 
-```
-1
-```
+This produces one native console entry containing `1`.
 
 **Rationale**: Surface `bind` and `let` both introduce immutable names.
 `bind` keeps the name in the surrounding scope; surface `let` keeps a
@@ -60,13 +99,13 @@ expression body. Each initializer runs before its own binding is
 introduced, so a self-shadowing initializer still reads the outer value:
 
 ```lykn
+(import "@lykn/consl" consl)
 (bind x 41)
-(console:log (let (x (+ x 1) y (* x 2)) (+ x y)) x)
+(consl:log (let (x (+ x 1) y (* x 2)) (+ x y)) x)
 ```
 
-```
-126 41
-```
+This call logs the local result `126` and the outer value `41` as one native
+console entry.
 
 `let` bindings are immutable and local to the body. Destructuring and typed
 pairs work as they do for grouped `bind`; use `cell` when a value must change.
@@ -174,15 +213,15 @@ expressions. Use plain strings for static text.
 ```
 
 ```lykn
+(import "@lykn/consl" consl)
 (bind name "world")
 (bind count 3)
 (bind msg (template "Hello, " name "! You have " count " items."))
-(console:log msg)
+(consl:log msg)
 ```
 
-```
-Hello, world! You have 3 items.
-```
+This produces one native console entry containing
+`Hello, world! You have 3 items.`
 
 **Rationale**: `template` compiles to JS template literals, which are
 more readable and support any expression in interpolation positions.
@@ -201,6 +240,7 @@ numeric addition) and harder to scan visually.
 `bind` or in function parameters.
 
 ```lykn
+(import "@lykn/consl" consl)
 ;; Good — destructure in binding
 (bind (object name email (default role "member")) user)
 
@@ -209,7 +249,7 @@ numeric addition) and harder to scan visually.
 
 ;; Good — destructure in loop
 (for-of (array index value) (arr:entries)
-  (console:log (template index ": " value)))
+  (consl:log (template index ": " value)))
 ```
 
 ```lykn
@@ -332,21 +372,20 @@ annotations and contracts. Use `fn` (or `lambda`) for inline callbacks.
 | `=>` (kernel) | Untyped anonymous functions | Arrow function |
 
 ```lykn
+(import "@lykn/consl" consl)
 (func double
   :args (:number x)
   :returns :number
   :body (* x 2))
-(console:log (double 21))
+(consl:log (double 21))
 
 (bind items #a(1 2 3 4))
 (bind doubled (items:map (fn (:number x) (* x 2))))
-(console:log doubled)
+(consl:log doubled)
 ```
 
-```
-42
-[ 2, 4, 6, 8 ]
-```
+The function call produces one native entry containing `42`; after the
+intervening array mapping, the second call logs `[ 2, 4, 6, 8 ]`.
 
 **Rationale**: `func` provides runtime type checking, contracts
 (`:pre`/`:post`), and multi-clause dispatch. `fn` is concise for
@@ -491,6 +530,7 @@ kernel declarations or the explicit `(kernel:let name value)` escape.
 `kernel:let` remains the explicit mutable declaration escape.
 
 ```lykn
+(import "@lykn/consl" consl)
 ;; bind is immutable — the binding cannot change
 (bind config (obj :debug false))
 ;; config cannot be reassigned — there is no assignment operator
@@ -498,7 +538,7 @@ kernel declarations or the explicit `(kernel:let name value)` escape.
 ;; For mutable state, use cell
 (bind counter (cell 0))
 (swap! counter (fn (:number n) (+ n 1)))
-(console:log (express counter))
+(consl:log (express counter))
 
 ;; For object updates, use assoc (returns a new object)
 (bind updated-config (assoc config :debug true))
@@ -557,6 +597,7 @@ in place.
 unique-value collections when keys are dynamic or non-string.
 
 ```lykn
+(import "@lykn/consl" consl)
 ;; Good — Map for dynamic keys
 (bind cache (new Map))
 (cache:set user-obj (compute-expensive-result user-obj))
@@ -565,7 +606,7 @@ unique-value collections when keys are dynamic or non-string.
 ;; Good — Set for uniqueness
 (bind visited (new Set))
 (visited:add url)
-(if (visited:has url) (console:log "skip"))
+(if (visited:has url) (consl:log "skip"))
 ```
 
 **When to use `obj`**: For fixed-shape records with known string keys
@@ -704,13 +745,14 @@ counters), use the kernel `for` form. In practice, `for-of` covers
 the vast majority of iteration needs.
 
 ```lykn
+(import "@lykn/consl" consl)
 ;; for-of — each iteration gets a fresh immutable binding
 (for-of item items
-  (console:log item))
+  (consl:log item))
 
 ;; C-style for loop (kernel form — let counter is implicit)
 (for (let i 0) (< i items:length) (++ i)
-  (console:log (get items i)))
+  (consl:log (get items i)))
 ```
 
 ---
@@ -826,6 +868,7 @@ cannot be silently modified.
 `continue`, and `await` — `.forEach()` does not.
 
 ```lykn
+(import "@lykn/consl" consl)
 ;; Good — for-of supports break, continue
 (for-of item items
   (if item:skip (continue))
@@ -834,7 +877,7 @@ cannot be silently modified.
 
 ;; Good — for-of with index via entries
 (for-of (array i item) (items:entries)
-  (console:log (template i ": " item)))
+  (consl:log (template i ": " item)))
 
 ;; Good — for-of with await (sequential execution)
 (for-of item items
@@ -891,22 +934,18 @@ the top level of indentation.
 (`:name`) for keys. Keywords auto-convert to camelCase string keys.
 
 ```lykn
+(import "@lykn/consl" consl)
 ;; Good — keywords for keys
 (bind user (obj :first-name "Alice" :last-name "Smith" :age 30))
-(console:log user:first-name)
+(consl:log user:first-name)
 (bind updated (assoc user :age 31))
-(console:log updated:age)
+(consl:log updated:age)
 (bind public-user (dissoc user :age))
-(console:log public-user:first-name)
-(console:log public-user:age)
+(consl:log-lines #a(public-user:first-name public-user:age))
 ```
 
-```
-Alice
-31
-Alice
-undefined
-```
+These calls produce the native entries `Alice`, `31`, `Alice`, and
+`undefined`, in order.
 
 **Rationale**: Keywords are compile-time markers, not runtime values.
 They provide a clean, consistent syntax for object construction and
@@ -925,8 +964,9 @@ just as it does to identifiers.
 compiles to `.` access with automatic camelCase conversion.
 
 ```lykn
+(import "@lykn/consl" consl)
 ;; Good — colon syntax
-(console:log "hello")
+(consl:log "hello")
 (bind len items:length)
 (bind name user:first-name)
 (bind result (Math:floor (* (Math:random) 100)))
@@ -953,9 +993,10 @@ where the property name is a variable or expression.
 are short-circuit operators, not function calls.
 
 ```lykn
+(import "@lykn/consl" consl)
 ;; Good — surface logical operators
 (if (and (> x 0) (< x 100))
-  (console:log "in range"))
+  (consl:log "in range"))
 
 (bind result (or cached-value (compute-fresh)))
 
@@ -964,7 +1005,7 @@ are short-circuit operators, not function calls.
 
 ;; Variadic — chain left-to-right
 (if (and a b c d)
-  (console:log "all truthy"))
+  (consl:log "all truthy"))
 ```
 
 **Rationale**: Every Lisp dialect uses `and`/`or`/`not` for logical
@@ -984,6 +1025,7 @@ are not idiomatic in surface code. See DD-22.
 exhaustive pattern matching.
 
 ```lykn
+(import "@lykn/consl" consl)
 ;; Define a tagged union
 (type Result
   (Ok :any value)
@@ -1008,6 +1050,7 @@ exhaustive pattern matching.
 | Guard | `((Ok v) :when (> v 0) ...)` | ADT + condition |
 
 ```lykn
+(import "@lykn/consl" consl)
 (type Result
   (Ok :any value)
   (Err :string message))
@@ -1017,14 +1060,11 @@ exhaustive pattern matching.
     ((Ok v) (template "Success: " v))
     ((Err msg) (template "Error: " msg))))
 
-(console:log (handle-result (Ok 42)))
-(console:log (handle-result (Err "not found")))
+(consl:log-lines #a((handle-result (Ok 42)) (handle-result (Err "not found"))))
 ```
 
-```
-Success: 42
-Error: not found
-```
+The helper emits `Success: 42` and `Error: not found` as separate native
+console entries.
 
 **Rationale**: `type` + `match` replaces the common JS pattern of
 switch-on-string or if-chains with runtime-checked, exhaustive

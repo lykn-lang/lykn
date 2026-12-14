@@ -68,6 +68,7 @@ remove checks in production builds.
 compile-time return value checking.
 
 ```lykn
+(import "@lykn/consl" consl)
 ;; Good — return type checked
 (func parse-port
   :args (:string input)
@@ -80,7 +81,7 @@ compile-time return value checking.
 
 ;; Good — :void for side-effect functions
 (func log-message :args (:string msg) :returns :void
-  :body (console:log msg))
+  :body (consl:log msg))
 
 ;; Good — :any when return type varies
 (func find-user :args (:string id) :returns :any
@@ -131,6 +132,7 @@ generates all the boilerplate.
 dispatch — the compiler throws if no pattern matches.
 
 ```lykn
+(import "@lykn/consl" consl)
 (type Shape
   (Circle :number radius)
   (Rect :number width :number height)
@@ -155,16 +157,10 @@ dispatch — the compiler throws if no pattern matches.
     ((Rect w h) (* w h))
     ((Triangle b h) (/ (* b h) 2))))
 
-(console:log (area (Circle 5)))
-(console:log (area (Rect 3 4)))
-(console:log (area (Triangle 6 10)))
+(consl:log-lines-with area #a((Circle 5) (Rect 3 4) (Triangle 6 10)))
 ```
 
-```
-78.53981633974483
-12
-30
-```
+This produces the native console entries `78.53981633974483`, `12`, and `30`.
 
 **Rationale**: `match` replaces JS `switch` on discriminant properties.
 When the last clause is not a wildcard, the compiler adds a `throw`
@@ -337,18 +333,15 @@ operand types. This is a JS fact that lykn inherits.
 ```
 
 ```lykn
-(console:log (= NaN NaN))
-(console:log (Number:isNaN NaN))
-(console:log (Number:isNaN "abc"))
-(console:log (Number:isNaN 42))
+(import "@lykn/consl" consl)
+(consl:log-lines #a(
+  (= NaN NaN)
+  (Number:isNaN NaN)
+  (Number:isNaN "abc")
+  (Number:isNaN 42)))
 ```
 
-```
-false
-true
-false
-false
-```
+This produces the native console entries `false`, `true`, `false`, and `false`.
 
 **Note**: lykn's `:number` type annotation rejects NaN at function
 boundaries, preventing NaN from entering your functions in the first
@@ -481,15 +474,16 @@ a closed set of constants. In lykn, use `type` with zero-field
 variants.
 
 ```lykn
+(import "@lykn/consl" consl)
 ;; Good — type replaces frozen enum objects
 (type LogLevel Debug Info Warn ErrorLevel)
 
 (func log :args (:string message :any level) :returns :void :body
   (match level
-    (Debug (console:debug message))
-    (Info (console:info message))
-    (Warn (console:warn message))
-    (ErrorLevel (console:error message))))
+    (Debug (consl:debug message))
+    (Info (consl:info message))
+    (Warn (consl:warn message))
+    (ErrorLevel (consl:error message))))
 
 (log "Server started" Info)
 ```

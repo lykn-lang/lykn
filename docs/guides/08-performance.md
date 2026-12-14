@@ -20,11 +20,12 @@ output, lykn/surface syntax throughout.
 identify the bottleneck, then optimize only that path.
 
 ```lykn
+(import "@lykn/consl" consl)
 ;; Good — measure before optimizing
 (bind start (performance:now))
 (bind result (process-data large-data-set))
 (bind elapsed (- (performance:now) start))
-(console:log (template "processData: " (elapsed:toFixed 2) "ms"))
+(consl:log (template "processData: " (elapsed:toFixed 2) "ms"))
 ```
 
 **The performance discipline**:
@@ -62,13 +63,14 @@ implementation alternatives.
 code paths.
 
 ```lykn
+(import "@lykn/consl" consl)
 (async (func load-and-process :args (:string path) :returns :any :body
   (bind t0 (performance:now))
   (bind raw (await (Deno:readTextFile path)))
   (bind t1 (performance:now))
   (bind result (process-data raw))
   (bind t2 (performance:now))
-  (console:log (template "Read: " (-> (- t1 t0) (:toFixed 2)) "ms, Process: " (-> (- t2 t1) (:toFixed 2)) "ms"))
+  (consl:log (template "Read: " (-> (- t1 t0) (:toFixed 2)) "ms, Process: " (-> (- t2 t1) (:toFixed 2)) "ms"))
   result))
 ```
 

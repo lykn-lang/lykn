@@ -136,17 +136,18 @@ The bindings do not escape the body. As with `bind`, the binding itself is
 immutable, though an object or array value is not frozen.
 
 ```lykn
+(import "@lykn/consl" consl)
+
 (bind x 41)
-(console:log
+(consl:log
   (let (x (+ x 1)
         y (* x 2))
     (+ x y))
   x)
 ```
 
-```
-126 41
-```
+The call logs the computed value followed by the unchanged outer `x`:
+`126 41`.
 
 Typed pairs use `:type name initializer`; destructuring patterns, discards,
 and defaults are also supported. Initializers and destructuring defaults are
@@ -211,23 +212,21 @@ points.
 **Putting it together:**
 
 ```lykn
+(import "@lykn/consl" consl)
+
 (bind x 42)
-(console:log x)
+(consl:log x)
 
 (bind counter (cell 0))
-(console:log (express counter))
+(consl:log (express counter))
 (swap! counter (=> (n) (+ n 1)))
-(console:log (express counter))
+(consl:log (express counter))
 (reset! counter 99)
-(console:log (express counter))
+(consl:log (express counter))
 ```
 
-```
-42
-0
-1
-99
-```
+The successive reads log `42`, `0`, `1`, and `99`; each read is kept
+next to the state operation it demonstrates.
 
 ---
 
@@ -294,10 +293,12 @@ Multi-expression body:
 `:returns :void` suppresses return value and return-type check:
 
 ```lykn
+(import "@lykn/consl" consl)
+
 (func greet
   :args (:string name)
   :returns :void
-  :body (console:log name))
+  :body (consl:log name))
 ```
 
 **Supported type annotations:**
@@ -369,14 +370,16 @@ pair would go. Every field inside the pattern requires a type keyword.
 
 ```lykn
 ;; Array destructuring with rest
+(import "@lykn/consl" consl)
+
 (func first-and-rest
   :args ((array :number head (rest :number tail)))
-  :body (console:log head tail))
+  :body (consl:log head tail))
 
 ;; Mixed destructured + simple
 (func handler
   :args ((object :string method :string url) :any body)
-  :body (console:log method url body))
+  :body (consl:log method url body))
 ```
 
 **Default values** (DD-25.1) — `(default :type name value)` inside
@@ -429,7 +432,9 @@ With `:any` (no type check):
 With destructured params (DD-25):
 
 ```lykn
-(fn ((object :string name :number age)) (console:log name age))
+(import "@lykn/consl" consl)
+
+(fn ((object :string name :number age)) (consl:log name age))
 ```
 
 ### lambda (surface) — alias for fn
@@ -495,30 +500,28 @@ Without `:yields`:
 **Putting it together:**
 
 ```lykn
+(import "@lykn/consl" consl)
+
 (func add
   :args (:number a :number b)
   :returns :number
   :body (+ a b))
-(console:log (add 3 4))
+(consl:log (add 3 4))
 
 (func greet
   :args (:string name)
   :returns :void
-  :body (console:log (template "Hello, " name "!")))
+  :body (consl:log (template "Hello, " name "!")))
 (greet "world")
 
 (func double
   :args (:number x) :returns :number
   :post (> ~ x)
   :body (* x 2))
-(console:log (double 5))
+(consl:log (double 5))
 ```
 
-```
-7
-Hello, world!
-10
-```
+These examples log `7`, then `Hello, world!`, then `10`.
 
 ---
 
@@ -530,6 +533,8 @@ Define tagged constructors. Each constructor is a function (or constant
 for zero-field variants) that returns `{ tag: "Name", ...fields }`.
 
 ```lykn
+(import "@lykn/consl" consl)
+
 (type Option (Some :any value) None)
 ```
 
@@ -658,25 +663,20 @@ ADT pattern:
 (bind a (Some 42))
 (bind b None)
 
-(console:log (match a
-  ((Some v) v)
-  (None "nothing")))
-
-(console:log (match b
-  ((Some v) v)
-  (None "nothing")))
-
-(console:log (match 404
-  (200 "ok")
-  (404 "not found")
-  (_ "unknown")))
+(consl:log-lines #a(
+  (match a
+    ((Some v) v)
+    (None "nothing"))
+  (match b
+    ((Some v) v)
+    (None "nothing"))
+  (match 404
+    (200 "ok")
+    (404 "not found")
+    (_ "unknown"))))
 ```
 
-```
-42
-nothing
-not found
-```
+The three results are logged in order: `42`, `nothing`, and `not found`.
 
 ---
 
@@ -748,23 +748,21 @@ With an expression:
 **Putting it together:**
 
 ```lykn
+(import "@lykn/consl" consl)
+
 (bind user (obj :name "Duncan" :age 42))
-(console:log user:name)
-(console:log user:age)
+(consl:log user:name)
+(consl:log user:age)
 
 (bind updated (assoc user :age 43))
-(console:log updated:age)
+(consl:log updated:age)
 
 (bind items #a(1 2 3))
-(console:log (conj items 4))
+(consl:log (conj items 4))
 ```
 
-```
-Duncan
-42
-43
-[ 1, 2, 3, 4 ]
-```
+The calls log the original name and age, the updated age, then the
+appended array: `Duncan`, `42`, `43`, `[1, 2, 3, 4]`.
 
 ---
 
@@ -824,14 +822,14 @@ The null check uses `== null` (loose equality), which catches both
 **Putting it together:**
 
 ```lykn
-(console:log (-> 5 (+ 3) (* 2)))
-(console:log (-> "hello world" (:to-upper-case)))
+(import "@lykn/consl" consl)
+
+(consl:log-lines #a(
+  (-> 5 (+ 3) (* 2))
+  (-> "hello world" (:to-upper-case))))
 ```
 
-```
-16
-HELLO WORLD
-```
+The results are `16` and `HELLO WORLD`.
 
 ---
 
@@ -936,9 +934,11 @@ wrapper.
 
 ```lykn
 ;; Statement position — sequence with no value flow
+(import "@lykn/consl" consl)
+
 (do
-  (console:log "step 1")
-  (console:log "step 2"))
+  (consl:log "step 1")
+  (consl:log "step 2"))
 
 ;; Expression position — value of `(+ a b)` flows out
 (bind result
@@ -956,9 +956,11 @@ See DD-50.5 for full position-aware emission rules.
 ### if / ? (ternary)
 
 ```lykn
+(import "@lykn/consl" consl)
+
 (if (> x 0)
-  (console:log "positive")
-  (console:log "non-positive"))
+  (consl:log "positive")
+  (consl:log "non-positive"))
 ```
 
 Ternary expression:
@@ -1028,17 +1030,23 @@ for ordered predicate chains, and `match` for structural or ADT dispatch.
 ### for-of / while / for / do-while
 
 ```lykn
-(for-of item items (console:log item))
+(import "@lykn/consl" consl)
+
+(for-of item items (consl:log item))
 ```
 
 ```lykn
-(while (> n 0) (console:log n) (= n (- n 1)))
+(import "@lykn/consl" consl)
+
+(while (> n 0) (consl:log n) (= n (- n 1)))
 ```
 
 C-style for:
 
 ```lykn
-(for (let i 0) (< i 10) (++ i) (console:log i))
+(import "@lykn/consl" consl)
+
+(for (let i 0) (< i 10) (++ i) (consl:log i))
 ```
 
 The first three forms are the initializer, test, and update headers. The
@@ -1049,7 +1057,9 @@ body.
 do-while:
 
 ```lykn
-(do-while (> n 0) (console:log n) (= n (- n 1)))
+(import "@lykn/consl" consl)
+
+(do-while (> n 0) (consl:log n) (= n (- n 1)))
 ```
 
 The test is the first form. Every following form runs in order as a statement
@@ -1058,9 +1068,11 @@ in the loop body.
 ### try / catch / finally
 
 ```lykn
+(import "@lykn/consl" consl)
+
 (try
   (risky)
-  (catch e (console:log e))
+  (catch e (consl:log e))
   (finally (cleanup)))
 ```
 
@@ -1073,9 +1085,11 @@ in the loop body.
 ### switch / break / continue
 
 ```lykn
+(import "@lykn/consl" consl)
+
 (switch status
-  ("ok" (console:log "good") (break))
-  (default (console:log "bad")))
+  ("ok" (consl:log "good") (break))
+  (default (consl:log "bad")))
 ```
 
 ---
@@ -1150,16 +1164,12 @@ Radix literals are evaluated at read time and compiled as plain numbers.
 **Putting it together:**
 
 ```lykn
-(console:log #a(1 2 3))
-(console:log #16rff)
-(console:log #2r11110000)
+(import "@lykn/consl" consl)
+
+(consl:log-lines #a(#a(1 2 3) #16rff #2r11110000))
 ```
 
-```
-[ 1, 2, 3 ]
-255
-240
-```
+The three logged values are `[1, 2, 3]`, `255`, and `240`.
 
 ---
 
@@ -1212,20 +1222,17 @@ accepts exactly one argument.
 **Putting it together:**
 
 ```lykn
-(console:log (= 1 1))
-(console:log (!= 1 2))
-(console:log (and true true false))
-(console:log (or false false 42))
-(console:log (not false))
+(import "@lykn/consl" consl)
+
+(consl:log-lines #a(
+  (= 1 1)
+  (!= 1 2)
+  (and true true false)
+  (or false false 42)
+  (not false)))
 ```
 
-```
-true
-true
-false
-42
-true
-```
+The five results are `true`, `true`, `false`, `42`, and `true`.
 
 ### Comparison (kernel)
 
@@ -1276,16 +1283,16 @@ Define compile-time macros with quasiquote templates:
 After definition, `when` expands at compile time:
 
 ```lykn
+(import "@lykn/consl" consl)
+
 (when true
-  (console:log "it works"))
+  (consl:log "it works"))
 
 (when false
-  (console:log "you should not see this"))
+  (consl:log "you should not see this"))
 ```
 
-```
-it works
-```
+The first branch logs `it works`; the second branch emits no log.
 
 ### import-macros
 

@@ -11,6 +11,8 @@
 ;; limitations under the License.
 ;; This Lykn adaptation keeps curried numerals and bounds construction at 25.
 
+(import "@lykn/consl" consl)
+
 ;; A numeral has shape increment → seed → result. :function records its callable
 ;; boundary; the nested callable shape is described here rather than overtyped.
 (func zero-numeral
@@ -43,7 +45,7 @@
   :body
   ((numeral (fn (:number value) (+ value 1))) 0))
 
-(console:log
+(consl:log
   (JSON:stringify
     (Array:from #a(0 3 5 25)
       (fn (:number count)

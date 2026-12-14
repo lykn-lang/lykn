@@ -1,5 +1,6 @@
 ; lykn surface syntax — threading macros and conditional binding
 ; Demonstrates ->, ->>, some->, some->>, if-let, and when-let.
+(import "@lykn/consl" consl)
 
 ;; --- Thread-first: -> ---
 
@@ -9,7 +10,7 @@
       (str:toUpperCase)
       (str:slice 0 5)))
 
-(console:log "thread-first:" greeting)
+(consl:log "thread-first:" greeting)
 
 ;; --- Thread-first with function calls ---
 
@@ -24,7 +25,7 @@
   :body (* a b))
 
 (bind computed (-> 5 (add 3) (multiply 2)))
-(console:log "5 + 3 then * 2:" computed)
+(consl:log "5 + 3 then * 2:" computed)
 
 ;; --- Thread-last: ->> ---
 
@@ -36,7 +37,7 @@
        (map (fn (:number n) (* n 10)))
        (reduce (fn (:number acc :number n) (+ acc n)) 0)))
 
-(console:log "sum of evens*10:" total)
+(consl:log "sum of evens*10:" total)
 
 ;; --- Nil-safe threading: some-> ---
 
@@ -55,8 +56,10 @@
           (get :city)
           (str:toUpperCase)))
 
-(console:log "city:" city)
-(console:log "missing:" missing-city)
+(consl:log-lines
+  #a(
+    (template "city: " city)
+    (template "missing: " missing-city)))
 
 ;; --- Nil-safe thread-last: some->> ---
 
@@ -72,7 +75,7 @@
            (find-first (fn (:any x) (> x 3)))
            (multiply 10)))
 
-(console:log "some->> result:" result)
+(consl:log "some->> result:" result)
 
 ;; --- if-let with ADT patterns ---
 
@@ -88,12 +91,12 @@
     NotFound))
 
 (if-let ((Found name age) (lookup 1))
-  (console:log "found:" name "age:" age)
-  (console:log "not found"))
+  (consl:log "found:" name "age:" age)
+  (consl:log "not found"))
 
 (if-let ((Found name age) (lookup 99))
-  (console:log "found:" name "age:" age)
-  (console:log "not found"))
+  (consl:log "found:" name "age:" age)
+  (consl:log "not found"))
 
 ;; --- if-let with simple binding (nil check) ---
 
@@ -103,18 +106,20 @@
   :body (if (= id 1) "Duncan" null))
 
 (if-let (name (maybe-name 1))
-  (console:log "got name:" name)
-  (console:log "no name"))
+  (consl:log "got name:" name)
+  (consl:log "no name"))
 
 (if-let (name (maybe-name 99))
-  (console:log "got name:" name)
-  (console:log "no name"))
+  (consl:log "got name:" name)
+  (consl:log "no name"))
 
 ;; --- when-let for side effects ---
 
 (when-let ((Some v) (Some 42))
-  (console:log "value present:" v)
-  (console:log "doubled:" (* v 2)))
+  (consl:log-lines
+    #a(
+      (template "value present: " v)
+      (template "doubled: " (* v 2)))))
 
 (when-let ((Some v) None)
-  (console:log "this will not print:" v))
+  (consl:log "this will not print:" v))

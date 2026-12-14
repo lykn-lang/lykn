@@ -187,7 +187,7 @@ traces identify the error type.
 ```
 
 **Rationale**: Without a custom `:name`, all subclasses display as
-"Error" in stack traces and `console:error` output.
+"Error" in stack traces and `consl:error` output.
 
 ---
 
@@ -227,6 +227,7 @@ reject, and is appropriate for batch validation.
 unexpected errors. Always log, handle, or rethrow.
 
 ```lykn
+(import "@lykn/consl" consl)
 ;; Bad — swallows everything
 (try (risky-operation) (catch e))
 
@@ -242,7 +243,7 @@ unexpected errors. Always log, handle, or rethrow.
 (try
   (risky-operation)
   (catch e
-    (console:error "risky-operation failed:" e)
+    (consl:error "risky-operation failed:" e)
     (throw e)))
 ```
 
@@ -357,6 +358,7 @@ blocks.
 Unhandled rejections terminate Deno.
 
 ```lykn
+(import "@lykn/consl" consl)
 ;; Good — async/await with try/catch
 (async (func run :returns :void :body
   (try
@@ -364,7 +366,7 @@ Unhandled rejections terminate Deno.
     (bind result (await (process data)))
     (await (save result))
     (catch err
-      (console:error "Pipeline failed:" err)))))
+      (consl:error "Pipeline failed:" err)))))
 
 ;; Bad — dangling Promise, rejection lost
 (fetch-data url)
@@ -435,6 +437,7 @@ separate `:catch` avoids this gap.
 failures, use `Promise:allSettled` instead of `Promise:all`.
 
 ```lykn
+(import "@lykn/consl" consl)
 ;; Good — inspect each outcome independently
 (bind results (await (Promise:allSettled #a(
   (fetch "/api/users")
@@ -444,7 +447,7 @@ failures, use `Promise:allSettled` instead of `Promise:all`.
 (for-of result results
   (if (= result:status "fulfilled")
     (process-response result:value)
-    (console:warn "Request failed:" result:reason)))
+    (consl:warn "Request failed:" result:reason)))
 ```
 
 **Rationale**: `Promise:all` short-circuits on the first rejection.
@@ -461,6 +464,7 @@ failures, use `Promise:allSettled` instead of `Promise:all`.
 individual rejections. It only rejects when all inputs fail.
 
 ```lykn
+(import "@lykn/consl" consl)
 ;; Good — try multiple sources, take the first success
 (bind content (await (Promise:any #a(
   (-> (fetch "https://cdn1.example.com/data.json") (:then (fn (:any r) (r:text))))
@@ -470,9 +474,9 @@ individual rejections. It only rejects when all inputs fail.
 (try
   (bind content (await (Promise:any sources)))
   (catch err
-    (console:error "All sources failed:")
+    (consl:error "All sources failed:")
     (for-of e err:errors
-      (console:error (template "  - " e:message)))))
+      (consl:error (template "  - " e:message)))))
 ```
 
 **Rationale**: `Promise:any` (ES2021) needs just one success. The
@@ -516,6 +520,7 @@ the call.
 expression to ensure rejections are caught locally.
 
 ```lykn
+(import "@lykn/consl" consl)
 ;; Good — await ensures rejection is caught locally
 (async (func load-data
   :args (:string url)
@@ -524,7 +529,7 @@ expression to ensure rejections are caught locally.
   (try
     (await (-> (fetch url) (:then (fn (:any r) (r:json)))))
     (catch err
-      (console:error (template "Failed to load " url ":") err)
+      (consl:error (template "Failed to load " url ":") err)
       null))))
 ```
 
@@ -541,6 +546,7 @@ without unwrapping it — the local `catch` is bypassed entirely.
 the background. Any rejection is silently lost.
 
 ```lykn
+(import "@lykn/consl" consl)
 ;; Bad — rejection has nowhere to go
 (async (func handle-request :args (:any req) :returns :any :body
   (log-request req)    ;; async, unawaited — rejection lost
@@ -556,7 +562,7 @@ the background. Any rejection is silently lost.
 ;; Good — fire-and-forget with explicit catch
 (async (func handle-request :args (:any req) :returns :any :body
   (-> (log-request req) (:catch (fn (:any err)
-    (console:error "Log failed:" err))))
+    (consl:error "Log failed:" err))))
   (bind data (await (get-data)))
   data))
 ```
@@ -633,17 +639,14 @@ public API entry points. Inside validated boundaries, trust the data.
 ```
 
 ```lykn
+(import "@lykn/consl" consl)
 (func format-user-line :args (:string name) :returns :string :body
   (template "User: " name))
 
-(console:log (format-user-line "Alice"))
-(console:log (format-user-line "Bob"))
+(consl:log-lines-with format-user-line #a("Alice" "Bob"))
 ```
 
-```
-User: Alice
-User: Bob
-```
+This produces two native console entries, `User: Alice` and `User: Bob`.
 
 **Rationale**: `func` type annotations and `:pre` contracts replace
 manual validation guards. The compiler generates the checks, the error
@@ -696,6 +699,7 @@ with a useful stack trace pointing at the caller.
 use `type` with `Some`/`None`. Reserve `throw` for unexpected failures.
 
 ```lykn
+(import "@lykn/consl" consl)
 ;; Good — undefined for "not found"
 (func find-user :args (:string id) :returns :any :body
   (users:get id))
@@ -710,7 +714,7 @@ use `type` with `Some`/`None`. Reserve `throw` for unexpected failures.
 ;; Caller uses match — can't forget to handle None
 (match (find-user "abc")
   ((Some u) (greet u))
-  (None (console:log "not found")))
+  (None (consl:log "not found")))
 ```
 
 **Rationale**: Throwing forces callers into `try`/`catch` for routine
@@ -761,6 +765,7 @@ contracts.
 log, handle, or rethrow. Silent swallowing is always a bug.
 
 ```lykn
+(import "@lykn/consl" consl)
 ;; Bad — silent swallow
 (try (await (sync-data)) (catch e))
 
@@ -768,7 +773,7 @@ log, handle, or rethrow. Silent swallowing is always a bug.
 (try
   (await (sync-data))
   (catch e
-    (console:error "[sync] Failed:" e:message (obj :cause e:cause))
+    (consl:error "[sync] Failed:" e:message (obj :cause e:cause))
     (throw e)))
 ```
 
@@ -815,6 +820,7 @@ benefit.
 This is safer than `instanceof` chains.
 
 ```lykn
+(import "@lykn/consl" consl)
 ;; Define error variants
 (type AppError
   (NotFound :string resource)
@@ -825,17 +831,18 @@ This is safer than `instanceof` chains.
 (func handle-error :args (:any err) :returns :void :body
   (match err
     ((NotFound r)
-      (console:log (template "Not found: " r))
+      (consl:log (template "Not found: " r))
       (show-404))
     ((Forbidden r)
-      (console:log (template "Forbidden: " r))
+      (consl:log (template "Forbidden: " r))
       (show-403))
     ((ServerError s m)
-      (console:error (template "Server error " s ": " m))
+      (consl:error (template "Server error " s ": " m))
       (show-500))))
 ```
 
 ```lykn
+(import "@lykn/consl" consl)
 (type AppError
   (NotFound :string resource)
   (Forbidden :string reason)
@@ -844,22 +851,19 @@ This is safer than `instanceof` chains.
 (func handle-error :args (:any err) :returns :void :body
   (match err
     ((NotFound r)
-      (console:log (template "Not found: " r)))
+      (consl:log (template "Not found: " r)))
     ((Forbidden r)
-      (console:log (template "Forbidden: " r)))
+      (consl:log (template "Forbidden: " r)))
     ((ServerError s m)
-      (console:log (template "Server error " s ": " m)))))
+      (consl:log (template "Server error " s ": " m)))))
 
 (handle-error (NotFound "user/42"))
 (handle-error (Forbidden "admin only"))
 (handle-error (ServerError 500 "internal"))
 ```
 
-```
-Not found: user/42
-Forbidden: admin only
-Server error 500: internal
-```
+These three calls produce the native console entries `Not found: user/42`,
+`Forbidden: admin only`, and `Server error 500: internal`, in order.
 
 **Rationale**: `instanceof` chains are not exhaustive — you can forget
 to handle an error type. `match` on a `type` forces you to handle

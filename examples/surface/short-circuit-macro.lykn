@@ -11,6 +11,7 @@
 ;; See the License for the specific language governing permissions and
 ;; limitations under the License.
 ;; Run from the repository root: lykn run examples/surface/short-circuit-macro.lykn
+(import "@lykn/consl" consl)
 
 (bind events (cell #a()))
 
@@ -35,4 +36,4 @@
   (record-event "first body" true)
   (record-event "second body" true))
 
-(console:log (JSON:stringify (express events)))
+(consl:log (JSON:stringify (express events)))

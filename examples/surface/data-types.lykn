@@ -1,5 +1,6 @@
 ; lykn surface syntax — algebraic data types and pattern matching
 ; Demonstrates type, match, and :keyword literals.
+(import "@lykn/consl" consl)
 
 ;; --- Option (auto-imported from lykn/core) ---
 
@@ -10,8 +11,8 @@
     ((Some v) v)
     (None fallback)))
 
-(console:log "unwrap Some:" (unwrap-or (Some 42) 0))
-(console:log "unwrap None:" (unwrap-or None 0))
+(consl:log "unwrap Some:" (unwrap-or (Some 42) 0))
+(consl:log "unwrap None:" (unwrap-or None 0))
 
 ;; --- Result ---
 
@@ -26,8 +27,9 @@
     ((Success msg) (+ "OK: " msg))
     ((Failure reason code) (+ "FAIL(" code "): " reason))))
 
-(console:log (describe-outcome (Success "saved")))
-(console:log (describe-outcome (Failure "not found" 404)))
+(consl:log-lines-with
+  describe-outcome
+  #a((Success "saved") (Failure "not found" 404)))
 
 ;; --- Tree (recursive ADT) ---
 
@@ -47,7 +49,7 @@
     (Node (Leaf 1) (Leaf 2))
     (Leaf 3)))
 
-(console:log "tree sum:" (tree-sum my-tree))
+(consl:log "tree sum:" (tree-sum my-tree))
 
 ;; --- Pattern matching with guards ---
 
@@ -60,16 +62,13 @@
     ((Some v) "negative")
     (None "absent")))
 
-(console:log (classify (Some 5)))
-(console:log (classify (Some 0)))
-(console:log (classify (Some -3)))
-(console:log (classify None))
+(consl:log-lines-with classify #a((Some 5) (Some 0) (Some -3) None))
 
 ;; --- Keyword literals as field names ---
 
 (bind config (obj :host "localhost" :port 8080 :debug true))
-(console:log "host:" (get config :host))
-(console:log "port:" (get config :port))
+(consl:log "host:" (get config :host))
+(consl:log "port:" (get config :port))
 
 ;; --- Nested pattern matching ---
 
@@ -81,6 +80,6 @@
     ((Ok None) "anonymous")
     ((Err e) (+ "error: " e))))
 
-(console:log (extract-name (Ok (Some "Duncan"))))
-(console:log (extract-name (Ok None)))
-(console:log (extract-name (Err "timeout")))
+(consl:log-lines-with
+  extract-name
+  #a((Ok (Some "Duncan")) (Ok None) (Err "timeout")))
