@@ -5,6 +5,7 @@
     :swapping-class "htmx-swapping"
     :settling-class "htmx-settling"
     :disable-selector "[hx-disable], [data-hx-disable]"
+    :disable-inheritance false
     :methods-that-use-url-params #a("get" "delete")
     :self-requests-only true
     :default-swap-style "innerHTML"
@@ -14,12 +15,52 @@
 (bind processed (new WeakMap))
 (bind initialized (cell false))
 
+(func raw-attr
+  :args (:any element :string name)
+  :returns :any
+  :body
+  (if (instanceof element Element)
+    (element:getAttribute name)
+    false))
+
 (func attr-value
   :args (:any element :string name)
   :returns :any
   :body
-  (or (element:getAttribute name)
-      (element:getAttribute (template "data-" name))))
+  (or (raw-attr element name)
+      (raw-attr element (template "data-" name))))
+
+(func parent-elt
+  :args (:any element)
+  :returns :any
+  :body
+  (bind parent element:parentElement)
+  (if (or parent (not (instanceof element:parentNode ShadowRoot)))
+    parent
+    element:parentNode))
+
+(func attribute-list-includes
+  :args (:any list :string name)
+  :returns :boolean
+  :body
+  (if list
+    (do
+      (bind names (list:split " "))
+      (or (= list "*") (names:includes name)))
+    false))
+
+(func attr-value-with-policy
+  :args (:any initial :any ancestor :string name)
+  :returns :any
+  :body
+  (bind value (attr-value ancestor name))
+  (bind disinherit (attr-value ancestor "hx-disinherit"))
+  (bind inherit (attr-value ancestor "hx-inherit"))
+  (if (!= initial ancestor)
+    (if config:disableInheritance
+      (if (attribute-list-includes inherit name) value null)
+      (if (attribute-list-includes disinherit name) "unset" value))
+    value))
 
 (func closest-attr
   :args (:any element :string name)
@@ -27,15 +68,16 @@
   :body
   (bind current (cell element))
   (bind result (cell null))
-  (while (and (!= (express current) null) (= (express result) null))
-    (bind value (attr-value (express current) name))
+  (bind found (cell false))
+  (while (and (!= (express current) null) (not (express found)))
+    (bind value (attr-value-with-policy element (express current) name))
+    (reset! result value)
     (if value
-      (reset! result value)
-      (do
-        (bind current-element (express current))
-        (bind parent current-element:parentElement)
-        (reset! current parent))))
-  (express result))
+      (reset! found true)
+      (reset! current (parent-elt (express current)))))
+  (if (= (express result) "unset")
+    (get globalThis "undefined")
+    (express result)))
 
 (func is-native-cancel
   :args (:any event :any element)
@@ -80,11 +122,11 @@
   :returns :any
   :body
   (bind target-name (closest-attr element "hx-target"))
-  (if (= target-name null)
+  (if (not target-name)
     element
     (if (= target-name "this")
       (closest-attr-element element "hx-target")
-      (document:querySelector target-name))))
+      (?? (query-selector-ext element target-name) null))))
 
 (func closest-attr-element
   :args (:any element :string name)
@@ -94,12 +136,171 @@
   (bind result (cell null))
   (while (and (!= (express current) null) (= (express result) null))
     (if (!= (attr-value (express current) name) null)
-      (reset! result (express current))
+      (if (instanceof (express current) Element)
+        (reset! result (express current))
+        (reset! result (get globalThis "undefined")))
       (do
-        (bind current-element (express current))
-        (bind parent current-element:parentElement)
-        (reset! current parent))))
+        (reset! current (parent-elt (express current))))))
   (express result))
+
+(func root-node
+  :args (:any element :boolean global?)
+  :returns :any
+  :body
+  (if element:getRootNode
+    (element:getRootNode (obj :composed global?))
+    document))
+
+(func normalize-selector
+  :args (:string selector)
+  :returns :string
+  :body
+  (bind trimmed (selector:trim))
+  (if (and (trimmed:startsWith "<") (trimmed:endsWith "/>"))
+    (trimmed:slice 1 (- trimmed:length 2))
+    trimmed))
+
+(func index-range
+  :args (:number length)
+  :returns :array
+  :body
+  (bind indexes #a())
+  (bind index (cell 0))
+  (while (< (express index) length)
+    (do
+      (indexes:push (express index))
+      (swap! index (fn (:number value) (+ value 1)))))
+  indexes)
+
+(func split-query-parts
+  :args (:string selector)
+  :returns :array
+  :body
+  (bind parts #a())
+  (bind chevrons (cell 0))
+  (bind offset (cell 0))
+  (for-of index (index-range selector:length)
+    (do
+      (bind character (get selector index))
+      (if (and (= character ",") (= (express chevrons) 0))
+        (do
+          (parts:push (selector:slice (express offset) index))
+          (reset! offset (+ index 1)))
+        (if (= character "<")
+          (swap! chevrons (fn (:number count) (+ count 1)))
+          (if (and (= character "/") (< index (- selector:length 1))
+                (= (get selector (+ index 1)) ">"))
+            (swap! chevrons (fn (:number count) (- count 1))))))))
+  (if (< (express offset) selector:length)
+    (parts:push (selector:slice (express offset)))
+    null)
+  parts)
+
+(func scan-forward-query
+  :args (:any start :string selector :boolean global?)
+  :returns :any
+  :body
+  (bind root (root-node start global?))
+  (bind candidates (root:querySelectorAll selector))
+  (bind found (cell null))
+  (for-of index (index-range candidates:length)
+    (do
+      (bind candidate (get candidates index))
+      (if (and (= (express found) null)
+            (= (candidate:compareDocumentPosition start) Node:DOCUMENT_POSITION_PRECEDING))
+        (reset! found candidate))))
+  (express found))
+
+(func scan-backwards-query
+  :args (:any start :string selector :boolean global?)
+  :returns :any
+  :body
+  (bind root (root-node start global?))
+  (bind candidates (root:querySelectorAll selector))
+  (bind found (cell null))
+  (for-of index (index-range candidates:length)
+    (do
+      (bind candidate (get candidates (- candidates:length index 1)))
+      (if (and (= (express found) null)
+            (= (candidate:compareDocumentPosition start) Node:DOCUMENT_POSITION_FOLLOWING))
+        (reset! found candidate))))
+  (express found))
+
+(func is-special-query
+  :args (:string selector)
+  :returns :boolean
+  :body
+  (or (selector:startsWith "closest ") (selector:startsWith "find ")
+    (selector:startsWith "next ") (selector:startsWith "previous ")
+    (= selector "next") (= selector "nextElementSibling")
+    (= selector "previous") (= selector "previousElementSibling")
+    (= selector "document") (= selector "window") (= selector "body")
+    (= selector "root") (= selector "host")))
+
+(func query-special-item
+  :args (:any element :string selector :boolean global?)
+  :returns :any
+  :body
+  (if (selector:startsWith "closest ")
+    (if (instanceof element Element)
+      (element:closest (normalize-selector (selector:slice 8)))
+      null)
+    (if (selector:startsWith "find ")
+      (element:querySelector (normalize-selector (selector:slice 5)))
+      (if (or (= selector "next") (= selector "nextElementSibling"))
+        element:nextElementSibling
+        (if (selector:startsWith "next ")
+          (scan-forward-query element (normalize-selector (selector:slice 5)) global?)
+          (if (or (= selector "previous") (= selector "previousElementSibling"))
+            element:previousElementSibling
+            (if (selector:startsWith "previous ")
+              (scan-backwards-query element (normalize-selector (selector:slice 9)) global?)
+              (if (= selector "document")
+                document
+                (if (= selector "window")
+                  window
+                  (if (= selector "body")
+                    document:body
+                    (if (= selector "root")
+                      (root-node element global?)
+                      (if (= selector "host")
+                        (do
+                          (bind root (root-node element false))
+                          root:host)
+                        null))))))))))))
+
+(func query-selector-all-ext
+  :args (:any element :string selector :boolean global?)
+  :returns :array
+  :body
+  (if (selector:startsWith "global ")
+    (query-selector-all-ext element (selector:slice 7) true)
+    (do
+      (bind parts (split-query-parts selector))
+      (bind result #a())
+      (bind css-parts #a())
+      (for-of raw-part parts
+        (do
+          (bind part (normalize-selector raw-part))
+          (if (is-special-query part)
+            (do
+              (bind item (query-special-item element part global?))
+              (if item (result:push item) null))
+            (css-parts:push part))))
+      (if (> css-parts:length 0)
+        (do
+          (bind root (root-node element global?))
+          (bind css-results (root:querySelectorAll (css-parts:join ",")))
+          (for-of index (index-range css-results:length)
+            (result:push (get css-results index))))
+        null)
+      result)))
+
+(func query-selector-ext
+  :args (:any element :string selector)
+  :returns :any
+  :body
+  (?? (get (query-selector-all-ext element selector false) 0) null))
 
 (func action-info
   :args (:any element)
@@ -303,7 +504,7 @@
   :args (:string response :any select)
   :returns :string
   :body
-  (if (or (= select null) (= select ""))
+  (if (not select)
     response
     (do
       (bind parsed (new DOMParser))
@@ -451,7 +652,7 @@
   :returns :void
   :body
   (bind target (select-target element))
-  (if (= target null)
+  (if (not (instanceof target Element))
     (trigger-event element "htmx:targetError"
       (obj :error "htmx:targetError" :target (closest-attr element "hx-target")))
     (do
@@ -641,20 +842,24 @@
       :swapStyle config:defaultSwapStyle
       :swapDelay config:defaultSwapDelay
       :settleDelay config:defaultSettleDelay))
-  (bind swap-info (?? swap-override (?? (closest-attr element "hx-swap") "")))
-  (bind raw (swap-info:trim))
-  (if (!= raw "")
+  (bind swap-info (or swap-override (closest-attr element "hx-swap")))
+  (if swap-info
     (do
-      (bind token-index (cell 0))
-      (for-of token (raw:split (new RegExp "\\s+"))
+      (bind raw (swap-info:trim))
+      (if (!= raw "")
         (do
-          (if (token:startsWith "swap:")
-            (set! spec:swapDelay (parse-swap-delay (token:slice 5)))
-            (if (token:startsWith "settle:")
-              (set! spec:settleDelay (parse-swap-delay (token:slice 7)))
-              (if (= (express token-index) 0)
-                (set! spec:swapStyle token))))
-          (swap! token-index (fn (:number index) (+ index 1)))))))
+          (bind token-index (cell 0))
+          (for-of token (raw:split (new RegExp "\\s+"))
+            (do
+              (if (token:startsWith "swap:")
+                (set! spec:swapDelay (parse-swap-delay (token:slice 5)))
+                (if (token:startsWith "settle:")
+                  (set! spec:settleDelay (parse-swap-delay (token:slice 7)))
+                  (if (= (express token-index) 0)
+                    (set! spec:swapStyle token))))
+              (swap! token-index (fn (:number index) (+ index 1))))))
+        null))
+    null)
   spec)
 
 (func response-fragment
@@ -757,7 +962,7 @@
   (bind select-value
     (if (= select-override "unset")
       null
-      (?? select-override (?? (closest-attr element "hx-select") response-info:select))))
+      (or select-override (or (closest-attr element "hx-select") response-info:select))))
   (bind swap-spec (get-swap-specification element details:swapOverride))
   (bind settle-info (obj :tasks #a() :elements #a(target)))
   (bind response

@@ -49,9 +49,25 @@
       ("data-alias" " data-hx-target=\"#swap-target\"")
       ("this-empty-hx" " hx-target=\"\"")
       ("this-empty-data" " data-hx-target=\"\"")
+      ("query-order" " hx-target=\"#css-first, closest section\"")
+      ("query-closest" " hx-target=\"closest .query-owner\"")
+      ("query-find" " hx-target=\"find <div/>\"")
+      ("query-next" " hx-target=\"next .query-target\"")
+      ("query-previous" " hx-target=\"previous h1\"")
+      ("window-target" " hx-target=\"window\"")
       (_ " hx-target=\"#swap-target\"")))
   (bind button-disabled
     (if (= case-name "disabled-own") " hx-disable=\"\"" ""))
+  (bind query-order-markup
+    (if (= case-name "query-order")
+      "<div id=\"css-first\">untouched-css-first</div><section id=\"section-target\">"
+      ""))
+  (bind query-wrapper-markup
+    (if (= case-name "query-closest") "<div class=\"query-owner\">" ""))
+  (bind query-close-markup
+    (if (= case-name "query-closest") "</div>" ""))
+  (bind query-previous-markup
+    (if (= case-name "query-previous") "<h1 id=\"previous-target\">initial-previous</h1>" ""))
   (bind action-attrs
     (match case-name
       ("verb-reinit" (template "hx-get=\"/receive?mode=" mode "&case=old-verb\""))
@@ -63,8 +79,12 @@
     "<!doctype html><html><head><meta charset=\"utf-8\"><title>Arc03 " mode " " case-name "</title>"
     "<script src=\"/observer.js\"></script>" product driver
     "</head><body><main id=\"fixture-main\"" main-target "><h1>Arc03 " mode " " case-name "</h1>"
+    query-previous-markup
+    query-order-markup query-wrapper-markup
     "<button id=\"run-response\" " action-attrs button-disabled button-target " hx-swap=\"innerHTML swap:0ms settle:0ms\">Run once</button>"
-    "<div id=\"swap-target\">initial-target</div>"
+    "<div id=\"swap-target\" class=\"query-target\">initial-target</div>"
+    query-close-markup
+    (if (= case-name "query-order") "</section>" "")
     "</main><output id=\"observer-status\">Waiting for initial BODY load</output>"
     "<pre id=\"final-observation\">No request recorded</pre></body></html>"))
 

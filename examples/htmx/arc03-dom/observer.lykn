@@ -38,6 +38,7 @@
           :detail-elt-id (if detail-elt detail-elt:id null)
           :detail-target-id (if detail-target detail-target:id null)
           :detail-target-tag (if detail-target detail-target:tagName null)
+          :detail-target-text (if detail-target detail-target:textContent null)
           :detail-target-connected (if detail-target detail-target:isConnected null)
           :target-error-error (if (= name "htmx:targetError") detail:error null)
           :target-error-error-present
@@ -73,6 +74,7 @@
       (bind old-verb-counts (await (old-verb-response:json)))
       (bind target (document:getElementById "swap-target"))
       (bind main (document:querySelector "main"))
+      (bind css-first (document:getElementById "css-first"))
       (bind receipt
         (obj
           :mode (arc03-mode:get "mode")
@@ -90,6 +92,7 @@
               ("own-reenabled" "BODY load after init; add hx-disable to button; process button cleanup; remove disable; process button; native click")
               (_ null))
           :dom-target (if target target:textContent null)
+          :css-first-text (if css-first css-first:textContent null)
           :main-text (if main main:textContent null)
           :events (express arc03-events)
           :quiet-window-ms 150))
@@ -113,7 +116,8 @@
           (bind status (document:getElementById "observer-status"))
           (set! status:textContent "Ready; click once")))
       (if (and (= name "htmx:targetError")
-            (or (= arc03-case "local-missing") (= arc03-case "inherited-missing")))
+            (or (= arc03-case "local-missing") (= arc03-case "inherited-missing")
+              (= arc03-case "window-target")))
         (arc03-finish))
       (bind current-target event:target)
       (if (and (= name "htmx:beforeProcessNode") (= current-target:nodeType 1)
