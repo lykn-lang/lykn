@@ -1,6 +1,9 @@
 # ADT implementation sequence across Projects 03 and 11
 
-**Current local result, 2026-12-14:**
+The [S24 promotion receipt](../../project03-language-evolution/arc01-compiler-semantic-integrity/slice24-structural-match-usefulness/artifacts/promotion-receipt.md)
+records release `d5dba507` and Book `6461a26d` for the structural-warning fix.
+
+**S24 local result, 2026-12-14:**
 [Project03 Arc01 S24 verification](../../project03-language-evolution/arc01-compiler-semantic-integrity/slice24-structural-match-usefulness/cdc-verification.md)
 accepts all five SU rows at source4725ad2 and Book6461a26 chapter10 §5.
 The native unreachable-warning candidate is now delivered in bounded S23/S24

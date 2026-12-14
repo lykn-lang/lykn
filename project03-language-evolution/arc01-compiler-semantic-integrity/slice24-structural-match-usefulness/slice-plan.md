@@ -11,6 +11,9 @@ related: [project11-adt-research]
 
 # Conservative structural reachability warnings
 
+The [promotion receipt](artifacts/promotion-receipt.md) records delivery to
+`release/0.6.x` and Book `main` after the local acceptance below.
+
 ## Local acceptance — 2026-12-14
 
 [Independent verification](cdc-verification.md) accepts all five SU rows at

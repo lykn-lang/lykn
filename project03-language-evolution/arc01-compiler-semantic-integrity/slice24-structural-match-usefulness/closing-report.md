@@ -142,3 +142,6 @@ corrected commits retain the task branches and exact trees; they are not
 integrated. CDC's fresh `make check` at `4725ad2…` passed and its independent
 reproduction is reported above. Final row verdict, ledger and retrospective
 remain CDC-owned. This report supplies CC's evidence and proposed close only.
+
+The subsequent [promotion receipt](artifacts/promotion-receipt.md) records the
+compiler release, Book deployment, and planning publication.

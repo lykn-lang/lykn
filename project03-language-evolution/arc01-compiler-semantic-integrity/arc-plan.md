@@ -10,6 +10,10 @@ related: [project07-core-library-research]
 
 # Compiler semantic integrity
 
+The [S24 promotion receipt](slice24-structural-match-usefulness/artifacts/promotion-receipt.md)
+records the published compiler fix and Book chapter 10 §5 after local
+acceptance.
+
 ## Structural warning accepted locally — 2026-12-14
 
 [S24 verification](slice24-structural-match-usefulness/cdc-verification.md)
