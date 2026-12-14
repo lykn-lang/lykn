@@ -247,7 +247,6 @@
       ("disinherit-single" "<section><div id=\"choice\">selected-response</div><div id=\"unselected\">unselected-response</div></section>")
       ("disinherit-multiple" "<section><div id=\"choice\">selected-response</div><div id=\"unselected\">unselected-response</div></section>")
       ("disinherit-all" "<section><div id=\"choice\">selected-response</div><div id=\"unselected\">unselected-response</div></section>")
-      ("disinherit-own" "<section><div id=\"choice\">selected-response</div><div id=\"unselected\">unselected-response</div></section>")
       ("source-disinherit-baseline" "<div id=\"unique\"><div id=\"snowflake\">Hello world</div></div>")
       ("source-disinherit-single" "<div id=\"unique\"><div id=\"snowflake\">Hello world</div></div>")
       ("source-disinherit-multiple" "<div id=\"unique\"><div id=\"snowflake\">Hello world</div></div>")
