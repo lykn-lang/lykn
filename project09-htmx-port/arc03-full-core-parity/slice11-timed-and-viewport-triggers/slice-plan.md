@@ -1,6 +1,6 @@
 ---
 status: planned
-version: "0.6"
+version: "0.7"
 depends-on: [slice04-trigger-language-and-activation]
 blocks: [slice05-request-values-and-validation]
 ---
@@ -32,6 +32,11 @@ returned23 selected records; all72 split into45 ordinary04,23 here,4 queue06.
 All source bodies were inspected during preparation; executing CC reloads its
 bounded required sections before work. Preserve shared public/private method
 assertions for09 when not executed through their actual APIs.
+
+The prepared [source assertion map](artifacts/source-assertion-map.md) now names
+all23 individual declaration obligations plus API423/wildcard136/143 follow-
+through. Every row is pending; source reading and intended witnesses are not
+native acceptance. Reconcile it against accepted S04 before issue.
 
 S03 wildcard136 load/143 revealed delivery and S01 api423 load-trigger re-init
 are this slice's explicit follow-through. Earlier issued references to broad04
@@ -231,3 +236,5 @@ source's isIntersecting-only callback policy rather than inventing a ratio gate.
 Version0.6 incorporates distinct Luna source-readiness findings: a real286
 no-swap negative control and explicit in-flight/queued arrival boundaries,
 without treating every late response as new post-cancellation polling.
+Version0.7 adds the explicit23-declaration prepared assertion map, preserving
+every pending native and exact-method boundary without claiming a pass.
