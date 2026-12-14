@@ -20,6 +20,7 @@ import {
   GenFn,
   GenFunc,
   IfLet,
+  Let,
   Match,
   Neq,
   Not,
@@ -288,6 +289,26 @@ export function classifySurfaceForm(head, args) {
         return Bind(args);
       }
       return BindGroup(parseBindGroup(args));
+    case "let": {
+      if (args.length === 2 && (args[0]?.type === "atom" ||
+        (args[0]?.type === "list" && ["array", "object"].includes(args[0].values[0]?.value)))) {
+        return null;
+      }
+      if (args.length < 2 || args[0]?.type !== "list") {
+        throw new Error("let requires a parenthesized binding list and at least one body form");
+      }
+      const bindings = parseBindGroup(args[0].values);
+      for (const binding of bindings) {
+        if (!binding.typeKw || binding.typeKw.value === "any") continue;
+        const literalType = getLiteralType(binding.valueNode);
+        if (literalType !== null && !typeMatchesLiteral(binding.typeKw.value, literalType)) {
+          throw new Error(
+            `bind '${binding.nameNode.value}': type annotation is :${binding.typeKw.value} but initializer is a ${literalType} literal.`,
+          );
+        }
+      }
+      return Let(bindings, args.slice(1));
+    }
     case "exports":
       return Exports(parseExports(args));
     case "cond":
