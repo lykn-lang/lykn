@@ -364,7 +364,7 @@ impl LexicalOwners {
             }
             self.observe_expr(expression, scope, &locator);
             for site in resolver::enclosing_declaration_sites_if(expression, &|name| {
-                scope.contains_key(name)
+                has_ordinary_binding(scope, name)
             }) {
                 scope.insert(site.name, None);
             }
@@ -823,9 +823,9 @@ fn collect_visible_bindings(
             );
         }
         SurfaceForm::KernelPassthrough { raw, .. } => {
-            for site in
-                resolver::enclosing_declaration_sites_if(raw, &|name| visible.contains_key(name))
-            {
+            for site in resolver::enclosing_declaration_sites_if(raw, &|name| {
+                has_ordinary_binding(visible, name)
+            }) {
                 visible.insert(site.name, None);
             }
         }
@@ -845,6 +845,10 @@ fn alias_owner(
     }
     let initializer = plain_identifier(value.as_atom()?)?;
     lookup_owner(initializer, visible, forward_owners)
+}
+
+fn has_ordinary_binding(scope: &HashMap<String, Option<OwnerRef>>, name: &str) -> bool {
+    scope.get(name).is_some_and(Option::is_none)
 }
 
 fn plain_identifier(name: &str) -> Option<&str> {
@@ -1382,6 +1386,81 @@ mod tests {
             shadowed.lexical_owners.function_owner(&nested, "Alias"),
             None
         );
+    }
+
+    #[test]
+    fn raw_nested_declaration_named_like_an_owner_blocks_alias_capture() {
+        let unit = analyzed(
+            "(type let LetCase)\n\
+             (type Packet PacketCase)\n\
+             (bind Alias Packet)\n\
+             (func outer :args () :returns :number\n\
+               :body\n\
+               (let Alias 1)\n\
+               (func child :args (:Alias value) :returns :Alias :body value)\n\
+               1)",
+        );
+        let child = FunctionLocator::root(3).nested(FunctionPathStep::Body {
+            clause: 0,
+            expression: 1,
+        });
+        assert_eq!(unit.lexical_owners.function_owner(&child, "Alias"), None);
+
+        let outer = match &unit.forms()[3] {
+            SurfaceForm::Func { clauses, .. } => &clauses[0],
+            other => panic!("expected outer function, got {other:?}"),
+        };
+        assert!(matches!(
+            &outer.body[0],
+            SExpr::List { values, .. } if values[0].as_form_head() == Some("let")
+        ));
+    }
+
+    #[test]
+    fn raw_top_level_declaration_named_like_an_owner_blocks_header_fallback() {
+        let unit = analyzed(
+            "(type let LetCase)\n\
+             (kernel:let Packet 1)\n\
+             (bind Alias Packet)\n\
+             (console:log Alias)\n\
+             (export (func later :args (:Alias value) :returns :Alias :body value))\n\
+             (type Packet PacketCase)",
+        );
+        assert_eq!(unit.captured_function_type_name(4, "Alias"), None);
+        let declarations = crate::emitter::dts::emit_dts_module(&unit, "fixture.lykn").0;
+        assert!(
+            declarations.contains("export function later(value: Alias): Alias;"),
+            "{declarations}"
+        );
+    }
+
+    #[test]
+    fn bound_raw_head_remains_a_call_even_when_an_owner_shares_its_name() {
+        let unit = analyzed(
+            "(type let LetCase)\n\
+             (type Packet PacketCase)\n\
+             (bind Alias Packet)\n\
+             (func outer :args (:any let) :body\n\
+               (let Alias 1)\n\
+               (func child :args (:Alias value) :returns :Alias :body value))",
+        );
+        let child = FunctionLocator::root(3).nested(FunctionPathStep::Body {
+            clause: 0,
+            expression: 1,
+        });
+        assert_eq!(
+            unit.lexical_owners.function_owner(&child, "Alias"),
+            Some(&owner_at(&unit, 1))
+        );
+
+        let outer = match &unit.forms()[3] {
+            SurfaceForm::Func { clauses, .. } => &clauses[0],
+            other => panic!("expected outer function, got {other:?}"),
+        };
+        let SExpr::List { values, .. } = &outer.body[0] else {
+            panic!("expected bound raw call")
+        };
+        assert_eq!(values[0].as_form_head(), None);
     }
 
     #[test]
