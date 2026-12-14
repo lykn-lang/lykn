@@ -1,0 +1,1038 @@
+==> /private/tmp/arc06-final-review.KTPUOz/catalogue.raw <==
+Registered plugin commands:
+  local-greeter        Greet a person
+  public-greeter       Run public-greeter plugin
+
+==> /private/tmp/arc06-final-review.KTPUOz/compiler-bridge.raw <==
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.05s
+     Running unittests src/main.rs (target/debug/deps/lykn-d393d2868cd909d7)
+
+running 1 test
+test test_compiler::tests::current_host_bridge_resolves_special_file_macro_paths ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 258 filtered out; finished in 0.84s
+
+
+==> /private/tmp/arc06-final-review.KTPUOz/consumer-create.raw <==
+Created Lykn project: combined-consumer
+
+Next steps:
+  cd combined-consumer
+  ./bin/lykn run packages/combined-consumer/mod.lykn   # run the program
+  ./bin/lykn test                            # run the test suite
+
+To prepare for publishing:
+  git add .
+  git commit -m "Initial commit"
+  ./bin/lykn dist
+  ./bin/lykn publish --jsr --dry-run
+  ./bin/lykn publish --jsr
+
+==> /private/tmp/arc06-final-review.KTPUOz/embedded.raw <==
+   Compiling lykn-lang v0.6.0 (/Users/oubiwann/Library/Application Support/ChatGPT-Profiles/personal/codex-home/worktrees/cli-plugin-onboarding/lang/crates/lykn-lang)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 5.93s
+     Running unittests src/lib.rs (target/debug/deps/lykn_lang-acd79b76ebf8b533)
+
+running 4 tests
+test expander::embedded::tests::matching_metadata_is_a_current_cache_hit ... ok
+test expander::embedded::tests::cache_readiness_requires_both_owned_dependency_files ... ok
+test expander::embedded::tests::stale_metadata_is_rematerialized_without_removing_siblings ... ok
+test expander::embedded::tests::concurrent_cold_cache_materialization_keeps_payload_intact ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 1253 filtered out; finished in 0.01s
+
+
+==> /private/tmp/arc06-final-review.KTPUOz/frontend.raw <==
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.05s
+     Running tests/plugin_create.rs (target/debug/deps/plugin_create-c12578f257557943)
+
+running 1 test
+test public_js_compiler_emission_is_invoked_by_the_same_rust_plugin_host ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 1.40s
+
+
+==> /private/tmp/arc06-final-review.KTPUOz/local-add.raw <==
+Adding local plugin registration:
+  provider package: @your-scope/final-tool
+  entrypoint: ./cli
+  command: local-greeter
+  selected provider declaration: "final-tool"
+  summary: "Greet a person"
+  runtime grants: '--no-prompt' '--allow-env=LYKN,LYKN_PLUGIN_CONTEXT' '--allow-read=../final-tool/target/lykn/build/final-tool/templates/greeting.txt'
+  --allow-read= consumer-root interpretation: ../final-tool/target/lykn/build/final-tool/templates/greeting.txt => /private/tmp/arc06-final-review.KTPUOz/combined-consumer/../final-tool/target/lykn/build/final-tool/templates/greeting.txt
+  manifest: /private/tmp/arc06-final-review.KTPUOz/combined-consumer/project.json
+  before lykn.plugins.commands: [
+  {
+    "name": "public-greeter",
+    "summary": "Run public-greeter plugin",
+    "provider": {
+      "kind": "package",
+      "dependency": "fixture-dependency",
+      "entrypoint": "./cli",
+      "runtimeArgs": [
+        "--no-prompt",
+        "--allow-env=LYKN,LYKN_PLUGIN_CONTEXT",
+        "--allow-read=target/lykn/plugins/packages/lykn/plugin-fixture/0.1.0/f6e60b4ca95c770a510db716c27d4ef325313a7cff894a46c6490ca8a20da0ea/files/templates/greeting.txt"
+      ]
+    }
+  }
+]
+  after lykn.plugins.commands: [
+  {
+    "name": "public-greeter",
+    "summary": "Run public-greeter plugin",
+    "provider": {
+      "kind": "package",
+      "dependency": "fixture-dependency",
+      "entrypoint": "./cli",
+      "runtimeArgs": [
+        "--no-prompt",
+        "--allow-env=LYKN,LYKN_PLUGIN_CONTEXT",
+        "--allow-read=target/lykn/plugins/packages/lykn/plugin-fixture/0.1.0/f6e60b4ca95c770a510db716c27d4ef325313a7cff894a46c6490ca8a20da0ea/files/templates/greeting.txt"
+      ]
+    }
+  },
+  {
+    "name": "local-greeter",
+    "summary": "Greet a person",
+    "provider": {
+      "kind": "lykn-project",
+      "project": "../final-tool",
+      "package": "@your-scope/final-tool",
+      "entrypoint": "./cli",
+      "runtimeArgs": [
+        "--no-prompt",
+        "--allow-env=LYKN,LYKN_PLUGIN_CONTEXT",
+        "--allow-read=../final-tool/target/lykn/build/final-tool/templates/greeting.txt"
+      ],
+      "buildPolicy": "existing"
+    }
+  }
+]
+  formatting: commit normalizes the complete JSON document to two-space indentation; object key order and supported integer values are preserved
+  safe-editing numeric support: exact i64/u64 only; decimal, exponent, negative-zero and out-of-range numbers are refused unchanged
+Added local plugin command "local-greeter". Build the provider with `lykn build` before invoking it.
+
+==> /private/tmp/arc06-final-review.KTPUOz/local-build.raw <==
+@your-scope/final-tool built in target/lykn/build/final-tool/
+
+==> /private/tmp/arc06-final-review.KTPUOz/local-core-collision.raw <==
+error: command name "fmt" is reserved by a core command or alias
+
+==> /private/tmp/arc06-final-review.KTPUOz/local-create.raw <==
+Created source plugin project: /private/tmp/arc06-final-review.KTPUOz/final-tool
+Next steps (from the project directory):
+  lykn build
+  lykn test
+  lykn dist
+See README.md for more usage and publishing guidance.
+
+==> /private/tmp/arc06-final-review.KTPUOz/local-dist.raw <==
+@your-scope/final-tool staged in target/lykn/dist/final-tool/
+
+==> /private/tmp/arc06-final-review.KTPUOz/local-during-corruption.raw <==
+final-tool: Hello, Ada!
+
+==> /private/tmp/arc06-final-review.KTPUOz/local-inspect.raw <==
+{"packageName":"@your-scope/final-tool","args":["inspect","","two words","λ","--frozen=false"],"context":{"version":1,"command":"local-greeter","projectRoot":"/private/tmp/arc06-final-review.KTPUOz/combined-consumer","invocationCwd":"/private/tmp/arc06-final-review.KTPUOz/combined-consumer","lyknExecutable":"/Users/oubiwann/Library/Application Support/ChatGPT-Profiles/personal/codex-home/worktrees/cli-plugin-onboarding/lang/bin/lykn"}}
+
+==> /private/tmp/arc06-final-review.KTPUOz/local-invoke.raw <==
+final-tool: Hello, Ada!
+
+==> /private/tmp/arc06-final-review.KTPUOz/local-preview.raw <==
+Would add local plugin registration:
+  provider package: @your-scope/final-tool
+  entrypoint: ./cli
+  command: local-greeter
+  selected provider declaration: "final-tool"
+  summary: "Greet a person"
+  runtime grants: '--no-prompt' '--allow-env=LYKN,LYKN_PLUGIN_CONTEXT' '--allow-read=../final-tool/target/lykn/build/final-tool/templates/greeting.txt'
+  --allow-read= consumer-root interpretation: ../final-tool/target/lykn/build/final-tool/templates/greeting.txt => /private/tmp/arc06-final-review.KTPUOz/combined-consumer/../final-tool/target/lykn/build/final-tool/templates/greeting.txt
+  manifest: /private/tmp/arc06-final-review.KTPUOz/combined-consumer/project.json
+  before lykn.plugins.commands: [
+  {
+    "name": "public-greeter",
+    "summary": "Run public-greeter plugin",
+    "provider": {
+      "kind": "package",
+      "dependency": "fixture-dependency",
+      "entrypoint": "./cli",
+      "runtimeArgs": [
+        "--no-prompt",
+        "--allow-env=LYKN,LYKN_PLUGIN_CONTEXT",
+        "--allow-read=target/lykn/plugins/packages/lykn/plugin-fixture/0.1.0/f6e60b4ca95c770a510db716c27d4ef325313a7cff894a46c6490ca8a20da0ea/files/templates/greeting.txt"
+      ]
+    }
+  }
+]
+  after lykn.plugins.commands: [
+  {
+    "name": "public-greeter",
+    "summary": "Run public-greeter plugin",
+    "provider": {
+      "kind": "package",
+      "dependency": "fixture-dependency",
+      "entrypoint": "./cli",
+      "runtimeArgs": [
+        "--no-prompt",
+        "--allow-env=LYKN,LYKN_PLUGIN_CONTEXT",
+        "--allow-read=target/lykn/plugins/packages/lykn/plugin-fixture/0.1.0/f6e60b4ca95c770a510db716c27d4ef325313a7cff894a46c6490ca8a20da0ea/files/templates/greeting.txt"
+      ]
+    }
+  },
+  {
+    "name": "local-greeter",
+    "summary": "Greet a person",
+    "provider": {
+      "kind": "lykn-project",
+      "project": "../final-tool",
+      "package": "@your-scope/final-tool",
+      "entrypoint": "./cli",
+      "runtimeArgs": [
+        "--no-prompt",
+        "--allow-env=LYKN,LYKN_PLUGIN_CONTEXT",
+        "--allow-read=../final-tool/target/lykn/build/final-tool/templates/greeting.txt"
+      ],
+      "buildPolicy": "existing"
+    }
+  }
+]
+  formatting: commit normalizes the complete JSON document to two-space indentation; object key order and supported integer values are preserved
+  safe-editing numeric support: exact i64/u64 only; decimal, exponent, negative-zero and out-of-range numbers are refused unchanged
+
+==> /private/tmp/arc06-final-review.KTPUOz/local-repeat.raw <==
+Adding local plugin registration:
+  provider package: @your-scope/final-tool
+  entrypoint: ./cli
+  command: local-greeter
+  selected provider declaration: "final-tool"
+  summary: "Greet a person"
+  runtime grants: '--no-prompt' '--allow-env=LYKN,LYKN_PLUGIN_CONTEXT' '--allow-read=../final-tool/target/lykn/build/final-tool/templates/greeting.txt'
+  --allow-read= consumer-root interpretation: ../final-tool/target/lykn/build/final-tool/templates/greeting.txt => /private/tmp/arc06-final-review.KTPUOz/combined-consumer/../final-tool/target/lykn/build/final-tool/templates/greeting.txt
+  manifest: /private/tmp/arc06-final-review.KTPUOz/combined-consumer/project.json
+  before lykn.plugins.commands: [
+  {
+    "name": "public-greeter",
+    "summary": "Run public-greeter plugin",
+    "provider": {
+      "kind": "package",
+      "dependency": "fixture-dependency",
+      "entrypoint": "./cli",
+      "runtimeArgs": [
+        "--no-prompt",
+        "--allow-env=LYKN,LYKN_PLUGIN_CONTEXT",
+        "--allow-read=target/lykn/plugins/packages/lykn/plugin-fixture/0.1.0/f6e60b4ca95c770a510db716c27d4ef325313a7cff894a46c6490ca8a20da0ea/files/templates/greeting.txt"
+      ]
+    }
+  },
+  {
+    "name": "local-greeter",
+    "summary": "Greet a person",
+    "provider": {
+      "kind": "lykn-project",
+      "project": "../final-tool",
+      "package": "@your-scope/final-tool",
+      "entrypoint": "./cli",
+      "runtimeArgs": [
+        "--no-prompt",
+        "--allow-env=LYKN,LYKN_PLUGIN_CONTEXT",
+        "--allow-read=../final-tool/target/lykn/build/final-tool/templates/greeting.txt"
+      ],
+      "buildPolicy": "existing"
+    }
+  }
+]
+  after lykn.plugins.commands: [
+  {
+    "name": "public-greeter",
+    "summary": "Run public-greeter plugin",
+    "provider": {
+      "kind": "package",
+      "dependency": "fixture-dependency",
+      "entrypoint": "./cli",
+      "runtimeArgs": [
+        "--no-prompt",
+        "--allow-env=LYKN,LYKN_PLUGIN_CONTEXT",
+        "--allow-read=target/lykn/plugins/packages/lykn/plugin-fixture/0.1.0/f6e60b4ca95c770a510db716c27d4ef325313a7cff894a46c6490ca8a20da0ea/files/templates/greeting.txt"
+      ]
+    }
+  },
+  {
+    "name": "local-greeter",
+    "summary": "Greet a person",
+    "provider": {
+      "kind": "lykn-project",
+      "project": "../final-tool",
+      "package": "@your-scope/final-tool",
+      "entrypoint": "./cli",
+      "runtimeArgs": [
+        "--no-prompt",
+        "--allow-env=LYKN,LYKN_PLUGIN_CONTEXT",
+        "--allow-read=../final-tool/target/lykn/build/final-tool/templates/greeting.txt"
+      ],
+      "buildPolicy": "existing"
+    }
+  }
+]
+  formatting: commit normalizes the complete JSON document to two-space indentation; object key order and supported integer values are preserved
+  safe-editing numeric support: exact i64/u64 only; decimal, exponent, negative-zero and out-of-range numbers are refused unchanged
+plugin command "local-greeter" is already configured identically; project.json is unchanged
+
+==> /private/tmp/arc06-final-review.KTPUOz/local-runtime-after.raw <==
+554607231e353cb1c24a784a61f146860354b62ebb50949c5601b8cfb5bb2d58  target/lykn/build/final-tool/cli.js
+8b457af4d3555881635e8dec484efcb8305260acc0927b29134c0ef6c07ea42c  target/lykn/build/final-tool/mod.js
+
+==> /private/tmp/arc06-final-review.KTPUOz/local-runtime-before.raw <==
+554607231e353cb1c24a784a61f146860354b62ebb50949c5601b8cfb5bb2d58  target/lykn/build/final-tool/cli.js
+8b457af4d3555881635e8dec484efcb8305260acc0927b29134c0ef6c07ea42c  target/lykn/build/final-tool/mod.js
+
+==> /private/tmp/arc06-final-review.KTPUOz/local-test.raw <==
+  test/mod_test.lykn -> target/lykn/test/test/mod_test.js
+Compiled 1 .lykn test file(s) to target/lykn/test.
+Download https://jsr.io/@std/assert/meta.json
+Download https://jsr.io/@std/assert/1.0.19_meta.json
+Download https://jsr.io/@std/internal/1.0.14_meta.json
+Download https://jsr.io/@std/assert/1.0.19/mod.ts
+Download https://jsr.io/@std/assert/1.0.19/almost_equals.ts
+Download https://jsr.io/@std/assert/1.0.19/array_includes.ts
+Download https://jsr.io/@std/assert/1.0.19/equals.ts
+Download https://jsr.io/@std/assert/1.0.19/exists.ts
+Download https://jsr.io/@std/assert/1.0.19/false.ts
+Download https://jsr.io/@std/assert/1.0.19/greater_or_equal.ts
+Download https://jsr.io/@std/assert/1.0.19/greater.ts
+Download https://jsr.io/@std/assert/1.0.19/instance_of.ts
+Download https://jsr.io/@std/assert/1.0.19/is_error.ts
+Download https://jsr.io/@std/assert/1.0.19/less_or_equal.ts
+Download https://jsr.io/@std/assert/1.0.19/less.ts
+Download https://jsr.io/@std/assert/1.0.19/match.ts
+Download https://jsr.io/@std/assert/1.0.19/not_equals.ts
+Download https://jsr.io/@std/assert/1.0.19/not_instance_of.ts
+Download https://jsr.io/@std/assert/1.0.19/not_match.ts
+Download https://jsr.io/@std/assert/1.0.19/not_strict_equals.ts
+Download https://jsr.io/@std/assert/1.0.19/object_match.ts
+Download https://jsr.io/@std/assert/1.0.19/rejects.ts
+Download https://jsr.io/@std/assert/1.0.19/strict_equals.ts
+Download https://jsr.io/@std/assert/1.0.19/string_includes.ts
+Download https://jsr.io/@std/assert/1.0.19/throws.ts
+Download https://jsr.io/@std/assert/1.0.19/assert.ts
+Download https://jsr.io/@std/assert/1.0.19/assertion_error.ts
+Download https://jsr.io/@std/assert/1.0.19/equal.ts
+Download https://jsr.io/@std/assert/1.0.19/fail.ts
+Download https://jsr.io/@std/assert/1.0.19/unimplemented.ts
+Download https://jsr.io/@std/assert/1.0.19/unreachable.ts
+Download https://jsr.io/@std/internal/1.0.14/format.ts
+Download https://jsr.io/@std/internal/1.0.14/build_message.ts
+Download https://jsr.io/@std/internal/1.0.14/diff.ts
+Download https://jsr.io/@std/internal/1.0.14/diff_str.ts
+Download https://jsr.io/@std/internal/1.0.14/styles.ts
+running 4 tests from ./target/lykn/test/test/mod_test.js
+final-tool: greeting ... ok (514µs)
+final-tool: default-name greeting ... ok (39µs)
+final-tool: Unicode greeting ... ok (21µs)
+final-tool: empty-name greeting ... ok (112µs)
+
+ok | 4 passed | 0 failed (2ms)
+
+
+==> /private/tmp/arc06-final-review.KTPUOz/package.raw <==
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.08s
+     Running unittests src/main.rs (target/debug/deps/lykn-d393d2868cd909d7)
+
+running 20 tests
+test plugins::package::tests::exact_pin_parser_rejects_ranges_subpaths_and_non_jsr_roots ... ok
+test plugins::package::tests::invocation_command_preserves_non_utf8_tail_as_native_argument ... ok
+test plugins::package::tests::package_registration_uses_only_root_imports_and_rejects_frozen_false ... ok
+test plugins::package::tests::registry_dependency_selection_is_exact_and_never_retargets_imports ... 1ok
+:1: warning: unused binding 'action'
+  suggestion: prefix with underscore: _action
+test plugins::package::tests::readonly_cache_probe_does_not_create_missing_components ... ok
+test plugins::package::tests::registry_descriptor_version_presence_matrix_is_strict ... ok
+test plugins::package::tests::registry_runtime_preview_uses_the_shared_whole_argument_renderer ... ok
+Preparing registry plugin registration:
+  package: jsr:@scope/transaction-tool@1.2.3
+  dependency key: @scope/transaction-tool
+  entrypoint: ./cli
+  command: healthy-tool
+  summary: "Run healthy-tool plugin"
+  metadata integrity: sha256-a9d57a82d9e42e4a4c10eb98fe2a4bd1fef3e90065581ab8ae624b313496805b
+  runtime grants: '--no-prompt' '--allow-env=LYKN,LYKN_PLUGIN_CONTEXT'
+  declared assets: 
+  verified package files: cli.js, lykn-plugin.json
+  planned changes: exact root import "@scope/transaction-tool" = jsr:@scope/transaction-tool@1.2.3; package command registration named "healthy-tool"; verified generation and selected dependency lock
+  consumer project: /private/var/folders/dt/kc8ndn6d3kx8c1jnxr05drsh0000gn/T/.tmp1DngZ8/project.json
+Preparing registry plugin registration:
+  package: jsr:@scope/probe-tool@1.2.3
+  dependency key: @scope/probe-tool
+  entrypoint: ./cli
+  command: probe-tool
+  summary: "Run probe-tool plugin"
+  metadata integrity: sha256-e6e3e2547bfcdba0e7026b843bd5c8b632ade82bcf7fc6f1d89554ff912111cd
+  runtime grants: '--no-prompt' '--allow-env=LYKN,LYKN_PLUGIN_CONTEXT'
+  declared assets: 
+  verified package files: cli.js, lykn-plugin.json
+  planned changes: exact root import "@scope/probe-tool" = jsr:@scope/probe-tool@1.2.3; package command registration named "probe-tool"; verified generation and selected dependency lock
+  consumer project: /private/var/folders/dt/kc8ndn6d3kx8c1jnxr05drsh0000gn/T/.tmpkKPOzI/project.json
+Would add registry plugin registration:
+  package: jsr:@scope/marker-tool@1.2.3
+  dependency key: @scope/marker-tool
+  entrypoint: ./cli
+  command: marker-tool
+  summary: "Run marker-tool plugin"
+  metadata integrity: sha256-61235d67890bbd85343474e152c06f0b889b03a191eeb9e7bf4a9ab46adc35e4
+  runtime grants: '--no-prompt' '--allow-env=LYKN,LYKN_PLUGIN_CONTEXT' '--allow-write=/var/folders/dt/kc8ndn6d3kx8c1jnxr05drsh0000gn/T/.tmpueI4Q3/provider-evaluated'
+  declared assets: 
+  verified package files: cli.js, lykn-plugin.json
+  planned changes: exact root import "@scope/marker-tool" = jsr:@scope/marker-tool@1.2.3; package command registration named "marker-tool"; verified generation and selected dependency lock
+  consumer project: /private/var/folders/dt/kc8ndn6d3kx8c1jnxr05drsh0000gn/T/.tmpueI4Q3/project.json
+  dry run fetches bounded registry metadata and descriptor but writes no persistent consumer cache, tool lock, or manifest; it does not run package graph preflight or evaluate provider code
+Would add registry plugin registration:
+  package: jsr:@scope/registry-tool@1.2.3
+  dependency key: @scope/registry-tool
+  entrypoint: ./cli
+  command: fixture-tool
+  summary: "Run fixture-tool plugin"
+  metadata integrity: sha256-7a21ef5ad094998934c5efd1544179e5891f197334cd8cc0609c9c3509592836
+  runtime grants: '--no-prompt' '--allow-env=LYKN,LYKN_PLUGIN_CONTEXT' '--allow-read=target/lykn/plugins/packages/scope/registry-tool/1.2.3/7a21ef5ad094998934c5efd1544179e5891f197334cd8cc0609c9c3509592836/files/assets/greeting.txt'
+  declared assets: assets/greeting.txt
+  verified package files: assets/greeting.txt, check.js, cli.js, lykn-plugin.json
+  planned changes: exact root import "@scope/registry-tool" = jsr:@scope/registry-tool@1.2.3; package command registration named "fixture-tool"; verified generation and selected dependency lock
+  consumer project: /private/var/folders/dt/kc8ndn6d3kx8c1jnxr05drsh0000gn/T/.tmpeeHvOm/project.json
+  dry run fetches bounded registry metadata and descriptor but writes no persistent consumer cache, tool lock, or manifest; it does not run package graph preflight or evaluate provider code
+Preparing registry plugin registration:
+  package: jsr:@scope/lock-tool@1.2.3
+  dependency key: healthy-alias
+  entrypoint: ./cli
+  command: healthy-tool
+  summary: "Run healthy-tool plugin"
+  metadata integrity: sha256-d71433409ac03cab8ff21fad9ea9ad1d31e195e111df9dfdf970d6ba142de029
+  runtime grants: '--no-prompt' '--allow-env=LYKN,LYKN_PLUGIN_CONTEXT'
+  declared assets: 
+  verified package files: cli.js, lykn-plugin.json
+  planned changes: exact root import "healthy-alias" = jsr:@scope/lock-tool@1.2.3; package command registration named "healthy-tool"; verified generation and selected dependency lock
+  consumer project: /private/var/folders/dt/kc8ndn6d3kx8c1jnxr05drsh0000gn/T/.tmpG2d5u4/project.json
+Preparing registry plugin registration:
+  package: jsr:@scope/marker-tool@1.2.3
+  dependency key: @scope/marker-tool
+  entrypoint: ./cli
+  command: marker-tool
+  summary: "Run marker-tool plugin"
+  metadata integrity: sha256-61235d67890bbd85343474e152c06f0b889b03a191eeb9e7bf4a9ab46adc35e4
+  runtime grants: '--no-prompt' '--allow-env=LYKN,LYKN_PLUGIN_CONTEXT' '--allow-write=/var/folders/dt/kc8ndn6d3kx8c1jnxr05drsh0000gn/T/.tmpueI4Q3/provider-evaluated'
+  declared assets: 
+  verified package files: cli.js, lykn-plugin.json
+  planned changes: exact root import "@scope/marker-tool" = jsr:@scope/marker-tool@1.2.3; package command registration named "marker-tool"; verified generation and selected dependency lock
+  consumer project: /private/var/folders/dt/kc8ndn6d3kx8c1jnxr05drsh0000gn/T/.tmpueI4Q3/project.json
+test plugins::package::tests::offline_add_refuses_missing_selected_generation_without_fetch_or_activation ... ok
+Preparing registry plugin registration:
+  package: jsr:@scope/registry-tool@1.2.3
+  dependency key: @scope/registry-tool
+  entrypoint: ./cli
+  command: fixture-tool
+  summary: "Run fixture-tool plugin"
+  metadata integrity: sha256-7a21ef5ad094998934c5efd1544179e5891f197334cd8cc0609c9c3509592836
+  runtime grants: '--no-prompt' '--allow-env=LYKN,LYKN_PLUGIN_CONTEXT' '--allow-read=target/lykn/plugins/packages/scope/registry-tool/1.2.3/7a21ef5ad094998934c5efd1544179e5891f197334cd8cc0609c9c3509592836/files/assets/greeting.txt'
+  declared assets: assets/greeting.txt
+  verified package files: assets/greeting.txt, check.js, cli.js, lykn-plugin.json
+  planned changes: exact root import "@scope/registry-tool" = jsr:@scope/registry-tool@1.2.3; package command registration named "fixture-tool"; verified generation and selected dependency lock
+  consumer project: /private/var/folders/dt/kc8ndn6d3kx8c1jnxr05drsh0000gn/T/.tmpeeHvOm/project.json
+Would add registry plugin registration:
+  package: jsr:@scope/root-scope-tool@1.2.3
+  dependency key: @scope/root-scope-tool
+  entrypoint: ./cli
+  command: root-scope-tool
+  selected provider declaration: "root-scope-tool"
+  summary: "Run root-scope-tool plugin"
+  requested extra capabilities: '--grant=read=config'
+  explicitly acknowledged capabilities: '--grant=read=config'
+  metadata integrity: sha256-5ab4f3036f077826e8b7ebdf2b09f1a4fe34d76cdc423ca9136dd5eba0dee01d
+  runtime grants: '--no-prompt' '--allow-env=LYKN,LYKN_PLUGIN_CONTEXT' '--allow-read=config'
+  declared assets: 
+  verified package files: cli.js, lykn-plugin.json
+  planned changes: exact root import "@scope/root-scope-tool" = jsr:@scope/root-scope-tool@1.2.3; package command registration named "root-scope-tool"; verified generation and selected dependency lock
+  consumer project: /private/var/folders/dt/kc8ndn6d3kx8c1jnxr05drsh0000gn/T/.tmpvMpr6l/project.json
+  dry run fetches bounded registry metadata and descriptor but writes no persistent consumer cache, tool lock, or manifest; it does not run package graph preflight or evaluate provider code
+Preparing registry plugin registration:
+  package: jsr:@scope/root-scope-tool@1.2.3
+  dependency key: @scope/root-scope-tool
+  entrypoint: ./cli
+  command: root-scope-tool
+  selected provider declaration: "root-scope-tool"
+  summary: "Run root-scope-tool plugin"
+  requested extra capabilities: '--grant=read=config'
+  explicitly acknowledged capabilities: '--grant=read=config'
+  metadata integrity: sha256-5ab4f3036f077826e8b7ebdf2b09f1a4fe34d76cdc423ca9136dd5eba0dee01d
+  runtime grants: '--no-prompt' '--allow-env=LYKN,LYKN_PLUGIN_CONTEXT' '--allow-read=config'
+  declared assets: 
+  verified package files: cli.js, lykn-plugin.json
+  planned changes: exact root import "@scope/root-scope-tool" = jsr:@scope/root-scope-tool@1.2.3; package command registration named "root-scope-tool"; verified generation and selected dependency lock
+  consumer project: /private/var/folders/dt/kc8ndn6d3kx8c1jnxr05drsh0000gn/T/.tmpZJSq8B/project.json
+test plugins::package::tests::registry_v2_root_symlink_capabilities_are_rejected_before_preview_or_activation ... ok
+  selected provider declaration: Some("registry-greeter")
+  selected command: registry-alias
+  summary: "Greet from registry"
+  automatic resources (assets and Lykn context): '--no-prompt' '--allow-env=LYKN,LYKN_PLUGIN_CONTEXT'
+  additional consumer runtime policy: '--allow-env=REGISTRY_TOKEN'
+  requested extra capabilities: '--grant=env=REGISTRY_TOKEN'
+  missing explicit declaration consent: '--grant=env=REGISTRY_TOKEN'
+Preparing registry plugin registration:
+  package: jsr:@scope/registry-greeter@1.2.3
+  dependency key: @scope/registry-greeter
+  entrypoint: ./cli
+  command: registry-alias
+  selected provider declaration: "registry-greeter"
+  summary: "Greet from registry"
+  requested extra capabilities: '--grant=env=REGISTRY_TOKEN'
+  explicitly acknowledged capabilities: '--grant=env=REGISTRY_TOKEN'
+  metadata integrity: sha256-c67a6f34735bcfb056e44cd17e46d7e68a7ef7902fab0e08edff7732bfd57a65
+  runtime grants: '--no-prompt' '--allow-env=LYKN,LYKN_PLUGIN_CONTEXT' '--allow-env=REGISTRY_TOKEN'
+  declared assets: 
+  verified package files: cli.js, lykn-plugin.json
+  planned changes: exact root import "@scope/registry-greeter" = jsr:@scope/registry-greeter@1.2.3; package command registration named "registry-alias"; verified generation and selected dependency lock
+  consumer project: /private/var/folders/dt/kc8ndn6d3kx8c1jnxr05drsh0000gn/T/.tmpHlPlYs/project.json
+test plugins::package::tests::mapless_compiled_package_graph_prepares_without_ambient_imports ... ok
+test plugins::package::tests::static_descriptor_admission_requires_declared_manifest_members ... ok
+Added registry plugin command "probe-tool" from jsr:@scope/probe-tool@1.2.3.
+Added registry plugin command "marker-tool" from jsr:@scope/marker-tool@1.2.3.
+Added registry plugin command "healthy-tool" from jsr:@scope/lock-tool@1.2.3.
+Added registry plugin command "fixture-tool" from jsr:@scope/registry-tool@1.2.3.
+Added registry plugin command "healthy-tool" from jsr:@scope/transaction-tool@1.2.3.
+Preparing registry plugin registration:
+  package: jsr:@scope/lock-tool@1.2.3
+  dependency key: before-alias
+  entrypoint: ./cli
+  command: before-tool
+  summary: "Run before-tool plugin"
+  metadata integrity: sha256-d71433409ac03cab8ff21fad9ea9ad1d31e195e111df9dfdf970d6ba142de029
+  runtime grants: '--no-prompt' '--allow-env=LYKN,LYKN_PLUGIN_CONTEXT'
+  declared assets: 
+  verified package files: cli.js, lykn-plugin.json
+  planned changes: exact root import "before-alias" = jsr:@scope/lock-tool@1.2.3; package command registration named "before-tool"; verified generation and selected dependency lock
+  consumer project: /private/var/folders/dt/kc8ndn6d3kx8c1jnxr05drsh0000gn/T/.tmpG2d5u4/project.json
+Preparing registry plugin registration:
+  package: jsr:@scope/transaction-tool@1.2.3
+  dependency key: second-alias
+  entrypoint: ./cli
+  command: second-tool
+  summary: "Run second-tool plugin"
+  metadata integrity: sha256-a9d57a82d9e42e4a4c10eb98fe2a4bd1fef3e90065581ab8ae624b313496805b
+Preparing registry plugin registration:
+  package: jsr:@scope/registry-tool@1.2.3
+  dependency key: @scope/registry-tool
+  entrypoint: ./check
+  command: fixture-second
+  summary: "Run fixture-second plugin"
+  metadata integrity: sha256-7a21ef5ad094998934c5efd1544179e5891f197334cd8cc0609c9c3509592836
+  runtime grants: '--no-prompt' '--allow-env=LYKN,LYKN_PLUGIN_CONTEXT' '--allow-read=target/lykn/plugins/packages/scope/registry-tool/1.2.3/7a21ef5ad094998934c5efd1544179e5891f197334cd8cc0609c9c3509592836/files/assets/greeting.txt'
+  declared assets: assets/greeting.txt
+  verified package files: assets/greeting.txt, check.js, cli.js, lykn-plugin.json
+  planned changes: exact root import "@scope/registry-tool" = jsr:@scope/registry-tool@1.2.3; package command registration named "fixture-second"; verified generation and selected dependency lock
+  consumer project: /private/var/folders/dt/kc8ndn6d3kx8c1jnxr05drsh0000gn/T/.tmpeeHvOm/project.json
+  runtime grants: '--no-prompt' '--allow-env=LYKN,LYKN_PLUGIN_CONTEXT'
+  declared assets: 
+  verified package files: cli.js, lykn-plugin.json
+  planned changes: exact root import "second-alias" = jsr:@scope/transaction-tool@1.2.3; package command registration named "second-tool"; verified generation and selected dependency lock
+  consumer project: /private/var/folders/dt/kc8ndn6d3kx8c1jnxr05drsh0000gn/T/.tmp1DngZ8/project.json
+test plugins::package::tests::concurrent_project_change_aborts_multi_alias_commit ... ok
+Added registry plugin command "root-scope-tool" from jsr:@scope/root-scope-tool@1.2.3.
+Added registry plugin command "registry-alias" from jsr:@scope/registry-greeter@1.2.3.
+Would add registry plugin registration:
+  package: jsr:@scope/root-scope-tool@1.2.3
+  dependency key: @scope/root-scope-tool
+  entrypoint: ./cli
+  command: root-scope-tool
+  selected provider declaration: "root-scope-tool"
+  summary: "Run root-scope-tool plugin"
+  requested extra capabilities: '--grant=read=.'
+  explicitly acknowledged capabilities: '--grant=read=.'
+  metadata integrity: sha256-0a6397cf1f6129d590656cf8a84f6d760def0f8bee4ede044ff769cf350f505d
+  runtime grants: '--no-prompt' '--allow-env=LYKN,LYKN_PLUGIN_CONTEXT' '--allow-read=.'
+  declared assets: 
+  verified package files: cli.js, lykn-plugin.json
+  planned changes: exact root import "@scope/root-scope-tool" = jsr:@scope/root-scope-tool@1.2.3; package command registration named "root-scope-tool"; verified generation and selected dependency lock
+  consumer project: /private/var/folders/dt/kc8ndn6d3kx8c1jnxr05drsh0000gn/T/.tmpBatIsl/project.json
+  dry run fetches bounded registry metadata and descriptor but writes no persistent consumer cache, tool lock, or manifest; it does not run package graph preflight or evaluate provider code
+test plugins::package::tests::registry_v2_selection_requires_consent_and_uses_declared_summary ... ok
+Added registry plugin command "fixture-second" from jsr:@scope/registry-tool@1.2.3.
+Preparing registry plugin registration:
+  package: jsr:@scope/root-scope-tool@1.2.3
+  dependency key: @scope/root-scope-tool
+  entrypoint: ./cli
+  command: root-scope-tool
+  selected provider declaration: "root-scope-tool"
+  summary: "Run root-scope-tool plugin"
+  requested extra capabilities: '--grant=read=.'
+  explicitly acknowledged capabilities: '--grant=read=.'
+  metadata integrity: sha256-0a6397cf1f6129d590656cf8a84f6d760def0f8bee4ede044ff769cf350f505d
+  runtime grants: '--no-prompt' '--allow-env=LYKN,LYKN_PLUGIN_CONTEXT' '--allow-read=.'
+  declared assets: 
+  verified package files: cli.js, lykn-plugin.json
+  planned changes: exact root import "@scope/root-scope-tool" = jsr:@scope/root-scope-tool@1.2.3; package command registration named "root-scope-tool"; verified generation and selected dependency lock
+  consumer project: /private/var/folders/dt/kc8ndn6d3kx8c1jnxr05drsh0000gn/T/.tmpeEzBsV/project.json
+Would add registry plugin registration:
+  package: jsr:@scope/registry-tool@1.2.3
+  dependency key: @scope/registry-tool
+  entrypoint: ./cli
+  command: fixture-tool
+  summary: "Run fixture-tool plugin"
+  metadata integrity: sha256-7a21ef5ad094998934c5efd1544179e5891f197334cd8cc0609c9c3509592836
+  runtime grants: '--no-prompt' '--allow-env=LYKN,LYKN_PLUGIN_CONTEXT' '--allow-read=target/lykn/plugins/packages/scope/registry-tool/1.2.3/7a21ef5ad094998934c5efd1544179e5891f197334cd8cc0609c9c3509592836/files/assets/greeting.txt'
+  declared assets: assets/greeting.txt
+  verified package files: assets/greeting.txt, check.js, cli.js, lykn-plugin.json
+  planned changes: exact root import "@scope/registry-tool" = jsr:@scope/registry-tool@1.2.3; package command registration named "fixture-tool"; verified generation and selected dependency lock
+  consumer project: /private/var/folders/dt/kc8ndn6d3kx8c1jnxr05drsh0000gn/T/.tmpeeHvOm/project.json
+  dry run fetches bounded registry metadata and descriptor but writes no persistent consumer cache, tool lock, or manifest; it does not run package graph preflight or evaluate provider code
+Preparing registry plugin registration:
+  package: jsr:@scope/registry-tool@1.2.3
+  dependency key: @scope/registry-tool
+  entrypoint: ./cli
+  command: fixture-tool
+  summary: "Run fixture-tool plugin"
+  metadata integrity: sha256-7a21ef5ad094998934c5efd1544179e5891f197334cd8cc0609c9c3509592836
+  runtime grants: '--no-prompt' '--allow-env=LYKN,LYKN_PLUGIN_CONTEXT' '--allow-read=target/lykn/plugins/packages/scope/registry-tool/1.2.3/7a21ef5ad094998934c5efd1544179e5891f197334cd8cc0609c9c3509592836/files/assets/greeting.txt'
+  declared assets: assets/greeting.txt
+  verified package files: assets/greeting.txt, check.js, cli.js, lykn-plugin.json
+  planned changes: exact root import "@scope/registry-tool" = jsr:@scope/registry-tool@1.2.3; package command registration named "fixture-tool"; verified generation and selected dependency lock
+  consumer project: /private/var/folders/dt/kc8ndn6d3kx8c1jnxr05drsh0000gn/T/.tmpeeHvOm/project.json
+Preparing registry plugin registration:
+  package: jsr:@scope/lock-tool@1.2.3
+  dependency key: before-alias
+  entrypoint: ./cli
+  command: before-tool
+  summary: "Run before-tool plugin"
+  metadata integrity: sha256-d71433409ac03cab8ff21fad9ea9ad1d31e195e111df9dfdf970d6ba142de029
+  runtime grants: '--no-prompt' '--allow-env=LYKN,LYKN_PLUGIN_CONTEXT'
+  declared assets: 
+  verified package files: cli.js, lykn-plugin.json
+  planned changes: exact root import "before-alias" = jsr:@scope/lock-tool@1.2.3; package command registration named "before-tool"; verified generation and selected dependency lock
+  consumer project: /private/var/folders/dt/kc8ndn6d3kx8c1jnxr05drsh0000gn/T/.tmpG2d5u4/project.json
+test plugins::package::tests::registry_add_and_prepare_do_not_execute_before_same_no_tail_invocation ... ok
+plugin command "fixture-tool" is already configured identically; verified package state is ready
+Preparing registry plugin registration:
+  package: jsr:@scope/registry-tool@1.2.3
+  dependency key: @scope/registry-tool
+  entrypoint: ./cli
+  command: fixture-again
+  summary: "Run fixture-again plugin"
+  metadata integrity: sha256-7a21ef5ad094998934c5efd1544179e5891f197334cd8cc0609c9c3509592836
+  runtime grants: '--no-prompt' '--allow-env=LYKN,LYKN_PLUGIN_CONTEXT' '--allow-read=target/lykn/plugins/packages/scope/registry-tool/1.2.3/7a21ef5ad094998934c5efd1544179e5891f197334cd8cc0609c9c3509592836/files/assets/greeting.txt'
+  declared assets: assets/greeting.txt
+  verified package files: assets/greeting.txt, check.js, cli.js, lykn-plugin.json
+  planned changes: exact root import "@scope/registry-tool" = jsr:@scope/registry-tool@1.2.3; package command registration named "fixture-again"; verified generation and selected dependency lock
+  consumer project: /private/var/folders/dt/kc8ndn6d3kx8c1jnxr05drsh0000gn/T/.tmpeeHvOm/project.json
+Preparing registry plugin registration:
+  package: jsr:@scope/transaction-tool@1.2.3
+  dependency key: second-alias
+  entrypoint: ./cli
+  command: second-tool
+  summary: "Run second-tool plugin"
+  metadata integrity: sha256-a9d57a82d9e42e4a4c10eb98fe2a4bd1fef3e90065581ab8ae624b313496805b
+  runtime grants: '--no-prompt' '--allow-env=LYKN,LYKN_PLUGIN_CONTEXT'
+  declared assets: 
+  verified package files: cli.js, lykn-plugin.json
+  planned changes: exact root import "second-alias" = jsr:@scope/transaction-tool@1.2.3; package command registration named "second-tool"; verified generation and selected dependency lock
+  consumer project: /private/var/folders/dt/kc8ndn6d3kx8c1jnxr05drsh0000gn/T/.tmp1DngZ8/project.json
+Added registry plugin command "root-scope-tool" from jsr:@scope/root-scope-tool@1.2.3.
+Added registry plugin command "before-tool" from jsr:@scope/lock-tool@1.2.3.
+Preparing registry plugin registration:
+  package: jsr:@scope/lock-tool@1.2.3
+  dependency key: after-alias
+  entrypoint: ./cli
+  command: after-tool
+  summary: "Run after-tool plugin"
+  metadata integrity: sha256-d71433409ac03cab8ff21fad9ea9ad1d31e195e111df9dfdf970d6ba142de029
+  runtime grants: '--no-prompt' '--allow-env=LYKN,LYKN_PLUGIN_CONTEXT'
+  declared assets: 
+  verified package files: cli.js, lykn-plugin.json
+  planned changes: exact root import "after-alias" = jsr:@scope/lock-tool@1.2.3; package command registration named "after-tool"; verified generation and selected dependency lock
+  consumer project: /private/var/folders/dt/kc8ndn6d3kx8c1jnxr05drsh0000gn/T/.tmpG2d5u4/project.json
+Would add registry plugin registration:
+  package: jsr:@scope/root-scope-tool@1.2.3
+  dependency key: @scope/root-scope-tool
+  entrypoint: ./cli
+  command: root-scope-tool
+  selected provider declaration: "root-scope-tool"
+  summary: "Run root-scope-tool plugin"
+  requested extra capabilities: '--grant=read=linked-config'
+  explicitly acknowledged capabilities: '--grant=read=linked-config'
+  metadata integrity: sha256-1c9ca56445e8605e5eab716cfc6b533966e71b08967c9be381f9f1dee43609e9
+  runtime grants: '--no-prompt' '--allow-env=LYKN,LYKN_PLUGIN_CONTEXT' '--allow-read=linked-config'
+  declared assets: 
+  verified package files: cli.js, lykn-plugin.json
+  planned changes: exact root import "@scope/root-scope-tool" = jsr:@scope/root-scope-tool@1.2.3; package command registration named "root-scope-tool"; verified generation and selected dependency lock
+  consumer project: /private/var/folders/dt/kc8ndn6d3kx8c1jnxr05drsh0000gn/T/.tmpTVVNZX/project.json
+  dry run fetches bounded registry metadata and descriptor but writes no persistent consumer cache, tool lock, or manifest; it does not run package graph preflight or evaluate provider code
+Preparing registry plugin registration:
+  package: jsr:@scope/root-scope-tool@1.2.3
+  dependency key: @scope/root-scope-tool
+  entrypoint: ./cli
+  command: root-scope-tool
+  selected provider declaration: "root-scope-tool"
+  summary: "Run root-scope-tool plugin"
+  requested extra capabilities: '--grant=read=linked-config'
+  explicitly acknowledged capabilities: '--grant=read=linked-config'
+  metadata integrity: sha256-1c9ca56445e8605e5eab716cfc6b533966e71b08967c9be381f9f1dee43609e9
+  runtime grants: '--no-prompt' '--allow-env=LYKN,LYKN_PLUGIN_CONTEXT' '--allow-read=linked-config'
+  declared assets: 
+  verified package files: cli.js, lykn-plugin.json
+  planned changes: exact root import "@scope/root-scope-tool" = jsr:@scope/root-scope-tool@1.2.3; package command registration named "root-scope-tool"; verified generation and selected dependency lock
+  consumer project: /private/var/folders/dt/kc8ndn6d3kx8c1jnxr05drsh0000gn/T/.tmpRRN2Mh/project.json
+Added registry plugin command "second-tool" from jsr:@scope/transaction-tool@1.2.3.
+Added registry plugin command "fixture-again" from jsr:@scope/registry-tool@1.2.3.
+Preparing registry plugin registration:
+  package: jsr:@scope/transaction-tool@1.2.3
+  dependency key: third-alias
+  entrypoint: ./cli
+  command: third-tool
+  summary: "Run third-tool plugin"
+  metadata integrity: sha256-a9d57a82d9e42e4a4c10eb98fe2a4bd1fef3e90065581ab8ae624b313496805b
+  runtime grants: '--no-prompt' '--allow-env=LYKN,LYKN_PLUGIN_CONTEXT'
+  declared assets: 
+  verified package files: cli.js, lykn-plugin.json
+  planned changes: exact root import "third-alias" = jsr:@scope/transaction-tool@1.2.3; package command registration named "third-tool"; verified generation and selected dependency lock
+  consumer project: /private/var/folders/dt/kc8ndn6d3kx8c1jnxr05drsh0000gn/T/.tmp1DngZ8/project.json
+Preparing registry plugin registration:
+  package: jsr:@scope/probe-tool@1.2.3
+  dependency key: @scope/probe-tool
+  entrypoint: ./cli
+  command: scoped-tool
+  summary: "Run scoped-tool plugin"
+  metadata integrity: sha256-e6e3e2547bfcdba0e7026b843bd5c8b632ade82bcf7fc6f1d89554ff912111cd
+  runtime grants: '--no-prompt' '--allow-env=LYKN,LYKN_PLUGIN_CONTEXT' '--allow-read=/var/folders/dt/kc8ndn6d3kx8c1jnxr05drsh0000gn/T/.tmpkKPOzI/private-read.txt' '--allow-write=/var/folders/dt/kc8ndn6d3kx8c1jnxr05drsh0000gn/T/.tmpkKPOzI/scoped-write.txt' '--allow-net=127.0.0.1' '--allow-env=ARC06_SECRET'
+  declared assets: 
+  verified package files: cli.js, lykn-plugin.json
+  planned changes: exact root import "@scope/probe-tool" = jsr:@scope/probe-tool@1.2.3; package command registration named "scoped-tool"; verified generation and selected dependency lock
+  consumer project: /private/var/folders/dt/kc8ndn6d3kx8c1jnxr05drsh0000gn/T/.tmpkKPOzI/project.json
+Added registry plugin command "root-scope-tool" from jsr:@scope/root-scope-tool@1.2.3.
+relative helper resolved
+Would add registry plugin registration:
+  package: jsr:@scope/root-scope-tool@1.2.3
+  dependency key: @scope/root-scope-tool
+  entrypoint: ./cli
+  command: root-scope-tool
+  selected provider declaration: "root-scope-tool"
+  summary: "Run root-scope-tool plugin"
+  requested extra capabilities: '--grant=write=config'
+  explicitly acknowledged capabilities: '--grant=write=config'
+  metadata integrity: sha256-d3792fb9ee896737eaf4b0fb7b61c050352e78b93a9049d39d4050f265139b30
+  runtime grants: '--no-prompt' '--allow-env=LYKN,LYKN_PLUGIN_CONTEXT' '--allow-write=config'
+  declared assets: 
+  verified package files: cli.js, lykn-plugin.json
+  planned changes: exact root import "@scope/root-scope-tool" = jsr:@scope/root-scope-tool@1.2.3; package command registration named "root-scope-tool"; verified generation and selected dependency lock
+  consumer project: /private/var/folders/dt/kc8ndn6d3kx8c1jnxr05drsh0000gn/T/.tmpWWsp4K/project.json
+  dry run fetches bounded registry metadata and descriptor but writes no persistent consumer cache, tool lock, or manifest; it does not run package graph preflight or evaluate provider code
+Preparing registry plugin registration:
+  package: jsr:@scope/lock-tool@1.2.3
+  dependency key: after-alias
+  entrypoint: ./cli
+  command: after-tool
+  summary: "Run after-tool plugin"
+  metadata integrity: sha256-d71433409ac03cab8ff21fad9ea9ad1d31e195e111df9dfdf970d6ba142de029
+  runtime grants: '--no-prompt' '--allow-env=LYKN,LYKN_PLUGIN_CONTEXT'
+  declared assets: 
+  verified package files: cli.js, lykn-plugin.json
+  planned changes: exact root import "after-alias" = jsr:@scope/lock-tool@1.2.3; package command registration named "after-tool"; verified generation and selected dependency lock
+  consumer project: /private/var/folders/dt/kc8ndn6d3kx8c1jnxr05drsh0000gn/T/.tmpG2d5u4/project.json
+Preparing registry plugin registration:
+  package: jsr:@scope/root-scope-tool@1.2.3
+  dependency key: @scope/root-scope-tool
+  entrypoint: ./cli
+  command: root-scope-tool
+  selected provider declaration: "root-scope-tool"
+  summary: "Run root-scope-tool plugin"
+  requested extra capabilities: '--grant=write=config'
+  explicitly acknowledged capabilities: '--grant=write=config'
+  metadata integrity: sha256-d3792fb9ee896737eaf4b0fb7b61c050352e78b93a9049d39d4050f265139b30
+  runtime grants: '--no-prompt' '--allow-env=LYKN,LYKN_PLUGIN_CONTEXT' '--allow-write=config'
+  declared assets: 
+  verified package files: cli.js, lykn-plugin.json
+  planned changes: exact root import "@scope/root-scope-tool" = jsr:@scope/root-scope-tool@1.2.3; package command registration named "root-scope-tool"; verified generation and selected dependency lock
+  consumer project: /private/var/folders/dt/kc8ndn6d3kx8c1jnxr05drsh0000gn/T/.tmp2UxqYc/project.json
+Added registry plugin command "scoped-tool" from jsr:@scope/probe-tool@1.2.3.
+test plugins::package::tests::manifest_activation_failures_keep_inactive_or_committed_state_truthful ... ok
+Added registry plugin command "after-tool" from jsr:@scope/lock-tool@1.2.3.
+Added registry plugin command "root-scope-tool" from jsr:@scope/root-scope-tool@1.2.3.
+Preparing registry plugin registration:
+  package: jsr:@scope/lock-tool@1.2.3
+  dependency key: healthy-alias
+  entrypoint: ./cli
+  command: healthy-tool
+  summary: "Run healthy-tool plugin"
+  metadata integrity: sha256-d71433409ac03cab8ff21fad9ea9ad1d31e195e111df9dfdf970d6ba142de029
+  runtime grants: '--no-prompt' '--allow-env=LYKN,LYKN_PLUGIN_CONTEXT'
+  declared assets: 
+  verified package files: cli.js, lykn-plugin.json
+  planned changes: exact root import "healthy-alias" = jsr:@scope/lock-tool@1.2.3; package command registration named "healthy-tool"; verified generation and selected dependency lock
+  consumer project: /private/var/folders/dt/kc8ndn6d3kx8c1jnxr05drsh0000gn/T/.tmpG2d5u4/project.json
+Would add registry plugin registration:
+  package: jsr:@scope/root-scope-tool@1.2.3
+  dependency key: @scope/root-scope-tool
+  entrypoint: ./cli
+  command: root-scope-tool
+  selected provider declaration: "root-scope-tool"
+  summary: "Run root-scope-tool plugin"
+  requested extra capabilities: '--grant=write=.'
+  explicitly acknowledged capabilities: '--grant=write=.'
+  metadata integrity: sha256-850ff4be99489e57defc3dd5cea1792a394ac22015cdfef42e42ca77902b1ea9
+  runtime grants: '--no-prompt' '--allow-env=LYKN,LYKN_PLUGIN_CONTEXT' '--allow-write=.'
+  declared assets: 
+  verified package files: cli.js, lykn-plugin.json
+  planned changes: exact root import "@scope/root-scope-tool" = jsr:@scope/root-scope-tool@1.2.3; package command registration named "root-scope-tool"; verified generation and selected dependency lock
+  consumer project: /private/var/folders/dt/kc8ndn6d3kx8c1jnxr05drsh0000gn/T/.tmpYoPhXH/project.json
+  dry run fetches bounded registry metadata and descriptor but writes no persistent consumer cache, tool lock, or manifest; it does not run package graph preflight or evaluate provider code
+test plugins::package::tests::registry_add_commits_import_lock_then_manifest_with_selected_file_grant ... ok
+Preparing registry plugin registration:
+  package: jsr:@scope/root-scope-tool@1.2.3
+  dependency key: @scope/root-scope-tool
+  entrypoint: ./cli
+  command: root-scope-tool
+  selected provider declaration: "root-scope-tool"
+  summary: "Run root-scope-tool plugin"
+  requested extra capabilities: '--grant=write=.'
+  explicitly acknowledged capabilities: '--grant=write=.'
+  metadata integrity: sha256-850ff4be99489e57defc3dd5cea1792a394ac22015cdfef42e42ca77902b1ea9
+  runtime grants: '--no-prompt' '--allow-env=LYKN,LYKN_PLUGIN_CONTEXT' '--allow-write=.'
+  declared assets: 
+  verified package files: cli.js, lykn-plugin.json
+  planned changes: exact root import "@scope/root-scope-tool" = jsr:@scope/root-scope-tool@1.2.3; package command registration named "root-scope-tool"; verified generation and selected dependency lock
+  consumer project: /private/var/folders/dt/kc8ndn6d3kx8c1jnxr05drsh0000gn/T/.tmphtKTbN/project.json
+Added registry plugin command "root-scope-tool" from jsr:@scope/root-scope-tool@1.2.3.
+Preparing registry plugin registration:
+  package: jsr:@scope/lock-tool@1.2.3
+  dependency key: healthy-alias
+  entrypoint: ./cli
+  command: healthy-tool
+  summary: "Run healthy-tool plugin"
+  metadata integrity: sha256-d71433409ac03cab8ff21fad9ea9ad1d31e195e111df9dfdf970d6ba142de029
+  runtime grants: '--no-prompt' '--allow-env=LYKN,LYKN_PLUGIN_CONTEXT'
+  declared assets: 
+  verified package files: cli.js, lykn-plugin.json
+  planned changes: exact root import "healthy-alias" = jsr:@scope/lock-tool@1.2.3; package command registration named "healthy-tool"; verified generation and selected dependency lock
+  consumer project: /private/var/folders/dt/kc8ndn6d3kx8c1jnxr05drsh0000gn/T/.tmpG2d5u4/project.json
+Would add registry plugin registration:
+  package: jsr:@scope/root-scope-tool@1.2.3
+  dependency key: @scope/root-scope-tool
+  entrypoint: ./cli
+  command: root-scope-tool
+  selected provider declaration: "root-scope-tool"
+  summary: "Run root-scope-tool plugin"
+  requested extra capabilities: '--grant=write=linked-config'
+  explicitly acknowledged capabilities: '--grant=write=linked-config'
+  metadata integrity: sha256-a64a34ec683cf7d82131fa55d7f8f61ae362b0c73256a22d5324ce5a345e62b3
+  runtime grants: '--no-prompt' '--allow-env=LYKN,LYKN_PLUGIN_CONTEXT' '--allow-write=linked-config'
+  declared assets: 
+  verified package files: cli.js, lykn-plugin.json
+  planned changes: exact root import "@scope/root-scope-tool" = jsr:@scope/root-scope-tool@1.2.3; package command registration named "root-scope-tool"; verified generation and selected dependency lock
+  consumer project: /private/var/folders/dt/kc8ndn6d3kx8c1jnxr05drsh0000gn/T/.tmp6eNz9E/project.json
+  dry run fetches bounded registry metadata and descriptor but writes no persistent consumer cache, tool lock, or manifest; it does not run package graph preflight or evaluate provider code
+Preparing registry plugin registration:
+  package: jsr:@scope/root-scope-tool@1.2.3
+  dependency key: @scope/root-scope-tool
+  entrypoint: ./cli
+  command: root-scope-tool
+  selected provider declaration: "root-scope-tool"
+  summary: "Run root-scope-tool plugin"
+  requested extra capabilities: '--grant=write=linked-config'
+  explicitly acknowledged capabilities: '--grant=write=linked-config'
+  metadata integrity: sha256-a64a34ec683cf7d82131fa55d7f8f61ae362b0c73256a22d5324ce5a345e62b3
+  runtime grants: '--no-prompt' '--allow-env=LYKN,LYKN_PLUGIN_CONTEXT' '--allow-write=linked-config'
+  declared assets: 
+  verified package files: cli.js, lykn-plugin.json
+  planned changes: exact root import "@scope/root-scope-tool" = jsr:@scope/root-scope-tool@1.2.3; package command registration named "root-scope-tool"; verified generation and selected dependency lock
+  consumer project: /private/var/folders/dt/kc8ndn6d3kx8c1jnxr05drsh0000gn/T/.tmpUnZ1O5/project.json
+plugin command "healthy-tool" is already configured identically; verified package state is ready
+test plugins::package::tests::registry_lock_commit_failures_stop_before_manifest_and_retry ... ok
+relative helper resolved
+test plugins::package::tests::generated_package_runtime_denies_ungranted_resources_and_accepts_scoped_grants ... ok
+Added registry plugin command "root-scope-tool" from jsr:@scope/root-scope-tool@1.2.3.
+test plugins::package::tests::registry_v2_scoped_paths_remain_admitted_for_preview_and_activation ... ok
+relative helper resolved
+test plugins::package::tests::explicit_prepare_commits_verified_generation_then_offline_reuses_it ... ok
+
+test result: ok. 20 passed; 0 failed; 0 ignored; 0 measured; 239 filtered out; finished in 0.95s
+
+
+==> /private/tmp/arc06-final-review.KTPUOz/plugin-add-help.raw <==
+Add either a statically admitted local Lykn plugin or one exact JSR package pin to this consumer. Local providers are never built, imported, evaluated, or executed by add; build one separately with `lykn build` before invoking it. JSR providers are installed from the exact version's verified registry files and descriptor.
+
+Use --dependency to select a root project.json imports key and --offline only with that selected alias's committed package lock and verified cache. --dry-run may read bounded public metadata but writes no persistent consumer cache, package lock, or manifest. Existing manual registrations remain available. The consumer manifest editor accepts exact i64/u64 JSON integers; decimal, exponent, negative-zero, and out-of-range values anywhere in project.json are refused unchanged.
+
+Usage: lykn plugin add [OPTIONS] <SOURCE>
+
+Arguments:
+  <SOURCE>
+          Provider project path, or one exact jsr: package pin
+
+Options:
+      --package <PACKAGE>
+          Exact scoped package identity when a local provider is ambiguous
+
+      --entrypoint <ENTRYPOINT>
+          Exact public export key when the package advertises multiple entries
+
+      --command <COMMAND>
+          Provider-advertised installation command to select
+
+      --as <NAME>
+          Command name to register (defaults to the selected declaration or package basename)
+
+      --grant=<GRANTS>
+          Explicitly acknowledge one exact requested capability (repeatable)
+
+      --dry-run
+          Show the planned manifest change without writing
+
+      --runtime-arg=<RUNTIME_ARGS>
+          Add one explicitly scoped runtime permission (repeatable, use =VALUE)
+
+      --dependency <DEPENDENCY>
+          Consumer project imports key for a registry package dependency
+
+      --offline
+          Prepare only from the selected dependency's committed lock and cache
+
+  -h, --help
+          Print help (see a summary with '-h')
+
+==> /private/tmp/arc06-final-review.KTPUOz/plugins-add.raw <==
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.06s
+     Running tests/plugins_add.rs (target/debug/deps/plugins_add-7826ce93fb6d15f9)
+
+running 15 tests
+test explicit_selectors_names_and_grants_reject_conflicts_without_editing ... ok
+test custom_generated_name_selects_declared_command_without_an_override ... ok
+test comma_asset_paths_refuse_narrow_grant_without_manifest_or_cache_changes ... ok
+test editor_preserves_supported_state_and_refuses_lossy_values_without_mutation ... ok
+test admitted_provider_runtime_denies_ungranted_resources_and_accepts_scoped_grants ... ok
+test add_and_invocation_do_not_run_a_broken_consumer_build ... ok
+test declared_capability_requires_exact_grant_before_any_registration ... ok
+test add_does_not_run_or_build_unbuilt_provider_and_legacy_policy_stays_opt_in ... ok
+test explicit_path_grants_are_checked_from_consumer_root ... ok
+test existing_build_rejects_missing_escaped_and_changed_assets_before_spawn ... ok
+test malformed_selected_and_unselected_capability_metadata_stops_public_add ... ok
+test malformed_unselected_and_selected_network_metadata_refuse_without_mutation ... ok
+test package_ambiguity_requires_exact_selectors_and_profiles_leave_bare_exports_available ... ok
+test registry_only_add_flags_and_offline_preconditions_fail_before_mutation ... ok
+test public_create_build_test_dist_add_and_nested_consumer_invocation ... ok
+
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 6.69s
+
+
+==> /private/tmp/arc06-final-review.KTPUOz/public-add.raw <==
+Preparing registry plugin registration:
+  package: jsr:@lykn/plugin-fixture@0.1.0
+  dependency key: fixture-dependency
+  entrypoint: ./cli
+  command: public-greeter
+  summary: "Run public-greeter plugin"
+  metadata integrity: sha256-f6e60b4ca95c770a510db716c27d4ef325313a7cff894a46c6490ca8a20da0ea
+  runtime grants: '--no-prompt' '--allow-env=LYKN,LYKN_PLUGIN_CONTEXT' '--allow-read=target/lykn/plugins/packages/lykn/plugin-fixture/0.1.0/f6e60b4ca95c770a510db716c27d4ef325313a7cff894a46c6490ca8a20da0ea/files/templates/greeting.txt'
+  declared assets: templates/greeting.txt
+  verified package files: .build-stamp, LICENSE, README.md, cli.d.ts, cli.js, deno.json, helper.d.ts, helper.js, lykn-plugin.json, mod.d.ts, mod.js, package.json, templates/greeting.txt
+  planned changes: exact root import "fixture-dependency" = jsr:@lykn/plugin-fixture@0.1.0; package command registration named "public-greeter"; verified generation and selected dependency lock
+  consumer project: /private/tmp/arc06-final-review.KTPUOz/combined-consumer/project.json
+Added registry plugin command "public-greeter" from jsr:@lykn/plugin-fixture@0.1.0.
+
+==> /private/tmp/arc06-final-review.KTPUOz/public-corrupt-add.raw <==
+error: prepared package file "templates/greeting.txt" failed native verification
+
+==> /private/tmp/arc06-final-review.KTPUOz/public-corrupt-invoke.raw <==
+error: plugin command public-greeter: invalid provider configuration at /private/tmp/arc06-final-review.KTPUOz/combined-consumer/target/lykn/plugins/packages/lykn/plugin-fixture/0.1.0/f6e60b4ca95c770a510db716c27d4ef325313a7cff894a46c6490ca8a20da0ea: prepared package file "templates/greeting.txt" failed native verification; run `lykn plugin prepare`
+
+==> /private/tmp/arc06-final-review.KTPUOz/public-invoke.raw <==
+Hello, Ada!
+
+==> /private/tmp/arc06-final-review.KTPUOz/public-occupied-collision.raw <==
+error: plugin command "local-greeter" is already registered with different configuration
+
+==> /private/tmp/arc06-final-review.KTPUOz/public-prestate.raw <==
+/private/tmp/arc06-final-review.KTPUOz/combined-consumer:
+total 40
+drwxr-xr-x@ 11 oubiwann  wheel  352 Dec 13 17:53 .
+drwx------@ 15 oubiwann  wheel  480 Dec 13 17:53 ..
+drwxr-xr-x@  9 oubiwann  wheel  288 Dec 13 17:53 .git
+-rw-r--r--@  1 oubiwann  wheel   71 Dec 13 17:53 .gitignore
+-rw-r--r--@  1 oubiwann  wheel  594 Dec 13 17:53 LICENSE
+-rw-r--r--@  1 oubiwann  wheel  192 Dec 13 17:53 README.md
+drwxr-xr-x@  3 oubiwann  wheel   96 Dec 13 17:53 bin
+drwxr-xr-x@  3 oubiwann  wheel   96 Dec 13 17:53 packages
+-rw-r--r--@  1 oubiwann  wheel  666 Dec 13 17:53 project.json
+-rw-r--r--@  1 oubiwann  wheel  343 Dec 13 17:53 project.local.json
+drwxr-xr-x@  3 oubiwann  wheel   96 Dec 13 17:53 test
+
+/private/tmp/arc06-final-review.KTPUOz/public-deno:
+total 0
+drwxr-xr-x@  2 oubiwann  wheel   64 Dec 13 17:53 .
+drwx------@ 15 oubiwann  wheel  480 Dec 13 17:53 ..
+
+/private/tmp/arc06-final-review.KTPUOz/public-xdg:
+total 0
+drwxr-xr-x@  2 oubiwann  wheel   64 Dec 13 17:53 .
+drwx------@ 15 oubiwann  wheel  480 Dec 13 17:53 ..
+
+==> /private/tmp/arc06-final-review.KTPUOz/public-recovered.raw <==
+Hello, Ada!
+
+==> /private/tmp/arc06-final-review.KTPUOz/public-repeat-offline.raw <==
+Preparing registry plugin registration:
+  package: jsr:@lykn/plugin-fixture@0.1.0
+  dependency key: fixture-dependency
+  entrypoint: ./cli
+  command: public-greeter
+  summary: "Run public-greeter plugin"
+  metadata integrity: sha256-f6e60b4ca95c770a510db716c27d4ef325313a7cff894a46c6490ca8a20da0ea
+  runtime grants: '--no-prompt' '--allow-env=LYKN,LYKN_PLUGIN_CONTEXT' '--allow-read=target/lykn/plugins/packages/lykn/plugin-fixture/0.1.0/f6e60b4ca95c770a510db716c27d4ef325313a7cff894a46c6490ca8a20da0ea/files/templates/greeting.txt'
+  declared assets: templates/greeting.txt
+  verified package files: .build-stamp, LICENSE, README.md, cli.d.ts, cli.js, deno.json, helper.d.ts, helper.js, lykn-plugin.json, mod.d.ts, mod.js, package.json, templates/greeting.txt
+  planned changes: exact root import "fixture-dependency" = jsr:@lykn/plugin-fixture@0.1.0; package command registration named "public-greeter"; verified generation and selected dependency lock
+  consumer project: /private/tmp/arc06-final-review.KTPUOz/combined-consumer/project.json
+plugin command "public-greeter" is already configured identically; verified package state is ready
+
+==> /private/tmp/arc06-final-review.KTPUOz/root-help.raw <==
+lykn language toolchain
+
+Usage: lykn <COMMAND>
+
+Commands:
+  fmt      Format .lykn files
+  check    Check .lykn syntax
+  compile  Compile .lykn to JavaScript
+  run      Run a .lykn or .js file
+  test     Run tests via Deno
+  lint     Lint lykn source (.lykn) for idiom/style issues
+  new      Create a new lykn project
+  build    Build all workspace packages to target/lykn/build/
+  dist     Stage all workspace packages into target/lykn/dist/ for publishing
+  add      Add an exact-pinned registry dependency to the root project.json
+  link     Point a dependency at a local build for development (git-ignored overlay)
+  unlink   Remove a local override, restoring the committed registry pin
+  publish  Publish package(s)
+  plugin   Inspect registered plugin commands
+  help     Print this message or the help of the given subcommand(s)
+
+Options:
+  -h, --help     Print help
+  -V, --version  Print version
+
+Registered plugin commands:
+  local-greeter        Greet a person
+  public-greeter       Run public-greeter plugin
+
+==> /private/tmp/arc06-final-review.KTPUOz/source-modules.raw <==
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.05s
+     Running tests/source_module_imports.rs (target/debug/deps/source_module_imports-ea02ff3257b45d3f)
+
+running 10 tests
+test symlinked_source_import_cannot_escape_the_member ... ok
+test compiler_only_emission_keeps_written_module_suffix ... ok
+test source_resolution_rejects_missing_targets_and_clears_warm_outputs ... ok
+test source_resolution_rejects_member_escapes_and_output_collisions ... ok
+test warm_macro_build_does_not_stage_nested_member_outputs_in_parent ... ok
+test handwritten_javascript_symlink_outside_member_keeps_existing_behavior ... ok
+test source_like_object_properties_are_plain_data_and_standalone_run_is_explicit ... ok
+test nested_member_imports_are_rejected_through_warm_build_run_and_dist ... ok
+test nested_workspace_members_keep_owned_build_dist_and_run_paths ... ok
+test workspace_source_imports_build_and_stage_a_runnable_esm_graph ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.42s
+

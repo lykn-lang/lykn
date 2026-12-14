@@ -1,5 +1,10 @@
 # Project 08 ledger
 
+Current: [sole fresh local composition PASS141](arc06-uat/artifacts/initial-batch-composition-review.md#final-integrated-local-composition--pass-latest-linux-pending)
+and technically reviewed local-only147 Ubuntu payload reach the reserved
+external decision. No push/job/Linux/final disposition/local integration yet;
+project7done14open and Arc06 children12done28open40/arc1done8open unchanged.
+
 Final integration2026-12-13: [Arc06 assignment](arc06-uat/artifacts/final-integration-cc-prompt.md)
 prepares composed release8a9+feature362 proof before local integration/UAT;
 project7done14open and Arc06 children12done28open40/arc1done8open unchanged.

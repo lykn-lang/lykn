@@ -1,0 +1,17 @@
+{
+  "name": "@your-scope/final-tool",
+  "version": "0.1.0",
+  "exports": {
+    ".": "./mod.lykn",
+    "./cli": "./cli.lykn"
+  },
+  "lykn": {
+    "kind": "tooling",
+    "plugin": {
+      "version": 2,
+      "entrypoints": ["./cli"],
+      "assets": ["templates/greeting.txt"],
+      "commands": [{"name":"final-tool","entrypoint":"./cli","summary":"Greet a person"}]
+    }
+  }
+}

@@ -2,7 +2,7 @@
 arc: arc06-uat
 project: project08-cli-plugins
 status: active
-version: "0.21"
+version: "0.22"
 implementation-source: release/0.6.x
 ---
 
@@ -16,6 +16,35 @@ produced; slice evidence stays in its owning slice's `artifacts/`. No empty
 artifact or close-record placeholders are created during planning.
 
 ## Current final integration assignment
+
+**Current2026-12-13:** [sole fresh LOCAL composition PASS](artifacts/initial-batch-composition-review.md#final-integrated-local-composition--pass-latest-linux-pending)
+at141/treec00: all28-row applicability,51 selected native tests, actual saved-
+cold public-v1/generated-local-v2 same-consumer workflow/repeats/refusals/
+integrity/restore and help/reference/book agreement. Root read the complete
+review. All source/Git/output leases returned to root; no active process.
+Actual latest Linux/final platform disposition/local integration/UAT remain
+held; children12done28open40/arc1done8open/project7done14open unchanged.
+
+Concrete LOCAL-ONLY Ubuntu branch `codex/cli-plugin-onboarding-linux-witness`
+is147955ccc84fd39b6876f6c2298af3f82be574a6/treefc07aed9fe71bcddc498f99d781e7ec11177dee7,
+parent EXACT14141fd4ca44a14d3f57c00710606152a2410b27. Sole44-line addition
+`.github/workflows/arc06-linux-witness.yml` has SHA256
+3efff917e0f4a39ea302389e675ebfd623a98bb510d0e0c47e5327ed8e29fd8e.
+Root and sole reviewer verified actual payload/adjacent trailers, product diff
+excluding ONLY workflow0, diff-check0, dedicated push trigger/read-only
+permissions/fixed product141/Rust1.97/Deno2.9.6/frozen prerequisite/unchanged
+make check/package inventory/clean-tree gate; no publication/other push job.
+Root observed exact remote branch absent and binary unchanged0a78dfa9...27a.
+Current checkout147 is workflow-only; v2 product ref141 stays preserved.
+
+No push/job occurred. Root will propose GitHub lykn-lang/lykn branch push plus
+up to3 CI-only Ubuntu attempts with product/tools/permissions/gate fixed for
+Duncan's reserved concrete decision. This is a PROPOSAL, not old-arc authority.
+[Sequencing](artifacts/initial-batch-sequencing.md) still requires: "Root obtains
+a fresh concrete external-action decision after local work is reviewable."
+All28 rows, Linux and local integrations remain held until actual platform proof.
+
+### Prior author handoff and assignment checkpoints
 
 Author handoff2026-12-13: [actual execution and preserved failures](artifacts/final-integration-execution.md)
 returns clean `codex/cli-plugin-onboarding-integration-v2` at
@@ -400,6 +429,10 @@ resolved or explicitly deferred with owners. P08-11 human project acceptance,
 P08-10 project composition and Arc04 adoption remain separate gates.
 
 ## Version history
+
+- v0.22 — 2026-12-13: sole local composition PASS141 with exact28-row
+  applicability; actual local-only147 Ubuntu payload technically reviewed and
+  ready for reserved external decision. No platform/row/integration/human close.
 
 - v0.21 — 2026-12-13: Duncan's final sequence/root12-commit transport decision
   follows live release drift8a9. Open preserved arc assignment against existing

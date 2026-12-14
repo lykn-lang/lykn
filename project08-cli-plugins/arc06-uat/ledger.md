@@ -1,5 +1,11 @@
 # Arc06 ledger
 
+Current: [sole fresh LOCAL PASS141](artifacts/initial-batch-composition-review.md#final-integrated-local-composition--pass-latest-linux-pending)
+accounts for28 rows/51 selected native tests/actual same-consumer public-local
+proof. Local-only147 Ubuntu payload is technically reviewed; reserved external
+decision/latest Linux/final disposition/local integrations remain held. No row
+changes: children12done28open40, arc1done8open; human endpoint stays open.
+
 Final integration2026-12-13: [current arc assignment](artifacts/final-integration-cc-prompt.md)
 transports12 commits onto release8a9 preserving compiler/CI; composed-tree
 Mac/Linux/fresh review and root's later local integrations precede S01–03 close.

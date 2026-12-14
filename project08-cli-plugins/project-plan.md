@@ -1,7 +1,7 @@
 ---
 project: project08-cli-plugins
 status: active
-version: "1.40"
+version: "1.41"
 planned-release: null
 implementation-source: release/0.6.x
 depends-on: []
@@ -22,6 +22,14 @@ core commands. Bitwig controller tooling is the first motivating consumer;
 the extension contract should serve unrelated domains too.
 
 ## Authorization and current status
+
+Current: [sole fresh LOCAL composition PASS141](arc06-uat/artifacts/initial-batch-composition-review.md#final-integrated-local-composition--pass-latest-linux-pending)
+reconciles all28 rows with51 selected native tests and actual public-v1/local-v2
+same-consumer/repeat/refusal/integrity proof; code/help/reference/book agree.
+Root's exact local-only147 Ubuntu payload is technically reviewed for Duncan's
+reserved external decision. No push/job/latest-Linux proof/local integration or
+human close; children12done28open40/arc1done8open/project7done14open unchanged.
+Earlier assignment/author checkpoints follow as history.
 
 Final sequence authorized2026-12-13: [Arc06 final assignment](arc06-uat/artifacts/final-integration-cc-prompt.md)
 composes feature362 with current release8a9 on a dedicated candidate, then fresh
@@ -642,6 +650,10 @@ implementer has been dispatched and no source files changed. Implementation,
 independent review, composition and human acceptance remain future work.
 
 ## Version history
+
+- v1.41 — 2026-12-13: Arc06 sole independent local PASS141; exact local-only147
+  Ubuntu payload ready for reserved concrete decision. All platform, integration
+  and human holds remain; no canonical row closes from local readiness.
 
 - v1.40 — 2026-12-13: Arc06 final composition uses current release8a9 plus
   onboarding362; record authorized validation/local-integration/UAT sequence,

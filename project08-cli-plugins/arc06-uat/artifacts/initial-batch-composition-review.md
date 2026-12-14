@@ -64,3 +64,233 @@ This is bounded reference completeness, not a new schema choice. The original S0
 Required disposition: document the already-approved strict v1/v2 fields, presence/default/unknown/duplicate behavior and exact v2-only text/count/path/env/net bounds at the existing source reference home; retain existing selector/consent semantics and distinguish source metadata from descriptor required fields. Keep metadata-only limits out of legacy/manual/runtime/`--as` input claims. This finding affects S03-08/A06-07; it is not a runtime implementation finding or permission to widen the schema.
 
 Raw immutable guide and native query are retained under source03 receipts, to be bundled with subsequent affected review. No source edit was made by this reviewer. Preliminary HOLD remains; source01 and checkpoint96e52b03 remain intact.
+
+## Final integrated local composition — PASS; latest Linux pending
+
+2026-12-13. Sole fresh final reviewer `/root/arc06_final_review`, requested
+OpenAI gpt-6.1-sol/high; implementer
+`/root/cdc_arc06_finish/cc_final_integration`, requested gpt-6-luna/high.
+These are dispatch identities, not independently observed backend identities.
+CDC `/root/cdc_arc06_finish` owns canonical planning and commits this attributed
+record. This reviewer made no product/book repair, source/index edit or commit.
+The earlier HOLD and its receipts remain historical. F01/F02 are resolved by
+the accepted S05 change; they are not erased or retrospectively absent.
+
+**Local composition is accepted at source
+14141fd4ca44a14d3f57c00710606152a2410b27, tree
+c00f75c0e9025ee9652f4380b4ba57574909e09e. Actual latest-source Ubuntu proof
+remains required before the 28 S01–03 rows can close.** Book content remains
+c29c39c05633f19b710d1a1cb312f217e6299a8d/tree
+9510c59625530834c21d5706a606db625a4985a0. No integration, remote CI/push,
+publication, rolling-UAT close or project acceptance is claimed here.
+
+### Intake, preservation and source judgment
+
+I loaded the complete final assignment and intake correction01; current arc
+assignment, authority, baseline, safety, A06-UAT-01 and closing-boundary sections;
+all nine arc criteria; the complete sequencing amendment and earlier composition
+record; current S01–03 verdicts, their complete 10/9/9 local row walks and
+canonical criterion tables; S05's complete sole PASS and S04's final setup,
+gates and nine-row disposition. Required source/book instructions, the Lykn
+wayfinder through Document Selection Guide, full philosophy, plugin reference
+sections and full book CLI chapter were read. Truncated book output was recovered
+with explicit contiguous reads. Installed collaboration-framework3.2 Codex/
+Autonomous/intake guidance, prompt intake/readiness, code-review method, testing
+discipline/validation gates and relevant Rust ownership/error anti-patterns
+informed this review. This is bounded composition review, not a new repository
+audit or a repeat reading of the 14,846-line historical patch series.
+
+Data-query coverage is separate: native Git confirmed all 27 patch-equivalent
+and 12 new feature commits. I inspected all twelve transported identities,
+parents, raw bodies, adjacent trailers and `-x` provenance against the original
+ordered list. First transport66499807 has release8a9 as parent and includes the
+required new onboarding/test files. All twelve remain ancestors of141; their
+complete old/new mapping is in [the execution record](final-integration-execution.md).
+Native range-diff and complete final changed-path/diff checks establish the
+38 authorized feature paths and the deliberate overlap adaptations. An explicit
+feature362→candidate query over the other32 feature files returned no differences.
+The complete release→candidate path list shows no change to unrelated release
+compiler, source-module tests or workflows. Native final diff-check exited0.
+
+I read the full actual overlap differences and their relevant functions/tests.
+The final tree retains release source-module resolution/collision inventory,
+deepest nested-member ownership and standalone source-import refusal; test
+syntax preflight remains per-expression while `TestCompiler` supplies the
+embedded current JS compiler for external projects. The local compiler route
+remains distinct. Static candidate and selected-installation admission both
+derive the selected member's nested inventory; borrowed package iteration and
+explicitly owned return-field clones preserve ownership without cloning the
+workspace. Embedded extraction acquires `File::lock` before readiness and holds
+it through refresh, retaining the 16-worker test alongside exact metadata-byte
+freshness. Plugin-create retains Unix separate-process `cp`, `NO_COLOR` and
+`FORCE_COLOR` handling, and the genuine pre-add/output-byte oracles. README,
+source-import prose and full strict v2 reference are preserved. No suppression,
+weakened assertion, schema expansion or unrelated repair was introduced.
+
+Failed transport211 and old941/eaf remain preserved on their separate refs.
+I independently found separated co-author trailers in941; the root-directed
+v2 commit141 has adjacent trailers and parentf091. Native eaf→141 diff is empty,
+and its exact tree is c00f75c0. The only941→eaf source change was rustfmt's
+single-line call layout. The corrected execution record9083eca3 now names the
+actual941 hash; its earlier transcription is explicitly qualified. These are
+resolved transport/evidence issues, not passing product tests.
+
+### Actual gates and independent affected proof
+
+CC's [first Mac raw](final-integration-make-check.raw) is a partial RED:
+release build and Clippy passed, rustfmt failed, and no product test target ran.
+It is excluded from passing evidence. I inspected the corrected candidate's
+[full Mac raw](final-integration-make-check-retry.raw): normal cleanup/release
+build, Clippy, formatting, syntax and source lint197; complete Rust target
+results including109/259/1257 unit populations, plugin-create11/add15/package1/
+package-dist9/scaffold2/source-module10, bridge and all four embedded tests;
+main Lykn/JS1660 passed across73 steps; docs482 passed,15 skips; final
+`All checks passed`. This is inspected author execution at141, native0,
+ordinary unset cache environment, not my own second full run or a cold claim.
+
+I read all811 lines of CC's [actual-book raw](final-integration-book-doctest.raw).
+From the actual book cwd, the new checkout-resident binary ran
+`test --docs src --fence lisp`:178 generated files,431 blocks,19 skips,
+431 passed/0 failed, native0; the affected chapter's three blocks passed.
+Zero-test generated files are exclusions, not additional proof. The before/
+after executable hash in the author record and my independent pre/post hashes
+are identical:
+`0a78dfa9c84fddc3384ce187927940111259db402306a2e241ef399386bcc27a`.
+The executable remained in its real checkout ancestry; no copied-binary,
+manifest/config/cwd substitution or DWRT zero-test result was used. S04's
+unchanged native15/HTML/EPUB/root-reader acceptance retains its original
+identity. I did not repeat those gates or reopen S04.
+
+My actual platform was Darwin24.6 arm64, Rust1.97.0, Deno2.9.6. From the
+candidate checkout I independently ran the following native commands, each
+prefixed with `env DENO_DIR=/private/tmp/arc06-final-review.KTPUOz/deno
+XDG_CACHE_HOME=/private/tmp/arc06-final-review.KTPUOz/xdg`. These began as
+owned empty roots and were reused; this is not a blanket cold-test claim.
+
+| Actual argv after environment prefix | Native exit and selected population |
+|---|---|
+| `cargo test --locked --all-features -p lykn-cli --bin lykn plugins::package::tests -- --nocapture` |0;20 passed/0 failed/0 ignored,239 filtered. Includes S05's four root negatives/twelve healthy cases, exact consent, marker positive control, integrity/policy and commit-failure tests. These inner cases are not additional selected tests. |
+| `cargo test --locked --all-features -p lykn-cli --test plugins_add -- --nocapture` |0;15 passed/0 failed/0 ignored,0 filtered. Actual public local processes cover editor/refusal bytes, selection, unbuilt/existing behavior, four-category grants/denials and malformed selected/unselected metadata. |
+| `cargo test --locked --all-features -p lykn-cli --test source_module_imports -- --nocapture` |0;10 passed/0 failed/0 ignored,0 filtered, including nested ownership, warm failures and staged runnable graph. |
+| `cargo test --locked --all-features -p lykn-cli --test plugin_create public_js_compiler_emission_is_invoked_by_the_same_rust_plugin_host -- --exact --nocapture` |0;1 passed/0 failed/0 ignored,10 filtered. Current JS/native emission, actual host invocation, source/assets/context/status and pre-add/runtime bytes. |
+| `cargo test --locked --all-features -p lykn-cli --bin lykn test_compiler::tests -- --nocapture` |0;1 passed/0 failed/0 ignored,258 filtered; actual special file URLs, user config/map resolution and clean errors. |
+| `cargo test --locked --all-features -p lykn-lang --lib expander::embedded::tests -- --nocapture` |0;4 passed/0 failed/0 ignored,1253 filtered; matching/missing/stale metadata, sibling preservation and16-worker cold materialization. |
+
+The package fixture emits an unused `action` binding warning; it is retained
+in raw output, not suppressed or confused with a failing Rust lint gate.
+Registry v2 component cases use the existing synthetic registry inputs through
+production admission/preparation; they do not establish a live public v2 registry
+or runtime root-access result.
+
+### Own combined public consumer
+
+All operations used the same unchanged checkout-resident binary above. Owned
+root `/private/tmp/arc06-final-review.KTPUOz` contains separate generated
+`combined-consumer` and `final-tool` projects. Public calls used its
+`public-deno`/`public-xdg`; local calls used `deno`/`xdg` as above. Immediately
+before the first public add, saved prestate shows both public cache roots empty
+and the newly generated consumer without target/tool lock. No host JSON was
+hand-authored. The actual exact-pin add downloaded/verified public v1 metadata
+with integrity `sha256-f6e60b4ca95c770a510db716c27d4ef325313a7cff894a46c6490ca8a20da0ea`.
+
+| Actual command/workflow | Observed result |
+|---|---|
+| `lykn new combined-consumer --path ROOT`; from that consumer `lykn plugin add jsr:@lykn/plugin-fixture@0.1.0 --dependency fixture-dependency --as public-greeter`; `lykn public-greeter Ada` |0/0/0; real public `Hello, Ada!`, generated exact root import, catalogue, file-scoped asset policy and tool lock. Saved empty prestate qualifies this first public add as cold for those roots. |
+| From that SAME consumer `lykn plugin create final-tool --path ..`; provider `lykn build`, `lykn test`, `lykn dist` |0/0/0/0; generated tests4/4 and actual staged descriptor2 with profile/asset data. No publication. |
+| Consumer `lykn plugin add ../final-tool --as local-greeter --dry-run`, then without `--dry-run`; `lykn local-greeter test-command Ada` |0/0/0; preview manifest/lock cmp0; distinct `final-tool: Hello, Ada!`, generated `buildPolicy: existing`, fixed declared summary. |
+| `lykn local-greeter inspect '' 'two words' λ --frozen=false` |0; exact native tail and exactly version/command/projectRoot/invocationCwd/lyknExecutable in context. |
+| Repeat local add; repeat public add with same pin/dependency/alias plus `--offline` |0/0; manifest and tool-lock native cmp0 after EACH repeat, preserving both registrations. |
+| Local `--as fmt --dry-run`; public same exact pin with `--as local-greeter --offline` |2/2 with named core/occupied registration diagnostics; manifest/tool-lock cmp0. |
+| Replace only genuine public cached greeting bytes with the owned generated README; invoke public command and repeat its offline add |2/2, native verification refusal; both manifest/lock cmp0. The local command still returns0 with its distinctive greeting. |
+| Restore the exact saved public asset bytes; invoke public command |0, `Hello, Ada!`; this is exact controlled restoration, not refetching or forged cache admission. |
+| `lykn plugin add --help`, `lykn plugin list`, root `lykn --help` |0/0/0; selectors, exact grant syntax, safe-editor boundary, both aliases and declared/fallback summaries agree with guide and book. |
+
+Actual provider cli.js/mod.js hashes were captured before add, after add/invoke
+and after repeats/negative controls; final same-path native hash-file cmp0.
+No add/invocation rebuilt those outputs. Host state snapshots are
+[generated project](final-composition-generated-project.json),
+[generated tool lock](final-composition-generated-tool-lock.json) and
+[provider source metadata](final-composition-provider-metadata.json).
+The native filename-headed concatenation of my raw logs is
+[final-composition-review.raw](final-composition-review.raw), SHA256
+`5cfb2fbed9153d35b7ca1ab2375862a228581ea89aaa010bd2a0703708d45af0`.
+It contains no binary/cache/credential or substitute implementation. Native
+tool exits and exact argv/environment above supply the command-status receipts.
+
+### Complete28-row applicability; canonical rows still OPEN
+
+Each row below is locally met at141 using the named current proof plus
+explicitly retained original independent evidence. Earlier full/public runs
+keep their actual6bf/4112/287/dc/362 identities; they are not relabelled as
+new runs. The shared remaining gate for all28 is actual final-tree Linux proof
+and its disposition, then CDC canonical close/retrospective records.
+
+| Criterion | Current local disposition and evidence applicability |
+|---|---|
+| A06-S01-01 | Met: own public create/build/test4/dist/local add/invoke in the separate combined consumer; actual generated state and distinctive output. |
+| A06-S01-02 | Met: own add15 static/unbuilt/multiple selection controls and source review; unchanged feature admission plus composed nested inventory. |
+| A06-S01-03 | Met: own real core/occupied refusals, add15 and current author parser/catalogue populations; original ownership matrix retained. |
+| A06-S01-04 | Met within exact i64/u64 boundary: own add15 editor/refusal cases and repeated manifest/lock cmp0; original ordered-editor proof retained. A06-UAT-01 remains visible. |
+| A06-S01-05 | Met locally: original independent writer controls apply to unchanged editor; current author259 and own package20 exercise commit/failure truthfulness. Linux filesystem witness remains pending. |
+| A06-S01-06 | Met: own add15 public read/env/write/net denial/scoped success, own package20 policy controls and reviewed generated exact asset/context vector. |
+| A06-S01-07 | Met locally: own add15 nested/Unicode/native-tail/unbuilt/broken-consumer cases, own bridge1/source-module10 and current scaffold2; original pristine-old-cache witness remains accurately attributed. |
+| A06-S01-08 | Met locally: current actual help/guide/book agreement, inspected Mac full gate and package input preservation; latest Linux still required. |
+| A06-S01-09 | Independent local verification complete here; original local retrospective retained. CDC final canonical close/retrospective follows platform disposition. |
+| A06-S01-10 | Met for bounded compiler witness: own current exact frontend test1 preserves actual source/asset/pre-add bytes, same Rust host and context/status. No second JS host/all-program parity claim. |
+| A06-S02-01 | Met: own saved-empty-prestate actual public0.1.0 add/invoke and genuine file integrity/asset/registration/tool lock. |
+| A06-S02-02 | Met: unchanged exact dependency-selection source, own package20 and occupied public refusal; original independently observed ordinary-add/no-activation proof retained. |
+| A06-S02-03 | Met locally: own package20 lock/manifest boundary failures, paired manifest/lock byte comparisons and truthful committed state; original independent transactions retained. No cross-file atomicity claim. |
+| A06-S02-04 | Met: own real offline repeat bytes and actual tamper/refusal/exact recovery; own package20 missing-generation/export/empty-graph cases and original recovery evidence retain distinct identities. |
+| A06-S02-05 | Met: own package20 same-no-tail marker negative/positive oracle and strict static descriptor cases; original invalid/non-plugin/ambiguity evidence applies unchanged. |
+| A06-S02-06 | Met: own actual public integrity refusal with healthy unrelated command, own package20 scopes/native-tail and add15 consumer-build independence; original public context/status17 controls retained. |
+| A06-S02-07 | Met locally by unchanged-source applicability: original independent real public link/unlink/restoration and current author override15 remain properly attributed; no new manual link run claimed. |
+| A06-S02-08 | Met locally: current actual public recipe/help, unchanged source examples, own affected checks and inspected exact Mac full gate; Linux pending. |
+| A06-S02-09 | Fresh independent public/current-source disposition complete; original retrospective retained. CDC close remains after final platform evidence. |
+| A06-S03-01 | Met: approved pre-code schema/proposal/readback history retained; composition introduces no new metadata or consent choice. |
+| A06-S03-02 | Met: unchanged strict decoder/reference; own add15 invalid selected/unselected cases and package20 descriptor/version/presence/consent matrix, current author109. |
+| A06-S03-03 | Met: own actual build JS/assets, staged descriptor2 and package20 verified-v2 admission; current author package-dist9. No invented build descriptor/public-v2 claim. |
+| A06-S03-04 | Met: own ordinary generator/create/build/test4/dist/add/invoke; current generator11 includes self-v2 and128/129 hint boundary. |
+| A06-S03-05 | Met: own add15 selection/fallback tests and actual alias/static summary/help; unchanged plan/profile logic retains original independent proof. |
+| A06-S03-06 | Met: own public add15 exact consent and four-category controls; own package20 includes repaired registry root refusal/healthy scopes. Original exact env-grant success is retained, not re-executed here. |
+| A06-S03-07 | Met: actual public-v1 in the SAME consumer as generated local-v2; staged v2 remains component evidence only. |
+| A06-S03-08 | Met locally: complete strict reference/source/actual-help/book reread, own affected tests and exact author Mac/book gates. Latest Linux pending. |
+| A06-S03-09 | Fresh independent current-source/generated-provider workflow and all nine dispositions complete; original retrospective retained. Canonical close follows platform evidence. |
+
+### Arc coherence and next boundary
+
+A06-05 is locally established by the actual same-consumer workflow and
+byte-preserving repeats. A06-06 is locally established by preservation review,
+current full Mac plus own affected/collision/integrity/permission/failure proof;
+its latest Linux obligation remains open. A06-07 is locally established by actual
+help, source guide, metadata/build/dist semantics and unchanged accepted book.
+S04/S05 remain accepted. A06-01/02/03 await the28-row final platform disposition;
+this supports fresh batch composition for A06-09 without electing rolling arc
+closure. A06-08, project P08-11 and whole-project acceptance remain human-owned.
+
+I also read the full proposed single-job Linux witness YAML and all three
+existing workflow trigger surfaces. Draft hash
+`3efff917e0f4a39ea302389e675ebfd623a98bb510d0e0c47e5327ed8e29fd8e`
+pins product141, compares all tracked product paths except only its new workflow,
+uses read-only repository permissions/Rust1.97/Deno2.9.6, frozen assertion
+prerequisite, unchanged `make check`, package listing and tracked-clean check.
+Only its dedicated witness branch push is selected; existing CI main/release,
+compat PR/schedule/dispatch and consumer dispatch triggers add no push job here.
+Configuration review passes. I then independently read the complete actual
+44-line payload and adjacent-trailer body at local-only witness commit
+147955ccc84fd39b6876f6c2298af3f82be574a6/tree
+fc07aed9fe71bcddc498f99d781e7ec11177dee7. Native Git confirms its parent is
+exact141 and its sole changed path is `.github/workflows/arc06-linux-witness.yml`.
+The immutable payload hash equals the reviewed draft hash above; native product
+diff excluding ONLY that workflow and diff-check both exit0. This concrete
+commit is ready for root's reserved external-action approval question. No
+push/CI/publication authority is inferred from this technical approval, and no
+remote action occurred in this review.
+
+Source/Git/build/book-output leases were returned to root immediately after
+the final clean141/bookc29/hash receipt; no active mutable process remains.
+Only this review append and directly needed native evidence were written after
+return. Recommend proceeding to the scoped actual Ubuntu witness, then append
+its independent disposition here before CDC closes S01–03. Exact numeric
+refusal, explicit rebuild responsibility, local/staged-v2 versus public-v1,
+bounded compiler/cache witnesses, no Windows/general cache-concurrency/
+cross-file crash-atomicity claims, and separate D-2612-DWRT remain unchanged.

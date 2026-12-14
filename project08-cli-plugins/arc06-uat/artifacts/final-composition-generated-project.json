@@ -1,0 +1,63 @@
+{
+  "workspace": [
+    "./packages/combined-consumer"
+  ],
+  "imports": {
+    "combined-consumer/": "./target/lykn/build/combined-consumer/",
+    "lang/": "jsr:@lykn/lang/",
+    "testing": "jsr:@lykn/testing",
+    "testing/": "jsr:@lykn/testing/",
+    "astring": "npm:astring@^1.9.0",
+    "fixture-dependency": "jsr:@lykn/plugin-fixture@0.1.0"
+  },
+  "lint": {
+    "rules": {
+      "exclude": [
+        "no-slow-types"
+      ]
+    }
+  },
+  "tasks": {
+    "build": "./bin/lykn build",
+    "test": "./bin/lykn test",
+    "lint": "./bin/lykn lint packages/combined-consumer test",
+    "check": "./bin/lykn build && ./bin/lykn lint packages/combined-consumer test && ./bin/lykn test"
+  },
+  "lykn": {
+    "plugins": {
+      "version": 1,
+      "commands": [
+        {
+          "name": "public-greeter",
+          "summary": "Run public-greeter plugin",
+          "provider": {
+            "kind": "package",
+            "dependency": "fixture-dependency",
+            "entrypoint": "./cli",
+            "runtimeArgs": [
+              "--no-prompt",
+              "--allow-env=LYKN,LYKN_PLUGIN_CONTEXT",
+              "--allow-read=target/lykn/plugins/packages/lykn/plugin-fixture/0.1.0/f6e60b4ca95c770a510db716c27d4ef325313a7cff894a46c6490ca8a20da0ea/files/templates/greeting.txt"
+            ]
+          }
+        },
+        {
+          "name": "local-greeter",
+          "summary": "Greet a person",
+          "provider": {
+            "kind": "lykn-project",
+            "project": "../final-tool",
+            "package": "@your-scope/final-tool",
+            "entrypoint": "./cli",
+            "runtimeArgs": [
+              "--no-prompt",
+              "--allow-env=LYKN,LYKN_PLUGIN_CONTEXT",
+              "--allow-read=../final-tool/target/lykn/build/final-tool/templates/greeting.txt"
+            ],
+            "buildPolicy": "existing"
+          }
+        }
+      ]
+    }
+  }
+}
