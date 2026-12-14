@@ -8,7 +8,7 @@ User explicitly asked to continue after pulling latest0.6.x. Root clean-rebased
 all13 unchanged task patches onto9e67f9800a15e6747977ea5ba83a0ae389d8a4cf.
 Source checkout is clean `codex/cli-plugin-onboarding-integration-v4` at
 156e382221818ea7db0d2230b4b0bcc5574cee22/tree3621ab1da5add9154d4ab171aadaf81bf91cd85e.
-Backup/cli-plugin-onboarding-before-9e67f980 preserves0c; old19c witness and
+`backup/cli-plugin-onboarding-before-9e67f980` preserves0c; old19c witness and
 earlier proof stay intact. Planning was fast-forwarded to a5a70e69; use current
 tip, preserve two S04 prestates. Book remains unchanged2f/treea156b7c3.
 
