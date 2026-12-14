@@ -3,7 +3,7 @@ project: project09-htmx-port
 arc: arc08-consl
 slice: slice05-docs-and-examples
 status: active
-version: "1.1"
+version: "1.2"
 planned-release: null
 depends-on: [slice01-standard-console-package, slice02-live-host-members, slice03-iterable-log-helpers]
 related: [project10-surface-examples, project08-maintenance]
@@ -245,8 +245,15 @@ Five corrective iterations maximum. No automatic source integration/release.
 
 | Date | Assignment | Reason | Disposition |
 | --- | --- | --- | --- |
-| 2026-12-14 | cc-prompt.md | Operator authorized remaining Arc08; compose accepted helpers with current docs/examples and Book | active |
+| 2026-12-14 | cc-prompt.md | Operator authorized remaining Arc08; compose accepted helpers with current docs/examples and Book | continued by iteration01 |
+| 2026-12-14 | cc-prompt-iteration01.md | Actual contracts baseline fails before formatter; authorize two supported guard spellings and exact corrected-native output comparison; refresh actual Book baseline439/0 | active |
 
 v1.1 refreshes the previously planned slice with actual source/book homes,
 explicit cherry-pick authority, preservation/golden boundaries and executable
 verification. The original migration rules above remain binding.
+
+v1.2 preserves the initial assignment and adds the exact two-form contracts lesson
+repair, actual original failure/corrected native oracle, per-row timestamp check,
+actual passing439 Book baseline and lossless maintained/excluded census scope.
+See [iteration01](cc-prompt-iteration01.md); no compiler expansion or golden
+adoption is authorized. Four-file layout composition hold remains in effect.
