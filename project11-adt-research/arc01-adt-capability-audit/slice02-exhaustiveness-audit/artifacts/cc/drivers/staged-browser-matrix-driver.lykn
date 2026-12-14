@@ -1,0 +1,18 @@
+(import "./consumer/browser/compiler.js" (compileLykn))
+(bind case-names #a(
+  "top-complete" "top-missing"
+  "function-return-complete" "function-return-missing"
+  "function-statement-complete" "function-statement-missing"
+  "bind-complete" "bind-missing"
+  "call-complete" "call-missing"
+  "nested-complete" "nested-missing"
+  "guard-only" "guard-fallback" "duplicate"
+  "boolean-literals" "boolean-wildcard"
+  "number-literals" "number-wildcard"
+  "string-literals" "string-wildcard"
+  "structural-only" "structural-wildcard"))
+(for-of case-name case-names
+  (bind source-path (template "/private/tmp/lykn-project11-exhaustiveness/target/cc/cases/" case-name ".lykn"))
+  (bind output-path (template (get Deno:args 0) "/" case-name ".js"))
+  (bind source (Deno:read-text-file-sync source-path))
+  (Deno:write-text-file-sync output-path (compileLykn source)))

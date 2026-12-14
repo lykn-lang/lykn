@@ -1,0 +1,29 @@
+(async (func main :returns :void :body
+  (bind output (array))
+  (bind original-log (js:bind console:log console))
+  (set! console:log
+    (fn (:any value)
+      (output:push value)
+      (original-log value)))
+  (bind case-names #a(
+    "top-complete" "top-missing"
+    "function-return-complete" "function-return-missing"
+    "function-statement-complete" "function-statement-missing"
+    "bind-complete" "bind-missing"
+    "call-complete" "call-missing"
+    "nested-complete" "nested-missing"
+    "guard-only" "guard-fallback" "duplicate"
+    "boolean-literals" "boolean-wildcard"
+    "number-literals" "number-wildcard"
+    "string-literals" "string-wildcard"
+    "structural-only" "structural-wildcard"))
+  (for-of case-name case-names
+    (output:push (template "-- " case-name))
+    (try
+      (bind response (await (fetch (template "/cases/" case-name ".lykn"))))
+      (bind source (await (response:text)))
+      (lykn:run source)
+      (catch err (output:push (template "THREW: " err:message)))))
+  (bind receipt (document:query-selector "#receipt"))
+  (set! receipt:text-content (output:join "\n"))))
+(main)

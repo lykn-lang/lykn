@@ -2,8 +2,8 @@
 project: project11-adt-research
 arc: arc01-adt-capability-audit
 slice: slice02-exhaustiveness-audit
-status: active
-version: "1.0"
+status: closed
+version: "1.2"
 ---
 
 # Exhaustiveness across compiler routes
@@ -26,8 +26,35 @@ No Python execution is permitted. All authored research logic (helpers, drivers,
 
 ## Assignment history
 
-Current assignment: `cc-prompt.md` (initial, active).
+Current assignment: `cc-prompt-iteration01.md` (records-only correction accepted; Operator review pending).
 
 | Date | Prompt | Predecessor | Reason | Disposition |
 | --- | --- | --- | --- | --- |
-| 2026-12-14 | `cc-prompt.md` | None | Operator-authorized focused exhaustiveness audit | Active; CC gathering evidence, separate reviewer performing intake |
+| 2026-12-14 | `cc-prompt.md` | None | Operator-authorized focused exhaustiveness audit | Returned; evidence independently reproduced, record accuracy/close correction issued |
+| 2026-12-14 | `cc-prompt-iteration01.md` | `cc-prompt.md` | Correct 23+4 manifest description, positional-body claim, findings classification and canonical close placement | Accepted records-only correction; inputs/compiler unchanged, Operator review pending |
+
+## Close and remaining authority
+
+The 23 frozen sources were checked and compiled natively, with all 17 accepted
+native outputs executed. Each of the three direct/staged/staged-browser API
+routes compiled and executed all 23; root independently observed the production
+browser IIFE over the same 23. Four cold macro controls established expansion
+before native analysis. See `closing-report.md`, `cdc-verification.md` and
+`cdc-retrospective.md`; the ledger retains all six opening rows.
+
+This closes the focused evidence increment, not the compiler defects, broader
+census, arc or project. The structural-only result remains an observed contract
+boundary; incorrect reachable-arm warnings and the Boolean documentation
+mismatch are separately recorded. No source, test or Book change was made, and
+no fixes or next slice are authorized by this close.
+
+Process noncompliance is explicitly retained: CC invoked an empty Python
+heredoc contrary to the prohibition. It produced no derived research evidence;
+the independent replay used no Python. This is not a waiver or a claim of full
+process compliance. Operator review of results and the deviation remains open.
+
+- 2026-12-14 v1.1 — Preserve first records-only correction assignment after
+  evidence review; source and fixture observations remain unchanged.
+- 2026-12-14 v1.2 — Close the independently reproduced focused audit evidence;
+  retain the Operator review gate, unexecuted broader scope and disclosed
+  no-Python policy violation. No automatic advancement.

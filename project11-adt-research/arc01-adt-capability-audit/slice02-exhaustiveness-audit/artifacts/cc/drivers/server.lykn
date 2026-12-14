@@ -1,0 +1,42 @@
+(async (func serve-request :args (:object request) :returns :object :body
+  (bind address (new URL request:url))
+  (bind route address:pathname)
+  (bind filepath
+    (match route
+      ("/" "/private/tmp/lykn-project11-exhaustiveness/target/cc/browser/index.html")
+      ("/lykn-browser.js" "/private/tmp/lykn-project11-exhaustiveness/target/cc/browser/bundle/lykn-browser.js")
+      ("/driver.js" "/private/tmp/lykn-project11-exhaustiveness/target/cc/browser/driver.js")
+      ("/cases/top-complete.lykn" "/private/tmp/lykn-project11-exhaustiveness/target/cc/cases/top-complete.lykn")
+      ("/cases/top-missing.lykn" "/private/tmp/lykn-project11-exhaustiveness/target/cc/cases/top-missing.lykn")
+      ("/cases/function-return-complete.lykn" "/private/tmp/lykn-project11-exhaustiveness/target/cc/cases/function-return-complete.lykn")
+      ("/cases/function-return-missing.lykn" "/private/tmp/lykn-project11-exhaustiveness/target/cc/cases/function-return-missing.lykn")
+      ("/cases/function-statement-complete.lykn" "/private/tmp/lykn-project11-exhaustiveness/target/cc/cases/function-statement-complete.lykn")
+      ("/cases/function-statement-missing.lykn" "/private/tmp/lykn-project11-exhaustiveness/target/cc/cases/function-statement-missing.lykn")
+      ("/cases/bind-complete.lykn" "/private/tmp/lykn-project11-exhaustiveness/target/cc/cases/bind-complete.lykn")
+      ("/cases/bind-missing.lykn" "/private/tmp/lykn-project11-exhaustiveness/target/cc/cases/bind-missing.lykn")
+      ("/cases/call-complete.lykn" "/private/tmp/lykn-project11-exhaustiveness/target/cc/cases/call-complete.lykn")
+      ("/cases/call-missing.lykn" "/private/tmp/lykn-project11-exhaustiveness/target/cc/cases/call-missing.lykn")
+      ("/cases/nested-complete.lykn" "/private/tmp/lykn-project11-exhaustiveness/target/cc/cases/nested-complete.lykn")
+      ("/cases/nested-missing.lykn" "/private/tmp/lykn-project11-exhaustiveness/target/cc/cases/nested-missing.lykn")
+      ("/cases/guard-only.lykn" "/private/tmp/lykn-project11-exhaustiveness/target/cc/cases/guard-only.lykn")
+      ("/cases/guard-fallback.lykn" "/private/tmp/lykn-project11-exhaustiveness/target/cc/cases/guard-fallback.lykn")
+      ("/cases/duplicate.lykn" "/private/tmp/lykn-project11-exhaustiveness/target/cc/cases/duplicate.lykn")
+      ("/cases/boolean-literals.lykn" "/private/tmp/lykn-project11-exhaustiveness/target/cc/cases/boolean-literals.lykn")
+      ("/cases/boolean-wildcard.lykn" "/private/tmp/lykn-project11-exhaustiveness/target/cc/cases/boolean-wildcard.lykn")
+      ("/cases/number-literals.lykn" "/private/tmp/lykn-project11-exhaustiveness/target/cc/cases/number-literals.lykn")
+      ("/cases/number-wildcard.lykn" "/private/tmp/lykn-project11-exhaustiveness/target/cc/cases/number-wildcard.lykn")
+      ("/cases/string-literals.lykn" "/private/tmp/lykn-project11-exhaustiveness/target/cc/cases/string-literals.lykn")
+      ("/cases/string-wildcard.lykn" "/private/tmp/lykn-project11-exhaustiveness/target/cc/cases/string-wildcard.lykn")
+      ("/cases/structural-only.lykn" "/private/tmp/lykn-project11-exhaustiveness/target/cc/cases/structural-only.lykn")
+      ("/cases/structural-wildcard.lykn" "/private/tmp/lykn-project11-exhaustiveness/target/cc/cases/structural-wildcard.lykn")
+      (_ null)))
+  (if (= filepath null)
+    (new Response "not found" (obj :status 404))
+    (do
+      (bind content (await (Deno:read-text-file filepath)))
+      (bind content-type
+        (if (= route "/") "text/html"
+          (if (= route "/lykn-browser.js") "text/javascript"
+            (if (= route "/driver.js") "text/javascript" "text/plain"))))
+      (new Response content (obj :headers (array (array "content-type" content-type))))))))
+(Deno:serve (obj :hostname "127.0.0.1" :port 8765) serve-request)

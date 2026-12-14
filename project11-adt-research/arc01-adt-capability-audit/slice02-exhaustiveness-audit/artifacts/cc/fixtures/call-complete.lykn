@@ -1,0 +1,7 @@
+(type Shape (Filled :number amount) Empty)
+(func consume :args (:string text) :returns :string :body text)
+(bind shape Empty)
+(console:log (consume
+  (match shape
+    ((Filled amount) "filled")
+    ((Empty) "empty"))))

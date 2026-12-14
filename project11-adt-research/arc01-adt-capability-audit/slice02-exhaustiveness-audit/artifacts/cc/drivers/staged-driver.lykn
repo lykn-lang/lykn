@@ -1,0 +1,3 @@
+(import "./consumer/browser/compiler.js" (compileLykn))
+(bind input (Deno:read-text-file-sync (get Deno:args 0)))
+(Deno:write-text-file-sync (get Deno:args 1) (compileLykn input))

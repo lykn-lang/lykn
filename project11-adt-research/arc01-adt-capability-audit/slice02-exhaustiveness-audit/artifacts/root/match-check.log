@@ -1,0 +1,21 @@
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.02s
+     Running unittests src/lib.rs (target/debug/deps/lykn_lang-660f810f98f77866)
+
+running 14 tests
+test analysis::match_check::tests::test_guarded_clause_excluded_from_exhaustiveness ... ok
+test analysis::match_check::tests::test_blessed_type_enhanced_message ... ok
+test analysis::match_check::tests::test_color_exhaustive ... ok
+test analysis::match_check::tests::test_non_exhaustive_option_missing_none ... ok
+test analysis::match_check::tests::test_unknown_constructor_error ... ok
+test analysis::match_check::tests::test_non_match_form_returns_empty ... ok
+test analysis::match_check::tests::test_duplicate_clause_unreachable ... ok
+test analysis::match_check::tests::test_literal_only_match_not_exhaustive ... ok
+test analysis::match_check::tests::test_literal_with_wildcard_exhaustive ... ok
+test analysis::match_check::tests::test_mixed_type_constructors_error ... ok
+test analysis::match_check::tests::test_non_exhaustive_option_missing_some ... ok
+test analysis::match_check::tests::test_wildcard_makes_exhaustive ... ok
+test analysis::match_check::tests::test_exhaustive_option_match ... ok
+test analysis::match_check::tests::test_unreachable_clause_after_wildcard ... ok
+
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 1264 filtered out; finished in 0.00s
+

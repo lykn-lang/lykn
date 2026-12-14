@@ -1,0 +1,3 @@
+(match true
+  (true (console:log "true"))
+  (false (console:log "false")))

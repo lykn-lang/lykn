@@ -1,0 +1,6 @@
+(type Inner (Warm :number temperature) Cold)
+(type Outer (Box :Inner inner) NoBox)
+(match (Box (Warm 20))
+  ((Box (Warm temperature)) (console:log "warm"))
+  ((Box Cold) (console:log "cold"))
+  ((NoBox) (console:log "none")))
