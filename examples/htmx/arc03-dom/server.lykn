@@ -1,5 +1,5 @@
 (bind port 8116)
-(bind upstream-file "/private/tmp/lykn-htmx-baseline.nAtBUK1S/upstream-core/core-source/dist/htmx.min.js")
+(bind upstream-file "/private/tmp/lykn-htmx-baseline.nAtBUK1S/upstream-core/dist/htmx.min.js")
 (bind dist-root "target/lykn/dist/htmx/")
 (bind observer-file "target/lykn/htmx-browser/arc03-observer.js")
 (bind late-driver-file "target/lykn/htmx-browser/arc03-late-driver.js")
