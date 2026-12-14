@@ -25,3 +25,12 @@ The [assignment](cc-prompt.md) and [ledger](ledger.md) specify the observable
 effects and layout gate. No new infrastructure or external services. The
 Operator reviews these three sources before they become #10 goldens. Source
 integration remains a separate action.
+
+## Candidate ready for layout review
+
+The local source candidate is `45af7b2273aaf519f7d677eed8fa84c8c8287d8e`.
+It passed independent verification and full `make check`. Read
+[the implementation return](closing-report.md),
+[the verification record](cdc-verification.md) and
+[the layout comparison](artifacts/layout-review.md). The Operator layout
+decision remains open before golden adoption.
