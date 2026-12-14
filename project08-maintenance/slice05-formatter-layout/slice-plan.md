@@ -134,3 +134,9 @@ of the port feasibility decision and of #9. Suggested task branch
   Project 10 branch rebase onto linear release history.
 - 2026-12-13 v1.7. Recorded the approved Fetch and native messaging set,
   including the Operator's nested async layout.
+
+- 2026-12-14 v1.8. Revisited the goldens at the integrated scoped-let
+  release pin. The [golden review](artifacts/scoped-let-golden-review.md)
+  records four matching approved files, ten proposed replacements, the
+  three new host candidates, and observed formatter behavior. Candidate
+  layouts and width policy await the existing review gate.

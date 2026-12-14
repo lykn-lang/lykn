@@ -21,3 +21,19 @@ The [source audit](slice02-source-guidance/artifacts/source-guidance-audit.md),
 [retrospective](cdc-retrospective.md) cover the exact outcomes.
 The known baseline threading demo failure remains on its existing
 discovery. This closes the authorized arc at local delivery.
+
+## Local integration
+
+On 2026-12-14 the Operator authorized integration into
+`release/0.6.x` and the Book's `main` with linear history. The local
+release branch fast-forwarded from `fede5999` to the exact source
+pin verified above. The Book's upstream `main` advanced to
+`2f2c1ac25bedd822791e69fdfad9dc752c987ec9`. The two Book commits
+rebased onto that tip with identical patches, then local `main`
+fast-forwarded to `c76ab7102edd63fbdada648d5b9f1687f030c7dd`.
+The rebased Book passed 439 doctests with 19 established skips.
+HTML and EPUB built and the EPUB archive passed its integrity check.
+Publication is separate from the local integrations.
+
+The [#10 golden review](../../project08-maintenance/slice05-formatter-layout/artifacts/scoped-let-golden-review.md)
+records the release-based candidates for formatter review.
