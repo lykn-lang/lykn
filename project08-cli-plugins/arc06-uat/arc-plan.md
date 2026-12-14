@@ -2,7 +2,7 @@
 arc: arc06-uat
 project: project08-cli-plugins
 status: active
-version: "0.26"
+version: "0.27"
 implementation-source: release/0.6.x
 ---
 
@@ -16,6 +16,22 @@ produced; slice evidence stays in its owning slice's `artifacts/`. No empty
 artifact or close-record placeholders are created during planning.
 
 ## Current final integration assignment
+
+**Latest-base continuation:** the user instructed proceeding after pulling
+latest release9e67f9800a15e6747977ea5ba83a0ae389d8a4cf. Root clean-rebased
+all13 unchanged patches to v4 candidate156e382221818ea7db0d2230b4b0bcc5574cee22/tree
+3621ab1da5add9154d4ab171aadaf81bf91cd85e, preserving0c and old19c. The
+three upstream files change dist staging/live outputs, add four native tests
+and clarify guide warm-cache behavior. Actual rebased overlap preserves static
+plugin/nested-member admission. Compact [validation04](artifacts/final-integration-cc-prompt-iteration04.md)
+is same-context build/test only, book2f unchanged; fresh full/book/render and
+sole38 affected proof precede final current Linux/closure/ff. No new feature.
+User continuation authorizes the reviewed ONE Ubuntu witness after necessary
+latest-base repin, with fixed tools/permissions/full gate; root owns exact
+payload/push/run. No repeated pin-only permission gate. All28/counts/human and
+actual-platform obligations remain held; earlier inputs below stay historical.
+
+### Prior current-release checkpoint
 
 **Current LOCAL PASS0c/book2f:** [sole current-release disposition](artifacts/initial-batch-composition-review.md#current-release-composition--local-pass-at0c-new-ubuntu-pending)
 accepts source0c2ee50055362cc8ea813fac08f8d17dc544f051/tree014dd5e2a11e358d7136bf4bde5a1fa1cd09259a
@@ -514,6 +530,10 @@ resolved or explicitly deferred with owners. P08-11 human project acceptance,
 P08-10 project composition and Arc04 adoption remain separate gates.
 
 ## Version history
+
+- v0.27 — 2026-12-13: explicit latest-pull continuation onto9e67; root rebased
+  unchanged13 to156, actual dist overlap retained. Narrow validation04/fresh38
+  and fixed one-witness authorization replace stale pin-only approval hold.
 
 - v0.26 — 2026-12-13: current0c/book2f LOCAL PASS after fresh full/render/21;
   exact19c new-branch/one-Ubuntu proposal technically ready but approval held.
