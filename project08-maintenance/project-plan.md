@@ -1,7 +1,7 @@
 ---
 project: project08-maintenance
 status: active
-version: "1.6"
+version: "1.7"
 planned-release: null
 depends-on: []
 blocks: []
@@ -58,7 +58,7 @@ the pushed documents are verified. Preserve existing prompts and verdicts.
 | [#6 cache wrapper](https://github.com/lykn-lang/lykn/issues/6) | [Arc01 dependency lifecycle, DL-02](arc01-dependency-lifecycle/ledger.md): an explicit optional-wrapper disposition, and usable delivery if adopted | Accepted add-time cache preparation; lock interaction must be explicit |
 | [#7 project locks](https://github.com/lykn-lang/lykn/issues/7) | [Arc01 dependency lifecycle, DL-01](arc01-dependency-lifecycle/ledger.md): reproducible project dependency contract | Exact direct pins/deno.lock are inputs, not complete lifecycle proof |
 | [#9 exported ADT bindings](https://github.com/lykn-lang/lykn/issues/9) | [Slice03 exported ADT pattern bindings](slice03-exported-adt-pattern-bindings/slice-plan.md) | Verified on the pinned `release/0.6.x` compiler at `9e67f980`. The paired native/public regression is locally verified at `1a1cb052`. [Evidence](slice03-exported-adt-pattern-bindings/cdc-verification.md) |
-| [#10 formatter layout](https://github.com/lykn-lang/lykn/issues/10) | [Slice05 formatter layout](slice05-formatter-layout/slice-plan.md): readable stable layouts and explicit width policy | Coordinate P07 authoring feedback; formatting policy not yet approved |
+| [#10 formatter layout](https://github.com/lykn-lang/lykn/issues/10) | [Slice05 formatter layout](slice05-formatter-layout/slice-plan.md): readable stable layouts and explicit width policy | Current reviewed corpus and runtime baseline pinned. Source preservation and width/configuration design need agreement. Coordinate P07 authoring feedback |
 | [#11 source imports](https://github.com/lykn-lang/lykn/issues/11) | [Slice04 source-module imports](slice04-source-module-imports/slice-plan.md) | Published on `release/0.6.x` at `f0504067`, with passing local and GitHub CI. Issue closed as completed. [Release receipt](slice04-source-module-imports/artifacts/reproduction-and-verification.md#release-integration-2026-12-13) |
 | [#12 tail try](https://github.com/lykn-lang/lykn/issues/12) | [Slice06 tail-try contract](slice06-tail-try-contract/slice-plan.md): explicit documented return semantics | DD-50.6 and P03 completion/finally design; Operator policy decision required |
 | [#13 one-arm if in fn](https://github.com/lykn-lang/lykn/issues/13) | [Slice08 statement-only anonymous function bodies](slice08-fn-statement-body/slice-plan.md) | Integrated at `78ffea1d` on `release/0.6.x`. The integrated gate and all six CI jobs passed, and GitHub closed #13 as completed. [Release and CI receipt](slice08-fn-statement-body/artifacts/delivery-verification.md#release-integration-and-github-ci) |
@@ -171,3 +171,6 @@ every remaining obligation is accepted or transferred to a real committed home.
 - 2026-12-13 v1.4: Recorded Slice03's verified release behavior and local exported-ADT regression coverage.
 - 2026-12-13 v1.5: Assigned issue #13 to Slice08, with a dedicated source branch and a separate pre-merge decision.
 - 2026-12-13 v1.6: Recorded #13's release integration, CI result and GitHub closure.
+- 2026-12-14 v1.7: Refreshed Slice05 against the current release, approved
+  examples, and Project 09 Arc08 Slice05 package rollout. The refreshed child
+  plan records format-related source loss and the remaining policy decisions.

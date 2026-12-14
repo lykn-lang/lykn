@@ -1,6 +1,7 @@
 ---
 project: project08-maintenance
 slice: slice05-formatter-layout
+version: "1.10"
 status: planned
 planned-release: null
 depends-on: []
@@ -37,11 +38,13 @@ Check deterministic golden examples at default/narrow/wide widths, long strings,
 Unicode columns, mixed syntax, nested comments, macro forms and file endings.
 Golden changes require manual review, never automatic acceptance.
 
-Formatting twice must be byte-stable. Reader-equivalent structure and runtime
-controls must prove no semantic/token/string/comment changes. Retain comments
-that the supported reader already exposes; missing comment support must be
-explicitly routed without making this a full provenance redesign. Test check
-mode exits and no-write behavior, multi-file operation and CLI/config conflicts.
+Formatting twice must be byte-stable. Verify raw non-whitespace token
+spellings, supported comment text and placement, reader-equivalent structure,
+and runtime outcomes. The earlier plan assumed the existing reader exposed
+some comments. The release reproduction shows it drops line comments and
+normalizes literal spellings. A source-preserving formatter input is now an
+explicit prerequisite for layout and write-mode acceptance. Test check mode
+exits and no-write behavior, multi-file operation and CLI/config conflicts.
 Coordinate accepted examples with P07 authoring and the P02 book owner.
 
 Out: changing Lykn grammar, an arbitrary full formatter rewrite, comment
@@ -65,6 +68,8 @@ choices and its final source revision as the shared default-width reference.
 This slice retains the original issue fixture, varied-width cases and formatter
 test wiring. Source behavior and provenance verification belong to Project 10.
 Use real formatter output on scratch copies to compare to the authored files.
+The current expected bytes are pinned under [the release baseline](#current-release-baseline-and-design-review).
+The earlier approved stage pins below retain their historical dispositions.
 
 The first approved set is the local task branch
 `codex/project10-surface-examples` at
@@ -99,6 +104,63 @@ channel and the message counter. Its local pin is
 [fourth set paths and hashes](../../project10-surface-examples/arc02-host-idioms/slice01-fetch-and-message-channels/artifacts/layout-review.md#approved-golden-source)
 identify the fourteen-file approved corpus. An async wrapper opens on its
 own line, with the complete function indented beneath it.
+
+## Current release baseline and design review
+
+Use `release/0.6.x` at `115eb9a4f0bc14f697a977c67bf594ec0d8e7d44`
+for this planning refresh. The Operator confirmed the current reviewed
+examples as the layout reference on 2026-12-14. Adopt all 17 ported files at
+that exact revision for default-width expected bytes. The [baseline packet](artifacts/release-formatter-baseline.md)
+records the file paths and hashes, the source and package decisions since the
+scoped-let packet, and the real formatter and runtime replay. Use
+`recursive-functions.lykn` as a supplemental control for multi-clause heads,
+array destructuring, and literal and structural match cases. Include the
+verified [long-template reproduction](artifacts/release-formatter-baseline.md#long-icu-template-specimen)
+as a supplemental preservation control. The i18n draft illustrates
+line breaks in ICU selector syntax while retaining a single literal.
+
+### Recommended layout and width policy for Operator review
+
+| Concern | Recommended policy and discriminator |
+| --- | --- |
+| Default and override | Start with **88 display columns** so the two existing 86-column authored lines can fit. Count the indent and both delimiters. Review the Unicode display-width model with combining and wide characters. Use 60 and 100 as narrow/wide controls; exceed the budget for indivisible tokens and preserved comment text. |
+| Configuration | Propose `lykn fmt --line-width N` over `fmt.lineWidth` in the nearest `project.json` found from the invocation directory, over the built-in default. Reuse existing project-root discovery. Keep `project.local.json` import-only. Require a positive integer and an explicit configuration diagnostic before writes. Decide the exact diagnostic and overflow behavior in the implementation recipe. |
+| Function and value grouping | Keep `(func name` together. Keep short `:args`, `:pre`, and `:returns` values with their labels. Use the concrete issue fixture and authored examples to decide where short `:body` values stay on the label line and where a body starts below its label. Preserve the approved standalone `async` wrapper, with the complete function indented under it. |
+| Binding and control boundaries | Use the scoped sequential binding group in collection folds, the nested groups in goal planning, the pipeline in record queries, and the `try`/`finally` layout in message channel. Include a typed/destructured binding control. Keep comments between entries and keep callbacks and seed values visibly aligned with their sibling arguments. |
+| Imports and package calls | Include the explicit `@lykn/consl` import and alias, colon calls, and an existing guide excerpt with `log-lines` or `log-lines-with`. Preserve token spelling, call boundaries, evaluation order and the distinction between conditional branches and sequential statements. |
+| Long strings | Wrap the call and its keyword arguments around a literal. Preserve bytes within quotes, including authored ICU selector line breaks, literal spaces, escapes and text newlines. Permit an indivisible long literal to exceed the width budget. Use both the selector-break specimen and an uninterrupted prose control. |
+| Modes | Preserve stdout preview, write mode and read-only check mode. Retain the existing read-only check precedence when both write and check are supplied unless the Operator prefers to reject the combination. Validate configuration before formatting any file. Keep malformed or unsupported inputs untouched. |
+
+The policies above are proposals. The pinned example approvals settle the
+reference corpus; FL-01 still records approval of the width, CLI/config
+contract, and the representative layout decisions the examples do not settle.
+
+### Recommended implementation and verification order
+
+1. Start with a formatter-only lossless view based on the canonical lexing
+   rules. Preserve raw token spellings, supported semicolon comments and their
+   attachment, including leading notices, in-list comments and trailing
+   comments. Exercise comment-only files, mixed Unicode and escapes, raw
+   `#a`/`#o` and radix spellings, quote prefixes, and LF/CRLF and EOF cases.
+   Use the exact release block and datum probes to define conservative
+   no-write diagnostics where the reader cannot reliably handle the input.
+   Keep full compiler comment provenance, lint suppression and JS-emission
+   retention with [DD-62 for 0.7.0](../../project02-language-toolchain-alignment/arc14-comment-retention/arc-plan.md).
+2. Apply the approved grouping and width rules to that source-preserving
+   input. Compare all 17 current source files against the default-width
+   expected bytes. Also start from deliberately poorly laid-out scratch
+   specimens for the original issue and the newer forms so the comparison
+   proves that formatting actually improves layout. Compare the long ICU
+   example's native output before and after formatting and assert literal
+   bytes separately. Manually review differing output and check byte
+   idempotence at each selected width.
+3. Verify the public CLI modes, help and project configuration. Re-run the
+   existing ported and recursive integration suites on authored and formatted
+   scratch copies with the real staged `@lykn/consl` package. Compare
+   normalized reader structure separately from raw token/comment preservation.
+   Run the full `make check` gate and independently assess the exact
+   candidate. Use the runnable record-query pipeline for thread alignment;
+   the legacy threading script still has its separate baseline runtime defect.
 
 ## Parallel handoff for Project 09
 
@@ -145,3 +207,10 @@ of the port feasibility decision and of #9. Suggested task branch
   and message channel candidate pins and SHA-256 hashes. The
   [candidate update](artifacts/scoped-let-golden-review.md#reviewed-candidate-update)
   records the sibling-argument, thread-stage, and cleanup-clause layouts.
+
+- 2026-12-14 v1.10. Pinned the Operator-confirmed, post-scoped-let and
+  post-consl Project 10 corpus at `115eb9a4`, incorporating Project 09
+  Arc08 Slice05's source review and the newer compiler baseline. Refreshed
+  #10 reproduction, made source preservation an explicit technical
+  prerequisite, and proposed width/configuration and verification policy.
+  Added the Operator's long ICU string case with the exact-output control.
