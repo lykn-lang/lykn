@@ -1,0 +1,15 @@
+   Compiling lykn-cli v0.6.0 (/Users/oubiwann/Library/Application Support/ChatGPT-Profiles/personal/codex-home/worktrees/cli-plugin-onboarding/lang/crates/lykn-cli)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.10s
+     Running tests/native_lint.rs (target/debug/deps/native_lint-d3afc96090da0afb)
+
+running 7 tests
+test unreadable_file_returns_the_original_read_error ... ok
+test literal_clean_and_seeded_text_contracts_are_unchanged ... ok
+test literal_json_contract_and_text_alias_are_unchanged ... ok
+test typed_help_invalid_flag_and_project_collision_are_protected ... ok
+test recursive_operands_keep_display_spelling_duplicates_and_empty_success ... ok
+test validation_order_extension_parse_and_kernel_exemption_are_preserved ... ok
+test copied_binary_lints_relative_unicode_paths_without_project_or_path_tools ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.51s
+

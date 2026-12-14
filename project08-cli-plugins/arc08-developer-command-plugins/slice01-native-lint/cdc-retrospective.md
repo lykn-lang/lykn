@@ -1,8 +1,8 @@
 # CDC retrospective — S01 native lint
 
-CURRENT provisional retrospective — S01 HELD before formal closure atfbef1d7b;
-correction01 addresses three root-discovered fixture defects. This initial
-analysis is retained and will be completed on accepted correction review.
+CURRENT completed retrospective — S01 accepted8/8 at3c4c0922 after1/5
+correction, independently reproduced corrected native7/native0. Initial
+analysis/hold below remain preserved; final disposition follows them.
 
 2026-12-14, CDC `/root/cdc_arc08`, sourcefbef1d7b, initial controls21/21,
 0/5 before root's correction01.
@@ -47,3 +47,14 @@ properties. Correct only the affected test file, preserving implementation
 evidence; future fixture review should compare the complete established pattern,
 not only its successful process outputs. No formal ledger row had closed and
 S02 had not dispatched when these findings arrived.
+
+Correction01 preserved all product bytes and all assertions, replaced the
+privilege-dependent input with invalid UTF8, used the established Unix copy
+pattern and normalized child colour. Own forced-colour7/native0 confirms
+the repaired cases, while original14 unchanged independent controls retain
+their initial pin. Format/clippy were reconciled and final arc full/Linux
+gates retained; a duplicate full gate was unnecessary for this test-only fix.
+My initial fixture review was incomplete despite passing21; root's concrete
+cross-platform reasoning supplied useful additional review. Next slice uses
+the complete established process fixture pattern from the outset. Product
+single-process fs::copy is a different boundary and remains unchanged.

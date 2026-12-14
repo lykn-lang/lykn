@@ -1,0 +1,42 @@
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.15s
+     Running tests/native_fmt.rs (target/debug/deps/native_fmt-fb329660d992474f)
+
+running 4 tests
+test failures_keep_usage_read_parse_and_first_error_behavior ... ok
+test copied_cli_previews_multiple_caller_relative_files_without_deno ... ok
+test write_check_and_both_flags_preserve_bytes_streams_and_precedence ... ok
+test non_utf8_operand_reaches_native_file_io_before_external_context_encoding ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.06s
+
+     Running tests/native_lint.rs (target/debug/deps/native_lint-d3afc96090da0afb)
+
+running 7 tests
+test unreadable_file_returns_the_original_read_error ... ok
+test literal_clean_and_seeded_text_contracts_are_unchanged ... ok
+test literal_json_contract_and_text_alias_are_unchanged ... ok
+test typed_help_invalid_flag_and_project_collision_are_protected ... ok
+test recursive_operands_keep_display_spelling_duplicates_and_empty_success ... ok
+test validation_order_extension_parse_and_kernel_exemption_are_preserved ... ok
+test copied_binary_lints_relative_unicode_paths_without_project_or_path_tools ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.54s
+
+     Running tests/p11_lint_corpus.rs (target/debug/deps/p11_lint_corpus-18f6435b4c13729e)
+
+running 2 tests
+test clean_corpus_is_silent_and_exits_zero ... ok
+test seeded_corpus_fires_every_rule_and_exits_nonzero ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/plugins_executable.rs (target/debug/deps/plugins_executable-799f7b0bff0daa88)
+
+running 4 tests
+test malformed_namespace_missing_program_and_absent_project_have_defined_results ... ok
+test duplicates_core_collisions_escape_and_unknown_suggestions_are_safe ... ok
+test real_child_receives_exact_tail_context_cwd_io_and_exit_status ... ok
+test catalogue_is_static_sorted_and_diagnostics_are_isolated ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.22s
+

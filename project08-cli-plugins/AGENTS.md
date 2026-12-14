@@ -1,5 +1,14 @@
 # Project 08 — CLI plugins
 
+CURRENT Arc08 execution: S01 native lint CLOSED8/8 at3c4c0922/treeffdbfbe7,
+correction1/5, independent initial21 plus corrected forcedcolour7/native0,
+fmt/clippy0; fullgate remains actualfbef proof with explicit retention, final
+current Arc08 full/Linux/composition/delivery mandatory. Same CC's next prompt:
+`arc08-developer-command-plugins/slice02-native-new/cc-prompt.md`, S02 open8/8,
+readback then exact8-path lease. Arc1done8open9, project11done22open33. Product
+New keeps Rustfs::copy; separate Unixcp is a concurrent TEST fixture pattern.
+Root fresh receipt before each source commit; no remote by contributors.
+
 CURRENT 2026-12-14 — Duncan authorized the whole finite Arc08 in Autonomous
 Mode with the same explicitly selected models, after GitHub refresh and an
 explicit rebase onto latest release/0.6.x. Task branch

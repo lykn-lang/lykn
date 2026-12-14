@@ -1,0 +1,37 @@
+   Compiling lykn-lang v0.6.0 (/Users/oubiwann/Library/Application Support/ChatGPT-Profiles/personal/codex-home/worktrees/cli-plugin-onboarding/lang/crates/lykn-lang)
+   Compiling lykn-cli v0.6.0 (/Users/oubiwann/Library/Application Support/ChatGPT-Profiles/personal/codex-home/worktrees/cli-plugin-onboarding/lang/crates/lykn-cli)
+warning: unused import: `tempfile::TempDir`
+ --> crates/lykn-cli/tests/native_lint.rs:4:5
+  |
+4 | use tempfile::TempDir;
+  |     ^^^^^^^^^^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: `lykn-cli` (test "native_lint") generated 1 warning (run `cargo fix --test "native_lint" -p lykn-cli` to apply 1 suggestion)
+error[E0433]: cannot find `lint` in `lykn_cli`
+  --> crates/lykn-cli/src/command_host/native/lint.rs:86:37
+   |
+86 |     let mut findings: Vec<lykn_cli::lint::LintFinding> = Vec::new();
+   |                                     ^^^^ could not find `lint` in `lykn_cli`
+
+error[E0433]: cannot find `lint` in `lykn_cli`
+  --> crates/lykn-cli/src/command_host/native/lint.rs:96:25
+   |
+96 |         match lykn_cli::lint::lint_source(&source, &file_str) {
+   |                         ^^^^ could not find `lint` in `lykn_cli`
+
+error[E0433]: cannot find `lint` in `lykn_cli`
+   --> crates/lykn-cli/src/command_host/native/lint.rs:109:34
+    |
+109 |         println!("{}", lykn_cli::lint::to_json(&findings));
+    |                                  ^^^^ could not find `lint` in `lykn_cli`
+
+error[E0433]: cannot find `lint` in `lykn_cli`
+   --> crates/lykn-cli/src/command_host/native/lint.rs:112:38
+    |
+112 |             println!("{}", lykn_cli::lint::render_text(finding));
+    |                                      ^^^^ could not find `lint` in `lykn_cli`
+
+For more information about this error, try `rustc --explain E0433`.
+error: could not compile `lykn-cli` (bin "lykn") due to 4 previous errors

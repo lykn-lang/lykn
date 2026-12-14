@@ -2,8 +2,8 @@
 slice: slice01-native-lint
 arc: arc08-developer-command-plugins
 project: project08-cli-plugins
-status: open
-version: "0.1"
+status: closed
+version: "1.0"
 ---
 
 # S01 — native lint
@@ -38,14 +38,17 @@ Source paths: `crates/lykn-cli/src/main.rs`,
 fixtures or generated snapshots. Source build/test lease belongs CC only after
 root/CDC handoff; return before independent checks. CDC handles planning.
 
-Current review: HELD atfbef for three process-fixture defects (Unix executable
-copy, UID-dependent read error and inherited colour); product route review
-passes. Correction01 changes only tests/native_lint.rs; no S02 dispatch.
+Current review: CLOSED8/8 at3c4c0922/treeffdbfbe7 after1/5 correction.
+[CDC PASS](cdc-verification.md), [close](closing-report.md),
+[retrospective](cdc-retrospective.md). Actual correction forced-colour7/native0
+and unchanged initial14 controls retained; fmt/clippy0. Fullmake stays scoped
+tofbef dirty bytes; final Arc08 current full/Linux/delivery gates remain open.
+Earlier HELDfbef fixture findings are preserved in verification/history.
 
 Durable raw results and concise intake/execution evidence live in `artifacts/`
 when needed to preserve actual outputs; `closing-report.md` supplies row walk,
 artifact inventory and bubble-up. Independent `cdc-verification.md` and
-`cdc-retrospective.md` close the slice. All 8 rows open; correction passes 0/5.
+`cdc-retrospective.md` close the slice. All8 done, corrections1/5.
 
 ## Assignment history
 
@@ -58,9 +61,13 @@ artifact inventory and bubble-up. Independent `cdc-verification.md` and
   inspected implementation contract; no new iteration, corrections0/5.
 - 2026-12-14 `cc-prompt-iteration01.md`, predecessor `cc-prompt.md`, issued for
   root's fixed-ref fixture findings; current assignment correction01,1/5 on
-  acknowledgment. Initial production proof retained; no acceptance yet.
+  acknowledgment. Now accepted at3c4c after independent affected7/native0;
+  initial production proof retained with its original pin.
 
 ## Version history
+
+- v1.0 — 2026-12-14: close8/8 at3c4c after one bounded fixture correction;
+  complete independent disposition/retro/bubble; final arc gates stay open.
 
 - v0.1 — 2026-12-14: source-grounded initial eight-row contract and packet.
   Pre-issue root refresh/rebase updates current input to d5/6ee; af817 accepted

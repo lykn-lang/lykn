@@ -1,7 +1,7 @@
 ---
 project: project08-cli-plugins
 status: active
-version: "1.55"
+version: "1.56"
 planned-release: null
 implementation-source: release/0.6.x
 depends-on: []
@@ -29,6 +29,15 @@ ordinary user-authored commands must teach and exercise that same architecture.
 ## Authorization and current status
 
 ### Arc08 authorized and opened — 2026-12-14
+
+Current execution: [S01 native lint closes8/8](arc08-developer-command-plugins/slice01-native-lint/cdc-verification.md)
+at3c4c0922/treeffdbfbe7 after1/5 fixture correction; product host review and
+initial21 controls, corrected forced-colour7/native0, fmt/clippy0 accepted with
+explicit retained-fullgatefbef applicability. Arc1done8open9; final current
+full/Linux/composition/canonical delivery remain open. [S02 native new](arc08-developer-command-plugins/slice02-native-new/slice-plan.md)
+and its initial prompt now open8/8 for same CC/readback/lease. Exact task source
+remains local, root release atd5 at last receipt; no integration/publication or
+human UAT claim. Project remains11done22open33.
 
 Duncan: “Let's plan Arc08 down to its first slice, then work through the whole
 arc in Autonomous Mode with the same models :-D Refresh from GH and rebase
@@ -839,6 +848,10 @@ implementer has been dispatched and no source files changed. Implementation,
 independent review, composition and human acceptance remain future work.
 
 ## Version history
+
+- v1.56 — 2026-12-14: Arc08 S01 closes8/8 at3c4c after one bounded fixture
+  correction; open S02 native new with precise owned-helper/bootstrap contract.
+  Arc1done8open, project statuses unchanged; final current arc gates retained.
 
 - v1.55 — 2026-12-14: explicit whole-Arc08 authorization and refreshed/rebased
   af817 dependency/currentd5 execution baseline; open lint/new/test arc and

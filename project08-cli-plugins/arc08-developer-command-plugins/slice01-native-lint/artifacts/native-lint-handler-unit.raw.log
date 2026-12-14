@@ -1,0 +1,9 @@
+   Compiling lykn-cli v0.6.0 (/Users/oubiwann/Library/Application Support/ChatGPT-Profiles/personal/codex-home/worktrees/cli-plugin-onboarding/lang/crates/lykn-cli)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.38s
+     Running unittests src/main.rs (target/debug/deps/lykn-721aa3a2b880f150)
+
+running 1 test
+test command_host::native::lint::tests::registered_lint_handler_returns_all_outcomes_from_invocation_cwd ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 266 filtered out; finished in 0.01s
+

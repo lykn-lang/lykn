@@ -1,6 +1,19 @@
 # CDC verification — S01 native lint
 
-CURRENT HELD — root fixed-ref review found fixture defects before formal row
+CURRENT PASS — correction01 accepted2026-12-14 at
+3c4c0922bb5d18845df26d9cfccd061ddf3f0fcf /
+treeffdbfbe71dfec3089b8d5ec0941dd9e6aa7d573d; all8 rows locally done,
+corrections1/5. Exact one-file change reviewed, source clean. Independently
+reproduced forced-colour native-lint7/native0; author fmt/clippy native0
+reconciled. Product implementation, host, formatter, p11 and executable controls
+are byte-identical to independently reviewedfbef, so retain their original
+14-test evidence with its pin. Full make remains actualfbef dirty-byte proof,
+not a full check of this corrected tree. Final current full/Linux gates remain
+mandatory at Arc08. S02 may now open; no remaining slice finding.
+
+## Initial hold — preserved
+
+Root fixed-ref review found fixture defects before formal row
 closure: in-process executable copy risks inherited writable-FD Linux ETXTBSY;
 chmod000 read-error assumes unprivileged Unix; child builders inherit forced
 colour unlike the established formatter fixture. Production review remains
@@ -87,3 +100,31 @@ release stilld5 at last receipt. No source/Linux/publication/whole-arc claim is
 inherited from this close. Full plan comparison found no silent drop or need to
 change sequence/architecture; S02 native new opens next. All ledger rows and
 correction/failure history preserved. [Retrospective](cdc-retrospective.md).
+
+## Correction01 independent disposition
+
+Inspected complete fbef→3c4c delta: only tests/native_lint.rs,22 additions/5
+deletions. Unix separate cp has asserted captured status and non-Unix fs::copy;
+all-platform invalid-UTF8 read error still asserts2/emptyout/original prefix;
+both child builders normalize NO_COLOR and remove FORCE_COLOR. No assertion,
+engine, output or architecture weakened. Product new keeps its existing Rust
+binary copy; no external cp runtime requirement follows from this fixture fix.
+
+Independently ran `FORCE_COLOR=1 cargo test -p lykn-cli --test native_lint` on
+clean3c4c,7 passed/0 failed/ignored/filtered, completed native0.
+[Original result](artifacts/cdc-correction01-exec.json),
+[complete raw](artifacts/cdc-correction01-native-lint.raw.log). Reconciled actual
+author format/clippy result receipts and direct correction01 raws; both0 on
+the unchanged committed corrected bytes. Retain initial full product/source
+evidence only with explicit originalfbef scope; no duplicate full make.
+
+This resolves affected03/04/05/07/08; retained01/02/06 and unchanged portions
+of other rows are justified by complete single-file delta and identical
+production/fixtures/dependency inputs. Final walk8/8, no deferrals/no-op/drops.
+Author close/execution append correction01 and preserve all earlier attempts.
+Artifact inventory additionally includes author correction test/format/clippy
+raws and CDC correction test raw/original object. Slice delivers locally in
+task source; release remains root-owned pending Arc08 endpoint. No new scope
+or sequence change, beyond correcting the prospective New validation ownership
+note: actual whole-crate callers are main New and its unit tests only;
+plugin create owns a separate parser. S02 moves New's own helpers and tests.

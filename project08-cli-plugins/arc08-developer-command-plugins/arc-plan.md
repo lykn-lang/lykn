@@ -2,7 +2,7 @@
 arc: arc08-developer-command-plugins
 project: project08-cli-plugins
 status: active
-version: "0.1"
+version: "0.2"
 implementation-source: release/0.6.x
 ---
 
@@ -22,7 +22,9 @@ diagnostics, byte outputs, statuses, paths and generated-project runway. Each
 actually executes through Arc07's parser/handler registration and shared typed
 outcome; a catalogue relabel or central legacy callback is insufficient.
 Engines and actual compiler selection remain intact; no grammar, SDK, ABI,
-runtime, dependency, public API or developer-tool feature redesign.
+runtime, dependency or developer-tool feature redesign. S02's narrow additive
+Rust overlay-writer service API crosses the existing library/binary boundary;
+it preserves existing APIs and is not a new CLI/SDK/schema/user contract.
 
 Dependency is accepted Arc07 af817e59f5b04f3d7eb35d8da866ac5ff46b3009,
 tree84a01a9881e323b6284004a676557cbb6a612e9c. Current execution baseline is
@@ -47,8 +49,10 @@ Source inspection in branch
   that changes existing unknown-format diagnostics and error timing.
 - New owns scaffold templates, binary copy/mode0755, optional local testing
   overlay and best-effort silent git init. Move its owned helpers/templates;
-  check callers before moving shared name validation (plugin create consumes
-  the existing validation contract). Preserve partial-write behavior, not an
+  whole-crate callers are only main New and its existing unit tests. Initial
+  planning's presumed shared plugin-create caller was incorrect:
+  plugins/scaffold.rs owns separate parse_name/CommandName::parse. Move New's
+  owned validation/tests and leave plugin create unchanged. Preserve partial-write behavior, not an
   invented transaction. New must work from a copied binary without a project
   or Deno; generated source/config/templates and local binary remain usable.
 - Test owns discovery/output wiping, freshness check, JS compiler bridge,
@@ -74,8 +78,8 @@ alphabetical help and protected ownership remain derived from the catalogue.
 
 | Slice | Usable result | Dependencies and proof |
 |---|---|---|
-|[S01 native lint](slice01-native-lint/slice-plan.md)|Actual native lint with unchanged source-level behavior and cold installation|Arc07 host; source/unit/public controls, existing 16-rule corpus plus existing method-rule coverage (17 live registry rules), full make check and independent review|
-|S02 native new|Actual native scaffolding with unchanged templates/bootstrap and project-local runway|Accepted S01; full new open set prepared then; native handler return plus copied-binary create, templates/refusal/partial failure, existing scaffold runway and full make check|
+|[S01 native lint](slice01-native-lint/slice-plan.md)|CLOSED8/8 at3c4c0922 after1/5 fixture correction; genuine native lint|Initial actual fullfbef and independent21, corrected forced-colour7/native0+fmt/clippy0; product unchanged. Current final full/Linux remains arc gate.|
+|[S02 native new](slice02-native-new/slice-plan.md)|OPEN8/8: actual native scaffolding with unchanged templates/bootstrap and project-local runway|Accepted3c4c S01; initial prompt issued, same CC/readback then exact8-path lease; display-root-aware shared overlay writer preserves nested relative diagnostics, full make check within increment|
 |S03 native test|Actual native test wrapper with returning lifecycle and unchanged compiler/config/permissions/docs modes|Accepted S02; full open set prepared then; registered returns, real consumer and local JS compiler, docs/fence/compile-only/argv/failures, full make check; final Linux and composition within this increment|
 
 No validation-only slice. Lint first isolates the smallest migration; new next
@@ -127,6 +131,11 @@ CLI and product Rust are proper. No Python execution/parity exception, Node,
 or shell-as-logic. Supporting artifacts only for an actual unmet evidence need.
 
 ## Version history
+
+- v0.2 — 2026-12-14: S01 closes8/8 at3c4c after one test-only fixture
+  correction; retained source proof plus fresh affected7/native0. Correct
+  prospective New validation ownership from actual whole-crate callers;
+  plugin create stays separate. No architecture/sequence/scope change.
 
 - v0.1 — 2026-12-14: authorized Arc08 opens with accepted af817 dependency and
   current refreshed/rebased d5/6ee execution input after14-path upstream delta;
