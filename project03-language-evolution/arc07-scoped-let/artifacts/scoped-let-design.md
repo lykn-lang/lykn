@@ -63,21 +63,30 @@ those declarations.
   early `return`, loop `break`/`continue`, and async completion.
   Reuse eligible lowering and test its results on both compilers.
 
-### Detailed spelling and diagnostics to settle before implementation
+### Immutability of surface bindings
 
-The proposal is to reuse typed entries of the form `:type name value`
-and the same typed-name, untyped-destructuring and discard validation as
+Surface `let` has the same immutable binding guarantee as `bind`. Each
+name retains its value or object reference for that binding lifetime.
+Array and object contents still have JavaScript reference semantics.
+Teach `assoc` and related operations for non-destructive updates, and
+`cell` with `swap!` or `reset!` for explicitly changing state. A legal
+shadow creates a distinct immutable binding. This property belongs in
+the surface reference, binding guides, repository skill and book.
+
+### Detailed spelling and diagnostics
+
+Reuse typed entries of the form `:type name value`
+with the same typed-name, untyped-destructuring and discard validation as
 grouped `bind`. Accept one or more body expressions and diagnose an
 incomplete pair, a missing body, or an invalid target at its source
-location. An empty binding list can have ordinary sequence semantics.
+location. An empty binding list has ordinary sequence semantics.
 
-Reusing grouped `bind`'s duplicate-name diagnostic within one list is
-the compatibility recommendation. That decision concerns two declarations
+Use the existing grouped `bind` duplicate-name diagnostic within one list.
+This covers two declarations
 in the same binding list, including repeated leaves of destructuring.
-It is distinct from legal shadowing of an enclosing binding, which is
-settled. Confirm the same-list rule before issuing the implementation
-assignment. If sequential rebinding in one list is selected, pin its
-effect on initializer resolution and closure capture on both compilers.
+Legal shadowing of enclosing bindings keeps its existing meaning. The
+same-list diagnostic carries forward the declaration-group policy for
+this slice.
 
 ## Kernel boundary and lowering constraints
 
@@ -159,3 +168,19 @@ Project 10 and formatter issue #10 use accepted byte-pinned layouts.
 Any exemplar chosen for migration needs a coordinated layout decision
 and handoff of its replacement pin. The audit alone leaves those
 accepted pins available for comparison.
+
+### Book sidebar at the first introduction of surface let
+
+Use two executable examples with the same name. Surface `let` binds it
+immutably inside a body, and `kernel:let` declares a reassignable
+JavaScript variable in the surrounding JS block. Show the two
+different scopes and how a `cell` expresses intentional mutation
+within ordinary surface code. Establish that binding immutability
+does not freeze object properties.
+
+Close the sidebar with the design decision in reader-facing terms.
+Overloading `bind` for scoped binding would have made its existing
+destructuring declarations ambiguous. We chose Lisp's long-standing
+name `let` and accepted the spelling collision with JavaScript's
+`let` in the kernel. The `kernel:` prefix identifies the JavaScript
+declaration in surface code.

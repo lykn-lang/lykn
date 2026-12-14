@@ -1,8 +1,8 @@
 ---
 project: project03-language-evolution
 arc: arc07-scoped-let
-status: planned
-version: "0.1"
+status: active
+version: "0.2"
 planned-release: unassigned
 depends-on: []
 related: [arc05-binding-semantics-and-hygienic-emission, project02-language-toolchain-alignment, project10-surface-examples]
@@ -42,12 +42,14 @@ where the embedded compiler ships, diagnostics and raw kernel coverage.
 An exact selected revision and independent acceptance are required
 for delivery. The preliminary inspection pins are in the design record.
 
-The authorized result at this checkpoint is the design and delivery
-roadmap on `planning`. Source and book execution await a source-ready
-slice and assigned implementation ownership. The release target
+The Operator authorized increment 01 in Autonomous Mode on 2026-12-13.
+The dedicated source branch, exact pin, model selections and review gate
+are in the [slice plan](slice01-surface-compiler/slice-plan.md). The release target
 remains unassigned.
 
 ## Version history
 
 - 2026-12-13 v0.1. Recorded the standalone `let` design, shadowing
   decision, kernel boundary, teaching policy, and source and book roadmap.
+- 2026-12-13 v0.2. Clarified immutable bindings and object references,
+  specified the book sidebar, and opened the first compiler slice.

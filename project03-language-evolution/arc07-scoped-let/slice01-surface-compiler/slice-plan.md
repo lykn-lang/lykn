@@ -1,0 +1,58 @@
+---
+project: project03-language-evolution
+arc: arc07-scoped-let
+slice: slice01-surface-compiler
+status: active
+planned-release: unassigned
+depends-on: []
+---
+
+# Surface let in both compilers
+
+An ordinary Lykn program can evaluate a sequential, immutable local
+`let`, with existing binding patterns and a private body. The native
+CLI and public JavaScript compiler preserve existing declaration, kernel,
+macro and completion behavior. The surface reference and repository
+skill teach the resulting contract at this revision. The [design](../artifacts/scoped-let-design.md)
+owns syntax, semantics, editorial scope, and book sidebar.
+
+## Execution preflight
+
+- The Operator selected Autonomous Mode on 2026-12-13 for the first
+  compiler slice. The endpoint is this slice's independent acceptance.
+  The broad example and book work remains in the later increments.
+- Coordination is Operator-selected Sol 6.1/high. Implementation and
+  independent review are Operator-selected GPT-6 Luna/high in distinct
+  contexts. The independent reviewer consumes an immutable candidate
+  and reproduces evidence separately from the implementer.
+- Source home is `.worktrees/scoped-let`, checked out as
+  `codex/scoped-let` at `0ad9890341de5350f9da662a52d8a9bd0f91ac70`.
+  This is the inspected local `release/0.6.x` base. The release branch
+  and the Project 09, Project 10 and Issue 13 task homes have other
+  owners. The planning home is branch `planning` at
+  `.worktrees/planning`. No external integration or CI trigger is
+  part of this slice.
+- The binding-list grammar reuses untyped and typed grouped entries,
+  with zero or more bindings and one or more body forms. Same-list
+  duplicates carry forward the grouped diagnostic. Legal outer
+  shadowing and the existing reserved-name rules apply.
+- Source ownership is the implementer alone in the dedicated task
+  worktree, with separate review snapshots. See [assignment](cc-prompt.md)
+  for implementation paths, focused oracles and the allowed receipts.
+  CDC owns this planning open set. [Slice ledger](ledger.md)
+
+## Readiness and closure
+
+The assignment ties the source form, binding target projection,
+scope traversal, emission before target visibility, and compatibility
+checks to the inspected native and public compiler entry points.
+Nested lexical regions are the worked emission recommendation. The
+implementation must verify that its use of those regions handles
+typed bindings and existing result/control-flow positions. Those
+semantics are acceptance criteria independent of lowering strategy.
+
+Deliver a scoped local commit, real compile and execution witnesses,
+the canonical `make check` result, and an independent disposition
+against the exact candidate. CDC owns the closing retrospective.
+The distinct kernel, guides, examples and book gates remain visible
+in [the arc ledger](../ledger.md).
