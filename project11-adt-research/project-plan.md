@@ -1,7 +1,7 @@
 ---
 project: project11-adt-research
 status: active
-version: "1.0"
+version: "1.1"
 planned-release: null
 related: [project03-language-evolution, project07-core-library-research, project08-maintenance, project09-htmx-port]
 ---
@@ -35,20 +35,31 @@ issue #9 regression. Project09 owns htmx's application and delivery checks.
 
 | Arc | Usable result | Delivery home and inputs | Status |
 | --- | --- | --- | --- |
-| [01 ADT capability audit](arc01-adt-capability-audit/arc-plan.md) | A release-pinned guide/Book/support matrix, deferral inventory, comparison and concrete reproducers | This arc's evidence, beginning with current 0.6.x and the Book's main branch. Prior Project03, 07, 08 and 09 reports provide their stated scope. | Initial review recorded. Broader route coverage and review remain open. |
+| [01 ADT capability audit](arc01-adt-capability-audit/arc-plan.md) | A release-pinned guide/Book/support matrix, deferral inventory, comparison and concrete reproducers | This arc's evidence, beginning with current 0.6.x and the Book's main branch. Prior Project03, 07, 08 and 09 reports provide their stated scope. | Initial review recorded. Focused exhaustiveness audit authorized; broader census and synthesis remain open. |
 | 02 Contract and library decisions | A decision on the level of static assurance Lykn should offer and the minimum optional Option/Result surface, if warranted | A project design record and concrete handoffs to owning arcs. Requires Arc01 evidence and accepted boundary examples from prospective consumers. | Candidate. Detailed planning follows the audit. |
 
 ## Execution and authority
 
-The 2026-12-14 request covers diagnosis, comparison and this planning home.
-The current record is a coordinator-authored audit with direct local probes.
-Independent verification remains open. Subsequent research will use the
-default two-contributor verification convention if commissioned. Its scope and
-stopping point will be recorded before dispatch. Any source or Book changes,
-package implementation, release assignment or publication require a separate
-decision. Durable evidence belongs in the owning slice's artifacts.
+The initial 2026-12-14 request covered diagnosis, comparison and this planning
+home. Its coordinator-authored current-support audit and direct local probes
+retain their original evidence strength; independent verification of that full
+initial scope remains open.
+
+The 2026-12-14 follow-up authorizes Autonomous Mode for Arc01 Slice02's focused
+exhaustiveness audit, with Sol 6.1/high coordination and separate Luna 6/high
+execution and independent review contexts. The recorded task source is pinned
+at `904b13a5a8564793f2c248461407a534db5e0a64`; local planning commits are authorized.
+The endpoint is independently reviewed findings and local planning close, then
+Operator review before any compiler fixes. Broader membership, nominality,
+imports/declarations, Slice03 and Arc02 are outside this run. Any source or Book
+changes, package implementation, integration, release assignment, push or
+publication require a separate decision. Durable evidence belongs in the owning
+slice's artifacts.
 
 ## Version history
 
 - 2026-12-14 v1.0 — Open the cross-project ADT research home and record the
   current-support audit, backlog reconciliation and standard-library comparison.
+- 2026-12-14 v1.1 — Record the Operator's focused exhaustiveness audit scope,
+  selected Autonomous Mode contributors and explicit stop before fixes; Arc01
+  Slice02 preserves the broader original census as pending work.
