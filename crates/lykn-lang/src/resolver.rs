@@ -167,7 +167,16 @@ pub(crate) struct BindGroupSlot {
 
 /// Compute a form's [`ScopePlan`]. Non-list or non-binding forms → `Sequence`.
 pub(crate) fn scope_plan<'tree>(form: &'tree SExpr, scope: &[String]) -> ScopePlan<'tree> {
-    scope_plan_and_occurrences(form, scope).plan
+    scope_plan_with_shadowed(form, &|name| scope.iter().any(|bound| bound == name))
+}
+
+/// Compute a scope plan from a borrowed scope predicate. This keeps analysis
+/// visitors from allocating a name vector just to classify one expression.
+pub(crate) fn scope_plan_with_shadowed<'tree>(
+    form: &'tree SExpr,
+    is_shadowed: &impl Fn(&str) -> bool,
+) -> ScopePlan<'tree> {
+    scope_plan_and_occurrences_with(form, is_shadowed).plan
 }
 
 struct ScopeWork<'tree> {
@@ -176,12 +185,18 @@ struct ScopeWork<'tree> {
 }
 
 fn scope_plan_and_occurrences<'tree>(form: &'tree SExpr, scope: &[String]) -> ScopeWork<'tree> {
+    scope_plan_and_occurrences_with(form, &|name| scope.iter().any(|bound| bound == name))
+}
+
+fn scope_plan_and_occurrences_with<'tree>(
+    form: &'tree SExpr,
+    is_shadowed: &impl Fn(&str) -> bool,
+) -> ScopeWork<'tree> {
     if let SExpr::List { values, .. } = form
         && let Some(head) = values.first()
         && head.as_atom() == Some("match")
     {
-        let is_native_match =
-            head.as_form_head() == Some("match") && !scope.iter().any(|name| name == "match");
+        let is_native_match = head.as_form_head() == Some("match") && !is_shadowed("match");
         if is_native_match {
             let clauses = crate::classifier::forms::match_clause_scopes(form);
             return ScopeWork {
@@ -202,7 +217,7 @@ fn scope_plan_and_occurrences<'tree>(form: &'tree SExpr, scope: &[String]) -> Sc
         .as_list()
         .and_then(|values| values.first())
         .and_then(SExpr::as_form_head);
-    let dispatches = dispatch_head.is_some_and(|name| !scope.iter().any(|bound| bound == name));
+    let dispatches = dispatch_head.is_some_and(|name| !is_shadowed(name));
     let known_dispatch = dispatch_head.is_some_and(|name| {
         let grammar_name = name.strip_prefix("kernel:").unwrap_or(name);
         crate::classifier::dispatch::is_surface_form(name)
@@ -223,13 +238,13 @@ fn scope_plan_and_occurrences<'tree>(form: &'tree SExpr, scope: &[String]) -> Sc
         };
     }
     let occurrences = binding_occurrences(form);
-    let plan = scope_plan_with_occurrences(form, scope, &occurrences);
+    let plan = scope_plan_with_occurrences(form, is_shadowed, &occurrences);
     ScopeWork { plan, occurrences }
 }
 
 fn scope_plan_with_occurrences<'tree>(
     form: &'tree SExpr,
-    scope: &[String],
+    is_shadowed: &impl Fn(&str) -> bool,
     occurrences: &[BindingOccurrence<'tree>],
 ) -> ScopePlan<'tree> {
     let SExpr::List { values, .. } = form else {
@@ -237,7 +252,7 @@ fn scope_plan_with_occurrences<'tree>(
     };
     let head = values.first().and_then(|e| e.as_atom());
     let dispatch_head = values.first().and_then(SExpr::as_form_head);
-    let dispatches = dispatch_head.is_some_and(|name| !scope.iter().any(|bound| bound == name));
+    let dispatches = dispatch_head.is_some_and(|name| !is_shadowed(name));
     if dispatches
         && matches!(
             dispatch_head,
@@ -262,11 +277,7 @@ fn scope_plan_with_occurrences<'tree>(
     if dispatches && matches!(dispatch_head, Some("class" | "class-expr")) {
         return ScopePlan::Class(crate::lexical_regions::class_regions(form));
     }
-    if matches!(dispatch_head, Some("if" | "kernel:if"))
-        && !scope
-            .iter()
-            .any(|name| Some(name.as_str()) == dispatch_head)
-    {
+    if dispatches && matches!(dispatch_head, Some("if" | "kernel:if")) {
         return ScopePlan::Conditional;
     }
     let body_names: Vec<String> = occurrences
@@ -288,7 +299,14 @@ fn scope_plan_with_occurrences<'tree>(
             ScopePlan::GroupedBind { slots }
         }
         // Iterable / scrutinee stays outside the binding's scope.
-        Some("for-of" | "for-in" | "for-await-of") => ScopePlan::Body {
+        Some(
+            "for-of"
+            | "for-in"
+            | "for-await-of"
+            | "kernel:for-of"
+            | "kernel:for-in"
+            | "kernel:for-await-of",
+        ) => ScopePlan::Body {
             names: body_names,
             body_start: 3,
         },
