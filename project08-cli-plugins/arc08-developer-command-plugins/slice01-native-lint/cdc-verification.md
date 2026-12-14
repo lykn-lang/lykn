@@ -128,3 +128,11 @@ task source; release remains root-owned pending Arc08 endpoint. No new scope
 or sequence change, beyond correcting the prospective New validation ownership
 note: actual whole-crate callers are main New and its unit tests only;
 plugin create owns a separate parser. S02 moves New's own helpers and tests.
+
+Planning commit505e7a46 preserves all original raw bytes. Its raw-inclusive
+staged `git diff --check` returned2 for nine raw-log blank-EOF warnings; the
+authored Markdown/JSON-only committed check returned0. CDC incorrectly batched
+dependent check/commit calls without inspecting that result before commit.
+This is recorded as a process error, not a claim of overall check0; no raw
+cleanup or hidden gate change follows. Future check and mutation calls are
+separate boundaries with result inspection before commit.

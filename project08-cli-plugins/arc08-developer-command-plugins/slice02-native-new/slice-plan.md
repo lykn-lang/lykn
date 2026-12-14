@@ -49,7 +49,9 @@ affected review. Full canonical binary/Linux/composition remain arc gates.
 ## Assignment history
 
 - 2026-12-14 initial `cc-prompt.md`, predecessor none, ISSUED after S01
-  correction1/5 close8/8. Current assignment; same CC, readback then lease.
+  correction1/5 close8/8, packet505e7a46. Current assignment; same CC's bounded
+  readback accepted, exact8-path source/index/nativeGit/build/test/output lease
+  transferred. Root/CDC output writers frozen through author completion.
 
 ## Version history
 
