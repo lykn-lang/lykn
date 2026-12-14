@@ -4,6 +4,25 @@ use std::process::{Command, Output};
 
 const LONG_FORM: &str = "(  call   first-argument   second-argument   third-argument   fourth-argument   fifth-argument   sixth-argument   seventh-argument   eighth-argument )";
 const WIDTH_FORM: &str = "(call one two three four five six seven eight nine ten eleven)";
+const PINNED_SOURCE_FILES: [&str; 17] = [
+    "account-transitions",
+    "church-numerals",
+    "closure-objects",
+    "collection-folds",
+    "factorial-cli",
+    "fetch-sequential-and-concurrent",
+    "fish-messages",
+    "fizzbuzz",
+    "geometry-and-units",
+    "goal-planning",
+    "guessing-game",
+    "handler-replacement",
+    "in-memory-record-queries",
+    "message-channel",
+    "message-counter",
+    "message-ring",
+    "short-circuit-macro",
+];
 
 fn run(args: &[&str]) -> Output {
     Command::new(env!("CARGO_BIN_EXE_lykn"))
@@ -571,6 +590,20 @@ fn formatter_cli_preserves_parent_boundaries_and_reflows_from_real_columns() {
         "{nested_func_rendered}"
     );
 
+    let fitting_parent = write_source(
+        temp.path(),
+        "fitting-parent.lykn",
+        "(outer\n  (func\n    f\n    :body (return 1))\n)\n",
+    );
+    let fitting_parent_output = run(&["fmt", fitting_parent.to_str().unwrap()]);
+    assert!(fitting_parent_output.status.success());
+    let fitting_parent_rendered = String::from_utf8(fitting_parent_output.stdout).unwrap();
+    assert!(
+        fitting_parent_rendered.starts_with("(outer\n  (func f\n"),
+        "nested function correction should keep the authored parent break: {fitting_parent_rendered}"
+    );
+    assert!(fitting_parent_rendered.ends_with("\n)\n"));
+
     let short_function = write_source(
         temp.path(),
         "closer-func.lykn",
@@ -612,26 +645,7 @@ fn formatter_cli_check_accepts_all_pinned_default_width_sources() {
         .join("../..")
         .canonicalize()
         .expect("source repository root");
-    let files = [
-        "account-transitions",
-        "church-numerals",
-        "closure-objects",
-        "collection-folds",
-        "factorial-cli",
-        "fetch-sequential-and-concurrent",
-        "fish-messages",
-        "fizzbuzz",
-        "geometry-and-units",
-        "goal-planning",
-        "guessing-game",
-        "handler-replacement",
-        "in-memory-record-queries",
-        "message-channel",
-        "message-counter",
-        "message-ring",
-        "short-circuit-macro",
-    ];
-    let paths = files
+    let paths = PINNED_SOURCE_FILES
         .iter()
         .map(|name| format!("examples/surface/{name}.lykn"))
         .collect::<Vec<_>>();
@@ -649,4 +663,50 @@ fn formatter_cli_check_accepts_all_pinned_default_width_sources() {
         "pinned source check failed:\n{}",
         String::from_utf8_lossy(&result.stderr)
     );
+}
+
+#[test]
+fn formatter_cli_is_a_fixed_point_for_all_pinned_sources_at_60_columns() {
+    let root = Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../..")
+        .canonicalize()
+        .expect("source repository root");
+    let temp = tempfile::tempdir().expect("create narrow-width fixture");
+
+    for name in PINNED_SOURCE_FILES {
+        let source = root.join(format!("examples/surface/{name}.lykn"));
+        let first = Command::new(env!("CARGO_BIN_EXE_lykn"))
+            .arg("fmt")
+            .arg("--line-width")
+            .arg("60")
+            .arg(&source)
+            .current_dir(&root)
+            .output()
+            .expect("run real formatter for first narrow pass");
+        assert!(
+            first.status.success(),
+            "{name}: {}",
+            String::from_utf8_lossy(&first.stderr)
+        );
+
+        let once_path = temp.path().join(format!("{name}.lykn"));
+        fs::write(&once_path, &first.stdout).expect("write first formatter output");
+        let second = Command::new(env!("CARGO_BIN_EXE_lykn"))
+            .arg("fmt")
+            .arg("--line-width")
+            .arg("60")
+            .arg(&once_path)
+            .current_dir(&root)
+            .output()
+            .expect("run real formatter for second narrow pass");
+        assert!(
+            second.status.success(),
+            "{name}: {}",
+            String::from_utf8_lossy(&second.stderr)
+        );
+        assert_eq!(
+            first.stdout, second.stdout,
+            "{name} changed between 60-column formatting passes"
+        );
+    }
 }

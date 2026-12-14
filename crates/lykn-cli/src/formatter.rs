@@ -353,17 +353,22 @@ fn render_source_expr_at_limit(
         if values.is_empty() {
             return Ok(original.to_owned());
         }
+        let inline = render_compact_expr(expr, view, source)?;
+        let inline_fits = !inline.contains('\n') && max_display_width(&inline, column) <= width;
+        let is_object = values.first().is_some_and(|item| is_named(item, "obj"));
+        if is_object && !inline_fits {
+            return render_pair_list(expr, view, source, width, column, true);
+        }
         if original.contains('\n')
             && let Some(local) =
                 render_overwide_children_in_place(expr, view, source, width, column)?
         {
             return Ok(local);
         }
-        let inline = render_compact_expr(expr, view, source)?;
-        if !inline.contains('\n') && max_display_width(&inline, column) <= width {
+        if inline_fits {
             return Ok(inline);
         }
-        if values.first().is_some_and(|item| is_named(item, "obj")) {
+        if is_object {
             return render_pair_list(expr, view, source, width, column, true);
         }
         let mut output = String::from("(");
@@ -503,24 +508,32 @@ fn render_pair_list(
             .get(index + 1)
             .map(|value| render_compact_expr(value, view, source))
             .transpose()?;
-        let pair_fits = second_compact.as_ref().is_some_and(|second| {
+        let compact_pair_fits = second_compact.as_ref().is_some_and(|second| {
             max_display_width(&format!("{first_compact} {second}"), first_column) <= content_width
         });
         let first = render_source_expr(&values[index], view, source, content_width, first_column)?;
-        output.push('\n');
-        output.push_str(&" ".repeat(first_column));
-        output.push_str(&first);
-        if pair_fits {
+        let second_inline = if compact_pair_fits && !first.contains('\n') {
             let second_column = first_column + display_width(&first, first_column) + 1;
-            let second_value = render_source_expr(
+            Some(render_source_expr(
                 &values[index + 1],
                 view,
                 source,
                 content_width,
                 second_column,
-            )?;
+            )?)
+        } else {
+            None
+        };
+        let pair_fits = second_inline.as_ref().is_some_and(|second| {
+            !second.contains('\n')
+                && max_display_width(&format!("{first} {second}"), first_column) <= content_width
+        });
+        output.push('\n');
+        output.push_str(&" ".repeat(first_column));
+        output.push_str(&first);
+        if pair_fits {
             output.push(' ');
-            output.push_str(&second_value);
+            output.push_str(second_inline.as_deref().unwrap_or_default());
             index += 2;
         } else {
             if let Some(second_value) = values.get(index + 1) {
