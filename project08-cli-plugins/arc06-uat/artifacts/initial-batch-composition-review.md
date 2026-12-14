@@ -294,3 +294,136 @@ its independent disposition here before CDC closes S01–03. Exact numeric
 refusal, explicit rebuild responsibility, local/staged-v2 versus public-v1,
 bounded compiler/cache witnesses, no Windows/general cache-concurrency/
 cross-file crash-atomicity claims, and separate D-2612-DWRT remain unchanged.
+
+## Rebased local composition — PASS; new Linux witness pending
+
+2026-12-13, same sole reviewer `/root/arc06_final_review`, requested
+gpt-6.1-sol/high. The Operator explicitly requested rebasing our task branches
+onto rewritten release/0.6.x and removing task merges. This dated disposition
+supersedes the preceding current-input141/c29/147 proposal; those results and
+failures remain accurate historical evidence, not executions at the new tree.
+Old147 is cancelled as an external-action proposal. No remote action occurred.
+
+**LOCAL PASS at source3d8d9c9c1328a87090c00808fb78fc0ff086856f/tree
+b27d6a0e0fe6be7f996791e3e0cd608fa65b5fc2 and book
+2f2c1ac25bedd822791e69fdfad9dc752c987ec9/tree
+a156b7c3b422a88021c0bf86e4bd9c7ab6af291a.** Actual latest Linux proof,
+canonical S01–03 closure, local source/book integration and human acceptance
+remain open. No product or book implementation was authored by this reviewer.
+
+### Rebase preservation and retained evidence
+
+I read complete [revalidation02](final-integration-cc-prompt-iteration02.md),
+full new source AGENTS, the complete old8a9→releaseead six-file delta, the full
+new native semantic test target and relevant native preparation, analysis and
+bridge callers. Prior loaded contracts/skills/book/row walks were retained;
+there was no second historical patch-series audit. New AGENTS requires rebase
+and ff-only integration while reserving published-history rewrites to explicit
+Operator authority. That does not authorize a remote operation here.
+
+Own native range-diff marks all13 old8a9..141 versus
+ead939c33ea62130b8904e9223c8b297a69b937b..3d task commits `=`. Own complete
+old141→3d path query returns exactly AGENTS, CLI compile.rs/main.rs, new
+native_semantic_preparation.rs, language analysis/mod.rs and the CLI guide.
+The four upstream-only files are byte-equal to releaseead; full main/guide
+differences are only the inspected new Check help and source-semantic prose.
+The task merge query above ead returns none and final diff-check exits0.
+Inherited merges inside the shared release were not rewritten by this task.
+Canonical feature/v2 aliases now select3d; recovery refs preserve362/141/147.
+
+This proves the installer/editor/registry store/policy/generator/cache and
+their test inputs are unchanged from141. The earlier independently executed
+package20/add15/embedded4 and real public-v1/generated-local-v2 consumer,
+repeat-byte, collision, integrity and recovery controls retain their original
+141 identity and remain applicable to those unchanged contracts. They were
+not blindly rerun or relabelled as new execution. The changed native compiler
+boundary is covered by fresh proof below: shared prepare_source now drives
+check/compile/d.ts preparation and inline exported type constructors enter
+analysis. TestCompiler still uses native compilation for its two Lykn helpers;
+the JS test preflight remains the retained per-expression route. No unsupported
+new product choice, lost onboarding behavior or unresolved finding was found.
+
+### Fresh author gates and book alignment
+
+I inspected [new full Mac raw](final-integration-rebased-make-check.raw):
+normal clean/rebuild, strict Clippy/format, source syntax/lint197, all native
+target result populations including109/259/1257 unit suites and the new
+native-semantic4, existing create11/add15/package1/package-dist9/scaffold2/
+source-module10/bridge and embedded controls; main1660/73steps; docs482/15skips;
+all zero failures and final success footer. Native0 is author execution at3d,
+not a relabelled141 gate or my own duplicate full run. No cold-cache claim.
+
+Book2f is the exact c29 child with adjacent trailers and ONE changed table
+line: `check    Check .lykn syntax` becomes
+`check    Check .lykn source semantics`. I inspected the complete diff/body
+and diff-check0. No onboarding prose/fence/schema/skip/tool source changed.
+The [new actual-book-cwd raw](final-integration-rebased-book-doctest.raw)
+reports178 files/431 blocks/19skips/431passed0failed, native0 at2f with the new
+checkout-resident source3d executable. My complete header query counts178;
+the affected chapter's three results and success footer pass, and the failure
+query has no matches. Zero-test wrappers remain exclusions. The corrected
+author record46cf1c58 identifies this actual2f cwd precisely.
+
+Author [normal mdBook raw](final-integration-rebased-mdbook-build.raw)
+records `make build-mdbook`0 and both HTML/EPUB outputs. I personally inspected
+the current HTML chapter line188 and EPUB chapter line19 with native read-only
+queries: both contain the exact new Check row. Own `unzip -t` exits0 with no
+compressed-data errors; own actual native root help contains the same row.
+No second book build/doctest or browser run was performed. The unchanged
+native15-tool and prior reader/navigation evidence remain attributed to their
+accepted earlier inputs; this one-line alignment does not reopen S04.
+
+New checkout binary SHA256, independently checked before and after my work:
+`2040d6171fd2aded926a434c40cc02bd1fc4c3d03892e59baa6005e3d543356d`.
+This differs from old0a78 and is the new author before/after-book hash too.
+Final source3d/book2f tracked states were clean; no mutable process remains.
+
+### Own fresh16 and current28-row applicability
+
+Same Darwin24.6 arm64/Rust1.97/Deno2.9.6 platform. All commands ran from the
+source3d checkout with the same explicit owned DENO_DIR/XDG_CACHE_HOME prefix
+recorded in the preceding review; these caches were reused and warm.
+
+| Actual fresh argv after that environment prefix | Native result |
+|---|---|
+| `cargo test --locked --all-features -p lykn-cli --test native_semantic_preparation -- --nocapture` |0;4 passed/0 failed/0 ignored/0 filtered. Real semantic negative cases preserve no-output and existing-file bytes; inline export JS/d.ts/runtime, raw/macro and dist positives pass. |
+| `cargo test --locked --all-features -p lykn-cli --test source_module_imports -- --nocapture` |0;10 passed/0 failed/0 ignored/0 filtered; source run/build/dist and nested ownership remain intact. |
+| `cargo test --locked --all-features -p lykn-cli --bin lykn test_compiler::tests -- --nocapture` |0;1 passed/0 failed/0 ignored,258 filtered; current native-compiled helpers and user config/map/error behavior pass. |
+| `cargo test --locked --all-features -p lykn-cli --test plugin_create public_js_compiler_emission_is_invoked_by_the_same_rust_plugin_host -- --exact --nocapture` |0;1 passed/0 failed/0 ignored,10 filtered; actual current JS/native provider emission and same-host invocation/pre-add/runtime-byte checks pass. |
+
+Direct filename-headed native receipts are
+[final-composition-rebased-review.raw](final-composition-rebased-review.raw),
+SHA256 `1be4ba1dfec741ded4dc4e7db0c7210e217f1a0141c3d0e463f0796e3e2f64ee`.
+The prior raw hash remains5cfb2fbed9153d35b7ca1ab2375862a228581ea89aaa010bd2a0703708d45af0;
+no old receipt/archive was rewritten. No new validator/framework/archive exists.
+
+The complete28-row table above carries forward through this explicit
+preservation and affected-proof disposition. All28 remain locally met at3d/2f;
+their common remaining actual Linux and CDC closing-record gates are unchanged.
+In particular S01-07/10 and S03-03/04/08 receive the fresh native/compiler/book
+proof here, while unchanged S01/S02/S03 installation/transaction/consent controls
+retain the named prior independent evidence. A06-05/06/07 local coherence is
+restored at the new inputs, including the previously understated Check row.
+No canonical rows were edited or prematurely closed.
+
+### Concrete replacement CI proposal and handoff
+
+I independently read the complete actual44-line replacement workflow at
+893839d9c11d55ab8ee24279719af2421d8711e6/tree
+adb226f0efaceb5b75eeae0ca192043523bde430, parent EXACT3d. Its body retains
+adjacent required trailers. Its sole added path is
+`.github/workflows/arc06-linux-witness.yml`; native product diff excluding
+ONLY that path exits0. The sole workflow change from cancelled147 is the
+product141→3d pin. Immutable YAML SHA256 is
+`dafd9e27dfa7896cdebd7829f026f195b7d48b9d0dda98e7470302357cec54bf`.
+The previously inspected branch-only/single-job/read-only/no-publication
+configuration, Rust1.97/Deno2.9.6, frozen prerequisite, unchanged full gate,
+package listing and tracked-clean semantics remain intact.
+
+**Replacement893 is technically ready for root's reserved concrete external
+decision; actual Linux has not run.** Source/Git/build/book-output leases were
+returned immediately after the final clean/hash receipt, before this append;
+root owns any later action. A06-08/09 rolling closure, P08-11 human acceptance,
+unrelated Arc04 and D-2612-DWRT remain open. All earlier numeric/editor,
+source-freshness, public-v1/local-or-staged-v2, compiler-host, cache/concurrency,
+Windows and cross-file atomicity boundaries remain unchanged.

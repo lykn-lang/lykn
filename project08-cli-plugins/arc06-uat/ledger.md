@@ -1,5 +1,11 @@
 # Arc06 ledger
 
+Current rebased [LOCAL PASS3d/book2f](artifacts/initial-batch-composition-review.md#rebased-local-composition--pass-new-linux-witness-pending)
+has fresh Mac/book/render/16 and explicit prior51/public-proof applicability.
+Exact local-only893 payload technically passes; reserved external decision/
+actual latest Linux/final disposition/local integrations/human gates remain.
+No row change: children12done28open40/arc1done8open. Old147 proposal cancelled.
+
 Rebase current: root3d8d9c9c over rewrittenreleaseead under explicit user
 authority; [revalidation02](artifacts/final-integration-cc-prompt-iteration02.md)
 keeps old141 proof as historical/applicability only, obsolete147 CI proposal

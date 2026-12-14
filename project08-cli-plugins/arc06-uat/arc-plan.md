@@ -2,7 +2,7 @@
 arc: arc06-uat
 project: project08-cli-plugins
 status: active
-version: "0.23"
+version: "0.24"
 implementation-source: release/0.6.x
 ---
 
@@ -16,6 +16,30 @@ produced; slice evidence stays in its owning slice's `artifacts/`. No empty
 artifact or close-record placeholders are created during planning.
 
 ## Current final integration assignment
+
+**Current LOCAL PASS after rebase:** [sole current disposition](artifacts/initial-batch-composition-review.md#rebased-local-composition--pass-new-linux-witness-pending)
+accepts source3d8d9c9c1328a87090c00808fb78fc0ff086856f/treeb27d6a0e0fe6be7f996791e3e0cd608fa65b5fc2
+and book2f2c1ac25bedd822791e69fdfad9dc752c987ec9/treea156b7c3b422a88021c0bf86e4bd9c7ab6af291a.
+Fresh author full Mac0/native-semantic4/main1660-73/docs482-15skips, actual-
+bookcwd431/0/19skips, changed HTML/EPUB and archive integrity all pass. Sole
+reviewer's fresh16 pass and read-only help/render checks reconcile changed
+compiler boundaries; earlier51/public controls retain explicit unchanged-input
+applicability at their own141 identity. New binary SHA256 is
+2040d6171fd2aded926a434c40cc02bd1fc4c3d03892e59baa6005e3d543356d.
+All source/Git/build/book-output leases returned to root; no active process.
+
+Exact replacement local-only893839d9c11d55ab8ee24279719af2421d8711e6/treeadb226f0efaceb5b75eeae0ca192043523bde430,
+parent3d, is independently technically reviewed. Sole44-line workflow YAML
+hashdafd9e27dfa7896cdebd7829f026f195b7d48b9d0dda98e7470302357cec54bf;
+product diff excluding ONLY workflow0, same dedicated single Ubuntu job/
+read-only permissions/fixed Rust1.97/Deno2.9.6/frozen prerequisite/unchanged full
+gate/package list/clean-tree contract. Old147 proposal stays cancelled.
+No push/job/current Linux proof/source-book integration occurred. Duncan's
+reserved concrete external decision is next; all28/current Linux/final
+disposition/local integration/rolling UAT/project human gates remain open.
+Counts12done28open40/arc1done8open/project7done14open unchanged.
+
+### Rebase assignment checkpoint
 
 **Current rebase2026-12-13:** the user explicitly authorized own task-history
 rewrite onto new releaseead939c33ea62130b8904e9223c8b297a69b937b. Root's clean
@@ -450,6 +474,10 @@ resolved or explicitly deferred with owners. P08-11 human project acceptance,
 P08-10 project composition and Arc04 adoption remain separate gates.
 
 ## Version history
+
+- v0.24 — 2026-12-13: fresh source3d/book2f author and sole16 LOCAL PASS with
+  explicit retained prior proof; exact replacement893 payload technically ready
+  for reserved external decision. No Linux/integration/canonical/human closure.
 
 - v0.23 — 2026-12-13: explicit user rebase authority onto rewrittenead/new3d;
   preserve old refs/proof, cancel obsolete147 proposal, open narrow revalidation02

@@ -1,7 +1,7 @@
 ---
 project: project08-cli-plugins
 status: active
-version: "1.42"
+version: "1.43"
 planned-release: null
 implementation-source: release/0.6.x
 depends-on: []
@@ -22,6 +22,14 @@ core commands. Bitwig controller tooling is the first motivating consumer;
 the extension contract should serve unrelated domains too.
 
 ## Authorization and current status
+
+Current: [rebased source3d/book2f LOCAL composition PASS](arc06-uat/artifacts/initial-batch-composition-review.md#rebased-local-composition--pass-new-linux-witness-pending)
+has fresh full Mac/book431/changed HTML-EPUB/own16 proof and explicit earlier
+51/public-input applicability. Exact local-only893 Ubuntu payload is technically
+reviewed for Duncan's reserved concrete external decision; old147 proposal
+cancelled. No push/job/current Linux/local source-book integration/human close.
+All28 rows and counts12done28open40/arc1done8open/project7done14open remain held.
+Earlier rebase/assignment checkpoints follow as history.
 
 Current rebase: explicit user authority rewrote own task range onto new
 releaseead939c3; root clean3d8d9c9c/treeb27 retains all13 task patches and
@@ -660,6 +668,10 @@ implementer has been dispatched and no source files changed. Implementation,
 independent review, composition and human acceptance remain future work.
 
 ## Version history
+
+- v1.43 — 2026-12-13: Arc06 new3d/2f LOCAL PASS after required fresh gates and
+  sole16; replacement893 payload ready for reserved external decision. Old
+  results retained, platform/integration/human obligations remain open.
 
 - v1.42 — 2026-12-13: Arc06 own-branch rebase authorized onto rewrittenead,
   new3d tree requires appropriate fresh proof; old141/147 retained as history,

@@ -1,5 +1,10 @@
 # Project 08 ledger
 
+Current [rebased LOCAL PASS3d/book2f](arc06-uat/artifacts/initial-batch-composition-review.md#rebased-local-composition--pass-new-linux-witness-pending)
+and exact technically reviewed local-only893 payload reach reserved external
+decision; no push/job/latest Linux/local integration/human acceptance. Existing
+project7done14open/Arc06 children12done28open40/arc1done8open unchanged.
+
 Rebase current: [authorized narrow revalidation02](arc06-uat/artifacts/final-integration-cc-prompt-iteration02.md)
 follows root3d8d9c9c over newreleaseead. Old141 evidence is historical/retained
 by applicability only; obsolete147 CI proposal cancelled. Fresh required
