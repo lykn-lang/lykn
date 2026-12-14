@@ -421,6 +421,16 @@ discussion. **Logged so the pending conversation is durable, not to pre-empt it.
   compilers. See `D-2607-V8DM` — the row was transcribed, not re-run.)*
 - **Where:** `docs/guides/00-lykn-surface-forms.md:678` and `:697`;
   `examples/surface/threading.lykn:33-37`.
+- **2026-12-14 runtime confirmation:** Before the datum-last example
+  can run, `lykn run examples/surface/threading.lykn` exits 1 at the
+  first thread-first exercise with `ReferenceError: str is not defined`.
+  The generated line begins `const greeting = str.slice(str.toUpperCase(str.trim(...))`.
+  CDC reproduced the same failure with the real release CLI at
+  `fede5999b6b40bc4e35637e7edf95ae759445345` and the scoped-let
+  source candidate `b26a9877eae6f6bf3d20bf257d5c5fa713807b7b`.
+  The failing form is byte-identical in both versions. The scoped-let
+  slice retained the whole release example at final pin `92b9854d`.
+  This adds an earlier failure witness to the existing example debt.
 - **How found:** `dogfooding` — asked "where does `filter` come from?" while
   writing the first fold in `fences.lykn`.
 - **Guess:** High. Not stale — *never true*. Teaches Clojure muscle memory to
