@@ -9,8 +9,8 @@ const KERNEL_ONLY = ["const", "let", "var", "function", "function*"];
 
 // --- F-3: strict default-on rejects the 5 bare kernel-only heads ---
 
-Deno.test("dd58 strict: bare const/let/var throw with the Rust message", () => {
-  for (const head of ["const", "let", "var"]) {
+Deno.test("dd58 strict: bare const and var throw with the Rust message", () => {
+  for (const head of ["const", "var"]) {
     assertThrows(
       () => lykn(`(${head} x 1)`),
       Error,
@@ -18,6 +18,15 @@ Deno.test("dd58 strict: bare const/let/var throw with the Rust message", () => {
         `or '(kernel:${head} ...)' to access the kernel form explicitly`,
     );
   }
+});
+
+Deno.test("dd58 strict: scalar let retains its approved migration diagnostic", () => {
+  assertThrows(
+    () => lykn("(let x 1)"),
+    Error,
+    "legacy kernel declaration shape for 'let'; use '(kernel:let name value)' or the surface '(let (name value) body)' form",
+  );
+  lykn("(let (x 1) x)");
 });
 
 Deno.test("dd58 strict: bare function/function* throw with the Rust message", () => {

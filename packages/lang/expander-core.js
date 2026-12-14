@@ -868,7 +868,8 @@ function tagDefSites(form) {
 function cloneOccurrenceSyntax(node) {
   if (node === null || typeof node !== "object") return node;
   if (isKernel(node) || isCompilerPrivateAtom(node) || hostReferenceOf(node) ||
-      isExpandedHostCall(node)) return node;
+      isExpandedHostCall(node) || directResultBlocks.has(node) ||
+      returnOperandValues.has(node)) return node;
   if (Array.isArray(node)) return node.map(cloneOccurrenceSyntax);
   if (node.type === "list") return { ...node, values: node.values.map(cloneOccurrenceSyntax) };
   if (node.type === "cons") return { ...node, car: cloneOccurrenceSyntax(node.car), cdr: cloneOccurrenceSyntax(node.cdr) };
@@ -2418,9 +2419,15 @@ function expandExprInner(form, env, use = "Legacy", computedMemberCallRequest = 
               const pattern = asArgs[0];
               const whole = asArgs[1];
               const initExpr = args[1];
+              const wholeBinding = array(sym(entry.keyword), whole, initExpr);
+              const patternBinding = array(sym(entry.keyword), pattern, whole);
+              if (isKernel(form)) {
+                markKernel(wholeBinding);
+                markKernel(patternBinding);
+              }
               return [
-                expandAt(array(sym(entry.keyword), whole, initExpr), env, 'Legacy'),
-                expandAt(array(sym(entry.keyword), pattern, whole), env, 'Legacy'),
+                expandAt(wholeBinding, env, 'Legacy'),
+                expandAt(patternBinding, env, 'Legacy'),
               ];
             }
           }
@@ -2667,40 +2674,73 @@ function enforceStrictTopLevel(forms) {
   }
 }
 
-function markRawKernelLetRoles(form, kernelDialect, forInitializer = false) {
+function markRawKernelLetRoles(form, kernelDialect, strict, forInitializer = false) {
   if (form?.type !== "list" || form.values.length === 0) return form;
-  const values = [...form.values];
+  if (isCompilerPrivateAtom(form) || hostReferenceOf(form) || isExpandedHostCall(form) ||
+      directResultBlocks.has(form) || returnOperandValues.has(form)) return form;
+  const originalValues = form.values;
+  let values = originalValues;
+  const replace = (index, value) => {
+    if (value === originalValues[index]) return;
+    if (values === originalValues) values = [...originalValues];
+    values[index] = value;
+  };
   const head = formHead(values[0]);
   if (head === "quote" || head === "quasiquote") return form;
-  const rawLet = head === "let" && (kernelDialect || forInitializer);
+  const asTarget = values[1];
+  // The lax expander historically accepts the incomplete flat-pair `as`
+  // target as a raw kernel declaration. Its odd-length target cannot be a
+  // valid surface binding list, so retain that one compatibility shape.
+  const legacyAsLet = !strict && head === "let" && values.length === 3 &&
+    asTarget?.type === "list" && asTarget.values.length === 3 &&
+    formHead(asTarget.values[0]) === "as" && asTarget.values[1]?.type === "list";
+  const rawLet = head === "let" && (kernelDialect || forInitializer || legacyAsLet) &&
+    !isKernel(form);
   if (rawLet) {
-    values[0] = { ...values[0], value: "kernel:let" };
+    replace(0, { ...values[0], value: "kernel:let" });
   }
   if (rawLet) {
-    if (values[2]) values[2] = markRawKernelLetRoles(values[2], kernelDialect);
+    if (values[2]) replace(2, markRawKernelLetRoles(values[2], kernelDialect, strict));
   } else if (head === "object") {
-    for (let index = 1; index < values.length; index++) {
+    for (let index = 1; index < originalValues.length; index++) {
       const member = values[index];
       if (member?.type === "list") {
-        const parts = [...member.values];
+        const originalParts = member.values;
+        let parts = originalParts;
         for (let part = 1; part < parts.length; part++) {
-          parts[part] = markRawKernelLetRoles(parts[part], kernelDialect);
+          const expanded = markRawKernelLetRoles(parts[part], kernelDialect, strict);
+          if (expanded !== originalParts[part]) {
+            if (parts === originalParts) parts = [...originalParts];
+            parts[part] = expanded;
+          }
         }
-        values[index] = { ...member, values: parts };
+        if (parts !== originalParts) {
+          const updated = { ...member, values: parts };
+          if (isKernel(member)) markKernel(updated);
+          if (directResultBlocks.has(member)) directResultBlocks.add(updated);
+          if (returnOperandValues.has(member)) returnOperandValues.add(updated);
+          replace(index, updated);
+        }
       } else {
-        values[index] = markRawKernelLetRoles(member, kernelDialect);
+        replace(index, markRawKernelLetRoles(member, kernelDialect, strict));
       }
     }
   } else {
-    for (let index = 1; index < values.length; index++) {
-      values[index] = markRawKernelLetRoles(
+    for (let index = 1; index < originalValues.length; index++) {
+      replace(index, markRawKernelLetRoles(
         values[index],
         kernelDialect,
+        strict,
         head === "for" && index === 1,
-      );
+      ));
     }
   }
-  return { ...form, values };
+  if (values === originalValues) return form;
+  const updated = { ...form, values };
+  if (isKernel(form)) markKernel(updated);
+  if (directResultBlocks.has(form)) directResultBlocks.add(updated);
+  if (returnOperandValues.has(form)) returnOperandValues.add(updated);
+  return updated;
 }
 
 /**
@@ -2728,7 +2768,7 @@ export function expandWithMacroImports(forms, context = {}, processImports) {
   // surface forms to kernel during expansion). Covers `export`ed names and the
   // `kernel:` name slot.
   const ownedForms = cloneOccurrenceSyntax(forms).map((form) =>
-    markRawKernelLetRoles(form, kernelDialect),
+    markRawKernelLetRoles(form, kernelDialect, strict),
   );
   const generatedNames = createGeneratedNameAllocator(gensym);
   reserveOwnedGeneratedNames(generatedNames, ownedForms);
