@@ -5,9 +5,9 @@
 
 (bind greeting
   (-> "  hello, world  "
-    (str:trim)
-    (str:toUpperCase)
-    (str:slice 0 5)))
+      (str:trim)
+      (str:toUpperCase)
+      (str:slice 0 5)))
 
 (console:log "thread-first:" greeting)
 
@@ -32,9 +32,9 @@
 
 (bind total
   (->> numbers
-    (filter (fn (:number n) (= (% n 2) 0)))
-    (map (fn (:number n) (* n 10)))
-    (reduce (fn (:number acc :number n) (+ acc n)) 0)))
+       (filter (fn (:number n) (= (% n 2) 0)))
+       (map (fn (:number n) (* n 10)))
+       (reduce (fn (:number acc :number n) (+ acc n)) 0)))
 
 (console:log "sum of evens*10:" total)
 
@@ -45,15 +45,15 @@
 
 (bind city
   (some-> user
-    (get :address)
-    (get :city)
-    (str:toUpperCase)))
+          (get :address)
+          (get :city)
+          (str:toUpperCase)))
 
 (bind missing-city
   (some-> no-address
-    (get :address)
-    (get :city)
-    (str:toUpperCase)))
+          (get :address)
+          (get :city)
+          (str:toUpperCase)))
 
 (console:log "city:" city)
 (console:log "missing:" missing-city)
@@ -69,8 +69,8 @@
 
 (bind result
   (some->> items
-    (find-first (fn (:any x) (> x 3)))
-    (multiply 10)))
+           (find-first (fn (:any x) (> x 3)))
+           (multiply 10)))
 
 (console:log "some->> result:" result)
 

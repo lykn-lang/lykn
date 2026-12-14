@@ -48,12 +48,11 @@
           (receiver:start))))
     (bind reply-promise (await-message sender))
     (sender:postMessage "ping")
-    (bind request (await request-promise))
-    (bind reply (await reply-promise))
-
-    (console:log
-      (JSON:stringify
-        (obj :oneWay one-way :request request :reply reply)))
+    (let (request (await request-promise)
+          reply (await reply-promise))
+      (console:log
+        (JSON:stringify
+          (obj :oneWay one-way :request request :reply reply))))
     (finally
       (sender:close)
       (receiver:close))))
