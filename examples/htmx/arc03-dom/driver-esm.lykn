@@ -98,3 +98,14 @@
                   (arc03-process main)
                   (main:removeAttribute "hx-disable")
                   (arc03-process main))))))))))
+
+(window:addEventListener "load"
+  (fn ()
+    (if (= case-name "late-target-mutation")
+      (do
+        (bind status (document:getElementById "observer-status"))
+        (main:setAttribute "hx-target" "#new-target")
+        (set! window:__arc03LateTargetMutation true)
+        (set! status:textContent
+          "Ready after late target mutation; click once"))))
+  (obj :once true))
