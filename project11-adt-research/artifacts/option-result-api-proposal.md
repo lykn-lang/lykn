@@ -84,6 +84,11 @@ accident. [Qualified ADT design](../../project03-language-evolution/arc04-qualif
 
 ## Future design acceptance
 
+The owning implementation plan includes the
+[Lykn Book delivery requirement](../project-plan.md#lykn-book-delivery). Use a
+worked import and decoder or lookup example once the actual package is
+available, with absence, null and failure visible in the outcomes.
+
 - Exercise an actual JSON/YAML decoder with absent fields, explicit null and
   an invalid value carrying a path. Check which operations callers repeat.
   Preserve the external format and existing Project07 ownership.
