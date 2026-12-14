@@ -1,6 +1,6 @@
 ---
 status: active
-version: "1.1"
+version: "1.2"
 ---
 
 # Ordinary trigger language and activation
@@ -241,3 +241,13 @@ Version1.1 records actual intake completion, independent S03 acceptance and
 explicit source ownership transfer. The preserved initial prompt's conditional
 entry is now satisfied; this is dispatch, not a corrective iteration or scope
 expansion. S03 canonical close metadata is completed in parallel on planning.
+
+Version1.2 carries the concrete S03 fixture lesson into actual preflight:
+successful source compile or bare Deno check does not prove each browser fixture
+parses. Before Ready, inspect emitted expected branches and validate every
+changed generated fixture module with real browser-platform Deno bundling.
+Explicit externals may only name real separately served/hashed modules whose
+own outputs are also validated; do not substitute code or claim graph/runtime
+proof from this syntax check. Native browser/HTTP and package gates remain
+separate. CDC passed this binding refinement to CC before its first freeze;
+the initial S04 implementation correction count remains zero.

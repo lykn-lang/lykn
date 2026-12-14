@@ -1,11 +1,14 @@
 ---
-status: active
-version: "1.5"
+status: complete
+version: "1.6"
 ---
 
 # Configuration and startup
 
 Deliver actual page configuration and declarative event handlers through lib/htmx.
+Closed locally at57b91ad06525380c4a8bb2a841a5bc4360663f16 with independent
+six-row acceptance81258851 and [CDC reconciliation](cdc-verification.md).
+All full-core follow-through remains owned; ordinary S04 is dispatched next.
 Entry candidate is 388ce36794c6cf5127f8db61d6faa3ad1a717d96 in source worktree
 /Users/oubiwann/lab/lykn/lang/.worktrees/project09-arc03-core, branch
 codex/project09-arc03-core-parity-verified. S02 final root gates and native proof
@@ -118,7 +121,7 @@ and CDC reconciliation at exact388. CC first completes its canonical S02 report
 placement while loading this packet, then implements under the new allowlist.
 Prompt reading item3 uses guides/... as shorthand for actual source docs/guides/...
 (clarified before dependent edits); all named sections and obligations remain.
-No Operator pause. Current assignment is cc-prompt-iteration03.md, which records
+No Operator pause. Final implementation assignment was cc-prompt-iteration03.md, which records
 root's b2e duplicate-driver-binding correction and requires actual emitted-module
 syntax validation. Iteration02's guard-completion repair passes at8fbb, while
 iteration01's metadata defect is fixed and natively witnessed. History remains.
@@ -155,3 +158,9 @@ parse. Corrected57 sources pass CDC's real browser-bundler syntax validation;
 plain Deno check0 on the exact bad global output did not catch this failure.
 Final native fragment setup occurs after initial BODY process to exclude startup
 rescue. Current iteration03 retains all earlier successful and failed packets.
+
+Version1.6 closes all six bounded rows after actual final57 native fragment/
+dynamic controls, exact clean no-dist suite/Make and distinct review81258851.
+The source lease passed from old CC through CDC to fresh ordinary S04 CC under
+f9217d0c. See canonical closing-report, CDC verification and retrospective;
+the historical artifacts proposal and all three iterations remain preserved.
