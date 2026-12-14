@@ -947,6 +947,18 @@ function expandChildrenPlan(form, env, use = "Legacy") {
   if (plan.kind === "class") return expandClassRegions(form, env, plan.layout, use);
   if (plan.kind === "function") return expandFunctionRegions(form, env, plan.layout, use);
   if (plan.kind === "call") return children.map((child) => expandAt(child, env, "Legacy"));
+  if (plan.kind === "scoped-let") {
+    const bindingList = { ...children[1], values: [...plan.items] };
+    let cur = env;
+    for (const { nameIndex, valueIndex } of plan.slots) {
+      bindingList.values[valueIndex] = expandSingle(
+        plan.items[valueIndex], cur, "Value", "let initializer",
+      );
+      const names = bindingNamesInPattern(plan.items[nameIndex]).map((site) => site.name);
+      if (names.length) cur = extendEnv(cur, names);
+    }
+    return [children[0], bindingList, ...expandChildrenSeq(children.slice(2), cur, use)];
+  }
   if ((use === "Statement" || use === "DirectStatement") && formHead(children[0]) === "try") {
     return expandTryStatement(form, env, use);
   }
@@ -1882,6 +1894,58 @@ function expandDirectBind(args, env) {
   ];
 }
 
+function expandScopedLet(node, env, use) {
+  let cur = env;
+  const stages = node.bindings.map((binding) => {
+    const { typeKw, nameNode, valueNode } = binding;
+    const init = isResultOperandUse(use)
+      ? expandDirectValuePlan(valueNode, cur)
+      : { prefix: [], value: expandSingle(valueNode, cur, "Value", "let initializer") };
+    const generatedTemporary = cur.generatedNames.next("let_init");
+    const temporary = typeof generatedTemporary === "string"
+      ? sym(generatedTemporary)
+      : generatedTemporary;
+    const args = typeKw ? [typeKw, nameNode, temporary] : [nameNode, temporary];
+    const emitted = emitSurfaceForm(
+      { type: "Bind", args },
+      { sym, array, gensym: cur.generatedNames.next, generatedNames: cur.generatedNames,
+        isKeyword, typeContext: cur.typeContext },
+    );
+    const declarations = (Array.isArray(emitted) ? emitted : [emitted]).map(markKernel);
+    const names = bindingNamesInPattern(nameNode).map((site) => site.name);
+    if (names.length) cur = extendEnv(cur, names);
+    return { init, temporary, declarations };
+  });
+
+  let body;
+  if (isResultOperandUse(use)) {
+    body = expandResultClause(node.body, cur, use);
+  } else if (use === "Statement" || use === "DirectStatement") {
+    body = expandChildrenSeq(node.body, cur, "DirectStatement");
+  } else {
+    const { prefix, tail } = expandChildrenTail(node.body, cur, "Legacy", "Value");
+    body = [...prefix];
+    if (tail === null || isExpandedStatement(tail) || isDirectTransfer(tail)) {
+      if (tail !== null) body.push(tail);
+      body.push(array(sym("return"), sym("undefined")));
+    } else {
+      body.push(array(sym("return"), tail));
+    }
+  }
+
+  for (const stage of stages.reverse()) {
+    const bodyForms = Array.isArray(body) ? body : [body];
+    const targetRegion = markKernel(array(sym("block"), ...stage.declarations, ...bodyForms));
+    const initializer = markKernel(array(sym("const"), stage.temporary, stage.init.value));
+    body = markKernel(array(sym("block"), ...stage.init.prefix, initializer, targetRegion));
+  }
+
+  if (use === "Statement" || use === "DirectStatement") return body;
+  if (isResultOperandUse(use)) return directBlock([body]);
+  const arrow = markKernel(array(sym("=>"), array(), array(sym("block"), body)));
+  return markKernel(array(arrow));
+}
+
 // --- Expansion Walk ---
 
 /**
@@ -2104,6 +2168,7 @@ function expandExprInner(form, env, use = "Legacy", computedMemberCallRequest = 
         }
         return out;
       }
+      if (astNode.type === "Let") return expandScopedLet(astNode, env, use);
 
       if (astNode.type === "SetSymbol" &&
         (use === "DirectStatement" || isResultOperandUse(use))) {
@@ -2546,6 +2611,13 @@ function enforceStrictTopLevel(forms) {
   for (const form of forms) {
     if (form && form.type === 'list' && form.values.length > 0) {
       const head = form.values[0];
+      const args = form.values.slice(1);
+      const legacyLet = head?.type === 'atom' && head.value === 'let' && args.length === 2 &&
+        (args[0]?.type === 'atom' ||
+          (args[0]?.type === 'list' && ['array', 'object'].includes(args[0].values[0]?.value)));
+      if (legacyLet && !isKernel(form)) {
+        throw new Error("legacy kernel declaration shape for 'let'; use '(kernel:let name value)' or the surface '(let (name value) body)' form");
+      }
       if (
         head && head.type === 'atom' &&
         KERNEL_ONLY_FORMS.has(head.value) &&

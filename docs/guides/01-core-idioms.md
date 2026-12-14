@@ -52,6 +52,22 @@ Grouped `bind` is sequential: later initializers can reference earlier
 names in the same form. Use it for a small cluster of related local
 values, especially normalization and validation setup.
 
+Use surface `let` when that sequential group belongs only to one expression
+body. Each initializer runs before its own binding is introduced, so a
+self-shadowing initializer still reads the outer value:
+
+```lykn
+(bind x 41)
+(console:log (let (x (+ x 1) y (* x 2)) (+ x y)) x)
+```
+
+```
+126 41
+```
+
+`let` bindings are immutable and local to the body. Destructuring and typed
+pairs work as they do for grouped `bind`; use `cell` when a value must change.
+
 **See also**: ID-14, `04-values-references.md` ID-01
 
 ---
@@ -461,6 +477,10 @@ without reading function bodies.
 **Summary**: Unlike JS's `const` (which freezes the binding but not the
 value), lykn's `bind` produces a truly immutable binding. For mutable
 state, use `cell` explicitly.
+
+Surface `let` also creates immutable bindings, scoped to its body. Its
+initializers are sequential and run before introducing their own target.
+`kernel:let` remains the explicit mutable declaration escape.
 
 ```lykn
 ;; bind is immutable — the binding cannot change

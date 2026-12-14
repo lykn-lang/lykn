@@ -28,6 +28,14 @@ pub(super) fn reserve_form_names(form: &SurfaceForm, names: &mut EmitterGensym) 
                 expr(&b.value, names);
             }
         }
+        Let { bindings, body, .. } => {
+            for b in bindings {
+                expr(&b.name, names);
+                annotation(b.type_ann.as_ref(), names);
+                expr(&b.value, names);
+            }
+            exprs(body, names);
+        }
         Func { name, clauses, .. } => {
             text(name, names);
             for c in clauses {

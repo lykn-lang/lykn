@@ -170,6 +170,10 @@ function walk(form, out, inScope) {
     walkBindOperands(form.values.slice(1), out, inScope);
     return;
   }
+    if (headName === "let") {
+      walkScopedLet(form, out, inScope);
+      return;
+    }
 
   if (["for-of", "for-in", "for-await-of"].includes(headName)) {
     const sites = bindingsIntroduced(form);
@@ -250,6 +254,32 @@ function walk(form, out, inScope) {
     out,
     extendNames(inScope, plan.names),
   );
+}
+
+function scopedLetSlots(form) {
+  const items = form?.values?.[1]?.type === "list" ? form.values[1].values : [];
+  const slots = [];
+  for (let index = 0; index < items.length;) {
+    const nameIndex = items[index]?.type === "keyword" ? index + 1 : index;
+    const valueIndex = nameIndex + 1;
+    if (valueIndex >= items.length) break;
+    slots.push({ nameIndex, valueIndex });
+    index = valueIndex + 1;
+  }
+  return { items, slots };
+}
+
+function walkScopedLet(form, out, inScope) {
+  const { items, slots } = scopedLetSlots(form);
+  let scope = new Set(inScope);
+  for (const { nameIndex, valueIndex } of slots) {
+    walk(items[valueIndex], out, scope);
+    walkPatternDefaults(items[nameIndex], out, scope, PatternGrammar.BINDING_PATTERN);
+    const sites = patternNames(items[nameIndex], "bind", PatternGrammar.BINDING_PATTERN);
+    out.push(...sites);
+    scope = extendNames(scope, sites.map((site) => site.name));
+  }
+  walkSequence(form.values.slice(2), out, scope);
 }
 
 function walkBindOperands(args, out, inScope) {
@@ -468,6 +498,10 @@ export function bindingScopePlan(form, headName) {
     return layout ? { kind: "class", layout } : SEQUENCE;
   }
   if (headName === "do" || headName === "block" || headName === "seq") return SEQUENCE;
+  if (headName === "let") {
+    const { items, slots } = scopedLetSlots(form);
+    return { kind: "scoped-let", items, slots };
+  }
   if (["function", "function*", "=>"].includes(headName) ||
       (headName === "lambda" && isKernel(form))) {
     const layout = functionRegionLayout(form);

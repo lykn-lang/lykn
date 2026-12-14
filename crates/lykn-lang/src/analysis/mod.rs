@@ -264,6 +264,15 @@ impl Analyze for SurfaceForm {
                 })
                 .flatten()
                 .collect(),
+            SurfaceForm::Let { bindings, .. } => bindings
+                .iter()
+                .filter_map(|binding| {
+                    binding.type_ann.as_ref().map(|ann| {
+                        check_bind_literal_type(&binding.name, ann, &binding.value, binding.span)
+                    })
+                })
+                .flatten()
+                .collect(),
             _ => vec![],
         }
     }
@@ -287,6 +296,19 @@ impl Analyze for SurfaceForm {
                         scope.introduce(&site.name, site.span, false, false);
                     }
                 }
+            }
+            SurfaceForm::Let { bindings, body, .. } => {
+                scope.enter_scope();
+                for binding in bindings {
+                    track_references_in_expr(&binding.value, scope);
+                    for site in binding_names_in_pattern(&binding.name, BindingKind::Bind) {
+                        scope.introduce(&site.name, site.span, false, false);
+                    }
+                }
+                for expr in body {
+                    track_references_in_expr(expr, scope);
+                }
+                scope.exit_scope();
             }
             SurfaceForm::Exports { names, .. } => {
                 for name in names {
@@ -741,8 +763,8 @@ mod tests {
     use super::*;
     use crate::ast::sexpr::SExpr;
     use crate::ast::surface::{
-        Constructor, FuncClause, MatchClause, ParamShape, Pattern, SurfaceForm, TypeAnnotation,
-        TypedParam,
+        BindBinding, Constructor, FuncClause, MatchClause, ParamShape, Pattern, SurfaceForm,
+        TypeAnnotation, TypedParam,
     };
     use crate::reader::source_loc::Span;
 
@@ -1071,6 +1093,36 @@ mod tests {
                     && d.message.contains(":number")
                     && d.message.contains("string")),
             "error message should mention bind name, annotation, and literal type"
+        );
+    }
+
+    #[test]
+    fn test_scoped_let_string_literal_mismatches_number_annotation() {
+        let forms = vec![SurfaceForm::Let {
+            bindings: vec![BindBinding {
+                name: SExpr::atom("n", span()),
+                type_ann: Some(TypeAnnotation {
+                    name: "number".into(),
+                    span: span(),
+                }),
+                value: SExpr::String {
+                    value: "wrong".into(),
+                    span: span(),
+                },
+                span: span(),
+            }],
+            body: vec![SExpr::atom("n", span())],
+            span: span(),
+        }];
+        let result = analyze(forms).expect_err("mismatched scoped-let literal fails");
+        assert!(
+            result
+                .diagnostics()
+                .iter()
+                .any(|d| d.message.contains("bind 'n'")
+                    && d.message.contains(":number")
+                    && d.message.contains("string")),
+            "error should name the binding, annotation, and literal type"
         );
     }
 

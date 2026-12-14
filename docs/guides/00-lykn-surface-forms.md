@@ -127,6 +127,33 @@ including patterns that bind no names, such as an empty array/object pattern
 or a pattern made only of `_` discards. These patterns still evaluate the
 initializer and perform their normal destructuring work.
 
+### let (surface)
+
+`let` introduces a sequential group of immutable local bindings for a body.
+Each initializer runs before its own target becomes visible; later
+initializers can use earlier targets, and the body can use every target.
+The bindings do not escape the body. As with `bind`, the binding itself is
+immutable, though an object or array value is not frozen.
+
+```lykn
+(bind x 41)
+(console:log
+  (let (x (+ x 1)
+        y (* x 2))
+    (+ x y))
+  x)
+```
+
+```
+126 41
+```
+
+Typed pairs use `:type name initializer`; destructuring patterns, discards,
+and defaults are also supported. Initializers and destructuring defaults are
+evaluated once. Use `cell` for explicitly mutable state. The explicit
+`kernel:let` escape retains the JavaScript-like mutable declaration role for
+compiler and interop code.
+
 In an eligible ordinary named function, a simple-name `bind` initializer can
 consume a result-producing `do`, `if`, or `match` without moving source
 `return`, `break`, or `continue` into an extra function. A transfer keeps its

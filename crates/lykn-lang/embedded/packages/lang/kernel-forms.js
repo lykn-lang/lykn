@@ -41,7 +41,7 @@ export const KERNEL_FORMS = new Set([
  * @type {Set<string>}
  */
 export const KERNEL_ONLY_FORMS = new Set([
-  "const", "let", "var", "function", "function*",
+  "const", "var", "function", "function*",
 ]);
 
 /**
