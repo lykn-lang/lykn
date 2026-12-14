@@ -1603,8 +1603,9 @@ fn compile_lykn_sources(
 }
 
 /// Copy handwritten `.js` files from the package directory into `build_dir`.
-/// Compares bytes so current source replaces older compiler output even when
-/// the cached target has a newer timestamp.
+/// Current source replaces older compiler output even when the cached target
+/// has a newer timestamp, while newer byte-identical source refreshes stale
+/// cached output for the compiler's mtime freshness guard.
 fn copy_js_to_build(
     pkg_path: &Path,
     build_dir: &Path,
@@ -1626,8 +1627,12 @@ fn copy_js_to_build(
         })?;
         let target_matches =
             fs::read(&target).is_ok_and(|target_bytes| target_bytes == source_bytes);
+        let source_is_newer = fs::metadata(&path)
+            .and_then(|source| fs::metadata(&target).map(|target| (source, target)))
+            .and_then(|(source, target)| Ok(source.modified()? > target.modified()?))
+            .unwrap_or(true);
 
-        if !target_matches {
+        if !target_matches || source_is_newer {
             if let Some(parent) = target.parent() {
                 fs::create_dir_all(parent).map_err(|e| DistError::Io {
                     path: parent.to_path_buf(),
