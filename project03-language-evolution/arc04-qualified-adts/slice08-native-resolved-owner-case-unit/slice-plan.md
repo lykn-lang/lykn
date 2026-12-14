@@ -3,7 +3,7 @@ project: project03-language-evolution
 arc: arc04-qualified-adts
 slice: slice08-native-resolved-owner-case-unit
 status: active
-version: "0.7"
+version: "0.8"
 ---
 
 # Native resolved owner and case unit
@@ -138,9 +138,13 @@ original nested syntax occurrence paths.
 | 2026-12-13 | [Delivery 01](cc-prompt-iteration01.md) | Initial prompt | Unit-owned declarations and cases | Accepted with delivery 02 |
 | 2026-12-13 | [Delivery 02](cc-prompt-iteration02.md) | Delivery 01 | Handle move and recovery proofs | Accepted |
 | 2026-12-13 | [Delivery 03](cc-prompt-iteration03.md) | Delivery 02 | Declared-field owner capture | Accepted |
-| 2026-12-13 | [Delivery 04](cc-prompt-iteration04.md) | Delivery 03 | Header annotations and nested lexical frontiers | Active |
+| 2026-12-13 | [Delivery 04](cc-prompt-iteration04.md) | Delivery 03 | Header annotations and nested lexical frontiers | Held at `519b626b` |
+| 2026-12-13 | [Delivery 05](cc-prompt-iteration05.md) | Delivery 04 | Genuine raw declarations as owner shadow barriers | Active |
 
 ## Version history
+
+- 2026-12-13 v0.8. Preserve the header candidate hold and issue a bounded
+  raw-declaration barrier correction.
 
 - 2026-12-13 v0.7. Publish the rebased lexical field checkpoint and
   open native header and nested scope preparation.

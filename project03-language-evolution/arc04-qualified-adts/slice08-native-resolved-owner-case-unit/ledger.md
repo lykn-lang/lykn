@@ -1,5 +1,12 @@
 # Native resolved owner and case unit ledger
 
+2026-12-13. [Independent review](artifacts/native-header-owner-hold-519b626b.md)
+holds the header candidate `519b626b` on a raw `let` shadow barrier
+masked by a same-named type owner. [Replay receipts](artifacts/native-header-owner-hold-519b626b.tar.gz)
+preserve the valid before source and observed runtime declaration.
+[Delivery 05](cc-prompt-iteration05.md) opens the bounded predicate
+correction. The candidate's independent full gate is pending.
+
 2026-12-13. [Release composition](artifacts/release-lexical-field-checkpoint.md)
 publishes the verified lexical field patch at `72c7e3e5`.
 [Native header and nested scope lookup](cc-prompt-iteration04.md)
