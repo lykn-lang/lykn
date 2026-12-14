@@ -5,6 +5,8 @@
   (obj
     :candidate-esm "target/lykn/htmx-browser/candidate-esm.js"
     :candidate-late "target/lykn/htmx-browser/candidate-late.js"
+    :config-esm "target/lykn/htmx-browser/config-esm.js"
+    :config-upstream "target/lykn/htmx-browser/config-upstream.js"
     :process-esm "target/lykn/htmx-browser/process-esm.js"
     :process-upstream "target/lykn/htmx-browser/process-upstream.js"
     :observer "target/lykn/htmx-browser/observer.js"
@@ -30,14 +32,20 @@
     (if (= mode "upstream")
       "<script type=\"module\" src=\"/process-upstream.js\"></script>"
       "<script type=\"module\" src=\"/process-esm.js\"></script>"))
+  (bind config-driver
+    (if (= case-name "style-fallback")
+      (if (= mode "upstream")
+        "<script type=\"module\" src=\"/config-upstream.js\"></script>"
+        "<script type=\"module\" src=\"/config-esm.js\"></script>")
+      ""))
   (bind script
     (if (= mode "upstream")
-      (template "<script src=\"/upstream.js\"></script>" (if process-case process-driver "") "<script type=\"module\" src=\"/observer.js\"></script>")
+      (template "<script src=\"/upstream.js\"></script>" (if process-case process-driver "") config-driver "<script type=\"module\" src=\"/observer.js\"></script>")
       (if (= mode "global")
-        "<script src=\"/pkg/htmx/classic.js\"></script><script type=\"module\" src=\"/observer.js\"></script>"
+        (template "<script src=\"/pkg/htmx/classic.js\"></script>" config-driver "<script type=\"module\" src=\"/observer.js\"></script>")
         (if (= mode "late")
           "<script type=\"module\" src=\"/candidate-late.js\"></script><script type=\"module\" src=\"/observer.js\"></script>"
-          (template "<script type=\"module\" src=\"/candidate-esm.js\"></script>" (if process-case process-driver "") "<script type=\"module\" src=\"/observer.js\"></script>")))))
+          (template "<script type=\"module\" src=\"/candidate-esm.js\"></script>" (if process-case process-driver "") config-driver "<script type=\"module\" src=\"/observer.js\"></script>")))))
   (bind route (template "/fragment?mode=" mode "&case=" case-name))
   (bind request-form-case
     (or (= case-name "post-form") (= case-name "get-form") (= case-name "delete-form") (= case-name "put-form")
@@ -66,8 +74,25 @@
   (bind swap-style
     (match case-name
       ("style-outerHTML" "outerHTML swap:0ms settle:0ms")
+        ("style-outerHTML-multiple" "outerHTML swap:0ms settle:0ms")
+        ("style-beforebegin" "beforebegin swap:0ms settle:0ms")
+        ("style-afterbegin" "afterbegin swap:0ms settle:0ms")
+        ("style-beforeend" "beforeend swap:0ms settle:0ms")
+        ("style-afterend" "afterend swap:0ms settle:0ms")
+        ("style-delete" "delete swap:0ms settle:0ms")
+        ("style-none" "none swap:0ms settle:0ms")
+        ("style-textContent" "textContent swap:0ms settle:0ms")
+        ("style-fallback" "unhandled-style swap:0ms settle:0ms")
+        ("style-modifier-only" "swap:30ms settle:0ms")
+        ("style-delay" "innerHTML swap:30ms settle:0ms")
+        ("style-default-settle" "innerHTML")
+        ("style-zero-settle" "innerHTML swap:0ms settle:0ms")
         ("delay" "innerHTML")
       (_ "innerHTML swap:0ms settle:0ms")))
+  (bind select-attribute
+    (if (and (case-name:startsWith "style-") (!= case-name "style-fallback"))
+      ""
+      "hx-select=\"#fragment-selected\""))
   (bind trigger
     (if request-form-case
       (template
@@ -90,7 +115,7 @@
       (template "<a id=\"run-response\" href=\"/navigation\" " action "=\"" route-value "\" hx-target=\"#swap-target\" hx-select=\"#fragment-selected\" hx-swap=\"innerHTML swap:0ms settle:0ms\">Run response</a>")
       (if (= case-name "form")
         (template "<form action=\"/navigation\" method=\"get\"><button id=\"run-response\" type=\"submit\" " action "=\"" route-value "\" hx-target=\"#swap-target\" hx-select=\"#fragment-selected\" hx-swap=\"innerHTML swap:0ms settle:0ms\">Run response</button></form>")
-        (template "<button id=\"run-response\" " action "=\"" route-value "\" hx-target=\"#swap-target\" hx-select=\"#fragment-selected\" hx-swap=\"" swap-style "\">Run response</button>"))))))
+        (template "<button id=\"run-response\" " action "=\"" route-value "\" hx-target=\"#swap-target\" " select-attribute " hx-swap=\"" swap-style "\">Run response</button>"))))))
   (template
     "<!doctype html><html><head><meta charset=\"utf-8\"><title>" mode " " case-name "</title>" script
     "</head><body><main><h1>" mode " " case-name "</h1>" trigger
@@ -146,6 +171,10 @@
                 (response (await (Deno:read-text-file (get candidate-files :candidate-esm))) "text/javascript; charset=utf-8")
               (if (= path "/candidate-late.js")
                 (response (await (Deno:read-text-file (get candidate-files :candidate-late))) "text/javascript; charset=utf-8")
+              (if (= path "/config-esm.js")
+                (response (await (Deno:read-text-file (get candidate-files :config-esm))) "text/javascript; charset=utf-8")
+              (if (= path "/config-upstream.js")
+                (response (await (Deno:read-text-file (get candidate-files :config-upstream))) "text/javascript; charset=utf-8")
                 (if (= path "/process-esm.js")
                   (response (await (Deno:read-text-file (get candidate-files :process-esm))) "text/javascript; charset=utf-8")
                   (if (= path "/process-upstream.js")
@@ -184,4 +213,4 @@
                               :count (?? (request-counts:get key) 0)
                               :request (?? (request-records:get key) null)))
                           "application/json; charset=utf-8"))
-                      (new Response "not found" (obj :status 404)))))))))))))))))
+                      (new Response "not found" (obj :status 404)))))))))))))))))))

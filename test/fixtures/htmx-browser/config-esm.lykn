@@ -1,0 +1,3 @@
+(import "/pkg/htmx/mod.js" htmx)
+
+(set! htmx:config:defaultSwapStyle "outerHTML")
