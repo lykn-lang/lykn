@@ -2,7 +2,7 @@
 arc: arc06-uat
 project: project08-cli-plugins
 status: active
-version: "0.29"
+version: "0.30"
 implementation-source: release/0.6.x
 ---
 
@@ -17,7 +17,22 @@ artifact or close-record placeholders are created during planning.
 
 ## Current final integration assignment
 
-**Current REQUIRED release-window HOLD:** [sole frozen repair/current-input review](artifacts/initial-batch-composition-review.md#latest-base-freshness-repair--local-pass-atc5-exact-ubuntu-pending)
+**Current moving-release continuation06:** the user explicitly removed a stable
+window prerequisite and instructed validation, Ubuntu and integration amid
+concurrent streams. [Validation06](artifacts/final-integration-cc-prompt-iteration06.md)
+pins product7dcd8a74d322041a51e4a4eab07d8a7b7360f912/tree
+8773904f85f5e4819c37709f0660b70dd1c31f6e on released immutable
+ba2c6d8d6760b7caae99bdbf82f8a04bbb8ec7f7. All14 task patches remain `=`;
+C5→7d is the cumulative35-file upstream9e67→ba2 delta, including unvalidated72
+and two additional lexical function/barrier commits above initially observed7c.
+Same CC gets build/test/book outputs after narrow ack, no edits; root retains
+Git/index. One full Mac/book/render then sole30 precede ONE reviewed Ubuntu.
+Freeze this product through that pass despite tracking-ref movement; root
+checks final actual target divergence/delta before FF. Old39/21/51/public proof
+retains original identity and only explicit input applicability. All28/current
+Linux/canonical closure/FF/human states and existing counts remain pending.
+
+**Historical release-window HOLD, superseded by user continuation06:** [sole frozen repair/current-input review](artifacts/initial-batch-composition-review.md#latest-base-freshness-repair--local-pass-atc5-exact-ubuntu-pending)
 accepts C5/book2f LOCALLY at base9e67: two-path FRJS repair, actual focused5+1,
 unchanged full Mac/book/render and own39 pass; earlier proof retains explicit
 scope. Exact607 witness is technically ready only for C5. Before push, shared
@@ -571,6 +586,11 @@ resolved or explicitly deferred with owners. P08-11 human project acceptance,
 P08-10 project composition and Arc04 adoption remain separate gates.
 
 ## Version history
+
+- v0.30 — 2026-12-14: user removes stable-window prerequisite; compact06 pins
+  actual7d/baseba2 and cumulative unvalidated upstream input, retaining14 task
+  patches and prior proof identities. Same full/book/sole30/one-Ubuntu pass;
+  root handles final target drift. No row/count/rolling/human closure change.
 
 - v0.29 — 2026-12-13: preserve C5/book2f local repair PASS/own39 and reviewed607,
   then explicit pre-push hold after release72 advance. Required stable-window
