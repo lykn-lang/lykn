@@ -31,7 +31,8 @@ concurrent Arc08 consl planning/source. Product source is
 `7c61da5c94f96a2a4323e43602ffdaa422357e1f`. No source exists under `lib/htmx`
 yet. Only this dedicated product worktree is mutable for implementation.
 
-CC owns its explicit product allowlist, source index and task-generated outputs
+CC owns its explicit product allowlist, source index, slice evidence artifact
+`artifacts/reproduction.md`, eventual proposed closing report and task-generated outputs
 until scoped commit/freeze; CDC owns planning and planning Git/index. Reviewer
 prepares immutable upstream contract now, reads frozen candidate later and uses
 separate build outputs. Root owns all in-app browser interaction and can run
