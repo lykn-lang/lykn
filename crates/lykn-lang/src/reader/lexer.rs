@@ -25,6 +25,39 @@ pub struct SpannedToken {
     pub span: Span,
 }
 
+/// Formatter-only view of canonical tokens with their source bytes.
+#[derive(Debug, Clone, PartialEq)]
+pub struct SourceToken {
+    pub token: SpannedToken,
+    pub range: std::ops::Range<usize>,
+}
+
+/// A semicolon comment retained by the formatter without changing reader APIs.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct SourceComment {
+    pub range: std::ops::Range<usize>,
+}
+
+/// Canonical lexical output plus byte ranges into the original UTF-8 source.
+#[derive(Debug, Clone, PartialEq)]
+pub struct SourceView {
+    pub tokens: Vec<SourceToken>,
+    pub comments: Vec<SourceComment>,
+}
+
+/// Lexes canonical tokens and records formatter byte ranges and comments.
+///
+/// # Errors
+/// Returns the same reader error as [`tokenize`] for malformed string input.
+pub fn source_view(source: &str) -> Result<SourceView, LyknError> {
+    let mut lexer = Lexer::with_source_ranges(source);
+    let tokens = lexer.tokenize_source()?;
+    Ok(SourceView {
+        tokens,
+        comments: lexer.comments,
+    })
+}
+
 pub fn tokenize(source: &str) -> Result<Vec<SpannedToken>, LyknError> {
     let mut lexer = Lexer::new(source);
     lexer.tokenize_all()
@@ -32,18 +65,39 @@ pub fn tokenize(source: &str) -> Result<Vec<SpannedToken>, LyknError> {
 
 struct Lexer {
     chars: Vec<char>,
+    byte_offsets: Option<Vec<usize>>,
     pos: usize,
     line: u32,
     column: u32,
+    comments: Vec<SourceComment>,
 }
 
 impl Lexer {
     fn new(source: &str) -> Self {
+        Self::with_ranges(source, false)
+    }
+
+    fn with_source_ranges(source: &str) -> Self {
+        Self::with_ranges(source, true)
+    }
+
+    fn with_ranges(source: &str, capture_ranges: bool) -> Self {
+        let chars: Vec<char> = source.chars().collect();
+        let byte_offsets = capture_ranges.then(|| {
+            let mut offsets = Vec::with_capacity(chars.len() + 1);
+            offsets.push(0);
+            for ch in &chars {
+                offsets.push(offsets.last().copied().unwrap_or(0) + ch.len_utf8());
+            }
+            offsets
+        });
         Self {
-            chars: source.chars().collect(),
+            chars,
+            byte_offsets,
             pos: 0,
             line: 1,
             column: 1,
+            comments: Vec::new(),
         }
     }
 
@@ -55,6 +109,34 @@ impl Lexer {
                 break;
             }
             tokens.push(self.next_token()?);
+        }
+        Ok(tokens)
+    }
+
+    fn tokenize_source(&mut self) -> Result<Vec<SourceToken>, LyknError> {
+        if self.byte_offsets.is_none() {
+            return Err(LyknError::Read {
+                message: "source ranges are unavailable in this lexer mode".into(),
+                location: self.loc(),
+            });
+        }
+        let mut tokens = Vec::new();
+        loop {
+            self.skip_whitespace_and_comments();
+            if self.pos >= self.chars.len() {
+                break;
+            }
+            let start = self.pos;
+            let token = self.next_token()?;
+            let end = self.pos;
+            let offsets = self.byte_offsets.as_ref().ok_or_else(|| LyknError::Read {
+                message: "source ranges are unavailable in this lexer mode".into(),
+                location: token.span.start,
+            })?;
+            tokens.push(SourceToken {
+                token,
+                range: offsets[start]..offsets[end],
+            });
         }
         Ok(tokens)
     }
@@ -95,8 +177,14 @@ impl Lexer {
             }
             // Skip line comments
             if self.pos < self.chars.len() && self.chars[self.pos] == ';' {
+                let start = self.pos;
                 while self.pos < self.chars.len() && self.chars[self.pos] != '\n' {
                     self.advance();
+                }
+                if let Some(byte_offsets) = &self.byte_offsets {
+                    self.comments.push(SourceComment {
+                        range: byte_offsets[start]..byte_offsets[self.pos],
+                    });
                 }
                 continue;
             }
@@ -463,6 +551,23 @@ mod tests {
         assert_eq!(
             tokens[0].token,
             Token::String("caf\u{00e9} \u{1f600} \u{4e16}\u{754c}".to_string())
+        );
+    }
+
+    #[test]
+    fn source_view_ranges_are_utf8_safe_across_escapes_and_crlf() {
+        let source = "(say \"café\\u{1F600}\")\r\n; notice\r\nnext";
+        let view = source_view(source).unwrap();
+        let spellings = view
+            .tokens
+            .iter()
+            .map(|token| &source[token.range.clone()])
+            .collect::<Vec<_>>();
+        assert_eq!(spellings, ["(", "say", "\"café\\u{1F600}\"", ")", "next"]);
+        assert_eq!(&source[view.comments[0].range.clone()], "; notice\r");
+        assert_eq!(
+            source.get(view.tokens[2].range.clone()),
+            Some("\"café\\u{1F600}\"")
         );
     }
 }

@@ -4,6 +4,215 @@
 //! Follows common Lisp/Scheme formatting conventions.
 
 use crate::reader::SExpr;
+use lykn_lang::error::LyknError;
+use lykn_lang::reader::lexer::{self, SourceView, Token};
+use lykn_lang::reader::parser;
+use lykn_lang::reader::source_loc::Span;
+
+/// Format source while retaining every non-whitespace lexeme and comment.
+///
+/// The compiler reader and its public AST formatter remain unchanged. Forms
+/// whose spelling cannot safely be reconstructed are copied as authored.
+///
+/// # Errors
+/// Returns a reader diagnostic for malformed input, unsupported reader markers,
+/// or a source mapping / preservation check that cannot be established.
+pub fn format_source(source: &str) -> Result<String, LyknError> {
+    let view = lexer::source_view(source)?;
+    reject_unsupported_markers(source, &view)?;
+    let tokens = view
+        .tokens
+        .iter()
+        .map(|token| token.token.clone())
+        .collect::<Vec<_>>();
+    let exprs = parser::parse(&tokens)?;
+    let mut output = String::with_capacity(source.len());
+    let mut cursor = 0;
+    for expr in &exprs {
+        let Some((start, end)) = span_range(expr.span(), &view) else {
+            return Err(LyknError::Read {
+                message: "formatter could not map a parsed form to source bytes".into(),
+                location: expr.span().start,
+            });
+        };
+        if start < cursor || end < start {
+            return Err(LyknError::Read {
+                message: "formatter found overlapping source form ranges".into(),
+                location: expr.span().start,
+            });
+        }
+        output.push_str(&source[cursor..start]);
+        let body = &source[start..end];
+        if must_preserve_form(source, body, start, end, &view, expr) {
+            output.push_str(body);
+        } else {
+            output.push_str(&render_source_expr(expr, &view, source, 0)?);
+        }
+        cursor = end;
+    }
+    output.push_str(&source[cursor..]);
+
+    // Validate the emitted text through the exact canonical reader path and
+    // compare source-bearing lexemes/comments, independent of changed offsets.
+    let candidate = lexer::source_view(&output)?;
+    let _ = parser::parse(
+        &candidate
+            .tokens
+            .iter()
+            .map(|token| token.token.clone())
+            .collect::<Vec<_>>(),
+    )?;
+    if raw_material(source, &view) != raw_material(&output, &candidate) {
+        return Err(LyknError::Read {
+            message: "formatter output changed token or comment source".into(),
+            location: Default::default(),
+        });
+    }
+    Ok(output)
+}
+
+fn raw_material<'a>(source: &'a str, view: &SourceView) -> Vec<&'a str> {
+    let mut pieces = view
+        .tokens
+        .iter()
+        .map(|token| (token.range.start, &source[token.range.clone()]))
+        .chain(
+            view.comments
+                .iter()
+                .map(|comment| (comment.range.start, &source[comment.range.clone()])),
+        )
+        .collect::<Vec<_>>();
+    pieces.sort_by_key(|(start, _)| *start);
+    pieces.into_iter().map(|(_, text)| text).collect()
+}
+
+fn span_range(span: Span, view: &SourceView) -> Option<(usize, usize)> {
+    let start = view
+        .tokens
+        .binary_search_by_key(&(span.start.line, span.start.column), |token| {
+            (token.token.span.start.line, token.token.span.start.column)
+        })
+        .ok()?;
+    let end = view
+        .tokens
+        .binary_search_by_key(&(span.end.line, span.end.column), |token| {
+            (token.token.span.end.line, token.token.span.end.column)
+        })
+        .ok()?;
+    let start = view.tokens[start].range.start;
+    let end = view.tokens[end].range.end;
+    Some((start, end))
+}
+
+fn must_preserve_form(
+    source: &str,
+    body: &str,
+    start: usize,
+    end: usize,
+    view: &SourceView,
+    expr: &SExpr,
+) -> bool {
+    if matches!(expr, SExpr::Cons { .. }) || body.contains('\r') {
+        return true;
+    }
+    if body.starts_with('\'')
+        || body.starts_with('`')
+        || body.starts_with(',')
+        || body.starts_with('#')
+    {
+        return true;
+    }
+    if body.contains('"') && body.contains('\n') {
+        // Any raw newline in a string's token is a multiline literal; lexer
+        // spans let us distinguish it from structural newlines.
+        if view.tokens.iter().any(|token| {
+            token.range.start >= start
+                && token.range.end <= end
+                && matches!(token.token.token, Token::String(_))
+                && body[token.range.start - start..token.range.end - start].contains('\n')
+        }) {
+            return true;
+        }
+    }
+    view.comments.iter().any(|comment| {
+        (comment.range.start >= start && comment.range.start < end)
+            || (comment.range.start >= end
+                && !source[end..comment.range.start].contains('\n')
+                && source[end..comment.range.start].trim().is_empty())
+    })
+}
+
+fn reject_unsupported_markers(source: &str, view: &SourceView) -> Result<(), LyknError> {
+    for (index, token) in view.tokens.iter().enumerate() {
+        if token.token.token == Token::Hash {
+            let rest = &source[token.range.end..];
+            let parser_block_marker = view.tokens.get(index + 1).is_some_and(
+                |next| matches!(&next.token.token, Token::Atom(atom) if atom.starts_with('|')),
+            );
+            if rest.starts_with(';') || rest.starts_with('|') || parser_block_marker {
+                return Err(LyknError::Read {
+                    message: "formatter cannot safely preserve #; or #| reader markers".into(),
+                    location: token.token.span.start,
+                });
+            }
+        }
+    }
+    Ok(())
+}
+
+fn render_source_expr(
+    expr: &SExpr,
+    view: &SourceView,
+    source: &str,
+    indent: usize,
+) -> Result<String, LyknError> {
+    if let SExpr::List { values, span } = expr {
+        let (start, end) = span_range(*span, view).ok_or_else(|| LyknError::Read {
+            message: "formatter could not map a parsed list to source bytes".into(),
+            location: span.start,
+        })?;
+        let original = &source[start..end];
+        if original.starts_with('\'')
+            || original.starts_with('`')
+            || original.starts_with(',')
+            || original.starts_with('#')
+            || values
+                .iter()
+                .any(|value| matches!(value, SExpr::Cons { .. }))
+        {
+            return Ok(original.to_owned());
+        }
+        if values.is_empty() {
+            return Ok(original.to_owned());
+        }
+        let rendered = values
+            .iter()
+            .map(|value| render_source_expr(value, view, source, indent + 2))
+            .collect::<Result<Vec<_>, _>>()?;
+        let inline = format!("({})", rendered.join(" "));
+        if inline.len() + indent <= 80 && !inline.contains('\n') {
+            return Ok(inline);
+        }
+        let mut output = format!("({}", rendered[0]);
+        for value in &rendered[1..] {
+            output.push('\n');
+            output.push_str(&" ".repeat(indent + 2));
+            output.push_str(value);
+        }
+        output.push(')');
+        return Ok(output);
+    }
+    let span = expr.span();
+    if let Some((start, end)) = span_range(span, view) {
+        return Ok(source[start..end].to_owned());
+    }
+    // Prefix desugaring synthesizes AST nodes; those enclosing forms are
+    // protected by the caller, so an unmappable leaf indicates bad mapping.
+    Err(LyknError::Read {
+        message: "formatter could not map a parsed token to source bytes".into(),
+        location: span.start,
+    })
+}
 
 pub fn format_exprs(exprs: &[SExpr], indent: usize) -> String {
     let mut out = String::new();
@@ -264,5 +473,48 @@ mod tests {
             string("lykn"),
         ])];
         assert_eq!(format_exprs(&exprs, 0), "(obj :name \"lykn\")\n");
+    }
+
+    #[test]
+    fn format_source_compacts_lists_without_rewriting_lexemes() {
+        let source = "(  obj   :name   \"lykn\" )\n";
+        let formatted = format_source(source).unwrap();
+        assert_eq!(formatted, "(obj :name \"lykn\")\n");
+        assert_eq!(format_source(&formatted).unwrap(), formatted);
+    }
+
+    #[test]
+    fn format_source_preserves_comments_and_opaque_forms() {
+        let source = "; notice\n(  ordinary   value )\n( keep ; inside\n   authored ) ; close\n'(#a(#16rFF -0 1.00 \"café\") . tail)\n";
+        let formatted = format_source(source).unwrap();
+        assert!(formatted.starts_with("; notice\n(ordinary value)\n"));
+        assert!(formatted.contains("( keep ; inside\n   authored ) ; close"));
+        assert!(formatted.contains("'(#a(#16rFF -0 1.00 \"café\") . tail)"));
+        assert_eq!(format_source(&formatted).unwrap(), formatted);
+    }
+
+    #[test]
+    fn format_source_rejects_datum_and_block_comment_markers() {
+        for source in ["#; (ignored) value", "#| comment |# value"] {
+            assert!(format_source(source).is_err(), "source: {source}");
+        }
+        assert!(format_source("\"#; #|\" ; #; #|\n(value)").is_ok());
+    }
+
+    #[test]
+    fn format_source_keeps_crlf_and_multiline_literal_bodies() {
+        let source = "(  one   two )\r\n(template \"{role, select,\n owner {Welcome}\n other {Hello}\n}\")\r\n";
+        let formatted = format_source(source).unwrap();
+        assert!(formatted.starts_with("(one two)\r\n"));
+        assert!(formatted.contains("\"{role, select,\n owner {Welcome}\n other {Hello}\n}\""));
+        assert_eq!(format_source(&formatted).unwrap(), formatted);
+    }
+
+    #[test]
+    fn format_source_preserves_empty_and_comment_only_eof_state() {
+        assert_eq!(format_source("").unwrap(), "");
+        for source in ["; only comment", "(value) ; trailing", "; final comment"] {
+            assert_eq!(format_source(source).unwrap(), source);
+        }
     }
 }

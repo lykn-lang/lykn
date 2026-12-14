@@ -653,14 +653,13 @@ fn cmd_fmt(files: &[PathBuf], write: bool, check: bool) {
             }
         };
 
-        let exprs = match lykn_cli::reader::read(&source) {
-            Ok(exprs) => exprs,
+        let formatted = match lykn_cli::formatter::format_source(&source) {
+            Ok(formatted) => formatted,
             Err(e) => {
                 eprintln!("{}: {e}", path.display());
                 process::exit(1);
             }
         };
-        let formatted = lykn_cli::formatter::format_exprs(&exprs, 0);
 
         if check {
             if source != formatted {
