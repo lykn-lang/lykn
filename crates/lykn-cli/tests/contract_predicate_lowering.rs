@@ -1,3 +1,4 @@
+use std::path::Path;
 use std::process::{Command, Output};
 
 use serde_json::{Value, json};
@@ -393,4 +394,201 @@ fn strict_native_contract_predicates_lower_and_preserve_blame() {
         run_fixture(fixture, &mut failures);
     }
     assert!(failures.is_empty(), "{}", failures.join("\n\n"));
+}
+
+#[test]
+fn builtin_type_boundary_fixture_passes_checked_and_stripped_native_cli() {
+    const DENO_ARGS: &[&str] = &[
+        "run",
+        "--no-config",
+        "--cached-only",
+        "--no-npm",
+        "--no-remote",
+        "--deny-net",
+        "--no-prompt",
+    ];
+    let checked = json!([
+        ["symbol:param", "accepted", "string"],
+        [
+            "symbol:tagged",
+            "TypeError",
+            "checkSymbol: arg 'value' expected symbol, got object"
+        ],
+        [
+            "symbol:primitive",
+            "TypeError",
+            "checkSymbol: arg 'value' expected symbol, got number"
+        ],
+        [
+            "symbol:null",
+            "TypeError",
+            "checkSymbol: arg 'value' expected symbol, got object"
+        ],
+        ["bigint:param", "accepted", "string"],
+        [
+            "bigint:tagged",
+            "TypeError",
+            "checkBigint: arg 'value' expected bigint, got object"
+        ],
+        [
+            "bigint:primitive",
+            "TypeError",
+            "checkBigint: arg 'value' expected bigint, got number"
+        ],
+        [
+            "bigint:null",
+            "TypeError",
+            "checkBigint: arg 'value' expected bigint, got object"
+        ],
+        ["promise:param-shadow", "accepted", "string"],
+        [
+            "promise:tagged",
+            "TypeError",
+            "checkPromise: arg 'value' expected promise, got object"
+        ],
+        [
+            "promise:primitive",
+            "TypeError",
+            "checkPromise: arg 'value' expected promise, got number"
+        ],
+        [
+            "promise:null",
+            "TypeError",
+            "checkPromise: arg 'value' expected promise, got object"
+        ],
+        [
+            "promise:thenable",
+            "TypeError",
+            "checkPromise: arg 'value' expected promise, got object"
+        ],
+        ["symbol:bind", "accepted", "string"],
+        [
+            "symbol:bind-tagged",
+            "TypeError",
+            "bind: binding 'checked' expected symbol, got object"
+        ],
+        ["grouped:bind", "accepted", "string"],
+        ["symbol:field", "accepted", "object"],
+        ["named:tagged-control", "accepted", "string"],
+        ["symbol:return", "accepted", "symbol"],
+        [
+            "symbol:return-tagged",
+            "TypeError",
+            "returnSymbol: return value expected symbol, got object"
+        ],
+        ["bigint:return", "accepted", "bigint"],
+        ["promise:return", "accepted", "object"],
+        ["promise:async-bind", "accepted", "string"],
+        ["symbol:yield", "accepted", "string"],
+        ["symbol:yield-tagged", "TypeError"],
+        [["symbol:effect-valid", "accepted", "string"], 1],
+        [
+            [
+                "symbol:effect-tagged",
+                "TypeError",
+                "checkSymbol: arg 'value' expected symbol, got object"
+            ],
+            0
+        ],
+        [["bigint:effect-valid", "accepted", "string"], 1],
+        [
+            [
+                "bigint:effect-tagged",
+                "TypeError",
+                "checkBigint: arg 'value' expected bigint, got object"
+            ],
+            0
+        ],
+        [["promise:effect-valid", "accepted", "string"], 1],
+        [
+            [
+                "promise:effect-tagged",
+                "TypeError",
+                "checkPromise: arg 'value' expected promise, got object"
+            ],
+            0
+        ],
+    ]);
+    let mut stripped = checked.clone();
+    *stripped.as_array_mut().unwrap() = vec![
+        json!(["symbol:param", "accepted", "string"]),
+        json!(["symbol:tagged", "accepted", "string"]),
+        json!(["symbol:primitive", "accepted", "string"]),
+        json!(["symbol:null", "accepted", "string"]),
+        json!(["bigint:param", "accepted", "string"]),
+        json!(["bigint:tagged", "accepted", "string"]),
+        json!(["bigint:primitive", "accepted", "string"]),
+        json!(["bigint:null", "accepted", "string"]),
+        json!(["promise:param-shadow", "accepted", "string"]),
+        json!(["promise:tagged", "accepted", "string"]),
+        json!(["promise:primitive", "accepted", "string"]),
+        json!(["promise:null", "accepted", "string"]),
+        json!(["promise:thenable", "accepted", "string"]),
+        json!(["symbol:bind", "accepted", "string"]),
+        json!(["symbol:bind-tagged", "accepted", "string"]),
+        json!(["grouped:bind", "accepted", "string"]),
+        json!(["symbol:field", "accepted", "object"]),
+        json!(["named:tagged-control", "accepted", "string"]),
+        json!(["symbol:return", "accepted", "symbol"]),
+        json!(["symbol:return-tagged", "accepted", "object"]),
+        json!(["bigint:return", "accepted", "bigint"]),
+        json!(["promise:return", "accepted", "object"]),
+        json!(["promise:async-bind", "accepted", "string"]),
+        json!(["symbol:yield", "accepted", "string"]),
+        json!(["symbol:yield-tagged", "accepted"]),
+        json!([["symbol:effect-valid", "accepted", "string"], 1]),
+        json!([["symbol:effect-tagged", "accepted", "string"], 1]),
+        json!([["bigint:effect-valid", "accepted", "string"], 1]),
+        json!([["bigint:effect-tagged", "accepted", "string"], 1]),
+        json!([["promise:effect-valid", "accepted", "string"], 1]),
+        json!([["promise:effect-tagged", "accepted", "string"], 1]),
+    ];
+    assert_eq!(checked.as_array().unwrap().len(), 31);
+    assert_eq!(stripped.as_array().unwrap().len(), 31);
+
+    let source_path = Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../../test/fixtures/builtin-type-boundaries.lykn");
+    for (name, strip_assertions, expected) in
+        [("checked", false, checked), ("stripped", true, stripped)]
+    {
+        let temp = TempDir::new().expect("create typed boundary CLI fixture");
+        let output_path = temp.path().join("builtin-type-boundaries.js");
+        let mut compile = Command::new(env!("CARGO_BIN_EXE_lykn"));
+        compile.current_dir(temp.path()).arg("compile");
+        if strip_assertions {
+            compile.arg("--strip-assertions");
+        }
+        let compiled = execute(compile.arg(&source_path).arg("-o").arg(&output_path))
+            .unwrap_or_else(|error| panic!("{name} native compile did not start: {error}"));
+        assert_eq!(
+            compiled.status.code(),
+            Some(0),
+            "{name} native compile failed: {}",
+            String::from_utf8_lossy(&compiled.stderr)
+        );
+
+        let run = execute(
+            Command::new("deno")
+                .current_dir(temp.path())
+                .args(DENO_ARGS)
+                .arg(&output_path),
+        )
+        .unwrap_or_else(|error| panic!("{name} Deno runtime did not start: {error}"));
+        assert_eq!(
+            run.status.code(),
+            Some(0),
+            "{name} Deno runtime failed: {}",
+            String::from_utf8_lossy(&run.stderr)
+        );
+        assert!(
+            run.stderr.is_empty(),
+            "{name} Deno stderr: {:?}",
+            run.stderr
+        );
+        assert_eq!(
+            serde_json::from_slice::<Value>(&run.stdout).unwrap(),
+            expected,
+            "{name} runtime"
+        );
+    }
 }

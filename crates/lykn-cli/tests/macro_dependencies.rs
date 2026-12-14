@@ -1137,6 +1137,9 @@ fn m6_embedded_compiler_payload_matches_canonical_and_runs_from_cold_cache() {
         repository.join("test/forms/discard-bindings.test.js"),
         repository.join("test/forms/remaining-discard-bindings.test.js"),
     ];
+    let builtin_boundary_test = repository.join("test/forms/builtin-type-boundaries.test.js");
+    let mut public_preparation_tests = public_tests.to_vec();
+    public_preparation_tests.push(builtin_boundary_test.clone());
 
     // Prepare the full test graph before enforcing cached-only execution.
     // Compiler materialization alone does not cache assertion dependencies.
@@ -1146,7 +1149,7 @@ fn m6_embedded_compiler_payload_matches_canonical_and_runs_from_cold_cache() {
         .env("DENO_DIR", &deno_dir)
         .args(["cache", "--config"])
         .arg(&config_path)
-        .args(&public_tests);
+        .args(&public_preparation_tests);
     record_command("m6-embedded-public-cache", &prepare_public, None);
     let prepared = prepare_public
         .output()
@@ -1158,7 +1161,7 @@ fn m6_embedded_compiler_payload_matches_canonical_and_runs_from_cold_cache() {
         String::from_utf8_lossy(&prepared.stderr)
     );
 
-    let mut strict_public = Command::new(deno);
+    let mut strict_public = Command::new(&deno);
     strict_public
         .current_dir(&repository)
         .env("DENO_DIR", &deno_dir)
@@ -1190,5 +1193,38 @@ fn m6_embedded_compiler_payload_matches_canonical_and_runs_from_cold_cache() {
     assert!(
         public_output.contains("ok | 103 passed (") && public_output.contains("| 0 failed"),
         "M6 must execute the derived 103-case retained, IC-01, B2a, B2b2, B2-DISCARD-P, S03, S06, S09, and S11 materialized population (5 + 6 + 17 + 25 + 6 + 7 + 8 + 8 + 5 + 6 + 10, including 4 added S09 cases), output: {public_output}"
+    );
+
+    let mut strict_boundaries = Command::new(&deno);
+    strict_boundaries
+        .current_dir(&repository)
+        .env("DENO_DIR", &deno_dir)
+        .env("NO_COLOR", "1")
+        .args(["test", "-A", "--cached-only", "--no-prompt", "--config"])
+        .arg(&config_path)
+        .arg(&builtin_boundary_test);
+    record_command(
+        "m6-builtin-boundaries-materialized",
+        &strict_boundaries,
+        None,
+    );
+    let boundary_result = strict_boundaries
+        .output()
+        .expect("run typed-boundary test against the materialized package");
+    record_output("m6-builtin-boundaries-materialized", &boundary_result);
+    assert_eq!(
+        boundary_result.status.code(),
+        Some(0),
+        "M6 materialized typed-boundary route failed: {:?}",
+        boundary_result.stderr
+    );
+    let boundary_output = format!(
+        "{}{}",
+        String::from_utf8_lossy(&boundary_result.stdout),
+        String::from_utf8_lossy(&boundary_result.stderr)
+    );
+    assert!(
+        boundary_output.contains("ok | 1 passed (2 steps)") && boundary_output.contains("0 failed"),
+        "M6 materialized typed-boundary route must run exactly one test with two compiler cases; output: {boundary_output}"
     );
 }

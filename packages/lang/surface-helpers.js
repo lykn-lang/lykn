@@ -228,6 +228,20 @@ function buildTypeCheckFor(paramNode, typeKw, funcName, label, sourceName) {
     case "array":
       check = array(sym("!"), array(hostReference("ArrayIsArray"), paramNode));
       break;
+    case "promise":
+      check = array(
+        sym("||"),
+        array(sym("!=="), typeofParam, { type: "string", value: "object" }),
+        array(
+          sym("||"),
+          array(sym("==="), paramNode, sym("null")),
+          array(
+            sym("!"),
+            array(sym("instanceof"), paramNode, hostReference("Promise")),
+          ),
+        ),
+      );
+      break;
     case "symbol":
       check = array(sym("!=="), typeofParam, {
         type: "string",
