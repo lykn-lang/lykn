@@ -55,3 +55,27 @@ width setting exposed.
 
 The approved hashes are preserved. Candidate adoption and formatter
 implementation remain the decisions in the existing #10 plan.
+
+## Reviewed candidate update
+
+The following three candidates now use the authored bytes from
+`904b13a5a8564793f2c248461407a534db5e0a64` on `release/0.6.x`.
+The other candidate pins and the historical golden approvals retain
+their recorded provenance.
+
+| Source under `examples/surface/` | SHA-256 | Layout to preserve |
+| --- | --- | --- |
+| `collection-folds.lykn` | `369ea04333abea2f874f0f99353cf36a25f94ebda7625d33ab6d99f22b297cc9` | Keep the comment between bindings and align the reducer callback and seed as sibling arguments. |
+| `in-memory-record-queries.lykn` | `27fedfa0641a5fbe1fa24e44f9070baa85f578a7c0ef3794765a0c0aaa772c7c` | Align the threaded stages under the pipeline input. |
+| `message-channel.lykn` | `2450122102b7eece73e4db667e6a15847848d0b4334cf6a751f758d3eefea263` | Keep listener setup before send, scope the two awaited values together, and align `finally` as a clause of `try`. |
+
+The same thread-stage alignment correction is committed in
+`threading.lykn`. Use the runnable record query for this convention in
+the golden set. The older threading lesson still has the recorded
+`str is not defined` runtime failure and its indentation edits produce
+the same compiled JavaScript.
+
+The repository's 19 example integration tests passed on the reviewed
+source snapshot. All four edited files passed `lykn check` and
+`lykn lint`. The three candidate hashes refer to the authored source,
+including comments.

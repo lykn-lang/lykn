@@ -140,3 +140,8 @@ of the port feasibility decision and of #9. Suggested task branch
   records four matching approved files, ten proposed replacements, the
   three new host candidates, and observed formatter behavior. Candidate
   layouts and width policy await the existing review gate.
+
+- 2026-12-14 v1.9. Updated the reviewed collection folds, record queries
+  and message channel candidate pins and SHA-256 hashes. The
+  [candidate update](artifacts/scoped-let-golden-review.md#reviewed-candidate-update)
+  records the sibling-argument, thread-stage, and cleanup-clause layouts.
