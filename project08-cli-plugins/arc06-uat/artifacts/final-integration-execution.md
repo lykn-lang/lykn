@@ -356,3 +356,63 @@ assigned selected16 proof on immutable source3d/book2f. New rebased raw logs are
 `final-integration-rebased-mdbook-build.raw`. Earlier pre-rebase logs and raw
 receipts remain intact and are historical, not substitutes for these fresh
 3d/2f observations.
+
+## Current-release rebase validation (iteration03)
+
+Per issued `final-integration-cc-prompt-iteration03.md`, this pass validates
+only the root-rebased candidate and does not redo earlier intake or evidence.
+Current source branch `codex/cli-plugin-onboarding-integration-v3` is clean at
+`0c2ee50055362cc8ea813fac08f8d17dc544f051`, tree
+`014dd5e2a11e358d7136bf4bde5a1fa1cd09259a`, based on release
+`345cdfcd30edd6e26a16e7713780d64ab6df9433`. Native old3d→0c path comparison
+was exactly four upstream files: `crates/lykn-lang/src/analysis/local_types.rs`,
+`crates/lykn-lang/src/analysis/mod.rs`, `crates/lykn-lang/src/emitter/dts.rs`,
+and `crates/lykn-cli/tests/native_semantic_preparation.rs`. Native range-diff
+`ead..3d` vs `345..0c` retained all thirteen task patches with `=` entries.
+The new ADT analysis tests exercise four local-type ownership/case controls;
+the added native CLI test covers duplicate owner rejection before output. No
+additional product overlap or decision was found.
+
+One unchanged source `make check` at 0c exited 0, with normal cleanup/rebuild.
+Full raw output: `final-integration-current-release-make-check.raw`. It included
+the new `native_semantic_preparation` target 5/5; language unit tests 1,261/1,261,
+including all four `analysis::local_types` tests; TestCompiler current-host
+bridge 1/1; source_module_imports 10/10; plugin_create 11/11; plugins_add 15/15;
+plugins_package 1/1; plugins_package_dist 9/9; scaffold_runway 2/2. Normal
+Lykn corpus reported 1,660 passed/0 failed; docs generated 482 blocks with 15
+skipped, 482 passed/0 failed. Build, Clippy, format, lint, and full check
+footer passed. This is fresh evidence for source0c, not a relabeling of old3d.
+
+The source checkout-resident `lang/bin/lykn` SHA-256 after the fresh build and
+before book execution was
+`54e04a2a291b39de99dcee2c03e52b0676e6c247e34d4bd34a9d581fa4ccc911`. The actual
+whole-book command ran once from book cwd
+`/Users/oubiwann/Library/Application Support/ChatGPT-Profiles/personal/codex-home/worktrees/cli-plugin-onboarding/book`
+against unchanged book commit `2f2c1ac25bedd822791e69fdfad9dc752c987ec9`,
+tree `a156b7c3b422a88021c0bf86e4bd9c7ab6af291a`, with ordinary
+`DENO_DIR` and `XDG_CACHE_HOME` unset. It used the absolute fresh checkout
+binary with no binary copy or cwd substitution. Native exit was 0; raw output
+is `final-integration-current-release-book-doctest.raw`. It generated 178 files
+and 431 blocks with 19 skipped; 431 passed/0 failed. Binary SHA-256 after the
+book run remained `54e04a2a291b39de99dcee2c03e52b0676e6c247e34d4bd34a9d581fa4ccc911`.
+Source0c and book2f worktrees remain clean.
+
+With book2f unchanged, `make build-mdbook` exited 0. Raw output:
+`final-integration-current-release-mdbook-build.raw`. It wrote normal HTML to
+`book/html` and EPUB to `book/epub/Lykn.epub`. The current command table row
+appears in `book/html/part6/chapter30/4-lykn-cli.html` line 188 and in the
+extracted EPUB chapter `OEBPS/part6/chapter30/4-lykn-cli.html` line 19. Native
+`unzip -t` exited 0; full output is
+`final-integration-current-release-epub-integrity.raw` and ends with no errors
+detected in compressed data. No book content or source code was edited in this
+pass; normal generation wrote ignored outputs only. Earlier native15 and reader
+proof remains unchanged and was not repeated.
+
+All source build/test and book output/doctest leases are returned, with no
+active mutable process. Root owns source Git/index/history; no Git mutation or
+commit was made by this pass. Current raw logs added are
+`final-integration-current-release-make-check.raw`,
+`final-integration-current-release-book-doctest.raw`,
+`final-integration-current-release-mdbook-build.raw`, and
+`final-integration-current-release-epub-integrity.raw`. Previous evidence and
+all earlier success/failure logs remain intact.
