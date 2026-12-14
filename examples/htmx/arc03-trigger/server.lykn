@@ -1,0 +1,85 @@
+(bind args Deno:args)
+(bind port (Number (?? (args:at 0) "8118")))
+(bind fixture-root "target/arc03-trigger")
+(bind package-root "target/lykn/dist/htmx")
+(bind upstream-file "/private/tmp/lykn-p09-inventory.oOHLoIhs/core/htmx.min.js")
+(bind counts (new Map))
+(bind records (new Map))
+
+(func response
+  :args (:string body :string content-type)
+  :returns :object
+  :body
+  (new Response body (obj :headers (new Headers #a(#a("content-type" content-type))))))
+
+(func page
+  :args (:string mode :string run-id)
+  :returns :string
+  :body
+  (bind product
+    (if (= mode "global")
+      "<script src=\"/pkg/htmx/browser.js\"></script>"
+      (if (= mode "upstream")
+        "<script src=\"/upstream.js\"></script>"
+        "<script type=\"module\" src=\"/pkg/htmx/mod.js\"></script>")))
+  (bind driver (if (= mode "esm") "/driver-esm.js" "/driver-global.js"))
+  (template
+    "<!doctype html><html><head><meta charset=\"utf-8\"><title>Arc03 ordinary trigger</title>"
+    product "<script type=\"module\" src=\"" driver "\"></script></head><body>"
+    "<script>window.__arc03Mode=\"" mode "\";window.__arc03RunId=\"" run-id "\";</script>"
+    "<main><h1>Arc03 ordinary trigger</h1>"
+    "<button id=\"run-cases\" type=\"button\">Run actual DOM and HTTP cases</button>"
+    "<p>The user click on Run is native. The Lykn runner then uses programmatic DOM clicks and dispatched events; separate form and navigation checks remain independent.</p>"
+    "<output id=\"status\">Ready</output><pre id=\"result\">No receipt</pre>"
+    "<section id=\"work-area\">"
+    "<button id=\"case-default\" hx-get=\"/receive?mode=" mode "&amp;run=" run-id "&amp;case=default\" hx-target=\"#default-result\">Default</button>"
+    "<button id=\"case-once\" hx-get=\"/receive?mode=" mode "&amp;run=" run-id "&amp;case=once\" hx-trigger=\"click once\" hx-target=\"#once-result\">Once</button>"
+    "<button id=\"case-multi\" hx-get=\"/receive?mode=" mode "&amp;run=" run-id "&amp;case=multi\" hx-trigger=\"click, arc03:probe\" hx-target=\"#multi-result\">Multiple</button>"
+    "<input id=\"case-changed\" value=\"initial\" hx-get=\"/receive?mode=" mode "&amp;run=" run-id "&amp;case=changed\" hx-trigger=\"input changed\" hx-target=\"#changed-result\">"
+    "<div id=\"default-result\"></div><div id=\"once-result\"></div>"
+    "<div id=\"multi-result\"></div><div id=\"changed-result\"></div></section></main></body></html>"))
+
+(async (func handle-request
+  :args (:any request)
+  :returns :object
+  :body
+  (bind url (new URL request:url))
+  (match url:pathname
+    ("/health" (new Response "ready"))
+    ("/" (response (page (?? (url:searchParams:get "mode") "esm") (?? (url:searchParams:get "run") (crypto:randomUUID))) "text/html; charset=utf-8"))
+    ("/cases.js" (response (await (Deno:read-text-file (template fixture-root "/cases.js"))) "text/javascript; charset=utf-8"))
+    ("/runner.js" (response (await (Deno:read-text-file (template fixture-root "/runner.js"))) "text/javascript; charset=utf-8"))
+    ("/driver-esm.js" (response (await (Deno:read-text-file (template fixture-root "/driver-esm.js"))) "text/javascript; charset=utf-8"))
+    ("/driver-global.js" (response (await (Deno:read-text-file (template fixture-root "/driver-global.js"))) "text/javascript; charset=utf-8"))
+    ("/upstream.js" (response (await (Deno:read-text-file upstream-file)) "text/javascript; charset=utf-8"))
+    ("/pkg/htmx/runtime.js" (response (await (Deno:read-text-file (template package-root "/runtime.js"))) "text/javascript; charset=utf-8"))
+    ("/pkg/htmx/mod.js" (response (await (Deno:read-text-file (template package-root "/mod.js"))) "text/javascript; charset=utf-8"))
+    ("/pkg/htmx/browser.js" (response (await (Deno:read-text-file (template fixture-root "/browser.iife.js"))) "text/javascript; charset=utf-8"))
+    ("/receive"
+      (do
+        (bind name (?? (url:searchParams:get "case") "unknown"))
+        (bind mode (?? (url:searchParams:get "mode") "unknown"))
+        (bind run-id (?? (url:searchParams:get "run") "unknown"))
+        (bind key (template mode ":" run-id ":" name))
+        (bind count (+ (?? (counts:get key) 0) 1))
+        (bind body (if request:body (await (request:text)) ""))
+        (counts:set key count)
+        (records:set key
+          (obj :mode mode :runId run-id :case name :method request:method
+               :path (+ url:pathname url:search)
+               :hx-request (request:headers:get "HX-Request")
+               :hx-trigger (request:headers:get "HX-Trigger")
+               :body body))
+        (response (template "<div id=\"response-" name "\">updated</div>") "text/html; charset=utf-8")))
+    ("/counts"
+      (do
+        (bind name (?? (url:searchParams:get "case") "unknown"))
+        (bind mode (?? (url:searchParams:get "mode") "unknown"))
+        (bind run-id (?? (url:searchParams:get "run") "unknown"))
+        (bind key (template mode ":" run-id ":" name))
+        (response (JSON:stringify
+          (obj :mode mode :runId run-id :case name :count (?? (counts:get key) 0) :request (?? (records:get key) null)))
+          "application/json; charset=utf-8")))
+    (_ (new Response "not found" (obj :status 404))))))
+
+(Deno:serve (obj :hostname "127.0.0.1" :port port) handle-request)

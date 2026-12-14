@@ -1,0 +1,73 @@
+(import "/cases.js" (cases))
+
+(async (func response-count
+  :args (:string mode :string run-id :string case-name)
+  :returns :number
+  :body
+  (bind response (await (fetch (template "/counts?mode=" mode "&run=" run-id "&case=" case-name))))
+  (bind result (await (response:json)))
+  result:count))
+
+(func record-case
+  :args (:any output :string mode :string run-id :any definition :number actual)
+  :returns :void
+  :body
+  (output:push
+    (obj :mode mode :run-id run-id :case definition:id
+         :source definition:source
+         :phase "real HTTP request count after native DOM events"
+         :actual actual
+         :expected definition:expected
+         :pass (= actual definition:expected)))
+  null)
+
+(async (func run
+  :args (:any api)
+  :returns :void
+  :body
+  (if window:__arc03RunStarted
+    null
+    (do
+      (set! window:__arc03RunStarted true)
+      (bind status (document:getElementById "status"))
+      (bind result-node (document:getElementById "result"))
+      (bind mode (get window "__arc03Mode"))
+      (bind run-id (get window "__arc03RunId"))
+      (set! status:textContent "Running actual DOM and HTTP cases")
+      ;; Let the controller click finish bubbling before product listeners run.
+      (await (new Promise (fn (:function resolve) (setTimeout resolve 0))))
+      (api:process document:body)
+      (bind default-button (document:getElementById "case-default"))
+      (bind once-button (document:getElementById "case-once"))
+      (bind multi-button (document:getElementById "case-multi"))
+      (bind changed-input (document:getElementById "case-changed"))
+      (default-button:click)
+      (once-button:click)
+      (once-button:click)
+      (multi-button:click)
+      (multi-button:dispatchEvent
+        (new CustomEvent "arc03:probe" (obj :bubbles true :cancelable true)))
+      (set! changed-input:value "first")
+      (changed-input:dispatchEvent (new Event "input" (obj :bubbles true :cancelable true)))
+      (set! changed-input:value "second")
+      (changed-input:dispatchEvent (new Event "input" (obj :bubbles true :cancelable true)))
+      (changed-input:dispatchEvent (new Event "input" (obj :bubbles true :cancelable true)))
+      (await (new Promise (fn (:function resolve) (setTimeout resolve 500))))
+      (bind assertions (cell #a()))
+      (for-of definition cases
+        (record-case (express assertions) mode run-id definition (await (response-count mode run-id definition:id))))
+      (bind passed (cell true))
+      (for-of assertion (express assertions)
+        (if (not assertion:pass) (reset! passed false) null))
+      (bind receipt
+        (obj :source "compiled Lykn runner using programmatic DOM events and real HTTP"
+             :mode mode
+             :run-id run-id
+             :checks (express assertions)
+             :status (if (express passed) "Complete" "Failed")))
+      (set! result-node:textContent (JSON:stringify receipt null 2))
+      (set! window:__arc03Receipt receipt)
+      (bind final-status (if (express passed) "Complete" "Failed"))
+      (set! status:textContent final-status)))))
+
+(exports run)

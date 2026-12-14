@@ -1,0 +1,7 @@
+(bind cases
+  #a((obj :id "default" :source "default click trigger" :expected 1)
+     (obj :id "once" :source "click once" :expected 1)
+     (obj :id "multi" :source "click, arc03:probe" :expected 2)
+     (obj :id "changed" :source "input changed" :expected 2)))
+
+(exports cases)

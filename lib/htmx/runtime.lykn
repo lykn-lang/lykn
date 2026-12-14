@@ -809,7 +809,7 @@
   (if (not (body-contains element))
     (listen-target:removeEventListener spec:trigger listener)
     (do
-      (if (or action (is-native-cancel event listen-target)) (event:preventDefault) null)
+      (if (is-native-cancel event listen-target) (event:preventDefault) null)
       (bind ready (cell (not (maybe-filter-trigger-event spec element event))))
       (bind event-data (cell null))
       (bind handled-for (cell #a()))
@@ -951,7 +951,7 @@
         (set! data:verb action:verb)
         (for-of spec specs
           (install-trigger-listener element spec action data listener-infos))))
-    (if explicit-trigger
+    (if (has-attribute element "hx-trigger")
       (for-of spec specs
         (install-trigger-listener element spec null data listener-infos))
       null))
