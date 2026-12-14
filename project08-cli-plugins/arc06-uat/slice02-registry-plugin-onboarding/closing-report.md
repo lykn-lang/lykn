@@ -1,5 +1,15 @@
 # S02 author handoff report
 
+## CDC final disposition — 2026-12-14
+
+**Accepted9/9 at source7d/book2f.** [Final verification](cdc-verification.md#final-technical-closure)
+and [ledger](ledger.md) retain all original registry criteria, actual publicv1
+and integrity/offline/failure/override proof, fresh affected30 and exact-product
+Ubuntu49233551524. Current Mac/book/render success outputs retain the missing
+author scalar qualification. [Retrospective supplement](retrospective.md#final-closure-supplement)
+records final learning. Root owns local FF/delivery; rolling/human acceptance
+stays open. Original author proposals/failures below remain actual history.
+
 ## Author result
 
 Candidate source implementation and maintained guidance are committed on

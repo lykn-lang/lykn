@@ -1,5 +1,16 @@
 # S03 CC closing report
 
+## CDC final disposition — 2026-12-14
+
+**Accepted9/9 at source7d/book2f.** [Final verification](cdc-verification.md#final-technical-closure)
+and [ledger](ledger.md) reconcile original schema/provider/generator/consent
+criteria, separately accepted S05 repairs and exact-product Ubuntu49233551524
+with current affected30. Current Mac/book/render success outputs retain the
+missing author scalar qualification. [Retrospective supplement](cdc-retrospective.md#final-closure-supplement)
+records final learning. Paused C02 stays superseded history, publicv1 remains
+distinct from local/stagedv2, and root owns local FF/delivery. Rolling/human
+acceptance stays open. Original proposed/held records below are preserved.
+
 ## Proposed implementation result
 
 S03 implementation is committed as `593a0a1d9cf2348ba095ae755403e3ccf6089926` (tree `1ffb8921ab4fad08028d4f729468c52e0b13bdd6`) on `codex/cli-plugin-onboarding`. The named-file commit contains 15 files. The raw commit message was inspected; the Codex and Billo AI coauthor trailers are adjacent. The source worktree is clean at handoff.

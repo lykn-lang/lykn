@@ -516,3 +516,83 @@ Distinct iteration05 raw inventory:
 The original one-test RED has no standalone raw file; its exact native command
 and observed assertion failure are recorded above from the tool receipt. The
 selector was not run a second time against old code.
+
+## Moving-release v6 local validation — 2026-12-14
+
+Per iteration06, the immutable source input was branch
+`codex/cli-plugin-onboarding-integration-v6` at
+`7dcd8a74d322041a51e4a4eab07d8a7b7360f912`, tree
+`8773904f85f5e4819c37709f0660b70dd1c31f6e`, with `ba2c6d8d6760b7caae99bdbf82f8a04bbb8ec7f7` verified as ancestor. The book stayed at `2f2c1ac25bedd822791e69fdfad9dc752c987ec9`, tree `a156b7c3b422a88021c0bf86e4bd9c7ab6af291a`. Source and book were clean before the gate. C5 remains the last accepted local input before this pass; v5/72 was not validated. No source, book, index, or Git history was changed in this pass.
+
+The single unchanged `make check` raw ended with
+`All checks passed (build + lint + test)`; its numeric native exit was not
+captured in the agent's tool transcript. Normal Lykn/JS corpus: 1,661 passed,
+0 failed (76 steps); generated docs: 482 passed, 0 failed. Current affected
+suite populations observed in this raw include `dist_live_outputs` 5/5,
+`generated_name_hygiene` 18/18, `native_semantic_preparation` 5/5,
+`compile_validation_parity` 3/3, `semantic_roles` 62/62, `plugin_create` 11/11,
+`plugins_add` 15/15, `plugins_package` 1/1, `plugins_package_dist` 9/9, and
+`source_module_imports` 10/10. These are current run denominators, not copied
+from C5. No claim is made that interactive/network examples ran.
+
+The freshly rebuilt source-resident `lang/bin/lykn` SHA-256 before and after
+whole-book testing was
+`1f76d7c29025a20819c1a5e47f326ce38759f83ebff3657229825ef8ca552a8c`. From the
+actual sibling book cwd, with `DENO_DIR` and `XDG_CACHE_HOME` unset, the absolute
+binary ran `test --docs src --fence lisp` once and its raw reports 431/431
+blocks passed, with 178 files and 19 skipped; its numeric native exit was not
+captured in the agent's tool transcript. Normal `make build-mdbook` raw shows
+the EPUB and HTML render completed; its numeric native exit was not captured.
+The current “Check .lykn source semantics” row appears in rendered HTML at line
+188 and in the EPUB chapter at line 19. Native `unzip -t book/epub/Lykn.epub`
+exited 0 and reported no errors in compressed data. The book worktree remained
+clean; normal ignored doctest/render outputs were generated.
+
+Iteration06 raw inventory:
+
+- `final-integration-moving-release-make-check.raw`
+- `final-integration-moving-release-book-doctest.raw`
+- `final-integration-moving-release-mdbook-build.raw`
+- `final-integration-moving-release-epub-integrity.raw`
+
+All source/build/test/book-output leases were returned after these commands;
+no mutable process remained. Root retains source Git/index and owns Ubuntu and
+final target reconciliation. This local pass does not close the Linux,
+canonical, release, or human acceptance boundaries.
+
+### Original command and completion receipts
+
+Original make gate command: `make check` from cwd `/Users/oubiwann/Library/Application Support/ChatGPT-Profiles/personal/codex-home/worktrees/cli-plugin-onboarding/lang`, with no explicit environment override, stdout/stderr redirected to `final-integration-moving-release-make-check.raw` (exec session 86017). Original book command: `env -u DENO_DIR -u XDG_CACHE_HOME /Users/oubiwann/Library/Application Support/ChatGPT-Profiles/personal/codex-home/worktrees/cli-plugin-onboarding/lang/bin/lykn test --docs src --fence lisp` from cwd `/Users/oubiwann/Library/Application Support/ChatGPT-Profiles/personal/codex-home/worktrees/cli-plugin-onboarding/book`, stdout/stderr redirected to `final-integration-moving-release-book-doctest.raw` (exec session 58434). Original render command: `make build-mdbook` from that book cwd, stdout/stderr redirected to `final-integration-moving-release-mdbook-build.raw` (exec session 50739). The final `write_stdin` calls for these three sessions exposed only stdout in this agent transcript, so their numeric native exit codes are unavailable here. The raw success footers remain evidence of output; they are not substituted for exit receipts. None of the three commands was rerun.
+
+Original archive command: `unzip -t book/epub/Lykn.epub` from the book cwd, stdout/stderr redirected to `final-integration-moving-release-epub-integrity.raw`. Its original direct `exec_command` receipt records `exit_code: 0`.
+
+### Root publication and final platform disposition
+
+Root reports authorized ordinary first push of witness
+e583bcb7bb552f95cc0ec525aa62d928c611a681 to
+`codex/cli-plugin-onboarding-linux-witness-v3`, native0, with no force or
+release/book push. Its parent is exact7d and only the44-line witness workflow
+differs. Actual [run49233551524 attempt1](https://github.com/lykn-lang/lykn/actions/runs/49233551524)
+succeeded (07:14:41Z–07:18:07Z,2026-12-14), one job151462911685;
+root's native watch completed0. The sole verifier independently read complete
+official archive/structured metadata, exact-product guard, fixed tools,
+Rust109/259/1275, corpus1661/76/docs482, packaging and tracked-clean results.
+[Final technical PASS](initial-batch-composition-review.md#final-exact-product-platform-disposition--pass)
+records exact durable hashes and recommends28 technical closures at7d/book2f.
+This does not invent missing Mac completion scalars or accept a future tree;
+root owns final target reconciliation/local FF and human acceptance stays open.
+
+## Local integration delivery
+
+2026-12-14: root's final live preflight found source GitHub/releaseba2 and
+bookorigin/mainEE unchanged, with both local targets clean. Native FF-only
+operations each exited0: source release/0.6.x ba2→
+7dcd8a74d322041a51e4a4eab07d8a7b7360f912/tree8773904f85f5e4819c37709f0660b70dd1c31f6e,
+bookmainEE→2f2c1ac25bedd822791e69fdfad9dc752c987ec9/treea156b7c3b422a88021c0bf86e4bd9c7ab6af291a.
+The source receives14 task commits and no witness workflow; its product tree
+is exactly the reviewed current Ubuntu input. No new full gate is implied by
+an identical-tree FF. No remote release/book push or publication occurred.
+Root is preparing normal release-checkout fresh artifacts and ordinary UAT
+smoke in the new empty `/private/tmp/lykn-cli-plugins-uat.03Vlrn`; those outcomes
+are pending and will use its actual source-resident release binary. Earlier
+review workspace/bin and human acceptance remain unchanged.

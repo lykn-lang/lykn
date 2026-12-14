@@ -1,5 +1,23 @@
 # S01 local-stage retrospective — canonical close still held
 
+## Final closure supplement
+
+2026-12-14: technical10/10 is now [accepted at7d/book2f](cdc-verification.md#final-technical-closure),
+including actual current Ubuntu. Original3/5 correction history and earlier
+failures remain. The useful result is an ordinary generated provider and
+separate consumer, through both compiler frontends and the same Rust host.
+
+Final integration showed the cost of rereading unchanged history and chasing
+moving release refs. Bounded overlap/input applicability and a frozen immutable
+validation pass preserved evidence while other streams continued. Git transport
+must inspect actual first-commit contents, not trust sequencer state after a
+permission failure; protected mutations need escalation up front. Literal full
+commit-message files avoid accidental separated coauthor trailers. Missing
+author native scalars remain an evidence-printing error, with no fabricated
+exit or duplicate gate; future polls must retain the whole completion object.
+No comparative time/token result was measured. Root delivery/human UAT remains
+separate from this technical close. Original local-stage retrospective follows.
+
 2026-12-12; exact independently reviewed local candidate6bf3831deb9915df566fc5cdbc17f96b4f73d0fe.
 Three executed corrections of five; initial numeric refinement preceded source
 edits. All ten canonical rows remain open for current Linux/final affected review

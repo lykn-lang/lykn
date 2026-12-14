@@ -1,6 +1,6 @@
 # Arc06 S03 — provider installation metadata
 
-Status: local status restored by accepted/merged [S05](../slice05-registry-capability-validation/slice-plan.md), canonical Linux/close held; 2026-12-13. [Arc](../arc-plan.md), [ledger](ledger.md).
+Status: technically closed9/9, 2026-12-14; [final CDC acceptance](cdc-verification.md#final-technical-closure), exact7d/book2f, retaining separately accepted [S05](../slice05-registry-capability-validation/slice-plan.md). [Arc](../arc-plan.md), [ledger](ledger.md). Earlier C02/local checkpoints remain history.
 
 C02's two executed S03 passes, issued prompts and paused diff/evidence remain
 history. S05 carries exactly that two-file work to review and parent-feature merge;

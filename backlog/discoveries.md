@@ -725,13 +725,18 @@ discussion. **Logged so the pending conversation is durable, not to pre-empt it.
   1797211266, native cmp0. Root inspected exact copy/guard/test interaction;
   no plugin semantic or book setup defect is inferred.
 - **Guess:** High for normal validation/developer usability; **Kind:** `bug`.
-- **Status:** `routed` — [preserved repair05](../project08-cli-plugins/arc06-uat/artifacts/final-integration-cc-prompt-iteration05.md)
-  and [current arc](../project08-cli-plugins/arc06-uat/arc-plan.md) own the
-  root-authorized two-path correction and regression. No new project/slice.
+- **Status:** `resolved` — 2026-12-14, [sole final exact-product PASS](../project08-cli-plugins/arc06-uat/artifacts/initial-batch-composition-review.md#final-exact-product-platform-disposition--pass)
+  accepts the transported C5 repair at7d. Real equal-byte/source-newer warm-build
+  regression plus opposite takeover control, Mac successful full output,
+  independent39 and actual Ubuntu49233551524 pass. Initial one-test RED is
+  tool-receipt attestation only; missing final Mac scalar exits stay qualified.
+  [Preserved repair05](../project08-cli-plugins/arc06-uat/artifacts/final-integration-cc-prompt-iteration05.md)
+  retains exact two-path scope and earlier failure; no new project/slice.
 - **Approved repair:** copy if bytes differ OR source newer; retain upstream
   current-source staging, old-source/different-byte takeover and unchanged
-  freshness guard. No touch/cache-purge/stamp architecture. Closure requires
-  actual regression, full gates and independent affected review, not this route.
+  freshness guard. No touch/cache-purge/stamp architecture. Actual regression,
+  current full-platform proof and independent affected review now discharge
+  the earlier route's closure conditions; separate D-2612-DWRT remains open.
 
 ### `D-2607-N8RP` — surface `try` cannot produce a value; SKILL teaches kernel-only
 

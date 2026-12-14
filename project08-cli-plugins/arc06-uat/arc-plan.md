@@ -2,7 +2,7 @@
 arc: arc06-uat
 project: project08-cli-plugins
 status: active
-version: "0.30"
+version: "0.31"
 implementation-source: release/0.6.x
 ---
 
@@ -17,7 +17,20 @@ artifact or close-record placeholders are created during planning.
 
 ## Current final integration assignment
 
-**Current moving-release continuation06:** the user explicitly removed a stable
+**Current technical acceptance/local delivery:** [sole final platform PASS](artifacts/initial-batch-composition-review.md#final-exact-product-platform-disposition--pass)
+and per-slice final verification/close/retrospectives close S01–03's28 technical
+rows at7d/book2f; accepted S04/S05 retain attribution. Children40 done/0 open;
+arc7 done/2 open. Actual Ubuntu49233551524 verifies exact7d with complete
+official gate/package/clean proof. Mac/book/render output success retains the
+missing author numeric-exit qualification. Root's native0 clean local FFs
+deliver release7d/tree877 and bookmain2f/treea156 with no remote release/book
+push. [Delivery record](artifacts/final-integration-execution.md#local-integration-delivery)
+tracks root's pending fresh release artifacts and ordinary UAT smoke before
+P08-15 completion. Arc06 A06-08/09 and human P08-11 remain OPEN; this rolling
+arc is not closed. D-2612-FRJS is resolved by bounded repair/current proof;
+separate D-2612-DWRT and existing UX debt remain open.
+
+**Completed moving-release continuation06, retained assignment:** the user explicitly removed a stable
 window prerequisite and instructed validation, Ubuntu and integration amid
 concurrent streams. [Validation06](artifacts/final-integration-cc-prompt-iteration06.md)
 pins product7dcd8a74d322041a51e4a4eab07d8a7b7360f912/tree
@@ -586,6 +599,11 @@ resolved or explicitly deferred with owners. P08-11 human project acceptance,
 P08-10 project composition and Arc04 adoption remain separate gates.
 
 ## Version history
+
+- v0.31 — 2026-12-14: exact7d/book2f final technical/platform PASS closes28
+  remaining children;40/40 done. Actual local FF delivery makes arc7done2open;
+  root fresh-build/UAT smoke and P08-15 completion follow. Rolling/human gates
+  remain open; no release/book publication or erased evidence qualification.
 
 - v0.30 — 2026-12-14: user removes stable-window prerequisite; compact06 pins
   actual7d/baseba2 and cumulative unvalidated upstream input, retaining14 task

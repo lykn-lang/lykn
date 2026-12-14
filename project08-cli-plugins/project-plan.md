@@ -1,7 +1,7 @@
 ---
 project: project08-cli-plugins
 status: active
-version: "1.44"
+version: "1.45"
 planned-release: null
 implementation-source: release/0.6.x
 depends-on: []
@@ -22,6 +22,17 @@ core commands. Bitwig controller tooling is the first motivating consumer;
 the extension contract should serve unrelated domains too.
 
 ## Authorization and current status
+
+**Current2026-12-14:** [Arc06 exact7d/book2f technical PASS](arc06-uat/artifacts/initial-batch-composition-review.md#final-exact-product-platform-disposition--pass)
+closes S01–03's28 remaining technical rows, retaining accepted S04/S05:
+children40/40, arc7done2open. Actual current Ubuntu49233551524 full proof,
+fresh independent30 and explicit prior-input applicability support acceptance;
+Mac author numeric-exit qualification remains visible. Root's clean native0
+FFs deliver local source release7d and bookmain2f; no remote release/book push.
+[Delivery](arc06-uat/artifacts/final-integration-execution.md#local-integration-delivery)
+awaits normal release artifacts/ordinary UAT smoke before P08-15 completion.
+Project remains7done14open meanwhile; A06-08/09, P08-11 human acceptance and
+Arc04 adoption stay open. Earlier checkpoints below retain their original input.
 
 Current shared release345 advanced during evidence review. Root clean-rebased
 unchanged13 task patches onto it as v3 candidate0c2ee500/tree014dd5e2;
@@ -677,6 +688,11 @@ implementer has been dispatched and no source files changed. Implementation,
 independent review, composition and human acceptance remain future work.
 
 ## Version history
+
+- v1.45 — 2026-12-14: Arc06 exact7d/book2f final platform acceptance closes
+  remaining28 children;40done0open, arc7done2open. Root local FFs are actual;
+  release artifacts/UAT smoke precede P08-15 completion. Rolling/human and
+  publication boundaries, prior evidence identities and scalar limits retained.
 
 - v1.44 — 2026-12-13: release345 advance requires focused0c revalidation;
   preserve actual3d Ubuntu PASS and exact approval/observation attribution.

@@ -1,5 +1,21 @@
 # S02 local-stage retrospective — final platform close held
 
+## Final closure supplement
+
+2026-12-14: technical9/9 is now [accepted at7d/book2f](cdc-verification.md#final-technical-closure),
+including actual current Ubuntu; correction2/5 and the weak-oracle failure stay
+historical. Actual publicv1, prepared cache/offline recovery and paired bytes
+remain distinct from stagedv2 and from concurrency witnesses.
+
+The final review retained strong public-process evidence by unchanged-input
+applicability while rerunning changed compiler/profile boundaries. A green
+Actions status alone was insufficient when the first downloaded log omitted
+the latter gate; recovering the official archive supplied the real footer and
+populations without another job. The current witness used a complete official
+archive directly. Cross-file atomicity remains unclaimed; numeric manifest and
+public-v2 limits are explicit. Root FF/delivery and human acceptance remain
+separate. Original local-stage retrospective follows.
+
 2026-12-12; local candidate287ad0699e953654ee1a058492b90a66269294b2,
 two executed corrections of five. All nine canonical rows remain open for final
 current Linux/affected review/close; this is supplemented at actual closure,

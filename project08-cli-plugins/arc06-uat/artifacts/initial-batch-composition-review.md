@@ -764,3 +764,227 @@ compiler audit, gate, CI push/run or integration is performed here. Any later
 transport of the14 patches requires its own exact-current-input disposition;
 all latest-composition closure and human endpoints remain held. Review/raw
 write leases are returned to CDC/root at this frozen checkpoint.
+
+## Moving-release composition — local PASS at7d; exact Ubuntu pending
+
+Reviewer: same sole independent verifier, GPT-6.1-Sol/high. Date:2026-12-14 CST.
+The user's explicit moving-stream continuation removes the preceding stable-
+window prerequisite. I read validation06 fully and retained prior contracts;
+tracking-ref movement alone does not restart this frozen candidate's proof.
+Root separately owns final target reconciliation and preservation of other work.
+
+### Actual cumulative input and preservation
+
+Product7dcd8a74d322041a51e4a4eab07d8a7b7360f912/tree
+8773904f85f5e4819c37709f0660b70dd1c31f6e is based on released immutable
+ba2c6d8d6760b7caae99bdbf82f8a04bbb8ec7f7. Book is unchanged2f/treea156.
+C5/base9e67 is the last prior accepted local input; transported72/v5 was
+never validated. Actual C5→7d is35 files/3027 insertions/76 deletions.
+
+I caught an initial base discrepancy: mutable tracking-ref movement meant the
+rebase used ba2, not initially observed7c. Native7c..7d showed two additional
+released commits533309ca/ba2c6d8d before the task range. Root confirmed and
+corrected intake to the complete9e67→ba2 delta without changing frozen7d.
+My native9e67..C5 versusba2..7d range-diff has exactly14 ordered `=` entries,
+including the FRJS repair, and no task merges. No patch/conflict resolution
+changed. Native checks also show the analysis/classifier/emitter/resolver blobs
+at7d exactly equalba2, while dist, test-compiler helpers, plugin components,
+bundled generator and embedded Rust cache implementation remain unchanged fromC5.
+
+I read the actual cumulative compiler deltas: complete new field-owner/builtin
+mapping implementation and tests, all1,234 additional function-owner/raw-barrier
+diff lines, d.ts/classifier/resolver interactions, native anonymous-fn emission,
+public JS compiler/expander changes and three new semantic fixtures/parity
+controls. Source and embedded JS compiler/expander blobs match byte-for-byte.
+Field/function owner facts remain tied to analyzed-unit locators and lexical
+barriers; module d.ts consumes captured names while standalone/raw fallback
+and builtin mappings remain bounded. Sole statement/control fn bodies receive
+an arrow block while expression returns and explicit blocks preserve their
+roles. No task-composition defect was found. The17 upstream surface examples
+are retained inputs; I do not claim interactive/network example execution.
+
+### Current full outputs and their receipt limit
+
+I inspected the current execution append and actual
+[moving-release make raw](final-integration-moving-release-make-check.raw).
+It contains complete successful target summaries and the dependent final
+`All checks passed (build + lint + test)` footer: Rust109/259/1275, new
+lexical14, semantic_roles62, parity3, native semantic5, dist5, hygiene18,
+plugin_create11, add15, package1, package-dist9, source-imports10, plus the
+ordinary targets. Main corpus is1661 passed/76 steps/0 failed; docs generate
+482 blocks/15 skipped and finish482 passed/0 failed. I used actual target
+blocks, including provider11/package1/package-dist9, rather than erroneous
+associations in an intermediate author draft.
+
+The [actual-book-cwd raw](final-integration-moving-release-book-doctest.raw)
+reports178 files/431 blocks/19 skipped/431 passed/0 failed, chapter3/3.
+It used the fresh checkout-resident source binary against unchanged2f, with
+ordinary caches unset and no copied binary/config/cwd substitute. The normal
+[render raw](final-integration-moving-release-mdbook-build.raw) shows HTML
+and EPUB completion; [archive integrity](final-integration-moving-release-epub-integrity.raw)
+has actual native exit0 and no compressed-data errors. My own reads confirm
+the semantic Check row in HTML188/EPUB chapter19.
+
+**Receipt qualification:** the author's original make/book/render polling
+exposed stdout only, so their numeric process exits are not captured in that
+transcript. The execution record identifies original sessions/commands and
+states this limit. I do not invent exit0 or equate a footer with a captured
+exit scalar. Complete successful outputs, Make's dependent final footer,
+fresh selected native0 proof below and artifact/hash checks support practical
+local technical PASS; omitted exit metadata is not treated as a product failure
+or a reason to repeat broad gates. No second make/book/render run occurred.
+
+### Own selected30 at the frozen product
+
+After explicit author lease return all12 commands below completed with actual
+native exit0 in my tool receipts. Same explicit owned/reused warm environment:
+`env DENO_DIR=/private/tmp/arc06-final-review.KTPUOz/deno XDG_CACHE_HOME=/private/tmp/arc06-final-review.KTPUOz/xdg`.
+Every Rust command uses `cargo test --locked --all-features`; its remaining
+argv is shown below. All selected tests pass with0 failed/ignored.
+
+| Remaining Rust argv | Passed; filtered |
+|---|---|
+| `-p lykn-lang --lib analysis::lexical_owners::tests -- --nocapture` |14;1261 |
+| `-p lykn-cli --test compile_validation_parity -- --nocapture` |3;0 |
+| `-p lykn-cli --test semantic_roles anonymous_fn_statement_bodies_preserve_statement_and_value_roles -- --exact --nocapture` |1;61 |
+| `-p lykn-cli --test semantic_roles exported_adt_pattern_fields_bind_and_read_once -- --exact --nocapture` |1;61 |
+| `-p lykn-cli --test semantic_roles unexported_adt_pattern_fields_bind_and_read_once -- --exact --nocapture` |1;61 |
+| `-p lykn-lang --lib expander::embedded::tests -- --nocapture` |4;1271 |
+| `-p lykn-cli --bin lykn test_compiler::tests -- --nocapture` |1;258 |
+| `-p lykn-cli --test plugin_create public_js_compiler_emission_is_invoked_by_the_same_rust_plugin_host -- --exact --nocapture` |1;10 |
+| `-p lykn-cli --test plugins_add public_create_build_test_dist_add_and_nested_consumer_invocation -- --exact --nocapture` |1;14 |
+| `-p lykn-cli --test plugins_add package_ambiguity_requires_exact_selectors_and_profiles_leave_bare_exports_available -- --exact --nocapture` |1;14 |
+
+Two existing public JS controls were executed separately using
+`deno test --config project.json -A --filter '<selector>' test/forms/semantic-roles.test.js`:
+`public JavaScript compiler preserves shared semantic-role fixtures` passes1
+with46 steps/15 filtered, and `public JavaScript compiler rejects a consumed
+one-arm if` passes1/15 filtered. Actual changed ADT and fn fixture subprocesses
+report runtime0 with expected stdout/empty stderr. These are product test
+executions, not authored helper logic or new public-registry-version evidence.
+The28 Rust tests plus2 Deno tests are the approved30 selected population.
+
+Direct filename-headed receipts are
+[final-composition-moving-release-review.raw](final-composition-moving-release-review.raw),
+1756 lines, SHA256 `7fd152aa20541151293b1c5c17f80788b80f3b0594ca4e7168b4492cd9736893`.
+Own before/after source binary hash is unchanged:
+`1f76d7c29025a20819c1a5e47f326ce38759f83ebff3657229825ef8ca552a8c`,
+matching the author's book before/after hash. Source7d/book2f tracked trees
+were clean and no native session remained. All source/build/book-output leases
+were returned before root's witness preparation.
+
+### Applicability and exact witness readiness
+
+**Local technical PASS at7d/book2f, with the author-exit receipt limit above.**
+All28 S01–03 rows retain their complete explicit table disposition through
+unchanged14 task patches, cumulative upstream review and fresh compiler/bridge/
+generated-profile30 plus full current outputs. C5 own39 and earlier21/51/manual
+public-v1/generated-local-v2 same-consumer, repeat/noop, integrity/refusal/recovery
+and manifest/lock byte proof retain original inputs/attribution. Unchanged
+installer/registry/generator/dist/cache logic justifies that retention; changed
+compiler payloads/analysis/emitters receive current focused proof. Prior proof
+is not called new Linux/manual execution. A06-05/06/07 code/help/guide/book
+coherence, accepted S04/S05 and all previously stated scope limits remain.
+
+I independently inspected complete committed44-line workflow and actual body
+at e583bcb7bb552f95cc0ec525aa62d928c611a681/tree
+fe9bb3196c85eb03bb411f37eace79e14593fa20, parent EXACT7d. It adds only
+`.github/workflows/arc06-linux-witness.yml`; native product diff excluding
+ONLY that path exits0 and both required trailers are adjacent. YAML SHA256 is
+`1f6b4d8ee9c7de31f633fd94fea9e5a2d52694f14aab6a6bf13763613ca4ea65`.
+Only the product pin differs from607. Same remote-v3 filter, read-only token,
+single45-minute job, fixed Rust1.97/Deno2.9.6, frozen prerequisite, unchanged
+full makecheck/package-list/tracked-clean semantics remain intact.
+
+**e583 is technically ready for root's authorized ONE Ubuntu push/run under
+the user's moving-stream continuation; actual7d Linux remains pending.**
+There is no renewed stable-window or pin-only approval prerequisite. Root owns
+final target divergence reconciliation before FF integration; this disposition
+does not accept a future unreviewed combined tree. Canonical technical closure
+awaits current Linux disposition. Arc06 rolling acceptance, P08-11 human
+acceptance and D-2612-DWRT remain OPEN. Review/raw writes are frozen for CDC.
+
+Root subsequently reports ordinary e583→remote-v3 push native0 and the single
+[run49233551524](https://github.com/lykn-lang/lykn/actions/runs/49233551524)
+in progress at exacte583. Complete official output/metadata and my independent
+Linux disposition remain pending; no additional local gate is authorized here.
+
+## Final exact-product platform disposition — PASS
+
+Reviewer: same sole independent verifier, GPT-6.1-Sol/high. Date:2026-12-14 CST.
+**Technical PASS at source7dcd8a74d322041a51e4a4eab07d8a7b7360f912/tree
+8773904f85f5e4819c37709f0660b70dd1c31f6e and book2f/treea156.** The held
+current Linux condition is met. I recommend CDC close the28 S01–03 technical
+rows at these exact inputs and complete A06-05/06/07 technical delivery after
+root's exact-input FF reconciliation. This is not rolling/human acceptance or
+acceptance of a future unreviewed combined tree.
+
+### Actual authorized Ubuntu witness
+
+I independently inspected saved structured metadata and the complete official
+archive for [run49233551524, attempt1](https://github.com/lykn-lang/lykn/actions/runs/49233551524).
+It is a completed successful push run at exacte583bcb7bb552f95cc0ec525aa62d928c611a681,
+with one successful witness job151462911685, started07:14:41Z and completed
+07:18:07Z on2026-12-14. Every executed step concludes success. Root's native
+watch receipt is0. This is the currently authorized single run, not a relabelled
+old893 success or an additional local replay.
+
+The archive's identity step records exacte583. Its exact-product guard
+successfully compares HEAD to7d, excluding ONLY
+`.github/workflows/arc06-linux-witness.yml`. The product is therefore the
+same immutable7d reviewed above. Actual platform is Ubuntu26.04.1 LTS,
+x86_64 GNU/Linux, kernel7.0.0-1020-azure; actual rustc1.97.0(2d8144b78),
+Deno2.9.6 x86_64-unknown-linux-gnu, V8 15.0.245.2-rusty and TypeScript6.0.3.
+The locked assertion-cache prerequisite executes with `--check=all
+--frozen-lockfile --config project.json`, before unchanged `make check` with
+NO_COLOR1/RUST_TEST_NOCAPTURE1.
+
+Complete [official archive](final-integration-ubuntu-49233551524.zip) SHA256:
+`fa1f6c691c3270bcdbd91052dc782de69f82f1e342394513345864e9e7b76459`.
+[Structured metadata](final-integration-ubuntu-49233551524-metadata.json)
+SHA256: `eaa9ddf39c01cd357eef11fc8d0c976bcb31a0c94a46b7cdcff1fa1e945b607b`.
+I checked both durable hashes. Archive entry
+`witness/12_Run unchanged canonical gate.txt` byte-compares equal to the
+recovered gate text (native cmp0), SHA256
+`807042ec26335cf0a2c91a29eb744dca245ffbfc0f7b1ce6981a2e4555d9a271`.
+Native line count is12867, with the full-bar footer at12866. There is no
+missing-tail substitution of step metadata for absent test output.
+
+### Executed populations, packaging and preserved limits
+
+The complete gate includes successful build/Clippy/format/syntax/lint217 files;
+Rust109/259/1275 and all ordinary integration/doctest targets with0 failed.
+Current affected targets include dist5 (both freshness/takeover controls),
+hygiene18, semantic preparation5, parity3, semantic_roles62, lexical-owner14,
+embedded-cache4, current bridge1, provider11, add15, local-override15,
+package1, package-dist9, source-imports10 and scaffold2. Registry FS-root
+refusal/scoped positives and actual two-frontend provider witness individually
+pass in the full populations. Target associations come from actual blocks.
+Main corpus finishes1661 passed (76 steps)/0 failed; documentation generation
+reports22 files/482 blocks/15 skipped, then482 passed/0 failed. The final
+gate line is `All checks passed (build + lint + test)` and the actual Actions
+gate step succeeds.
+
+`cargo package -p lykn-cli --list` succeeds and includes onboarding.rs,
+test_compiler.rs, test-compile.lykn, test-resolve.lykn, bundled generator source/
+templates/assets/config and the affected CLI tests. Final `git diff --exit-code`
+succeeds with no tracked differences. Package inclusion and fixture dry-run
+controls do not claim publication.
+
+The preceding Mac/book/render success outputs, source-resident hash checks,
+own30 actual native0 controls, cumulative upstream/14-patch preservation and
+explicit prior39/21/51/manual public-local applicability remain intact. The
+missing author Mac/book/render exit scalars stay a provenance qualification;
+Linux status does not invent those receipts. No broad local gate, cold/public
+consumer proof, source audit, native15 or UI repeat was performed for this
+disposition. D-2612-FRJS's exact transported repair is exercised successfully
+on both platforms. All28 technical row dispositions are now supported at7d/2f;
+accepted S04's9 and S05's3 remain separately attributed. Earlier public-v1/
+local-or-staged-v2, same-Rust-host, numeric-editor, source-freshness, cache/
+concurrency, cross-file atomicity and Windows claim limits remain unchanged.
+
+Root owns FF-only source/book integration and target preservation; CDC owns
+canonical row closure/delivery records. A06-08/09 rolling closure, P08-11 human
+acceptance and D-2612-DWRT remain OPEN. No source/book/Git/build/remote action
+was taken by this reviewer. This sole final review append is frozen and its
+write lease returned for CDC's named-path commit.

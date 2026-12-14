@@ -1,5 +1,32 @@
 # Arc06 S01 — independent verification
 
+## Final technical closure
+
+CDC accepts A06-S01-01 through10 on2026-12-14 at source
+7dcd8a74d322041a51e4a4eab07d8a7b7360f912/tree8773904f85f5e4819c37709f0660b70dd1c31f6e
+and book2f2c1ac25bedd822791e69fdfad9dc752c987ec9. Each matching ID in the
+retained local row walk below and [sole final28-row composition/platform PASS](../artifacts/initial-batch-composition-review.md#final-exact-product-platform-disposition--pass)
+supplies the row's evidence. The final review retains actual earlier public
+local/registry consumer controls and both-frontend/same-Rust-host provider
+emission under explicit unchanged-input applicability, plus fresh30/native0
+and current compiler payload proof. No old execution is relabelled.
+
+Current full Mac success output covers Rust109/259/1275, normal Lykn/JS
+corpus1661/76steps and docs482; actual-book431/19skip/render outputs pass.
+Its author numeric Make/book/render exits were not retained and remain
+unobserved; own30 native0 and unzip0 are actual receipts. Exact-product Ubuntu
+[49233551524](https://github.com/lykn-lang/lykn/actions/runs/49233551524)
+at witnesse583 verifies7d by workflow-only exclusion and complete successful
+gate/package/clean output. This discharges the held platform condition without
+inventing Mac scalars. See official hashes/raw in the final review and
+[execution record](../artifacts/final-integration-execution.md).
+
+All10 rows are done, none deferred/no-op. Exact integer-only manifest support,
+known Deno path limits, explicit scoped policy and separate frontend/host
+attribution remain unchanged. S01 correction history3/5 is not reset. Root
+owns final target preservation/FF; rolling Arc06 and human P08-11 remain open.
+The following original local-stage findings and receipts remain historical.
+
 Reviewer: CDC `/root/cdc_arc06`, requested OpenAI gpt-6.1-sol/high under the
 approved Two-Contributor arrangement. Implementer:
 `/root/cdc_arc06/cc_arc06_s01`, explicitly dispatched OpenAI gpt-6-luna/high.

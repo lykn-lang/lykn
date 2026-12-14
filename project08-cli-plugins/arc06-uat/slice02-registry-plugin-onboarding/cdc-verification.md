@@ -1,5 +1,31 @@
 # S02 independent local verification — canonical platform close held
 
+## Final technical closure
+
+CDC accepts A06-S02-01 through09 on2026-12-14 at source
+7dcd8a74d322041a51e4a4eab07d8a7b7360f912/tree8773904f85f5e4819c37709f0660b70dd1c31f6e
+and book2f2c1ac25bedd822791e69fdfad9dc752c987ec9. Each matching ID in the
+retained nine-row walk below and [sole final28-row composition/platform PASS](../artifacts/initial-batch-composition-review.md#final-exact-product-platform-disposition--pass)
+supplies the row's evidence. Actual public immutablev1 cold/cache/offline,
+failure/integrity/recovery, override and paired manifest/lock byte controls
+retain their original identities under reviewed unchanged-input applicability.
+Fresh30/native0 covers affected compiler/embedded/provider/profile boundaries;
+the earlier marker-only oracle failure and repaired effective oracle stay visible.
+
+Current full Mac success output, actual-book431/19skip and render outputs are
+retained with honest unavailable author Make/book/render scalar qualification.
+Actual own30/native0 and exact-product successful Ubuntu
+[49233551524](https://github.com/lykn-lang/lykn/actions/runs/49233551524)
+at e583 independently cover7d: Rust109/259/1275, corpus1661/76steps/docs482,
+affected targets/package inclusion/tracked-clean. Official hashes/complete
+gate are in the final review; original commands are in the
+[execution record](../artifacts/final-integration-execution.md).
+
+All9 rows are done, none deferred/no-op. Publicv1 remains distinct from local/
+stagedv2; no new publication or cross-file atomicity is claimed. Correction
+history2/5 remains actual. Root owns final target preservation/FF; rolling
+Arc06 and human P08-11 remain open. Original local-stage records follow.
+
 2026-12-12, CDC `/root/cdc_arc06` (approved Sol/high). LOCAL PASS at
 `287ad0699e953654ee1a058492b90a66269294b2`, tree
 `39b0849a3827ef59af938fc7af77a75c78d83268`, clean dedicated task branch.

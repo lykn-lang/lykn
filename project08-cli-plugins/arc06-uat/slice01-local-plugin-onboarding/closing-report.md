@@ -1,5 +1,16 @@
 # Arc06 S01 CC closing report
 
+## CDC final disposition — 2026-12-14
+
+**Accepted10/10 at source7d/book2f.** [Final verification](cdc-verification.md#final-technical-closure)
+and [ledger](ledger.md) reconcile the original ten criteria, original local
+controls, preserved frontend/host attribution, fresh affected30 and exact-product
+Ubuntu49233551524. Current Mac/book/render success outputs retain the missing
+author scalar qualification. [Retrospective supplement](retrospective.md#final-closure-supplement)
+records the final learning; root owns local FF/delivery. Rolling/human acceptance
+remains open. The doer report and earlier proposed/held statuses below are
+historical, not rewritten as an earlier acceptance.
+
 CDC archive annotation,2026-12-12: this returned doer record preserves original
 S01/02 checkpoints and9-row proposals.02 original8bc is locally archived;
 root's message-only correction317ea has identical treee70a0251de45bf29d704ce0e3db1180068fb665c.

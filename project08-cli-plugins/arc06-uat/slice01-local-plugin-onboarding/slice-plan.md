@@ -1,6 +1,6 @@
 # Arc06 S01 — local plugin onboarding
 
-Status: active; authorized initial implementation, 2026-12-12.
+Status: technically closed10/10, 2026-12-14; [final CDC acceptance](cdc-verification.md#final-technical-closure), exact7d/book2f. Original assignments/checkpoints below remain history; rolling/human acceptance stays separate.
 [Arc](../arc-plan.md), [ledger](ledger.md). Exact source input is clean task
 `codex/cli-plugin-onboarding` at `08a20a1a`; historical planning-only scope is
 superseded by current arc authorization. No acceptance is implied.

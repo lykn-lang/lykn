@@ -9,7 +9,7 @@ Planning authority lives on branch `planning` in `.worktrees/planning`. Source d
 - [project05-hardware](project05-hardware/project-plan.md)
 - [project06-planning-reorg](project06-planning-reorg/project-plan.md)
 - [project07-core-library-research](project07-core-library-research/project-plan.md): JSON, YAML, Deno, and Lykn authoring research; Expedited Mode.
-- [project08-cli-plugins](project08-cli-plugins/project-plan.md) has closed Arcs01–03 and05. Arc06's onboarding book/registry repair are accepted; [final combined validation and local integration](project08-cli-plugins/arc06-uat/artifacts/final-integration-cc-prompt.md) precede hands-on UAT. Rolling UAT/human acceptance and Arc04 Bitwig adoption remain open.
+- [project08-cli-plugins](project08-cli-plugins/project-plan.md) has closed Arcs01–03 and05. Arc06's initial onboarding batch is technically accepted40/40 after exact-product Mac/Linux composition; [source/book local FF delivery](project08-cli-plugins/arc06-uat/artifacts/final-integration-execution.md#local-integration-delivery) is complete, with fresh release artifacts/ordinary UAT smoke in progress. Rolling UAT/human acceptance and Arc04 Bitwig adoption remain open.
 - [project08-maintenance](project08-maintenance/project-plan.md): ongoing small/cross-project maintenance; finite issue slices, dependency lifecycle and source-map arcs. [Nine-issue ownership map](project08-maintenance/project-plan.md#issue-ownership-and-roadmap).
 - [project09-htmx-port](project09-htmx-port/project-plan.md) — Full Lykn port of htmx core and the SSE extension.
 

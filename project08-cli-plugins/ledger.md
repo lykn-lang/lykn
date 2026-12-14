@@ -1,5 +1,14 @@
 # Project 08 ledger
 
+**Current2026-12-14:** Arc06 S01–03's28 remaining technical rows close at
+source7d/book2f after [sole exact-product platform PASS](arc06-uat/artifacts/initial-batch-composition-review.md#final-exact-product-platform-disposition--pass).
+All40 children done; arc7done2open. Root's native0 clean local FFs deliver
+source7d/bookmain2f, no remote release/book push. Fresh normal release artifacts
+and ordinary UAT smoke remain root-owned pending delivery receipts for P08-15;
+project stays7done14open until then. A06-08/09 rolling/human, P08-11 and Arc04
+remain open. Mac author scalar-exit limitation stays qualified; exact current
+Ubuntu49233551524 is real full proof. Prior checkpoints below retain history.
+
 Current [rebased LOCAL PASS3d/book2f](arc06-uat/artifacts/initial-batch-composition-review.md#rebased-local-composition--pass-new-linux-witness-pending)
 and exact technically reviewed local-only893 payload reach reserved external
 decision; no push/job/latest Linux/local integration/human acceptance. Existing

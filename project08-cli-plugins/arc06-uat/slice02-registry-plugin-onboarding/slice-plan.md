@@ -1,6 +1,6 @@
 # Arc06 S02 — registry plugin onboarding
 
-Status: independent LOCAL PASS287ad069; canonical/platform close held, 2026-12-12. [Arc](../arc-plan.md), [ledger](ledger.md).
+Status: technically closed9/9, 2026-12-14; [final CDC acceptance](cdc-verification.md#final-technical-closure), exact7d/book2f. [Arc](../arc-plan.md), [ledger](ledger.md). Earlier local checkpoints remain history.
 Requires independently locally accepted S01 primitives and refreshed exact source
 baseline under [Arc06's bounded sequencing amendment](../artifacts/initial-batch-sequencing.md).
 The local gate is met at6bf3831; canonical child/platform closure remains held.

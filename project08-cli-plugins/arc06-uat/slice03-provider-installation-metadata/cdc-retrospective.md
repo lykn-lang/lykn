@@ -1,5 +1,23 @@
 # S03 local retrospective — 2026-12-13
 
+## Final closure supplement
+
+2026-12-14: technical9/9 is now [accepted at7d/book2f](cdc-verification.md#final-technical-closure)
+with current actual Ubuntu. S05 retains ownership of registry-root admission
+and reference completion; paused C02 is not retrospectively completed or reset.
+Shared installation metadata works through generated child, bundled generator,
+dist descriptor and separate consumer without merging installer consent into
+manual runtime policy.
+
+The full combined gate found a separate upstream byte-only JS copy interacting
+with the retained timestamp freshness guard. Exact equal-byte/source-newer
+evidence justified the two-path OR-copy repair and real warm-build regression;
+the opposite newer-cache/different-byte control remained. D-2612-FRJS is that
+bounded cross-project finding, not a plugin-schema or book setup defect. The
+one-test initial RED remains tool-receipt attestation only. Actual final tests
+and public-v1/local-v2 attribution supply the acceptance. Root delivery and
+rolling/human decisions remain separate. Original local retrospective follows.
+
 One preserved source correction1/5 reaches independent LOCAL PASSdc121515.
 The schema was concretely approved before code, source/build/dist artifact
 ownership refined without inventing output, and actual user-named generator

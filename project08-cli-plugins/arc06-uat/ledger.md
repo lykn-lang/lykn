@@ -1,5 +1,17 @@
 # Arc06 ledger
 
+**Current2026-12-14: technical children40 done/0 open.** S01 closes10,
+S02 closes9 and S03 closes9 through their final CDC verification/ledger/close/
+retrospective supplements, retaining separately accepted S04's9 and S05's3.
+[Sole exact-product PASS](artifacts/initial-batch-composition-review.md#final-exact-product-platform-disposition--pass)
+accepts source7d/book2f, fresh affected30/native0, actual current Ubuntu
+49233551524 and retained explicit prior-input applicability. Author Mac/book/
+render scalar-exit gaps stay qualified. Root's native0 local FFs deliver exact
+source7d/tree877 and book2f/treea156. A06-01/02/03/05/06/07 join04:7 done/2 open.
+A06-08/09 rolling/human acceptance remain open. Release fresh artifacts and
+ordinary UAT smoke are root-owned; P08-15 waits those receipts. No remote
+release/book push occurred. Earlier checkpoints below are history.
+
 Current rebased [LOCAL PASS3d/book2f](artifacts/initial-batch-composition-review.md#rebased-local-composition--pass-new-linux-witness-pending)
 has fresh Mac/book/render/16 and explicit prior51/public-proof applicability.
 Exact local-only893 payload technically passes; reserved external decision/
@@ -120,13 +132,13 @@ actual identities/controls. No S02 local pass/S03 coding or canonical close.
 
 | ID | Criterion | Verify | Significance | Origin | Status | Evidence | Notes |
 |---|---|---|---|---|---|---|---|
-| A06-01 | Local onboarding is independently accepted. | Reconcile all S01 rows and actual separate-consumer invocation. | correctness-grade | UAT manual setup finding | open | | [S01 ledger](slice01-local-plugin-onboarding/ledger.md). |
-| A06-02 | Exact registry installation is independently accepted. | Reconcile all S02 rows and actual public v1 fixture cold/offline/failure witnesses. | correctness-grade | UAT nonlocal consumption question | open | | [S02 ledger](slice02-registry-plugin-onboarding/ledger.md). |
-| A06-03 | Provider installation metadata is explicitly versioned and usable end to end. | Reconcile all S03 rows, actual generated/dist/consumer metadata paths and v1 compatibility. | correctness-grade | Consumer/provider configuration proposal | open | | [S03 ledger](slice03-provider-installation-metadata/ledger.md). |
+| A06-01 | Local onboarding is independently accepted. | Reconcile all S01 rows and actual separate-consumer invocation. | correctness-grade | UAT manual setup finding | done | [S01 final acceptance](slice01-local-plugin-onboarding/cdc-verification.md#final-technical-closure) |10/10 at7d/book2f; original process evidence retained. |
+| A06-02 | Exact registry installation is independently accepted. | Reconcile all S02 rows and actual public v1 fixture cold/offline/failure witnesses. | correctness-grade | UAT nonlocal consumption question | done | [S02 final acceptance](slice02-registry-plugin-onboarding/cdc-verification.md#final-technical-closure) |9/9 at7d/book2f; actual publicv1 separate from stagedv2. |
+| A06-03 | Provider installation metadata is explicitly versioned and usable end to end. | Reconcile all S03 rows, actual generated/dist/consumer metadata paths and v1 compatibility. | correctness-grade | Consumer/provider configuration proposal | done | [S03 final acceptance](slice03-provider-installation-metadata/cdc-verification.md#final-technical-closure) |9/9 at7d/book2f, accepted S05 repairs retain attribution. |
 | A06-04 | The general book teaches the accepted onboarding workflow. | Reconcile all S04 rows and literal reader command/normal format checks. | correctness-grade | Chapter UAT feedback | done | [S04 closed9/9](slice04-consumer-onboarding-book/closing-report.md), [sole final PASS](slice04-consumer-onboarding-book/cdc-verification.md#final-s04-independent-acceptance--pass) | Bookc29, root actual IAB, documented bookcwd431/0/19skip; other arc gates separate. |
-| A06-05 | A consumer uses local and actual JSR providers without hand-authoring host JSON. | Fresh independent public CLI workflow from separate clean projects, inspect generated manifests, run distinctive commands and repeat add. | serious | P08-15 | open | | Dependency installation and explicit command activation stay distinguishable. |
-| A06-06 | Installer changes preserve core ownership, existing providers and scoped execution. | Independent collision/import/permission/override/error controls plus current full gates; reconcile supported platform witnesses and limitations. | serious | Existing host contract | open | | Old green jobs do not verify new source. |
-| A06-07 | Final code, reference, source guidance and book agree. | Cross-check actual help, default/override semantics, metadata versions and book recipes at exact accepted commits. | serious | Project composition | open | | No unimplemented flags or public-v2 claims inferred from staged tests. |
+| A06-05 | A consumer uses local and actual JSR providers without hand-authoring host JSON. | Fresh independent public CLI workflow from separate clean projects, inspect generated manifests, run distinctive commands and repeat add. | serious | P08-15 | done | [Final row/process composition](artifacts/initial-batch-composition-review.md#final-exact-product-platform-disposition--pass), [delivery](artifacts/final-integration-execution.md#local-integration-delivery) | Actual publicv1/generated-localv2 independent same-consumer proof retained; dependency and activation distinct. |
+| A06-06 | Installer changes preserve core ownership, existing providers and scoped execution. | Independent collision/import/permission/override/error controls plus current full gates; reconcile supported platform witnesses and limitations. | serious | Existing host contract | done | [Final platform/control PASS](artifacts/initial-batch-composition-review.md#final-exact-product-platform-disposition--pass), [delivery](artifacts/final-integration-execution.md#local-integration-delivery) | Exact7d current Ubuntu; Mac scalar limitation and supported-platform bounds retained. |
+| A06-07 | Final code, reference, source guidance and book agree. | Cross-check actual help, default/override semantics, metadata versions and book recipes at exact accepted commits. | serious | Project composition | done | [Final coherent composition](artifacts/initial-batch-composition-review.md#final-exact-product-platform-disposition--pass), [delivery](artifacts/final-integration-execution.md#local-integration-delivery) | Exact7d/book2f locally FF; no publicv2 publication claim. |
 | A06-08 | Duncan dispositions UAT feedback and explicitly elects to close this rolling arc. | Retain feedback-to-slice mapping, exact accepted/deferred outcomes and Duncan's final UAT decision. | serious | Open-ended UAT request | open | | Four initial slices are not an automatic endpoint; project P08-11 remains separate. |
 | A06-09 | The delivered UAT changes compose under fresh independent review. | Reconcile all child/arc rows and additional intake, actual final candidate/gates and unresolved findings; record verdict, close and retrospective. | serious | Framework arc composition | open | | No closure from planning or implementer proposed-done alone. |
 
