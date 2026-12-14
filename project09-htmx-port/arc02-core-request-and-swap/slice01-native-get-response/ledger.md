@@ -1,0 +1,9 @@
+# Native GET response ledger
+
+| ID | Criterion | Verify | Significance | Origin | Status | Evidence | Notes |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| NG-01 | Actual product package/entrypoints and compiler pin are usable | Real lib/htmx member, exact compiler identity, normal default/named API and classic global; cold real Deno import; source/root metadata and provenance review | serious | CR-01/04 | open | | No fixture product surrogate or SSE stub. |
+| NG-02 | Native activation sends exactly one real GET with scoped upstream request semantics | Paired real HTTP/in-app native clicks, actual xhr identity/HX headers, idempotent process and target/select; no duplicate network request | correctness-grade | CR-01, upstream native request | open | | Test supported hx/data spellings and native click cancellation conditions. |
+| NG-03 | The actual response owner preserves mutation/cancellation and swap/settle on the selected path | Same real upstream/candidate observer, accepted serverResponse mutation and fresh preventDefault, selected DOM/counts/event snapshots and default/zero settlement | correctness-grade | CR-01, Arc07 HC-02 | open | | Preserve live public objects and canceled flag absence; no invented ADT use. |
+| NG-04 | Actual product build/dist and browser delivery survive fresh consumption | Build/dist source product, actual export map/sibling, fresh package consumer, no-import/core graphs and actual ESM/classic in-app assets; consumed hashes | correctness-grade | CR-04, Arc01 gate | open | | Root-only product until real SSE; full HT-04/typings/release remain open. |
+| NG-05 | Candidate meets repository and independent slice gates with complete scope handoff | Scoped source commit, focused checks, canonical make check, independent exact-state reproduction/full row walk, bubble-up and CDC retrospective | serious | Framework, CR-05 | open | | Preserve every failure/warning/unrun gate; advance to S02 only after acceptance. |

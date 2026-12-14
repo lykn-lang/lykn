@@ -1,7 +1,7 @@
 ---
 project: project09-htmx-port
 status: active
-version: "1.9"
+version: "1.10"
 planned-release: null
 depends-on: []
 blocks: []
@@ -123,7 +123,7 @@ does not discharge it.
 | Arc | Deliverable | Prerequisite | Status |
 | --- | --- | --- | --- |
 | [01 Compatibility baseline](arc01-compatibility-baseline/arc-plan.md) | Pinned upstream artifacts, full surface/test inventory, parity protocol, package and host feasibility decisions | Known upstream inputs and existing Lykn source | Closed |
-| 02 Core request and swap | Executable Lykn slice for native activation, request construction, response selection, swaps and settlement, with upstream comparison | Arc01 contract and compiler/backend feasibility | Planned |
+| [02 Core request and swap](arc02-core-request-and-swap/arc-plan.md) | Executable Lykn slice for native activation, request construction, response selection, swaps and settlement, with upstream comparison | Arc01 contract and compiler/backend feasibility | Active in whole-arc Autonomous Mode; Slice01 actual product implementation at 7c61da5c |
 | 03 Full core parity | Remaining triggers, inheritance, validation, synchronization, history, redirects, OOB and partials, configuration, lifecycle, imperative API and extension host | Arc02 baseline and Arc01 inventory | Planned |
 | 04 SSE extension | Full SSE 2.2.4 lifecycle, swapping, event triggers and close/reconnect behavior. Show core alone has no SSE graph and official extension consumers can use the port | Core extension and swap interfaces from Arc03 | Planned |
 | 05 Package and verify | Complete parity reconciliation, stdlib package and browser distributions, declaration/consumer checks, documentation and reproducible builds | Arc03 and Arc04 plus the Arc01 package gate | Planned |
@@ -145,6 +145,12 @@ Project acceptance uses the [ledger](ledger.md). A release or remote action
 requires separate authority.
 
 ## Version history
+
+- 2026-12-14 v1.10 — Operator authorizes whole Arc02 Autonomous execution until
+  completion or a concrete blocker with Sol 6.1/high and distinct Luna 6/high
+  CC/reviewer. Open the actual native GET product slice on a dedicated branch
+  at verified release `7c61da5c`; continue routine slices without permission
+  pauses, preserving Arc08 and downstream acceptance/integration boundaries.
 
 - 2026-12-14 v1.9 — Activate Arc08 Slice01 in Operator-selected Autonomous
   Mode with Sol 6.1/high CDC and distinct Luna 6/high implementation/review
