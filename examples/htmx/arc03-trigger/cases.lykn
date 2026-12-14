@@ -1,5 +1,8 @@
 (bind cases
   #a((obj :id "default" :source "upstream test/attributes/hx-trigger.js:13 default click trigger" :line 13 :expected 1)
+     (obj :id "native-default-form" :source "upstream test/attributes/hx-trigger.js:319-322 default form submit activation" :line 319 :expected 1)
+     (obj :id "native-default-input" :source "upstream test/attributes/hx-trigger.js:325-327 default input change activation" :line 325 :expected 1)
+     (obj :id "native-data-alias" :source "upstream test/attributes/hx-trigger.js:262-270 data-hx trigger alias activation" :line 262 :expected 1)
      (obj :id "once" :source "upstream test/attributes/hx-trigger.js:196 once modifier" :line 196 :expected 1)
      (obj :id "multi" :source "ordinary comma specs; upstream hx-trigger.js:219" :line 219 :expected 2)
      (obj :id "changed" :source "upstream test/attributes/hx-trigger.js:20 changed modifier" :line 20 :expected 2)

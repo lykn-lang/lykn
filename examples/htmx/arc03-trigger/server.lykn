@@ -31,7 +31,7 @@
   :args (:any name)
   :returns :boolean
   :body
-  (or (= name "default") (= name "once") (= name "multi") (= name "changed") (= name "changed-click") (= name "multi-once")
+  (or (= name "default") (= name "native-default-form") (= name "native-default-input") (= name "native-data-alias") (= name "once") (= name "multi") (= name "changed") (= name "changed-click") (= name "multi-once")
     (= name "cache-mutation") (= name "filter-false") (= name "filter-true")
     (= name "filter-compound") (= name "filter-this") (= name "filter-global-function")
     (= name "filter-global-property") (= name "filter-strict-nonboolean")
