@@ -1,0 +1,4 @@
+(type Shape (Circle :number radius) Point)
+(type Traffic Stop Go)
+(func accept-shape :args (:Shape value) :body value:tag)
+(console:log (accept-shape Stop) (accept-shape (obj :tag "Other")))

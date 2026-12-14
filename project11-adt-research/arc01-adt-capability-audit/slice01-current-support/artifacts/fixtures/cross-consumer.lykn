@@ -1,0 +1,6 @@
+(import "./cross-owner.js" (Dollar))
+(func read-price :args (:any input) :body
+  (match input
+    ((Dollar value) value)
+    (_ "fallback")))
+(console:log (read-price (Dollar 42)))

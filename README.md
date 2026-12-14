@@ -12,6 +12,7 @@ Planning authority lives on branch `planning` in `.worktrees/planning`. Source d
 - [project08-maintenance](project08-maintenance/project-plan.md): ongoing small/cross-project maintenance; finite issue slices, dependency lifecycle and source-map arcs. [Nine-issue ownership map](project08-maintenance/project-plan.md#issue-ownership-and-roadmap).
 - [project09-htmx-port](project09-htmx-port/project-plan.md) — Full Lykn port of htmx core and the SSE extension.
 - [project10-surface-examples](project10-surface-examples/project-plan.md) — LFE-inspired surface examples and the reference corpus for formatter issue #10.
+- [project11-adt-research](project11-adt-research/project-plan.md) — ADT capability audit, deferred-work inventory and optional library research.
 
 - [Planning status dashboards](status/status.html)
 - [Cross-project backlog](backlog/README.md)
