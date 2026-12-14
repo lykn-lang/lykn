@@ -6,7 +6,7 @@
 
 use std::collections::HashSet;
 
-use crate::analysis::{AnalyzedUnit, type_registry::TypeRegistry};
+use crate::analysis::{AnalyzedUnit, BuiltinDtsType, type_registry::TypeRegistry};
 use crate::ast::sexpr::SExpr;
 use crate::ast::surface::{
     ArrayParamElement, Constructor, DestructuredField, FuncClause, ParamShape, SurfaceForm,
@@ -17,20 +17,14 @@ use crate::codegen::names::to_js_identifier;
 use crate::diagnostics::{Diagnostic, Severity};
 
 pub fn lykn_type_to_ts(ann: &TypeAnnotation, _registry: &TypeRegistry) -> String {
-    match ann.name.as_str() {
-        "number" => "number".to_string(),
-        "string" => "string".to_string(),
-        "boolean" => "boolean".to_string(),
-        "function" => "Function".to_string(),
-        "object" => "object".to_string(),
-        "array" => "unknown[]".to_string(),
-        "symbol" => "symbol".to_string(),
-        "bigint" => "bigint".to_string(),
-        "any" => "unknown".to_string(),
-        "void" => "void".to_string(),
-        "promise" => "Promise<unknown>".to_string(),
-        name => name.to_string(),
-    }
+    field_type_to_ts(ann, None)
+}
+
+fn field_type_to_ts(ann: &TypeAnnotation, captured_owner: Option<&str>) -> String {
+    BuiltinDtsType::parse(&ann.name).map_or_else(
+        || captured_owner.unwrap_or(&ann.name).to_string(),
+        |builtin| builtin.as_typescript().to_string(),
+    )
 }
 
 pub fn param_shape_to_ts(shape: &ParamShape, registry: &TypeRegistry) -> String {
@@ -223,15 +217,28 @@ pub fn emit_type_dts(
     name: &str,
     constructors: &[Constructor],
     exported: bool,
-    registry: &TypeRegistry,
+    _registry: &TypeRegistry,
+) -> String {
+    emit_type_dts_with(name, constructors, exported, |_, _| None)
+}
+
+fn emit_type_dts_with<'a>(
+    name: &str,
+    constructors: &[Constructor],
+    exported: bool,
+    mut captured_field: impl FnMut(usize, usize) -> Option<&'a str>,
 ) -> String {
     let modifier = if exported { "export " } else { "" };
     let variants: Vec<String> = constructors
         .iter()
-        .map(|c| {
+        .enumerate()
+        .map(|(constructor_index, c)| {
             let mut parts = vec![format!("tag: \"{}\"", c.name)];
-            for field in &c.fields {
-                let ts_type = lykn_type_to_ts(&field.type_ann, registry);
+            for (field_index, field) in c.fields.iter().enumerate() {
+                let ts_type = field_type_to_ts(
+                    &field.type_ann,
+                    captured_field(constructor_index, field_index),
+                );
                 let field_name = to_js_identifier(&field.name);
                 parts.push(format!("{field_name}: {ts_type}"));
             }
@@ -276,19 +283,27 @@ pub fn emit_dts_module(unit: &AnalyzedUnit, file_path: &str) -> (String, Vec<Dia
 
     for (source_ordinal, form) in forms.iter().enumerate() {
         if let Some(declaration) = unit.declared_type_at(source_ordinal) {
-            out.push_str(&emit_type_dts(
+            out.push_str(&emit_type_dts_with(
                 declaration.name,
                 declaration.constructors,
                 declaration.inline_export,
-                registry,
+                |constructor_index, field_index| {
+                    unit.captured_field_type_name(source_ordinal, constructor_index, field_index)
+                },
             ));
-            for constructor in declaration.constructors {
+            for (constructor_index, constructor) in declaration.constructors.iter().enumerate() {
                 if declaration.inline_export || named_exports.contains(&constructor.name) {
-                    out.push_str(&emit_constructor_fn_dts(
+                    out.push_str(&emit_constructor_fn_dts_with(
                         declaration.name,
                         constructor,
                         true,
-                        registry,
+                        |field_index| {
+                            unit.captured_field_type_name(
+                                source_ordinal,
+                                constructor_index,
+                                field_index,
+                            )
+                        },
                     ));
                 }
             }
@@ -487,11 +502,11 @@ fn emit_bind_inferred_dts(name: &str, value: &crate::ast::sexpr::SExpr, exported
     format!("{modifier}const {js_name}: {ts_type};\n")
 }
 
-fn emit_constructor_fn_dts(
+fn emit_constructor_fn_dts_with<'a>(
     type_name: &str,
     constructor: &Constructor,
     exported: bool,
-    registry: &TypeRegistry,
+    mut captured_field: impl FnMut(usize) -> Option<&'a str>,
 ) -> String {
     let modifier = if exported { "export " } else { "declare " };
     if constructor.fields.is_empty() {
@@ -500,9 +515,10 @@ fn emit_constructor_fn_dts(
         let args: Vec<String> = constructor
             .fields
             .iter()
-            .map(|f| {
+            .enumerate()
+            .map(|(field_index, f)| {
                 let name = to_js_identifier(&f.name);
-                let ts_type = lykn_type_to_ts(&f.type_ann, registry);
+                let ts_type = field_type_to_ts(&f.type_ann, captured_field(field_index));
                 format!("{name}: {ts_type}")
             })
             .collect();

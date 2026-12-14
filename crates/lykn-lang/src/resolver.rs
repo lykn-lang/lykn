@@ -49,13 +49,22 @@ fn declares_in_enclosing(kind: BindingKind) -> bool {
 /// Dispatch is decided here from the same incoming lexical scope used by the
 /// resolver; wrappers expose only the payload slot consumed by their writer.
 pub(crate) fn enclosing_declaration_sites(form: &SExpr, scope: &[String]) -> Vec<BindingSite> {
+    enclosing_declaration_sites_if(form, &|name| scope.iter().any(|bound| bound == name))
+}
+
+/// Like [`enclosing_declaration_sites`], with the current lexical shadow test
+/// supplied by the caller.
+pub(crate) fn enclosing_declaration_sites_if(
+    form: &SExpr,
+    is_shadowed: &impl Fn(&str) -> bool,
+) -> Vec<BindingSite> {
     let Some(values) = form.as_list() else {
         return Vec::new();
     };
     let Some(head) = values.first().and_then(SExpr::as_form_head) else {
         return Vec::new();
     };
-    if scope.iter().any(|bound| bound == head) {
+    if is_shadowed(head) {
         return Vec::new();
     }
     let base = head.strip_prefix("kernel:").unwrap_or(head);
@@ -63,36 +72,36 @@ pub(crate) fn enclosing_declaration_sites(form: &SExpr, scope: &[String]) -> Vec
         "export" => {
             let args = &values[1..];
             if args.first().and_then(SExpr::as_atom) == Some("default") {
-                return args
-                    .get(1)
-                    .map_or_else(Vec::new, |payload| default_export_sites(payload, scope));
+                return args.get(1).map_or_else(Vec::new, |payload| {
+                    default_export_sites(payload, is_shadowed)
+                });
             }
             args.first().map_or_else(Vec::new, |payload| {
-                enclosing_declaration_sites(payload, scope)
+                enclosing_declaration_sites_if(payload, is_shadowed)
             })
         }
         "async" => values.get(1).map_or_else(Vec::new, |payload| {
-            enclosing_declaration_sites(payload, scope)
+            enclosing_declaration_sites_if(payload, is_shadowed)
         }),
         _ => direct_enclosing_sites(form),
     }
 }
 
-fn default_export_sites(payload: &SExpr, scope: &[String]) -> Vec<BindingSite> {
+fn default_export_sites(payload: &SExpr, is_shadowed: &impl Fn(&str) -> bool) -> Vec<BindingSite> {
     let Some(values) = payload.as_list() else {
         return Vec::new();
     };
     let Some(head) = values.first().and_then(SExpr::as_form_head) else {
         return Vec::new();
     };
-    if scope.iter().any(|bound| bound == head) {
+    if is_shadowed(head) {
         return Vec::new();
     }
     let base = head.strip_prefix("kernel:").unwrap_or(head);
     if base == "async" {
         return values
             .get(1)
-            .map_or_else(Vec::new, |child| default_export_sites(child, scope));
+            .map_or_else(Vec::new, |child| default_export_sites(child, is_shadowed));
     }
     if !matches!(
         base,
