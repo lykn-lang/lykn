@@ -751,8 +751,7 @@ With an expression:
 (import "@lykn/consl" consl)
 
 (bind user (obj :name "Duncan" :age 42))
-(consl:log user:name)
-(consl:log user:age)
+(consl:log-lines #a(user:name user:age))
 
 (bind updated (assoc user :age 43))
 (consl:log updated:age)
@@ -761,8 +760,9 @@ With an expression:
 (consl:log (conj items 4))
 ```
 
-The calls log the original name and age, the updated age, then the
-appended array: `Duncan`, `42`, `43`, `[1, 2, 3, 4]`.
+The helper logs the original name and age as two native entries. The later
+calls log the updated age and appended array: `Duncan`, `42`, `43`,
+`[1, 2, 3, 4]`.
 
 ---
 

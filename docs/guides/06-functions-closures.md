@@ -1107,11 +1107,11 @@ This replaces JS overloading patterns.
    :returns :string
    :body (template greeting ", " name "!")))
 
-(consl:log (greet "world"))
-(consl:log (greet "Howdy" "world"))
+(consl:log-lines #a((greet "world") (greet "Howdy" "world")))
 ```
 
-The two calls log `Hello, world!` and `Howdy, world!`.
+The helper logs two entries, `Hello, world!` and `Howdy, world!`, while
+the two literal calls still exercise one-argument and two-argument dispatch.
 
 **Rationale**: Multi-clause dispatch replaces the JS pattern of
 checking `arguments.length` or `typeof` inside the function body. Each
