@@ -126,6 +126,14 @@ with the next increments.
 
 On 2026-12-14 the Operator approved rewording the first three local
 commits. Git now parses both contiguous co-author trailers in all
+five commits. The five author names, emails, dates and ordered tree
+IDs match. Of the three messages selected for rewording, the first
+two already had contiguous trailers. Only the third message changed
+text, losing the blank line between its trailers. The other four
+messages are byte-identical. The range remains linear, and the
+whole-tree diff is empty. The independent reviewer reproduced the
+comparison using raw Git commit objects. Prior runtime and package
+verification covers the identical accepted source.
 
 | Original | Reworded descendant | Identical tree |
 | --- | --- | --- |
