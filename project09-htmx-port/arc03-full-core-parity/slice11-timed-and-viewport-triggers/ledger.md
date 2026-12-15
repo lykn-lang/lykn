@@ -70,3 +70,13 @@ so an empty-list condition is not a general cancellation requirement. Record
 unclassified work as actual06 composition uncertainty, not new polling or a
 product defect. Source checks/graphs pass but no lifecycle CUA or TT closure
 is claimed; product c9 and all prior evidence/history remain unchanged.
+
+Iteration03 is issued after upstream-only3d lifecycle9/10. Real1161 Response→Done
+succeeds, but the document-bubble trigger already sees Done; the Response
+predicate was at the wrong event phase. All93 terminal keys were independently
+read, ESM/classic untouched. Preserve raw failed output and root primary
+5fc6f0b9feef9d8b56036608d76cbe4524e7194a8e95ad4b38ec21f3519234d0.
+The next runner/observer-only pass also snapshots real idle xhr/queue state
+inside the private filter to qualify a direct later tick. Prior matched chain
+is ordered evidence, not unique tick attribution. Product c9 and all six TT
+statuses remain unchanged; the five-pass cap is not reset.

@@ -249,3 +249,111 @@ discrepancy. The emitted observer writes `shouldSwap` and
 same camel-case keys. The useful correction is to assert the literal false
 swap decision, preserve the canonical owner state and use causal boundary
 observations. This preflight supplies no lifecycle case acceptance.
+
+The first numbered refinement was committed at
+`0bf10e9bdad935ad65aa29f2c29ab526b505c986`. Its complete scoped diff was
+runner and observer only. I independently checked its nine actual 200 asset
+bodies on restarted owned PID 25765. Only served runner and observer changed
+compared with the recorded `9919ee02` bytes. Both product transports, upstream
+and other fixture assets matched. The runner and observer digests were
+`214abccd6c4019136078cea51b67312a2808dba4ebc98cf96013fc61b2cb98c0` and
+`a3e996b9773d212bf310eb54e080970e7c79442752c5720df3a9bba0d50fb184`.
+Actual complete driver and observer links all exited 0 and retained the
+five, three and one module population. Their respective digests were
+`eec816852b7dc40c4d9c53c2fa410e0e3b8afcb7763e4b4ffb73fe5b2d6b0fc4`,
+`edb9a11f98a16e23976e2e656a1378f53bd8463cb0bb5c07eb6db3c3803c16eb`, and
+`493a9362ce62ef0726ce854bec4c4279ad5c325b50773a88d07fe2c3cd6af815`.
+The root native lease was held before navigation. The accepted-cancellation
+predicate still treated every post-boundary config/send as a new poll.
+Ordinals and same actual XHR identities distinguish the no-swap continuation;
+queued-before work is an explicit other owner for accepted-cancellation
+interpretation. These are reviewed source/asset observations, with no native
+assertions run on this preliminary pin.
+
+The additional fixture-only `a8b1b531cb91c697554f21ed4e4db08bee7a5c22`
+candidate restaged on owned PID 38982. I independently read nine 200 assets;
+only the runner changed, to SHA256
+`595e2c79af28092a0656ebd9dd73e32b24013c59b7e75bda4d037cfb3a401d69`.
+ESM five-module and global three-module actual graph links exited 0 at
+`733fdd098ae73019c7b4c062cc22561d2c3e56660f6d37c42fcea513014e735e` and
+`3feac6f06dcd583029ce60312f34ad833de6dbc307c053bbdde3422eaacdac2e`.
+The observer graph retained its previous digest. Before in-app navigation,
+review held this candidate for queue attribution and independently tracked
+configuration-to-send identity. The pinned upstream and port both dispatch
+the actual configuration object as configRequest detail. They retain the
+same object in responseInfo.requestConfig. The port creates its XHR after
+configRequest, so pre-send correlation can use the shared requestConfig
+object separately from any XHR identity. No lifecycle browser action occurred
+at `a8b1b531`.
+
+## Iteration 02 upstream lifecycle observation
+
+The immutable runner/observer-only successor was
+`3d340ed56440d9afe0e15a6a28b5020ac917a7c6`, clean. Owned PID 59052 (command
+session 92602) served the same seven nonchanged assets, including the actual
+runtime and classic. Served runner and observer digests were
+`2c07a3c3937d8f4077877b678f2ed4321f06510e7015864ec668fbfa8cf4ab00` and
+`c7399ef12d40b58152a55d647fef111a0312a54a477259ae8bd79a72ffdff210`.
+My first shell invocation completed the actual ESM link and stopped at its
+log-display step due to an unbound shell variable. Correcting that shell
+argument and rerunning gave all actual complete ESM five/global three/
+observer one module links, exit 0. Their respective SHA256s were
+`acf2506026857d544ce630287b0c661745e92ed2034445d090746ac3706109c6`,
+`77ff5ca8d61015015626ad9b963f42f5e5aea94df29661645d729f2438d2c00a`, and
+`6be086434621731bd0f26dd4d094c7168d2fba704578769b122359d6e4423404`.
+All 93 keys across mode and case had actual count zero and empty history
+before navigation.
+
+The independent review authorized bounded upstream-first in-app collection.
+The native run ID was `s11-3d340ed5-life-upstream` with `batch=lifecycle`.
+One trusted `run-lifecycle` click started the fixture. The two actual
+programmatic DOM clicks targeted `naked-delay` and `inserted-load-delay`.
+The browser reached `Failed` with **9 of 10** executed assertions. Three
+poll245 observations, naked1144, API423, false-filter466, timeout-removal1358,
+the no-swap control and wildcard136 passed. The tool handoff said 16; exact
+source and browser output both emitted ten assertion rows. Eleven viewport
+or intersection fixtures remained explicitly pending. The upstream failure
+stopped this packet before either product transport was navigated.
+
+The sole failure was inserted load1161. The actual receiver saw one GET200
+and served the exact child load delay/hx-on body. The live DOM ended at
+`Done`. Its real event trace was as follows (millisecond readings are raw
+browser monotonic values rounded here to one decimal):
+
+| Trace ordinal | Actual event | Target | Text | Time (ms) |
+| ---: | --- | --- | --- | ---: |
+| 55 | `htmx:beforeSwap` | `inserted-load-delay` | `Submit` | 13142.7 |
+| 56 | `htmx:afterSwap` | `inserted-load-delay` | `Response` | 13142.9 |
+| 57 | `htmx:afterProcessNode` | child with empty ID | `Response` | 13143.0 |
+| 60 | `htmx:trigger` | child with empty ID | `Done` | 13194.6 |
+
+The native inline handler updates the child at the event target before the
+document bubble observer reads its text. The exact frozen runner expected
+`Response` on the bubbling `htmx:trigger` and therefore found no matching row,
+despite the visible map of the original DOM transition. Browser errors and
+warnings were empty. The result preserves a real fixture-oracle failure.
+
+In this same single upstream run, accepted-poll request configuration and
+XHR ordinal 6 had actual beforeSwap 41 (literal `shouldSwap=true`,
+`Requests: 5`) and afterSwap 42 (`Requests: 6`). Actual completion 43 carried
+canonical owner cancellation true. Its two bounded reads were six, all
+post-boundary phase arrays empty, and the six origin responses were
+200,200,200,200,200,286. This is a bounded reference observation.
+
+For the veto control, the first 286 completed at ordinal 230 (requestConfig
+30 and XHR 30). A native private tick at ordinal 232 preceded configRequest
+233 and beforeSend 235, with matched requestConfig ordinal 31. The latter
+shared XHR ordinal 31 with beforeSwap 236 (literal false) and completion 237
+(actual 286). The marker remained `No Swap`. Before cleanup the canonical
+owner had no own `cancelled` key and its value type was undefined. This
+establishes ordered events and matched HTTP lifecycle identity in the
+observed fixture. Unique general per-tick causality retains the explicit
+Slice06 queue qualification.
+
+Direct terminal reads verified all 93 histories. The untouched ESM and classic
+groups remained zero for all 62 keys. Upstream made 32 GETs and one POST,
+all empty-body: six accepted-poll GETs, 21 unfiltered-control GETs with 200,
+three veto-control GETs with 286, one inserted-response GET200, one API423
+GET200 and one wildcard136 POST200. All other keys stayed zero. Raw bodies,
+link logs and initial/terminal receiver JSON are preserved under
+`/private/tmp/lykn-p09-a03-gate.ssmkTR/s11-3d34/`.

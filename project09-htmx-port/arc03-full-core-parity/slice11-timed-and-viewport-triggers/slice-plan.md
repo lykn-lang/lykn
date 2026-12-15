@@ -1,6 +1,6 @@
 ---
 status: active
-version: "1.3"
+version: "1.4"
 depends-on: [slice04-trigger-language-and-activation]
 blocks: [slice05-request-values-and-validation]
 ---
@@ -345,3 +345,19 @@ all TT rows stay open and timed evidence remains to be produced.
 Version1.1 (2026-12-15) records the first actual111b native packet and preserves
 the remaining-original-work prompt. Partial evidence is not full TT acceptance;
 the complete original scope, gates and source-correction history remain binding.
+
+## Assignment history: lifecycle refinements
+
+- Initial cc-prompt.md issued at af576ceb; first111b bounded packet retained.
+- cc-prompt-remaining-timed-witnesses.md issued at285fb15c; remaining original
+  work continues, all TT rows open.
+- cc-prompt-iteration01.md issued atbecca20e on9919, superseded after source-only
+  refinement; no lifecycle navigation. Exact-six/schema findings and their
+  corrections remain in the ledger and primary evidence.
+- cc-prompt-iteration02.md issued at8babafc0 on a8, returned for review at3d.
+  Upstream-only native9/10, ESM/classic unrun; incorrect1161 event-phase predicate
+  and direct-tick attribution boundary require refinement.
+- Current cc-prompt-iteration03.md issued2026-12-15, predecessor iteration02,
+  active runner/observer-only work on3d. Correct the1161 observation phase and
+  record genuine idle/queue state for direct poll attribution. Three numbered
+  refinements preserve the unchanged five-pass cap and every prior diagnostic.
