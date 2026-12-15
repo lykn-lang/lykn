@@ -43,3 +43,12 @@ All37 old assertions and held-body/origin/release checks remain required. Fresh
 ESM/classic in-app replays and distinct bounded review are now authorized, then
 the remaining original S04 work. No source edit, upstream replay, budget reset
 or TR row acceptance follows this scope decision; timed11 remains gated.
+
+Same-byte ESM/classic replays now independently satisfy the required original37,
+held-body/pending/origin/release and native completion semantics on64fad265.
+Raw ESM39/42 and classic40/42 remain failed as recorded. ESM's additional
+strict-positive clock-delta failure is retained; literal state2→state4 completion
+is independently observed and no positive timestamp separation was required.
+The original-work prompt cc-prompt-remaining-original-witnesses.md is issued
+after released/stopped frozen lease. All TR rows stay open for the full remaining
+assertion walk and independent acceptance; no iteration reset or timed11 dispatch.

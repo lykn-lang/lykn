@@ -31,6 +31,49 @@ authority resumes the already-prepared remaining original S04 witnesses. No
 source mutation while root holds the frozen lease. Full independent S04 review
 still gates timed11; no TR row is closed by this scope decision alone.
 
+## Same-byte replay result and bounded acceptance
+
+The two authorized candidate runs are complete on unchanged64fad265. Each had
+one native Run and eight authored DOM clicks. All37 original assertions, both
+held-body checkpoints, real origin pending records, owner/order counts, four
+manual releases and target Requests:1/2/3/4 passed in ESM and genuine classic.
+Root's updated primary receipt SHA256 is
+`2a7f3845297e5c67c6dfb92d24ce8e4e7b241d03a95ebab1352121d28f14183b`.
+Both actual3/5-module driver graphs were freshly linked and byte-identical to
+the verified iteration07 outputs; all eight served assets and the compiled
+server were independently equal. No source/output edits or upstream replay ran.
+
+Raw page statuses remain **ESM Failed39/42 and classic Failed40/42**. Both
+preserve the two approved failed early-XHR rows with empty header arrays and
+pending/pending, then manual/manual/pending/pending origin records. ESM also
+retains `TR01-changed-111-header-framing-timing` false: its first state2 and
+state4 observations both have timestamp12430.39999961853. The exact composite
+requires all four bodyReadyState===4 AND strictly positive bodyAt>headersAt.
+All four literal real state2/status200/header rows and state4 completions exist;
+the strict-positive time predicate alone fails on that first row. Classic's
+four time differences were0.20/0.20/0.20/0.30ms. Do not report either raw page or
+that ESM composite as passed.
+
+Distinct Luna review independently accepts the required completion semantics:
+the state2 callback initializes the actual row and a later state4 callback
+mutates that same row. The actual request/history and released body observations
+agree. Positive clock separation was not an Operator requirement and is not
+needed to establish completion. The [High Resolution Time coarsen-time algorithm](https://www.w3.org/TR/hr-time/#dfn-coarsen-time)
+and [XMLHttpRequest states](https://xhr.spec.whatwg.org/#states) support this
+distinction; equal finite-resolution timestamps do not undo observed callback
+chronology. The failed measurement predicate stays explicit as a fixture
+measurement limitation, without a source repair, rerun or claimed browser cause.
+
+CDC accepts this bounded original-case behavior under the approved semantic
+contract, retaining all diagnostic failures. This is not full S04/TR acceptance.
+Root released its immutable lease; CC stopped only its owned server, exit130,
+and verified8118 free. Source remains clean64fad265. The exact existing gates
+apply to the identical inputs. The already-prepared original work is now issued
+through `../cc-prompt-remaining-original-witnesses.md` (prepared4ec000b4), with
+the explicit fixture/README allowlist and full remaining45+15 reconciliation.
+The seven-pass history is retained; no new corrective return or runtime edit is
+authorized by this handoff. Full independent S04 acceptance still gates timed11.
+
 ## Preserved post-07 hold before this approval
 
 2026-12-14. **Then-current state: iteration07 returned; another scoped decision was required.**

@@ -864,3 +864,57 @@ tests, exit0. The detached checkout stayed clean at `64fad265`. Exact logs
 are `s04-64fad265-no-dist-test-suite.log` and `s04-64fad265-make-check.log`
 in the root gate directory. The owned fixture server was stopped after its
 explicit release, and 8118 has no listener.
+
+## Approved same-byte ESM and classic replay of case111
+
+The scoped diagnostic decision was recorded before restart in planning
+`66e659156d5b0d1f8103b44a34425b45ab539fe0`. The source remained clean at
+`64fad26585cd05e5af600196081708890e6c62ef`. I independently checked the
+compiled server digest `475f91b6286c1252ff5700b5fdadfc1229c543fc76872c818fd71efd32f9773a`
+and byte-compared all eight fetched assets to the upstream trial. They matched.
+Both 3-module and 5-module HTTP driver graphs were linked again with exact
+URL `--reload` and their emitted bundles were byte-identical to the verified
+iteration07 bundles. The fresh `s04-iter07-esm-01` and
+`s04-iter07-global-01` keys were independently count0/request:null.
+
+Each packaged mode received one native Run click and performed eight authored
+programmatic input clicks. All 37 original assertions passed in both modes.
+Both target-held assertions passed, with the target empty before the first
+release and `Requests: 2` before the second pair. The server origins already
+held both requests at each corresponding checkpoint. The synchronous owner
+order and wire owner histories were a,b then a,b,a,b. Both manual-release
+composites passed, with successive actual target texts `Requests: 1` through
+`Requests: 4`. Both original pre-release owner-pair assertions passed.
+
+Both pages displayed Failed. Classic passed 40/42 raw assertions. ESM passed
+39/42 raw assertions. These literal check counts include the diagnostics.
+
+| Raw check | ESM | Classic |
+| --- | --- | --- |
+| `TR01-changed-111-headers-first-pair` | Failed, `[[],["pending","pending"]]` | Failed, `[[],["pending","pending"]]` |
+| `TR01-changed-111-headers-second-pair` | Failed, `[[],["manual","manual","pending","pending"]]` | Failed, `[[],["manual","manual","pending","pending"]]` |
+| `TR01-changed-111-header-framing-timing` | Failed, first measured HEADERS_RECEIVED-to-DONE interval 0.00 ms | Passed, four measured intervals 0.20/0.20/0.20/0.30 ms |
+
+The ESM framing row records four real XHR state2 callbacks with status200,
+no-store HTML/chunked response headers, and four state4 completions. The first
+owner's `headersAt` and `bodyAt` were both `12430.39999961853` ms. The other
+three differences were approximately 0.40, 0.20 and 0.30 ms. In the exact
+emitted listener, the state2 callback creates the row with `bodyReadyState:null`
+and the state4 callback mutates that same row. The aggregate assertion also
+requires `bodyAt > headersAt` for every row, so the equal timestamps make its
+raw Boolean false. The measured equality does not erase the distinct native
+XHR states, the four real completions, or either earlier held-body checkpoint.
+The clock exposes finite-resolution timestamps and the XHR states specify the
+two separate observations. [High Resolution Time](https://www.w3.org/TR/hr-time/) and [XMLHttpRequest states](https://xhr.spec.whatwg.org/#states)
+
+Independent endpoint reads confirmed four GETs per mode with expected a,b,a,b
+owners, the exact same per-mode/run/case URL, `HX-Request: true`, target
+`arc03-changed-target`, empty request bodies and all four manual releases.
+Raw `p07-esm-replay-history.json` digest
+`6c9cb362eaef3a0a0142a713cbe637b0ff90a2920e71565b3d828743cf50ebce` and
+`p07-classic-replay-history.json` digest
+`3bef61b8e1b004223cce7e5d21ab621cd23fe62415b2885b0d2ed241ff5e4394`
+are retained in the root gate directory. The existing real curl wire proof
+and exact source gates apply to the identical inputs. No third browser run,
+upstream replay, fixture edit or additional stream variant occurred. I
+returned the explicit server lease for shutdown after these reads.

@@ -1,6 +1,6 @@
 ---
 status: active
-version: "1.14"
+version: "1.15"
 ---
 
 # Ordinary trigger language and activation
@@ -12,6 +12,17 @@ and explicitly transfers the clean source lease to the fresh S04 CC. Continuous
 Autonomous implementation is now dispatched. No Operator slice pause is needed.
 
 ## Assignment
+
+**Current continuation, explicitly issued after bounded acceptance:** both
+same-byte64fad265 candidate runs satisfy all37 original assertions and held-body/
+origin/release/completion semantics. Raw ESM39/42 and classic40/42 stay failed;
+two early-XHR rows remain diagnostic, and ESM's equal-clock-tick strict-positive
+measurement failure stays explicit without negating observed native completion.
+Distinct Luna review accepted only this bounded behavior. Root released the
+frozen lease; the owned server is stopped and source is clean. CC now owns the
+original remaining fixture/README work under cc-prompt-remaining-original-witnesses.md,
+prepared at4ec000b4, from exact64fad265 on the existing branch/worktree. No budget
+reset or runtime edit; all TR rows and full S04 review remain open before timed11.
 
 **Current approved scope after iteration07:** the Operator explicitly classified
 only the two new early-XHR timing observations as diagnostics, preserving their
