@@ -285,3 +285,56 @@ including the unrelated-name event that correctly produced no configRequest.
 These are bounded actual source-body and viewport observations. The four
 IntersectionObserver cases remain pending, as do the complete 23-declaration
 map, full final gates for efe, all TT-row dispositions and full S11 acceptance.
+
+## Full declaration and follow-through walk at efe
+
+For the final IO packet, the current 23-body disposition is:
+
+| Upstream declaration | Current evidence or exact remaining boundary |
+| --- | --- |
+| 245 | Real 200×5→286, accepted cancellation state, bounded no-swap286 control and actual tick/request chain; observed arrays were empty in e81. General queued-request composition remains Arc03-S06. |
+| 271 | Initial empty target, load response `Requests: 1`, later click response `Requests: 2`. |
+| 466 | False global filter leaves its owner and zero receiver unchanged; live private poll filter Event/spec is observed, and the unfiltered sibling receives 200/`Called!`. |
+| 770 | Same-task positive throttle burst, immediate result, 50ms phase and leading follow-up pair are covered with DOM/HTTP observations. |
+| 808 | Four response-separated zero-throttle clicks reach 1→2→3→4. |
+| 839 | Same-task delayed burst/immediate state and delayed delivery are observed; the final scheduled delivery is cleanup evidence beyond the original intermediate assertion. |
+| 874 | Four response-separated zero-delay clicks reach 1→2→3→4. |
+| 996 | Positive load filter preserves initial `Load Me!`, then real `Loaded!` response; request Event is undefined. |
+| 1004 | Negative load filter leaves `Load Me!` and has zero receiver requests. |
+| 1012 | Two empty owners receive separate untrusted bubbling `revealed` CustomEvents and exact responses. Direct `htmx.trigger` calls remain S09. |
+| 1026 | Real offscreen→viewport scroll and response observed. The receipt does not yet expose a timestamped afterProcess→afterSwap delta to reconcile the source's 250ms callback boundary; direct `htmx.trigger(body, 'scroll')` remains S09. |
+| 1042 | Pending native IntersectionObserver witness; retain the original headless-only provenance and no-UA-spoof adaptation. |
+| 1059 | The approved genuine-unprocessed-node adaptation observes the marker while the target is empty, then processes and observes the real response. This supports the underlying reveal-before-process behavior; it intentionally does not execute the private `initHash` deletion, the original 250ms setup wait, or its 10ms fixture completion wait. `initHash` remains S09. |
+| 1080 | Synchronous initial `foo`, automatic fixed-visible reveal and exact `test 1` are observed. |
+| 1088 | Synchronous `foo`, reveal `Requests: 1`, then a separate click `Requests: 2` are observed. |
+| 1103 | Fixed visible unrelated `revealedToTheWorld` leaves `foo`, with no configRequest or receiver request. |
+| 1144 | Real naked delay changes `foo` to `bar` without a business request. The handed-off receipt does not expose click→`htmx:trigger` timing needed to reconcile the source's 50ms callback boundary. Public `htmx.on/off` remains S09. |
+| 1161 | Same inserted child is `Response` at afterSwap/afterProcess and `Done` at its delayed trigger after target handling; actual delay is about 51–55ms. |
+| 1240 | Pending valid-but-unmatched `root:{form input}` no-syntax-error case, separate from positive clipping-root geometry; original event/private helper methods remain S09. |
+| 1256 | Pending no-syntax-error check for `intersect threshold:0.5`, separate from the real full→quarter threshold discriminator; original event helpers remain S09. |
+| 1272 | Pending native syntax event. Chai's original strict `source !== null` allows undefined; do not strengthen it to require defined/present source or exact error count. |
+| 1343 | Trailing-space load 0→1 then separate click to 2 is observed. |
+| 1358 | Actual timeout value is defined before removing the trigger and undefined after processing; the unchanged target and no request are checked after the source's 30ms window. |
+
+Two exact source callback boundaries still need reconciliation against the
+retained browser traces: 1026's response text at 250ms after scroll, and 1144's
+`htmx:trigger` observation at 50ms after click. The 1059 alternative instead
+proves the intended unprocessed-node/reveal/process sequence directly; its
+250ms setup wait and 10ms completion wait are properties of the original test
+scaffold, not additional product-latency criteria for the approved alternative.
+Do not infer a product failure from the fixture's bounded wait allowance alone.
+
+The explicit cross-slice methods are separate from the 23 declarations:
+API423 reprocesses after `hx-swap` change and retains `test` without a second
+request; wildcard136 sends the source `foo = true` body on load and wildcard143
+does so on actual revealed with request Event type `revealed`. Both real routes
+and method/body outcomes are observed. Selected prior ordinary/S03 regression
+retention was independently reproduced on the c9 product stage. Its no-import,
+generated-manifest consumer and IIFE proof remain product-provenance evidence,
+not a package containing fixtures or a substitute for the exact final S11
+gate. The c8 exact-tree successor has clean no-dist/Make results; eFE's actual
+full module graphs pass, but its own final full gate is still open. The direct
+`htmx.trigger`, `htmx.on/off`, private `makeEvent`, and `initHash` method
+assertions retain their S09 owner; general queue behavior remains S06. The
+four IO declarations, final exact package/gates, and CDC disposition of all six
+TT criteria remain open.
