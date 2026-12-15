@@ -658,8 +658,8 @@
   (if (not (instanceof element Element))
     false
     (do
-  (bind name (raw-attr element "name"))
-  (bind kind (if element:type (element:type:toLowerCase) ""))
+  (bind name element:name)
+  (bind kind element:type)
   (bind disabled-fieldset (element:closest "fieldset[disabled]"))
   (if (or (= name "") (= name null) (= (typeof name) "undefined")
         element:disabled disabled-fieldset
