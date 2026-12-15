@@ -582,3 +582,58 @@ This accepts only the bounded confirmation evidence. Native prompt remains
 unsupported in the in-app host, B49 plus three cache-buster cases remain
 prepared/active work, and all six RV rows and full S05 reconciliation remain
 open.
+
+## Bounded B08 expression, header and cache-control verdict
+
+I independently reconciled exact fixture commit
+`1e1c932d4519bd885a925e758b5c2fefdc0b8442` and the current root receipt at
+SHA256
+`5fda1bef7d74da02df746745164857629faec377daa05e9b2702ffb4d316052b`.
+The fixture adds five Lykn files to product pin
+`f417026e1d07245e9d16c6db7d3b95260e7d1348`; the only product changes are the
+previously reviewed runtime/README pair. Case rows cover all 26 hx-vals, 11
+hx-vars and 12 hx-headers declarations, plus hx-get 88/105/122. The explicit
+source exception at `hx-vars.js:155` retains its authored hx-vals JavaScript
+expression; `hx-vals.js:368` only adds its source `data-i1` value. Delayed
+`hx-vals.js:330` retains the literal 10ms click trigger and checks the actual
+triggering Event identity/target and configRequest cancellation. The
+allowEval-disabled values rows are 272 and 295, plus the source `hx-vars.js:155`
+row. All unset, inherited, local override, input precedence, object/null
+coercion and expression-owner cases are present in the immutable table.
+
+The header-input rows 69 and139 correctly expect body `i1=test` and custom
+header `i1=best`. The other ten header cases expect an empty body. All cases
+compare the complete parsed body-pair sequence; header cases separately compare
+the expected custom headers. The three GET controls check a bodyless request
+and absent/`true`/`foo` cache-buster values. The reviewed source change applies
+the exact raw `get` cache-buster after filtering and moves empty-path fallback
+after collection. No source-order discrepancy was found.
+
+The root receipt records one trusted Run and 52 authored DOM clicks per mode,
+upstream first followed by ESM and classic. All three pages show 52/52 source
+cases and matching vectors apart from seven initial receiver-URL strings. The
+root directly read 156 initial zero keys and 156 terminal histories; each
+mode had 48 POSTs and three GETs, with only delayed `vals330` at zero, for 153
+real requests total. It separately verified the actual method on every key.
+That separate history crosswalk matters: although the runner captures
+`actualMethod`, the inline `state:passed` predicate does not test it. The
+complete root-side per-key history evidence supplies the method check; I do not
+count the UI predicate alone as proving the POST/GET split. Each of the nine
+served assets remained byte-identical after the runs. The three expected
+eval-disallowed events per mode were observed; upstream emitted the three
+expected diagnostic messages and packaged ESM/classic emitted none.
+
+The actual package and graph proof is retained from exact product pin
+`f417026e`: generated-manifest consumer, no-import control, core graph and
+staged browser IIFE passed, and the fixture-free stage was separate. The root
+confirmed the fixture's served runtime and adapter bytes matched those product
+outputs. Exact `1e1c` absent-dist `make test-suite` exited 0 with 1,662 tests
+and 76 steps; canonical `make check` exited 0 with the same suite plus 482
+documentation tests. Logs are
+`/private/tmp/lykn-p09-s05-confirm.YuNSdd/1e1c932d/no-dist-test-suite.log`
+and `/private/tmp/lykn-p09-s05-confirm.YuNSdd/1e1c932d/make-check.log`.
+
+This is bounded B08 evidence only. It does not close all 49 B declarations,
+any full RV row, or S05. The original `hx-headers` method bodies, A/include,
+C validation/options/multipart/dialogs, mixed native cases, prompt limitation,
+API09 caller obligations, and final full-slice reconciliation remain explicit.
