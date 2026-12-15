@@ -1,10 +1,24 @@
 # Prepared original A collector/filter/public-proxy census
 
-PREPARED, NOT ISSUED.07 remains current;08 is prepared next. Do not mutate source
-for09 until CDC records activation/exact usable input pin and root releases its
-prior byte lease. This prepares authorized S05 remainder, no later slice or
-budget reset. Same Sol6.1/high CDC, Luna6/high CC/distinct reviewer and root
-in-app browser/gates; native prompt exception is not used here.
+ISSUED 2026-12-15 from clean usable source
+1e1c932d4519bd885a925e758b5c2fefdc0b8442 on the same canonical values-verified
+worktree/branch. B08 plus13's source-grounded corrigendum has independent
+bounded native acceptance:52/52 in each of three modes,156 initial and156
+terminal records, exact per-key48POST+3GET/mode,330zero. Method proof comes
+from root's actual per-key history crosswalk, not the inline passed predicate.
+Exact1e1 absent-dist suite1662/76 and canonical Make+482docs pass clean;
+product/config bytes equal independently staged/consumed f417. Root primary
+5fda1bef7d74da02df746745164857629faec377daa05e9b2702ffb4d316052b retains
+all actual evidence, failed preflight and limitations. Root released the lease;
+CC stopped only99599/session63617 and verified8118free/sourceclean.
+
+Execute09 now, same Sol6.1/high CDC, Luna6/high CC/distinct reviewer and root
+in-app browser/gates. ALL runs stay in-app per latest Operator steering;
+native prompt proof remains unsupported/open, no dependency for09. No prompt
+retry/override/browser variant, no later slice or budget reset. Cap2/5 stays.
+Prepared09 at a220ccaa remains historical; this explicit activation is current.
+Prepared10–12 follow in order after reviewed usable increments. The numbered13
+was only08's pre-freeze body corrigendum, not an additional executed batch.
 
 Scope after activation: same canonical values-verified worktree/branch,
 lib/htmx/runtime.lykn and lib/htmx/README.md only if source-faithful collector/
@@ -143,4 +157,9 @@ Author readiness: CDC read every named body/helper; public API/native wire are
 real alternatives for underlying behavior with explicit09 caller limits. The
 worked API567 synchronous sequence avoids a race, and the native foreach/Blob
 controls discriminate actual forwarding. No new behavior policy remains for CC
-to choose; only exact prior source/lease activation is pending.
+to choose. Source/lease activation above is complete; no routine approval or
+prompt-lane result is needed. Recent pinned output lessons apply: do not pass
+unbound bare inc as a first-class swap callback; use typed increment closure.
+A bare obj as zero-arg fn return emitted invalid arrow syntax in B preflight;
+use a typed named function or emission-safe native call expression and inspect
+actual linked output. No compiler investigation/change is authorized here.

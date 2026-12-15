@@ -1,6 +1,6 @@
 ---
 status: active
-version: "1.6"
+version: "1.7"
 depends-on: [slice11-timed-and-viewport-triggers]
 blocks: [slice06-request-coordination-and-failures]
 ---
@@ -257,3 +257,25 @@ S05 work. No retries/overrides/outside browser action or prompt parity waiver.
 All6RV and143+mixed scope stay open. Root exactb8 stock gates are still pending
 at activation, not claimed green. Prepared09 remains unissued until08 result/
 lease allow activation. No later slice source or external Git is authorized.
+
+## Current assignment09 after bounded B review
+
+Version1.7 activates original collector/filter/proxy census09 from clean
+1e1c932d after independently reviewed B08+13 native52/52 in all three modes.
+Root actual156 initial+156 terminal records establish51 requests/mode,
+48POST+3GET/only330zero; exact per-key methods are independent origin proof
+because the runner's passed predicate does not grade actualMethod. Headers69/
+139 retain input bodyi1=test/headeri1=best; old all-header-empty prose is
+explicitly corrected by13. Exact no-dist1662/76 and canonical Make+482docs pass
+clean at1e1; audited f417 package/consumer/graph/IIFE inputs are byte-identical.
+Root primary5fda1bef preserves all failures/raw outcomes/limits. CC stopped its
+owned99599/session63617 and verified8118free/sourceclean before09 authority.
+
+Prepared09 is NOW ISSUED, same source lease/roles/compiler, no prompt dependency.
+It executes37 native collector/public/control subjects while retaining6 shared
+parameter pointers; expected15 sends/mode,12POST+3GET. Primary parameter34+params5
+and API567/587/native controls are accounted separately.10include+selection,
+11form/multipart and12query/header/event packets remain prepared, not issued.
+All6RV and full143+mixed stay open, cap2/5 remains, all browser work stays in-app.
+Unsupported native prompt stays unverified; no retry/override, later source or
+integration/publication is authorized.

@@ -60,3 +60,13 @@ mode is bounded proof, native prompt still unsupported/unverified.08 now execute
 B49+three mapped GET cases from cleanb8 after root release; then runnable A/mixed
 work continues. All6RV rows remain open. No field/zero from unvisited prompt
 controls is credited as prompt evidence. Cap2/5 is preserved; no later source.
+
+Bounded B08 at1e1c932d now has independent native source/table+root evidence:
+52/52 each transport,156zero+156terminal,153requests (48POST+3GET/mode), delayed
+330zero, source eval-disallowed/DOM/header/cache outcomes. Root supplies actual
+per-key method proof missing from inline passed;09 public-method callers and
+mixed composition remain explicit. Exact no-dist1662/76 and Make+482docs pass
+clean, f417 actual package inputs equal. No row closes yet. Root lease released,
+CCowned99599 stopped/8118free/sourceclean. Original09 is issued from1e1; all
+remaining A/include/mixed and unsupported native prompt obligations remain.
+Cap2/5 and all in-app-only constraints are unchanged.

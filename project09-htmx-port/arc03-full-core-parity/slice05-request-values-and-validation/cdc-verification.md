@@ -148,3 +148,32 @@ Issued iteration08 at ffd18c32 now advances original B49 plus three cache cases
 from b8, independently of prompt proof. Original A/mixed obligations remain
 assigned. Same roles, source lease, full143+mixed denominator and cap2/5 hold;
 no later slice source or integration/publication is authorized.
+
+## B08 bounded native reconciliation and09 continuation
+
+CDC accepts the bounded B08+13 underlying behavior packet at1e1c932d, following
+independent source/body verdict and root's actual three-mode52/52. This covers
+49 original vals/vars/header bodies plus three cache cases through native events,
+requests and DOM; exact public on/off callers stay09 and mixed composition is
+still outstanding. Root primary5fda1bef7d74da02df746745164857629faec377daa05e9b2702ffb4d316052b
+records156 initial zeros and156 terminal histories,153 actual requests total.
+Each mode has48 namedPOST+3 namedGET, each1, only delayed vals330zero. The
+per-key actual method crosswalk supplies separate evidence: inline passed never
+grades its recorded actualMethod. That predicate limitation is retained, not
+silently repaired or made raw green. Headers69/139 actual bodyi1=test/headerbest
+correct08's earlier false blanket claim; other10headerbodiesempty. All three
+cache fields absent/true/foo, eval-disallowed events and real delayed Event/
+config veto agree; candidate console logging differs as already owned06.
+
+Root independently ran exact1e1 absent-dist test-suite1662/76 and canonical
+Make1662/76+482docs/build/lint, exit0 with clean detached source. Actual lib/config
+bytes equal f417 product whose audited419e build/dist/generated-manifest consumer,
+no-import/core graph and genuine staged-adapter IIFE passed. All nine native
+served assets were re-read unchanged. Complete5/3 actual HTTP linked graphs
+passed; first uncommitted bare-object arrow syntax failure and emission-safe
+Lykn workaround remain in CC reproduction. No generated JS was hand-edited.
+
+Root released the byte lease, CC stopped owned99599/session63617 and verified
+8118free/sourceclean. Original09 activates now from1e1, no native prompt result
+needed. All six RV rows/full143+mixed remain OPEN. No later source, new prompt
+variant, integration/publication or corrective-budget reset is authorized.

@@ -440,3 +440,46 @@ The terminal manifest SHA256 is
 `b8df48d69e768a508e0fbc23fc40ecec28f86909c93fd169ac752cab1acd1fab`.
 The confirmation evidence supports continuing the separate request-values
 and headers work in-app. Native prompt acceptance remains open.
+
+## Request expressions, headers, and GET cache controls
+
+Source `1e1c932d4519bd885a925e758b5c2fefdc0b8442` adds five fixture files
+to product pin `f417026e1d07245e9d16c6db7d3b95260e7d1348`. The pinned
+CLI's real build/dist, staged consumer and no-import control, core module
+graph and real browser adapter passed on the product pin. The served
+runtime and adapter bytes match those independent outputs. All nine
+served files were byte-identical before and after the browser runs.
+
+I used `s05-b08-1e1c-upstream-01`, `s05-b08-1e1c-esm-01` and
+`s05-b08-1e1c-global-01` in the in-app browser in that order. One trusted
+Run per page drove 52 DOM clicks per mode. All three pages completed
+**52/52 source cases** (26 hx-vals, 11 hx-vars, 12 hx-headers and three
+GET cache controls). I read 156 initial zero keys and 156 terminal
+histories directly. The fixture displays the actual method but leaves it
+outside the case predicate. I independently matched the method to every
+receiver key. Each mode issued exactly one POST in each of the 48
+sending expression/header cases, and exactly one GET for each GET
+control. The only zero was vals330, for 153 total actual requests.
+Its delayed cancellation receipt matched across modes, including the
+original Event identity and actual configRequest veto.
+
+For headers69 and139, the form sent `i1=test` and the separate custom
+header was `i1: best`. Each cache control sent one GET with an empty
+body. The key was absent for get88, `true` for the id-less target in
+get105 and `foo` for get122. The disabled-evaluation cases vals272,
+vals295 and vars155 each observed one expected event and no value
+fields in all modes. Upstream also printed three expected
+`htmx:evalDisallowedError` diagnostics. Packaged ESM and classic printed
+no warnings or errors and reported the same three events.
+
+The browser case vectors differed in seven initial markup strings only,
+each containing the actual mode/run-specific receiver URL retained in
+a form field. The preflight link check caught an unsupported generated
+helper syntax while the fixture was being authored. The revised fixture
+linked and completed the recorded in-app runs.
+
+Raw snapshots and assets are in
+`/private/tmp/lykn-p09-s05-confirm.YuNSdd/b08-native/`. Terminal SHA256:
+upstream `47f33439ee629ff2a4a44bc9a7eb899a4db4f2df7b548ef1908891603413a051`,
+ESM `4f5494cf07adb0a50bd0b88ff0d94f8b4b1b66dbfd1acf34344909497caab375`,
+classic `649d4b9c1f47a6bef0ed462f850aea167693a160b9c468e19cf26886e539f63d`.
