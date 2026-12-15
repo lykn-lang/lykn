@@ -869,3 +869,62 @@ diagnostics remain preserved and need explicit acceptance/disposition; they
 are not product-failure evidence. Accordingly, I do not recommend closing
 any TR row or accepting full S04 in this checkpoint. Timed S11 remains gated
 on independent full S04 acceptance.
+
+## Iteration08 result and final independent recommendation
+
+This addendum supersedes the preceding provisional recommendation, while
+preserving its contemporaneous evidence and raw outcomes. I independently
+verified source `b9f0b7187d812823d6b4158810633f4ebb7a9851`: relative to
+`8015ca734ecbdfa50f33d17c2c05186b6cf95a9b`, the only changed path is
+`examples/htmx/arc03-trigger/runner.lykn`, and its complete diff is the four
+approved initial-text arguments changing from `Not Called` to `Requests: 0`.
+All IDs, actions, selectors, predicates, counts, waits and post-action expected
+values remain unchanged. The correction aligns the initial DOM expectation
+with the pinned source case's initial owner text; it changes no runtime or
+product source.
+
+I read the sealed root receipt, SHA-256
+`05309eec4e6c2432319c9554fc60ff25c608f28ae280759c947d117faf711004`. Root's
+independent compiler output for the changed runner
+(`/private/tmp/lykn-p09-a03-gate.ssmkTR/s04-b9f0b718-runner-independent.js`,
+SHA-256 `3ee1a22a7b496c4dc40a46182d7d2a840edef5cbbd3231d6bd0717ff23374e31`)
+matches the served runner byte for byte and contains only those four literal
+changes. Both complete HTTP graphs include the corrected assertion and use
+fresh concrete module URLs; global graph SHA-256 is
+`f59389d3b933a0d97d95664f09efe6ccd6b1757153b23f0c95c7eff20583cdc5`, ESM is
+`d27e4bc6b174e4a13d9c6e8dc1328b7a75df8f7a5326ef508416ca46dee01ffd`. The
+seven other served assets equal the retained 8015 assets.
+
+On the original C group only, root ran one native Run in each of upstream, ESM
+and genuine classic. Each run executed 20 programmatic clicks and two actual
+Event dispatches. All 126 checks passed in each mode (378 total), with
+identical vectors. The four corrected initial text checks each observed actual
+and expected `Requests: 0`; the three negative stages remained zero and the
+matching target produced count1 and `Requests: 1`. Root's independent readback
+of all 45 fresh receiver keys shows 18 real GETs per mode, correct mode/run
+routes, empty bodies and `HX-Request: true`; all three shared CSS histories
+preserve the `second` and `other` owners and targets on their same case URL.
+The original raw C122/126 outcomes and their 12 historical expectation
+mismatches remain preserved at the earlier pin; they are superseded by the
+corrected exact run, not rewritten.
+
+The exact b9f0 standalone no-dist `make test-suite` passed 1,662 tests and 76
+steps, and canonical `make check` passed those plus 482 documentation tests,
+build and lint; both exited 0 on a clean detached checkout. The only source
+change is the C fixture runner, so the unchanged D source and its prior
+12/12-per-mode evidence remain applicable. Runtime, manifest, README and
+package inputs are byte-identical to 8015; its previously reviewed build/dist,
+generated-manifest consumer, no-import/core graph, genuine IIFE, and full
+ordinary/shared behavior evidence retain exact-input applicability. D's prior
+raw receipt remains separate; no D replay occurred in iteration08.
+
+With the four fixture-oracle defects corrected and the full 45+15 assertion
+map already reconciled, I now recommend accepting this bounded S04 slice and
+support all six S04 criteria. TR-01 through TR-06 are supported by the mapped
+source bodies and actual evidence recorded above. This recommendation retains
+the earlier case111 timing diagnostics under the explicit same-byte decision,
+all pre-correction C failures at their original pins, and the separate future
+owners: private APIs S09, complete values/validation S05, queue policy S06,
+timed/viewport behavior S11, and SSE Arc04. No S11 implementation or native
+result is claimed. CDC owns formal closure and the S11 lease transfer; this
+review does not claim complete Arc03 core parity or release readiness.
