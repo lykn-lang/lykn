@@ -3,7 +3,7 @@ project: project03-language-evolution
 arc: arc04-qualified-adts
 slice: slice10-typed-boundary-prerequisites
 status: active
-version: "1.8"
+version: "1.9"
 depends-on: [slice08-native-resolved-owner-case-unit, slice09-public-resolved-owner-case-unit]
 ---
 
@@ -42,6 +42,14 @@ production lowering remains the next TB-02 implementation outcome.
 The accepted binding prerequisite has since fast-forwarded to
 `release/0.6.x` at `e4d431b7`. [Delivery 04](cc-prompt-iteration04.md)
 implements and verifies the ordinary callable stage on that base.
+Delivery 04 uses two Luna 6 High implementation contexts for the
+disjoint native and public compiler paths. They share the Source
+fixture and the combined validation gate. Sol 6.1 High reviews
+the integrated result independently.
+[Delivery 04 verification](artifacts/ordinary-callable-delivery.md)
+accepts the ordinary projection at `d0249127`. Generator, async,
+and iterator-crossing formal setup remain open under TB-02. The
+existing TB-03 and wider composition obligations still apply.
 
 Luna completed the source and fixture intake. Sol independently checked
 the source and Book pins, existing predicate and assertion paths, and
@@ -137,3 +145,5 @@ Arc06.
   exact gate evidence and the public expanded binding witness.
 - 2026-12-14 v1.8. Record prerequisite release promotion and open the
   ordinary callable implementation with independent review.
+- 2026-12-14 v1.9. Accept the bounded ordinary-callable projection and
+  preserve exact canonical, cold and bundle verification.
