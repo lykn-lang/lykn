@@ -425,20 +425,22 @@ changing source behavior or weakening the control. The original upstream b1e
 7/8 failure remains preserved as the incorrect assumed-quarter flag oracle; it
 does not overwrite this approved successor result.
 
-All actual config/send/swap/completion chains were linked by request-config and
-XHR identity. The root additionally checked the actual ordinal order
+All actual nested half/zero-threshold config/send/swap/completion chains were
+linked by request-config and XHR identity. The root additionally checked the
+actual ordinal order
 `configRequest < beforeRequest < beforeSend < beforeSwap < afterSwap <
-afterRequest < afterOnLoad` for every delivered request. No required phase
-ordering is inferred from identity alone. The 1272 syntax event metadata
+afterRequest < afterOnLoad` for every delivered nested half/zero-threshold
+request. No required phase ordering is inferred from identity alone. The 1272 syntax event metadata
 preserved the strict null contract: `detail.source` was absent/undefined, not
 explicit null. Upstream printed three expected syntax messages; ESM/classic
 console snapshots had no errors or warnings, although all three genuine syntax
 events were present in their DOM traces. Generic console logging remains the
 named Slice06/FC-03 scope, not an S11 logging claim.
 
-The exact b1e detached no-dist `make test-suite` and canonical `make check`
+The exact eb1 detached no-dist `make test-suite` and canonical `make check`
 passed with 1,662 tests/76 steps and 482 documentation tests, exit 0 and clean
-trees. The stage/consumer/no-import/core graph/IIFE proof remains the actual c9
+trees; the earlier b1e gates also passed as recorded above. The
+stage/consumer/no-import/core graph/IIFE proof remains the actual c9
 product package, to which these fixture-only changes apply because product
 package inputs are byte-identical. Three-mode postflight reconciled all 108
 receiver keys; each mode had five empty-body GET200 requests, with counts
