@@ -251,3 +251,37 @@ Both exited 0 and the checkout remained clean. These checks add final source
 gate coverage for the exact-tree successor; the root receipt explicitly says
 the original geometry packet still requires its own exact final gate. No
 viewport case, TT row or full S11 completion is accepted by this addendum.
+
+## Revealed source witnesses (bounded; IO still pending)
+
+I reviewed the sealed root receipt `root-ui-receipts.md` at SHA256
+`d9ae3669eeac260126d5380d7e1083598483f809d31758824a96b08473fdb846` against
+the exact fixture `efe204883913d7761b055641bec7541a1ba242de`. The root preserved
+the earlier `/classic.js` staging 500 and c314 duplicate-binding graph failure,
+then records nine actual HTTP 200 assets and complete five/three/one-module
+driver/observer graphs for efe. The product files remain unchanged from c9;
+the c314 stock gates apply to its source tree, but this receipt does not claim
+that exact `efe` received its own full Make gate.
+
+Across pinned upstream, staged ESM and genuine classic, the six revealed
+declarations 1012/1026/1059/1080/1088/1103 plus wildcard follow-through143
+passed 7/7 per mode with identical ordered vectors. The actual 1012 adaptation
+uses two untrusted, bubbling `CustomEvent('revealed')` dispatches and retains
+the separate `htmx.trigger` method obligation under S09. For 1026 and 1059,
+all runs started at `scrollY=0`, with initial target top 1064.875 beyond the
+720 px viewport. The measured post-scroll boxes had top 699.875 and bottom
+719.875, visibly intersecting the viewport. The 1059 path recorded its real
+revealed marker and empty/no-request state before processing the node. The
+fixed-visible 1080/1088 markers were read synchronously before awaiting their
+responses. For 143, the actual global `foo` became true immediately, and the
+real POST's configRequest carried the `revealed` triggering Event.
+
+I independently checked the raw terminal receiver history. Each mode made
+seven GETs and one empty-body POST; 1088 had two GETs, 1103 had zero, and all
+other selected keys remained zero. All 96 initial keys were empty and all 96
+terminal keys reconciled, for 24 actual 200 requests total. The eight
+`revealed` traces per mode comprise two fixture events and six product events,
+including the unrelated-name event that correctly produced no configRequest.
+These are bounded actual source-body and viewport observations. The four
+IntersectionObserver cases remain pending, as do the complete 23-declaration
+map, full final gates for efe, all TT-row dispositions and full S11 acceptance.
