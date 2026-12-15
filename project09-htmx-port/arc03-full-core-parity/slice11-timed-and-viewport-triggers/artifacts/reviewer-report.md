@@ -303,16 +303,16 @@ For the final IO packet, the current 23-body disposition is:
 | 1004 | Negative load filter leaves `Load Me!` and has zero receiver requests. |
 | 1012 | Two empty owners receive separate untrusted bubbling `revealed` CustomEvents and exact responses. Direct `htmx.trigger` calls remain S09. |
 | 1026 | Real offscreen→viewport scroll and response observed. The separate same-byte timing receipt records afterProcess→afterSwap upper bounds of 196/197.3/195.4ms across upstream/ESM/classic, all within the source's 250ms callback; direct `htmx.trigger(body, 'scroll')` remains S09. |
-| 1042 | Pending native IntersectionObserver witness; retain the original headless-only provenance and no-UA-spoof adaptation. |
+| 1042 | Actual in-app native IntersectionObserver adaptation delivered `test`; the original `HeadlessChrome` condition was false and no UA spoof was used. |
 | 1059 | The approved genuine-unprocessed-node adaptation observes the marker while the target is empty, then processes and observes the real response. This supports the underlying reveal-before-process behavior; it intentionally does not execute the private `initHash` deletion, the original 250ms setup wait, or its 10ms fixture completion wait. `initHash` remains S09. |
 | 1080 | Synchronous initial `foo`, automatic fixed-visible reveal and exact `test 1` are observed. |
 | 1088 | Synchronous `foo`, reveal `Requests: 1`, then a separate click `Requests: 2` are observed. |
 | 1103 | Fixed visible unrelated `revealedToTheWorld` leaves `foo`, with no configRequest or receiver request. |
 | 1144 | Real naked delay changes `foo` to `bar` without a business request. The separate same-byte timing receipt records click→`htmx:trigger` at 11.8/12.8/11.0ms across upstream/ESM/classic, within the source's 50ms callback. Public `htmx.on/off` remains S09. |
 | 1161 | Same inserted child is `Response` at afterSwap/afterProcess and `Done` at its delayed trigger after target handling; actual delay is about 51–55ms. |
-| 1240 | Pending valid-but-unmatched `root:{form input}` no-syntax-error case, separate from positive clipping-root geometry; original event/private helper methods remain S09. |
-| 1256 | Pending no-syntax-error check for `intersect threshold:0.5`, separate from the real full→quarter threshold discriminator; original event helpers remain S09. |
-| 1272 | Pending native syntax event. Chai's original strict `source !== null` allows undefined; do not strengthen it to require defined/present source or exact error count. |
+| 1240 | Valid unmatched `root:{form input}` emits no syntax error or request. Separate actual non-ancestor selected-root and default-root controls discriminate the root behavior; original event/private helper methods remain S09. |
+| 1256 | `intersect threshold:0.5` emits no syntax error. Native half-threshold entries move 0/false→1/true→.25/false→1/true; quarter makes no request and return-full makes the second request. Threshold0 records only 0/false→1/true and remains at one request. Original event helpers remain S09. |
+| 1272 | Three genuine syntax errors were observed. `detail.error` is own/string `htmx:syntax:error`; tokens are `:`, `.`, and undefined; `detail.source` is absent/undefined, satisfying the original strict `source !== null`. No defined-source or exact error-count criterion is added. |
 | 1343 | Trailing-space load 0→1 then separate click to 2 is observed. |
 | 1358 | Actual timeout value is defined before removing the trigger and undefined after processing; the unchanged target and no request are checked after the source's 30ms window. |
 
@@ -341,8 +341,9 @@ input remains c9 by unchanged runtime/package files. The IO-specific full
 module graphs and native receipts are still pending. The direct
 `htmx.trigger`, `htmx.on/off`, private `makeEvent`, and `initHash` method
 assertions retain their S09 owner; general queue behavior remains S06. The
-four IO declarations and their final exact fixture/package/gate receipt remain
-open, as do CDC disposition of all six TT criteria and full S11 acceptance.
+The original final IO receipt was still pending at this checkpoint; the sealed
+follow-through below supersedes that status. Six TT-row disposition and full
+S11 acceptance are addressed in the independent final review below.
 
 ## Held IO packet and proposed one-pass scope
 
@@ -395,3 +396,68 @@ authorization. Its single upstream-first run, conditional same-byte ESM and
 classic runs, preserve-old-failure rule, exact 9-row schema, full key reads,
 gates and stop conditions are appropriately bounded. No source edit, native
 action, S11 acceptance, or TT-row closure is implied here.
+
+## Final IO receipt and six-row reconciliation
+
+I reviewed root's sealed primary `root-ui-receipts.md`, SHA256
+`a3b59b17a5f767334b248709d6b63bd6ea575055afde5a553787c25780b711d0`, against
+the immutable fixture `eb1d2dddb8130103ff2c6f62331540eb06f90020`, the exact
+native emitted runner/observer I independently compiled in
+`/private/tmp/lykn-s11-review-FnZXTs`, the pinned source map and all prior
+receipts. The source delta from b1e was limited to the authorized runner and
+observer. My emitted runner/observer hashes
+`4e5e35a114153d13391eb22d6ba3f2a2cc610d3a376e47493e5e2b3823920912` and
+`69d8dd38233f97d0c0d36f61052b6980475aae5e96dd66a4aa6d373cad64a040` match
+the root's hashes. I confirmed strict `!== null` emission, actual `Array.length`
+reads, full native entry snapshots, and callback-local `found` scope. The root
+independently verified all nine served HTTP assets and complete five, three
+and one-module graphs on frozen bytes.
+
+Upstream ran first, then ESM and classic ran once each on the same candidate.
+Each native run executed nine of nine rows with identical results. Four original
+declarations and three previously passing controls remained passing. The
+revised half row captured the actual native sequence 0/false, 1/true,
+.25/false, 1/true. No product request or lifecycle chain occurred at quarter;
+the return-full entry produced the second matched request. The zero observer
+recorded only its initial 0/false and full 1/true entries, no quarter or return
+entry, and stayed at one request. This closes the earlier evidence gap without
+changing source behavior or weakening the control. The original upstream b1e
+7/8 failure remains preserved as the incorrect assumed-quarter flag oracle; it
+does not overwrite this approved successor result.
+
+All actual config/send/swap/completion chains were linked by request-config and
+XHR identity. The root additionally checked the actual ordinal order
+`configRequest < beforeRequest < beforeSend < beforeSwap < afterSwap <
+afterRequest < afterOnLoad` for every delivered request. No required phase
+ordering is inferred from identity alone. The 1272 syntax event metadata
+preserved the strict null contract: `detail.source` was absent/undefined, not
+explicit null. Upstream printed three expected syntax messages; ESM/classic
+console snapshots had no errors or warnings, although all three genuine syntax
+events were present in their DOM traces. Generic console logging remains the
+named Slice06/FC-03 scope, not an S11 logging claim.
+
+The exact b1e detached no-dist `make test-suite` and canonical `make check`
+passed with 1,662 tests/76 steps and 482 documentation tests, exit 0 and clean
+trees. The stage/consumer/no-import/core graph/IIFE proof remains the actual c9
+product package, to which these fixture-only changes apply because product
+package inputs are byte-identical. Three-mode postflight reconciled all 108
+receiver keys; each mode had five empty-body GET200 requests, with counts
+1042/default-root/half-threshold/threshold0 = 1/1/2/1 and all other 32 keys
+zero. No fixtures entered the stage.
+
+On this evidence, I independently recommend acceptance of the six bounded S11
+criteria:
+
+| TT row | Review disposition | Boundary retained |
+| --- | --- | --- |
+| TT-01 delay/throttle | Supported by real same-task 10ms bursts, native 100ms controls, actual HTTP/DOM phases and the 50ms/250ms trace reconciliation. | General queue policy remains S06. |
+| TT-02 load/filter/lifecycle | Supported by load true/false, undefined request Events, process follow-through, inserted Response→Done and API423/wildcard136 evidence. | Direct method assertions remain S09. |
+| TT-03 polling/286/cleanup | Supported by real polling, accepted and no-swap 286, filter, cancellation/tick observations, and defined→undefined timeout cleanup. | General request queue composition remains S06. |
+| TT-04 revealed | Supported by fixed/scroll/unprocessed geometry, markers, paired click and unrelated-name control, plus wildcard143. | Direct helper/private state methods remain S09. |
+| TT-05 intersection | Supported by four source declarations, valid root/threshold controls, native full entry arrays and root/threshold return sequence in all modes. | 1042 is an explicitly named in-app adaptation; syntax console logging remains Slice06/FC-03. |
+| TT-06 map/package/regressions | All 23 mapped declarations and API423/wildcard follow-through have bounded evidence; package/no-import/IIFE, selected ordinary regression controls, complete graphs and exact gates are attributed to their actual source inputs. | This does not accept all 862 ordinary declarations, Arc03 full core, API09 method calls, queue06 policy or SSE04. |
+
+This is a distinct bounded reviewer recommendation; CDC remains responsible for
+formal ledger closure and the separate retrospective. It closes no S09, S06,
+FC-03, Arc04 or future full-core obligation, and does not authorize S05 source
+dispatch by itself.
