@@ -170,3 +170,24 @@ deltas as supplementary measurements, not an exact original fixed-setup claim.
 IO authorship continues concurrently in its own source/8118 lease. This required
 evidence collection changes no source or acceptance predicate and is not another
 corrective pass; the recorded five-return limit remains binding.
+
+The six-page verification-only lane is sealed at root primary SHA256
+a352d27551f29af0f641fb7fd4eafce90f322efcf4aaec2ff5b15d8632382299.
+All existing lifecycle10/10 and revealed7/7 vectors match across three modes;
+all192 terminal key histories are preserved. Exact1144 click→trigger values
+are11.80000114440918/12.799999237060547/11ms.1026 afterProcess→afterSwap upper
+bounds are196/197.30000114440918/195.39999961853027ms, each sufficient for its
+250ms post-scroll source bound.1059 supplementary deltas are approximately
+1.4/1.1/1.4ms; original fixed setup/private state operations remain explicitly
+unexecuted scaffolding. No source edits, variants or retry occurred. Full DOMs
+were retained in separate tabs; exact scoped traces and full assertion vectors
+were exported durably, while the documented tool limit prevented exporting the
+entire approximately198KB unscoped DOM payload. No clipboard/alternate-browser
+workaround was used. The isolated owned8124 listener is stopped.
+
+Exact b1e5f50a2c79ecb6c781f4e36a0ddd88be6aa929 final-candidate repository gates
+pass in root's clean detached checkout: standalone make test-suite from absent
+generated dist1662/76 and canonical make check same plus482 documentation cases,
+both exit0. These gates do not establish IO behavior; eight IO row outcomes are
+still pending. Actual c9 package/consumer proofs apply only by unchanged product
+inputs, not by an invented fresh consumer run at b1e.

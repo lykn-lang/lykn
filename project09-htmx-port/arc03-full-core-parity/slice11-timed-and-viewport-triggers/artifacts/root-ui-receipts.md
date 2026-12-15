@@ -534,3 +534,90 @@ GETs and one POST, **24 real HTTP requests** in total, with zero counts on all
 other keys. Direct receiver responses, fetched bodies and actual HTTP link
 logs are retained in `/private/tmp/lykn-p09-a03-gate.ssmkTR/s11-efe2/`.
 The controlled browser/serving lease was released after postflight.
+
+## Scoped original timing-window verification
+
+CDC issued a verification-only packet for the original1144 and1026 source
+timing details, with1059 supplementary, while original IO work proceeded.
+I archived the exact already-browser-verified efe fixture source into an
+isolated scratch tree, freshly compiled all six with the audited native
+compiler and copied the actual audited c9 stage and genuine IIFE. All nine
+actual served assets matched the earlier efe bodies byte-for-byte. Fresh
+complete HTTP graphs linked at five/three/one modules. The owned verification
+listener was PID6986/session8543 on loopback8124. I read192 actual empty keys
+across the six fresh pages before any behavior action.
+
+I ran one existing native Run per route/mode exactly once, six native Runs
+total. Three lifecycle routes completed10/10 and three revealed routes
+completed7/7. The complete raw DOM receipts were retained in six separate
+in-app tabs during extraction. Scope-specific raw event, ordinal and time
+fields together with every executed assertion vector were copied into this
+receipt. The browser tool's documented file surface does not export an
+arbitrary full DOM receipt to local disk. Unscoped raw DOM blobs
+(51,695–197,679 bytes apiece) were kept on their respective tabs while the
+timing evidence was written, with no further navigation of those tabs.
+
+All `s11-time-lifecycle-{upstream,esm,global}-01` assertion rows had actual
+and expected literal true with executed/pass true. Their ordered case vector
+was poll245 three times; naked1144; inserted1161; API423; filter466;
+timeout-removal1358; no-swap control; wildcard136. All
+`s11-time-revealed-{upstream,esm,global}-01` rows likewise had actual and
+expected literal true with executed/pass true, in the order1012,1026,1059,
+1080,1088,1103,143. The prior pending sets stayed the same in each route.
+
+The 1144 subject had no beforeRequest, configRequest, beforeSend or receiver
+entry; all three raw scoped events had `Submit` text and were untrusted
+(the fixture action was a real DOM click). Times in milliseconds were:
+
+| Ordinal | Event | Upstream | ESM | Classic |
+| ---: | --- | ---: | ---: | ---: |
+| 46 | `htmx:afterProcessNode` | 334.3000011444092 | 338.6000003814697 | 321.4000015258789 |
+| 47 | `click` | 334.5 | 338.70000076293945 | 321.6000003814697 |
+| 48 | `htmx:trigger` | 346.3000011444092 | 351.5 | 332.6000003814697 |
+
+| Owner | Ordinal | Event | Upstream | ESM | Classic |
+| --- | ---: | --- | ---: | ---: | ---: |
+| 1026 | 23 | `htmx:afterProcessNode` | 113.70000076293945 | 103.5 | 108.89999961853027 |
+| 1026 | 24 | `htmx:trigger` | 308.3999996185303 | 299.70000076293945 | 303.20000076293945 |
+| 1026 | 25 | `htmx:configRequest` | 308.5 | 299.70000076293945 | 303.29999923706055 |
+| 1026 | 26 | `htmx:beforeRequest` | 308.5 | 299.8000011444092 | 303.29999923706055 |
+| 1026 | 27 | `htmx:beforeSend` | 308.70000076293945 | 299.8000011444092 | 303.29999923706055 |
+| 1026 | 28 | `revealed` | 308.70000076293945 | 299.8000011444092 | 303.3999996185303 |
+| 1026 | 29 | `htmx:beforeSwap` | 309.5 | 300.70000076293945 | 304.20000076293945 |
+| 1026 | 30 | `htmx:afterSwap` | 309.70000076293945 | 300.8000011444092 | 304.29999923706055 |
+| 1026 | 31 | `htmx:afterRequest` | 309.70000076293945 | 300.8000011444092 | 304.29999923706055 |
+| 1026 | 32 | `htmx:afterOnLoad` | 309.70000076293945 | 300.8000011444092 | 304.29999923706055 |
+| 1059 | 33 | `htmx:trigger` | 523.0 | 516.2000007629395 | 521.6000003814697 |
+| 1059 | 34 | `htmx:configRequest` | 523.1000003814697 | 516.2000007629395 | 521.7000007629395 |
+| 1059 | 35 | `htmx:beforeRequest` | 523.1000003814697 | 516.3000011444092 | 521.7000007629395 |
+| 1059 | 36 | `htmx:beforeSend` | 523.2000007629395 | 516.3000011444092 | 521.7000007629395 |
+| 1059 | 37 | `revealed` | 523.3000011444092 | 516.3000011444092 | 521.7000007629395 |
+| 1059 | 38 | `htmx:afterProcessNode` | 523.3000011444092 | 516.3000011444092 | 521.7000007629395 |
+| 1059 | 39 | `htmx:beforeSwap` | 524.5 | 517.3000011444092 | 522.8999996185303 |
+| 1059 | 40 | `htmx:afterSwap` | 524.7000007629395 | 517.4000015258789 | 523.1000003814697 |
+| 1059 | 41 | `htmx:afterRequest` | 524.7000007629395 | 517.4000015258789 | 523.1000003814697 |
+| 1059 | 42 | `htmx:afterOnLoad` | 524.7000007629395 | 517.4000015258789 | 523.1000003814697 |
+
+For each mode the phase projections also agreed on these exact values:
+1026 request configuration ordinal3, XHR ordinal3 on request/send/swap and
+completion;1059 ordinal4 for both at those respective phases. Both
+configRequest events have triggeringEvent type `revealed`. BeforeRequest and
+beforeSend carry XHR status0 and the response phases status200. The pre-swap
+text is empty; afterSwap through afterOnLoad shows literal `test`. All the
+scoped reveal events in these traces are untrusted product events.
+
+1144 click-to-real-trigger elapsed 11.80000114440918 / 12.799999237060547 /
+11.0 ms, under the original50ms in upstream/ESM/classic order. Because the
+1026 fixture called real scroll after process, the afterProcess→afterSwap
+readings 196.0 / 197.30000114440918 / 195.39999961853027 ms are upper bounds
+on actual scroll-to-render time, each under the original250ms. The1059
+genuine-uninitialized adaptation's post-process→swap supplementary readings
+were 1.3999996185302734 / 1.1000003814697266 / 1.3999996185302734 ms. Its
+original fixed 250ms setup and private method mutation remain separate.
+
+Direct postflight reconciled all192 actual receiver keys, with expected
+mode/case, methods, sequence, empty bodies and observed timestamps. The
+three lifecycle routes total99 requests and three revealed routes total24.
+In particular 1144 wire remained zero and 1026/1059 each recorded exactly
+one 200 GET for every mode. Full wire snapshots are under
+`/private/tmp/lykn-p09-a03-gate.ssmkTR/s11-literality/actual/`.
