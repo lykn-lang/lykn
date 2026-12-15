@@ -102,3 +102,116 @@ V8 15.0.245.2-rusty/TS6.0.3 at
 b3ac3bd206e48c26026cadd80c1367e96c149f9c66130952382a642b09fa8a71.
 The committed primary inventory wc -l returned143. None of these metadata
 checks establish new product runtime behavior or final package acceptance.
+
+## Resumed full-population execution design, 2026-12-15
+
+Preparation only, not a new source lease. Iteration07 C2 is current. CDC has
+re-read immutable complete A68 and B49 primary bodies (parameters12–end,
+include11–end, params11–end, vals11–end, vars11–end, headers11–end), public
+API567/587, and the mapped ordinary/ajax/shadow/headers/events bodies for the
+following concrete packets. No primary unsafe stimulus was identified; unsafe
+findings remain static-only and exact shared methods keep their named owners.
+The existing per-declaration tables in reviewer-report remain the body map.
+
+### B49 census
+
+Use all49 original declarations, one isolated native DOM/HTTP scenario per
+path+line, with source literals/topology and every nested assertion preserved.
+All are POSTs except vals330: actual click delay10ms, configRequest cancellation,
+actual original Event/target id and parameter test, zero send. Therefore48 sends
+plus one canceled zero key/mode. Keep original response Clicked! and target
+node; do not replace all targets with a generic output. The12 headers cases
+have exact custom headers and empty body; vals/vars body strings are distinct.
+
+Specific traps: vars155 actually uses hx-vals javascript:, despite its title.
+Vals48's original foo() expression is immutable data; define the harmless
+window.foo function in Lykn and restore it afterward. Vals368 owner.dataset must
+contain only its source data-i1 attribute, not fixture metadata (put mode/run
+outside owner). Vals272/295 and vars155 require actual evalDisallowedError and
+missing evaluated key while still sending a normal response; on/off method
+calls remain09, so use scoped native listeners and disclose that adaptation.
+Vals330 uses real timer/event identity and cancellation, not a fake wait or an
+assertion that happened before the delayed callback. Null is text 'null';
+objects are compact JSON; local/parent/unset values and input/vars precedence
+need exact inclusion AND exclusion. Numeric42 is wire text42. Restore allowEval
+and globals between scenarios; actual replaceChildren cleanup avoids duplicate
+ids/external listeners. Capture scalar phase snapshots before mutation/await.
+
+Use separate functions or case data for same-scope bindings; avoid a monolithic
+function with repeated const names. Expected constants come from source tests,
+not a second collector/evaluator. Actual origin URLSearchParams/FormData parses
+real bytes. Await actual DOM/afterRequest, then read origin history; no native
+request races or queue06 behavior is needed here. Derive emitted assertion count
+before the handoff and expose all49 source IDs; no arbitrary green unit total.
+
+### A68 collector/include/filter/public-value census
+
+Retain C1 exact method203/220/231 and native File337/365 follow-through with their
+recorded source/GET-wire limitations. Imperative File392/private getInputValues
+and urlEncode callers keep09; underlying native semantics must still be proved.
+For remaining parameter cases, public htmx.values uses identical source form/
+input/topology and source get/post selection; private API substitution is an
+explicit shared-owner adaptation, never a silently completed method assertion.
+Repeated and empty values are captured as actual scalar pairs/length before any
+proxy mutation; do not spread or Array.from the special repeat-array proxy.
+
+Public API567 can use the exact hx-post form/typesubmit rather than earlier
+button-only adaptation: perform click, collector/get, remove submitter, JSON and
+Object.assign captures synchronously before first await, so actual XHR load
+cannot interleave. Then await the real one request/completion. No held service or
+fake result is necessary. API587 preserves every intermediate retained-array and
+fresh-proxy observation before the next mutation; generic return undefined,
+push, replacement, indexed/nested-single normalization and unchanged Symbol tag.
+
+Additional source proxy forwarding is genuinely native: append/set actual Blob
+with optional filename, get actual File metadata/content; forEach can use the
+native Array.prototype.push callback with a real array thisArg, capturing native
+value/key/FormData arguments (no authored JS-this shim). Iterator→URLSearchParams,
+Object.assign, JSON, symbol and native method binding are checked separately.
+Do not assert an exception type where the original only catches an attempted
+Symbol tag write and checks the final value. The real form-associated custom
+class254 has already compiled from Lykn in the scratch recorded above; it must
+still run in the native DOM and actual formdata event before any acceptance.
+
+Include29 uses exact original field sets/targets.177/207 each preserve three
+selection states and three real204 responses;165 asserts success only, not file
+bytes. Preserve same-name identity dedup, related-form priority over outside
+same-name fields, data aliases, precise nested/wrapped extended selectors, and
+all inherit chain/stop/word-boundary cases. Fixture controls outside work area
+must have no named input values that hx-include='*' could accidentally collect.
+Each scenario tears down before the next and root queries inside an actual open
+ShadowRoot where applicable, not document.getElementById across the boundary.
+
+Params5 plus absent-filter control must capture native FormData identity and
+readback at configRequest: absent/*/not share underlying filtered/unfiltered
+object; not already deletes excluded keys from unfiltered. none/allow-list have
+new filtered FormData but unchanged unfiltered fields. Both public proxy objects
+remain distinct in every branch. Wire exact body/order is additional proof,
+not a substitute for identity. No cloning to make the expected identity easier.
+
+### Mixed values and final source follow-through
+
+Mapped ajax368/400/432/472/498/574 and actual shadow430/462/494/534/560 retain
+ALL intermediate selection/checkbox/radio/multiple-input states, not only final
+values.204 responses let original controls survive; await real completion before
+next stimulus. Actual form refs/associated controls/duplicate-name sequences/
+external submitter rebind after real outer swap/reset/default dialog method
+remain source-shaped. Use real open ShadowRoots and native association; do not
+emulate it. Reset captures values before native default reset and checks the
+live default value afterward.1295 needs two distinct actual current forms and
+the same external button, not repeated calls against a retained detached form.
+
+Core request headers14/24/34/44 and mixed config parameter/header mutation keep
+exact wire fields and real owner/Event identity. Events134 SubmitEvent/header
+semantics can use a real explicit hx-post form here, with exact hx-boost caller
+still08 and on/off09. Native root control is appropriate for that submit witness.
+C2 owns670 event cancellation/callback semantics; exact on/off stays09.
+
+Two known ordinary S05 source follow-throughs belong the next values directive,
+not frozen C2: add source getCacheBusterParam behavior before configRequest via
+filteredFormData.set('org.htmx.cache-buster', raw target id || 'true') for raw
+verb==='get'; and move empty/null request path→location.href normalization AFTER
+expression collection/filtering, immediately before request-options, as pinned
+source does. C2's raw confirmation detail path remains prior to this fallback.
+Keep cache false/true+no-id/true+id native request controls plus ordinary query/
+anchor fields. No lock06, API09, boost08 or response/swap scope is imported.
