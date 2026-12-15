@@ -1,0 +1,1318 @@
+diff --git a/README.md b/README.md
+index 010e61ba..fa9c4027 100644
+--- a/README.md
++++ b/README.md
+@@ -47,6 +47,10 @@ lykn run packages/my-app/mod.lykn
+ lykn test
+ ```
+ 
++Project creation is handled by the native CLI and does not need Deno. The
++generated project includes a copy of the CLI in `bin/lykn`; running its test
++suite still uses Deno.
++
+ ## Quick taste
+ 
+ The sample below imports `@lykn/consl`, a local source package that is not yet
+diff --git a/crates/lykn-cli/src/command_host/mod.rs b/crates/lykn-cli/src/command_host/mod.rs
+index 4b303359..34c1be30 100644
+--- a/crates/lykn-cli/src/command_host/mod.rs
++++ b/crates/lykn-cli/src/command_host/mod.rs
+@@ -322,8 +322,8 @@ mod tests {
+             }
+         }
+         assert_eq!(seen_core, core);
+-        assert_eq!(seen_native, ["fmt", "lint"].into_iter().collect());
+-        assert_eq!(seen_shipped.len(), 9);
++        assert_eq!(seen_native, ["fmt", "lint", "new"].into_iter().collect());
++        assert_eq!(seen_shipped.len(), 8);
+         assert_eq!(seen_host, ["help"].into_iter().collect());
+         assert_eq!(
+             seen_shipped.len() + seen_native.len() + seen_core.len() + seen_host.len(),
+diff --git a/crates/lykn-cli/src/command_host/native/mod.rs b/crates/lykn-cli/src/command_host/native/mod.rs
+index fb24da7c..1896408f 100644
+--- a/crates/lykn-cli/src/command_host/native/mod.rs
++++ b/crates/lykn-cli/src/command_host/native/mod.rs
+@@ -2,6 +2,7 @@
+ 
+ mod fmt;
+ mod lint;
++mod new;
+ 
+ use clap::{ArgMatches, Command};
+ 
+@@ -27,7 +28,7 @@ impl NativeRegistration {
+     }
+ }
+ 
+-static REGISTRATIONS: [NativeRegistration; 2] = [
++static REGISTRATIONS: [NativeRegistration; 3] = [
+     NativeRegistration {
+         name: "fmt",
+         parser: fmt::command,
+@@ -38,6 +39,11 @@ static REGISTRATIONS: [NativeRegistration; 2] = [
+         parser: lint::command,
+         handler: lint::handle,
+     },
++    NativeRegistration {
++        name: "new",
++        parser: new::command,
++        handler: new::handle,
++    },
+ ];
+ 
+ pub(crate) fn registrations() -> &'static [NativeRegistration] {
+diff --git a/crates/lykn-cli/src/config.rs b/crates/lykn-cli/src/config.rs
+index 6e3c6e08..535f555a 100644
+--- a/crates/lykn-cli/src/config.rs
++++ b/crates/lykn-cli/src/config.rs
+@@ -557,11 +557,30 @@ fn effective_from_root(root: &Path) -> Option<ProjectConfig> {
+ /// Write `project.local.json` with `entries` upserted into its `imports`
+ /// (creating the file if absent, updating keys in place, preserving order).
+ pub fn write_overlay(root: &Path, entries: &[(String, String)]) -> Result<(), String> {
++    write_overlay_with_display_root(root, root, entries)
++}
++
++/// Write project.local.json under an I/O root while reporting errors using a
++/// separate display-only root.
++///
++/// Existing callers should use write_overlay, which uses the same root for
++/// reads, writes, and diagnostics. This variant is for handlers whose invocation
++/// directory is distinct from the process working directory: root anchors
++/// filesystem access, while display_root appears only in error messages.
++///
++/// # Errors
++///
++/// Returns a descriptive error if the overlay cannot be written.
++pub fn write_overlay_with_display_root(
++    root: &Path,
++    display_root: &Path,
++    entries: &[(String, String)],
++) -> Result<(), String> {
+     let mut imports = read_overlay_imports(root);
+     for (k, v) in entries {
+         imports.insert(k.clone(), v.clone());
+     }
+-    write_overlay_file(&overlay_path(root), &imports)
++    write_overlay_file(&overlay_path(root), &overlay_path(display_root), &imports)
+ }
+ 
+ /// Remove `keys` from `project.local.json`'s `imports`; delete the file when it
+@@ -579,16 +598,20 @@ pub fn remove_from_overlay(root: &Path, keys: &[String]) -> Result<(), String> {
+     if imports.is_empty() {
+         std::fs::remove_file(&path).map_err(|e| format!("cannot remove {}: {e}", path.display()))
+     } else {
+-        write_overlay_file(&path, &imports)
++        write_overlay_file(&path, &path, &imports)
+     }
+ }
+ 
+ /// Render `{ "imports": { … } }` (4-space) to `path` — lykn fully owns
+ /// `project.local.json`, so it is generated deterministically.
+-fn write_overlay_file(path: &Path, imports: &IndexMap<String, String>) -> Result<(), String> {
++fn write_overlay_file(
++    path: &Path,
++    display_path: &Path,
++    imports: &IndexMap<String, String>,
++) -> Result<(), String> {
+     let body = crate::add::render_imports(imports, "        ", "    ");
+     let text = format!("{{\n    \"imports\": {body}\n}}\n");
+-    std::fs::write(path, text).map_err(|e| format!("cannot write {}: {e}", path.display()))
++    std::fs::write(path, text).map_err(|e| format!("cannot write {}: {e}", display_path.display()))
+ }
+ 
+ /// The `--config` path deno should use for **dev** (run/test): when a non-empty
+@@ -1442,6 +1465,10 @@ mod tests {
+         assert_eq!(imp2.get("a").map(String::as_str), Some("9"));
+         assert_eq!(imp2.len(), 2);
+         assert_eq!(imp2.keys().cloned().collect::<Vec<_>>(), vec!["a", "b"]);
++        assert_eq!(
++            std::fs::read_to_string(overlay_path(root)).unwrap(),
++            "{\n    \"imports\": {\n        \"a\": \"9\",\n        \"b\": \"2\"\n    }\n}\n"
++        );
+     }
+ 
+     #[test]
+@@ -1461,6 +1488,25 @@ mod tests {
+         assert!(remove_from_overlay(root, &["nope".into()]).is_err());
+     }
+ 
++    #[test]
++    fn overlay_write_reports_display_root_for_io_failure() {
++        let dir = tempfile::tempdir().unwrap();
++        let io_root = dir.path().join("io");
++        std::fs::create_dir_all(io_root.join("project.local.json")).unwrap();
++        let display_root = Path::new("shown/project");
++        let error = write_overlay_with_display_root(
++            &io_root,
++            display_root,
++            &[("testing".into(), "./packages/testing/".into())],
++        )
++        .unwrap_err();
++        assert!(
++            error.starts_with("cannot write shown/project/project.local.json: "),
++            "{error}"
++        );
++        assert!(error.contains("directory"), "{error}");
++    }
++
+     #[test]
+     fn effective_merge_local_wins_over_base() {
+         let dir = tempfile::tempdir().unwrap();
+diff --git a/crates/lykn-cli/src/main.rs b/crates/lykn-cli/src/main.rs
+index 4234e50d..b895dd70 100644
+--- a/crates/lykn-cli/src/main.rs
++++ b/crates/lykn-cli/src/main.rs
+@@ -213,14 +213,6 @@ enum Commands {
+         #[arg(last = true)]
+         deno_args: Vec<String>,
+     },
+-    /// Create a new lykn project
+-    New {
+-        /// Project name (kebab-case)
+-        name: String,
+-        /// Parent directory (default: current directory)
+-        #[arg(long)]
+-        path: Option<PathBuf>,
+-    },
+     /// Build all workspace packages to target/lykn/build/
+     Build {
+         /// Build the browser bundle (dist/lykn-browser.js)
+@@ -435,7 +427,6 @@ fn dispatch(
+             compile_only,
+             &deno_args,
+         ),
+-        Commands::New { name, path } => cmd_new(&name, path.as_deref()),
+         Commands::Build { browser, npm, dist } => cmd_build(browser, npm, dist),
+         Commands::Dist => cmd_dist(),
+         Commands::Add { specifier } => cmd_add(&specifier),
+@@ -1536,300 +1527,6 @@ fn cmd_publish(jsr: bool, npm: bool, dry_run: bool, no_build: bool, allow_dirty:
+     eprintln!("Done.");
+ }
+ 
+-// ---------------------------------------------------------------------------
+-// lykn new — project creation
+-// ---------------------------------------------------------------------------
+-
+-fn check_project_name(name: &str) -> Result<(), &'static str> {
+-    if name.is_empty() {
+-        return Err("project name cannot be empty");
+-    }
+-    if !name
+-        .chars()
+-        .all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '-')
+-    {
+-        return Err("project name must be kebab-case (lowercase letters, digits, hyphens)");
+-    }
+-    if name.starts_with('-') || name.starts_with(|c: char| c.is_ascii_digit()) {
+-        return Err("project name must start with a letter");
+-    }
+-    Ok(())
+-}
+-
+-fn validate_project_name(name: &str) {
+-    if let Err(msg) = check_project_name(name) {
+-        eprintln!("error: {msg}");
+-        process::exit(1);
+-    }
+-}
+-
+-fn write_file(path: &Path, content: &str) {
+-    if let Err(e) = fs::write(path, content) {
+-        eprintln!("error writing {}: {e}", path.display());
+-        process::exit(1);
+-    }
+-}
+-
+-fn project_json_template(name: &str) -> String {
+-    format!(
+-        r#"{{
+-    "workspace": ["./packages/{name}"],
+-    "imports": {{
+-        "{name}/": "./target/lykn/build/{name}/",
+-        "lang/": "jsr:@lykn/lang/",
+-        "testing": "jsr:@lykn/testing",
+-        "testing/": "jsr:@lykn/testing/",
+-        "astring": "npm:astring@^1.9.0"
+-    }},
+-    "lint": {{
+-        "rules": {{
+-            "exclude": ["no-slow-types"]
+-        }}
+-    }},
+-    "tasks": {{
+-        "build": "./bin/lykn build",
+-        "test": "./bin/lykn test",
+-        "lint": "./bin/lykn lint packages/{name} test",
+-        "check": "./bin/lykn build && ./bin/lykn lint packages/{name} test && ./bin/lykn test"
+-    }}
+-}}
+-"#
+-    )
+-}
+-
+-// JSR accepts a LICENSE file in lieu of a `license` field in deno.json.
+-// The scaffold generates a LICENSE file (Apache-2.0), so the field is omitted.
+-fn deno_json_template(name: &str) -> String {
+-    format!(
+-        r#"{{
+-    "name": "@{name}/{name}",
+-    "version": "0.1.0",
+-    "exports": "./mod.js",
+-    "lykn": {{
+-        "kind": "runtime"
+-    }}
+-}}
+-"#
+-    )
+-}
+-
+-fn mod_lykn_template(name: &str) -> String {
+-    format!(
+-        r#";; {name} — created with lykn new
+-
+-(bind greeting "Hello from {name}!")
+-(console:log greeting)
+-"#
+-    )
+-}
+-
+-fn test_template(name: &str) -> String {
+-    format!(
+-        r#"(import-macros "testing" (test is-equal))
+-
+-(test "{name}: placeholder test"
+-  (is-equal (+ 1 1) 2))
+-"#
+-    )
+-}
+-
+-fn readme_template(name: &str) -> String {
+-    format!(
+-        r#"# {name}
+-
+-A [lykn](https://github.com/lykn-lang/lykn) project.
+-
+-## Quick Start
+-
+-```sh
+-./bin/lykn run packages/{name}/mod.lykn
+-./bin/lykn test
+-```
+-
+-## License
+-
+-Apache-2.0
+-"#
+-    )
+-}
+-
+-const LICENSE_TEMPLATE: &str = "\
+-                                 Apache License\n\
+-                           Version 2.0, January 2004\n\
+-                        http://www.apache.org/licenses/\n\
+-\n\
+-   Licensed under the Apache License, Version 2.0 (the \"License\");\n\
+-   you may not use this file except in compliance with the License.\n\
+-   You may obtain a copy of the License at\n\
+-\n\
+-       http://www.apache.org/licenses/LICENSE-2.0\n\
+-\n\
+-   Unless required by applicable law or agreed to in writing, software\n\
+-   distributed under the License is distributed on an \"AS IS\" BASIS,\n\
+-   WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\n\
+-   See the License for the specific language governing permissions and\n\
+-   limitations under the License.\n";
+-
+-const GITIGNORE_TEMPLATE: &str = ".DS_Store
+-node_modules/
+-target/
+-dist/
+-bin/
+-*.js.map
+-project.local.json
+-";
+-
+-fn cmd_new(name: &str, path: Option<&Path>) {
+-    validate_project_name(name);
+-
+-    let base = path.unwrap_or(Path::new("."));
+-    let project_dir = base.join(name);
+-
+-    if project_dir.exists() {
+-        eprintln!(
+-            "error: directory '{}' already exists",
+-            project_dir.display()
+-        );
+-        process::exit(1);
+-    }
+-
+-    // Create directories
+-    if let Err(e) = fs::create_dir_all(project_dir.join("packages").join(name)) {
+-        eprintln!("error creating directories: {e}");
+-        process::exit(1);
+-    }
+-    if let Err(e) = fs::create_dir_all(project_dir.join("test")) {
+-        eprintln!("error creating directories: {e}");
+-        process::exit(1);
+-    }
+-    if let Err(e) = fs::create_dir_all(project_dir.join("bin")) {
+-        eprintln!("error creating directories: {e}");
+-        process::exit(1);
+-    }
+-
+-    // Write template files
+-    write_file(
+-        &project_dir.join("project.json"),
+-        &project_json_template(name),
+-    );
+-    write_file(
+-        &project_dir.join("packages").join(name).join("deno.json"),
+-        &deno_json_template(name),
+-    );
+-    write_file(
+-        &project_dir.join("packages").join(name).join("mod.lykn"),
+-        &mod_lykn_template(name),
+-    );
+-    write_file(
+-        &project_dir.join("test").join("mod_test.lykn"),
+-        &test_template(name),
+-    );
+-    write_file(&project_dir.join("README.md"), &readme_template(name));
+-    write_file(&project_dir.join("LICENSE"), LICENSE_TEMPLATE);
+-    write_file(&project_dir.join(".gitignore"), GITIGNORE_TEMPLATE);
+-    install_project_binary(&project_dir);
+-    write_local_testing_overlay_if_available(&project_dir);
+-
+-    // Git init (silent failure if git not installed)
+-    let _ = Command::new("git")
+-        .args(["init"])
+-        .current_dir(&project_dir)
+-        .stdout(process::Stdio::null())
+-        .stderr(process::Stdio::null())
+-        .status();
+-
+-    eprintln!("Created Lykn project: {name}");
+-    eprintln!();
+-    eprintln!("Next steps:");
+-    eprintln!("  cd {name}");
+-    eprintln!("  ./bin/lykn run packages/{name}/mod.lykn   # run the program");
+-    eprintln!("  ./bin/lykn test                            # run the test suite");
+-    eprintln!();
+-    eprintln!("To prepare for publishing:");
+-    eprintln!("  git add .");
+-    eprintln!("  git commit -m \"Initial commit\"");
+-    eprintln!("  ./bin/lykn dist");
+-    eprintln!("  ./bin/lykn publish --jsr --dry-run");
+-    eprintln!("  ./bin/lykn publish --jsr");
+-}
+-
+-fn install_project_binary(project_dir: &Path) {
+-    let current_exe = match std::env::current_exe() {
+-        Ok(path) => path,
+-        Err(e) => {
+-            eprintln!("error locating current lykn executable: {e}");
+-            process::exit(1);
+-        }
+-    };
+-    let target = project_dir.join("bin").join("lykn");
+-    if let Err(e) = fs::copy(&current_exe, &target) {
+-        eprintln!(
+-            "error installing project-local lykn binary {}: {e}",
+-            target.display()
+-        );
+-        process::exit(1);
+-    }
+-
+-    #[cfg(unix)]
+-    {
+-        use std::os::unix::fs::PermissionsExt;
+-
+-        if let Ok(metadata) = fs::metadata(&target) {
+-            let mut permissions = metadata.permissions();
+-            permissions.set_mode(0o755);
+-            if let Err(e) = fs::set_permissions(&target, permissions) {
+-                eprintln!(
+-                    "error setting executable permissions on {}: {e}",
+-                    target.display()
+-                );
+-                process::exit(1);
+-            }
+-        }
+-    }
+-}
+-
+-fn write_local_testing_overlay_if_available(project_dir: &Path) {
+-    let Some(testing_dir) = find_local_testing_package() else {
+-        return;
+-    };
+-    let mut testing_value = testing_dir.to_string_lossy().into_owned();
+-    if !testing_value.ends_with('/') {
+-        testing_value.push('/');
+-    }
+-    let entries = [
+-        ("testing".to_string(), testing_value.clone()),
+-        ("testing/".to_string(), testing_value),
+-    ];
+-    if let Err(e) = config::write_overlay(project_dir, &entries) {
+-        eprintln!(
+-            "error writing local testing overlay {}: {e}",
+-            config::overlay_path(project_dir).display()
+-        );
+-        process::exit(1);
+-    }
+-}
+-
+-fn find_local_testing_package() -> Option<PathBuf> {
+-    let mut starts = Vec::new();
+-    if let Ok(exe) = std::env::current_exe() {
+-        starts.push(exe);
+-    }
+-    if let Ok(cwd) = std::env::current_dir() {
+-        starts.push(cwd);
+-    }
+-
+-    for start in starts {
+-        for dir in start.ancestors() {
+-            let candidate = dir.join("packages").join("testing");
+-            if candidate.join("mod.lykn").is_file() && candidate.join("macros.js").is_file() {
+-                return Some(candidate.canonicalize().unwrap_or(candidate));
+-            }
+-        }
+-    }
+-
+-    None
+-}
+-
+ // ---------------------------------------------------------------------------
+ // lykn build — build artifacts
+ // ---------------------------------------------------------------------------
+@@ -2212,43 +1909,6 @@ mod tests {
+         assert_eq!(catalogue.protected_names(), &actual);
+     }
+ 
+-    // -- check_project_name --
+-
+-    #[test]
+-    fn valid_project_names() {
+-        assert!(check_project_name("my-app").is_ok());
+-        assert!(check_project_name("hello").is_ok());
+-        assert!(check_project_name("app2").is_ok());
+-        assert!(check_project_name("a").is_ok());
+-    }
+-
+-    #[test]
+-    fn empty_name_rejected() {
+-        assert!(check_project_name("").is_err());
+-    }
+-
+-    #[test]
+-    fn uppercase_rejected() {
+-        assert!(check_project_name("MyApp").is_err());
+-    }
+-
+-    #[test]
+-    fn leading_hyphen_rejected() {
+-        assert!(check_project_name("-app").is_err());
+-    }
+-
+-    #[test]
+-    fn leading_digit_rejected() {
+-        assert!(check_project_name("3app").is_err());
+-    }
+-
+-    #[test]
+-    fn special_chars_rejected() {
+-        assert!(check_project_name("my_app").is_err());
+-        assert!(check_project_name("my.app").is_err());
+-        assert!(check_project_name("my app").is_err());
+-    }
+-
+     // -- resolve_publish_targets --
+ 
+     #[test]
+@@ -2353,15 +2013,6 @@ mod tests {
+         assert!(!is_lykn_test_file(Path::new("__tests__/anything.js")));
+     }
+ 
+-    // -- template functions --
+-
+-    #[test]
+-    fn project_json_template_includes_name() {
+-        let tmpl = project_json_template("my-app");
+-        assert!(tmpl.contains("./packages/my-app"));
+-        assert!(tmpl.contains("\"my-app/\""));
+-    }
+-
+     #[test]
+     fn test_command_parses_repeated_fence_flags() {
+         let cli = Cli::try_parse_from([
+@@ -2376,18 +2027,4 @@ mod tests {
+             _ => panic!("expected test command"),
+         }
+     }
+-
+-    #[test]
+-    fn deno_json_template_includes_name() {
+-        let tmpl = deno_json_template("my-app");
+-        assert!(tmpl.contains("@my-app/my-app"));
+-        assert!(tmpl.contains("0.1.0"));
+-    }
+-
+-    #[test]
+-    fn mod_lykn_template_includes_name() {
+-        let tmpl = mod_lykn_template("my-app");
+-        assert!(tmpl.contains("my-app"));
+-        assert!(tmpl.contains("Hello from"));
+-    }
+ }
+diff --git a/docs/guides/15-lykn-cli.md b/docs/guides/15-lykn-cli.md
+index 530a4fb9..0eff6f50 100644
+--- a/docs/guides/15-lykn-cli.md
++++ b/docs/guides/15-lykn-cli.md
+@@ -13,6 +13,10 @@ dependencies.
+ 
+ **Summary**: Create a new lykn project with the workspace convention.
+ 
++`lykn new` is a native CLI command. Creating the project and copying its
++project-local `bin/lykn` executable do not require Deno; generated test and
++run commands use Deno when they execute.
++
+ ```sh
+ lykn new my-app
+ cd my-app
+diff --git a/crates/lykn-cli/src/command_host/native/new.rs b/crates/lykn-cli/src/command_host/native/new.rs
+new file mode 100644
+index 00000000..437baf81
+--- /dev/null
++++ b/crates/lykn-cli/src/command_host/native/new.rs
+@@ -0,0 +1,466 @@
++use clap::{ArgMatches, Args, Command, FromArgMatches};
++use std::path::{Path, PathBuf};
++use std::process::{Command as ProcessCommand, Stdio};
++
++use super::super::{CommandOutcome, NativeInvocation};
++
++#[derive(Debug, Args)]
++pub(crate) struct NewArgs {
++    /// Project name (kebab-case)
++    name: String,
++    /// Parent directory (default: current directory)
++    #[arg(long)]
++    path: Option<PathBuf>,
++}
++
++pub(crate) fn command() -> Command {
++    NewArgs::augment_args(Command::new("new").about("Create a new lykn project"))
++}
++
++pub(crate) fn handle(
++    matches: &ArgMatches,
++    context: &NativeInvocation,
++) -> Result<CommandOutcome, clap::Error> {
++    let args = NewArgs::from_arg_matches(matches)?;
++    Ok(run(&args, context))
++}
++
++fn check_project_name(name: &str) -> Result<(), &'static str> {
++    if name.is_empty() {
++        return Err("project name cannot be empty");
++    }
++    if !name
++        .chars()
++        .all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '-')
++    {
++        return Err("project name must be kebab-case (lowercase letters, digits, hyphens)");
++    }
++    if name.starts_with('-') || name.starts_with(|c: char| c.is_ascii_digit()) {
++        return Err("project name must start with a letter");
++    }
++    Ok(())
++}
++
++fn project_json_template(name: &str) -> String {
++    format!(
++        r#"{{
++    "workspace": ["./packages/{name}"],
++    "imports": {{
++        "{name}/": "./target/lykn/build/{name}/",
++        "lang/": "jsr:@lykn/lang/",
++        "testing": "jsr:@lykn/testing",
++        "testing/": "jsr:@lykn/testing/",
++        "astring": "npm:astring@^1.9.0"
++    }},
++    "lint": {{
++        "rules": {{
++            "exclude": ["no-slow-types"]
++        }}
++    }},
++    "tasks": {{
++        "build": "./bin/lykn build",
++        "test": "./bin/lykn test",
++        "lint": "./bin/lykn lint packages/{name} test",
++        "check": "./bin/lykn build && ./bin/lykn lint packages/{name} test && ./bin/lykn test"
++    }}
++}}
++"#
++    )
++}
++
++// JSR accepts a LICENSE file in lieu of a license field in deno.json.
++fn deno_json_template(name: &str) -> String {
++    format!(
++        r#"{{
++    "name": "@{name}/{name}",
++    "version": "0.1.0",
++    "exports": "./mod.js",
++    "lykn": {{
++        "kind": "runtime"
++    }}
++}}
++"#
++    )
++}
++
++fn mod_lykn_template(name: &str) -> String {
++    format!(
++        r#";; {name} — created with lykn new
++
++(bind greeting "Hello from {name}!")
++(console:log greeting)
++"#
++    )
++}
++
++fn test_template(name: &str) -> String {
++    format!(
++        r#"(import-macros "testing" (test is-equal))
++
++(test "{name}: placeholder test"
++  (is-equal (+ 1 1) 2))
++"#
++    )
++}
++
++fn readme_template(name: &str) -> String {
++    format!(
++        r#"# {name}
++
++A [lykn](https://github.com/lykn-lang/lykn) project.
++
++## Quick Start
++
++```sh
++./bin/lykn run packages/{name}/mod.lykn
++./bin/lykn test
++```
++
++## License
++
++Apache-2.0
++"#
++    )
++}
++
++const LICENSE_TEMPLATE: &str = "\
++                                 Apache License\n\
++                           Version 2.0, January 2004\n\
++                        http://www.apache.org/licenses/\n\
++\n\
++   Licensed under the Apache License, Version 2.0 (the \"License\");\n\
++   you may not use this file except in compliance with the License.\n\
++   You may obtain a copy of the License at\n\
++\n\
++       http://www.apache.org/licenses/LICENSE-2.0\n\
++\n\
++   Unless required by applicable law or agreed to in writing, software\n\
++   distributed under the License is distributed on an \"AS IS\" BASIS,\n\
++   WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\n\
++   See the License for the specific language governing permissions and\n\
++   limitations under the License.\n";
++
++const GITIGNORE_TEMPLATE: &str = ".DS_Store
++node_modules/
++target/
++dist/
++bin/
++*.js.map
++project.local.json
++";
++
++fn run(args: &NewArgs, context: &NativeInvocation) -> CommandOutcome {
++    if let Err(message) = check_project_name(&args.name) {
++        eprintln!("error: {message}");
++        return CommandOutcome::new(1);
++    }
++    let base_display = args.path.as_deref().unwrap_or(Path::new("."));
++    let project_display = base_display.join(&args.name);
++    let project_resolved = caller_path(&context.cwd, base_display).join(&args.name);
++    if project_resolved.exists() {
++        eprintln!(
++            "error: directory '{}' already exists",
++            project_display.display()
++        );
++        return CommandOutcome::new(1);
++    }
++
++    for path in [
++        project_resolved.join("packages").join(&args.name),
++        project_resolved.join("test"),
++        project_resolved.join("bin"),
++    ] {
++        if let Err(error) = std::fs::create_dir_all(path) {
++            eprintln!("error creating directories: {error}");
++            return CommandOutcome::new(1);
++        }
++    }
++
++    let package_resolved = project_resolved.join("packages").join(&args.name);
++    let package_display = project_display.join("packages").join(&args.name);
++    let writes = [
++        (
++            project_resolved.join("project.json"),
++            project_display.join("project.json"),
++            project_json_template(&args.name),
++        ),
++        (
++            package_resolved.join("deno.json"),
++            package_display.join("deno.json"),
++            deno_json_template(&args.name),
++        ),
++        (
++            package_resolved.join("mod.lykn"),
++            package_display.join("mod.lykn"),
++            mod_lykn_template(&args.name),
++        ),
++        (
++            project_resolved.join("test/mod_test.lykn"),
++            project_display.join("test/mod_test.lykn"),
++            test_template(&args.name),
++        ),
++        (
++            project_resolved.join("README.md"),
++            project_display.join("README.md"),
++            readme_template(&args.name),
++        ),
++        (
++            project_resolved.join("LICENSE"),
++            project_display.join("LICENSE"),
++            LICENSE_TEMPLATE.to_owned(),
++        ),
++        (
++            project_resolved.join(".gitignore"),
++            project_display.join(".gitignore"),
++            GITIGNORE_TEMPLATE.to_owned(),
++        ),
++    ];
++    for (path, display_path, content) in writes {
++        if let Err(error) = write_file(&path, &display_path, &content) {
++            eprintln!("{error}");
++            return CommandOutcome::new(1);
++        }
++    }
++    if let Err(error) = install_project_binary(&project_resolved, &project_display) {
++        eprintln!("{error}");
++        return CommandOutcome::new(1);
++    }
++    if let Err(error) =
++        write_local_testing_overlay_if_available(&project_resolved, &project_display, &context.cwd)
++    {
++        eprintln!("{error}");
++        return CommandOutcome::new(1);
++    }
++    let _ = ProcessCommand::new("git")
++        .args(["init"])
++        .current_dir(&project_resolved)
++        .stdout(Stdio::null())
++        .stderr(Stdio::null())
++        .status();
++
++    eprintln!("Created Lykn project: {}", args.name);
++    eprintln!();
++    eprintln!("Next steps:");
++    eprintln!("  cd {}", args.name);
++    eprintln!(
++        "  ./bin/lykn run packages/{}/mod.lykn   # run the program",
++        args.name
++    );
++    eprintln!("  ./bin/lykn test                            # run the test suite");
++    eprintln!();
++    eprintln!("To prepare for publishing:");
++    eprintln!("  git add .");
++    eprintln!(r#"  git commit -m "Initial commit""#);
++    eprintln!("  ./bin/lykn dist");
++    eprintln!("  ./bin/lykn publish --jsr --dry-run");
++    eprintln!("  ./bin/lykn publish --jsr");
++    CommandOutcome::new(0)
++}
++
++fn caller_path(cwd: &Path, path: &Path) -> PathBuf {
++    if path.is_absolute() {
++        path.to_path_buf()
++    } else {
++        cwd.join(path)
++    }
++}
++
++fn write_file(path: &Path, display_path: &Path, content: &str) -> Result<(), String> {
++    std::fs::write(path, content)
++        .map_err(|error| format!("error writing {}: {error}", display_path.display()))
++}
++
++fn install_project_binary(project_resolved: &Path, project_display: &Path) -> Result<(), String> {
++    let current_exe = std::env::current_exe()
++        .map_err(|error| format!("error locating current lykn executable: {error}"))?;
++    let target = project_resolved.join("bin/lykn");
++    let display_target = project_display.join("bin/lykn");
++    std::fs::copy(&current_exe, &target).map_err(|error| {
++        format!(
++            "error installing project-local lykn binary {}: {error}",
++            display_target.display()
++        )
++    })?;
++    #[cfg(unix)]
++    {
++        use std::os::unix::fs::PermissionsExt;
++        if let Ok(metadata) = std::fs::metadata(&target) {
++            let mut permissions = metadata.permissions();
++            permissions.set_mode(0o755);
++            std::fs::set_permissions(&target, permissions).map_err(|error| {
++                format!(
++                    "error setting executable permissions on {}: {error}",
++                    display_target.display()
++                )
++            })?;
++        }
++    }
++    Ok(())
++}
++
++fn write_local_testing_overlay_if_available(
++    project_resolved: &Path,
++    project_display: &Path,
++    invocation_cwd: &Path,
++) -> Result<(), String> {
++    let Some(testing_dir) = find_local_testing_package(invocation_cwd) else {
++        return Ok(());
++    };
++    let mut testing_value = testing_dir.to_string_lossy().into_owned();
++    if !testing_value.ends_with('/') {
++        testing_value.push('/');
++    }
++    let entries = [
++        ("testing".to_string(), testing_value.clone()),
++        ("testing/".to_string(), testing_value),
++    ];
++    lykn_cli::config::write_overlay_with_display_root(project_resolved, project_display, &entries)
++        .map_err(|error| {
++            format!(
++                "error writing local testing overlay {}: {error}",
++                project_display.join("project.local.json").display()
++            )
++        })
++}
++
++fn find_local_testing_package(invocation_cwd: &Path) -> Option<PathBuf> {
++    let mut starts = Vec::new();
++    if let Ok(exe) = std::env::current_exe() {
++        starts.push(exe);
++    }
++    starts.push(invocation_cwd.to_path_buf());
++    for start in starts {
++        for dir in start.ancestors() {
++            let candidate = dir.join("packages").join("testing");
++            if candidate.join("mod.lykn").is_file() && candidate.join("macros.js").is_file() {
++                return Some(candidate.canonicalize().unwrap_or(candidate));
++            }
++        }
++    }
++    None
++}
++
++#[cfg(test)]
++mod tests {
++    use super::*;
++    use crate::command_host::{CommandCatalogue, CommandInvocation, NativeInvocation};
++    use clap::CommandFactory;
++    use std::fs;
++
++    #[test]
++    fn valid_project_names() {
++        assert!(check_project_name("my-app").is_ok());
++        assert!(check_project_name("hello").is_ok());
++        assert!(check_project_name("app2").is_ok());
++        assert!(check_project_name("a").is_ok());
++        assert!(check_project_name("a-").is_ok());
++    }
++
++    #[test]
++    fn empty_name_rejected() {
++        assert!(check_project_name("").is_err());
++    }
++
++    #[test]
++    fn uppercase_rejected() {
++        assert!(check_project_name("MyApp").is_err());
++    }
++
++    #[test]
++    fn leading_hyphen_rejected() {
++        assert!(check_project_name("-app").is_err());
++    }
++
++    #[test]
++    fn leading_digit_rejected() {
++        assert!(check_project_name("3app").is_err());
++    }
++
++    #[test]
++    fn special_chars_rejected() {
++        assert!(check_project_name("my_app").is_err());
++        assert!(check_project_name("my.app").is_err());
++        assert!(check_project_name("my app").is_err());
++    }
++
++    #[test]
++    fn project_json_template_includes_name() {
++        let template = project_json_template("my-app");
++        assert!(template.contains("./packages/my-app"));
++        assert!(template.contains("\"my-app/\""));
++    }
++
++    #[test]
++    fn deno_json_template_includes_name() {
++        let template = deno_json_template("my-app");
++        assert!(template.contains("@my-app/my-app"));
++        assert!(template.contains("0.1.0"));
++    }
++
++    #[test]
++    fn mod_lykn_template_includes_name() {
++        let template = mod_lykn_template("my-app");
++        assert!(template.contains("my-app"));
++        assert!(template.contains("Hello from"));
++    }
++
++    #[test]
++    fn registered_new_handler_returns_outcome_using_invocation_cwd() {
++        let temp = tempfile::tempdir().unwrap();
++        let cwd = temp.path().join("invocation cwd");
++        fs::create_dir(&cwd).unwrap();
++        assert_ne!(cwd, std::env::current_dir().unwrap());
++        let caller_testing = cwd.join("packages/testing");
++        fs::create_dir_all(&caller_testing).unwrap();
++        fs::write(caller_testing.join("mod.lykn"), "").unwrap();
++        fs::write(caller_testing.join("macros.js"), "").unwrap();
++
++        let catalogue = CommandCatalogue::from_runtime(crate::Cli::command());
++        let registration = catalogue.native_registration("new").unwrap();
++        let matches = catalogue
++            .runtime_command()
++            .try_get_matches_from(["lykn", "new", "invoked-app", "--path", "relative parent"])
++            .unwrap();
++        let (_, new_matches) = matches.subcommand().unwrap();
++        let outcome = catalogue
++            .execute(CommandInvocation::Native {
++                registration,
++                matches: new_matches,
++                context: NativeInvocation { cwd: cwd.clone() },
++            })
++            .unwrap();
++        assert_eq!(outcome.exit_code(), 0);
++        assert!(
++            cwd.join("relative parent/invoked-app/project.json")
++                .is_file()
++        );
++        let project = cwd.join("relative parent/invoked-app");
++        let executable_testing = Path::new(env!("CARGO_MANIFEST_DIR"))
++            .join("../..")
++            .join("packages/testing")
++            .canonicalize()
++            .unwrap();
++        let testing_value = format!("{}/", executable_testing.display());
++        let expected_overlay = format!(
++            "{{\n    \"imports\": {{\n        \"testing\": \"{testing_value}\",\n        \"testing/\": \"{testing_value}\"\n    }}\n}}\n"
++        );
++        assert_eq!(
++            fs::read_to_string(project.join("project.local.json")).unwrap(),
++            expected_overlay
++        );
++
++        let invalid = catalogue
++            .runtime_command()
++            .try_get_matches_from(["lykn", "new", "BadName"])
++            .unwrap();
++        let (_, invalid_matches) = invalid.subcommand().unwrap();
++        let outcome = catalogue
++            .execute(CommandInvocation::Native {
++                registration,
++                matches: invalid_matches,
++                context: NativeInvocation { cwd },
++            })
++            .unwrap();
++        assert_eq!(outcome.exit_code(), 1);
++    }
++}
+diff --git a/crates/lykn-cli/tests/native_new.rs b/crates/lykn-cli/tests/native_new.rs
+new file mode 100644
+index 00000000..4c2f0ad1
+--- /dev/null
++++ b/crates/lykn-cli/tests/native_new.rs
+@@ -0,0 +1,258 @@
++use std::fs;
++use std::path::{Path, PathBuf};
++use std::process::{Command, Output, Stdio};
++use tempfile::TempDir;
++
++struct Fixture {
++    _temp: TempDir,
++    work: PathBuf,
++    binary: PathBuf,
++}
++
++impl Fixture {
++    fn new() -> Self {
++        let temp = tempfile::tempdir().expect("create cold new fixture");
++        let root = temp.path().canonicalize().expect("canonical fixture root");
++        assert!(!root.starts_with(Path::new(env!("CARGO_MANIFEST_DIR"))));
++        let work = root.join("caller cwd λ with spaces");
++        fs::create_dir(&work).expect("create empty caller cwd");
++        let bin = root.join("copied binary");
++        fs::create_dir(&bin).expect("create binary directory");
++        let binary = bin.join("lykn");
++        #[cfg(unix)]
++        {
++            let copied = Command::new("cp")
++                .arg(env!("CARGO_BIN_EXE_lykn"))
++                .arg(&binary)
++                .stdin(Stdio::null())
++                .output()
++                .expect("copy test executable in separate process");
++            assert!(
++                copied.status.success(),
++                "cp status={:?}\nstdout={}\nstderr={}",
++                copied.status.code(),
++                String::from_utf8_lossy(&copied.stdout),
++                String::from_utf8_lossy(&copied.stderr)
++            );
++        }
++        #[cfg(not(unix))]
++        fs::copy(env!("CARGO_BIN_EXE_lykn"), &binary).expect("copy test executable");
++        Self {
++            _temp: temp,
++            work,
++            binary,
++        }
++    }
++
++    fn run(&self, cwd: &Path, args: &[&str]) -> Output {
++        Command::new(&self.binary)
++            .args(args)
++            .current_dir(cwd)
++            .env("PATH", "")
++            .env("NO_COLOR", "1")
++            .env_remove("FORCE_COLOR")
++            .env_remove("LYKN_PLUGIN_CONTEXT")
++            .stdin(Stdio::null())
++            .output()
++            .expect("run copied CLI")
++    }
++}
++
++#[test]
++fn cold_copied_binary_creates_literal_project_without_external_tools() {
++    let fixture = Fixture::new();
++    let output = fixture.run(&fixture.work, &["new", "cold-app"]);
++    assert_eq!(output.status.code(), Some(0));
++    assert!(output.stdout.is_empty());
++    assert_eq!(
++        String::from_utf8(output.stderr).unwrap(),
++        "Created Lykn project: cold-app\n\nNext steps:\n  cd cold-app\n  ./bin/lykn run packages/cold-app/mod.lykn   # run the program\n  ./bin/lykn test                            # run the test suite\n\nTo prepare for publishing:\n  git add .\n  git commit -m \"Initial commit\"\n  ./bin/lykn dist\n  ./bin/lykn publish --jsr --dry-run\n  ./bin/lykn publish --jsr\n"
++    );
++
++    let project = fixture.work.join("cold-app");
++    let expected = [
++        (
++            "project.json",
++            r#"{
++    "workspace": ["./packages/cold-app"],
++    "imports": {
++        "cold-app/": "./target/lykn/build/cold-app/",
++        "lang/": "jsr:@lykn/lang/",
++        "testing": "jsr:@lykn/testing",
++        "testing/": "jsr:@lykn/testing/",
++        "astring": "npm:astring@^1.9.0"
++    },
++    "lint": {
++        "rules": {
++            "exclude": ["no-slow-types"]
++        }
++    },
++    "tasks": {
++        "build": "./bin/lykn build",
++        "test": "./bin/lykn test",
++        "lint": "./bin/lykn lint packages/cold-app test",
++        "check": "./bin/lykn build && ./bin/lykn lint packages/cold-app test && ./bin/lykn test"
++    }
++}
++"#,
++        ),
++        (
++            "packages/cold-app/deno.json",
++            r#"{
++    "name": "@cold-app/cold-app",
++    "version": "0.1.0",
++    "exports": "./mod.js",
++    "lykn": {
++        "kind": "runtime"
++    }
++}
++"#,
++        ),
++        (
++            "packages/cold-app/mod.lykn",
++            ";; cold-app — created with lykn new\n\n(bind greeting \"Hello from cold-app!\")\n(console:log greeting)\n",
++        ),
++        (
++            "test/mod_test.lykn",
++            "(import-macros \"testing\" (test is-equal))\n\n(test \"cold-app: placeholder test\"\n  (is-equal (+ 1 1) 2))\n",
++        ),
++        (
++            "README.md",
++            "# cold-app\n\nA [lykn](https://github.com/lykn-lang/lykn) project.\n\n## Quick Start\n\n\x60\x60\x60sh\n./bin/lykn run packages/cold-app/mod.lykn\n./bin/lykn test\n\x60\x60\x60\n\n## License\n\nApache-2.0\n",
++        ),
++        (
++            "LICENSE",
++            concat!(
++                "Apache License\n",
++                "Version 2.0, January 2004\n",
++                "http://www.apache.org/licenses/\n\n",
++                "Licensed under the Apache License, Version 2.0 (the \"License\");\n",
++                "you may not use this file except in compliance with the License.\n",
++                "You may obtain a copy of the License at\n\n",
++                "http://www.apache.org/licenses/LICENSE-2.0\n\n",
++                "Unless required by applicable law or agreed to in writing, software\n",
++                "distributed under the License is distributed on an \"AS IS\" BASIS,\n",
++                "WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\n",
++                "See the License for the specific language governing permissions and\n",
++                "limitations under the License.\n",
++            ),
++        ),
++        (
++            ".gitignore",
++            ".DS_Store\nnode_modules/\ntarget/\ndist/\nbin/\n*.js.map\nproject.local.json\n",
++        ),
++    ];
++    for (path, bytes) in expected {
++        assert_eq!(
++            fs::read_to_string(project.join(path)).unwrap(),
++            bytes,
++            "{path}"
++        );
++    }
++
++    let installed = project.join("bin/lykn");
++    assert_eq!(
++        fs::read(&installed).unwrap(),
++        fs::read(env!("CARGO_BIN_EXE_lykn")).unwrap()
++    );
++    #[cfg(unix)]
++    {
++        use std::os::unix::fs::PermissionsExt;
++        assert_eq!(
++            fs::metadata(&installed).unwrap().permissions().mode() & 0o777,
++            0o755
++        );
++    }
++    assert!(!project.join("packages/cold-app/mod.js").exists());
++
++    for args in [
++        vec!["--version"],
++        vec!["--help"],
++        vec!["lint", "packages/cold-app", "test"],
++    ] {
++        let output = Command::new("./bin/lykn")
++            .args(&args)
++            .current_dir(&project)
++            .env("PATH", "")
++            .env("NO_COLOR", "1")
++            .env_remove("FORCE_COLOR")
++            .stdin(Stdio::null())
++            .output()
++            .expect("run installed cold CLI");
++        assert!(
++            output.status.success(),
++            "args={args:?} status={:?}\nstdout={}\nstderr={}",
++            output.status.code(),
++            String::from_utf8_lossy(&output.stdout),
++            String::from_utf8_lossy(&output.stderr)
++        );
++    }
++}
++
++#[test]
++fn usage_name_refusal_and_parent_errors_keep_status_and_diagnostics() {
++    let fixture = Fixture::new();
++    let missing = fixture.run(&fixture.work, &["new"]);
++    assert_eq!(missing.status.code(), Some(2));
++    assert!(String::from_utf8_lossy(&missing.stderr).contains("required"));
++
++    let invalid = fixture.run(&fixture.work, &["new", "BadName"]);
++    assert_eq!(invalid.status.code(), Some(1));
++    assert_eq!(
++        String::from_utf8(invalid.stderr).unwrap(),
++        "error: project name must be kebab-case (lowercase letters, digits, hyphens)\n"
++    );
++
++    let existing = fixture.work.join("existing");
++    fs::create_dir(&existing).unwrap();
++    fs::write(existing.join("keep"), "unchanged").unwrap();
++    let refused = fixture.run(&fixture.work, &["new", "existing"]);
++    assert_eq!(refused.status.code(), Some(1));
++    assert_eq!(
++        String::from_utf8(refused.stderr).unwrap(),
++        "error: directory './existing' already exists\n"
++    );
++    assert_eq!(fs::read(existing.join("keep")).unwrap(), b"unchanged");
++
++    let file_parent = fixture.work.join("not-a-directory");
++    fs::write(&file_parent, "keep").unwrap();
++    let failed = fixture.run(
++        &fixture.work,
++        &["new", "partial-app", "--path", "not-a-directory"],
++    );
++    assert_eq!(failed.status.code(), Some(1));
++    assert!(String::from_utf8_lossy(&failed.stderr).starts_with("error creating directories: "));
++    assert_eq!(fs::read(file_parent).unwrap(), b"keep");
++}
++
++#[test]
++fn explicit_path_uses_invocation_directory() {
++    let fixture = Fixture::new();
++    let invocation = fixture.work.join("invocation cwd");
++    fs::create_dir_all(&invocation).unwrap();
++    let relative = fixture.run(
++        &invocation,
++        &["new", "relative-app", "--path", "../parent with spaces"],
++    );
++    assert_eq!(relative.status.code(), Some(0));
++    assert!(
++        fixture
++            .work
++            .join("parent with spaces/relative-app/project.json")
++            .is_file()
++    );
++
++    let absolute_parent = fixture.work.join("absolute parent λ");
++    fs::create_dir_all(&absolute_parent).unwrap();
++    let absolute = fixture.run(
++        &invocation,
++        &[
++            "new",
++            "absolute-app",
++            "--path",
++            absolute_parent.to_str().unwrap(),
++        ],
++    );
++    assert_eq!(absolute.status.code(), Some(0));
++    assert!(absolute_parent.join("absolute-app/project.json").is_file());
++}

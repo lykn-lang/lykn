@@ -1,0 +1,51 @@
+   Compiling unicode-width v0.2.3
+   Compiling lykn-lang v0.6.0 (/Users/oubiwann/Library/Application Support/ChatGPT-Profiles/personal/codex-home/worktrees/cli-plugin-onboarding/lang/crates/lykn-lang)
+   Compiling lykn-cli v0.6.0 (/Users/oubiwann/Library/Application Support/ChatGPT-Profiles/personal/codex-home/worktrees/cli-plugin-onboarding/lang/crates/lykn-cli)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 6.92s
+     Running tests/formatter_source_preservation.rs (target/debug/deps/formatter_source_preservation-64c7e791e5cd7572)
+
+running 14 tests
+test formatter_cli_reformats_issue_and_inline_async_heads ... ok
+test formatter_cli_handles_short_functions_and_overwide_pairs ... ok
+test formatter_cli_accepts_markers_inside_strings_and_comments_and_rejects_bad_source ... ok
+test formatter_cli_check_accepts_all_pinned_default_width_sources ... ok
+test formatter_cli_does_not_mix_newline_styles_when_reflowing ... ok
+test formatter_cli_multi_file_and_unsupported_marker_are_safe ... ok
+test formatter_cli_retains_existing_mixed_line_terminators ... ok
+test formatter_cli_stdout_check_and_repeat_write_preserve_source ... ok
+test formatter_cli_keeps_pairs_and_closers_attached_at_narrow_widths ... ok
+test formatter_cli_uses_nearest_project_width_and_cli_override ... ok
+test formatter_cli_rejects_invalid_width_settings_before_write ... ok
+test formatter_cli_preserves_parent_boundaries_and_reflows_from_real_columns ... ok
+test formatter_cli_width_option_controls_reflow_and_display_columns ... ok
+test formatter_cli_is_a_fixed_point_for_all_pinned_sources_at_60_columns ... ok
+
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.48s
+
+     Running tests/native_fmt.rs (target/debug/deps/native_fmt-59fbe98bd7168e49)
+
+running 4 tests
+test failures_keep_usage_read_parse_and_first_error_behavior ... ok
+test copied_cli_previews_multiple_caller_relative_files_without_deno ... ok
+test non_utf8_operand_reaches_native_file_io_before_external_context_encoding ... ok
+test write_check_and_both_flags_preserve_bytes_streams_and_precedence ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.05s
+
+     Running tests/native_new.rs (target/debug/deps/native_new-8049c1ad74a2ac6f)
+
+running 3 tests
+test explicit_path_uses_invocation_directory ... ok
+test usage_name_refusal_and_parent_errors_keep_status_and_diagnostics ... ok
+test cold_copied_binary_creates_literal_project_without_external_tools ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.05s
+
+     Running tests/scaffold_runway.rs (target/debug/deps/scaffold_runway-4894219586181269)
+
+running 2 tests
+test toolchain_local_js_test_compiler_resolves_special_file_macro_paths ... ok
+test fresh_scaffold_supports_local_bin_tests_nested_build_and_source_run ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.62s
+

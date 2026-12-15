@@ -1,7 +1,7 @@
 ---
 project: project08-cli-plugins
 status: active
-version: "1.56"
+version: "1.57"
 planned-release: null
 implementation-source: release/0.6.x
 depends-on: []
@@ -29,6 +29,15 @@ ordinary user-authored commands must teach and exercise that same architecture.
 ## Authorization and current status
 
 ### Arc08 authorized and opened — 2026-12-14
+
+CURRENT: S02 native New CLOSED8/8 atrebaseda7b63596/tree454cec0c,0/5;
+old-base full0 plus current independent42/native0, actual upstream1f538
+preserved. S03 native Test initial prompt now issued, same9paths plus Duncan's
+explicit “Include the staging fix in Arc08”: bounded inside/outside/traversal
+output mapping and pre-wipe collision/error checks, unchanged compiler identity.
+Actual maintenance CLI03 record109eeadc now routes to this repair and remains
+OPEN pending proof. Arc2done7open9; children16done8open24; project11done22open33.
+Final current full/Linux/composition/canonical delivery remain open.
 
 Current execution: [S01 native lint closes8/8](arc08-developer-command-plugins/slice01-native-lint/cdc-verification.md)
 at3c4c0922/treeffdbfbe7 after1/5 fixture correction; product host review and
@@ -848,6 +857,10 @@ implementer has been dispatched and no source files changed. Implementation,
 independent review, composition and human acceptance remain future work.
 
 ## Version history
+
+- v1.57 — 2026-12-14: S02 closes/currenta7 after clean upstream reconciliation;
+  issue S03 with explicit user staging expansion/root-approved bounded policy,
+  same9sourcepaths, real CLI03 route; no extra arc or compiler rewrite.
 
 - v1.56 — 2026-12-14: Arc08 S01 closes8/8 at3c4c after one bounded fixture
   correction; open S02 native new with precise owned-helper/bootstrap contract.

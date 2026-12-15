@@ -1,0 +1,11 @@
+   Compiling lykn-cli v0.6.0 (/Users/oubiwann/Library/Application Support/ChatGPT-Profiles/personal/codex-home/worktrees/cli-plugin-onboarding/lang/crates/lykn-cli)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.84s
+     Running unittests src/lib.rs (target/debug/deps/lykn_cli-5a7fe366e0b37823)
+
+running 3 tests
+test config::tests::overlay_write_reports_display_root_for_io_failure ... ok
+test config::tests::overlay_write_read_roundtrip_updates_in_place_preserving_order ... ok
+test config::tests::overlay_remove_deletes_file_when_empty_and_errors_on_absent ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 107 filtered out; finished in 0.00s
+

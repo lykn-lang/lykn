@@ -1,0 +1,21 @@
+   Compiling lykn-cli v0.6.0 (/Users/oubiwann/Library/Application Support/ChatGPT-Profiles/personal/codex-home/worktrees/cli-plugin-onboarding/lang/crates/lykn-cli)
+error[E0382]: borrow of moved value: `args`
+   --> crates/lykn-cli/tests/native_new.rs:171:20
+    |
+155 |     for args in [
+    |         ---- move occurs because `args` has type `Vec<&str>`, which does not implement the `Copy` trait
+...
+161 |             .args(args)
+    |                   ---- value moved here
+...
+171 |             "args={args:?} status={:?}\nstdout={}\nstderr={}",
+    |                    ^^^^ value borrowed here after move
+    |
+help: consider cloning the value if the performance cost is acceptable
+    |
+161 |             .args(args.clone())
+    |                       ++++++++
+
+For more information about this error, try `rustc --explain E0382`.
+error: could not compile `lykn-cli` (test "native_new") due to 1 previous error
+warning: build failed, waiting for other jobs to finish...

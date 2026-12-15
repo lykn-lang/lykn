@@ -1,0 +1,8 @@
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.05s
+     Running unittests src/main.rs (target/debug/deps/lykn-721aa3a2b880f150)
+
+running 1 test
+test command_host::tests::built_in_inventory_is_reflected_from_the_prepared_clap_tree ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 267 filtered out; finished in 0.00s
+

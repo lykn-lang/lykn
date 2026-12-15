@@ -1,0 +1,22 @@
+   Compiling lykn-cli v0.6.0 (/Users/oubiwann/Library/Application Support/ChatGPT-Profiles/personal/codex-home/worktrees/cli-plugin-onboarding/lang/crates/lykn-cli)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 4.68s
+     Running unittests src/main.rs (target/debug/deps/lykn-0ce8fb108640f0c2)
+
+running 14 tests
+test command_host::native::new::tests::empty_name_rejected ... ok
+test command_host::native::new::tests::special_chars_rejected ... ok
+test command_host::native::new::tests::leading_hyphen_rejected ... ok
+test command_host::native::new::tests::leading_digit_rejected ... ok
+test command_host::native::new::tests::uppercase_rejected ... ok
+test command_host::native::new::tests::deno_json_template_includes_name ... ok
+test command_host::native::new::tests::project_json_template_includes_name ... ok
+test command_host::native::new::tests::mod_lykn_template_includes_name ... ok
+test command_host::native::new::tests::valid_project_names ... ok
+test command_host::tests::reserved_aliases_come_from_actual_clap_metadata ... ok
+test command_host::tests::built_in_inventory_is_reflected_from_the_prepared_clap_tree ... ok
+test command_host::native::fmt::tests::registered_fmt_handler_returns_success_after_writing_expected_bytes ... ok
+test command_host::native::lint::tests::registered_lint_handler_returns_all_outcomes_from_invocation_cwd ... ok
+test command_host::native::new::tests::registered_new_handler_returns_outcome_using_invocation_cwd ... ok
+
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 254 filtered out; finished in 0.04s
+

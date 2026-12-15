@@ -1,0 +1,9 @@
+feat(cli): register new as a native command
+
+Move project creation into the shared native command host while preserving
+scaffold bytes, diagnostics, invocation-path behavior, and optional local
+testing overlay discovery. Keep the existing overlay writer compatible and
+expose a display-root-aware write helper with focused controls.
+
+Co-authored-by: Codex <noreply@openai.com>
+Co-authored-by: Billo AI <ai-engineering@billo.systems>

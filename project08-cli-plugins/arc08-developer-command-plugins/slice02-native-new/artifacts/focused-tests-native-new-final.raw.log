@@ -1,0 +1,19 @@
+   Compiling lykn-cli v0.6.0 (/Users/oubiwann/Library/Application Support/ChatGPT-Profiles/personal/codex-home/worktrees/cli-plugin-onboarding/lang/crates/lykn-cli)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.77s
+     Running tests/native_new.rs (target/debug/deps/native_new-13e9ae9ccdeb75d2)
+
+running 3 tests
+test usage_name_refusal_and_parent_errors_keep_status_and_diagnostics ... ok
+test explicit_path_uses_invocation_directory ... ok
+test cold_copied_binary_creates_literal_project_without_external_tools ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.08s
+
+     Running tests/scaffold_runway.rs (target/debug/deps/scaffold_runway-85e9c6b9562cdf6b)
+
+running 2 tests
+test toolchain_local_js_test_compiler_resolves_special_file_macro_paths ... ok
+test fresh_scaffold_supports_local_bin_tests_nested_build_and_source_run ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.82s
+

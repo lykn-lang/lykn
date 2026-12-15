@@ -1,5 +1,13 @@
 # Project 08 — CLI plugins
 
+CURRENT: S02 New CLOSED8/8 atcurrenta7b63596/tree454cec0c,0/5, independent42/
+native0; old fullc8 scope retained. S03 prompt
+`arc08-developer-command-plugins/slice03-native-test/cc-prompt.md` now issued
+atthatpin after root approvals. Duncan explicitly includes bounded staging fix:
+mapping-only canonical identity, nested external outputs and pre-wipe collision/
+failure policy, same9paths. No compiler/grammar/helper-engine rewrite. Arc2done/
+7open9, children16done8open24; final current full/Linux/composition/delivery open.
+
 CURRENT Arc08 execution: S01 native lint CLOSED8/8 at3c4c0922/treeffdbfbe7,
 correction1/5, independent initial21 plus corrected forcedcolour7/native0,
 fmt/clippy0; fullgate remains actualfbef proof with explicit retention, final

@@ -1,10 +1,13 @@
-# DRAFT — CC Arc08 S03 native test — NOT ISSUED
+# CC Arc08 S03 native test and staging repair — initial assignment
 
-Do not execute: source pin/rebase/S02 acceptance and root residual-disposition
-review remain pending. This draft is prepared under root planning authority.
-Current source is S02 dirty atop3c4c; target release1f538e. Replace with exact
-accepted/rebased commit/tree before issue. Same task checkout/branch and explicit
-OpenAI gpt-6-luna/high CC, Sol6.1/high CDC `/root/cdc_arc08`; finite Arc08 only.
+ISSUED after S02 accepted8/8/current42/native0 and root's clean rebase plus
+staging-policy approval. Sourcea7b635960b6dc00e3c5e5e6a3c423dfcebc63dd9/
+tree454cec0cba9611b043e54f8ee8b9285742fefbd5, clean, branch
+codex/cli-developer-commands, checkout
+`/Users/oubiwann/Library/Application Support/ChatGPT-Profiles/personal/codex-home/worktrees/cli-plugin-onboarding/lang`.
+Same explicit OpenAI gpt-6-luna/high CC, Sol6.1/high CDC `/root/cdc_arc08`;
+finite Arc08 only. Duncan explicitly selected “Include the staging fix in
+Arc08”; root approved the bounded mapping/collision policy below, same9paths.
 
 All authored helper/script/orchestration/validator/evidence/JSON/command logic
 MUST be Lykn. NO Python execution/parity exception, Node/handwritten JS or
@@ -19,7 +22,7 @@ network/rebase/ref/transport. Preserve source ownership and all failure history.
 
 ## Bounded intake
 
-Read this draft once issued, sibling plan/ledger, current Arc08 plan/ledger and
+Read this prompt, sibling plan/ledger, current Arc08 plan/ledger and
 current project/source AGENTS. Reuse reliable loaded shared guidance; no broad
 historical/framework re-intake. Read complete main Test Args/dispatch/cmd_test,
 DEFAULT_TEST_OUT_DIR and owned helpers wipe_test_out_dir through run_deno_test,
@@ -55,13 +58,33 @@ advice does not redesign Lykn config/permissions or add Biome/tooling changes.
    NativeInvocation.cwd but reconstruct original operand-relative descendant
    paths, sort with original PathBuf comparison, retain duplicate behavior and
    filename/__tests__ classification on ORIGINAL logical spelling. Compute
-   compiled logical output with existing mapping BEFORE resolving I/O paths.
-   Never pass newly absolute resolved relative inputs to out_dir.join. Explicit
-   absolute-source staging defect remains OPEN per slice plan, without adding
-   a desirable golden assertion or claiming universal hygiene. No repair absent
-   explicit additional authority. Display/log/Deno runner args retain original
+   output plan BEFORE output wipe/compiled writes, using the authorized staging
+   policy below. Display/log/Deno runner args retain original
    logical paths; actual reads/writes/metadata use resolved paths. No global
    cwd/env mutation or eager external plugin-context JSON.
+
+   Staging: canonicalize invocation cwd and existing source for MAPPING/COLLISION
+   ONLY. Compiler keeps original logical path/source-kind and caller-resolved
+   IO path. Inside anchor→OUT/<relative nested tree>.js. Outside (absolute or
+   ../)→OUT/__external__/<root-id>/<rootless canonical nested tree>.js. Root-id
+   is `root` for POSIX; Disk/VerbatimDisk uses ASCII `drive-C` etc; UNC/
+   VerbatimUNC uses `unc` plus validated native server/share components. Reject
+   unsupported prefixes, never lossy conversion. Relative outputs contain only
+   Normal components, no prefix/root/parent traversal. Preserve native PathBuf/
+   OsString identity keys, no hashing/dependency or basename flattening.
+   Private PlannedTest holds logicalsource/sourceIO/logicaloutput/outputIO.
+   Preflight ALL selected corpus pairs before config/compiler materialization
+   that writes test artifacts and before wipe. Destination→canonical-source map
+   permits same-identity duplicate entries; DISTINCT identities sharing output
+   reject1 before wipe/write (including .lykn/.lyk same stem/namespace overlap).
+   No dropping failed sources. Deterministic status1 diagnostics:
+   `error: cannot resolve test invocation directory 'CWD': OS_ERROR`,
+   `error: cannot resolve test source 'LOGICAL': OS_ERROR`,
+   `error: cannot stage test source 'LOGICAL': unsupported source root`,
+   `error: cannot stage test source 'LOGICAL': unsafe output path`,
+   `error: test sources 'FIRST' and 'SECOND' map to the same output 'OUTPUT'`.
+   Fail once before destructive test-output work; no unwrap. Validate safe-root
+   components as single native Normal components before joining output.
 3. Preserve mode/phase order: docs with no explicit patterns does docs only;
    explicit corpus+docs compiles corpus, runs it unless compile_only, stops on
    failure, then docs. compile_only currently affects corpus compilation, not
@@ -120,6 +143,13 @@ Real corpus fixtures are Lykn; use existing unmodified JS test witness for
 JS-only delegation if needed, never a fake Deno executable. New relative nested
 compile-only case proves output lands under requested ignored out_dir, stale
 output is wiped, logical messages retained and source tree has no new JS.
+Actual staging regressions: (a) absolute inside cwd preserves the ordinary
+nested relative output; (b) two absolute outside sources with the same basename
+under different parents keep distinct full nested external outputs; (c) ../
+outside source stays inside selected output; (d) distinct .lykn/.lyk same-stem
+sources reject1 BEFORE wiping an existing output sentinel; (e) ordinary relative
+nested output unchanged. Assert actual compiled files and no JS beside sources,
+not merely mapper strings; expected paths must not call the production mapper.
 Exercise .lyk strict rejection, no-files compile-only, actual runner success/
 failure and opaque pass-through (including a real deny/no-prompt rejection so
 the old -A is not enlarged or user denial dropped). Original argv review plus
@@ -147,6 +177,7 @@ No rerun merely for printing/committed label. Request root fresh receipt with
 actual exact9-path diff, then commit same gated bytes via literal bodyfile,
 contiguous trailers/git commit --only/native escalation. Normal committed
 package list, return ALL leases, CC eight-row close/inventory/budget/bubble-up.
-CDC independently reproduces affected behavior, closes/reviews/retro; root
+CDC independently reproduces affected behavior, closes/reviews/retro and
+reconciles actual CLI-03 repair acceptance to maintenance (not a planning link); root
 provides fresh final composition context and actual Linux/canonical delivery.
 Stop at Arc08; no registry publication or next arc.

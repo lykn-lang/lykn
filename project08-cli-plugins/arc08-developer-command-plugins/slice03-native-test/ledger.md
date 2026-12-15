@@ -1,12 +1,12 @@
-# S03 native test proposed ledger — draft
+# S03 native test ledger
 
-Proposed8 rows, not an issued execution contract until S02/rebase/residual gates
-in [plan](slice-plan.md) resolve. No work/acceptance claimed.
+Issued2026-12-14:8 open/0 done atcurrenta7 after S02/root rebase and explicit
+user staging amendment. [Plan](slice-plan.md). No implementation acceptance.
 
 |ID|Criterion|Verify|Significance|Origin|Status|Evidence|Notes|
 |---|---|---|---|---|---|---|---|
 |A08-S03-01|Test genuinely registers and returns through shared host.|Actual catalogue.execute success and expected failure regain control; remove Test enum/arm/cmd_test and owned central orchestration, retain shared run helpers.|correctness-grade|Native architecture|open|||
-|A08-S03-02|Corpus discovery/compilation/modes preserve engines and ordinary outputs.|Real .lykn/.lyk/default/specific/directory/compile-only controls, old unit assertions, logical-to-I/O mapping, wipe/freshness and strict preflight; current JS compiler remains actual source compiler.|correctness-grade|Existing wrapper|open||Absolute-source defect explicitly OPEN, not a desirable oracle.|
+|A08-S03-02|Corpus modes retain engines and safely stage selected source paths.|Real .lykn/.lyk/default/specific/directory/compile-only controls; absolute inside/outside, parent-relative and nested uniqueness; distinct-source collisions/errors reject before wipe; ordinary relative mapping and compiler identity preserved.|correctness-grade|Existing wrapper plus explicit CLI03 amendment|open||CLI03 remains OPEN until actual repair proof; no lossy keys or basename flattening.|
 |A08-S03-03|Docs modes retain actual ordering/resources/fences/statuses.|Actual Markdown/HTML/default/custom/repeated fences, docs-only versus combined corpus, compile-only interaction, config-rooted outputs and existing docs_pattern_gating assertions.|correctness-grade|Docs wrapper|open||No generator/annotation redesign.|
 |A08-S03-04|Subprocess argv/cwd/grants/streams/status remain compatible.|Real Deno/pass-through/rejection/no-runtime controls, exact existing argv construction and child-specific cwd review, typed error return with original phase diagnostics.|correctness-grade|Host/compiler boundary|open||Existing -A retained; no new grants or run-policy change.|
 |A08-S03-05|Consumer and checkout compiler/config/bootstrap paths stay usable.|Existing scaffold runway2 and new real relative-output/context controls; effective overlay/old API compatibility; consumer TestCompiler frozen graph/request versus runner cwd preserved.|correctness-grade|Usable developer workflow|open||No cold-consumer docs support expansion.|

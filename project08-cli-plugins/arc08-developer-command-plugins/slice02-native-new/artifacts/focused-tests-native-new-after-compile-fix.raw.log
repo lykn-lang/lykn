@@ -1,0 +1,44 @@
+   Compiling lykn-cli v0.6.0 (/Users/oubiwann/Library/Application Support/ChatGPT-Profiles/personal/codex-home/worktrees/cli-plugin-onboarding/lang/crates/lykn-cli)
+error[E0277]: `&&[&str]` is not an iterator
+   --> crates/lykn-cli/tests/native_new.rs:49:19
+    |
+ 49 |             .args(&args)
+    |              ---- ^^^^^ `&&[&str]` is not an iterator
+    |              |
+    |              required by a bound introduced by this call
+    |
+    = help: the trait `Iterator` is not implemented for `&&[&str]`
+    = note: required for `&&[&str]` to implement `IntoIterator`
+note: required by a bound in `Command::args`
+   --> /Users/oubiwann/.rustup/toolchains/1.97.0-aarch64-apple-darwin/lib/rustlib/src/rust/library/std/src/process.rs:805:12
+    |
+803 |     pub fn args<I, S>(&mut self, args: I) -> &mut Command
+    |            ---- required by a bound in this associated function
+804 |     where
+805 |         I: IntoIterator<Item = S>,
+    |            ^^^^^^^^^^^^^^^^^^^^^^ required by this bound in `Command::args`
+help: consider dereferencing here
+    |
+ 49 |             .args(&*args)
+    |                    +
+
+error[E0382]: borrow of moved value: `args`
+   --> crates/lykn-cli/tests/native_new.rs:171:20
+    |
+155 |     for args in [
+    |         ---- move occurs because `args` has type `Vec<&str>`, which does not implement the `Copy` trait
+...
+161 |             .args(args)
+    |                   ---- value moved here
+...
+171 |             "args={args:?} status={:?}\nstdout={}\nstderr={}",
+    |                    ^^^^ value borrowed here after move
+    |
+help: consider cloning the value if the performance cost is acceptable
+    |
+161 |             .args(args.clone())
+    |                       ++++++++
+
+Some errors have detailed explanations: E0277, E0382.
+For more information about an error, try `rustc --explain E0277`.
+error: could not compile `lykn-cli` (test "native_new") due to 2 previous errors

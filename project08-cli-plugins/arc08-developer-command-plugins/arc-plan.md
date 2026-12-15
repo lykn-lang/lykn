@@ -2,7 +2,7 @@
 arc: arc08-developer-command-plugins
 project: project08-cli-plugins
 status: active
-version: "0.2"
+version: "0.3"
 implementation-source: release/0.6.x
 ---
 
@@ -16,6 +16,15 @@ shipped providers are statically linked native Rust. Arcs09–12, Bitwig, book
 rewriting and renewed human UAT are outside this authorization.
 
 ## Capability and source-grounded design
+
+Scope amendment2026-12-14: Duncan explicitly answered “Include the staging
+fix in Arc08.” S03 now repairs the inherited absolute/parent-relative test
+output escape within the same nine source paths. Root approved mapping-only
+canonical identity, preserved compiler identity, inside-cwd nested mapping,
+structured external namespace and collision/error preflight before destructive
+test output work. [S03 contract](slice03-native-test/slice-plan.md) and actual
+[CLI-03 owner](../../project08-maintenance/arc03-cli-cleanup/ledger.md) retain
+the earlier OPEN intake/history; repair acceptance remains pending.
 
 Users retain `lykn lint`, `lykn new`, and `lykn test`, including existing flags,
 diagnostics, byte outputs, statuses, paths and generated-project runway. Each
@@ -79,8 +88,8 @@ alphabetical help and protected ownership remain derived from the catalogue.
 | Slice | Usable result | Dependencies and proof |
 |---|---|---|
 |[S01 native lint](slice01-native-lint/slice-plan.md)|CLOSED8/8 at3c4c0922 after1/5 fixture correction; genuine native lint|Initial actual fullfbef and independent21, corrected forced-colour7/native0+fmt/clippy0; product unchanged. Current final full/Linux remains arc gate.|
-|[S02 native new](slice02-native-new/slice-plan.md)|OPEN8/8: actual native scaffolding with unchanged templates/bootstrap and project-local runway|Accepted3c4c S01; initial prompt issued, same CC/readback then exact8-path lease; display-root-aware shared overlay writer preserves nested relative diagnostics, full make check within increment|
-|S03 native test|Actual native test wrapper with returning lifecycle and unchanged compiler/config/permissions/docs modes|Accepted S02; full open set prepared then; registered returns, real consumer and local JS compiler, docs/fence/compile-only/argv/failures, full make check; final Linux and composition within this increment|
+|[S02 native new](slice02-native-new/slice-plan.md)|CLOSED8/8 atrebaseda7b63596,0/5: native scaffolding/templates/bootstrap/runway|Old-base actual fullc8/0, root cleanrebase onto1f538 and current independent42/native0; no second full.|
+|[S03 native test](slice03-native-test/slice-plan.md)|OPEN8/8: actual returning test wrapper plus explicitly selected bounded staging repair|AcceptedS02/currenta7; same9-path packet, actual engine/config/cwd/grants preservation, staging/collision controls; one final combined full then arc Linux/composition/delivery|
 
 No validation-only slice. Lint first isolates the smallest migration; new next
 establishes the consumer project used to verify test's broader orchestration.
@@ -131,6 +140,11 @@ CLI and product Rust are proper. No Python execution/parity exception, Node,
 or shell-as-logic. Supporting artifacts only for an actual unmet evidence need.
 
 ## Version history
+
+- v0.3 — 2026-12-14: S02 closes8/8 atrebaseda7 after actual upstream1f538
+  reconciliation/current42/native0; issue S03 at that pin. Duncan explicitly
+  includes bounded staging fix, root approves mapping/collision/failure policy,
+  actual CLI03 intake recorded109eeadc. No compiler/grammar rewrite or new path.
 
 - v0.2 — 2026-12-14: S01 closes8/8 at3c4c after one test-only fixture
   correction; retained source proof plus fresh affected7/native0. Correct

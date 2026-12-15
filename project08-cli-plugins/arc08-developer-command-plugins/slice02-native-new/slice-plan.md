@@ -2,11 +2,17 @@
 slice: slice02-native-new
 arc: arc08-developer-command-plugins
 project: project08-cli-plugins
-status: open
-version: "0.1"
+status: closed
+version: "1.0"
 ---
 
 # S02 — native new
+
+CLOSED8/8 atcurrent rebaseda7b63596/tree454cec0c, corrections0/5.
+[CDC PASS](cdc-verification.md), [CC close](closing-report.md),
+[retro](cdc-retrospective.md). Old-base full native0 applies toc8d2/frozen3c4
+dirty bytes; root cleanrebase onto1f538e and independent current42/native0
+accepted. Final current full/Linux/composition/delivery remain arc-owned.
 
 [Arc](../arc-plan.md), [ledger](ledger.md), [current prompt](cc-prompt.md).
 Starts from accepted S01 source3c4c0922bb5d18845df26d9cfccd061ddf3f0fcf,
@@ -38,7 +44,7 @@ accepted lint. Existing name validation (including accepted trailing hyphens)
 does not become stricter. No engine, dependency, compiler, book or plugin-create
 change. Local task candidate is slice delivery; root owns release transport.
 
-All8 ledger rows open, corrections0/5. Durable intake/execution and original raw
+All8 ledger rows done, corrections0/5. Durable intake/execution and original raw
 results in owning `artifacts/` as necessary; CC closing report, CDC verification/
 retro and bubble-up close the slice. Source/index/Git/build/test lease transfers
 after concise coherent readback, under existing root GO; no new permission loop.
@@ -52,7 +58,12 @@ affected review. Full canonical binary/Linux/composition remain arc gates.
   correction1/5 close8/8, packet505e7a46. Current assignment; same CC's bounded
   readback accepted, exact8-path source/index/nativeGit/build/test/output lease
   transferred. Root/CDC output writers frozen through author completion.
+  Accepted after old-basec8d2 commit/gate0, root cleanrebase toa7 and actual
+  independent42/native0; author leases returned. No further S02 assignment.
 
 ## Version history
+
+- v1.0 — 2026-12-14: close8/8 atrebaseda7 with source-pinned old full proof,
+  current affected42/native0, preserved failures/retro/bubble; no scope drop.
 
 - v0.1 — 2026-12-14: source-grounded usable native-scaffold increment opened.

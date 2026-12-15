@@ -1,0 +1,26 @@
+   Compiling lykn-cli v0.6.0 (/Users/oubiwann/Library/Application Support/ChatGPT-Profiles/personal/codex-home/worktrees/cli-plugin-onboarding/lang/crates/lykn-cli)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.34s
+     Running tests/native_new.rs (target/debug/deps/native_new-13e9ae9ccdeb75d2)
+
+running 3 tests
+test usage_name_refusal_and_parent_errors_keep_status_and_diagnostics ... ok
+test cold_copied_binary_creates_literal_project_without_external_tools ... FAILED
+test explicit_path_uses_invocation_directory ... ok
+
+failures:
+
+---- cold_copied_binary_creates_literal_project_without_external_tools stdout ----
+
+thread 'cold_copied_binary_creates_literal_project_without_external_tools' (162377188) panicked at crates/lykn-cli/tests/native_new.rs:67:5:
+assertion `left == right` failed
+  left: "Created Lykn project: cold-app\n\nNext steps:\n  cd cold-app\n  ./bin/lykn run packages/cold-app/mod.lykn   # run the program\n  ./bin/lykn test                            # run the test suite\n\nTo prepare for publishing:\n  git add .\n  git commit -m \"Initial commit\"\n  ./bin/lykn dist\n  ./bin/lykn publish --jsr\n"
+ right: "Created Lykn project: cold-app\n\nNext steps:\n  cd cold-app\n  ./bin/lykn run packages/cold-app/mod.lykn   # run the program\n  ./bin/lykn test                            # run the test suite\n\nTo prepare for publishing:\n  git add .\n  git commit -m \"Initial commit\"\n  ./bin/lykn dist\n  ./bin/lykn publish --jsr --dry-run\n  ./bin/lykn publish --jsr\n"
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    cold_copied_binary_creates_literal_project_without_external_tools
+
+test result: FAILED. 2 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.78s
+
+error: test failed, to rerun pass `-p lykn-cli --test native_new`

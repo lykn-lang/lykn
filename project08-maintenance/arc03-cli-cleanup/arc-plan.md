@@ -2,7 +2,7 @@
 project: project08-maintenance
 arc: arc03-cli-cleanup
 status: active
-version: "0.3"
+version: "0.4"
 planned-release: null
 depends-on: []
 related: [project08-cli-plugins, project02-language-toolchain-alignment]
@@ -44,6 +44,16 @@ teaches the old invocation. Chapter30's full CLI rewrite and related Chapter31
 deployment wording must agree with the selected interface.
 
 ## Follow-on intake CLI-03 — absolute test operands (OPEN)
+
+CURRENT scope amendment2026-12-14: Duncan explicitly selected “Include the
+staging fix in Arc08.” Root approved the bounded mapping/collision/failure
+policy in [Arc08 S03](../../project08-cli-plugins/arc08-developer-command-plugins/slice03-native-test/slice-plan.md):
+mapping-only canonical identity, unchanged compiler identity, ordinary relative
+layout, nested external namespace for outside/parent-relative sources, distinct
+source collisions rejected before wipe/write. Primary repair delivery is now
+Arc08 S03/same9paths, not a separate maintenance implementation. CLI-03 remains
+OPEN until actual independently accepted repair proof; the intake-only decision
+below is preserved history superseded by this explicit authorization.
 
 2026-12-14: root explicitly authorized this bounded intake while CLI plugins
 Arc08 migrates the developer commands. The original CLI-01/02 five-row batch
@@ -108,6 +118,10 @@ implementation assignment or external GitHub action needs its own applicable
 authority. All authored helpers remain Lykn; no Python execution is permitted.
 
 ## Version history
+
+- v0.4 — 2026-12-14: explicit user selects Arc08 staging repair; route CLI03
+  to S03 with approved bounded policy, retain OPEN until actual proof. Original
+  batch/totals/history unchanged; no extra investigation or duplicate project.
 
 - v0.3 — 2026-12-14: authorized finite CLI-03 follow-on intake records a
   source-attested absolute-test-output staging defect and owner/re-entry.
