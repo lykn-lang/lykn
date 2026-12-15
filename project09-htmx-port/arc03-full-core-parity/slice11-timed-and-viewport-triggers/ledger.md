@@ -115,3 +115,13 @@ paths, preserved old ref and both adjacent trailers. The blank-separated
 9919/0bf/a8/3d/e81 proposals remain preserved. No behavioral correction or budget
 reset occurred; native e81 observations apply by exact tree equivalence. Resume
 original geometry on the new branch while distinct bounded reconciliation closes.
+
+Distinct bounded lifecycle reconciliation144b5966 supports the exact10/10
+three-mode packet and its observed terminal in-flight distinction. Root adds
+independent c8/e81 whole-tree/trailer proof and exact clean c8 standalone
+make test-suite (initial generated dist absent)1662/76 plus canonical make check
+same corpus and482 documentation cases, both exit0. Latest primary SHA256:
+63c105b81a7baf9608524caca9d35ae0875356c5de74818c24d98deaca321766.
+The source successor is an identical tree, so no browser replay was required.
+Full23-record reconciliation, original geometry and final exact geometry gates
+remain required; this bounded acceptance closes no TT row.

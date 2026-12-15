@@ -444,3 +444,28 @@ actual sends and completions before cleanup 246. Neither candidate trace
 started a new request after cleanup. Raw body, graph and receiver receipts are
 under `/private/tmp/lykn-p09-a03-gate.ssmkTR/s11-e81f/`. The live lease was
 released to CDC after these independent reads.
+
+### Exact-tree lifecycle successor
+
+Several intermediate source receipts used an extra blank line between the
+two required co-author trailers. After the live freeze was released, the
+author made one conforming local successor on the named branch
+`codex/project09-arc03-core-parity-timed-verified`, preserving the old branch
+and every exact browser evidence pin. I independently verified content with
+both Git tree identity and an exit-0 full `git diff`: old browser-verified
+`e81f7be483c734815a8765ddcb8ac516917515ff` and clean local successor
+`c8d1498937ed86102563738b4749033afcc508e6` shared full tree
+`49ac78b9717681e96a73509d16aa95e58fc9b7c5`. The new commit's exact parent
+is `111b5078dfb1ce1e3e81f89c841f72ae93a0038f`; only the six authorized
+timed Lykn fixture paths differ. Both new trailers are contiguous. The old
+branch continues to name `e81f7be4`, preserving intermediate fixture work
+and evidence against its exact historical pins. Source-content evidence
+applies by full Git tree identity, with no claim of a new browser run.
+
+On the clean detached c8 successor I independently ran native standalone
+`make test-suite` with the staged dist initially absent. It passed all 1,662
+tests and 76 steps, exit 0. The subsequent canonical `make check` passed
+build, lint and tests, including 482 documentation tests, exit 0. Both logs
+are preserved as `s11-c8d14989-no-dist-test-suite.log` and
+`s11-c8d14989-make-check.log` in root scratch. The detached checkout remained
+clean. The original geometry packet still requires its own final exact gate.
