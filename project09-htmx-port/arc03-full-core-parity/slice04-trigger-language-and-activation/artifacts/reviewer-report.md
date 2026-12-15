@@ -491,5 +491,19 @@ not an additional required event.
 
 All six TR rows remain open. The correction cap is exhausted at the 98d2
 fixture stop; this report records no authority for a source fix, another
-iteration, or a later group. Final source-body closure and exact final gates
-remain outstanding.
+iteration, or a later group. Final source-body closure remains outstanding.
+
+### Root's exact-98d2 gate and linkage follow-up
+
+Root subsequently appended an independent linkage/gate section to the primary
+receipt; the reviewed file snapshot SHA-256 is
+89382b05ced00306c6029a28a7d76b33b902f0a86d7285f1a9b43c2d99d6fe1c. On exact
+98d2 with no staged dist present, standalone make test-suite passed 1,662
+tests/76 steps, and make check passed build/lint, the same 1,662/76, and 482
+documentation tests; both exited 0 and left the checkout clean. These exact
+candidate gates passed, superseding the earlier “gates outstanding” status for
+98d2. They do not compensate for the changed driver module-linkage failure:
+the actual HTTP driver bundle with its complete served import graph failed
+with the missing named runChangedDom export. No changed-history behavior was
+executed, and the five-iteration cap still prohibits another implementation
+attempt without the Operator decision.
