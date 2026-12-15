@@ -24,7 +24,7 @@
   :args (:any group)
   :returns :boolean
   :body
-  (or (= group "all") (= group "native-regressions") (= group "native-cancellations") (= group "parser-cache") (= group "changed-dom")))
+  (or (= group "all") (= group "native-regressions") (= group "native-cancellations") (= group "parser-cache") (= group "changed-dom") (= group "original-a")))
 
 (func valid-run-id?
   :args (:any run-id)
@@ -55,7 +55,10 @@
     (= name "once-other-owner")
     (= name "native-focus-submit") (= name "owner-button-custom")
     (= name "from-button-owner-div") (= name "detached-route-override")
-    (= name "detached-default-route") (= name "trigger-option-error") (= name "filter-syntax-error")))
+    (= name "detached-default-route") (= name "trigger-option-error") (= name "filter-syntax-error")
+    (= name "assertion-once-196") (= name "assertion-multi-219")
+    (= name "assertion-form-click-11") (= name "assertion-form-click-262")
+    (= name "assertion-trigger-1115") (= name "assertion-trigger-1130")))
 
 (func request-path
   :args (:string mode :string run-id :string name)
@@ -189,9 +192,13 @@
             (requests:push record)
             (request-history:set key requests)
             (bind response-body
-              (if (or (= name "assertion-changed-20") (= name "assertion-changed-43") (= name "assertion-changed-68") (= name "assertion-changed-111") (= name "assertion-changed-154"))
-                (template "Requests: " count)
-                (template "<div id=\"response-" name "\">updated</div>")))
+              (if (or (= name "assertion-form-click-11") (= name "assertion-form-click-262"))
+                "Clicked!"
+                (if (= name "assertion-trigger-1115")
+                  "test 1"
+                  (if (or (= name "assertion-changed-20") (= name "assertion-changed-43") (= name "assertion-changed-68") (= name "assertion-changed-111") (= name "assertion-changed-154") (= name "assertion-once-196") (= name "assertion-multi-219"))
+                    (template "Requests: " count)
+                    (template "<div id=\"response-" name "\">updated</div>")))))
             (if (= name "from-body-swap-parent")
               (do
                 (bind resolve-cell (cell null))

@@ -61,6 +61,12 @@
      (obj :id "detached-route-override" :source "upstream htmx.js:4347-4365 detached tracked submitter routes before value cleanup" :line 4347 :expected 1)
      (obj :id "detached-default-route" :source "upstream htmx.js:4347-4365 default owner route remains unused when raw override applies" :line 4347 :expected 0)
      (obj :id "trigger-option-error" :source "upstream hx-trigger.js:2355-2361 triggerErrorEvent default error plus shifted token" :line 2355 :expected 0)
-     (obj :id "filter-syntax-error" :source "upstream test/attributes/hx-trigger.js:510-527 constructor syntax error followed by real Event dispatch" :line 510 :expected 1)))
+     (obj :id "filter-syntax-error" :source "upstream test/attributes/hx-trigger.js:510-527 constructor syntax error followed by real Event dispatch" :line 510 :expected 1)
+     (obj :id "assertion-once-196" :source "upstream test/attributes/hx-trigger.js:196 click once with value foo then bar" :line 196 :expected 1 :group "original-a")
+     (obj :id "assertion-multi-219" :source "upstream test/attributes/hx-trigger.js:219 click once, foo; DOM Event adapts htmx.trigger" :line 219 :expected 2 :group "original-a")
+     (obj :id "assertion-form-click-11" :source "upstream test/attributes/hx-trigger.js:11 plain hx-trigger form click" :line 11 :expected 1 :group "original-a")
+     (obj :id "assertion-form-click-262" :source "upstream test/attributes/hx-trigger.js:262-270 data-hx form click" :line 262 :expected 1 :group "original-a")
+     (obj :id "assertion-trigger-1115" :source "upstream test/attributes/hx-trigger.js:1115-1128 htmx:trigger with AJAX" :line 1115 :expected 1 :group "original-a")
+     (obj :id "assertion-trigger-1130" :source "upstream test/attributes/hx-trigger.js:1130-1142 htmx:trigger without AJAX" :line 1130 :expected 0 :group "original-a")))
 
 (exports cases)
