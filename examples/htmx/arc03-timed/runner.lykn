@@ -86,6 +86,93 @@
       null))
   (express amount))
 
+(func find-trace-event
+  :args (:any trace :string event-type :string target-id :number response-status)
+  :returns :any
+  :body
+  (trace:find
+    (fn (:any event)
+      (and (= event:type event-type) (= event:target target-id)
+           (= event:response-status response-status)))))
+
+(async (func wait-trace-event
+  :args (:any trace :string event-type :string target-id :number response-status :number deadline)
+  :returns :any
+  :body
+  (bind started (Date:now))
+  (bind found (cell (find-trace-event trace event-type target-id response-status)))
+  (while (and (not (express found)) (< (- (Date:now) started) deadline))
+    (do
+      (await (new Promise (fn (:function resolve) (setTimeout resolve 20))))
+      (reset! found (find-trace-event trace event-type target-id response-status))))
+  (express found)))
+
+(func find-post286-poll
+  :args (:any trace :any completed-event :string target-id)
+  :returns :any
+  :body
+  (bind evidence (cell null))
+  (for-of tick trace
+    (if (and (= tick:type "fixture:pollTick")
+             (> tick:ordinal completed-event:ordinal)
+             (not (express evidence)))
+      (do
+        (bind config-event
+          (trace:find
+            (fn (:any event)
+              (and (= event:type "htmx:configRequest")
+                   (= event:target target-id)
+                   (> event:ordinal tick:ordinal)))))
+        (if config-event
+          (do
+            (bind send-event
+              (trace:find
+                (fn (:any event)
+                  (and (= event:type "htmx:beforeSend")
+                       (= event:target target-id)
+                       (> event:ordinal config-event:ordinal)
+                       (> event:request-ordinal completed-event:request-ordinal)))))
+            (if send-event
+              (do
+                (bind request-id send-event:request-ordinal)
+                (bind before-swap
+                  (trace:find
+                    (fn (:any event)
+                      (and (= event:type "htmx:beforeSwap")
+                           (= event:target target-id)
+                           (= event:request-ordinal request-id)
+                           (= event:response-status 286)
+                           (= event:should-swap false)))))
+                (bind after-request
+                  (trace:find
+                    (fn (:any event)
+                      (and (= event:type "htmx:afterRequest")
+                           (= event:target target-id)
+                           (= event:request-ordinal request-id)
+                           (= event:response-status 286)
+                           (> event:ordinal send-event:ordinal)))))
+                (if (and before-swap after-request)
+                  (reset! evidence
+                    (obj :tick tick :config-request config-event :before-send send-event
+                         :before-swap before-swap :after-request after-request))
+                  null))
+              null))
+          null))
+      null))
+  (express evidence))
+
+(async (func wait-post286-poll
+  :args (:any trace :any completed-event :string target-id :number deadline)
+  :returns :any
+  :body
+  (bind started (Date:now))
+  (bind evidence (cell (find-post286-poll trace completed-event target-id)))
+  (while (and (not (express evidence)) (< (- (Date:now) started) deadline))
+    (do
+      (await (new Promise (fn (:function resolve) (setTimeout resolve 20))))
+      (reset! evidence (find-post286-poll trace completed-event target-id))))
+  (express evidence)))
+
 (func append-observation
   :args (:any rows :string mode :string run :string id :string phase :any actual :any expected)
   :returns :void
@@ -253,35 +340,64 @@
   (set! status:textContent "Reading actual load and poll lifecycle events")
 
   (bind poll-node (document:getElementById "poll"))
-  (bind poll-origin (await (wait-count mode run-id "poll-245" 6 2000)))
-  (bind poll-sixth (await (wait-content-text poll-node "Requests: 6" 2000)))
-  (await (new Promise (fn (:function resolve) (setTimeout resolve 60))))
+  (bind poll-terminal-request
+    (await (wait-trace-event trace "htmx:afterRequest" "poll" 286 2000)))
+  (await (new Promise (fn (:function resolve) (setTimeout resolve 120))))
+  (bind poll-middle (await (receiver-state mode run-id "poll-245")))
+  (await (new Promise (fn (:function resolve) (setTimeout resolve 80))))
   (bind poll-final (await (receiver-state mode run-id "poll-245")))
   (bind poll-before-swaps
     (trace:filter
       (fn (:any event) (and (= event:type "htmx:beforeSwap") (= event:target "poll")))))
   (bind poll-terminal-before
-    (poll-before-swaps:find (fn (:any event) (= event:response-status 286))))
+    (trace:find
+      (fn (:any event)
+        (and (= event:type "htmx:beforeSwap") (= event:target "poll")
+             (= event:request-ordinal poll-terminal-request:request-ordinal)
+             (= event:response-status 286)))))
   (bind poll-first-before (poll-before-swaps:at 0))
   (bind poll-swaps
     (trace:filter
       (fn (:any event) (and (= event:type "htmx:afterSwap") (= event:target "poll")))))
   (bind poll-terminal-swap
-    (poll-swaps:find (fn (:any event) (= event:response-status 286))))
+    (trace:find
+      (fn (:any event)
+        (and (= event:type "htmx:afterSwap") (= event:target "poll")
+             (= event:request-ordinal poll-terminal-request:request-ordinal)
+             (= event:response-status 286)))))
   (bind poll-requests
     (trace:filter
       (fn (:any event) (and (= event:type "htmx:afterRequest") (= event:target "poll")))))
-  (bind poll-terminal-request
-    (poll-requests:find (fn (:any event) (= event:response-status 286))))
+  (bind poll-before-sends
+    (trace:filter
+      (fn (:any event) (and (= event:type "htmx:beforeSend") (= event:target "poll")))))
   (bind poll-config-events
     (trace:filter
       (fn (:any event) (and (= event:type "htmx:configRequest") (= event:target "poll")))))
   (bind poll-undefined-events
     (poll-config-events:filter (fn (:any event) event:request-event-undefined)))
   (bind poll-statuses (poll-final:history:map (fn (:any item) item:responseStatus)))
-  (append-observation (express rows) mode run-id "poll-245" "actual beforeSwap sequence starts at Not Called; accepted sixth 286 sees Requests: 5 and swaps Requests: 6" (and poll-sixth poll-terminal-before poll-terminal-swap (= poll-before-swaps:length 6) (= poll-first-before:target-text "Not Called") (= poll-terminal-before:target-text "Requests: 5") (= poll-terminal-before:should-swap true) (not (= poll-terminal-before:request-owner-cancelled true)) (= poll-terminal-swap:target-text "Requests: 6")) true)
-  (append-observation (express rows) mode run-id "poll-245" "accepted status-286 marks the canonical request owner cancelled after response handling" (and poll-terminal-request (= poll-terminal-request:request-owner-cancelled true)) true)
-  (append-observation (express rows) mode run-id "poll-245" "six actual config dispatches, responses and receiver GETs align; no seventh request or queued config event follows cancellation" (and (= poll-origin:count 6) (= poll-final:count 6) (= poll-undefined-events:length 6) (= poll-requests:length 6) (= poll-final:history:length 6) (= (JSON:stringify poll-statuses) "[200,200,200,200,200,286]") (= (event-count trace "htmx:configRequest" "poll") 6)) true)
+  (bind poll-first-five-statuses (poll-statuses:slice 0 5))
+  (bind poll-owner-data (get poll-node "htmx-internal-data"))
+  (bind poll-cancelled-present (Object:hasOwn poll-owner-data "cancelled"))
+  (bind poll-cancelled-value (get poll-owner-data "cancelled"))
+  (bind poll-cancelled-type (typeof poll-cancelled-value))
+  (bind poll-post-boundary-sends
+    (poll-before-sends:filter (fn (:any event) (> event:ordinal poll-terminal-request:ordinal))))
+  (bind poll-post-boundary-config
+    (poll-config-events:filter (fn (:any event) (> event:ordinal poll-terminal-request:ordinal))))
+  (bind poll-inflight-completions
+    (poll-requests:filter
+      (fn (:any completion)
+        (and (> completion:ordinal poll-terminal-request:ordinal)
+             (poll-before-sends:some
+               (fn (:any started)
+                 (and (= started:request-ordinal completion:request-ordinal)
+                      (< started:ordinal poll-terminal-request:ordinal))))))))
+  (bind poll-quiescent (= poll-middle:count poll-final:count))
+  (append-observation (express rows) mode run-id "poll-245" "actual accepted 286 beforeSwap and afterSwap share one request identity; canonical owner is cancelled after response handling" (and poll-terminal-request poll-terminal-before poll-terminal-swap (= poll-terminal-before:should-swap true) (= poll-terminal-request:request-owner-cancelled true) poll-cancelled-present (= poll-cancelled-value true) (= poll-cancelled-type "boolean") (= poll-terminal-swap:request-ordinal poll-terminal-request:request-ordinal)) true)
+  (append-observation (express rows) mode run-id "poll-245" "original requests>5 response rule has five initial 200s and an accepted 286 without fixed-six cardinality" (and (> poll-final:count 5) (= (JSON:stringify poll-first-five-statuses) "[200,200,200,200,200]") (poll-statuses:includes 286) (= poll-first-before:target-text "Not Called")) true)
+  (append-observation (express rows) mode run-id "poll-245" "bounded post-286 quiescence separates prior in-flight completions from new sends and records every real phase" (and poll-quiescent (= poll-final:count poll-requests:length) (= poll-final:count poll-before-sends:length) (= poll-final:count poll-config-events:length) (= poll-undefined-events:length poll-config-events:length) (= poll-post-boundary-sends:length 0) (= poll-post-boundary-config:length 0)) true)
 
   (bind naked (document:createElement "button"))
   (set! naked:id "naked-delay")
@@ -410,11 +526,12 @@
   (bind removed-state (await (receiver-state mode run-id "poll-remove-1358")))
   (append-observation (express rows) mode run-id "poll-remove-1358" "reprocess clears the real pending timeout and no later poll reaches HTTP" (and timeout-before (= (typeof timeout-after) "undefined") (= removed-state:count 0) (= removed:textContent "Not Called")) true)
 
+  (set! api:config:triggerSpecsCache (obj))
   (bind no-swap (document:createElement "div"))
   (set! no-swap:id "poll-no-swap")
   (set! no-swap:textContent "No Swap")
   (no-swap:setAttribute "hx-get" (receive-url mode run-id "poll-no-swap-control"))
-  (no-swap:setAttribute "hx-trigger" "every 10ms")
+  (no-swap:setAttribute "hx-trigger" "every 10ms[true]")
   (no-swap:addEventListener "htmx:beforeSwap"
     (fn (:any event)
       (if (= event:detail:xhr:status 286)
@@ -422,25 +539,73 @@
         null)))
   (work-area:appendChild no-swap)
   (api:process no-swap)
-  (bind no-swap-first (await (wait-count mode run-id "poll-no-swap-control" 3 2000)))
-  (await (new Promise (fn (:function resolve) (setTimeout resolve 40))))
+  (bind no-swap-cache api:config:triggerSpecsCache)
+  (bind no-swap-specs (get no-swap-cache "every 10ms[true]"))
+  (bind no-swap-spec (no-swap-specs:at 0))
+  (bind no-swap-original-filter no-swap-spec:eventFilter)
+  (bind no-swap-filter-source no-swap-original-filter:source)
+  (bind no-swap-filter-events (cell #a()))
+  (bind no-swap-private-events (express no-swap-filter-events))
+  (bind no-swap-owner-id no-swap:id)
+  (set! no-swap-spec:eventFilter
+    (fn (:any event)
+      (bind tick
+        (obj :ordinal (+ trace:length 1) :type "fixture:pollTick"
+             :tick-number (+ no-swap-private-events:length 1)
+             :event-type event:type :native-custom-event (instanceof event CustomEvent)
+             :detail-target event:detail:target:id
+             :detail-spec-matches (= event:detail:triggerSpec no-swap-spec)
+             :known-owner no-swap-owner-id :time (performance:now)))
+      (no-swap-private-events:push tick)
+      (trace:push tick)
+      (no-swap-original-filter:call no-swap event)))
+  (bind no-swap-completed286
+    (await (wait-trace-event trace "htmx:afterRequest" "poll-no-swap" 286 2000)))
+  (bind no-swap-continuation
+    (await (wait-post286-poll trace no-swap-completed286 "poll-no-swap" 1000)))
+  (bind no-swap-owner-data (get no-swap "htmx-internal-data"))
+  (bind no-swap-cancelled-present (Object:hasOwn no-swap-owner-data "cancelled"))
+  (bind no-swap-cancelled-value (get no-swap-owner-data "cancelled"))
+  (bind no-swap-cancelled-type (typeof no-swap-cancelled-value))
   (bind no-swap-state (await (receiver-state mode run-id "poll-no-swap-control")))
-  (bind no-swap-before-swap
+  (bind no-swap-statuses (no-swap-state:history:map (fn (:any item) item:responseStatus)))
+  (bind no-swap-before-swaps
     (trace:filter
       (fn (:any event) (and (= event:type "htmx:beforeSwap") (= event:target "poll-no-swap") (= event:response-status 286)))))
-  (bind no-swap-after-request
+  (bind no-swap-after-requests
     (trace:filter
       (fn (:any event) (and (= event:type "htmx:afterRequest") (= event:target "poll-no-swap") (= event:response-status 286)))))
+  (bind no-swap-vetoes-pass (cell true))
+  (for-of event no-swap-before-swaps
+    (if (not (= event:should-swap false))
+      (reset! no-swap-vetoes-pass false)
+      null))
   (bind no-swap-observed
-    (and no-swap-first (>= no-swap-state:count 3)
-         (> no-swap-before-swap:length 0) (> no-swap-after-request:length 0)
+    (and no-swap-completed286 no-swap-continuation
+         (>= no-swap-state:count 2)
+         (>= no-swap-before-swaps:length 2)
+         (>= no-swap-after-requests:length 2)
+         (express no-swap-vetoes-pass)
+         (= no-swap-continuation:tick:event-type "hx:poll:trigger")
+         no-swap-continuation:tick:native-custom-event
+         no-swap-continuation:tick:detail-spec-matches
+         (= no-swap-continuation:tick:detail-target "poll-no-swap")
+         (> no-swap-continuation:before-send:request-ordinal no-swap-completed286:request-ordinal)
+         (> no-swap-continuation:tick:ordinal no-swap-completed286:ordinal)
+         (> no-swap-continuation:before-send:ordinal no-swap-continuation:tick:ordinal)
+         (> no-swap-continuation:after-request:ordinal no-swap-continuation:before-send:ordinal)
+         (= no-swap-continuation:after-request:response-status 286)
+         (= no-swap-continuation:before-swap:should-swap false)
+         no-swap-continuation:config-request:request-event-undefined
          (= no-swap:textContent "No Swap")
-         (not (= (get (no-swap-after-request:at 0) "requestOwnerCancelled") true))
-         (not (= (get (no-swap-before-swap:at 0) "shouldSwap") true))))
+         (not no-swap-cancelled-present)
+         (= no-swap-cancelled-type "undefined")
+         (= (typeof no-swap-cancelled-value) "undefined")))
+  (set! no-swap-spec:eventFilter no-swap-original-filter)
   (no-swap:removeAttribute "hx-trigger")
   (api:process no-swap)
   (await (new Promise (fn (:function resolve) (setTimeout resolve 40))))
-  (append-observation (express rows) mode run-id "poll-no-swap-control" "real status-286 beforeSwap veto avoids owner cancellation and preserves polling until explicit cleanup" no-swap-observed true)
+  (append-observation (express rows) mode run-id "poll-no-swap-control" "real 286 veto is literally false; owner remains unmarked and a later native poll tick initiates and completes another request" no-swap-observed true)
 
   (bind wildcard (document:createElement "div"))
   (set! wildcard:id "wildcard-load")
@@ -470,7 +635,14 @@
                         :configuration-events poll-config-events)
          :private-poll-filter (obj :captured private-events :source filter-source :known-owner filter-owner-id)
          :pending-api-obligations #a("htmx.on/off lifecycle remains with Arc03 Slice09; this fixture observes the same native trigger using a target-owned DOM listener")
-         :no-swap-control (obj :state no-swap-state :beforeSwap no-swap-before-swap :afterRequest no-swap-after-request)
+         :no-swap-control
+           (obj :state no-swap-state :status-sequence no-swap-statuses
+                :beforeSwap no-swap-before-swaps :afterRequest no-swap-after-requests
+                :private-poll-events no-swap-private-events
+                :first-286 no-swap-completed286 :continuation no-swap-continuation
+                :cancelled-own no-swap-cancelled-present
+                :cancelled-type no-swap-cancelled-type
+                :cancelled-value no-swap-cancelled-value)
          :trace trace :status (if (express passed) "Load and polling batch complete" "Failed")))
   (set! result-node:textContent (JSON:stringify receipt null 2))
   (set! window:__arc03TimedReceipt receipt)
