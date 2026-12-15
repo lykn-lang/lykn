@@ -70,3 +70,11 @@ iteration07 now runs; all other checks remain in-app. All S05 may continue,
 no later source; every FC/RV row remains open. Prior hold evidence is preserved,
 not invalidated. A failed prompt pass gets only the explicitly authorized new
 written evidence-led retry, then hold if still blocked. No integration/waiver.
+
+Latest S05 continuation supersedes only the outside-browser lane: all runs
+remain in-app. Native prompt remains unsupported on pinned upstream and open;
+seven confirmation cases at b8c2fc92 match all three modes. Root independently
+verified exact package and no-dist/Make gates. Original B49+three cache cases
+now execute under iteration08 at ffd18c32, then A/mixed work within S05.
+Every RV/FC row remains OPEN, no blocked prompt assertion is credited, and no
+later slice source or concurrent Arc08 change follows.

@@ -2,7 +2,7 @@
 project: project09-htmx-port
 arc: 03
 status: active
-version: "1.27"
+version: "1.28"
 planned-release: null
 ---
 
@@ -330,3 +330,17 @@ The old unsupported in-app proof and finite hold remain preserved. A failed
 native prompt pass requires one genuinely new evidence-led written retry, then
 hold if still blocked. No result override or scope waiver. Source branch,
 compiler419e/fede and concurrent Arc08 are unchanged; no external Git action.
+
+## Current S05 continuation: in-app only
+
+Version1.28 records the subsequent Operator instruction to use the in-app
+browser for all runs. The outside-browser exception above is historical and
+superseded. Root observed the same pinned upstream prompt unsupported error,
+no modal and zero origin request; no outside-browser prompt test executed.
+This is a native-prompt evidence boundary, not a reason to repair the fixture
+again or stop independent request-value work. Seven confirmation cases at
+b8c2fc92 pass in all three modes; exact package/no-dist/Make gates are green.
+Issued iteration08 at ffd18c32 advances original B49 plus three cache cases,
+then original A/mixed duties, with all six RV and every FC row still open.
+Same roles/source lease/compiler and cap2/5 are retained. No prompt override,
+browser variant, later source, integration or publication is authorized.

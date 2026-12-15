@@ -1,7 +1,7 @@
 ---
 project: project09-htmx-port
 status: active
-version: "1.39"
+version: "1.40"
 planned-release: null
 depends-on: []
 blocks: []
@@ -124,7 +124,7 @@ does not discharge it.
 | --- | --- | --- | --- |
 | [01 Compatibility baseline](arc01-compatibility-baseline/arc-plan.md) | Pinned upstream artifacts, full surface/test inventory, parity protocol, package and host feasibility decisions | Known upstream inputs and existing Lykn source | Closed |
 | [02 Core request and swap](arc02-core-request-and-swap/arc-plan.md) | Executable Lykn slice for native activation, request construction, response selection, swaps and settlement, with upstream comparison | Arc01 contract and compiler/backend feasibility | Complete locally at b1c16c1c on compiler7c61; three accepted slices and actual independently reviewed composition |
-| [03 Full core parity](arc03-full-core-parity/arc-plan.md) | Remaining triggers, inheritance, validation, synchronization, history, redirects, OOB and partials, configuration, lifecycle, imperative API and extension host | Arc02 baseline and Arc01 inventory | Active S05 under explicit native-prompt browser exception, reference first; all other checks remain in-app. S01–04 and11 remain accepted; finite S05 C1 source1429f941 passes25/25 per mode with exact gates, but all six RV rows/full143+mixed scope and full862ordinary+1skip composition stay open. This execution endpoint is S05; concurrent Arc08 is unchanged. |
+| [03 Full core parity](arc03-full-core-parity/arc-plan.md) | Remaining triggers, inheritance, validation, synchronization, history, redirects, OOB and partials, configuration, lifecycle, imperative API and extension host | Arc02 baseline and Arc01 inventory | Active S05; latest Operator steering keeps every run in-app. Seven native confirmation cases match in all three modes at b8c2fc92; native prompt proof alone remains environmentally blocked. Original B/A/mixed request-value obligations continue through issued iteration08. S01–04 and11 and finite C1 remain accepted; all six RV rows/full143+mixed scope and full862ordinary+1skip composition stay open. Endpoint S05; concurrent Arc08 unchanged. |
 | 04 SSE extension | Full SSE 2.2.4 lifecycle, swapping, event triggers and close/reconnect behavior. Show core alone has no SSE graph and official extension consumers can use the port | Core extension and swap interfaces from Arc03 | Planned |
 | 05 Package and verify | Complete parity reconciliation, stdlib package and browser distributions, declaration/consumer checks, documentation and reproducible builds | Arc03 and Arc04 plus the Arc01 package gate | Planned |
 | 06 Real Canopy acceptance | Compare Canopy with its own vendored pair, the pinned upstream target and the port. Demonstrate an asset-only swap and rollback in local Canopy | Arc05 candidate and permission to exercise a separate Canopy checkout | Planned |
@@ -350,3 +350,13 @@ C2 is issued365f4e45, with all143+mixed and all6RV rows open. Prior hold evidenc
 and finite C1 acceptance remain; failed native prompt pass permits one new
 written evidence-led retry then hold if still blocked. No later slice source,
 external Git or parity waiver is authorized. Concurrent Arc08 is preserved.
+
+Version1.40 records the latest Operator instruction to use the in-app browser,
+superseding the outside-browser exception. Pinned upstream again reports native
+prompt unsupported; unavailable named Chrome and an expired installed-app call
+supplied no outside-browser test. Repeating fixture changes cannot provide that
+host capability. Seven native confirmation cases pass in all three modes at
+b8c2fc92, with independent exact package and stock gates. Native prompt proof
+remains open while original B49 plus three cache cases proceed under issued
+iteration08 at ffd18c32; A/mixed duties follow within S05. No prompt override,
+further browser variant, later slice source or parity waiver is authorized.

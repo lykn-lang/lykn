@@ -116,3 +116,35 @@ three modes,19 per mode, not57 per mode. Both are normal report-only commits;
 historical wording remains preserved. CDC accepts the bounded C1 result on
 root's actual receipt and exact gates, and the review's source/applicability
 reconciliation. All six OPEN dispositions and the native prompt HOLD remain.
+
+## Current continuation and exact b8 gate supplement
+
+The later Operator instruction to use the in-app browser supersedes the
+outside-browser exception recorded after the historical hold above. Only real
+native prompt proof remains blocked: pinned upstream again reports unsupported,
+no modal and no request. Unavailable named Chrome and an expired installed-app
+call are not outside-browser prompt tests. Repeating fixture changes cannot
+repair the host API. No prompt override or further browser variant is issued.
+
+Root's primary6566c020083572b61eab1dae013cbb6e4585c53f87f98e7dfb82a5aee27ea344
+records seven confirmation cases in all three modes,33 initial and33 terminal
+keys total:12 sends,9 activated negative zeros and12 unvisited prompt zeros.
+The latter are not prompt parity evidence. Independent review retains its
+separate bounded verdict; all six RV rows remain OPEN.
+
+Root independently verified clean exact b8c2fc92: standalone `make test-suite`
+from absent staged dist1662 tests/76 steps, exit0, and canonical `make check`
+same corpus plus482 documentation tests/build/lint, exit0. The initial default
+sandbox attempt had1647 passes and15 existing Rust macro subprocess EPERM
+failures; identical source succeeded with normal native permissions. Logs are
+`/private/tmp/lykn-p09-s05-confirm.YuNSdd/b8c2fc92-no-dist-test-suite.log`,
+`b8c2fc92-no-dist-test-suite-native.log` and `b8c2fc92-make-check.log`.
+Root also independently ran audited419e `lykn build`/`lykn dist`, genuine staged
+adapter IIFE, actual manifest consumer and no-import consumer successfully;
+runtime/IIFE matched served bytes and local graphs were entry→mod→runtime and
+the no-import entry alone. These gates do not supply missing prompt proof.
+
+Issued iteration08 at ffd18c32 now advances original B49 plus three cache cases
+from b8, independently of prompt proof. Original A/mixed obligations remain
+assigned. Same roles, source lease, full143+mixed denominator and cap2/5 hold;
+no later slice source or integration/publication is authorized.
