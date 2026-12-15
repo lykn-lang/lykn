@@ -181,3 +181,44 @@ API587 also retains the original exact-method assertion boundaries in the
 source map. Delayed expressions, evaluation disabled, the rest of the
 68/49 collection and expression declarations, validation, multipart and
 dialogs still require their own verification. No full RV row is inferred.
+
+## Upstream native dialog bridge probe
+
+This was an isolated upstream-only readiness check, under the recorded
+`c2-native-dialog-bridge-protocol.md`. The scratch Lykn server was compiled
+by the same audited native CLI. It served unchanged pinned upstream 2.0.11
+SHA256 `d6fdc75f204e6bdefa99b69bf1e6d4ac69b8a364f77929f45c13476b4000f717`.
+Source SHA256 `3fb1b2ba22f00b5ec5509897efbfc49e581ccf269a73771ea5677846461b04c1`;
+emitted server SHA256 `56cbb6029da5aad63c625148382602b46a5dba70a578d1d0272690b4f1b88a2e`.
+Owned PID 33260/session 85715 only listened on `127.0.0.1:8121`. Real page and
+asset HTTP 200, exact upstream byte identity and both zero receiver histories
+were independently confirmed. The test page source declared `Sure?` and
+`test prompt`; the confirmation button exposed the configured `hx-confirm`
+value and the initial rendered text was `Pending confirmation`.
+
+In the in-app browser, I invoked one actual button click for confirmation.
+It timed out waiting for the click dispatch. The documented dialog bridge
+returned no handle after the timeout. No agent accept, dismiss, second click
+or prompt action was made. A subsequent read of the actual DOM showed
+`accepted` for confirmation and `Pending prompt` for the prompt. The
+second documented modal lookup still exposed no handle. No browser errors or
+warnings were captured in the available console window.
+
+The first observed direct confirmation history had one real GET, empty
+body, `HX-Request: true`, no `HX-Prompt`, receiver timestamp 1797362824820
+and actual response 200. The prompt key was still zero. I cannot attribute
+the confirmation result to an observed dialog or an explicit dialog choice,
+and this check established no acceptance/cancellation/prompt parity.
+The known foundation is the literal click timeout, absent modal handle, DOM
+response and genuine receiver arrival. There was no product candidate run.
+The prompt trial was not attempted in this scope after the unexpected
+reference result.
+
+All scratch source, actual output, asset bodies and both initial/terminal
+histories are under `/private/tmp/lykn-p09-s05-root.YfLwk4/dialog-bridge`. The confirmation
+terminal JSON hashes to
+`4869712256731690012776cbca030b5cd177ce367653b4d771a1a20181c6b0de`;
+the two zero states and terminal prompt state hash to
+`a6c6649483b13b33175694715101d7b78e817b3e4910ee6ebabbc5f97c8d3151`.
+I stopped only the owned listener after the reads, with normal terminal
+interrupt exit 130. Port 8121 was free of that process afterward.
