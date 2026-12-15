@@ -54,3 +54,12 @@ roles and compilerfede/419e. Its six RV rows start open; primary143 plus mixed
 path/line assertions remain mapped. S11's completed acceptance/old cap records
 are preserved. The prior turn's no05-dispatch endpoint is superseded solely for
 the commissioned05 work; full arc composition and external actions stay gated.
+
+Current S05 hold: finite1429f941 native25/25 in all three modes and exact real
+gates are retained, but all six RV rows and143+mixed assertions remain open.
+The actual pinned upstream native prompt surface is unsupported in-app; no
+C2 implementation/acceptance or later source is dispatched. FC-01/03/06/07 and
+all other arc rows retain OPEN status. See S05 cdc-verification.md and
+artifacts/native-prompt-blocker.md. This is a concrete tool boundary, not a
+runtime failure, new source scope, approved parity deferral or withdrawal of
+accepted earlier slices. External actions and concurrent Arc08 are unchanged.

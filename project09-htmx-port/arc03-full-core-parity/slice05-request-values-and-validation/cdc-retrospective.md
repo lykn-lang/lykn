@@ -62,3 +62,59 @@ movement. Source behavior and package inputs are unchanged. This recovered the
 handoff without a user permission loop; source B browser verification resumes
 only after fresh actual assets/graphs/keys. The review-planning amendment breach
 above remains a separate historical fact, not erased by this proper recovery.
+
+## Finite C1 and real tool boundary, 2026-12-15
+
+This is a hold-stage continuation, not slice acceptance. The expanded A/B
+packet2d1b passed22/22 in each real upstream/ESM/IIFE page, with exact ordered
+bodies and headers read independently. The source-shaped include24 and scalar
+proxy phase captures corrected meaningful pre-native fidelity gaps; they did
+not establish all68 A/49 B declarations. Per-case review prevents small green
+counts being mistaken for the promised143-primary plus mixed denominator.
+
+C1 product changes use real native validity/FormData/XHR setters. Root's early
+read caught the post-failure-listener validation message read, and the final
+0d15 source preserves event-time message versus collected later message. The
+unsupported include-root issue was handled by static supported-ParentNode
+inspection and normal positive include proof; no unsafe reproduction was
+commissioned. Product source review is separate from actual native evidence.
+
+The first finite C1 reference run atdaff71b8 returned24/25. The handoff's
+announced24 omitted the later normal include-root assertion, so root used the
+actual emitted25 population. CDC also failed to reject the formnovalidate
+fixture adaptation before that run: the exact upstream55 uses the form's
+ordinary submit handler and a submit-type button, while the fixture added a
+form click handler and type=button. Requesting at the earlier click phase did
+not preserve submitter tracking. Iteration06 changes only those two markup
+attributes and preserves the failed reference, untouched candidates and all57
+receiver histories. This is corrective return2/5, not product regression or a
+budget reset. Final correction outcome is pending here until sealed evidence.
+
+The native dialog viability check found a concrete external verification
+boundary before C2 product implementation. Sequential confirm lookup timed out
+and exposed no handle after input returned; a separately recorded documented
+pending-click method then exposed a real confirm handle, explicit accept, and
+one request. That supports the revised method only, not an inferred explanation
+of the first outcome. The fresh native prompt instead logged that prompt() is
+unsupported, exposed no handle and sent no request. No more variants, overrides
+or browser changes were attempted. Root directs finite C1 proof and a durable
+hold; prompt parity remains required, not silently deferred. Native API viability
+belongs early in plans for dialogs whose semantics require actual user choices.
+
+Recommendations and follow-through: retain explicit body-file pre/post trailer
+parsing; the recovered source commits complied without more history rewriting.
+Check each adapted native stimulus against source phase/order before a frozen
+run, and derive the handoff denominator from the actual emitted checks. These
+are local recommendations from observed failures, not measured claims of
+workflow effectiveness. Early bounded native capability checks helped identify
+the real prompt boundary without implementing a fake substitute. Re-entry
+needs a genuinely supported prompt surface or an explicit Operator browser-lane
+or scope decision; no later source work is justified by this retrospective.
+
+Final finite outcome:1429f941 passed25/25 in all three actual in-app modes.
+Root independently reconciled57 initial+57 terminal histories and exact final
+no-dist/Make gates; first daff24/25 remains preserved. This supports the small
+stimulus correction and usable finite C1 delivery, not complete143/mixed scope
+or a claim that fewer corrections demonstrate a better method. The current
+endpoint is a durable prompt hold with all six RV rows open; full slice-close
+retrospective duties resume only when the actual outstanding scope is resolved.

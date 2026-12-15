@@ -38,3 +38,18 @@ Original C1 iteration04 dispatch follows bounded2d native22/22x3; fullA/B rows
 remain open. RV-04 native validation/multipart/options now executing; C2 dialogs
 still pending, timeout11 actual lifecycle named06. Root primaryd1508818 is
 committed without promoting the packet to declaration/slice acceptance.
+
+Durable hold at final finite C1 source1429f941: all six rows above REMAIN OPEN.
+Root actual25/25 in upstream/ESM/classic,57 initial+57 terminal histories and
+17 real sends per mode support only the bounded native validation/multipart/
+options witnesses. Exact no-dist1662/76 and canonical Make+482 docs pass clean;
+package evidence transfers solely over exact unchanged0d15 product inputs.
+Independent finite verdict is recorded in reviewer-report.md and CDC's six-row
+walk in cdc-verification.md. No whole143/mixed declaration acceptance follows.
+
+The first daff reference24/25 and untouched candidate keys remain preserved.
+Iteration06 fixes only source55 submit stimulus, corrective return2/5. Actual
+native prompt unsupported blocks C2 completion; supported confirm is not prompt
+proof. A/B full-population obligations, C2 product/native7+2, mixed09 callers,
+request11 timeout lifecycle06 and final composition remain named and unwaived.
+No done/deferred/no-op disposition, later source dispatch or external action.

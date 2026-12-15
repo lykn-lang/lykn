@@ -1,7 +1,7 @@
 ---
 project: project09-htmx-port
 status: active
-version: "1.37"
+version: "1.38"
 planned-release: null
 depends-on: []
 blocks: []
@@ -124,7 +124,7 @@ does not discharge it.
 | --- | --- | --- | --- |
 | [01 Compatibility baseline](arc01-compatibility-baseline/arc-plan.md) | Pinned upstream artifacts, full surface/test inventory, parity protocol, package and host feasibility decisions | Known upstream inputs and existing Lykn source | Closed |
 | [02 Core request and swap](arc02-core-request-and-swap/arc-plan.md) | Executable Lykn slice for native activation, request construction, response selection, swaps and settlement, with upstream comparison | Arc01 contract and compiler/backend feasibility | Complete locally at b1c16c1c on compiler7c61; three accepted slices and actual independently reviewed composition |
-| [03 Full core parity](arc03-full-core-parity/arc-plan.md) | Remaining triggers, inheritance, validation, synchronization, history, redirects, OOB and partials, configuration, lifecycle, imperative API and extension host | Arc02 baseline and Arc01 inventory | S01–04 and timed11 accepted locally. S11 closes six bounded rows at eb1d2ddd after approved one-pass native-threshold proof,9/9 per mode and exact gates. Full862ordinary+1skip/catalog/composition, method09/queue06/genericlogging remain open; latest turn ends at11 without05 source dispatch. Concurrent Arc08 is preserved. |
+| [03 Full core parity](arc03-full-core-parity/arc-plan.md) | Remaining triggers, inheritance, validation, synchronization, history, redirects, OOB and partials, configuration, lifecycle, imperative API and extension host | Arc02 baseline and Arc01 inventory | Blocked at S05 native prompt acceptance in the actual in-app lane. S01–04 and11 remain accepted; finite S05 C1 source1429f941 passes25/25 per mode with exact gates, but all six RV rows/full143+mixed scope and full862ordinary+1skip composition stay open. No later source is dispatched; concurrent Arc08 is unchanged. |
 | 04 SSE extension | Full SSE 2.2.4 lifecycle, swapping, event triggers and close/reconnect behavior. Show core alone has no SSE graph and official extension consumers can use the port | Core extension and swap interfaces from Arc03 | Planned |
 | 05 Package and verify | Complete parity reconciliation, stdlib package and browser distributions, declaration/consumer checks, documentation and reproducible builds | Arc03 and Arc04 plus the Arc01 package gate | Planned |
 | 06 Real Canopy acceptance | Compare Canopy with its own vendored pair, the pinned upstream target and the port. Demonstrate an asset-only swap and rollback in local Canopy | Arc05 candidate and permission to exercise a separate Canopy checkout | Planned |
@@ -331,3 +331,14 @@ Version1.37 records Arc03 S05's new values-verified source lease at2d1b968d in
 the same task worktree. The non-rewriting two-commit metadata recovery preserves
 old refs and identical source trees; all S05/arc/project acceptance gates stay
 open. Concurrent Arc08 and other project statuses are unchanged by this note.
+
+Version1.38 records Arc03's concrete native-prompt verification boundary in
+Slice05. Pinned upstream prompt() is unsupported in the actual in-app surface;
+native confirm success is a separate observation. Finite C1 at1429f941 has
+actual three-mode25/25, exact real request histories and clean no-dist/Make
+checks, but every S05 acceptance row and full-core composition stays open.
+Root directs durable HOLD after this finite work; no C2/later source, browser
+switch or prompt override follows. Re-entry needs an actual supported native
+prompt surface or explicit Operator verification-lane/scope disposition, not
+an inferred deferral. Concurrent Arc08 status and every other arc are retained;
+no source integration, publication, release or adoption is authorized.

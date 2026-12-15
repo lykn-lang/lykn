@@ -1,6 +1,6 @@
 ---
-status: active
-version: "1.3"
+status: blocked
+version: "1.4"
 depends-on: [slice11-timed-and-viewport-triggers]
 blocks: [slice06-request-coordination-and-failures]
 ---
@@ -177,3 +177,33 @@ independent review, then record a durable hold; do not start C2 or later slices,
 retry tool variants, switch browsers or fabricate a result. All known A/B and
 other assertion limits remain explicit. This is not slice completion or an
 approved deferral of full-core parity.
+
+## Durable finite C1 result and acceptance hold
+
+Version1.4 records blocked S05 acceptance after finite C1 at exact
+1429f94103d9eca22afb4cffcf1a0010694c53e4, same values-verified source branch.
+Root actual upstream-first then ESM/classic each passed25/25, with57 initial
+zero and57 terminal receiver histories:17 real sends/mode (14POST,1GET,2DELETE)
+and both report-only keys zero. Actual native files, validity/focus, options,
+response DOMs and wire metadata agree after mode/run/boundary normalization.
+Each mode used one trusted Run,27 programmed DOM clicks and two programmed
+focus resets. Exact absent-dist make test-suite1662/76 and canonical Make
+including482 docs both exit0, clean. Actual0d15 build/dist/consumer/core/no-import/
+IIFE evidence applies through exact unchanged product inputs; no full S05 claim.
+
+Prior daff24/25 remains preserved. Iteration06 at070f848c corrected only the
+formnovalidate FORM's click trigger and BUTTON type to upstream55's submit
+path. The handoff's old24 denominator was wrong; actual25 is retained. This
+is corrective return2/5, not a reset or new product behavior. Root released the
+lease; CC stopped owned65110/session5763 exit130 and verified8118 free/source
+clean. No browser rerun or source work remains assigned after this finite packet.
+
+All six RV rows,143 primary declarations and mixed assertions remain OPEN;
+C1 partial success does not close C26 or native dialogs. Native prompt is not
+supported in the actual in-app surface, with no prompt choice/request observed.
+The supported confirm method is separate evidence. See native-prompt-blocker,
+CC closing-report, independent reviewer report and CDC verification for precise
+remaining scope/re-entry. No prompt override, browser switch, more tool variants,
+C2 product or later slice is authorized. Root's finite-completion instruction
+supersedes continuous advancement only at this concrete boundary; full-core
+parity has not been weakened or implicitly deferred.

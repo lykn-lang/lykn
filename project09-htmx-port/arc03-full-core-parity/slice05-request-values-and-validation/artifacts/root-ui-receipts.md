@@ -321,3 +321,74 @@ terminal histories are under `/private/tmp/lykn-p09-s05-root.YfLwk4/daff71b8-c1/
 status manifest `17727c442e23f871663cf75456395bc0842a38db564f890d796699d2ece1a53f`
 and terminal `c1ad8ceedaa3436bd24d16302aea7e18e789cc9c81e0f7d0790dfb4142e3c142`.
 The source stayed clean and the lease was released after these reads.
+
+## Corrected finite validation and multipart packet
+
+The exact source is `1429f94103d9eca22afb4cffcf1a0010694c53e4` in
+`codex/project09-arc03-core-parity-values-verified`. I verified a clean tree,
+its two actual contiguous parsed attribution trailers, and a one-path diff
+from the retained failed `daff71b8` predecessor. The fixture case now uses the
+upstream default form submit and a real `type=submit formnovalidate` button.
+The correction is in `examples/htmx/arc03-validation/cases.lykn`. Actual
+product/package inputs are byte-identical to the independently built and
+staged 0d15c309 input set, with real generated-manifest consumer and no-import
+checks, core graph and staged-adapter browser IIFE.
+
+I independently ran exact absent-dist `make test-suite` and canonical
+`make check` on both clean daff and clean 1429 in an isolated clone. Both
+recipes exited 0 on each pin with 1,662 tests and 76 steps. Build, lint and
+482 documentation cases passed under both `make check` runs. The actual
+`daff71b8-{no-dist-test-suite,make-check}.log` and
+`1429f941-{no-dist-test-suite,make-check}.log` are in the scratch root.
+
+The owned in-app serving lease was PID 65110/session 5763 at
+`127.0.0.1:8118` in the canonical source cwd. I verified nine actual 200
+served assets, exact product and upstream bytes, and complete concrete-reload
+5-module ESM and 3-module global graphs with both actual links exiting 0.
+Only cases.js changed from daff, at SHA256
+`196eb0fe1e8032e4f439ded3894bd83677cf4d20f0fdc59ad98bb0da200f1b8d`.
+The two actual complete bundles still have hashes
+`5a341838b797118627b54d68a3579214b18e37ef84e72d2c8f24b32639083809` and
+`8c3921014452a586531162edb742ed9cba6801c09c24373cd93e42553f1c6e6e`.
+
+There were 57 fresh zero histories before navigation and one in-app
+`Run validation witnesses` click per mode. Upstream ran first, then packaged
+ESM and classic, using `s05-1429f941-validation-{upstream,esm,global}-01`.
+The driver performed 27 programmed DOM clicks and two explicit focus resets
+per mode. All three pages showed **25/25 checks passed** without browser
+warnings or errors. The complete observed UI JSON vectors matched after
+allowing each actual mode/run URL and native multipart boundary value to
+differ. The observed states include:
+
+| Scope | Actual result in every mode |
+| --- | --- |
+| Include | The ordinary supported root supplied the expected `normal` field |
+| Invalid required field | No request before correcting it; genuine failure and halted records point at `required-input`, `valueMissing=true`, one error and the actual browser message |
+| Mutable validation event | Failure event saw `Original custom error`; DOM and collected later error both read `Updated by the failure listener` |
+| Native formnovalidate | One actual POST with `i1=`, trigger `form-no-validate-form`, target `form-no-validate-output`, real response rendered |
+| Focus and first-error reporting | Enabled moves focus from the Run button to `report-first`; disabled and first-event-prevented stay on the Run button; prevented case still has two native failed fields and halted error count 2 |
+| Native options | Config retains the HX request key, credentials=true and timeout=1234. Actual XHR credentials/timeout match. Origin author HX headers absent, native content type `text/plain;charset=UTF-8`, body `i1=headers` |
+| Multipart | Attribute route `test.txt`, form-enctype route `form.txt`; both exactly one `file` with MIME `text/plain`, bytes `Test`, size 4. Blank filename route had zero parsed fields. All used browser-generated multipart boundaries. |
+| Method placement | Native GET with URL mode disabled sent no body or i1 query. Contextual DELETE with only GET configured sent body `i1=value`. Configured DELETE URL placement sent `&i1=value` and an empty body. |
+
+I read all 57 terminal histories, matching mode, run, case, count, method,
+query, body, content type, native file observations, relevant HX headers and
+receipt timestamps. Each mode sent 14 POST, one GET and two DELETE requests.
+Only the reporting and prevented-reporting keys stayed at zero in each
+mode. Total 51 sends. Direct reads confirmed all nine served assets were still
+byte-identical. The worktree remained clean at exact 1429 and I released the
+owned lease after readback.
+
+The observations, histories, served asset bodies and link logs are under
+`/private/tmp/lykn-p09-s05-root.YfLwk4/1429f941-c1/`. Initial manifest SHA256
+`f091aa3e790712fc2dd85f0eff52147aea2107b3df402ab520f6ca342b9b1d49`;
+terminal manifest SHA256
+`0d67a57b85ab75bcb31153c73d5c2d37809e79c2cba54b72f6a219fbdaa3ac22`.
+The earlier 24/25 reference failure and untouched candidate keys are retained.
+The native listener in validation141 stands in for the exact later
+API/_hyperscript caller. Browser GET body suppression is observed independently
+from the original mocked-XHR assertion. Generic timeout lifecycle and
+imperative multipart caller tests remain mapped to their owners.
+This completes the finite C1 verification packet. The full slice remains
+open at the recorded native prompt boundary, with the remaining A/B/C2 and
+mixed-file obligations visible in its plan.

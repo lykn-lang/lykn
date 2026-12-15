@@ -1,8 +1,8 @@
 ---
 project: project09-htmx-port
 arc: 03
-status: active
-version: "1.25"
+status: blocked
+version: "1.26"
 planned-release: null
 ---
 
@@ -301,3 +301,20 @@ reconstruct oldcec/eef with identical full trees from conforming6e; old timed
 branch remains ateef, preserving both malformed proposals. Root independently
 verified the identities/parents/trailers/zero whole-tree diffs. No source
 content, compiler pin, arc scope, integration or external authority changes.
+
+## Slice05 concrete acceptance boundary
+
+Version1.26 records the real native prompt blocker discovered on pinned upstream
+in the actual ChatGPT in-app lane. Confirm works through documented pending
+lookup; prompt explicitly reports unsupported, exposes no handle and sends no
+request. No more dialog variants/browser changes/overrides are authorized.
+Root directs completion of already underway finite C1 only, then HOLD. Source
+1429f941 has actual25/25 per upstream/ESM/IIFE,57 initial+57 terminal keys and
+exact clean no-dist/Make gates; independent records retain bounded evidence.
+All six S05 rows/full143+mixed obligations and every arc composition row remain
+open. No S06/later source is dispatched. Source stays clean on values-verified;
+owned8118 is stopped. Earlier continuous authority is preserved but cannot
+supply unsupported prompt evidence or waive full-core parity. Re-entry needs
+an actual supported prompt surface or explicit Operator lane/scope disposition;
+no such choice is inferred. See S05 native-prompt-blocker and CDC verification.
+Concurrent Arc08 and other tasks remain untouched; no integration/publication.
