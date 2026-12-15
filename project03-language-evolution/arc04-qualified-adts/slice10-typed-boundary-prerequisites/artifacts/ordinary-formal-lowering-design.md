@@ -24,6 +24,9 @@ The whole and fragment paths pass expanded kernel to
 the actual writer's parameter, lexical and body-var roles. This
 transport is live. Extending it to expose just the relevant callable
 facts avoids building a second source-binding resolver.
+The [expanded binding witness](nested-default-binding-prerequisite.md#connection-to-ordinary-projection)
+uses the public report to identify an actual body var copy while
+excluding a separate live parameter.
 
 Supply the lowering with the original callable occurrence and its
 expanded kernel, the typed selector plan, and the exact body

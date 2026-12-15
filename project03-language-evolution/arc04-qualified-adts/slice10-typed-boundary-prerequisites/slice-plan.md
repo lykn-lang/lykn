@@ -3,7 +3,7 @@ project: project03-language-evolution
 arc: arc04-qualified-adts
 slice: slice10-typed-boundary-prerequisites
 status: active
-version: "1.6"
+version: "1.7"
 depends-on: [slice08-native-resolved-owner-case-unit, slice09-public-resolved-owner-case-unit]
 ---
 
@@ -36,6 +36,9 @@ ownership in ordinary-callable lowering.
 The [ordinary lowering design](artifacts/ordinary-formal-lowering-design.md)
 identifies where to reuse the expanded binding facts and gives the
 independent live-binding, rest and constructor witness.
+[Delivery 03 verification](artifacts/nested-default-binding-prerequisite.md)
+accepts the native prerequisite at `e4d431b7`. The checked and stripped
+production lowering remains the next TB-02 implementation outcome.
 
 Luna completed the source and fixture intake. Sol independently checked
 the source and Book pins, existing predicate and assertion paths, and
@@ -127,3 +130,5 @@ Arc06.
   iterator obligations.
 - 2026-12-14 v1.6. Open the bounded native nested-default binding
   prerequisite at `1f538e33` with the existing Autonomous Mode roles.
+- 2026-12-14 v1.7. Accept the native binding prerequisite and record
+  exact gate evidence and the public expanded binding witness.
