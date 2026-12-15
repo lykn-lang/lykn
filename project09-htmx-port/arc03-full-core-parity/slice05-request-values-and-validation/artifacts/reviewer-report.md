@@ -301,7 +301,7 @@ above. No C behavior has been executed here.
 | `hx-confirm.js:89` | Confirm event fires without `hx-confirm`, with `question: null`; handler may issue request without opening confirm. | Event-without-attribute case; exact `htmx.on/off` caller remains API09. |
 | `hx-prompt.js:11` | Accepted prompt response is sent in `HX-Prompt`. | Original test replaces `window.prompt`; native prompt evidence required. |
 | `hx-prompt.js:25` | Cancel (`null`) prevents request and leaves content unchanged. | Real dialog cancel plus attributable zero request. Empty string acceptance remains source behavior but is not an extra declaration here. |
-| `hx-request.js:11` | Short `hx-request` timeout emits timeout and leaves target unchanged. | Original external URL is not to be replayed. Use a benign controlled local delayed HTTP response; timeout lifecycle ownership is shared with Arc06. Exact `htmx.on` caller remains API09. |
+| `hx-request.js:11` | Short `hx-request` timeout emits timeout and leaves target unchanged. | Original external URL is not to be replayed. Use a benign controlled local delayed HTTP response; timeout lifecycle ownership is shared with Arc03 Slice06. Exact `htmx.on` caller remains API09. |
 | `hx-request.js:28` | `noHeaders` omits htmx's `HX-Request` header while request still completes. | Browser-managed transport headers are separate from htmx-authored headers. |
 
 The validation call chain is `getInputValues` → `processInputValue` →
@@ -311,8 +311,10 @@ tracked submitter with `formNoValidate` disables that path. Form processing
 validates `form.elements`, including unchecked controls that are not successful
 values. For each `willValidate` element, source emits `htmx:validation:validate`
 before `checkValidity`; failure emits cancelable `htmx:validation:failed`, and
-only the first unprevented failure invokes `reportValidity` when configured.
-Errors are collected; after `configRequest`, nonempty errors emit
+`reportValidity` is invoked only for the first collected failure, when that
+failure's event is not prevented and reporting is configured. Once collected,
+even a prevented first failure prevents a later failure from invoking
+`reportValidity`. Errors are collected; after `configRequest`, nonempty errors emit
 `htmx:validation:halted` and prevent XHR send. This is why the original
 click-triggered form cases must remain library-owned, while cases specifically
 about normal form-associated submit controls retain real browser submission
@@ -324,12 +326,14 @@ before assigning native XHR properties. The original 1 ms timeout declaration
 points at `https://hypermedia.systems`; do not contact that endpoint. A local
 real HTTP response held past the timeout can establish the authorized benign
 equivalent while the lifecycle event/DOM/zero-swap is observed; full timeout
-coordination remains Arc06.
+coordination remains Arc03 Slice06.
 
-Confirmation and prompt code is ordered inside `issueAjaxRequest` after the
-request lock is established. The `htmx:confirm` event occurs even with no
-question; cancellation is distinct from calling `issueRequest`, and
-`issueRequest(true)` bypasses only the built-in confirm on the recursive call.
+All confirmation and prompt behavior is inside `issueAjaxRequest`, but its
+stages straddle the request lock. `htmx:confirm` is fired before sync/request
+lock setup and occurs even with no question. The native prompt and built-in
+confirm run after the lock is established. Cancellation is distinct from
+calling `issueRequest`, and `issueRequest(true)` bypasses only the built-in
+confirm on the recursive call.
 The native prompt response `null` cancels; an accepted empty string is not
 null and remains a valid prompt result. Both prompt/confirm handling and their
 request/event outcomes need genuine browser dialogs for S05 evidence. Original
