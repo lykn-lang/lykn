@@ -58,7 +58,7 @@
          :time (performance:now)))
   null)
 
-(for-of event-name #a("click" "htmx:trigger" "htmx:configRequest" "htmx:beforeRequest" "htmx:beforeSend" "htmx:beforeSwap" "htmx:afterSwap" "htmx:afterRequest" "htmx:afterOnLoad" "htmx:afterProcessNode" "htmx:syntax:error" "htmx:eventFilter:error")
+(for-of event-name #a("click" "revealed" "htmx:trigger" "htmx:configRequest" "htmx:beforeRequest" "htmx:beforeSend" "htmx:beforeSwap" "htmx:afterSwap" "htmx:afterRequest" "htmx:afterOnLoad" "htmx:afterProcessNode" "htmx:syntax:error" "htmx:eventFilter:error")
   (document:addEventListener event-name record-event))
 
 (exports trace)

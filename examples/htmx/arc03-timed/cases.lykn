@@ -12,6 +12,7 @@
     (obj :id "load-filter-true-996" :source "upstream test/attributes/hx-trigger.js:996 load with true filter" :line 996 :group "load")
     (obj :id "load-filter-false-1004" :source "upstream test/attributes/hx-trigger.js:1004 load with false filter" :line 1004 :group "load")
     (obj :id "revealed-two-1012" :source "upstream test/attributes/hx-trigger.js:1012 two revealed elements" :line 1012 :group "revealed")
+    (obj :id "revealed-two-1012-second" :source "Slice11 second independent real owner for upstream test/attributes/hx-trigger.js:1012" :line 1012 :group "revealed-control")
     (obj :id "revealed-scroll-1026" :source "upstream test/attributes/hx-trigger.js:1026 scroll reveals an element" :line 1026 :group "revealed")
     (obj :id "intersect-1042" :source "upstream test/attributes/hx-trigger.js:1042 conditional intersect trigger" :line 1042 :group "intersect")
     (obj :id "revealed-before-init-1059" :source "upstream test/attributes/hx-trigger.js:1059 reveal before process" :line 1059 :group "revealed")

@@ -2,7 +2,7 @@
 
 (bind args Deno:args)
 (bind port (Number (?? (args:at 0) "8118")))
-(bind target-root "target/lykn/s11-fixture")
+(bind target-root "target/lykn/s11-revealed-preflight")
 (bind package-root "target/lykn/dist/htmx")
 (bind upstream-file "/private/tmp/lykn-p09-inventory.oOHLoIhs/core/htmx.min.js")
 (bind counts (new Map))
@@ -24,7 +24,7 @@
   :args (:any value)
   :returns :boolean
   :body
-  (or (= value "initial") (= value "lifecycle")))
+  (or (= value "initial") (= value "lifecycle") (= value "revealed")))
 
 (func valid-run?
   :args (:any value)
@@ -75,7 +75,9 @@
   (bind fixture-items
     (if (= batch "lifecycle")
       (template "<div id='poll' hx-get='" poll "' hx-trigger='every 10ms'>Not Called</div>")
-      (template
+      (if (= batch "revealed")
+        ""
+        (template
         "<div id='load-true' hx-get='" load-true "' hx-trigger='load[true]'>Load Me!</div>"
         "<div id='load-false' hx-get='" load-false "' hx-trigger='load[false]'>Load Me!</div>"
         "<div id='multi-load-click' hx-get='" multi "' hx-trigger='load,click'>Requests: 0</div>"
@@ -89,7 +91,7 @@
         "<button id='native-throttle-100' hx-get='" (route-path mode run "native-throttle-100") "' hx-trigger='click throttle:100ms' hx-target='#native-throttle-100-result'>Native throttle 100ms</button><div id='native-throttle-100-result'></div>"
         "<div class='fixed-reveal' id='revealed-fixed' hx-get='" (route-path mode run "revealed-fixed-1080") "' hx-trigger='revealed' hx-target='#revealed-fixed-result'>foo</div><div id='revealed-fixed-result'></div>"
         "<div id='below-fold' hx-get='" (route-path mode run "revealed-scroll-1026") "' hx-trigger='revealed' hx-target='#revealed-scroll-result'>Below</div><div id='revealed-scroll-result'></div>"
-        "<div id='intersect' hx-get='" (route-path mode run "intersect-1042") "' hx-trigger='intersect' hx-target='#intersect-result'>Intersect</div><div id='intersect-result'></div>")))
+        "<div id='intersect' hx-get='" (route-path mode run "intersect-1042") "' hx-trigger='intersect' hx-target='#intersect-result'>Intersect</div><div id='intersect-result'></div>"))))
   (bind html
     (template
       "<!doctype html><html><head><meta charset='utf-8'><title>Arc03 timed triggers</title><meta name='htmx-config' content='" fixture-config "'>"
@@ -99,6 +101,7 @@
       "<main id='fixture-main' data-mode='" mode "' data-run='" run "' data-batch='" batch "'>"
       "<h1>Arc03 timed and viewport triggers</h1><button id='run-cases' type='button'>Run timed trigger cases</button>"
       "<button id='run-lifecycle' type='button'>Run load and polling lifecycle witnesses</button>"
+      "<button id='run-revealed' type='button'>Run revealed geometry witnesses</button>"
       "<output id='status'>Ready</output><pre id='result'>No receipt</pre><section id='work-area'>"
       fixture-items
       "</section></main></body></html>"))
@@ -143,11 +146,15 @@
           (bind response-body
             (if (= name "load-filter-true-996") "Loaded!"
               (if (= name "poll-filter-control-466") "Called!"
-                (if (= name "inserted-load-delay-response")
-                  "<div hx-trigger=\"load delay:50ms\" hx-on::trigger=\"this.innerText = 'Done'\">Response</div>"
-                  (if (or (= name "api-load-reprocess-423") (= name "wildcard-load-136"))
-                    "test"
-                    (template "Requests: " count))))))
+                (if (= name "revealed-two-1012") "test 1"
+                  (if (= name "revealed-two-1012-second") "test 2"
+                    (if (or (= name "revealed-scroll-1026") (= name "revealed-before-init-1059") (= name "intersect-1042") (= name "wildcard-revealed-143")) "test"
+                      (if (= name "revealed-fixed-1080") "test 1"
+                        (if (= name "inserted-load-delay-response")
+                          "<div hx-trigger=\"load delay:50ms\" hx-on::trigger=\"this.innerText = 'Done'\">Response</div>"
+                          (if (or (= name "api-load-reprocess-423") (= name "wildcard-load-136"))
+                            "test"
+                            (template "Requests: " count))))))))))
           (bind history (?? (histories:get key) #a()))
           (history:push (obj :mode mode :run run :case name :count count :method request:method :body (if request:body (await (request:text)) "") :receivedAt (Date:now) :responseStatus response-status))
           (histories:set key history)

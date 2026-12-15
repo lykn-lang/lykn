@@ -1,4 +1,4 @@
-(import "/runner.js" (run run-lifecycle))
+(import "/runner.js" (run run-lifecycle run-revealed))
 
 (bind controller (document:getElementById "run-cases"))
 (controller:addEventListener "click"
@@ -9,3 +9,8 @@
 (lifecycle-controller:addEventListener "click"
   (fn (:any _event)
     (setTimeout (fn () (run-lifecycle (get window "htmx"))) 0)))
+
+(bind revealed-controller (document:getElementById "run-revealed"))
+(revealed-controller:addEventListener "click"
+  (fn (:any _event)
+    (setTimeout (fn () (run-revealed (get window "htmx"))) 0)))
