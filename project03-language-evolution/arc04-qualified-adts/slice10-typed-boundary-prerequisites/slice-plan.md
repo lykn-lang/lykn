@@ -3,7 +3,7 @@ project: project03-language-evolution
 arc: arc04-qualified-adts
 slice: slice10-typed-boundary-prerequisites
 status: active
-version: "1.16"
+version: "1.17"
 depends-on: [slice08-native-resolved-owner-case-unit, slice09-public-resolved-owner-case-unit]
 ---
 
@@ -106,6 +106,14 @@ and explicit lowering agree on the caught write target and
 last direct function. The assignment keeps catch conflicts
 rejected where required and preserves syntax checking of earlier
 duplicate declarations.
+[Delivery 08 verification](artifacts/async-catch-function-delivery.md)
+accepts `fce60746` for simple catch-name overlaps and duplicate direct
+functions. The last declaration wins with its original callable kind,
+and the earlier declarations still receive syntax checks. Generated
+var seeds that would collide with a differently spelled direct
+function keep the original lowering. The checkpoint remains on its
+task branch. Generator callables and iterator-crossing formals
+remain open under TB-02.
 
 Luna completed the source and fixture intake. Sol independently checked
 the source and Book pins, existing predicate and assertion paths, and
