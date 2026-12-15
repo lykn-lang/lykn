@@ -7,10 +7,10 @@ blocks: [slice05-request-values-and-validation]
 
 # Timed and viewport trigger delivery
 
-Current refinement is cc-prompt-iteration02.md on held clean a8b1b531,
-before any lifecycle page navigation. Passively bridge actual requestConfig
-identity into XHR phases and preserve unclassified queued work as a Slice06
-composition boundary, not a polling defect. Product stays c9; all TT rows open.
+Current refinement is cc-prompt-iteration03.md on clean3d340ed5, after the
+upstream-only9/10 lifecycle diagnostic. Correct the1161 observation phase and
+qualify direct polling ticks with actual idle/queue state. Iteration02 request
+identity and queued-work evidence remain preserved. Product c9; all TT rows open.
 
 Preserved refinement: cc-prompt-iteration01.md corrects the native-ready9919
 poll oracles before any page navigation. Remove exact-six assumptions, prove
