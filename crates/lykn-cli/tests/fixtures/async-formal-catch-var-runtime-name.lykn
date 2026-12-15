@@ -1,0 +1,16 @@
+(bind selection (obj))
+(bind inspect
+  (async
+    (func inspect
+      :args ((object (alias :object selection (object :any picked))))
+      :body
+      (bind before (array (choose-one) choose-one:name chooseOne picked))
+      (func choose-one :args () :body "dashed")
+      (try
+        (throw "caught")
+        (catch chooseOne
+          (kernel:var chooseOne "set")
+          (await (Promise:resolve undefined))
+          (before:push chooseOne)))
+      (array before (choose-one) choose-one:name chooseOne))))
+(console:log (JSON:stringify (await (inspect (obj :selection (obj :picked "argument"))))))

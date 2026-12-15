@@ -1415,6 +1415,62 @@ fn async_body_hoist_witnesses_keep_parameter_and_body_bindings_distinct() {
             None,
         ),
         (
+            "catch-scalar-pattern-loop",
+            "async-formal-catch-scalar-pattern-loop.lykn",
+            Some(
+                r#"[["entry","parameter","parameter"],["bare","initial"],["pattern","pattern",7],["catch-exit","loop-init","parameter"],["body-exit","parameter",7,"parameter"]]"#,
+            ),
+            None,
+        ),
+        (
+            "duplicate-function-kinds",
+            "async-formal-duplicate-function-kinds.lykn",
+            Some(r#"[["last","choose","parameter"],"last","parameter","[object AsyncFunction]"]"#),
+            None,
+        ),
+        (
+            "catch-pattern-conflict",
+            "async-formal-catch-pattern-conflict.lykn",
+            None,
+            Some("SyntaxError"),
+        ),
+        (
+            "duplicate-invalid-earlier",
+            "async-formal-duplicate-function-invalid-earlier.lykn",
+            None,
+            Some("SyntaxError"),
+        ),
+        (
+            "catch-and-function",
+            "async-formal-catch-and-function.lykn",
+            Some(
+                r#"[["hoist","winner","parameter"],["inside","written","parameter"],["after","winner","parameter"]]"#,
+            ),
+            None,
+        ),
+        (
+            "distinct-function-runtime-names",
+            "async-formal-distinct-function-runtime-names.lykn",
+            Some(
+                r#"[["last-dashed","camel","argument"],"last-dashed","camel","chooseOne","chooseOne__lyknName0"]"#,
+            ),
+            None,
+        ),
+        (
+            "duplicate-var-runtime-name",
+            "async-formal-duplicate-var-runtime-name.lykn",
+            Some(
+                r#"[["last-dashed","chooseOne",null,"argument"],"last-dashed","chooseOne","set"]"#,
+            ),
+            None,
+        ),
+        (
+            "catch-var-runtime-name",
+            "async-formal-catch-var-runtime-name.lykn",
+            Some(r#"[["dashed","chooseOne",null,"argument","set"],"dashed","chooseOne",null]"#),
+            None,
+        ),
+        (
             "patterns-and-loop",
             "async-formal-hoist-patterns-and-loop.lykn",
             Some(
@@ -1473,104 +1529,148 @@ fn async_body_hoist_witnesses_keep_parameter_and_body_bindings_distinct() {
     ];
 
     for (name, fixture, expected_stdout, expected_stderr) in cases {
-        let temp = TempDir::new().expect("create async body-hoist run");
-        let output_path = temp.path().join(format!("{name}.js"));
-        let source_path = fixture_root.join(fixture);
-        let compiled = execute(
-            Command::new(env!("CARGO_BIN_EXE_lykn"))
+        for strip_assertions in [false, true] {
+            if strip_assertions
+                && !matches!(
+                    name,
+                    "catch-var"
+                        | "duplicate"
+                        | "catch-scalar-pattern-loop"
+                        | "duplicate-function-kinds"
+                        | "catch-pattern-conflict"
+                        | "duplicate-invalid-earlier"
+                        | "catch-and-function"
+                        | "distinct-function-runtime-names"
+                        | "duplicate-var-runtime-name"
+                        | "catch-var-runtime-name"
+                )
+            {
+                continue;
+            }
+            let temp = TempDir::new().expect("create async body-hoist run");
+            let output_path = temp.path().join(format!("{name}.js"));
+            let source_path = fixture_root.join(fixture);
+            let mut compile = Command::new(env!("CARGO_BIN_EXE_lykn"));
+            compile
                 .current_dir(temp.path())
                 .arg("compile")
-                .arg(&source_path)
-                .arg("-o")
-                .arg(&output_path),
-        )
-        .unwrap_or_else(|error| panic!("{name} native compile did not start: {error}"));
-        assert_eq!(
-            compiled.status.code(),
-            Some(0),
-            "{name} native compile failed: {}",
-            String::from_utf8_lossy(&compiled.stderr)
-        );
-        let javascript = std::fs::read_to_string(&output_path)
-            .unwrap_or_else(|error| panic!("{name} generated JS could not be read: {error}"));
-        match name {
-            "baseline" => assert!(
-                javascript.contains("const body_param")
-                    && javascript.contains("let outside = undefined")
-                    && javascript.contains("outside = \"inner\""),
-                "combined parameter/body var should capture before body entry:\n{javascript}"
-            ),
-            "overlap" => assert!(
-                javascript.contains("const call = async function inspect(raw_arg")
-                    && javascript.contains("function item()"),
-                "direct function should stay in the staged async body block:\n{javascript}"
-            ),
-            "function-var" => assert!(
-                javascript.contains("function item()")
-                    && javascript.contains("item = \"overwritten\""),
-                "function hoist and initialized var assignment should retain order:\n{javascript}"
-            ),
-            "typed-function" => assert!(
-                javascript.contains("async function inspect(raw_arg")
-                    && javascript.contains("function item()"),
-                "a body function sharing a typed parameter should preserve its leaf check:\n{javascript}"
-            ),
-            "sibling-shadow" => assert!(
-                javascript.contains("async function inspect(raw_arg")
-                    && javascript.contains("let shadow = undefined"),
-                "a sibling lexical declaration should not block an unrelated var stage:\n{javascript}"
-            ),
-            "guard" => assert!(
-                javascript.contains("let own = undefined")
-                    && javascript.contains("return await Promise.resolve"),
-                "selected-value guard should remain inside the async callable:\n{javascript}"
-            ),
-            "for-header-in" => assert!(
-                javascript.contains("for ((found = \"a\" in"),
-                "for initializer membership must be parenthesized under NoIn:\n{javascript}"
-            ),
-            "patterns-and-loop" | "for-pattern" | "elision-rest" => assert!(
-                javascript.contains(" = "),
-                "complete destructuring sites should be retained in staged code:\n{javascript}"
-            ),
-            "nested-header-in" | "arrow-header-in" => assert!(
-                javascript.contains("for ("),
-                "membership initializer should compile as a valid loop:\n{javascript}"
-            ),
-            "catch-var" | "conflict" | "duplicate" | "loop-conflict" | "var-expression"
-            | "no-init-pattern" | "pattern-collision" | "nested-init-var" => assert!(
-                javascript.contains("async function inspect({selection: {item}})"),
-                "unproven early-error, duplicate, or catch-name shape should retain source formals:\n{javascript}"
-            ),
-            _ => unreachable!("fixed test case table"),
-        }
-        let run = execute(
-            Command::new("deno")
-                .current_dir(temp.path())
-                .args(DENO_ARGS)
-                .arg(&output_path),
-        )
-        .unwrap_or_else(|error| panic!("{name} native runtime did not start: {error}"));
-        if let Some(expected) = expected_stdout {
-            assert_eq!(run.status.code(), Some(0), "{name}: {:?}", run.stderr);
+                .arg(&source_path);
+            if strip_assertions {
+                compile.arg("--strip-assertions");
+            }
+            let compiled = execute(compile.arg("-o").arg(&output_path))
+                .unwrap_or_else(|error| panic!("{name} native compile did not start: {error}"));
             assert_eq!(
-                String::from_utf8_lossy(&run.stdout).trim(),
-                expected,
-                "{name}"
-            );
-            assert!(run.stderr.is_empty(), "{name}: {:?}", run.stderr);
-        } else {
-            assert_ne!(
-                run.status.code(),
+                compiled.status.code(),
                 Some(0),
-                "{name} should preserve SyntaxError"
+                "{name} native compile failed: {}",
+                String::from_utf8_lossy(&compiled.stderr)
             );
-            assert!(
-                String::from_utf8_lossy(&run.stderr).contains(expected_stderr.unwrap()),
-                "{name} SyntaxError changed: {:?}",
-                run.stderr
-            );
-            assert!(run.stdout.is_empty(), "{name}: {:?}", run.stdout);
+            let javascript = std::fs::read_to_string(&output_path)
+                .unwrap_or_else(|error| panic!("{name} generated JS could not be read: {error}"));
+            if !strip_assertions {
+                match name {
+                    "baseline" => assert!(
+                        javascript.contains("const body_param")
+                            && javascript.contains("let outside = undefined")
+                            && javascript.contains("outside = \"inner\""),
+                        "combined parameter/body var should capture before body entry:\n{javascript}"
+                    ),
+                    "overlap" => assert!(
+                        javascript.contains("const call = async function inspect(raw_arg")
+                            && javascript.contains("function item()"),
+                        "direct function should stay in the staged async body block:\n{javascript}"
+                    ),
+                    "function-var" => assert!(
+                        javascript.contains("function item()")
+                            && javascript.contains("item = \"overwritten\""),
+                        "function hoist and initialized var assignment should retain order:\n{javascript}"
+                    ),
+                    "typed-function" => assert!(
+                        javascript.contains("async function inspect(raw_arg")
+                            && javascript.contains("function item()"),
+                        "a body function sharing a typed parameter should preserve its leaf check:\n{javascript}"
+                    ),
+                    "sibling-shadow" => assert!(
+                        javascript.contains("async function inspect(raw_arg")
+                            && javascript.contains("let shadow = undefined"),
+                        "a sibling lexical declaration should not block an unrelated var stage:\n{javascript}"
+                    ),
+                    "guard" => assert!(
+                        javascript.contains("let own = undefined")
+                            && javascript.contains("return await Promise.resolve"),
+                        "selected-value guard should remain inside the async callable:\n{javascript}"
+                    ),
+                    "for-header-in" => assert!(
+                        javascript.contains("for ((found = \"a\" in"),
+                        "for initializer membership must be parenthesized under NoIn:\n{javascript}"
+                    ),
+                    "patterns-and-loop" | "for-pattern" | "elision-rest" => assert!(
+                        javascript.contains(" = "),
+                        "complete destructuring sites should be retained in staged code:\n{javascript}"
+                    ),
+                    "nested-header-in" | "arrow-header-in" => assert!(
+                        javascript.contains("for ("),
+                        "membership initializer should compile as a valid loop:\n{javascript}"
+                    ),
+                    "catch-var" | "catch-scalar-pattern-loop" => assert!(
+                        javascript.contains("async function inspect(raw_arg")
+                            && javascript.contains("catch ("),
+                        "simple catch overlap must engage staged formals and preserve the catch site:\n{javascript}"
+                    ),
+                    "duplicate"
+                    | "duplicate-function-kinds"
+                    | "duplicate-invalid-earlier"
+                    | "catch-and-function"
+                    | "distinct-function-runtime-names" => assert!(
+                        javascript.contains("async function inspect(raw_arg")
+                            && javascript.contains("if (false)"),
+                        "earlier direct declarations must remain in unreachable blocks after staging:\n{javascript}"
+                    ),
+                    "conflict"
+                    | "loop-conflict"
+                    | "var-expression"
+                    | "catch-pattern-conflict"
+                    | "duplicate-var-runtime-name"
+                    | "catch-var-runtime-name"
+                    | "no-init-pattern"
+                    | "pattern-collision"
+                    | "nested-init-var" => assert!(
+                        javascript.contains("async function inspect({selection: {item}})")
+                            || javascript.contains("async function inspect({selection: {picked}})"),
+                        "unproven early-error, duplicate, or catch-name shape should retain source formals:\n{javascript}"
+                    ),
+                    _ => unreachable!("fixed test case table"),
+                }
+            }
+            let run = execute(
+                Command::new("deno")
+                    .current_dir(temp.path())
+                    .args(DENO_ARGS)
+                    .arg(&output_path),
+            )
+            .unwrap_or_else(|error| panic!("{name} native runtime did not start: {error}"));
+            if let Some(expected) = expected_stdout {
+                assert_eq!(run.status.code(), Some(0), "{name}: {:?}", run.stderr);
+                assert_eq!(
+                    String::from_utf8_lossy(&run.stdout).trim(),
+                    expected,
+                    "{name}"
+                );
+                assert!(run.stderr.is_empty(), "{name}: {:?}", run.stderr);
+            } else {
+                assert_ne!(
+                    run.status.code(),
+                    Some(0),
+                    "{name} should preserve SyntaxError"
+                );
+                assert!(
+                    String::from_utf8_lossy(&run.stderr).contains(expected_stderr.unwrap()),
+                    "{name} SyntaxError changed: {:?}",
+                    run.stderr
+                );
+                assert!(run.stdout.is_empty(), "{name}: {:?}", run.stdout);
+            }
         }
     }
 }

@@ -1,0 +1,12 @@
+(bind selection (obj))
+(bind inspect
+  (async
+    (func inspect
+      :args ((object (alias :object selection (object :any picked))))
+      :body
+      (bind before (array (choose-one) choose-one:name choo\u0073eOne picked))
+      (func choose-one :args () :body "earlier-dashed")
+      (kernel:var choo\u0073eOne "set")
+      (func choose-one :args () :body "last-dashed")
+      (array before (choose-one) choose-one:name choo\u0073eOne))))
+(console:log (JSON:stringify (await (inspect (obj :selection (obj :picked "argument"))))))
