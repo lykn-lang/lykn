@@ -358,3 +358,92 @@ Frozen local raw SHA-256 values are cases `9130a257e262398e6e0174f4915aff26e031e
 On verified-free loopback `127.0.0.1:8118`, the owned server was session `75575` / PID `57463`. All five case pages were prepared for upstream, ESM and global with fresh run IDs `s04-changed-p04-{upstream,esm,global}`; root independently read all 15 receiver keys and confirmed `count:0, request:null`. Root's one upstream page attempt for `assertion-changed-20` received one native Run click, stayed Ready with no receipt through the 11-second UI deadline, and ran no programmatic action. The in-app browser diagnostic reported `/driver-global.js` could not import `runChangedDom` from `/runner.js`. Direct source inspection confirms both drivers import `run-changed-dom` (`driver-esm.lykn:2`, `driver-global.lykn:1`) while `runner.lykn:2116` exports only `run`, `run-native-regressions`, `run-native-cancellations`, and `run-parser-cache-vectors`; generated `runner.js` defines but does not export `runChangedDom`. The zero-action boundary is 1 native click, 0 programmatic click/dispatch/requestSubmit calls, 0 receiver requests, and all 15 mode-qualified receiver keys still zero/null. This is a module-link fixture failure, not a product behavior result; the changed-history assertions remain unrun. The owned server was stopped after root released it (Ctrl-C session exit 1, no listener remained). The branch is held for the recorded iteration-budget decision; this entry does not authorize an export repair or another implementation pass.
 
 Two real server hold-control warm-ups used separate keys from browser runs. For `changed-hold-manual-01`, a delayed manual release arrived after the server's 15-second bound: the held GET returned `Requests: 1`, final record `holdRelease="timeout"`, and the late `/release-changed` returned HTTP 409. For `changed-hold-manual-02`, `/counts` first showed count1 and `holdRelease="pending"`; `/release-changed?...sequence=1` returned `released` with HTTP 200; the held curl exited 0/HTTP 200 with body `Requests: 1`; final record was `holdRelease="manual"`. These verify the actual server control/timeout paths only, not browser or trigger behavior.
+
+### 5eb2677a iteration06 export repair and real HTTP graph preflight
+
+Operator approval and the exact bounded return are recorded in
+`cc-prompt-iteration06.md` and `artifacts/iteration-budget-decision.md`:
+iteration06 extends the total correction limit to six for one fixture-only
+export repair, both real HTTP driver links and the 15 changed-case browser
+replay. It does not reset the five prior passes or close a TR row. Source intake
+confirmed the clean required branch/worktree at `98d2bfd7e5faa1e69c1b6c8920942260f83a88c7`.
+The source change is exactly the approved final export addition in
+`examples/htmx/arc03-trigger/runner.lykn:2116`; the function already existed at
+line876 and the two drivers import it at `driver-esm.lykn:2` and
+`driver-global.lykn:1`. No product source changed; `lib/htmx/runtime.lykn`
+remains SHA-256 `2b013a90f87481528c3413e5026548ce05613133282e156c29cc8cca31fa9641`.
+
+Commit `5eb2677ad25af4976ba4fd84e96dccc7bdd65e75` contains only that one-line
+footer edit, with the required contiguous coauthor trailers. Audited native
+CLI hash `419ea3e2801ba68da853f63bc0b4b2095250d4a44be999afa6e6c30b4d656034`
+compiled the changed runner to ignored `target/arc03-trigger/runner.js` with
+exit0; pre-existing unused-binding warnings were retained. The generated
+definition at line1192 is now exported as `runChangedDom` (generated export
+line2443). Local browser ESM syntax bundles for cases, runner
+(`--external=/cases.js`), ESM driver (`--external=/pkg/htmx/mod.js
+--external=/runner.js`) and global driver (`--external=/runner.js`) each exited0;
+the unchanged server passed pinned `deno check --no-config --no-remote` exit0.
+These syntax checks retain their external boundaries and do not stand in for
+the complete graph gate below.
+
+Pinned Deno2.9.6 hash `b3ac3bd206e48c26026cadd80c1367e96c149f9c66130952382a642b09fa8a71`
+used the approved shared `DENO_DIR` cache and a reload limited to the owned
+loopback prefix. The actual HTTP global command
+`deno bundle --no-config --allow-import=127.0.0.1:8118
+--reload=http://127.0.0.1:8118/ --platform browser --format esm
+http://127.0.0.1:8118/driver-global.js` exited0 and fetched/bundled all3
+modules: driver-global, runner and cases. The corresponding actual HTTP ESM
+command ending in `/driver-esm.js` also exited0 and fetched/bundled all5
+modules: driver-esm, package mod, package runtime, runner and cases. Neither
+command externalized runner or cases. The generated graph outputs are ignored
+`target/arc03-trigger/link-global.bundle.js` and `link-esm.bundle.js`. This
+real import resolution directly covers the missing-name boundary that the
+previous syntax-only commands did not check.
+
+The local and served raw SHA-256 values match: runner
+`a83789b45ab476f17df180a86c68364dadd84942a659ece2dc9d9713cf04a6b4`, cases
+`9130a257e262398e6e0174f4915aff26e031e256baaa1098e9c9ec55ce5179cd`, server
+`00cf793f54bd7308937841c5668b760927f609c09f2686987dbfdc6845aed8d8`, ESM
+driver `daa0f871c42e6b0d65f1136d31249f7f403855c3a7aebe9df1c0a18cb0df5cbc`,
+global driver `6669e22d78bb34a02a7b137da1f93910bb8542cb0a05f2ae66fd4fd913bcfbab`,
+mod `89b8ed5031f966b97cef1483a86ebbcfd2e066398c8887ce148cd3fe5718d6fc`,
+runtime `4aade131a8e0ea95fbf310abf88f21ceebb569ca02e36ff746767187306f668c`,
+classic package IIFE `34450eebf97648ca7179bc0a9c2d3c8da2036049bfdf01e7d5deb6f9453cd14f`,
+and paired upstream `d6fdc75f204e6bdefa99b69bf1e6d4ac69b8a364f77929f45c13476b4000f717`.
+Standalone graph output hashes are global
+`15757b90cb1485221a251d9424760b9a1f6f091aba3a8de4a59a01d9a1442ce4` and
+ESM `d9adae7bffa1e92c1fed2dcb004cc0cc20fd7521b8de04364261f251aac6b8ef`.
+
+The owned Lykn server was session12353/PID2017 on verified-free
+`127.0.0.1:8118`; `8116` was not used. Before browser actions, all15 pages for
+the five case-selected URLs in upstream, ESM and global modes returned HTTP200,
+and all15 matching `/counts` reads returned `count:0, request:null`. Root then
+ran the approved15 pages, one native Run click per page. Twelve pages completed
+all their declared checks. Each of the three `assertion-changed-111` pages
+reported34/37 passing checks. The actual receipt denominator is339 executed,
+330 passed and9 failed out of the342 predicted; all five independent receiver
+totals per mode matched1/1/2/4/2, for30 actual GET requests. The111 synchronous
+owner-dispatch order, real response text checkpoints `Requests: 1/2/3/4`, final
+history's four owner identities, and all four manual response releases matched.
+The first raw arrival snapshot and a composite release receipt nevertheless
+contain the three exact failures below, so these observations do not turn the
+111 page into a pass. The source case action labels remain4/4/8/8/8
+programmatic input clicks per page; one native Run click per page is separate.
+The prior exact98d2 failed page, single native attempt, zero programmatic
+actions and all prior evidence remain preserved above. All six TR rows and the
+remaining45+15 source obligations remain open pending independent
+reconciliation.
+
+Root reports the same three failed rows in each111 receipt: first
+`TR01-changed-111-wire-owner-pair-first` recorded actual
+`["arc03-changed-owner-111-a"]` against “one request from each owner; arrival
+order unrestricted”; final `TR01-changed-111-wire-owner-pair-final` recorded
+actual `["arc03-changed-owner-111-a","arc03-changed-owner-111-b","arc03-changed-owner-111-a"]`
+against “two requests from each owner; arrival order unrestricted”; and
+`TR01-changed-111-final-pair-released` recorded `false` against `true`. That
+composite includes the pre-release `fourthCount === 4` check, so its false value
+does not establish a failed manual release. The independent final history did
+contain owners a,b,a,b and each real response record had manual release. A
+response-header/cache explanation for the truncated intermediate history is
+untested and is not recorded as a cause. No repeat, oracle edit or additional
+source repair was authorized after this exact replay.
