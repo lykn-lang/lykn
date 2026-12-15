@@ -3,7 +3,7 @@ project: project03-language-evolution
 arc: arc04-qualified-adts
 slice: slice10-typed-boundary-prerequisites
 status: active
-version: "1.9"
+version: "1.10"
 depends-on: [slice08-native-resolved-owner-case-unit, slice09-public-resolved-owner-case-unit]
 ---
 
@@ -50,6 +50,10 @@ the integrated result independently.
 accepts the ordinary projection at `d0249127`. Generator, async,
 and iterator-crossing formal setup remain open under TB-02. The
 existing TB-03 and wider composition obligations still apply.
+[Delivery 05](cc-prompt-iteration05.md) starts async object-path
+projection on the accepted ordinary checkpoint. The lexical-body
+increment uses Luna 6 High for the two compiler paths and Sol
+6.1 High for independent review.
 
 Luna completed the source and fixture intake. Sol independently checked
 the source and Book pins, existing predicate and assertion paths, and
@@ -147,3 +151,5 @@ Arc06.
   ordinary callable implementation with independent review.
 - 2026-12-14 v1.9. Accept the bounded ordinary-callable projection and
   preserve exact canonical, cold and bundle verification.
+- 2026-12-14 v1.10. Open the scoped async callable increment on the
+  published ordinary task checkpoint.
