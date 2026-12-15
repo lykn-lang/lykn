@@ -212,22 +212,51 @@
               (if (= name "assertion-changed-111")
                 (do
                   (bind hold-key (template key ":" count))
-                  (bind resolve-cell (cell null))
-                  (bind gate (new Promise (fn (:function resolve) (reset! resolve-cell resolve))))
-                  (bind pending (obj :resolve (express resolve-cell) :record record :timer null))
+                  (bind stream-completed (cell false))
+                  (bind stream-controller (cell null))
+                  (bind response-encoder (new TextEncoder))
+                  (bind response-bytes (response-encoder:encode response-body))
+                  (bind complete-stream
+                    (fn (:boolean _manual-release)
+                      (if (express stream-completed)
+                        false
+                        (do
+                          (reset! stream-completed true)
+                          (clearTimeout pending:timer)
+                          (pending-holds:delete hold-key)
+                          (bind active-controller (express stream-controller))
+                          (if active-controller
+                            (do
+                              (active-controller:enqueue response-bytes)
+                              (active-controller:close)
+                              true)
+                            false)))))
+                  (bind pending (obj :resolve complete-stream :record record :timer null))
                   (set! record:holdRelease "pending")
                   (pending-holds:set hold-key pending)
                   (set! pending:timer
                     (setTimeout
                       (fn ()
                         (set! record:holdRelease "timeout")
-                        (bind release (get pending "resolve"))
-                        (release false))
+                        (complete-stream false))
                       15000))
-                  (await gate)
-                  (clearTimeout pending:timer)
-                  (pending-holds:delete hold-key)
-                  (response response-body "text/html; charset=utf-8"))
+                  (bind response-stream
+                    (new ReadableStream
+                      (obj
+                        :start (fn (:any controller)
+                                 (reset! stream-controller controller)
+                                 null)
+                        :cancel (fn (:any _reason)
+                                  (if (express stream-completed)
+                                    null
+                                    (do
+                                      (reset! stream-completed true)
+                                      (clearTimeout pending:timer)
+                                      (pending-holds:delete hold-key)
+                                      (set! record:holdRelease "cancelled")
+                                      null))))))
+                  (new Response response-stream
+                    (obj :headers (new Headers #a(#a("content-type" "text/html; charset=utf-8") #a("cache-control" "no-store"))))))
                 (response response-body "text/html; charset=utf-8"))))
           (new Response "invalid mode, run identifier or case" (obj :status 400)))))
     ("/counts"

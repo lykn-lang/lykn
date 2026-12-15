@@ -957,14 +957,45 @@
         null)
 
       (bind request-attempts (cell #a()))
+      (bind header-observations (cell #a()))
       (bind request-attempt-observer
         (fn (:any event)
           (do
             (bind attempts (express request-attempts))
             (attempts:push event:target:id))))
       (document:body:addEventListener "htmx:configRequest" request-attempt-observer)
+      (bind response-header-observer
+        (fn (:any event)
+          (bind xhr event:detail:xhr)
+          (bind owner-id event:target:id)
+          (bind header-observation (cell null))
+          (xhr:addEventListener "readystatechange"
+            (fn (:any _state-event)
+              (if (= xhr:readyState 2)
+                (do
+                  (bind header-row
+                    (obj :owner owner-id :headerReadyState xhr:readyState :status xhr:status
+                         :contentType (xhr:getResponseHeader "content-type")
+                         :cacheControl (xhr:getResponseHeader "cache-control")
+                         :rawHeaders (xhr:getAllResponseHeaders)
+                         :headersAt (performance:now) :bodyReadyState null :bodyAt null))
+                  (reset! header-observation header-row)
+                  (bind observations (express header-observations))
+                  (observations:push header-row))
+                null)
+              (if (and (= xhr:readyState 4) (express header-observation))
+                (do
+                  (bind completed-header-row (express header-observation))
+                  (set! completed-header-row:bodyReadyState xhr:readyState)
+                  (set! completed-header-row:bodyAt (performance:now)))
+                null)))))
+      (if (= case-name "assertion-changed-111")
+        (document:body:addEventListener "htmx:beforeRequest" response-header-observer)
+        null)
       (bind attempts-array (express request-attempts))
       (bind attempts-start attempts-array:length)
+      (bind initial-header-array (express header-observations))
+      (bind first-header-start initial-header-array:length)
       (set! status:textContent "Running source changed-trigger sequences with actual DOM clicks, htmx:configRequest events and real HTTP response text")
 
       (if (or (= case-name "assertion-changed-20") (= case-name "assertion-changed-43"))
@@ -1039,6 +1070,31 @@
           (input-one:click)
           (bind first-pair-count (await (wait-response-count mode run-id case-name 2)))
           (bind first-history (await (response-history mode run-id case-name)))
+          (bind first-header-array (express header-observations))
+          (bind first-header-snapshot (first-header-array:slice first-header-start))
+          (bind first-header-ready (cell true))
+          (if (!= first-header-snapshot:length 2) (reset! first-header-ready false) null)
+          (for-of header-row first-header-snapshot
+            (if (not (and (= header-row:headerReadyState 2) (= header-row:status 200)
+                          (= header-row:contentType "text/html; charset=utf-8")
+                          (= header-row:cacheControl "no-store")
+                          (= header-row:bodyReadyState null) (= header-row:bodyAt null)))
+              (reset! first-header-ready false)
+              null))
+          (bind first-hold-states (cell #a()))
+          (if (!= first-history:length 2) (reset! first-header-ready false) null)
+          (for-of request first-history
+            (bind hold-states (express first-hold-states))
+            (hold-states:push request:holdRelease)
+            (if (!= request:holdRelease "pending") (reset! first-header-ready false) null))
+          (record-observation (express assertions) mode run-id "TR01-changed-111-headers-first-pair"
+            "native XHR readystatechange at HEADERS_RECEIVED before response body release" 111
+            "two real status-200 no-store HTML header snapshots, with both existing origin records still pending; raw headers and timing retained"
+            (JSON:stringify #a(first-header-snapshot (express first-hold-states))) "two HEADERS_RECEIVED responses and two pending origin records before first manual release" (express first-header-ready))
+          (bind first-target-before-release target:innerHTML)
+          (record-value (express assertions) mode run-id "TR01-changed-111-body-held-first-pair"
+            "same source target before either first-pair response body is released" 111
+            "actual target innerHTML at first pre-release checkpoint" first-target-before-release "")
           (bind first-owners (cell #a()))
           (bind first-owner-one-count (cell 0))
           (bind first-owner-two-count (cell 0))
@@ -1073,6 +1129,37 @@
           (input-two:click)
           (bind fourth-count (await (wait-response-count mode run-id case-name 4)))
           (bind final-history (await (response-history mode run-id case-name)))
+          (bind final-header-array (express header-observations))
+          (bind second-header-snapshot (final-header-array:slice (+ first-header-start 2)))
+          (bind second-header-ready (cell true))
+          (if (!= second-header-snapshot:length 2) (reset! second-header-ready false) null)
+          (for-of header-row second-header-snapshot
+            (if (not (and (= header-row:headerReadyState 2) (= header-row:status 200)
+                          (= header-row:contentType "text/html; charset=utf-8")
+                          (= header-row:cacheControl "no-store")
+                          (= header-row:bodyReadyState null) (= header-row:bodyAt null)))
+              (reset! second-header-ready false)
+              null))
+          (bind second-hold-states (cell #a()))
+          (if (!= final-history:length 4) (reset! second-header-ready false) null)
+          (bind history-index (cell 0))
+          (for-of request final-history
+            (bind hold-states (express second-hold-states))
+            (hold-states:push request:holdRelease)
+            (if (= (express history-index) 0)
+              (if (!= request:holdRelease "manual") (reset! second-header-ready false) null)
+              (if (= (express history-index) 1)
+                (if (!= request:holdRelease "manual") (reset! second-header-ready false) null)
+                (if (!= request:holdRelease "pending") (reset! second-header-ready false) null)))
+            (swap! history-index (fn (:number index) (+ index 1))))
+          (record-observation (express assertions) mode run-id "TR01-changed-111-headers-second-pair"
+            "native XHR readystatechange at HEADERS_RECEIVED before second-pair response body release" 111
+            "two real status-200 no-store HTML header snapshots, with the first pair manual and second pair pending; raw headers and timing retained"
+            (JSON:stringify #a(second-header-snapshot (express second-hold-states))) "two HEADERS_RECEIVED responses; first pair manual and second pair pending before second manual release" (express second-header-ready))
+          (bind second-target-before-release target:innerHTML)
+          (record-value (express assertions) mode run-id "TR01-changed-111-body-held-second-pair"
+            "same source target before either second-pair response body is released" 111
+            "actual target innerHTML at second pre-release checkpoint" second-target-before-release "Requests: 2")
           (bind final-owners (cell #a()))
           (bind final-owner-one-count (cell 0))
           (bind final-owner-two-count (cell 0))
@@ -1097,10 +1184,24 @@
           (bind fourth-text-ready (await (wait-element-text target "Requests: 4" 5000)))
           (await (record-changed-checkpoint (express assertions) mode run-id case-name 111 "fourth-owner-response" request-attempts attempts-start 4 4 target "Requests: 4" false))
           (record-value (express assertions) mode run-id "TR01-changed-111-final-pair-released" "real response gate records manual release for second pair" 111 "both actual second-pair HTTP responses were manually released" (and (= third-release-status 200) (= fourth-release-status 200) third-text-ready fourth-text-ready (= fourth-count 4)) true)
+          (bind completed-header-array (express header-observations))
+          (bind completed-header-snapshot (completed-header-array:slice first-header-start))
+          (bind all-bodies-completed (cell (= completed-header-snapshot:length 4)))
+          (for-of header-row completed-header-snapshot
+            (if (not (and (= header-row:bodyReadyState 4) (> header-row:bodyAt header-row:headersAt)))
+              (reset! all-bodies-completed false)
+              null))
+          (record-observation (express assertions) mode run-id "TR01-changed-111-header-framing-timing"
+            "actual XHR response headers and body-ready transitions for four released responses" 111
+            "raw transfer headers and measured HEADERS_RECEIVED-to-DONE timestamps retained for all four responses"
+            (JSON:stringify completed-header-snapshot) "four completed real response streams with measured header/body times" (express all-bodies-completed))
           null)
         null)
 
       (document:body:removeEventListener "htmx:configRequest" request-attempt-observer)
+      (if (= case-name "assertion-changed-111")
+        (document:body:removeEventListener "htmx:beforeRequest" response-header-observer)
+        null)
       (for-of definition cases
         (if (= definition:id case-name)
           (record-case (express assertions) mode run-id definition (await (response-count mode run-id definition:id)))
