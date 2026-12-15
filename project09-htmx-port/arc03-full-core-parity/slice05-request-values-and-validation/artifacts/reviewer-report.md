@@ -381,3 +381,19 @@ not performed by this A collector yet (`validate=false`); that remains C. This
 is source review only, not a test, package/gate result, native behavior pass,
 or S05 row acceptance. Any package claim for `72bf` does not transfer across
 the later runtime change without the root's exact-candidate verification.
+
+## Bounded A smoke review: exact297
+
+On exact source successor `297cce3e16870555307fa65ba00031abd739bf1e`, the
+fixture-only runner/server delta from `58e5d2c4d1b0cc67ee182db8099be38a13121f1e`
+aligns the receiver key to `params-65` and waits for the swapped `accepted`
+response before making a fresh count/history read. The sealed native receipt
+`38dfc2e6c142becbb87d6a18e7a689787efe999d1b6be3784d37e63a25c9a181` records
+three real in-app modes, six smoke checks per mode, the exact POST body, the
+actual response DOM, and one completed receiver record per mode. This is
+bounded smoke evidence only; it accepts no A declaration or S05 ledger row.
+
+The package build/consumer and exact repository gates in that receipt apply to
+product inputs at `58e5` (and the separately named earlier `72bf` pin), not to
+the `297` fixture itself. Full A proxy/filter/include/form/submission coverage,
+B and C, mixed cases, and final exact gates remain open.
