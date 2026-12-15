@@ -383,6 +383,72 @@ fn formatter_cli_reformats_issue_and_inline_async_heads() {
 }
 
 #[test]
+fn formatter_cli_aligns_multiline_data_with_the_binding_name() {
+    let temp = tempfile::tempdir().expect("create formatter fixture");
+    let source = r#"(bind quotes #a(
+  "A proper Lisp."
+  "café"
+  #16rFF))
+(bind :object settings #o(
+  (host "localhost")
+  (port 8080)))
+(bind short #a(1 2))
+(bind scalar 42)
+(bind
+  group-a #a(1 2)
+  group-b #o((ok true)))
+"#;
+    let expected = r#"(bind quotes
+      #a("A proper Lisp."
+         "café"
+         #16rFF))
+(bind :object settings
+              #o((host "localhost")
+                 (port 8080)))
+(bind short #a(1 2))
+(bind scalar 42)
+(bind
+  group-a #a(1 2)
+  group-b #o((ok true)))
+"#;
+    let path = write_source(temp.path(), "bindings.lykn", source);
+    let path = path.to_str().unwrap();
+    let result = run(&["fmt", "--line-width", "88", "--write", path]);
+    assert!(
+        result.status.success(),
+        "{}",
+        String::from_utf8_lossy(&result.stderr)
+    );
+    assert_eq!(fs::read_to_string(path).unwrap(), expected);
+    assert!(
+        run(&["fmt", "--line-width", "88", "--check", path])
+            .status
+            .success()
+    );
+}
+
+#[test]
+fn formatter_cli_wraps_data_bindings_inside_a_parent() {
+    let temp = tempfile::tempdir().expect("create formatter fixture");
+    let source = "(outer\n  (bind data (obj :host \"localhost\" :port 8080 :debug true))\n  (bind numbers (array 11111 22222 33333 44444 55555 66666))\n)\n";
+    let expected = "(outer\n  (bind data\n        (obj :host \"localhost\"\n             :port 8080\n             :debug true))\n  (bind numbers\n        (array 11111\n               22222\n               33333\n               44444\n               55555\n               66666))\n)\n";
+    let path = write_source(temp.path(), "nested-bindings.lykn", source);
+    let path = path.to_str().unwrap();
+    let result = run(&["fmt", "--line-width", "32", "--write", path]);
+    assert!(
+        result.status.success(),
+        "{}",
+        String::from_utf8_lossy(&result.stderr)
+    );
+    assert_eq!(fs::read_to_string(path).unwrap(), expected);
+    assert!(
+        run(&["fmt", "--line-width", "32", "--check", path])
+            .status
+            .success()
+    );
+}
+
+#[test]
 fn formatter_cli_keeps_pairs_and_closers_attached_at_narrow_widths() {
     let temp = tempfile::tempdir().expect("create formatter fixture");
     let object = write_source(

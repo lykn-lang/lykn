@@ -192,10 +192,103 @@ fn is_named(expr: &SExpr, name: &str) -> bool {
     expr.as_atom() == Some(name)
 }
 
+struct DataBinding<'a> {
+    head: &'a [SExpr],
+    name: &'a SExpr,
+    value: &'a SExpr,
+    items: &'a [SExpr],
+    opener: &'static str,
+    row_size: usize,
+}
+
+fn data_binding<'a>(
+    values: &'a [SExpr],
+    view: &SourceView,
+    source: &str,
+) -> Option<DataBinding<'a>> {
+    let (value, head) = values.split_last()?;
+    let ([operator, name] | [operator, SExpr::Keyword { .. }, name]) = head else {
+        return None;
+    };
+    if !is_named(operator, "bind") || name.as_atom().is_none() {
+        return None;
+    }
+    let SExpr::List { values, .. } = value else {
+        return None;
+    };
+    let (constructor, items) = values.split_first()?;
+    let raw = raw_expr(value, view, source)?;
+    let (opener, row_size) = if raw.starts_with("#a(") {
+        ("#a(", 1)
+    } else if raw.starts_with("#o(") {
+        ("#o(", 1)
+    } else if raw.starts_with('(') {
+        match constructor.as_atom()? {
+            "array" => ("(array ", 1),
+            "object" => ("(object ", 1),
+            "obj" => ("(obj ", 2),
+            _ => return None,
+        }
+    } else {
+        return None;
+    };
+    Some(DataBinding {
+        head,
+        name,
+        value,
+        items,
+        opener,
+        row_size,
+    })
+}
+
+fn data_binding_needs_layout(
+    binding: &DataBinding<'_>,
+    span: Span,
+    view: &SourceView,
+    source: &str,
+) -> bool {
+    let Some((start, end)) = span_range(span, view) else {
+        return false;
+    };
+    if !source[start..end].contains('\n') {
+        return false;
+    }
+    let (Some((name_start, name_end)), Some((value_start, _))) = (
+        span_range(binding.name.span(), view),
+        span_range(binding.value.span(), view),
+    ) else {
+        return false;
+    };
+    let name_column = current_column(&source[..name_start]);
+    if source[start..name_start].contains('\n')
+        || !source[name_end..value_start].contains('\n')
+        || current_column(&source[..value_start]) != name_column
+    {
+        return true;
+    }
+    if let Some(first) = binding.items.first()
+        && let Some((first_start, _)) = span_range(first.span(), view)
+        && source[value_start..first_start].contains('\n')
+    {
+        return true;
+    }
+    let item_column = name_column + binding.opener.len();
+    binding.items.chunks(binding.row_size).any(|row| {
+        span_range(row[0].span(), view)
+            .is_some_and(|(item_start, _)| current_column(&source[..item_start]) != item_column)
+    })
+}
+
 fn needs_layout_correction(expr: &SExpr, view: &SourceView, source: &str) -> bool {
     let SExpr::List { values, span } = expr else {
         return false;
     };
+    if let Some(binding) = data_binding(values, view, source)
+        && data_binding_needs_layout(&binding, *span, view, source)
+    {
+        return true;
+    }
     if values.first().is_some_and(|item| is_named(item, "func")) && values.len() > 1 {
         let Some((form_start, _)) = span_range(*span, view) else {
             return false;
@@ -355,6 +448,12 @@ fn render_source_expr_at_limit(
         }
         let inline = render_compact_expr(expr, view, source)?;
         let inline_fits = !inline.contains('\n') && max_display_width(&inline, column) <= width;
+        if let Some(binding) = data_binding(values, view, source) {
+            if !original.contains('\n') && inline_fits {
+                return Ok(inline);
+            }
+            return render_data_binding(&binding, view, source, width, column);
+        }
         let is_object = values.first().is_some_and(|item| is_named(item, "obj"));
         if is_object && !inline_fits {
             return render_pair_list(expr, view, source, width, column, true);
@@ -396,6 +495,68 @@ fn render_source_expr_at_limit(
         message: "formatter could not map a parsed token to source bytes".into(),
         location: span.start,
     })
+}
+
+fn render_data_binding(
+    binding: &DataBinding<'_>,
+    view: &SourceView,
+    source: &str,
+    width: usize,
+    column: usize,
+) -> Result<String, LyknError> {
+    let mut output = String::from("(");
+    for part in &binding.head[..binding.head.len() - 1] {
+        output.push_str(&render_compact_expr(part, view, source)?);
+        output.push(' ');
+    }
+    // The name is the last item on the bind header, after any type annotation.
+    let value_column = column + display_width(&output, column);
+    output.push_str(&render_compact_expr(binding.name, view, source)?);
+    let opener = if binding.items.is_empty() {
+        binding.opener.trim_end()
+    } else {
+        binding.opener
+    };
+    output.push('\n');
+    output.push_str(&" ".repeat(value_column));
+    output.push_str(opener);
+    let item_column = value_column + opener.len();
+    let rows = binding.items.chunks(binding.row_size);
+    let row_count = rows.len();
+    for (index, row) in rows.enumerate() {
+        if index > 0 {
+            output.push('\n');
+            output.push_str(&" ".repeat(item_column));
+        }
+        let row_width = width.saturating_sub(if index + 1 == row_count { 2 } else { 0 });
+        let text = render_source_expr(&row[0], view, source, row_width, item_column)?;
+        output.push_str(&text);
+        if let [_, value] = row {
+            let inline = render_compact_expr(value, view, source)?;
+            let inline_column = item_column + display_width(&text, item_column) + 1;
+            if !text.contains('\n')
+                && !inline.contains('\n')
+                && max_display_width(&inline, inline_column) <= row_width
+                && !needs_layout_correction(value, view, source)
+            {
+                output.push(' ');
+                output.push_str(&inline);
+            } else {
+                let value_column = item_column + 2;
+                output.push('\n');
+                output.push_str(&" ".repeat(value_column));
+                output.push_str(&render_source_expr(
+                    value,
+                    view,
+                    source,
+                    row_width,
+                    value_column,
+                )?);
+            }
+        }
+    }
+    output.push_str("))");
+    Ok(output)
 }
 
 fn render_compact_expr(expr: &SExpr, view: &SourceView, source: &str) -> Result<String, LyknError> {
