@@ -1,8 +1,8 @@
 ---
 project: project08-maintenance
 slice: slice06-tail-try-contract
-status: active
-version: "1.12"
+status: closed
+version: "1.13"
 planned-release: "0.6.0"
 depends-on: []
 ---
@@ -12,7 +12,7 @@ depends-on: []
 Primary owner of [GitHub #12](https://github.com/lykn-lang/lykn/issues/12).
 Implicit-tail semantics are integrated at8f04d527 on release/0.6.x; independent
 full gates and all six exact-SHA CI jobs passed, and issue12 is closed completed.
-TT-01–04 are done; TT-05 awaits selective planning publication. Apply the
+All5 TT rows are done, including verified selective planning publication. Apply the
 [programme contract](../project-plan.md). The original planning-only authority
 is superseded only by the bounded authorization recorded here.
 
@@ -54,6 +54,18 @@ the validated immutable source SHA:release/0.6.x, not a potentially advancing
 branch name. Preserve concurrent source/planning.
 
 ## Current authorization and frozen inputs — 2026-12-14
+
+### Completed publication and endpoint — 2026-12-14
+
+Own source/CI/closure records were normally published through the isolated
+transport at dbac040c82aee70bd0d68cc68b4db1897a1bb991. Live remote matched;
+fetched commit-presence and complete maintenance-record comparison against
+canonical6d9a9132 each exited0. TT-05 is now done; all5 rows close the expanded
+authorized endpoint. Canonical foreign history/untracked records were never
+rebased, stashed, reset or included as new publication content. Final status
+reconciliation follows this verified snapshot through the same selective route.
+Source8f04, six-job exact CI success and completed issue12 closure remain the
+accepted result. No package release, other-branch propagation or book acceptance.
 
 ### Integrated outcome; publication pending — 2026-12-14
 
@@ -382,6 +394,9 @@ independent regression review, and P03/P02 guide-book handoff. No code begins he
 
 ## Version history
 
+- 2026-12-14 v1.13: Verified actual own planning publication at dbac040c,
+  closed TT-05 and all5 rows, retained foreign shared work and completed the
+  expanded source/CI/issue/planning endpoint with final reconciliation.
 - 2026-12-14 v1.12: Recorded independent release8f04 gates, immutable-SHA push,
   all six exact CI successes and actual completed issue closure; TT-04 done,
   TT-05 publication portion remains open until remote verification.

@@ -1,4 +1,4 @@
-# CDC independent verification — release and CI accepted; planning publication pending
+# CDC independent verification — integrated, CI green, issue closed, planning published
 
 Reviewer `/root/cdc_tail_try`, separate from Sol CC, 2026-12-14. Reviewed source
 801524449018ee37297a84f78412ff5a372a5185 against frozen e4d431b7; source clean.
@@ -318,3 +318,29 @@ rebased/stashed/reset. Current transport diff is confined to issue12 paths and
 necessary maintenance pointers. This actual CI/closure snapshot will be published
 first; after remote verification the last reconciliation will close TT-05 and
 be published separately. No premature planning-push success is claimed here.
+
+## Selective planning publication verified — 2026-12-14
+
+Actual normal push advanced github/planning1179c0fd to
+dbac040c82aee70bd0d68cc68b4db1897a1bb991. Live ls-remote matched exactly;
+subsequent fetch succeeded. Separate native gates confirm that published commit
+is present in remote history and ALL maintenance-record bytes match canonical
+6d9a9132333177fcbfcd572a8f24307f284988fc, each exit0. Only six explicitly selected
+own commits were introduced: d1fd7f31,ed8d533b,36bedcfd,ff6300ef,2c9b4178 and
+6d9a9132. Transport diff was confined to14 own maintenance paths. Foreign remote
+P03 updates stayed in the base; foreign canonical history/CLI untracked records
+were neither rewritten nor newly published by this task.
+
+TT-05 is DONE based on actual completed issue closure and verified publication,
+not preparation alone. All5 expanded rows are done: TT-01 approved semantics;
+TT-02 preserved function/transfer/finalizer/contracts; TT-03 source/docs/delivery/
+handoff; TT-04 integrated local/exact hosted gates; TT-05 real issue/planning
+outcomes. No row dropped, deferred or converted to no-op. Final status-only
+reconciliation is published through the same owned transport and checked again
+at handoff; its identity is reported with the final canonical/publication commits.
+
+Endpoint is complete: release8f04 and exact six-job CI success, issue12 CLOSED/
+COMPLETED, own records published. Supporting inventory remains3; initial plus7
+iteration prompts and both source recovery refs remain preserved. Separate
+book/human/package release and legacy residuals keep the owners/triggers already
+recorded, without a hidden new assignment or wider programme closure.

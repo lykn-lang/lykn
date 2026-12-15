@@ -12,7 +12,9 @@ No programme row is closed or new GitHub issue action inferred from this intake.
 [independent release verification](slice06-tail-try-contract/cdc-verification.md#integrated-release-and-exact-ci-accepted--2026-12-14)
 at8f04d527, all six exact-SHA CI jobs green, then actual GitHub COMPLETED closure.
 Its guide/book/P03 handoff and legacy residual owners remain explicit. Ongoing
-programme rows stay open; selective own planning publication is pending.
+programme rows stay open. Selective own planning publication at dbac040c was
+verified by live remote identity, fetched commit presence and canonical-byte
+equality; Slice06's expanded5-row endpoint is closed.
 
 | ID | Criterion | Verify | Significance | Origin | Status | Evidence | Notes |
 | --- | --- | --- | --- | --- | --- | --- | --- |

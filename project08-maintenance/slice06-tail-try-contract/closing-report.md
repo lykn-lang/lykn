@@ -3,7 +3,7 @@
 2026-12-14. CC `/root/cdc_tail_try/tail_try_sol_cc`, requested approved
 Sol6.1/high, Two-Contributor Workflow with independent CDC review.
 
-**Current CDC disposition: release8f04 and CI accepted, issue12 completed; own planning publication pending.**
+**Current CDC disposition: release8f04 and CI accepted, issue12 completed, own planning published; all5 TT rows done.**
 See the final CDC reconciliation below. The original author disposition was
 implementation proposed-done, with slice acceptance pending.
 TT-01 is Operator-resolved. TT-02 and TT-03 remain open in the canonical ledger
@@ -467,3 +467,19 @@ residual owners retain their real homes. Supporting-artifact count remains3
 prompts are preserved; close-set/plan/ledger/retrospective are first-class records.
 [Retrospective](cdc-retrospective.md) records the integration/readiness and status
 lessons without an effectiveness/model-capability claim. Publication alone remains.
+
+## CDC final publication reconciliation — 2026-12-14
+
+The actual source/CI/closure snapshot was normally pushed to planning at
+dbac040c82aee70bd0d68cc68b4db1897a1bb991. Live remote identity, fetched commit
+presence and complete maintenance-record equality against canonical6d9a9132 were
+verified separately. [Final independent record](cdc-verification.md#selective-planning-publication-verified--2026-12-14)
+accepts TT-05; all5 rows are done. This status reconciliation follows that actual
+verified publication, through the same own transport, with final remote readback
+reported at handoff. Foreign shared planning history/files remain protected.
+
+The expanded capability is delivered: integrated/pushed release8f04, all six exact
+CI jobs green, then completed issue12 closure and published own planning. Source
+corrections end02/5; all earlier failures, source pins, prompts and local-only
+verdicts remain historical evidence. No extra source, book, package release or
+other-branch propagation is claimed or assigned. Programme rows remain ongoing.

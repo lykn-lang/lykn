@@ -4,7 +4,7 @@ CDC `/root/cdc_tail_try`, 2026-12-14. Initial local cutoff (retained below): acc
 candidate c251364f653a5336eaa79a1735fba5e92e4ba8d3, correction02/5 resolved.
 Latest source8f04 is integrated and exact CI green, with issue12 completed;
 the integration follow-through below records this separately. Own planning
-publication is pending.
+publication is now verified at dbac040c; final reconciliation follows that snapshot.
 The promised implicit-tail result and bounded checked-exit preservation are
 delivered locally; integration and separate book/release gates remain outside
 this endpoint. Inspection includes actual native/public source
@@ -139,3 +139,11 @@ all six jobs, then issue12 closed COMPLETED. Publication uses an isolated transp
 because canonical planning has foreign divergent history; only own changes are
 selected. Actual remote verification remains before TT-05 closes. Wider framework
 changes or model comparisons are not inferred from this delivery.
+
+Publication follow-through: the isolated transport normally published actual
+snapshot dbac040c, then live/fetched commit presence and byte equality to canonical
+6d9a9132 passed. TT-05 now closes from evidence. Shared planning was not rebased/
+stashed/reset and foreign local work was excluded. The final status record is
+published through that same transport. This two-phase record avoids claiming a
+push before observing it; it does not create a second authoring home or a new
+framework requirement. The expanded source/CI/issue/planning endpoint is complete.

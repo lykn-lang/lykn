@@ -8,7 +8,7 @@ Origin: [#12](https://github.com/lykn-lang/lykn/issues/12).
 | TT-02 | Selected outcome composes with finally, transfers and function contracts | Exact issue witness and native/public value/effect/throw/return/finally controls | correctness-grade | #12 | done | [Final independent acceptance](cdc-verification.md#correction02-final-independent-acceptance--2026-12-14), [runtime matrix](artifacts/cc-proposed-done.md#runtime-matrix-and-oracles) | c251364f; supported async/awaited-post and unchanged generator limits retained |
 | TT-03 | Source or justified docs-only delivery is independently accepted and routed | Executable examples, affected source/full gates, independent row walk and guide/book handoff | serious | #12, Programme | done | [Independent close/bubble-up](cdc-verification.md#final-row-walk-and-programme-bubble-up), [handoff](artifacts/guide-book-handoff.md), [closing report](closing-report.md) | Local candidate accepted; #8 remains separate history; no integration/GitHub closure authority |
 | TT-04 | Accepted result integrates linearly with current release and passes exact-revision local/hosted gates | Rebase recovery/provenance, cross-feature checks, release full gate and all six exact-SHA CI jobs | correctness-grade | Operator 2026-12-14 | done | [Integrated verification](cdc-verification.md#integrated-release-and-exact-ci-accepted--2026-12-14), [CI49461314485](https://github.com/lykn-lang/lykn/actions/runs/49461314485) | Exact release8f04; formal projection/body hoists retained, no force/merge commit |
-| TT-05 | After green CI, issue12 closes with evidence and own updated planning is published | Live completed closure, selective normal planning push and remote record verification | serious | Operator 2026-12-14 | open | | Preserve dirty foreign planning and exclude foreign local commits |
+| TT-05 | After green CI, issue12 closes with evidence and own updated planning is published | Live completed closure, selective normal planning push and remote record verification | serious | Operator 2026-12-14 | done | [Verified publication](cdc-verification.md#selective-planning-publication-verified--2026-12-14), [completed issue](https://github.com/lykn-lang/lykn/issues/12) | Actual source/CI/closure snapshot dbac040c published/verified; foreign shared history/files protected |
 
 ## Readiness review — 2026-12-14
 
@@ -70,3 +70,8 @@ Integrated release8f04 passed independent full/bundle/cold/delivery gates and al
 six exact-SHA CI jobs. TT-04 is done. Issue12 is actually CLOSED/COMPLETED after
 green (closedAt2026-12-15T04:18:02Z); TT-05 remains open ONLY for verified own
 planning publication, which will be reconciled after an actual push.
+
+Actual normal planning push to dbac040c was read back from GitHub; fetched
+commit-presence and byte-equality gates against canonical6d9a9132 each exited0.
+TT-05 is done. All5 expanded rows are accounted for and done, with no deferred/
+no-op/dropped row. Final status reconciliation uses the same selective transport.
