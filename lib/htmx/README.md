@@ -48,10 +48,21 @@ are checked again when an action runs; after cleanup, explicitly call
 `process(root)` to re-enable the node. Ordinary selector and `this` targets are
 supported, including target errors for missing selectors.
 
+Native constraint validation runs through the same collector used by requests
+and `htmx.values()`. Direct forms honor `novalidate`, submitters honor
+`formnovalidate`, and `hx-validate="true"` enables validation for an owner.
+Validation lifecycle events carry the browser's actual validity information;
+invalid request values emit `htmx:validation:halted` before any send. The
+`hx-request` JSON options set XHR credentials and timeout, while `noHeaders`
+suppresses htmx-authored request headers. Multipart requests selected by
+`hx-encoding` or a form's `enctype` send a native `FormData` body, including
+selected files, without authoring the multipart content-type boundary.
+
 The event detail exposes this route's response-info fields and keeps their
 nested host references live. `requestConfig` exposes the implemented form and
-request fields. Form validation and the remaining upstream input, configuration,
-event, and type surface are incomplete.
+request fields. Confirmation and prompt dialogs, complete timeout/error
+coordination, and the remaining upstream input, configuration, event, and type
+surface are incomplete.
 
 This is not a complete htmx port. The config object has the upstream default
 shape, but history, response handling, scripts, transitions, extension hooks,
@@ -64,8 +75,9 @@ status-286 cancellation and polling-timeout cleanup, `revealed` delivery from
 native scroll/resize geometry, and `intersect` delivery through the native
 IntersectionObserver API with root and threshold options. Zero-interval `every`
 remains an ordinary event trigger. These capabilities form a bounded slice and
-do not imply full htmx lifecycle or API parity. Multipart/files, advanced
-swap options, SSE, and published type declarations are also not implemented.
+do not imply full htmx lifecycle or API parity. Advanced swap options, SSE,
+custom extension encoding, and published type declarations are also not
+implemented.
 Use the normal Lykn CLI workflow for project operations; compiled JavaScript is
 generated output.
 

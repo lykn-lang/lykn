@@ -651,6 +651,27 @@
   :body
   (processed:includes element))
 
+(func validate-element
+  :args (:any element :array errors)
+  :returns :void
+  :body
+  (if element:willValidate
+    (do
+      (trigger-event element "htmx:validation:validate" (obj))
+      (if (not (element:checkValidity))
+        (do
+          (bind message element:validationMessage)
+          (bind validity element:validity)
+          (bind accepted
+            (trigger-event element "htmx:validation:failed"
+              (obj :message message :validity validity)))
+          (if (and accepted (= errors:length 0) htmx:config:reportValidityOfForms)
+            (element:reportValidity)
+            null)
+          (errors:push (obj :elt element :message message :validity validity)))
+        null))
+    null))
+
 (func should-include-input
   :args (:any element)
   :returns :boolean
@@ -719,14 +740,18 @@
     (do
       (processed:push element)
       (if (should-include-input element)
-        (add-value-to-form-data form-data (raw-attr element "name") (get-value-from-input element))
+        (do
+          (add-value-to-form-data form-data (raw-attr element "name") (get-value-from-input element))
+          (if validate (validate-element element errors) null))
         null)
       (if (instanceof element HTMLFormElement)
         (do
           (for-of input element:elements
-            (if (have-seen-node processed input)
-              (remove-value-from-form-data form-data (raw-attr input "name") (get-value-from-input input))
-              (processed:push input)))
+            (do
+              (if (have-seen-node processed input)
+                (remove-value-from-form-data form-data (raw-attr input "name") (get-value-from-input input))
+                (processed:push input))
+              (if validate (validate-element input errors) null)))
           (bind native-form-data (new FormData element))
           (for-of (array name value) (native-form-data:entries)
             (if (and (instanceof value File) (= value:name ""))
@@ -758,10 +783,19 @@
       (set! element-data:lastButtonClicked null)
       (reset! last-button null))
     null)
-  (if (!= verb "get")
-    (process-input-value processed priority-form-data errors (get-related-form element) false)
+  (bind validate
+    (cell (or (and (instanceof element HTMLFormElement) (!= element:noValidate true))
+      (= (attr-value element "hx-validate") "true"))))
+  (bind last-submitter (express last-button))
+  (if last-submitter
+    (if (= last-submitter:formNoValidate true)
+      (reset! validate false)
+      null)
     null)
-  (process-input-value processed form-data errors element false)
+  (if (!= verb "get")
+    (process-input-value processed priority-form-data errors (get-related-form element) (express validate))
+    null)
+  (process-input-value processed form-data errors element (express validate))
   (bind submitter
     (if (express last-button) (express last-button)
       (if (= element:tagName "BUTTON") element
@@ -771,13 +805,13 @@
     null)
   (for-of node (find-attribute-targets element "hx-include")
     (do
-      (process-input-value processed form-data errors node false)
+      (process-input-value processed form-data errors node (express validate))
       (bind descendants-root
         (if node:querySelectorAll node (if (= node window) document null)))
       (if (and descendants-root
             (not (and (instanceof node Element) (node:matches "form"))))
         (for-of descendant (descendants-root:querySelectorAll "input,select,textarea")
-          (process-input-value processed form-data errors descendant false))
+          (process-input-value processed form-data errors descendant (express validate)))
         null)))
   (override-form-data form-data priority-form-data)
   (obj :errors errors :formData form-data :values (make-form-data-proxy form-data)))
@@ -961,7 +995,7 @@
   (merge-objects variables values))
 
 (func get-request-headers
-  :args (:any element :any target :any verb)
+  :args (:any element :any target)
   :returns :any
   :body
   (bind headers (obj))
@@ -976,11 +1010,14 @@
   (Object:defineProperty headers "HX-Current-URL"
     (obj :value location:href :enumerable true :configurable true :writable true))
   (get-values-for-element element "hx-headers" false headers (get globalThis "undefined"))
-  (if (!= verb "get")
-    (Object:defineProperty headers "Content-Type"
-      (obj :value "application/x-www-form-urlencoded" :enumerable true :configurable true :writable true))
-    null)
   headers)
+
+(func uses-form-data
+  :args (:any element)
+  :returns :boolean
+  :body
+  (or (= (closest-attr element "hx-encoding") "multipart/form-data")
+    (and (element:matches "form") (= (raw-attr element "enctype") "multipart/form-data"))))
 
 (func safely-set-header-value
   :args (:any xhr :string header :any header-value)
@@ -1680,13 +1717,20 @@
         (do
           (if (or (= (express path) null) (= (express path) ""))
             (reset! path location:href))
-          (bind headers (get-request-headers element target (express verb)))
+          (bind headers (get-request-headers element target))
+          (if (and (!= (express verb) "get") (not (uses-form-data element)))
+            (Object:defineProperty headers "Content-Type"
+              (obj :value "application/x-www-form-urlencoded" :enumerable true :configurable true :writable true))
+            null)
           (bind input-values (get-input-values element (express verb)))
           (bind raw-form-data input-values:formData)
           (bind expression-values
             (form-data-from-parameters (get-expression-vars element event)))
           (bind all-form-data (override-form-data raw-form-data expression-values))
           (bind form-data (filter-form-data all-form-data element))
+          (bind request-options
+            (get-values-for-element element "hx-request" false
+              (get globalThis "undefined") (get globalThis "undefined")))
           (bind use-url-params (htmx:config:methodsThatUseUrlParams:includes (express verb)))
           (bind request-config
             (obj
@@ -1701,8 +1745,8 @@
               :target target
               :verb (express verb)
               :errors input-values:errors
-              :withCredentials false
-              :timeout 0
+              :withCredentials (or request-options:credentials htmx:config:withCredentials)
+              :timeout (or request-options:timeout htmx:config:timeout)
               :path (express path)
               :triggeringEvent event))
           (if (not (trigger-event element "htmx:configRequest" request-config))
@@ -1715,7 +1759,7 @@
               (bind errors request-config:errors)
               (bind current-use-url-params request-config:useUrlParams)
               (if (and errors (> errors:length 0))
-                null
+                (trigger-event element "htmx:validation:halted" request-config)
                 (do
                   (bind request-path (express path))
                   (bind path-parts (request-path:split "#"))
@@ -1743,10 +1787,12 @@
                   (xhr:overrideMimeType "text/html")
                   (set! xhr:withCredentials request-config:withCredentials)
                   (set! xhr:timeout request-config:timeout)
-                  (for-of pair (Object:entries current-headers)
-                    (bind header-name (get pair 0))
-                    (bind header-value (get pair 1))
-                    (safely-set-header-value xhr header-name header-value))
+                  (if (not request-options:noHeaders)
+                    (for-of pair (Object:entries current-headers)
+                      (bind header-name (get pair 0))
+                      (bind header-value (get pair 1))
+                      (safely-set-header-value xhr header-name header-value))
+                    null)
                   (bind path-info
                     (obj
                       :requestPath (express path)
@@ -1784,7 +1830,11 @@
                     null
                     (do
                       (trigger-event element "htmx:beforeSend" response-info)
-                      (xhr:send (if current-use-url-params null (encode-form-data current-data))))))))))))))))))
+                      (xhr:send
+                        (if current-use-url-params null
+                          (if (uses-form-data element)
+                            (override-form-data (new FormData) (form-data-from-parameters current-data))
+                            (encode-form-data current-data)))))))))))))))))))
 
 (func handle-response
   :args (:any element :any response-info)
