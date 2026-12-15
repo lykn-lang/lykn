@@ -233,6 +233,7 @@
 (same (abrupt-function-prefix) 7)
 
 ;; Release formal projection composes with the original tail-try exit region.
+(macro tail-body-var (name value) `(kernel:var ,name ,value))
 (bind selection (obj))
 (bind formal-effects #a())
 (func formal-mark :args (:string event :any value) :body (formal-effects:push event) value)
@@ -256,7 +257,7 @@
             (object (default :any item (formal-mark "leaf-default" 7)))))
          (default :function inspect (formal-mark "later-default" (=> () item))))
   :returns :number :post (formal-mark "copy-post" (= ~ local))
-  :body (bind before item) (kernel:var item 19) (bind local 42)
+  :body (bind before item) (tail-body-var item 19) (bind local 42)
   (try (same before 7) (same item 19) (same (inspect) 7) local
     (finally (formal-effects:push "copy-cleanup"))))
 (same formal-copy:length 1)
@@ -265,7 +266,7 @@
 (bind formal-fn (fn
   ((object (alias :object selection (object :any item)))
    (default :function inspect (=> () item)))
-  (kernel:var item 19)
+  (tail-body-var item 19)
   (try (same item 19) (inspect) (finally (formal-effects:push "fn-cleanup")))))
 (same (formal-fn (obj :selection (obj :item 7))) 7)
 (same formal-fn:length 1)
@@ -276,7 +277,7 @@
   :returns :number :post (await (Promise:resolve (formal-mark "async-post" (= ~ local))))
   :body
   (same (formal-helper) "hoisted")
-  (kernel:var item 19)
+  (tail-body-var item 19)
   (func formal-helper :args () :body "hoisted")
   (bind local 42)
   (try (await (Promise:resolve undefined))
