@@ -78,6 +78,9 @@ functions. The corrected public route checks the writer's declaration
 position before rewriting. Catch-name overlaps, destructured vars,
 loop-header vars and duplicate direct functions retain the existing
 route.
+[Release promotion](artifacts/release-async-hoist-promotion.md)
+fast-forwarded `release/0.6.x` to `14ead3cd` after independent
+release-checkout validation.
 [Delivery 07](cc-prompt-iteration07.md) opens destructured and C-style
 loop-header vars on `codex/adt-typed-boundaries-09` at promotion
 pin `14ead3cd`. Luna 6 High implements and Sol 6.1 High reviews.
