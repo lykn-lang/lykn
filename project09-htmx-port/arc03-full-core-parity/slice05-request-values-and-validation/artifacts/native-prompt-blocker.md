@@ -52,3 +52,16 @@ lane first verifies the pinned reference before real candidate prompt cases.
 C2 code/native matrix and later slices remain unissued until the governing
 continuation is recorded. Local source/planning evidence remains reviewable;
 no integration, push, release, license or publication authority is created.
+
+## Operator-authorized re-entry, 2026-12-15
+
+The Operator explicitly authorizes a one-off real prompt-capable browser lane
+for actual native prompt checks, then continuous execution through all S05 in
+the same Autonomous roles. All other browser checks remain in-app. Root must
+prove the pinned upstream native prompt lane first. If that pass fails, preserve
+it and permit only one evidence-led retry under genuinely new written CDC/CC
+directives; hold durably if still blocked. No fake result, override, scope waiver,
+external Git or later-slice source authority is created. Earlier unsupported
+in-app outcomes remain true historical evidence, not erased by this exception.
+Iteration07 issues original C2 source; candidate native prompt runtime waits on
+root's actual reference proof. Full143+mixed scope and cap2/5 are unchanged.

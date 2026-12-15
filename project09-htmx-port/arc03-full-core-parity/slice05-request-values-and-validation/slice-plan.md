@@ -1,6 +1,6 @@
 ---
-status: blocked
-version: "1.4"
+status: active
+version: "1.5"
 depends-on: [slice11-timed-and-viewport-triggers]
 blocks: [slice06-request-coordination-and-failures]
 ---
@@ -207,3 +207,21 @@ remaining scope/re-entry. No prompt override, browser switch, more tool variants
 C2 product or later slice is authorized. Root's finite-completion instruction
 supersedes continuous advancement only at this concrete boundary; full-core
 parity has not been weakened or implicitly deferred.
+
+## Assignment history: original C2 and resumed S05
+
+2026-12-15, current assignment cc-prompt-iteration07.md, predecessor iteration06
+(accepted finite C1 at1429f941). Operator explicitly permits real prompt-capable
+browser checks for native prompt only, with root proving reference first. Other
+checks remain in-app. Same Sol6.1/high CDC, Luna6/high CC/distinct reviewer; same
+source branch/worktree and compiler419e/fede. All S05 now continues through
+independent acceptance or a concrete blocker, no later slice. Source dispatch
+allows C2 runtime/README and separate five Lykn dialog fixtures only. Cap2/5 is
+preserved. Native prompt-lane failure permits one genuinely new evidence-led
+written retry, then hold if still blocked; no silent repeat or budget reset.
+
+Version1.5 resumes active status under this explicit new authority, preserving
+all prior HOLD and failure records. C2 is original scope, not a correction round.
+Primary143+mixed duties/all6RV rows stay open. Exact getHeaders includes accepted
+empty prompt as own HX-Prompt.06 lock coupling and09 public on/off callers stay
+named future/shared assertion owners. No integration/publication is authorized.
