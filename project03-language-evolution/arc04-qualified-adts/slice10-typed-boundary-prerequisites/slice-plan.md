@@ -3,7 +3,7 @@ project: project03-language-evolution
 arc: arc04-qualified-adts
 slice: slice10-typed-boundary-prerequisites
 status: active
-version: "1.15"
+version: "1.16"
 depends-on: [slice08-native-resolved-owner-case-unit, slice09-public-resolved-owner-case-unit]
 ---
 
@@ -95,6 +95,14 @@ C-style loop initializers. The native writer now handles membership
 expressions in these initializers, including in stripped output.
 Catch-name overlaps, duplicate direct functions, generator callables
 and typed formal projections through array iteration remain open.
+[Delivery 08](cc-prompt-iteration08.md) opens simple catch-name
+overlaps and duplicate direct functions on
+`codex/adt-typed-boundaries-10` at release pin `308a161e`.
+Luna 6 High implements and Sol 6.1 High reviews. Frozen Source
+and explicit lowering agree on the caught write target and
+last direct function. The assignment keeps catch conflicts
+rejected where required and preserves syntax checking of earlier
+duplicate declarations.
 
 Luna completed the source and fixture intake. Sol independently checked
 the source and Book pins, existing predicate and assertion paths, and
