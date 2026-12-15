@@ -49,7 +49,7 @@ request demonstrates the same underlying collector behavior.
 | 185 | Clicking a nested button child still contributes the button pair. | A real native descendant click and submitter identity; private method assertion stays API09. |
 | 193 | Real GET request places values in the URL and swaps response. | A observable query/wire path. |
 | 203 | Clearing `methodsThatUseUrlParams` places GET values in the request body. | Carry to C: request-method configuration; preserve browser/native GET-body limitation rather than fabricate wire behavior. |
-| 220 | Default DELETE configuration places parameters in the body. | Carry to C: request method/options. |
+| 220 | With the test file's contextual config, DELETE parameters go in the body. | Carry to C: request method/options; this is not evidence of clean default behavior. |
 | 231 | Configured DELETE URL parameters appear in the query. | Carry to C: `methodsThatUseUrlParams` configuration. |
 | 247 | Input inside a disabled fieldset is excluded. | A successful-control semantics; original private-method call stays API09. |
 | 254 | Form-associated custom element's actual `formdata` event contributes a pair. | A native browser FormData/event semantic; original private-method call stays API09. Use a real form-associated custom element, not a substitute class behavior. |
@@ -59,7 +59,15 @@ request demonstrates the same underlying collector behavior.
 | 318 | POST body serialization follows input order, including repeated names. | A observable request path/order. |
 | 337 | Real selected `File` is transmitted in multipart form data without authored content type. | Carry to C: multipart; retain a real `File`, native XHR/FormData, and browser-generated boundary. |
 | 365 | Blank-filename `File` is omitted from multipart data. | Carry to C: multipart native file semantics. |
-| 392 | `htmx.ajax` values can transmit a real `File` in multipart form data. | Carry to C plus mixed API08/09 caller ownership; A must not claim the imperative API call. |
+| 392 | `htmx.ajax` values can transmit a real `File` in multipart form data. | Carry to C for native multipart semantics; the exact imperative `htmx.ajax` call remains API09, not Arc08. |
+
+The DELETE assertions at lines 203, 220, and 231 must be read as a sequence.
+Line 203 leaves `methodsThatUseUrlParams` set to `['get']` in its `finally`
+block. Line 220 therefore exercises DELETE with that contextual configuration
+and observes a body; it does not establish the clean default. The clean default
+is `['get', 'delete']`, which sends DELETE parameters in the query. Line 231
+adds `delete` to the contextual list and observes query placement. C must retain
+both the actual clean default and these exact contextual mutations/results.
 
 The direct `htmx._('getInputValues')` invocations at lines 12–116 and 247,
 254, 284, and 292 are not discharged by a similar browser request alone. S05
@@ -160,8 +168,9 @@ checks, not optional polish.
   placement, multipart and file transmission). The external-file
   `hx-include.js:165` body does not assert file bytes.
 - API09: exact private caller assertions `htmx._('getInputValues')` and
-  `htmx._('urlEncode')`; public `htmx.values` and native wire evidence do not
-  silently discharge private inspector method calls.
+  `htmx._('urlEncode')`, plus the imperative `htmx.ajax` call at line 392;
+  public `htmx.values` and native wire evidence do not silently discharge
+  private inspector or imperative-method calls.
 - Validation rows and multipart/request-option behaviors remain S05 C; this
   preparatory A map makes no claim about them. Mixed ajax/API/shadow/events
   cases retain the permanent path/line ownership in `artifacts/source-assertion-map.md`.
