@@ -26,7 +26,10 @@ for basic GET, DELETE, POST, PUT, and PATCH requests; successful form controls
 and repeated values; URL query and URLencoded body construction; basic submitter
 overrides; related-form collection for non-GET requests; `hx-include` selector
 expansion and `hx-params` filtering; and the public `htmx.values()` collector
-proxy. `hx-vars`, `hx-vals`, and `hx-headers` use nearest-owner values, with
+proxy. When `config.getCacheBusterParam` is enabled, GET requests add the
+`org.htmx.cache-buster` parameter after value collection and filtering, using
+the target's id or `true`. Empty request paths fall back to the current URL
+after value collection. `hx-vars`, `hx-vals`, and `hx-headers` use nearest-owner values, with
 `hx-vals` taking precedence over `hx-vars` and request values. JavaScript
 expressions use the actual owner element and triggering event when
 `allowEval` permits them; JSON attributes do not require evaluation. Base HX

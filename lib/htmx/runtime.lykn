@@ -1763,8 +1763,6 @@
           (if (not (express proceed))
             null
             (do
-          (if (or (= (express path) null) (= (express path) ""))
-            (reset! path location:href))
           (bind headers (get-request-headers element target (express prompt-response)))
           (if (and (!= (express verb) "get") (not (uses-form-data element)))
             (Object:defineProperty headers "Content-Type"
@@ -1776,6 +1774,11 @@
             (form-data-from-parameters (get-expression-vars element event)))
           (bind all-form-data (override-form-data raw-form-data expression-values))
           (bind form-data (filter-form-data all-form-data element))
+          (if (and htmx:config:getCacheBusterParam (= (express verb) "get"))
+            (form-data:set "org.htmx.cache-buster" (or (raw-attr target "id") "true"))
+            null)
+          (if (or (= (express path) null) (= (express path) ""))
+            (reset! path location:href))
           (bind request-options
             (get-values-for-element element "hx-request" false
               (get globalThis "undefined") (get globalThis "undefined")))
