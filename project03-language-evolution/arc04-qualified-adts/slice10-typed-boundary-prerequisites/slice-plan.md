@@ -3,7 +3,7 @@ project: project03-language-evolution
 arc: arc04-qualified-adts
 slice: slice10-typed-boundary-prerequisites
 status: active
-version: "1.26"
+version: "1.27"
 depends-on: [slice08-native-resolved-owner-case-unit, slice09-public-resolved-owner-case-unit]
 ---
 
@@ -149,13 +149,28 @@ is independently accepted within the existing witness budget. The
 [evidence checkpoint](artifacts/evidence-phase-checkpoint.md) records CDC/root's
 hold on production edits. Source binding storage, TDZ, live defaults, rest and
 the distinct generator encoding remain unproved. Void admission awaits the
-Operator's decision. No further assignment or emitter change is authorized
-by the primitive. S10 remains active and open at this boundary.
+Operator's decision as recorded at that checkpoint. The primitive authorizes
+no emitter change. Generator/iterator production remains held.
 [Delivery 12](cc-prompt-iteration12.md) gives the existing void preparation
 context a shorter separate evidence task. It retains its direct grep capture
 and prepares ordinary Book modules for review. Neither assignment authorizes
 tracked compiler or Book edits. Void admission requires a scoped policy
-decision. Generator and iterator-crossing TB-02 obligations remain open.
+decision at that time. Generator and iterator-crossing TB-02 obligations remain open.
+
+Duncan has now explicitly approved the documented contextual return-only void
+rule in checked and stripped builds, preserving explicit returns. The current
+source assignment is [D17](cc-prompt-iteration17.md), a focused TB-03 increment
+with the selected Luna 6 High Rust CC and independent Sol 6.1 High CDC. Source
+starts clean at `70db112d` in the same dedicated branch/worktree. Full make check
+and real native/public admission, preserved returns and cold embedded checks
+precede local acceptance. Publication, integration and other S10 implementation
+remain outside this increment.
+
+The directly applicable Book void delta owns only
+`src/part2/chapter5/2-type-keywords.md` and `src/part2/chapter7/1-func.md`, starting
+from local `dad3b23de`. It clarifies implicit versus explicit returns and the
+checked/stripped source-admission rule, with runnable evidence and final re-pin.
+It preserves accepted sections 10.2/14.3 and has separate authoring ownership.
 
 [Delivery 14](cc-prompt-iteration14.md) authors the independently useful two
 Book lessons after D12 module review and root runtime replay. It owns only
@@ -190,6 +205,7 @@ Their delivery records retain the individual issue and verification history.
 | `cc-prompt-iteration14.md` | iteration12 | Issued 2026-12-15, local Book leg accepted, final source re-pin pending |
 | `cc-prompt-iteration15.md` | iteration13 | Issued 2026-12-15, static constraints received, design not accepted |
 | `cc-prompt-iteration16.md` | iteration15 | Issued 2026-12-15, host primitive independently accepted, production held |
+| `cc-prompt-iteration17.md` | iteration16 | Issued 2026-12-15 after explicit void decision, focused implementation, active |
 
 ## Outcome
 
@@ -251,6 +267,10 @@ lands. S11 supplies nominal examples and the broader audit remains with
 Arc06.
 
 ## Version history
+
+- 2026-12-15 v1.27. Record Duncan's explicit void admission decision and open
+  its focused implementation and directly related Book delta without reopening
+  generator/iterator work or granting publication authority.
 
 - 2026-12-15 v1.26. Accept the host primitive and record the concrete
   production design boundary without another proof or implementation prompt.

@@ -9,15 +9,16 @@ D09 and D10 remain paused history. The corrected
 [Delivery 15](cc-prompt-iteration15.md) has no accepted production design.
 D16's native callback primitive is independently accepted. The
 [checkpoint](artifacts/evidence-phase-checkpoint.md) records why production
-edits remain held and no further assignment is active.
+generator/iterator production remains held.
 The [early D14 Book leg](artifacts/book-lessons-acceptance.md) is accepted
 against source `70db112d`, with final source re-pin still required. The
 [resumption receipt](artifacts/resumption-2026-12-15.md) retains exact pins and
 preservation. No additional row is closed.
 
-The [void-placement proposition](artifacts/void-placement-decision.md) is a
-separate pending decision under TB-03. It records the deliberate admission
-change and diagnostic ordering. Book authoring does not activate that policy.
+The [void-placement decision](artifacts/void-placement-decision.md) is explicitly
+accepted by Duncan. D17 implements it under TB-03, with independent verification
+still pending. The related Book sections 5.2/7.1 have separate ownership and do
+not substitute for compiler validation. No additional row is closed yet.
 
 | ID | Criterion | Verification | Status |
 | --- | --- | --- | --- |

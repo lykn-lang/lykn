@@ -1,14 +1,17 @@
-# Proposed return-only void admission
+# Accepted return-only void admission
 
-Status is proposed for explicit review. No compiler edit is authorized by this
-note. Book authoring and generator design are independent.
+On 2026-12-15 Duncan explicitly approved the documented contextual return-only
+rule in checked and stripped builds, preserving explicit returns. The selected
+roles remain Sol 6.1 High CDC/independent review and Luna 6 High CC. The earlier
+proposal and compatibility evidence below are retained. The focused void
+increment is now authorized. Generator and iterator implementation remains held.
 
 Evidence is pinned to local source `codex/adt-typed-boundaries-11` at
 `70db112d703b360a7735f8223c42ad25c674974b` in the assigned
 `.worktrees/contract-predicate-lowering` home. D12 and independent root/CDC
 replays agree on the current behavior.
 
-The proposition is to admit void only in existing return-annotation positions.
+The approved rule admits void only in existing return-annotation positions.
 Keep implicit and bare returns producing undefined. Preserve explicit returned
 values, including ordinary/async functions and the already tested generator
 completion values. Do not introduce generator return checking or claim every
@@ -20,7 +23,9 @@ Its current statement that void suppresses the return value should say that
 it suppresses the implicit last-expression return and return-type check.
 Explicit return values remain unchanged. The supported-annotation tables
 there and in `05-type-discipline.md` already say returns only. This is a
-small guide correction, not an expansion of the two Book authoring paths.
+small guide correction. The accepted Book sections 10.2 and 14.3 remain
+preserved. Root separately verified directly related void wording in Book
+sections 5.2 and 7.1 and assigned those two paths for a paired correction.
 
 For recognized typed value positions, reject void at source classification.
 These are plain/default/rest/destructured formal annotations and parent aliases,
@@ -48,7 +53,7 @@ Current emitter/type_checks.rs and public buildTypeCheckFor otherwise send void
 through generic tagged-object fallback. Real checked code rejects undefined but
 accepts a foreign tagged object. Stripped code accepts both. Thus the proposed
 change deliberately rejects programs that currently compile, even in stripped
-mode. That compatibility decision must be accepted explicitly.
+mode. Duncan explicitly accepted that compatibility decision.
 
 D12's explicit-spelling census has 75 hits, reconciled by CDC as 40 source return
 annotations, 16 Markdown examples, 14 embedded return specimens and five prose
@@ -60,5 +65,5 @@ placement, literal and nonliteral inputs, unchanged return effects and completio
 and legal object-key/quoted void data plus kernel void expressions. Native check,
 compile and stripped compile must agree on rejection. Existing public/browser/
 embedded routes must compose. Preserve unknown user-type behavior and all nominal,
-ABI and wider traversal obligations. A scoped implementation prompt follows only
-after this proposition and diagnostic ordering are accepted.
+ABI and wider traversal obligations. [D17](../cc-prompt-iteration17.md) implements
+the accepted policy with independent review and no publication authority.
