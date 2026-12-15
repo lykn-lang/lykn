@@ -1,0 +1,13 @@
+(import "@lykn/consl" consl)
+
+(type Measurement
+  (Count :number value)
+  Unspecified)
+
+(consl:log "valid" (Count 12))
+(consl:log "zero-field value" Unspecified)
+
+(try
+  (consl:log "invalid" (Count "twelve"))
+  (catch error
+    (consl:log "caught" error:name error:message)))

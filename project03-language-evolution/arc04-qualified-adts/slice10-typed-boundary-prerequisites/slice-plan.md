@@ -3,7 +3,7 @@ project: project03-language-evolution
 arc: arc04-qualified-adts
 slice: slice10-typed-boundary-prerequisites
 status: active
-version: "1.24"
+version: "1.25"
 depends-on: [slice08-native-resolved-owner-case-unit, slice09-public-resolved-owner-case-unit]
 ---
 
@@ -159,6 +159,10 @@ Book lessons after D12 module review and root runtime replay. It owns only
 the two approved Book paths and activates no compiler policy. Final source
 composition re-pin remains required.
 
+The [early Book leg is independently accepted](artifacts/book-lessons-acceptance.md)
+at local Book commit `dad3b23de` against source `70db112d`. The task-owned preview
+is stopped. This does not close TB-04 or accept a compiler design or void policy.
+
 ### Assignment history
 
 The historical prompts and their original source contexts remain unchanged.
@@ -180,7 +184,7 @@ Their delivery records retain the individual issue and verification history.
 | `cc-prompt-iteration11.md` | iteration09 | Issued 2026-12-15 after reset, returned for evidence correction |
 | `cc-prompt-iteration12.md` | iteration10 | Issued 2026-12-15 after reset, modules reviewed, void policy remains proposed |
 | `cc-prompt-iteration13.md` | iteration11 | Issued 2026-12-15, corrected inventory independently accepted |
-| `cc-prompt-iteration14.md` | iteration12 | Issued 2026-12-15, paired Book authoring, active |
+| `cc-prompt-iteration14.md` | iteration12 | Issued 2026-12-15, local Book leg accepted, final source re-pin pending |
 | `cc-prompt-iteration15.md` | iteration13 | Issued 2026-12-15, static constraints received, design not accepted |
 | `cc-prompt-iteration16.md` | iteration15 | Issued 2026-12-15, one native iterator callback proof, active |
 
@@ -244,6 +248,9 @@ lands. S11 supplies nominal examples and the broader audit remains with
 Arc06.
 
 ## Version history
+
+- 2026-12-15 v1.25. Accept the independently reviewed early Book leg while
+  retaining final composition and compiler policy obligations.
 
 - 2026-12-15 v1.24. Keep design unaccepted and test one concrete native
   iterator callback primitive within the existing comparison witness budget.

@@ -88,3 +88,18 @@ paths need parameter-initialization lowering that retains call-time
 generator defaults and original iterator advancement and closing.
 TB-03 and the full TB-04/05 composition, Book and handoff work remain
 with S10. Qualified and nominal activation remains in S11.
+
+## Resumption evidence and early Book leg
+
+Sol 6.1 High independently accepted the corrected
+[representative formal inventory](artifacts/formal-inventory-acceptance.md)
+at the rebased D08 composition `70db112d`. The selected-value generator and
+supported iterator-crossing failures remain open. The later comparison does
+not yet supply an accepted production design.
+
+The [early Book acceptance](artifacts/book-lessons-acceptance.md) records
+Book `dad3b23de` against source `70db112d`, CDC's focused eight-block gate
+and runtime checks, and root's separate module, configured-render and actual
+in-app observations. Final source re-pin remains required. The
+[void proposition](artifacts/void-placement-decision.md) remains a separate
+pending admission decision. No additional ledger row is closed.
