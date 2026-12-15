@@ -1,0 +1,3 @@
+(bind request (JSON:parse (Deno:readTextFileSync (Deno:args:at 0))))
+(set! request:report_path (Deno:args:at 2))
+(Deno:writeTextFileSync (Deno:args:at 1) (JSON:stringify request))

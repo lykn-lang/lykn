@@ -1,5 +1,10 @@
 # Arc01 compiler semantic integrity ledger
 
+2026-12-14 [S25 Gate A accepted](slice25-native-closed-match-coverage/artifacts/gate-a-cdc-review.md)
+at ad8281de; [Gate B](slice25-native-closed-match-coverage/cc-prompt-iteration01.md)
+delivers native enforcement and six Book files. Eight NC and CI-04/05 remain
+open; no parent/release/public/ABI/human close or publication authority.
+
 2026-12-14 [S25 Gate A active](slice25-native-closed-match-coverage/cc-prompt.md),
 source e4d431b7/Book6461a26. Eight NC rows open; native diagnostics/Book mutation
 await independent proof/migration acceptance. No CI-04/05 or parent close.

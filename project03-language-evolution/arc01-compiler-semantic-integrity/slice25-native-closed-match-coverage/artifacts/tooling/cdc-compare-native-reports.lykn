@@ -1,0 +1,44 @@
+(func facts :args (:object entry) :returns :object :body
+  (obj :id entry:id :stage entry:stage :failure entry:failure
+    :expanded_forms entry:expanded_forms :classified_forms entry:classified_forms
+    :observations entry:observations
+    :legacy_status (if (= entry:stage "complete") entry:legacy_analysis:status null)))
+(bind original (JSON:parse (Deno:readTextFileSync (Deno:args:at 0))))
+(bind current (JSON:parse (Deno:readTextFileSync (Deno:args:at 1))))
+(if (not (= original:units:length current:units:length))
+  (throw (new Error "native report population changed")))
+(bind index (cell 0))
+(bind warning-orders (array))
+(bind rejected-text (array))
+(bind fact-differences (array))
+(bind census (JSON:parse (Deno:readTextFileSync (Deno:args:at 2))))
+(bind cli-results (new Map))
+(for-of entry census:source_cli (cli-results:set entry:id entry:success))
+(for-of entry census:doc_cli (cli-results:set entry:command:id entry:command:success))
+(for-of left original:units
+  (bind right (current:units:at index:value))
+  (if (not (= (JSON:stringify (facts left)) (JSON:stringify (facts right))))
+    (do
+      (if (not (cli-results:has left:id)) (throw (new Error "missing actual CLI result")))
+      (fact-differences:push (obj :id left:id :cli_accepted (cli-results:get left:id)
+        :original (facts left) :current (facts right)))))
+  (if (and (= left:stage "complete") (= right:stage "complete"))
+    (do
+      (bind old-diagnostics left:legacy_analysis:diagnostics)
+      (bind new-diagnostics right:legacy_analysis:diagnostics)
+      (if (= left:legacy_analysis:status "accepted")
+        (do
+          (bind raw-old (JSON:stringify old-diagnostics))
+          (bind raw-new (JSON:stringify new-diagnostics))
+          (old-diagnostics:sort)
+          (new-diagnostics:sort)
+          (if (not (= (JSON:stringify old-diagnostics) (JSON:stringify new-diagnostics)))
+            (throw (new Error (template "accepted diagnostics changed: " left:id))))
+          (if (not (= raw-old raw-new)) (warning-orders:push left:id)))
+        (if (not (= old-diagnostics new-diagnostics))
+          (rejected-text:push (obj :id left:id :old old-diagnostics :current new-diagnostics))))))
+  (set! index:value (+ index:value 1)))
+(console:log (JSON:stringify
+  (obj :units index:value :native_fact_differences fact-differences
+    :accepted_diagnostic_order_changes warning-orders:length
+    :rejected_diagnostic_text_changes rejected-text) null 2))

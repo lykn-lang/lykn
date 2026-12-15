@@ -1,0 +1,16 @@
+(func read-json :args (:string path) :returns :object :body
+  (JSON:parse (Deno:readTextFileSync path)))
+(bind baseline (read-json (Deno:args:at 0)))
+(bind source-report (read-json (Deno:args:at 1)))
+(bind docs-report (read-json (Deno:args:at 2)))
+(Deno:writeTextFileSync (Deno:args:at 3)
+  (JSON:stringify (obj
+    :source_commit "ad8281de716d80f6c6b4ddfce88092e3db11d773"
+    :source_code_paths baseline:source_code_paths
+    :source_doc_paths baseline:source_doc_paths
+    :book_src_doc_paths baseline:book_src_doc_paths
+    :doc_extraction baseline:doc_extraction
+    :source_cli baseline:source_cli
+    :doc_cli baseline:doc_cli
+    :source_native source-report:units
+    :doc_native docs-report:units)))

@@ -1,5 +1,12 @@
 # Native closed-subject coverage acceptance
 
+2026-12-14: [Gate A independently accepted](artifacts/gate-a-cdc-review.md) at
+clean source ad8281de, Book6461a26 unchanged. Current
+[Gate B prompt](cc-prompt-iteration01.md) delivers live checking and six Book
+files. All eight rows stay open for final candidate verification; Gate A proof,
+inventory, independent test/runtime/replay evidence are partial support, not
+implementation or Book closure. No promotion/push/human acceptance inferred.
+
 2026-12-14 implementation opening: Gate A is active at e4d431b7/Book6461a26,
 with [current prompt](cc-prompt.md). All eight rows remain open until their
 actual verification; diagnostic activation/Book edits await independent Gate A.

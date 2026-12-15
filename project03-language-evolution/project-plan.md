@@ -1,7 +1,7 @@
 ---
 project: project03-language-evolution
 status: research
-version: "1.85"
+version: "1.86"
 planned-release: "0.7.0"
 depends-on: ["project02-language-toolchain-alignment"]
 blocks: []
@@ -9,6 +9,16 @@ related: ["project04-c-lang", "project07-core-library-research"]
 ---
 
 # Language evolution
+
+## Arc01 S25 Gate A accepted — 2026-12-14
+
+[Independent decision](arc01-compiler-semantic-integrity/slice25-native-closed-match-coverage/artifacts/gate-a-cdc-review.md)
+accepts clean local ad8281de with unchanged Book6461a26. The existing ordered
+authority now permits [Gate B](arc01-compiler-semantic-integrity/slice25-native-closed-match-coverage/cc-prompt-iteration01.md):
+native checking plus exactly six Book files, real consumer/full make/render
+gates and independent local closure. Eight NC rows remain open; no predicted
+caller migration in the pinned census. Public/open/nominal/ABI/library and
+promotion/human gates remain with their owners; unrelated work is preserved.
 
 ## S25 implementation opened with ordered gates — 2026-12-14
 
@@ -1264,6 +1274,9 @@ with their source and status distinctions. A future
 implementation definition of done is not established by this migration.
 
 ## Version history
+
+- 2026-12-14 v1.86 — Record independent S25 proof/migration acceptance and
+  the bounded native enforcement/six-file Book Gate B handoff.
 
 - 2026-12-14 v1.85 — Open ordered Arc01 S25 Gate A/B execution at current e4,
   preserving independent proof/migration gate before diagnostics and Book work.

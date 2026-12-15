@@ -1,7 +1,7 @@
 ---
 project: project03-language-evolution
 arc: arc01-compiler-semantic-integrity
-version: "0.33"
+version: "0.34"
 status: in-progress
 planned-release: unassigned
 depends-on: []
@@ -9,6 +9,17 @@ related: [project07-core-library-research]
 ---
 
 # Compiler semantic integrity
+
+## S25 Gate A accepted; Gate B active — 2026-12-14
+
+[Independent proof/migration decision](slice25-native-closed-match-coverage/artifacts/gate-a-cdc-review.md)
+accepts clean ad8281de; Book6461a26 unchanged. Current
+[iteration01](slice25-native-closed-match-coverage/cc-prompt-iteration01.md)
+enables native diagnostics and the six-file lesson under existing authority.
+Final pinned census projects0 caller migrations;17-position baseline pair and
+independent17/173/59 tests support Gate A. Eight NC rows remain open for full
+implementation/route/make/Book verification. Existing writer defects and later
+owners stay explicit; no integration/publication or next opening.
 
 ## S25 ordered execution opened — 2026-12-14
 
@@ -686,6 +697,9 @@ publication, hosted CI, new dependencies, corpus scan or next unit is authorized
    implementation approval is inferred from this planning request.
 
 ## Version history
+
+2026-12-14 v0.34 — Accept S25 Gate A at ad8281de and issue the already
+authorized native/Book Gate B, preserving eight open acceptance rows.
 
 2026-12-14 v0.33 — Open S25's ordered Gate A/B execution at refreshed e4,
 with dormant proof and real census before independent activation. Preserve

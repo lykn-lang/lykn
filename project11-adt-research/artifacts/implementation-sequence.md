@@ -1,5 +1,14 @@
 # ADT implementation sequence across Projects 03 and 11
 
+**S25 Gate A accepted, 2026-12-14:**
+[Independent decision](../../project03-language-evolution/arc01-compiler-semantic-integrity/slice25-native-closed-match-coverage/artifacts/gate-a-cdc-review.md)
+accepts clean local ad8281de; final native/extraction replay confirms0 projected
+caller migrations. Current [Gate B assignment](../../project03-language-evolution/arc01-compiler-semantic-integrity/slice25-native-closed-match-coverage/cc-prompt-iteration01.md)
+delivers native checking and six Book pages at Book6461a26 baseline, followed
+by full real source/routes/Book gates and independent local closure. All eight
+NC rows remain open. No new release/public/open/nominal/library/ABI authority;
+later human/edition and promotion decisions remain held.
+
 **Ordered S25 execution opening, 2026-12-14:**
 [Project03 Arc01 S25](../../project03-language-evolution/arc01-compiler-semantic-integrity/slice25-native-closed-match-coverage/slice-plan.md)
 starts Gate A dormant native proof/traversal and actual migration census on

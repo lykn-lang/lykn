@@ -1,12 +1,23 @@
 ---
 project: project11-adt-research
 status: active
-version: "1.13"
+version: "1.14"
 planned-release: null
 related: [project03-language-evolution, project07-core-library-research, project08-maintenance, project09-htmx-port]
 ---
 
 # Lykn ADT research
+
+## S25 proof gate accepted; paired delivery proceeds — 2026-12-14
+
+[Project03 S25 Gate A decision](../project03-language-evolution/arc01-compiler-semantic-integrity/slice25-native-closed-match-coverage/artifacts/gate-a-cdc-review.md)
+accepts clean ad8281de, with final native/extraction replay and0 projected
+caller migrations under the narrow fresh local proof. Book6461a26 is unchanged.
+[Gate B](../project03-language-evolution/arc01-compiler-semantic-integrity/slice25-native-closed-match-coverage/cc-prompt-iteration01.md)
+now delivers native enforcement and six Book files before independent full
+source/runtime/route/reader verification. Eight NC rows remain open. This does
+not complete broader provenance/open/public/library/ABI or human/edition gates,
+nor authorize promotion/push. The initial issued prompt remains historical.
 
 ## S25 ordered compiler/Book delivery opened — 2026-12-14
 
@@ -186,6 +197,9 @@ subject evidence rules and future acceptance cases. Current compiler behavior
 is preserved in the audit. Implementation remains on hold.
 
 ## Version history
+
+- 2026-12-14 v1.14 — Accept Project03 S25's narrow proof gate and advance
+  the paired native/Book delivery, with broader/human/promotion gates held.
 
 - 2026-12-14 v1.13 — Open Project03 S25's ordered proof/migration and native
   enforcement/Book gates at refreshed e4; independent Gate A precedes activation.
