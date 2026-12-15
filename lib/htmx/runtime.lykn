@@ -668,7 +668,8 @@
           (if (and accepted (= errors:length 0) htmx:config:reportValidityOfForms)
             (element:reportValidity)
             null)
-          (errors:push (obj :elt element :message message :validity validity)))
+          (errors:push
+            (obj :elt element :message element:validationMessage :validity element:validity)))
         null))
     null))
 
