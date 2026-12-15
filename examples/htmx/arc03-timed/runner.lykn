@@ -321,7 +321,6 @@
   (bind passed (cell true))
   (for-of row (express rows)
     (if (not row:pass) (reset! passed false) null))
-  (bind trace (get window "__arc03TimedTrace"))
   (bind receipt
     (obj :source "compiled Lykn source timed route with real DOM events and native HTTP receiver"
          :mode mode :run run-id :assertions (express rows)
