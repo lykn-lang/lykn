@@ -2,7 +2,7 @@
 project: project08-maintenance
 arc: arc03-cli-cleanup
 status: active
-version: "0.2"
+version: "0.3"
 planned-release: null
 depends-on: []
 related: [project08-cli-plugins, project02-language-toolchain-alignment]
@@ -43,6 +43,34 @@ The mdify lines are in Chapter36's `1-the-project.md`; its `7-together.md` also
 teaches the old invocation. Chapter30's full CLI rewrite and related Chapter31
 deployment wording must agree with the selected interface.
 
+## Follow-on intake CLI-03 — absolute test operands (OPEN)
+
+2026-12-14: root explicitly authorized this bounded intake while CLI plugins
+Arc08 migrates the developer commands. The original CLI-01/02 five-row batch
+remains1done/4open/5; this additional follow-on intake remains OPEN separately,
+without commissioning implementation or a new investigation.
+
+Published source witness: [compute_compiled_path at1f538e, lines1217–1223](https://github.com/lykn-lang/lykn/blob/1f538e33443e1cbddd1355b0cfa7da295337d434/crates/lykn-cli/src/main.rs#L1217)
+strips a leading `.` then calls `out_dir.join(source)`. An explicitly absolute
+source replaces out_dir under PathBuf join semantics, so compiled output can
+land beside source. This is a source-attested pre-existing source-only hygiene
+defect, not desired behavior or a newly executed runtime witness.
+
+Owner: maintenance Arc03/CDC intake, with CLI plugins Arc08 retaining the
+cross-project residual until this Git record is committed. Re-entry: a separately
+authorized finite staging repair with explicit inside/outside-project absolute
+mapping and collision/error semantics, then focused actual output/hygiene
+controls and required validation. No source repair is authorized by this intake.
+The optional user scope question has no expanded-fix answer; behavior-preserving
+Arc08 therefore retains existing explicit-absolute routing while guarding
+ordinary relative operands against accidental newly absolute mapping. Arc08
+must not claim universal output hygiene or freeze the defect as a desirable
+golden contract. Its [S03 plan](../../project08-cli-plugins/arc08-developer-command-plugins/slice03-native-test/slice-plan.md)
+records that bounded disposition; no independent duplicate redesign follows.
+
+The ledger's distinct CLI-03 intake row preserves this open follow-on without
+silently changing the original five acceptance rows or relabelling their totals.
+
 ## Delivery sequence and non-duplication
 
 1. Parent CLI project agrees the core boundary and provider contract; no choice
@@ -80,6 +108,11 @@ implementation assignment or external GitHub action needs its own applicable
 authority. All authored helpers remain Lykn; no Python execution is permitted.
 
 ## Version history
+
+- v0.3 — 2026-12-14: authorized finite CLI-03 follow-on intake records a
+  source-attested absolute-test-output staging defect and owner/re-entry.
+  Original five-row batch remains1done4open5; follow-on1open, all recorded
+  rows1done5open6. No implementation, new investigation or Arc08 repair scope.
 
 - v0.2 — 2026-12-14: reconcile actual accepted/pushedaf817 alphabetic root/nested
   help and static registered-command controls from Arc07; CCU-02done/4open.
