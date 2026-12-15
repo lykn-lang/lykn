@@ -13,7 +13,7 @@
     (obj :id "validation-no-validate" :source "test/core/validation.js:28" :group "validation"
       :markup "<form id='no-validate-form' class='case-form' novalidate hx-post='@URL@' hx-trigger='click' hx-target='#no-validate-output'><input id='no-validate-input' name='i1' required value=''></form><output id='no-validate-output'></output>")
     (obj :id "validation-form-no-validate" :source "test/core/validation.js:55" :group "validation"
-      :markup "<form id='form-no-validate-form' class='case-form' hx-post='@URL@' hx-trigger='click' hx-target='#form-no-validate-output'><input id='form-no-validate-input' name='i1' required value=''><button id='form-no-validate-button' type='button' formnovalidate>Send without validation</button></form><output id='form-no-validate-output'></output>")
+      :markup "<form id='form-no-validate-form' class='case-form' hx-post='@URL@' hx-target='#form-no-validate-output'><input id='form-no-validate-input' name='i1' required value=''><button id='form-no-validate-button' type='submit' formnovalidate>Send without validation</button></form><output id='form-no-validate-output'></output>")
     (obj :id "validation-indirect" :source "test/core/validation.js:41" :group "validation"
       :markup "<form id='indirect-form'><input id='indirect-input' name='i1' required value=''><button id='indirect-button' type='button' hx-post='@URL@' hx-target='#indirect-output'>Indirect request</button></form><output id='indirect-output'></output>")
     (obj :id "validation-input" :source "test/core/validation.js:265" :group "validation"
