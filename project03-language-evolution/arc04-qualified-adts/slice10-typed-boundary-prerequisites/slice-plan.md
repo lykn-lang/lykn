@@ -3,7 +3,7 @@ project: project03-language-evolution
 arc: arc04-qualified-adts
 slice: slice10-typed-boundary-prerequisites
 status: active
-version: "1.21"
+version: "1.22"
 depends-on: [slice08-native-resolved-owner-case-unit, slice09-public-resolved-owner-case-unit]
 ---
 
@@ -146,6 +146,11 @@ and prepares ordinary Book modules for review. Neither assignment authorizes
 tracked compiler or Book edits. Void admission requires a scoped policy
 decision. Generator and iterator-crossing TB-02 obligations remain open.
 
+[Delivery 14](cc-prompt-iteration14.md) authors the independently useful two
+Book lessons after D12 module review and root runtime replay. It owns only
+the two approved Book paths and activates no compiler policy. Final source
+composition re-pin remains required.
+
 ### Assignment history
 
 The historical prompts and their original source contexts remain unchanged.
@@ -165,8 +170,9 @@ Their delivery records retain the individual issue and verification history.
 | `cc-prompt-iteration09.md` | iteration08 | Issued 2026-12-15, paused by Operator before mechanism execution |
 | `cc-prompt-iteration10.md` | iteration09 | Issued 2026-12-15, paused after reads and direct candidate search |
 | `cc-prompt-iteration11.md` | iteration09 | Issued 2026-12-15 after reset, returned for evidence correction |
-| `cc-prompt-iteration12.md` | iteration10 | Issued 2026-12-15 after reset, void and Book leaf preparation, active |
+| `cc-prompt-iteration12.md` | iteration10 | Issued 2026-12-15 after reset, modules reviewed, void policy remains proposed |
 | `cc-prompt-iteration13.md` | iteration11 | Issued 2026-12-15, inventory evidence repair, active |
+| `cc-prompt-iteration14.md` | iteration12 | Issued 2026-12-15, paired Book authoring, active |
 
 ## Outcome
 
@@ -228,6 +234,9 @@ lands. S11 supplies nominal examples and the broader audit remains with
 Arc06.
 
 ## Version history
+
+- 2026-12-15 v1.22. Author reviewed constructor-field and ordinary nested
+  boundary Book lessons independently of compiler design and void policy.
 
 - 2026-12-15 v1.21. Return the initial inventory for focused evidence
   correction without extending the topology search or enabling product changes.
