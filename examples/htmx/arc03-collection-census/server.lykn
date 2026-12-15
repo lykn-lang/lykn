@@ -1,0 +1,116 @@
+(import "./cases.js" (cases))
+
+(bind args Deno:args)
+(bind port (Number (?? (args:at 0) "8118")))
+(bind target-root "target/lykn/s05-a09")
+(bind package-root "target/lykn/dist/htmx")
+(bind upstream-file "/private/tmp/lykn-p09-inventory.oOHLoIhs/core/htmx.min.js")
+(bind counts (new Map))
+(bind histories (new Map))
+
+(func send
+  :args (:string body :string content-type :number status)
+  :returns :object
+  :body
+  (new Response body (obj :status status :headers (new Headers #a(#a("content-type" content-type) #a("cache-control" "no-store"))))))
+
+(func valid-mode?
+  :args (:any value)
+  :returns :boolean
+  :body
+  (or (= value "esm") (= value "global") (= value "upstream")))
+
+(func valid-run?
+  :args (:any value)
+  :returns :boolean
+  :body
+  (bind identifier-pattern (new RegExp "^[A-Za-z0-9-]{1,64}$"))
+  (and (= (typeof value) "string") (identifier-pattern:test value)))
+
+(func valid-case?
+  :args (:any value)
+  :returns :boolean
+  :body
+  (bind found (cell false))
+  (for-of definition cases
+    (if (= definition:id value) (reset! found true) null))
+  (express found))
+
+(func receiver-url
+  :args (:string mode :string run :string name)
+  :returns :string
+  :body
+  (bind query (new URLSearchParams (obj :mode mode :run run :case name)))
+  (template "/receive?" (query:toString)))
+
+(func page
+  :args (:string mode :string run)
+  :returns :string
+  :body
+  (bind product
+    (if (= mode "global") "<script src='/classic.js'></script>"
+      (if (= mode "upstream") "<script src='/upstream.js'></script>"
+        "<script type='module' src='/pkg/htmx/mod.js'></script>")))
+  (bind driver (if (= mode "esm") "/driver-esm.js" "/driver-global.js"))
+  (bind config (JSON:stringify (obj :historyEnabled false :defaultSettleDelay 0)))
+  (template
+    "<!doctype html><html><head><meta charset='utf-8'><meta name='htmx-config' content='" config "'>"
+    product "<script type='module' src='" driver "'></script></head><body>"
+    "<main id='fixture-root' data-mode='" mode "' data-run='" run "'>"
+    "<h1>Arc03 collection census</h1><button id='run-values' type='button'>Run 37 collector subjects</button>"
+    "<output id='status'>Ready</output><pre id='result'>No receipt</pre>"
+    "<div id='workspace'></div><output id='response'></output></main></body></html>"))
+
+(async (func handler
+  :args (:any request)
+  :returns :object
+  :body
+  (bind url (new URL request:url))
+  (match url:pathname
+    ("/health" (send "ready" "text/plain; charset=utf-8" 200))
+    ("/" (do
+      (bind mode (url:searchParams:get "mode"))
+      (bind run (url:searchParams:get "run"))
+      (if (and (valid-mode? mode) (valid-run? run))
+        (send (page mode run) "text/html; charset=utf-8" 200)
+        (send "mode and bounded run identifier required" "text/plain" 400))))
+    ("/runner.js" (send (await (Deno:readTextFile (+ target-root "/runner.js"))) "text/javascript; charset=utf-8" 200))
+    ("/cases.js" (send (await (Deno:readTextFile (+ target-root "/cases.js"))) "text/javascript; charset=utf-8" 200))
+    ("/driver-esm.js" (send (await (Deno:readTextFile (+ target-root "/driver-esm.js"))) "text/javascript; charset=utf-8" 200))
+    ("/driver-global.js" (send (await (Deno:readTextFile (+ target-root "/driver-global.js"))) "text/javascript; charset=utf-8" 200))
+    ("/pkg/htmx/mod.js" (send (await (Deno:readTextFile (+ package-root "/mod.js"))) "text/javascript; charset=utf-8" 200))
+    ("/pkg/htmx/browser.js" (send (await (Deno:readTextFile (+ package-root "/browser.js"))) "text/javascript; charset=utf-8" 200))
+    ("/pkg/htmx/runtime.js" (send (await (Deno:readTextFile (+ package-root "/runtime.js"))) "text/javascript; charset=utf-8" 200))
+    ("/upstream.js" (send (await (Deno:readTextFile upstream-file)) "text/javascript; charset=utf-8" 200))
+    ("/classic.js" (send (await (Deno:readTextFile (+ target-root "/htmx.iife.js"))) "text/javascript; charset=utf-8" 200))
+    ("/receive" (do
+      (bind mode (url:searchParams:get "mode"))
+      (bind run (url:searchParams:get "run"))
+      (bind name (url:searchParams:get "case"))
+      (if (and (valid-mode? mode) (valid-run? run) (valid-case? name))
+        (do
+          (bind key (template mode ":" run ":" name))
+          (bind count (+ (?? (counts:get key) 0) 1))
+          (counts:set key count)
+          (bind body (await (request:text)))
+          (bind received-headers (obj))
+          (for-of header-name #a("HX-Request" "HX-Trigger" "HX-Trigger-Name" "HX-Target" "HX-Current-URL" "Content-Type" "i1")
+            (Object:defineProperty received-headers header-name
+              (obj :value (request:headers:get header-name) :enumerable true :configurable true :writable true)))
+          (bind history (?? (histories:get key) #a()))
+          (history:push (obj :mode mode :run run :case name :count count :method request:method :url request:url :body body :headers received-headers :receivedAt (Date:now)))
+          (histories:set key history)
+          (send "Clicked!" "text/plain; charset=utf-8" 200))
+        (send "invalid receiver key" "text/plain" 400))))
+    ("/counts" (do
+      (bind mode (url:searchParams:get "mode"))
+      (bind run (url:searchParams:get "run"))
+      (bind name (url:searchParams:get "case"))
+      (if (and (valid-mode? mode) (valid-run? run) (valid-case? name))
+        (do
+          (bind key (template mode ":" run ":" name))
+          (send (JSON:stringify (obj :count (?? (counts:get key) 0) :history (?? (histories:get key) #a()))) "application/json; charset=utf-8" 200))
+        (send "invalid receiver key" "text/plain" 400))))
+    (_ (send "not found" "text/plain; charset=utf-8" 404)))))
+
+(Deno:serve (obj :hostname "127.0.0.1" :port port) handler)

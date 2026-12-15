@@ -1,0 +1,442 @@
+(import "./cases.js" (cases))
+
+(func page-args
+  :returns :object
+  :body
+  (bind query (new URLSearchParams window:location:search))
+  (obj :mode (query:get "mode") :run (query:get "run")))
+
+(func receiver-url
+  :args (:string mode :string run :string name)
+  :returns :string
+  :body
+  (bind query (new URLSearchParams (obj :mode mode :run run :case name)))
+  (template "/receive?" (query:toString)))
+
+(async (func receiver-state
+  :args (:string mode :string run :string name)
+  :returns :any
+  :body
+  (bind query (new URLSearchParams (obj :mode mode :run run :case name)))
+  (bind url (template "/counts?" (query:toString)))
+  (bind response (await (fetch url)))
+  (await (response:json))))
+
+(async (func wait-node-text
+  :args (:any element :string expected :number deadline)
+  :returns :boolean
+  :body
+  (bind started (Date:now))
+  (bind found (cell (= element:textContent expected)))
+  (while (and (not (express found)) (< (- (Date:now) started) deadline))
+    (do
+      (await (new Promise (fn (:function resolve) (setTimeout resolve 20))))
+      (reset! found (= element:textContent expected))))
+  (express found)))
+
+(func record
+  :args (:array checks :string id :boolean passed :any actual)
+  :returns :void
+  :body
+  (checks:push (obj :id id :passed passed :actual actual)))
+
+(func array-two?
+  :args (:any actual :string first :string second)
+  :returns :boolean
+  :body
+  (and (Array:isArray actual) (= actual:length 2)
+    (= (get actual 0) first) (= (get actual 1) second)))
+
+(func array-three?
+  :args (:any actual :string first :string second :string third)
+  :returns :boolean
+  :body
+  (and (Array:isArray actual) (= actual:length 3)
+    (= (get actual 0) first) (= (get actual 1) second) (= (get actual 2) third)))
+
+(class TestElement (HTMLElement)
+  (static (field form-associated true))
+  (constructor ()
+    (super)
+    (set! this:_form null))
+  (form-associated-callback (form)
+    (if this:_form (this:_form:removeEventListener "formdata" this:handle-form-data))
+    (set! this:_form form)
+    (if this:_form (this:_form:addEventListener "formdata" this:handle-form-data)))
+  (handle-form-data (event)
+    (event:formData:append "foo" "bar")))
+
+(customElements:define "test-element" TestElement)
+
+(async (func run-request
+  :args (:string mode :string run-id :string case-id :string owner-id :string response-id :string method :string expected-body :string expected-query)
+  :returns :object
+  :body
+  (bind owner (document:getElementById owner-id))
+  (bind output (document:getElementById response-id))
+  (set! output:textContent "")
+  (owner:click)
+  (bind response-received (await (wait-node-text output "Clicked!" 3000)))
+  (bind state (await (receiver-state mode run-id case-id)))
+  (bind history (get state "history"))
+  (bind rows (if (> history:length 0) history #a()))
+  (bind first-row (if (> rows:length 0) (get rows 0) (obj :method "" :body "" :url "")))
+  (bind body-ok (= (get first-row "body") expected-body))
+  (bind method-ok (= (get first-row "method") method))
+  (bind request-url (get first-row "url"))
+  (bind query-ok (if (= expected-query "") true (request-url:includes expected-query)))
+  (obj :case case-id :passed (and response-received (= (get state "count") 1) body-ok method-ok query-ok)
+    :responseReceived response-received :count (get state "count") :method (get first-row "method")
+    :body (get first-row "body") :url (get first-row "url"))))
+
+(async (func run-next-request
+  :args (:string mode :string run-id :string case-id :string owner-id :any output :number expected-count :string expected-body)
+  :returns :object
+  :body
+  (bind owner (document:getElementById owner-id))
+  (set! output:textContent "")
+  (owner:click)
+  (bind response-received (await (wait-node-text output "Clicked!" 3000)))
+  (bind state (await (receiver-state mode run-id case-id)))
+  (bind history (get state "history"))
+  (bind row (if (>= history:length expected-count) (get history (- expected-count 1)) (obj :method "" :body "")))
+  (obj :count (get state "count") :responseReceived response-received
+    :method (get row "method") :body (get row "body")
+    :passed (and response-received (= (get state "count") expected-count)
+      (= (get row "method") "POST") (= (get row "body") expected-body)))))
+
+(async (func run-filter-case
+  :args (:array checks :any htmx :any workspace :string mode :string run-id :string case-id :string attr-name :string attr-value :string expected-body :boolean expected-alias :any expected-unfiltered-i1 :any expected-unfiltered-i2 :any expected-unfiltered-i3 :any expected-filtered-i1 :any expected-filtered-i2 :any expected-filtered-i3)
+  :returns :object
+  :body
+  (bind endpoint (receiver-url mode run-id case-id))
+  (bind markup (template "<form id='" case-id "' hx-post='" endpoint "' hx-trigger='click' hx-target='#" case-id "' " attr-name "='" attr-value "'><input name='i1' value='test'><input name='i2' value='test'><input name='i3' value='test'></form>"))
+  (set! workspace:innerHTML markup)
+  (bind owner (document:getElementById case-id))
+  (bind snapshot (cell null))
+  (owner:addEventListener "htmx:configRequest"
+    (fn (:any event)
+      (bind detail event:detail)
+      (reset! snapshot (obj :filteredAliases (= detail:formData detail:unfilteredFormData)
+        :parametersDistinct (!= detail:parameters detail:unfilteredParameters)
+        :filteredI1 (detail:formData:get "i1") :filteredI2 (detail:formData:get "i2")
+        :filteredI3 (detail:formData:get "i3") :unfilteredI1 (detail:unfilteredFormData:get "i1")
+        :unfilteredI2 (detail:unfilteredFormData:get "i2") :unfilteredI3 (detail:unfilteredFormData:get "i3")))))
+  (htmx:process workspace)
+  (bind request-result (await (run-request mode run-id case-id case-id case-id "POST" expected-body "")))
+  (bind actual (express snapshot))
+  (bind passed (and request-result:passed actual
+    (= actual:filteredAliases expected-alias) actual:parametersDistinct
+    (= actual:unfilteredI1 expected-unfiltered-i1)
+    (= actual:unfilteredI2 expected-unfiltered-i2)
+    (= actual:unfilteredI3 expected-unfiltered-i3)
+    (= actual:filteredI1 expected-filtered-i1)
+    (= actual:filteredI2 expected-filtered-i2)
+    (= actual:filteredI3 expected-filtered-i3)))
+  (bind row (obj :case case-id :passed passed :request request-result :identity actual))
+  (record checks case-id passed row)
+  row))
+
+(async (func run
+  :args (:any htmx)
+  :returns :void
+  :body
+  (bind args (page-args))
+  (bind mode args:mode)
+  (bind run-id args:run)
+  (bind checks #a())
+  (bind workspace (document:getElementById "workspace"))
+  (bind status (document:getElementById "status"))
+  (bind result-node (document:getElementById "result"))
+  (bind response-node (document:getElementById "response"))
+
+  (set! workspace:innerHTML "<input id='p12' name='foo' value='bar'>")
+  (bind p12 (htmx:values (document:getElementById "p12") "post"))
+  (bind p12-default (htmx:values (document:getElementById "p12") (get globalThis "undefined")))
+  (record checks "parameters-12" (and (= (get p12 "foo") "bar") (= (get p12-default "foo") "bar"))
+    (obj :explicit (get p12 "foo") :default (get p12-default "foo")))
+  (bind p18 (htmx:values (document:getElementById "p12") "get"))
+  (record checks "parameters-18" (= (get p18 "foo") "bar") (get p18 "foo"))
+
+  (set! workspace:innerHTML "<form><input id='p24' name='foo' value='bar'><input name='do' value='rey'></form>")
+  (bind p24 (htmx:values (document:getElementById "p24") "post"))
+  (record checks "parameters-24" (and (= (get p24 "foo") "bar") (= (get p24 "do") "rey")) (Object:keys p24))
+  (bind p32 (htmx:values (document:getElementById "p24") "get"))
+  (record checks "parameters-32" (and (= (get p32 "foo") "bar") (= (typeof (get p32 "do")) "undefined")) (Object:keys p32))
+
+  (set! workspace:innerHTML "<form><div id='p40'></div><input name='do' value='rey'></form>")
+  (bind p40 (htmx:values (document:getElementById "p40") "post"))
+  (record checks "parameters-40" (= (get p40 "do") "rey") (Object:keys p40))
+  (bind p47 (htmx:values (document:getElementById "p40") "get"))
+  (record checks "parameters-47" (= (typeof (get p47 "do")) "undefined") (Object:keys p47))
+
+  (set! workspace:innerHTML "<form id='p-form'><input name='foo' value='bar'><input name='do' value='rey'></form>")
+  (bind p54 (htmx:values (document:getElementById "p-form") "get"))
+  (record checks "parameters-54" (and (= (get p54 "foo") "bar") (= (get p54 "do") "rey")) (Object:keys p54))
+  (bind p61 (htmx:values (document:getElementById "p-form") "post"))
+  (record checks "parameters-61" (and (= (get p61 "foo") "bar") (= (get p61 "do") "rey")) (Object:keys p61))
+
+  (set! workspace:innerHTML "<form id='p-form'><input name='foo' value='bar'><input name='do' value='rey'><input name='do' value='rey'></form>")
+  (bind p68 (htmx:values (document:getElementById "p-form") "post"))
+  (record checks "parameters-68" (and (= (get p68 "foo") "bar") (array-two? (get p68 "do") "rey" "rey")) (get p68 "do"))
+  (set! workspace:innerHTML "<form><input name='foo' value='bar'><input name='do' value='rey1'><input id='p75b' name='do' value='rey2'></form>")
+  (bind p75 (htmx:values (document:getElementById "p75b") "post"))
+  (record checks "parameters-75" (and (= (get p75 "foo") "bar") (array-two? (get p75 "do") "rey1" "rey2")) (get p75 "do"))
+  (set! workspace:innerHTML "<form><input name='do' value=''><input name='do' value='rey'><input id='p82' name='do' value=''></form>")
+  (bind p82 (htmx:values (document:getElementById "p82") "post"))
+  (bind p82-values (get p82 "do"))
+  (record checks "parameters-82" (and (Array:isArray p82-values) (= p82-values:length 3)
+    (= (get p82-values 0) "") (= (get p82-values 1) "rey") (= (get p82-values 2) "")) p82-values)
+
+  (set! workspace:innerHTML "<form id='p88'><input name='foo' value='bar'><input name='do' value='rey'><input name='do' value='rey'></form><div id='p88-owner' hx-include='#p88'></div>")
+  (bind p88 (htmx:values (document:getElementById "p88-owner") "post"))
+  (record checks "parameters-88" (and (= (get p88 "foo") "bar") (array-two? (get p88 "do") "rey" "rey")) (Object:keys p88))
+  (set! workspace:innerHTML "<form><input id='p96' name='foo' value='bar'><input name='do' value='rey'></form><div id='p96-owner' hx-include='#p96'></div>")
+  (bind p96 (htmx:values (document:getElementById "p96-owner") "post"))
+  (record checks "parameters-96" (and (= (get p96 "foo") "bar") (= (typeof (get p96 "do")) "undefined")) (Object:keys p96))
+  (set! workspace:innerHTML "<form><input id='i1' name='foo' value='bar'><input id='i2' name='do' value='rey'><input id='i2' name='do' value='rey'></form><div id='p104-owner' hx-include='#i1, #i2'></div>")
+  (bind p104 (htmx:values (document:getElementById "p104-owner") "post"))
+  (record checks "parameters-104" (and (= (get p104 "foo") "bar") (array-two? (get p104 "do") "rey" "rey")) (Object:keys p104))
+  (set! workspace:innerHTML "<form id='p112'><input id='i1' name='foo' value='bar'><input id='i2' name='do' value='rey'><input id='i2' name='do' value='rey'></form><div id='p112-owner' hx-include='#i1, #i2, #p112'></div>")
+  (bind p112 (htmx:values (document:getElementById "p112-owner") "post"))
+  (record checks "parameters-112" (and (= (get p112 "foo") "bar") (array-two? (get p112 "do") "rey" "rey")) (Object:keys p112))
+
+  (bind params11 (await (run-filter-case checks htmx workspace mode run-id "params-11" "hx-params" "none" "" false "test" "test" "test" null null null)))
+  (bind params29 (await (run-filter-case checks htmx workspace mode run-id "params-29" "hx-params" "*" "i1=test&i2=test&i3=test" true "test" "test" "test" "test" "test" "test")))
+  (bind params47 (await (run-filter-case checks htmx workspace mode run-id "params-47" "hx-params" "i1, i3" "i1=test&i3=test" false "test" "test" "test" "test" null "test")))
+  (bind params65 (await (run-filter-case checks htmx workspace mode run-id "params-65" "hx-params" "not i1, i3" "i2=test" true null "test" "test" null "test" null)))
+  (bind params83 (await (run-filter-case checks htmx workspace mode run-id "params-83" "data-hx-params" "not i1, i3" "i2=test" true null "test" "test" null "test" null)))
+
+  (bind p120-endpoint (receiver-url mode run-id "parameters-120"))
+  (set! workspace:innerHTML (template "<form id='p120' hx-post='" p120-endpoint "' hx-trigger='click' hx-target='#response'><input id='p120foo' name='foo' value='bar' disabled><input id='p120do1' name='do' value='rey' disabled><input id='p120do2' name='do' value='blah' disabled></form>"))
+  (htmx:process workspace)
+  (bind p120-form (document:getElementById "p120"))
+  (bind p120-foo (document:getElementById "p120foo"))
+  (bind p120-do1 (document:getElementById "p120do1"))
+  (bind p120-do2 (document:getElementById "p120do2"))
+  (bind p120-empty (await (run-next-request mode run-id "parameters-120" "p120" response-node 1 "")))
+  (set! p120-foo:disabled false)
+  (bind p120-scalar (await (run-next-request mode run-id "parameters-120" "p120" response-node 2 "foo=bar")))
+  (set! p120-do1:disabled false)
+  (bind p120-repeat-first (await (run-next-request mode run-id "parameters-120" "p120" response-node 3 "foo=bar&do=rey")))
+  (set! p120-do2:disabled false)
+  (bind p120-repeat-second (await (run-next-request mode run-id "parameters-120" "p120" response-node 4 "foo=bar&do=rey&do=blah")))
+  (bind p120-passed (and p120-empty:passed p120-scalar:passed p120-repeat-first:passed p120-repeat-second:passed))
+  (record checks "parameters-120" p120-passed (obj :empty p120-empty :scalar p120-scalar :firstRepeated p120-repeat-first :secondRepeated p120-repeat-second))
+
+  (bind p185-endpoint (receiver-url mode run-id "parameters-185"))
+  (set! workspace:innerHTML (template "<form id='p185' hx-get='" p185-endpoint "' hx-target='#response'><input name='foo' value='bar'><button id='p185b' type='submit' name='do' value='rey'><div id='p185div'><span id='p185s'>send</span></div></button></form>"))
+  (htmx:process workspace)
+  (bind p185-form (document:getElementById "p185"))
+  (bind p185-span (document:getElementById "p185s"))
+  (set! response-node:textContent "")
+  (p185-span:click)
+  (bind p185-immediate (htmx:values p185-form "post"))
+  (bind p185-immediate-submitter (p185-immediate:get "do"))
+  (bind p185-response (await (wait-node-text response-node "Clicked!" 3000)))
+  (bind p185-state (await (receiver-state mode run-id "parameters-185")))
+  (bind p185-history (get p185-state "history"))
+  (bind p185-row (if (> p185-history:length 0) (get p185-history 0) (obj :method "" :body "" :url "")))
+  (bind p185-url (get p185-row "url"))
+  (record checks "parameters-185"
+    (and (= p185-immediate-submitter "rey") p185-response (= (get p185-state "count") 1)
+      (= (get p185-row "method") "GET") (= (get p185-row "body") "")
+      (p185-url:includes "foo=bar&do=rey"))
+    (obj :immediateSubmitter p185-immediate-submitter :response p185-response
+      :method (get p185-row "method") :body (get p185-row "body") :url p185-url))
+
+  (bind p193-endpoint (receiver-url mode run-id "parameters-193"))
+  (set! workspace:innerHTML (template "<form id='p193' hx-get='" p193-endpoint "' hx-trigger='click' hx-target='#response'><input name='i1' value='value'></form>"))
+  (htmx:process workspace)
+  (bind p193-result (await (run-request mode run-id "parameters-193" "p193" "response" "GET" "" "i1=value")))
+  (record checks "parameters-193" p193-result:passed p193-result)
+
+  (bind p300-endpoint (receiver-url mode run-id "parameters-300"))
+  (set! workspace:innerHTML (template "<form id='p300' hx-get='" p300-endpoint "' hx-target='#response'><input name='foo' value='bar'><input name='bar' value='foo'><input name='foo' value='bar'><input name='foo2' value='bar2'><button id='p300b'>send</button></form>"))
+  (htmx:process workspace)
+  (bind p300-result (await (run-request mode run-id "parameters-300" "p300b" "response" "GET" "" "foo=bar&bar=foo&foo=bar&foo2=bar2")))
+  (record checks "parameters-300" p300-result:passed p300-result)
+
+  (bind p318-endpoint (receiver-url mode run-id "parameters-318"))
+  (set! workspace:innerHTML (template "<form id='p318' hx-post='" p318-endpoint "' hx-target='#response'><input name='foo' value='bar'><input name='bar' value='foo'><input name='foo' value='bar'><input name='foo2' value='bar2'><button id='p318b'>send</button></form>"))
+  (htmx:process workspace)
+  (bind p318-result (await (run-request mode run-id "parameters-318" "p318b" "response" "POST" "foo=bar&bar=foo&foo=bar&foo2=bar2" "")))
+  (record checks "parameters-318" p318-result:passed p318-result)
+
+  (set! workspace:innerHTML "<form id='p127' hx-get='/foo'><input name='foo' value='bar'><input name='do' value='rey'><button id='p127b' name='btn' value='bar'></button></form>")
+  (htmx:process workspace)
+  (bind p127form (document:getElementById "p127"))
+  (bind p127button (document:getElementById "p127b"))
+  (p127button:focus)
+  (bind p127 (htmx:values p127form "post"))
+  (record checks "parameters-127" (and (= (get p127 "foo") "bar") (= (get p127 "do") "rey") (= (get p127 "btn") "bar")) (Object:keys p127))
+  (set! workspace:innerHTML "<form id='p144' hx-get='/foo'><input name='foo' value='bar'><input name='do' value='rey'><input type='submit' id='p144b' name='s1' value='bar'></form>")
+  (htmx:process workspace)
+  (bind p144form (document:getElementById "p144"))
+  (bind p144button (document:getElementById "p144b"))
+  (p144button:focus)
+  (bind p144 (htmx:values p144form "post"))
+  (record checks "parameters-144" (and (= (get p144 "foo") "bar") (= (get p144 "do") "rey") (= (get p144 "s1") "bar")) (Object:keys p144))
+  (set! workspace:innerHTML "<form id='p161' hx-get='/foo'><input id='p161i' name='foo' value='bar'><input name='do' value='rey'><input type='submit' id='p161b' name='s1' value='bar'></form>")
+  (htmx:process workspace)
+  (bind p161form (document:getElementById "p161"))
+  (bind p161button (document:getElementById "p161b"))
+  (bind p161input (document:getElementById "p161i"))
+  (p161button:focus)
+  (p161input:focus)
+  (bind p161 (htmx:values p161form "post"))
+  (record checks "parameters-161" (and (= (get p161 "foo") "bar") (= (get p161 "do") "rey") (= (typeof (get p161 "s1")) "undefined")) (Object:keys p161))
+  (set! workspace:innerHTML "<form id='p173' hx-get='/foo'><input name='foo' value='bar'><input name='do' value='rey'><input type='submit' id='p173b' name='s1' value='bar'></form><button id='p173outside'></button>")
+  (htmx:process workspace)
+  (bind p173form (document:getElementById "p173"))
+  (bind p173button (document:getElementById "p173b"))
+  (bind p173outside (document:getElementById "p173outside"))
+  (p173button:focus)
+  (p173outside:focus)
+  (bind p173 (htmx:values p173form "post"))
+  (record checks "parameters-173" (and (= (get p173 "foo") "bar") (= (get p173 "do") "rey") (= (typeof (get p173 "s1")) "undefined")) (Object:keys p173))
+  (set! workspace:innerHTML "<form><input id='p247' name='foo' value='bar'><fieldset disabled><input name='do' value='rey'></fieldset></form>")
+  (bind p247 (htmx:values (document:getElementById "p247") "get"))
+  (record checks "parameters-247" (and (= (get p247 "foo") "bar") (= (typeof (get p247 "do")) "undefined")) (Object:keys p247))
+
+  (set! workspace:innerHTML "<form id='p254'><test-element></test-element></form>")
+  (bind p254 (htmx:values (document:getElementById "p254") "get"))
+  (record checks "parameters-254" (= (get p254 "foo") "bar") (get p254 "foo"))
+
+  (set! workspace:innerHTML "<form id='p284'><input name='foo' value='bar'></form>")
+  (bind p284 (htmx:values (document:getElementById "p284") "get"))
+  (set! p284:foo null)
+  (record checks "parameters-284" (= (get p284 "foo") "null") (get p284 "foo"))
+  (set! workspace:innerHTML "<input id='p292' name='foo' value='bar'>")
+  (bind p292 (htmx:values (document:getElementById "p292") "get"))
+  (bind p292-query (new URLSearchParams p292))
+  (record checks "parameters-292" (= (p292-query:toString) "foo=bar") (p292-query:toString))
+
+  (bind api567-endpoint (receiver-url mode run-id "api-values-567"))
+  (set! workspace:innerHTML (template "<form id='api567' hx-post='" api567-endpoint "'><input name='t1' value='textValue'><button id='api567-submit' type='submit' name='b1' value='buttonValue'></button></form>"))
+  (bind api567-form (document:getElementById "api567"))
+  (bind api567-button (document:getElementById "api567-submit"))
+  (bind api567-initial (htmx:values api567-form "post"))
+  (bind api567-initial-text (api567-initial:get "t1"))
+  (bind api567-initial-button (api567-initial:get "b1"))
+  (htmx:process workspace)
+  (api567-button:click)
+  (bind api567-clicked (htmx:values api567-form "post"))
+  (bind api567-clicked-text (api567-clicked:get "t1"))
+  (bind api567-clicked-button (api567-clicked:get "b1"))
+  (api567-button:remove)
+  (bind api567-detached (htmx:values api567-form "post"))
+  (bind api567-detached-button (api567-detached:get "b1"))
+  (bind api567-json (JSON:stringify api567-detached))
+  (bind api567-assigned (JSON:stringify (Object:assign (obj) api567-detached)))
+  (bind api567-synchronous-ok (and (= api567-initial-text "textValue") (= api567-initial-button null)
+      (= api567-clicked-text "textValue") (= api567-clicked-button "buttonValue")
+      (= api567-detached-button null)
+      (= api567-json "{\"t1\":\"textValue\"}") (= api567-assigned "{\"t1\":\"textValue\"}")))
+  (bind api567-response (await (wait-node-text api567-form "Clicked!" 3000)))
+  (bind api567-state (await (receiver-state mode run-id "api-values-567")))
+  (bind api567-history (get api567-state "history"))
+  (bind api567-row (if (> api567-history:length 0) (get api567-history 0) (obj :method "" :body "")))
+  (record checks "api-values-567"
+    (and api567-synchronous-ok api567-response (= (get api567-state "count") 1)
+      (= (get api567-row "method") "POST") (= (get api567-row "body") "t1=textValue&b1=buttonValue"))
+    (obj :synchronous api567-synchronous-ok :response api567-response :method (get api567-row "method")
+      :body (get api567-row "body") :json api567-json :assigned api567-assigned))
+
+  (set! workspace:innerHTML "<form id='api587'><input name='foo' value='bar'><input name='do' value='rey'><input name='do' value='rey'></form>")
+  (bind api587-values (htmx:values (document:getElementById "api587") "post"))
+  (bind api587-repeat (get api587-values "do"))
+  (bind api587-start #a((get api587-repeat 0) (get api587-repeat 1)))
+  (bind api587-string-result (api587-repeat:toString))
+  (bind api587-push-result (api587-repeat:push "test"))
+  (bind api587-after-push (get api587-values "do"))
+  (bind api587-after-push-snapshot #a((get api587-after-push 0) (get api587-after-push 1) (get api587-after-push 2)))
+  (Reflect:set api587-values "do" #a("bob" "jim"))
+  (bind api587-assigned (get api587-values "do"))
+  (bind api587-assigned-snapshot #a((get api587-assigned 0) (get api587-assigned 1)))
+  (Reflect:set api587-assigned 0 "hi")
+  (bind api587-indexed (get api587-values "do"))
+  (bind api587-indexed-snapshot #a((get api587-indexed 0) (get api587-indexed 1)))
+  (Reflect:set api587-indexed 0 #a("override"))
+  (bind api587-final (get api587-values "do"))
+  (bind api587-retained-first (get api587-indexed 0))
+  (bind api587-fresh-first (get api587-final 0))
+  (bind api587-fresh-second (get api587-final 1))
+  (bind api587-symbol (get Symbol "toStringTag"))
+  (bind api587-initial-tag (Reflect:get api587-values api587-symbol))
+  (try (Reflect:set api587-values api587-symbol "notFormData") (catch _error null))
+  (bind api587-final-tag (Reflect:get api587-values api587-symbol))
+  (record checks "api-values-587"
+    (and (array-two? api587-start "rey" "rey") (= (typeof api587-string-result) "undefined")
+      (= (typeof api587-push-result) "undefined") (array-three? api587-after-push-snapshot "rey" "rey" "test")
+      (array-two? api587-assigned-snapshot "bob" "jim") (array-two? api587-indexed-snapshot "hi" "jim")
+      (= api587-retained-first "override") (= api587-fresh-first "override") (= api587-fresh-second "jim")
+      (= api587-initial-tag "FormData") (= api587-final-tag "FormData"))
+    (obj :initial api587-start :toString api587-string-result :push api587-push-result
+      :afterPush api587-after-push-snapshot :assigned api587-assigned-snapshot
+      :indexed api587-indexed-snapshot :retainedFirst api587-retained-first :freshFirst api587-fresh-first
+      :freshSecond api587-fresh-second
+      :initialTag api587-initial-tag :finalTag api587-final-tag))
+
+  (bind native-file-parts #a("File body"))
+  (bind native-blob-parts #a("Blob body"))
+  (bind native-file (new File native-file-parts "sample.txt" (obj :type "text/plain")))
+  (bind native-blob (new Blob native-blob-parts (obj :type "text/plain")))
+  (bind native-proxy-form (document:createElement "form"))
+  (bind native-proxy-values (htmx:values native-proxy-form "get"))
+  (native-proxy-values:append "text" "before-file")
+  (bind foreach-rows #a())
+  (bind push-callback (Reflect:get Array:prototype "push"))
+  (native-proxy-values:forEach push-callback foreach-rows)
+  (bind foreach-value (get foreach-rows 0))
+  (bind foreach-key (get foreach-rows 1))
+  (bind foreach-target (get foreach-rows 2))
+  (native-proxy-values:append "file" native-blob "blob-name.txt")
+  (bind appended-blob (native-proxy-values:get "file"))
+  (bind appended-blob-name appended-blob:name)
+  (bind appended-blob-type appended-blob:type)
+  (bind appended-blob-size appended-blob:size)
+  (bind appended-blob-text (await (appended-blob:text)))
+  (native-proxy-values:set "file" native-file "sample-name.txt")
+  (bind forwarded-file (native-proxy-values:get "file"))
+  (bind forwarded-file-name forwarded-file:name)
+  (bind forwarded-file-type forwarded-file:type)
+  (bind forwarded-file-size forwarded-file:size)
+  (bind forwarded-file-text (await (forwarded-file:text)))
+  (bind foreach-ok (and (= foreach-rows:length 3) (= foreach-value "before-file")
+      (= foreach-key "text") (instanceof foreach-target FormData)
+      (!= foreach-target native-proxy-values) (= (foreach-target:get "text") "before-file")))
+  (record checks "control-proxy-forwarding"
+    (and (= forwarded-file-name "sample-name.txt") (= forwarded-file-type "text/plain")
+      (= forwarded-file-size 9) (= forwarded-file-text "File body")
+      (= appended-blob-name "blob-name.txt") (= appended-blob-type "text/plain")
+      (= appended-blob-size 9) (= appended-blob-text "Blob body") foreach-ok)
+    (obj :name forwarded-file-name :type forwarded-file-type :size forwarded-file-size
+      :fileText forwarded-file-text :appendedBlobName appended-blob-name :appendedBlobType appended-blob-type
+      :appendedBlobSize appended-blob-size :appendedBlobText appended-blob-text
+      :forEachCount foreach-rows:length :forEachValue foreach-value :forEachKey foreach-key
+      :forEachFormData (instanceof foreach-target FormData) :forEachActualTargetValue (foreach-target:get "text")))
+
+  (bind control-absent-url (receiver-url mode run-id "control-filter-absent"))
+  (set! workspace:innerHTML (template "<form id='control-filter' hx-post='" control-absent-url "' hx-trigger='click' hx-target='#control-filter'><input name='one' value='value'></form>"))
+  (bind control-form (document:getElementById "control-filter"))
+  (bind absent-filter-snapshot (cell null))
+  (control-form:addEventListener "htmx:configRequest"
+    (fn (:any event)
+      (bind detail event:detail)
+      (reset! absent-filter-snapshot (obj :filteredAliases (= detail:formData detail:unfilteredFormData)
+        :parametersDistinct (!= detail:parameters detail:unfilteredParameters)
+        :value (detail:formData:get "one") :unfilteredValue (detail:unfilteredFormData:get "one")))))
+  (htmx:process workspace)
+  (bind absent-filter-result (await (run-request mode run-id "control-filter-absent" "control-filter" "control-filter" "POST" "one=value" "")))
+  (bind absent-filter-details (express absent-filter-snapshot))
+  (record checks "control-filter-absent" (and absent-filter-result:passed absent-filter-details:filteredAliases
+      absent-filter-details:parametersDistinct (= absent-filter-details:value "value")
+      (= absent-filter-details:unfilteredValue "value")) (obj :request absent-filter-result :snapshot absent-filter-details))
+
+  (bind total (cell 0))
+  (for-of result checks (if result:passed (swap! total (fn (:number n) (+ n 1))) null))
+  (set! status:textContent (template (express total) "/" checks:length " collector checks passed"))
+  (set! result-node:textContent (JSON:stringify (obj :mode mode :run run-id :checks checks :subjects cases)))))
+
+(exports run)
