@@ -1,0 +1,21 @@
+(func inspect-response :args (:any response) :returns :any
+  :body
+  (bind copy response)
+  (bind from-direct
+    (match response
+      ((obj :code code) code)))
+  (bind from-alias
+    (match copy
+      ((obj :code code) code)))
+  (bind from-capture
+    ((fn ()
+       (match response
+         ((obj :code code) code)))))
+  (bind from-shadow
+    ((fn (:object response)
+       (match response
+         ((obj :code code) code)))
+     (obj :code 8)))
+  (obj :direct from-direct :alias from-alias :capture from-capture :shadow from-shadow))
+
+(console:log (inspect-response (obj :code 7)))

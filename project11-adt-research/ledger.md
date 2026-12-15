@@ -1,5 +1,11 @@
 # Project11 verification ledger
 
+2026-12-15: [Project03 S26 checkpoint](../project03-language-evolution/arc01-compiler-semantic-integrity/slice26-explicit-any-match-fallback-census/artifacts/checkpoint-report.md)
+verifies five census-only OC rows at57182213/Book2c90:25sites in20baseline-valid
+inputs,13files. Explicit fallback migrations and4additional Book caller pages
+await Operator review. No live policy, Book edit or broader research/human gate
+closure is claimed.
+
 2026-12-15: [Project03 S26 census-only](../project03-language-evolution/arc01-compiler-semantic-integrity/slice26-explicit-any-match-fallback-census/slice-plan.md)
 opens five OC rows for direct:any formal planning/migrations at57182213 and
 read-only Book2c90. Operator reviews results before any enforcement or Book

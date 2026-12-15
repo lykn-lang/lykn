@@ -1,5 +1,10 @@
 # Arc01 compiler semantic integrity ledger
 
+2026-12-15 [S26 Operator checkpoint](slice26-explicit-any-match-fallback-census/artifacts/checkpoint-report.md):
+OC-01…05 verified for census only;25projected sites in20baseline-valid inputs
+across13files. Future enforcement/migrations and Book ownership await review;
+CI-04/05, broader policy and arc closure remain open. No implementation follows.
+
 2026-12-15 [S26 census-only opening](slice26-explicit-any-match-fallback-census/slice-plan.md):
 OC-01…05 open. Direct:any formal scope at57182213/Book2c90; real full-population
 observation and candidate CLI validation precede an Operator-review checkpoint.

@@ -2,14 +2,27 @@
 project: project03-language-evolution
 arc: arc01-compiler-semantic-integrity
 slice: slice26-explicit-any-match-fallback-census
-version: "1.0"
-status: active-census
+version: "1.1"
+status: census-complete-awaiting-operator
 planned-release: unassigned
 depends-on: [slice25-native-closed-match-coverage]
 related: [project11-adt-research]
 ---
 
 # Explicit-any match fallback: planning and migration census
+
+## Census checkpoint — 2026-12-15
+
+[Independent checkpoint](artifacts/checkpoint-report.md) records all five OC
+criteria for this census only. Actual1215inputs (293source+922extracted docs)
+yield25projected missing-fallback sites in20baseline-valid compiler inputs,
+occupying13files. Three existing direct:any sites already have a source fallback.
+All20candidate units were validated against the actual unchanged release CLI;
+stage failures and901noncandidate docs without separate CLI replay are disclosed.
+The4affected Book caller pages fall outside the future10§5/§7 teaching pair and
+require reviewed ownership before implementation. No enforcement/Book edit is
+authorized by completing this census. Await Operator review of the concrete
+migrations and narrow selector; no next implementation dispatch follows.
 
 ## Current authority and endpoint — 2026-12-15
 

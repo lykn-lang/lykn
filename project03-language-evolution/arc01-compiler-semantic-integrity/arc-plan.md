@@ -1,7 +1,7 @@
 ---
 project: project03-language-evolution
 arc: arc01-compiler-semantic-integrity
-version: "0.36"
+version: "0.37"
 status: in-progress
 planned-release: unassigned
 depends-on: []
@@ -9,6 +9,16 @@ related: [project07-core-library-research]
 ---
 
 # Compiler semantic integrity
+
+## S26 census complete; Operator review pending — 2026-12-15
+
+[Checkpoint](slice26-explicit-any-match-fallback-census/artifacts/checkpoint-report.md)
+independently verifies the five census OC rows:1215inputs,25projected sites in
+20currently accepted compiler inputs across13files. Direct plain:any remains
+the proposed boundary. The4affected Book caller pages lie outside future10§5/§7;
+caller behavior and ownership must be reviewed before implementation. Research
+is test-only, ordinary CLI output/diagnostics are unchanged, Book is read-only.
+No enforcement, next dispatch, CI-04/05, arc closure or publication is implied.
 
 ## S26 planning and migration census only — 2026-12-15
 
@@ -726,6 +736,9 @@ publication, hosted CI, new dependencies, corpus scan or next unit is authorized
    implementation approval is inferred from this planning request.
 
 ## Version history
+
+2026-12-15 v0.37 — Record independently reconciled S26 migration census and
+the explicit Operator checkpoint; no live policy or parent gate closure.
 
 2026-12-15 v0.36 — Open S26's explicitly authorized planning/census only;
 record fixed direct-any boundary, exact inputs, five research rows and the

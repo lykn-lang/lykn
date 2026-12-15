@@ -1,12 +1,22 @@
 ---
 project: project11-adt-research
 status: active
-version: "1.16"
+version: "1.17"
 planned-release: null
 related: [project03-language-evolution, project07-core-library-research, project08-maintenance, project09-htmx-port]
 ---
 
 # Lykn ADT research
+
+## Explicit-any census ready for review — 2026-12-15
+
+[Project03 S26 checkpoint](../project03-language-evolution/arc01-compiler-semantic-integrity/slice26-explicit-any-match-fallback-census/artifacts/checkpoint-report.md)
+independently reconciles25projected missing-fallback sites in20baseline-valid
+compiler inputs across13files. All five census criteria are verified; source
+policy and Book remain unchanged. Four affected Book caller pages exceed the
+future10§5/§7 pair, so migration behavior and ownership need Operator review
+before enforcement. The broader open-value agreement, research synthesis,
+public/library/ABI and human gates remain open.
 
 ## Explicit-any fallback census authorized — 2026-12-15
 
@@ -223,6 +233,9 @@ subject evidence rules and future acceptance cases. Current compiler behavior
 is preserved in the audit. Implementation remains on hold.
 
 ## Version history
+
+- 2026-12-15 v1.17 — Record S26's reconciled census, concrete compatibility
+  footprint and held implementation/Book ownership decision.
 
 - 2026-12-15 v1.16 — Record Project03 S26's census-only opening and concrete
   migration/Book proposal checkpoint, retaining the pre-enforcement review gate.

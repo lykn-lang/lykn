@@ -1,0 +1,10 @@
+(type Response (Data :number payload) Empty)
+
+(macro read-data (target)
+  `(match ,target
+     ((Data payload) payload)))
+
+(func inspect :args (:any response) :returns :any
+  :body (read-data response))
+
+(console:log (inspect (Data 7)))

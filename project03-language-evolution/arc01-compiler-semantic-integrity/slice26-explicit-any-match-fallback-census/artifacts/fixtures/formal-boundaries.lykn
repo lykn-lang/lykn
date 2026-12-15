@@ -1,0 +1,13 @@
+(func from-default :args ((default :any response null)) :returns :any
+  :body (match response ((obj :code code) code)))
+
+(func from-rest :args ((rest :any responses)) :returns :any
+  :body (match responses ((obj :length size) size)))
+
+(func from-destructured :args ((object :any response)) :returns :any
+  :body (match response ((obj :code code) code)))
+
+(console:log
+  (from-default (obj :code 7))
+  (from-rest 1 2 3)
+  (from-destructured (obj :response (obj :code 8))))

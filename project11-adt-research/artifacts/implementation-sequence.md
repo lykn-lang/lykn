@@ -1,6 +1,15 @@
 # ADT implementation sequence across Projects 03 and 11
 
-**Current S26 planning/census only, 2026-12-15:**
+**S26 census checkpoint, 2026-12-15:**
+[Independent result](../../project03-language-evolution/arc01-compiler-semantic-integrity/slice26-explicit-any-match-fallback-census/artifacts/checkpoint-report.md)
+measures25projected direct:any missing-fallback sites in20baseline-valid
+compiler inputs across13files, from1215actual inputs. Five census rows are
+verified, without live diagnostics or Book edits. Review caller fallback
+behavior and the4Book caller pages outside the future10§5/§7 teaching pair
+before authorizing implementation. No blanket all-unproved, public, nominal,
+library or ABI change; no next dispatch or publication follows this result.
+
+**S26 census opening, 2026-12-15:**
 [Project03 S26](../../project03-language-evolution/arc01-compiler-semantic-integrity/slice26-explicit-any-match-fallback-census/slice-plan.md)
 investigates direct explicit:any formal fallback migrations on isolated57182213,
 with read-only Book2c90 and future10§5/§7 pair. Five OC rows cover real native

@@ -1,0 +1,582 @@
+diff --git a/crates/lykn-lang/src/analysis/match_subject.rs b/crates/lykn-lang/src/analysis/match_subject.rs
+index 3192a203..33ef7d30 100644
+--- a/crates/lykn-lang/src/analysis/match_subject.rs
++++ b/crates/lykn-lang/src/analysis/match_subject.rs
+@@ -4,6 +4,8 @@
+ //! native census seam. Diagnostics remain provisional until whole-unit
+ //! invalidation has finished.
+ 
++#[cfg(test)]
++use std::collections::HashMap;
+ use std::{
+     cell::{Cell, RefCell},
+     collections::HashSet,
+@@ -66,11 +68,183 @@ pub(super) struct MatchObservation {
+     pub(super) missing: Vec<MissingCase>,
+     pub(super) wrong_owner: Option<WrongOwnerArm>,
+     pub(super) pending_diagnostics: Vec<crate::diagnostics::Diagnostic>,
++    #[cfg(test)]
++    target_facts: TargetFacts,
++    #[cfg(test)]
++    clause_facts: Vec<ClauseFacts>,
++}
++
++/// Test-only identity for a formal at its actual lexical declaration site.
++/// The path is structural and deliberately does not depend on spans or
++/// JavaScript name conversion.
++#[cfg(test)]
++#[derive(Clone, Debug, PartialEq, Eq)]
++struct FormalOrigin {
++    root_ordinal: usize,
++    function_path: Vec<usize>,
++    clause_index: usize,
++    parameter_path: Vec<usize>,
++    shape: &'static str,
++    type_name: Option<String>,
++}
++
++#[cfg(test)]
++struct FormalOriginContext<'a> {
++    root_ordinal: usize,
++    function_path: &'a [usize],
++    clause_index: usize,
++}
++
++#[cfg(test)]
++impl FormalOriginContext<'_> {
++    fn register(
++        &self,
++        name: &str,
++        parameter_path: &[usize],
++        shape: &'static str,
++        type_name: Option<&str>,
++        scope: &mut ProducerScope,
++    ) {
++        scope.formal_origins.insert(
++            name.to_owned(),
++            FormalOrigin {
++                root_ordinal: self.root_ordinal,
++                function_path: self.function_path.to_vec(),
++                clause_index: self.clause_index,
++                parameter_path: parameter_path.to_vec(),
++                shape,
++                type_name: type_name.map(str::to_owned),
++            },
++        );
++    }
++
++    fn register_surface_param(
++        &self,
++        param: &crate::ast::surface::ParamShape,
++        parameter_path: &mut Vec<usize>,
++        scope: &mut ProducerScope,
++    ) {
++        use crate::ast::surface::{ArrayParamElement, DestructuredField, ParamShape};
++
++        match param {
++            ParamShape::Simple(param) => {
++                let shape = if param.default_value.is_some() {
++                    "default"
++                } else if param.is_rest {
++                    "rest"
++                } else {
++                    "simple"
++                };
++                self.register(
++                    &param.name,
++                    parameter_path,
++                    shape,
++                    Some(&param.type_ann.name),
++                    scope,
++                );
++            }
++            ParamShape::DestructuredObject { fields, .. } => {
++                for (index, field) in fields.iter().enumerate() {
++                    parameter_path.extend([1, index]);
++                    match field {
++                        DestructuredField::Simple(param) => self.register(
++                            &param.name,
++                            parameter_path,
++                            "destructured",
++                            Some(&param.type_ann.name),
++                            scope,
++                        ),
++                        DestructuredField::Nested {
++                            alias_name,
++                            type_ann,
++                            pattern,
++                            ..
++                        } => {
++                            parameter_path.push(0);
++                            self.register(
++                                alias_name,
++                                parameter_path,
++                                "destructured",
++                                Some(&type_ann.name),
++                                scope,
++                            );
++                            parameter_path.pop();
++                            parameter_path.push(1);
++                            self.register_surface_param(pattern, parameter_path, scope);
++                            parameter_path.pop();
++                        }
++                    }
++                    parameter_path.truncate(parameter_path.len().saturating_sub(2));
++                }
++            }
++            ParamShape::DestructuredArray { elements, .. } => {
++                for (index, element) in elements.iter().enumerate() {
++                    parameter_path.extend([2, index]);
++                    match element {
++                        ArrayParamElement::Typed(param) | ArrayParamElement::Rest(param) => {
++                            self.register(
++                                &param.name,
++                                parameter_path,
++                                "destructured",
++                                Some(&param.type_ann.name),
++                                scope,
++                            );
++                        }
++                        ArrayParamElement::Nested { pattern, .. } => {
++                            parameter_path.push(1);
++                            self.register_surface_param(pattern, parameter_path, scope);
++                            parameter_path.pop();
++                        }
++                        ArrayParamElement::NestedWithAlias {
++                            alias_name,
++                            type_ann,
++                            pattern,
++                            ..
++                        } => {
++                            parameter_path.push(0);
++                            self.register(
++                                alias_name,
++                                parameter_path,
++                                "destructured",
++                                Some(&type_ann.name),
++                                scope,
++                            );
++                            parameter_path.pop();
++                            parameter_path.push(1);
++                            self.register_surface_param(pattern, parameter_path, scope);
++                            parameter_path.pop();
++                        }
++                        ArrayParamElement::Skip(_) => {}
++                    }
++                    parameter_path.truncate(parameter_path.len().saturating_sub(2));
++                }
++            }
++        }
++    }
++}
++
++#[cfg(test)]
++#[derive(Clone, Debug, PartialEq, Eq)]
++struct TargetFacts {
++    target_form: &'static str,
++    direct_name: Option<String>,
++    name_resolution: &'static str,
++    formal_origin: Option<FormalOrigin>,
++}
++
++#[cfg(test)]
++#[derive(Clone, Debug, PartialEq)]
++struct ClauseFacts {
++    pattern_kind: &'static str,
++    guarded: bool,
++    span: crate::reader::source_loc::Span,
+ }
+ 
+ #[derive(Clone, Debug, Default)]
+ pub(super) struct ProducerScope {
+     shadowed: HashSet<String>,
++    #[cfg(test)]
++    formal_origins: HashMap<String, FormalOrigin>,
+     opaque_eval: Rc<Cell<bool>>,
+     invalidated_producers: Rc<RefCell<HashSet<String>>>,
+     deferred_callables: Vec<HashSet<String>>,
+@@ -78,7 +252,10 @@ pub(super) struct ProducerScope {
+ 
+ impl ProducerScope {
+     pub(super) fn shadow(&mut self, name: impl Into<String>) {
+-        self.shadowed.insert(name.into());
++        let name = name.into();
++        #[cfg(test)]
++        self.formal_origins.remove(&name);
++        self.shadowed.insert(name);
+     }
+ 
+     fn invalidate_producer(&self, name: impl Into<String>) {
+@@ -89,6 +266,10 @@ impl ProducerScope {
+         let mut callable = self.clone();
+         for declarations in &self.deferred_callables {
+             callable.shadowed.extend(declarations.iter().cloned());
++            #[cfg(test)]
++            for name in declarations {
++                callable.formal_origins.remove(name);
++            }
+         }
+         callable.deferred_callables.clear();
+         callable
+@@ -153,6 +334,21 @@ pub(super) fn observe_match(
+         missing,
+         wrong_owner,
+         pending_diagnostics: Vec::new(),
++        #[cfg(test)]
++        target_facts: observe_target_facts(target, scope),
++        #[cfg(test)]
++        clause_facts: clauses
++            .iter()
++            .map(|clause| ClauseFacts {
++                pattern_kind: match &clause.pattern {
++                    Pattern::Wildcard(_) => "wildcard",
++                    Pattern::Binding { .. } => "binding",
++                    _ => "other",
++                },
++                guarded: clause.guard.is_some(),
++                span: clause.span,
++            })
++            .collect(),
+     };
+     if matches!(observation.proof, SubjectProof::Proven { .. }) {
+         observation.pending_diagnostics = super::match_check::check_proved_match(
+@@ -166,6 +362,40 @@ pub(super) fn observe_match(
+     Some(observation)
+ }
+ 
++#[cfg(test)]
++fn observe_target_facts(target: &SExpr, scope: &ProducerScope) -> TargetFacts {
++    use crate::ast::sexpr::NameRes;
++
++    let direct_name = target.as_atom().map(str::to_owned);
++    let name_resolution = match target.name_res() {
++        NameRes::Unresolved => "unresolved",
++        NameRes::BindingDef => "binding_definition",
++        NameRes::BindingRef => "binding_reference",
++    };
++    let target_form = if direct_name.is_some() {
++        "direct_symbol"
++    } else if target.as_list().is_some() {
++        "list_expression"
++    } else {
++        "literal_or_other"
++    };
++    let formal_origin = if target.name_res() == NameRes::BindingRef {
++        direct_name
++            .as_deref()
++            .and_then(|name| scope.formal_origins.get(name))
++            .cloned()
++    } else {
++        None
++    };
++
++    TargetFacts {
++        target_form,
++        direct_name,
++        name_resolution,
++        formal_origin,
++    }
++}
++
+ /// Walk the same classified roots and raw executable regions used by the
+ /// native compiler. Paths are structural occurrence identities; spans are
+ /// retained only as source locations and may be shared by macro expansions.
+@@ -1030,6 +1260,8 @@ fn visit_surface_clause(
+     let forms = visitor.forms;
+     let collected = visitor.collected;
+     let mark = path.len();
++    #[cfg(test)]
++    let function_path = path.clone();
+     path.extend([0, clause_index]);
+     let mut clause_scope = incoming.clone();
+     for param in params {
+@@ -1037,6 +1269,15 @@ fn visit_surface_clause(
+             clause_scope.shadow(name);
+         }
+     }
++    #[cfg(test)]
++    for (index, param) in params.iter().enumerate() {
++        FormalOriginContext {
++            root_ordinal: root,
++            function_path: &function_path,
++            clause_index,
++        }
++        .register_surface_param(param, &mut vec![index], &mut clause_scope);
++    }
+     for (index, param) in params.iter().enumerate() {
+         path.extend([1, index]);
+         visit_param_defaults(param, path, &mut clause_scope, visitor, out);
+@@ -1534,6 +1775,8 @@ fn visit_raw_function(
+     out: &mut Vec<MatchObservation>,
+ ) {
+     let mut function_scope = incoming.clone();
++    #[cfg(test)]
++    let function_path = path.clone();
+     if let Some(name) = regions
+         .name_path
+         .as_ref()
+@@ -1554,6 +1797,25 @@ fn visit_raw_function(
+                     clause_scope.shadow(occurrence.project().name);
+                 }
+             }
++            #[cfg(test)]
++            for (index, occurrence) in crate::binding::kernel_param_names(params)
++                .iter()
++                .enumerate()
++            {
++                if occurrence.kind.shadows_values() {
++                    clause_scope.formal_origins.insert(
++                        occurrence.project().name,
++                        FormalOrigin {
++                            root_ordinal: root,
++                            function_path: function_path.clone(),
++                            clause_index,
++                            parameter_path: vec![index],
++                            shape: "raw",
++                            type_name: None,
++                        },
++                    );
++                }
++            }
+         }
+         for default in &clause.default_paths {
+             if let Some(expression) = crate::lexical_regions::at_path(raw, default) {
+@@ -1667,6 +1929,8 @@ fn visit_raw_class(
+     }
+     for (member_index, member) in regions.members.iter().enumerate() {
+         let mut member_scope = class_scope.clone();
++        #[cfg(test)]
++        let member_function_path = [path.as_slice(), &[3, member_index]].concat();
+         for initializer in &member.init_paths {
+             if let Some(expression) = crate::lexical_regions::at_path(raw, initializer) {
+                 let mark = path.len();
+@@ -1693,6 +1957,25 @@ fn visit_raw_class(
+                     member_scope.shadow(occurrence.project().name);
+                 }
+             }
++            #[cfg(test)]
++            for (index, occurrence) in crate::binding::kernel_param_names(params)
++                .iter()
++                .enumerate()
++            {
++                if occurrence.kind.shadows_values() {
++                    member_scope.formal_origins.insert(
++                        occurrence.project().name,
++                        FormalOrigin {
++                            root_ordinal: root,
++                            function_path: member_function_path.clone(),
++                            clause_index: 0,
++                            parameter_path: vec![index],
++                            shape: "raw",
++                            type_name: None,
++                        },
++                    );
++                }
++            }
+         }
+         for default in &member.default_paths {
+             if let Some(expression) = crate::lexical_regions::at_path(raw, default) {
+@@ -2298,6 +2581,22 @@ mod tests {
+                         (format!("unproved:{reason:?}"), String::new(), String::new())
+                     }
+                 };
++                let unguarded_fallbacks = observation
++                    .clause_facts
++                    .iter()
++                    .filter(|clause| {
++                        !clause.guarded
++                            && matches!(clause.pattern_kind, "wildcard" | "binding")
++                    })
++                    .count();
++                let guarded_fallbacks = observation
++                    .clause_facts
++                    .iter()
++                    .filter(|clause| {
++                        clause.guarded
++                            && matches!(clause.pattern_kind, "wildcard" | "binding")
++                    })
++                    .count();
+                 serde_json::json!({
+                     "root": observation.root_ordinal,
+                     "path": observation.path,
+@@ -2311,6 +2610,39 @@ mod tests {
+                     "owner": owner,
+                     "producer_case": producer_case,
+                     "missing": observation.missing.iter().map(|case| case.name.as_str()).collect::<Vec<_>>(),
++                    "target": {
++                        "form": observation.target_facts.target_form,
++                        "direct_name": observation.target_facts.direct_name,
++                        "name_resolution": observation.target_facts.name_resolution,
++                        "formal_origin": observation.target_facts.formal_origin.as_ref().map(|origin| {
++                            serde_json::json!({
++                                "root": origin.root_ordinal,
++                                "function_path": origin.function_path,
++                                "clause": origin.clause_index,
++                                "parameter_path": origin.parameter_path,
++                                "shape": origin.shape,
++                                "type": origin.type_name,
++                                "active_plain_any": origin.shape == "simple"
++                                    && origin.type_name.as_deref() == Some("any"),
++                            })
++                        }),
++                    },
++                    "clauses": observation.clause_facts.iter().map(|clause| {
++                        serde_json::json!({
++                            "pattern": clause.pattern_kind,
++                            "guarded": clause.guarded,
++                            "span": {
++                                "start_line": clause.span.start.line,
++                                "start_column": clause.span.start.column,
++                                "end_line": clause.span.end.line,
++                                "end_column": clause.span.end.column,
++                            },
++                        })
++                    }).collect::<Vec<_>>(),
++                    "source_fallbacks": {
++                        "unguarded": unguarded_fallbacks,
++                        "guarded": guarded_fallbacks,
++                    },
+                     "wrong_owner": observation.wrong_owner.as_ref().map(|arm| {
+                         serde_json::json!({ "index": arm.index, "name": arm.name })
+                     }),
+@@ -2947,4 +3279,140 @@ mod tests {
+             .collect();
+         assert_eq!(identities.len(), observations.len());
+     }
++
++    #[test]
++    fn census_observes_direct_any_formals_and_lexical_captures() {
++        let (forms, inputs) = collected(
++            "(func inspect :args (:any response) :returns :number :body\n\
++               (match response\n\
++                 ((obj :code code) code)\n\
++                 (fallback 0)))\n\
++             (bind deferred (fn (:any response)\n\
++               (fn () (match response ((obj :code code) code) (_ 0)))))",
++        );
++        let observations = observe_forms(&forms, &inputs);
++        assert_eq!(observations.len(), 2, "{observations:#?}");
++        for observation in &observations {
++            let origin = observation
++                .target_facts
++                .formal_origin
++                .as_ref()
++                .expect("direct formal reference has an origin");
++            assert_eq!(origin.shape, "simple");
++            assert_eq!(origin.type_name.as_deref(), Some("any"));
++            assert_eq!(observation.target_facts.target_form, "direct_symbol");
++            assert_eq!(
++                observation.target_facts.name_resolution,
++                "binding_reference"
++            );
++            assert_eq!(
++                observation
++                    .clause_facts
++                    .iter()
++                    .filter(|clause| {
++                        !clause.guarded && matches!(clause.pattern_kind, "wildcard" | "binding")
++                    })
++                    .count(),
++                1
++            );
++        }
++        assert_ne!(
++            observations[0].target_facts.formal_origin, observations[1].target_facts.formal_origin,
++            "same spelling in distinct function declarations is a distinct origin"
++        );
++    }
++
++    #[test]
++    fn census_separates_aliases_shadowed_formals_and_other_annotations() {
++        let (forms, inputs) = collected(
++            "(func inspect :args (:any response) :returns :number :body\n\
++               (let (alias response)\n\
++                 (match alias (_ 0)))\n\
++               ((fn (:object response) (match response (_ 1))) response))",
++        );
++        let observations = observe_forms(&forms, &inputs);
++        assert_eq!(observations.len(), 2, "{observations:#?}");
++
++        let alias = observations
++            .iter()
++            .find(|observation| observation.target_facts.direct_name.as_deref() == Some("alias"))
++            .expect("alias match is observed");
++        assert!(alias.target_facts.formal_origin.is_none());
++
++        let shadow = observations
++            .iter()
++            .find(|observation| observation.target_facts.direct_name.as_deref() == Some("response"))
++            .expect("nested formal match is observed");
++        let origin = shadow
++            .target_facts
++            .formal_origin
++            .as_ref()
++            .expect("nested formal is identified");
++        assert_eq!(origin.shape, "simple");
++        assert_eq!(origin.type_name.as_deref(), Some("object"));
++        assert_ne!(origin.type_name.as_deref(), Some("any"));
++    }
++
++    #[test]
++    fn census_keeps_default_rest_destructured_and_raw_formals_out_of_plain_any() {
++        let (forms, inputs) = collected(
++            "(func from-default :args ((default :any response null)) :returns :any\n\
++               :body (match response (_ 0)))\n\
++             (func from-rest :args ((rest :any responses)) :returns :any\n\
++               :body (match responses (_ 0)))\n\
++             (func from-destructured :args ((object :any response)) :returns :any\n\
++               :body (match response (_ 0)))\n\
++             (bind raw (kernel:function (response) (match response (_ 0))))",
++        );
++        let observations = observe_forms(&forms, &inputs);
++        assert_eq!(observations.len(), 4, "{observations:#?}");
++        let shapes = observations
++            .iter()
++            .map(|observation| {
++                observation
++                    .target_facts
++                    .formal_origin
++                    .as_ref()
++                    .expect("formal category is identified")
++                    .shape
++            })
++            .collect::<Vec<_>>();
++        assert_eq!(shapes, ["default", "rest", "destructured", "raw"]);
++        assert!(observations.iter().all(|observation| {
++            observation
++                .target_facts
++                .formal_origin
++                .as_ref()
++                .is_none_or(|origin| {
++                    origin.shape != "simple" || origin.type_name.as_deref() != Some("any")
++                })
++        }));
++    }
++
++    #[test]
++    fn census_literal_true_guard_remains_a_guarded_fallback() {
++        let (forms, inputs) = collected(
++            "(func inspect :args (:any response) :returns :number :body\n\
++               (match response\n\
++                 (_ :when true 0)\n\
++                 (fallback :when true 1)))",
++        );
++        let observations = observe_forms(&forms, &inputs);
++        assert_eq!(observations.len(), 1, "{observations:#?}");
++        assert_eq!(observations[0].clause_facts.len(), 2);
++        assert!(
++            observations[0]
++                .clause_facts
++                .iter()
++                .all(|clause| clause.guarded)
++        );
++        assert_eq!(
++            observations[0]
++                .clause_facts
++                .iter()
++                .filter(|clause| matches!(clause.pattern_kind, "wildcard" | "binding"))
++                .count(),
++            2
++        );
++    }
+ }

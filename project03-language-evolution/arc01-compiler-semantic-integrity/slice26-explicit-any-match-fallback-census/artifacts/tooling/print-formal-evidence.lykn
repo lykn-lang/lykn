@@ -1,0 +1,38 @@
+(bind observed (JSON:parse (Deno:readTextFileSync (Deno:args:at 0))))
+(bind method (Deno:args:at 1))
+(bind totals (obj :units 0 :sites 0 :active 0 :with-fallback 0 :would-change 0))
+(bind identities (new Set))
+(bind strata (new Map))
+
+(for-of unit observed:units
+  (++ totals:units)
+  (if (= unit:stage "complete")
+    (for-of site unit:observations
+      (++ totals:sites)
+      (bind key (JSON:stringify #a(unit:id site:root site:path)))
+      (if (identities:has key)
+        (throw (new Error (template "duplicate match observation " key)))
+        (identities:add key))
+      (bind origin site:target:formal_origin)
+      (bind stratum
+        (if (= origin null) site:target:form
+          (template origin:shape ":" origin:type)))
+      (strata:set stratum (+ (?? (strata:get stratum) 0) 1))
+      (if (and (!= origin null) (= origin:shape "simple") (= origin:type "any"))
+        (block
+          (++ totals:active)
+          (if (> site:source_fallbacks:unguarded 0)
+            (++ totals:with-fallback)
+            (++ totals:would-change)))
+        null)
+      (if (or (= method "all")
+              (and (!= origin null) (= origin:shape "simple") (= origin:type "any")
+                   (= site:source_fallbacks:unguarded 0)))
+        (console:log unit:id (JSON:stringify site:path)
+          (template site:span:start_line ":" site:span:start_column)
+          site:target:direct_name stratum site:source_fallbacks:unguarded
+          site:source_fallbacks:guarded)
+        null))
+    null))
+(console:log (JSON:stringify totals))
+(console:log (JSON:stringify (Object:fromEntries strata)))

@@ -1,7 +1,7 @@
 ---
 project: project03-language-evolution
 status: research
-version: "1.88"
+version: "1.89"
 planned-release: "0.7.0"
 depends-on: ["project02-language-toolchain-alignment"]
 blocks: []
@@ -9,6 +9,15 @@ related: ["project04-c-lang", "project07-core-library-research"]
 ---
 
 # Language evolution
+
+## Arc01 S26 census checkpoint; enforcement held — 2026-12-15
+
+[Independent result](arc01-compiler-semantic-integrity/slice26-explicit-any-match-fallback-census/artifacts/checkpoint-report.md)
+records25projected direct:any missing-fallback sites in20currently accepted
+compiler inputs across13files, from1215observed source/doc inputs. All five
+census rows are verified. Four affected Book caller pages exceed the future
+10§5/§7 teaching pair and require reviewed scope. No compiler/Book enforcement
+or project/arc closure follows; Operator review remains the endpoint.
 
 ## Arc01 S26 census opened; enforcement held — 2026-12-15
 
@@ -1282,6 +1291,9 @@ with their source and status distinctions. A future
 implementation definition of done is not established by this migration.
 
 ## Version history
+
+- 2026-12-15 v1.89 — Roll up independently reconciled S26 census, concrete
+  migration footprint and held Operator decision; no implementation opening.
 
 - 2026-12-15 v1.88 — Record S26 planning/census authority, direct-any scope,
   exact isolated inputs and the explicit pre-enforcement Operator gate.
