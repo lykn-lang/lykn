@@ -1,8 +1,8 @@
 ---
 project: project08-maintenance
 slice: slice06-tail-try-contract
-status: closed
-version: "1.9"
+status: active
+version: "1.10"
 planned-release: "0.6.0"
 depends-on: []
 ---
@@ -11,9 +11,46 @@ depends-on: []
 
 Primary owner of [GitHub #12](https://github.com/lykn-lang/lykn/issues/12).
 Implicit-tail semantics delivered and independently accepted as a local candidate
-at c251364f; all3 TT rows are done. Apply the
+at c251364f; the original3 TT rows are done. Release integration is active below. Apply the
 [programme contract](../project-plan.md). The original planning-only authority
 is superseded only by the bounded authorization recorded here.
+
+## Authorized release integration continuation — 2026-12-14
+
+Duncan now explicitly requests integration into release/0.6.x, full checks,
+normal push and exact-revision hosted CI wait, then close #12 after green and
+push updated planning records. This extends the prior completed LOCAL endpoint;
+TT-01–03 retain their accepted c251364f provenance. Added TT-04/05 track the new
+integration/publication endpoint. No other branch propagation, package release,
+deployment or wider semantic work follows. Same approved separate Sol6.1/high
+CC and CDC contexts; formal source-correction count remains02/5, maximum5.
+
+Latest [integration prompt](cc-prompt-iteration06.md) preserves both #12 and
+the actual14ead3cd ordinary/async formal projection/body-hoist contracts. Source
+task/release homes are clean at c251364f/14ead3cd, with12 target-only and5
+task-only commits from e4d431b7. Before unpublished task rebase, retain recovery
+ref codex/tail-try-contract-pre-integration-c251364f. CDC owns Git integration
+operations; CC owns task conflict/product edits after explicit stable handoff.
+Rebase onto verified current release, inspect/revalidate, then fast-forward-only
+in unchanged clean release home. Recheck local/remote tips before mutable steps.
+
+Push effects inspected: release push triggers CI's six nonpublishing validation
+jobs; deno-compat and consumer-smoke do not trigger on this push. User explicitly
+authorizes those effects. Record exact pushed SHA/runURL/all six conclusions;
+close issue12 with evidence only after that intended revision is green, then
+verify live closure state. No force pushes or merge commits.
+
+Shared planning remains protected: local806dc11c differs from remote history,
+including rewritten equivalents of foreign commits; foreign CLI files remain
+untracked. Never rebase/stash/reset this shared home or publish foreign commits.
+Author issue12 updates here and explicitly commit only owned paths. Publish
+through a separately attached Git worktree/transport branch based on actual
+github/planning, cherry-picking only own d1fd7f31,ed8d533b,36bedcfd and this/new
+issue12 reconciliation commits. This transport is not a new authoring home.
+Recheck advancing remote, rebase only owned transport if needed, normal push
+the reviewed immutable SHA:planning and verify remote own records. Likewise push
+the validated immutable source SHA:release/0.6.x, not a potentially advancing
+branch name. Preserve concurrent source/planning.
 
 ## Current authorization and frozen inputs — 2026-12-14
 
@@ -250,6 +287,7 @@ work; independent review and TT-02/TT-03 remain evidence gates.
 | `cc-prompt-iteration03.md` | 2026-12-14 | Canonical CC closing-report authority after clean candidate/no-process handoff | record-only; CC source-read-only while CDC independently verifies | 0/5 |
 | `cc-prompt-iteration04.md` | 2026-12-14 | CDC-01 new adapter malformed-catch input panic; narrow guard/CLI regression | independently resolved on ef8598bc | 01/5 |
 | `cc-prompt-iteration05.md` | 2026-12-14 | CDC-02 existing logical last-operand Return role missed by tail admission; bounded adapter census | independently resolved on c251364f; local candidate accepted | 02/5 |
+| `cc-prompt-iteration06.md` | 2026-12-14 | Operator authorizes release integration/CI/issue closure and selective planning push | issued; source-grounded rebase/formal-projection composition | 02/5 retained |
 
 At dispatch CC becomes task source/index owner, CDC retains planning and
 independent review. Root remains read-only coordinator. Return intake and
@@ -317,6 +355,9 @@ independent regression review, and P03/P02 guide-book handoff. No code begins he
 
 ## Version history
 
+- 2026-12-14 v1.10: Recorded explicit release/CI/issue/planning authority,
+  protected foreign history, added integration outcome rows and preserved
+  source-grounded iteration06 before rebase; prior local acceptance retained.
 - 2026-12-14 v1.9: Closed all3 TT rows with independent final c251364f evidence,
   correction02/5 resolved, canonical close-set/retrospective and real programme
   guide/book/P03 routing. Local candidate only; no integration or external action.

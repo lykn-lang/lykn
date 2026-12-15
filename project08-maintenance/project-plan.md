@@ -1,7 +1,7 @@
 ---
 project: project08-maintenance
 status: active
-version: "1.10"
+version: "1.11"
 planned-release: null
 depends-on: []
 blocks: []
@@ -73,6 +73,15 @@ their source pins. The local slice is closed; integration is a separate gate.
 No integration, push, hosted CI, publication or
 GitHub mutation is authorized by this amendment; other programme work retains
 its own authority.
+
+**Subsequent Slice06 integration authority, 2026-12-14:** Duncan explicitly
+authorized release/0.6.x integration, full checks, normal push and exact-SHA CI,
+then close #12 after green and publish updated own planning. The
+[current integration plan](slice06-tail-try-contract/slice-plan.md#authorized-release-integration-continuation--2026-12-14)
+and iteration06 preserve recovery/rebase/fast-forward checks, formal-projection
+composition and the protected shared-planning publication route. Original local
+TT-01–03 remain done; added TT-04/05 track this expanded endpoint. No force,
+other-branch propagation, package release or foreign planning publication.
 
 ## Issue ownership and roadmap
 
@@ -183,6 +192,9 @@ every remaining obligation is accepted or transferred to a real committed home.
 
 ## Version history
 
+- 2026-12-14 v1.11: Recorded Duncan's explicit Slice06 release integration,
+  hosted CI, post-green issue closure and selective planning-push authority;
+  original local evidence retained and new outcome gates remain open.
 - 2026-12-14 v1.10: Slice06 closes its local candidate at independently accepted
   c251364f after correction02/5; replaced stale unselected-policy wording.
   Original failures and resolved corrections retain actual source pins.
