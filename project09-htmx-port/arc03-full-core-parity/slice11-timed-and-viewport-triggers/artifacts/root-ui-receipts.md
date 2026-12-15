@@ -621,3 +621,80 @@ three lifecycle routes total99 requests and three revealed routes total24.
 In particular 1144 wire remained zero and 1026/1059 each recorded exactly
 one 200 GET for every mode. Full wire snapshots are under
 `/private/tmp/lykn-p09-a03-gate.ssmkTR/s11-literality/actual/`.
+
+## Native intersection reference and outstanding threshold finding
+
+Clean source `b1e5f50a2c79ecb6c781f4e36a0ddd88be6aa929` was the exact
+intersection packet, after a pre-native property-read fix for the numerical
+array length in `f7978e78`. Only the six authorized timed fixture paths
+differed from efe. I independently ran exact absent-dist `make test-suite`
+with 1,662 tests and 76 steps, then canonical `make check` including 482
+docs, build and lint. Both exited 0, exact tree stayed clean, and logs were
+`s11-b1e5f50a-no-dist-test-suite.log` and `s11-b1e5f50a-make-check.log`.
+The product/package inputs remain identical to the independently verified c9
+stage, and this repository gate gives no new package-consumer behavior credit.
+
+On owned Deno PID 7222/session 9737 I independently verified nine actual 200
+assets against fresh fixture targets and unchanged product/upstream bodies.
+Served runner SHA256 was
+`5126202627b2cd7753936c0221dc2547efa95c0885557e8f97c21df0e7e12429`;
+observer `f736a4f0ce063347db944e4e53d44962b07ff19d22ef71169885a02ef9dbd1e2`.
+The actual HTTP complete ESM five, global three and observer one graph
+links exited 0 at
+`265805f1aba4ea2ad9474c7eacbb51b26b6fc57f4473585c64df84c9f2b73e3f`,
+`c15007936acd31e5c5c504c521e3f86bedcaa60b15b1fefc5bee861540ce63cc` and
+`b9ddff3a1f3c5f9463f06579eb02b32997fa1ef83b9b372313a9a31e7e4cdb85`.
+All 108 receiver keys across three proposed modes were zero and empty
+before navigation.
+
+The only in-app run was frozen upstream `s11-b1e5f50a-intersection-upstream-01`
+with `batch=intersection`, one native `Run intersection witnesses`. It
+displayed `Failed`. **7 of 8** actual assertions passed. All four original
+source cases and three added root/threshold controls passed. The expected
+grounded result differed on one added threshold0.5 discriminator. Candidate
+ESM and classic pages remained unvisited. Chrome identified itself as
+Chrome/158.0.0.0. The source1042 HeadlessChrome condition was false, and its
+actual supported in-app adaptation delivered `test` through native IO.
+
+| Row | Actual result |
+| --- | --- |
+| 1042 native scroll adaptation | 1 actual GET, 200, `test`; actual config event `intersect` |
+| 1240 original valid unmatched root | No syntax error or request and `Not Called` |
+| 1256 original valid threshold | No syntax error or request and `Not Called` |
+| 1272 invalid modifier | Three genuine syntax events at ordinals14–16, source absent/undefined (strictly unequal to null), zero requests and `Not Called` |
+| Valid sibling nonancestor root | Actual on-screen overlap, root.contains(target)=false, passive native ratio0/isIntersecting=false, zero requests |
+| Paired default root | Actual on-screen subject, passive native ratio1/isIntersecting=true, one 200 GET and `Requests: 1` |
+| Nested root threshold0.5 | Initial clipped and then full entry works, only one 200 GET. Frozen runner did not find a positive-ratio below-half entry with isIntersecting=true. Assertion failed with undefined actual value. |
+| Nested root threshold0 | Initial clipped passive0/false, full1/true and one GET; after 25% geometry, passive count remains two, receiver count remains one |
+
+The paired nested threshold half and zero roots had actual top40/bottom240,
+scroll height820/client height200 and measured offsets0→220→295. Both
+targets began top260/bottom360, moved to top40/bottom140 at full exposure and
+then top−35/bottom65 under the fixed root, for a 25 px visible slice of their
+100 px height. Both full passive native entries reported ratio1 and
+isIntersecting true. Threshold0.5's actual full hit produced one config/send/
+200/swap (`Requests: 1`, configuration/XHR ordinal3). The frozen receipt
+retained no selected `quarterEntry`, and did not serialize the entire raw half
+observer array. This leaves the exact below-half native flag and entry
+sequence unobserved in this run. There were three expected syntax logs from
+1272 and no other reported error or warning. The syntax trace preserved source
+presence/type; the actual `detail.error`/`detail.token` text fields were not
+serialized in this pin.
+
+The W3C issue records a Chromium implementation in which a target can have
+positive geometric overlap below a nonzero threshold while native
+`isIntersecting` is false. A primary web-platform test explicitly asserts
+that flag with a positive below-threshold ratio. This is consistent with the
+upstream htmx trace, since its native callback dispatches only when the flag
+is true. It is a source-supported explanation to check with the unfiltered
+raw entries, not a claim of a locally captured flag or proof that our runtime
+differs from upstream. [W3C issue432](https://github.com/w3c/IntersectionObserver/issues/432),
+[Web Platform Tests](https://chromium.googlesource.com/external/w3c/web-platform-tests/%2B/1dd9ba85f0856e8f3dfcb40e59f5e4edb8142d8d/intersection-observer/isIntersecting-threshold.html).
+
+All 108 direct terminal keys were reconciled. Four upstream GET200 responses
+with empty body were recorded, one each on1042, the default-root control,
+threshold0.5 and threshold0. Every other upstream case remained zero and all
+72 unvisited candidate keys stayed zero. Evidence lives under
+`/private/tmp/lykn-p09-a03-gate.ssmkTR/s11-b1e5/`. The serving lease was released
+after postflight. No native candidate pass, scope waiver, or timed-slice
+closure follows from this reference-only packet.

@@ -191,3 +191,20 @@ generated dist1662/76 and canonical make check same plus482 documentation cases,
 both exit0. These gates do not establish IO behavior; eight IO row outcomes are
 still pending. Actual c9 package/consumer proofs apply only by unchanged product
 inputs, not by an invented fresh consumer run at b1e.
+
+Actual upstream-only b1e IO is7/8; ESM/classic unexecuted. Four original rows,
+nonancestor/default root pair and threshold-zero control pass. Half-threshold
+quarterTrue entry is missing from the retained selected field and product made
+one request; full native half entries were not serialized, so native false versus
+no callback cannot be determined directly. Actual geometry has25px overlap at
+scrollTop295; no ratio-to-isIntersecting equivalence is assumed. External W3C/WPT
+corroboration is a hypothesis aid only. All108 terminal keys confirm four upstream
+GET200 (1042/half/zero/default1each), allother32 upstream and72 candidate keys0.
+Primary SHA a195ede2d27222f6b5a6d44022016a9834777f0cd25585b07b90f416dd3c14e8.
+
+The affected source is held at cap5/5. artifacts/iteration-budget-decision.md
+proposes exactly one additional runner/observer pass with complete raw native
+entries, actual syntax metadata and a return-full positive threshold control,
+upstream first/no retry/candidates conditional. No iteration04 is issued before
+explicit approval. All seven original successes, rawfailure, timing proofs and
+exact repository gates remain preserved; no TT row or S11 acceptance is inferred.

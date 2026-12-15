@@ -1,16 +1,16 @@
 ---
 status: active
-version: "1.5"
+version: "1.6"
 depends-on: [slice04-trigger-language-and-activation]
 blocks: [slice05-request-values-and-validation]
 ---
 
 # Timed and viewport trigger delivery
 
-Current work resumes cc-prompt-remaining-timed-witnesses.md after the three-mode
-e81 lifecycle10/10 packet and identical-tree metadata successor c8d14989.
-Active source branch is codex/project09-arc03-core-parity-timed-verified in the
-same assigned worktree. Original geometry remains; product c9 and all TT rows open.
+Affected IO source work is HELD at b1e5f50a after upstream7/8 and exhausted
+cap5/5. No candidate IO navigation or corrective edit is authorized pending
+the explicit Operator decision in artifacts/iteration-budget-decision.md.
+Prior proofs remain accepted only in their bounded scope; all TT rows stay open.
 
 Preserved refinement: cc-prompt-iteration01.md corrects the native-ready9919
 poll oracles before any page navigation. Remove exact-six assumptions, prove
