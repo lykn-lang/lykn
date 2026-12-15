@@ -208,3 +208,11 @@ entries, actual syntax metadata and a return-full positive threshold control,
 upstream first/no retry/candidates conditional. No iteration04 is issued before
 explicit approval. All seven original successes, rawfailure, timing proofs and
 exact repository gates remain preserved; no TT row or S11 acceptance is inferred.
+
+Operator approval now grants precisely the proposed ONE runner/observer pass,
+issued as cc-prompt-iteration04.md before source edits. Actual corrective return
+is6/5, not a reset. Old b1e7/8, candidate nonexecution and primarya195 remain
+preserved. Nine-row upstream-first/no-retry schema and same-byte conditional
+candidate replays are binding. Product/source scope is unchanged outside the
+two files; no extra cycle, integration/publication or05 source dispatch follows.
+TT dispositions remain open until actual evidence and independent full review.

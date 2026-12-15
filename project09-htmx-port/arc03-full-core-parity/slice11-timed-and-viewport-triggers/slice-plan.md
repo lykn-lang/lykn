@@ -1,16 +1,16 @@
 ---
 status: active
-version: "1.6"
+version: "1.7"
 depends-on: [slice04-trigger-language-and-activation]
 blocks: [slice05-request-values-and-validation]
 ---
 
 # Timed and viewport trigger delivery
 
-Affected IO source work is HELD at b1e5f50a after upstream7/8 and exhausted
-cap5/5. No candidate IO navigation or corrective edit is authorized pending
-the explicit Operator decision in artifacts/iteration-budget-decision.md.
-Prior proofs remain accepted only in their bounded scope; all TT rows stay open.
+The Operator approved exactly the reviewed one-pass fixture extension. Current
+assignment is cc-prompt-iteration04.md from clean b1e5f50a, actual return6/5.
+Only runner/observer may change; old7/8 is preserved, root runs upstream first
+and candidates only after9/9. No additional cycle or S05 source is authorized.
 
 Preserved refinement: cc-prompt-iteration01.md corrects the native-ready9919
 poll oracles before any page navigation. Remove exact-six assumptions, prove
@@ -388,3 +388,14 @@ runs separately from current IO source/8118, without edits, variants or retry.
 The1059 genuine-uninitialized adaptation retains fixed-timer/private-state
 scaffolding as unexecuted method detail. All six TT rows remain open pending
 complete map, final exact source gates and independent final acceptance.
+
+## Approved bounded iteration04
+
+The latest Operator turn explicitly approved the exact d22/ffdef proposal.
+cc-prompt-iteration04.md is issued BEFORE edits, actual return6/5 with no reset.
+It preserves all seven old successes, records full native entries/error metadata,
+reconciles quarter delivery with actual isIntersecting and adds one return-full
+positive phase (nine rows). One upstream Run; any unexpected/missing phase stops
+without retry or candidates; all9 required reference passes permit ESM/classic
+once each on the same bytes. This turn ends at independently accepted S11 or a
+concrete stop; do not dispatch05 source. All TT rows remain open at dispatch.

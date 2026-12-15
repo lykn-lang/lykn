@@ -85,3 +85,13 @@ negative control. If the new pass observes a different zero history, preserve
 it and stop as inconclusive for this discriminator, not a product failure;
 do not silently permit zero2 or proceed to candidates. This is the existing
 stop-on-mismatch rule, not an extra variant or changed approval request.
+
+## Explicit Operator approval
+
+The latest Operator turn approved exactly this bounded fixture-only pass in the
+same Autonomous roles, with upstream first, candidates conditional on all nine
+passes, stop on any unexpected result and no additional cycle/product change.
+CDC issues cc-prompt-iteration04.md before edits. This records actual return6/5,
+not a renewed budget. On success, independent S11 close is authorized; S05 source
+dispatch is outside this turn's endpoint. Historical proposed/held text above is
+preserved as the provenance of the approved decision.
