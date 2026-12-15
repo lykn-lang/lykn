@@ -82,3 +82,102 @@ This is one smoke POST and six inline subchecks per mode. No ledger row or
 upstream declaration is accepted wholesale by this packet. The full A
 collection/include/filter/public proxy assertion walk, B values/headers, C
 validation/multipart/options/dialogs, mixed cases and final gates remain open.
+
+## Expanded collection, proxy, value and header packet
+
+The first expanded candidate landed at `6c8357c793790aae842725b59e0e3294cf3e29cd`.
+I independently ran its exact clean, absent-dist `make test-suite` and
+canonical `make check`. Both exited 0 with 1,662 tests and 76 steps, plus
+build, lint and 482 docs in `make check`. Real build and dist, an actual
+generated-manifest consumer, cold no-import and both graphs passed. The stage
+had no fixtures. Its runtime SHA256 is
+`110682633439aa21cd6bc571e7c7dc20c0e911091f936125c6867f414761e7eb`;
+the classic IIFE from the actual staged browser entry is
+`4e8b31d54b35de33d282c03e30f7128f0d1c4c387b2e9c31296ca9ecad172ede`.
+Source-only ee161bad also passed these package and stock gates at its own
+intermediate pin. Its runtime and IIFE were
+`6b254c18a2d1374c1d47a8fc78a212a67c3110f43b8bd2515a002084562fa7ab` and
+`faa651b1a8e112a3a651f38ca68e16d6f38ff483f20a8e4e6f2a8ea855a7cdd5`.
+
+Before the first expanded browser run, I caught two source handoff commits
+with a literal escaped newline joining the two attribution records. The old
+branch `codex/project09-arc03-core-parity-timed-verified` retains both cec6
+and eef6. The source owner recreated the two scoped commits using normal Git
+commits from 6e3c and selected a new local branch
+`codex/project09-arc03-core-parity-values-verified` in the same worktree.
+I checked both new parents, the same full trees, two actual parsed trailers
+per commit, the old ref still at eef6, and zero whole-tree diffs:
+
+| Old commit | Recreated commit | Identical tree |
+| --- | --- | --- |
+| `cec6ce1e5c5e042da7306513dcbb082c3d1d22e9` | `089181d4c5b290cea9cfbd3db925a6cb1d5a6994` | `c8789256b7d34994a9c6f91c87c65df8f7bda416` |
+| `eef6d9166ee2a60aa4defeb03276f629479aa9ee` | `2d1b968d59fe4bcfb607debe0c83f62d18f7128a` | `a3ea354792c4123018b2151f57c56acfe4ceb5eb` |
+
+The product package inputs remained identical to tested 6c. There was no
+expanded browser run on its interim fixture commits or on either old ref.
+The observations below are from exact clean `2d1b968d`. They retain the earlier
+fixture-only repairs to capture proxy phase values before later mutation,
+use the source-shaped inner POST owner for include-24, and require exact
+wire body equality. These did not change product behavior. The plan accounts
+for the source metadata correction as corrective handoff 1/5.
+
+I checked that owned PID 9155 in the canonical cwd served the actual nine
+HTTP assets on `127.0.0.1:8118`, and each returned 200. They matched the
+fresh fixture outputs, independently staged product and pinned upstream.
+Both concrete-reloaded graphs linked without externals (5 ESM / 3 global)
+at SHA256 `81cd709886a43f316fea627ed325c24129c0a922f8e65a8ecf725bdb59c10195`
+and `dff5184b0cfa17f37284c1ec104efeff1abc5b881b28548abcfecb8dd43ac363`.
+Served runner SHA256 was
+`f2e8339dc4b4b55476dc24424fd044ee99b0ed44d50fda73710b1f616afbde67`.
+All nine bytes remained frozen through direct receiver postflight.
+
+All 54 receiver histories were empty before navigation. One in-app
+`Run values witnesses` click per mode followed upstream, ESM and classic
+order using `s05-2d1b968d-values-{upstream,esm,global}-01`. The runner uses
+ten programmatic DOM clicks per mode, with the API567 button contributing
+state and no request. All modes showed `22/22 checks passed`, rendered the
+expected responses and had no captured errors/warnings. Both candidate row
+vectors matched upstream after accounting for their distinct current URLs.
+
+| Subcheck group | Actual observations in every mode |
+| --- | --- |
+| Input and related form | Explicit POST and default verb read `alpha`; GET enumerates only `text`; repeated values are `first, second` in order |
+| API567 | Ordinary own keys `text, repeat, shared, omit, checked, multi`; click-phase submitter `null → buttonValue → null`; JSON and Object.assign both preserve `{"t1":"textValue"}` after removal |
+| API587 | `[rey,rey] → [rey,rey,test] → [bob,jim] → [hi,jim] → [override,jim]`; push and toString return undefined; FormData symbol tag remains FormData and Reflect.set fails |
+| Include | External form `one,two`; closest keys `closest-one,closest-two`; this keys `this-one,this-two`; inherit keys `inherit-two,inherit-one`; separate form-descendant POST below |
+| Params | Filtered/unfiltered FormData alias and their parameter proxies are distinct. Both see removal of omit and preserve repeated values. |
+
+Every nonzero key was exactly one POST in every mode. I directly
+reconciled all nine ordered bodies and seven retained origin header fields
+per mode in a 54-record terminal read. `HX-Request` was `true`;
+`Content-Type` was `application/x-www-form-urlencoded`; `HX-Current-URL`
+matched the exact page under test. The differing fields are listed below.
+
+| Key | Body | HX-Trigger | HX-Trigger-Name | HX-Target | Custom i1 header |
+| --- | --- | --- | --- | --- | --- |
+| params-65 | Identical ordered body to the first smoke above | send-values | shared | response | absent |
+| include-24 | `i1=test` | include-close-owner | absent | out-include-close | absent |
+| vals-11 | `i1=test` | vals-basic | absent | out-vals-basic | absent |
+| vars-11 | `i1=test` | vars-basic | absent | out-vars-basic | absent |
+| vals-78 | `i1=child` | vals-parent | absent | out-vals-parent | absent |
+| vals-91 | `i1=best` | vals-input | i1 | out-vals-input | absent |
+| headers-11 | empty | headers-basic | absent | out-headers-basic | test |
+| headers-57 | empty | headers-parent | absent | out-headers-parent | child |
+| headers-69 | `i1=test` | headers-input | i1 | out-headers-input | best |
+
+The remaining nine keys in each mode stayed zero. The fixtures do not claim a
+raw status field in the origin history; successful response swaps were read
+from the actual DOM. Assets, graphs, manifests and all 54+54 native receiver
+snapshots are under `/private/tmp/lykn-p09-s05-root.YfLwk4/2d1b968d-ab/`. Zero manifest SHA256
+`efe8d1791ed64bc9809f5a68c41bddce2f6fd13c4e65fba3cc07ed0e05060949`;
+terminal manifest SHA256
+`d53fe00f6fdd021d2b4af2924b93893011fb4a111cc5bfc0b8b4d92f62fa4070`.
+The lease was released after direct readback.
+
+This packet covers the explicit 22 subchecks per mode. The API567 fixture
+uses a processed plain form and a real DOM type=button click, with the
+original submitting route still a separate composition obligation.
+API587 also retains the original exact-method assertion boundaries in the
+source map. Delayed expressions, evaluation disabled, the rest of the
+68/49 collection and expression declarations, validation, multipart and
+dialogs still require their own verification. No full RV row is inferred.

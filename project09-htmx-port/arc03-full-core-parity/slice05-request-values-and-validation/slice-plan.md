@@ -1,6 +1,6 @@
 ---
 status: active
-version: "1.2"
+version: "1.3"
 depends-on: [slice11-timed-and-viewport-triggers]
 blocks: [slice06-request-coordination-and-failures]
 ---
@@ -158,3 +158,12 @@ reachable. Product inputs equal6c, preserving only their actual package/gate
 applicability. Compilerfede/419e and all behavior/assertions are unchanged.
 Owned fixture is being restarted for fresh asset/graph/key proof; B CUA still
 unrun at this lease checkpoint. Version1.2 records the validated source lease.
+
+Original C1 is issued in iteration04 at clean2d1b968d after root's actual
+expanded22/22 in all three modes and54+54 key reads/27 exactPOST; root primary
+d1508818 retains the full limits. No full A68/B49 or RV closure is inferred.
+C1 is validation/multipart/native options in separate arc03-validation fixtures;
+C2 real confirm/prompt7+2 stays pending, prepared in parallel. Exact timeout11
+lifecycle stays named06; C1 actual native option assignment is distinct. This
+is original scope, not a corrective return; metadata count remains1/5.
+Version1.3 records this executable tranche to avoid waiting on ancillary work.
