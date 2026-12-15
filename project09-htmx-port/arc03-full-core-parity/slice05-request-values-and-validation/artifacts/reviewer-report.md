@@ -464,3 +464,10 @@ open:
   after the remaining authorized work.
 
 No whole ledger row or the S05 slice is accepted by this finite packet.
+
+### Receiver count correction
+
+In the preceding finite-C1 section, “57 terminal histories per mode” should
+read 57 total mode-qualified receiver keys and terminal reads across all three
+modes, 19 per mode. The receipt records 57 initial-zero reads plus 57 terminal
+reads total. The 17 sends per mode remain correct.
