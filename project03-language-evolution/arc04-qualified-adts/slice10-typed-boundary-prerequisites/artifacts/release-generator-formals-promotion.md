@@ -26,6 +26,9 @@ was reproduced with a fresh local Deno cache. The failure happened
 while starting the test writer, before generator behavior could run.
 [GitHub Actions run 49659779801](https://github.com/lykn-lang/lykn/actions/runs/49659779801)
 
+The [test-only CI repair](release-generator-cold-ci-repair.md) passed
+fresh independent checks and all six hosted jobs at `6f1376ba`.
+
 The [release replay packet](release-generator-formals-replay.tar.gz)
 contains 1,386 files with SHA-256
 `bfa4f2cb9b43d71cc7f348f361df818ecae3c88e2908e418ca40e3ec9d929ad6`. Extraction
