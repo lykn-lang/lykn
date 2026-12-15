@@ -600,28 +600,157 @@
         null)
       (if (> specs:length 0) specs (default-trigger-specs element)))))
 
-(func append-control-value
-  :args (:any form-data :any element)
-  :returns :void
-  :body
-  (bind name (element:getAttribute "name"))
-  (bind kind (if element:type (element:type:toLowerCase) ""))
-  (bind disabled-fieldset (element:closest "fieldset[disabled]"))
-  (if (or (not (element:matches "input,select,textarea"))
-        (= name null) (= name "") (= (typeof element:value) "undefined") element:disabled disabled-fieldset
-        (= kind "button") (= kind "submit") (= kind "reset") (= kind "image") (= kind "file"))
-    null
-    (if (and (or (= kind "checkbox") (= kind "radio")) (not element:checked))
-      null
-      (if (and (= element:tagName "SELECT") element:multiple)
-        (for-of option (element:querySelectorAll "option:checked")
-          (form-data:append name option:value))
-        (form-data:append name element:value)))))
-
-(func request-form-data
-  :args (:any element :string verb)
+(func get-related-form
+  :args (:any element)
   :returns :any
   :body
+  (or element:form (element:closest "form")))
+
+(func find-this-element
+  :args (:any element :string attribute)
+  :returns :any
+  :body
+  (bind current (cell element))
+  (bind found (cell null))
+  (while (and (express current) (= (express found) null))
+    (if (!= (attr-value (express current) attribute) null)
+      (reset! found (express current))
+      (reset! current (parent-elt (express current)))))
+  (express found))
+
+(func find-attribute-targets
+  :args (:any element :string attribute)
+  :returns :array
+  :body
+  (bind selector (closest-attr element attribute))
+  (if (not selector)
+    #a()
+    (if (= selector "this")
+      #a((find-this-element element attribute))
+      (do
+        (bind result (query-selector-all-ext element selector false))
+        (bind inherit-regex (new RegExp "(^|,)\\s*inherit\\s*(,|$)"))
+        (if (inherit-regex:test selector)
+          (do
+            (bind current (cell (parent-elt element)))
+            (bind ancestor (cell null))
+            (while (and (express current) (= (express ancestor) null))
+              (if (!= (attr-value (express current) attribute) null)
+                (reset! ancestor (express current))
+                (reset! current (parent-elt (express current)))))
+            (if (express ancestor)
+              (for-of inherited (find-attribute-targets (express ancestor) attribute)
+                (result:push inherited))
+              null))
+          null)
+        result))))
+
+(func have-seen-node
+  :args (:array processed :any element)
+  :returns :boolean
+  :body
+  (processed:includes element))
+
+(func should-include-input
+  :args (:any element)
+  :returns :boolean
+  :body
+  (if (not (instanceof element Element))
+    false
+    (do
+  (bind name (raw-attr element "name"))
+  (bind kind (if element:type (element:type:toLowerCase) ""))
+  (bind disabled-fieldset (element:closest "fieldset[disabled]"))
+  (if (or (= name "") (= name null) (= (typeof name) "undefined")
+        element:disabled disabled-fieldset
+        (= kind "button") (= kind "submit") (= element:tagName "image")
+        (= element:tagName "reset") (= element:tagName "file"))
+    false
+    (if (or (= kind "checkbox") (= kind "radio"))
+      element:checked
+      true)))))
+
+(func get-value-from-input
+  :args (:any element)
+  :returns :any
+  :body
+  (if (and (instanceof element HTMLSelectElement) element:multiple)
+    (-> (element:querySelectorAll "option:checked")
+      (Array:from)
+      (:map (fn (:any option) option:value)))
+    (if (and (instanceof element HTMLInputElement) element:files)
+      (Array:from element:files)
+      element:value)))
+
+(func add-value-to-form-data
+  :args (:any form-data :any name :any value)
+  :returns :void
+  :body
+  (if (and (!= name null) (!= (typeof name) "undefined")
+        (!= value null) (!= (typeof value) "undefined"))
+    (if (Array:isArray value)
+      (for-of item value (form-data:append name item))
+      (form-data:append name value))
+    null))
+
+(func remove-value-from-form-data
+  :args (:any form-data :any name :any value)
+  :returns :void
+  :body
+  (if (and (!= name null) (!= (typeof name) "undefined")
+        (!= value null) (!= (typeof value) "undefined"))
+    (do
+      (bind values (form-data:getAll name))
+      (bind remaining
+        (values:filter (fn (:any item)
+          (if (Array:isArray value)
+            (not (value:includes item))
+            (!= item value)))))
+      (form-data:delete name)
+      (for-of item remaining (form-data:append name item)))
+    null))
+
+(func process-input-value
+  :args (:array processed :any form-data :array errors :any element :boolean validate)
+  :returns :void
+  :body
+  (if (or (= element null) (= (typeof element) "undefined") (have-seen-node processed element))
+    null
+    (do
+      (processed:push element)
+      (if (should-include-input element)
+        (add-value-to-form-data form-data (raw-attr element "name") (get-value-from-input element))
+        null)
+      (if (instanceof element HTMLFormElement)
+        (do
+          (for-of input element:elements
+            (if (have-seen-node processed input)
+              (remove-value-from-form-data form-data (raw-attr input "name") (get-value-from-input input))
+              (processed:push input)))
+          (bind native-form-data (new FormData element))
+          (for-of (array name value) (native-form-data:entries)
+            (if (and (instanceof value File) (= value:name ""))
+              null
+              (add-value-to-form-data form-data name value))))
+        null)
+      null)))
+
+(func override-form-data
+  :args (:any receiver :any donor)
+  :returns :any
+  :body
+  (for-of name (donor:keys) (receiver:delete name))
+  (for-of (array name value) (donor:entries) (receiver:append name value))
+  receiver)
+
+(func get-input-values
+  :args (:any element :string verb)
+  :returns :object
+  :body
+  (bind processed #a())
+  (bind form-data (new FormData))
+  (bind priority-form-data (new FormData))
+  (bind errors #a())
   (bind element-data (get-internal-data element))
   (bind last-button (cell element-data:lastButtonClicked))
   (if (and (express last-button) (not (body-contains (express last-button))))
@@ -629,59 +758,79 @@
       (set! element-data:lastButtonClicked null)
       (reset! last-button null))
     null)
+  (if (!= verb "get")
+    (process-input-value processed priority-form-data errors (get-related-form element) false)
+    null)
+  (process-input-value processed form-data errors element false)
   (bind submitter
     (if (express last-button) (express last-button)
       (if (= element:tagName "BUTTON") element
-        (if (and (= element:tagName "INPUT") (= (element:getAttribute "type") "submit")) element null))))
-  (bind related-form (if (element:matches "form") element (?? element:form (element:closest "form"))))
-  (bind form-data
-    (if (element:matches "form")
-      (new FormData element)
-      (if (and related-form (!= verb "get"))
-        (new FormData related-form)
-        (new FormData))))
-  (if (or (= related-form null) (and (not (element:matches "form")) (= verb "get")))
-    (append-control-value form-data element))
+        (if (and (= element:tagName "INPUT") (= (raw-attr element "type") "submit")) element null))))
   (if submitter
+    (add-value-to-form-data priority-form-data (raw-attr submitter "name") submitter:value)
+    null)
+  (for-of node (find-attribute-targets element "hx-include")
     (do
-      (bind submitter-name (submitter:getAttribute "name"))
-      (if (and (!= submitter-name null) (!= submitter-name ""))
+      (process-input-value processed form-data errors node false)
+      (bind descendants-root
+        (if node:querySelectorAll node (if (= node window) document null)))
+      (if (and descendants-root
+            (not (and (instanceof node Element) (node:matches "form"))))
+        (for-of descendant (descendants-root:querySelectorAll "input,select,textarea")
+          (process-input-value processed form-data errors descendant false))
+        null)))
+  (override-form-data form-data priority-form-data)
+  (obj :errors errors :formData form-data :values (make-form-data-proxy form-data)))
+
+(func filter-form-data
+  :args (:any form-data :any element)
+  :returns :any
+  :body
+  (bind parameters (closest-attr element "hx-params"))
+  (if (or (= parameters null) (= (typeof parameters) "undefined") (= parameters "") (= parameters "*"))
+    form-data
+    (if (= parameters "none")
+      (new FormData)
+      (if (parameters:startsWith "not ")
         (do
-          (if (= verb "get")
-            (form-data:delete submitter-name))
-          (form-data:append submitter-name submitter:value)))))
-  form-data)
+          (bind excluded-names (parameters:slice 4))
+          (for-of name (excluded-names:split ",")
+            (form-data:delete (name:trim)))
+          form-data)
+        (do
+          (bind filtered (new FormData))
+          (for-of name (parameters:split ",")
+            (bind key (name:trim))
+            (if (form-data:has key)
+              (for-of value (form-data:getAll key)
+                (filtered:append key value))
+              null))
+          filtered)))))
 
 (func form-data-proxy-get
-  :args (:any form-data :any target :any key :any receiver)
+  :args (:any form-data :any target :any key)
   :returns :any
   :body
   (if (= (typeof key) "symbol")
-    (if (= key Symbol:iterator)
-      (fn () (form-data:entries))
-      (Reflect:get target key receiver))
     (do
-      (bind methods
-        (obj
-          :get (fn (:string name) (form-data:get name))
-          :getAll (fn (:string name) (form-data:getAll name))
-          :has (fn (:string name) (form-data:has name))
-          :set (fn (:string name :any value) (form-data:set name value))
-          :append (fn (:string name :any value) (form-data:append name value))
-          :delete (fn (:string name) (form-data:delete name))
-          :entries (fn () (form-data:entries))
-          :keys (fn () (form-data:keys))
-          :values (fn () (form-data:values))
-          :forEach (fn (:function callback) (form-data:forEach callback))
-          :toJSON (fn () (Object:fromEntries form-data))))
-      (bind method (get methods key))
-      (if method
-        method
+      (bind value (Reflect:get target key target))
+      (if (= (typeof value) "function")
+        (fn ((rest :any args)) (Reflect:apply value form-data args))
+        value))
+    (do
+      (if (= key "toJSON")
+        (fn () (Object:fromEntries form-data))
         (do
+          (bind native-value (Reflect:get target key target))
+          (if native-value
+            (if (= (typeof native-value) "function")
+              (fn ((rest :any args)) (Reflect:apply native-value form-data args))
+              native-value)
+            (do
           (bind values (form-data:getAll key))
           (if (= values:length 0)
             (get globalThis "undefined")
-            (if (= values:length 1) (get values 0) (form-data-array-proxy form-data key values))))))))
+            (if (= values:length 1) (get values 0) (form-data-array-proxy form-data key values))))))))))
 
 (func sync-form-data-array
   :args (:any form-data :string name :any values)
@@ -709,12 +858,35 @@
                 (Reflect:apply value target args)
                 (sync-form-data-array form-data name target)
                 (get globalThis "undefined"))
-              value)))
+              (if (and value (= value:length 1))
+                (get value 0)
+                value))))
       :set
         (fn (:any target :any key :any value)
           (bind accepted (Reflect:set target key value))
           (sync-form-data-array form-data name target)
           accepted))))
+
+(func append-object-value
+  :args (:any form-data :string name :any value)
+  :returns :void
+  :body
+  (if (and value (= (typeof value:forEach) "function"))
+    (value:forEach (fn (:any item) (form-data:append name item)))
+    (if (and (= (typeof value) "object") (not (instanceof value Blob)))
+      (form-data:append name (JSON:stringify value))
+      (form-data:append name value))))
+
+(func set-form-data-proxy-value
+  :args (:any form-data :any key :any value)
+  :returns :boolean
+  :body
+  (if (!= (typeof key) "string")
+    false
+    (do
+      (form-data:delete key)
+      (append-object-value form-data key value)
+      true)))
 
 (func make-form-data-proxy
   :args (:any form-data)
@@ -724,22 +896,20 @@
     (obj
       :get
         (fn (:any target :any key :any receiver)
-          (form-data-proxy-get form-data target key receiver))
+          (form-data-proxy-get form-data target key))
       :set
-        (fn (:any target :string key :any value)
-          (if (Array:isArray value)
-            (do
-              (form-data:delete key)
-              (for-of item value
-                (form-data:append key item)))
-            (do
-              (form-data:delete key)
-              (form-data:append key value)))
-          true)
+        (fn (:any target :any key :any value)
+          (set-form-data-proxy-value form-data key value))
       :deleteProperty
-        (fn (:any target :string key)
-          (form-data:delete key)
-          true))))
+        (fn (:any target :any key)
+          (if (= (typeof key) "string") (form-data:delete key) null)
+          true)
+      :ownKeys
+        (fn (:any target)
+          (Reflect:ownKeys (Object:fromEntries target)))
+      :getOwnPropertyDescriptor
+        (fn (:any target :any property)
+          (Reflect:getOwnPropertyDescriptor (Object:fromEntries target) property)))))
 
 (func append-param
   :args (:string output :string name :any value)
@@ -768,9 +938,7 @@
       (for-of key (Object:keys parameters)
         (do
           (bind value (get parameters key))
-          (if (Array:isArray value)
-            (for-of item value (form-data:append key item))
-            (form-data:append key value))))
+          (append-object-value form-data key value)))
       form-data)))
 
 (func same-origin-path
@@ -1395,7 +1563,9 @@
         (do
           (if (or (= (express path) null) (= (express path) ""))
             (reset! path location:href))
-          (bind form-data (request-form-data element (express verb)))
+          (bind input-values (get-input-values element (express verb)))
+          (bind unfiltered-form-data input-values:formData)
+          (bind form-data (filter-form-data unfiltered-form-data element))
           (bind headers (obj))
           (Object:defineProperty headers "HX-Request" (obj :value "true" :enumerable true :configurable true :writable true))
           (Object:defineProperty headers "HX-Trigger" (obj :value (element:getAttribute "id") :enumerable true :configurable true :writable true))
@@ -1411,13 +1581,13 @@
               :useUrlParams use-url-params
               :formData form-data
               :parameters (make-form-data-proxy form-data)
-              :unfilteredFormData form-data
-              :unfilteredParameters (make-form-data-proxy form-data)
+              :unfilteredFormData unfiltered-form-data
+              :unfilteredParameters (make-form-data-proxy unfiltered-form-data)
               :headers headers
               :elt element
               :target target
               :verb (express verb)
-              :errors #a()
+              :errors input-values:errors
               :withCredentials false
               :timeout 0
               :path (express path)
@@ -1791,7 +1961,15 @@
           "{opacity:1;visibility: visible;transition: opacity 200ms ease-in}</style>"))))
   null)
 
-(bind htmx (obj :version version :config config :process process))
+(func htmx-values
+  :args (:any element :any verb)
+  :returns :any
+  :body
+  (bind method (if verb verb "post"))
+  (bind input-values (get-input-values element method))
+  input-values:values)
+
+(bind htmx (obj :version version :config config :process process :values htmx-values))
 
 (exports version config process htmx)
 
