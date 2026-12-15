@@ -3,7 +3,7 @@ project: project03-language-evolution
 arc: arc04-qualified-adts
 slice: slice10-typed-boundary-prerequisites
 status: active
-version: "1.5"
+version: "1.6"
 depends-on: [slice08-native-resolved-owner-case-unit, slice09-public-resolved-owner-case-unit]
 ---
 
@@ -29,6 +29,13 @@ parameter proof with Luna 6 High and independent Sol 6.1 High.
 The [formal-parameter proof](artifacts/formal-parameter-proof.md)
 records the independently reproduced scope discriminator and generator
 setup mechanism. Formal-parameter code generation remains open.
+[Delivery 03](cc-prompt-iteration03.md) starts from the refreshed release
+and corrects the native binding facts for defaults below a formal
+destructuring pattern, a prerequisite for using existing lexical
+ownership in ordinary-callable lowering.
+The [ordinary lowering design](artifacts/ordinary-formal-lowering-design.md)
+identifies where to reuse the expanded binding facts and gives the
+independent live-binding, rest and constructor witness.
 
 Luna completed the source and fixture intake. Sol independently checked
 the source and Book pins, existing predicate and assertion paths, and
@@ -118,3 +125,5 @@ Arc06.
 - 2026-12-14 v1.5. Record the ordinary parameter/body scope and generator
   formal-phase mechanism proofs, preserving the implementation and
   iterator obligations.
+- 2026-12-14 v1.6. Open the bounded native nested-default binding
+  prerequisite at `1f538e33` with the existing Autonomous Mode roles.
