@@ -1,10 +1,13 @@
 # Typed guard and boundary prerequisites ledger
 
-The Operator authorized [D19](cc-prompt-iteration19.md) as a proof-only endpoint
-on release `c12e0da7` and the actual published `a1145d81` writers. It tests live
-default bindings and call-time body-var seeding excluded from the parallel
-bounded checkpoint. No source or Book edits are authorized in this pass.
-Existing row dispositions and both issued prompt histories are preserved.
+The [D19 mechanism proof](artifacts/generator-live-binding-proof.md) is
+independently accepted for the fixed named synchronous witness, using release
+`c12e0da7` as oracle and actual `a1145d81` writers. It proves the tested live
+leaf binding and call-time body-var seed excluded from the parallel bounded
+checkpoint. Its correction, exact inputs and stdout are preserved. The proof
+endpoint is complete, with no compiler or Book edits and no publication.
+TB-02 feasibility advances while Source adoption, wider classes and existing
+open row dispositions remain unchanged. Both prompt histories survive.
 
 Opened 2026-12-14 from published release `7a5db687`.
 [Plan](slice-plan.md) · [Initial CC prompt](cc-prompt.md)

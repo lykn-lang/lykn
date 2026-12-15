@@ -3,7 +3,7 @@ project: project03-language-evolution
 arc: arc04-qualified-adts
 slice: slice10-typed-boundary-prerequisites
 status: active
-version: "1.30"
+version: "1.31"
 depends-on: [slice08-native-resolved-owner-case-unit, slice09-public-resolved-owner-case-unit]
 ---
 
@@ -227,7 +227,17 @@ Their delivery records retain the individual issue and verification history.
 | `cc-prompt-iteration16.md` | iteration15 | Issued 2026-12-15, host primitive independently accepted, production held |
 | `cc-prompt-iteration17.md` | iteration16 | Issued 2026-12-15 after explicit void decision, independently accepted at `4b951146` |
 | `cc-prompt-iteration18.md` | iteration17 | Issued 2026-12-15, paired void Book delta accepted at `7f1def67` with final compiler re-pin |
-| `cc-prompt-iteration19.md` | iteration16 and iteration18 | Issued 2026-12-15, one live-default generator proof on current release and actual published writers, no emitter edits |
+| `cc-prompt-iteration19.md` | iteration16 and iteration18 | Issued 2026-12-15, named synchronous live-binding mechanism independently accepted as feasibility evidence, no emitter edits |
+| `cc-prompt-iteration19-correction01.md` | iteration19 | Same mechanism, lexical initializer and unused seed cleanup independently replayed through both actual writers |
+
+The [D19 proof](artifacts/generator-live-binding-proof.md) is independently
+accepted for the fixed named synchronous witness. Actual native and public
+writers agree on shared leaf mutations, call-time body-var seeding, guard
+ownership and the tested callable observations. Exact Lykn inputs and stdout
+are retained in the replay archive. This completes the authorized proof without
+changing compiler or Book files. Source adoption, explicit default host-reference
+tests and wider classes remain open. TB-02, TB-04 and TB-05 retain their status.
+No implementation or publication follows from this acceptance.
 
 ## Outcome
 
@@ -289,6 +299,10 @@ lands. S11 supplies nominal examples and the broader audit remains with
 Arc06.
 
 ## Version history
+
+- 2026-12-15 v1.31. Accept the independently replayed named synchronous
+  binding proof and conformance correction while retaining Source adoption
+  and the remaining S10 obligations as open work.
 
 - 2026-12-15 v1.30. Open one live-default generator proof after reconciling
   the parallel published bounded checkpoint without replacing issued history.
