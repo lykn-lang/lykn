@@ -76,3 +76,12 @@ iteration: “At the cap without convergence, surface the need for re-scoping or
 explicit operator decision rather than silently issuing more work.” Existing
 whole-arc Autonomous authority continues around that explicit gate; it does not
 reset the cap. This record is the reviewable proposal, not an issued prompt.
+
+Clarifications from independent proposal review: the core's `found` guard is
+inside each native callback and resets per callback, so a later return-full
+positive entry can trigger again on the same owner. The already-observed zero
+control has only initial false/full true entries and remains a required count1
+negative control. If the new pass observes a different zero history, preserve
+it and stop as inconclusive for this discriminator, not a product failure;
+do not silently permit zero2 or proceed to candidates. This is the existing
+stop-on-mismatch rule, not an extra variant or changed approval request.
