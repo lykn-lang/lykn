@@ -12,7 +12,7 @@ use std::{
 
 use crate::analysis::pattern::{DeconPattern, deconstruct_pattern};
 use crate::ast::{
-    sexpr::SExpr,
+    sexpr::{NameRes, SExpr},
     surface::{MatchClause, Pattern, SurfaceForm},
 };
 use crate::codegen::names::to_js_identifier;
@@ -66,11 +66,13 @@ pub(super) struct MatchObservation {
     pub(super) missing: Vec<MissingCase>,
     pub(super) wrong_owner: Option<WrongOwnerArm>,
     pub(super) pending_diagnostics: Vec<crate::diagnostics::Diagnostic>,
+    pub(super) explicit_any_diagnostic: Option<crate::diagnostics::Diagnostic>,
 }
 
 #[derive(Clone, Debug, Default)]
 pub(super) struct ProducerScope {
     shadowed: HashSet<String>,
+    explicit_any_formals: HashSet<String>,
     opaque_eval: Rc<Cell<bool>>,
     invalidated_producers: Rc<RefCell<HashSet<String>>>,
     deferred_callables: Vec<HashSet<String>>,
@@ -78,7 +80,9 @@ pub(super) struct ProducerScope {
 
 impl ProducerScope {
     pub(super) fn shadow(&mut self, name: impl Into<String>) {
-        self.shadowed.insert(name.into());
+        let name = name.into();
+        self.explicit_any_formals.remove(&name);
+        self.shadowed.insert(name);
     }
 
     fn invalidate_producer(&self, name: impl Into<String>) {
@@ -89,6 +93,9 @@ impl ProducerScope {
         let mut callable = self.clone();
         for declarations in &self.deferred_callables {
             callable.shadowed.extend(declarations.iter().cloned());
+            for name in declarations {
+                callable.explicit_any_formals.remove(name);
+            }
         }
         callable.deferred_callables.clear();
         callable
@@ -113,6 +120,14 @@ pub(super) fn observe_match(
     else {
         return None;
     };
+
+    let explicit_any_subject = target.name_res() == NameRes::BindingRef
+        && target
+            .as_atom()
+            .is_some_and(|name| scope.explicit_any_formals.contains(name));
+    let explicit_any_diagnostic = explicit_any_subject
+        .then(|| super::match_check::check_explicit_any_fallback(form))
+        .flatten();
 
     let mut proof = prove_subject(target, scope, forms, collected);
     if let SubjectProof::Proven {
@@ -153,6 +168,7 @@ pub(super) fn observe_match(
         missing,
         wrong_owner,
         pending_diagnostics: Vec::new(),
+        explicit_any_diagnostic,
     };
     if matches!(observation.proof, SubjectProof::Proven { .. }) {
         observation.pending_diagnostics = super::match_check::check_proved_match(
@@ -1035,6 +1051,15 @@ fn visit_surface_clause(
     for param in params {
         for name in param.bound_names() {
             clause_scope.shadow(name);
+        }
+    }
+    for param in params {
+        if let crate::ast::surface::ParamShape::Simple(param) = param
+            && param.type_ann.name == "any"
+            && param.default_value.is_none()
+            && !param.is_rest
+        {
+            clause_scope.explicit_any_formals.insert(param.name.clone());
         }
     }
     for (index, param) in params.iter().enumerate() {
@@ -2138,6 +2163,121 @@ mod tests {
 (bind worker (new Worker))
              (console:log (+ root-value let-value call-value (if conditional-value 1 0) (if logical-value 1 0) nested-value (contracted 18) lambda-value worker:value (worker:read)))
 "#;
+
+    fn analyze_source(
+        source: &str,
+    ) -> Result<super::super::AnalyzedUnit, super::super::AnalysisFailure> {
+        let parsed = reader::read(source).expect("source parses");
+        let resolved = resolver::resolve(&parsed);
+        let forms = classifier::classify(&resolved).expect("source classifies");
+        super::super::analyze(forms)
+    }
+
+    #[test]
+    fn explicit_any_match_with_constructor_rows_requires_source_fallback() {
+        let failure = analyze_source(
+            "(type Shape (Filled :number amount) Empty)\n\
+             (func inspect :args (:any response) :returns :any\n\
+               :body (match response ((Filled amount) amount) (Empty 0)))",
+        )
+        .expect_err("constructor rows do not close an explicit :any subject");
+        let errors: Vec<_> = failure
+            .diagnostics()
+            .iter()
+            .filter(|diagnostic| diagnostic.severity == crate::diagnostics::Severity::Error)
+            .collect();
+        assert_eq!(
+            errors.len(),
+            1,
+            "expected one primary diagnostic: {errors:?}"
+        );
+        assert_eq!(
+            errors[0].message,
+            "non-exhaustive match: an explicit :any subject requires an unguarded fallback"
+        );
+        assert_eq!(
+            errors[0].suggestion.as_deref(),
+            Some("add an unguarded wildcard `_` or binding clause")
+        );
+        assert_eq!(errors[0].span.start.line, 3);
+        assert_eq!(errors[0].span.start.column, 7);
+    }
+
+    #[test]
+    fn explicit_any_guarded_catchall_is_partial_but_binding_is_a_fallback() {
+        let guarded = analyze_source(
+            "(func inspect :args (:any response) :returns :any\n\
+               :body (match response (_ :when true null)))",
+        )
+        .expect_err("guarded rows are conservatively partial, even for literal true");
+        let guarded_errors: Vec<_> = guarded
+            .diagnostics()
+            .iter()
+            .filter(|diagnostic| diagnostic.severity == crate::diagnostics::Severity::Error)
+            .collect();
+        assert_eq!(guarded_errors.len(), 1);
+        assert_eq!(
+            guarded_errors[0].message,
+            "non-exhaustive match: an explicit :any subject requires an unguarded fallback"
+        );
+
+        analyze_source(
+            "(func inspect :args (:any response) :returns :any\n\
+               :body (match response ((Unknown value) value)\n\
+                 (selected-value selected-value)))",
+        )
+        .expect("an unguarded binding catches every input without validating constructor rows");
+    }
+
+    #[test]
+    fn explicit_any_formal_survives_lexical_capture_but_not_local_shadowing() {
+        let captured = analyze_source(
+            "(func inspect :args (:any response) :returns :any\n\
+               :body (fn () (match response ((Filled value) value))))",
+        )
+        .expect_err("a closure captures the same :any formal");
+        let captured_errors: Vec<_> = captured
+            .diagnostics()
+            .iter()
+            .filter(|diagnostic| diagnostic.severity == crate::diagnostics::Severity::Error)
+            .collect();
+        assert_eq!(captured_errors.len(), 1);
+
+        analyze_source(
+            "(func inspect :args (:any response) :returns :any\n\
+               :body (let (response response)\n\
+                 (match response ((Filled value) value))))",
+        )
+        .expect("the same spelling is open only while its formal binding is current");
+
+        analyze_source(
+            "(func inspect :args (:any response) :returns :any\n\
+               :body (let (alias response)\n\
+                 (match alias ((Filled value) value) (Empty 0))))",
+        )
+        .expect("an alias is not the direct binding identity of the formal");
+    }
+
+    #[test]
+    fn explicit_any_requirement_survives_closed_proof_invalidation() {
+        let failure = analyze_source(
+            "(type Shape (Filled :number amount) Empty)\n\
+             (func inspect :args (:any response) :returns :any\n\
+               :body (match response ((Filled amount) amount) (Empty 0)))\n\
+             (eval \"runtime mutation\")",
+        )
+        .expect_err("unit-wide opaque evaluation cannot clear the open requirement");
+        let errors: Vec<_> = failure
+            .diagnostics()
+            .iter()
+            .filter(|diagnostic| diagnostic.severity == crate::diagnostics::Severity::Error)
+            .collect();
+        assert_eq!(errors.len(), 1);
+        assert_eq!(
+            errors[0].message,
+            "non-exhaustive match: an explicit :any subject requires an unguarded fallback"
+        );
+    }
 
     #[test]
     fn s25_native_observation_request_report() {

@@ -203,6 +203,9 @@ pub fn analyze(forms: Vec<SurfaceForm>) -> Result<AnalyzedUnit, AnalysisFailure>
                     .diagnostics
                     .append(&mut observation.pending_diagnostics);
             }
+            if let Some(diagnostic) = observation.explicit_any_diagnostic.take() {
+                collected.diagnostics.push(diagnostic);
+            }
         }
         if !proved_direct_root {
             collected.diagnostics.extend(form.check(

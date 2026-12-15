@@ -100,6 +100,7 @@
     :returns
     :number
     :body
-    (match shape ((Circle r) (* 3 r r)) ((Rect w h) (* w h))))
+    (match shape ((Circle r) (* 3 r r)) ((Rect w h) (* w h))
+      (_ (do (throw (new Error "area: received a value outside Shape"))))))
   (is-equal (area (Circle 10)) 300)
   (is-equal (area (Rect 3 4)) 12))

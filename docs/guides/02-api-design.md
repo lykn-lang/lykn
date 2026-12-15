@@ -352,7 +352,8 @@ values, field validation, and work with `match`.
 (func area :args (:any shape) :returns :number :body
   (match shape
     ((Circle r) (* Math:PI (* r r)))
-    ((Rect w h) (* w h))))
+    ((Rect w h) (* w h))
+    (_ (do (throw (new Error "area: value is outside Shape"))))))
 ```
 
 **When to use `class` instead**: When you need `instanceof` checks,
@@ -870,15 +871,17 @@ them, instead of class inheritance hierarchies.
 (func area :args (:any shape) :returns :number :body
   (match shape
     ((Circle r) (* Math:PI (* r r)))
-    ((Rect w h) (* w h))))
+    ((Rect w h) (* w h))
+    (_ (do (throw (new Error "area: value is outside Shape"))))))
 
 (func perimeter :args (:any shape) :returns :number :body
   (match shape
     ((Circle r) (* 2 Math:PI r))
-    ((Rect w h) (* 2 (+ w h)))))
+    ((Rect w h) (* 2 (+ w h)))
+    (_ (do (throw (new Error "perimeter: value is outside Shape"))))))
 
 ;; Adding a new operation doesn't touch the type definition
-;; Adding a new variant forces updating all match expressions (exhaustiveness)
+;; Fresh, proved local matches check when a variant is added.
 ```
 
 ```lykn
@@ -891,9 +894,10 @@ them, instead of class inheritance hierarchies.
 
 **Rationale**: `type` + `func` separates data from operations. Adding
 a new operation (like `perimeter`) requires no changes to existing
-code. Adding a new variant forces all `match` expressions to be
-updated — the compiler flags missing cases. Class hierarchies couple
-data and behavior, making extension in either direction harder.
+code. The compiler checks new variants in fresh, proved local ADT
+matches. A direct `:any` input still needs an unguarded source fallback
+because its caller may pass a value outside the ADT. Class hierarchies
+couple data and behavior, making extension in either direction harder.
 
 **See also**: `01-core-idioms.md` ID-30
 

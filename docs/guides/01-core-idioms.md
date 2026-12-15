@@ -1035,7 +1035,8 @@ exhaustive pattern matching.
 (func handle-result :args (:any r) :returns :string :body
   (match r
     ((Ok v) (template "Success: " v))
-    ((Err msg) (template "Error: " msg))))
+    ((Err msg) (template "Error: " msg))
+    (_ (do (throw (new Error "handle-result: value is outside Result"))))))
 ```
 
 **Pattern types** (`00-lykn-surface-forms.md`):
@@ -1058,7 +1059,8 @@ exhaustive pattern matching.
 (func handle-result :args (:any r) :returns :string :body
   (match r
     ((Ok v) (template "Success: " v))
-    ((Err msg) (template "Error: " msg))))
+    ((Err msg) (template "Error: " msg))
+    (_ (do (throw (new Error "handle-result: value is outside Result"))))))
 
 (consl:log-lines #a((handle-result (Ok 42)) (handle-result (Err "not found"))))
 ```
@@ -1067,9 +1069,9 @@ The helper emits `Success: 42` and `Error: not found` as separate native
 console entries.
 
 **Rationale**: `type` + `match` replaces the common JS pattern of
-switch-on-string or if-chains with runtime-checked, exhaustive
-matching. The compiler adds a `throw` fallback when patterns are
-not exhaustive (unless the last pattern is `_` or a binding).
+switch-on-string or if-chains. The compiler checks missing cases for a
+fresh, proved local ADT. A direct `:any` input can contain any value, so
+its source match needs an unguarded wildcard or binding fallback.
 
 **See also**: `05-type-discipline.md`, `00-lykn-surface-forms.md`
 

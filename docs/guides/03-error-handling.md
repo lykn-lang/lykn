@@ -832,7 +832,7 @@ This is safer than `instanceof` chains.
   (Forbidden :string reason)
   (ServerError :number status :string message))
 
-;; Dispatch with match — compiler ensures exhaustiveness
+;; Dispatch known variants and name an open-input fallback
 (func handle-error :args (:any err) :returns :void :body
   (match err
     ((NotFound r)
@@ -843,7 +843,8 @@ This is safer than `instanceof` chains.
       (show-403))
     ((ServerError s m)
       (consl:error (template "Server error " s ": " m))
-      (show-500))))
+      (show-500))
+    (_ (do (throw (new Error "handle-error: value is outside AppError"))))))
 ```
 
 ```lykn
@@ -860,7 +861,8 @@ This is safer than `instanceof` chains.
     ((Forbidden r)
       (consl:log (template "Forbidden: " r)))
     ((ServerError s m)
-      (consl:log (template "Server error " s ": " m)))))
+      (consl:log (template "Server error " s ": " m)))
+    (_ (do (throw (new Error "handle-error: value is outside AppError"))))))
 
 (handle-error (NotFound "user/42"))
 (handle-error (Forbidden "admin only"))
@@ -871,9 +873,9 @@ These three calls produce the native console entries `Not found: user/42`,
 `Forbidden: admin only`, and `Server error 500: internal`, in order.
 
 **Rationale**: `instanceof` chains are not exhaustive — you can forget
-to handle an error type. `match` on a `type` forces you to handle
-every variant. If you add a new variant, all `match` expressions must
-be updated or they throw at runtime.
+to handle an error type. A fresh, proved local ADT match checks its
+declared variants. Because `err` is explicitly `:any`, the source match
+also names an unguarded fallback for other values that callers may pass.
 
 **See also**: `01-core-idioms.md` ID-30, `02-api-design.md` ID-04
 

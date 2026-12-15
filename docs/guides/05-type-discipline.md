@@ -134,8 +134,9 @@ generates all the boilerplate.
 
 **Strength**: SHOULD
 
-**Summary**: `match` on `type` constructors provides exhaustive
-dispatch — the compiler throws if no pattern matches.
+**Summary**: `match` on a fresh, proved local `type` checks its declared
+variants. A direct `:any` parameter also accepts values outside that
+type, so its source match needs an unguarded fallback.
 
 ```lykn
 (import "@lykn/consl" consl)
@@ -148,10 +149,13 @@ dispatch — the compiler throws if no pattern matches.
   (match shape
     ((Circle r) (* Math:PI (* r r)))
     ((Rect w h) (* w h))
-    ((Triangle b h) (/ (* b h) 2))))
+    ((Triangle b h) (/ (* b h) 2))
+    (_ (do (throw (new Error "area: value is outside Shape"))))))
 ```
 
 ```lykn
+(import "@lykn/consl" consl)
+
 (type Shape
   (Circle :number radius)
   (Rect :number width :number height)
@@ -161,7 +165,8 @@ dispatch — the compiler throws if no pattern matches.
   (match shape
     ((Circle r) (* Math:PI (* r r)))
     ((Rect w h) (* w h))
-    ((Triangle b h) (/ (* b h) 2))))
+    ((Triangle b h) (/ (* b h) 2))
+    (_ (do (throw (new Error "area: value is outside Shape"))))))
 
 (consl:log-lines-with area #a((Circle 5) (Rect 3 4) (Triangle 6 10)))
 ```
@@ -169,9 +174,10 @@ dispatch — the compiler throws if no pattern matches.
 This produces the native console entries `78.53981633974483`, `12`, and `30`.
 
 **Rationale**: `match` replaces JS `switch` on discriminant properties.
-When the last clause is not a wildcard, the compiler adds a `throw`
-fallback — any unhandled variant is caught at runtime. Adding a new
-variant to a `type` forces updating all `match` expressions.
+The compiler checks the declared cases when a fresh local ADT proves the
+matched value. A direct `:any` parameter can also receive a value outside
+the ADT, so its source match needs an unguarded fallback. Adding a local
+variant is checked in those proved closed matches.
 
 ---
 
@@ -472,7 +478,8 @@ with runtime validation, not just documentation annotations.
 
 (func start-server :args (:any config) :returns :void :body
   (match config
-    ((Config h p) (listen h p))))
+    ((Config h p) (listen h p))
+    (_ (do (throw (new Error "start-server: value is outside ServerConfig"))))))
 ```
 
 ---
@@ -495,14 +502,16 @@ variants.
     (Debug (consl:debug message))
     (Info (consl:info message))
     (Warn (consl:warn message))
-    (ErrorLevel (consl:error message))))
+    (ErrorLevel (consl:error message))
+    (_ (do (throw (new Error "log: value is outside LogLevel"))))))
 
 (log "Server started" Info)
 ```
 
 **Rationale**: `type` variants are tagged values with exhaustive
-`match` dispatch. No need for `Object:freeze` or `switch` with a
-throwing `default` — `match` adds the throw automatically.
+`match` dispatch when the subject is proved to be a fresh local value.
+The `:any` level parameter can contain other values, so its source match
+has an explicit fallback. No need for `Object:freeze` or `switch`.
 
 ---
 
@@ -612,8 +621,9 @@ The `(js:typeof x)` guard is a legacy pattern.
 **Summary**: In JS, the closest equivalent to algebraic data types is
 discriminated unions with a `kind` property and `switch` dispatch.
 
-lykn has native algebraic data types via `type` and exhaustive dispatch
-via `match`. No `kind` property, no `switch`, no throwing `default`.
+lykn has native algebraic data types via `type` and dispatch via `match`.
+No `kind` property or `switch` is needed. Source clauses state how known
+variants and values outside them are handled.
 
 ```lykn
 ;; lykn — native ADT
@@ -626,18 +636,19 @@ via `match`. No `kind` property, no `switch`, no throwing `default`.
   (match shape
     ((Circle r) (* Math:PI (* r r)))
     ((Rect w h) (* w h))
-    ((Triangle b h) (/ (* b h) 2))))
+    ((Triangle b h) (/ (* b h) 2))
+    (_ (do (throw (new Error "area: value is outside Shape"))))))
 ```
 
 ---
 
-## ID-25: `match` Provides Exhaustiveness — No Manual `default` Needed
+## ID-25: Match Coverage for Proved ADTs and Direct `:any` Parameters
 
 **Status**: ELIMINATED BY LANGUAGE DESIGN
 
-**Summary**: In JS, you need a `default` case in `switch` that throws
-to catch unhandled variants. In lykn, `match` adds the throw
-automatically when the patterns are not exhaustive.
+**Summary**: A fresh, proved local ADT match checks its declared cases.
+A match that directly targets a simple `:any` formal can receive values
+outside its listed constructors, so provide an unguarded source fallback.
 
 ---
 
@@ -790,7 +801,7 @@ the core logic.
 | 22 | `??` and `some->` | MUST | Preserve `0`, `""`, `false` |
 | 23 | `(= x undefined)` not `js:typeof` | SHOULD | Direct check in modern code |
 | 24 | `type`+`match` replaces discriminated unions | ELIMINATED | Native ADTs |
-| 25 | `match` auto-throws | ELIMINATED | No manual `default` needed |
+| 25 | `match` handles closed ADTs and explicit `:any` fallback | ELIMINATED | Direct `:any` needs an unguarded source fallback |
 | 26 | `Map`/`Set` for typed collections | SHOULD | Any key type, `.size` |
 | 27 | TypedArray for binary/numeric | CONSIDER | Fixed type, faster |
 | 28 | Homogeneous arrays | SHOULD | Consistent types, safe iteration |

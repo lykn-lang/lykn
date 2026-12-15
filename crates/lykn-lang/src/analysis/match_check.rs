@@ -17,6 +17,28 @@ pub fn check_match(form: &SurfaceForm, registry: &TypeRegistry) -> Vec<Diagnosti
     check_match_with_owner_lookup(form, registry, |_| None)
 }
 
+/// Check only the source fallback contract for a directly eligible `:any`
+/// subject. This deliberately does not infer or validate a constructor domain.
+pub(super) fn check_explicit_any_fallback(form: &SurfaceForm) -> Option<Diagnostic> {
+    let SurfaceForm::Match { clauses, span, .. } = form else {
+        return None;
+    };
+    let has_unguarded_fallback = clauses.iter().any(|clause| {
+        clause.guard.is_none()
+            && matches!(
+                clause.pattern,
+                Pattern::Wildcard(_) | Pattern::Binding { .. }
+            )
+    });
+    (!has_unguarded_fallback).then(|| Diagnostic {
+        severity: Severity::Error,
+        message: "non-exhaustive match: an explicit :any subject requires an unguarded fallback"
+            .into(),
+        span: *span,
+        suggestion: Some("add an unguarded wildcard `_` or binding clause".into()),
+    })
+}
+
 pub(super) fn check_match_with_local_types(
     form: &SurfaceForm,
     registry: &TypeRegistry,

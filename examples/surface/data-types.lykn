@@ -9,7 +9,8 @@
   :returns :any
   :body (match opt
     ((Some v) v)
-    (None fallback)))
+    (None fallback)
+    (_ (do (throw (new Error "unwrap-or: received a value outside Option"))))))
 
 (consl:log "unwrap Some:" (unwrap-or (Some 42) 0))
 (consl:log "unwrap None:" (unwrap-or None 0))
@@ -25,7 +26,8 @@
   :returns :string
   :body (match outcome
     ((Success msg) (+ "OK: " msg))
-    ((Failure reason code) (+ "FAIL(" code "): " reason))))
+    ((Failure reason code) (+ "FAIL(" code "): " reason))
+    (_ (do (throw (new Error "describe-outcome: received a value outside Outcome"))))))
 
 (consl:log-lines-with
   describe-outcome
@@ -42,7 +44,8 @@
   :returns :number
   :body (match tree
     ((Leaf v) v)
-    ((Node l r) (+ (tree-sum l) (tree-sum r)))))
+    ((Node l r) (+ (tree-sum l) (tree-sum r)))
+    (_ (do (throw (new Error "tree-sum: received a value outside Tree"))))))
 
 (bind my-tree
   (Node
@@ -60,7 +63,8 @@
     ((Some v) :when (> v 0) "positive")
     ((Some v) :when (= v 0) "zero")
     ((Some v) "negative")
-    (None "absent")))
+    (None "absent")
+    (_ (do (throw (new Error "classify: received a value outside Option"))))))
 
 (consl:log-lines-with classify #a((Some 5) (Some 0) (Some -3) None))
 
@@ -78,7 +82,8 @@
   :body (match result
     ((Ok (Some name)) name)
     ((Ok None) "anonymous")
-    ((Err e) (+ "error: " e))))
+    ((Err e) (+ "error: " e))
+    (_ (do (throw (new Error "extract-name: received a value outside Result"))))))
 
 (consl:log-lines-with
   extract-name

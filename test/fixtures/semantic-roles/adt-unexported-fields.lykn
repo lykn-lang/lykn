@@ -2,7 +2,8 @@
 
 (func f :args (:any x) :body
   (match x
-    ((E a b) (+ b 1))))
+    ((E a b) (+ b 1))
+    (_ (do (throw (new Error "f: received a value outside E"))))))
 
 (func inspect :args (:any value) :returns :any :body
   (match value

@@ -17,7 +17,8 @@
   :body (match shape
     ((Circle r) (+ "circle with radius " r))
     ((Rect w h) (+ w "×" h " rectangle"))
-    ((Point) "a point")))
+    ((Point) "a point")
+    (_ (do (throw (new Error "describe: received a value outside Shape"))))))
 
 (consl:log (describe (Circle 5)))
 (consl:log (describe (Rect 3 4)))
