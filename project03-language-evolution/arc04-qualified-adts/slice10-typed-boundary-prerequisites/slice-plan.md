@@ -3,7 +3,7 @@ project: project03-language-evolution
 arc: arc04-qualified-adts
 slice: slice10-typed-boundary-prerequisites
 status: active
-version: "1.36"
+version: "1.37"
 depends-on: [slice08-native-resolved-owner-case-unit, slice09-public-resolved-owner-case-unit]
 ---
 
@@ -170,6 +170,13 @@ parameters on `codex/adt-typed-boundaries-14`. Luna 6 High implements
 and Sol 6.1 High reviews. The mechanism witness captures the original
 extra argument values before source effects and initializes the live
 rest binding after the earlier source formals.
+
+[Delivery 21 verification](artifacts/generator-rest-delivery.md)
+accepts `3243dd68` on the published task branch. It covers a trailing
+named rest and intact nested array rest at the existing projection
+boundary. Checked guards still run at first resume. Generator discard
+staging, owned redeclarations, typed projection through iteration and
+unproved roles remain open under TB-02.
 
 Luna completed the source and fixture intake. Sol independently checked
 the source and Book pins, existing predicate and assertion paths, and
