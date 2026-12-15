@@ -1,4 +1,4 @@
-(import "/runner.js" (run run-native-regressions run-native-cancellations run-parser-cache-vectors run-changed-dom run-original-a))
+(import "/runner.js" (run run-native-regressions run-native-cancellations run-parser-cache-vectors run-changed-dom run-original-a run-original-b))
 
 (bind controller (document:getElementById "run-cases"))
 (controller:addEventListener "click"
@@ -16,5 +16,7 @@
                 (run-changed-dom (get window "htmx"))
                 (if (= (query:get "group") "original-a")
                   (run-original-a (get window "htmx"))
-                  (run (get window "htmx"))))))))
+                  (if (= (query:get "group") "original-b")
+                    (run-original-b (get window "htmx"))
+                    (run (get window "htmx")))))))))
       0)))
