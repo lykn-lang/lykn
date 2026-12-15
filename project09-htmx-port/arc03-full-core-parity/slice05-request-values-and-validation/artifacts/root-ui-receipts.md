@@ -392,3 +392,51 @@ imperative multipart caller tests remain mapped to their owners.
 This completes the finite C1 verification packet. The full slice remains
 open at the recorded native prompt boundary, with the remaining A/B/C2 and
 mixed-file obligations visible in its plan.
+
+## Native confirmation and the in-app prompt recheck
+
+At source `b8c2fc92c2770f9393381104c924b20fd734e6bf`, I first used
+the separately owned loopback reference probe with the real htmx 2.0.11
+bundle (SHA256 `d6fdc75f204e6bdefa99b69bf1e6d4ac69b8a364f77929f45c13476b4000f717`).
+The Operator originally allowed a browser exception for prompt. Chrome
+was unavailable as a browser provider, and opening the installed app
+expired at the computer-control layer. No desktop browser prompt test ran.
+On the Operator's subsequent request to use the in-app browser, I clicked
+the pinned upstream prompt control once there. At 22:07:34 UTC on
+2026-12-15, the browser console again reported
+`Error: prompt() is not supported.` at upstream.js:1:43916. There was
+no dialog handle, the result remained Pending prompt, and the exact
+receiver history was empty. No port prompt controls were activated.
+
+I used the real in-app browser for the seven confirmation controls, first
+upstream and then ESM and classic, once each. All 21 controls reached
+their expected terminal states without browser warnings or errors. The
+initial read returned zero on all 33 receiver keys. Five native dialog
+handles per mode received the recorded choice before click completion.
+The two other controls completed without a dialog.
+
+| Case | Actual native action | Owner text and receiver per mode |
+| --- | --- | --- |
+| Normal confirmation | Accept | Clicked! and one GET |
+| Cancellation | Dismiss | Click Me! and zero |
+| Question | Dismiss | Click Me! and zero |
+| Confirmation handler calls issueRequest() | Accept | Clicked! and one GET |
+| Confirmation event question field | Dismiss | Click Me! and zero |
+| Handler skips the built-in dialog | No dialog | Clicked! and one GET |
+| No confirmation attribute | No dialog | Clicked! and one GET, with authored HX-Prompt retained |
+
+Every browser receipt field matched the upstream receipt across the three
+modes, with differences confined to the corresponding mode and run in
+the confirmation request URLs. I read all 33 final origin histories,
+including the 12 actual GETs, nine activated controls with zero requests,
+and 12 unvisited prompt keys with zero requests. Each GET used the exact
+case path and query, empty body, HX-Request true, and matching HX-Trigger
+and HX-Target. Three no-attribute GETs preserved the authored HX-Prompt
+value. All nine directly read asset bytes matched the reviewed hashes.
+
+Raw files are in `/private/tmp/lykn-p09-s05-confirm.YuNSdd/`. The initial
+manifest SHA256 is `0b2b36dde51f1f939bed7a50152dab2556c790699c2ef88aec4cc1b491ca298a`.
+The terminal manifest SHA256 is
+`b8df48d69e768a508e0fbc23fc40ecec28f86909c93fd169ac752cab1acd1fab`.
+The confirmation evidence supports continuing the separate request-values
+and headers work in-app. Native prompt acceptance remains open.

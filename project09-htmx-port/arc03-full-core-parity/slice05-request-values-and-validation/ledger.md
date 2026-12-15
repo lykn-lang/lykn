@@ -53,3 +53,10 @@ native prompt unsupported blocks C2 completion; supported confirm is not prompt
 proof. A/B full-population obligations, C2 product/native7+2, mixed09 callers,
 request11 timeout lifecycle06 and final composition remain named and unwaived.
 No done/deferred/no-op disposition, later source dispatch or external action.
+
+Current continuation overrides the broad native-prompt HOLD for independent
+work only: all tests now in-app per Operator, actual C2 confirmation7/7 per
+mode is bounded proof, native prompt still unsupported/unverified.08 now executes
+B49+three mapped GET cases from cleanb8 after root release; then runnable A/mixed
+work continues. All6RV rows remain open. No field/zero from unvisited prompt
+controls is credited as prompt evidence. Cap2/5 is preserved; no later source.

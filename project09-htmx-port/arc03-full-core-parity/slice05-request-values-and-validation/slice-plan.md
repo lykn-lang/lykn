@@ -1,6 +1,6 @@
 ---
 status: active
-version: "1.5"
+version: "1.6"
 depends-on: [slice11-timed-and-viewport-triggers]
 blocks: [slice06-request-coordination-and-failures]
 ---
@@ -238,3 +238,22 @@ with6 C1/shared rows retained explicitly,37 executed collector/public/control
 subjects and expected15 product requests/mode. Include29 and mixed native
 form/shadow census stay planned next, no scope loss.07 remains current until
 CDC explicitly activates a successor after the root frozen lease.
+
+## Current assignment08: runnable queue resumes in-app
+
+2026-12-15 version1.6: iteration08 is NOW ISSUED/active on exact cleanb8c2fc92,
+predecessor07 returned for bounded review. Root reports seven confirmation
+cases per upstream/ESM/classic pass, with independent reviewer agreement,33
+initial+33 terminal histories/12 GETs and actual5 modal choices+2 no-dialog cases
+per mode. Native prompt remains unverified. Root released the fixture; CC stopped
+owned50344/session93383 and verified8118 free and source clean. Start B08 now;
+no new user or native-prompt gate blocks this independently runnable work.
+
+Latest Operator explicitly requests all browser work IN-APP; outside exception
+is superseded. Fresh pinned prompt22:07:34Z again throws unsupported with no
+modal/Pending/zero. No fixture correction can repair the host; new evidence-led
+recovery disposition isolates only prompt proof and maximizes runnable B/A/mixed
+S05 work. No retries/overrides/outside browser action or prompt parity waiver.
+All6RV and143+mixed scope stay open. Root exactb8 stock gates are still pending
+at activation, not claimed green. Prepared09 remains unissued until08 result/
+lease allow activation. No later slice source or external Git is authorized.

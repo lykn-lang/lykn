@@ -1,18 +1,28 @@
-# Prepared original B49 census and ordinary request-value follow-through
+# Original B49 census and ordinary request-value follow-through
 
-PREPARED, NOT YET ISSUED. Current executable assignment remains iteration07.
-Do not edit source for this packet until CDC records activation in slice-plan
-and root explicitly releases the frozen C2 browser/server lease. This file
-prepares authorized remaining S05 work; it is not a budget reset or a new
-permission requirement. No later slice source.
+ISSUED 2026-12-15. Execute now from clean usable C2 pin
+b8c2fc92c2770f9393381104c924b20fd734e6bf, same canonical source worktree,
+branch codex/project09-arc03-core-parity-values-verified. Predecessor07 has
+independently reviewed seven-case confirmation parity in all3 modes; native
+prompt acceptance remains OPEN. Root released the C2 lease; CC stopped only
+owned50344/session93383 and verified8118 free/source clean. No source wait or
+routine approval remains for this independent values/header packet.
 
-Intended input is the clean verified C2 descendant of source
-b8c2fc92c2770f9393381104c924b20fd734e6bf with unchanged4d3 product inputs;
-CDC records the exact active pin at activation. Same canonical source worktree
-and values-verified branch; Sol6.1/high CDC, Luna6/high CC/distinct reviewer,
-root browser/exact gates. Preserve Project03/Arc08. Cap2/5 and the separately
-approved native-prompt one-retry boundary remain. All tests here are in-app;
-this packet uses no native prompt/browser exception or new dialog variants.
+Latest Operator says use the IN-APP browser. All runs now stay in-app; the
+previous outside-browser exception is superseded. Root's fresh pinned upstream
+prompt again reported unsupported/no modal/unchanged Pending/empty history at
+22:07:34Z. Repeating fixture repairs cannot change that host API. Isolate only
+native prompt proof; proceed through all independently runnable S05. No prompt
+override, outside browser action, further prompt variant or implicit waiver.
+This is original B completion, not a C2 repair or corrective-budget reset.
+
+Same Sol6.1/high CDC, Luna6/high CC/distinct reviewer and root browser/exact
+gates. Preserve Project03/Arc08. Cap2/5 remains; no later slice source, external
+Git or browser change. The original prepared08 atb5056104 is historical; this
+explicit activation plus slice-plan is current. API09 below means Arc03 Slice09,
+not this iteration number. Root's C2 exact stock gates are pending at issue;
+do not infer their outcome. The verified native confirmation receipt is
+artifacts/root-ui-receipts.md at6566c020083572b61eab1dae013cbb6e4585c53f87f98e7dfb82a5aee27ea344.
 
 ## Scope and actual source inputs
 
