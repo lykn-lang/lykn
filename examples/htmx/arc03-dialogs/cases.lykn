@@ -1,0 +1,26 @@
+(bind cases
+  #a(
+    (obj :id "confirm-accepted" :source "test/attributes/hx-confirm.js:14" :group "confirm"
+      :markup "<section><h2>Native confirmation accepted</h2><button id='confirm-accepted' hx-get='@URL@' hx-confirm='Sure?'>Click Me!</button><output id='confirm-accepted-status'>Ready</output></section>")
+    (obj :id "confirm-cancelled" :source "test/attributes/hx-confirm.js:24" :group "confirm"
+      :markup "<section><h2>Native confirmation cancelled</h2><button id='confirm-cancelled' hx-get='@URL@' hx-confirm='Sure?'>Click Me!</button><output id='confirm-cancelled-status'>Ready</output></section>")
+    (obj :id "confirm-question" :source "test/attributes/hx-confirm.js:34" :group "confirm"
+      :markup "<section><h2>Confirmation question text</h2><button id='confirm-question' hx-get='@URL@' hx-confirm='Sure?'>Click Me!</button><output id='confirm-question-status'>Ready</output></section>")
+    (obj :id "confirm-handler-issue" :source "test/attributes/hx-confirm.js:44" :group "confirm"
+      :markup "<section><h2>Confirmation handler issueRequest()</h2><button id='confirm-handler-issue' hx-get='@URL@' hx-confirm='Surely?'>Click Me!</button><output id='confirm-handler-issue-status'>Ready</output></section>")
+    (obj :id "confirm-event-question" :source "test/attributes/hx-confirm.js:58" :group "confirm"
+      :markup "<section><h2>Confirmation event question field</h2><button id='confirm-event-question' hx-get='@URL@' hx-confirm='Surely?'>Click Me!</button><output id='confirm-event-question-status'>Ready</output></section>")
+    (obj :id "confirm-skip-native" :source "test/attributes/hx-confirm.js:71" :group "confirm"
+      :markup "<section><h2>Skip built-in confirmation</h2><button id='confirm-skip-native' hx-get='@URL@' hx-confirm='Sure?'>Click Me!</button><output id='confirm-skip-native-status'>Ready</output></section>")
+    (obj :id "confirm-no-attribute" :source "test/attributes/hx-confirm.js:89" :group "confirm-adaptation"
+      :markup "<section><h2>Confirmation event without attribute; retain custom header</h2><button id='confirm-no-attribute' hx-get='@URL@' hx-headers='{&quot;HX-Prompt&quot;:&quot;authored&quot;}'>Click Me!</button><output id='confirm-no-attribute-status'>Ready</output></section>")
+    (obj :id "prompt-header" :source "test/attributes/hx-prompt.js:11" :group "prompt"
+      :markup "<section><h2>Prompt response header</h2><button id='prompt-header' hx-get='@URL@' hx-prompt='test prompt'>Click Me!</button><output id='prompt-header-status'>Ready</output></section>")
+    (obj :id "prompt-cancelled" :source "test/attributes/hx-prompt.js:25" :group "prompt"
+      :markup "<section><h2>Prompt cancelled</h2><button id='prompt-cancelled' hx-get='@URL@' hx-prompt='test prompt'>Click Me!</button><output id='prompt-cancelled-status'>Ready</output></section>")
+    (obj :id "prompt-empty" :source "C2 HX-Prompt empty-string control" :group "prompt-control"
+      :markup "<section><h2>Empty prompt is accepted</h2><button id='prompt-empty' hx-get='@URL@' hx-prompt='test prompt'>Click Me!</button><output id='prompt-empty-status'>Ready</output></section>")
+    (obj :id "prompt-veto" :source "C2 htmx:prompt cancellation control" :group "prompt-control"
+      :markup "<section><h2>Prompt event veto</h2><button id='prompt-veto' hx-get='@URL@' hx-prompt='test prompt'>Click Me!</button><output id='prompt-veto-status'>Ready</output></section>")))
+
+(exports cases)

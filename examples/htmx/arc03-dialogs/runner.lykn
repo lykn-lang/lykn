@@ -1,0 +1,185 @@
+(import "./cases.js" (cases))
+
+(func page-args
+  :returns :object
+  :body
+  (bind query (new URLSearchParams window:location:search))
+  (obj :mode (query:get "mode") :run (query:get "run")))
+
+(func counts-url
+  :args (:string mode :string run :string case-id)
+  :returns :string
+  :body
+  (bind query (new URLSearchParams (obj :mode mode :run run :case case-id)))
+  (template "/counts?" (query:toString)))
+
+(func render-receipt
+  :args (:array states :any receipt)
+  :returns :void
+  :body
+  (set! receipt:textContent (JSON:stringify states)))
+
+(async (func observe-origin
+  :args (:string mode :string run :string case-id :any state :any status :array states :any receipt :boolean at-deadline)
+  :returns :void
+  :body
+  (bind response (await (fetch (counts-url mode run case-id))))
+  (bind snapshot (await (response:json)))
+  (set! state:originCount snapshot:count)
+  (if (> state:afterRequestCount 0)
+    (do
+      (set! state:phase "response-complete")
+      (set! status:textContent "Response and DOM swap complete."))
+    (if (= snapshot:count 0)
+      (do
+        (set! state:phase "quiet-zero")
+        (set! status:textContent "Click completed; no request after the bounded quiet check."))
+      (do
+      (if at-deadline
+        (do
+          (set! state:phase "response-swap-deadline")
+          (set! status:textContent "Origin received a request but no real response swap completed before the bounded deadline."))
+        (do
+          (set! state:phase "origin-received-awaiting-swap")
+          (set! status:textContent "Origin received a request; waiting for the real response swap."))))))
+  (render-receipt states receipt)))
+
+(func install-case
+  :args (:any definition :any active-click :string mode :string run :array states :any receipt)
+  :returns :void
+  :body
+  (bind case-id definition:id)
+  (bind owner (document:getElementById case-id))
+  (bind status (document:getElementById (+ case-id "-status")))
+  (bind state
+    (obj
+      :case case-id
+      :source definition:source
+      :group definition:group
+      :phase "ready"
+      :clickCount 0
+      :clickTrusted false
+      :confirmCount 0
+      :confirmQuestion null
+      :confirmQuestionIsNull false
+      :confirmHasQuestion false
+      :confirmPath null
+      :confirmVerb null
+      :confirmIssueRequestCallable false
+      :confirmTargetId ""
+      :confirmEltMatches false
+      :confirmTriggerType ""
+      :confirmTriggerMatchesClick false
+      :confirmClickTrusted false
+      :promptCount 0
+      :promptValue null
+      :promptValueIsEmpty false
+      :promptTargetId ""
+      :promptEventVetoed false
+      :configCount 0
+      :configPromptPresent false
+      :configPromptValue null
+      :beforeRequestCount 0
+      :requestEtcMatchesConfirm false
+      :beforeSendCount 0
+      :afterRequestCount 0
+      :afterTargetText ""
+      :originCount -1))
+  (bind confirm-etc (cell (get globalThis "undefined")))
+  (owner:addEventListener "htmx:confirm"
+    (fn (:any event)
+      (bind detail event:detail)
+      (set! state:confirmCount (+ state:confirmCount 1))
+      (set! state:confirmQuestion detail:question)
+      (set! state:confirmQuestionIsNull (= detail:question null))
+      (set! state:confirmHasQuestion (Object:hasOwn detail "question"))
+      (set! state:confirmPath detail:path)
+      (set! state:confirmVerb detail:verb)
+      (set! state:confirmIssueRequestCallable (= (typeof detail:issueRequest) "function"))
+      (set! state:confirmTargetId detail:target:id)
+      (set! state:confirmEltMatches (= detail:elt owner))
+      (set! state:confirmTriggerType detail:triggeringEvent:type)
+      (set! state:confirmTriggerMatchesClick (= detail:triggeringEvent (express active-click)))
+      (if detail:triggeringEvent
+        (set! state:confirmClickTrusted detail:triggeringEvent:isTrusted)
+        (set! state:confirmClickTrusted false))
+      (reset! confirm-etc detail:etc)
+      (if (or (= case-id "confirm-handler-issue") (= case-id "confirm-skip-native") (= case-id "confirm-no-attribute"))
+        (do
+          (event:preventDefault)
+          (bind issue-request detail:issueRequest)
+          (if (= case-id "confirm-skip-native")
+            (issue-request true)
+            (issue-request)))
+        null)
+      (render-receipt states receipt)))
+  (owner:addEventListener "htmx:prompt"
+    (fn (:any event)
+      (bind detail event:detail)
+      (set! state:promptCount (+ state:promptCount 1))
+      (set! state:promptValue detail:prompt)
+      (set! state:promptValueIsEmpty (= detail:prompt ""))
+      (set! state:promptTargetId detail:target:id)
+      (if (= case-id "prompt-veto")
+        (do
+          (event:preventDefault)
+          (set! state:promptEventVetoed true))
+        null)
+      (render-receipt states receipt)))
+  (owner:addEventListener "htmx:configRequest"
+    (fn (:any event)
+      (bind headers event:detail:headers)
+      (set! state:configCount (+ state:configCount 1))
+      (set! state:configPromptPresent (Object:hasOwn headers "HX-Prompt"))
+      (set! state:configPromptValue (get headers "HX-Prompt"))
+      (render-receipt states receipt)))
+  (owner:addEventListener "htmx:beforeRequest"
+    (fn (:any event)
+      (set! state:beforeRequestCount (+ state:beforeRequestCount 1))
+      (set! state:requestEtcMatchesConfirm (= event:detail:etc (express confirm-etc)))
+      (render-receipt states receipt)))
+  (owner:addEventListener "htmx:beforeSend"
+    (fn (:any _event)
+      (set! state:beforeSendCount (+ state:beforeSendCount 1))
+      (render-receipt states receipt)))
+  (owner:addEventListener "htmx:afterRequest"
+    (fn (:any event)
+      (set! state:afterRequestCount (+ state:afterRequestCount 1))
+      (set! state:afterTargetText event:detail:target:innerHTML)
+      (set! state:phase "response-seen-awaiting-origin")
+      (set! status:textContent "Response and DOM swap observed; confirming origin history.")
+      (render-receipt states receipt)
+      (setTimeout (fn () (observe-origin mode run case-id state status states receipt false)) 0)))
+  (owner:addEventListener "click"
+    (fn (:any event)
+      (set! state:clickCount (+ state:clickCount 1))
+      (set! state:clickTrusted event:isTrusted)
+      (set! state:phase "click-complete")
+      (set! status:textContent "Native click completed; checking actual receiver state.")
+      (render-receipt states receipt)
+      (setTimeout (fn () (observe-origin mode run case-id state status states receipt false)) 250)
+      (setTimeout (fn () (observe-origin mode run case-id state status states receipt true)) 3000)))
+  (states:push state))
+
+(func install
+  :args (:any htmx)
+  :returns :void
+  :body
+  (bind args (page-args))
+  (bind mode args:mode)
+  (bind run args:run)
+  (bind root (document:getElementById "dialog-fixture"))
+  (bind receipt (document:getElementById "receipt"))
+  (bind active-click (cell (get globalThis "undefined")))
+  (bind states #a())
+  (document:addEventListener "click"
+    (fn (:any event)
+      (if (and (instanceof event:target Element) (= event:target:tagName "BUTTON"))
+        (reset! active-click event)
+        null)) true)
+  (htmx:process root)
+  (for-of definition cases
+    (install-case definition active-click mode run states receipt))
+  (render-receipt states receipt))
+
+(exports install)
