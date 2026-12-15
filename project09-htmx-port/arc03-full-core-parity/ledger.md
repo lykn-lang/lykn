@@ -63,3 +63,10 @@ all other arc rows retain OPEN status. See S05 cdc-verification.md and
 artifacts/native-prompt-blocker.md. This is a concrete tool boundary, not a
 runtime failure, new source scope, approved parity deferral or withdrawal of
 accepted earlier slices. External actions and concurrent Arc08 are unchanged.
+
+Operator-authorized re-entry: native prompt checks alone may use a real
+prompt-capable browser with root proving pinned reference first. Original C2
+iteration07 now runs; all other checks remain in-app. All S05 may continue,
+no later source; every FC/RV row remains open. Prior hold evidence is preserved,
+not invalidated. A failed prompt pass gets only the explicitly authorized new
+written evidence-led retry, then hold if still blocked. No integration/waiver.

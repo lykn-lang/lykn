@@ -1,8 +1,8 @@
 ---
 project: project09-htmx-port
 arc: 03
-status: blocked
-version: "1.26"
+status: active
+version: "1.27"
 planned-release: null
 ---
 
@@ -318,3 +318,15 @@ supply unsupported prompt evidence or waive full-core parity. Re-entry needs
 an actual supported prompt surface or explicit Operator lane/scope disposition;
 no such choice is inferred. See S05 native-prompt-blocker and CDC verification.
 Concurrent Arc08 and other tasks remain untouched; no integration/publication.
+
+## Explicit S05 re-entry after the prompt hold
+
+Version1.27 records Operator approval of a one-off real prompt-capable browser
+lane for actual native prompt checks, root reference first, while all other
+checks stay in-app. Same Sol6.1/high CDC/Luna6/high CC and distinct review now
+resume all S05, and no later source. Iteration07 at365f4e45 issues original C2
+from clean1429; full143+mixed/all6RV and all arc composition rows remain open.
+The old unsupported in-app proof and finite hold remain preserved. A failed
+native prompt pass requires one genuinely new evidence-led written retry, then
+hold if still blocked. No result override or scope waiver. Source branch,
+compiler419e/fede and concurrent Arc08 are unchanged; no external Git action.
