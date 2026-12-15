@@ -164,7 +164,9 @@
       (bind state (await (wait-count mode run-id "throttle-zero-808" (+ (express throttle-zero-count) 1) 2000)))
       (bind expected-text (template "Requests: " state:count))
       (bind swapped (await (wait-element-text throttle-zero expected-text 2000)))
-      (reset! throttle-zero-count (if swapped state:count 0))))
+      (if swapped
+        (reset! throttle-zero-count state:count)
+        (reset! throttle-zero-count 0))))
   (append-observation (express rows) mode run-id "throttle-zero-808" "zero throttle reaches four requests after each real response" (express throttle-zero-count) 4)
 
   (bind delay-zero (document:getElementById "delay-zero"))
@@ -175,7 +177,9 @@
       (bind state (await (wait-count mode run-id "delay-zero-874" (+ (express delay-zero-count) 1) 2000)))
       (bind expected-text (template "Requests: " state:count))
       (bind swapped (await (wait-element-text delay-zero expected-text 2000)))
-      (reset! delay-zero-count (if swapped state:count 0))))
+      (if swapped
+        (reset! delay-zero-count state:count)
+        (reset! delay-zero-count 0))))
   (append-observation (express rows) mode run-id "delay-zero-874" "zero delay reaches four requests after each real response" (express delay-zero-count) 4)
 
   (for-of id #a("poll-245" "revealed-two-1012" "revealed-scroll-1026" "intersect-1042" "revealed-before-init-1059" "revealed-fixed-1080" "revealed-click-1088" "revealed-unrelated-1103" "naked-delay-1144" "inserted-load-delay-1161" "intersect-root-1240" "intersect-threshold-1256" "intersect-invalid-1272" "poll-filter-466" "poll-remove-1358" "api-load-reprocess-423" "wildcard-load-136" "wildcard-revealed-143")
