@@ -67,7 +67,7 @@
       (= (get headers "Content-Type") "application/x-www-form-urlencoded")))
   (obj :case case-id
        :passed (and response-received (= (get state "count") 1)
-         (= (get record "method") "POST") (body:includes expected-body) header-result base-headers-correct)
+         (= (get record "method") "POST") (= body expected-body) header-result base-headers-correct)
        :responseReceived response-received
        :count (get state "count") :method (get record "method")
        :baseHeadersCorrect base-headers-correct :body body :headers headers)))
