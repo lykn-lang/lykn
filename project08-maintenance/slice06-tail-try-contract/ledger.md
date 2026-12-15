@@ -7,7 +7,7 @@ Origin: [#12](https://github.com/lykn-lang/lykn/issues/12).
 | TT-01 | Operator explicitly chooses retained statement-only or implicit branch values | Dated semantic decision linked to DD-50.6/P03 completion design | correctness-grade | #12 | done | [2026-12-14 decision](slice-plan.md#semantic-decision--2026-12-14) | Duncan approved implicit tails plus necessary bounded checked-exit support; root clarified Lykn consistency rationale and JS finally precedence |
 | TT-02 | Selected outcome composes with finally, transfers and function contracts | Exact issue witness and native/public value/effect/throw/return/finally controls | correctness-grade | #12 | done | [Final independent acceptance](cdc-verification.md#correction02-final-independent-acceptance--2026-12-14), [runtime matrix](artifacts/cc-proposed-done.md#runtime-matrix-and-oracles) | c251364f; supported async/awaited-post and unchanged generator limits retained |
 | TT-03 | Source or justified docs-only delivery is independently accepted and routed | Executable examples, affected source/full gates, independent row walk and guide/book handoff | serious | #12, Programme | done | [Independent close/bubble-up](cdc-verification.md#final-row-walk-and-programme-bubble-up), [handoff](artifacts/guide-book-handoff.md), [closing report](closing-report.md) | Local candidate accepted; #8 remains separate history; no integration/GitHub closure authority |
-| TT-04 | Accepted result integrates linearly with current release and passes exact-revision local/hosted gates | Rebase recovery/provenance, cross-feature checks, release full gate and all six exact-SHA CI jobs | correctness-grade | Operator 2026-12-14 | open | | Preserve ordinary/async formal projection/body hoists; no force/merge commit |
+| TT-04 | Accepted result integrates linearly with current release and passes exact-revision local/hosted gates | Rebase recovery/provenance, cross-feature checks, release full gate and all six exact-SHA CI jobs | correctness-grade | Operator 2026-12-14 | done | [Integrated verification](cdc-verification.md#integrated-release-and-exact-ci-accepted--2026-12-14), [CI49461314485](https://github.com/lykn-lang/lykn/actions/runs/49461314485) | Exact release8f04; formal projection/body hoists retained, no force/merge commit |
 | TT-05 | After green CI, issue12 closes with evidence and own updated planning is published | Live completed closure, selective normal planning push and remote record verification | serious | Operator 2026-12-14 | open | | Preserve dirty foreign planning and exclude foreign local commits |
 
 ## Readiness review — 2026-12-14
@@ -65,3 +65,8 @@ Pre-fast-forward target refresh: bf508434 passed author full gates and CDC's
 own focused7/7, but release advanced to308a before integration. TT-04/05 remain
 open; iteration07 preserves/rebases onto that actual target and revalidates the
 new var-pattern/header composition. No stale branch was integrated or pushed.
+
+Integrated release8f04 passed independent full/bundle/cold/delivery gates and all
+six exact-SHA CI jobs. TT-04 is done. Issue12 is actually CLOSED/COMPLETED after
+green (closedAt2026-12-15T04:18:02Z); TT-05 remains open ONLY for verified own
+planning publication, which will be reconciled after an actual push.

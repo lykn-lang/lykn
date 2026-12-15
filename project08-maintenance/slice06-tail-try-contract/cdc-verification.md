@@ -1,4 +1,4 @@
-# CDC independent verification — local candidate accepted; integration review active
+# CDC independent verification — release and CI accepted; planning publication pending
 
 Reviewer `/root/cdc_tail_try`, separate from Sol CC, 2026-12-14. Reviewed source
 801524449018ee37297a84f78412ff5a372a5185 against frozen e4d431b7; source clean.
@@ -234,3 +234,87 @@ CDC fetched/rechecked: BOTH local and remote release now308a161e, so no stale
 integration/push was attempted. Preserve bf recovery and continue under
 iteration07; these successful14ead-composition receipts do not silently prove
 the newly advanced target. Standard source-correction count stays02/5.
+
+Iteration07 returned clean8f04d5276434de6ac61282ad630032b995be5243. CDC's own
+range-diff confirms all7 prior task patches equivalent after the clean308a
+rebase; read the complete27-line test-only follow-up. It exercises whole-pattern
+body assignment and destructured C-style var header INSIDE the terminal try,
+default parameter7 versus body19, shared callbacks/final loop binding2, return42
+and cleanup-before-post. No product change was required for the new target.
+After stable source ownership handoff CDC independently reproduced focused7/7
+with a NEW cache-refresh308 (old same-version cache was not reused as proof).
+
+Immediate pre-fast-forward fetch again showed clean local/remote308a unchanged.
+CDC's actual `git merge --ff-only 8f04d5276434de6ac61282ad630032b995be5243`
+succeeded in the assigned release/0.6.x home, without a merge commit. Independent
+full make check is now running THERE with a NEW owned cache and precreated
+absolute standard M6 directory under target/tail-try-integrated-review/. No push,
+CI acceptance or issue closure is claimed until the remaining gates complete.
+
+## Integrated release and exact CI accepted — 2026-12-14
+
+CDC independently accepts release/0.6.x at
+`8f04d5276434de6ac61282ad630032b995be5243`, fast-forwarded from actual target
+`308a161ee6da19bbed00327af93c7df581c63aff`. The two earlier recovery refs retain
+c251364f and bf508434. No merge commit, force push or foreign source rollback.
+Formal source corrections end at02/5; integration self-check/setup failures
+above remain separately preserved, not erased or used to reset the allowance.
+
+The following are CDC-reproduced results in the ACTUAL release home, not a
+promotion of CC's task-only attestation. Raw evidence is under
+`target/tail-try-integrated-review/`; totals use the inspected Lykn summarizer.
+
+| Independent integrated check | Actual result |
+| --- | --- |
+| Canonical `make check` | exit0; Rust2,132 across58 groups, JS/Lykn1,748 with89 steps, docs486; all0 failed; lint239 clean; docs retain15 skipped blocks |
+| Bundle hard gate | exit0;72,755 gzip bytes <81,920, same-tool baseline comparison; upstream astring warnings retained |
+| Actual cold-materialized tail suite | exit0;7/7 using Lykn-generated import map to the NEW owned cache, exercising native/public/JSON/browser and selector/root replay composition |
+| Standard cold M6 |20 canonical/embedded/materialized comparisons and all5 public populations successful; actual status receipts separately read |
+| Affected payload | classifier, expander, surface-helpers, binding-projection and deferred-body each separately cmp0 to actual owned materialization AND tracked mirror |
+| Exact retained spelling inputs | immutable c980 raw and bf508 macro each compiled0 on CURRENT release compiler; entire native programs cmp0; reused Lykn public equality oracle0 and separate public cmp0 |
+| Browser, package and citations | actual browser build0; package-list0/empty stderr includes all5 affected inputs; committed citations0 (64 documents/601 historical) |
+| Source state | clean exact8f04 before/after gates; whitespace gate0; no source change during validation |
+
+The additional cold route reuses the existing seven-test population, not new
+semantic probes. Its small import-map generator and the path-adapted existing
+spelling validator are Lykn; native tools only execute direct commands. The
+same-version global warm-cache policy remains unchanged and was not cleared.
+Browser evidence remains actual build plus compiler-facade runtime, not live GUI.
+
+CDC fetched/rechecked remote308a after all local gates, then normally pushed the
+VALIDATED IMMUTABLE8f04 SHA to refs/heads/release/0.6.x. Actual ls-remote matched.
+[CI run49461314485](https://github.com/lykn-lang/lykn/actions/runs/49461314485)
+has event=push, exact head8f04, status=completed, conclusion=success. Watch exited0
+and live job view confirms ALL SIX jobs passed:
+
+| Job | GitHub job ID | Conclusion |
+| --- | --- | --- |
+| Lint |152258795607|success|
+| Rust + JS + lykn tests |152258795422|success|
+| Documentation tests |152258795471|success|
+| Layer2 Rust integration tests |152258794973|success|
+| Bundle size check |152258795542|success|
+| Publishing pipeline tests |152258795352|success|
+
+The publishing job runs tests, not package publication; no other branch,
+deployment or release publication occurred. After this exact green result, CDC
+posted the authorized [evidence comment](https://github.com/lykn-lang/lykn/issues/12#issuecomment-7723256244)
+and closed issue12 with reason completed. Live readback: state=CLOSED,
+stateReason=COMPLETED, closedAt=2026-12-15T04:18:02Z. Remote release still8f04.
+
+### Expanded row walk and selective-publication state
+
+There are5 rows now: original TT-01–03 retained plus2 explicit new Operator
+endpoint rows. TT-01–03 remain done with original provenance and the integrated
+evidence above; TT-04 is now done. TT-05's issue-closure portion is verified;
+its planning-publication portion remains OPEN until actual remote verification.
+No row is dropped, converted to no-op or silently deferred.
+
+The separate attached publication transport was created from github/planning
+be02f205. It replayed ONLY own d1fd7f31,ed8d533b,36bedcfd,ff6300ef,2c9b4178.
+When remote planning advanced, only this OWN transport was cleanly rebased onto
+1179c0fd, preserving foreign remote records; canonical shared planning was never
+rebased/stashed/reset. Current transport diff is confined to issue12 paths and
+necessary maintenance pointers. This actual CI/closure snapshot will be published
+first; after remote verification the last reconciliation will close TT-05 and
+be published separately. No premature planning-push success is claimed here.

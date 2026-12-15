@@ -1,11 +1,14 @@
 # Tail-try guide/book and completion handoff — 2026-12-14
 
 Delivery owner remains Project08 maintenance/Slice06, GitHub12. Current local
-source candidate is independently accepted c251364f653a5336eaa79a1735fba5e92e4ba8d3
-on codex/tail-try-contract, following4b73ed90,80152444,ef8598bc and43fd0588
-from frozen e4d431b7.
-This packet routes the changed contract; it does not claim book edits, human
-release acceptance, integration, publication or GitHub closure.
+source is independently integrated/pushed release/0.6.x at
+8f04d5276434de6ac61282ad630032b995be5243, with all six exact-revision
+[CI jobs green](https://github.com/lykn-lang/lykn/actions/runs/49461314485).
+Earlier local c251364f and first integration bf508434 are retained by recovery
+refs; current source preserves the formal-projection/hoist work through308a.
+This packet routes the changed contract; source integration and completed
+GitHub12 closure are verified, while book edits, human release acceptance and
+package publication remain unperformed.
 
 ## Delivered source teaching and exact delta
 

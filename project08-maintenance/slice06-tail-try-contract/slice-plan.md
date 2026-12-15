@@ -2,7 +2,7 @@
 project: project08-maintenance
 slice: slice06-tail-try-contract
 status: active
-version: "1.11"
+version: "1.12"
 planned-release: "0.6.0"
 depends-on: []
 ---
@@ -10,8 +10,9 @@ depends-on: []
 # Tail-position try return contract
 
 Primary owner of [GitHub #12](https://github.com/lykn-lang/lykn/issues/12).
-Implicit-tail semantics delivered and independently accepted as a local candidate
-at c251364f; the original3 TT rows are done. Release integration is active below. Apply the
+Implicit-tail semantics are integrated at8f04d527 on release/0.6.x; independent
+full gates and all six exact-SHA CI jobs passed, and issue12 is closed completed.
+TT-01–04 are done; TT-05 awaits selective planning publication. Apply the
 [programme contract](../project-plan.md). The original planning-only authority
 is superseded only by the bounded authorization recorded here.
 
@@ -53,6 +54,18 @@ the validated immutable source SHA:release/0.6.x, not a potentially advancing
 branch name. Preserve concurrent source/planning.
 
 ## Current authorization and frozen inputs — 2026-12-14
+
+### Integrated outcome; publication pending — 2026-12-14
+
+Actual release8f04d5276434de6ac61282ad630032b995be5243 was fast-forwarded from
+308a, independently verified in the release home and normally pushed by immutable
+SHA. [All six exact-revision CI jobs passed](https://github.com/lykn-lang/lykn/actions/runs/49461314485).
+Issue12 closed COMPLETED at2026-12-15T04:18:02Z after the evidence comment.
+[Independent integrated evidence](cdc-verification.md#integrated-release-and-exact-ci-accepted--2026-12-14)
+records local/full/cold/bundle/delivery gates and the actual closure readback.
+Formal correction count02/5 remains. Both source recovery refs are retained;
+source/release are clean and no source process remains. Only authorized own
+planning publication/reconciliation is pending; foreign canonical work is protected.
 
 ### Concurrent release refresh — 2026-12-14
 
@@ -300,8 +313,8 @@ work; independent review and TT-02/TT-03 remain evidence gates.
 | `cc-prompt-iteration03.md` | 2026-12-14 | Canonical CC closing-report authority after clean candidate/no-process handoff | record-only; CC source-read-only while CDC independently verifies | 0/5 |
 | `cc-prompt-iteration04.md` | 2026-12-14 | CDC-01 new adapter malformed-catch input panic; narrow guard/CLI regression | independently resolved on ef8598bc | 01/5 |
 | `cc-prompt-iteration05.md` | 2026-12-14 | CDC-02 existing logical last-operand Return role missed by tail admission; bounded adapter census | independently resolved on c251364f; local candidate accepted | 02/5 |
-| `cc-prompt-iteration06.md` | 2026-12-14 | Operator authorizes release integration/CI/issue closure and selective planning push | issued; source-grounded rebase/formal-projection composition | 02/5 retained |
-| `cc-prompt-iteration07.md` | 2026-12-14 | Pre-FF check caught actual release advancement to308a var-pattern/header projection | issued; retain accepted target work and revalidate composition | 02/5 retained |
+| `cc-prompt-iteration06.md` | 2026-12-14 | Operator authorizes release integration/CI/issue closure and selective planning push | returned bf508434; source/fixture composition verified, subsequent target refresh retained | 02/5 retained |
+| `cc-prompt-iteration07.md` | 2026-12-14 | Pre-FF check caught actual release advancement to308a var-pattern/header projection | returned8f04d527; independently integrated and exact CI green | 02/5 retained |
 
 At dispatch CC becomes task source/index owner, CDC retains planning and
 independent review. Root remains read-only coordinator. Return intake and
@@ -369,6 +382,9 @@ independent regression review, and P03/P02 guide-book handoff. No code begins he
 
 ## Version history
 
+- 2026-12-14 v1.12: Recorded independent release8f04 gates, immutable-SHA push,
+  all six exact CI successes and actual completed issue closure; TT-04 done,
+  TT-05 publication portion remains open until remote verification.
 - 2026-12-14 v1.11: Pre-FF tip recheck caught concurrent308a publication;
   preserved successful bf508434 evidence/recovery and issued target-refresh
   iteration07 before further source mutation. No stale integration/push.

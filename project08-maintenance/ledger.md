@@ -8,6 +8,12 @@ five OPEN reconciliation rows for mdify/alphabetical help and affected guidance.
 Primary mechanisms and rewrite belong to the expanded CLI plugins project.
 No programme row is closed or new GitHub issue action inferred from this intake.
 
+2026-12-14 Slice06 supplies a resolved #12 instance for MP-02–MP-05:
+[independent release verification](slice06-tail-try-contract/cdc-verification.md#integrated-release-and-exact-ci-accepted--2026-12-14)
+at8f04d527, all six exact-SHA CI jobs green, then actual GitHub COMPLETED closure.
+Its guide/book/P03 handoff and legacy residual owners remain explicit. Ongoing
+programme rows stay open; selective own planning publication is pending.
+
 | ID | Criterion | Verify | Significance | Origin | Status | Evidence | Notes |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | MP-01 | Every live intake issue has one committed primary owner and no lost requirement | Compare GitHub open issues with the issue table, child scope and ledger | correctness-grade | Initial nine-issue intake | open | | Initial population: #3, #4, #5, #6, #7, #9, #10, #11, #12; repeat on intake changes |

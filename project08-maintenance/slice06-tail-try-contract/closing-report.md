@@ -3,7 +3,7 @@
 2026-12-14. CC `/root/cdc_tail_try/tail_try_sol_cc`, requested approved
 Sol6.1/high, Two-Contributor Workflow with independent CDC review.
 
-**Current CDC disposition: accepted local candidate c251364f; all3 TT rows done.**
+**Current CDC disposition: release8f04 and CI accepted, issue12 completed; own planning publication pending.**
 See the final CDC reconciliation below. The original author disposition was
 implementation proposed-done, with slice acceptance pending.
 TT-01 is Operator-resolved. TT-02 and TT-03 remain open in the canonical ledger
@@ -356,3 +356,114 @@ ordinary expression try, warm-cache policy and new generator semantics were not
 silently incorporated. No new arc/slice dependency is needed for this local
 outcome. Integration, push, remote CI, publication, GitHub closure and separate
 book/release acceptance were not performed or authorized by this close.
+
+## Integration06 task handoff — 2026-12-14
+
+Current candidate `bf50843463aa7cf049d546be2ffde284f8ce8c1e` rebases the five
+accepted issue commits onto verified release14ead3cd, then composes formal
+projection with settled tail exits. Recovery history is retained. Only the two
+expander import conflicts needed resolution; both features' imports and final
+staging hooks survive. Exact old→new lineage, seven-path composition scope and
+fixture-only follow-up are in the
+[current proposed packet](artifacts/cc-proposed-done.md#current-integration06-task-candidate--2026-12-14)
+and [execution](artifacts/cc-execution.md#integration06-rebase-composition-and-lint-failure-history),
+without repeating the full original matrix here.
+
+Native common final assembly now stages affected named functions; public private
+selector alias/guard identities survive deferred occurrence cloning. Nested
+parent guards, ordinary func/fn defaults/body copies, async hoists/awaited post
+and marked repeated-root replay discriminate the composition through native,
+public, JSON and browser routes. Existing receiver/arity/rest, thenable ordering,
+source-position exclusions, NoValue, catch, generator and post-scope controls
+remain. No broader completion, foreign 308a or general expression try work.
+
+Final author full make check exits 0: **2,129 Rust / 58 groups**, **1,748 JS/Lykn /
+89 steps**, **486 docs**, all 0 failed, **239 lint files clean**. Focused tail
+**7/7**, existing public/browser formal **9 / 9 steps**, native formal **10/10**.
+Citations pass **64 / 601**. Browser gzip **72,197 < 81,920**; actual browser and
+package gates pass. Standard M6 passes all 20 comparisons and five populations;
+all five affected actual materialized modules and mirrors compare equal.
+Detailed evidence and browser warnings are in the
+[final task receipt](artifacts/cc-execution.md#final-integration06-task-candidate-and-ownership-handoff).
+
+The frozen failed lint gate contains NEW intentional-shadow fixture findings,
+not unchanged warnings; earlier combined-status lint0 attribution is retracted.
+Established release body-var macro spelling produces byte-identical complete
+native/public output under the same repaired compiler, preserving declarations,
+positions and oracles. A separate failed full attempt is an evidence-directory
+setup error, corrected with owned mkdir only. Both failures remain preserved;
+no gate/oracle suppression or source correction-count reset.
+
+TT-01–03 remain done at original accepted c251364f endpoint. TT-04/05 await CDC's
+independent task review, actual release integration/full gates and exact-SHA CI,
+then issue/planning actions. These are task-only author receipts, not integrated
+or hosted success. Formal correction count remains **02/5**. Source is clean,
+all commands finished and ownership returns to CDC. CC remains source-read-only;
+no release ref, remote, GitHub or planning commit was changed by CC.
+
+## Integration07 current-target return — 2026-12-14
+
+Current clean candidate **8f04d5276434de6ac61282ad630032b995be5243** rebases onto
+actual published release308a. All seven earlier commits are patch-equivalent;
+both recovery refs remain. The only new commit is27 added fixture lines, with
+mandatory trailers and no product repair. Exact refreshed lineage and scope are
+in the [current packet](artifacts/cc-proposed-done.md#current-integration07-refreshed-candidate--2026-12-14)
+and [execution mapping](artifacts/cc-execution.md#integration07-refreshed-lineage-and-bounded-test-only-composition).
+
+The bounded protected-region control proves async typed-selector default7 versus
+destructured body19, C-style shared final index/callback2, result42 and cleanup
+before post across native/public/JSON/browser. Existing target admission/rejection,
+NoIn grouping, hoists and previous tail-try oracles remain. Refreshed immutable
+raw/macro spelling proofs compare complete native/public programs under current
+compiler, using the exact old populations. Prior failed gates and false lint0
+attribution remain historical and explicitly qualified; formal count02/5 retained.
+
+Author full make check exits0: **Rust2,132 / 58 groups**, **JS/Lykn1,748 / 89 steps**,
+**docs486**, all0 failed, **lint239 clean**. Focused7/7, native formal12/12,
+public/browser formal9 / 9 steps. Bundle **72,755 < 81,920 gzip bytes**, committed
+citations64 / 601, actual browser/package gates and standard cold M6 pass;
+all five affected actual materialized modules and mirrors compare equal.
+[Final receipt](artifacts/cc-execution.md#final-integration07-refreshed-task-handoff)
+contains raw inventory and warning/cache qualifications without duplicating the
+original full matrix. No source edit followed final gates or new failure this round.
+
+TT-01–03 retain original accepted local provenance. TT-04/05 still require CDC's
+independent refreshed review, advancing-target recheck, actual release integration
+and exact-SHA hosted/issue/planning actions. Source is clean, all commands have
+finished and source/index/build ownership returns to CDC. CC stays source-read-only;
+these are task-only author receipts, with no release/remote/GitHub/planning commit.
+
+## CDC integrated close reconciliation — 2026-12-14
+
+CDC independently verified and fast-forwarded actual release308a to
+8f04d5276434de6ac61282ad630032b995be5243, then ran canonical full checks in
+the release home. Own results: Rust2,132/58 groups, JS/Lykn1,748/89 steps,
+docs486 (15 skipped blocks), lint239 clean; all0 failed. Bundle72,755 gzip bytes
+passes81,920. Actual cold-materialized seven-test tail suite,20 standard M6
+comparisons/five populations, five explicit materialized/mirror comparisons,
+browser/package/citation gates and CURRENT-compiler exact original native/public
+raw-versus-macro entire-program equivalence all passed. The
+[independent record](cdc-verification.md#integrated-release-and-exact-ci-accepted--2026-12-14)
+owns exact scope, commands, paths and earlier failures, including retracted lint0.
+
+After immutable-SHA normal push, ALL SIX exact8f04 jobs passed in
+[CI49461314485](https://github.com/lykn-lang/lykn/actions/runs/49461314485).
+Only then CDC posted the [evidence comment](https://github.com/lykn-lang/lykn/issues/12#issuecomment-7723256244)
+and closed issue12. Actual readback is CLOSED/COMPLETED at2026-12-15T04:18:02Z.
+Source release remains clean8f04; no merge/force/package publication occurred.
+
+The expanded ledger has5 rows: TT-01,02,03,04 done; TT-05 OPEN only for planning
+publication, while its issue-closure portion is verified. The original3-row local
+close is preserved and is not silently used as hosted/integrated evidence.
+Canonical planning is the authoring home; its foreign history and CLI untracked
+records remain protected. Only own commits are replayed into the attached
+publication transport, rebased on actual remote1179c0fd. This source/CI/closure
+snapshot will be published and verified before the final TT-05 reconciliation.
+
+Programme body/version history and ongoing ledger receive the resolved #12
+instance. Separate book/render/human/package-release obligations and legacy
+residual owners retain their real homes. Supporting-artifact count remains3
+(execution, proposed-done, guide/book handoff). Initial prompt plus all7 numbered
+prompts are preserved; close-set/plan/ledger/retrospective are first-class records.
+[Retrospective](cdc-retrospective.md) records the integration/readiness and status
+lessons without an effectiveness/model-capability claim. Publication alone remains.

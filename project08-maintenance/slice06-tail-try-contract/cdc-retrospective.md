@@ -1,7 +1,10 @@
 # Slice06 CDC retrospective
 
-CDC `/root/cdc_tail_try`, 2026-12-14. Evidence cutoff: independently accepted local
+CDC `/root/cdc_tail_try`, 2026-12-14. Initial local cutoff (retained below): accepted
 candidate c251364f653a5336eaa79a1735fba5e92e4ba8d3, correction02/5 resolved.
+Latest source8f04 is integrated and exact CI green, with issue12 completed;
+the integration follow-through below records this separately. Own planning
+publication is pending.
 The promised implicit-tail result and bounded checked-exit preservation are
 delivered locally; integration and separate book/release gates remain outside
 this endpoint. Inspection includes actual native/public source
@@ -97,3 +100,42 @@ after the finite census/final review. These observations support local acceptanc
 but do not establish a causal efficiency improvement or a generally sufficient
 test taxonomy. The complete [independent record](cdc-verification.md) owns the
 correctness verdict and 3-row reconciliation; this retrospective supplies learning.
+
+## Integration follow-through
+
+Duncan explicitly expanded authority to source integration/push/CI, post-green
+issue closure and own planning publication. Preparation found two actual seams:
+named tail-try emission bypassed new ordinary-formal finalization, and deferred
+cloning omitted its coupled selected-parent capability. CC's pure-rebase guard
+discriminator failed in both compilers; narrow common finalization/capability
+copying repaired it. Default/body-var, async hoist, awaited-post and reusable-root
+controls exercise that composition rather than merely replaying earlier inputs.
+
+The pre-fast-forward check caught release advancement from14ead to308a.
+Recovery refs preserved c251 and bf508 histories; only unpublished task commits
+were rebased, with patch-equivalence reviewed. One discriminator then combined
+whole-pattern/header sites with #12's protected region. No extra product repair
+was needed. This shows local value of checking actual integration inputs, not
+a comparative efficiency result.
+
+Two avoidable errors consumed extra gates: raw body-var shadow warnings were
+misreported as lint0 when a later display masked status; another run omitted the
+existing evidence-directory precreation requirement. The claim was retracted and
+both failures retained; CDC's validation hint also acknowledged its omitted
+precondition. Subsequent assignments should use separate native exit receipts
+and read/prepare existing evidence prerequisites before a full run. No new
+validator is needed merely to compensate for overlooking existing checks.
+
+The fixture repair uses the release macro, with ENTIRE emitted native/public
+programs equal to the frozen raw variant under the SAME compiler. That exact old
+input pair was independently recompiled/compared after the base changed; the new
+live population was kept separate. This proves retained declaration positions
+and semantics rather than simply hiding lint input. The gate and oracles stayed.
+
+Independent release checks passed, including the existing seven-test suite
+routed through actual cold modules. This covers the new private module omitted
+from standard20-file M6 without a second testing framework. Exact8f04 CI passed
+all six jobs, then issue12 closed COMPLETED. Publication uses an isolated transport
+because canonical planning has foreign divergent history; only own changes are
+selected. Actual remote verification remains before TT-05 closes. Wider framework
+changes or model comparisons are not inferred from this delivery.

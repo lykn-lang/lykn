@@ -646,3 +646,339 @@ test/helper logic is Lykn; native tools handled direct execution/file lifecycle.
 All commands are finished. Source/index/build ownership now returns to CDC;
 CC remains source-read-only pending a new directive. These are author receipts,
 not an independent acceptance or a change to the CDC reviewer record.
+
+## Integration iteration06 intake — 2026-12-14
+
+Sole CC task source/index/build ownership received from CDC after its stopped
+rebase. Own status confirms actual HEAD 14ead3cd, staged original first-commit
+paths, and only expander-core canonical/embedded import conflicts. Recovery ref
+and release verification are CDC-attributed; no release/planning/external
+mutation is delegated to CC. Formal correction history remains 02/5.
+
+Required-full own reads: iteration06; current ledger; slice-plan v1.10 recovered
+in 1–180 / 181–320 / 321–EOF after an initial oversized output; task AGENTS;
+P03 Arc04/Slice10 ordinary-formal-lowering-design (89 lines),
+async-body-hoist-delivery (79) and release-async-hoist-promotion (26), all complete.
+Required source sections: native ordinary_projection_eligible, complete
+stage_ordinary_callable, emit_fn_expr_mode, emit_func_single_mode; public
+ordinarySelectorMarks through stageOrdinaryFormals, body copy/hoist helpers,
+complete stageCallable, prepareNestedParamField/prepareTypedParam; deferred
+clone from accepted c251364f, present deferred body assembly and both final
+whole/fragment stageOrdinaryFormals call sites. Both complete conflict hunks
+contain the same single import-line conflict. Reloaded applicable installed
+Rust OB-01/02/05/06 and EH-01 plus JS closures/live-binding/block-scope guidance;
+prior full domain/testing/helper contract persists. Oversized skill output was
+not counted as an additional full read; relevant bounded excerpts were read.
+
+Contract readback tied to actual source: forms.rs emit_func_single_mode currently
+returns the assembled tail-try callable before the release final ordinary staging
+hook, unlike fn mode. Preserve parameter_check_count/body_start and route both
+body assemblies through the existing final hook. surface-helpers.js couples an
+alias-head marker and selected-parent guard marker with one private descriptor;
+expander-core's deferred occurrence clone must copy that capability together
+without comparing names. stageCallable must still run once after expansion at
+both existing boundaries. Parameter defaults/captured parents belong to their
+original region; body var copies and async hoists retain release declaration-slot
+eligibility and original callable await/adoption. #12 return settlement, post
+scope/TDZ, macro once, replay/JSON, NoValue and generator limits remain binding.
+No foreign 308a destructured-loop feature, phase migration or general try value.
+
+Next action: combine compileLetPattern with stageOrdinaryFormals imports in the
+two explicit conflict paths, continue all five original commits, then establish
+red/green bounded composition controls and repair only the named integration
+seams. No product edit or build preceded this intake/readback.
+
+### Integration06 rebase, composition and lint failure history
+
+Resolved only the two import conflicts by retaining BOTH compileLetPattern and
+stageOrdinaryFormals. Explicitly staged only canonical/embedded expander-core.js;
+rebase --continue completed all five commits with original trailers. Lineage:
+
+| Accepted old | Rebased onto actual release 14ead3cd |
+| --- | --- |
+| 4b73ed90226be81a0aaef40c9c08703f7090247f | 72b73700ed6383d79e51c94b69b3b9edec74d5cf |
+| 801524449018ee37297a84f78412ff5a372a5185 | c4ba9d04b5731174a8fb98d95a87d23f2d85f9fe |
+| ef8598bc6a8268d12beabdad6cb1359595aee1b6 | 6596d1223a66716a261cb60f7c451a2e521198dc |
+| 43fd058815a0ae5a4464f2e43b9c756080ff605f | 181f85243e9b447ab02795f40b3360c4b9866021 |
+| c251364f653a5336eaa79a1735fba5e92e4ba8d3 | 7e3f3007366e12ac51ceff10ad1e930138580a33 |
+
+Own range-diff shows four patch-equivalent later commits. The first retains
+release prepareTypedParam ordinaryTracking/mode/hooks and the explicit combined
+import resolution. Recovery branch remains unchanged. No foreign 308a work,
+release ref mutation, merge commit, push or planning commit.
+
+Built clean pure-rebase 7e3f3007 before product edits. New same runtime fixture
+compiled 0 on native and public/JSON, but both native and public executions
+exited 1: expected TypeError discriminator got false because selected parent
+was a string while same-named outer selection was an object. Frozen before
+programs/stdout/stderr are under integration06/. This confirms the exact two
+source-grounded integration seams; no broader completion work inferred.
+
+Composition commit c98039593b0a79150b7ca9344d06abdb67a453de changes exactly
+seven reported paths: native forms.rs, canonical/embedded expander-core.js and
+surface-helpers.js, existing runtime.lykn and tail-try_test.lykn. Native has one
+common final callable assembly/stage hook after either tail-try or ordinary
+body assembly, preserving body_start/parameter_check_count/mode/eligibility.
+Public copies the known alias/guard selector capability using one remapped
+descriptor per original identity per deferred occurrence; existing whole and
+fragment staging remains after expansion. No public phase/API or cache redesign.
+
+Green whole tail suite: 7/7, now including browser runtime composition as well
+as native/public/JSON. Marked selector cached-root twice and same raw input again
+retains macro counts 2 then 4, scalar host/discard capabilities, body-local post,
+wrong-parent rejection before effects and JSON compilation. Original replay and
+all earlier NoValue/async/generator/catch/microtask/target controls are retained.
+Existing unchanged ordinary/async public/browser corpus: 9 tests / 9 steps,
+0 failed. Native initial formal-name filter: 4 passed, 6 filtered; recognizing
+that filter omitted body-hoist cases, ran the whole existing native file:
+10 passed, 0 failed, 0 filtered.
+
+Initial full make on c980 exited 2 at lint, before tests/M6. The three NEW
+fixture raw kernel:var parameter/body shadow warnings are gate-failing findings,
+not unchanged baseline hints. Earlier combined lint/diff call exposed only the
+last shell status; CC's progress attribution of lint0 was wrong and explicitly
+retracted before proceeding. Preserve make-check-failed-lint.log and the initial
+lint/diagnostic tool history. No scanner, rule, selection, diagnostic or
+expectation was weakened or suppressed.
+
+Adopted the exact existing release formal-fixture source body-var macro idiom
+for the three declarations. This is a legal intentional-shadow test: the
+emitted body var MUST share the parameter name to discriminate its separate
+copy from the default closure's parameter environment. Saved immutable c980 raw
+fixture with git show into runtime-raw-var.lykn. Under the SAME repaired compiler,
+raw versus macro entire native JavaScript compares byte-identical (cmp 0).
+An ignored Lykn-only public validator resets state per source, emits both and
+asserts entire public output equality, exit 0. Thus all expanded var declarations
+and positions are identical, including async hoist staging. All copy/default/
+post/await oracles remain unchanged, whole focused suite again 7/7; standalone
+lint now exits 0, two source files clean. Direct JSON transport is explicitly
+serialized then parsed at the public boundary as in the original regression;
+its first direct-roundtrip advisory is retained in earlier tool history.
+
+One explicitly reported fixture-only follow-up commit:
+bf50843463aa7cf049d546be2ffde284f8ce8c1e, with mandatory contiguous trailers.
+No product edit after c980. Pure-rebase executable was not separately preserved
+before rebuild; no optional pure-binary replay is claimed. Frozen pure-rebase
+before programs remain evidence. Final full make on bf508434 is now running
+with integration06-final-cache and the standard absolute owned M6 evidence dir;
+final receipts follow. Formal source correction count remains 02/5.
+
+The first bf508434 full attempt exited 2 in macro_dependencies: all 14 tests
+failed their evidence-root precondition before product/M6 execution because CC
+set the absolute optional evidence path without precreating it (existing
+macro_dependencies.rs evidence_root lines45–50). This is a CC setup error,
+not a product counterexample. Frozen make-check-failed-evidence-dir.log retains
+all failures. Created only the owned integration06/m6 directory, no source/test
+change, then restarted the full gate with new integration06-final-cache02.
+The restarted macro_dependencies result is 14/14 including M6; final full
+result remains pending until the command completes. Existing evidence harness
+and its own cold caches are unchanged; all saved receipts are retained.
+
+### Final integration06 task candidate and ownership handoff
+
+Final source `bf50843463aa7cf049d546be2ffde284f8ce8c1e`, on
+codex/tail-try-contract, is clean. It follows the five rebased commits in the
+lineage table, composition c9803959 and the byte-equivalent fixture spelling
+follow-up. Both new commits use explicit --only paths and contiguous mandatory
+trailers; original rebased trailers remain. No source edit followed final gates.
+
+Final full make check exits **0** on bf508434, with correctly precreated M6
+root and integration06-final-cache02. Existing Lykn summarizer records **2,129
+Rust tests / 58 result groups**, **1,748 JS/Lykn tests / 89 steps**, **486 docs**,
+all 0 failed, source lint **239 files clean**. Whole focused tail suite is **7/7**;
+unchanged public/browser ordinary+async corpus **9 tests / 9 steps**, native
+whole contract-predicate/formal file **10/10**. The final replay selection was
+1 passed / 6 filtered before the final whole-suite success. Failed lint and
+failed evidence-dir attempts retain their own filenames and actual applicability.
+No duplicate standalone documentation suite or gate/normalizer waiver.
+
+Separate required final calls each exit 0: make bundle-size-check, committed
+make check-cited-paths (64 documents / 601 historical citations), actual
+bin/lykn build --browser, cargo package -p lykn-lang --list. Bundle measurement
+uses the fixed DD-37 baseline 27,630 gzip bytes; candidate **72,197 gzip bytes**
+against **81,920** budget. Browser build retains two upstream astring condition
+warnings. Package stderr is empty, and affected binding-projection, classifier,
+expander-core, surface-helpers and deferred-function-body modules are in inputs.
+Actual generated dist bundles moved only after gates to integration06/browser-delivery/.
+
+Standard macro_dependencies gate passed all **14** tests including M6. Its owned
+retained evidence has all **20** comparison receipts canonical_equals_embedded=true
+and canonical_equals_materialized=true. Read all comparison receipts and actual
+five population status/output receipts: strict public 103 tests / 6 steps;
+builtin boundary 1 / 2; nested selector 1 / 2; ordinary formals 6 / 7;
+async formals 3 / 2, all status0 and 0 failed. No new cold-cache framework.
+
+The specified affected module set is five (including #12 deferred module).
+Separate direct final cmp calls each exit 0 for canonical-to-actual
+integration06-final-cache02 materialized binding-projection.js, classifier.js,
+expander-core.js, surface-helpers.js and deferred-function-body.js. Separate
+canonical-to-tracked-mirror cmp calls for all five also exit 0. This adds the
+#12 deferred module to the standard M6 coverage. Actual native macro runtime
+and composition fixture execute using owned materialization; unknown global
+same-version warm-cache readiness remains qualified, no global cache removed.
+
+Current raw inventory is task target/tail-try-contract/integration06/: frozen
+native-before/public-before/json-before programs and compile/runtime stdout/
+stderr, public-driver.lykn; fresh-rebased.log/fresh-composed.log; focused-composed,
+focused-replay-final, focused-final, formal-public, formal-native and
+formal-native-all logs; lint-changed/lint-final; make-check-failed-lint.log,
+make-check-failed-evidence-dir.log, successful make-check.log/gate-summary.log;
+bundle-size-check, cited-paths, browser-build and package-list logs; empty
+package-list.stderr; runtime-raw-var.lykn, native/public raw-var and macro-var
+programs, compare-spellings.lykn/spelling-equivalence.log; standard m6/ receipts;
+actual browser-delivery/. Owned integration06-cold-before/cold-after and
+integration06-final-cache/final-cache02 remain; prior correction evidence intact.
+Some separate cmp/status receipts are in tool history and attested above.
+Authored validator/helper/runtime logic is Lykn only. Existing native validation
+scripts were invoked unchanged. No dependency, foreign source or public API change.
+
+These task-only author gates do not establish release integration or hosted CI.
+TT-01–03 retain accepted original c251364f provenance; TT-04 is proposed for CDC
+independent task composition review then its authorized release fast-forward and
+integrated gates. TT-05 still belongs to later exact-SHA CI/issue/planning actions.
+Formal source corrections remain **02/5**. No release ref, remote, GitHub,
+planning commit, plan/ledger or reviewer record was changed by CC.
+
+All commands finished; final source/index/build ownership returns to CDC now.
+CC remains source-read-only until a new directive. This is an author handoff,
+not an independent acceptance, integrated gate result or external-action claim.
+
+## Integration iteration07 intake — concurrent actual target308a
+
+Received sole task source/index/build ownership after CDC's conflict-free rebase.
+Own source status confirms clean cd353162377a8531c6b632d2073530f5e7c49349;
+range-diff confirms all seven iteration06 commits patch-equivalent on actual
+published target308a161ee6da19bbed00327af93c7df581c63aff. Both recovery refs and
+previous receipts remain. Release refresh/fetch/rebase are CDC-attributed; no
+CC release/remote/planning mutation. Correction count stays 02/5.
+
+Required-full own reads: iteration07, current ledger, plan v1.11 in bounded
+1–160 / 161–300 / 301–EOF, complete task AGENTS, complete actual-target
+async-destructured-loop-vars-delivery, latest iteration06 execution/proposed/
+closing returns. Required-section reads: entire14ead→308a diffs for native
+stage_ordinary_callable and runtime_names async hoist site/name/declaration plan;
+codegen emit_for/emit_for_clause/contains_in_operator/declaration grouping plus
+its new assertions; public collectVarBindingPaths/ownBodyHoistPlan/rewriteBodyVars;
+all new native/public formal fixture assertions; complete patterns-and-loop and
+for-pattern source fixtures. No output omission counted as reading. Existing
+domain guidance/semantic/helper and separate native-call exit discipline persist.
+
+Readback: actual target owns complete pattern assignment at each original site,
+per-exact-leaf body seeds and parameter copies, ForInitializer position distinct
+from unsupported expression slots, grouped NoIn membership and complete writer
+pattern validation. c980's common final hook now consumes the rebased sites/name
+plan unchanged; public descriptor-copy hook and existing staging boundaries
+remain. We must not restore the old scalar variables shape or admit member,
+initializer-less pattern, lexical-collision or expression-slot rejections.
+One existing runtime fixture discriminator will compose async nested selector,
+default parameter7 versus destructured body19, C-style header through terminal
+try, final shared loop/callback binding2, return42 and cleanup-before-post.
+Prefer test-only; no product edit/build preceded this readback.
+
+### Integration07 refreshed lineage and bounded test-only composition
+
+Own range-diff is patch-equivalent for all seven commits after CDC's clean
+refresh onto actual308a. Exact lineage from the preserved iteration06 branch:
+
+| Before refresh | Rebased onto308a |
+| --- | --- |
+| 72b73700ed6383d79e51c94b69b3b9edec74d5cf | c589428398b1f8bb3e14ecb6e1749bcf2adb8c21 |
+| c4ba9d04b5731174a8fb98d95a87d23f2d85f9fe | e4392fcf9bdf6b4b3489d03d3517fa29a19a4261 |
+| 6596d1223a66716a261cb60f7c451a2e521198dc | 988d66fe9960242d313567456edaf74cebc7ecfd |
+| 181f85243e9b447ab02795f40b3360c4b9866021 | 75d04685e02d255791aad24abf0d280ff7eaf118 |
+| 7e3f3007366e12ac51ceff10ad1e930138580a33 | 0e0449d88214d25f792ca9d7c51f6c42e3eeac47 |
+| c98039593b0a79150b7ca9344d06abdb67a453de | d5c5c1cfde6a5d372112c7fb0bdcb2232752726c |
+| bf50843463aa7cf049d546be2ffde284f8ce8c1e | cd353162377a8531c6b632d2073530f5e7c49349 |
+
+No conflict or compiler repair needed. Added exactly one 27-line discriminator
+to existing test/fixtures/tail-try-contract/runtime.lykn. It uses actual target
+object var and destructured C-style header syntax inside terminal try, the
+established source body-var macro, an awaited body, original parameter7 versus
+body19, final index2 and both callback reads2, result42 and exact
+pattern-cleanup,pattern-post effects. All prior seven tests and original
+oracles remain. Shared runtime independently runs native/public/JSON/browser.
+
+Separate actual focused commands: source lint0 (1 file clean), whole tail7/7,
+complete refreshed native formal file12/12 (no filtered tests), unchanged
+public/browser formal suite9 tests / 9 steps, all0 failed. Source whitespace
+check0. Explicit one-path --only local commit with mandatory contiguous trailers:
+8f04d5276434de6ac61282ad630032b995be5243. No product, dependency, scanner,
+normalizer, expectation or canonical/embedded module change by CC this round.
+
+Root requested current-target applicability of the prior lint-spelling proof.
+Extracted immutable c980 raw fixture and immutable bf508 macro fixture into NEW
+integration07/runtime-raw-var.lykn and runtime-macro-var.lykn; did not substitute
+the changed live fixture's new population. Same current308a compiler produces
+both native outputs with separate compile0 exits, entire-program cmp0. Reused
+existing Lykn compare-spellings driver, changing ONLY owned input/output paths;
+public entire-program equality oracle exits0. Old inputs/outputs/receipts remain.
+This preserves actual declaration sites and all copy/default/hoist behavior,
+not a lint-selection waiver. Earlier false combined-status lint0 attribution,
+failed lint and missed evidence-mkdir gate remain explicitly preserved above.
+
+Final full make is running on8f04d527 with NEW integration07-final-cache and
+PRECREATED absolute integration07/m6 standard evidence root. No source change
+under running loaders. Final gates, delivery receipts and ownership follow.
+Correction count remains02/5; no release/planning/external action by CC.
+
+### Final integration07 refreshed task handoff
+
+Final clean source is8f04d5276434de6ac61282ad630032b995be5243 on
+codex/tail-try-contract, based on actual308a. All seven refreshed commits remain
+patch-equivalent as mapped above; one new explicit --only fixture commit adds
+27 lines and has both mandatory trailers. No compiler fix or conflict resolution
+needed in iteration07. Both recovery refs are retained; no source edit followed
+the final gates. No failure this round.
+
+Separate actual final commands: full make check **exit0**, bundle-size-check
+**exit0**, committed check-cited-paths **exit0**, actual browser build **exit0**,
+cargo package -p lykn-lang --list **exit0**. Existing Lykn summary records:
+**2,132 Rust tests / 58 result groups**, **1,748 JS/Lykn tests / 89 steps**,
+**486 docs**, all0 failed; source lint **239 clean**. Focused tail **7/7**,
+standalone fixture lint0 / 1 clean, complete new-target native formal corpus
+**12/12**, public/browser formal corpus **9 tests / 9 steps**. All original
+normal/rejected formal, microtask, await/post, NoValue and target/catch controls
+remain; no duplicate standalone docs suite or weakened gate/oracle.
+
+Bundle candidate **72,755 gzip bytes** versus fixed historical baseline27,630
+and hard budget81,920. Committed citations64 documents / 601 historical
+citations. Package stderr is empty and lists all five affected embedded modules.
+Actual browser build's two upstream astring warnings are retained; generated
+dist bundles moved after gates to integration07/browser-delivery/.
+
+NEW owned focused and final caches are integration07-focused-cache and
+integration07-final-cache. Standard precreated integration07/m6 evidence proves
+macro_dependencies14/14 with all20 canonical/embedded/materialized comparison
+receipts equal. Read all comparison receipts and five actual status/output
+receipts: strict public103 / 6 steps; builtin1 / 2; nested1 / 2; ordinary6 / 7;
+async3 / 2, eachstatus0 and0 failed. Separate final cmp calls for all five
+canonical-to-actual-final-materialized files each exit0, as do five separate
+canonical-to-tracked-mirror comparisons: binding-projection.js, classifier.js,
+expander-core.js, surface-helpers.js, deferred-function-body.js. Native macro
+behavior and the new composition control execute from owned materialization.
+No unknown global warm cache removed or treated as current-byte proof.
+
+Current immutable-pair spelling proof is refreshed on308a as recorded above:
+c980 raw versus bf508 macro ENTIRE native outputs cmp0, ENTIRE public outputs
+equality0, using frozen separate inputs rather than the live fixture's new
+population. The earlier erroneous lint0 attribution and two integration06
+failed gates stay preserved with actual scope; no fresh correction allowance.
+Formal source corrections remain02/5.
+
+Raw inventory: task target/tail-try-contract/integration07/ contains fresh-artifacts,
+lint, focused, formal-native, formal-public, make-check and gate-summary logs;
+bundle-size-check, cited-paths, browser-build, package-list and empty package-list
+stderr; immutable runtime-raw-var.lykn/runtime-macro-var.lykn, separate native
+compile logs and native/public raw/macro outputs, reused compare-spellings.lykn
+and spelling-equivalence.log; standard m6/ receipts and actual browser-delivery/.
+Generated runtime regression programs include the new native/public/JSON/browser
+oracles in their existing task regression directory. Prior iterations remain.
+Some standalone cmp exits are tool receipts plus this attestation. Authored
+helper/validator/runtime logic stays Lykn, existing native scripts unmodified.
+
+Source is clean and all commands finished. Source/index/build ownership returns
+to CDC now; CC remains source-read-only. These refreshed task author receipts
+are not independent acceptance, actual release integration or hosted CI. TT-01–03
+retain original acceptance; TT-04/05 await CDC's current-target recheck, independent
+review, authorized release gates and exact-SHA external actions. No CC release,
+remote, GitHub, planning commit, plan/ledger or reviewer edit.

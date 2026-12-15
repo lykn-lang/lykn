@@ -292,3 +292,128 @@ Legacy top-level malformed catch and same-version unknown warm-cache readiness
 remain separately qualified. Source/index/build ownership is returned to CDC;
 CC remains source-read-only. No planning commit, integration, dependency change,
 external communication, remote CI or publication is performed or claimed.
+
+## Current integration06 task candidate — 2026-12-14
+
+Current source `bf50843463aa7cf049d546be2ffde284f8ce8c1e` is proposed for CDC's
+independent composition review under [iteration06](../cc-prompt-iteration06.md).
+TT-01–03 retain their accepted c251364f local provenance. TT-04/05 track the newly
+authorized release/CI/publication endpoint; these task-only receipts do not close
+those rows. Formal correction history remains **02/5**.
+
+Rebased all five accepted commits onto actual verified release
+`14ead3cda3248eda28a55c5006c225785b9f99c3`; original recovery ref preserved.
+Only two import conflicts occurred, canonical/embedded expander-core.js. Retained
+both compileLetPattern and stageOrdinaryFormals, and both final staging call
+sites. Exact old→new five-commit lineage and range-diff disposition are in
+[execution](cc-execution.md#integration06-rebase-composition-and-lint-failure-history).
+No foreign 308a candidate, release mutation or remote action.
+
+Composition commit `c98039593b0a79150b7ca9344d06abdb67a453de` changes exactly:
+
+- `crates/lykn-lang/src/emitter/forms.rs`
+- `packages/lang/expander-core.js`
+- `packages/lang/surface-helpers.js`
+- `crates/lykn-lang/embedded/packages/lang/expander-core.js`
+- `crates/lykn-lang/embedded/packages/lang/surface-helpers.js`
+- `test/fixtures/tail-try-contract/runtime.lykn`
+- `test/forms/tail-try_test.lykn`
+
+Native assembled tail-try functions now reach the same existing final ordinary
+staging hook, preserving mode, parameter-check count, body start and eligibility.
+Public deferred occurrence copying preserves the existing private alias/guard
+selector coupling using occurrence-local descriptor remapping. Whole/fragment
+staging remains at its existing seam. fn/multi-clause, iterator/generator,
+declaration-position and async callable boundaries remain as before; no new
+transport/phase or general expression try.
+
+New composition oracles distinguish selected typed parent from same-spelled outer
+alias, wrong-parent failure before body/finalizer/post effects, getter/default
+order, ordinary func/fn parameter-versus-body-var copy, async var/function hoists,
+live default closures across await and awaited post after cleanup. Shared runtime
+executes native/public/JSON/browser. Marked cached-root replay retains guards,
+body-local post, host/discard capabilities, twice-per-input occurrence counts,
+same raw-input replay and JSON output. Original complete matrix above remains;
+no oracle, snapshot, normalizer, microtask or excluded-position control weakened.
+
+First pure-rebase native/public compiles exit 0 but executions exit 1 on the
+selected-parent discriminator; before bytes/errors retained. Initial c980 full
+gate exits 2 at three NEW intentional-shadow lint findings. Earlier lint0
+progress attribution came from a combined shell's last status and is explicitly
+retracted. Follow-up `bf50843463aa7cf049d546be2ffde284f8ce8c1e` changes only the
+runtime fixture to the release formal corpus's established body-var macro.
+Raw c980 versus macro fixture emits byte-identical ENTIRE native programs and
+ENTIRE public programs under the same repaired compiler; declarations/positions
+and all assertions are preserved. Standalone final lint exits 0, then whole
+focused 7/7. No rule/scanner exclusion or warning suppression. A later full
+attempt exits 2 because CC had not precreated the optional evidence root; its
+14 setup failures are retained separately. Created the owned directory only,
+then the final full gate passed on unchanged bf508434 source.
+
+| Final author gate on bf508434 | Actual result |
+| --- | --- |
+| Full make check | exit 0; Rust 2,129 / 58 groups; JS/Lykn 1,748 / 89 steps; docs 486; all 0 failed; lint 239 clean |
+| Focused composition/regressions | tail 7/7; existing public/browser formal 9 tests / 9 steps; native formal file 10/10 |
+| Committed citations | exit 0; 64 documents / 601 historical citations |
+| Bundle budget | exit 0; 72,197 gzip bytes < 81,920; fixed historical baseline 27,630 |
+| Browser/package delivery | each exit 0; actual bundles retained; package stderr empty and affected modules listed; two upstream browser warnings |
+| Standard cold M6 | 14-test harness green; 20 comparison receipts equal; five materialized populations green |
+| Actual owned materialized bytes | all five affected modules each canonical-to-materialized and canonical-to-mirror cmp exit 0 |
+| Source/ownership | clean; all processes finished; CDC owns source/index/build after handoff |
+
+[Final execution receipt](cc-execution.md#final-integration06-task-candidate-and-ownership-handoff)
+has exact raw inventory under task target/tail-try-contract/integration06/,
+all failures with applicability, standard m6/ receipts and owned caches. Earlier
+implementation/correction history remains unchanged. Unknown same-version global
+warm-cache readiness and legacy top-level malformed catch remain qualified.
+No source edit followed the final gates. No release/remote/planning commit or
+GitHub action by CC. CDC owns independent task review, release fast-forward,
+integrated gates and exact-SHA CI/issue/planning publication under the current
+Operator authority; CC remains source-read-only.
+
+## Current integration07 refreshed candidate — 2026-12-14
+
+Final source **8f04d5276434de6ac61282ad630032b995be5243** is based on actual
+published release308a161ee6da19bbed00327af93c7df581c63aff under
+[iteration07](../cc-prompt-iteration07.md). Prior bf508 gate evidence remains
+historical. CDC's pre-FF check detected the real advancement and rebased all
+seven task commits cleanly; no stale integration/push. Both recovery refs survive.
+[Exact updated lineage](cc-execution.md#integration07-refreshed-lineage-and-bounded-test-only-composition)
+is seven patch-equivalent commits ending cd353162, then the one-path new commit.
+Formal source correction history stays **02/5**.
+
+This refresh is **test-only**: explicit --only commit8f04d527, mandatory contiguous
+trailers, sole path `test/fixtures/tail-try-contract/runtime.lykn`, 27 added lines.
+No compiler, embedded-mirror, dependency, diagnostic, scanner or oracle change.
+One async typed-selector/default closure discriminator places whole object body
+var and destructured C-style var header inside terminal try. It proves original
+parameter7 versus body19, final shared index2 and both callbacks2 across await,
+returned42 and exact cleanup-before-post effects. Existing native/public/JSON/
+browser runtime routes and all seven tests remain. New target owns its complete
+pattern/NoIn/rejected-position rules; no additional foreign work or broad probe.
+
+| Final author gate on8f04d527 | Actual result |
+| --- | --- |
+| Full make check | exit0; Rust2,132 / 58 groups; JS/Lykn1,748 / 89 steps; docs486; all0 failed; lint239 clean |
+| Standalone focused/formal/lint | tail7/7; native12/12; public/browser9 tests / 9 steps; fixture1 clean, each command exit0 |
+| Bundle/citations | each exit0; 72,755 gzip < 81,920; fixed baseline27,630; citations64 / 601 |
+| Actual browser/package | each exit0; actual bundles retained; two upstream warnings; package stderr empty, affected modules listed |
+| Standard cold M6 | 14-test harness green; all20 comparisons equal; five materialized populations green |
+| Actual retained payload | all5 affected modules each materialized cmp0 and tracked-mirror cmp0 |
+| Current spelling equivalence | immutable c980 raw vs immutable bf508 macro: entire native cmp0, entire public equality0 under current308a compiler |
+| Source/ownership | clean, no process, no source edit after gates; ownership handed to CDC |
+
+The exact spelling proof reuses the original Lykn driver with only NEW owned
+input/output paths changed; the live27-line expanded population was not compared
+against the older fixture. All previous inputs/failures stay preserved, including
+the retracted combined-status lint0 and two integration06 failed full attempts.
+No new failed gate this round or correction-count reset.
+
+[Final refreshed receipt](cc-execution.md#final-integration07-refreshed-task-handoff)
+records complete raw inventory under task target/tail-try-contract/integration07/,
+new focused/final caches, standard m6/ and browser-delivery/. Earlier full matrix
+and limitations remain above. TT-01–03 retain their accepted local provenance;
+TT-04/05 remain with CDC's independent current-target verification, release
+integration/gates and later exact-SHA CI/issue/planning actions. CC source/index/
+build ownership is returned and CC stays source-read-only. No CC release ref,
+remote, GitHub, planning commit or reviewer-record mutation occurred.
