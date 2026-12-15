@@ -9,13 +9,13 @@ import { compileExpr, formHead, lowerHostReferences, toJsIdentifier } from './co
 import { generate } from 'astring';
 import { registerSurfaceMacros } from './surface.js';
 import { createSurfaceTypeContext } from './surface-type-context.js';
-import { classifySurfaceForm, emitSurfaceForm, emitMatchStatementMacro, funcBodyProtectsStatementExit, parseKeywordClauses } from './classifier.js';
+import { classifySurfaceForm, emitSurfaceForm, emitMatchStatementMacro, funcBodyProtectsStatementExit, parseKeywordClauses, mayHaveTailTry } from './classifier.js';
 import { KERNEL_FORMS, KERNEL_ONLY_FORMS, closestKernelForm, kernelOnlyMessage } from './kernel-forms.js';
 import { markKernel, isKernel } from './kernel-mark.js';
 import { markExpandedHostCall, materializeExpandedHostCalls } from './host-invocation-kernel.js';
 import { transportSourceBindings } from './source-binding-transport.js';
 import { inspectCatchPattern, moduleBindsReflect, validateProtectedHost } from './protected-host.js';
-import { isStatementOnlyForm, prepareSourceDiscardBindings, stageOrdinaryFormals } from './surface-helpers.js';
+import { isStatementOnlyForm, prepareSourceDiscardBindings, compileLetPattern, stageOrdinaryFormals } from './surface-helpers.js';
 import {
   clearCompilerPrivateAtom,
   compilerPrivateAtomInfo,
@@ -36,6 +36,7 @@ import {
 } from './binding.js';
 import { atOccurrencePath } from './lexical-regions.js';
 import { createGeneratedNameAllocator, physicalIdentifierKeys } from './identifier.js';
+import { consumeFunctionBody, deferredFunctionBody } from './deferred-function-body.js';
 
 // --- AST Node API ---
 
@@ -843,7 +844,11 @@ function resultValueStatement(use, value) {
 }
 
 function resultNoValueStatement(use) {
-  if (use === 'ReturnOperand') return array(sym('return'));
+  if (use === 'ReturnOperand') {
+    const node = array(sym('return'));
+    noValueReturns.add(node);
+    return node;
+  }
   return array(sym('='), completionValueAtom(use.identity), array(sym('void'), { type: 'number', value: 0 }));
 }
 
@@ -959,6 +964,13 @@ function expandChildrenTail(children, env, prefixUse, tailUse) {
 function expandChildrenPlan(form, env, use = "Legacy") {
   const plan = bindingScopePlan(form, formHead(form.values[0]));
   const children = form.values;
+  if (formHead(children[0]) === "block" && deferredFunctionBody(form)) {
+    const specification = consumeFunctionBody(form);
+    const prefix = expandChildrenSeq(children.slice(1), env, "DirectStatement");
+    let cur = env;
+    for (const sibling of prefix) cur = extendAfterExpanded(cur, sibling);
+    return [children[0], ...prefix, ...expandDeferredExitBody(specification, cur)];
+  }
   if (formHead(children[0]) === "object" || formHead(children[0]) === "kernel:object") {
     const out = [...children];
     for (let index = 1; index < out.length; index++) {
@@ -1116,7 +1128,9 @@ function expandFunctionRegions(form, env, layout, use) {
     }
   }
   const bodyStart = clause.bodyPaths[0]?.[0] ?? values.length;
-  return [...values.slice(0, bodyStart), ...body];
+  const specification = consumeFunctionBody(form);
+  return [...values.slice(0, bodyStart), ...body,
+    ...(specification ? expandDeferredExitBody(specification, cur) : [])];
 }
 
 function replaceArrayPath(values, path, replacement) {
@@ -1861,7 +1875,7 @@ function expandLogicalResultOperand(operands, operator, env, use, preserveVariad
 
 function expandResultOperand(form, env, use) {
   const h = formHead(form.values[0]);
-  if (h === "if") {
+  if (h === "if" || h === "?") {
     if (form.values.length < 4) {
       const value = expandAt(form, env, "Value");
       if (value && typeof value === "object" && !Array.isArray(value)) returnOperandValues.add(value);
@@ -1891,6 +1905,165 @@ function expandResultOperand(form, env, use) {
   const value = expandAt(form, env, "Value");
   if (isExpandedStatement(value)) return directBlock(directResultStatements(value, use));
   return value;
+}
+
+const noValueReturns = new WeakSet();
+const tailTryRegions = new WeakSet();
+
+function expandTryResult(form, env) {
+  if (!isKernel(form)) form = prepareSourceDiscardBindings(form);
+  const values = form.values;
+  const split = values.findIndex((node, i) => i > 0 && node?.type === "list" &&
+    ["catch", "finally"].includes(formHead(node.values[0])));
+  const end = split < 0 ? values.length : split;
+  const out = [values[0], ...expandResultClause(values.slice(1, end), env, "ReturnOperand")];
+  for (const clause of values.slice(end)) {
+    const parts = clause.values;
+    if (formHead(parts[0]) === "catch") {
+      const catchEnv = extendEnv(env, bodyScopeNames(clause));
+      let expandedParts = [...parts];
+      if (parts[1]) {
+        const layout = inspectCatchPattern(parts[1], toJsIdentifier, formHead);
+        for (const slot of layout.expressions) {
+          if (slot.kind !== "value") continue;
+          expandedParts = replaceArrayPath(expandedParts, [1, ...slot.path],
+            expandSingle(slot.node, catchEnv, "Value", "catch pattern expression"));
+        }
+      }
+      out.push(array(parts[0], expandedParts[1], ...expandResultClause(parts.slice(2), catchEnv, "ReturnOperand")));
+    } else {
+      out.push(array(parts[0], ...expandChildrenSeq(parts.slice(1), env, "DirectStatement")));
+    }
+  }
+  const region = directBlock([markKernel(array(...out))]);
+  tailTryRegions.add(region);
+  return region;
+}
+
+function statementSlots(node) {
+  if (node?.type !== "list") return [];
+  const v = node.values;
+  switch (formHead(v[0])) {
+    case "block": case "try": case "finally": return v.slice(1).map((_, i) => i + 1);
+    case "catch": case "if": case "while": case "do-while": case "label": return v.slice(2).map((_, i) => i + 2);
+    case "for": return v.slice(4).map((_, i) => i + 4);
+    case "for-of": case "for-in": case "for-await-of": return v.slice(3).map((_, i) => i + 3);
+    default: return [];
+  }
+}
+
+function containsTailTry(node) {
+  if (tailTryRegions.has(node)) return true;
+  return statementSlots(node).some((i) => containsTailTry(node.values[i]));
+}
+
+// The normal reachability summary distinguishes generated missing-value exits
+// from explicit undefined/bare returns, including finalizer overrides.
+function exitShape(node) {
+  if (noValueReturns.has(node)) return "missing";
+  const v = node?.values;
+  const h = v && formHead(v[0]);
+  if (["return", "throw", "break", "continue"].includes(h)) return "abrupt";
+  if (h === "if") {
+    const arms = v.slice(2).map(exitShape);
+    return arms.includes("missing") ? "missing" : arms.length === 2 && arms.every((s) => s === "abrupt") ? "abrupt" : "normal";
+  }
+  if (h === "try") {
+    const finalizer = v.find((c) => c?.values && formHead(c.values[0]) === "finally");
+    if (finalizer && exitSequence(finalizer.values.slice(1)) === "abrupt") return "abrupt";
+    const catcher = v.find((c) => c?.values && formHead(c.values[0]) === "catch");
+    const protectedBody = v.slice(1).filter((c) => !c?.values || !["catch", "finally"].includes(formHead(c.values[0])));
+    const shapes = [exitSequence(protectedBody), ...(catcher ? [exitSequence(catcher.values.slice(2))] : [])];
+    return shapes.includes("missing") ? "missing" : shapes.every((s) => s === "abrupt") ? "abrupt" : "normal";
+  }
+  return h === "block" ? exitSequence(v.slice(1)) : "normal";
+}
+
+function exitSequence(body) {
+  for (const statement of body) {
+    const shape = exitShape(statement);
+    if (shape !== "normal") return shape;
+  }
+  return "normal";
+}
+
+function captureExit(node, pending, value, nextName) {
+  const v = node?.values;
+  if (!v) return { node, returned: false };
+  const h = formHead(v[0]);
+  if (h === "return") return {
+    node: array(sym("block"), array(sym("="), value, preserveAnonymousName(v[1] ?? sym("undefined"))),
+      array(sym("="), pending, sym("true")), array(sym("return"), value)),
+    returned: true,
+  };
+  let returned = false;
+  const out = [...v];
+  if (h === "switch") {
+    for (let i = 2; i < out.length; i++) {
+      if (!out[i]?.values) continue;
+      const parts = [...out[i].values];
+      for (let j = 1; j < parts.length; j++) {
+        const result = captureExit(parts[j], pending, value, nextName);
+        parts[j] = result.node; returned ||= result.returned;
+      }
+      out[i] = array(...parts);
+    }
+  } else {
+    for (const i of statementSlots(node)) {
+      const result = captureExit(v[i], pending, value, nextName);
+      out[i] = result.node; returned ||= result.returned;
+    }
+  }
+  if (h === "finally") {
+    const savedPending = nextName("saved_pending");
+    const savedValue = nextName("saved_value");
+    const normal = nextName("cleanup_normal");
+    return { returned, node: array(sym("finally"),
+      array(sym("const"), savedPending, pending), array(sym("const"), savedValue, value),
+      array(sym("let"), normal, sym("false")), array(sym("="), pending, sym("false")),
+      array(sym("try"), ...out.slice(1), array(sym("="), normal, sym("true")),
+        array(sym("finally"), array(sym("if"), normal, array(sym("block"),
+          array(sym("="), pending, savedPending), array(sym("="), value, savedValue)))))),
+    };
+  }
+  return { node: out.every((part, i) => part === v[i]) ? node : array(...out), returned };
+}
+
+function expandDeferredExitBody(specification, env) {
+  const { prefix, tail } = expandChildrenTail(cloneOccurrenceSyntax(specification.body), env, "DirectStatement", "ReturnOperand");
+  const body = [...prefix, ...directResultStatements(tail, "ReturnOperand")];
+  const affected = containsTailTry(tail);
+  if (!affected) {
+    // Retain the ordinary checked tail's existing capture boundary. The body
+    // plan is already expanded; no source macro is executed by this adapter.
+    if (!specification.checked) return body;
+    const result = env.generatedNames.next("result");
+    const value = directResultBlocks.has(tail)
+      ? markKernel(array(markKernel(array(sym("=>"), array(), tail))))
+      : tail;
+    let checkEnv = env;
+    for (const sibling of prefix) checkEnv = extendAfterExpanded(checkEnv, sibling);
+    const checks = expandChildrenSeq(specification.checks(result).map(markKernel), checkEnv, "Statement");
+    return [...prefix, array(sym("const"), result, value), ...checks, array(sym("return"), result)];
+  }
+  if (!specification.checked) return body;
+  if (exitShape(tail) === "missing") throw new Error(
+    `function \`${specification.funcName}\` body ends with \`try\` (a statement-only form which cannot produce a value on a reachable branch)`);
+  const pending = env.generatedNames.next("return_pending");
+  const value = env.generatedNames.next("return_value");
+  const checks = specification.checks(value);
+  // Post/type expressions expand once in the original function environment,
+  // after body binding expansion, without moving their runtime observation.
+  let postEnv = env;
+  for (const statement of prefix) postEnv = extendAfterExpanded(postEnv, statement);
+  const expandedChecks = expandChildrenSeq(checks.map(markKernel), postEnv, "Statement");
+  const out = [array(sym("let"), pending, sym("false")), array(sym("let"), value)];
+  for (const statement of body) {
+    const captured = captureExit(statement, pending, value, env.generatedNames.next);
+    out.push(captured.returned ? array(sym("try"), captured.node,
+      array(sym("finally"), array(sym("if"), pending, array(sym("block"), ...expandedChecks)))) : captured.node);
+  }
+  return out;
 }
 
 function simpleDirectBind(args) {
@@ -2232,6 +2405,30 @@ function expandExprInner(form, env, use = "Legacy", computedMemberCallRequest = 
       // Lower first; the emitted kernel function carries each actual parameter
       // list and the ordinary scope walker handles its local body sequence.
       const childEnv = env;
+      if (use === "ReturnOperand" && astNode.type === "Cond" && mayHaveTailTry(form)) {
+        let chain = array(sym("do"));
+        for (const clause of [...astNode.clauses].reverse()) {
+          chain = clause.test === null ? clause.result : array(sym("if"), clause.test, clause.result, chain);
+        }
+        return expandAt(chain, env, use);
+      }
+      if (use === "ReturnOperand" && ["IfLet", "WhenLet"].includes(astNode.type) && mayHaveTailTry(form)) {
+        const temporary = env.generatedNames.next("t");
+        const pattern = astNode.bindingPair.values[0];
+        const initializer = expandDirectValuePlan(astNode.bindingPair.values[1], env);
+        const plan = compileLetPattern(pattern, temporary, {
+          typeContext: env.typeContext, semanticScope: env.ownerScope, patternOccurrence: pattern,
+        });
+        if (!plan) throw new Error("if-let: unrecognized pattern");
+        let branchEnv = env;
+        for (const binding of plan.bindings) branchEnv = extendAfterExpanded(branchEnv, binding);
+        const thenBody = astNode.type === "IfLet" ? [astNode.thenBody] : astNode.bodyForms;
+        const consequent = expandResultClause(thenBody, branchEnv, use);
+        const alternate = astNode.elseBody ? directResultStatements(expandAt(astNode.elseBody, env, use), use) : [resultNoValueStatement(use)];
+        return directBlock([...initializer.prefix, array(sym("const"), temporary, initializer.value),
+          ...(plan.declarations ?? []), array(sym("if"), plan.condition,
+            array(sym("block"), ...plan.bindings, ...consequent), array(sym("block"), ...alternate))]);
+      }
       if (isResultOperandUse(use) && (astNode.type === "And" || astNode.type === "Or")) {
         return expandLogicalResultOperand(
           astNode.args,
@@ -2470,9 +2667,10 @@ function expandExprInner(form, env, use = "Legacy", computedMemberCallRequest = 
     }
     return { ...form, values: [head, value] };
   }
-  if (isResultOperandUse(use) && (formHead(head) === "if" || formHead(head) === "do")) {
+  if (isResultOperandUse(use) && ["if", "?", "do"].includes(formHead(head))) {
     return expandResultOperand(form, env, use);
   }
+  if (use === "ReturnOperand" && formHead(head) === "try") return expandTryResult(form, env);
 
   // Prepare only remaining unmarked source forms after lexical and macro
   // dispatch have had priority. Compiler-owned surface output and raw compiler

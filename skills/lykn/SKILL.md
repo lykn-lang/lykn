@@ -494,6 +494,15 @@ is the subject.
 
 ## Error Handling
 
+In `func`/`fn`/`lambda` result tails, `try` and selected `catch` branches
+implicitly return their final value. Normal `finally` preserves it; the final
+cleanup expression is statement-only. Explicit abrupt cleanup overrides the
+incoming completion. For affected checked clauses, finalizers settle before
+return type then postcondition checks, once on the surviving return. Keep source
+awaits, local capture and TDZ behavior. Reachable valueless checked tails remain
+diagnostics; explicit undefined remains a real checked value. This admits only
+function result tails, not arbitrary expression try, and leaves generators alone.
+
 - **`throw` only `Error` instances**: `(throw (new Error "message"))`. **MUST**
 - **`try`/`catch`/`finally`**: kernel forms used directly in surface code. **MUST**
 - **`Error.cause` for chaining**: `(throw (new Error "msg" (obj :cause err)))`. **SHOULD**

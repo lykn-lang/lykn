@@ -55,6 +55,22 @@ guards keep their existing source behavior. `_value` remains an ordinary name.
 
 **See also**: `01-core-idioms.md` ID-09
 
+### Function-tail try and settled results
+
+Function result tails may use `try`: the selected try/catch branch's final
+value is returned after cleanup. In such a clause, all outgoing explicit and
+implicit returns, including early prefix returns, receive its return-type and
+postcondition checks after user finalizers settle. The return operand runs once
+inside its original catch scope. Type checking precedes the postcondition;
+uncaught throws and cancelled returns do not run normal-exit checks.
+
+Postconditions retain body-local capture and temporal dead zones. An early
+return before a referenced local is initialized can therefore throw
+`ReferenceError`. Async functions keep source `await` placement: a raw returned
+Promise is checked as the source operand before normal async adoption, while an
+explicit awaited operand is resolved before cleanup and checks. An awaited
+postcondition remains inside the same async function.
+
 ### Compiler-generated helper names
 
 The native compiler may add private locals while lowering functions, contracts,

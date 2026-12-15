@@ -2668,13 +2668,106 @@ fn emit_direct_tail(
     };
 
     match head {
+        "cond" if matches!(destination, DirectDestination::Return) && has_tail_try(expr) => {
+            if let Ok(SurfaceForm::Cond { clauses, .. }) = crate::classifier::classify_expr(expr) {
+                let mut chain = list(vec![atom("do")]);
+                for clause in clauses.iter().rev() {
+                    chain = if let Some(test) = &clause.test {
+                        list(vec![atom("if"), test.clone(), clause.result.clone(), chain])
+                    } else {
+                        clause.result.clone()
+                    };
+                }
+                emit_direct_tail(&chain, destination, ctx, registry)
+            } else {
+                emit_direct_value_tail(expr, destination, ctx, registry)
+            }
+        }
+        "if-let" | "when-let"
+            if matches!(destination, DirectDestination::Return) && has_tail_try(expr) =>
+        {
+            match crate::classifier::classify_expr(expr) {
+                Ok(SurfaceForm::IfLet {
+                    pattern,
+                    expr,
+                    then_body,
+                    else_body,
+                    ..
+                }) => emit_direct_if_let(
+                    &pattern,
+                    &expr,
+                    &then_body,
+                    else_body.as_ref(),
+                    destination,
+                    ctx,
+                    registry,
+                ),
+                Ok(SurfaceForm::WhenLet {
+                    pattern,
+                    expr,
+                    body,
+                    ..
+                }) => {
+                    let then_body = list(std::iter::once(atom("do")).chain(body).collect());
+                    emit_direct_if_let(
+                        &pattern,
+                        &expr,
+                        &then_body,
+                        None,
+                        destination,
+                        ctx,
+                        registry,
+                    )
+                }
+                _ => emit_direct_value_tail(expr, destination, ctx, registry),
+            }
+        }
         "let" => match crate::classifier::classify_expr(expr) {
             Ok(SurfaceForm::Let { bindings, body, .. }) => {
                 emit_direct_let_tail(&bindings, &body, destination, ctx, registry)
             }
             _ => emit_direct_value_tail(expr, destination, ctx, registry),
         },
-        "if" => emit_direct_if_tail(&values[1..], expr.span(), destination, ctx, registry),
+        "try" if matches!(destination, DirectDestination::Return) => {
+            let split = values
+                .iter()
+                .position(|v| {
+                    v.as_list()
+                        .and_then(|v| v.first())
+                        .and_then(SExpr::as_form_head)
+                        .is_some_and(|h| matches!(h, "catch" | "finally"))
+                })
+                .unwrap_or(values.len());
+            let mut out = vec![values[0].clone()];
+            out.extend(emit_direct_consumed_body(
+                &values[1..split],
+                destination,
+                ctx,
+                registry,
+            ));
+            for clause in &values[split..] {
+                let Some(parts) = clause.as_list() else {
+                    continue;
+                };
+                let mut emitted = parts[..parts.len().min(2)].to_vec();
+                if parts.first().and_then(SExpr::as_form_head) == Some("catch") {
+                    emitted.extend(emit_direct_consumed_body(
+                        &parts[2..],
+                        destination,
+                        ctx,
+                        registry,
+                    ));
+                } else {
+                    emitted = vec![parts[0].clone()];
+                    emitted.extend(emit_body(&parts[1..], ctx, registry));
+                }
+                out.push(list(emitted));
+            }
+            let mut result = list(out);
+            lower_kernel_discard_roles(&mut result, ctx);
+            DirectTailResult::Statements(vec![result])
+        }
+        "if" | "?" => emit_direct_if_tail(&values[1..], expr.span(), destination, ctx, registry),
         "and" | "or" => match crate::classifier::classify_expr(expr) {
             Ok(SurfaceForm::And { args, .. }) => {
                 emit_direct_logical(&args, "&&", destination, ctx, registry, false)
@@ -2794,6 +2887,54 @@ fn emit_direct_let_tail(
         region = vec![list(std::iter::once(atom("block")).chain(stage).collect())];
     }
     DirectTailResult::Statements(region)
+}
+
+fn emit_direct_if_let(
+    pattern: &Pattern,
+    value: &SExpr,
+    then_body: &SExpr,
+    else_body: Option<&SExpr>,
+    destination: &DirectDestination,
+    ctx: &mut EmitterContext,
+    registry: &TypeRegistry,
+) -> DirectTailResult {
+    let mut reserved = HashSet::new();
+    reserve_pattern_names(pattern, &mut reserved);
+    reserve_emitted_names(value, &mut reserved);
+    reserve_emitted_names(then_body, &mut reserved);
+    if let Some(other) = else_body {
+        reserve_emitted_names(other, &mut reserved);
+    }
+    let temporary = next_unreserved_gensym(ctx, "t", &mut reserved);
+    let (prefix, value) = emit_direct_header_value(value, ctx, registry);
+    let plan = compile_let_pattern(pattern, &temporary, registry, ctx, &mut reserved);
+    let condition = pattern_condition(&plan.checks).unwrap_or_else(|| bool_lit(true));
+    let mut then_region = vec![atom("block")];
+    then_region.extend(plan.bindings);
+    then_region.extend(direct_destination_arm(
+        emit_direct_tail(then_body, destination, ctx, registry),
+        destination,
+    ));
+    let alternate = else_body.map_or_else(
+        || vec![consume_direct_no_value(destination)],
+        |other| {
+            direct_destination_arm(
+                emit_direct_tail(other, destination, ctx, registry),
+                destination,
+            )
+        },
+    );
+    let mut body = vec![atom("block")];
+    body.extend(prefix);
+    body.push(list(vec![atom("const"), atom(&temporary), value]));
+    body.extend(plan.declarations);
+    body.push(list(vec![
+        atom("if"),
+        condition,
+        list(then_region),
+        list(std::iter::once(atom("block")).chain(alternate).collect()),
+    ]));
+    DirectTailResult::Statements(vec![list(body)])
 }
 
 fn direct_destination_arm(result: DirectTailResult, destination: &DirectDestination) -> Vec<SExpr> {
@@ -4624,6 +4765,299 @@ fn stage_ordinary_callable(
 // Fn / Lambda emission
 // ---------------------------------------------------------------------------
 
+/// Only result-tail routes participate; expression arguments and nested callables
+/// are intentionally not searched.
+fn has_tail_try(expr: &SExpr) -> bool {
+    let Some(v) = expr.as_list() else {
+        return false;
+    };
+    match v.first().and_then(SExpr::as_form_head) {
+        Some("try") => true,
+        Some("if" | "?") => v.iter().skip(2).any(has_tail_try),
+        Some("do" | "let") => v.last().is_some_and(has_tail_try),
+        Some("match") => v
+            .iter()
+            .skip(2)
+            .any(|c| c.as_list().and_then(|c| c.last()).is_some_and(has_tail_try)),
+        Some("cond") => v
+            .iter()
+            .skip(1)
+            .any(|c| c.as_list().and_then(|c| c.get(1)).is_some_and(has_tail_try)),
+        Some("if-let") => v.iter().skip(2).any(has_tail_try),
+        Some("when-let") => v.last().is_some_and(has_tail_try),
+        _ => false,
+    }
+}
+
+#[derive(Clone, Copy)]
+enum TailNormal {
+    Value,
+    NoValue,
+    Abrupt,
+}
+
+fn tail_sequence_normal(body: &[SExpr]) -> TailNormal {
+    for prefix in body.iter().take(body.len().saturating_sub(1)) {
+        if matches!(tail_normal(prefix), TailNormal::Abrupt) {
+            return TailNormal::Abrupt;
+        }
+    }
+    body.last().map_or(TailNormal::NoValue, tail_normal)
+}
+
+fn tail_normal(expr: &SExpr) -> TailNormal {
+    let Some(v) = expr.as_list() else {
+        return TailNormal::Value;
+    };
+    let merge = |a, b| match (a, b) {
+        (TailNormal::NoValue, _) | (_, TailNormal::NoValue) => TailNormal::NoValue,
+        (TailNormal::Abrupt, TailNormal::Abrupt) => TailNormal::Abrupt,
+        _ => TailNormal::Value,
+    };
+    match v.first().and_then(SExpr::as_form_head) {
+        Some("return" | "throw" | "break" | "continue") => TailNormal::Abrupt,
+        Some("do") => tail_sequence_normal(&v[1..]),
+        Some("let") => tail_sequence_normal(v.get(2..).unwrap_or_default()),
+        Some("match") => v
+            .iter()
+            .skip(2)
+            .filter_map(SExpr::as_list)
+            .map(|c| tail_sequence_normal(c.get(1..).unwrap_or_default()))
+            .fold(TailNormal::Abrupt, merge),
+        Some("cond") => {
+            let fallback = if v
+                .last()
+                .and_then(SExpr::as_list)
+                .and_then(|c| c.first())
+                .is_some_and(|c| matches!(c, SExpr::Keyword { value, .. } if value == "else"))
+            {
+                TailNormal::Abrupt
+            } else {
+                TailNormal::NoValue
+            };
+            v.iter()
+                .skip(1)
+                .filter_map(SExpr::as_list)
+                .filter_map(|c| c.get(1))
+                .map(tail_normal)
+                .fold(fallback, merge)
+        }
+        Some("if-let") if v.len() >= 4 => merge(tail_normal(&v[2]), tail_normal(&v[3])),
+        Some("if-let" | "when-let") => TailNormal::NoValue,
+        Some("if" | "?") if v.len() >= 4 => merge(tail_normal(&v[2]), tail_normal(&v[3])),
+        Some("try") => {
+            let split = v
+                .iter()
+                .position(|c| {
+                    c.as_list()
+                        .and_then(|c| c.first())
+                        .and_then(SExpr::as_form_head)
+                        .is_some_and(|h| matches!(h, "catch" | "finally"))
+                })
+                .unwrap_or(v.len());
+            let mut result = tail_sequence_normal(&v[1..split]);
+            for c in &v[split..] {
+                if let Some(c) = c.as_list() {
+                    match c.first().and_then(SExpr::as_form_head) {
+                        Some("catch") => {
+                            result =
+                                merge(result, tail_sequence_normal(c.get(2..).unwrap_or_default()))
+                        }
+                        Some("finally")
+                            if matches!(tail_sequence_normal(&c[1..]), TailNormal::Abrupt) =>
+                        {
+                            return TailNormal::Abrupt;
+                        }
+                        _ => {}
+                    }
+                }
+            }
+            result
+        }
+        _ if is_statement_form(expr) => TailNormal::NoValue,
+        _ => TailNormal::Value,
+    }
+}
+
+struct CheckedExit {
+    pending: String,
+    value: String,
+}
+
+/// Visit executable statement slots only. Value expressions have already been
+/// lowered by the direct destination adapter; callable/class regions are opaque.
+fn capture_checked_exits(
+    expr: &SExpr,
+    exit: &CheckedExit,
+    ctx: &mut EmitterContext,
+) -> (SExpr, bool) {
+    let Some(v) = expr.as_list() else {
+        return (expr.clone(), false);
+    };
+    let head = v.first().and_then(SExpr::as_form_head);
+    if head == Some("return") {
+        let value = preserve_anonymous_name(v.get(1).cloned().unwrap_or_else(|| atom("undefined")));
+        return (
+            list(vec![
+                atom("block"),
+                list(vec![atom("="), atom(&exit.value), value]),
+                list(vec![atom("="), atom(&exit.pending), bool_lit(true)]),
+                list(vec![atom("return"), atom(&exit.value)]),
+            ]),
+            true,
+        );
+    }
+    let indices: Vec<usize> = match head {
+        Some("block" | "try" | "finally") => (1..v.len()).collect(),
+        Some("catch" | "if" | "while" | "do-while" | "label") => (2..v.len()).collect(),
+        Some("for") => (4..v.len()).collect(),
+        Some("for-of" | "for-in" | "for-await-of") => (3..v.len()).collect(),
+        Some("switch") => {
+            let mut out = v.to_vec();
+            let mut found = false;
+            for (index, clause) in v.iter().enumerate().skip(2) {
+                if let Some(parts) = clause.as_list() {
+                    let mut mapped = parts.to_vec();
+                    for i in 1..parts.len() {
+                        let (node, has_return) = capture_checked_exits(&parts[i], exit, ctx);
+                        mapped[i] = node;
+                        found |= has_return;
+                    }
+                    out[index] = list(mapped);
+                }
+            }
+            return (list(out), found);
+        }
+        _ => return (expr.clone(), false),
+    };
+    let mut out = v.to_vec();
+    let mut found = false;
+    for index in indices {
+        let (mapped, has_return) = capture_checked_exits(&v[index], exit, ctx);
+        out[index] = mapped;
+        found |= has_return;
+    }
+    if head == Some("finally") {
+        let saved_pending = ctx.gensym.next("saved_pending");
+        let saved_value = ctx.gensym.next("saved_value");
+        let normal = ctx.gensym.next("cleanup_normal");
+        let mut cleanup = vec![atom("try")];
+        cleanup.extend(out.into_iter().skip(1));
+        cleanup.push(list(vec![atom("="), atom(&normal), bool_lit(true)]));
+        cleanup.push(list(vec![
+            atom("finally"),
+            list(vec![
+                atom("if"),
+                atom(&normal),
+                list(vec![
+                    atom("block"),
+                    list(vec![atom("="), atom(&exit.pending), atom(&saved_pending)]),
+                    list(vec![atom("="), atom(&exit.value), atom(&saved_value)]),
+                ]),
+            ]),
+        ]));
+        out = vec![
+            atom("finally"),
+            list(vec![
+                atom("const"),
+                atom(&saved_pending),
+                atom(&exit.pending),
+            ]),
+            list(vec![atom("const"), atom(&saved_value), atom(&exit.value)]),
+            list(vec![atom("let"), atom(&normal), bool_lit(false)]),
+            list(vec![atom("="), atom(&exit.pending), bool_lit(false)]),
+            list(cleanup),
+        ];
+    }
+    (list(out), found)
+}
+
+fn emit_tail_try_function_body(
+    name: &str,
+    clause: &FuncClause,
+    ctx: &mut EmitterContext,
+    registry: &TypeRegistry,
+) -> Vec<SExpr> {
+    let checked = !ctx.strip_assertions
+        && (clause.post.is_some()
+            || clause
+                .returns
+                .as_ref()
+                .is_some_and(|r| r.name != "any" && r.name != "void"));
+    let requires_value = clause
+        .returns
+        .as_ref()
+        .is_some_and(|r| r.name != "any" && r.name != "void")
+        || (!ctx.strip_assertions && clause.post.is_some());
+    if requires_value
+        && clause
+            .body
+            .last()
+            .is_some_and(|v| matches!(tail_normal(v), TailNormal::NoValue))
+    {
+        emit_returns_mismatch_error(
+            name,
+            clause.returns.as_ref().map_or("<unknown>", |r| &r.name),
+            "try",
+            clause.span,
+            ctx,
+        );
+    }
+    let saved_direct = ctx.direct_return_region;
+    let saved_legacy = ctx.legacy_statement_match;
+    ctx.direct_return_region = true;
+    ctx.legacy_statement_match = false;
+    let body = emit_direct_function_body(&clause.body, ctx, registry);
+    ctx.direct_return_region = saved_direct;
+    ctx.legacy_statement_match = saved_legacy;
+    if !checked {
+        return body;
+    }
+    let exit = CheckedExit {
+        pending: ctx.gensym.next("return_pending"),
+        value: ctx.gensym.next("return_value"),
+    };
+    let mut checks = Vec::new();
+    if let Some(ret) = &clause.returns
+        && ret.name != "any"
+        && ret.name != "void"
+        && let Some(check) = emit_return_type_check(&exit.value, &ret.name, name, ret.span)
+    {
+        checks.push(check);
+    }
+    if let Some(post) = &clause.post {
+        let replaced = replace_tilde(post, &exit.value);
+        let predicate = emit_contract_predicate(&replaced, ctx, registry);
+        checks.push(emit_post_check_with_predicate(
+            name,
+            post,
+            predicate,
+            clause.span,
+        ));
+    }
+    let observer = list(vec![
+        atom("finally"),
+        list(vec![
+            atom("if"),
+            atom(&exit.pending),
+            list(std::iter::once(atom("block")).chain(checks).collect()),
+        ]),
+    ]);
+    let mut out = vec![
+        list(vec![atom("let"), atom(&exit.pending), bool_lit(false)]),
+        list(vec![atom("let"), atom(&exit.value)]),
+    ];
+    for statement in body {
+        let (captured, has_return) = capture_checked_exits(&statement, &exit, ctx);
+        out.push(if has_return {
+            list(vec![atom("try"), captured, observer.clone()])
+        } else {
+            captured
+        });
+    }
+    out
+}
+
 fn emit_fn_expr(
     params: &[ParamShape],
     body: &[SExpr],
@@ -4669,7 +5103,12 @@ fn emit_fn_expr_mode(
     // When type checks are present, the arrow gets a block body, so we must
     // wrap the last body expression in (return ...) to preserve the return value.
     // DD-50.7: fn body children are statements, not expressions
-    let emitted_body = emit_function_body(body, true, ctx, registry);
+    let emitted_body = if body.last().is_some_and(has_tail_try) {
+        ctx.direct_return_region = true;
+        emit_direct_function_body(body, ctx, registry)
+    } else {
+        emit_function_body(body, true, ctx, registry)
+    };
     if (has_type_checks || emitted_body.len() > 1) && !emitted_body.is_empty() {
         items.extend(emitted_body[..emitted_body.len() - 1].iter().cloned());
         let last = emitted_body.last().unwrap().clone();
@@ -4813,6 +5252,12 @@ fn emit_func_single_mode(
     let body_start = items.len();
 
     // Determine return handling
+    if clause.body.last().is_some_and(has_tail_try)
+        && !clause.returns.as_ref().is_some_and(|r| r.name == "void")
+    {
+        items.extend(emit_tail_try_function_body(name, clause, ctx, registry));
+        return list(items);
+    }
     let has_post = clause.post.is_some();
     let returns_void = clause.returns.as_ref().is_some_and(|r| r.name == "void");
     let returns_any = clause.returns.as_ref().is_some_and(|r| r.name == "any");
@@ -5076,6 +5521,13 @@ fn emit_func_multi(
         }
 
         // DD-50.7: func body children are statements, not expressions
+        if clause.body.last().is_some_and(has_tail_try)
+            && !clause.returns.as_ref().is_some_and(|r| r.name == "void")
+        {
+            block_items.extend(emit_tail_try_function_body(name, clause, ctx, registry));
+            items.push(list(vec![atom("if"), condition, list(block_items)]));
+            continue;
+        }
         let saved_body_ctx = ctx.expr_context;
         let saved_legacy_match = ctx.legacy_statement_match;
         ctx.legacy_statement_match |= !ctx.strip_assertions && clause.post.is_some();

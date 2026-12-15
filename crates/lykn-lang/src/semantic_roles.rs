@@ -208,7 +208,13 @@ pub(crate) fn function_body_use(
 ) -> ExprUse {
     if policy == BodyPolicy::FunctionValueTail
         && index + 1 == len
-        && (!is_statement_form(expr) || has_value_if_else(expr))
+        && (!is_statement_form(expr)
+            || has_value_if_else(expr)
+            || expr
+                .as_list()
+                .and_then(|v| v.first())
+                .and_then(SExpr::as_form_head)
+                == Some("try"))
     {
         ExprUse::Tail
     } else {

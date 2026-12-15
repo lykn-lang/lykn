@@ -325,6 +325,11 @@ from a `finally` block.
 any pending result from `try` or `catch`. This can silently discard
 exceptions. Use `finally` exclusively for cleanup.
 
+The compiler preserves supported explicit transfers even when this advice is
+not followed: an abrupt finalizer overrides the selected completion. In a
+function-tail try, a normal finalizer's last expression contributes no implicit
+return value. Return contracts observe only the settled outgoing result.
+
 ---
 
 ## ID-12: Omit the Catch Binding When You Don't Need It

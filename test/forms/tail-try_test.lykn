@@ -1,0 +1,84 @@
+(import-macros "testing" (test is-equal includes is-thrown))
+(import "lang/mod.js" (lykn read expand compile))
+(import "lang/expander.js" (reset-macros reset-gensym reset-module-cache))
+(import "lang/expander-core.js" (macro-env))
+(import "lang/classifier.js" (build-single-clause-func))
+(import "lang/expander-browser.js" ((alias expand browser-expand)))
+
+;; Runtime fixtures own exact values, identity checks and ordered effect oracles.
+;; Execute each compiler artifact independently; output equality is supplementary.
+(async (func run-output :args (:string program :array args) :returns :string :body
+  (bind command (new Deno:Command program (obj :args args :stdout "piped" :stderr "piped")))
+  (bind result (await (command:output)))
+  (bind decoder (new TextDecoder))
+  (if (not result:success)
+    (throw (new Error (template program " exited " result:code "\n" (decoder:decode result:stderr)))))
+  (decoder:decode result:stdout)))
+
+(test "function-tail try: native/public/JSON runtime values and settled exits"
+  (bind root (Deno:cwd))
+  (bind output-dir (template root "/target/tail-try-contract/regression"))
+  (await (Deno:mkdir output-dir (obj :recursive true)))
+  (for-of fixture #a("runtime" "macros")
+    (bind source-path (template root "/test/fixtures/tail-try-contract/" fixture ".lykn"))
+    (bind source (await (Deno:read-text-file source-path)))
+    (bind native-path (template output-dir "/" fixture "-native.js"))
+    (await (run-output (template root "/bin/lykn") #a("compile" "--source-context-path" root source-path "-o" native-path)))
+    (bind native-output (await (run-output "deno" #a("run" native-path))))
+    (reset-macros) (reset-gensym) (reset-module-cache)
+    (bind public-output (lykn source))
+    (bind public-path (template output-dir "/" fixture "-public.js"))
+    (await (Deno:write-text-file public-path public-output))
+    (is-equal (await (run-output "deno" #a("run" public-path))) native-output)
+    (reset-macros) (reset-gensym) (reset-module-cache)
+    (bind expanded (expand (read source)))
+    ;; JSON is the PUBLIC expanded-kernel boundary under test, intentionally.
+    (bind expanded-json (JSON:stringify expanded))
+    (bind clone (JSON:parse expanded-json))
+    (bind json-path (template output-dir "/" fixture "-json.js"))
+    (await (Deno:write-text-file json-path (compile clone)))
+    (is-equal (await (run-output "deno" #a("run" json-path))) native-output)))
+
+(test "function-tail try: reachable NoValue stays diagnostic; explicit undefined stays a value"
+  (for-of source #a(
+    "(func missing :returns :number :body (try (while false 1) (finally 99)))"
+    "(func missing :post true :body (try 1 (catch caught)))")
+    (is-thrown (lykn source) Error "statement-only"))
+  (includes (lykn "(func real :returns :number :body (try undefined (finally 99)))") "expected number")
+  ;; The pre-existing public expression route remains statement-only output;
+  ;; this feature must not manufacture a value/transport wrapper there.
+  (includes (lykn "(bind result (try 42 (finally 99)))") "const result = try"))
+
+(test "function-tail try: static NoValue diagnostics survive native assertion stripping"
+  (bind root (Deno:cwd))
+  (bind source-path (template root "/target/tail-try-contract/missing.lykn"))
+  (await (Deno:write-text-file source-path "(func missing :returns :number :body (try (while false 1) (finally 99)))"))
+  (for-of flags #a(#a() #a("--strip-assertions"))
+    (bind command (new Deno:Command (template root "/bin/lykn")
+      (obj :args #a("compile" "--source-context-path" root (spread flags) source-path) :stdout "piped" :stderr "piped")))
+    (bind result (await (command:output)))
+    (bind decoder (new TextDecoder))
+    (is-equal result:success false)
+    (includes (decoder:decode result:stderr) "statement-only")))
+
+(test "function-tail try: private deferred root survives macro cloning and browser expansion"
+  (reset-macros) (reset-gensym) (reset-module-cache)
+  (bind calls (cell 0))
+  (bind declaration (get (read "(func cloned :returns :number :post (= ~ 42) :body (try 42 (finally 99)))") 0))
+  (bind deferred-root (build-single-clause-func "cloned" (get declaration:values 1) (declaration:values:slice 2)))
+  (macro-env:set "marked-tail-function" (fn ()
+    (swap! calls (fn (:number n) (+ n 1)))
+    deferred-root))
+  (bind raw (read "(block (marked-tail-function) (console:log (cloned))) (block (marked-tail-function) (console:log (cloned)))"))
+  (bind output (compile (expand raw)))
+  (is-equal (express calls) 2)
+  (reset-gensym)
+  (is-equal (compile (expand raw)) output)
+  (is-equal (express calls) 4)
+  (bind path (template (Deno:cwd) "/target/tail-try-contract/cloned-root.js"))
+  (await (Deno:write-text-file path output))
+  (is-equal (await (run-output "deno" #a("run" path))) "42\n42\n")
+  (reset-macros) (reset-gensym)
+  (bind browser-source "(func browser-tail :args (:number x) :returns :number :body (try (+ x 3) (finally 99))) (console:log (browser-tail 39))")
+  (await (Deno:write-text-file path (compile (browser-expand (read browser-source)))))
+  (is-equal (await (run-output "deno" #a("run" path))) "42\n"))

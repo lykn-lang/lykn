@@ -1,0 +1,157 @@
+(bind effects #a())
+(func same :args (:any actual :any expected) :returns :void :body
+  (if (not (= actual expected)) (throw (new Error (template "expected " expected " got " actual)))))
+(func checked-post :args (:any value) :body (effects:push (template "check:" value)) true)
+(func simple :args (:number x) :returns :number :post (checked-post ~) :body
+  (try (+ x 3) (catch e 0) (finally (effects:push "cleanup") 99)))
+(same (simple 39) 42)
+(same (effects:join ",") "cleanup,check:42")
+(func override :args () :returns :number :post (checked-post ~) :body
+  (try (return 1) (finally (return 2))))
+(same (override) 2)
+(bind sentinel (new Error "sentinel"))
+(func stacked :args () :returns :number :post (checked-post ~) :body
+  (try (return 1)
+    (finally
+      (try (try (return 2) (finally (throw sentinel)))
+        (catch e (same e sentinel))))))
+(same (stacked) 1)
+(func cancelled :args () :returns :number :post (checked-post ~) :body
+  (try (try (return 2) (finally (throw sentinel)))
+    (catch e (same e sentinel) 3)))
+(same (cancelled) 3)
+(func captured :args () :returns :number :post (= ~ local) :body
+  (bind local 7)
+  (try local (finally (effects:push "local"))))
+(same (captured) 7)
+(func prefix :args (:boolean early) :returns :number :post (= ~ local) :body
+  (if early (return 7))
+  (bind local 7)
+  (try local (finally 99)))
+(try (prefix true) (throw (new Error "expected TDZ"))
+  (catch e (same (instanceof e ReferenceError) true)))
+(console:log "settled controls passed" (effects:join ","))
+
+;; Return operands stay inside their original catch and execute once.
+(func operand :args () :body (effects:push "operand") (throw sentinel))
+(func operand-catch :args () :returns :number :post (checked-post ~) :body
+  (try (return (operand)) (catch caught (same caught sentinel) 42)))
+(same (operand-catch) 42)
+(func thrown :args () :returns :number :post (checked-post ~) :body
+  (try (throw sentinel) (finally (effects:push "throw-cleanup"))))
+(bind before-throw effects:length)
+(try (thrown) (throw (new Error "expected sentinel")) (catch caught (same caught sentinel)))
+(same effects:length (+ before-throw 1))
+(func final-throw :args () :returns :number :post (checked-post ~) :body
+  (try 42 (finally (throw sentinel))))
+(bind before-final-throw effects:length)
+(try (final-throw) (throw (new Error "expected sentinel")) (catch caught (same caught sentinel)))
+(same effects:length before-final-throw)
+(func throw-replaced :args () :returns :number :post (checked-post ~) :body
+  (try (throw sentinel) (finally (return 2))))
+(same (throw-replaced) 2)
+(func all-abrupt-prefix :args () :returns :number :post (checked-post ~) :body
+  (try (return 1) (while false (console:log 0)) (finally (effects:push "unreachable-tail"))))
+(same (all-abrupt-prefix) 1)
+(func break-cancels :args () :returns :number :post (checked-post ~) :body
+  (label stop (while true (try (return "cancelled") (finally (break stop)))))
+  (try 4 (finally 99)))
+(same (break-cancels) 4)
+(func continue-cancels :args () :returns :number :post (checked-post ~) :body
+  (bind turns (cell 0))
+  (while (< (express turns) 2)
+    (swap! turns (fn (:number n) (+ n 1)))
+    (try (return "cancelled") (finally (continue))))
+  (try (express turns) (finally 99)))
+(same (continue-cancels) 2)
+(func bind-prefix :args (:boolean early) :returns :number :post (checked-post ~) :body
+  (bind value (if early (return 5) 6))
+  (try value (finally 99)))
+(same (bind-prefix true) 5)
+(same (bind-prefix false) 6)
+(func hoisted :args () :returns :number :post (= ~ 8) :body
+  (bind value (helper))
+  (kernel:function helper () (return 8))
+  (try value (finally 99)))
+(same (hoisted) 8)
+(func nested-targets :args () :returns :number :post (= ~ 9) :body
+  (func inner (return 3))
+  (class Example () (value () (return 6)))
+  (bind instance (new Example))
+  (try (+ (inner) (instance:value)) (finally 99)))
+(same (nested-targets) 9)
+(bind anonymous (fn (:number x) (try (+ x 3) (catch e 0))))
+(bind lambda-control (lambda (:number x) (try x (finally 99))))
+(same (anonymous 39) 42)
+(same (lambda-control 42) 42)
+(func dispatch (:args (:number x) :returns :number :post (= ~ 42) :body (try (+ x 3) (catch e 0)))
+  (:args (:string x) :returns :string :post (= ~ "ok") :body (try x (finally 99))))
+(same (dispatch 39) 42)
+(same (dispatch "ok") "ok")
+(func branch-tail :args (:boolean choose) :returns :number :body
+  (if choose (try 42 (finally 99)) (do (try 43 (finally 99)))))
+(same (branch-tail true) 42)
+(same (branch-tail false) 43)
+(func let-tail :args () :returns :number :body
+  (let (x 42) (try x (finally 99))))
+(same (let-tail) 42)
+(func explicit-undefined :args () :returns :any :post (= ~ undefined) :body
+  (try undefined (finally 99)))
+(same (explicit-undefined) undefined)
+(func no-value :args () :body (try (while false 1) (finally 99)))
+(same (no-value) undefined)
+(func empty-overridden :args () :returns :number :body
+  (try (catch caught (throw caught)) (finally (return 42))))
+(same (empty-overridden) 42)
+(func type-before-post :args () :returns :number :post (checked-post ~) :body
+  (try "wrong" (finally (effects:push "bad-cleanup"))))
+(bind before-bad effects:length)
+(try (type-before-post) (throw (new Error "expected type failure"))
+  (catch caught (same (instanceof caught TypeError) true)))
+(same effects:length (+ before-bad 1))
+(func post-fail :args () :returns :number :post false :body (try 42 (finally 99)))
+(try (post-fail) (throw (new Error "expected post failure"))
+  (catch caught (same (caught:message:includes "callee blame") true)))
+(bind async-effects #a())
+(async (func raw-promise :args () :returns :promise :post (instanceof ~ Promise) :body
+  (async-effects:push "start")
+  (try (Promise:resolve 42) (finally (async-effects:push "finally")))))
+(bind promise (raw-promise))
+(same (async-effects:join ",") "start,finally")
+(same (await promise) 42)
+(async (func awaited :args () :returns :number :post (= ~ 42) :body
+  (try (await (Promise:resolve 42)) (finally (async-effects:push "await-finally")))))
+(same (await (awaited)) 42)
+(func void-policy :args () :returns :void :body (try 42 (finally 99)))
+(same (void-policy) undefined)
+(func statement-policy :args () :body (try 1 (finally 99)) 42)
+(same (statement-policy) 42)
+(console:log "tail-try matrix passed")
+(func cond-tail :args () :returns :number :body (cond (false 0) (:else (try 42 (finally 99)))))
+(same (cond-tail) 42)
+(type TailOption (TailSome :number value) TailNone)
+(func if-let-tail :args () :returns :number :body
+  (if-let ((TailSome value) (TailSome 42)) (try value (finally 99)) 0))
+(same (if-let-tail) 42)
+(bind maybe-tail (fn () (when-let ((TailSome value) (TailSome 42)) (try value (finally 99)))))
+(same (maybe-tail) 42)
+(async (func post-await :args () :returns :number
+  :post (await (Promise:resolve (do (async-effects:push "post-await") (= ~ local))))
+  :body (bind local 42)
+  (try local (finally (async-effects:push "post-cleanup")))))
+(bind awaited-post (post-await))
+(same (async-effects:at -2) "post-cleanup")
+(same (async-effects:at -1) "post-await")
+(same (await awaited-post) 42)
+(async (func untaken-await :args (:boolean take) :returns :number :body
+  (if take (try (await (Promise:resolve 42)) (finally 99))
+    (try (do (async-effects:push "sync-branch") 7) (finally (async-effects:push "sync-finally"))))))
+(bind untaken (untaken-await false))
+(same (async-effects:at -1) "sync-finally")
+(same (await untaken) 7)
+(genfunc generator-policy :yields :number :body (try (yield 1) (finally 99)))
+(bind iterator (generator-policy))
+(bind first-yield (iterator:next))
+(bind exhausted (iterator:next))
+(same first-yield:value 1)
+(same exhausted:done true)

@@ -199,6 +199,12 @@ Contracts check domain constraints (positive, non-empty, in range).
 - `:post` — **callee blame**: the function itself has a bug. Use `~`
   to reference the return value.
 
+For clauses with a function-tail `try`, return-type and postcondition checks
+observe the outgoing value after finalizers, once per surviving return. The
+return-type check runs first. A normally completed cleanup preserves the selected
+value; an abrupt cleanup replaces it. A reachable empty or statement-only result
+branch is diagnosed separately from an explicit `undefined` value.
+
 **Rationale**: Contracts are self-documenting validation that lives in
 the function signature. They throw with blame attribution, making
 debugging faster. Use `--strip-assertions` in production.

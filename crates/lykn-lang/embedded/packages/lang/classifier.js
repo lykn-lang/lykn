@@ -64,6 +64,8 @@ import { bindingNamesInPattern, isMatchGuardSlot } from "./binding.js";
 import { FUNC_CLAUSE_KEYS, genfnBodyLayout, parseKeywordClauses } from "./function-clauses.js";
 import { createGeneratedNameAllocator, physicalIdentifierKeys } from "./identifier.js";
 import { isCompilerPrivateAtom } from "./compiler-private-atoms.js";
+import { macroEnv } from "./expander-core.js";
+import { deferFunctionBody } from "./deferred-function-body.js";
 export { FUNC_CLAUSE_KEYS, genfnBodyLayout, parseKeywordClauses } from "./function-clauses.js";
 
 function allocatorFor(syntax, generatedNames, rawGensym = gensym) {
@@ -73,6 +75,42 @@ function allocatorFor(syntax, generatedNames, rawGensym = gensym) {
     skipNode: (node) => node.type === "atom" && isCompilerPrivateAtom(node),
   });
   return allocator;
+}
+
+// Detection reads syntax only. Macro execution remains owned by the expander.
+export function mayHaveTailTry(node) {
+  if (node?.type !== "list") return false;
+  const head = node.values[0]?.value;
+  if (head === "try" || macroEnv.has(head)) return true;
+  if (["if", "?"].includes(head)) return node.values.slice(2).some(mayHaveTailTry);
+  if (["do", "let"].includes(head)) return mayHaveTailTry(node.values.at(-1));
+  if (head === "match") return node.values.slice(2).some((c) => mayHaveTailTry(c.values?.at(-1)));
+  if (head === "cond") return node.values.slice(1).some((c) => mayHaveTailTry(c.values?.[1]));
+  if (head === "if-let") return node.values.slice(2).some(mayHaveTailTry);
+  if (head === "when-let") return mayHaveTailTry(node.values.at(-1));
+  return false;
+}
+
+function deferredExitSpec(funcName, body, returnsType, postClause, generatedNames) {
+  return {
+    body, funcName, returnsType,
+    checks(result) {
+      const out = [];
+      if (returnsType && !["any", "void"].includes(returnsType.value)) {
+        const check = buildTypeCheck(result, returnsType, funcName, "return");
+        if (check) out.push(check);
+      }
+      if (postClause?.length) {
+        const post = postClause[0];
+        out.push(array(sym("if"), array(sym("!"), replaceTilde(post, result)),
+          array(sym("throw"), array(sym("new"), hostReference("Error"),
+            { type: "string", value: `${funcName}: post-condition failed: ${formatSExpr(post)} — callee blame` }))));
+      }
+      return out;
+    },
+    checked: Boolean(postClause?.length || returnsType && !["any", "void"].includes(returnsType.value)),
+    generatedNames,
+  };
 }
 
 /**
@@ -792,6 +830,10 @@ export function emitSurfaceForm(node, h) {
       const prepared = params.map((p) => prepareTypedParam(p, "anonymous", { ordinaryTracking: true }));
       const pNames = prepared.map((p) => p.pattern);
       const typeChecks = prepared.flatMap((p) => p.checks);
+      if (mayHaveTailTry(node.bodyForms.at(-1))) {
+        return deferFunctionBody(markKernel(array(sym("=>"), array(...pNames), ...typeChecks)),
+          deferredExitSpec("anonymous", node.bodyForms, null, null, generatedNames));
+      }
       if (typeChecks.length > 0 || node.bodyForms.length > 1) {
         return array(
           sym("=>"),
@@ -894,6 +936,10 @@ export function emitSurfaceForm(node, h) {
           clauseIndex: 0,
         });
         return buildSingleClauseFunc(funcName, nameNode, restArgs, { generatedNames });
+      }
+      if (mayHaveTailTry(restArgs.at(-1))) {
+        return deferFunctionBody(markKernel(array(sym("function"), nameNode, array())),
+          deferredExitSpec(funcName, restArgs, null, null, generatedNames));
       }
       return array(
         sym("function"),
@@ -1035,6 +1081,11 @@ export function buildSingleClauseFunc(funcName, funcNameNode, clauseArgs, { gene
   const isVoid = returnsType && isKeyword(returnsType) &&
     returnsType.value === "void";
   const hasPost = postClause && postClause.length > 0;
+
+  if (!isVoid && mayHaveTailTry(bodyClause.at(-1))) {
+    return deferFunctionBody(markKernel(array(sym("function"), funcNameNode, array(...pNames), ...bodyStmts)),
+      deferredExitSpec(funcName, bodyClause, returnsType, postClause, generatedNames));
+  }
 
   if (hasPost) {
     const lastBodyExpr = bodyClause[bodyClause.length - 1];
@@ -1299,6 +1350,14 @@ export function buildMultiClauseFunc(funcName, funcNameNode, clauseLists, { gene
 
     // Body + return
     const hasPost = postClause && postClause.length > 0;
+
+    const returnsType = clauses.get("returns")?.[0] ?? null;
+    if (returnsType?.value !== "void" && mayHaveTailTry(bodyClause.at(-1))) {
+      const region = deferFunctionBody(markKernel(array(sym("block"), ...clauseBody)),
+        deferredExitSpec(funcName, bodyClause, returnsType, postClause, generatedNames));
+      stmts.push(array(sym("if"), condition, region));
+      continue;
+    }
 
     if (hasPost) {
       const resultVar = gensym("result");

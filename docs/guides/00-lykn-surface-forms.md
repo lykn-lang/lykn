@@ -1067,6 +1067,24 @@ in the loop body.
 
 ### try / catch / finally
 
+In the result tail of `func`, `fn` or `lambda`, the selected try or catch
+branch supplies its final value. This also applies through tail branches and
+body-local groups. A normally completed `finally` preserves that result; its
+ordinary final expression does not become the function result. Explicit return,
+throw, break and continue in cleanup retain their usual overriding behavior.
+
+```lykn
+(func try-tail :args (:number x) :returns :number :body
+  (try (+ x 3) (catch error 0) (finally 99)))
+(try-tail 39) ;; => 42
+```
+
+Ordinary statement try remains a statement. Try is not a general value for a
+binding initializer or call argument. Empty or statement-only selected branches
+can fall through without a value; checked result tails diagnose that possibility.
+Explicit `undefined` is a value and receives the declared runtime checks.
+This rule does not change generator tail/yield policy.
+
 ```lykn
 (import "@lykn/consl" consl)
 
