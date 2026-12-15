@@ -348,3 +348,221 @@ and 14 rejected compile-fail-annotated blocks. The query source/output are
 `/private/tmp/lykn-s25-cdc/target/cli-partitions.lykn` and
 `/private/tmp/lykn-s25-cdc/target/cli-partitions-run3.json`. Full partition
 and attribution details are in [gate-a-result.md](gate-a-result.md).
+
+## Gate B iteration01 intake and contract readback
+
+Assignment identity: `cc-prompt-iteration01.md` (S25 Gate B, issued at
+planning `9ab4f8cc5b1211a878ce9943fa0dc9a0b768d611`); the active slice plan
+names this prompt. Required text and source/data contracts were loaded before
+any source or Book edit. At the checkpoint, source remained clean at
+`ad8281de716d80f6c6b4ddfce88092e3db11d773`, branch
+`codex/p03-a01-s25-native-coverage`; Book remained clean at
+`6461a26dfd4dca82125de40a8637c9a8397e626d`, branch
+`codex/p03-a01-s25-native-book`. Planning was at the issued prompt commit and
+contains CDC-owned changes; I have not edited or staged planning.
+
+### Required-reading coverage
+
+- Gate B prompt: complete, lines 1–279. Current plan: complete, lines 1–372;
+  ledger: complete, lines 1–28. Gate A CDC decision: complete, 117 lines;
+  Gate A result: complete, 223 lines; CDC verification: complete, 653 lines
+  in contiguous chunks; prior CC execution: complete, 350 lines in contiguous
+  chunks; original Gate A prompt: complete, 350 lines; Project11
+  `artifacts/exhaustiveness-contract.md`: complete, 107 lines. These include
+  historical run3/run4 facts and later exact-commit replay; I preserve their
+  separate identities and do not promote a run3 claim to a final-source
+  rerun.
+- Source and Book `AGENTS.md`: each complete at its assigned worktree. Source
+  is the Lykn guidance home. Source `skills/lykn/SKILL.md`: complete, lines
+  1–898; source `docs/guides/09-anti-patterns.md`: complete, lines 1–1129;
+  `docs/philosophy.md` principles 1–3 and relevant contributor implications:
+  complete, lines 12–88 and 119–197; `lib/consl/README.md`: complete, 81
+  lines, including local mapping/build and separate-consumer setup.
+- All six authorized Book chapters and context-only Chapter10 §4/§5 were
+  loaded completely: `3-match.md` (96 lines), `6-match-expression.md` (44),
+  `7-exhaustiveness.md` (51), Chapter33 `4-three-phases.md` (37),
+  `5-maranget.md` (17), `6-parallel-compiler.md` (15), and context
+  `4-guards.md` (78), `5-structural.md` (92). No Book file has been edited.
+- Installed collaboration-framework 3.2.0 entrypoint was loaded in full
+  (587 lines). Project-management README and canonical iteration filename
+  and issue/execute sections were loaded; engineering-methods07 author
+  responsibility, intake, readiness and correction sections and methodology01
+  shared roles, Two-Contributor and Autonomous sections were loaded. Testing
+  1.3.0 entrypoint plus guides01/03 were loaded completely. Work-verification
+  2.8.0 entrypoint and guides01/02/05 were fully loaded in this executing
+  context during the immediately preceding S25 Gate A work and remain
+  applicable. Rust-guidelines 2.0.0 entrypoint was loaded; AP-04/AP-08/AP-12/
+  AP-58 and TD-06 entries were loaded completely. No JS/Deno-specific product
+  material is being authored in this intake.
+- Actual source context loaded: `analysis/mod.rs` collection, analyze,
+  per-form `check` and `track_scope` dispatch; complete `match_subject.rs`
+  (2,860 lines, including all focused observer regressions); complete
+  `match_check.rs` (954 lines, including S23/S24 behavior tests); complete
+  `pattern.rs` (316 lines); complete `maranget.rs` (576 lines); complete
+  `local_types.rs` (572 lines); and `type_registry.rs` family, owner and
+  local-case APIs. The real CLI `prepare_source` strictness/effective-import
+  path, check/compile/run routes, dist analysis route, and existing
+  `native_semantic_preparation.rs` tests were inspected. `emit_type` and
+  runtime-name/writer facts were loaded in the Gate A source review and remain
+  fixed by the accepted record.
+- Gate A required-data identities remain those in `gate-a-result.md` and
+  `cdc-verification.md`: complete tracked source/doc populations and fixture
+  identities, plus the canonical 17-site source/partial pair and prior output
+  hashes. No new data census or source mutation occurred during intake.
+
+### Contract readback
+
+Gate B activates one already-reviewed, unit-local closed-family proof inside
+native analysis. It must consume the same collected `TypeRegistry` and typed
+`OwnerRef`/`CaseRef` facts as Gate A, derive final occurrence facts only after
+whole-unit eval/write invalidation, and reuse existing Maranget machinery and
+`match_check` deconstruction/formatting. `Analyze::check` is a direct-root
+diagnostic dispatch while `track_scope` independently handles references and
+bindings. Therefore only a final proved direct-root occurrence may suppress
+its legacy root match coverage; every other per-form check and every scope
+tracking call must remain. A proved nested or direct match gets exactly one
+full-owner coverage result; an unproved root retains old behavior unchanged,
+and newly visited unproved nested forms must not acquire recursive legacy
+pattern-derived diagnostics. A subtle failure would be publishing a
+provisional proof before later eval or a real producer write invalidates it.
+
+The admissible envelope stays narrow: a fresh local fielded constructor call,
+its actual lexical producer/case identity, safe emitted representation, and
+safe observations. It is not enough that arms name a family, a tag looks
+right, or a runtime check exists and may be stripped. Full owner family
+remains the domain even when the current producer is `Filled`; zero-field
+subjects, aliases, arbitrary values and imported/nominal interfaces remain
+unproved. Guards never cover (including literal `true`); safe owned-tag or
+ordinary-field/literal tests remain partial, not whole-case credit. The first
+wrong-owner arm produces one primary error without a missing-family cascade;
+unknown constructors cannot count as coverage. Preserve the true warning and
+diagnostic spans/suggestions for unproved legacy behavior. Actual writer facts
+remain binding: contract pre/post and class/value regions are retained;
+typed-default bare match is raw/unretained but executable effects in the
+default still matter. Root-class-field matches remain statically observed
+despite the known runtime writer defect; value-context class and
+class-expression fields are functional. No emitter repair is allowed.
+
+Acceptance is behavioral on native consumer routes: the 17-position complete
+pair must still check/compile/run in checked and stripped modes with
+byte-identical generated JS and output 85; the paired incomplete module must
+reject each missing `Empty` occurrence with unique path/span facts and no
+partial emission. Direct-root and real-macro controls remain separate. Include
+guard, nested opaque outer, wrong-owner/no-row/constrained-row, shadow,
+eval/write, representation, quote/pattern/annotation/head and raw-default
+controls without a wrapper cross-product. Exercise real CLI run and isolated
+build/dist including a warm partial build seeded by the old CLI. Then run the
+unmodified canonical `make check` with the prompt's exact Rust/Deno/cache
+environment. The six Book edits must teach only the bounded native guarantee,
+correct the public JS path, and use actual `consl` local resolution; each new
+positive Lykn fence must compile and run through both native candidate and
+real public package compiler, while genuine native-negative diagnostics stay
+separate. Real fence, configured HTML/EPUB build, archive inspection and
+served preview are required; root owns in-app reading. This is proposed
+implementation evidence only: CDC still owns independent verification, all
+eight NC rows, ledger, final verdict/closure and later human/promotion gates.
+
+No disagreement or unavailable required material remains. No source/Book
+product edit, build or mutation occurred in this iteration before this
+checkpoint. I am holding for CDC acknowledgment before continuing.
+
+## Gate B final product and receipt chronology
+
+The Gate B product work is frozen at the exact source and Book pins recorded
+in [gate-b-result.md](gate-b-result.md). The source and Book worktrees were
+clean after their exact-path commits. The source commit has four authorized
+paths; the Book commit has six. The source's first local commit was corrected
+only for adjacent trailer formatting; the corrected commit has the same tree
+and parent. No integration, push, remote CI, release or planning commit by CC
+occurred.
+
+CC first reported the real native red/green comparison; CDC independently
+captured and confirmed it on interim CLI
+`990276c1…`: the frozen incomplete 17-position module changed from baseline
+acceptance to 17 missing-`Empty` reports in `check` and stripped compile,
+while the complete counterpart compiled in both modes, retained byte-identical
+JS and ran to `85`. Root's interim controls separately rejected the literal
+true guarded and inner opaque-guard matches while retaining baseline acceptance
+for eval/default cases. These are attributed interim observations, not the
+final commit verdict. Later ordered-consume work was sealed as CLI
+`30064d96…`; direct eval, actual raw-default destructuring write, later local
+producer binding and inherited/prototype observation controls were replayed
+against it and remained baseline-accepted. Final source results and later
+exact-commit replay are distinguished in [CDC verification](cdc-verification.md).
+
+### Later isolated package-route replay
+
+After seeing a historical CDC note that CC's package leg was still pending, I
+ran an additional bounded replay under
+`/private/tmp/lykn-p03-a01-s25-source/target/s25-cc-package-route/`. The prior
+CC/root route receipt remains the original completion; this is a later
+duplicate, not a replacement or new product gate. Inputs were copied from the
+read-only root package-preflight fixture. The complete source SHA256 is
+`e9457378ddf8a58d1955e64d90a121f6d660e5198c29a306cec932b69867d2fe`; the
+partial source SHA256 is
+`c679d304999993ba2a7a41e1df1fb06b897068167006d3ef379abad8219d6166`.
+
+Using the real sealed e4 CLI (`target/s25-baseline/lykn`, SHA256
+`011761c8…`) in the correct complete and partial workspace directories, both
+baseline `lykn build` and `lykn dist` exited 0. The actual candidate debug CLI
+(`target/debug/lykn`, SHA256 `9d0ec7e8…`) then ran the same commands from those
+same isolated directories: complete build/dist exited 0; partial build/dist
+exited 1 at `unit/mod.lykn:3:3`, missing `Empty`. The partial warm build JS
+present after rejection is SHA256
+`0fe24506ca5c5bc738e20cdb5d14faa9d1985e9be2e2b8b771e2612b0314f62a` and
+partial dist contains zero files. The complete dist contains six files. This
+duplicate replay did not capture a separate pre-candidate JS hash; the
+independent root receipt in CDC verification did capture the warm JS before
+and after candidate build and confirmed it was unchanged.
+
+One initial baseline invocation was accidentally launched twice from the
+complete directory due a work-directory selection error. I reran baseline
+build and dist from the intended complete and partial directories before
+reading candidate results. The invocation produced no product change outside
+its isolated ignored target directory. Logs are colocated in each workspace
+as `baseline-build.*`, `baseline-partial-dist.*`, `baseline-complete-dist.*`,
+`candidate-build.*`, and `candidate-*-dist.*`. Commands used the actual
+candidate/baseline binaries, Cargo and Deno on the prompt's PATH, and the
+assigned absolute DENO_DIR and XDG_CACHE_HOME. No permission grant or bypass
+flag was added.
+
+### Final native, canonical and paired Book gates
+
+The exact final debug candidate was used for CC's real CLI and focused checks;
+the canonical release CLI was `ea052ca97e72776364da188c402dbe112e68e2937d4256fc2ef1eb5d49653afe`.
+CDC close-time factual correction: the earlier draft's17/173/59 counts belong
+to Gate A and remain recorded there. Gate B's actual focused checkpoint passed
+20/20 match-subject tests and6/6 native-semantic CLI integration tests, after
+the three live-policy regressions. Final analysis is covered by the complete
+canonical run below; no separate176-test selector result is inferred. Formatting
+and Clippy passed with the same five local `too_many_arguments` style allowances.
+Canonical `make check` passed
+unchanged after two preserved sandbox attempts failed on real Deno loopback
+permission (`266/267` CLI tests). The successful escalated run used the real
+tools and unchanged flags: 1,329 language tests, 267 CLI binary tests, 114
+CLI library tests, 1,732 public/Lykn tests (80 steps), and 485 docs with 15
+existing skips; 104 Lykn test files compiled. CDC independently passed the
+same canonical gate at the exact source pin. Optional Mycelium expected-path
+availability and the non-fatal mermaid version warning are disclosed in the
+CDC receipt.
+
+The six Book files were tested with two full positive modules in checked and
+stripped native modes (4/4), with actual outputs `filled 7` and `7`, `17`,
+`17` on separate lines. Three genuinely incomplete native inputs rejected in
+check, normal compile and stripped compile (9/9). The focused real lisp fence
+gate passed 2/2 with zero skips; its assertions exercise the public
+compile-string route, while native diagnostics/runtime were checked
+separately. Real configured HTML/EPUB rendering and archive inspection passed.
+An intermediate EPUB relative-link defect and sandbox network/serve denials
+were preserved and corrected through the existing named-section convention;
+the final EPUB is SHA256
+`b4814745329db621b696e80ccc2290e47512534186b066ee4bbeb6f5f3bcf270`. Root
+read all six pages in the in-app browser before the final link-only/prose
+delta; CDC checked that final rendered HTML/EPUB delta. This is AI review
+evidence, not Operator human/edition approval. My owned mdBook preview was
+stopped after the root browser read.
+
+The proposed eight-row disposition, limits and exact result summary are in
+[gate-b-result.md](gate-b-result.md). CDC retains final authority for the
+independent verdict, ledger/plan/closing report and retrospective. Human
+acceptance, integration, release and publication remain held.

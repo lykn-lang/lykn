@@ -1,5 +1,17 @@
 # ADT implementation sequence across Projects 03 and 11
 
+**Current S25 local delivery accepted, 2026-12-14:**
+[Close and bubble-up](../../project03-language-evolution/arc01-compiler-semantic-integrity/slice25-native-closed-match-coverage/closing-report.md)
+records eight reproduced NC rows at source b58e10eb/Book2c90f1a8. Gate A
+ad8281de proved the narrow envelope/migration census before Gate B activated
+native full-owner diagnostics in retained positions. Independent real source,
+warm consumer, unchanged JS/runtime and paired Book/render/IAB gates passed;
+no caller migration was needed. Both candidates are clean and unpublished.
+The authorized endpoint is local close: no push, promotion or next opening.
+Broader subject evidence, open/public/browser/staged coverage, Boolean/payload,
+nominal/imported/library/ABI and human/edition acceptance remain separate.
+The prior scope/opening entries below are historical checkpoints.
+
 **S25 Gate A accepted, 2026-12-14:**
 [Independent decision](../../project03-language-evolution/arc01-compiler-semantic-integrity/slice25-native-closed-match-coverage/artifacts/gate-a-cdc-review.md)
 accepts clean local ad8281de; final native/extraction replay confirms0 projected
@@ -17,7 +29,7 @@ six-file Book delivery at Gate B. Book baseline6461a26; eight NC rows open.
 Native retained-region/producer/effect limits are explicit; no public/open/
 nominal/ABI/library work, promotion, push or next slice follows this authority.
 
-**Current native coverage scope, 2026-12-14:**
+**Historical native coverage scope, 2026-12-14:**
 [Project03 Arc01 S25](../../project03-language-evolution/arc01-compiler-semantic-integrity/slice25-native-closed-match-coverage/slice-plan.md)
 plans one native closed-subject delivery with paired Book chapters10/33. First
 prove the narrow subject-owner/membership/discriminant/effects envelope and

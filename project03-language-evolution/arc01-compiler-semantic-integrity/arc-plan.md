@@ -1,7 +1,7 @@
 ---
 project: project03-language-evolution
 arc: arc01-compiler-semantic-integrity
-version: "0.34"
+version: "0.35"
 status: in-progress
 planned-release: unassigned
 depends-on: []
@@ -9,6 +9,24 @@ related: [project07-core-library-research]
 ---
 
 # Compiler semantic integrity
+
+## S25 accepted locally; endpoint reached — 2026-12-14
+
+[S25 close](slice25-native-closed-match-coverage/closing-report.md) and
+[independent verification](slice25-native-closed-match-coverage/artifacts/cdc-verification.md)
+close NC-01…08 at source b58e10eb/Book2c90f1a8. The accepted dormant Gate A
+ad8281de preceded live checking. Safe fresh fielded subjects now use their
+full declared family in retained native positions, while unproved legacy
+behavior and S23/S24 warnings remain compatible. Both unchanged make checks,
+actual warm package routes,17-position output parity and paired six-file Book
+delivery passed. No caller migration was required in the reviewed corpus.
+
+The authorized endpoint is local independent closure, reached here. Promotion,
+push and another opening need future authority. CI-04/05 and parent composition
+remain open; broader provenance, open/public/Boolean/payload/nominal/imported/
+library/ABI and human/edition gates are unchanged. Existing raw-default and
+root statement-field writer limits remain recorded, not repaired. No new
+sibling or automatic investigation is reserved by this close.
 
 ## S25 Gate A accepted; Gate B active — 2026-12-14
 
@@ -697,6 +715,10 @@ publication, hosted CI, new dependencies, corpus scan or next unit is authorized
    implementation approval is inferred from this planning request.
 
 ## Version history
+
+2026-12-14 v0.35 — S25 delivered the bounded native coverage/Book capability
+and all eight rows locally; roll up exact candidates and actual verification
+while retaining parent composition and later policy/ownership gates.
 
 2026-12-14 v0.34 — Accept S25 Gate A at ad8281de and issue the already
 authorized native/Book Gate B, preserving eight open acceptance rows.

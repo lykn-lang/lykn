@@ -2,8 +2,8 @@
 project: project03-language-evolution
 arc: arc01-compiler-semantic-integrity
 slice: slice25-native-closed-match-coverage
-version: "1.3"
-status: active
+version: "1.4"
+status: closed
 planned-release: unassigned
 depends-on: [slice24-structural-match-usefulness]
 related: [project11-adt-research, arc04-qualified-adts, arc06-adt-modules-and-library-integration]
@@ -11,7 +11,38 @@ related: [project11-adt-research, arc04-qualified-adts, arc06-adt-modules-and-li
 
 # Native closed-subject coverage across match positions
 
-## Gate A accepted; Gate B assignment — 2026-12-14
+## Local delivery accepted — 2026-12-14
+
+CDC independently accepts all eight NC rows at source
+`b58e10eba4cf4a5b70843ad383d02fbe0fa417f7` (Gate A parent ad8281de,
+original e4d431b7) and Book `2c90f1a8df4e7d0c03d03c0ff33f1fd4841decd5`
+(parent6461a26). Both dedicated task worktrees are clean. The completed
+assignment is [iteration01](cc-prompt-iteration01.md); the initial prompt and
+all historical gate decisions remain preserved below. See the
+[closing report](closing-report.md), existing independent record at
+[artifacts/cdc-verification.md](artifacts/cdc-verification.md), and
+[retrospective](cdc-retrospective.md).
+
+Fresh resolved local fielded subjects now receive one full-owner coverage
+decision across retained native regions, after final effect invalidation.
+The17-position partial module rejects17 occurrences in check/ordinary/stripped
+compile; its complete peer still prints85 with identical JS. Both contributors'
+unchanged make check passes, real warm build/dist/run tests, six legacy controls,
+and the paired two-positive/three-negative Book examples support closure.
+Configured HTML/EPUB, actual six-page AI in-app reading and final archive/link
+checks passed. The two relative EPUB links found at review were replaced with
+named references; final external pinned setup link remains intact.
+
+This is local candidate acceptance only. No promotion, push, remote CI or next
+opening occurred. CI-04/05, parent composition, human/edition acceptance,
+open-value enforcement, broader aliases/effects/zero-field subject provenance,
+public/browser/staged coverage, Boolean/payload/nominal/imported/library/ABI
+work stay with their recorded owners. Raw defaults and root statement-class
+field writer defects remain explicit boundaries; no emitter repair is claimed.
+Earlier opening/current-status paragraphs are history; their acceptance
+criteria and explicit held boundaries remain binding.
+
+## Historical Gate A acceptance and Gate B assignment — 2026-12-14
 
 CDC independently [accepts Gate A](artifacts/gate-a-cdc-review.md) at clean
 source ad8281de (exact parent e4d431b7); Book stays clean6461a26. Independent
@@ -112,7 +143,7 @@ S25, with no Gate B reset. Old scope-only wording below is historical.
 | Prompt | Date | Assignment | Status |
 | --- | --- | --- | --- |
 | cc-prompt.md | 2026-12-14 | Initial Gate A dormant proof/traversal and actual migration inventory | accepted at ad8281de; independent decision above |
-| cc-prompt-iteration01.md | 2026-12-14 | Gate B after accepted cc-prompt.md; activate native checking and six-file Book delivery, NC-01…08 | active; executing-context intake before mutation |
+| cc-prompt-iteration01.md | 2026-12-14 | Gate B after accepted cc-prompt.md; activate native checking and six-file Book delivery, NC-01…08 | accepted locally at b58e10eb/Book2c90f1a8; all eight rows independently reproduced |
 
 ## Authority and intake — 2026-12-14
 
@@ -360,6 +391,16 @@ No additional policy choice is delegated to a future implementer. All ledger
 rows stay open.
 
 ## Version history
+
+2026-12-14 v1.4 — Close all eight NC rows locally at source b58e10eb and
+Book2c90f1a8 after independent native/make/package/Book verification. Record
+the ordered gate outcome, final local-only endpoint and unchanged later owners.
+
+2026-12-14 v1.3 — Historical entry added at close: planning9ab4f8cc advanced
+the marker from1.1 to1.3, accepted Gate A ad8281de and issued iteration01.
+Its dated status body was recorded then; this missing history entry is added
+now, not represented as present in the original commit. No committed v1.2
+plan state is inferred.
 
 2026-12-14 v1.1 — Open ordered Gate A/B execution on confirmed fresh e4/Book6461
 dedicated branches. Issue Gate A recipe/read manifest and preserve current

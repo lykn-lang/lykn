@@ -1,5 +1,12 @@
 # Arc01 compiler semantic integrity ledger
 
+2026-12-14 [S25 accepted locally](slice25-native-closed-match-coverage/closing-report.md):
+NC-01…08 reproduced at b58e10eb/Book2c90f1a8, including independent make,
+native17-position/legacy/package routes and paired Book/render/IAB. No caller
+migration. CI-04/05 and parent composition remain open; no promotion, push,
+next opening or later public/open/ABI/human gate follows. Older entries below
+retain their historical gate state.
+
 2026-12-14 [S25 Gate A accepted](slice25-native-closed-match-coverage/artifacts/gate-a-cdc-review.md)
 at ad8281de; [Gate B](slice25-native-closed-match-coverage/cc-prompt-iteration01.md)
 delivers native enforcement and six Book files. Eight NC and CI-04/05 remain
