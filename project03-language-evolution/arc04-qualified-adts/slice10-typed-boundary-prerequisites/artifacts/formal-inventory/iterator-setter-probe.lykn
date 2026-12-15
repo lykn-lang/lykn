@@ -1,0 +1,68 @@
+(bind events (array))
+(bind read-error (new Error "nested getter"))
+(bind close-error (new Error "iterator close"))
+
+(func source-iterator :args (:any selected :boolean throw-getter :boolean throw-close)
+  :returns :object
+  :body
+  (bind first (obj))
+  (Object:define-property first "child"
+    (obj :get (fn () (events:push "get:child")
+      (if throw-getter (throw read-error)) selected)))
+  (bind source (obj))
+  (Object:define-property source Symbol:iterator
+    (obj :value (fn ()
+      (events:push "iterator:start")
+      (bind i (cell 0))
+      (obj :next (fn ()
+                    (swap! i (fn (:number n) (+ n 1)))
+                    (events:push (template "iterator:next:" i:value))
+                    (obj :done false :value (if (= i:value 1) first 6)))
+           :return (fn ()
+                     (events:push "iterator:close")
+                     (if throw-close (throw close-error))
+                     (obj :done true))))))
+  source)
+
+(func leaf-default :args () :returns :number :body (events:push "default") 7)
+
+(func read-original
+  :args ((array (object (alias :object child
+            (object (default :number leaf (leaf-default))))) :number sibling))
+  :returns :number
+  :body (events:push "body") (+ leaf sibling))
+
+(func require-object :args (:object parent) :returns :number :body 0)
+
+(func read-capture :args (:any source) :returns :number :body
+  (bind capture (obj :parent undefined :leaf undefined))
+  (Object:define-property capture "selected"
+    (obj :set (fn (:any element)
+      (bind parent element:child)
+      (kernel:const (object (default leaf (leaf-default))) parent)
+      (set! capture:parent parent)
+      (set! capture:leaf leaf))))
+  (bind sibling (cell undefined))
+  (kernel:= (array (get capture :selected) (get sibling :value)) source)
+  (bind checked (require-object capture:parent))
+  (events:push "body")
+  (+ checked capture:leaf sibling:value))
+
+(func run-case :args (:string label :any selected :boolean throw-getter :boolean throw-close)
+  :body
+  (events:splice 0)
+  (try
+    (bind value (read-original (source-iterator selected throw-getter throw-close)))
+    (console:log label "original" value (JSON:stringify events))
+    (catch e (console:log label "original-error" e:name e:message (= e read-error) (= e close-error) (JSON:stringify events))))
+  (events:splice 0)
+  (try
+    (bind value (read-capture (source-iterator selected throw-getter throw-close)))
+    (console:log label "capture" value (JSON:stringify events))
+    (catch e (console:log label "capture-error" e:name e:message (= e read-error) (= e close-error) (JSON:stringify events)))))
+
+(run-case "valid" (obj) false false)
+(run-case "wrong-parent" "foreign" false false)
+(run-case "getter-throws" null true false)
+(run-case "close-throws" (obj :leaf 1) false true)
+(run-case "both-throw" null true true)

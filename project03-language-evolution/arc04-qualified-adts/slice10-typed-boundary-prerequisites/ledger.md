@@ -7,7 +7,9 @@ Resumed 2026-12-15 on the independently checked D08 composition `70db112d`.
 D09 and D10 remain paused history. The corrected
 [representative inventory](artifacts/formal-inventory-acceptance.md) is accepted.
 [Delivery 15](cc-prompt-iteration15.md) has no accepted production design.
-D16 tests one native callback primitive before product mutation.
+D16's native callback primitive is independently accepted. The
+[checkpoint](artifacts/evidence-phase-checkpoint.md) records why production
+edits remain held and no further assignment is active.
 The [early D14 Book leg](artifacts/book-lessons-acceptance.md) is accepted
 against source `70db112d`, with final source re-pin still required. The
 [resumption receipt](artifacts/resumption-2026-12-15.md) retains exact pins and

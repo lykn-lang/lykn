@@ -3,7 +3,7 @@ project: project03-language-evolution
 arc: arc04-qualified-adts
 slice: slice10-typed-boundary-prerequisites
 status: active
-version: "1.25"
+version: "1.26"
 depends-on: [slice08-native-resolved-owner-case-unit, slice09-public-resolved-owner-case-unit]
 ---
 
@@ -144,10 +144,13 @@ The corrected [inventory is independently accepted](artifacts/formal-inventory-a
 as representative evidence. [Delivery 15](cc-prompt-iteration15.md) supplied a
 static comparison, but its capture recommendation lacks worked binding/storage
 dataflow and its iterator ranking lacks evidence. It is not accepted as a design.
-The current assignment, [delivery 16](cc-prompt-iteration16.md), uses its unused
-witness budget for one native assignment-setter iterator primitive. Production
-storage, TDZ, live bindings and generator capture remain unproved. No admission
-decision or emitter change is authorized by that primitive alone.
+The [delivery 16](cc-prompt-iteration16.md) native assignment-setter primitive
+is independently accepted within the existing witness budget. The
+[evidence checkpoint](artifacts/evidence-phase-checkpoint.md) records CDC/root's
+hold on production edits. Source binding storage, TDZ, live defaults, rest and
+the distinct generator encoding remain unproved. Void admission awaits the
+Operator's decision. No further assignment or emitter change is authorized
+by the primitive. S10 remains active and open at this boundary.
 [Delivery 12](cc-prompt-iteration12.md) gives the existing void preparation
 context a shorter separate evidence task. It retains its direct grep capture
 and prepares ordinary Book modules for review. Neither assignment authorizes
@@ -186,7 +189,7 @@ Their delivery records retain the individual issue and verification history.
 | `cc-prompt-iteration13.md` | iteration11 | Issued 2026-12-15, corrected inventory independently accepted |
 | `cc-prompt-iteration14.md` | iteration12 | Issued 2026-12-15, local Book leg accepted, final source re-pin pending |
 | `cc-prompt-iteration15.md` | iteration13 | Issued 2026-12-15, static constraints received, design not accepted |
-| `cc-prompt-iteration16.md` | iteration15 | Issued 2026-12-15, one native iterator callback proof, active |
+| `cc-prompt-iteration16.md` | iteration15 | Issued 2026-12-15, host primitive independently accepted, production held |
 
 ## Outcome
 
@@ -248,6 +251,9 @@ lands. S11 supplies nominal examples and the broader audit remains with
 Arc06.
 
 ## Version history
+
+- 2026-12-15 v1.26. Accept the host primitive and record the concrete
+  production design boundary without another proof or implementation prompt.
 
 - 2026-12-15 v1.25. Accept the independently reviewed early Book leg while
   retaining final composition and compiler policy obligations.

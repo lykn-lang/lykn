@@ -103,3 +103,13 @@ and runtime checks, and root's separate module, configured-render and actual
 in-app observations. Final source re-pin remains required. The
 [void proposition](artifacts/void-placement-decision.md) remains a separate
 pending admission decision. No additional ledger row is closed.
+
+## D16 host primitive and production hold
+
+Sol 6.1 High independently compiled and ran the exact setter witness through
+native and public routes, reproducing twenty observations with all commands
+exiting zero. Root independently reproduced the same outcomes. The
+[checkpoint](artifacts/evidence-phase-checkpoint.md) records the accepted host
+primitive, remaining source-binding and generator design gaps, pending void
+admission and exact local source/Book heads. Neither a production mechanism
+nor another ledger row is accepted by this evidence.
