@@ -142,7 +142,8 @@
                            (= event:target target-id)
                            (= event:request-ordinal request-id)
                            (= event:response-status 286)
-                           (= event:should-swap false)))))
+                           (= event:should-swap false)
+                           (> event:ordinal send-event:ordinal)))))
                 (bind after-request
                   (trace:find
                     (fn (:any event)
@@ -150,7 +151,7 @@
                            (= event:target target-id)
                            (= event:request-ordinal request-id)
                            (= event:response-status 286)
-                           (> event:ordinal send-event:ordinal)))))
+                           (> event:ordinal before-swap:ordinal)))))
                 (if (and before-swap after-request)
                   (reset! evidence
                     (obj :tick tick :config-request config-event :before-send send-event
@@ -580,12 +581,18 @@
     (if (not (= event:should-swap false))
       (reset! no-swap-vetoes-pass false)
       null))
+  (bind no-swap-statuses-pass (cell true))
+  (for-of status-code no-swap-statuses
+    (if (!= status-code 286)
+      (reset! no-swap-statuses-pass false)
+      null))
   (bind no-swap-observed
     (and no-swap-completed286 no-swap-continuation
          (>= no-swap-state:count 2)
          (>= no-swap-before-swaps:length 2)
          (>= no-swap-after-requests:length 2)
          (express no-swap-vetoes-pass)
+         (express no-swap-statuses-pass)
          (= no-swap-continuation:tick:event-type "hx:poll:trigger")
          no-swap-continuation:tick:native-custom-event
          no-swap-continuation:tick:detail-spec-matches
@@ -628,11 +635,17 @@
   (bind receipt
     (obj :source "compiled Lykn load/poll lifecycle fixture with real browser DOM, timers, events and HTTP"
          :mode mode :run run-id :assertions (express rows) :pending (express pending)
-         :poll-245 (obj :origin poll-final :status-sequence poll-statuses
+         :poll-245 (obj :origin poll-final :middle-origin poll-middle
+                        :status-sequence poll-statuses
                         :beforeSwap poll-before-swaps :afterSwap poll-swaps
                         :afterRequest poll-requests :terminal-beforeSwap poll-terminal-before
                         :terminal-afterSwap poll-terminal-swap :terminal-afterRequest poll-terminal-request
-                        :configuration-events poll-config-events)
+                        :beforeSend poll-before-sends :configuration-events poll-config-events
+                        :quiescence
+                          (obj :post-boundary-sends poll-post-boundary-sends
+                               :post-boundary-config poll-post-boundary-config
+                               :inflight-completions poll-inflight-completions
+                               :stable-count poll-quiescent))
          :private-poll-filter (obj :captured private-events :source filter-source :known-owner filter-owner-id)
          :pending-api-obligations #a("htmx.on/off lifecycle remains with Arc03 Slice09; this fixture observes the same native trigger using a target-owned DOM listener")
          :no-swap-control
@@ -642,7 +655,9 @@
                 :first-286 no-swap-completed286 :continuation no-swap-continuation
                 :cancelled-own no-swap-cancelled-present
                 :cancelled-type no-swap-cancelled-type
-                :cancelled-value no-swap-cancelled-value)
+                :cancelled-value no-swap-cancelled-value
+                :cancelled-value-is-undefined (= no-swap-cancelled-type "undefined")
+                :status-sequence-all-286 (express no-swap-statuses-pass))
          :trace trace :status (if (express passed) "Load and polling batch complete" "Failed")))
   (set! result-node:textContent (JSON:stringify receipt null 2))
   (set! window:__arc03TimedReceipt receipt)
