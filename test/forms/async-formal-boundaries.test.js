@@ -110,6 +110,7 @@ Deno.test("async typed formal boundaries keep native promise and setup ordering"
           const filename of [
             "async-formal-hoist-conflict.lykn",
             "async-formal-hoist-loop-conflict.lykn",
+            "async-formal-hoist-var-expression.lykn",
           ]
         ) {
           resetMacros();

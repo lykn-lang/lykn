@@ -1397,6 +1397,18 @@ fn async_body_hoist_witnesses_keep_parameter_and_body_bindings_distinct() {
             Some("Identifier 'conflict' has already been declared"),
         ),
         (
+            "loop-conflict",
+            "async-formal-hoist-loop-conflict.lykn",
+            None,
+            Some("Identifier 'item' has already been declared"),
+        ),
+        (
+            "var-expression",
+            "async-formal-hoist-var-expression.lykn",
+            None,
+            Some("Expression expected"),
+        ),
+        (
             "duplicate",
             "async-formal-hoist-duplicate.lykn",
             Some(r#"["parameter","last","last"]"#),
@@ -1457,7 +1469,7 @@ fn async_body_hoist_witnesses_keep_parameter_and_body_bindings_distinct() {
                     && javascript.contains("return await Promise.resolve"),
                 "selected-value guard should remain inside the async callable:\n{javascript}"
             ),
-            "catch-var" | "conflict" | "duplicate" => assert!(
+            "catch-var" | "conflict" | "duplicate" | "loop-conflict" | "var-expression" => assert!(
                 javascript.contains("async function inspect({selection: {item}})"),
                 "unproven early-error, duplicate, or catch-name shape should retain source formals:\n{javascript}"
             ),
@@ -1492,41 +1504,4 @@ fn async_body_hoist_witnesses_keep_parameter_and_body_bindings_distinct() {
             assert!(run.stdout.is_empty(), "{name}: {:?}", run.stdout);
         }
     }
-
-    let source_path = fixture_root.join("async-formal-hoist-loop-conflict.lykn");
-    let temp = TempDir::new().expect("create async for-of conflict control");
-    let output_path = temp.path().join("async-for-of-conflict.js");
-    let compiled = execute(
-        Command::new(env!("CARGO_BIN_EXE_lykn"))
-            .current_dir(temp.path())
-            .arg("compile")
-            .arg(&source_path)
-            .arg("-o")
-            .arg(&output_path),
-    )
-    .expect("for-of conflict native compile starts");
-    assert_eq!(
-        compiled.status.code(),
-        Some(0),
-        "for-of conflict compile failed: {}",
-        String::from_utf8_lossy(&compiled.stderr)
-    );
-    let javascript = std::fs::read_to_string(&output_path).expect("read for-of conflict JS");
-    assert!(
-        javascript.contains("async function inspect({selection: {item}})"),
-        "loop-binding conflict should retain original formals:\n{javascript}"
-    );
-    let run = execute(
-        Command::new("deno")
-            .current_dir(temp.path())
-            .args(DENO_ARGS)
-            .arg(&output_path),
-    )
-    .expect("for-of conflict runtime starts");
-    assert_ne!(run.status.code(), Some(0), "for-of conflict should fail");
-    assert!(
-        String::from_utf8_lossy(&run.stderr)
-            .contains("Identifier 'item' has already been declared")
-    );
-    assert!(run.stdout.is_empty());
 }

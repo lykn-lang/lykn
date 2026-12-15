@@ -1165,7 +1165,7 @@ function pathKey(path) {
   return JSON.stringify(path);
 }
 
-function isDeclarationPosition(rootPath, nodePath) {
+export function isDeclarationPosition(rootPath, nodePath) {
   const parentPath = nodePath.slice(0, -1);
   const last = nodePath.at(-1);
   let parent = rootPath;

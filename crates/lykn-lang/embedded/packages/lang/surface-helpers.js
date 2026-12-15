@@ -15,7 +15,7 @@ import { formHead, toJsIdentifier } from "./compiler.js";
 import { markKernel } from "./kernel-mark.js";
 import { markHostReference } from "./compiler-private-atoms.js";
 import { classRegionLayout, functionRegionLayout } from "./lexical-regions.js";
-import { projectWriterBindings } from "./binding-projection.js";
+import { isDeclarationPosition, projectWriterBindings } from "./binding-projection.js";
 // Param-shape sub-parsers (still in surface.js, not in this extraction set);
 // parseTypedParams delegates to them, so import them to satisfy the move.
 import {
@@ -232,17 +232,17 @@ function ownBodyHoistPlan(callable, projection) {
   }
   const sites = new Map();
   for (const declaration of varDeclarations) {
+    // The occurrence path ends in declarations[index]. Rewrite its
+    // containing var only in a writer-recognized statement slot.
+    const writerPath = declaration.declaratorAstPath;
+    if (writerPath?.at(-2) !== "declarations" ||
+      !isDeclarationPosition(projection.writerAst, writerPath.slice(0, -2))) return null;
     const path = declaration.sourcePath;
     if (!Array.isArray(path) || path.at(-1) !== 1) return null;
     const formPath = path.slice(0, -1);
     const form = sourceNodeAtPath(formPath);
     if (kernelHead(form) !== "var" || form.values.length > 3 ||
       form.values[1]?.type !== "atom" || form.values[1].value !== declaration.exactName) return null;
-    const parent = sourceNodeAtPath(formPath.slice(0, -1));
-    const parentHead = kernelHead(parent);
-    const parentSlot = formPath.at(-1);
-    if (parentHead === "for" && [1, 2, 3].includes(parentSlot) ||
-      ["for-of", "for-in", "for-await-of"].includes(parentHead) && parentSlot === 1) return null;
     if (sites.has(JSON.stringify(formPath))) return null;
     const site = { path: formPath, name: declaration.exactName, hasInitializer: form.values.length > 2 };
     sites.set(JSON.stringify(formPath), site);
