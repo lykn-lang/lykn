@@ -1,7 +1,7 @@
 ---
 project: project08-maintenance
 slice: slice05-formatter-layout
-version: "1.17"
+version: "1.18"
 status: closed
 planned-release: null
 depends-on: []
@@ -280,6 +280,14 @@ checks, complete test gate, two-width runtime replay, and exact merged
 tree confirmation. PR #14 was rebase-merged to `release/0.6.x` and
 GitHub closed issue #10 as completed.
 
+## Bind data layout follow-up
+
+The Operator-approved hanging layout for expanded array and object
+literals in a named `bind` is complete on local `release/0.6.x` at
+`60242f34`. The [follow-up verification](cdc-verification.md#bind-data-layout-follow-up)
+records exact example reproduction, all 26 surface checks and identical
+generated JavaScript for both approved example changes.
+
 ## Version history
 
 - 2026-12-13 v1.0: Gave #10 a dedicated layout/width delivery home and policy gate.
@@ -335,3 +343,6 @@ GitHub closed issue #10 as completed.
 
 - 2026-12-14 v1.17. Closed the slice after independent acceptance,
   GitHub CI, rebase integration and verification of issue closure.
+
+- 2026-12-14 v1.18. Closed the verified local follow-up for multiline
+  bind data layout and the two approved examples.

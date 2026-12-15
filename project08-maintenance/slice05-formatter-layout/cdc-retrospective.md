@@ -23,3 +23,17 @@ work on release branches with parallel contributors, check the
 published command route when starting and repeat that check when
 preparing integration. Compare physical line width, local structure
 and second-pass bytes directly on representative and real source.
+
+## Follow-up on bindings with data literals
+
+The trial on the seven remaining surface examples found a layout gap beyond
+the original 17-file corpus. The real formatter split `bind` from its name
+when the value was the tagline array. The Operator's correction in
+`browser-quotes.lykn` provided an exact reference, and the accepted
+`main.lykn` diff supplied a second real example.
+
+The new regression cases prove that the formatter produces the reference
+shape from a different layout and stays stable on a second pass. The
+compiled JavaScript comparison checks that this source-layout experiment
+leaves the two browser programs byte-identical. The finding fits the
+existing formatter layout scope.

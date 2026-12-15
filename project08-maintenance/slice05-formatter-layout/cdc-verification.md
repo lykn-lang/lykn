@@ -149,3 +149,32 @@ its tree exactly equals the independently accepted candidate tree.
 There are two linear formatter commits on top of the inspected release
 base and zero merge commits. The separate local release checkout's
 i18n commit remains available at `9f0623ba`.
+
+## Bind data layout follow-up
+
+The Operator supplied the corrected browser-quote layout at
+`b24735028477434f55c93561aad30c35a9e1e3c3` and approved the
+`main.lykn` reformat after review. The formatter and regression tests
+are at `f2da09b873e21a621ef454f7fc878d4d1dbf44c3` and the approved
+example is at `60242f3445241274c3475007f3021f9755c56cf8` in the
+local `release/0.6.x` worktree.
+
+On the exact final tree, the coordinator ran the following real checks.
+
+- `make check` passed with Rust 1.97.0 and Deno 2.9.6. It included
+  the Rust suites, lint and format gates, 1,732 JS/Lykn cases with
+  80 steps, and 485 documentation cases.
+- The release-profile formatter passed `--line-width 88 --check`
+  on all 26 tracked surface source files. Previewing the two previous
+  source files from `53878963` produced the exact approved examples.
+- Compiling the two before/after pairs with the same source context
+  produced identical JavaScript bytes for each program. Both pairs
+  emitted the same pre-existing unused-binding warning.
+- The separate Luna/high reviewer accepted the exact final commit in
+  a private build. All 16 formatter CLI tests passed, the 17 frozen
+  golden hashes and default-width check matched, both previous
+  examples reproduced the approved files, and two actual writes
+  kept the approved `main.lykn` bytes intact.
+
+FL-05 is complete at the local release commit. The follow-up fits
+the existing formatter layout scope.
