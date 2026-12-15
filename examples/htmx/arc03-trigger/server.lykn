@@ -5,6 +5,7 @@
 (bind upstream-file "/private/tmp/lykn-p09-inventory.oOHLoIhs/core/htmx.min.js")
 (bind counts (new Map))
 (bind records (new Map))
+(bind request-history (new Map))
 (bind pending-holds (new Map))
 
 (func response
@@ -23,7 +24,7 @@
   :args (:any group)
   :returns :boolean
   :body
-  (or (= group "all") (= group "native-regressions") (= group "native-cancellations") (= group "parser-cache")))
+  (or (= group "all") (= group "native-regressions") (= group "native-cancellations") (= group "parser-cache") (= group "changed-dom")))
 
 (func valid-run-id?
   :args (:any run-id)
@@ -37,7 +38,7 @@
   :args (:any name)
   :returns :boolean
   :body
-(or (= name "default") (= name "native-default-form") (= name "native-default-input") (= name "native-data-alias") (= name "native-input-focus") (= name "native-input-blur-inside") (= name "native-remove-before-track") (= name "native-date-default") (= name "native-link-child-click") (= name "native-button-in-link") (= name "native-button-submit-cancel") (= name "native-child-submit-cancel") (= name "native-from-submit-cancel") (= name "native-from-button-cancel") (= name "native-from-link-cancel") (= name "parser-no-request") (= name "once") (= name "multi") (= name "changed") (= name "changed-click") (= name "multi-once")
+(or (= name "default") (= name "native-default-form") (= name "native-default-input") (= name "native-data-alias") (= name "native-input-focus") (= name "native-input-blur-inside") (= name "native-remove-before-track") (= name "native-date-default") (= name "native-link-child-click") (= name "native-button-in-link") (= name "native-button-submit-cancel") (= name "native-child-submit-cancel") (= name "native-from-submit-cancel") (= name "native-from-button-cancel") (= name "native-from-link-cancel") (= name "parser-no-request") (= name "assertion-changed-20") (= name "assertion-changed-43") (= name "assertion-changed-68") (= name "assertion-changed-111") (= name "assertion-changed-154") (= name "once") (= name "multi") (= name "changed") (= name "changed-click") (= name "multi-once")
     (= name "cache-mutation") (= name "filter-false") (= name "filter-true")
     (= name "filter-compound") (= name "filter-this") (= name "filter-global-function")
     (= name "filter-global-property") (= name "filter-strict-nonboolean")
@@ -138,6 +139,32 @@
             (resolve true)
             (response "released" "text/plain; charset=utf-8"))
           (new Response "no pending parent response for this mode/run/case" (obj :status 409)))))
+    ("/release-changed"
+      (do
+        (bind mode (url:searchParams:get "mode"))
+        (bind run-id (url:searchParams:get "run"))
+        (bind name (url:searchParams:get "case"))
+        (bind sequence (Number (url:searchParams:get "sequence")))
+        (bind key (template mode ":" run-id ":" name ":" sequence))
+        (bind pending (pending-holds:get key))
+        (if (and (valid-mode? mode) (valid-run-id? run-id)
+                 (= name "assertion-changed-111") (> sequence 0) (<= sequence 4) pending)
+          (do
+            (bind record (get pending "record"))
+            (set! record:holdRelease "manual")
+            (bind resolve (get pending "resolve"))
+            (resolve true)
+            (response "released" "text/plain; charset=utf-8"))
+          (new Response "no pending changed response for this sequence" (obj :status 409)))))
+    ("/history"
+      (do
+        (bind name (?? (url:searchParams:get "case") "unknown"))
+        (bind mode (?? (url:searchParams:get "mode") "unknown"))
+        (bind run-id (?? (url:searchParams:get "run") "unknown"))
+        (bind key (template mode ":" run-id ":" name))
+        (if (and (valid-mode? mode) (valid-run-id? run-id) (valid-case? name))
+          (response (JSON:stringify (?? (request-history:get key) #a())) "application/json; charset=utf-8")
+          (new Response "invalid mode, run identifier or case" (obj :status 400)))))
     ("/receive"
       (do
         (bind name (?? (url:searchParams:get "case") "unknown"))
@@ -146,7 +173,7 @@
         (bind key (template mode ":" run-id ":" name))
         (if (and (valid-mode? mode) (valid-run-id? run-id) (valid-case? name))
           (do
-            (bind body (if request:body (await (request:text)) ""))
+            (bind request-body (if request:body (await (request:text)) ""))
             (bind count (+ (?? (counts:get key) 0) 1))
             (counts:set key count)
             (bind record
@@ -155,9 +182,16 @@
                    :hx-request (request:headers:get "HX-Request")
                    :hx-target (request:headers:get "HX-Target")
                    :hx-trigger (request:headers:get "HX-Trigger")
-                   :body body
+                   :body request-body
                    :holdRelease (if (= name "from-body-swap-parent") "pending" "none")))
             (records:set key record)
+            (bind requests (?? (request-history:get key) #a()))
+            (requests:push record)
+            (request-history:set key requests)
+            (bind response-body
+              (if (or (= name "assertion-changed-20") (= name "assertion-changed-43") (= name "assertion-changed-68") (= name "assertion-changed-111") (= name "assertion-changed-154"))
+                (template "Requests: " count)
+                (template "<div id=\"response-" name "\">updated</div>")))
             (if (= name "from-body-swap-parent")
               (do
                 (bind resolve-cell (cell null))
@@ -174,8 +208,27 @@
                 (await gate)
                 (clearTimeout pending:timer)
                 (pending-holds:delete key)
-                (response (template "<div id=\"response-" name "\">updated</div>") "text/html; charset=utf-8"))
-              (response (template "<div id=\"response-" name "\">updated</div>") "text/html; charset=utf-8")))
+                (response response-body "text/html; charset=utf-8"))
+              (if (= name "assertion-changed-111")
+                (do
+                  (bind hold-key (template key ":" count))
+                  (bind resolve-cell (cell null))
+                  (bind gate (new Promise (fn (:function resolve) (reset! resolve-cell resolve))))
+                  (bind pending (obj :resolve (express resolve-cell) :record record :timer null))
+                  (set! record:holdRelease "pending")
+                  (pending-holds:set hold-key pending)
+                  (set! pending:timer
+                    (setTimeout
+                      (fn ()
+                        (set! record:holdRelease "timeout")
+                        (bind release (get pending "resolve"))
+                        (release false))
+                      15000))
+                  (await gate)
+                  (clearTimeout pending:timer)
+                  (pending-holds:delete hold-key)
+                  (response response-body "text/html; charset=utf-8"))
+                (response response-body "text/html; charset=utf-8"))))
           (new Response "invalid mode, run identifier or case" (obj :status 400)))))
     ("/counts"
       (do

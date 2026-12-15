@@ -179,6 +179,52 @@
   (bind query (new URLSearchParams (obj :mode mode :run run-id :case case-name)))
   (template "/fallback?" (query:toString)))
 
+(async (func wait-element-text
+  :args (:any element :string expected :number timeout-ms)
+  :returns :boolean
+  :body
+  (bind started (Date:now))
+  (bind matched (cell (= element:innerHTML expected)))
+  (while (and (not (express matched)) (< (- (Date:now) started) timeout-ms))
+    (do
+      (await (new Promise (fn (:function resolve) (setTimeout resolve 25))))
+      (reset! matched (= element:innerHTML expected))))
+  (express matched)))
+
+(async (func response-history
+  :args (:string mode :string run-id :string case-name)
+  :returns :any
+  :body
+  (bind response (await (fetch (template "/history?mode=" mode "&run=" run-id "&case=" case-name))))
+  (await (response:json))))
+
+(async (func release-changed-response
+  :args (:string mode :string run-id :number sequence)
+  :returns :number
+  :body
+  (bind query (new URLSearchParams (obj :mode mode :run run-id :case "assertion-changed-111" :sequence sequence)))
+  (bind response (await (fetch (template "/release-changed?" (query:toString)))))
+  response:status))
+
+(async (func record-changed-checkpoint
+  :args (:any assertions :string mode :string run-id :string case-name :number line :string label :any request-attempts :number attempts-start :number expected-attempts :number expected-count :any target :string expected-text :boolean wait-response)
+  :returns :void
+  :body
+  (if wait-response
+    (do
+      (await (wait-response-count mode run-id case-name expected-count))
+      (await (wait-element-text target expected-text 5000)))
+    null)
+  (await (new Promise (fn (:function resolve) (setTimeout resolve 100))))
+  (bind actual-attempt-array (express request-attempts))
+  (bind actual-attempts (- actual-attempt-array:length attempts-start))
+  (bind actual-count (await (response-count mode run-id case-name)))
+  (bind actual-text target:innerHTML)
+  (record-value assertions mode run-id (template "TR01-" case-name "-" label "-attempts") "source changed-trigger acceptance count observed synchronously via real htmx:configRequest" line "actual product request attempts after the source Event" actual-attempts expected-attempts)
+  (record-observation assertions mode run-id (template "TR01-" case-name "-" label "-wire") "source changed-trigger receiver history" line "actual accepted HTTP requests after bounded settle" actual-count expected-count (= actual-count expected-count))
+  (record-value assertions mode run-id (template "TR01-" case-name "-" label "-text") "upstream hx-trigger changed target DOM checkpoints" line "actual response target innerHTML after real response lifecycle" actual-text expected-text)
+  null))
+
 (func release-parent-path
   :args (:string mode :string run-id)
   :returns :string
@@ -820,6 +866,250 @@
         (if (not assertion:pass) (reset! passed false) null))
       (bind receipt
         (obj :source "compiled Lykn public trigger cache and native parser vectors; timed delivery unexecuted"
+             :mode mode :run-id run-id :checks (express assertions) :native-controls-timed-out false
+             :status (if (express passed) "Complete" "Failed")))
+      (set! result-node:textContent (JSON:stringify receipt null 2))
+      (set! window:__arc03Receipt receipt)
+      (bind final-status (if (express passed) "Complete" "Failed"))
+      (set! status:textContent final-status)))))
+
+(async (func run-changed-dom
+  :args (:any api)
+  :returns :void
+  :body
+  (if window:__arc03ChangedDomStarted
+    null
+    (do
+      (set! window:__arc03ChangedDomStarted true)
+      (bind status (document:getElementById "status"))
+      (bind result-node (document:getElementById "result"))
+      (bind search (new URLSearchParams window:location:search))
+      (bind mode (search:get "mode"))
+      (bind run-id (search:get "run"))
+      (bind assertions (cell #a()))
+      (bind work-area (document:getElementById "work-area"))
+      (bind changed-area (document:createElement "section"))
+      (set! changed-area:id "arc03-changed-dom-work")
+      (work-area:appendChild changed-area)
+      (bind input-one (document:createElement "input"))
+      (set! input-one:type "text")
+      (set! input-one:id "arc03-changed-input-one")
+      (set! input-one:value "")
+      (changed-area:appendChild input-one)
+      (bind scenario-vectors #a("assertion-changed-68" "assertion-changed-111" "assertion-changed-154"))
+      (bind two-inputs (cell false))
+      (for-of name scenario-vectors
+        (if (= name (search:get "case")) (reset! two-inputs true) null))
+      (bind input-two (if (express two-inputs) (document:createElement "input") null))
+      (if (express two-inputs)
+        (do
+          (set! input-two:type "text")
+          (set! input-two:id "arc03-changed-input-two")
+          (set! input-two:value "")
+          (changed-area:appendChild input-two))
+        null)
+      (bind case-name (?? (search:get "case") "unknown"))
+      (bind target (document:createElement "div"))
+      (set! target:id "arc03-changed-target")
+      (changed-area:appendChild target)
+      (bind owners (cell #a()))
+      (bind owner-one
+        (if (= case-name "assertion-changed-20")
+          input-one
+          (document:createElement "div")))
+      (if (!= case-name "assertion-changed-20")
+        (changed-area:appendChild owner-one)
+        null)
+      (if (= case-name "assertion-changed-20")
+        (set! owner-one:id "arc03-changed-owner-20")
+        (if (= case-name "assertion-changed-43")
+          (set! owner-one:id "arc03-changed-owner-43")
+          (if (= case-name "assertion-changed-68")
+            (set! owner-one:id "arc03-changed-owner-68")
+            (if (= case-name "assertion-changed-111")
+              (set! owner-one:id "arc03-changed-owner-111-a")
+              (set! owner-one:id "arc03-changed-owner-154")))))
+      (bind trigger-one
+        (if (= case-name "assertion-changed-20")
+          "click changed"
+          (if (= case-name "assertion-changed-154")
+            "click changed from:input:nth-child(1), click changed from:input:nth-child(2)"
+            "click changed from:input")))
+      (owner-one:setAttribute "hx-trigger" trigger-one)
+      (owner-one:setAttribute "hx-get" (request-path mode run-id case-name))
+      (owner-one:setAttribute "hx-target" "#arc03-changed-target")
+      (bind owner-one-id owner-one:id)
+      (bind owner-one-list (express owners))
+      (owner-one-list:push owner-one)
+      (api:process owner-one)
+  (bind owner-two-id (if (= case-name "assertion-changed-111") "arc03-changed-owner-111-b" ""))
+      (if (= case-name "assertion-changed-111")
+        (do
+          (bind owner-two (document:createElement "div"))
+          (set! owner-two:id "arc03-changed-owner-111-b")
+          (owner-two:setAttribute "hx-trigger" "click changed from:input")
+          (owner-two:setAttribute "hx-get" (request-path mode run-id case-name))
+          (owner-two:setAttribute "hx-target" "#arc03-changed-target")
+          (changed-area:appendChild owner-two)
+          (bind owner-two-list (express owners))
+          (owner-two-list:push owner-two)
+          (api:process owner-two))
+        null)
+
+      (bind request-attempts (cell #a()))
+      (bind request-attempt-observer
+        (fn (:any event)
+          (do
+            (bind attempts (express request-attempts))
+            (attempts:push event:target:id))))
+      (document:body:addEventListener "htmx:configRequest" request-attempt-observer)
+      (bind attempts-array (express request-attempts))
+      (bind attempts-start attempts-array:length)
+      (set! status:textContent "Running source changed-trigger sequences with actual DOM clicks, htmx:configRequest events and real HTTP response text")
+
+      (if (or (= case-name "assertion-changed-20") (= case-name "assertion-changed-43"))
+        (do
+          (input-one:click)
+          (await (record-changed-checkpoint (express assertions) mode run-id case-name 20 "unchanged-first-click" request-attempts attempts-start 0 0 target "" false))
+          (input-one:click)
+          (await (record-changed-checkpoint (express assertions) mode run-id case-name (if (= case-name "assertion-changed-20") 20 43) "unchanged-second-click" request-attempts attempts-start 0 0 target "" false))
+          (set! input-one:value "bar")
+          (input-one:click)
+          (await (record-changed-checkpoint (express assertions) mode run-id case-name (if (= case-name "assertion-changed-20") 20 43) "first-changed-click" request-attempts attempts-start 1 1 target "Requests: 1" true))
+          (input-one:click)
+          (await (record-changed-checkpoint (express assertions) mode run-id case-name (if (= case-name "assertion-changed-20") 20 43) "unchanged-after-request" request-attempts attempts-start 1 1 target "Requests: 1" false))
+          null)
+        null)
+
+      (if (= case-name "assertion-changed-68")
+        (do
+          (input-one:click)
+          (await (record-changed-checkpoint (express assertions) mode run-id case-name 68 "input-one-unchanged" request-attempts attempts-start 0 0 target "" false))
+          (input-two:click)
+          (await (record-changed-checkpoint (express assertions) mode run-id case-name 68 "input-two-unchanged" request-attempts attempts-start 0 0 target "" false))
+          (set! input-one:value "bar")
+          (input-two:click)
+          (await (record-changed-checkpoint (express assertions) mode run-id case-name 68 "input-two-sees-input-one-change" request-attempts attempts-start 0 0 target "" false))
+          (input-one:click)
+          (await (record-changed-checkpoint (express assertions) mode run-id case-name 68 "input-one-changed-request" request-attempts attempts-start 1 1 target "Requests: 1" true))
+          (input-one:click)
+          (await (record-changed-checkpoint (express assertions) mode run-id case-name 68 "input-one-unchanged" request-attempts attempts-start 1 1 target "Requests: 1" false))
+          (input-two:click)
+          (await (record-changed-checkpoint (express assertions) mode run-id case-name 68 "input-two-unchanged" request-attempts attempts-start 1 1 target "Requests: 1" false))
+          (set! input-two:value "foo")
+          (input-one:click)
+          (await (record-changed-checkpoint (express assertions) mode run-id case-name 68 "input-one-does-not-see-input-two-change" request-attempts attempts-start 1 1 target "Requests: 1" false))
+          (input-two:click)
+          (await (record-changed-checkpoint (express assertions) mode run-id case-name 68 "input-two-changed-request" request-attempts attempts-start 2 2 target "Requests: 2" true))
+          null)
+        null)
+
+      (if (= case-name "assertion-changed-154")
+        (do
+          (input-one:click)
+          (await (record-changed-checkpoint (express assertions) mode run-id case-name 154 "input-one-unchanged" request-attempts attempts-start 0 0 target "" false))
+          (input-two:click)
+          (await (record-changed-checkpoint (express assertions) mode run-id case-name 154 "input-two-unchanged" request-attempts attempts-start 0 0 target "" false))
+          (set! input-one:value "bar")
+          (input-two:click)
+          (await (record-changed-checkpoint (express assertions) mode run-id case-name 154 "input-two-sees-input-one-change" request-attempts attempts-start 0 0 target "" false))
+          (input-one:click)
+          (await (record-changed-checkpoint (express assertions) mode run-id case-name 154 "input-one-changed-request" request-attempts attempts-start 1 1 target "Requests: 1" true))
+          (input-one:click)
+          (await (record-changed-checkpoint (express assertions) mode run-id case-name 154 "input-one-unchanged" request-attempts attempts-start 1 1 target "Requests: 1" false))
+          (input-two:click)
+          (await (record-changed-checkpoint (express assertions) mode run-id case-name 154 "input-two-unchanged" request-attempts attempts-start 1 1 target "Requests: 1" false))
+          (set! input-two:value "foo")
+          (input-one:click)
+          (await (record-changed-checkpoint (express assertions) mode run-id case-name 154 "input-one-does-not-see-input-two-change" request-attempts attempts-start 1 1 target "Requests: 1" false))
+          (input-two:click)
+          (await (record-changed-checkpoint (express assertions) mode run-id case-name 154 "input-two-changed-request" request-attempts attempts-start 2 2 target "Requests: 2" true))
+          null)
+        null)
+
+      (if (= case-name "assertion-changed-111")
+        (do
+          (input-one:click)
+          (await (record-changed-checkpoint (express assertions) mode run-id case-name 111 "input-one-unchanged" request-attempts attempts-start 0 0 target "" false))
+          (input-two:click)
+          (await (record-changed-checkpoint (express assertions) mode run-id case-name 111 "input-two-unchanged" request-attempts attempts-start 0 0 target "" false))
+          (set! input-one:value "bar")
+          (input-two:click)
+          (await (record-changed-checkpoint (express assertions) mode run-id case-name 111 "input-two-sees-input-one-change" request-attempts attempts-start 0 0 target "" false))
+          (input-one:click)
+          (bind first-pair-count (await (wait-response-count mode run-id case-name 2)))
+          (bind first-history (await (response-history mode run-id case-name)))
+          (bind first-owners (cell #a()))
+          (bind first-owner-one-count (cell 0))
+          (bind first-owner-two-count (cell 0))
+          (for-of request first-history
+            (bind ids (express first-owners))
+            (ids:push request:hx-trigger)
+            (if (= request:hx-trigger owner-one-id)
+              (swap! first-owner-one-count (fn (:number count) (+ count 1)))
+              null)
+            (if (= request:hx-trigger owner-two-id)
+              (swap! first-owner-two-count (fn (:number count) (+ count 1)))
+              null))
+          (bind first-attempts (express request-attempts))
+          (bind first-attempt-slice (first-attempts:slice attempts-start))
+          (record-value (express assertions) mode run-id "TR01-changed-111-same-event-two-owners" "upstream test/attributes/hx-trigger.js:111 each changed specification handles the same click Event" 111 "actual synchronous configRequest owner order after one input click" (JSON:stringify first-attempt-slice) (JSON:stringify #a(owner-one-id owner-two-id)))
+          (bind first-owner-array (express first-owners))
+          (record-observation (express assertions) mode run-id "TR01-changed-111-wire-owner-pair-first" "real HTTP arrival order is retained; each listener owner must appear once" 111 "first two actual HX-Trigger owner IDs, in observed arrival order" (JSON:stringify first-owner-array) "one request from each owner; arrival order unrestricted" (and (= first-owner-array:length 2) (= (express first-owner-one-count) 1) (= (express first-owner-two-count) 1)))
+          (bind first-release-status (await (release-changed-response mode run-id 1)))
+          (bind first-text-ready (await (wait-element-text target "Requests: 1" 5000)))
+          (await (record-changed-checkpoint (express assertions) mode run-id case-name 111 "first-owner-response" request-attempts attempts-start 2 2 target "Requests: 1" false))
+          (bind second-release-status (await (release-changed-response mode run-id 2)))
+          (bind second-text-ready (await (wait-element-text target "Requests: 2" 5000)))
+          (await (record-changed-checkpoint (express assertions) mode run-id case-name 111 "second-owner-response" request-attempts attempts-start 2 2 target "Requests: 2" false))
+          (record-value (express assertions) mode run-id "TR01-changed-111-first-pair-released" "real response gate records manual release for both requests" 111 "both actual HTTP responses were manually released" (and (= first-release-status 200) (= second-release-status 200) first-text-ready second-text-ready) true)
+          (input-one:click)
+          (await (record-changed-checkpoint (express assertions) mode run-id case-name 111 "input-one-unchanged" request-attempts attempts-start 2 2 target "Requests: 2" false))
+          (input-two:click)
+          (await (record-changed-checkpoint (express assertions) mode run-id case-name 111 "input-two-unchanged" request-attempts attempts-start 2 2 target "Requests: 2" false))
+          (set! input-two:value "foo")
+          (input-one:click)
+          (await (record-changed-checkpoint (express assertions) mode run-id case-name 111 "input-one-does-not-see-input-two-change" request-attempts attempts-start 2 2 target "Requests: 2" false))
+          (input-two:click)
+          (bind fourth-count (await (wait-response-count mode run-id case-name 4)))
+          (bind final-history (await (response-history mode run-id case-name)))
+          (bind final-owners (cell #a()))
+          (bind final-owner-one-count (cell 0))
+          (bind final-owner-two-count (cell 0))
+          (for-of request final-history
+            (bind ids (express final-owners))
+            (ids:push request:hx-trigger)
+            (if (= request:hx-trigger owner-one-id)
+              (swap! final-owner-one-count (fn (:number count) (+ count 1)))
+              null)
+            (if (= request:hx-trigger owner-two-id)
+              (swap! final-owner-two-count (fn (:number count) (+ count 1)))
+              null))
+          (bind final-attempts (express request-attempts))
+          (bind final-attempt-slice (final-attempts:slice attempts-start))
+          (record-value (express assertions) mode run-id "TR01-changed-111-config-owner-order-final" "actual same-event requests from two specifications after second edit" 111 "four actual synchronous configRequest owner IDs in dispatch order" (JSON:stringify final-attempt-slice) (JSON:stringify #a(owner-one-id owner-two-id owner-one-id owner-two-id)))
+          (bind final-owner-array (express final-owners))
+          (record-observation (express assertions) mode run-id "TR01-changed-111-wire-owner-pair-final" "real HTTP arrival order is retained; each listener owner contributes twice" 111 "four actual HX-Trigger owner IDs, in observed arrival order" (JSON:stringify final-owner-array) "two requests from each owner; arrival order unrestricted" (and (= final-owner-array:length 4) (= (express final-owner-one-count) 2) (= (express final-owner-two-count) 2)))
+          (bind third-release-status (await (release-changed-response mode run-id 3)))
+          (bind third-text-ready (await (wait-element-text target "Requests: 3" 5000)))
+          (await (record-changed-checkpoint (express assertions) mode run-id case-name 111 "third-owner-response" request-attempts attempts-start 4 4 target "Requests: 3" false))
+          (bind fourth-release-status (await (release-changed-response mode run-id 4)))
+          (bind fourth-text-ready (await (wait-element-text target "Requests: 4" 5000)))
+          (await (record-changed-checkpoint (express assertions) mode run-id case-name 111 "fourth-owner-response" request-attempts attempts-start 4 4 target "Requests: 4" false))
+          (record-value (express assertions) mode run-id "TR01-changed-111-final-pair-released" "real response gate records manual release for second pair" 111 "both actual second-pair HTTP responses were manually released" (and (= third-release-status 200) (= fourth-release-status 200) third-text-ready fourth-text-ready (= fourth-count 4)) true)
+          null)
+        null)
+
+      (document:body:removeEventListener "htmx:configRequest" request-attempt-observer)
+      (for-of definition cases
+        (if (= definition:id case-name)
+          (record-case (express assertions) mode run-id definition (await (response-count mode run-id definition:id)))
+          null))
+      (bind passed (cell true))
+      (for-of assertion (express assertions)
+        (if (not assertion:pass) (reset! passed false) null))
+      (bind receipt
+        (obj :source "compiled Lykn changed-trigger source sequences with actual Event, configRequest and ordered HTTP responses"
              :mode mode :run-id run-id :checks (express assertions) :native-controls-timed-out false
              :status (if (express passed) "Complete" "Failed")))
       (set! result-node:textContent (JSON:stringify receipt null 2))
