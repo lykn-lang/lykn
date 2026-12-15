@@ -3,10 +3,18 @@ slice: slice03-native-test
 arc: arc08-developer-command-plugins
 project: project08-cli-plugins
 status: open
-version: "0.3"
+version: "0.4"
 ---
 
 # S03 — native test and bounded staging repair
+
+CURRENT HELD frozen candidate: production Deno children added fixture-only
+stdin/env overrides and compile-only prose overstated corpus behavior. Root
+issued one combined [correction01](cc-prompt-iteration01.md),1/5 on execution.
+Actual attempt02/session47774 completed native0 on the earlier frozen bytes;
+it does not validate the subsequent production inheritance/docs repairs.
+Focused repaired candidate commits UNACCEPTED for root cleanrebase onto538,
+then one final current combined gate/package list. Full floor remains binding.
 
 [Arc](../arc-plan.md), [proposed ledger](ledger.md), [draft prompt](cc-prompt.md).
 ISSUED after S02 closes8/8 and root's clean rebase/current-source and staging
@@ -62,7 +70,7 @@ the selected repair; no separate investigation is commissioned.
 The recipe resolves logical/I/O path separation, each child cwd lane,
 existing `-A`, docs/corpus order and compile-only interaction, typed return and
 failure rules and staging failure policy. Pins/authority are settled.
-Eight rows open; corrections0/5. Raw/execution/intake live in owning artifacts/
+Eight rows open; correction01 uses1/5. Raw/execution/intake live in owning artifacts/
 only for actual evidence need; CC close + CDC verification/retro/bubble close.
 Current final full local gate belongs to this slice; final Linux/composition/
 canonical fresh-artifacts/usable delivery remain arc/root obligations.
@@ -80,6 +88,10 @@ canonical fresh-artifacts/usable delivery remain arc/root obligations.
   directory-run regression. No returned corrective assignment, initial0/5.
 
 ## Version history
+
+- v0.4 — 2026-12-14: preserve frozen-candidate inheritance/docs findings and
+  combined correction01; root amends checkpoint/full ordering for actual new
+  upstream538, with no validation waiver or public exposure of unaccepted code.
 
 - v0.3 — 2026-12-14: root clarifies logical placement/canonical identity only
   to preserve existing symlink alias/discovery behavior. Initial prompt remains
