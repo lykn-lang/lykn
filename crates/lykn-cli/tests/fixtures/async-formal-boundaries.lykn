@@ -22,13 +22,14 @@
       (bind origin "body")
       (bind nested (fn () (kernel:var local "nested") local))
       (events:push (nested))
+      (kernel:var method-marker this:marker)
       (events:push "before-await")
       (await (Promise:resolve undefined))
       (kernel:= name (+ name "!"))
       (events:push "after-await")
       (obj :then (fn (:function resolve)
         (events:push "then-call")
-        (resolve (array (after) origin rest-values arguments:length this:marker)))))))
+        (resolve (array (after) origin rest-values arguments:length this:marker method-marker)))))))
 
 (bind read-name
   (async

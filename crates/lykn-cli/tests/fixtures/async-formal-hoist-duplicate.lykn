@@ -1,0 +1,14 @@
+(bind selection (obj))
+
+(bind inspect
+  (async
+    (func inspect
+      :args ((object (alias :object selection (object :any item))))
+      :body
+      (bind entry (select))
+      (func select :args () :body "first")
+      (func select :args () :body "last")
+      (await (Promise:resolve undefined))
+      (array item entry (select)))))
+
+(console:log (JSON:stringify (await (inspect (obj :selection (obj :item "parameter"))))))

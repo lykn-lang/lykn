@@ -946,7 +946,14 @@ fn async_formal_boundary_fixture_preserves_promise_order_and_stripping() {
     let checked = json!([
         [
             "method",
-            [["Ada!", "outer"], "body", ["extra"], 3, "receiver"],
+            [
+                ["Ada!", "outer"],
+                "body",
+                ["extra"],
+                3,
+                "receiver",
+                "receiver"
+            ],
             [
                 "get",
                 "leaf-default",
@@ -976,7 +983,14 @@ fn async_formal_boundary_fixture_preserves_promise_order_and_stripping() {
     let stripped = json!([
         [
             "method",
-            [["Ada!", "outer"], "body", ["extra"], 3, "receiver"],
+            [
+                ["Ada!", "outer"],
+                "body",
+                ["extra"],
+                3,
+                "receiver",
+                "receiver"
+            ],
             [
                 "get",
                 "leaf-default",
@@ -1041,8 +1055,9 @@ fn async_formal_boundary_fixture_preserves_promise_order_and_stripping() {
             assert!(
                 javascript.contains("const inspect = async function inspect(raw_arg")
                     && javascript.contains("const readName = async (raw_arg")
-                    && javascript.contains("const held = async function held({kept: {value}}"),
-                "eligible async functions should stage in-place while the hoisted case stays held:\n{javascript}"
+                    && javascript.contains("const held = async function held(raw_arg")
+                    && javascript.contains("let heldScope = undefined;"),
+                "eligible async functions should keep body hoists inside the original async callable:\n{javascript}"
             );
         }
         let run = execute(
@@ -1254,7 +1269,7 @@ fn async_formal_await_and_directive_controls_keep_original_admission() {
 }
 
 #[test]
-fn async_direct_body_function_declaration_keeps_original_formals() {
+fn async_direct_body_function_declaration_stays_inside_original_async_callable() {
     const SOURCE: &str = r#"
 (bind contact (obj))
 (bind inspect
@@ -1296,8 +1311,10 @@ fn async_direct_body_function_declaration_keeps_original_formals() {
     );
     let javascript = std::fs::read_to_string(&output_path).expect("read async function-hoist JS");
     assert!(
-        javascript.contains("const inspect = async function inspect({contact: {value}})"),
-        "an own direct body function declaration should hold staging:\n{javascript}"
+        javascript.contains("const inspect = async function inspect(raw_arg")
+            && javascript.contains("function helper")
+            && javascript.contains("await Promise.resolve"),
+        "an own direct body function declaration should remain inside the staged async callable:\n{javascript}"
     );
     let run = execute(
         Command::new("deno")
@@ -1314,4 +1331,202 @@ fn async_direct_body_function_declaration_keeps_original_formals() {
     );
     assert_eq!(String::from_utf8_lossy(&run.stdout), "7\n");
     assert!(run.stderr.is_empty());
+}
+
+#[test]
+fn async_body_hoist_witnesses_keep_parameter_and_body_bindings_distinct() {
+    const DENO_ARGS: &[&str] = &[
+        "run",
+        "--no-config",
+        "--cached-only",
+        "--no-npm",
+        "--no-remote",
+        "--deny-net",
+        "--no-prompt",
+    ];
+    let fixture_root = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures");
+    let cases = [
+        (
+            "baseline",
+            "async-formal-hoist-baseline.lykn",
+            Some(
+                r#"[["parameter","undefined","parameter"],["body-item","inner",["parameter","outer","outside-helper"],"body-item"]]"#,
+            ),
+            None,
+        ),
+        (
+            "overlap",
+            "async-formal-hoist-overlap.lykn",
+            Some(r#"[["parameter","hoisted","item"],"parameter","hoisted"]"#),
+            None,
+        ),
+        (
+            "function-var",
+            "async-formal-hoist-function-var.lykn",
+            Some(r#"[["hoisted","item"],"hoisted","overwritten","parameter"]"#),
+            None,
+        ),
+        (
+            "guard",
+            "async-formal-hoist-guard.lykn",
+            Some(r#"["returned","TypeError"]"#),
+            None,
+        ),
+        (
+            "catch-var",
+            "async-formal-hoist-catch-var.lykn",
+            Some(r#"["parameter","caught","inside","undefined"]"#),
+            None,
+        ),
+        (
+            "typed-function",
+            "async-formal-hoist-typed-function.lykn",
+            Some("TypeError inspect: arg 'item' expected string, got function"),
+            None,
+        ),
+        (
+            "sibling-shadow",
+            "async-formal-hoist-sibling-shadow.lykn",
+            Some(r#"["parameter","var"]"#),
+            None,
+        ),
+        (
+            "conflict",
+            "async-formal-hoist-conflict.lykn",
+            None,
+            Some("Identifier 'conflict' has already been declared"),
+        ),
+        (
+            "duplicate",
+            "async-formal-hoist-duplicate.lykn",
+            Some(r#"["parameter","last","last"]"#),
+            None,
+        ),
+    ];
+
+    for (name, fixture, expected_stdout, expected_stderr) in cases {
+        let temp = TempDir::new().expect("create async body-hoist run");
+        let output_path = temp.path().join(format!("{name}.js"));
+        let source_path = fixture_root.join(fixture);
+        let compiled = execute(
+            Command::new(env!("CARGO_BIN_EXE_lykn"))
+                .current_dir(temp.path())
+                .arg("compile")
+                .arg(&source_path)
+                .arg("-o")
+                .arg(&output_path),
+        )
+        .unwrap_or_else(|error| panic!("{name} native compile did not start: {error}"));
+        assert_eq!(
+            compiled.status.code(),
+            Some(0),
+            "{name} native compile failed: {}",
+            String::from_utf8_lossy(&compiled.stderr)
+        );
+        let javascript = std::fs::read_to_string(&output_path)
+            .unwrap_or_else(|error| panic!("{name} generated JS could not be read: {error}"));
+        match name {
+            "baseline" => assert!(
+                javascript.contains("const body_param")
+                    && javascript.contains("let outside = undefined")
+                    && javascript.contains("outside = \"inner\""),
+                "combined parameter/body var should capture before body entry:\n{javascript}"
+            ),
+            "overlap" => assert!(
+                javascript.contains("const call = async function inspect(raw_arg")
+                    && javascript.contains("function item()"),
+                "direct function should stay in the staged async body block:\n{javascript}"
+            ),
+            "function-var" => assert!(
+                javascript.contains("function item()")
+                    && javascript.contains("item = \"overwritten\""),
+                "function hoist and initialized var assignment should retain order:\n{javascript}"
+            ),
+            "typed-function" => assert!(
+                javascript.contains("async function inspect(raw_arg")
+                    && javascript.contains("function item()"),
+                "a body function sharing a typed parameter should preserve its leaf check:\n{javascript}"
+            ),
+            "sibling-shadow" => assert!(
+                javascript.contains("async function inspect(raw_arg")
+                    && javascript.contains("let shadow = undefined"),
+                "a sibling lexical declaration should not block an unrelated var stage:\n{javascript}"
+            ),
+            "guard" => assert!(
+                javascript.contains("let own = undefined")
+                    && javascript.contains("return await Promise.resolve"),
+                "selected-value guard should remain inside the async callable:\n{javascript}"
+            ),
+            "catch-var" | "conflict" | "duplicate" => assert!(
+                javascript.contains("async function inspect({selection: {item}})"),
+                "unproven early-error, duplicate, or catch-name shape should retain source formals:\n{javascript}"
+            ),
+            _ => unreachable!("fixed test case table"),
+        }
+        let run = execute(
+            Command::new("deno")
+                .current_dir(temp.path())
+                .args(DENO_ARGS)
+                .arg(&output_path),
+        )
+        .unwrap_or_else(|error| panic!("{name} native runtime did not start: {error}"));
+        if let Some(expected) = expected_stdout {
+            assert_eq!(run.status.code(), Some(0), "{name}: {:?}", run.stderr);
+            assert_eq!(
+                String::from_utf8_lossy(&run.stdout).trim(),
+                expected,
+                "{name}"
+            );
+            assert!(run.stderr.is_empty(), "{name}: {:?}", run.stderr);
+        } else {
+            assert_ne!(
+                run.status.code(),
+                Some(0),
+                "{name} should preserve SyntaxError"
+            );
+            assert!(
+                String::from_utf8_lossy(&run.stderr).contains(expected_stderr.unwrap()),
+                "{name} SyntaxError changed: {:?}",
+                run.stderr
+            );
+            assert!(run.stdout.is_empty(), "{name}: {:?}", run.stdout);
+        }
+    }
+
+    let source_path = fixture_root.join("async-formal-hoist-loop-conflict.lykn");
+    let temp = TempDir::new().expect("create async for-of conflict control");
+    let output_path = temp.path().join("async-for-of-conflict.js");
+    let compiled = execute(
+        Command::new(env!("CARGO_BIN_EXE_lykn"))
+            .current_dir(temp.path())
+            .arg("compile")
+            .arg(&source_path)
+            .arg("-o")
+            .arg(&output_path),
+    )
+    .expect("for-of conflict native compile starts");
+    assert_eq!(
+        compiled.status.code(),
+        Some(0),
+        "for-of conflict compile failed: {}",
+        String::from_utf8_lossy(&compiled.stderr)
+    );
+    let javascript = std::fs::read_to_string(&output_path).expect("read for-of conflict JS");
+    assert!(
+        javascript.contains("async function inspect({selection: {item}})"),
+        "loop-binding conflict should retain original formals:\n{javascript}"
+    );
+    let run = execute(
+        Command::new("deno")
+            .current_dir(temp.path())
+            .args(DENO_ARGS)
+            .arg(&output_path),
+    )
+    .expect("for-of conflict runtime starts");
+    assert_ne!(run.status.code(), Some(0), "for-of conflict should fail");
+    assert!(
+        String::from_utf8_lossy(&run.stderr)
+            .contains("Identifier 'item' has already been declared")
+    );
+    assert!(run.stdout.is_empty());
 }

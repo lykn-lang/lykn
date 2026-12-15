@@ -1,0 +1,20 @@
+(bind selection (obj))
+
+(bind inspect
+  (async
+    (func inspect
+      :args ((object (alias :object selection (object :any item))))
+      :body
+      (bind events (array item))
+      (try
+        (throw "caught")
+        (catch err
+          (kernel:var err)
+          (events:push err)
+          (kernel:var err "inside")
+          (events:push err)))
+      (await (Promise:resolve undefined))
+      (events:push (typeof err))
+      events)))
+
+(console:log (JSON:stringify (await (inspect (obj :selection (obj :item "parameter"))))))

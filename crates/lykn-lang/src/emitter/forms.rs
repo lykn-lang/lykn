@@ -4405,24 +4405,26 @@ fn stage_ordinary_callable(
         return callable;
     }
 
-    if mode == CallableStageMode::Asynchronous {
+    let async_body_hoists = if mode == CallableStageMode::Asynchronous {
         let body_after_formals = values.get(params_index + 1..).unwrap_or_default();
         if params_have_await_in_default(params) || body_has_use_strict_directive(body_after_formals)
         {
             return callable;
         }
-        let has_own_body_hoist =
-            match super::runtime_names::async_callable_has_own_body_hoist(&callable) {
-                Ok(has_hoist) => has_hoist,
-                Err(message) => {
-                    ctx.record_fatal(codegen_error(message, callable.span()));
-                    return callable;
-                }
-            };
-        if has_own_body_hoist {
+        let hoists = match super::runtime_names::async_callable_body_hoists(&callable) {
+            Ok(hoists) => hoists,
+            Err(message) => {
+                ctx.record_fatal(codegen_error(message, callable.span()));
+                return callable;
+            }
+        };
+        if hoists.hold {
             return callable;
         }
-    }
+        Some(hoists)
+    } else {
+        None
+    };
     let body_copies = if mode == CallableStageMode::Synchronous {
         match super::runtime_names::parameter_body_copy_names(&callable) {
             Ok(names) => names,
@@ -4504,20 +4506,89 @@ fn stage_ordinary_callable(
         ]));
     }
 
-    let mut inner_body = checks;
+    let mut inner_body = Vec::new();
     let first_contract = params_index + 1 + parameter_check_count;
-    inner_body.extend(
-        values
-            .iter()
-            .skip(first_contract)
-            .take(body_start.saturating_sub(first_contract))
-            .cloned(),
-    );
-    inner_body.extend(values.iter().skip(body_start).cloned());
+    let contract_and_pre = values
+        .iter()
+        .skip(first_contract)
+        .take(body_start.saturating_sub(first_contract))
+        .cloned()
+        .collect::<Vec<_>>();
+    let mut source_body = values.iter().skip(body_start).cloned().collect::<Vec<_>>();
+    if let Some(hoists) = &async_body_hoists {
+        for variable in &hoists.variables {
+            if variable.path.len() < 2 || variable.path[0] != 0 {
+                return callable;
+            }
+            let original_index = variable.path[1];
+            if original_index < body_start {
+                return callable;
+            }
+            let mut relative = vec![original_index - body_start];
+            relative.extend_from_slice(&variable.path[2..]);
+            let Some(site) = super::runtime_names::sexpr_at_path_mut(&mut source_body, &relative)
+            else {
+                return callable;
+            };
+            let Some(values) = site.as_list() else {
+                return callable;
+            };
+            let Some(name) = values.get(1).cloned() else {
+                return callable;
+            };
+            let span = site.span();
+            let replacement = if let Some(initializer) = values.get(2) {
+                vec![atom("="), name, initializer.clone()]
+            } else {
+                vec![atom("block")]
+            };
+            *site = SExpr::List {
+                values: replacement,
+                span,
+            };
+        }
+    }
     let mut outer_body = initializers;
     if mode == CallableStageMode::Asynchronous {
+        let mut body_prelude = Vec::new();
+        if let Some(hoists) = &async_body_hoists {
+            let function_names = hoists.functions.iter().collect::<HashSet<_>>();
+            let mut emitted = HashSet::new();
+            for variable in &hoists.variables {
+                if !emitted.insert(variable.name.clone()) || function_names.contains(&variable.name)
+                {
+                    continue;
+                }
+                if variable.copies_parameter {
+                    let temporary = ctx.gensym.next("body_param");
+                    outer_body.push(list(vec![
+                        atom("const"),
+                        atom(&temporary),
+                        atom(&variable.name),
+                    ]));
+                    body_prelude.push(list(vec![
+                        atom("let"),
+                        atom(&variable.name),
+                        atom(&temporary),
+                    ]));
+                } else {
+                    body_prelude.push(list(vec![
+                        atom("let"),
+                        atom(&variable.name),
+                        SExpr::compiler_undefined(Span::default()),
+                    ]));
+                }
+            }
+        }
+        inner_body.extend(body_prelude);
+        inner_body.extend(checks);
+        inner_body.extend(contract_and_pre);
+        inner_body.extend(source_body);
         outer_body.push(list([vec![atom("block")], inner_body].concat()));
     } else {
+        inner_body.extend(checks);
+        inner_body.extend(contract_and_pre);
+        inner_body.extend(source_body);
         let body_copy_params = body_copies
             .iter()
             .map(|name| atom(name))

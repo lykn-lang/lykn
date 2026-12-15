@@ -168,8 +168,10 @@ pub(super) struct NamePlan {
     declaration_regions: Vec<(ScopeId, ScopeId)>,
     callable_regions: HashMap<Vec<usize>, (ScopeId, ScopeId)>,
     parameter_body_var_ids: HashSet<BindingId>,
-    var_declaration_scopes: HashSet<ScopeId>,
-    body_function_declaration_scopes: HashSet<ScopeId>,
+    var_declaration_sites: Vec<(ScopeId, ScopeId, Vec<usize>, bool)>,
+    body_function_declaration_sites: Vec<(ScopeId, String, Vec<usize>)>,
+    lexical_declaration_sites: Vec<(ScopeId, Vec<usize>)>,
+    catch_pattern_scopes: Vec<(ScopeId, Vec<usize>)>,
     embedded_roots: HashMap<Vec<usize>, Range<usize>>,
     embedded_indices: HashMap<Vec<usize>, Vec<EmbeddedIndex>>,
     opaque: Vec<OpaqueObservation>,
@@ -185,6 +187,20 @@ pub(super) struct NamePlan {
     catch_pattern_paths: Vec<Vec<usize>>,
     ordinary_pattern_paths: Vec<Vec<usize>>,
     diagnostic: Option<Diagnostic>,
+}
+
+#[derive(Debug, Clone)]
+pub(super) struct AsyncBodyVar {
+    pub name: String,
+    pub path: Vec<usize>,
+    pub copies_parameter: bool,
+}
+
+#[derive(Debug, Clone, Default)]
+pub(super) struct AsyncBodyHoists {
+    pub variables: Vec<AsyncBodyVar>,
+    pub functions: Vec<String>,
+    pub hold: bool,
 }
 
 pub(super) fn parameter_body_copy_names(callable: &SExpr) -> Result<Vec<String>, String> {
@@ -203,13 +219,118 @@ pub(super) fn parameter_body_copy_names(callable: &SExpr) -> Result<Vec<String>,
     Ok(names)
 }
 
-pub(super) fn async_callable_has_own_body_hoist(callable: &SExpr) -> Result<bool, String> {
+pub(super) fn async_callable_body_hoists(callable: &SExpr) -> Result<AsyncBodyHoists, String> {
     let plan = NamePlan::build_lexical(std::slice::from_ref(callable))?;
-    let Some((_, body_scope)) = plan.callable_regions.get(&[0][..]) else {
-        return Ok(true);
+    let Some((param_scope, body_scope)) = plan.callable_regions.get(&[0][..]) else {
+        return Ok(AsyncBodyHoists {
+            hold: true,
+            ..AsyncBodyHoists::default()
+        });
     };
-    Ok(plan.var_declaration_scopes.contains(body_scope)
-        || plan.body_function_declaration_scopes.contains(body_scope))
+    let mut result = AsyncBodyHoists::default();
+    let root_vars = plan
+        .var_declaration_sites
+        .iter()
+        .filter(|(env, _, _, _)| env == body_scope)
+        .collect::<Vec<_>>();
+    let mut var_scopes = Vec::new();
+    for (_, source_scope, path, statement) in root_vars {
+        if !statement {
+            result.hold = true;
+            continue;
+        }
+        let Some(SExpr::List { values, .. }) = sexpr_at_path(std::slice::from_ref(callable), path)
+        else {
+            result.hold = true;
+            continue;
+        };
+        if values.first().and_then(SExpr::as_form_head) != Some("var") || values.len() > 3 {
+            result.hold = true;
+            continue;
+        }
+        let Some(name) = values.get(1).and_then(SExpr::as_atom) else {
+            result.hold = true;
+            continue;
+        };
+        let name = name.to_owned();
+        var_scopes.push((name.clone(), *source_scope));
+        result.variables.push(AsyncBodyVar {
+            copies_parameter: plan.scopes[param_scope.0].bindings.contains_key(&name),
+            name,
+            path: path.clone(),
+        });
+    }
+
+    let mut function_counts = HashMap::<String, usize>::new();
+    for (scope, name, _) in &plan.body_function_declaration_sites {
+        if scope == body_scope {
+            *function_counts.entry(name.clone()).or_default() += 1;
+        }
+    }
+    result.functions = function_counts.keys().cloned().collect();
+    result.functions.sort();
+    if function_counts.values().any(|count| *count > 1) {
+        result.hold = true;
+    }
+
+    // Moving a var into the staged body block must not erase the native
+    // early error for a conflicting lexical declaration in that body.
+    if !var_scopes.is_empty() || !result.functions.is_empty() {
+        for (scope, pattern_path) in &plan.catch_pattern_scopes {
+            if plan.scopes[scope.0].var_env != *body_scope
+                || !var_scopes
+                    .iter()
+                    .any(|(_, source_scope)| scope_is_ancestor(&plan.scopes, *scope, *source_scope))
+            {
+                continue;
+            }
+            let catch_names = plan
+                .bindings
+                .iter()
+                .filter(|binding| {
+                    binding.owner == *scope
+                        && binding
+                            .sites
+                            .iter()
+                            .any(|site| site.starts_with(pattern_path))
+                })
+                .map(|binding| binding.raw.as_str())
+                .collect::<Vec<_>>();
+            if catch_names.iter().any(|name| {
+                var_scopes.iter().any(|(var_name, source_scope)| {
+                    var_name == name && scope_is_ancestor(&plan.scopes, *scope, *source_scope)
+                })
+            }) {
+                result.hold = true;
+            }
+        }
+        for (scope, pattern_path) in &plan.lexical_declaration_sites {
+            if plan.scopes[scope.0].var_env != *body_scope {
+                continue;
+            }
+            let lexical_names = plan
+                .bindings
+                .iter()
+                .filter(|binding| {
+                    binding.owner == *scope
+                        && binding
+                            .sites
+                            .iter()
+                            .any(|site| site.starts_with(pattern_path))
+                })
+                .map(|binding| binding.raw.as_str())
+                .collect::<Vec<_>>();
+            if lexical_names.iter().any(|name| {
+                var_scopes.iter().any(|(var_name, source_scope)| {
+                    var_name == name && scope_is_ancestor(&plan.scopes, *scope, *source_scope)
+                }) || (result.functions.iter().any(|function| function == name)
+                    && scope_is_ancestor(&plan.scopes, *scope, *body_scope))
+            }) {
+                result.hold = true;
+            }
+        }
+    }
+    Ok(result)
 }
 
 #[derive(Debug)]
@@ -491,7 +612,6 @@ impl NamePlan {
 
     fn declare_var(&mut self, scope: ScopeId, raw: &str, path: &[usize]) -> BindingId {
         let env = self.scopes[scope.0].var_env;
-        self.var_declaration_scopes.insert(env);
         if let Some(id) = self.scopes[env.0].bindings.get(raw).copied() {
             if !self.bindings[id.0].sites.contains(&path.to_vec()) {
                 self.bindings[id.0].sites.push(path.to_vec());
@@ -527,7 +647,14 @@ impl NamePlan {
     }
 
     fn declare_body_function(&mut self, scope: ScopeId, raw: &str, path: &[usize]) -> BindingId {
-        self.body_function_declaration_scopes.insert(scope);
+        if !self
+            .body_function_declaration_sites
+            .iter()
+            .any(|(seen_scope, _, seen_path)| *seen_scope == scope && seen_path == path)
+        {
+            self.body_function_declaration_sites
+                .push((scope, raw.to_owned(), path.to_vec()));
+        }
         if self.scopes[scope.0].bindings.contains_key(raw) {
             return self.declare(scope, raw, path);
         }
@@ -662,6 +789,8 @@ impl NamePlan {
             if let Some(binding) = clause.get(1) {
                 let binding_path = child_path(&clause_path, 1);
                 self.catch_pattern_paths.push(binding_path.clone());
+                self.catch_pattern_scopes
+                    .push((catch_scope, binding_path.clone()));
                 self.collect_catch_pattern_defs(binding, &binding_path, catch_scope)?;
                 self.visit_catch_pattern_defaults(binding, &binding_path, catch_scope)?;
             }
@@ -721,11 +850,15 @@ impl NamePlan {
             "const" | "let" => {
                 if let Some(pattern) = args.first() {
                     let name_path = child_path(path, 1);
+                    self.lexical_declaration_sites
+                        .push((scope, name_path.clone()));
                     self.collect_pattern_defs(pattern, &name_path, scope)?;
                 }
             }
             "class" => {
                 if let Some(name) = args.first().and_then(SExpr::as_atom) {
+                    self.lexical_declaration_sites
+                        .push((scope, child_path(path, 1)));
                     self.declare(scope, name, &child_path(path, 1));
                 }
             }
@@ -994,6 +1127,20 @@ impl NamePlan {
                     let args = &values[1..];
                     match head {
                         "const" | "let" | "var" => {
+                            if head == "var"
+                                && !self.var_declaration_sites.iter().any(
+                                    |(env, _, seen_path, _)| {
+                                        *env == self.scopes[scope.0].var_env && seen_path == path
+                                    },
+                                )
+                            {
+                                self.var_declaration_sites.push((
+                                    self.scopes[scope.0].var_env,
+                                    scope,
+                                    path.to_vec(),
+                                    statement,
+                                ));
+                            }
                             if let Some(pattern) = args.first() {
                                 self.visit_pattern_defaults(pattern, &child_path(path, 1), scope)?;
                             }
@@ -1171,6 +1318,8 @@ impl NamePlan {
                         "for-of" | "for-in" | "for-await-of" => {
                             if args.len() >= 2 {
                                 let loop_scope = self.new_scope(Some(scope), None, None);
+                                self.lexical_declaration_sites
+                                    .push((loop_scope, child_path(path, 1)));
                                 self.collect_pattern_defs(
                                     &args[0],
                                     &child_path(path, 1),
@@ -3189,7 +3338,34 @@ fn child_path(prefix: &[usize], child: usize) -> Vec<usize> {
     path
 }
 
-fn sexpr_at_path_mut<'a>(forms: &'a mut [SExpr], path: &[usize]) -> Option<&'a mut SExpr> {
+fn scope_is_ancestor(scopes: &[Scope], ancestor: ScopeId, mut descendant: ScopeId) -> bool {
+    loop {
+        if ancestor == descendant {
+            return true;
+        }
+        let Some(parent) = scopes[descendant.0].parent else {
+            return false;
+        };
+        descendant = parent;
+    }
+}
+
+fn sexpr_at_path<'a>(forms: &'a [SExpr], path: &[usize]) -> Option<&'a SExpr> {
+    let (root, tail) = path.split_first()?;
+    let mut node = forms.get(*root)?;
+    for child in tail {
+        let SExpr::List { values, .. } = node else {
+            return None;
+        };
+        node = values.get(*child)?;
+    }
+    Some(node)
+}
+
+pub(super) fn sexpr_at_path_mut<'a>(
+    forms: &'a mut [SExpr],
+    path: &[usize],
+) -> Option<&'a mut SExpr> {
     let (root, tail) = path.split_first()?;
     let mut node = forms.get_mut(*root)?;
     for child in tail {

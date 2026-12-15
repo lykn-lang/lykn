@@ -157,21 +157,112 @@ function bodyVarCopies(projection) {
   ).map((parameter) => parameter.name);
 }
 
-function bodyHasOwnHoist(projection) {
+function ownBodyHoistPlan(callable, projection) {
   const owner = projection.regions.find((region) => region.kind === "callable");
-  if (!owner) return true;
+  if (!owner) return null;
   const body = projection.regions.find((region) =>
     region.kind === "function-body" && region.callable === owner.id
   );
-  if (!body) return true;
-  return projection.bindings.some((binding) =>
-    binding.declarations.some((declaration) =>
-      declaration.declarationKind === "function-declaration" &&
-        declaration.syntaxRegion === body.id ||
-      declaration.declarationKind === "var" &&
-        (binding.region === body.id || declaration.syntaxRegion === body.id)
-    )
+  if (!body) return null;
+  const isAncestorRegion = (ancestorId, childId) => {
+    let current = projection.regions[childId];
+    while (current) {
+      if (current.id === ancestorId) return true;
+      current = current.parent === null ? null : projection.regions[current.parent];
+    }
+    return false;
+  };
+  const declarations = projection.occurrences.filter((item) =>
+    item.role === "declaration" &&
+    projection.regions[item.syntaxRegion]?.callable === owner.id &&
+    isAncestorRegion(body.id, item.syntaxRegion)
   );
+  const varDeclarations = declarations.filter((item) =>
+    item.declarationKind === "var" &&
+    (item.ownerRegion === body.id ||
+      projection.regions[item.syntaxRegion]?.varEnvironment === body.id)
+  );
+  const functionDeclarations = declarations.filter((item) =>
+    item.declarationKind === "function-declaration" && item.syntaxRegion === body.id
+  );
+  if (varDeclarations.length === 0 && functionDeclarations.length === 0) {
+    return { seeds: [], sites: new Map() };
+  }
+  const functionNames = new Set();
+  for (const declaration of functionDeclarations) {
+    if (functionNames.has(declaration.exactName)) return null;
+    functionNames.add(declaration.exactName);
+  }
+
+  const ownVarNames = new Set(varDeclarations.map((item) => item.exactName));
+  const lexicalKinds = new Set(["let", "const", "class", "catch"]);
+  const sourceNodeAtPath = (path) => {
+    let current = callable;
+    for (const part of path ?? []) {
+      current = current?.type === "list" && typeof part === "number"
+        ? current.values[part]
+        : Array.isArray(current) && typeof part === "number"
+        ? current[part]
+        : undefined;
+    }
+    return current;
+  };
+  for (const variable of varDeclarations) {
+    for (const declaration of declarations) {
+      if (declaration.exactName !== variable.exactName ||
+        !lexicalKinds.has(declaration.declarationKind) && declaration.declarationKind !== "function-declaration") continue;
+      if (declaration.declarationKind === "function-declaration" &&
+        declaration.syntaxRegion === body.id && ownVarNames.has(declaration.exactName)) continue;
+      const conflict = isAncestorRegion(declaration.syntaxRegion, variable.syntaxRegion);
+      if (conflict) return null;
+    }
+  }
+  for (const declaration of functionDeclarations) {
+    if (declarations.some((item) =>
+      item.exactName === declaration.exactName && lexicalKinds.has(item.declarationKind) &&
+      item.syntaxRegion === body.id
+    )) return null;
+  }
+
+  const varByName = new Map();
+  for (const declaration of varDeclarations) {
+    const list = varByName.get(declaration.exactName) ?? [];
+    list.push(declaration);
+    varByName.set(declaration.exactName, list);
+  }
+  const sites = new Map();
+  for (const declaration of varDeclarations) {
+    const path = declaration.sourcePath;
+    if (!Array.isArray(path) || path.at(-1) !== 1) return null;
+    const formPath = path.slice(0, -1);
+    const form = sourceNodeAtPath(formPath);
+    if (kernelHead(form) !== "var" || form.values.length > 3 ||
+      form.values[1]?.type !== "atom" || form.values[1].value !== declaration.exactName) return null;
+    const parent = sourceNodeAtPath(formPath.slice(0, -1));
+    const parentHead = kernelHead(parent);
+    const parentSlot = formPath.at(-1);
+    if (parentHead === "for" && [1, 2, 3].includes(parentSlot) ||
+      ["for-of", "for-in", "for-await-of"].includes(parentHead) && parentSlot === 1) return null;
+    if (sites.has(JSON.stringify(formPath))) return null;
+    const site = { path: formPath, name: declaration.exactName, hasInitializer: form.values.length > 2 };
+    sites.set(JSON.stringify(formPath), site);
+  }
+
+  const bindingsById = new Map(projection.bindings.map((binding) => [binding.id, binding]));
+  const parameterBindings = projection.bindings.filter((binding) => binding.region === owner.parameterRegion);
+  const seeds = [];
+  for (const [name, nameDeclarations] of varByName) {
+    if (functionNames.has(name)) continue;
+    const varIds = new Set(nameDeclarations.map((declaration) => declaration.bindingId));
+    const varBindings = [...varIds].map((id) => bindingsById.get(id)).filter(Boolean);
+    const parameter = parameterBindings.find((candidate) =>
+      varBindings.some((binding) => binding.id === candidate.id ||
+        (candidate.coupledWith ?? []).includes(binding.id) &&
+        (candidate.couplingReasons ?? []).includes("parameter-body-var"))
+    );
+    seeds.push({ name, parameterName: parameter?.name ?? null });
+  }
+  return { seeds, sites };
 }
 
 function formalInitializerHasAwait(projection) {
@@ -199,10 +290,10 @@ function stageCallable(callable, paramsIndex, generatedNames, asyncMode = false)
     generateOutput: false,
     position: paramsIndex === 1 ? "expression" : "statement",
   });
-  if (asyncMode && (formalInitializerHasAwait(projection) || bodyHasOwnHoist(projection))) return;
+  const hoistPlan = asyncMode ? ownBodyHoistPlan(callable, projection) : null;
+  if (asyncMode && (formalInitializerHasAwait(projection) || !hoistPlan)) return;
   const copyNames = bodyVarCopies(projection);
   if (copyNames === null) return;
-  if (asyncMode && copyNames.length > 0) return;
 
   const rawParams = [];
   const initializers = [];
@@ -265,9 +356,41 @@ function stageCallable(callable, paramsIndex, generatedNames, asyncMode = false)
     if (node?.type === "list") node.values = node.values.map(replaceGuardValues);
     return node;
   }
-  const body = values.slice(paramsIndex + 1).map(replaceGuardValues);
+  let body = values.slice(paramsIndex + 1).map(replaceGuardValues);
   if (asyncMode) {
-    initializers.push(markKernel(array(sym("block"), ...body)));
+    const bodySeeds = [];
+    for (const seed of hoistPlan.seeds) {
+      let initialValue;
+      if (seed.parameterName !== null) {
+        const temporary = generatedNames.next("bodyVarSeed");
+        initializers.push(markKernel(array(sym("const"), temporary, sym(seed.parameterName))));
+        initialValue = temporary;
+      }
+      bodySeeds.push(markKernel(initialValue
+        ? array(sym("let"), sym(seed.name), initialValue)
+        : array(sym("let"), sym(seed.name))));
+    }
+    function rewriteBodyVars(node, path) {
+      if (Array.isArray(node)) {
+        node.forEach((child, index) => {
+          node[index] = rewriteBodyVars(child, [...path, index]);
+        });
+        return node;
+      }
+      if (node?.type !== "list") return node;
+      const site = hoistPlan.sites.get(JSON.stringify(path));
+      if (site) {
+        if (!site.hasInitializer) return markKernel(array(sym("void"), { type: "number", value: 0 }));
+        return markKernel(array(sym("="), sym(site.name), rewriteBodyVars(node.values[2], [...path, 2])));
+      }
+      if (["function", "function*", "=>", "async", "lambda"].includes(kernelHead(node))) return node;
+      node.values.forEach((child, index) => {
+        node.values[index] = rewriteBodyVars(child, [...path, index]);
+      });
+      return node;
+    }
+    body = body.map((form, index) => rewriteBodyVars(form, [paramsIndex + 1 + index]));
+    initializers.push(markKernel(array(sym("block"), ...bodySeeds, ...body)));
     callable.values = [...values.slice(0, paramsIndex), array(...rawParams), ...initializers];
     return;
   }

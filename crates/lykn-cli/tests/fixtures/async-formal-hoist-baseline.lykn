@@ -1,0 +1,22 @@
+(bind selection (obj))
+(bind outside "outer")
+(func helper :args () :body "outside-helper")
+
+(macro body-var (name value)
+  `(kernel:var ,name ,value))
+
+(bind inspect
+  (async
+    (func inspect
+      :args ((object (alias :object selection (object :any item)))
+             (default :function read-params (=> () (array item outside (helper)))))
+      :body
+      (bind before (array item (typeof outside) (helper)))
+      (if true (block (body-var outside "inner")))
+      (body-var item "body-item")
+      (await (Promise:resolve undefined))
+      (bind after (array item outside (read-params) (helper)))
+      (func helper :args () :body item)
+      (array before after))))
+
+(console:log (JSON:stringify (await (inspect (obj :selection (obj :item "parameter"))))))

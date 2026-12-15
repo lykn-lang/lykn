@@ -1,0 +1,9 @@
+(bind selection (obj))
+(bind inspect
+  (async
+    (func inspect
+      :args ((object (alias :object selection (object :any item))))
+      :body
+      (for-of item #a(1) (kernel:var item 7))
+      (await (Promise:resolve item)))))
+(console:log (await (inspect (obj :selection (obj :item "parameter")))))

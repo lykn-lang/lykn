@@ -1,0 +1,13 @@
+(bind selection (obj))
+
+(bind inspect
+  (async
+    (func inspect
+      :args ((object (alias :object selection (object :string item))))
+      :body
+      (func item :args () :body "hoisted")
+      (await (Promise:resolve (item))))))
+
+(try
+  (console:log (await (inspect (obj :selection (obj :item "parameter")))))
+  (catch err (console:log err:name err:message)))

@@ -1,0 +1,22 @@
+(bind selection (obj))
+(bind trace (array))
+
+(bind inspect
+  (async
+    (func inspect
+      :args ((object (alias :object selection (object :any item))))
+      :body
+      (trace:push "body")
+      (kernel:var own "body")
+      (await (Promise:resolve (array item own))))))
+
+(try
+  (bind pending (inspect (obj :selection "invalid")))
+  (trace:push "returned")
+  (try
+    (await pending)
+    (trace:push "fulfilled")
+    (catch err (trace:push err:name)))
+  (catch err (trace:push "sync-throw" err:name)))
+
+(console:log (JSON:stringify trace))

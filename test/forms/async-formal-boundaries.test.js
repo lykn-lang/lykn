@@ -49,7 +49,7 @@ Deno.test("async typed formal boundaries keep native promise and setup ordering"
     ),
   );
   const expected = [
-    '["method",[["Ada!","outer"],"body",["extra"],3,"receiver"],["get","leaf-default","later-default","pre","nested","before-await","after-call","after-await","tick-1","then-call","tick-2","settled"],1]',
+    '["method",[["Ada!","outer"],"body",["extra"],3,"receiver","receiver"],["get","leaf-default","later-default","pre","nested","before-await","after-call","after-await","tick-1","then-call","tick-2","settled"],1]',
     '["fn","anon",["fn-body","after-fn"],1]',
     '["selector","Error",true,["throw-get","returned-promise"]]',
     '["guard","TypeError",false,["leaf-default","later-default","returned-promise"]]',
@@ -66,6 +66,64 @@ Deno.test("async typed formal boundaries keep native promise and setup ordering"
       resetMacros();
       try {
         await execute(compiler(source), expected);
+        resetMacros();
+        const hoistCases = [
+          [
+            "async-formal-hoist-baseline.lykn",
+            '[["parameter","undefined","parameter"],["body-item","inner",["parameter","outer","outside-helper"],"body-item"]]\n',
+          ],
+          [
+            "async-formal-hoist-function-var.lykn",
+            '[["hoisted","item"],"hoisted","overwritten","parameter"]\n',
+          ],
+          [
+            "async-formal-hoist-overlap.lykn",
+            '[["parameter","hoisted","item"],"parameter","hoisted"]\n',
+          ],
+          ["async-formal-hoist-guard.lykn", '["returned","TypeError"]\n'],
+          [
+            "async-formal-hoist-duplicate.lykn",
+            '["parameter","last","last"]\n',
+          ],
+          [
+            "async-formal-hoist-catch-var.lykn",
+            '["parameter","caught","inside","undefined"]\n',
+          ],
+          [
+            "async-formal-hoist-typed-function.lykn",
+            "TypeError inspect: arg 'item' expected string, got function\n",
+          ],
+          ["async-formal-hoist-sibling-shadow.lykn", '["parameter","var"]\n'],
+        ];
+        for (const [filename, hoistExpected] of hoistCases) {
+          resetMacros();
+          const hoistSource = await Deno.readTextFile(
+            new URL(
+              `../../crates/lykn-cli/tests/fixtures/${filename}`,
+              import.meta.url,
+            ),
+          );
+          await execute(compiler(hoistSource), hoistExpected);
+        }
+        resetMacros();
+        for (
+          const filename of [
+            "async-formal-hoist-conflict.lykn",
+            "async-formal-hoist-loop-conflict.lykn",
+          ]
+        ) {
+          resetMacros();
+          const conflictSource = await Deno.readTextFile(
+            new URL(
+              `../../crates/lykn-cli/tests/fixtures/${filename}`,
+              import.meta.url,
+            ),
+          );
+          const conflict = await executeResult(compiler(conflictSource));
+          assert(conflict.code !== 0);
+          assertEquals(conflict.stdout, "");
+          assertStringIncludes(conflict.stderr, "SyntaxError");
+        }
       } finally {
         resetMacros();
       }
@@ -97,13 +155,17 @@ Deno.test("async formal await keeps its early error while nested async defaults 
 Deno.test("async nested formal fragment preserves await in the original async callable", async () => {
   const expression = read(`(async (fn
     ((object (alias :object contact (object :any name))))
-    (await (Promise:resolve name))))`)[0];
+    (kernel:var local name)
+    (await (Promise:resolve (array name local)))))`)[0];
   const expanded = expandExpr(expression, new Set(["contact"]));
   const forms = Array.isArray(expanded) ? [...expanded] : [expanded];
   const callable = forms.pop();
   const program = read(`(const contact 5)
     (const read-name pending)
-    (console:log (await (read-name (object (contact (object (name "fragment")))))))`);
+    (console:log (JSON:stringify (await (read-name (object (contact (object (name "fragment"))))))))`);
   program[1].values[2] = callable;
-  await execute(compile([...forms, ...program]), "fragment\n");
+  const javascript = compile([...forms, ...program]);
+  assertStringIncludes(javascript, "let local");
+  assertEquals(javascript.includes("var local"), false);
+  await execute(javascript, '["fragment","fragment"]\n');
 });

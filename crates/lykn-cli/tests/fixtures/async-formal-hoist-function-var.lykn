@@ -1,0 +1,17 @@
+(bind selection (obj))
+
+(bind inspect
+  (async
+    (func inspect
+      :args ((object (alias :object selection (object :any item)))
+             (default :function read-arg (=> () item)))
+      :body
+      (bind before (array (item) item:name))
+      (kernel:var item)
+      (bind after-empty (item))
+      (kernel:var item "overwritten")
+      (await (Promise:resolve undefined))
+      (func item :args () :body "hoisted")
+      (array before after-empty item (read-arg)))))
+
+(console:log (JSON:stringify (await (inspect (obj :selection (obj :item "parameter"))))))

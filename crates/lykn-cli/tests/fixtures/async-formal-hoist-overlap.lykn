@@ -1,0 +1,14 @@
+(bind selection (obj))
+(bind call
+  (async
+    (func inspect
+      :args ((object (alias :object selection (object :any item)))
+             (default :function read-arg (=> () item)))
+      :pre (= (item) "hoisted")
+      :body
+      (bind before (array (read-arg) (item) item:name))
+      (func item :args () :body "hoisted")
+      (await (Promise:resolve undefined))
+      (array before (read-arg) (item)))))
+
+(console:log (JSON:stringify (await (call (obj :selection (obj :item "parameter"))))))

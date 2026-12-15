@@ -1,0 +1,14 @@
+(bind selection (obj))
+
+(bind inspect
+  (async
+    (func inspect
+      :args ((object (alias :object selection (object :any item))))
+      :body
+      (if true (block
+        (bind conflict "lexical")
+        (kernel:var conflict "var")
+        (console:log conflict)))
+      (await (Promise:resolve item)))))
+
+(console:log (await (inspect (obj :selection (obj :item "parameter")))))
