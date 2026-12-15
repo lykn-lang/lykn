@@ -262,6 +262,196 @@ pub(super) fn generator_formals_safe(callable: &SExpr) -> Result<bool, String> {
         .any(|name| parameter_keys.contains(&crate::codegen::names::emitted_identifier_key(name))))
 }
 
+/// Rewrite only references resolved to the original generator's parameters.
+/// The frame exposes own accessor properties. A bare call or tag must discard
+/// the property reference so the frame never becomes its receiver.
+pub(super) fn rewrite_generator_live_bindings(
+    callable: &SExpr,
+    frame: &SExpr,
+    slots: &HashMap<String, String>,
+) -> Result<Option<(SExpr, HashSet<String>)>, String> {
+    fn is_write_operator(head: Option<&str>) -> bool {
+        matches!(
+            head,
+            Some(
+                "=" | "+="
+                    | "-="
+                    | "*="
+                    | "/="
+                    | "%="
+                    | "**="
+                    | "<<="
+                    | ">>="
+                    | ">>>="
+                    | "&="
+                    | "|="
+                    | "^="
+                    | "&&="
+                    | "||="
+                    | "??="
+                    | "++"
+                    | "--"
+            )
+        )
+    }
+    fn may_infer_name(expr: &SExpr) -> bool {
+        let Some(parts) = expr.as_list() else {
+            return false;
+        };
+        match parts.first().and_then(SExpr::as_atom) {
+            Some("=>" | "lambda" | "function" | "function*" | "class-expr" | "async") => true,
+            // The writer emits a one-element sequence as parentheses, which
+            // preserves anonymous-function name inference on assignment.
+            Some("seq") if parts.len() == 2 => may_infer_name(&parts[1]),
+            _ => false,
+        }
+    }
+    let plan = NamePlan::build_lexical(std::slice::from_ref(callable))?;
+    let Some((params, _)) = plan.callable_regions.get(&[0][..]) else {
+        return Ok(None);
+    };
+    if !plan.opaque.is_empty() {
+        return Ok(None);
+    }
+    let forms = std::slice::from_ref(callable);
+    let Some(values) = callable.as_list() else {
+        return Ok(None);
+    };
+    let params_index = if values.get(1).is_some_and(SExpr::is_atom) {
+        2
+    } else {
+        1
+    };
+    let mut replacements = Vec::new();
+    let mut writes = HashSet::new();
+    for (path, binding) in &plan.resolved {
+        let binding = &plan.bindings[binding.0];
+        if binding.owner != *params || path.len() < 2 || path[0] != 0 || path[1] <= params_index {
+            continue;
+        }
+        let Some(atom) = sexpr_at_path(forms, path) else {
+            return Ok(None);
+        };
+        // Private host/completion atoms have no source identifier yet. Their
+        // empty spelling cannot identify a source parameter.
+        if atom.host_reference().is_some() || atom.completion_value_id().is_some() {
+            continue;
+        }
+        let Some(slot) = slots.get(&binding.raw) else {
+            return Ok(None);
+        };
+        let Some(role) = plan.roles.get(path) else {
+            return Ok(None);
+        };
+        if *role == OccurrenceRole::Definition {
+            continue;
+        }
+        if plan.shorthands.contains_key(path) || plan.embedded_roots.contains_key(path) {
+            return Ok(None);
+        }
+        let Some(raw) = atom.as_atom() else {
+            return Ok(None);
+        };
+        let mut segments = raw.split(':');
+        let _root = segments.next();
+        let members = segments.collect::<Vec<_>>();
+        if members
+            .iter()
+            .any(|part| part.is_empty() || part.starts_with('-') || part.contains(['[', ']', '.']))
+        {
+            return Ok(None);
+        }
+        let parent_path = &path[..path.len() - 1];
+        let parent = sexpr_at_path(forms, parent_path).and_then(SExpr::as_list);
+        let head = parent
+            .and_then(|parts| parts.first())
+            .and_then(SExpr::as_atom);
+        let index = *path.last().unwrap();
+        // Hold references inside assignment patterns until their target roles
+        // can be rewritten without changing shorthand or default semantics.
+        for depth in 2..path.len().saturating_sub(1) {
+            let op = sexpr_at_path(forms, &path[..depth])
+                .and_then(SExpr::as_list)
+                .and_then(|parts| parts.first())
+                .and_then(SExpr::as_atom);
+            if path[depth] == 1 && (is_write_operator(op) || op == Some("delete")) {
+                return Ok(None);
+            }
+        }
+        let mut direct_write = false;
+        if members.is_empty() && index == 1 {
+            if head == Some("delete") {
+                return Ok(None);
+            }
+            if matches!(head, Some("=" | "default" | "&&=" | "||=" | "??="))
+                && parent
+                    .and_then(|parts| parts.get(2))
+                    .is_some_and(may_infer_name)
+            {
+                return Ok(None);
+            }
+            if is_write_operator(head) {
+                direct_write = true;
+                writes.insert(binding.raw.clone());
+            }
+        }
+        let span = atom.span();
+        let mut replacement = SExpr::List {
+            values: vec![
+                SExpr::atom("get", span),
+                frame.clone(),
+                SExpr::String {
+                    value: slot.clone(),
+                    span,
+                },
+            ],
+            span,
+        };
+        for member in &members {
+            replacement = SExpr::List {
+                values: vec![
+                    SExpr::atom("get", span),
+                    replacement,
+                    SExpr::String {
+                        value: crate::codegen::names::to_js_identifier(member),
+                        span,
+                    },
+                ],
+                span,
+            };
+        }
+        // A bare identifier may be parenthesized by a surrounding sequence
+        // and still carry a Reference into a call or tag. Drop that reference
+        // for every read, leaving only direct write targets as members.
+        if members.is_empty() && !direct_write {
+            replacement = SExpr::List {
+                values: vec![
+                    SExpr::atom("seq", span),
+                    SExpr::List {
+                        values: vec![
+                            SExpr::atom("void", span),
+                            SExpr::Number { value: 0.0, span },
+                        ],
+                        span,
+                    },
+                    replacement,
+                ],
+                span,
+            };
+        }
+        replacements.push((path.clone(), replacement));
+    }
+    let mut result = vec![callable.clone()];
+    // Replacing an atom cannot invalidate any other recorded atom path.
+    for (path, replacement) in replacements {
+        let Some(target) = sexpr_at_path_mut(&mut result, &path) else {
+            return Ok(None);
+        };
+        *target = replacement;
+    }
+    Ok(Some((result.remove(0), writes)))
+}
+
 pub(super) fn async_callable_body_hoists(callable: &SExpr) -> Result<AsyncBodyHoists, String> {
     let plan = NamePlan::build_lexical(std::slice::from_ref(callable))?;
     let Some((param_scope, body_scope)) = plan.callable_regions.get(&[0][..]) else {

@@ -14,7 +14,7 @@ import {
 import { formHead, toJsIdentifier } from "./compiler.js";
 import { decodeIdentifierEscapes } from "./identifier.js";
 import { markKernel } from "./kernel-mark.js";
-import { markHostReference } from "./compiler-private-atoms.js";
+import { compilerPrivateAtomInfo, markHostReference } from "./compiler-private-atoms.js";
 import { classRegionLayout, functionRegionLayout } from "./lexical-regions.js";
 import { isDeclarationPosition, projectWriterBindings } from "./binding-projection.js";
 // Param-shape sub-parsers (still in surface.js, not in this extraction set);
@@ -71,6 +71,7 @@ const CONTROL_TRANSFER_HEADS = ["return", "throw", "break", "continue"];
 // the post-expansion ordinary-formal staging pass. They intentionally attach
 // to AST objects, never to the printed property name.
 const ordinarySelectorMarks = new WeakMap();
+const ordinaryDiscardMarks = new WeakSet();
 function ordinarySelectorMark(node) {
   return node && typeof node === "object" ? ordinarySelectorMarks.get(node) : undefined;
 }
@@ -82,6 +83,7 @@ function markOrdinarySelector(node, descriptor) {
 
 /** Copy the coupled selector capability into one owned deferred occurrence. */
 export function copyOrdinarySelectorMark(source, target, identities) {
+  if (ordinaryDiscardMarks.has(source)) ordinaryDiscardMarks.add(target);
   const descriptor = ordinarySelectorMark(source);
   if (descriptor) {
     if (!identities.has(descriptor)) identities.set(descriptor, {});
@@ -460,13 +462,13 @@ function ownBodyHoistPlan(callable, projection) {
   return { seeds, sites, deadFunctions, winnerAt, movedWinners };
 }
 
-function formalInitializerHasAwait(projection) {
+function formalInitializerHasAwait(projection, includeYield = false) {
   const ast = projection.writerAst;
   const params = ast?.params ?? ast?.expression?.params;
   if (!Array.isArray(params)) return true;
   const containsAwait = (node) => {
     if (!node || typeof node !== "object") return false;
-    if (node.type === "AwaitExpression") return true;
+    if (node.type === "AwaitExpression" || includeYield && node.type === "YieldExpression") return true;
     if (["FunctionDeclaration", "FunctionExpression", "ArrowFunctionExpression"].includes(node.type)) {
       return false;
     }
@@ -478,15 +480,90 @@ function formalInitializerHasAwait(projection) {
 
 function generatorFormalBarrier(node) {
   const head = kernelHead(node);
-  if (["default", "rest", "spread"].includes(head)) return true;
+  if (["rest", "spread"].includes(head)) return true;
+  if (head === "default") return generatorFormalBarrier(node.values[1]);
   if (head === "alias") {
-    return node.values.length !== 3 || kernelHead(node.values[1]) === "computed" ||
+    return ![3, 4].includes(node.values.length) || kernelHead(node.values[1]) === "computed" ||
       generatorFormalBarrier(node.values[2]);
   }
   if (head === "object" || head === "array") {
     return node.values.slice(1).some(generatorFormalBarrier);
   }
   return false;
+}
+
+function generatorHasDefault(node) {
+  const head = kernelHead(node);
+  if (head === "default" || head === "alias" && node.values.length === 4) return true;
+  if (head === "alias") return generatorHasDefault(node.values[2]);
+  return (head === "object" || head === "array") && node.values.slice(1).some(generatorHasDefault);
+}
+
+function generatorHasDiscard(node) {
+  if (node?.type === "atom") return node.value === "_" || ordinaryDiscardMarks.has(node) || !!compilerPrivateAtomInfo(node);
+  const head = kernelHead(node);
+  if (head === "alias") return generatorHasDiscard(node.values[2]);
+  if (head === "default") return generatorHasDiscard(node.values[1]);
+  return (head === "object" || head === "array") && node.values.slice(1).some(generatorHasDiscard);
+}
+
+// Plan all edits against the original writer snapshot before changing any node.
+function liveGeneratorUses(callable, paramsIndex, projection, owner) {
+  const ids = new Set(projection.bindings.filter((binding) => binding.region === owner.parameterRegion)
+    .map((binding) => binding.id));
+  const atSource = (path) => path.reduce((node, index) => node?.type === "list" ? node.values[index] : undefined, callable);
+  const atWriter = (path) => path.reduce((node, part) => node?.[part], projection.writerAst);
+  const inBody = (item) => Array.isArray(item.sourcePath) && item.sourcePath[0] > paramsIndex;
+  const body = projection.occurrences.filter(inBody);
+  if (projection.occurrences.some((item) => ["opaque", "unsupported-binding-slot"].includes(item.role) ||
+    item.role === "value" && item.exactName === "eval")) return null;
+  const grouped = new Map();
+  for (const item of body) {
+    if (!ids.has(item.bindingId) || !["value", "write"].includes(item.role)) continue;
+    const key = JSON.stringify(item.sourcePath);
+    const group = grouped.get(key) ?? [];
+    group.push(item);
+    grouped.set(key, group);
+  }
+  const edits = [];
+  for (const [key, group] of grouped) {
+    const path = JSON.parse(key);
+    const source = atSource(path);
+    if (source?.type !== "atom" || group.length !== 1) return null;
+    const item = group[0];
+    if (projection.occurrences.some((other) => {
+      if (other.role !== "data" || JSON.stringify(other.sourcePath) !== key) return false;
+      const parent = atWriter(other.astPath.slice(0, -1));
+      return parent?.type !== "MemberExpression" || other.astPath.at(-1) !== "property" || parent.computed;
+    })) return null;
+    if (item.opaqueRoot) return null;
+    const parent = atWriter(item.astPath.slice(0, -1));
+    if (parent?.type === "UnaryExpression" && parent.operator === "delete" && !item.spelling.includes(":") &&
+      !item.memberSuffix) return null;
+    if (item.role === "write") {
+      const slot = item.astPath.at(-1);
+      if (!(parent?.type === "AssignmentExpression" && slot === "left" ||
+        parent?.type === "UpdateExpression" && slot === "argument")) return null;
+      if (parent.type === "AssignmentExpression" &&
+        ["FunctionExpression", "ArrowFunctionExpression", "ClassExpression"].includes(parent.right?.type) &&
+        !parent.right.id) return null;
+    }
+    const root = item.rootSpelling ?? source.value.split(":")[0];
+    const suffix = source.value.slice(root.length);
+    const keys = [];
+    if (suffix) {
+      let path = item.astPath;
+      for (const _ of suffix.slice(1).split(/[.:]/u)) {
+        const member = atWriter(path.slice(0, -1));
+        if (path.at(-1) !== "object" || member?.type !== "MemberExpression" ||
+          member.computed || member.property?.type !== "Identifier") return null;
+        keys.push(decodeIdentifierEscapes(member.property.name));
+        path = path.slice(0, -1);
+      }
+    }
+    edits.push({ path, item, keys });
+  }
+  return { ids, edits };
 }
 
 // Evaluate the ordered projection during parameter initialization. The rest
@@ -496,6 +573,8 @@ function stageGeneratorCallable(callable, paramsIndex, generatedNames) {
   const params = values[paramsIndex].values;
   if (!params.some(objectFormalHasProjection) ||
     params.some((param) => generatorFormalBarrier(param) || hasIteratorProjection(param))) return;
+  const live = params.some(generatorHasDefault);
+  if (live && params.some(generatorHasDiscard)) return;
   if (values.slice(paramsIndex + 1).some((node) => node?.type === "string" && node.value === "use strict")) return;
   const projection = projectWriterBindings(callable, {
     observation: true,
@@ -528,23 +607,66 @@ function stageGeneratorCallable(callable, paramsIndex, generatedNames) {
     withinBody(item.syntaxRegion)
   )) return;
 
-  const raw = params.map(() => generatedNames.next("rawArg"));
+  const uses = live ? liveGeneratorUses(callable, paramsIndex, projection, owner) : null;
+  if (live && (!uses || formalInitializerHasAwait(projection, true))) return;
+  const rawValues = params.map(() => generatedNames.next("rawArg"));
+  const raw = [...rawValues];
   const initializers = [];
   const captures = new Map();
   const bind = (pattern, value) => initializers.push(markKernel(array(sym("let"), pattern, value)));
-  params.forEach((param, index) =>
-    projectObjectFormal(param, raw[index], { bind, captures, generatedNames })
-  );
+  let firstDefault = true;
+  params.forEach((param, index) => {
+    const source = rawValues[index];
+    if (kernelHead(param) === "default") {
+      if (firstDefault) {
+        raw[index] = array(sym("default"), source, array(sym("void"), { type: "number", value: 0 }));
+        firstDefault = false;
+      }
+      const valueKey = { type: "string", value: "value" };
+      bind(array(sym("object"), array(sym("alias"), valueKey, param)),
+        array(sym("object"), array(valueKey, source)));
+    } else {
+      projectObjectFormal(param, source, { bind, captures, generatedNames });
+    }
+  });
   const captureValues = [...captures.values()];
   const names = parameters.map((binding) => sym(binding.name));
-  const frame = array(sym("array"), ...captureValues, ...names);
+  let frame = array(sym("array"), ...captureValues, ...names);
+  let restore;
+  if (live) {
+    const slots = new Map(parameters.map((binding, index) => [binding.id, `slot${index}`]));
+    const written = new Set(uses.edits.filter(({ item }) => item.role === "write" && !item.memberSuffix &&
+      !item.spelling.includes(":")).map(({ item }) => item.bindingId));
+    const member = (base, key) => array(sym("get"), base, { type: "string", value: key });
+    const accessors = [];
+    const accessor = (slot, value, writable) => {
+      accessors.push(array(sym("static"), array(sym("get"), sym(slot), array(), array(sym("return"), value))));
+      if (writable) {
+        const argument = generatedNames.next("slotValue");
+        accessors.push(array(sym("static"), array(sym("set"), sym(slot), array(argument),
+          array(sym("="), { ...value }, argument))));
+      }
+    };
+    parameters.forEach((binding) => accessor(slots.get(binding.id), sym(binding.name), written.has(binding.id)));
+    captureValues.forEach((capture, index) => accessor(`capture${index}`, capture, false));
+    frame = array(sym("class-expr"), array(), ...accessors);
+    restore = captureValues.map((name, index) => markKernel(array(sym("let"), name, member(rawValues[0], `capture${index}`))));
+    for (const { path, item, keys } of uses.edits) {
+      let replacement = member(rawValues[0], slots.get(item.bindingId));
+      const bareWrite = item.role === "write" && !keys.length;
+      if (!bareWrite) replacement = array(sym("seq"), { type: "number", value: 0 }, replacement);
+      for (const key of keys) replacement = member(replacement, key);
+      const parent = path.slice(0, -1).reduce((node, index) => node.values[index], callable);
+      parent.values[path.at(-1)] = replacement;
+    }
+  }
   const setup = array(array(sym("=>"), array(), ...initializers, array(sym("return"), frame)));
-  const key = array(sym("computed"), array(sym("seq"), array(sym("="), raw[0], setup),
+  const key = array(sym("computed"), array(sym("seq"), array(sym("="), rawValues[0], setup),
     { type: "string", value: "length" }));
   const rest = array(sym("rest"), array(sym("object"),
     array(sym("alias"), key, generatedNames.next("restLength"))));
-  const restore = [...captureValues, ...names].map((name, index) => markKernel(array(
-    sym("let"), name, array(sym("get"), raw[0], { type: "number", value: index }),
+  restore ??= [...captureValues, ...names].map((name, index) => markKernel(array(
+    sym("let"), name, array(sym("get"), rawValues[0], { type: "number", value: index }),
   )));
   function replaceGuard(node) {
     const capture = captures.get(ordinarySelectorMark(node));
@@ -892,9 +1014,10 @@ function buildTypeCheckFor(paramNode, typeKw, funcName, label, sourceName) {
 // --- Param shape helpers ---
 
 function preparedValue(name) {
-  return name.value === "_"
-    ? compilerPrivateAtom({}, "discardValue")
-    : name;
+  if (name.value !== "_") return name;
+  const discard = compilerPrivateAtom({}, "discardValue");
+  ordinaryDiscardMarks.add(discard);
+  return discard;
 }
 
 function prepareLeaf(name, typeKw, funcName, label = "arg") {

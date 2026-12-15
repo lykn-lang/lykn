@@ -123,8 +123,78 @@ Deno.test("generator typed object formals preserve call and resume boundaries", 
         resetMacros();
         assertEquals(await execute(compiler(keySource)), '["selected",42]\n');
         resetMacros();
+        const live = compiler(await fixture("generator-live-formals.lykn"));
+        assertStringIncludes(live, "function* live(rawArg");
+        assertStringIncludes(live, "async function* liveAsync(rawArg");
+        assertStringIncludes(live, "static get slot");
+        assertEquals(
+          await execute(live),
+          [
+            "lengths 1 1",
+            "prototype true",
+            'cancel {"value":77,"done":true}',
+            'setup ["getter","first-created","getter","unopened-created"]',
+            'first {"value":[8,8,"receiver",3],"done":false}',
+            'second {"value":[9,9],"done":false}',
+            "async-prototype true",
+            'async-value {"value":[12,12,"async-receiver",1],"done":false}',
+            'effects ["getter","first-created","getter","unopened-created","body","getter","async-created","async-body"]',
+            "",
+          ].join("\n"),
+        );
+        resetMacros();
+        const tdz = compiler(await fixture("generator-live-tdz.lykn"));
+        assertStringIncludes(tdz, "function* broken(rawArg");
+        assertEquals(
+          await execute(tdz),
+          '["child","leaf-default","saved","failed",["call",true],["escaped","ReferenceError"]]\n',
+        );
+        resetMacros();
+        const operations = compiler(
+          await fixture("generator-live-operations.lykn"),
+        );
+        assertStringIncludes(operations, "function* operations(rawArg");
+        assertEquals(
+          await execute(operations),
+          '[{"value":[2,3,3,"reader",103,true,true,3],"done":false},{"value":[10,11,11,"reader",103,true,true,11],"done":false},{"value":[4,4],"done":false},{"value":[12,12],"done":false},{"value":[31,31,"receiver",1],"done":false},{"value":[41,41,"receiver",1],"done":false},1,1,"[object GeneratorFunction]","[object AsyncGeneratorFunction]"]\n',
+        );
+        resetMacros();
+        const errors = compiler(await fixture("generator-live-errors.lykn"));
+        assertStringIncludes(errors, "function* checked(rawArg");
+        assertEquals(
+          await execute(errors),
+          '["throw-get",["sync-get",true],"throw-get",["async-get",true],"returned",["sync-guard","TypeError"],["async-guard","TypeError"]]\n',
+        );
+        resetMacros();
+        const eligibility = compiler(
+          await fixture("generator-live-eligibility.lykn"),
+        );
+        for (
+          const name of [
+            "evalDefault",
+            "evalBody",
+            "inferName",
+            "inferLogical",
+            "emptySlots",
+          ]
+        ) {
+          assertEquals(
+            eligibility.includes(`function* ${name}(rawArg`),
+            false,
+            name,
+          );
+        }
+        assertStringIncludes(eligibility, "function* loopTarget(rawArg");
+        assertEquals(
+          await execute(eligibility),
+          '[{"value":"empty","done":false},{"value":null,"done":false}]\n',
+        );
+        resetMacros();
         const holds = compiler(await fixture("generator-formal-holds.lykn"));
-        assertEquals(holds.includes("rawArg"), false);
+        assertStringIncludes(holds, "function* defaulted(rawArg");
+        for (const name of ["withRest", "throughIterator", "bodyCollision"]) {
+          assertEquals(holds.includes(`function* ${name}(rawArg`), false);
+        }
         assertEquals(
           await execute(holds),
           '[{"value":1,"done":false},{"value":2,"done":false},{"value":3,"done":false},{"value":9,"done":false}]\n',
@@ -159,6 +229,28 @@ Deno.test("generator typed object fragment stages its original callable", async 
     assertEquals(
       await execute(generated),
       '{"value":"fragment","done":false}\n',
+    );
+    resetMacros();
+    const liveExpression = read(`(genfn
+      ((object (alias :object selection (object :number leaf)))
+       (default :function read-leaf (=> () leaf)))
+      (++ leaf)
+      (yield (array leaf (read-leaf))))`)[0];
+    const liveExpanded = expandExpr(liveExpression, new Set(["selection"]));
+    const liveForms = Array.isArray(liveExpanded)
+      ? [...liveExpanded]
+      : [liveExpanded];
+    const liveCallable = liveForms.pop();
+    const liveProgram = read(`(const selection 5)
+      (const read-leaf pending)
+      (const iterator (read-leaf (object (selection (object (leaf 7))))))
+      (console:log (JSON:stringify (iterator:next)))`);
+    liveProgram[1].values[2] = liveCallable;
+    const liveGenerated = compile([...liveForms, ...liveProgram]);
+    assertStringIncludes(liveGenerated, "static set slot");
+    assertEquals(
+      await execute(liveGenerated),
+      '{"value":[8,8],"done":false}\n',
     );
   } finally {
     resetMacros();

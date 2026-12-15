@@ -5879,6 +5879,260 @@ fn generator_source_pattern_safe(pattern: &SExpr) -> bool {
     }
 }
 
+fn generator_live_pattern_safe(pattern: &SExpr) -> bool {
+    if pattern.is_atom() {
+        return true;
+    }
+    let Some(values) = pattern.as_list() else {
+        return false;
+    };
+    match values.first().and_then(SExpr::as_atom) {
+        Some("object" | "array") => values.iter().skip(1).all(generator_live_pattern_safe),
+        Some("default") if values.len() == 3 => generator_live_pattern_safe(&values[1]),
+        Some("alias") if values.len() == 3 => {
+            let static_key = matches!(&values[1], SExpr::Atom(_) | SExpr::String { .. })
+                || matches!(&values[1], SExpr::Number { value, .. } if !value.is_sign_negative());
+            static_key && generator_live_pattern_safe(&values[2])
+        }
+        _ => false,
+    }
+}
+
+fn generator_default_has_control(expr: &SExpr) -> bool {
+    let Some(values) = expr.as_list() else {
+        return false;
+    };
+    let head = values
+        .first()
+        .and_then(SExpr::as_form_head)
+        .unwrap_or_default();
+    if matches!(
+        head,
+        "function" | "function*" | "=>" | "lambda" | "fn" | "func" | "genfn" | "genfunc" | "async"
+    ) {
+        return false;
+    }
+    matches!(head, "await" | "yield" | "yield*") || values.iter().any(generator_default_has_control)
+}
+
+fn stage_generator_live_callable(
+    callable: SExpr,
+    params: &[ParamShape],
+    parameter_check_count: usize,
+    ctx: &mut EmitterContext,
+    func_name: &str,
+) -> SExpr {
+    if params
+        .iter()
+        .flat_map(ParamShape::typed_params)
+        .any(|param| {
+            param.is_rest
+                || param.name == "_"
+                || param
+                    .default_value
+                    .as_ref()
+                    .is_some_and(generator_default_has_control)
+        })
+    {
+        return callable;
+    }
+    let Some(values) = callable.as_list() else {
+        return callable;
+    };
+    let params_index = if values.get(1).is_some_and(SExpr::is_atom) {
+        2
+    } else {
+        1
+    };
+    let Some(source_params) = values.get(params_index).and_then(SExpr::as_list) else {
+        return callable;
+    };
+    if source_params.len() != params.len()
+        || !source_params.iter().all(generator_live_pattern_safe)
+        || body_has_use_strict_directive(
+            values
+                .get(params_index + 1 + parameter_check_count..)
+                .unwrap_or_default(),
+        )
+    {
+        return callable;
+    }
+    let mut source_names = Vec::new();
+    let mut source_keys = HashSet::new();
+    for site in source_params.iter().flat_map(|pattern| {
+        let target = pattern
+            .as_list()
+            .filter(|parts| parts.first().and_then(SExpr::as_atom) == Some("default"))
+            .and_then(|parts| parts.get(1))
+            .unwrap_or(pattern);
+        binding_names_in_pattern(target, BindingKind::Bind)
+    }) {
+        if !source_keys.insert(emitted_identifier_key(&site.name)) {
+            return callable;
+        }
+        source_names.push(site.name);
+    }
+    match super::runtime_names::generator_formals_safe(&callable) {
+        Ok(true) => {}
+        Ok(false) => return callable,
+        Err(message) => {
+            ctx.record_fatal(codegen_error(message, callable.span()));
+            return callable;
+        }
+    }
+
+    let mut raw_formals = Vec::new();
+    let mut initializers = Vec::new();
+    let mut checks = Vec::new();
+    for param in params {
+        let raw = atom(&ctx.gensym.next("raw_arg"));
+        let top_default = matches!(param, ParamShape::Simple(tp) if tp.default_value.is_some());
+        raw_formals.push(if top_default {
+            list(vec![
+                atom("default"),
+                raw.clone(),
+                list(vec![atom("void"), num(0.0)]),
+            ])
+        } else {
+            raw.clone()
+        });
+        if let ParamShape::Simple(tp) = param
+            && let Some(default) = &tp.default_value
+        {
+            let (_, param_checks) = prepare_typed_param(tp, ctx, func_name, "arg");
+            let name = parameter_name(tp, ctx);
+            let carrier = list(vec![
+                atom("object"),
+                list(vec![atom("alias"), str_lit("value"), name, default.clone()]),
+            ]);
+            let input = list(vec![atom("object"), list(vec![atom("value"), raw])]);
+            initializers.push(list(vec![atom("let"), carrier, input]));
+            checks.extend(param_checks);
+        } else {
+            let projected = prepare_multi_clause_param(param, raw, ctx, func_name);
+            for mut init in projected.initializers {
+                if let SExpr::List { values, .. } = &mut init {
+                    values[0] = atom("let");
+                }
+                initializers.push(init);
+            }
+            checks.extend(projected.checks);
+        }
+    }
+    let raw = raw_formals[0]
+        .as_list()
+        .and_then(|parts| parts.get(1))
+        .filter(|_| raw_formals[0].as_list().is_some())
+        .cloned()
+        .unwrap_or_else(|| raw_formals[0].clone());
+    let slots: HashMap<_, _> = source_names
+        .iter()
+        .enumerate()
+        .map(|(index, name)| (name.clone(), format!("p{index}")))
+        .collect();
+    let mut selectors = Vec::new();
+    for init in &initializers {
+        if let Some(pattern) = init.as_list().and_then(|parts| parts.get(1)) {
+            for site in binding_names_in_pattern(pattern, BindingKind::Bind) {
+                if !site.name.is_empty()
+                    && !slots.contains_key(&site.name)
+                    && checks
+                        .iter()
+                        .any(|check| contains_named_atom(check, &site.name))
+                    && !selectors.contains(&site.name)
+                {
+                    selectors.push(site.name);
+                }
+            }
+        }
+    }
+    let mut probe = values[..=params_index].to_vec();
+    probe.extend(checks);
+    probe.extend_from_slice(&values[params_index + 1 + parameter_check_count..]);
+    let probe = list(probe);
+    let (rewritten, writes) =
+        match super::runtime_names::rewrite_generator_live_bindings(&probe, &raw, &slots) {
+            Ok(Some(result)) => result,
+            Ok(None) => return callable,
+            Err(message) => {
+                ctx.record_fatal(codegen_error(message, callable.span()));
+                return callable;
+            }
+        };
+
+    let mut members = vec![atom("class-expr"), list(Vec::new())];
+    for name in &source_names {
+        let slot = &slots[name];
+        let getter = list(vec![
+            atom("get"),
+            atom(slot),
+            list(Vec::new()),
+            list(vec![atom("return"), atom(name)]),
+        ]);
+        members.push(list(vec![atom("static"), getter]));
+        if writes.contains(name) {
+            let value = atom(&ctx.gensym.next("slot_value"));
+            let setter = list(vec![
+                atom("set"),
+                atom(slot),
+                list(vec![value.clone()]),
+                list(vec![atom("="), atom(name), value]),
+            ]);
+            members.push(list(vec![atom("static"), setter]));
+        }
+    }
+    for (index, name) in selectors.iter().enumerate() {
+        let getter = list(vec![
+            atom("get"),
+            atom(&format!("s{index}")),
+            list(Vec::new()),
+            list(vec![atom("return"), atom(name)]),
+        ]);
+        members.push(list(vec![atom("static"), getter]));
+    }
+    initializers.push(list(vec![atom("return"), list(members)]));
+    let initialize = list(vec![list(vec![
+        atom("=>"),
+        list(Vec::new()),
+        list([vec![atom("block")], initializers].concat()),
+    ])]);
+    let key = list(vec![
+        atom("computed"),
+        list(vec![
+            atom("seq"),
+            list(vec![atom("="), raw.clone(), initialize]),
+            str_lit("length"),
+        ]),
+    ]);
+    raw_formals.push(list(vec![
+        atom("rest"),
+        list(vec![
+            atom("object"),
+            list(vec![
+                atom("alias"),
+                key,
+                atom(&ctx.gensym.next("rest_length")),
+            ]),
+        ]),
+    ]));
+    let rewritten = rewritten.as_list().unwrap();
+    let mut output = rewritten[..params_index].to_vec();
+    output.push(list(raw_formals));
+    for (index, name) in selectors.iter().enumerate() {
+        output.push(list(vec![
+            atom("const"),
+            atom(name),
+            list(vec![
+                atom("get"),
+                raw.clone(),
+                str_lit(&format!("s{index}")),
+            ]),
+        ]));
+    }
+    output.extend_from_slice(&rewritten[params_index + 1..]);
+    list(output)
+}
+
 /// Initialize the source formals at call time using the rest array's own
 /// length as the computed key. The generator retains its own body and resume
 /// behavior. Defaults and body overlaps need a separate binding environment.
@@ -5889,11 +6143,17 @@ fn stage_generator_callable(
     ctx: &mut EmitterContext,
     func_name: &str,
 ) -> SExpr {
-    if ctx.strip_assertions
-        || !ordinary_projection_eligible(params)
-        || params.iter().any(generator_parameter_has_default_or_rest)
-    {
+    if ctx.strip_assertions || !ordinary_projection_eligible(params) {
         return callable;
+    }
+    if params.iter().any(generator_parameter_has_default_or_rest) {
+        return stage_generator_live_callable(
+            callable,
+            params,
+            parameter_check_count,
+            ctx,
+            func_name,
+        );
     }
     let Some(values) = callable.as_list() else {
         return callable;

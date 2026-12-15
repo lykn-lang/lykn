@@ -1,0 +1,27 @@
+(bind events (array))
+(bind escaped (cell undefined))
+(bind failure (new Error "late"))
+(func mark-default :args (:string label :any value) :body
+  (events:push label)
+  value)
+(func save :args (:function callback) :body
+  (reset! escaped callback)
+  (events:push "saved")
+  0)
+(func fail-late :args () :body
+  (events:push "failed")
+  (throw failure))
+(genfunc broken
+  :args ((object (alias :object child
+           (object (default :number leaf (mark-default "leaf-default" 5)))))
+         (default :any first (save (=> () later)))
+         (default :any later (fail-late)))
+  :body
+  (events:push "body")
+  (yield leaf))
+(bind input (obj))
+(Object:define-property input "child"
+  (obj :get (fn () (events:push "child") (obj))))
+(try (broken input) (catch error (events:push (array "call" (= error failure)))))
+(try (escaped:value) (catch error (events:push (array "escaped" error:name))))
+(console:log (JSON:stringify events))

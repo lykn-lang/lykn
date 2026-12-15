@@ -1,0 +1,21 @@
+(bind events (array))
+(bind failure (new Error "getter"))
+(genfunc checked
+  :args ((object (alias :object child (object :any leaf))) (default :any later 1))
+  :pre (do (events:push "pre") true)
+  :body (events:push "body") (yield leaf))
+(async (genfunc checked-async
+  :args ((object (alias :object child (object :any leaf))) (default :any later 1))
+  :pre (do (events:push "async-pre") true)
+  :body (events:push "async-body") (yield leaf)))
+(bind throwing (obj))
+(Object:define-property throwing "child"
+  (obj :get (fn () (events:push "throw-get") (throw failure))))
+(try (checked throwing) (catch error (events:push (array "sync-get" (= error failure)))))
+(try (checked-async throwing) (catch error (events:push (array "async-get" (= error failure)))))
+(bind invalid (checked (obj :child "foreign")))
+(bind invalid-async (checked-async (obj :child "foreign")))
+(events:push "returned")
+(try (invalid:next) (catch error (events:push (array "sync-guard" error:name))))
+(try (await (invalid-async:next)) (catch error (events:push (array "async-guard" error:name))))
+(console:log (JSON:stringify events))

@@ -1,0 +1,23 @@
+(bind child (obj))
+(genfunc eval-default
+  :args ((object (alias :object child (object :number leaf)))
+         (default :any later (eval "leaf")))
+  :body (yield later))
+(genfunc eval-body
+  :args ((object (alias :object child (object :number leaf))) (default :any later 1))
+  :body (yield (eval "leaf")))
+(genfunc infer-name
+  :args ((object (alias :object child (object :number leaf))) (default :any callback null))
+  :body (kernel:= callback (=> () leaf)) (yield callback:name))
+(genfunc infer-logical
+  :args ((object (alias :object child (object :number leaf))) (default :any callback null))
+  :body (kernel:||= callback (=> () leaf)) (yield callback:name))
+(genfunc loop-target
+  :args ((object (alias :object child (object :number leaf))) (default :any target null))
+  :body (kernel:for-of target (array 3) (block)) (yield target))
+(genfunc empty-slots
+  :args ((object (alias :object child (object :any _))) (default :any unused 1))
+  :body (yield "empty"))
+(bind result (empty-slots (obj :child (obj))))
+(bind shadowed (loop-target (obj :child (obj :leaf 1))))
+(console:log (JSON:stringify (array (result:next) (shadowed:next))))

@@ -1865,12 +1865,58 @@ fn generator_formal_boundaries_survive_native_and_kernel_writer() {
             "generator-formal-holds",
             r#"[{"value":1,"done":false},{"value":2,"done":false},{"value":3,"done":false},{"value":9,"done":false}]"#,
             r#"[{"value":1,"done":false},{"value":2,"done":false},{"value":3,"done":false},{"value":9,"done":false}]"#,
-            false,
+            true,
         ),
         (
             "generator-own-property",
             r#"[[],{"value":4,"done":false}]"#,
             r#"[[],{"value":4,"done":false}]"#,
+            true,
+        ),
+        (
+            "generator-live-formals",
+            r#"lengths 1 1
+prototype true
+cancel {"value":77,"done":true}
+setup ["getter","first-created","getter","unopened-created"]
+first {"value":[8,8,"receiver",3],"done":false}
+second {"value":[9,9],"done":false}
+async-prototype true
+async-value {"value":[12,12,"async-receiver",1],"done":false}
+effects ["getter","first-created","getter","unopened-created","body","getter","async-created","async-body"]"#,
+            r#"lengths 1 1
+prototype true
+cancel {"value":77,"done":true}
+setup ["getter","first-created","getter","unopened-created"]
+first {"value":[8,8,"receiver",3],"done":false}
+second {"value":[9,9],"done":false}
+async-prototype true
+async-value {"value":[12,12,"async-receiver",1],"done":false}
+effects ["getter","first-created","getter","unopened-created","body","getter","async-created","async-body"]"#,
+            true,
+        ),
+        (
+            "generator-live-tdz",
+            r#"["child","leaf-default","saved","failed",["call",true],["escaped","ReferenceError"]]"#,
+            r#"["child","leaf-default","saved","failed",["call",true],["escaped","ReferenceError"]]"#,
+            true,
+        ),
+        (
+            "generator-live-operations",
+            r#"[{"value":[2,3,3,"reader",103,true,true,3],"done":false},{"value":[10,11,11,"reader",103,true,true,11],"done":false},{"value":[4,4],"done":false},{"value":[12,12],"done":false},{"value":[31,31,"receiver",1],"done":false},{"value":[41,41,"receiver",1],"done":false},1,1,"[object GeneratorFunction]","[object AsyncGeneratorFunction]"]"#,
+            r#"[{"value":[2,3,3,"reader",103,true,true,3],"done":false},{"value":[10,11,11,"reader",103,true,true,11],"done":false},{"value":[4,4],"done":false},{"value":[12,12],"done":false},{"value":[31,31,"receiver",1],"done":false},{"value":[41,41,"receiver",1],"done":false},1,1,"[object GeneratorFunction]","[object AsyncGeneratorFunction]"]"#,
+            true,
+        ),
+        (
+            "generator-live-errors",
+            r#"["throw-get",["sync-get",true],"throw-get",["async-get",true],"returned",["sync-guard","TypeError"],["async-guard","TypeError"]]"#,
+            r#"["throw-get",["sync-get",true],"throw-get",["async-get",true],"returned","body","async-body"]"#,
+            true,
+        ),
+        (
+            "generator-live-eligibility",
+            r#"[{"value":"empty","done":false},{"value":null,"done":false}]"#,
+            r#"[{"value":"empty","done":false},{"value":null,"done":false}]"#,
             true,
         ),
     ];
@@ -1945,9 +1991,33 @@ fn generator_formal_boundaries_survive_native_and_kernel_writer() {
                     "{name} unexpectedly staged:\n{generated}"
                 );
             }
+            if name.starts_with("generator-live-") && !strip {
+                assert!(
+                    generated.contains("static get p"),
+                    "{name} missing live accessors:\n{generated}"
+                );
+                if matches!(name, "generator-live-formals" | "generator-live-operations") {
+                    assert!(
+                        generated.contains("static set p"),
+                        "{name} missing live writes:\n{generated}"
+                    );
+                }
+            }
+            if name == "generator-live-eligibility" && !strip {
+                assert!(
+                    generated.contains("function* evalDefault({")
+                        && generated.contains("function* evalBody({")
+                        && generated.contains("function* inferName({")
+                        && generated.contains("function* inferLogical({")
+                        && generated.contains("function* loopTarget(raw_arg")
+                        && generated.contains("function* emptySlots({")
+                        && generated.contains("static get s0"),
+                    "eligibility must preserve held roles and stage proven selectors:\n{generated}"
+                );
+            }
             if name == "generator-formal-holds" {
                 assert!(
-                    generated.contains("extra = 3")
+                    (strip || generated.contains("function* defaulted(raw_arg"))
                         && generated.contains("...extras")
                         && generated.contains("throughIterator([")
                         && generated.contains("bodyCollision({"),
