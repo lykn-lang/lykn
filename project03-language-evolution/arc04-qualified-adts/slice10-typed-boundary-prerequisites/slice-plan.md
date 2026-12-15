@@ -3,7 +3,7 @@ project: project03-language-evolution
 arc: arc04-qualified-adts
 slice: slice10-typed-boundary-prerequisites
 status: active
-version: "1.18"
+version: "1.19"
 depends-on: [slice08-native-resolved-owner-case-unit, slice09-public-resolved-owner-case-unit]
 ---
 
@@ -138,6 +138,12 @@ ordinary body staging cannot simply contain yield. Generator and iterator
 crossing remain TB-02 obligations. Subsequent implementation receives a new
 numbered prompt after independent mechanism acceptance.
 
+[Delivery 10](cc-prompt-iteration10.md) is a parallel read-only preparation
+lane for the documented return-only void policy and the two Book examples.
+It uses a separately selected Luna 6 High worker and retains CDC independent
+review. It owns no tracked source or Book files. Generator production remains
+dependent on D09, and no value-site policy is activated by this preparation.
+
 ### Assignment history
 
 The historical prompts and their original source contexts remain unchanged.
@@ -155,6 +161,7 @@ Their delivery records retain the individual issue and verification history.
 | `cc-prompt-iteration07.md` | iteration06 | Destructured and loop vars, accepted |
 | `cc-prompt-iteration08.md` | iteration07 | Catch overlaps and direct function duplicates, accepted task checkpoint |
 | `cc-prompt-iteration09.md` | iteration08 | Issued 2026-12-15, generator mechanism proof, active |
+| `cc-prompt-iteration10.md` | iteration09 | Issued 2026-12-15, parallel void and Book preparation, active |
 
 ## Outcome
 
@@ -216,6 +223,10 @@ lands. S11 supplies nominal examples and the broader audit remains with
 Arc06.
 
 ## Version history
+
+- 2026-12-15 v1.19. Add a separate read-only void-placement and Book
+  preparation lane while D09 resolves the generator mechanism. Product edits
+  remain held until the corresponding implementation assignment.
 
 - 2026-12-15 v1.18. Resume the accepted D08 composition on the current
   release, retain the restored published history, and issue evidence-first
