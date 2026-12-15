@@ -1,7 +1,7 @@
 ---
 project: project09-htmx-port
 status: active
-version: "1.35"
+version: "1.36"
 planned-release: null
 depends-on: []
 blocks: []
@@ -322,3 +322,7 @@ continuous Autonomous Mode with the same selected roles. Its initial A batch
 starts on the existing dedicated source lease. The full core denominator and
 other arcs, including concurrent Arc08, retain their recorded status; no release,
 integration or publication is authorized by this update.
+
+Version1.36 records this S05 execution status and preserves concurrent Arc08's
+independent obligations. This is a planning/status change, not project parity,
+source integration, packaging/license adoption or release acceptance.

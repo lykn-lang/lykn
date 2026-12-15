@@ -2,7 +2,7 @@
 project: project09-htmx-port
 arc: 03
 status: active
-version: "1.23"
+version: "1.24"
 planned-release: null
 ---
 
@@ -37,7 +37,7 @@ in-app browser observations.
 | Role | Assigned context/settings | Authority |
 | --- | --- | --- |
 | CDC | `/root/slice01_cdc`, requested Sol 6.1/high | Arc design, assignments, reconciliation and local close |
-| Implementation | Current fresh `/root/slice01_cdc/arc03_timed_cc`, Luna 6/high, from S11 | Explicit S11 source allowlist and CC artifacts; prior arc03_trigger_cc released clean b9 after S04 |
+| Implementation | Current fresh `/root/slice01_cdc/arc03_timed_cc`, Luna 6/high, from S11 | Explicit S05 source allowlist and CC artifacts; same context after accepted S11 |
 | Independent review | `/root/slice01_cdc/arc03_review`, Luna 6/high | Independent source/package verification and acceptance judgment |
 | Browser/integrated gates | `/root` | Actual in-app native interactions and disposable exact-commit Make gates |
 
@@ -290,3 +290,7 @@ implementation authority is the new explicit S05 allowlist in its cc-prompt,
 not historical11-only scope. Primary143 plus mixed assertion ownership is
 permanent; original A/B/C capability batches do not reset the five-return cap.
 All arc rows stay open; no source integration or publication is authorized.
+
+Version1.24 records the already issued S05 open set341d1f14, pre-trial alias
+clarification4fa0fce1 and continuous authorized Arc03 endpoint. Current role
+authority now points at05; historical11-only turn endpoints remain preserved.

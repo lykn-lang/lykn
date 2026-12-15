@@ -91,3 +91,14 @@ source /private/tmp/lykn-s05-form-associated-probe-typed-failed.lykn SHA256
 23063d6a5f6b3ad6c3f34d96c7baad7e8cd5b467f035f6519bdca2833a5bd0a9.
 Guide-native raw class parameter lists compiled; no compiler change inferred.
 Actual browser witness remains required. CC has the successful Lykn source.
+
+S05 live tool recheck (direct native invocations, all exits0): audited CLI
+/private/tmp/lykn-p09-a03-tools.eZbgXx/lykn is Lykn0.6.0 SHA256
+419ea3e2801ba68da853f63bc0b4b2095250d4a44be999afa6e6c30b4d656034;
+its compiler source is opening fede5999b6b40bc4e35637e7edf95ae759445345,
+not the concurrent current release. Deno2.9.6 stable aarch64-apple-darwin,
+V8 15.0.245.2-rusty/TS6.0.3 at
+/private/tmp/lykn-p09-s01-tools.ehSZ5Z/deno has SHA256
+b3ac3bd206e48c26026cadd80c1367e96c149f9c66130952382a642b09fa8a71.
+The committed primary inventory wc -l returned143. None of these metadata
+checks establish new product runtime behavior or final package acceptance.
