@@ -178,3 +178,92 @@ checks, not optional polish.
 No test, browser action, package build, or gate was run for this review. This is
 static contract preparation on the exact pinned upstream and source only; all
 S05 ledger rows remain open.
+
+## B source and assertion preparation
+
+**Status:** body-level source map only; B is not issued to this reviewer for
+product acceptance yet. I read all 49 B primary declaration bodies at the same
+immutable upstream pin: `hx-vals` 26, `hx-vars` 11, and `hx-headers` 12.
+These tests use actual request/wire assertions; no B behavior has been run or
+accepted here.
+
+| File:line | Assertion to preserve | Important boundary |
+| --- | --- | --- |
+| `hx-vals.js:11` | Basic unbraced JSON-style value reaches request. | Default `hx-vals` parses JSON. |
+| `hx-vals.js:23` | Braced JSON object reaches request. | Same JSON path with braces. |
+| `hx-vals.js:35` | Multiple values reach request; number serializes as text. | Multiple keys and native FormData coercion. |
+| `hx-vals.js:48` | `js:` expression can spread an evaluated object. | Evaluation is gated by `allowEval`. |
+| `hx-vals.js:65` | Parent value is inherited by request owner. | Nearest-first attribute walk. |
+| `hx-vals.js:78` | Child value overrides same-name parent. | Local owner wins; parent fills missing/null keys only. |
+| `hx-vals.js:91` | `hx-vals` overrides same-name input. | Evaluated additions override collected controls. |
+| `hx-vals.js:104` | `hx-vals` overrides same-name `hx-vars`. | `getExpressionVars` merges vars first, vals second. |
+| `hx-vals.js:116` | `javascript:` prefix evaluates expression. | Explicit evaluation prefix. |
+| `hx-vals.js:128` | Braced `javascript:` expression evaluates. | Prefix and braces compose. |
+| `hx-vals.js:140` | Multiple `javascript:` keys reach request. | Multiple evaluated values and coercion. |
+| `hx-vals.js:153` | Parent `javascript:` value is inherited. | Evaluate at the attribute owner. |
+| `hx-vals.js:166` | Child `javascript:` value overrides parent. | Nearest-first with local precedence. |
+| `hx-vals.js:179` | `javascript:` value overrides input. | Evaluated values merge after collected controls. |
+| `hx-vals.js:192` | Object value is JSON string in request. | Object serialization, not generic `[object Object]`. |
+| `hx-vals.js:204` | Plain `unset` stops inherited values. | Sentinel stops that attribute's ancestor walk. |
+| `hx-vals.js:221` | Braced parent value can be unset. | Same sentinel boundary with parent braces. |
+| `hx-vals.js:238` | Multiple parent values can be unset. | No inherited keys leak through. |
+| `hx-vals.js:255` | Unsetting `hx-vals` preserves ordinary input value. | Suppress inherited additions, not collector fields. |
+| `hx-vals.js:272` | `javascript:` is not evaluated with `allowEval=false`; error event occurs. | Assert actual `htmx:evalDisallowedError` and no evaluated key. |
+| `hx-vals.js:295` | `js:` is not evaluated with `allowEval=false`; error event occurs. | Same gate for the alternate prefix. |
+| `hx-vals.js:318` | `js:` expression can read the triggering Event. | Request carries the real event; source evaluates with `this` at owner. |
+| `hx-vals.js:330` | Event is available after `delay:10ms`. | Preserve actual delayed request/event context; no fake clock or inline JS. |
+| `hx-vals.js:344` | Null value reaches request as text `"null"`. | Native FormData coercion. |
+| `hx-vals.js:356` | Object value reaches request as JSON text. | JSON conversion before native encoding. |
+| `hx-vals.js:368` | `this` denotes the element bearing `hx-vals`. | Owner identity and dataset spread. |
+| `hx-vars.js:11` | Basic unbraced `hx-vars` value reaches request. | `hx-vars` evaluates by default. |
+| `hx-vars.js:23` | Braced `hx-vars` expression reaches request. | Braced expression path. |
+| `hx-vars.js:35` | Multiple `hx-vars` keys reach request. | Multiple evaluated values and coercion. |
+| `hx-vars.js:48` | Parent `hx-vars` is inherited. | Nearest-first ancestor walk. |
+| `hx-vars.js:61` | Child `hx-vars` overrides parent. | Local value suppresses same-name parent value. |
+| `hx-vars.js:74` | `hx-vars` overrides same-name input. | Evaluated values merge after collected controls. |
+| `hx-vars.js:87` | Plain `unset` stops inherited vars. | Sentinel blocks ancestor walk. |
+| `hx-vars.js:104` | Braced vars can be unset. | Same sentinel boundary. |
+| `hx-vars.js:121` | Multiple vars can be unset. | No inherited keys leak through. |
+| `hx-vars.js:138` | Unsetting child vars retains ordinary input. | Suppress inherited vars without erasing collector fields. |
+| `hx-vars.js:155` | With `allowEval=false`, no evaluated value is sent and eval-disallowed event is observed. | Body uses a `javascript:` `hx-vals` expression in the vars suite; preserve the literal body and actual error event, do not relabel as an `hx-vars` expression. |
+| `hx-headers.js:11` | Basic unbraced JSON header is sent. | Custom header, no default HX-header overwrite claim. |
+| `hx-headers.js:22` | Braced JSON header is sent. | JSON parse branch. |
+| `hx-headers.js:33` | Multiple headers are sent. | Multiple values. |
+| `hx-headers.js:45` | Parent header is inherited. | Nearest-first attribute walk. |
+| `hx-headers.js:57` | Child header overrides parent custom header. | Local value wins same-name inherited custom header. |
+| `hx-headers.js:69` | Custom header overrides input value. | Header channel, separate from parameter collector. |
+| `hx-headers.js:81` | `javascript:` header evaluates. | Evaluation prefix and real XHR header. |
+| `hx-headers.js:92` | Braced `javascript:` header evaluates. | Prefix plus braces. |
+| `hx-headers.js:103` | Multiple evaluated headers are sent. | Multiple values and real XHR headers. |
+| `hx-headers.js:115` | Parent evaluated header is inherited. | Parent owner evaluation. |
+| `hx-headers.js:127` | Child evaluated header overrides parent. | Nearest-first evaluated value precedence. |
+| `hx-headers.js:139` | Evaluated header overrides same-name input value. | Header and parameter channels stay distinct. |
+
+Upstream source contract: `getValuesForElement` (`src/htmx.js:3971–4013`)
+walks the owner then ancestors, merges a value only when the current map entry
+is null/missing, and returns `null` immediately at `unset`. `hx-vars` calls it
+with evaluation as the default; `hx-vals` and `hx-headers` default to JSON,
+with `js:`/`javascript:` opting into evaluation. Dynamic vars/vals receive the
+actual triggering Event and call expressions with `this` bound to the element
+that owns the attribute. `getExpressionVars` (`4038–4060`) merges vars before
+vals, so vals wins collisions. Object conversion then JSON-encodes non-Blob
+objects and uses FormData's native string coercion for null.
+
+`getHeaders` (`3750–3764`) prepopulates five request headers before applying
+`hx-headers`. Since `getValuesForElement` only assigns missing/null map keys,
+an attribute may add a custom header and inherit/override custom ancestors, but
+does not overwrite a non-null prefilled HX header. Do not translate the custom
+header override cases into a blanket rule that `hx-headers` overrides
+`HX-Request`, `HX-Trigger`, `HX-Trigger-Name`, `HX-Target`, or
+`HX-Current-URL`. The request path later passes header values through
+`safelySetHeaderValue` (`4065–4078`, used at 4600): null is skipped; a native
+header-setting exception triggers URI-encoded fallback plus the
+`-URI-AutoEncoded: true` companion. Keep any such fallback claim tied to
+actual benign native evidence.
+
+Mixed method boundary: `hx-vals.js:272,295` and `hx-vars.js:155` assert both
+the value behavior and the actual `htmx:evalDisallowedError` event. Their
+source uses `htmx.on/off` to install/remove the listener; native event
+observation can establish the S05 event semantics, but does not silently close
+the exact public `htmx.on/off` method assertions owned by API09. B remains
+unaccepted until all 49 declarations and any mixed owners have exact evidence.
