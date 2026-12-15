@@ -343,3 +343,55 @@ module graphs and native receipts are still pending. The direct
 assertions retain their S09 owner; general queue behavior remains S06. The
 four IO declarations and their final exact fixture/package/gate receipt remain
 open, as do CDC disposition of all six TT criteria and full S11 acceptance.
+
+## Held IO packet and proposed one-pass scope
+
+I reconciled the held upstream-only b1e packet and proposed decision at
+`d22b519c` against root's sealed receipt SHA256
+`a195ede2d27222f6b5a6d44022016a9834777f0cd25585b07b90f416dd3c14e8`, the
+source map, and the pinned runtime. The four original declarations 1042/1240/
+1256/1272 and the non-ancestor-root, default-root, and threshold-zero controls
+passed. The original 0.5 half-threshold control is the single failed row, so
+the upstream page remains 7/8. Its target was fully inside the root at scroll
+220 (root 40–240, target 40–140) and partly overlapped at scroll 295 (target
+−35–65, 25px overlap). The first request occurred; no second request was
+recorded. The emitted receipt omitted the full half-entry array, so the
+available evidence does not distinguish an absent quarter callback from a
+quarter entry whose `isIntersecting` flag was false. The four upstream GETs
+and all 108 initial/terminal keys reconciled; ESM/classic were unrun. This is
+an oracle/evidence gap, not a demonstrated product mismatch.
+
+The proposed one-pass design is technically coherent after reading the
+callback scope in the actual runtime (`runtime.lykn` 1079–1088; emitted
+`runtime.js` 1324): `found` is allocated inside each native IntersectionObserver
+callback, so it resets for a later threshold callback.
+If the quarter entry is false, the product should not trigger there; the
+return-to-full true entry can produce the next request. If the quarter entry
+is true, its actual product delivery is captured before the return-full entry.
+The zero-threshold comparator's already-observed native history had only the
+initial false and full-visible true entries, with no quarter callback; in that
+history it remains at one request after returning to full. Preserve that exact
+one-request control and stop as inconclusive if its native history differs,
+rather than assume or waive a changed outcome. The additional ninth row can
+then verify the later positive half-threshold entry/request while the
+threshold-zero comparator remains at one.
+
+The proposed receipt must retain every actual half and zero entry, including
+callback/entry ordinals, target, ratio, `isIntersecting`, time and measured rectangles,
+plus the actual syntax error/token/source details without strengthening the
+1272 `source !== null` assertion. This directly resolves the current
+uncertainty without changing product policy or the existing geometry. W3C issue
+432 and the pinned immutable WPT are useful corroboration for the possible
+below-threshold flag behavior, but neither is evidence about the missing entry
+in this browser run. I initially raised two incorrect review concerns: I
+mistook `found` for an outer one-shot guard, and I treated a possible zero-root
+quarter flag change as a case to accept conditionally. Both are withdrawn;
+the actual callback-local scope and the observed zero-root history resolve
+them. My earlier 1272 loose-inequality concern was also withdrawn after
+checking the actual emitted strict `!== null` expression.
+
+The five-return cap is exhausted and this decision is a proposal, not an
+authorization. Its single upstream-first run, conditional same-byte ESM and
+classic runs, preserve-old-failure rule, exact 9-row schema, full key reads,
+gates and stop conditions are appropriately bounded. No source edit, native
+action, S11 acceptance, or TT-row closure is implied here.
