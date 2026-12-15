@@ -49,9 +49,13 @@ shape, but history, response handling, scripts, transitions, extension hooks,
 and other policy consumers remain incomplete. Ordinary trigger parsing and
 activation include comma-separated specs, once/changed/consume modifiers,
 event filters, `from` selectors, target filters, and the public trigger-spec
-cache. Timed delivery and lifecycle policy are still incomplete: `every`,
-delayed delivery, polling, reveal/intersection, full initial load-event timing,
-and load-trigger behavior are not implemented. Multipart/files, advanced
+cache. Timed delivery includes source-ordered delay and leading throttle, initial
+`load` triggers with filters and delays, positive-interval polling with
+status-286 cancellation and polling-timeout cleanup, `revealed` delivery from
+native scroll/resize geometry, and `intersect` delivery through the native
+IntersectionObserver API with root and threshold options. Zero-interval `every`
+remains an ordinary event trigger. These capabilities form a bounded slice and
+do not imply full htmx lifecycle or API parity. Multipart/files, advanced
 swap options, SSE, and published type declarations are also not implemented.
 Use the normal Lykn CLI workflow for project operations; compiled JavaScript is
 generated output.

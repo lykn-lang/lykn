@@ -815,6 +815,23 @@
       (express filtered))
     false))
 
+(func invoke-trigger-action
+  :args (:any element :any action :any event)
+  :returns :void
+  :body
+  (if action
+    (if (is-disabled element)
+      (cleanup-element element)
+      (request element action:verb action:path event))
+    null))
+
+(func emit-trigger-action
+  :args (:any element :any action :any event)
+  :returns :void
+  :body
+  (trigger-event element "htmx:trigger" (obj))
+  (invoke-trigger-action element action event))
+
 (func handle-ordinary-trigger
   :args (:any element :any event :any spec :any action :any listen-target :any data :any listener)
   :returns :void
@@ -868,12 +885,22 @@
         null)
       (if (express ready)
         (do
-          (trigger-event element "htmx:trigger" (obj))
-          (if action
-            (if (is-disabled element)
-              (cleanup-element element)
-              (request element action:verb action:path event))
-            null))
+          (if data:delayed (clearTimeout data:delayed) null)
+          (if data:throttle
+            (reset! ready false)
+            (if (> spec:throttle 0)
+              (do
+                (emit-trigger-action element action event)
+                (set! data:throttle
+                  (setTimeout
+                    (fn () (set! data:throttle null))
+                    spec:throttle)))
+              (if (> spec:delay 0)
+                (set! data:delayed
+                  (setTimeout
+                    (fn () (emit-trigger-action element action event))
+                    spec:delay))
+                (emit-trigger-action element action event)))))
         null))))
 
 (func get-target-button
@@ -918,8 +945,92 @@
   (element:addEventListener "focusin" maybe-set-last-button-clicked)
   (element:addEventListener "focusout" maybe-unset-last-button-clicked))
 
+(func init-scroll-handler
+  :returns :void
+  :body
+  (if (express scroll-handler-installed)
+    null
+    (do
+      (reset! scroll-handler-installed true)
+      (window:addEventListener "scroll" mark-window-scrolling)
+      (window:addEventListener "resize" mark-window-scrolling)
+      (setInterval
+        (fn ()
+          (if (express window-is-scrolling)
+            (do
+              (reset! window-is-scrolling false)
+              (for-of element (document:querySelectorAll "[hx-trigger*='revealed'],[data-hx-trigger*='revealed']")
+                (maybe-reveal element)))
+            null))
+        200))))
+
+(func mark-window-scrolling
+  :returns :void
+  :body
+  (reset! window-is-scrolling true))
+
+(func is-scrolled-into-view
+  :args (:any element)
+  :returns :boolean
+  :body
+  (bind rect (element:getBoundingClientRect))
+  (and (< rect:top window:innerHeight) (>= rect:bottom 0)))
+
+(func maybe-reveal
+  :args (:any element)
+  :returns :void
+  :body
+  (if (and (not (has-attribute element "data-hx-revealed"))
+        (is-scrolled-into-view element))
+    (do
+      (element:setAttribute "data-hx-revealed" "true")
+      (bind data (get-internal-data element))
+      (if data:initHash
+        (trigger-event element "revealed" (obj))
+        (element:addEventListener "htmx:afterProcessNode"
+          (fn () (trigger-event element "revealed" (obj)))
+          (obj :once true))))
+    null))
+
+(bind window-is-scrolling (cell false))
+(bind scroll-handler-installed (cell false))
+
+(func load-immediately
+  :args (:any element :any action :any data :any delay)
+  :returns :void
+  :body
+  (bind load
+    (fn ()
+      (if (not data:loaded)
+        (do
+          (set! data:loaded true)
+          (emit-trigger-action element action (get globalThis "undefined")))
+        null)))
+  (if (> (?? delay 0) 0)
+    (setTimeout load (?? delay 0))
+    (load)))
+
+(func process-polling
+  :args (:any element :any action :any spec)
+  :returns :void
+  :body
+  (bind data (get-internal-data element))
+  (set! data:timeout
+    (setTimeout
+      (fn ()
+        (if (and (body-contains element) (!= data:cancelled true))
+          (do
+            (bind poll-event
+              (make-event "hx:poll:trigger" (obj :triggerSpec spec :target element)))
+            (if (not (maybe-filter-trigger-event spec element poll-event))
+              (invoke-trigger-action element action (get globalThis "undefined"))
+              null)
+            (process-polling element action spec))
+          null))
+      spec:pollInterval)))
+
 (func install-trigger-listener
-  :args (:any element :any spec :any action :any data :any listener-infos)
+  :args (:any element :any spec :any action :any data)
   :returns :void
   :body
   (bind listened-on
@@ -943,9 +1054,51 @@
         (fn (:any event)
           (handle-ordinary-trigger element event spec action listen-target data listener)))
       (listen-target:addEventListener spec:trigger listener)
-      (listener-infos:push
+      (if (not data:listenerInfos) (set! data:listenerInfos #a()) null)
+      (data:listenerInfos:push
         (obj :trigger spec:trigger :listener listener :on listen-target))))
   null)
+
+(func install-trigger
+  :args (:any element :any spec :any action :any data)
+  :returns :void
+  :body
+  (if (= spec:trigger "revealed")
+    (do
+      (init-scroll-handler)
+      (install-trigger-listener element spec action data)
+      (maybe-reveal element))
+    (if (= spec:trigger "intersect")
+      (do
+        (bind observer-options (obj))
+        (if spec:root
+          (set! observer-options:root (query-selector-ext element spec:root))
+          null)
+        (if spec:threshold
+          (set! observer-options:threshold (Number:parseFloat spec:threshold))
+          null)
+        (bind observer
+          (new IntersectionObserver
+            (fn (:array entries)
+              (bind found (cell false))
+              (for-of entry entries
+                (if (and entry:isIntersecting (not (express found)))
+                  (do
+                    (reset! found true)
+                    (trigger-event element "intersect" (obj)))
+                  null)))
+            observer-options))
+        (observer:observe element)
+        (install-trigger-listener element spec action data))
+      (if (and (not data:firstInitCompleted) (= spec:trigger "load"))
+        (if (not (maybe-filter-trigger-event spec element (make-event "load" (obj :elt element))))
+          (load-immediately element action data spec:delay)
+          null)
+        (if (> spec:pollInterval 0)
+          (do
+            (set! data:polling true)
+            (process-polling element action spec))
+          (install-trigger-listener element spec action data))))))
 
 (func process-element
   :args (:any element)
@@ -956,19 +1109,17 @@
   (bind explicit-trigger (attr-value element "hx-trigger"))
   (bind specs (parse-trigger-specs element))
   (bind data (get-internal-data element))
-  (bind listener-infos #a())
   (if (> actions:length 0)
     (for-of action actions
       (do
         (set! data:path action:path)
         (set! data:verb action:verb)
         (for-of spec specs
-          (install-trigger-listener element spec action data listener-infos))))
+          (install-trigger element spec action data))))
     (if (has-attribute element "hx-trigger")
       (for-of spec specs
-        (install-trigger-listener element spec null data listener-infos))
+        (install-trigger element spec null data))
       null))
-  (set! data:listenerInfos listener-infos)
   (if (or (element:matches "form")
         (and (= (element:getAttribute "type") "submit") (has-attribute element "form")))
     (init-button-tracking element)
@@ -1121,6 +1272,7 @@
   (bind data (get element internal-data-key))
   (if data
     (do
+      (if data:timeout (clearTimeout data:timeout) null)
       (if data:listenerInfos
         (for-of info data:listenerInfos
           (if info:on (info:on:removeEventListener info:trigger info:listener) null))
@@ -1379,6 +1531,11 @@
           (set! response-info:target details:target)
           (set! response-info:failed details:isError)
           (set! response-info:successful (not details:isError))
+          (if (and details:shouldSwap (= xhr:status 286))
+            (do
+              (bind element-data (get-internal-data element))
+              (set! element-data:cancelled true))
+            null)
           (if details:shouldSwap
             (swap-response element response-info details))
           (if details:isError
