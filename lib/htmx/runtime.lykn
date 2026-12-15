@@ -758,7 +758,7 @@
       (set! element-data:lastButtonClicked null)
       (reset! last-button null))
     null)
-  (if (!= verb "get")
+  (if (!= (verb:toLowerCase) "get")
     (process-input-value processed priority-form-data errors (get-related-form element) false)
     null)
   (process-input-value processed form-data errors element false)
@@ -876,6 +876,123 @@
     (if (and (= (typeof value) "object") (not (instanceof value Blob)))
       (form-data:append name (JSON:stringify value))
       (form-data:append name value))))
+
+(func value-is-nullish?
+  :args (:any value)
+  :returns :boolean
+  :body
+  (or (= value null) (= (typeof value) "undefined")))
+
+(func as-element
+  :args (:any value)
+  :returns :any
+  :body
+  (if (instanceof value Element) value null))
+
+(func parse-json-values
+  :args (:string source)
+  :returns :any
+  :body
+  (bind parsed (cell null))
+  (try
+    (reset! parsed (JSON:parse source))
+    (catch error (reset! parsed null)))
+  (express parsed))
+
+(func get-values-for-element
+  :args (:any element :string attribute :boolean eval-as-default :any initial-values :any event)
+  :returns :any
+  :body
+  (bind values (if (value-is-nullish? initial-values) (obj) initial-values))
+  (if (value-is-nullish? element)
+    values
+    (do
+      (bind attribute-value (attr-value element attribute))
+      (if attribute-value
+        (do
+          (bind initial-source (attribute-value:trim))
+          (if (= initial-source "unset")
+            null
+            (do
+              (bind javascript-prefix (initial-source:startsWith "javascript:"))
+              (bind js-prefix (initial-source:startsWith "js:"))
+              (bind source
+                (if javascript-prefix (initial-source:slice 11)
+                  (if js-prefix (initial-source:slice 3) initial-source)))
+              (bind normalized-source
+                (if (source:startsWith "{") source (template "{" source "}")))
+              (bind evaluate-value (or eval-as-default javascript-prefix js-prefix))
+              (bind parsed-values
+                (if evaluate-value
+                  (if htmx:config:allowEval
+                    (do
+                      (bind body (template "return (" normalized-source ")"))
+                      (if event
+                        (do
+                          (bind event-evaluator (new Function "event" body))
+                          (event-evaluator:call element event))
+                        (do
+                          (bind global-evaluator (new Function body))
+                          (global-evaluator:call element))))
+                    (do
+                      (trigger-event element "htmx:evalDisallowedError"
+                        (obj :error "htmx:evalDisallowedError"))
+                      (obj)))
+                  (parse-json-values normalized-source)))
+              (for-of key (Object:keys parsed-values)
+                (if (value-is-nullish? (get values key))
+                  (Reflect:set values key (get parsed-values key))
+                  null))
+              (get-values-for-element (as-element (parent-elt element)) attribute eval-as-default values event))))
+        (get-values-for-element (as-element (parent-elt element)) attribute eval-as-default values event)))))
+
+(func merge-objects
+  :args (:any left :any right)
+  :returns :any
+  :body
+  (Object:assign (obj) left right))
+
+(func get-expression-vars
+  :args (:any element :any event)
+  :returns :any
+  :body
+  (bind variables (get-values-for-element element "hx-vars" true (get globalThis "undefined") event))
+  (bind values (get-values-for-element element "hx-vals" false (get globalThis "undefined") event))
+  (merge-objects variables values))
+
+(func get-request-headers
+  :args (:any element :any target :any verb)
+  :returns :any
+  :body
+  (bind headers (obj))
+  (Object:defineProperty headers "HX-Request"
+    (obj :value "true" :enumerable true :configurable true :writable true))
+  (Object:defineProperty headers "HX-Trigger"
+    (obj :value (raw-attr element "id") :enumerable true :configurable true :writable true))
+  (Object:defineProperty headers "HX-Trigger-Name"
+    (obj :value (raw-attr element "name") :enumerable true :configurable true :writable true))
+  (Object:defineProperty headers "HX-Target"
+    (obj :value (attr-value target "id") :enumerable true :configurable true :writable true))
+  (Object:defineProperty headers "HX-Current-URL"
+    (obj :value location:href :enumerable true :configurable true :writable true))
+  (get-values-for-element element "hx-headers" false headers (get globalThis "undefined"))
+  (if (!= verb "get")
+    (Object:defineProperty headers "Content-Type"
+      (obj :value "application/x-www-form-urlencoded" :enumerable true :configurable true :writable true))
+    null)
+  headers)
+
+(func safely-set-header-value
+  :args (:any xhr :string header :any header-value)
+  :returns :void
+  :body
+  (if (= header-value null)
+    null
+    (try
+      (xhr:setRequestHeader header header-value)
+      (catch error
+        (xhr:setRequestHeader header (encodeURIComponent header-value))
+        (xhr:setRequestHeader (template header "-URI-AutoEncoded") "true")))))
 
 (func set-form-data-proxy-value
   :args (:any form-data :any key :any value)
@@ -1563,17 +1680,13 @@
         (do
           (if (or (= (express path) null) (= (express path) ""))
             (reset! path location:href))
+          (bind headers (get-request-headers element target (express verb)))
           (bind input-values (get-input-values element (express verb)))
-          (bind unfiltered-form-data input-values:formData)
-          (bind form-data (filter-form-data unfiltered-form-data element))
-          (bind headers (obj))
-          (Object:defineProperty headers "HX-Request" (obj :value "true" :enumerable true :configurable true :writable true))
-          (Object:defineProperty headers "HX-Trigger" (obj :value (element:getAttribute "id") :enumerable true :configurable true :writable true))
-          (Object:defineProperty headers "HX-Trigger-Name" (obj :value (element:getAttribute "name") :enumerable true :configurable true :writable true))
-          (Object:defineProperty headers "HX-Target" (obj :value (target:getAttribute "id") :enumerable true :configurable true :writable true))
-          (Object:defineProperty headers "HX-Current-URL" (obj :value location:href :enumerable true :configurable true :writable true))
-          (if (!= (express verb) "get")
-            (Object:defineProperty headers "Content-Type" (obj :value "application/x-www-form-urlencoded" :enumerable true :configurable true :writable true)))
+          (bind raw-form-data input-values:formData)
+          (bind expression-values
+            (form-data-from-parameters (get-expression-vars element event)))
+          (bind all-form-data (override-form-data raw-form-data expression-values))
+          (bind form-data (filter-form-data all-form-data element))
           (bind use-url-params (htmx:config:methodsThatUseUrlParams:includes (express verb)))
           (bind request-config
             (obj
@@ -1581,8 +1694,8 @@
               :useUrlParams use-url-params
               :formData form-data
               :parameters (make-form-data-proxy form-data)
-              :unfilteredFormData unfiltered-form-data
-              :unfilteredParameters (make-form-data-proxy unfiltered-form-data)
+              :unfilteredFormData all-form-data
+              :unfilteredParameters (make-form-data-proxy all-form-data)
               :headers headers
               :elt element
               :target target
@@ -1633,8 +1746,7 @@
                   (for-of pair (Object:entries current-headers)
                     (bind header-name (get pair 0))
                     (bind header-value (get pair 1))
-                    (if (!= header-value null)
-                      (xhr:setRequestHeader header-name header-value)))
+                    (safely-set-header-value xhr header-name header-value))
                   (bind path-info
                     (obj
                       :requestPath (express path)
