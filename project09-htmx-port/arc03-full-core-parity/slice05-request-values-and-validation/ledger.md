@@ -12,3 +12,10 @@
 All six rows start open. CC attests proposed completion; distinct reviewer and
 CDC independently reconcile. Historical S11 acceptance is unchanged. Source
 entry eb1d2ddd, sole author arc03_timed_cc, root browser/gates, no external Git.
+
+Engineering milestone297: qualified six-subcheck three-mode smoke passes with
+root's exact native/control/body/key/asset evidence. See root-ui-receipts.md;
+this does not close RV-01/02/05/06 or stand in for source-shaped68 A assertions.
+Original B directive iteration02 starts at clean297 with the same roles and
+pins; C/later mixed assertions remain open. Zero frozen behavioral corrective
+returns so far; pre-native authoring fixes remain attributable in source history.

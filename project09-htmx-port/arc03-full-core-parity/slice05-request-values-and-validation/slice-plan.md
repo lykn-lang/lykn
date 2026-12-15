@@ -1,6 +1,6 @@
 ---
 status: active
-version: "1.0"
+version: "1.1"
 depends-on: [slice11-timed-and-viewport-triggers]
 blocks: [slice06-request-coordination-and-failures]
 ---
@@ -120,3 +120,15 @@ reflection, nested array read/coercion and symbols, distinct from private09.
 Root clarified the continuous endpoint: after05 independent acceptance, advance
 the existing authorized Arc03 sequence without a routine pause, to actual
 completion/blocker. No work beyond Arc03 or external action is inferred.
+
+## A engineering increment and B issue
+
+Original B is issued in cc-prompt-iteration02.md on clean297cce3e. Root actual
+upstream/ESM/classic each passed6/6 qualified smoke subchecks, one trusted Run
+and one programmatic Send, exact ordered POST and18 initial/terminal receiver
+keys. Source4e8 shape was independently checked; root package/stock gates58
+are explicitly same-product provisional evidence, not full A/S05 closure. Root
+primary38dfc2e6 is preserved. Owned8118 stopped/confirmedfree; same CC lease
+continues. Pending A68 plus B49/C26 and mixed assertions remain coequal work.
+All six RV rows open; no behavioral corrective return or budget reset occurred.
+Version1.1 records this original capability issue, not a source/release approval.
