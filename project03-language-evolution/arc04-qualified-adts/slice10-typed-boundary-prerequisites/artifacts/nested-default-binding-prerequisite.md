@@ -32,6 +32,15 @@ entries and SHA-256
 `dcffb48e7466a91720a813ac8a14296e169547b785154e54181b083d20b7c7cc`.
 The independent verdict and exact command receipts are under `cdc/`.
 
+## Release promotion
+
+GitHub and the local release were both at `1f538e33` on refresh.
+The independently accepted commit was its immediate child, so its
+reviewed commit and tree carried directly into a fast-forward.
+GitHub ref readback confirmed `e4d431b7` on `release/0.6.x`.
+The [hosted CI run](https://github.com/lykn-lang/lykn/actions/runs/49435209101)
+passed at that commit.
+
 ## Connection to ordinary projection
 
 The public writer's live binding transport already exposes the

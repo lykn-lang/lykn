@@ -3,7 +3,7 @@ project: project03-language-evolution
 arc: arc04-qualified-adts
 slice: slice10-typed-boundary-prerequisites
 status: active
-version: "1.7"
+version: "1.8"
 depends-on: [slice08-native-resolved-owner-case-unit, slice09-public-resolved-owner-case-unit]
 ---
 
@@ -39,6 +39,9 @@ independent live-binding, rest and constructor witness.
 [Delivery 03 verification](artifacts/nested-default-binding-prerequisite.md)
 accepts the native prerequisite at `e4d431b7`. The checked and stripped
 production lowering remains the next TB-02 implementation outcome.
+The accepted binding prerequisite has since fast-forwarded to
+`release/0.6.x` at `e4d431b7`. [Delivery 04](cc-prompt-iteration04.md)
+implements and verifies the ordinary callable stage on that base.
 
 Luna completed the source and fixture intake. Sol independently checked
 the source and Book pins, existing predicate and assertion paths, and
@@ -132,3 +135,5 @@ Arc06.
   prerequisite at `1f538e33` with the existing Autonomous Mode roles.
 - 2026-12-14 v1.7. Accept the native binding prerequisite and record
   exact gate evidence and the public expanded binding witness.
+- 2026-12-14 v1.8. Record prerequisite release promotion and open the
+  ordinary callable implementation with independent review.
