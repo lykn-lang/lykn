@@ -1,37 +1,76 @@
 ---
 project: project09-htmx-port
-status: planned
-version: "1.0"
+status: preparation
+version: "1.1"
 ---
 
 # Compatibility baseline
 
-Turn "full port" into a finite, versioned contract and a repeatable comparison.
-The first slice freezes the upstream surface and the Canopy control. The second
-proves an allowed way to run both implementations against the same real browser
-and HTTP fixtures before the core implementation starts.
+Establish the finite **4.0.2 core/SSE** contract and the real comparison
+substrate needed for v4 delivery. Identify the same-release hx-live contract
+for later Arc07 without adding live implementation to this arc. The
+[project v1.2 decision](../project-plan.md#decision-authority-and-current-state)
+governs scope; Canopy migration belongs to the Operator and is not an input
+required to close this arc.
+
+## Current state and superseded preparation
+
+This arc remains open. Its former 2.0.11/SSE 2.2.4 baseline is superseded for
+future execution by the Operator's 2026-12-15 decision. Preserve original
+prompts and v2 evidence. Arc02's bounded v2 completion is valid history, not
+proof of this arc's v4 rows. The prepared Slice01 `cc-prompt.md` is historical
+and not the current execution assignment; a new prompt is required before CC
+starts under the revised contract.
+
+The [research seed](slice01-upstream-contract/artifacts/htmx-4.0.2-retarget-research.md)
+provides exact-release source findings and selected hashes. It is retained
+here because it answers the retarget and compiler/package design questions.
+It does not close the complete inventory, source/dist correspondence or real
+browser feasibility requirements.
+
+## Slice breakdown
 
 | Slice | Outcome | Required input |
 | --- | --- | --- |
-| [01 Upstream contract](slice01-upstream-contract/slice-plan.md) | Exact source, distribution, documentation, tests and license manifest; full parity matrix; open compiler/package questions and clear owners | Selected upstream line, Canopy's vendored files, current Lykn source |
-| 02 Reference and feasibility proof | Reproducible upstream-only browser control plus a bounded Lykn interop/build sentinel, with a documented plan to cover the full oracle | Reviewed matrix and explicit scope for executing probes and using any harness dependencies |
+| [01 Upstream contract](slice01-upstream-contract/slice-plan.md) | Frozen core/SSE release and test/distribution matrix; separately owned live inventory; v2 evidence applicability and host/package decisions | Exact 4.0.2 tree, research seed, current Lykn source and original Arc02 records |
+| 02 Reference and feasibility proof | Actual upstream v4 reference plus bounded surface-Lykn Fetch/context/stream/registration/package specimens | Accepted relevant Slice01 rows; explicit runtime probe scope and allowed harness recipe |
 
-The first slice can read the official source, dist, docs and test definitions
-before there is a product source branch. Arc01 distinguishes source inspection
-from actual proofs of import graph, build, browser compatibility and timing.
+For Slice02, prove an ordinary same-origin native request, mutable v4 request
+context, cancellation and DOM swap using real HTTP/browser APIs. Then prove a
+POST streaming response and a persistent GET connection, including cleanup and
+the request-release boundary. These are bounded entrance proofs, not a second
+implementation or a claim of complete core/SSE parity.
 
-The second slice should prove a same-origin GET with a native trigger, response
-selection and DOM replacement, then one real EventSource connection and close.
-Use the actual upstream assets as the control. Separately check the Lykn
-compiler's ability to express required browser interop, callback receivers,
-events and cleanup, export shapes and classic script distribution. Treat a
-missing capability as a concrete compiler or package finding. Transfer any
-necessary change to its owning scope before depending on it. Use a served
-fixture with real HTTP and browser APIs, and pin browser versions and the
-harness. This proof is an entrance to the port, with no claim of full parity.
+Exercise compiler support for async functions/generators and stream decoding,
+live host references, Promise finalization, bound callbacks and extension
+registration. Inspect actual ESM/classic output and selective imports. Resolve
+cold ESM import and browser-global registration together: importing source in
+Deno is not the browser initialization proof. A failure produces a precise
+compiler/package finding with owner and re-entry condition.
 
-At close, compose the upstream inventory, actual reference runs and interop
-proof. Record whether `lib/htmx/` can use existing build, dist and generated
-export paths as-is. Record the compatibility decision for distribution forms,
-the accepted browser matrix, and which upstream tests need equivalent
-real-substrate cases. The [arc ledger](ledger.md) owns those conclusions.
+Use the same frozen upstream assets and fixtures on the agreed browser matrix.
+The exact release's source-level unit tests expose internal methods hidden by
+its distribution build; decide a public-equivalent mapping rather than require
+the Lykn runtime to publish those private test seams. Existing fetch-mocked
+tests remain useful algorithmic oracles; real network/DOM/history/stream
+observations must substantiate their respective boundary claims.
+
+## Exit and downstream contract
+
+Compose inventory, reference runs and host/package proof. Resolve supported
+delivery forms, useful declarations, browser matrix and test-reuse policy.
+Give Arc03 an explicit core contract, Arc04 the hooks and stream contract it
+consumes, and Arc07 a bounded live dependency inventory. Do not block a usable
+increment on unrelated future extension investigations; unresolved requirements
+still block dependent claims and whole-core acceptance.
+
+The [arc ledger](ledger.md) owns completion. Future assignments use surface
+Lykn for helper/evidence logic; no Python execution is authorized. This update
+does not issue runtime probes or change product source.
+
+## Version history
+
+- 2026-12-15 v1.1 — Apply project v1.2 Operator retarget: replace v2/EventSource
+  preparation with 4.0.2 Fetch/context/stream proof, identify later live hooks,
+  preserve original prompt/history, and remove Canopy as a required control.
+- 2026-12-13 v1.0 — Original v2 core/SSE inventory and reference-proof plan.
