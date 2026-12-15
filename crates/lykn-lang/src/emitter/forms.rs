@@ -2749,6 +2749,10 @@ fn emit_direct_tail(
                 let Some(parts) = clause.as_list() else {
                     continue;
                 };
+                if parts.first().and_then(SExpr::as_form_head) == Some("catch") && parts.len() < 2 {
+                    ctx.record_fatal(codegen_error("catch requires a binding", clause.span()));
+                    return DirectTailResult::Statements(Vec::new());
+                }
                 let mut emitted = parts[..parts.len().min(2)].to_vec();
                 if parts.first().and_then(SExpr::as_form_head) == Some("catch") {
                     emitted.extend(emit_direct_consumed_body(
