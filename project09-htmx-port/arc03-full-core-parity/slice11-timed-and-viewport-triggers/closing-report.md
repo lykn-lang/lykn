@@ -4,9 +4,9 @@
 
 | Ledger row | Evidence retained | Current disposition |
 | --- | --- | --- |
-| TT-01 delay/throttle | Actual 770/808/839/874 phases and native100ms controls; 1144 timing receipt | Open; no closure decision. |
-| TT-02 load/filter/inserted lifecycle | 996/1004, 271/1343, 1161, API423, wildcard136 | Open; exact helper-method obligations retain S09 ownership where adapted. |
-| TT-03 polling/cancellation/cleanup | 245 real 200×5→286, accepted and no-swap controls, tick/in-flight evidence; 466 and1358 | Open; general queue behavior remains S06. |
+| TT-01 delay/throttle | Actual 770 initial Requests: 1 and post-50ms pair ending at Requests: 2; 808/839/874 phases; native100ms controls; 1144 timing receipt | Open; no closure decision. |
+| TT-02 load/filter/inserted lifecycle | 996/1004, 271/1343, 1161, API423, wildcard136; wildcard handler text sets foo = true while actual POST bodies were empty; 1358 fixture observed 50ms (original assertion waits 30ms) | Open; exact helper-method obligations retain S09 ownership where adapted. |
+| TT-03 polling/cancellation/cleanup | 245 real 200×5→286; accepted-poll post-boundary arrays empty in all three modes; no-swap control; 466 and1358 | Open; veto control's fourth in-flight XHR was ESM/classic, sent before cleanup and completed afterward; upstream had three before cleanup. General queue behavior remains S06. |
 | TT-04 reveal and geometry | 1012/1026/1059/1080/1088/1103, wildcard143; 7/7 all three modes and timing receipt | Open; native-event/helper adaptations retain their named boundaries. |
 | TT-05 intersection | Original four source declarations pass in upstream, root pair and zero-threshold control pass; half-threshold oracle failed | Open and requires explicit Operator disposition before another source/native pass. |
 | TT-06 full map/package/regression | Complete 23-declaration walk and cross-slice evidence; real package provenance and exact b1e no-dist/Make gates pass | Open; IO candidates, distinct final review and CDC acceptance/retrospective are outstanding. |
