@@ -4,9 +4,12 @@ Opened 2026-12-14 from published release `7a5db687`.
 [Plan](slice-plan.md) · [Initial CC prompt](cc-prompt.md)
 
 Resumed 2026-12-15 on the independently checked D08 composition `70db112d`.
-[Delivery 09](cc-prompt-iteration09.md) is the active evidence-first generator
-mechanism assignment. The [resumption receipt](artifacts/resumption-2026-12-15.md)
-records the exact pins and preservation. No additional row is closed.
+D09 and D10 remain paused history. The corrected
+[representative inventory](artifacts/formal-inventory-acceptance.md) is accepted.
+[Delivery 15](cc-prompt-iteration15.md) compares designs before product mutation.
+D14 separately authors the two Book lessons. The
+[resumption receipt](artifacts/resumption-2026-12-15.md) retains exact pins and
+preservation. No additional row is closed.
 
 The [void-placement proposition](artifacts/void-placement-decision.md) is a
 separate pending decision under TB-03. It records the deliberate admission

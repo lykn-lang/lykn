@@ -1,0 +1,38 @@
+(bind events (array))
+(bind child 0)
+
+(func fallback :args () :returns :number
+  :body (events:push "default") 7)
+
+(func source-object :args (:any selected) :returns :object
+  :body
+  (bind input (obj))
+  (Object:define-property input "child"
+    (obj :get (fn () (events:push "get:child") selected)))
+  input)
+
+(genfunc named-reader
+  :args ((object (alias :object child (object (default :number leaf (fallback))))))
+  :yields :number
+  :body (events:push "body") (yield leaf))
+
+(bind anonymous-reader
+  (genfn ((object (alias :object child (object (default :number leaf (fallback))))))
+    :yields :number
+    (events:push "body")
+    (yield leaf)))
+
+(func observe :args (:string label :function reader :any selected)
+  :body
+  (events:splice 0)
+  (bind iterator (reader (source-object selected)))
+  (events:push "caller")
+  (try
+    (bind result (iterator:next))
+    (console:log label result:value (JSON:stringify events))
+    (catch e (console:log label e:name e:message (JSON:stringify events)))))
+
+(observe "named-valid" named-reader (obj))
+(observe "named-invalid" named-reader "foreign")
+(observe "anonymous-valid" anonymous-reader (obj))
+(observe "anonymous-invalid" anonymous-reader "foreign")

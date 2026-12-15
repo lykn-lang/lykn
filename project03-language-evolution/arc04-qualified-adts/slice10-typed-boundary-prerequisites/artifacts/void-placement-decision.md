@@ -14,6 +14,14 @@ values, including ordinary/async functions and the already tested generator
 completion values. Do not introduce generator return checking or claim every
 explicit void return is undefined.
 
+The eventual implementation should clarify source guide
+`docs/guides/00-lykn-surface-forms.md` at its func return-policy paragraph.
+Its current statement that void suppresses the return value should say that
+it suppresses the implicit last-expression return and return-type check.
+Explicit return values remain unchanged. The supported-annotation tables
+there and in `05-type-discipline.md` already say returns only. This is a
+small guide correction, not an expansion of the two Book authoring paths.
+
 For recognized typed value positions, reject void at source classification.
 These are plain/default/rest/destructured formal annotations and parent aliases,
 constructor fields, single/grouped bind, typed local let, and generator yields.

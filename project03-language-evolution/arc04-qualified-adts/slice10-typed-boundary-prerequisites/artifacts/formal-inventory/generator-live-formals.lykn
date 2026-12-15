@@ -1,0 +1,51 @@
+(bind events (array))
+(bind child 0)
+
+(func fixture-input :args (:any value) :returns :object
+  :body
+  (bind input (obj))
+  (Object:define-property input "child"
+    (obj :get (fn () (events:push "getter") value)))
+  input)
+
+(genfunc live
+  :args ((object (alias :object child (object :number leaf)))
+         (default :function read-leaf (=> () leaf))
+         (default :function write-leaf (=> (value) (= leaf value)))
+         (rest :number rest-items))
+  :body
+  (events:push "body")
+  (kernel:= leaf (+ leaf 1))
+  (yield (array leaf (read-leaf) this:marker arguments:length rest-items:length))
+  (write-leaf (+ leaf 10))
+  (yield (array leaf (read-leaf))))
+
+(async (genfunc live-async
+  :args ((object (alias :object child (object :number leaf)))
+         (default :function read-leaf (=> () leaf)))
+  :body
+  (events:push "async-body")
+  (kernel:= leaf (+ leaf 1))
+  (await (Promise:resolve null))
+  (yield (array leaf (read-leaf) this:marker arguments:length))))
+
+(bind first (live:call (obj :marker "receiver") (fixture-input (obj :leaf 7)) undefined undefined 20 30))
+(events:push "first-created")
+(bind unopened (live:call (obj :marker "unopened") (fixture-input (obj :leaf 20))))
+(events:push "unopened-created")
+(console:log "lengths" live:length live-async:length)
+(console:log "prototype" (= (Object:getPrototypeOf first) live:prototype))
+(console:log "cancel" (JSON:stringify (unopened:return 77)))
+(console:log "setup" (JSON:stringify events))
+(try
+  (console:log "first" (JSON:stringify (first:next)))
+  (console:log "second" (JSON:stringify (first:next)))
+  (catch error (console:log "sync-error" error:name error:message)))
+
+(bind asynchronous (live-async:call (obj :marker "async-receiver") (fixture-input (obj :leaf 11))))
+(events:push "async-created")
+(console:log "async-prototype" (= (Object:getPrototypeOf asynchronous) live-async:prototype))
+(try
+  (console:log "async-value" (JSON:stringify (await (asynchronous:next))))
+  (catch error (console:log "async-error" error:name error:message)))
+(console:log "effects" (JSON:stringify events))

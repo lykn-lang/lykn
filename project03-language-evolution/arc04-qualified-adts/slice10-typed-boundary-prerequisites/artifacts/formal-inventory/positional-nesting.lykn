@@ -1,0 +1,18 @@
+(func array-in-array
+  :args ((array (array :number leaf)))
+  :body leaf)
+
+(func object-in-array
+  :args ((array (object :number leaf)))
+  :body leaf)
+
+(func observe :args (:string label :function action)
+  :body
+  (try
+    (console:log label (action))
+    (catch err (console:log label err:name err:message))))
+
+(observe "array-valid" (fn () (array-in-array (array (array 7)))))
+(observe "array-invalid" (fn () (array-in-array (array (array "bad")))))
+(observe "object-valid" (fn () (object-in-array (array (obj :leaf 8)))))
+(observe "object-invalid" (fn () (object-in-array (array (obj :leaf "bad")))))

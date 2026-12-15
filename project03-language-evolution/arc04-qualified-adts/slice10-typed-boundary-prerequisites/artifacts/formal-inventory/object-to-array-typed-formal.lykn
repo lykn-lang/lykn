@@ -1,0 +1,40 @@
+(bind events (array))
+(bind payload 0)
+
+(func traced-selection :args (:boolean actual-array) :returns :object
+  :body
+  (bind selected (if actual-array (array) (obj)))
+  (Object:define-property selected Symbol:iterator
+    (obj :value (fn ()
+      (events:push "iterator:start")
+      (bind cursor (cell 0))
+      (obj :next (fn ()
+                    (swap! cursor (fn (:number value) (+ value 1)))
+                    (events:push (template "iterator:next:" cursor:value))
+                    (obj :done false :value cursor:value))
+           :return (fn () (events:push "iterator:close") (obj :done true))))))
+  (bind input (obj))
+  (Object:define-property input "payload"
+    (obj :get (fn () (events:push "get:payload") selected)))
+  input)
+
+(func named-pair
+  :args ((object (alias :array payload (array :number first :number second))))
+  :returns :number
+  :body (events:push "body") (+ first second))
+
+(bind anonymous-pair
+  (fn ((object (alias :array payload (array :number first :number second))))
+    (events:push "body") (+ first second)))
+
+(func run-case :args (:string label :function read-pair :boolean actual-array)
+  :body
+  (events:splice 0)
+  (try
+    (console:log label (read-pair (traced-selection actual-array)) (JSON:stringify events))
+    (catch error (console:log label error:name error:message (JSON:stringify events)))))
+
+(run-case "named-valid" named-pair true)
+(run-case "named-wrong" named-pair false)
+(run-case "anonymous-valid" anonymous-pair true)
+(run-case "anonymous-wrong" anonymous-pair false)

@@ -1,0 +1,16 @@
+(genfunc array-generator
+  :args ((array (array :number leaf)))
+  :body (yield leaf))
+(bind object-generator
+  (genfn ((array (object :number leaf))) (yield leaf)))
+(func observe :args (:string label :function reader :any input)
+  :body
+  (bind iterator (reader input))
+  (console:log label "created")
+  (try
+    (console:log label (get (iterator:next) :value))
+    (catch err (console:log label err:name err:message))))
+(observe "array-valid" array-generator (array (array 7)))
+(observe "array-invalid" array-generator (array (array "bad")))
+(observe "object-valid" object-generator (array (obj :leaf 8)))
+(observe "object-invalid" object-generator (array (obj :leaf "bad")))

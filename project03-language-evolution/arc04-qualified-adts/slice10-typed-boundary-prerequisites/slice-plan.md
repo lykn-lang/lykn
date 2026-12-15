@@ -3,7 +3,7 @@ project: project03-language-evolution
 arc: arc04-qualified-adts
 slice: slice10-typed-boundary-prerequisites
 status: active
-version: "1.22"
+version: "1.23"
 depends-on: [slice08-native-resolved-owner-case-unit, slice09-public-resolved-owner-case-unit]
 ---
 
@@ -135,11 +135,17 @@ The Operator paused D09 and D10 to reconsider the approach and prompt
 construction. Both contexts stopped with no tracked changes and no runtime
 mechanism evidence. The issued prompts remain preserved as paused history.
 
-The current source assignment is [delivery 13](cc-prompt-iteration13.md), a
-focused evidence repair of [delivery 11](cc-prompt-iteration11.md). Initial
-inventory is returned for correction of the async observer, evidence attribution,
-coverage labels and scoped command receipts. CDC and root independently
-compare findings before design comparison and any emitter mutation.
+The [delivery 13](cc-prompt-iteration13.md) repair of
+[delivery 11](cc-prompt-iteration11.md) corrected the async observer, evidence
+attribution, coverage labels and scoped command receipts. CDC and root
+independently reproduced the corrected matrix.
+
+The corrected [inventory is independently accepted](artifacts/formal-inventory-acceptance.md)
+as representative evidence. The current source assignment,
+[delivery 15](cc-prompt-iteration15.md), assigns
+a fresh Luna 6 High Rust context an independent design comparison. It separates
+generator capture from iterator crossing and holds product mutation and new
+admission decisions. It does not lead with the historical D02 construction.
 [Delivery 12](cc-prompt-iteration12.md) gives the existing void preparation
 context a shorter separate evidence task. It retains its direct grep capture
 and prepares ordinary Book modules for review. Neither assignment authorizes
@@ -171,8 +177,9 @@ Their delivery records retain the individual issue and verification history.
 | `cc-prompt-iteration10.md` | iteration09 | Issued 2026-12-15, paused after reads and direct candidate search |
 | `cc-prompt-iteration11.md` | iteration09 | Issued 2026-12-15 after reset, returned for evidence correction |
 | `cc-prompt-iteration12.md` | iteration10 | Issued 2026-12-15 after reset, modules reviewed, void policy remains proposed |
-| `cc-prompt-iteration13.md` | iteration11 | Issued 2026-12-15, inventory evidence repair, active |
+| `cc-prompt-iteration13.md` | iteration11 | Issued 2026-12-15, corrected inventory independently accepted |
 | `cc-prompt-iteration14.md` | iteration12 | Issued 2026-12-15, paired Book authoring, active |
+| `cc-prompt-iteration15.md` | iteration13 | Issued 2026-12-15, independent candidate comparison, active |
 
 ## Outcome
 
@@ -234,6 +241,9 @@ lands. S11 supplies nominal examples and the broader audit remains with
 Arc06.
 
 ## Version history
+
+- 2026-12-15 v1.23. Accept corrected representative inventory and compare
+  designs independently before any emitter mutation.
 
 - 2026-12-15 v1.22. Author reviewed constructor-field and ordinary nested
   boundary Book lessons independently of compiler design and void policy.
