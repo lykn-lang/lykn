@@ -232,3 +232,9 @@ with two source-aligned request-value follow-throughs. Exact52 keys/51 sends
 and one delayed zero per mode are declared; actual emitted assertion total must
 be measured. CDC activates only after root releases the frozen C2 lease and
 records the exact accepted/usable input pin. No source edit follows preparation.
+
+Prepared follow-through09 (NOT ISSUED):39 parameter/filter primary pointers,
+with6 C1/shared rows retained explicitly,37 executed collector/public/control
+subjects and expected15 product requests/mode. Include29 and mixed native
+form/shadow census stay planned next, no scope loss.07 remains current until
+CDC explicitly activates a successor after the root frozen lease.
