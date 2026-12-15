@@ -3905,7 +3905,7 @@ mod tests {
                 atom("value"),
             ]),
         ]);
-        assert!(validate_nested_void_annotations(&[quoted.clone()]).is_empty());
+        assert!(validate_nested_void_annotations(std::slice::from_ref(&quoted)).is_empty());
         assert!(validate_nested_fn_params(&[quoted]).is_empty());
 
         let malformed_quoted = list(vec![
