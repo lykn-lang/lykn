@@ -46,10 +46,13 @@ configuration, validation, event, or type surface.
 
 This is not a complete htmx port. The config object has the upstream default
 shape, but history, response handling, scripts, transitions, extension hooks,
-and other policy consumers remain incomplete. Extended trigger grammar and
-control inheritance, multipart/files, advanced swap options,
-`hx-trigger="load"`, full initial load-event timing coverage, SSE and published
-type declarations are not implemented.
+and other policy consumers remain incomplete. Ordinary trigger parsing and
+activation include comma-separated specs, once/changed/consume modifiers,
+event filters, `from` selectors, target filters, and the public trigger-spec
+cache. Timed delivery and lifecycle policy are still incomplete: `every`,
+delayed delivery, polling, reveal/intersection, full initial load-event timing,
+and load-trigger behavior are not implemented. Multipart/files, advanced
+swap options, SSE, and published type declarations are also not implemented.
 Use the normal Lykn CLI workflow for project operations; compiled JavaScript is
 generated output.
 
