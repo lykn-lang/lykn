@@ -447,3 +447,111 @@ contain owners a,b,a,b and each real response record had manual release. A
 response-header/cache explanation for the truncated intermediate history is
 untested and is not recorded as a cause. No repeat, oracle edit or additional
 source repair was authorized after this exact replay.
+
+### 64fad265 iteration07 native headers-first stream trial
+
+Operator approval, the one-variant boundary and the stop condition are recorded
+in `cc-prompt-iteration07.md` and `artifacts/iteration-budget-decision.md`.
+The trial changes only case111's fixture transport and adds read-only scalar
+XHR header/body observations. It does not change product/runtime bytes, the
+case table, any prior assertion ID/predicate/expected value, the request URLs,
+the eight authored input clicks, response body bytes, manual ordinal release
+order or the existing waits. The source remains on the assigned branch and the
+clean candidate is `64fad26585cd05e5af600196081708890e6c62ef`, parent
+`5eb2677ad25af4976ba4fd84e96dccc7bdd65e75`. Its only paths are
+`examples/htmx/arc03-trigger/server.lykn` and
+`examples/htmx/arc03-trigger/runner.lykn`; the commit has contiguous required
+coauthor trailers. Source SHA-256 values are server
+`d88b4c59899dfeba53b6b5d8434812976468edd01d066acb1f54aa3a6f102c7b` and runner
+`0518a135530d7a986b4c5de1310452042a01c1187775b31cebb240316688050d`.
+`lib/htmx/runtime.lykn` remains unchanged at SHA-256
+`2b013a90f87481528c3413e5026548ce05613133282e156c29cc8cca31fa9641`.
+
+The actual native Deno `ReadableStream` now returns the case111 `Response`
+immediately with `Content-Type: text/html; charset=utf-8` and
+`Cache-Control: no-store`. Its native `start` callback stores the provided
+controller; the existing ordinal release function or the existing 15-second
+timeout enqueues exactly the encoded original `Requests: N` body bytes and closes
+once. Actual stream cancellation clears the timer/removes the pending record and
+sets `holdRelease="cancelled"`; it does not fake a successful response. The
+runner attaches `readystatechange` to the real `event.detail.xhr` from
+`htmx:beforeRequest`, retaining only owner, readyState, status, response-header
+values, raw header text and performance timestamps. The observer is registered
+only for case111. The five added assertions are two pre-release header/hold
+snapshots, two unchanged-target checks at those same boundaries, and one final
+four-response header/body timing record; the intended denominator is 42, with
+the original37 preserved unchanged.
+
+Pinned Lykn CLI `419ea3e2801ba68da853f63bc0b4b2095250d4a44be999afa6e6c30b4d656034`
+compiled server and runner (exit0; the existing unused-binding warnings were
+retained). Pinned Deno2.9.6 `b3ac3bd206e48c26026cadd80c1367e96c149f9c66130952382a642b09fa8a71`
+passed `deno check --no-config --no-remote` on the generated server and the
+browser ESM syntax bundle. The genuine package adapter IIFE was rebuilt with
+`--platform browser` from the actual staged `browser.js`; its bytes match the
+previously frozen output exactly, SHA-256
+`34450eebf97648ca7179bc0a9c2d3c8da2036049bfdf01e7d5deb6f9453cd14f`. Actual
+compiled/served scratch server and runner hashes are respectively
+`475f91b6286c1252ff5700b5fdadfc1229c543fc76872c818fd71efd32f9773a` and
+`edeed1cd53958970eafa7960b1f279228b6c0ccb8649b1d7a70f74ff33986166`.
+Source editing also preserved the real compile diagnostics: an initial output
+write into the source worktree's ignored `target/` was denied, the first scratch
+runner compile found an unterminated observer form, and the next found an
+untyped callback argument. Those source forms were corrected before the frozen
+commit; the final two fixture compiles exited0. An initial IIFE command omitted
+the browser platform and externalized `runtime.js`, producing a non-browser
+shim; it was inspected and discarded before using the actual browser-platform
+bundle.
+
+The first HTTP-link attempt used prefix reload and returned cached p06 graph
+hashes without the new header assertion IDs; root marked those outputs stale and
+non-applicable. Root then ran the required concrete-URL reload for every module
+in both complete HTTP graphs, without runner/cases externalization. Global
+fetched/bundled all3 modules and ESM all5, with the current header assertion ID
+present in both; outputs SHA-256 were global
+`ff08ee35d4ed3a76e579f83d3241de86f8b171c1eede52cde18b21607585c658` and ESM
+`addb6159058651c89570e5e09bcfb4bb5b039a9c456e062bc2e8ff5d58b88f07`. Root owns
+the canonical exact-gate record. A local Deno server initially could not bind
+under the default sandbox; the authorized real loopback server then ran as
+session69658/PID17117 on verified-free8118. The first default-sandbox curl
+exited7/HTTP000 although lsof showed that listener. No response was received
+from that attempt.
+
+Three separate warm-up keys preserve the real stream-control outcomes. Key
+`s04-iter07-warm-manual-3` showed `/counts` count1 with
+`holdRelease="pending"` while the held GET had already written this header
+block to `/private/tmp/lykn-p09-s04-iteration07/manual3.headers`:
+HTTP200, `cache-control: no-store`, `content-type: text/html; charset=utf-8`,
+and `transfer-encoding: chunked`. At that checkpoint
+`manual3.body` did not yet exist. The existing `/release-changed` sequence1
+endpoint returned `released`/HTTP200; the held curl exited0 with HTTP200 and
+exact body `Requests: 1` (11bytes); final `/counts` recorded
+`holdRelease="manual"`. This is actual curl/HTTP evidence that the native
+streaming response delivered headers while its origin record was pending and
+before the body arrived. It is not browser XHR evidence. Keys
+`s04-iter07-warm-manual` and `s04-iter07-warm-manual-2` both reached the real
+15-second fallback, returning HTTP200/body `Requests: 1` with
+`holdRelease="timeout"`; the delayed sequence1 release for the second key
+returned409. These are timeout/late-release outcomes, not manual releases.
+The timeout fallback was therefore exercised on two distinct non-browser
+keys. The owned server was stopped with its exact PTY Ctrl-C (exit130); lsof
+confirmed8118 free. Root owns the frozen in-app result and its independent
+receiver/history reads.
+
+Root navigated only the fresh upstream URL
+`http://127.0.0.1:8118/?mode=upstream&run=s04-iter07-upstream-01&group=changed-dom&case=assertion-changed-111`
+and clicked native Run once. The actual result was40/42, with the denominator
+42 as proposed. All prior37 checks passed: the first pair's real arrivals
+contained a and b while both holds were pending; the second pair's arrivals
+contained a,b,a,b with the earlier pair manual and second pair pending; and all
+four real releases produced `Requests: 1/2/3/4`. Both new pre-release native
+XHR header snapshot arrays were empty, so the first-pair and second-pair header
+assertions failed. The two body-held target checks passed, as did the final
+four-response raw-header/timing completion assertion. The final observations
+do not retroactively populate the earlier snapshots: the real curl warm-up
+proved early headers at the transport/file boundary, while the upstream
+browser's pre-release XHR snapshots did not show them. This does not establish
+why those measurements differ. ESM and classic were not attempted after the
+upstream prerequisite failed. No additional source/fixture/oracle edits or
+transport variant are authorized; all six TR rows and the original S04
+reconciliation remain open, and S11 remains gated on independent full S04
+acceptance.
