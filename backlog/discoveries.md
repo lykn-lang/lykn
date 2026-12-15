@@ -1327,6 +1327,27 @@ slice07 originated in one.
   original task, reduce each shape, check earlier W2HF disposition, and validate
   compiler rejection or valid emitted code. No generated JS edits allowed.
 
+**2026-12-15 native value-match reproduction.** During Slice 26, the sealed
+`release/0.6.x` compiler at `5718221306e695cb4cc4d126e5c3e570d6d1f2a7` and the
+early Slice 26 candidate both accepted the following complete source with
+`lykn compile`. Both emitted `return throw new Error(...)` inside the match
+wrapper. Deno 2.9.6 then exited 1 with `SyntaxError: Expression expected` before
+the successful arm could run.
+
+```lykn
+(func inspect :args (:any value) :returns :number
+  :body (match value
+          ((obj :code code) code)
+          (_ (throw (new Error "inspect: unexpected value")))))
+
+(console:log (inspect (obj :code 7)))
+```
+
+Wrapping the fallback body in `(do (throw ...))` compiled and ran in both
+ordinary and assertion-stripped builds. This isolates a value-match emission
+case for the existing discovery. Slice 26 uses that source form for its
+migrations. The discovery remains open.
+
 ### `D-2609-UNUS` — compiler warns that referenced research bindings are unused
 
 - **What:** Final JSON research source compiles and runs while compiler warnings
