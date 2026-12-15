@@ -114,6 +114,7 @@
   (bind evidence (cell null))
   (for-of tick trace
     (if (and (= tick:type "fixture:pollTick")
+             tick:direct-dispatch-eligible
              (> tick:ordinal completed-event:ordinal)
              (not (express evidence)))
       (do
@@ -428,16 +429,50 @@
   (inserted:setAttribute "hx-get" (receive-url mode run-id "inserted-load-delay-response"))
   (inserted:setAttribute "hx-trigger" "click")
   (work-area:appendChild inserted)
+  (bind inserted-response-child (cell null))
+  (bind inserted-response-capture (cell null))
+  (bind inserted-trigger-captures (cell #a()))
+  (bind inserted-trigger-events (express inserted-trigger-captures))
+  (bind inserted-after-swap-handler
+    (fn (:any _event)
+      (bind child inserted:firstElementChild)
+      (if child
+        (do
+          (reset! inserted-response-child child)
+          (reset! inserted-response-capture
+            (obj :text child:textContent :parent child:parentElement)))
+        null)))
+  (inserted:addEventListener "htmx:afterSwap" inserted-after-swap-handler)
+  (bind inserted-trigger-handler
+    (fn (:any event)
+      (bind child (express inserted-response-child))
+      (if (and child (= event:target child))
+        (do
+          (bind latest-trace (trace:at (- trace:length 1)))
+          (inserted-trigger-events:push
+            (obj :same-child true :parent-is-owner (= event:target:parentElement inserted)
+                 :text event:target:textContent :ordinal latest-trace:ordinal))
+          null)
+        null)))
+  (document:addEventListener "htmx:trigger" inserted-trigger-handler)
   (api:process inserted)
   (inserted:click)
   (bind inserted-count (await (wait-count mode run-id "inserted-load-delay-response" 1 2000)))
-  (bind inserted-response (await (wait-content-text inserted "Response" 2000)))
+  (bind inserted-after-swap
+    (await (wait-trace-event trace "htmx:afterSwap" "inserted-load-delay" 200 2000)))
+  (bind inserted-child (express inserted-response-child))
+  (bind inserted-response-snapshot (express inserted-response-capture))
   (await (new Promise (fn (:function resolve) (setTimeout resolve 100))))
-  (bind inserted-done (await (wait-content-text inserted "Done" 1000)))
-  (bind child-trigger-events
-    (trace:filter
-      (fn (:any event) (and (= event:type "htmx:trigger") (= event:target-text "Response")))))
-  (append-observation (express rows) mode run-id "inserted-load-delay-1161" "actual response inserts Response then its native load delay fires htmx:trigger and renders Done" (and (= inserted-count:count 1) inserted-response inserted-done (> child-trigger-events:length 0)) true)
+  (bind inserted-final-text (if inserted-child inserted-child:textContent ""))
+  (bind inserted-trigger-capture (inserted-trigger-events:at 0))
+  (bind inserted-trigger-trace
+    (trace:find
+      (fn (:any event)
+        (and (= event:type "htmx:trigger") (= event:target-parent "inserted-load-delay")
+             (= event:target-text "Done")))))
+  (inserted:removeEventListener "htmx:afterSwap" inserted-after-swap-handler)
+  (document:removeEventListener "htmx:trigger" inserted-trigger-handler)
+  (append-observation (express rows) mode run-id "inserted-load-delay-1161" "same actual child is Response at afterSwap, then its native delayed trigger bubbles after target handling as Done" (and (= inserted-count:count 1) inserted-response-snapshot (= inserted-response-snapshot:text "Response") (= inserted-response-snapshot:parent inserted) inserted-after-swap (= inserted-after-swap:target-text "Response") inserted-child (= inserted-child:parentElement inserted) inserted-trigger-capture inserted-trigger-capture:same-child inserted-trigger-capture:parent-is-owner (= inserted-trigger-capture:text "Done") (> inserted-trigger-capture:ordinal inserted-after-swap:ordinal) inserted-trigger-trace (= inserted-trigger-trace:target-text "Done") (= inserted-final-text "Done")) true)
 
   (bind api-node (document:createElement "div"))
   (set! api-node:id "api-load-reprocess")
@@ -551,14 +586,40 @@
   (bind no-swap-filter-events (cell #a()))
   (bind no-swap-private-events (express no-swap-filter-events))
   (bind no-swap-owner-id no-swap:id)
+  (bind no-swap-owner-data (get no-swap "htmx-internal-data"))
   (set! no-swap-spec:eventFilter
     (fn (:any event)
+      (bind tick-xhr (get no-swap-owner-data "xhr"))
+      (bind tick-queue (get no-swap-owner-data "queuedRequests"))
+      (bind tick-queue-count (if (Array:isArray tick-queue) tick-queue:length null))
+      (bind tick-xhr-inactive (or (= (typeof tick-xhr) "undefined") (= tick-xhr null)))
+      (bind tick-queue-empty
+        (or (= (typeof tick-queue) "undefined") (= tick-queue null)
+            (and (Array:isArray tick-queue) (= tick-queue-count 0))))
+      (bind tick-direct-dispatch-eligible
+        (if (= mode "upstream")
+          (and tick-xhr-inactive tick-queue-empty)
+          (and (not (Object:hasOwn no-swap-owner-data "xhr"))
+               (not (Object:hasOwn no-swap-owner-data "queuedRequests")))))
       (bind tick
         (obj :ordinal (+ trace:length 1) :type "fixture:pollTick"
              :tick-number (+ no-swap-private-events:length 1)
              :event-type event:type :native-custom-event (instanceof event CustomEvent)
              :detail-target event:detail:target:id
              :detail-spec-matches (= event:detail:triggerSpec no-swap-spec)
+             :owner-xhr-own (Object:hasOwn no-swap-owner-data "xhr")
+             :owner-xhr-type (typeof tick-xhr)
+             :owner-xhr-null (= tick-xhr null)
+             :owner-xhr-undefined (= (typeof tick-xhr) "undefined")
+             :owner-xhr-active (and (!= (typeof tick-xhr) "undefined") (!= tick-xhr null))
+             :owner-xhr-inactive tick-xhr-inactive
+             :owner-queued-own (Object:hasOwn no-swap-owner-data "queuedRequests")
+             :owner-queued-type (typeof tick-queue)
+             :owner-queued-null (= tick-queue null)
+             :owner-queued-undefined (= (typeof tick-queue) "undefined")
+             :owner-queued-array (Array:isArray tick-queue)
+             :owner-queued-count tick-queue-count :owner-queue-empty tick-queue-empty
+             :direct-dispatch-eligible tick-direct-dispatch-eligible
              :known-owner no-swap-owner-id :time (performance:now)))
       (no-swap-private-events:push tick)
       (trace:push tick)
@@ -567,7 +628,6 @@
     (await (wait-trace-event trace "htmx:afterRequest" "poll-no-swap" 286 2000)))
   (bind no-swap-continuation
     (await (wait-post286-poll trace no-swap-completed286 "poll-no-swap" 1000)))
-  (bind no-swap-owner-data (get no-swap "htmx-internal-data"))
   (bind no-swap-cancelled-present (Object:hasOwn no-swap-owner-data "cancelled"))
   (bind no-swap-cancelled-value (get no-swap-owner-data "cancelled"))
   (bind no-swap-cancelled-type (typeof no-swap-cancelled-value))
@@ -600,6 +660,7 @@
          no-swap-continuation:tick:native-custom-event
          no-swap-continuation:tick:detail-spec-matches
          (= no-swap-continuation:tick:detail-target "poll-no-swap")
+         no-swap-continuation:tick:direct-dispatch-eligible
          (> no-swap-continuation:before-send:request-ordinal no-swap-completed286:request-ordinal)
          (> no-swap-continuation:tick:ordinal no-swap-completed286:ordinal)
          (> no-swap-continuation:before-send:ordinal no-swap-continuation:tick:ordinal)

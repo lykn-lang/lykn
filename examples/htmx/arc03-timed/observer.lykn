@@ -15,6 +15,8 @@
   (bind request-config
     (if (= event:type "htmx:configRequest") detail
       (if detail detail:requestConfig null)))
+  (bind event-target (if event event:target null))
+  (bind event-target-parent (if event-target event-target:parentElement null))
   (bind request-owner (if request-config request-config:elt null))
   (bind owner-data (if request-owner (get request-owner "htmx-internal-data") null))
   (bind request-ordinal (cell null))
@@ -41,6 +43,7 @@
          :request-config-ordinal (express request-config-ordinal)
          :type event:type
          :target (if event:target event:target:id null)
+         :target-parent (if event-target-parent event-target-parent:id null)
          :target-text (if event:target event:target:textContent null)
          :is-trusted event:isTrusted
          :default-prevented event:defaultPrevented
