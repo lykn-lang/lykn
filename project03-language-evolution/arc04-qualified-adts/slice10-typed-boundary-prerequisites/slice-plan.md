@@ -3,7 +3,7 @@ project: project03-language-evolution
 arc: arc04-qualified-adts
 slice: slice10-typed-boundary-prerequisites
 status: active
-version: "1.30"
+version: "1.31"
 depends-on: [slice08-native-resolved-owner-case-unit, slice09-public-resolved-owner-case-unit]
 ---
 
@@ -116,6 +116,15 @@ function keep the original lowering. The checkpoint was subsequently
 `a9fe9cf0`. Generator callables and iterator-crossing formals
 remain open under TB-02.
 
+[Delivery 09 verification](artifacts/generator-formal-delivery.md)
+accepts bounded checked generator object formals at `a1145d81`
+on `codex/adt-typed-boundaries-11`, rebased over the published void
+increment at `c12e0da7`. Named, anonymous, synchronous and async
+generators retain call-time setup and first-resume guards.
+Defaults, source rest, formal/body conflicts and typed selection
+through iteration remain open. The independently published
+void placement and Book receipts retain their own scope.
+
 Luna completed the source and fixture intake. Sol independently checked
 the source and Book pins, existing predicate and assertion paths, and
 the opening scope. The prompt includes the named first-delivery paths
@@ -152,7 +161,10 @@ is independently accepted within the existing witness budget. The
 hold on production edits. Source binding storage, TDZ, live defaults, rest and
 the distinct generator encoding remain unproved. Void admission awaits the
 Operator's decision as recorded at that checkpoint. The primitive authorizes
-no emitter change. Generator/iterator production remains held.
+no emitter change. At that checkpoint, generator/iterator
+production was held. Delivery 09 subsequently accepts the
+bounded generator increment described above. The broader live
+binding and iterator requirements remain open.
 [Delivery 12](cc-prompt-iteration12.md) gives the existing void preparation
 context a shorter separate evidence task. It retains its direct grep capture
 and prepares ordinary Book modules for review. Neither assignment authorizes
@@ -277,6 +289,11 @@ lands. S11 supplies nominal examples and the broader audit remains with
 Arc06.
 
 ## Version history
+
+- 2026-12-15 v1.31. Accept bounded checked generator formal projection
+  on the task branch after independent rebase validation with the
+  published void increment. Preserve both earlier held candidates,
+  the separate planning history and remaining TB-02 boundaries.
 
 - 2026-12-15 v1.30. Publish the void compiler increment and its two Book
   sections. Reconcile the local resumption history with the previously

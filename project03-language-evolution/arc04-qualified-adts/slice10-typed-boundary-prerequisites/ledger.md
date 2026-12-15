@@ -23,6 +23,13 @@ checks, cold embedded compilation and paired Book evidence pass. TB-03 is done.
 The [promotion receipt](artifacts/release-void-promotion.md) verifies the released
 compiler at `c12e0da7` and paired Book pages at `28d1e050`.
 
+The [checked generator checkpoint](artifacts/generator-formal-delivery.md)
+is independently accepted at `a1145d81` over `c12e0da7`. It
+covers supported object formals while keeping the distinct historical
+evidence assignments. TB-02 remains open for generator defaults,
+source rest, formal/body conflicts and iterator-crossing typed
+formal setup.
+
 | ID | Criterion | Verification | Status |
 | --- | --- | --- | --- |
 | TB-01 | The existing `:symbol`, `:bigint` and `:promise` builtin guards agree in native and public Source. | [Independent predicate verification](cdc-verification.md#initial-assignment--builtin-runtime-predicates) reproduces actual checked guards, accepted and rejected values, host hygiene and native stripping at `683a1cc4`. The separate overload-selection baseline remains recorded. | done |
