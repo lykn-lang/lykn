@@ -193,7 +193,9 @@ viewport population and remaining follow-through remain open.
 I reviewed the root primary receipt `root-ui-receipts.md` at SHA256
 `84027f68f3a37d478fd5c11e727fc1ff673b19ec5ee35814506f82c6c2e8c25d` against
 the frozen `e81f7be483c734815a8765ddcb8ac516917515ff` fixture and the retained
-3d340 source failure. The later metadata successor `c8d1498937ed86102563738b4749033afcc508e6` has the same parent `111b5078` and identical tree
+3d340 source failure. The later metadata successor
+`c8d1498937ed86102563738b4749033afcc508e6` has parent
+`111b5078dfb1ce1e3e81f89c841f72ae93a0038f` and the same full tree as e81,
 `49ac78b9717681e96a73509d16aa95e58fc9b7c5`; it preserves the reviewed source
 and served-byte applicability.
 
@@ -230,3 +232,22 @@ evidence remains applicable as product provenance. This is a bounded source,
 native and receiver review only: it does not execute the pending viewport and
 geometry population or the full 23-declaration/follow-through map, and it
 does not close any TT row or S11.
+
+## Exact-tree gate addendum
+
+The root later appended its exact-tree verification and final gates to the
+same primary receipt, now SHA256
+`63c105b81a7baf9608524caca9d35ae0875356c5de74818c24d98deaca321766`. I
+independently confirmed the parent/tree distinction: e81's parent is
+`3d340ed56440d9afe0e15a6a28b5020ac917a7c6`; c8's parent is
+`111b5078dfb1ce1e3e81f89c841f72ae93a0038f`; both trees are
+`49ac78b9717681e96a73509d16aa95e58fc9b7c5`. This supports reuse of the e81
+browser evidence for c8 by exact tree identity, not parent identity.
+
+On detached clean c8, the root's actual standalone `make test-suite` began
+with `target/lykn/dist` absent and passed 1,662 tests/76 steps; canonical
+`make check` passed the same plus 482 documentation tests, build and lint.
+Both exited 0 and the checkout remained clean. These checks add final source
+gate coverage for the exact-tree successor; the root receipt explicitly says
+the original geometry packet still requires its own exact final gate. No
+viewport case, TT row or full S11 completion is accepted by this addendum.
