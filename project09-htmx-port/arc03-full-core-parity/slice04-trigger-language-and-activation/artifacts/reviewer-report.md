@@ -577,3 +577,88 @@ evidence. TR-01 through TR-06 remain open, and S11 remains gated on independent
 full S04 acceptance. The full original45+15 assertion reconciliation and the
 previously enumerated gaps remain binding; this bounded export repair and
 changed-page run do not close the slice.
+
+### Iteration07: upstream-only headers-first held-body trial
+
+The Operator approved one native streaming-body variant, with upstream111 as
+a hard first gate and no second transport design, repeat, or candidate-mode
+run unless the required decision allows it. The approval and preserved prompt
+are at `1453381127d3ca1ed95fb1e1283e08061dee35f3`. I inspected frozen source
+`64fad26585cd05e5af600196081708890e6c62ef`, exactly two allowed fixture paths
+over `5eb2677ad25af4976ba4fd84e96dccc7bdd65e75`. The runner keeps the 37
+previous case111 assertions, stimuli, URLs, response strings, release order,
+and wait bounds; it adds five observations. The server returns a real
+no-store Response immediately with a native ReadableStream body. Manual and
+timeout completion enqueue the exact encoded body and close once under a
+completion guard; cancellation clears its timer and pending entry and records
+`cancelled`. No product/runtime/package path changed.
+
+The real manual warm-up captured HTTP 200, `Cache-Control: no-store`,
+`Content-Type: text/html; charset=utf-8`, and chunked transfer headers while
+the origin record remained pending and no body bytes were present. The exact
+released body was `Requests: 1`, with final manual hold state. The inspected
+files are `/private/tmp/lykn-p09-s04-iteration07/manual3.headers` (SHA-256
+`34d7294b7faa032548fc327206e9d4c5a6cad8c3f8876dbf1cca75da83958203`) and
+`manual3.body` (SHA-256
+`14d43c8327730a359e529daf14bac54e844f3a2855893a60fec2327b489a3d6e`). The
+separate real timeout warm-ups, including late release409, remain preserved
+in CC's reproduction.
+
+Root's primary receipt snapshot was SHA-256
+`e0b7e804521e6d2e1f28c68c7527b86f2df2d870922f3f0b9792f1a84bd18262`. The
+exact `64fad` standalone no-dist `make test-suite` passed 1,662 tests/76 steps,
+and canonical `make check` passed build/lint, the same 1,662/76, and 482 docs;
+both exited 0 on a clean detached checkout. The exact HTTP global and ESM
+graphs linked with no externals, respectively three and five modules, against
+fresh explicit-URL reloads. The first loopback-prefix reload reused the old
+bundle and was discarded; the exact module-URL reload fetched the frozen
+runner. The owned server was stopped after the trial.
+
+On the fresh upstream page, one native Run and the unchanged eight authored
+DOM clicks executed. All 37 pre-existing assertions passed. The two body-held
+target observations and final four-response XHR completion/timing observation
+also passed. The two new pre-release XHR-header snapshots failed:
+
+| Added observation | XHR rows at checkpoint | Origin hold states | Result |
+| --- | --- | --- | --- |
+| `TR01-changed-111-headers-first-pair` | `[]` | `pending,pending` | Failed |
+| `TR01-changed-111-headers-second-pair` | `[]` | `manual,manual,pending,pending` | Failed |
+
+The page therefore reported 40/42, with two failed observations. Both same-URL
+requests reached the real origin before either body was released in the first
+pair; the second pair also had two real pending origin records after the first
+pair's manual responses. The target stayed unchanged before each pair release.
+The later XHR observer recorded all four status 200/no-store HTML/chunked
+responses at readyState 2 and DONE at readyState 4, with measured state2-to-4
+intervals 0.20, 0.30, 0.20 and 0.40 ms. Root independently read the final upstream
+history: four expected owner IDs in a,b,a,b order, exact target, empty bodies,
+and all four manual release states. The two failed pre-release snapshots
+remain failed. Later state2 rows cannot be substituted for their earlier
+checkpoints.
+
+The manual curl warm-up proves the actual server emits headers before body;
+the pending origin records prove the browser-triggered same-URL requests reach
+the server before body release. The in-page XHR observations do not show a
+readyState2 row at those pre-release snapshots. These facts distinguish
+server-side headers/body behavior from the browser event observations. A
+same-URL transport or event scheduling explanation remains unconfirmed; there
+was no controlled transport comparison, and this report does not attribute a
+cause to Chromium or to htmx. The two new XHR observations were explicitly
+additive metadata checks, but the page's `Failed 40/42` result stands under the
+current oracle.
+
+The ESM and classic browser keys remained count0 with null requests; root
+stopped after the required upstream-first gate failed. The server cancellation
+callback's cleanup/`cancelled` state is verified by source inspection only; no
+browser body-cancellation outcome was observed.
+
+If the Operator wants to continue using the same frozen bytes, the narrow
+decision option is to explicitly classify only these two early-XHR-exposure
+observations as diagnostic, preserving their failed values and retaining the
+37 existing checks, both pending/body-held checkpoints, curl headers-before-
+body evidence, and final request/release assertions as required. Without that
+explicit scope decision, the issued upstream-first gate has failed and root
+must stop here; no ESM/classic replay, new variant, source edit or rerun is
+authorized by this report. Even with a scope decision, all remaining original
+S04 witnesses and independent full TR-01 through TR-06 acceptance remain
+required. Timed S11 stays gated on full S04 acceptance.
