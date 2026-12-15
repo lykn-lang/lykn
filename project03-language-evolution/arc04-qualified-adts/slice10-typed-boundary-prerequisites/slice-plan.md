@@ -3,7 +3,7 @@ project: project03-language-evolution
 arc: arc04-qualified-adts
 slice: slice10-typed-boundary-prerequisites
 status: active
-version: "1.27"
+version: "1.28"
 depends-on: [slice08-native-resolved-owner-case-unit, slice09-public-resolved-owner-case-unit]
 ---
 
@@ -172,6 +172,11 @@ from local `dad3b23de`. It clarifies implicit versus explicit returns and the
 checked/stripped source-admission rule, with runnable evidence and final re-pin.
 It preserves accepted sections 10.2/14.3 and has separate authoring ownership.
 
+[D18](cc-prompt-iteration18.md) assigns that Book delta to the existing selected
+Luna context. Drafting may run in parallel, while final admission/runtime and
+configured render checks wait for the stable D17 candidate and independent
+acceptance. Root owns the in-app review.
+
 [Delivery 14](cc-prompt-iteration14.md) authors the independently useful two
 Book lessons after D12 module review and root runtime replay. It owns only
 the two approved Book paths and activates no compiler policy. Final source
@@ -206,6 +211,7 @@ Their delivery records retain the individual issue and verification history.
 | `cc-prompt-iteration15.md` | iteration13 | Issued 2026-12-15, static constraints received, design not accepted |
 | `cc-prompt-iteration16.md` | iteration15 | Issued 2026-12-15, host primitive independently accepted, production held |
 | `cc-prompt-iteration17.md` | iteration16 | Issued 2026-12-15 after explicit void decision, focused implementation, active |
+| `cc-prompt-iteration18.md` | iteration17 | Issued 2026-12-15, paired void Book delta, active with final candidate gate |
 
 ## Outcome
 
@@ -267,6 +273,9 @@ lands. S11 supplies nominal examples and the broader audit remains with
 Arc06.
 
 ## Version history
+
+- 2026-12-15 v1.28. Author the directly related void Book clarification on
+  two separate paths with final checks tied to the accepted compiler candidate.
 
 - 2026-12-15 v1.27. Record Duncan's explicit void admission decision and open
   its focused implementation and directly related Book delta without reopening
