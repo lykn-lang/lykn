@@ -64,6 +64,9 @@ GitHub's task ref `codex/adt-typed-boundaries-12` was verified at
 `8c687e54` and `release/0.6.x` was verified at `6f1376ba`.
 [Accepted task commit](https://github.com/lykn-lang/lykn/commit/8c687e5451ed4266f6d2b43f2a329b243912b20c)
 
+The [release promotion](release-live-defaults-promotion.md) subsequently
+published `8c687e54` on `release/0.6.x` after fresh validation.
+
 ## Replay evidence
 
 The [replay packet](generator-live-defaults-replay.tar.gz) contains

@@ -3,7 +3,7 @@ project: project03-language-evolution
 arc: arc04-qualified-adts
 slice: slice10-typed-boundary-prerequisites
 status: active
-version: "1.33"
+version: "1.34"
 depends-on: [slice08-native-resolved-owner-case-unit, slice09-public-resolved-owner-case-unit]
 ---
 
@@ -146,6 +146,15 @@ default closures and generator bodies share live parameter bindings.
 Native, public, browser, fragment, kernel transport and the cold
 materialized compiler pass. TB-02 remains open for the held formal
 families and the inherited native default macro-expansion gap.
+The [release promotion](artifacts/release-live-defaults-promotion.md)
+published `8c687e54` on `release/0.6.x` after fresh validation.
+All six hosted jobs passed.
+
+[Delivery 20](cc-prompt-iteration20.md) opens the native default
+repair on `codex/adt-typed-boundaries-13`. Luna 6 High implements
+and Sol 6.1 High reviews. The baseline reproduces skipped value
+lowering in nested generators, simple ordinary formals, and an
+overloaded array default after successful user macro expansion.
 
 Luna completed the source and fixture intake. Sol independently checked
 the source and Book pins, existing predicate and assertion paths, and
@@ -311,6 +320,10 @@ lands. S11 supplies nominal examples and the broader audit remains with
 Arc06.
 
 ## Version history
+
+- 2026-12-15 v1.34. Publish the bounded live-default checkpoint
+  on the independently validated release. Open the native default
+  value-lowering repair in TB-02 from that exact pin.
 
 - 2026-12-15 v1.33. Record the green hosted CI repair and accept the
   bounded generator live-default implementation on its task branch.

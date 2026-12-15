@@ -41,6 +41,10 @@ accepts `8c687e54` for the supported live-default route. TB-02 remains
 open for source rest, discard, owned redeclarations, typed iterator
 crossing, unproved target roles and the observed native default
 macro-expansion gap.
+The [live-default release promotion](artifacts/release-live-defaults-promotion.md)
+published `8c687e54` with all six hosted jobs green.
+[Delivery 20](cc-prompt-iteration20.md) opens repair of the shared
+native default value-lowering gap from that release.
 
 | ID | Criterion | Verification | Status |
 | --- | --- | --- | --- |
