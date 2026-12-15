@@ -354,3 +354,30 @@ semantic but calls imperative `htmx.ajax`, whose exact caller belongs API09.
 All C cases and the full 143-primary/mixed map remain open. The report records
 source obligations and carry boundaries only; it adds no test, browser, or
 external-request evidence.
+
+## Interim A implementation-shape review
+
+At immutable A source commit `72bf93691f4ca4729b7dcc18b3eeab529977137d`,
+the new `should-include-input` read the raw `name` attribute and lowercased the
+type property, while pinned upstream `shouldInclude` reads the native `name`
+and `type` properties directly (`src/htmx.js:3505–3517`). This was a concrete
+source-fidelity difference that could diverge for controls whose native
+properties differ from attribute reads; no separate native mismatch was
+claimed. The exact successor
+`4e8c1e27f54aa4cb4a2510c00fa5572bd3fba58` changes those two eligibility reads
+to `element:name` and `element:type`, retaining raw-attribute reads when
+appending values; that resolves this bounded source finding. Preserve upstream's
+literal `tagName` comparisons for image/reset/file as written—do not substitute
+type-based checks.
+
+Static inspection of `4e8c` confirms the planned A shape: ordinary and priority
+FormData are distinct, related form is processed first for non-GET, identity
+dedup and source-order override use the donor's keys/entries, the existing
+extended include query path adds non-form descendants, and filter aliasing
+matches the issued iteration01 correction. Config receives distinct proxy
+objects even when their underlying FormData aliases; `htmx.values` uses the
+same collector and defaults a falsy verb to `post`. Validation is explicitly
+not performed by this A collector yet (`validate=false`); that remains C. This
+is source review only, not a test, package/gate result, native behavior pass,
+or S05 row acceptance. Any package claim for `72bf` does not transfer across
+the later runtime change without the root's exact-candidate verification.
