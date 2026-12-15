@@ -8,3 +8,8 @@
 | TR-04 | Changed/once and canonical mutable node/event state preserve ownership and cleanup | All changed/from multi-input/spec cases and once cases with intermediate counts; source-shaped record identity, listenerInfos/onHandlers lifecycle, stable reprocess and affected wildcard controls | correctness-grade | Shared core state | open | | Preserve firstInitCompleted for11; no private test accessor or ADT wrapper replaces source record. |
 | TR-05 | Focused/clicked submitter tracking works through actual normal requests | Real focusin/out/click, form-associated controls, removed-button case; native submitter and exact existing POST/GET order regressions; five focused-value record dispositions | correctness-grade | Native activation and parameters | open | | Full values/validation05 and private values API09 remain explicit. |
 | TR-06 | Complete assigned assertion map and usable package preserve prior accepted capabilities |45 trigger plus15 shared activation records, real build/dist/generated-manifest consumer/no-import/core graph/IIFE, affected S01–03 native regressions, final exact root no-dist suite and Make, independent review | correctness-grade | Full Arc03 denominator | open | | No case totals stand in for862 core declarations or all individual assertions. |
+
+2026-12-14: all rows remain open. Exact98d2's fixture module-link failure after
+the fifth correction holds implementation pending the explicit Operator budget
+decision in [iteration-budget-decision.md](artifacts/iteration-budget-decision.md).
+Green stock gates and prior bounded browser proofs do not close these rows.

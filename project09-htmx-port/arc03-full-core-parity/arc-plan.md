@@ -2,7 +2,7 @@
 project: project09-htmx-port
 arc: 03
 status: active
-version: "1.8"
+version: "1.9"
 planned-release: null
 ---
 
@@ -80,7 +80,7 @@ real escalation, not authority to reset by renaming.
 | [01 DOM process lifecycle](slice01-dom-process-lifecycle/slice-plan.md) | Closed locally at1539449b; six independently accepted bounded rows. Startup/process/disable/ordinary-target capability; exact upstream assertion partials retained in child reconciliation. |
 | [02 DOM queries and inheritance](slice02-dom-queries-and-inheritance/slice-plan.md) | Closed locally at388ce367: six independently accepted bounded rows,27-declaration map and101-action primary evidence, retaining all failed attempts and future owners. Extended queries and actual target/select/swap inheritance include local/global/host boundaries. |
 | [03 Configuration and startup](slice03-configuration-and-startup/slice-plan.md) | Closed locally at57b91: six independently accepted bounded rows,36 exact defaults, actual mutable meta/style policy and ordinary wildcard lifecycle. Source-shaped22-record dispositions retain exact case222/public API09, load/revealed11 and schema-only policy owners. |
-| [04 Ordinary trigger language and activation](slice04-trigger-language-and-activation/slice-plan.md) | Active from accepted57 under fresh Luna CC, f9217d0c: complete parser/cache shape and ordinary events/filters/from/target/consume/once/changed plus canonical owned node/Event state;45 assigned trigger and15 shared activation records. |
+| [04 Ordinary trigger language and activation](slice04-trigger-language-and-activation/slice-plan.md) | Held at exact98d2 pending explicit Operator iteration-budget decision after a missing fixture export failed actual browser linkage. Prior bounded native/parser/package proofs retained; all six TR rows and45+15 record reconciliation remain open. Original ordinary-trigger scope is unchanged. |
 | [11 Timed and viewport trigger delivery](slice11-timed-and-viewport-triggers/slice-plan.md) | Execute immediately after04, before05: delay/throttle/load/poll/reveal/intersect and their23 trigger declarations, plus S01/S03 timed follow-through. Numeric directory order is not dependency order. |
 | 05 Request values and validation | Include/params/vals/vars, full FormData proxy/coercion, validation/multipart, request/headers/confirm/prompt and public values composition. |
 | 06 Request scheduling and failure | Sync/queue/abort/timeout/network errors, indicators/disabled elements, URL/config security and full lifecycle/error semantics. |
@@ -139,6 +139,11 @@ affected rows, owner and re-entry input; continue independent ready scope first.
 No missing evidence is converted into product parity or a justified no-op.
 
 ## Version history
+
+- v1.9, 2026-12-14: S04 exhausts its fifth correction with a new frozen98d2
+  fixture module-link failure. Record the narrow unapplied export correction and
+  explicit budget decision; preserve all bounded proofs and open rows. S11 and
+  dependent implementation remain gated. No source/acceptance scope changes.
 
 - v1.8, 2026-12-14: Record the explicitly authorized S04 source successor7ae
   from61ace, full-tree equivalence with preserved6dc and unchanged source home/

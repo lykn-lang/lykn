@@ -1,6 +1,6 @@
 ---
-status: active
-version: "1.8"
+status: blocked
+version: "1.9"
 ---
 
 # Ordinary trigger language and activation
@@ -12,6 +12,16 @@ and explicitly transfers the clean source lease to the fresh S04 CC. Continuous
 Autonomous implementation is now dispatched. No Operator slice pause is needed.
 
 ## Assignment
+
+**Current hold, 2026-12-14:** exact98d2's new changed-case driver imports a
+runner function omitted from the final export list. Root observed one native
+Run attempt, a module-link failure and15 zero receiver keys; no changed-case
+programmatic action ran. Iteration05 has exhausted the five-correction budget.
+Implementation and next-group dispatch are held for the explicit Operator
+decision in [iteration-budget-decision.md](artifacts/iteration-budget-decision.md).
+No export repair or iteration06 is authorized yet. All six TR rows remain open;
+S11's predecessor gate remains binding. Earlier continuous execution text below
+describes the prior authorization and is superseded by this specific hold.
 
 - Current issued prompt: cc-prompt-iteration05.md, succeeding preserved initial
   and iterations01–04. Exact61ace's three common failures came from inherited
@@ -320,3 +330,8 @@ the corrected652 group green173/173 per mode with real manual parent response
 release, parent retained/child removed and child2/parent1 after quiet. This is
 bounded group evidence under the existing fifth correction, not whole-slice
 acceptance or a reset. Remaining original witness implementation continues.
+
+Version1.9 (2026-12-14) records the actual frozen98d2 missing-export failure,
+completed unaffected source/graph checks and mandatory exhausted-budget decision.
+The prior “remaining implementation continues” direction is held; no acceptance,
+scope reduction, sixth prompt or source repair is inferred from this record.

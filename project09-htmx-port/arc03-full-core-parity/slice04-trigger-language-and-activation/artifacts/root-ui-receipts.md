@@ -675,3 +675,30 @@ The attempt records one native controller input, zero changed-history
 assertions executed, and zero product requests. This frozen fixture return
 occurred at the adopted five-iteration cap. The source was left at the
 frozen checkpoint and its fix/remaining proof await the recorded cap decision.
+
+## Independent linkage reproduction and unaffected canonical gates
+
+On the exact detached `98d2bfd7` checkout I verified there was no staged
+`target/lykn/dist` before standalone `make test-suite`. That suite passed
+1,662 tests and 76 steps. Subsequent `make check` also passed build/lint,
+1,662 tests and 76 steps, and 482 documentation tests. Both exited 0 and
+left the checkout clean. Logs in the root gate directory are
+`s04-98d2bfd7-no-dist-test-suite.log` and `s04-98d2bfd7-make-check.log`.
+Those canonical checks provide separate build/lint/test evidence. The
+specific fixture linkage still fails.
+
+I copied the immutable generated fixture inputs to ignored disposable
+paths, verified runner/cases against the previously fetched real HTTP
+bodies, checked driver hashes, and ran the actual Lykn fixture server on
+free loopback 8121. Plain pinned Deno `check` resolved all the global
+driver modules and exited 0. It did not detect the missing JavaScript
+export. Using pinned Deno `bundle --no-config --allow-import=127.0.0.1:8121
+--platform browser --format esm` on each actual HTTP driver URL, with
+its complete served import graph and no `/runner.js` external, failed
+with exit 1 and the same missing named `runChangedDom` export. The global
+driver reports line 1 column 82, and the ESM driver line 2 column 82. The
+ESM check actually resolved the generated package `mod.js` and `runtime.js`,
+whose independently staged hashes match the previous product bytes. These
+two checks directly demonstrate a pre-browser gate that detects this exact
+failure. I stopped the disposable fixture when both checks completed. No
+tracked source was edited and no failed browser case was credited.
