@@ -52,3 +52,14 @@ is independently observed and no positive timestamp separation was required.
 The original-work prompt cc-prompt-remaining-original-witnesses.md is issued
 after released/stopped frozen lease. All TR rows stay open for the full remaining
 assertion walk and independent acceptance; no iteration reset or timed11 dispatch.
+
+Original group A at97a6bbaaa2945d9f27ae6394d87c7ed542c1a5c2 is independently
+accepted as bounded evidence for196/219,11/262,1115/1130. Root observed39/39 in
+each transport, identical phase vectors,39 authored DOM actions across the three
+runs plus three native Run clicks, and18 GETs over18 receiver keys with per-mode
+counts1/2/1/1/1/0. Exact no-dist suite and Make passed. Primary receipt SHA256:
+1ad812b97bf32e514c553cdd9224ff99709d37b7ce3630b2ac1228c09c2f0eb4.
+The foo Event and BODY-listener adaptations retain literal API09 obligations.
+No TR row closes. Root released the lease; CC stopped the owned server and
+continues original group B under the same issued assignment while independent
+review remains tied to immutable A evidence.

@@ -918,3 +918,45 @@ are retained in the root gate directory. The existing real curl wire proof
 and exact source gates apply to the identical inputs. No third browser run,
 upstream replay, fixture edit or additional stream variant occurred. I
 returned the explicit server lease for shutdown after these reads.
+
+## Original once, form activation and trigger emission cases
+
+On exact clean `97a6bbaaa2945d9f27ae6394d87c7ed542c1a5c2`, only the five
+approved fixture paths differed from `64fad265`. The fenced scratch fixture
+served runner `65f70fb33150a997b455c507dd5351cdcc563748b704afd5ee56f9122887a2c1`
+and cases `7a73866d0249037b535ba3b3043883088825fbe0766ba9c8977eee71afb050bb`,
+both independently matched to compiled source. Upstream and the real staged
+mod/runtime/classic IIFE retained the reviewed package bytes. One pre-freeze
+classic URL read gave 500 while its generated adapter was still being staged.
+I verified the subsequent 200 response and exact original IIFE digest before
+any browser action. The complete real HTTP links downloaded the exact 3/5 URL
+graphs and included the new once assertion. Global bundle
+`5babc85c3e5c022ba74307be6288e51f763f2c57a84924aeaad80d5e3f9a2079`, ESM
+`8617c12448d22f14a4ca7182d4da96ab8c52e85aec306fd0a59d2228f8e5151e`.
+
+All eighteen receiver keys `s04-orig-a-{upstream,esm,global}-01` were empty.
+I ran one native control click per mode in the in-app browser. Each run used
+12 authored programmatic DOM clicks and one real programmatic bubbling `foo`
+Event. All three displayed Complete, **39/39** each, with identical assertion
+IDs, values, expectations and statuses. There were 117 passing observations,
+with the following exact discriminators.
+
+| Pinned source case | Matched observations in all modes |
+| --- | --- |
+| 196 | Actual target `Requests: 1` and count1 after all four clicks including the click after changing foo to bar. |
+| 219 | Same four click checkpoints of text1/count1. The bubbling foo Event then reached `Requests: 2` and count2. |
+| 11 and 262 | Plain and data-hx form owners had `Click Me!` before and immediately after the same-task explicit click, then `Clicked!` on the owner via real HTTP. |
+| 1115 | Actual default AJAX button on BODY observer emitted one synchronous `htmx:trigger` and one configRequest from its exact owner before awaiting HTTP. Owner response `test 1` and count1 followed. |
+| 1130 | Naked BUTTON emitted one synchronous bubbling `htmx:trigger` from its exact owner, with no configRequest or receiver request. |
+
+I independently read all eighteen actual final receiver keys. Counts were
+1/2/1/1/1/0 per mode and totaled18 GETs. The successful records carried
+`HX-Request: true` and expected owner/target identities. The naked controls
+remained count0/null. Raw `orig-a-post-*.json` files are in the root gate
+directory. Source-method `htmx.trigger` and `htmx.on`/`off` checks remain S09.
+
+The exact detached no-dist `make test-suite` passed 1,662 tests and 76 steps,
+exit0. Canonical `make check` also passed those plus 482 docs, build and lint,
+exit0. Log prefix `s04-97a6bbaa-` in the root gate directory. This supplies
+bounded exact candidate gates and the six original-case browser observations.
+I released the original-A server after verification.
