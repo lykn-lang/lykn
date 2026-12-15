@@ -1,0 +1,16 @@
+(bind events (array))
+
+(genfunc returns-explicitly
+  :returns :void
+  :body (events:push "sync") (return 41))
+
+(async (genfunc returns-asynchronously
+  :returns :void
+  :body (events:push "async") (return (await (Promise:resolve 42)))))
+
+(bind synchronous (returns-explicitly))
+(bind asynchronous (returns-asynchronously))
+(console:log "before-next" (JSON:stringify events))
+(console:log "sync" (JSON:stringify (synchronous:next)))
+(console:log "async" (JSON:stringify (await (asynchronous:next))))
+(console:log "after-next" (JSON:stringify events))

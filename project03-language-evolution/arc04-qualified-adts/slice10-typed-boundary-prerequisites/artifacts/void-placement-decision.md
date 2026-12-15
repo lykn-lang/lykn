@@ -67,3 +67,7 @@ compile and stripped compile must agree on rejection. Existing public/browser/
 embedded routes must compose. Preserve unknown user-type behavior and all nominal,
 ABI and wider traversal obligations. [D17](../cc-prompt-iteration17.md) implements
 the accepted policy with independent review and no publication authority.
+
+The [independent acceptance](void-admission-acceptance.md) records delivery at
+local source `4b951146` and Book `7f1def67`. TB-03 is done. The source and Book
+candidates remain local, and the broader S10 obligations remain open.

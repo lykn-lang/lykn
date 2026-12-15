@@ -3,7 +3,7 @@ project: project03-language-evolution
 arc: arc04-qualified-adts
 slice: slice10-typed-boundary-prerequisites
 status: active
-version: "1.28"
+version: "1.29"
 depends-on: [slice08-native-resolved-owner-case-unit, slice09-public-resolved-owner-case-unit]
 ---
 
@@ -157,14 +157,14 @@ and prepares ordinary Book modules for review. Neither assignment authorizes
 tracked compiler or Book edits. Void admission requires a scoped policy
 decision at that time. Generator and iterator-crossing TB-02 obligations remain open.
 
-Duncan has now explicitly approved the documented contextual return-only void
-rule in checked and stripped builds, preserving explicit returns. The current
-source assignment is [D17](cc-prompt-iteration17.md), a focused TB-03 increment
-with the selected Luna 6 High Rust CC and independent Sol 6.1 High CDC. Source
-starts clean at `70db112d` in the same dedicated branch/worktree. Full make check
-and real native/public admission, preserved returns and cold embedded checks
-precede local acceptance. Publication, integration and other S10 implementation
-remain outside this increment.
+Duncan explicitly approved the documented contextual return-only void rule in
+checked and stripped builds, preserving explicit returns. The focused
+[D17](cc-prompt-iteration17.md) increment is
+[independently accepted locally](artifacts/void-admission-acceptance.md) at
+source `4b951146`, following implementation `893c7f90` and a test-only Clippy
+repair. The selected Luna 6 High Rust CC implemented it and Sol 6.1 High CDC
+reproduced the canonical and behavioral gates. TB-03 is done. Publication,
+integration and other S10 implementation remain outside this increment.
 
 The directly applicable Book void delta owns only
 `src/part2/chapter5/2-type-keywords.md` and `src/part2/chapter7/1-func.md`, starting
@@ -172,15 +172,15 @@ from local `dad3b23de`. It clarifies implicit versus explicit returns and the
 checked/stripped source-admission rule, with runnable evidence and final re-pin.
 It preserves accepted sections 10.2/14.3 and has separate authoring ownership.
 
-[D18](cc-prompt-iteration18.md) assigns that Book delta to the existing selected
-Luna context. Drafting may run in parallel, while final admission/runtime and
-configured render checks wait for the stable D17 candidate and independent
-acceptance. Root owns the in-app review.
+[D18](cc-prompt-iteration18.md) delivered that Book delta at local `7f1def67`.
+Final runtime and four-page fence checks are pinned to the accepted compiler.
+Configured HTML and EPUB and root's in-app review passed, with the later
+prose-only clarification separately verified in the final rendered formats.
 
 [Delivery 14](cc-prompt-iteration14.md) authors the independently useful two
 Book lessons after D12 module review and root runtime replay. It owns only
-the two approved Book paths and activates no compiler policy. Final source
-composition re-pin remains required.
+the two approved Book paths and activates no compiler policy. D18 has now
+re-pinned those unchanged lessons to source `4b951146`.
 
 The [early Book leg is independently accepted](artifacts/book-lessons-acceptance.md)
 at local Book commit `dad3b23de` against source `70db112d`. The task-owned preview
@@ -207,11 +207,11 @@ Their delivery records retain the individual issue and verification history.
 | `cc-prompt-iteration11.md` | iteration09 | Issued 2026-12-15 after reset, returned for evidence correction |
 | `cc-prompt-iteration12.md` | iteration10 | Issued 2026-12-15 after reset, modules reviewed, void policy remains proposed |
 | `cc-prompt-iteration13.md` | iteration11 | Issued 2026-12-15, corrected inventory independently accepted |
-| `cc-prompt-iteration14.md` | iteration12 | Issued 2026-12-15, local Book leg accepted, final source re-pin pending |
+| `cc-prompt-iteration14.md` | iteration12 | Issued 2026-12-15, local Book leg accepted and re-pinned with D18 |
 | `cc-prompt-iteration15.md` | iteration13 | Issued 2026-12-15, static constraints received, design not accepted |
 | `cc-prompt-iteration16.md` | iteration15 | Issued 2026-12-15, host primitive independently accepted, production held |
-| `cc-prompt-iteration17.md` | iteration16 | Issued 2026-12-15 after explicit void decision, focused implementation, active |
-| `cc-prompt-iteration18.md` | iteration17 | Issued 2026-12-15, paired void Book delta, active with final candidate gate |
+| `cc-prompt-iteration17.md` | iteration16 | Issued 2026-12-15 after explicit void decision, independently accepted at `4b951146` |
+| `cc-prompt-iteration18.md` | iteration17 | Issued 2026-12-15, paired void Book delta accepted at `7f1def67` with final compiler re-pin |
 
 ## Outcome
 
@@ -273,6 +273,10 @@ lands. S11 supplies nominal examples and the broader audit remains with
 Arc06.
 
 ## Version history
+
+- 2026-12-15 v1.29. Accept contextual void admission and its paired Book
+  delivery locally. Close TB-03 while retaining the generator, iterator and
+  wider S10 composition and handoff obligations.
 
 - 2026-12-15 v1.28. Author the directly related void Book clarification on
   two separate paths with final checks tied to the accepted compiler candidate.

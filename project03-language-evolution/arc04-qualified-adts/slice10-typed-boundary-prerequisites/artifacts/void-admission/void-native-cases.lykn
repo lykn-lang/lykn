@@ -1,0 +1,79 @@
+(import "@lykn/consl" consl)
+
+(bind rejected
+  (array
+    (obj :label "parameter" :source "(func f :args (:void value) :body value)")
+    (obj :label "default" :source "(func f :args ((default :void value undefined)) :body value)")
+    (obj :label "rest" :source "(func f :args ((rest :void values)) :body values)")
+    (obj :label "object-leaf" :source "(func f :args ((object :void value)) :body value)")
+    (obj :label "array-leaf" :source "(func f :args ((array :void value)) :body value)")
+    (obj :label "parent-alias" :source "(func f :args ((object (alias :void child (object :any leaf)))) :body leaf)")
+    (obj :label "array-parent-alias" :source "(func f :args ((array (object (alias :void child (object :any leaf))))) :body leaf)")
+    (obj :label "constructor" :source "(type Parcel (Packed :void value))")
+    (obj :label "nonliteral-bind" :source "(bind foreign (obj :tag :Legacy)) (bind :void value foreign)")
+    (obj :label "literal-bind" :source "(bind :void value 42)")
+    (obj :label "grouped-bind" :source "(bind foreign (obj :tag :Legacy)) (bind first 1 :void value foreign)")
+    (obj :label "let" :source "(bind foreign (obj :tag :Legacy)) (let (:void value foreign) value)")
+    (obj :label "nested-bind" :source "(func f :body (bind :void value (get globalThis :missing)) value)")
+    (obj :label "nested-let" :source "(func f :body (let (:void value (get globalThis :missing)) value))")
+    (obj :label "nested-type" :source "(func f :body (type Parcel (Packed :void value)) 1)")
+    (obj :label "genfunc-yield" :source "(genfunc f :yields :void :body (yield undefined))")
+    (obj :label "genfn-yield" :source "(bind f (genfn () :yields :void (yield undefined)))")
+    (obj :label "fn-parameter" :source "(bind f (fn (:void value) value))")
+    (obj :label "lambda-parameter" :source "(bind f (lambda (:void value) value))")
+    (obj :label "genfunc-parameter" :source "(genfunc f :args (:void value) :body (yield value))")
+    (obj :label "genfn-parameter" :source "(bind f (genfn (:void value) (yield value)))")
+    (obj :label "macro" :source "(macro typed-sink (annotation) `(fn (,annotation value) value)) (bind sink (typed-sink :void))")))
+
+(bind accepted
+  (array
+    (obj :label "data" :source "(bind data (obj :void 7)) (kernel:void data)")
+    (obj :label "user-type" :source "(type Void (Packed :number value)) (func f :args (:Void value) :body value:value) (f (Packed 7))")
+    (obj :label "shadowed-bind" :source "(func f :args (:function bind) :body (bind :void 12)) (f (fn (:any first :number second) (array first second)))")
+    (obj :label "ignored-macro" :source "(macro take-first (first ignored) first) (bind data (take-first :void (quote (:void foo))))")
+    (obj :label "ignored-function" :source "(macro take-first (first ignored) first) (bind data (take-first :void (fn (:void value) value)))")))
+
+(bind modes
+  (array
+    (obj :name "check" :args (array "check"))
+    (obj :name "compile" :args (array "compile"))
+    (obj :name "strip" :args (array "compile" "--strip-assertions"))))
+
+(async (func run-case :args (:object context :object item :object mode :boolean want-accepted)
+  :returns :object
+  :body
+  (bind path (template context:output "/" item:label ".lykn"))
+  (bind emitted (template context:output "/" item:label "." mode:name ".mjs"))
+  (await (Deno:writeTextFile path item:source))
+  (bind tail (if (= mode:name "check") (array) (array "-o" emitted)))
+  (bind args (mode:args:concat (array path) tail))
+  (bind command (new Deno:Command context:cli
+    (obj :args args :cwd context:root :stdout "piped" :stderr "piped")))
+  (bind result (await (command:output)))
+  (bind decoder (new TextDecoder))
+  (bind stdout (decoder:decode result:stdout))
+  (bind stderr (decoder:decode result:stderr))
+  (bind passed
+    (if want-accepted
+      (= result:code 0)
+      (and (!= result:code 0) (stderr:includes ":void is only supported in :returns"))))
+  (obj :label item:label :mode mode:name :accepted want-accepted :passed passed
+       :exit result:code :stdout stdout :stderr stderr)))
+
+(async (func main :args () :returns :void :body
+  (bind context (obj :cli (Deno:args:at 0) :root (Deno:args:at 1) :output (Deno:args:at 2)))
+  (await (Deno:mkdir context:output (obj :recursive true)))
+  (bind rows (array))
+  (for-of item rejected
+    (for-of mode modes (rows:push (await (run-case context item mode false)))))
+  (for-of item accepted
+    (for-of mode modes (rows:push (await (run-case context item mode true)))))
+  (bind failures (rows:filter (fn (:object row) (not row:passed))))
+  (bind positive-failures (failures:filter (fn (:object row) row:accepted)))
+  (await (Deno:writeTextFile (template context:output "/report.json") (JSON:stringify rows null 2)))
+  (consl:log "native admission observations" rows:length "failures" failures:length
+             "positive failures" positive-failures:length)
+  (for-of row failures (consl:log row:label row:mode row:exit row:stderr))
+  (if (> failures:length 0) (Deno:exit 1))))
+
+(await (main))

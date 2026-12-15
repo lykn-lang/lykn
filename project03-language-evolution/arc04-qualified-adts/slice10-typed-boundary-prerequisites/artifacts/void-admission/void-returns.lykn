@@ -1,0 +1,23 @@
+(bind events (array))
+
+(func implicit :args () :returns :void
+  :body (events:push "implicit") 41)
+
+(func explicit :args () :returns :void
+  :body (events:push "explicit") (return 42))
+
+(func bare :args () :returns :void
+  :body (events:push "bare") (return))
+
+(async (func async-implicit :args () :returns :void
+  :body (events:push "async-implicit") (await (Promise:resolve 43))))
+
+(async (func async-explicit :args () :returns :void
+  :body (events:push "async-explicit") (return (await (Promise:resolve 44)))))
+
+(console:log "implicit" (implicit))
+(console:log "explicit" (explicit))
+(console:log "bare" (bare))
+(console:log "async-implicit" (await (async-implicit)))
+(console:log "async-explicit" (await (async-explicit)))
+(console:log (JSON:stringify events))

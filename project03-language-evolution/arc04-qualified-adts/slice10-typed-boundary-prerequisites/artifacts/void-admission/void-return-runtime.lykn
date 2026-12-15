@@ -1,0 +1,42 @@
+(import "@lykn/consl" consl)
+
+(async (func invoke :args (:string executable :array args :string root) :returns :object :body
+  (bind command (new Deno:Command executable
+    (obj :args args :cwd root :stdout "piped" :stderr "piped")))
+  (bind result (await (command:output)))
+  (bind decoder (new TextDecoder))
+  (obj :exit result:code :stdout (decoder:decode result:stdout) :stderr (decoder:decode result:stderr))))
+
+(bind cli (Deno:args:at 0))
+(bind root (Deno:args:at 1))
+(bind output (Deno:args:at 2))
+(bind deno "/private/tmp/lykn-p09-s01-tools.ehSZ5Z/deno")
+(bind cases (array
+  (obj :name "ordinary" :path "/private/tmp/lykn-s10-root-review/target/void-returns.lykn"
+    :expected "implicit undefined\nexplicit 42\nbare undefined\nasync-implicit undefined\nasync-explicit 44\n[\"implicit\",\"explicit\",\"bare\",\"async-implicit\",\"async-explicit\"]\n")
+  (obj :name "generator" :path "/private/tmp/lykn-s10-root-review/target/void-generator-returns.lykn"
+    :expected "before-next []\nsync {\"value\":41,\"done\":true}\nasync {\"value\":42,\"done\":true}\nafter-next [\"sync\",\"async\"]\n")))
+(await (Deno:mkdir output (obj :recursive true)))
+(bind rows (array))
+(for-of item cases
+  (for-of mode (array "checked" "stripped" "public")
+    (bind emitted (template output "/" item:name "-" mode ".mjs"))
+    (bind args
+      (if (= mode "public")
+        (array "run" "--cached-only" "--config" "project.json"
+          (template "--allow-read=" item:path) (template "--allow-write=" emitted)
+          "/private/tmp/lykn-s10-root-review/target/compile-public-source.mjs" item:path emitted)
+        (if (= mode "stripped")
+          (array "compile" "--strip-assertions" item:path "-o" emitted)
+          (array "compile" item:path "-o" emitted))))
+    (bind compiled (await (invoke (if (= mode "public") deno cli) args root)))
+    (bind runtime (if (= compiled:exit 0)
+      (await (invoke deno (array "run" "--cached-only" emitted) root))
+      (obj :exit -1 :stdout "" :stderr "not run")))
+    (bind passed (and (= compiled:exit 0) (= runtime:exit 0) (= runtime:stdout item:expected)))
+    (rows:push (obj :name item:name :mode mode :passed passed :compile compiled :runtime runtime))))
+(await (Deno:writeTextFile (template output "/report.json") (JSON:stringify rows null 2)))
+(bind failures (rows:filter (fn (:object row) (not row:passed))))
+(consl:log "return runtime observations" rows:length "failures" failures:length)
+(for-of row failures (consl:log (JSON:stringify row null 2)))
+(if (> failures:length 0) (Deno:exit 1))
