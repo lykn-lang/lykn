@@ -679,3 +679,254 @@ fn nested_clause_boundary_fixture_preserves_selection_order_and_stripping() {
         );
     }
 }
+
+#[test]
+fn ordinary_formal_boundary_fixture_preserves_staging_and_stripping() {
+    const DENO_ARGS: &[&str] = &[
+        "run",
+        "--no-config",
+        "--cached-only",
+        "--no-npm",
+        "--no-remote",
+        "--deny-net",
+        "--no-prompt",
+    ];
+    let checked = json!([
+        [
+            "method",
+            [
+                "receiver",
+                [23, ["Ada!", 23, "outer"], 30, "body", ["x", "y"], 4]
+            ],
+            ["get:contact", "leaf-default", "later-default", "pre"]
+        ],
+        [
+            "constructed",
+            [[23, ["Ada!", 23, "outer"], 30, "body", [], 1], true],
+            ["get:contact", "leaf-default", "later-default", "pre"]
+        ],
+        ["fn", "Ada", ["get:contact", "fn-default", "fn-body"]],
+        ["throwing", "Error", "selector", true, ["get:throwing"]],
+        [
+            "invalid-leaf",
+            "TypeError",
+            "readContact: arg 'copied' expected number, got string",
+            false,
+            ["get:invalid-leaf", "leaf-default", "later-default"]
+        ],
+        [
+            "invalid-parent",
+            "TypeError",
+            "anonymous: arg 'contact' expected object, got string",
+            false,
+            ["fn-default"]
+        ],
+        [1, 1]
+    ]);
+    let stripped = json!([
+        [
+            "method",
+            [
+                "receiver",
+                [23, ["Ada!", 23, "outer"], 30, "body", ["x", "y"], 4]
+            ],
+            ["get:contact", "leaf-default", "later-default"]
+        ],
+        [
+            "constructed",
+            [[23, ["Ada!", 23, "outer"], 30, "body", [], 1], true],
+            ["get:contact", "leaf-default", "later-default"]
+        ],
+        ["fn", "Ada", ["get:contact", "fn-default", "fn-body"]],
+        ["throwing", "Error", "selector", true, ["get:throwing"]],
+        [
+            "invalid-leaf",
+            "TypeError",
+            "Cannot read properties of undefined (reading 'marker')",
+            false,
+            ["get:invalid-leaf", "leaf-default", "later-default"]
+        ],
+        ["invalid-parent", null, ["fn-default", "fn-body"]],
+        [1, 1]
+    ]);
+    assert_eq!(checked.as_array().unwrap().len(), 7);
+    assert_eq!(stripped.as_array().unwrap().len(), 7);
+
+    let source_path = Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../../test/fixtures/ordinary-formal-boundaries.lykn");
+    for (name, strip_assertions, expected) in
+        [("checked", false, checked), ("stripped", true, stripped)]
+    {
+        let temp = TempDir::new().expect("create ordinary formal boundary fixture");
+        let output_path = temp.path().join("ordinary-formal-boundaries.js");
+        let mut compile = Command::new(env!("CARGO_BIN_EXE_lykn"));
+        compile.current_dir(temp.path()).arg("compile");
+        if strip_assertions {
+            compile.arg("--strip-assertions");
+        }
+        let compiled = execute(compile.arg(&source_path).arg("-o").arg(&output_path))
+            .unwrap_or_else(|error| panic!("{name} native compile did not start: {error}"));
+        assert_eq!(
+            compiled.status.code(),
+            Some(0),
+            "{name} native compile failed: {}",
+            String::from_utf8_lossy(&compiled.stderr)
+        );
+
+        let run = execute(
+            Command::new("deno")
+                .current_dir(temp.path())
+                .args(DENO_ARGS)
+                .arg(&output_path),
+        )
+        .unwrap_or_else(|error| panic!("{name} Deno runtime did not start: {error}"));
+        assert_eq!(
+            run.status.code(),
+            Some(0),
+            "{name} Deno runtime failed: {}",
+            String::from_utf8_lossy(&run.stderr)
+        );
+        assert!(
+            run.stderr.is_empty(),
+            "{name} Deno stderr: {:?}",
+            run.stderr
+        );
+        let records = String::from_utf8_lossy(&run.stdout)
+            .lines()
+            .map(|line| serde_json::from_str::<Value>(line).expect("parse observation record"))
+            .collect::<Vec<_>>();
+        assert_eq!(Value::Array(records), expected, "{name} ordinary runtime");
+    }
+}
+
+#[test]
+fn async_nested_formal_keeps_its_existing_parameter_path() {
+    const SOURCE: &str = r#"
+(bind async-probe
+  (async
+    (func async-probe
+      :args ((object (alias :object contact (object :number value))))
+      :body (await (Promise:resolve value)))))
+(console:log (await (async-probe (obj :contact (obj :value 3)))))
+"#;
+    const DENO_ARGS: &[&str] = &[
+        "run",
+        "--no-config",
+        "--cached-only",
+        "--no-npm",
+        "--no-remote",
+        "--deny-net",
+        "--no-prompt",
+    ];
+    let temp = TempDir::new().expect("create async parameter control");
+    let source_path = temp.path().join("async-control.lykn");
+    let output_path = temp.path().join("async-control.js");
+    std::fs::write(&source_path, SOURCE).expect("write Lykn async control");
+    let compiled = execute(
+        Command::new(env!("CARGO_BIN_EXE_lykn"))
+            .current_dir(temp.path())
+            .arg("compile")
+            .arg(&source_path)
+            .arg("-o")
+            .arg(&output_path),
+    )
+    .expect("async native compile starts");
+    assert_eq!(
+        compiled.status.code(),
+        Some(0),
+        "async native compile failed: {}",
+        String::from_utf8_lossy(&compiled.stderr)
+    );
+    let javascript = std::fs::read_to_string(&output_path).expect("read async JavaScript");
+    assert!(
+        javascript.contains("async function asyncProbe({contact: {value}})"),
+        "async callable should retain its existing formal path:\n{javascript}"
+    );
+    let run = execute(
+        Command::new("deno")
+            .current_dir(temp.path())
+            .args(DENO_ARGS)
+            .arg(&output_path),
+    )
+    .expect("async Deno runtime starts");
+    assert_eq!(
+        run.status.code(),
+        Some(0),
+        "async Deno runtime failed: {}",
+        String::from_utf8_lossy(&run.stderr)
+    );
+    assert_eq!(String::from_utf8_lossy(&run.stdout), "3\n");
+}
+
+#[test]
+fn ordinary_staging_keeps_adjacent_array_iterator_order() {
+    const SOURCE: &str = r#"
+(bind events (array))
+(bind contact (obj))
+(bind iterable (obj))
+(Object:define-property iterable Symbol:iterator
+  (obj :value (fn ()
+    (events:push "open")
+    (obj :next (fn () (events:push "next") (obj :value 1 :done false))
+         :return (fn () (events:push "close") (obj :done true))))))
+(func project
+  :args ((object (alias :object contact (object :number value)))
+         (array :any item))
+  :body (events:push "body") (array value item))
+(bind input (obj :contact (obj :value "wrong")))
+(try (project input iterable)
+  (catch err (console:log (JSON:stringify (array err:name events)))))
+"#;
+    const DENO_ARGS: &[&str] = &[
+        "run",
+        "--no-config",
+        "--cached-only",
+        "--no-npm",
+        "--no-remote",
+        "--deny-net",
+        "--no-prompt",
+    ];
+    let temp = TempDir::new().expect("create adjacent iterator control");
+    let source_path = temp.path().join("adjacent-iterator.lykn");
+    let output_path = temp.path().join("adjacent-iterator.js");
+    std::fs::write(&source_path, SOURCE).expect("write Lykn iterator control");
+    let compiled = execute(
+        Command::new(env!("CARGO_BIN_EXE_lykn"))
+            .current_dir(temp.path())
+            .arg("compile")
+            .arg(&source_path)
+            .arg("-o")
+            .arg(&output_path),
+    )
+    .expect("native iterator control compile starts");
+    assert_eq!(
+        compiled.status.code(),
+        Some(0),
+        "native iterator control compile failed: {}",
+        String::from_utf8_lossy(&compiled.stderr)
+    );
+    let javascript = std::fs::read_to_string(&output_path).expect("read iterator JavaScript");
+    assert!(
+        javascript.contains("function project(raw_arg")
+            && javascript.contains("let {contact: typed_selector")
+            && javascript.contains("let [item] = raw_arg"),
+        "object projection may stage beside an unchanged array iterator pattern:\n{javascript}"
+    );
+    let run = execute(
+        Command::new("deno")
+            .current_dir(temp.path())
+            .args(DENO_ARGS)
+            .arg(&output_path),
+    )
+    .expect("native iterator control runtime starts");
+    assert_eq!(
+        run.status.code(),
+        Some(0),
+        "native iterator control runtime failed: {}",
+        String::from_utf8_lossy(&run.stderr)
+    );
+    assert_eq!(
+        String::from_utf8_lossy(&run.stdout),
+        "[\"TypeError\",[\"open\",\"next\",\"close\"]]\n"
+    );
+}

@@ -1139,9 +1139,11 @@ fn m6_embedded_compiler_payload_matches_canonical_and_runs_from_cold_cache() {
     ];
     let builtin_boundary_test = repository.join("test/forms/builtin-type-boundaries.test.js");
     let nested_clause_test = repository.join("test/forms/nested-clause-boundaries.test.js");
+    let ordinary_formals_test = repository.join("test/forms/ordinary-formal-boundaries.test.js");
     let mut public_preparation_tests = public_tests.to_vec();
     public_preparation_tests.push(builtin_boundary_test.clone());
     public_preparation_tests.push(nested_clause_test.clone());
+    public_preparation_tests.push(ordinary_formals_test.clone());
 
     // Prepare the full test graph before enforcing cached-only execution.
     // Compiler materialization alone does not cache assertion dependencies.
@@ -1261,5 +1263,39 @@ fn m6_embedded_compiler_payload_matches_canonical_and_runs_from_cold_cache() {
     assert!(
         nested_output.contains("ok | 1 passed (2 steps)") && nested_output.contains("0 failed"),
         "M6 materialized nested selector route must run exactly one test with two compiler cases; output: {nested_output}"
+    );
+
+    let mut strict_ordinary_formals = Command::new(&deno);
+    strict_ordinary_formals
+        .current_dir(&repository)
+        .env("DENO_DIR", &deno_dir)
+        .env("NO_COLOR", "1")
+        .args(["test", "-A", "--cached-only", "--no-prompt", "--config"])
+        .arg(&config_path)
+        .arg(&ordinary_formals_test);
+    record_command(
+        "m6-ordinary-formals-materialized",
+        &strict_ordinary_formals,
+        None,
+    );
+    let ordinary_formals_result = strict_ordinary_formals
+        .output()
+        .expect("run ordinary formal tests against the materialized package");
+    record_output("m6-ordinary-formals-materialized", &ordinary_formals_result);
+    assert_eq!(
+        ordinary_formals_result.status.code(),
+        Some(0),
+        "M6 materialized ordinary formal route failed: {:?}",
+        ordinary_formals_result.stderr
+    );
+    let ordinary_formals_output = format!(
+        "{}{}",
+        String::from_utf8_lossy(&ordinary_formals_result.stdout),
+        String::from_utf8_lossy(&ordinary_formals_result.stderr)
+    );
+    assert!(
+        ordinary_formals_output.contains("ok | 6 passed (7 steps)")
+            && ordinary_formals_output.contains("0 failed"),
+        "M6 materialized ordinary formal route must run six tests across seven steps; output: {ordinary_formals_output}"
     );
 }

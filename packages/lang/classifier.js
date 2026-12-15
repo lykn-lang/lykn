@@ -789,7 +789,7 @@ export function emitSurfaceForm(node, h) {
         callable: "fn",
         occurrence: h.sourceOccurrence ?? node,
       });
-      const prepared = params.map((p) => prepareTypedParam(p, "anonymous"));
+      const prepared = params.map((p) => prepareTypedParam(p, "anonymous", { ordinaryTracking: true }));
       const pNames = prepared.map((p) => p.pattern);
       const typeChecks = prepared.flatMap((p) => p.checks);
       if (typeChecks.length > 0 || node.bodyForms.length > 1) {
@@ -1002,7 +1002,7 @@ export function buildSingleClauseFunc(funcName, funcNameNode, clauseArgs, { gene
   if (argsClause && argsClause.length === 1 && isArray(argsClause[0])) {
     params = parseTypedParams(argsClause[0]);
   }
-  const prepared = params.map((p) => prepareTypedParam(p, funcName));
+  const prepared = params.map((p) => prepareTypedParam(p, funcName, { ordinaryTracking: true }));
   const pNames = prepared.map((p) => p.pattern);
 
   // Build function body statements

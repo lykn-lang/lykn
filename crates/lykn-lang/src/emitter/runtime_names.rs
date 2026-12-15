@@ -166,6 +166,8 @@ pub(super) struct NamePlan {
     renamed: HashMap<BindingId, String>,
     coupled: Vec<(BindingId, BindingId)>,
     declaration_regions: Vec<(ScopeId, ScopeId)>,
+    callable_regions: HashMap<Vec<usize>, (ScopeId, ScopeId)>,
+    parameter_body_var_ids: HashSet<BindingId>,
     embedded_roots: HashMap<Vec<usize>, Range<usize>>,
     embedded_indices: HashMap<Vec<usize>, Vec<EmbeddedIndex>>,
     opaque: Vec<OpaqueObservation>,
@@ -181,6 +183,24 @@ pub(super) struct NamePlan {
     catch_pattern_paths: Vec<Vec<usize>>,
     ordinary_pattern_paths: Vec<Vec<usize>>,
     diagnostic: Option<Diagnostic>,
+}
+
+pub(super) fn parameter_body_copy_names(callable: &SExpr) -> Result<Vec<String>, String> {
+    let plan = NamePlan::build_lexical(std::slice::from_ref(callable))?;
+    let Some((param_scope, _)) = plan.callable_regions.get(&[0][..]) else {
+        return Ok(Vec::new());
+    };
+    let mut names = plan
+        .parameter_body_var_ids
+        .iter()
+        .filter_map(|binding| {
+            (plan.bindings[binding.0].owner == *param_scope)
+                .then(|| plan.bindings[binding.0].raw.clone())
+        })
+        .collect::<Vec<_>>();
+    names.sort();
+    names.dedup();
+    Ok(names)
 }
 
 #[derive(Debug)]
@@ -239,15 +259,20 @@ struct ShorthandItem {
 
 impl NamePlan {
     pub(super) fn build(forms: &[SExpr]) -> Result<Self, String> {
-        let mut plan = Self::default();
-        let module = plan.new_scope(None, None, None);
-        plan.visit_sequence(forms, &[], 0, module)?;
+        let mut plan = Self::build_lexical(forms)?;
         plan.collect_inline_exports(forms);
         plan.collect_live_exports(forms);
         plan.collect_bare_exports(forms);
         plan.allocate_names();
         plan.allocate_label_names();
         plan.check_opaque_conflicts();
+        Ok(plan)
+    }
+
+    fn build_lexical(forms: &[SExpr]) -> Result<Self, String> {
+        let mut plan = Self::default();
+        let module = plan.new_scope(None, None, None);
+        plan.visit_sequence(forms, &[], 0, module)?;
         Ok(plan)
     }
 
@@ -472,6 +497,7 @@ impl NamePlan {
                 // its emitted spelling to the parameter's implicit copy.
                 let body_binding = self.declare(env, raw, path);
                 self.couple(parameter, body_binding);
+                self.parameter_body_var_ids.insert(parameter);
                 return body_binding;
             }
         } else if let Some(parent) = self.scopes[env.0].parent
@@ -484,6 +510,7 @@ impl NamePlan {
             }
             self.resolved.insert(path.to_vec(), id);
             self.roles.insert(path.to_vec(), OccurrenceRole::Definition);
+            self.parameter_body_var_ids.insert(id);
             return id;
         }
         self.declare(env, raw, path)
@@ -499,6 +526,7 @@ impl NamePlan {
                 if let Some(parameter) = self.scopes[params.0].bindings.get(raw).copied() {
                     let function_binding = self.declare(env, raw, path);
                     self.couple(parameter, function_binding);
+                    self.parameter_body_var_ids.insert(parameter);
                     return function_binding;
                 }
             } else if let Some(params) = self.scopes[env.0].parent
@@ -509,6 +537,7 @@ impl NamePlan {
                 }
                 self.resolved.insert(path.to_vec(), id);
                 self.roles.insert(path.to_vec(), OccurrenceRole::Definition);
+                self.parameter_body_var_ids.insert(id);
                 return id;
             }
         }
@@ -1814,6 +1843,8 @@ impl NamePlan {
         }
         let body_scope =
             self.new_var_scope(param_scope, has_parameter_expression.then_some(param_scope));
+        self.callable_regions
+            .insert(path.to_vec(), (param_scope, body_scope));
         self.declaration_regions.push((param_scope, body_scope));
         let body = args.get(body_index..).unwrap_or_default();
         self.label_boundaries.push(self.active_labels.len());
@@ -1839,6 +1870,8 @@ impl NamePlan {
         }
         let body_scope =
             self.new_var_scope(param_scope, has_parameter_expression.then_some(param_scope));
+        self.callable_regions
+            .insert(path.to_vec(), (param_scope, body_scope));
         self.declaration_regions.push((param_scope, body_scope));
         let body = args.get(1..).unwrap_or_default();
         self.label_boundaries.push(self.active_labels.len());
