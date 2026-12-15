@@ -31,6 +31,22 @@ parallel after this pin.
 | JSON/YAML authoring and data boundaries | Original JSON decoder research, recursive/value/interop checks, format semantics, optional module packaging and guide/Book/human review remain Project07's obligations. Re-pin original tests to accepted compiler inputs. Project11 can use the use cases and conclusions as evidence. | [Project07 roadmap](../../../../project07-core-library-research/project-plan.md), [Arc02 authoring](../../../../project07-core-library-research/arc02-lykn-authoring-evidence/arc-plan.md), [Arc03 findings](../../../../project07-core-library-research/arc03-findings-and-integration/arc-plan.md) |
 | htmx applied ADT caller | Project09 Arc07 S01 independently proves owner-local matching through the real build/dist fixture and in-app browser on `72c7e3e5`. HA-03/04 remain open. The S02 reference receipt is upstream-only and the product caller or evidence-backed no-op remains unestablished at this scan. Imported matching belongs to Arc06 if an actual call path needs it. | [Project09 Arc07 ledger](../../../../project09-htmx-port/arc07-exported-adt-compatibility/ledger.md), [S01 independent verification](../../../../project09-htmx-port/arc07-exported-adt-compatibility/slice01-compiler-and-package-witness/cdc-verification.md) |
 
+## Runtime constructor reproduction from Slice 26
+
+On `release/0.6.x` at `5718221306e695cb4cc4d126e5c3e570d6d1f2a7`,
+native `lykn check examples/surface/data-types.lykn` succeeds. With Deno
+2.9.6 and the real locally built `@lykn/consl`, running the same example
+exits 1 at the first `Some(42)` call with `ReferenceError: Some is not
+defined`. The example describes Option as auto-imported. The prelude
+registers its constructors for analysis, while the emitted module needs a
+runtime binding for construction.
+
+This reproduces the existing prelude finding in a shipped example. Route
+the example’s runtime and documentation correction through the deferred
+Option/Result work. Slice 26 covers explicit match fallbacks.
+[Discovery D-2612-SOME](../../../../backlog/discoveries.md#d-2612-some--adt-example-calls-an-unbound-some-constructor) ·
+[Pinned example](https://github.com/lykn-lang/lykn/blob/5718221306e695cb4cc4d126e5c3e570d6d1f2a7/examples/surface/data-types.lykn)
+
 ## Reconciled historical items
 
 - **NPAT and ZVAR.** D-2611-NPAT and D-2611-ZVAR captured genuine nested
