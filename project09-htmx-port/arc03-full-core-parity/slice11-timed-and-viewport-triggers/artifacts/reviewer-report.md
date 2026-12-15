@@ -52,6 +52,7 @@ timed declarations remain owned by this slice. This finding authorizes no
 claim about an implementation, generated package, browser result or TT
 acceptance. Those require the frozen candidate, exact package/gate evidence,
 and root's actual native receipts followed by independent final review.
+
 ## Frozen c9 source and emitted-code review (provisional)
 
 I reviewed immutable source `c9ccdb5168e410aa0fbfa2757dfa6dae1dc451fc` against
@@ -85,3 +86,75 @@ This review is limited to source and compiler output. It establishes no
 generated package, browser behavior, timer/geometry result, or TT-row pass.
 Exact build/dist/manifest/graph/IIFE checks and root's real native receipts
 remain necessary before any implementation acceptance.
+
+## First native batch review (partial; no TT-row acceptance)
+
+I reviewed the first frozen native batch at fixture pin
+`111b5078dfb1ce1e3e81f89c841f72ae93a0038f` and the sealed root receipt,
+SHA-256 `85ca4478d36478d418ea1bdde3ebcbb312f8a02b93e34ba687c4ea4041423598`.
+The fixture lineage is source-equivalent: the pre-CUA `0ef06fbe` page had two
+load filter strings with spaces that did not exercise the pinned 996/1004
+syntax; `56b6e4fb` changed only those literals to `load[true]` and `load[false]`.
+That pin's actual graph then exposed two compiler-emitted `value = if (...)`
+syntax errors before any browser action. The next pre-CUA pin `111b5078` changed
+only those two zero-helper updates to statement `if` branches with the same
+count-or-zero resets. It has no `reset! ... (if ...)` residue. These were
+fixture/parser and emitted-form issues, not timed product/browser failures.
+
+The fixture diff from c9 contains six new Lykn example modules; runtime and
+README product inputs are unchanged. Root linked the actual ESM/global/observer
+graphs from freshly fetched concrete module URLs and matched the served runtime
+and genuine classic IIFE to the c9 package proof. The package proof remains
+applicable to the same staged product bytes: build/dist passed, the generated
+manifest consumer and no-import control ran against their actual graphs, and
+the staged adapter produced its two-module IIFE. The staged README is the
+repository-root README copied by `dist`; it is distinct from
+`lib/htmx/README.md`, whose revised source text was reviewed separately. Exact
+111b no-dist `make test-suite` and canonical `make check` both passed on a clean
+checkout (1,662 tests/76 steps; Make also 482 docs, build and lint). The earlier
+sandbox-restricted run with 15 subprocess I/O failures remains preserved;
+the permitted native subprocess run is the passing result. No fixture file was
+staged into the package.
+
+The retained root trace supports the bounded observed behaviors in all three
+modes. All 18 emitted automated observations passed with identical vectors.
+One genuine in-app `Run` click plus separate genuine native delay/throttle
+button clicks were used in each mode; the 100 ms control delays measured
+100.20–100.60 ms, and the leading throttle event preceded the click's document
+bubble observation by 0.20–0.30 ms. The 21 programmatic click calls and 20
+observed bubbled clicks reconcile with the consumed trailing-space action.
+There were 18 automated-case GETs, two native-control GETs and six poll GETs
+per mode, plus the explicitly incidental fixed-element reveal GET. Those
+receiver classes are not silently counted as completed source cases.
+
+I checked the case-specific trace against the original bodies. For 996, the
+actual target text is `Load Me!` at after-process and beforeSwap, then `Loaded!`
+at afterSwap; for 1004 it remains `Load Me!` through process/final readback,
+with no request or swap. The 271 and 1343 beforeSwap/afterSwap values are
+`0,1`/`1,2`, with undefined initial load `triggeringEvent` and actual click on
+the later request. The positive 770 afterSwap trace records `Requests: 1` then
+`Requests: 2`; this supplies the original final DOM scalar under the documented
+same-task pair adaptation, without treating it as an emitted automated row.
+For 839, the real burst starts empty, the first response swaps `Requests: 1`,
+and the subsequent click preserves that immediate state; the later cleanup
+request is extra evidence. Both zero cases' retained afterSwap traces show
+`Requests: 1, 2, 3, 4` in order, with corresponding beforeSwap states empty,
+1, 2, 3. These trace scalars reconcile the original intermediate assertions
+without inflating the 18 automated-row count.
+
+The poll receiver shows six real requests with origin statuses
+`200,200,200,200,200,286` and undefined request `triggeringEvent`. That does
+not establish accepted-versus-no-swap286 cancellation, exact polling tick
+boundaries, or timeout removal; those remain pending. The incidental fixed
+1080 request also does not establish the original fixed geometry/initial-state
+assertions. Root marks 18 later rows pending, including poll cancellation,
+revealed/intersection, inserted load, API re-init and wildcard follow-through.
+
+This batch supports the specific executed load/filter, ordinary delay/throttle
+and zero-interval observations, and the native100ms controls. It does not close
+TT-01 (naked delayed trigger and other cases remain), TT-02 (inserted load and
+follow-through remain), TT-03 (286 no-swap/cancel boundary and timeout cleanup
+remain), TT-04 (the complete revealed population remains), TT-05 (intersection
+root/threshold/error cases remain), or TT-06 (the full23-case/follow-through
+map and final package/regression review remain). No TT row or S11 completion is
+accepted by this partial batch.
