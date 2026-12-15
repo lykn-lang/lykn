@@ -85,3 +85,18 @@ and recompiled once.14 preceded the successor commit/link/native handoff, not
 the initial two source edits. CDC's direct-edit then written-prompt sequence
 caused this ordering; it is not retroactive Operator approval or an authority
 to rewrite history. Preserve the old candidate and proceed by normal successor.
+
+Actual A09 upstream at2a45f2ea is31/37, candidates unrun/74zero. Six filter/
+absent-control forms lost all native inputs when run-request cleared its own
+target before clicking; actual six empty POSTs explain the failed snapshots.
+Other31 checks passed. Root primary39916f29 and exact terminal histories remain
+preserved. This is fixture owner/target overlap, not a product defect. CDC's
+clear-before-click instruction and final review missed the destructive alias.
+
+Iteration15 issues the explicitly authorized one evidence-led runner-only retry:
+clear only a distinct disjoint target; passively verify native named controls
+remain3/1 for the six cases; retain every previous predicate. CC stopped owned
+26474/session43949 and source is clean2a45 before edits. Corrective count3/5;
+this specific one-retry limit still requires HOLD if an unexpected result
+persists, regardless of nominal spare cap. All runs in-app, reference first,
+candidates conditional. No product change, scope waiver or later source.

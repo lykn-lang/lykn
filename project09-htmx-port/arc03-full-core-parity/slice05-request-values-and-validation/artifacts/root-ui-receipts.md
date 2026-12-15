@@ -483,3 +483,33 @@ Raw snapshots and assets are in
 upstream `47f33439ee629ff2a4a44bc9a7eb899a4db4f2df7b548ef1908891603413a051`,
 ESM `4f5494cf07adb0a50bd0b88ff0d94f8b4b1b66dbfd1acf34344909497caab375`,
 classic `649d4b9c1f47a6bef0ed462f850aea167693a160b9c468e19cf26886e539f63d`.
+
+## First collector reference run
+
+Exact source `2a45f2eaf6b26fd667a3efc715aeaf2e035b135a` served
+runner SHA256 `11abc63374c6c7b4e35b74084ac1b4c83b5becf4d546ea528e3a38813f01dea9`.
+I verified all nine SHA256s against the frozen handoff and confirmed
+111 initial empty receivers. One Run in-app at
+`s05-a09-census-upstream-01` completed **31/37** with no console
+warnings or errors. The terminal origin histories showed 12 POSTs,
+three GETs and 25 getter-only zero keys. Both candidate modes were
+unopened and their 74 receiver keys remained at zero.
+
+The five filter cases (params11, params29, params47, params65, params83)
+and absent-filter control all issued empty POSTs, swapped the expected
+response and reported native alias/distinct identities. Every observed
+named field was null through both FormData references. For these six,
+the helper's response target was the request-owning form itself.
+`run-request` assigned `output.textContent = ""` before clicking that
+form, removing its inputs. The response reset is needed for the shared
+response node. The six fresh form targets already have an unused
+response state and carry named inputs that must survive until the
+native click. This explains the six matching upstream failures with
+one fixture fault.
+
+Raw initial and terminal counts and served bytes are in
+`/private/tmp/lykn-p09-s05-confirm.YuNSdd/a09-native/`. Terminal
+manifest SHA256 is
+`a4eb4b0d958cc2f01f3d218046d68de6df88ac64554fd9f9ca72dc2563c709be`.
+I released the lease for an evidence-led fixture correction with fresh
+run keys and an upstream-first retest.
