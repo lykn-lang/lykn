@@ -123,7 +123,7 @@ button clicks were used in each mode; the 100 ms control delays measured
 100.20–100.60 ms, and the leading throttle event preceded the click's document
 bubble observation by 0.20–0.30 ms. The 21 programmatic click calls and 20
 observed bubbled clicks reconcile with the consumed trailing-space action.
-There were 18 automated-case GETs, two native-control GETs and six poll GETs
+There were 17 automated-case GETs, two native-control GETs and six poll GETs
 per mode, plus the explicitly incidental fixed-element reveal GET. Those
 receiver classes are not silently counted as completed source cases.
 
