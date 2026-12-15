@@ -2113,4 +2113,4 @@
       (bind final-status (if native-controls-timed-out "Native controls timed out" (if (express passed) "Complete" "Failed")))
       (set! status:textContent final-status)))))
 
-(exports run run-native-regressions run-native-cancellations run-parser-cache-vectors)
+(exports run run-native-regressions run-native-cancellations run-parser-cache-vectors run-changed-dom)
