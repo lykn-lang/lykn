@@ -315,3 +315,10 @@ requires separate authority.
   positive-mutation/cancellation oracle and caller-readiness boundary. Keep
   actual adoption/no-op, candidate delivery and composition open on the absent
   approved Arc02 caller; preserve the concurrently added Arc08 scope unchanged.
+
+Current execution update, 2026-12-15: Arc03 Slice11 is locally accepted at
+ eb1d2ddd; the Operator next commissioned Slice05 request values/validation in
+continuous Autonomous Mode with the same selected roles. Its initial A batch
+starts on the existing dedicated source lease. The full core denominator and
+other arcs, including concurrent Arc08, retain their recorded status; no release,
+integration or publication is authorized by this update.

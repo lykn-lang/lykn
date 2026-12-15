@@ -48,3 +48,9 @@ console messages versus candidate DOM-only errors retain existing06/FC-03
 ownership. No ordinary core or shared helper requirement is silently waived.
 The latest turn ends here without05 source; full arc/project acceptance and
 integration/publication remain separately gated.
+
+The subsequent Operator assignment opens05 at clean eb1d2ddd under the same
+roles and compilerfede/419e. Its six RV rows start open; primary143 plus mixed
+path/line assertions remain mapped. S11's completed acceptance/old cap records
+are preserved. The prior turn's no05-dispatch endpoint is superseded solely for
+the commissioned05 work; full arc composition and external actions stay gated.

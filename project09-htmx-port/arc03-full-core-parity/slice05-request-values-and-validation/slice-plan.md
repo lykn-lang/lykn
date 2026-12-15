@@ -1,0 +1,109 @@
+---
+status: active
+version: "1.0"
+depends-on: [slice11-timed-and-viewport-triggers]
+blocks: [slice06-request-coordination-and-failures]
+---
+
+# Request values and validation
+
+The Operator explicitly commissioned Slice05 after accepted S11, in the same
+Autonomous Mode: Sol6.1/high CDC, Luna6/high implementation and distinct review.
+This supersedes the earlier turn's no-S05-dispatch endpoint. Continue this slice
+through independent acceptance or a concrete blocker; no per-batch approval is
+needed. No integration, synchronization, rebase, push, release or remote CI.
+
+Canonical planning is this existing planning worktree. Sole source author is
+arc03_timed_cc in /Users/oubiwann/lab/lykn/lang/.worktrees/project09-arc03-core,
+branch codex/project09-arc03-core-parity-timed-verified, clean entry
+ eb1d2dddb8130103ff2c6f62331540eb06f90020. arc03_review is independent; root owns
+real ChatGPT in-app browser interactions and isolated exact Make/package gates.
+All contributors preserve concurrent Project03/Arc08 and unrelated changes.
+
+## Capability and population
+
+Complete include/params/vals/vars, FormData proxy/coercion, successful controls,
+related/associated forms, files/multipart, validation, request options/headers,
+confirmation/prompt and public htmx.values composition. Primary denominator is
+143 declarations: parameters34, include29, vals26, vars11, headers12, confirm7,
+params5, request2, prompt2, validation15. The immutable inventory and mixed-file
+allocation are in artifacts/source-assertion-map.md. These are declarations,
+not assertion/pass totals. Each body and assertion must have explicit evidence
+or an actual named future owner; full862+one skip core parity remains open.
+
+Use three original capability batches within this slice (not budget resets):
+A collection/include/filter/proxy/public values; B evaluated values/headers;
+C validation, multipart, request options and real dialogs. Parameters' multipart
+and request-method configuration cases may close with C, not through A's count.
+Mixed ajax/API/events/shadow assertions are reconciled before their dependent
+batch, with a permanent path/line allocation. Read all bodies of each batch
+before editing it. A starts now; later batch directives freeze any remaining
+consequential details before dependent edits. Do not wait to translate all
+later bodies before delivering A's usable product and native paired witness.
+
+## Engineering decisions
+
+Retain owner-local runtime helpers and the existing actual FormData proxy;
+replace the shallow collector with the pinned processInputValue/getInputValues
+pipeline: processed Element identity, separate normal/priority FormData, native
+form.elements + FormData(form), duplicate removal, native files, form priority,
+submitter selection and existing detached override/value distinction. Resolve
+includes via existing extended query/inheritance substrate, including this and
+inherit, and descendants of non-form includes. Apply hx-params to a distinct
+filtered FormData while preserving actual unfiltered config values. Keep source
+ordering and repeated pair ordering; no generic serialization replacement.
+
+Expose htmx.values(element, verb) through the same collector, defaulting falsy
+verb to post, returning the live FormData proxy exactly as upstream. No other
+public API is implied; mod.lykn need not invent a named export absent upstream.
+Do not force an ADT, helper module split or a compiler change. Validation hooks
+and errors must eventually use this same collector; do not implement a parallel
+fixture-only values engine. Preserve existing proxy generic return undefined,
+one-value push append, delete/reappend semantics and native binding/coercion.
+
+B follows source getValuesForElement/maybeEval ordering and inheritance, JSON
+versus JS prefixes, allowEval, actual Event/this and local override. C follows
+native validity/reporting, formNoValidate/noValidate, real native dialogs and
+native multipart. Full timeouts/queue/abort/URL-security policy stays06; boost
+and extension callbacks/public helpers keep08/09 ownership. Any shared original
+assertion not executable through its public method remains explicitly mapped.
+No scope is silently reduced to the first request path.
+
+All research/helper/observer/validator/JSON/command-construction logic is Lykn.
+No Python execution or temporary exception exists; no handwritten JS/Node/Ruby,
+mocks/fake XHR/clocks/services/CLI, or second external behavior implementation.
+Immutable upstream JS strings are test data only. Ordinary benign local values,
+forms, headers and defensive fixes are authorized. Never author exploit inputs,
+reproduce vulnerabilities or perform offensive tests.
+
+## Acceptance and gates
+
+Pair pinned upstream2.0.11 and actual packaged ESM/genuine classic on real DOM,
+FormData, native XHR/HTTP, timers and controls. Distinguish native root actions,
+programmatic real DOM actions and passive observations. Rejected controls need
+actual zero origin hits plus the real stage/DOM/error cause, not an empty count
+alone. Capture scalar properties/identity/presence, not stringify cyclic detail.
+Await actual completion, not merely receiver arrival. Preserve raw failures.
+
+Compile with audited CLI419ea3e from opening compilerfede5999, not current
+release57182213. Deno2.9.6 is pinned. Current compiler is sufficient until real
+evidence proves a blocker. Build/dist actual lib/htmx, keep fixtures outside the
+package output, fresh generated-manifest consumer and cold/no-import graph,
+actual staged ESM and adapter-derived IIFE. Root final exact absent-dist
+make test-suite and make check are required. Full served HTTP driver graphs
+must link their actual dependencies with concrete URL reload, no externals,
+before any CUA handoff. Syntax check alone is insufficient.
+
+Five corrective returns are available for this new slice, independent of S11's
+preserved exhausted/approved history. Original capability batches are not
+corrective cycles; post-freeze defects remain counted. Exhaustion requires an
+explicit Operator decision before another affected repair. No informal retry.
+
+Author readiness: inspected eb1 collector/proxy/request/public exports and exact
+upstream helpers/tests for A; applied source-first Lykn boundaries, native form
+semantics and real verification. The old collector misses includes/dedup and
+priority composition; paired conflicting-name and duplicate/include controls
+falsify a superficial fix. Public values shares the real collector. Later
+mixed bodies and B/C detailed directives remain explicitly pending before their
+source phases, rather than assumed read. cc-prompt.md contains the executable
+A recipe, exact reading manifest and source allowlist.

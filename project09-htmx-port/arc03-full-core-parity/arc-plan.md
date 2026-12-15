@@ -278,3 +278,15 @@ Shared method09, queue06 and actual console-log forwarding difference06/FC03
 remain explicit. Productc9 unchanged-input package proofs and current exact
 eb1 gates are distinguished. Full862ordinary+1skip/catalog/arc composition and
 separate SSE/delivery/adoption are still open; no integration/publication occurs.
+
+## Slice05 execution update, 2026-12-15
+
+The Operator explicitly commissioned request-values05 after completed11,
+superseding the preceding turn's no05-source endpoint. The existing clean
+ eb1d2ddd timed-verified source lease transfers to the same Luna6/high CC for
+[Slice05](slice05-request-values-and-validation/slice-plan.md), with distinct
+Luna6/high review, Sol6.1/high CDC and root native browser/exact gates. Current
+implementation authority is the new explicit S05 allowlist in its cc-prompt,
+not historical11-only scope. Primary143 plus mixed assertion ownership is
+permanent; original A/B/C capability batches do not reset the five-return cap.
+All arc rows stay open; no source integration or publication is authorized.

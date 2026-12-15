@@ -1,0 +1,143 @@
+test/attributes/hx-params.js:11:  it('none excludes all params', function() {
+test/attributes/hx-params.js:29:  it('"*" includes all params', function() {
+test/attributes/hx-params.js:47:  it('named includes works', function() {
+test/attributes/hx-params.js:65:  it('named exclude works', function() {
+test/attributes/hx-params.js:83:  it('named exclude works  w/ data-* prefix', function() {
+test/attributes/hx-include.js:11:  it('By default an input includes itself', function() {
+test/attributes/hx-include.js:24:  it('non-GET includes closest form', function() {
+test/attributes/hx-include.js:37:  it('non-GET includes closest form and overrides values included that exist outside the form', function() {
+test/attributes/hx-include.js:53:  it('GET does not include closest form by default', function() {
+test/attributes/hx-include.js:66:  it('Single input not included twice when in form', function() {
+test/attributes/hx-include.js:79:  it('Two inputs are included twice when they have the same name', function() {
+test/attributes/hx-include.js:95:  it('Two inputs are included twice when in form when they have the same name', function() {
+test/attributes/hx-include.js:111:  it('Input not included twice when it explicitly refers to parent form', function() {
+test/attributes/hx-include.js:126:  it('Input can be referred to externally', function() {
+test/attributes/hx-include.js:139:  it('Input can be referred to externally and then via a form then it will only be included once', function() {
+test/attributes/hx-include.js:152:  it('checkbox can be referred to externally', function() {
+test/attributes/hx-include.js:165:  it('files input can be referred to externally', function() {
+test/attributes/hx-include.js:177:  it('properly handles multiple select input referred to externally', function() {
+test/attributes/hx-include.js:207:  it('properly handles multiple select input referred to externally and then via a form then it will only be included once', function() {
+test/attributes/hx-include.js:237:  it('Two inputs can be referred to externally', function() {
+test/attributes/hx-include.js:252:  it('A form can be referred to externally', function() {
+test/attributes/hx-include.js:269:  it('By default an input includes itself w/ data-* prefix', function() {
+test/attributes/hx-include.js:282:  it('If the element is not includeable, its descendant inputs are included', function() {
+test/attributes/hx-include.js:296:  it('The `closest` modifier can be used in the hx-include selector', function() {
+test/attributes/hx-include.js:311:  it('The `this` modifier can be used in the hx-include selector', function() {
+test/attributes/hx-include.js:326:  it('Multiple extended selectors can be used in hx-include', function() {
+test/attributes/hx-include.js:348:  it('hx-include processes extended selector in between standard selectors', function() {
+test/attributes/hx-include.js:370:  it('hx-include processes nested standard selectors correctly', function() {
+test/attributes/hx-include.js:394:  it('hx-include processes wrapped next/previous selectors correctly', function() {
+test/attributes/hx-include.js:418:  it('hx-include processes wrapped closest selector correctly', function() {
+test/attributes/hx-include.js:438:  it('`inherit` can be used to expand parent hx-include', function() {
+test/attributes/hx-include.js:456:  it('`inherit` can be used to expand multiple parents hx-include', function() {
+test/attributes/hx-include.js:478:  it('`inherit` chain breaks properly', function() {
+test/attributes/hx-include.js:500:  it('`inherit` syntax regex properly catches keyword', function() {
+test/core/parameters.js:12:  it('Input includes value', function() {
+test/core/parameters.js:18:  it('Input includes value on get', function() {
+test/core/parameters.js:24:  it('Input includes form', function() {
+test/core/parameters.js:32:  it('Input doesnt include form on get', function() {
+test/core/parameters.js:40:  it('non-input includes form', function() {
+test/core/parameters.js:47:  it('non-input doesnt include form on get', function() {
+test/core/parameters.js:54:  it('Basic form works on get', function() {
+test/core/parameters.js:61:  it('Basic form works on non-get', function() {
+test/core/parameters.js:68:  it('Double values are included as array', function() {
+test/core/parameters.js:75:  it('Double values are included as array in correct order', function() {
+test/core/parameters.js:82:  it('Double empty values are included as array in correct order', function() {
+test/core/parameters.js:88:  it('hx-include works with form', function() {
+test/core/parameters.js:96:  it('hx-include works with input', function() {
+test/core/parameters.js:104:  it('hx-include works with two inputs', function() {
+test/core/parameters.js:112:  it('hx-include works with two inputs, plus form', function() {
+test/core/parameters.js:120:  it('correctly URL escapes values', function() {
+test/core/parameters.js:127:  it('form includes last focused button', function(done) {
+test/core/parameters.js:144:  it('form includes last focused submit', function(done) {
+test/core/parameters.js:161:  it('form does not include button when focus is lost', function() {
+test/core/parameters.js:173:  it('form does not include button when focus is lost outside of form', function() {
+test/core/parameters.js:185:  it('form includes button name and value if button has nested elements when clicked', function() {
+test/core/parameters.js:193:  it('it puts GET params in the URL by default', function() {
+test/core/parameters.js:203:  it('it puts GET params in the body if methodsThatUseUrlParams is empty', function() {
+test/core/parameters.js:220:  it('it puts DELETE params in the body by default', function() {
+test/core/parameters.js:231:  it('it puts DELETE params in the URL if methodsThatUseUrlParams contains "delete"', function() {
+test/core/parameters.js:247:  it('Input within disabled fieldset is excluded', function() {
+test/core/parameters.js:254:  it('formdata works along web components', function() {
+test/core/parameters.js:284:  it('formdata works with null values', function() {
+test/core/parameters.js:292:  it('formdata can be used to construct a URLSearchParams instance', function() {
+test/core/parameters.js:300:  it('order of parameters follows order of input elements', function() {
+test/core/parameters.js:318:  it('order of parameters follows order of input elements with POST', function() {
+test/core/parameters.js:337:  it('file is correctly uploaded with file input', function() {
+test/core/parameters.js:365:  it('file is not uploaded with blank filename', function() {
+test/core/parameters.js:392:  it('file is correctly uploaded with htmx.ajax', function() {
+test/attributes/hx-request.js:11:  it('basic hx-request timeout works', function(done) {
+test/attributes/hx-request.js:28:  it('hx-request header works', function() {
+test/attributes/hx-headers.js:11:  it('basic hx-headers works', function() {
+test/attributes/hx-headers.js:22:  it('basic hx-headers works with braces', function() {
+test/attributes/hx-headers.js:33:  it('multiple hx-headers works', function() {
+test/attributes/hx-headers.js:45:  it('hx-headers can be on parents', function() {
+test/attributes/hx-headers.js:57:  it('hx-headers can override parents', function() {
+test/attributes/hx-headers.js:69:  it('hx-headers overrides inputs', function() {
+test/attributes/hx-headers.js:81:  it('basic hx-headers javascript: works', function() {
+test/attributes/hx-headers.js:92:  it('hx-headers works with braces', function() {
+test/attributes/hx-headers.js:103:  it('multiple hx-headers works with javascript', function() {
+test/attributes/hx-headers.js:115:  it('hx-headers can be on parents with javascript', function() {
+test/attributes/hx-headers.js:127:  it('hx-headers can override parents with javascript', function() {
+test/attributes/hx-headers.js:139:  it('hx-headers overrides inputs with javascript', function() {
+test/attributes/hx-confirm.js:14:  it('prompts using window.confirm when hx-confirm is set', function() {
+test/attributes/hx-confirm.js:24:  it('stops the request if confirm is cancelled', function() {
+test/attributes/hx-confirm.js:34:  it('uses the value of hx-confirm as the prompt', function() {
+test/attributes/hx-confirm.js:44:  it('should prompt when htmx:confirm handler calls issueRequest', function() {
+test/attributes/hx-confirm.js:58:  it('should include the question in htmx:confirm event', function() {
+test/attributes/hx-confirm.js:71:  it('should allow skipping built-in window.confirm when using issueRequest', function() {
+test/attributes/hx-confirm.js:89:  it('should allow htmx:confirm even when no hx-confirm is set', function() {
+test/attributes/hx-vars.js:11:  it('basic hx-vars works', function() {
+test/attributes/hx-vars.js:23:  it('hx-vars works with braces', function() {
+test/attributes/hx-vars.js:35:  it('multiple hx-vars works', function() {
+test/attributes/hx-vars.js:48:  it('hx-vars can be on parents', function() {
+test/attributes/hx-vars.js:61:  it('hx-vars can override parents', function() {
+test/attributes/hx-vars.js:74:  it('hx-vars overrides inputs', function() {
+test/attributes/hx-vars.js:87:  it('basic hx-vars can be unset', function() {
+test/attributes/hx-vars.js:104:  it('basic hx-vars with braces can be unset', function() {
+test/attributes/hx-vars.js:121:  it('multiple hx-vars can be unset', function() {
+test/attributes/hx-vars.js:138:  it('unsetting hx-vars maintains input values', function() {
+test/attributes/hx-vars.js:155:  it('is not evaluated when allowEval is false', function() {
+test/attributes/hx-prompt.js:11:  it('hx-prompt should set request header to prompt response', function() {
+test/attributes/hx-prompt.js:25:  it('hx-prompt that is cancled returns null and blocks the request', function() {
+test/core/validation.js:11:  it('HTML5 required validation error prevents request', function() {
+test/core/validation.js:28:  it('Novalidate skips form validation', function() {
+test/core/validation.js:41:  it('Validation skipped for indirect form submission', function() {
+test/core/validation.js:55:  it('Formnovalidate skips form validation', function() {
+test/core/validation.js:69:  it('HTML5 pattern validation error prevents request', function() {
+test/core/validation.js:87:  it('Custom validation error prevents request', function() {
+test/core/validation.js:105:  it('Custom validation error prevents request for unticked checkboxes', function() {
+test/core/validation.js:123:  it('Custom validation error prevents request for unselected radiogroups', function() {
+test/core/validation.js:141:  it('hyperscript validation error prevents request', function() {
+test/core/validation.js:161:  it('calls htmx:validation:failed on failure', function() {
+test/core/validation.js:179:  it('foucuses on first invalid input and reports error to user when reportValidityOfForms true', function() {
+test/core/validation.js:201:  it('no focus on first invalid input or report errors when reportValidityOfForms false', function() {
+test/core/validation.js:222:  it('can prevent reportValidity with preventDefault when reportValidityOfForms true', function() {
+test/core/validation.js:245:  it('calls htmx:validation:halted on failure', function() {
+test/core/validation.js:265:  it('hx-validate can prevent a single input from submitting', function() {
+test/attributes/hx-vals.js:11:  it('basic hx-vals works', function() {
+test/attributes/hx-vals.js:23:  it('basic hx-vals works with braces', function() {
+test/attributes/hx-vals.js:35:  it('multiple hx-vals works', function() {
+test/attributes/hx-vals.js:48:  it('Dynamic hx-vals using spread operator works', function() {
+test/attributes/hx-vals.js:65:  it('hx-vals can be on parents', function() {
+test/attributes/hx-vals.js:78:  it('hx-vals can override parents', function() {
+test/attributes/hx-vals.js:91:  it('hx-vals overrides inputs', function() {
+test/attributes/hx-vals.js:104:  it('hx-vals overrides hx-vars', function() {
+test/attributes/hx-vals.js:116:  it('basic hx-vals javascript: works', function() {
+test/attributes/hx-vals.js:128:  it('hx-vals works with braces', function() {
+test/attributes/hx-vals.js:140:  it('multiple hx-vals works with javascript', function() {
+test/attributes/hx-vals.js:153:  it('hx-vals can be on parents with javascript', function() {
+test/attributes/hx-vals.js:166:  it('hx-vals can override parents with javascript', function() {
+test/attributes/hx-vals.js:179:  it('hx-vals overrides inputs with javascript', function() {
+test/attributes/hx-vals.js:192:  it('hx-vals treats objects as JSON', function() {
+test/attributes/hx-vals.js:204:  it('basic hx-vals can be unset', function() {
+test/attributes/hx-vals.js:221:  it('basic hx-vals with braces can be unset', function() {
+test/attributes/hx-vals.js:238:  it('multiple hx-vals can be unset', function() {
+test/attributes/hx-vals.js:255:  it('unsetting hx-vals maintains input values', function() {
+test/attributes/hx-vals.js:272:  it('javascript: is not evaluated when allowEval is false', function() {
+test/attributes/hx-vals.js:295:  it('js: is not evaluated when allowEval is false', function() {
+test/attributes/hx-vals.js:318:  it('using js: with hx-vals has event available', function() {
+test/attributes/hx-vals.js:330:  it('using js: with hx-vals has event available when used with a delay', function(done) {
+test/attributes/hx-vals.js:344:  it('hx-vals works with null values', function() {
+test/attributes/hx-vals.js:356:  it('hx-vals works with object values', function() {
+test/attributes/hx-vals.js:368:  it('js: this refers to the element with the hx-vals attribute', function() {
