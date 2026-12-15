@@ -1,5 +1,10 @@
 # Arc01 compiler semantic integrity ledger
 
+2026-12-15 [S26 local close](slice26-explicit-any-match-fallback-census/closing-report.md)
+completes PE-01 through PE-08 at source `425d4c2d` and Book `72fd7b4b`. All 25 sites
+are migrated and independent gates pass. Broader policy, CI-04/05, composition
+and publication gates remain open.
+
 2026-12-15 [S26 iteration01](slice26-explicit-any-match-fallback-census/cc-prompt-iteration01.md):
 Operator accepts migration scope and opens PE-01…08 for plain:any native
 enforcement,25caller migrations and6Book files through independent local close.

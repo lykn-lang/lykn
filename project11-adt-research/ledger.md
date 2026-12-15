@@ -1,5 +1,10 @@
 # Project11 verification ledger
 
+2026-12-15 [S26 local close](../project03-language-evolution/arc01-compiler-semantic-integrity/slice26-explicit-any-match-fallback-census/closing-report.md)
+completes eight production rows at source `425d4c2d` and Book `72fd7b4b`. Native
+fallback enforcement and all measured migrations are accepted locally. Wider
+research, public, library, ABI and human criteria remain open.
+
 2026-12-15: [S26 production iteration](../project03-language-evolution/arc01-compiler-semantic-integrity/slice26-explicit-any-match-fallback-census/cc-prompt-iteration01.md)
 opens PE-01…08 after Operator review: native plain:any fallback enforcement,
 25migrations and6Book files. Some runtime/prelude repair remains separately

@@ -1,21 +1,25 @@
 # S26 census/checkpoint ledger
 
-## Current production iteration01
+## Accepted production iteration01
 
-Operator reviewed OC checkpoint654bac0c and explicitly opens these production
+All eight production rows are done at source `425d4c2d` and Book `72fd7b4b` after
+independent verification. The [closing report](closing-report.md) records the
+exact evidence and limits. This is local acceptance with no publication.
+
+Operator reviewed OC checkpoint `654bac0c` and explicitly opened these production
 rows. [Iteration01](cc-prompt-iteration01.md) owns the exact behavior, paths,
-gates and local-only endpoint; the census rows below remain verified history.
+gates and local-only endpoint. The census rows below remain verified history.
 
 | ID | Criterion | Verify | Status | Evidence/limit |
 | --- | --- | --- | --- | --- |
-| PE-01 | Plain direct resolved:any formals require source fallback, including lexical capture; shadows/aliases/other formal shapes stay outside | Real native red/green and direct/capture/shadow/default/rest/destructured/raw/expanded-macro controls | open | No all-unproved or text-derived domain selector |
-| PE-02 | Unguarded wildcard/binding counts; guarded-only remains partial; one actionable Error at match span | Exact diagnostic/span/suggestion controls; null binding fallback; literal-true guard; unknown-constructor+fallback preservation | open | No new legacy pattern validation/reachability traversal |
-| PE-03 | All existing retained native match regions receive the scoped check | Existing visitor region suite plus applicable:any variants; real macro0:0; quote/bound-head/default writer/conditional controls | open | No emitter/walker redesign or broader provenance |
-| PE-04 | Existing closed proof, warnings and accepted runtime behavior remain compatible | S23/S24/S25 controls, whole accepted JS/runtime parity in both modes, opaque-eval/guard open-policy discriminator | open | Closed-proof invalidation cannot erase open requirement |
-| PE-05 | All25measured sites migrate explicitly across5source files/4guides/4Book caller pages | Original25negative replay; actual refreshed migrated inputs compile0; preserve valid outputs and record extra embedded-test migrations | open | Some runtime issue separately tracked, no prelude repair |
-| PE-06 | Native user routes propagate rejection independently of assertions and cached outputs | check/compile/stripped compile, real warm build/dist/run positive/negative consumer evidence | open | No public/browser/build--browser parity promise |
-| PE-07 | Six paired Book files teach the scoped rule and caller migrations truthfully | Actual native examples/outputs/negatives, targeted real doctests, configured HTML/EPUB/test-build, independent in-app reading | open | No fake KV service; distinguish snippet context/compile from runtime |
-| PE-08 | Required source checks and independent local close are complete | CC and CDC canonical make check; code review, clean exact-path local commits, closing report/retrospective | open | No promotion/push/remoteCI/next opening or parent closure |
+| PE-01 | Plain direct resolved :any formals require source fallback, including capture | Native tests, binding controls and scope review | done | Narrow selector and exclusions verified |
+| PE-02 | Unguarded wildcard or binding counts and guarded-only stays partial | Exact diagnostic, span, suggestion and actual null fallback | done | No added legacy constructor validation |
+| PE-03 | Existing retained native regions receive the scoped check | Real region suite, shared traversal review, macro and contract controls | done | No new walker or writer repair |
+| PE-04 | Closed proof, warnings and accepted runtime remain compatible | Six legacy controls in both modes, 24 compiles, ten runs and root closed-family checks | done | Whole JS and diagnostics preserved |
+| PE-05 | All 25 measured sites migrate | Exactly 25 original diagnostics and 20 migrated inputs compiling successfully | done | Some and Point runtime limits disclosed |
+| PE-06 | Native user routes reject independently of assertions and cached output | Ordinary and stripped modes plus real warm build, dist and run | done | No public or browser policy claim |
+| PE-07 | Six Book sections teach the rule truthfully | Native examples, 17 fence tests, 15 protocol tests, configured renders and first-snapshot in-app reading | done | Final storage repair separately verified in native output, HTML and EPUB |
+| PE-08 | Independent source gates and local close complete | Both canonical make checks, exact clean commits, closing report and retrospective | done | No promotion, push, remote CI or next opening |
 
 ## Historical census checkpoint
 

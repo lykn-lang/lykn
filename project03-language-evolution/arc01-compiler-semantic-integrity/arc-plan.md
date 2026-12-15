@@ -1,7 +1,7 @@
 ---
 project: project03-language-evolution
 arc: arc01-compiler-semantic-integrity
-version: "0.38"
+version: "0.39"
 status: in-progress
 planned-release: unassigned
 depends-on: []
@@ -9,6 +9,15 @@ related: [project07-core-library-research]
 ---
 
 # Compiler semantic integrity
+
+## S26 accepted locally
+
+[S26 close](slice26-explicit-any-match-fallback-census/closing-report.md)
+delivers the narrow native fallback rule, all 25 measured migrations and six
+Book sections at source `425d4c2d` and Book `72fd7b4b`. All eight production rows are
+independently verified. Both canonical source checks and real native, package
+and Book gates pass. Known Some, Point and value-match throw limitations remain
+disclosed. No broader policy, CI-04/05, parent closure or publication is implied.
 
 ## S26 production iteration opened — 2026-12-15
 
@@ -745,6 +754,9 @@ publication, hosted CI, new dependencies, corpus scan or next unit is authorized
    implementation approval is inferred from this planning request.
 
 ## Version history
+
+2026-12-15 v0.39 — Accept S26 locally with exact candidates and independent
+evidence while retaining wider policy and publication gates.
 
 2026-12-15 v0.38 — Record Operator-approved S26 native enforcement/migrations
 and six-file Book iteration with eight independent production gates.

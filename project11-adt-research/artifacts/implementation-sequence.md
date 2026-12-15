@@ -1,5 +1,14 @@
 # ADT implementation sequence across Projects 03 and 11
 
+**S26 accepted locally, 2026-12-15**
+
+[Close](../../project03-language-evolution/arc01-compiler-semantic-integrity/slice26-explicit-any-match-fallback-census/closing-report.md)
+records the narrow native rule, all 25 measured migrations and six Book
+sections at source `425d4c2d` and Book `72fd7b4b`. Eight production rows are verified.
+Both canonical source checks and actual native, warm-package and Book gates
+pass. Existing runtime flaws remain explicit. No broader open-value policy,
+public parity, constructor repair, integration or publication follows.
+
 **S26 production iteration authorized, 2026-12-15:**
 Operator reviewed the census and opens
 [iteration01](../../project03-language-evolution/arc01-compiler-semantic-integrity/slice26-explicit-any-match-fallback-census/cc-prompt-iteration01.md)

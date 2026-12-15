@@ -1,12 +1,21 @@
 ---
 project: project11-adt-research
 status: active
-version: "1.18"
+version: "1.19"
 planned-release: null
 related: [project03-language-evolution, project07-core-library-research, project08-maintenance, project09-htmx-port]
 ---
 
 # Lykn ADT research
+
+## Explicit-any native component accepted locally
+
+[S26 close](../project03-language-evolution/arc01-compiler-semantic-integrity/slice26-explicit-any-match-fallback-census/closing-report.md)
+accepts the narrow fallback rule, all 25 measured migrations and six Book
+sections at source `425d4c2d` and Book `72fd7b4b`. All eight production criteria pass
+independent review. Some runtime availability remains separately tracked and
+Point's existing example failure remains visible. The broader open-value,
+public, library, ABI, research and human gates stay open. No promotion occurred.
 
 ## Explicit-any native component authorized — 2026-12-15
 
@@ -242,6 +251,9 @@ subject evidence rules and future acceptance cases. Current compiler behavior
 is preserved in the audit. Implementation remains on hold.
 
 ## Version history
+
+- 2026-12-15 v1.19 — Record local S26 acceptance and its measured migrations,
+  preserving broader research and publication gates.
 
 - 2026-12-15 v1.18 — Record S26's Operator-approved narrow enforcement,
   measured migrations and expanded six-file Book scope through local close.

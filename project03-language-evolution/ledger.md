@@ -1,5 +1,10 @@
 # project03-language-evolution ledger
 
+2026-12-15 [Arc01 S26 local close](arc01-compiler-semantic-integrity/slice26-explicit-any-match-fallback-census/closing-report.md)
+completes eight production rows at source `425d4c2d` and Book `72fd7b4b`. All 25 sites
+and six Book sections are delivered with independent gates. Wider project and
+publication criteria remain open.
+
 2026-12-15 [Arc01 S26 production iteration](arc01-compiler-semantic-integrity/slice26-explicit-any-match-fallback-census/cc-prompt-iteration01.md):
 eight PE rows open after Operator reviewed census; native plain:any fallback,
 all25migrations and6Book files authorized through independent local close.

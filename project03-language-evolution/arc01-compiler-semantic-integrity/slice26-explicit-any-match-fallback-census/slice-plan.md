@@ -2,8 +2,8 @@
 project: project03-language-evolution
 arc: arc01-compiler-semantic-integrity
 slice: slice26-explicit-any-match-fallback-census
-version: "1.2"
-status: in-progress
+version: "1.3"
+status: completed
 planned-release: unassigned
 depends-on: [slice25-native-closed-match-coverage]
 related: [project11-adt-research]
@@ -11,7 +11,21 @@ related: [project11-adt-research]
 
 # Explicit-any match fallback: planning and migration census
 
-## Production iteration authorized — 2026-12-15
+## Local close
+
+[Independent acceptance](artifacts/cdc-production-verification.md) and the
+[closing report](closing-report.md) complete all eight production rows at
+source `425d4c2df79e53575da2cf8b1f9bf7b359b9fb95` and Book
+`72fd7b4bc17d4e20dd3f64506e1175c0ae128fd7`. All 25 measured sites are migrated.
+Both canonical source checks, actual native route and migration checks, Book
+examples and configured render gates pass. The five census rows remain verified.
+
+Both product worktrees are clean. Some and Point runtime failures remain
+explicit, with no constructor repair. The [retrospective](cdc-retrospective.md)
+records the migration and verification lessons. The authorized local endpoint
+is reached without integration, push, hosted CI or another implementation.
+
+## Historical production iteration authority — 2026-12-15
 
 Operator reviewed the census and authorizes native enforcement for plain direct
 resolved:any formals, all25measured migrations, and the6Book files (10§5/§7
