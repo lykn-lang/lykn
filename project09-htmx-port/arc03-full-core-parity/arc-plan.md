@@ -2,7 +2,7 @@
 project: project09-htmx-port
 arc: 03
 status: active
-version: "1.20"
+version: "1.21"
 planned-release: null
 ---
 
@@ -248,3 +248,14 @@ blank-separated trailer proposals remain historical evidence. No amend, rebase,
 existing-ref rewrite, product/output change, browser rerun or budget reset.
 The original remaining geometry work resumes on this active lease; all TT rows
 and the full-core denominator remain open.
+
+Version1.21 records the concrete S11 cap gate at source b1e5f50a. The actual
+upstream IO packet is7/8: four original rows and three controls pass, while an
+assumed positive quarter isIntersecting state is not observable in the retained
+selected field. Product remains unchanged c9; all candidate IO pages are unrun,
+source is clean and owned8118 stopped/free. S11 and dependent05 source work are
+held pending the Operator's bounded extra-pass decision in
+[slice11 decision](slice11-timed-and-viewport-triggers/artifacts/iteration-budget-decision.md),
+committed withd22b519c. All prior actual proofs/gates remain preserved; no cap
+reset, source edit or acceptance waiver is implied. Whole-arc authority continues
+subject to that explicit gate, with read-only readiness work unaffected.

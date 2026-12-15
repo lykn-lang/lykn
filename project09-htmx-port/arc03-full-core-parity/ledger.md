@@ -22,3 +22,13 @@ composition row remain open; exact method/outer/load/sequence assertions keep
 their child-recorded future owners. The narrow reset-if codegen discovery
 D-2612-RSIF remains open/unrouted in backlog with its successful local source
 workaround, not a port blocker. No project core acceptance follows child close.
+
+S11 cap bubble-up: source b1e5f50a's actual upstream-only IO7/8 preserves all
+four original declaration successes and three controls; the stronger half-control
+requires a native-observation correction before acceptance. Candidate IO pages
+are unrun and no product mismatch is inferred. Source clean, owned8118 stopped.
+The explicit [one-pass decision](slice11-timed-and-viewport-triggers/artifacts/iteration-budget-decision.md)
+at planningd22b519c holds affected11/dependent05 source at the exhausted5/5 cap.
+FC-02/06/07 and all other arc rows stay open; no accepted child evidence is
+withdrawn or silently promoted. No source edit or new corrective pass before
+Operator approval, and no integration/publication authority is created.
