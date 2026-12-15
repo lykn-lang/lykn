@@ -361,6 +361,84 @@ fn assign_sections_with_fences(
     sections
 }
 
+/// Return each block's actual compiler input after applying continue-section
+/// accumulation. Skipped and fragment blocks retain their position as `None`.
+fn accumulated_block_sources(
+    blocks: &[CodeBlock],
+    source: &str,
+    fence_tags: &[&str],
+) -> Vec<Option<String>> {
+    let sections = assign_sections_with_fences(source, blocks, fence_tags);
+    let mut continue_accum: Vec<(usize, String)> = Vec::new();
+
+    blocks
+        .iter()
+        .enumerate()
+        .map(|(index, block)| {
+            if matches!(block.annotation, Annotation::Skip | Annotation::Fragment) {
+                return None;
+            }
+            let compile_source = if block.annotation == Annotation::Continue {
+                let section = sections[index];
+                if let Some(entry) = continue_accum.iter_mut().find(|(s, _)| *s == section) {
+                    entry.1.push('\n');
+                    entry.1.push_str(&block.source);
+                    entry.1.clone()
+                } else {
+                    continue_accum.push((section, block.source.clone()));
+                    block.source.clone()
+                }
+            } else {
+                block.source.clone()
+            };
+            Some(compile_source)
+        })
+        .collect()
+}
+
+#[cfg(test)]
+fn s25_extraction_observation(
+    source: &str,
+    is_html: bool,
+    fence_tags: &[String],
+) -> serde_json::Value {
+    let normalized = source.replace("\r\n", "\n");
+    let selected_tags: Vec<&str> = if fence_tags.is_empty() {
+        vec![DEFAULT_MARKDOWN_FENCE]
+    } else {
+        fence_tags
+            .iter()
+            .map(String::as_str)
+            .filter(|tag| !tag.is_empty())
+            .collect()
+    };
+    let blocks = if is_html {
+        extract_lykn_from_html(&normalized, 0)
+    } else if fence_tags.is_empty() {
+        extract_blocks(&normalized)
+    } else {
+        extract_blocks_with_fences(&normalized, &selected_tags)
+    };
+    let sections = assign_sections_with_fences(&normalized, &blocks, &selected_tags);
+    let compiler_sources = accumulated_block_sources(&blocks, &normalized, &selected_tags);
+    let blocks: Vec<serde_json::Value> = blocks
+        .iter()
+        .enumerate()
+        .map(|(index, block)| {
+            serde_json::json!({
+                "number": block.number,
+                "annotation": block.annotation.to_string(),
+                "section": sections[index],
+                "source": block.source,
+                "expected_js": block.expected_js,
+                "expected_output": block.expected_output,
+                "compiler_source": compiler_sources[index],
+            })
+        })
+        .collect();
+    serde_json::json!({ "blocks": blocks })
+}
+
 // ---------------------------------------------------------------------------
 // Test file generation
 // ---------------------------------------------------------------------------
@@ -409,36 +487,14 @@ fn generate_test_file_with_fences(
     out.push_str("import { assertEquals } from \"jsr:@std/assert\";\n");
     out.push_str(&format!("import {{ lykn }} from \"{}\";\n\n", lang_mod_str));
 
-    // Assign sections for continue-block accumulation
-    let sections = assign_sections_with_fences(md_source, blocks, fence_tags);
-
-    // Track accumulated source for `continue` blocks per section
-    let mut continue_accum: Vec<(usize, String)> = Vec::new();
+    let compiler_sources = accumulated_block_sources(blocks, md_source, fence_tags);
 
     for (idx, block) in blocks.iter().enumerate() {
-        let section = sections[idx];
-
-        match block.annotation {
-            Annotation::Skip | Annotation::Fragment => continue,
-            _ => {}
-        }
-
-        // Build the source to compile
-        let compile_source = if block.annotation == Annotation::Continue {
-            // Find or start accumulation for this section
-            if let Some(entry) = continue_accum.iter_mut().find(|(s, _)| *s == section) {
-                entry.1.push('\n');
-                entry.1.push_str(&block.source);
-                entry.1.clone()
-            } else {
-                continue_accum.push((section, block.source.clone()));
-                block.source.clone()
-            }
-        } else {
-            block.source.clone()
+        let Some(compile_source) = compiler_sources[idx].as_deref() else {
+            continue;
         };
 
-        let escaped_source = js_escape_template(&compile_source);
+        let escaped_source = js_escape_template(compile_source);
         let test_name = format!("{} block {}", md_path, block.number);
 
         match block.annotation {
@@ -780,6 +836,62 @@ pub fn run_doc_tests(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn s25_extraction_request_report() {
+        let Ok(request_path) = std::env::var("LYKN_S25_DOCTEST_REQUEST") else {
+            return;
+        };
+        let request_source = fs::read_to_string(&request_path)
+            .unwrap_or_else(|error| panic!("read S25 doctest request {request_path}: {error}"));
+        let request: serde_json::Value = serde_json::from_str(&request_source)
+            .unwrap_or_else(|error| panic!("parse S25 doctest request {request_path}: {error}"));
+        let units = request
+            .get("units")
+            .and_then(serde_json::Value::as_array)
+            .expect("S25 doctest request must contain a units array");
+        let mut observations = Vec::with_capacity(units.len());
+        for unit in units {
+            let id = unit
+                .get("id")
+                .and_then(serde_json::Value::as_str)
+                .expect("each S25 doctest unit must have a string id");
+            let source = unit
+                .get("source")
+                .and_then(serde_json::Value::as_str)
+                .expect("each S25 doctest unit must have a string source");
+            let is_html = match unit.get("html") {
+                None => false,
+                Some(value) => value.as_bool().expect("S25 html must be a boolean"),
+            };
+            let fence_tags = match unit.get("fence_tags") {
+                None => Vec::new(),
+                Some(value) => value
+                    .as_array()
+                    .expect("S25 fence_tags must be an array")
+                    .iter()
+                    .map(|tag| {
+                        tag.as_str()
+                            .expect("S25 fence tags must be strings")
+                            .to_owned()
+                    })
+                    .collect::<Vec<_>>(),
+            };
+            observations.push(serde_json::json!({
+                "id": id,
+                "observation": s25_extraction_observation(source, is_html, &fence_tags),
+            }));
+        }
+        let report_path = request
+            .get("report_path")
+            .and_then(serde_json::Value::as_str)
+            .expect("S25 doctest request must contain a string report_path");
+        let report = serde_json::json!({ "units": observations });
+        let report =
+            serde_json::to_vec_pretty(&report).expect("serialize S25 doctest observation report");
+        fs::write(report_path, report)
+            .unwrap_or_else(|error| panic!("write S25 doctest report {report_path}: {error}"));
+    }
 
     #[test]
     fn test_parse_annotation_known_values() {

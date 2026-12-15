@@ -3,6 +3,8 @@ mod lexical_owners;
 mod local_types;
 pub mod maranget;
 pub mod match_check;
+#[cfg(test)]
+mod match_subject;
 pub mod pattern;
 pub mod prelude;
 pub mod scope;
@@ -176,6 +178,56 @@ impl std::error::Error for AnalysisFailure {}
 /// let _ = emitter::emit(&forms, &registry, false);
 /// ```
 pub fn analyze(forms: Vec<SurfaceForm>) -> Result<AnalyzedUnit, AnalysisFailure> {
+    let mut collected = collect_analysis_inputs(&forms);
+    let mut lexical_owners = LexicalOwners::new(collected.forward_owners);
+
+    // Phase 2: Checks + scope tracking
+    for (source_ordinal, form) in forms.iter().enumerate() {
+        lexical_owners.observe_form(&forms, source_ordinal, form, &collected.local_types);
+        collected.diagnostics.extend(form.check(
+            &collected.registry,
+            &collected.local_types,
+            &forms,
+        ));
+        form.track_scope(&mut collected.scope);
+    }
+
+    for name in exported_runtime_names(&forms) {
+        collected.scope.mark_exported(&name);
+    }
+
+    collected
+        .diagnostics
+        .extend(collected.scope.collect_diagnostics());
+
+    if collected
+        .diagnostics
+        .iter()
+        .any(|d| d.severity == Severity::Error)
+    {
+        return Err(AnalysisFailure {
+            diagnostics: collected.diagnostics,
+        });
+    }
+
+    Ok(AnalyzedUnit {
+        forms,
+        type_registry: collected.registry,
+        local_types: collected.local_types,
+        lexical_owners: lexical_owners.finish(),
+        diagnostics: collected.diagnostics,
+    })
+}
+
+struct CollectedAnalysisInputs {
+    registry: TypeRegistry,
+    scope: ScopeTracker,
+    diagnostics: Vec<Diagnostic>,
+    local_types: LocalTypes,
+    forward_owners: std::collections::HashMap<String, local_types::OwnerRef>,
+}
+
+fn collect_analysis_inputs(forms: &[SurfaceForm]) -> CollectedAnalysisInputs {
     let mut registry = TypeRegistry::default();
     let mut scope = ScopeTracker::new();
     let mut diagnostics = Vec::new();
@@ -192,7 +244,7 @@ pub fn analyze(forms: Vec<SurfaceForm>) -> Result<AnalyzedUnit, AnalysisFailure>
                         forward_owners.insert(declaration.name.to_string(), owner);
                     }
                     let type_def = local_types
-                        .type_def_at(&forms, source_ordinal)
+                        .type_def_at(forms, source_ordinal)
                         .expect("a just-registered type resolves in its owning forms");
                     let cases = local_types.cases_at(source_ordinal);
                     if let Err(diagnostic) =
@@ -212,32 +264,13 @@ pub fn analyze(forms: Vec<SurfaceForm>) -> Result<AnalyzedUnit, AnalysisFailure>
         }
     }
 
-    let mut lexical_owners = LexicalOwners::new(forward_owners);
-
-    // Phase 2: Checks + scope tracking
-    for (source_ordinal, form) in forms.iter().enumerate() {
-        lexical_owners.observe_form(&forms, source_ordinal, form, &local_types);
-        diagnostics.extend(form.check(&registry, &local_types, &forms));
-        form.track_scope(&mut scope);
-    }
-
-    for name in exported_runtime_names(&forms) {
-        scope.mark_exported(&name);
-    }
-
-    diagnostics.extend(scope.collect_diagnostics());
-
-    if diagnostics.iter().any(|d| d.severity == Severity::Error) {
-        return Err(AnalysisFailure { diagnostics });
-    }
-
-    Ok(AnalyzedUnit {
-        forms,
-        type_registry: registry,
-        local_types,
-        lexical_owners: lexical_owners.finish(),
+    CollectedAnalysisInputs {
+        registry,
+        scope,
         diagnostics,
-    })
+        local_types,
+        forward_owners,
+    }
 }
 
 // ---------------------------------------------------------------------------
