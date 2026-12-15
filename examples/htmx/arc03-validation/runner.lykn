@@ -1,0 +1,391 @@
+(import "./cases.js" (cases))
+
+(func page-args
+  :returns :object
+  :body
+  (bind query (new URLSearchParams window:location:search))
+  (obj :mode (query:get "mode") :run (query:get "run")))
+
+(func receiver-url
+  :args (:string mode :string run :string case-id)
+  :returns :string
+  :body
+  (bind query (new URLSearchParams (obj :mode mode :run run :case case-id)))
+  (template "/counts?" (query:toString)))
+
+(async (func receiver-state
+  :args (:string mode :string run :string case-id)
+  :returns :any
+  :body
+  (bind response (await (fetch (receiver-url mode run case-id))))
+  (await (response:json))))
+
+(async (func wait-node-text
+  :args (:any element :string expected :number deadline)
+  :returns :boolean
+  :body
+  (bind started (Date:now))
+  (bind found (cell (= element:textContent expected)))
+  (while (and (not (express found)) (< (- (Date:now) started) deadline))
+    (do
+      (await (new Promise (fn (:function resolve) (setTimeout resolve 20))))
+      (reset! found (= element:textContent expected))))
+  (express found)))
+
+(func check
+  :args (:array checks :string id :boolean passed :any actual)
+  :returns :void
+  :body
+  (checks:push (obj :id id :passed passed :actual actual)))
+
+(async (func request-result
+  :args (:string mode :string run :string case-id :string owner-id :string output-id :string method :string body :string query-suffix)
+  :returns :object
+  :body
+  (bind owner (document:getElementById owner-id))
+  (bind output (document:getElementById output-id))
+  (owner:click)
+  (bind completed (await (wait-node-text output "accepted" 3000)))
+  (bind state (await (receiver-state mode run case-id)))
+  (bind history (get state "history"))
+  (bind record (if (> history:length 0) (get history 0) (obj :body "" :method "" :url "" :query "" :fields #a() :headers (obj))))
+  (bind actual-query (get record "query"))
+  (bind query-correct (if (= query-suffix "") (not (actual-query:includes "i1=")) (actual-query:endsWith query-suffix)))
+  (obj :case case-id
+       :passed (and completed (= (get state "count") 1)
+         (= (get record "method") method) (= (get record "body") body) query-correct)
+       :completed completed :count (get state "count") :method (get record "method")
+       :body (get record "body") :query actual-query :contentType (get record "contentType")
+       :fields (get record "fields") :headers (get record "headers"))))
+
+(func zero-state
+  :args (:any state)
+  :returns :boolean
+  :body
+  (= (get state "count") 0))
+
+(func active-element-id
+  :returns :string
+  :body
+  (bind active-element (get document "activeElement"))
+  active-element:id)
+
+(async (func run
+  :args (:any htmx)
+  :returns :void
+  :body
+  (bind args (page-args))
+  (bind mode args:mode)
+  (bind run-id args:run)
+  (bind checks #a())
+  (bind http-results #a())
+  (bind input-events #a())
+  (bind halted-events #a())
+  (bind config-events #a())
+  (bind report-events #a())
+  (bind status-node (document:getElementById "status"))
+  (bind result-node (document:getElementById "result"))
+  (htmx:process (document:getElementById "fixture-root"))
+  (bind valid-include-owner (document:getElementById "valid-include-owner"))
+  (bind valid-include-values (htmx:values valid-include-owner "get"))
+  (check checks "include-valid-element-root" (= (get valid-include-values "included") "normal")
+    (get valid-include-values "included"))
+
+  (bind required-form (document:getElementById "required-form"))
+  (bind required-input (document:getElementById "required-input"))
+  (required-form:addEventListener "htmx:validation:failed"
+    (fn (:any event)
+      (bind detail event:detail)
+      (input-events:push (obj :case "required" :target detail:elt:id
+        :message detail:message :valueMissing detail:validity:valueMissing))))
+  (required-form:addEventListener "htmx:validation:halted"
+    (fn (:any event)
+      (bind detail event:detail)
+      (bind errors detail:errors)
+      (bind first-error (get errors 0))
+      (halted-events:push (obj :case "required" :count errors:length
+        :firstId first-error:elt:id :message first-error:message
+        :valueMissing first-error:validity:valueMissing))))
+  (required-form:addEventListener "htmx:configRequest"
+    (fn (:any event)
+      (config-events:push (obj :case "required" :errors event:detail:errors:length))))
+  (required-form:click)
+  (bind required-zero (await (receiver-state mode run-id "validation-required")))
+  (bind required-failed (if (> input-events:length 0) (get input-events 0)
+    (obj :target "" :message "" :valueMissing false)))
+  (bind required-halted (if (> halted-events:length 0) (get halted-events 0)
+    (obj :firstId "" :message "" :valueMissing false)))
+  (bind required-config (if (> config-events:length 0) (get config-events 0)
+    (obj :errors -1)))
+  (check checks "validation-required-invalid" (and (zero-state required-zero)
+      (= required-input:validationMessage required-failed:message)
+      (= required-failed:target "required-input") required-failed:valueMissing
+      (= required-halted:firstId "required-input") required-halted:valueMissing)
+    (obj :count (get required-zero "count") :failed required-failed :halted required-halted))
+  (set! required-input:value "good")
+  (bind required-result (await (request-result mode run-id "validation-required" "required-form" "required-output" "POST" "i1=good" "")))
+  (http-results:push required-result)
+  (check checks "validation-required-valid" required-result:passed required-result)
+  (check checks "validation-required-config-errors" (= required-config:errors 1) required-config)
+
+  (bind pattern-form (document:getElementById "pattern-form"))
+  (bind pattern-input (document:getElementById "pattern-input"))
+  (bind pattern-zero-before (await (receiver-state mode run-id "validation-pattern")))
+  (pattern-form:click)
+  (bind pattern-zero-after (await (receiver-state mode run-id "validation-pattern")))
+  (set! pattern-input:value "abc")
+  (bind pattern-result (await (request-result mode run-id "validation-pattern" "pattern-form" "pattern-output" "POST" "i1=abc" "")))
+  (http-results:push pattern-result)
+  (check checks "validation-pattern-invalid" (and (zero-state pattern-zero-before) (zero-state pattern-zero-after))
+    (obj :before (get pattern-zero-before "count") :after (get pattern-zero-after "count")))
+  (check checks "validation-pattern-valid" pattern-result:passed pattern-result)
+
+  (bind custom-form (document:getElementById "custom-form"))
+  (bind custom-input (document:getElementById "custom-input"))
+  (bind custom-failure (cell null))
+  (bind custom-collected-message (cell ""))
+  (custom-form:addEventListener "htmx:validation:failed"
+    (fn (:any event)
+      (if (= event:target custom-input)
+        (do
+          (reset! custom-failure event:detail:message)
+          (custom-input:setCustomValidity "Updated by the failure listener"))
+        null)))
+  (custom-form:addEventListener "htmx:validation:halted"
+    (fn (:any event)
+      (bind errors event:detail:errors)
+      (bind first-error (get errors 0))
+      (reset! custom-collected-message first-error:message)))
+  (custom-input:setCustomValidity "Original custom error")
+  (custom-form:click)
+  (bind custom-zero (await (receiver-state mode run-id "validation-custom")))
+  (bind custom-after-failure custom-input:validationMessage)
+  (bind custom-collected-value (express custom-collected-message))
+  (check checks "validation-custom-error-snapshot" (and (zero-state custom-zero)
+      (= (express custom-failure) "Original custom error")
+      (= custom-after-failure "Updated by the failure listener")
+      (= custom-collected-value "Updated by the failure listener"))
+    (obj :count (get custom-zero "count") :eventMessage (express custom-failure)
+      :liveInputMessage custom-after-failure :collectedMessage custom-collected-value))
+  (custom-input:setCustomValidity "")
+  (bind custom-result (await (request-result mode run-id "validation-custom" "custom-form" "custom-output" "POST" "i1=value" "")))
+  (http-results:push custom-result)
+  (check checks "validation-custom-valid" custom-result:passed custom-result)
+
+  (bind checkbox-form (document:getElementById "checkbox-form"))
+  (bind checkbox-input (document:getElementById "checkbox-input"))
+  (checkbox-input:setCustomValidity "Unchecked custom error")
+  (checkbox-form:click)
+  (bind checkbox-zero (await (receiver-state mode run-id "validation-checkbox")))
+  (checkbox-input:setCustomValidity "")
+  (bind checkbox-result (await (request-result mode run-id "validation-checkbox" "checkbox-form" "checkbox-output" "POST" "" "")))
+  (http-results:push checkbox-result)
+  (check checks "validation-unchecked-checkbox" (and (zero-state checkbox-zero) checkbox-result:passed)
+    (obj :invalidCount (get checkbox-zero "count") :valid checkbox-result))
+
+  (bind radio-form (document:getElementById "radio-form"))
+  (bind radio-input (document:getElementById "radio-input"))
+  (radio-input:setCustomValidity "Unselected radio custom error")
+  (radio-form:click)
+  (bind radio-zero (await (receiver-state mode run-id "validation-radio")))
+  (radio-input:setCustomValidity "")
+  (bind radio-result (await (request-result mode run-id "validation-radio" "radio-form" "radio-output" "POST" "" "")))
+  (http-results:push radio-result)
+  (check checks "validation-unselected-radio" (and (zero-state radio-zero) radio-result:passed)
+    (obj :invalidCount (get radio-zero "count") :valid radio-result))
+
+  (bind novalidate-form (document:getElementById "no-validate-form"))
+  (bind novalidate-result (await (request-result mode run-id "validation-no-validate" "no-validate-form" "no-validate-output" "POST" "i1=" "")))
+  (http-results:push novalidate-result)
+  (check checks "validation-novalidate" novalidate-result:passed novalidate-result)
+
+  (bind form-no-validate-button (document:getElementById "form-no-validate-button"))
+  (bind form-no-validate-result (await (request-result mode run-id "validation-form-no-validate" "form-no-validate-button" "form-no-validate-output" "POST" "i1=" "")))
+  (http-results:push form-no-validate-result)
+  (check checks "validation-formnovalidate" form-no-validate-result:passed form-no-validate-result)
+
+  (bind indirect-button (document:getElementById "indirect-button"))
+  (bind indirect-result (await (request-result mode run-id "validation-indirect" "indirect-button" "indirect-output" "POST" "i1=" "")))
+  (http-results:push indirect-result)
+  (check checks "validation-indirect-form" indirect-result:passed indirect-result)
+
+  (bind hx-validate-input (document:getElementById "hx-validate-input"))
+  (bind hx-validate-before (await (receiver-state mode run-id "validation-input")))
+  (hx-validate-input:click)
+  (bind hx-validate-after (await (receiver-state mode run-id "validation-input")))
+  (set! hx-validate-input:value "123")
+  (bind hx-validate-result (await (request-result mode run-id "validation-input" "hx-validate-input" "input-output" "POST" "i1=123" "")))
+  (http-results:push hx-validate-result)
+  (check checks "validation-hx-validate" (and (zero-state hx-validate-before) (zero-state hx-validate-after)
+      hx-validate-result:passed) (obj :before (get hx-validate-before "count") :after (get hx-validate-after "count") :valid hx-validate-result))
+
+  (bind hook-input (document:getElementById "hook-input"))
+  (bind hook-form (document:getElementById "hook-form"))
+  (hook-input:addEventListener "htmx:validation:validate"
+    (fn (:any _event)
+      (if (= hook-input:value "foo") (hook-input:setCustomValidity "")
+        (hook-input:setCustomValidity "Native listener error"))))
+  (bind hook-zero-before (await (receiver-state mode run-id "validation-hook")))
+  (hook-form:click)
+  (bind hook-zero-after (await (receiver-state mode run-id "validation-hook")))
+  (set! hook-input:value "foo")
+  (bind hook-result (await (request-result mode run-id "validation-hook" "hook-form" "hook-output" "POST" "i1=foo" "")))
+  (http-results:push hook-result)
+  (check checks "validation-event-hook-adaptation" (and (zero-state hook-zero-before)
+      (zero-state hook-zero-after) hook-result:passed)
+    (obj :invalidCount (get hook-zero-after "count") :valid hook-result :adaptation "native event listener for the upstream hyperscript callback"))
+
+  (bind report-form (document:getElementById "report-form"))
+  (bind report-first (document:getElementById "report-first"))
+  (bind report-second (document:getElementById "report-second"))
+  (bind active-before-report (active-element-id))
+  (set! htmx:config:reportValidityOfForms true)
+  (report-form:click)
+  (bind report-zero (await (receiver-state mode run-id "validation-report")))
+  (bind active-after-report (active-element-id))
+  (check checks "validation-first-report-focus" (and (zero-state report-zero) (= active-after-report "report-first"))
+    (obj :before active-before-report :after active-after-report :count (get report-zero "count")))
+
+  (bind run-button (document:getElementById "run-validation"))
+  (run-button:focus)
+  (bind active-before-no-report (active-element-id))
+  (set! htmx:config:reportValidityOfForms false)
+  (bind no-report-form (document:getElementById "report-form"))
+  (no-report-form:click)
+  (bind no-report-zero (await (receiver-state mode run-id "validation-report")))
+  (bind active-after-no-report (active-element-id))
+  (check checks "validation-report-disabled" (and (zero-state no-report-zero) (= active-after-no-report active-before-no-report))
+    (obj :before active-before-no-report :after active-after-no-report :count (get no-report-zero "count")))
+
+  (bind prevent-form (document:getElementById "prevent-report-form"))
+  (bind prevent-first (document:getElementById "prevent-report-first"))
+  (bind prevent-second (document:getElementById "prevent-report-second"))
+  (bind prevent-event-records #a())
+  (run-button:focus)
+  (bind active-before-prevent (active-element-id))
+  (set! htmx:config:reportValidityOfForms true)
+  (prevent-form:addEventListener "htmx:validation:failed"
+    (fn (:any event)
+      (prevent-event-records:push (obj :id event:target:id :message event:detail:message))
+      (if (= event:target prevent-first) (event:preventDefault) null)))
+  (prevent-form:addEventListener "htmx:validation:halted"
+    (fn (:any event)
+      (bind errors event:detail:errors)
+      (bind first-error (get errors 0))
+      (report-events:push (obj :count errors:length :firstId first-error:elt:id))))
+  (prevent-form:click)
+  (bind prevent-zero (await (receiver-state mode run-id "validation-prevent-report")))
+  (bind active-after-prevent (active-element-id))
+  (set! htmx:config:reportValidityOfForms false)
+  (bind prevented-first-event (if (> prevent-event-records:length 0) (get prevent-event-records 0) (obj :id "" :message "")))
+  (bind prevented-second-event (if (> prevent-event-records:length 1) (get prevent-event-records 1) (obj :id "" :message "")))
+  (bind prevented-halted (if (> report-events:length 0) (get report-events 0) (obj :count -1 :firstId "")))
+  (check checks "validation-prevented-first-report" (and (zero-state prevent-zero)
+      (= active-after-prevent active-before-prevent)
+      (= prevented-first-event:id "prevent-report-first")
+      (= prevented-second-event:id "prevent-report-second")
+      (= prevented-halted:count 2) (= prevented-halted:firstId "prevent-report-first"))
+    (obj :before active-before-prevent :after active-after-prevent :events prevent-event-records :halted report-events))
+
+  (bind no-header-form (document:getElementById "no-headers-form"))
+  (bind option-snapshots #a())
+  (no-header-form:addEventListener "htmx:configRequest"
+    (fn (:any event)
+      (bind detail event:detail)
+      (option-snapshots:push (obj :hasHxRequest (Object:hasOwn detail:headers "HX-Request")
+        :credentials detail:withCredentials :timeout detail:timeout))))
+  (no-header-form:addEventListener "htmx:beforeSend"
+    (fn (:any event)
+      (bind xhr event:detail:xhr)
+      (option-snapshots:push (obj :xhrCredentials xhr:withCredentials :xhrTimeout xhr:timeout))))
+  (bind no-header-result (await (request-result mode run-id "request-no-headers" "no-headers-form" "no-headers-output" "POST" "i1=headers" "")))
+  (http-results:push no-header-result)
+  (bind no-header-state (await (receiver-state mode run-id "request-no-headers")))
+  (bind no-header-history (get no-header-state "history"))
+  (bind no-header-record (if (> no-header-history:length 0) (get no-header-history 0) (obj :headers (obj))))
+  (bind no-header-config (if (> option-snapshots:length 0) (get option-snapshots 0)
+    (obj :hasHxRequest false :credentials false :timeout -1)))
+  (bind no-header-xhr (if (> option-snapshots:length 1) (get option-snapshots 1)
+    (obj :xhrCredentials false :xhrTimeout -1)))
+  (check checks "request-noHeaders-and-options" (and no-header-result:passed
+      (= (get (get no-header-record "headers") "hxRequest") null)
+      no-header-config:hasHxRequest (= no-header-config:credentials true)
+      (= no-header-config:timeout 1234)
+      (= no-header-xhr:xhrCredentials true)
+      (= no-header-xhr:xhrTimeout 1234))
+    (obj :request no-header-result :config option-snapshots :headers (get no-header-record "headers")))
+
+  (bind multipart-input (document:getElementById "multipart-file"))
+  (bind multipart-file (new File #a("Test") "test.txt" (obj :type "text/plain")))
+  (bind multipart-transfer (new DataTransfer))
+  (multipart-transfer:items:add multipart-file)
+  (set! multipart-input:files multipart-transfer:files)
+  (bind multipart-result (await (request-result mode run-id "multipart-hx-encoding" "multipart-form" "multipart-output" "POST" "" "")))
+  (http-results:push multipart-result)
+  (bind multipart-field-present (= multipart-result:fields:length 1))
+  (bind multipart-field (if multipart-field-present (get multipart-result:fields 0) null))
+  (check checks "multipart-native-file" (and multipart-result:passed multipart-field-present
+      (= multipart-field:name "file") (= multipart-field:fileName "test.txt")
+      (= multipart-field:type "text/plain") (= multipart-field:size 4)
+      (= multipart-field:content "Test")
+      (multipart-result:contentType:startsWith "multipart/form-data")
+      (multipart-result:contentType:includes "boundary="))
+    multipart-result)
+
+  (bind enctype-input (document:getElementById "enctype-file"))
+  (bind enctype-file (new File #a("Test") "form.txt" (obj :type "text/plain")))
+  (bind enctype-transfer (new DataTransfer))
+  (enctype-transfer:items:add enctype-file)
+  (set! enctype-input:files enctype-transfer:files)
+  (bind enctype-result (await (request-result mode run-id "multipart-form-enctype" "enctype-form" "enctype-output" "POST" "" "")))
+  (http-results:push enctype-result)
+  (bind enctype-field-present (= enctype-result:fields:length 1))
+  (bind enctype-field (if enctype-field-present (get enctype-result:fields 0) null))
+  (check checks "multipart-form-enctype" (and enctype-result:passed enctype-field-present
+      (= enctype-field:fileName "form.txt") (enctype-result:contentType:startsWith "multipart/form-data")
+      (enctype-result:contentType:includes "boundary=")) enctype-result)
+
+  (bind empty-input (document:getElementById "empty-file"))
+  (bind empty-file (new File #a("Test") "" (obj :type "text/plain")))
+  (bind empty-transfer (new DataTransfer))
+  (empty-transfer:items:add empty-file)
+  (set! empty-input:files empty-transfer:files)
+  (bind empty-result (await (request-result mode run-id "multipart-empty-file" "empty-file-form" "empty-file-output" "POST" "" "")))
+  (http-results:push empty-result)
+  (check checks "multipart-empty-filename-omitted" (and empty-result:passed (= empty-result:fields:length 0)
+      (empty-result:contentType:startsWith "multipart/form-data")
+      (empty-result:contentType:includes "boundary=")) empty-result)
+
+  (set! htmx:config:methodsThatUseUrlParams #a())
+  (bind get-config-snapshot (cell null))
+  (bind get-form (document:getElementById "get-body-form"))
+  (get-form:addEventListener "htmx:configRequest"
+    (fn (:any event) (reset! get-config-snapshot event:detail:useUrlParams)))
+  (bind get-result (await (request-result mode run-id "parameters-get-body" "get-body-form" "get-body-output" "GET" "" "")))
+  (http-results:push get-result)
+  (check checks "parameters-203-native-get-body-limit" (and get-result:passed (= (express get-config-snapshot) false))
+    (obj :request get-result :useUrlParams (express get-config-snapshot) :sourceAssertion "upstream mock XHR body is not native GET wire evidence"))
+
+  (set! htmx:config:methodsThatUseUrlParams #a("get"))
+  (bind delete-body-result (await (request-result mode run-id "parameters-delete-body" "delete-body-form" "delete-body-output" "DELETE" "i1=value" "")))
+  (http-results:push delete-body-result)
+  (check checks "parameters-220-delete-body-context" delete-body-result:passed
+    (obj :request delete-body-result :contextMethods #a("get")))
+
+  (set! htmx:config:methodsThatUseUrlParams #a("get" "delete"))
+  (bind delete-url-result (await (request-result mode run-id "parameters-delete-url" "delete-url-form" "delete-url-output" "DELETE" "" "&i1=value")))
+  (http-results:push delete-url-result)
+  (check checks "parameters-231-delete-url" delete-url-result:passed delete-url-result)
+  (set! htmx:config:methodsThatUseUrlParams #a("get" "delete"))
+
+  (bind total (cell 0))
+  (for-of result checks
+    (if result:passed (swap! total (fn (:number n) (+ n 1))) null))
+  (set! status-node:textContent (template (express total) "/" checks:length " checks passed"))
+  (set! result-node:textContent (JSON:stringify
+    (obj :mode mode :run run-id :checks checks :validationEvents input-events
+      :haltedEvents halted-events :configEvents config-events :reportEvents report-events
+      :options option-snapshots :http http-results)))
+  null))
+
+(exports run)

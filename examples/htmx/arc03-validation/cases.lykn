@@ -1,0 +1,42 @@
+(bind cases
+  #a(
+    (obj :id "validation-required" :source "test/core/validation.js:11" :group "validation"
+      :markup "<form id='required-form' class='case-form' hx-post='@URL@' hx-trigger='click' hx-target='#required-output'><input id='required-input' name='i1' required value=''></form><output id='required-output'></output>")
+    (obj :id "validation-pattern" :source "test/core/validation.js:69" :group "validation"
+      :markup "<form id='pattern-form' class='case-form' hx-post='@URL@' hx-trigger='click' hx-target='#pattern-output'><input id='pattern-input' name='i1' pattern='abc' value='xyz'></form><output id='pattern-output'></output>")
+    (obj :id "validation-custom" :source "test/core/validation.js:87" :group "validation"
+      :markup "<form id='custom-form' class='case-form' hx-post='@URL@' hx-trigger='click' hx-target='#custom-output'><input id='custom-input' name='i1' value='value'></form><output id='custom-output'></output>")
+    (obj :id "validation-checkbox" :source "test/core/validation.js:105" :group "validation"
+      :markup "<form id='checkbox-form' class='case-form' hx-post='@URL@' hx-trigger='click' hx-target='#checkbox-output'><input id='checkbox-input' type='checkbox' name='i1' value='yes'></form><output id='checkbox-output'></output>")
+    (obj :id "validation-radio" :source "test/core/validation.js:123" :group "validation"
+      :markup "<form id='radio-form' class='case-form' hx-post='@URL@' hx-trigger='click' hx-target='#radio-output'><input id='radio-input' type='radio' name='i1' value='yes'></form><output id='radio-output'></output>")
+    (obj :id "validation-no-validate" :source "test/core/validation.js:28" :group "validation"
+      :markup "<form id='no-validate-form' class='case-form' novalidate hx-post='@URL@' hx-trigger='click' hx-target='#no-validate-output'><input id='no-validate-input' name='i1' required value=''></form><output id='no-validate-output'></output>")
+    (obj :id "validation-form-no-validate" :source "test/core/validation.js:55" :group "validation"
+      :markup "<form id='form-no-validate-form' class='case-form' hx-post='@URL@' hx-trigger='click' hx-target='#form-no-validate-output'><input id='form-no-validate-input' name='i1' required value=''><button id='form-no-validate-button' type='button' formnovalidate>Send without validation</button></form><output id='form-no-validate-output'></output>")
+    (obj :id "validation-indirect" :source "test/core/validation.js:41" :group "validation"
+      :markup "<form id='indirect-form'><input id='indirect-input' name='i1' required value=''><button id='indirect-button' type='button' hx-post='@URL@' hx-target='#indirect-output'>Indirect request</button></form><output id='indirect-output'></output>")
+    (obj :id "validation-input" :source "test/core/validation.js:265" :group "validation"
+      :markup "<form id='input-form'><input id='hx-validate-input' name='i1' pattern='[0-9]+' hx-validate='true' hx-post='@URL@' hx-trigger='click' hx-target='#input-output' value='abc'></form><output id='input-output'></output>")
+    (obj :id "validation-report" :source "test/core/validation.js:179" :group "validation"
+      :markup "<form id='report-form' class='case-form' hx-post='@URL@' hx-trigger='click' hx-target='#report-output'><input id='report-first' name='first' required value=''><input id='report-second' name='second' required value=''></form><output id='report-output'></output>")
+    (obj :id "validation-prevent-report" :source "test/core/validation.js:222" :group "validation"
+      :markup "<form id='prevent-report-form' class='case-form' hx-post='@URL@' hx-trigger='click' hx-target='#prevent-report-output'><input id='prevent-report-first' name='first' required value=''><input id='prevent-report-second' name='second' required value=''></form><output id='prevent-report-output'></output>")
+    (obj :id "validation-hook" :source "test/core/validation.js:141" :group "validation-adaptation"
+      :markup "<form id='hook-form' class='case-form' hx-post='@URL@' hx-trigger='click' hx-target='#hook-output'><input id='hook-input' name='i1' value='boo'></form><output id='hook-output'></output>")
+    (obj :id "request-no-headers" :source "test/attributes/hx-request.js:28" :group "request-options"
+      :markup "<form id='no-headers-form' class='case-form' hx-post='@URL@' hx-trigger='click' hx-request='{&quot;noHeaders&quot;:true,&quot;credentials&quot;:true,&quot;timeout&quot;:1234}' hx-target='#no-headers-output'><input name='i1' value='headers'></form><output id='no-headers-output'></output>")
+    (obj :id "multipart-hx-encoding" :source "test/core/parameters.js:337" :group "multipart"
+      :markup "<form id='multipart-form' class='case-form' hx-post='@URL@' hx-trigger='click' hx-encoding='multipart/form-data' hx-target='#multipart-output'><input id='multipart-file' type='file' name='file'></form><output id='multipart-output'></output>")
+    (obj :id "multipart-form-enctype" :source "test/core/parameters.js:337" :group "multipart-adaptation"
+      :markup "<form id='enctype-form' class='case-form' enctype='multipart/form-data' hx-post='@URL@' hx-trigger='click' hx-target='#enctype-output'><input id='enctype-file' type='file' name='file'></form><output id='enctype-output'></output>")
+    (obj :id "multipart-empty-file" :source "test/core/parameters.js:365" :group "multipart"
+      :markup "<form id='empty-file-form' class='case-form' hx-post='@URL@' hx-trigger='click' hx-encoding='multipart/form-data' hx-target='#empty-file-output'><input id='empty-file' type='file' name='file'></form><output id='empty-file-output'></output>")
+    (obj :id "parameters-get-body" :source "test/core/parameters.js:203" :group "method-options"
+      :markup "<form id='get-body-form' class='case-form' hx-get='@URL@' hx-trigger='click' hx-target='#get-body-output'><input name='i1' value='value'></form><output id='get-body-output'></output>")
+    (obj :id "parameters-delete-body" :source "test/core/parameters.js:220" :group "method-options"
+      :markup "<form id='delete-body-form' class='case-form' hx-delete='@URL@' hx-trigger='click' hx-target='#delete-body-output'><input name='i1' value='value'></form><output id='delete-body-output'></output>")
+    (obj :id "parameters-delete-url" :source "test/core/parameters.js:231" :group "method-options"
+      :markup "<form id='delete-url-form' class='case-form' hx-delete='@URL@' hx-trigger='click' hx-target='#delete-url-output'><input name='i1' value='value'></form><output id='delete-url-output'></output>")))
+
+(exports cases)

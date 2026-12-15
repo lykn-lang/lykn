@@ -1,0 +1,6 @@
+(import "/runner.js" (run))
+
+(bind controller (document:getElementById "run-validation"))
+(controller:addEventListener "click"
+  (fn (:any _event)
+    (setTimeout (fn () (run (get window "htmx"))) 0)))
