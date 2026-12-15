@@ -2,7 +2,7 @@
 
 (bind args Deno:args)
 (bind port (Number (?? (args:at 0) "8118")))
-(bind target-root "target/lykn/s11-revealed-preflight")
+(bind target-root "target/lykn/s11-intersection-preflight")
 (bind package-root "target/lykn/dist/htmx")
 (bind upstream-file "/private/tmp/lykn-p09-inventory.oOHLoIhs/core/htmx.min.js")
 (bind counts (new Map))
@@ -24,7 +24,7 @@
   :args (:any value)
   :returns :boolean
   :body
-  (or (= value "initial") (= value "lifecycle") (= value "revealed")))
+  (or (= value "initial") (= value "lifecycle") (= value "revealed") (= value "intersection")))
 
 (func valid-run?
   :args (:any value)
@@ -75,7 +75,7 @@
   (bind fixture-items
     (if (= batch "lifecycle")
       (template "<div id='poll' hx-get='" poll "' hx-trigger='every 10ms'>Not Called</div>")
-      (if (= batch "revealed")
+      (if (or (= batch "revealed") (= batch "intersection"))
         ""
         (template
         "<div id='load-true' hx-get='" load-true "' hx-trigger='load[true]'>Load Me!</div>"
@@ -102,6 +102,7 @@
       "<h1>Arc03 timed and viewport triggers</h1><button id='run-cases' type='button'>Run timed trigger cases</button>"
       "<button id='run-lifecycle' type='button'>Run load and polling lifecycle witnesses</button>"
       "<button id='run-revealed' type='button'>Run revealed geometry witnesses</button>"
+      "<button id='run-intersections' type='button'>Run intersection witnesses</button>"
       "<output id='status'>Ready</output><pre id='result'>No receipt</pre><section id='work-area'>"
       fixture-items
       "</section></main></body></html>"))

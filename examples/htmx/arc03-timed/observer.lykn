@@ -18,6 +18,8 @@
   (bind event-target (if event event:target null))
   (bind event-target-parent (if event-target event-target:parentElement null))
   (bind request-owner (if request-config request-config:elt null))
+  (bind syntax-source (if (and (= event:type "htmx:syntax:error") detail) detail:source (get globalThis "undefined")))
+  (bind syntax-source-own (if (and (= event:type "htmx:syntax:error") detail) (Object:hasOwn detail "source") false))
   (bind owner-data (if request-owner (get request-owner "htmx-internal-data") null))
   (bind request-ordinal (cell null))
   (bind request-config-ordinal (cell null))
@@ -55,6 +57,9 @@
          :request-owner-cancelled (if owner-data (get owner-data "cancelled") (get globalThis "undefined"))
          :request-verb (if request-config request-config:verb null)
          :request-path (if request-config request-config:path null)
+         :syntax-source-present syntax-source-own
+         :syntax-source-type (typeof syntax-source)
+         :syntax-source syntax-source
          :time (performance:now)))
   null)
 

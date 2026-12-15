@@ -1,4 +1,4 @@
-(import "/runner.js" (run run-lifecycle run-revealed))
+(import "/runner.js" (run run-lifecycle run-revealed run-intersections))
 
 (bind controller (document:getElementById "run-cases"))
 (controller:addEventListener "click"
@@ -14,3 +14,8 @@
 (revealed-controller:addEventListener "click"
   (fn (:any _event)
     (setTimeout (fn () (run-revealed (get window "htmx"))) 0)))
+
+(bind intersections-controller (document:getElementById "run-intersections"))
+(intersections-controller:addEventListener "click"
+  (fn (:any _event)
+    (setTimeout (fn () (run-intersections (get window "htmx"))) 0)))
