@@ -250,3 +250,126 @@ establish source compilation, served-file identity and complete graph linking,
 not dialog behavior or candidate acceptance. Historical compile diagnostics
 and their source repairs remain in the work record; they were not runtime
 trials or corrections to a frozen browser packet.
+
+## B08 request-value census packet
+
+Iteration08 is active on the unchanged C2 source base `b8c2fc92` and product
+commit `f417026e1d07245e9d16c6db7d3b95260e7d1348`. That product commit changes
+only `runtime.lykn` and the truthful HTMX README: it appends literal
+`org.htmx.cache-buster` after filtering for configured strict lowercase GET,
+using the actual target id or source `|| "true"`; it moves empty/null path
+fallback to the current URL until after value collection/filtering and just
+before request-options. The confirm event still sees raw path. Pinned runtime
+compilation succeeded with existing unused-binding warnings. Emitted output
+shows filter → cache-buster → path fallback → request-options. The exact
+product was built and staged with the real CLI; its staged package hashes and
+genuine adapter IIFE match root's recorded inputs.
+
+The five new Lykn fixture modules are committed at
+`1e1c932d4519bd885a925e758b5c2fefdc0b8442`, exactly the authorized
+`arc03-expression-census/{cases,server,runner,driver-esm,driver-global}.lykn`
+scope. The catalog contains all49 original declarations (26 vals, 11 vars,
+12 headers) plus three GET cache-buster cases: 52 keys and 51 expected sends
+per mode. `vals-330` is the single zero-send case; it retains the actual
+10-millisecond delay and cancels the real delayed configRequest after capturing
+the triggering Event, target id and parameter. Each row records source path/line,
+actual body pairs and headers, event/error fields, DOM completion and origin
+history. The server's Lykn `/snapshot` derives all52 keys from the same case
+catalog and actual receiver state. Its upstream preflight returned 52 zero rows.
+There have been no B browser actions in this record yet.
+
+The full immutable upstream bodies and relevant helpers were read. Source traps
+retained include vals48's harmless `window.foo()` data; vals318/330 real Event;
+vals368 dataset with only source `data-i1`; actual evalDisallowedError at
+vals272/295 and vars155 (whose literal body uses `hx-vals`); and headers69/139
+body `i1=test` with independent custom header `i1=best`. The headers69/139 body
+correction comes from iteration13 and is included in the first fixture commit;
+the other ten header bodies are empty. GET88 has no cache value; GET105 has
+id-less target `true`; GET122 has target id `foo`. The fixture provides one
+root-controlled Run then 52 actual programmatic clicks, with zero fixture
+focus calls.
+
+### Preserved preflight failure and repair
+
+The first full concrete-reload ESM5 and global3 bundles both reached the actual
+served runner and failed before any browser action. The original uncommitted
+Lykn callback excerpt was:
+
+```lykn
+(set! window:foo (fn () (obj :v1 "test" :v2 42)))
+```
+
+Pinned CLI419ea emitted an unparenthesized object literal as a function body.
+The actual linker diagnostic from both graphs was:
+
+```text
+error: SyntaxError: Expected ';', '}' or <eof>
+211 |     window.foo = () => { v1: "test", v2: 42 };
+    |                                        ~
+    at http://127.0.0.1:8118/runner.js:211:40
+error: bundling failed
+```
+
+This is a Lykn emission/graph preflight failure, not a browser behavior trial
+or a compiler change. The callback now returns the object through a native call
+expression:
+
+```lykn
+(set! window:foo (fn () (Object:assign (obj) (obj :v1 "test" :v2 42))))
+```
+
+Both full graphs subsequently linked with no externals: ESM5 SHA256
+`1ec88fcd4069b0e257e66c61d1c0d8c331a082b752c42e6328c3d8cf79b4c780` and
+global3 `0d510bb520bc4aa30d78a7e99661fb2d0b4f5469b481374f956bf68cdca984c7`.
+The nine served assets matched local bytes: runner
+`40dd67d141027fb8a4866c7a8b40f7594394c44d9ce9137953b7ea44b51349c3`, cases
+`49380c8fc0b162892ebb626b8f74db459edbe56fb558a8ffd18fea221e8a51c7`, ESM
+driver `7588a55fd3fb1711c768182e77bd30207e129a8c5066c6396113f3844cc3715f`,
+global driver `cf00b3813e5fd448667db21de1e1fe73b2fabf7854e80c40e85bfc7da9f66563`,
+mod `89b8ed5031f966b97cef1483a86ebbcfd2e066398c8887ce148cd3fe5718d6fc`,
+browser `8f47d7550563c99074b3b453f115ade1476d237b8987754c6d73282084b9457b`,
+runtime `ea8fee65a70160caee5a8e3a10a1bbbf3f021a22f6228577e875c5db0216ec82`,
+genuine IIFE `d7fb3d53c56c8c02f5fa68e9d5abc596c9e45c23cc8cf3ce63a98c206afe9138`,
+and pinned upstream `d6fdc75f204e6bdefa99b69bf1e6d4ac69b8a364f77929f45c13476b4000f717`.
+
+Root owns the frozen native packet at exact fixture pin `1e1c932d`, with one
+Run per mode. All runs are in-app. The actual native prompt limitation remains
+isolated: pinned in-app prompt again reported `prompt() is not supported.` with
+no modal and empty receiver history. No prompt override, outside browser or
+retry is authorized. Four unvisited prompt keys per mode (two original
+declarations and two controls) remain unexecuted, not prompt evidence. A and
+mixed assertions retain their existing allocation; no RV row closes from this
+preflight.
+
+## Root result after B08 browser packet
+
+The root-owned in-app packet used
+`s05-b08-1e1c-upstream-01`, `s05-b08-1e1c-esm-01` and
+`s05-b08-1e1c-global-01`. Each mode completed 52/52 source cases and root read
+all156 initially zero keys plus all156 terminal per-case histories. There were
+51 actual requests per mode: 48 POST expression/header cases and three GET
+cache controls; vals330 was the sole zero in each mode. For headers69/139 the
+actual POST field was `i1=test` and independent custom header `i1=best`. The GET
+cache parameter was absent at88, `true` for the id-less target at105 and `foo`
+at122. The eval-disallowed bodies each emitted one expected event and no added
+value fields; upstream logged the three expected diagnostics, while ESM/classic
+had no warnings or errors.
+
+The in-page `case.passed` predicate does not compare `actualMethod`. Root
+independently matched actual method in every raw receiver history; the POST/GET
+split and total request count above come from those histories rather than an
+assumed in-page assertion. Native event listeners stand in for the source
+public `htmx.on/off` callers, so those API09 method assertions remain open.
+Raw mode snapshots/assets are at
+`/private/tmp/lykn-p09-s05-confirm.YuNSdd/b08-native/`; the root receipt records
+the corresponding terminal manifest hashes.
+
+The earlier seven original confirmation declarations passed in the in-app
+upstream, ESM and classic packet. The four unvisited prompt keys per mode (two
+original cases plus the two controls) remain unexecuted. The Operator's current
+direction is all-in-app; the fresh pinned upstream prompt call again reported
+`prompt() is not supported.`, with no modal or origin request. No prompt
+override, outside-browser action or retry is authorized. Prompt acceptance
+remains open, but does not block independently runnable A, B or remaining mixed
+work. All six RV ledger rows remain open pending the complete source map,
+independent review and exact final gates.
