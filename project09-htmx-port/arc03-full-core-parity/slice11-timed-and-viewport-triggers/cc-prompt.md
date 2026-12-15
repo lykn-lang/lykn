@@ -1,10 +1,13 @@
 # Timed and viewport trigger delivery
 
-**Prepared, not issued.** First entry is read-only intake. No source, generated
-output or server work until S04 is independently accepted and CDC explicitly
-records its final source SHA and transfers the lease. The four-literal S04
-correction decision remains separate; this packet neither resolves it nor resets
-its seven-pass history. S11 was allocated before that hold, not created to evade it.
+**Issued on 2026-12-15.** S04 is independently accepted at exact
+b9f0b7187d812823d6b4158810633f4ebb7a9851, with all six criteria supported by
+distinct review a0d354cf and CDC reconciliation. Its owned server is stopped
+and source clean. CDC explicitly transfers that existing task lease to the fresh
+selected Luna6/high implementer. Complete the required read-only intake and
+concise readback, then continue the authorized first vertical implementation
+without another routine approval; surface a real missing prerequisite before
+dependent work. This does not reset or rewrite S04's eight-pass history.
 
 The Operator authorized continuous Arc03 Autonomous execution, Sol6.1/high CDC
 and Luna6/high implementation/distinct review. Planned implementation is a fresh
@@ -16,10 +19,9 @@ authority is inferred. Numeric order is04→11→05.
 ## Homes and allowed responsibility
 
 Source remains the dedicated `/Users/oubiwann/lab/lykn/lang/.worktrees/project09-arc03-core`,
-branch `codex/project09-arc03-core-parity-s04-verified`. Provisional preparation
-snapshot is8015ca734ecbdfa50f33d17c2c05186b6cf95a9b; runtime is unchanged4e5.
-The accepted S04 tip must replace this provisional entry fact in the explicit
-handoff before implementation. Verify live worktrees, branch/status and ownership;
+branch `codex/project09-arc03-core-parity-s04-verified`. The accepted entry
+snapshot is b9f0b7187d812823d6b4158810633f4ebb7a9851; runtime remains the
+accepted S04 implementation. Verify live worktrees, branch/status and ownership;
 you are not alone and must preserve unrelated changes and historical refs.
 
 After dispatch, source allowance is only `lib/htmx/runtime.lykn`, truthful
@@ -77,8 +79,11 @@ definitions/line boundaries against this immutable checkout; numbers are locator
 Required-full bodies of all23 declarations listed in the source map, plus
 test/core/api.js423 and hx-on-wildcard.js136/143, and their shared test/index
 config and util helpers. No sinon/fake time/server helper is executed. Required-data:
-the exact23-row projection from Arc01 case-index.tsv SHA1dc22c7… plus the three
-follow-through identities; inspect complete results and distinguish query coverage
+the exact 23-row projection from
+`project09-htmx-port/arc01-compatibility-baseline/slice01-upstream-contract/artifacts/case-index.tsv`
+in canonical planning, SHA256
+`1dc22c7a7e8592ee31443edcc953de62e50f1e152aea62b40a9d8e56b7db8e0a`,
+plus the three follow-through identities; inspect complete results and distinguish query coverage
 from reading. Record concise intake/readback in reproduction, real source state,
 extents and missing items. Resolve contradictory contracts before dependent edits;
 no broad rereading or separate ceremonial intake artifact is needed.
@@ -203,9 +208,13 @@ enlargement or count/selector/expected-text substitution after a failed referenc
 
 ## Gates, frozen leases and return
 
-Use audited compiler `/private/tmp/lykn-p09-a03-tools.eZbgXx/lykn` SHA419ea3e…,
-Deno2.9.6 `/private/tmp/lykn-p09-s01-tools.ehSZ5Z/deno` SHAb3ac3bd…, and actual
-known esbuild cache; upstream asset SHAd6fdc75…. These are frozen port verification
+Use audited compiler `/private/tmp/lykn-p09-a03-tools.eZbgXx/lykn`, SHA256
+`419ea3e2801ba68da853f63bc0b4b2095250d4a44be999afa6e6c30b4d656034`;
+Deno2.9.6 `/private/tmp/lykn-p09-s01-tools.ehSZ5Z/deno`, SHA256
+`b3ac3bd206e48c26026cadd80c1367e96c149f9c66130952382a642b09fa8a71`;
+and the actual known esbuild cache. The upstream minified asset SHA256 is
+`d6fdc75f204e6bdefa99b69bf1e6d4ac69b8a364f77929f45c13476b4000f717`.
+These are frozen port verification
 inputs, not a claim of the latest release. Compile/check each changed source,
 inspect generated returns/branches/callbacks, and browser syntax-bundle. Avoid
 known reset!/set! value-if, duplicate bind, cell-member and inert async traps.
@@ -220,7 +229,9 @@ make test-suite starting without dist and canonical make check; no extra docs ru
 
 Before CUA, BOTH complete actual HTTP driver graphs must link with no runner/case
 externalization. Reload all concrete module URLs or use genuinely fresh DENO_DIR;
-prefix reload previously reused stale files. Validate fixed mode/case enums and
+prefix reload previously reused stale files. Compile all current fixture modules
+into a fresh ignored output root for the batch; an existing canonical target
+file is not evidence of current source. Validate fixed mode/case enums and
 harmless run identifiers; read URL fields in compiled Lykn, never new inline JS
 glue. Verify current assertion IDs and raw
 HTTP200 body hashes, including real classic IIFE outside dist. Use a free owned

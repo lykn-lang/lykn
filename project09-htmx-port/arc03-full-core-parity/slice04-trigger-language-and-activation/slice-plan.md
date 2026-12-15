@@ -1,6 +1,6 @@
 ---
-status: active
-version: "1.17"
+status: complete
+version: "1.18"
 ---
 
 # Ordinary trigger language and activation
@@ -13,7 +13,17 @@ Autonomous implementation is now dispatched. No Operator slice pause is needed.
 
 ## Assignment
 
-**Current approved iteration08:** the Operator explicitly permits only the four
+**Final local acceptance, 2026-12-15:** all six criteria are done at
+b9f0b7187d812823d6b4158810633f4ebb7a9851. Distinct review a0d354cf supports
+the full 45+15 map and final C08 126/126 in each transport, with unchanged
+D/package evidence explicitly retained. Both final exact gates pass. CDC's
+[verification](cdc-verification.md) and [closing report](closing-report.md)
+record scope and failures; no full core or release claim follows. Owned8118
+is stopped, source clean, and timed11 is dispatched on this accepted lease
+under the existing continuous Autonomous mandate. The sections below preserve
+the prior assignments and decision history, not competing current authorities.
+
+**Preserved approved iteration08:** the Operator explicitly permits only the four
 721 expected-string corrections on8015, C-only three-mode native replays, exact
 gates/links and final independent full S04 review. The preserved assignment is
 cc-prompt-iteration08.md. Total limit eight, no reset; all prior raw failures and
@@ -21,7 +31,7 @@ full60-record review stay preserved. D/package proof may be retained only on
 independent unchanged-input assessment. No runtime/other source changes or timed
 implementation before full S04 acceptance and explicit lease transfer.
 
-**Current verification-artifact hold:** full45+15 source/assertion review and
+**Preserved pre-08 verification-artifact hold:** full45+15 source/assertion review and
 ordinary native/package evidence are supported at clean8015ca73. C is raw122/126
 per mode solely from four copied721 expected strings; actual Requests:0 (with
 the source space) and all original negative/positive count/DOM behavior match.
@@ -32,7 +42,7 @@ applied or issued beyond the used seven-pass cap. All TR statuses remain open
 for final verification-artifact disposition/closure. Timed11 source work remains
 gated; unaffected full review/consolidation is complete and preserved.
 
-**Current continuation, explicitly issued after bounded acceptance:** both
+**Preserved continuation, explicitly issued after bounded acceptance:** both
 same-byte64fad265 candidate runs satisfy all37 original assertions and held-body/
 origin/release/completion semantics. Raw ESM39/42 and classic40/42 stay failed;
 two early-XHR rows remain diagnostic, and ESM's equal-clock-tick strict-positive
@@ -43,7 +53,7 @@ original remaining fixture/README work under cc-prompt-remaining-original-witnes
 prepared at4ec000b4, from exact64fad265 on the existing branch/worktree. No budget
 reset or runtime edit; all TR rows and full S04 review remain open before timed11.
 
-**Current approved scope after iteration07:** the Operator explicitly classified
+**Preserved approved scope after iteration07:** the Operator explicitly classified
 only the two new early-XHR timing observations as diagnostics, preserving their
 failed upstream values. All37 original assertions, held-body checks and actual
 origin/release evidence remain mandatory. Restart the unchanged64fad265 fixture
@@ -98,7 +108,7 @@ At that hold no export repair or iteration06 was authorized. All six TR rows rem
 S11's predecessor gate remains binding. Earlier continuous execution text below
 describes the prior authorization and is superseded by this specific hold.
 
-- Current issued prompt: cc-prompt-iteration07.md, succeeding preserved initial
+- Preserved issued prompt: cc-prompt-iteration07.md, succeeding preserved initial
   and iterations01–06. One native streaming-body variant is capped and upstream-
   first. Ownership is the two fixture paths in that prompt; no product code or
   prior assertion change is authorized.

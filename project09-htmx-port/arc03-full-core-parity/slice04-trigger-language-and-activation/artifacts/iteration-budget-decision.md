@@ -1,6 +1,15 @@
 # S04 iteration-budget decision
 
-2026-12-15. **Current state: the Operator explicitly approved iteration08.**
+2026-12-15. **Final state: approved iteration08 completed; S04 accepted locally.**
+Only four expected strings changed at b9f0b718. C-only replay is 126/126 in
+each transport; final exact no-dist/Make gates pass. Distinct review a0d354cf
+supports all six criteria, retaining D/package applicability, raw earlier C
+failures and the explicitly scoped case111 diagnostics. CDC closes the six rows
+and transfers the clean stopped-server lease to timed11. There is no ninth
+correction, budget reset, new variant, integration or publication. See
+../cdc-verification.md for the final judgment. All prior decisions below remain.
+
+2026-12-15. **Preserved approval: the Operator explicitly approved iteration08.**
 Exact authority: “Fix just the four expected strings in case 721, rerun only
 the selector batch in all three modes in-app, then finish Slice 04 review in
 the same Autonomous Mode. Once it passes, move on to timed triggers!”

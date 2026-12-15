@@ -1,13 +1,21 @@
 ---
-status: planned
-version: "0.11"
+status: active
+version: "1.0"
 depends-on: [slice04-trigger-language-and-activation]
 blocks: [slice05-request-values-and-validation]
 ---
 
 # Timed and viewport trigger delivery
 
-Prepared, not dispatched. Execute after accepted ordinary Slice04 and before
+Dispatched on 2026-12-15 after independently accepted ordinary S04 at exact
+b9f0b7187d812823d6b4158810633f4ebb7a9851. CDC transfers the clean existing
+source worktree/branch after the old contributor stopped owned8118. The fresh
+Luna6/high implementer, distinct Luna6/high review and Sol6.1/high CDC retain
+the selected Autonomous roles; root owns in-app CUA and isolated exact gates.
+The issued cc-prompt.md records the explicit source/record allowances. All six
+TT rows start open; this is implementation authority, not a timed result.
+
+Execute after accepted ordinary Slice04 and before
 request-values Slice05. Numeric directory order is not dependency order. The
 Operator's whole-Arc03 Autonomous endpoint and selected Sol6.1/high CDC plus
 Luna6/high implementation/distinct review continue; no routine slice approval.
@@ -306,3 +314,8 @@ provides actual native case paths and package/gate requirements, and retains the
 read-only/predecessor lease gate. No contributor is dispatched and no timed source
 or browser work begins from file presence. Replace provisional8015 with accepted
 S04 source and record handoff before execution.
+
+Version1.0 (2026-12-15) issues the prepared contract after accepted S04 at
+b9f0b718, distinct review a0d354cf and explicit clean-source lease transfer.
+The selected fresh Luna implementer may proceed after concise required intake;
+all TT rows stay open and timed evidence remains to be produced.

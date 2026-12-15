@@ -1113,3 +1113,46 @@ default prevention and real POST body. The action trace does not contain a
 separate click `event.target` field. The pinned parameters185 private
 `getInputValues` call and exact method-specific value assertion remain S09;
 the actual request adaptation is recorded at its own boundary.
+
+## Iteration08 selector-only replay and exact final gates
+
+The approved four-string change is `b9f0b7187d812823d6b4158810633f4ebb7a9851`.
+I independently inspected the source diff from `8015ca73` and found only the
+four expected arguments at runner lines2900/2903/2906/2909. The actual emitted
+diff has exactly those four strings and no other changes. My independent
+pinned native compile produced
+`/private/tmp/lykn-p09-a03-gate.ssmkTR/s04-b9f0b718-runner-independent.js`,
+SHA256 `3ee1a22a7b496c4dc40a46182d7d2a840edef5cbbd3231d6bd0717ff23374e31`.
+It matched the HTTP-served runner byte for byte. I independently compared the
+seven other served assets to the retained `8015ca73` assets and all matched.
+CC preserved early stale ignored-file and route preflight observations. No
+browser action ran at that stage. Both current complete HTTP graphs fetched
+all exact module URLs and included the corrected assertion. Global bundle
+SHA256 `f59389d3b933a0d97d95664f09efe6ccd6b1757153b23f0c95c7eff20583cdc5`,
+ESM `d27e4bc6b174e4a13d9c6e8dc1328b7a75df8f7a5326ef508416ca46dee01ffd`.
+
+I directly checked all45 fresh keys for `s04-c08-{upstream,esm,global}`.
+Each started at count0 with null request. In-app I made one native Run per
+mode on the original C group only. Each run authored 20 programmatic DOM
+clicks and two real Event dispatches. All three runs displayed Complete and
+passed **126/126**, with identical recorded vectors, for 378 passing executed
+observations. Case721's formerly failed initial DOM observations before the
+body, owner, wrong child and accepted child actions each recorded actual and
+expected `Requests: 0`. The original request counts and resulting target text
+were preserved. I did not rerun D or any other group. The earlier raw C
+122/126 runs and case111 diagnostics remain at their own pins.
+
+Independent readback of the 45 real keys found exactly 18 GETs per mode,
+54 total, with the correct cases, mode/run paths, empty bodies and
+`HX-Request: true`. Each original shared CSS case's real history contained
+owners and targets `second` and `other` on the same exact per-mode URL.
+The 45 count snapshots and three histories are retained as
+`c08-post-*.json` and `c08-shared-history-*.json` in the root gate directory.
+I released the frozen fixture to CC for shutdown after the direct reads.
+
+Exact `b9f0b718` standalone `make test-suite` began without staged dist and
+passed 1,662 tests and 76 steps, exit0. Exact `make check` passed those, 482
+documentation tests, build and lint, exit0. The detached checkout stayed
+clean. Logs are under prefix `s04-b9f0b718-` in the root gate directory.
+The exact runner-only diff and unchanged emitted D code/package inputs preserve
+the independent D and package evidence from `8015ca73`.

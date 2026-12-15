@@ -1,98 +1,88 @@
-# S04 closing report (proposed disposition; not CDC closure)
+# Ordinary trigger slice closing report
 
-**Disposition: proposed review handoff only.** This report records the latest
-authorized evidence and proposed disposition. It does not close the slice or
-any ledger row. The assigned reviewer is completing its final verdict and CDC
-has not yet issued closure. Timed S11 work remains gated on that acceptance.
+CDC accepts all six bounded criteria locally on 2026-12-15 at source
+b9f0b7187d812823d6b4158810633f4ebb7a9851, branch
+codex/project09-arc03-core-parity-s04-verified, assigned source worktree
+/Users/oubiwann/lab/lykn/lang/.worktrees/project09-arc03-core.
+This adopts the contributor's proposal preserved at planning91d9f2b0 after the
+full distinct review at planninga0d354cf and CDC's final reconciliation.
+The local planning close commit is the commit containing this report; its exact
+hash is reported in the parent handoff. No integration, release or publication
+is performed or implied.
 
-## Candidate and scope
+## Delivered scope and verification
 
-The final source candidate is `b9f0b7187d812823d6b4158810633f4ebb7a9851` on
-`codex/project09-arc03-core-parity-s04-verified`, in the assigned
-`.worktrees/project09-arc03-core` source worktree. The earlier C/D pin
-`8c2f557a01ec3eea1130afedd3440a1e08627427` was not used in a browser. The
-one-line fixture-only follow-up at `8015` restores the original outer-then-other
-DOM order for selector case1196. It does not change product runtime or package
-inputs. The approved iteration08 change modifies only four source721 initial
-expected-text strings in `runner.lykn`, from `Not Called` to `Requests: 0`.
-The assigned `lib/htmx/README.md` was revised to state the implemented
-ordinary trigger/filter/from/target/consume/changed/once/cache scope and to
-leave timed delivery and other unimplemented policies explicit.
+The actual package supports ordinary trigger parsing/cache/defaults, filters,
+from/target/consume, changed/once state and native activation/submitter behavior.
+The complete 45 ordinary plus 15 shared record map preserves assertion-specific
+adaptations and remaining method/policy owners. It is not all 862 core cases.
 
-The final source worktree was clean at `b9f0`. Product runtime remains at its
-S04 implementation snapshot; all generated build, dist and browser outputs are
-compiler-produced and were not hand-edited. The exact final C/D fixture hashes,
-full HTTP graph hashes, package contents, manifest consumer, no-import control,
-and genuine classic IIFE are recorded in
-[`artifacts/root-ui-receipts.md`](artifacts/root-ui-receipts.md) and
-[`artifacts/reproduction.md`](artifacts/reproduction.md).
-
-## Evidence disposition
-
-Groups A and B have distinct independent bounded acceptance recorded in the
-root receipt and reviewer report. The historical `8015` group C run had a
-fixture-oracle mismatch; the approved C-only replay at `b9f0` passed. Group D's
-bounded page passed. Earlier S04 packets supply
-additional source-specific evidence, and exact final package and stock gates
-passed. Those results do not substitute for the full source-to-assertion
-review.
-
-| Group | Recorded result | Proposed disposition |
+| Row | Final | Evidence |
 | --- | --- | --- |
-| Original A: once, form/default activation and trigger emission | 39/39 per upstream, ESM and classic; exact checks, response history and receiver reads agree. | Retain as independently accepted bounded evidence; TR rows remain open. |
-| Original B: twelve filters | 152/152 per mode; rejected and accepted phases, actual event/configRequest and wire evidence agree. | Retain as independently accepted bounded evidence; TR rows remain open. |
-| Original C: from, selectors, targets, consume and ownership | Historical `8015`: 122/126 per mode with four declaration721 initial-DOM oracle failures. Approved C-only replay at `b9f0`: 126/126 in each mode, 378/378 total. | Preserve the raw `8015` failures; the four approved literal corrections now match source. Root's exact final-gate and CUA results are recorded. Await independent applicability review and CDC closure. |
-| Original D: `hx-disinherit.js:84` | 12/12 per mode for the original child-click topology and isolated text assertion. | Retain as bounded evidence; TR rows remain open. |
-| Final source gates and package | Exact no-dist suite: 1,662 tests/76 steps, exit 0. Exact `make check`: same suite plus 482 documentation checks, build and lint, exit 0. Real staged package/manifest consumer, no-import control and genuine IIFE passed. Root reran exact gates at `b9f0`. | Package inputs and D source remain unchanged; retain as gate evidence, not behavioral row acceptance. |
-| Previously accepted same-byte case111 scope | Required original37 semantics and held-body/origin/release/completion behavior accepted under the recorded Operator decision. Raw ESM39/42 and classic40/42 remain failures with the early-XHR timing diagnostics preserved. | Keep the exact scoped acceptance and raw diagnostic failures distinct; do not claim 42/42. |
+| TR-01 | done | Original parser/cache/default controls and group A, mapped in reproduction and independent review. |
+| TR-02 | done | Twelve B filter bodies:152/152 per mode, actual rejected/accepted event/DOM/wire stages and separate error/fallback evidence. |
+| TR-03 | done | Corrected C126/126 per mode with 45 direct receiver reads; native default/cancellation controls; unchanged D12/12 per mode retained explicitly. |
+| TR-04 | done | Source-shaped changed/once/cache ownership, reprocess and swap cleanup, wildcard regressions and required original111 semantics with preserved diagnostics. |
+| TR-05 | done | Native BUTTON/INPUT focus/click tracking, detached override routing/value exclusion, recovered descendant action and original ordered POST/GET/PATCH replays. |
+| TR-06 | done | Literal60-record walk, actual package/consumer/no-import/graph/IIFE, affected prior behavior, final exact stock gates and distinct full review. |
 
-The historical C failures at `8015` were `TR04-source-assertion-target-721-`
-followed by `body-target-negative-initial-dom`,
-`owner-target-negative-initial-dom`, `wrong-child-target-negative-initial-dom`,
-and `accepted-target-initial-dom`. They expected `Not Called`; actual and
-pinned-source initial text was `Requests: 0`. The approved four-string change
-was applied and rerun only for group C. On `b9f0`, each of the four checks
-records actual/expected `Requests: 0`; the three negative stages remain at zero
-attempts and receiver count, and the matching child yields one request and
-`Requests: 1`. All three C pages passed126/126. Keep the `8015` raw failures
-as history; the corrected run supports the source-matched fixture behavior.
+Root independently ran exact b9 standalone make test-suite with dist initially
+absent:1,662 tests/76 steps, exit0. Canonical make check passes those plus482
+docs and normal build/lint/Rust/citation checks, exit0; isolated checkout clean.
+Actual8015 build/dist, fresh generated-manifest Lykn consumer, no-remote graphs,
+no-import control and genuine staged-browser IIFE pass. The final runner-only
+diff leaves their package inputs and D code unchanged, so independent review
+retains them without claiming a new package build or D replay at b9.
 
-## Ledger proposal
+The final C-only replay has378 passing observations, three native Run clicks,
+60 programmatic DOM clicks and six real Event dispatches. All45 receiver keys
+were independently zero/null first; final54 GETs have correct paths, HX headers
+and empty bodies. Both fully resolved current HTTP driver graphs link with
+actual concrete-module reloads. Earlier raw C122/126 pages remain failed at8015;
+only four expected literals changed in the approved eighth round. Case111's
+failed early-XHR and strict-positive clock predicates remain explicit under the
+recorded diagnostic scope. Required original37, held bodies, origin/release and
+actual completion semantics are retained, without a timing-cause claim.
 
-The current evidence supports keeping all six status fields **open** pending
-the final independent full-scope review and CDC disposition. This draft makes
-no acceptance decision:
+## Explicit changed paths and artifact inventory
 
-| Ledger row | Proposed status | Remaining acceptance question |
-| --- | --- | --- |
-| TR-01 | open | Confirm all parser/default/cache source assertions and preserve the S09 private-method boundary. |
-| TR-02 | open | Reconcile all filter source assertions, error payloads, fallback behavior and exact DOM phases. |
-| TR-03 | open | Complete independent review of from/target/consume lifecycle and all native cancellation evidence, retaining the raw `8015` history. |
-| TR-04 | open | Reconcile changed/once histories, canonical state, cleanup/reprocess and wildcard cases against every source assertion. |
-| TR-05 | open | Reconcile all 15 shared activation records, retained S09 value API boundary, and exact request-order evidence. |
-| TR-06 | open | Complete literal 45+15 map, source-to-receipt assertion walk, affected S01–S03 applicability, exact gates and independent review. |
+Relative to accepted S03 source57b91, source changes are only:
 
-The per-record crosswalk and C08 addendum are in `artifacts/reproduction.md`; root-owned
-browser receipts remain in `artifacts/root-ui-receipts.md`; the independent
-reviewer report remains in `artifacts/reviewer-report.md`. Crosswalk entries
-marked bounded or partial must not be upgraded by aggregate counts. Exact
-method calls not executed remain assigned to S09, and timed delivery remains
-assigned to S11.
+- lib/htmx/runtime.lykn and lib/htmx/README.md;
+- examples/htmx/arc03-trigger/cases.lykn;
+- examples/htmx/arc03-trigger/driver-esm.lykn;
+- examples/htmx/arc03-trigger/driver-global.lykn;
+- examples/htmx/arc03-trigger/runner.lykn;
+- examples/htmx/arc03-trigger/server.lykn.
 
-## Outstanding work before an actual close
+The final8015→b9 source commit changes runner.lykn alone. Generated files remain
+ignored. Canonical planning includes this report, slice-plan/ledger, CDC
+verification/retrospective, the preserved initial/eight iteration/remaining-work
+prompts, and these actual artifacts: reproduction.md, reviewer-report.md,
+root-ui-receipts.md, iteration-budget-decision.md,
+remaining-original-witness-contract.md and retained-source-edges.md.
+The close also updates only Project09's project plan, Arc03 plan/ledger and S11's
+plan/ledger/prompt to record the next authorized lease. Concurrent Arc08 and
+unrelated work are preserved.
 
-1. The assigned independent reviewer must complete its final verdict for the
-   corrected `b9f0` C-only replay and confirm unchanged D/package/full-map
-   applicability.
-2. CDC must issue final disposition and close the ledger only after that
-   independent review. Preserve the earlier raw `8015` C failures and the
-   iteration07/111 diagnostic failures.
-3. Confirm current exact source gates, package and affected S01–S03 evidence
-   remain applicable to the reviewed candidate. The recorded exact `b9f0`
-   gates pass; do not substitute earlier pins without documenting input
-   identity.
-4. Only after those decisions should the ledger status and slice plan be
-   updated from `open` and S11's prerequisite reconsidered.
+Root primary receipt SHA256 is
+05309eec4e6c2432319c9554fc60ff25c608f28ae280759c947d117faf711004;
+independent report SHA256 is
+22230a7c58514e4c6e3522963e75c6719c3d9ca812208cd431d54e464855841a.
+See [CDC verification](cdc-verification.md) for row boundaries, actual pins,
+retained input applicability, failures and the [retrospective](cdc-retrospective.md).
 
-This report is deliberately a review handoff, not a claim of completion,
-release readiness, integration authority, or permission to begin S11.
+## Bubble-up and next entry
+
+Scope as specified is delivered at the bounded ordinary-trigger level. No
+private API result, full values/validation, queue policy, timed delivery or SSE
+is silently credited. Those remain S09/S05/S06/S11/Arc04; retained source edges
+remain S08/FC-04 and S09/FC-05. Arc03's full862+skip/catalog and composition
+criteria remain open. Declarations/delivery/licensing and human adoption keep
+their later arc owners.
+
+Owned8118 is stopped and source clean at b9. Under the existing continuous
+Autonomous mandate, CDC transfers this lease to the fresh Luna6/high S11
+contributor, with Sol6.1/high CDC, distinct Luna review and root's native browser/
+exact gates. S11 executes before S05; its TT rows start open. No new routine
+Operator confirmation or remote/integration action is needed or authorized.

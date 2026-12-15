@@ -1,8 +1,9 @@
-# Timed trigger acceptance (prepared, unissued)
+# Timed trigger acceptance
 
-All rows are open. S04 must be independently accepted and its source lease
-explicitly transferred before implementation. These rows preserve the existing
-23-declaration allocation and follow-through; no native result is claimed.
+All rows are open. S04 is independently accepted at b9f0b718 and CDC transfers
+its clean source lease on 2026-12-15 under the issued cc-prompt.md. These rows
+preserve the existing 23-declaration allocation and follow-through; no timed
+implementation or native result is claimed by dispatch.
 
 | ID | Criterion | Verify | Significance | Origin | Status | Evidence | Notes |
 | --- | --- | --- | --- | --- | --- | --- | --- |
