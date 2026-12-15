@@ -34,3 +34,10 @@ requires a narrow malformed-catch guard in newly added native lowering. TT-02
 and TT-03 remain open; [correction01/5](cc-prompt-iteration04.md) is active.
 Earlier positive evidence retains its actual source revision and does not
 silently accept the repaired candidate. Operator semantics/TT-01 unchanged.
+
+Correction01 is independently resolved on ef8598bc: focused5/5, full make check,
+browser build and package-list reproduced. CDC-02 then exposed an existing
+logical last-operand Return composition missed by admission (compile0 emits
+invalid JS; Deno2.9.6 runtime1). [Correction02/5](cc-prompt-iteration05.md) is
+current, including the finite existing-adapter/NoValue census. TT-02/TT-03 remain
+open; no prior green evidence is transferred silently to the next source.

@@ -54,3 +54,32 @@ handoff; CDC will independently reproduce checked+unchecked normal diagnostic,
 nonpanic/no-artifact behavior, valid empty-body control, focused suite and final
 required gate on the new commit. Prior green evidence is historical applicability
 context only; it is not silently upgraded across the repair.
+
+## Correction01 independently resolved on ef8598bc — 2026-12-14
+
+Read the four-line guard and CLI regression delta. Both formerly panicking
+inputs now independently exit1: catch-binding error / original checked
+statement-only error, no unwind. Own focused5/5 reproduces real output
+noncreation/preservation and valid empty-body controls. Own make check exit0:
+55 Rust result groups, JS/Lykn1737 tests80 steps, docs486, all passing. Actual
+browser build0 and cargo package-list0/empty stderr reproduced; all3 embedded
+modules present. CDC-01 resolved; legacy top-level residual remains separate.
+
+## Blocking CDC-02 — last logical operand loses result-tail role
+
+Actual source at ef8598bc (owned target logical-tail.lykn):
+
+```lykn
+(func logical-tail :returns :number :body (or false (try 42 (finally 99))))
+(console:log (logical-tail))
+```
+
+Native compile exits0, but result initializer is `false || try { ... }`;
+Deno2.9.6 exits1 with SyntaxError Expression expected. This is a valid last
+operand result-tail composition, distinct from an earlier value-tested operand.
+Existing direct-logical Return adapters provide needed control flow, but tail
+admission/normal summaries omit it. Root confirms the repair is within scope.
+Verdict stays changes requested; correction02/5 is cc-prompt-iteration05.md.
+Earlier green evidence retains actual source pins, not automatic acceptance of
+the repair. A compact existing-adapter/admission/NoValue census follows the
+bounded logical fix before final gates, not an open-ended investigation.

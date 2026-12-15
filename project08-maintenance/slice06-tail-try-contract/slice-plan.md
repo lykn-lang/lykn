@@ -2,7 +2,7 @@
 project: project08-maintenance
 slice: slice06-tail-try-contract
 status: active
-version: "1.7"
+version: "1.8"
 planned-release: "0.6.0"
 depends-on: []
 ---
@@ -61,16 +61,22 @@ implementation assignment [cc-prompt-iteration02.md](cc-prompt-iteration02.md)
 returned a local candidate; record-only iteration03 completed its canonical
 closing report. CDC independently reproduced focused/full positive gates on
 80152444 but found an unchecked malformed-catch slice in the new native adapter.
-Current assignment is [cc-prompt-iteration04.md](cc-prompt-iteration04.md), formal
-source correction01/5. After completed CDC commands/no-process handoff, CC again
+Correction01 is independently resolved on ef8598bc. CDC then reproduced a valid
+logical-last-operand compile0/runtime1 gap. Current assignment is
+[cc-prompt-iteration05.md](cc-prompt-iteration05.md), formal source correction02/5,
+including a compact existing Return-adapter/admission/NoValue census. After
+completed CDC commands/no-process handoff, CC again
 owns source/index/build; no parallel writer. [Independent finding](cdc-verification.md)
-preserves both green evidence and actual checked/unchecked exit101 probes.
+preserves green evidence, resolved checked/unchecked exit101 probes and the
+current exact logical-tail failure. No new semantics or general expression try.
 
 Candidate source commits are `4b73ed90226be81a0aaef40c9c08703f7090247f` and
-`801524449018ee37297a84f78412ff5a372a5185` (current clean task HEAD). CC reports
+`801524449018ee37297a84f78412ff5a372a5185`, followed by correction01
+`ef8598bc6a8268d12beabdad6cb1359595aee1b6` (current clean task HEAD). CC reports
 final make check04 passed Rust2106, JS/Lykn1736/80 steps, docs486, plus focused,
 committed citations/browser/package proof. These remain author-attested pending
-CDC reproduction; TT-02/TT-03 stay open. Preserved actual failures and model
+CDC reproduced focused5/5, full make check, browser and package-list on ef8598bc;
+TT-02/TT-03 stay open for the logical-tail repair. Preserved actual failures and model
 handoffs are in [execution](artifacts/cc-execution.md); full implementation
 return is [proposed-done](artifacts/cc-proposed-done.md).
 
@@ -238,7 +244,8 @@ work; independent review and TT-02/TT-03 remain evidence gates.
 | `cc-prompt-iteration01.md` | 2026-12-14 | Sequential replacement execution after initial context failed to finish intake/baseline; full contract retained | retired safely on Operator-approved Sol switch; before-controls and1A/partial1B preserved | 0/5 |
 | `cc-prompt-iteration02.md` | 2026-12-14 | Duncan explicitly approved fresh Sol6.1/high CC; separate CDC review unchanged | issued; ONE source/index writer after both Luna contexts retired | 0/5 |
 | `cc-prompt-iteration03.md` | 2026-12-14 | Canonical CC closing-report authority after clean candidate/no-process handoff | record-only; CC source-read-only while CDC independently verifies | 0/5 |
-| `cc-prompt-iteration04.md` | 2026-12-14 | CDC-01 new adapter malformed-catch input panic; narrow guard/CLI regression | issued; CC owns source repair after stable CDC handoff | 01/5 |
+| `cc-prompt-iteration04.md` | 2026-12-14 | CDC-01 new adapter malformed-catch input panic; narrow guard/CLI regression | independently resolved on ef8598bc | 01/5 |
+| `cc-prompt-iteration05.md` | 2026-12-14 | CDC-02 existing logical last-operand Return role missed by tail admission; bounded adapter census | issued; same CC owns source after stable handoff | 02/5 |
 
 At dispatch CC becomes task source/index owner, CDC retains planning and
 independent review. Root remains read-only coordinator. Return intake and
@@ -306,6 +313,9 @@ independent regression review, and P03/P02 guide-book handoff. No code begins he
 
 ## Version history
 
+- 2026-12-14 v1.8: Independently resolved correction01 on ef8598bc; preserved
+  new valid logical-tail compile0/runtime1 finding and issued correction02/5
+  with bounded existing Return-adapter/admission/NoValue conformance census.
 - 2026-12-14 v1.7: Independent positive full/focused gates reproduced on8015,
   but CDC-01 requires guarding new malformed-catch slice. Issued source
   correction01/5; kept legacy top-level panic as separate existing residual.
