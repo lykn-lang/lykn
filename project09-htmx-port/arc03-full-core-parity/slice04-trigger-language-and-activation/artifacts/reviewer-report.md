@@ -507,3 +507,73 @@ the actual HTTP driver bundle with its complete served import graph failed
 with the missing named runChangedDom export. No changed-history behavior was
 executed, and the five-iteration cap still prohibits another implementation
 attempt without the Operator decision.
+
+### Iteration06: repaired linkage and final changed-history replay
+
+The Operator approved one fixture-only sixth correction for the missing
+`runChangedDom` export, complete HTTP graph links and all 15 changed pages. At
+frozen source `5eb2677ad25af4976ba4fd84e96dccc7bdd65e75`, the full diff from
+98d2 is exactly one line in `examples/htmx/arc03-trigger/runner.lykn:2116`,
+adding the already-defined `run-changed-dom` to the export form. No driver,
+server, case body, runtime or package input changed. I independently checked
+the frozen helper and all five source bodies (hx-trigger.js:20/43/68/111/154):
+the checkpoints inspect synchronous configRequest counts, real HTTP counts and
+target text; case111 records owner dispatch order separately from unordered
+wire arrival. This source review found no additional body defect.
+
+Root linked both actual served module graphs with pinned Deno and no
+runner/cases externals: the global graph resolved three modules and ESM
+resolved five, including the real package `mod.js` and `runtime.js`; both
+exited 0. All 15 fresh receiver keys were independently zero before the runs.
+Each of the 15 case×mode pages received one native Run click. Cases 20, 43, 68 and
+154 completed in all three modes, for 12 clean pages. Case 111 was Failed in all
+three modes at 34/37 checks. The actual denominator was 339 executed checks,
+330 passed and nine failed; the prompt's forecast 342 used 38 checks for case 111,
+while the emitted runner has 37. Root ran exact-candidate standalone
+`make test-suite` and canonical `make check` from a clean detached checkout:
+both exited 0 with 1,662 tests/76 steps, and make check also passed 482 docs.
+
+The three exact case111 failures were the same in each mode:
+
+- `TR01-changed-111-wire-owner-pair-first` projected only owner-a from its
+  pre-release history snapshot.
+- `TR01-changed-111-wire-owner-pair-final` projected owner-a, owner-b,
+  owner-a from its second pre-release snapshot.
+- `TR01-changed-111-final-pair-released` was false. Its composite also
+  requires the earlier fourth-count wait to have observed four arrivals, so
+  that result alone does not prove a failed manual release.
+
+Other observations in the same case passed: synchronous configRequest owner
+order was a,b then a,b,a,b; the target displayed `Requests: 1`, `Requests: 2`,
+`Requests: 3` and `Requests: 4`; the first response-pair release composite
+passed. After the page finished, direct receiver reads showed count4 in each
+mode. Each final `/history` contained all four GETs with owner sequence
+a,b,a,b, the expected target, empty request body and `holdRelease: manual` on
+all four. Root retained the raw final history and count JSON under
+`/private/tmp/lykn-p09-a03-gate.ssmkTR/p06-history-*-111.json` and
+`p06-post-*-111.json`. The generated runner hash was
+`a83789b45ab476f17df180a86c68364dadd84942a659ece2dc9d9713cf04a6b4`; I
+verified the history projection reads the JSON `hxTrigger` field and checks
+owner-array lengths and per-owner counts.
+
+The two same-URL requests are held by the fixture before either response is
+released. That ordering is consistent with the short pre-release histories
+and later complete direct histories. Root records Chromium same-URL transport
+serialization as a plausible but unconfirmed explanation; there was no
+controlled transport comparison, so this is not a proven cause. Preserve all
+three UI assertion failures as failed. The evidence shows both actual owners
+eventually issued their requests and all held responses were manually
+released, but the in-page grouped history observations did not pass. This
+bounded fixture mismatch does not establish a core trigger behavior failure or
+full source-case parity. The exact root packet snapshot reviewed for this
+distinction is SHA-256
+`19cfc93f2464c5d5843e0dba83621eafee833175e70164f983df9725a90553e7` in
+`/private/tmp/lykn-p09-a03-gate.ssmkTR/s04-root-ui-receipts.md`; the canonical
+root-owned artifact remains the authority for the final receipt.
+
+Iteration06 exhausted the approved total budget of six. No source edit,
+replay, corrected oracle or additional iteration is authorized by this
+evidence. TR-01 through TR-06 remain open, and S11 remains gated on independent
+full S04 acceptance. The full original45+15 assertion reconciliation and the
+previously enumerated gaps remain binding; this bounded export repair and
+changed-page run do not close the slice.
