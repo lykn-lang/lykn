@@ -83,6 +83,9 @@
   (reset-macros) (reset-gensym)
   (bind browser-source "(func browser-tail :args (:number x) :returns :number :body (try (+ x 3) (finally 99))) (console:log (browser-tail 39))")
   (await (Deno:write-text-file path (compile (browser-expand (read browser-source)))))
+  (is-equal (await (run-output "deno" #a("run" path))) "42\n")
+  (bind logical-browser-source "(func browser-logical :args (:number x) :returns :number :body (or 0 (try (+ x 3) (finally 99)))) (console:log (browser-logical 39))")
+  (await (Deno:write-text-file path (compile (browser-expand (read logical-browser-source)))))
   (is-equal (await (run-output "deno" #a("run" path))) "42\n"))
 
 (test "function-tail try: malformed catch fails normally and preserves native CLI outputs"
@@ -138,6 +141,7 @@
     "(and 7 (try (while false 1) (finally 99)))"
     "(?? null (try (while false 1) (finally 99)))"
     "(or (do (console:log \"prefix\") 0) (try (while false 1) (finally 99)))"
+    "(match 0 (0 (try (while false 1) (finally 99))) (_ 42))"
     "(return (try (while false 1) (finally 99)))"
     "(kernel:return (kernel:try (while false 1) (finally 99)))")
     (bind source (template "(func missing :returns :number :body " body ")"))

@@ -129,6 +129,15 @@
 (console:log "tail-try matrix passed")
 (func cond-tail :args () :returns :number :body (cond (false 0) (:else (try 42 (finally 99)))))
 (same (cond-tail) 42)
+(bind match-effects #a())
+(func match-tail :args (:number selected) :returns :number
+  :post (do (match-effects:push (template "check:" ~)) true)
+  :body (match selected
+    (0 (try (do (match-effects:push "zero") 42) (finally (match-effects:push "zero-cleanup") 99)))
+    (_ (try (do (match-effects:push "other") 43) (finally (match-effects:push "other-cleanup") 99)))))
+(same (match-tail 0) 42)
+(same (match-tail 7) 43)
+(same (match-effects:join ",") "zero,zero-cleanup,check:42,other,other-cleanup,check:43")
 (type TailOption (TailSome :number value) TailNone)
 (func if-let-tail :args () :returns :number :body
   (if-let ((TailSome value) (TailSome 42)) (try value (finally 99)) 0))
