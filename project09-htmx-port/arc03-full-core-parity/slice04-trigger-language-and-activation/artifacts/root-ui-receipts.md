@@ -1005,3 +1005,111 @@ Independent exact no-dist `make test-suite` passed 1,662 tests and 76 steps,
 exit0. Canonical `make check` passed those, 482 doc tests, build and lint,
 exit0. The checkout stayed clean at the pin. The two logs have prefix
 `s04-1b3dfb97-` in the root gate directory.
+
+## Final selector, consume and disinherit browser results
+
+The first committed fixture/documentation pin `8c2f557a01ec3eea1130afedd3440a1e08627427`
+was built, linked and checked before browser use. Review found that selector
+case1196's draft wrapper placed `other` before `outer`, reversing the original
+order and weakening its backward lookup discriminator. The follow-up source pin
+`8015ca734ecbdfa50f33d17c2c05186b6cf95a9b` moves one fixture binding to preserve
+`outer` then `other`. I inspected the exact one-line move. No browser run used
+`8c2f557a`. All package inputs, including its revised README, are identical.
+
+On clean final `8015ca73`, all eight real served assets matched the frozen
+handoff. Runner `40ff253ffc12eaabd136ca651de443d2855890ab3ddbd94125f42300b11f25cf`,
+cases `b14719c9b2470375c143849aa11cafefa10cfce14e80812a582d03104febf07c`.
+All concrete real modules were freshly fetched and linked with no externals.
+The three-module global bundle was
+`2271ca68b1e51359fd44c007bf6d25c9dd901cf1af8870dafae035a92019cc1f`,
+the five-module ESM bundle
+`b6ba6e341631a4e6e37b8605bd5a741aafaf7eea8f6cc42dd6efa3103b99ac7e`.
+Each included the actual new disinherit assertion. Upstream/runtime/mod/classic
+package bytes matched their prior reviewed hashes. I directly checked all 51
+fresh mode-qualified case keys as zero/null before browser use.
+
+I made six native Run clicks, one for each of the selector/consume and
+disinherit pages in upstream, ESM and classic modes. Per mode the selector
+runner authored 20 programmatic clicks and two genuine Event dispatches. The
+disinherit runner authored one programmatic child click. Each group had
+identical full check vectors in all three modes.
+
+| Group | Raw result per mode | Scope |
+| --- | --- | --- |
+| Selectors and consume | Failed 122/126 | Four initial DOM checks for declaration721 have the same wrong fixture expectation. Every other check passed. |
+| Disinherit84 | Complete 12/12 | The child retained `target`, displayed `unique-snowflake`, and the real parent `keyup` route remained unused. The isolated wrapper had exactly two `snowflake` occurrences. |
+
+The four raw IDs are `TR04-source-assertion-target-721-` followed by
+`body-target-negative-initial-dom`, `owner-target-negative-initial-dom`,
+`wrong-child-target-negative-initial-dom` and `accepted-target-initial-dom`.
+Each executed and failed with actual `Requests: 0`, expected `Not Called`.
+Pinned upstream `hx-trigger.js:721–753` explicitly seeds and asserts
+`Requests: 0`; the runner at `8015ca73` seeds the same text at line2885 but
+passes `Not Called` to the four before-action checks at 2900/2903/2906/2909.
+All three negative actions in every mode had synchronous request attempts0,
+receiver0 and retained `Requests: 0`. The fourth action reached real count1
+and `Requests: 1`. The strict oracle failures remain in the raw outcome.
+These checks isolate erroneous fixture expectation strings. The observed
+upstream behavior and actual packaged modes agree with each other and with the
+pinned source on the initial text and target-selection sequence.
+
+The route checks included actual `Requests: 0`→1 for isolated ID, body,
+document, window, closest, find, selectorless next and selectorless previous.
+Both684 and701 reached 0→1→2; 701 kept the listened-on adjacent anchor as the
+actual update target after the previous button and its own click. The consumed
+child755 had actual `parentElement` identity and `innerText` `bar` before the
+separate live-parent control, with parent route count0 at that checkpoint.
+Corrected1196 registered both owners on one input click, then both original
+`Unclicked.` targets became `Clicked!`. Case1225's competing anchor left
+`Not Called`, then its matching descendant rendered `Called`.
+
+Independent postflight read all 51 exact receiver keys. The 15 selector keys
+had 18 real GETs per mode, and the two inheritance keys had one GET and one
+empty/null record per mode. Total57 GETs across the six actual runs, with
+`HX-Request: true` and the correct paths and identities. The three shared1196
+histories each independently recorded `second` and `other` as both owner and
+target on one same case URL. D84 had `HX-Trigger: bx1` and `HX-Target: target`.
+The real response bodies and increments matched the interpreted source
+observations. Raw `orig-cd-post-*.json` and `orig-cd-css-history-*.json` are in
+the root gate directory. I returned the frozen C/D server lease after reads.
+
+Standalone exact `make test-suite` began with no staged dist and passed 1,662
+tests/76 steps, exit0. Canonical exact `make check` passed those plus 482 docs,
+build and lint, exit0. Both left the isolated `8015ca73` checkout clean. Logs
+in the root gate directory use `s04-8015ca73-`. Earlier `8c2f557a` gates
+also passed with independent logs and its pre-CUA scope kept separate.
+
+I independently archived exact final source into
+`/private/tmp/lykn-p09-s04-final-8015.flqIek`. The audited native CLI ran real
+`lykn build` and `lykn dist`, both exit0 for all four workspace packages.
+The actual htmx stage contained `mod`, `runtime`, `browser` JS and declarations,
+the generated package manifests, README, license, and normal build stamp.
+Compared with the clean `8c2f557a` archive stage, only the time-valued build
+stamp differed. The README SHA256 is
+`cf11db92048d8543ee205c80760acc3833812dff1537d0ca397da99c0c513217`.
+There were no fixture files in the package. In a fresh workspace using a copy
+of the actual stage and its generated manifest, the pinned native CLI compiled
+the existing Lykn bare-name consumer. Deno ran it with no remote resolution and
+printed `generated-manifest-consumer:pass`. The actual graph contained its
+entry and only the staged `mod.js` and `runtime.js`. The real no-import control
+printed `no-import:pass` and its graph contained only its entry. The genuine
+actual staged browser adapter linked two modules to the expected classic IIFE
+`34450eebf97648ca7179bc0a9c2d3c8da2036049bfdf01e7d5deb6f9453cd14f`.
+This verification retains the selector fixture's twelve raw failed comparisons
+separately from the exact stock and package gates.
+
+## Recovered native descendant action for parameters185
+
+During final review I recovered the actual in-app action arguments for exact
+`259162ea4e6d977915a9115b6a95d676244ba047`, `s04-259162ea-p02`. The retained
+tool calls at UTC22:31:11.446 (upstream continuation) and UTC22:31:30.262
+(ESM/classic loop) each use the exact leaf-text locator
+`getByText('Native nested submit control', {exact:true}).click()`.
+The exact compiled fixture source at `runner.lykn:756–759` assigns that sole
+text to `span#arc03-native-nested-submit-span` and appends it inside the submit
+button. This identifies the recorded descendant action. The existing browser
+receipt separately establishes the resulting trusted SubmitEvent, submitter,
+default prevention and real POST body. The action trace does not contain a
+separate click `event.target` field. The pinned parameters185 private
+`getInputValues` call and exact method-specific value assertion remain S09;
+the actual request adaptation is recorded at its own boundary.

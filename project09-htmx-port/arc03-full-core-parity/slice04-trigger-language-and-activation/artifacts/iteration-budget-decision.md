@@ -1,6 +1,117 @@
 # S04 iteration-budget decision
 
-2026-12-14. **Current state: the Operator approved the same-byte diagnostic scope.**
+2026-12-14. **Current state: original C/D review is complete; a four-literal
+fixture correction needs a bounded decision.** No product mismatch was observed.
+All60 assigned declaration/assertion dispositions have been independently walked;
+the actual ordinary behavior, native activation and package evidence are supported.
+The remaining source defect is four copied expected-text literals in the authored
+C fixture. No post-freeze edit or iteration08 is issued by this record. The
+seven recorded refinement passes remain used, and full S04 close/timed11 entry
+remain held pending disposition of this verification artifact.
+
+## Final original-work evidence and precise defect
+
+Clean source is `8015ca734ecbdfa50f33d17c2c05186b6cf95a9b` on the assigned
+branch/worktree. Root ran all three C and D modes on these exact bytes. C is raw
+Failed122/126 in every mode; D is12/12 in every mode. All vectors match within
+each group. Exactly four C failures per mode are at source721 initial-DOM
+observations: actual `Requests: 0`, incorrectly expected `Not Called`.
+Pinned hx-trigger.js721 starts its owner with `Requests: 0`; the subsequent
+three negative controls stay at0, then matching d3 sends1. All those actual
+count/DOM/request-owner observations passed. The four wrong expectations are
+fixture-oracle defects, not unresolved core behavior or an observed port defect.
+
+The full failed IDs are `TR04-source-assertion-target-721-` followed by
+`body-target-negative-initial-dom`, `owner-target-negative-initial-dom`,
+`wrong-child-target-negative-initial-dom`, and `accepted-target-initial-dom`.
+All12 raw failures across the three modes remain preserved; they are not greened
+by comparing the recorded actual value against the correct upstream source.
+
+Root independently read51 terminal keys: C18 GETs and D1 GET per mode, with the
+D parent key0,57 GETs total. Corrected1196 has original outer-before-other topology,
+one shared Event/URL, actual second+other owners and both Clicked! targets.
+Source701 uses coordinated local IDs for the same anchor/target role; source
+does not assert the ID spelling, and distinct review accepts that disclosed
+fixture adaptation. Source755's original live parent/child bar/parent0 checks
+precede its separately labeled positive parent control; its later detached-node
+text read is supplemental.
+
+The final primary [root receipt](root-ui-receipts.md) SHA256 is
+`edd1a60b8cf0d39e9b226c3802b96f2715b62f0dafc91cd32ac3ee477048158e`.
+It also contains recovered actual259 CUA leaf-text actions on the nested SPAN,
+paired with immutable source and existing native submit/body evidence. That
+resolves the185 descendant-action provenance question without a new replay or
+a claim of separately captured event.target. Private getter09 and full values05
+obligations remain distinct.
+
+Exact8015 standalone no-dist suite and canonical Make passed1662 tests/76 steps,
+plus482 docs in Make, exit0 and clean. Independent fresh audited build/dist,
+the10-file intended stage, generated-manifest Lykn consumer, no-import/core
+graphs and genuine browser IIFE all pass on the final inputs. Package and README
+bytes are unchanged by the proposed fixture-only patch. CC's complete45+15
+crosswalk and explicitly non-closing report are planning114cc741e444429c474a1eb2a031dac42d3cc081.
+Distinct full-scope review is planning1cd98d971c3371265be60418a6d08ad4dc7b419e;
+its report SHA256 is65e00e571952b03934bd8dca9e11d0fc00937a15864cca11f14ea50e913e95ca.
+It supports the six behavioral/package criteria and the complete assertion
+dispositions, but recommends no TR/S04 closure until the erroneous fixture
+expectations receive explicit disposition. No185 evidence caveat remains.
+The owned server was stopped (native Deno exit1),8118 verified free, and source
+remains clean8015. No integration or publication occurred.
+
+## Exact proposed iteration08, not applied
+
+The installed collaboration-framework3.2.0 PM guide03 says: “At the cap without
+convergence, surface the need for re-scoping or an explicit operator decision
+rather than silently issuing more work.” This post-browser source correction
+would be a new corrective return, not unfinished original-case verification or
+a continuation that erases the seven-pass history. The full unaffected review
+has been completed rather than held on that budget decision.
+
+Authorize one runner-only corrective return, total recorded limit eight,
+preserving every prior pass and failure. Change ONLY these four expected initial
+strings at the8015 runner lines2900/2903/2906/2909. Keep IDs, predicates, source
+actions, DOM, receivers, other source files, package bytes and prior diagnostics
+unchanged. The complete prospective change is:
+
+```diff
+--- a/examples/htmx/arc03-trigger/runner.lykn
++++ b/examples/htmx/arc03-trigger/runner.lykn
+@@
+-      (bind target-721-body-start (source-stage-start (express assertions) mode run-id "assertion-target-721" 721 "body-target-negative" request-owners target-721-owner "Not Called"))
++      (bind target-721-body-start (source-stage-start (express assertions) mode run-id "assertion-target-721" 721 "body-target-negative" request-owners target-721-owner "Requests: 0"))
+@@
+-      (bind target-721-owner-start (source-stage-start (express assertions) mode run-id "assertion-target-721" 721 "owner-target-negative" request-owners target-721-owner "Not Called"))
++      (bind target-721-owner-start (source-stage-start (express assertions) mode run-id "assertion-target-721" 721 "owner-target-negative" request-owners target-721-owner "Requests: 0"))
+@@
+-      (bind target-721-wrong-start (source-stage-start (express assertions) mode run-id "assertion-target-721" 721 "wrong-child-target-negative" request-owners target-721-owner "Not Called"))
++      (bind target-721-wrong-start (source-stage-start (express assertions) mode run-id "assertion-target-721" 721 "wrong-child-target-negative" request-owners target-721-owner "Requests: 0"))
+@@
+-      (bind target-721-accepted-start (source-stage-start (express assertions) mode run-id "assertion-target-721" 721 "accepted-target" request-owners target-721-owner "Not Called"))
++      (bind target-721-accepted-start (source-stage-start (express assertions) mode run-id "assertion-target-721" 721 "accepted-target" request-owners target-721-owner "Requests: 0"))
+```
+
+After explicit approval, issue preserved iteration08 before editing. Same selected
+Sol6.1/high CDC, Luna6/high CC and distinct Luna6/high review; same dedicated
+source branch and canonical planning ownership. No Python execution, fake
+substrate, source identity changes, remote write or integration. Compile and
+inspect the actual runner, refresh both complete real HTTP driver graphs with
+concrete URL reload/current hashes, and use three fresh C mode keys for one
+native Run each. Expect all126 actual C checks per mode against the correct
+source text; retain current122/126 separately. Reuse D12/12 and package proof
+only after independent exact unchanged-input/diff assessment. Root runs final
+exact no-dist/Make on the corrected SHA in parallel. No D replay, new feature,
+ID rewrite, source-code workaround or expanded oracle is needed.
+
+Distinct review then reconciles the four-literal diff, new actual C results and
+the already complete60-record map; CDC may close only supported TR rows and
+then enter the already-authorized timed11. Another failed corrective return
+would require a fresh explicit decision, not a reset. Until approval, complete
+read-only review/consolidation and keep the exact prospective patch here;
+do not implement it or silently waive verification-tool correctness.
+
+## Preserved same-byte diagnostic-scope approval
+
+2026-12-14. **Then-current state: the Operator approved the same-byte diagnostic scope.**
 The explicit decision is: “Keep the two XHR timing failures as diagnostics and
 all 37 original assertions and held-body checks required. Verify ESM and classic
 in-app on the same commit, then keep truckin’ in Autonomous Mode through Slice 04

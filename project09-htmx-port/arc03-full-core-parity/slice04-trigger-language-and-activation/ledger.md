@@ -76,3 +76,13 @@ Primary SHA256:0a5c202f7bbd8212ed894fdebb766a03b680237ff364290e103c1838ca766464;
 independent report commit6c95df32f591d7da256f97259c6f7f49c2dd6c50.
 No TR row closes. The released server is stopped/free; original C/D authoring
 continues under the same issued source lease without a correction-budget reset.
+
+Final original C/D at8015ca734ecbdfa50f33d17c2c05186b6cf95a9b is reviewed:
+C122/126 and D12/12 per transport, with all12 raw C failures retained. Four
+721 initial-oracle strings incorrectly expect Not Called; actual Requests: 0
+and all original count/DOM behavior match pinned source. Full60-record map,
+native185 descendant-action provenance and package/exact gates are supported;
+no core behavior mismatch is demonstrated. Source is clean, server stopped/free.
+The only proposed source correction is four expected literals, held for an
+explicit iteration08 decision beyond the used cap. All rows remain open for
+verification-artifact disposition/closure; timed11 remains gated.

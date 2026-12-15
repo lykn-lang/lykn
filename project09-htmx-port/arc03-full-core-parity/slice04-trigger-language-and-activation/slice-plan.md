@@ -1,6 +1,6 @@
 ---
-status: active
-version: "1.15"
+status: blocked
+version: "1.16"
 ---
 
 # Ordinary trigger language and activation
@@ -12,6 +12,17 @@ and explicitly transfers the clean source lease to the fresh S04 CC. Continuous
 Autonomous implementation is now dispatched. No Operator slice pause is needed.
 
 ## Assignment
+
+**Current verification-artifact hold:** full45+15 source/assertion review and
+ordinary native/package evidence are supported at clean8015ca73. C is raw122/126
+per mode solely from four copied721 expected strings; actual Requests:0 (with
+the source space) and all original negative/positive count/DOM behavior match.
+D is12/12; exact gates and final package pass. No product gap is inferred.
+The four-literal prospective runner-only iteration08 is in
+[iteration-budget-decision.md](artifacts/iteration-budget-decision.md); it is not
+applied or issued beyond the used seven-pass cap. All TR statuses remain open
+for final verification-artifact disposition/closure. Timed11 source work remains
+gated; unaffected full review/consolidation is complete and preserved.
 
 **Current continuation, explicitly issued after bounded acceptance:** both
 same-byte64fad265 candidate runs satisfy all37 original assertions and held-body/
