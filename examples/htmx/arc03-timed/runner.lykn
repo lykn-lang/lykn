@@ -13,6 +13,13 @@
   (bind query (new URLSearchParams (obj :mode mode :run run :case name)))
   (template "/counts?" (query:toString)))
 
+(func receive-url
+  :args (:string mode :string run :string name)
+  :returns :string
+  :body
+  (bind query (new URLSearchParams (obj :mode mode :run run :case name)))
+  (template "/receive?" (query:toString)))
+
 (async (func receiver-state
   :args (:string mode :string run :string name)
   :returns :any
@@ -44,6 +51,18 @@
       (reset! found (= element:innerHTML expected))))
   (express found)))
 
+(async (func wait-content-text
+  :args (:any element :string expected :number deadline)
+  :returns :boolean
+  :body
+  (bind started (Date:now))
+  (bind found (cell (= element:textContent expected)))
+  (while (and (not (express found)) (< (- (Date:now) started) deadline))
+    (do
+      (await (new Promise (fn (:function resolve) (setTimeout resolve 20))))
+      (reset! found (= element:textContent expected))))
+  (express found)))
+
 (func actual-trigger-count
   :args (:string target-id)
   :returns :number
@@ -55,6 +74,107 @@
       (swap! amount (fn (:number current) (+ current 1)))
       null))
   (express amount))
+
+(func event-count
+  :args (:any events :string event-type :string target-id)
+  :returns :number
+  :body
+  (bind amount (cell 0))
+  (for-of event events
+    (if (and (= event:type event-type) (= event:target target-id))
+      (swap! amount (fn (:number current) (+ current 1)))
+      null))
+  (express amount))
+
+(func find-trace-event
+  :args (:any trace :string event-type :string target-id :number response-status)
+  :returns :any
+  :body
+  (trace:find
+    (fn (:any event)
+      (and (= event:type event-type) (= event:target target-id)
+           (= event:response-status response-status)))))
+
+(async (func wait-trace-event
+  :args (:any trace :string event-type :string target-id :number response-status :number deadline)
+  :returns :any
+  :body
+  (bind started (Date:now))
+  (bind found (cell (find-trace-event trace event-type target-id response-status)))
+  (while (and (not (express found)) (< (- (Date:now) started) deadline))
+    (do
+      (await (new Promise (fn (:function resolve) (setTimeout resolve 20))))
+      (reset! found (find-trace-event trace event-type target-id response-status))))
+  (express found)))
+
+(func find-post286-poll
+  :args (:any trace :any completed-event :string target-id)
+  :returns :any
+  :body
+  (bind evidence (cell null))
+  (for-of tick trace
+    (if (and (= tick:type "fixture:pollTick")
+             tick:direct-dispatch-eligible
+             (> tick:ordinal completed-event:ordinal)
+             (not (express evidence)))
+      (do
+        (bind config-event
+          (trace:find
+            (fn (:any event)
+              (and (= event:type "htmx:configRequest")
+                   (= event:target target-id)
+                   (> event:ordinal tick:ordinal)))))
+        (if (and config-event (> config-event:request-config-ordinal 0))
+          (do
+            (bind send-event
+              (trace:find
+                (fn (:any event)
+                  (and (= event:type "htmx:beforeSend")
+                       (= event:target target-id)
+                       (= event:request-config-ordinal config-event:request-config-ordinal)
+                       (> event:ordinal config-event:ordinal)
+                       (> event:request-ordinal completed-event:request-ordinal)))))
+            (if send-event
+              (do
+                (bind request-id send-event:request-ordinal)
+                (bind before-swap
+                  (trace:find
+                    (fn (:any event)
+                      (and (= event:type "htmx:beforeSwap")
+                           (= event:target target-id)
+                           (= event:request-ordinal request-id)
+                           (= event:response-status 286)
+                           (= event:should-swap false)
+                           (> event:ordinal send-event:ordinal)))))
+                (bind after-request
+                  (trace:find
+                    (fn (:any event)
+                      (and (= event:type "htmx:afterRequest")
+                           (= event:target target-id)
+                           (= event:request-ordinal request-id)
+                           (= event:response-status 286)
+                           (> event:ordinal send-event:ordinal)))))
+                (if (and before-swap after-request)
+                  (reset! evidence
+                    (obj :tick tick :config-request config-event :before-send send-event
+                         :before-swap before-swap :after-request after-request))
+                  null))
+              null))
+          null))
+      null))
+  (express evidence))
+
+(async (func wait-post286-poll
+  :args (:any trace :any completed-event :string target-id :number deadline)
+  :returns :any
+  :body
+  (bind started (Date:now))
+  (bind evidence (cell (find-post286-poll trace completed-event target-id)))
+  (while (and (not (express evidence)) (< (- (Date:now) started) deadline))
+    (do
+      (await (new Promise (fn (:function resolve) (setTimeout resolve 20))))
+      (reset! evidence (find-post286-poll trace completed-event target-id))))
+  (express evidence)))
 
 (func append-observation
   :args (:any rows :string mode :string run :string id :string phase :any actual :any expected)
@@ -207,4 +327,408 @@
   (set! status:textContent receipt:status)
   null))
 
-(exports run)
+(async (func run-lifecycle
+  :args (:any api)
+  :returns :void
+  :body
+  (bind status (document:getElementById "status"))
+  (bind result-node (document:getElementById "result"))
+  (bind work-area (document:getElementById "work-area"))
+  (bind args (page-args))
+  (bind mode args:mode)
+  (bind run-id args:run)
+  (bind rows (cell #a()))
+  (bind pending (cell #a()))
+  (bind trace (get window "__arc03TimedTrace"))
+  (set! status:textContent "Reading actual load and poll lifecycle events")
+
+  (bind poll-node (document:getElementById "poll"))
+  (bind poll-terminal-request
+    (await (wait-trace-event trace "htmx:afterRequest" "poll" 286 2000)))
+  (await (new Promise (fn (:function resolve) (setTimeout resolve 120))))
+  (bind poll-middle (await (receiver-state mode run-id "poll-245")))
+  (await (new Promise (fn (:function resolve) (setTimeout resolve 80))))
+  (bind poll-final (await (receiver-state mode run-id "poll-245")))
+  (bind poll-before-swaps
+    (trace:filter
+      (fn (:any event) (and (= event:type "htmx:beforeSwap") (= event:target "poll")))))
+  (bind poll-terminal-before
+    (trace:find
+      (fn (:any event)
+        (and (= event:type "htmx:beforeSwap") (= event:target "poll")
+             (= event:request-ordinal poll-terminal-request:request-ordinal)
+             (= event:response-status 286)))))
+  (bind poll-first-before (poll-before-swaps:at 0))
+  (bind poll-swaps
+    (trace:filter
+      (fn (:any event) (and (= event:type "htmx:afterSwap") (= event:target "poll")))))
+  (bind poll-terminal-swap
+    (trace:find
+      (fn (:any event)
+        (and (= event:type "htmx:afterSwap") (= event:target "poll")
+             (= event:request-ordinal poll-terminal-request:request-ordinal)
+             (= event:response-status 286)))))
+  (bind poll-requests
+    (trace:filter
+      (fn (:any event) (and (= event:type "htmx:afterRequest") (= event:target "poll")))))
+  (bind poll-before-sends
+    (trace:filter
+      (fn (:any event) (and (= event:type "htmx:beforeSend") (= event:target "poll")))))
+  (bind poll-config-events
+    (trace:filter
+      (fn (:any event) (and (= event:type "htmx:configRequest") (= event:target "poll")))))
+  (bind poll-undefined-events
+    (poll-config-events:filter (fn (:any event) event:request-event-undefined)))
+  (bind poll-statuses (poll-final:history:map (fn (:any item) item:responseStatus)))
+  (bind poll-first-five-statuses (poll-statuses:slice 0 5))
+  (bind poll-owner-data (get poll-node "htmx-internal-data"))
+  (bind poll-cancelled-present (Object:hasOwn poll-owner-data "cancelled"))
+  (bind poll-cancelled-value (get poll-owner-data "cancelled"))
+  (bind poll-cancelled-type (typeof poll-cancelled-value))
+  (bind poll-post-boundary-sends
+    (poll-before-sends:filter (fn (:any event) (> event:ordinal poll-terminal-request:ordinal))))
+  (bind poll-post-boundary-config
+    (poll-config-events:filter (fn (:any event) (> event:ordinal poll-terminal-request:ordinal))))
+  (bind poll-inflight-completions
+    (poll-requests:filter
+      (fn (:any completion)
+        (and (> completion:ordinal poll-terminal-request:ordinal)
+             (poll-before-sends:some
+               (fn (:any started)
+                 (and (= started:request-ordinal completion:request-ordinal)
+                      (< started:ordinal poll-terminal-request:ordinal))))))))
+  (bind poll-post-boundary-completions
+    (poll-requests:filter (fn (:any event) (> event:ordinal poll-terminal-request:ordinal))))
+  (bind poll-quiescent (= poll-middle:count poll-final:count))
+  (append-observation (express rows) mode run-id "poll-245" "actual accepted 286 beforeSwap and afterSwap share one request identity; canonical owner is cancelled after response handling" (and poll-terminal-request poll-terminal-before poll-terminal-swap (= poll-terminal-before:should-swap true) (= poll-terminal-request:request-owner-cancelled true) poll-cancelled-present (= poll-cancelled-value true) (= poll-cancelled-type "boolean") (= poll-terminal-swap:request-ordinal poll-terminal-request:request-ordinal)) true)
+  (append-observation (express rows) mode run-id "poll-245" "original requests>5 response rule has five initial 200s and an accepted 286 without fixed-six cardinality" (and (> poll-final:count 5) (= (JSON:stringify poll-first-five-statuses) "[200,200,200,200,200]") (poll-statuses:includes 286) (= poll-first-before:target-text "Not Called")) true)
+  (append-observation (express rows) mode run-id "poll-245" "bounded receiver quiescence retains queued post-286 phases at the Slice06 boundary with request identities" (and poll-quiescent (= poll-final:count poll-requests:length) (= poll-final:count poll-before-sends:length) (= poll-final:count poll-config-events:length) (= poll-undefined-events:length poll-config-events:length)) true)
+
+  (bind naked (document:createElement "button"))
+  (set! naked:id "naked-delay")
+  (set! naked:textContent "Submit")
+  (naked:setAttribute "hx-trigger" "click delay:10ms")
+  (bind naked-param (cell "foo"))
+  (bind naked-handler
+    (fn (:any _event)
+      (reset! naked-param "bar")))
+  (naked:addEventListener "htmx:trigger" naked-handler)
+  (work-area:appendChild naked)
+  (api:process naked)
+  (naked:click)
+  (bind naked-immediate (event-count trace "htmx:trigger" "naked-delay"))
+  (await (new Promise (fn (:function resolve) (setTimeout resolve 60))))
+  (bind naked-later (event-count trace "htmx:trigger" "naked-delay"))
+  (bind naked-marker (= (express naked-param) "bar"))
+  (naked:removeEventListener "htmx:trigger" naked-handler)
+  (append-observation (express rows) mode run-id "naked-delay-1144" "real click delay changes the trigger marker from foo to bar without issuing a request" (and (= naked-immediate 0) (= naked-later 1) naked-marker) true)
+
+  (bind inserted (document:createElement "div"))
+  (set! inserted:id "inserted-load-delay")
+  (set! inserted:textContent "Submit")
+  (inserted:setAttribute "hx-get" (receive-url mode run-id "inserted-load-delay-response"))
+  (inserted:setAttribute "hx-trigger" "click")
+  (work-area:appendChild inserted)
+  (bind inserted-response-child (cell null))
+  (bind inserted-response-capture (cell null))
+  (bind inserted-trigger-captures (cell #a()))
+  (bind inserted-trigger-events (express inserted-trigger-captures))
+  (bind inserted-after-swap-handler
+    (fn (:any _event)
+      (bind child inserted:firstElementChild)
+      (if child
+        (do
+          (reset! inserted-response-child child)
+          (reset! inserted-response-capture
+            (obj :text child:textContent :parent child:parentElement)))
+        null)))
+  (inserted:addEventListener "htmx:afterSwap" inserted-after-swap-handler)
+  (bind inserted-trigger-handler
+    (fn (:any event)
+      (bind child (express inserted-response-child))
+      (if (and child (= event:target child))
+        (do
+          (bind latest-trace (trace:at (- trace:length 1)))
+          (inserted-trigger-events:push
+            (obj :same-child true :parent-is-owner (= event:target:parentElement inserted)
+                 :text event:target:textContent :ordinal latest-trace:ordinal))
+          null)
+        null)))
+  (document:addEventListener "htmx:trigger" inserted-trigger-handler)
+  (api:process inserted)
+  (inserted:click)
+  (bind inserted-count (await (wait-count mode run-id "inserted-load-delay-response" 1 2000)))
+  (bind inserted-after-swap
+    (await (wait-trace-event trace "htmx:afterSwap" "inserted-load-delay" 200 2000)))
+  (bind inserted-child (express inserted-response-child))
+  (bind inserted-response-snapshot (express inserted-response-capture))
+  (await (new Promise (fn (:function resolve) (setTimeout resolve 100))))
+  (bind inserted-final-text (if inserted-child inserted-child:textContent ""))
+  (bind inserted-trigger-capture (inserted-trigger-events:at 0))
+  (bind inserted-trigger-trace
+    (trace:find
+      (fn (:any event)
+        (and (= event:type "htmx:trigger") (= event:target-parent "inserted-load-delay")
+             (= event:target-text "Done")))))
+  (inserted:removeEventListener "htmx:afterSwap" inserted-after-swap-handler)
+  (document:removeEventListener "htmx:trigger" inserted-trigger-handler)
+  (append-observation (express rows) mode run-id "inserted-load-delay-1161" "same actual child is Response at afterSwap, then its native delayed trigger bubbles after target handling as Done" (and (= inserted-count:count 1) inserted-response-snapshot (= inserted-response-snapshot:text "Response") (= inserted-response-snapshot:parent inserted) inserted-after-swap (= inserted-after-swap:target-text "Response") inserted-child (= inserted-child:parentElement inserted) inserted-trigger-capture inserted-trigger-capture:same-child inserted-trigger-capture:parent-is-owner (= inserted-trigger-capture:text "Done") (> inserted-trigger-capture:ordinal inserted-after-swap:ordinal) inserted-trigger-trace (= inserted-trigger-trace:target-text "Done") (= inserted-final-text "Done")) true)
+
+  (bind api-node (document:createElement "div"))
+  (set! api-node:id "api-load-reprocess")
+  (api-node:setAttribute "hx-get" (receive-url mode run-id "api-load-reprocess-423"))
+  (api-node:setAttribute "hx-trigger" "load")
+  (api-node:setAttribute "hx-swap" "beforeend")
+  (work-area:appendChild api-node)
+  (api:process api-node)
+  (bind api-first (await (wait-count mode run-id "api-load-reprocess-423" 1 2000)))
+  (bind api-first-dom (await (wait-content-text api-node "test" 2000)))
+  (api-node:setAttribute "hx-swap" "afterbegin")
+  (api:process api-node)
+  (await (new Promise (fn (:function resolve) (setTimeout resolve 60))))
+  (bind api-final (await (receiver-state mode run-id "api-load-reprocess-423")))
+  (append-observation (express rows) mode run-id "api-load-reprocess-423" "reprocessing after swap-style change does not repeat an already completed load request" (and api-first api-first-dom (= api-final:count 1) (= api-node:textContent "test")) true)
+
+  (set! api:config:triggerSpecsCache (obj))
+  (set! window:foo false)
+  (bind filtered (document:createElement "div"))
+  (set! filtered:id "poll-filtered")
+  (set! filtered:textContent "Not Called")
+  (filtered:setAttribute "hx-get" (receive-url mode run-id "poll-filter-466"))
+  (filtered:setAttribute "hx-trigger" "every 5ms[foo]")
+  (bind unfiltered (document:createElement "div"))
+  (set! unfiltered:id "poll-unfiltered")
+  (set! unfiltered:textContent "Not Called")
+  (unfiltered:setAttribute "hx-get" (receive-url mode run-id "poll-filter-control-466"))
+  (unfiltered:setAttribute "hx-trigger" "every 5ms")
+  (work-area:appendChild filtered)
+  (work-area:appendChild unfiltered)
+  (api:process filtered)
+  (bind filter-cache api:config:triggerSpecsCache)
+  (bind filter-specs (get filter-cache "every 5ms[foo]"))
+  (bind filter-spec (filter-specs:at 0))
+  (bind original-filter filter-spec:eventFilter)
+  (bind filter-source original-filter:source)
+  (bind private-filter-events (cell #a()))
+  (bind private-events (express private-filter-events))
+  (bind filter-owner-id filtered:id)
+  (set! filter-spec:eventFilter
+    (fn (:any event)
+      (private-events:push
+        (obj :type event:type :native-custom-event (instanceof event CustomEvent)
+             :detail-target event:detail:target:id
+             :detail-spec-matches (= event:detail:triggerSpec filter-spec)
+             :known-owner filter-owner-id :source filter-source))
+      (original-filter:call filtered event)))
+  (api:process unfiltered)
+  (await (new Promise (fn (:function resolve) (setTimeout resolve 120))))
+  (set! filter-spec:eventFilter original-filter)
+  (set! window:foo (get globalThis "undefined"))
+  (bind filtered-state (await (receiver-state mode run-id "poll-filter-466")))
+  (bind unfiltered-state (await (receiver-state mode run-id "poll-filter-control-466")))
+  (bind poll-filter-event (private-events:at 0))
+  (bind filter-request-events
+    (trace:filter
+      (fn (:any event) (and (= event:type "htmx:configRequest") (= event:target "poll-unfiltered")))))
+  (bind poll-filter-request-event (filter-request-events:at 0))
+  (bind poll-filter-passes
+    (and (= filtered-state:count 0) (= filtered:textContent "Not Called")
+         (> unfiltered-state:count 0) (= unfiltered:textContent "Called!")
+         (> private-events:length 0)
+         (= poll-filter-event:type "hx:poll:trigger")
+         poll-filter-event:native-custom-event
+         (= poll-filter-event:detail-target "poll-filtered")
+         poll-filter-event:detail-spec-matches
+         (filter-specs:includes filter-spec)
+         (> filter-request-events:length 0)
+         poll-filter-request-event:request-event-undefined
+         (= (event-count trace "htmx:configRequest" "poll-unfiltered") filter-request-events:length)))
+  (append-observation (express rows) mode run-id "poll-filter-466" "actual private CustomEvent reaches the cached source filter; false foo suppresses requests while unfiltered control polls" poll-filter-passes true)
+  (filtered:removeAttribute "hx-trigger")
+  (unfiltered:removeAttribute "hx-trigger")
+  (api:process filtered)
+  (api:process unfiltered)
+
+  (bind removed (document:createElement "div"))
+  (set! removed:id "poll-remove")
+  (set! removed:textContent "Not Called")
+  (removed:setAttribute "hx-get" (receive-url mode run-id "poll-remove-1358"))
+  (removed:setAttribute "hx-trigger" "every 5ms")
+  (work-area:appendChild removed)
+  (api:process removed)
+  (bind removed-data (get removed "htmx-internal-data"))
+  (bind timeout-before (get removed-data "timeout"))
+  (removed:removeAttribute "hx-trigger")
+  (api:process removed)
+  (bind timeout-after (get removed-data "timeout"))
+  (await (new Promise (fn (:function resolve) (setTimeout resolve 50))))
+  (bind removed-state (await (receiver-state mode run-id "poll-remove-1358")))
+  (append-observation (express rows) mode run-id "poll-remove-1358" "reprocess clears the real pending timeout and no later poll reaches HTTP" (and timeout-before (= (typeof timeout-after) "undefined") (= removed-state:count 0) (= removed:textContent "Not Called")) true)
+
+  (set! api:config:triggerSpecsCache (obj))
+  (bind no-swap (document:createElement "div"))
+  (set! no-swap:id "poll-no-swap")
+  (set! no-swap:textContent "No Swap")
+  (no-swap:setAttribute "hx-get" (receive-url mode run-id "poll-no-swap-control"))
+  (no-swap:setAttribute "hx-trigger" "every 10ms[true]")
+  (no-swap:addEventListener "htmx:beforeSwap"
+    (fn (:any event)
+      (if (= event:detail:xhr:status 286)
+        (set! event:detail:shouldSwap false)
+        null)))
+  (work-area:appendChild no-swap)
+  (api:process no-swap)
+  (bind no-swap-cache api:config:triggerSpecsCache)
+  (bind no-swap-specs (get no-swap-cache "every 10ms[true]"))
+  (bind no-swap-spec (no-swap-specs:at 0))
+  (bind no-swap-original-filter no-swap-spec:eventFilter)
+  (bind no-swap-filter-source no-swap-original-filter:source)
+  (bind no-swap-filter-events (cell #a()))
+  (bind no-swap-private-events (express no-swap-filter-events))
+  (bind no-swap-owner-id no-swap:id)
+  (bind no-swap-owner-data (get no-swap "htmx-internal-data"))
+  (set! no-swap-spec:eventFilter
+    (fn (:any event)
+      (bind tick-xhr (get no-swap-owner-data "xhr"))
+      (bind tick-queue (get no-swap-owner-data "queuedRequests"))
+      (bind tick-queue-count (if (Array:isArray tick-queue) tick-queue:length null))
+      (bind tick-xhr-inactive (or (= (typeof tick-xhr) "undefined") (= tick-xhr null)))
+      (bind tick-queue-empty
+        (or (= (typeof tick-queue) "undefined") (= tick-queue null)
+            (and (Array:isArray tick-queue) (= tick-queue-count 0))))
+      (bind tick-direct-dispatch-eligible
+        (if (= mode "upstream")
+          (and tick-xhr-inactive tick-queue-empty)
+          (and (not (Object:hasOwn no-swap-owner-data "xhr"))
+               (not (Object:hasOwn no-swap-owner-data "queuedRequests")))))
+      (bind tick
+        (obj :ordinal (+ trace:length 1) :type "fixture:pollTick"
+             :tick-number (+ no-swap-private-events:length 1)
+             :event-type event:type :native-custom-event (instanceof event CustomEvent)
+             :detail-target event:detail:target:id
+             :detail-spec-matches (= event:detail:triggerSpec no-swap-spec)
+             :owner-xhr-own (Object:hasOwn no-swap-owner-data "xhr")
+             :owner-xhr-type (typeof tick-xhr)
+             :owner-xhr-null (= tick-xhr null)
+             :owner-xhr-undefined (= (typeof tick-xhr) "undefined")
+             :owner-xhr-active (and (!= (typeof tick-xhr) "undefined") (!= tick-xhr null))
+             :owner-xhr-inactive tick-xhr-inactive
+             :owner-queued-own (Object:hasOwn no-swap-owner-data "queuedRequests")
+             :owner-queued-type (typeof tick-queue)
+             :owner-queued-null (= tick-queue null)
+             :owner-queued-undefined (= (typeof tick-queue) "undefined")
+             :owner-queued-array (Array:isArray tick-queue)
+             :owner-queued-count tick-queue-count :owner-queue-empty tick-queue-empty
+             :direct-dispatch-eligible tick-direct-dispatch-eligible
+             :known-owner no-swap-owner-id :time (performance:now)))
+      (no-swap-private-events:push tick)
+      (trace:push tick)
+      (no-swap-original-filter:call no-swap event)))
+  (bind no-swap-completed286
+    (await (wait-trace-event trace "htmx:afterRequest" "poll-no-swap" 286 2000)))
+  (bind no-swap-continuation
+    (await (wait-post286-poll trace no-swap-completed286 "poll-no-swap" 1000)))
+  (bind no-swap-cancelled-present (Object:hasOwn no-swap-owner-data "cancelled"))
+  (bind no-swap-cancelled-value (get no-swap-owner-data "cancelled"))
+  (bind no-swap-cancelled-type (typeof no-swap-cancelled-value))
+  (bind no-swap-state (await (receiver-state mode run-id "poll-no-swap-control")))
+  (bind no-swap-statuses (no-swap-state:history:map (fn (:any item) item:responseStatus)))
+  (bind no-swap-before-swaps
+    (trace:filter
+      (fn (:any event) (and (= event:type "htmx:beforeSwap") (= event:target "poll-no-swap") (= event:response-status 286)))))
+  (bind no-swap-after-requests
+    (trace:filter
+      (fn (:any event) (and (= event:type "htmx:afterRequest") (= event:target "poll-no-swap") (= event:response-status 286)))))
+  (bind no-swap-vetoes-pass (cell true))
+  (for-of event no-swap-before-swaps
+    (if (not (= event:should-swap false))
+      (reset! no-swap-vetoes-pass false)
+      null))
+  (bind no-swap-statuses-pass (cell true))
+  (for-of status-code no-swap-statuses
+    (if (!= status-code 286)
+      (reset! no-swap-statuses-pass false)
+      null))
+  (bind no-swap-observed
+    (and no-swap-completed286 no-swap-continuation
+         (>= no-swap-state:count 2)
+         (>= no-swap-before-swaps:length 2)
+         (>= no-swap-after-requests:length 2)
+         (express no-swap-vetoes-pass)
+         (express no-swap-statuses-pass)
+         (= no-swap-continuation:tick:event-type "hx:poll:trigger")
+         no-swap-continuation:tick:native-custom-event
+         no-swap-continuation:tick:detail-spec-matches
+         (= no-swap-continuation:tick:detail-target "poll-no-swap")
+         no-swap-continuation:tick:direct-dispatch-eligible
+         (> no-swap-continuation:before-send:request-ordinal no-swap-completed286:request-ordinal)
+         (> no-swap-continuation:tick:ordinal no-swap-completed286:ordinal)
+         (> no-swap-continuation:before-send:ordinal no-swap-continuation:tick:ordinal)
+         (> no-swap-continuation:after-request:ordinal no-swap-continuation:before-send:ordinal)
+         (> no-swap-continuation:after-request:ordinal no-swap-continuation:before-swap:ordinal)
+         (= no-swap-continuation:after-request:response-status 286)
+         (= no-swap-continuation:before-swap:should-swap false)
+         no-swap-continuation:config-request:request-event-undefined
+         (= no-swap:textContent "No Swap")
+         (not no-swap-cancelled-present)
+         (= no-swap-cancelled-type "undefined")
+         (= (typeof no-swap-cancelled-value) "undefined")))
+  (set! no-swap-spec:eventFilter no-swap-original-filter)
+  (no-swap:removeAttribute "hx-trigger")
+  (api:process no-swap)
+  (await (new Promise (fn (:function resolve) (setTimeout resolve 40))))
+  (append-observation (express rows) mode run-id "poll-no-swap-control" "real 286 veto is literally false; owner remains unmarked and a later native poll tick initiates and completes another request" no-swap-observed true)
+
+  (bind wildcard (document:createElement "div"))
+  (set! wildcard:id "wildcard-load")
+  (wildcard:setAttribute "hx-trigger" "load")
+  (wildcard:setAttribute "hx-post" (receive-url mode run-id "wildcard-load-136"))
+  (wildcard:setAttribute "hx-on:htmx:config-request" "foo = true")
+  (work-area:appendChild wildcard)
+  (api:process wildcard)
+  (bind wildcard-foo (get window "foo"))
+  (bind wildcard-request (await (wait-count mode run-id "wildcard-load-136" 1 2000)))
+  (bind wildcard-response (await (wait-content-text wildcard "test" 2000)))
+  (append-observation (express rows) mode run-id "wildcard-load-136" "source hx-on wildcard runs during the actual load configRequest and issues POST" (and (= wildcard-foo true) (= wildcard-request:count 1) (= (get (get wildcard-request:history 0) "method") "POST") wildcard-response) true)
+  (delete (get window "foo"))
+
+  (for-of id #a("revealed-two-1012" "revealed-scroll-1026" "intersect-1042" "revealed-before-init-1059" "revealed-fixed-1080" "revealed-click-1088" "revealed-unrelated-1103" "wildcard-revealed-143" "intersect-root-1240" "intersect-threshold-1256" "intersect-invalid-1272")
+    (append-pending (express pending) mode run-id id "pending actual geometry/intersection batch"))
+  (bind passed (cell true))
+  (for-of row (express rows)
+    (if (not row:pass) (reset! passed false) null))
+  (bind receipt
+    (obj :source "compiled Lykn load/poll lifecycle fixture with real browser DOM, timers, events and HTTP"
+         :mode mode :run run-id :assertions (express rows) :pending (express pending)
+         :poll-245 (obj :origin poll-final :middle-origin poll-middle
+                        :status-sequence poll-statuses
+                        :beforeSwap poll-before-swaps :afterSwap poll-swaps
+                        :afterRequest poll-requests :terminal-beforeSwap poll-terminal-before
+                        :terminal-afterSwap poll-terminal-swap :terminal-afterRequest poll-terminal-request
+                        :beforeSend poll-before-sends :configuration-events poll-config-events
+                        :quiescence
+                          (obj :post-boundary-sends poll-post-boundary-sends
+                               :post-boundary-config poll-post-boundary-config
+                               :post-boundary-completions poll-post-boundary-completions
+                               :inflight-completions poll-inflight-completions
+                               :stable-count poll-quiescent
+                               :queue-classification "Slice06 boundary: pre-boundary poll ticks may leave queued issueAjaxRequest closures that initialize after 286; these phases are preserved by requestConfig and XHR identity but not attributed to a specific private timer tick."))
+         :private-poll-filter (obj :captured private-events :source filter-source :known-owner filter-owner-id)
+         :pending-api-obligations #a("htmx.on/off lifecycle remains with Arc03 Slice09; this fixture observes the same native trigger using a target-owned DOM listener")
+         :no-swap-control
+           (obj :state no-swap-state :status-sequence no-swap-statuses
+                :beforeSwap no-swap-before-swaps :afterRequest no-swap-after-requests
+                :private-poll-events no-swap-private-events
+                :first-286 no-swap-completed286 :continuation no-swap-continuation
+                :cancelled-own no-swap-cancelled-present
+                :cancelled-type no-swap-cancelled-type
+                :cancelled-value no-swap-cancelled-value
+                :cancelled-value-is-undefined (= no-swap-cancelled-type "undefined")
+                :status-sequence-all-286 (express no-swap-statuses-pass))
+         :trace trace :status (if (express passed) "Load and polling batch complete" "Failed")))
+  (set! result-node:textContent (JSON:stringify receipt null 2))
+  (set! window:__arc03TimedReceipt receipt)
+  (set! status:textContent receipt:status)
+  null))
+
+(exports run run-lifecycle)

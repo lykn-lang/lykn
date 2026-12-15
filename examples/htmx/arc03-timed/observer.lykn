@@ -1,5 +1,9 @@
 (bind trace #a())
 (set! window:__arc03TimedTrace trace)
+(bind request-identities (new WeakMap))
+(bind next-request-ordinal (cell 0))
+(bind request-config-identities (new WeakMap))
+(bind next-request-config-ordinal (cell 0))
 
 (func record-event
   :args (:any event)
@@ -8,12 +12,38 @@
   (bind detail event:detail)
   (bind request-event (if detail detail:triggeringEvent (get globalThis "undefined")))
   (bind xhr (if detail detail:xhr null))
-  (bind request-config (if detail detail:requestConfig null))
+  (bind request-config
+    (if (= event:type "htmx:configRequest") detail
+      (if detail detail:requestConfig null)))
+  (bind event-target (if event event:target null))
+  (bind event-target-parent (if event-target event-target:parentElement null))
   (bind request-owner (if request-config request-config:elt null))
   (bind owner-data (if request-owner (get request-owner "htmx-internal-data") null))
+  (bind request-ordinal (cell null))
+  (bind request-config-ordinal (cell null))
+  (if xhr
+    (if (request-identities:has xhr)
+      (reset! request-ordinal (request-identities:get xhr))
+      (do
+        (swap! next-request-ordinal (fn (:number current) (+ current 1)))
+        (request-identities:set xhr (express next-request-ordinal))
+        (reset! request-ordinal (express next-request-ordinal))))
+    null)
+  (if request-config
+    (if (request-config-identities:has request-config)
+      (reset! request-config-ordinal (request-config-identities:get request-config))
+      (do
+        (swap! next-request-config-ordinal (fn (:number current) (+ current 1)))
+        (request-config-identities:set request-config (express next-request-config-ordinal))
+        (reset! request-config-ordinal (express next-request-config-ordinal))))
+    null)
   (trace:push
-    (obj :type event:type
+    (obj :ordinal (+ trace:length 1)
+         :request-ordinal (express request-ordinal)
+         :request-config-ordinal (express request-config-ordinal)
+         :type event:type
          :target (if event:target event:target:id null)
+         :target-parent (if event-target-parent event-target-parent:id null)
          :target-text (if event:target event:target:textContent null)
          :is-trusted event:isTrusted
          :default-prevented event:defaultPrevented
@@ -23,10 +53,12 @@
          :should-swap (if detail detail:shouldSwap null)
          :request-owner (if request-owner request-owner:id null)
          :request-owner-cancelled (if owner-data (get owner-data "cancelled") (get globalThis "undefined"))
+         :request-verb (if request-config request-config:verb null)
+         :request-path (if request-config request-config:path null)
          :time (performance:now)))
   null)
 
-(for-of event-name #a("click" "htmx:trigger" "htmx:configRequest" "htmx:beforeSwap" "htmx:afterSwap" "htmx:afterRequest" "htmx:afterOnLoad" "htmx:afterProcessNode" "htmx:syntax:error" "htmx:eventFilter:error")
+(for-of event-name #a("click" "htmx:trigger" "htmx:configRequest" "htmx:beforeRequest" "htmx:beforeSend" "htmx:beforeSwap" "htmx:afterSwap" "htmx:afterRequest" "htmx:afterOnLoad" "htmx:afterProcessNode" "htmx:syntax:error" "htmx:eventFilter:error")
   (document:addEventListener event-name record-event))
 
 (exports trace)
