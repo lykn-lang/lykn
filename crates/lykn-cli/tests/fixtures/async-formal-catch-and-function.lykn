@@ -1,0 +1,19 @@
+(bind selection (obj))
+(bind inspect
+  (async
+    (func inspect
+      :args ((object (alias :object selection (object :any choose)))
+             (default :function read-parameter (=> () choose)))
+      :body
+      (bind events (array (array "hoist" (choose) (read-parameter))))
+      (func choose :args () :body "earlier")
+      (try
+        (throw "caught")
+        (catch choose
+          (kernel:var choose "written")
+          (await (Promise:resolve undefined))
+          (events:push (array "inside" choose (read-parameter)))))
+      (func choose :args () :body "winner")
+      (events:push (array "after" (choose) (read-parameter)))
+      events)))
+(console:log (JSON:stringify (await (inspect (obj :selection (obj :choose "parameter"))))))

@@ -12,6 +12,7 @@ import {
   sym,
 } from "./expander-core.js";
 import { formHead, toJsIdentifier } from "./compiler.js";
+import { decodeIdentifierEscapes } from "./identifier.js";
 import { markKernel } from "./kernel-mark.js";
 import { markHostReference } from "./compiler-private-atoms.js";
 import { classRegionLayout, functionRegionLayout } from "./lexical-regions.js";
@@ -215,14 +216,15 @@ function ownBodyHoistPlan(callable, projection) {
     item.declarationKind === "function-declaration" && item.syntaxRegion === body.id
   );
   if (varDeclarations.length === 0 && functionDeclarations.length === 0) {
-    return { seeds: [], sites: new Map() };
+    return { seeds: [], sites: new Map(), deadFunctions: new Set(), winnerAt: new Map(), movedWinners: new Set() };
   }
-  const functionNames = new Set();
+  const functionsByName = new Map();
   for (const declaration of functionDeclarations) {
-    if (functionNames.has(declaration.exactName)) return null;
-    functionNames.add(declaration.exactName);
+    const group = functionsByName.get(declaration.exactName) ?? [];
+    group.push(declaration);
+    functionsByName.set(declaration.exactName, group);
   }
-
+  const functionNames = new Set(functionsByName.keys());
   const ownVarNames = new Set(varDeclarations.map((item) => item.exactName));
   const lexicalKinds = new Set(["let", "const", "class", "catch"]);
   const sourceNodeAtPath = (path) => {
@@ -241,6 +243,73 @@ function ownBodyHoistPlan(callable, projection) {
     for (const part of path ?? []) current = current?.[part];
     return current;
   };
+  const bindingsById = new Map(projection.bindings.map((binding) => [binding.id, binding]));
+  const newlyAdmitted = [...functionsByName.values()].some((group) => group.length > 1) ||
+    varDeclarations.some((variable) => declarations.some((declaration) =>
+      declaration.declarationKind === "catch" && declaration.exactName === variable.exactName &&
+      isAncestorRegion(declaration.syntaxRegion, variable.syntaxRegion)
+    ));
+  // Body var seeds precede the original statements. In newly admitted cases,
+  // a distinct var sharing a function's spelling would change name allocation.
+  if (newlyAdmitted) {
+    const emittedFunctionNames = new Set(functionDeclarations.map((declaration) =>
+      decodeIdentifierEscapes(declaration.emittedName)
+    ));
+    if (varDeclarations.some((variable) =>
+      !functionNames.has(variable.exactName) &&
+      emittedFunctionNames.has(decodeIdentifierEscapes(variable.emittedName))
+    )) return null;
+  }
+  const deadFunctions = new Set();
+  const winnerAt = new Map();
+  const movedWinners = new Set();
+  for (const group of functionsByName.values()) {
+    if (group.length < 2) continue;
+    const sites = [];
+    for (const declaration of group) {
+      const { astPath, sourcePath } = declaration;
+      if (!Array.isArray(astPath) || astPath.at(-1) !== "id" ||
+        !Array.isArray(sourcePath) || sourcePath.at(-1) !== 1) return null;
+      const writerFunctionPath = astPath.slice(0, -1);
+      const writerFunction = writerNodeAtPath(writerFunctionPath);
+      const writerName = writerNodeAtPath(astPath);
+      if (writerFunction?.type !== "FunctionDeclaration" ||
+        writerName?.type !== "Identifier" || writerName.name !== declaration.emittedName ||
+        !isDeclarationPosition(projection.writerAst, writerFunctionPath)) return null;
+      let sourceFunctionPath = sourcePath.slice(0, -1);
+      const sourceFunction = sourceNodeAtPath(sourceFunctionPath);
+      const sourceName = sourceNodeAtPath(sourcePath);
+      if (!["function", "function*"].includes(kernelHead(sourceFunction)) ||
+        sourceName?.type !== "atom" || sourceName.value !== declaration.exactName) return null;
+      const wrapperPath = sourceFunctionPath.slice(0, -1);
+      const wrapper = sourceNodeAtPath(wrapperPath);
+      if (kernelHead(wrapper) === "async" && sourceFunctionPath.at(-1) === 1) {
+        sourceFunctionPath = wrapperPath;
+      }
+      if (sourceFunctionPath.length !== 1 || !Number.isInteger(sourceFunctionPath[0])) return null;
+      sites.push(sourceFunctionPath[0]);
+    }
+    if (new Set(sites).size !== sites.length) return null;
+    sites.sort((left, right) => left - right);
+    for (const site of sites.slice(0, -1)) deadFunctions.add(site);
+    winnerAt.set(sites[0], sites.at(-1));
+    movedWinners.add(sites.at(-1));
+  }
+  const catchWrites = new Map(projection.occurrences
+    .filter((item) => item.role === "catch-var-initialization-write")
+    .map((item) => [JSON.stringify(item.astPath), item]));
+  const isSimpleCatchWrite = (variable, declaration) => {
+    const path = declaration.astPath;
+    if (!Array.isArray(path) || path.at(-1) !== "param") return false;
+    const clause = writerNodeAtPath(path.slice(0, -1));
+    if (clause?.type !== "CatchClause" || clause.param?.type !== "Identifier") return false;
+    if (!variable.declaratorInitialized) return true;
+    const write = catchWrites.get(JSON.stringify(variable.astPath));
+    if (write?.declaredBindingId !== variable.bindingId) return false;
+    const target = bindingsById.get(write.targetBindingId);
+    return Boolean(target && target.name === variable.exactName &&
+      target.regionKind === "catch-parameters" && isAncestorRegion(target.region, variable.syntaxRegion));
+  };
   for (const variable of varDeclarations) {
     for (const declaration of declarations) {
       if (declaration.exactName !== variable.exactName ||
@@ -248,6 +317,8 @@ function ownBodyHoistPlan(callable, projection) {
       if (declaration.declarationKind === "function-declaration" &&
         declaration.syntaxRegion === body.id && ownVarNames.has(declaration.exactName)) continue;
       const conflict = isAncestorRegion(declaration.syntaxRegion, variable.syntaxRegion);
+      if (conflict && declaration.declarationKind === "catch" &&
+        isSimpleCatchWrite(variable, declaration)) continue;
       if (conflict) return null;
     }
   }
@@ -329,7 +400,6 @@ function ownBodyHoistPlan(callable, projection) {
     if (site.pattern?.type !== "atom" && !site.hasInitializer) return null;
   }
 
-  const bindingsById = new Map(projection.bindings.map((binding) => [binding.id, binding]));
   const parameterBindings = projection.bindings.filter((binding) => binding.region === owner.parameterRegion);
   const seeds = [];
   for (const [name, nameDeclarations] of varByName) {
@@ -343,7 +413,7 @@ function ownBodyHoistPlan(callable, projection) {
     );
     seeds.push({ name, parameterName: parameter?.name ?? null });
   }
-  return { seeds, sites };
+  return { seeds, sites, deadFunctions, winnerAt, movedWinners };
 }
 
 function formalInitializerHasAwait(projection) {
@@ -470,7 +540,17 @@ function stageCallable(callable, paramsIndex, generatedNames, asyncMode = false)
       });
       return node;
     }
-    body = body.map((form, index) => rewriteBodyVars(form, [paramsIndex + 1 + index]));
+    const originalBody = body;
+    body = originalBody.flatMap((form, index) => {
+      const sourceIndex = paramsIndex + 1 + index;
+      if (hoistPlan.movedWinners.has(sourceIndex)) return [];
+      const rewritten = [hoistPlan.deadFunctions.has(sourceIndex)
+        ? markKernel(array(sym("if"), sym("false"), markKernel(array(sym("block"), form))))
+        : rewriteBodyVars(form, [sourceIndex])];
+      const winner = hoistPlan.winnerAt.get(sourceIndex);
+      if (winner !== undefined) rewritten.push(originalBody[winner - paramsIndex - 1]);
+      return rewritten;
+    });
     initializers.push(markKernel(array(sym("block"), ...bodySeeds, ...body)));
     callable.values = [...values.slice(0, paramsIndex), array(...rawParams), ...initializers];
     return;

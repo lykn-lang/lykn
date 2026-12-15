@@ -1,0 +1,10 @@
+(bind selection (obj))
+(bind inspect
+  (async
+    (func inspect
+      :args ((object (alias :object selection (object :any item))))
+      :body
+      (kernel:function choose () (return (kernel:await (Promise:resolve "invalid"))))
+      (func choose :args () :body "last")
+      (await (Promise:resolve (array item (choose)))))))
+(console:log (await (inspect (obj :selection (obj :item "parameter")))))

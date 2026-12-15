@@ -215,6 +215,8 @@ pub(super) struct AsyncBodyVarSite {
 pub(super) struct AsyncBodyHoists {
     pub sites: Vec<AsyncBodyVarSite>,
     pub functions: Vec<String>,
+    pub earlier_functions: Vec<usize>,
+    pub function_anchors: Vec<(usize, usize)>,
     pub hold: bool,
 }
 
@@ -310,20 +312,70 @@ pub(super) fn async_callable_body_hoists(callable: &SExpr) -> Result<AsyncBodyHo
         });
     }
 
-    let mut function_counts = HashMap::<String, usize>::new();
-    for (scope, name, _) in &plan.body_function_declaration_sites {
+    let mut function_sites = HashMap::<String, Vec<Vec<usize>>>::new();
+    for (scope, name, path) in &plan.body_function_declaration_sites {
         if scope == body_scope {
-            *function_counts.entry(name.clone()).or_default() += 1;
+            function_sites
+                .entry(name.clone())
+                .or_default()
+                .push(path.clone());
         }
     }
-    result.functions = function_counts.keys().cloned().collect();
+    result.functions = function_sites.keys().cloned().collect();
     result.functions.sort();
-    if function_counts.values().any(|count| *count > 1) {
-        result.hold = true;
+    let mut has_duplicate_functions = false;
+    for (name, mut sites) in function_sites {
+        if sites.len() < 2 {
+            continue;
+        }
+        has_duplicate_functions = true;
+        sites.sort();
+        let mut statements = Vec::new();
+        for path in sites {
+            // Only a direct named declaration or its explicit async wrapper
+            // can be moved to an unreachable block without changing ownership.
+            let (index, is_async) = match path.as_slice() {
+                [0, index, 1] => (*index, false),
+                [0, index, 1, 1] => (*index, true),
+                _ => {
+                    result.hold = true;
+                    continue;
+                }
+            };
+            let statement = sexpr_at_path(std::slice::from_ref(callable), &[0, index]);
+            let declaration = statement.and_then(SExpr::as_list).and_then(|values| {
+                if is_async && values.first().and_then(SExpr::as_form_head) == Some("async") {
+                    values.get(1).and_then(SExpr::as_list)
+                } else if !is_async {
+                    Some(values)
+                } else {
+                    None
+                }
+            });
+            if !declaration.is_some_and(|values| {
+                matches!(
+                    values.first().and_then(SExpr::as_form_head),
+                    Some("function" | "function*")
+                ) && values.get(1).and_then(SExpr::as_atom) == Some(name.as_str())
+            }) {
+                result.hold = true;
+            }
+            statements.push(index);
+        }
+        // Anchor the winner at the first declaration's slot. Function
+        // instantiation is independent of statement order, and this retains
+        // the binding's original priority among distinct source spellings.
+        if let (Some(first), Some(winner)) = (statements.first().copied(), statements.pop()) {
+            result.function_anchors.push((first, winner));
+        }
+        result.earlier_functions.extend(statements);
     }
+    result.earlier_functions.sort();
+    result.function_anchors.sort();
 
     // Moving a var into the staged body block must not erase the native
     // early error for a conflicting lexical declaration in that body.
+    let mut simple_catch_overlap = false;
     if !var_scopes.is_empty() || !result.functions.is_empty() {
         for (scope, pattern_path) in &plan.catch_pattern_scopes {
             if plan.scopes[scope.0].var_env != *body_scope
@@ -345,12 +397,22 @@ pub(super) fn async_callable_body_hoists(callable: &SExpr) -> Result<AsyncBodyHo
                 })
                 .map(|binding| binding.raw.as_str())
                 .collect::<Vec<_>>();
-            if catch_names.iter().any(|name| {
+            let overlaps = catch_names.iter().any(|name| {
                 var_scopes.iter().any(|(var_name, source_scope)| {
                     var_name == name && scope_is_ancestor(&plan.scopes, *scope, *source_scope)
                 })
-            }) {
-                result.hold = true;
+            });
+            // A simple catch parameter permits a same-name var. Its initializer
+            // still writes the catch binding at the original lexical site.
+            // Destructured catch parameters retain the original early error.
+            if overlaps {
+                if sexpr_at_path(std::slice::from_ref(callable), pattern_path)
+                    .is_some_and(SExpr::is_atom)
+                {
+                    simple_catch_overlap = true;
+                } else {
+                    result.hold = true;
+                }
             }
         }
         for (scope, pattern_path) in &plan.lexical_declaration_sites {
@@ -375,6 +437,24 @@ pub(super) fn async_callable_body_hoists(callable: &SExpr) -> Result<AsyncBodyHo
                 }) || (result.functions.iter().any(|function| function == name)
                     && scope_is_ancestor(&plan.scopes, *scope, *body_scope))
             }) {
+                result.hold = true;
+            }
+        }
+    }
+    if has_duplicate_functions || simple_catch_overlap {
+        // Seeding a distinct body var before a function can reverse which
+        // source spelling keeps the preferred JS name. Keep the original
+        // callable when that would make a function's observable name unstable.
+        for (var_name, _) in &var_scopes {
+            if result.functions.contains(var_name) {
+                continue;
+            }
+            let key = crate::codegen::names::emitted_identifier_key(var_name);
+            if result
+                .functions
+                .iter()
+                .any(|function| crate::codegen::names::emitted_identifier_key(function) == key)
+            {
                 result.hold = true;
             }
         }

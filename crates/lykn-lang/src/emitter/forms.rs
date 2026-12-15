@@ -4552,6 +4552,54 @@ fn stage_ordinary_callable(
                 span,
             };
         }
+        for original_index in &hoists.earlier_functions {
+            let Some(index) = original_index.checked_sub(body_start) else {
+                return callable;
+            };
+            let Some(site) = source_body.get_mut(index) else {
+                return callable;
+            };
+            let original = std::mem::replace(site, atom("false"));
+            // Keep the earlier declaration for syntax checking without
+            // instantiating it or conflicting with the final body winner.
+            *site = list(vec![
+                atom("if"),
+                atom("false"),
+                list(vec![atom("block"), original]),
+            ]);
+        }
+        if !hoists.function_anchors.is_empty() {
+            let mut slots = std::mem::take(&mut source_body)
+                .into_iter()
+                .map(Some)
+                .collect::<Vec<_>>();
+            let mut anchored = HashMap::new();
+            for (first, winner) in &hoists.function_anchors {
+                let (Some(first), Some(winner)) = (
+                    first.checked_sub(body_start),
+                    winner.checked_sub(body_start),
+                ) else {
+                    return callable;
+                };
+                if first >= slots.len() {
+                    return callable;
+                }
+                let Some(declaration) = slots.get_mut(winner).and_then(Option::take) else {
+                    return callable;
+                };
+                anchored.insert(first, declaration);
+            }
+            // Keep declarations direct in the same body block while retaining
+            // all earlier declarations at their original syntax-checking sites.
+            for (index, slot) in slots.into_iter().enumerate() {
+                if let Some(statement) = slot {
+                    source_body.push(statement);
+                }
+                if let Some(declaration) = anchored.remove(&index) {
+                    source_body.push(declaration);
+                }
+            }
+        }
     }
     let mut outer_body = initializers;
     if mode == CallableStageMode::Asynchronous {

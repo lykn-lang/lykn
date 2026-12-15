@@ -97,10 +97,12 @@ Deno.test("async typed formal boundaries keep native promise and setup ordering"
           [
             "async-formal-hoist-patterns-and-loop.lykn",
             '["body",4,5,6,[],2,2,2,"parameter",[["parameter","undefined","undefined"],"source","property-default","array-default","init","test"]]\n',
+            { pattern: true },
           ],
           [
             "async-formal-hoist-for-pattern.lykn",
             '["from-loop",2,2,2,"parameter"]\n',
+            { pattern: true },
           ],
           ["async-formal-hoist-elision-rest.lykn", "[5,6,[8,9]]\n"],
           [
@@ -115,8 +117,38 @@ Deno.test("async typed formal boundaries keep native promise and setup ordering"
             "async-formal-hoist-arrow-header-in.lykn",
             '["parameter",true]\n',
           ],
+          [
+            "async-formal-catch-scalar-pattern-loop.lykn",
+            '[["entry","parameter","parameter"],["bare","initial"],["pattern","pattern",7],["catch-exit","loop-init","parameter"],["body-exit","parameter",7,"parameter"]]\n',
+            { staged: true },
+          ],
+          [
+            "async-formal-duplicate-function-kinds.lykn",
+            '[["last","choose","parameter"],"last","parameter","[object AsyncFunction]"]\n',
+            { staged: true, dead: true },
+          ],
+          [
+            "async-formal-catch-and-function.lykn",
+            '[["hoist","winner","parameter"],["inside","written","parameter"],["after","winner","parameter"]]\n',
+            { staged: true, dead: true },
+          ],
+          [
+            "async-formal-distinct-function-runtime-names.lykn",
+            '[["last-dashed","camel","argument"],"last-dashed","camel","chooseOne","chooseOne__lykn0"]\n',
+            { staged: true, dead: true },
+          ],
+          [
+            "async-formal-duplicate-var-runtime-name.lykn",
+            '[["last-dashed","chooseOne",null,"argument"],"last-dashed","chooseOne","set"]\n',
+            { held: true },
+          ],
+          [
+            "async-formal-catch-var-runtime-name.lykn",
+            '[["dashed","chooseOne",null,"argument","set"],"dashed","chooseOne",null]\n',
+            { held: true },
+          ],
         ];
-        for (const [filename, hoistExpected] of hoistCases) {
+        for (const [filename, hoistExpected, checks = {}] of hoistCases) {
           resetMacros();
           const hoistSource = await Deno.readTextFile(
             new URL(
@@ -125,15 +157,20 @@ Deno.test("async typed formal boundaries keep native promise and setup ordering"
             ),
           );
           const compiled = compiler(hoistSource);
-          if (
-            [
-              "async-formal-hoist-patterns-and-loop.lykn",
-              "async-formal-hoist-for-pattern.lykn",
-            ].includes(filename)
-          ) {
+          if (checks.pattern) {
             assertStringIncludes(compiled, "async function inspect(rawArg");
             assertStringIncludes(compiled, "let item");
             assertEquals(compiled.includes("var [item"), false);
+          }
+          if (checks.staged) {
+            assertStringIncludes(compiled, "async function inspect(rawArg");
+          }
+          if (checks.dead) {
+            assertStringIncludes(compiled, "if (false)");
+          }
+          if (checks.held) {
+            assertStringIncludes(compiled, "async function inspect({selection");
+            assertEquals(compiled.includes("if (false)"), false);
           }
           await execute(compiled, hoistExpected);
         }
@@ -147,6 +184,8 @@ Deno.test("async typed formal boundaries keep native promise and setup ordering"
             "async-formal-hoist-pattern-collision.lykn",
             "async-formal-hoist-nested-init-var.lykn",
             "async-formal-hoist-member-target.lykn",
+            "async-formal-catch-pattern-conflict.lykn",
+            "async-formal-duplicate-function-invalid-earlier.lykn",
           ]
         ) {
           resetMacros();
@@ -156,7 +195,14 @@ Deno.test("async typed formal boundaries keep native promise and setup ordering"
               import.meta.url,
             ),
           );
-          const conflict = await executeResult(compiler(conflictSource));
+          const compiled = compiler(conflictSource);
+          if (
+            filename === "async-formal-duplicate-function-invalid-earlier.lykn"
+          ) {
+            assertStringIncludes(compiled, "async function inspect(rawArg");
+            assertStringIncludes(compiled, "if (false)");
+          }
+          const conflict = await executeResult(compiled);
           assert(conflict.code !== 0);
           assertEquals(conflict.stdout, "");
           assertStringIncludes(conflict.stderr, "SyntaxError");
@@ -193,7 +239,12 @@ Deno.test("async nested formal fragment preserves await in the original async ca
   const expression = read(`(async (fn
     ((object (alias :object contact (object :any name))))
     (kernel:var (object (alias :value local)) (obj :value name))
-    (await (Promise:resolve (array name local)))))`)[0];
+    (try
+      (throw "caught")
+      (catch local (kernel:var local "caught-write")))
+    (func choose :args () :body "first")
+    (async (func choose :args () :body "last"))
+    (await (Promise:resolve (array name local (await (choose)))))))`)[0];
   const expanded = expandExpr(expression, new Set(["contact"]));
   const forms = Array.isArray(expanded) ? [...expanded] : [expanded];
   const callable = forms.pop();
@@ -203,6 +254,7 @@ Deno.test("async nested formal fragment preserves await in the original async ca
   program[1].values[2] = callable;
   const javascript = compile([...forms, ...program]);
   assertStringIncludes(javascript, "let local");
+  assertStringIncludes(javascript, "if (false)");
   assertEquals(javascript.includes("var local"), false);
-  await execute(javascript, '["fragment","fragment"]\n');
+  await execute(javascript, '["fragment","fragment","last"]\n');
 });
