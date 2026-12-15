@@ -1,11 +1,21 @@
 ---
 status: active
-version: "1.0"
+version: "1.1"
 depends-on: [slice04-trigger-language-and-activation]
 blocks: [slice05-request-values-and-validation]
 ---
 
 # Timed and viewport trigger delivery
+
+Current original-work directive is cc-prompt-remaining-timed-witnesses.md,
+from clean released111b5078dfb1ce1e3e81f89c841f72ae93a0038f after the first
+real three-transport packet:18/18 executed automated checks per mode, actual
+native100ms delay/throttle observations,84 direct receiver-key reads. All TT
+rows remain open for the full23-record/follow-through proof. Poll origin286
+and incidental fixed reveal do not close their pending criteria. Initial
+source/preflight failures and corrections remain preserved; no refinement budget
+is reset. Complete original load/poll lifecycle, then geometry/IO, with early
+bounded batches and independent review under the same continuous mandate.
 
 Dispatched on 2026-12-15 after independently accepted ordinary S04 at exact
 b9f0b7187d812823d6b4158810633f4ebb7a9851. CDC transfers the clean existing
@@ -319,3 +329,7 @@ Version1.0 (2026-12-15) issues the prepared contract after accepted S04 at
 b9f0b718, distinct review a0d354cf and explicit clean-source lease transfer.
 The selected fresh Luna implementer may proceed after concise required intake;
 all TT rows stay open and timed evidence remains to be produced.
+
+Version1.1 (2026-12-15) records the first actual111b native packet and preserves
+the remaining-original-work prompt. Partial evidence is not full TT acceptance;
+the complete original scope, gates and source-correction history remain binding.
