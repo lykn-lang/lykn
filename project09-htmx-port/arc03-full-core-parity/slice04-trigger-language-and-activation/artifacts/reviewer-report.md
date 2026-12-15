@@ -783,3 +783,89 @@ Both exact no-dist `make test-suite` and canonical `make check` exited 0 at
 this pin, with 1,662 tests/76 steps, 482 docs, build/lint and clean source.
 This accepts only the bounded twelve B cases. It closes no TR row or the
 remaining S04 45+15 assertion map; C and D still require independent review.
+
+### Groups C and D and full source-map disposition
+
+I reviewed the immutable C/D source at `8015ca734ecbdfa50f33d17c2c05186b6cf95a9b`
+and the exact final root receipt (working SHA-256
+`edd1a60b8cf0d39e9b226c3802b96f2715b62f0dafc91cd32ac3ee477048158e`). The
+pre-CUA one-line correction from `8c2f557a` restores the original 1196 order:
+`#outer` and its `#inner` descendant precede `#other`. The single inner click
+then reaches the `second` and `other` owners through their distinct CSS
+selectors, on one receiver URL, and updates both response targets. I accept
+the 701 identifier substitution as a coordinated fixture adaptation: the
+anchor element, previous-button/next-anchor selector relationship, linked
+`hx-target`, and button-then-anchor action sequence are preserved; upstream
+does not assert the literal ID value. The extra post-parent read of the
+detached 755 child is supplemental; the source-critical live parent identity,
+`bar` text and parent-zero checks occur before that separate positive control.
+
+The C page's raw result is 122/126 in each mode. Preserve the four failed
+`TR04-source-assertion-target-721-*initial-dom` checks: the fixture expects
+`Not Called`, but its actual initial text is `Requests: 0`. The pinned source
+starts with `Requests: 0`, so these are erroneous expectation strings, not a
+runtime discrepancy. The body, owner and wrong-child negative actions each
+show zero request attempts/count and retain `Requests: 0`; the accepted d3
+target produces count1 and `Requests: 1`. I retain the literal page failures
+and accept only those source-supported action semantics. D84 passed 12/12 in
+each mode: parent `hx-trigger="keyup"` is retained, only the original child
+button click runs, child firstChild remains `target` with
+`unique-snowflake`, parent route is zero, and the isolated wrapper has exactly
+two `snowflake` matches. Across C/D, the 8015 primary records 57 real GETs,
+correct direct-key reads and the same source vectors in all three modes.
+
+The full 45 ordinary plus 15 shared source map now has receipt paths for all
+declared capabilities. The prior pinned groups cover parser/cache/defaults,
+changed/once histories, errors, submitter ordering and focus controls; A covers
+196/219, 11/262 and 1115/1130; B covers 331/342/354/368/381/394/408/429/449/
+499/528/1183; C covers 540/557/570/583/596/610/624/638/684/701/721/755/
+1196/1225; D covers disinherit84. The five parameter records map to 5d79
+(127/173), ab096 (144/161), and the 259 nested-submit adaptation (185).
+The eight native cancellation records map to 620b; removal-on-click 475 maps
+to ab096; prior S02 inheritance/selector evidence remains separately
+attributed. Source method calls remain S09, full value/validation policy S05,
+the 23 timed records S11, and four queue records S06. These owners are not
+passed S04 cases.
+
+The original parameters.js:185 body clicks the nested SPAN, then calls the
+private values helper. Root recovered the actual native action from the
+in-app-browser transcript: at 22:31:11.446Z the upstream run used
+`getByText('Native nested submit control', {exact:true}).click()`, and at
+22:31:30.262Z the ESM and classic runs used the same exact leaf-text locator.
+The frozen runner assigns that text only to its SPAN, appended inside the
+submit button. Together with the actual trusted SubmitEvent, matching button
+submitter, default prevention and POST body containing the nested button's
+name/value, this supports the real descendant-click adaptation. It does not
+claim an independently captured click-event `target` scalar. The private
+values helper itself remains S09 and complete serialization remains S05.
+
+## Independent six-row disposition
+
+These are reviewer recommendations, not CDC closure. TR-01 is supported by
+the full 22 parser vectors, 21 applicable listener arrays, 13 raw cache keys,
+real default/alias actions and the source-mapped group A cases; effective
+timed behavior remains S11, and private accessors remain S09. TR-02 is
+supported by B's original filter transitions plus the prior 481/510 error
+evidence. The static Chai 4.5.0 read for 1272 establishes only that the
+upstream `should.not.equal(null, detail.source)` permits `undefined`; it is
+not an executed S04 or S11 result ([pinned should interface](https://raw.githubusercontent.com/chaijs/chai/v4.5.0/lib/chai/interface/should.js),
+[pinned equality implementation](https://raw.githubusercontent.com/chaijs/chai/v4.5.0/lib/chai/core/assertions.js)). TR-03 is supported by C/D selector,
+target, consume and inheritance behavior plus prior native cancellation and
+cleanup receipts, retaining the four 721 raw expectation failures. TR-04 is
+supported by the changed/once/cache, reprocess, swap cleanup and wildcard
+receipts, with the two early-XHR diagnostics and ESM timestamp predicate
+failures preserved under the explicit same-byte scope.
+
+TR-05 is supported by the five focused-value records, native defaults,
+route/verb overrides, detached submitter cleanup, POST/GET ordering, and the
+nested-span click provenance above. Full values serialization remains S05;
+private values API calls remain S09.
+TR-06 has the complete assertion map and exact final 8015 package/gate record:
+real build/dist, generated-manifest bare-name consumer, no-import/core graph,
+genuine staged-adapter IIFE, no-dist test suite and canonical Make all pass;
+prior S01–S03 evidence is explicitly retained. The four per-mode 721
+initial-text expectation mismatches (12 raw failures total) and the 111
+diagnostics remain preserved and need explicit acceptance/disposition; they
+are not product-failure evidence. Accordingly, I do not recommend closing
+any TR row or accepting full S04 in this checkpoint. Timed S11 remains gated
+on independent full S04 acceptance.
