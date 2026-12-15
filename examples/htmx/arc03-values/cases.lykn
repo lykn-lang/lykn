@@ -1,0 +1,10 @@
+(bind cases
+  #a(
+    (obj :id "parameters-12" :source "test/core/parameters.js:12 Input includes value" :line 12 :group "collector")
+    (obj :id "parameters-18" :source "test/core/parameters.js:18 Input includes value on get" :line 18 :group "collector")
+    (obj :id "parameters-68" :source "test/core/parameters.js:68 Double values are included as array" :line 68 :group "collector")
+    (obj :id "parameters-75" :source "test/core/parameters.js:75 repeated values preserve order" :line 75 :group "collector")
+    (obj :id "params-65" :source "test/attributes/hx-params.js:65 named exclude works" :line 65 :group "filter")
+    (obj :id "api-values-567" :source "test/core/api.js:567 public htmx.values proxy shape" :line 567 :group "public-values")))
+
+(exports cases)

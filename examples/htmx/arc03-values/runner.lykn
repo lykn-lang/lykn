@@ -1,0 +1,108 @@
+(import "./cases.js" (cases))
+
+(func page-args
+  :returns :object
+  :body
+  (bind query (new URLSearchParams window:location:search))
+  (obj :mode (query:get "mode") :run (query:get "run")))
+
+(func receiver-url
+  :args (:string mode :string run :string name)
+  :returns :string
+  :body
+  (bind query (new URLSearchParams (obj :mode mode :run run :case name)))
+  (template "/counts?" (query:toString)))
+
+(async (func receiver-state
+  :args (:string mode :string run :string name)
+  :returns :any
+  :body
+  (bind response (await (fetch (receiver-url mode run name))))
+  (await (response:json))))
+
+(async (func wait-request
+  :args (:string mode :string run :string name :number deadline)
+  :returns :any
+  :body
+  (bind started (Date:now))
+  (bind state (cell (await (receiver-state mode run name))))
+  (while (and (= (get (express state) "count") 0) (< (- (Date:now) started) deadline))
+    (do
+      (await (new Promise (fn (:function resolve) (setTimeout resolve 20))))
+      (reset! state (await (receiver-state mode run name)))))
+  (express state)))
+
+(func check
+  :args (:array checks :string id :boolean passed :any actual)
+  :returns :void
+  :body
+  (checks:push (obj :id id :passed passed :actual actual)))
+
+(func is-value
+  :args (:any values :string name :string expected)
+  :returns :boolean
+  :body
+  (= (get values name) expected))
+
+(async (func run
+  :args (:any htmx)
+  :returns :void
+  :body
+  (bind args (page-args))
+  (bind mode args:mode)
+  (bind run-id args:run)
+  (bind checks #a())
+  (bind event-snapshots #a())
+  (bind owner (document:getElementById "send-values"))
+  (bind text-input (document:getElementById "value-text"))
+  (bind response-node (document:getElementById "response"))
+  (bind status-node (document:getElementById "status"))
+  (bind result-node (document:getElementById "result"))
+  (owner:addEventListener "htmx:configRequest"
+    (fn (:any event)
+      (bind detail event:detail)
+      (event-snapshots:push
+        (obj :formDataAliasesUnfiltered (= detail:formData detail:unfilteredFormData)
+             :parameterProxiesDistinct (!= detail:parameters detail:unfilteredParameters)
+             :omittedAfterFilter (not (detail:unfilteredFormData:has "omit"))
+             :hasRepeat (detail:formData:has "repeat")))))
+  (htmx:process (document:getElementById "fixture-root"))
+  (bind values (htmx:values text-input "post"))
+  (check checks "parameters-12" (is-value values "text" "alpha") (get values "text"))
+  (bind get-values (htmx:values text-input "get"))
+  (check checks "parameters-18" (and (is-value get-values "text" "alpha") (not (get get-values "shared"))) (Object:keys get-values))
+  (bind repeated (get values "repeat"))
+  (bind repeated-check (and (Array:isArray repeated) (= repeated:length 2)
+        (= (get repeated 0) "first") (= (get repeated 1) "second")))
+  (check checks "parameters-68" repeated-check repeated)
+  (check checks "parameters-75" (and repeated-check (= (get repeated 0) "first") (= (get repeated 1) "second")) repeated)
+  (bind own-keys (Object:keys values))
+  (check checks "api-values-567" (and (own-keys:includes "text") (own-keys:includes "repeat")) own-keys)
+  (owner:click)
+  (bind state (await (wait-request mode run-id "params-65" 3000)))
+  (bind history (get state "history"))
+  (bind request-record (if (> history:length 0) (get history 0) (obj :body "" :method "")))
+  (bind body (get request-record "body"))
+  (bind snapshots-ok (cell false))
+  (if (> event-snapshots:length 0)
+    (do
+      (bind snapshot (get event-snapshots 0))
+      (reset! snapshots-ok (and snapshot:formDataAliasesUnfiltered snapshot:parameterProxiesDistinct
+          snapshot:omittedAfterFilter snapshot:hasRepeat)))
+    null)
+  (bind request-ok (and (= (get state "count") 1)
+        (= request-record:method "POST")
+        (body:includes "text=alpha")
+        (body:includes "repeat=first")
+        (body:includes "repeat=second")
+        (body:includes "shared=button-value")
+        (not (body:includes "omit="))))
+  (check checks "params-65" (and (express snapshots-ok) request-ok) (obj :snapshot (get event-snapshots 0) :body body :count (get state "count")))
+  (await (new Promise (fn (:function resolve) (setTimeout resolve 25))))
+  (bind total (cell 0))
+  (for-of result checks
+    (if result:passed (swap! total (fn (:number n) (+ n 1))) null))
+  (set! status-node:textContent (template (express total) "/" checks:length " checks passed"))
+  (set! result-node:textContent (JSON:stringify (obj :mode mode :run run-id :checks checks :events event-snapshots :body body :response response-node:textContent)))))
+
+(exports run)

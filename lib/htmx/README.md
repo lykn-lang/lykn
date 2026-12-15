@@ -24,8 +24,10 @@ names and optional style nonce. Declarative `hx-on:*`, `hx-on-*`, and their
 Also implemented here: native form submit, input change, and button click triggers
 for basic GET, DELETE, POST, PUT, and PATCH requests; successful form controls
 and repeated values; URL query and URLencoded body construction; basic submitter
-overrides; mutable `configRequest` parameters and headers; request cancellation
-events; and same-origin request checking. The response path includes HX
+overrides; related-form collection for non-GET requests; `hx-include` selector
+expansion and `hx-params` filtering; and the public `htmx.values()` collector
+proxy. Mutable `configRequest` parameters and headers, request cancellation
+events, and same-origin request checking are also implemented. The response path includes HX
 headers, `hx-target`/`hx-select`, mutable and cancelable `beforeOnLoad` and
 `beforeSwap` events, ordinary `innerHTML`, `outerHTML`, adjacent-position,
 `delete`, `none`, and `textContent` swaps, swap/settle delays, normal cleanup,
@@ -41,8 +43,8 @@ supported, including target errors for missing selectors.
 
 The event detail exposes this route's response-info fields and keeps their
 nested host references live. `requestConfig` exposes the implemented form and
-request fields, but it is not the full upstream input filtering,
-configuration, validation, event, or type surface.
+request fields. Form validation and the remaining upstream input, configuration,
+event, and type surface are incomplete.
 
 This is not a complete htmx port. The config object has the upstream default
 shape, but history, response handling, scripts, transitions, extension hooks,
