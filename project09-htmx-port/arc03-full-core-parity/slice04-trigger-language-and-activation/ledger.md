@@ -36,3 +36,10 @@ header snapshots are empty. Real curl early wire headers and actual origin
 pending records are preserved separately. ESM/classic remain unrun0/null; server
 stopped. All rows remain open pending the explicit scope decision and full
 remaining original evidence. No eighth correction or timed11 dispatch is issued.
+
+The Operator explicitly approved keeping only the two added early-XHR timing
+observations diagnostic on unchanged64fad265, preserving their failed values.
+All37 old assertions and held-body/origin/release checks remain required. Fresh
+ESM/classic in-app replays and distinct bounded review are now authorized, then
+the remaining original S04 work. No source edit, upstream replay, budget reset
+or TR row acceptance follows this scope decision; timed11 remains gated.

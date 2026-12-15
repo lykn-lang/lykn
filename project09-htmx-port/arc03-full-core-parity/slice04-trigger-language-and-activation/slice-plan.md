@@ -1,6 +1,6 @@
 ---
-status: blocked
-version: "1.13"
+status: active
+version: "1.14"
 ---
 
 # Ordinary trigger language and activation
@@ -13,7 +13,16 @@ Autonomous implementation is now dispatched. No Operator slice pause is needed.
 
 ## Assignment
 
-**Current hold following iteration07:** exact64fad265 upstream111 returned40/42.
+**Current approved scope after iteration07:** the Operator explicitly classified
+only the two new early-XHR timing observations as diagnostics, preserving their
+failed upstream values. All37 original assertions, held-body checks and actual
+origin/release evidence remain mandatory. Restart the unchanged64fad265 fixture
+for ESM/classic in-app, without upstream replay or source edits; independent
+bounded review precedes the remaining original S04 witnesses. This is an
+acceptance-scope decision, not a new correction or budget reset. Full S04
+acceptance still gates timed11. See the current decision record below.
+
+**Preserved hold following iteration07:** exact64fad265 upstream111 returned40/42.
 All37 prior assertions and both held-body checks pass; two new native-XHR
 pre-release header snapshots remain empty despite actual origin pending records
 and a separate real curl headers-before-body proof. Root stopped before ESM or

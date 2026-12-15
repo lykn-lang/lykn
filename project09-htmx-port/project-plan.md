@@ -1,7 +1,7 @@
 ---
 project: project09-htmx-port
 status: active
-version: "1.29"
+version: "1.30"
 planned-release: null
 depends-on: []
 blocks: []
@@ -124,7 +124,7 @@ does not discharge it.
 | --- | --- | --- | --- |
 | [01 Compatibility baseline](arc01-compatibility-baseline/arc-plan.md) | Pinned upstream artifacts, full surface/test inventory, parity protocol, package and host feasibility decisions | Known upstream inputs and existing Lykn source | Closed |
 | [02 Core request and swap](arc02-core-request-and-swap/arc-plan.md) | Executable Lykn slice for native activation, request construction, response selection, swaps and settlement, with upstream comparison | Arc01 contract and compiler/backend feasibility | Complete locally at b1c16c1c on compiler7c61; three accepted slices and actual independently reviewed composition |
-| [03 Full core parity](arc03-full-core-parity/arc-plan.md) | Remaining triggers, inheritance, validation, synchronization, history, redirects, OOB and partials, configuration, lifecycle, imperative API and extension host | Arc02 baseline and Arc01 inventory | S01 lifecycle1539449b, S02 queries/inheritance388ce367 and S03 config/startup57b91 accepted locally. S04 holds at64fad265 after iteration07 upstream40/42: old37 pass, two added early-XHR-header diagnostics fail; ESM/classic not run. Explicit scope decision pending, full review/original criteria retained; timed11 follows independent accepted04. All862 ordinary +1 skipped core dispositions remain required |
+| [03 Full core parity](arc03-full-core-parity/arc-plan.md) | Remaining triggers, inheritance, validation, synchronization, history, redirects, OOB and partials, configuration, lifecycle, imperative API and extension host | Arc02 baseline and Arc01 inventory | S01 lifecycle1539449b, S02 queries/inheritance388ce367 and S03 config/startup57b91 accepted locally. Operator approved two added XHR timing checks as retained failed diagnostics on unchanged64fad265; all old37 and held-body checks stay required. Fresh ESM/classic and independent bounded review now authorized, then remaining S04 work; no budget reset. Timed11 follows independent accepted04. All862 ordinary +1 skipped core dispositions remain required |
 | 04 SSE extension | Full SSE 2.2.4 lifecycle, swapping, event triggers and close/reconnect behavior. Show core alone has no SSE graph and official extension consumers can use the port | Core extension and swap interfaces from Arc03 | Planned |
 | 05 Package and verify | Complete parity reconciliation, stdlib package and browser distributions, declaration/consumer checks, documentation and reproducible builds | Arc03 and Arc04 plus the Arc01 package gate | Planned |
 | 06 Real Canopy acceptance | Compare Canopy with its own vendored pair, the pinned upstream target and the port. Demonstrate an asset-only swap and rollback in local Canopy | Arc05 candidate and permission to exercise a separate Canopy checkout | Planned |
@@ -145,6 +145,10 @@ Project acceptance uses the [ledger](ledger.md). A release or remote action
 requires separate authority.
 
 ## Version history
+
+- 2026-12-14 v1.30 — Record the explicit same-byte diagnostic-scope approval
+  for Arc03 S04. Preserve both failed timing observations, original assertions,
+  remaining work and independent acceptance; no new source variant is authorized.
 
 - 2026-12-14 v1.29 — Record Arc03 S04's held iteration07 outcome, old37 pass
   versus two failed added header checks, and the concrete pending scope decision.
