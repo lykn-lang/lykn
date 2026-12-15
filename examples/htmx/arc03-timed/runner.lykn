@@ -1,0 +1,206 @@
+(import "./cases.js" (cases))
+
+(func page-args
+  :returns :object
+  :body
+  (bind query (new URLSearchParams window:location:search))
+  (obj :mode (query:get "mode") :run (query:get "run")))
+
+(func count-url
+  :args (:string mode :string run :string name)
+  :returns :string
+  :body
+  (bind query (new URLSearchParams (obj :mode mode :run run :case name)))
+  (template "/counts?" (query:toString)))
+
+(async (func receiver-state
+  :args (:string mode :string run :string name)
+  :returns :any
+  :body
+  (bind response (await (fetch (count-url mode run name))))
+  (await (response:json))))
+
+(async (func wait-count
+  :args (:string mode :string run :string name :number wanted :number deadline)
+  :returns :any
+  :body
+  (bind started (Date:now))
+  (bind state (cell (await (receiver-state mode run name))))
+  (while (and (< (get (express state) "count") wanted) (< (- (Date:now) started) deadline))
+    (do
+      (await (new Promise (fn (:function resolve) (setTimeout resolve 20))))
+      (reset! state (await (receiver-state mode run name)))))
+  (express state)))
+
+(async (func wait-element-text
+  :args (:any element :string expected :number deadline)
+  :returns :boolean
+  :body
+  (bind started (Date:now))
+  (bind found (cell (= element:innerHTML expected)))
+  (while (and (not (express found)) (< (- (Date:now) started) deadline))
+    (do
+      (await (new Promise (fn (:function resolve) (setTimeout resolve 20))))
+      (reset! found (= element:innerHTML expected))))
+  (express found)))
+
+(func actual-trigger-count
+  :args (:string target-id)
+  :returns :number
+  :body
+  (bind events (get window "__arc03TimedTrace"))
+  (bind amount (cell 0))
+  (for-of event events
+    (if (and (= event:type "htmx:trigger") (= event:target target-id))
+      (swap! amount (fn (:number current) (+ current 1)))
+      null))
+  (express amount))
+
+(func append-observation
+  :args (:any rows :string mode :string run :string id :string phase :any actual :any expected)
+  :returns :void
+  :body
+  (bind definition (cases:find (fn (:any row) (= row:id id))))
+  (rows:push
+    (obj :case id :source definition:source :line definition:line
+         :mode mode :run run :phase phase :actual actual :expected expected
+         :input "compiled Lykn runner programmatic DOM action unless phase states native Run click"
+         :executed true :pass (= actual expected))))
+
+(func append-pending
+  :args (:any pending :string mode :string run :string id :string phase)
+  :returns :void
+  :body
+  (bind definition (cases:find (fn (:any row) (= row:id id))))
+  (pending:push
+    (obj :case id :source definition:source :line definition:line
+         :mode mode :run run :phase phase :actual null :expected "pending native/source witness"
+         :executed false :pass false)))
+
+(async (func run
+  :args (:any api)
+  :returns :void
+  :body
+  (bind status (document:getElementById "status"))
+  (bind result-node (document:getElementById "result"))
+  (bind work-area (document:getElementById "work-area"))
+  (bind args (page-args))
+  (bind mode args:mode)
+  (bind run-id args:run)
+  (bind rows (cell #a()))
+  (bind pending (cell #a()))
+  (set! status:textContent "Reading actual initial-load and polling receivers")
+
+  (bind load-true (await (wait-count mode run-id "load-filter-true-996" 1 2000)))
+  (bind load-true-node (document:getElementById "load-true"))
+  (bind load-true-swapped (await (wait-element-text load-true-node "Loaded!" 2000)))
+  (append-observation (express rows) mode run-id "load-filter-true-996" "source load-filter positive swaps the actual Load Me! element" (and (= load-true:count 1) load-true-swapped) true)
+  (bind load-false (await (receiver-state mode run-id "load-filter-false-1004")))
+  (bind load-false-node (document:getElementById "load-false"))
+  (append-observation (express rows) mode run-id "load-filter-false-1004" "false load filter leaves DOM and receiver unchanged" (and (= load-false:count 0) (= load-false-node:innerHTML "Load Me!")) true)
+  (bind multi-load (await (wait-count mode run-id "multi-event-271" 1 2000)))
+  (bind multi-click-node (document:getElementById "multi-load-click"))
+  (bind multi-load-swapped (await (wait-element-text multi-click-node "Requests: 1" 2000)))
+  (append-observation (express rows) mode run-id "multi-event-271" "load response renders before later click" (and (= multi-load:count 1) multi-load-swapped) true)
+  (multi-click-node:click)
+  (bind multi-click (await (wait-count mode run-id "multi-event-271" 2 2000)))
+  (bind multi-click-swapped (await (wait-element-text multi-click-node "Requests: 2" 2000)))
+  (append-observation (express rows) mode run-id "multi-event-271" "subsequent actual click delivers a second request" (and (= multi-click:count 2) multi-click-swapped) true)
+  (bind trailing-load (await (wait-count mode run-id "trailing-load-click-1343" 1 2000)))
+  (bind trailing-node (document:getElementById "trailing-load-click"))
+  (bind trailing-load-swapped (await (wait-element-text trailing-node "Requests: 1" 2000)))
+  (append-observation (express rows) mode run-id "trailing-load-click-1343" "trailing-space load starts at Requests: 0 and reaches Requests: 1" (and (= trailing-load:count 1) trailing-load-swapped) true)
+  (trailing-node:click)
+  (bind trailing-click (await (wait-count mode run-id "trailing-load-click-1343" 2 2000)))
+  (bind trailing-click-swapped (await (wait-element-text trailing-node "Requests: 2" 2000)))
+  (append-observation (express rows) mode run-id "trailing-load-click-1343" "trailing-space consumed click reaches Requests: 2" (and (= trailing-click:count 2) trailing-click-swapped) true)
+
+  (bind poll-state (await (wait-count mode run-id "poll-245" 6 2000)))
+  (bind poll-statuses (poll-state:history:map (fn (:any item) item:responseStatus)))
+
+  (bind throttle (document:getElementById "throttle"))
+  (bind trigger-before-throttle (actual-trigger-count "throttle"))
+  (for-of _index (Array:from (new Array 4)) (throttle:click))
+  (bind trigger-after-throttle (actual-trigger-count "throttle"))
+  (bind immediate-throttle-dom throttle:textContent)
+  (append-observation (express rows) mode run-id "throttle-770" "four same-task DOM clicks emit once and preserve the empty result before await" (and (= (- trigger-after-throttle trigger-before-throttle) 1) (= immediate-throttle-dom "")) true)
+  (bind immediate-throttle (await (receiver-state mode run-id "throttle-770")))
+  (append-observation (express rows) mode run-id "throttle-770" "first leading request reaches the actual HTTP receiver" immediate-throttle:count 1)
+  (bind throttle-first-swapped (await (wait-element-text throttle "Requests: 1" 2000)))
+  (append-observation (express rows) mode run-id "throttle-770" "first real response swaps the original owner before the 50ms phase" throttle-first-swapped true)
+  (await (new Promise (fn (:function resolve) (setTimeout resolve 50))))
+  (throttle:click)
+  (throttle:click)
+  (bind throttle-immediate-trigger-count (actual-trigger-count "throttle"))
+  (append-observation (express rows) mode run-id "throttle-770" "post-50ms same-task pair has one leading dispatch synchronously" (= (- throttle-immediate-trigger-count trigger-after-throttle) 1) true)
+  (bind throttle-second (await (wait-count mode run-id "throttle-770" 2 2000)))
+  (append-observation (express rows) mode run-id "throttle-770" "post-50ms leading request reaches the actual HTTP receiver" throttle-second:count 2)
+
+  (bind delay (document:getElementById "delay"))
+  (bind trigger-before-delay (actual-trigger-count "delay"))
+  (for-of _index2 (Array:from (new Array 4)) (delay:click))
+  (bind trigger-after-delay (actual-trigger-count "delay"))
+  (bind immediate-delay-dom delay:textContent)
+  (append-observation (express rows) mode run-id "delay-839" "same-task burst leaves DOM and trigger counts unchanged before any await" (and (= immediate-delay-dom "") (= trigger-after-delay trigger-before-delay)) true)
+  (await (new Promise (fn (:function resolve) (setTimeout resolve 50))))
+  (bind delayed-first (await (wait-count mode run-id "delay-839" 1 2000)))
+  (append-observation (express rows) mode run-id "delay-839" "real delayed request reaches receiver" delayed-first:count 1)
+  (bind delay-first-swapped (await (wait-element-text delay "Requests: 1" 2000)))
+  (append-observation (express rows) mode run-id "delay-839" "first real response swaps the original owner before the subsequent click" delay-first-swapped true)
+  (bind trigger-before-second-delay (actual-trigger-count "delay"))
+  (delay:click)
+  (bind delayed-immediate-dom delay:textContent)
+  (bind delayed-immediate-triggers (actual-trigger-count "delay"))
+  (append-observation (express rows) mode run-id "delay-839" "subsequent click leaves DOM and trigger state unchanged synchronously" (and (= delayed-immediate-dom "Requests: 1") (= delayed-immediate-triggers trigger-before-second-delay)) true)
+  (bind delayed-second (await (wait-count mode run-id "delay-839" 2 2000)))
+  (await (wait-element-text delay "Requests: 2" 2000))
+  (append-observation (express rows) mode run-id "delay-839" "later delayed callback completes for cleanup" delayed-second:count 2)
+
+  (bind throttle-zero (document:getElementById "throttle-zero"))
+  (bind throttle-zero-count (cell 0))
+  (for-of _zero-throttle (Array:from (new Array 4))
+    (do
+      (throttle-zero:click)
+      (bind state (await (wait-count mode run-id "throttle-zero-808" (+ (express throttle-zero-count) 1) 2000)))
+      (bind expected-text (template "Requests: " state:count))
+      (bind swapped (await (wait-element-text throttle-zero expected-text 2000)))
+      (reset! throttle-zero-count (if swapped state:count 0))))
+  (append-observation (express rows) mode run-id "throttle-zero-808" "zero throttle reaches four requests after each real response" (express throttle-zero-count) 4)
+
+  (bind delay-zero (document:getElementById "delay-zero"))
+  (bind delay-zero-count (cell 0))
+  (for-of _zero-delay (Array:from (new Array 4))
+    (do
+      (delay-zero:click)
+      (bind state (await (wait-count mode run-id "delay-zero-874" (+ (express delay-zero-count) 1) 2000)))
+      (bind expected-text (template "Requests: " state:count))
+      (bind swapped (await (wait-element-text delay-zero expected-text 2000)))
+      (reset! delay-zero-count (if swapped state:count 0))))
+  (append-observation (express rows) mode run-id "delay-zero-874" "zero delay reaches four requests after each real response" (express delay-zero-count) 4)
+
+  (for-of id #a("poll-245" "revealed-two-1012" "revealed-scroll-1026" "intersect-1042" "revealed-before-init-1059" "revealed-fixed-1080" "revealed-click-1088" "revealed-unrelated-1103" "naked-delay-1144" "inserted-load-delay-1161" "intersect-root-1240" "intersect-threshold-1256" "intersect-invalid-1272" "poll-filter-466" "poll-remove-1358" "api-load-reprocess-423" "wildcard-load-136" "wildcard-revealed-143")
+    (append-pending (express pending) mode run-id id "pending native/source-controlled batch"))
+
+  (bind passed (cell true))
+  (for-of row (express rows)
+    (if (not row:pass) (reset! passed false) null))
+  (bind trace (get window "__arc03TimedTrace"))
+  (bind receipt
+    (obj :source "compiled Lykn source timed route with real DOM events and native HTTP receiver"
+         :mode mode :run run-id :assertions (express rows)
+         :pending (express pending)
+         :poll-origin (obj :count poll-state:count :response-statuses poll-statuses)
+         :native-controls
+           (obj
+             :delay-100 (obj :receiver (await (receiver-state mode run-id "native-delay-100"))
+                             :trace (trace:filter (fn (:any event) (= event:target "native-delay-100"))))
+             :throttle-100 (obj :receiver (await (receiver-state mode run-id "native-throttle-100"))
+                               :trace (trace:filter (fn (:any event) (= event:target "native-throttle-100")))))
+         :trace trace
+         :status (if (express passed) "Partial batch complete" "Failed")))
+  (set! result-node:textContent (JSON:stringify receipt null 2))
+  (set! window:__arc03TimedReceipt receipt)
+  (set! status:textContent receipt:status)
+  null))
+
+(exports run)

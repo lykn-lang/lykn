@@ -1,0 +1,145 @@
+(import "./cases.js" (cases))
+
+(bind args Deno:args)
+(bind port (Number (?? (args:at 0) "8118")))
+(bind target-root "target/lykn/s11-fixture")
+(bind package-root "target/lykn/dist/htmx")
+(bind upstream-file "/private/tmp/lykn-p09-inventory.oOHLoIhs/core/htmx.min.js")
+(bind counts (new Map))
+(bind histories (new Map))
+
+(func send
+  :args (:string body :string content-type :number status)
+  :returns :object
+  :body
+  (new Response body (obj :status status :headers (new Headers #a(#a("content-type" content-type) #a("cache-control" "no-store"))))))
+
+(func valid-mode?
+  :args (:any value)
+  :returns :boolean
+  :body
+  (or (= value "esm") (= value "global") (= value "upstream")))
+
+(func valid-run?
+  :args (:any value)
+  :returns :boolean
+  :body
+  (bind identifier-pattern (new RegExp "^[A-Za-z0-9-]{1,64}$"))
+  (and (= (typeof value) "string") (identifier-pattern:test value)))
+
+(func valid-case?
+  :args (:any value)
+  :returns :boolean
+  :body
+  (bind found (cell false))
+  (for-of definition cases
+    (if (= definition:id value) (reset! found true) null))
+  (express found))
+
+(func query-key
+  :args (:string mode :string run :string name)
+  :returns :string
+  :body
+  (template mode ":" run ":" name))
+
+(func route-path
+  :args (:string mode :string run :string name)
+  :returns :string
+  :body
+  (bind query (new URLSearchParams (obj :mode mode :run run :case name)))
+  (template "/receive?" (query:toString)))
+
+(func page
+  :args (:string mode :string run)
+  :returns :string
+  :body
+  (bind product
+    (if (= mode "global")
+      "<script src='/classic.js'></script>"
+      (if (= mode "upstream")
+        "<script src='/upstream.js'></script>"
+        "<script type='module' src='/pkg/htmx/mod.js'></script>")))
+  (bind driver (if (= mode "esm") "/driver-esm.js" "/driver-global.js"))
+  (bind load-true (route-path mode run "load-filter-true-996"))
+  (bind load-false (route-path mode run "load-filter-false-1004"))
+  (bind multi (route-path mode run "multi-event-271"))
+  (bind trailing (route-path mode run "trailing-load-click-1343"))
+  (bind poll (route-path mode run "poll-245"))
+  (bind fixture-config (JSON:stringify (obj :historyEnabled false :defaultSettleDelay 0)))
+  (bind html
+    (template
+      "<!doctype html><html><head><meta charset='utf-8'><title>Arc03 timed triggers</title><meta name='htmx-config' content='" fixture-config "'>"
+      "<script type='module' src='/observer.js'></script>" product
+      "<script type='module' src='" driver "'></script>"
+      "<style>#below-fold{margin-top:130vh}.fixed-reveal{position:fixed;top:0;left:10px;background:white}</style></head><body>"
+      "<main id='fixture-main' data-mode='" mode "' data-run='" run "'>"
+      "<h1>Arc03 timed and viewport triggers</h1><button id='run-cases' type='button'>Run timed trigger cases</button>"
+      "<output id='status'>Ready</output><pre id='result'>No receipt</pre><section id='work-area'>"
+      "<div id='load-true' hx-get='" load-true "' hx-trigger='load [true]'>Load Me!</div>"
+      "<div id='load-false' hx-get='" load-false "' hx-trigger='load [false]'>Load Me!</div>"
+      "<div id='multi-load-click' hx-get='" multi "' hx-trigger='load,click'>Requests: 0</div>"
+      "<div id='trailing-load-click' hx-get='" trailing "' hx-trigger='load , click consume '>Requests: 0</div>"
+      "<div id='poll' hx-get='" poll "' hx-trigger='every 10ms'>Not Called</div>"
+      "<div id='throttle' hx-get='" (route-path mode run "throttle-770") "' hx-trigger='click throttle:10ms'></div>"
+      "<div id='throttle-zero' hx-get='" (route-path mode run "throttle-zero-808") "' hx-trigger='click throttle:0ms'></div>"
+      "<div id='delay' hx-get='" (route-path mode run "delay-839") "' hx-trigger='click delay:10ms'></div>"
+      "<div id='delay-zero' hx-get='" (route-path mode run "delay-zero-874") "' hx-trigger='click delay:0ms'></div>"
+      "<button id='native-delay-100' hx-get='" (route-path mode run "native-delay-100") "' hx-trigger='click delay:100ms' hx-target='#native-delay-100-result'>Native delay 100ms</button><div id='native-delay-100-result'></div>"
+      "<button id='native-throttle-100' hx-get='" (route-path mode run "native-throttle-100") "' hx-trigger='click throttle:100ms' hx-target='#native-throttle-100-result'>Native throttle 100ms</button><div id='native-throttle-100-result'></div>"
+      "<div class='fixed-reveal' id='revealed-fixed' hx-get='" (route-path mode run "revealed-fixed-1080") "' hx-trigger='revealed' hx-target='#revealed-fixed-result'>foo</div><div id='revealed-fixed-result'></div>"
+      "<div id='below-fold' hx-get='" (route-path mode run "revealed-scroll-1026") "' hx-trigger='revealed' hx-target='#revealed-scroll-result'>Below</div><div id='revealed-scroll-result'></div>"
+      "<div id='intersect' hx-get='" (route-path mode run "intersect-1042") "' hx-trigger='intersect' hx-target='#intersect-result'>Intersect</div><div id='intersect-result'></div>"
+      "</section></main></body></html>"))
+  html)
+
+(async (func handler
+  :args (:any request)
+  :returns :object
+  :body
+  (bind url (new URL request:url))
+  (match url:pathname
+    ("/health" (send "ready" "text/plain; charset=utf-8" 200))
+    ("/" (do
+      (bind mode (url:searchParams:get "mode"))
+      (bind run (url:searchParams:get "run"))
+      (if (and (valid-mode? mode) (valid-run? run))
+        (send (page mode run) "text/html; charset=utf-8" 200)
+        (send "mode and bounded run identifier required" "text/plain" 400))))
+    ("/runner.js" (send (await (Deno:readTextFile (+ target-root "/runner.js"))) "text/javascript; charset=utf-8" 200))
+    ("/cases.js" (send (await (Deno:readTextFile (+ target-root "/cases.js"))) "text/javascript; charset=utf-8" 200))
+    ("/observer.js" (send (await (Deno:readTextFile (+ target-root "/observer.js"))) "text/javascript; charset=utf-8" 200))
+    ("/driver-esm.js" (send (await (Deno:readTextFile (+ target-root "/driver-esm.js"))) "text/javascript; charset=utf-8" 200))
+    ("/driver-global.js" (send (await (Deno:readTextFile (+ target-root "/driver-global.js"))) "text/javascript; charset=utf-8" 200))
+    ("/pkg/htmx/mod.js" (send (await (Deno:readTextFile (+ package-root "/mod.js"))) "text/javascript; charset=utf-8" 200))
+    ("/pkg/htmx/browser.js" (send (await (Deno:readTextFile (+ package-root "/browser.js"))) "text/javascript; charset=utf-8" 200))
+    ("/pkg/htmx/runtime.js" (send (await (Deno:readTextFile (+ package-root "/runtime.js"))) "text/javascript; charset=utf-8" 200))
+    ("/upstream.js" (send (await (Deno:readTextFile upstream-file)) "text/javascript; charset=utf-8" 200))
+    ("/classic.js" (send (await (Deno:readTextFile (+ target-root "/htmx.iife.js"))) "text/javascript; charset=utf-8" 200))
+    ("/receive" (do
+      (bind mode (url:searchParams:get "mode"))
+      (bind run (url:searchParams:get "run"))
+      (bind name (url:searchParams:get "case"))
+      (if (and (valid-mode? mode) (valid-run? run) (valid-case? name))
+        (do
+          (bind key (query-key mode run name))
+          (bind count (+ (?? (counts:get key) 0) 1))
+          (counts:set key count)
+          (bind response-status (if (and (= name "poll-245") (>= count 6)) 286 200))
+          (bind response-body (if (= name "load-filter-true-996") "Loaded!" (template "Requests: " count)))
+          (bind history (?? (histories:get key) #a()))
+          (history:push (obj :mode mode :run run :case name :count count :method request:method :body (if request:body (await (request:text)) "") :receivedAt (Date:now) :responseStatus response-status))
+          (histories:set key history)
+          (send response-body "text/html; charset=utf-8" response-status))
+        (send "invalid receiver key" "text/plain" 400))))
+    ("/counts" (do
+      (bind mode (url:searchParams:get "mode"))
+      (bind run (url:searchParams:get "run"))
+      (bind name (url:searchParams:get "case"))
+      (if (and (valid-mode? mode) (valid-run? run) (valid-case? name))
+        (do
+          (bind key (query-key mode run name))
+          (send (JSON:stringify (obj :count (?? (counts:get key) 0) :history (?? (histories:get key) #a()))) "application/json; charset=utf-8" 200))
+        (send "invalid receiver key" "text/plain" 400))))
+    (_ (send "not found" "text/plain; charset=utf-8" 404)))))
+
+(Deno:serve (obj :hostname "127.0.0.1" :port port) handler)

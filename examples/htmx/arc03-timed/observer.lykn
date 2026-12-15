@@ -1,0 +1,32 @@
+(bind trace #a())
+(set! window:__arc03TimedTrace trace)
+
+(func record-event
+  :args (:any event)
+  :returns :void
+  :body
+  (bind detail event:detail)
+  (bind request-event (if detail detail:triggeringEvent (get globalThis "undefined")))
+  (bind xhr (if detail detail:xhr null))
+  (bind request-config (if detail detail:requestConfig null))
+  (bind request-owner (if request-config request-config:elt null))
+  (bind owner-data (if request-owner (get request-owner "htmx-internal-data") null))
+  (trace:push
+    (obj :type event:type
+         :target (if event:target event:target:id null)
+         :target-text (if event:target event:target:textContent null)
+         :is-trusted event:isTrusted
+         :default-prevented event:defaultPrevented
+         :request-event-type (if request-event request-event:type (get globalThis "undefined"))
+         :request-event-undefined (= (typeof request-event) "undefined")
+         :response-status (if xhr xhr:status null)
+         :should-swap (if detail detail:shouldSwap null)
+         :request-owner (if request-owner request-owner:id null)
+         :request-owner-cancelled (if owner-data (get owner-data "cancelled") (get globalThis "undefined"))
+         :time (performance:now)))
+  null)
+
+(for-of event-name #a("click" "htmx:trigger" "htmx:configRequest" "htmx:beforeSwap" "htmx:afterSwap" "htmx:afterRequest" "htmx:afterOnLoad" "htmx:afterProcessNode" "htmx:syntax:error" "htmx:eventFilter:error")
+  (document:addEventListener event-name record-event))
+
+(exports trace)
