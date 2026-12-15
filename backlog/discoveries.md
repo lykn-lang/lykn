@@ -1806,3 +1806,34 @@ printed `7` in both positions using the same runtime.
 The Slice 10 observer binds the resolved iteration record before reading
 its property. A later compiler fix can use this independent example to
 verify grouping without involving generators.
+
+## D-2612-AROB — native zero-argument fn object body emits invalid arrow syntax
+
+- **Discovered:**2026-12-15, Project09 Arc03 Slice05 B08 actual full HTTP graph
+  preflight. **How found:**dogfooding. **Kind:**bug candidate.
+  **Guess:**correctness-grade, because successful native compilation can yield
+  JavaScript which the real browser bundler cannot parse. **Status:**open.
+- **Exact pin:**native CLI from compilerfede5999b6b40bc4e35637e7edf95ae759445345,
+  SHA419ea3e2801ba68da853f63bc0b4b2095250d4a44be999afa6e6c30b4d656034.
+  This records that pin, not current release or public compiler applicability.
+- **Input caveat:**the original uncommitted fixture callback excerpt is preserved
+  in the committed [B08 reproduction](../project09-htmx-port/arc03-full-core-parity/slice05-request-values-and-validation/artifacts/reproduction.md#preserved-preflight-failure-and-repair),
+  checkpoint92d26763. It is not claimed as an immutable original source commit:
+  `(set! window:foo (fn () (obj :v1 "test" :v2 42)))`.
+- **Observed:**CC's first actual served ESM5 and global3 graph links both failed
+  before any browser action. Emitted runner.js:211 was
+  `window.foo = () => { v1: "test", v2: 42 };`; pinned Deno2.9.6 reported
+  `SyntaxError: Expected ';', '}' or <eof>` at211:40. This is an attributed real
+  link failure, not an independently rerun minimal compiler probe or traced
+  emitter diagnosis. No claim about the single-property or typed-function
+  variant is inferred.
+- **Port disposition:**same object is returned through source-authored native
+  `Object:assign` call in the callback. Actual corrected fixture1e1c932d compiles
+  and links both complete HTTP graphs, then passes native B08 in all three
+  modes. Generated JavaScript was never hand-repaired. This workaround does
+  not repair the compiler finding and is not a current port blocker.
+- **Owner/destination:**unassigned compiler-maintenance triage; no committed
+  destination yet accepts a repair, so open/unrouted. This record authorizes no
+  compiler implementation, extra inquiry, remote ticket, integration or release.
+  Establish intended object-expression/function-body lowering and exact backend
+  applicability with real receipts before repair; retain original-input caveat.
