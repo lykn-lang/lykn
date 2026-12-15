@@ -16,10 +16,10 @@
 
 ; Array literal with #a(...)
 ; This module-level data is shared with the pick function below.
-(bind taglines #a(
-  "S-expression syntax for JavaScript"
-  "Good luck — lykn"
-  "Closure, in every sense"))
+(bind taglines
+      #a("S-expression syntax for JavaScript"
+         "Good luck — lykn"
+         "Closure, in every sense"))
 
 ; Zero-arg function with multi-expression body
 (func pick
