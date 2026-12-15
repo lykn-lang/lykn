@@ -1,7 +1,7 @@
 ---
 project: project03-language-evolution
 status: research
-version: "1.87"
+version: "1.88"
 planned-release: "0.7.0"
 depends-on: ["project02-language-toolchain-alignment"]
 blocks: []
@@ -9,6 +9,12 @@ related: ["project04-c-lang", "project07-core-library-research"]
 ---
 
 # Language evolution
+
+## Arc01 S25 compiler and Book promoted — 2026-12-15
+
+The [S25 promotion receipt](arc01-compiler-semantic-integrity/slice25-native-closed-match-coverage/artifacts/promotion-receipt.md)
+records the native compiler delivery on `release/0.6.x` at `57182213` and
+the six Book sections on `main` at `2c90f1a8`.
 
 ## Arc01 S25 compiler and Book accepted locally — 2026-12-14
 
@@ -1290,6 +1296,9 @@ with their source and status distinctions. A future
 implementation definition of done is not established by this migration.
 
 ## Version history
+
+- 2026-12-15 v1.88 — Record the verified release and Book promotion for Arc01
+  S25 after operator authorization.
 
 - 2026-12-14 v1.87 — Roll up S25's independently accepted local native/Book
   delivery at b58e10eb/2c90f1a8, actual gates and bounded endpoint; retain

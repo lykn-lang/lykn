@@ -1,7 +1,7 @@
 ---
 project: project03-language-evolution
 arc: arc01-compiler-semantic-integrity
-version: "0.35"
+version: "0.36"
 status: in-progress
 planned-release: unassigned
 depends-on: []
@@ -9,6 +9,12 @@ related: [project07-core-library-research]
 ---
 
 # Compiler semantic integrity
+
+## S25 compiler and Book promoted — 2026-12-15
+
+The [S25 promotion receipt](slice25-native-closed-match-coverage/artifacts/promotion-receipt.md)
+records `release/0.6.x` at `57182213` and Book `main` at `2c90f1a8`.
+The local acceptance below is the basis for this published delivery.
 
 ## S25 accepted locally; endpoint reached — 2026-12-14
 
@@ -715,6 +721,9 @@ publication, hosted CI, new dependencies, corpus scan or next unit is authorized
    implementation approval is inferred from this planning request.
 
 ## Version history
+
+2026-12-15 v0.36 — Record S25's verified compiler and Book promotion after
+operator authorization. The arc and its parent obligations retain their scope.
 
 2026-12-14 v0.35 — S25 delivered the bounded native coverage/Book capability
 and all eight rows locally; roll up exact candidates and actual verification

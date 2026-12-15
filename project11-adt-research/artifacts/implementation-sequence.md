@@ -1,6 +1,11 @@
 # ADT implementation sequence across Projects 03 and 11
 
-**Current S25 local delivery accepted, 2026-12-14:**
+**S25 compiler and Book promoted, 2026-12-15.**
+The [promotion receipt](../../project03-language-evolution/arc01-compiler-semantic-integrity/slice25-native-closed-match-coverage/artifacts/promotion-receipt.md)
+records release `57182213` and Book `2c90f1a8` for bounded native
+closed-family coverage.
+
+**S25 local delivery accepted, 2026-12-14:**
 [Close and bubble-up](../../project03-language-evolution/arc01-compiler-semantic-integrity/slice25-native-closed-match-coverage/closing-report.md)
 records eight reproduced NC rows at source b58e10eb/Book2c90f1a8. Gate A
 ad8281de proved the narrow envelope/migration census before Gate B activated

@@ -2,7 +2,7 @@
 project: project03-language-evolution
 arc: arc01-compiler-semantic-integrity
 slice: slice25-native-closed-match-coverage
-version: "1.4"
+version: "1.5"
 status: closed
 planned-release: unassigned
 depends-on: [slice24-structural-match-usefulness]
@@ -10,6 +10,13 @@ related: [project11-adt-research, arc04-qualified-adts, arc06-adt-modules-and-li
 ---
 
 # Native closed-subject coverage across match positions
+
+## Compiler and Book promoted — 2026-12-15
+
+The [promotion receipt](artifacts/promotion-receipt.md) records the compiler
+on `release/0.6.x` at `57182213` and the Book on `main` at `2c90f1a8`.
+This supersedes the local-only integration status in the historical delivery
+section below. All eight acceptance dispositions carry forward.
 
 ## Local delivery accepted — 2026-12-14
 
@@ -391,6 +398,9 @@ No additional policy choice is delegated to a future implementer. All ledger
 rows stay open.
 
 ## Version history
+
+2026-12-15 v1.5 — Record operator-authorized release and Book promotion of the
+accepted S25 delivery, with integrated and hosted verification.
 
 2026-12-14 v1.4 — Close all eight NC rows locally at source b58e10eb and
 Book2c90f1a8 after independent native/make/package/Book verification. Record

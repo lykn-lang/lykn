@@ -1,5 +1,9 @@
 # S25 local close: native closed-subject match coverage
 
+The December 15 [promotion receipt](artifacts/promotion-receipt.md) records the
+published compiler and Book. This report preserves the December 14 local
+acceptance and its exact evidence.
+
 The bounded native compiler and paired Book delivery is accepted locally.
 All eight opening NC rows end **done, reproduced**. Implementation is by the
 expressly selected Luna6 High Rust-principal CC; independent acceptance is by

@@ -1,5 +1,9 @@
 # Native closed-subject coverage acceptance
 
+2026-12-15: [Promotion receipt](artifacts/promotion-receipt.md) records
+`release/0.6.x` at `57182213` and Book `main` at `2c90f1a8`.
+The eight reproduced acceptance rows below carry forward.
+
 2026-12-14 final local close: **8/8 done, reproduced** by independent CDC
 source/runtime/full-make/Book verification and distinct root consumer/IAB
 checks. Source b58e10eb, Book2c90f1a8; both clean dedicated candidates.

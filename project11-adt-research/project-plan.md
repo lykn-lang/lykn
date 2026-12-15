@@ -1,12 +1,18 @@
 ---
 project: project11-adt-research
 status: active
-version: "1.15"
+version: "1.16"
 planned-release: null
 related: [project03-language-evolution, project07-core-library-research, project08-maintenance, project09-htmx-port]
 ---
 
 # Lykn ADT research
+
+## Native closed-family component promoted — 2026-12-15
+
+The [Project03 S25 promotion receipt](../project03-language-evolution/arc01-compiler-semantic-integrity/slice25-native-closed-match-coverage/artifacts/promotion-receipt.md)
+records release compiler `57182213` and Book `2c90f1a8` for the initial
+closed-family proof and coverage component.
 
 ## Native closed-family component accepted locally — 2026-12-14
 
@@ -214,6 +220,9 @@ subject evidence rules and future acceptance cases. Current compiler behavior
 is preserved in the audit. Implementation remains on hold.
 
 ## Version history
+
+- 2026-12-15 v1.16 — Record Project03 Arc01 S25's verified compiler and Book
+  promotion in the cross-project ADT sequence.
 
 - 2026-12-14 v1.15 — Record S25's local native closed-family and six-file Book
   acceptance, actual independent gates and roadmap status; retain the broader
