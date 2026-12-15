@@ -2,7 +2,7 @@
 project: project08-maintenance
 slice: slice06-tail-try-contract
 status: active
-version: "1.4"
+version: "1.5"
 planned-release: "0.6.0"
 depends-on: []
 ---
@@ -48,14 +48,17 @@ not authority to ship. TT-01 is resolved by the attributed decision above;
 source-ready design and independent acceptance gates remain.
 
 The selected two-contributor arrangement is separate OpenAI contexts: CDC
-`/root/cdc_tail_try`, requested `gpt-6.1-sol`/high; future CC requested
-`gpt-6-luna`/high. These are Operator dispatch selections, not proof of backend
-identity. No model substitution is authorized. CDC owns planning and independent
+`/root/cdc_tail_try`, requested `gpt-6.1-sol`/high. Original CC requested
+`gpt-6-luna`/high; Duncan subsequently answered root's switch choice,
+“Authorize Sol 6.1 High for CC (recommended)”. Current CC is therefore a fresh
+`gpt-6.1-sol`/high context, separate from CDC. Both Luna contexts are retired.
+These are dispatch selections, not proof of backend identity; no further
+substitution is authorized. CDC owns planning and independent
 review; one fresh CC will exclusively own implementation after a preserved,
 source-ready handoff. Maximum five refinement attempts, retaining failures and
 counts; no refinement has run. Initial [cc-prompt.md](cc-prompt.md) is preserved;
-current assignment is [cc-prompt-iteration01.md](cc-prompt-iteration01.md), an
-execution replacement with concrete sequential milestones, not a source repair.
+current assignment is [cc-prompt-iteration02.md](cc-prompt-iteration02.md), the
+explicitly approved model handoff retaining full scope, not a source repair.
 
 Source home: the attached task worktree
 `tail-try-contract/lang` under the Codex-managed worktree root, branch
@@ -218,7 +221,8 @@ work; independent review and TT-02/TT-03 remain evidence gates.
 | Assignment | Date | Predecessor / reason | Status | Refinement count |
 | --- | --- | --- | --- | --- |
 | `cc-prompt.md` | 2026-12-14 | Initial implicit-tail implementation after Duncan's decision and bounded checked-exit design | original CC retired after three incomplete/no-blocker terminations; no source change | 0/5 |
-| `cc-prompt-iteration01.md` | 2026-12-14 | Sequential replacement execution after initial context failed to finish intake/baseline; full contract retained | issued to ONE fresh same requested Luna/high CC; first milestone full intake plus native/public baseline | 0/5 |
+| `cc-prompt-iteration01.md` | 2026-12-14 | Sequential replacement execution after initial context failed to finish intake/baseline; full contract retained | retired safely on Operator-approved Sol switch; before-controls and1A/partial1B preserved | 0/5 |
+| `cc-prompt-iteration02.md` | 2026-12-14 | Duncan explicitly approved fresh Sol6.1/high CC; separate CDC review unchanged | issued; ONE source/index writer after both Luna contexts retired | 0/5 |
 
 At dispatch CC becomes task source/index owner, CDC retains planning and
 independent review. Root remains read-only coordinator. Return intake and
@@ -231,6 +235,12 @@ CDC independently verified clean e4d431b7 at retirement; the old context will
 not resume. No capability/architecture limitation is inferred from the stops.
 Replacement milestones (intake/baseline, native, public, assembled validation)
 sequence the same approved result without an Operator pause or parallel writers.
+
+At the Sol handoff, Luna reported no source edits/in-flight process; CDC
+independently rechecked clean e4d431b7. The artifact retains source-guidance1A,
+partial installed-skill1B and actual native/public control receipts. These
+are history, not Sol's own intake. Current prompt directs own intake followed
+by sustained product implementation/gates without another permission question.
 
 ## Decision and useful result
 
@@ -280,6 +290,9 @@ independent regression review, and P03/P02 guide-book handoff. No code begins he
 
 ## Version history
 
+- 2026-12-14 v1.5: Recorded Duncan's explicit Sol6.1/high CC approval; retired
+  Luna sequentially with clean-source/no-process handoff and retained actual
+  intake/control history. Same full scope, separate independent review and0/5.
 - 2026-12-14 v1.4: Retired original CC after three unsupported incomplete
   terminations; preserved exact receipts and issued same-model sequential
   replacement execution. No product edits/refinements; TT-02/TT-03 remain open.
