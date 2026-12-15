@@ -1,7 +1,7 @@
 ---
 project: project08-maintenance
 status: active
-version: "1.6"
+version: "1.7"
 planned-release: null
 depends-on: []
 blocks: []
@@ -47,6 +47,18 @@ own usefulness/applicability/resource agreement before starting.
 Current authority covers these planning changes, a normal push of planning
 (rebasing local commits if needed), and a tracking comment on each issue after
 the pushed documents are verified. Preserve existing prompts and verdicts.
+
+**2026-12-14 Slice06 authorization amendment:** Duncan requested Autonomous
+review/update and bounded local candidate work for #12 only. This supersedes
+the original planning-only restriction for that slice, with separate requested
+Sol/high CDC and Luna/high CC contexts, dedicated `codex/tail-try-contract`
+source branch and independent review. Its [current preflight and decision
+packet](slice06-tail-try-contract/slice-plan.md#current-source-review-and-decision-packet)
+retains the explicit Operator semantic gate and identifies the protected
+checked-exit prerequisite of complete implicit-tail delivery. No semantic option
+or CC assignment is selected. No integration, push, hosted CI, publication or
+GitHub mutation is authorized by this amendment; other programme work retains
+its own authority.
 
 ## Issue ownership and roadmap
 
@@ -137,6 +149,9 @@ every remaining obligation is accepted or transferred to a real committed home.
 
 ## Version history
 
+- 2026-12-14 v1.7: Slice06 source review records bounded Autonomous authority,
+  frozen task baseline and unselected complete tail-try dispositions; TT-01
+  remains an Operator decision and TT-02 retains protected checked-exit proof.
 - 2026-12-14 v1.6: Added finite Arc03 CLI review intake, CLI-01 mdify and CLI-02
   alphabetical help, cross-linked to the expanded CLI plugins project's actual
   delivery owners. Programme rows remain open; no implementation assignment.
