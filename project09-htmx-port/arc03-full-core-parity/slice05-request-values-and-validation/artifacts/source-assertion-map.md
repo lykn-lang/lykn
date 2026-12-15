@@ -44,3 +44,19 @@ record exclusions/shared owners without dropping their assertion. Full arc862
 ordinary +one skip remains authoritative, SSE28 separate. No exploit or
 vulnerability reproduction is authorized; ordinary benign local counterparts
 and static defensive inspection only.
+
+Explicit public API05 additions: core/api567 and587 (complete bodies through
+608 read). htmx.values must expose initial/clicked/detached submitter get/JSON/
+Object.assign semantics, repeat array read/toString undefined/push/assignment/
+indexed and nested-one-value normalization, Symbol.toStringTag unchanged after
+attempted assignment. Actual underlying FormData/proxy reflection and coercion
+are source4183–4310, not private API09-only obligations. A exact native filter
+alias and separate proxy identity observations follow iteration01.
+
+CDC additionally read complete core/ajax1021–1362 form/submitter/reference/
+reset bodies, hx-get11–140 path/query/cache bodies and events11–153. Events134
+actual original includes hx-boost: its SubmitEvent/header semantics are05;
+full boost activation path stays08. hx-get67 scroll remains07/08 while source
+parameter/path assertions remain05. request11 actual external timeout method
+is NOT to be reproduced: benign local options projection05, native delayed
+local timeout lifecycle06. No egress or attack stimuli are authorized.

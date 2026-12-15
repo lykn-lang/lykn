@@ -107,3 +107,16 @@ falsify a superficial fix. Public values shares the real collector. Later
 mixed bodies and B/C detailed directives remain explicitly pending before their
 source phases, rather than assumed read. cc-prompt.md contains the executable
 A recipe, exact reading manifest and source allowlist.
+
+## Initial author reconciliation
+
+cc-prompt-iteration01.md corrects the phrase 'distinct filtered FormData' above:
+filterValues missing/* aliases input, not-list mutates/aliases it, none/list
+allocates. Actual unfilteredFormData retains that input, with distinct proxy
+instances. This pre-trial author clarification records zero behavioral returns;
+the five-return cap stays intact. Public API567/587 is direct05 scope, including
+reflection, nested array read/coercion and symbols, distinct from private09.
+
+Root clarified the continuous endpoint: after05 independent acceptance, advance
+the existing authorized Arc03 sequence without a routine pause, to actual
+completion/blocker. No work beyond Arc03 or external action is inferred.
