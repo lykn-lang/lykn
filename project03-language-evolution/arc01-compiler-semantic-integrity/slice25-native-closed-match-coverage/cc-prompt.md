@@ -252,6 +252,15 @@ tags/annotations/continue grouping and each intentional skip/fragment. Preserve
 parse/expand/classify/legacy failures distinctly from unproved/complete/newly
 invalid sites. Include every selected file/block in denominator/partition
 totals; no silent loading omissions. Record precise roots, excludes and hashes.
+Expanded sightings alone are not baseline CLI acceptance: CLI prepare_source
+also performs file-aware validate_compile_forms. The Lykn orchestration must
+invoke the actual sealed baseline `lykn check` for source units using their real
+path/CWD/imports. For extracted docs units needing original-relative imports,
+use the actual compile `--source-context-path ORIGINAL_DOCUMENT_PATH` route on
+the saved source, preserving the same native validation and resolution; check
+has no context override. Record the chosen route explicitly. Compare observer
+facts with this real CLI disposition. An already CLI-invalid unit is a baseline
+negative, not a new caller regression; keep validation errors visible.
 This is native migration scope, not a whole-Book runtime or public parity audit.
 An existing native-invalid negative/fragment is a disposition, not a new S25
 caller migration. A previously valid newly invalid owned caller blocks Gate B
