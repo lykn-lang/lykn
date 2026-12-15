@@ -2,7 +2,7 @@
 project: project09-htmx-port
 arc: 03
 status: active
-version: "1.21"
+version: "1.22"
 planned-release: null
 ---
 
@@ -259,3 +259,12 @@ held pending the Operator's bounded extra-pass decision in
 committed withd22b519c. All prior actual proofs/gates remain preserved; no cap
 reset, source edit or acceptance waiver is implied. Whole-arc authority continues
 subject to that explicit gate, with read-only readiness work unaffected.
+
+Version1.22 records the latest explicit Operator approval of exactly the reviewed
+S11 fixture-only extension. Issued iteration04 atba1163a5 is actual return6/5,
+not a budget reset. Current source authority resumes only runner/observer from
+clean b1e, with nine required upstream predicates, one native reference Run,
+conditional same-byte ESM/classic and stop on any unexpected result. No further
+cycle, product change, remote action or Slice05 source dispatch is authorized
+in this bounded turn. Full independent S11 close remains the success endpoint;
+all arc/full-core criteria stay open. The earlier hold and raw7/8 remain history.

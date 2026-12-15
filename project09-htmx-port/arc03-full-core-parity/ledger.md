@@ -32,3 +32,11 @@ at planningd22b519c holds affected11/dependent05 source at the exhausted5/5 cap.
 FC-02/06/07 and all other arc rows stay open; no accepted child evidence is
 withdrawn or silently promoted. No source edit or new corrective pass before
 Operator approval, and no integration/publication authority is created.
+
+The Operator explicitly approved the exact S11 decision. Iteration04 atplanning
+ba1163a5 resumes only the reviewed runner/observer pass (actual6/5), preserving
+old7/8 and requiring upstream9/9 before candidate replays. FC-02/06/07 and all
+arc rows remain open pending actual child and later-arc evidence. No budget
+reset or additional source cycle is inferred; this turn ends at accepted S11
+or a concrete stop, without dispatching05 source. Earlier hold records remain
+preserved and the scoped approval is not integration or publication authority.
