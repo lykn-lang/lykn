@@ -3,7 +3,7 @@ project: project03-language-evolution
 arc: arc04-qualified-adts
 slice: slice10-typed-boundary-prerequisites
 status: active
-version: "1.17"
+version: "1.18"
 depends-on: [slice08-native-resolved-owner-case-unit, slice09-public-resolved-owner-case-unit]
 ---
 
@@ -112,8 +112,16 @@ functions. The last declaration wins with its original callable kind,
 and the earlier declarations still receive syntax checks. Generated
 var seeds that would collide with a differently spelled direct
 function keep the original lowering. The checkpoint remains on its
-task branch. Generator callables and iterator-crossing formals
-remain open under TB-02.
+task branch at the accepted original pin. The equivalent patch
+[rebased and promoted](artifacts/release-catch-functions-promotion.md)
+over the published tail and match changes to `release/0.6.x` at
+`a9fe9cf0`.
+[Delivery 09](cc-prompt-iteration09.md) opens checked generator object
+formal projection at that release pin. Luna 6 High implements and
+Sol 6.1 High independently reviews. It keeps the actual generator,
+with ordered initialization at invocation and guards on entry.
+Source defaults, source rest, exact formal/body conflicts and
+iterator-crossing typed selectors are held for further evidence.
 
 Luna completed the source and fixture intake. Sol independently checked
 the source and Book pins, existing predicate and assertion paths, and
