@@ -1005,7 +1005,7 @@
   (merge-objects variables values))
 
 (func get-request-headers
-  :args (:any element :any target)
+  :args (:any element :any target :any prompt-response)
   :returns :any
   :body
   (bind headers (obj))
@@ -1020,6 +1020,10 @@
   (Object:defineProperty headers "HX-Current-URL"
     (obj :value location:href :enumerable true :configurable true :writable true))
   (get-values-for-element element "hx-headers" false headers (get globalThis "undefined"))
+  (if (!= (typeof prompt-response) "undefined")
+    (Object:defineProperty headers "HX-Prompt"
+      (obj :value prompt-response :enumerable true :configurable true :writable true))
+    null)
   headers)
 
 (func uses-form-data
@@ -1696,8 +1700,8 @@
       (reset! current current-element:parentElement)))
   (express hierarchy))
 
-(func request
-  :args (:any element :string initial-verb :any initial-path :any event)
+(func request-with-confirmation
+  :args (:any element :string initial-verb :any initial-path :any event :any etc :any confirmed)
   :returns :void
   :body
   (if (not (body-contains element))
@@ -1725,9 +1729,43 @@
       (if (or (= (express verb) "") (= (express verb) null))
         null
         (do
+          (bind proceed (cell true))
+          (bind prompt-response (cell (get globalThis "undefined")))
+          (bind confirm-question (closest-attr element "hx-confirm"))
+          (bind issue-request
+            (fn (:any skip-confirmation)
+              (request-with-confirmation element (express verb) (express path) event etc
+                (Boolean skip-confirmation))))
+          (if (= (typeof confirmed) "undefined")
+            (if (not (trigger-event element "htmx:confirm"
+                  (obj :target target :elt element :path (express path) :verb (express verb)
+                    :triggeringEvent event :etc etc :issueRequest issue-request
+                    :question confirm-question)))
+              (reset! proceed false)
+              null)
+            null)
+          (bind prompt-question (closest-attr element "hx-prompt"))
+          (if (and (express proceed) prompt-question)
+            (do
+              (reset! prompt-response (window:prompt prompt-question))
+              (if (= (express prompt-response) null)
+                (reset! proceed false)
+                (if (not (trigger-event element "htmx:prompt"
+                      (obj :prompt (express prompt-response) :target target)))
+                  (reset! proceed false)
+                  null)))
+            null)
+          (if (and (express proceed) confirm-question (not confirmed))
+            (if (not (window:confirm confirm-question))
+              (reset! proceed false)
+              null)
+            null)
+          (if (not (express proceed))
+            null
+            (do
           (if (or (= (express path) null) (= (express path) ""))
             (reset! path location:href))
-          (bind headers (get-request-headers element target))
+          (bind headers (get-request-headers element target (express prompt-response)))
           (if (and (!= (express verb) "get") (not (uses-form-data element)))
             (Object:defineProperty headers "Content-Type"
               (obj :value "application/x-www-form-urlencoded" :enumerable true :configurable true :writable true))
@@ -1814,7 +1852,7 @@
                       :xhr xhr
                       :target target
                       :requestConfig request-config
-                      :etc (obj)
+                      :etc etc
                       :boosted (get globalThis "undefined")
                       :pathInfo path-info
                       :select null))
@@ -1844,7 +1882,14 @@
                         (if current-use-url-params null
                           (if (uses-form-data element)
                             (override-form-data (new FormData) (form-data-from-parameters current-data))
-                            (encode-form-data current-data)))))))))))))))))))
+                            (encode-form-data current-data)))))))))))))))))))))
+
+(func request
+  :args (:any element :string initial-verb :any initial-path :any event)
+  :returns :void
+  :body
+  (request-with-confirmation element initial-verb initial-path event (obj)
+    (get globalThis "undefined")))
 
 (func handle-response
   :args (:any element :any response-info)

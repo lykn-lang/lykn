@@ -60,9 +60,10 @@ selected files, without authoring the multipart content-type boundary.
 
 The event detail exposes this route's response-info fields and keeps their
 nested host references live. `requestConfig` exposes the implemented form and
-request fields. Confirmation and prompt dialogs, complete timeout/error
-coordination, and the remaining upstream input, configuration, event, and type
-surface are incomplete.
+request fields. Requests support native `hx-confirm` and `hx-prompt` dialogs,
+cancelable `htmx:confirm` and `htmx:prompt` events, and the `HX-Prompt` request
+header. Complete timeout/error coordination and the remaining upstream input,
+configuration, event, and type surface are incomplete.
 
 This is not a complete htmx port. The config object has the upstream default
 shape, but history, response handling, scripts, transitions, extension hooks,
