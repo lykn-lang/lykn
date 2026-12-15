@@ -60,6 +60,7 @@
   (bind headers-basic (receiver-url mode run "headers-11"))
   (bind headers-parent (receiver-url mode run "headers-57"))
   (bind headers-input (receiver-url mode run "headers-69"))
+  (bind include-close (receiver-url mode run "include-24"))
   (bind config (JSON:stringify (obj :historyEnabled false :defaultSettleDelay 0)))
   (template
     "<!doctype html><html><head><meta charset='utf-8'><meta name='htmx-config' content='" config "'>"
@@ -78,6 +79,7 @@
     "<form id='api-array-form'><input name='foo' value='bar'><input name='do' value='rey'><input name='do' value='rey'></form>"
     "<form id='include-form'><input id='include-one' name='inc' value='one'><input id='include-two' name='inc' value='two'></form>"
     "<div id='include-owner' hx-include='#include-form'></div>"
+    "<form id='closest-form'><div id='include-close-owner' hx-post='" include-close "' hx-target='#out-include-close'></div><input name='i1' value='test'></form><output id='out-include-close'></output>"
     "<div id='closest-shell'><input name='closest-one' value='one'><input name='closest-two' value='two'><button id='closest-owner' hx-include='closest div'></button></div>"
     "<div id='this-shell' hx-include='this'><input name='this-one' value='one'><input name='this-two' value='two'><button id='this-owner'></button></div>"
     "<div hx-include='#inherit-one'><button id='inherit-owner' hx-include='inherit, #inherit-two'></button></div>"
