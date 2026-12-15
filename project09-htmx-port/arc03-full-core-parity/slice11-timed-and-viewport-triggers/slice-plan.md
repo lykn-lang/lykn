@@ -1,16 +1,16 @@
 ---
 status: active
-version: "1.4"
+version: "1.5"
 depends-on: [slice04-trigger-language-and-activation]
 blocks: [slice05-request-values-and-validation]
 ---
 
 # Timed and viewport trigger delivery
 
-Current refinement is cc-prompt-iteration03.md on clean3d340ed5, after the
-upstream-only9/10 lifecycle diagnostic. Correct the1161 observation phase and
-qualify direct polling ticks with actual idle/queue state. Iteration02 request
-identity and queued-work evidence remain preserved. Product c9; all TT rows open.
+Current work resumes cc-prompt-remaining-timed-witnesses.md after the three-mode
+e81 lifecycle10/10 packet and identical-tree metadata successor c8d14989.
+Active source branch is codex/project09-arc03-core-parity-timed-verified in the
+same assigned worktree. Original geometry remains; product c9 and all TT rows open.
 
 Preserved refinement: cc-prompt-iteration01.md corrects the native-ready9919
 poll oracles before any page navigation. Remove exact-six assumptions, prove
@@ -368,3 +368,13 @@ Current03 is authorized return5/5. Its mutable authoring checks do not add new
 returns, and the remaining original geometry work is not a reset or a corrective
 round. Any later frozen behavioral return requiring repair must use the existing
 framework Operator escalation; no extra pass is inferred from a new filename.
+
+Iteration03 returned e81f7be4 for independent review. Actual three-mode lifecycle
+10/10 is checkpointed at58edefcf; metadata successor c8d14989 has the identical
+whole tree49ac78b9717681e96a73509d16aa95e58fc9b7c5 and conforming contiguous
+trailers atop111b. Original e81 ref/history remain intact. CDC and root directly
+verified complete tree equality and the six-file delta. No source behavior,
+output/browser evidence or budget count changed. Current assignment returns to
+the existing remaining-timed-witnesses directive for original geometry on branch
+codex/project09-arc03-core-parity-timed-verified. Its six-file source allowlist
+and role ownership continue; private method09/queued-work06 obligations persist.

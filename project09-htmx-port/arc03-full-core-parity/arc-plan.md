@@ -2,7 +2,7 @@
 project: project09-htmx-port
 arc: 03
 status: active
-version: "1.19"
+version: "1.20"
 planned-release: null
 ---
 
@@ -17,7 +17,7 @@ remote writes, publication and release are separate authorities.
 ## Current execution contract
 
 Canonical planning is branch `planning`, `.worktrees/planning`, under this
-established Project09 layout. Active source is branch `codex/project09-arc03-core-parity-s04-verified`,
+established Project09 layout. Active source is branch `codex/project09-arc03-core-parity-timed-verified`,
 worktree `/Users/oubiwann/lab/lykn/lang/.worktrees/project09-arc03-core`, opening
 commit `fede5999b6b40bc4e35637e7edf95ae759445345` (verified release/0.6.x tip).
 Original proposal branch `codex/project09-arc03-core-parity` remains at357e.
@@ -236,3 +236,15 @@ No missing evidence is converted into product parity or a justified no-op.
   to Slice04. No Slice01 behavior or full-core obligation changes.
 - v1.0, 2026-12-14: Opened under explicit full-core Autonomous authorization,
   pinned integrated Arc02 baseline and separated ordinary/skip/SSE populations.
+
+Version1.20 records the S11 metadata-only source successor after the released
+e81 native lease. Active branch codex/project09-arc03-core-parity-timed-verified
+in the same assigned worktree is c8d1498937ed86102563738b4749033afcc508e6,
+parent111b5078. Its complete tree49ac78b9717681e96a73509d16aa95e58fc9b7c5
+is identical to reviewed/native e81f7be4, independently checked by CDC and root.
+Only six explicit timed fixture files were restored and correctly committed;
+old e81 remains on codex/project09-arc03-core-parity-s04-verified. The malformed
+blank-separated trailer proposals remain historical evidence. No amend, rebase,
+existing-ref rewrite, product/output change, browser rerun or budget reset.
+The original remaining geometry work resumes on this active lease; all TT rows
+and the full-core denominator remain open.

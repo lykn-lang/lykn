@@ -107,3 +107,11 @@ in-flight completions, not a false leaked-send finding. Primary SHA256:
 Distinct bounded reconciliation is pending; all TT rows and eleven geometry
 entries remain open. Source metadata recovery preserves exact e81 tree/evidence
 and is not a behavioral corrective return or budget reset.
+
+Metadata-only recovery c8d1498937ed86102563738b4749033afcc508e6 is the clean
+active timed successor, parent111b, complete tree49ac78b9717681e96a73509d16aa95e58fc9b7c5
+identical to e81. CDC/root independently verified equality, six explicit fixture
+paths, preserved old ref and both adjacent trailers. The blank-separated
+9919/0bf/a8/3d/e81 proposals remain preserved. No behavioral correction or budget
+reset occurred; native e81 observations apply by exact tree equivalence. Resume
+original geometry on the new branch while distinct bounded reconciliation closes.
