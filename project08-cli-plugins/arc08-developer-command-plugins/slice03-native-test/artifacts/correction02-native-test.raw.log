@@ -1,0 +1,49 @@
+   Compiling lykn-cli v0.6.0 (/Users/oubiwann/Library/Application Support/ChatGPT-Profiles/personal/codex-home/worktrees/cli-plugin-onboarding/lang/crates/lykn-cli)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.54s
+     Running tests/native_test.rs (target/debug/deps/native_test-ac4130f1582fe976)
+
+running 5 tests
+test distinct_same_stem_sources_fail_before_output_wipe ... ok
+
+thread 'directory_run_keeps_symlink_alias_name_and_executes_selected_test' (162860501) panicked at crates/lykn-cli/tests/native_test.rs:282:5:
+
+error: stale compiler binary: /Users/oubiwann/Library/Application Support/ChatGPT-Profiles/personal/codex-home/worktrees/cli-plugin-onboarding/lang/target/debug/lykn is older than crates/ sources.
+  The compile-both corpus would report phantom divergences.
+  Rebuild: cargo build --release && cp target/release/lykn bin/lykn
+  (or run with LYKN_BIN="$(pwd)/target/release/lykn")
+
+
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+thread 'trailing_deno_deny_remains_effective_after_existing_all_grant' (162860504) panicked at crates/lykn-cli/tests/native_test.rs:244:5:
+
+
+error: stale compiler binary: /Users/oubiwann/Library/Application Support/ChatGPT-Profiles/personal/codex-home/worktrees/cli-plugin-onboarding/lang/target/debug/lykn is older than crates/ sources.
+  The compile-both corpus would report phantom divergences.
+  Rebuild: cargo build --release && cp target/release/lykn bin/lykn
+  (or run with LYKN_BIN="$(pwd)/target/release/lykn")
+
+
+test trailing_deno_deny_remains_effective_after_existing_all_grant ... FAILED
+test directory_run_keeps_symlink_alias_name_and_executes_selected_test ... FAILED
+test empty_compile_only_returns_and_document_modes_run_markdown_and_html ... ok
+
+thread 'compile_only_stages_inside_external_and_parent_paths_without_flattening' (162860500) panicked at crates/lykn-cli/tests/native_test.rs:130:5:
+error compiling test/nested/default_test.lykn: current-host compiler exited with exit status: 1: lykn test compiler: /private/var/folders/dt/kc8ndn6d3kx8c1jnxr05drsh0000gn/T/.tmpqteL7g/test/nested/default_test.lykn: import-macros: could not resolve "testing"
+  tier 2 (project.json imports): no matching key
+  tier 3 (filesystem): not a relative path
+  hint: add an entry to project.json "imports" or use a scheme prefix (jsr:, npm:)
+
+
+test compile_only_stages_inside_external_and_parent_paths_without_flattening ... FAILED
+
+failures:
+
+failures:
+    compile_only_stages_inside_external_and_parent_paths_without_flattening
+    directory_run_keeps_symlink_alias_name_and_executes_selected_test
+    trailing_deno_deny_remains_effective_after_existing_all_grant
+
+test result: FAILED. 2 passed; 3 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.64s
+
+error: test failed, to rerun pass `-p lykn-cli --test native_test`

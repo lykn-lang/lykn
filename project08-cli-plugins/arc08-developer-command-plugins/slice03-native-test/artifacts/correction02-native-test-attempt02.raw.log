@@ -1,0 +1,13 @@
+   Compiling lykn-cli v0.6.0 (/Users/oubiwann/Library/Application Support/ChatGPT-Profiles/personal/codex-home/worktrees/cli-plugin-onboarding/lang/crates/lykn-cli)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 4.20s
+     Running tests/native_test.rs (target/debug/deps/native_test-ac4130f1582fe976)
+
+running 5 tests
+test distinct_same_stem_sources_fail_before_output_wipe ... ok
+test trailing_deno_deny_remains_effective_after_existing_all_grant ... ok
+test empty_compile_only_returns_and_document_modes_run_markdown_and_html ... ok
+test directory_run_keeps_symlink_alias_name_and_executes_selected_test ... ok
+test compile_only_stages_inside_external_and_parent_paths_without_flattening ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.64s
+

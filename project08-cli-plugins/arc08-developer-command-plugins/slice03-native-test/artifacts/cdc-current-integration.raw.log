@@ -1,0 +1,28 @@
+   Compiling lykn-cli v0.6.0 (/Users/oubiwann/Library/Application Support/ChatGPT-Profiles/personal/codex-home/worktrees/cli-plugin-onboarding/lang/crates/lykn-cli)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 3.70s
+     Running tests/docs_pattern_gating.rs (target/debug/deps/docs_pattern_gating-33cb38c9b69eaf33)
+
+running 1 test
+test docs_without_patterns_skips_corpus_but_with_patterns_runs_it ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.66s
+
+     Running tests/native_test.rs (target/debug/deps/native_test-ac4130f1582fe976)
+
+running 5 tests
+test distinct_same_stem_sources_fail_before_output_wipe ... ok
+test trailing_deno_deny_remains_effective_after_existing_all_grant ... ok
+test empty_compile_only_returns_and_document_modes_run_markdown_and_html ... ok
+test directory_run_keeps_symlink_alias_name_and_executes_selected_test ... ok
+test compile_only_stages_inside_external_and_parent_paths_without_flattening ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.36s
+
+     Running tests/scaffold_runway.rs (target/debug/deps/scaffold_runway-4894219586181269)
+
+running 2 tests
+test toolchain_local_js_test_compiler_resolves_special_file_macro_paths ... ok
+test fresh_scaffold_supports_local_bin_tests_nested_build_and_source_run ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.56s
+

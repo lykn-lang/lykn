@@ -1,0 +1,2 @@
+failed to run deno: No such file or directory (os error 2)
+is deno installed? try: brew install deno

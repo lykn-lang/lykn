@@ -1,0 +1,7 @@
+error: unexpected argument '--arc08-unknown-option' found
+
+  tip: to pass '--arc08-unknown-option' as a value, use '-- --arc08-unknown-option'
+
+Usage: lykn test [OPTIONS] [PATTERNS]... [-- <DENO_ARGS>...]
+
+For more information, try '--help'.

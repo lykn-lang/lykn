@@ -2,7 +2,7 @@
 project: project08-maintenance
 arc: arc03-cli-cleanup
 status: active
-version: "0.4"
+version: "0.5"
 planned-release: null
 depends-on: []
 related: [project08-cli-plugins, project02-language-toolchain-alignment]
@@ -44,6 +44,16 @@ teaches the old invocation. Chapter30's full CLI rewrite and related Chapter31
 deployment wording must agree with the selected interface.
 
 ## Follow-on intake CLI-03 — absolute test operands (OPEN)
+
+CURRENT2026-12-14: CLI03 is locally DONE at c6593d20/tree42864c7a from actual
+[Arc08 S03 independent source/runtime proof](../../project08-cli-plugins/arc08-developer-command-plugins/slice03-native-test/cdc-verification.md):
+current native5/host mapping controls within27/native0, real inside/outside/
+parent/nested/default/alias placement and sentinel-preserving collision.
+Product full0 at d3 has explicit fixture-only applicability; final Arc08 Linux/
+composition/canonical delivery remain open. Original CCU01–05 batch remains
+1done4open5; separate follow-on makes all recorded2done4open6. No duplicate
+implementation or UAT resumption. This supersedes the OPEN intake status below;
+the historical heading/anchor and original owner/source witness remain intact.
 
 CURRENT scope amendment2026-12-14: Duncan explicitly selected “Include the
 staging fix in Arc08.” Root approved the bounded mapping/collision/failure
@@ -118,6 +128,10 @@ implementation assignment or external GitHub action needs its own applicable
 authority. All authored helpers remain Lykn; no Python execution is permitted.
 
 ## Version history
+
+- v0.5 — 2026-12-14: consume actual accepted Arc08 S03 proof for CLI03 only,
+  all recorded2done4open6/original batch unchanged; preserve source/intake
+  history and separate pending arc platform/delivery, no UAT resumption.
 
 - v0.4 — 2026-12-14: explicit user selects Arc08 staging repair; route CLI03
   to S03 with approved bounded policy, retain OPEN until actual proof. Original

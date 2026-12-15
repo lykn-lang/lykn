@@ -2,11 +2,17 @@
 arc: arc08-developer-command-plugins
 project: project08-cli-plugins
 status: active
-version: "0.4"
+version: "0.5"
 implementation-source: release/0.6.x
 ---
 
 # Arc08 — developer commands as shipped plugins
+
+CURRENT local delivery: all three slices CLOSED8/8, children24/24. S03 accepted
+at c6593d20/tree42864c7a after independent27/native0/public controls, correction2/5;
+product full0 at d3 retained with explicit one-file fixture applicability.
+Composition ledger3done/6open9; exact-head Linux, final composition and canonical
+delivery remain root-owned. CLI03 consumes actual accepted S03 repair proof.
 
 2026-12-14. [Project](../project-plan.md); [composition ledger](ledger.md).
 Duncan explicitly authorized planning and the whole Arc08 in Autonomous Mode
@@ -25,7 +31,8 @@ preserved compiler identity and inside-cwd nested mapping,
 structured external namespace and collision/error preflight before destructive
 test output work. [S03 contract](slice03-native-test/slice-plan.md) and actual
 [CLI-03 owner](../../project08-maintenance/arc03-cli-cleanup/ledger.md) retain
-the earlier OPEN intake/history; repair acceptance remains pending.
+the earlier OPEN intake/history; [S03 acceptance](slice03-native-test/cdc-verification.md)
+now closes that follow-on locally with actual source/runtime proof.
 
 Users retain `lykn lint`, `lykn new`, and `lykn test`, including existing flags,
 diagnostics, byte outputs, statuses, paths and generated-project runway. Each
@@ -37,7 +44,7 @@ Rust overlay-writer service API crosses the existing library/binary boundary;
 it preserves existing APIs and is not a new CLI/SDK/schema/user contract.
 
 Dependency is accepted Arc07 af817e59f5b04f3d7eb35d8da866ac5ff46b3009,
-tree84a01a9881e323b6284004a676557cbb6a612e9c. Current execution baseline is
+tree84a01a9881e323b6284004a676557cbb6a612e9c. Initial execution baseline was
 d5dba507541ceca8a9615d9040c53ef8338bbe6b/
 tree6ee599195ce1355c85f7a61de9d009eeab7f037a after root's fresh GitHub check,
 clean release621→d5 FF and explicit taskaf→d5 rebase, native0. Three incoming
@@ -90,7 +97,7 @@ alphabetical help and protected ownership remain derived from the catalogue.
 |---|---|---|
 |[S01 native lint](slice01-native-lint/slice-plan.md)|CLOSED8/8 at3c4c0922 after1/5 fixture correction; genuine native lint|Initial actual fullfbef and independent21, corrected forced-colour7/native0+fmt/clippy0; product unchanged. Current final full/Linux remains arc gate.|
 |[S02 native new](slice02-native-new/slice-plan.md)|CLOSED8/8 atrebaseda7b63596,0/5: native scaffolding/templates/bootstrap/runway|Old-base actual fullc8/0, root cleanrebase onto1f538 and current independent42/native0; no second full.|
-|[S03 native test](slice03-native-test/slice-plan.md)|OPEN8/8: actual returning test wrapper plus explicitly selected bounded staging repair|AcceptedS02/currenta7; same9-path packet, actual engine/config/cwd/grants preservation, staging/collision controls; one final combined full then arc Linux/composition/delivery|
+|[S03 native test](slice03-native-test/slice-plan.md)|CLOSED8/8 locally atc6593d20,2/5: returning native wrapper and bounded staging repair|Current independent27/public controls, d3 product full0 plus explicit fixture-only applicability/current corrected proof; final Linux/composition/canonical delivery arc-owned|
 
 No validation-only slice. Lint first isolates the smallest migration; new next
 establishes the consumer project used to verify test's broader orchestration.
@@ -141,6 +148,10 @@ CLI and product Rust are proper. No Python execution/parity exception, Node,
 or shell-as-logic. Supporting artifacts only for an actual unmet evidence need.
 
 ## Version history
+
+- v0.5 — 2026-12-14: S03 closes8/8 atc659/current27/native0 plus public
+  controls, correction2/5; CLI03 accepted locally, children24/24/arc3done6open9.
+  Old gates/capture misses explicit; final platform/composition/delivery pending.
 
 - v0.4 — 2026-12-14: root clarifies logical output placement/canonical identity
   only while S03 initial authoring continues, preserving symlink alias names

@@ -1,0 +1,14 @@
+Run tests via Deno
+
+Usage: lykn test [OPTIONS] [PATTERNS]... [-- <DENO_ARGS>...]
+
+Arguments:
+  [PATTERNS]...   Test file/directory patterns. Default when omitted: `test/` — but with `--docs` and no patterns, only the docs are tested (no corpus)
+  [DENO_ARGS]...  Extra args passed through to Deno's test runner
+
+Options:
+      --docs <DOCS>        Test lykn code blocks in Markdown/HTML docs. Repeatable — all paths run under a single Deno invocation (e.g. `--docs docs/guides/ --docs README.md`)
+      --fence <FENCE>      Markdown fence tag(s) to treat as lykn in docs mode. Repeatable. Defaults to `lykn` when omitted
+      --out-dir <OUT_DIR>  Directory for compiled JS test output (default: target/lykn/test/). Compiled `*_test.lykn`/`.lyk` files land here (wiped per run), never in the source tree
+      --compile-only       Compile .lykn files but don't run tests
+  -h, --help               Print help

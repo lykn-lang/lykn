@@ -1,5 +1,13 @@
 # Project 08 — CLI plugins
 
+CURRENT: Arc08 lint/New/Test each locally CLOSED8/8, children24/24; S03 accepted
+at c6593d20/tree42864c7a with actual independent27/native0 plus public controls,
+correction2/5. Product full0 at d3 retained with explicit one-file fixture
+applicability/capture qualifications. No CC source/output lease remains.
+Root owns exact-head Linux/final composition/canonical delivery; arc3done6open9,
+project11done22open33/P08-A08 stillOPEN. CLI03 locally accepted from actual proof.
+No Arc09/book/human-UAT advance; older current paragraphs below are history.
+
 CURRENT: S02 New CLOSED8/8 atcurrenta7b63596/tree454cec0c,0/5, independent42/
 native0; old fullc8 scope retained. S03 prompt
 `arc08-developer-command-plugins/slice03-native-test/cc-prompt.md` now issued

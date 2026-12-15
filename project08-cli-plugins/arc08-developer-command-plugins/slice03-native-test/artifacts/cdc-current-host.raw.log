@@ -1,0 +1,49 @@
+   Compiling lykn-cli v0.6.0 (/Users/oubiwann/Library/Application Support/ChatGPT-Profiles/personal/codex-home/worktrees/cli-plugin-onboarding/lang/crates/lykn-cli)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 3.71s
+     Running unittests src/main.rs (target/debug/deps/lykn-0ce8fb108640f0c2)
+
+running 18 tests
+test command_host::native::new::tests::empty_name_rejected ... ok
+test command_host::native::new::tests::special_chars_rejected ... ok
+test command_host::native::new::tests::uppercase_rejected ... ok
+test command_host::native::new::tests::leading_hyphen_rejected ... ok
+test command_host::native::new::tests::leading_digit_rejected ... ok
+test command_host::native::new::tests::mod_lykn_template_includes_name ... ok
+test command_host::native::new::tests::deno_json_template_includes_name ... ok
+test command_host::native::new::tests::project_json_template_includes_name ... ok
+test command_host::native::new::tests::valid_project_names ... ok
+test command_host::native::test::tests::existing_test_names_and_nested_classification_are_preserved ... ok
+test command_host::native::test::tests::command_parses_repeated_fence_flags ... ok
+test command_host::native::test::tests::staging_keeps_nested_sources_and_rejects_distinct_stem_collision ... ok
+No .lykn test files found to compile.
+✓ no lint findings (1 file(s))
+test command_host::tests::reserved_aliases_come_from_actual_clap_metadata ... ok
+error: test sources '/var/folders/dt/kc8ndn6d3kx8c1jnxr05drsh0000gn/T/.tmpCIQ1TS/test/same_test.lyk' and '/var/folders/dt/kc8ndn6d3kx8c1jnxr05drsh0000gn/T/.tmpCIQ1TS/test/same_test.lykn' map to the same output '/var/folders/dt/kc8ndn6d3kx8c1jnxr05drsh0000gn/T/.tmpCIQ1TS/out/test/same_test.js'
+test command_host::tests::built_in_inventory_is_reflected_from_the_prepared_clap_tree ... ok
+sample.lykn: formatted
+test command_host::native::fmt::tests::registered_fmt_handler_returns_success_after_writing_expected_bytes ... ok
+test command_host::native::test::tests::registered_test_handler_returns_after_empty_compile_only_run ... ok
+finding.lykn:1:11: error [no-require]: `require` compiles to a CommonJS call that fails in the ESM output
+  suggestion: use `(import "module" (names))` for ES-module imports
+
+1 finding(s): 1 error(s), 0 warning(s)
+error: path does not exist: missing.lykn
+test command_host::native::lint::tests::registered_lint_handler_returns_all_outcomes_from_invocation_cwd ... ok
+Created Lykn project: invoked-app
+
+Next steps:
+  cd invoked-app
+  ./bin/lykn run packages/invoked-app/mod.lykn   # run the program
+  ./bin/lykn test                            # run the test suite
+
+To prepare for publishing:
+  git add .
+  git commit -m "Initial commit"
+  ./bin/lykn dist
+  ./bin/lykn publish --jsr --dry-run
+  ./bin/lykn publish --jsr
+error: project name must be kebab-case (lowercase letters, digits, hyphens)
+test command_host::native::new::tests::registered_new_handler_returns_outcome_using_invocation_cwd ... ok
+
+test result: ok. 18 passed; 0 failed; 0 ignored; 0 measured; 247 filtered out; finished in 0.04s
+

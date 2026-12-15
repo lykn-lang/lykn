@@ -1,0 +1,13 @@
+Diff in /Users/oubiwann/Library/Application Support/ChatGPT-Profiles/personal/codex-home/worktrees/cli-plugin-onboarding/lang/crates/lykn-cli/tests/native_test.rs:120:
+     fs::create_dir_all(nested_source.parent().unwrap()).unwrap();
+     fs::write(&nested_source, "(bind default-value 1)\n").unwrap();
+     let default_output = run(
+-        &[
+-            "test",
+-            "--compile-only",
+-            "test/nested/default_test.lykn",
+-        ],
++        &["test", "--compile-only", "test/nested/default_test.lykn"],
+         consumer.path(),
+     );
+     assert!(

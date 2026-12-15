@@ -1,7 +1,7 @@
 ---
 project: project08-cli-plugins
 status: active
-version: "1.57"
+version: "1.58"
 planned-release: null
 implementation-source: release/0.6.x
 depends-on: []
@@ -27,6 +27,17 @@ plugins, retaining an explicitly agreed compiler-bound core. The book and
 ordinary user-authored commands must teach and exercise that same architecture.
 
 ## Authorization and current status
+
+### Arc08 all slices locally accepted — 2026-12-14
+
+CURRENT: lint/New/Test each CLOSED8/8; children24/24, composition ledger3done/
+6open9. [S03 CDC proof](arc08-developer-command-plugins/slice03-native-test/cdc-verification.md)
+accepts c6593d20/tree42864c7a after27 current tests/native0 plus original public
+controls, correction2/5. Actual d3 product full0 is retained with explicit
+fixture-only applicability; capture misses are disclosed, not reconstructed.
+CLI03 staging follow-on is accepted locally against actual proof. Exact-head
+Linux/fresh final composition/canonical delivery remain root gates, so P08-A08
+and P08-18 remain OPEN; project11done22open33. Endpoint Arc08 only.
 
 ### Arc08 authorized and opened — 2026-12-14
 
@@ -857,6 +868,10 @@ implementer has been dispatched and no source files changed. Implementation,
 independent review, composition and human acceptance remain future work.
 
 ## Version history
+
+- v1.58 — 2026-12-14: S03 locally closes8/8 atc659/current independent27/
+  native0; all child24done, arc3done6open9. CLI03 actual repair accepted locally;
+  final platform/composition/delivery pending, project totals unchanged.
 
 - v1.57 — 2026-12-14: S02 closes/currenta7 after clean upstream reconciliation;
   issue S03 with explicit user staging expansion/root-approved bounded policy,
