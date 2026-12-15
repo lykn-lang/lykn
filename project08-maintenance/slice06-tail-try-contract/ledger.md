@@ -60,3 +60,8 @@ Duncan explicitly authorized release integration/full checks/push/CI, then issue
 closure and planning publication. TT-01–03 remain done with original local pins;
 new TT-04/05 are open for that expanded result under iteration06. The earlier
 three-row close is preserved, not silently reinterpreted as integrated delivery.
+
+Pre-fast-forward target refresh: bf508434 passed author full gates and CDC's
+own focused7/7, but release advanced to308a before integration. TT-04/05 remain
+open; iteration07 preserves/rebases onto that actual target and revalidates the
+new var-pattern/header composition. No stale branch was integrated or pushed.

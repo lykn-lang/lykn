@@ -2,7 +2,7 @@
 project: project08-maintenance
 slice: slice06-tail-try-contract
 status: active
-version: "1.10"
+version: "1.11"
 planned-release: "0.6.0"
 depends-on: []
 ---
@@ -53,6 +53,19 @@ the validated immutable source SHA:release/0.6.x, not a potentially advancing
 branch name. Preserve concurrent source/planning.
 
 ## Current authorization and frozen inputs — 2026-12-14
+
+### Concurrent release refresh — 2026-12-14
+
+Iteration06 returned clean bf508434 after author full/bundle/delivery gates and
+CDC's own focused7/7, source/range-diff and complete raw/macro emitted-program
+comparisons. Immediate pre-fast-forward fetch found BOTH local and remote release
+now308a161ee6da19bbed00327af93c7df581c63aff. No stale integration/push occurred.
+The earlier excluded var-pattern/loop-header candidate is now the actual target.
+Preserve bf508434 with recovery ref codex/tail-try-contract-pre-refresh-bf508434,
+then rebase onto308a and execute [iteration07](cc-prompt-iteration07.md), retaining
+the new target's exact declaration/assignment/rejection rules and one bounded
+protected-region composition discriminator. Same roles/authority,02/5 retained.
+CC owns task source after explicit handoff; CDC owns later release/push/CI.
 
 ### Semantic decision — 2026-12-14
 
@@ -288,6 +301,7 @@ work; independent review and TT-02/TT-03 remain evidence gates.
 | `cc-prompt-iteration04.md` | 2026-12-14 | CDC-01 new adapter malformed-catch input panic; narrow guard/CLI regression | independently resolved on ef8598bc | 01/5 |
 | `cc-prompt-iteration05.md` | 2026-12-14 | CDC-02 existing logical last-operand Return role missed by tail admission; bounded adapter census | independently resolved on c251364f; local candidate accepted | 02/5 |
 | `cc-prompt-iteration06.md` | 2026-12-14 | Operator authorizes release integration/CI/issue closure and selective planning push | issued; source-grounded rebase/formal-projection composition | 02/5 retained |
+| `cc-prompt-iteration07.md` | 2026-12-14 | Pre-FF check caught actual release advancement to308a var-pattern/header projection | issued; retain accepted target work and revalidate composition | 02/5 retained |
 
 At dispatch CC becomes task source/index owner, CDC retains planning and
 independent review. Root remains read-only coordinator. Return intake and
@@ -355,6 +369,9 @@ independent regression review, and P03/P02 guide-book handoff. No code begins he
 
 ## Version history
 
+- 2026-12-14 v1.11: Pre-FF tip recheck caught concurrent308a publication;
+  preserved successful bf508434 evidence/recovery and issued target-refresh
+  iteration07 before further source mutation. No stale integration/push.
 - 2026-12-14 v1.10: Recorded explicit release/CI/issue/planning authority,
   protected foreign history, added integration outcome rows and preserved
   source-grounded iteration06 before rebase; prior local acceptance retained.

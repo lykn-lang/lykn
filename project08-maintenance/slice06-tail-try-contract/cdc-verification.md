@@ -1,4 +1,4 @@
-# CDC independent verification — current verdict: accepted local candidate
+# CDC independent verification — local candidate accepted; integration review active
 
 Reviewer `/root/cdc_tail_try`, separate from Sol CC, 2026-12-14. Reviewed source
 801524449018ee37297a84f78412ff5a372a5185 against frozen e4d431b7; source clean.
@@ -159,3 +159,78 @@ policy remain separately owned; none is claimed resolved here. No integration,
 push, remote CI, publication or GitHub mutation occurred or is authorized by
 this acceptance. [Retrospective](cdc-retrospective.md) records CDC's own readiness
 and review errors as well as successful controls.
+
+## Release integration continuation — 2026-12-14
+
+Duncan's explicit expanded authority is recorded in the current plan and
+[iteration06](cc-prompt-iteration06.md). The earlier c251364f local acceptance
+remains source-qualified; it is not evidence for a changed release composition.
+TT-04/05 remain open until integrated checks, exact CI and actual closure/push.
+
+CDC fetched and independently verified clean task c251364f and clean local/remote
+release14ead3cda3248eda28a55c5006c225785b9f99c3, with12 target-only/5 task-only
+commits. Created recovery branch codex/tail-try-contract-pre-integration-c251364f
+at the original accepted HEAD, then started the authorized rebase. It stopped1/5
+on canonical/embedded expander-core import conflicts only. CC received stable
+sole source/index/build ownership; no process or competing writer remained.
+
+Rebase completed at7e3f3007366e12ac51ceff10ad1e930138580a33. CDC's own range-diff
+shows commits2–5 patch-identical; commit1 retains new target ordinaryTracking
+context and combines compileLetPattern/stageOrdinaryFormals imports, preserving
+the target's staging calls. Exact old→new mapping:
+
+| Original | Rebased |
+| --- | --- |
+| 4b73ed90226be81a0aaef40c9c08703f7090247f | 72b73700ed6383d79e51c94b69b3b9edec74d5cf |
+| 801524449018ee37297a84f78412ff5a372a5185 | c4ba9d04b5731174a8fb98d95a87d23f2d85f9fe |
+| ef8598bc6a8268d12beabdad6cb1359595aee1b6 | 6596d1223a66716a261cb60f7c451a2e521198dc |
+| 43fd058815a0ae5a4464f2e43b9c756080ff605f | 181f85243e9b447ab02795f40b3360c4b9866021 |
+| c251364f653a5336eaa79a1735fba5e92e4ba8d3 | 7e3f3007366e12ac51ceff10ad1e930138580a33 |
+
+Source-grounded preparation identified two composition obligations before code:
+native named-func tail-try early return bypassed the target's final formal
+staging hook, and public deferred occurrence cloning omitted its new coupled
+selector capability. CC's red measurement on the pure rebase confirms both
+routes fail the selected-parent guard discriminator; those red runtime claims
+remain author-attested, with frozen emitted JS/errors in owned task target.
+
+CDC read complete immutable c98039593b0a79150b7ca9344d06abdb67a453de seven-path
+delta. Native uses common final assembly and the existing staging hook; the
+whitespace-insensitive diff confirms ordinary branch logic is otherwise retained.
+Public copies the known selector marks with per-occurrence descriptor mapping;
+no printed-name or public-AST carrier is introduced. Complete test delta covers
+selected-parent guards against a valid same-named outer alias, ordered defaults,
+body-var/default-closure separation, fn, async hoist and awaited post, browser
+runtime and cached marked-root/raw AST/JSON replay. No new source finding at
+this read. Final runtime/build evidence is still required.
+
+First composition full gate failed at lint because3 intentional raw body-var
+shadows are gate-failing warnings. CC's earlier lint0 claim is retracted: a
+combined lint+diff display exposed only the later command's status. The failed
+full/lint observations are preserved. Bounded test-only follow-up
+bf50843463aa7cf049d546be2ffde284f8ce8c1e uses the established release body-var
+macro for the same3 declarations. CDC read its complete diff. CC separately
+reports whole native JS cmp0 and a Lykn-only entire-public-JS equality check
+between frozen raw and macro variants under the SAME repaired compiler; actual
+positions and all behavioral oracles are retained, no scanner/rule/selection or
+expectation weakening. Standalone lint0 and focused7/7 are author-attested.
+The pure-rebase binary was not separately retained, so optional macro-variant
+red replay is unclaimed. Final full gate on bf508434 is in progress; no release
+integration, push or upgraded acceptance follows from this interim record.
+
+The next author full attempt stopped at optional evidence setup: the existing
+macro_dependencies.rs helper requires its supplied absolute evidence directory
+to exist before tests start. CC omitted precreation;14 setup assertions failed
+before M6/product execution. Source bf508434 stayed unchanged, failed log retained,
+owned directory created and a fresh-cache full rerun issued. CDC's earlier
+validation hint also omitted this precondition; this is an author-readiness/setup
+error, not evidence of14 semantic regressions or a source-correction reset.
+
+Final iteration06 author gate passed on bf508434. After stable handoff CDC
+independently reproduced focused7/7 in a NEW cache, inspected the Lykn-only
+spelling validator and separately compared entire native/public raw-var versus
+macro-var programs, each cmp0. Actual source was clean. Before fast-forward,
+CDC fetched/rechecked: BOTH local and remote release now308a161e, so no stale
+integration/push was attempted. Preserve bf recovery and continue under
+iteration07; these successful14ead-composition receipts do not silently prove
+the newly advanced target. Standard source-correction count stays02/5.
