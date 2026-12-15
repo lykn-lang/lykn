@@ -3,7 +3,7 @@ project: project03-language-evolution
 arc: arc04-qualified-adts
 slice: slice10-typed-boundary-prerequisites
 status: active
-version: "1.32"
+version: "1.33"
 depends-on: [slice08-native-resolved-owner-case-unit, slice09-public-resolved-owner-case-unit]
 ---
 
@@ -122,10 +122,13 @@ over the published void increment at `c12e0da7`. The
 [release promotion](artifacts/release-generator-formals-promotion.md)
 records independent release-local validation, publication, and
 the subsequently discovered hosted test-cache failure.
+The [test harness repair](artifacts/release-generator-cold-ci-repair.md)
+passed independent cold-cache validation and all six GitHub jobs at
+`6f1376ba`, now published on `release/0.6.x`.
 Named, anonymous, synchronous and async
 generators retain call-time setup and first-resume guards.
-Defaults, source rest, formal/body conflicts and typed selection
-through iteration remain open. The independently published
+Delivery 09 left defaults, source rest, formal/body conflicts and typed
+selection through iteration open. The independently published
 void placement and Book receipts retain their own scope.
 
 [Delivery 19](cc-prompt-iteration19.md) opens generator defaults
@@ -136,6 +139,13 @@ bindings and native default evaluation. Own static accessors give
 the original generator body live access to the same bindings.
 Source rest, typed iterator-crossing projection and unproved
 binding conflicts remain separately held.
+
+[Delivery 19 verification](artifacts/generator-live-defaults-delivery.md)
+accepts `8c687e54` over the hosted-green release repair. Supported
+default closures and generator bodies share live parameter bindings.
+Native, public, browser, fragment, kernel transport and the cold
+materialized compiler pass. TB-02 remains open for the held formal
+families and the inherited native default macro-expansion gap.
 
 Luna completed the source and fixture intake. Sol independently checked
 the source and Book pins, existing predicate and assertion paths, and
@@ -301,6 +311,11 @@ lands. S11 supplies nominal examples and the broader audit remains with
 Arc06.
 
 ## Version history
+
+- 2026-12-15 v1.33. Record the green hosted CI repair and accept the
+  bounded generator live-default implementation on its task branch.
+  Preserve the inherited native default macro-expansion finding and
+  the remaining TB-02 cases.
 
 - 2026-12-15 v1.32. Record checked generator release promotion and
   the hosted cold-cache finding. Open generator defaults and live
