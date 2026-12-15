@@ -334,3 +334,70 @@ fn workspace_dist_compiles_an_inline_exported_type_package() {
         fs::read_to_string(temp.path().join("target/lykn/dist/native-types/mod.d.ts")).unwrap();
     assert_eq!(dts, "export * from \"./mod.js\";\n");
 }
+
+#[test]
+fn nested_fresh_constructor_match_requires_the_full_owner_family() {
+    let temp = TempDir::new().expect("create nested match fixture");
+    let incomplete = write_source(
+        &temp,
+        "nested-partial.lykn",
+        "(type Shape (Filled :number amount) Empty)\n\
+         (bind result (match (Filled 7) ((Filled amount) amount)))\n",
+    );
+
+    let checked = execute(cli().current_dir(temp.path()).arg("check").arg(&incomplete));
+    let stderr = String::from_utf8_lossy(&checked.stderr);
+    assert!(
+        !checked.status.success(),
+        "check accepted a nested partial match"
+    );
+    assert!(checked.stdout.is_empty(), "check emitted stdout");
+    assert!(
+        stderr.contains("non-exhaustive match: missing 'Empty'"),
+        "{stderr}"
+    );
+    assert!(stderr.contains("suggestion: add a wildcard"), "{stderr}");
+    assert!(!temp.path().join("nested-partial.js").exists());
+    assert!(!temp.path().join("nested-partial.d.ts").exists());
+
+    for stripped in [false, true] {
+        let mut command = cli();
+        command
+            .current_dir(temp.path())
+            .arg("compile")
+            .arg(&incomplete);
+        if stripped {
+            command.arg("--strip-assertions");
+        }
+        let compiled = execute(&mut command);
+        let stderr = String::from_utf8_lossy(&compiled.stderr);
+        assert!(
+            !compiled.status.success(),
+            "compile accepted stripped={stripped}"
+        );
+        assert!(compiled.stdout.is_empty(), "compile emitted JS: {stderr}");
+        assert!(
+            stderr.contains("non-exhaustive match: missing 'Empty'"),
+            "{stderr}"
+        );
+    }
+
+    let complete = write_source(
+        &temp,
+        "nested-complete.lykn",
+        "(type Shape (Filled :number amount) Empty)\n\
+         (bind result (match (Filled 7) ((Filled amount) amount) (Empty 0)))\n",
+    );
+    let checked = execute(cli().current_dir(temp.path()).arg("check").arg(&complete));
+    assert!(
+        checked.status.success(),
+        "check rejected a complete nested match: {}",
+        String::from_utf8_lossy(&checked.stderr)
+    );
+    let compiled = execute(cli().current_dir(temp.path()).arg("compile").arg(&complete));
+    assert!(
+        compiled.status.success(),
+        "compile rejected a complete nested match: {}",
+        String::from_utf8_lossy(&compiled.stderr)
+    );
+}
