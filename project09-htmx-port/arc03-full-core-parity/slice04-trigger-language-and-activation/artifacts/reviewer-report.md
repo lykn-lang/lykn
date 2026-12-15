@@ -751,3 +751,35 @@ This accepts the bounded six A cases only. It does not close a TR row, accept
 the remaining 45+15 source-body map, or change the S09 method/API boundary.
 The current pending B–D receipts must be reviewed against their individual
 DOM/state assertions before any broader conclusion.
+
+### Original group B: twelve event-filter cases
+
+I reviewed the immutable five-path diff at
+`1b3dfb9795358b81c68be331be911c248a19a3ae` against the pinned twelve source
+bodies and its 152-check accounting. It preserves the original Event reuse,
+false/true mutations, target class/ID changes, click controls, and per-case
+DOM values. The request/trigger observer deltas are sampled synchronously at
+each stage before any wait; rejected stages have no identity checks, while
+positive stages compare the actual event target with the owner Element. The
+total reconciles as 24 stages × four metrics, 22 positive request/trigger
+identity observations, 22 accepted method/HX-Trigger wire observations and
+12 final count rows. I found no frozen source-contract mismatch.
+
+Root's primary receipt records all three modes at 152/152 with identical full
+assertion vectors (456 observations). The thirteen rejection stages preserve
+`Not Called` with zero trigger events, configRequest attempts and receiver
+count; all eleven accepted stages show `Called!`, one request and actual
+owner identity. Source 381 observes the same Element after its ID changes to
+`foo`; all three requests have both HX-Target and HX-Trigger `foo`. Source 408
+uses the same Event with `bar` false then true. The other original transitions
+remain separately recorded: 354 same-Event compound terms, 368 class add,
+394 disabled-class removal, 429 global property change, 449 absent-to-truthy
+global fallback, 499 empty filter, 528 nested bracket access, and 1183 the
+original FORM `this` expression. Independent endpoint reads found 36 keys,
+33 GETs, and the three 331 keys at zero/null. Existing 481/510 error evidence
+and S09 direct method/API calls remain separate obligations.
+
+Both exact no-dist `make test-suite` and canonical `make check` exited 0 at
+this pin, with 1,662 tests/76 steps, 482 docs, build/lint and clean source.
+This accepts only the bounded twelve B cases. It closes no TR row or the
+remaining S04 45+15 assertion map; C and D still require independent review.
