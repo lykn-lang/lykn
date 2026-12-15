@@ -1,6 +1,6 @@
 ---
 status: planned
-version: "0.10"
+version: "0.11"
 depends-on: [slice04-trigger-language-and-activation]
 blocks: [slice05-request-values-and-validation]
 ---
@@ -120,7 +120,8 @@ event on a retained detached node.
 
 ## Readiness and evidence still owed
 
-No full open set or source assignment exists yet. Before issue, freeze accepted
+The prepared ledger and initial cc-prompt.md now form an unissued open set.
+No source assignment exists yet. Before issue, freeze accepted
 Slice04 source and compiler identity, inspect actual state/request integration,
 finish the23-case assertion map and source/guideline application, choose exact
 allowed paths and native timing/viewport controls, and specify package/graph and
@@ -297,3 +298,11 @@ performance.now ticks at distinct native XHR callbacks: actual states establish
 chronology/completion, without an unrequested positive clock-interval predicate.
 Timed cases still record clock resolution/tolerance and source-required causal
 boundaries. S11 remains unissued and dependent on full S04 acceptance.
+
+Version0.11 (2026-12-15) prepares six open TT rows and the executable conditional
+initial packet while S04's verification-fixture decision is pending. The packet
+applies the current runtime integration and source-owned timer/event ordering,
+provides actual native case paths and package/gate requirements, and retains the
+read-only/predecessor lease gate. No contributor is dispatched and no timed source
+or browser work begins from file presence. Replace provisional8015 with accepted
+S04 source and record handoff before execution.
