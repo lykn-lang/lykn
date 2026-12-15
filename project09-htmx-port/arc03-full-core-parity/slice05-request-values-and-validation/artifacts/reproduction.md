@@ -161,3 +161,92 @@ Root-owned current receipt: `artifacts/root-ui-receipts.md`, SHA256
 `657192f84ae1595bf8c99f58b1e32d9da27b3393632b8de819ff2976b67b7491`. Independent review is
 owned by `artifacts/reviewer-report.md`; CDC owns the map, verification and
 retrospective. CC does not claim those independent findings.
+
+## C2 iteration07 intake and implementation boundary
+
+Iteration07 resumes original C2 on clean source `1429f941`; the approved
+iteration06 formnovalidate-only correction and finite C1 packet remain intact.
+The new source allowlist is only `lib/htmx/runtime.lykn`,
+`lib/htmx/README.md`, and the five new Lykn modules in
+`examples/htmx/arc03-dialogs/`. I re-read the complete immutable upstream
+`hx-confirm.js` seven bodies, `hx-prompt.js` two bodies, `getHeaders`, and the
+`issueAjaxRequest` path from live/target/submitter checks through confirmation,
+prompt, headers and input collection. I also checked current `request`,
+`get-request-headers`, `trigger-event`, `invoke-trigger-action`, README's
+incomplete-dialog statement, the C remaining-batch contract and the actual
+native-prompt blocker approval addendum. The compiler remains audited CLI
+419ea3e from opening compiler `fede5999`; no compiler change is in scope.
+
+Source order retained for the private route: validate connected element and
+target; resolve submitter path/method; emit cancelable `htmx:confirm` before
+path normalization, headers or collection; if not canceled, run native prompt
+when inherited `hx-prompt` is truthy, then emit cancelable `htmx:prompt`; null
+or event veto stops before config/send, while empty string is accepted; then
+run native confirmation unless the callback's strict skip flag is true; finally
+merge headers and collect values. `issueRequest` re-enters the same helper with
+the original triggering Event and same `etc` object; it does not create a
+second request engine. `getHeaders` adds literal `HX-Prompt` whenever the
+response is not `undefined`, including empty string, after `hx-headers` merge.
+No partial sync/queue/XHR-lock implementation is added; that full interaction
+stays Slice06-owned. Public `htmx.on/off` method-call obligations remain Slice09;
+native listeners here observe the underlying event semantics as an explicit
+adaptation.
+
+Root must prove the pinned upstream prompt lane on its authorized real
+prompt-capable browser before any candidate prompt controls run. Candidate
+prompt controls then use that permitted browser, upstream before ESM/classic;
+all other C2 confirmation checks remain in the in-app browser. Existing
+in-app `prompt() is not supported.` evidence and the prior hold remain true.
+No fake dialog results, built-in replacements, alternate unapproved browser,
+Python or handwritten JS are used. This is original C2 scope, not a reset of
+the existing 2/5 corrective count. No source edits or C2 acceptance are claimed
+by this intake note.
+
+## C2 candidate packet preparation
+
+The C2 product candidate is source commit `4d3cca7aba5a88c2a0b23488155bdf72a0160d22`;
+the five Lykn dialog fixture modules are commit
+`b8c2fc92c2770f9393381104c924b20fd734e6bf`. The product route preserves the
+actual triggering Event and `etc` identity when `issueRequest` re-enters the
+private request helper. Its strict `undefined` and `null` branches were checked
+in emitted output. The prompt header is defined only when a response exists,
+so an accepted empty string produces an own `HX-Prompt` field with empty value.
+The fixture has bounded receipt states: `afterRequest` records
+`response-seen-awaiting-origin`; only the subsequent real `/counts` read marks
+`response-complete`, while a positive origin count without a response reaches
+the bounded three-second `response-swap-deadline` state.
+
+The original nine upstream declarations are represented individually:
+
+| Original test | Candidate control and native disposition | Expected request |
+| --- | --- | --- |
+| `hx-confirm` accepted | `confirm-accepted`; Accept | 1 |
+| `hx-confirm` canceled | `confirm-cancelled`; Dismiss | 0 |
+| `hx-confirm` question text | `confirm-question`; Dismiss after inspecting question | 0 |
+| `hx-confirm` handler calls `issueRequest()` | `confirm-handler-issue`; Accept; disclosed additional accepted-send branch beyond the source's callability assertion | 1 |
+| `hx-confirm` event question | `confirm-event-question`; Dismiss | 0 |
+| `hx-confirm` handler calls `issueRequest(true)` | `confirm-skip-native`; no dialog | 1 |
+| `hx-confirm` absent | `confirm-no-attribute`; no dialog | 1 |
+| `hx-prompt` value enters request header | `prompt-header`; enter literal `foo` | 1 |
+| `hx-prompt` canceled | `prompt-cancelled`; Dismiss | 0 |
+
+Two separately named controls supplement those nine declarations: `prompt-empty`
+accepts the native empty string and checks an own empty `HX-Prompt`; `prompt-veto`
+accepts its native prompt then exercises the real cancelable `htmx:prompt`
+listener and expects no send. A prompt-capable browser is required for the
+candidate prompt controls. Root owns the frozen browser packet and must first
+prove the pinned upstream prompt lane; candidate prompt acceptance is still
+pending. No native action has been performed or accepted in this record.
+
+Pinned compile, package staging and concrete-reload HTTP graph preflights are
+currently green: five ESM modules and three global modules linked with no
+externals; the nine current served assets matched their local hashes. Bundle
+SHA256 values were `e999b1bcef8f39fbd874219ae1b26af6a3fa4955092ad6daeae801e87c0d69c0`
+(ESM) and `d494a1409f4aaa3cc07f4c54ee6b89efa376c470df4db83ea29f4c67a315bb67`
+(global). The frozen native packet uses separate confirm and prompt run IDs,
+11 receiver keys per run, and one root-controlled click per selected control;
+the fixture itself performs zero clicks and zero focus calls. These preflights
+establish source compilation, served-file identity and complete graph linking,
+not dialog behavior or candidate acceptance. Historical compile diagnostics
+and their source repairs remain in the work record; they were not runtime
+trials or corrections to a frozen browser packet.
