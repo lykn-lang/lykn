@@ -2,7 +2,7 @@
 project: project09-htmx-port
 arc: 03
 status: active
-version: "1.18"
+version: "1.19"
 planned-release: null
 ---
 
@@ -37,7 +37,7 @@ in-app browser observations.
 | Role | Assigned context/settings | Authority |
 | --- | --- | --- |
 | CDC | `/root/slice01_cdc`, requested Sol 6.1/high | Arc design, assignments, reconciliation and local close |
-| Implementation | Fresh `/root/slice01_cdc/arc03_trigger_cc`, Luna 6/high, from S04 | Explicit source allowlist and CC artifacts; prior arc02_cc released clean57 after S03 |
+| Implementation | Current fresh `/root/slice01_cdc/arc03_timed_cc`, Luna 6/high, from S11 | Explicit S11 source allowlist and CC artifacts; prior arc03_trigger_cc released clean b9 after S04 |
 | Independent review | `/root/slice01_cdc/arc03_review`, Luna 6/high | Independent source/package verification and acceptance judgment |
 | Browser/integrated gates | `/root` | Actual in-app native interactions and disposable exact-commit Make gates |
 
@@ -139,6 +139,9 @@ affected rows, owner and re-entry input; continue independent ready scope first.
 No missing evidence is converted into product parity or a justified no-op.
 
 ## Version history
+
+- v1.19, 2026-12-15: Reconcile the current implementation role with the
+  explicitly issued S11 lease; the prior S04 writer remains historical.
 
 - v1.18, 2026-12-15: Accept bounded ordinary S04 after approved four-string
   C-only replay and distinct full review; dispatch timed11 from clean b9 with
