@@ -1,6 +1,18 @@
 # S04 iteration-budget decision
 
-2026-12-14. **Current state: iteration06 executed; another decision is required.**
+2026-12-14. **Current state: Operator approved the single iteration07 variant.**
+The Operator approved the headers-first, held-body111 fixture against upstream
+first; only if it passes may root verify ESM and classic in-app. Same Autonomous
+roles continue. The budget is seven explicitly recorded passes, with six prior
+rounds preserved. Exactly one native streaming-body variant is authorized;
+same URLs, bodies, product and prior assertions stay unchanged. CDC issues
+iteration07 before source edits. S11 still requires independent S04 acceptance.
+The weaker acceptance-scope option below was not selected; no eighth correction
+or additional variant is authorized.
+
+## Preserved post06 hold
+
+2026-12-14. **Then-current state: iteration06 executed; another decision required.**
 The export repair and both complete driver graphs are verified, but the approved
 replay produced three failed case111 assertions in each mode. No further source
 change, repeat or additional iteration is authorized. The earlier approval and

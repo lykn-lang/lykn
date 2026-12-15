@@ -24,3 +24,8 @@ pass, but case111 remains34/37 in each mode (aggregate330/339, nine failures).
 Complete final raw history/manual releases do not erase those pre-release
 assertion failures. All rows remain open; further source repair/protocol trial
 needs an explicit decision beyond the used six-pass budget.
+
+Operator now approved iteration07: one headers-first held-body111 variant,
+upstream first and ESM/classic only on success. Old assertions and denominators
+remain; no TR row is accepted by this approval. Independent full S04 acceptance
+still gates timed11.

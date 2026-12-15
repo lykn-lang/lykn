@@ -1,6 +1,6 @@
 ---
-status: blocked
-version: "1.11"
+status: active
+version: "1.12"
 ---
 
 # Ordinary trigger language and activation
@@ -13,7 +13,15 @@ Autonomous implementation is now dispatched. No Operator slice pause is needed.
 
 ## Assignment
 
-**Current hold following iteration06:** source5eb2677a contains only the approved
+**Current approval for iteration07:** the Operator approved one native
+headers-first, held-body fixture variant for111, keeping URLs/product/prior
+assertions unchanged. Start from clean5eb2677a. Root must observe upstream
+success before ESM/classic; if upstream or header/body prerequisite fails, stop
+without another variant or oracle change. The explicitly recorded total limit
+is seven, with no reset. Current assignment is cc-prompt-iteration07.md. Full
+S04 acceptance and the S11 prerequisite remain unchanged.
+
+**Preserved hold following iteration06, superseded only by this approval:** source5eb2677a contains only the approved
 export repair. Both actual HTTP graphs and exact canonical checks pass. Root's
 15-page replay produced12 clean pages; case111 failed34/37 in each mode,
 330/339 actual versus342 planned. Final direct counts/history and all manual
@@ -42,7 +50,11 @@ At that hold no export repair or iteration06 was authorized. All six TR rows rem
 S11's predecessor gate remains binding. Earlier continuous execution text below
 describes the prior authorization and is superseded by this specific hold.
 
-- Current issued prompt: cc-prompt-iteration06.md, succeeding preserved initial
+- Current issued prompt: cc-prompt-iteration07.md, succeeding preserved initial
+  and iterations01–06. One native streaming-body variant is capped and upstream-
+  first. Ownership is the two fixture paths in that prompt; no product code or
+  prior assertion change is authorized.
+- Preserved preceding assignment: cc-prompt-iteration06.md, succeeding initial
   and iterations01–05. The Operator approved the specific export/link/replay
   fixture correction after the cap was surfaced. The total is six corrections;
   another corrective return requires an explicit decision. Original S04 scope
@@ -331,6 +343,7 @@ evidence only; all six rows and complete45+15 reconciliation remain open.
 | cc-prompt-iteration04.md | 2026-12-14 | Iteration03;259 token oracle and confounded cache lifecycle, retained truthy-fallback discriminator and existing TR-05 submitter source findings | superseded;619/439/5d79/259 scoped comparisons passed,61ace fixture failures preserved |
 | cc-prompt-iteration05.md | 2026-12-14 | Iteration04;61ace inherited-swap fixture confound and exact652 real response/topology recovery | superseded by explicitly approved06 after98d2 failure; recovered652 and all other bounded proofs retained, all six rows open |
 | cc-prompt-iteration06.md | 2026-12-14 | Iteration05; explicit Operator exception after exact98d2 missing fixture export | returned; export/link repair verified and all15 pages executed, case111 partial34/37 in every mode; total cap six used, next decision pending |
+| cc-prompt-iteration07.md | 2026-12-14 | Iteration06; explicit Operator approval of one headers-first held-body111 variant | active; unchanged URLs/product/assertions, upstream prerequisite then conditional ESM/classic; cap seven, no further variant |
 
 Version1.6 preserves259's actual three-native/72-programmatic comparison and
 all51 matching HTTP keys without converting the seven failed expectations into
@@ -371,3 +384,8 @@ canonical gate passes, and actual330/339 replay with nine retained ancillary
 failures. Case111 remains partial despite complete final endpoint state. The
 six-pass budget is used; the proposed header/body protocol check is not approved
 or dispatched. Original scope and S11 prerequisite are unchanged.
+
+Version1.12 (2026-12-14) records the explicit seventh-pass approval and issued
+single native-streaming variant, with upstream-first conditional progression.
+It preserves all six prior rounds and failures without adopting the weaker
+acceptance alternative. Full S04 review remains the gate to timed11.
