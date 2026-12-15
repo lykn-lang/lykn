@@ -2,7 +2,7 @@
 project: project08-maintenance
 slice: slice06-tail-try-contract
 status: active
-version: "1.5"
+version: "1.6"
 planned-release: "0.6.0"
 depends-on: []
 ---
@@ -57,8 +57,18 @@ substitution is authorized. CDC owns planning and independent
 review; one fresh CC will exclusively own implementation after a preserved,
 source-ready handoff. Maximum five refinement attempts, retaining failures and
 counts; no refinement has run. Initial [cc-prompt.md](cc-prompt.md) is preserved;
-current assignment is [cc-prompt-iteration02.md](cc-prompt-iteration02.md), the
-explicitly approved model handoff retaining full scope, not a source repair.
+implementation assignment [cc-prompt-iteration02.md](cc-prompt-iteration02.md)
+has returned a local candidate. Current CC continuation is the record-only
+[cc-prompt-iteration03.md](cc-prompt-iteration03.md); source/build ownership
+transferred to CDC for independent verification, with no parallel source writer.
+
+Candidate source commits are `4b73ed90226be81a0aaef40c9c08703f7090247f` and
+`801524449018ee37297a84f78412ff5a372a5185` (current clean task HEAD). CC reports
+final make check04 passed Rust2106, JS/Lykn1736/80 steps, docs486, plus focused,
+committed citations/browser/package proof. These remain author-attested pending
+CDC reproduction; TT-02/TT-03 stay open. Preserved actual failures and model
+handoffs are in [execution](artifacts/cc-execution.md); full implementation
+return is [proposed-done](artifacts/cc-proposed-done.md).
 
 Source home: the attached task worktree
 `tail-try-contract/lang` under the Codex-managed worktree root, branch
@@ -223,6 +233,7 @@ work; independent review and TT-02/TT-03 remain evidence gates.
 | `cc-prompt.md` | 2026-12-14 | Initial implicit-tail implementation after Duncan's decision and bounded checked-exit design | original CC retired after three incomplete/no-blocker terminations; no source change | 0/5 |
 | `cc-prompt-iteration01.md` | 2026-12-14 | Sequential replacement execution after initial context failed to finish intake/baseline; full contract retained | retired safely on Operator-approved Sol switch; before-controls and1A/partial1B preserved | 0/5 |
 | `cc-prompt-iteration02.md` | 2026-12-14 | Duncan explicitly approved fresh Sol6.1/high CC; separate CDC review unchanged | issued; ONE source/index writer after both Luna contexts retired | 0/5 |
+| `cc-prompt-iteration03.md` | 2026-12-14 | Canonical CC closing-report authority after clean candidate/no-process handoff | record-only; CC source-read-only while CDC independently verifies | 0/5 |
 
 At dispatch CC becomes task source/index owner, CDC retains planning and
 independent review. Root remains read-only coordinator. Return intake and
@@ -290,6 +301,9 @@ independent regression review, and P03/P02 guide-book handoff. No code begins he
 
 ## Version history
 
+- 2026-12-14 v1.6: Preserved final Sol implementation return and clean80152444
+  handoff; CDC owns independent source/build checks, CC writes only canonical
+  closing report. TT-02/TT-03 remain open, no external integration/acceptance.
 - 2026-12-14 v1.5: Recorded Duncan's explicit Sol6.1/high CC approval; retired
   Luna sequentially with clean-source/no-process handoff and retained actual
   intake/control history. Same full scope, separate independent review and0/5.
