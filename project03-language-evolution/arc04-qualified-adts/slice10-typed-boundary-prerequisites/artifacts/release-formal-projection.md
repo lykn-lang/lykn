@@ -26,3 +26,7 @@ independent `review.md`. This promotes the [ordinary](ordinary-callable-delivery
 and [bounded async](async-callable-delivery.md) work. TB-02 remains
 open for own async hoists, generators and typed selections reached
 through array iteration.
+
+[Hosted CI run 49447167147](https://github.com/lykn-lang/lykn/actions/runs/49447167147)
+completed successfully at the promoted revision. All six jobs passed,
+including the bundle, publishing and Rust integration gates.

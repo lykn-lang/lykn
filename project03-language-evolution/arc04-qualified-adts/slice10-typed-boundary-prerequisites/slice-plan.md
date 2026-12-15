@@ -3,7 +3,7 @@ project: project03-language-evolution
 arc: arc04-qualified-adts
 slice: slice10-typed-boundary-prerequisites
 status: active
-version: "1.12"
+version: "1.13"
 depends-on: [slice08-native-resolved-owner-case-unit, slice09-public-resolved-owner-case-unit]
 ---
 
@@ -72,6 +72,12 @@ owns parameter initialization and promise settlement. The
 body block supplies the separate hoist environment using exact
 declaration ownership and a copied parameter only where the
 original body binding requires it.
+[Delivery 06 verification](artifacts/async-body-hoist-delivery.md)
+accepts `14ead3cd` for scalar statement vars and unique direct body
+functions. The corrected public route checks the writer's declaration
+position before rewriting. Catch-name overlaps, destructured vars,
+loop-header vars and duplicate direct functions retain the existing
+route.
 
 Luna completed the source and fixture intake. Sol independently checked
 the source and Book pins, existing predicate and assertion paths, and
