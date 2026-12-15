@@ -20,17 +20,17 @@
   (bind response (await (fetch (receiver-url mode run name))))
   (await (response:json))))
 
-(async (func wait-request
-  :args (:string mode :string run :string name :number deadline)
-  :returns :any
+(async (func wait-node-text
+  :args (:any element :string expected :number deadline)
+  :returns :boolean
   :body
   (bind started (Date:now))
-  (bind state (cell (await (receiver-state mode run name))))
-  (while (and (= (get (express state) "count") 0) (< (- (Date:now) started) deadline))
+  (bind found (cell (= element:textContent expected)))
+  (while (and (not (express found)) (< (- (Date:now) started) deadline))
     (do
       (await (new Promise (fn (:function resolve) (setTimeout resolve 20))))
-      (reset! state (await (receiver-state mode run name)))))
-  (express state)))
+      (reset! found (= element:textContent expected))))
+  (express found)))
 
 (func check
   :args (:array checks :string id :boolean passed :any actual)
@@ -79,7 +79,8 @@
   (bind own-keys (Object:keys values))
   (check checks "api-values-567" (and (own-keys:includes "text") (own-keys:includes "repeat")) own-keys)
   (owner:click)
-  (bind state (await (wait-request mode run-id "params-65" 3000)))
+  (bind response-received (await (wait-node-text response-node "accepted" 3000)))
+  (bind state (await (receiver-state mode run-id "params-65")))
   (bind history (get state "history"))
   (bind request-record (if (> history:length 0) (get history 0) (obj :body "" :method "")))
   (bind body (get request-record "body"))
@@ -90,7 +91,7 @@
       (reset! snapshots-ok (and snapshot:formDataAliasesUnfiltered snapshot:parameterProxiesDistinct
           snapshot:omittedAfterFilter snapshot:hasRepeat)))
     null)
-  (bind request-ok (and (= (get state "count") 1)
+  (bind request-ok (and response-received (= (get state "count") 1)
         (= request-record:method "POST")
         (body:includes "text=alpha")
         (body:includes "repeat=first")
@@ -98,7 +99,6 @@
         (body:includes "shared=button-value")
         (not (body:includes "omit="))))
   (check checks "params-65" (and (express snapshots-ok) request-ok) (obj :snapshot (get event-snapshots 0) :body body :count (get state "count")))
-  (await (new Promise (fn (:function resolve) (setTimeout resolve 25))))
   (bind total (cell 0))
   (for-of result checks
     (if result:passed (swap! total (fn (:number n) (+ n 1))) null))

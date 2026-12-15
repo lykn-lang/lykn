@@ -52,7 +52,7 @@
       (if (= mode "upstream") "<script src='/upstream.js'></script>"
         "<script type='module' src='/pkg/htmx/mod.js'></script>")))
   (bind driver (if (= mode "esm") "/driver-esm.js" "/driver-global.js"))
-  (bind endpoint (receiver-url mode run "parameters-12"))
+  (bind endpoint (receiver-url mode run "params-65"))
   (bind config (JSON:stringify (obj :historyEnabled false :defaultSettleDelay 0)))
   (template
     "<!doctype html><html><head><meta charset='utf-8'><meta name='htmx-config' content='" config "'>"
