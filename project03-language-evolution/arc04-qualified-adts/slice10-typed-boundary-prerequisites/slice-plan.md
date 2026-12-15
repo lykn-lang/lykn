@@ -3,7 +3,7 @@ project: project03-language-evolution
 arc: arc04-qualified-adts
 slice: slice10-typed-boundary-prerequisites
 status: active
-version: "1.31"
+version: "1.32"
 depends-on: [slice08-native-resolved-owner-case-unit, slice09-public-resolved-owner-case-unit]
 ---
 
@@ -118,12 +118,24 @@ remain open under TB-02.
 
 [Delivery 09 verification](artifacts/generator-formal-delivery.md)
 accepts bounded checked generator object formals at `a1145d81`
-on `codex/adt-typed-boundaries-11`, rebased over the published void
-increment at `c12e0da7`. Named, anonymous, synchronous and async
+over the published void increment at `c12e0da7`. The
+[release promotion](artifacts/release-generator-formals-promotion.md)
+records independent release-local validation, publication, and
+the subsequently discovered hosted test-cache failure.
+Named, anonymous, synchronous and async
 generators retain call-time setup and first-resume guards.
 Defaults, source rest, formal/body conflicts and typed selection
 through iteration remain open. The independently published
 void placement and Book receipts retain their own scope.
+
+[Delivery 19](cc-prompt-iteration19.md) opens generator defaults
+and live parameter bindings from `a1145d81` in the existing task
+worktree on `codex/adt-typed-boundaries-12`. Luna 6 High implements
+and Sol 6.1 High reviews. The setup arrow keeps real lexical
+bindings and native default evaluation. Own static accessors give
+the original generator body live access to the same bindings.
+Source rest, typed iterator-crossing projection and unproved
+binding conflicts remain separately held.
 
 Luna completed the source and fixture intake. Sol independently checked
 the source and Book pins, existing predicate and assertion paths, and
@@ -289,6 +301,11 @@ lands. S11 supplies nominal examples and the broader audit remains with
 Arc06.
 
 ## Version history
+
+- 2026-12-15 v1.32. Record checked generator release promotion and
+  the hosted cold-cache finding. Open generator defaults and live
+  parameters with concrete storage, call-time setup and exact
+  Source binding read/write requirements.
 
 - 2026-12-15 v1.31. Accept bounded checked generator formal projection
   on the task branch after independent rebase validation with the

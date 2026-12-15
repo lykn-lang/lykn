@@ -30,6 +30,12 @@ evidence assignments. TB-02 remains open for generator defaults,
 source rest, formal/body conflicts and iterator-crossing typed
 formal setup.
 
+The [release promotion](artifacts/release-generator-formals-promotion.md)
+published `a1145d81` after release-local validation and records
+the subsequent hosted cold-cache failure in its kernel-writer test.
+[Delivery 19](cc-prompt-iteration19.md) opens the bounded generator
+default and live parameter work on the new task branch.
+
 | ID | Criterion | Verification | Status |
 | --- | --- | --- | --- |
 | TB-01 | The existing `:symbol`, `:bigint` and `:promise` builtin guards agree in native and public Source. | [Independent predicate verification](cdc-verification.md#initial-assignment--builtin-runtime-predicates) reproduces actual checked guards, accepted and rejected values, host hygiene and native stripping at `683a1cc4`. The separate overload-selection baseline remains recorded. | done |
