@@ -1141,11 +1141,13 @@ fn m6_embedded_compiler_payload_matches_canonical_and_runs_from_cold_cache() {
     let nested_clause_test = repository.join("test/forms/nested-clause-boundaries.test.js");
     let ordinary_formals_test = repository.join("test/forms/ordinary-formal-boundaries.test.js");
     let async_formals_test = repository.join("test/forms/async-formal-boundaries.test.js");
+    let generator_formals_test = repository.join("test/forms/generator-formal-boundaries.test.js");
     let mut public_preparation_tests = public_tests.to_vec();
     public_preparation_tests.push(builtin_boundary_test.clone());
     public_preparation_tests.push(nested_clause_test.clone());
     public_preparation_tests.push(ordinary_formals_test.clone());
     public_preparation_tests.push(async_formals_test.clone());
+    public_preparation_tests.push(generator_formals_test.clone());
 
     // Prepare the full test graph before enforcing cached-only execution.
     // Compiler materialization alone does not cache assertion dependencies.
@@ -1277,6 +1279,11 @@ fn m6_embedded_compiler_payload_matches_canonical_and_runs_from_cold_cache() {
             "m6-async-formals-materialized",
             &async_formals_test,
             "ok | 3 passed (2 steps)",
+        ),
+        (
+            "m6-generator-formals-materialized",
+            &generator_formals_test,
+            "ok | 2 passed (2 steps)",
         ),
     ] {
         let mut command = Command::new(&deno);

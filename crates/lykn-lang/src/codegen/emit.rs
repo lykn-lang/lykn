@@ -1519,7 +1519,21 @@ fn emit_alias_pattern(w: &mut JsWriter, args: &[SExpr]) -> Result<(), LyknError>
     // (alias original local) → original: local
     // (alias original local default) → original: local = default
     if args.len() >= 2 {
-        if matches!(&args[0], SExpr::Number { value, .. } if value.is_sign_negative()) {
+        if let Some(key) = args[0].as_list()
+            && key.first().and_then(SExpr::as_atom) == Some("computed")
+        {
+            if key.len() != 2 {
+                return Err(LyknError::Codegen(Diagnostic {
+                    severity: Severity::Error,
+                    message: "computed pattern key requires exactly one expression".to_owned(),
+                    span: args[0].span(),
+                    suggestion: None,
+                }));
+            }
+            w.write("[");
+            emit_expr(w, &key[1], 0)?;
+            w.write("]");
+        } else if matches!(&args[0], SExpr::Number { value, .. } if value.is_sign_negative()) {
             w.write("[");
             emit_expr(w, &args[0], 0)?;
             w.write("]");

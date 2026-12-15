@@ -236,6 +236,32 @@ pub(super) fn parameter_body_copy_names(callable: &SExpr) -> Result<Vec<String>,
     Ok(names)
 }
 
+/// Moving generator parameter bindings to first entry is safe only when the
+/// original body cannot redeclare them or observe their initialization.
+pub(super) fn generator_formals_safe(callable: &SExpr) -> Result<bool, String> {
+    let plan = NamePlan::build_lexical(std::slice::from_ref(callable))?;
+    let Some((params, body)) = plan.callable_regions.get(&[0][..]) else {
+        return Ok(false);
+    };
+    if !plan.opaque.is_empty()
+        || plan
+            .parameter_body_var_ids
+            .iter()
+            .any(|id| plan.bindings[id.0].owner == *params)
+    {
+        return Ok(false);
+    }
+    let parameter_keys = plan.scopes[params.0]
+        .bindings
+        .keys()
+        .map(|name| crate::codegen::names::emitted_identifier_key(name))
+        .collect::<HashSet<_>>();
+    Ok(!plan.scopes[body.0]
+        .bindings
+        .keys()
+        .any(|name| parameter_keys.contains(&crate::codegen::names::emitted_identifier_key(name))))
+}
+
 pub(super) fn async_callable_body_hoists(callable: &SExpr) -> Result<AsyncBodyHoists, String> {
     let plan = NamePlan::build_lexical(std::slice::from_ref(callable))?;
     let Some((param_scope, body_scope)) = plan.callable_regions.get(&[0][..]) else {
@@ -2598,6 +2624,28 @@ impl NamePlan {
         };
         let mut contains_expression = false;
         match values.first().and_then(SExpr::as_atom) {
+            Some("alias") if values.len() >= 3 => {
+                let key_path = child_path(path, 1);
+                if let Some(key) = values[1].as_list()
+                    && key.first().and_then(SExpr::as_atom) == Some("computed")
+                {
+                    if key.len() != 2 {
+                        return Err(format!(
+                            "computed pattern key requires exactly one expression at {key_path:?}"
+                        ));
+                    }
+                    contains_expression = true;
+                    self.visit_expr(&key[1], &child_path(&key_path, 1), scope, false)?;
+                } else {
+                    contains_expression |= is_negative_numeric_pattern_key(&values[1]);
+                }
+                contains_expression |=
+                    self.visit_pattern_defaults(&values[2], &child_path(path, 2), scope)?;
+                if let Some(default) = values.get(3) {
+                    contains_expression = true;
+                    self.visit_expr(default, &child_path(path, 3), scope, false)?;
+                }
+            }
             Some("default") if values.len() >= 3 => {
                 contains_expression = true;
                 self.visit_expr(&values[2], &child_path(path, 2), scope, false)?;
@@ -2611,26 +2659,7 @@ impl NamePlan {
             Some("array" | "object") => {
                 for (index, item) in values.iter().enumerate().skip(1) {
                     let item_path = child_path(path, index);
-                    if values[0].as_atom() == Some("object")
-                        && let Some(parts) = item.as_list()
-                        && parts.first().and_then(SExpr::as_atom) == Some("alias")
-                        && parts.len() >= 3
-                    {
-                        contains_expression |=
-                            parts.get(1).is_some_and(is_negative_numeric_pattern_key);
-                        contains_expression |= self.visit_pattern_defaults(
-                            &parts[2],
-                            &child_path(&item_path, 2),
-                            scope,
-                        )?;
-                        if let Some(default) = parts.get(3) {
-                            contains_expression = true;
-                            self.visit_expr(default, &child_path(&item_path, 3), scope, false)?;
-                        }
-                    } else {
-                        contains_expression |=
-                            self.visit_pattern_defaults(item, &item_path, scope)?;
-                    }
+                    contains_expression |= self.visit_pattern_defaults(item, &item_path, scope)?;
                 }
             }
             _ => {}

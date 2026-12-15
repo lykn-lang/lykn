@@ -1,0 +1,18 @@
+(bind selection (obj))
+(genfunc defaulted
+  :args ((object (alias :object selection (object :number leaf))) (default :number extra 3))
+  :body (yield leaf))
+(genfunc with-rest
+  :args ((object (alias :object selection (object :number leaf))) (rest :any extras))
+  :body (yield leaf))
+(genfunc through-iterator
+  :args ((array (object (alias :object selection (object :number leaf)))))
+  :body (yield leaf))
+(genfunc body-collision
+  :args ((object (alias :object selection (object :number leaf))))
+  :body (kernel:var leaf 9) (yield leaf))
+(bind a (defaulted (obj :selection (obj :leaf 1))))
+(bind b (with-rest (obj :selection (obj :leaf 2)) 4))
+(bind c (through-iterator (array (obj :selection (obj :leaf 3)))))
+(bind d (body-collision (obj :selection (obj :leaf 4))))
+(console:log (JSON:stringify (array (a:next) (b:next) (c:next) (d:next))))

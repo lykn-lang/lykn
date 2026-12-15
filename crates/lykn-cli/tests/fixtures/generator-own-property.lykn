@@ -1,0 +1,20 @@
+(genfunc staged
+  :args ((object (alias :object selection (object :number leaf))))
+  :body (yield leaf))
+(bind array-base Array:prototype)
+(bind former (Object:getPrototypeOf array-base))
+(bind hits (array))
+(bind failure (new Error "unexpected inherited lookup"))
+(bind observe
+  (new Proxy former
+    (obj :get (fn (:any target :any key :any receiver)
+      (if (or (== (typeof key) "symbol") (== key "0") (== key "1"))
+        (block (hits:push (String key)) (throw failure)))
+      (Reflect:get target key receiver)))))
+(bind result (cell undefined))
+(Object:setPrototypeOf array-base observe)
+(try
+  (bind iterator (staged (obj :selection (obj :leaf 4))))
+  (reset! result (iterator:next))
+  (finally (Object:setPrototypeOf array-base former)))
+(console:log (JSON:stringify (array hits result:value)))

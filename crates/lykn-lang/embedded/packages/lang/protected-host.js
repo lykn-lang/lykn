@@ -102,6 +102,11 @@ function visitPatternDefaults(pattern, visit, path = []) {
       else if (kind === 'default') {
         if (part.values[2]) visit(part.values[2], [...path, index + 1, 2]);
       } else if (kind === 'alias') {
+        const key = part.values[1];
+        if (key?.type === 'list' && key.values.length === 2 &&
+            key.values[0]?.type === 'atom' && key.values[0].value === 'computed') {
+          visit(key.values[1], [...path, index + 1, 1, 1]);
+        }
         visitPatternDefaults(part.values[2], visit, [...path, index + 1, 2]);
         if (part.values[3]) visit(part.values[3], [...path, index + 1, 3]);
       } else visitPatternDefaults(part, visit, [...path, index + 1]);
@@ -138,8 +143,8 @@ export function inspectCatchPattern(root, toJsIdentifier, formHead) {
       addExpression(node, path, 'fallback');
       return;
     }
-    // These roles mirror compilePattern/compileObjectPattern: marker atoms
-    // and keys are data, while only default RHSs are executable.
+    // These roles mirror compilePattern/compileObjectPattern. Computed keys
+    // and default RHSs are executable expressions.
     if (head.value === 'array') {
       for (let index = 0; index < parts.length; index++) {
         const part = parts[index];
@@ -165,6 +170,11 @@ export function inspectCatchPattern(root, toJsIdentifier, formHead) {
           }
         } else if (marker.value === 'alias') {
           if (fields.length === 2 || fields.length === 3) {
+            const key = fields[0];
+            if (key?.type === 'list' && key.values.length === 2 &&
+                key.values[0]?.type === 'atom' && key.values[0].value === 'computed') {
+              addExpression(key.values[1], [...path, index + 1, 1, 1]);
+            }
             pattern(fields[1], [...path, index + 1, 2]);
             if (fields.length === 3) addExpression(fields[2], [...path, index + 1, 3]);
           }

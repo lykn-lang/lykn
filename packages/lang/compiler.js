@@ -2186,7 +2186,7 @@ function compileObjectPattern(children, role = null) {
           key,
           value: valueNode,
           kind: 'init',
-          computed: child.values[1]?.type === 'number',
+          computed: child.values[1]?.type === 'number' || isComputedPatternKey(child.values[1]),
           shorthand: false,
           method: false,
         });
@@ -2205,7 +2205,16 @@ function compileObjectPattern(children, role = null) {
   return { type: 'ObjectPattern', properties };
 }
 
+function isComputedPatternKey(node) {
+  // A6-exempt: structural object-pattern key grammar, never a callable head.
+  return node?.type === 'list' && node.values.length === 2 &&
+    node.values[0]?.type === 'atom' && node.values[0].value === 'computed';
+}
+
 function compilePatternKey(node) {
+  if (isComputedPatternKey(node)) {
+    return compileExpr(node.values[1], 'expression');
+  }
   if (node?.type === 'atom') {
     const output = { type: 'Identifier', name: toJsIdentifier(node.value) };
     tagWriterOrigin(output, node, 'data');

@@ -5829,6 +5829,179 @@ fn build_dispatch_check(type_keyword: &str, expr: &SExpr, span: Span) -> Option<
 // Genfunc / Genfn emission (generator functions)
 // ---------------------------------------------------------------------------
 
+fn generator_parameter_has_default_or_rest(param: &ParamShape) -> bool {
+    match param {
+        ParamShape::Simple(param) => param.default_value.is_some() || param.is_rest,
+        ParamShape::DestructuredObject { fields, .. } => fields.iter().any(|field| match field {
+            DestructuredField::Simple(param) => param.default_value.is_some() || param.is_rest,
+            DestructuredField::Nested { pattern, .. } => {
+                generator_parameter_has_default_or_rest(pattern)
+            }
+        }),
+        ParamShape::DestructuredArray { elements, .. } => {
+            elements.iter().any(|element| match element {
+                ArrayParamElement::Typed(param) => param.default_value.is_some() || param.is_rest,
+                ArrayParamElement::Rest(_) => true,
+                ArrayParamElement::Skip(_) => false,
+                ArrayParamElement::Nested { pattern, .. }
+                | ArrayParamElement::NestedWithAlias { pattern, .. } => {
+                    generator_parameter_has_default_or_rest(pattern)
+                }
+            })
+        }
+    }
+}
+
+fn contains_named_atom(expr: &SExpr, name: &str) -> bool {
+    expr.as_atom() == Some(name)
+        || expr
+            .as_list()
+            .is_some_and(|values| values.iter().any(|value| contains_named_atom(value, name)))
+}
+
+// Source parameter aliases have static names. Refuse any executable key in
+// the prepared pattern, since moving its evaluation would change its scope.
+fn generator_source_pattern_safe(pattern: &SExpr) -> bool {
+    if pattern.is_atom() {
+        return true;
+    }
+    let Some(values) = pattern.as_list() else {
+        return false;
+    };
+    match values.first().and_then(SExpr::as_atom) {
+        Some("object" | "array") => values.iter().skip(1).all(generator_source_pattern_safe),
+        Some("alias") if values.len() == 3 => {
+            let static_key = matches!(&values[1], SExpr::Atom(_) | SExpr::String { .. })
+                || matches!(&values[1], SExpr::Number { value, .. } if !value.is_sign_negative());
+            static_key && generator_source_pattern_safe(&values[2])
+        }
+        _ => false,
+    }
+}
+
+/// Initialize the source formals at call time using the rest array's own
+/// length as the computed key. The generator retains its own body and resume
+/// behavior. Defaults and body overlaps need a separate binding environment.
+fn stage_generator_callable(
+    callable: SExpr,
+    params: &[ParamShape],
+    parameter_check_count: usize,
+    ctx: &mut EmitterContext,
+    func_name: &str,
+) -> SExpr {
+    if ctx.strip_assertions
+        || !ordinary_projection_eligible(params)
+        || params.iter().any(generator_parameter_has_default_or_rest)
+    {
+        return callable;
+    }
+    let Some(values) = callable.as_list() else {
+        return callable;
+    };
+    let params_index = if values.get(1).is_some_and(SExpr::is_atom) {
+        2
+    } else {
+        1
+    };
+    let Some(source_params) = values.get(params_index).and_then(SExpr::as_list) else {
+        return callable;
+    };
+    if source_params.len() != params.len()
+        || !source_params.iter().all(generator_source_pattern_safe)
+        || body_has_use_strict_directive(
+            values
+                .get(params_index + 1 + parameter_check_count..)
+                .unwrap_or_default(),
+        )
+    {
+        return callable;
+    }
+    let mut source_names = HashSet::new();
+    let mut source_keys = HashSet::new();
+    for site in source_params
+        .iter()
+        .flat_map(|pattern| binding_names_in_pattern(pattern, BindingKind::Bind))
+    {
+        if !source_names.insert(site.name.clone())
+            || !source_keys.insert(emitted_identifier_key(&site.name))
+        {
+            return callable;
+        }
+    }
+    match super::runtime_names::generator_formals_safe(&callable) {
+        Ok(true) => {}
+        Ok(false) => return callable,
+        Err(message) => {
+            ctx.record_fatal(codegen_error(message, callable.span()));
+            return callable;
+        }
+    }
+
+    let mut raw_formals = Vec::new();
+    let mut initializers = Vec::new();
+    let mut checks = Vec::new();
+    for param in params {
+        let raw = atom(&ctx.gensym.next("raw_arg"));
+        raw_formals.push(raw.clone());
+        let projected = prepare_multi_clause_param(param, raw, ctx, func_name);
+        initializers.extend(projected.initializers);
+        checks.extend(projected.checks);
+    }
+    let raw = raw_formals[0].clone();
+    let mut frame_names = Vec::new();
+    let mut seen = HashSet::new();
+    for initializer in &initializers {
+        if let Some(pattern) = initializer.as_list().and_then(|values| values.get(1)) {
+            for site in binding_names_in_pattern(pattern, BindingKind::Bind) {
+                if (source_names.contains(&site.name)
+                    || checks
+                        .iter()
+                        .any(|check| contains_named_atom(check, &site.name)))
+                    && seen.insert(site.name.clone())
+                {
+                    frame_names.push(SExpr::atom(site.name, site.span));
+                }
+            }
+        }
+    }
+    let frame = list([vec![atom("array")], frame_names.clone()].concat());
+    initializers.push(list(vec![atom("return"), frame]));
+    let initialize = list(vec![list(vec![
+        atom("=>"),
+        list(Vec::new()),
+        list([vec![atom("block")], initializers].concat()),
+    ])]);
+    let key = list(vec![
+        atom("computed"),
+        list(vec![
+            atom("seq"),
+            list(vec![atom("="), raw.clone(), initialize]),
+            str_lit("length"),
+        ]),
+    ]);
+    let discard = atom(&ctx.gensym.next("rest_length"));
+    raw_formals.push(list(vec![
+        atom("rest"),
+        list(vec![
+            atom("object"),
+            list(vec![atom("alias"), key, discard]),
+        ]),
+    ]));
+
+    let mut output = values[..params_index].to_vec();
+    output.push(list(raw_formals));
+    for (index, name) in frame_names.into_iter().enumerate() {
+        output.push(list(vec![
+            atom("let"),
+            name,
+            list(vec![atom("get"), raw.clone(), num(index as f64)]),
+        ]));
+    }
+    output.extend(checks);
+    output.extend_from_slice(&values[params_index + 1 + parameter_check_count..]);
+    list(output)
+}
+
 fn emit_genfunc(
     name: &str,
     _name_span: Span,
@@ -5909,7 +6082,13 @@ fn emit_genfunc_single(
     items.extend(body);
 
     ctx.direct_return_region = saved_direct_region;
-    list(items)
+    stage_generator_callable(
+        list(items),
+        &clause.args,
+        prepared.iter().map(|param| param.checks.len()).sum(),
+        ctx,
+        name,
+    )
 }
 
 fn emit_genfn_expr(
@@ -5963,7 +6142,13 @@ fn emit_genfn_expr(
     items.extend(emitted_body);
 
     ctx.direct_return_region = saved_direct_region;
-    list(items)
+    stage_generator_callable(
+        list(items),
+        params,
+        prepared.iter().map(|param| param.checks.len()).sum(),
+        ctx,
+        "anonymous",
+    )
 }
 
 /// Recursively walk an S-expression tree and instrument `(yield expr)` forms

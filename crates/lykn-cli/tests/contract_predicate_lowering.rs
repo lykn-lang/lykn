@@ -1809,3 +1809,206 @@ fn async_body_hoist_keeps_member_assignment_targets_rejected() {
     );
     assert!(!output_path.exists());
 }
+
+#[test]
+fn generator_formal_boundaries_survive_native_and_kernel_writer() {
+    const DENO_ARGS: &[&str] = &[
+        "run",
+        "--no-config",
+        "--cached-only",
+        "--no-npm",
+        "--no-remote",
+        "--deny-net",
+        "--no-prompt",
+    ];
+    const CHECKED: &str = r#"["get","get","get",["created",1,1,1,"[object GeneratorFunction]","[object AsyncGeneratorFunction]",true],["sync-error",true],["async-error",true],["null-at-call","TypeError"],["cancel",{"value":"done","done":true}],"pre","pre",["first",{"value":10,"done":false},{"value":20,"done":false},{"value":11,"done":false},{"value":21,"done":false}],["copy",{"value":[10,"receiver",2,true],"done":false}],["guard","TypeError"],"async-pre",["async",true,{"value":10,"done":false}],["async-guard","TypeError"]]"#;
+    const STRIPPED: &str = r#"["get","get","get",["created",1,1,1,"[object GeneratorFunction]","[object AsyncGeneratorFunction]",true],["sync-error",true],["async-error",true],["null-at-call","TypeError"],["cancel",{"value":"done","done":true}],["first",{"value":10,"done":false},{"value":20,"done":false},{"value":11,"done":false},{"value":21,"done":false}],["copy",{"value":[10,"receiver",2,true],"done":false}],["async",true,{"value":10,"done":false}]]"#;
+    let root = Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../..")
+        .canonicalize()
+        .expect("locate source root");
+    let fixture_root = root.join("crates/lykn-cli/tests/fixtures");
+    let temp = TempDir::new().expect("create generator boundary test directory");
+    // The transport consumer is Lykn and invokes the actual public kernel writer.
+    let compiler_path = root.join("packages/lang/compiler.js");
+    let driver_source = format!(
+        "(import {} (compile))\n(bind kernel (JSON:parse (Deno:readTextFileSync (get Deno:args 0))))\n(console:log (compile kernel))\n",
+        serde_json::to_string(compiler_path.to_str().expect("UTF-8 compiler path")).unwrap()
+    );
+    let driver = temp.path().join("consumer.lykn");
+    let driver_js = temp.path().join("consumer.mjs");
+    std::fs::write(&driver, driver_source).expect("write Lykn kernel consumer");
+    let compiled = execute(
+        Command::new(env!("CARGO_BIN_EXE_lykn"))
+            .arg("compile")
+            .arg(&driver)
+            .arg("-o")
+            .arg(&driver_js),
+    )
+    .expect("compile Lykn kernel consumer");
+    assert!(
+        compiled.status.success(),
+        "consumer compile: {}",
+        String::from_utf8_lossy(&compiled.stderr)
+    );
+
+    let cases = [
+        ("generator-formal-boundaries", CHECKED, STRIPPED, true),
+        (
+            "generator-computed-key",
+            r#"["selected",42]"#,
+            r#"["selected",42]"#,
+            false,
+        ),
+        (
+            "generator-formal-holds",
+            r#"[{"value":1,"done":false},{"value":2,"done":false},{"value":3,"done":false},{"value":9,"done":false}]"#,
+            r#"[{"value":1,"done":false},{"value":2,"done":false},{"value":3,"done":false},{"value":9,"done":false}]"#,
+            false,
+        ),
+        (
+            "generator-own-property",
+            r#"[[],{"value":4,"done":false}]"#,
+            r#"[[],{"value":4,"done":false}]"#,
+            true,
+        ),
+    ];
+    for (name, checked, stripped, expect_stage) in cases {
+        let fixture = fixture_root.join(format!("{name}.lykn"));
+        for strip in [false, true] {
+            let mut compile = Command::new(env!("CARGO_BIN_EXE_lykn"));
+            compile.arg("compile").arg(&fixture);
+            if strip {
+                compile.arg("--strip-assertions");
+            }
+            let kernel = execute(compile.arg("--kernel-json")).expect("native kernel JSON starts");
+            assert!(
+                kernel.status.success(),
+                "{name} kernel: {}",
+                String::from_utf8_lossy(&kernel.stderr)
+            );
+            let kernel_path = temp.path().join(format!("{name}-{strip}.json"));
+            std::fs::write(&kernel_path, &kernel.stdout).expect("write native kernel JSON");
+            let transported = execute(
+                Command::new("deno")
+                    .current_dir(&root)
+                    .args(["run", "--config"])
+                    .arg(root.join("project.json"))
+                    .args([
+                        "--cached-only",
+                        "--no-prompt",
+                        "--no-remote",
+                        "--deny-net",
+                        "--allow-read",
+                    ])
+                    .arg(&driver_js)
+                    .arg(&kernel_path),
+            )
+            .expect("public writer starts");
+            assert!(
+                transported.status.success(),
+                "{name} writer: {}",
+                String::from_utf8_lossy(&transported.stderr)
+            );
+            assert!(
+                transported.stderr.is_empty(),
+                "{name} writer stderr: {}",
+                String::from_utf8_lossy(&transported.stderr)
+            );
+            let public_js = temp.path().join(format!("{name}-{strip}-public.mjs"));
+            std::fs::write(&public_js, &transported.stdout).expect("write public output");
+
+            let mut compile = Command::new(env!("CARGO_BIN_EXE_lykn"));
+            let native_js = temp.path().join(format!("{name}-{strip}-native.mjs"));
+            compile.arg("compile").arg(&fixture);
+            if strip {
+                compile.arg("--strip-assertions");
+            }
+            let compiled =
+                execute(compile.arg("-o").arg(&native_js)).expect("native compile starts");
+            assert!(
+                compiled.status.success(),
+                "{name} compile: {}",
+                String::from_utf8_lossy(&compiled.stderr)
+            );
+            let generated = std::fs::read_to_string(&native_js).expect("read native output");
+            if expect_stage && !strip {
+                assert!(
+                    generated.contains("raw_arg") && generated.contains("\"length\""),
+                    "{name} did not stage:\n{generated}"
+                );
+            } else {
+                assert!(
+                    !generated.contains("raw_arg"),
+                    "{name} unexpectedly staged:\n{generated}"
+                );
+            }
+            if name == "generator-formal-holds" {
+                assert!(
+                    generated.contains("extra = 3")
+                        && generated.contains("...extras")
+                        && generated.contains("throughIterator([")
+                        && generated.contains("bodyCollision({"),
+                    "held signatures changed:\n{generated}"
+                );
+            }
+            for path in [&native_js, &public_js] {
+                let run = execute(Command::new("deno").args(DENO_ARGS).arg(path))
+                    .expect("generator runtime starts");
+                assert!(
+                    run.status.success(),
+                    "{name} {}: {}",
+                    path.display(),
+                    String::from_utf8_lossy(&run.stderr)
+                );
+                assert!(
+                    run.stderr.is_empty(),
+                    "{name} runtime stderr: {}",
+                    String::from_utf8_lossy(&run.stderr)
+                );
+                assert_eq!(
+                    String::from_utf8_lossy(&run.stdout).trim(),
+                    if strip { stripped } else { checked },
+                    "{name} {} strip={strip}",
+                    path.display()
+                );
+            }
+        }
+    }
+}
+
+#[test]
+fn computed_binding_keys_preserve_protected_and_malformed_errors() {
+    let temp = TempDir::new().expect("create computed binding error directory");
+    for (name, source, diagnostic) in [
+        (
+            "protected",
+            "(kernel:let (object (alias (computed (kernel:= Reflect 7)) value)) (obj))",
+            "host-contract v2: write to protected slot Reflect",
+        ),
+        (
+            "malformed",
+            "(kernel:let (object (alias (computed \"a\" \"b\") value)) (obj :a 1))",
+            "computed pattern key requires exactly one expression",
+        ),
+    ] {
+        let input = temp.path().join(format!("{name}.lykn"));
+        let output = temp.path().join(format!("{name}.mjs"));
+        std::fs::write(&input, source).expect("write Lykn computed-key control");
+        let compiled = execute(
+            Command::new(env!("CARGO_BIN_EXE_lykn"))
+                .arg("compile")
+                .arg(&input)
+                .arg("-o")
+                .arg(&output),
+        )
+        .expect("computed-key compile starts");
+        assert!(!compiled.status.success(), "{name} unexpectedly compiled");
+        assert!(
+            String::from_utf8_lossy(&compiled.stderr).contains(diagnostic),
+            "{name} diagnostic: {}",
+            String::from_utf8_lossy(&compiled.stderr)
+        );
+        assert!(!output.exists());
+    }
+}

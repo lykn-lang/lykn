@@ -1,0 +1,57 @@
+(bind selection 5)
+(bind events (array))
+(bind failure (new Error "getter"))
+(func mark :args (:string event :any value) :body (events:push event) value)
+
+(genfunc read-leaf
+  :args ((object (alias :object selection (object :number leaf))))
+  :yields :number
+  :pre (mark "pre" true)
+  :body
+  (yield leaf)
+  (yield (+ leaf 1))
+  (return leaf))
+
+(bind copy (genfn ((object (alias :object selection (object :number leaf))))
+  :yields :any
+  (yield (array leaf this:marker arguments:length (= (get arguments 0) input)))))
+
+(async (genfunc read-async
+  :args ((object (alias :object selection (object :number leaf))))
+  :yields :number
+  :pre (mark "async-pre" true)
+  :body
+  (bind resolved (await (Promise:resolve leaf)))
+  (yield resolved)
+  (return leaf)))
+
+(bind input (obj))
+(Object:define-property input "selection"
+  (obj :get (fn () (events:push "get") (obj :leaf 10))))
+(bind abrupt (obj))
+(Object:define-property abrupt "selection" (obj :get (fn () (throw failure))))
+(bind invalid (obj :selection 7))
+(bind receiver (obj :marker "receiver"))
+(bind first (read-leaf:call receiver input))
+(bind second (read-leaf (obj :selection (obj :leaf 20))))
+(bind anonymous (copy:call receiver input "extra"))
+(bind unopened (read-leaf invalid))
+(bind rejected (read-leaf invalid))
+(bind asynchronous (read-async input))
+(bind bad-async (read-async invalid))
+(events:push (array "created" read-leaf:length copy:length read-async:length
+  (Object:prototype:toString:call read-leaf)
+  (Object:prototype:toString:call read-async)
+  (= read-leaf:prototype (Object:get-prototype-of first))))
+(try (read-leaf abrupt) (catch err (events:push (array "sync-error" (= err failure)))))
+(try (read-async abrupt) (catch err (events:push (array "async-error" (= err failure)))))
+(try (read-leaf (obj :selection null))
+  (catch err (events:push (array "null-at-call" err:name))))
+(events:push (array "cancel" (unopened:return "done")))
+(events:push (array "first" (first:next) (second:next) (first:next) (second:next)))
+(events:push (array "copy" (anonymous:next)))
+(try (rejected:next) (catch err (events:push (array "guard" err:name))))
+(bind next-async (asynchronous:next))
+(events:push (array "async" (instanceof next-async Promise) (await next-async)))
+(try (await (bad-async:next)) (catch err (events:push (array "async-guard" err:name))))
+(console:log (JSON:stringify events))

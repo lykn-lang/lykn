@@ -91,6 +91,11 @@ function parameterDefaultPaths(params, basePath, grammar) {
         if (["default", "rest", "array", "object"].includes(childHead) ||
           (childHead === "spread" && !typed)) visit(child, [...path, i]);
         else if (childHead === "alias") {
+          const key = child.values[1];
+          if (!typed && key?.type === "list" && key.values.length === 2 &&
+            key.values[0]?.type === "atom" && key.values[0].value === "computed") {
+            out.push([...path, i, 1, 1]);
+          }
           const nested = typed ? 3 : 2;
           if (child.values[nested]) visit(child.values[nested], [...path, i, nested]);
           if (!typed && child.values[3]) out.push([...path, i, 3]);

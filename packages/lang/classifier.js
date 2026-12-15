@@ -984,7 +984,7 @@ export function emitSurfaceForm(node, h) {
         occurrence: h.sourceOccurrence ?? node,
         slot: "yields",
       });
-      const prepared = params.map((p) => prepareTypedParam(p, "anonymous"));
+      const prepared = params.map((p) => prepareTypedParam(p, "anonymous", { ordinaryTracking: true }));
       const pNames = prepared.map((p) => p.pattern);
       const typeChecks = prepared.flatMap((p) => p.checks);
       let instrumentedBody = bodyForms;
@@ -1530,7 +1530,7 @@ export function emitGenfuncMacro(args, { generatedNames } = {}) {
     params = parseTypedParams(argsClause[0]);
   }
   assertVoidOnlyReturns(yieldsClause?.[0]);
-  const prepared = params.map((p) => prepareTypedParam(p, funcName));
+  const prepared = params.map((p) => prepareTypedParam(p, funcName, { ordinaryTracking: true }));
   const pNames = prepared.map((p) => p.pattern);
 
   // Build generator body

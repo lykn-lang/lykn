@@ -424,6 +424,95 @@ fn kernel_pattern_names(pattern: &SExpr, names: &mut HashSet<String>) {
     }
 }
 
+/// Catch binders use the historical expression writer for the outer shape.
+/// Its object members are key/value pairs, while a default's left side and
+/// ordinary aliases use the binding-pattern writer.
+fn catch_pattern_parts<'a>(
+    pattern: &'a SExpr,
+    legacy: bool,
+    names: &mut HashSet<String>,
+    expressions: &mut Vec<&'a SExpr>,
+) {
+    if pattern.is_atom() {
+        kernel_pattern_names(pattern, names);
+        return;
+    }
+    let Some(values) = pattern.as_list() else {
+        return;
+    };
+    let Some(head) = values.first().and_then(SExpr::as_atom) else {
+        expressions.push(pattern);
+        return;
+    };
+    let args = &values[1..];
+    match head {
+        "object" if legacy => {
+            for member in args {
+                if member.is_atom() {
+                    catch_pattern_parts(member, true, names, expressions);
+                    continue;
+                }
+                let Some(pair) = member.as_list() else {
+                    continue;
+                };
+                let Some(key) = pair.first() else { continue };
+                if key.as_atom() == Some("spread") {
+                    if let Some(value) = pair.get(1) {
+                        catch_pattern_parts(value, true, names, expressions);
+                    }
+                    continue;
+                }
+                if let Some(key_parts) = key.as_list() {
+                    if key_parts.first().and_then(SExpr::as_atom) == Some("computed") {
+                        expressions.extend(key_parts.get(1));
+                    } else {
+                        expressions.push(key);
+                    }
+                }
+                if let Some(value) = pair.get(1) {
+                    catch_pattern_parts(value, true, names, expressions);
+                }
+            }
+        }
+        "object" => {
+            for member in args {
+                catch_pattern_parts(member, false, names, expressions);
+            }
+        }
+        "array" => {
+            for member in args {
+                if !legacy && member.as_atom() == Some("_") {
+                    continue;
+                }
+                catch_pattern_parts(member, legacy, names, expressions);
+            }
+        }
+        "alias" => {
+            if let Some(key) = args.first().and_then(SExpr::as_list)
+                && key.first().and_then(SExpr::as_atom) == Some("computed")
+            {
+                expressions.extend(key.get(1));
+            }
+            if let Some(target) = args.get(1) {
+                catch_pattern_parts(target, false, names, expressions);
+            }
+            expressions.extend(args.get(2));
+        }
+        "default" | "=" => {
+            if let Some(target) = args.first() {
+                catch_pattern_parts(target, false, names, expressions);
+            }
+            expressions.extend(args.get(1));
+        }
+        "rest" | "spread" => {
+            if let Some(target) = args.first() {
+                catch_pattern_parts(target, head == "spread" && legacy, names, expressions);
+            }
+        }
+        _ => expressions.push(pattern),
+    }
+}
+
 struct Walker {
     scopes: Vec<HashSet<String>>,
     sites: Vec<WriteSite>,
@@ -655,18 +744,19 @@ impl Walker {
                             }
                         }
                         "alias" => {
-                            if let Some(target) = parts.get(2) {
-                                self.visit_kernel_pattern_defaults(target, dialect);
-                            }
-                            if let Some(default) = parts.get(3) {
-                                self.visit(default, dialect);
-                            }
+                            self.visit_kernel_pattern_defaults(child, dialect);
                         }
                         _ => self.visit_kernel_pattern_defaults(child, dialect),
                     }
                 }
             }
             "alias" => {
+                if let Some(key) = args.first().and_then(SExpr::as_list)
+                    && key.first().and_then(SExpr::as_atom) == Some("computed")
+                    && let Some(expression) = key.get(1)
+                {
+                    self.visit(expression, dialect);
+                }
                 if let Some(target) = args.get(1) {
                     self.visit_kernel_pattern_defaults(target, dialect);
                 }
@@ -1087,16 +1177,19 @@ impl Walker {
             return;
         };
         let args = &values[1..];
-        let mut names: HashSet<String> = bindings_introduced(clause)
-            .into_iter()
-            .map(|b| b.name)
-            .collect();
-        let body = args.get(1..).unwrap_or_default();
-        names.extend(scope_names(body, false));
-        self.scopes.push(names);
-        for form in body {
-            self.visit(form, dialect);
+        let mut names = HashSet::new();
+        let mut expressions = Vec::new();
+        if let Some(pattern) = args.first() {
+            catch_pattern_parts(pattern, true, &mut names, &mut expressions);
         }
+        // Catch bindings are in scope during their own initialization. Body
+        // lexicals are in a separate environment and cannot shadow here.
+        self.scopes.push(names);
+        for expression in expressions {
+            self.visit(expression, dialect);
+        }
+        let body = args.get(1..).unwrap_or_default();
+        self.visit_lexical_body(body, dialect);
         self.scopes.pop();
     }
 
@@ -1680,6 +1773,40 @@ mod tests {
             "host-contract v2: write to protected slot Reflect"
         );
         assert_eq!(errors[0].span, target_span);
+    }
+
+    #[test]
+    fn catch_pattern_expressions_use_catch_scope_before_body_lexicals() {
+        fn increment_target(expr: &SExpr) -> Option<&SExpr> {
+            let values = expr.as_list()?;
+            if values.first().and_then(SExpr::as_atom) == Some("++") {
+                return values.get(1);
+            }
+            values.iter().find_map(increment_target)
+        }
+        let sources = [
+            "(kernel:try (throw (object (nested (object)))) (catch (object (nested (default (object (alias (computed (++ Array:isArray)) value)) (object)))) (console:log value)))",
+            "(kernel:try (throw (object)) (catch (object ((computed (++ Array:isArray)) value)) (console:log value)))",
+            "(kernel:try (throw (object)) (catch (object (nested (default value (++ Array:isArray)))) (kernel:let Array (object)) (console:log value)))",
+            "(kernel:try (throw (object)) (catch (object (Array other) (nested (default (object (alias (computed (++ Array:isArray)) value)) (object)))) (console:log value)))",
+        ];
+        for source in sources {
+            let forms = read(source).expect("catch role source parses");
+            let target = forms.iter().find_map(increment_target).unwrap().span();
+            for dialect in [InputDialect::Surface, InputDialect::Kernel] {
+                let errors = validate_program(&forms, dialect);
+                assert_eq!(errors.len(), 1, "{source} {dialect:?}: {errors:?}");
+                assert_eq!(
+                    errors[0].message,
+                    "host-contract v2: write to protected slot Array.isArray"
+                );
+                assert_eq!(errors[0].span, target);
+            }
+        }
+        let shadow = "(kernel:try (throw (object)) (catch (object (Array Array) (nested (default (object (alias (computed (++ Array:isArray)) value)) (object)))) (console:log value)))";
+        for dialect in [InputDialect::Surface, InputDialect::Kernel] {
+            assert!(check(shadow, dialect).is_empty(), "{dialect:?}");
+        }
     }
 
     #[test]

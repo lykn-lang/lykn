@@ -102,6 +102,25 @@ function objectFormalHasProjection(node) {
   return kernelHead(node) === "object" && node.values.slice(1).some(aliasHasProjection);
 }
 
+function projectObjectFormal(pattern, value, { bind, captures, generatedNames }) {
+  if (!objectFormalHasProjection(pattern)) {
+    bind(pattern, value);
+    return;
+  }
+  for (const field of pattern.values.slice(1)) {
+    if (!aliasHasProjection(field)) {
+      bind(array(sym("object"), field), value);
+      continue;
+    }
+    const [alias, key, nested, ...defaultValue] = field.values;
+    const capture = generatedNames.next("typedSelector");
+    const descriptor = ordinarySelectorMark(alias);
+    if (descriptor) captures.set(descriptor, capture);
+    bind(array(sym("object"), array(sym("alias"), key, capture, ...defaultValue)), value);
+    projectObjectFormal(nested, capture, { bind, captures, generatedNames });
+  }
+}
+
 function hasIteratorProjection(node, inIterator = false) {
   switch (kernelHead(node)) {
     case "object":
@@ -132,6 +151,12 @@ export function stageOrdinaryFormals(forms, generatedNames) {
     const paramsIndex = head === "function" ? 2 : head === "=>" ? 1 : -1;
     if (paramsIndex >= 0 && node.values[paramsIndex]?.type === "list") {
       stageCallable(node, paramsIndex, generatedNames, asyncTarget);
+    }
+    if (head === "function*") {
+      const generatorParams = node.values[1]?.type === "list" ? 1 : 2;
+      if (node.values[generatorParams]?.type === "list") {
+        stageGeneratorCallable(node, generatorParams, generatedNames);
+      }
     }
     if (head === "object") {
       for (const field of node.values.slice(1)) {
@@ -451,6 +476,86 @@ function formalInitializerHasAwait(projection) {
   return params.some(containsAwait);
 }
 
+function generatorFormalBarrier(node) {
+  const head = kernelHead(node);
+  if (["default", "rest", "spread"].includes(head)) return true;
+  if (head === "alias") {
+    return node.values.length !== 3 || kernelHead(node.values[1]) === "computed" ||
+      generatorFormalBarrier(node.values[2]);
+  }
+  if (head === "object" || head === "array") {
+    return node.values.slice(1).some(generatorFormalBarrier);
+  }
+  return false;
+}
+
+// Evaluate the ordered projection during parameter initialization. The rest
+// array owns `length`, and the frame owns every indexed value read on resume.
+function stageGeneratorCallable(callable, paramsIndex, generatedNames) {
+  const values = callable.values;
+  const params = values[paramsIndex].values;
+  if (!params.some(objectFormalHasProjection) ||
+    params.some((param) => generatorFormalBarrier(param) || hasIteratorProjection(param))) return;
+  if (values.slice(paramsIndex + 1).some((node) => node?.type === "string" && node.value === "use strict")) return;
+  const projection = projectWriterBindings(callable, {
+    observation: true,
+    generateOutput: false,
+    position: paramsIndex === 1 ? "expression" : "statement",
+  });
+  const owner = projection.regions.find((region) => region.kind === "callable");
+  const body = projection.regions.find((region) =>
+    region.kind === "function-body" && region.callable === owner?.id
+  );
+  if (!owner || !body) return;
+  const parameters = projection.bindings.filter((binding) => binding.region === owner.parameterRegion);
+  const parameterNames = new Set(projection.occurrences.filter((item) =>
+    item.role === "declaration" && item.declarationKind === "parameter" &&
+    item.ownerRegion === owner.parameterRegion
+  ).map((item) => decodeIdentifierEscapes(item.emittedName)));
+  const withinBody = (regionId) => {
+    let region = projection.regions[regionId];
+    while (region) {
+      if (region.id === body.id) return true;
+      region = region.parent === null ? null : projection.regions[region.parent];
+    }
+    return false;
+  };
+  if (projection.occurrences.some((item) =>
+    item.role === "declaration" && item.declarationKind !== "parameter" &&
+    parameterNames.has(decodeIdentifierEscapes(item.emittedName)) &&
+    (item.syntaxRegion === body.id || item.declarationKind === "var") &&
+    projection.regions[item.syntaxRegion]?.callable === owner.id &&
+    withinBody(item.syntaxRegion)
+  )) return;
+
+  const raw = params.map(() => generatedNames.next("rawArg"));
+  const initializers = [];
+  const captures = new Map();
+  const bind = (pattern, value) => initializers.push(markKernel(array(sym("let"), pattern, value)));
+  params.forEach((param, index) =>
+    projectObjectFormal(param, raw[index], { bind, captures, generatedNames })
+  );
+  const captureValues = [...captures.values()];
+  const names = parameters.map((binding) => sym(binding.name));
+  const frame = array(sym("array"), ...captureValues, ...names);
+  const setup = array(array(sym("=>"), array(), ...initializers, array(sym("return"), frame)));
+  const key = array(sym("computed"), array(sym("seq"), array(sym("="), raw[0], setup),
+    { type: "string", value: "length" }));
+  const rest = array(sym("rest"), array(sym("object"),
+    array(sym("alias"), key, generatedNames.next("restLength"))));
+  const restore = [...captureValues, ...names].map((name, index) => markKernel(array(
+    sym("let"), name, array(sym("get"), raw[0], { type: "number", value: index }),
+  )));
+  function replaceGuard(node) {
+    const capture = captures.get(ordinarySelectorMark(node));
+    if (capture) return { ...capture };
+    if (node?.type === "list") node.values = node.values.map(replaceGuard);
+    return node;
+  }
+  const bodyForms = values.slice(paramsIndex + 1).map(replaceGuard);
+  callable.values = [...values.slice(0, paramsIndex), array(...raw, rest), ...restore, ...bodyForms];
+}
+
 function stageCallable(callable, paramsIndex, generatedNames, asyncMode = false) {
   const values = callable.values;
   const params = values[paramsIndex].values;
@@ -470,25 +575,6 @@ function stageCallable(callable, paramsIndex, generatedNames, asyncMode = false)
   const captures = new Map();
   const valueKey = { type: "string", value: "value" };
   const bind = (pattern, value) => initializers.push(markKernel(array(sym("let"), pattern, value)));
-
-  function project(pattern, value) {
-    if (!objectFormalHasProjection(pattern)) {
-      bind(pattern, value);
-      return;
-    }
-    for (const field of pattern.values.slice(1)) {
-      if (!aliasHasProjection(field)) {
-        bind(array(sym("object"), field), value);
-        continue;
-      }
-      const [alias, key, nested, ...defaultValue] = field.values;
-      const capture = generatedNames.next("typedSelector");
-      const descriptor = ordinarySelectorMark(alias);
-      if (descriptor) captures.set(descriptor, capture);
-      bind(array(sym("object"), array(sym("alias"), key, capture, ...defaultValue)), value);
-      project(nested, capture);
-    }
-  }
 
   let hasSignatureDefault = false;
   let hasRest = false;
@@ -512,7 +598,7 @@ function stageCallable(callable, paramsIndex, generatedNames, asyncMode = false)
         break;
       default:
         rawParams.push(raw);
-        project(param, raw);
+        projectObjectFormal(param, raw, { bind, captures, generatedNames });
         break;
     }
   }

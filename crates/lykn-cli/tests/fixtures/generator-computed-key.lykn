@@ -1,0 +1,4 @@
+(kernel:let key "before")
+(kernel:let (object (alias (computed (kernel:= key "selected")) value))
+  (obj :selected 42))
+(console:log (JSON:stringify (array key value)))
