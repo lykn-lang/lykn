@@ -63,3 +63,16 @@ The foo Event and BODY-listener adaptations retain literal API09 obligations.
 No TR row closes. Root released the lease; CC stopped the owned server and
 continues original group B under the same issued assignment while independent
 review remains tied to immutable A evidence.
+
+Original group B at1b3dfb9795358b81c68be331be911c248a19a3ae is independently
+accepted for its12 exact filter bodies:152/152 in each transport,456 scoped
+observations, identical actual vectors. All13 rejected stages per mode retain
+Not Called and actual synchronous request/trigger/receiver0; all11 accepted
+stages render Called! with positive Element identity and actual wire evidence.
+Root separately read36 terminal keys:33 GET total,331 zero, other cases1;
+381's live HX-Target and HX-Trigger are foo. There were72 authored DOM actions
+and three native Run clicks across the modes. Exact no-dist and Make pass.
+Primary SHA256:0a5c202f7bbd8212ed894fdebb766a03b680237ff364290e103c1838ca766464;
+independent report commit6c95df32f591d7da256f97259c6f7f49c2dd6c50.
+No TR row closes. The released server is stopped/free; original C/D authoring
+continues under the same issued source lease without a correction-budget reset.

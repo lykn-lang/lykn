@@ -960,3 +960,48 @@ exit0. Canonical `make check` also passed those plus 482 docs, build and lint,
 exit0. Log prefix `s04-97a6bbaa-` in the root gate directory. This supplies
 bounded exact candidate gates and the six original-case browser observations.
 I released the original-A server after verification.
+
+## Twelve original event-filter cases
+
+Exact clean `1b3dfb9795358b81c68be331be911c248a19a3ae` changed only the five
+fixture paths from the preceding original-A pin. I independently fetched all
+eight assets. The actual runtime, mod, classic IIFE and upstream retained the
+prior immutable hashes. Served runner
+`534ca536d821153819071846d369f1bc34f082d02a29118ca918a77b3548e109`, cases
+`ebd6f941dcf670be828a1be13890e1ab7dbfca82ce9bf8d110610f988294a487`.
+Real HTTP links reloaded the full concrete 3/5 module URLs and included the
+new original filter group. Global bundle
+`8c8cd1f22a4dafe30848fd7f02ef33d74faf48d38f37d56c3381c145a51e14ec`,
+ESM `416ac612e1c963370047f83673c1dc3733b06c53bc17c9d96419f7aefb94bed5`.
+
+All36 real `s04-orig-b-{upstream,esm,global}-01` keys independently started
+at zero/null. I clicked Run once per exact mode in-app. Each authored runner
+performed six programmatic DOM clicks and eighteen genuine Event dispatches.
+All three modes displayed Complete and passed **152/152**, with identical
+full assertion vectors. Total456 observed assertions, including the actual
+13 rejected and 11 accepted stages in each mode. All rejected stages kept
+`Not Called` and zero synchronous `htmx:trigger`/configRequest and wire count.
+All accepted stages rendered `Called!`, with one actual event of each kind
+from the tested owner and one real GET. The original stage distinctions are
+as follows.
+
+| Pinned declarations | Recorded DOM and filter behavior |
+| --- | --- |
+| 331/342 | Original unmatched FORM click rejected in both controls. Missing foo remained `Not Called`, and event foo=true rendered `Called!`. |
+| 354/368/381/394 | Same actual Event reused after field, class or ID mutation. Compound foo/bar, class add, ID change to foo and disabled-class removal distinguish actual rejection from acceptance. |
+| 408/429/449 | Real global function false→true, global object's false→true property and absent→truthy window variable had their own observations. |
+| 499/528 | Original unmatched FORM click stayed at zero. Empty and nested-bracket filters subsequently accepted their genuine Event. |
+| 1183 | Real FORM click rejected before class bar and accepted after, through the original `this` expression. |
+
+Independent final endpoint reads confirmed 36 real receiver keys, 33 GETs
+with `HX-Request: true`, all three331 controls empty/null, and real
+`HX-Target: foo` and `HX-Trigger: foo` for all three381 requests. No other keys
+or product requests were needed by these three Runs. Raw `orig-b-post-*.json`
+records reside in the root gate directory. Existing actual481/510 error body
+evidence and unexecuted method-specific API09 obligations remain separate.
+Source/output/server lease returned after these reads.
+
+Independent exact no-dist `make test-suite` passed 1,662 tests and 76 steps,
+exit0. Canonical `make check` passed those, 482 doc tests, build and lint,
+exit0. The checkout stayed clean at the pin. The two logs have prefix
+`s04-1b3dfb97-` in the root gate directory.
