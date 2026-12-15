@@ -1,0 +1,37 @@
+(func tracked :args (:string root) :returns :array
+  :body
+  (bind command (new Deno:Command "/opt/homebrew/bin/git"
+    (obj :args #a("-C" root "ls-files" "-z") :stdout "piped" :stderr "piped")))
+  (bind listing (command:outputSync))
+  (if (not listing:success)
+    (throw (new Error "git ls-files failed")))
+  (bind decoder (new TextDecoder))
+  (bind paths (decoder:decode listing:stdout))
+  (paths:split "\0"))
+
+(func source-doc :args (:string path) :returns :boolean
+  :body
+  (or (= path "README.md")
+      (path:startsWith "docs/guides/")
+      (path:startsWith "examples/surface/")
+      (path:startsWith "examples/kernel/")))
+
+(func append-docs :args (:array units :string root :boolean book) :returns :any
+  :body
+  (bind tags (if book #a("lisp" "lykn") #a("lykn")))
+  (for-of path (tracked root)
+    (if (and (or (path:endsWith ".md") (path:endsWith ".html"))
+             (if book (path:startsWith "src/") (source-doc path)))
+      (block
+        (bind absolute (template root "/" path))
+        (units:push (obj :id absolute :source (Deno:readTextFileSync absolute)
+          :html (path:endsWith ".html") :fence_tags tags)))
+      null))
+  units)
+
+(bind units (array))
+(append-docs units (Deno:args:at 0) false)
+(append-docs units (Deno:args:at 1) true)
+(Deno:writeTextFileSync (Deno:args:at 2)
+  (JSON:stringify (obj :report_path (Deno:args:at 3) :units units)))
+(console:log "documents" units:length)

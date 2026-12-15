@@ -1,5 +1,25 @@
 # Arc01 compiler semantic integrity ledger
 
+2026-12-15 [S26 local close](slice26-explicit-any-match-fallback-census/closing-report.md)
+completes PE-01 through PE-08 at source `425d4c2d` and Book `72fd7b4b`. All 25 sites
+are migrated and independent gates pass. Broader policy, CI-04/05, composition
+and publication gates remain open.
+
+2026-12-15 [S26 iteration01](slice26-explicit-any-match-fallback-census/cc-prompt-iteration01.md):
+Operator accepts migration scope and opens PE-01…08 for plain:any native
+enforcement,25caller migrations and6Book files through independent local close.
+CI-04/05, broader policy and parent/publication gates remain separate.
+
+2026-12-15 [S26 Operator checkpoint](slice26-explicit-any-match-fallback-census/artifacts/checkpoint-report.md):
+OC-01…05 verified for census only;25projected sites in20baseline-valid inputs
+across13files. Future enforcement/migrations and Book ownership await review;
+CI-04/05, broader policy and arc closure remain open. No implementation follows.
+
+2026-12-15 [S26 census-only opening](slice26-explicit-any-match-fallback-census/slice-plan.md):
+OC-01…05 open. Direct:any formal scope at57182213/Book2c90; real full-population
+observation and candidate CLI validation precede an Operator-review checkpoint.
+No live policy/Book edit or CI-04/05/parent closure is authorized.
+
 2026-12-14 [S25 accepted locally](slice25-native-closed-match-coverage/closing-report.md):
 NC-01…08 reproduced at b58e10eb/Book2c90f1a8, including independent make,
 native17-position/legacy/package routes and paired Book/render/IAB. No caller

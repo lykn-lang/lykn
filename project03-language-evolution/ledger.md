@@ -1,5 +1,25 @@
 # project03-language-evolution ledger
 
+2026-12-15 [Arc01 S26 local close](arc01-compiler-semantic-integrity/slice26-explicit-any-match-fallback-census/closing-report.md)
+completes eight production rows at source `425d4c2d` and Book `72fd7b4b`. All 25 sites
+and six Book sections are delivered with independent gates. Wider project and
+publication criteria remain open.
+
+2026-12-15 [Arc01 S26 production iteration](arc01-compiler-semantic-integrity/slice26-explicit-any-match-fallback-census/cc-prompt-iteration01.md):
+eight PE rows open after Operator reviewed census; native plain:any fallback,
+all25migrations and6Book files authorized through independent local close.
+Broader project/arc, public/policy and publication gates remain unchanged.
+
+2026-12-15 [Arc01 S26 checkpoint](arc01-compiler-semantic-integrity/slice26-explicit-any-match-fallback-census/artifacts/checkpoint-report.md):
+five census OC rows verified;25sites/20baseline-valid inputs across13files.
+Operator reviews narrow enforcement/migrations and additional Book ownership
+before implementation. Project/arc and broader policy/publication gates stay open.
+
+2026-12-15 [Arc01 S26 planning/census only](arc01-compiler-semantic-integrity/slice26-explicit-any-match-fallback-census/slice-plan.md):
+five OC rows open; direct:any formals at57182213, read-only Book2c90. Results
+and concrete migrations return to Operator before enforcement/Book edits.
+Other project/arc composition, policy and publication gates remain unchanged.
+
 2026-12-14 [Arc01 S25 accepted locally](arc01-compiler-semantic-integrity/slice25-native-closed-match-coverage/closing-report.md):
 eight NC rows reproduced at b58e10eb/Book2c90f1a8; real full gates, unchanged
 complete JS/runtime, warm consumer rejection and paired Book delivery passed.

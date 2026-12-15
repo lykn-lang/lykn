@@ -1369,6 +1369,27 @@ slice07 originated in one.
   original task, reduce each shape, check earlier W2HF disposition, and validate
   compiler rejection or valid emitted code. No generated JS edits allowed.
 
+**2026-12-15 native value-match reproduction.** During Slice 26, the sealed
+`release/0.6.x` compiler at `5718221306e695cb4cc4d126e5c3e570d6d1f2a7` and the
+early Slice 26 candidate both accepted the following complete source with
+`lykn compile`. Both emitted `return throw new Error(...)` inside the match
+wrapper. Deno 2.9.6 then exited 1 with `SyntaxError: Expression expected` before
+the successful arm could run.
+
+```lykn
+(func inspect :args (:any value) :returns :number
+  :body (match value
+          ((obj :code code) code)
+          (_ (throw (new Error "inspect: unexpected value")))))
+
+(console:log (inspect (obj :code 7)))
+```
+
+Wrapping the fallback body in `(do (throw ...))` compiled and ran in both
+ordinary and assertion-stripped builds. This isolates a value-match emission
+case for the existing discovery. Slice 26 uses that source form for its
+migrations. The discovery remains open.
+
 ### `D-2609-UNUS` — compiler warns that referenced research bindings are unused
 
 - **What:** Final JSON research source compiles and runs while compiler warnings
@@ -1842,3 +1863,17 @@ compatibility evidence, not a claim that this semantic risk is repaired.
   and real paired tests. No Arc04 implementation, publication or broader audit
   follows from this note. The candidate remains in this backlog until a committed
   destination actually assigns the concrete work.
+
+## D-2612-SOME — ADT example calls an unbound Some constructor
+
+- **What** — `examples/surface/data-types.lykn` passes native checking
+  and then throws `ReferenceError: Some is not defined` at the first
+  `Some(42)` call. The example describes the Option runtime as
+  auto-imported. Its constructor metadata is available to analysis.
+- **Where** — [Release source at 57182213](https://github.com/lykn-lang/lykn/blob/5718221306e695cb4cc4d126e5c3e570d6d1f2a7/examples/surface/data-types.lykn#L14).
+- **How found** — Reproduced during the Slice 26 migration census
+  and again before enforcement using Deno 2.9.6 and the built
+  `@lykn/consl` package.
+- **Guess** — Blocks the first runtime example in this module.
+- **Kind** — Bug.
+- **Status** — Routed to the existing [Project 11 runtime prelude and optional combinators record](../project11-adt-research/arc01-adt-capability-audit/slice01-current-support/artifacts/deferred-work.md#runtime-constructor-reproduction-from-slice-26).

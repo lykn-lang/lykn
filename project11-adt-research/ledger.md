@@ -1,5 +1,26 @@
 # Project11 verification ledger
 
+2026-12-15 [S26 local close](../project03-language-evolution/arc01-compiler-semantic-integrity/slice26-explicit-any-match-fallback-census/closing-report.md)
+completes eight production rows at source `425d4c2d` and Book `72fd7b4b`. Native
+fallback enforcement and all measured migrations are accepted locally. Wider
+research, public, library, ABI and human criteria remain open.
+
+2026-12-15: [S26 production iteration](../project03-language-evolution/arc01-compiler-semantic-integrity/slice26-explicit-any-match-fallback-census/cc-prompt-iteration01.md)
+opens PE-01…08 after Operator review: native plain:any fallback enforcement,
+25migrations and6Book files. Some runtime/prelude repair remains separately
+tracked; broader contract and publication/human gates do not close.
+
+2026-12-15: [Project03 S26 checkpoint](../project03-language-evolution/arc01-compiler-semantic-integrity/slice26-explicit-any-match-fallback-census/artifacts/checkpoint-report.md)
+verifies five census-only OC rows at57182213/Book2c90:25sites in20baseline-valid
+inputs,13files. Explicit fallback migrations and4additional Book caller pages
+await Operator review. No live policy, Book edit or broader research/human gate
+closure is claimed.
+
+2026-12-15: [Project03 S26 census-only](../project03-language-evolution/arc01-compiler-semantic-integrity/slice26-explicit-any-match-fallback-census/slice-plan.md)
+opens five OC rows for direct:any formal planning/migrations at57182213 and
+read-only Book2c90. Operator reviews results before any enforcement or Book
+mutation; broader agreement, research, library and human gates remain open.
+
 2026-12-14: [Project03 S25 local close](../project03-language-evolution/arc01-compiler-semantic-integrity/slice25-native-closed-match-coverage/closing-report.md)
 reproduces all eight NC rows at b58e10eb/Book2c90f1a8. Narrow native full-family
 checking and the six-file lesson are accepted local components; broader contract,

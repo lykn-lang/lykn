@@ -1,0 +1,43 @@
+(func run-cli :args (:string cli :array argv :string root) :returns :any
+  :body
+  (bind command
+    (new Deno:Command cli
+      (obj :args argv :cwd root :stdout "piped" :stderr "piped")))
+  (command:outputSync))
+
+(bind target-dir (Deno:args:at 0))
+(bind source-root (Deno:args:at 1))
+(bind cli (Deno:args:at 2))
+(bind native (JSON:parse (Deno:readTextFileSync (template target-dir "/population-doc-native-report.json"))))
+(bind inputs (JSON:parse (Deno:readTextFileSync (template target-dir "/population-doc-native-request.json"))))
+(bind candidates (new Map))
+
+(for-of unit native:units
+  (if (!= unit:stage "complete")
+    (candidates:set unit:id unit:stage)
+    null))
+
+(bind units (array))
+(bind decoder (new TextDecoder))
+(bind tested (new Set))
+(for-of unit inputs:units
+  (if (candidates:has unit:id)
+    (block
+      (bind index (+ units:length 1))
+      (bind original unit:source_path)
+      (bind context (original:slice 0 (original:lastIndexOf "/")))
+      (bind saved (template target-dir "/doc-native-stage-failure-" index ".lykn"))
+      (bind output (template target-dir "/doc-native-stage-failure-" index ".mjs"))
+      (Deno:writeTextFileSync saved unit:source)
+      (bind compiled (run-cli cli #a("compile" saved "--source-context-path" context "-o" output) source-root))
+      (tested:add unit:id)
+      (units:push
+        (obj :id unit:id :source_path original :saved_path saved
+          :stage (candidates:get unit:id) :exit compiled:code
+          :stdout (decoder:decode compiled:stdout) :stderr (decoder:decode compiled:stderr)))
+      (console:log compiled:code unit:id (candidates:get unit:id)))
+    null))
+(if (!= tested:size candidates:size)
+  (throw (new Error "candidate input join is incomplete")))
+(Deno:writeTextFileSync (template target-dir "/doc-stage-cli.json")
+  (JSON:stringify (obj :source_root source-root :baseline_cli cli :units units)))

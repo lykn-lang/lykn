@@ -1,12 +1,49 @@
 ---
 project: project11-adt-research
 status: active
-version: "1.16"
+version: "1.20"
 planned-release: null
 related: [project03-language-evolution, project07-core-library-research, project08-maintenance, project09-htmx-port]
 ---
 
 # Lykn ADT research
+
+## Explicit-any native component accepted locally
+
+[S26 close](../project03-language-evolution/arc01-compiler-semantic-integrity/slice26-explicit-any-match-fallback-census/closing-report.md)
+accepts the narrow fallback rule, all 25 measured migrations and six Book
+sections at source `425d4c2d` and Book `72fd7b4b`. All eight production criteria pass
+independent review. Some runtime availability remains separately tracked and
+Point's existing example failure remains visible. The broader open-value,
+public, library, ABI, research and human gates stay open. No promotion occurred.
+
+## Explicit-any native component authorized — 2026-12-15
+
+Operator reviewed S26's25projected migrations and opens
+[production iteration01](../project03-language-evolution/arc01-compiler-semantic-integrity/slice26-explicit-any-match-fallback-census/cc-prompt-iteration01.md)
+for plain direct resolved:any source fallbacks and6paired Book files through
+independent local close. Eight PE rows are open. Some runtime constructors are
+separately tracked; broader agreement/research/public/library/ABI/human gates
+remain open. No promotion/publication or next implementation is authorized.
+
+## Explicit-any census ready for review — 2026-12-15
+
+[Project03 S26 checkpoint](../project03-language-evolution/arc01-compiler-semantic-integrity/slice26-explicit-any-match-fallback-census/artifacts/checkpoint-report.md)
+independently reconciles25projected missing-fallback sites in20baseline-valid
+compiler inputs across13files. All five census criteria are verified; source
+policy and Book remain unchanged. Four affected Book caller pages exceed the
+future10§5/§7 pair, so migration behavior and ownership need Operator review
+before enforcement. The broader open-value agreement, research synthesis,
+public/library/ABI and human gates remain open.
+
+## Explicit-any fallback census authorized — 2026-12-15
+
+[Project03 S26](../project03-language-evolution/arc01-compiler-semantic-integrity/slice26-explicit-any-match-fallback-census/slice-plan.md)
+is planning/migration census only for direct lexically resolved:any formals.
+Actual native/source/fence populations and baseline-valid migration candidates
+will support Operator review. Future paired Book10§5/§7 remains a proposal;
+Book2c90 is not edited. This neither activates the open-fallback agreement nor
+expands it to aliases/all-unproved/public/library/ABI. Enforcement stays held.
 
 ## Native closed-family component promoted — 2026-12-15
 
@@ -220,6 +257,18 @@ subject evidence rules and future acceptance cases. Current compiler behavior
 is preserved in the audit. Implementation remains on hold.
 
 ## Version history
+
+- 2026-12-15 v1.20 — Record local S26 acceptance and its measured migrations,
+  preserving broader research and publication gates.
+
+- 2026-12-15 v1.19 — Record S26's Operator-approved narrow enforcement,
+  measured migrations and expanded six-file Book scope through local close.
+
+- 2026-12-15 v1.18 — Record S26's reconciled census, concrete compatibility
+  footprint and held implementation/Book ownership decision.
+
+- 2026-12-15 v1.17 — Record Project03 S26's census-only opening and concrete
+  migration/Book proposal checkpoint, retaining the pre-enforcement review gate.
 
 - 2026-12-15 v1.16 — Record Project03 Arc01 S25's verified compiler and Book
   promotion in the cross-project ADT sequence.

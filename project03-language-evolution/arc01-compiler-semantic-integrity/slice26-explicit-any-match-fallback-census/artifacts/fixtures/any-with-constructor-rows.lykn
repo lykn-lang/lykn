@@ -1,0 +1,6 @@
+(type Signal Red Green)
+(func describe :args (:any response) :returns :string
+  :body (match response
+          (Red "red")
+          (Green "green")))
+(console:log (describe (obj :tag "Red")))

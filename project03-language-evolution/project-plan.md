@@ -1,7 +1,7 @@
 ---
 project: project03-language-evolution
 status: research
-version: "1.88"
+version: "1.92"
 planned-release: "0.7.0"
 depends-on: ["project02-language-toolchain-alignment"]
 blocks: []
@@ -9,6 +9,42 @@ related: ["project04-c-lang", "project07-core-library-research"]
 ---
 
 # Language evolution
+
+## Arc01 S26 accepted locally
+
+[S26 close](arc01-compiler-semantic-integrity/slice26-explicit-any-match-fallback-census/closing-report.md)
+accepts the plain direct :any native fallback rule, all 25 measured migrations
+and six Book sections. Source `425d4c2d` and Book `72fd7b4b` are clean local candidates.
+Both canonical source checks and actual native and Book verification pass.
+Broader provenance, public, library, ABI and parent gates remain separate.
+No integration or publication occurred.
+
+## Arc01 S26 production iteration authorized — 2026-12-15
+
+Operator reviewed the census and opens
+[iteration01](arc01-compiler-semantic-integrity/slice26-explicit-any-match-fallback-census/cc-prompt-iteration01.md)
+for the narrow plain:any native fallback check,25migrations and6Book files.
+Eight PE rows require real source/routes/Book and independent local acceptance.
+No broader provenance, public/library/ABI/prelude change, promotion or next
+implementation follows this bounded authority.
+
+## Arc01 S26 census checkpoint; enforcement held — 2026-12-15
+
+[Independent result](arc01-compiler-semantic-integrity/slice26-explicit-any-match-fallback-census/artifacts/checkpoint-report.md)
+records25projected direct:any missing-fallback sites in20currently accepted
+compiler inputs across13files, from1215observed source/doc inputs. All five
+census rows are verified. Four affected Book caller pages exceed the future
+10§5/§7 teaching pair and require reviewed scope. No compiler/Book enforcement
+or project/arc closure follows; Operator review remains the endpoint.
+
+## Arc01 S26 census opened; enforcement held — 2026-12-15
+
+[S26](arc01-compiler-semantic-integrity/slice26-explicit-any-match-fallback-census/slice-plan.md)
+now owns only planning and migration census for direct explicit:any formals,
+with five research rows and an independently reconciled Operator checkpoint.
+Source57182213 has a dedicated temporary test-only research home; Book2c90 is
+read-only, with future10§5/§7 proposals. No shipping compiler behavior or Book
+edit before Operator review; aliases/all-unproved/public/ABI remain separate.
 
 ## Arc01 S25 compiler and Book promoted — 2026-12-15
 
@@ -1296,6 +1332,18 @@ with their source and status distinctions. A future
 implementation definition of done is not established by this migration.
 
 ## Version history
+
+- 2026-12-15 v1.92 — Accept S26's bounded native component and measured
+  migrations locally with independent verification and explicit runtime limits.
+
+- 2026-12-15 v1.91 — Open Operator-approved S26 production iteration and its
+  measured caller/six-file Book scope, retaining independent local-only gates.
+
+- 2026-12-15 v1.90 — Roll up independently reconciled S26 census, concrete
+  migration footprint and held Operator decision; no implementation opening.
+
+- 2026-12-15 v1.89 — Record S26 planning/census authority, direct-any scope,
+  exact isolated inputs and the explicit pre-enforcement Operator gate.
 
 - 2026-12-15 v1.88 — Record the verified release and Book promotion for Arc01
   S25 after operator authorization.

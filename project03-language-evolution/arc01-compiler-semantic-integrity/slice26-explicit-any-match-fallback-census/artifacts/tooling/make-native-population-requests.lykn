@@ -1,0 +1,30 @@
+(bind output-root (Deno:args:at 0))
+(bind source-cli (JSON:parse (Deno:readTextFileSync
+  (template output-root "/source-cli.json"))))
+(bind extracted (JSON:parse (Deno:readTextFileSync
+  (template output-root "/population-doc-report.json"))))
+(bind config (JSON:parse (Deno:readTextFileSync
+  (template source-cli:source_root "/project.json"))))
+(bind source-units (array))
+(bind doc-units (array))
+
+(for-of unit source-cli:units
+  (source-units:push
+    (obj :id unit:id :source_path unit:id :source (Deno:readTextFileSync unit:id)
+      :imports config:imports)))
+
+(for-of doc extracted:units
+  (for-of snippet doc:observation:blocks
+    (if (!= snippet:compiler_source null)
+      (doc-units:push
+        (obj :id (template doc:id "#" snippet:number) :source_path doc:id
+          :source snippet:compiler_source :imports config:imports))
+      null)))
+
+(Deno:writeTextFileSync (template output-root "/population-source-native-request.json")
+  (JSON:stringify (obj :report_path (template output-root "/population-source-native-report.json")
+    :units source-units)))
+(Deno:writeTextFileSync (template output-root "/population-doc-native-request.json")
+  (JSON:stringify (obj :report_path (template output-root "/population-doc-native-report.json")
+    :units doc-units)))
+(console:log source-units:length "source units" doc-units:length "document units")

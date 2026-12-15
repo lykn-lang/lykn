@@ -1,5 +1,41 @@
 # ADT implementation sequence across Projects 03 and 11
 
+**S26 accepted locally, 2026-12-15**
+
+[Close](../../project03-language-evolution/arc01-compiler-semantic-integrity/slice26-explicit-any-match-fallback-census/closing-report.md)
+records the narrow native rule, all 25 measured migrations and six Book
+sections at source `425d4c2d` and Book `72fd7b4b`. Eight production rows are verified.
+Both canonical source checks and actual native, warm-package and Book gates
+pass. Existing runtime flaws remain explicit. No broader open-value policy,
+public parity, constructor repair, integration or publication follows.
+
+**S26 production iteration authorized, 2026-12-15:**
+Operator reviewed the census and opens
+[iteration01](../../project03-language-evolution/arc01-compiler-semantic-integrity/slice26-explicit-any-match-fallback-census/cc-prompt-iteration01.md)
+for plain direct resolved:any source-fallback enforcement, all25measured
+migrations and6Book files, through independent local closure. Fresh dedicated
+source57182213/Book2c90; PE-01…08 open. Existing Some runtime mismatch is tracked
+separately. No broader open/public/nominal/library/ABI policy, promotion/push,
+parent closure or next implementation is authorized.
+
+**S26 census checkpoint, 2026-12-15:**
+[Independent result](../../project03-language-evolution/arc01-compiler-semantic-integrity/slice26-explicit-any-match-fallback-census/artifacts/checkpoint-report.md)
+measures25projected direct:any missing-fallback sites in20baseline-valid
+compiler inputs across13files, from1215actual inputs. Five census rows are
+verified, without live diagnostics or Book edits. Review caller fallback
+behavior and the4Book caller pages outside the future10§5/§7 teaching pair
+before authorizing implementation. No blanket all-unproved, public, nominal,
+library or ABI change; no next dispatch or publication follows this result.
+
+**S26 census opening, 2026-12-15:**
+[Project03 S26](../../project03-language-evolution/arc01-compiler-semantic-integrity/slice26-explicit-any-match-fallback-census/slice-plan.md)
+investigates direct explicit:any formal fallback migrations on isolated57182213,
+with read-only Book2c90 and future10§5/§7 pair. Five OC rows cover real native
+observation, full denominators, actual baseline candidate CLI validation and an
+independent Operator checkpoint. No enforcement, Book edit, all-unproved policy,
+promotion/push or new implementation follows before review. Earlier S25 delivery
+and broader open/public/nominal/imported/library/ABI owners remain distinct.
+
 **S25 compiler and Book promoted, 2026-12-15.**
 The [promotion receipt](../../project03-language-evolution/arc01-compiler-semantic-integrity/slice25-native-closed-match-coverage/artifacts/promotion-receipt.md)
 records release `57182213` and Book `2c90f1a8` for bounded native

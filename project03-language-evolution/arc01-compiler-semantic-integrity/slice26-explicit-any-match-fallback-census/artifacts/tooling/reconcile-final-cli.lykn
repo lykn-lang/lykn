@@ -1,0 +1,55 @@
+(func missing-count :args (:any unit) :returns :number
+  :body
+  (bind observations (if (= unit:stage "complete") unit:observations (array)))
+  (bind candidates (observations:filter
+    (fn (:any site)
+      (bind origin site:target:formal_origin)
+      (and (!= origin null) (= origin:shape "simple") (= origin:type "any")
+           (= site:source_fallbacks:unguarded 0)))))
+  candidates:length)
+
+(bind observed (JSON:parse (Deno:readTextFileSync (Deno:args:at 0))))
+(bind checked (JSON:parse (Deno:readTextFileSync (Deno:args:at 1))))
+(bind source-mode (= (Deno:args:at 2) "source"))
+(bind by-id (new Map))
+(for-of unit checked:units
+  (if (by-id:has unit:id)
+    (throw (new Error (template "duplicate checked unit " unit:id)))
+    (by-id:set unit:id unit)))
+
+(bind seen (new Set))
+(bind candidates (new Set))
+(bind totals (obj :complete 0 :stage-failed 0 :projected-units 0
+  :projected-sites 0 :accepted-units 0 :accepted-sites 0 :rejected-units 0 :rejected-sites 0))
+(for-of unit observed:units
+  (if (seen:has unit:id)
+    (throw (new Error (template "duplicate observed unit " unit:id)))
+    (seen:add unit:id))
+  (bind status (by-id:get unit:id))
+  (if (and source-mode (= status undefined))
+    (throw (new Error (template "missing native check " unit:id))))
+  (if (= unit:stage "complete")
+    (++ totals:complete)
+    (block
+      (++ totals:stage-failed)
+      (console:log "stage failed" unit:id unit:stage
+        (if (= status undefined) "not in candidate CLI scope" status:exit))))
+  (bind count (missing-count unit))
+  (if (> count 0)
+    (block
+      (if (= status undefined)
+        (throw (new Error (template "missing candidate CLI input " unit:id))))
+      (if (and (not source-mode) (!= count status:count))
+        (throw (new Error (template "document candidate count changed " unit:id))))
+      (candidates:add unit:id)
+      (++ totals:projected-units)
+      (+= totals:projected-sites count)
+      (if (= status:exit 0)
+        (block (++ totals:accepted-units) (+= totals:accepted-sites count))
+        (block (++ totals:rejected-units) (+= totals:rejected-sites count)))
+      (console:log "candidate" status:exit count unit:id))
+    null))
+
+(if (!= (if source-mode seen:size candidates:size) by-id:size)
+  (throw (new Error "checked and observed populations do not reconcile")))
+(console:log (JSON:stringify totals))

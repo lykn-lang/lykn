@@ -1,0 +1,54 @@
+(func proposed-sites :args (:any unit) :returns :number
+  :body
+  (bind observations (if (= unit:stage "complete") unit:observations (array)))
+  (bind selected (observations:filter
+    (fn (:any site)
+      (bind origin site:target:formal_origin)
+      (and (!= origin null) (= origin:shape "simple") (= origin:type "any")
+           (= site:source_fallbacks:unguarded 0)))))
+  selected:length)
+
+(func run-cli :args (:string cli :array argv :string root) :returns :any
+  :body
+  (bind command
+    (new Deno:Command cli
+      (obj :args argv :cwd root :stdout "piped" :stderr "piped")))
+  (command:outputSync))
+
+(bind target-dir (Deno:args:at 0))
+(bind source-root (Deno:args:at 1))
+(bind cli (Deno:args:at 2))
+(bind native (JSON:parse (Deno:readTextFileSync (template target-dir "/population-doc-native-report.json"))))
+(bind inputs (JSON:parse (Deno:readTextFileSync (template target-dir "/population-doc-native-request.json"))))
+(bind candidates (new Map))
+
+(for-of unit native:units
+  (bind count (proposed-sites unit))
+  (if (> count 0)
+    (candidates:set unit:id count)
+    null))
+
+(bind units (array))
+(bind decoder (new TextDecoder))
+(bind tested (new Set))
+(for-of unit inputs:units
+  (if (candidates:has unit:id)
+    (block
+      (bind index (+ units:length 1))
+      (bind original unit:source_path)
+      (bind context (original:slice 0 (original:lastIndexOf "/")))
+      (bind saved (template target-dir "/doc-native-candidate-" index ".lykn"))
+      (bind output (template target-dir "/doc-native-candidate-" index ".mjs"))
+      (Deno:writeTextFileSync saved unit:source)
+      (bind compiled (run-cli cli #a("compile" saved "--source-context-path" context "-o" output) source-root))
+      (tested:add unit:id)
+      (units:push
+        (obj :id unit:id :source_path original :saved_path saved
+          :count (candidates:get unit:id) :exit compiled:code
+          :stdout (decoder:decode compiled:stdout) :stderr (decoder:decode compiled:stderr)))
+      (console:log compiled:code unit:id "projected sites" (candidates:get unit:id)))
+    null))
+(if (!= tested:size candidates:size)
+  (throw (new Error "candidate input join is incomplete")))
+(Deno:writeTextFileSync (template target-dir "/doc-cli.json")
+  (JSON:stringify (obj :source_root source-root :baseline_cli cli :units units)))

@@ -1,0 +1,62 @@
+(func run-process :args (:string executable :array argv :string root) :returns :any
+  :body
+  (bind command
+    (new Deno:Command executable
+      (obj :args argv :cwd root :stdout "piped" :stderr "piped")))
+  (command:outputSync))
+
+(func require-process :args (:any result) :returns :any
+  :body
+  (if (not result:success)
+    (block
+      (bind decoder (new TextDecoder))
+      (throw (new Error (decoder:decode result:stderr))))
+    null)
+  result)
+
+(func file-hash :args (:string path :string root) :returns :string
+  :body
+  (bind digest (require-process
+    (run-process "/usr/bin/shasum" #a("-a" "256" path) root)))
+  (bind decoder (new TextDecoder))
+  (bind line (decoder:decode digest:stdout))
+  (bind parts (line:split " "))
+  (parts:at 0))
+
+(bind root (Deno:args:at 0))
+(bind cli (Deno:args:at 1))
+(bind output (Deno:args:at 2))
+(bind listing
+  (require-process
+    (run-process "/opt/homebrew/bin/git"
+      #a("ls-files" "-z" "--" "*.lykn" "*.lyk") root)))
+(bind commit
+  (require-process (run-process "/opt/homebrew/bin/git" #a("rev-parse" "HEAD") root)))
+(bind decoder (new TextDecoder))
+(bind listed (decoder:decode listing:stdout))
+(bind listed-paths (listed:split "\0"))
+(bind paths (listed-paths:filter (fn (:string path) (!= path ""))))
+(bind units (array))
+(bind failures (array))
+
+(for-of path paths
+  (bind absolute (template root "/" path))
+  (bind checked (run-process cli #a("check" absolute) root))
+  (units:push
+    (obj :id absolute :path path :sha256 (file-hash absolute root)
+      :exit checked:code
+      :stdout (decoder:decode checked:stdout)
+      :stderr (decoder:decode checked:stderr)))
+  (if (not checked:success)
+    (failures:push path)
+    null))
+
+(bind revision (decoder:decode commit:stdout))
+(Deno:writeTextFileSync output
+  (JSON:stringify
+    (obj :source_root root :source_head (revision:trim) :cli_sha256 (file-hash cli root)
+      :project_json_sha256 (file-hash (template root "/project.json") root)
+      :total units:length :accepted (- units:length failures:length)
+      :rejected failures:length :rejected_paths failures :units units)))
+(console:log units:length "source checks" (- units:length failures:length)
+  "accepted" failures:length "rejected" failures)

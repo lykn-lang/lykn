@@ -1,0 +1,9 @@
+(func object-formal :args (:object response) :returns :any
+  :body (match response
+          ((obj :code code) code)))
+
+(bind from-literal
+  (match (obj :code 9)
+    ((obj :code code) code)))
+
+(console:log (object-formal (obj :code 7)) from-literal)

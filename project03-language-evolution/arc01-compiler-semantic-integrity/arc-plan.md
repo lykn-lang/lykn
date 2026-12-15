@@ -1,7 +1,7 @@
 ---
 project: project03-language-evolution
 arc: arc01-compiler-semantic-integrity
-version: "0.36"
+version: "0.40"
 status: in-progress
 planned-release: unassigned
 depends-on: []
@@ -9,6 +9,45 @@ related: [project07-core-library-research]
 ---
 
 # Compiler semantic integrity
+
+## S26 accepted locally
+
+[S26 close](slice26-explicit-any-match-fallback-census/closing-report.md)
+delivers the narrow native fallback rule, all 25 measured migrations and six
+Book sections at source `425d4c2d` and Book `72fd7b4b`. All eight production rows are
+independently verified. Both canonical source checks and real native, package
+and Book gates pass. Known Some, Point and value-match throw limitations remain
+disclosed. No broader policy, CI-04/05, parent closure or publication is implied.
+
+## S26 production iteration opened — 2026-12-15
+
+Operator reviewed the measured migrations and authorizes
+[iteration01](slice26-explicit-any-match-fallback-census/cc-prompt-iteration01.md):
+plain direct resolved:any source-fallback enforcement, all25sites and6Book
+files, through independent local close. Eight PE rows open on fresh dedicated
+source57182213/Book2c90 homes. Broader subject/public/ABI/prelude policy stays
+held; no integration, publication, parent closure or next implementation.
+
+## S26 census complete; Operator review pending — 2026-12-15
+
+[Checkpoint](slice26-explicit-any-match-fallback-census/artifacts/checkpoint-report.md)
+independently verifies the five census OC rows:1215inputs,25projected sites in
+20currently accepted compiler inputs across13files. Direct plain:any remains
+the proposed boundary. The4affected Book caller pages lie outside future10§5/§7;
+caller behavior and ownership must be reviewed before implementation. Research
+is test-only, ordinary CLI output/diagnostics are unchanged, Book is read-only.
+No enforcement, next dispatch, CI-04/05, arc closure or publication is implied.
+
+## S26 planning and migration census only — 2026-12-15
+
+Operator opens [S26](slice26-explicit-any-match-fallback-census/slice-plan.md)
+for direct lexically resolved :any formal fallback planning/census, using the
+same Sol6.1 High CDC/Luna6 High CC. Exact source57182213 is isolated on a
+dedicated research branch; Book2c90 remains read-only. Five OC rows require
+actual native/extracted populations, baseline CLI-validated candidate units,
+concrete migrations and independent checkpoint. Future Book pair is10§5/§7.
+No enforcement, Book edit or broader unproved policy before Operator reviews
+results. No promotion/push/remote CI or next implementation is authorized.
 
 ## S25 compiler and Book promoted — 2026-12-15
 
@@ -721,6 +760,19 @@ publication, hosted CI, new dependencies, corpus scan or next unit is authorized
    implementation approval is inferred from this planning request.
 
 ## Version history
+
+2026-12-15 v0.40 — Accept S26 locally with exact candidates and independent
+evidence while retaining wider policy and publication gates.
+
+2026-12-15 v0.39 — Record Operator-approved S26 native enforcement/migrations
+and six-file Book iteration with eight independent production gates.
+
+2026-12-15 v0.38 — Record independently reconciled S26 migration census and
+the explicit Operator checkpoint; no live policy or parent gate closure.
+
+2026-12-15 v0.37 — Open S26's explicitly authorized planning/census only;
+record fixed direct-any boundary, exact inputs, five research rows and the
+Operator review gate before any enforcement or Book mutation.
 
 2026-12-15 v0.36 — Record S25's verified compiler and Book promotion after
 operator authorization. The arc and its parent obligations retain their scope.

@@ -1,0 +1,10 @@
+(func retain
+  :args (:any value)
+  :returns :any
+  :body
+  (match value
+    ((Unknown payload) 7)
+    (remaining remaining)))
+
+(console:log (= (retain null) null))
+(console:log (retain (obj :tag "Unknown" :payload 7)))

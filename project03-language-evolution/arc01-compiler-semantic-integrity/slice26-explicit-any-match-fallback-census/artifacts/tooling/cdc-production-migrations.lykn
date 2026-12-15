@@ -1,0 +1,131 @@
+(bind frozen "/private/tmp/lykn-s26-root-review/target")
+(bind output-root "/private/tmp/lykn-s26-cdc/target/migration-gate")
+(bind source-root "/private/tmp/lykn-p03-a01-s26-source")
+(bind book-root "/private/tmp/lykn-p03-a01-s26-book")
+(bind old-source "/private/tmp/lykn-p03-a01-s26-census")
+(bind old-book "/private/tmp/lykn-p03-a01-s25-book")
+(bind mode (Deno:args:at 0))
+(bind cli (Deno:args:at 1))
+(bind decoder (new TextDecoder))
+(bind message "non-exhaustive match: an explicit :any subject requires an unguarded fallback")
+
+(func read-json :args (:string path) :returns :any
+  :body (JSON:parse (Deno:readTextFileSync path)))
+
+(func dirname :args (:string path) :returns :string
+  :body (path:slice 0 (path:lastIndexOf "/")))
+
+(func current-path :args (:string path) :returns :string
+  :body
+  (if (path:startsWith old-source)
+    (template source-root (path:slice old-source:length))
+    (if (path:startsWith old-book)
+      (template book-root (path:slice old-book:length))
+      (do (throw (new Error "unrecognized original home"))))))
+
+(func missing-count :args (:any unit) :returns :number
+  :body
+  (bind observations (if (= unit:stage "complete") unit:observations (array)))
+  (bind selected (observations:filter (fn (:any site)
+    (bind origin site:target:formal_origin)
+    (and (!= origin null) (= origin:shape "simple") (= origin:type "any")
+      (= site:source_fallbacks:unguarded 0)))))
+  selected:length)
+
+(Deno:mkdirSync output-root (obj :recursive true))
+(if (= mode "prepare")
+  (block
+    (bind units (array))
+    (bind docs (new Set))
+    (for-of kind #a("source" "doc")
+      (bind report (read-json (template frozen "/population-" kind "-native-report.json")))
+      (bind request (read-json (template frozen "/population-" kind "-native-request.json")))
+      (bind inputs (new Map))
+      (for-of unit request:units (inputs:set unit:id unit))
+      (for-of observed report:units
+        (bind count (missing-count observed))
+        (if (> count 0)
+          (block
+            (bind input (inputs:get observed:id))
+            (if (= input undefined) (throw (new Error "candidate input is missing")))
+            (bind path (current-path input:source_path))
+            (bind saved (template output-root "/original-" units:length ".lykn"))
+            (if (= kind "source")
+              (if (!= input:source (Deno:readTextFileSync input:source_path))
+                (throw (new Error "frozen source file changed")))
+              (docs:add path))
+            (Deno:writeTextFileSync saved input:source)
+            (units:push
+              (obj :id input:id :kind kind :count count :original_path input:source_path
+                :current_path path :original_saved saved
+                :number (if (= kind "doc")
+                  (Number (input:id:slice (+ (input:id:lastIndexOf "#") 1))) null))))
+        null)))
+    (bind sites (units:reduce (fn (:number total :any unit) (+ total unit:count)) 0))
+    (if (or (!= units:length 20) (!= sites 25) (!= docs:size 8))
+      (throw (new Error "declared migration population does not reconcile")))
+    (Deno:writeTextFileSync (template output-root "/units.json") (JSON:stringify units))
+    (bind extraction (array))
+    (for-of path docs
+      (extraction:push
+        (obj :id path :source (Deno:readTextFileSync path)
+          :html false :fence_tags (if (path:startsWith book-root)
+            #a("lisp" "lykn") #a("lykn")))))
+    (Deno:writeTextFileSync (template output-root "/extract-request.json")
+      (JSON:stringify
+        (obj :report_path (template output-root "/extract-report.json") :units extraction)))
+    (console:log "prepared" units:length "units" sites "sites" docs:size "documents"))
+  (block
+    (if (not (or (= mode "original") (= mode "migrated")))
+      (throw (new Error "mode must be prepare, original or migrated")))
+    (bind units (read-json (template output-root "/units.json")))
+    (bind extracted (new Map))
+    (if (= mode "migrated")
+      (block
+        (bind report (read-json (template output-root "/extract-report.json")))
+        (if (!= report:units:length 8) (throw (new Error "wrong extraction population")))
+        (for-of doc report:units
+          (for-of snippet doc:observation:blocks
+            (if (!= snippet:compiler_source null)
+              (extracted:set (template doc:id "#" snippet:number) snippet:compiler_source))))))
+    (bind results (array))
+    (bind totals (obj :units 0 :sites 0 :accepted 0 :rejected 0 :diagnostics 0 :mismatches 0))
+    (for-of unit units
+      (bind context (if (= mode "original") unit:original_path unit:current_path))
+      (bind input
+        (if (= unit:kind "source") context
+          (if (= mode "original") unit:original_saved
+            (do
+              (bind source (extracted:get (template unit:current_path "#" unit:number)))
+              (if (= source undefined) (throw (new Error "migrated candidate fence disappeared")))
+              (bind saved (template output-root "/migrated-" results:length ".lykn"))
+              (Deno:writeTextFileSync saved source)
+              saved))))
+      (bind output (template output-root "/" mode "-" results:length ".mjs"))
+      (bind argv #a("compile" input))
+      (if (= unit:kind "doc") (argv:push "--source-context-path" (dirname context)))
+      (argv:push "-o" output)
+      (bind command (new Deno:Command cli
+        (obj :args argv :cwd source-root :stdout "piped" :stderr "piped")))
+      (bind compiled (command:outputSync))
+      (bind stderr (decoder:decode compiled:stderr))
+      (bind message-parts (stderr:split message))
+      (bind error-parts (stderr:split "error:"))
+      (bind diagnostics (- message-parts:length 1))
+      (bind errors (- error-parts:length 1))
+      (bind okay (if (= mode "original")
+        (and (= compiled:code 1) (= diagnostics unit:count) (= errors unit:count))
+        (and (= compiled:code 0) (= diagnostics 0))))
+      (++ totals:units)
+      (+= totals:sites unit:count)
+      (+= totals:diagnostics diagnostics)
+      (if compiled:success (++ totals:accepted) (++ totals:rejected))
+      (if (not okay) (++ totals:mismatches))
+      (results:push (obj :id unit:id :input input :context context :argv argv
+        :count unit:count :exit compiled:code :diagnostics diagnostics :errors errors
+        :okay okay :stdout (decoder:decode compiled:stdout) :stderr stderr))
+      (console:log mode compiled:code diagnostics unit:count unit:id))
+    (Deno:writeTextFileSync (template output-root "/" mode "-results.json")
+      (JSON:stringify (obj :cli cli :source_root source-root :totals totals :units results)))
+    (console:log (JSON:stringify totals))
+    (if (> totals:mismatches 0) (throw (new Error "native migration gate failed")))))
