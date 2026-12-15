@@ -3,7 +3,7 @@ project: project03-language-evolution
 arc: arc04-qualified-adts
 slice: slice10-typed-boundary-prerequisites
 status: active
-version: "1.11"
+version: "1.12"
 depends-on: [slice08-native-resolved-owner-case-unit, slice09-public-resolved-owner-case-unit]
 ---
 
@@ -60,6 +60,18 @@ based on published `release/0.6.x` at `c6593d20`. Eligibility covers
 single-clause async `func` and `fn` with a supported typed object path
 and no own hoisted body declarations. Async hoists, generators and
 typed projections reached through array iteration remain open.
+[Release promotion](artifacts/release-formal-projection.md)
+published these ordinary and bounded async increments on
+`release/0.6.x` at `5edc13c3` after independent validation
+in the release checkout.
+[Delivery 06](cc-prompt-iteration06.md) opens async body hoists
+from `5edc13c3` in the existing task worktree on
+`codex/adt-typed-boundaries-08`. Luna 6 High implements and
+Sol 6.1 High independently reviews. The original async callable
+owns parameter initialization and promise settlement. The
+body block supplies the separate hoist environment using exact
+declaration ownership and a copied parameter only where the
+original body binding requires it.
 
 Luna completed the source and fixture intake. Sol independently checked
 the source and Book pins, existing predicate and assertion paths, and
