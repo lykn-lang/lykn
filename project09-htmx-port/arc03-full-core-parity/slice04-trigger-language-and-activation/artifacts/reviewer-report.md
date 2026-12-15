@@ -662,3 +662,61 @@ must stop here; no ESM/classic replay, new variant, source edit or rerun is
 authorized by this report. Even with a scope decision, all remaining original
 S04 witnesses and independent full TR-01 through TR-06 acceptance remain
 required. Timed S11 stays gated on full S04 acceptance.
+
+### Approved same-byte ESM/classic replay and semantic completion review
+
+The Operator approved keeping the two early-XHR observations as failed
+diagnostics while requiring all 37 original assertions plus the held-body,
+origin, release and final-completion behavior. The decision is recorded in
+planning `66e659156d5b0d1f8103b44a34425b45ab539fe0`. Root replayed ESM and
+classic on the same clean source, generated modules and server bytes pinned at
+`64fad26585cd05e5af600196081708890e6c62ef`. I independently checked the raw
+four-request histories for both pages: each has GET owners a,b,a,b, the same
+per-mode/case URL, exact target, empty request body and four manual releases.
+The root receipt snapshot SHA-256 is
+`2a7f3845297e5c67c6dfb92d24ce8e4e7b241d03a95ebab1352121d28f14183b`.
+
+Each page used one native Run and eight authored DOM clicks. All 37 prior
+assertions passed in both modes. The two held-body target checks passed, with
+both origin requests pending before the first release, then the first pair
+manual before the second pair; the second target checkpoint was
+`Requests: 2`. Synchronous and wire owner sequences were a,b then a,b,a,b.
+Both original manual-release composites passed, and the real target displayed
+`Requests: 1` through `Requests: 4` in order. The two explicitly approved
+early-XHR diagnostic rows remained failed in both modes with their earlier
+empty pre-release snapshots. The page's literal raw totals are **ESM 39/42**
+and **classic 40/42**; neither page is reported as Complete or as 42/42.
+
+The ESM page has one additional raw false row,
+`TR01-changed-111-header-framing-timing`: the first native readyState 2 and
+readyState 4 observations
+share `performance.now() == 12430.39999961853` ms, so the emitted predicate
+`bodyAt > headersAt` is false. The same XHR row was created at state 2 with
+`bodyReadyState: null`, then mutated by the real state 4 callback; all four rows
+recorded the actual response headers and state 4 completion. The other three
+ESM timestamp differences were approximately 0.40, 0.20 and 0.30 ms. Classic's
+four differences were 0.20, 0.20, 0.20 and 0.30 ms, so its timing predicate passed.
+
+I preserve the ESM row's raw failure. I assess the required final-completion
+behavior as observed in both modes because the real XHR transitions to
+readyState 4 and the ordered target response text completed; a positive
+clock-resolution delta is not part of the source behavior or the Operator's
+same-byte condition. The [High Resolution Time specification](https://www.w3.org/TR/hr-time/)
+permits coarsened timestamps and requires chronological differences to be
+nonnegative, not strictly positive. The [XMLHttpRequest states table](https://xhr.spec.whatwg.org/#states)
+defines HEADERS_RECEIVED as state 2 and DONE as state 4, without requiring a
+strictly positive difference between their timestamps. Therefore the false
+`bodyAt > headersAt` predicate does not demonstrate an incomplete body or
+product failure. This semantic judgment does not turn the raw ESM row green,
+reclassify it as one of the two approved early-XHR diagnostics, erase its
+value, or claim the browser page passed.
+
+Under the explicit same-byte scope, I accept the bounded required behavior in
+both candidate modes: all 37 original assertions, held-body and pending-origin
+checks, release sequence and final XHR/body completion are supported. The two
+early-XHR rows remain failed diagnostics, and the ESM strict-positive-timestamp
+row remains a separate failed raw measurement predicate whose underlying
+completion condition is proven. This bounded acceptance allows the already
+approved continuation on the unchanged source to the remaining original S04
+witness groups. It closes no TR row, does not accept the full 45+15 body map,
+and does not authorize timed S11 before independent full S04 acceptance.
