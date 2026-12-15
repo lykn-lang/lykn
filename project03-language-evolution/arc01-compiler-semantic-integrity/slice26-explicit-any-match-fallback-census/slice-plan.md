@@ -2,14 +2,48 @@
 project: project03-language-evolution
 arc: arc01-compiler-semantic-integrity
 slice: slice26-explicit-any-match-fallback-census
-version: "1.1"
-status: census-complete-awaiting-operator
+version: "1.2"
+status: in-progress
 planned-release: unassigned
 depends-on: [slice25-native-closed-match-coverage]
 related: [project11-adt-research]
 ---
 
 # Explicit-any match fallback: planning and migration census
+
+## Production iteration authorized — 2026-12-15
+
+Operator reviewed the census and authorizes native enforcement for plain direct
+resolved:any formals, all25measured migrations, and the6Book files (10§5/§7
+plus2§3/20§6/36§4/37§3), through independent local closure. Same Sol6.1 High
+CDC/Luna6 High Rust-principal CC; root supplies distinct native/package checks
+and in-app Book reading. The current assignment is
+[iteration01](cc-prompt-iteration01.md), with PE-01…08 open in the ledger.
+The prior OC rows/checkpoint remain verified historical census evidence.
+
+Fresh source home `/private/tmp/lykn-p03-a01-s26-source`, branch
+`codex/p03-a01-s26-native-fallback`, exact5718221306e695cb4cc4d126e5c3e570d6d1f2a7;
+fresh Book `/private/tmp/lykn-p03-a01-s26-book`, branch
+`codex/p03-a01-s26-fallback-book`, exact2c90f1a8df4e7d0c03d03c0ff33f1fd4841decd5.
+Both were verified clean; old census homes are read-only history. No promotion,
+integration, push, hostedCI or next implementation is authorized.
+
+CDC inspected the actual fresh source/Book baseline and applied Rust owned
+scope/borrowed AST/moved diagnostics and testing's real substrate/proportionate
+proof guidance. The recipe uses existing lexical/retention events, a small
+eligible-formal state and a separate source-fallback diagnostic. It does not
+run pattern-derived legacy validation anew in those nested:any positions;
+unknown/imported constructor contexts with a fallback remain accepted. Closed
+proof invalidation cannot erase the independent open requirement. All25caller
+choices are explicit contextual Error fallbacks, preserving existing valid
+results; no annotation changes evade the rule. Some runtime availability is
+separately tracked by root's D-2612-SOME, not repaired here.
+
+Author readiness: source fit, binding behavior, file/route recipe, migration
+ownership, diagnostic text and test oracles are resolved. CC may choose private
+mechanics while preserving this contract. The production endpoint is clean
+local source/Book candidates, independent gates/close and retrospective, with
+no automatic continuation beyond S26.
 
 ## Census checkpoint — 2026-12-15
 
@@ -24,7 +58,7 @@ require reviewed ownership before implementation. No enforcement/Book edit is
 authorized by completing this census. Await Operator review of the concrete
 migrations and narrow selector; no next implementation dispatch follows.
 
-## Current authority and endpoint — 2026-12-15
+## Historical census authority and endpoint — 2026-12-15
 
 Operator authorizes **planning and migration census only** for direct,
 lexically resolved `:any` formals. No enforcement or Book edits may begin

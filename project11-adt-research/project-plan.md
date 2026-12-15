@@ -1,12 +1,21 @@
 ---
 project: project11-adt-research
 status: active
-version: "1.17"
+version: "1.18"
 planned-release: null
 related: [project03-language-evolution, project07-core-library-research, project08-maintenance, project09-htmx-port]
 ---
 
 # Lykn ADT research
+
+## Explicit-any native component authorized — 2026-12-15
+
+Operator reviewed S26's25projected migrations and opens
+[production iteration01](../project03-language-evolution/arc01-compiler-semantic-integrity/slice26-explicit-any-match-fallback-census/cc-prompt-iteration01.md)
+for plain direct resolved:any source fallbacks and6paired Book files through
+independent local close. Eight PE rows are open. Some runtime constructors are
+separately tracked; broader agreement/research/public/library/ABI/human gates
+remain open. No promotion/publication or next implementation is authorized.
 
 ## Explicit-any census ready for review — 2026-12-15
 
@@ -233,6 +242,9 @@ subject evidence rules and future acceptance cases. Current compiler behavior
 is preserved in the audit. Implementation remains on hold.
 
 ## Version history
+
+- 2026-12-15 v1.18 — Record S26's Operator-approved narrow enforcement,
+  measured migrations and expanded six-file Book scope through local close.
 
 - 2026-12-15 v1.17 — Record S26's reconciled census, concrete compatibility
   footprint and held implementation/Book ownership decision.

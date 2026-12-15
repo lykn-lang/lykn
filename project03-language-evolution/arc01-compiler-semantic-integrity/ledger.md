@@ -1,5 +1,10 @@
 # Arc01 compiler semantic integrity ledger
 
+2026-12-15 [S26 iteration01](slice26-explicit-any-match-fallback-census/cc-prompt-iteration01.md):
+Operator accepts migration scope and opens PE-01…08 for plain:any native
+enforcement,25caller migrations and6Book files through independent local close.
+CI-04/05, broader policy and parent/publication gates remain separate.
+
 2026-12-15 [S26 Operator checkpoint](slice26-explicit-any-match-fallback-census/artifacts/checkpoint-report.md):
 OC-01…05 verified for census only;25projected sites in20baseline-valid inputs
 across13files. Future enforcement/migrations and Book ownership await review;

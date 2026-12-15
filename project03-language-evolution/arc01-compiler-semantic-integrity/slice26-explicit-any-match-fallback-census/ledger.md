@@ -1,5 +1,24 @@
 # S26 census/checkpoint ledger
 
+## Current production iteration01
+
+Operator reviewed OC checkpoint654bac0c and explicitly opens these production
+rows. [Iteration01](cc-prompt-iteration01.md) owns the exact behavior, paths,
+gates and local-only endpoint; the census rows below remain verified history.
+
+| ID | Criterion | Verify | Status | Evidence/limit |
+| --- | --- | --- | --- | --- |
+| PE-01 | Plain direct resolved:any formals require source fallback, including lexical capture; shadows/aliases/other formal shapes stay outside | Real native red/green and direct/capture/shadow/default/rest/destructured/raw/expanded-macro controls | open | No all-unproved or text-derived domain selector |
+| PE-02 | Unguarded wildcard/binding counts; guarded-only remains partial; one actionable Error at match span | Exact diagnostic/span/suggestion controls; null binding fallback; literal-true guard; unknown-constructor+fallback preservation | open | No new legacy pattern validation/reachability traversal |
+| PE-03 | All existing retained native match regions receive the scoped check | Existing visitor region suite plus applicable:any variants; real macro0:0; quote/bound-head/default writer/conditional controls | open | No emitter/walker redesign or broader provenance |
+| PE-04 | Existing closed proof, warnings and accepted runtime behavior remain compatible | S23/S24/S25 controls, whole accepted JS/runtime parity in both modes, opaque-eval/guard open-policy discriminator | open | Closed-proof invalidation cannot erase open requirement |
+| PE-05 | All25measured sites migrate explicitly across5source files/4guides/4Book caller pages | Original25negative replay; actual refreshed migrated inputs compile0; preserve valid outputs and record extra embedded-test migrations | open | Some runtime issue separately tracked, no prelude repair |
+| PE-06 | Native user routes propagate rejection independently of assertions and cached outputs | check/compile/stripped compile, real warm build/dist/run positive/negative consumer evidence | open | No public/browser/build--browser parity promise |
+| PE-07 | Six paired Book files teach the scoped rule and caller migrations truthfully | Actual native examples/outputs/negatives, targeted real doctests, configured HTML/EPUB/test-build, independent in-app reading | open | No fake KV service; distinguish snippet context/compile from runtime |
+| PE-08 | Required source checks and independent local close are complete | CC and CDC canonical make check; code review, clean exact-path local commits, closing report/retrospective | open | No promotion/push/remoteCI/next opening or parent closure |
+
+## Historical census checkpoint
+
 Five rows govern the authorized planning/census assignment only. No row claims
 enforcement, Book implementation or the broader open-value agreement. Final
 checkpoint must return findings to Operator before any such work.

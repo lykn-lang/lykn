@@ -1,5 +1,10 @@
 # Project11 verification ledger
 
+2026-12-15: [S26 production iteration](../project03-language-evolution/arc01-compiler-semantic-integrity/slice26-explicit-any-match-fallback-census/cc-prompt-iteration01.md)
+opens PE-01…08 after Operator review: native plain:any fallback enforcement,
+25migrations and6Book files. Some runtime/prelude repair remains separately
+tracked; broader contract and publication/human gates do not close.
+
 2026-12-15: [Project03 S26 checkpoint](../project03-language-evolution/arc01-compiler-semantic-integrity/slice26-explicit-any-match-fallback-census/artifacts/checkpoint-report.md)
 verifies five census-only OC rows at57182213/Book2c90:25sites in20baseline-valid
 inputs,13files. Explicit fallback migrations and4additional Book caller pages

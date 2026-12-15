@@ -1,7 +1,7 @@
 ---
 project: project03-language-evolution
 status: research
-version: "1.89"
+version: "1.90"
 planned-release: "0.7.0"
 depends-on: ["project02-language-toolchain-alignment"]
 blocks: []
@@ -9,6 +9,15 @@ related: ["project04-c-lang", "project07-core-library-research"]
 ---
 
 # Language evolution
+
+## Arc01 S26 production iteration authorized — 2026-12-15
+
+Operator reviewed the census and opens
+[iteration01](arc01-compiler-semantic-integrity/slice26-explicit-any-match-fallback-census/cc-prompt-iteration01.md)
+for the narrow plain:any native fallback check,25migrations and6Book files.
+Eight PE rows require real source/routes/Book and independent local acceptance.
+No broader provenance, public/library/ABI/prelude change, promotion or next
+implementation follows this bounded authority.
 
 ## Arc01 S26 census checkpoint; enforcement held — 2026-12-15
 
@@ -1291,6 +1300,9 @@ with their source and status distinctions. A future
 implementation definition of done is not established by this migration.
 
 ## Version history
+
+- 2026-12-15 v1.90 — Open Operator-approved S26 production iteration and its
+  measured caller/six-file Book scope, retaining independent local-only gates.
 
 - 2026-12-15 v1.89 — Roll up independently reconciled S26 census, concrete
   migration footprint and held Operator decision; no implementation opening.

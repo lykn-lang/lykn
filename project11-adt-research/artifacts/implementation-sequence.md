@@ -1,5 +1,14 @@
 # ADT implementation sequence across Projects 03 and 11
 
+**S26 production iteration authorized, 2026-12-15:**
+Operator reviewed the census and opens
+[iteration01](../../project03-language-evolution/arc01-compiler-semantic-integrity/slice26-explicit-any-match-fallback-census/cc-prompt-iteration01.md)
+for plain direct resolved:any source-fallback enforcement, all25measured
+migrations and6Book files, through independent local closure. Fresh dedicated
+source57182213/Book2c90; PE-01…08 open. Existing Some runtime mismatch is tracked
+separately. No broader open/public/nominal/library/ABI policy, promotion/push,
+parent closure or next implementation is authorized.
+
 **S26 census checkpoint, 2026-12-15:**
 [Independent result](../../project03-language-evolution/arc01-compiler-semantic-integrity/slice26-explicit-any-match-fallback-census/artifacts/checkpoint-report.md)
 measures25projected direct:any missing-fallback sites in20baseline-valid

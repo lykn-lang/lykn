@@ -1,7 +1,7 @@
 ---
 project: project03-language-evolution
 arc: arc01-compiler-semantic-integrity
-version: "0.37"
+version: "0.38"
 status: in-progress
 planned-release: unassigned
 depends-on: []
@@ -9,6 +9,15 @@ related: [project07-core-library-research]
 ---
 
 # Compiler semantic integrity
+
+## S26 production iteration opened — 2026-12-15
+
+Operator reviewed the measured migrations and authorizes
+[iteration01](slice26-explicit-any-match-fallback-census/cc-prompt-iteration01.md):
+plain direct resolved:any source-fallback enforcement, all25sites and6Book
+files, through independent local close. Eight PE rows open on fresh dedicated
+source57182213/Book2c90 homes. Broader subject/public/ABI/prelude policy stays
+held; no integration, publication, parent closure or next implementation.
 
 ## S26 census complete; Operator review pending — 2026-12-15
 
@@ -736,6 +745,9 @@ publication, hosted CI, new dependencies, corpus scan or next unit is authorized
    implementation approval is inferred from this planning request.
 
 ## Version history
+
+2026-12-15 v0.38 — Record Operator-approved S26 native enforcement/migrations
+and six-file Book iteration with eight independent production gates.
 
 2026-12-15 v0.37 — Record independently reconciled S26 migration census and
 the explicit Operator checkpoint; no live policy or parent gate closure.

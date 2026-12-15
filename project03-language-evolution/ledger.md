@@ -1,5 +1,10 @@
 # project03-language-evolution ledger
 
+2026-12-15 [Arc01 S26 production iteration](arc01-compiler-semantic-integrity/slice26-explicit-any-match-fallback-census/cc-prompt-iteration01.md):
+eight PE rows open after Operator reviewed census; native plain:any fallback,
+all25migrations and6Book files authorized through independent local close.
+Broader project/arc, public/policy and publication gates remain unchanged.
+
 2026-12-15 [Arc01 S26 checkpoint](arc01-compiler-semantic-integrity/slice26-explicit-any-match-fallback-census/artifacts/checkpoint-report.md):
 five census OC rows verified;25sites/20baseline-valid inputs across13files.
 Operator reviews narrow enforcement/migrations and additional Book ownership
