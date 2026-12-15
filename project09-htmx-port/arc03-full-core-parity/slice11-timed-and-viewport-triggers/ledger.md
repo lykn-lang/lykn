@@ -29,3 +29,16 @@ The root primary receipt SHA256 is
 Distinct bounded review follows that exact packet. The remaining original work
 continues under cc-prompt-remaining-timed-witnesses.md; no TT row or full-core
 status changes and no source-correction history disappears.
+
+First-batch bounded review (corrected report f17cb9f0) now supports the actual
+load/filter, positive/zero interval and native-control observations at111b.
+Retained passive trace scalars supply996 initial Load Me!→Loaded!,1004 initial/
+final unchanged,271/1343 0→1→2,770 final Requests: 2,839's immediate delayed
+states and both zero1→2→3→4 chains; these are actual old-receipt observations,
+not new automated rows or reruns. There remain18 automated checks and17 automated
+GETs per mode, plus separately attributed native/poll/incidental classes.
+Exact111b no-dist suite and canonical Make pass; initial sandbox-only subprocess
+failures remain preserved. Latest root primary SHA256 is
+85ca4478d36478d418ea1bdde3ebcbb312f8a02b93e34ba687c4ea4041423598.
+All six TT rows remain open for remaining original work and final full review.
+The source-correction and diagnostic history is unchanged.

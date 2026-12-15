@@ -105,6 +105,39 @@ document observer. Both controls emitted an actual `htmx:trigger` and
 click at the document bubble phase. These are the native 100 ms adaptation;
 original positive 10 ms bursts have their own 10 automated checks above.
 
+The retained browser trace also shows the positive throttle's second
+terminal rendered marker. All entries below are real `htmx:afterSwap`
+observations from the original run on target `throttle` and status 200.
+The rightmost column records the original 10 ms positive delay's same-task
+click timestamp and first htmx trigger timestamp. Times are raw browser
+`performance.now` milliseconds. No follow-up interaction or run was needed.
+
+| Mode | `Requests: 1` | `Requests: 2` | Delay input → delayed delivery |
+| --- | ---: | ---: | --- |
+| Pinned upstream | 10148 | 10201.39999961853 | 10201.60000038147 → 10212.29999923706 |
+| Actual staged ESM | 647.6000003814697 | 701.5 | 701.5 → 711.8999996185303 |
+| Genuine classic IIFE | 648.1000003814697 | 701.7999992370605 | 701.8999996185303 → 712.5 |
+
+Reading the same stored trace resolves additional original scalar assertions.
+The positive 996 subject had `Load Me!` at `htmx:afterProcessNode` and at
+the actual 200 `htmx:beforeSwap`, then `Loaded!` at `htmx:afterSwap` in all
+modes. The negative 1004 subject had `Load Me!` at `htmx:afterProcessNode`,
+no swap events, zero requests and the final observed `Load Me!` marker in
+all modes. The full observed swap sequences below matched in all three modes.
+Each swap event in this table has status 200. Numbers stand for the literal
+`Requests: <number>` marker, and empty means literal empty text.
+
+| Cases | Ordered beforeSwap text | Ordered afterSwap text |
+| --- | --- | --- |
+| 271 and 1343 | 0, 1 | 1, 2 |
+| 770 and 839 | empty, 1 | 1, 2 |
+| 808 and 874 | empty, 1, 2, 3 | 1, 2, 3, 4 |
+
+The actual initial `htmx:configRequest` for 996, 271 and 1343 had undefined
+`triggeringEvent` in all three modes. The second config event for each
+two-request load/click subject had `triggeringEvent.type` equal to `click`.
+All six poll config events per mode also had undefined `triggeringEvent`.
+
 After all terminal cues I independently read all 84 real receiver histories.
 Each row had its expected mode, run and key, contiguous sequence and numeric
 origin timestamp. Every request was GET, empty body. Each mode had 17
@@ -119,3 +152,14 @@ cancellation/no-swap behavior, fixed reveal and the remainder of the viewport,
 inserted load and API/wildcard follow-through. Poll source status and the
 incidental fixed GET have their raw evidence above. This is partial native
 execution, with full timed-slice review and an exact final gate still pending.
+
+I ran independent stock gates on the exact clean `111b5078` test pin after
+completing this batch. The first sandboxed standalone run found 1,647 passes,
+76 steps and 15 failures. Those Rust-backed compiler cases all hit the same
+subprocess I/O permission error. The preserved log is
+`s11-111b5078-no-dist-test-suite.log`. With the established native subprocess
+permissions, the real `target/lykn/dist`-absent standalone suite passed all
+1,662 tests and 76 steps. Canonical `make check` then passed its build, lint
+and test stages, including 482 documentation tests. Both exited 0 and
+the exact checkout remained clean. The passing logs are
+`s11-111b5078-no-dist-test-suite-native.log` and `s11-111b5078-make-check.log`.
