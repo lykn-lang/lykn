@@ -3,7 +3,7 @@ project: project03-language-evolution
 arc: arc04-qualified-adts
 slice: slice10-typed-boundary-prerequisites
 status: active
-version: "1.20"
+version: "1.21"
 depends-on: [slice08-native-resolved-owner-case-unit, slice09-public-resolved-owner-case-unit]
 ---
 
@@ -135,9 +135,10 @@ The Operator paused D09 and D10 to reconsider the approach and prompt
 construction. Both contexts stopped with no tracked changes and no runtime
 mechanism evidence. The issued prompts remain preserved as paused history.
 
-The current source assignment is [delivery 11](cc-prompt-iteration11.md).
-A fresh Luna 6 High Rust CC inventories actual nested formal positions and
-route outcomes without a preferred mechanism. CDC and root independently
+The current source assignment is [delivery 13](cc-prompt-iteration13.md), a
+focused evidence repair of [delivery 11](cc-prompt-iteration11.md). Initial
+inventory is returned for correction of the async observer, evidence attribution,
+coverage labels and scoped command receipts. CDC and root independently
 compare findings before design comparison and any emitter mutation.
 [Delivery 12](cc-prompt-iteration12.md) gives the existing void preparation
 context a shorter separate evidence task. It retains its direct grep capture
@@ -163,8 +164,9 @@ Their delivery records retain the individual issue and verification history.
 | `cc-prompt-iteration08.md` | iteration07 | Catch overlaps and direct function duplicates, accepted task checkpoint |
 | `cc-prompt-iteration09.md` | iteration08 | Issued 2026-12-15, paused by Operator before mechanism execution |
 | `cc-prompt-iteration10.md` | iteration09 | Issued 2026-12-15, paused after reads and direct candidate search |
-| `cc-prompt-iteration11.md` | iteration09 | Issued 2026-12-15 after reset, unprimed position inventory, active |
+| `cc-prompt-iteration11.md` | iteration09 | Issued 2026-12-15 after reset, returned for evidence correction |
 | `cc-prompt-iteration12.md` | iteration10 | Issued 2026-12-15 after reset, void and Book leaf preparation, active |
+| `cc-prompt-iteration13.md` | iteration11 | Issued 2026-12-15, inventory evidence repair, active |
 
 ## Outcome
 
@@ -226,6 +228,9 @@ lands. S11 supplies nominal examples and the broader audit remains with
 Arc06.
 
 ## Version history
+
+- 2026-12-15 v1.21. Return the initial inventory for focused evidence
+  correction without extending the topology search or enabling product changes.
 
 - 2026-12-15 v1.20. Preserve the Operator pause and issue the approved reset.
   Inventory actual formal positions independently of mechanism generation,
