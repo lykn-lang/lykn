@@ -267,3 +267,86 @@ source uses `htmx.on/off` to install/remove the listener; native event
 observation can establish the S05 event semantics, but does not silently close
 the exact public `htmx.on/off` method assertions owned by API09. B remains
 unaccepted until all 49 declarations and any mixed owners have exact evidence.
+
+## C source and assertion preparation
+
+**Status:** preparatory source/contract map, not a C implementation review or
+acceptance. The C population is 26 declarations: validation 15, confirm 7,
+prompt 2, request 2, plus the six carried parameters assertions documented
+above. No C behavior has been executed here.
+
+| File:line | Assertion to preserve | Scope/evidence boundary |
+| --- | --- | --- |
+| `validation.js:11` | Required empty form blocks request; a valid value then swaps. | Use source `hx-trigger="click"` so the library validation path runs; record zero then one real request and both DOM states. |
+| `validation.js:28` | `novalidate` skips library validation and request proceeds. | Native click-triggered request. |
+| `validation.js:41` | Invalid form does not block an indirect child-button request. | Distinguish direct form submission from button-owned request. |
+| `validation.js:55` | `formnovalidate` submitter skips validation. | Retain real submitter and native form-associated behavior. |
+| `validation.js:69` | Pattern-invalid value blocks; valid matching value proceeds. | Actual `ValidityState`/request/DOM transitions. |
+| `validation.js:87` | `setCustomValidity` error blocks; clearing it permits request. | Native validity API. |
+| `validation.js:105` | Custom validity is checked on unticked checkbox. | Form-element validation is not reduced to successful-control inclusion. |
+| `validation.js:123` | Custom validity is checked on unselected radio group. | Same control-validation distinction. |
+| `validation.js:141` | Validation event handler can set custom validity and block until value changes. | Exact `_hyperscript` host method stays API09 if not executed; native validation/event semantics remain C. |
+| `validation.js:161` | `htmx:validation:failed` fires on invalid control. | Assert real event and no request. Exact `htmx.on/off` method calls remain API09. |
+| `validation.js:179` | With reporting enabled, first invalid control is focused and browser reports validity. | Real focus baseline and native validity UI/state; exact `htmx.on/off` caller remains API09. |
+| `validation.js:201` | With reporting disabled, no focus/reporting occurs. | Assert against actual pre-run `activeElement`, not assumed BODY; exact `htmx.on/off` caller remains API09. |
+| `validation.js:222` | Preventing `validation:failed` suppresses reportValidity/focus. | Real cancelable event and native focus result; exact `htmx.on/off` caller remains API09. |
+| `validation.js:245` | `validation:halted` contains one actual error with control identity and `valueMissing`. | Error payload after configRequest and before request send; exact `htmx.on/off` caller remains API09. |
+| `validation.js:265` | `hx-validate=true` validates a single input: invalid pattern values do not swap, valid does. | Single-owner validation is distinct from form submission. |
+| `hx-confirm.js:14` | Accepted native confirm allows request and response swap. | Original test stubs `window.confirm`; acceptance evidence must use a real native dialog, not that stub. |
+| `hx-confirm.js:24` | Cancelled native confirm prevents request and leaves content unchanged. | Real dialog cancel plus attributable zero origin requests. |
+| `hx-confirm.js:34` | Confirm text is the `hx-confirm` value. | Observe native dialog text/action. |
+| `hx-confirm.js:44` | `htmx:confirm` listener can prevent default and call `issueRequest()`; built-in confirm still occurs. | Preserve callback/order semantics; exact `htmx.on/off` caller remains API09. |
+| `hx-confirm.js:58` | `htmx:confirm` detail carries the question. | Real event detail scalar; exact `htmx.on/off` caller remains API09. |
+| `hx-confirm.js:71` | `issueRequest(true)` skips built-in confirm and request proceeds. | Distinguish explicit skip from cancel; exact `htmx.on/off` caller remains API09. |
+| `hx-confirm.js:89` | Confirm event fires without `hx-confirm`, with `question: null`; handler may issue request without opening confirm. | Event-without-attribute case; exact `htmx.on/off` caller remains API09. |
+| `hx-prompt.js:11` | Accepted prompt response is sent in `HX-Prompt`. | Original test replaces `window.prompt`; native prompt evidence required. |
+| `hx-prompt.js:25` | Cancel (`null`) prevents request and leaves content unchanged. | Real dialog cancel plus attributable zero request. Empty string acceptance remains source behavior but is not an extra declaration here. |
+| `hx-request.js:11` | Short `hx-request` timeout emits timeout and leaves target unchanged. | Original external URL is not to be replayed. Use a benign controlled local delayed HTTP response; timeout lifecycle ownership is shared with Arc06. Exact `htmx.on` caller remains API09. |
+| `hx-request.js:28` | `noHeaders` omits htmx's `HX-Request` header while request still completes. | Browser-managed transport headers are separate from htmx-authored headers. |
+
+The validation call chain is `getInputValues` → `processInputValue` →
+`validateElement` (`src/htmx.js:3575–3652`). Direct form validation is enabled
+when `noValidate` is false, or for an owner with `hx-validate="true"`; a
+tracked submitter with `formNoValidate` disables that path. Form processing
+validates `form.elements`, including unchecked controls that are not successful
+values. For each `willValidate` element, source emits `htmx:validation:validate`
+before `checkValidity`; failure emits cancelable `htmx:validation:failed`, and
+only the first unprevented failure invokes `reportValidity` when configured.
+Errors are collected; after `configRequest`, nonempty errors emit
+`htmx:validation:halted` and prevent XHR send. This is why the original
+click-triggered form cases must remain library-owned, while cases specifically
+about normal form-associated submit controls retain real browser submission
+semantics.
+
+Request-option source uses `getValuesForElement(elt, 'hx-request')` and then
+`requestAttrValues.noHeaders`; timeout/credentials use source `||` precedence
+before assigning native XHR properties. The original 1 ms timeout declaration
+points at `https://hypermedia.systems`; do not contact that endpoint. A local
+real HTTP response held past the timeout can establish the authorized benign
+equivalent while the lifecycle event/DOM/zero-swap is observed; full timeout
+coordination remains Arc06.
+
+Confirmation and prompt code is ordered inside `issueAjaxRequest` after the
+request lock is established. The `htmx:confirm` event occurs even with no
+question; cancellation is distinct from calling `issueRequest`, and
+`issueRequest(true)` bypasses only the built-in confirm on the recursive call.
+The native prompt response `null` cancels; an accepted empty string is not
+null and remains a valid prompt result. Both prompt/confirm handling and their
+request/event outcomes need genuine browser dialogs for S05 evidence. Original
+Sinon stubs/function replacement are source test mechanisms, not acceptable
+native evidence.
+
+For carried `parameters.js:203,220,231`, preserve the contextual sequence
+recorded above. In addition, native XHR drops GET/HEAD request bodies, so the
+upstream mocked GET-body assertion at 203 cannot be claimed as browser wire
+evidence. Preserve the source/config distinction and any actual browser
+limitation rather than synthesizing a request body. For multipart at
+`parameters.js:337,365`, use real selected `File` objects and inspect the real
+origin request's form data: test a named file's content/name and omitted
+blank-name file. htmx does not author a multipart `Content-Type`; the browser
+adds its own boundary on the wire. `parameters.js:392` has the same native file
+semantic but calls imperative `htmx.ajax`, whose exact caller belongs API09.
+
+All C cases and the full 143-primary/mixed map remain open. The report records
+source obligations and carry boundaries only; it adds no test, browser, or
+external-request evidence.
