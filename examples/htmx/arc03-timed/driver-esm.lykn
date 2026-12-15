@@ -1,7 +1,12 @@
 (import "/pkg/htmx/mod.js" (htmx))
-(import "/runner.js" (run))
+(import "/runner.js" (run run-lifecycle))
 
 (bind controller (document:getElementById "run-cases"))
 (controller:addEventListener "click"
   (fn (:any _event)
     (setTimeout (fn () (run htmx)) 0)))
+
+(bind lifecycle-controller (document:getElementById "run-lifecycle"))
+(lifecycle-controller:addEventListener "click"
+  (fn (:any _event)
+    (setTimeout (fn () (run-lifecycle htmx)) 0)))

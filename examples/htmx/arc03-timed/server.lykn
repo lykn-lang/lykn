@@ -20,6 +20,12 @@
   :body
   (or (= value "esm") (= value "global") (= value "upstream")))
 
+(func valid-batch?
+  :args (:any value)
+  :returns :boolean
+  :body
+  (or (= value "initial") (= value "lifecycle")))
+
 (func valid-run?
   :args (:any value)
   :returns :boolean
@@ -50,7 +56,7 @@
   (template "/receive?" (query:toString)))
 
 (func page
-  :args (:string mode :string run)
+  :args (:string mode :string run :string batch)
   :returns :string
   :body
   (bind product
@@ -66,29 +72,35 @@
   (bind trailing (route-path mode run "trailing-load-click-1343"))
   (bind poll (route-path mode run "poll-245"))
   (bind fixture-config (JSON:stringify (obj :historyEnabled false :defaultSettleDelay 0)))
+  (bind fixture-items
+    (if (= batch "lifecycle")
+      (template "<div id='poll' hx-get='" poll "' hx-trigger='every 10ms'>Not Called</div>")
+      (template
+        "<div id='load-true' hx-get='" load-true "' hx-trigger='load[true]'>Load Me!</div>"
+        "<div id='load-false' hx-get='" load-false "' hx-trigger='load[false]'>Load Me!</div>"
+        "<div id='multi-load-click' hx-get='" multi "' hx-trigger='load,click'>Requests: 0</div>"
+        "<div id='trailing-load-click' hx-get='" trailing "' hx-trigger='load , click consume '>Requests: 0</div>"
+        "<div id='poll' hx-get='" poll "' hx-trigger='every 10ms'>Not Called</div>"
+        "<div id='throttle' hx-get='" (route-path mode run "throttle-770") "' hx-trigger='click throttle:10ms'></div>"
+        "<div id='throttle-zero' hx-get='" (route-path mode run "throttle-zero-808") "' hx-trigger='click throttle:0ms'></div>"
+        "<div id='delay' hx-get='" (route-path mode run "delay-839") "' hx-trigger='click delay:10ms'></div>"
+        "<div id='delay-zero' hx-get='" (route-path mode run "delay-zero-874") "' hx-trigger='click delay:0ms'></div>"
+        "<button id='native-delay-100' hx-get='" (route-path mode run "native-delay-100") "' hx-trigger='click delay:100ms' hx-target='#native-delay-100-result'>Native delay 100ms</button><div id='native-delay-100-result'></div>"
+        "<button id='native-throttle-100' hx-get='" (route-path mode run "native-throttle-100") "' hx-trigger='click throttle:100ms' hx-target='#native-throttle-100-result'>Native throttle 100ms</button><div id='native-throttle-100-result'></div>"
+        "<div class='fixed-reveal' id='revealed-fixed' hx-get='" (route-path mode run "revealed-fixed-1080") "' hx-trigger='revealed' hx-target='#revealed-fixed-result'>foo</div><div id='revealed-fixed-result'></div>"
+        "<div id='below-fold' hx-get='" (route-path mode run "revealed-scroll-1026") "' hx-trigger='revealed' hx-target='#revealed-scroll-result'>Below</div><div id='revealed-scroll-result'></div>"
+        "<div id='intersect' hx-get='" (route-path mode run "intersect-1042") "' hx-trigger='intersect' hx-target='#intersect-result'>Intersect</div><div id='intersect-result'></div>")))
   (bind html
     (template
       "<!doctype html><html><head><meta charset='utf-8'><title>Arc03 timed triggers</title><meta name='htmx-config' content='" fixture-config "'>"
       "<script type='module' src='/observer.js'></script>" product
       "<script type='module' src='" driver "'></script>"
       "<style>#below-fold{margin-top:130vh}.fixed-reveal{position:fixed;top:0;left:10px;background:white}</style></head><body>"
-      "<main id='fixture-main' data-mode='" mode "' data-run='" run "'>"
+      "<main id='fixture-main' data-mode='" mode "' data-run='" run "' data-batch='" batch "'>"
       "<h1>Arc03 timed and viewport triggers</h1><button id='run-cases' type='button'>Run timed trigger cases</button>"
+      "<button id='run-lifecycle' type='button'>Run load and polling lifecycle witnesses</button>"
       "<output id='status'>Ready</output><pre id='result'>No receipt</pre><section id='work-area'>"
-      "<div id='load-true' hx-get='" load-true "' hx-trigger='load[true]'>Load Me!</div>"
-      "<div id='load-false' hx-get='" load-false "' hx-trigger='load[false]'>Load Me!</div>"
-      "<div id='multi-load-click' hx-get='" multi "' hx-trigger='load,click'>Requests: 0</div>"
-      "<div id='trailing-load-click' hx-get='" trailing "' hx-trigger='load , click consume '>Requests: 0</div>"
-      "<div id='poll' hx-get='" poll "' hx-trigger='every 10ms'>Not Called</div>"
-      "<div id='throttle' hx-get='" (route-path mode run "throttle-770") "' hx-trigger='click throttle:10ms'></div>"
-      "<div id='throttle-zero' hx-get='" (route-path mode run "throttle-zero-808") "' hx-trigger='click throttle:0ms'></div>"
-      "<div id='delay' hx-get='" (route-path mode run "delay-839") "' hx-trigger='click delay:10ms'></div>"
-      "<div id='delay-zero' hx-get='" (route-path mode run "delay-zero-874") "' hx-trigger='click delay:0ms'></div>"
-      "<button id='native-delay-100' hx-get='" (route-path mode run "native-delay-100") "' hx-trigger='click delay:100ms' hx-target='#native-delay-100-result'>Native delay 100ms</button><div id='native-delay-100-result'></div>"
-      "<button id='native-throttle-100' hx-get='" (route-path mode run "native-throttle-100") "' hx-trigger='click throttle:100ms' hx-target='#native-throttle-100-result'>Native throttle 100ms</button><div id='native-throttle-100-result'></div>"
-      "<div class='fixed-reveal' id='revealed-fixed' hx-get='" (route-path mode run "revealed-fixed-1080") "' hx-trigger='revealed' hx-target='#revealed-fixed-result'>foo</div><div id='revealed-fixed-result'></div>"
-      "<div id='below-fold' hx-get='" (route-path mode run "revealed-scroll-1026") "' hx-trigger='revealed' hx-target='#revealed-scroll-result'>Below</div><div id='revealed-scroll-result'></div>"
-      "<div id='intersect' hx-get='" (route-path mode run "intersect-1042") "' hx-trigger='intersect' hx-target='#intersect-result'>Intersect</div><div id='intersect-result'></div>"
+      fixture-items
       "</section></main></body></html>"))
   html)
 
@@ -102,8 +114,9 @@
     ("/" (do
       (bind mode (url:searchParams:get "mode"))
       (bind run (url:searchParams:get "run"))
-      (if (and (valid-mode? mode) (valid-run? run))
-        (send (page mode run) "text/html; charset=utf-8" 200)
+      (bind batch (?? (url:searchParams:get "batch") "initial"))
+      (if (and (valid-mode? mode) (valid-run? run) (valid-batch? batch))
+        (send (page mode run batch) "text/html; charset=utf-8" 200)
         (send "mode and bounded run identifier required" "text/plain" 400))))
     ("/runner.js" (send (await (Deno:readTextFile (+ target-root "/runner.js"))) "text/javascript; charset=utf-8" 200))
     ("/cases.js" (send (await (Deno:readTextFile (+ target-root "/cases.js"))) "text/javascript; charset=utf-8" 200))
@@ -124,8 +137,17 @@
           (bind key (query-key mode run name))
           (bind count (+ (?? (counts:get key) 0) 1))
           (counts:set key count)
-          (bind response-status (if (and (= name "poll-245") (>= count 6)) 286 200))
-          (bind response-body (if (= name "load-filter-true-996") "Loaded!" (template "Requests: " count)))
+          (bind response-status
+            (if (= name "poll-no-swap-control") 286
+              (if (and (= name "poll-245") (>= count 6)) 286 200)))
+          (bind response-body
+            (if (= name "load-filter-true-996") "Loaded!"
+              (if (= name "poll-filter-control-466") "Called!"
+                (if (= name "inserted-load-delay-response")
+                  "<div hx-trigger=\"load delay:50ms\" hx-on::trigger=\"this.innerText = 'Done'\">Response</div>"
+                  (if (or (= name "api-load-reprocess-423") (= name "wildcard-load-136"))
+                    "test"
+                    (template "Requests: " count))))))
           (bind history (?? (histories:get key) #a()))
           (history:push (obj :mode mode :run run :case name :count count :method request:method :body (if request:body (await (request:text)) "") :receivedAt (Date:now) :responseStatus response-status))
           (histories:set key history)

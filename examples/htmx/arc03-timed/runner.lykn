@@ -13,6 +13,13 @@
   (bind query (new URLSearchParams (obj :mode mode :run run :case name)))
   (template "/counts?" (query:toString)))
 
+(func receive-url
+  :args (:string mode :string run :string name)
+  :returns :string
+  :body
+  (bind query (new URLSearchParams (obj :mode mode :run run :case name)))
+  (template "/receive?" (query:toString)))
+
 (async (func receiver-state
   :args (:string mode :string run :string name)
   :returns :any
@@ -44,6 +51,18 @@
       (reset! found (= element:innerHTML expected))))
   (express found)))
 
+(async (func wait-content-text
+  :args (:any element :string expected :number deadline)
+  :returns :boolean
+  :body
+  (bind started (Date:now))
+  (bind found (cell (= element:textContent expected)))
+  (while (and (not (express found)) (< (- (Date:now) started) deadline))
+    (do
+      (await (new Promise (fn (:function resolve) (setTimeout resolve 20))))
+      (reset! found (= element:textContent expected))))
+  (express found)))
+
 (func actual-trigger-count
   :args (:string target-id)
   :returns :number
@@ -52,6 +71,17 @@
   (bind amount (cell 0))
   (for-of event events
     (if (and (= event:type "htmx:trigger") (= event:target target-id))
+      (swap! amount (fn (:number current) (+ current 1)))
+      null))
+  (express amount))
+
+(func event-count
+  :args (:any events :string event-type :string target-id)
+  :returns :number
+  :body
+  (bind amount (cell 0))
+  (for-of event events
+    (if (and (= event:type event-type) (= event:target target-id))
       (swap! amount (fn (:number current) (+ current 1)))
       null))
   (express amount))
@@ -207,4 +237,244 @@
   (set! status:textContent receipt:status)
   null))
 
-(exports run)
+(async (func run-lifecycle
+  :args (:any api)
+  :returns :void
+  :body
+  (bind status (document:getElementById "status"))
+  (bind result-node (document:getElementById "result"))
+  (bind work-area (document:getElementById "work-area"))
+  (bind args (page-args))
+  (bind mode args:mode)
+  (bind run-id args:run)
+  (bind rows (cell #a()))
+  (bind pending (cell #a()))
+  (bind trace (get window "__arc03TimedTrace"))
+  (set! status:textContent "Reading actual load and poll lifecycle events")
+
+  (bind poll-node (document:getElementById "poll"))
+  (bind poll-origin (await (wait-count mode run-id "poll-245" 6 2000)))
+  (bind poll-sixth (await (wait-content-text poll-node "Requests: 6" 2000)))
+  (await (new Promise (fn (:function resolve) (setTimeout resolve 60))))
+  (bind poll-final (await (receiver-state mode run-id "poll-245")))
+  (bind poll-before-swaps
+    (trace:filter
+      (fn (:any event) (and (= event:type "htmx:beforeSwap") (= event:target "poll")))))
+  (bind poll-terminal-before
+    (poll-before-swaps:find (fn (:any event) (= event:response-status 286))))
+  (bind poll-first-before (poll-before-swaps:at 0))
+  (bind poll-swaps
+    (trace:filter
+      (fn (:any event) (and (= event:type "htmx:afterSwap") (= event:target "poll")))))
+  (bind poll-terminal-swap
+    (poll-swaps:find (fn (:any event) (= event:response-status 286))))
+  (bind poll-requests
+    (trace:filter
+      (fn (:any event) (and (= event:type "htmx:afterRequest") (= event:target "poll")))))
+  (bind poll-terminal-request
+    (poll-requests:find (fn (:any event) (= event:response-status 286))))
+  (bind poll-config-events
+    (trace:filter
+      (fn (:any event) (and (= event:type "htmx:configRequest") (= event:target "poll")))))
+  (bind poll-undefined-events
+    (poll-config-events:filter (fn (:any event) event:request-event-undefined)))
+  (bind poll-statuses (poll-final:history:map (fn (:any item) item:responseStatus)))
+  (append-observation (express rows) mode run-id "poll-245" "actual beforeSwap sequence starts at Not Called; accepted sixth 286 sees Requests: 5 and swaps Requests: 6" (and poll-sixth poll-terminal-before poll-terminal-swap (= poll-before-swaps:length 6) (= poll-first-before:target-text "Not Called") (= poll-terminal-before:target-text "Requests: 5") (= poll-terminal-before:should-swap true) (not (= poll-terminal-before:request-owner-cancelled true)) (= poll-terminal-swap:target-text "Requests: 6")) true)
+  (append-observation (express rows) mode run-id "poll-245" "accepted status-286 marks the canonical request owner cancelled after response handling" (and poll-terminal-request (= poll-terminal-request:request-owner-cancelled true)) true)
+  (append-observation (express rows) mode run-id "poll-245" "six actual config dispatches, responses and receiver GETs align; no seventh request or queued config event follows cancellation" (and (= poll-origin:count 6) (= poll-final:count 6) (= poll-undefined-events:length 6) (= poll-requests:length 6) (= poll-final:history:length 6) (= (JSON:stringify poll-statuses) "[200,200,200,200,200,286]") (= (event-count trace "htmx:configRequest" "poll") 6)) true)
+
+  (bind naked (document:createElement "button"))
+  (set! naked:id "naked-delay")
+  (set! naked:textContent "Submit")
+  (naked:setAttribute "hx-trigger" "click delay:10ms")
+  (bind naked-param (cell "foo"))
+  (bind naked-handler
+    (fn (:any _event)
+      (reset! naked-param "bar")))
+  (naked:addEventListener "htmx:trigger" naked-handler)
+  (work-area:appendChild naked)
+  (api:process naked)
+  (naked:click)
+  (bind naked-immediate (event-count trace "htmx:trigger" "naked-delay"))
+  (await (new Promise (fn (:function resolve) (setTimeout resolve 60))))
+  (bind naked-later (event-count trace "htmx:trigger" "naked-delay"))
+  (bind naked-marker (= (express naked-param) "bar"))
+  (naked:removeEventListener "htmx:trigger" naked-handler)
+  (append-observation (express rows) mode run-id "naked-delay-1144" "real click delay changes the trigger marker from foo to bar without issuing a request" (and (= naked-immediate 0) (= naked-later 1) naked-marker) true)
+
+  (bind inserted (document:createElement "div"))
+  (set! inserted:id "inserted-load-delay")
+  (set! inserted:textContent "Submit")
+  (inserted:setAttribute "hx-get" (receive-url mode run-id "inserted-load-delay-response"))
+  (inserted:setAttribute "hx-trigger" "click")
+  (work-area:appendChild inserted)
+  (api:process inserted)
+  (inserted:click)
+  (bind inserted-count (await (wait-count mode run-id "inserted-load-delay-response" 1 2000)))
+  (bind inserted-response (await (wait-content-text inserted "Response" 2000)))
+  (await (new Promise (fn (:function resolve) (setTimeout resolve 100))))
+  (bind inserted-done (await (wait-content-text inserted "Done" 1000)))
+  (bind child-trigger-events
+    (trace:filter
+      (fn (:any event) (and (= event:type "htmx:trigger") (= event:target-text "Response")))))
+  (append-observation (express rows) mode run-id "inserted-load-delay-1161" "actual response inserts Response then its native load delay fires htmx:trigger and renders Done" (and (= inserted-count:count 1) inserted-response inserted-done (> child-trigger-events:length 0)) true)
+
+  (bind api-node (document:createElement "div"))
+  (set! api-node:id "api-load-reprocess")
+  (api-node:setAttribute "hx-get" (receive-url mode run-id "api-load-reprocess-423"))
+  (api-node:setAttribute "hx-trigger" "load")
+  (api-node:setAttribute "hx-swap" "beforeend")
+  (work-area:appendChild api-node)
+  (api:process api-node)
+  (bind api-first (await (wait-count mode run-id "api-load-reprocess-423" 1 2000)))
+  (bind api-first-dom (await (wait-content-text api-node "test" 2000)))
+  (api-node:setAttribute "hx-swap" "afterbegin")
+  (api:process api-node)
+  (await (new Promise (fn (:function resolve) (setTimeout resolve 60))))
+  (bind api-final (await (receiver-state mode run-id "api-load-reprocess-423")))
+  (append-observation (express rows) mode run-id "api-load-reprocess-423" "reprocessing after swap-style change does not repeat an already completed load request" (and api-first api-first-dom (= api-final:count 1) (= api-node:textContent "test")) true)
+
+  (set! api:config:triggerSpecsCache (obj))
+  (set! window:foo false)
+  (bind filtered (document:createElement "div"))
+  (set! filtered:id "poll-filtered")
+  (set! filtered:textContent "Not Called")
+  (filtered:setAttribute "hx-get" (receive-url mode run-id "poll-filter-466"))
+  (filtered:setAttribute "hx-trigger" "every 5ms[foo]")
+  (bind unfiltered (document:createElement "div"))
+  (set! unfiltered:id "poll-unfiltered")
+  (set! unfiltered:textContent "Not Called")
+  (unfiltered:setAttribute "hx-get" (receive-url mode run-id "poll-filter-control-466"))
+  (unfiltered:setAttribute "hx-trigger" "every 5ms")
+  (work-area:appendChild filtered)
+  (work-area:appendChild unfiltered)
+  (api:process filtered)
+  (bind filter-cache api:config:triggerSpecsCache)
+  (bind filter-specs (get filter-cache "every 5ms[foo]"))
+  (bind filter-spec (filter-specs:at 0))
+  (bind original-filter filter-spec:eventFilter)
+  (bind filter-source original-filter:source)
+  (bind private-filter-events (cell #a()))
+  (bind private-events (express private-filter-events))
+  (bind filter-owner-id filtered:id)
+  (set! filter-spec:eventFilter
+    (fn (:any event)
+      (private-events:push
+        (obj :type event:type :native-custom-event (instanceof event CustomEvent)
+             :detail-target event:detail:target:id
+             :detail-spec-matches (= event:detail:triggerSpec filter-spec)
+             :known-owner filter-owner-id :source filter-source))
+      (original-filter:call filtered event)))
+  (api:process unfiltered)
+  (await (new Promise (fn (:function resolve) (setTimeout resolve 120))))
+  (set! filter-spec:eventFilter original-filter)
+  (set! window:foo (get globalThis "undefined"))
+  (bind filtered-state (await (receiver-state mode run-id "poll-filter-466")))
+  (bind unfiltered-state (await (receiver-state mode run-id "poll-filter-control-466")))
+  (bind poll-filter-event (private-events:at 0))
+  (bind filter-request-events
+    (trace:filter
+      (fn (:any event) (and (= event:type "htmx:configRequest") (= event:target "poll-unfiltered")))))
+  (bind poll-filter-request-event (filter-request-events:at 0))
+  (bind poll-filter-passes
+    (and (= filtered-state:count 0) (= filtered:textContent "Not Called")
+         (> unfiltered-state:count 0) (= unfiltered:textContent "Called!")
+         (> private-events:length 0)
+         (= poll-filter-event:type "hx:poll:trigger")
+         poll-filter-event:native-custom-event
+         (= poll-filter-event:detail-target "poll-filtered")
+         poll-filter-event:detail-spec-matches
+         (filter-specs:includes filter-spec)
+         (> filter-request-events:length 0)
+         poll-filter-request-event:request-event-undefined
+         (= (event-count trace "htmx:configRequest" "poll-unfiltered") filter-request-events:length)))
+  (append-observation (express rows) mode run-id "poll-filter-466" "actual private CustomEvent reaches the cached source filter; false foo suppresses requests while unfiltered control polls" poll-filter-passes true)
+  (filtered:removeAttribute "hx-trigger")
+  (unfiltered:removeAttribute "hx-trigger")
+  (api:process filtered)
+  (api:process unfiltered)
+
+  (bind removed (document:createElement "div"))
+  (set! removed:id "poll-remove")
+  (set! removed:textContent "Not Called")
+  (removed:setAttribute "hx-get" (receive-url mode run-id "poll-remove-1358"))
+  (removed:setAttribute "hx-trigger" "every 5ms")
+  (work-area:appendChild removed)
+  (api:process removed)
+  (bind removed-data (get removed "htmx-internal-data"))
+  (bind timeout-before (get removed-data "timeout"))
+  (removed:removeAttribute "hx-trigger")
+  (api:process removed)
+  (bind timeout-after (get removed-data "timeout"))
+  (await (new Promise (fn (:function resolve) (setTimeout resolve 50))))
+  (bind removed-state (await (receiver-state mode run-id "poll-remove-1358")))
+  (append-observation (express rows) mode run-id "poll-remove-1358" "reprocess clears the real pending timeout and no later poll reaches HTTP" (and timeout-before (= (typeof timeout-after) "undefined") (= removed-state:count 0) (= removed:textContent "Not Called")) true)
+
+  (bind no-swap (document:createElement "div"))
+  (set! no-swap:id "poll-no-swap")
+  (set! no-swap:textContent "No Swap")
+  (no-swap:setAttribute "hx-get" (receive-url mode run-id "poll-no-swap-control"))
+  (no-swap:setAttribute "hx-trigger" "every 10ms")
+  (no-swap:addEventListener "htmx:beforeSwap"
+    (fn (:any event)
+      (if (= event:detail:xhr:status 286)
+        (set! event:detail:shouldSwap false)
+        null)))
+  (work-area:appendChild no-swap)
+  (api:process no-swap)
+  (bind no-swap-first (await (wait-count mode run-id "poll-no-swap-control" 3 2000)))
+  (await (new Promise (fn (:function resolve) (setTimeout resolve 40))))
+  (bind no-swap-state (await (receiver-state mode run-id "poll-no-swap-control")))
+  (bind no-swap-before-swap
+    (trace:filter
+      (fn (:any event) (and (= event:type "htmx:beforeSwap") (= event:target "poll-no-swap") (= event:response-status 286)))))
+  (bind no-swap-after-request
+    (trace:filter
+      (fn (:any event) (and (= event:type "htmx:afterRequest") (= event:target "poll-no-swap") (= event:response-status 286)))))
+  (bind no-swap-observed
+    (and no-swap-first (>= no-swap-state:count 3)
+         (> no-swap-before-swap:length 0) (> no-swap-after-request:length 0)
+         (= no-swap:textContent "No Swap")
+         (not (= (get (no-swap-after-request:at 0) "requestOwnerCancelled") true))
+         (not (= (get (no-swap-before-swap:at 0) "shouldSwap") true))))
+  (no-swap:removeAttribute "hx-trigger")
+  (api:process no-swap)
+  (await (new Promise (fn (:function resolve) (setTimeout resolve 40))))
+  (append-observation (express rows) mode run-id "poll-no-swap-control" "real status-286 beforeSwap veto avoids owner cancellation and preserves polling until explicit cleanup" no-swap-observed true)
+
+  (bind wildcard (document:createElement "div"))
+  (set! wildcard:id "wildcard-load")
+  (wildcard:setAttribute "hx-trigger" "load")
+  (wildcard:setAttribute "hx-post" (receive-url mode run-id "wildcard-load-136"))
+  (wildcard:setAttribute "hx-on:htmx:config-request" "foo = true")
+  (work-area:appendChild wildcard)
+  (api:process wildcard)
+  (bind wildcard-foo (get window "foo"))
+  (bind wildcard-request (await (wait-count mode run-id "wildcard-load-136" 1 2000)))
+  (bind wildcard-response (await (wait-content-text wildcard "test" 2000)))
+  (append-observation (express rows) mode run-id "wildcard-load-136" "source hx-on wildcard runs during the actual load configRequest and issues POST" (and (= wildcard-foo true) (= wildcard-request:count 1) (= (get (get wildcard-request:history 0) "method") "POST") wildcard-response) true)
+  (delete (get window "foo"))
+
+  (for-of id #a("revealed-two-1012" "revealed-scroll-1026" "intersect-1042" "revealed-before-init-1059" "revealed-fixed-1080" "revealed-click-1088" "revealed-unrelated-1103" "wildcard-revealed-143" "intersect-root-1240" "intersect-threshold-1256" "intersect-invalid-1272")
+    (append-pending (express pending) mode run-id id "pending actual geometry/intersection batch"))
+  (bind passed (cell true))
+  (for-of row (express rows)
+    (if (not row:pass) (reset! passed false) null))
+  (bind receipt
+    (obj :source "compiled Lykn load/poll lifecycle fixture with real browser DOM, timers, events and HTTP"
+         :mode mode :run run-id :assertions (express rows) :pending (express pending)
+         :poll-245 (obj :origin poll-final :status-sequence poll-statuses
+                        :beforeSwap poll-before-swaps :afterSwap poll-swaps
+                        :afterRequest poll-requests :terminal-beforeSwap poll-terminal-before
+                        :terminal-afterSwap poll-terminal-swap :terminal-afterRequest poll-terminal-request
+                        :configuration-events poll-config-events)
+         :private-poll-filter (obj :captured private-events :source filter-source :known-owner filter-owner-id)
+         :pending-api-obligations #a("htmx.on/off lifecycle remains with Arc03 Slice09; this fixture observes the same native trigger using a target-owned DOM listener")
+         :no-swap-control (obj :state no-swap-state :beforeSwap no-swap-before-swap :afterRequest no-swap-after-request)
+         :trace trace :status (if (express passed) "Load and polling batch complete" "Failed")))
+  (set! result-node:textContent (JSON:stringify receipt null 2))
+  (set! window:__arc03TimedReceipt receipt)
+  (set! status:textContent receipt:status)
+  null))
+
+(exports run run-lifecycle)
