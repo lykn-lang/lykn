@@ -75,6 +75,16 @@ Deno.test("generator typed object formals preserve call and resume boundaries", 
           "host-contract v2: write to protected slot Array.isArray",
         );
         resetMacros();
+        const argumentsName = `(genfunc bad-arguments
+          :args ((object (alias :object selection (object :number leaf)))
+                 (rest :any arguments))
+          :body (yield leaf))`;
+        assertThrows(
+          () => compiler(argumentsName),
+          Error,
+          "'arguments' is forbidden as a strict-mode binding identifier",
+        );
+        resetMacros();
         const localFormal = `(kernel:function* witness
           (Array (rest (object (alias (computed (kernel:= Array:isArray (obj))) value))))
           (yield value))
@@ -192,12 +202,56 @@ Deno.test("generator typed object formals preserve call and resume boundaries", 
         resetMacros();
         const holds = compiler(await fixture("generator-formal-holds.lykn"));
         assertStringIncludes(holds, "function* defaulted(rawArg");
-        for (const name of ["withRest", "throughIterator", "bodyCollision"]) {
+        assertStringIncludes(holds, "function* withRest(rawArg");
+        for (const name of ["throughIterator", "bodyCollision"]) {
           assertEquals(holds.includes(`function* ${name}(rawArg`), false);
         }
         assertEquals(
           await execute(holds),
           '[{"value":1,"done":false},{"value":2,"done":false},{"value":3,"done":false},{"value":9,"done":false}]\n',
+        );
+        resetMacros();
+        const rest = compiler(await fixture("generator-live-rest.lykn"));
+        assertStringIncludes(rest, "function* liveRest(rawArg");
+        assertStringIncludes(rest, "async function* liveAsyncRest(rawArg");
+        assertEquals(rest.includes("function* heldDiscardRest(rawArg"), false);
+        assertStringIncludes(rest, "ObjectDefineProperties");
+        assertEquals(
+          await execute(rest),
+          [
+            "fresh-rest true",
+            "1 1 true",
+            "async-prototypes true true",
+            'sync {"value":[8,[5,6],5,6,90,0,"receiver"],"done":false} {"value":[[70],70],"done":false}',
+            'no-extra {"value":[6,[],null,null,90,0,"empty-receiver"],"done":false}',
+            "undefined-error TypeError",
+            'cancel-invalid {"value":"done","done":true}',
+            'async {"value":[9,[12,13],3,"async-receiver"],"done":false}',
+            'anonymous-async {"value":[11,[14,15],3,"anonymous-receiver"],"done":false}',
+            "escaped-rest []",
+            "bad-error TypeError",
+            "setup-error Error",
+            "escaped-error ReferenceError",
+            "",
+          ].join("\n"),
+        );
+        resetMacros();
+        const nestedRest = compiler(
+          await fixture("generator-nested-array-rest.lykn"),
+        );
+        assertStringIncludes(nestedRest, "function* nested(rawArg");
+        assertEquals(
+          await execute(nestedRest),
+          '["iterator"]\n{"value":[1,[2,3]],"done":false}\nTypeError\n["iterator","body"]\n',
+        );
+        resetMacros();
+        const prototypeTraps = compiler(
+          await fixture("generator-rest-prototype-traps.lykn"),
+        );
+        assertStringIncludes(prototypeTraps, "ObjectDefineProperties");
+        assertEquals(
+          await execute(prototypeTraps),
+          '[{"value":["leaf",8,8,true,"undefined",true,true,true],"done":false},0]\n',
         );
         resetMacros();
         const own = compiler(await fixture("generator-own-property.lykn"));
@@ -251,6 +305,29 @@ Deno.test("generator typed object fragment stages its original callable", async 
     assertEquals(
       await execute(liveGenerated),
       '{"value":[8,8],"done":false}\n',
+    );
+    resetMacros();
+    const restExpression = read(`(genfn
+      ((object (alias :object selection (object :number leaf)))
+       (rest :number extras))
+      (yield (array leaf extras arguments:length)))`)[0];
+    const restExpanded = expandExpr(restExpression, new Set(["selection"]));
+    const restForms = Array.isArray(restExpanded)
+      ? [...restExpanded]
+      : [restExpanded];
+    const restCallable = restForms.pop();
+    const restProgram = read(`(const selection 5)
+      (const read-rest pending)
+      (const iterator (read-rest
+        (object (selection (object (leaf 7)))) 4 5))
+      (console:log (JSON:stringify (iterator:next)))`);
+    restProgram[1].values[2] = restCallable;
+    const restGenerated = compile([...restForms, ...restProgram]);
+    assertStringIncludes(restGenerated, "function* (rawArg");
+    assertStringIncludes(restGenerated, "ObjectDefineProperties");
+    assertEquals(
+      await execute(restGenerated),
+      '{"value":[7,[4,5],3],"done":false}\n',
     );
   } finally {
     resetMacros();

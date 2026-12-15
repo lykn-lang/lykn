@@ -1,0 +1,31 @@
+(bind host-object globalThis:Object)
+(bind counter (cell 0))
+(func trap :args () :body
+  (reset! counter (+ counter:value 1))
+  (throw (new Error "unexpected ambient access")))
+(bind Object (obj :define-properties trap))
+
+(genfunc collect
+  :args ((object (alias :object branch (object :any leaf))) (rest :any extras))
+  :body
+  (bind first-descriptor (host-object:get-own-property-descriptor extras "0"))
+  (yield (array leaf extras:length (get extras 7)
+                (host-object:has-own extras "0") (typeof (get extras 0))
+                first-descriptor:writable first-descriptor:enumerable first-descriptor:configurable)))
+
+(bind previous-iterator (get Array:prototype Symbol:iterator))
+(bind returned (cell undefined))
+(try
+  (host-object:define-property host-object:prototype "get"
+    (kernel:object ("__proto__" null) (get trap) (configurable true)))
+  (host-object:define-property Array:prototype "7"
+    (kernel:object ("__proto__" null) (set trap) (configurable true)))
+  (kernel:= (get Array:prototype Symbol:iterator) trap)
+  (reset! returned (collect (obj :branch (obj :leaf "leaf"))
+    undefined 2 3 4 5 6 7 8))
+  (finally
+    (kernel:= (get Array:prototype Symbol:iterator) previous-iterator)
+    (delete (get Array:prototype "7"))
+    (delete (get host-object:prototype "get"))))
+(bind iterator returned:value)
+(console:log (JSON:stringify (array (iterator:next) counter:value)))

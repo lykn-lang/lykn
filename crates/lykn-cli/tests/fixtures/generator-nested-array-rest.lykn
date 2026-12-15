@@ -1,0 +1,15 @@
+(bind events (array))
+(genfunc nested
+  :args ((object (alias :array branch (array :any head (rest :any extras)))))
+  :body (events:push "body") (yield (array head extras)))
+(bind source (array 1 2 3))
+(Object:define-property source Symbol:iterator
+  (obj :value (fn () (events:push "iterator") (source:values))))
+(bind good (nested (obj :branch source)))
+(console:log (JSON:stringify events))
+(console:log (JSON:stringify (good:next)))
+(bind bad (nested (obj :branch "abc")))
+(try
+  (console:log (JSON:stringify (bad:next)))
+  (catch error (console:log error:name)))
+(console:log (JSON:stringify events))

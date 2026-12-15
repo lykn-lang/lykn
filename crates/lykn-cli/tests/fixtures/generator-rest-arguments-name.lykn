@@ -1,0 +1,4 @@
+(genfunc arguments-rest
+  :args ((object (alias :object branch (object :any leaf)))
+         (rest :any arguments))
+  :body (yield leaf))

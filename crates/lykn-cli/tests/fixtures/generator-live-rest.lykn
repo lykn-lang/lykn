@@ -1,0 +1,101 @@
+(bind events (array))
+(bind escaped (obj))
+
+(func fixture-input :args (:any value) :returns :object
+  :body
+  (bind input (obj))
+  (Object:define-property input "branch"
+    (obj :get (fn () (events:push "getter") value)))
+  input)
+
+(genfunc live-rest
+  :args ((object (alias :object branch (object :any leaf)))
+         (default :function observe
+           ((=> (incoming)
+             (kernel:= (get incoming 2) 90)
+             (kernel:= incoming:length 0)
+             (kernel:= escaped:value (=> () rest-items))
+             (if (=== leaf -1) (throw (new Error "early")) null)
+             (return (=> () rest-items)))
+            arguments))
+         (rest :number rest-items))
+  :body
+  (kernel:= escaped:value (=> () rest-items))
+  (yield (array leaf (observe) (get rest-items 0) (get rest-items 1)
+                (get arguments 2) arguments:length this:marker))
+  (kernel:= rest-items (array 70))
+  (yield (array (observe) (get rest-items 0))))
+
+(genfunc held-discard-rest
+  :args ((object (alias :object branch (object :any leaf)))
+         (rest :any _))
+  :body (yield leaf))
+
+(async (genfunc live-async-rest
+  :args ((object (alias :object branch (object :number leaf)))
+         (rest :number rest-items))
+  :body
+  (await (Promise:resolve null))
+  (yield (array leaf rest-items arguments:length this:marker))))
+
+(bind anonymous-async-rest
+  (async (genfn
+    ((object (alias :object branch (object :number leaf)))
+     (rest :number rest-items))
+    (await (Promise:resolve null))
+    (yield (array leaf rest-items arguments:length this:marker)))))
+
+(func read-two :args (:function gen :any first :any second) :returns :any
+  :body
+  (bind iterator (gen:call (obj :marker "receiver")
+    (fixture-input (obj :leaf 8)) undefined first second))
+  (return iterator))
+
+(bind sync (read-two live-rest 5 6))
+(bind first-rest (escaped:value))
+(bind no-extra (live-rest:call (obj :marker "empty-receiver")
+  (fixture-input (obj :leaf 6))))
+(console:log "fresh-rest" (!== first-rest (escaped:value)))
+(bind explicit-undefined (live-rest:call (obj :marker "undefined-receiver")
+  (fixture-input (obj :leaf 7)) undefined undefined))
+(bind cancel-invalid (live-rest (fixture-input (obj :leaf 10)) undefined "bad"))
+(bind async-iterator (live-async-rest:call (obj :marker "async-receiver")
+  (fixture-input (obj :leaf 9)) 12 13))
+(bind anonymous-async-iterator (anonymous-async-rest:call (obj :marker "anonymous-receiver")
+  (fixture-input (obj :leaf 11)) 14 15))
+(console:log live-rest:length live-async-rest:length
+  (= live-rest:prototype (Object:getPrototypeOf sync)))
+(console:log "async-prototypes"
+  (= live-async-rest:prototype (Object:getPrototypeOf async-iterator))
+  (= anonymous-async-rest:prototype (Object:getPrototypeOf anonymous-async-iterator)))
+(try
+  (console:log "sync" (JSON:stringify (sync:next)) (JSON:stringify (sync:next)))
+  (catch error (console:log "sync-error" error:name error:message)))
+(try
+  (console:log "no-extra" (JSON:stringify (no-extra:next)))
+  (catch error (console:log "no-extra-error" error:name error:message)))
+(try
+  (console:log "undefined-rest" (JSON:stringify (explicit-undefined:next)))
+  (catch error (console:log "undefined-error" error:name)))
+(console:log "cancel-invalid" (JSON:stringify (cancel-invalid:return "done")))
+(try
+  (console:log "async" (JSON:stringify (await (async-iterator:next))))
+  (catch error (console:log "async-error" error:name error:message)))
+(try
+  (console:log "anonymous-async" (JSON:stringify (await (anonymous-async-iterator:next))))
+  (catch error (console:log "anonymous-async-error" error:name error:message)))
+(try
+  (console:log "escaped-rest" (JSON:stringify (escaped:value)))
+  (catch error (console:log "escaped-error" error:name)))
+
+(bind bad (live-rest:call (obj :marker "wrong-receiver")
+  (obj :branch "wrong") undefined 3 4))
+(try
+  (console:log "bad" (JSON:stringify (bad:next)))
+  (catch error (console:log "bad-error" error:name)))
+(try
+  (live-rest (fixture-input (obj :leaf -1)) undefined 5)
+  (catch error (console:log "setup-error" error:name)))
+(try
+  (console:log "escaped-rest" (JSON:stringify (escaped:value)))
+  (catch error (console:log "escaped-error" error:name)))

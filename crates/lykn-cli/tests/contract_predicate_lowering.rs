@@ -1855,6 +1855,54 @@ fn generator_formal_boundaries_survive_native_and_kernel_writer() {
 
     let cases = [
         (
+            "generator-rest-prototype-traps",
+            r#"[{"value":["leaf",8,8,true,"undefined",true,true,true],"done":false},0]"#,
+            r#"[{"value":["leaf",8,8,true,"undefined",true,true,true],"done":false},0]"#,
+            true,
+        ),
+        (
+            "generator-live-rest",
+            r#"fresh-rest true
+1 1 true
+async-prototypes true true
+sync {"value":[8,[5,6],5,6,90,0,"receiver"],"done":false} {"value":[[70],70],"done":false}
+no-extra {"value":[6,[],null,null,90,0,"empty-receiver"],"done":false}
+undefined-error TypeError
+cancel-invalid {"value":"done","done":true}
+async {"value":[9,[12,13],3,"async-receiver"],"done":false}
+anonymous-async {"value":[11,[14,15],3,"anonymous-receiver"],"done":false}
+escaped-rest []
+bad-error TypeError
+setup-error Error
+escaped-error ReferenceError"#,
+            r#"fresh-rest true
+1 1 true
+async-prototypes true true
+sync {"value":[8,[5,6],5,6,90,0,"receiver"],"done":false} {"value":[[70],70],"done":false}
+no-extra {"value":[6,[],null,null,90,0,"empty-receiver"],"done":false}
+undefined-rest {"value":[7,[null],null,null,90,0,"undefined-receiver"],"done":false}
+cancel-invalid {"value":"done","done":true}
+async {"value":[9,[12,13],3,"async-receiver"],"done":false}
+anonymous-async {"value":[11,[14,15],3,"anonymous-receiver"],"done":false}
+escaped-rest [null]
+bad {"value":[null,[3,4],3,4,90,0,"wrong-receiver"],"done":false}
+setup-error Error
+escaped-error ReferenceError"#,
+            true,
+        ),
+        (
+            "generator-nested-array-rest",
+            r#"["iterator"]
+{"value":[1,[2,3]],"done":false}
+TypeError
+["iterator","body"]"#,
+            r#"["iterator"]
+{"value":[1,[2,3]],"done":false}
+{"value":["a",["b","c"]],"done":false}
+["iterator","body","body"]"#,
+            true,
+        ),
+        (
             "generator-default-source-values",
             r#"[["left","first","right","second"],{"value":[4,4],"done":false}]
 ["left","first-read",["call","ReferenceError"],["escape","ReferenceError"]]"#,
@@ -2011,7 +2059,10 @@ effects ["getter","first-created","getter","unopened-created","body","getter","a
                     generated.contains("static get p"),
                     "{name} missing live accessors:\n{generated}"
                 );
-                if matches!(name, "generator-live-formals" | "generator-live-operations") {
+                if matches!(
+                    name,
+                    "generator-live-formals" | "generator-live-operations" | "generator-live-rest"
+                ) {
                     assert!(
                         generated.contains("static set p"),
                         "{name} missing live writes:\n{generated}"
@@ -2030,10 +2081,22 @@ effects ["getter","first-created","getter","unopened-created","body","getter","a
                     "eligibility must preserve held roles and stage proven selectors:\n{generated}"
                 );
             }
+            if name == "generator-live-rest" && !strip {
+                assert!(
+                    generated.contains("function* heldDiscardRest({")
+                        && !generated.contains("function* heldDiscardRest(raw_arg"),
+                    "discard-bearing source rest must retain the original signature:\n{generated}"
+                );
+            }
             if name == "generator-formal-holds" {
                 assert!(
                     (strip || generated.contains("function* defaulted(raw_arg"))
-                        && generated.contains("...extras")
+                        && (if strip {
+                            generated.contains("...extras")
+                        } else {
+                            generated.contains("function* withRest(raw_arg")
+                                && generated.contains("rest_descriptors")
+                        })
                         && generated.contains("throughIterator([")
                         && generated.contains("bodyCollision({"),
                     "held signatures changed:\n{generated}"
@@ -2062,6 +2125,20 @@ effects ["getter","first-created","getter","unopened-created","body","getter","a
             }
         }
     }
+
+    let arguments_name = execute(
+        Command::new(env!("CARGO_BIN_EXE_lykn"))
+            .arg("compile")
+            .arg(fixture_root.join("generator-rest-arguments-name.lykn")),
+    )
+    .expect("arguments-name early-error compile starts");
+    assert!(!arguments_name.status.success());
+    assert!(
+        String::from_utf8_lossy(&arguments_name.stderr)
+            .contains("'arguments' is forbidden as a strict-mode binding identifier"),
+        "arguments-name early error changed: {}",
+        String::from_utf8_lossy(&arguments_name.stderr)
+    );
 }
 
 fn prepare_public_kernel_writer(

@@ -478,16 +478,17 @@ function formalInitializerHasAwait(projection, includeYield = false) {
   return params.some(containsAwait);
 }
 
-function generatorFormalBarrier(node) {
+function generatorFormalBarrier(node, inArray = false) {
   const head = kernelHead(node);
-  if (["rest", "spread"].includes(head)) return true;
-  if (head === "default") return generatorFormalBarrier(node.values[1]);
+  if (head === "rest") return !inArray;
+  if (head === "spread") return true;
+  if (head === "default") return generatorFormalBarrier(node.values[1], inArray);
   if (head === "alias") {
     return ![3, 4].includes(node.values.length) || kernelHead(node.values[1]) === "computed" ||
-      generatorFormalBarrier(node.values[2]);
+      generatorFormalBarrier(node.values[2], inArray);
   }
   if (head === "object" || head === "array") {
-    return node.values.slice(1).some(generatorFormalBarrier);
+    return node.values.slice(1).some((field) => generatorFormalBarrier(field, head === "array"));
   }
   return false;
 }
@@ -499,11 +500,19 @@ function generatorHasDefault(node) {
   return (head === "object" || head === "array") && node.values.slice(1).some(generatorHasDefault);
 }
 
+function generatorHasRest(node) {
+  const head = kernelHead(node);
+  if (head === "rest") return true;
+  if (head === "alias") return generatorHasRest(node.values[2]);
+  if (head === "default") return generatorHasRest(node.values[1]);
+  return (head === "object" || head === "array") && node.values.slice(1).some(generatorHasRest);
+}
+
 function generatorHasDiscard(node) {
   if (node?.type === "atom") return node.value === "_" || ordinaryDiscardMarks.has(node) || !!compilerPrivateAtomInfo(node);
   const head = kernelHead(node);
   if (head === "alias") return generatorHasDiscard(node.values[2]);
-  if (head === "default") return generatorHasDiscard(node.values[1]);
+  if (["default", "rest", "spread"].includes(head)) return generatorHasDiscard(node.values[1]);
   return (head === "object" || head === "array") && node.values.slice(1).some(generatorHasDiscard);
 }
 
@@ -571,10 +580,14 @@ function liveGeneratorUses(callable, paramsIndex, projection, owner) {
 function stageGeneratorCallable(callable, paramsIndex, generatedNames) {
   const values = callable.values;
   const params = values[paramsIndex].values;
+  const sourceRest = kernelHead(params.at(-1)) === "rest" ? params.at(-1) : null;
+  const positionalParams = sourceRest ? params.slice(0, -1) : params;
   if (!params.some(objectFormalHasProjection) ||
-    params.some((param) => generatorFormalBarrier(param) || hasIteratorProjection(param))) return;
-  const live = params.some(generatorHasDefault);
-  if (live && params.some(generatorHasDiscard)) return;
+    positionalParams.some((param) => generatorFormalBarrier(param) || hasIteratorProjection(param)) ||
+    sourceRest && (sourceRest.values.length !== 2 || sourceRest.values[1]?.type !== "atom" ||
+      generatorFormalBarrier(sourceRest.values[1]))) return;
+  const live = params.some((param) => generatorHasDefault(param) || generatorHasRest(param));
+  if ((live || sourceRest) && params.some(generatorHasDiscard)) return;
   if (values.slice(paramsIndex + 1).some((node) => node?.type === "string" && node.value === "use strict")) return;
   const projection = projectWriterBindings(callable, {
     observation: true,
@@ -587,6 +600,8 @@ function stageGeneratorCallable(callable, paramsIndex, generatedNames) {
   );
   if (!owner || !body) return;
   const parameters = projection.bindings.filter((binding) => binding.region === owner.parameterRegion);
+  if (sourceRest && parameters.some((binding) =>
+    decodeIdentifierEscapes(toJsIdentifier(binding.name)) === "arguments")) return;
   const parameterNames = new Set(projection.occurrences.filter((item) =>
     item.role === "declaration" && item.declarationKind === "parameter" &&
     item.ownerRegion === owner.parameterRegion
@@ -609,13 +624,43 @@ function stageGeneratorCallable(callable, paramsIndex, generatedNames) {
 
   const uses = live ? liveGeneratorUses(callable, paramsIndex, projection, owner) : null;
   if (live && (!uses || formalInitializerHasAwait(projection, true))) return;
-  const rawValues = params.map(() => generatedNames.next("rawArg"));
+  const rawValues = positionalParams.map(() => generatedNames.next("rawArg"));
   const raw = [...rawValues];
   const initializers = [];
+  const restSnapshot = [];
   const captures = new Map();
   const bind = (pattern, value) => initializers.push(markKernel(array(sym("let"), pattern, value)));
+  let restName = null;
+  if (sourceRest) {
+    restName = sourceRest.values[1];
+    const start = { type: "number", value: positionalParams.length };
+    const descriptors = generatedNames.next("restDescriptors");
+    const index = generatedNames.next("restIndex");
+    const actualRest = generatedNames.next("savedRest");
+    const ownLength = array(sym("get"), sym("arguments"), { type: "string", value: "length" });
+    const ownIndex = (key) => array(sym("get"), sym("arguments"), key);
+    const table = array(sym("object"), array({ type: "string", value: "__proto__" }, sym("null")));
+    const descriptorRecord = array(sym("object"),
+      array({ type: "string", value: "__proto__" }, sym("null")),
+      array(sym("value"), ownIndex(index)),
+      array(sym("writable"), sym("true")),
+      array(sym("enumerable"), sym("true")),
+      array(sym("configurable"), sym("true")));
+    const loop = array(sym("for"),
+      array(sym("let"), index, start),
+      array(sym("<"), index, ownLength),
+      array(sym("++"), index),
+      array(sym("="), array(sym("get"), descriptors, array(sym("-"), index, start)), descriptorRecord));
+    restSnapshot.push(
+      array(sym("const"), descriptors, table),
+      loop,
+      array(sym("const"), actualRest,
+        array(hostReference("ObjectDefineProperties"), array(sym("array")), descriptors)),
+    );
+    restName = { name: restName, value: actualRest };
+  }
   let firstDefault = true;
-  params.forEach((param, index) => {
+  positionalParams.forEach((param, index) => {
     const source = rawValues[index];
     if (kernelHead(param) === "default") {
       if (firstDefault) {
@@ -660,7 +705,10 @@ function stageGeneratorCallable(callable, paramsIndex, generatedNames) {
       parent.values[path.at(-1)] = replacement;
     }
   }
-  const setup = array(array(sym("=>"), array(), ...initializers, array(sym("return"), frame)));
+  const setupBody = [...restSnapshot, ...initializers];
+  if (restName) setupBody.push(array(sym("let"), restName.name, restName.value));
+  setupBody.push(array(sym("return"), frame));
+  const setup = array(array(sym("=>"), array(), ...setupBody));
   const key = array(sym("computed"), array(sym("seq"), array(sym("="), rawValues[0], setup),
     { type: "string", value: "length" }));
   const rest = array(sym("rest"), array(sym("object"),
