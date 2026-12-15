@@ -716,7 +716,7 @@ root receipt is `root-ui-receipts.md`; the distinct review disposition is in
 | 652 | 7ae80033 receipt: child request, parent request, actual parent innerHTML response, child detach/record cleanup and postflight no-wire; bounded pass. |
 | 684 | Corrected C receipt: local and external event specs both update `Requests: 0→1→2`. |
 | 701 | Corrected C receipt: previous button then adjacent A#a1 update the same target `0→1→2`. |
-| 721 | Corrected C receipt: actual negative/positive target filter sequence matches source; four initial-DOM expectations per mode are raw failures (`Not Called` expected versus actual/source `Requests: 0`). |
+| 721 | On `8015`, C had four raw initial-DOM oracle failures per mode (`Not Called` expected versus actual/source `Requests: 0`). Iteration08 changes only those four expectations; corrected C08 passed all126 checks per mode with actual/expected `Requests: 0` at all four stage starts. Preserve both pins. |
 | 755 | Corrected C receipt: child remains under original parent with text `bar`, parent route0 before separate live-parent control; bounded pass. |
 | 1115 | Original group A: BODY-observed synchronous `htmx:trigger` and one request before wait; bounded pass. |
 | 1130 | Original group A: BODY-observed naked trigger and no request; bounded pass. |
@@ -747,3 +747,60 @@ root receipt is `root-ui-receipts.md`; the distinct review disposition is in
 This crosswalk names each of the60 source records once. It does not upgrade
 these bounded observations into ledger closure, and does not erase any raw
 failed check or unexecuted S09 method call.
+
+### Iteration08 corrected selector-only replay on `b9f0b718`
+
+The Operator-approved iteration08 changed only the four initial expected-text
+arguments for source721 in `examples/htmx/arc03-trigger/runner.lykn`. The exact
+diff from `8015ca734ecbdfa50f33d17c2c05186b6cf95a9b` is four substitutions of
+`Not Called` to `Requests: 0`; IDs, controls, event actions, request predicates,
+count expectations and remaining outputs did not change. The source commit is
+`b9f0b7187d812823d6b4158810633f4ebb7a9851`, with the required contiguous
+trailers. Its worktree was clean after commit. An initial compile write was
+denied by the sandbox; the same audited CLI command succeeded under standard
+managed escalation. `lykn compile examples/htmx/arc03-trigger/runner.lykn -o
+target/arc03-trigger/runner.js` exited0 with the existing unused-binding
+warnings retained. Emitted JavaScript showed all four initial comparisons as
+`Requests: 0`, with the unchanged control flow and exports. Exact standalone
+`make test-suite` and canonical `make check` on `b9f0` both exited0; see the
+root-owned receipt for detached-checkout logs and denominators.
+
+I preserved the actual `8015` case, driver and IIFE served bodies from
+`/private/tmp/lykn-p09-a03-gate.ssmkTR/s04-original-cd-final-*` after comparing
+their exact hashes. The old ignored `target/` runner, cases, drivers and server
+outputs were from an older packet; the first preflight's real page request
+returned HTTP400 because its server output did not include the already-authored
+`original-c` group. I retained that failed preflight, stopped only my owned
+server, compiled the unchanged current `server.lykn` into ignored target, and
+restarted it on verified-free8118. The current generated server SHA-256 is
+`d72f6c775203d04b87a006cd943a9a06cc0db5b0d661dbeed072c7dd631b8fb9`. The
+corrected runner compiled to `3ee1a22a7b496c4dc40a46182d7d2a840edef5cbbd3231d6bd0717ff23374e31`.
+Current HTTP200 bodies were runner `3ee1a22a…`, cases `b14719c9…`, server
+`d72f6c77…`, ESM driver `413bae63…`, global driver `097d49cb…`, package mod
+`89b8ed50…`, runtime `4aade131…`, classic IIFE `34450eeb…`, and upstream
+`d6fdc75f…`. Root independently linked the actual full HTTP graphs with all
+concrete module URLs reloaded and no runner/cases externalization: global
+`f59389d3b933a0d97d95664f09efe6ccd6b1757153b23f0c95c7eff20583cdc5`, ESM
+`d27e4bc6b174e4a13d9c6e8dc1328b7a75df8f7a5326ef508416ca46dee01ffd`.
+
+Root's three fresh C-only pages used run IDs `s04-c08-upstream`,
+`s04-c08-esm`, and `s04-c08-global`, each with `group=original-c`. Root read
+all45 mode-qualified receiver keys at count0/null before browser actions.
+One native Run per mode then executed the unchanged20 programmatic clicks and
+two actual DOM Event dispatches. All three pages displayed Complete and passed
+126/126, for378 passing observations with identical vectors. The four
+source721 stage-start values now each record actual/expected `Requests: 0`;
+the three original negative controls remain at zero requests/count and the
+matching target produces count1 and `Requests: 1`. Independent postflight
+reads recorded18 GETs per mode,54 total, with correct owners, paths, empty
+bodies and `HX-Request: true`.
+
+The raw `8015` failures remain in the historical receipt:122/126 per mode,
+four failed initial-text checks per mode. C08 corrects those four fixture
+expectations and passes the same behavioral sequence; it does not erase the
+earlier observations. The independent reviewer and CDC still own final
+45+15/TR-row disposition. D was not replayed: its exact unchanged-input
+12/12 evidence, package proofs, final gates and prior full-map evidence remain
+subject to the reviewer's applicability check. No timed S11 work ran. After
+root's explicit release I stopped only PTY session51874/PID45695 (exit130) and
+confirmed8118 free; source remains clean at `b9f0`.
