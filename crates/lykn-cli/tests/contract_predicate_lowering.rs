@@ -1854,6 +1854,20 @@ fn generator_formal_boundaries_survive_native_and_kernel_writer() {
     let writer_config = prepare_public_kernel_writer(&root, temp.path(), &driver_js);
 
     let cases = [
+        (
+            "generator-default-source-values",
+            r#"[["left","first","right","second"],{"value":[4,4],"done":false}]
+["left","first-read",["call","ReferenceError"],["escape","ReferenceError"]]"#,
+            r#"[["left","first","right","second"],{"value":[4,4],"done":false}]
+["left","first-read",["call","ReferenceError"],["escape","ReferenceError"]]"#,
+            true,
+        ),
+        (
+            "ordinary-default-source-values",
+            r#"[[10,10,"readValue"],[20,20,"readValue"],["scalar",4],["array",9],["array",3],1,5,["nested",99,"discard","async"]]"#,
+            r#"[[10,10,"readValue"],[20,20,"readValue"],["scalar",4],["array",9],["array",3],1,5,["nested",99,"discard","async"]]"#,
+            true,
+        ),
         ("generator-formal-boundaries", CHECKED, STRIPPED, true),
         (
             "generator-computed-key",
@@ -1982,7 +1996,8 @@ effects ["getter","first-created","getter","unopened-created","body","getter","a
             let generated = std::fs::read_to_string(&native_js).expect("read native output");
             if expect_stage && !strip {
                 assert!(
-                    generated.contains("raw_arg") && generated.contains("\"length\""),
+                    generated.contains("raw_arg")
+                        && (name.starts_with("ordinary-") || generated.contains("\"length\"")),
                     "{name} did not stage:\n{generated}"
                 );
             } else {

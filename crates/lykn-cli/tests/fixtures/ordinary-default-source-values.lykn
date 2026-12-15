@@ -1,0 +1,30 @@
+(bind events (array))
+(func ordinary
+  :args (:function obj
+         (object (alias :object child
+                   (object (default :number value
+                             (do (events:push "nested") (obj 4))))))
+         (default :function read-value (fn () value)))
+  :body (array value (read-value) read-value:name))
+(bind selected (ordinary (=> (x) (+ x 6)) (obj :child (obj))))
+(bind supplied (ordinary (=> (x) (+ x 6)) (obj :child (obj :value 20))))
+(macro record-default (value)
+  `(do (events:push 99) ,value))
+(func choose-entry
+  (:args (:number value)
+   :body (array "scalar" value))
+  (:args ((object (alias :array branch (array (default :number item (record-default 9))))))
+   :body (array "array" item)))
+(bind scalar (choose-entry 4))
+(bind missing (choose-entry (obj :branch (array))))
+(bind present (choose-entry (obj :branch (array 3))))
+(func ignore-value
+  :args ((object (default :number _ (do (events:push "discard") 7))))
+  :body 1)
+(bind discarded (ignore-value (obj)))
+(bind read-async
+  (async (fn ((default :number n (do (events:push "async") 5)))
+    (await (Promise:resolve n)))))
+(bind async-value (await (read-async)))
+(console:log (JSON:stringify
+  (array selected supplied scalar missing present discarded async-value events)))

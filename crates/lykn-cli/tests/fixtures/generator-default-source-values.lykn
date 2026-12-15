@@ -1,0 +1,30 @@
+(bind trace (array))
+(bind escaped (cell undefined))
+(func mark :args (:string label :any value) :body (trace:push label) value)
+(func input :args () :body
+  (bind root (obj))
+  (Object:defineProperty root "left" (obj :get (fn () (mark "left" (obj)))))
+  (Object:defineProperty root "right" (obj :get (fn () (mark "right" (obj)))))
+  root)
+(genfunc ordered
+  :args ((object
+    (alias :object left (object (default :number first (mark "first" 4))))
+    (alias :object right (object (default :number second (mark "second" first)))))
+    (default :function observe (=> () (array first second))))
+  :body (yield (observe)))
+(bind valid (ordered (input)))
+(console:log (JSON:stringify (array trace (valid:next))))
+(trace:splice 0)
+(genfunc early
+  :args ((object
+    (alias :object left (object (default :number first
+      (do (reset! escaped (=> () second)) (trace:push "first-read") second))))
+    (alias :object right (object (default :number second (mark "second" 9))))))
+  :body (yield first))
+(try (early (input))
+  (trace:push "incorrect setup")
+  (catch err (trace:push (array "call" err:name))))
+(try (escaped:value)
+  (trace:push "incorrect escape")
+  (catch err (trace:push (array "escape" err:name))))
+(console:log (JSON:stringify trace))

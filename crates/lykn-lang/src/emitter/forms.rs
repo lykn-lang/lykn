@@ -4103,6 +4103,73 @@ fn parameter_name(tp: &crate::ast::surface::TypedParam, ctx: &mut EmitterContext
     }
 }
 
+/// Lower resolved Source default operands once, while retaining the binding
+/// patterns that determine their JavaScript initialization scope and timing.
+fn lower_param_defaults<'a>(
+    params: &'a [ParamShape],
+    ctx: &mut EmitterContext,
+    registry: &TypeRegistry,
+) -> std::borrow::Cow<'a, [ParamShape]> {
+    fn lower_typed(
+        tp: &mut crate::ast::surface::TypedParam,
+        ctx: &mut EmitterContext,
+        registry: &TypeRegistry,
+    ) {
+        if let Some(default) = &mut tp.default_value {
+            *default = emit_expr(default, ctx, registry);
+        }
+    }
+
+    fn lower_shape(param: &mut ParamShape, ctx: &mut EmitterContext, registry: &TypeRegistry) {
+        match param {
+            ParamShape::Simple(tp) => lower_typed(tp, ctx, registry),
+            ParamShape::DestructuredObject { fields, .. } => {
+                for field in fields {
+                    match field {
+                        DestructuredField::Simple(tp) => lower_typed(tp, ctx, registry),
+                        DestructuredField::Nested { pattern, .. } => {
+                            lower_shape(pattern, ctx, registry)
+                        }
+                    }
+                }
+            }
+            ParamShape::DestructuredArray { elements, .. } => {
+                for element in elements {
+                    match element {
+                        ArrayParamElement::Typed(tp) | ArrayParamElement::Rest(tp) => {
+                            lower_typed(tp, ctx, registry)
+                        }
+                        ArrayParamElement::Nested { pattern, .. }
+                        | ArrayParamElement::NestedWithAlias { pattern, .. } => {
+                            lower_shape(pattern, ctx, registry)
+                        }
+                        ArrayParamElement::Skip(_) => {}
+                    }
+                }
+            }
+        }
+    }
+
+    if !params
+        .iter()
+        .flat_map(ParamShape::typed_params)
+        .any(|param| param.default_value.is_some())
+    {
+        return std::borrow::Cow::Borrowed(params);
+    }
+    let saved_context = ctx.expr_context;
+    let saved_direct_region = ctx.direct_return_region;
+    ctx.expr_context = ExprContext::Value;
+    ctx.direct_return_region = false;
+    let mut lowered = params.to_vec();
+    for param in &mut lowered {
+        lower_shape(param, ctx, registry);
+    }
+    ctx.expr_context = saved_context;
+    ctx.direct_return_region = saved_direct_region;
+    std::borrow::Cow::Owned(lowered)
+}
+
 fn prepare_typed_param(
     tp: &crate::ast::surface::TypedParam,
     ctx: &mut EmitterContext,
@@ -4571,8 +4638,7 @@ fn stage_ordinary_callable(
 
     let async_body_hoists = if mode == CallableStageMode::Asynchronous {
         let body_after_formals = values.get(params_index + 1..).unwrap_or_default();
-        if params_have_await_in_default(params) || body_has_use_strict_directive(body_after_formals)
-        {
+        if body_has_use_strict_directive(body_after_formals) {
             return callable;
         }
         let hoists = match super::runtime_names::async_callable_body_hoists(&callable) {
@@ -5229,6 +5295,10 @@ fn emit_fn_expr_mode(
 ) -> SExpr {
     let saved_direct_region = ctx.direct_return_region;
     ctx.direct_return_region = false;
+    let hold_async_defaults =
+        mode == CallableStageMode::Asynchronous && params_have_await_in_default(params);
+    let lowered_params = lower_param_defaults(params, ctx, registry);
+    let params = lowered_params.as_ref();
     let prepared: Vec<_> = params
         .iter()
         .map(|param| prepare_param(param, ctx, "anonymous", "arg"))
@@ -5284,7 +5354,7 @@ fn emit_fn_expr_mode(
     }
     ctx.direct_return_region = saved_direct_region;
     let callable = list(items);
-    if !ctx.strip_assertions && ordinary_projection_eligible(params) {
+    if !ctx.strip_assertions && !hold_async_defaults && ordinary_projection_eligible(params) {
         stage_ordinary_callable(
             callable,
             params,
@@ -5366,8 +5436,10 @@ fn emit_func_single_mode(
     registry: &TypeRegistry,
     mode: CallableStageMode,
 ) -> SExpr {
-    let prepared: Vec<_> = clause
-        .args
+    let hold_async_defaults =
+        mode == CallableStageMode::Asynchronous && params_have_await_in_default(&clause.args);
+    let lowered_params = lower_param_defaults(&clause.args, ctx, registry);
+    let prepared: Vec<_> = lowered_params
         .iter()
         .map(|param| prepare_param(param, ctx, name, "arg"))
         .collect();
@@ -5550,10 +5622,13 @@ fn emit_func_single_mode(
         }
     }
     let callable = list(items);
-    if !ctx.strip_assertions && ordinary_projection_eligible(&clause.args) {
+    if !ctx.strip_assertions
+        && !hold_async_defaults
+        && ordinary_projection_eligible(&lowered_params)
+    {
         stage_ordinary_callable(
             callable,
-            &clause.args,
+            &lowered_params,
             body_start,
             parameter_check_count,
             ctx,
@@ -5607,8 +5682,8 @@ fn emit_func_multi(
 
     for &idx in &sorted_indices {
         let clause = &clauses[idx];
-        let prepared: Vec<_> = clause
-            .args
+        let lowered_params = lower_param_defaults(&clause.args, ctx, registry);
+        let prepared: Vec<_> = lowered_params
             .iter()
             .enumerate()
             .map(|(i, param)| {
@@ -5915,6 +5990,14 @@ fn generator_default_has_control(expr: &SExpr) -> bool {
     matches!(head, "await" | "yield" | "yield*") || values.iter().any(generator_default_has_control)
 }
 
+fn generator_params_have_default_control(params: &[ParamShape]) -> bool {
+    params
+        .iter()
+        .flat_map(ParamShape::typed_params)
+        .filter_map(|param| param.default_value.as_ref())
+        .any(generator_default_has_control)
+}
+
 fn stage_generator_live_callable(
     callable: SExpr,
     params: &[ParamShape],
@@ -5925,14 +6008,7 @@ fn stage_generator_live_callable(
     if params
         .iter()
         .flat_map(ParamShape::typed_params)
-        .any(|param| {
-            param.is_rest
-                || param.name == "_"
-                || param
-                    .default_value
-                    .as_ref()
-                    .is_some_and(generator_default_has_control)
-        })
+        .any(|param| param.is_rest || param.name == "_")
     {
         return callable;
     }
@@ -6288,8 +6364,9 @@ fn emit_genfunc_single(
 ) -> SExpr {
     let saved_direct_region = ctx.direct_return_region;
     ctx.direct_return_region = false;
-    let prepared: Vec<_> = clause
-        .args
+    let hold_defaults = generator_params_have_default_control(&clause.args);
+    let lowered_params = lower_param_defaults(&clause.args, ctx, registry);
+    let prepared: Vec<_> = lowered_params
         .iter()
         .map(|param| prepare_param(param, ctx, name, "arg"))
         .collect();
@@ -6342,9 +6419,13 @@ fn emit_genfunc_single(
     items.extend(body);
 
     ctx.direct_return_region = saved_direct_region;
+    let callable = list(items);
+    if hold_defaults {
+        return callable;
+    }
     stage_generator_callable(
-        list(items),
-        &clause.args,
+        callable,
+        &lowered_params,
         prepared.iter().map(|param| param.checks.len()).sum(),
         ctx,
         name,
@@ -6360,7 +6441,9 @@ fn emit_genfn_expr(
 ) -> SExpr {
     let saved_direct_region = ctx.direct_return_region;
     ctx.direct_return_region = false;
-    let prepared: Vec<_> = params
+    let hold_defaults = generator_params_have_default_control(params);
+    let lowered_params = lower_param_defaults(params, ctx, registry);
+    let prepared: Vec<_> = lowered_params
         .iter()
         .map(|param| prepare_param(param, ctx, "anonymous", "arg"))
         .collect();
@@ -6402,9 +6485,13 @@ fn emit_genfn_expr(
     items.extend(emitted_body);
 
     ctx.direct_return_region = saved_direct_region;
+    let callable = list(items);
+    if hold_defaults {
+        return callable;
+    }
     stage_generator_callable(
-        list(items),
-        params,
+        callable,
+        &lowered_params,
         prepared.iter().map(|param| param.checks.len()).sum(),
         ctx,
         "anonymous",
