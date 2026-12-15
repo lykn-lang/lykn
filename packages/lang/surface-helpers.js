@@ -20,13 +20,23 @@ import { isDeclarationPosition, projectWriterBindings } from "./binding-projecti
 // Param-shape sub-parsers (still in surface.js, not in this extraction set);
 // parseTypedParams delegates to them, so import them to satisfy the move.
 import {
+  assertVoidOnlyReturns,
   parseDefaultParam,
   parseDestructuredParam,
   parseRestParam,
 } from "./surface.js";
 
 // Re-export expander helpers for classifier.js convenience
-export { array, formatSExpr, gensym, isArray, isKeyword, sym, toJsIdentifier };
+export {
+  array,
+  assertVoidOnlyReturns,
+  formatSExpr,
+  gensym,
+  isArray,
+  isKeyword,
+  sym,
+  toJsIdentifier,
+};
 
 export function hostReference(reference) {
   return markHostReference(sym(""), reference);
@@ -1365,5 +1375,25 @@ export function parseTypedParams(paramList) {
       throw new Error("rest parameter must be the last parameter");
     }
   }
+  for (const param of params) {
+    const typeKw = valuePositionVoidAnnotation(param);
+    if (typeKw) assertVoidOnlyReturns(typeKw);
+  }
   return params;
+}
+
+function valuePositionVoidAnnotation(param) {
+  if (param?.typeKw?.value === "void") return param.typeKw;
+  for (const field of param?.fields ?? []) {
+    if (field.typeKw?.value === "void") return field.typeKw;
+    if (field.nested) {
+      const nested = valuePositionVoidAnnotation(field.pattern);
+      if (nested) return nested;
+    } else if (field.pattern) {
+      const nested = valuePositionVoidAnnotation(field.pattern);
+      if (nested) return nested;
+    }
+  }
+  if (param?.rest?.typeKw?.value === "void") return param.rest.typeKw;
+  return null;
 }

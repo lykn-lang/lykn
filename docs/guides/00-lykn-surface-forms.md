@@ -290,7 +290,10 @@ Multi-expression body:
   :body (+ a b))
 ```
 
-`:returns :void` suppresses return value and return-type check:
+A function annotated with `:returns :void` does not return its final expression
+implicitly, and Lykn does not check its return type. Explicit `return`
+statements keep their normal behavior. Use `:void` only for `:returns`.
+Bindings, parameters, fields, and generator yields cannot use `:void`.
 
 ```lykn
 (import "@lykn/consl" consl)
@@ -314,7 +317,7 @@ Multi-expression body:
 | `:symbol` | `typeof !== "symbol"` |
 | `:bigint` | `typeof !== "bigint"` |
 | `:any` | No check |
-| `:void` | No return (`:returns` only) |
+| `:void` | Suppresses only the implicit final-expression return (`:returns` only) |
 | `:<UserType>` | `typeof !== "object" \|\| null \|\| !("tag" in ...)` |
 
 **Pre-conditions** (`:pre`) — caller blame:
