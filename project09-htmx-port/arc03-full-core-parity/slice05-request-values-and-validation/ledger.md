@@ -70,3 +70,18 @@ clean, f417 actual package inputs equal. No row closes yet. Root lease released,
 CCowned99599 stopped/8118free/sourceclean. Original09 is issued from1e1; all
 remaining A/include/mixed and unsupported native prompt obligations remain.
 Cap2/5 and all in-app-only constraints are unchanged.
+
+A09 pre-native readiness correction14 at87f3a59a preserves candidate147fddcc
+and original served runner6fe2da97. Root captured111 zero histories and no CUA
+before the source/emission review caught two stale unfiltered-I3 expectations
+in aliased not-filter calls. The existing01/09 contract requires null in both.
+Reviewer confirms the two corrected arguments and no remaining source-readiness
+blocker; fresh graph/hash proof and native runs remain pending. No product edit,
+budget reset or raw behavioral result is inferred; cap2/5 remains unchanged.
+
+Chronology is explicit: CC applied those two already-binding09 expectations
+after CDC's direct correction message, before the pause/written14 reached CC,
+and recompiled once.14 preceded the successor commit/link/native handoff, not
+the initial two source edits. CDC's direct-edit then written-prompt sequence
+caused this ordering; it is not retroactive Operator approval or an authority
+to rewrite history. Preserve the old candidate and proceed by normal successor.
