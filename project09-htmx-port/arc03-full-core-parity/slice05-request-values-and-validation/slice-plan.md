@@ -167,3 +167,13 @@ C2 real confirm/prompt7+2 stays pending, prepared in parallel. Exact timeout11
 lifecycle stays named06; C1 actual native option assignment is distinct. This
 is original scope, not a corrective return; metadata count remains1/5.
 Version1.3 records this executable tranche to avoid waiting on ancillary work.
+
+Current C2 native acceptance is blocked by actual pinned-upstream in-app
+`prompt() is not supported.` after the one bounded documented pending-read
+method. Native confirm control worked; native prompt did not expose a handle
+or produce a request. Root primaryd766c67a and native-prompt-blocker.md retain
+both outcomes. Finish the already underway finite C1 candidate/native packet/
+independent review, then record a durable hold; do not start C2 or later slices,
+retry tool variants, switch browsers or fabricate a result. All known A/B and
+other assertion limits remain explicit. This is not slice completion or an
+approved deferral of full-core parity.

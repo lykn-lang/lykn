@@ -222,3 +222,48 @@ the two zero states and terminal prompt state hash to
 `a6c6649483b13b33175694715101d7b78e817b3e4910ee6ebabbc5f97c8d3151`.
 I stopped only the owned listener after the reads, with normal terminal
 interrupt exit 130. Port 8121 was free of that process afterward.
+
+### One documented pending-click recovery
+
+Planning `3d8c429f` issued a single distinct readiness method. The exact
+same upstream page and asset were served by the same immutable Lykn output
+in a fresh owned process, PID 38382/session 32526 on 8121. Both new receiver
+histories were observed zero before navigation. No dialog or result was
+injected. The recovery reads the documented dialog handle while the real
+click is still pending, rather than after the click's timeout.
+
+On the first fresh page I launched one confirmation click. The first
+documented lookup returned no dialog at 8.52 ms while the click was pending.
+The seventeenth read returned a real `confirm` handle at 42.26 ms while the
+click was still pending. Its actual tool `accept()` returned successfully at
+55.63 ms. The original click completed at 264.79 ms and the UI showed
+`accepted`. The configured `Sure?` is independently attested by the page
+attribute. The dialog object exposes type and actions, not message text.
+The origin recorded just one GET with empty body, `HX-Request: true`,
+no `HX-Prompt`, HTTP 200 and receiver timestamp 1797363254337. The prompt
+counter was independently still zero before navigating its fresh page.
+
+On the second page I confirmed the configured attribute `test prompt` and
+launched one prompt click. Forty-eight documented queries launched while the
+click was pending produced no prompt handle (last read returned at 98.83 ms).
+The click operation itself completed at 279.23 ms. The DOM stayed
+`Pending prompt`; the actual in-app error observed from pinned upstream was
+`Error: prompt() is not supported.` with a throw in `upstream.js`.
+This is an observed host limitation for real native prompt, not an inference
+from the polling count. No prompt value or other modal action was submitted.
+The direct terminal prompt history stayed empty and the confirmation history
+was byte-identical to its preceding read.
+
+The confirmation terminal JSON hashes to
+`59d5faf5eb772ebc13280b36b156b8d698fb7fe3b13ddf930619d8f2a2f1f0b8`;
+the prompt terminal state hashes to
+`a6c6649483b13b33175694715101d7b78e817b3e4910ee6ebabbc5f97c8d3151`.
+The raw inputs and outputs, including both independent trial sequences, remain
+under `/private/tmp/lykn-p09-s05-root.YfLwk4/dialog-bridge`. I stopped only the owned
+new server after readback with normal interrupt exit 130.
+
+The pending-click method is demonstrated for native confirmation. The
+in-app host has explicitly rejected native `prompt()`. No later dialog
+method, alternate browser or modified browser built-in was used. These
+readiness results apply to pinned upstream, with C2 candidate behavior and
+native prompt acceptance still open.

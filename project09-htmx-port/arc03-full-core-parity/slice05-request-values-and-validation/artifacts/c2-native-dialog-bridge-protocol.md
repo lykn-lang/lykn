@@ -95,3 +95,15 @@ applied. Source/helper logic stays Lykn; browser calls are actual documented
 CUA orchestration, never a replacement behavior engine. All initial safety,
 ownership, cleanup and evidence constraints remain. No user permission loop or
 new product corrective-return budget is created by this verification method.
+
+## Observed bounded method result — no further variants
+
+Root primaryd766c67a preserves both attempts. The pending-read method exposes
+and accepts an actual native confirm handle with completed input/GET/DOM. A
+fresh actual prompt call explicitly reports `prompt() is not supported.` in
+this in-app browser, has no handle/choice/HTTP and leaves its DOM pending.
+This is a genuine C2 acceptance boundary, not a candidate product failure.
+Owned38382/session32526 stopped130. No further variants/overrides/browser switch.
+Complete finite unaffected C1 safely, retain all other limits and hold for a
+recorded feasible disposition; see native-prompt-blocker.md. Neither the first
+unattributed accepted request nor the confirm success is native prompt proof.
