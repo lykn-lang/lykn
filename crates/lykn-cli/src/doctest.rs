@@ -7,7 +7,7 @@
 use std::fmt;
 use std::fs;
 use std::path::{Path, PathBuf};
-use std::process::{self, Command};
+use std::process::Command;
 
 const DEFAULT_MARKDOWN_FENCE: &str = "lykn";
 
@@ -600,45 +600,62 @@ fn sanitize_filename(path: &str) -> String {
 ///    `<script type="text/lykn">` tags from HTML).
 /// 3. Generates temporary Deno test files under `target/lykn/test/doctest/`.
 /// 4. Invokes `deno test` on the generated files.
-/// 5. Exits with Deno's exit code.
+/// 5. Returns Deno's numeric exit code.
 pub fn run_doc_tests(
     docs_paths: &[String],
     config: &str,
     fence_tags: &[String],
     deno_args: &[String],
-) -> ! {
+    cwd: &Path,
+) -> crate::command_host::CommandOutcome {
     // Accumulate doc files across all `--docs` paths, so guides + README +
     // examples run under a single Deno invocation (arc12/slice01).
-    let mut doc_files: Vec<PathBuf> = Vec::new();
+    let mut doc_files: Vec<(PathBuf, PathBuf)> = Vec::new();
     for docs_path in docs_paths {
-        let path = Path::new(docs_path);
+        let logical = PathBuf::from(docs_path);
+        let path = if logical.is_absolute() {
+            logical.clone()
+        } else {
+            cwd.join(&logical)
+        };
         if path.is_file() {
             let ext = path.extension().and_then(|e| e.to_str()).unwrap_or("");
             if ext == "md" || ext == "html" {
-                doc_files.push(path.to_path_buf());
+                doc_files.push((logical, path));
             } else {
                 eprintln!(
                     "error: --docs path is not a Markdown or HTML file: {}",
-                    path.display()
+                    logical.display()
                 );
-                process::exit(1);
+                return crate::command_host::CommandOutcome::new(1);
             }
         } else if path.is_dir() {
-            doc_files.extend(find_doc_files(path));
+            doc_files.extend(find_doc_files(&path).into_iter().map(|io| {
+                let display = io
+                    .strip_prefix(&path)
+                    .map(|relative| logical.join(relative))
+                    .unwrap_or_else(|_| logical.clone());
+                (display, io)
+            }));
         } else {
-            eprintln!("error: --docs path does not exist: {}", path.display());
-            process::exit(1);
+            eprintln!("error: --docs path does not exist: {}", logical.display());
+            return crate::command_host::CommandOutcome::new(1);
         }
     }
 
     if doc_files.is_empty() {
         eprintln!("No Markdown or HTML files found in {docs_paths:?}");
-        process::exit(0);
+        return crate::command_host::CommandOutcome::new(0);
     }
 
     let requested_config_path = Path::new(config);
-    let output_root = requested_config_path.parent().unwrap_or(Path::new("."));
-    let config_path = doc_test_config_path(requested_config_path);
+    let requested_config_io = if requested_config_path.is_absolute() {
+        requested_config_path.to_path_buf()
+    } else {
+        cwd.join(requested_config_path)
+    };
+    let output_root = requested_config_io.parent().unwrap_or(cwd);
+    let config_path = doc_test_config_path(&requested_config_io);
     let config_str = config_path.to_string_lossy().into_owned();
 
     let out_dir = output_root.join("target/lykn/test/doctest");
@@ -647,7 +664,7 @@ pub fn run_doc_tests(
     }
     if let Err(e) = fs::create_dir_all(&out_dir) {
         eprintln!("error creating {}: {e}", out_dir.display());
-        process::exit(1);
+        return crate::command_host::CommandOutcome::new(1);
     }
 
     let mut generated_files: Vec<PathBuf> = Vec::new();
@@ -663,11 +680,11 @@ pub fn run_doc_tests(
             .collect()
     };
 
-    for doc_file in &doc_files {
+    for (doc_display, doc_file) in &doc_files {
         let source = match fs::read_to_string(doc_file) {
             Ok(s) => s,
             Err(e) => {
-                eprintln!("error reading {}: {e}", doc_file.display());
+                eprintln!("error reading {}: {e}", doc_display.display());
                 continue;
             }
         };
@@ -684,7 +701,7 @@ pub fn run_doc_tests(
         };
 
         if blocks.is_empty() {
-            eprintln!("info: no lykn blocks in {}", doc_file.display());
+            eprintln!("info: no lykn blocks in {}", doc_display.display());
             continue;
         }
 
@@ -696,7 +713,7 @@ pub fn run_doc_tests(
         total_blocks += testable_count;
         total_skipped += skip_count;
 
-        let doc_path_str = doc_file.to_string_lossy();
+        let doc_path_str = doc_display.to_string_lossy();
         let test_content = if fence_tags.is_empty() {
             generate_test_file(&doc_path_str, &blocks, &source, &config_path)
         } else {
@@ -722,7 +739,7 @@ pub fn run_doc_tests(
 
     if generated_files.is_empty() {
         eprintln!("No testable lykn blocks found.");
-        process::exit(0);
+        return crate::command_host::CommandOutcome::new(0);
     }
 
     eprintln!(
@@ -745,15 +762,15 @@ pub fn run_doc_tests(
     let extra_refs: Vec<&str> = deno_args.iter().map(|s| s.as_str()).collect();
     args.extend(extra_refs);
 
-    let status = Command::new("deno")
-        .args(&args)
-        .status()
-        .unwrap_or_else(|e| {
+    let status = match Command::new("deno").args(&args).current_dir(cwd).status() {
+        Ok(status) => status,
+        Err(e) => {
             eprintln!("failed to run deno: {e}");
             eprintln!("is deno installed? try: brew install deno");
-            process::exit(1);
-        });
-    process::exit(status.code().unwrap_or(1));
+            return crate::command_host::CommandOutcome::new(1);
+        }
+    };
+    crate::command_host::CommandOutcome::new(status.code().unwrap_or(1))
 }
 
 // ---------------------------------------------------------------------------

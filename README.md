@@ -198,6 +198,11 @@ lykn publish --jsr --dry-run   # verify without publishing
 source for idiom and style issues without a project or Deno installation, and
 is part of the default `make check` gate — see
 [`docs/philosophy.md`](docs/philosophy.md) §0.6.0 commitments for the rationale.
+`lykn test` compiles discovered `.lykn`/`.lyk` tests under the ignored
+`target/lykn/test/` tree before running Deno; use `--out-dir` to choose another
+staging directory or `--compile-only` to stop after corpus compilation (any
+selected docs still run). With `--docs` and no test patterns, it tests the
+requested Markdown/HTML docs only.
 `lykn dist` supersedes the older
 `lykn build --dist` / `lykn build --npm` staging flags.
 

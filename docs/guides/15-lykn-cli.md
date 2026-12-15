@@ -921,6 +921,20 @@ lykn test --docs src --fence lisp
 
 Wraps `deno test --config project.json --no-check -A`.
 
+The native command compiles discovered `.lykn` and `.lyk` tests into
+`target/lykn/test/`, preserving their nested paths; `--out-dir` selects a
+different staging directory. Files outside the invocation directory are placed
+under `__external__/<root-id>/` within that output tree. Distinct source paths
+that would collide at one staged output are rejected before the output
+directory is cleared. Compiled files stay out of the source tree.
+
+`--compile-only` skips the corpus Deno runner; when docs are also selected, the
+documentation tests still run. Add `--docs <path>` to test Lykn blocks in
+Markdown or HTML; docs alone do not also run the corpus. Supplying test
+patterns with `--docs` runs the corpus first, then the documentation tests.
+Deno receives its existing `-A` permission flag, and arguments after `--` are
+passed through to `deno test`.
+
 ---
 
 ## ID-04c: `lykn lint` — Lint lykn Source (anti-patterns)

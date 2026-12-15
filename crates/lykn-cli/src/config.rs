@@ -544,6 +544,18 @@ pub fn read_effective_project_config_optional() -> Option<ProjectConfig> {
     effective_from_root(&find_project_root()?)
 }
 
+/// Read the effective project configuration by walking upward from `start`.
+/// This is the explicit-context counterpart to
+/// [`read_effective_project_config_optional`]. Returns `None` if no ancestor
+/// has a readable `project.json`.
+pub fn read_effective_project_config_optional_from(start: &Path) -> Option<ProjectConfig> {
+    effective_from_root(&find_project_root_from(start)?)
+}
+
+fn find_project_root_from(start: &Path) -> Option<PathBuf> {
+    crate::util::walk_up_find(start, |d| d.join("project.json").exists())
+}
+
 /// `read_effective_project_config_optional`'s testable core: merge for a given
 /// project root.
 fn effective_from_root(root: &Path) -> Option<ProjectConfig> {
@@ -621,7 +633,16 @@ fn write_overlay_file(
 /// return it; otherwise `None` (callers pass `project.json` directly — zero
 /// overhead for the common case).
 pub fn write_effective_deno_config() -> Option<PathBuf> {
-    let root = find_project_root()?;
+    let cwd = std::env::current_dir().ok()?;
+    write_effective_deno_config_from(&cwd)
+}
+
+/// Write the effective Deno config for the project found by walking upward
+/// from `start`. Returns `None` when there is no project root, no non-empty
+/// overlay, malformed input, or a failed write, matching
+/// [`write_effective_deno_config`].
+pub fn write_effective_deno_config_from(start: &Path) -> Option<PathBuf> {
+    let root = find_project_root_from(start)?;
     let overlay = read_overlay_imports(&root);
     if overlay.is_empty() {
         return None;
@@ -1632,6 +1653,46 @@ mod tests {
         assert!(
             build_effective_config(root, &overlay(&[("k", "/x/")])).is_none(),
             "malformed (non-object) imports must fall back to None, not fabricate a config"
+        );
+    }
+
+    #[test]
+    fn explicit_start_effective_read_and_writer_use_nearest_project() {
+        let tmp = tempfile::TempDir::new().unwrap();
+        let root = tmp.path();
+        let child = root.join("packages/app/src");
+        std::fs::create_dir_all(&child).unwrap();
+        std::fs::write(
+            root.join("project.json"),
+            r#"{"imports":{"base":"./base/"}}"#,
+        )
+        .unwrap();
+        std::fs::write(
+            root.join("project.local.json"),
+            r#"{"imports":{"linked":"./linked/"}}"#,
+        )
+        .unwrap();
+
+        let effective = read_effective_project_config_optional_from(&child).unwrap();
+        assert!(effective.imports.contains_key("base"));
+        assert_eq!(
+            effective.imports.get("linked").map(String::as_str),
+            Some("./linked/")
+        );
+        let written = write_effective_deno_config_from(&child).unwrap();
+        assert_eq!(written, root.join("target/lykn/project.effective.json"));
+        let json: serde_json::Value = crate::util::read_json_file(&written).unwrap();
+        assert!(
+            json["imports"]["base"]
+                .as_str()
+                .unwrap()
+                .ends_with("/base/")
+        );
+        assert!(
+            json["imports"]["linked"]
+                .as_str()
+                .unwrap()
+                .ends_with("/linked/")
         );
     }
 }
