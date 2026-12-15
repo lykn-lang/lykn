@@ -80,8 +80,12 @@ function allocatorFor(syntax, generatedNames, rawGensym = gensym) {
 // Detection reads syntax only. Macro execution remains owned by the expander.
 export function mayHaveTailTry(node) {
   if (node?.type !== "list") return false;
-  const head = node.values[0]?.value;
+  const rawHead = node.values[0]?.value;
+  const head = ["kernel:if", "kernel:?", "kernel:try", "kernel:return", "kernel:&&", "kernel:||", "kernel:??"].includes(rawHead)
+    ? rawHead.slice("kernel:".length) : rawHead;
   if (head === "try" || macroEnv.has(head)) return true;
+  if (head === "return") return mayHaveTailTry(node.values[1]);
+  if (["and", "or", "&&", "||", "??"].includes(head)) return node.values.length >= 3 && mayHaveTailTry(node.values.at(-1));
   if (["if", "?"].includes(head)) return node.values.slice(2).some(mayHaveTailTry);
   if (["do", "let"].includes(head)) return mayHaveTailTry(node.values.at(-1));
   if (head === "match") return node.values.slice(2).some((c) => mayHaveTailTry(c.values?.at(-1)));

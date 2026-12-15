@@ -918,6 +918,7 @@ function cloneDeferredOccurrenceSyntax(root) {
     if (isExpandedHostCall(node)) markExpandedHostCall(cloned);
     if (directResultBlocks.has(node)) directResultBlocks.add(cloned);
     if (returnOperandValues.has(node)) returnOperandValues.add(cloned);
+    if (logicalTailShapes.has(node)) logicalTailShapes.set(cloned, logicalTailShapes.get(node));
     const deferred = deferredFunctionBody(node);
     if (deferred) deferFunctionBody(cloned, deferred);
     return cloned;
@@ -1876,7 +1877,8 @@ function logicalBranchCondition(operator, value) {
 function expandLogicalResultOperand(operands, operator, env, use, preserveVariadic = false) {
   const identity = {};
   const logicalUse = { kind: "Assign", identity };
-  const plans = operands.map((operand) => expandAt(operand, env, logicalUse));
+  const plans = operands.map((operand, index) => expandAt(operand, env,
+    use === "ReturnOperand" && index + 1 === operands.length ? use : logicalUse));
   const isValue = (plan) => !isDirectResultRegion(plan);
   if (plans.every(isValue)) {
     if (preserveVariadic) return markKernel(array(sym(operator), ...plans));
@@ -1889,7 +1891,8 @@ function expandLogicalResultOperand(operands, operator, env, use, preserveVariad
   const statements = [array(sym("let"), destination)];
   for (let index = 0; index < plans.length; index++) {
     const plan = plans[index];
-    const branch = directResultStatements(plan, logicalUse);
+    const branch = directResultStatements(plan,
+      use === "ReturnOperand" && index + 1 === plans.length ? use : logicalUse);
     if (index === 0) {
       statements.push(branch.length === 1 && directResultBlocks.has(branch[0])
         ? branch[0]
@@ -1900,7 +1903,9 @@ function expandLogicalResultOperand(operands, operator, env, use, preserveVariad
       array(sym("block"), ...branch)));
   }
   statements.push(resultValueStatement(use, destination));
-  return directBlock(statements);
+  const result = directBlock(statements);
+  if (use === "ReturnOperand") logicalTailShapes.set(result, logicalTailShape(plans, operator));
+  return result;
 }
 
 function expandResultOperand(form, env, use) {
@@ -1939,6 +1944,33 @@ function expandResultOperand(form, env, use) {
 
 const noValueReturns = new WeakSet();
 const tailTryRegions = new WeakSet();
+const logicalTailShapes = new WeakMap();
+
+function logicalPlanContinuation(plan, operator) {
+  const values = plan?.values;
+  if (values && formHead(values[0]) === "block") return logicalPlanContinuation(values.at(-1), operator);
+  if (values && formHead(values[0]) === "=") return logicalPlanContinuation(values[2], operator);
+  let truthy;
+  let nullish = false;
+  const atom = formHead(plan);
+  if (atom === "null" || atom === "undefined" || plan?.type === "null") { truthy = false; nullish = true; }
+  else if (atom === "true" || atom === "false") truthy = atom === "true";
+  else if (["number", "string", "keyword", "boolean"].includes(plan?.type)) truthy = Boolean(plan.value);
+  else return null;
+  return operator === "&&" ? truthy : operator === "||" ? !truthy : nullish;
+}
+
+function logicalTailShape(plans, operator) {
+  let mayShortCircuit = false;
+  for (const plan of plans.slice(0, -1)) {
+    if (exitShape(plan) === "abrupt") return mayShortCircuit ? "normal" : "abrupt";
+    const continues = logicalPlanContinuation(plan, operator);
+    if (continues === false) return "normal";
+    if (continues === null) mayShortCircuit = true;
+  }
+  const shape = exitShape(plans.at(-1));
+  return shape === "abrupt" && mayShortCircuit ? "normal" : shape;
+}
 
 function expandTryResult(form, env) {
   if (!isKernel(form)) form = prepareSourceDiscardBindings(form);
@@ -1991,6 +2023,7 @@ function containsTailTry(node) {
 // from explicit undefined/bare returns, including finalizer overrides.
 function exitShape(node) {
   if (noValueReturns.has(node)) return "missing";
+  if (logicalTailShapes.has(node)) return logicalTailShapes.get(node);
   const v = node?.values;
   const h = v && formHead(v[0]);
   if (["return", "throw", "break", "continue"].includes(h)) return "abrupt";
@@ -2077,7 +2110,7 @@ function expandDeferredExitBody(specification, env) {
     return [...prefix, array(sym("const"), result, value), ...checks, array(sym("return"), result)];
   }
   if (!specification.checked) return body;
-  if (exitShape(tail) === "missing") throw new Error(
+  if (exitSequence(body) === "missing") throw new Error(
     `function \`${specification.funcName}\` body ends with \`try\` (a statement-only form which cannot produce a value on a reachable branch)`);
   const pending = env.generatedNames.next("return_pending");
   const value = env.generatedNames.next("return_value");

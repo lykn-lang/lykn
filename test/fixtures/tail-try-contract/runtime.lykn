@@ -155,3 +155,70 @@
 (bind exhausted (iterator:next))
 (same first-yield:value 1)
 (same exhausted:done true)
+
+;; Only the last logical operand inherits the semantic function result tail.
+(bind logical-effects #a())
+(func logical-post :args (:any value) :body
+  (logical-effects:push (template "check:" value)) true)
+(func logical-or :args (:number seed) :returns :number :post (logical-post ~) :body
+  (or (do (logical-effects:push "prefix") seed)
+    (try (do (logical-effects:push "tail") 7) (finally (logical-effects:push "cleanup") 99))))
+(same (logical-or 0) 7)
+(same (logical-or 7) 7)
+(same (logical-effects:join ",") "prefix,tail,cleanup,check:7,prefix,check:7")
+(func logical-and :args (:number seed) :returns :number :body
+  (and seed (try 42 (finally (logical-effects:push "and-cleanup") 99))))
+(same (logical-and 0) 0)
+(same (logical-effects:at -1) "check:7")
+(same (logical-and 7) 42)
+(same (logical-effects:at -1) "and-cleanup")
+(func logical-nullish :args (:any seed) :returns :number :body
+  (?? seed (try 42 (finally (logical-effects:push "nullish-cleanup") 99))))
+(same (logical-nullish null) 42)
+(same (logical-nullish undefined) 42)
+(bind before-nullish logical-effects:length)
+(same (logical-nullish 0) 0)
+(same logical-effects:length before-nullish)
+(bind untyped-or (fn (:any seed) (or seed (try 42 (finally 99)))))
+(bind untyped-and (fn (:any seed) (and seed (try 42 (finally 99)))))
+(same (untyped-or false) 42)
+(same (untyped-or 7) 7)
+(same (untyped-and false) false)
+(same (untyped-and 7) 42)
+(func kernel-or-tail :returns :number :body (kernel:|| 0 (kernel:try 42 (finally 99))))
+(func kernel-and-tail :returns :number :body (kernel:&& 7 (try 42 (finally 99))))
+(func kernel-nullish-tail :returns :number :body (kernel:?? null (try 42 (finally 99))))
+(func kernel-if-tail :returns :number :body (kernel:if true (try 42 (finally 99)) 0))
+(func kernel-ternary-tail :returns :number :body (kernel:? false 0 (try 42 (finally 99))))
+(func terminal-return-tail :returns :number :post (= ~ 2) :body
+  (return (try 1 (finally (return 2)))))
+(func kernel-return-tail :returns :number :body
+  (kernel:return (kernel:?? null (kernel:try 42 (finally 99)))))
+(same (kernel-or-tail) 42)
+(same (kernel-and-tail) 42)
+(same (kernel-nullish-tail) 42)
+(same (kernel-if-tail) 42)
+(same (kernel-ternary-tail) 42)
+(same (terminal-return-tail) 2)
+(same (kernel-return-tail) 42)
+(func logical-undefined :returns :any :post (= ~ undefined) :body
+  (and 7 (try undefined (finally 99))))
+(same (logical-undefined) undefined)
+(func stopped-no-value :returns :number :body
+  (or 7 (try (while false 1) (finally (throw sentinel)))))
+(same (stopped-no-value) 7)
+(func stopped-no-value-normal :returns :number :body
+  (or (do (logical-effects:push "stopped-prefix") 7) (try (while false 1) (finally 99))))
+(same (stopped-no-value-normal) 7)
+(func abrupt-logical-prefix :returns :number :post (logical-post ~) :body
+  (or (do (throw sentinel) false) (try (while false 1) (finally 99))))
+(try (abrupt-logical-prefix) (throw (new Error "expected abrupt logical prefix"))
+  (catch caught (same caught sentinel)))
+(func finalizer-overrides-logical :returns :number :body
+  (or 0 (try (while false 1) (finally (return 42)))))
+(same (finalizer-overrides-logical) 42)
+(console:log "logical tail controls passed")
+(func abrupt-function-prefix :returns :number :body
+  (return 7)
+  (or 0 (try (while false 1) (finally 99))))
+(same (abrupt-function-prefix) 7)

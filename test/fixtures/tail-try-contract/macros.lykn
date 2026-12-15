@@ -20,3 +20,10 @@
   (catch caught
     (if (not (caught:message:includes "callee blame")) (throw caught) true)))
 (console:log "tail-try macros passed")
+(func logical-third :returns :number :body (or 0 (counted-tail 40)))
+(func logical-fourth-untaken :returns :number :body (or 7 (counted-tail 40)))
+(func logical-fifth :returns :number :body (and 7 (counted-tail 40)))
+(if (not (= (logical-third) 43)) (throw (new Error "logical macro once/order third")))
+(if (not (= (logical-fourth-untaken) 7)) (throw (new Error "logical macro untaken")))
+(if (not (= (logical-fifth) 45)) (throw (new Error "untaken macro still expands once")))
+(console:log "logical macro controls passed")

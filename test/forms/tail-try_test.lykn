@@ -126,3 +126,45 @@
     "(func valid :body (try 1 (catch caught))) (func empty :body (try (throw (new Error \"selected\")) (catch caught))) (console:log (valid)) (console:log (empty))"))
   (await (run-output (template root "/bin/lykn") #a("compile" "--source-context-path" root valid-path "-o" valid-output)))
   (is-equal (await (run-output "deno" #a("run" valid-output))) "1\nundefined\n"))
+
+(test "function-tail try: logical last NoValue diagnostics and earlier/expression exclusions"
+  (bind root (Deno:cwd))
+  (bind parent (template root "/target/tail-try-contract"))
+  (await (Deno:mkdir parent (obj :recursive true)))
+  (bind directory (await (Deno:make-temp-dir (obj :dir parent :prefix "logical-tail-"))))
+  (bind decoder (new TextDecoder))
+  (for-of body #a(
+    "(or 0 (try (while false 1) (finally 99)))"
+    "(and 7 (try (while false 1) (finally 99)))"
+    "(?? null (try (while false 1) (finally 99)))"
+    "(or (do (console:log \"prefix\") 0) (try (while false 1) (finally 99)))"
+    "(return (try (while false 1) (finally 99)))"
+    "(kernel:return (kernel:try (while false 1) (finally 99)))")
+    (bind source (template "(func missing :returns :number :body " body ")"))
+    (is-thrown (lykn source) Error "statement-only")
+    (bind source-path (template directory "/missing.lykn"))
+    (bind output-path (template directory "/missing.js"))
+    (await (Deno:write-text-file source-path source))
+    (bind command (new Deno:Command (template root "/bin/lykn")
+      (obj :args #a("compile" "--source-context-path" root source-path "-o" output-path) :stdout "piped" :stderr "piped")))
+    (bind result (await (command:output)))
+    (is-equal result:code 1)
+    (includes (decoder:decode result:stderr) "statement-only")
+    (is-thrown-async (await (Deno:stat output-path)) Deno:errors:NotFound))
+  ;; Existing excluded expression routes remain rejected at execution; the
+  ;; function-tail feature must not turn them into selected-branch values.
+  (for-of source #a(
+    "(func earlier :returns :number :body (or (try 7 (finally 99)) 42)) (console:log (earlier))"
+    "(bind result (try 7 (finally 99))) (console:log result)"
+    "(func argument :returns :number :body (Math:abs (try 7 (finally 99)))) (console:log (argument))")
+    (bind source-path (template directory "/excluded.lykn"))
+    (bind native-path (template directory "/excluded-native.js"))
+    (bind public-path (template directory "/excluded-public.js"))
+    (await (Deno:write-text-file source-path source))
+    (await (run-output (template root "/bin/lykn") #a("compile" "--source-context-path" root source-path "-o" native-path)))
+    (await (Deno:write-text-file public-path (lykn source)))
+    (for-of path #a(native-path public-path)
+      (bind command (new Deno:Command "deno" (obj :args #a("run" path) :stdout "piped" :stderr "piped")))
+      (bind result (await (command:output)))
+      (is-equal result:code 1)
+      (includes (decoder:decode result:stderr) "SyntaxError"))))

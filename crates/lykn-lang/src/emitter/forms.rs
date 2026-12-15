@@ -2421,7 +2421,16 @@ fn emit_direct_logical(
     let value_destination = DirectDestination::Assign(value_atom.clone());
     let plans: Vec<_> = args
         .iter()
-        .map(|arg| emit_direct_tail(arg, &value_destination, ctx, registry))
+        .enumerate()
+        .map(|(index, arg)| {
+            let operand_destination =
+                if index + 1 == args.len() && matches!(destination, DirectDestination::Return) {
+                    destination
+                } else {
+                    &value_destination
+                };
+            emit_direct_tail(arg, operand_destination, ctx, registry)
+        })
         .collect();
 
     if plans
@@ -2451,7 +2460,17 @@ fn emit_direct_logical(
     for (index, plan) in plans.into_iter().enumerate() {
         let (branch, is_statement_plan) = match plan {
             DirectTailResult::Value(value) => {
-                (vec![consume_direct_value(&value_destination, value)], false)
+                let operand_destination = if index + 1 == args.len()
+                    && matches!(destination, DirectDestination::Return)
+                {
+                    destination
+                } else {
+                    &value_destination
+                };
+                (
+                    vec![consume_direct_value(operand_destination, value)],
+                    false,
+                )
             }
             DirectTailResult::Statements(statements) => (statements, true),
         };
@@ -2811,8 +2830,8 @@ fn emit_direct_tail(
         "&&" | "||" | "??" if values.len() >= 3 => {
             emit_direct_logical(&values[1..], head, destination, ctx, registry, true)
         }
-        "kernel:if" | "kernel:return" | "kernel:throw" | "kernel:break" | "kernel:continue"
-        | "kernel:&&" | "kernel:||" | "kernel:??" => {
+        "kernel:if" | "kernel:?" | "kernel:try" | "kernel:return" | "kernel:throw"
+        | "kernel:break" | "kernel:continue" | "kernel:&&" | "kernel:||" | "kernel:??" => {
             let kernel_form = head.strip_prefix("kernel:").unwrap();
             match crate::classifier::forms::classify_kernel_escape(kernel_form, values, expr.span())
             {
@@ -4777,6 +4796,22 @@ fn has_tail_try(expr: &SExpr) -> bool {
     };
     match v.first().and_then(SExpr::as_form_head) {
         Some("try") => true,
+        Some("return") => v.get(1).is_some_and(has_tail_try),
+        Some("and" | "or" | "&&" | "||" | "??") => {
+            v.last().filter(|_| v.len() >= 3).is_some_and(has_tail_try)
+        }
+        Some(
+            "kernel:if" | "kernel:?" | "kernel:try" | "kernel:return" | "kernel:&&" | "kernel:||"
+            | "kernel:??",
+        ) => {
+            let head = v[0].as_form_head().and_then(|h| h.strip_prefix("kernel:"));
+            match head {
+                Some("try") => true,
+                Some("if" | "?") => v.iter().skip(2).any(has_tail_try),
+                Some("return") => v.get(1).is_some_and(has_tail_try),
+                _ => v.last().filter(|_| v.len() >= 3).is_some_and(has_tail_try),
+            }
+        }
         Some("if" | "?") => v.iter().skip(2).any(has_tail_try),
         Some("do" | "let") => v.last().is_some_and(has_tail_try),
         Some("match") => v
@@ -4809,6 +4844,57 @@ fn tail_sequence_normal(body: &[SExpr]) -> TailNormal {
     body.last().map_or(TailNormal::NoValue, tail_normal)
 }
 
+/// Known continuation decision for literal result tests only; unknown calls and
+/// bindings stay conservative. Group prefixes are summarized separately.
+fn logical_continues(expr: &SExpr, operator: &str) -> Option<bool> {
+    if let Some(v) = expr.as_list()
+        && matches!(v.first().and_then(SExpr::as_form_head), Some("do" | "let"))
+    {
+        return v
+            .last()
+            .filter(|_| v.len() > 1)
+            .and_then(|last| logical_continues(last, operator));
+    }
+    let (truthy, nullish) = match expr {
+        SExpr::Bool { value, .. } => (*value, false),
+        SExpr::Number { value, .. } => (*value != 0.0 && !value.is_nan(), false),
+        SExpr::String { value, .. } | SExpr::Keyword { value, .. } => (!value.is_empty(), false),
+        SExpr::Null { .. } => (false, true),
+        _ if expr.as_form_head() == Some("undefined") => (false, true),
+        _ => return None,
+    };
+    Some(match operator {
+        "and" | "&&" => truthy,
+        "or" | "||" => !truthy,
+        _ => nullish,
+    })
+}
+
+fn logical_tail_normal(operands: &[SExpr], operator: &str) -> TailNormal {
+    let Some((last, prefix)) = operands.split_last() else {
+        return TailNormal::Value;
+    };
+    let mut may_short_circuit = false;
+    for operand in prefix {
+        if matches!(tail_normal(operand), TailNormal::Abrupt) {
+            return if may_short_circuit {
+                TailNormal::Value
+            } else {
+                TailNormal::Abrupt
+            };
+        }
+        match logical_continues(operand, operator) {
+            Some(false) => return TailNormal::Value,
+            None => may_short_circuit = true,
+            Some(true) => {}
+        }
+    }
+    match tail_normal(last) {
+        TailNormal::Abrupt if may_short_circuit => TailNormal::Value,
+        shape => shape,
+    }
+}
+
 fn tail_normal(expr: &SExpr) -> TailNormal {
     let Some(v) = expr.as_list() else {
         return TailNormal::Value;
@@ -4819,6 +4905,26 @@ fn tail_normal(expr: &SExpr) -> TailNormal {
         _ => TailNormal::Value,
     };
     match v.first().and_then(SExpr::as_form_head) {
+        Some(
+            "kernel:if" | "kernel:?" | "kernel:try" | "kernel:return" | "kernel:throw"
+            | "kernel:break" | "kernel:continue" | "kernel:&&" | "kernel:||" | "kernel:??",
+        ) => {
+            let mut raw = v.to_vec();
+            if let Some(head) = v[0].as_form_head().and_then(|h| h.strip_prefix("kernel:")) {
+                raw[0] = atom(head);
+            }
+            tail_normal(&list(raw))
+        }
+        Some("and" | "or" | "&&" | "||" | "??") => {
+            logical_tail_normal(&v[1..], v[0].as_form_head().unwrap_or(""))
+        }
+        Some("return")
+            if v.get(1).is_some_and(|operand| {
+                has_tail_try(operand) && matches!(tail_normal(operand), TailNormal::NoValue)
+            }) =>
+        {
+            TailNormal::NoValue
+        }
         Some("return" | "throw" | "break" | "continue") => TailNormal::Abrupt,
         Some("do") => tail_sequence_normal(&v[1..]),
         Some("let") => tail_sequence_normal(v.get(2..).unwrap_or_default()),
@@ -4993,12 +5099,7 @@ fn emit_tail_try_function_body(
         .as_ref()
         .is_some_and(|r| r.name != "any" && r.name != "void")
         || (!ctx.strip_assertions && clause.post.is_some());
-    if requires_value
-        && clause
-            .body
-            .last()
-            .is_some_and(|v| matches!(tail_normal(v), TailNormal::NoValue))
-    {
+    if requires_value && matches!(tail_sequence_normal(&clause.body), TailNormal::NoValue) {
         emit_returns_mismatch_error(
             name,
             clause.returns.as_ref().map_or("<unknown>", |r| &r.name),
