@@ -8,6 +8,10 @@ Resumed 2026-12-15 on the independently checked D08 composition `70db112d`.
 mechanism assignment. The [resumption receipt](artifacts/resumption-2026-12-15.md)
 records the exact pins and preservation. No additional row is closed.
 
+The [void-placement proposition](artifacts/void-placement-decision.md) is a
+separate pending decision under TB-03. It records the deliberate admission
+change and diagnostic ordering. Book authoring does not activate that policy.
+
 | ID | Criterion | Verification | Status |
 | --- | --- | --- | --- |
 | TB-01 | The existing `:symbol`, `:bigint` and `:promise` builtin guards agree in native and public Source. | [Independent predicate verification](cdc-verification.md#initial-assignment--builtin-runtime-predicates) reproduces actual checked guards, accepted and rejected values, host hygiene and native stripping at `683a1cc4`. The separate overload-selection baseline remains recorded. | done |
