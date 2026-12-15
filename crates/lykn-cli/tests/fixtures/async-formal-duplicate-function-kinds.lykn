@@ -1,0 +1,12 @@
+(bind selection (obj))
+(bind inspect
+  (async
+    (func inspect
+      :args ((object (alias :object selection (object :any choose)))
+             (default :function read-parameter (=> () choose)))
+      :body
+      (bind before (array (await (choose)) choose:name (read-parameter)))
+      (func choose :args () :body "first")
+      (async (func choose :args () :body "last"))
+      (array before (await (choose)) (read-parameter) (Object:prototype:toString:call choose)))))
+(console:log (JSON:stringify (await (inspect (obj :selection (obj :choose "parameter"))))))

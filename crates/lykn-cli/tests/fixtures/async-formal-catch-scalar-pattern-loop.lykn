@@ -1,0 +1,24 @@
+(bind selection (obj))
+(bind inspect
+  (async
+    (func inspect
+      :args ((object (alias :object selection (object :any caught)))
+             (default :function read-parameter (=> () caught)))
+      :body
+      (bind events (array (array "entry" caught (read-parameter))))
+      (try
+        (throw "initial")
+        (catch caught
+          (kernel:var caught)
+          (events:push (array "bare" caught))
+          (kernel:var (object (alias changed caught) (alias copied other))
+            (obj :changed "pattern" :copied 7))
+          (events:push (array "pattern" caught other))
+          (kernel:for (kernel:var caught "loop-init") false (void 0)
+            (events:push "unexpected-loop-body"))
+          (await (Promise:resolve undefined))
+          (events:push (array "catch-exit" caught (read-parameter)))))
+      (events:push (array "body-exit" caught other (read-parameter)))
+      events)))
+
+(console:log (JSON:stringify (await (inspect (obj :selection (obj :caught "parameter"))))))
