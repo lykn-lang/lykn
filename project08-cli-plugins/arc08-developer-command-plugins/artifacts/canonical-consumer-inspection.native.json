@@ -1,0 +1,52 @@
+[
+  {
+    "status": "fulfilled",
+    "value": {
+      "chunk_id": "2cc7ef",
+      "wall_time_seconds": 0.000011958,
+      "exit_code": 0,
+      "original_token_count": 100,
+      "output": "  test/mod_test.lykn -> target/lykn/test/test/mod_test.js\nCompiled 1 .lykn test file(s) to target/lykn/test.\nrunning 1 test from ./target/lykn/test/test/mod_test.js\narc08-delivery: placeholder test ... ok (406µs)\n\nok | 1 passed | 0 failed (2ms)\n\nHello from arc08-delivery!\n  test/mod_test.lykn -> target/lykn/compile-only/test/mod_test.js\nCompiled 1 .lykn test file(s) to target/lykn/compile-only.\n"
+    }
+  },
+  {
+    "status": "fulfilled",
+    "value": {
+      "chunk_id": "82464c",
+      "wall_time_seconds": 0.000009083,
+      "exit_code": 1,
+      "original_token_count": 0,
+      "output": ""
+    }
+  },
+  {
+    "status": "fulfilled",
+    "value": {
+      "chunk_id": "19b3b8",
+      "wall_time_seconds": 0.00001075,
+      "exit_code": 0,
+      "original_token_count": 65,
+      "output": "-rw-r--r--@ 1 oubiwann  wheel   70 Dec 14 20:08 target/lykn/build/arc08-delivery/mod.js\n-rw-r--r--@ 1 oubiwann  wheel  286 Dec 14 20:08 target/lykn/compile-only/test/mod_test.js\n-rw-r--r--@ 1 oubiwann  wheel  286 Dec 14 20:08 target/lykn/test/test/mod_test.js\n"
+    }
+  },
+  {
+    "status": "fulfilled",
+    "value": {
+      "chunk_id": "7c83c5",
+      "wall_time_seconds": 0.018600292,
+      "exit_code": 0,
+      "original_token_count": 5,
+      "output": "## release/0.6.x\n"
+    }
+  },
+  {
+    "status": "fulfilled",
+    "value": {
+      "chunk_id": "ec7395",
+      "wall_time_seconds": 0.00000875,
+      "exit_code": 0,
+      "original_token_count": 11,
+      "output": "c6593d20f31fe579bb9c55d99245bf708787bdc0\n"
+    }
+  }
+]

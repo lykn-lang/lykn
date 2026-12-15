@@ -1,0 +1,13 @@
+Created Lykn project: arc08-delivery
+
+Next steps:
+  cd arc08-delivery
+  ./bin/lykn run packages/arc08-delivery/mod.lykn   # run the program
+  ./bin/lykn test                            # run the test suite
+
+To prepare for publishing:
+  git add .
+  git commit -m "Initial commit"
+  ./bin/lykn dist
+  ./bin/lykn publish --jsr --dry-run
+  ./bin/lykn publish --jsr

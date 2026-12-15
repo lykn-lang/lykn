@@ -1,0 +1,2 @@
+  test/mod_test.lykn -> target/lykn/compile-only/test/mod_test.js
+Compiled 1 .lykn test file(s) to target/lykn/compile-only.

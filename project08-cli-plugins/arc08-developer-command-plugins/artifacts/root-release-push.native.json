@@ -1,0 +1,16 @@
+{
+  "exec": {
+    "chunk_id": "596e8a",
+    "wall_time_seconds": 1.002481625,
+    "session_id": 44704,
+    "original_token_count": 0,
+    "output": ""
+  },
+  "poll": {
+    "chunk_id": "b8740d",
+    "wall_time_seconds": 0.000025292,
+    "exit_code": 0,
+    "original_token_count": 29,
+    "output": "To github.com:lykn-lang/lykn.git\n   53878963..c6593d20  c6593d20f31fe579bb9c55d99245bf708787bdc0 -> release/0.6.x\n"
+  }
+}
