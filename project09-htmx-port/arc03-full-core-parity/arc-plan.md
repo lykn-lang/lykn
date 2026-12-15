@@ -2,7 +2,7 @@
 project: project09-htmx-port
 arc: 03
 status: active
-version: "1.28"
+version: "1.29"
 planned-release: null
 ---
 
@@ -344,3 +344,11 @@ Issued iteration08 at ffd18c32 advances original B49 plus three cache cases,
 then original A/mixed duties, with all six RV and every FC row still open.
 Same roles/source lease/compiler and cap2/5 are retained. No prompt override,
 browser variant, later source, integration or publication is authorized.
+
+Version1.29 records S05's bounded B49+three cache native acceptance at1e1c932d,
+with full source/body review115f153f, root primary5fda1bef and exact native gates.
+Method correctness is independently observed in each actual receiver history,
+not implied by the runner's passed field. All6RV/full143+mixed and arcFC stay
+open; public-method callers retain09. Original collector/filter/proxy09 is now
+issued170aa6af from the released clean source. All runs in-app, native prompt
+proof still blocked, no later source/integration/publication/Arc08 change.

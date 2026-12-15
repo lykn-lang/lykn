@@ -78,3 +78,11 @@ verified exact package and no-dist/Make gates. Original B49+three cache cases
 now execute under iteration08 at ffd18c32, then A/mixed work within S05.
 Every RV/FC row remains OPEN, no blocked prompt assertion is credited, and no
 later slice source or concurrent Arc08 change follows.
+
+S05 B08 bounded source/native reconciliation is accepted at1e1c932d: source49
+plus three cache cases,52/52 each transport, independent per-key method/history
+crosswalk, exact package/no-dist/Make applicability and reviewer115f153f. This
+is child evidence, not FC closure or full private/public-method acceptance.
+Original09 now executes170aa6af on the released source lease; remaining include/
+mixed and unsupported native prompt proof retain their owners. Every FC and
+RV stays OPEN; no later source or external action is issued.
