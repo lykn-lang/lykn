@@ -90,3 +90,27 @@ Root's raw-inclusive staged whitespace check returned2 solely for the original
 blank line at EOF of canonical-consumer-test.raw.log:7. Authored Markdown/JSON
 check returned0. Preserve the raw bytes; no all-files-zero claim or formatting
 rerun is made. The native test execution itself completed0 with1/1 passed.
+
+## Planning transport receipt
+
+Normal planning push502d6576→2350a0283362a244e6f51f06301353110b5da6eb
+completed native0; [whole original push receipts](artifacts/planning-push-2350a028.native.json)
+are retained. The live planning checkout contained concurrent modified and
+untracked Project03/maintenance work plus the two protected Arc06 prestates;
+none was stashed, checked out, staged or overwritten by this reconciliation.
+
+Root created and attached an isolated transport worktree, rebased unpublished
+planning history onto exact GitHub502d6576, and verified all24 range-diff pairs
+equal. Four already-applied Project03 patches are represented by their existing
+remote commits, not lost. Old39f07acdb58764c78a4f1fd443c9909e4090d3f3 and
+rebased2350a028 have the identical full tree
+ad10430997e21630c59e7f06f43cc6ac14059f80; complete tree diff returned0.
+An atomic old-tip-guarded planning-ref update adopted this rebase without any
+working-file or index write. Recovery ref backup/planning-before-arc08-39f07acd
+retains the original unpublished history.
+
+For historical identities, S03 local close4770e873 maps tod2ab0c14, canonical
+arc close4c63a756 tob95c8d43, and root endpoint packet39f07acd to2350a028;
+all are patch-equivalent. This section records the completed first transport;
+its containing receipt-update commit has its own normal publication, without
+attempting a self-referential commit hash.
