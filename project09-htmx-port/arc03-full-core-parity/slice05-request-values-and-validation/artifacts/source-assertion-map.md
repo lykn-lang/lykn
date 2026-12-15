@@ -60,3 +60,11 @@ full boost activation path stays08. hx-get67 scroll remains07/08 while source
 parameter/path assertions remain05. request11 actual external timeout method
 is NOT to be reproduced: benign local options projection05, native delayed
 local timeout lifecycle06. No egress or attack stimuli are authorized.
+
+Static supported-root finding, iteration05: candidate get-input-values mapped
+unsupported Window include to document, unlike pinned asParentNode990–992's
+Element/Document/DocumentFragment categories. Root approved a fail-closed
+collector boundary under C1/RV01, preserving TypeError category where feasible.
+No reproduction/offensive test is authorized or was run. Verify static source/
+emission plus normal valid-root includes, and retain generic error policy06.
+This is not native evidence of a data leak or a newly accepted case.
