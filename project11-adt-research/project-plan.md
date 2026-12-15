@@ -1,12 +1,18 @@
 ---
 project: project11-adt-research
 status: active
-version: "1.20"
+version: "1.21"
 planned-release: null
 related: [project03-language-evolution, project07-core-library-research, project08-maintenance, project09-htmx-port]
 ---
 
 # Lykn ADT research
+
+## Explicit-any native component promoted — 2026-12-15
+
+The [Project 03 Slice 26 promotion receipt](../project03-language-evolution/arc01-compiler-semantic-integrity/slice26-explicit-any-match-fallback-census/artifacts/promotion-receipt.md)
+records release compiler `425d4c2d` and Book `72fd7b4b` for the direct
+`:any` fallback rule.
 
 ## Explicit-any native component accepted locally
 
@@ -257,6 +263,9 @@ subject evidence rules and future acceptance cases. Current compiler behavior
 is preserved in the audit. Implementation remains on hold.
 
 ## Version history
+
+- 2026-12-15 v1.21 — Record the verified promotion of the direct `:any`
+  fallback rule and its paired Book updates.
 
 - 2026-12-15 v1.20 — Record local S26 acceptance and its measured migrations,
   preserving broader research and publication gates.

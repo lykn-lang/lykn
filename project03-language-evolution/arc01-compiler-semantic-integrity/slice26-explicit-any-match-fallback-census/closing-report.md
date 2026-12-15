@@ -1,5 +1,8 @@
 # S26 local closing report
 
+The later [promotion receipt](artifacts/promotion-receipt.md) records
+the authorized compiler and Book delivery and its hosted verification.
+
 CDC independently accepts the implementation authored by CC under iteration01.
 All eight production criteria are complete. Source and Book remain local
 candidates with no release or integration authority.

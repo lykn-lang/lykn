@@ -1,7 +1,7 @@
 ---
 project: project03-language-evolution
 status: research
-version: "1.92"
+version: "1.93"
 planned-release: "0.7.0"
 depends-on: ["project02-language-toolchain-alignment"]
 blocks: []
@@ -9,6 +9,12 @@ related: ["project04-c-lang", "project07-core-library-research"]
 ---
 
 # Language evolution
+
+## Arc01 S26 compiler and Book promoted — 2026-12-15
+
+The [S26 promotion receipt](arc01-compiler-semantic-integrity/slice26-explicit-any-match-fallback-census/artifacts/promotion-receipt.md)
+records the compiler promotion to `release/0.6.x` and the six deployed
+Book sections on Book `main`.
 
 ## Arc01 S26 accepted locally
 
@@ -1332,6 +1338,8 @@ with their source and status distinctions. A future
 implementation definition of done is not established by this migration.
 
 ## Version history
+
+- 2026-12-15 v1.93 — Record the verified compiler and Book promotion for Arc01 S26.
 
 - 2026-12-15 v1.92 — Accept S26's bounded native component and measured
   migrations locally with independent verification and explicit runtime limits.

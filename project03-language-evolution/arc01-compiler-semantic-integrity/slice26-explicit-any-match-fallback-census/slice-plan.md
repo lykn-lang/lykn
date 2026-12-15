@@ -2,7 +2,7 @@
 project: project03-language-evolution
 arc: arc01-compiler-semantic-integrity
 slice: slice26-explicit-any-match-fallback-census
-version: "1.3"
+version: "1.4"
 status: completed
 planned-release: unassigned
 depends-on: [slice25-native-closed-match-coverage]
@@ -10,6 +10,12 @@ related: [project11-adt-research]
 ---
 
 # Explicit-any match fallback: planning and migration census
+
+## Promoted and verified — 2026-12-15
+
+The [promotion receipt](artifacts/promotion-receipt.md) records the exact
+compiler on `release/0.6.x`, the six Book sections on Book `main`, and the
+local and hosted verification for both commits.
 
 ## Local close
 
@@ -221,6 +227,9 @@ controls and full denominator partitions make it falsifiable. Remaining
 policy decisions are explicitly for Operator after census, not delegated as
 shipping behavior. Prior complete domain reads may be retained when unchanged;
 new source/skill deltas must be loaded and honestly recorded by CC.
+
+2026-12-15 v1.4 — Record authorized compiler and Book promotion and verified
+hosted delivery.
 
 2026-12-15 v1.0 — Open only the explicitly authorized S26 planning/census at
 57182213/Book2c90, fixed direct-any boundary and future two-section Book pair;

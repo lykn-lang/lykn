@@ -1,5 +1,11 @@
 # S26 census/checkpoint ledger
 
+## Promotion verified — 2026-12-15
+
+Compiler `425d4c2d` is on `release/0.6.x` and Book `72fd7b4b` is on Book
+`main`. The [promotion receipt](artifacts/promotion-receipt.md) records
+hosted CI, Pages and the live Book check.
+
 ## Accepted production iteration01
 
 All eight production rows are done at source `425d4c2d` and Book `72fd7b4b` after

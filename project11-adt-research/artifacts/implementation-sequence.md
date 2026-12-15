@@ -1,5 +1,10 @@
 # ADT implementation sequence across Projects 03 and 11
 
+**S26 compiler and Book promoted, 2026-12-15.**
+The [promotion receipt](../../project03-language-evolution/arc01-compiler-semantic-integrity/slice26-explicit-any-match-fallback-census/artifacts/promotion-receipt.md)
+records release `425d4c2d` and Book `72fd7b4b` for the direct `:any`
+fallback rule.
+
 **S26 accepted locally, 2026-12-15**
 
 [Close](../../project03-language-evolution/arc01-compiler-semantic-integrity/slice26-explicit-any-match-fallback-census/closing-report.md)

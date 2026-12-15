@@ -1,7 +1,7 @@
 ---
 project: project03-language-evolution
 arc: arc01-compiler-semantic-integrity
-version: "0.40"
+version: "0.41"
 status: in-progress
 planned-release: unassigned
 depends-on: []
@@ -9,6 +9,12 @@ related: [project07-core-library-research]
 ---
 
 # Compiler semantic integrity
+
+## S26 compiler and Book promoted — 2026-12-15
+
+The [S26 promotion receipt](slice26-explicit-any-match-fallback-census/artifacts/promotion-receipt.md)
+records `425d4c2d` on `release/0.6.x` and `72fd7b4b` on Book `main`.
+The receipt captures CI and the live Book deployment.
 
 ## S26 accepted locally
 
@@ -760,6 +766,8 @@ publication, hosted CI, new dependencies, corpus scan or next unit is authorized
    implementation approval is inferred from this planning request.
 
 ## Version history
+
+2026-12-15 v0.41 — Record verified compiler and Book promotion for S26.
 
 2026-12-15 v0.40 — Accept S26 locally with exact candidates and independent
 evidence while retaining wider policy and publication gates.
