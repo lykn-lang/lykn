@@ -1,4 +1,4 @@
-# CDC independent verification — current verdict: changes requested
+# CDC independent verification — current verdict: accepted local candidate
 
 Reviewer `/root/cdc_tail_try`, separate from Sol CC, 2026-12-14. Reviewed source
 801524449018ee37297a84f78412ff5a372a5185 against frozen e4d431b7; source clean.
@@ -83,3 +83,79 @@ Verdict stays changes requested; correction02/5 is cc-prompt-iteration05.md.
 Earlier green evidence retains actual source pins, not automatic acceptance of
 the repair. A compact existing-adapter/admission/NoValue census follows the
 bounded logical fix before final gates, not an open-ended investigation.
+
+## Correction02 final independent acceptance — 2026-12-14
+
+CDC independently accepts clean local task HEAD
+`c251364f653a5336eaa79a1735fba5e92e4ba8d3` on `codex/tail-try-contract`, from
+frozen e4d431b7, under [iteration05](cc-prompt-iteration05.md). Correction count
+ends02/5. Source/index/build ownership returned after all CC processes finished;
+CDC checked actual identity/clean status before and after its own commands.
+Earlier review findings and their actual source-qualified evidence remain above.
+
+Read the complete immutable43fd0588 native/public compiler and test delta and
+the complete c251364f test-only follow-up. Last logical operand alone inherits
+Return; earlier tested operands and outer Assign retain prior roles. Admission,
+literal short-circuit/abrupt-prefix summaries and terminal/whitelisted kernel
+result wrappers agree with existing dispatch. No generic recursive scan or
+transport function was added. The finite [census](artifacts/cc-execution.md#correction02-finite-existing-return-dispatchadmission-census)
+is source-grounded; selected match42/43, cleanup-before-post and NoValue controls
+now discriminate its previously source-only row. The earlier full compiler,
+guide/skill, scope/TDZ, finalizer cancellation and reusable-root review remains
+applicable; the final whole focused/full runs reproduce affected behavior.
+
+Own evidence under task `target/cdc-tail-try-review/correction02/`:
+
+| Independent check | Actual result |
+| --- | --- |
+| Focused whole tail suite in NEW owned `cache-correction02` | exit0;6 passed0 failed, native/public/JSON, macro once/order/replay, browser expander, NoValue/strip, catch CLI artifact preservation and expression exclusions |
+| Final `make check` | exit0; Rust2106 across55 result groups, JS/Lykn1738 with80 steps, docs486, all0 failed; lint236 clean |
+| Same saved logical failure bytes | native compile0; Deno2.9.6 runtime0/output42, separate stdout/stderr; previous false-success bytes remain intact |
+| Committed citation gate | exit0;64 documents,601 historical citations |
+| Actual browser build | exit0; both standard bundles copied into owned target;2 unchanged upstream astring export-condition warnings retained |
+| `cargo package -p lykn-lang --list` | exit0;empty stderr; classifier/expander/deferred-body embedded inputs present; no publication |
+| Actual cold materialized payload | all3 modules separately cmp0 against canonical source; no global cache deletion |
+| Final source identity / whitespace | clean c251364f;`git diff --check`0;no process remains |
+
+Exact totals were independently computed from the own full log using the
+inspected existing Lykn-only summarizer, compiled into owned review output.
+No duplicate standalone docs suite ran. Browser evidence is actual bundle build
+plus compiler-facade runtime, not a live GUI witness. Existing compiler specimen
+unused-binding hints and browser warnings remain disclosed.
+
+CDC briefly templated three cmp command strings in JavaScript tool orchestration,
+contrary to the command-construction policy; this authored no helper file or
+product code. It was disclosed and replaced by three explicit literal native
+calls, each0. No Python execution occurred. This tooling deviation is retained
+separately from source correction counts and does not upgrade old evidence.
+
+### Final row walk and programme bubble-up
+
+All3 opening rows remain accounted for; none is silently deferred or dropped.
+
+| Row | Final status | Accepted basis |
+| --- | --- | --- |
+| TT-01 | done | Duncan's attributed implicit-tail decision with bounded checked-exit support and root's Lykn/JS clarification |
+| TT-02 | done | Own source review and native/public/JSON runtime oracles: selected branches, settled finalizers/cancellation, original transfers/identity, type-before-post once, lexical/TDZ, supported async/awaited-post and unchanged generator limits; latest logical/match controls above |
+| TT-03 | done | Independently verified local source/docs/skill/payload/delivery/full gates; canonical CC report reconciled, guide/book/P03 handoff routed through actual programme recipients |
+
+The slice delivered its assigned #12 capability at the authorized LOCAL candidate
+endpoint, with no general expression try or wider P03 I4 takeover. Ordinary
+function regressions, snapshots and normalizers stayed intact. All issued prompts
+remain in place (initial plus iterations01–05); CC closing-report/current return
+matches iteration05. The actual supporting-artifact inventory is exactly3 files:
+cc-execution.md, cc-proposed-done.md and guide-book-handoff.md. Canonical close-set,
+plan/ledger, six prompts and cdc-retrospective.md remain first-class slice files.
+Ignored task target evidence is local reproduction material, not published data.
+
+This direct-to-project slice has no arc wrapper. Programme body/version history
+now records approved semantics and accepted local candidate rather than the
+stale unselected-policy row. It owns the [handoff](artifacts/guide-book-handoff.md)
+until real P03/P02 recipients consume it, plus existing legacy top-level catch
+and public non-tail expression diagnostic residuals with re-entry triggers.
+No new programme slice or broader structural dependency is needed for #12.
+Book fence/render/HTML/EPUB/human gates, wider I4 and same-version warm-cache
+policy remain separately owned; none is claimed resolved here. No integration,
+push, remote CI, publication or GitHub mutation occurred or is authorized by
+this acceptance. [Retrospective](cdc-retrospective.md) records CDC's own readiness
+and review errors as well as successful controls.

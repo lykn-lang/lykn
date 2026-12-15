@@ -5,8 +5,8 @@ Origin: [#12](https://github.com/lykn-lang/lykn/issues/12).
 | ID | Criterion | Verify | Significance | Origin | Status | Evidence | Notes |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | TT-01 | Operator explicitly chooses retained statement-only or implicit branch values | Dated semantic decision linked to DD-50.6/P03 completion design | correctness-grade | #12 | done | [2026-12-14 decision](slice-plan.md#semantic-decision--2026-12-14) | Duncan approved implicit tails plus necessary bounded checked-exit support; root clarified Lykn consistency rationale and JS finally precedence |
-| TT-02 | Selected outcome composes with finally, transfers and function contracts | Exact issue witness and native/public value/effect/throw/return/finally controls | correctness-grade | #12 | open | | Preserve supported async/generator limits explicitly |
-| TT-03 | Source or justified docs-only delivery is independently accepted and routed | Executable examples, affected source/full gates, independent row walk and guide/book handoff | serious | #12, Programme | open | | #8 remains separate closed history |
+| TT-02 | Selected outcome composes with finally, transfers and function contracts | Exact issue witness and native/public value/effect/throw/return/finally controls | correctness-grade | #12 | done | [Final independent acceptance](cdc-verification.md#correction02-final-independent-acceptance--2026-12-14), [runtime matrix](artifacts/cc-proposed-done.md#runtime-matrix-and-oracles) | c251364f; supported async/awaited-post and unchanged generator limits retained |
+| TT-03 | Source or justified docs-only delivery is independently accepted and routed | Executable examples, affected source/full gates, independent row walk and guide/book handoff | serious | #12, Programme | done | [Independent close/bubble-up](cdc-verification.md#final-row-walk-and-programme-bubble-up), [handoff](artifacts/guide-book-handoff.md), [closing report](closing-report.md) | Local candidate accepted; #8 remains separate history; no integration/GitHub closure authority |
 
 ## Readiness review — 2026-12-14
 
@@ -41,3 +41,13 @@ logical last-operand Return composition missed by admission (compile0 emits
 invalid JS; Deno2.9.6 runtime1). [Correction02/5](cc-prompt-iteration05.md) is
 current, including the finite existing-adapter/NoValue census. TT-02/TT-03 remain
 open; no prior green evidence is transferred silently to the next source.
+
+## Final reconciliation — 2026-12-14
+
+All3 opening rows are done, none deferred/no-op or dropped. CDC independently
+accepted clean c251364f after correction02/5: focused6/6, full make check
+Rust2106/55 groups, JS/Lykn1738/80 steps, docs486, all0 failed; committed
+citations, actual browser/package and3 cold-payload byte comparisons passed.
+Exact saved logical failure now compiles/executes42. Programme owns the real
+guide/book/P03 handoff and separately disclosed legacy residual triggers.
+This closes the authorized local candidate, not source integration or GitHub.

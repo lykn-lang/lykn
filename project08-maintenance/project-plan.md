@@ -1,7 +1,7 @@
 ---
 project: project08-maintenance
 status: active
-version: "1.9"
+version: "1.10"
 planned-release: null
 depends-on: []
 blocks: []
@@ -59,10 +59,17 @@ checked-exit prerequisite of complete implicit-tail delivery. Duncan subsequentl
 approved implicit tails plus the necessary bounded checked-exit support;
 [attributed decision](slice06-tail-try-contract/slice-plan.md#semantic-decision--2026-12-14).
 TT-01 is resolved and the initial [CC assignment](slice06-tail-try-contract/cc-prompt.md)
-contains the bounded recipe and runtime matrix; TT-02/TT-03 remain open for
-delivery and independent acceptance. Duncan later explicitly approved Sol6.1/high
-for the CC; [current sequential handoff](slice06-tail-try-contract/cc-prompt-iteration02.md)
-retains separate CDC review and all prior evidence with no source corrections used.
+contains the bounded recipe and runtime matrix. Duncan later explicitly approved Sol6.1/high
+for the CC; the [model handoff](slice06-tail-try-contract/cc-prompt-iteration02.md)
+retains separate CDC review and all prior evidence. Initial implementation and
+correction01 returned local commits; correction01 is independently resolved.
+[Final correction02/5](slice06-tail-try-contract/cc-prompt-iteration05.md)
+repaired the existing logical-last-operand result-tail role and completed a finite
+Return-adapter/admission/NoValue census. All3 TT rows are done at independently
+accepted local candidate `c251364f653a5336eaa79a1735fba5e92e4ba8d3`; the
+[independent record](slice06-tail-try-contract/cdc-verification.md) preserves
+final full/focused/delivery evidence and earlier blocking observations with
+their source pins. The local slice is closed; integration is a separate gate.
 No integration, push, hosted CI, publication or
 GitHub mutation is authorized by this amendment; other programme work retains
 its own authority.
@@ -88,14 +95,15 @@ Hands-on plugin UAT is held by Duncan until the conversion/guidance are ready.
 | [#9 exported ADT bindings](https://github.com/lykn-lang/lykn/issues/9) | [Slice03 exported ADT pattern bindings](slice03-exported-adt-pattern-bindings/slice-plan.md) | The regression is on `release/0.6.x` at `0ad98903`. The integrated local gate and all six GitHub CI jobs passed. GitHub closed the issue as completed. [Release and CI receipt](slice03-exported-adt-pattern-bindings/artifacts/reproduction-and-verification.md#release-integration-and-ci-2026-12-13) |
 | [#10 formatter layout](https://github.com/lykn-lang/lykn/issues/10) | [Slice05 formatter layout](slice05-formatter-layout/slice-plan.md): readable stable layouts and explicit width policy | Coordinate P07 authoring feedback; formatting policy not yet approved |
 | [#11 source imports](https://github.com/lykn-lang/lykn/issues/11) | [Slice04 source-module imports](slice04-source-module-imports/slice-plan.md) | Same-member source suffix resolution is integrated into `release/0.6.x` at `f0504067`. [Evidence](slice04-source-module-imports/cdc-verification.md) |
-| [#12 tail try](https://github.com/lykn-lang/lykn/issues/12) | [Slice06 tail-try contract](slice06-tail-try-contract/slice-plan.md): explicit documented return semantics | DD-50.6 and P03 completion/finally design; Operator policy decision required |
+| [#12 tail try](https://github.com/lykn-lang/lykn/issues/12) | [Slice06 tail-try contract](slice06-tail-try-contract/slice-plan.md): implicit function-tail values with bounded settled contract checks | Independently accepted local c251364f; all3 TT rows done, correction02/5 resolved. [Evidence](slice06-tail-try-contract/cdc-verification.md). No integration or GitHub closure |
 | [#13 one-arm if in fn](https://github.com/lykn-lang/lykn/issues/13) | [Slice08 statement-only anonymous function bodies](slice08-fn-statement-body/slice-plan.md) | Integrated at `78ffea1d` on `release/0.6.x`. The integrated gate and all six CI jobs passed, and GitHub closed #13 as completed. [Release and CI receipt](slice08-fn-statement-body/artifacts/delivery-verification.md#release-integration-and-github-ci) |
 
 Slice01 is the first bounded reconciliation candidate, not permission to run
 it now. Slice02 can proceed independently once phase policy is settled. Slices03
 and04 address concrete adopter regressions and need not wait for new qualified
 ADT features or the dependency lifecycle arc. Slice05 needs layout agreement;
-Slice06 needs semantic agreement and coordination with existing completion work.
+Slice06 has an independently verified local candidate and bounded completion
+handoff; integration and separate book/release gates retain their owners.
 Arc01's optional-cache decision can proceed without implementing a new lock
 format. Arc02 is deliberately later than the 0.6.0 release; no date is promised.
 Numbers identify documents, not a mandatory execution sequence.
@@ -146,6 +154,25 @@ bytes even with an older timestamp. The integrated head passed
 
 ## Intake and programme definition of done
 
+### Slice06 handoffs retained by the programme
+
+The [tail-try guide/book packet](slice06-tail-try-contract/artifacts/guide-book-handoff.md)
+names the existing P03 impact-register/conditional-documentation and P02 book
+coordination recipients. Project08 retains it until consumption is recorded;
+separate book fence/render/HTML/EPUB and designated human gates remain with the
+recipient before a book/release candidate incorporates this language change.
+Broader P03 I4 remains with its existing owner; the approved Slice06 subset
+does not accept that entire completion workstream.
+
+Project08 intake also retains the two existing try-boundary residuals disclosed
+in that packet: legacy top-level malformed bare catch can panic, and public
+non-tail binding try can emit invalid statement-only expression JavaScript.
+Re-enter when generic try-shape validation or expression diagnostics is
+authorized, refreshing source/grammar policy first. The new Return-tail adapter's
+malformed-catch panic is separately repaired under CDC-01; it does not excuse
+the legacy residual or reopen closed #8. No additional implementation assignment
+or external action follows from recording these owners/triggers.
+
 The [project ledger](ledger.md) checks ongoing service obligations, not a claim
 that Lykn has no remaining bugs. New reports get one primary owner, explicit
 scope and a re-entry condition; cross-links are not duplicate delivery owners.
@@ -156,6 +183,11 @@ every remaining obligation is accepted or transferred to a real committed home.
 
 ## Version history
 
+- 2026-12-14 v1.10: Slice06 closes its local candidate at independently accepted
+  c251364f after correction02/5; replaced stale unselected-policy wording.
+  Original failures and resolved corrections retain actual source pins.
+  Retains actual guide/book/P03 handoff recipients and bounded legacy residual
+  re-entry triggers in programme intake, without a new implementation assignment.
 - 2026-12-14 v1.9: Slice06 records Operator-approved Sol6.1/high CC switch,
   safe sequential retirement and unchanged source/acceptance scope.
 - 2026-12-14 v1.8: Slice06 records Duncan's implicit-tail semantic decision and

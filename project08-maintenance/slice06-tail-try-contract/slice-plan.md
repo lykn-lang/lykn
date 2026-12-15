@@ -1,8 +1,8 @@
 ---
 project: project08-maintenance
 slice: slice06-tail-try-contract
-status: active
-version: "1.8"
+status: closed
+version: "1.9"
 planned-release: "0.6.0"
 depends-on: []
 ---
@@ -10,8 +10,8 @@ depends-on: []
 # Tail-position try return contract
 
 Primary owner of [GitHub #12](https://github.com/lykn-lang/lykn/issues/12).
-Implicit-tail semantics approved; initial bounded CC assignment prepared for
-execution. Apply the
+Implicit-tail semantics delivered and independently accepted as a local candidate
+at c251364f; all3 TT rows are done. Apply the
 [programme contract](../project-plan.md). The original planning-only authority
 is superseded only by the bounded authorization recorded here.
 
@@ -36,8 +36,9 @@ settlement and type/post obligations preserved. It does not authorize general
 expression-valued try or unrelated P03 I4 completion work. CDC must finish the
 exact scope-preserving region/continuation recipe and narrow ownership amendment
 before issuing CC. If source-grounded sizing requires material expansion,
-pause affected work and return the concrete amendment to Duncan. TT-02/TT-03
-remain open; no runtime or delivery acceptance follows from this decision.
+pause affected work and return the concrete amendment to Duncan. At this
+decision TT-02/TT-03 remained open; no runtime or delivery acceptance followed
+from the decision alone.
 
 Duncan requested review against the changed source, updated plans and bounded
 issue work in Autonomous Mode. The endpoint is this slice's independently
@@ -62,21 +63,24 @@ returned a local candidate; record-only iteration03 completed its canonical
 closing report. CDC independently reproduced focused/full positive gates on
 80152444 but found an unchecked malformed-catch slice in the new native adapter.
 Correction01 is independently resolved on ef8598bc. CDC then reproduced a valid
-logical-last-operand compile0/runtime1 gap. Current assignment is
+logical-last-operand compile0/runtime1 gap. Latest assignment
 [cc-prompt-iteration05.md](cc-prompt-iteration05.md), formal source correction02/5,
-including a compact existing Return-adapter/admission/NoValue census. After
-completed CDC commands/no-process handoff, CC again
-owns source/index/build; no parallel writer. [Independent finding](cdc-verification.md)
-preserves green evidence, resolved checked/unchecked exit101 probes and the
-current exact logical-tail failure. No new semantics or general expression try.
+is independently resolved on c251364f, including the compact existing
+Return-adapter/admission/NoValue census and selected match control. CC returned
+clean source/index/build ownership with no process running; CDC's own final
+checks completed and source remains clean. [Independent acceptance](cdc-verification.md#correction02-final-independent-acceptance--2026-12-14)
+preserves green evidence and both repaired findings. No new semantic approval or
+general expression try was required.
 
 Candidate source commits are `4b73ed90226be81a0aaef40c9c08703f7090247f` and
 `801524449018ee37297a84f78412ff5a372a5185`, followed by correction01
-`ef8598bc6a8268d12beabdad6cb1359595aee1b6` (current clean task HEAD). CC reports
-final make check04 passed Rust2106, JS/Lykn1736/80 steps, docs486, plus focused,
-committed citations/browser/package proof. These remain author-attested pending
-CDC reproduced focused5/5, full make check, browser and package-list on ef8598bc;
-TT-02/TT-03 stay open for the logical-tail repair. Preserved actual failures and model
+`ef8598bc6a8268d12beabdad6cb1359595aee1b6`, logical repair
+`43fd058815a0ae5a4464f2e43b9c756080ff605f` and final test follow-up
+`c251364f653a5336eaa79a1735fba5e92e4ba8d3` (current clean task HEAD). CDC
+independently reproduced focused6/6 and final make check: Rust2106/55 groups,
+JS/Lykn1738/80 steps, docs486, all0 failed, lint236 clean; committed citations,
+actual browser/package and all3 cold materialized payload comparisons passed.
+TT-02/TT-03 are done at the authorized local-candidate endpoint. Preserved actual failures and model
 handoffs are in [execution](artifacts/cc-execution.md); full implementation
 return is [proposed-done](artifacts/cc-proposed-done.md).
 
@@ -242,10 +246,10 @@ work; independent review and TT-02/TT-03 remain evidence gates.
 | --- | --- | --- | --- | --- |
 | `cc-prompt.md` | 2026-12-14 | Initial implicit-tail implementation after Duncan's decision and bounded checked-exit design | original CC retired after three incomplete/no-blocker terminations; no source change | 0/5 |
 | `cc-prompt-iteration01.md` | 2026-12-14 | Sequential replacement execution after initial context failed to finish intake/baseline; full contract retained | retired safely on Operator-approved Sol switch; before-controls and1A/partial1B preserved | 0/5 |
-| `cc-prompt-iteration02.md` | 2026-12-14 | Duncan explicitly approved fresh Sol6.1/high CC; separate CDC review unchanged | issued; ONE source/index writer after both Luna contexts retired | 0/5 |
+| `cc-prompt-iteration02.md` | 2026-12-14 | Duncan explicitly approved fresh Sol6.1/high CC; separate CDC review unchanged | returned initial4b73ed90/80152444 candidate; both Luna contexts retired | 0/5 |
 | `cc-prompt-iteration03.md` | 2026-12-14 | Canonical CC closing-report authority after clean candidate/no-process handoff | record-only; CC source-read-only while CDC independently verifies | 0/5 |
 | `cc-prompt-iteration04.md` | 2026-12-14 | CDC-01 new adapter malformed-catch input panic; narrow guard/CLI regression | independently resolved on ef8598bc | 01/5 |
-| `cc-prompt-iteration05.md` | 2026-12-14 | CDC-02 existing logical last-operand Return role missed by tail admission; bounded adapter census | issued; same CC owns source after stable handoff | 02/5 |
+| `cc-prompt-iteration05.md` | 2026-12-14 | CDC-02 existing logical last-operand Return role missed by tail admission; bounded adapter census | independently resolved on c251364f; local candidate accepted | 02/5 |
 
 At dispatch CC becomes task source/index owner, CDC retains planning and
 independent review. Root remains read-only coordinator. Return intake and
@@ -313,6 +317,9 @@ independent regression review, and P03/P02 guide-book handoff. No code begins he
 
 ## Version history
 
+- 2026-12-14 v1.9: Closed all3 TT rows with independent final c251364f evidence,
+  correction02/5 resolved, canonical close-set/retrospective and real programme
+  guide/book/P03 routing. Local candidate only; no integration or external action.
 - 2026-12-14 v1.8: Independently resolved correction01 on ef8598bc; preserved
   new valid logical-tail compile0/runtime1 finding and issued correction02/5
   with bounded existing Return-adapter/admission/NoValue conformance census.

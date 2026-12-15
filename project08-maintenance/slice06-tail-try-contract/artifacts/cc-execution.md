@@ -405,3 +405,244 @@ Final status clean, HEAD801524449018ee37297a84f78412ff5a372a5185; no process
 in flight. Source/build ownership now returned to CDC for independent source,
 runtime and full-gate reproduction. TT02/TT03 remain proposed-done until CDC
 accepts; no integration/push/remoteCI/publication/GitHub action authorized or taken.
+
+## Source correction01/5 intake — 2026-12-14
+
+Current assignment iteration04, planning d1fd7f31; full correction, current
+plan1–170/171–EOF, ledger and cdc-verification loaded. Independently rechecked
+source clean codex/tail-try-contract at801524449018ee37297a84f78412ff5a372a5185;
+CC owns source/index/build after CDC no-process handoff. Read complete new
+Return-tail try branch and current Lykn regression plus existing fatal-error
+conventions. Reloaded Rust EH01–03 (1–125); unsolicited whole error chapter
+output clipped and is not claimed full coverage. Prior full skill/domain intake
+and original semantic/helper/commit/gate contract remain unchanged.
+
+Readback: CDC-01 is the new adapter's parts[2..] on malformed `(catch)`;
+recoverable source input must use existing source-span codegen fatal reporting,
+not unwind or silent undefined success. Guard shape BEFORE new catch slicing,
+return inert lowering under the fatal error; preserve existing first fatal on
+checked NoValue and valid `(catch e)` empty-body policy. Legacy top-level panic
+remains separate, with no parser/codegen expansion. Add actual native CLI
+checked/unchecked regression, ordinary failure/no panic and absent/preserved -o
+outputs, retain valid binder control; focused then fullmake/cited gates, explicit
+2-path commit and mandatory trailers. TT02/03 remain awaiting CDC review.
+
+### Correction01 implementation and focused evidence
+
+Own actual native BEFORE commands on80152444: checked.lykn and unchecked.lykn
+under task target/tail-try-contract/correction01 each exit101; both preserved
+stderr report forms.rs2698 range start index2 beyond slice length1. New Lykn
+real-CLI regression red-before:0 passed1 failed4 filtered, actual101 vs expected1;
+raw correction01-before.log preserved. CDC's independent observations remain
+separately attributed in its reviewer record, which CC did not edit.
+
+Added4-line guard before the new catch-tail body slice: `(catch)` lacking its
+binding records `codegen_error("catch requires a binding", clause.span())` and
+returns inert Statements under the fatal error. EmitterContext::record_fatal
+preserves the first error. No parser/legacy codegen or public compiler change.
+Guard does not reject valid `(catch caught)` with empty body.
+
+AFTER actual native unchecked CLI exits1 with source diagnostic1:30 catch
+requires a binding. Checked CLI exits1 with prior1:1 statement-only return-type
+diagnostic, not a replacement error. Preserved *.stdout/*.stderr and before/
+after filenames are separate. New regression checks both malformed cases and
+a typed valid-binder empty-body NoValue control: ordinary1/no panic/no range
+trace, absent .js/.d.ts, then preexisting .js retained byte-for-byte after retry
+and no .d.ts created. Valid unannotated empty-catch-binder controls compile and
+execute1 andundefined. Generated outputs stay in owned unique target directories
+and are retained, not deleted, for this assignment's artifact proof.
+
+make fresh-artifacts passed; new-focused1 passed0 failed4 filtered, whole
+focused5 passed0 failed; changed Lykn test lint1 file clean; git diff --check
+passed. Source commit ef8598bc (full identity to final receipt) uses only
+crates/lykn-lang/src/emitter/forms.rs and test/forms/tail-try_test.lykn with
+explicit --only and contiguous required trailers. No other source path changed.
+Full committed make check is currently running, log correction01/make-check.log;
+no success claim yet. Legacy top-level `(try 1 (catch))` remains the separate
+pre-existing residual described by CDC; no wider repair or #8 reopening.
+
+### Correction01 final committed receipt and ownership handoff
+
+Final repair HEAD `ef8598bc6a8268d12beabdad6cb1359595aee1b6`, source status
+clean. Committed `make check` exited0: Rust 2,106 tests across55 result groups,
+JavaScript/Lykn 1,737 tests with80 steps, documentation486 tests, all0 failed;
+source lint236 files clean. Exact totals computed by existing Lykn-only
+summarize.lykn; its existing unused-binding hint retained. Raw full log remains
+correction01/make-check.log. Committed `make check-cited-paths` exited0:
+64 documents,601 historical citations. No duplicate standalone documentation
+suite, source payload/browser rebuild, dependency change or extra source path
+was needed for this native4-line guard/test correction.
+
+Formal correction01/5 is proposed-done, not independently accepted. Prior green
+80152444 and earlier failures remain attributed to their actual revisions;
+CDC review retains responsibility for independent repair reproduction and TT02/
+TT03 reconciliation. The unchanged legacy top-level malformed-catch panic is
+still outside this scoped repair. No plan/ledger/reviewer-record edits, planning
+commit, integration/push/remoteCI/publication/GitHub action performed by CC.
+All commands finished; source/index/build ownership now returns to CDC. CC will
+remain source-read-only until a new directive.
+
+## Source correction02/5 intake — 2026-12-14
+
+Loaded required-full iteration05, current slice plan v1.8 in1–180/181–EOF,
+ledger and complete cdc-verification (including independently resolved CDC-01
+and current CDC-02). Independently verified clean ef8598bc branch identity after
+handoff; CC owns source/index/build. Source reads: complete emit_direct_logical,
+emit_direct_tail dispatch and tail admission/normal helpers; public
+mayHaveTailTry, logical/result adapters, deferred selection and exit summaries;
+kernel whitelist/classify_kernel_escape and function-body roles. Reloaded
+JS core ID03 nullish/ID22 truthiness and Rust borrowed-input guidance; original
+full semantic/helper/commit/gate obligations remain binding.
+
+Own exact CDC source copied byte-for-byte into correction02/logical-tail.lykn:
+native compile0 emits false || try; Deno reports Expression expected. First
+combined error-display invocation's shell status reflects cat, not Deno; a
+standalone native Deno status is recorded separately below. No source edits yet.
+
+Contract readback: only LAST logical operand inherits function Return use;
+earlier operands remain value-tested Assign and arbitrary calls/assignments
+remain excluded. Existing adapters need their last plan's destination changed,
+not a synthetic function. Admission and NoValue summaries must agree, preserving
+short circuit, once-only macro planning, abrupt prefixes and explicit undefined.
+The finite dispatch census also covers terminal return and whitelisted kernel
+result wrappers; no kernel do/cond/match escape is admitted by current whitelist.
+JS edits require canonical/embedded synchronization and new owned XDG cache with
+actual materialized byte comparisons, browser/package plus focused/full/cited
+gates. Correction01 history and legacy top-level catch residual stay preserved.
+
+### Correction02 finite existing Return-dispatch/admission census
+
+One source-guided conformance census, after the bounded logical fix; this is
+not a new investigation/phase migration. Source symbols: native
+emit_direct_tail / emit_direct_logical / has_tail_try / tail_normal /
+tail_sequence_normal, public mayHaveTailTry / expandLogicalResultOperand /
+expandResultOperand / expandResultClause / expandDeferredExitBody / exitShape /
+exitSequence, and current kernel whitelist/classify_kernel_escape.
+
+| Existing dispatch/role | Structural result children and current disposition | Finite discriminator |
+| --- | --- | --- |
+| try | protected and selected catch LAST; finalizer Statement; admission/summary retained, CDC-01 guard unchanged | branch42, finally99 ignored, override2, empty/NoValue controls |
+| if / ? | condition Value, both result arms Return; native/public admission and NoValue agree | both taken arms, selected try42 |
+| cond | ordered tests Value; clause result Return only affected route; ordinary emission retained | existing cond-tail42 |
+| if-let / when-let | initializer/pattern not tails; selected body tail Return, unmatched route NoValue | existing ADT if-let/when-let controls |
+| do | prefix statements, last Return; sequence summary respects always-abrupt prefix | prior return1 with unreachable valueless suffix |
+| scoped let | initializers retain Assign/value roles; body last Return; no initializer try promotion | existing let-tail42 and admitted prefix bind-return controls |
+| match | subject/guard/pattern not result tails; each clause-body last Return | original match adapter/whole corpus retained; source predicate scans clause tail only |
+| and/or and raw &&/||/?? | ONLY last operand Return; earlier operands Assign/value-tested; admission now last-only, logical summary accounts for known literal short circuit and abrupt prefix | numeric0/7, false, null/undefined versus0; prefix/tail/cleanup/check traces |
+| terminal return | operand Return; bare return is explicit undefined; newly aligned admission so affected checked wrapper is chosen, NoValue operand retains diagnostic | return(try1 finally-return2), terminal missing-value diagnostics |
+| existing kernel escapes | normalize only whitelisted if/?/try/return/&&/||/?? result wrappers; native dispatcher closes ?/try escape omission; no new kernel form | kernel logical/if/ternary/try/return runtime42 and missing-value controls |
+| throw/break/continue | abrupt statements, no newly inherited result child; existing kernel abrupt wrappers retained | sentinel identity, original loop/label targets |
+| ordered assignment/reference/calls | operation result may reach destination, but RHS/receiver/key/arguments keep existing Value/Assign roles; admission never scans them for tail try | earlier logical operand, bind and call-argument try still syntax-reject at execution |
+| other values, quotation, property keys, patterns, nested functions/classes | opaque to admission except existing recognized structural result routes; no generic recursive scan | existing nested semantic target/generator/replay corpus |
+
+Native/public logical adapters now lower the LAST plan to outer Return only
+when that is the enclosing use; Assign paths retain their prior temporary.
+Earlier operands still assign/test the logical intermediate, and a final return
+covers short-circuit values. No transport function or new runtime protocol.
+Public private logical-tail summaries are consumed before output/JSON; literal
+continuation distinguishes truthiness from nullishness. Native/public summaries
+also account for an already-abrupt function-body prefix before a missing tail.
+NoValue stays distinct from explicit undefined; prior codegen/normalizers unchanged.
+
+Own green initial witness native42; focused initial5/5 then completed6/6 includes
+new logical NoValue/exclusion checks on native/public and JSON runtime fixtures.
+Existing macro fixture now proves logical last-tail macro third43, untaken fourth7
+and fifth45: each occurrence expands once, including untaken source branches.
+New XDG caches correction02-cold01 then cold02 used after JS/payload refresh;
+actual final materialized comparisons and browser/package proof follow below.
+
+### Correction02 committed implementation and discriminating census follow-up
+
+Explicit eight-path local commit43fd058815a0ae5a4464f2e43b9c756080ff605f
+contains the native admission/logical destination/normal-summary repair,
+canonical classifier/expander and both mirrors, runtime/macro fixtures and
+existing tail-try test. Both mandatory trailers are contiguous. Initial committed
+full make check exited0; raw log retained as correction02/make-check-initial.log.
+It includes1738 JS/Lykn tests80 steps and486 docs, all0 failed, lint236 clean.
+
+CDC asked that the match census row discriminate a selected tail-try clause,
+not rely only on source mapping/old corpus. After that full command completed,
+added match0→42 versus fallback7→43 with exact
+zero,zero-cleanup,check:42,other,other-cleanup,check:43 effects to the shared
+native/public/JSON fixture. Added reachable checked match NoValue rejection and
+an actual browser-expander logical-or tail42 control while retaining the earlier
+simple browser control. Existing six-test suite passed6/6; all three authored
+Lykn files lint clean, whitespace check0. No expectation/normalizer weakened.
+This concretizes the match row above. No product/source seam expanded.
+
+Reported exact two follow-up paths before --only commit:
+test/fixtures/tail-try-contract/runtime.lykn and test/forms/tail-try_test.lykn.
+Local commitc251364f653a5336eaa79a1735fba5e92e4ba8d3 retains both trailers;
+final full make check is now running on that committed candidate. Source/codegen
+is unchanged from43fd0588. The single compact census is complete, not reopened.
+
+### Final correction02/5 gates and author handoff — 2026-12-14
+
+Final source is `c251364f653a5336eaa79a1735fba5e92e4ba8d3`, following
+`43fd058815a0ae5a4464f2e43b9c756080ff605f` and the accepted correction01 baseline
+`ef8598bc6a8268d12beabdad6cb1359595aee1b6`. Both explicit-path commits retain
+contiguous Codex and Billo AI trailers. Final source status is clean and
+`git diff --check` exits 0. No source edit followed the final committed gate.
+
+Final `XDG_CACHE_HOME="$PWD/target/tail-try-contract/correction02-full-cache" make check`
+exited 0 on c251364f. Existing Lykn summarize.lykn computed **2,106 Rust tests
+across 55 result groups**, **1,738 JS/Lykn tests with 80 steps**, **486 docs**,
+all 0 failed; source lint **236 files clean**. The final full rerun follows the
+CDC-requested match/browser fixture addition; the initial successful committed
+run remains separately retained. No standalone duplicate docs suite was run.
+Focused final suite: **6 passed, 0 failed**; the three authored Lykn source
+files lint clean. Runtime fixture executes independently through native/public/
+JSON, including both match clauses and all logical controls. The browser-expander
+logical witness independently executes 42, retaining the original simple witness.
+
+Final separate direct receipt commands each exit 0: committed citation check
+(**64 documents, 601 historical citations**), actual browser bundle build, and
+`cargo package -p lykn-lang --list`. Package stderr is empty and its input list
+contains embedded classifier.js, expander-core.js and deferred-function-body.js.
+The first combined delivery call produced successful outputs but only its last
+shell status; separate final receipts establish each individual exit explicitly.
+Browser build retains the same two upstream astring export-condition warnings;
+its two standard dist outputs were moved only after commands completed to
+correction02/browser-delivery/. Native compiler unused-binding hints (including
+Lykn evidence helpers) remain visible and are not lint/test failures.
+
+New owned caches correction02-cold01/cold02 and correction02-full-cache were
+created after JS/mirror refresh. Final separate `cmp` invocations each exit 0:
+canonical classifier.js, expander-core.js and deferred-function-body.js versus
+actual materialized full-cache/lykn/embedded/0.6.0-compiler-split/packages/lang
+files. Canonical classifier/expander also equal their tracked embedded mirrors.
+The native macro fixture passed from this owned cache. No global cache was
+removed; existing same-version warm-cache readiness remains a qualified residual,
+not a cache redesign or a claim about unknown cached bytes.
+
+Exact retained CDC logical-tail.lykn bytes were also compiled with the final
+native CLI, and a new ignored Lykn-only public-witness.lykn reads that same file
+for public and JSON compilation. Native compile and Lykn driver both exit 0;
+three independent Deno executions each exit 0 and print 42. Before native
+compile 0 / standalone runtime 1 Expression expected remain in the retained
+before artifacts. Earlier excluded logical operand, Assign and call argument
+controls retain their existing compile-to-invalid-expression/runtime SyntaxError
+boundary; they are not newly admitted general expression try.
+
+Raw current inventory: task target/tail-try-contract/correction02/ retains
+logical-tail.lykn; native-before.js/stdout/stderr; native-initial.js;
+native-final.js, public-witness.lykn/js and json-witness.js; build-initial.log,
+fresh-initial.log, fresh-final.log; focused-all.log and focused-final.log;
+make-check-initial.log, make-check.log and gate-summary.log; initial and final
+cited-paths/browser-build/package-list logs; empty package-list-final.stderr;
+and browser-delivery/. Unique logical-tail-* regression directories preserve
+native failure/output observations. Prior malformed-catch evidence and all
+original implementation/self-check/replay failures remain unchanged. Some final
+witness and cmp exit receipts live in the tool transcript as well as this record.
+
+This is formal correction02/5, proposed-done for CDC independent review.
+TT-01 remains Operator-resolved; TT-02/TT-03 await CDC repair verification and
+ledger reconciliation. The legacy top-level malformed-catch panic and warm-cache
+qualification remain separately disclosed. General expression try and unrelated
+P03 I4 are excluded. No dependency, public API, parser-wide repair, integration,
+push, remote CI, GitHub or publication action occurred. All authored evidence/
+test/helper logic is Lykn; native tools handled direct execution/file lifecycle.
+
+All commands are finished. Source/index/build ownership now returns to CDC;
+CC remains source-read-only pending a new directive. These are author receipts,
+not an independent acceptance or a change to the CDC reviewer record.

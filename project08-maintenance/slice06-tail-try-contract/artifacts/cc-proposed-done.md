@@ -158,3 +158,137 @@ Rejected filter invocations and subsequent1/1 selected test successes remain
 separate observations. All source/build mutation ownership is handed to CDC for
 independent verification; CC will not mutate source after this receipt without
 a new directive.
+
+## Current correction01/5 — CDC-01, 2026-12-14
+
+This section supersedes the earlier candidate pin for the current return;
+earlier80152444 evidence and all initial failure/green receipts above remain
+unchanged. Governing assignment is [iteration04](../cc-prompt-iteration04.md).
+CDC independently reproduced earlier focused/full green evidence, then found
+new Return-tail lowering panics on BOTH checked and unchecked `(try 1 (catch))`.
+Its reviewer record is not edited or re-signed by CC.
+
+Repair source commit `ef8598bc6a8268d12beabdad6cb1359595aee1b6` follows80152444,
+branch `codex/tail-try-contract`. Exact two-path --only change:
+
+- `crates/lykn-lang/src/emitter/forms.rs`: required catch-binding shape guard
+  before new parts[2..], source-span fatal via existing codegen mechanism,
+  inert lowering under recorded failure; first-fatal policy retained.
+- `test/forms/tail-try_test.lykn`: actual native CLI malformed checked/unchecked
+  status, no panic, absent and retained output artifacts; typed valid-binder
+  empty-body NoValue and untyped selected1/undefined controls.
+
+No public/compiler-payload/docs/dependency/parser or legacy codegen change.
+Mandatory contiguous Codex and Billo AI trailers present. This is formal source
+correction01/5, with all prior initial self-check history preserved.
+
+Own red-before: each actual native malformed probe exits101; targeted test
+0 passed1 failed4 filtered, expected1 versus actual101. Own green-after direct
+probes each exit1: unchecked diagnostic source1:30 `catch requires a binding`,
+checked retains its earlier source1:1 statement-only return diagnostic. The
+regression proves no .js/.d.ts creation, existing .js retained after retry, no
+.d.ts creation after retry, no panic/range trace, and accepted empty catch bodies.
+Focused new1/1 (4 filtered), whole tail-try5/5, changed-test source lint clean;
+make fresh-artifacts and diff whitespace check passed. Full committed make check
+is pending at preparation of this current section; final receipt follows.
+
+Raw current evidence: task `target/tail-try-contract/correction01-before.log`
+and `target/tail-try-contract/correction01/` with checked/unchecked source,
+separate before/after stdout/stderr, focused-new.log, focused-all.log,
+fresh-artifacts.log and make-check.log. Unique `malformed-catch-*` target
+subdirectories retain the regression's output artifact observations. All authored
+logic remains Lykn; no Python or new helper. The historical top-level empty-catch
+panic remains a separately disclosed legacy residual, not part of CDC-01 repair.
+
+TT-01 remains Operator-resolved. TT-02/TT-03 are proposed-done subject to final
+repair gates and CDC independent acceptance; prior reproduced80152444 evidence
+is not silently applied to the repaired revision. No integration/push/remoteCI/
+publication/GitHub change authorized or taken.
+
+### Final correction01 receipt — proposed-done for CDC review
+
+The pending gate mentioned above completed on
+`ef8598bc6a8268d12beabdad6cb1359595aee1b6`: full `make check` exit0,
+Rust **2,106** tests across55 groups, JS/Lykn **1,737** tests/80 steps,
+docs **486**, all0 failed; source lint236 files clean. Committed citation gate
+exit0,64 documents/601 historical citations. Whole focused5 passed0 failed;
+new malformed-catch test1 passed0 failed4 filtered. Existing fixture/compiler
+unused-binding hints are retained; no new full-gate failure or warning was
+suppressed. No duplicate standalone docs suite was run.
+
+Final source status clean; no command/process remains in flight. Exact two-path
+scope and trailers verified. Source/index/build ownership returned to CDC for
+independent acceptance. TT-02/TT-03 remain pending CDC; this section does not
+upgrade the author's evidence or supersede the reviewer's verdict. No source
+mutation by CC after this handoff without a new directive.
+
+## Current correction02/5 — logical result tails, 2026-12-14
+
+This current return supersedes the correction01 source pin for pending acceptance
+while preserving every earlier matrix and receipt above. Governing assignment:
+[iteration05](../cc-prompt-iteration05.md). CDC independently accepted the prior
+repair, then found native logical-LAST try emitted invalid expression syntax.
+Formal source-correction count is now **02/5**, not reset by the earlier green
+gates. This section is author-attested proposed-done, pending CDC verification.
+
+Final candidate `c251364f653a5336eaa79a1735fba5e92e4ba8d3` follows implementation
+`43fd058815a0ae5a4464f2e43b9c756080ff605f` and baseline ef8598bc. Both local
+explicit-path commits have contiguous mandatory trailers. Union of exactly
+eight source paths:
+
+- `crates/lykn-lang/src/emitter/forms.rs`
+- `packages/lang/classifier.js`
+- `packages/lang/expander-core.js`
+- `crates/lykn-lang/embedded/packages/lang/classifier.js`
+- `crates/lykn-lang/embedded/packages/lang/expander-core.js`
+- `test/fixtures/tail-try-contract/runtime.lykn`
+- `test/fixtures/tail-try-contract/macros.lykn`
+- `test/forms/tail-try_test.lykn`
+
+Existing native/public logical adapters now give only the LAST operand the
+outer Return role. Earlier operands retain value-tested Assign behavior.
+Admission and reachable NoValue summaries agree, including literal short circuit,
+nullish versus falsy values, abrupt prefixes, terminal return and already
+whitelisted kernel result wrappers. One compact existing Return-dispatch census
+is recorded in [execution](cc-execution.md#correction02-finite-existing-return-dispatchadmission-census),
+with finite discriminators; no new transport function or general expression try.
+The test-only second commit closes CDC's requested selected match discriminator
+and records an actual browser logical-tail execution without a product edit.
+
+The preserved full original matrix still applies through the final whole suite;
+this correction adds native/public/JSON checked and untyped logical controls:
+0/7 and false short circuit, null/undefined versus 0, ordered effects and settled
+checks, missing last-value diagnostics versus explicit undefined, abrupt prefixes,
+finalizer replacement, macro occurrences once including an untaken source tail,
+terminal return/kernel wrappers and selected match 42/43 with cleanup-before-post
+trace. Earlier operand/Assign/call argument try remains excluded at its existing
+invalid-expression/runtime SyntaxError boundary. No old expectation, snapshot,
+normalizer, async/replay/catch/generator oracle or scope boundary was weakened.
+
+Final author gates on c251364f:
+
+| Check | Actual result |
+| --- | --- |
+| Full `make check` | exit 0; Rust 2,106 / 55 groups; JS/Lykn 1,738 / 80 steps; docs 486; all 0 failed; lint 236 clean |
+| Whole focused tail suite | 6 passed, 0 failed; changed Lykn source lint 3 clean |
+| Committed cited paths | exit 0; 64 documents, 601 historical citations |
+| Exact saved logical source | native/public/JSON each Deno exit 0, output 42 |
+| Actual browser delivery | build exit 0; logical browser-expander execution 42; two retained upstream astring warnings |
+| Crate input list | exit 0, stderr empty; embedded classifier/expander/deferred module present |
+| New owned cold materialization | classifier/expander/deferred module each canonical-to-materialized cmp exit 0; actual cold native macro fixture green |
+| Final source | clean; both commits' required trailers verified; no process in flight |
+
+The successful initial committed full run is retained separately from the final
+run after the requested match test addition. Separate final delivery commands
+establish individual exit codes after the initial combined display call.
+Detailed raw inventory and limitations are in the final correction02 execution
+receipt; evidence is under task `target/tail-try-contract/correction02/` plus its
+owned cold caches and retained unique regression directories. Browser outputs
+are preserved in correction02/browser-delivery/. No duplicate docs suite ran.
+
+TT-01 remains Operator-resolved. TT-02/TT-03 are proposed-done pending independent
+CDC acceptance, final row reconciliation and existing programme routing.
+Legacy top-level malformed catch and same-version unknown warm-cache readiness
+remain separately qualified. Source/index/build ownership is returned to CDC;
+CC remains source-read-only. No planning commit, integration, dependency change,
+external communication, remote CI or publication is performed or claimed.
