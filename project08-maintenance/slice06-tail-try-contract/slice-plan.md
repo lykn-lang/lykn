@@ -2,7 +2,7 @@
 project: project08-maintenance
 slice: slice06-tail-try-contract
 status: active
-version: "1.3"
+version: "1.4"
 planned-release: "0.6.0"
 depends-on: []
 ---
@@ -53,7 +53,9 @@ The selected two-contributor arrangement is separate OpenAI contexts: CDC
 identity. No model substitution is authorized. CDC owns planning and independent
 review; one fresh CC will exclusively own implementation after a preserved,
 source-ready handoff. Maximum five refinement attempts, retaining failures and
-counts; no refinement has run. The initial issued assignment is [cc-prompt.md](cc-prompt.md).
+counts; no refinement has run. Initial [cc-prompt.md](cc-prompt.md) is preserved;
+current assignment is [cc-prompt-iteration01.md](cc-prompt-iteration01.md), an
+execution replacement with concrete sequential milestones, not a source repair.
 
 Source home: the attached task worktree
 `tail-try-contract/lang` under the Codex-managed worktree root, branch
@@ -215,12 +217,20 @@ work; independent review and TT-02/TT-03 remain evidence gates.
 
 | Assignment | Date | Predecessor / reason | Status | Refinement count |
 | --- | --- | --- | --- | --- |
-| `cc-prompt.md` | 2026-12-14 | Initial implicit-tail implementation after Duncan's decision and bounded checked-exit design | issued; handoff to fresh Luna/high CC | 0/5 |
+| `cc-prompt.md` | 2026-12-14 | Initial implicit-tail implementation after Duncan's decision and bounded checked-exit design | original CC retired after three incomplete/no-blocker terminations; no source change | 0/5 |
+| `cc-prompt-iteration01.md` | 2026-12-14 | Sequential replacement execution after initial context failed to finish intake/baseline; full contract retained | issued to ONE fresh same requested Luna/high CC; first milestone full intake plus native/public baseline | 0/5 |
 
 At dispatch CC becomes task source/index owner, CDC retains planning and
 independent review. Root remains read-only coordinator. Return intake and
 proposed-done evidence in the two exact artifact files allowed by the prompt;
 CDC will commit those planning records. Preserve this issued prompt unchanged.
+
+[Execution receipt](artifacts/cc-execution.md) retains the exact old termination
+wording and doer-attested native build/runtime and fixture-failure history.
+CDC independently verified clean e4d431b7 at retirement; the old context will
+not resume. No capability/architecture limitation is inferred from the stops.
+Replacement milestones (intake/baseline, native, public, assembled validation)
+sequence the same approved result without an Operator pause or parallel writers.
 
 ## Decision and useful result
 
@@ -270,6 +280,9 @@ independent regression review, and P03/P02 guide-book handoff. No code begins he
 
 ## Version history
 
+- 2026-12-14 v1.4: Retired original CC after three unsupported incomplete
+  terminations; preserved exact receipts and issued same-model sequential
+  replacement execution. No product edits/refinements; TT-02/TT-03 remain open.
 - 2026-12-14 v1.3: Issued concrete initial recipe and runtime matrix, including
   function-local deferred exit handling and original-scope per-region observers;
   zero refinements and no acceptance claimed.
