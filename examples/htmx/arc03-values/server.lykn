@@ -2,7 +2,7 @@
 
 (bind args Deno:args)
 (bind port (Number (?? (args:at 0) "8118")))
-(bind target-root "target/lykn/s05-a-initial")
+(bind target-root "target/lykn/s05-b-interleave")
 (bind package-root "target/lykn/dist/htmx")
 (bind upstream-file "/private/tmp/lykn-p09-inventory.oOHLoIhs/core/htmx.min.js")
 (bind counts (new Map))
@@ -53,6 +53,13 @@
         "<script type='module' src='/pkg/htmx/mod.js'></script>")))
   (bind driver (if (= mode "esm") "/driver-esm.js" "/driver-global.js"))
   (bind endpoint (receiver-url mode run "params-65"))
+  (bind vals-basic (receiver-url mode run "vals-11"))
+  (bind vals-parent (receiver-url mode run "vals-78"))
+  (bind vals-input (receiver-url mode run "vals-91"))
+  (bind vars-basic (receiver-url mode run "vars-11"))
+  (bind headers-basic (receiver-url mode run "headers-11"))
+  (bind headers-parent (receiver-url mode run "headers-57"))
+  (bind headers-input (receiver-url mode run "headers-69"))
   (bind config (JSON:stringify (obj :historyEnabled false :defaultSettleDelay 0)))
   (template
     "<!doctype html><html><head><meta charset='utf-8'><meta name='htmx-config' content='" config "'>"
@@ -66,7 +73,23 @@
     "<input type='checkbox' name='checked' value='yes' checked><input type='checkbox' name='unchecked' value='no'>"
     "<select name='multi' multiple><option value='one' selected>one</option><option value='two' selected>two</option></select>"
     "<button id='send-values' name='shared' value='button-value' hx-post='" endpoint "' hx-params='not omit' hx-target='#response'>Send</button></form>"
-    "<output id='response'></output></main></body></html>"))
+    "<output id='response'></output>"
+    "<form id='api-values-form'><input name='t1' value='textValue'><button id='api-submit' type='button' name='b1' value='buttonValue'>Submit</button></form>"
+    "<form id='api-array-form'><input name='foo' value='bar'><input name='do' value='rey'><input name='do' value='rey'></form>"
+    "<form id='include-form'><input id='include-one' name='inc' value='one'><input id='include-two' name='inc' value='two'></form>"
+    "<div id='include-owner' hx-include='#include-form'></div>"
+    "<div id='closest-shell'><input name='closest-one' value='one'><input name='closest-two' value='two'><button id='closest-owner' hx-include='closest div'></button></div>"
+    "<div id='this-shell' hx-include='this'><input name='this-one' value='one'><input name='this-two' value='two'><button id='this-owner'></button></div>"
+    "<div hx-include='#inherit-one'><button id='inherit-owner' hx-include='inherit, #inherit-two'></button></div>"
+    "<input id='inherit-one' name='inherit-one' value='one'><input id='inherit-two' name='inherit-two' value='two'>"
+    "<div id='vals-basic' hx-post='" vals-basic "' hx-vals='&quot;i1&quot;:&quot;test&quot;' hx-target='#out-vals-basic'>Vals</div><output id='out-vals-basic'></output>"
+    "<div hx-vals='&quot;i1&quot;:&quot;parent&quot;'><div id='vals-parent' hx-post='" vals-parent "' hx-vals='&quot;i1&quot;:&quot;child&quot;' hx-target='#out-vals-parent'>Vals parent</div></div><output id='out-vals-parent'></output>"
+    "<div id='vals-input-wrap'><input id='vals-input' name='i1' value='test' hx-post='" vals-input "' hx-trigger='click' hx-vals='&quot;i1&quot;:&quot;best&quot;' hx-target='#out-vals-input'></div><output id='out-vals-input'></output>"
+    "<div id='vars-basic' hx-post='" vars-basic "' hx-vars=\"i1:'test'\" hx-target='#out-vars-basic'>Vars</div><output id='out-vars-basic'></output>"
+    "<div id='headers-basic' hx-post='" headers-basic "' hx-headers='&quot;i1&quot;:&quot;test&quot;' hx-target='#out-headers-basic'>Headers</div><output id='out-headers-basic'></output>"
+    "<div hx-headers='&quot;i1&quot;:&quot;parent&quot;'><div id='headers-parent' hx-post='" headers-parent "' hx-headers='&quot;i1&quot;:&quot;child&quot;' hx-target='#out-headers-parent'>Headers parent</div></div><output id='out-headers-parent'></output>"
+    "<div id='headers-input-wrap'><input id='headers-input' name='i1' value='test' hx-post='" headers-input "' hx-trigger='click' hx-headers='&quot;i1&quot;:&quot;best&quot;' hx-target='#out-headers-input'></div><output id='out-headers-input'></output>"
+    "</main></body></html>"))
 
 (async (func handler
   :args (:any request)
@@ -100,8 +123,12 @@
           (bind count (+ (?? (counts:get key) 0) 1))
           (counts:set key count)
           (bind body (await (request:text)))
+          (bind received-headers (obj))
+          (for-of header-name #a("HX-Request" "HX-Trigger" "HX-Trigger-Name" "HX-Target" "HX-Current-URL" "Content-Type" "i1")
+            (Object:defineProperty received-headers header-name
+              (obj :value (request:headers:get header-name) :enumerable true :configurable true :writable true)))
           (bind history (?? (histories:get key) #a()))
-          (history:push (obj :mode mode :run run :case name :count count :method request:method :body body :receivedAt (Date:now)))
+          (history:push (obj :mode mode :run run :case name :count count :method request:method :body body :headers received-headers :receivedAt (Date:now)))
           (histories:set key history)
           (send "accepted" "text/plain; charset=utf-8" 200))
         (send "invalid receiver key" "text/plain" 400))))

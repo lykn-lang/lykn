@@ -758,7 +758,7 @@
       (set! element-data:lastButtonClicked null)
       (reset! last-button null))
     null)
-  (if (!= (verb:toLowerCase) "get")
+  (if (!= verb "get")
     (process-input-value processed priority-form-data errors (get-related-form element) false)
     null)
   (process-input-value processed form-data errors element false)

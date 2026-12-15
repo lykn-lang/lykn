@@ -26,8 +26,15 @@ for basic GET, DELETE, POST, PUT, and PATCH requests; successful form controls
 and repeated values; URL query and URLencoded body construction; basic submitter
 overrides; related-form collection for non-GET requests; `hx-include` selector
 expansion and `hx-params` filtering; and the public `htmx.values()` collector
-proxy. Mutable `configRequest` parameters and headers, request cancellation
-events, and same-origin request checking are also implemented. The response path includes HX
+proxy. `hx-vars`, `hx-vals`, and `hx-headers` use nearest-owner values, with
+`hx-vals` taking precedence over `hx-vars` and request values. JavaScript
+expressions use the actual owner element and triggering event when
+`allowEval` permits them; JSON attributes do not require evaluation. Base HX
+request headers are available before value collection; `hx-headers` fills
+missing/null keys without replacing populated base HX fields. Mutable
+`configRequest` parameters and headers,
+request cancellation events, and same-origin request checking are also
+implemented. The response path includes HX
 headers, `hx-target`/`hx-select`, mutable and cancelable `beforeOnLoad` and
 `beforeSwap` events, ordinary `innerHTML`, `outerHTML`, adjacent-position,
 `delete`, `none`, and `textContent` swaps, swap/settle delays, normal cleanup,
