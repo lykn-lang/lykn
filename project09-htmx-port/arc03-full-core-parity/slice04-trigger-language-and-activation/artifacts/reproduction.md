@@ -555,3 +555,50 @@ upstream prerequisite failed. No additional source/fixture/oracle edits or
 transport variant are authorized; all six TR rows and the original S04
 reconciliation remain open, and S11 remains gated on independent full S04
 acceptance.
+
+### Same-byte ESM and classic acceptance replays
+
+The later same-byte diagnostic approval is recorded before these actions in
+`artifacts/iteration-budget-decision.md` at planning commit `66e65915`. This
+section supersedes the immediately preceding statement that candidate modes had
+not yet been attempted; that statement accurately describes the initial
+upstream-only handoff. No source or generated output was changed or rebuilt.
+
+At the second handoff the assigned source worktree was clean at
+`64fad26585cd05e5af600196081708890e6c62ef`. The existing scratch server,
+runner, cases, both drivers, staged package modules, package IIFE and upstream
+asset still matched the frozen hashes recorded above. I restarted only that
+same server/output tree on verified-free8118 as session96090/PID65877. Before
+the CUA lease, all eight actual asset routes returned HTTP200 and their fetched
+body hashes exactly matched the corresponding local bytes. Both page routes
+returned HTTP200 with the requested mode, run ID and actual driver path. Fresh
+`/counts` records were read as `count:0, request:null` for
+`esm:s04-iter07-esm-01:assertion-changed-111` and
+`global:s04-iter07-global-01:assertion-changed-111`.
+
+Root ran one native Run on the frozen ESM page and one on the frozen classic
+page. Classic reported40/42: all original37 checks and both held-body checks
+passed; the two early-XHR header snapshot diagnostics remained failed. Its
+final four-response header/body completion timing check passed. ESM reported
+39/42: all original37 and both held-body checks passed, while both early-XHR
+header snapshots remained failed and the final header-framing/timing composite
+also failed. The ESM receipt contained four literal state2/status200/header
+rows and four state4 completions; one first-response `headersAt` and `bodyAt`
+were both `12430.39999961853` from `performance.now()`, so the source's strict
+positive-interval predicate was false. Preserve that raw failed composite; do
+not recast it as a pass or revise the predicate. The distinct reviewer is to
+assess actual completion evidence under the approved scope, which requires all
+original37 and both held-body checks while retaining the two early-XHR timing
+failures as diagnostics. No source fix, replay, or timing workaround was
+authorized by this result.
+
+The exact mode URLs were
+`http://127.0.0.1:8118/?mode=esm&run=s04-iter07-esm-01&group=changed-dom&case=assertion-changed-111`
+and
+`http://127.0.0.1:8118/?mode=global&run=s04-iter07-global-01&group=changed-dom&case=assertion-changed-111`.
+After root released the frozen lease, only the owned session96090 was stopped
+with PTY Ctrl-C (exit130); lsof confirmed8118 free. Source remains clean at
+64fad265 and the generated tree remains frozen. Root's two mode receipts and
+the independent bounded verdict determine whether this approval's required
+checks are satisfied; this record does not close a TR row. No next source lease
+has been issued, and timed S11 remains gated on independent full S04 acceptance.
