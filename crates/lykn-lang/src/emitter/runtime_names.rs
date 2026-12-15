@@ -193,10 +193,8 @@ pub(super) fn parameter_body_copy_names(callable: &SExpr) -> Result<Vec<String>,
     let mut names = plan
         .parameter_body_var_ids
         .iter()
-        .filter_map(|binding| {
-            (plan.bindings[binding.0].owner == *param_scope)
-                .then(|| plan.bindings[binding.0].raw.clone())
-        })
+        .filter(|binding| plan.bindings[binding.0].owner == *param_scope)
+        .map(|binding| plan.bindings[binding.0].raw.clone())
         .collect::<Vec<_>>();
     names.sort();
     names.dedup();
