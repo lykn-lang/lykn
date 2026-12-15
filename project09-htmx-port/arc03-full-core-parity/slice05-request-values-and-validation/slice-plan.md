@@ -225,3 +225,10 @@ all prior HOLD and failure records. C2 is original scope, not a correction round
 Primary143+mixed duties/all6RV rows stay open. Exact getHeaders includes accepted
 empty prompt as own HX-Prompt.06 lock coupling and09 public on/off callers stay
 named future/shared assertion owners. No integration/publication is authorized.
+
+Prepared next packet: cc-prompt-iteration08.md (NOT ISSUED;07 stays current).
+It is the full49 B native census plus three mapped ordinary GET cache cases,
+with two source-aligned request-value follow-throughs. Exact52 keys/51 sends
+and one delayed zero per mode are declared; actual emitted assertion total must
+be measured. CDC activates only after root releases the frozen C2 lease and
+records the exact accepted/usable input pin. No source edit follows preparation.
