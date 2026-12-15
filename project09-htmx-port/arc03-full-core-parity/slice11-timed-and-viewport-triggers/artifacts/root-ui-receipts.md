@@ -469,3 +469,68 @@ build, lint and tests, including 482 documentation tests, exit 0. Both logs
 are preserved as `s11-c8d14989-no-dist-test-suite.log` and
 `s11-c8d14989-make-check.log` in root scratch. The detached checkout remained
 clean. The original geometry packet still requires its own final exact gate.
+
+## Three-mode revealed geometry reproduction
+
+The revealed authoring proposal `0d737608` was never leased for native use.
+The next source `c3141888d7690a59bc19b71310823ff57805214c` added actual
+20 px minimum height, actual viewport rectangles and separate window reset
+for the two independent offscreen witnesses. In the isolated exact c314
+checkout I reproduced clean no-dist `make test-suite` with 1,662 tests and
+76 steps, then canonical `make check` with build/lint/tests and 482 docs.
+Both exited 0. The serving readiness check initially returned 500 for
+`/classic.js` before the genuine staged IIFE was copied into the new owned
+fixture output path. With the corrected staging all nine actual bytes returned
+200. The actual complete ESM graph then exposed a redundant `trace` binding
+in the earlier ordinary timed runner. The Deno link exited 1 and no browser
+navigation took place. These two distinct preflight limitations are preserved.
+
+Exact `efe204883913d7761b055641bec7541a1ba242de` removed only that redundant
+binding. On the owned clean PID 87460/session 52799 I independently fetched
+nine 200 responses and compared them with actual target artifacts. Eight
+assets matched c314, including actual c9 product runtime, staged IIFE and
+upstream. The changed runner SHA256 was
+`3a94ba54c9c0326f56cd885351a18d381e3f2316b8e4599e8bc69c6d10bc5aec`.
+All explicit actual graph links exited 0 at complete five, three and one
+modules. Digests were respectively
+`2bcf0a226f11be016c4b51541d3ed0aaf2bde55da66955d28ebaecb6f89ff464`,
+`c87b1ac627628259346bffc67fb5e003e0d5e0797d0364023c68d3a69a6564e3`, and
+`8270497acc5629ab1a3f5ff2ea3081e744f6b65eeeb41a1a245095ae800a74a0`.
+
+I read 32 zero/empty real keys for each mode before in-app navigation,
+96 total. In pinned upstream, actual staged ESM and genuine classic I used
+one native Run on each `s11-efe20488-revealed-<mode>-01` with
+`batch=revealed`. The fixture used two real programmatic synthetic CustomEvent
+dispatches for1012 and one actual programmatic later click for1088. The rest
+of the revealed events came from actual product geometry and initialization in
+the browser. All three displayed `Revealed batch complete`, **7/7** executed
+assertions per mode, with identical ordered case, actual, expected, executed
+and pass fields. The ordered observed click/revealed/configRequest/afterSwap
+projection, including the text and request-event type, also matched all modes.
+Four intersection source rows were explicitly pending.
+
+| Source case | Observations in all three modes | Independent terminal receiver |
+| --- | --- | --- |
+| Two owners 1012 | Independently empty targets, two actual untrusted synthetic revealed events, exact `test 1` and `test 2` | 1 GET per owner, 2 total |
+| Scroll 1026 | Initially offscreen empty target, real browser scroll, actual revealed event and `test` | 1 GET |
+| Deferred 1059 | Actual visible marker before process with empty target/no request, real processing, actual revealed event and `test` | 1 GET |
+| Fixed 1080 | Initial `foo`, automatic visible reveal, `test 1` | 1 GET |
+| Reveal/click 1088 | Initial `foo`, automatic reveal to `Requests: 1`, later actual DOM click to `Requests: 2` | 2 GET |
+| Unrelated 1103 | Initial/terminal `foo`; product's real `revealed` notification does not match the declared `revealedToTheWorld` handler, and there is no configRequest | 0 |
+| Wildcard 143 | Actual global marker becomes true immediately, real `revealed` request Event, then `test` | 1 POST |
+
+Both real scroll subjects, in all three modes, began at window scrollY 0 and
+`top=1064.875` with viewport height 720. Their actual post-scroll boxes were
+`top=699.875`, `bottom=719.875`, measured still intersecting. The native
+document trace captured eight `revealed` events per mode, two fixture
+synthetic and six product-generated, including the harmless generic event
+on the unrelated target. The synthetic helper adaptation and exact private
+state manipulations remain explicit API09 method obligations.
+
+I reread all 96 terminal receiver histories. Actual modes and full key
+identities, contiguous record numbers, numeric timestamps, GET/POST methods,
+empty bodies and 200 statuses all reconciled. Each mode submitted seven
+GETs and one POST, **24 real HTTP requests** in total, with zero counts on all
+other keys. Direct receiver responses, fetched bodies and actual HTTP link
+logs are retained in `/private/tmp/lykn-p09-a03-gate.ssmkTR/s11-efe2/`.
+The controlled browser/serving lease was released after postflight.

@@ -125,3 +125,27 @@ same corpus and482 documentation cases, both exit0. Latest primary SHA256:
 The source successor is an identical tree, so no browser replay was required.
 Full23-record reconciliation, original geometry and final exact geometry gates
 remain required; this bounded acceptance closes no TT row.
+
+Exact efe204883913d7761b055641bec7541a1ba242de revealed packet is reproduced
+in all three in-app modes:7/7 identical actual row vectors each, covering six
+upstream revealed declarations plus wildcard143 follow-through.32 catalog keys
+per mode were independently zero then read terminally (96+96 records). Each
+mode sent7GET+1emptyPOST, all200; key counts1012a/b,1026,1059,1080,1088,143
+were1/1/1/1/1/2/1, while1103 and all other keys remained zero. Actual geometry
+starts at scrollY0/top1064.875, then top699.875/bottom719.875 in viewport720.
+Each mode has one trusted Run, two authored synthetic1012 revealed dispatches,
+one DOM click1088, two real scrollIntoView calls and two real scroll resets.
+Eight actual revealed events include those two authored events and six product
+events;1103 receives a harmless unmatched revealed event while foo remains and
+no config/request occurs. Wildcard143 observes its real revealed triggeringEvent.
+
+Pre-native proposal0d, min-height/reset successor c314 and the latter's real
+classic500/duplicate-trace HTTP graph failure remain preserved. No CUA occurred
+at c314. Focused efe removes only a redundant same-function trace binding and
+passes actual complete5/3/1 HTTP graphs before the native packet. The source
+and independent reviewer both initially missed that retained-function duplicate;
+the mandatory whole emitted graph caught it before presentation. c314 stock
+gates are predecessor evidence, not a final exact efe/IO gate claim. Root primary:
+d9ae3669eeac260126d5380d7e1083598483f809d31758824a96b08473fdb846.
+Bounded independent reconciliation follows; four IO declarations and final full
+map/package/gates remain required. No TT row or S11 closure is inferred.
