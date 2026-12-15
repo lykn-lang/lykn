@@ -53,3 +53,11 @@ graphs pass; separate owned8121/8122 listeners are stopped. Review0a1c3aac
 supports only that selected retention scope; no full prior corpus or TT row is
 claimed. Primary SHA256:
 e3d01c4dccec1ba7e5f682254cad8337e8ddfcf5beb546b7e6f3f60c6ec1c05f.
+
+Native-ready9919 is held before navigation after independent oracle review.
+Root verified current actual graphs and93 zero keys; no lifecycle CUA ran.
+Iteration01 corrects exact-six assumptions, actual no-swap/canonical-state
+observation and positive post286 initiation/order. The schema-mismatch finding
+was wrong and withdrawn: actual emitted camelCase keys match. All prior source/
+graph repairs remain recorded and no refinement budget resets. Product unchanged
+c9; no TT row or pending geometry is accepted by this assignment.

@@ -219,3 +219,33 @@ terminal counter JSON, served bodies and module-link logs are retained under
 `/private/tmp/lykn-p09-a03-gate.ssmkTR/s11-regression/`. This is selected
 retention against the c9 product. It does not repeat the complete S03/S04
 matrix or execute S11's new load/revealed wildcard and viewport cases.
+
+## Lifecycle fixture preflight at `9919ee02`
+
+I verified exact clean `9919ee02d1eec0e5ebfca0422ac71608795608bd` with
+`git diff --check` and a five-file fixture-only delta from `111b5078`.
+Product and retained S03/S04 fixtures were byte-identical across the delta.
+On owned fresh 8118 Deno PID 12090 (session 27830), I independently fetched
+nine actual HTTP 200 assets and byte-compared each to the fixture or the
+independent stage and upstream sources. Served runner SHA256 was
+`e481f6a5086ec4025463ee9cdf860136d1318866fc6cde5d7c68de0dd5a4801c`.
+Fresh actual Deno 2.9.6 HTTP links exited 0 with five, three and one modules
+for the ESM driver, global driver and observer respectively. Linked SHA256s
+were `12d98f43d326713d5977d7dc117b4512cee5812467d03f7fd9088b70f4715a45`,
+`e9f1a6b9c56cbd17b0a9806936ea1dcb6bd7bf4b35932314b0ed99dbbc5ad70a`, and
+`4215be85e4ea1c1a3895c67056bcb97619c96484a2ce1b938c0db408f62616d9`.
+All 31 case keys per proposed fresh mode were independently zero with empty
+history before navigation. The raw artifacts are in `s11-9919/` in root
+scratch. No lifecycle browser navigation or triggering action occurred at
+this pin.
+
+Independent review held the browser handoff for two substantive polling
+oracle limitations. Requiring exactly six origin requests can misinterpret
+legitimate prior in-flight work. Three observed no-swap arrivals alone do not
+prove that a new request was initiated after the first actual 286 completed.
+I rechecked the actual emitted trace and receiver code for the reported field
+discrepancy. The emitted observer writes `shouldSwap` and
+`requestOwnerCancelled`, and the emitted runner's bracket lookups use those
+same camel-case keys. The useful correction is to assert the literal false
+swap decision, preserve the canonical owner state and use causal boundary
+observations. This preflight supplies no lifecycle case acceptance.

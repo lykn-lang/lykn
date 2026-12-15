@@ -1,13 +1,20 @@
 ---
 status: active
-version: "1.1"
+version: "1.2"
 depends-on: [slice04-trigger-language-and-activation]
 blocks: [slice05-request-values-and-validation]
 ---
 
 # Timed and viewport trigger delivery
 
-Current original-work directive is cc-prompt-remaining-timed-witnesses.md,
+Current refinement: cc-prompt-iteration01.md corrects the native-ready9919
+poll oracles before any page navigation. Remove exact-six assumptions, prove
+literal no-swap veto/canonical state before cleanup, and observe actual request/
+tick order after286. The missing-key finding is withdrawn: emitted camelCase
+keys match. Product remains c9. All TT rows and pending geometry stay open;
+earlier preliminary repairs and the five-refinement cap remain preserved.
+
+Governing original-work directive is cc-prompt-remaining-timed-witnesses.md,
 from clean released111b5078dfb1ce1e3e81f89c841f72ae93a0038f after the first
 real three-transport packet:18/18 executed automated checks per mode, actual
 native100ms delay/throttle observations,84 direct receiver-key reads. All TT
