@@ -1,0 +1,3 @@
+(import "/runner.js" (install))
+
+(install (get window "htmx"))

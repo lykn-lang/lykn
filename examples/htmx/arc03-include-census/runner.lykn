@@ -1,0 +1,293 @@
+(import "./cases.js" (cases))
+
+(func page-args
+  :returns :object
+  :body
+  (bind query (new URLSearchParams window:location:search))
+  (obj :mode (query:get "mode") :run (query:get "run")))
+
+(func receiver-url
+  :args (:string mode :string run :string case-id)
+  :returns :string
+  :body
+  (bind query (new URLSearchParams (obj :mode mode :run run :case case-id)))
+  (template "/counts?" (query:toString)))
+
+(async (func receiver-state
+  :args (:string mode :string run :string case-id)
+  :returns :any
+  :body
+  (bind response (await (fetch (receiver-url mode run case-id))))
+  (await (response:json))))
+
+(async (func wait-array-length
+  :args (:array items :number expected :number deadline)
+  :returns :boolean
+  :body
+  (bind started (Date:now))
+  (while (and (< items:length expected) (< (- (Date:now) started) deadline))
+    (await (new Promise (fn (:function resolve) (setTimeout resolve 20)))))
+  (>= items:length expected)))
+
+(async (func wait-node-html
+  :args (:any node :string expected :number deadline)
+  :returns :boolean
+  :body
+  (bind started (Date:now))
+  (while (and (!= node:innerHTML expected) (< (- (Date:now) started) deadline))
+    (await (new Promise (fn (:function resolve) (setTimeout resolve 20)))))
+  (= node:innerHTML expected)))
+
+(func find-request-owner
+  :args (:any workspace :string endpoint :string method)
+  :returns :any
+  :body
+  (bind found (cell null))
+  (bind nodes (workspace:querySelectorAll "[hx-post],[hx-get],[data-hx-post],[data-hx-get]"))
+  (for-of node nodes
+    (bind route (?? (node:getAttribute (if (= method "GET") "hx-get" "hx-post"))
+      (node:getAttribute (if (= method "GET") "data-hx-get" "data-hx-post"))))
+    (if (= route endpoint) (reset! found node) null))
+  (express found))
+
+(func assert-wire-pairs
+  :args (:array expected :any actual)
+  :returns :boolean
+  :body
+  (bind actual-pairs actual:pairs)
+  (if (or (!= (Array:isArray actual-pairs) true) (!= expected:length actual-pairs:length))
+    false
+    (do
+      (bind seen (new Map))
+      (bind passed (cell true))
+      (for-of pair expected
+        (bind key (get pair 0))
+        (bind value (get pair 1))
+        (bind index (?? (seen:get key) 0))
+        (bind actual-values (actual:valuesForKey:get key))
+        (if (or (= (typeof actual-values) "undefined") (>= index actual-values:length) (!= (get actual-values index) value))
+          (reset! passed false)
+          (seen:set key (+ index 1))))
+      (for-of key-value seen
+        (bind expected-count (get key-value 1))
+        (bind actual-values (actual:valuesForKey:get (get key-value 0)))
+        (if (!= expected-count actual-values:length) (reset! passed false) null))
+      (express passed))))
+
+(func wire-details
+  :args (:string method :string request-url :string body)
+  :returns :object
+  :body
+  (bind url (new URL request-url))
+  (bind params (if (= method "GET") url:searchParams (new URLSearchParams body)))
+  (bind actual-pairs #a())
+  (bind values-for-key (new Map))
+  (params:forEach
+    (fn (:string value :string key)
+      (if (and (= method "GET") (or (= key "mode") (= key "run") (= key "case")))
+        null
+        (do
+          (actual-pairs:push #a(key value))
+          (bind values (?? (values-for-key:get key) #a()))
+          (values:push value)
+          (values-for-key:set key values)))))
+  (obj :pairs actual-pairs :valuesForKey values-for-key
+    :body body :query url:search :requestUrl request-url))
+
+(func find-root-id
+  :args (:any root :string id)
+  :returns :any
+  :body
+  (?? (root:querySelector (template "#" id)) (document:getElementById id)))
+
+(func set-selection-stage
+  :args (:any root :any definition :any expected-pairs)
+  :returns :void
+  :body
+  (if (or (= definition:group "include-select")
+      (= definition:group "selection-light") (= definition:group "selection-shadow"))
+    (do
+      (if (or (= definition:id "include-177") (= definition:id "include-207")
+          (= definition:id "ajax-368") (= definition:id "ajax-400") (= definition:id "ajax-432")
+          (= definition:id "shadow-430") (= definition:id "shadow-462") (= definition:id "shadow-494"))
+        (do
+          (bind option-nodes (root:querySelectorAll "option"))
+          (for-of option option-nodes (set! option:selected false))
+          (for-of pair expected-pairs
+            (bind option (find-root-id root (get pair 1)))
+            (if option (set! option:selected true) null)))
+        (if (or (= definition:id "ajax-498") (= definition:id "shadow-560"))
+          (do
+            (bind checkbox-nodes (root:querySelectorAll "input[type='checkbox']"))
+            (for-of control checkbox-nodes (set! control:checked false))
+            (for-of pair expected-pairs
+              (bind control (find-root-id root (get pair 1)))
+              (if control (set! control:checked true) null)))
+          (if (= definition:id "ajax-574")
+            (do
+              (bind radio-nodes (root:querySelectorAll "input[type='radio']"))
+              (for-of control radio-nodes (set! control:checked false))
+              (for-of pair expected-pairs
+                (bind control (find-root-id root (get pair 1)))
+                (if control (set! control:checked true) null)))
+            (if (or (= definition:id "ajax-472") (= definition:id "shadow-534"))
+              (do
+                (bind control (find-root-id root "multiEmail"))
+                (set! control:value (get (get expected-pairs 0) 1)))
+              null)))))
+    null))
+
+(func native-state
+  :args (:any root)
+  :returns :object
+  :body
+  (bind controls (root:querySelectorAll "input[name],select[name],textarea[name],button[name]"))
+  (bind control-rows #a())
+  (for-of control controls
+    (control-rows:push (obj :tag control:tagName :id control:id :name control:name
+      :value control:value :checked control:checked :multiple control:multiple)))
+  (bind options (root:querySelectorAll "option"))
+  (bind option-rows #a())
+  (for-of option options (option-rows:push (obj :id option:id :value option:value :selected option:selected)))
+  (obj :controls control-rows :options option-rows))
+
+(func selection-state-ok?
+  :args (:any root :any definition :any expected-pairs)
+  :returns :boolean
+  :body
+  (if (or (= definition:id "include-177") (= definition:id "include-207")
+      (= definition:id "ajax-368") (= definition:id "ajax-400") (= definition:id "ajax-432")
+      (= definition:id "shadow-430") (= definition:id "shadow-462") (= definition:id "shadow-494"))
+    (do
+      (bind selected-options (root:querySelectorAll "option:checked"))
+      (= selected-options:length expected-pairs:length))
+    (if (or (= definition:id "ajax-498") (= definition:id "shadow-560"))
+      (do
+        (bind checked-boxes (root:querySelectorAll "input[type='checkbox']:checked"))
+        (= checked-boxes:length expected-pairs:length))
+      (if (= definition:id "ajax-574")
+        (do
+          (bind checked-radios (root:querySelectorAll "input[type='radio']:checked"))
+          (= checked-radios:length expected-pairs:length))
+        (if (or (= definition:id "ajax-472") (= definition:id "shadow-534"))
+          (do
+            (bind control (find-root-id root "multiEmail"))
+            (and control (= control:value (get (get expected-pairs 0) 1))))
+          true)))))
+
+(func mount-definition
+  :args (:any workspace :any htmx :any definition :string mode :string run-id)
+  :returns :object
+  :body
+  (bind markup (definition:markup:replaceAll "@URL@"
+    (template "/receive?mode=" mode "&run=" run-id "&case=" definition:id)))
+  (if (= definition:group "selection-shadow")
+    (do
+      (set! workspace:innerHTML "")
+      (bind host (document:createElement "div"))
+      (workspace:append host)
+      (bind root (host:attachShadow (obj :mode "open")))
+      (set! root:innerHTML markup)
+      (htmx:process root)
+      (obj :root root :host host :shadow true))
+    (do
+      (set! workspace:innerHTML markup)
+      (htmx:process workspace)
+      (obj :root workspace :host null :shadow false))))
+
+(async (func execute-stage
+  :args (:any definition :any root :string mode :string run-id :number stage-index :any expected-pairs)
+  :returns :object
+  :body
+  (set-selection-stage root definition expected-pairs)
+  (bind owner (find-request-owner root (template "/receive?mode=" mode "&run=" run-id "&case=" definition:id) definition:method))
+  (if owner
+    (do
+  (bind target (?? (owner:closest "[hx-target='this'],[data-hx-target='this']") owner))
+  (bind controls-before (root:querySelectorAll "input[name],select[name],textarea[name],button[name]"))
+  (bind control-count-before controls-before:length)
+  (bind statuses #a())
+  (bind after-request-listener
+    (fn (:any event)
+      (bind detail event:detail)
+      (statuses:push detail:xhr:status)))
+  (owner:addEventListener "htmx:afterRequest" after-request-listener)
+  (owner:click)
+  (bind after-request (await (wait-array-length statuses 1 4000)))
+  (owner:removeEventListener "htmx:afterRequest" after-request-listener)
+  (bind expected-statuses-ok (and after-request (= (get statuses 0) definition:status)))
+  (bind state (await (receiver-state mode run-id definition:id)))
+  (bind history (get state "history"))
+  (bind row-found (> history:length stage-index))
+  (bind row (if row-found (get history stage-index) (obj :method "" :body "" :url "")))
+  (bind wire (if row-found (wire-details definition:method row:url row:body) null))
+  (bind pair-ok (and wire (assert-wire-pairs expected-pairs wire)))
+  (bind dom-ok (if (= definition:status 200)
+    (await (wait-node-html target "Clicked!" 4000))
+    (do
+      (bind controls-after (root:querySelectorAll "input[name],select[name],textarea[name],button[name]"))
+      (and (= control-count-before controls-after:length)
+        (selection-state-ok? root definition expected-pairs)))))
+  (obj :declaration definition:id :source definition:source :stage (+ stage-index 1)
+    :passed (and after-request expected-statuses-ok (= state:count (+ stage-index 1))
+      (= row:method definition:method) pair-ok dom-ok)
+    :afterRequestCount statuses:length :afterRequestStatus (get statuses 0)
+    :receiverCount state:count :method row:method :status definition:status
+    :wire wire :expectedPairs expected-pairs :wirePairsMatch pair-ok
+    :nativeState (native-state root)
+    :controlCountBefore control-count-before :domPassed dom-ok))
+    (obj :declaration definition:id :source definition:source :stage (+ stage-index 1)
+      :passed false :afterRequestCount 0 :receiverCount 0 :method "" :status definition:status
+      :wire null :expectedPairs expected-pairs :wirePairsMatch false
+      :nativeState (native-state root) :ownerFound false))))
+
+(async (func execute-definition
+  :args (:any definition :any htmx :string mode :string run-id :array checks)
+  :returns :void
+  :body
+  (bind workspace (document:getElementById "work-area"))
+  (bind mounted (mount-definition workspace htmx definition mode run-id))
+  (bind root mounted:root)
+  (bind stages (?? definition:stages #a(definition:pairs)))
+  (bind stage-results #a())
+  (for-of expected-pairs stages
+    (bind result (await (execute-stage definition root mode run-id stage-results:length expected-pairs)))
+    (stage-results:push result)
+    (checks:push result))
+  (if mounted:shadow (mounted:host:remove) (set! workspace:innerHTML ""))))
+
+(async (func run-census
+  :args (:any htmx)
+  :returns :void
+  :body
+  (bind args (page-args))
+  (bind mode args:mode)
+  (bind run-id args:run)
+  (bind checks #a())
+  (bind workspace (document:getElementById "work-area"))
+  (bind status (document:getElementById "status"))
+  (bind receipt (document:getElementById "receipt"))
+  (bind run-button (document:getElementById "run-census"))
+  (run-button:setAttribute "disabled" "")
+  (bind include-count (cell 0))
+  (bind send-count (cell 0))
+  (for-of definition cases
+    (do
+      (await (execute-definition definition htmx mode run-id checks))
+      (swap! include-count (fn (:number value) (+ value 1)))
+      (swap! send-count (fn (:number value) (+ value definition:steps)))))
+  (set! workspace:innerHTML "")
+  (bind passed (cell 0))
+  (for-of result checks (if result:passed (swap! passed (fn (:number value) (+ value 1))) null))
+  (set! status:textContent (template "Finished " (express passed) "/" checks:length " assertions"))
+  (set! receipt:textContent (JSON:stringify (obj :mode mode :run run-id :declarations (express include-count) :requests (express send-count) :assertions checks:length :passed (express passed) :checks checks)))))
+
+(func install
+  :args (:any htmx)
+  :returns :void
+  :body
+  (htmx:process document:body)
+  (bind run-button (document:getElementById "run-census"))
+  (run-button:addEventListener "click" (fn () (run-census htmx))))
+
+(exports install)
