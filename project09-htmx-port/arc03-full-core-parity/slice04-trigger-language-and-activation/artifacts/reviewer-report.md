@@ -283,11 +283,11 @@ unexecuted distinctions after the named receipts are:
   behavior without calling private getTriggerSpecs. The earlier 619 cache
   identity/mutation observations do not enumerate these vectors. The literal
   private getter/returned-array API checks remain S09.
-- TR-03 changed histories: hx-trigger.js:43/68/111/154 still need independent
+- TR-04 changed histories: hx-trigger.js:43/68/111/154 still need independent
   intermediate counts for from-input target value history, two event targets,
   two owners, and two distinct from specs. The exact :20 click-changed witness
   and 5d79 focus/once receipts do not imply these four arrangements.
-- TR-03/04 selectors and target: :540 needs the source external from selector
+- TR-04 selectors and target: :540 needs the source external from selector
   behavior if no exact receipt is attributed; :721 needs body, owner, wrong
   child and matching child outcomes; :1196 needs both actual descendant-CSS
   from selectors and resulting owner swaps; :1225 needs the competing
@@ -328,3 +328,168 @@ TR-01 through TR-06 remain open. The exact-beeb8 package reproduction and
 root's bounded default-trigger receipt do not establish full 45+15 assertion
 closure or final slice acceptance; root's final no-dist/Make gates and the
 remaining native and source-body assertions are still required.
+
+## Evidence update through the 98d2 fixture stop
+
+Root's current primary file is
+[root-ui-receipts.md](root-ui-receipts.md), SHA-256
+73c7a2dc8ae7759f17b524cfe17387cb6290143ff609b10a6eb29e957a87b859. The
+following exact-source receipts supersede the corresponding “remaining”
+entries above without changing the row dispositions:
+
+- Root reports exact 620b native cancellation across upstream, ESM and classic:
+  43/43 executed observations per mode. The actual date click remained
+  defaultPrevented=false; the nested link/button and external form/button/link
+  events had their source-specific true values. This supersedes the earlier
+  beeb8-era cancellation gap.
+- Root reports the exact 5b116 parser/cache group at 63/63 per mode. It
+  exercised all 22 parser vectors through real initialization and public
+  raw-string cache contents, the 21 applicable listener arrays, and the
+  separately reset 13-literal cache with exactly 13 keys. Empty raw attribute
+  and whitespace raw attribute remain distinct: empty does not create a cache
+  entry, whitespace caches an empty array, and the actual initialized listener
+  separately uses the default click trigger. This supersedes the earlier
+  pending-vector entry for TR-01. Direct private getter/returned-array calls
+  remain S09.
+- Root's ab096 native-regression receipt covers the focused submit INPUT,
+  same-form focusout and button-removal cases. The first actual POST included
+  s1=bar; after trusted focusout the next body omitted s1. The removed-button
+  click remained disconnected through form bubbling with no submit, error or
+  request. These are bounded public activation/wire results; private
+  getInputValues calls remain S09.
+- Exact 98d2 imports run-changed-dom from runner.js in both ESM and classic
+  drivers, while its runner export form lists run, run-native-regressions,
+  run-native-cancellations and run-parser-cache-vectors, but not
+  run-changed-dom. This is an actual named-module wiring mismatch in the
+  fixture. Root's exact native attempt was one upstream Run click on
+  assertion-changed-20; it stayed Ready without a receipt through the
+  11-second UI deadline. No changed-history programmatic action ran, no other
+  mode/case was clicked, and all 15 mode-qualified receiver keys were
+  independently zero with null request. The root receipt records the emitted
+  runner's missing export. This is a failed fixture initialization, not
+  changed-value behavior evidence or a product discrepancy.
+
+The beeb8 package proof remains applicable to the production package inputs:
+the exact beeb8-to-98d2 diff names only the five examples/htmx/arc03-trigger
+fixture files. Runtime, module, browser adapter and package manifest sources
+are unchanged, and root's 98d2 receipt says served runtime, IIFE and upstream
+bytes stayed byte-identical. I did not rerun build/dist for 98d2; the
+independent beeb8 generated-manifest consumer, no-import graph and IIFE proof
+apply only to those identical package inputs and do not prove the failed
+fixture can initialize.
+
+### Remaining evidence and source-body limits at this checkpoint
+
+- TR-01's runtime parser/cache vectors are now root-observed for 5b116; the
+  private getTriggerSpecs API remains S09.
+- The changed-history records 43/68/111/154 have no browser result from 98d2:
+  the root attempt stopped before any changed stimuli. Their per-target,
+  per-owner and per-spec intermediate counts and DOM checkpoints remain open.
+- The filter bodies at hx-trigger.js:333/344/356/414/435/501/1183 have prior
+  request-count evidence, but the runner lacks actual owner DOM checkpoints.
+  For the same-Event false-then-true compound and global-function/property
+  cases, it also lacks an intermediate zero-request/unchanged-text read before
+  mutating the Event or global. A first erroneous request followed by
+  handledFor dedup could otherwise still produce terminal count one. Add or
+  retain source-specific negative text and positive response-marker assertions
+  before calling those bodies complete. The 1183 source body is especially
+  clear: text remains Not Called after the first click, then changes after the
+  class mutation and second click. Runtime/syntax error bodies assert error
+  type/source, not response text; do not invent a text obligation for them.
+- For ordinary from/target coverage, keep source-shape distinctions: line 540
+  needs the external selector and owner-click-zero control; next/previous
+  bodies at 624/638 are selectorless while the current routes use explicit
+  button selectors; 596/610 selector and target DOM outcomes need their
+  source-shaped assertion; 721 requires all rejected and accepted event
+  targets; 1196/1225 require their CSS descendant selector competitors.
+  Counts alone do not prove those response-target text outcomes.
+- The 7ae line-652 recovery and line-684 request pair remain real bounded
+  observations. CDC's current source-map review distinguishes line 684's
+  first DOM settlement from its final response text, and line 701's two
+  extended-selector requests from the final response marker. For line 755,
+  the current fixture has child count one, parent zero after consumption, and
+  a later live parent request, but does not record the original child-parent
+  identity and child response text assertions.
+- The earlier report phrase “parent-keyup/child-click pairing” for
+  hx-disinherit.js:84 was imprecise. The exact source declares parent
+  hx-trigger=keyup but dispatches only child.click(); it asserts the child's
+  firstChild target/text and that the isolated parent innerHTML contains two
+  snowflake matches. Parent keyup is topology/context, not a required second
+  action.
+- Root's 620b and ab096 receipts now cover the native cancellation family,
+  parameters.js:144/161 and regressions.js:475 at their observed browser/wire
+  scope. Their direct private/public method calls remain with S09 where the
+  source uses those methods. The remaining assigned records keep their
+  original per-body distinctions.
+
+The exact 98d2 failure reached the adopted five-iteration cap. No source fix,
+extra correction iteration or subsequent group is authorized without the
+Operator decision recorded by CDC. All TR-01 through TR-06 remain open; the
+changed-history receipt, affected source-body assertions and final no-dist/
+Make acceptance remain outstanding.
+
+### Exact source wiring and bounded stop
+
+At immutable source 98d2bfd7e5faa1e69c1b6c8920942260f83a88c7, both
+driver-esm.lykn and driver-global.lykn import run-changed-dom from runner.js.
+The runner's export form provides run, run-native-regressions,
+run-native-cancellations and run-parser-cache-vectors, but omits
+run-changed-dom. This directly explains the named-module import failure. Root
+also records that the emitted runner export list omitted runChangedDom. This is
+a fixture module-linkage failure, not a runtime behavior result.
+
+Root's exact-98d2 native attempt was one upstream Run click on
+assertion-changed-20. The page stayed Ready without a receipt through the
+11-second UI deadline. No programmatic changed stimulus ran, ESM/classic were
+not clicked, and all 15 independent mode-qualified receiver reads stayed
+count zero with null request. The primary receipt preserves the exact served
+runner/cases hashes and the attempt.
+
+I verified package-proof applicability by the exact commit diff: beeb8 to 98d2
+changes only the five examples/htmx/arc03-trigger fixture files. Production
+runtime, mod, browser adapter and package manifests are unchanged; root's
+receipt also reports byte-identical served runtime, IIFE and upstream. I did
+not rebuild/dist exact 98d2. The independent beeb8 package, manifest consumer,
+zero-import graph and IIFE proof therefore remain evidence for the identical
+production package inputs, but do not validate runner linkage or permit
+changed-history claims.
+
+### Source-map status superseding the beeb8 gaps
+
+The exact 5b116 root receipt supersedes the earlier pending TR-01 parser/cache
+vector entry: all 22 parser vectors and the 13 nonempty raw cache keys/fields
+were observed through actual initialization and public cache values, with 63
+checks per mode. Empty raw input, whitespace raw input, and actual default
+click activation remain separately described above. Exact private getter calls
+still belong to S09.
+
+The exact 620b receipt supersedes the beeb8 native-cancellation gap with
+source-specific date, nested link/button, and external listened-on control
+results across all three modes. The ab096 receipt likewise supersedes the
+earlier open status for parameters.js:144/161 and regressions.js:475 at the
+observed native focus/wire/removal scope. Direct private getInputValues calls
+remain S09.
+
+At this stop, the changed-history cases 43/68/111/154 have no native or
+programmatic result: the only 98d2 Run attempt failed before module
+initialization. The prior source-body gaps also remain where no later exact
+receipt names the missing assertion: filter-owner unchanged/updated DOM,
+same-Event intermediate rejection in compound/global filters, from 540
+negative and response target, selectorless next/previous and their target DOM,
+target 721's complete rejected/accepted matrix, descendant selectors 1196 and
+1225, and the child relationship/content assertions for 755. The 652 and 684
+requests/swap observations are bounded; the receipts do not establish every
+source-specific final DOM assertion for those cases, which remain open unless
+a later exact receipt records them.
+
+For hx-disinherit.js:84, the earlier “parent-keyup/child-click pairing”
+wording was imprecise. The parent declares hx-trigger=keyup, but the original
+body performs only child.click(). Its assertions check the child's
+firstChild target/text and then require exactly two snowflake matches in the
+isolated parent's innerHTML. The parent keyup declaration is topology/context,
+not an additional required event.
+
+All six TR rows remain open. The correction cap is exhausted at the 98d2
+fixture stop; this report records no authority for a source fix, another
+iteration, or a later group. Final source-body closure and exact final gates
+remain outstanding.
