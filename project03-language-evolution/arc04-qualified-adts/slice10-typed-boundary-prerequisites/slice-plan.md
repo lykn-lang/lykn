@@ -3,7 +3,7 @@ project: project03-language-evolution
 arc: arc04-qualified-adts
 slice: slice10-typed-boundary-prerequisites
 status: active
-version: "1.13"
+version: "1.14"
 depends-on: [slice08-native-resolved-owner-case-unit, slice09-public-resolved-owner-case-unit]
 ---
 
@@ -78,6 +78,14 @@ functions. The corrected public route checks the writer's declaration
 position before rewriting. Catch-name overlaps, destructured vars,
 loop-header vars and duplicate direct functions retain the existing
 route.
+[Delivery 07](cc-prompt-iteration07.md) opens destructured and C-style
+loop-header vars on `codex/adt-typed-boundaries-09` at promotion
+pin `14ead3cd`. Luna 6 High implements and Sol 6.1 High reviews.
+Both compiler routes retain one rewrite for each declarator and
+derive its body bindings from the original binding occurrences.
+The baseline confirms once-only defaults, one loop binding and
+the initializer-less destructuring error. The original async
+callable still owns suspension and promise adoption.
 
 Luna completed the source and fixture intake. Sol independently checked
 the source and Book pins, existing predicate and assertion paths, and
