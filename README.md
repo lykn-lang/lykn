@@ -47,6 +47,10 @@ lykn run packages/my-app/mod.lykn
 lykn test
 ```
 
+Project creation is handled by the native CLI and does not need Deno. The
+generated project includes a copy of the CLI in `bin/lykn`; running its test
+suite still uses Deno.
+
 ## Quick taste
 
 The sample below imports `@lykn/consl`, a local source package that is not yet

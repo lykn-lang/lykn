@@ -213,14 +213,6 @@ enum Commands {
         #[arg(last = true)]
         deno_args: Vec<String>,
     },
-    /// Create a new lykn project
-    New {
-        /// Project name (kebab-case)
-        name: String,
-        /// Parent directory (default: current directory)
-        #[arg(long)]
-        path: Option<PathBuf>,
-    },
     /// Build all workspace packages to target/lykn/build/
     Build {
         /// Build the browser bundle (dist/lykn-browser.js)
@@ -435,7 +427,6 @@ fn dispatch(
             compile_only,
             &deno_args,
         ),
-        Commands::New { name, path } => cmd_new(&name, path.as_deref()),
         Commands::Build { browser, npm, dist } => cmd_build(browser, npm, dist),
         Commands::Dist => cmd_dist(),
         Commands::Add { specifier } => cmd_add(&specifier),
@@ -1537,300 +1528,6 @@ fn cmd_publish(jsr: bool, npm: bool, dry_run: bool, no_build: bool, allow_dirty:
 }
 
 // ---------------------------------------------------------------------------
-// lykn new — project creation
-// ---------------------------------------------------------------------------
-
-fn check_project_name(name: &str) -> Result<(), &'static str> {
-    if name.is_empty() {
-        return Err("project name cannot be empty");
-    }
-    if !name
-        .chars()
-        .all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '-')
-    {
-        return Err("project name must be kebab-case (lowercase letters, digits, hyphens)");
-    }
-    if name.starts_with('-') || name.starts_with(|c: char| c.is_ascii_digit()) {
-        return Err("project name must start with a letter");
-    }
-    Ok(())
-}
-
-fn validate_project_name(name: &str) {
-    if let Err(msg) = check_project_name(name) {
-        eprintln!("error: {msg}");
-        process::exit(1);
-    }
-}
-
-fn write_file(path: &Path, content: &str) {
-    if let Err(e) = fs::write(path, content) {
-        eprintln!("error writing {}: {e}", path.display());
-        process::exit(1);
-    }
-}
-
-fn project_json_template(name: &str) -> String {
-    format!(
-        r#"{{
-    "workspace": ["./packages/{name}"],
-    "imports": {{
-        "{name}/": "./target/lykn/build/{name}/",
-        "lang/": "jsr:@lykn/lang/",
-        "testing": "jsr:@lykn/testing",
-        "testing/": "jsr:@lykn/testing/",
-        "astring": "npm:astring@^1.9.0"
-    }},
-    "lint": {{
-        "rules": {{
-            "exclude": ["no-slow-types"]
-        }}
-    }},
-    "tasks": {{
-        "build": "./bin/lykn build",
-        "test": "./bin/lykn test",
-        "lint": "./bin/lykn lint packages/{name} test",
-        "check": "./bin/lykn build && ./bin/lykn lint packages/{name} test && ./bin/lykn test"
-    }}
-}}
-"#
-    )
-}
-
-// JSR accepts a LICENSE file in lieu of a `license` field in deno.json.
-// The scaffold generates a LICENSE file (Apache-2.0), so the field is omitted.
-fn deno_json_template(name: &str) -> String {
-    format!(
-        r#"{{
-    "name": "@{name}/{name}",
-    "version": "0.1.0",
-    "exports": "./mod.js",
-    "lykn": {{
-        "kind": "runtime"
-    }}
-}}
-"#
-    )
-}
-
-fn mod_lykn_template(name: &str) -> String {
-    format!(
-        r#";; {name} — created with lykn new
-
-(bind greeting "Hello from {name}!")
-(console:log greeting)
-"#
-    )
-}
-
-fn test_template(name: &str) -> String {
-    format!(
-        r#"(import-macros "testing" (test is-equal))
-
-(test "{name}: placeholder test"
-  (is-equal (+ 1 1) 2))
-"#
-    )
-}
-
-fn readme_template(name: &str) -> String {
-    format!(
-        r#"# {name}
-
-A [lykn](https://github.com/lykn-lang/lykn) project.
-
-## Quick Start
-
-```sh
-./bin/lykn run packages/{name}/mod.lykn
-./bin/lykn test
-```
-
-## License
-
-Apache-2.0
-"#
-    )
-}
-
-const LICENSE_TEMPLATE: &str = "\
-                                 Apache License\n\
-                           Version 2.0, January 2004\n\
-                        http://www.apache.org/licenses/\n\
-\n\
-   Licensed under the Apache License, Version 2.0 (the \"License\");\n\
-   you may not use this file except in compliance with the License.\n\
-   You may obtain a copy of the License at\n\
-\n\
-       http://www.apache.org/licenses/LICENSE-2.0\n\
-\n\
-   Unless required by applicable law or agreed to in writing, software\n\
-   distributed under the License is distributed on an \"AS IS\" BASIS,\n\
-   WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\n\
-   See the License for the specific language governing permissions and\n\
-   limitations under the License.\n";
-
-const GITIGNORE_TEMPLATE: &str = ".DS_Store
-node_modules/
-target/
-dist/
-bin/
-*.js.map
-project.local.json
-";
-
-fn cmd_new(name: &str, path: Option<&Path>) {
-    validate_project_name(name);
-
-    let base = path.unwrap_or(Path::new("."));
-    let project_dir = base.join(name);
-
-    if project_dir.exists() {
-        eprintln!(
-            "error: directory '{}' already exists",
-            project_dir.display()
-        );
-        process::exit(1);
-    }
-
-    // Create directories
-    if let Err(e) = fs::create_dir_all(project_dir.join("packages").join(name)) {
-        eprintln!("error creating directories: {e}");
-        process::exit(1);
-    }
-    if let Err(e) = fs::create_dir_all(project_dir.join("test")) {
-        eprintln!("error creating directories: {e}");
-        process::exit(1);
-    }
-    if let Err(e) = fs::create_dir_all(project_dir.join("bin")) {
-        eprintln!("error creating directories: {e}");
-        process::exit(1);
-    }
-
-    // Write template files
-    write_file(
-        &project_dir.join("project.json"),
-        &project_json_template(name),
-    );
-    write_file(
-        &project_dir.join("packages").join(name).join("deno.json"),
-        &deno_json_template(name),
-    );
-    write_file(
-        &project_dir.join("packages").join(name).join("mod.lykn"),
-        &mod_lykn_template(name),
-    );
-    write_file(
-        &project_dir.join("test").join("mod_test.lykn"),
-        &test_template(name),
-    );
-    write_file(&project_dir.join("README.md"), &readme_template(name));
-    write_file(&project_dir.join("LICENSE"), LICENSE_TEMPLATE);
-    write_file(&project_dir.join(".gitignore"), GITIGNORE_TEMPLATE);
-    install_project_binary(&project_dir);
-    write_local_testing_overlay_if_available(&project_dir);
-
-    // Git init (silent failure if git not installed)
-    let _ = Command::new("git")
-        .args(["init"])
-        .current_dir(&project_dir)
-        .stdout(process::Stdio::null())
-        .stderr(process::Stdio::null())
-        .status();
-
-    eprintln!("Created Lykn project: {name}");
-    eprintln!();
-    eprintln!("Next steps:");
-    eprintln!("  cd {name}");
-    eprintln!("  ./bin/lykn run packages/{name}/mod.lykn   # run the program");
-    eprintln!("  ./bin/lykn test                            # run the test suite");
-    eprintln!();
-    eprintln!("To prepare for publishing:");
-    eprintln!("  git add .");
-    eprintln!("  git commit -m \"Initial commit\"");
-    eprintln!("  ./bin/lykn dist");
-    eprintln!("  ./bin/lykn publish --jsr --dry-run");
-    eprintln!("  ./bin/lykn publish --jsr");
-}
-
-fn install_project_binary(project_dir: &Path) {
-    let current_exe = match std::env::current_exe() {
-        Ok(path) => path,
-        Err(e) => {
-            eprintln!("error locating current lykn executable: {e}");
-            process::exit(1);
-        }
-    };
-    let target = project_dir.join("bin").join("lykn");
-    if let Err(e) = fs::copy(&current_exe, &target) {
-        eprintln!(
-            "error installing project-local lykn binary {}: {e}",
-            target.display()
-        );
-        process::exit(1);
-    }
-
-    #[cfg(unix)]
-    {
-        use std::os::unix::fs::PermissionsExt;
-
-        if let Ok(metadata) = fs::metadata(&target) {
-            let mut permissions = metadata.permissions();
-            permissions.set_mode(0o755);
-            if let Err(e) = fs::set_permissions(&target, permissions) {
-                eprintln!(
-                    "error setting executable permissions on {}: {e}",
-                    target.display()
-                );
-                process::exit(1);
-            }
-        }
-    }
-}
-
-fn write_local_testing_overlay_if_available(project_dir: &Path) {
-    let Some(testing_dir) = find_local_testing_package() else {
-        return;
-    };
-    let mut testing_value = testing_dir.to_string_lossy().into_owned();
-    if !testing_value.ends_with('/') {
-        testing_value.push('/');
-    }
-    let entries = [
-        ("testing".to_string(), testing_value.clone()),
-        ("testing/".to_string(), testing_value),
-    ];
-    if let Err(e) = config::write_overlay(project_dir, &entries) {
-        eprintln!(
-            "error writing local testing overlay {}: {e}",
-            config::overlay_path(project_dir).display()
-        );
-        process::exit(1);
-    }
-}
-
-fn find_local_testing_package() -> Option<PathBuf> {
-    let mut starts = Vec::new();
-    if let Ok(exe) = std::env::current_exe() {
-        starts.push(exe);
-    }
-    if let Ok(cwd) = std::env::current_dir() {
-        starts.push(cwd);
-    }
-
-    for start in starts {
-        for dir in start.ancestors() {
-            let candidate = dir.join("packages").join("testing");
-            if candidate.join("mod.lykn").is_file() && candidate.join("macros.js").is_file() {
-                return Some(candidate.canonicalize().unwrap_or(candidate));
-            }
-        }
-    }
-
-    None
-}
-
-// ---------------------------------------------------------------------------
 // lykn build — build artifacts
 // ---------------------------------------------------------------------------
 
@@ -2212,43 +1909,6 @@ mod tests {
         assert_eq!(catalogue.protected_names(), &actual);
     }
 
-    // -- check_project_name --
-
-    #[test]
-    fn valid_project_names() {
-        assert!(check_project_name("my-app").is_ok());
-        assert!(check_project_name("hello").is_ok());
-        assert!(check_project_name("app2").is_ok());
-        assert!(check_project_name("a").is_ok());
-    }
-
-    #[test]
-    fn empty_name_rejected() {
-        assert!(check_project_name("").is_err());
-    }
-
-    #[test]
-    fn uppercase_rejected() {
-        assert!(check_project_name("MyApp").is_err());
-    }
-
-    #[test]
-    fn leading_hyphen_rejected() {
-        assert!(check_project_name("-app").is_err());
-    }
-
-    #[test]
-    fn leading_digit_rejected() {
-        assert!(check_project_name("3app").is_err());
-    }
-
-    #[test]
-    fn special_chars_rejected() {
-        assert!(check_project_name("my_app").is_err());
-        assert!(check_project_name("my.app").is_err());
-        assert!(check_project_name("my app").is_err());
-    }
-
     // -- resolve_publish_targets --
 
     #[test]
@@ -2353,15 +2013,6 @@ mod tests {
         assert!(!is_lykn_test_file(Path::new("__tests__/anything.js")));
     }
 
-    // -- template functions --
-
-    #[test]
-    fn project_json_template_includes_name() {
-        let tmpl = project_json_template("my-app");
-        assert!(tmpl.contains("./packages/my-app"));
-        assert!(tmpl.contains("\"my-app/\""));
-    }
-
     #[test]
     fn test_command_parses_repeated_fence_flags() {
         let cli = Cli::try_parse_from([
@@ -2375,19 +2026,5 @@ mod tests {
             }
             _ => panic!("expected test command"),
         }
-    }
-
-    #[test]
-    fn deno_json_template_includes_name() {
-        let tmpl = deno_json_template("my-app");
-        assert!(tmpl.contains("@my-app/my-app"));
-        assert!(tmpl.contains("0.1.0"));
-    }
-
-    #[test]
-    fn mod_lykn_template_includes_name() {
-        let tmpl = mod_lykn_template("my-app");
-        assert!(tmpl.contains("my-app"));
-        assert!(tmpl.contains("Hello from"));
     }
 }

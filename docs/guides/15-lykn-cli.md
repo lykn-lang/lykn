@@ -13,6 +13,10 @@ dependencies.
 
 **Summary**: Create a new lykn project with the workspace convention.
 
+`lykn new` is a native CLI command. Creating the project and copying its
+project-local `bin/lykn` executable do not require Deno; generated test and
+run commands use Deno when they execute.
+
 ```sh
 lykn new my-app
 cd my-app

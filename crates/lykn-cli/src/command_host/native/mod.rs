@@ -2,6 +2,7 @@
 
 mod fmt;
 mod lint;
+mod new;
 
 use clap::{ArgMatches, Command};
 
@@ -27,7 +28,7 @@ impl NativeRegistration {
     }
 }
 
-static REGISTRATIONS: [NativeRegistration; 2] = [
+static REGISTRATIONS: [NativeRegistration; 3] = [
     NativeRegistration {
         name: "fmt",
         parser: fmt::command,
@@ -37,6 +38,11 @@ static REGISTRATIONS: [NativeRegistration; 2] = [
         name: "lint",
         parser: lint::command,
         handler: lint::handle,
+    },
+    NativeRegistration {
+        name: "new",
+        parser: new::command,
+        handler: new::handle,
     },
 ];
 

@@ -557,11 +557,30 @@ fn effective_from_root(root: &Path) -> Option<ProjectConfig> {
 /// Write `project.local.json` with `entries` upserted into its `imports`
 /// (creating the file if absent, updating keys in place, preserving order).
 pub fn write_overlay(root: &Path, entries: &[(String, String)]) -> Result<(), String> {
+    write_overlay_with_display_root(root, root, entries)
+}
+
+/// Write project.local.json under an I/O root while reporting errors using a
+/// separate display-only root.
+///
+/// Existing callers should use write_overlay, which uses the same root for
+/// reads, writes, and diagnostics. This variant is for handlers whose invocation
+/// directory is distinct from the process working directory: root anchors
+/// filesystem access, while display_root appears only in error messages.
+///
+/// # Errors
+///
+/// Returns a descriptive error if the overlay cannot be written.
+pub fn write_overlay_with_display_root(
+    root: &Path,
+    display_root: &Path,
+    entries: &[(String, String)],
+) -> Result<(), String> {
     let mut imports = read_overlay_imports(root);
     for (k, v) in entries {
         imports.insert(k.clone(), v.clone());
     }
-    write_overlay_file(&overlay_path(root), &imports)
+    write_overlay_file(&overlay_path(root), &overlay_path(display_root), &imports)
 }
 
 /// Remove `keys` from `project.local.json`'s `imports`; delete the file when it
@@ -579,16 +598,20 @@ pub fn remove_from_overlay(root: &Path, keys: &[String]) -> Result<(), String> {
     if imports.is_empty() {
         std::fs::remove_file(&path).map_err(|e| format!("cannot remove {}: {e}", path.display()))
     } else {
-        write_overlay_file(&path, &imports)
+        write_overlay_file(&path, &path, &imports)
     }
 }
 
 /// Render `{ "imports": { … } }` (4-space) to `path` — lykn fully owns
 /// `project.local.json`, so it is generated deterministically.
-fn write_overlay_file(path: &Path, imports: &IndexMap<String, String>) -> Result<(), String> {
+fn write_overlay_file(
+    path: &Path,
+    display_path: &Path,
+    imports: &IndexMap<String, String>,
+) -> Result<(), String> {
     let body = crate::add::render_imports(imports, "        ", "    ");
     let text = format!("{{\n    \"imports\": {body}\n}}\n");
-    std::fs::write(path, text).map_err(|e| format!("cannot write {}: {e}", path.display()))
+    std::fs::write(path, text).map_err(|e| format!("cannot write {}: {e}", display_path.display()))
 }
 
 /// The `--config` path deno should use for **dev** (run/test): when a non-empty
@@ -1442,6 +1465,10 @@ mod tests {
         assert_eq!(imp2.get("a").map(String::as_str), Some("9"));
         assert_eq!(imp2.len(), 2);
         assert_eq!(imp2.keys().cloned().collect::<Vec<_>>(), vec!["a", "b"]);
+        assert_eq!(
+            std::fs::read_to_string(overlay_path(root)).unwrap(),
+            "{\n    \"imports\": {\n        \"a\": \"9\",\n        \"b\": \"2\"\n    }\n}\n"
+        );
     }
 
     #[test]
@@ -1459,6 +1486,25 @@ mod tests {
         // removing when nothing matches errors
         write_overlay(root, &[("y".into(), "2".into())]).unwrap();
         assert!(remove_from_overlay(root, &["nope".into()]).is_err());
+    }
+
+    #[test]
+    fn overlay_write_reports_display_root_for_io_failure() {
+        let dir = tempfile::tempdir().unwrap();
+        let io_root = dir.path().join("io");
+        std::fs::create_dir_all(io_root.join("project.local.json")).unwrap();
+        let display_root = Path::new("shown/project");
+        let error = write_overlay_with_display_root(
+            &io_root,
+            display_root,
+            &[("testing".into(), "./packages/testing/".into())],
+        )
+        .unwrap_err();
+        assert!(
+            error.starts_with("cannot write shown/project/project.local.json: "),
+            "{error}"
+        );
+        assert!(error.contains("directory"), "{error}");
     }
 
     #[test]
