@@ -2,7 +2,7 @@
 project: project08-maintenance
 slice: slice06-tail-try-contract
 status: active
-version: "1.6"
+version: "1.7"
 planned-release: "0.6.0"
 depends-on: []
 ---
@@ -56,11 +56,15 @@ These are dispatch selections, not proof of backend identity; no further
 substitution is authorized. CDC owns planning and independent
 review; one fresh CC will exclusively own implementation after a preserved,
 source-ready handoff. Maximum five refinement attempts, retaining failures and
-counts; no refinement has run. Initial [cc-prompt.md](cc-prompt.md) is preserved;
+counts. Initial [cc-prompt.md](cc-prompt.md) is preserved;
 implementation assignment [cc-prompt-iteration02.md](cc-prompt-iteration02.md)
-has returned a local candidate. Current CC continuation is the record-only
-[cc-prompt-iteration03.md](cc-prompt-iteration03.md); source/build ownership
-transferred to CDC for independent verification, with no parallel source writer.
+returned a local candidate; record-only iteration03 completed its canonical
+closing report. CDC independently reproduced focused/full positive gates on
+80152444 but found an unchecked malformed-catch slice in the new native adapter.
+Current assignment is [cc-prompt-iteration04.md](cc-prompt-iteration04.md), formal
+source correction01/5. After completed CDC commands/no-process handoff, CC again
+owns source/index/build; no parallel writer. [Independent finding](cdc-verification.md)
+preserves both green evidence and actual checked/unchecked exit101 probes.
 
 Candidate source commits are `4b73ed90226be81a0aaef40c9c08703f7090247f` and
 `801524449018ee37297a84f78412ff5a372a5185` (current clean task HEAD). CC reports
@@ -234,6 +238,7 @@ work; independent review and TT-02/TT-03 remain evidence gates.
 | `cc-prompt-iteration01.md` | 2026-12-14 | Sequential replacement execution after initial context failed to finish intake/baseline; full contract retained | retired safely on Operator-approved Sol switch; before-controls and1A/partial1B preserved | 0/5 |
 | `cc-prompt-iteration02.md` | 2026-12-14 | Duncan explicitly approved fresh Sol6.1/high CC; separate CDC review unchanged | issued; ONE source/index writer after both Luna contexts retired | 0/5 |
 | `cc-prompt-iteration03.md` | 2026-12-14 | Canonical CC closing-report authority after clean candidate/no-process handoff | record-only; CC source-read-only while CDC independently verifies | 0/5 |
+| `cc-prompt-iteration04.md` | 2026-12-14 | CDC-01 new adapter malformed-catch input panic; narrow guard/CLI regression | issued; CC owns source repair after stable CDC handoff | 01/5 |
 
 At dispatch CC becomes task source/index owner, CDC retains planning and
 independent review. Root remains read-only coordinator. Return intake and
@@ -301,6 +306,9 @@ independent regression review, and P03/P02 guide-book handoff. No code begins he
 
 ## Version history
 
+- 2026-12-14 v1.7: Independent positive full/focused gates reproduced on8015,
+  but CDC-01 requires guarding new malformed-catch slice. Issued source
+  correction01/5; kept legacy top-level panic as separate existing residual.
 - 2026-12-14 v1.6: Preserved final Sol implementation return and clean80152444
   handoff; CDC owns independent source/build checks, CC writes only canonical
   closing report. TT-02/TT-03 remain open, no external integration/acceptance.

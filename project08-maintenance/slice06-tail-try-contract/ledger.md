@@ -25,3 +25,12 @@ dispatch is implied by semantic approval.
 Initial [CC assignment](cc-prompt.md) now supplies the bounded implementation
 and discriminating matrix for TT-02/TT-03. Both remain open until implementation
 and independent source/runtime/full-gate verification; initial count 0/5.
+
+## Independent candidate review — 2026-12-14
+
+CDC reproduced focused4/4 and full make check on80152444, but
+[CDC-01](cdc-verification.md#blocking-finding-cdc-01--new-tail-adapter-input-slice-can-panic)
+requires a narrow malformed-catch guard in newly added native lowering. TT-02
+and TT-03 remain open; [correction01/5](cc-prompt-iteration04.md) is active.
+Earlier positive evidence retains its actual source revision and does not
+silently accept the repaired candidate. Operator semantics/TT-01 unchanged.
