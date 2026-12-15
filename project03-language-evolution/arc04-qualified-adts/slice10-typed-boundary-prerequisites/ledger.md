@@ -1,5 +1,11 @@
 # Typed guard and boundary prerequisites ledger
 
+The Operator authorized [D19](cc-prompt-iteration19.md) as a proof-only endpoint
+on release `c12e0da7` and the actual published `a1145d81` writers. It tests live
+default bindings and call-time body-var seeding excluded from the parallel
+bounded checkpoint. No source or Book edits are authorized in this pass.
+Existing row dispositions and both issued prompt histories are preserved.
+
 Opened 2026-12-14 from published release `7a5db687`.
 [Plan](slice-plan.md) · [Initial CC prompt](cc-prompt.md)
 

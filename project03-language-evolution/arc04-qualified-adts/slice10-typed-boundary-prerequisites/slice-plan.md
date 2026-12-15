@@ -3,7 +3,7 @@ project: project03-language-evolution
 arc: arc04-qualified-adts
 slice: slice10-typed-boundary-prerequisites
 status: active
-version: "1.29"
+version: "1.30"
 depends-on: [slice08-native-resolved-owner-case-unit, slice09-public-resolved-owner-case-unit]
 ---
 
@@ -188,6 +188,21 @@ is stopped. This does not close TB-04 or accept a compiler design or void policy
 
 ### Assignment history
 
+On 2026-12-15 the Operator authorized one generator live-binding proof before
+any emitter edits. [D19](cc-prompt-iteration19.md) uses Luna 6 High CC and
+Sol 6.1 High independent review. Its endpoint is a reproduced mechanism
+verdict and concrete reentry boundary. Native baseline is release `c12e0da7`.
+The actual public and native writers are pinned to task `a1145d81` and borrowed
+read-only. Research writes belong only to a dedicated ignored temporary target.
+
+Published planning `52fb5b5b` records a bounded generator checkpoint excluding
+defaults, source rest, iterator crossing and body-binding conflicts. D19 tests
+the adjacent live-default gap. That published D09 and the original paused D09
+in this checkout have separate provenance. The issued local prompt stays intact.
+D19 cites the immutable published receipt rather than overwriting either
+history. Other local planning work is preserved. No emitter, Book or policy
+edit is authorized, and no existing row closes from opening this proof.
+
 The historical prompts and their original source contexts remain unchanged.
 Their delivery records retain the individual issue and verification history.
 
@@ -212,6 +227,7 @@ Their delivery records retain the individual issue and verification history.
 | `cc-prompt-iteration16.md` | iteration15 | Issued 2026-12-15, host primitive independently accepted, production held |
 | `cc-prompt-iteration17.md` | iteration16 | Issued 2026-12-15 after explicit void decision, independently accepted at `4b951146` |
 | `cc-prompt-iteration18.md` | iteration17 | Issued 2026-12-15, paired void Book delta accepted at `7f1def67` with final compiler re-pin |
+| `cc-prompt-iteration19.md` | iteration16 and iteration18 | Issued 2026-12-15, one live-default generator proof on current release and actual published writers, no emitter edits |
 
 ## Outcome
 
@@ -273,6 +289,9 @@ lands. S11 supplies nominal examples and the broader audit remains with
 Arc06.
 
 ## Version history
+
+- 2026-12-15 v1.30. Open one live-default generator proof after reconciling
+  the parallel published bounded checkpoint without replacing issued history.
 
 - 2026-12-15 v1.29. Accept contextual void admission and its paired Book
   delivery locally. Close TB-03 while retaining the generator, iterator and
