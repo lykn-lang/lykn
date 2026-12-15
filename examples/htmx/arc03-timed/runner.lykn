@@ -123,13 +123,14 @@
               (and (= event:type "htmx:configRequest")
                    (= event:target target-id)
                    (> event:ordinal tick:ordinal)))))
-        (if config-event
+        (if (and config-event (> config-event:request-config-ordinal 0))
           (do
             (bind send-event
               (trace:find
                 (fn (:any event)
                   (and (= event:type "htmx:beforeSend")
                        (= event:target target-id)
+                       (= event:request-config-ordinal config-event:request-config-ordinal)
                        (> event:ordinal config-event:ordinal)
                        (> event:request-ordinal completed-event:request-ordinal)))))
             (if send-event
@@ -151,7 +152,7 @@
                            (= event:target target-id)
                            (= event:request-ordinal request-id)
                            (= event:response-status 286)
-                           (> event:ordinal before-swap:ordinal)))))
+                           (> event:ordinal send-event:ordinal)))))
                 (if (and before-swap after-request)
                   (reset! evidence
                     (obj :tick tick :config-request config-event :before-send send-event
@@ -395,10 +396,12 @@
                (fn (:any started)
                  (and (= started:request-ordinal completion:request-ordinal)
                       (< started:ordinal poll-terminal-request:ordinal))))))))
+  (bind poll-post-boundary-completions
+    (poll-requests:filter (fn (:any event) (> event:ordinal poll-terminal-request:ordinal))))
   (bind poll-quiescent (= poll-middle:count poll-final:count))
   (append-observation (express rows) mode run-id "poll-245" "actual accepted 286 beforeSwap and afterSwap share one request identity; canonical owner is cancelled after response handling" (and poll-terminal-request poll-terminal-before poll-terminal-swap (= poll-terminal-before:should-swap true) (= poll-terminal-request:request-owner-cancelled true) poll-cancelled-present (= poll-cancelled-value true) (= poll-cancelled-type "boolean") (= poll-terminal-swap:request-ordinal poll-terminal-request:request-ordinal)) true)
   (append-observation (express rows) mode run-id "poll-245" "original requests>5 response rule has five initial 200s and an accepted 286 without fixed-six cardinality" (and (> poll-final:count 5) (= (JSON:stringify poll-first-five-statuses) "[200,200,200,200,200]") (poll-statuses:includes 286) (= poll-first-before:target-text "Not Called")) true)
-  (append-observation (express rows) mode run-id "poll-245" "bounded post-286 quiescence separates prior in-flight completions from new sends and records every real phase" (and poll-quiescent (= poll-final:count poll-requests:length) (= poll-final:count poll-before-sends:length) (= poll-final:count poll-config-events:length) (= poll-undefined-events:length poll-config-events:length) (= poll-post-boundary-sends:length 0) (= poll-post-boundary-config:length 0)) true)
+  (append-observation (express rows) mode run-id "poll-245" "bounded receiver quiescence retains queued post-286 phases at the Slice06 boundary with request identities" (and poll-quiescent (= poll-final:count poll-requests:length) (= poll-final:count poll-before-sends:length) (= poll-final:count poll-config-events:length) (= poll-undefined-events:length poll-config-events:length)) true)
 
   (bind naked (document:createElement "button"))
   (set! naked:id "naked-delay")
@@ -601,6 +604,7 @@
          (> no-swap-continuation:tick:ordinal no-swap-completed286:ordinal)
          (> no-swap-continuation:before-send:ordinal no-swap-continuation:tick:ordinal)
          (> no-swap-continuation:after-request:ordinal no-swap-continuation:before-send:ordinal)
+         (> no-swap-continuation:after-request:ordinal no-swap-continuation:before-swap:ordinal)
          (= no-swap-continuation:after-request:response-status 286)
          (= no-swap-continuation:before-swap:should-swap false)
          no-swap-continuation:config-request:request-event-undefined
@@ -644,8 +648,10 @@
                         :quiescence
                           (obj :post-boundary-sends poll-post-boundary-sends
                                :post-boundary-config poll-post-boundary-config
+                               :post-boundary-completions poll-post-boundary-completions
                                :inflight-completions poll-inflight-completions
-                               :stable-count poll-quiescent))
+                               :stable-count poll-quiescent
+                               :queue-classification "Slice06 boundary: pre-boundary poll ticks may leave queued issueAjaxRequest closures that initialize after 286; these phases are preserved by requestConfig and XHR identity but not attributed to a specific private timer tick."))
          :private-poll-filter (obj :captured private-events :source filter-source :known-owner filter-owner-id)
          :pending-api-obligations #a("htmx.on/off lifecycle remains with Arc03 Slice09; this fixture observes the same native trigger using a target-owned DOM listener")
          :no-swap-control

@@ -2,6 +2,8 @@
 (set! window:__arc03TimedTrace trace)
 (bind request-identities (new WeakMap))
 (bind next-request-ordinal (cell 0))
+(bind request-config-identities (new WeakMap))
+(bind next-request-config-ordinal (cell 0))
 
 (func record-event
   :args (:any event)
@@ -10,10 +12,13 @@
   (bind detail event:detail)
   (bind request-event (if detail detail:triggeringEvent (get globalThis "undefined")))
   (bind xhr (if detail detail:xhr null))
-  (bind request-config (if detail detail:requestConfig null))
+  (bind request-config
+    (if (= event:type "htmx:configRequest") detail
+      (if detail detail:requestConfig null)))
   (bind request-owner (if request-config request-config:elt null))
   (bind owner-data (if request-owner (get request-owner "htmx-internal-data") null))
   (bind request-ordinal (cell null))
+  (bind request-config-ordinal (cell null))
   (if xhr
     (if (request-identities:has xhr)
       (reset! request-ordinal (request-identities:get xhr))
@@ -22,9 +27,18 @@
         (request-identities:set xhr (express next-request-ordinal))
         (reset! request-ordinal (express next-request-ordinal))))
     null)
+  (if request-config
+    (if (request-config-identities:has request-config)
+      (reset! request-config-ordinal (request-config-identities:get request-config))
+      (do
+        (swap! next-request-config-ordinal (fn (:number current) (+ current 1)))
+        (request-config-identities:set request-config (express next-request-config-ordinal))
+        (reset! request-config-ordinal (express next-request-config-ordinal))))
+    null)
   (trace:push
     (obj :ordinal (+ trace:length 1)
          :request-ordinal (express request-ordinal)
+         :request-config-ordinal (express request-config-ordinal)
          :type event:type
          :target (if event:target event:target:id null)
          :target-text (if event:target event:target:textContent null)
