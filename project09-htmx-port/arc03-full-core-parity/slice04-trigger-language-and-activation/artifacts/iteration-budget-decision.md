@@ -1,6 +1,85 @@
 # S04 iteration-budget decision
 
-2026-12-14. **Current state: Operator approved the single iteration07 variant.**
+2026-12-14. **Current state: iteration07 returned; another scoped decision is required.**
+Source is clean at `64fad26585cd05e5af600196081708890e6c62ef`, parent5eb2677a,
+on the assigned S04 branch/worktree. Only the two allowed fixture files changed;
+product, exact URLs, response bytes and all37 old assertions/waits are unchanged.
+The upstream-only prerequisite returned40/42, so candidate ESM/classic were not
+run. No eighth correction, observer change, repeat or further variant is issued.
+All TR rows remain open and timed11 remains gated on independent full S04 acceptance.
+
+## Post-07 evidence and proposed acceptance decision
+
+The one native streaming-body variant returns actual no-store headers while
+holding the exact `Requests: N` body. Root observed one native Run and eight
+authored programmatic input clicks on the upstream111 page. **All37 preserved
+assertions passed**, including the pre-release owner pairs a,b then a,b,a,b,
+manual release composites and exact target text Requests:1/2/3/4. Two of the five
+new evidence checks failed; the full42-check run remains failed:
+
+| Check | Actual | Disposition |
+| --- | --- | --- |
+| TR01-changed-111-headers-first-pair | `[[],["pending","pending"]]` | Failed: no native XHR state2 snapshot yet at the existing first checkpoint |
+| TR01-changed-111-headers-second-pair | `[[],["manual","manual","pending","pending"]]` | Failed: no native XHR state2 snapshot yet at the existing second checkpoint |
+
+The held-body checks passed: target empty before first release and Requests:2
+before second release. All four actual XHRs eventually exposed status200,
+no-store HTML/chunked headers and state2-to4 timing deltas of0.20/0.30/0.20/0.40ms.
+That final observation does not turn an earlier empty snapshot into an early
+header callback. No browser-internal cause is established by these results.
+
+Separate real curl warm-up `s04-iter07-warm-manual-3` recorded HTTP200/no-store/
+HTML UTF-8/chunked headers while the origin record was pending and no body output
+file existed. Manual release returned200; curl exited0 with exactly Requests:1
+and the final record was manual. Earlier keys warm-manual and warm-manual-2
+genuinely timed out; the second too-late release returned409. Those outcomes stay
+preserved. The curl wire observation and browser callback observations are
+different evidence and neither substitutes for the other.
+
+Root independently read final upstream count4 and all four owner records,
+correct real GET/HX headers/empty entity and manual releases. Its raw history
+`/private/tmp/lykn-p09-a03-gate.ssmkTR/p07-upstream-history.json` SHA256 is
+`b8eacd6cff79cd80276932b3c6bb27b5edb23173b9024e734c771ff7427e524c`.
+Intended ESM/classic counters remain0/null. The released owned8118 server was
+stopped, exit130, and its port verified free. Source stays clean and frozen.
+
+Both actual driver graphs linked with all3/5 concrete HTTP modules freshly
+downloaded and the new header assertion ID present. Global bundle SHA256 is
+`ff08ee35d4ed3a76e579f83d3241de86f8b171c1eede52cde18b21607585c658`;
+ESM is `addb6159058651c89570e5e09bcfb4bb5b039a9c456e062bc2e8ff5d58b88f07`.
+The first prefix-reload attempts used stale p06 modules and are non-applicable;
+the working preflight uses explicit concrete URL reloads or a truly fresh cache.
+Root's exact64fad265 standalone no-dist suite passed1662 tests/76 steps, exit0;
+canonical `make check` passed the same corpus plus482 documentation tests and
+build/lint, exit0, with its detached checkout clean. Primary
+[root receipt](root-ui-receipts.md) SHA256 is
+`e0b7e804521e6d2e1f28c68c7527b86f2df2d870922f3f0b9792f1a84bd18262`.
+The distinct reviewer independently confirms the native stream/oracle-preserving
+scope and the failed upstream hard gate; curl early headers do not establish
+earlier browser callback exposure. Its report retains the bounded hold and does
+not accept a TR row or authorize a replay.
+
+**Recommended explicit decision:** keep immutable64fad265 and all failed
+observations. Make the two new native-XHR pre-release header-exposure checks
+diagnostic, with their failed upstream values retained, rather than mandatory
+product-parity predicates. Keep all37 original assertions, actual origin
+pending/manual records, both held-body checks, final XHR completion and actual
+curl headers-before-body proof mandatory. Authorize only fresh ESM/classic111
+replays on the same bytes, followed by distinct review and then the remaining
+original S04 witnesses. This changes the added verification scope and is not
+approved yet. It does not claim42/42, repair a product defect, remove old failed
+evidence or authorize another source variant. Record candidate diagnostic values
+as observed without assuming that they will match upstream.
+
+Alternatively retain the current mandatory42-check condition and hold the
+slice; a further transport or observer investigation would need separately
+bounded authority. No such investigation is commissioned here. Neither option
+waives the full45+15 assertion walk, package evidence, final gates or independent
+S04 acceptance before timed11.
+
+## Preserved approval for iteration07
+
+2026-12-14. **Then-current state: Operator approved the single iteration07 variant.**
 The Operator approved the headers-first, held-body111 fixture against upstream
 first; only if it passes may root verify ESM and classic in-app. Same Autonomous
 roles continue. The budget is seven explicitly recorded passes, with six prior

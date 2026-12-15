@@ -29,3 +29,10 @@ Operator now approved iteration07: one headers-first held-body111 variant,
 upstream first and ESM/classic only on success. Old assertions and denominators
 remain; no TR row is accepted by this approval. Independent full S04 acceptance
 still gates timed11.
+
+Iteration07 has returned at64fad265. Upstream alone was40/42: all37 preserved
+assertions and both held-body checks pass, but both added pre-release native-XHR
+header snapshots are empty. Real curl early wire headers and actual origin
+pending records are preserved separately. ESM/classic remain unrun0/null; server
+stopped. All rows remain open pending the explicit scope decision and full
+remaining original evidence. No eighth correction or timed11 dispatch is issued.

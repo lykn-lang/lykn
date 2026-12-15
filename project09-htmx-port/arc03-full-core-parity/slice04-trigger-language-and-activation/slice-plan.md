@@ -1,6 +1,6 @@
 ---
-status: active
-version: "1.12"
+status: blocked
+version: "1.13"
 ---
 
 # Ordinary trigger language and activation
@@ -13,7 +13,16 @@ Autonomous implementation is now dispatched. No Operator slice pause is needed.
 
 ## Assignment
 
-**Current approval for iteration07:** the Operator approved one native
+**Current hold following iteration07:** exact64fad265 upstream111 returned40/42.
+All37 prior assertions and both held-body checks pass; two new native-XHR
+pre-release header snapshots remain empty despite actual origin pending records
+and a separate real curl headers-before-body proof. Root stopped before ESM or
+classic, whose counters remain0/null. The owned server is stopped and source is
+clean. No further variant, repair or replay is authorized. The concrete proposed
+scope decision is in [iteration-budget-decision.md](artifacts/iteration-budget-decision.md).
+All TR rows remain open; independent full S04 acceptance still gates timed11.
+
+**Preserved approval for iteration07:** the Operator approved one native
 headers-first, held-body fixture variant for111, keeping URLs/product/prior
 assertions unchanged. Start from clean5eb2677a. Root must observe upstream
 success before ESM/classic; if upstream or header/body prerequisite fails, stop

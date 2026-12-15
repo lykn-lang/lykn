@@ -2,7 +2,7 @@
 project: project09-htmx-port
 arc: 03
 status: active
-version: "1.12"
+version: "1.13"
 planned-release: null
 ---
 
@@ -80,7 +80,7 @@ real escalation, not authority to reset by renaming.
 | [01 DOM process lifecycle](slice01-dom-process-lifecycle/slice-plan.md) | Closed locally at1539449b; six independently accepted bounded rows. Startup/process/disable/ordinary-target capability; exact upstream assertion partials retained in child reconciliation. |
 | [02 DOM queries and inheritance](slice02-dom-queries-and-inheritance/slice-plan.md) | Closed locally at388ce367: six independently accepted bounded rows,27-declaration map and101-action primary evidence, retaining all failed attempts and future owners. Extended queries and actual target/select/swap inheritance include local/global/host boundaries. |
 | [03 Configuration and startup](slice03-configuration-and-startup/slice-plan.md) | Closed locally at57b91: six independently accepted bounded rows,36 exact defaults, actual mutable meta/style policy and ordinary wildcard lifecycle. Source-shaped22-record dispositions retain exact case222/public API09, load/revealed11 and schema-only policy owners. |
-| [04 Ordinary trigger language and activation](slice04-trigger-language-and-activation/slice-plan.md) | Operator approved one capped iteration07 native headers-first held-body111 fixture, preserving URLs/product/assertions. Upstream must pass before ESM/classic. Prior34/37 failures and six-round history retained; all TR rows and45+15 reconciliation remain open. Timed11 awaits independent accepted04. |
+| [04 Ordinary trigger language and activation](slice04-trigger-language-and-activation/slice-plan.md) | Held after iteration07 at64fad265: upstream40/42, all old37 pass but two added native-XHR early-header snapshots fail; actual curl early headers and origin pending state are distinct proof. ESM/classic unrun; another explicit scope decision is required. All TR rows and45+15 reconciliation stay open. Timed11 awaits independent accepted04. |
 | [11 Timed and viewport trigger delivery](slice11-timed-and-viewport-triggers/slice-plan.md) | Execute immediately after04, before05: delay/throttle/load/poll/reveal/intersect and their23 trigger declarations, plus S01/S03 timed follow-through. Numeric directory order is not dependency order. |
 | 05 Request values and validation | Include/params/vals/vars, full FormData proxy/coercion, validation/multipart, request/headers/confirm/prompt and public values composition. |
 | 06 Request scheduling and failure | Sync/queue/abort/timeout/network errors, indicators/disabled elements, URL/config security and full lifecycle/error semantics. |
@@ -139,6 +139,11 @@ affected rows, owner and re-entry input; continue independent ready scope first.
 No missing evidence is converted into product parity or a justified no-op.
 
 ## Version history
+
+- v1.13, 2026-12-14: Preserve iteration07 upstream40/42 and successful old37
+  separately from two failed added native-XHR header diagnostics. Stop conditional
+  candidate replays, record the concrete scope decision, and retain the seven-pass
+  history and full S04/timed11 gate.
 
 - v1.12, 2026-12-14: Record the Operator-approved single iteration07 native
   streaming-body variant for111. Upstream is a hard prerequisite before paired

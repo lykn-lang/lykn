@@ -790,3 +790,77 @@ exit0, and left the checkout clean. Logs `s04-5eb2677a-no-dist-test-suite.log`
 and `s04-5eb2677a-make-check.log` are in the root gate directory. These gates
 and the resolved linkage do not satisfy the failed integrated witness.
 No follow-up source edit, rerun or adjusted oracle was executed.
+
+## Iteration07 upstream-only streaming-body trial
+
+The approved prompt is planning commit `1453381127d3ca1ed95fb1e1283e08061dee35f3`.
+I reviewed exact clean source `64fad26585cd05e5af600196081708890e6c62ef`
+and the two-path delta from `5eb2677a`. The server uses a native `Response`
+with a held `ReadableStream` body for case111. The original runner stimuli,
+paths, waits and 37 assertions are preserved. The new observations read real
+XHR headers, origin hold state and target text. Product modules are unchanged.
+
+I independently fetched the eight served assets. The new runner's SHA256 was
+`edeed1cd53958970eafa7960b1f279228b6c0ccb8649b1d7a70f74ff33986166`.
+The remaining seven assets, including the upstream script, both drivers, the
+cases, and actual mod/runtime/classic package bytes, matched iteration06.
+The first attempt at loopback-prefix cache reload returned the exact old
+bundle hashes and lacked the new header check. Repeating with pinned Deno2.9.6
+and comma-separated exact module URLs in `--reload` downloaded every module.
+Both real HTTP graphs linked with no externals and contained the new check.
+Global linked three modules, SHA256
+`ff08ee35d4ed3a76e579f83d3241de86f8b171c1eede52cde18b21607585c658`.
+ESM linked five modules, SHA256
+`addb6159058651c89570e5e09bcfb4bb5b039a9c456e062bc2e8ff5d58b88f07`.
+The cached attempt was discarded as evidence for this candidate.
+
+CC's manual warm-up on `s04-iter07-warm-manual-3` observed the native HTTP
+200, `Cache-Control: no-store`, `Content-Type: text/html; charset=utf-8` and
+chunked headers with origin state `pending` and body output still absent.
+I inspected the captured headers and released body (`Requests: 1`) and
+independently fetched the real warm-up history with final `manual` state.
+The warm-up identity is distinct from the browser keys. Earlier manual
+warm-up attempts and the genuine timeout remain in CC's reproduction.
+
+The fresh `s04-iter07-upstream-01` key was count0/request:null. The in-app
+page received exactly one native Run and the runner executed eight authored
+DOM input clicks. It displayed **Failed, 40/42**. All 37 original assertions
+passed, as did the two target-held observations and four-response timing
+observation. Two additional real XHR pre-release assertions failed.
+
+| Check | Observed XHR headers | Observed origin hold states | Result |
+| --- | --- | --- | --- |
+| `TR01-changed-111-headers-first-pair` | `[]` | `pending,pending` | Failed |
+| `TR01-changed-111-headers-second-pair` | `[]` | `manual,manual,pending,pending` | Failed |
+
+Both same-URL requests had reached the server at each pre-release checkpoint.
+The owner histories were a,b and then a,b,a,b. The synchronous configRequest
+owner order matched. Before each pair release the actual target showed empty
+text, then `Requests: 2`. After the four ordered releases it showed `Requests:
+1`, `Requests: 2`, `Requests: 3`, and `Requests: 4` at the respective original
+checkpoints. Both original manual-release composites passed. The real browser
+event handler subsequently recorded each owner's native status200/no-store
+HTML/chunked response at readyState2 and DONE at readyState4. The measured
+state2-to-4 intervals in order were 0.20, 0.30, 0.20 and 0.40 ms. The browser
+snapshots establish when the observer had recorded the events. They alone do
+not establish when the networking layer received headers or explain why the
+XHR events were absent at the pre-release checkpoints.
+
+I independently fetched the real upstream final history and count. The four
+same-URL GETs had the expected a,b,a,b owners, empty bodies, `HX-Request: true`,
+the exact `arc03-changed-target` target, and all four `manual` release records.
+The saved real receipt is `p07-upstream-history.json` in the root gate
+directory, SHA256 `b8eacd6cff79cd80276932b3c6bb27b5edb23173b9024e734c771ff7427e524c`.
+The candidate ESM and classic keys `s04-iter07-esm-01` and
+`s04-iter07-global-01` both remained count0 and null request. The failed
+upstream prerequisite stopped browser progression. There was no rerun or
+additional stream variant. The previous iteration06 failures remain separate
+and preserved.
+
+Independent standalone `make test-suite` on the exact checkout with no
+staged dist passed 1,662 tests and 76 steps, exit0. The subsequent canonical
+`make check` passed build, lint, 1,662 tests, 76 steps and 482 documentation
+tests, exit0. The detached checkout stayed clean at `64fad265`. Exact logs
+are `s04-64fad265-no-dist-test-suite.log` and `s04-64fad265-make-check.log`
+in the root gate directory. The owned fixture server was stopped after its
+explicit release, and 8118 has no listener.
