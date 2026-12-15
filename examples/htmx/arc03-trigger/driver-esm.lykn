@@ -1,5 +1,5 @@
 (import "/pkg/htmx/mod.js" (htmx))
-(import "/runner.js" (run run-native-regressions run-native-cancellations))
+(import "/runner.js" (run run-native-regressions run-native-cancellations run-parser-cache-vectors))
 
 (bind controller (document:getElementById "run-cases"))
 (controller:addEventListener "click"
@@ -11,5 +11,7 @@
           (run-native-regressions htmx)
           (if (= (query:get "group") "native-cancellations")
             (run-native-cancellations htmx)
-            (run htmx))))
+            (if (= (query:get "group") "parser-cache")
+              (run-parser-cache-vectors htmx)
+              (run htmx)))))
       0)))
