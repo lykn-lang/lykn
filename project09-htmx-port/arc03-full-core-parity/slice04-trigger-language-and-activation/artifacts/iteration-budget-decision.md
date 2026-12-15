@@ -1,8 +1,12 @@
 # S04 iteration-budget decision
 
-2026-12-14. **Awaiting explicit Operator decision; no repair dispatched.**
-This is an evidence and decision packet, not slice acceptance or permission to
-extend the current five-of-five correction budget.
+2026-12-14. **Operator approved one fixture-only extra round on resumption.**
+The original pending-decision packet below is preserved. Approval permits the
+specific export repair, both actual HTTP driver linkage checks and all15 in-app
+changed-case replays under the same selected roles and Autonomous Mode. CDC
+issues preserved iteration06 before source edits; the total limit is now six,
+with the original five-pass history intact. This is not slice acceptance or a
+waiver of any remaining S04 criterion. S11 still requires independent S04 acceptance.
 
 ## Isolated failure
 
@@ -93,6 +97,11 @@ No production runtime repair, compiler change, acceptance reduction, source
 integration or remote action is proposed.
 
 ## Requested decision and re-entry
+
+**Resolution:** the Operator explicitly approved the fixture-only round described
+above. The required next assignment is `../cc-prompt-iteration06.md`. The
+proposal/alternatives below retain the original decision context; its pending
+language is superseded only by this bounded approval.
 
 Recommendation: explicitly authorize **one fixture-only additional refinement
 pass**, recorded as iteration06 with a total budget of six, while preserving all

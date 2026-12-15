@@ -1,7 +1,7 @@
 ---
 project: project09-htmx-port
 status: active
-version: "1.25"
+version: "1.26"
 planned-release: null
 depends-on: []
 blocks: []
@@ -124,7 +124,7 @@ does not discharge it.
 | --- | --- | --- | --- |
 | [01 Compatibility baseline](arc01-compatibility-baseline/arc-plan.md) | Pinned upstream artifacts, full surface/test inventory, parity protocol, package and host feasibility decisions | Known upstream inputs and existing Lykn source | Closed |
 | [02 Core request and swap](arc02-core-request-and-swap/arc-plan.md) | Executable Lykn slice for native activation, request construction, response selection, swaps and settlement, with upstream comparison | Arc01 contract and compiler/backend feasibility | Complete locally at b1c16c1c on compiler7c61; three accepted slices and actual independently reviewed composition |
-| [03 Full core parity](arc03-full-core-parity/arc-plan.md) | Remaining triggers, inheritance, validation, synchronization, history, redirects, OOB and partials, configuration, lifecycle, imperative API and extension host | Arc02 baseline and Arc01 inventory | S01 lifecycle1539449b, S02 queries/inheritance388ce367 and S03 config/startup57b91 accepted locally. S04 is held at98d2 for an explicit exhausted-iteration-budget decision after a fixture export failure; bounded native/parser/package proofs remain. Timed11 and dependents await accepted04. All862 ordinary +1 skipped core dispositions remain required |
+| [03 Full core parity](arc03-full-core-parity/arc-plan.md) | Remaining triggers, inheritance, validation, synchronization, history, redirects, OOB and partials, configuration, lifecycle, imperative API and extension host | Arc02 baseline and Arc01 inventory | S01 lifecycle1539449b, S02 queries/inheritance388ce367 and S03 config/startup57b91 accepted locally. Operator approved one fixture-only S04 sixth round for the recorded export/link/replay failure; prior cap history and all open criteria remain. Timed11 follows independent accepted04. All862 ordinary +1 skipped core dispositions remain required |
 | 04 SSE extension | Full SSE 2.2.4 lifecycle, swapping, event triggers and close/reconnect behavior. Show core alone has no SSE graph and official extension consumers can use the port | Core extension and swap interfaces from Arc03 | Planned |
 | 05 Package and verify | Complete parity reconciliation, stdlib package and browser distributions, declaration/consumer checks, documentation and reproducible builds | Arc03 and Arc04 plus the Arc01 package gate | Planned |
 | 06 Real Canopy acceptance | Compare Canopy with its own vendored pair, the pinned upstream target and the port. Demonstrate an asset-only swap and rollback in local Canopy | Arc05 candidate and permission to exercise a separate Canopy checkout | Planned |
@@ -145,6 +145,11 @@ Project acceptance uses the [ledger](ledger.md). A release or remote action
 requires separate authority.
 
 ## Version history
+
+- 2026-12-14 v1.26 — Record the explicit one fixture-only extra round for
+  Arc03 S04 export/link/replay, preserving the five-pass history and all original
+  acceptance. Same Autonomous roles continue; timed11 follows independent S04
+  acceptance. Concurrent Arc08 and downstream authority remain unchanged.
 
 - 2026-12-14 v1.25 — Arc03 S04 holds at its exhausted fifth correction after
   the actual98d2 fixture-link failure. Preserve successful bounded evidence and

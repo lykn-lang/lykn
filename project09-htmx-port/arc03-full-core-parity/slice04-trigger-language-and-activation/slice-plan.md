@@ -1,6 +1,6 @@
 ---
-status: blocked
-version: "1.9"
+status: active
+version: "1.10"
 ---
 
 # Ordinary trigger language and activation
@@ -13,17 +13,31 @@ Autonomous implementation is now dispatched. No Operator slice pause is needed.
 
 ## Assignment
 
-**Current hold, 2026-12-14:** exact98d2's new changed-case driver imports a
+**Current approval, 2026-12-14:** the Operator explicitly authorized one
+fixture-only extra round to export runChangedDom, link both actual HTTP browser
+drivers and rerun all15 changed cases in-app. Current assignment is preserved
+cc-prompt-iteration06.md; the total correction budget is six, not reset.
+Source edit is limited to the runner export footer for this pass. Independent
+verification and all remaining original S04 obligations are unchanged; S11
+remains gated on accepted S04. No runtime feature, integration or publication
+authority is added.
+
+**Historical hold, superseded only by that approval:** exact98d2's new changed-case driver imports a
 runner function omitted from the final export list. Root observed one native
 Run attempt, a module-link failure and15 zero receiver keys; no changed-case
 programmatic action ran. Iteration05 has exhausted the five-correction budget.
 Implementation and next-group dispatch are held for the explicit Operator
 decision in [iteration-budget-decision.md](artifacts/iteration-budget-decision.md).
-No export repair or iteration06 is authorized yet. All six TR rows remain open;
+At that hold no export repair or iteration06 was authorized. All six TR rows remain open;
 S11's predecessor gate remains binding. Earlier continuous execution text below
 describes the prior authorization and is superseded by this specific hold.
 
-- Current issued prompt: cc-prompt-iteration05.md, succeeding preserved initial
+- Current issued prompt: cc-prompt-iteration06.md, succeeding preserved initial
+  and iterations01–05. The Operator approved the specific export/link/replay
+  fixture correction after the cap was surfaced. The total is six corrections;
+  another corrective return requires an explicit decision. Original S04 scope
+  and all six open TR rows remain unchanged.
+- Preserved preceding assignment: cc-prompt-iteration05.md, succeeding initial
   and iterations01–04. Exact61ace's three common failures came from inherited
   parent target/outerHTML attributes in the fixture. Recovery preserves the
   original652 surviving-parent/child2 topology through controlled real HTTP.
@@ -305,7 +319,8 @@ evidence only; all six rows and complete45+15 reconciliation remain open.
 | cc-prompt-iteration02.md | 2026-12-14 | Iteration01;20bd forbidden inline fixture glue, unchecked reflection and coalesced form-presence guard | superseded;185c smoke and0c97 preview preserve provenance |
 | cc-prompt-iteration03.md | 2026-12-14 | Iteration02;0c97 actual generated runner uses workArea before declaration | superseded;259 executes120 observations across three transports, with fixture discrepancies preserved |
 | cc-prompt-iteration04.md | 2026-12-14 | Iteration03;259 token oracle and confounded cache lifecycle, retained truthy-fallback discriminator and existing TR-05 submitter source findings | superseded;619/439/5d79/259 scoped comparisons passed,61ace fixture failures preserved |
-| cc-prompt-iteration05.md | 2026-12-14 | Iteration04;61ace inherited-swap fixture confound and exact652 real response/topology recovery | active; recovered652 comparison green on equivalent7ae tree, full remaining original45+15 scope and all six open rows retained |
+| cc-prompt-iteration05.md | 2026-12-14 | Iteration04;61ace inherited-swap fixture confound and exact652 real response/topology recovery | superseded by explicitly approved06 after98d2 failure; recovered652 and all other bounded proofs retained, all six rows open |
+| cc-prompt-iteration06.md | 2026-12-14 | Iteration05; explicit Operator exception after exact98d2 missing fixture export | active; footer-only repair, both real HTTP driver graph checks and all15 in-app changed cases; total cap six, all prior history retained |
 
 Version1.6 preserves259's actual three-native/72-programmatic comparison and
 all51 matching HTTP keys without converting the seven failed expectations into
@@ -335,3 +350,8 @@ Version1.9 (2026-12-14) records the actual frozen98d2 missing-export failure,
 completed unaffected source/graph checks and mandatory exhausted-budget decision.
 The prior “remaining implementation continues” direction is held; no acceptance,
 scope reduction, sixth prompt or source repair is inferred from this record.
+
+Version1.10 (2026-12-14) records the Operator's explicit one-round exception,
+preserved iteration06 and narrow export/link/replay scope. It supersedes the
+specific hold without erasing it or resetting the five prior passes. Full S04
+acceptance and the S11 prerequisite remain unchanged.

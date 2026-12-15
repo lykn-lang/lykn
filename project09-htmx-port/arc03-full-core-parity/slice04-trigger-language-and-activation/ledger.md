@@ -13,3 +13,8 @@
 the fifth correction holds implementation pending the explicit Operator budget
 decision in [iteration-budget-decision.md](artifacts/iteration-budget-decision.md).
 Green stock gates and prior bounded browser proofs do not close these rows.
+
+Operator resolution on resumption: one fixture-only sixth round is explicitly
+approved for the missing export, both HTTP graph checks and15 in-app replays.
+Iteration06 preserves the five prior passes; all six rows remain open pending
+their full original evidence and independent acceptance.
