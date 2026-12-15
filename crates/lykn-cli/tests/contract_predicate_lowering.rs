@@ -1009,8 +1009,8 @@ fn async_formal_boundary_fixture_preserves_promise_order_and_stripping() {
         ],
         ["held", [7, "hoisted", "outer-held"]]
     ]);
-    let source_path = Path::new(env!("CARGO_MANIFEST_DIR"))
-        .join("../../test/fixtures/async-formal-boundaries.lykn");
+    let source_path =
+        Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/async-formal-boundaries.lykn");
     for (name, strip_assertions, expected) in
         [("checked", false, checked), ("stripped", true, stripped)]
     {

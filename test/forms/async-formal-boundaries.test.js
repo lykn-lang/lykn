@@ -41,8 +41,12 @@ async function executeResult(source) {
 }
 
 Deno.test("async typed formal boundaries keep native promise and setup ordering", async (t) => {
+  // The shared witness intentionally shadows an outer name in the callable body.
   const source = await Deno.readTextFile(
-    `${Deno.cwd()}/test/fixtures/async-formal-boundaries.lykn`,
+    new URL(
+      "../../crates/lykn-cli/tests/fixtures/async-formal-boundaries.lykn",
+      import.meta.url,
+    ),
   );
   const expected = [
     '["method",[["Ada!","outer"],"body",["extra"],3,"receiver"],["get","leaf-default","later-default","pre","nested","before-await","after-call","after-await","tick-1","then-call","tick-2","settled"],1]',
