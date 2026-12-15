@@ -149,3 +149,24 @@ gates are predecessor evidence, not a final exact efe/IO gate claim. Root primar
 d9ae3669eeac260126d5380d7e1083598483f809d31758824a96b08473fdb846.
 Bounded independent reconciliation follows; four IO declarations and final full
 map/package/gates remain required. No TT row or S11 closure is inferred.
+
+The bounded revealed review is independently accepted atf4769a45, with all
+remaining IO/full-map/gate obligations open. Full-map review correctly separates
+1059's approved genuine-uninitialized-node semantics from original fixed250ms/
+10ms and private-initHash test scaffolding.1026's250ms response and1144's50ms
+trigger bounds still need per-mode trace reconciliation. Root's read-only old
+classic trace gives1026 afterProcess→afterSwap202.5ms and1059 approximately1.1ms;
+old upstream3d1144 click→trigger approximately10.4ms. No other mode is inferred.
+
+CDC assigns root a bounded verification-only lane under the existing Arc03
+mandate: immutable efe/c9 source/product in separate disposable outputs and an
+owned free loopback, no source edits or stimulus variants. Exactly six fresh
+existing pages (lifecycle and revealed once in each of three modes), one native
+existing Run per page, no retry-to-green; preserve each complete raw receipt
+before navigation. Read1144 click→trigger<=50ms and1026 afterProcess→afterSwap
+<=250ms as a sufficient post-scroll upper bound. Larger upper bounds are not
+proof of a post-scroll timing defect; preserve inconclusive results. Retain1059
+deltas as supplementary measurements, not an exact original fixed-setup claim.
+IO authorship continues concurrently in its own source/8118 lease. This required
+evidence collection changes no source or acceptance predicate and is not another
+corrective pass; the recorded five-return limit remains binding.

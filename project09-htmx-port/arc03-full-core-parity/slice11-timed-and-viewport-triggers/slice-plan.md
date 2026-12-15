@@ -378,3 +378,13 @@ output/browser evidence or budget count changed. Current assignment returns to
 the existing remaining-timed-witnesses directive for original geometry on branch
 codex/project09-arc03-core-parity-timed-verified. Its six-file source allowlist
 and role ownership continue; private method09/queued-work06 obligations persist.
+
+Remaining original work after revealed native acceptance is four IO declarations
+1042/1240/1256/1272 and their explicit real root/threshold controls. Revealed
+proof covers six upstream declarations plus wildcard143 (seven rows), not seven
+upstream declarations. Full-map timing reconciliation uses root's bounded
+verification-only six-page immutable efe/c9 lane described in the ledger; it
+runs separately from current IO source/8118, without edits, variants or retry.
+The1059 genuine-uninitialized adaptation retains fixed-timer/private-state
+scaffolding as unexecuted method detail. All six TT rows remain open pending
+complete map, final exact source gates and independent final acceptance.
