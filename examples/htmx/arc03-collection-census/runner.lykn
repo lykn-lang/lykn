@@ -204,8 +204,8 @@
   (bind params11 (await (run-filter-case checks htmx workspace mode run-id "params-11" "hx-params" "none" "" false "test" "test" "test" null null null)))
   (bind params29 (await (run-filter-case checks htmx workspace mode run-id "params-29" "hx-params" "*" "i1=test&i2=test&i3=test" true "test" "test" "test" "test" "test" "test")))
   (bind params47 (await (run-filter-case checks htmx workspace mode run-id "params-47" "hx-params" "i1, i3" "i1=test&i3=test" false "test" "test" "test" "test" null "test")))
-  (bind params65 (await (run-filter-case checks htmx workspace mode run-id "params-65" "hx-params" "not i1, i3" "i2=test" true null "test" "test" null "test" null)))
-  (bind params83 (await (run-filter-case checks htmx workspace mode run-id "params-83" "data-hx-params" "not i1, i3" "i2=test" true null "test" "test" null "test" null)))
+  (bind params65 (await (run-filter-case checks htmx workspace mode run-id "params-65" "hx-params" "not i1, i3" "i2=test" true null "test" null null "test" null)))
+  (bind params83 (await (run-filter-case checks htmx workspace mode run-id "params-83" "data-hx-params" "not i1, i3" "i2=test" true null "test" null null "test" null)))
 
   (bind p120-endpoint (receiver-url mode run-id "parameters-120"))
   (set! workspace:innerHTML (template "<form id='p120' hx-post='" p120-endpoint "' hx-trigger='click' hx-target='#response'><input id='p120foo' name='foo' value='bar' disabled><input id='p120do1' name='do' value='rey' disabled><input id='p120do2' name='do' value='blah' disabled></form>"))
