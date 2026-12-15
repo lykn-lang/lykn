@@ -1,7 +1,7 @@
 ---
 project: project03-language-evolution
 status: research
-version: "1.84"
+version: "1.85"
 planned-release: "0.7.0"
 depends-on: ["project02-language-toolchain-alignment"]
 blocks: []
@@ -9,6 +9,15 @@ related: ["project04-c-lang", "project07-core-library-research"]
 ---
 
 # Language evolution
+
+## S25 implementation opened with ordered gates — 2026-12-14
+
+[Arc01 S25](arc01-compiler-semantic-integrity/slice25-native-closed-match-coverage/slice-plan.md)
+now executes Gate A proof/migration preflight on e4d431b7/Book6461a26 dedicated
+tasks. Gate B native enforcement and paired Book follows only independent Gate A
+acceptance. Same selected contributors; eight NC rows open. Writer/producer/
+observation boundaries must be proved or explicitly reported, with no unrelated
+emitter/nominal/public change. No integration, publication or next opening.
 
 ## Native closed-subject match coverage scoped — 2026-12-14
 
@@ -1255,6 +1264,9 @@ with their source and status distinctions. A future
 implementation definition of done is not established by this migration.
 
 ## Version history
+
+- 2026-12-14 v1.85 — Open ordered Arc01 S25 Gate A/B execution at current e4,
+  preserving independent proof/migration gate before diagnostics and Book work.
 
 - 2026-12-14 v1.84 — Scope Arc01 S25's native closed-subject proof/traversal
   and paired Book delivery; preserve legacy compatibility and active nominal/

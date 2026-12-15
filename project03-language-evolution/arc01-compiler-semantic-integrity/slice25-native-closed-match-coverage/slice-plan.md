@@ -2,14 +2,75 @@
 project: project03-language-evolution
 arc: arc01-compiler-semantic-integrity
 slice: slice25-native-closed-match-coverage
-version: "1.0"
-status: planned
+version: "1.1"
+status: active
 planned-release: unassigned
 depends-on: [slice24-structural-match-usefulness]
 related: [project11-adt-research, arc04-qualified-adts, arc06-adt-modules-and-library-integration]
 ---
 
 # Native closed-subject coverage across match positions
+
+## Ordered implementation opening — 2026-12-14
+
+Operator authorizes S25 through Gate A proof/migration preflight and, only after
+independent Gate A acceptance, Gate B native enforcement and the six paired
+Book files. Same selected Sol6.1 High CDC and Luna6 High Rust-principal CC.
+Current assignment is [cc-prompt.md](cc-prompt.md), Gate A only. No diagnostic
+activation or Book mutation before the independent gate; no promotion, push,
+remote CI or next slice. All eight NC rows remain open.
+
+Fresh source task `/private/tmp/lykn-p03-a01-s25-source`, branch
+`codex/p03-a01-s25-native-coverage`, starts clean at
+`e4d431b7612c785ee624df5e69434d41926de7db`. Root checked it descends from d5
+through formatter/reader/nested parameter-environment updates, with no analysis,
+binding or resolver change. Preserve runtime_names' actual default/body scope
+semantics. Fresh Book `/private/tmp/lykn-p03-a01-s25-book`, branch
+`codex/p03-a01-s25-native-book`, starts clean at6461a26. Canonical planning was
+1deb76c1 clean at intake; concurrent Project09 edits since then remain untouched.
+Remote planning abebfd39 is a read-only status input, not authority to reset
+shared local history. Canonical release i18n work stays untouched.
+
+CDC completed prompt-authoring532, collaboration587 (gap recovered), Rust611
+and cited AP/TD sections, Lykn skill898/guide09 1129, current source/Book AGENTS,
+P11 contract and targeted PM/testing/verification source reads before issuing.
+The prompt records the exact read manifest and engineering spine. CC must
+independently re-attest complete text/data loading and a coherent source-cited
+readback before product/helper mutation; CDC reviews that preflight checkpoint.
+The new e4 eval/hoisted-producer/inherited-getter witnesses elaborate the already
+approved producer/extraction safety boundary. They do not open an effect system
+or representation repair. Alias/zero-field subjects and non-literal guards stay
+deferred; safe own-tag observations do not imply precise structural coverage.
+Current e4 typed defaults provide a concrete retained-region boundary: a bare
+match there compiles as a raw call and fails at runtime. Preserve complete and
+partial counterexamples; do not claim new coverage or repair emission there.
+Gate A must inventory actual writer-retained surface occurrences, with positive
+JS/runtime redispatch proof. Real contract :pre/:post are retained and remain
+statically checked in both assertion modes. This discloses applicability rather
+than silently dropping a region or calling all syntactic spellings surface matches.
+
+Native observation is the real private compiler visitor/proof plus cfg(test)-
+only seams; actual CLI fence extraction/grouping is reused. Lykn owns corpus
+enumeration, invocation/JSON/evidence logic. No new public API, research Rust
+binary, fake parser or shipping environment switch. Prototype facts remain
+dormant until CDC independently accepts proof and the parsed/expanded migration
+inventory. This resolves the current lack of a parsed native inspect command
+without using post-emission JSON as a source-site census.
+
+CDC's fresh Rust1.97 locked/offline build passed in12.42s; sealed original
+`target/s25-baseline/lykn` SHA256
+`011761c8b12953b84c126c9a06538fc1bb0a12b065871b97e80a7ff7bdc2b557`.
+Its real direct-partial compile0/runtime7, top-partial2:1 missing Empty and
+expanded macro0:0 missing Empty were observed. Absolute Deno2.9.6/npm+remote
+caches are prepared; original capture is preserved under ignored target.
+Root's e4 CI success is baseline only. Five substantive refinements total across
+S25, with no Gate B reset. Old scope-only wording below is historical.
+
+## Assignment history
+
+| Prompt | Date | Assignment | Status |
+| --- | --- | --- | --- |
+| cc-prompt.md | 2026-12-14 | Initial Gate A dormant proof/traversal and actual migration inventory | active; intake before mutation, independent gate before Gate B |
 
 ## Authority and intake — 2026-12-14
 
@@ -257,6 +318,11 @@ No additional policy choice is delegated to a future implementer. All ledger
 rows stay open.
 
 ## Version history
+
+2026-12-14 v1.1 — Open ordered Gate A/B execution on confirmed fresh e4/Book6461
+dedicated branches. Issue Gate A recipe/read manifest and preserve current
+lexical/effect hazards, real native census method and conditional activation.
+No diagnostic/Book activation before independent Gate A acceptance.
 
 2026-12-14 v1.0 — Scope one native closed-subject delivery with two ordered
 gates, legacy compatibility and paired Book; record current proof hazards,

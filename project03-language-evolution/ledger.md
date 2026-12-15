@@ -1,5 +1,8 @@
 # project03-language-evolution ledger
 
+2026-12-14 [Arc01 S25 Gate A active](arc01-compiler-semantic-integrity/slice25-native-closed-match-coverage/cc-prompt.md):
+dormant proof and actual census first; eight NC rows open and later gates held.
+
 2026-12-14 [Arc01 S25 scoped](arc01-compiler-semantic-integrity/slice25-native-closed-match-coverage/slice-plan.md):
 all eight NC rows open; native closed-subject proof/traversal and Book pair
 planned from promoted d5dba507/Book6461a26. No project/arc criterion or wider

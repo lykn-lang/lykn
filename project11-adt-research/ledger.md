@@ -1,5 +1,9 @@
 # Project11 verification ledger
 
+2026-12-14: [Project03 S25 Gate A active](../project03-language-evolution/arc01-compiler-semantic-integrity/slice25-native-closed-match-coverage/cc-prompt.md).
+Eight NC rows open; proof/migration acceptance precedes native diagnostics and
+Book updates. No AD research/library/composition or human gate closes.
+
 2026-12-14: [Project03 Arc01 S25 scoped](../project03-language-evolution/arc01-compiler-semantic-integrity/slice25-native-closed-match-coverage/slice-plan.md),
 eight NC rows open. Native proof/migration precedes uniform position checking
 and paired Book chapters10/33. S23/S24 warning pair is promoted, but no broader

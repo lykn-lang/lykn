@@ -1,0 +1,9 @@
+(type Shape (Filled :number amount) Empty)
+(func inspect
+  :args ((default :number result
+    (match (Filled 7)
+      ((Filled amount) amount)
+      (Empty 0))))
+  :returns :number
+  :body result)
+(console:log (inspect))
