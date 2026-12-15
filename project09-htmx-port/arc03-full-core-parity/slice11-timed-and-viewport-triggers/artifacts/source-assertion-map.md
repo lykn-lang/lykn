@@ -1,5 +1,11 @@
 # Prepared timed assertion ownership
 
+Current outcome: the bounded S11 criteria are accepted at eb1d2ddd; see
+[CDC verification](../cdc-verification.md). The dated prepared map below is
+historical, including its pending labels and proposed still-intersecting
+quarter assumption. The explicitly approved final1256 criterion is recorded
+at the end; no original source text or failed result is erased.
+
 Prepared source contract only, 2026-12-14. No S11 implementation dispatch or
 accepted row exists. S04 must be independently accepted before entry. Pinned
 upstream is fa978b24e75fb03c137bf2cdae4fef0e711cf8a1 in the actual upstream-core
@@ -76,3 +82,31 @@ undefined is not null; explicit null would fail. The apparent test/runtime
 discrepancy was an over-reading of the assertion, not an observed upstream
 failure. See the plan's primary tagged-source references. CDC and the distinct
 Luna reviewer verified this static derivation; no Chai or browser test executed.
+
+## Final accepted native-flag amendment and assertion reconciliation
+
+The Operator-approved iteration04 atba1163a5 amended the stronger1256 geometry
+control after the preserved b1e upstream7/8. All original1240/1256 syntax
+assertions remain unchanged. The prepared full→quarter plan had assumed positive
+ratio implied isIntersecting=true; the final real browser arrays directly record
+0/false→1/true→.25/false→1/true. Source's gate is actual isIntersecting. Quarter
+therefore sends nothing; the single return-full phase supplies half request2
+while threshold0 keeps only its initial/full entries and one request. Native
+callback and entry ordinals, actual rectangles, product config/XHR identities
+and nested phase order are preserved, not inferred from ratio or timestamps.
+The final9/9×3 source/geometry rows and108 key manifests are in the sealed root
+primarya3b59b17a5f767334b248709d6b63bd6ea575055afde5a553787c25780b711d0.
+
+All23 identities and API423/wildcard136/143 follow-through are reconciled by
+review b679652e/954dffd1 and CDC verification.1026 has per-mode196/197.3/195.4ms
+post-scroll upper bounds;1144 actual11.8/12.8/11ms satisfies50ms.1059's actual
+unprocessed marker-before-process alternative proves the intended lifecycle;
+its original fixed timer/private-mutation scaffolding is not claimed executed.
+1358 observes zero requests and stable marker through50ms, covering its30ms
+source condition while reporting the actual fixture wait.1042 is an explicitly
+named non-headless in-app adaptation, without UA spoof.1272 actual source is
+absent/undefined and strict!==null passes; raw error/token metadata is retained.
+Direct helper APIs/private state methods remain09, queued-work policy06, generic
+console/error forwarding06/FC03. These are existing shared owners, not erased
+assertions or new S11 deferrals. Full Arc03's862ordinary+1skip and SSE28 remain
+separate from this accepted bounded23-record proof.

@@ -1,5 +1,9 @@
 # Operator decision: one bounded native-threshold fixture pass
 
+Current disposition: explicitly approved, executed once and accepted at eb1d2ddd;
+see [CDC verification](../cdc-verification.md). The original proposal/hold below
+is preserved historical provenance, not a pending approval or renewed budget.
+
 Status: proposed; no approval or new CC assignment is inferred. Source is held
 at b1e5f50a2c79ecb6c781f4e36a0ddd88be6aa929 on the timed-verified task branch.
 The five actual corrective returns are exhausted (two original frozen preflight
@@ -95,3 +99,14 @@ CDC issues cc-prompt-iteration04.md before edits. This records actual return6/5,
 not a renewed budget. On success, independent S11 close is authorized; S05 source
 dispatch is outside this turn's endpoint. Historical proposed/held text above is
 preserved as the provenance of the approved decision.
+
+## Executed bounded result
+
+Exactly one upstream Run then one ESM and one classic Run at identical eb1d2ddd
+passed9/9 each. Actual native quarter isIntersecting=false was captured, so
+product correctly stayed at count1; return-full true incremented to2 while zero
+remained1. All108 final keys, current assets/graphs, exact repository gates and
+independent six-row review reconcile. Owned listener stopped/free, source clean.
+No additional corrective cycle, product change, S05 source or external action
+was taken. Earlierb1e7/8 and unknown native quarter field remain the original
+failed observation; they are not silently reclassified as a pass.

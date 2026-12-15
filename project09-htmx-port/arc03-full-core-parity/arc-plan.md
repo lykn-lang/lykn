@@ -2,7 +2,7 @@
 project: project09-htmx-port
 arc: 03
 status: active
-version: "1.22"
+version: "1.23"
 planned-release: null
 ---
 
@@ -81,7 +81,7 @@ real escalation, not authority to reset by renaming.
 | [02 DOM queries and inheritance](slice02-dom-queries-and-inheritance/slice-plan.md) | Closed locally at388ce367: six independently accepted bounded rows,27-declaration map and101-action primary evidence, retaining all failed attempts and future owners. Extended queries and actual target/select/swap inheritance include local/global/host boundaries. |
 | [03 Configuration and startup](slice03-configuration-and-startup/slice-plan.md) | Closed locally at57b91: six independently accepted bounded rows,36 exact defaults, actual mutable meta/style policy and ordinary wildcard lifecycle. Source-shaped22-record dispositions retain exact case222/public API09, load/revealed11 and schema-only policy owners. |
 | [04 Ordinary trigger language and activation](slice04-trigger-language-and-activation/slice-plan.md) | Accepted locally at b9f0b718: all six criteria, full45+15 map, C08 126/126 per transport, exact gates and independent D/package retention. Historical raw failures and diagnostic scope remain; full core is open. |
-| [11 Timed and viewport trigger delivery](slice11-timed-and-viewport-triggers/slice-plan.md) | Active from clean accepted b9f0b718 after released/stopped S04 lease. Fresh selected Luna implementer, distinct review and root CUA/gates execute delay/throttle/load/poll/reveal/intersect and23 trigger records plus S01/S03 follow-through before05. All TT rows open. |
+| [11 Timed and viewport trigger delivery](slice11-timed-and-viewport-triggers/cdc-verification.md) | Complete locally at eb1d2ddd: six independently accepted rows;23 source identities and API423/wildcard136/143 follow-through; final9/9 per mode, actual native arrays,108-key manifests and exact gates. Old7/8 and approved6/5 history remain. No05 source dispatch or full-core acceptance. |
 | 05 Request values and validation | Include/params/vals/vars, full FormData proxy/coercion, validation/multipart, request/headers/confirm/prompt and public values composition. |
 | 06 Request scheduling and failure | Sync/queue/abort/timeout/network errors, indicators/disabled elements, URL/config security and full lifecycle/error semantics. |
 | 07 Response and swap composition | Headers/redirects/status configuration, OOB/select-OOB/partials/preserve/title/focus/scroll/transitions, matching-ID attributesToSettle, BODY cases and cleanup. |
@@ -268,3 +268,13 @@ conditional same-byte ESM/classic and stop on any unexpected result. No further
 cycle, product change, remote action or Slice05 source dispatch is authorized
 in this bounded turn. Full independent S11 close remains the success endpoint;
 all arc/full-core criteria stay open. The earlier hold and raw7/8 remain history.
+
+Version1.23 closes bounded timed11 at eb1d2ddd after the explicitly approved
+one-pass fixture extension and six-row independent reconciliation. The revised
+1256 discriminator follows actual native flags and return-full delivery, with
+all original syntax assertions and old7/8 retained. Order remains01→02→03→04→11
+→05→06→07→08→09→10; the latest bounded turn ends at11, without05 source dispatch.
+Shared method09, queue06 and actual console-log forwarding difference06/FC03
+remain explicit. Productc9 unchanged-input package proofs and current exact
+eb1 gates are distinguished. Full862ordinary+1skip/catalog/arc composition and
+separate SSE/delivery/adoption are still open; no integration/publication occurs.

@@ -1,16 +1,16 @@
 ---
-status: active
-version: "1.7"
+status: complete
+version: "1.8"
 depends-on: [slice04-trigger-language-and-activation]
 blocks: [slice05-request-values-and-validation]
 ---
 
 # Timed and viewport trigger delivery
 
-The Operator approved exactly the reviewed one-pass fixture extension. Current
-assignment is cc-prompt-iteration04.md from clean b1e5f50a, actual return6/5.
-Only runner/observer may change; old7/8 is preserved, root runs upstream first
-and candidates only after9/9. No additional cycle or S05 source is authorized.
+S11 is complete at eb1d2dddb8130103ff2c6f62331540eb06f90020 under the
+explicitly approved iteration04 (actual return6/5). All six TT rows are done
+after the final9/9 three-mode native packet, exact gates and independent review.
+Historical preparation/holds below are preserved; no S05 source is dispatched.
 
 Preserved refinement: cc-prompt-iteration01.md corrects the native-ready9919
 poll oracles before any page navigation. Remove exact-six assumptions, prove
@@ -399,3 +399,19 @@ positive phase (nine rows). One upstream Run; any unexpected/missing phase stops
 without retry or candidates; all9 required reference passes permit ESM/classic
 once each on the same bytes. This turn ends at independently accepted S11 or a
 concrete stop; do not dispatch05 source. All TT rows remain open at dispatch.
+
+## Final accepted outcome
+
+The current accepted assignment is cc-prompt-iteration04.md atba1163a5, source
+eb1d2dddb8130103ff2c6f62331540eb06f90020, with CC proposed close c1a965b6 and
+metadata link correction5e40d039. Distinct full review b679652e, corrected954dffd1,
+reconciles all23 source identities and API423/wildcard136/143 follow-through.
+CDC verifies all six rows in cdc-verification.md and records the separate
+cdc-retrospective.md. The root primary SHA256 is
+a3b59b17a5f767334b248709d6b63bd6ea575055afde5a553787c25780b711d0.
+Final quarter-native flag is false at ratio.25, then return-full true produces
+half request2 while threshold0 stays1. The old7/8 and every prior diagnostic
+remain intact. Exact eb1 no-dist1662/76 and canonical+482doc gates pass. Product
+c9 package evidence is retained by explicit unchanged-input identity only.
+Source is clean, owned8118 stopped/free. Latest turn ends here: no S05 source,
+integration, remote Git, release, publication or full-Arc03 acceptance is granted.

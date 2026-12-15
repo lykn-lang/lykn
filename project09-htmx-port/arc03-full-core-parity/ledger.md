@@ -3,7 +3,7 @@
 | ID | Criterion | Verify | Significance | Origin | Status | Evidence | Notes |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | FC-01 | All 862 ordinary core cases, one explicit skip and catalog obligations retain explicit ownership/assertion dispositions | Reconcile immutable Arc01 index and full per-case walk against named slice evidence | correctness-grade | Full port | open | | Allocation is not execution; SSE28 separate. |
-| FC-02 | DOM/config/inheritance/trigger policies match the frozen core | Accepted Slices01–04 and11 plus cross-feature native DOM/HTTP observations | correctness-grade | Arc01/Arc02 | open | [S03 bounded acceptance](slice03-configuration-and-startup/cdc-verification.md), [S04 acceptance](slice04-trigger-language-and-activation/cdc-verification.md), [active S11](slice11-timed-and-viewport-triggers/slice-plan.md) | S01–04 accepted locally; timed11 active from clean b9 before05. Complete trigger and cross-feature obligations remain open. |
+| FC-02 | DOM/config/inheritance/trigger policies match the frozen core | Accepted Slices01–04 and11 plus cross-feature native DOM/HTTP observations | correctness-grade | Arc01/Arc02 | open | [S03 bounded acceptance](slice03-configuration-and-startup/cdc-verification.md), [S04 acceptance](slice04-trigger-language-and-activation/cdc-verification.md), [S11 accepted timed scope](slice11-timed-and-viewport-triggers/cdc-verification.md) | S01–04 and11 accepted locally. Queue06/direct methods09 and full cross-feature/catalog obligations remain open; child acceptance does not establish arc composition. |
 | FC-03 | Values, validation, scheduling, failure and security compose through real requests | Accepted Slices05–06, real HTTP/native controls and terminal traces | correctness-grade | Full core | open | | No fake XHR/time or exploit proof; shared generic error/logging policy remains open after S01 targetError payload proof. |
 | FC-04 | Response/swap/history match complete core behavior | Accepted Slices07–08 and native multi-step/back-forward cases | correctness-grade | Full core | open | [Retained source edges](slice04-trigger-language-and-activation/artifacts/retained-source-edges.md) | Matching-ID settlement distinct from lifecycle classes. Slice08 owns SE-01 raw-fragment regexp/native cancellation reconciliation. |
 | FC-05 | Full public API and extension host work for actual consumers | Accepted Slice09/10, native API/representative extension and graph proof | correctness-grade | Full core/SSE prerequisite | open | [Retained source edges](slice04-trigger-language-and-activation/artifacts/retained-source-edges.md) | Slice09 owns SE-02 direct-listener absent-target boundary. Actual SSE remains Arc04. |
@@ -40,3 +40,11 @@ arc rows remain open pending actual child and later-arc evidence. No budget
 reset or additional source cycle is inferred; this turn ends at accepted S11
 or a concrete stop, without dispatching05 source. Earlier hold records remain
 preserved and the scoped approval is not integration or publication authority.
+
+Timed11 closes six bounded rows at eb1d2ddd with actual three-mode9/9 and exact
+gates, independent report954dffd1 and CDC verification. FC-02 remains open for
+complete trigger/cross-feature composition. The observed upstream-only syntax
+console messages versus candidate DOM-only errors retain existing06/FC-03
+ownership. No ordinary core or shared helper requirement is silently waived.
+The latest turn ends here without05 source; full arc/project acceptance and
+integration/publication remain separately gated.

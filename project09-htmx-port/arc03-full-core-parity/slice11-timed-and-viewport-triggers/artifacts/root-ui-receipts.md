@@ -698,3 +698,118 @@ threshold0.5 and threshold0. Every other upstream case remained zero and all
 `/private/tmp/lykn-p09-a03-gate.ssmkTR/s11-b1e5/`. The serving lease was released
 after postflight. No native candidate pass, scope waiver, or timed-slice
 closure follows from this reference-only packet.
+
+## Approved native threshold follow-through
+
+The Operator authorized one fixture-only pass, recorded before edits at
+planning `ba1163a5`. The clean candidate is
+`eb1d2dddb8130103ff2c6f62331540eb06f90020`, directly on b1e5. I verified
+the two adjacent attribution trailers, `git diff --check`, and an exact
+changed-path list of `examples/htmx/arc03-timed/runner.lykn` and
+`examples/htmx/arc03-timed/observer.lykn`. Everything outside the timed fixture
+directory is identical to product c9. The pinned compiler is 419ea3e2 and
+the real Deno is 2.9.6. My exact detached clone started without generated
+`target/lykn/dist`. Its `make test-suite` exited 0 with 1,662 tests and 76
+steps. `make check` exited 0 with build, lint, the full tests and 482 docs.
+The two `s11-eb1d2ddd-{no-dist-test-suite,make-check}.log` files preserve
+those exits and counts. The detached and task source states stayed clean.
+
+On owned Deno PID 1387/session 6615 at `127.0.0.1:8118`, I fetched all nine
+served assets with HTTP 200 and checked the compiled fixtures, the exact c9
+stage and pinned upstream bytes. Only runner and observer differed from the
+previous packet. All nine re-read identically after the runs. These are the
+SHA256 values for the two updated assets and three complete concrete-reloaded
+HTTP graph links. Actual Deno linking exited 0 in each graph.
+
+| Asset or graph | Modules | SHA256 |
+| --- | ---: | --- |
+| Runner | | `4e5e35a114153d13391eb22d6ba3f2a2cc610d3a376e47493e5e2b3823920912` |
+| Observer | | `69d8dd38233f97d0c0d36f61052b6980475aae5e96dd66a4aa6d373cad64a040` |
+| ESM | 5 | `1563ae99a6809b8b36a7df6804898c0a1738d293c6c69f594c8455c38d3a204e` |
+| Global driver | 3 | `175e3f02c968e03306da19070bf1016ebd6f6254c5095f09da9e80dcad7b8c75` |
+| Passive observer | 1 | `8fc677c193fa5ed03c22b81e75f38a93e1678dc2bc8703cee124da9be86022da` |
+
+I preflighted all 108 zero receiver keys before navigating. Upstream ran
+first and passed 9/9. ESM and classic then each passed 9/9 on the same bytes.
+Each mode displayed `Intersection batch complete`, nine executed true
+predicates and no pending intersection rows. Each run used precisely one
+trusted native `Run intersection witnesses` click at trace ordinal 2, with
+`batch=intersection` and `s11-eb1d2ddd-intersection-{upstream,esm,global}-01`.
+The observed runtime was in-app Chrome/158.0.0.0 at 1280 × 720. The original
+1042 HeadlessChrome guard was false and the named native adaptation passed.
+
+| Row | Observed in upstream, ESM and classic |
+| --- | --- |
+| 1042 | Native adaptation passes and delivers `test` in one request |
+| 1240 | Valid unmatched root declaration has no parser error or request |
+| 1256 | Original valid threshold declaration has no parser error or request |
+| 1272 | Actual `htmx:syntax:error`, strict source-not-null, zero requests |
+| 1240 nonancestor control | Root overlaps the visible non-descendant. Native 0/false and zero requests |
+| 1240 default root control | Native 1/true, one request and `Requests: 1` |
+| 1256 threshold half | Actual .25/false quarter entry, no new request or lifecycle chain, stays `Requests: 1` |
+| 1256 threshold zero | Native entry at first full exposure. No further entry or request at quarter or return |
+| 1256 threshold half return | Actual new 1/true entry, one further request and `Requests: 2` |
+
+Both roots used the identical observed offsets 0→220→295→220 in each mode.
+The full native entry arrays are transcribed below with common rectangle
+scalars factored out. Each callback carried one entry. The target names were
+`intersect-root-half-target` and `intersect-root-zero-target`. Rectangle
+column tuples give `(top, right, bottom, left, width, height)` and times are
+the actual native `entry.time` values in milliseconds for each page.
+
+| Root | Callback/entry | Ratio/flag | Root rect | Target rect | Intersection rect | Upstream time | ESM time | Classic time |
+| --- | --- | --- | --- | --- | --- | ---: | ---: | ---: |
+| Half | 1/1 | 0/false | (40,260,240,10,250,200) | (260,260,360,10,250,100) | (0,0,0,0,0,0) | 14534.30000114441 | 4084.5 | 3297.2999992370605 |
+| Half | 2/2 | 1/true | (40,260,240,10,250,200) | (40,260,140,10,250,100) | (40,260,140,10,250,100) | 14541.80000114441 | 4092.3999996185303 | 3303.199998855591 |
+| Half | 3/3 | .25/false | (40,260,240,10,250,200) | (-35,260,65,10,250,100) | (40,260,65,10,250,25) | 14575.10000038147 | 4125.60000038147 | 3336.5 |
+| Half | 4/4 | 1/true | (40,260,240,10,250,200) | (40,260,140,10,250,100) | (40,260,140,10,250,100) | 14995.70000076294 | 4544 | 3751.5 |
+| Zero | 1/1 | 0/false | (40,550,240,300,250,200) | (260,550,360,300,250,100) | (0,0,0,0,0,0) | 14534.30000114441 | 4084.5 | 3297.2999992370605 |
+| Zero | 2/2 | 1/true | (40,550,240,300,250,200) | (40,550,140,300,250,100) | (40,550,140,300,250,100) | 14541.80000114441 | 4092.3999996185303 | 3303.199998855591 |
+
+Initial half/zero counts were 0/0, first full 1/1, quarter 1/1, and return
+2/1. There were no half config, beforeRequest, beforeSend, afterSwap or
+afterRequest events in the quarter window. The source fixture records
+identities and responses. I additionally read the actual trace to check event
+order for each delivered request, since the fixture's phase predicate does
+not inline-check the ordinal inequalities. All configurations were associated
+with an actual `intersect` triggeringEvent and initially had no XHR. The
+matching XHR carried status 0 beforeRequest/beforeSend, then 200 at the
+swap/completion events. The ordinal sequence below is configRequest,
+beforeRequest, beforeSend, beforeSwap, afterSwap, afterRequest, afterOnLoad.
+
+| Mode | Root and phase | Config identity | XHR identity | Actual ordinals | Swapped text |
+| --- | --- | ---: | ---: | --- | --- |
+| Upstream | Half, full | 3 | 3 | 31,32,33,38,39,40,41 | `Requests: 1` |
+| Upstream | Zero, full | 4 | 4 | 35,36,37,42,43,44,45 | `Requests: 1` |
+| ESM | Half, full | 4 | 4 | 35,36,37,42,43,44,45 | `Requests: 1` |
+| ESM | Zero, full | 3 | 3 | 31,32,33,38,39,40,41 | `Requests: 1` |
+| Classic | Half, full | 4 | 4 | 35,36,37,42,43,44,45 | `Requests: 1` |
+| Classic | Zero, full | 3 | 3 | 31,32,33,38,39,40,41 | `Requests: 1` |
+| All three | Half, return | 5 | 5 | 47,48,49,50,51,52,53 | `Requests: 2` |
+
+In all three modes, the literal 1272 syntax events at ordinals 14–16 had
+`detail.error` own=true, type string, null=false, value `htmx:syntax:error`.
+`detail.token` was own=true, null=false, with the actual type/value sequence
+string/`:`, string/`.`, undefined/undefined. `detail.source` was absent,
+type undefined, null=false on every event and omitted as a JSON object value.
+Three expected syntax messages appeared in the upstream console. The two
+candidate consoles contained no errors or warnings in the captured window,
+and the same three genuine syntax events appeared in each DOM trace. Generic
+error logging remains covered by Slice06 and the FC-03 arc criterion.
+
+All 108 direct terminal records reconciled against the exact modes, run IDs,
+case IDs, counts, contiguous sequence, timestamps, method and response status.
+Each mode had five GET200 requests with empty bodies and 1042/default/half/zero
+counts 1/1/2/1. The other 32 keys per mode remained zero. All nine HTTP assets
+stayed frozen and the served lease was released after the reads. The 108 initial
+and 108 final JSON snapshots, asset bodies and graph logs are under
+`/private/tmp/lykn-p09-a03-gate.ssmkTR/s11-eb1d2ddd/`. Initial status manifest
+SHA256 `6941313283ff7566e4f98a8556ce120acf2ad7b5782b6117346327ce1bd3089d`.
+Terminal status manifest SHA256
+`cf0235793a8cefe5960e11f8e9ec7ee6eef58bc4c7711397440e641f61de9f45`.
+
+This exact pass establishes the previously unobserved below-half flag and
+the positive return notification. The frozen b1e upstream 7/8 remains in the
+record. Product/browser package behavior carries forward on identical c9
+inputs. Independent closure accounts for all 23 original timed declarations
+and follow-through, including obligations owned by later slices.
