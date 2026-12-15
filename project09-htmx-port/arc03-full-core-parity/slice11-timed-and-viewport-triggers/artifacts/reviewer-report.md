@@ -52,3 +52,36 @@ timed declarations remain owned by this slice. This finding authorizes no
 claim about an implementation, generated package, browser result or TT
 acceptance. Those require the frozen candidate, exact package/gate evidence,
 and root's actual native receipts followed by independent final review.
+## Frozen c9 source and emitted-code review (provisional)
+
+I reviewed immutable source `c9ccdb5168e410aa0fbfa2757dfa6dae1dc451fc` against
+the pinned handler contracts above. Its only changed paths from accepted S04
+`b9f0b7187d812823d6b4158810633f4ebb7a9851` are `lib/htmx/runtime.lykn` and
+`lib/htmx/README.md`. The runtime changes factor ordinary action invocation,
+add per-spec load/poll/revealed/intersect installation and timer callbacks,
+preserve lazy `listenerInfos`, clear owned polling timeout on deinit, and set
+the original request owner's cancellation flag only inside the accepted
+`shouldSwap` response branch. README's bounded feature claims match those
+source paths. Static review found no consequential mismatch in timer ordering,
+captured Event identity, undefined request Event, filter Event detail, state
+ownership or source cleanup behavior.
+
+For an independent emitted-code check, I extracted the exact c9 runtime to
+`/private/tmp/lykn-p09-s11-c9-review.EftKil/runtime.lykn` and compiled it with
+the pinned CLI `/private/tmp/lykn-p09-a03-tools.eZbgXx/lykn` using
+`--source-context-path` for the original package location. Compilation exited
+0 and emitted
+`/private/tmp/lykn-p09-s11-c9-review.EftKil/runtime.js`. The extracted source
+SHA-256 is `9d9f83b4666b37bd19cc28da1af540b25aa4d7a3395a74f909168f8175bbebed`;
+emitted JavaScript SHA-256 is
+`573a334699f0b3566af55578033e36a62596999d617f1b533d160ac4260b8f86`. The
+output retains original Event parameters in delayed/throttled callbacks,
+`globalThis["undefined"]` for load/poll request calls, the actual poll filter
+Event payload, lazy listener registration, and the accepted286 branch. The
+compiler emitted unused-binding warnings; I preserve them as diagnostics and
+do not treat compilation alone as runtime evidence.
+
+This review is limited to source and compiler output. It establishes no
+generated package, browser behavior, timer/geometry result, or TT-row pass.
+Exact build/dist/manifest/graph/IIFE checks and root's real native receipts
+remain necessary before any implementation acceptance.
