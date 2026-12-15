@@ -1,7 +1,7 @@
 ---
 project: project03-language-evolution
 status: research
-version: "1.86"
+version: "1.87"
 planned-release: "0.7.0"
 depends-on: ["project02-language-toolchain-alignment"]
 blocks: []
@@ -9,6 +9,22 @@ related: ["project04-c-lang", "project07-core-library-research"]
 ---
 
 # Language evolution
+
+## Arc01 S25 compiler and Book accepted locally — 2026-12-14
+
+[S25 close](arc01-compiler-semantic-integrity/slice25-native-closed-match-coverage/closing-report.md)
+delivers full-owner native checking for the reviewed safe fresh fielded-subject
+envelope, across retained match positions, paired with Book chapters10/33.
+All eight NC rows are independently reproduced at source b58e10eb and
+Book2c90f1a8. Separate real make checks,17-position before/after and unchanged
+complete JS/runtime, actual warm build/dist/run, and native/rendered Book
+evidence passed; the corpus required no caller migration.
+
+These are clean dedicated local candidates, not integrated or published.
+The bounded Autonomous endpoint is reached. Arc01 CI-04/05 and project/arc
+composition, later open/public/Boolean/payload/nominal/imported/library/ABI
+work and human/edition acceptance remain open with their owners. Unrelated
+Project09 planning and canonical release i18n work remain preserved.
 
 ## Arc01 S25 Gate A accepted — 2026-12-14
 
@@ -1257,6 +1273,10 @@ with their source and status distinctions. A future
 implementation definition of done is not established by this migration.
 
 ## Version history
+
+- 2026-12-14 v1.87 — Roll up S25's independently accepted local native/Book
+  delivery at b58e10eb/2c90f1a8, actual gates and bounded endpoint; retain
+  parent composition, later owners and publication authority.
 
 - 2026-12-14 v1.86 — Record independent S25 proof/migration acceptance and
   the bounded native enforcement/six-file Book Gate B handoff.

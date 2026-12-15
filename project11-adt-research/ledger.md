@@ -1,5 +1,12 @@
 # Project11 verification ledger
 
+2026-12-14: [Project03 S25 local close](../project03-language-evolution/arc01-compiler-semantic-integrity/slice25-native-closed-match-coverage/closing-report.md)
+reproduces all eight NC rows at b58e10eb/Book2c90f1a8. Narrow native full-family
+checking and the six-file lesson are accepted local components; broader contract,
+research synthesis, public/open/library/ABI and human/edition gates remain open.
+No source/Book promotion or new publication occurred. Earlier gate entries are
+retained history.
+
 2026-12-14: [Project03 S25 Gate A accepted](../project03-language-evolution/arc01-compiler-semantic-integrity/slice25-native-closed-match-coverage/artifacts/gate-a-cdc-review.md)
 at local ad8281de, with0 projected corpus caller migrations. Current
 [Gate B](../project03-language-evolution/arc01-compiler-semantic-integrity/slice25-native-closed-match-coverage/cc-prompt-iteration01.md)

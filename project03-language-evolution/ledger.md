@@ -1,5 +1,12 @@
 # project03-language-evolution ledger
 
+2026-12-14 [Arc01 S25 accepted locally](arc01-compiler-semantic-integrity/slice25-native-closed-match-coverage/closing-report.md):
+eight NC rows reproduced at b58e10eb/Book2c90f1a8; real full gates, unchanged
+complete JS/runtime, warm consumer rejection and paired Book delivery passed.
+Local Autonomous endpoint reached. Parent composition, later policy/library/ABI,
+human/edition and promotion/push authority remain open. Historical statuses below
+are not current acceptance overrides.
+
 2026-12-14 [Arc01 S25 Gate A accepted](arc01-compiler-semantic-integrity/slice25-native-closed-match-coverage/artifacts/gate-a-cdc-review.md),
 source ad8281de, Book6461a26 unchanged. [Gate B](arc01-compiler-semantic-integrity/slice25-native-closed-match-coverage/cc-prompt-iteration01.md)
 now implements checking and six Book pages; all eight NC and parent rows stay

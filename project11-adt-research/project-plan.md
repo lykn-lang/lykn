@@ -1,12 +1,29 @@
 ---
 project: project11-adt-research
 status: active
-version: "1.14"
+version: "1.15"
 planned-release: null
 related: [project03-language-evolution, project07-core-library-research, project08-maintenance, project09-htmx-port]
 ---
 
 # Lykn ADT research
+
+## Native closed-family component accepted locally — 2026-12-14
+
+[Project03 S25 close](../project03-language-evolution/arc01-compiler-semantic-integrity/slice25-native-closed-match-coverage/closing-report.md)
+accepts all eight NC rows at source b58e10eb/Book2c90f1a8, after ordered Gate A
+proof/migration acceptance at ad8281de and Gate B enforcement. The reviewed
+fresh local fielded-subject envelope now receives full-family coverage across
+retained native positions, with compatible legacy behavior and paired six-file
+Book delivery. Both contributors' real make checks, actual warm consumer routes,
+native positive/negative outputs, HTML/EPUB and AI in-app reading passed.
+
+This completes that bounded local component, not the broader exhaustiveness
+contract or this research project. Open values, broader provenance/aliases/
+guards/zero-field subjects, public/browser/staged analysis, Boolean/payload,
+qualified/imported/library/ABI decisions, audit synthesis and human/edition
+acceptance remain open. Source and Book candidates are unpublished; promotion
+and further implementation require their own authority.
 
 ## S25 proof gate accepted; paired delivery proceeds — 2026-12-14
 
@@ -109,11 +126,11 @@ issue #9 regression. Project09 owns htmx's application and delivery checks.
 | Arc | Usable result | Delivery home and inputs | Status |
 | --- | --- | --- | --- |
 | [01 ADT capability audit](arc01-adt-capability-audit/arc-plan.md) | A release-pinned guide/Book/support matrix, deferral inventory, comparison and concrete reproducers | This arc's evidence, beginning with current 0.6.x and the Book's main branch. Prior Project03, 07, 08 and 09 reports provide their stated scope. | Focused Slice02 exhaustiveness audit independently reproduced and locally closed; Operator review, broader census and synthesis remain open. |
-| 02 Contract and library decisions | Establish subject evidence and uniform coverage, then decide the minimum optional Option/Result surface | [Exhaustiveness contract](artifacts/exhaustiveness-contract.md) and [Option/Result design proposal](artifacts/option-result-api-proposal.md). Library work needs accepted consumer evidence. | Exhaustiveness decision recorded. Draft library API awaits review. |
+| 02 Contract and library decisions | Establish subject evidence and uniform coverage, then decide the minimum optional Option/Result surface | [Exhaustiveness contract](artifacts/exhaustiveness-contract.md) and [Option/Result design proposal](artifacts/option-result-api-proposal.md). Library work needs accepted consumer evidence. | Contract recorded; Project03 S25's narrow native component and paired Book are accepted locally at b58e10eb/2c90f1a8. Broader coverage/provenance and draft library API remain open. |
 
 The [cross-project implementation sequence](artifacts/implementation-sequence.md)
-maps current Project03 checkpoints, proposed parallel work and Book
-deliverables. It is a planning proposal.
+maps accepted Project03 task deliveries, remaining proposed parallel work and
+paired Book deliverables; proposed future work remains a plan, not authority.
 
 On 2026-12-14 the Operator opened the guard-warning component only as
 [Project03 Arc01 S23](../project03-language-evolution/arc01-compiler-semantic-integrity/slice23-guard-aware-match-usefulness/slice-plan.md),
@@ -197,6 +214,10 @@ subject evidence rules and future acceptance cases. Current compiler behavior
 is preserved in the audit. Implementation remains on hold.
 
 ## Version history
+
+- 2026-12-14 v1.15 — Record S25's local native closed-family and six-file Book
+  acceptance, actual independent gates and roadmap status; retain the broader
+  contract, library/research, human and publication gates.
 
 - 2026-12-14 v1.14 — Accept Project03 S25's narrow proof gate and advance
   the paired native/Book delivery, with broader/human/promotion gates held.

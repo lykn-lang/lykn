@@ -1,9 +1,15 @@
 # S25 CDC verification
 
-Current status: [Gate A accepted](gate-a-cdc-review.md) at clean ad8281de.
-Historical checkpoints below retain their actual pending/failure states;
-acceptance is supported by the final exact-commit replay, not inferred from
-an early passing seam. Gate B is the next authorized implementation assignment.
+Current verdict: **accept local S25 delivery, all8 NC rows reproduced**, at
+source b58e10eba4cf4a5b70843ad383d02fbe0fa417f7 and Book
+2c90f1a8df4e7d0c03d03c0ff33f1fd4841decd5. Both task worktrees are clean;
+no promotion/push/remote CI or next opening is authorized. See the
+[eight-row close](../closing-report.md), [ledger](../ledger.md) and
+[retrospective](../cdc-retrospective.md). Historical checkpoints below retain
+their actual pending/failure states. Later successful source, consumer and
+Book sections supersede those timepoints; do not repeat completed gates to
+make old chronology read as current. Gate A acceptance at ad8281de remains
+the ordered prerequisite, not the final policy candidate.
 
 ## Roles and exact baseline
 
@@ -651,3 +657,225 @@ labelled as executed.
 Book is still unchanged at6461a26. Live native enforcement, all eight NC rows,
 canonical `make check`, real consumer routes, paired Book/render/IAB and local
 slice closure remain Gate B work. Human/edition/promotion gates remain separate.
+
+## Gate B intake and first live native checkpoint
+
+CDC accepted Luna6 High CC's complete iteration01 intake/readback before
+returning exact source and six-file Book ownership. The issued prompt is
+`cc-prompt-iteration01.md` at planning9ab4f8cc. The readback keeps final
+post-effect subject proof distinct from provisional occurrence facts, suppresses
+legacy root checking only for a final proved direct root, and preserves all
+other checks/scope tracking. No new Operator permission gate was introduced.
+
+First uncommitted live CLI SHA256 is
+`990276c1a76f8ff078cf5cf94c4475c6012acf5556d3089cc267fc616aa1369a`.
+CC preserved an initial wrong fixture-path failure and the first nested-dispatch
+wiring gap before the corrected result. CDC independently invoked this actual
+CLI on its fixed partial17-position fixture: ordinary check exits1 with17
+occurrence-specific missing Empty diagnostics and existing suggestions;
+stripped compile exits1. Before-policy exact ad828 CLI accepted this same
+fixture. CDC's complete module ordinary and stripped compiles both exit0;
+each full generated JS compares byte-identically with the frozen Gate A/e4
+output, and real Deno execution prints85/exit0 in both modes. Captures are
+`/private/tmp/lykn-s25-cdc/target/gate-b-first-*`. This is an interim checkpoint,
+not exact-final-source acceptance or the canonical make gate.
+
+Root independently sealed that same first CLI and ran12 real calls. Ordinary
+check, ordinary compile and stripped compile each reject literal-true-guard
+partial at3:3 missing `(Filled _)`, and independently proved inner match in an
+opaque outer guard at3:19 missing Empty. Those three routes each accept the
+producer-eval-assigned and raw typed-default controls; ordinary emitted whole
+JS compares identically with e4. Actual Deno failures remain the pre-existing
+mutated-producer unmatched error and raw-default `ReferenceError: match is not
+defined`, both exit1. Root's sealed CLI/captures remain under
+`/private/tmp/lykn-s25-root-scope/target/`. Its warm package fixture stays
+untouched e4 baseline until the final candidate test. This is attributed root
+evidence, separately pinned from CDC's replay.
+
+After the ordered-consume cleanup, CDC sealed the rebuilt interim CLI at
+`/private/tmp/lykn-s25-cdc/target/gate-b-ordered-lykn`, SHA256
+`30064d962eaf501c9149f3b7eea5cb2a01623d9b1790d1e78975d4a2697f65b0`.
+Three independently authored Gate A hazards retain check0: actual raw-default
+destructuring producer write, later local producer binding, and inherited
+prototype read. The raw-default write and prototype programs each compile0
+with the same original warnings; whole JS compares byte-identically with
+fresh sealed-e4 compiles. Actual Deno execution still throws the defensive
+unmatched error/exit1 for each, as recorded before policy activation. Files
+are `gate-b-{baseline,current}-{default-write,prototype}.js` under CDC's
+ignored target home. This checks that provisional diagnostics were actually
+discarded when producer/effect evidence invalidated subject certification;
+it does not claim these programs gained a safety guarantee.
+
+## Exact Gate B source freeze and consumer replay
+
+Source is clean at `b58e10eba4cf4a5b70843ad383d02fbe0fa417f7`, parent
+ad8281de. CDC inspected its raw commit message, exact four authorized changed
+paths and contiguous trailers. The initial unpublished commit
+`a8edb68664ab3dd3cf1a720af701a3982c25ed2f` was amended only to correct the
+trailer block; the old/new tree diff is empty. No integration/push occurred.
+The final ordinary debug CLI SHA256 is
+`9d0ec7e8ee63ef8b2d21dfeabb62342edd5a07bc9c8c4e19970094774c7a5b12`;
+canonical `bin/lykn` and `target/release/lykn` both have SHA256
+`ea052ca97e72776364da188c402dbe112e68e2937d4256fc2ef1eb5d49653afe`.
+CDC sealed both profiles under its target home as `gate-b-b58e10-{debug,release}-lykn`
+before its independent canonical make could replace generated binaries.
+
+CC's unchanged make check passed on this exact source tree, after two preserved
+sandbox attempts each stopped at the existing real plugin loopback test
+(266/267 CLI tests, Deno.listen PermissionDenied). The accepted escalated full
+run retains all actual tools/flags and passed the real test, not a replacement
+or skip. Its principal populations include1329 lykn-lang unit tests,267 CLI
+binary unit tests,114 CLI library unit tests, all listed integration/doctest
+groups,1732 public/Lykn tests (80 steps), and485 documentation tests with15
+documented skips. Full logs are source `target/s25-gate-b-final/make-check-escalated.*`.
+This paragraph records CC's run; CDC's separate exact-commit make is in progress.
+
+Root independently replayed actual consumers against its immutable exact-final
+debug9d0ec7 copy. Both genuinely warmed package workspaces were unchanged since
+the e4 baseline. Complete build/dist each exit0. Partial build/dist each exit1
+at `unit/mod.lykn`3:3 missing Empty. The prior warm JS existed before build,
+SHA256 `0fe24506ca5c5bc738e20cdb5d14faa9d1985e9be2e2b8b771e2612b0314f62a`,
+and is byte-identical afterward; partial source SHA256
+`c679d304999993ba2a7a41e1df1fb06b897068167006d3ef379abad8219d6166`
+is unchanged. Failed partial dist has zero files. Using the immutable canonical
+release ea052 copy, root's real run complete exits0/prints7 and partial exits1
+at3:3 before JS execution. Final release check controls reject literal-true
+partial at3:3 missing `(Filled _)`, reject inner opaque-guard match at3:19
+missing Empty, and accept eval/raw-default controls. Root's exact-final files
+remain under `/private/tmp/lykn-s25-root-scope/target/`, separately from interim
+receipts. This is attributed independent root evidence; CC's own small isolated
+route leg is still pending at source handoff.
+
+CDC's separate unchanged `make check` at clean b58e10eb completed exit0 with
+the exact prescribed Rust1.97.0/Deno2.9.6 PATH and absolute Deno/XDG caches,
+under justified escalation for the real subprocess/loopback tests. Its raw
+logs are `/private/tmp/lykn-s25-cdc/target/gate-b-b58-make-check.{stdout,stderr}`.
+All principal populations match above:1329 lang units,267 CLI binary units,
+114 CLI library units, all listed integration and Rust doctest groups,
+1732 public/Lykn tests with80 steps, and485 docs/15 skipped across22 generated
+doc test files. The recipe compiled104 Lykn test files. An existing optional
+Mycelium test prints that its external expected path is unavailable; no new
+skip or test weakening was introduced. Source remains clean; debug/release/bin
+hashes are unchanged after this independent run. No corpus migration was needed.
+
+CDC then repeated the canonical17-position pair through the sealed final
+release ea052 copy. Partial ordinary check, ordinary file compile and stripped
+file compile each exit1 with17 missing Empty occurrence results. Check/strip
+diagnostic captures compare byte-identically with the earlier interim result;
+neither negative compile creates JS or d.ts outputs. Complete ordinary and
+stripped compiles each exit0, their full JS compares byte-identically with the
+frozen Gate A/e4 modules, and actual Deno prints85/exit0 for each. Original
+unused Shape/worker warnings remain; their HashMap ordering can vary. Captures
+are `gate-b-b58-{partial-*,complete*}` under CDC's ignored target home.
+
+### Final legacy and warning compatibility
+
+CDC executed a Lykn-only orchestrator against the actual frozen audit/S24
+source files, sealed e4 CLI011761c8 and final release ea052. Six controls in
+checked/stripped modes produced24 native compiles and10 actual Deno executions.
+All compile categories, full emitted JS bytes and diagnostic-line multisets
+match. Guard fallback logs `fallback` without the old false warning; duplicate
+retains4:3 warning and logs `first`; guard-only rejects2:1 missing `(Filled _)`;
+structural-wildcard logs `other` without the false warning; structural-only
+still compiles then throws unmatched/exit1; wildcard-before-structural retains
+3:3 warning and logs `first`. Original suggestions and unused warnings remain.
+The first orchestrator compile had a closing-parenthesis error; it was corrected
+before execution. Its existing loop-reference unused warnings remain disclosed.
+Actual source, report and raw captures are CDC target
+`replay-legacy-controls.lykn` and `legacy-final/`; the executed source is
+preserved in `artifacts/tooling/` at close. The helper invokes real tools only;
+it does not model compiler or runtime behavior.
+
+## Paired Book independent verification
+
+Book is clean at local `2c90f1a8df4e7d0c03d03c0ff33f1fd4841decd5`, parent
+6461a26. CDC inspected exact six-path scope and adjacent trailers. Source
+b58e10eb and immutable canonical release ea052 are the paired compiler.
+CDC read the six changed chapters and matched the two full positive lisp
+fences to actual native inputs. Both modules compile and execute normally and
+stripped (4/4), using the actual built consl package via source project.json:
+Chapter10.3 logs `filled 7`; Chapter10.6 logs7,17,17 on separate lines. Original
+unused Shape3:7 warnings remain. Three complete native-negative inputs
+(function return, binding initializer, all-guarded rows) reject in check and
+both compile modes (9/9). First two name missing Empty at3:9/2:14; guarded-only
+names both `(Filled _)` and Empty at3:3. The Escape Hatch is explicitly a
+handler fragment, not a claimed complete runnable module.
+
+CDC's real focused six-file `lykn test --docs ... --fence lisp` passed2/2,
+zero skipped. CDC inspected both generated tests: each only asserts the public
+compiler returns a string. This does not prove native diagnostics/runtime;
+the separate actual native calls above do. Four chapters have no lisp fences.
+The positive input SHA256 values are b9583eee… and a2b93b23…; negative values
+are d813b588…,eafd0cc4…,815faeda…, retained in Book target/s25-book-examples.
+CDC output modules/captures are target/book-s25-* in its own scratch home.
+
+CC's actual Book make test-build passed fmt, locked Clippy and15 protocol tests;
+CDC inspected those logs. Configured HTML/EPUB rendering passed after the
+existing Creative Commons badge fetch required network escalation. The initial
+sandbox fetch and serve-bind denials remain recorded. Existing mermaid version
+warning (preprocessor0.5.0, mdBook0.5.4) is nonfatal and disclosed.
+
+Root's AI in-app reader visited all six actual pages at127.0.0.1:5099, observed
+the documented examples/diagnostics, phase/metadata distinction, bounded
+usefulness and JS/browser policy, and followed Next/sidebar navigation. A stale
+AX index after watcher reload was recovered from fresh state. The preserved
+SUMMARY navigation title differs from the new10.3 page heading; root found no
+blocking usability concern. This was before the final small link/prose deltas,
+not a claim that an Operator read the final commit. CDC statically verified
+those final HTML and EPUB deltas without reopening CUA, as root instructed.
+
+That artifact check caught a genuine EPUB-only link failure: HTML rewrote a
+new relative `.md` link, but EPUB kept `href="3-match.md"` while its archive
+entry was3-match.html (intermediate EPUB91866972…). The same new Chapter33
+relative reference was corrected together to named prose, following the
+existing Book convention. Final EPUB6 and33.5 contain named section/chapter
+references; final EPUB3 and HTML3 retain the exact external pinned e4 consl
+README URL. No code input changed. Final unzip-tq passes; EPUB SHA256 is
+`b4814745329db621b696e80ccc2290e47512534186b066ee4bbeb6f5f3bcf270`.
+The task-owned real mdBook preview was stopped after root finished reading.
+
+CDC's final domain reassessment loaded the full767-line installed JS/Deno
+entrypoint plus documentation ID10/18/19/22 and type-discipline ID24/25/30.
+This occurred during final review, not before the initial Book draft. It
+supports the ESM/Deno route, runtime-discriminant versus proof distinction,
+checked-return staging and honest test contract; no JS product edit or new
+tooling dependency was authorized. Future human/edition and promotion gates
+remain held.
+
+CC subsequently completed its own isolated Book-target package leg: sealed e4
+build/dist accepted both workspaces, actual old outputs were7; final complete
+build/dist/runtime remains7, partial build/dist rejects missing Empty, cached
+partial JS remains unchanged and failed dist is empty. This is separate from
+root's fixture. A stale current-status header and historical pending sentence
+then led CC to duplicate that already-completed leg in a fresh source-target
+directory; the same decisions passed, with warm JS0fe24506… retained. This
+later duplicate is not the first completion or additional acceptance coverage.
+CDC corrected its current header and preserves both actual sequences. No
+product file changed in that receipt reconciliation.
+
+## Final row and bubble-up disposition
+
+CDC read the complete CC Gate B result and appended execution record before
+committing the close. Two factual receipt corrections are explicit:17/173/59
+are retained Gate A counts, whereas actual Gate B focused selectors are20/20
+match-subject and6/6 native integration, with final analysis in canonical make;
+the six-control24-compile/10-runtime matrix is CDC's run, distinct from root's
+checks. No additional product repair or test was needed for these corrections.
+
+Opening8 rows equal closing8 rows, each done/reproduced. The per-row verifier,
+exact source/Book paths,40-file supporting inventory and exclusions are checked
+against the [closing report](../closing-report.md) and actual diff. The executed
+legacy Lykn helper matches its preserved tooling source. Scope-as-specified
+equals scope-as-delivered for these bounded criteria; later proof/public/open/
+library/ABI/human obligations are not silently counted as complete. Arc01,
+Project03 and Project11 status/roadmap rollups retain CI-04/05 and parent
+composition as open. The independent record stays at its existing artifacts
+path, with no duplicate review file.
+
+Only the15 exact authorized planning paths enter the close commit. Concurrent
+Project09 contributor commits/edits and canonical release i18n work are preserved.
+Source and Book remain clean at their stated local commits; no integration,
+push, hosted CI or next opening took place. The planning self-hash is returned
+in the handoff after commit. There is no planning Make citation target; source's
+real canonical citation gate passed in make, while new planning links and exact
+path scope are inspected rather than labelled as a fictional automated pass.
