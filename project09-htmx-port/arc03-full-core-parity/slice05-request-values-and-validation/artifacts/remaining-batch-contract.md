@@ -215,3 +215,35 @@ expression collection/filtering, immediately before request-options, as pinned
 source does. C2's raw confirmation detail path remains prior to this fallback.
 Keep cache false/true+no-id/true+id native request controls plus ordinary query/
 anchor fields. No lock06, API09, boost08 or response/swap scope is imported.
+
+## Current original-work execution crosswalk
+
+Latest Operator steering keeps ALL browser work in-app. Native prompt proof is
+an isolated environmental blocker, not a dependency for this runnable queue.
+All6RV/143primary+mixed stay open; no later slice source is commissioned.
+Prepared assignments below require explicit CDC activation/exact predecessor
+and prior root lease release; preparation itself creates no source authority.
+
+| Assignment | Exact source population and proof | Actual planned mode population | State |
+| --- | --- | --- | --- |
+| iteration08 plus source-grounded corrigendum13 | Original B49 (vals26/vars11/headers12), plus hx-get88/105/122 cache controls |52 receiver keys,51 sends (48POST+3GET), vals330 canceled0. Headers69/139 native input bodyi1=test and headeri1=best; other10header bodies empty. | Issued ffd18c32/701481e6; product f417026e; full fixture authored. |
+| iteration09 | A39 primary pointers: parameters34+params5;28 new parameter subjects+5params,2 public API subjects, absent-filter+native-forwarding controls;6 parameter pointers retained/shared explicitly |37 executed subjects/keys,15 sends (12POST+3GET) over12 positive keys; other25 getter subjects wire0, not negative activation tests | Prepared a220ccaa; not issued. |
+| iteration10 | Include29 primary plus6 light/5 shadow selection declarations, every intermediate state |40keys,75 sends (74POST+1GET); include33/light22/shadow20 | Prepared a4329c53, independently checked; not issued. |
+| iteration11 |17 light+13 shadow form/submitter/association/reset declarations plus2 original multipart declarations;10 unused-route controls |42keys,40POST; source dialog controls0, stacking3, rebind2 | Prepared0711dc50, independently checked; not issued. |
+| iteration12 |7 original hx-get query/basic/data declarations,4 core request-header declarations,8 event composition declarations |19keys,16 sends (12GET+4POST), source error/cancel/beforeRequest0; actual root native SubmitEvent134 input | Prepared0711dc50, independently checked; not issued. |
+
+Primary allocation remains A68+B49+C26=143. C1's15 validation+2 request primary
+pointers retain their bounded native evidence and exact06/09 caller/timeout
+limitations; its parameter/File controls are not extra C primary declarations.
+C2's seven confirmations are independently accepted atb8 while two native
+prompt declarations plus supplemental empty/veto controls remain unverified.
+No unvisited prompt origin0 is credited. Mixed declarations and supplemental
+controls never inflate143. Final exact case/body walk must retain every stated
+06/08/09 owner, including native GET body203 versus mocked-body expectation,
+imperative/private methods, full boost activation, locking/queue aftermath and
+anchor scrolling. All original source contexts/failures remain historical.
+
+CDC caught the incorrect all-header-bodies-empty assumption before B freeze
+and issued13 without rewriting08. Future handoffs use each actual subject's
+complete body/header pair, not that old blanket claim. Number13 is this narrow
+pre-freeze corrigendum; execution still follows B then prepared09–12.
