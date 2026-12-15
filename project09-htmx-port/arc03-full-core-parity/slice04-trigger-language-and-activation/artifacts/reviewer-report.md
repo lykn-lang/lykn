@@ -720,3 +720,34 @@ completion condition is proven. This bounded acceptance allows the already
 approved continuation on the unchanged source to the remaining original S04
 witness groups. It closes no TR row, does not accept the full 45+15 body map,
 and does not authorize timed S11 before independent full S04 acceptance.
+
+### Original group A: once, form activation and synchronous trigger emission
+
+I reviewed the frozen five-path fixture diff at `97a6bbaaa2945d9f27ae6394d87c7ed542c1a5c2`
+against the pinned bodies and the issued A contract before the root browser
+run. I found no source-contract or fixture-design mismatch. The 39 expected
+checks were accounted for by the per-case histories, synchronous listener
+observations, response DOM and six receiver counts. The `foo` event for source
+219 is an actual bubbling DOM `Event` adaptation; literal `htmx.trigger` and
+`htmx.on`/`off` remain method-specific S09 obligations.
+
+Root's primary receipt at SHA-256
+`1ad812b97bf32e514c553cdd9224ff99709d37b7ce3630b2ac1228c09c2f0eb4` records
+all three transports at 39/39, with matching assertion IDs, actual values,
+expectations and pass states. The four once-click checkpoints for source196
+remain at `Requests: 1`; source219's four click checkpoints remain at one,
+then the bubbling `foo` Event reaches `Requests: 2`. Both plain and data-hx
+forms retain `Click Me!` in the same task immediately after click and change
+to `Clicked!` after the real HTTP response. The AJAX button synchronously
+produces one BODY-observed `htmx:trigger` and one `configRequest` from its
+actual owner before the HTTP wait, followed by `test 1`. The naked button
+synchronously emits one owner-matched bubbling trigger and no request event.
+Independent receiver reads agree at 1/2/1/1/1/0 per mode, with 18 actual GETs
+total, expected HX request/target data, and a null naked-route record. The
+exact no-dist suite and canonical `make check` both exited 0 at this source,
+with 1,662 tests/76 steps and 482 docs, and clean detached source.
+
+This accepts the bounded six A cases only. It does not close a TR row, accept
+the remaining 45+15 source-body map, or change the S09 method/API boundary.
+The current pending B–D receipts must be reviewed against their individual
+DOM/state assertions before any broader conclusion.
