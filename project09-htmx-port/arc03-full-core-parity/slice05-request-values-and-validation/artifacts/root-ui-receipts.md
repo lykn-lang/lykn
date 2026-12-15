@@ -267,3 +267,57 @@ in-app host has explicitly rejected native `prompt()`. No later dialog
 method, alternate browser or modified browser built-in was used. These
 readiness results apply to pinned upstream, with C2 candidate behavior and
 native prompt acceptance still open.
+
+## Validation and multipart reference hold
+
+On clean `daff71b8ba2eacd4aa2db2f4ffbfb02b682448f9`, the source adds exactly
+the five Lykn validation fixture files. The product inputs match the actual
+build/dist/consumer and no-import stage independently verified at
+`0d15c309a1c6a841217eadf50820cb053d563db9`. The new staged runtime SHA256 is
+`ac02cae565a42128f4c882d7854657918e96caca68c0a9b0faa997b57a463c51` and actual
+browser-adapter IIFE SHA256 is
+`5070416d9cc69adc4e2bbb102830649bf188249602a7670dcc990ce8085f92ea`.
+The earlier product candidate 405c44f4 passed absent-dist stock tests
+(1,662/76), canonical Make (+482 docs), and actual built/staged consumer
+and no-import checks at that distinct pin.
+
+From owned Deno PID 46332/session 51125 I independently received nine 200
+assets, confirmed the actual fixture and independently staged product bytes and
+linked complete concrete HTTP graphs (5-module ESM and 3-module global).
+The exact served runner SHA256 is
+`59bedccb76f0f1f1e6d869d82202b6cd107db71b0004cc3e53824b0d25b44a51`.
+I verified all 57 mode-qualified receiver keys initially zero. The actual
+native in-app upstream page used the real root route and
+`s05-daff71b8-validation-upstream-01`. Its one `Run validation witnesses`
+click yielded **24/25**, with no console errors. The handoff and the initial
+status locator named 24 total, but the visible DOM and receipt contain 25 rows
+including the valid ordinary include control. The locator timed out while
+waiting for the incorrect denominator. The completed 24/25 is the actual
+observable run, independent of that readout mistake.
+
+The sole failed row was `validation-formnovalidate`. It had no actual swap
+or send, and the origin key stayed zero. This was the reference on the
+fixture's `type=button` and form `hx-trigger=click` topology. Original
+upstream line 55 uses native default submission on the form through an actual
+`type=submit formnovalidate` button. Under the frozen adaptation the request
+trigger can run before the form's submitter click tracking. The exact original
+source-shaped correction is a fixture concern. No candidate hypothesis is
+tested by the failed upstream oracle.
+
+The other 24 observations passed on actual upstream. They include
+required-field validation and halt, post-callback native error-message
+readback, actual report focus and cancellation, ordinary noValidate and
+indirect controls, credentials and timeout options, omission of authored HX
+headers, two genuine named files and blank-name omission, and the two DELETE
+encodings plus native GET body dropping. Multipart used actual browser
+boundaries and Deno native multipart parsing. These are reference-only
+observations at this revision.
+
+I read all 57 terminal receiver keys and rechecked all nine served files
+byte-for-byte. Upstream sent 16 real requests. The failed formnovalidate
+and both report-only keys stayed zero; all 38 ESM/classic keys stayed zero
+as their pages were unvisited. All received methods, body/field details and
+terminal histories are under `/private/tmp/lykn-p09-s05-root.YfLwk4/daff71b8-c1/`, with initial
+status manifest `17727c442e23f871663cf75456395bc0842a38db564f890d796699d2ece1a53f`
+and terminal `c1ad8ceedaa3436bd24d16302aea7e18e789cc9c81e0f7d0790dfb4142e3c142`.
+The source stayed clean and the lease was released after these reads.
