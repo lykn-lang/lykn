@@ -19,7 +19,11 @@
   (bind event-target-parent (if event-target event-target:parentElement null))
   (bind request-owner (if request-config request-config:elt null))
   (bind syntax-source (if (and (= event:type "htmx:syntax:error") detail) detail:source (get globalThis "undefined")))
+  (bind syntax-error (if (and (= event:type "htmx:syntax:error") detail) detail:error (get globalThis "undefined")))
+  (bind syntax-token (if (and (= event:type "htmx:syntax:error") detail) detail:token (get globalThis "undefined")))
   (bind syntax-source-own (if (and (= event:type "htmx:syntax:error") detail) (Object:hasOwn detail "source") false))
+  (bind syntax-error-own (if (and (= event:type "htmx:syntax:error") detail) (Object:hasOwn detail "error") false))
+  (bind syntax-token-own (if (and (= event:type "htmx:syntax:error") detail) (Object:hasOwn detail "token") false))
   (bind owner-data (if request-owner (get request-owner "htmx-internal-data") null))
   (bind request-ordinal (cell null))
   (bind request-config-ordinal (cell null))
@@ -59,7 +63,17 @@
          :request-path (if request-config request-config:path null)
          :syntax-source-present syntax-source-own
          :syntax-source-type (typeof syntax-source)
+         :syntax-source-null (= syntax-source null)
          :syntax-source syntax-source
+         :syntax-error-present syntax-error-own
+         :syntax-error-type (typeof syntax-error)
+         :syntax-error-null (= syntax-error null)
+         :syntax-error syntax-error
+         :syntax-error-message (if syntax-error syntax-error:message (get globalThis "undefined"))
+         :syntax-token-present syntax-token-own
+         :syntax-token-type (typeof syntax-token)
+         :syntax-token-null (= syntax-token null)
+         :syntax-token syntax-token
          :time (performance:now)))
   null)
 

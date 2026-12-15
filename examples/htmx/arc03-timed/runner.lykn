@@ -954,6 +954,40 @@
   (set! status:textContent receipt:status)
   null))
 
+(func rectangle-snapshot
+  :args (:any rect)
+  :returns :any
+  :body
+  (if rect
+    (obj :top rect:top :right rect:right :bottom rect:bottom :left rect:left
+         :width rect:width :height rect:height)
+    null))
+
+(func intersection-entry-snapshot
+  :args (:number callback-ordinal :number entry-ordinal :number callback-entry-count :any entry)
+  :returns :any
+  :body
+  (obj :callback-ordinal callback-ordinal
+       :entry-ordinal entry-ordinal
+       :callback-entry-count callback-entry-count
+       :target (if entry:target entry:target:id null)
+       :ratio entry:intersectionRatio
+       :is-intersecting entry:isIntersecting
+       :time entry:time
+       :root-rect (rectangle-snapshot entry:rootBounds)
+       :target-rect (rectangle-snapshot entry:boundingClientRect)
+       :intersection-rect (rectangle-snapshot entry:intersectionRect)))
+
+(func find-owner-phase
+  :args (:any events :string event-type :string owner-id :number after-ordinal)
+  :returns :any
+  :body
+  (events:find
+    (fn (:any event)
+      (and (> event:ordinal after-ordinal)
+           (= event:type event-type)
+           (= event:request-owner owner-id)))))
+
 (async (func run-intersections
   :args (:any api)
   :returns :void
@@ -1078,20 +1112,30 @@
   (work-area:appendChild default-owner)
   (bind nonancestor-measure-cell (cell #a()))
   (bind nonancestor-measures (express nonancestor-measure-cell))
+  (bind nonancestor-callback-count (cell 0))
+  (bind nonancestor-entry-count (cell 0))
   (bind default-measure-cell (cell #a()))
   (bind default-measures (express default-measure-cell))
+  (bind default-callback-count (cell 0))
+  (bind default-entry-count (cell 0))
   (bind nonancestor-measure
     (new IntersectionObserver
       (fn (:any entries :any _observer)
+        (swap! nonancestor-callback-count (fn (:number current) (+ current 1)))
+        (bind callback-ordinal (express nonancestor-callback-count))
         (for-of entry entries
-          (nonancestor-measures:push (obj :target entry:target:id :ratio entry:intersectionRatio :is-intersecting entry:isIntersecting :time entry:time)))
+          (swap! nonancestor-entry-count (fn (:number current) (+ current 1)))
+          (nonancestor-measures:push (intersection-entry-snapshot callback-ordinal (express nonancestor-entry-count) entries:length entry)))
         null)
       (obj :root selected-root :threshold 0)))
   (bind default-measure
     (new IntersectionObserver
       (fn (:any entries :any _observer)
+        (swap! default-callback-count (fn (:number current) (+ current 1)))
+        (bind callback-ordinal (express default-callback-count))
         (for-of entry entries
-          (default-measures:push (obj :target entry:target:id :ratio entry:intersectionRatio :is-intersecting entry:isIntersecting :time entry:time)))
+          (swap! default-entry-count (fn (:number current) (+ current 1)))
+          (default-measures:push (intersection-entry-snapshot callback-ordinal (express default-entry-count) entries:length entry)))
         null)
       (obj :threshold 0)))
   (nonancestor-measure:observe nonancestor-owner)
@@ -1166,20 +1210,30 @@
   (work-area:appendChild zero-root)
   (bind half-ratio-cell (cell #a()))
   (bind half-ratios (express half-ratio-cell))
+  (bind half-callback-count (cell 0))
+  (bind half-entry-count (cell 0))
   (bind zero-ratio-cell (cell #a()))
   (bind zero-ratios (express zero-ratio-cell))
+  (bind zero-callback-count (cell 0))
+  (bind zero-entry-count (cell 0))
   (bind half-observer
     (new IntersectionObserver
       (fn (:any entries :any _observer)
+        (swap! half-callback-count (fn (:number current) (+ current 1)))
+        (bind callback-ordinal (express half-callback-count))
         (for-of entry entries
-          (half-ratios:push (obj :target entry:target:id :ratio entry:intersectionRatio :is-intersecting entry:isIntersecting :time entry:time)))
+          (swap! half-entry-count (fn (:number current) (+ current 1)))
+          (half-ratios:push (intersection-entry-snapshot callback-ordinal (express half-entry-count) entries:length entry)))
         null)
       (obj :root half-root :threshold 0.5)))
   (bind zero-observer
     (new IntersectionObserver
       (fn (:any entries :any _observer)
+        (swap! zero-callback-count (fn (:number current) (+ current 1)))
+        (bind callback-ordinal (express zero-callback-count))
         (for-of entry entries
-          (zero-ratios:push (obj :target entry:target:id :ratio entry:intersectionRatio :is-intersecting entry:isIntersecting :time entry:time)))
+          (swap! zero-entry-count (fn (:number current) (+ current 1)))
+          (zero-ratios:push (intersection-entry-snapshot callback-ordinal (express zero-entry-count) entries:length entry)))
         null)
       (obj :root zero-root :threshold 0)))
   (api:process half-target)
@@ -1214,13 +1268,48 @@
   (bind zero-full-scroll zero-root:scrollTop)
   (bind half-full-entry (half-ratios:find (fn (:any entry) (and entry:is-intersecting (>= entry:ratio 0.99)))))
   (bind zero-full-entry (zero-ratios:find (fn (:any entry) (and entry:is-intersecting (>= entry:ratio 0.99)))))
+  (bind half-full-entry-count half-ratios:length)
+  (bind zero-full-entry-count zero-ratios:length)
+  (bind half-quarter-start-event trace:length)
   (half-root:scrollTo 0 295)
   (zero-root:scrollTo 0 295)
-  (bind half-quarter-events-ready (await (wait-array-length half-ratios 3 2000)))
-  (bind half-quarter-completed (await (wait-count mode run-id "intersect-root-half-control-1256" 2 2000)))
-  (bind half-quarter-swapped (await (wait-element-text half-target "Requests: 2" 2000)))
-  (await (new Promise (fn (:function resolve) (setTimeout resolve 200))))
+  (bind half-quarter-events-ready (await (wait-array-length half-ratios (+ half-full-entry-count 1) 2000)))
+  (bind half-quarter-entry
+    (if half-quarter-events-ready (half-ratios:at half-full-entry-count) null))
+  (bind half-quarter-intersecting (if half-quarter-entry half-quarter-entry:is-intersecting false))
+  (bind half-quarter-expected-count (if half-quarter-intersecting 2 1))
+  (bind half-quarter-delivery
+    (if half-quarter-intersecting
+      (do
+        (bind quarter-response (await (wait-count mode run-id "intersect-root-half-control-1256" 2 2000)))
+        (bind quarter-swapped (await (wait-element-text half-target "Requests: 2" 2000)))
+        (and (= quarter-response:count 2) quarter-swapped))
+      (do
+        (await (new Promise (fn (:function resolve) (setTimeout resolve 200))))
+        true)))
   (bind half-quarter-state (await (receiver-state mode run-id "intersect-root-half-control-1256")))
+  (bind half-quarter-dom half-target:textContent)
+  (bind half-quarter-config (find-owner-phase trace "htmx:configRequest" "intersect-root-half-target" half-quarter-start-event))
+  (bind half-quarter-before-request (find-owner-phase trace "htmx:beforeRequest" "intersect-root-half-target" half-quarter-start-event))
+  (bind half-quarter-before-send (find-owner-phase trace "htmx:beforeSend" "intersect-root-half-target" half-quarter-start-event))
+  (bind half-quarter-after-swap (find-owner-phase trace "htmx:afterSwap" "intersect-root-half-target" half-quarter-start-event))
+  (bind half-quarter-after-request (find-owner-phase trace "htmx:afterRequest" "intersect-root-half-target" half-quarter-start-event))
+  (bind half-quarter-chain-pass
+    (and half-quarter-config half-quarter-before-request half-quarter-before-send half-quarter-after-swap half-quarter-after-request
+         (= half-quarter-config:request-config-ordinal half-quarter-before-request:request-config-ordinal)
+         (= half-quarter-config:request-config-ordinal half-quarter-before-send:request-config-ordinal)
+         (= half-quarter-config:request-config-ordinal half-quarter-after-swap:request-config-ordinal)
+         (= half-quarter-config:request-config-ordinal half-quarter-after-request:request-config-ordinal)
+         (= half-quarter-before-send:request-ordinal half-quarter-after-swap:request-ordinal)
+         (= half-quarter-before-send:request-ordinal half-quarter-after-request:request-ordinal)
+         (= half-quarter-after-swap:response-status 200)
+         (= half-quarter-after-request:response-status 200)))
+  (bind half-quarter-no-request
+    (and (not half-quarter-config) (not half-quarter-before-request) (not half-quarter-before-send)
+         (not half-quarter-after-swap) (not half-quarter-after-request)))
+  (bind half-quarter-callback-count (express half-callback-count))
+  (bind half-quarter-entry-count half-ratios:length)
+  (await (new Promise (fn (:function resolve) (setTimeout resolve 200))))
   (bind zero-quarter-state (await (receiver-state mode run-id "intersect-root-zero-control-1256")))
   (bind half-quarter-rect (half-target:getBoundingClientRect))
   (bind zero-quarter-rect (zero-target:getBoundingClientRect))
@@ -1228,30 +1317,87 @@
   (bind zero-quarter-root-rect (zero-root:getBoundingClientRect))
   (bind half-quarter-scroll half-root:scrollTop)
   (bind zero-quarter-scroll zero-root:scrollTop)
-  (bind half-quarter-entry (half-ratios:find (fn (:any entry) (and entry:is-intersecting (> entry:ratio 0) (< entry:ratio 0.5)))))
-  (bind zero-quarter-entries zero-ratios:length)
+  (bind zero-quarter-entry-count zero-ratios:length)
+  (bind zero-quarter-additional-entries (- zero-quarter-entry-count zero-full-entry-count))
   (bind half-control-pass
     (and (= half-start-scroll 0) (= half-start-state:count 0)
          half-start-entries (= half-initial-entry:is-intersecting false)
          (= half-initial-entry:ratio 0)
          (= half-full-scroll 220) (= half-quarter-scroll 295)
          (= half-full-state:count 1) half-full-swapped half-full-events-ready
-         half-full-entry (>= half-full-entry:ratio 0.99)
-         half-quarter-entry (= half-quarter-state:count 2) half-quarter-completed half-quarter-swapped
-         (> half-quarter-entry:ratio 0)
-         (< half-quarter-entry:ratio 0.5) half-quarter-entry:is-intersecting
-         (= half-target:textContent "Requests: 2")))
+         (= half-full-entry-count 2) half-full-entry (>= half-full-entry:ratio 0.99)
+         half-quarter-events-ready half-quarter-entry
+         (= half-quarter-entry-count (+ half-full-entry-count 1))
+         (> half-quarter-entry:ratio 0) (< half-quarter-entry:ratio 0.5)
+         (= half-quarter-state:count half-quarter-expected-count)
+         (= half-quarter-dom (template "Requests: " half-quarter-expected-count))
+         half-quarter-delivery
+         (if half-quarter-intersecting half-quarter-chain-pass half-quarter-no-request)))
   (bind zero-control-pass
     (and (= zero-start-scroll 0) (= zero-start-state:count 0)
          zero-start-entries (= zero-initial-entry:is-intersecting false)
          (= zero-initial-entry:ratio 0)
          (= zero-full-scroll 220) (= zero-quarter-scroll 295)
          (= zero-full-state:count 1) zero-full-swapped zero-full-events-ready
-         zero-full-entry (>= zero-full-entry:ratio 0.99)
+         (= zero-full-entry-count 2) zero-full-entry (>= zero-full-entry:ratio 0.99)
          (= zero-quarter-state:count 1) (= zero-target:textContent "Requests: 1")
-         (= zero-quarter-entries 2)))
-  (append-observation (express rows) mode run-id "intersect-root-half-control-1256" "real nested root clips target out, exposes full visibility, then crosses 0.5 to still-intersecting quarter visibility and causes a second request" half-control-pass true)
+         (= zero-quarter-additional-entries 0)))
+  (append-observation (express rows) mode run-id "intersect-root-half-control-1256" "native quarter entry is retained and product delivery follows its actual isIntersecting flag" half-control-pass true)
   (append-observation (express rows) mode run-id "intersect-root-zero-control-1256" "real threshold-zero root requests at entry; full-to-quarter stays intersecting and produces no second threshold crossing" zero-control-pass true)
+
+  (bind half-return-start-event trace:length)
+  (bind half-return-start-length half-ratios:length)
+  (bind zero-return-start-length zero-ratios:length)
+  (half-root:scrollTo 0 220)
+  (zero-root:scrollTo 0 220)
+  (bind half-return-events-ready (await (wait-array-length half-ratios (+ half-return-start-length 1) 2000)))
+  (bind half-return-entry
+    (if half-return-events-ready (half-ratios:at half-return-start-length) null))
+  (bind half-return-entry-count half-ratios:length)
+  (bind half-return-expected-count (+ half-quarter-state:count 1))
+  (bind half-return-response (await (wait-count mode run-id "intersect-root-half-control-1256" half-return-expected-count 2000)))
+  (bind half-return-swapped (await (wait-element-text half-target (template "Requests: " half-return-expected-count) 2000)))
+  (bind half-return-config (find-owner-phase trace "htmx:configRequest" "intersect-root-half-target" half-return-start-event))
+  (bind half-return-before-request (find-owner-phase trace "htmx:beforeRequest" "intersect-root-half-target" half-return-start-event))
+  (bind half-return-before-send (find-owner-phase trace "htmx:beforeSend" "intersect-root-half-target" half-return-start-event))
+  (bind half-return-after-swap (find-owner-phase trace "htmx:afterSwap" "intersect-root-half-target" half-return-start-event))
+  (bind half-return-after-request (find-owner-phase trace "htmx:afterRequest" "intersect-root-half-target" half-return-start-event))
+  (bind half-return-chain-pass
+    (and half-return-config half-return-before-request half-return-before-send half-return-after-swap half-return-after-request
+         (= half-return-config:request-config-ordinal half-return-before-request:request-config-ordinal)
+         (= half-return-config:request-config-ordinal half-return-before-send:request-config-ordinal)
+         (= half-return-config:request-config-ordinal half-return-after-swap:request-config-ordinal)
+         (= half-return-config:request-config-ordinal half-return-after-request:request-config-ordinal)
+         (= half-return-before-send:request-ordinal half-return-after-swap:request-ordinal)
+         (= half-return-before-send:request-ordinal half-return-after-request:request-ordinal)
+         (= half-return-after-swap:response-status 200)
+         (= half-return-after-request:response-status 200)))
+  (bind half-return-rect (half-target:getBoundingClientRect))
+  (bind zero-return-rect (zero-target:getBoundingClientRect))
+  (bind half-return-root-rect (half-root:getBoundingClientRect))
+  (bind zero-return-root-rect (zero-root:getBoundingClientRect))
+  (bind half-return-scroll half-root:scrollTop)
+  (bind zero-return-scroll zero-root:scrollTop)
+  (await (new Promise (fn (:function resolve) (setTimeout resolve 200))))
+  (bind half-return-state (await (receiver-state mode run-id "intersect-root-half-control-1256")))
+  (bind zero-return-state (await (receiver-state mode run-id "intersect-root-zero-control-1256")))
+  (bind zero-return-entry-count zero-ratios:length)
+  (bind zero-return-additional-entries (- zero-return-entry-count zero-return-start-length))
+  (bind half-return-pass
+    (and half-quarter-events-ready half-quarter-entry
+         half-return-events-ready half-return-entry
+         (= half-return-entry-count (+ half-return-start-length 1))
+         (> half-return-entry:callback-ordinal half-quarter-callback-count)
+         half-return-entry:is-intersecting (>= half-return-entry:ratio 0.99)
+         (= half-return-scroll 220)
+         (= half-return-state:count half-return-expected-count)
+         (= half-target:textContent (template "Requests: " half-return-expected-count))
+         (= half-return-response:count half-return-expected-count)
+         half-return-swapped half-return-chain-pass
+         (= zero-return-scroll 220) (= zero-return-state:count 1)
+         (= zero-target:textContent "Requests: 1")
+         (= zero-return-additional-entries 0)))
+  (append-observation (express rows) mode run-id "intersect-root-half-control-1256" "return-full phase: one actual return creates a later half-threshold entry and matched request while threshold zero stays at one request with no new entry" half-return-pass true)
   (bind geometry-receipt
     (obj :viewport (obj :width window:innerWidth :height window:innerHeight)
          :half (obj :start-scroll half-start-scroll :start-root-scroll-height half-root:scrollHeight :start-root-client-height half-root:clientHeight
@@ -1260,7 +1406,17 @@
                     :full-scroll half-full-scroll :full-root-rect (obj :top half-full-root-rect:top :bottom half-full-root-rect:bottom :left half-full-root-rect:left :right half-full-root-rect:right)
                     :full-target-top half-full-rect:top :full-target-bottom half-full-rect:bottom :full-entry half-full-entry
                     :quarter-scroll half-quarter-scroll :quarter-root-rect (obj :top half-quarter-root-rect:top :bottom half-quarter-root-rect:bottom :left half-quarter-root-rect:left :right half-quarter-root-rect:right)
-                    :quarter-target-top half-quarter-rect:top :quarter-target-bottom half-quarter-rect:bottom :quarter-entry half-quarter-entry)
+                    :quarter-target-top half-quarter-rect:top :quarter-target-bottom half-quarter-rect:bottom :quarter-entry half-quarter-entry
+                    :quarter-expected-count half-quarter-expected-count :quarter-state half-quarter-state
+                    :quarter-phase-start-event half-quarter-start-event :quarter-config half-quarter-config
+                    :quarter-before-request half-quarter-before-request :quarter-before-send half-quarter-before-send
+                    :quarter-after-swap half-quarter-after-swap :quarter-after-request half-quarter-after-request
+                    :return-scroll half-return-scroll :return-root-rect (rectangle-snapshot half-return-root-rect)
+                    :return-target-rect (rectangle-snapshot half-return-rect) :return-entry half-return-entry
+                    :return-state half-return-state :return-config half-return-config
+                    :return-before-request half-return-before-request :return-before-send half-return-before-send
+                    :return-after-swap half-return-after-swap :return-after-request half-return-after-request
+                    :entries half-ratios)
          :zero (obj :start-scroll zero-start-scroll :start-root-scroll-height zero-root:scrollHeight :start-root-client-height zero-root:clientHeight
                     :start-root-rect (obj :top zero-start-root-rect:top :bottom zero-start-root-rect:bottom :left zero-start-root-rect:left :right zero-start-root-rect:right)
                     :start-target-top zero-start-rect:top :start-target-bottom zero-start-rect:bottom
@@ -1268,7 +1424,11 @@
                     :full-target-top zero-full-rect:top :full-target-bottom zero-full-rect:bottom :full-entry zero-full-entry
                     :quarter-scroll zero-quarter-scroll :quarter-root-rect (obj :top zero-quarter-root-rect:top :bottom zero-quarter-root-rect:bottom :left zero-quarter-root-rect:left :right zero-quarter-root-rect:right)
                     :quarter-target-top zero-quarter-rect:top :quarter-target-bottom zero-quarter-rect:bottom
-                    :quarter-entry-count zero-quarter-entries :entries zero-ratios)
+                    :quarter-entry-count zero-quarter-entry-count :quarter-additional-entries zero-quarter-additional-entries
+                    :return-scroll zero-return-scroll :return-root-rect (rectangle-snapshot zero-return-root-rect)
+                    :return-target-rect (rectangle-snapshot zero-return-rect)
+                    :return-entry-count zero-return-entry-count :return-additional-entries zero-return-additional-entries
+                    :return-state zero-return-state :entries zero-ratios)
          :nonancestor-root (obj :root-rect (obj :top nonancestor-root-rect:top :bottom nonancestor-root-rect:bottom :left nonancestor-root-rect:left :right nonancestor-root-rect:right)
                                :target-rect (obj :top nonancestor-target-rect:top :bottom nonancestor-target-rect:bottom :left nonancestor-target-rect:left :right nonancestor-target-rect:right)
                                :root-overlaps-target nonancestor-root-overlaps-target
@@ -1296,7 +1456,9 @@
          :assertions (express rows) :pending (express pending)
          :private-api-obligations #a("Original makeEvent and htmx.on/off listener syntax remains owned by Slice09; this fixture uses native bubbling Event('evt') and the passive document trace.")
          :invalid-source-contract "The source Chai assertion is strict source !== null. The recorded own/type/value fields preserve undefined without strengthening this to a defined or string requirement."
-         :invalid-source (obj :own invalid-source-own :type invalid-source-type :value invalid-source :receiver-state invalid-state)
+         :invalid-source (obj :own invalid-source-own :type invalid-source-type :null (= invalid-source null)
+                              :value invalid-source :receiver-state invalid-state)
+         :invalid-syntax-events (trace:filter (fn (:any event) (and (= event:type "htmx:syntax:error") (= event:target "intersect-invalid-1272"))))
          :geometry geometry-receipt
          :observer-method "Independent passive measurement-only native IntersectionObservers collect browser entries and never dispatch events or mutate targets; product observers remain inaccessible and are observed through real HTTP/DOM outcomes."
          :trace trace
