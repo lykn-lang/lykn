@@ -95,6 +95,9 @@ C-style loop initializers. The native writer now handles membership
 expressions in these initializers, including in stripped output.
 Catch-name overlaps, duplicate direct functions, generator callables
 and typed formal projections through array iteration remain open.
+[Release promotion](artifacts/release-pattern-vars-promotion.md)
+fast-forwarded `release/0.6.x` to `308a161e` after independent
+release-checkout validation.
 [Delivery 08](cc-prompt-iteration08.md) opens simple catch-name
 overlaps and duplicate direct functions on
 `codex/adt-typed-boundaries-10` at release pin `308a161e`.
