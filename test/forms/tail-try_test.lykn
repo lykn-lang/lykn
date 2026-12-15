@@ -37,7 +37,38 @@
     (bind clone (JSON:parse expanded-json))
     (bind json-path (template output-dir "/" fixture "-json.js"))
     (await (Deno:write-text-file json-path (compile clone)))
-    (is-equal (await (run-output "deno" #a("run" json-path))) native-output)))
+    (is-equal (await (run-output "deno" #a("run" json-path))) native-output)
+    (if (= fixture "runtime")
+      (block
+        (reset-macros) (reset-gensym) (reset-module-cache)
+        (bind browser-path (template output-dir "/runtime-browser.js"))
+        (await (Deno:write-text-file browser-path (compile (browser-expand (read source)))))
+        (is-equal (await (run-output "deno" #a("run" browser-path))) native-output)))))
+
+(test "function-tail try: marked selector deferred-root replay keeps captured parent guards"
+  (bind root (Deno:cwd))
+  (await (Deno:mkdir (template root "/target/tail-try-contract") (obj :recursive true)))
+  (reset-macros) (reset-gensym) (reset-module-cache)
+  (bind calls (cell 0))
+  (bind declaration (get (read "(func selected-clone :args ((object (alias :object selection (object :any x))) :number salt :any _) :returns :number :post (do (trace:push \"post\") (= ~ local)) :body (trace:push \"body\") (bind local (+ x salt)) (try local (finally (trace:push \"cleanup\"))))") 0))
+  (bind deferred-root (build-single-clause-func "selected-clone" (get declaration:values 1) (declaration:values:slice 2)))
+  (macro-env:set "selected-marked-function" (fn ()
+    (swap! calls (fn (:number count) (+ count 1))) deferred-root))
+  (bind raw (read "(bind selection (obj)) (bind trace #a()) (block (selected-marked-function) (console:log (selected-clone (obj :selection (obj :x 40)) 2 null)) (try (selected-clone (obj :selection \"wrong\") 2 null) (throw (new Error \"missing parent guard\")) (catch error (if (not (instanceof error TypeError)) (throw error))))) (block (selected-marked-function) (console:log (selected-clone (obj :selection (obj :x 40)) 2 null)) (try (selected-clone (obj :selection \"wrong\") 2 null) (throw (new Error \"missing parent guard\")) (catch error (if (not (instanceof error TypeError)) (throw error))))) (console:log (trace:join \",\"))"))
+  (bind expanded (expand raw))
+  (bind output (compile expanded))
+  (is-equal (express calls) 2)
+  (reset-gensym)
+  (is-equal (compile (expand raw)) output)
+  (is-equal (express calls) 4)
+  (bind path (template root "/target/tail-try-contract/selected-clone.js"))
+  (await (Deno:write-text-file path output))
+  (bind expected "42\n42\nbody,cleanup,post,body,cleanup,post\n")
+  (is-equal (await (run-output "deno" #a("run" path))) expected)
+  ;; Serialize the public expanded-kernel boundary, then compile its parsed form.
+  (bind expanded-json (JSON:stringify expanded))
+  (await (Deno:write-text-file path (compile (JSON:parse expanded-json))))
+  (is-equal (await (run-output "deno" #a("run" path))) expected))
 
 (test "function-tail try: reachable NoValue stays diagnostic; explicit undefined stays a value"
   (for-of source #a(

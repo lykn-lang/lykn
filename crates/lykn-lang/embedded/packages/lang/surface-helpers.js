@@ -69,6 +69,15 @@ function markOrdinarySelector(node, descriptor) {
   return node;
 }
 
+/** Copy the coupled selector capability into one owned deferred occurrence. */
+export function copyOrdinarySelectorMark(source, target, identities) {
+  const descriptor = ordinarySelectorMark(source);
+  if (descriptor) {
+    if (!identities.has(descriptor)) identities.set(descriptor, {});
+    markOrdinarySelector(target, identities.get(descriptor));
+  }
+}
+
 function kernelHead(node) {
   return node?.type === "list" ? formHead(node.values[0]) : null;
 }

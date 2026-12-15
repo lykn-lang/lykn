@@ -5361,146 +5361,146 @@ fn emit_func_single_mode(
         && !clause.returns.as_ref().is_some_and(|r| r.name == "void")
     {
         items.extend(emit_tail_try_function_body(name, clause, ctx, registry));
-        return list(items);
-    }
-    let has_post = clause.post.is_some();
-    let returns_void = clause.returns.as_ref().is_some_and(|r| r.name == "void");
-    let returns_any = clause.returns.as_ref().is_some_and(|r| r.name == "any");
-    let has_returns = clause.returns.is_some();
-    let protect_statement_match =
-        !ctx.strip_assertions && (has_post || (has_returns && !returns_any && !returns_void));
-    // Function prefixes are statements; a non-void implicit tail is a value.
-    let saved_legacy_match = ctx.legacy_statement_match;
-    let direct_return = !has_post && !returns_void && (!has_returns || returns_any);
-    let saved_direct_region = ctx.direct_return_region;
-    ctx.legacy_statement_match |= protect_statement_match;
-    ctx.direct_return_region = direct_return;
-    let body = if direct_return {
-        emit_direct_function_body(&clause.body, ctx, registry)
     } else {
-        emit_function_body(&clause.body, !returns_void, ctx, registry)
-    };
-    ctx.legacy_statement_match = saved_legacy_match;
-    ctx.direct_return_region = saved_direct_region;
-
-    if direct_return {
-        items.extend(body);
-    } else if has_post && !ctx.strip_assertions {
-        // Capture result in gensym, check post, return
-        let result_var = ctx.gensym.next("result");
-        let last_expr = if body.len() == 1 {
-            body[0].clone()
+        let has_post = clause.post.is_some();
+        let returns_void = clause.returns.as_ref().is_some_and(|r| r.name == "void");
+        let returns_any = clause.returns.as_ref().is_some_and(|r| r.name == "any");
+        let has_returns = clause.returns.is_some();
+        let protect_statement_match =
+            !ctx.strip_assertions && (has_post || (has_returns && !returns_any && !returns_void));
+        // Function prefixes are statements; a non-void implicit tail is a value.
+        let saved_legacy_match = ctx.legacy_statement_match;
+        let direct_return = !has_post && !returns_void && (!has_returns || returns_any);
+        let saved_direct_region = ctx.direct_return_region;
+        ctx.legacy_statement_match |= protect_statement_match;
+        ctx.direct_return_region = direct_return;
+        let body = if direct_return {
+            emit_direct_function_body(&clause.body, ctx, registry)
         } else {
-            // Multiple body exprs: emit all but last as statements, last as value
-            for expr in &body[..body.len() - 1] {
-                items.push(expr.clone());
-            }
-            body[body.len() - 1].clone()
+            emit_function_body(&clause.body, !returns_void, ctx, registry)
         };
-        // DD-50.6: check if last expression can't produce a value
-        if is_valueless_last_expr(&last_expr) {
-            let head_name = last_expr
-                .as_list()
-                .and_then(|v| v.first())
-                .and_then(|e| e.as_atom())
-                .unwrap_or("<unknown>");
-            let ret_name = clause
-                .returns
-                .as_ref()
-                .map(|r| r.name.as_str())
-                .unwrap_or("<unknown>");
-            items.push(emit_returns_mismatch_error(
-                name,
-                ret_name,
-                head_name,
-                clause.span,
-                ctx,
-            ));
-        } else {
-            let converted = convert_to_expression(last_expr, ctx, clause.span);
-            items.push(list(vec![atom("const"), atom(&result_var), converted]));
-            if let Some(ref post) = clause.post {
-                let replaced = replace_tilde(post, &result_var);
-                let predicate = emit_contract_predicate(&replaced, ctx, registry);
-                items.push(emit_post_check_with_predicate(
+        ctx.legacy_statement_match = saved_legacy_match;
+        ctx.direct_return_region = saved_direct_region;
+
+        if direct_return {
+            items.extend(body);
+        } else if has_post && !ctx.strip_assertions {
+            // Capture result in gensym, check post, return
+            let result_var = ctx.gensym.next("result");
+            let last_expr = if body.len() == 1 {
+                body[0].clone()
+            } else {
+                // Multiple body exprs: emit all but last as statements, last as value
+                for expr in &body[..body.len() - 1] {
+                    items.push(expr.clone());
+                }
+                body[body.len() - 1].clone()
+            };
+            // DD-50.6: check if last expression can't produce a value
+            if is_valueless_last_expr(&last_expr) {
+                let head_name = last_expr
+                    .as_list()
+                    .and_then(|v| v.first())
+                    .and_then(|e| e.as_atom())
+                    .unwrap_or("<unknown>");
+                let ret_name = clause
+                    .returns
+                    .as_ref()
+                    .map(|r| r.name.as_str())
+                    .unwrap_or("<unknown>");
+                items.push(emit_returns_mismatch_error(
                     name,
-                    post,
-                    predicate,
+                    ret_name,
+                    head_name,
                     clause.span,
+                    ctx,
                 ));
-            }
-            items.push(list(vec![atom("return"), atom(&result_var)]));
-        }
-    } else if returns_void {
-        // Void: just body, no return
-        items.extend(body);
-    } else if has_returns && !returns_any {
-        // Has a typed return: type check result, return
-        if body.len() > 1 {
-            for expr in &body[..body.len() - 1] {
-                items.push(expr.clone());
-            }
-        }
-        let last = if body.is_empty() {
-            atom("undefined")
-        } else {
-            body[body.len() - 1].clone()
-        };
-
-        // DD-50.6: check if last expression can't produce a value
-        if is_valueless_last_expr(&last) {
-            let head_name = last
-                .as_list()
-                .and_then(|v| v.first())
-                .and_then(|e| e.as_atom())
-                .unwrap_or("<unknown>");
-            let ret_name = clause
-                .returns
-                .as_ref()
-                .map(|r| r.name.as_str())
-                .unwrap_or("<unknown>");
-            items.push(emit_returns_mismatch_error(
-                name,
-                ret_name,
-                head_name,
-                clause.span,
-                ctx,
-            ));
-        } else if !ctx.strip_assertions {
-            if let Some(ref ret) = clause.returns {
-                let result_var = ctx.gensym.next("result");
-                let converted = convert_to_expression(last, ctx, clause.span);
+            } else {
+                let converted = convert_to_expression(last_expr, ctx, clause.span);
                 items.push(list(vec![atom("const"), atom(&result_var), converted]));
-                if let Some(check) = emit_return_type_check(&result_var, &ret.name, name, ret.span)
-                {
-                    items.push(check);
+                if let Some(ref post) = clause.post {
+                    let replaced = replace_tilde(post, &result_var);
+                    let predicate = emit_contract_predicate(&replaced, ctx, registry);
+                    items.push(emit_post_check_with_predicate(
+                        name,
+                        post,
+                        predicate,
+                        clause.span,
+                    ));
                 }
                 items.push(list(vec![atom("return"), atom(&result_var)]));
             }
+        } else if returns_void {
+            // Void: just body, no return
+            items.extend(body);
+        } else if has_returns && !returns_any {
+            // Has a typed return: type check result, return
+            if body.len() > 1 {
+                for expr in &body[..body.len() - 1] {
+                    items.push(expr.clone());
+                }
+            }
+            let last = if body.is_empty() {
+                atom("undefined")
+            } else {
+                body[body.len() - 1].clone()
+            };
+
+            // DD-50.6: check if last expression can't produce a value
+            if is_valueless_last_expr(&last) {
+                let head_name = last
+                    .as_list()
+                    .and_then(|v| v.first())
+                    .and_then(|e| e.as_atom())
+                    .unwrap_or("<unknown>");
+                let ret_name = clause
+                    .returns
+                    .as_ref()
+                    .map(|r| r.name.as_str())
+                    .unwrap_or("<unknown>");
+                items.push(emit_returns_mismatch_error(
+                    name,
+                    ret_name,
+                    head_name,
+                    clause.span,
+                    ctx,
+                ));
+            } else if !ctx.strip_assertions {
+                if let Some(ref ret) = clause.returns {
+                    let result_var = ctx.gensym.next("result");
+                    let converted = convert_to_expression(last, ctx, clause.span);
+                    items.push(list(vec![atom("const"), atom(&result_var), converted]));
+                    if let Some(check) =
+                        emit_return_type_check(&result_var, &ret.name, name, ret.span)
+                    {
+                        items.push(check);
+                    }
+                    items.push(list(vec![atom("return"), atom(&result_var)]));
+                }
+            } else {
+                items.push(list(vec![atom("return"), last]));
+            }
         } else {
-            items.push(list(vec![atom("return"), last]));
-        }
-    } else {
-        // Implicit return of last expression
-        if body.len() > 1 {
-            for expr in &body[..body.len() - 1] {
-                items.push(expr.clone());
+            // Implicit return of last expression
+            if body.len() > 1 {
+                for expr in &body[..body.len() - 1] {
+                    items.push(expr.clone());
+                }
+            }
+            let last = if body.is_empty() {
+                atom("undefined")
+            } else {
+                body[body.len() - 1].clone()
+            };
+            // DD-50.6: skip return wrap for statement-only last expressions
+            if should_skip_return_wrap(&last) {
+                items.push(last);
+            } else {
+                let converted = convert_to_expression(last, ctx, clause.span);
+                items.push(list(vec![atom("return"), converted]));
             }
         }
-        let last = if body.is_empty() {
-            atom("undefined")
-        } else {
-            body[body.len() - 1].clone()
-        };
-        // DD-50.6: skip return wrap for statement-only last expressions
-        if should_skip_return_wrap(&last) {
-            items.push(last);
-        } else {
-            let converted = convert_to_expression(last, ctx, clause.span);
-            items.push(list(vec![atom("return"), converted]));
-        }
     }
-
     let callable = list(items);
     if !ctx.strip_assertions && ordinary_projection_eligible(&clause.args) {
         stage_ordinary_callable(

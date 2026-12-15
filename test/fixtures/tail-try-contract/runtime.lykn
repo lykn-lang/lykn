@@ -231,3 +231,63 @@
   (return 7)
   (or 0 (try (while false 1) (finally 99))))
 (same (abrupt-function-prefix) 7)
+
+;; Release formal projection composes with the original tail-try exit region.
+(bind selection (obj))
+(bind formal-effects #a())
+(func formal-mark :args (:string event :any value) :body (formal-effects:push event) value)
+(func selected-tail
+  :args ((object (alias :object selection (object :any leaf))))
+  :returns :number :post (formal-mark "post" (= ~ local))
+  :body (formal-effects:push "body") (bind local 42)
+  (try local (finally (formal-effects:push "cleanup"))))
+(try (selected-tail (obj :selection "wrong"))
+  (throw (new Error "selected parent guard was skipped"))
+  (catch error (same (instanceof error TypeError) true)))
+(same formal-effects:length 0)
+(same (selected-tail (obj :selection (obj :leaf 7))) 42)
+(same (formal-effects:join ",") "body,cleanup,post")
+(formal-effects:splice 0)
+(bind formal-input (obj))
+(Object:define-property formal-input "selection"
+  (obj :get (fn () (formal-mark "get" (obj)))))
+(func formal-copy
+  :args ((object (alias :object selection
+            (object (default :any item (formal-mark "leaf-default" 7)))))
+         (default :function inspect (formal-mark "later-default" (=> () item))))
+  :returns :number :post (formal-mark "copy-post" (= ~ local))
+  :body (bind before item) (kernel:var item 19) (bind local 42)
+  (try (same before 7) (same item 19) (same (inspect) 7) local
+    (finally (formal-effects:push "copy-cleanup"))))
+(same formal-copy:length 1)
+(same (formal-copy formal-input) 42)
+(same (formal-effects:join ",") "get,leaf-default,later-default,copy-cleanup,copy-post")
+(bind formal-fn (fn
+  ((object (alias :object selection (object :any item)))
+   (default :function inspect (=> () item)))
+  (kernel:var item 19)
+  (try (same item 19) (inspect) (finally (formal-effects:push "fn-cleanup")))))
+(same (formal-fn (obj :selection (obj :item 7))) 7)
+(same formal-fn:length 1)
+(formal-effects:splice 0)
+(async (func async-formal-tail
+  :args ((object (alias :object selection (object :any item)))
+         (default :function inspect (=> () #a(item (formal-helper)))))
+  :returns :number :post (await (Promise:resolve (formal-mark "async-post" (= ~ local))))
+  :body
+  (same (formal-helper) "hoisted")
+  (kernel:var item 19)
+  (func formal-helper :args () :body "hoisted")
+  (bind local 42)
+  (try (await (Promise:resolve undefined))
+    (same item 19) (same (get (inspect) 0) 7) (same (get (inspect) 1) "outer-helper") local
+    (finally (formal-effects:push "async-cleanup")))))
+(func formal-helper :args () :body "outer-helper")
+(same (await (async-formal-tail (obj :selection (obj :item 7)))) 42)
+(same (formal-effects:join ",") "async-cleanup,async-post")
+(formal-effects:splice 0)
+(try (await (async-formal-tail (obj :selection "wrong")))
+  (throw (new Error "async selected parent guard was skipped"))
+  (catch error (same (instanceof error TypeError) true)))
+(same formal-effects:length 0)
+(console:log "formal tail composition passed")

@@ -15,7 +15,7 @@ import { markKernel, isKernel } from './kernel-mark.js';
 import { markExpandedHostCall, materializeExpandedHostCalls } from './host-invocation-kernel.js';
 import { transportSourceBindings } from './source-binding-transport.js';
 import { inspectCatchPattern, moduleBindsReflect, validateProtectedHost } from './protected-host.js';
-import { isStatementOnlyForm, prepareSourceDiscardBindings, compileLetPattern, stageOrdinaryFormals } from './surface-helpers.js';
+import { isStatementOnlyForm, prepareSourceDiscardBindings, compileLetPattern, stageOrdinaryFormals, copyOrdinarySelectorMark } from './surface-helpers.js';
 import {
   clearCompilerPrivateAtom,
   compilerPrivateAtomInfo,
@@ -900,6 +900,7 @@ function cloneOccurrenceSyntax(node) {
  * to output passes that finalize/mutate host and private atoms. */
 function cloneDeferredOccurrenceSyntax(root) {
   const identities = new Map();
+  const selectorIdentities = new Map();
   const copy = (node) => {
     if (node === null || typeof node !== "object") return node;
     if (Array.isArray(node)) return node.map(copy);
@@ -919,6 +920,7 @@ function cloneDeferredOccurrenceSyntax(root) {
     if (directResultBlocks.has(node)) directResultBlocks.add(cloned);
     if (returnOperandValues.has(node)) returnOperandValues.add(cloned);
     if (logicalTailShapes.has(node)) logicalTailShapes.set(cloned, logicalTailShapes.get(node));
+    copyOrdinarySelectorMark(node, cloned, selectorIdentities);
     const deferred = deferredFunctionBody(node);
     if (deferred) deferFunctionBody(cloned, deferred);
     return cloned;
