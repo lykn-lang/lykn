@@ -69,12 +69,16 @@
 (customElements:define "test-element" TestElement)
 
 (async (func run-request
-  :args (:string mode :string run-id :string case-id :string owner-id :string response-id :string method :string expected-body :string expected-query)
+  :args (:string mode :string run-id :string case-id :string owner-id :string response-id :string method :string expected-body :string expected-query :number expected-named-controls)
   :returns :object
   :body
   (bind owner (document:getElementById owner-id))
   (bind output (document:getElementById response-id))
-  (set! output:textContent "")
+  (bind controls-before-guard (owner:querySelectorAll "input[name],select[name],textarea[name],button[name]"))
+  (bind count-before-guard controls-before-guard:length)
+  (if (!= owner output) (set! output:textContent "") null)
+  (bind controls-before-click (owner:querySelectorAll "input[name],select[name],textarea[name],button[name]"))
+  (bind count-before-click controls-before-click:length)
   (owner:click)
   (bind response-received (await (wait-node-text output "Clicked!" 3000)))
   (bind state (await (receiver-state mode run-id case-id)))
@@ -85,9 +89,11 @@
   (bind method-ok (= (get first-row "method") method))
   (bind request-url (get first-row "url"))
   (bind query-ok (if (= expected-query "") true (request-url:includes expected-query)))
-  (obj :case case-id :passed (and response-received (= (get state "count") 1) body-ok method-ok query-ok)
+  (obj :case case-id :passed (and response-received (= (get state "count") 1) body-ok method-ok query-ok
+      (= count-before-guard expected-named-controls) (= count-before-click expected-named-controls))
     :responseReceived response-received :count (get state "count") :method (get first-row "method")
-    :body (get first-row "body") :url (get first-row "url"))))
+    :body (get first-row "body") :url (get first-row "url")
+    :namedControlCountBeforeGuard count-before-guard :namedControlCountBeforeClick count-before-click)))
 
 (async (func run-next-request
   :args (:string mode :string run-id :string case-id :string owner-id :any output :number expected-count :string expected-body)
@@ -123,7 +129,7 @@
         :filteredI3 (detail:formData:get "i3") :unfilteredI1 (detail:unfilteredFormData:get "i1")
         :unfilteredI2 (detail:unfilteredFormData:get "i2") :unfilteredI3 (detail:unfilteredFormData:get "i3")))))
   (htmx:process workspace)
-  (bind request-result (await (run-request mode run-id case-id case-id case-id "POST" expected-body "")))
+  (bind request-result (await (run-request mode run-id case-id case-id case-id "POST" expected-body "" 3)))
   (bind actual (express snapshot))
   (bind passed (and request-result:passed actual
     (= actual:filteredAliases expected-alias) actual:parametersDistinct
@@ -248,19 +254,19 @@
   (bind p193-endpoint (receiver-url mode run-id "parameters-193"))
   (set! workspace:innerHTML (template "<form id='p193' hx-get='" p193-endpoint "' hx-trigger='click' hx-target='#response'><input name='i1' value='value'></form>"))
   (htmx:process workspace)
-  (bind p193-result (await (run-request mode run-id "parameters-193" "p193" "response" "GET" "" "i1=value")))
+  (bind p193-result (await (run-request mode run-id "parameters-193" "p193" "response" "GET" "" "i1=value" 1)))
   (record checks "parameters-193" p193-result:passed p193-result)
 
   (bind p300-endpoint (receiver-url mode run-id "parameters-300"))
   (set! workspace:innerHTML (template "<form id='p300' hx-get='" p300-endpoint "' hx-target='#response'><input name='foo' value='bar'><input name='bar' value='foo'><input name='foo' value='bar'><input name='foo2' value='bar2'><button id='p300b'>send</button></form>"))
   (htmx:process workspace)
-  (bind p300-result (await (run-request mode run-id "parameters-300" "p300b" "response" "GET" "" "foo=bar&bar=foo&foo=bar&foo2=bar2")))
+  (bind p300-result (await (run-request mode run-id "parameters-300" "p300b" "response" "GET" "" "foo=bar&bar=foo&foo=bar&foo2=bar2" 0)))
   (record checks "parameters-300" p300-result:passed p300-result)
 
   (bind p318-endpoint (receiver-url mode run-id "parameters-318"))
   (set! workspace:innerHTML (template "<form id='p318' hx-post='" p318-endpoint "' hx-target='#response'><input name='foo' value='bar'><input name='bar' value='foo'><input name='foo' value='bar'><input name='foo2' value='bar2'><button id='p318b'>send</button></form>"))
   (htmx:process workspace)
-  (bind p318-result (await (run-request mode run-id "parameters-318" "p318b" "response" "POST" "foo=bar&bar=foo&foo=bar&foo2=bar2" "")))
+  (bind p318-result (await (run-request mode run-id "parameters-318" "p318b" "response" "POST" "foo=bar&bar=foo&foo=bar&foo2=bar2" "" 0)))
   (record checks "parameters-318" p318-result:passed p318-result)
 
   (set! workspace:innerHTML "<form id='p127' hx-get='/foo'><input name='foo' value='bar'><input name='do' value='rey'><button id='p127b' name='btn' value='bar'></button></form>")
@@ -428,7 +434,7 @@
         :parametersDistinct (!= detail:parameters detail:unfilteredParameters)
         :value (detail:formData:get "one") :unfilteredValue (detail:unfilteredFormData:get "one")))))
   (htmx:process workspace)
-  (bind absent-filter-result (await (run-request mode run-id "control-filter-absent" "control-filter" "control-filter" "POST" "one=value" "")))
+  (bind absent-filter-result (await (run-request mode run-id "control-filter-absent" "control-filter" "control-filter" "POST" "one=value" "" 1)))
   (bind absent-filter-details (express absent-filter-snapshot))
   (record checks "control-filter-absent" (and absent-filter-result:passed absent-filter-details:filteredAliases
       absent-filter-details:parametersDistinct (= absent-filter-details:value "value")
