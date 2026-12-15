@@ -128,6 +128,10 @@ struct ScopeId(usize);
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 struct BindingId(usize);
 
+fn is_negative_numeric_pattern_key(key: &SExpr) -> bool {
+    matches!(key, SExpr::Number { value, .. } if value.is_sign_negative())
+}
+
 #[derive(Debug)]
 struct Scope {
     parent: Option<ScopeId>,
@@ -1802,22 +1806,14 @@ impl NamePlan {
             }
         }
         let param_scope = self.new_scope(Some(inner), None, None);
+        let mut has_parameter_expression = false;
         if let Some(index) = params_index {
             self.collect_param_defs(&args[index], &child_path(path, index + 1), param_scope)?;
-            self.visit_param_defaults(&args[index], &child_path(path, index + 1), param_scope)?;
+            has_parameter_expression =
+                self.visit_param_defaults(&args[index], &child_path(path, index + 1), param_scope)?;
         }
-        let split_parameter_env = params_index.is_some_and(|index| {
-            args[index].as_list().is_some_and(|params| {
-                params.iter().any(|param| {
-                    param.as_list().is_some_and(|parts| {
-                        parts.first().and_then(SExpr::as_atom) == Some("default")
-                            && parts.len() >= 3
-                    })
-                })
-            })
-        });
         let body_scope =
-            self.new_var_scope(param_scope, split_parameter_env.then_some(param_scope));
+            self.new_var_scope(param_scope, has_parameter_expression.then_some(param_scope));
         self.declaration_regions.push((param_scope, body_scope));
         let body = args.get(body_index..).unwrap_or_default();
         self.label_boundaries.push(self.active_labels.len());
@@ -1835,22 +1831,14 @@ impl NamePlan {
         arrow: bool,
     ) -> Result<(), String> {
         let param_scope = self.new_scope(Some(outer), None, None);
+        let mut has_parameter_expression = false;
         if let Some(params) = args.first() {
             self.collect_param_defs(params, &child_path(path, 1), param_scope)?;
-            self.visit_param_defaults(params, &child_path(path, 1), param_scope)?;
+            has_parameter_expression =
+                self.visit_param_defaults(params, &child_path(path, 1), param_scope)?;
         }
-        let split_parameter_env = args.first().is_some_and(|params| {
-            params.as_list().is_some_and(|params| {
-                params.iter().any(|param| {
-                    param.as_list().is_some_and(|parts| {
-                        parts.first().and_then(SExpr::as_atom) == Some("default")
-                            && parts.len() >= 3
-                    })
-                })
-            })
-        });
         let body_scope =
-            self.new_var_scope(param_scope, split_parameter_env.then_some(param_scope));
+            self.new_var_scope(param_scope, has_parameter_expression.then_some(param_scope));
         self.declaration_regions.push((param_scope, body_scope));
         let body = args.get(1..).unwrap_or_default();
         self.label_boundaries.push(self.active_labels.len());
@@ -2080,7 +2068,9 @@ impl NamePlan {
             .and_then(|values| values.first())
             .and_then(SExpr::as_atom);
         match head {
-            Some("default" | "rest" | "alias") => self.visit_pattern_defaults(value, path, scope),
+            Some("default" | "rest" | "alias") => {
+                self.visit_pattern_defaults(value, path, scope).map(|_| ())
+            }
             Some("object" | "array" | "spread") => {
                 self.visit_catch_pattern_defaults(value, path, scope)
             }
@@ -2159,7 +2149,9 @@ impl NamePlan {
             Some("alias") if values.len() >= 3 => {
                 self.visit_pattern_defaults(pattern, path, scope)?;
             }
-            _ => self.visit_pattern_defaults(pattern, path, scope)?,
+            _ => {
+                self.visit_pattern_defaults(pattern, path, scope)?;
+            }
         }
         Ok(())
     }
@@ -2245,15 +2237,16 @@ impl NamePlan {
         params: &SExpr,
         path: &[usize],
         scope: ScopeId,
-    ) -> Result<(), String> {
+    ) -> Result<bool, String> {
         let Some(items) = params.as_list() else {
-            return Ok(());
+            return Ok(false);
         };
+        let mut contains_expression = false;
         for (index, param) in items.iter().enumerate() {
             let param_path = child_path(path, index);
-            self.visit_pattern_defaults(param, &param_path, scope)?;
+            contains_expression |= self.visit_pattern_defaults(param, &param_path, scope)?;
         }
-        Ok(())
+        Ok(contains_expression)
     }
 
     fn visit_pattern_defaults(
@@ -2261,17 +2254,21 @@ impl NamePlan {
         pattern: &SExpr,
         path: &[usize],
         scope: ScopeId,
-    ) -> Result<(), String> {
+    ) -> Result<bool, String> {
         let Some(values) = pattern.as_list() else {
-            return Ok(());
+            return Ok(false);
         };
+        let mut contains_expression = false;
         match values.first().and_then(SExpr::as_atom) {
             Some("default") if values.len() >= 3 => {
+                contains_expression = true;
                 self.visit_expr(&values[2], &child_path(path, 2), scope, false)?;
-                self.visit_pattern_defaults(&values[1], &child_path(path, 1), scope)?;
+                contains_expression |=
+                    self.visit_pattern_defaults(&values[1], &child_path(path, 1), scope)?;
             }
             Some("rest" | "spread") if values.len() >= 2 => {
-                self.visit_pattern_defaults(&values[1], &child_path(path, 1), scope)?;
+                contains_expression |=
+                    self.visit_pattern_defaults(&values[1], &child_path(path, 1), scope)?;
             }
             Some("array" | "object") => {
                 for (index, item) in values.iter().enumerate().skip(1) {
@@ -2281,18 +2278,26 @@ impl NamePlan {
                         && parts.first().and_then(SExpr::as_atom) == Some("alias")
                         && parts.len() >= 3
                     {
-                        self.visit_pattern_defaults(&parts[2], &child_path(&item_path, 2), scope)?;
+                        contains_expression |=
+                            parts.get(1).is_some_and(is_negative_numeric_pattern_key);
+                        contains_expression |= self.visit_pattern_defaults(
+                            &parts[2],
+                            &child_path(&item_path, 2),
+                            scope,
+                        )?;
                         if let Some(default) = parts.get(3) {
+                            contains_expression = true;
                             self.visit_expr(default, &child_path(&item_path, 3), scope, false)?;
                         }
                     } else {
-                        self.visit_pattern_defaults(item, &item_path, scope)?;
+                        contains_expression |=
+                            self.visit_pattern_defaults(item, &item_path, scope)?;
                     }
                 }
             }
             _ => {}
         }
-        Ok(())
+        Ok(contains_expression)
     }
 
     fn visit_branch(
@@ -3410,6 +3415,84 @@ mod tests {
 
     fn stdout(output: &Output) -> String {
         String::from_utf8(output.stdout.clone()).expect("Deno stdout is UTF-8")
+    }
+
+    fn assert_parameter_var_ownership(source: &str, split: bool) {
+        let forms = crate::reader::read(source).expect("binding fixture parses");
+        let plan = NamePlan::build(&forms).expect("binding fixture roles are supported");
+        let item_bindings = plan
+            .bindings
+            .iter()
+            .enumerate()
+            .filter(|(_, binding)| binding.raw == "item")
+            .map(|(index, _)| BindingId(index))
+            .collect::<Vec<_>>();
+
+        assert_eq!(item_bindings.len(), if split { 2 } else { 1 }, "{source}");
+        if split {
+            let [parameter, body] = item_bindings.as_slice() else {
+                panic!("expected parameter and body bindings for {source}");
+            };
+            assert!(
+                plan.coupled.contains(&(*parameter, *body))
+                    || plan.coupled.contains(&(*body, *parameter)),
+                "parameter and body bindings must retain their emitted-name coupling: {source}"
+            );
+            assert_eq!(
+                plan.renamed.get(parameter),
+                plan.renamed.get(body),
+                "{source}"
+            );
+        }
+    }
+
+    #[test]
+    fn nested_parameter_defaults_split_native_parameter_and_body_var_ownership() {
+        // Named functions and generators share visit_function; arrows use the
+        // separate visit_callable path. Both nested object and array roles
+        // must establish the parameter environment.
+        assert_parameter_var_ownership(
+            "(function choose ((object (alias \"key\" (default item 5)))) (var item) (return item))",
+            true,
+        );
+        assert_parameter_var_ownership(
+            "(function* choose ((object (alias \"key\" (default item 5)))) (var item) (yield item))",
+            true,
+        );
+        assert_parameter_var_ownership(
+            "(=> ((array (object (default item 5)))) (var item) item)",
+            true,
+        );
+        assert_parameter_var_ownership(
+            "(function choose ((object (alias \"key\" item 5))) (var item) (return item))",
+            true,
+        );
+        assert_parameter_var_ownership(
+            "(function choose ((object (default item 5))) (var item) (return item))",
+            true,
+        );
+        assert_parameter_var_ownership(
+            "(function choose ((object (alias -1 item))) (var item) (return item))",
+            true,
+        );
+        assert_parameter_var_ownership(
+            "(function choose ((object (alias 1 item))) (var item) (return item))",
+            false,
+        );
+
+        // A destructuring parameter without an initializer retains the
+        // existing shared var/parameter identity.
+        assert_parameter_var_ownership(
+            "(function choose ((object (alias \"key\" item))) (var item) (return item))",
+            false,
+        );
+
+        // `default` used as a property key is data; a nested callable's
+        // default belongs to that callable, not this function's parameters.
+        assert_parameter_var_ownership(
+            "(function choose ((object (alias default item))) (const inner (=> ((default innerParam 5)) innerParam)) (var item) (return item))",
+            false,
+        );
     }
 
     #[test]
