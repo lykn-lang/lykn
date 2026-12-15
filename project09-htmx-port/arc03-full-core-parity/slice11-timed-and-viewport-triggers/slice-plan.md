@@ -361,3 +361,10 @@ the complete original scope, gates and source-correction history remain binding.
   active runner/observer-only work on3d. Correct the1161 observation phase and
   record genuine idle/queue state for direct poll attribution. Three numbered
   refinements preserve the unchanged five-pass cap and every prior diagnostic.
+
+Budget clarification2026-12-15: two frozen preflight corrective returns56b6
+and111b plus numbered01/02/current03 constitute five actual corrective returns.
+Current03 is authorized return5/5. Its mutable authoring checks do not add new
+returns, and the remaining original geometry work is not a reset or a corrective
+round. Any later frozen behavioral return requiring repair must use the existing
+framework Operator escalation; no extra pass is inferred from a new filename.

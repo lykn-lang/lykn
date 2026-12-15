@@ -80,3 +80,10 @@ The next runner/observer-only pass also snapshots real idle xhr/queue state
 inside the private filter to qualify a direct later tick. Prior matched chain
 is ordered evidence, not unique tick attribution. Product c9 and all six TT
 statuses remain unchanged; the five-pass cap is not reset.
+
+Refinement accounting: the frozen preflight returns56b6 (load-filter literals)
+and111b (RSIF generated-JS syntax) precede numbered01/02/03. Counting those two
+actual corrective returns, current iteration03 is return5/5, not a reset to3/5
+based on filenames. Uncommitted authoring changes before a coherent freeze are
+not new returns. Remaining original geometry authorship stays authorized; a
+further post-freeze corrective pass requires the existing Operator escalation.
