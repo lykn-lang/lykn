@@ -1,7 +1,7 @@
 ---
 project: project03-language-evolution
 status: research
-version: "1.87"
+version: "1.88"
 planned-release: "0.7.0"
 depends-on: ["project02-language-toolchain-alignment"]
 blocks: []
@@ -9,6 +9,15 @@ related: ["project04-c-lang", "project07-core-library-research"]
 ---
 
 # Language evolution
+
+## Arc01 S26 census opened; enforcement held — 2026-12-15
+
+[S26](arc01-compiler-semantic-integrity/slice26-explicit-any-match-fallback-census/slice-plan.md)
+now owns only planning and migration census for direct explicit:any formals,
+with five research rows and an independently reconciled Operator checkpoint.
+Source57182213 has a dedicated temporary test-only research home; Book2c90 is
+read-only, with future10§5/§7 proposals. No shipping compiler behavior or Book
+edit before Operator review; aliases/all-unproved/public/ABI remain separate.
 
 ## Arc01 S25 compiler and Book accepted locally — 2026-12-14
 
@@ -1273,6 +1282,9 @@ with their source and status distinctions. A future
 implementation definition of done is not established by this migration.
 
 ## Version history
+
+- 2026-12-15 v1.88 — Record S26 planning/census authority, direct-any scope,
+  exact isolated inputs and the explicit pre-enforcement Operator gate.
 
 - 2026-12-14 v1.87 — Roll up S25's independently accepted local native/Book
   delivery at b58e10eb/2c90f1a8, actual gates and bounded endpoint; retain

@@ -1,5 +1,10 @@
 # Project11 verification ledger
 
+2026-12-15: [Project03 S26 census-only](../project03-language-evolution/arc01-compiler-semantic-integrity/slice26-explicit-any-match-fallback-census/slice-plan.md)
+opens five OC rows for direct:any formal planning/migrations at57182213 and
+read-only Book2c90. Operator reviews results before any enforcement or Book
+mutation; broader agreement, research, library and human gates remain open.
+
 2026-12-14: [Project03 S25 local close](../project03-language-evolution/arc01-compiler-semantic-integrity/slice25-native-closed-match-coverage/closing-report.md)
 reproduces all eight NC rows at b58e10eb/Book2c90f1a8. Narrow native full-family
 checking and the six-file lesson are accepted local components; broader contract,

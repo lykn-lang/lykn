@@ -1,5 +1,10 @@
 # project03-language-evolution ledger
 
+2026-12-15 [Arc01 S26 planning/census only](arc01-compiler-semantic-integrity/slice26-explicit-any-match-fallback-census/slice-plan.md):
+five OC rows open; direct:any formals at57182213, read-only Book2c90. Results
+and concrete migrations return to Operator before enforcement/Book edits.
+Other project/arc composition, policy and publication gates remain unchanged.
+
 2026-12-14 [Arc01 S25 accepted locally](arc01-compiler-semantic-integrity/slice25-native-closed-match-coverage/closing-report.md):
 eight NC rows reproduced at b58e10eb/Book2c90f1a8; real full gates, unchanged
 complete JS/runtime, warm consumer rejection and paired Book delivery passed.

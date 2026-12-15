@@ -1,12 +1,21 @@
 ---
 project: project11-adt-research
 status: active
-version: "1.15"
+version: "1.16"
 planned-release: null
 related: [project03-language-evolution, project07-core-library-research, project08-maintenance, project09-htmx-port]
 ---
 
 # Lykn ADT research
+
+## Explicit-any fallback census authorized — 2026-12-15
+
+[Project03 S26](../project03-language-evolution/arc01-compiler-semantic-integrity/slice26-explicit-any-match-fallback-census/slice-plan.md)
+is planning/migration census only for direct lexically resolved:any formals.
+Actual native/source/fence populations and baseline-valid migration candidates
+will support Operator review. Future paired Book10§5/§7 remains a proposal;
+Book2c90 is not edited. This neither activates the open-fallback agreement nor
+expands it to aliases/all-unproved/public/library/ABI. Enforcement stays held.
 
 ## Native closed-family component accepted locally — 2026-12-14
 
@@ -214,6 +223,9 @@ subject evidence rules and future acceptance cases. Current compiler behavior
 is preserved in the audit. Implementation remains on hold.
 
 ## Version history
+
+- 2026-12-15 v1.16 — Record Project03 S26's census-only opening and concrete
+  migration/Book proposal checkpoint, retaining the pre-enforcement review gate.
 
 - 2026-12-14 v1.15 — Record S25's local native closed-family and six-file Book
   acceptance, actual independent gates and roadmap status; retain the broader

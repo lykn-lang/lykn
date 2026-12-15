@@ -1,7 +1,7 @@
 ---
 project: project03-language-evolution
 arc: arc01-compiler-semantic-integrity
-version: "0.35"
+version: "0.36"
 status: in-progress
 planned-release: unassigned
 depends-on: []
@@ -9,6 +9,17 @@ related: [project07-core-library-research]
 ---
 
 # Compiler semantic integrity
+
+## S26 planning and migration census only — 2026-12-15
+
+Operator opens [S26](slice26-explicit-any-match-fallback-census/slice-plan.md)
+for direct lexically resolved :any formal fallback planning/census, using the
+same Sol6.1 High CDC/Luna6 High CC. Exact source57182213 is isolated on a
+dedicated research branch; Book2c90 remains read-only. Five OC rows require
+actual native/extracted populations, baseline CLI-validated candidate units,
+concrete migrations and independent checkpoint. Future Book pair is10§5/§7.
+No enforcement, Book edit or broader unproved policy before Operator reviews
+results. No promotion/push/remote CI or next implementation is authorized.
 
 ## S25 accepted locally; endpoint reached — 2026-12-14
 
@@ -715,6 +726,10 @@ publication, hosted CI, new dependencies, corpus scan or next unit is authorized
    implementation approval is inferred from this planning request.
 
 ## Version history
+
+2026-12-15 v0.36 — Open S26's explicitly authorized planning/census only;
+record fixed direct-any boundary, exact inputs, five research rows and the
+Operator review gate before any enforcement or Book mutation.
 
 2026-12-14 v0.35 — S25 delivered the bounded native coverage/Book capability
 and all eight rows locally; roll up exact candidates and actual verification

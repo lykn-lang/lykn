@@ -1,5 +1,10 @@
 # Arc01 compiler semantic integrity ledger
 
+2026-12-15 [S26 census-only opening](slice26-explicit-any-match-fallback-census/slice-plan.md):
+OC-01…05 open. Direct:any formal scope at57182213/Book2c90; real full-population
+observation and candidate CLI validation precede an Operator-review checkpoint.
+No live policy/Book edit or CI-04/05/parent closure is authorized.
+
 2026-12-14 [S25 accepted locally](slice25-native-closed-match-coverage/closing-report.md):
 NC-01…08 reproduced at b58e10eb/Book2c90f1a8, including independent make,
 native17-position/legacy/package routes and paired Book/render/IAB. No caller

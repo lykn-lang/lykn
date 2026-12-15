@@ -1,5 +1,14 @@
 # ADT implementation sequence across Projects 03 and 11
 
+**Current S26 planning/census only, 2026-12-15:**
+[Project03 S26](../../project03-language-evolution/arc01-compiler-semantic-integrity/slice26-explicit-any-match-fallback-census/slice-plan.md)
+investigates direct explicit:any formal fallback migrations on isolated57182213,
+with read-only Book2c90 and future10§5/§7 pair. Five OC rows cover real native
+observation, full denominators, actual baseline candidate CLI validation and an
+independent Operator checkpoint. No enforcement, Book edit, all-unproved policy,
+promotion/push or new implementation follows before review. Earlier S25 delivery
+and broader open/public/nominal/imported/library/ABI owners remain distinct.
+
 **Current S25 local delivery accepted, 2026-12-14:**
 [Close and bubble-up](../../project03-language-evolution/arc01-compiler-semantic-integrity/slice25-native-closed-match-coverage/closing-report.md)
 records eight reproduced NC rows at source b58e10eb/Book2c90f1a8. Gate A
