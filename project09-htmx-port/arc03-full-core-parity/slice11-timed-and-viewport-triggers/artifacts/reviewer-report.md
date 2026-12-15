@@ -158,3 +158,32 @@ remain), TT-04 (the complete revealed population remains), TT-05 (intersection
 root/threshold/error cases remain), or TT-06 (the full23-case/follow-through
 map and final package/regression review remain). No TT row or S11 completion is
 accepted by this partial batch.
+
+## Selected ordinary/config regression retention (bounded TT-06 support)
+
+I reviewed the additional selected-regression evidence in the root receipt
+`root-ui-receipts.md` (SHA256
+`e3d01c4dccec1ba7e5f682254cad8337e8ddfcf5beb546b7e6f3f60c6ec1c05f`). It is
+attributed to an isolated detached `111b5078` source tree with the c9 runtime
+and genuine IIFE. The ordinary-trigger and config fixture directories are
+unchanged from accepted S04 `b9f0b718`; the root records fresh Lykn compilation,
+served-byte matches, all five HTTP module graphs linked, and the 63 receiver
+keys at zero before navigation. This makes the c9 package evidence applicable
+to the staged product bytes without claiming it packages these fixtures.
+
+Across upstream, staged ESM and classic, retained group A passed 39/39 per
+mode, group B 152/152, and the selected changed case 13/13: 612 checks total.
+The receipt records matching ordered vectors and 54 ordinary GETs, with the
+two negative receiver keys remaining at zero. The selected S03 config controls
+also match their bounded contracts in all three transports: the real wildcard
+control sent one POST with exact `foo=bar` echoed by the target; the dynamic
+own-disable control produced one initial GET and increment, rendered its first
+response, then suppressed the second click after `hx-disable` was installed.
+Both traces recorded cleanup for `run-response`. Receiver readback reconciled
+all 63 keys; the selected run made 60 requests total (18 ordinary plus one
+config GET and one wildcard POST per mode).
+
+This is retained evidence for those selected prior behaviors only. It is not a
+complete rerun of S03 or S04, does not execute S11's load/revealed wildcard or
+viewport cases, and does not close TT-06 or any S11 row. The full timed and
+viewport population and remaining follow-through remain open.
