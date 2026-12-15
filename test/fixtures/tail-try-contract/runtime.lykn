@@ -292,3 +292,30 @@
   (catch error (same (instanceof error TypeError) true)))
 (same formal-effects:length 0)
 (console:log "formal tail composition passed")
+
+;; The actual release's whole-pattern and C-style-header sites stay protected.
+(formal-effects:splice 0)
+(async (func async-pattern-tail
+  :args ((object (alias :object selection (object :any item)))
+         (default :function inspect (=> () item)))
+  :returns :number :post (formal-mark "pattern-post" (= ~ local))
+  :body
+  (bind callbacks #a())
+  (bind local 42)
+  (try
+    (tail-body-var (object (alias next item)) (obj :next 19))
+    (kernel:for (kernel:var (array loop-item index) (array 19 0))
+      (< index 2) (kernel:+= index 1)
+      (same loop-item 19)
+      (callbacks:push (fn () index)))
+    (await (Promise:resolve undefined))
+    (same item 19)
+    (same (inspect) 7)
+    (same index 2)
+    (same ((get callbacks 0)) 2)
+    (same ((get callbacks 1)) 2)
+    local
+    (finally (formal-effects:push "pattern-cleanup")))))
+(same (await (async-pattern-tail (obj :selection (obj :item 7)))) 42)
+(same (formal-effects:join ",") "pattern-cleanup,pattern-post")
+(console:log "pattern tail composition passed")
