@@ -1,0 +1,174 @@
+(func case-definition
+  :args (:string id :string source :string kind :string markup :string click-selector :string target-selector :array expected-pairs :array expected-headers :number expected-count :boolean eval-disabled :boolean expect-eval-error :boolean delayed :boolean needs-foo :boolean cache-buster :string expected-cache)
+  :returns :object
+  :body
+  (obj :id id :source source :kind kind :markup markup
+    :clickSelector click-selector :targetSelector target-selector
+    :expectedPairs expected-pairs :expectedHeaders expected-headers
+    :expectedCount expected-count :evalDisabled eval-disabled
+    :expectEvalError expect-eval-error :delayed delayed :needsFoo needs-foo
+    :cacheBuster cache-buster :expectedCache expected-cache))
+
+(bind cases
+  #a(
+    (case-definition "vals-11" "test/attributes/hx-vals.js:11" "values"
+      "<div hx-post='@URL@' hx-vals='&quot;i1&quot;:&quot;test&quot;'></div>" "div" "@owner"
+      #a(#a("i1" "test")) #a() 1 false false false false false "")
+    (case-definition "vals-23" "test/attributes/hx-vals.js:23" "values"
+      "<div hx-post='@URL@' hx-vals='{&quot;i1&quot;:&quot;test&quot;}'></div>" "div" "@owner"
+      #a(#a("i1" "test")) #a() 1 false false false false false "")
+    (case-definition "vals-35" "test/attributes/hx-vals.js:35" "values"
+      "<div hx-post='@URL@' hx-vals='&quot;v1&quot;:&quot;test&quot;, &quot;v2&quot;:42'></div>" "div" "@owner"
+      #a(#a("v1" "test") #a("v2" "42")) #a() 1 false false false false false "")
+    (case-definition "vals-48" "test/attributes/hx-vals.js:48" "values"
+      "<div hx-post='@URL@' hx-vals='js:{...foo()}'></div>" "div" "@owner"
+      #a(#a("v1" "test") #a("v2" "42")) #a() 1 false false false true false "")
+    (case-definition "vals-65" "test/attributes/hx-vals.js:65" "values"
+      "<div hx-vals='&quot;i1&quot;:&quot;test&quot;'><div id='d1' hx-post='@URL@'></div></div>" "#d1" "@owner"
+      #a(#a("i1" "test")) #a() 1 false false false false false "")
+    (case-definition "vals-78" "test/attributes/hx-vals.js:78" "values"
+      "<div hx-vals='&quot;i1&quot;:&quot;test&quot;'><div id='d1' hx-vals='&quot;i1&quot;:&quot;best&quot;' hx-post='@URL@'></div></div>" "#d1" "@owner"
+      #a(#a("i1" "best")) #a() 1 false false false false false "")
+    (case-definition "vals-91" "test/attributes/hx-vals.js:91" "values"
+      "<div hx-target='this'><input hx-post='@URL@' hx-vals='&quot;i1&quot;:&quot;best&quot;' hx-trigger='click' id='i1' name='i1' value='test'/></div>" "#i1" "div"
+      #a(#a("i1" "best")) #a() 1 false false false false false "")
+    (case-definition "vals-104" "test/attributes/hx-vals.js:104" "values"
+      "<div hx-post='@URL@' hx-vals='&quot;i1&quot;:&quot;test&quot;' hx-vars='&quot;i1&quot;:&quot;best&quot;'></div>" "div" "@owner"
+      #a(#a("i1" "test")) #a() 1 false false false false false "")
+    (case-definition "vals-116" "test/attributes/hx-vals.js:116" "values"
+      "<div hx-post='@URL@' hx-vals='javascript:i1:&#39;test&#39;'></div>" "div" "@owner"
+      #a(#a("i1" "test")) #a() 1 false false false false false "")
+    (case-definition "vals-128" "test/attributes/hx-vals.js:128" "values"
+      "<div hx-post='@URL@' hx-vals='javascript:{i1:&#39;test&#39;}'></div>" "div" "@owner"
+      #a(#a("i1" "test")) #a() 1 false false false false false "")
+    (case-definition "vals-140" "test/attributes/hx-vals.js:140" "values"
+      "<div hx-post='@URL@' hx-vals='javascript:v1:&#39;test&#39;, v2:42'></div>" "div" "@owner"
+      #a(#a("v1" "test") #a("v2" "42")) #a() 1 false false false false false "")
+    (case-definition "vals-153" "test/attributes/hx-vals.js:153" "values"
+      "<div hx-vals='javascript:i1:&#39;test&#39;'><div id='d1' hx-post='@URL@'></div></div>" "#d1" "@owner"
+      #a(#a("i1" "test")) #a() 1 false false false false false "")
+    (case-definition "vals-166" "test/attributes/hx-vals.js:166" "values"
+      "<div hx-vals='javascript:i1:&#39;test&#39;'><div id='d1' hx-vals='javascript:i1:&#39;best&#39;' hx-post='@URL@'></div></div>" "#d1" "@owner"
+      #a(#a("i1" "best")) #a() 1 false false false false false "")
+    (case-definition "vals-179" "test/attributes/hx-vals.js:179" "values"
+      "<div hx-target='this'><input hx-post='@URL@' hx-vals='javascript:i1:&#39;best&#39;' hx-trigger='click' id='i1' name='i1' value='test'/></div>" "#i1" "div"
+      #a(#a("i1" "best")) #a() 1 false false false false false "")
+    (case-definition "vals-192" "test/attributes/hx-vals.js:192" "values"
+      "<div hx-post='@URL@' hx-vals='&quot;i1&quot;:{&quot;i2&quot;:&quot;test&quot;}'></div>" "div" "@owner"
+      #a(#a("i1" "{\"i2\":\"test\"}")) #a() 1 false false false false false "")
+    (case-definition "vals-204" "test/attributes/hx-vals.js:204" "values"
+      "<div hx-vals='&quot;i1&quot;:&quot;test&quot;'><div id='d1' hx-post='@URL@' hx-vals='unset'></div></div>" "#d1" "@owner"
+      #a() #a() 1 false false false false false "")
+    (case-definition "vals-221" "test/attributes/hx-vals.js:221" "values"
+      "<div hx-vals='{&quot;i1&quot;:&quot;test&quot;}'><div id='d1' hx-post='@URL@' hx-vals='unset'></div></div>" "#d1" "@owner"
+      #a() #a() 1 false false false false false "")
+    (case-definition "vals-238" "test/attributes/hx-vals.js:238" "values"
+      "<div hx-vals='&quot;v1&quot;:&quot;test&quot;, &quot;v2&quot;:42'><div id='d1' hx-post='@URL@' hx-vals='unset'></div></div>" "#d1" "@owner"
+      #a() #a() 1 false false false false false "")
+    (case-definition "vals-255" "test/attributes/hx-vals.js:255" "values"
+      "<div hx-target='this' hx-vals='&quot;i1&quot;:&quot;best&quot;'><input hx-post='@URL@' hx-vals='unset' hx-trigger='click' id='i1' name='i1' value='test'/></div>" "#i1" "div"
+      #a(#a("i1" "test")) #a() 1 false false false false false "")
+    (case-definition "vals-272" "test/attributes/hx-vals.js:272" "values"
+      "<div hx-post='@URL@' hx-vals='javascript:i1:&#39;test&#39;'></div>" "div" "@owner"
+      #a() #a() 1 true true false false false "")
+    (case-definition "vals-295" "test/attributes/hx-vals.js:295" "values"
+      "<div hx-post='@URL@' hx-vals='js:i1:&#39;test&#39;'></div>" "div" "@owner"
+      #a() #a() 1 true true false false false "")
+    (case-definition "vals-318" "test/attributes/hx-vals.js:318" "values"
+      "<div id='test' hx-post='@URL@' hx-vals='js:i1:event.target.id'></div>" "#test" "@owner"
+      #a(#a("i1" "test")) #a() 1 false false false false false "")
+    (case-definition "vals-330" "test/attributes/hx-vals.js:330" "values"
+      "<div id='test' hx-post='@URL@' hx-vals='js:{i1:event.target.id}' hx-trigger='click delay:10ms'></div>" "#test" "@owner"
+      #a() #a() 0 false false true false false "")
+    (case-definition "vals-344" "test/attributes/hx-vals.js:344" "values"
+      "<div hx-post='@URL@' hx-vals='{&quot;i1&quot;:null}'></div>" "div" "@owner"
+      #a(#a("i1" "null")) #a() 1 false false false false false "")
+    (case-definition "vals-356" "test/attributes/hx-vals.js:356" "values"
+      "<div hx-post='@URL@' hx-vals='{&quot;i1&quot;:{&quot;a&quot;:&quot;b&quot;}}'></div>" "div" "@owner"
+      #a(#a("i1" "{\"a\":\"b\"}")) #a() 1 false false false false false "")
+    (case-definition "vals-368" "test/attributes/hx-vals.js:368" "values"
+      "<div hx-post='@URL@' hx-vals='javascript:{ ...this.dataset }' data-i1='test'></div>" "div" "@owner"
+      #a(#a("i1" "test")) #a() 1 false false false false false "")
+
+    (case-definition "vars-11" "test/attributes/hx-vars.js:11" "values"
+      "<div hx-post='@URL@' hx-vars='i1:&#39;test&#39;'></div>" "div" "@owner"
+      #a(#a("i1" "test")) #a() 1 false false false false false "")
+    (case-definition "vars-23" "test/attributes/hx-vars.js:23" "values"
+      "<div hx-post='@URL@' hx-vars='{i1:&#39;test&#39;}'></div>" "div" "@owner"
+      #a(#a("i1" "test")) #a() 1 false false false false false "")
+    (case-definition "vars-35" "test/attributes/hx-vars.js:35" "values"
+      "<div hx-post='@URL@' hx-vars='v1:&#39;test&#39;, v2:42'></div>" "div" "@owner"
+      #a(#a("v1" "test") #a("v2" "42")) #a() 1 false false false false false "")
+    (case-definition "vars-48" "test/attributes/hx-vars.js:48" "values"
+      "<div hx-vars='i1:&#39;test&#39;'><div id='d1' hx-post='@URL@'></div></div>" "#d1" "@owner"
+      #a(#a("i1" "test")) #a() 1 false false false false false "")
+    (case-definition "vars-61" "test/attributes/hx-vars.js:61" "values"
+      "<div hx-vars='i1:&#39;test&#39;'><div id='d1' hx-vars='i1:&#39;best&#39;' hx-post='@URL@'></div></div>" "#d1" "@owner"
+      #a(#a("i1" "best")) #a() 1 false false false false false "")
+    (case-definition "vars-74" "test/attributes/hx-vars.js:74" "values"
+      "<div hx-target='this'><input hx-post='@URL@' hx-vars='i1:&#39;best&#39;' hx-trigger='click' id='i1' name='i1' value='test'/></div>" "#i1" "div"
+      #a(#a("i1" "best")) #a() 1 false false false false false "")
+    (case-definition "vars-87" "test/attributes/hx-vars.js:87" "values"
+      "<div hx-vars='i1:&#39;test&#39;'><div id='d1' hx-post='@URL@' hx-vars='unset'></div></div>" "#d1" "@owner"
+      #a() #a() 1 false false false false false "")
+    (case-definition "vars-104" "test/attributes/hx-vars.js:104" "values"
+      "<div hx-vars='{i1:&#39;test&#39;}'><div id='d1' hx-post='@URL@' hx-vars='unset'></div></div>" "#d1" "@owner"
+      #a() #a() 1 false false false false false "")
+    (case-definition "vars-121" "test/attributes/hx-vars.js:121" "values"
+      "<div hx-vars='v1:&#39;test&#39;, v2:42'><div id='d1' hx-post='@URL@' hx-vars='unset'></div></div>" "#d1" "@owner"
+      #a() #a() 1 false false false false false "")
+    (case-definition "vars-138" "test/attributes/hx-vars.js:138" "values"
+      "<div hx-target='this' hx-vars='i1:&#39;best&#39;'><input hx-post='@URL@' hx-vars='unset' hx-trigger='click' id='i1' name='i1' value='test'/></div>" "#i1" "div"
+      #a(#a("i1" "test")) #a() 1 false false false false false "")
+    (case-definition "vars-155" "test/attributes/hx-vars.js:155" "values"
+      "<div hx-post='@URL@' hx-vals='javascript:i1:&#39;test&#39;'></div>" "div" "@owner"
+      #a() #a() 1 true true false false false "")
+
+    (case-definition "headers-11" "test/attributes/hx-headers.js:11" "headers"
+      "<div hx-post='@URL@' hx-headers='&quot;i1&quot;:&quot;test&quot;'></div>" "div" "@owner"
+      #a() #a(#a("i1" "test")) 1 false false false false false "")
+    (case-definition "headers-22" "test/attributes/hx-headers.js:22" "headers"
+      "<div hx-post='@URL@' hx-headers='{&quot;i1&quot;:&quot;test&quot;}'></div>" "div" "@owner"
+      #a() #a(#a("i1" "test")) 1 false false false false false "")
+    (case-definition "headers-33" "test/attributes/hx-headers.js:33" "headers"
+      "<div hx-post='@URL@' hx-headers='&quot;v1&quot;:&quot;test&quot;, &quot;v2&quot;:42'></div>" "div" "@owner"
+      #a() #a(#a("v1" "test") #a("v2" "42")) 1 false false false false false "")
+    (case-definition "headers-45" "test/attributes/hx-headers.js:45" "headers"
+      "<div hx-headers='&quot;i1&quot;:&quot;test&quot;'><div id='d1' hx-post='@URL@'></div></div>" "#d1" "@owner"
+      #a() #a(#a("i1" "test")) 1 false false false false false "")
+    (case-definition "headers-57" "test/attributes/hx-headers.js:57" "headers"
+      "<div hx-headers='&quot;i1&quot;:&quot;test&quot;'><div id='d1' hx-headers='&quot;i1&quot;:&quot;best&quot;' hx-post='@URL@'></div></div>" "#d1" "@owner"
+      #a() #a(#a("i1" "best")) 1 false false false false false "")
+    (case-definition "headers-69" "test/attributes/hx-headers.js:69" "headers"
+      "<div hx-target='this'><input hx-post='@URL@' hx-headers='&quot;i1&quot;:&quot;best&quot;' hx-trigger='click' id='i1' name='i1' value='test'/></div>" "#i1" "div"
+      #a(#a("i1" "test")) #a(#a("i1" "best")) 1 false false false false false "")
+    (case-definition "headers-81" "test/attributes/hx-headers.js:81" "headers"
+      "<div hx-post='@URL@' hx-headers='javascript:i1:&#39;test&#39;'></div>" "div" "@owner"
+      #a() #a(#a("i1" "test")) 1 false false false false false "")
+    (case-definition "headers-92" "test/attributes/hx-headers.js:92" "headers"
+      "<div hx-post='@URL@' hx-headers='javascript:{i1:&#39;test&#39;}'></div>" "div" "@owner"
+      #a() #a(#a("i1" "test")) 1 false false false false false "")
+    (case-definition "headers-103" "test/attributes/hx-headers.js:103" "headers"
+      "<div hx-post='@URL@' hx-headers='javascript:v1:&#39;test&#39;, v2:42'></div>" "div" "@owner"
+      #a() #a(#a("v1" "test") #a("v2" "42")) 1 false false false false false "")
+    (case-definition "headers-115" "test/attributes/hx-headers.js:115" "headers"
+      "<div hx-headers='javascript:i1:&#39;test&#39;'><div id='d1' hx-post='@URL@'></div></div>" "#d1" "@owner"
+      #a() #a(#a("i1" "test")) 1 false false false false false "")
+    (case-definition "headers-127" "test/attributes/hx-headers.js:127" "headers"
+      "<div hx-headers='javascript:i1:&#39;test&#39;'><div id='d1' hx-headers='javascript:i1:&#39;best&#39;' hx-post='@URL@'></div></div>" "#d1" "@owner"
+      #a() #a(#a("i1" "best")) 1 false false false false false "")
+    (case-definition "headers-139" "test/attributes/hx-headers.js:139" "headers"
+      "<div hx-target='this'><input hx-post='@URL@' hx-headers='javascript:i1:&#39;best&#39;' hx-trigger='click' id='i1' name='i1' value='test'/></div>" "#i1" "div"
+      #a(#a("i1" "test")) #a(#a("i1" "best")) 1 false false false false false "")
+
+    (case-definition "get-88" "test/attributes/hx-get.js:88" "get"
+      "<button hx-get='@URL@'>Click Me!</button>" "button" "@owner"
+      #a() #a() 1 false false false false false "")
+    (case-definition "get-105" "test/attributes/hx-get.js:105" "get"
+      "<button hx-get='@URL@'>Click Me!</button>" "button" "@owner"
+      #a() #a() 1 false false false false true "true")
+    (case-definition "get-122" "test/attributes/hx-get.js:122" "get"
+      "<button id='foo' hx-get='@URL@'>Click Me!</button>" "#foo" "@owner"
+      #a() #a() 1 false false false false true "foo")))
+
+(exports cases)

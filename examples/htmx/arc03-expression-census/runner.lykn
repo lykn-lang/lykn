@@ -1,0 +1,329 @@
+(import "./cases.js" (cases))
+
+(func page-args
+  :returns :object
+  :body
+  (bind query (new URLSearchParams window:location:search))
+  (obj :mode (query:get "mode") :run (query:get "run")))
+
+(func counts-url
+  :args (:string mode :string run :string case-id)
+  :returns :string
+  :body
+  (bind query (new URLSearchParams (obj :mode mode :run run :case case-id)))
+  (template "/counts?" (query:toString)))
+
+(func snapshot-url
+  :args (:string mode :string run)
+  :returns :string
+  :body
+  (bind query (new URLSearchParams (obj :mode mode :run run)))
+  (template "/snapshot?" (query:toString)))
+
+(func render-receipt
+  :args (:array states :any initial-snapshot :any receipt)
+  :returns :void
+  :body
+  (set! receipt:textContent (JSON:stringify (obj :initial initial-snapshot :cases states))))
+
+(async (func read-count
+  :args (:string mode :string run :string case-id)
+  :returns :object
+  :body
+  (bind response (await (fetch (counts-url mode run case-id))))
+  (await (response:json))))
+
+(async (func wait-ms
+  :args (:number milliseconds)
+  :returns :void
+  :body
+  (await (new Promise (fn (:function resolve) (setTimeout resolve milliseconds))))))
+
+(func find-initial-count
+  :args (:any initial-snapshot :string case-id)
+  :returns :number
+  :body
+  (bind row (initial-snapshot:keys:find (fn (:any item) (= item:case case-id))))
+  (if row row:count -1))
+
+(func pair-list-matches?
+  :args (:array expected :array actual)
+  :returns :boolean
+  :body
+  (= (JSON:stringify expected) (JSON:stringify actual)))
+
+(func header-pairs-match?
+  :args (:array expected :any actual-headers)
+  :returns :boolean
+  :body
+  (bind matches (cell true))
+  (for-of pair expected
+    (if (!= (get actual-headers (get pair 0)) (get pair 1))
+      (reset! matches false)
+      null))
+  (express matches))
+
+(async (func wait-for-config
+  :args (:any state :number timeout-ms)
+  :returns :boolean
+  :body
+  (bind deadline (+ (Date:now) timeout-ms))
+  (while (and (= state:configCount 0) (< (Date:now) deadline))
+    (await (wait-ms 10)))
+  (> state:configCount 0)))
+
+(async (func wait-for-response
+  :args (:any state :string mode :string run :number timeout-ms)
+  :returns :object
+  :body
+  (bind deadline (+ (Date:now) timeout-ms))
+  (bind snapshot (cell null))
+  (while (and (< (Date:now) deadline)
+      (or (= state:afterRequestCount 0) (= state:originCount 0)))
+    (do
+      (reset! snapshot (await (read-count mode run state:case)))
+      (bind current-snapshot (express snapshot))
+      (set! state:originCount current-snapshot:count)
+      (if (or (= state:afterRequestCount 0) (= state:originCount 0))
+        (await (wait-ms 15))
+        null)))
+  (reset! snapshot (await (read-count mode run state:case)))
+  (express snapshot)))
+
+(async (func run-case
+  :args (:any definition :string mode :string run :any htmx :any work-area :array states :any initial-snapshot :any receipt :any terminal :number index :number total)
+  :returns :boolean
+  :body
+  (bind panel (document:createElement "section"))
+  (bind heading (document:createElement "h2"))
+  (bind subject (document:createElement "div"))
+  (bind status (document:createElement "output"))
+  (set! heading:textContent (template definition:id " — " definition:source))
+  (set! subject:innerHTML (definition:markup:replace "@URL@"
+    (template "/receive?" (new URLSearchParams (obj :mode mode :run run :case definition:id)))))
+  (set! status:textContent "Preparing actual DOM case.")
+  (panel:append heading)
+  (panel:append subject)
+  (panel:append status)
+  (set! panel:dataset:caseId definition:id)
+  (work-area:replaceChildren panel)
+  (bind owner (subject:querySelector definition:clickSelector))
+  (bind target
+    (if (= definition:targetSelector "@owner") owner
+      (subject:querySelector definition:targetSelector)))
+  (bind initial-target-text (if target target:innerHTML "<missing-target>"))
+  (bind state
+    (obj
+      :case definition:id
+      :source definition:source
+      :initialCount (find-initial-count initial-snapshot definition:id)
+      :expectedCount definition:expectedCount
+      :clickCount 0
+      :clickTrusted false
+      :clickTargetId ""
+      :configCount 0
+      :configTriggerMatchesClick false
+      :configTriggerTargetId ""
+      :configDelayedParameter null
+      :configDelayedVetoed false
+      :evalErrorCount 0
+      :beforeRequestCount 0
+      :beforeSendCount 0
+      :afterRequestCount 0
+      :afterTargetText ""
+      :initialTargetText initial-target-text
+      :finalTargetText initial-target-text
+      :originCount -1
+      :actualMethod ""
+      :actualBody ""
+      :actualFields #a()
+      :actualHeaders (obj)
+      :actualCacheBusterPresent false
+      :actualCacheBuster null
+      :pairsMatch false
+      :headersMatch false
+      :cacheBusterMatch false
+      :domMatch false
+      :evalErrorMatch false
+      :eventMatch false
+      :passed false
+      :phase "preparing"
+      :error ""))
+  (bind click-event (cell null))
+  (bind initial-response (await (read-count mode run definition:id)))
+  (set! state:initialCount initial-response:count)
+  (if definition:cacheBuster
+    (set! htmx:config:getCacheBusterParam true)
+    (set! htmx:config:getCacheBusterParam false))
+  (if definition:evalDisabled
+    (set! htmx:config:allowEval false)
+    (set! htmx:config:allowEval true))
+  (if definition:needsFoo
+    (set! window:foo (fn () (Object:assign (obj) (obj :v1 "test" :v2 42))))
+    null)
+  (htmx:process panel)
+  (owner:addEventListener "click"
+    (fn (:any event)
+      (reset! click-event event)
+      (set! state:clickCount (+ state:clickCount 1))
+      (set! state:clickTrusted event:isTrusted)
+      (set! state:clickTargetId (if (instanceof event:target Element) event:target:id ""))) true)
+  (panel:addEventListener "htmx:configRequest"
+    (fn (:any event)
+      (bind detail event:detail)
+      (set! state:configCount (+ state:configCount 1))
+      (if detail:triggeringEvent
+        (do
+          (set! state:configTriggerMatchesClick (= detail:triggeringEvent (express click-event)))
+          (set! state:configTriggerTargetId detail:triggeringEvent:target:id))
+        null)
+      (if definition:delayed
+        (do
+          (set! state:configDelayedParameter (get detail:parameters "i1"))
+          (event:preventDefault)
+          (set! state:configDelayedVetoed true))
+        null)))
+  (panel:addEventListener "htmx:evalDisallowedError"
+    (fn (:any _event)
+      (set! state:evalErrorCount (+ state:evalErrorCount 1))))
+  (panel:addEventListener "htmx:beforeRequest"
+    (fn (:any _event)
+      (set! state:beforeRequestCount (+ state:beforeRequestCount 1))))
+  (panel:addEventListener "htmx:beforeSend"
+    (fn (:any _event)
+      (set! state:beforeSendCount (+ state:beforeSendCount 1))))
+  (panel:addEventListener "htmx:afterRequest"
+    (fn (:any event)
+      (set! state:afterRequestCount (+ state:afterRequestCount 1))
+      (set! state:afterTargetText event:detail:target:innerHTML)))
+  (states:push state)
+  (set! terminal:textContent (template "Running " (+ index 1) "/" total ": " definition:id))
+  (set! status:textContent "Programmatic click sent; waiting on real event/origin outcomes.")
+  (owner:click)
+  (if definition:delayed
+    (do
+      (if (await (wait-for-config state 3000))
+        (do
+          (set! state:phase "delayed-config-observed")
+          (await (wait-ms 100)))
+        (do
+          (set! state:phase "delayed-config-timeout")
+          (set! state:error "The real delayed configRequest callback did not arrive before its bounded deadline.")))
+      (bind final-response (await (read-count mode run definition:id)))
+      (set! state:originCount final-response:count)
+      (if (> final-response:history:length 0)
+        (do
+          (bind delayed-history (get final-response:history 0))
+          (set! state:actualMethod delayed-history:method)
+          (set! state:actualBody delayed-history:body)
+          (set! state:actualFields delayed-history:fields)
+          (set! state:actualHeaders delayed-history:headers)
+          (set! state:actualCacheBusterPresent delayed-history:cacheBusterPresent)
+          (set! state:actualCacheBuster delayed-history:cacheBuster))
+        null)
+      (if (= final-response:count 0)
+        (set! state:phase "delayed-cancel-observed")
+        (set! state:phase "delayed-unexpected-send")))
+    (do
+      (set! state:phase "awaiting-real-response")
+      (bind final-response (await (wait-for-response state mode run 8000)))
+      (set! state:originCount final-response:count)
+      (if (> final-response:history:length 0)
+        (do
+          (bind history (get final-response:history 0))
+          (set! state:actualMethod history:method)
+          (set! state:actualBody history:body)
+          (set! state:actualFields history:fields)
+          (set! state:actualHeaders history:headers)
+          (set! state:actualCacheBusterPresent history:cacheBusterPresent)
+          (set! state:actualCacheBuster history:cacheBuster))
+        (set! state:error "No actual receiver history arrived before the response deadline."))))
+  (if target
+    (set! state:finalTargetText target:innerHTML)
+    (set! state:finalTargetText "<missing-target>"))
+  (set! state:pairsMatch (pair-list-matches? definition:expectedPairs state:actualFields))
+  (if (= definition:kind "headers")
+    (set! state:headersMatch (header-pairs-match? definition:expectedHeaders state:actualHeaders))
+    (set! state:headersMatch true))
+  (set! state:cacheBusterMatch true)
+  (if (= definition:kind "get")
+    (do
+      (set! state:cacheBusterMatch
+        (and (= state:actualBody "") (= state:actualCacheBusterPresent definition:cacheBuster)))
+      (if definition:cacheBuster
+        (set! state:cacheBusterMatch
+          (and state:cacheBusterMatch (= state:actualCacheBuster definition:expectedCache)))
+        null))
+    null)
+  (if (= definition:expectedCount 1)
+    (set! state:domMatch
+      (and (= state:afterRequestCount 1) (= state:finalTargetText "Clicked!") (= state:afterTargetText "Clicked!")))
+    (set! state:domMatch
+      (and (= state:afterRequestCount 0) (= state:finalTargetText initial-target-text))))
+  (if definition:expectEvalError
+    (set! state:evalErrorMatch (> state:evalErrorCount 0))
+    (set! state:evalErrorMatch (= state:evalErrorCount 0)))
+  (if definition:delayed
+    (set! state:eventMatch
+      (and (> state:configCount 0) state:configTriggerMatchesClick
+        (= state:configTriggerTargetId "test") (= state:configDelayedParameter "test")
+        state:configDelayedVetoed))
+    (set! state:eventMatch true))
+  (set! state:passed
+    (and (= state:initialCount 0) (= state:originCount definition:expectedCount)
+      state:pairsMatch state:headersMatch state:cacheBusterMatch state:domMatch
+      state:evalErrorMatch state:eventMatch))
+  (if state:passed
+    (do
+      (set! status:textContent "Source case passed; actual request and DOM reconciled.")
+      (set! state:phase "passed"))
+    (do
+      (set! status:textContent "Source case did not match its actual receiver/event/DOM oracle.")
+      (set! state:phase "failed")))
+  (if definition:evalDisabled (set! htmx:config:allowEval true) null)
+  (set! htmx:config:getCacheBusterParam false)
+  (if definition:needsFoo (delete (get window "foo")) null)
+  (render-receipt states initial-snapshot receipt)
+  state:passed))
+
+(async (func run-census
+  :args (:any htmx :any root :any work-area :any terminal :any receipt)
+  :returns :void
+  :body
+  (bind args (page-args))
+  (bind mode args:mode)
+  (bind run args:run)
+  (bind initial-response (await (fetch (snapshot-url mode run))))
+  (bind initial-snapshot (await (initial-response:json)))
+  (bind states #a())
+  (bind pass-count (cell 0))
+  (bind index (cell 0))
+  (render-receipt states initial-snapshot receipt)
+  (for-of definition cases
+    (do
+      (if (await (run-case definition mode run htmx work-area states initial-snapshot receipt terminal (express index) cases:length))
+        (swap! pass-count (fn (:number current) (+ current 1)))
+        null)
+      (swap! index (fn (:number current) (+ current 1)))))
+  (bind failed-count (- cases:length (express pass-count)))
+  (set! terminal:textContent
+    (template (if (= failed-count 0) "Complete: " "Finished with failures: ")
+      (express pass-count) "/" cases:length " source cases; one root Run, " cases:length " programmatic case clicks."))
+  (render-receipt states initial-snapshot receipt)))
+
+(func install
+  :args (:any htmx)
+  :returns :void
+  :body
+  (bind root (document:getElementById "expression-census"))
+  (bind work-area (document:getElementById "work-area"))
+  (bind terminal (document:getElementById "terminal"))
+  (bind receipt (document:getElementById "receipt"))
+  (bind button (document:getElementById "run-census"))
+  (button:addEventListener "click"
+    (fn (:any _event)
+      (set! button:disabled true)
+      (set! terminal:textContent "Run accepted; preparing actual zero-key snapshot.")
+      (run-census htmx root work-area terminal receipt))))
+
+(exports install)

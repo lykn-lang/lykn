@@ -1,0 +1,4 @@
+(import "/pkg/htmx/mod.js" (htmx))
+(import "/runner.js" (install))
+
+(install htmx)
