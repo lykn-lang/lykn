@@ -187,3 +187,46 @@ This is retained evidence for those selected prior behaviors only. It is not a
 complete rerun of S03 or S04, does not execute S11's load/revealed wildcard or
 viewport cases, and does not close TT-06 or any S11 row. The full timed and
 viewport population and remaining follow-through remain open.
+
+## Iteration 03 lifecycle review (bounded; all TT rows remain open)
+
+I reviewed the root primary receipt `root-ui-receipts.md` at SHA256
+`84027f68f3a37d478fd5c11e727fc1ff673b19ec5ee35814506f82c6c2e8c25d` against
+the frozen `e81f7be483c734815a8765ddcb8ac516917515ff` fixture and the retained
+3d340 source failure. The later metadata successor `c8d1498937ed86102563738b4749033afcc508e6` has the same parent `111b5078` and identical tree
+`49ac78b9717681e96a73509d16aa95e58fc9b7c5`; it preserves the reviewed source
+and served-byte applicability.
+
+The exact earlier 3d340 upstream outcome remains 9/10. Its only failure was a
+phase-inconsistent expected text at the document-bubble `htmx:trigger` for
+1161. The e81 runner now binds the inserted first child during afterSwap,
+captures its actual parent and `Response` text, then checks that the same child
+is the later trigger target and parented by the swap owner. The target's
+`hx-on::trigger` handler changes its text before the document listener, so
+`Done` at the bubble observer is the correct phase observation. The three-mode
+root run confirms parent afterSwap, child afterProcess and child trigger
+ordinals 56/57/60 with the same identity and literal text transition; the
+actual delay was 54.6 ms upstream, 51.4 ms ESM and 52.3 ms classic. The one
+real inserted-response GET returned 200 in each mode.
+
+All three e81 modes completed the bounded lifecycle batch 10/10 with matching
+ordered vectors. The run used one genuine Run click and two programmatic DOM
+clicks per mode. I independently checked the raw terminal receiver files:
+accepted poll245 had six GETs per mode with the five 200 then 286 sequence;
+the unfiltered polling control had 21/20/20 real 200 GETs; the veto control
+had 3/4/4 actual 286 GETs. The separate no-swap trace includes literal-false
+beforeSwap and a later eligible native poll tick followed by matching
+configRequest, beforeSend, XHR, beforeSwap and afterRequest identities. The
+canonical cancelled key remained absent/undefined before cleanup. The extra
+ESM/classic fourth veto response was XHR ordinal 32, sent before cleanup; no
+mode sent a new request after cleanup. Those observed queue/in-flight details
+remain bounded to these runs, with general queue ownership still assigned to
+S06.
+
+The root also reports all 93 initial keys empty and all 93 terminal histories
+reconciled; 99 total actual requests across modes, with expected method and
+empty bodies. Product inputs were unchanged from c9, so prior c9 stage
+evidence remains applicable as product provenance. This is a bounded source,
+native and receiver review only: it does not execute the pending viewport and
+geometry population or the full 23-declaration/follow-through map, and it
+does not close any TT row or S11.
