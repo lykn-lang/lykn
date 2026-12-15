@@ -38,7 +38,7 @@ their named09 assertions; underlying equivalent behavior is separately labeled.
 |1161 inserted delayed load trigger | Request response inserts naked load delay50ms; immediate Response, then handler changes text Done by100ms | Real initial request/swap/settle and inserted lifecycle; immutable original this.innerText assignment is contract data, all fixture logic Lykn. |
 |1240 root selector wrappers | intersect root:{form input} produces no syntax error | Preserve original valid-but-unmatched root selector topology separately from a real positive clipping-root witness. Original htmx.on/off/private makeEvent calls remain09 if unexecuted. |
 |1256 threshold | intersect threshold:0.5 produces no syntax error | Preserve actual parser/init error absence; add the real full→quarter still-intersecting notification discriminator for option use. Original event helper APIs remain09 if unexecuted. |
-|1272 invalid spec | Actual syntax error exists; source body additionally expects non-null detail.source | Observe actual error count/type/token/source own/present/defined for harmless intersect invalid:0.5. Inspected unknown-token branch suggests an upstream assertion/runtime discrepancy; no failure or waiver is claimed before actual reference evidence. |
+|1272 invalid spec | Actual syntax error exists; original Chai4.5.0 should.not.equal(null, detail.source) requires strict inequality to null, which undefined satisfies | Observe actual error count/type/token/source own/present/defined for harmless intersect invalid:0.5, but do not turn metadata into a stronger defined-source or exact-count criterion. Static shared-assertion inspection resolves the apparent discrepancy; native execution remains pending. |
 |1343 trailing spaces | load , click consume with trailing spaces gives initial0→load1→click2 | Actual load then click and real DOM/count phases. Parser recognition alone remains04 evidence, not full delivery. |
 |1358 removing poll | timeout defined before process, undefined after removing trigger/process; Not Called after30ms | Actual canonical record fields and request0 plus marker; do not replace field assertions with only a late count or conflate cancellation flag with deleting timeout. |
 
@@ -69,3 +69,10 @@ on2026-12-14, finding no further omitted assertion or source misattribution.
 Its earlier feedback produced the actual286 no-swap control and in-flight
 boundary now in slice-plan0.6–0.7. This is independent source-readiness
 assessment only; no S11 browser, package or implementation acceptance follows.
+
+Source-only clarification, plan0.10: exact pinned package-lock resolves Chai4.5.0;
+actual should.not.equal delegates to the negated strict equal chain. For1272,
+undefined is not null; explicit null would fail. The apparent test/runtime
+discrepancy was an over-reading of the assertion, not an observed upstream
+failure. See the plan's primary tagged-source references. CDC and the distinct
+Luna reviewer verified this static derivation; no Chai or browser test executed.
