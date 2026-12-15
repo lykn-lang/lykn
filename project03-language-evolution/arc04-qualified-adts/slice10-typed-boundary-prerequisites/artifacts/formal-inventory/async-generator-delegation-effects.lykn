@@ -1,0 +1,37 @@
+(async (genfunc inner :args (:number value :array events)
+  :body (events:push "body") (yield value)))
+
+(async (genfunc direct :args (:number value :array events)
+  :body (events:push "body") (yield value)))
+
+(async (genfunc delegated :args (:number value :array events)
+  :body (yield* (inner value events))))
+
+(func resume-and-observe :args (:function open-generator) :returns :object
+  :body
+  (bind events (array))
+  (bind iterator (open-generator 7 events))
+  (bind pending (iterator:next))
+  (events:push "after-next")
+  (bind observed (pending:then (fn (:any result)
+    (events:push "settled") result:value)))
+  (queueMicrotask (fn ()
+    (events:push "tick-1")
+    (queueMicrotask (fn ()
+      (events:push "tick-2")
+      (queueMicrotask (fn () (events:push "tick-3")))))))
+  (obj :result observed :events events))
+
+(bind direct-call (resume-and-observe direct))
+(console:log "direct" (await direct-call:result) (JSON:stringify direct-call:events))
+(bind delegated-call (resume-and-observe delegated))
+(console:log "delegated" (await delegated-call:result) (JSON:stringify delegated-call:events))
+
+(bind prototype-events (array))
+(func observe-inner-iterator :args ()
+  :body (prototype-events:push "inner async iterator method") this)
+(Object:define-property inner:prototype Symbol:asyncIterator
+  (obj :value observe-inner-iterator))
+(bind altered-call (resume-and-observe delegated))
+(console:log "delegated altered prototype" (await altered-call:result)
+  (JSON:stringify altered-call:events) (JSON:stringify prototype-events))

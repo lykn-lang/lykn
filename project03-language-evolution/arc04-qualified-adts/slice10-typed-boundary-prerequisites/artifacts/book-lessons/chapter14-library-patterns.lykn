@@ -1,0 +1,35 @@
+(import "@lykn/consl" consl)
+
+(bind nested (obj :child 999))
+(bind getter-calls (array))
+(bind valid-source (obj))
+(Object:defineProperty valid-source "nested"
+  (obj :get
+    (fn ()
+      (do
+        (getter-calls:push "valid")
+        (obj :child 7)))))
+
+(func selected-child
+  :args ((object (alias :object nested
+                        (object (default :number child 7)))))
+  :returns :number
+  :body child)
+
+(consl:log "valid" (selected-child valid-source)
+           "getter calls" getter-calls)
+
+(bind invalid-source (obj))
+(Object:defineProperty invalid-source "nested"
+  (obj :get
+    (fn ()
+      (do
+        (getter-calls:push "invalid")
+        "not an object"))))
+
+(try
+  (consl:log "invalid" (selected-child invalid-source))
+  (catch error
+    (consl:log "caught" error:name error:message)))
+
+(consl:log "outer nested" nested "getter calls" getter-calls)

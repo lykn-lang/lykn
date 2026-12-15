@@ -2,7 +2,7 @@
 project: project03-language-evolution
 arc: arc04-qualified-adts
 status: active
-version: "2.13"
+version: "2.15"
 related: [arc05-binding-semantics-and-hygienic-emission, arc06-adt-modules-and-library-integration, project07-core-library-research]
 ---
 
@@ -19,6 +19,11 @@ imported-ADT feature. S02's NPAT/ZVAR acceptance is preserved and is not proof
 that this export-wrapper witness passed. This routing opens no implementation.
 
 ## Current v2.0 scope and authority
+
+2026-12-15. [S10 contextual void admission](slice10-typed-boundary-prerequisites/artifacts/release-void-promotion.md)
+is published at release `c12e0da7` and Book `28d1e050`. TB-03 is done.
+Generator and iterator design, wider S10 composition, and the S11 handoff
+remain open.
 
 2026-12-14. [S10's first two checkpoints](slice10-typed-boundary-prerequisites/artifacts/release-s10-promotion.md)
 were independently revalidated with the current CLI changes and published
@@ -377,6 +382,12 @@ Project07's original research evidence, final synthesis and library handoffs
 survive this detour, including every YAML and human-review obligation.
 
 ## Version history
+
+- 2026-12-15 v2.15. Record verified publication of the S10 void compiler
+  increment and its paired Book pages.
+
+- 2026-12-15 v2.14. Record local S10 void and paired Book acceptance while
+  retaining the generator, iterator and wider nominal prerequisites.
 
 - 2026-12-14 v2.13. Record the first two S10 release checkpoints and
   continue TB-02 with formal-parameter evidence.

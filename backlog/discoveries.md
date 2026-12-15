@@ -1877,3 +1877,27 @@ compatibility evidence, not a claim that this semantic risk is repaired.
 - **Guess** — Blocks the first runtime example in this module.
 - **Kind** — Bug.
 - **Status** — Routed to the existing [Project 11 runtime prelude and optional combinators record](../project11-adt-research/arc01-adt-capability-audit/slice01-current-support/artifacts/deferred-work.md#runtime-constructor-reproduction-from-slice-26).
+
+## D-2612-AWGR — Native emission applies member access before await
+
+**Status** — Open runtime reproduction. Found while checking the async
+generator observer in Project 03 Arc 04 Slice 10.
+
+```lykn
+(async (func load-record :args () :returns :object :body (obj :value 7)))
+
+(console:log "inline" (get (await (load-record)) "value"))
+(bind loaded (await (load-record)))
+(console:log "bound" loaded:value)
+```
+
+Native compilation and Deno 2.9.6 execution exited zero at release
+`425d4c2d` and at the Slice 10 composition `70db112d`. Both printed
+`inline undefined` and `bound 7`. The inline form emitted
+`await loadRecord()["value"]`, which reads the property of the promise.
+The actual public compiler emitted `(await loadRecord())["value"]` and
+printed `7` in both positions using the same runtime.
+
+The Slice 10 observer binds the resolved iteration record before reading
+its property. A later compiler fix can use this independent example to
+verify grouping without involving generators.

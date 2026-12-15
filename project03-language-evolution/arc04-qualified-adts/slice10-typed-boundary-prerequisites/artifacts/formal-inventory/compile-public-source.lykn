@@ -1,0 +1,3 @@
+(import "lang/mod.js" ((alias lykn compile-source)))
+(bind source (Deno:readTextFileSync (Deno:args:at 0)))
+(Deno:writeTextFileSync (Deno:args:at 1) (compile-source source))

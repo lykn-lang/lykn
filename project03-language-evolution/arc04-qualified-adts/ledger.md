@@ -1,5 +1,11 @@
 # Qualified ADTs arc ledger
 
+2026-12-15. [S10 void admission](slice10-typed-boundary-prerequisites/artifacts/release-void-promotion.md)
+closes TB-03 at release `c12e0da7` and Book `28d1e050`. Checked and stripped
+admission and explicit-return preservation passed independent verification.
+Generator and iterator design, remaining S10 composition, nominal activation
+and wider consumer obligations remain open.
+
 2026-12-14. [S10 checkpoint](slice10-typed-boundary-prerequisites/cdc-verification.md)
 accepts builtin runtime guards and the first selected clause-body
 object projection increment at task `d3e130c0`. Formal parameters

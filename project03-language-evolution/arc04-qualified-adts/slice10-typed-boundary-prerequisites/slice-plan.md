@@ -3,7 +3,7 @@ project: project03-language-evolution
 arc: arc04-qualified-adts
 slice: slice10-typed-boundary-prerequisites
 status: active
-version: "1.18"
+version: "1.30"
 depends-on: [slice08-native-resolved-owner-case-unit, slice09-public-resolved-owner-case-unit]
 ---
 
@@ -111,22 +111,111 @@ accepts `fce60746` for simple catch-name overlaps and duplicate direct
 functions. The last declaration wins with its original callable kind,
 and the earlier declarations still receive syntax checks. Generated
 var seeds that would collide with a differently spelled direct
-function keep the original lowering. The checkpoint remains on its
-task branch at the accepted original pin. The equivalent patch
-[rebased and promoted](artifacts/release-catch-functions-promotion.md)
-over the published tail and match changes to `release/0.6.x` at
-`a9fe9cf0`.
-[Delivery 09](cc-prompt-iteration09.md) opens checked generator object
-formal projection at that release pin. Luna 6 High implements and
-Sol 6.1 High independently reviews. It keeps the actual generator,
-with ordered initialization at invocation and guards on entry.
-Source defaults, source rest, exact formal/body conflicts and
-iterator-crossing typed selectors are held for further evidence.
+function keep the original lowering. The checkpoint was subsequently
+[published](artifacts/release-catch-functions-promotion.md) at
+`a9fe9cf0`. Generator callables and iterator-crossing formals
+remain open under TB-02.
 
 Luna completed the source and fixture intake. Sol independently checked
 the source and Book pins, existing predicate and assertion paths, and
 the opening scope. The prompt includes the named first-delivery paths
 and the repository's Lykn evidence-tooling policy from that review.
+
+## Current assignment and resumption
+
+The Operator resumed the remaining S10 work on 2026-12-15 with
+Luna 6 High CC and Sol 6.1 High CDC. The local resumption used
+`codex/adt-typed-boundaries-11` in the named source worktree, composed at
+`70db112d703b360a7735f8223c42ad25c674974b` on verified release `425d4c2d`.
+Book work has a dedicated branch at `72fd7b4b`. The
+[resumption receipt](artifacts/resumption-2026-12-15.md) records the exact
+pins, preserved checkpoint, planning recovery and independent baseline gates.
+
+The Operator paused the [local D09 evidence brief](cc-prompt-iteration09-paused-evidence.md)
+and [D10](cc-prompt-iteration10.md) to reconsider the approach and prompt
+construction. Both contexts stopped before producing runtime mechanism evidence.
+The independently published [D09 generator brief](cc-prompt-iteration09.md)
+and the paused local brief retain their original text and distinct provenance.
+
+The [delivery 13](cc-prompt-iteration13.md) repair of
+[delivery 11](cc-prompt-iteration11.md) corrected the async observer, evidence
+attribution, coverage labels and scoped command receipts. CDC and root
+independently reproduced the corrected matrix.
+
+The corrected [inventory is independently accepted](artifacts/formal-inventory-acceptance.md)
+as representative evidence. [Delivery 15](cc-prompt-iteration15.md) supplied a
+static comparison, but its capture recommendation lacks worked binding/storage
+dataflow and its iterator ranking lacks evidence. It is not accepted as a design.
+The [delivery 16](cc-prompt-iteration16.md) native assignment-setter primitive
+is independently accepted within the existing witness budget. The
+[evidence checkpoint](artifacts/evidence-phase-checkpoint.md) records CDC/root's
+hold on production edits. Source binding storage, TDZ, live defaults, rest and
+the distinct generator encoding remain unproved. Void admission awaits the
+Operator's decision as recorded at that checkpoint. The primitive authorizes
+no emitter change. Generator/iterator production remains held.
+[Delivery 12](cc-prompt-iteration12.md) gives the existing void preparation
+context a shorter separate evidence task. It retains its direct grep capture
+and prepares ordinary Book modules for review. Neither assignment authorizes
+tracked compiler or Book edits. Void admission requires a scoped policy
+decision at that time. Generator and iterator-crossing TB-02 obligations remain open.
+
+Duncan explicitly approved the documented contextual return-only void rule in
+checked and stripped builds, preserving explicit returns. The focused
+[D17](cc-prompt-iteration17.md) increment is
+[independently accepted locally](artifacts/void-admission-acceptance.md) at
+source `4b951146`, following implementation `893c7f90` and a test-only Clippy
+repair. The selected Luna 6 High Rust CC implemented it and Sol 6.1 High CDC
+reproduced the canonical and behavioral gates. The Operator subsequently
+authorized [publication of the void increment](artifacts/release-void-promotion.md)
+to release `c12e0da7` and Book `28d1e050`. TB-03 is done.
+
+The directly applicable Book void delta owns only
+`src/part2/chapter5/2-type-keywords.md` and `src/part2/chapter7/1-func.md`, starting
+from local `dad3b23de`. It clarifies implicit versus explicit returns and the
+checked/stripped source-admission rule, with runnable evidence and final re-pin.
+It preserves accepted sections 10.2/14.3 and has separate authoring ownership.
+
+[D18](cc-prompt-iteration18.md) delivered that Book delta at local `7f1def67`.
+Final runtime and four-page fence checks are pinned to the accepted compiler.
+Configured HTML and EPUB and root's in-app review passed, with the later
+prose-only clarification separately verified in the final rendered formats.
+
+[Delivery 14](cc-prompt-iteration14.md) authors the independently useful two
+Book lessons after D12 module review and root runtime replay. It owns only
+the two approved Book paths and activates no compiler policy. D18 has now
+re-pinned those unchanged lessons to source `4b951146`.
+
+The [early Book leg is independently accepted](artifacts/book-lessons-acceptance.md)
+at local Book commit `dad3b23de` against source `70db112d`. The task-owned preview
+is stopped. This does not close TB-04 or accept a compiler design or void policy.
+
+### Assignment history
+
+The historical prompts and their original source contexts remain unchanged.
+Their delivery records retain the individual issue and verification history.
+
+| Assignment | Predecessor | Reason and disposition |
+| --- | --- | --- |
+| `cc-prompt.md` | none | Builtin predicates, accepted under TB-01 |
+| `cc-prompt-iteration01.md` | initial | Selected clause projection, accepted |
+| `cc-prompt-iteration02.md` | iteration01 | Formal mechanism proof, accepted as feasibility evidence |
+| `cc-prompt-iteration03.md` | iteration02 | Native default binding prerequisite, accepted |
+| `cc-prompt-iteration04.md` | iteration03 | Ordinary callable projection, accepted |
+| `cc-prompt-iteration05.md` | iteration04 | Bounded async projection, accepted |
+| `cc-prompt-iteration06.md` | iteration05 | Async body hoists, accepted |
+| `cc-prompt-iteration07.md` | iteration06 | Destructured and loop vars, accepted |
+| `cc-prompt-iteration08.md` | iteration07 | Catch overlaps and direct function duplicates, accepted task checkpoint |
+| `cc-prompt-iteration09.md` | iteration08 | Checked generator brief already published alongside the D08 checkpoint |
+| `cc-prompt-iteration09-paused-evidence.md` | iteration08 | Local D09 evidence brief, paused by the Operator before mechanism execution |
+| `cc-prompt-iteration10.md` | local D09 evidence brief | Issued 2026-12-15, paused after reads and direct candidate search |
+| `cc-prompt-iteration11.md` | local D09 evidence brief | Issued 2026-12-15 after reset, returned for evidence correction |
+| `cc-prompt-iteration12.md` | iteration10 | Issued 2026-12-15 after reset, modules reviewed, void policy remains proposed |
+| `cc-prompt-iteration13.md` | iteration11 | Issued 2026-12-15, corrected inventory independently accepted |
+| `cc-prompt-iteration14.md` | iteration12 | Issued 2026-12-15, local Book leg accepted and re-pinned with D18 |
+| `cc-prompt-iteration15.md` | iteration13 | Issued 2026-12-15, static constraints received, design not accepted |
+| `cc-prompt-iteration16.md` | iteration15 | Issued 2026-12-15, host primitive independently accepted, production held |
+| `cc-prompt-iteration17.md` | iteration16 | Issued 2026-12-15 after explicit void decision, independently accepted at `4b951146` |
+| `cc-prompt-iteration18.md` | iteration17 | Issued 2026-12-15, paired void Book delta accepted at `7f1def67` with final compiler re-pin |
 
 ## Outcome
 
@@ -188,6 +277,52 @@ lands. S11 supplies nominal examples and the broader audit remains with
 Arc06.
 
 ## Version history
+
+- 2026-12-15 v1.30. Publish the void compiler increment and its two Book
+  sections. Reconcile the local resumption history with the previously
+  published catch/function release and generator brief.
+
+- 2026-12-15 v1.29. Accept contextual void admission and its paired Book
+  delivery locally. Close TB-03 while retaining the generator, iterator and
+  wider S10 composition and handoff obligations.
+
+- 2026-12-15 v1.28. Author the directly related void Book clarification on
+  two separate paths with final checks tied to the accepted compiler candidate.
+
+- 2026-12-15 v1.27. Record Duncan's explicit void admission decision and open
+  its focused implementation and directly related Book delta without reopening
+  generator/iterator work or granting publication authority.
+
+- 2026-12-15 v1.26. Accept the host primitive and record the concrete
+  production design boundary without another proof or implementation prompt.
+
+- 2026-12-15 v1.25. Accept the independently reviewed early Book leg while
+  retaining final composition and compiler policy obligations.
+
+- 2026-12-15 v1.24. Keep design unaccepted and test one concrete native
+  iterator callback primitive within the existing comparison witness budget.
+
+- 2026-12-15 v1.23. Accept corrected representative inventory and compare
+  designs independently before any emitter mutation.
+
+- 2026-12-15 v1.22. Author reviewed constructor-field and ordinary nested
+  boundary Book lessons independently of compiler design and void policy.
+
+- 2026-12-15 v1.21. Return the initial inventory for focused evidence
+  correction without extending the topology search or enabling product changes.
+
+- 2026-12-15 v1.20. Preserve the Operator pause and issue the approved reset.
+  Inventory actual formal positions independently of mechanism generation,
+  shorten the separate void/Book preparation, and retain product mutation holds.
+
+- 2026-12-15 v1.19. Add a separate read-only void-placement and Book
+  preparation lane while D09 resolves the generator mechanism. Product edits
+  remain held until the corresponding implementation assignment.
+
+- 2026-12-15 v1.18. Resume the accepted D08 composition on the current
+  release, retain the restored published history, and issue evidence-first
+  D09 before generator production lowering. The full remaining S10 and
+  paired Book obligations remain open.
 
 - 2026-12-14 v1.0. Open S10 from the published S09 composition and prepare
   builtin runtime parity as the first independently reviewable delivery.

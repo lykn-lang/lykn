@@ -1,0 +1,46 @@
+(bind events (array))
+(bind child 0)
+(bind read-error (new Error "nested getter"))
+(bind close-error (new Error "iterator close"))
+
+(func source-iterator :args (:any selected :boolean throw-getter :boolean throw-close)
+  :returns :object
+  :body
+  (bind first (obj))
+  (Object:define-property first "child"
+    (obj :get (fn () (events:push "get:child")
+      (if throw-getter (throw read-error)) selected)))
+  (bind source (obj))
+  (Object:define-property source Symbol:iterator
+    (obj :value (fn ()
+      (events:push "iterator:start")
+      (bind i (cell 0))
+      (obj :next (fn ()
+                    (swap! i (fn (:number n) (+ n 1)))
+                    (events:push (template "iterator:next:" i:value))
+                    (obj :done false :value (if (= i:value 1) first 6)))
+           :return (fn ()
+                     (events:push "iterator:close")
+                     (if throw-close (throw close-error))
+                     (obj :done true))))))
+  source)
+
+(func leaf-default :args () :returns :number :body (events:push "default") 7)
+
+(func read-pair
+  :args ((array (object (alias :object child (object (default :number leaf (leaf-default))))) :number sibling))
+  :returns :number
+  :body (events:push "body") (+ leaf sibling))
+
+(func run-case :args (:string label :any selected :boolean throw-getter :boolean throw-close)
+  :body
+  (events:splice 0)
+  (try
+    (console:log label (read-pair (source-iterator selected throw-getter throw-close)) (JSON:stringify events))
+    (catch e (console:log label e:name e:message (= e read-error) (= e close-error) (JSON:stringify events)))))
+
+(run-case "valid" (obj) false false)
+(run-case "wrong-selected" "foreign" false false)
+(run-case "getter-throws" null true false)
+(run-case "close-throws" (obj) false true)
+(run-case "both-throw" null true true)
