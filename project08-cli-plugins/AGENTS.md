@@ -1,5 +1,14 @@
 # Project 08 — CLI plugins
 
+CURRENT STOP08: Arc08 CLOSED9/9, children24/24 at accepted/delivered/pushed
+c6593d20/tree42864c7a. Sole fresh Sol final technical/delivery PASS, actual
+current27/native0/public controls, exact-head normal Ubuntu6/6 and canonical
+fresh-artifacts/all5packages/own-bin New→lint/build/test1/run/compile-only0.
+P08-A08 done/project12done21open33; P08-18/seven legacy roots remain OPEN.
+No CC/source/output assignment remains; planning transport returns to root after
+final named close commit. Stop Arc08; Arcs09–12/book, unrelated Arc04 and human
+Arc06/P08-11 UAT remain held/open. Earlier current paragraphs are history.
+
 CURRENT: Arc08 lint/New/Test each locally CLOSED8/8, children24/24; S03 accepted
 at c6593d20/tree42864c7a with actual independent27/native0 plus public controls,
 correction2/5. Product full0 at d3 retained with explicit one-file fixture

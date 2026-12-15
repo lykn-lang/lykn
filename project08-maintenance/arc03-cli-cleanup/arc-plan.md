@@ -2,7 +2,7 @@
 project: project08-maintenance
 arc: arc03-cli-cleanup
 status: active
-version: "0.5"
+version: "0.6"
 planned-release: null
 depends-on: []
 related: [project08-cli-plugins, project02-language-toolchain-alignment]
@@ -44,6 +44,12 @@ teaches the old invocation. Chapter30's full CLI rewrite and related Chapter31
 deployment wording must agree with the selected interface.
 
 ## Follow-on intake CLI-03 — absolute test operands (OPEN)
+
+CURRENT final delivery: Arc08 CLOSED9/9/children24/24 at delivered/pushed c659,
+sole fresh final technical/delivery PASS, exact-head Ubuntu6/6 and canonical
+own-bin workflow. [Actual whole-arc proof](../../project08-cli-plugins/arc08-developer-command-plugins/cdc-verification.md)
+completes this follow-on; original five-row cleanup batch stays1done4open5,
+all recorded2done4open6. The earlier local/intake statuses below are history.
 
 CURRENT2026-12-14: CLI03 is locally DONE at c6593d20/tree42864c7a from actual
 [Arc08 S03 independent source/runtime proof](../../project08-cli-plugins/arc08-developer-command-plugins/slice03-native-test/cdc-verification.md):
@@ -128,6 +134,9 @@ implementation assignment or external GitHub action needs its own applicable
 authority. All authored helpers remain Lykn; no Python execution is permitted.
 
 ## Version history
+
+- v0.6 — 2026-12-14: actual whole-Arc08 endpoint delivers CLI03/c659 with final
+  PASS/Linux6/6/canonical workflow; original cleanup batch and UAT holds remain.
 
 - v0.5 — 2026-12-14: consume actual accepted Arc08 S03 proof for CLI03 only,
   all recorded2done4open6/original batch unchanged; preserve source/intake

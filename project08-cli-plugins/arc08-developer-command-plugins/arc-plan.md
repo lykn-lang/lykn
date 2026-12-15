@@ -1,12 +1,20 @@
 ---
 arc: arc08-developer-command-plugins
 project: project08-cli-plugins
-status: active
-version: "0.5"
+status: closed
+version: "0.6"
 implementation-source: release/0.6.x
 ---
 
 # Arc08 — developer commands as shipped plugins
+
+CURRENT CLOSED9/9, children24/24 at accepted/delivered/pushed c6593d20/tree42864c7a.
+[CDC composition](cdc-verification.md), [closing](closing-report.md), [retro](cdc-retrospective.md)
+and [root receipts](root-delivery.md) reconcile sole fresh final technical/delivery
+PASS, exact-head Ubuntu6/6, real refreshed canonical bin/all5 packages and own-bin
+consumer workflow. P08-A08 done/project12done21open33. STOP at08; no next prompt.
+P08-18/seven legacy roots, Arcs09–12/book and human UAT retain owners/holds.
+The local-only status below remains execution history with its original scope.
 
 CURRENT local delivery: all three slices CLOSED8/8, children24/24. S03 accepted
 at c6593d20/tree42864c7a after independent27/native0/public controls, correction2/5;
@@ -148,6 +156,10 @@ CLI and product Rust are proper. No Python execution/parity exception, Node,
 or shell-as-logic. Supporting artifacts only for an actual unmet evidence need.
 
 ## Version history
+
+- v0.6 — 2026-12-14: whole arc9/9 and child24/24 accepted/delivered atc659,
+  sole fresh endpoint PASS, normal exact-head Ubuntu6/6/canonical workflow;
+  P08-A08 done/project12done21open33, no next-arc assignment.
 
 - v0.5 — 2026-12-14: S03 closes8/8 atc659/current27/native0 plus public
   controls, correction2/5; CLI03 accepted locally, children24/24/arc3done6open9.

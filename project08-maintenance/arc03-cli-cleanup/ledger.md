@@ -4,7 +4,7 @@ Cross-project reconciliation: **1 done/4 open/5 total**. Read the [arc plan](arc
 The CLI plugins project owns delivery; only CCU-02 consumes actual accepted
 source/help proof below. Proposals do not close the other rows; no local CC.
 The original batch stays1done/4open/5. Distinct follow-on CLI-03 below is now
-locally accepted from Arc08 S03 actual proof: all recorded rows2done/4open/6.
+accepted/delivered from Arc08 actual proof: all recorded rows2done/4open/6.
 This does not close the original batch, authorize other implementation or resume UAT.
 
 | ID | Criterion | Verify | Significance | Origin | Status | Evidence | Notes |
@@ -19,4 +19,4 @@ This does not close the original batch, authorize other implementation or resume
 
 | ID | Criterion | Verify | Significance | Origin | Status | Evidence | Notes |
 |---|---|---|---|---|---|---|---|
-| CLI-03 | Explicit absolute/parent-relative test operands stage output under the selected directory with agreed mapping/collision policy. | Actual absolute inside/outside, parent-relative, nested uniqueness and pre-wipe distinct-source collision controls on approved repair; preserve compiler identity and ordinary relative outputs. | correctness-grade | Arc08 source inspection plus explicit user staging selection2026-12-14 | done | [Actual accepted S03 source/runtime proof](../../project08-cli-plugins/arc08-developer-command-plugins/slice03-native-test/cdc-verification.md) | Locally accepted c659/current native5+host controls within independent27/native0; actual inside/outside/parent/default/alias/collision outputs, no duplicate redesign. Arc08 Linux/composition/delivery pending; original CCU01–05/totals/history unchanged. |
+| CLI-03 | Explicit absolute/parent-relative test operands stage output under the selected directory with agreed mapping/collision policy. | Actual absolute inside/outside, parent-relative, nested uniqueness and pre-wipe distinct-source collision controls on approved repair; preserve compiler identity and ordinary relative outputs. | correctness-grade | Arc08 source inspection plus explicit user staging selection2026-12-14 | done | [Actual accepted S03 source/runtime proof](../../project08-cli-plugins/arc08-developer-command-plugins/slice03-native-test/cdc-verification.md), [whole-arc delivery](../../project08-cli-plugins/arc08-developer-command-plugins/cdc-verification.md) | Accepted/delivered c659/current native5+host controls within independent27/native0; actual inside/outside/parent/default/alias/collision outputs, exact-head Ubuntu6/6/finalPASS/canonical delivery. Original CCU01–05/totals/history unchanged. |

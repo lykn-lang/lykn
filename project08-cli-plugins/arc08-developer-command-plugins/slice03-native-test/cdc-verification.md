@@ -67,7 +67,9 @@ separate consumer/materialized-root cwd lanes, strict/kernel preflight and
 existing Deno argv `test --config CONFIG --no-check -A` followed by paths/opaque
 tail. Real denial-after-A, actual runner success, docs-only/combined ordering,
 Markdown/HTML/custom/repeated fences and consumer scaffold runway passed.
-Production stdin/env inherit; fixture normalization stays in fixture builders.
+Migrated local compiler, corpus runner and docs launchers retain inherited
+stdin/env; frozen TestCompiler's preexisting stdinNull/pipes/DRIVER_ENV remain
+unchanged. Fixture normalization stays in fixture builders.
 Corpus compile-only skips its runner while selected docs still run. Returning
 doctest code preserves its generator/resource service; no cold-consumer docs
 support expansion is claimed. Explicit-start config services reuse existing

@@ -1,7 +1,7 @@
 ---
 project: project08-cli-plugins
 status: active
-version: "1.58"
+version: "1.59"
 planned-release: null
 implementation-source: release/0.6.x
 depends-on: []
@@ -27,6 +27,19 @@ plugins, retaining an explicitly agreed compiler-bound core. The book and
 ordinary user-authored commands must teach and exercise that same architecture.
 
 ## Authorization and current status
+
+### Arc08 closed and delivered — 2026-12-14
+
+CURRENT: [Arc08 CLOSED9/9, children24/24](arc08-developer-command-plugins/closing-report.md),
+accepted/integrated/normally pushed c6593d20/tree42864c7a. Genuine native Rust
+lint/New/Test compose with fmt/core check/compile/run; seven legacy roots remain.
+Sole fresh final technical/delivery PASS, current independent27/public controls,
+exact-head normal Ubuntu6/6 and actual canonical fresh-artifacts/own-bin consumer
+workflow complete. Full-at-d3/fixture-only applicability and capture limits are
+explicit. P08-A08 done: project12done21open33. CLI03 consumes actual repair proof;
+its original cleanup batch remains open. STOP atArc08; P08-18/Arcs09–12/book,
+unrelated Arc04 and Arc06/P08-11 human UAT stay held/open. No new assignment or
+registry publication. Root owns remaining normal planning transport.
 
 ### Arc08 all slices locally accepted — 2026-12-14
 
@@ -868,6 +881,10 @@ implementer has been dispatched and no source files changed. Implementation,
 independent review, composition and human acceptance remain future work.
 
 ## Version history
+
+- v1.59 — 2026-12-14: Arc08 CLOSED9/9/child24/24 atdeliveredc659, fresh endpoint
+  PASS and exact-head Ubuntu6/6/canonical workflow. P08-A08 done raises project
+  to12done21open33; remaining conversions/book/UAT stay open, stop at08.
 
 - v1.58 — 2026-12-14: S03 locally closes8/8 atc659/current independent27/
   native0; all child24done, arc3done6open9. CLI03 actual repair accepted locally;
