@@ -2,7 +2,7 @@
 arc: arc08-developer-command-plugins
 project: project08-cli-plugins
 status: active
-version: "0.3"
+version: "0.4"
 implementation-source: release/0.6.x
 ---
 
@@ -19,8 +19,9 @@ rewriting and renewed human UAT are outside this authorization.
 
 Scope amendment2026-12-14: Duncan explicitly answered “Include the staging
 fix in Arc08.” S03 now repairs the inherited absolute/parent-relative test
-output escape within the same nine source paths. Root approved mapping-only
-canonical identity, preserved compiler identity, inside-cwd nested mapping,
+output escape within the same nine source paths. Root approved canonical
+existence/identity/collision only, normalized LOGICAL tree/basename placement,
+preserved compiler identity and inside-cwd nested mapping,
 structured external namespace and collision/error preflight before destructive
 test output work. [S03 contract](slice03-native-test/slice-plan.md) and actual
 [CLI-03 owner](../../project08-maintenance/arc03-cli-cleanup/ledger.md) retain
@@ -140,6 +141,10 @@ CLI and product Rust are proper. No Python execution/parity exception, Node,
 or shell-as-logic. Supporting artifacts only for an actual unmet evidence need.
 
 ## Version history
+
+- v0.4 — 2026-12-14: root clarifies logical output placement/canonical identity
+  only while S03 initial authoring continues, preserving symlink alias names
+  and directory discovery. One actual supported-alias regression, no new scope.
 
 - v0.3 — 2026-12-14: S02 closes8/8 atrebaseda7 after actual upstream1f538
   reconciliation/current42/native0; issue S03 at that pin. Duncan explicitly

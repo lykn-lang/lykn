@@ -48,7 +48,7 @@ deployment wording must agree with the selected interface.
 CURRENT scope amendment2026-12-14: Duncan explicitly selected “Include the
 staging fix in Arc08.” Root approved the bounded mapping/collision/failure
 policy in [Arc08 S03](../../project08-cli-plugins/arc08-developer-command-plugins/slice03-native-test/slice-plan.md):
-mapping-only canonical identity, unchanged compiler identity, ordinary relative
+canonical collision identity, normalized logical output placement, unchanged compiler identity, ordinary relative
 layout, nested external namespace for outside/parent-relative sources, distinct
 source collisions rejected before wipe/write. Primary repair delivery is now
 Arc08 S03/same9paths, not a separate maintenance implementation. CLI-03 remains

@@ -3,7 +3,7 @@ slice: slice03-native-test
 arc: arc08-developer-command-plugins
 project: project08-cli-plugins
 status: open
-version: "0.2"
+version: "0.3"
 ---
 
 # S03 — native test and bounded staging repair
@@ -39,10 +39,12 @@ API behavior. No runtime investigation is needed or authorized for this intake.
 
 The original preservation-only draft was superseded before issue: Duncan
 explicitly selected “Include the staging fix in Arc08.” Root approved the same
-nine-path policy: canonical source identity ONLY for mapping/collision; original
-logical source and caller-resolved IO remain compiler/import identity. Anchor is
-canonical invocation cwd. Inside→OUT/<relative tree>.js; outside absolute or
-parent-relative→OUT/__external__/<safe-root-id>/<rootless tree>.js. Preserve
+nine-path policy, with root's filename-preservation clarification: canonical
+source is ONLY existence/identity/collision; NORMALIZED LOGICAL source tree and
+basename choose placement. Original logical source and caller-resolved IO remain
+compiler/import identity. Anchor is normalized logical invocation cwd.
+Inside lexical anchor→OUT/<logical relative tree>.js; outside absolute or
+parent-relative→OUT/__external__/<safe-root-id>/<rootless logical tree>.js. Preserve
 nested structure and ordinary relative outputs. Preflight every pair before
 wipe/compiled writes; distinct identities sharing output return1 preserving old
 output, same-identity aliases retain duplicate behavior. Failed canonicalization,
@@ -71,3 +73,14 @@ canonical fresh-artifacts/usable delivery remain arc/root obligations.
   and root precise-policy approval amend it before issue.
 - Initial cc-prompt.md ISSUED atcurrenta7 after S02 acceptance; same CC,
   bounded readback then exact9-path lease. Current assignment.
+- Bounded readback accepted; exact9-path source/index/Git/build/test/output lease
+  transferred to same CC, root/CDC writers frozen. Root's in-flight clarification
+  supersedes only issued prompt canonical-tree placement detail: keep logical
+  alias_test basename/__tests__ tree and add one supported-symlink actual
+  directory-run regression. No returned corrective assignment, initial0/5.
+
+## Version history
+
+- v0.3 — 2026-12-14: root clarifies logical placement/canonical identity only
+  to preserve existing symlink alias/discovery behavior. Initial prompt remains
+  preserved; this approved governing override is recorded in CC execution.
