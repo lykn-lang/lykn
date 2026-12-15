@@ -163,3 +163,59 @@ permissions, the real `target/lykn/dist`-absent standalone suite passed all
 and test stages, including 482 documentation tests. Both exited 0 and
 the exact checkout remained clean. The passing logs are
 `s11-111b5078-no-dist-test-suite-native.log` and `s11-111b5078-make-check.log`.
+
+## Ordinary, wildcard and disabled-control retention
+
+While the later S11 fixture was being authored, I used the isolated detached
+exact `111b5078` checkout. The previously accepted `examples/htmx/arc03-trigger`
+and `examples/htmx/arc03-config` fixture source directories had zero diff
+against `b9f0b718`. Both were freshly compiled with audited native Lykn419ea3e2
+into ignored target paths, exit 0 with the fixture compiler's unused-binding
+warnings. The actual staged runtime and genuine staged IIFE had the same c9
+hashes documented above. Both served upstream files matched pinned minified
+SHA256 `d6fdc75f204e6bdefa99b69bf1e6d4ac69b8a364f77929f45c13476b4000f717`.
+
+Both loopback-only Deno servers were isolated from the S11 writer's listener.
+The trigger server on 8121 was PID 1299 (session 8013) and config server on
+8122 PID 1368 (session 97126). I independently fetched all 15 selected served
+assets with actual 200 responses and compared both served runtime, IIFE and
+upstream byte pairs. Fresh complete HTTP links exited 0 for five and three
+modules of the ordinary ESM and global driver graphs, and three, one and one
+of the config ESM, global driver and separate observer graphs. Every concrete
+URL was explicitly reloaded. All 63 selected initial receiver keys had
+zero count and null request before the in-app navigations.
+
+Each ordinary group had one genuine native Run per mode. The unchanged
+fixture then supplied its real programmatic DOM clicks and events:
+
+| Retained set | Passed per mode | Distinct native Runs total | Actual GETs per mode |
+| --- | ---: | ---: | ---: |
+| Ordinary A | 39/39 | 3 | 6 |
+| Original event filters B | 152/152 | 3 | 11 |
+| Original `click changed` 20 | 13/13 | 3 | 1 |
+
+Pinned upstream, actual staged ESM and genuine classic each reached
+`Complete` for all three groups. Ordered actual, expected, executed and pass
+vectors agreed across modes. The 612 executed assertions include default
+ordinary click, real FORM and data-hx FORM clicks, naked click, once and
+multi-once, 12 filter bodies and the selected `click changed` subject. The
+independent live receiver read found 54 ordinary GETs and no request on any
+`assertion-trigger-1130` or `assertion-filter-331` key.
+
+The selected S03 config controls ran in the same three transports against
+that staged product. A genuine native click on the wildcard parameter control
+produced exactly one actual POST whose exact `foo=bar` body was echoed in the
+real target. Two genuine clicks per dynamic own-disable page produced one GET
+and one wildcard increment, with the first response rendered. After the
+actual product lifecycle handler installed `hx-disable` between clicks,
+the second click left both receiver count and wildcard increment at one.
+Both candidate traces recorded actual `htmx:beforeCleanupElement` for
+`run-response`; the bounded click outcomes matched the reference.
+
+Receiver postflight reconciled all 63 keys and independent method, count,
+HX-Request and config owner/target checks. Including three config GETs and
+three wildcard POSTs, there were 60 actual requests. The raw initial and
+terminal counter JSON, served bodies and module-link logs are retained under
+`/private/tmp/lykn-p09-a03-gate.ssmkTR/s11-regression/`. This is selected
+retention against the c9 product. It does not repeat the complete S03/S04
+matrix or execute S11's new load/revealed wildcard and viewport cases.

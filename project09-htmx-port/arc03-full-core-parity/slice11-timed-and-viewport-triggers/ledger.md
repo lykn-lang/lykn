@@ -42,3 +42,14 @@ failures remain preserved. Latest root primary SHA256 is
 85ca4478d36478d418ea1bdde3ebcbb312f8a02b93e34ba687c4ea4041423598.
 All six TT rows remain open for remaining original work and final full review.
 The source-correction and diagnostic history is unchanged.
+
+Independent TT-06 regression retention is now reproduced on exact detached111b
+with the actual c9 staged runtime/IIFE and unchanged accepted fixtures. Across
+three modes, A39+B152+changed13 observations pass per mode (612 total), with
+selected real S03 wildcard POST and live own-disable/cleanup controls also
+matching. All63 direct keys were independently zero then reconciled:18 ordinary
+GET+1 config GET+1 wildcard POST per mode (60 requests total). Five real HTTP
+graphs pass; separate owned8121/8122 listeners are stopped. Review0a1c3aac
+supports only that selected retention scope; no full prior corpus or TT row is
+claimed. Primary SHA256:
+e3d01c4dccec1ba7e5f682254cad8337e8ddfcf5beb546b7e6f3f60c6ec1c05f.
