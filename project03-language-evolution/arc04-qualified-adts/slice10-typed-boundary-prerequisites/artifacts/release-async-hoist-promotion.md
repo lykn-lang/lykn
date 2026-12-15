@@ -22,5 +22,5 @@ The [release replay packet](release-async-hoist-replay.tar.gz) contains
 `2b664d5296d83c631c71cd0ff981fc4f089cce30e19dbcb247e3e8a4e4d8a03a`.
 Extraction reproduced the original files byte-for-byte. The pack
 contains the exact independent review and logs under
-`s10-release-hoists/`. [Hosted CI run 49452623068](https://github.com/lykn-lang/lykn/actions/runs/49452623068)
-started for this promotion.
+`s10-release-hoists/`. All six hosted jobs passed at the promoted
+revision. [GitHub Actions run 49452623068](https://github.com/lykn-lang/lykn/actions/runs/49452623068)

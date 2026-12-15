@@ -3,7 +3,7 @@ project: project03-language-evolution
 arc: arc04-qualified-adts
 slice: slice10-typed-boundary-prerequisites
 status: active
-version: "1.14"
+version: "1.15"
 depends-on: [slice08-native-resolved-owner-case-unit, slice09-public-resolved-owner-case-unit]
 ---
 
@@ -89,6 +89,12 @@ derive its body bindings from the original binding occurrences.
 The baseline confirms once-only defaults, one loop binding and
 the initializer-less destructuring error. The original async
 callable still owns suspension and promise adoption.
+[Delivery 07 verification](artifacts/async-destructured-loop-vars-delivery.md)
+accepts `308a161e` for initialized destructured vars and immediate
+C-style loop initializers. The native writer now handles membership
+expressions in these initializers, including in stripped output.
+Catch-name overlaps, duplicate direct functions, generator callables
+and typed formal projections through array iteration remain open.
 
 Luna completed the source and fixture intake. Sol independently checked
 the source and Book pins, existing predicate and assertion paths, and
