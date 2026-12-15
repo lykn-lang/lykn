@@ -471,3 +471,65 @@ In the preceding finite-C1 section, “57 terminal histories per mode” should
 read 57 total mode-qualified receiver keys and terminal reads across all three
 modes, 19 per mode. The receipt records 57 initial-zero reads plus 57 terminal
 reads total. The 17 sends per mode remain correct.
+
+## C2 source review and remaining A/B census
+
+I inspected the exact product diff at `4d3cca7aba5a88c2a0b23488155bdf72a0160d22`
+against issued iteration07 and pinned upstream. The frozen request route emits
+`htmx:confirm` before native dialogs, closes `issueRequest` over the actual
+request values and Event, re-enters without a second confirm event, and honors
+its `skipConfirmation` Boolean. It then handles native prompt cancellation or
+accepted empty text, followed by native confirmation, before headers and value
+collection. `HX-Prompt` is added after `hx-headers` when the response is not
+undefined, including an accepted empty string. I found no source mismatch in
+this path. This is source review only; native prompt remains gated on root's
+approved prompt-capable reference proof and candidate run. Sync/queue behavior
+remains Slice06; exact `htmx.on/off` caller coverage remains API09.
+
+The 22-check packet at exact `2d1b968d` has declared A witness keys for
+`parameters.js:12,18,68,75`, `hx-params.js:65`, and
+`hx-include.js:24,296,311,438`; the external-form repeated-value check is a
+supplemental selector witness. The separate C1 packet observes native
+`parameters.js:203,220,231,337,365` behavior, with the native GET body limit at
+203 kept distinct from the original mocked-body assertion. The B packet has
+seven declared keys: `hx-vals.js:11,78,91`, `hx-vars.js:11`, and
+`hx-headers.js:11,57,69`. API567/587 are additional public-value witnesses,
+outside the 143 primary denominator; API567 uses the documented processed
+plain-form/type=button adaptation. None of these bounded packets closes RV-01,
+RV-02, or RV-03.
+
+The remaining primary declaration IDs without a dedicated A/B witness key in
+the 2d1b packet are:
+
+| Source file | Remaining primary lines | Unexecuted discriminators to retain |
+| --- | --- | --- |
+| `core/parameters.js` | 24, 32, 40, 47, 54, 61, 82, 88, 96, 104, 112, 120, 127, 144, 161, 173, 185, 193, 203, 220, 231, 247, 254, 284, 292, 300, 318, 337, 365, 392 | Empty repeated values; include/form order and dedup; focused submit-button and submit-input values; focus-within/out clearing; nested-child click; actual GET query and POST order; disabled-fieldset and real form-associated `formdata`; null and URLSearchParams proxy coercion. C1 separately records 203/220/231/337/365; preserve 203's native GET-body limitation and API09 ownership at 392. |
+| `attributes/hx-include.js` | 11, 37, 53, 66, 79, 95, 111, 126, 139, 152, 165, 177, 207, 237, 252, 269, 282, 326, 348, 370, 394, 418, 456, 478, 500 | Self inclusion, GET boundary, same-name form priority, control-identity dedup, external controls/checkbox/file/select, aliases and descendants; composite/nested/wrapped selector boundaries; nested inheritance and exact token/ancestor-stop behavior. Line165 asserts request completion, not file transmission. |
+| `attributes/hx-params.js` | 11, 29, 47, 83 | `none`, `*`, allow-list and `data-hx-params`; retain filter-specific alias/identity and complete wire values. |
+| `attributes/hx-vals.js` | 23, 35, 48, 65, 104, 116, 128, 140, 153, 166, 179, 192, 204, 221, 238, 255, 272, 295, 318, 330, 344, 356, 368 | Braced/multiple/object coercion; js/javascript evaluation and allowEval events; inheritance/unset; precedence against vars/inputs; real Event and delayed Event; null/object conversion and `this` owner. |
+| `attributes/hx-vars.js` | 23, 35, 48, 61, 74, 87, 104, 121, 138, 155 | Braced/multiple values, inheritance/unset, input precedence and the literal `hx-vals` evaluation-error body in the vars suite. |
+| `attributes/hx-headers.js` | 22, 33, 45, 81, 92, 103, 115, 127, 139 | Braced/multiple values, inheritance, event evaluation and separation from parameter values; retain the five non-null prefilled HX header values. |
+
+These line lists are declaration-level remainder pointers, not counts of all
+nested assertions. For full body reconciliation, also retain mixed
+`core/events.js:29,96,115` config mutation, `134` actual SubmitEvent submitter,
+`551` injected error, `570/589` cancellation, and `670` confirm callback; mixed
+`core/ajax.js:368,400,432,472,498,574,816,1021,1038,1055,1072,1089,1106,
+1123,1150,1177,1197,1217,1238,1259,1281,1295,1324,1342`; mixed
+`core/shadowdom.js:430,462,494,534,560,850,1039,1056,1073,1090,1107,1124,
+1141,1168,1195,1215,1235,1257,1271`; and `attributes/hx-get.js:11–140`
+path/cache assertions. The current direct A/B request witnesses do not stand in
+for these form, submitter, associated-control, reset, boosted SubmitEvent,
+ShadowRoot or cache-busting bodies. Core headers14/24/34/44 request fields are
+seen on selected B packets; response-header and history behavior remain their
+07/08 owners.
+
+Keep exact private `htmx._('getInputValues')` and `htmx._('urlEncode')`,
+imperative `htmx.ajax` at parameters392, and exact `htmx.on/off` callers under
+API09 even when public values, real wire data, or native listeners establish
+related behavior. Core events570/589 request cancellation/lock aftermath remain
+Slice06. Do not send the original external URL from `hx-request.js:11`; a
+benign local timeout path belongs to Slice06 and cannot claim the original
+external stimulus. Native GET dropping its body cannot satisfy the original
+mocked-XHR body assertion. No replacement harness or synthetic browser behavior
+is evidence for these cases.
