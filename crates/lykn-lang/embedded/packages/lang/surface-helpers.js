@@ -110,8 +110,8 @@ export function stageOrdinaryFormals(forms, generatedNames) {
     if (node?.type !== "list") return;
     const head = kernelHead(node);
     const paramsIndex = head === "function" ? 2 : head === "=>" ? 1 : -1;
-    if (paramsIndex >= 0 && !asyncTarget && node.values[paramsIndex]?.type === "list") {
-      stageCallable(node, paramsIndex, generatedNames);
+    if (paramsIndex >= 0 && node.values[paramsIndex]?.type === "list") {
+      stageCallable(node, paramsIndex, generatedNames, asyncTarget);
     }
     if (head === "object") {
       for (const field of node.values.slice(1)) {
@@ -128,12 +128,7 @@ export function stageOrdinaryFormals(forms, generatedNames) {
   return forms;
 }
 
-function bodyVarCopies(callable, paramsIndex) {
-  const projection = projectWriterBindings(callable, {
-    observation: true,
-    generateOutput: false,
-    position: paramsIndex === 1 ? "expression" : "statement",
-  });
+function bodyVarCopies(projection) {
   const owner = projection.regions.find((region) => region.kind === "callable");
   if (!owner) return null;
   const parameters = projection.bindings.filter((binding) => binding.region === owner.parameterRegion);
@@ -162,12 +157,52 @@ function bodyVarCopies(callable, paramsIndex) {
   ).map((parameter) => parameter.name);
 }
 
-function stageCallable(callable, paramsIndex, generatedNames) {
+function bodyHasOwnHoist(projection) {
+  const owner = projection.regions.find((region) => region.kind === "callable");
+  if (!owner) return true;
+  const body = projection.regions.find((region) =>
+    region.kind === "function-body" && region.callable === owner.id
+  );
+  if (!body) return true;
+  return projection.bindings.some((binding) =>
+    binding.declarations.some((declaration) =>
+      declaration.declarationKind === "function-declaration" &&
+        declaration.syntaxRegion === body.id ||
+      declaration.declarationKind === "var" &&
+        (binding.region === body.id || declaration.syntaxRegion === body.id)
+    )
+  );
+}
+
+function formalInitializerHasAwait(projection) {
+  const ast = projection.writerAst;
+  const params = ast?.params ?? ast?.expression?.params;
+  if (!Array.isArray(params)) return true;
+  const containsAwait = (node) => {
+    if (!node || typeof node !== "object") return false;
+    if (node.type === "AwaitExpression") return true;
+    if (["FunctionDeclaration", "FunctionExpression", "ArrowFunctionExpression"].includes(node.type)) {
+      return false;
+    }
+    if (Array.isArray(node)) return node.some(containsAwait);
+    return Object.values(node).some(containsAwait);
+  };
+  return params.some(containsAwait);
+}
+
+function stageCallable(callable, paramsIndex, generatedNames, asyncMode = false) {
   const values = callable.values;
   const params = values[paramsIndex].values;
   if (!params.some(objectFormalHasProjection) || params.some((param) => hasIteratorProjection(param))) return;
-  const copyNames = bodyVarCopies(callable, paramsIndex);
+  const projection = projectWriterBindings(callable, {
+    observation: true,
+    generateOutput: false,
+    position: paramsIndex === 1 ? "expression" : "statement",
+  });
+  if (asyncMode && (formalInitializerHasAwait(projection) || bodyHasOwnHoist(projection))) return;
+  const copyNames = bodyVarCopies(projection);
   if (copyNames === null) return;
+  if (asyncMode && copyNames.length > 0) return;
 
   const rawParams = [];
   const initializers = [];
@@ -231,6 +266,11 @@ function stageCallable(callable, paramsIndex, generatedNames) {
     return node;
   }
   const body = values.slice(paramsIndex + 1).map(replaceGuardValues);
+  if (asyncMode) {
+    initializers.push(markKernel(array(sym("block"), ...body)));
+    callable.values = [...values.slice(0, paramsIndex), array(...rawParams), ...initializers];
+    return;
+  }
   const bodyArrow = array(
     sym("=>"),
     array(...copyNames.map((name) => sym(name))),

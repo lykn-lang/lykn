@@ -1,0 +1,92 @@
+(bind events (array))
+(bind contact 5)
+(bind origin "outer")
+(bind thrown (new Error "selector"))
+
+(func mark :args (:string event :any value)
+  :body (events:push event) value)
+
+(macro body-var (name value)
+  `(kernel:var ,name ,value))
+
+(bind inspect
+  (async
+    (func inspect
+      :args ((object (alias :object contact
+                      (object (default :any name (mark "leaf-default" "Ada")))))
+             (default :function after
+               (mark "later-default" (=> () (array name origin))))
+             (rest :any rest-values))
+      :pre (mark "pre" true)
+      :body
+      (bind origin "body")
+      (bind nested (fn () (kernel:var local "nested") local))
+      (events:push (nested))
+      (events:push "before-await")
+      (await (Promise:resolve undefined))
+      (kernel:= name (+ name "!"))
+      (events:push "after-await")
+      (obj :then (fn (:function resolve)
+        (events:push "then-call")
+        (resolve (array (after) origin rest-values arguments:length this:marker)))))))
+
+(bind read-name
+  (async
+    (fn ((object (alias :object contact (object :any name))))
+      (events:push "fn-body")
+      (await (Promise:resolve name)))))
+
+(bind input (obj))
+(Object:define-property input "contact"
+  (obj :get (fn () (mark "get" (obj)))))
+(bind bad-input (obj))
+(Object:define-property bad-input "contact"
+  (obj :get (fn () (events:push "throw-get") (throw thrown))))
+(bind receiver (obj :marker "receiver" :inspect inspect))
+
+(bind pending (receiver:inspect input undefined "extra"))
+(events:push "after-call")
+(pending:then (fn (:any unused) (events:push "settled")))
+(queueMicrotask (fn ()
+  (events:push "tick-1")
+  (queueMicrotask (fn ()
+    (events:push "tick-2")
+    (queueMicrotask (fn () (events:push "tick-3")))))))
+(bind observed (await pending))
+(console:log (JSON:stringify (array "method" observed events inspect:length)))
+
+(await (Promise:resolve undefined))
+(events:splice 0)
+(bind anonymous (read-name (obj :contact (obj :name "anon"))))
+(events:push "after-fn")
+(bind observed-name (await anonymous))
+(console:log (JSON:stringify (array "fn" observed-name events read-name:length)))
+
+(bind observe-rejection
+  (async (fn (:string label :function invoke)
+    (events:splice 0)
+    (try
+      (bind result (invoke))
+      (events:push "returned-promise")
+      (try
+        (await result)
+        (console:log (JSON:stringify (array label "fulfilled" events)))
+        (catch err
+          (console:log (JSON:stringify
+            (array label err:name (= err thrown) events)))))
+      (catch err
+        (console:log (JSON:stringify (array label "sync-throw" err:name events))))))))
+
+(await (observe-rejection "selector" (fn () (receiver:inspect bad-input))))
+(await (observe-rejection "guard" (fn () (receiver:inspect (obj :contact "wrong")))))
+
+(bind kept (obj))
+(bind held-scope "outer-held")
+(bind held
+  (async (func held
+    :args ((object (alias :object kept (object :any value)))
+           (default :function read-held (=> () held-scope)))
+    :body
+    (if true (block (body-var held-scope "hoisted")))
+    (await (Promise:resolve (array value held-scope (read-held)))))))
+(console:log (JSON:stringify (array "held" (await (held (obj :kept (obj :value 7)))))))

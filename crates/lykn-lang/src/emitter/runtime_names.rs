@@ -168,6 +168,8 @@ pub(super) struct NamePlan {
     declaration_regions: Vec<(ScopeId, ScopeId)>,
     callable_regions: HashMap<Vec<usize>, (ScopeId, ScopeId)>,
     parameter_body_var_ids: HashSet<BindingId>,
+    var_declaration_scopes: HashSet<ScopeId>,
+    body_function_declaration_scopes: HashSet<ScopeId>,
     embedded_roots: HashMap<Vec<usize>, Range<usize>>,
     embedded_indices: HashMap<Vec<usize>, Vec<EmbeddedIndex>>,
     opaque: Vec<OpaqueObservation>,
@@ -199,6 +201,15 @@ pub(super) fn parameter_body_copy_names(callable: &SExpr) -> Result<Vec<String>,
     names.sort();
     names.dedup();
     Ok(names)
+}
+
+pub(super) fn async_callable_has_own_body_hoist(callable: &SExpr) -> Result<bool, String> {
+    let plan = NamePlan::build_lexical(std::slice::from_ref(callable))?;
+    let Some((_, body_scope)) = plan.callable_regions.get(&[0][..]) else {
+        return Ok(true);
+    };
+    Ok(plan.var_declaration_scopes.contains(body_scope)
+        || plan.body_function_declaration_scopes.contains(body_scope))
 }
 
 #[derive(Debug)]
@@ -480,6 +491,7 @@ impl NamePlan {
 
     fn declare_var(&mut self, scope: ScopeId, raw: &str, path: &[usize]) -> BindingId {
         let env = self.scopes[scope.0].var_env;
+        self.var_declaration_scopes.insert(env);
         if let Some(id) = self.scopes[env.0].bindings.get(raw).copied() {
             if !self.bindings[id.0].sites.contains(&path.to_vec()) {
                 self.bindings[id.0].sites.push(path.to_vec());
@@ -515,6 +527,7 @@ impl NamePlan {
     }
 
     fn declare_body_function(&mut self, scope: ScopeId, raw: &str, path: &[usize]) -> BindingId {
+        self.body_function_declaration_scopes.insert(scope);
         if self.scopes[scope.0].bindings.contains_key(raw) {
             return self.declare(scope, raw, path);
         }

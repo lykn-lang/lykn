@@ -535,10 +535,7 @@ fn emit_form_inner(
         } => vec![emit_match(target, clauses, ctx, registry)],
         SurfaceForm::Cond { clauses, .. } => vec![emit_cond(clauses, ctx, registry)],
         SurfaceForm::Async { inner, .. } => {
-            // The async callable family retains its existing formal path in
-            // this delivery. Suppress staging only for the directly wrapped
-            // callable; synchronous callables nested in its body still stage.
-            let inner_kernel = emit_form_inner_without_ordinary_staging(inner, ctx, registry);
+            let inner_kernel = emit_form_inner_async_operand(inner, ctx, registry);
             inner_kernel
                 .into_iter()
                 .map(|k| list(vec![atom("async"), k]))
@@ -642,14 +639,14 @@ fn emit_expr(expr: &SExpr, ctx: &mut EmitterContext, registry: &TypeRegistry) ->
 }
 
 fn emit_expr_inner(expr: &SExpr, ctx: &mut EmitterContext, registry: &TypeRegistry) -> SExpr {
-    emit_expr_inner_mode(expr, ctx, registry, true)
+    emit_expr_inner_mode(expr, ctx, registry, CallableStageMode::Synchronous)
 }
 
 fn emit_expr_inner_mode(
     expr: &SExpr,
     ctx: &mut EmitterContext,
     registry: &TypeRegistry,
-    stage_ordinary: bool,
+    callable_mode: CallableStageMode,
 ) -> SExpr {
     match expr {
         SExpr::List { values, span } if !values.is_empty() => {
@@ -785,14 +782,10 @@ fn emit_expr_inner_mode(
                     // expression-form AST regardless of the enclosing context.
                     match crate::classifier::classify_expr(expr) {
                         Ok(surface_form) => {
-                            let emitted = if stage_ordinary {
-                                emit_form_inner(&surface_form, ctx, registry)
+                            let emitted = if callable_mode == CallableStageMode::Asynchronous {
+                                emit_form_inner_async_operand(&surface_form, ctx, registry)
                             } else {
-                                emit_form_inner_without_ordinary_staging(
-                                    &surface_form,
-                                    ctx,
-                                    registry,
-                                )
+                                emit_form_inner(&surface_form, ctx, registry)
                             };
                             if emitted.len() == 1 {
                                 emitted.into_iter().next().unwrap()
@@ -846,14 +839,26 @@ fn emit_expr_inner_mode(
     }
 }
 
-fn emit_form_inner_without_ordinary_staging(
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum CallableStageMode {
+    Synchronous,
+    Asynchronous,
+}
+
+fn emit_form_inner_async_operand(
     form: &SurfaceForm,
     ctx: &mut EmitterContext,
     registry: &TypeRegistry,
 ) -> Vec<SExpr> {
     match form {
         SurfaceForm::Fn { params, body, .. } | SurfaceForm::Lambda { params, body, .. } => {
-            vec![emit_fn_expr_mode(params, body, ctx, registry, false)]
+            vec![emit_fn_expr_mode(
+                params,
+                body,
+                ctx,
+                registry,
+                CallableStageMode::Asynchronous,
+            )]
         }
         SurfaceForm::Func {
             name,
@@ -861,7 +866,15 @@ fn emit_form_inner_without_ordinary_staging(
             clauses,
             span,
             ..
-        } => emit_func_mode(name, *name_span, clauses, *span, ctx, registry, false),
+        } => emit_func_mode(
+            name,
+            *name_span,
+            clauses,
+            *span,
+            ctx,
+            registry,
+            CallableStageMode::Asynchronous,
+        ),
         _ => emit_form_inner(form, ctx, registry),
     }
 }
@@ -984,7 +997,7 @@ fn emit_kernel_children(
         }
         ctx.expr_context = child_use(role, ExprUse::from_expr_context(saved_ctx)).to_expr_context();
         let emitted_child = if head.as_atom() == Some("async") && index == 0 {
-            emit_expr_inner_mode(child, ctx, registry, false)
+            emit_expr_inner_mode(child, ctx, registry, CallableStageMode::Asynchronous)
         } else {
             emit_expr(child, ctx, registry)
         };
@@ -4167,6 +4180,70 @@ fn ordinary_projection_eligible(params: &[ParamShape]) -> bool {
             .any(|param| has_iterator_projection(param, false))
 }
 
+fn contains_current_await_in_formal_default(expr: &SExpr) -> bool {
+    let Some(values) = expr.as_list() else {
+        return false;
+    };
+    let head = values
+        .first()
+        .and_then(SExpr::as_form_head)
+        .unwrap_or_default();
+    let head = head.strip_prefix("kernel:").unwrap_or(head);
+    if matches!(
+        head,
+        "function" | "function*" | "=>" | "lambda" | "fn" | "func" | "genfn" | "genfunc" | "async"
+    ) {
+        return false;
+    }
+    if head == "await" {
+        return true;
+    }
+    if head == "object" {
+        return values
+            .iter()
+            .skip(1)
+            .any(|property| match object_property_role(property) {
+                ObjectPropertyRole::Shorthand => false,
+                ObjectPropertyRole::Value => contains_current_await_in_formal_default(property),
+                ObjectPropertyRole::Pair => property
+                    .as_list()
+                    .and_then(|parts| parts.get(1))
+                    .is_some_and(contains_current_await_in_formal_default),
+                ObjectPropertyRole::Dynamic => property.as_list().is_some_and(|parts| {
+                    parts
+                        .iter()
+                        .take(2)
+                        .any(contains_current_await_in_formal_default)
+                }),
+                ObjectPropertyRole::Computed => property.as_list().is_some_and(|parts| {
+                    parts
+                        .first()
+                        .and_then(SExpr::as_list)
+                        .and_then(|marker| marker.get(1))
+                        .is_some_and(contains_current_await_in_formal_default)
+                        || parts
+                            .get(1)
+                            .is_some_and(contains_current_await_in_formal_default)
+                }),
+            });
+    }
+    values.iter().any(contains_current_await_in_formal_default)
+}
+
+fn params_have_await_in_default(params: &[ParamShape]) -> bool {
+    params
+        .iter()
+        .flat_map(ParamShape::typed_params)
+        .filter_map(|param| param.default_value.as_ref())
+        .any(contains_current_await_in_formal_default)
+}
+
+fn body_has_use_strict_directive(body: &[SExpr]) -> bool {
+    body.iter()
+        .take_while(|expr| matches!(expr, SExpr::String { .. }))
+        .any(|expr| matches!(expr, SExpr::String { value, .. } if value == "use strict"))
+}
+
 fn bind_one_object_property(owner: &SExpr, property: SExpr, out: &mut Vec<SExpr>) {
     out.push(list(vec![
         atom("const"),
@@ -4312,6 +4389,7 @@ fn stage_ordinary_callable(
     parameter_check_count: usize,
     ctx: &mut EmitterContext,
     func_name: &str,
+    mode: CallableStageMode,
 ) -> SExpr {
     let Some(values) = callable.as_list() else {
         return callable;
@@ -4327,12 +4405,34 @@ fn stage_ordinary_callable(
         return callable;
     }
 
-    let body_copies = match super::runtime_names::parameter_body_copy_names(&callable) {
-        Ok(names) => names,
-        Err(message) => {
-            ctx.record_fatal(codegen_error(message, callable.span()));
+    if mode == CallableStageMode::Asynchronous {
+        let body_after_formals = values.get(params_index + 1..).unwrap_or_default();
+        if params_have_await_in_default(params) || body_has_use_strict_directive(body_after_formals)
+        {
             return callable;
         }
+        let has_own_body_hoist =
+            match super::runtime_names::async_callable_has_own_body_hoist(&callable) {
+                Ok(has_hoist) => has_hoist,
+                Err(message) => {
+                    ctx.record_fatal(codegen_error(message, callable.span()));
+                    return callable;
+                }
+            };
+        if has_own_body_hoist {
+            return callable;
+        }
+    }
+    let body_copies = if mode == CallableStageMode::Synchronous {
+        match super::runtime_names::parameter_body_copy_names(&callable) {
+            Ok(names) => names,
+            Err(message) => {
+                ctx.record_fatal(codegen_error(message, callable.span()));
+                return callable;
+            }
+        }
+    } else {
+        Vec::new()
     };
 
     let mut raw_formals = Vec::with_capacity(params.len() + 1);
@@ -4414,22 +4514,26 @@ fn stage_ordinary_callable(
             .cloned(),
     );
     inner_body.extend(values.iter().skip(body_start).cloned());
-    let body_copy_params = body_copies
-        .iter()
-        .map(|name| atom(name))
-        .collect::<Vec<_>>();
-    let body_copy_args = body_copies
-        .iter()
-        .map(|name| atom(name))
-        .collect::<Vec<_>>();
-    let body_arrow = list(vec![
-        atom("=>"),
-        list(body_copy_params),
-        list([vec![atom("block")], inner_body].concat()),
-    ]);
-    let body_call = list([vec![body_arrow], body_copy_args].concat());
     let mut outer_body = initializers;
-    outer_body.push(list(vec![atom("return"), body_call]));
+    if mode == CallableStageMode::Asynchronous {
+        outer_body.push(list([vec![atom("block")], inner_body].concat()));
+    } else {
+        let body_copy_params = body_copies
+            .iter()
+            .map(|name| atom(name))
+            .collect::<Vec<_>>();
+        let body_copy_args = body_copies
+            .iter()
+            .map(|name| atom(name))
+            .collect::<Vec<_>>();
+        let body_arrow = list(vec![
+            atom("=>"),
+            list(body_copy_params),
+            list([vec![atom("block")], inner_body].concat()),
+        ]);
+        let body_call = list([vec![body_arrow], body_copy_args].concat());
+        outer_body.push(list(vec![atom("return"), body_call]));
+    }
 
     let mut output = values[..params_index].to_vec();
     output.push(list(raw_formals));
@@ -4447,7 +4551,7 @@ fn emit_fn_expr(
     ctx: &mut EmitterContext,
     registry: &TypeRegistry,
 ) -> SExpr {
-    emit_fn_expr_mode(params, body, ctx, registry, true)
+    emit_fn_expr_mode(params, body, ctx, registry, CallableStageMode::Synchronous)
 }
 
 fn emit_fn_expr_mode(
@@ -4455,7 +4559,7 @@ fn emit_fn_expr_mode(
     body: &[SExpr],
     ctx: &mut EmitterContext,
     registry: &TypeRegistry,
-    stage_ordinary: bool,
+    mode: CallableStageMode,
 ) -> SExpr {
     let saved_direct_region = ctx.direct_return_region;
     ctx.direct_return_region = false;
@@ -4509,7 +4613,7 @@ fn emit_fn_expr_mode(
     }
     ctx.direct_return_region = saved_direct_region;
     let callable = list(items);
-    if stage_ordinary && !ctx.strip_assertions && ordinary_projection_eligible(params) {
+    if !ctx.strip_assertions && ordinary_projection_eligible(params) {
         stage_ordinary_callable(
             callable,
             params,
@@ -4517,6 +4621,7 @@ fn emit_fn_expr_mode(
             parameter_check_count,
             ctx,
             "anonymous",
+            mode,
         )
     } else {
         callable
@@ -4539,7 +4644,15 @@ fn emit_func(
     ctx: &mut EmitterContext,
     registry: &TypeRegistry,
 ) -> Vec<SExpr> {
-    emit_func_mode(name, _name_span, clauses, span, ctx, registry, true)
+    emit_func_mode(
+        name,
+        _name_span,
+        clauses,
+        span,
+        ctx,
+        registry,
+        CallableStageMode::Synchronous,
+    )
 }
 
 fn emit_func_mode(
@@ -4549,7 +4662,7 @@ fn emit_func_mode(
     span: Span,
     ctx: &mut EmitterContext,
     registry: &TypeRegistry,
-    stage_ordinary: bool,
+    mode: CallableStageMode,
 ) -> Vec<SExpr> {
     if let Some(parameter_span) =
         crate::classifier::forms::multi_clause_simple_default_rest(clauses)
@@ -4567,7 +4680,7 @@ fn emit_func_mode(
             span,
             ctx,
             registry,
-            stage_ordinary,
+            mode,
         )]
     } else {
         vec![emit_func_multi(name, clauses, span, ctx, registry)]
@@ -4580,7 +4693,7 @@ fn emit_func_single_mode(
     _span: Span,
     ctx: &mut EmitterContext,
     registry: &TypeRegistry,
-    stage_ordinary: bool,
+    mode: CallableStageMode,
 ) -> SExpr {
     let prepared: Vec<_> = clause
         .args
@@ -4760,7 +4873,7 @@ fn emit_func_single_mode(
     }
 
     let callable = list(items);
-    if stage_ordinary && !ctx.strip_assertions && ordinary_projection_eligible(&clause.args) {
+    if !ctx.strip_assertions && ordinary_projection_eligible(&clause.args) {
         stage_ordinary_callable(
             callable,
             &clause.args,
@@ -4768,6 +4881,7 @@ fn emit_func_single_mode(
             parameter_check_count,
             ctx,
             name,
+            mode,
         )
     } else {
         callable

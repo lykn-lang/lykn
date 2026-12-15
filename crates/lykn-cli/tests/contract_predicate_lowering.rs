@@ -800,7 +800,7 @@ fn ordinary_formal_boundary_fixture_preserves_staging_and_stripping() {
 }
 
 #[test]
-fn async_nested_formal_keeps_its_existing_parameter_path() {
+fn async_nested_formal_stages_without_moving_await() {
     const SOURCE: &str = r#"
 (bind async-probe
   (async
@@ -839,8 +839,9 @@ fn async_nested_formal_keeps_its_existing_parameter_path() {
     );
     let javascript = std::fs::read_to_string(&output_path).expect("read async JavaScript");
     assert!(
-        javascript.contains("async function asyncProbe({contact: {value}})"),
-        "async callable should retain its existing formal path:\n{javascript}"
+        javascript.contains("async function asyncProbe(raw_arg")
+            && javascript.contains("return await Promise.resolve(value)"),
+        "async callable should stage formals while retaining its await body:\n{javascript}"
     );
     let run = execute(
         Command::new("deno")
@@ -929,4 +930,388 @@ fn ordinary_staging_keeps_adjacent_array_iterator_order() {
         String::from_utf8_lossy(&run.stdout),
         "[\"TypeError\",[\"open\",\"next\",\"close\"]]\n"
     );
+}
+
+#[test]
+fn async_formal_boundary_fixture_preserves_promise_order_and_stripping() {
+    const DENO_ARGS: &[&str] = &[
+        "run",
+        "--no-config",
+        "--cached-only",
+        "--no-npm",
+        "--no-remote",
+        "--deny-net",
+        "--no-prompt",
+    ];
+    let checked = json!([
+        [
+            "method",
+            [["Ada!", "outer"], "body", ["extra"], 3, "receiver"],
+            [
+                "get",
+                "leaf-default",
+                "later-default",
+                "pre",
+                "nested",
+                "before-await",
+                "after-call",
+                "after-await",
+                "tick-1",
+                "then-call",
+                "tick-2",
+                "settled"
+            ],
+            1
+        ],
+        ["fn", "anon", ["fn-body", "after-fn"], 1],
+        ["selector", "Error", true, ["throw-get", "returned-promise"]],
+        [
+            "guard",
+            "TypeError",
+            false,
+            ["leaf-default", "later-default", "returned-promise"]
+        ],
+        ["held", [7, "hoisted", "outer-held"]]
+    ]);
+    let stripped = json!([
+        [
+            "method",
+            [["Ada!", "outer"], "body", ["extra"], 3, "receiver"],
+            [
+                "get",
+                "leaf-default",
+                "later-default",
+                "nested",
+                "before-await",
+                "after-call",
+                "after-await",
+                "tick-1",
+                "then-call",
+                "tick-2",
+                "settled"
+            ],
+            1
+        ],
+        ["fn", "anon", ["fn-body", "after-fn"], 1],
+        ["selector", "Error", true, ["throw-get", "returned-promise"]],
+        [
+            "guard",
+            "fulfilled",
+            [
+                "leaf-default",
+                "later-default",
+                "nested",
+                "before-await",
+                "returned-promise",
+                "after-await",
+                "then-call"
+            ]
+        ],
+        ["held", [7, "hoisted", "outer-held"]]
+    ]);
+    let source_path = Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../../test/fixtures/async-formal-boundaries.lykn");
+    for (name, strip_assertions, expected) in
+        [("checked", false, checked), ("stripped", true, stripped)]
+    {
+        let temp = TempDir::new().expect("create async formal boundary run");
+        let output_path = temp.path().join("async-formal-boundaries.js");
+        let mut compile = Command::new(env!("CARGO_BIN_EXE_lykn"));
+        compile.current_dir(temp.path()).arg("compile");
+        if strip_assertions {
+            compile.arg("--strip-assertions");
+        }
+        let compiled = execute(compile.arg(&source_path).arg("-o").arg(&output_path))
+            .unwrap_or_else(|error| panic!("{name} async compile did not start: {error}"));
+        assert_eq!(
+            compiled.status.code(),
+            Some(0),
+            "{name} async compile failed: {}",
+            String::from_utf8_lossy(&compiled.stderr)
+        );
+        let javascript = std::fs::read_to_string(&output_path).expect("read async JavaScript");
+        if strip_assertions {
+            assert!(
+                javascript
+                    .contains("const inspect = async function inspect({contact: {name = mark")
+                    && javascript.contains("const held = async function held({kept: {value}}"),
+                "stripped async callables should retain the original formal path:\n{javascript}"
+            );
+        } else {
+            assert!(
+                javascript.contains("const inspect = async function inspect(raw_arg")
+                    && javascript.contains("const readName = async (raw_arg")
+                    && javascript.contains("const held = async function held({kept: {value}}"),
+                "eligible async functions should stage in-place while the hoisted case stays held:\n{javascript}"
+            );
+        }
+        let run = execute(
+            Command::new("deno")
+                .current_dir(temp.path())
+                .args(DENO_ARGS)
+                .arg(&output_path),
+        )
+        .unwrap_or_else(|error| panic!("{name} async runtime did not start: {error}"));
+        assert_eq!(
+            run.status.code(),
+            Some(0),
+            "{name} async runtime failed: {}",
+            String::from_utf8_lossy(&run.stderr)
+        );
+        assert!(
+            run.stderr.is_empty(),
+            "{name} async Deno stderr: {:?}",
+            run.stderr
+        );
+        let records = String::from_utf8_lossy(&run.stdout)
+            .lines()
+            .map(|line| serde_json::from_str::<Value>(line).expect("parse async observation"))
+            .collect::<Vec<_>>();
+        assert_eq!(Value::Array(records), expected, "{name} async runtime");
+    }
+}
+
+#[test]
+fn async_formal_await_and_directive_controls_keep_original_admission() {
+    const DENO_ARGS: &[&str] = &[
+        "run",
+        "--no-config",
+        "--cached-only",
+        "--no-npm",
+        "--no-remote",
+        "--deny-net",
+        "--no-prompt",
+    ];
+    let fixture_root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../test/fixtures");
+    let controls = [
+        (
+            "await-default",
+            fixture_root.join("async-await-default-control.lykn"),
+            None,
+        ),
+        (
+            "nested-async-default",
+            fixture_root.join("async-nested-default-control.lykn"),
+            Some("[\"Ada\",7]\n"),
+        ),
+    ];
+    for (name, source_path, expected_stdout) in controls {
+        let temp = TempDir::new().expect("create async formal admission control");
+        let output_path = temp.path().join("async-formal-control.js");
+        let compiled = execute(
+            Command::new(env!("CARGO_BIN_EXE_lykn"))
+                .current_dir(temp.path())
+                .arg("compile")
+                .arg(source_path)
+                .arg("-o")
+                .arg(&output_path),
+        )
+        .unwrap_or_else(|error| panic!("{name} native compile did not start: {error}"));
+        assert_eq!(
+            compiled.status.code(),
+            Some(0),
+            "{name} native compile failed: {}",
+            String::from_utf8_lossy(&compiled.stderr)
+        );
+        let javascript =
+            std::fs::read_to_string(&output_path).expect("read async admission-control JS");
+        let run = execute(
+            Command::new("deno")
+                .current_dir(temp.path())
+                .args(DENO_ARGS)
+                .arg(&output_path),
+        )
+        .unwrap_or_else(|error| panic!("{name} runtime did not start: {error}"));
+        match expected_stdout {
+            Some(expected) => {
+                assert_eq!(run.status.code(), Some(0), "{name}: {:?}", run.stderr);
+                assert_eq!(String::from_utf8_lossy(&run.stdout), expected);
+                assert!(run.stderr.is_empty(), "{name}: {:?}", run.stderr);
+                assert!(
+                    javascript.contains("async function valid(raw_arg"),
+                    "a nested async default should not hold its enclosing callable:\n{javascript}"
+                );
+            }
+            None => {
+                assert_ne!(
+                    run.status.code(),
+                    Some(0),
+                    "{name} should retain SyntaxError"
+                );
+                assert!(run.stdout.is_empty(), "{name}: {:?}", run.stdout);
+                assert!(
+                    String::from_utf8_lossy(&run.stderr).contains("SyntaxError"),
+                    "{name} should fail with SyntaxError: {:?}",
+                    run.stderr
+                );
+                assert!(
+                    javascript.contains("async function invalid({contact: {name}}")
+                        && javascript.contains("later = await Promise.resolve(7)"),
+                    "a direct formal await should retain the old signature path:\n{javascript}"
+                );
+            }
+        }
+    }
+
+    const OBJECT_KEY_SOURCE: &str = r#"
+(bind contact (obj))
+(bind key-probe
+  (async
+    (func key-probe
+      :args ((object (alias :object contact (object :any value)))
+             (default :object metadata (object (await 5))))
+      :body (get metadata :await))))
+(console:log (await (key-probe (obj :contact (obj :value 1)))))
+"#;
+    let temp = TempDir::new().expect("create await-key control");
+    let source_path = temp.path().join("await-key.lykn");
+    let output_path = temp.path().join("await-key.js");
+    std::fs::write(&source_path, OBJECT_KEY_SOURCE).expect("write await-key Lykn source");
+    let compiled = execute(
+        Command::new(env!("CARGO_BIN_EXE_lykn"))
+            .current_dir(temp.path())
+            .arg("compile")
+            .arg(&source_path)
+            .arg("-o")
+            .arg(&output_path),
+    )
+    .expect("await-key native compile starts");
+    assert_eq!(
+        compiled.status.code(),
+        Some(0),
+        "await-key compile failed: {}",
+        String::from_utf8_lossy(&compiled.stderr)
+    );
+    let javascript = std::fs::read_to_string(&output_path).expect("read await-key JavaScript");
+    assert!(
+        javascript.contains("async function keyProbe(raw_arg"),
+        "a static object key named await should not suppress staging:\n{javascript}"
+    );
+    let run = execute(
+        Command::new("deno")
+            .current_dir(temp.path())
+            .args(DENO_ARGS)
+            .arg(&output_path),
+    )
+    .expect("await-key runtime starts");
+    assert_eq!(
+        run.status.code(),
+        Some(0),
+        "await-key runtime failed: {}",
+        String::from_utf8_lossy(&run.stderr)
+    );
+    assert_eq!(String::from_utf8_lossy(&run.stdout), "5\n");
+
+    const STRICT_SOURCE: &str = r#"
+(bind contact (obj))
+(bind strict-probe
+  (async
+    (func strict-probe
+      :args ((object (alias :object contact (object :any value))))
+      :body "use strict"
+            (await (Promise:resolve value)))))
+(console:log (await (strict-probe (obj :contact (obj :value 1)))))
+"#;
+    for (name, strip_assertions) in [("checked", false), ("stripped", true)] {
+        let temp = TempDir::new().expect("create strict directive admission control");
+        let source_path = temp.path().join("strict-directive.lykn");
+        let output_path = temp.path().join("strict-directive.js");
+        std::fs::write(&source_path, STRICT_SOURCE).expect("write strict Lykn control");
+        let mut compile = Command::new(env!("CARGO_BIN_EXE_lykn"));
+        compile.current_dir(temp.path()).arg("compile");
+        if strip_assertions {
+            compile.arg("--strip-assertions");
+        }
+        let compiled = execute(compile.arg(&source_path).arg("-o").arg(&output_path))
+            .expect("strict directive native compile starts");
+        assert_eq!(
+            compiled.status.code(),
+            Some(0),
+            "{name} strict directive compile failed: {}",
+            String::from_utf8_lossy(&compiled.stderr)
+        );
+        let javascript = std::fs::read_to_string(&output_path).expect("read strict JavaScript");
+        assert!(
+            javascript.contains("async function strictProbe({contact: {value}})")
+                && javascript.contains("\"use strict\";"),
+            "{name} strict callable should retain its original non-simple formal:\n{javascript}"
+        );
+        let run = execute(
+            Command::new("deno")
+                .current_dir(temp.path())
+                .args(DENO_ARGS)
+                .arg(&output_path),
+        )
+        .expect("strict directive runtime starts");
+        assert_ne!(
+            run.status.code(),
+            Some(0),
+            "{name} strict directive should remain a SyntaxError"
+        );
+        assert!(run.stdout.is_empty());
+        assert!(String::from_utf8_lossy(&run.stderr).contains("SyntaxError"));
+    }
+}
+
+#[test]
+fn async_direct_body_function_declaration_keeps_original_formals() {
+    const SOURCE: &str = r#"
+(bind contact (obj))
+(bind inspect
+  (async
+    (func inspect
+      :args ((object (alias :object contact (object :number value))))
+      :body
+      (func helper :args (:number input) :body input)
+      (await (Promise:resolve (helper value))))))
+(console:log (await (inspect (obj :contact (obj :value 7)))))
+"#;
+    const DENO_ARGS: &[&str] = &[
+        "run",
+        "--no-config",
+        "--cached-only",
+        "--no-npm",
+        "--no-remote",
+        "--deny-net",
+        "--no-prompt",
+    ];
+    let temp = TempDir::new().expect("create async function-hoist control");
+    let source_path = temp.path().join("async-function-hoist.lykn");
+    let output_path = temp.path().join("async-function-hoist.js");
+    std::fs::write(&source_path, SOURCE).expect("write async function-hoist Lykn source");
+    let compiled = execute(
+        Command::new(env!("CARGO_BIN_EXE_lykn"))
+            .current_dir(temp.path())
+            .arg("compile")
+            .arg(&source_path)
+            .arg("-o")
+            .arg(&output_path),
+    )
+    .expect("native async function-hoist compile starts");
+    assert_eq!(
+        compiled.status.code(),
+        Some(0),
+        "async function-hoist compile failed: {}",
+        String::from_utf8_lossy(&compiled.stderr)
+    );
+    let javascript = std::fs::read_to_string(&output_path).expect("read async function-hoist JS");
+    assert!(
+        javascript.contains("const inspect = async function inspect({contact: {value}})"),
+        "an own direct body function declaration should hold staging:\n{javascript}"
+    );
+    let run = execute(
+        Command::new("deno")
+            .current_dir(temp.path())
+            .args(DENO_ARGS)
+            .arg(&output_path),
+    )
+    .expect("async function-hoist runtime starts");
+    assert_eq!(
+        run.status.code(),
+        Some(0),
+        "async function-hoist runtime failed: {}",
+        String::from_utf8_lossy(&run.stderr)
+    );
+    assert_eq!(String::from_utf8_lossy(&run.stdout), "7\n");
+    assert!(run.stderr.is_empty());
 }

@@ -1,0 +1,8 @@
+(bind contact 5)
+(bind valid
+  (async
+    (func valid
+      :args ((object (alias :object contact (object :any name)))
+             (default :function later (async (=> () (await (Promise:resolve 7))))))
+      :body (array name (await (later))))))
+(console:log (JSON:stringify (await (valid (obj :contact (obj :name "Ada"))))))
