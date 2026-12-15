@@ -2,7 +2,7 @@
 project: project09-htmx-port
 arc: 03
 status: active
-version: "1.10"
+version: "1.11"
 planned-release: null
 ---
 
@@ -80,7 +80,7 @@ real escalation, not authority to reset by renaming.
 | [01 DOM process lifecycle](slice01-dom-process-lifecycle/slice-plan.md) | Closed locally at1539449b; six independently accepted bounded rows. Startup/process/disable/ordinary-target capability; exact upstream assertion partials retained in child reconciliation. |
 | [02 DOM queries and inheritance](slice02-dom-queries-and-inheritance/slice-plan.md) | Closed locally at388ce367: six independently accepted bounded rows,27-declaration map and101-action primary evidence, retaining all failed attempts and future owners. Extended queries and actual target/select/swap inheritance include local/global/host boundaries. |
 | [03 Configuration and startup](slice03-configuration-and-startup/slice-plan.md) | Closed locally at57b91: six independently accepted bounded rows,36 exact defaults, actual mutable meta/style policy and ordinary wildcard lifecycle. Source-shaped22-record dispositions retain exact case222/public API09, load/revealed11 and schema-only policy owners. |
-| [04 Ordinary trigger language and activation](slice04-trigger-language-and-activation/slice-plan.md) | Operator approved one fixture-only sixth round after the recorded98d2 hold: export repair, both real HTTP driver graphs and15 in-app changed replays. Prior five passes and bounded proofs retained; all six TR rows and45+15 reconciliation remain open. Timed11 follows independent accepted04. |
+| [04 Ordinary trigger language and activation](slice04-trigger-language-and-activation/slice-plan.md) | Held after approved sixth round at5eb: export/link repair and exact gates pass; all15 pages ran, case111 remains34/37 in each mode despite complete final endpoint history. Another decision is required for the proposed fixture protocol check. All six TR rows and45+15 reconciliation remain open; timed11 awaits accepted04. |
 | [11 Timed and viewport trigger delivery](slice11-timed-and-viewport-triggers/slice-plan.md) | Execute immediately after04, before05: delay/throttle/load/poll/reveal/intersect and their23 trigger declarations, plus S01/S03 timed follow-through. Numeric directory order is not dependency order. |
 | 05 Request values and validation | Include/params/vals/vars, full FormData proxy/coercion, validation/multipart, request/headers/confirm/prompt and public values composition. |
 | 06 Request scheduling and failure | Sync/queue/abort/timeout/network errors, indicators/disabled elements, URL/config security and full lifecycle/error semantics. |
@@ -139,6 +139,11 @@ affected rows, owner and re-entry input; continue independent ready scope first.
 No missing evidence is converted into product parity or a justified no-op.
 
 ## Version history
+
+- v1.11, 2026-12-14: Record S04 iteration06's verified export repair and real
+  graph/gate passes, plus330/339 actual replay. Preserve nine failed ancillary
+  checks and complete final raw state separately; no product defect is inferred.
+  Further fixture protocol work requires an explicit decision; no seventh pass.
 
 - v1.10, 2026-12-14: Record explicit Operator approval of one fixture-only
   iteration06 for S04's export/link/replay correction. Preserve the exhausted

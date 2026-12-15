@@ -702,3 +702,91 @@ whose independently staged hashes match the previous product bytes. These
 two checks directly demonstrate a pre-browser gate that detects this exact
 failure. I stopped the disposable fixture when both checks completed. No
 tracked source was edited and no failed browser case was credited.
+
+## Approved export-only iteration06 and full in-app replay
+
+The Operator's one-round approval and iteration prompt are recorded in
+planning `ba34ecfd0b1d1ccad29349b21429644b74215862`. Candidate
+`5eb2677ad25af4976ba4fd84e96dccc7bdd65e75` adds the existing function to
+the runner's final export form. I independently inspected the full delta
+from `98d2bfd7` and found one line in `examples/htmx/arc03-trigger/runner.lykn`.
+Both drivers, the changed-case bodies, and the product are unchanged.
+
+I independently fetched the actual assets from the frozen loopback server
+at 8118 and checked raw SHA256 digests. Runner
+`a83789b45ab476f17df180a86c68364dadd84942a659ece2dc9d9713cf04a6b4`, cases
+`9130a257e262398e6e0174f4915aff26e031e256baaa1098e9c9ec55ce5179cd`,
+global driver `6669e22d78bb34a02a7b137da1f93910bb8542cb0a05f2ae66fd4fd913bcfbab`,
+ESM driver `daa0f871c42e6b0d65f1136d31249f7f403855c3a7aebe9df1c0a18cb0df5cbc`.
+The actual staged mod/runtime, genuine classic IIFE and pinned upstream
+bytes retained their previously recorded hashes.
+
+Pinned Deno2.9.6 bundled both complete HTTP module graphs using targeted
+loopback reload and `--allow-import=127.0.0.1:8118`, with no externals.
+Global linked three modules, exit0, SHA256
+`15757b90cb1485221a251d9424760b9a1f6f091aba3a8de4a59a01d9a1442ce4`.
+ESM linked five modules including the real package mod/runtime, exit0,
+SHA256 `d9adae7bffa1e92c1fed2dcb004cc0cc20fd7521b8de04364261f251aac6b8ef`.
+The named export defect is resolved at the served module boundary.
+
+Independent direct preflight of all15 `s04-changed-p06-{upstream,esm,global}`
+receiver keys found count0 and null requests. In the in-app browser I made
+one native Run click per exact case URL, with no repeats or submissions.
+The fixture executed 4/4/8/8/8 authored DOM input clicks per mode. I compared
+each case's computed assertion vectors across upstream2.0.11, packaged
+ESM and genuine classic. All three vectors matched, including failures.
+
+| Source case | Per-mode result | Passed / executed | Final real GET count |
+| --- | --- | --- | --- |
+| 20 | Complete | 13/13 | 1 |
+| 43 | Complete | 13/13 | 1 |
+| 68 | Complete | 25/25 | 2 |
+| 111 | Failed | 34/37 | 4 |
+| 154 | Complete | 25/25 | 2 |
+
+Twelve complete pages and three failed pages. Actual denominator 339
+assertions, 330 passed, nine failed. The forecast342 assumed 38 checks for
+case111; the actual emitted and executed count is37 in all three modes.
+Case111 positive synchronous `htmx:configRequest` owner order was a,b and
+then a,b,a,b. Its real target displayed `Requests: 1`, `Requests: 2`,
+`Requests: 3` and `Requests: 4` at the four response checkpoints. Its zero
+and unchanged click histories matched, and the first manual release composite
+passed. The same three observations failed in each mode.
+
+- `wire-owner-pair-first` saw only owner a in the pre-release history.
+- `wire-owner-pair-final` saw owners a,b,a in the next pre-release history.
+- `final-pair-released` returned false. This source expression also requires
+  the earlier `fourth-count` wait to have observed four requests, so its
+  failure does not independently establish a failed manual release.
+
+Independent final reads of the15 actual receiver keys confirmed 30 GETs,
+all with `HX-Request: true`. For all three case111 runs `/history` returned
+the four true requests in a,b,a,b order; all four `holdRelease` values were
+`manual`, with target `arc03-changed-target`, empty body and the exact
+mode/run/case URL. Raw JSON was retained in the root gate directory as
+`p06-history-{upstream,esm,global}-111.json` and `p06-post-*.json`. The history
+SHA256 for upstream was
+`b8162a6b6fc340e272a75c5f450cf68be72a4b5081aeff98ef725b0a810b497f`, ESM
+`490d584576569c95d82aeb1139f28295654304cb2db5ebfa3acc657cebf3ee1e`, classic
+`2a7df31ba5e71c49b7502edfae3330046c8cf39f1fb6738a93ce68df58768121`.
+
+The frozen runner waits up to five seconds for both simultaneous same-URL
+GETs to reach the server before releasing either response. The compiled
+server awaits the gate before constructing its Response, including the
+`Cache-Control: no-store` header. The observations fit a same-URL browser
+transport serialization boundary. Chromium documents cache locking by URL.
+This is a plausible mechanism, unconfirmed for this test because no controlled
+transport comparison ran. [Chromium network request lifecycle](https://chromium.googlesource.com/chromium/src/%2Bshow/accb28ab5/net/docs/life-of-a-url-request.md)
+
+Preserve both early history failures. The upstream
+source at line111 observes final response text2 and4 after each response
+flush, with two exact same-URL owners. The fixture adds intermediate real
+pending and release controls to adapt that test.
+
+On the exact clean detached candidate my standalone `make test-suite`
+started with no staged dist and passed1662 tests/76 steps, exit0. Canonical
+`make check` passed build/lint,1662 tests/76 steps and482 documentation tests,
+exit0, and left the checkout clean. Logs `s04-5eb2677a-no-dist-test-suite.log`
+and `s04-5eb2677a-make-check.log` are in the root gate directory. These gates
+and the resolved linkage do not satisfy the failed integrated witness.
+No follow-up source edit, rerun or adjusted oracle was executed.

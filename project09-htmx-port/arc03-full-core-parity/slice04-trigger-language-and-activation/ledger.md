@@ -18,3 +18,9 @@ Operator resolution on resumption: one fixture-only sixth round is explicitly
 approved for the missing export, both HTTP graph checks and15 in-app replays.
 Iteration06 preserves the five prior passes; all six rows remain open pending
 their full original evidence and independent acceptance.
+
+Iteration06 has now returned at5eb2677a. Export/linkage and exact stock gates
+pass, but case111 remains34/37 in each mode (aggregate330/339, nine failures).
+Complete final raw history/manual releases do not erase those pre-release
+assertion failures. All rows remain open; further source repair/protocol trial
+needs an explicit decision beyond the used six-pass budget.

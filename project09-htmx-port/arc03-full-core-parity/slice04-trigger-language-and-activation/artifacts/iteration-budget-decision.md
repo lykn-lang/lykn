@@ -1,14 +1,97 @@
 # S04 iteration-budget decision
 
-2026-12-14. **Operator approved one fixture-only extra round on resumption.**
-The original pending-decision packet below is preserved. Approval permits the
+2026-12-14. **Current state: iteration06 executed; another decision is required.**
+The export repair and both complete driver graphs are verified, but the approved
+replay produced three failed case111 assertions in each mode. No further source
+change, repeat or additional iteration is authorized. The earlier approval and
+decision packet below remain preserved.
+
+## Post-06 evidence and next bounded option
+
+Source is clean and held at `5eb2677ad25af4976ba4fd84e96dccc7bdd65e75` on the
+same task branch/worktree. The entire delta from98d2 is the approved one-line
+runner export. Both actual HTTP driver graphs now link (three/five modules), and
+root's exact standalone no-dist and canonical Make gates passed1662/76 plus482
+documentation tests, exit0 and clean. There is no production runtime delta.
+
+Root executed exactly15 fresh in-app pages, one native Run each. Twelve pages
+passed; case111 in all three modes was34/37. The actual aggregate is330/339,
+not the predicted342. These identical failures remain failed:
+
+| Check | Actual | Expected |
+| --- | --- | --- |
+| TR01-changed-111-wire-owner-pair-first | owner list a | One request per owner, arrival order unrestricted |
+| TR01-changed-111-wire-owner-pair-final | owner list a,b,a | Two requests per owner, arrival order unrestricted |
+| TR01-changed-111-final-pair-released | false | true |
+
+Here a/b are the exact IDs `arc03-changed-owner-111-a` and
+`arc03-changed-owner-111-b`. The last Boolean also includes a pre-release
+fourthCount===4 test; it does not isolate a failed release. Direct final history
+in every mode contains all four owners a,b,a,b and all four manual releases,
+with the correct actual GET paths/target. All15 final counts matched1/1/2/4/2
+per mode,30 GET total. Root observed synchronous configRequest order a,b,a,b and
+target text Requests:1/2/3/4. These are bounded underlying observations; case111
+is partial, not37/37 or accepted as a whole.
+
+Current [root receipt](root-ui-receipts.md) SHA256 is
+`19cfc93f2464c5d5843e0dba83621eafee833175e70164f983df9725a90553e7`.
+The exact failed IDs/values, raw endpoint copies and gate identities are there.
+CC reproduction update is local commit
+`af373c0ceee5f1e15a69b54c1fdc9cc3c1dbf053`. Source and generated output are
+unchanged after replay; all owned verification servers are stopped.
+Distinct reviewer checkpoint is local commit
+`7c2942c095ef62539c47b30496a076ca6be32ff1`, report SHA256
+`ed7f561d3c098ea4c791afc923dff339bd75bf113321ad5618a4a31931e251e7`.
+It verifies the export/link repair and preserves the unresolved111 boundary;
+it does not independently accept any TR row or authorize a trial.
+
+The runner waits for two same-URL arrivals before releasing either complete
+Response, then repeats for count4. The current origin withholds headers along
+with bodies. A response-header/transport barrier could explain why the
+pre-release history has one/three entries while later direct history has all
+four. This is a hypothesis, not a proven Chromium cause or htmx defect.
+
+**Recommended next decision:** authorize one bounded fixture-only protocol check,
+with one native Deno streaming-body variant. Keep the exact URLs, stimuli,
+HTML bytes, product code and all failed assertions unchanged. Return genuine
+no-store response headers while holding only the body; release the exact body
+bytes through a real ReadableStream and preserve manual/timeout records. Observe
+actual XHR header arrival and both real pending request records before releasing
+bodies. Merely constructing a stream is not evidence that headers were delivered.
+
+This needs explicit Operator agreement beyond the exhausted six passes: scope,
+one-variant limit, actual substrate, consumer and stop condition. CC would own
+only the fixture transport/necessary observers, root actual CUA and exact gates,
+and the distinct reviewer the independent judgment. First test the prerequisite
+with upstream; if both pending requests cannot be established before body
+release, record the result and stop without more variants. If established,
+perform the specified three-mode111 replay and independent applicability review
+of the12 unchanged-case proofs, plus exact final gates. No product change,
+query nonce, synthetic XHR/header event or weaker oracle is included. No trial
+or iteration07 prompt has been issued.
+
+**Separate, weaker scope option:** the Operator could explicitly accept only the
+existing original count/text/config observations as bounded product evidence,
+leaving the three pre-release diagnostics failed and unresolved under a named
+owner. This changes the assigned verification scope and cannot be adopted by
+CDC/CC or represented as37/37/full S04 acceptance. Any such disposition needs
+an explicit amended criterion and retained obligation; it is not a repair.
+The full core denominator and remaining S04 witnesses stay open either way.
+
+Until a decision arrives, only record consolidation and read-only assessment
+continue. All six TR rows stay open and S11 remains gated on independent S04
+acceptance. The total completed correction count is six, with no reset.
+
+## Preserved approval for iteration06
+
+The Operator approved one fixture-only extra round on resumption. It permitted the
 specific export repair, both actual HTTP driver linkage checks and all15 in-app
 changed-case replays under the same selected roles and Autonomous Mode. CDC
 issues preserved iteration06 before source edits; the total limit is now six,
 with the original five-pass history intact. This is not slice acceptance or a
 waiver of any remaining S04 criterion. S11 still requires independent S04 acceptance.
 
-## Isolated failure
+## Preserved pre-06 isolated failure
 
 The clean task branch `codex/project09-arc03-core-parity-s04-verified` is held at
 `98d2bfd7e5faa1e69c1b6c8920942260f83a88c7` in
@@ -25,7 +108,7 @@ programmatic action or request executed. All15 intended mode/case receiver keys
 were independently read as count0/request:null. The proposed342 changed-case
 observations are unexecuted, not failed assertions or passes.
 
-Primary evidence: [root-ui-receipts.md](root-ui-receipts.md), current SHA256
+Primary evidence at that checkpoint: [root-ui-receipts.md](root-ui-receipts.md), SHA256
 `89382b05ced00306c6029a28a7d76b33b902f0a86d7285f1a9b43c2d99d6fe1c`.
 The earlier exact browser-failure checkpoint is local planning commit
 `8a9cd2d89733fb40047f1c0850dacc8213c21dac`. CC's unaffected reproduction update
@@ -81,7 +164,7 @@ verified scope, trailers and hashes but missed the new import/export mismatch.
 Root's actual browser and full HTTP graphs exposed it. This is a concrete
 preflight gap; neither extra documentation nor the green stock suite cures it.
 
-## Concrete proposed correction, not applied
+## Preserved proposed correction, subsequently applied in06
 
 Only this source footer needs changing to repair the isolated link defect:
 
