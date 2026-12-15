@@ -3,7 +3,7 @@ project: project03-language-evolution
 arc: arc04-qualified-adts
 slice: slice10-typed-boundary-prerequisites
 status: active
-version: "1.23"
+version: "1.24"
 depends-on: [slice08-native-resolved-owner-case-unit, slice09-public-resolved-owner-case-unit]
 ---
 
@@ -141,11 +141,13 @@ attribution, coverage labels and scoped command receipts. CDC and root
 independently reproduced the corrected matrix.
 
 The corrected [inventory is independently accepted](artifacts/formal-inventory-acceptance.md)
-as representative evidence. The current source assignment,
-[delivery 15](cc-prompt-iteration15.md), assigns
-a fresh Luna 6 High Rust context an independent design comparison. It separates
-generator capture from iterator crossing and holds product mutation and new
-admission decisions. It does not lead with the historical D02 construction.
+as representative evidence. [Delivery 15](cc-prompt-iteration15.md) supplied a
+static comparison, but its capture recommendation lacks worked binding/storage
+dataflow and its iterator ranking lacks evidence. It is not accepted as a design.
+The current assignment, [delivery 16](cc-prompt-iteration16.md), uses its unused
+witness budget for one native assignment-setter iterator primitive. Production
+storage, TDZ, live bindings and generator capture remain unproved. No admission
+decision or emitter change is authorized by that primitive alone.
 [Delivery 12](cc-prompt-iteration12.md) gives the existing void preparation
 context a shorter separate evidence task. It retains its direct grep capture
 and prepares ordinary Book modules for review. Neither assignment authorizes
@@ -179,7 +181,8 @@ Their delivery records retain the individual issue and verification history.
 | `cc-prompt-iteration12.md` | iteration10 | Issued 2026-12-15 after reset, modules reviewed, void policy remains proposed |
 | `cc-prompt-iteration13.md` | iteration11 | Issued 2026-12-15, corrected inventory independently accepted |
 | `cc-prompt-iteration14.md` | iteration12 | Issued 2026-12-15, paired Book authoring, active |
-| `cc-prompt-iteration15.md` | iteration13 | Issued 2026-12-15, independent candidate comparison, active |
+| `cc-prompt-iteration15.md` | iteration13 | Issued 2026-12-15, static constraints received, design not accepted |
+| `cc-prompt-iteration16.md` | iteration15 | Issued 2026-12-15, one native iterator callback proof, active |
 
 ## Outcome
 
@@ -241,6 +244,9 @@ lands. S11 supplies nominal examples and the broader audit remains with
 Arc06.
 
 ## Version history
+
+- 2026-12-15 v1.24. Keep design unaccepted and test one concrete native
+  iterator callback primitive within the existing comparison witness budget.
 
 - 2026-12-15 v1.23. Accept corrected representative inventory and compare
   designs independently before any emitter mutation.
