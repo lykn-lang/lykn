@@ -1,7 +1,7 @@
 ---
 project: project09-htmx-port
 status: active
-version: "1.36"
+version: "1.37"
 planned-release: null
 depends-on: []
 blocks: []
@@ -326,3 +326,8 @@ integration or publication is authorized by this update.
 Version1.36 records this S05 execution status and preserves concurrent Arc08's
 independent obligations. This is a planning/status change, not project parity,
 source integration, packaging/license adoption or release acceptance.
+
+Version1.37 records Arc03 S05's new values-verified source lease at2d1b968d in
+the same task worktree. The non-rewriting two-commit metadata recovery preserves
+old refs and identical source trees; all S05/arc/project acceptance gates stay
+open. Concurrent Arc08 and other project statuses are unchanged by this note.

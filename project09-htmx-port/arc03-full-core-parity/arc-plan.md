@@ -2,7 +2,7 @@
 project: project09-htmx-port
 arc: 03
 status: active
-version: "1.24"
+version: "1.25"
 planned-release: null
 ---
 
@@ -17,7 +17,7 @@ remote writes, publication and release are separate authorities.
 ## Current execution contract
 
 Canonical planning is branch `planning`, `.worktrees/planning`, under this
-established Project09 layout. Active source is branch `codex/project09-arc03-core-parity-timed-verified`,
+established Project09 layout. Active source is branch `codex/project09-arc03-core-parity-values-verified`,
 worktree `/Users/oubiwann/lab/lykn/lang/.worktrees/project09-arc03-core`, opening
 commit `fede5999b6b40bc4e35637e7edf95ae759445345` (verified release/0.6.x tip).
 Original proposal branch `codex/project09-arc03-core-parity` remains at357e.
@@ -294,3 +294,10 @@ All arc rows stay open; no source integration or publication is authorized.
 Version1.24 records the already issued S05 open set341d1f14, pre-trial alias
 clarification4fa0fce1 and continuous authorized Arc03 endpoint. Current role
 authority now points at05; historical11-only turn endpoints remain preserved.
+
+Version1.25 updates only the CURRENT source lease to the verified values branch
+at2d1b968d in the same canonical worktree. Normal commits089181d4/2d1b968d
+reconstruct oldcec/eef with identical full trees from conforming6e; old timed
+branch remains ateef, preserving both malformed proposals. Root independently
+verified the identities/parents/trailers/zero whole-tree diffs. No source
+content, compiler pin, arc scope, integration or external authority changes.

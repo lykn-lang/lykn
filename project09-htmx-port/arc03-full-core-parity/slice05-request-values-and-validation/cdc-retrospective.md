@@ -52,3 +52,13 @@ planning amendments: source history is preserved, no further existing ref is
 rewritten. Require actual pre-parse of the literal FILE and post-parse of the
 commit, not a claim that a printed string contains two trailer names. Recovery
 outcome remains pending; preserve both malformed originals and all real gates.
+
+The source recovery completed through NORMAL commits089181d4/2d1b968d on a
+new values-verified branch from6e. Root independently verified exact oldcec/
+new089 and oldeef/new2d full-tree equality, correct parents/contiguous trailers,
+clean selected branch and old timed ref unchanged ateef. Normal explicit-path
+Git commit gates were used, with no commit-tree, amend/reset/rebase or old ref
+movement. Source behavior and package inputs are unchanged. This recovered the
+handoff without a user permission loop; source B browser verification resumes
+only after fresh actual assets/graphs/keys. The review-planning amendment breach
+above remains a separate historical fact, not erased by this proper recovery.

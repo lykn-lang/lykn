@@ -1,6 +1,6 @@
 ---
 status: active
-version: "1.1"
+version: "1.2"
 depends-on: [slice11-timed-and-viewport-triggers]
 blocks: [slice06-request-coordination-and-failures]
 ---
@@ -143,3 +143,18 @@ Old timed branch/commits stay intact. The proposed new lease is not active until
 both full-tree/parent/trailer proofs pass. Source content/test contract unchanged;
 root old live bytes stopped before branch selection. Conservatively count this
 metadata handoff return1/5, zero failed B behavioral trials. All RV rows open.
+
+Iteration03 recovery is verified: active source lease is now
+codex/project09-arc03-core-parity-values-verified in the SAME canonical source
+worktree, clean at2d1b968d59fe4bcfb607debe0c83f62d18f7128a. First normal
+reconstruction089181d4c5b290cea9cfbd3db925a6cb1d5a6994 has parent6e3ccea6
+and full treec8789256b7d34994a9c6f91c87c65df8f7bda416, identical to oldcec.
+Second normal commit2d1b968d has parent089181d4 and full tree
+a3ea354792c4123018b2151f57c56acfe4ceb5eb, identical to oldeef. Both commits
+have two actual parsed contiguous trailers. Root independently verified parents,
+trees, zero whole-tree diffs, clean checkout and old timed ref still ateef.
+No existing ref was rewritten; the two original malformed messages remain
+reachable. Product inputs equal6c, preserving only their actual package/gate
+applicability. Compilerfede/419e and all behavior/assertions are unchanged.
+Owned fixture is being restarted for fresh asset/graph/key proof; B CUA still
+unrun at this lease checkpoint. Version1.2 records the validated source lease.

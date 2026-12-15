@@ -26,3 +26,10 @@ ref/history and reproduces the two exact trees on a new dedicated branch using
 normal explicit-path commits/hooks; no amend/reset/rebase or code variant.
 Root holds native action until actual proof/new lease. Native B remains unrun;
 A smoke and all provisional exact gate/package pins remain attributable.
+
+Iteration03 normal recovery completed and root independently verified: new
+values-verified branch tip2d1b968d, parent089181d4; old timed branch stays ateef.
+New089181d4/2d1b968d equal oldcec/eef full trees respectively, with correct
+trailers and zero whole-tree diffs. No behavior/code variant or history rewrite;
+corrective handoff count remains1/5. All RV rows remain open; no B native result
+is inferred from equivalent trees or the old exact6c package/stock gates.
