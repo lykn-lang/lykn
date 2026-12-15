@@ -100,3 +100,13 @@ remain3/1 for the six cases; retain every previous predicate. CC stopped owned
 this specific one-retry limit still requires HOLD if an unexpected result
 persists, regardless of nominal spare cap. All runs in-app, reference first,
 candidates conditional. No product change, scope waiver or later source.
+
+A09 authorized15 retry at2ad18a45 is independently accepted as bounded child
+evidence: actual37/37 all three modes,111 fresh zero+111 terminal histories,
+45 requests (36POST+9GET),75 supplementary getter zeros, restored native form
+controls3→3 and1→1. Original31/37 and the source fixture cause remain intact.
+Exact no-dist1662/76 and Make+482docs pass clean; unchanged f417 product/package
+inputs are independently verified. Root primary66965a65 retains raw outcomes.
+CC owned40847 stopped,8118free/sourceclean. Original10 now executes from2ad;
+remaining include/mixed and native prompt proof retain their owners. All RV
+remain OPEN, cap3/5 unchanged. No later source or external action.

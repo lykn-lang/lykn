@@ -177,3 +177,38 @@ Root released the byte lease, CC stopped owned99599/session63617 and verified
 8118free/sourceclean. Original09 activates now from1e1, no native prompt result
 needed. All six RV rows/full143+mixed remain OPEN. No later source, new prompt
 variant, integration/publication or corrective-budget reset is authorized.
+
+## A09 authorized retry reconciliation and10 continuation
+
+CDC accepts only the bounded native A09 evidence at2ad18a45 after distinct
+source/body review and root's actual37/37 in upstream, ESM and classic. This
+covers28 executed parameter subjects,5 filters,2 public values APIs and2 native
+controls; six parameter pointers203/220/231/337/365/392 retain C1/shared limits,
+including non-native mocked GET-body and later imperative/private API callers.
+Native class/formdata, exact filter aliases/readbacks, same-task submitter and
+array snapshots, native File/Blob forwarding and forEach thisArg passed. This
+is not full A68, RV or S05 acceptance; include29/mixed duties remain.
+
+The prior2a45 upstream31/37 remains a real failed fixture run. CDC's generic
+clear-before-click advice and final review missed that six freshly built forms
+were their own output targets; clearing removed their inputs. Runtime was not
+changed to repair the fixture. Written15 preceded the runner-only guard/count
+edit, and root retry observed all five forms3→3 controls and absent control1→1
+before click. All prior source/value/event/DOM predicates remain mandatory.
+Root primary66965a65b3c8371b6586820efb2306d6eff2b2a54950daa093c3e5b99a0060f1
+retains failed and successful packets,111 initial+111 terminal retry records,
+45 actual requests total,9GET+36POST,75 getter-only zeros and nine unchanged
+served assets. Each encoder key had four exact POSTs, the other11 positive keys
+per mode one each. Pure getter zero wire is not negative activation proof.
+
+Exact2ad no-dist test-suite1662/76 and canonical Make1662/76+482docs/build/lint
+pass clean in root detached checkout; prior failed-native2a45 stock gates also
+passed and do not imply browser parity. Logs live under
+/private/tmp/lykn-p09-s05-confirm.YuNSdd/{2a45f2ea,2ad18a45}/. Source lib/config
+inputs and real package assets equal independently built/consumed f417. Owned
+40847/session79893 stopped,8118free/sourceclean before new source authority.
+
+Original10 is issued next from2ad for include29 plus11 mixed selection bodies,
+with passive native completion and no observer mutation of live source controls.
+All six RV rows, full143+mixed and unsupported native prompt proof remain OPEN.
+Cap3/5 is retained; no later source, new prompt/browser variant or publication.

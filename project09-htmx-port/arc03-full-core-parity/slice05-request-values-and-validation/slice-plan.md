@@ -1,6 +1,6 @@
 ---
 status: active
-version: "1.7"
+version: "1.8"
 depends-on: [slice11-timed-and-viewport-triggers]
 blocks: [slice06-request-coordination-and-failures]
 ---
@@ -279,3 +279,20 @@ and API567/587/native controls are accounted separately.10include+selection,
 All6RV and full143+mixed stay open, cap2/5 remains, all browser work stays in-app.
 Unsupported native prompt stays unverified; no retry/override, later source or
 integration/publication is authorized.
+
+## Current assignment10 after the accepted A09 retry
+
+Version1.8 issues original include29 plus11 mixed light/shadow selection bodies
+in10 from clean2ad18a45, same source lease. The authorized15 fixture-only retry
+passes37/37 in upstream/ESM/classic, with111 initial+111 terminal keys,45 actual
+requests (36POST+9GET) and75 getter-only zeros. Source/body review is independent;
+root exact no-dist1662/76 and Make+482docs pass clean. Product/package inputs
+still equal f417. Root primary66965a65 preserves both earlier31/37 and retry,
+actual native control counts3→3/1→1, code/asset identity and raw histories.
+CC stopped only owned40847/session79893, verified8118free and sourceclean.
+
+10 is now executable original scope:40 declaration keys/75 sends per mode,
+including all include and selection intermediate stages. Passive actual response
+completion preserves native controls; no observer clearing of live targets.
+Prepared11/12 remain unissued. All6RV/full143+mixed and native prompt proof stay
+open, cap3/5 retained. No source after S05, browser variant or external Git.

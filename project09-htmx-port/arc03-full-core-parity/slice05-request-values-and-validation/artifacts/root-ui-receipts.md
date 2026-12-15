@@ -513,3 +513,49 @@ manifest SHA256 is
 `a4eb4b0d958cc2f01f3d218046d68de6df88ac64554fd9f9ca72dc2563c709be`.
 I released the lease for an evidence-led fixture correction with fresh
 run keys and an upstream-first retest.
+
+## Corrected collector, filter, and public values run
+
+Exact source `2ad18a45f4d2a25017363bd51ec84a12d45a6ee8` contains the
+runner-only correction directed by iteration15. The served runner SHA256
+was `e4cf633dd96eb9d50c35943ccc82fee2f64669f8d4be55291bea4187ed74ca37`.
+All nine assets matched the frozen handoff and remained byte-identical
+through the browser run. Staged package inputs match independently
+verified product pin f417026e. The exact corrected source passed the
+no-dist test suite (1,662 cases and 76 steps) and `make check` (same
+suite, plus 482 documentation cases) in a clean detached clone.
+
+I used one in-app Run at each new key `s05-a09-owner15-upstream-01`,
+`s05-a09-owner15-esm-01`, and `s05-a09-owner15-global-01`, in that
+order. Each displayed **37/37 collector checks passed** with no browser
+warnings or errors. The reviewed fixture performed 15 programmatic
+clicks and six focus calls per mode. The detailed case vectors are equal
+after normalizing their literal mode and run query parameters only.
+
+The five parameter-filter forms each had three real named controls before
+the reset guard and immediately before click. The absent-filter control
+had one at both points. For none and allow-list, native FormData objects
+were distinct. For absent, wildcard and both exclude cases, the native
+references were aliased. Parameter proxy objects were distinct in all
+six. The six origin bodies were respectively empty, all three fields,
+i1 and i3, i2 for each of the two excludes, and one=value for absent.
+In the exclude cases the two removed keys read null through both native
+references. In the no-parameters case the separate unfiltered reference
+still held all three values. The previous 31/37 run remains above.
+
+I checked all 111 initial zeros and all 111 final receiver histories.
+Per mode, parameters185/193/300 each sent one GET. The encoder case
+sent four actual POSTs with bodies empty, `foo=bar`, `foo=bar&do=rey`
+and `foo=bar&do=rey&do=blah` in order. The eight remaining active
+subjects each sent one POST, including API567 with
+`t1=textValue&b1=buttonValue`. Twenty-five getter-only keys per mode
+stayed zero. Overall this was 45 requests and 75 terminal zeros.
+
+Raw snapshots and assets are in
+`/private/tmp/lykn-p09-s05-confirm.YuNSdd/a09-retry/`.
+Initial manifest SHA256
+`19e63c7af861a9f660e6f06036ebf575bd2b189f5bd5e556eeaf1afc4662b8ed`.
+Terminal manifest SHA256
+`ff2dfbbc1c8ea03aa9301a2db5392761eeb0535daf570e9dde29efc3e98e1d2f`.
+Exact gate logs are in
+`/private/tmp/lykn-p09-s05-confirm.YuNSdd/2ad18a45/`.

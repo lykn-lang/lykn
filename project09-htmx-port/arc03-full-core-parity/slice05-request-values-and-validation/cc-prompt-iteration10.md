@@ -1,12 +1,24 @@
-# Prepared include and native selection census
+# Include and native selection census
 
-PREPARED, NOT ISSUED. Iteration08 is active;09 is prepared next. No source edit
-under10 until CDC records its usable exact predecessor and root releases the
-prior source/byte lease. This is original S05 scope, not a new slice or budget
-reset. Same Sol6.1/high CDC, Luna6/high CC/distinct reviewer, root actual in-app
-browser and independent gates. All runs remain in-app. Native prompt proof is
-separately blocked; no outside browser, override, additional prompt variant or
-implicit parity deferral is authorized. No later slice source.
+ISSUED 2026-12-15 from clean usable source
+2ad18a45f4d2a25017363bd51ec84a12d45a6ee8, same canonical values-verified branch
+and worktree. Original09 plus authorized15 fixture retry has independent bounded
+native37/37 in all three modes:111 initial and111 terminal histories,45 real
+requests (36POST+9GET),75 supplementary getter zeros. Exact absent-dist
+suite1662/76 and canonical Make+482docs pass clean. Product/package inputs still
+equal independently staged/consumed f417. This does not close full A68/RV or
+private/public-method callers retained under API09. Root primary
+66965a65b3c8371b6586820efb2306d6eff2b2a54950daa093c3e5b99a0060f1
+preserves original31/37 and the actual guard/count retry. Root released; CC
+stopped owned40847/session79893 and verified8118free/sourceclean. No source wait
+or routine approval remains for this original work.
+
+Execute10 now, same Sol6.1/high CDC, Luna6/high CC/distinct reviewer and root
+actual in-app browser/gates. All runs stay in-app; native prompt proof remains
+separately blocked, no dependency for10. No outside browser/override/prompt
+variant/later source. Cap3/5 is preserved; original tranches are not budget
+resets. Prepared10 at a4329c53 is historical; this explicit activation is current.
+API09 means Arc03 Slice09, not iteration09. Prepared11/12 follow bounded10.
 
 ## Ownership and exact input
 
@@ -103,6 +115,16 @@ upstream case itself uses programmatic .click and property changes.
 
 ## Recommended mechanics and safe failure
 
+Apply the observed09 lesson before coding: observer helpers must never erase
+live source controls. Fresh200 targets need no pre-click clearing. Repeated204
+selection stages preserve every owner/control and wait for actual afterRequest,
+not a changed-text signal. Prefer passive per-stage completion keyed to actual
+case/XHR, listeners registered before source click, bounded timeout, then actual
+origin read. Any reset fixture status marker must be disjoint from the request
+owner/controls; never clear source target.innerHTML/textContent as observer
+preparation. Record the owner/target/control role walk and pre-action native
+state before freeze. No extra stimulus or second behavior engine is implied.
+
 Use small typed module-level helpers/case definitions and real native DOM/forms,
 not a monolithic duplicate-bind function or a second implementation of collection.
 Use bindings for stable references, cells only when reassigned, express reads;
@@ -161,4 +183,6 @@ Author readiness: CDC inspected all named immutable bodies and current collector
 query/inheritance, native FormData/priority merge/processed-node helpers. Typed
 module helpers, cell discipline and bounded phase snapshots apply actual source
 guidance; property/response order follows native substrate. No unsupported API or
-unresolved policy is delegated. Only exact predecessor/lease activation remains.
+unresolved policy is delegated. Exact predecessor/lease activation above is now
+complete; proceed with the original40-declaration packet independently of the
+blocked native prompt proof.
