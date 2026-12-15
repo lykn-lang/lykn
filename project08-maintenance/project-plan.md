@@ -1,7 +1,7 @@
 ---
 project: project08-maintenance
 status: active
-version: "1.8"
+version: "1.9"
 planned-release: null
 depends-on: []
 blocks: []
@@ -51,7 +51,7 @@ the pushed documents are verified. Preserve existing prompts and verdicts.
 **2026-12-14 Slice06 authorization amendment:** Duncan requested Autonomous
 review/update and bounded local candidate work for #12 only. This supersedes
 the original planning-only restriction for that slice, with separate requested
-Sol/high CDC and Luna/high CC contexts, dedicated `codex/tail-try-contract`
+Sol/high CDC and initially Luna/high CC contexts, dedicated `codex/tail-try-contract`
 source branch and independent review. Its [current preflight and decision
 packet](slice06-tail-try-contract/slice-plan.md#current-source-review-and-decision-packet)
 records the explicit Operator semantic gate and identifies the protected
@@ -60,7 +60,10 @@ approved implicit tails plus the necessary bounded checked-exit support;
 [attributed decision](slice06-tail-try-contract/slice-plan.md#semantic-decision--2026-12-14).
 TT-01 is resolved and the initial [CC assignment](slice06-tail-try-contract/cc-prompt.md)
 contains the bounded recipe and runtime matrix; TT-02/TT-03 remain open for
-delivery and independent acceptance. No integration, push, hosted CI, publication or
+delivery and independent acceptance. Duncan later explicitly approved Sol6.1/high
+for the CC; [current sequential handoff](slice06-tail-try-contract/cc-prompt-iteration02.md)
+retains separate CDC review and all prior evidence with no source corrections used.
+No integration, push, hosted CI, publication or
 GitHub mutation is authorized by this amendment; other programme work retains
 its own authority.
 
@@ -153,6 +156,8 @@ every remaining obligation is accepted or transferred to a real committed home.
 
 ## Version history
 
+- 2026-12-14 v1.9: Slice06 records Operator-approved Sol6.1/high CC switch,
+  safe sequential retirement and unchanged source/acceptance scope.
 - 2026-12-14 v1.8: Slice06 records Duncan's implicit-tail semantic decision and
   necessary bounded checked-exit support; design/verification gates remain open.
 - 2026-12-14 v1.7: Slice06 source review records bounded Autonomous authority,
