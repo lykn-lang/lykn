@@ -425,3 +425,42 @@ at `6c8357c7` and `ee161bad`; those inputs match the product used in the
 `2d1b968d` fixture run. They are not exact fixture gates for `2d1b968d`.
 Validation, multipart, options, dialogs, remaining A/B declarations, mixed
 cases and final exact gates remain open.
+
+## Independent finite C1 review: exact1429
+
+I reconciled the corrected fixture commit
+`1429f94103d9eca22afb4cffcf1a0010694c53e4` with the sealed root receipt at
+SHA256
+`657192f84ae1595bf8c99f58b1e32d9da27b3393632b8de819ff2976b67b7491`. The
+one-line `daff71b8` successor matches the upstream default-submit
+`formnovalidate` body. The earlier upstream 24/25 result remains recorded as a
+real failed fixture attempt; the corrected upstream-first run and packaged ESM
+and classic runs each show 25/25.
+
+The sealed packet records 57 mode-qualified receiver keys zero before each
+run and 57 terminal histories per mode; 17 real sends per mode (14 POST, one
+GET, two DELETE); actual validity and halted details; the native
+formnovalidate POST and response swap; real multipart file fields and browser
+boundaries; XHR option values and noHeaders behavior; method placement; and
+byte-identical served assets. Root's exact1429 absent-dist suite and canonical
+Make both pass with 1,662 tests, 76 steps, and 482 documentation tests under
+`make check`. Product/package evidence at `0d15c309` applies because the
+1429 change is fixture-only; the final gate results are exact1429.
+
+This is finite C1 evidence, not full S05 acceptance. All six ledger rows remain
+open:
+
+- RV-01 and RV-02 still require the full A collector, include, submitter,
+  filtering, proxy/coercion, mixed and multipart assertion walk.
+- RV-03 still requires the remaining B inheritance, Event/`this`, `allowEval`,
+  and header cases.
+- RV-04 has this finite validation/options/multipart packet, but C2 native
+  prompt behavior remains unverified because the in-app host reports
+  `prompt() is not supported`; confirmation evidence does not substitute for
+  prompt acceptance. The generic timeout lifecycle remains Slice06-owned.
+- RV-05 still requires the complete 143-declaration and shared/mixed assertion
+  reconciliation, including retained API09 caller boundaries.
+- RV-06 still requires final exact package, regression and repository gates
+  after the remaining authorized work.
+
+No whole ledger row or the S05 slice is accepted by this finite packet.
