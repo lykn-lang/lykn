@@ -3,7 +3,7 @@ project: project03-language-evolution
 arc: arc04-qualified-adts
 slice: slice10-typed-boundary-prerequisites
 status: active
-version: "1.35"
+version: "1.36"
 depends-on: [slice08-native-resolved-owner-case-unit, slice09-public-resolved-owner-case-unit]
 ---
 
@@ -161,6 +161,15 @@ default program passes native checked, stripped and kernel-writer
 routes. The task branch is published. Remaining TB-02 work includes
 generator rest, discard staging, formal/body overlaps and typed
 projection through iteration.
+The [release promotion](artifacts/release-native-defaults-promotion.md)
+published `c04a4660` on `release/0.6.x` after fresh validation.
+All six hosted jobs passed.
+
+[Delivery 21](cc-prompt-iteration21.md) opens generator rest
+parameters on `codex/adt-typed-boundaries-14`. Luna 6 High implements
+and Sol 6.1 High reviews. The mechanism witness captures the original
+extra argument values before source effects and initializes the live
+rest binding after the earlier source formals.
 
 Luna completed the source and fixture intake. Sol independently checked
 the source and Book pins, existing predicate and assertion paths, and
@@ -326,6 +335,10 @@ lands. S11 supplies nominal examples and the broader audit remains with
 Arc06.
 
 ## Version history
+
+- 2026-12-15 v1.36. Publish the default-lowering checkpoint on the
+  independently validated release. Open the generator rest work
+  from that exact source pin.
 
 - 2026-12-15 v1.35. Accept native Source default value lowering at
   `c04a4660`. Record the original nested macro regression, independent

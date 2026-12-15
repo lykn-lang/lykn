@@ -49,6 +49,10 @@ Its [independent verification](artifacts/native-default-value-lowering.md)
 accepts the repair at `c04a4660` on the published task branch. The
 original reported nested-default case and the shared ordinary
 preparation paths now use native value lowering.
+The [release promotion](artifacts/release-native-defaults-promotion.md)
+published `c04a4660` with all six hosted jobs green.
+[Delivery 21](cc-prompt-iteration21.md) opens generator rest support
+from that release.
 
 | ID | Criterion | Verification | Status |
 | --- | --- | --- | --- |

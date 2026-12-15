@@ -61,6 +61,10 @@ GitHub verified the repair at `c04a4660` on
 `codex/adt-typed-boundaries-13` and release at `8c687e54`.
 [Accepted task commit](https://github.com/lykn-lang/lykn/commit/c04a4660ccdf5e906ecc0884c2e096b47074105c)
 
+The [release promotion](release-native-defaults-promotion.md)
+subsequently published `c04a4660` on `release/0.6.x` after fresh
+validation.
+
 ## Replay evidence
 
 The [replay packet](native-default-value-replay.tar.gz) contains
