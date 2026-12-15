@@ -50,7 +50,7 @@ keyword. Use `:any` as the explicit opt-out.
 | `:bigint` | `typeof !== "bigint"` |
 | `:promise` | non-null object that is an instance of `Promise` |
 | `:any` | No check |
-| `:void` | No return (`:returns` only) |
+| `:void` | Suppresses only the implicit final-expression return (`:returns` only) |
 
 `:promise` checks for a non-null object satisfying `instanceof Promise`. A
 thenable or an object with a `tag` property alone is not sufficient. This is a

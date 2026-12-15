@@ -96,6 +96,12 @@ pub fn validate_nested_fn_params(forms: &[SExpr]) -> Vec<Diagnostic> {
     forms::validate_nested_fn_params(forms)
 }
 
+/// Validate nested source value annotations which cannot be checked by
+/// top-level form classification alone.
+pub fn validate_nested_void_annotations(forms: &[SExpr]) -> Vec<Diagnostic> {
+    forms::validate_nested_void_annotations(forms)
+}
+
 /// DD-50 Rule 2 (arc10 slice04): reject no-else `if` forms in value-required
 /// positions before codegen can emit invalid JavaScript.
 pub fn validate_no_else_if_expressions(forms: &[SExpr]) -> Vec<Diagnostic> {

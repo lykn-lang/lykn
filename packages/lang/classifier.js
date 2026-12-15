@@ -37,6 +37,7 @@ import {
 } from "./surface-ast.js";
 import {
   andChain,
+  assertVoidOnlyReturns,
   array,
   buildTypeCheck,
   compileLetPattern,
@@ -329,9 +330,12 @@ export function classifySurfaceForm(head, args) {
             "bind requires 2 arguments, 3 typed arguments, or grouped name/value pairs",
           );
         }
+        assertVoidOnlyReturns(args[0]);
         return Bind(args);
       }
-      return BindGroup(parseBindGroup(args));
+      const bindings = parseBindGroup(args);
+      for (const binding of bindings) assertVoidOnlyReturns(binding.typeKw);
+      return BindGroup(bindings);
     case "let": {
       if (args.length === 2 && args[0]?.type === "atom") {
         return null;
@@ -340,6 +344,7 @@ export function classifySurfaceForm(head, args) {
         throw new Error("let requires a parenthesized binding list and at least one body form");
       }
       const bindings = parseBindGroup(args[0].values);
+      for (const binding of bindings) assertVoidOnlyReturns(binding.typeKw);
       for (const binding of bindings) {
         if (!binding.typeKw || binding.typeKw.value === "any") continue;
         const literalType = getLiteralType(binding.valueNode);
@@ -967,6 +972,7 @@ export function emitSurfaceForm(node, h) {
         : a[layout.yieldsPayloadIndex];
       const bodyForms = a.slice(layout.bodyStart);
       const params = parseTypedParams(node.paramList);
+      assertVoidOnlyReturns(yieldsType);
       captureParameterOwnerRequests(typeContext, ownerScope, params, {
         kind: "callable-header",
         callable: "genfn",
@@ -1523,6 +1529,7 @@ export function emitGenfuncMacro(args, { generatedNames } = {}) {
   if (argsClause && argsClause.length === 1 && isArray(argsClause[0])) {
     params = parseTypedParams(argsClause[0]);
   }
+  assertVoidOnlyReturns(yieldsClause?.[0]);
   const prepared = params.map((p) => prepareTypedParam(p, funcName));
   const pNames = prepared.map((p) => p.pattern);
 

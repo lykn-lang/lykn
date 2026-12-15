@@ -157,6 +157,17 @@ fn expand_expr(
             // Do not restart root dispatch after reaching a terminal result:
             // that would reset the chain budget. This helper expands only the
             // terminal node's children; each child gets its own root budget.
+            let terminal_head = current
+                .as_list()
+                .and_then(|values| values.first())
+                .and_then(SExpr::as_form_head);
+            if terminal_head.is_some_and(|name| {
+                matches!(name, "bind" | "let" | "type") && !scope.iter().any(|bound| bound == name)
+            }) && let Some(diagnostic) =
+                crate::classifier::forms::nested_void_annotation_diagnostic(&current)
+            {
+                return Err(LyknError::Classify(diagnostic));
+            }
             expand_dispatched(current, deno, env, scope)
         }
     }

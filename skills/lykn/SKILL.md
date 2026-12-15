@@ -230,6 +230,10 @@ implementation details.
 - **All params require type annotations**: bare symbols in param lists are compile errors. `:any` is the explicit opt-out. **MUST**
 - **Contracts with `:pre` / `:post`**: runtime validation, stripped by `--strip-assertions`. **SHOULD**
 - **`:returns` for return type checking**: runtime check on return value. **SHOULD**
+- A `:returns :void` annotation disables automatic last-expression returns and
+  return-type checking. Explicit `return` statements keep their normal
+  behavior. Value annotations on bindings, parameters, fields, and generator
+  yields cannot use `:void`. **MUST**
 - **Multi-clause `func`**: arity + type dispatch. Overlap is a compile error. **CONSIDER**
 - **Zero-arg shorthand**: `(func name (body-expr))` for simple functions. **SHOULD**
 - **Destructured params** (DD-25): `(object ...)` or `(array ...)` patterns in `:args` with per-field type annotations. Idiomatic for named/keyword parameters. **SHOULD** for 3+ related params.

@@ -12,6 +12,14 @@ import {
 	isKeyword,
 	isArray,
 } from "./expander-core.js";
+
+/** Reject `:void` when a parsed keyword occupies a value-type position. */
+export function assertVoidOnlyReturns(typeKw) {
+	if (typeKw?.type === "keyword" && typeKw.value === "void") {
+		throw new Error(":void is only supported in :returns");
+	}
+}
+
 /**
  * Parse a destructuring pattern list: (object :type name ...) or (array :type name ...)
  * Returns { destructured: true, kind, fields, rest? }

@@ -190,6 +190,53 @@ pub fn validate_nested_fn_params(forms: &[SExpr]) -> Vec<Diagnostic> {
     out
 }
 
+/// Validate nested value-position `:void` annotations after source expansion
+/// and lexical name resolution, including binders, function parameters, and
+/// generator yields.
+pub fn validate_nested_void_annotations(forms: &[SExpr]) -> Vec<Diagnostic> {
+    let mut out = Vec::new();
+    for form in forms {
+        walk_nested_void_annotations(form, &mut out);
+    }
+    out
+}
+
+fn walk_nested_void_annotations(expr: &SExpr, out: &mut Vec<Diagnostic>) {
+    match expr {
+        SExpr::List { values, .. } => {
+            let head = values.first().and_then(SExpr::as_form_head);
+            if head == Some("quote") {
+                return;
+            }
+            if head.is_some_and(|name| {
+                matches!(
+                    name,
+                    "bind" | "let" | "type" | "func" | "genfunc" | "fn" | "lambda" | "genfn"
+                )
+            }) {
+                match classify_form(expr) {
+                    Err(diagnostic)
+                        if diagnostic.message == ":void is only supported in :returns" =>
+                    {
+                        out.push(diagnostic);
+                        return;
+                    }
+                    Err(_) => return,
+                    Ok(_) => {}
+                }
+            }
+            for value in values {
+                walk_nested_void_annotations(value, out);
+            }
+        }
+        SExpr::Cons { car, cdr, .. } => {
+            walk_nested_void_annotations(car, out);
+            walk_nested_void_annotations(cdr, out);
+        }
+        _ => {}
+    }
+}
+
 /// DD-50 Rule 2 (arc10 slice04): reject no-else `if` forms that appear where
 /// a value is required, before the Rust emitter can turn them into invalid
 /// JavaScript like `const x = throw ...`.
@@ -815,6 +862,7 @@ fn walk_nested_fn_params(expr: &SExpr, out: &mut Vec<Diagnostic>) {
             if let Some("fn" | "lambda" | "genfn") = values.first().and_then(|e| e.as_form_head())
                 && matches!(values.get(1), Some(SExpr::List { .. } | SExpr::Cons { .. }))
                 && let Err(diag) = classify_form(expr)
+                && diag.message != ":void is only supported in :returns"
             {
                 out.push(diag);
             }
@@ -832,6 +880,25 @@ fn walk_nested_fn_params(expr: &SExpr, out: &mut Vec<Diagnostic>) {
 
 pub fn classify_form(expr: &SExpr) -> Result<SurfaceForm, Diagnostic> {
     classify_form_inner(expr, &mut None)
+}
+
+/// Return the new value-position `:void` diagnostic for a valid source form,
+/// without changing the phase of any pre-existing classifier error.
+pub(crate) fn nested_void_annotation_diagnostic(expr: &SExpr) -> Option<Diagnostic> {
+    let values = expr.as_list()?;
+    let head = values.first()?.as_form_head()?;
+    if !matches!(
+        head,
+        "bind" | "let" | "type" | "func" | "genfunc" | "fn" | "lambda" | "genfn"
+    ) {
+        return None;
+    }
+    match classify_form(expr) {
+        Err(diagnostic) if diagnostic.message == ":void is only supported in :returns" => {
+            Some(diagnostic)
+        }
+        _ => None,
+    }
 }
 
 /// Validate the selected typed-source function header without classifying or
@@ -1174,7 +1241,7 @@ fn classify_surface_form_with_capture<'tree>(
     span: Span,
     capture: &mut Option<&mut Vec<BindingOccurrence<'tree>>>,
 ) -> Result<SurfaceForm, Diagnostic> {
-    match name {
+    let classified = match name {
         "bind" => classify_bind(args, span),
         "let" => classify_let(args, span),
         "exports" => classify_exports(args, span),
@@ -1219,6 +1286,73 @@ fn classify_surface_form_with_capture<'tree>(
             span,
             suggestion: None,
         }),
+    }?;
+    if let Some(span) = void_value_annotation_span(&classified) {
+        Err(err(":void is only supported in :returns", span))
+    } else {
+        Ok(classified)
+    }
+}
+
+fn void_value_annotation_span(form: &SurfaceForm) -> Option<Span> {
+    let void_span =
+        |annotation: &TypeAnnotation| (annotation.name == "void").then_some(annotation.span);
+    let params_span =
+        |params: &[ParamShape]| params.iter().find_map(param_shape_void_annotation_span);
+    match form {
+        SurfaceForm::Bind { type_ann, .. } => type_ann.as_ref().and_then(void_span),
+        SurfaceForm::BindGroup { bindings, .. } | SurfaceForm::Let { bindings, .. } => bindings
+            .iter()
+            .find_map(|binding| binding.type_ann.as_ref().and_then(void_span)),
+        SurfaceForm::Type { constructors, .. } => constructors
+            .iter()
+            .flat_map(|constructor| &constructor.fields)
+            .find_map(|field| void_span(&field.type_ann)),
+        SurfaceForm::Func { clauses, .. } => {
+            clauses.iter().find_map(|clause| params_span(&clause.args))
+        }
+        SurfaceForm::Genfunc { clauses, .. } => clauses.iter().find_map(|clause| {
+            params_span(&clause.args).or_else(|| clause.yields.as_ref().and_then(void_span))
+        }),
+        SurfaceForm::Genfn { params, yields, .. } => {
+            params_span(params).or_else(|| yields.as_ref().and_then(void_span))
+        }
+        SurfaceForm::Fn { params, .. } | SurfaceForm::Lambda { params, .. } => params_span(params),
+        _ => None,
+    }
+}
+
+fn param_shape_void_annotation_span(param: &ParamShape) -> Option<Span> {
+    match param {
+        ParamShape::Simple(param) => (param.type_ann.name == "void").then_some(param.type_ann.span),
+        ParamShape::DestructuredObject { fields, .. } => {
+            fields.iter().find_map(|field| match field {
+                DestructuredField::Simple(param) => {
+                    (param.type_ann.name == "void").then_some(param.type_ann.span)
+                }
+                DestructuredField::Nested {
+                    type_ann, pattern, ..
+                } => (type_ann.name == "void")
+                    .then_some(type_ann.span)
+                    .or_else(|| param_shape_void_annotation_span(pattern)),
+            })
+        }
+        ParamShape::DestructuredArray { elements, .. } => {
+            elements.iter().find_map(|element| match element {
+                ArrayParamElement::Typed(param) | ArrayParamElement::Rest(param) => {
+                    (param.type_ann.name == "void").then_some(param.type_ann.span)
+                }
+                ArrayParamElement::Skip(_) => None,
+                ArrayParamElement::Nested { pattern, .. } => {
+                    param_shape_void_annotation_span(pattern)
+                }
+                ArrayParamElement::NestedWithAlias {
+                    type_ann, pattern, ..
+                } => (type_ann.name == "void")
+                    .then_some(type_ann.span)
+                    .or_else(|| param_shape_void_annotation_span(pattern)),
+            })
+        }
     }
 }
 
@@ -3714,6 +3848,115 @@ mod tests {
             }
             other => panic!("expected Bind, got {other:?}"),
         }
+    }
+
+    #[test]
+    fn test_void_value_annotations_are_rejected_but_return_void_is_allowed() {
+        for result in [
+            form("bind", vec![kw("void"), atom("value"), atom("foreign")]),
+            form(
+                "func",
+                vec![
+                    atom("f"),
+                    kw("args"),
+                    list(vec![kw("void"), atom("value")]),
+                    kw("returns"),
+                    kw("void"),
+                    kw("body"),
+                    atom("value"),
+                ],
+            ),
+            form(
+                "type",
+                vec![
+                    atom("Result"),
+                    list(vec![atom("Some"), kw("void"), atom("value")]),
+                ],
+            ),
+        ] {
+            let diagnostic = result.unwrap_err();
+            assert_eq!(diagnostic.message, ":void is only supported in :returns");
+        }
+
+        assert!(
+            form(
+                "func",
+                vec![
+                    atom("f"),
+                    kw("args"),
+                    list(vec![kw("any"), atom("value")]),
+                    kw("returns"),
+                    kw("void"),
+                    kw("body"),
+                    atom("value"),
+                ],
+            )
+            .is_ok()
+        );
+    }
+
+    #[test]
+    fn nested_void_validation_respects_quote_and_bound_form_heads() {
+        let quoted = list(vec![
+            atom("quote"),
+            list(vec![
+                atom("fn"),
+                list(vec![kw("void"), atom("value")]),
+                atom("value"),
+            ]),
+        ]);
+        assert!(validate_nested_void_annotations(&[quoted.clone()]).is_empty());
+        assert!(validate_nested_fn_params(&[quoted]).is_empty());
+
+        let malformed_quoted = list(vec![
+            atom("quote"),
+            list(vec![atom("fn"), list(vec![atom("value")]), atom("value")]),
+        ]);
+        let legacy_shape = validate_nested_fn_params(&[malformed_quoted]);
+        assert_eq!(legacy_shape.len(), 1);
+        assert!(legacy_shape[0].message.contains("expected type keyword"));
+
+        let bound_quote = list(vec![
+            atom("func"),
+            atom("quote"),
+            kw("args"),
+            list(vec![]),
+            kw("body"),
+            list(vec![
+                atom("quote"),
+                list(vec![
+                    atom("fn"),
+                    list(vec![kw("void"), atom("value")]),
+                    atom("value"),
+                ]),
+            ]),
+        ]);
+        let resolved = crate::resolver::resolve(&[bound_quote]);
+        let diagnostics = validate_nested_void_annotations(&resolved);
+        assert_eq!(diagnostics.len(), 1);
+        assert_eq!(
+            diagnostics[0].message,
+            ":void is only supported in :returns"
+        );
+    }
+
+    #[test]
+    fn nested_void_validation_does_not_descend_into_invalid_function_headers() {
+        let invalid_header = list(vec![
+            atom("func"),
+            atom("f"),
+            kw("args"),
+            list(vec![list(vec![
+                atom("bind"),
+                kw("void"),
+                atom("value"),
+                atom("foreign"),
+            ])]),
+            kw("body"),
+            num(1.0),
+        ]);
+        let resolved = crate::resolver::resolve(&[invalid_header]);
+        assert!(validate_nested_void_annotations(&resolved).is_empty());
     }
 
     #[test]
