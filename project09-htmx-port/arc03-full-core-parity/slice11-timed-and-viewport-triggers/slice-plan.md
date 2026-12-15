@@ -1,13 +1,18 @@
 ---
 status: active
-version: "1.2"
+version: "1.3"
 depends-on: [slice04-trigger-language-and-activation]
 blocks: [slice05-request-values-and-validation]
 ---
 
 # Timed and viewport trigger delivery
 
-Current refinement: cc-prompt-iteration01.md corrects the native-ready9919
+Current refinement is cc-prompt-iteration02.md on held clean a8b1b531,
+before any lifecycle page navigation. Passively bridge actual requestConfig
+identity into XHR phases and preserve unclassified queued work as a Slice06
+composition boundary, not a polling defect. Product stays c9; all TT rows open.
+
+Preserved refinement: cc-prompt-iteration01.md corrects the native-ready9919
 poll oracles before any page navigation. Remove exact-six assumptions, prove
 literal no-swap veto/canonical state before cleanup, and observe actual request/
 tick order after286. The missing-key finding is withdrawn: emitted camelCase

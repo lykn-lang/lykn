@@ -61,3 +61,12 @@ observation and positive post286 initiation/order. The schema-mismatch finding
 was wrong and withdrawn: actual emitted camelCase keys match. All prior source/
 graph repairs remain recorded and no refinement budget resets. Product unchanged
 c9; no TT row or pending geometry is accepted by this assignment.
+
+Iteration02 is issued on held a8b1b531 before lifecycle navigation. Actual
+configRequest has no XHR; requestConfig identity is the passive bridge into
+later send/response XHR identity. The prior implication of XHR-at-config is
+withdrawn. Later config/send can originate in pre-boundary queued closures,
+so an empty-list condition is not a general cancellation requirement. Record
+unclassified work as actual06 composition uncertainty, not new polling or a
+product defect. Source checks/graphs pass but no lifecycle CUA or TT closure
+is claimed; product c9 and all prior evidence/history remain unchanged.
