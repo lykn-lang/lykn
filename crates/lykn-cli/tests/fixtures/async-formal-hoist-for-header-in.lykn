@@ -1,0 +1,10 @@
+(bind selection (obj))
+(bind inspect
+  (async
+    (func inspect
+      :args ((object (alias :object selection (object :any item))))
+      :body
+      (kernel:for (kernel:var found (kernel:in "a" (obj :a 1))) false (void 0)
+        (console:log "unexpected"))
+      (await (Promise:resolve (array item found))))))
+(console:log (JSON:stringify (await (inspect (obj :selection (obj :item "parameter"))))))

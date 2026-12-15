@@ -4516,16 +4516,16 @@ fn stage_ordinary_callable(
         .collect::<Vec<_>>();
     let mut source_body = values.iter().skip(body_start).cloned().collect::<Vec<_>>();
     if let Some(hoists) = &async_body_hoists {
-        for variable in &hoists.variables {
-            if variable.path.len() < 2 || variable.path[0] != 0 {
+        for site_plan in &hoists.sites {
+            if site_plan.path.len() < 2 || site_plan.path[0] != 0 {
                 return callable;
             }
-            let original_index = variable.path[1];
+            let original_index = site_plan.path[1];
             if original_index < body_start {
                 return callable;
             }
             let mut relative = vec![original_index - body_start];
-            relative.extend_from_slice(&variable.path[2..]);
+            relative.extend_from_slice(&site_plan.path[2..]);
             let Some(site) = super::runtime_names::sexpr_at_path_mut(&mut source_body, &relative)
             else {
                 return callable;
@@ -4533,17 +4533,22 @@ fn stage_ordinary_callable(
             let Some(values) = site.as_list() else {
                 return callable;
             };
-            let Some(name) = values.get(1).cloned() else {
+            let Some(pattern) = values.get(1).cloned() else {
                 return callable;
             };
             let span = site.span();
-            let replacement = if let Some(initializer) = values.get(2) {
-                vec![atom("="), name, initializer.clone()]
+            let replacement_values = if site_plan.has_initializer {
+                let Some(initializer) = values.get(2).cloned() else {
+                    return callable;
+                };
+                vec![atom("="), pattern, initializer]
+            } else if site_plan.for_initializer {
+                Vec::new()
             } else {
                 vec![atom("block")]
             };
             *site = SExpr::List {
-                values: replacement,
+                values: replacement_values,
                 span,
             };
         }
@@ -4554,29 +4559,32 @@ fn stage_ordinary_callable(
         if let Some(hoists) = &async_body_hoists {
             let function_names = hoists.functions.iter().collect::<HashSet<_>>();
             let mut emitted = HashSet::new();
-            for variable in &hoists.variables {
-                if !emitted.insert(variable.name.clone()) || function_names.contains(&variable.name)
-                {
-                    continue;
-                }
-                if variable.copies_parameter {
-                    let temporary = ctx.gensym.next("body_param");
-                    outer_body.push(list(vec![
-                        atom("const"),
-                        atom(&temporary),
-                        atom(&variable.name),
-                    ]));
-                    body_prelude.push(list(vec![
-                        atom("let"),
-                        atom(&variable.name),
-                        atom(&temporary),
-                    ]));
-                } else {
-                    body_prelude.push(list(vec![
-                        atom("let"),
-                        atom(&variable.name),
-                        SExpr::compiler_undefined(Span::default()),
-                    ]));
+            for site in &hoists.sites {
+                for variable in &site.names {
+                    if !emitted.insert(variable.name.clone())
+                        || function_names.contains(&variable.name)
+                    {
+                        continue;
+                    }
+                    if variable.copies_parameter {
+                        let temporary = ctx.gensym.next("body_param");
+                        outer_body.push(list(vec![
+                            atom("const"),
+                            atom(&temporary),
+                            atom(&variable.name),
+                        ]));
+                        body_prelude.push(list(vec![
+                            atom("let"),
+                            atom(&variable.name),
+                            atom(&temporary),
+                        ]));
+                    } else {
+                        body_prelude.push(list(vec![
+                            atom("let"),
+                            atom(&variable.name),
+                            SExpr::compiler_undefined(Span::default()),
+                        ]));
+                    }
                 }
             }
         }

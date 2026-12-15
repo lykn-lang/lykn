@@ -94,6 +94,27 @@ Deno.test("async typed formal boundaries keep native promise and setup ordering"
             "TypeError inspect: arg 'item' expected string, got function\n",
           ],
           ["async-formal-hoist-sibling-shadow.lykn", '["parameter","var"]\n'],
+          [
+            "async-formal-hoist-patterns-and-loop.lykn",
+            '["body",4,5,6,[],2,2,2,"parameter",[["parameter","undefined","undefined"],"source","property-default","array-default","init","test"]]\n',
+          ],
+          [
+            "async-formal-hoist-for-pattern.lykn",
+            '["from-loop",2,2,2,"parameter"]\n',
+          ],
+          ["async-formal-hoist-elision-rest.lykn", "[5,6,[8,9]]\n"],
+          [
+            "async-formal-hoist-for-header-in.lykn",
+            '["parameter",true]\n',
+          ],
+          [
+            "async-formal-hoist-nested-header-in.lykn",
+            '["parameter",true]\n',
+          ],
+          [
+            "async-formal-hoist-arrow-header-in.lykn",
+            '["parameter",true]\n',
+          ],
         ];
         for (const [filename, hoistExpected] of hoistCases) {
           resetMacros();
@@ -103,7 +124,18 @@ Deno.test("async typed formal boundaries keep native promise and setup ordering"
               import.meta.url,
             ),
           );
-          await execute(compiler(hoistSource), hoistExpected);
+          const compiled = compiler(hoistSource);
+          if (
+            [
+              "async-formal-hoist-patterns-and-loop.lykn",
+              "async-formal-hoist-for-pattern.lykn",
+            ].includes(filename)
+          ) {
+            assertStringIncludes(compiled, "async function inspect(rawArg");
+            assertStringIncludes(compiled, "let item");
+            assertEquals(compiled.includes("var [item"), false);
+          }
+          await execute(compiled, hoistExpected);
         }
         resetMacros();
         for (
@@ -111,6 +143,10 @@ Deno.test("async typed formal boundaries keep native promise and setup ordering"
             "async-formal-hoist-conflict.lykn",
             "async-formal-hoist-loop-conflict.lykn",
             "async-formal-hoist-var-expression.lykn",
+            "async-formal-hoist-no-init-pattern.lykn",
+            "async-formal-hoist-pattern-collision.lykn",
+            "async-formal-hoist-nested-init-var.lykn",
+            "async-formal-hoist-member-target.lykn",
           ]
         ) {
           resetMacros();
@@ -156,7 +192,7 @@ Deno.test("async formal await keeps its early error while nested async defaults 
 Deno.test("async nested formal fragment preserves await in the original async callable", async () => {
   const expression = read(`(async (fn
     ((object (alias :object contact (object :any name))))
-    (kernel:var local name)
+    (kernel:var (object (alias :value local)) (obj :value name))
     (await (Promise:resolve (array name local)))))`)[0];
   const expanded = expandExpr(expression, new Set(["contact"]));
   const forms = Array.isArray(expanded) ? [...expanded] : [expanded];

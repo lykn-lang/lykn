@@ -1,0 +1,27 @@
+(bind selection (obj))
+(bind trace (array))
+
+(func mark :args (:string phase :any value)
+  :body (trace:push phase) value)
+
+(bind inspect
+  (async
+    (func inspect
+      :args ((object (alias :object selection (object :any item)))
+             (default :function read-parameter (=> () item)))
+      :body
+      (trace:push (array item (typeof local) (typeof i)))
+      (kernel:var (object (alias next item) (default local (mark "property-default" 4)))
+        (mark "source" (obj :next "body")))
+      (kernel:var (array first (default second (mark "array-default" 6)) (rest rest-items))
+        (array 5))
+      (bind callbacks (array))
+      (kernel:for (kernel:var i (mark "init" 0)) (< i 2) (kernel:+= i 1)
+        (callbacks:push (fn () i)))
+      (kernel:for (kernel:var local) (mark "test" false) (mark "update" 0)
+        (trace:push "unexpected-loop-body"))
+      (await (Promise:resolve undefined))
+      (array item local first second rest-items i
+             ((get callbacks 0)) ((get callbacks 1)) (read-parameter) trace))))
+
+(console:log (JSON:stringify (await (inspect (obj :selection (obj :item "parameter"))))))

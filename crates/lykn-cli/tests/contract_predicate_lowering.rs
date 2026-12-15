@@ -1414,6 +1414,62 @@ fn async_body_hoist_witnesses_keep_parameter_and_body_bindings_distinct() {
             Some(r#"["parameter","last","last"]"#),
             None,
         ),
+        (
+            "patterns-and-loop",
+            "async-formal-hoist-patterns-and-loop.lykn",
+            Some(
+                r#"["body",4,5,6,[],2,2,2,"parameter",[["parameter","undefined","undefined"],"source","property-default","array-default","init","test"]]"#,
+            ),
+            None,
+        ),
+        (
+            "for-pattern",
+            "async-formal-hoist-for-pattern.lykn",
+            Some(r#"["from-loop",2,2,2,"parameter"]"#),
+            None,
+        ),
+        (
+            "elision-rest",
+            "async-formal-hoist-elision-rest.lykn",
+            Some(r#"[5,6,[8,9]]"#),
+            None,
+        ),
+        (
+            "for-header-in",
+            "async-formal-hoist-for-header-in.lykn",
+            Some(r#"["parameter",true]"#),
+            None,
+        ),
+        (
+            "nested-header-in",
+            "async-formal-hoist-nested-header-in.lykn",
+            Some(r#"["parameter",true]"#),
+            None,
+        ),
+        (
+            "arrow-header-in",
+            "async-formal-hoist-arrow-header-in.lykn",
+            Some(r#"["parameter",true]"#),
+            None,
+        ),
+        (
+            "no-init-pattern",
+            "async-formal-hoist-no-init-pattern.lykn",
+            None,
+            Some("SyntaxError"),
+        ),
+        (
+            "pattern-collision",
+            "async-formal-hoist-pattern-collision.lykn",
+            None,
+            Some("already been declared"),
+        ),
+        (
+            "nested-init-var",
+            "async-formal-hoist-nested-init-var.lykn",
+            None,
+            Some("SyntaxError"),
+        ),
     ];
 
     for (name, fixture, expected_stdout, expected_stderr) in cases {
@@ -1469,7 +1525,20 @@ fn async_body_hoist_witnesses_keep_parameter_and_body_bindings_distinct() {
                     && javascript.contains("return await Promise.resolve"),
                 "selected-value guard should remain inside the async callable:\n{javascript}"
             ),
-            "catch-var" | "conflict" | "duplicate" | "loop-conflict" | "var-expression" => assert!(
+            "for-header-in" => assert!(
+                javascript.contains("for ((found = \"a\" in"),
+                "for initializer membership must be parenthesized under NoIn:\n{javascript}"
+            ),
+            "patterns-and-loop" | "for-pattern" | "elision-rest" => assert!(
+                javascript.contains(" = "),
+                "complete destructuring sites should be retained in staged code:\n{javascript}"
+            ),
+            "nested-header-in" | "arrow-header-in" => assert!(
+                javascript.contains("for ("),
+                "membership initializer should compile as a valid loop:\n{javascript}"
+            ),
+            "catch-var" | "conflict" | "duplicate" | "loop-conflict" | "var-expression"
+            | "no-init-pattern" | "pattern-collision" | "nested-init-var" => assert!(
                 javascript.contains("async function inspect({selection: {item}})"),
                 "unproven early-error, duplicate, or catch-name shape should retain source formals:\n{javascript}"
             ),
@@ -1504,4 +1573,139 @@ fn async_body_hoist_witnesses_keep_parameter_and_body_bindings_distinct() {
             assert!(run.stdout.is_empty(), "{name}: {:?}", run.stdout);
         }
     }
+}
+
+#[test]
+fn async_body_hoist_patterns_and_for_membership_work_checked_and_stripped() {
+    const DENO_ARGS: &[&str] = &[
+        "run",
+        "--no-config",
+        "--cached-only",
+        "--no-npm",
+        "--no-remote",
+        "--deny-net",
+        "--no-prompt",
+    ];
+    let fixture_root = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures");
+    let cases = [
+        (
+            "patterns-and-loop",
+            "async-formal-hoist-patterns-and-loop.lykn",
+            r#"["body",4,5,6,[],2,2,2,"parameter",[["parameter","undefined","undefined"],"source","property-default","array-default","init","test"]]"#,
+        ),
+        (
+            "for-header-in",
+            "async-formal-hoist-for-header-in.lykn",
+            r#"["parameter",true]"#,
+        ),
+        (
+            "nested-header-in",
+            "async-formal-hoist-nested-header-in.lykn",
+            r#"["parameter",true]"#,
+        ),
+        (
+            "arrow-header-in",
+            "async-formal-hoist-arrow-header-in.lykn",
+            r#"["parameter",true]"#,
+        ),
+    ];
+    for (name, fixture, expected) in cases {
+        for strip_assertions in [false, true] {
+            let temp = TempDir::new().expect("create checked/stripped run");
+            let output_path = temp.path().join(format!("{name}.js"));
+            let mut compile = Command::new(env!("CARGO_BIN_EXE_lykn"));
+            compile
+                .current_dir(temp.path())
+                .arg("compile")
+                .arg(fixture_root.join(fixture));
+            if strip_assertions {
+                compile.arg("--strip-assertions");
+            }
+            let compiled = execute(compile.arg("-o").arg(&output_path))
+                .unwrap_or_else(|error| panic!("{name} compile did not start: {error}"));
+            assert_eq!(
+                compiled.status.code(),
+                Some(0),
+                "{name} {} compile failed: {}",
+                if strip_assertions {
+                    "stripped"
+                } else {
+                    "checked"
+                },
+                String::from_utf8_lossy(&compiled.stderr)
+            );
+            let javascript = std::fs::read_to_string(&output_path)
+                .unwrap_or_else(|error| panic!("{name} generated JS read failed: {error}"));
+            if name != "patterns-and-loop" {
+                assert!(
+                    javascript.contains("for (") && javascript.contains(" in "),
+                    "{name} {} output must preserve a grouped NoIn initializer:\n{javascript}",
+                    if strip_assertions {
+                        "stripped"
+                    } else {
+                        "checked"
+                    }
+                );
+                if name == "for-header-in" {
+                    assert!(
+                        javascript.contains(if strip_assertions {
+                            "for (var found = (\"a\" in"
+                        } else {
+                            "for ((found = \"a\" in"
+                        }),
+                        "{name} {} output must group membership in the NoIn initializer:\n{javascript}",
+                        if strip_assertions {
+                            "stripped"
+                        } else {
+                            "checked"
+                        }
+                    );
+                }
+            }
+            let run = execute(
+                Command::new("deno")
+                    .current_dir(temp.path())
+                    .args(DENO_ARGS)
+                    .arg(&output_path),
+            )
+            .unwrap_or_else(|error| panic!("{name} runtime did not start: {error}"));
+            assert_eq!(
+                run.status.code(),
+                Some(0),
+                "{name} {} runtime failed: {}",
+                if strip_assertions {
+                    "stripped"
+                } else {
+                    "checked"
+                },
+                String::from_utf8_lossy(&run.stderr)
+            );
+            assert_eq!(String::from_utf8_lossy(&run.stdout).trim(), expected);
+            assert!(run.stderr.is_empty());
+        }
+    }
+}
+
+#[test]
+fn async_body_hoist_keeps_member_assignment_targets_rejected() {
+    let fixture = Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("tests/fixtures/async-formal-hoist-member-target.lykn");
+    let temp = TempDir::new().expect("create unsupported pattern run");
+    let output_path = temp.path().join("member-target.js");
+    let compiled = execute(
+        Command::new(env!("CARGO_BIN_EXE_lykn"))
+            .current_dir(temp.path())
+            .arg("compile")
+            .arg(&fixture)
+            .arg("-o")
+            .arg(&output_path),
+    )
+    .expect("member target compile starts");
+    assert_ne!(compiled.status.code(), Some(0));
+    assert!(
+        String::from_utf8_lossy(&compiled.stderr).contains("unsupported var pattern"),
+        "member assignment target must keep its original native diagnostic: {}",
+        String::from_utf8_lossy(&compiled.stderr)
+    );
+    assert!(!output_path.exists());
 }

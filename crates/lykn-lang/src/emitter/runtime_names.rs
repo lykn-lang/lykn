@@ -168,7 +168,8 @@ pub(super) struct NamePlan {
     declaration_regions: Vec<(ScopeId, ScopeId)>,
     callable_regions: HashMap<Vec<usize>, (ScopeId, ScopeId)>,
     parameter_body_var_ids: HashSet<BindingId>,
-    var_declaration_sites: Vec<(ScopeId, ScopeId, Vec<usize>, bool)>,
+    var_declaration_sites: Vec<(ScopeId, ScopeId, Vec<usize>, VarDeclarationPosition)>,
+    for_initializer_paths: Vec<Vec<usize>>,
     body_function_declaration_sites: Vec<(ScopeId, String, Vec<usize>)>,
     lexical_declaration_sites: Vec<(ScopeId, Vec<usize>)>,
     catch_pattern_scopes: Vec<(ScopeId, Vec<usize>)>,
@@ -192,13 +193,27 @@ pub(super) struct NamePlan {
 #[derive(Debug, Clone)]
 pub(super) struct AsyncBodyVar {
     pub name: String,
-    pub path: Vec<usize>,
     pub copies_parameter: bool,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum VarDeclarationPosition {
+    Statement,
+    ForInitializer,
+    Expression,
+}
+
+#[derive(Debug, Clone)]
+pub(super) struct AsyncBodyVarSite {
+    pub path: Vec<usize>,
+    pub names: Vec<AsyncBodyVar>,
+    pub has_initializer: bool,
+    pub for_initializer: bool,
 }
 
 #[derive(Debug, Clone, Default)]
 pub(super) struct AsyncBodyHoists {
-    pub variables: Vec<AsyncBodyVar>,
+    pub sites: Vec<AsyncBodyVarSite>,
     pub functions: Vec<String>,
     pub hold: bool,
 }
@@ -234,8 +249,8 @@ pub(super) fn async_callable_body_hoists(callable: &SExpr) -> Result<AsyncBodyHo
         .filter(|(env, _, _, _)| env == body_scope)
         .collect::<Vec<_>>();
     let mut var_scopes = Vec::new();
-    for (_, source_scope, path, statement) in root_vars {
-        if !statement {
+    for (_, source_scope, path, position) in root_vars {
+        if *position == VarDeclarationPosition::Expression {
             result.hold = true;
             continue;
         }
@@ -248,16 +263,50 @@ pub(super) fn async_callable_body_hoists(callable: &SExpr) -> Result<AsyncBodyHo
             result.hold = true;
             continue;
         }
-        let Some(name) = values.get(1).and_then(SExpr::as_atom) else {
+        let Some(pattern) = values.get(1) else {
             result.hold = true;
             continue;
         };
-        let name = name.to_owned();
-        var_scopes.push((name.clone(), *source_scope));
-        result.variables.push(AsyncBodyVar {
-            copies_parameter: plan.scopes[param_scope.0].bindings.contains_key(&name),
-            name,
+        if !pattern.is_atom()
+            && !pattern
+                .as_list()
+                .and_then(|items| items.first())
+                .and_then(SExpr::as_form_head)
+                .is_some_and(|head| matches!(head, "object" | "array"))
+        {
+            result.hold = true;
+            continue;
+        }
+        if values.get(2).is_none() && !pattern.is_atom() {
+            result.hold = true;
+            continue;
+        }
+        let pattern_path = child_path(path, 1);
+        let mut names = Vec::new();
+        for binding in &plan.bindings {
+            if (binding.owner != *param_scope && binding.owner != *body_scope)
+                || !binding
+                    .sites
+                    .iter()
+                    .any(|site| site.starts_with(&pattern_path))
+            {
+                continue;
+            }
+            names.push(AsyncBodyVar {
+                copies_parameter: plan.scopes[param_scope.0]
+                    .bindings
+                    .contains_key(&binding.raw),
+                name: binding.raw.clone(),
+            });
+        }
+        for binding in &names {
+            var_scopes.push((binding.name.clone(), *source_scope));
+        }
+        result.sites.push(AsyncBodyVarSite {
             path: path.clone(),
+            names,
+            has_initializer: values.get(2).is_some(),
+            for_initializer: *position == VarDeclarationPosition::ForInitializer,
         });
     }
 
@@ -1134,11 +1183,22 @@ impl NamePlan {
                                     },
                                 )
                             {
+                                let position = if statement {
+                                    VarDeclarationPosition::Statement
+                                } else if self
+                                    .for_initializer_paths
+                                    .last()
+                                    .is_some_and(|initializer| initializer == path)
+                                {
+                                    VarDeclarationPosition::ForInitializer
+                                } else {
+                                    VarDeclarationPosition::Expression
+                                };
                                 self.var_declaration_sites.push((
                                     self.scopes[scope.0].var_env,
                                     scope,
                                     path.to_vec(),
-                                    statement,
+                                    position,
                                 ));
                             }
                             if let Some(pattern) = args.first() {
@@ -1296,8 +1356,13 @@ impl NamePlan {
                             if args.len() >= 3 {
                                 let loop_scope = self.new_scope(Some(scope), None, None);
                                 if let Some(init) = args.first() {
-                                    self.predeclare_direct(init, &child_path(path, 1), loop_scope)?;
-                                    self.visit_expr(init, &child_path(path, 1), loop_scope, false)?;
+                                    let init_path = child_path(path, 1);
+                                    self.predeclare_direct(init, &init_path, loop_scope)?;
+                                    self.for_initializer_paths.push(init_path.clone());
+                                    let result =
+                                        self.visit_expr(init, &init_path, loop_scope, false);
+                                    self.for_initializer_paths.pop();
+                                    result?;
                                 }
                                 for (index, clause) in args.iter().enumerate().take(3).skip(1) {
                                     self.visit_expr(

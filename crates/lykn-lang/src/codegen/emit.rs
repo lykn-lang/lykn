@@ -875,18 +875,18 @@ fn emit_for(w: &mut JsWriter, args: &[SExpr]) -> Result<(), LyknError> {
         return Ok(());
     }
     w.write("for (");
-    emit_for_clause(w, &args[0])?;
+    emit_for_clause(w, &args[0], true)?;
     w.write("; ");
-    emit_for_clause(w, &args[1])?;
+    emit_for_clause(w, &args[1], false)?;
     w.write("; ");
-    emit_for_clause(w, &args[2])?;
+    emit_for_clause(w, &args[2], false)?;
     w.write(") ");
     emit_block_body(w, &args[3..])?;
     w.newline();
     Ok(())
 }
 
-fn emit_for_clause(w: &mut JsWriter, expr: &SExpr) -> Result<(), LyknError> {
+fn emit_for_clause(w: &mut JsWriter, expr: &SExpr, no_in: bool) -> Result<(), LyknError> {
     // An empty list means "omit".
     if let SExpr::List { values, .. } = expr {
         if values.is_empty() {
@@ -902,8 +902,25 @@ fn emit_for_clause(w: &mut JsWriter, expr: &SExpr) -> Result<(), LyknError> {
             return Ok(());
         }
     }
+    if no_in && contains_in_operator(expr) {
+        w.write("(");
+        emit_expr(w, expr, 0)?;
+        w.write(")");
+        return Ok(());
+    }
     emit_expr(w, expr, 0)?;
     Ok(())
+}
+
+fn contains_in_operator(expr: &SExpr) -> bool {
+    let Some(values) = expr.as_list() else {
+        return false;
+    };
+    match values.first().and_then(SExpr::as_form_head) {
+        Some("in") => true,
+        Some("function" | "function*" | "lambda" | "class" | "class-expr") => false,
+        _ => values.iter().any(contains_in_operator),
+    }
 }
 
 /// Emit a declaration without a trailing semicolon (for use in for-init).
@@ -916,7 +933,13 @@ fn emit_declaration_bare(w: &mut JsWriter, kind: &str, args: &[SExpr]) -> Result
     emit_pattern(w, &args[0])?;
     if args.len() >= 2 {
         w.write(" = ");
-        emit_expr(w, &args[1], 0)?;
+        if contains_in_operator(&args[1]) {
+            w.write("(");
+            emit_expr(w, &args[1], 0)?;
+            w.write(")");
+        } else {
+            emit_expr(w, &args[1], 0)?;
+        }
     }
     Ok(())
 }
@@ -2188,6 +2211,50 @@ mod tests {
         assert_eq!(
             stmt_to_string(&expr),
             "for (let i = 0; i < 10; ++i) {\n  f(i);\n}\n"
+        );
+    }
+
+    #[test]
+    fn for_initializer_groups_direct_and_nested_in_expressions() {
+        let membership = list(vec![atom("in"), str_lit("a"), list(vec![atom("obj")])]);
+        let declaration = list(vec![atom("var"), atom("found"), membership.clone()]);
+        let direct = list(vec![
+            atom("for"),
+            declaration,
+            bool_lit(false),
+            list(vec![atom("void"), num(0.0)]),
+            list(vec![atom("f")]),
+        ]);
+        assert_eq!(
+            stmt_to_string(&direct),
+            "for (var found = (\"a\" in obj()); false; void 0) {\n  f();\n}\n"
+        );
+
+        let nested = list(vec![atom("&&"), bool_lit(true), membership.clone()]);
+        let nested_for = list(vec![
+            atom("for"),
+            nested,
+            bool_lit(false),
+            list(vec![atom("void"), num(0.0)]),
+            list(vec![atom("f")]),
+        ]);
+        assert_eq!(
+            stmt_to_string(&nested_for),
+            "for ((true && \"a\" in obj()); false; void 0) {\n  f();\n}\n"
+        );
+
+        let arrow = list(vec![atom("=>"), list(Vec::new()), membership]);
+        let arrow_init = list(vec![atom("var"), atom("found"), arrow]);
+        let arrow_for = list(vec![
+            atom("for"),
+            arrow_init,
+            bool_lit(false),
+            list(vec![atom("void"), num(0.0)]),
+            list(vec![atom("f")]),
+        ]);
+        assert_eq!(
+            stmt_to_string(&arrow_for),
+            "for (var found = (() => \"a\" in obj()); false; void 0) {\n  f();\n}\n"
         );
     }
 

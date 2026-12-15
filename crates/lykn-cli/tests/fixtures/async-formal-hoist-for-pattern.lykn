@@ -1,0 +1,16 @@
+(bind selection (obj))
+
+(bind inspect
+  (async
+    (func inspect
+      :args ((object (alias :object selection (object :any item)))
+             (default :function read-parameter (=> () item)))
+      :body
+      (bind calls (array))
+      (kernel:for (kernel:var (array item i) (array "from-loop" 0))
+        (< i 2) (kernel:+= i 1)
+        (calls:push (fn () i)))
+      (await (Promise:resolve undefined))
+      (array item i ((get calls 0)) ((get calls 1)) (read-parameter)))))
+
+(console:log (JSON:stringify (await (inspect (obj :selection (obj :item "parameter"))))))

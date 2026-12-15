@@ -1,0 +1,10 @@
+(bind selection (obj))
+(bind destination (obj :value 0))
+(bind inspect
+  (async
+    (func inspect
+      :args ((object (alias :object selection (object :any item))))
+      :body
+      (kernel:var (object own (alias number (get destination "value"))) (obj :own 7 :number 11))
+      (await (Promise:resolve (array item own destination:value))))))
+(console:log (JSON:stringify (await (inspect (obj :selection (obj :item "input"))))))

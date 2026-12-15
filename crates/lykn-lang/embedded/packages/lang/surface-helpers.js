@@ -157,6 +157,35 @@ function bodyVarCopies(projection) {
   ).map((parameter) => parameter.name);
 }
 
+function collectVarBindingPaths(node, path, leaves) {
+  switch (node?.type) {
+    case "Identifier":
+      leaves.add(JSON.stringify(path));
+      return true;
+    case "AssignmentPattern":
+      return collectVarBindingPaths(node.left, [...path, "left"], leaves);
+    case "RestElement":
+      return node.argument?.type !== "AssignmentPattern" &&
+        collectVarBindingPaths(node.argument, [...path, "argument"], leaves);
+    case "ObjectPattern":
+      return node.properties.every((property, index) => {
+        const propertyPath = [...path, "properties", index];
+        if (property.type === "RestElement") {
+          return property.argument?.type === "Identifier" &&
+            collectVarBindingPaths(property, propertyPath, leaves);
+        }
+        return property.type === "Property" &&
+          collectVarBindingPaths(property.value, [...propertyPath, "value"], leaves);
+      });
+    case "ArrayPattern":
+      return node.elements.every((element, index) =>
+        element === null || collectVarBindingPaths(element, [...path, "elements", index], leaves)
+      );
+    default:
+      return false;
+  }
+}
+
 function ownBodyHoistPlan(callable, projection) {
   const owner = projection.regions.find((region) => region.kind === "callable");
   if (!owner) return null;
@@ -207,6 +236,11 @@ function ownBodyHoistPlan(callable, projection) {
     }
     return current;
   };
+  const writerNodeAtPath = (path) => {
+    let current = projection.writerAst;
+    for (const part of path ?? []) current = current?.[part];
+    return current;
+  };
   for (const variable of varDeclarations) {
     for (const declaration of declarations) {
       if (declaration.exactName !== variable.exactName ||
@@ -231,21 +265,68 @@ function ownBodyHoistPlan(callable, projection) {
     varByName.set(declaration.exactName, list);
   }
   const sites = new Map();
+  const declarators = new Map();
   for (const declaration of varDeclarations) {
-    // The occurrence path ends in declarations[index]. Rewrite its
-    // containing var only in a writer-recognized statement slot.
     const writerPath = declaration.declaratorAstPath;
-    if (writerPath?.at(-2) !== "declarations" ||
-      !isDeclarationPosition(projection.writerAst, writerPath.slice(0, -2))) return null;
+    if (writerPath?.at(-2) !== "declarations") return null;
+    const declaratorKey = JSON.stringify(writerPath);
+    const declaratorPath = writerPath.slice(0, -2);
+    const declarator = sourceNodeAtPath(declaration.sourcePath);
+    if (declarator?.type !== "atom" || declarator.value !== declaration.exactName) return null;
+    const declaratorNode = writerNodeAtPath(writerPath);
+    if (!declaratorNode || declaratorNode.type !== "VariableDeclarator") return null;
+    const bindingPathPrefix = [...writerPath, "id"];
+    if (!Array.isArray(declaration.astPath) ||
+      bindingPathPrefix.some((part, index) => declaration.astPath[index] !== part)) return null;
+    const writerBinding = writerNodeAtPath(declaration.astPath);
+    if (writerBinding?.type !== "Identifier" || writerBinding.name !== declaration.emittedName) return null;
+    const parent = writerNodeAtPath(declaratorPath.slice(0, -1));
+    const inForInitializer = parent?.type === "ForStatement" && declaratorPath.at(-1) === "init";
+    if (!isDeclarationPosition(projection.writerAst, declaratorPath) && !inForInitializer) return null;
     const path = declaration.sourcePath;
-    if (!Array.isArray(path) || path.at(-1) !== 1) return null;
-    const formPath = path.slice(0, -1);
+    if (!Array.isArray(path)) return null;
+    let formPath = null;
+    for (let length = path.length; length >= 0; length--) {
+      const candidatePath = path.slice(0, length);
+      const candidate = sourceNodeAtPath(candidatePath);
+      if (kernelHead(candidate) === "var") {
+        if (path[length] !== 1) continue;
+        formPath = candidatePath;
+        break;
+      }
+    }
+    if (formPath === null) return null;
     const form = sourceNodeAtPath(formPath);
-    if (kernelHead(form) !== "var" || form.values.length > 3 ||
-      form.values[1]?.type !== "atom" || form.values[1].value !== declaration.exactName) return null;
-    if (sites.has(JSON.stringify(formPath))) return null;
-    const site = { path: formPath, name: declaration.exactName, hasInitializer: form.values.length > 2 };
-    sites.set(JSON.stringify(formPath), site);
+    if (form.values.length > 3) return null;
+    const key = JSON.stringify(formPath);
+    const record = declarators.get(declaratorKey) ?? {
+      sourceKey: key,
+      writerPattern: declaratorNode.id,
+      bindingPathPrefix,
+      leaves: new Set(),
+    };
+    const leafKey = JSON.stringify(declaration.astPath);
+    if (record.sourceKey !== key || record.leaves.has(leafKey)) return null;
+    record.leaves.add(leafKey);
+    declarators.set(declaratorKey, record);
+    const existing = sites.get(key);
+    if (existing && (existing.hasInitializer !== (form.values.length > 2) || existing.declaratorKey !== declaratorKey)) return null;
+    sites.set(key, {
+      pattern: form.values[1],
+      hasInitializer: form.values.length > 2,
+      declaratorKey,
+    });
+  }
+  for (const [declaratorKey, record] of declarators) {
+    const site = sites.get(record.sourceKey);
+    if (!site || site.declaratorKey !== declaratorKey) return null;
+    const writerLeaves = new Set();
+    const patternKind = record.writerPattern?.type;
+    if (!["Identifier", "ObjectPattern", "ArrayPattern"].includes(patternKind) ||
+      !collectVarBindingPaths(record.writerPattern, record.bindingPathPrefix, writerLeaves) ||
+      writerLeaves.size !== record.leaves.size ||
+      [...writerLeaves].some((leaf) => !record.leaves.has(leaf))) return null;
+    if (site.pattern?.type !== "atom" && !site.hasInitializer) return null;
   }
 
   const bindingsById = new Map(projection.bindings.map((binding) => [binding.id, binding]));
@@ -381,7 +462,7 @@ function stageCallable(callable, paramsIndex, generatedNames, asyncMode = false)
       const site = hoistPlan.sites.get(JSON.stringify(path));
       if (site) {
         if (!site.hasInitializer) return markKernel(array(sym("void"), { type: "number", value: 0 }));
-        return markKernel(array(sym("="), sym(site.name), rewriteBodyVars(node.values[2], [...path, 2])));
+        return markKernel(array(sym("="), site.pattern, rewriteBodyVars(node.values[2], [...path, 2])));
       }
       if (["function", "function*", "=>", "async", "lambda"].includes(kernelHead(node))) return node;
       node.values.forEach((child, index) => {

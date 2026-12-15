@@ -1,0 +1,11 @@
+(bind selection (obj))
+(bind inspect
+  (async
+    (func inspect
+      :args ((object (alias :object selection (object :any item))))
+      :body
+      (kernel:var (array first _ (default second 6) (rest rest-items))
+        (array item "ignored" undefined 8 9))
+      (await (Promise:resolve (array first second rest-items))))))
+
+(console:log (JSON:stringify (await (inspect (obj :selection (obj :item 5))))))
