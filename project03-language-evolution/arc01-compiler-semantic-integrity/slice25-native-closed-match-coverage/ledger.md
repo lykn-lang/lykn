@@ -1,4 +1,9 @@
-# Planned native closed-subject coverage acceptance
+# Native closed-subject coverage acceptance
+
+2026-12-14 implementation opening: Gate A is active at e4d431b7/Book6461a26,
+with [current prompt](cc-prompt.md). All eight rows remain open until their
+actual verification; diagnostic activation/Book edits await independent Gate A.
+The planning-only statement below records the original opening state.
 
 All eight rows open. This pass supplies scope and read-only evidence, not an
 implementation close. The approved broader Project11 contract remains binding;

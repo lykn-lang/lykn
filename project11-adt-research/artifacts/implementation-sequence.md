@@ -1,5 +1,13 @@
 # ADT implementation sequence across Projects 03 and 11
 
+**Ordered S25 execution opening, 2026-12-14:**
+[Project03 Arc01 S25](../../project03-language-evolution/arc01-compiler-semantic-integrity/slice25-native-closed-match-coverage/slice-plan.md)
+starts Gate A dormant native proof/traversal and actual migration census on
+e4d431b7. Independent Gate A acceptance gates diagnostic activation and the
+six-file Book delivery at Gate B. Book baseline6461a26; eight NC rows open.
+Native retained-region/producer/effect limits are explicit; no public/open/
+nominal/ABI/library work, promotion, push or next slice follows this authority.
+
 **Current native coverage scope, 2026-12-14:**
 [Project03 Arc01 S25](../../project03-language-evolution/arc01-compiler-semantic-integrity/slice25-native-closed-match-coverage/slice-plan.md)
 plans one native closed-subject delivery with paired Book chapters10/33. First

@@ -1,5 +1,9 @@
 # Arc01 compiler semantic integrity ledger
 
+2026-12-14 [S25 Gate A active](slice25-native-closed-match-coverage/cc-prompt.md),
+source e4d431b7/Book6461a26. Eight NC rows open; native diagnostics/Book mutation
+await independent proof/migration acceptance. No CI-04/05 or parent close.
+
 2026-12-14 [S25 scoped](slice25-native-closed-match-coverage/slice-plan.md):
 eight NC rows open. Subject-proof and migration gate precedes native recursive
 coverage/paired Book; keep legacy unproved policy and current warning behavior.

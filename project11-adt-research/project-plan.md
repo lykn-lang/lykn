@@ -1,12 +1,21 @@
 ---
 project: project11-adt-research
 status: active
-version: "1.12"
+version: "1.13"
 planned-release: null
 related: [project03-language-evolution, project07-core-library-research, project08-maintenance, project09-htmx-port]
 ---
 
 # Lykn ADT research
+
+## S25 ordered compiler/Book delivery opened — 2026-12-14
+
+[Project03 Arc01 S25](../project03-language-evolution/arc01-compiler-semantic-integrity/slice25-native-closed-match-coverage/slice-plan.md)
+starts dormant private proof and actual native migration preflight at e4d431b7,
+with Book6461a26 held read-only until independent Gate A acceptance. Gate B then
+delivers native diagnostics and the six-file lesson under the same selected
+contributors. Eight NC rows open; broader provenance/open/public/nominal/ABI/
+library and human/edition gates retain their owners. No promotion or push.
 
 ## Native closed-subject implementation scoped — 2026-12-14
 
@@ -177,6 +186,9 @@ subject evidence rules and future acceptance cases. Current compiler behavior
 is preserved in the audit. Implementation remains on hold.
 
 ## Version history
+
+- 2026-12-14 v1.13 — Open Project03 S25's ordered proof/migration and native
+  enforcement/Book gates at refreshed e4; independent Gate A precedes activation.
 
 - 2026-12-14 v1.12 — Scope the approved contract's native closed-subject
   positions delivery in Project03 Arc01 S25, including proof/compatibility,

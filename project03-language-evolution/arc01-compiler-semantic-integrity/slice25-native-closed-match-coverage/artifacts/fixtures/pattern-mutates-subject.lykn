@@ -1,0 +1,10 @@
+(type Shape (Filled :number amount) Empty)
+(kernel:function breakTag ()
+  (set! this:tag "Foreign")
+  (return 1))
+(Object:defineProperty Object:prototype "breakTag"
+  (obj :get breakTag :configurable true))
+(match (Filled 7)
+  ((obj :breakTag 0) (console:log "hit"))
+  ((Filled amount) (console:log amount))
+  (Empty (console:log 0)))

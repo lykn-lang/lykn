@@ -1,7 +1,7 @@
 ---
 project: project03-language-evolution
 arc: arc01-compiler-semantic-integrity
-version: "0.32"
+version: "0.33"
 status: in-progress
 planned-release: unassigned
 depends-on: []
@@ -9,6 +9,17 @@ related: [project07-core-library-research]
 ---
 
 # Compiler semantic integrity
+
+## S25 ordered execution opened — 2026-12-14
+
+Operator authorizes [S25](slice25-native-closed-match-coverage/slice-plan.md)
+through Gate A dormant subject proof/actual migration inventory, then Gate B
+native diagnostics and six Book files only after independent Gate A acceptance.
+Fresh dedicated source e4d431b7 and Book6461a26; same selected Luna6 High CC
+and Sol6.1 High CDC. Current prompt is Gate A only; all eight NC rows remain
+open. Actual retained writer regions, producer hoisting/eval and extraction
+effects are proof boundaries, not emitter/nominal repair authority. No promotion,
+push, hosted CI or next slice. Existing owner scopes and unrelated edits remain.
 
 ## Native closed-subject coverage scoped — 2026-12-14
 
@@ -675,6 +686,10 @@ publication, hosted CI, new dependencies, corpus scan or next unit is authorized
    implementation approval is inferred from this planning request.
 
 ## Version history
+
+2026-12-14 v0.33 — Open S25's ordered Gate A/B execution at refreshed e4,
+with dormant proof and real census before independent activation. Preserve
+retained-region writer boundaries and all later owners; no promotion.
 
 2026-12-14 v0.32 — Scope S25 native closed-subject coverage and six-file Book
 pair under two ordered gates, preserving legacy diagnostics and separate
