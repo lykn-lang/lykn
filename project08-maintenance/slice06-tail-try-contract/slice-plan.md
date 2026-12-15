@@ -1,8 +1,8 @@
 ---
 project: project08-maintenance
 slice: slice06-tail-try-contract
-status: blocked
-version: "1.1"
+status: active
+version: "1.3"
 planned-release: "0.6.0"
 depends-on: []
 ---
@@ -10,18 +10,42 @@ depends-on: []
 # Tail-position try return contract
 
 Primary owner of [GitHub #12](https://github.com/lykn-lang/lykn/issues/12).
-Readiness reviewed, awaiting Operator semantics; no CC assignment. Apply the
+Implicit-tail semantics approved; initial bounded CC assignment prepared for
+execution. Apply the
 [programme contract](../project-plan.md). The original planning-only authority
 is superseded only by the bounded authorization recorded here.
 
 ## Current authorization and frozen inputs — 2026-12-14
+
+### Semantic decision — 2026-12-14
+
+After root presented the complete implicit-tail option including its necessary
+bounded checked-exit support, Duncan replied: “I'm assuming that's your
+recommendation since it aligns with JS use/design? If so, then that sounds good
+— let's go with that. If for some other reason, please share!” Root immediately
+clarified the reason: implicit tail values are a Lykn value-tail consistency
+choice; JavaScript try is a statement and does not implicitly return branch
+values. The retained JavaScript-aligned part is finalizer precedence (normal
+preserves incoming completion, abrupt replaces it). This records approval of
+the recommended implicit-tail outcome and necessary issue-bounded checked-exit
+support, with that clarification supplied; TT-01 is resolved.
+
+The approved subset belongs to this issue: value-tail try in admitted semantic
+function clauses, with source return targets, exception identity, finalizer
+settlement and type/post obligations preserved. It does not authorize general
+expression-valued try or unrelated P03 I4 completion work. CDC must finish the
+exact scope-preserving region/continuation recipe and narrow ownership amendment
+before issuing CC. If source-grounded sizing requires material expansion,
+pause affected work and return the concrete amendment to Duncan. TT-02/TT-03
+remain open; no runtime or delivery acceptance follows from this decision.
 
 Duncan requested review against the changed source, updated plans and bounded
 issue work in Autonomous Mode. The endpoint is this slice's independently
 verified local candidate, ledger reconciliation and closing retrospective;
 no other slice/arc, integration, push, remote CI, publication or GitHub mutation
 is authorized. Duncan targets this issue before 0.6.0; that is release intent,
-not authority to ship. TT-01 still requires his semantic decision before code.
+not authority to ship. TT-01 is resolved by the attributed decision above;
+source-ready design and independent acceptance gates remain.
 
 The selected two-contributor arrangement is separate OpenAI contexts: CDC
 `/root/cdc_tail_try`, requested `gpt-6.1-sol`/high; future CC requested
@@ -29,7 +53,7 @@ The selected two-contributor arrangement is separate OpenAI contexts: CDC
 identity. No model substitution is authorized. CDC owns planning and independent
 review; one fresh CC will exclusively own implementation after a preserved,
 source-ready handoff. Maximum five refinement attempts, retaining failures and
-counts; no refinement has run and no prompt has been issued.
+counts; no refinement has run. The initial issued assignment is [cc-prompt.md](cc-prompt.md).
 
 Source home: the attached task worktree
 `tail-try-contract/lang` under the Codex-managed worktree root, branch
@@ -52,6 +76,10 @@ slice's `artifacts/`; no additional evidence files are needed for this static
 readiness review.
 
 ## Current source review and decision packet
+
+The initial two-option packet below is retained as decision provenance. The
+subsequent semantic decision above selects implicit tails; it is the current
+authority. The concrete narrow recipe/readiness findings follow the packet.
 
 This is source inspection, not a fresh runtime reproduction or implementation
 acceptance. Deno 2.9.6 is available. No task compiler was built or invoked and
@@ -114,6 +142,86 @@ decision to Duncan rather than silently narrowing the contract. Empty/no-value
 branches, checked/stripped/void distinctions and supported async/generator
 boundaries remain explicit readiness decisions for the selected option.
 
+### Narrow protected-exit recipe in preparation
+
+Recommended private lowering (static design, not executed code): preserve
+native JavaScript return/throw/break/continue and observe outgoing returns at
+top-level executable statement regions of an affected function clause. Keep
+source top-level declarations in their original function scope. Do not wrap the
+whole body or move post predicates to a closure. The terminal try and any
+prefix statement containing a current-function return receive an outer
+compiler-owned try/finally observer. A return operand is evaluated once at its
+original location, captured in private result storage and marked pending, then
+returned natively. The observer's finally checks only a pending return, after
+all source finalizers inside its statement region have settled. Type check
+precedes post; predicate emission stays in the original semantic function and
+lexical parent, so original local capture, TDZ and explicit await remain intact.
+
+Each source finalizer saves BOTH pending marker and captured value in its own
+region, clears the active pair, executes cleanup and marks normal completion
+only after its final source statement. Its compiler-owned enclosing finally
+restores the saved pair only on normal cleanup completion. Abrupt cleanup
+retains a replacement return pair or cleared state for throw/break/continue.
+This stack of region-local saved states is essential; a shared marker alone
+cannot implement cancellation. A catch sees only actual source throws.
+
+Native `emit_bind` (forms.rs:3058 onward) and public `expandDirectBind`
+(expander-core.js:1901 onward) already split admitted transfer-bearing simple
+initializers into a private declaration, completion block and original-scope
+source declaration. Observe the executable prefix block, leaving declarations
+in place. Functions/classes that are semantic boundaries are never recursively
+treated as the enclosing function's exit region. Private compiler identities
+and the existing source-name reservation must protect all added storage.
+
+Required discriminator: outer return 1; cleanup attempts return 2, then its
+inner finally throws a sentinel caught normally inside cleanup. Normal outer
+cleanup must restore/check/return 1, never stale 2. Also prove direct cleanup
+return 2 checks only 2, uncaught cleanup throw bypasses all exit checks, and
+cleanup break/continue cancels a return and reaches its original target.
+
+Two readiness points identified during design and resolved in the initial
+prompt's recommended implementation spine and binding semantic contract:
+
+- Public checked Func lowering constructs its result wrapper in classifier
+  before inner user macros expand (`expander-core.js:2317` onward); native
+  expands user macros first. A raw-spelling-only try detector would miss a tail
+  macro producing try. Use a private function-local deferred exit spec and
+  once-expanded body plan inside the existing expander. The phase hook must expand macros once,
+  preserve expansion order and consume any deferred exit metadata before the
+  public expanded-kernel boundary. This is not permission for general I4 phase
+  architecture or a silent macro-tail limitation. The prompt specifies existing
+  binding/sequence/layout adapters, private kernel-root metadata lifetime and
+  macro count/order plus expand→JSON→compile proof. CC may improve mechanics;
+  an actual unsupported seam returns to CDC before scope expansion.
+- NoValue and explicit Value(undefined) remain distinct. Empty/statement-only
+  branch handling now retains the statement-only diagnostic for reachable
+  settled valueless normal paths, accounting for an always-abrupt overriding
+  finalizer; explicit undefined receives normal runtime type/post checks.
+  Private normal-value/reachability summaries must retain this distinction.
+  No unchecked-only closure or fabricated successful undefined result is permitted.
+
+### Author readiness and assignment history
+
+CDC completed source inspection and applied installed domain/prompt/testing
+guidance to the recommended recipe in [cc-prompt.md](cc-prompt.md). Borrowed
+syntax, explicit private states, source shadowing/TDZ, original await placement
+and existing repository validation are tied to named domain sections and
+observable controls. The prompt identifies exact native/public seams, private
+metadata boundaries, generated-delivery checks and falsifying runtime matrix;
+it distinguishes binding behavior from recommended private mechanics. No claim
+that the sketch has been compiled or exercised is made. CC independently
+evaluates the approach and reports an exact conflicting seam before broadening
+work; independent review and TT-02/TT-03 remain evidence gates.
+
+| Assignment | Date | Predecessor / reason | Status | Refinement count |
+| --- | --- | --- | --- | --- |
+| `cc-prompt.md` | 2026-12-14 | Initial implicit-tail implementation after Duncan's decision and bounded checked-exit design | issued; handoff to fresh Luna/high CC | 0/5 |
+
+At dispatch CC becomes task source/index owner, CDC retains planning and
+independent review. Root remains read-only coordinator. Return intake and
+proposed-done evidence in the two exact artifact files allowed by the prompt;
+CDC will commit those planning records. Preserve this issued prompt unchanged.
+
 ## Decision and useful result
 
 Resolve whether tail-position try returns the selected branch's final value.
@@ -137,7 +245,8 @@ CDC presents two concrete choices to the Operator before code:
   and expression versus tail contexts. Prepare a source-ready bounded delivery
   and update DD-50.6 by dated amendment rather than silently rewriting history.
 
-The planning request chooses neither semantic option. Accepted uniform transfer
+The original planning request chose neither semantic option; the attributed
+decision above now selects implicit tails. Accepted uniform transfer
 meaning must survive either; if the adoption needs P03 protected-exit work,
 name the exact accepted prerequisite and coordinate ownership, not all of Arc01.
 
@@ -161,8 +270,14 @@ independent regression review, and P03/P02 guide-book handoff. No code begins he
 
 ## Version history
 
+- 2026-12-14 v1.3: Issued concrete initial recipe and runtime matrix, including
+  function-local deferred exit handling and original-scope per-region observers;
+  zero refinements and no acceptance claimed.
 - 2026-12-14 v1.1: Reviewed frozen e4d431b7 task source, recorded bounded
   Autonomous authority and model selections, retained TT-01 semantic gate and
   identified the exact protected checked-exit dependency of complete implicit
-  delivery. Both complete dispositions remain unselected; no CC dispatch.
+  delivery. Both complete dispositions were unselected at this review; no CC dispatch.
+- 2026-12-14 v1.2: Recorded Duncan's implicit-tail approval, root's Lykn-versus-JS
+  clarification and bounded checked-exit scope; TT-01 resolved, implementation
+  remains held for concrete protected-exit readiness.
 - 2026-12-13 v1.0: Assigned #12's decision and both conditional delivery outcomes.

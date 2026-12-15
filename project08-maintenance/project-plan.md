@@ -1,7 +1,7 @@
 ---
 project: project08-maintenance
 status: active
-version: "1.7"
+version: "1.8"
 planned-release: null
 depends-on: []
 blocks: []
@@ -54,9 +54,13 @@ the original planning-only restriction for that slice, with separate requested
 Sol/high CDC and Luna/high CC contexts, dedicated `codex/tail-try-contract`
 source branch and independent review. Its [current preflight and decision
 packet](slice06-tail-try-contract/slice-plan.md#current-source-review-and-decision-packet)
-retains the explicit Operator semantic gate and identifies the protected
-checked-exit prerequisite of complete implicit-tail delivery. No semantic option
-or CC assignment is selected. No integration, push, hosted CI, publication or
+records the explicit Operator semantic gate and identifies the protected
+checked-exit prerequisite of complete implicit-tail delivery. Duncan subsequently
+approved implicit tails plus the necessary bounded checked-exit support;
+[attributed decision](slice06-tail-try-contract/slice-plan.md#semantic-decision--2026-12-14).
+TT-01 is resolved and the initial [CC assignment](slice06-tail-try-contract/cc-prompt.md)
+contains the bounded recipe and runtime matrix; TT-02/TT-03 remain open for
+delivery and independent acceptance. No integration, push, hosted CI, publication or
 GitHub mutation is authorized by this amendment; other programme work retains
 its own authority.
 
@@ -149,6 +153,8 @@ every remaining obligation is accepted or transferred to a real committed home.
 
 ## Version history
 
+- 2026-12-14 v1.8: Slice06 records Duncan's implicit-tail semantic decision and
+  necessary bounded checked-exit support; design/verification gates remain open.
 - 2026-12-14 v1.7: Slice06 source review records bounded Autonomous authority,
   frozen task baseline and unselected complete tail-try dispositions; TT-01
   remains an Operator decision and TT-02 retains protected checked-exit proof.
