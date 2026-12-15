@@ -86,3 +86,9 @@ no core behavior mismatch is demonstrated. Source is clean, server stopped/free.
 The only proposed source correction is four expected literals, held for an
 explicit iteration08 decision beyond the used cap. All rows remain open for
 verification-artifact disposition/closure; timed11 remains gated.
+
+2026-12-15: Operator explicitly approved iteration08, only four source721
+expected-string substitutions and C-only three-mode native replay on the same
+source behavior, plus current exact gates and full independent review. The
+eight-pass limit preserves prior history; no row closes from the approval.
+Source edit, then evidence/retention review follow cc-prompt-iteration08.md.

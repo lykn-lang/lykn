@@ -1,7 +1,7 @@
 ---
 project: project09-htmx-port
 status: active
-version: "1.32"
+version: "1.33"
 planned-release: null
 depends-on: []
 blocks: []
@@ -124,7 +124,7 @@ does not discharge it.
 | --- | --- | --- | --- |
 | [01 Compatibility baseline](arc01-compatibility-baseline/arc-plan.md) | Pinned upstream artifacts, full surface/test inventory, parity protocol, package and host feasibility decisions | Known upstream inputs and existing Lykn source | Closed |
 | [02 Core request and swap](arc02-core-request-and-swap/arc-plan.md) | Executable Lykn slice for native activation, request construction, response selection, swaps and settlement, with upstream comparison | Arc01 contract and compiler/backend feasibility | Complete locally at b1c16c1c on compiler7c61; three accepted slices and actual independently reviewed composition |
-| [03 Full core parity](arc03-full-core-parity/arc-plan.md) | Remaining triggers, inheritance, validation, synchronization, history, redirects, OOB and partials, configuration, lifecycle, imperative API and extension host | Arc02 baseline and Arc01 inventory | S01–03 accepted locally. S04 full45+15 review and ordinary behavior/final package gates supported at8015; raw C122/126 solely four wrong721 expected strings, D12/12. Prospective four-literal fixture correction awaits capped decision; no observed product gap. Final S04 closure still gates timed11. All862 ordinary +1 skipped core dispositions remain required |
+| [03 Full core parity](arc03-full-core-parity/arc-plan.md) | Remaining triggers, inheritance, validation, synchronization, history, redirects, OOB and partials, configuration, lifecycle, imperative API and extension host | Arc02 baseline and Arc01 inventory | S01–03 accepted locally. S04 full45+15 review supported; approved iteration08 changes only four721 fixture expectations and reruns C natively in three modes with exact gates/final review. Prior failures retained; D/package reuse independently assessed. Full S04 acceptance gates timed11. All862 ordinary +1 skipped core dispositions remain required |
 | 04 SSE extension | Full SSE 2.2.4 lifecycle, swapping, event triggers and close/reconnect behavior. Show core alone has no SSE graph and official extension consumers can use the port | Core extension and swap interfaces from Arc03 | Planned |
 | 05 Package and verify | Complete parity reconciliation, stdlib package and browser distributions, declaration/consumer checks, documentation and reproducible builds | Arc03 and Arc04 plus the Arc01 package gate | Planned |
 | 06 Real Canopy acceptance | Compare Canopy with its own vendored pair, the pinned upstream target and the port. Demonstrate an asset-only swap and rollback in local Canopy | Arc05 candidate and permission to exercise a separate Canopy checkout | Planned |
@@ -145,6 +145,10 @@ Project acceptance uses the [ledger](ledger.md). A release or remote action
 requires separate authority.
 
 ## Version history
+
+- 2026-12-15 v1.33 — Record approved S04 iteration08's four expected strings,
+  selector-only replay and final-review requirement. No runtime change, history
+  reset, integration or timed execution is inferred.
 
 - 2026-12-14 v1.32 — Record complete S04 original-scope review and the narrow
   verification-fixture correction hold, with actual behavior and raw failures

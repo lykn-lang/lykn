@@ -1,6 +1,20 @@
 # S04 iteration-budget decision
 
-2026-12-14. **Current state: original C/D review is complete; a four-literal
+2026-12-15. **Current state: the Operator explicitly approved iteration08.**
+Exact authority: “Fix just the four expected strings in case 721, rerun only
+the selector batch in all three modes in-app, then finish Slice 04 review in
+the same Autonomous Mode. Once it passes, move on to timed triggers!”
+The preserved assignment is ../cc-prompt-iteration08.md. Total recorded limit
+is eight, with all seven prior passes/failures intact. Only the four runner
+expectation strings in the exact prospective patch below may change from8015.
+C-only native replays, exact current links/gates and distinct full S04 review
+are required; unchanged D/package evidence needs explicit applicability review.
+No runtime edit, extra source change, integration or publication is authorized.
+Timed11 source still waits for independent full S04 acceptance and lease handoff.
+
+## Preserved pre-08 review and decision packet
+
+2026-12-14. **Then-current state: original C/D review is complete; a four-literal
 fixture correction needs a bounded decision.** No product mismatch was observed.
 All60 assigned declaration/assertion dispositions have been independently walked;
 the actual ordinary behavior, native activation and package evidence are supported.

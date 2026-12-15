@@ -1,6 +1,6 @@
 ---
-status: blocked
-version: "1.16"
+status: active
+version: "1.17"
 ---
 
 # Ordinary trigger language and activation
@@ -12,6 +12,14 @@ and explicitly transfers the clean source lease to the fresh S04 CC. Continuous
 Autonomous implementation is now dispatched. No Operator slice pause is needed.
 
 ## Assignment
+
+**Current approved iteration08:** the Operator explicitly permits only the four
+721 expected-string corrections on8015, C-only three-mode native replays, exact
+gates/links and final independent full S04 review. The preserved assignment is
+cc-prompt-iteration08.md. Total limit eight, no reset; all prior raw failures and
+full60-record review stay preserved. D/package proof may be retained only on
+independent unchanged-input assessment. No runtime/other source changes or timed
+implementation before full S04 acceptance and explicit lease transfer.
 
 **Current verification-artifact hold:** full45+15 source/assertion review and
 ordinary native/package evidence are supported at clean8015ca73. C is raw122/126
