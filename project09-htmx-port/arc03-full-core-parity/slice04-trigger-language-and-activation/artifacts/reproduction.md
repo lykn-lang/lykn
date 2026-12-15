@@ -602,3 +602,148 @@ with PTY Ctrl-C (exit130); lsof confirmed8118 free. Source remains clean at
 the independent bounded verdict determine whether this approval's required
 checks are satisfied; this record does not close a TR row. No next source lease
 has been issued, and timed S11 remains gated on independent full S04 acceptance.
+
+### Original groups C and D on corrected fixture pin 8015ca73
+
+The first C/D fixture pin `8c2f557a01ec3eea1130afedd3440a1e08627427` was
+linked and gated but was not used in the browser. Pre-CUA review found that the
+CSS selector case1196 had `other` before `outer`, unlike the pinned source. I
+stopped only the owned server, preserved that commit, moved the fixture bind,
+and committed the one-line follow-up `8015ca734ecbdfa50f33d17c2c05186b6cf95a9b`.
+The generated runner visibly emits `outer.appendChild(...)` before appending
+`other`; no runtime, cases, server, driver, package or README bytes changed in
+the follow-up. It has the required contiguous trailers and is clean at the
+browser pin.
+
+For `8015ca73`, the actual generated runner is
+`40ff253ffc12eaabd136ca651de443d2855890ab3ddbd94125f42300b11f25cf` and cases
+are `b14719c9b2470375c143849aa11cafefa10cfce14e80812a582d03104febf07c`. The
+full HTTP graphs reloaded and fetched all actual modules without externalizing
+runner or cases: global fetched3 modules, SHA-256
+`2271ca68b1e51359fd44c007bf6d25c9dd901cf1af8870dafae035a92019cc1f`; ESM
+fetched5, SHA-256 `b6ba6e341631a4e6e37b8605bd5a741aafaf7eea8f6cc42dd6efa3103b99ac7e`.
+Other fixture files were server `d72f6c775203d04b87a006cd943a9a06cc0db5b0d661dbeed072c7dd631b8fb9`,
+driver ESM `413bae6380be7f5011735cf68c7aea56cdbbd58b375419f5ae5cd7c684d20ecb`,
+and global `097d49cbfbb20dd49033452d6b1085e7c0310b68de5486b6ba3c810918728a3d`.
+Runtime/mod/browser package and genuine classic IIFE remained the previously
+verified bytes. Six fresh mode/group page URLs returned HTTP200. Root's own
+preflight verified all51 mode-qualified receiver keys zero/null before CUA.
+
+Root executed one native Run on each of the six pages. The C runner added20
+programmatic clicks and two actual DOM Event dispatches per mode; D added one
+programmatic child click per mode. For C, the raw denominator was126 per mode;
+the page reported122/126 in all three modes. Exactly four assertions per mode
+failed: the pre-action DOM checks for declaration721 used expected
+`Not Called`, while the actual target starts at and the pinned source explicitly
+asserts `Requests: 0`. The exact IDs are `TR04-source-assertion-target-721-`
+followed by `body-target-negative-initial-dom`, `owner-target-negative-initial-dom`,
+`wrong-child-target-negative-initial-dom`, and `accepted-target-initial-dom`.
+All actual source actions still showed the correct sequence: body, owner and
+wrong-child stages had zero request attempts, zero receiver count and retained
+`Requests: 0`; the matching child reached one request and `Requests: 1`. The
+other122 checks per mode passed. Keep the twelve failed fixture-oracle rows in
+the actual denominator; do not call the page Complete or silently change its
+expected values. Root's raw receipt and direct reads confirm the product/source
+behavior agrees on the initial value and target selection.
+
+The separate D84 page passed12/12 in every mode. It exercised only the original
+child click, kept the parent's `keyup` attribute and zero parent route, retained
+the child target id `target`, rendered `unique-snowflake`, and counted exactly
+two lowercase `snowflake` occurrences inside the isolated source wrapper. The
+receipt UI and helper elements were excluded. Across C and D there were51
+terminal keys,57 actual GETs, and matched paths/`HX-Request`; C's three1196
+histories each recorded both owner identities on one shared URL. The raw
+receipt also preserves two target updates and the child-parent/text state for
+755 before its separately labeled parent control.
+
+Exact `8015ca73` no-dist test suite and canonical `make check` both exited0:
+1,662 tests/76 steps, with482 documentation tests plus build/lint for Make.
+The real final package/manifest consumer, no-import control and genuine IIFE
+were also independently verified. The exact C/D raw page receipts remain
+`Failed 122/126` and `Complete 12/12`; successful stock/package gates do not
+erase the C oracle mismatch. Root owns `artifacts/root-ui-receipts.md`, and the
+assigned reviewer still owns the full source/ledger verdict. The only currently
+identified minimum fixture correction is to change those four pre-action721
+expected literals to `Requests: 0`. This is recorded as a proposed patch, not
+applied or authorized; no source write, repeat, new iteration or cap reset
+follows this result. All six TR rows remain open until CDC's disposition and
+the assigned independent full-scope acceptance. Timed S11 remains gated.
+
+### Source-to-receipt crosswalk for the literal 45 + 15 denominator
+
+This is a per-source-record map, not a pass rollup. Named bounded receipts are
+reproduced evidence for their exact observations. `partial` means that an
+adaptation, raw failed assertion, missing source-body checkpoint or
+method-specific API obligation remains; every TR row is still open. The durable
+root receipt is `root-ui-receipts.md`; the distinct review disposition is in
+`reviewer-report.md`.
+
+| Trigger line | Receipt mapping and present limit |
+| ---: | --- |
+| 11 | Original group A: exact plain form click and response text; bounded pass. |
+| 20 | Changed-click history in the 5d79/259 receipts: actual `0,0,1,1`; preserve the distinct source DOM/text checkpoint in reviewer crosswalk. |
+| 43 | Changed-history receipts record the value/from behavior; source-body DOM-history completeness remains a TR01 row-walk item. |
+| 68 | Changed-history receipts record independent target values; final source-body DOM checkpoints remain a row-walk item. |
+| 111 | Iteration06/07 same-byte receipts: all37 original semantics plus held-body/origin/release/completion accepted under recorded scope; two early-XHR diagnostics failed; ESM also retains its raw equal-timestamp predicate failure. |
+| 154 | Changed-spec receipt is bounded; preserve source-body target text and the original distinct-spec history in the assigned row review. |
+| 196 | Original group A: four actual click checkpoints remain at `Requests: 1`; bounded pass. |
+| 219 | Original group A: four click checkpoints plus real bubbling `foo` Event reaches `Requests: 2`; literal `htmx.trigger` remains S09. |
+| 262 | Original group A and beeb8 native data-alias receipt: actual `data-hx-*` form activation; bounded pass. |
+| 286 | Full raw parser-vector receipt5b116:22 public-cache vectors and ordinary listener arrays; exact private getter remains S09, timed delivery S11. |
+| 319 | beeb8 default form action plus parser default-shape evidence; source default behavior observed; private getter remains S09. |
+| 325 | beeb8 default input/change action plus parser default-shape evidence; source behavior observed; private getter remains S09. |
+| 331 | Original group B: false filter and initial unmatched FORM click remain `Not Called`, no request; bounded pass. |
+| 342 | Original group B: true event filter accepts after the original negative click; bounded pass. |
+| 354 | Original group B: same-Event compound rejection then acceptance; bounded pass. |
+| 368 | Original group B: live target class mutation; bounded pass. |
+| 381 | Original group B: actual target Element id becomes `foo`; matching wire headers; bounded pass. |
+| 394 | Original group B: negated disabled-class transition; bounded pass. |
+| 408 | Original group B: live global function; bounded pass. |
+| 429 | Original group B: nested global property changes false→true; bounded pass. |
+| 449 | Original group B: absent→truthy global path; false-event/global fallback controls are also separately recorded; bounded pass. |
+| 481 | Earlier filter-error receipt: actual runtime error event detail/source remains distinct from parser SyntaxError; method-specific reporting still under TR02 review. |
+| 499 | Original group B: empty filter and initial unmatched FORM click; bounded pass. |
+| 510 | Earlier syntax-error receipt: constructor syntax event plus the real subsequent Event dispatch; distinct from runtime error, bounded evidence. |
+| 528 | Original group B: nested square-bracket lookup and initial unmatched FORM click; bounded pass. |
+| 540 | Corrected C receipt: owner click negative then selected external node positive; actual response DOM reaches `Requests: 1`. |
+| 557 | Corrected C receipt: real BODY click and response text; literal `htmx.trigger` remains S09. |
+| 570 | Corrected C receipt: real document Event and response text; literal `htmx.trigger` remains S09. |
+| 583 | Corrected C receipt: real window Event and response text; literal `htmx.trigger` remains S09. |
+| 596 | Corrected C receipt: actual closest ancestor activation updates owner DOM. |
+| 610 | Corrected C receipt: actual `from:find` descendant becomes response target and updates. |
+| 624 | Corrected C receipt: selector-less next sibling anchor is the listening target and updates. |
+| 638 | Corrected C receipt: selector-less previous sibling anchor is the listening target and updates. |
+| 652 | 7ae80033 receipt: child request, parent request, actual parent innerHTML response, child detach/record cleanup and postflight no-wire; bounded pass. |
+| 684 | Corrected C receipt: local and external event specs both update `Requests: 0→1→2`. |
+| 701 | Corrected C receipt: previous button then adjacent A#a1 update the same target `0→1→2`. |
+| 721 | Corrected C receipt: actual negative/positive target filter sequence matches source; four initial-DOM expectations per mode are raw failures (`Not Called` expected versus actual/source `Requests: 0`). |
+| 755 | Corrected C receipt: child remains under original parent with text `bar`, parent route0 before separate live-parent control; bounded pass. |
+| 1115 | Original group A: BODY-observed synchronous `htmx:trigger` and one request before wait; bounded pass. |
+| 1130 | Original group A: BODY-observed naked trigger and no request; bounded pass. |
+| 1183 | Original group B: original FORM `this.classList.contains('bar')` transition; bounded pass. |
+| 1196 | Corrected C receipt on corrected outer→other fixture: one inner click reaches both owners on same URL, both actual targets render `Clicked!`; bounded pass. |
+| 1225 | Corrected C receipt: competing anchor stays `Not Called`, matching descendant renders `Called`; bounded pass. |
+| 1290 | Full raw public-cache receipt5b116: all13 literal cache entries and exact key count; private getter remains S09. |
+| 1322 | Cache mutation receipt619: actual shared-array/proxy identity, mutation reuse and later dispatch; bounded pass. |
+
+| Shared source record | Receipt mapping and present limit |
+| --- | --- |
+| parameters.js:127 | 5d79 actual trusted focused BUTTON and value on first wire; bounded click/focus adaptation. |
+| parameters.js:144 | ab096 actual focused submit INPUT and `s1=bar` in first POST; bounded pass. |
+| parameters.js:161 | ab096 focusout to same-form ordinary input removes submitter value in later POST; bounded pass. |
+| parameters.js:173 | 5d79 focusout outside the form clears the tracked button value; bounded pass. |
+| parameters.js:185 | 259 actual nested native submit click, trusted submitter and `nestedSubmit=nestedValue`; bounded pass. |
+| regressions.js:274 | 620b real date click remains trusted, `defaultPrevented=false`, receiver0; bounded pass. |
+| regressions.js:324 | 620b nested button in link: native default prevented, actual GET; bounded pass. |
+| regressions.js:345 | 620b button in link: native default prevented, actual GET; bounded pass. |
+| regressions.js:366 | 620b exact nested SPAN click in submit button: default prevented, no submit, actual GET; bounded pass. |
+| regressions.js:388 | 620b nested child click: default prevented, no native submit, actual GET; bounded pass. |
+| regressions.js:410 | 620b actual trusted SubmitEvent, default prevented, actual POST; bounded pass. |
+| regressions.js:432 | 620b external button listener, default prevented, actual POST; bounded pass. |
+| regressions.js:454 | 620b external link listener, default prevented, actual GET; bounded pass. |
+| regressions.js:475 | ab096 actual click-time synchronous button removal, connected form, no error or submit; bounded pass. |
+| hx-disinherit.js:84 | Corrected D84 receipt: original child click only, parent keyup unused, selected child target/text and isolated two-occurrence count;12/12 per mode. |
+
+This crosswalk names each of the60 source records once. It does not upgrade
+these bounded observations into ledger closure, and does not erase any raw
+failed check or unexecuted S09 method call.
