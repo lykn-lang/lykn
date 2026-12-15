@@ -533,3 +533,52 @@ benign local timeout path belongs to Slice06 and cannot claim the original
 external stimulus. Native GET dropping its body cannot satisfy the original
 mocked-XHR body assertion. No replacement harness or synthetic browser behavior
 is evidence for these cases.
+
+## Bounded C2 confirmation verdict at exact b8c2fc9
+
+I independently reviewed the latest sealed root receipt at SHA256
+`6566c020083572b61eab1dae013cbb6e4585c53f87f98e7dfb82a5aee27ea344`
+against source fixture `b8c2fc92c2770f9393381104c924b20fd734e6bf` and its
+upstream source-body mapping. All seven confirmation cases reached their
+expected terminal state in upstream, ESM and classic (21/21 mode-qualified
+cases). Each mode recorded five real dialog handles with the prescribed
+accept/dismiss action and two controls completed without a dialog. Across the
+three modes, all 33 initial receiver keys were zero and all 33 terminal keys
+were read. There were 12 real GETs total (four per mode), nine activated
+confirmation controls with zero requests, and 12 unvisited prompt keys with
+zero requests.
+
+The five dialog outcomes were: accept the basic confirmation and the
+`issueRequest()` handler case; dismiss cancellation, question-text and
+confirmation-event-question cases. Skip-native and no-attribute each completed
+without a modal and made one GET. The handler-issue response/swap is explicitly
+an additional observed branch: the original declaration asserts that native
+confirmation was called, not that its accepted response was swapped. The
+no-attribute request retained its authored `HX-Prompt` value. Each GET had the
+expected case path/query, empty body, `HX-Request: true`, matching trigger and
+target, and actual response. Receipt fields matched across modes apart from
+the expected mode/run-specific URL values. Root independently re-read the nine
+served asset bodies against their reviewed hashes. Raw manifests and histories
+remain at `/private/tmp/lykn-p09-s05-confirm.YuNSdd/`.
+
+The fresh pinned-upstream in-app prompt check at 2026-12-15 22:07:34 UTC
+reported `Error: prompt() is not supported.` There was no prompt dialog, the
+page remained pending, and the origin history stayed zero. This is an observed
+host limitation, not a prompt parity result. No candidate prompt action was
+performed. The prior outside-browser exception is superseded by the Operator's
+in-app-only direction. Confirmation evidence does not close the prompt cases
+or RV-04.
+
+Root's exact b8 absent-dist `make test-suite` retry exited 0 with 1,662 tests
+and 76 steps; canonical `make check` exited 0 with the same suite plus 482
+documentation tests. The initial absent-dist run in the restricted sandbox is
+retained: it failed with 15 `EPERM` I/O errors while compiling Rust test
+fixtures. The approved native rerun and canonical check logs are
+`/private/tmp/lykn-p09-s05-confirm.YuNSdd/b8c2fc92-no-dist-test-suite-native.log`
+and `/private/tmp/lykn-p09-s05-confirm.YuNSdd/b8c2fc92-make-check.log`; the
+initial failure remains in `b8c2fc92-no-dist-test-suite.log`.
+
+This accepts only the bounded confirmation evidence. Native prompt remains
+unsupported in the in-app host, B49 plus three cache-buster cases remain
+prepared/active work, and all six RV rows and full S05 reconciliation remain
+open.
