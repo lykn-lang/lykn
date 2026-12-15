@@ -3,6 +3,11 @@
 Opened 2026-12-14 from published release `7a5db687`.
 [Plan](slice-plan.md) · [Initial CC prompt](cc-prompt.md)
 
+Resumed 2026-12-15 on the independently checked D08 composition `70db112d`.
+[Delivery 09](cc-prompt-iteration09.md) is the active evidence-first generator
+mechanism assignment. The [resumption receipt](artifacts/resumption-2026-12-15.md)
+records the exact pins and preservation. No additional row is closed.
+
 | ID | Criterion | Verification | Status |
 | --- | --- | --- | --- |
 | TB-01 | The existing `:symbol`, `:bigint` and `:promise` builtin guards agree in native and public Source. | [Independent predicate verification](cdc-verification.md#initial-assignment--builtin-runtime-predicates) reproduces actual checked guards, accepted and rejected values, host hygiene and native stripping at `683a1cc4`. The separate overload-selection baseline remains recorded. | done |

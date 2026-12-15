@@ -3,7 +3,7 @@ project: project03-language-evolution
 arc: arc04-qualified-adts
 slice: slice10-typed-boundary-prerequisites
 status: active
-version: "1.17"
+version: "1.18"
 depends-on: [slice08-native-resolved-owner-case-unit, slice09-public-resolved-owner-case-unit]
 ---
 
@@ -120,6 +120,42 @@ the source and Book pins, existing predicate and assertion paths, and
 the opening scope. The prompt includes the named first-delivery paths
 and the repository's Lykn evidence-tooling policy from that review.
 
+## Current assignment and resumption
+
+The Operator resumed the full remaining S10 scope on 2026-12-15 with the
+same Luna 6 High CC and Sol 6.1 High CDC. The endpoint is local S10 closure.
+No publication, integration or S11 work is authorized. Source now belongs to
+`codex/adt-typed-boundaries-11` in the named source worktree, composed at
+`70db112d703b360a7735f8223c42ad25c674974b` on verified release `425d4c2d`.
+Book work has a dedicated branch at `72fd7b4b`. The
+[resumption receipt](artifacts/resumption-2026-12-15.md) records the exact
+pins, preserved checkpoint, planning recovery and independent baseline gates.
+
+The current assignment is [delivery 09](cc-prompt-iteration09.md). It is a
+bounded generator mechanism proof before production mutation. The Operator
+agreed to this evidence-first step after the source readback identified that
+ordinary body staging cannot simply contain yield. Generator and iterator
+crossing remain TB-02 obligations. Subsequent implementation receives a new
+numbered prompt after independent mechanism acceptance.
+
+### Assignment history
+
+The historical prompts and their original source contexts remain unchanged.
+Their delivery records retain the individual issue and verification history.
+
+| Assignment | Predecessor | Reason and disposition |
+| --- | --- | --- |
+| `cc-prompt.md` | none | Builtin predicates, accepted under TB-01 |
+| `cc-prompt-iteration01.md` | initial | Selected clause projection, accepted |
+| `cc-prompt-iteration02.md` | iteration01 | Formal mechanism proof, accepted as feasibility evidence |
+| `cc-prompt-iteration03.md` | iteration02 | Native default binding prerequisite, accepted |
+| `cc-prompt-iteration04.md` | iteration03 | Ordinary callable projection, accepted |
+| `cc-prompt-iteration05.md` | iteration04 | Bounded async projection, accepted |
+| `cc-prompt-iteration06.md` | iteration05 | Async body hoists, accepted |
+| `cc-prompt-iteration07.md` | iteration06 | Destructured and loop vars, accepted |
+| `cc-prompt-iteration08.md` | iteration07 | Catch overlaps and direct function duplicates, accepted task checkpoint |
+| `cc-prompt-iteration09.md` | iteration08 | Issued 2026-12-15, generator mechanism proof, active |
+
 ## Outcome
 
 Make the existing typed value boundaries agree where native and public
@@ -180,6 +216,11 @@ lands. S11 supplies nominal examples and the broader audit remains with
 Arc06.
 
 ## Version history
+
+- 2026-12-15 v1.18. Resume the accepted D08 composition on the current
+  release, retain the restored published history, and issue evidence-first
+  D09 before generator production lowering. The full remaining S10 and
+  paired Book obligations remain open.
 
 - 2026-12-14 v1.0. Open S10 from the published S09 composition and prepare
   builtin runtime parity as the first independently reviewable delivery.
