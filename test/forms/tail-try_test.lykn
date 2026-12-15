@@ -51,6 +51,7 @@
 
 (test "function-tail try: static NoValue diagnostics survive native assertion stripping"
   (bind root (Deno:cwd))
+  (await (Deno:mkdir (template root "/target/tail-try-contract") (obj :recursive true)))
   (bind source-path (template root "/target/tail-try-contract/missing.lykn"))
   (await (Deno:write-text-file source-path "(func missing :returns :number :body (try (while false 1) (finally 99)))"))
   (for-of flags #a(#a() #a("--strip-assertions"))
@@ -62,14 +63,15 @@
     (includes (decoder:decode result:stderr) "statement-only")))
 
 (test "function-tail try: private deferred root survives macro cloning and browser expansion"
+  (await (Deno:mkdir (template (Deno:cwd) "/target/tail-try-contract") (obj :recursive true)))
   (reset-macros) (reset-gensym) (reset-module-cache)
   (bind calls (cell 0))
-  (bind declaration (get (read "(func cloned :returns :number :post (= ~ 42) :body (try 42 (finally 99)))") 0))
+  (bind declaration (get (read "(func cloned :args (:number x :any _) :returns :number :post (= ~ local) :body (bind local (+ x 2)) (try local (finally 99)))") 0))
   (bind deferred-root (build-single-clause-func "cloned" (get declaration:values 1) (declaration:values:slice 2)))
   (macro-env:set "marked-tail-function" (fn ()
     (swap! calls (fn (:number n) (+ n 1)))
     deferred-root))
-  (bind raw (read "(block (marked-tail-function) (console:log (cloned))) (block (marked-tail-function) (console:log (cloned)))"))
+  (bind raw (read "(block (marked-tail-function) (console:log (cloned 40 null))) (block (marked-tail-function) (console:log (cloned 40 null)))"))
   (bind output (compile (expand raw)))
   (is-equal (express calls) 2)
   (reset-gensym)

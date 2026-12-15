@@ -22,6 +22,7 @@ import {
   markCompilerPrivateAtom,
   isCompilerPrivateAtom,
   hostReferenceOf,
+  markHostReference,
 } from './compiler-private-atoms.js';
 import { isExpandedHostCall } from './host-invocation-kernel.js';
 import {
@@ -36,7 +37,7 @@ import {
 } from './binding.js';
 import { atOccurrencePath } from './lexical-regions.js';
 import { createGeneratedNameAllocator, physicalIdentifierKeys } from './identifier.js';
-import { consumeFunctionBody, deferredFunctionBody } from './deferred-function-body.js';
+import { consumeFunctionBody, deferredFunctionBody, deferFunctionBody } from './deferred-function-body.js';
 
 // --- AST Node API ---
 
@@ -893,6 +894,35 @@ function cloneOccurrenceSyntax(node) {
   if (node.type === "list") return { ...node, values: node.values.map(cloneOccurrenceSyntax) };
   if (node.type === "cons") return { ...node, car: cloneOccurrenceSyntax(node.car), cdr: cloneOccurrenceSyntax(node.cdr) };
   return { ...node };
+}
+
+/** Materialize one deferred input occurrence without lending its capabilities
+ * to output passes that finalize/mutate host and private atoms. */
+function cloneDeferredOccurrenceSyntax(root) {
+  const identities = new Map();
+  const copy = (node) => {
+    if (node === null || typeof node !== "object") return node;
+    if (Array.isArray(node)) return node.map(copy);
+    const cloned = node.type === "list" ? { ...node, values: node.values.map(copy) }
+      : node.type === "cons" ? { ...node, car: copy(node.car), cdr: copy(node.cdr) }
+      : { ...node };
+    const host = hostReferenceOf(node);
+    if (host !== undefined) markHostReference(cloned, host);
+    const privateAtom = compilerPrivateAtomInfo(node);
+    if (privateAtom) {
+      if (!identities.has(privateAtom.identity)) identities.set(privateAtom.identity, {});
+      markCompilerPrivateAtom(cloned, identities.get(privateAtom.identity), privateAtom.prefix);
+      compilerPrivateAtomCount++;
+    }
+    if (isKernel(node)) markKernel(cloned);
+    if (isExpandedHostCall(node)) markExpandedHostCall(cloned);
+    if (directResultBlocks.has(node)) directResultBlocks.add(cloned);
+    if (returnOperandValues.has(node)) returnOperandValues.add(cloned);
+    const deferred = deferredFunctionBody(node);
+    if (deferred) deferFunctionBody(cloned, deferred);
+    return cloned;
+  };
+  return copy(root);
 }
 
 
@@ -2030,7 +2060,7 @@ function captureExit(node, pending, value, nextName) {
 }
 
 function expandDeferredExitBody(specification, env) {
-  const { prefix, tail } = expandChildrenTail(cloneOccurrenceSyntax(specification.body), env, "DirectStatement", "ReturnOperand");
+  const { prefix, tail } = expandChildrenTail(cloneDeferredOccurrenceSyntax(specification.body), env, "DirectStatement", "ReturnOperand");
   const body = [...prefix, ...directResultStatements(tail, "ReturnOperand")];
   const affected = containsTailTry(tail);
   if (!affected) {
@@ -2280,6 +2310,7 @@ function expandAt(form, env, use, computedMemberCallRequest = null,
 function expandExprInner(form, env, use = "Legacy", computedMemberCallRequest = null,
   directCallArgumentRequest = null, resultSlot = RESULT_SLOT.SINGLE) {
   if (form === null || form === undefined) return form;
+  if (deferredFunctionBody(form)) form = cloneDeferredOccurrenceSyntax(form);
   if (form.type === 'atom' || form.type === 'number' || form.type === 'string' || form.type === 'keyword') {
     return form;
   }
