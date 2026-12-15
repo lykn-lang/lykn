@@ -807,7 +807,7 @@
     (do
       (process-input-value processed form-data errors node (express validate))
       (bind descendants-root
-        (if node:querySelectorAll node (if (= node window) document null)))
+        (as-parent-node node))
       (if (and descendants-root
             (not (and (instanceof node Element) (node:matches "form"))))
         (for-of descendant (descendants-root:querySelectorAll "input,select,textarea")
@@ -922,6 +922,15 @@
   :returns :any
   :body
   (if (instanceof value Element) value null))
+
+(func as-parent-node
+  :args (:any value)
+  :returns :any
+  :body
+  (if (or (instanceof value Element) (instanceof value Document)
+        (instanceof value DocumentFragment))
+    value
+    (throw (new TypeError "Unsupported ParentNode for hx-include"))))
 
 (func parse-json-values
   :args (:string source)
