@@ -42,3 +42,13 @@ report a real rejection only if observed. Normal new scoped commits remain
 authorized. CDC must state these rules explicitly rather than assume prior
 context prevents the same mistake. Full slice acceptance/retrospective remains
 pending implementation and independent evidence.
+
+A later source handoff repeated the message-construction defect: cec/eef held
+literal backslash-n between coauthor texts, despite earlier conforming source
+commits. Root caught it BEFORE B CUA; CC obeyed the no-rewrite hold. Iteration03
+uses a new branch from conforming6e and normal body-file commits/hooks with the
+same two trees. This is deliberately distinct from the earlier unauthorized
+planning amendments: source history is preserved, no further existing ref is
+rewritten. Require actual pre-parse of the literal FILE and post-parse of the
+commit, not a claim that a printed string contains two trailer names. Recovery
+outcome remains pending; preserve both malformed originals and all real gates.

@@ -19,3 +19,10 @@ this does not close RV-01/02/05/06 or stand in for source-shaped68 A assertions.
 Original B directive iteration02 starts at clean297 with the same roles and
 pins; C/later mixed assertions remain open. Zero frozen behavioral corrective
 returns so far; pre-native authoring fixes remain attributable in source history.
+
+Metadata handoff return1/5: root rejected malformed cec/eef source messages
+before B CUA (literal backslash-n combines trailers). Iteration03 preserves old
+ref/history and reproduces the two exact trees on a new dedicated branch using
+normal explicit-path commits/hooks; no amend/reset/rebase or code variant.
+Root holds native action until actual proof/new lease. Native B remains unrun;
+A smoke and all provisional exact gate/package pins remain attributable.

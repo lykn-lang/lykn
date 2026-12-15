@@ -132,3 +132,14 @@ primary38dfc2e6 is preserved. Owned8118 stopped/confirmedfree; same CC lease
 continues. Pending A68 plus B49/C26 and mixed assertions remain coequal work.
 All six RV rows open; no behavioral corrective return or budget reset occurred.
 Version1.1 records this original capability issue, not a source/release approval.
+
+## Source metadata recovery before B native run
+
+Root caught combined literal-backslash-n trailers in cec/eef before CUA;6e and
+all earlier S05 source commits are conforming. Iteration03 authorizes only a new
+values-verified branch in the same worktree from6e, reproducing cec then eef via
+exact named git-show bytes and normal explicit-path body-file commits/hooks.
+Old timed branch/commits stay intact. The proposed new lease is not active until
+both full-tree/parent/trailer proofs pass. Source content/test contract unchanged;
+root old live bytes stopped before branch selection. Conservatively count this
+metadata handoff return1/5, zero failed B behavioral trials. All RV rows open.
