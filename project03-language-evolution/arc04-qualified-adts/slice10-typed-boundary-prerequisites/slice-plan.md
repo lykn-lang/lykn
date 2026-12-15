@@ -1,0 +1,215 @@
+---
+project: project03-language-evolution
+arc: arc04-qualified-adts
+slice: slice10-typed-boundary-prerequisites
+status: active
+version: "1.17"
+depends-on: [slice08-native-resolved-owner-case-unit, slice09-public-resolved-owner-case-unit]
+---
+
+# Typed guard and boundary prerequisites
+
+2026-12-14. Opened from independently validated and published
+`release/0.6.x` at `7a5db68775731931c081119860bc5557715a4cdc`
+(tree `3533955391cfd259c95e7c7e3f5613b960f708fa`).
+[S09 release evidence](../slice09-public-resolved-owner-case-unit/artifacts/release-public-owner-case-promotion.md)
+records the four patch-equivalent commits and the concurrent native
+guard-aware match fix. Source work belongs on `codex/adt-typed-boundaries`
+in `.worktrees/contract-predicate-lowering`. Use Autonomous Mode with
+Luna 6 High implementing and Sol 6.1 High independently reviewing. Fetch
+GitHub before source commits, retain exact evidence, and integrate by
+fast-forward under separate release authorization.
+
+The [S10 release promotion](artifacts/release-s10-promotion.md) published
+both accepted checkpoints at `62120687` after independent revalidation
+on the current release. Work continues in the same source worktree on
+`codex/adt-typed-boundaries-06`, preserving the original published
+task branch. [Delivery 02](cc-prompt-iteration02.md) opens the formal
+parameter proof with Luna 6 High and independent Sol 6.1 High.
+The [formal-parameter proof](artifacts/formal-parameter-proof.md)
+records the independently reproduced scope discriminator and generator
+setup mechanism. Formal-parameter code generation remains open.
+[Delivery 03](cc-prompt-iteration03.md) starts from the refreshed release
+and corrects the native binding facts for defaults below a formal
+destructuring pattern, a prerequisite for using existing lexical
+ownership in ordinary-callable lowering.
+The [ordinary lowering design](artifacts/ordinary-formal-lowering-design.md)
+identifies where to reuse the expanded binding facts and gives the
+independent live-binding, rest and constructor witness.
+[Delivery 03 verification](artifacts/nested-default-binding-prerequisite.md)
+accepts the native prerequisite at `e4d431b7`. The checked and stripped
+production lowering remains the next TB-02 implementation outcome.
+The accepted binding prerequisite has since fast-forwarded to
+`release/0.6.x` at `e4d431b7`. [Delivery 04](cc-prompt-iteration04.md)
+implements and verifies the ordinary callable stage on that base.
+Delivery 04 uses two Luna 6 High implementation contexts for the
+disjoint native and public compiler paths. They share the Source
+fixture and the combined validation gate. Sol 6.1 High reviews
+the integrated result independently.
+[Delivery 04 verification](artifacts/ordinary-callable-delivery.md)
+accepts the ordinary projection at `d0249127`. Generator, async,
+and iterator-crossing formal setup remain open under TB-02. The
+existing TB-03 and wider composition obligations still apply.
+[Delivery 05](cc-prompt-iteration05.md) starts async object-path
+projection on the accepted ordinary checkpoint. The lexical-body
+increment uses Luna 6 High for the two compiler paths and Sol
+6.1 High for independent review.
+[Delivery 05 evidence](artifacts/async-callable-delivery.md)
+records the async checkpoint on `codex/adt-typed-boundaries-07`,
+based on published `release/0.6.x` at `c6593d20`. Eligibility covers
+single-clause async `func` and `fn` with a supported typed object path
+and no own hoisted body declarations. Async hoists, generators and
+typed projections reached through array iteration remain open.
+[Release promotion](artifacts/release-formal-projection.md)
+published these ordinary and bounded async increments on
+`release/0.6.x` at `5edc13c3` after independent validation
+in the release checkout.
+[Delivery 06](cc-prompt-iteration06.md) opens async body hoists
+from `5edc13c3` in the existing task worktree on
+`codex/adt-typed-boundaries-08`. Luna 6 High implements and
+Sol 6.1 High independently reviews. The original async callable
+owns parameter initialization and promise settlement. The
+body block supplies the separate hoist environment using exact
+declaration ownership and a copied parameter only where the
+original body binding requires it.
+[Delivery 06 verification](artifacts/async-body-hoist-delivery.md)
+accepts `14ead3cd` for scalar statement vars and unique direct body
+functions. The corrected public route checks the writer's declaration
+position before rewriting. Catch-name overlaps, destructured vars,
+loop-header vars and duplicate direct functions retain the existing
+route.
+[Release promotion](artifacts/release-async-hoist-promotion.md)
+fast-forwarded `release/0.6.x` to `14ead3cd` after independent
+release-checkout validation.
+[Delivery 07](cc-prompt-iteration07.md) opens destructured and C-style
+loop-header vars on `codex/adt-typed-boundaries-09` at promotion
+pin `14ead3cd`. Luna 6 High implements and Sol 6.1 High reviews.
+Both compiler routes retain one rewrite for each declarator and
+derive its body bindings from the original binding occurrences.
+The baseline confirms once-only defaults, one loop binding and
+the initializer-less destructuring error. The original async
+callable still owns suspension and promise adoption.
+[Delivery 07 verification](artifacts/async-destructured-loop-vars-delivery.md)
+accepts `308a161e` for initialized destructured vars and immediate
+C-style loop initializers. The native writer now handles membership
+expressions in these initializers, including in stripped output.
+Catch-name overlaps, duplicate direct functions, generator callables
+and typed formal projections through array iteration remain open.
+[Release promotion](artifacts/release-pattern-vars-promotion.md)
+fast-forwarded `release/0.6.x` to `308a161e` after independent
+release-checkout validation.
+[Delivery 08](cc-prompt-iteration08.md) opens simple catch-name
+overlaps and duplicate direct functions on
+`codex/adt-typed-boundaries-10` at release pin `308a161e`.
+Luna 6 High implements and Sol 6.1 High reviews. Frozen Source
+and explicit lowering agree on the caught write target and
+last direct function. The assignment keeps catch conflicts
+rejected where required and preserves syntax checking of earlier
+duplicate declarations.
+[Delivery 08 verification](artifacts/async-catch-function-delivery.md)
+accepts `fce60746` for simple catch-name overlaps and duplicate direct
+functions. The last declaration wins with its original callable kind,
+and the earlier declarations still receive syntax checks. Generated
+var seeds that would collide with a differently spelled direct
+function keep the original lowering. The checkpoint remains on its
+task branch. Generator callables and iterator-crossing formals
+remain open under TB-02.
+
+Luna completed the source and fixture intake. Sol independently checked
+the source and Book pins, existing predicate and assertion paths, and
+the opening scope. The prompt includes the named first-delivery paths
+and the repository's Lykn evidence-tooling policy from that review.
+
+## Outcome
+
+Make the existing typed value boundaries agree where native and public
+Source admit the same construct. Builtin keyword guards use the same
+value tests. A nested typed selector checks the value actually selected,
+with one evaluation of an observable projection and stable ordering of
+defaults, errors and body effects. Decide the behavior of existing
+`:void` positions explicitly and preserve the current checked and
+stripped surfaces. Carry the proofs to nominal guard activation in S11.
+
+The [S01 contract](../slice01-contract-and-emission-design/artifacts/qualified-adt-contract.md)
+and [owner-unit preparation notes](../slice03-local-qualified-nominal-core/artifacts/b2b-owner-unit-preparation.md)
+retain the lexical and value-extraction obligations from LC-04/05.
+[S08](../slice08-native-resolved-owner-case-unit/closing-report.md) and
+[S09](../slice09-public-resolved-owner-case-unit/closing-report.md) supply
+the actual native and public owner facts. These are available to later
+nominal consumers without expanding the current builtin work.
+
+## Sequence
+
+1. Deliver builtin runtime guard parity for `:symbol`, `:bigint` and
+   `:promise` through the existing predicate builders. The
+   [first assignment](cc-prompt.md) is limited to this deliverable.
+2. Fix admitted nested typed parameter projections in both emitters.
+   [Delivery 01](cc-prompt-iteration01.md) starts inside selected
+   multi-clause `func` bodies, where initialization already occurs
+   at that boundary. It captures object selections in their existing
+   order and retains the broader formal-parameter and iterator work.
+   The [design intake](artifacts/nested-projection-design.md) and
+   [baseline replay](artifacts/nested-projection-baseline.tar.gz)
+   distinguish the two implementation problems.
+   Distinguish an external selector key from the captured value and
+   from names introduced by the nested pattern. Use actual source
+   occurrences and supported roles. Confirm the guard, projection,
+   default, and exception ordering on both sides before implementing
+   this assignment. Preserve the existing support boundary for
+   simple-multi default and rest parameters.
+3. Reconcile `:void` admission and behavior in existing positions,
+   verify checked versus native stripped behavior and the supported
+   public/browser/embedded routes, and close the combined evidence.
+   Route qualified constructors, nominal matching and guards to S11.
+   S12 owns public declarations and consumers, and S13 owns trusted
+   initialization. Arc06 retains API and documentation audit.
+
+## Guide and Book delivery
+
+At opening, Book `origin/main` is `26267637b77ca84429738314f0c92c231f564b3f`.
+Chapter 10 §2 (`src/part2/chapter10/2-type.md`) will teach actual
+constructor-field guard behavior and the supported assertion modes.
+Chapter 14 §3 (`src/part3/chapter14/3-library-patterns.md`) will cover a
+checked JavaScript interoperability example and an admitted nested
+boundary failure. Luna authors and Sol reviews these changes against
+the eventual independently accepted S10 compiler and synced Book base.
+Run the affected executable fences through the Book's normal toolchain
+and record significant output, diagnostics, and rendered readability.
+Check corresponding Lykn and authoring guide claims as the behavior
+lands. S11 supplies nominal examples and the broader audit remains with
+Arc06.
+
+## Version history
+
+- 2026-12-14 v1.0. Open S10 from the published S09 composition and prepare
+  builtin runtime parity as the first independently reviewable delivery.
+- 2026-12-14 v1.1. Include
+  `crates/lykn-cli/tests/contract_predicate_lowering.rs` in the first
+  delivery's named test paths. It runs the existing assignment's shared
+  fixture through actual native checked and stripped compilation and
+  execution. The three approved production paths remain the same.
+- 2026-12-14 v1.2. Independently accept the builtin runtime predicate
+  checkpoint. Open the contained multi-clause object projection
+  increment. Keep broader formal-parameter and iterator paths in
+  TB-02, and preserve the separate overload-selection evidence.
+- 2026-12-14 v1.3. Independently accept the selected clause-body object
+  increment at `d3e130c0`. Preserve exact initialization and guard
+  evidence. Continue TB-02 with the formal-parameter and iterator
+  paths through the existing design boundary, followed by TB-03 and
+  paired Book and guide work.
+- 2026-12-14 v1.4. Publish the two accepted increments after rebased
+  release validation and open the TB-02 formal-parameter proof. Retain
+  the callable, iterator, and later composition requirements.
+- 2026-12-14 v1.5. Record the ordinary parameter/body scope and generator
+  formal-phase mechanism proofs, preserving the implementation and
+  iterator obligations.
+- 2026-12-14 v1.6. Open the bounded native nested-default binding
+  prerequisite at `1f538e33` with the existing Autonomous Mode roles.
+- 2026-12-14 v1.7. Accept the native binding prerequisite and record
+  exact gate evidence and the public expanded binding witness.
+- 2026-12-14 v1.8. Record prerequisite release promotion and open the
+  ordinary callable implementation with independent review.
+- 2026-12-14 v1.9. Accept the bounded ordinary-callable projection and
+  preserve exact canonical, cold and bundle verification.
+- 2026-12-14 v1.10. Open the scoped async callable increment on the
+  published ordinary task checkpoint.

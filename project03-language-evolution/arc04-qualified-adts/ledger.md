@@ -1,5 +1,58 @@
 # Qualified ADTs arc ledger
 
+2026-12-14. [S10 checkpoint](slice10-typed-boundary-prerequisites/cdc-verification.md)
+accepts builtin runtime guards and the first selected clause-body
+object projection increment at task `d3e130c0`. Formal parameters
+and iterator-crossing paths remain in S10, with nominal activation
+remaining in S11.
+
+2026-12-14. [S09 is on release](slice09-public-resolved-owner-case-unit/artifacts/release-public-owner-case-promotion.md)
+at independently validated `7a5db687`. [S10 opens](slice10-typed-boundary-prerequisites/ledger.md)
+with its five typed guard and boundary prerequisites. The original
+LC-04/05 and QA-03 retain their wider qualified-feature scope.
+
+2026-12-14. [S09 closes](slice09-public-resolved-owner-case-unit/closing-report.md)
+with the five criteria verified at task `b6903e12`. S10 and S11 receive
+the exact public whole and fragment owner/case facts. QA-03 and LC-02/05
+retain their full qualified feature and consumer obligations.
+
+2026-12-14. [S08 is on release](slice08-native-resolved-owner-case-unit/artifacts/release-native-owner-case-promotion.md)
+at independently validated `1435a806`. [S09 opens](slice09-public-resolved-owner-case-unit/ledger.md)
+from that published tip. QA-03 retains the complete public and qualified
+feature and consumer obligations.
+
+2026-12-14. [S08 closes](slice08-native-resolved-owner-case-unit/closing-report.md)
+at task `1435a806`. The five native preparation criteria pass independent
+review. The accepted owner/case, lexical-scope, and declaration evidence
+feeds the S09 public preparation and later S10–S13 roadmap. QA-03,
+LC-02/05 and the Arc06 module and library obligations remain open.
+
+2026-12-14. [S08 native nested regions](slice08-native-resolved-owner-case-unit/artifacts/native-nested-region-cdc-verification.md)
+are independently accepted at `cc4adeee`. The private native pass records
+owner facts at executable nested locations and preserves the checked
+ordinary outputs. QA-03 and the remaining S08 consumer and closure proofs
+stay open.
+
+2026-12-13. [S08 typed declaration and case checkpoint](slice08-native-resolved-owner-case-unit/artifacts/typed-native-cdc-verification.md)
+is accepted at `345cdfcd`. Native analysis and declarations consume the
+unit-owned identity table. Actual lexical owner queries and any nominal
+activation still have their separate proofs under S08 and S11.
+
+2026-12-13. [S08 NO-01/02](slice08-native-resolved-owner-case-unit/cdc-verification.md)
+close at `d8e75d81`. QA-03 remains open, including typed identities and their
+actual downstream consumers. The native source behavior range goes to Arc06
+LI-04.
+
+2026-12-13. [S08 opens](slice08-native-resolved-owner-case-unit/ledger.md)
+from pushed release `8a9a4e74`. The first assignment targets native
+pre-emission preparation and inline-exported type registration. QA-03 and
+original LC-02/05 remain open pending their complete consumer evidence.
+
+2026-12-13. [Arc05 BS-09 composition](../arc05-binding-semantics-and-hygienic-emission/closing-report.md)
+supplies the completed native/public binding prerequisite for the local ADT
+roadmap. The original QA and LC dispositions and remaining acceptance
+checks stay with their recorded owners.
+
 2026-11-13 v2.0: original statuses are unchanged. Arc05 owns general binding
 work; Arc04 S08–S13 own the remaining local ADT core; Arc06 owns former
 downstream S04–S07. These are recorded roadmaps, not opened source slices.
