@@ -38,13 +38,17 @@ is published at `6f1376ba` with all six hosted jobs green.
 default and live parameter work on the new task branch.
 Its [independent verification](artifacts/generator-live-defaults-delivery.md)
 accepts `8c687e54` for the supported live-default route. TB-02 remains
-open for source rest, discard, owned redeclarations, typed iterator
-crossing, unproved target roles and the observed native default
-macro-expansion gap.
+open for generator source rest and discard staging, owned
+redeclarations, typed iterator crossing and unproved target roles.
+Delivery 19 also recorded a native default value-lowering gap.
 The [live-default release promotion](artifacts/release-live-defaults-promotion.md)
 published `8c687e54` with all six hosted jobs green.
 [Delivery 20](cc-prompt-iteration20.md) opens repair of the shared
 native default value-lowering gap from that release.
+Its [independent verification](artifacts/native-default-value-lowering.md)
+accepts the repair at `c04a4660` on the published task branch. The
+original reported nested-default case and the shared ordinary
+preparation paths now use native value lowering.
 
 | ID | Criterion | Verification | Status |
 | --- | --- | --- | --- |

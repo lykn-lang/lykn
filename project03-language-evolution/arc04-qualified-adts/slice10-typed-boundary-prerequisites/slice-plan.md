@@ -3,7 +3,7 @@ project: project03-language-evolution
 arc: arc04-qualified-adts
 slice: slice10-typed-boundary-prerequisites
 status: active
-version: "1.34"
+version: "1.35"
 depends-on: [slice08-native-resolved-owner-case-unit, slice09-public-resolved-owner-case-unit]
 ---
 
@@ -155,6 +155,12 @@ repair on `codex/adt-typed-boundaries-13`. Luna 6 High implements
 and Sol 6.1 High reviews. The baseline reproduces skipped value
 lowering in nested generators, simple ordinary formals, and an
 overloaded array default after successful user macro expansion.
+[Delivery 20 verification](artifacts/native-default-value-lowering.md)
+accepts the shared repair at `c04a4660`. The original nested
+default program passes native checked, stripped and kernel-writer
+routes. The task branch is published. Remaining TB-02 work includes
+generator rest, discard staging, formal/body overlaps and typed
+projection through iteration.
 
 Luna completed the source and fixture intake. Sol independently checked
 the source and Book pins, existing predicate and assertion paths, and
@@ -320,6 +326,10 @@ lands. S11 supplies nominal examples and the broader audit remains with
 Arc06.
 
 ## Version history
+
+- 2026-12-15 v1.35. Accept native Source default value lowering at
+  `c04a4660`. Record the original nested macro regression, independent
+  checked/stripped comparisons and the remaining TB-02 cases.
 
 - 2026-12-15 v1.34. Publish the bounded live-default checkpoint
   on the independently validated release. Open the native default
