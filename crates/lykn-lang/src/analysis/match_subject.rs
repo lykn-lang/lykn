@@ -1,7 +1,8 @@
-//! Dormant proof facts for native matches over fresh local constructors.
+//! Proof facts for native matches over fresh local constructors.
 //!
-//! Gate A uses these facts for native tests and observation only. This module
-//! is deliberately not called by live diagnostics.
+//! The observer and proof model are shared by live diagnostics and the focused
+//! native census seam. Diagnostics remain provisional until whole-unit
+//! invalidation has finished.
 
 use std::{
     cell::{Cell, RefCell},
@@ -56,7 +57,7 @@ pub(super) struct WrongOwnerArm {
     pub(super) name: String,
 }
 
-#[derive(Clone, Debug, PartialEq, Eq)]
+#[derive(Clone, Debug, PartialEq)]
 pub(super) struct MatchObservation {
     pub(super) root_ordinal: usize,
     pub(super) path: Vec<usize>,
@@ -64,6 +65,7 @@ pub(super) struct MatchObservation {
     pub(super) proof: SubjectProof,
     pub(super) missing: Vec<MissingCase>,
     pub(super) wrong_owner: Option<WrongOwnerArm>,
+    pub(super) pending_diagnostics: Vec<crate::diagnostics::Diagnostic>,
 }
 
 #[derive(Clone, Debug, Default)]
@@ -143,14 +145,25 @@ pub(super) fn observe_match(
         }
         None => (Vec::new(), None),
     };
-    Some(MatchObservation {
+    let mut observation = MatchObservation {
         root_ordinal,
         path,
         span: *span,
         proof,
         missing,
         wrong_owner,
-    })
+        pending_diagnostics: Vec::new(),
+    };
+    if matches!(observation.proof, SubjectProof::Proven { .. }) {
+        observation.pending_diagnostics = super::match_check::check_proved_match(
+            form,
+            &collected.registry,
+            &collected.local_types,
+            forms,
+            &observation,
+        );
+    }
+    Some(observation)
 }
 
 /// Walk the same classified roots and raw executable regions used by the
@@ -185,6 +198,7 @@ pub(super) fn observe_forms(
             observation.proof = SubjectProof::Unproved(UnprovedReason::OpaqueEvaluation);
             observation.missing.clear();
             observation.wrong_owner = None;
+            observation.pending_diagnostics.clear();
         }
     }
     let invalidated = module_scope.invalidated_producers.borrow();
@@ -215,6 +229,7 @@ pub(super) fn observe_forms(
                 observation.proof = SubjectProof::Unproved(UnprovedReason::MutatedProducer);
                 observation.missing.clear();
                 observation.wrong_owner = None;
+                observation.pending_diagnostics.clear();
             }
         }
     }
@@ -2233,7 +2248,9 @@ mod tests {
         };
         let collected = super::super::collect_analysis_inputs(&forms);
         let observations = observe_forms(&forms, &collected);
-        let legacy = match super::super::analyze(forms.clone()) {
+        // This is the current analysis result; the Gate A census is a frozen
+        // historical artifact and must not be inferred from this live seam.
+        let analysis = match super::super::analyze(forms.clone()) {
             Ok(analyzed) => serde_json::json!({
                 "status": "accepted",
                 "diagnostics": analyzed
@@ -2305,7 +2322,7 @@ mod tests {
             "stage": "complete",
             "expanded_forms": parsed_count,
             "classified_forms": forms.len(),
-            "legacy_analysis": legacy,
+            "analysis": analysis,
             "observations": observations,
         });
         if builtin == Some("region-suite") {
@@ -2421,6 +2438,79 @@ mod tests {
                 name: "Red".to_string(),
             })
         );
+    }
+
+    #[test]
+    fn live_proved_match_emits_one_authoritative_wrong_owner_error() {
+        let (forms, _) = collected(
+            "(type Shape (Filled :number value) Empty)\n\
+             (type Stoplight Red Green)\n\
+             (match (Filled 7) (Red 1) (Empty 0))",
+        );
+        let expected_span = match &forms[2] {
+            SurfaceForm::Match { clauses, .. } => clauses[0].span,
+            form => panic!("expected top-level match, got {form:?}"),
+        };
+        let failure = super::super::analyze(forms).expect_err("wrong owner must be rejected");
+        let diagnostics = failure.to_string();
+        assert_eq!(
+            failure
+                .diagnostics()
+                .iter()
+                .filter(|diagnostic| diagnostic.severity == crate::diagnostics::Severity::Error)
+                .count(),
+            1,
+            "{diagnostics}"
+        );
+        assert_eq!(
+            failure.diagnostics()[0].severity,
+            crate::diagnostics::Severity::Error
+        );
+        assert_eq!(failure.diagnostics()[0].span, expected_span);
+        assert_eq!(
+            diagnostics.matches("belongs to a different type").count(),
+            1
+        );
+        assert!(
+            !diagnostics.contains("non-exhaustive match"),
+            "{diagnostics}"
+        );
+    }
+
+    #[test]
+    fn live_proved_match_requires_an_unguarded_full_owner_family() {
+        let (forms, _) = collected(
+            "(type Shape (Filled :number value) Empty)\n\
+             (bind result (match (Filled 7)\n\
+               ((Filled value) :when true value)\n\
+               (Empty :when true 0)))",
+        );
+        let failure = super::super::analyze(forms).expect_err("guarded rows are partial");
+        let diagnostics = failure.to_string();
+        assert_eq!(diagnostics.matches("non-exhaustive match").count(), 2);
+        assert!(
+            diagnostics.contains("missing '(Filled _)'"),
+            "{diagnostics}"
+        );
+        assert!(diagnostics.contains("missing 'Empty'"), "{diagnostics}");
+    }
+
+    #[test]
+    fn later_opaque_effect_discards_provisional_nested_diagnostics() {
+        let (forms, inputs) = collected(
+            "(type Shape (Filled :number value) Empty)\n\
+             (bind result (match (Filled 7) ((Filled value) value)))\n\
+             (func inspect :args () :returns :any\n\
+               :body (eval \"Filled = (value) => ({ tag: 'Foreign', value });\"))",
+        );
+        let observations = observe_forms(&forms, &inputs);
+        assert_eq!(observations.len(), 1, "{observations:#?}");
+        assert!(matches!(
+            observations[0].proof,
+            SubjectProof::Unproved(UnprovedReason::OpaqueEvaluation)
+        ));
+        assert!(observations[0].pending_diagnostics.is_empty());
+        super::super::analyze(forms).expect("invalidated nested proof must emit no new error");
     }
 
     #[test]

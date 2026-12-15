@@ -8,6 +8,7 @@ use crate::diagnostics::{Diagnostic, Severity};
 
 use super::local_types::{LocalTypes, OwnerRef};
 use super::maranget;
+use super::match_subject::{MatchObservation, SubjectProof};
 use super::pattern::{DeconPattern, deconstruct_pattern};
 use super::type_registry::TypeRegistry;
 
@@ -97,25 +98,105 @@ fn check_match_with_owner_lookup<'a>(
         }
     }
 
-    // Only prior unguarded, structurally unrestricted rows guarantee
-    // coverage. Check every current row, including guarded rows, against it.
+    diagnostics.extend(check_reachability(clauses, &decon_patterns, registry));
+
+    diagnostics
+}
+
+/// Prepare diagnostics from a provisional match proof and full-owner facts.
+///
+/// Unlike [`check_match_with_local_types`], this path takes its subject domain
+/// from the native producer proof, not from constructor spellings in the arms.
+/// The caller publishes these diagnostics only after whole-unit invalidation
+/// has left the occurrence proved. Pattern validation, reachability policy and
+/// diagnostic formatting remain shared with the legacy checker.
+pub(super) fn check_proved_match(
+    form: &SurfaceForm,
+    registry: &TypeRegistry,
+    local_types: &LocalTypes,
+    forms: &[SurfaceForm],
+    observation: &MatchObservation,
+) -> Vec<Diagnostic> {
+    let SurfaceForm::Match { clauses, span, .. } = form else {
+        return Vec::new();
+    };
+    let SubjectProof::Proven { owner, .. } = &observation.proof else {
+        return Vec::new();
+    };
+    let Some(owner_name) = local_types.owner_name(owner, forms) else {
+        return Vec::new();
+    };
+
+    let mut decon_patterns = Vec::with_capacity(clauses.len());
+    let mut diagnostics = Vec::new();
+    for clause in clauses {
+        match deconstruct_pattern(&clause.pattern, registry) {
+            Ok(pattern) => decon_patterns.push((pattern, clause.guard.is_some())),
+            Err(diagnostic) => diagnostics.push(diagnostic),
+        }
+    }
+    if !diagnostics.is_empty() {
+        return diagnostics;
+    }
+
+    if let Some(wrong_owner) = &observation.wrong_owner {
+        let clause = &clauses[wrong_owner.index];
+        return vec![Diagnostic {
+            severity: Severity::Error,
+            message: format!(
+                "constructor '{}' belongs to a different type; expected a constructor from '{owner_name}'",
+                wrong_owner.name
+            ),
+            span: clause.span,
+            suggestion: Some(format!("use a constructor declared by '{owner_name}'")),
+        }];
+    }
+
+    for missing in &observation.missing {
+        let Some(constructor) = registry.lookup_constructor(&missing.name) else {
+            continue;
+        };
+        let witness = DeconPattern::Constructor {
+            type_name: owner_name.to_owned(),
+            ctor_name: missing.name.clone(),
+            fields: vec![DeconPattern::Wildcard; constructor.fields.len()],
+        };
+        diagnostics.push(Diagnostic {
+            severity: Severity::Error,
+            message: format_uncovered_message(&[witness], registry),
+            span: *span,
+            suggestion: Some("add a wildcard `_` clause or cover all variants".into()),
+        });
+    }
+
+    diagnostics.extend(check_reachability(clauses, &decon_patterns, registry));
+
+    diagnostics
+}
+
+/// Reuse the single established S23/S24 reachability policy for both match
+/// domains. Only prior unguarded rows without structural constraints count.
+fn check_reachability(
+    clauses: &[MatchClause],
+    decon_patterns: &[(DeconPattern, bool)],
+    registry: &TypeRegistry,
+) -> Vec<Diagnostic> {
+    let mut diagnostics = Vec::new();
     let mut prior_matrix: Vec<Vec<DeconPattern>> = Vec::new();
-    for (i, (pattern, guarded)) in decon_patterns.iter().enumerate() {
+    for (index, (pattern, guarded)) in decon_patterns.iter().enumerate() {
         let row = vec![pattern.clone()];
         if !maranget::is_useful(&prior_matrix, &row, registry) {
             diagnostics.push(Diagnostic {
                 severity: Severity::Warning,
                 message: "unreachable match clause".into(),
-                span: clauses[i].span,
+                span: clauses[index].span,
                 suggestion: Some("remove this clause or reorder patterns".into()),
             });
         }
-
         if !guarded && !contains_structural(pattern) {
             prior_matrix.push(row);
         }
     }
-
     diagnostics
 }
 

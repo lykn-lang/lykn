@@ -3,7 +3,6 @@ mod lexical_owners;
 mod local_types;
 pub mod maranget;
 pub mod match_check;
-#[cfg(test)]
 mod match_subject;
 pub mod pattern;
 pub mod prelude;
@@ -179,16 +178,39 @@ impl std::error::Error for AnalysisFailure {}
 /// ```
 pub fn analyze(forms: Vec<SurfaceForm>) -> Result<AnalyzedUnit, AnalysisFailure> {
     let mut collected = collect_analysis_inputs(&forms);
+    let mut match_observations = match_subject::observe_forms(&forms, &collected)
+        .into_iter()
+        .peekable();
     let mut lexical_owners = LexicalOwners::new(collected.forward_owners);
 
     // Phase 2: Checks + scope tracking
     for (source_ordinal, form) in forms.iter().enumerate() {
         lexical_owners.observe_form(&forms, source_ordinal, form, &collected.local_types);
-        collected.diagnostics.extend(form.check(
-            &collected.registry,
-            &collected.local_types,
-            &forms,
-        ));
+        let mut proved_direct_root = false;
+        while match_observations
+            .peek()
+            .is_some_and(|observation| observation.root_ordinal == source_ordinal)
+        {
+            let Some(mut observation) = match_observations.next() else {
+                break;
+            };
+            if matches!(
+                observation.proof,
+                match_subject::SubjectProof::Proven { .. }
+            ) {
+                proved_direct_root |= observation.path.is_empty();
+                collected
+                    .diagnostics
+                    .append(&mut observation.pending_diagnostics);
+            }
+        }
+        if !proved_direct_root {
+            collected.diagnostics.extend(form.check(
+                &collected.registry,
+                &collected.local_types,
+                &forms,
+            ));
+        }
         form.track_scope(&mut collected.scope);
     }
 
