@@ -102,18 +102,40 @@ fn compile_only_stages_inside_external_and_parent_paths_without_flattening() {
         out.join("__external__/root")
             .join(nested_b.strip_prefix("/").unwrap().with_extension("js")),
     );
-    let default_output = run(&["test", "--compile-only", inside.to_str().unwrap()], &root);
+    let consumer = tempfile::tempdir().unwrap();
+    let built = root.join("target/lykn/build");
+    let project = serde_json::json!({
+        "imports": {
+            "lang/": format!("{}/", built.join("lang").display()),
+            "testing/": format!("{}/", built.join("testing").display()),
+            "testing": built.join("testing/mod.js").to_string_lossy(),
+        }
+    });
+    fs::write(
+        consumer.path().join("project.json"),
+        serde_json::to_vec(&project).unwrap(),
+    )
+    .unwrap();
+    let nested_source = consumer.path().join("test/nested/default_test.lykn");
+    fs::create_dir_all(nested_source.parent().unwrap()).unwrap();
+    fs::write(&nested_source, "(bind default-value 1)\n").unwrap();
+    let default_output = run(
+        &["test", "--compile-only", "test/nested/default_test.lykn"],
+        consumer.path(),
+    );
     assert!(
         default_output.status.success(),
         "{}",
         String::from_utf8_lossy(&default_output.stderr)
     );
     assert!(
-        root.join("target/lykn/test/target/arc08-native-stage/inside_test.js")
+        consumer
+            .path()
+            .join("target/lykn/test/test/nested/default_test.js")
             .is_file()
     );
+    assert!(!nested_source.with_extension("js").exists());
     let _ = fs::remove_dir_all(root.join("target/arc08-native-stage"));
-    let _ = fs::remove_dir_all(root.join("target/lykn/test/target/arc08-native-stage"));
 }
 
 #[test]
