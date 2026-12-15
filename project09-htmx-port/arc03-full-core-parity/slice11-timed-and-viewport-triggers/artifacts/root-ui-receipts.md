@@ -357,3 +357,90 @@ three veto-control GETs with 286, one inserted-response GET200, one API423
 GET200 and one wildcard136 POST200. All other keys stayed zero. Raw bodies,
 link logs and initial/terminal receiver JSON are preserved under
 `/private/tmp/lykn-p09-a03-gate.ssmkTR/s11-3d34/`.
+
+## Iteration 03 three-mode lifecycle reproduction
+
+Clean fixture-only `e81f7be483c734815a8765ddcb8ac516917515ff` changed only
+runner and observer from `3d340ed5`. Actual source-linked PID 66466/session
+84053 bound only 127.0.0.1:8118. I independently fetched nine actual 200
+assets, confirmed seven unchanged bytes against `3d340ed5` and compared the
+compiled fixture targets. Runner SHA256
+`faf8cf5258b3fb392278a288f38bddf264e8db5a8a408d1f9d1933dc1c49a776`;
+observer `b673b29f091f42e28b641313992a4d66e161ffa250c1e787f8c0d6831978568f`.
+Actual HTTP driver/observer module graphs linked with all concrete URL
+inputs reloaded, exit 0. The five/three/one-module graph digests were
+`02ece8fe520c08306bfe94579a086ef76a72f98c8d8aa1858e00310f1283de29`,
+`df857c9c76aa22b08050c57ccce8a14b022ef50f706dbc17129834b2fe826c7e`, and
+`208ccbc42856099ec7052832b1876f51354b5982d54420db18e57900779ea012`.
+
+I verified 31 empty initial receiver histories for each frozen run key
+`s11-e81f7be4-life-{upstream,esm,global}-01` and used one native Run click per
+mode in the in-app browser, upstream first. The unchanged fixture case group
+then performed two genuine programmatic DOM clicks per mode. All reached
+`Load and polling batch complete`, 10 of 10 assertions each, with identical
+ordered case, actual, expected, executed and pass observations. Eleven
+viewport/geometry rows were explicitly pending. The native100ms controls had
+their original earlier witness only and were not replayed on this page.
+
+For case1161 all modes saw actual 200 swap into the parent, initial `Response`
+on the same actual child and its later bubbled `htmx:trigger` at `Done`. The
+corresponding browser trace ordinals were 56 (parent swap `Response`), 57
+(child processed with parent `inserted-load-delay`, `Response`) and 60 (child
+trigger with that parent, `Done`) in all three. Elapsed parent swap to
+child trigger was 54.6 ms upstream, 51.4 ms ESM, 52.3 ms classic. Parent/child
+identity, literal markers and the actual emitted event passed the amended
+predicate. This recovers the failed oracle at `3d340ed5` while preserving its
+actual earlier outcome.
+
+Accepted poll245 ran with a real HTTP 286 and prior sequence five 200s in all
+three. The actual 286 request's beforeSwap/afterSwap/completion used matched
+configuration and XHR ordinal 6. Terminal text was `Requests: 6`, canonical
+owner cancelled was true, and both bounded origin reads remained six. The new
+config, new sends, late completions and identified in-flight completion arrays
+were all empty for this accepted-poll run in each mode. The fixture keeps
+independent follow-through ownership of arbitrary queuing with Slice06.
+
+The explicit veto control preserved an absent own `cancelled` field and
+actual undefined value before cleanup in each mode. Its post-286 native
+tick made the following bounded observed direct-delivery chain:
+
+| Mode | First 286 completion | Native eligible tick | Config | Send | Literal false beforeSwap | 286 completion |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Pinned upstream | 230 | 232 | 233 | 235 | 236 | 237 |
+| Actual staged ESM | 223 | 225 | 226 | 228 | 229 | 230 |
+| Genuine classic IIFE | 223 | 225 | 226 | 228 | 229 | 230 |
+
+The positive nearby native private trigger was `hx:poll:trigger`, an actual
+CustomEvent with its tested case's actual cached spec and owner. Upstream's
+owner had own null xhr and an empty queue at that tick. The candidate owner
+had no xhr/queuedRequests own keys, the known current Slice06 boundary. The
+config ordinal matched the ensuing local XHR across all its send/response
+phases, config ordinals 31/30/30 and XHR ordinals 31/30/30. The veto kept the
+live `No Swap` marker. The original false-global case observed 21/21/20
+native private callbacks with reported source and real detail/spec identity,
+and its subject never sent a request. The positive unfiltered control in
+that paired frame produced real 200 responses in each mode.
+
+Direct terminal checks reconciled all 93 wire rows, including identities,
+counts, methods, bodies, order and actual recorded status. Totals were as
+follows, with empty body on all requests:
+
+| Real receiver | Upstream | ESM | Classic |
+| --- | ---: | ---: | ---: |
+| Accepted poll GET | 6 | 6 | 6 |
+| Unfiltered control GET | 21 | 20 | 20 |
+| Veto control GET | 3 | 4 | 4 |
+| Inserted response GET | 1 | 1 | 1 |
+| API423 GET | 1 | 1 | 1 |
+| Wildcard136 POST | 1 | 1 | 1 |
+
+Every other selected key remained zero. Each mode made 32 GETs and one POST,
+99 requests total. The intermediate browser veto origin snapshot recorded
+three in all modes. The terminal trace explains the candidate fourth
+response precisely: its actual XHR ordinal 32 was sent at event ordinal 242,
+before explicit remove/process cleanup 243. It rendered no new content, with
+literal-false 286 beforeSwap 244 and actual completion 245. Upstream had three
+actual sends and completions before cleanup 246. Neither candidate trace
+started a new request after cleanup. Raw body, graph and receiver receipts are
+under `/private/tmp/lykn-p09-a03-gate.ssmkTR/s11-e81f/`. The live lease was
+released to CDC after these independent reads.

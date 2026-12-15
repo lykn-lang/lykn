@@ -87,3 +87,23 @@ actual corrective returns, current iteration03 is return5/5, not a reset to3/5
 based on filenames. Uncommitted authoring changes before a coherent freeze are
 not new returns. Remaining original geometry authorship stays authorized; a
 further post-freeze corrective pass requires the existing Operator escalation.
+
+Exact e81f7be4 lifecycle replay is independently reproduced in three in-app
+modes:10/10 actual executed rows each, one trusted Run and two programmatic
+DOM clicks per mode. Same actual inserted child is Response at afterSwap/
+afterProcess, then Done at bubble and live final state. Accepted poll observed
+six responses (five200 then286), canonical cancelled=true and bounded stable
+counts; these observed cardinalities are not universal requirements. Veto
+snapshots show literal false and the same actual config/XHR chain after an
+eligible native tick. Upstream stored xhr=null/empty queue; candidate fields
+remain absent under the explicit06 implementation boundary.
+
+Root independently reconciled93 initial and93 terminal keys: each mode32GET
+plus1POST. Unfiltered totals21/20/20 and final veto3/4/4 differ from intermediate
+veto3/3/3 because candidate fourth XHR32 began at trace242 before cleanup243,
+then completed at244–245; no new send followed cleanup. Preserve those actual
+in-flight completions, not a false leaked-send finding. Primary SHA256:
+84027f68f3a37d478fd5c11e727fc1ff673b19ec5ee35814506f82c6c2e8c25d.
+Distinct bounded reconciliation is pending; all TT rows and eleven geometry
+entries remain open. Source metadata recovery preserves exact e81 tree/evidence
+and is not a behavioral corrective return or budget reset.
