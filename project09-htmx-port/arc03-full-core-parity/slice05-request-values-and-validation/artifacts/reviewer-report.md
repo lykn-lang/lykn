@@ -637,3 +637,72 @@ This is bounded B08 evidence only. It does not close all 49 B declarations,
 any full RV row, or S05. The original `hx-headers` method bodies, A/include,
 C validation/options/multipart/dialogs, mixed native cases, prompt limitation,
 API09 caller obligations, and final full-slice reconciliation remain explicit.
+
+## Bounded A09 collector, filter, and public values verdict
+
+I independently reviewed the one-run correction at exact source
+`2ad18a45f4d2a25017363bd51ec84a12d45a6ee8` and the sealed root receipt at
+SHA256
+`66965a65b3c8371b6586820efb2306d6eff2b2a54950daa093c3e5b99a0060f1`.
+The earlier exact `2a45f2eaf6b26fd667a3efc715aeaf2e035b135a` upstream run remains
+31/37: its five parameter-filter cases and absent-filter control all sent empty
+POST bodies because the runner cleared `output.textContent` when `output` was
+also the source form, deleting its input controls. That is a fixture defect,
+not a product discrepancy; the earlier candidate modes were not navigated.
+
+The authorized correction changed only `runner.lykn`. It clears the response
+node only when it is not the request owner, and observes the native named
+control counts before the guard and immediately before click. The five filter
+forms retained three controls at both points; the absent-filter form retained
+one. Other `run-request` call sites use a disjoint response node. I found the
+guard and added control-count predicates source-faithful, with no change to the
+original body, identity, or completion assertions.
+
+The corrected run completed all 37 subjects in upstream, packaged ESM and
+classic (111/111 mode-qualified checks), with equal case vectors after
+normalizing only mode/run URL values and no browser warnings or errors. It
+used one trusted Run and 15 programmatic clicks plus six focus calls per mode.
+The five filter bodies and absent-filter body matched their source values;
+the two `not i1, i3` cases now read both excluded names as null through the
+aliased filtered/unfiltered FormData references. The absent, wildcard and
+exclude paths retained native reference aliasing, while `none` and allow-list
+used a new filtered FormData; all six kept distinct parameter proxies. API567
+captured public `htmx.values` before click, after the actual submitter click,
+and after removal synchronously before its first await; the actual POST body
+was `t1=textValue&b1=buttonValue`. API587 observed the nested repeat-value
+proxy, retained indexed proxy, fresh read, undefined mutator returns and
+unchanged FormData symbol tag. Native forwarding observed the third-argument
+Blob/File names, MIME types, sizes and text, plus the native `forEach` callback
+value, key and FormData argument.
+
+Root independently read all 111 initial zero keys and 111 terminal histories.
+Each mode recorded 12 POSTs and three GETs: 15 requests per mode, 45 total.
+The active keys were the six filter/control requests, four ordered encoder
+requests, nested submitter GET, parameters193 GET, parameters300 GET,
+parameters318 POST and API567 POST. The other 25 getter-only keys per mode
+remained zero (75 total). Root confirmed all nine served assets stayed
+byte-identical. The served runner SHA256 was
+`e4cf633dd96eb9d50c35943ccc82fee2f64669f8d4be55291bea4187ed74ca37`; the
+raw snapshots and asset histories are under
+`/private/tmp/lykn-p09-s05-confirm.YuNSdd/a09-retry/`.
+
+This packet accounts for 39 primary declaration pointers: 28 executed
+`core/parameters.js` subjects (12, 18, 24, 32, 40, 47, 54, 61, 68, 75, 82,
+88, 96, 104, 112, 120, 127, 144, 161, 173, 185, 193, 247, 254, 284, 292,
+300, 318) and all five `attributes/hx-params.js` subjects (11, 29, 47, 65,
+83). It also records the two public `htmx.values` subjects and two controls.
+The six retained parameter pointers are 203, 220, 231, 337, 365 and 392;
+203's mocked GET-body assertion is not native wire evidence, and exact
+imperative `htmx.ajax` caller coverage at 392 remains API09. Exact private
+`getInputValues` and `urlEncode` calls likewise remain API09 even where public
+values and real wire behavior cover related semantics.
+
+The package evidence transfers from exact product pin `f417026e` because the
+runtime/config/package inputs are unchanged, and root verified the served
+product assets against that pin. Exact `2a45` absent-dist `make test-suite`
+and canonical `make check` both exited 0 with 1,662 tests and 76 steps; the
+combined check also ran 482 documentation tests. The primary receipt retains
+the exact logs. This accepts only bounded A09 evidence. Include29, remaining
+values/headers and mixed bodies, C validation/options/multipart and prompt
+limitation, API09 callers, shared06 behavior, all six RV rows, and final full
+S05 reconciliation remain open.
