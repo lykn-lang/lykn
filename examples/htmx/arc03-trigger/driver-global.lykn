@@ -1,4 +1,4 @@
-(import "/runner.js" (run run-native-regressions))
+(import "/runner.js" (run run-native-regressions run-native-cancellations))
 
 (bind controller (document:getElementById "run-cases"))
 (controller:addEventListener "click"
@@ -8,5 +8,7 @@
       (fn ()
         (if (= (query:get "group") "native-regressions")
           (run-native-regressions (get window "htmx"))
-          (run (get window "htmx"))))
+          (if (= (query:get "group") "native-cancellations")
+            (run-native-cancellations (get window "htmx"))
+            (run (get window "htmx")))))
       0)))

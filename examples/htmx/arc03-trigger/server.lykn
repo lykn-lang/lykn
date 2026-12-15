@@ -23,7 +23,7 @@
   :args (:any group)
   :returns :boolean
   :body
-  (or (= group "all") (= group "native-regressions")))
+  (or (= group "all") (= group "native-regressions") (= group "native-cancellations")))
 
 (func valid-run-id?
   :args (:any run-id)
@@ -37,7 +37,7 @@
   :args (:any name)
   :returns :boolean
   :body
-  (or (= name "default") (= name "native-default-form") (= name "native-default-input") (= name "native-data-alias") (= name "native-input-focus") (= name "native-input-blur-inside") (= name "native-remove-before-track") (= name "once") (= name "multi") (= name "changed") (= name "changed-click") (= name "multi-once")
+(or (= name "default") (= name "native-default-form") (= name "native-default-input") (= name "native-data-alias") (= name "native-input-focus") (= name "native-input-blur-inside") (= name "native-remove-before-track") (= name "native-date-default") (= name "native-link-child-click") (= name "native-button-in-link") (= name "native-button-submit-cancel") (= name "native-child-submit-cancel") (= name "native-from-submit-cancel") (= name "native-from-button-cancel") (= name "native-from-link-cancel") (= name "once") (= name "multi") (= name "changed") (= name "changed-click") (= name "multi-once")
     (= name "cache-mutation") (= name "filter-false") (= name "filter-true")
     (= name "filter-compound") (= name "filter-this") (= name "filter-global-function")
     (= name "filter-global-property") (= name "filter-strict-nonboolean")
@@ -105,6 +105,8 @@
   (bind url (new URL request:url))
   (match url:pathname
     ("/health" (new Response "ready"))
+    ("/fallback"
+      (response "<!doctype html><html><body><main id=\"unexpected-native-fallback\">Unexpected native fallback navigation occurred.</main></body></html>" "text/html; charset=utf-8"))
     ("/"
       (do
         (bind mode (url:searchParams:get "mode"))
