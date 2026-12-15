@@ -1229,7 +1229,7 @@
   (bind half-quarter-scroll half-root:scrollTop)
   (bind zero-quarter-scroll zero-root:scrollTop)
   (bind half-quarter-entry (half-ratios:find (fn (:any entry) (and entry:is-intersecting (> entry:ratio 0) (< entry:ratio 0.5)))))
-  (bind zero-quarter-entries (zero-ratios:length))
+  (bind zero-quarter-entries zero-ratios:length)
   (bind half-control-pass
     (and (= half-start-scroll 0) (= half-start-state:count 0)
          half-start-entries (= half-initial-entry:is-intersecting false)
