@@ -397,3 +397,31 @@ The package build/consumer and exact repository gates in that receipt apply to
 product inputs at `58e5` (and the separately named earlier `72bf` pin), not to
 the `297` fixture itself. Full A proxy/filter/include/form/submission coverage,
 B and C, mixed cases, and final exact gates remain open.
+
+## Independent bounded review: expanded A/B packet
+
+I reviewed the sealed root receipt at SHA256
+`d150881802791fa9e572095a1e2f6e56b9c81f2df7cf07a98d2693f533ad8be2` for
+exact fixture successor `2d1b968d59fe4bcfb607debe0c83f62d18f7128a`. The 22
+checks in each upstream, ESM and classic run are supported by the recorded
+row vectors, 54 receiver histories, exact POST bodies, response DOMs, and
+terminal zero-key reads. The API567 witness uses a processed ordinary form
+and a real type=button click rather than the source test's hx-post form and
+submit-type button. Pinned upstream processes forms and tracks clicks on
+button descendants, so the observed public-values sequence is source-grounded;
+this remains an adapted public API witness, not the identical original form
+composition or a request from that API567 form.
+
+The `include-24` row now has its own non-GET POST owner inside a form with a
+sibling control; its `i1=test` body and swapped response are separate from the
+external-selector, closest, `this`, and inherited-include value witnesses.
+The seven named B request cases record the intended body/header separation and
+local-versus-parent precedence. The packet supports bounded smoke acceptance
+for these witnessed behaviors only; it does not close all 68 A or 49 B
+declarations or any whole S05 ledger row.
+
+Package/manifest/graph evidence and stock gates are pinned to product inputs
+at `6c8357c7` and `ee161bad`; those inputs match the product used in the
+`2d1b968d` fixture run. They are not exact fixture gates for `2d1b968d`.
+Validation, multipart, options, dialogs, remaining A/B declarations, mixed
+cases and final exact gates remain open.
