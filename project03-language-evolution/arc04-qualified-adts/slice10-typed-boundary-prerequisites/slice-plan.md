@@ -3,7 +3,7 @@ project: project03-language-evolution
 arc: arc04-qualified-adts
 slice: slice10-typed-boundary-prerequisites
 status: active
-version: "1.10"
+version: "1.11"
 depends-on: [slice08-native-resolved-owner-case-unit, slice09-public-resolved-owner-case-unit]
 ---
 
@@ -54,6 +54,12 @@ existing TB-03 and wider composition obligations still apply.
 projection on the accepted ordinary checkpoint. The lexical-body
 increment uses Luna 6 High for the two compiler paths and Sol
 6.1 High for independent review.
+[Delivery 05 evidence](artifacts/async-callable-delivery.md)
+records the async checkpoint on `codex/adt-typed-boundaries-07`,
+based on published `release/0.6.x` at `c6593d20`. Eligibility covers
+single-clause async `func` and `fn` with a supported typed object path
+and no own hoisted body declarations. Async hoists, generators and
+typed projections reached through array iteration remain open.
 
 Luna completed the source and fixture intake. Sol independently checked
 the source and Book pins, existing predicate and assertion paths, and
