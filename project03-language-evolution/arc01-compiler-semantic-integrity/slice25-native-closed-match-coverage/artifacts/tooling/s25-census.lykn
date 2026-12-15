@@ -1,0 +1,464 @@
+(func require-success
+  :args (:string description :object result)
+  :returns :object
+  :body
+  (bind decoder (new TextDecoder))
+  (if (not result:success)
+    (throw (new Error
+      (template description " failed (exit " result:code "): "
+        (decoder:decode result:stderr)))))
+  result)
+
+(func run-command
+  :args (:string executable :array args :string cwd :object environment)
+  :returns :object
+  :body
+  (bind process
+    (new Deno:Command executable
+      (obj :args args :cwd cwd :env environment :stdout "piped" :stderr "piped")))
+  (process:outputSync))
+
+(func tracked-paths
+  :args (:string root)
+  :returns :array
+  :body
+  (bind result
+    (require-success
+      (template "git ls-files " root)
+      (run-command "git" #a("-C" root "ls-files" "-z") root (obj))))
+  (bind decoder (new TextDecoder))
+  (bind text (decoder:decode result:stdout))
+  (text:split "\0"))
+
+(func read-imports
+  :args (:string root)
+  :returns :object
+  :body
+  (bind config (JSON:parse (Deno:readTextFileSync (template root "/project.json"))))
+  (?? config:imports (obj)))
+
+(func absolute-path
+  :args (:string root :string relative)
+  :returns :string
+  :body
+  (template root "/" relative))
+
+(func parent-directory
+  :args (:string path)
+  :returns :string
+  :body
+  (path:slice 0 (path:lastIndexOf "/")))
+
+(func ends-with
+  :args (:string text :string suffix)
+  :returns :boolean
+  :body
+  (text:endsWith suffix))
+
+(func source-doc-path
+  :args (:string path)
+  :returns :boolean
+  :body
+  (or
+    (= path "README.md")
+    (path:startsWith "docs/guides/")
+    (path:startsWith "examples/surface/")
+    (path:startsWith "examples/kernel/")))
+
+(func source-code-path
+  :args (:string path)
+  :returns :boolean
+  :body
+  (or (ends-with path ".lykn") (ends-with path ".lyk")))
+
+(func doc-path
+  :args (:string path)
+  :returns :boolean
+  :body
+  (or (ends-with path ".md") (ends-with path ".html")))
+
+(func invocation-environment
+  :args (:string deno-bin :string cargo-bin :string deno-dir :string cache-dir)
+  :returns :object
+  :body
+  (obj
+    :PATH (template (deno-bin:slice 0 (deno-bin:lastIndexOf "/")) ":" cargo-bin ":/usr/bin:/bin")
+    :DENO_DIR deno-dir
+    :XDG_CACHE_HOME cache-dir
+    :LYKN_TEST_DENO deno-bin))
+
+(func observe-native
+  :args (:string seam :string source-root :string output-root :string label :object environment :array units)
+  :returns :array
+  :body
+  (bind request-path (template output-root "/native-request-" label ".json"))
+  (bind report-path (template output-root "/native-report-" label ".json"))
+  (Deno:writeTextFileSync request-path
+    (JSON:stringify (obj :report_path report-path :units units)))
+  (bind result
+    (require-success
+      "native observer seam"
+      (run-command seam
+        #a("analysis::match_subject::tests::s25_native_observation_request_report" "--exact")
+        source-root
+        (Object:assign (obj) environment (obj :LYKN_S25_NATIVE_REQUEST request-path)))))
+  (bind report (JSON:parse (Deno:readTextFileSync report-path)))
+  report:units)
+
+(func observe-doctest
+  :args (:string seam :string source-root :string output-root :object environment :array units)
+  :returns :array
+  :body
+  (bind request-path (template output-root "/doctest-request.json"))
+  (bind report-path (template output-root "/doctest-report.json"))
+  (Deno:writeTextFileSync request-path
+    (JSON:stringify (obj :report_path report-path :units units)))
+  (require-success
+    "doctest extraction seam"
+    (run-command seam
+      #a("doctest::tests::s25_extraction_request_report" "--exact")
+      source-root
+      (Object:assign (obj) environment (obj :LYKN_S25_DOCTEST_REQUEST request-path))))
+  (bind report (JSON:parse (Deno:readTextFileSync report-path)))
+  report:units)
+
+(func build-source-units
+  :args (:string root :array paths :object imports)
+  :returns :array
+  :body
+  (bind units (array))
+  (for-of path paths
+    (if (source-code-path path)
+      (do
+        (bind absolute (absolute-path root path))
+        (units:push
+          (obj
+            :id absolute
+            :source_path absolute
+            :source (Deno:readTextFileSync absolute)
+            :imports imports)))))
+  units)
+
+(func build-doc-requests
+  :args (:string root :array paths :string population :array fence-tags)
+  :returns :array
+  :body
+  (bind units (array))
+  (for-of path paths
+    (if (and (doc-path path)
+             (or
+               (and (= population "source") (source-doc-path path))
+               (and (= population "book") (path:startsWith "src/"))))
+      (do
+        (bind absolute (absolute-path root path))
+        (units:push
+          (obj
+            :id absolute
+            :source (Deno:readTextFileSync absolute)
+            :html (ends-with path ".html")
+            :fence_tags fence-tags)))))
+  units)
+
+(func selected-paths
+  :args (:string root :array paths :string population)
+  :returns :array
+  :body
+  (bind selected (array))
+  (for-of path paths
+    (if (or
+          (and (= population "source-code") (source-code-path path))
+          (and (= population "source-doc") (and (doc-path path) (source-doc-path path)))
+          (and (= population "book-doc") (and (doc-path path) (path:startsWith "src/"))))
+      (selected:push (absolute-path root path))))
+  selected)
+
+(func hash-paths
+  :args (:array paths :string cwd :object environment)
+  :returns :string
+  :body
+  (bind args #a("-a" "256"))
+  (for-of path paths (args:push path))
+  (bind result (run-command "/opt/homebrew/bin/shasum" args cwd environment))
+  (require-success "input SHA-256 inventory" result)
+  (bind decoder (new TextDecoder))
+  (decoder:decode result:stdout))
+
+(func command-record
+  :args (:string id :string executable :array args :string cwd :object environment)
+  :returns :object
+  :body
+  (bind result (run-command executable args cwd environment))
+  (bind decoder (new TextDecoder))
+  (obj
+    :id id
+    :exit result:code
+    :success result:success
+    :stdout (decoder:decode result:stdout)
+    :stderr (decoder:decode result:stderr)))
+
+(func validate-identities
+  :args (:array expected :array actual :string label)
+  :returns :boolean
+  :body
+  (bind expected-ids (array))
+  (bind actual-ids (array))
+  (for-of item expected (expected-ids:push item:id))
+  (for-of item actual (actual-ids:push item:id))
+  (assert-unique-ids expected-ids (template label " request"))
+  (assert-unique-ids actual-ids (template label " report"))
+  (if (not (= (JSON:stringify expected-ids) (JSON:stringify actual-ids)))
+    (throw (new Error (template label " request/report identity mismatch"))))
+  true)
+
+(func assert-unique-ids
+  :args (:array ids :string label)
+  :returns :boolean
+  :body
+  (bind seen (new Set))
+  (for-of id ids
+    (if (seen:has id)
+      (throw (new Error (template "duplicate " label " identity: " id))))
+    (seen:add id))
+  true)
+
+(func native-partitions
+  :args (:array reports)
+  :returns :object
+  :body
+  (bind stage-failures (array))
+  (bind unproved (array))
+  (bind proven-complete (array))
+  (bind proven-incomplete (array))
+  (bind wrong-owner (array))
+  (for-of report reports
+    (if (= report:stage "complete")
+      (for-of observation report:observations
+        (if (not (= observation:proof "proven"))
+          (unproved:push (obj :id report:id :observation observation))
+          (do
+            (if (and (= observation:missing:length 0) (= observation:wrong_owner null))
+              (proven-complete:push (obj :id report:id :observation observation))
+              (proven-incomplete:push (obj :id report:id :observation observation)))
+            (if (not (= observation:wrong_owner null))
+              (wrong-owner:push (obj :id report:id :observation observation))))))
+      (stage-failures:push report)))
+  (obj
+    :stage_failures stage-failures
+    :unproved unproved
+    :proven_complete proven-complete
+    :proven_incomplete proven-incomplete
+    :wrong_owner wrong-owner))
+
+(func find-report
+  :args (:array reports :string id)
+  :returns :object
+  :body
+  (for-of report reports
+    (if (= report:id id) (return report)))
+  null)
+
+(func prospective-new-invalid
+  :args (:array cli-reports :array native-reports)
+  :returns :array
+  :body
+  (bind newly-invalid (array))
+  (for-of cli cli-reports
+    (if cli:success
+      (do
+        (bind native (find-report native-reports cli:id))
+        (if (= native null)
+          (throw (new Error (template "missing native report for " cli:id))))
+        (for-of observation native:observations
+          (if (and (= observation:proof "proven")
+                   (or (> observation:missing:length 0) (not (= observation:wrong_owner null))))
+            (newly-invalid:push
+              (obj :id cli:id :observation observation)))))))
+  newly-invalid)
+
+(func doc-block-partitions
+  :args (:array documents)
+  :returns :object
+  :body
+  (bind ordinary (array))
+  (bind continuing (array))
+  (bind compile-fail (array))
+  (bind skip (array))
+  (bind fragment (array))
+  (for-of document documents
+    (for-of block document:observation:blocks
+      (bind row (obj :id document:id :block block))
+      (if (= block:annotation "continue") (continuing:push row)
+        (if (= block:annotation "compile-fail") (compile-fail:push row)
+          (if (= block:annotation "skip") (skip:push row)
+            (if (= block:annotation "fragment") (fragment:push row)
+              (ordinary:push row)))))))
+  (obj :ordinary ordinary :continue continuing :compile_fail compile-fail :skip skip :fragment fragment))
+
+(func cli-partitions
+  :args (:array reports)
+  :returns :object
+  :body
+  (bind accepted (array))
+  (bind rejected (array))
+  (for-of report reports
+    (if report:success (accepted:push report) (rejected:push report)))
+  (obj :accepted accepted :rejected rejected))
+
+(func docs-cli-partitions
+  :args (:array reports)
+  :returns :object
+  :body
+  (bind ordinary-success (array))
+  (bind annotation-success (array))
+  (bind annotation-failure (array))
+  (bind baseline-rejected (array))
+  (for-of report reports
+    (if report:expected_compile_failure
+      (if report:command:success
+        (annotation-success:push report)
+        (annotation-failure:push report))
+      (if report:command:success
+        (ordinary-success:push report)
+        (baseline-rejected:push report))))
+  (obj
+    :ordinary_success ordinary-success
+    :compile_fail_annotation_succeeded annotation-success
+    :compile_fail_annotation_failed annotation-failure
+    :unannotated_baseline_rejected baseline-rejected))
+
+(func check-source-files
+  :args (:string cli :string root :string output-root :object environment :array paths)
+  :returns :array
+  :body
+  (bind reports (array))
+  (for-of path paths
+    (if (source-code-path path)
+      (do
+        (bind absolute (absolute-path root path))
+        (reports:push
+          (command-record absolute cli #a("check" absolute) root environment)))))
+  reports)
+
+(func compile-doc-blocks
+  :args (:string cli :string source-root :string output-root :object environment :array documents)
+  :returns :array
+  :body
+  (bind reports (array))
+  (for-of document documents
+    (bind original document:id)
+    (for-of block document:observation:blocks
+      (bind compiler-source block:compiler_source)
+      (if (and (not (= compiler-source null)) (not (= block:annotation "skip")) (not (= block:annotation "fragment")))
+        (do
+          (bind index (+ reports:length 1))
+          (bind saved (template output-root "/doc-unit-" index ".lykn"))
+          (bind output (template output-root "/doc-unit-" index ".js"))
+          (Deno:writeTextFileSync saved compiler-source)
+          (reports:push
+            (obj
+              :annotation block:annotation
+              :expected_compile_failure (= block:annotation "compile-fail")
+              :command
+                (command-record
+              (template original "#" block:number)
+              cli
+              #a("compile" saved "--source-context-path" (parent-directory original) "--output" output)
+              source-root
+              environment)))))))
+  reports)
+
+(try
+  (do
+    (if (< Deno:args:length 10)
+      (throw (new Error
+        "usage: s25-census.lykn SOURCE_ROOT BOOK_ROOT BASELINE_LYKN NATIVE_SEAM DOCTEST_SEAM OUTPUT_ROOT DENO_BIN CARGO_BIN DENO_DIR XDG_CACHE")))
+    (bind source-root (Deno:args:at 0))
+    (bind book-root (Deno:args:at 1))
+    (bind baseline-cli (Deno:args:at 2))
+    (bind native-seam (Deno:args:at 3))
+    (bind doctest-seam (Deno:args:at 4))
+    (bind output-root (Deno:args:at 5))
+    (bind deno-bin (Deno:args:at 6))
+    (bind cargo-bin (Deno:args:at 7))
+    (bind deno-dir (Deno:args:at 8))
+    (bind cache-dir (Deno:args:at 9))
+    (Deno:mkdirSync output-root (obj :recursive true))
+    (bind environment (invocation-environment deno-bin cargo-bin deno-dir cache-dir))
+    (bind source-paths (tracked-paths source-root))
+    (bind book-paths (tracked-paths book-root))
+    (bind source-imports (read-imports source-root))
+    (bind source-code-files (selected-paths source-root source-paths "source-code"))
+    (bind source-doc-files (selected-paths source-root source-paths "source-doc"))
+    (bind book-doc-files (selected-paths book-root book-paths "book-doc"))
+    (bind project-config-paths (array (template source-root "/project.json")))
+    (bind project-overlay-paths (array (template source-root "/project.local.json")))
+    (bind source-units (build-source-units source-root source-paths source-imports))
+    (bind source-native
+      (observe-native native-seam source-root output-root "source" environment source-units))
+    (bind source-cli
+      (check-source-files baseline-cli source-root output-root environment source-paths))
+    (bind source-doc-requests (build-doc-requests source-root source-paths "source" #a()))
+    (bind book-doc-requests (build-doc-requests book-root book-paths "book" #a("lisp")))
+    (bind all-doc-requests (array))
+    (for-of unit source-doc-requests (all-doc-requests:push unit))
+    (for-of unit book-doc-requests (all-doc-requests:push unit))
+    (bind docs-extracted
+      (observe-doctest doctest-seam source-root output-root environment all-doc-requests))
+    (bind doc-units (array))
+    (for-of document docs-extracted
+      (for-of block document:observation:blocks
+        (if (not (= block:compiler_source null))
+          (doc-units:push
+            (obj
+              :id (template document:id "#" block:number)
+              :source_path document:id
+              :source block:compiler_source
+              :imports source-imports)))))
+    (bind docs-native
+      (observe-native native-seam source-root output-root "docs" environment doc-units))
+    (bind docs-cli
+      (compile-doc-blocks baseline-cli source-root output-root environment docs-extracted))
+    (bind docs-cli-records (array))
+    (for-of report docs-cli (docs-cli-records:push report:command))
+    (validate-identities source-units source-native "source native")
+    (validate-identities source-units source-cli "source CLI")
+    (validate-identities all-doc-requests docs-extracted "document extraction")
+    (validate-identities doc-units docs-native "document native")
+    (validate-identities doc-units docs-cli-records "document CLI")
+    (Deno:writeTextFileSync
+      (template output-root "/s25-census.json")
+      (JSON:stringify
+        (obj
+          :source_code_paths source-code-files
+          :source_code_hashes (hash-paths source-code-files source-root environment)
+          :source_doc_paths source-doc-files
+          :source_doc_hashes (hash-paths source-doc-files source-root environment)
+          :book_src_doc_paths book-doc-files
+          :book_src_doc_hashes (hash-paths book-doc-files book-root environment)
+          :effective_imports_cwd source-root
+          :effective_imports source-imports
+          :project_config_paths project-config-paths
+          :project_config_hashes (hash-paths project-config-paths source-root environment)
+          :project_local_overlay_paths project-overlay-paths
+          :project_local_overlay_status "absent; checked at source root before run"
+          :source_native source-native
+          :source_native_partitions (native-partitions source-native)
+          :source_cli source-cli
+          :source_cli_partitions (cli-partitions source-cli)
+          :source_prospective_new_invalid (prospective-new-invalid source-cli source-native)
+          :doc_extraction docs-extracted
+          :doc_extraction_partitions (doc-block-partitions docs-extracted)
+          :doc_native docs-native
+          :doc_native_partitions (native-partitions docs-native)
+          :doc_cli docs-cli
+          :doc_cli_partitions (docs-cli-partitions docs-cli)
+          :doc_prospective_new_invalid (prospective-new-invalid docs-cli-records docs-native))))
+    (console:log
+      (template "S25 raw census reports written under " output-root
+        ": source " source-native:length " native units, document "
+        docs-extracted:length " extracted docs, " docs-cli:length " document CLI blocks"))
+    true)
+  (catch error
+    (console:error (template "S25 census failed: " error:message))
+    (Deno:exit 1)
+    false))

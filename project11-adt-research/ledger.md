@@ -1,5 +1,11 @@
 # Project11 verification ledger
 
+2026-12-14: [Project03 S25 Gate A accepted](../project03-language-evolution/arc01-compiler-semantic-integrity/slice25-native-closed-match-coverage/artifacts/gate-a-cdc-review.md)
+at local ad8281de, with0 projected corpus caller migrations. Current
+[Gate B](../project03-language-evolution/arc01-compiler-semantic-integrity/slice25-native-closed-match-coverage/cc-prompt-iteration01.md)
+delivers native diagnostics and six Book files. Eight NC rows and broader
+research/composition/public/library/ABI/human gates remain open; no publication.
+
 2026-12-14: [Project03 S25 Gate A active](../project03-language-evolution/arc01-compiler-semantic-integrity/slice25-native-closed-match-coverage/cc-prompt.md).
 Eight NC rows open; proof/migration acceptance precedes native diagnostics and
 Book updates. No AD research/library/composition or human gate closes.

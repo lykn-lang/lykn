@@ -1,0 +1,8 @@
+(bind source-path (Deno:args:at 0))
+(bind request-path (Deno:args:at 1))
+(bind report-path (Deno:args:at 2))
+(Deno:writeTextFileSync request-path
+  (JSON:stringify
+    (obj :report_path report-path
+      :units #a((obj :id source-path :source_path source-path
+        :source (Deno:readTextFileSync source-path))))))

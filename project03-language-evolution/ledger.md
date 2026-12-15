@@ -1,5 +1,10 @@
 # project03-language-evolution ledger
 
+2026-12-14 [Arc01 S25 Gate A accepted](arc01-compiler-semantic-integrity/slice25-native-closed-match-coverage/artifacts/gate-a-cdc-review.md),
+source ad8281de, Book6461a26 unchanged. [Gate B](arc01-compiler-semantic-integrity/slice25-native-closed-match-coverage/cc-prompt-iteration01.md)
+now implements checking and six Book pages; all eight NC and parent rows stay
+open pending full independent delivery. No integration/promotion/push.
+
 2026-12-14 [Arc01 S25 Gate A active](arc01-compiler-semantic-integrity/slice25-native-closed-match-coverage/cc-prompt.md):
 dormant proof and actual census first; eight NC rows open and later gates held.
 

@@ -2,7 +2,7 @@
 project: project03-language-evolution
 arc: arc01-compiler-semantic-integrity
 slice: slice25-native-closed-match-coverage
-version: "1.1"
+version: "1.3"
 status: active
 planned-release: unassigned
 depends-on: [slice24-structural-match-usefulness]
@@ -10,6 +10,36 @@ related: [project11-adt-research, arc04-qualified-adts, arc06-adt-modules-and-li
 ---
 
 # Native closed-subject coverage across match positions
+
+## Gate A accepted; Gate B assignment — 2026-12-14
+
+CDC independently [accepts Gate A](artifacts/gate-a-cdc-review.md) at clean
+source ad8281de (exact parent e4d431b7); Book stays clean6461a26. Independent
+17/173/59 tests, canonical complete/partial17-position actual outputs, dormant
+ordinary CLI parity and final committed whole-population native/extraction
+replay support the decision. Final source facts:265 units,77 sites,7 complete/
+70 unproved; docs928 units,61 unproved sites and6 strict stage failures (old
+run3 had4); all stage changes are already CLI-invalid, with0 projected caller
+migrations. Existing warning ordering is nondeterministic but multisets agree.
+The actual CLI/extraction census is retained; no optional full CLI rerun.
+
+Current assignment is [cc-prompt-iteration01.md](cc-prompt-iteration01.md),
+native enforcement plus exactly six Book files under the already authorized
+ordered gate. Same selected contributors and dedicated branches. All eight NC
+rows stay open until final delivery verification; make check, native consumer
+routes, paired Book/render/IAB and local close remain required. No promotion,
+push, hosted CI or broader policy follows. Root-class field static traversal
+stays retained despite the separate writer bug; raw default spelling is an
+unretained boundary. Alias/open/public/library/ABI/human gates stay held.
+
+Prompt readiness: actual private Analyze::check/track_scope separation and
+post-effect occurrence facts were inspected; recipe prevents duplicate root
+policy and stale provisional diagnostics without another parser/walker or
+whole-AST retention. Existing checker validation/reachability/formatting is
+reused. Actual17-position baseline pair, scoped package routes, full native bar
+and six-file source-first Book oracles make the remaining work executable.
+Prompt-authoring design/readiness and PM iteration rules were reloaded; no
+consequential policy choice is left to CC. Initial prompt is preserved.
 
 ## Ordered implementation opening — 2026-12-14
 
@@ -57,6 +87,17 @@ dormant until CDC independently accepts proof and the parsed/expanded migration
 inventory. This resolves the current lack of a parsed native inspect command
 without using post-emission JSON as a source-site census.
 
+Active recipe correction, discovered from the real CLI during Gate A: the
+issued prompt's `--source-context-path ORIGINAL_DOCUMENT_PATH` wording is wrong.
+That option accepts the document's **parent directory**; `cmd_compile` appends
+`__compileBoth__.lykn` to supply the expander's file-parent resolution base.
+The native observer still receives the original document file as `source_path`.
+Keep the issued prompt intact as provenance. Census CLI and observer use the
+same declared source-root CWD/effective imports; document parent controls only
+relative imports. Match the actual strict `.lykn`/in-memory versus lax `.lyk`
+classifier route, and preserve file-aware CLI-invalid units separately from
+observer facts. No document CLI partition is accepted before this correction.
+
 CDC's fresh Rust1.97 locked/offline build passed in12.42s; sealed original
 `target/s25-baseline/lykn` SHA256
 `011761c8b12953b84c126c9a06538fc1bb0a12b065871b97e80a7ff7bdc2b557`.
@@ -70,7 +111,8 @@ S25, with no Gate B reset. Old scope-only wording below is historical.
 
 | Prompt | Date | Assignment | Status |
 | --- | --- | --- | --- |
-| cc-prompt.md | 2026-12-14 | Initial Gate A dormant proof/traversal and actual migration inventory | active; intake before mutation, independent gate before Gate B |
+| cc-prompt.md | 2026-12-14 | Initial Gate A dormant proof/traversal and actual migration inventory | accepted at ad8281de; independent decision above |
+| cc-prompt-iteration01.md | 2026-12-14 | Gate B after accepted cc-prompt.md; activate native checking and six-file Book delivery, NC-01…08 | active; executing-context intake before mutation |
 
 ## Authority and intake — 2026-12-14
 

@@ -1,0 +1,17 @@
+(bind census (JSON:parse (Deno:readTextFileSync (Deno:args:at 0))))
+(bind counts (obj :source_accepted 0 :source_rejected 0
+  :doc_ordinary_success 0 :doc_ordinary_reject 0
+  :doc_compile_fail_success 0 :doc_compile_fail_reject 0))
+(for-of entry census:source_cli
+  (if entry:success
+    (set! counts:source_accepted (+ counts:source_accepted 1))
+    (set! counts:source_rejected (+ counts:source_rejected 1))))
+(for-of entry census:doc_cli
+  (if (= entry:annotation "compile-fail")
+    (if entry:command:success
+      (set! counts:doc_compile_fail_success (+ counts:doc_compile_fail_success 1))
+      (set! counts:doc_compile_fail_reject (+ counts:doc_compile_fail_reject 1)))
+    (if entry:command:success
+      (set! counts:doc_ordinary_success (+ counts:doc_ordinary_success 1))
+      (set! counts:doc_ordinary_reject (+ counts:doc_ordinary_reject 1)))))
+(console:log (JSON:stringify counts))

@@ -1,0 +1,68 @@
+(func summarize-native
+  :args (:array reports :array cli-reports)
+  :returns :object
+  :body
+  (bind cli-by-id (new Map))
+  (for-of cli cli-reports
+    (if (cli-by-id:has cli:id)
+      (throw (new Error (template "duplicate CLI id: " cli:id))))
+    (cli-by-id:set cli:id cli:success))
+  (bind seen (new Set))
+  (bind stats (obj :units reports:length :stage_failure 0 :sites 0
+    :proven 0 :unproved 0 :complete 0 :missing 0 :wrong_owner 0
+    :accepted_stage_failure 0 :accepted_legacy_rejection 0))
+  (bind newly-invalid (array))
+  (bind proven-sites (array))
+  (for-of entry reports
+    (if (seen:has entry:id)
+      (throw (new Error (template "duplicate native id: " entry:id))))
+    (seen:add entry:id)
+    (if (not (cli-by-id:has entry:id))
+      (throw (new Error (template "native id lacks CLI result: " entry:id))))
+    (bind cli-accepted (cli-by-id:get entry:id))
+    (if (= entry:stage "complete")
+      (do
+        (if (and cli-accepted (= entry:legacy_analysis:status "rejected"))
+          (set! stats:accepted_legacy_rejection (+ stats:accepted_legacy_rejection 1)))
+        (for-of observation entry:observations
+          (set! stats:sites (+ stats:sites 1))
+          (if (= observation:proof "proven")
+            (do
+              (set! stats:proven (+ stats:proven 1))
+              (proven-sites:push (obj :id entry:id :site observation))
+              (if (not (= observation:wrong_owner null))
+                (set! stats:wrong_owner (+ stats:wrong_owner 1))
+                (if (> observation:missing:length 0)
+                  (set! stats:missing (+ stats:missing 1))
+                  (set! stats:complete (+ stats:complete 1))))
+              (if (and cli-accepted
+                    (or (> observation:missing:length 0)
+                        (not (= observation:wrong_owner null))))
+                (newly-invalid:push (obj :id entry:id :site observation))))
+            (set! stats:unproved (+ stats:unproved 1)))))
+      (do
+        (set! stats:stage_failure (+ stats:stage_failure 1))
+        (if cli-accepted
+          (set! stats:accepted_stage_failure (+ stats:accepted_stage_failure 1))))))
+  (if (not (= seen:size cli-by-id:size))
+    (throw (new Error "CLI/native id populations differ")))
+  (if (not (= stats:proven (+ stats:complete stats:missing stats:wrong_owner)))
+    (throw (new Error "proved-site partition mismatch")))
+  (if (not (= stats:sites (+ stats:proven stats:unproved)))
+    (throw (new Error "site partition mismatch")))
+  (obj :counts stats :newly_invalid newly-invalid :proven_sites proven-sites))
+
+(bind census (JSON:parse (Deno:readTextFileSync (Deno:args:at 0))))
+(bind doc-cli-records (array))
+(for-of record census:doc_cli (doc-cli-records:push record:command))
+(console:log
+  (JSON:stringify
+    (obj
+      :source_files census:source_code_paths:length
+      :source_documents census:source_doc_paths:length
+      :book_documents census:book_src_doc_paths:length
+      :extracted_documents census:doc_extraction:length
+      :compiled_doc_units doc-cli-records:length
+      :source (summarize-native census:source_native census:source_cli)
+      :docs (summarize-native census:doc_native doc-cli-records))
+    null 2))
