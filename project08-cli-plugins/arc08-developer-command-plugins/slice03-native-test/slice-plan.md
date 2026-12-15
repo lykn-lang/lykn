@@ -3,22 +3,26 @@ slice: slice03-native-test
 arc: arc08-developer-command-plugins
 project: project08-cli-plugins
 status: open
-version: "0.4"
+version: "0.5"
 ---
 
 # S03 — native test and bounded staging repair
 
-CURRENT HELD frozen candidate: production Deno children added fixture-only
-stdin/env overrides and compile-only prose overstated corpus behavior. Root
-issued one combined [correction01](cc-prompt-iteration01.md),1/5 on execution.
-Actual attempt02/session47774 completed native0 on the earlier frozen bytes;
-it does not validate the subsequent production inheritance/docs repairs.
-Focused repaired candidate commits UNACCEPTED for root cleanrebase onto538,
-then one final current combined gate/package list. Full floor remains binding.
+CURRENT: product full gate/session47651 and normal committed package-list
+completed native0 at d3e8da5a6e8e61fafc923b960ce2a574835ec487 /
+tree70f5754eb70e0a1431fb59b5a3101fb1555ffd98. Fresh composition review confirmed
+a fixture race: a repository default-output child can wipe parallel docs output.
+Root issued [correction02](cc-prompt-iteration02.md),2/5, ONLY native_test.rs to
+isolate that default invocation in a real TempDir consumer. Product unchanged;
+retain d3 full applicability, add forced-colour5/fmt/clippy at corrected bytes,
+normal committed package-list and CDC affected proof. Final exact-head six
+Ubuntu jobs remain required. No duplicate full make solely for this fixture.
+Earlier attempts02/03 remain old-base proof, with attempt03 explicitly redundant
+after a handoff race and predating the prior fixture environment restoration.
 
 [Arc](../arc-plan.md), [proposed ledger](ledger.md), [draft prompt](cc-prompt.md).
 ISSUED after S02 closes8/8 and root's clean rebase/current-source and staging
-policy approvals. Executiona7b635960b6dc00e3c5e5e6a3c423dfcebc63dd9 /
+policy approvals. Initial executiona7b635960b6dc00e3c5e5e6a3c423dfcebc63dd9 /
 tree454cec0cba9611b043e54f8ee8b9285742fefbd5, codex/cli-developer-commands,
 same checkout. Root range-diff all3 patches= onto1f538e; current S02 proof42/0.
 
@@ -70,13 +74,16 @@ the selected repair; no separate investigation is commissioned.
 The recipe resolves logical/I/O path separation, each child cwd lane,
 existing `-A`, docs/corpus order and compile-only interaction, typed return and
 failure rules and staging failure policy. Pins/authority are settled.
-Eight rows open; correction01 uses1/5. Raw/execution/intake live in owning artifacts/
+Eight rows open; correction02 uses2/5. Raw/execution/intake live in owning artifacts/
 only for actual evidence need; CC close + CDC verification/retro/bubble close.
 Current final full local gate belongs to this slice; final Linux/composition/
 canonical fresh-artifacts/usable delivery remain arc/root obligations.
 
 ## Assignment history
 
+- Current correction02 ISSUED after actual d3 full0/package0 and all lease
+  returns. Exact one-file fixture isolation,2/5; root retains unchanged product
+  proof and requires corrected affected proof/final exact-head Linux jobs.
 - Initial draft prepared2026-12-14/109eeadc, not issued. User staging selection
   and root precise-policy approval amend it before issue.
 - Initial cc-prompt.md ISSUED atcurrenta7 after S02 acceptance; same CC,
@@ -88,6 +95,10 @@ canonical fresh-artifacts/usable delivery remain arc/root obligations.
   directory-run regression. No returned corrective assignment, initial0/5.
 
 ## Version history
+
+- v0.5 — 2026-12-14: current full0 at d3 and package0; fresh composition
+  confirms shared default-output fixture race, corrected by isolated consumer
+  only. No product change or duplicate full make; exact-head Linux remains.
 
 - v0.4 — 2026-12-14: preserve frozen-candidate inheritance/docs findings and
   combined correction01; root amends checkpoint/full ordering for actual new

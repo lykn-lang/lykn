@@ -2,8 +2,9 @@
 
 [Plan](arc-plan.md). Opened2026-12-14: 9 open, 0 done/deferred/no-op.
 Current S02 close/S03 open:2 done/7 open/9 total; children16 done/8 open/24total.
-S01 correction1/5, S02 corrections0/5/currenta7; S03 initial0/5 plus explicitly
-authorized staging repair, final platform/composition/delivery still pending.
+S01 correction1/5, S02 corrections0/5/currenta7; S03 correction2/5, explicitly
+authorized staging repair and product full/native0 atd3e8da5a. One-file fixture
+isolation, independent acceptance/platform/composition/delivery still pending.
 
 | ID | Criterion | Verify | Significance | Origin | Status | Evidence | Notes |
 |---|---|---|---|---|---|---|---|
