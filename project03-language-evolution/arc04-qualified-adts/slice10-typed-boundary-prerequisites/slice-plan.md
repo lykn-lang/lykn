@@ -3,7 +3,7 @@ project: project03-language-evolution
 arc: arc04-qualified-adts
 slice: slice10-typed-boundary-prerequisites
 status: active
-version: "1.19"
+version: "1.20"
 depends-on: [slice08-native-resolved-owner-case-unit, slice09-public-resolved-owner-case-unit]
 ---
 
@@ -131,18 +131,19 @@ Book work has a dedicated branch at `72fd7b4b`. The
 [resumption receipt](artifacts/resumption-2026-12-15.md) records the exact
 pins, preserved checkpoint, planning recovery and independent baseline gates.
 
-The current assignment is [delivery 09](cc-prompt-iteration09.md). It is a
-bounded generator mechanism proof before production mutation. The Operator
-agreed to this evidence-first step after the source readback identified that
-ordinary body staging cannot simply contain yield. Generator and iterator
-crossing remain TB-02 obligations. Subsequent implementation receives a new
-numbered prompt after independent mechanism acceptance.
+The Operator paused D09 and D10 to reconsider the approach and prompt
+construction. Both contexts stopped with no tracked changes and no runtime
+mechanism evidence. The issued prompts remain preserved as paused history.
 
-[Delivery 10](cc-prompt-iteration10.md) is a parallel read-only preparation
-lane for the documented return-only void policy and the two Book examples.
-It uses a separately selected Luna 6 High worker and retains CDC independent
-review. It owns no tracked source or Book files. Generator production remains
-dependent on D09, and no value-site policy is activated by this preparation.
+The current source assignment is [delivery 11](cc-prompt-iteration11.md).
+A fresh Luna 6 High Rust CC inventories actual nested formal positions and
+route outcomes without a preferred mechanism. CDC and root independently
+compare findings before design comparison and any emitter mutation.
+[Delivery 12](cc-prompt-iteration12.md) gives the existing void preparation
+context a shorter separate evidence task. It retains its direct grep capture
+and prepares ordinary Book modules for review. Neither assignment authorizes
+tracked compiler or Book edits. Void admission requires a scoped policy
+decision. Generator and iterator-crossing TB-02 obligations remain open.
 
 ### Assignment history
 
@@ -160,8 +161,10 @@ Their delivery records retain the individual issue and verification history.
 | `cc-prompt-iteration06.md` | iteration05 | Async body hoists, accepted |
 | `cc-prompt-iteration07.md` | iteration06 | Destructured and loop vars, accepted |
 | `cc-prompt-iteration08.md` | iteration07 | Catch overlaps and direct function duplicates, accepted task checkpoint |
-| `cc-prompt-iteration09.md` | iteration08 | Issued 2026-12-15, generator mechanism proof, active |
-| `cc-prompt-iteration10.md` | iteration09 | Issued 2026-12-15, parallel void and Book preparation, active |
+| `cc-prompt-iteration09.md` | iteration08 | Issued 2026-12-15, paused by Operator before mechanism execution |
+| `cc-prompt-iteration10.md` | iteration09 | Issued 2026-12-15, paused after reads and direct candidate search |
+| `cc-prompt-iteration11.md` | iteration09 | Issued 2026-12-15 after reset, unprimed position inventory, active |
+| `cc-prompt-iteration12.md` | iteration10 | Issued 2026-12-15 after reset, void and Book leaf preparation, active |
 
 ## Outcome
 
@@ -223,6 +226,10 @@ lands. S11 supplies nominal examples and the broader audit remains with
 Arc06.
 
 ## Version history
+
+- 2026-12-15 v1.20. Preserve the Operator pause and issue the approved reset.
+  Inventory actual formal positions independently of mechanism generation,
+  shorten the separate void/Book preparation, and retain product mutation holds.
 
 - 2026-12-15 v1.19. Add a separate read-only void-placement and Book
   preparation lane while D09 resolves the generator mechanism. Product edits
