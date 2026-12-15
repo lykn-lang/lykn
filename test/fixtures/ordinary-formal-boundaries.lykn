@@ -1,0 +1,65 @@
+(bind events (array))
+(bind contact 17)
+(bind origin "outer")
+(bind sentinel (new Error "selector"))
+
+(macro body-var (name value)
+  `(kernel:var ,name ,value))
+
+(func mark :args (:string label :any value)
+  :body (events:push label) value)
+
+(func read-contact
+  :args ((object (alias :object contact
+                  (object (default :any live (mark "leaf-default" "Ada"))
+                          :number copied)))
+         (default :function inspect
+           (mark "later-default" (=> () (array live copied origin))))
+         (rest :any extra))
+  :pre (mark "pre" (= (typeof origin) "undefined"))
+  :body
+  (bind before copied)
+  (body-var copied 30)
+  (body-var origin "body")
+  (kernel:= live (+ live "!"))
+  (bind report (array before (inspect) copied origin extra arguments:length))
+  (if new:target
+    (block (set! this:report report) (return 0)))
+  (array this:marker report))
+
+(bind probe-fn
+  (fn ((object (alias :object contact (object :any name)))
+       (default :any later (mark "fn-default" name)))
+    (mark "fn-body" later)))
+
+(func observe :args (:string label :function thunk)
+  :body
+  (events:splice 0)
+  (try
+    (console:log (JSON:stringify (array label (thunk) events)))
+    (catch err
+      (console:log
+        (JSON:stringify (array label err:name err:message (= err sentinel) events))))))
+
+(bind ok-input (obj))
+(Object:define-property ok-input "contact"
+  (obj :get (fn () (mark "get:contact" (obj :copied 23 :name "Ada")))))
+(bind throwing-input (obj))
+(Object:define-property throwing-input "contact"
+  (obj :get (fn () (events:push "get:throwing") (throw sentinel))))
+(bind invalid-leaf (obj))
+(Object:define-property invalid-leaf "contact"
+  (obj :get (fn () (mark "get:invalid-leaf" (obj :copied "wrong")))))
+(bind wrong-parent (obj :contact "string"))
+(bind receiver (obj :marker "receiver" :run read-contact))
+
+(observe "method" (fn () (receiver:run ok-input undefined "x" "y")))
+(observe "constructed"
+  (fn ()
+    (bind value (new read-contact ok-input))
+    (array (get value "report") (= (Object:getPrototypeOf value) read-contact:prototype))))
+(observe "fn" (fn () (probe-fn ok-input)))
+(observe "throwing" (fn () (receiver:run throwing-input)))
+(observe "invalid-leaf" (fn () (read-contact invalid-leaf)))
+(observe "invalid-parent" (fn () (probe-fn wrong-parent)))
+(console:log (JSON:stringify (array read-contact:length probe-fn:length)))

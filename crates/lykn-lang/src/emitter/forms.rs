@@ -535,8 +535,10 @@ fn emit_form_inner(
         } => vec![emit_match(target, clauses, ctx, registry)],
         SurfaceForm::Cond { clauses, .. } => vec![emit_cond(clauses, ctx, registry)],
         SurfaceForm::Async { inner, .. } => {
-            // Emit the inner surface form to kernel, then wrap in (async ...)
-            let inner_kernel = emit_form_inner(inner, ctx, registry);
+            // The async callable family retains its existing formal path in
+            // this delivery. Suppress staging only for the directly wrapped
+            // callable; synchronous callables nested in its body still stage.
+            let inner_kernel = emit_form_inner_without_ordinary_staging(inner, ctx, registry);
             inner_kernel
                 .into_iter()
                 .map(|k| list(vec![atom("async"), k]))
@@ -640,6 +642,15 @@ fn emit_expr(expr: &SExpr, ctx: &mut EmitterContext, registry: &TypeRegistry) ->
 }
 
 fn emit_expr_inner(expr: &SExpr, ctx: &mut EmitterContext, registry: &TypeRegistry) -> SExpr {
+    emit_expr_inner_mode(expr, ctx, registry, true)
+}
+
+fn emit_expr_inner_mode(
+    expr: &SExpr,
+    ctx: &mut EmitterContext,
+    registry: &TypeRegistry,
+    stage_ordinary: bool,
+) -> SExpr {
     match expr {
         SExpr::List { values, span } if !values.is_empty() => {
             if ctx.direct_return_region
@@ -774,7 +785,15 @@ fn emit_expr_inner(expr: &SExpr, ctx: &mut EmitterContext, registry: &TypeRegist
                     // expression-form AST regardless of the enclosing context.
                     match crate::classifier::classify_expr(expr) {
                         Ok(surface_form) => {
-                            let emitted = emit_form_inner(&surface_form, ctx, registry);
+                            let emitted = if stage_ordinary {
+                                emit_form_inner(&surface_form, ctx, registry)
+                            } else {
+                                emit_form_inner_without_ordinary_staging(
+                                    &surface_form,
+                                    ctx,
+                                    registry,
+                                )
+                            };
                             if emitted.len() == 1 {
                                 emitted.into_iter().next().unwrap()
                             } else if emitted.is_empty() {
@@ -824,6 +843,26 @@ fn emit_expr_inner(expr: &SExpr, ctx: &mut EmitterContext, registry: &TypeRegist
             }
         }
         _ => expr.clone(),
+    }
+}
+
+fn emit_form_inner_without_ordinary_staging(
+    form: &SurfaceForm,
+    ctx: &mut EmitterContext,
+    registry: &TypeRegistry,
+) -> Vec<SExpr> {
+    match form {
+        SurfaceForm::Fn { params, body, .. } | SurfaceForm::Lambda { params, body, .. } => {
+            vec![emit_fn_expr_mode(params, body, ctx, registry, false)]
+        }
+        SurfaceForm::Func {
+            name,
+            name_span,
+            clauses,
+            span,
+            ..
+        } => emit_func_mode(name, *name_span, clauses, *span, ctx, registry, false),
+        _ => emit_form_inner(form, ctx, registry),
     }
 }
 
@@ -944,7 +983,12 @@ fn emit_kernel_children(
             break;
         }
         ctx.expr_context = child_use(role, ExprUse::from_expr_context(saved_ctx)).to_expr_context();
-        new_values.push(emit_expr(child, ctx, registry));
+        let emitted_child = if head.as_atom() == Some("async") && index == 0 {
+            emit_expr_inner_mode(child, ctx, registry, false)
+        } else {
+            emit_expr(child, ctx, registry)
+        };
+        new_values.push(emitted_child);
     }
     ctx.expr_context = saved_ctx;
     let mut emitted = SExpr::List {
@@ -4090,6 +4134,39 @@ fn object_projection_needed(param: &ParamShape) -> bool {
     })
 }
 
+fn has_iterator_projection(param: &ParamShape, in_iterator: bool) -> bool {
+    match param {
+        ParamShape::DestructuredArray { elements, .. } => {
+            elements.iter().any(|element| match element {
+                ArrayParamElement::Typed(_)
+                | ArrayParamElement::Rest(_)
+                | ArrayParamElement::Skip(_) => false,
+                ArrayParamElement::Nested { pattern, .. } => has_iterator_projection(pattern, true),
+                ArrayParamElement::NestedWithAlias {
+                    type_ann, pattern, ..
+                } => type_ann.name != "any" || has_iterator_projection(pattern, true),
+            })
+        }
+        ParamShape::DestructuredObject { fields, .. } => fields.iter().any(|field| match field {
+            DestructuredField::Simple(_) => false,
+            DestructuredField::Nested {
+                type_ann, pattern, ..
+            } => {
+                (in_iterator && type_ann.name != "any")
+                    || has_iterator_projection(pattern, in_iterator)
+            }
+        }),
+        ParamShape::Simple(_) => false,
+    }
+}
+
+fn ordinary_projection_eligible(params: &[ParamShape]) -> bool {
+    params.iter().any(object_projection_needed)
+        && !params
+            .iter()
+            .any(|param| has_iterator_projection(param, false))
+}
+
 fn bind_one_object_property(owner: &SExpr, property: SExpr, out: &mut Vec<SExpr>) {
     out.push(list(vec![
         atom("const"),
@@ -4226,6 +4303,140 @@ fn prepare_multi_clause_param(
     }
 }
 
+/// Stage one ordinary callable's source parameters in declaration order after
+/// the raw JavaScript signature has captured the incoming argument values.
+fn stage_ordinary_callable(
+    callable: SExpr,
+    params: &[ParamShape],
+    body_start: usize,
+    parameter_check_count: usize,
+    ctx: &mut EmitterContext,
+    func_name: &str,
+) -> SExpr {
+    let Some(values) = callable.as_list() else {
+        return callable;
+    };
+    let Some(head) = values.first().and_then(SExpr::as_atom) else {
+        return callable;
+    };
+    let params_index = if head == "function" { 2 } else { 1 };
+    let Some(source_params) = values.get(params_index).and_then(SExpr::as_list) else {
+        return callable;
+    };
+    if params.len() != source_params.len() || params.is_empty() {
+        return callable;
+    }
+
+    let body_copies = match super::runtime_names::parameter_body_copy_names(&callable) {
+        Ok(names) => names,
+        Err(message) => {
+            ctx.record_fatal(codegen_error(message, callable.span()));
+            return callable;
+        }
+    };
+
+    let mut raw_formals = Vec::with_capacity(params.len() + 1);
+    let mut initializers = Vec::new();
+    let mut checks = Vec::new();
+    let mut arity_barrier_seen = false;
+    let mut has_source_rest = false;
+
+    for param in params {
+        let raw_name = ctx.gensym.next("raw_arg");
+        let raw = atom(&raw_name);
+        let rest_param = matches!(param, ParamShape::Simple(tp) if tp.is_rest);
+        has_source_rest |= rest_param;
+        let top_default = matches!(param, ParamShape::Simple(tp) if tp.default_value.is_some());
+        let raw_formal = if rest_param {
+            list(vec![atom("rest"), raw.clone()])
+        } else if top_default && !arity_barrier_seen {
+            arity_barrier_seen = true;
+            list(vec![atom("default"), raw.clone(), atom("undefined")])
+        } else {
+            raw.clone()
+        };
+        raw_formals.push(raw_formal);
+
+        if object_projection_needed(param) {
+            let mut projected = prepare_multi_clause_param(param, raw, ctx, func_name);
+            for initializer in &mut projected.initializers {
+                if let SExpr::List { values, .. } = initializer
+                    && values.first().and_then(SExpr::as_atom) == Some("const")
+                {
+                    values[0] = atom("let");
+                }
+            }
+            initializers.extend(projected.initializers);
+            checks.extend(projected.checks);
+            continue;
+        }
+
+        let prepared = prepare_param(param, ctx, func_name, "arg");
+        checks.extend(prepared.checks);
+        let binding = param_pattern_node(PreparedParam {
+            pattern: prepared.pattern,
+            checks: Vec::new(),
+        });
+        if rest_param {
+            let binding = match binding.as_list() {
+                Some(values) if values.first().and_then(SExpr::as_atom) == Some("rest") => {
+                    values.get(1).cloned().unwrap_or_else(|| atom("undefined"))
+                }
+                _ => binding,
+            };
+            initializers.push(list(vec![atom("let"), binding, raw]));
+        } else if top_default {
+            let carrier_pattern = list(vec![
+                atom("object"),
+                list(vec![atom("alias"), str_lit("value"), binding]),
+            ]);
+            let carrier = list(vec![atom("object"), list(vec![atom("value"), raw])]);
+            initializers.push(list(vec![atom("let"), carrier_pattern, carrier]));
+        } else {
+            initializers.push(list(vec![atom("let"), binding, raw]));
+        }
+    }
+
+    if !has_source_rest && !arity_barrier_seen {
+        raw_formals.push(list(vec![
+            atom("rest"),
+            atom(&ctx.gensym.next("raw_extra")),
+        ]));
+    }
+
+    let mut inner_body = checks;
+    let first_contract = params_index + 1 + parameter_check_count;
+    inner_body.extend(
+        values
+            .iter()
+            .skip(first_contract)
+            .take(body_start.saturating_sub(first_contract))
+            .cloned(),
+    );
+    inner_body.extend(values.iter().skip(body_start).cloned());
+    let body_copy_params = body_copies
+        .iter()
+        .map(|name| atom(name))
+        .collect::<Vec<_>>();
+    let body_copy_args = body_copies
+        .iter()
+        .map(|name| atom(name))
+        .collect::<Vec<_>>();
+    let body_arrow = list(vec![
+        atom("=>"),
+        list(body_copy_params),
+        list([vec![atom("block")], inner_body].concat()),
+    ]);
+    let body_call = list([vec![body_arrow], body_copy_args].concat());
+    let mut outer_body = initializers;
+    outer_body.push(list(vec![atom("return"), body_call]));
+
+    let mut output = values[..params_index].to_vec();
+    output.push(list(raw_formals));
+    output.extend(outer_body);
+    list(output)
+}
+
 // ---------------------------------------------------------------------------
 // Fn / Lambda emission
 // ---------------------------------------------------------------------------
@@ -4235,6 +4446,16 @@ fn emit_fn_expr(
     body: &[SExpr],
     ctx: &mut EmitterContext,
     registry: &TypeRegistry,
+) -> SExpr {
+    emit_fn_expr_mode(params, body, ctx, registry, true)
+}
+
+fn emit_fn_expr_mode(
+    params: &[ParamShape],
+    body: &[SExpr],
+    ctx: &mut EmitterContext,
+    registry: &TypeRegistry,
+    stage_ordinary: bool,
 ) -> SExpr {
     let saved_direct_region = ctx.direct_return_region;
     ctx.direct_return_region = false;
@@ -4250,7 +4471,7 @@ fn emit_fn_expr(
     let mut items = vec![atom("=>"), list(param_names)];
 
     // Type checks
-    let mut has_type_checks = false;
+    let mut has_type_checks = !ctx.strip_assertions && params.iter().any(object_projection_needed);
     if !ctx.strip_assertions {
         for param in &prepared {
             if !param.checks.is_empty() {
@@ -4259,6 +4480,8 @@ fn emit_fn_expr(
             }
         }
     }
+    let parameter_check_count = prepared.iter().map(|param| param.checks.len()).sum();
+    let body_start = items.len();
 
     // When type checks are present, the arrow gets a block body, so we must
     // wrap the last body expression in (return ...) to preserve the return value.
@@ -4285,7 +4508,19 @@ fn emit_fn_expr(
         items.extend(emitted_body);
     }
     ctx.direct_return_region = saved_direct_region;
-    list(items)
+    let callable = list(items);
+    if stage_ordinary && !ctx.strip_assertions && ordinary_projection_eligible(params) {
+        stage_ordinary_callable(
+            callable,
+            params,
+            body_start,
+            parameter_check_count,
+            ctx,
+            "anonymous",
+        )
+    } else {
+        callable
+    }
 }
 
 fn is_explicit_block(expr: &SExpr) -> bool {
@@ -4304,6 +4539,18 @@ fn emit_func(
     ctx: &mut EmitterContext,
     registry: &TypeRegistry,
 ) -> Vec<SExpr> {
+    emit_func_mode(name, _name_span, clauses, span, ctx, registry, true)
+}
+
+fn emit_func_mode(
+    name: &str,
+    _name_span: Span,
+    clauses: &[FuncClause],
+    span: Span,
+    ctx: &mut EmitterContext,
+    registry: &TypeRegistry,
+    stage_ordinary: bool,
+) -> Vec<SExpr> {
     if let Some(parameter_span) =
         crate::classifier::forms::multi_clause_simple_default_rest(clauses)
     {
@@ -4314,18 +4561,26 @@ fn emit_func(
         return Vec::new();
     }
     if clauses.len() == 1 {
-        vec![emit_func_single(name, &clauses[0], span, ctx, registry)]
+        vec![emit_func_single_mode(
+            name,
+            &clauses[0],
+            span,
+            ctx,
+            registry,
+            stage_ordinary,
+        )]
     } else {
         vec![emit_func_multi(name, clauses, span, ctx, registry)]
     }
 }
 
-fn emit_func_single(
+fn emit_func_single_mode(
     name: &str,
     clause: &FuncClause,
     _span: Span,
     ctx: &mut EmitterContext,
     registry: &TypeRegistry,
+    stage_ordinary: bool,
 ) -> SExpr {
     let prepared: Vec<_> = clause
         .args
@@ -4345,6 +4600,11 @@ fn emit_func_single(
             items.extend(param.checks.iter().cloned());
         }
     }
+    let parameter_check_count = if ctx.strip_assertions {
+        0
+    } else {
+        prepared.iter().map(|param| param.checks.len()).sum()
+    };
 
     // Pre-condition
     if !ctx.strip_assertions
@@ -4358,6 +4618,7 @@ fn emit_func_single(
             clause.span,
         ));
     }
+    let body_start = items.len();
 
     // Determine return handling
     let has_post = clause.post.is_some();
@@ -4498,7 +4759,19 @@ fn emit_func_single(
         }
     }
 
-    list(items)
+    let callable = list(items);
+    if stage_ordinary && !ctx.strip_assertions && ordinary_projection_eligible(&clause.args) {
+        stage_ordinary_callable(
+            callable,
+            &clause.args,
+            body_start,
+            parameter_check_count,
+            ctx,
+            name,
+        )
+    } else {
+        callable
+    }
 }
 
 fn emit_func_multi(

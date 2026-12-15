@@ -15,7 +15,7 @@ import { markKernel, isKernel } from './kernel-mark.js';
 import { markExpandedHostCall, materializeExpandedHostCalls } from './host-invocation-kernel.js';
 import { transportSourceBindings } from './source-binding-transport.js';
 import { inspectCatchPattern, moduleBindsReflect, validateProtectedHost } from './protected-host.js';
-import { isStatementOnlyForm, prepareSourceDiscardBindings } from './surface-helpers.js';
+import { isStatementOnlyForm, prepareSourceDiscardBindings, stageOrdinaryFormals } from './surface-helpers.js';
 import {
   clearCompilerPrivateAtom,
   compilerPrivateAtomInfo,
@@ -2051,6 +2051,7 @@ export function prepareExprExpansionUnit(form, env = EMPTY_ENV) {
   if (result === null || result === undefined) {
     return { result, typeContext: expansionEnv.typeContext };
   }
+  result = stageOrdinaryFormals(result, generatedNames);
   validateReservedNames(Array.isArray(result) ? result : [result], { bindings: env });
   result = transportSourceBindings(result, {
     fragment: true,
@@ -2870,6 +2871,7 @@ function expandWithMacroImportsPrepared(forms, context = {}, processImports) {
   const afterPass1 = pass1RegisterMacros(afterPass0);
   const prepared = pass2ExpandAll(afterPass1, generatedNames);
   let expanded = prepared.result;
+  expanded = stageOrdinaryFormals(expanded, generatedNames);
   validateReservedNames(expanded);
   // DD-58 strict (default-on): reject unsanctioned top-level kernel-only decls
   // in the fully-expanded output — covers user-written bare decls and

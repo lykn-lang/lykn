@@ -11,10 +11,11 @@ import {
   isKeyword,
   sym,
 } from "./expander-core.js";
-import { toJsIdentifier } from "./compiler.js";
+import { formHead, toJsIdentifier } from "./compiler.js";
 import { markKernel } from "./kernel-mark.js";
 import { markHostReference } from "./compiler-private-atoms.js";
 import { classRegionLayout, functionRegionLayout } from "./lexical-regions.js";
+import { projectWriterBindings } from "./binding-projection.js";
 // Param-shape sub-parsers (still in surface.js, not in this extraction set);
 // parseTypedParams delegates to them, so import them to satisfy the move.
 import {
@@ -54,6 +55,191 @@ const STATEMENT_ONLY_HEADS = [
 ];
 
 const CONTROL_TRANSFER_HEADS = ["return", "throw", "break", "continue"];
+
+// Private occurrence markers used only between typed parameter emission and
+// the post-expansion ordinary-formal staging pass. They intentionally attach
+// to AST objects, never to the printed property name.
+const ordinarySelectorMarks = new WeakMap();
+function ordinarySelectorMark(node) {
+  return node && typeof node === "object" ? ordinarySelectorMarks.get(node) : undefined;
+}
+
+function markOrdinarySelector(node, descriptor) {
+  ordinarySelectorMarks.set(node, descriptor);
+  return node;
+}
+
+function kernelHead(node) {
+  return node?.type === "list" ? formHead(node.values[0]) : null;
+}
+
+function aliasHasProjection(node) {
+  return kernelHead(node) === "alias" &&
+    (ordinarySelectorMark(node.values[0]) || objectFormalHasProjection(node.values[2]));
+}
+
+function objectFormalHasProjection(node) {
+  return kernelHead(node) === "object" && node.values.slice(1).some(aliasHasProjection);
+}
+
+function hasIteratorProjection(node, inIterator = false) {
+  switch (kernelHead(node)) {
+    case "object":
+      return node.values.slice(1).some((field) => hasIteratorProjection(field, inIterator));
+    case "array":
+      return node.values.slice(1).some((field) => hasIteratorProjection(field, true));
+    case "alias":
+      return (inIterator && Boolean(ordinarySelectorMark(node.values[0]))) ||
+        hasIteratorProjection(node.values[2], inIterator);
+    case "default":
+    case "rest":
+    case "spread":
+      return hasIteratorProjection(node.values[1], inIterator);
+    default:
+      return false;
+  }
+}
+
+/** Stage typed nested selectors on the owned expanded unit before Source transport. */
+export function stageOrdinaryFormals(forms, generatedNames) {
+  function walk(node, asyncTarget = false) {
+    if (Array.isArray(node)) {
+      node.forEach((child) => walk(child));
+      return;
+    }
+    if (node?.type !== "list") return;
+    const head = kernelHead(node);
+    const paramsIndex = head === "function" ? 2 : head === "=>" ? 1 : -1;
+    if (paramsIndex >= 0 && !asyncTarget && node.values[paramsIndex]?.type === "list") {
+      stageCallable(node, paramsIndex, generatedNames);
+    }
+    if (head === "object") {
+      for (const field of node.values.slice(1)) {
+        if (field?.type !== "list") continue;
+        const key = field.values[0];
+        if (kernelHead(key) === "computed") walk(key);
+        field.values.slice(1).forEach((child) => walk(child));
+      }
+      return;
+    }
+    node.values.forEach((child, index) => walk(child, head === "async" && index === 1));
+  }
+  walk(forms);
+  return forms;
+}
+
+function bodyVarCopies(callable, paramsIndex) {
+  const projection = projectWriterBindings(callable, {
+    observation: true,
+    generateOutput: false,
+    position: paramsIndex === 1 ? "expression" : "statement",
+  });
+  const owner = projection.regions.find((region) => region.kind === "callable");
+  if (!owner) return null;
+  const parameters = projection.bindings.filter((binding) => binding.region === owner.parameterRegion);
+  const body = projection.regions.find((region) =>
+    region.kind === "function-body" && region.callable === owner.id
+  );
+  if (!body) return null;
+  const bodyBindings = projection.bindings.filter((binding) => binding.region === body.id);
+  const parameterNames = new Set(parameters.map((binding) => binding.name));
+  if (bodyBindings.some((binding) =>
+    parameterNames.has(binding.name) && binding.declarations.some((declaration) =>
+      declaration.syntaxRegion === body.id &&
+      !["var", "function-declaration"].includes(declaration.declarationKind)
+    )
+  )) return null;
+
+  const bodyVarIds = new Set(bodyBindings.filter((binding) =>
+    binding.declarations.some((declaration) => declaration.declarationKind === "var")
+  ).map((binding) => binding.id));
+  return parameters.filter((parameter) =>
+    (parameter.coupledWith ?? []).some((id) => bodyVarIds.has(id)) ||
+    parameter.declarations.some((declaration) =>
+      declaration.declarationKind === "var" &&
+      projection.regions[declaration.syntaxRegion]?.callable === owner.id
+    )
+  ).map((parameter) => parameter.name);
+}
+
+function stageCallable(callable, paramsIndex, generatedNames) {
+  const values = callable.values;
+  const params = values[paramsIndex].values;
+  if (!params.some(objectFormalHasProjection) || params.some((param) => hasIteratorProjection(param))) return;
+  const copyNames = bodyVarCopies(callable, paramsIndex);
+  if (copyNames === null) return;
+
+  const rawParams = [];
+  const initializers = [];
+  const captures = new Map();
+  const valueKey = { type: "string", value: "value" };
+  const bind = (pattern, value) => initializers.push(markKernel(array(sym("let"), pattern, value)));
+
+  function project(pattern, value) {
+    if (!objectFormalHasProjection(pattern)) {
+      bind(pattern, value);
+      return;
+    }
+    for (const field of pattern.values.slice(1)) {
+      if (!aliasHasProjection(field)) {
+        bind(array(sym("object"), field), value);
+        continue;
+      }
+      const [alias, key, nested, ...defaultValue] = field.values;
+      const capture = generatedNames.next("typedSelector");
+      const descriptor = ordinarySelectorMark(alias);
+      if (descriptor) captures.set(descriptor, capture);
+      bind(array(sym("object"), array(sym("alias"), key, capture, ...defaultValue)), value);
+      project(nested, capture);
+    }
+  }
+
+  let hasSignatureDefault = false;
+  let hasRest = false;
+  for (const param of params) {
+    const raw = generatedNames.next("rawArg");
+    switch (kernelHead(param)) {
+      case "default":
+        rawParams.push(hasSignatureDefault
+          ? raw
+          : array(sym("default"), raw, array(sym("void"), { type: "number", value: 0 })));
+        hasSignatureDefault = true;
+        bind(
+          array(sym("object"), array(sym("alias"), valueKey, param)),
+          array(sym("object"), array(valueKey, raw)),
+        );
+        break;
+      case "rest":
+        rawParams.push(array(sym("rest"), raw));
+        hasRest = true;
+        bind(param.values[1], raw);
+        break;
+      default:
+        rawParams.push(raw);
+        project(param, raw);
+        break;
+    }
+  }
+  if (!hasRest && !hasSignatureDefault) {
+    rawParams.push(array(sym("rest"), generatedNames.next("_rawExtra")));
+  }
+
+  function replaceGuardValues(node) {
+    const capture = captures.get(ordinarySelectorMark(node));
+    if (capture) return { ...capture };
+    if (node?.type === "list") node.values = node.values.map(replaceGuardValues);
+    return node;
+  }
+  const body = values.slice(paramsIndex + 1).map(replaceGuardValues);
+  const bodyArrow = array(
+    sym("=>"),
+    array(...copyNames.map((name) => sym(name))),
+    array(sym("block"), ...body),
+  );
+  const bodyCall = array(bodyArrow, ...copyNames.map((name) => sym(name)));
+  initializers.push(array(sym("return"), bodyCall));
+  callable.values = [...values.slice(0, paramsIndex), array(...rawParams), ...initializers];
+}
 
 export function isStatementOnlyForm(expr) {
   if (!isArray(expr) || expr.values.length === 0) return false;
@@ -312,8 +498,27 @@ function prepareObjectSimpleField(field, funcName) {
   return { pattern, checks: leaf.checks };
 }
 
+function prepareNestedParamField(field, funcName, ordinaryTracking) {
+  const nested = prepareTypedParam(field.pattern, funcName, { ordinaryTracking });
+  if (!field.alias) return nested;
+  const alias = sym("alias");
+  if (field.typeKw && field.typeKw.value !== "any") {
+    const guardValue = ordinaryTracking ? { ...field.alias } : field.alias;
+    const check = buildTypeCheckFor(guardValue, field.typeKw, funcName, "arg", field.alias.value);
+    if (check) {
+      nested.checks.push(check);
+      if (ordinaryTracking) {
+        const descriptor = {};
+        markOrdinarySelector(guardValue, descriptor);
+        markOrdinarySelector(alias, descriptor);
+      }
+    }
+  }
+  return { pattern: array(alias, field.alias, nested.pattern), checks: nested.checks };
+}
+
 /** Prepare one parsed parameter once for its emitted pattern and guards. */
-export function prepareTypedParam(p, funcName) {
+export function prepareTypedParam(p, funcName, { ordinaryTracking = false } = {}) {
   if (!p.destructured) {
     const leaf = prepareLeaf(p.name, p.typeKw, funcName, p.isRest ? "rest arg" : "arg");
     if (p.defaultValue) {
@@ -332,24 +537,9 @@ export function prepareTypedParam(p, funcName) {
   const checks = [];
   if (p.kind === "object") {
     const fields = p.fields.map((field) => {
-      if (field.nested) {
-        const nested = prepareTypedParam(field.pattern, funcName);
-        checks.push(...nested.checks);
-        if (field.typeKw && field.typeKw.value !== "any") {
-          const check = buildTypeCheckFor(
-            field.alias,
-            field.typeKw,
-            funcName,
-            "arg",
-            field.alias.value,
-          );
-          if (check) checks.push(check);
-        }
-        return field.alias
-          ? array(sym("alias"), field.alias, nested.pattern)
-          : nested.pattern;
-      }
-      const prepared = prepareObjectSimpleField(field, funcName);
+      const prepared = field.nested
+        ? prepareNestedParamField(field, funcName, ordinaryTracking)
+        : prepareObjectSimpleField(field, funcName);
       checks.push(...prepared.checks);
       return prepared.pattern;
     });
@@ -359,21 +549,9 @@ export function prepareTypedParam(p, funcName) {
   const fields = p.fields.map((field) => {
     if (field.skip) return field.name;
     if (field.nested) {
-      const nested = prepareTypedParam(field.pattern, funcName);
-      checks.push(...nested.checks);
-      if (field.typeKw && field.typeKw.value !== "any") {
-        const check = buildTypeCheckFor(
-          field.alias,
-          field.typeKw,
-          funcName,
-          "arg",
-          field.alias.value,
-        );
-        if (check) checks.push(check);
-      }
-      return field.alias
-        ? array(sym("alias"), field.alias, nested.pattern)
-        : nested.pattern;
+      const prepared = prepareNestedParamField(field, funcName, ordinaryTracking);
+      checks.push(...prepared.checks);
+      return prepared.pattern;
     }
     const leaf = prepareLeaf(field.name, field.typeKw, funcName);
     checks.push(...leaf.checks);
