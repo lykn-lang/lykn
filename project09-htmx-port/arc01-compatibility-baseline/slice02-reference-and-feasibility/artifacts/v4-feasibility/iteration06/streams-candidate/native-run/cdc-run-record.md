@@ -36,7 +36,7 @@ All61 original manifest entries matched before startup and after shutdown;
 both check logs SHA-256cc1cb33bf733bd730f6fbfc25852e5b61fc37f7512a2e7704b1529b45de1707a.
 Complete before/after workspace inventories compared equal, SHA-256
 df2635577122ac88dfcfdc4b10cf4cf34c5aa44fcce3b533819648d3fd1ecb78.
-This rg-generated inventory omits the leading ./ used by the author's find
+This rg-generated inventory includes the leading ./ absent from the author's find
 inventory; both enumerate49 files, with no source/output/metadata additions.
 All runtime lock/cache paths were external and owned. No Deno HTTP check ran.
 
