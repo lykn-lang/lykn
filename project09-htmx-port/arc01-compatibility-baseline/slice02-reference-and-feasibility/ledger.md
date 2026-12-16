@@ -1,6 +1,6 @@
-# Reference and feasibility acceptance — v4 draft
+# Reference and feasibility acceptance — v4 active
 
-This is the current proposed v4 ledger and is unissued/unexecuted. The four
+This is the current v4 ledger, issued 2026-12-16 in iteration01. The four
 current IDs remain HF-01–HF-04 and each is open. The accepted v2 statuses are
 preserved in the original S02 ledger and its immutable planning history at
 de2887e21e4e5aac691347bd1ec2e509fea11df4; the v2

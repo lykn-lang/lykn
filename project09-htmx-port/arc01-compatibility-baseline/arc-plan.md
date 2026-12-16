@@ -1,7 +1,7 @@
 ---
 project: project09-htmx-port
 status: active
-version: "1.7"
+version: "1.8"
 ---
 
 # Compatibility baseline
@@ -23,10 +23,16 @@ on 2026-12-16, candidate `3cc9f5569aa200d1dbd4f98f5f4f504cbc23f010`.
 The completed assignment is
 [iteration03](slice01-upstream-contract/cc-prompt-iteration03.md), with
 [role/scope preflight](slice01-upstream-contract/slice-plan.md#autonomous-execution-preflight).
-The authorized endpoint is reached by local Slice01 closure and the reviewed
+The initial authorized endpoint was reached by local Slice01 closure and the reviewed
 [prepared Slice02 handoff](slice01-upstream-contract/artifacts/v4-feasibility-handoff.md).
-Slice02 remains unissued/unexecuted. Its four HF rows and all arc composition/
-runtime gates remain open; no source or publication action follows this close.
+On 2026-12-16 the Operator authorized continuation through the rest of Arc01 in
+the same Autonomous Mode/models. Slice01 was separately published at
+c00cb84a99b5d433c4bb2d08bf6265320c67737e. Slice02 iteration01 is issued;
+its [current preflight](slice02-reference-and-feasibility/slice-plan.md#autonomous-execution-preflight)
+records approved roles and root's exclusive in-app-browser operation. Four HF
+rows and all HB composition/runtime gates remain open. Continue to independent
+Arc01 composition review/closure and retrospective, then stop before Arc09.
+New planning records are local only; no source integration, push or publication.
 
 The [research seed](slice01-upstream-contract/artifacts/htmx-4.0.2-retarget-research.md)
 provides exact-release source findings and selected hashes. It is retained
@@ -112,9 +118,13 @@ still block dependent claims and whole-core acceptance.
 
 The [arc ledger](ledger.md) owns completion. Future assignments use surface
 Lykn for helper/evidence logic; no Python execution is authorized. This update
-does not issue runtime probes or change product source.
+issues only the reviewed bounded Slice02 probes; it does not change product source.
 
 ## Version history
+
+- 2026-12-16 v1.8 — Issue Slice02 under new rest-of-Arc01 Autonomous authority,
+  with distinct Luna/high CC/CRC and root IAB owner. Preserve four HF and three
+  HB open gates; stop after reviewed arc closure, before Arc09.
 
 - 2026-12-16 v1.7 — Slice01 closes its static inventory/handoff after fresh
   CRC acceptance of3cc9f556. Eight runtime skips, explicit release/interop

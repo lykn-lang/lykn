@@ -1,7 +1,7 @@
 ---
 project: project09-htmx-port
 status: active
-version: "1.45"
+version: "1.46"
 planned-release: null
 depends-on: []
 blocks: []
@@ -34,9 +34,14 @@ GPT-6.1 Sol/high CDC and GPT-6 Luna/high CC plus fresh independent CRC.
 [The active preflight](arc01-compatibility-baseline/slice01-upstream-contract/slice-plan.md#autonomous-execution-preflight)
 records scope and ownership. The assignment completed its independently reviewed
 static Slice01 contract on 2026-12-16 at candidate3cc9f556, with local closure
-and a reviewed prepared Slice02 handoff. No Slice02 execution or additional
-push is authorized. Existing independent review and
-human acceptance gates apply.
+and a reviewed prepared Slice02 handoff. The Operator then authorized the rest
+of Arc01 on 2026-12-16 in the same Autonomous Mode and models/settings.
+Slice01 was published separately at c00cb84a99b5d433c4bb2d08bf6265320c67737e.
+The [current Slice02 preflight](arc01-compatibility-baseline/slice02-reference-and-feasibility/slice-plan.md#autonomous-execution-preflight)
+records actual CC/CRC contexts and exclusive root IAB operation. Continue
+through independently reviewed Arc01 composition/closure and retrospectives;
+stop before Arc09. New records remain local; no further push, source integration
+or publication is authorized. Existing independent and human gates apply.
 
 **Preserved v2 results.** [Arc02](arc02-core-request-and-swap/closing-report.md)
 completed its bounded 2.0.11 request/swap contract. [Arc03](arc03-full-core-parity/arc-plan.md)
@@ -48,8 +53,8 @@ contract.
 The retarget research inspected `release/0.6.x` at `6f1376ba`. The release
 worktree observed during reconciliation was at `c12e0da7373079be16b7f06a6cf45687a486242c`.
 Check ownership, current source state and compiler identity again before
-issuing implementation. **Arc01 Slice01 is statically closed; Slice02 is prepared,
-unissued and unexecuted.** Actual compiler/browser/package proof remains open.
+issuing implementation. **Arc01 Slice01 is statically closed; Slice02 iteration01
+is issued and active.** Actual compiler/browser/package proof remains open.
 
 ## Compatibility baseline and boundaries
 
@@ -160,7 +165,7 @@ consumer exercises ordinary traffic and lifecycle behavior on loopback.
 
 | Arc | Deliverable | Actual prerequisite | Status |
 | --- | --- | --- | --- |
-| [01 Compatibility baseline](arc01-compatibility-baseline/arc-plan.md) | Frozen 4.0.2 contract/test inventory, release-artifact mapping and bounded host/package proof | Selected release, existing Lykn package and retained v2 evidence | Open; Slice01 static contract accepted, Slice02 runtime/host/package proof unissued |
+| [01 Compatibility baseline](arc01-compatibility-baseline/arc-plan.md) | Frozen 4.0.2 contract/test inventory, release-artifact mapping and bounded host/package proof | Selected release, existing Lykn package and retained v2 evidence | Active; Slice01 static accepted, Slice02 iteration01 issued; composition remains open |
 | [02 Core request and swap](arc02-core-request-and-swap/arc-plan.md) | Historical native request/swap subset against 2.0.11 | Historical source and oracles in close report | Complete only for recorded v2 scope; preserved |
 | [03 Full v2 core parity](arc03-full-core-parity/arc-plan.md) | Historical trigger, inheritance, request and DOM work on 2.0.11 | Original v2 control and source pins | Superseded for active delivery. Retain bounded acceptance and open observations. |
 | 04 v4 SSE | Complete 4.0.2 SSE, using the actual compatible extension/response/swap host | Accepted core hooks and request/context/swap/cleanup behavior used by SSE | Planned; can start when those bounded inputs are accepted |
@@ -230,6 +235,10 @@ Human project acceptance, release-version selection, registry publication and
 remote Git actions remain separate decisions.
 
 ## Version history
+
+- 2026-12-16 v1.46 — Record Operator rest-of-Arc01 Autonomous authority,
+  Slice01 publication, actual Slice02 dispatch, exclusive IAB owner and local
+  endpoint before Arc09; preserve runtime and composition gates.
 
 - 2026-12-16 v1.45 — Arc01 Slice01 independently closes five static HC rows
   and retains one no-op at3cc9f556. Record the prepared reviewed Slice02 handoff
