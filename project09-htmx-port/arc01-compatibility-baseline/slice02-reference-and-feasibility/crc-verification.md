@@ -55,3 +55,165 @@ The prompt requires bounded explicit waits and cleanup/release even on failure, 
 ## Re-entry required
 
 Issue a corrected candidate and freeze its exact source/generated/server packet. Then independently verify compilation and the intended server invocation, and have root rerun the native controls in a fresh browser session. Require actual receipts for each specimen, with bounded waits, unconditional cleanup, and explicit request/event identity and order. Keep per-specimen outcomes separate; a control registration success alone does not close HF-02. Do not reuse `{}` or the failed console result as positive evidence.
+
+## V4 iteration02 review and browser record
+
+CDC transport note, 2026-12-16: the reviewer-owned addendum below is imported
+verbatim from SHA-256
+`b355aa2a9145941844c12c3ceba319d8b1bb517e4b727ec2dde66eb6215d9099`.
+Its source paths name the original frozen scratch; durable source/config and
+run records are in [iteration02 evidence](artifacts/v4-feasibility/iteration02/).
+The [primary root IAB receipt](artifacts/v4-feasibility/iteration02/hf02-iteration02-candidate02-iab-receipt.md)
+has SHA-256 `1468c3c9dc9bd007fefdc19caf5dae19bcc67c36426ae8ca7557d2389dbdb0bb`.
+The separate [read-only qualification](artifacts/v4-feasibility/iteration02/hf02-read-only-reconciliation.md)
+has SHA-256 `732b3fc4232c117a1e671f09b51f2858b432f91a15f463da64a8a04faf9d4a73`.
+Both originals remain unchanged. Current verdict is HF-02 open; the fresh
+[iteration03](cc-prompt-iteration03.md) addresses exact remaining gaps. The
+initial source-readiness statement missed these two defects; CDC discovered
+them and CRC independently confirmed them before stream execution/acceptance.
+
+# CRC source review — HF-02 native candidate02
+
+Review boundary: exact frozen candidate02, before browser handoff. Source root:
+`/private/tmp/lykn-p09-v4-s02-cc.iteration02.20261216/source-workspace-candidate02`.
+Manifest `native-candidate02-manifest.sha256` has SHA-256
+`8f57fcc0a4c78536f9460785da9af05d5a4c74a55cacf233d7d86e8ab5c374f6` and all
+35 paths independently verified `OK` from source root. It includes the native
+source, configs, generated build/dist outputs, compiler and Deno executables.
+CRC made no candidate changes.
+
+The pinned Deno CLI independently checked the frozen generated server and
+native module from the candidate root with the explicit workspace config and
+remote/npm resolution disabled:
+
+```text
+DENO_DIR=/private/tmp/lykn-p09-v4-s02-crc.20261216/deno-candidate02 \
+  /private/tmp/lykn-p09-s01-tools.ehSZ5Z/deno check --config ./project.json \
+  --no-npm --no-remote target/lykn/build/htmx-fixture/server.js \
+  target/lykn/build/htmx-fixture/native-interop.js
+exit 0
+```
+
+## Findings that address iteration01
+
+- All four actual buttons are selected once and each `addEventListener` method
+  is bound to its node; emitted registrations are valid. The ready marker is
+  assigned last after all four listeners (`fixture/native-interop.lykn:1-7,
+  540-548`; emitted `native-interop.js:373-381`).
+- Client `bounded-await` and server `bounded-server-wait` race explicit native
+  timers at 10 seconds, with timer cleanup. Client fetches/response bodies,
+  entry polling/delay, abort observation, stream reads/ack/cancellation, and
+  receipt reads use bounded paths. Server held/module/body/stream waits have
+  explicit timeout outcomes (`fixture/native-interop.lykn:38-69, 183-217,
+  219-319, 321-463`; `fixture/server.lykn:23-40, 92-159, 207-258`).
+- Abort cleanup has an outer `finally`: abort controller, observe pending fetch
+  settlement with a bound, release the request-ID gate, and record cleanup
+  failures. The normal oracle order is `reject:AbortError`, `finally`,
+  `after-await`; timeout/error is labeled inconclusive (`native-interop.lykn:
+  219-319`; generated module `169-239`).
+- Stream verifies first bytes exactly `[195]` before ACK, second `[169]`, actual
+  decoded first empty string, second `é`/U+00E9, final empty flush, and locked
+  state before acquisition / after acquisition / after release. Error cleanup
+  cancels/aborts before the `finally` releaseLock and records cleanup failures
+  (`native-interop.lykn:321-463`; generated module `240-327`).
+- Server and client events carry request IDs, monotonic sequence counters and
+  timestamps. Server request/response, withheld held entry, gate release/late
+  attempt, first write, ACK, second write, and stream cancel are distinct
+  events with method/route/status or byte details (`server.lykn:1-21, 79-304`).
+  Receipts are actual event records rather than expected-value assertions.
+- Callback uses one same handler value for add/remove, records first and
+  post-removal click counts plus target/currentTarget, and removes wrapper in a
+  `finally` (`native-interop.lykn:128-181`).
+- The server run record includes `--config ./project.json`, scoped loopback
+  network/read permissions and owned DENO_DIR. Historical denied and
+  superseded attempts are disclosed as non-acceptance in
+  `native-server-run-record.md`.
+
+## Blocking emitted-code mismatch — do not run stream specimen
+
+`fixture/native-interop.lykn:336-378` puts multiple sibling forms in the
+`for-await-of` body. Its `(if first-chunk ...)` at line345 has the first-chunk
+path as then and the second-chunk check at line367 as else. The trailing
+`(swap! index ...)` at line378 is another sibling body argument. The language's
+surface `for-await-of` form has one body expression (see source guidance
+`docs/guides/07-async-concurrency.md:347-356` and
+`docs/guides/00-lykn-surface-forms.md:1425`); the compiler emits only the
+single `if` body here.
+
+Inspection of actual frozen generated
+`target/lykn/build/htmx-fixture/native-interop.js:256-284` confirms no increment
+of `index.value`; it only initializes `index` to zero and reads it in
+`firstChunk = index.value === 0` at line261. No other `index.value` write exists
+in the generated module. Consequently every chunk is classified as first,
+second `[169]` enters the first-chunk mismatch/cancel path, and the stream
+success predicate cannot become true. This fails the required second-read
+oracle. The frozen candidate must remain unchanged for review provenance; CC
+needs a separate corrected source/build/dist candidate, and CRC must inspect
+its emitted loop before root is authorized to run the stream specimen.
+
+No browser success is claimed. Root may independently decide whether the
+references/callback/abort buttons are useful to run while a corrected stream
+candidate is prepared; HF-02 as a whole remains open pending the fixed emitted
+loop and actual per-specimen browser receipts.
+
+## Additional abort-boundary gap and root-owned partial observations
+
+The issued native contract in iteration01 `cc-prompt-iteration01.md:206-215`
+and unchanged iteration02 `cc-prompt-iteration02.md:91-98` requires the pending
+fetch rejection/finalizer trace to complete, then the **caller** to record
+`after-await`. Candidate02's `runAbort` puts `reject:AbortError` handling and the
+`finally` trace around a direct `await pending` in the same async function; it
+then appends `after-await` immediately after that same try/catch/finally. There
+is no awaited child async operation whose finalizer completes before a distinct
+caller continuation records the last event. The real trace establishes the
+three-element order, but does not discriminate the specifically requested
+caller/async-function boundary. CRC therefore treats the abort result as
+partial evidence with a remaining exact-contract gap, not full source
+compliance. This finding does not claim the observed AbortError/order is false.
+A corrected candidate should isolate the pending-promise await/finally in an
+async helper and have the caller append after-await only after awaiting that
+helper, retaining bounded observation and outer gate cleanup.
+
+CDC reports root-operated candidate02 IAB observations for the first three
+controls: references identity/mutation and server receipt passed; callback
+reported counts 1 before/after same-handler removal and removed nodes; abort
+reported `reject:AbortError`, `finally`, `after-await`, with server held-entry,
+poll, release and late-attempt events at sequences 9, 11, 13, 14 and
+`clientDisconnected:false`. These remain root-owned browser evidence and are
+partial for the exact abort-boundary reason above. The stream control was not
+clicked due to the independent emitted index-increment defect. Cite the exact
+root receipt once its durable path/hash is supplied; do not convert this
+summary into a CRC-owned browser receipt or claim HF-02 close.
+
+The root-owned primary receipt for the 21-event candidate02 packet is
+`/private/tmp/lykn-p09-v4-s02-iab.3aedx0zw/hf02-iteration02-candidate02-iab-receipt.md`
+(SHA-256 `1468c3c9dc9bd007fefdc19caf5dae19bcc67c36426ae8ca7557d2389dbdb0bb`).
+It records the first-three outcomes above; this packet has no stream-control
+click through event sequence 21. User steering notes that they also clicked
+IAB buttons, so do not imply the whole later browser session remained
+untouched. Root is inspecting the existing tab's read-only DOM/console state;
+the server was stopped before that steering arrived and its later in-memory
+HTTP events cannot be recovered. Treat only the receipt's exact capture
+boundary as established; do not infer later activity or a later stream result.
+
+The server event field `clientDisconnected` is sourced from
+`request.signal.aborted`. Root reports the pinned Deno emitted a stop warning
+that this legacy request signal can abort on successful completion as well;
+therefore the captured `false` is only that signal's observed value and does
+not establish whether transport disconnect occurred. Keep this limitation
+separate from client-side `AbortError` and the server's actual held-late-response
+attempt event.
+
+Process note: CC's `candidate02-source-build-record.md` discloses a second
+prohibited shell `for` loop after candidate freeze, used only to read stderr
+records, with no mutation or acceptance claim. It does not invalidate the
+independent 35-path freeze verification or CRC's direct CLI/Deno check, but it
+is a recurring process deviation to preserve in the iteration record.
+
+**Candidate02 disposition:** partial first-three browser evidence is retained;
+HF-02 is not accepted. A corrected, separately frozen candidate must put the
+stream loop index increment inside one emitted body expression, implement the
+distinct awaited-child/caller abort boundary, and pass CRC emitted-code review
+before stream handoff. Root then needs fresh exact-candidate browser evidence
+for remaining specimens. Preserve candidate02 bytes and its failed/rejected
+stream path as historical evidence.
