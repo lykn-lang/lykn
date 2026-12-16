@@ -1,6 +1,6 @@
 # Arc01 — Compiler control flow and references
 
-Status: active; version 1.1. S01 open under the execution authority below. Governed by the
+Status: active; version 1.2. S01 closed, S02 next under the execution authority below. Governed by the
 [project plan](../project-plan.md), [assessment](../artifacts/assessment-and-design.md)
 and [arc ledger](ledger.md). Source baseline: `release/0.6.x` at
 `c12e0da7373079be16b7f06a6cf45687a486242c`, assigned source home
@@ -23,7 +23,8 @@ Book mutation home `/private/tmp/lykn-p12-a01-book`, `codex/p12-a01-book`,
 baseline `28d1e050a36a82c6ee5f4fc3f08737a522fae30d`. CC exclusively owns both
 indexes during implementation, yielding stable committed candidates to CDC.
 CDC owns Project12 planning; unrelated shared planning edits are preserved.
-Current assignment: `slice01-abrupt-tail-completion/cc-prompt.md`.
+S01 assignment `slice01-abrupt-tail-completion/cc-prompt.md` is accepted at
+source dd3f45ad / Book222035bf. S02 will be issued after its complete open set.
 Candidate acceptance is distinct from integration/release. Later slice
 baselines are the paired accepted predecessor commits, revalidated at handoff.
 
@@ -69,6 +70,18 @@ dependency and preserve the single observable abrupt-exit contract.
 
 ## Implementation and acceptance shape
 
+S01 bubble-up (2026-12-16): its native Book controls exposed a legacy
+statement-try catch child emitted with generic Value roles. The no-else
+top-level catch guard is not intrinsically consumed. S02's already-approved
+statement/result-role repair must therefore cover `emitter/forms.rs`
+`emit_kernel_children`/try-clause grammar adaptation as well as
+`classifier/forms.rs` sequence traversal. This is the same try/catch/finally
+contract, not a new compiler population. Test statement-top-level catch/finally
+and function-result try tails distinctly; revisit S01's explicit-else Book
+catch examples after corrected admission. Preserve the original failure and
+CC's provisional interpretation in S01 evidence and CDC's correction in its
+verification. No parent-scope or roadmap change is required.
+
 Reuse existing role/completion and lexical binding machinery rather than adding
 another recursive special-case walker. The audit points to try's inherited
 consumed role and exact-atom reference tracking; those are inspected causes,
@@ -95,6 +108,11 @@ on the same accepted compiler build. Retain independently verified Book passages
 and remaining broader-discovery owners before closing this arc.
 
 ## Version history
+
+- 2026-12-16 v1.2: S01 independently closed8/8 at source dd3f45ad /
+  Book222035bf. Native Book execution refined S02's source recipe to include
+  the existing legacy emitter try/catch roles; original contract/owners and
+  independent arc composition obligations remain intact.
 
 - 2026-12-16 v1.1: Opened S01 and recorded Operator-approved Arc01 Autonomous
   staffing, dedicated source/Book branches, local candidate delivery state,
