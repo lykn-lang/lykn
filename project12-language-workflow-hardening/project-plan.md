@@ -61,13 +61,22 @@ preserves recovery refs/uncommitted work. No integration/rebase/push is claimed
 by this amendment.
 
 S01's original implementation acceptance remains at source dd3f45ad /
-Book222035bf, planning close2cab2701, eight original rows reproduced. Its new
-integration/planning delivery rows are open; do not describe the amended close
-endpoint complete until their actual receipts and review exist. The same two
+Book222035bf, planning close2cab2701, eight original rows reproduced. The new
+integration/planning rows now close10/10: mechanically rebased source d1680619
+and unchanged Book222035bf reached their remote targets with exact-SHA source
+CI and Pages/rolling-EPUB success; planning reconciliation ace823c7 and final
+receipt09f46da8 were normal-pushed/read back. Recovery refs, foreign preservation
+and fresh full/Book checks are in S01 CDC verification. The same two
 delivery rows extend S02 and future S03 ledgers without erasing their original
 acceptance rows or resetting refinement budgets. Arc-level composition now
 includes integrated remote source and planning states, with paired Book state
 explicit, rather than a collection of local candidate pointers.
+
+Current Arc01 execution: S02 iteration01 is issued at e1eab7b9 to remove its
+duplicate catch-default grammar through the canonical lexical_regions
+projection; original candidate/rebase/evidence remain preserved. Independent
+S02 acceptance and S03 delivery/composition remain open. Earlier preflight
+snapshots above are historical, not current pending permission requests.
 
 ## Active Arc01 execution authority — 2026-12-16
 

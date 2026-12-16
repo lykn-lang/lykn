@@ -1,7 +1,7 @@
 # Arc01 — Compiler control flow and references
 
-Status: active; version 1.4. S01 locally accepted with new delivery rows pending;
-S02 candidate work active, formal close/next dispatch held. Governed by the
+Status: active; version 1.5. S01 closed10/10 with verified remote delivery;
+S02 refinement01 active, independent acceptance/next dispatch pending. Governed by the
 [project plan](../project-plan.md), [assessment](../artifacts/assessment-and-design.md)
 and [arc ledger](ledger.md). Source baseline: `release/0.6.x` at
 `c12e0da7373079be16b7f06a6cf45687a486242c`, assigned source home
@@ -29,8 +29,9 @@ records Duncan's complete Arc01-only Autonomous instruction and explicit OpenAI
 CC implements source and Book; a fresh approved CDC context independently gates
 arc composition. No additional roles/models or substitutions are inferred.
 The three slices and all corrections/independent checks/local commits/closure/
-retrospectives are authorized. Stop before Arc02; integration and external
-actions remain unauthorized. Five refinement passes maximum per slice.
+retrospectives are authorized. Stop before Arc02; the explicit integration and
+Book-publication amendment above governs external actions. Five refinement
+passes maximum per slice.
 
 Source mutation home is `/private/tmp/lykn-p12-a01-source`, branch
 `codex/p12-a01-source`, baseline `c12e0da7373079be16b7f06a6cf45687a486242c`;
@@ -39,8 +40,11 @@ baseline `28d1e050a36a82c6ee5f4fc3f08737a522fae30d`. CC exclusively owns both
 indexes during implementation, yielding stable committed candidates to CDC.
 CDC owns Project12 planning; unrelated shared planning edits are preserved.
 S01 assignment `slice01-abrupt-tail-completion/cc-prompt.md` is accepted at
-source dd3f45ad / Book222035bf, planning close2cab2701. Current assignment:
-`slice02-try-guard-roles/cc-prompt.md`, with those paired baselines.
+source dd3f45ad / Book222035bf, original planning close2cab2701. Its amended
+delivery is source d1680619 / Book222035bf with successful remote workflows,
+planning receipt09f46da8 pushed. Current assignment:
+`slice02-try-guard-roles/cc-prompt-iteration01.md`, source38bae33c /
+Book38061f2e at dispatch; initial prompt/candidate remain preserved.
 Candidate acceptance is distinct from integration/release. Later slice
 baselines are the paired accepted predecessor commits, revalidated at handoff.
 
