@@ -646,3 +646,152 @@ Output: receipt hash and actual value were identical; only expected changed,
 accepted `false`, exit 1. This demonstrates a discriminating predicate over
 the same actual receipt; it is not a general validator and does not close HB
 composition or other HB rows.
+
+## V4 iteration05 whole-stream guard and finite-only observation
+
+CDC transport note, 2026-12-16: the preceding 46526 bytes remain unchanged.
+The exact C05 source/config/manifest/command record and independent reports are
+retained in [the C05 packet](artifacts/v4-feasibility/iteration05/streams-candidate01/README.md).
+Whole-C05 guard SHA-256 4b87ee8e697ab1af8f09acf3ff6a08f8762612070a051ae95fd94b6c5bdcdbd1
+remains blocked by native named-event and pre-arm close validation gaps.
+
+A separate source-isolation release (SHA-256
+35c68b11e152de186de2252927f30a2a04cf8b7b8f01e6d0003ab9b1d9b11ebb)
+allowed root ONLY one finite POST per fresh mode, never persistent or Drain.
+The two actual IAB runs and raw later snapshots are independently reconciled
+below; that supports only finite release/swaps/finalization/terminal cleanup.
+Native DOM hx:release dispatch, café/persistent/cursors, full client drain and
+whole-C/HF/HB completion were not observed or closed.
+
+All 56 named hashes matched after owned server stop, but not the entire tree
+inventory: CDC's actual HTTP graph checks generated unmanifested Deno lock
+outputs in A and C05 after source freeze. Exact generated metadata is retained
+separately, original manifests are unchanged, and no predeclared source/served
+byte changed. The loaded servers and browser asset bytes are qualified in the
+run/reconciliation records. B's later manifest explicitly includes its inherited
+A lock. Future runs require explicit isolated lock/output paths and before/after
+complete inventory as well as known-file hashes. This was a CDC execution
+error; do not attribute it to the CC or infer runtime facts from lock metadata.
+
+### Independent whole-C05 static report
+
+# Streams iteration05 — CRC source/output review
+
+Disposition: **blocked before a positive runtime acceptance run**. The
+iteration05 source repairs several iteration04 gaps, but two required native
+oracles still lack guards/observations. No server or browser was run.
+
+## Identity and independent checks
+
+- Exact dated root: `/private/tmp/lykn-p09-v4-s02-streams.iteration05.20261216`
+- Source workspace: `/private/tmp/lykn-p09-v4-s02-streams.iteration05.20261216/source-workspace`
+- Manifest SHA-256: `37c82cc9f4f2ee3cc9b33a25a59c86db400727c080fd5344f16fefd1e1deeef4`.
+- Command/source record SHA-256: `84c34162fb44b5250a4366d117d26585b467866cd8ad796e7e331cb868e52fa3`.
+- From the source workspace, `shasum -a 256 -c ../streams-candidate-manifest.sha256`
+  verified all 56 rows, exit 0.
+- Read-only inspection covered the stream/server Lykn sources, generated
+  server/observer/browser entrypoints, pinned upstream assets and command
+  record. No source/output was edited, built, served or run by CRC.
+
+## Confirmed source/output improvements
+
+The finite route writes the first unnamed frame and waits for the actual
+first-swap ACK; writes `event: hx:release` with its blank terminator; waits for
+the actual `htmx:finally:request` settlement ACK; writes the second unnamed
+frame on the same response; waits for its observed swap; and only then records
+EOF and closes. The observer checks source/held-control/indicator state,
+retains and compares the same connection, counts finite-source final events,
+and requires exactly one before completion. Server records actual `Accept`
+for both finite and persistent requests and actual `Last-Event-ID` for
+persistent requests.
+
+Persistent reconnect attempts are ordered as normal ID plus named-check,
+unnamed ID inheritance, id-only update, NUL-containing ID followed by an
+unnamed frame, empty-ID reset, and named close-me. The server encodes the
+`café` frame as four separate byte writes: prefix ending in `caf`, byte C3,
+byte A9, and suffix. It records the actual byte arrays. The browser checks and
+records rendered `café`; no source or command record claims that the browser
+Fetch reader exposed C3 and A9 as distinct reads, so split-read decoder
+coverage remains unproved. The command record explicitly retains this
+boundary limitation.
+
+The finish button begins disabled. The close route receipt is awaited,
+`closeStream` waits for persistent and finite close promises, then removes the
+persistent button, drains pending receipt promises and checks close reason,
+abort signal, finite terminal-close count, exactly-one source-finally count
+and second-swap state. Receipt POSTs and gate ACKs are acknowledged; observer
+operations have 10-second bounds and server gates have 12-second bounds. The
+server request-JSON helper is bounded. The persistent page uses valid dotted
+HCON configuration with `sse.pauseOnBackground:false`. No source reliance on
+an operator releasing cursor or frame gates within a short window was found.
+
+## Blocking gap: native named-event dispatch is not observed
+
+The observer only listens to generic `htmx:sse:after:message`
+(`fixture/streams-observer.lykn:373-385`; generated output lines 272-274).
+Its `persistent-message` branch inspects the SSE metadata field
+`event.detail.message.event === "named-check"` and records that same metadata
+(`streams-observer.lykn:230-257`; generated output lines 176-191). It does not
+install a listener for the actual DOM `named-check` event and records no
+actual custom-event target, `detail.data`, ID, or order. Thus a generic
+after-message metadata record could pass without independently showing the
+required native named event dispatch. The pinned extension source does call
+`htmx.trigger(element, detail.message.event, {data, id})` before its generic
+after-message notification, but the fixture does not observe that event as a
+runtime fact. The required named-dispatch/no-swap witness is incomplete.
+
+## Blocking gap: finish is armed before close predicates are checked
+
+`persistent-close-observed` posts a receipt containing actual `reason` and
+`aborted`, then unconditionally resolves the close promise, enables the button
+and writes the literal text `finish-armed persistent-close=message`
+(`fixture/streams-observer.lykn:285-298`; generated output lines 226-230).
+It does not verify `reason == "message"`, `aborted == true`, or a
+single-close count before enabling the control. `closeStream` checks reason
+and abort only after the user clicks the now-enabled button (generated output
+lines 232-247); the persistent connection has no close-event counter. The
+literal readiness marker can therefore announce an expected result without
+the actual event satisfying it. Completion must be armed only after the
+receipt's native close reason/abort/count predicates pass.
+
+## Other bounded evidence limits
+
+The final clean `build`, `dist`, Lykn checks/lint and generated Deno checks are
+CC-reported in the hashed command record, not independently reproduced by CRC.
+Generated local Deno checks of the browser ESM entry fail on the expected
+`file:///assets/htmx.esm.js`; the server maps `/assets/htmx.esm.js` to the
+exact pinned asset, but a real HTTP/browser module-graph check remains due.
+No runtime cursor header, named DOM event, finite release sequence, close
+reason, rendered café or cleanup result is accepted here. The existing
+split-byte writes do not prove distinct reader chunks. There is no
+waitUntil-specific observation in this candidate. Final full-workspace HF-03,
+HF-04 and HB composition remain open.
+
+### Independent finite-only native reconciliation
+
+# Iteration 05 finite-only reconciliation (CRC)
+
+## Scope and disposition
+
+This note reconciles the two finite-only browser receipts with the later raw server snapshots. It supports only one explicitly clicked finite-stream run in each mode. Neither run exercised `/streams/persistent` or Drain. This is a bounded positive behavior observation, not acceptance of Sentinel C, HF01, the whole streams candidate, or any HF/HB row.
+
+The whole C05 candidate remains blocked by the source review in `streams-iteration05-review.md` (missing an actual `named-check` DOM-event witness and arming finish before validating the real persistent close reason/abort/count). The finite-only run does not cover those paths. In particular, the generic `hx:release` frame and the finite source `finally` receipt do not prove observation of an `hx:release` DOM event. Café decoding/split-read behavior belongs to the unrun persistent path, not this finite-only evidence.
+
+## Browser and raw server evidence
+
+- Classic browser receipt: `/private/tmp/lykn-p09-v4-s02-iab.3aedx0zw/hf01-iteration05-classic-finite-iab-receipt.md`, SHA-256 `1f58a145286f66ae74a24980c9c8ae84d8f6b55e223674219a26d8cfda3621c6`, run `f9cee9ad-efd3-423c-aebd-ea3c906cc801`, cutoff sequence 42.
+- Classic subsequent raw server snapshot: `/private/tmp/lykn-p09-v4-s02-cdc-runs.20261216/streams05-finite-only/classic-finite-after-cutoff42.json`, SHA-256 `3b9a9ff77ddbaa4d8854479508b056c5303a1524b648094af61ac5cab5d4315f`. It contains the same run through sequence 42 plus sequence 43, with no persistent-stream request. The ordered receipts show one finite POST with `Accept: text/html, text/event-stream`; first frame; acknowledged `finite-first-swap`; literal `hx:release` frame; one `finite-source-finally`; acknowledged `finite-release-observed`; second frame and acknowledged `finite-second-swap` with `sameConnection: true`; EOF; terminal close with reason `ended`, `aborted: true`, `terminalCount: 1`, and `sourceFinallyCount: 1`. The receipt cutoff's direct GET is sequence 42; later raw read is sequence 43.
+- ESM browser receipt: `/private/tmp/lykn-p09-v4-s02-iab.3aedx0zw/hf01-iteration05-esm-finite-iab-receipt.md`, SHA-256 `a27f593a1d27889fd1dbfd8d660efba1f87e90a273a7e91e0834739b273f70ba`, run `2904ee9f-74b3-432a-9ea2-7b4bc10b8ae9`, cutoff sequence 79.
+- ESM subsequent raw server snapshot: `/private/tmp/lykn-p09-v4-s02-cdc-runs.20261216/streams05-finite-only/esm-finite-after-cutoff79.json`, SHA-256 `5704167401be88eedc5d204414362c3cdef0760a176b5084966a14c0f380665d`. This server-wide snapshot includes earlier classic activity, then the distinct ESM run through sequence 79 plus sequence 80. Filtering by the ESM run ID, its ordered sequence 56–79 is the same finite-only progression described above: one finite POST with the SSE `Accept`, acknowledged first swap, release frame, one finite `finally`, acknowledged release-observed state, second same-connection swap, EOF and one terminal close with `reason: ended`, `aborted: true`, `terminalCount: 1`, `sourceFinallyCount: 1`. No persistent route is requested for this ESM run. The cutoff read is sequence 79; the subsequent raw read is sequence 80.
+
+Across both modes, the receipts show `handlers-ready` with visible document state and the recorded Chrome UA, actual browser gate ACKs marked `found: true`, and a single finite click per mode. At the first held swap, the source remained enabled, the held control was disabled, and the request indicator was active. After the release frame/finally, the held control was enabled and request indicator cleared before the second frame. These observations support finite-only behavior for these two captured runs; they do not establish the whole Sentinel C contract.
+
+## Post-freeze metadata qualification
+
+The request candidate fixture's generated `fixture/deno.lock` hashes to `ff846e102d1e9367b3f92274981d5535aa770aaca11a9b2bd48fb181db5f8eb8`. The streams C05 root's generated `deno.lock` hashes to `ba1e6aa9ac847902bc148e2f29811f6e3c3d851fc0498e697aa2dfa441ec0447`. These were created by the real HTTP graph Deno checks after the respective source freezes; they are unmanifested generated metadata for the original request/C05 manifests, and are preserved as-is. The checks loaded the programs before creating lock metadata. The CDC record says the generated locks list the three served module digests and that no manifest-listed source or served bytes changed. Thus prior manifest-listed byte verification remains applicable to those listed files, but neither candidate should be described as wholly unchanged since freeze.
+
+The race/history B manifest explicitly includes the inherited request fixture lock (`fixture/deno.lock`, same SHA above). That makes the lock part of B's frozen input set; it does not retroactively make it part of the earlier request candidate's 29-row manifest. Future HTTP graph checks must use the supported explicit `--lock` option with a CDC-owned lock path, as CDC directed; this CRC did not run another graph check.
+
+## Limits
+
+No persistent connection, named-check event, named close, Drain action, or café payload was observed in either finite-only run. No negative startup/cancellation guarantee is inferred. The C05 manifest-listed bytes were reportedly rechecked after these runs; post-freeze lock metadata is the stated exception. Final full-workspace build/dist and remaining HF03/HF04/HB composition evidence are still separate gates.
