@@ -1,7 +1,8 @@
 # Arc01 — Compiler control flow and references
 
-Status: active; version 1.6. S01/S02 closed10/10 with verified remote delivery;
-S03 issued after S02 final planning receipt504a9f93 pushed/read back. Governed by the
+Status: active; version 1.7. S01/S02 closed10/10 with verified remote delivery;
+S03 read-first correction01 active, intake checkpoint pending and S03-08 held.
+Initial process noncompliance is preserved, never waived. Governed by the
 [project plan](../project-plan.md), [assessment](../artifacts/assessment-and-design.md)
 and [arc ledger](ledger.md). Source baseline: `release/0.6.x` at
 `c12e0da7373079be16b7f06a6cf45687a486242c`, assigned source home
@@ -43,8 +44,12 @@ S01 assignment `slice01-abrupt-tail-completion/cc-prompt.md` is accepted at
 source dd3f45ad / Book222035bf, original planning close2cab2701. Its amended
 delivery is source d1680619 / Book222035bf with successful remote workflows,
 planning receipt09f46da8 pushed. Current assignment:
-`slice03-member-reference-diagnostics/cc-prompt.md`, source97e959a4 /
-Book38061f2e at dispatch; S02 prompts/candidates remain preserved.
+`slice03-member-reference-diagnostics/cc-prompt-iteration01.md`, source97e959a4 /
+Book38061f2e on new codex/p12-a01-s03-readfirst-source/book branches. Original
+S03 branches preserve unaccepted5228bb2c/c5f123d4 and actual late-intake history.
+Fresh selected CC must complete all reading/readback on clean inputs before
+CDC's recorded checkpoint releases implementation; all technical/Book gates
+remain unchanged. S02 and initial S03 prompts/candidates remain preserved.
 Candidate acceptance is distinct from integration/release. Later slice
 baselines are the paired accepted predecessor commits, revalidated at handoff.
 
@@ -128,6 +133,14 @@ on the same accepted compiler build. Retain independently verified Book passages
 and remaining broader-discovery owners before closing this arc.
 
 ## Version history
+
+- 2026-12-16 v1.7: S03 initial CC disclosed incomplete pre-edit full reading
+  and late written readback; S03-08 remains unsatisfied. Preserve its5228bb2c /
+  c5f123d4 pair and exact chronology, then execute fresh approved read-first
+  iteration01 from accepted S02 on new branches with a CDC-recorded pre-edit
+  checkpoint, full reimplementation/gates and fresh independent arc assessment.
+  No waiver, scope reduction or budget reset. Concrete UNUS-IF-01 residual is
+  received under P07 A3-04; original S03 controls stay unchanged.
 
 Composition preflight, 2026-12-16: while S03 CC owned its task trees, CDC used
 the separate stable integrated release/Book-main homes at source97e959a4 /
