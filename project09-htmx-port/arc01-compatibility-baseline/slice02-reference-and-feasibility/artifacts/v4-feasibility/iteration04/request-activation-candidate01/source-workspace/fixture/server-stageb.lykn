@@ -1,0 +1,226 @@
+(bind port 8115)
+(bind receipts (array))
+(bind server-events (array))
+(bind probe-requests (array))
+(bind sequence (cell 0))
+(bind upstream-root "/private/tmp/lykn-p09-v4-plan.O7fjWypm/upstream/dist")
+
+(func response
+  :args (:string body :string content-type :number status)
+  :returns :object
+  :body
+    (new Response body
+      (obj
+        :status status
+        :headers
+          (new Headers
+            #a(
+              #a("Content-Type" content-type)
+              #a("Cache-Control" "no-store, max-age=0"))))))
+
+(func page
+  :args (:string mode :string run-id)
+  :returns :string
+  :body
+    (template
+      "<!doctype html><html><head><meta charset=\"utf-8\"><title>Lykn Project09 request probe</title></head><body data-run-id=\""
+      run-id
+      "\" data-mode=\""
+      mode
+      "\"><h1>Request and activation probe</h1><p id=\"diagnostics\"></p><p id=\"observer-status\">starting</p><form id=\"probe-form\" hx-post=\"/probe?requestId="
+      run-id
+      "\" hx-target=\"#target\" hx-select=\"#selected\" hx-disable=\"#probe-button\" hx-indicator=\"#request-indicator\"><input type=\"hidden\" name=\"probe\" value=\"initial\"><button id=\"probe-button\" type=\"button\">Send request</button></form><form id=\"cancel-form\" hx-post=\"/cancel?requestId="
+      run-id
+      "-cancel\" hx-target=\"#target\" hx-disable=\"#cancel-button\" hx-indicator=\"#request-indicator\"><input type=\"hidden\" name=\"probe\" value=\"cancel\"><button id=\"cancel-button\" type=\"button\">Cancel before request</button></form><form id=\"error-form\" hx-post=\"/error?requestId="
+      run-id
+      "-error\" hx-target=\"#target\" hx-disable=\"#error-button\" hx-indicator=\"#request-indicator\"><input type=\"hidden\" name=\"probe\" value=\"error\"><button id=\"error-button\" type=\"button\">Request HTTP 418</button></form><span id=\"request-indicator\" class=\"htmx-indicator\">request in progress</span><div id=\"target\">target-before</div><aside id=\"sibling\">sibling-before</aside><pre id=\"trace\"></pre>"
+      (if
+        (= mode "classic")
+        "<script type=\"module\" src=\"/browser/classic-entry.js\"></script>"
+        "<script type=\"module\" src=\"/browser/esm-entry.js\"></script>")
+      "</body></html>"))
+
+(func json-response
+  :args (:any value :number status)
+  :returns :object
+  :body (response (JSON:stringify value) "application/json; charset=utf-8" status))
+
+(async
+  (func handle-request
+    :args (:any request)
+    :returns :object
+    :body
+      (bind url (new URL request:url))
+      (bind path url:pathname)
+      (bind request-id (?? (url:searchParams:get "requestId") (crypto:randomUUID)))
+      (swap! sequence (fn (:number value) (+ value 1)))
+      (server-events:push
+        (obj
+          :requestId request-id
+          :sequence (express sequence)
+          :method request:method
+          :path path
+          :contentType (request:headers:get "Content-Type")
+          :accept (request:headers:get "Accept")
+          :hxRequest (request:headers:get "HX-Request")
+          :hxSource (request:headers:get "HX-Source")
+          :hxCurrentUrl (request:headers:get "HX-Current-URL")
+          :hxBoosted (request:headers:get "HX-Boosted")
+          :hxTarget (request:headers:get "HX-Target")
+          :hxSelect (request:headers:get "HX-Select")
+          :hxRequestType (request:headers:get "HX-Request-Type")))
+      (if
+        (= path "/health")
+        (response
+          "iteration04 request candidate ready"
+          "text/plain; charset=utf-8"
+          200)
+        (if
+          (= path "/")
+          (response
+            "<a href=\"/classic\">classic</a> <a href=\"/esm\">esm</a>"
+            "text/html; charset=utf-8"
+            200)
+          (if
+            (= path "/classic")
+            (response
+              (page "classic" (crypto:randomUUID))
+              "text/html; charset=utf-8"
+              200)
+            (if
+              (= path "/esm")
+              (response
+                (page "esm" (crypto:randomUUID))
+                "text/html; charset=utf-8"
+                200)
+              (if
+                (= path "/upstream/htmx.js")
+                (response
+                  (await (Deno:readTextFile (template upstream-root "/htmx.js")))
+                  "text/javascript; charset=utf-8"
+                  200)
+                (if
+                  (= path "/upstream/htmx.esm.js")
+                  (response
+                    (await
+                      (Deno:readTextFile
+                        (template upstream-root "/htmx.esm.js")))
+                    "text/javascript; charset=utf-8"
+                    200)
+                  (if
+                    (= path "/upstream/hx-sse.js")
+                    (response
+                      (await
+                        (Deno:readTextFile
+                          (template upstream-root "/ext/hx-sse.js")))
+                      "text/javascript; charset=utf-8"
+                      200)
+                    (if
+                      (= path "/browser/browser-observer.js")
+                      (response
+                        (await
+                          (Deno:readTextFile
+                            "target/lykn/build/htmx-fixture/browser-observer.js"))
+                        "text/javascript; charset=utf-8"
+                        200)
+                      (if
+                        (= path "/browser/classic-entry.js")
+                        (response
+                          (await
+                            (Deno:readTextFile
+                              "target/lykn/build/htmx-fixture/classic-entry.js"))
+                          "text/javascript; charset=utf-8"
+                          200)
+                        (if
+                          (= path "/browser/esm-entry.js")
+                          (response
+                            (await
+                              (Deno:readTextFile
+                                "target/lykn/build/htmx-fixture/esm-entry.js"))
+                            "text/javascript; charset=utf-8"
+                            200)
+                          (if
+                            (= path "/probe")
+                            (do
+                              (bind raw-body (await (request:text)))
+                              (bind body (new URLSearchParams raw-body))
+                              (bind received
+                                    (obj :runId request-id
+                                         :sequence (express sequence)
+                                         :method request:method
+                                         :probe (body:get "probe")
+                                         :contentType
+                                           (request:headers:get
+                                             "Content-Type")
+                                         :probeHeader
+                                           (request:headers:get
+                                             "X-Lykn-Probe")
+                                         :hxRequest
+                                           (request:headers:get
+                                             "HX-Request")
+                                         :hxSource
+                                           (request:headers:get "HX-Source")
+                                         :hxCurrentUrl
+                                           (request:headers:get
+                                             "HX-Current-URL")
+                                         :accept
+                                           (request:headers:get "Accept")
+                                         :hxBoosted
+                                           (request:headers:get
+                                             "HX-Boosted")
+                                         :hxTarget
+                                           (request:headers:get "HX-Target")
+                                         :hxRequestType
+                                           (request:headers:get
+                                             "HX-Request-Type")
+                                         :hxSelect
+                                           (request:headers:get
+                                             "HX-Select")))
+                              (probe-requests:push received)
+                              (receipts:push received)
+                              (response
+                                "<main><section id=\"selected\">selected-response</section><section id=\"decoy\">decoy-response</section></main>"
+                                "text/html; charset=utf-8"
+                                200))
+                            (if
+                              (= path "/cancel")
+                              (response
+                                "cancelled request unexpectedly reached server"
+                                "text/plain; charset=utf-8"
+                                409)
+                              (if
+                                (= path "/error")
+                                (response
+                                  "actual-418-error"
+                                  "text/plain; charset=utf-8"
+                                  418)
+                                (if
+                                  (= path "/receipt")
+                                  (do
+                                    (bind posted (await (request:json)))
+                                    (receipts:push
+                                      (obj
+                                        :observer posted
+                                        :contentType
+                                        (request:headers:get
+                                          "Content-Type")))
+                                    (json-response
+                                      (obj
+                                        :ack true
+                                        :count receipts:length)
+                                      200))
+                                  (if
+                                    (= path "/receipts")
+                                    (json-response
+                                      (obj
+                                        :requests receipts
+                                        :probeRequests probe-requests
+                                        :serverEvents server-events
+                                        :sequence (express sequence))
+                                      200)
+                                    (response
+                                      "not found"
+                                      "text/plain; charset=utf-8"
+                                      404))))))))))))))))))
+
+(Deno:serve (obj :hostname "127.0.0.1" :port port) handle-request)
