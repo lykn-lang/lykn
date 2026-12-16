@@ -52,3 +52,78 @@ reader, staging change or unrelated Book chapter was added. Initial evidence
 and this report are preserved for comparison. Independent acceptance and
 delivery remain with CDC. Both trees, indexes and build outputs were yielded
 clean at the commits above. CC will perform no further writes or builds.
+
+## Iteration01 proposed local return — 2026-12-16
+
+Assignment `cc-prompt-iteration01.md`, refinement 1/5. OpenAI gpt-6-luna high
+CC, with gpt-6.1-sol high CDC. The complete read-first intake and independent
+source-cited readback were committed at beb919e0 before CDC released phase2.
+The initial attempt remains noncompliant in its original chronology. This
+attempt independently reevaluated and implemented the same full contract from
+accepted S02. I did not inspect or replay the old candidate patch.
+
+Source `c1b83f6447b218b747432f16ab1e0fb44c5e91d0` on
+`codex/p12-a01-s03-readfirst-source` at /private/tmp/lykn-p12-a01-source.
+Book `2946fd4ac003a2f606b7e668103b4541c0d131fa` on
+`codex/p12-a01-s03-readfirst-book` at /private/tmp/lykn-p12-a01-book.
+Both commits contain the required contiguous co-author trailers. Both trees
+and indexes are clean. The detailed chronology, commands, failures and logs
+are recorded in artifacts/cc-evidence.md.
+
+### Eight local row attestations
+
+| Row | Proposed disposition and evidence |
+| --- | --- |
+| S03-01 | Attested. Fresh S02 reproduced unused person at 1:1 and Ada. The unchanged original now compiles without warnings and prints Ada. |
+| S03-02 | Attested. Native analysis tests cover chains, method receivers, standalone atoms/get, computed keys and optional threading. Native checked/stripped, public, browser, serialized JSON and cold compiler execute the value/effect fixture. |
+| S03-03 | Attested. Property-name and namespace syntax negatives, actual namespace member values and calls, js:bind fallback, and nearest typed/Let shadow warning spans and counts pass. Native CLI tests retain genuine unused warnings across JS/kernel JSON stdout/file. |
+| S03-04 | Attested. Full make check preserves S01 abrupt, S02 guard, anonymous/tailtry and consumed-negative controls. Corpus passed 1,763 tests and 94 steps. |
+| S03-05 | Attested. Fresh artifacts, focused analysis 3/3 and CLI 1/1, full make check, M6 cold embedded test, make test-publishing and committed make check-cited-paths passed. Language library 1,344 tests, docs 486, citation 64 documents and 601 historical citations. |
+| S03-06 | Attested. All three mapped Book lessons teach actual receiver/key use and compile/check warning behavior. The long CLI plugin lesson and intentional host examples remain intact. |
+| S03-07 | Attested. Repeated --docs selectors with --fence lisp selected 12, skipped 0, passed 12. Six native checked/stripped runs produced expected values. Genuine warnings and check OK were observed. Normal HTML/EPUB build and test-build passed 15 tool tests. Rendered passages and navigation were inspected as files. |
+| S03-08 | Proposed attestation for the corrected attempt only. Full pre-edit intake, checkpoint and local paired gates are recorded. Independent CDC verification and fresh selected arc assessment remain pending. The original attempt remains unsatisfied. |
+| S03-09 | Pending CDC live refresh, preserved necessary rebase and verification, FF-only integration, normal pushes/readbacks, actual source CI and Book publication. |
+| S03-10 | Pending CDC planning synchronization, push and readback. |
+
+### Results and limits
+
+Initial focused fixtures and assertions needed correction for Let syntax,
+check's stderr and lexical arrow `this`. Early full runs encountered formatting,
+sandbox EPERM and stale executable mtime guards. Scoped rebuilds and approved
+native subprocess/loopback execution resolved these failures. Final full check
+passed. The first Book index attempt encountered sandbox denial and the
+explicit local commit succeeded with approval for the shared Git metadata.
+Mermaid warned that its preprocessor was built against mdBook 0.5.0 while
+0.5.4 ran. No browser screenshot or visual inspection was performed.
+
+### Artifact inventory
+
+The existing artifacts/cc-evidence.md contains intake and execution evidence.
+The committed artifacts/top-level-if-reference.lykn retains the residual
+witness. The initial misplaced artifacts/closing-report.md is preserved as
+historical evidence. Source and Book outputs and logs reside under each
+worktree's ignored target/p12-a01/s03/reexecution01/ except the normal Book
+rendered output at target/p12-a01/s03/book/. The source test fixture is part of
+the delivered source commit. No additional planning artifact was created.
+
+### Bubble-up to the arc
+
+The bounded receiver-reference diagnostic improvement and paired teaching
+updates are delivered at the local commits above. Integration and independent
+acceptance remain pending. The native analyzer now projects real receiver reads
+through the existing nearest-scope tracker and preserves property and syntax
+negatives. Public routes retain runtime behavior without a new analyzer.
+
+The retained top-level-if witness now warns only about display-name at 2:1 and
+runs successfully. Its plain read occurs solely inside the existing untracked
+structural if. Project07 Arc03 UNUS-IF-01/A3-04 retains ownership and its recorded
+re-entry trigger. CDC owns the receiving record and fresh arc assessment.
+The original draft, failure and old candidate remain preserved.
+
+Specified and delivered scope match for the bounded S03 repair, discriminating
+native/runtime controls, paired three-page Book teaching and all local gates.
+No public analyzer, general kernel walker, dependency, unrelated chapter,
+publication or integration was added. The broader UNUS population remains open.
+CDC owns independent review, integration and all remote receipts. I yield both
+task trees, indexes and build outputs clean at the commits above and will make
+no further writes or builds during review.
