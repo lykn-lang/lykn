@@ -132,6 +132,38 @@ Deno.test("nested multi-clause object selectors preserve exact boundaries", asyn
     await t.step(name, async () => {
       const generated = compile(source);
       assertEquals(await runGenerated(generated), EXPECTED);
+      const iteratorSource = await Deno.readTextFile(
+        `${Deno.cwd()}/test/fixtures/multi-clause-iterator-projection.lykn`,
+      );
+      const prefix = ["iterator", ["next", 1], ["next", 2], ["value", 2], "selected"];
+      const full = [...prefix, "leaf", ["next", 3], ["value", 3], "close"];
+      const wrong = [...prefix, ["next", 3], ["value", 3], "close"];
+      const failed = [...prefix, "leaf", "close"];
+      const exhausted = [...prefix, "leaf", ["next", 3]];
+      const iteratorGenerated = compile(iteratorSource);
+      assertEquals(await runGenerated(iteratorGenerated), [
+        [
+          ["valid", "returned", [7, 6, "receiver", 2], [...full, "pre", "body", "post"], 0],
+          ["wrong", "thrown", "TypeError", false, false, wrong],
+          ["leaf", "thrown", "Error", true, false, failed],
+          ["close", "thrown", "Error", false, true, full],
+          ["both", "thrown", "Error", true, false, failed],
+          ["exhausted", "returned", [7, null, "receiver", 2], [...exhausted, "pre", "body", "post"], 0],
+          ["alternate", "returned", "fallback", ["alternate"], 0],
+          ["no-match", "thrown", "TypeError", false, false, []],
+        ],
+        ["generic-iterable", "TypeError", []],
+        ["alternate-lookup", "fallback", ["alternate"]],
+        ["no-match-lookup", "TypeError", []],
+        ["TypeError", "Assignment to constant variable.", [...full, "write"]],
+        ["descendant", "TypeError", "descendant: arg 'leaf' expected number, got undefined", wrong],
+      ]);
+      const overlap = compile(`
+        (func held-overlap
+          (:args (:number tag (array (object (alias :object selected (object :number leaf)))))
+           :body (bind leaf 4) leaf)
+          (:args (:string tag :any input) :body tag))`);
+      assertEquals(overlap.includes("static set value("), false);
     });
   }
 });

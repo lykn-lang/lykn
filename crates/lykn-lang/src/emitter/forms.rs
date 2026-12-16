@@ -4716,7 +4716,7 @@ fn stage_ordinary_callable(
         raw_formals.push(raw_formal);
 
         if iterator_projection && matches!(param, ParamShape::DestructuredArray { .. }) {
-            let projected = prepare_callable_iterator_projection(param, raw, ctx, func_name);
+            let projected = prepare_callable_iterator_projection(param, raw, ctx, func_name, false);
             initializers.extend(projected.initializers);
             checks.extend(projected.checks);
             continue;
@@ -5677,6 +5677,71 @@ fn emit_func_single_mode(
     }
 }
 
+/// Replace only the selected clause's setup, after its emitted body is
+/// available for the binding ownership check. Dispatch remains untouched.
+fn stage_selected_iterator_clause(
+    params: &[ParamShape],
+    prepared: &[PreparedMultiClauseParam],
+    block_items: &mut Vec<SExpr>,
+    args_name: &str,
+    ctx: &mut EmitterContext,
+    func_name: &str,
+) {
+    if ctx.strip_assertions || !callable_iterator_projection(params) {
+        return;
+    }
+    let old_prefix = prepared
+        .iter()
+        .map(|param| param.initializers.len() + param.checks.len())
+        .sum::<usize>();
+    let mut patterns = Vec::new();
+    let mut names = HashSet::new();
+    let mut keys = HashSet::new();
+    for param in params {
+        let prepared = prepare_param(param, ctx, func_name, "arg");
+        let pattern = param_pattern_node(PreparedParam {
+            pattern: prepared.pattern,
+            checks: Vec::new(),
+        });
+        for site in binding_names_in_pattern(&pattern, BindingKind::Bind) {
+            if !names.insert(site.name.clone()) || !keys.insert(emitted_identifier_key(&site.name))
+            {
+                return;
+            }
+        }
+        patterns.push(pattern);
+    }
+    let mut probe = vec![atom("function"), list(patterns)];
+    probe.extend_from_slice(&block_items[1 + old_prefix..]);
+    match super::runtime_names::projected_body_bindings(&list(probe)) {
+        Ok(Some(bindings)) if bindings.copies.is_empty() && bindings.functions.is_empty() => {}
+        Ok(_) => return,
+        Err(message) => {
+            ctx.record_fatal(codegen_error(message, Span::default()));
+            return;
+        }
+    }
+    let mut initializers = Vec::new();
+    let mut checks = Vec::new();
+    for (index, param) in params.iter().enumerate() {
+        if matches!(param, ParamShape::DestructuredArray { .. }) {
+            let projected = prepare_callable_iterator_projection(
+                param,
+                list(vec![atom("get"), atom(args_name), num(index as f64)]),
+                ctx,
+                func_name,
+                true,
+            );
+            initializers.extend(projected.initializers);
+            checks.extend(projected.checks);
+        } else {
+            initializers.extend(prepared[index].initializers.iter().cloned());
+            checks.extend(prepared[index].checks.iter().cloned());
+        }
+    }
+    block_items.splice(1..1 + old_prefix, initializers.into_iter().chain(checks));
+}
+
 fn emit_func_multi(
     name: &str,
     clauses: &[FuncClause],
@@ -5790,6 +5855,14 @@ fn emit_func_multi(
             && !clause.returns.as_ref().is_some_and(|r| r.name == "void")
         {
             block_items.extend(emit_tail_try_function_body(name, clause, ctx, registry));
+            stage_selected_iterator_clause(
+                &lowered_params,
+                &prepared,
+                &mut block_items,
+                &args_name,
+                ctx,
+                name,
+            );
             items.push(list(vec![atom("if"), condition, list(block_items)]));
             continue;
         }
@@ -5863,6 +5936,14 @@ fn emit_func_multi(
             }
         }
 
+        stage_selected_iterator_clause(
+            &lowered_params,
+            &prepared,
+            &mut block_items,
+            &args_name,
+            ctx,
+            name,
+        );
         items.push(list(vec![atom("if"), condition, list(block_items)]));
     }
 
@@ -6495,20 +6576,29 @@ fn prepare_callable_iterator_projection(
     raw: SExpr,
     ctx: &mut EmitterContext,
     func_name: &str,
+    immutable: bool,
 ) -> PreparedMultiClauseParam {
     let ParamShape::DestructuredArray { elements, .. } = param else {
         unreachable!("validated iterator projection")
     };
     let mut initializers = Vec::new();
     let mut checks = Vec::new();
+    let mut final_bindings = Vec::new();
     let mut assignment = vec![atom("array")];
     for element in elements {
         match element {
             ArrayParamElement::Skip(span) => assignment.push(SExpr::atom("_", *span)),
             ArrayParamElement::Typed(tp) => {
                 let (name, leaf_checks) = prepare_typed_param(tp, ctx, func_name, "arg");
-                initializers.push(list(vec![atom("let"), name.clone()]));
-                assignment.push(name);
+                let target = if immutable {
+                    let temporary = atom(&ctx.gensym.next("projected_value"));
+                    final_bindings.push(list(vec![atom("const"), name, temporary.clone()]));
+                    temporary
+                } else {
+                    name
+                };
+                initializers.push(list(vec![atom("let"), target.clone()]));
+                assignment.push(target);
                 checks.extend(leaf_checks);
             }
             ArrayParamElement::Nested { pattern, .. } => {
@@ -6528,7 +6618,7 @@ fn prepare_callable_iterator_projection(
                     unreachable!("validated iterator selection")
                 };
                 let prepared = prepare_param(pattern, ctx, func_name, "arg");
-                let flat_pattern = param_pattern_node(PreparedParam {
+                let mut flat_pattern = param_pattern_node(PreparedParam {
                     pattern: prepared.pattern,
                     checks: Vec::new(),
                 });
@@ -6536,8 +6626,26 @@ fn prepare_callable_iterator_projection(
                 let recorder = atom(&ctx.gensym.next("selector_recorder"));
                 let incoming = atom(&ctx.gensym.next("selected_value"));
                 initializers.push(list(vec![atom("let"), selected.clone()]));
-                for site in binding_names_in_pattern(&flat_pattern, BindingKind::Bind) {
-                    initializers.push(list(vec![atom("let"), SExpr::atom(site.name, site.span)]));
+                let sites = binding_names_in_pattern(&flat_pattern, BindingKind::Bind);
+                let mut private_pattern = vec![atom("object")];
+                for site in sites {
+                    let name = SExpr::atom(&site.name, site.span);
+                    let target = if immutable {
+                        let temporary = atom(&ctx.gensym.next("projected_value"));
+                        private_pattern.push(list(vec![
+                            atom("alias"),
+                            name.clone(),
+                            temporary.clone(),
+                        ]));
+                        final_bindings.push(list(vec![atom("const"), name, temporary.clone()]));
+                        temporary
+                    } else {
+                        name
+                    };
+                    initializers.push(list(vec![atom("let"), target]));
+                }
+                if immutable {
+                    flat_pattern = list(private_pattern);
                 }
                 let setter = list(vec![
                     atom("set"),
@@ -6579,6 +6687,7 @@ fn prepare_callable_iterator_projection(
         }
     }
     initializers.push(list(vec![atom("="), list(assignment), raw]));
+    initializers.extend(final_bindings);
     PreparedMultiClauseParam {
         initializers,
         checks,
@@ -6668,7 +6777,7 @@ fn stage_generator_callable(
         raw_formals.push(raw.clone());
         let projected =
             if iterator_projection && matches!(param, ParamShape::DestructuredArray { .. }) {
-                prepare_callable_iterator_projection(param, raw, ctx, func_name)
+                prepare_callable_iterator_projection(param, raw, ctx, func_name, false)
             } else {
                 prepare_multi_clause_param(param, raw, ctx, func_name)
             };

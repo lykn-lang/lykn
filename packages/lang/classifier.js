@@ -51,6 +51,8 @@ import {
   isPascalCase,
   isStatementOnlyForm,
   prepareMultiClauseParam,
+  prepareMultiClauseIteratorParams,
+  markClauseIteratorBlock,
   prepareTypedParam,
   prepareTypedBind,
   lowerDiscardBindingPattern,
@@ -1238,7 +1240,15 @@ export function buildMultiClauseFunc(funcName, funcNameNode, clauseLists, { gene
 
   for (const clause of parsed) {
     const { clauses, params } = clause;
-    const prepared = params.map((p, i) =>
+    const preClause = clauses.get("pre");
+    const postClause = clauses.get("post");
+    const bodyClause = clauses.get("body");
+    const accesses = params.map((_, i) => array(sym("get"), argsVar, { type: "number", value: i }));
+    const iteratorPrepared = params.some((p) => p.kind === "array")
+      ? prepareMultiClauseIteratorParams(params, funcName, gensym, accesses,
+        [...(preClause ?? []), ...(bodyClause ?? []), ...(postClause ?? [])])
+      : null;
+    const prepared = iteratorPrepared?.params ?? params.map((p, i) =>
       prepareMultiClauseParam(
         p,
         funcName,
@@ -1246,9 +1256,6 @@ export function buildMultiClauseFunc(funcName, funcNameNode, clauseLists, { gene
         array(sym("get"), argsVar, { type: "number", value: i }),
       )
     );
-    const preClause = clauses.get("pre");
-    const postClause = clauses.get("post");
-    const bodyClause = clauses.get("body");
 
     if (!bodyClause || bodyClause.length === 0) {
       throw new Error(`func ${funcName}: :body is required in each clause`);
@@ -1363,7 +1370,7 @@ export function buildMultiClauseFunc(funcName, funcNameNode, clauseLists, { gene
 
     const returnsType = clauses.get("returns")?.[0] ?? null;
     if (returnsType?.value !== "void" && mayHaveTailTry(bodyClause.at(-1))) {
-      const region = deferFunctionBody(markKernel(array(sym("block"), ...clauseBody)),
+      const region = deferFunctionBody(markClauseIteratorBlock(markKernel(array(sym("block"), ...clauseBody)), iteratorPrepared?.plan),
         deferredExitSpec(funcName, bodyClause, returnsType, postClause, generatedNames));
       stmts.push(array(sym("if"), condition, region));
       continue;
@@ -1403,7 +1410,7 @@ export function buildMultiClauseFunc(funcName, funcNameNode, clauseLists, { gene
     }
 
     stmts.push(
-      array(sym("if"), condition, array(sym("block"), ...clauseBody)),
+      array(sym("if"), condition, markClauseIteratorBlock(array(sym("block"), ...clauseBody), iteratorPrepared?.plan)),
     );
   }
 

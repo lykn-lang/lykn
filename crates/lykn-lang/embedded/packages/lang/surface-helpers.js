@@ -72,6 +72,7 @@ const CONTROL_TRANSFER_HEADS = ["return", "throw", "break", "continue"];
 // to AST objects, never to the printed property name.
 const ordinarySelectorMarks = new WeakMap();
 const ordinaryDiscardMarks = new WeakSet();
+const clauseIteratorMarks = new WeakMap();
 function ordinarySelectorMark(node) {
   return node && typeof node === "object" ? ordinarySelectorMarks.get(node) : undefined;
 }
@@ -84,6 +85,7 @@ function markOrdinarySelector(node, descriptor) {
 /** Copy the coupled selector capability into one owned deferred occurrence. */
 export function copyOrdinarySelectorMark(source, target, identities) {
   if (ordinaryDiscardMarks.has(source)) ordinaryDiscardMarks.add(target);
+  if (clauseIteratorMarks.has(source)) clauseIteratorMarks.set(target, clauseIteratorMarks.get(source));
   const descriptor = ordinarySelectorMark(source);
   if (descriptor) {
     if (!identities.has(descriptor)) identities.set(descriptor, {});
@@ -150,6 +152,7 @@ export function stageOrdinaryFormals(forms, generatedNames) {
     }
     if (node?.type !== "list") return;
     const head = kernelHead(node);
+    if (head === "block") settleClauseIterator(node);
     const paramsIndex = head === "function" ? 2 : head === "=>" ? 1 : -1;
     if (paramsIndex >= 0 && node.values[paramsIndex]?.type === "list") {
       stageCallable(node, paramsIndex, generatedNames, asyncTarget);
@@ -173,6 +176,73 @@ export function stageOrdinaryFormals(forms, generatedNames) {
   }
   walk(forms);
   return forms;
+}
+
+export function markClauseIteratorBlock(block, plan) {
+  if (plan) clauseIteratorMarks.set(block.values[0], plan);
+  return block;
+}
+
+function settleClauseIterator(block) {
+  const plan = clauseIteratorMarks.get(block.values[0]);
+  if (!plan) return;
+  const declarations = block.values.slice(1, 1 + plan.initializerLength);
+  if (declarations.some((node) => kernelHead(node) !== "const")) return;
+  const patterns = declarations.map((node) => node.values[1]);
+  const iterator = callableIteratorProjection(patterns);
+  if (!iterator) return;
+  const body = block.values.slice(1 + plan.prefixLength);
+  const probe = array(sym("function"), plan.probeName, array(...patterns), ...body,
+    array(sym("void"), { type: "number", value: 0 }));
+  const projection = projectWriterBindings(probe, {
+    observation: true, generateOutput: false, position: "expression",
+  });
+  const owner = projection.regions.find((region) => region.kind === "callable");
+  const region = projection.regions.find((item) => item.kind === "function-body" && item.callable === owner?.id);
+  const parameters = projection.bindings.filter((binding) => binding.region === owner?.parameterRegion);
+  const overlaps = owner && region && callableBodyOverlaps(probe, projection, owner, region, parameters);
+  if (!iteratorProjectionSafe(probe, projection, owner, overlaps)) return;
+  const initializers = [];
+  const captures = new Map();
+  for (let index = 0; index < declarations.length; index++) {
+    const declaration = declarations[index];
+    if (index !== iterator.index) {
+      initializers.push(declaration);
+      continue;
+    }
+    const original = patterns[index];
+    const originals = [];
+    let selectedPattern = null;
+    const privateName = (name) => {
+      const temporary = plan.next("clauseBinding");
+      originals.push([name, temporary]);
+      return temporary;
+    };
+    const elements = original.values.slice(1).map((element) => {
+      if (element.type === "atom") return element.value === "_" ? element : privateName(element);
+      const alias = element.values[1];
+      const leaves = alias.values[2];
+      const targets = leaves.values.slice(1).map(privateName);
+      selectedPattern = array(leaves.values[0], ...targets.map((target, i) =>
+        array(sym("alias"), leaves.values[i + 1], target)));
+      return array(sym("object"), array(alias.values[0], alias.values[1],
+        array(leaves.values[0], ...targets)));
+    });
+    const privatePattern = array(original.values[0], ...elements);
+    const privatePlan = callableIteratorProjection([privatePattern]);
+    if (!privatePlan) return;
+    buildIteratorProjection(privatePattern, privatePlan, declaration.values[2], { next: plan.next },
+      captures, initializers, selectedPattern);
+    for (const [name, temporary] of originals) initializers.push(markKernel(array(sym("const"), name, temporary)));
+  }
+  const replaceCapture = (node) => {
+    const capture = captures.get(ordinarySelectorMark(node));
+    if (capture) return { ...capture };
+    if (node?.type === "list") return { ...node, values: node.values.map(replaceCapture) };
+    return node;
+  };
+  const checks = block.values.slice(1 + plan.initializerLength, 1 + plan.prefixLength).map(replaceCapture);
+  block.values = [block.values[0], ...initializers, ...checks, ...body];
 }
 
 function bodyVarCopies(projection) {
@@ -552,7 +622,7 @@ function iteratorProjectionSafe(callable, projection, owner, overlaps) {
   return true;
 }
 
-function buildIteratorProjection(param, plan, source, generatedNames, captures, initializers) {
+function buildIteratorProjection(param, plan, source, generatedNames, captures, initializers, selectedPattern = null) {
   const capture = generatedNames.next("typedSelector");
   const recorder = generatedNames.next("selectorRecorder");
   const incoming = generatedNames.next("selectedValue");
@@ -566,7 +636,8 @@ function buildIteratorProjection(param, plan, source, generatedNames, captures, 
   }
   initializers.push(markKernel(array(sym("let"), capture)));
   const setter = array(sym("static"), array(sym("set"), sym("value"), array(incoming),
-    array(sym("="), capture, incoming), array(sym("="), alias.values[2], incoming)));
+    markKernel(array(sym("="), capture, incoming)),
+    markKernel(array(sym("="), selectedPattern ?? alias.values[2], incoming))));
   initializers.push(markKernel(array(sym("const"), recorder, array(sym("class-expr"), array(), setter))));
   const target = array(sym("get"), recorder, { type: "string", value: "value" });
   const elements = [...param.values];
@@ -1412,6 +1483,26 @@ function projectObjectFields(fields, owner, funcName, gensym, initializers, chec
 }
 
 /** Prepare a selected multi-clause parameter with exact nested object values. */
+// Prepare the bounded iterator only after dispatch. Writable temporaries are
+// private to the setter; the clause's source bindings remain const.
+export function prepareMultiClauseIteratorParams(params, funcName, gensym, argAccesses, sourceForms) {
+  const prepared = params.map((p) => prepareTypedParam(p, funcName, { ordinaryTracking: true }));
+  const patterns = prepared.map((p) => p.actual ?? p.pattern);
+  const plan = callableIteratorProjection(patterns);
+  if (!plan || sourceForms.some((node) => node?.type === "string" && node.value === "use strict")) return null;
+  const output = prepared.map((p, index) => ({
+    initializers: [array(sym("const"), patterns[index], argAccesses[index])],
+    checks: p.checks,
+  }));
+  return {
+    params: output,
+    plan: {
+      next: gensym, probeName: gensym("clauseProbe"), initializerLength: output.length,
+      prefixLength: output.reduce((count, item) => count + item.initializers.length + item.checks.length, 0),
+    },
+  };
+}
+
 export function prepareMultiClauseParam(p, funcName, gensym, argAccess) {
   if (!objectProjectionNeeded(p)) {
     const prepared = prepareTypedParam(p, funcName);

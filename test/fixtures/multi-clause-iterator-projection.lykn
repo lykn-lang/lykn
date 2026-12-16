@@ -1,0 +1,114 @@
+(bind events (array))
+(bind selected "wrong-outer-name")
+(bind leaf-error (new Error "leaf getter"))
+(bind close-error (new Error "iterator close"))
+(bind accidental-read (new Error "the elision read its value"))
+
+(func make-source :args (:any selected :string mode) :returns :object
+  :body
+  (bind first (obj))
+  (Object:define-property first "selected"
+    (obj :get (fn () (events:push "selected") selected)))
+  (bind source (array))
+  (Object:define-property source Symbol:iterator
+    (obj :value (fn ()
+      (events:push "iterator")
+      (bind index (cell 0))
+      (obj :next (fn ()
+        (swap! index (fn (:number i) (+ i 1)))
+        (bind step index:value)
+        (events:push (array "next" step))
+        (if (and (= mode "exhausted") (= step 3))
+          (return (obj :done true)))
+        (bind result (obj :done false))
+        (Object:define-property result "value"
+          (obj :get (fn ()
+            (events:push (array "value" step))
+            (if (= step 1) (throw accidental-read))
+            (? (= step 2) first 6))))
+        result)
+        :return (fn ()
+          (events:push "close")
+          (if (or (= mode "close") (= mode "both")) (throw close-error))
+          (obj :done true))))))
+  source)
+
+(func make-leaf :args (:boolean fail) :returns :object
+  :body
+  (bind parent (obj))
+  (Object:define-property parent "leaf"
+    (obj :get (fn ()
+      (events:push "leaf")
+      (if fail (throw leaf-error))
+      7)))
+  parent)
+
+(func choose
+  (:args (:number tag (array _ (object (alias :object selected (object :any leaf))) :any tail))
+   :pre (do (events:push "pre") true)
+   :body (events:push "body") (array leaf tail this:marker arguments:length)
+   :post (do (events:push "post") true))
+  (:args (:string tag :any input)
+   :body (events:push "alternate") tag))
+
+(func observe :args (:string label :any tag :string mode :any parent) :returns :any
+  :body
+  (events:splice 0)
+  (try
+    (bind result (choose:call (obj :marker "receiver") tag (make-source parent mode)))
+    (return (array label "returned" result (events:slice) choose:length))
+    (catch error (return (array label "thrown" error:name (= error leaf-error)
+                               (= error close-error) (events:slice))))))
+
+(console:log (JSON:stringify
+  (array (observe "valid" 1 "valid" (make-leaf false))
+         (observe "wrong" 1 "valid" "primitive")
+         (observe "leaf" 1 "leaf" (make-leaf true))
+         (observe "close" 1 "close" (make-leaf false))
+         (observe "both" 1 "both" (make-leaf true))
+         (observe "exhausted" 1 "exhausted" (make-leaf false))
+         (observe "alternate" "fallback" "valid" (make-leaf false))
+         (observe "no-match" false "valid" (make-leaf false)))))
+
+(bind generic-iterable (obj))
+(Object:define-property generic-iterable Symbol:iterator
+  (obj :get (fn () (events:push "iterator:lookup")
+    (get (make-source (make-leaf false) "valid") Symbol:iterator))))
+(events:splice 0)
+(try
+  (choose 1 generic-iterable)
+  (catch err (console:log (JSON:stringify (array "generic-iterable" err:name (events:slice))))))
+(bind untouched (array))
+(Object:define-property untouched Symbol:iterator
+  (obj :get (fn () (events:push "iterator:lookup")
+    (get (make-source (make-leaf false) "valid") Symbol:iterator))))
+(events:splice 0)
+(console:log (JSON:stringify (array "alternate-lookup" (choose "fallback" untouched) (events:slice))))
+(events:splice 0)
+(try
+  (choose false untouched)
+  (catch err (console:log (JSON:stringify (array "no-match-lookup" err:name (events:slice))))))
+
+(func immutable
+  (:args (:number tag (array _ (object (alias :object selected (object :any leaf))) :any tail))
+   :body (events:push "write") (kernel:= leaf 99) (array leaf tail tag))
+  (:args (:string tag :any input) :body tag))
+(events:splice 0)
+(try
+  (console:log (immutable 1 (make-source (make-leaf false) "valid")))
+  (catch err (console:log (JSON:stringify (array err:name err:message (events:slice))))))
+
+(func descendant
+  (:args (:number tag (array _ (object (alias :object selected (object :number leaf))) :any tail))
+   :pre (do (events:push "pre") true)
+   :body (events:push "body") leaf)
+  (:args (:string tag :any input) :body tag))
+(events:splice 0)
+(try
+  (descendant 1 (make-source "primitive" "valid"))
+  (catch err (console:log (JSON:stringify (array "descendant" err:name err:message (events:slice))))))
+
+(func held
+  (:args (:number tag (array :number _ (object (alias :object selected (object :number leaf)))))
+   :body leaf)
+  (:args (:string tag :any input) :body tag))
