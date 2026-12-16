@@ -108,7 +108,10 @@ published `67f0e90d` with all six hosted jobs green.
 
 [Delivery 26](cc-prompt-iteration26.md) addresses bounded iterator
 projection in the selected clause from published `67f0e90d`.
-TB-02 stays open for independent verification and the wider geometry.
+[Delivery 26 verification](artifacts/multi-clause-iterator-projection-delivery.md)
+accepts `d7ab04f4` on the published task branch, including competing
+dispatch and selected binding immutability. Wider geometry and
+unproved binding roles remain open under TB-02.
 
 | ID | Criterion | Verification | Status |
 | --- | --- | --- | --- |

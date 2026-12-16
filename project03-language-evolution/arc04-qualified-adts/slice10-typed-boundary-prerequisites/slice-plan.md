@@ -3,7 +3,7 @@ project: project03-language-evolution
 arc: arc04-qualified-adts
 slice: slice10-typed-boundary-prerequisites
 status: active
-version: "1.47"
+version: "1.48"
 depends-on: [slice08-native-resolved-owner-case-unit, slice09-public-resolved-owner-case-unit]
 ---
 
@@ -246,6 +246,11 @@ published release `67f0e90d`. Dispatch remains responsible for selecting
 the clause. Only the selected clause reads the iterator and checks the
 captured parent value. The original immutable clause bindings and
 contract order are part of the acceptance evidence.
+[Delivery 26 verification](artifacts/multi-clause-iterator-projection-delivery.md)
+accepts `d7ab04f4` on the published task branch. Independent replay
+confirms the captured guard value, selected-clause isolation,
+dispatch, and held shape controls. Wider iterator geometry and
+unproved binding roles remain open under TB-02.
 
 Luna completed the source and fixture intake. Sol independently checked
 the source and Book pins, existing predicate and assertion paths, and
@@ -411,6 +416,9 @@ lands. S11 supplies nominal examples and the broader audit remains with
 Arc06.
 
 ## Version history
+
+- 2026-12-15 v1.48. Independently accept and publish the bounded
+  selected-clause iterator checkpoint on its task branch.
 
 - 2026-12-15 v1.36. Publish the default-lowering checkpoint on the
   independently validated release. Open the generator rest work
