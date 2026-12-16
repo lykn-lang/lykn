@@ -1,7 +1,7 @@
 # Reference and feasibility acceptance — v4 active
 
-The v4 ledger was first issued 2026-12-16 in iteration01; iteration04 is now
-active. HF-02 is independently done for candidate03; HF-01/03/04 remain open.
+The v4 ledger was first issued 2026-12-16. Planned race/history remains iteration04;
+stream correction is iteration05. HF-02 is done; HF-01/03/04 remain open.
 The four IDs remain HF-01–HF-04. The accepted v2 statuses are
 preserved in the original S02 ledger and its immutable planning history at
 de2887e21e4e5aac691347bd1ec2e509fea11df4; the v2
@@ -24,3 +24,10 @@ The first complete overwritten bytes were not separately retained; the
 [deviation record](artifacts/v4-feasibility/iteration04/freeze-deviation-record.md)
 preserves known identities and explicit loss. New root and independent guard
 retain all original criteria and iteration budget.
+
+Iteration05 corrects the first independently rejected stream freeze, preserved
+with [its actual source/findings](artifacts/v4-feasibility/iteration04/streams-candidate01/streams-candidate-static-review.md).
+No stream runtime occurred. Request/activation has positive actual classic/ESM
+observations only; its context-reference/native after:settle limits and later
+B/C/package/composition obligations remain explicit. No new HF row closes.
+Same roles, original criteria and existing refinement cap apply.
