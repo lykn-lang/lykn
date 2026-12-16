@@ -2,7 +2,7 @@
 project: project09-htmx-port
 arc: arc01-compatibility-baseline
 status: active
-version: "1.10"
+version: "1.11"
 depends-on: [slice01-upstream-contract]
 ---
 
@@ -128,9 +128,9 @@ inspect changed relative planning links and anchors directly.
 
 ## Autonomous execution preflight
 
-Current assignment: [iteration04](cc-prompt-iteration04.md), issued 2026-12-16
-after Stage B source rejection and a post-freeze overwrite before runtime.
-This is the third v4 correction; history and iteration limit continue.
+Current assignments: [iteration04](cc-prompt-iteration04.md) planned race/history
+and [iteration05](cc-prompt-iteration05.md) stream correction, issued 2026-12-16.
+This is the fourth correction/fifth v4 pass; history and limit continue.
 The Operator requested continuation “for the rest of the arc in the same
 Autonomous Mode with Sol 6.1/high and Luna 6/high.” Endpoint: independently
 reviewed Slice02 and Arc01 composition/closure/retrospectives; stop before
@@ -143,7 +143,7 @@ integration, push or publication. Existing five-refinement cap remains.
 | CDC | `/root/htmx_v4_cdc` | Requested GPT-6.1 Sol/high; canonical Project09 mutation/index owner |
 | CC, iterations01–02 | `/root/htmx_v4_cdc/v4_feasibility_cc` | Explicit GPT-6 Luna/high dispatch; now quiescent, prior roots preserved |
 | CC, request and race/history | `/root/htmx_v4_cdc/v4_feasibility_cc_fresh` | Explicit GPT-6 Luna/high dispatch; new owned iteration04 scratch; same model/effort approval |
-| CC, finite/persistent streams | `/root/htmx_v4_cdc/v4_streams_cc` | Explicit GPT-6 Luna/high fork-none dispatch; distinct owned iteration04 stream root; no overlap or server authority |
+| CC, finite/persistent streams | `/root/htmx_v4_cdc/v4_streams_cc` | Explicit GPT-6 Luna/high fork-none dispatch; distinct owned iteration05 stream root; failed iteration04 frozen; no overlap or server authority |
 | CRC | `/root/htmx_v4_cdc/v4_feasibility_crc` | Explicit GPT-6 Luna/high dispatch; separate reviewer scratch and independent verification; no fixes |
 | Browser operator | `/root` | Exclusive fresh in-app-browser tabs, native observations and receipts |
 
@@ -193,6 +193,7 @@ or package acceptance. Actual compiler/browser proof requires fresh evidence.
 | 2026-12-16 | `cc-prompt-iteration03.md` | Second v4 correction and fresh context: exact native repairs plus remaining original HF-01/HF-04 work | Returned: Stage B rejected before runtime after freeze overwrite; HF-02 independently accepted for frozen candidate03, HF-01/03/04 open; no scope, model-setting or budget reset |
 | 2026-12-16 | `cc-prompt-iteration04.md` | Third v4 correction: immutable roots, pure Lykn startup and complete native request/race/history/stream witnesses | Active; independent guard before server start; no scope/model/budget reset |
 | 2026-12-16 | `cc-prompt-iteration04-streams.md` | Planned parallel remaining stream batch under iteration04; independent writer/root and same approved model | Active; same refinement budget and CRC; first CC retains request/activation and race/history |
+| 2026-12-16 | `cc-prompt-iteration05.md` | Fourth correction/fifth pass: consolidated independent stream findings, original distinct control and UTF-8 write/render obligations | Active in new stream root; planned race/history remains iteration04; no budget/scope reset |
 
 Iteration01 native evidence is preserved under `artifacts/v4-feasibility/iteration01/`:
 source/config inputs reproduce the actual malformed registration; frozen manifest,
@@ -330,3 +331,26 @@ workspace/applicability and separate Arc01 composition gates remain due.
   Existing CC retains request/activation and race/history; sole CRC remains
   independent, root alone operates IAB, and no server starts before guard/release.
   Parallel planned scope does not reset refinement count or reduce acceptance.
+
+### Iteration05 stream correction
+
+The first 54-entry stream freeze was independently blocked before any server or
+browser run. [Consolidated CRC findings](artifacts/v4-feasibility/iteration04/streams-candidate01/streams-candidate-static-review.md)
+and exact failed surface/config inputs are preserved. Named close was counted
+as unnamed; removal preceded actual message close; finite request-finally
+cardinality and actual Accept receipts were missing. The original handoff's
+distinct held control and café write/render requirement remain binding; actual
+split-read decoder evidence can be inconclusive and waitUntil remains future.
+[Directive05](cdc-directive05.md) issues one consolidated correction in a new
+owned root with the same roles, criteria and refinement limit. Valid dotted
+HCON is preserved; CDC's stale draft brace-JSON claim was retracted.
+
+The request/activation first freeze has completed root-owned classic/ESM runs,
+with three controls once per mode and raw receipts retained. This is partial
+HF-01 behavior, not its full closure; explicit cross-event context/request
+identity and native after:settle were not observed there. Planned B retains
+actual references for independent comparison. HF-02 stays accepted separately;
+HF-01/03/04 and HB rows remain open pending complete reconciliation/composition.
+
+- 2026-12-16 v1.11 — Preserve failed first stream freeze and issue consolidated
+  iteration05; retain partial native request/activation and unchanged HF-02.
