@@ -1,0 +1,95 @@
+source-workspace/fixture/delivery-server.lykn:7:(bind delivery-root "/private/tmp/lykn-p09-v4-plan.O7fjWypm/upstream/dist")
+source-workspace/fixture/delivery-server.lykn:28:      "\"><h1>Real htmx delivery probe</h1><p id=\"delivery-status\">starting</p><button id=\"delivery-start\" disabled type=\"button\">Start bounded delivery sequence</button><button id=\"delivery-request\" hidden type=\"button\" hx-get=\"/delivery/action?runId="
+source-workspace/fixture/delivery-server.lykn:33:        "<script type=\"module\" src=\"/browser/delivery-classic-entry.js\"></script>"
+source-workspace/fixture/delivery-server.lykn:36:          "<script type=\"module\" src=\"/browser/delivery-negative-entry.js\"></script>"
+source-workspace/fixture/delivery-server.lykn:37:          "<script type=\"module\" src=\"/browser/delivery-esm-entry.js\"></script>"))
+source-workspace/fixture/delivery-server.lykn:45:    #a("/delivery/receipt" (async (func receipt-route :args (:any request) :returns :object :body
+source-workspace/fixture/delivery-server.lykn:59:    #a("/delivery/action" (func action-route :args (:any request) :returns :object :body
+source-workspace/fixture/delivery-server.lykn:65:             :method request:method :path url:pathname
+source-workspace/fixture/delivery-server.lykn:72:    #a("/delivery/receipts" (func receipts-route :args (:any request) :returns :object :body
+source-workspace/fixture/delivery-server.lykn:76:    #a("/delivery/health" (func health-route :args (:any request) :returns :object :body (deliver request 200 "text/plain; charset=utf-8" "delivery ready")))
+source-workspace/fixture/delivery-server.lykn:77:    #a("/delivery/classic" (func classic-page-route :args (:any request) :returns :object :body (deliver request 200 "text/html; charset=utf-8" (page "classic" (crypto:randomUUID)))) )
+source-workspace/fixture/delivery-server.lykn:78:    #a("/delivery/negative" (func negative-page-route :args (:any request) :returns :object :body (deliver request 200 "text/html; charset=utf-8" (page "negative" (crypto:randomUUID)))) )
+source-workspace/fixture/delivery-server.lykn:79:    #a("/delivery/esm" (func esm-page-route :args (:any request) :returns :object :body (deliver request 200 "text/html; charset=utf-8" (page "esm" (crypto:randomUUID)))) )
+source-workspace/fixture/delivery-server.lykn:80:    #a("/upstream/htmx.js" (async (func classic-asset-route :args (:any request) :returns :object :body (deliver request 200 "text/javascript; charset=utf-8" (await (Deno:readTextFile (template delivery-root "/htmx.js")))))))
+source-workspace/fixture/delivery-server.lykn:81:    #a("/upstream/htmx.esm.js" (async (func esm-asset-route :args (:any request) :returns :object :body (deliver request 200 "text/javascript; charset=utf-8" (await (Deno:readTextFile (template delivery-root "/htmx.esm.js")))))))
+source-workspace/fixture/delivery-server.lykn:82:    #a("/upstream/hx-sse.js" (async (func sse-asset-route :args (:any request) :returns :object :body (deliver request 200 "text/javascript; charset=utf-8" (await (Deno:readTextFile (template delivery-root "/ext/hx-sse.js")))))))
+source-workspace/fixture/delivery-server.lykn:83:    #a("/browser/delivery-observer.js" (async (func observer-asset-route :args (:any request) :returns :object :body (deliver request 200 "text/javascript; charset=utf-8" (await (Deno:readTextFile "target/lykn/build/htmx-fixture/delivery-observer.js"))))))
+source-workspace/fixture/delivery-server.lykn:84:    #a("/browser/delivery-classic-entry.js" (async (func classic-entry-route :args (:any request) :returns :object :body (deliver request 200 "text/javascript; charset=utf-8" (await (Deno:readTextFile "target/lykn/build/htmx-fixture/delivery-classic-entry.js"))))))
+source-workspace/fixture/delivery-server.lykn:85:    #a("/browser/delivery-negative-entry.js" (async (func negative-entry-route :args (:any request) :returns :object :body (deliver request 200 "text/javascript; charset=utf-8" (await (Deno:readTextFile "target/lykn/build/htmx-fixture/delivery-negative-entry.js"))))))
+source-workspace/fixture/delivery-server.lykn:86:    #a("/browser/delivery-esm-entry.js" (async (func esm-entry-route :args (:any request) :returns :object :body (deliver request 200 "text/javascript; charset=utf-8" (await (Deno:readTextFile "target/lykn/build/htmx-fixture/delivery-esm-entry.js"))))))
+source-workspace/fixture/delivery-server.lykn:87:    #a("/browser/delivery-esm-bridge-a.js" (async (func bridge-a-route :args (:any request) :returns :object :body (deliver request 200 "text/javascript; charset=utf-8" (await (Deno:readTextFile "target/lykn/build/htmx-fixture/delivery-esm-bridge-a.js"))))))
+source-workspace/fixture/delivery-server.lykn:88:    #a("/browser/delivery-esm-bridge-b.js" (async (func bridge-b-route :args (:any request) :returns :object :body (deliver request 200 "text/javascript; charset=utf-8" (await (Deno:readTextFile "target/lykn/build/htmx-fixture/delivery-esm-bridge-b.js")))))))))
+source-workspace/fixture/delivery-server.lykn:96:      (bind handler (delivery-routes:get url:pathname))
+source-workspace/fixture/racehistory-server.lykn:5:(bind upstream-root "/private/tmp/lykn-p09-v4-plan.O7fjWypm/upstream/dist")
+source-workspace/fixture/racehistory-server.lykn:59:      "\"><h1>History control</h1><nav><a href=\"/racehistory/"
+source-workspace/fixture/racehistory-server.lykn:67:        "<script type=\"module\" src=\"/browser/racehistory-classic-entry.js\"></script>"
+source-workspace/fixture/racehistory-server.lykn:68:        "<script type=\"module\" src=\"/browser/racehistory-esm-entry.js\"></script>")
+source-workspace/fixture/racehistory-server.lykn:84:      "\">History</a></nav><p id=\"racehistory-status\">starting</p><p id=\"observer-status\">starting</p><pre id=\"racehistory-log\"></pre><div id=\"race\"><button id=\"race-a\" hx-get=\"/racehistory/a?flowId="
+source-workspace/fixture/racehistory-server.lykn:88:      "-a\" hx-sync=\"#race:replace\" hx-target=\"#race-result\">Request A</button><button id=\"race-b\" hx-get=\"/racehistory/b?flowId="
+source-workspace/fixture/racehistory-server.lykn:95:        "<script type=\"module\" src=\"/browser/racehistory-classic-entry.js\"></script>"
+source-workspace/fixture/racehistory-server.lykn:96:        "<script type=\"module\" src=\"/browser/racehistory-esm-entry.js\"></script>")
+source-workspace/fixture/racehistory-server.lykn:107:               :path url:pathname
+source-workspace/fixture/racehistory-server.lykn:138:      "<a href=\"/racehistory/classic\">classic race</a> <a href=\"/racehistory/esm\">esm race</a>"
+source-workspace/fixture/racehistory-server.lykn:324:      (bind path url:pathname)
+source-workspace/fixture/racehistory-server.lykn:333:              (= path "/racehistory/classic")
+source-workspace/fixture/racehistory-server.lykn:335:              (if (= path "/racehistory/esm") "esm"
+source-workspace/fixture/racehistory-server.lykn:338:              (if (= path "/racehistory/a") "raceA"
+source-workspace/fixture/racehistory-server.lykn:339:                (if (= path "/racehistory/b") "raceB"
+source-workspace/fixture/racehistory-server.lykn:340:                  (if (= path "/racehistory/release-a") "releaseA"
+source-workspace/fixture/racehistory-server.lykn:341:                    (if (= path "/racehistory/late-attempt") "raceLateAttempt"
+source-workspace/fixture/racehistory-server.lykn:343:                        (= path "/racehistory/receipt")
+source-workspace/fixture/racehistory-server.lykn:346:                          (= path "/racehistory/receipts")
+source-workspace/fixture/racehistory-server.lykn:350:        (if (= path "/upstream/htmx.js")
+source-workspace/fixture/racehistory-server.lykn:355:          (if (= path "/upstream/htmx.esm.js")
+source-workspace/fixture/racehistory-server.lykn:360:            (if (= path "/upstream/hx-sse.js")
+source-workspace/fixture/racehistory-server.lykn:365:              (if (= path "/browser/racehistory-observer.js")
+source-workspace/fixture/racehistory-server.lykn:370:                (if (= path "/browser/racehistory-classic-entry.js")
+source-workspace/fixture/racehistory-server.lykn:375:                  (if (= path "/browser/racehistory-esm-entry.js")
+source-workspace/fixture/server-streams.lykn:1:(bind upstream "/private/tmp/lykn-p09-v4-plan.O7fjWypm/upstream/dist")
+source-workspace/fixture/server-streams.lykn:77:      "\"><h1>Finite and persistent stream controls</h1><p id=\"ready\">loading</p><button id=\"finite\" hx-post=\"/streams/finite?run="
+source-workspace/fixture/server-streams.lykn:79:      "\" hx-ext=\"sse\" hx-target=\"#finite-result\" hx-indicator=\"#finite-indicator\" hx-disable=\"#finite-control\">Run finite POST</button><button id=\"finite-control\">Separate held control</button><span id=\"finite-indicator\" class=\"htmx-indicator\">held</span><div id=\"finite-result\">finite-initial</div><button id=\"persistent\" hx-sse:connect=\"/streams/persistent?run="
+source-workspace/fixture/server-streams.lykn:84:        "<script src=\"/assets/htmx.js\"></script><script src=\"/assets/ext/hx-sse.js\"></script><script type=\"module\" src=\"/browser/streams-classic-entry.js\"></script>"
+source-workspace/fixture/server-streams.lykn:85:        "<script type=\"module\" src=\"/browser/streams-esm-entry.js\"></script>")
+source-workspace/fixture/server-streams.lykn:109:        ((= url:pathname "/assets/htmx.js") (template upstream "/htmx.js"))
+source-workspace/fixture/server-streams.lykn:110:        ((= url:pathname "/assets/htmx.esm.js") (template upstream "/htmx.esm.js"))
+source-workspace/fixture/server-streams.lykn:111:        ((= url:pathname "/assets/ext/hx-sse.js") (template upstream "/ext/hx-sse.js"))
+source-workspace/fixture/server-streams.lykn:112:        ((= url:pathname "/browser/streams-classic-entry.js")
+source-workspace/fixture/server-streams.lykn:114:        ((= url:pathname "/browser/streams-esm-entry.js")
+source-workspace/fixture/server-streams.lykn:116:        ((= url:pathname "/browser/streams-observer.js")
+source-workspace/fixture/server-streams.lykn:118:        (:else (throw (new Error (template "unmapped stream asset: " url:pathname))))))
+source-workspace/fixture/server-streams.lykn:120:      (record "assets" "asset-served" (obj :path url:pathname :file path))
+source-workspace/fixture/server-streams.lykn:262:          :path url:pathname
+source-workspace/fixture/server-streams.lykn:398:  :body (record "unknown" "not-found" (obj :method request:method :path url:pathname))
+source-workspace/fixture/server-streams.lykn:408:     #a("GET /assets/htmx.js" route-asset)
+source-workspace/fixture/server-streams.lykn:409:     #a("GET /assets/htmx.esm.js" route-asset)
+source-workspace/fixture/server-streams.lykn:410:     #a("GET /assets/ext/hx-sse.js" route-asset)
+source-workspace/fixture/server-streams.lykn:411:     #a("GET /browser/streams-classic-entry.js" route-asset)
+source-workspace/fixture/server-streams.lykn:412:     #a("GET /browser/streams-esm-entry.js" route-asset)
+source-workspace/fixture/server-streams.lykn:413:     #a("GET /browser/streams-observer.js" route-asset)
+source-workspace/fixture/server-streams.lykn:414:     #a("POST /streams/receipt" route-receipt)
+source-workspace/fixture/server-streams.lykn:415:     #a("GET /streams/receipts" (fn (:any request :any url) (json-reply (obj :receipts receipts) 200)))
+source-workspace/fixture/server-streams.lykn:416:     #a("POST /streams/ack" route-ack)
+source-workspace/fixture/server-streams.lykn:417:     #a("POST /streams/finite" route-finite)
+source-workspace/fixture/server-streams.lykn:418:     #a("GET /streams/persistent" route-persistent))))
+source-workspace/fixture/server-streams.lykn:426:      (bind key (template request:method " " url:pathname))
+source-workspace/fixture/server-streams.lykn:433:          :path url:pathname
+source-workspace/fixture/server-stageb.lykn:6:(bind upstream-root "/private/tmp/lykn-p09-v4-plan.O7fjWypm/upstream/dist")
+source-workspace/fixture/server-stageb.lykn:39:        "<script type=\"module\" src=\"/browser/classic-entry.js\"></script>"
+source-workspace/fixture/server-stageb.lykn:40:        "<script type=\"module\" src=\"/browser/esm-entry.js\"></script>")
+source-workspace/fixture/server-stageb.lykn:54:      (bind path url:pathname)
+source-workspace/fixture/server-stageb.lykn:97:                (= path "/upstream/htmx.js")
+source-workspace/fixture/server-stageb.lykn:103:                  (= path "/upstream/htmx.esm.js")
+source-workspace/fixture/server-stageb.lykn:111:                    (= path "/upstream/hx-sse.js")
+source-workspace/fixture/server-stageb.lykn:119:                      (= path "/browser/browser-observer.js")
+source-workspace/fixture/server-stageb.lykn:127:                        (= path "/browser/classic-entry.js")
+source-workspace/fixture/server-stageb.lykn:135:                          (= path "/browser/esm-entry.js")
+source-workspace/fixture/server.lykn:70:    "<!doctype html><html><head><meta charset=\"utf-8\"><title>Lykn HF-02 iteration03</title></head><body><h1>Lykn native interop — iteration03</h1><p id=\"diagnostics\"></p><p id=\"handlers-ready\">starting</p><button id=\"references\">Run references and mutation</button><button id=\"callback\">Run bound callback</button><button id=\"abort\">Run pending fetch abort</button><button id=\"stream\">Run UTF-8 stream</button><pre id=\"trace\"></pre><script type=\"module\" src=\"/interop/native-interop.js\"></script></body></html>")
+source-workspace/fixture/server.lykn:78:      (bind path url:pathname)
+source-workspace/fixture/server.lykn:92:            (= path "/interop/native-interop.js")
+source-workspace/fixture/server.lykn:115:              (= path "/interop/references")
+source-workspace/fixture/server.lykn:144:                  (= path "/interop/held")
+source-workspace/fixture/server.lykn:182:                    (= path "/interop/held-seen")
+source-workspace/fixture/server.lykn:207:                      (= path "/interop/utf8")
+source-workspace/fixture/server.lykn:267:                        (= path "/interop/ack-first")
+source-workspace/fixture/server.lykn:284:                          (= path "/interop/receipts")

@@ -1,0 +1,4 @@
+(import "./missing.js" (missing-marker))
+(exports broken-root-marker)
+
+(bind broken-root-marker (template "broken:" missing-marker))

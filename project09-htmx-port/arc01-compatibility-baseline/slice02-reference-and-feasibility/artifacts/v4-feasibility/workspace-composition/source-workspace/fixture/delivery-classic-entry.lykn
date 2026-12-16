@@ -1,0 +1,127 @@
+(import
+  "./delivery-observer.js"
+  (record!
+    load-script
+    install-registration-observer
+    receipt!
+    bounded
+    bounded-request
+    registration-events
+    dispose!
+    cleanup-delivery!))
+
+(bind status (document:getElementById "delivery-status"))
+(bind start (document:getElementById "delivery-start"))
+(bind request-button (document:getElementById "delivery-request"))
+(bind start-listener (cell null))
+(bind request-listener (cell null))
+(bind registration-observer (cell null))
+(bind result-cell (cell null))
+(bind failure-cell (cell null))
+(bind cleanup-result (cell null))
+
+(bind listener
+  (async
+    (func start-delivery
+      :args (:any event)
+      :returns :void
+      :body
+        (bind remove-start (js:bind start:removeEventListener start))
+        (remove-start "click" (express start-listener))
+        (set! start:disabled true)
+        (try
+          (bind core-load (await (load-script "/upstream/htmx.js")))
+          (bind classic-host window:htmx)
+          (bind before-sse
+                (obj :version classic-host:version
+                     :globalSame (= classic-host window:htmx)))
+          (reset!
+            registration-observer
+            (install-registration-observer classic-host "classic-host" null))
+          (bind first-sse (await (load-script "/upstream/hx-sse.js")))
+          (bind second-sse (await (load-script "/upstream/hx-sse.js")))
+          (bind original-register (get (express registration-observer) "original"))
+          (set! classic-host:registerExtension original-register)
+          (classic-host:process document:body)
+          (bind result-element (document:getElementById "delivery-result"))
+          (bind target-before result-element:textContent)
+          (bind request-promise
+            (new Promise
+              (fn (:any resolve)
+                (bind done
+                  (fn (:any request-event)
+                    (if (=
+                          request-event:detail:ctx:sourceElement:id
+                          "delivery-request")
+                      (resolve request-event)
+                      null)))
+                (reset! request-listener done)
+                (bind add (js:bind document:body:addEventListener document:body))
+                (add "htmx:finally:request" done))))
+          (request-button:click)
+          (bind
+            request-event
+            (await
+              (bounded-request
+                request-button
+                request-promise
+                "real-htmx-finally-request")))
+          (bind target-after result-element:textContent)
+          (if (= target-before target-after)
+            (throw (new Error "target did not change before finally:request"))
+            null)
+          (bind result
+                (obj :coreLoad core-load
+                     :firstSse first-sse
+                     :secondSse second-sse
+                     :initialHost before-sse
+                     :finalVersion classic-host:version
+                     :globalStillSame (= classic-host window:htmx)
+                     :requestEvent request-event:type
+                     :requestSource request-event:detail:ctx:sourceElement:id
+                     :targetText target-after
+                     :runId document:body:dataset:runId
+                     :registrationResults registration-events))
+          (reset! result-cell result)
+          (catch error
+            (reset! failure-cell (obj :name error:name :message error:message))
+            (record!
+              "classic-unexpected-error"
+              (obj :message error:message :name error:name))
+            null)
+          (finally
+            (reset! cleanup-result
+              (cleanup-delivery!
+                (express request-listener)
+                (express registration-observer)
+                null))
+            (record! "classic-cleanup" (express cleanup-result))))
+        (try
+          (await
+            (receipt!
+              "classic-order-repeat"
+              (obj :result (express result-cell)
+                   :failure (express failure-cell)
+                   :cleanup (express cleanup-result))))
+          (if
+            (and (not (express failure-cell))
+              (get (express cleanup-result) "requestListenerRemoved")
+              (get (express cleanup-result) "registerExtensionRestored")
+              (get (express cleanup-result) "dynamicNodeDetached")
+              (get (express cleanup-result) "errorListenerDisposed")
+              (= (get (get (express cleanup-result) "errors") "length") 0))
+            (set! status:textContent
+              (template "classic complete: " (JSON:stringify (express result-cell))))
+            (set! status:textContent
+              (template "classic failed after cleanup: "
+                (JSON:stringify (express failure-cell)))))
+          (catch receipt-error
+            (set! status:textContent
+              (template "classic receipt failed: " receipt-error:message)))))))
+
+(reset! start-listener listener)
+(bind add-start (js:bind start:addEventListener start))
+(add-start "click" listener)
+(record! "classic-ready" (obj :runId document:body:dataset:runId :mode "classic"))
+(set! status:textContent (template "ready:classic:" document:body:dataset:runId))
+(set! start:disabled false)

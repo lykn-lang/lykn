@@ -1,0 +1,67 @@
+{
+  "version": 1,
+  "roots": [
+    "file:///private/tmp/lykn-p09-v4-s02-crc-final-replay.20261216/consumer-good/target/lykn/root.js"
+  ],
+  "modules": [
+    {
+      "kind": "esm",
+      "dependencies": [
+        {
+          "specifier": "@fixture/htmx-feasibility",
+          "code": {
+            "specifier": "file:///private/tmp/lykn-p09-v4-s02-crc-final-replay.20261216/consumer-good/target/packages/htmx-feasibility/mod.js",
+            "span": {
+              "start": {
+                "line": 0,
+                "character": 25
+              },
+              "end": {
+                "line": 0,
+                "character": 52
+              }
+            }
+          }
+        }
+      ],
+      "local": "/private/tmp/lykn-p09-v4-s02-crc-final-replay.20261216/consumer-good/target/lykn/root.js",
+      "size": 79,
+      "mediaType": "JavaScript",
+      "specifier": "file:///private/tmp/lykn-p09-v4-s02-crc-final-replay.20261216/consumer-good/target/lykn/root.js"
+    },
+    {
+      "kind": "esm",
+      "local": "/private/tmp/lykn-p09-v4-s02-crc-final-replay.20261216/consumer-good/target/packages/htmx-feasibility/helper.js",
+      "size": 67,
+      "mediaType": "JavaScript",
+      "specifier": "file:///private/tmp/lykn-p09-v4-s02-crc-final-replay.20261216/consumer-good/target/packages/htmx-feasibility/helper.js"
+    },
+    {
+      "kind": "esm",
+      "dependencies": [
+        {
+          "specifier": "./helper.js",
+          "code": {
+            "specifier": "file:///private/tmp/lykn-p09-v4-s02-crc-final-replay.20261216/consumer-good/target/packages/htmx-feasibility/helper.js",
+            "span": {
+              "start": {
+                "line": 0,
+                "character": 27
+              },
+              "end": {
+                "line": 0,
+                "character": 40
+              }
+            }
+          }
+        }
+      ],
+      "local": "/private/tmp/lykn-p09-v4-s02-crc-final-replay.20261216/consumer-good/target/packages/htmx-feasibility/mod.js",
+      "size": 123,
+      "mediaType": "JavaScript",
+      "specifier": "file:///private/tmp/lykn-p09-v4-s02-crc-final-replay.20261216/consumer-good/target/packages/htmx-feasibility/mod.js"
+    }
+  ],
+  "redirects": {},
+  "npmPackages": {}
+}

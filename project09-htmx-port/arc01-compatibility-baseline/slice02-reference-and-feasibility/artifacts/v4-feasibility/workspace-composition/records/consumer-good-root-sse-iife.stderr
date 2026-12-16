@@ -1,0 +1,6 @@
+⚠️  deno bundle is experimental and subject to changes
+Download https://registry.npmjs.org/@esbuild%2fdarwin-arm64
+error: Failed loading https://registry.npmjs.org/@esbuild%2fdarwin-arm64 for package "@esbuild/darwin-arm64"
+
+Caused by:
+    error sending request for url (https://registry.npmjs.org/@esbuild%2fdarwin-arm64): client error (Connect): dns error: failed to lookup address information: nodename nor servname provided, or not known

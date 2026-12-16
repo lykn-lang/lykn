@@ -1168,3 +1168,73 @@ The source-level terminal ErrorEvent predicate gap in the independent guard rema
 The runs exercised finite request payloads. They do not establish stalled or malformed request-body timeout, reader cancellation, or reader-release behavior at runtime. The browser-origin ESM graph did run in the browser in this bounded observation; the separate local Deno TS2307/file-URL check remains a distinct limitation. This evidence does not close the independent full-workspace package/build/dist reproduction. B had no browser run because of its separate static asset-serving blocker; C's failed stream observation is separate and is not contradicted by these D06 delivery observations.
 
 The operator reports the server was stopped with Ctrl-C (exit 1), and all 99 candidate plus 45 record hashes and the 99-file workspace inventory were rechecked without change; I did not operate that server or browser. These are attributed to the aggregate receipt, not independently rerun here.
+
+## v4 final workspace and package reproduction
+
+HF03 is independently reproduced/done for the exact composed candidate, with
+[the complete retained packet](artifacts/v4-feasibility/workspace-composition/README.md)
+and [distinct CRC review](artifacts/v4-feasibility/workspace-composition/independent/independent-package-review.md).
+CRC used its independently source-built compiler, fresh29-input/25-Lykn
+workspace and fresh consumers. Full gates passed, all29 build files match,
+and57 dist files differ only in two generated stamps. Real graphs, retained
+IIFEs, actual missing-sibling failures and narrow checkJs positive/negative
+controls are reproduced. Exact A/HF02/C/D module applicability is explicit.
+This does not close HF01/HF04, HB rows or Arc01. No source repair or sixth
+refinement occurred. The verbatim independent report below has SHA-256
+`9e9a36aabccd60023542868b0c406917b30e5f792f16f0231471236a360e99ef`.
+
+# Independent final workspace and package reproduction
+
+Status: independently reproduced exact HF-03 gates for the frozen 2026-12-16 composed candidate. This is a CRC disposition of the HF-03 evidence, not an HF-01/HF-04/HB/Arc01 close and not a source repair, runtime acceptance, or combined-server claim.
+
+## Intake, identity, and method
+
+I read the exact composition issue at planning commit `510d8dc16c04bd0d34b883842633f9d7c03f290f`, the consumer-input clarification `f424bafca9a890c6771da2649ce4d01102e75444`, current S02 ledger/slice plan, and Arc01 scope decision `ca111dcf970d7f513dc2b91471b56dabed1a7587`. The scope says one real same-origin server per isolated specimen; full build/dist does not prove an unexecuted combined router. The B/D descriptor (`./server-stageb.js`) is the selected fixture descriptor; other server modules remain separate entrypoints.
+
+I used a new empty CRC-owned root, `/private/tmp/lykn-p09-v4-s02-crc-final-replay.20261216`. Before copying, the original B/D 99-entry freeze manifest verified 99/99 at its own frozen root and the C06 manifest verified 61/61 at its own frozen root. I copied only the 29 source/config/lock inputs listed in the final packet, with no prior `target` or cache. Fresh fixture and library source directories and `project.json` compare byte-for-byte with the final assembled source inputs. The copy is 25 `.lykn` programs (21 B/D + 4 C06) and four configuration/lock inputs. The source/config choice and consumer inputs are explicitly retained in `records/`.
+
+The independently source-built Lykn 0.6.0 binary is `/private/tmp/lykn-p09-v4-s02-crc.20261216/target/lykn/compiler-c12e0da/debug/lykn`, SHA-256 `c96002eb61adcb5aa70a0760a0d9c4895a2df924fdbe4c9265e6672b8301425f`. Its prior CRC provenance record establishes the exact `c12e0da7373079be16b7f06a6cf45687a486242c` source archive and locked offline build; this review does not assert binary reproducibility. Pinned Deno 2.9.6 SHA-256 is `b3ac3bd206e48c26026cadd80c1367e96c149f9c66130952382a642b09fa8a71`. The copied esbuild 0.25.5 executable reports `0.25.5` and hashes `58d144357454bca840167171380785b133b1e5e682d0c51afa8c80158bfd3f8a`. Deno operations used an owned external DENO_DIR and explicit external lock `records/deno.lock` (SHA-256 `ff846e102d1e9367b3f92274981d5535aa770aaca11a9b2bd48fb181db5f8eb8`); no install, network resolution, npm, Python, handwritten JS/TS, mock, helper program, shell loop, or generated source edit was used.
+
+## Full workspace generation
+
+From the fresh source workspace I directly ran:
+
+- `lykn fmt --check fixture/*.lykn lib/htmx/*.lykn` — exit 0.
+- `lykn check fixture/*.lykn lib/htmx/*.lykn` — exit 0 for all 25 inputs.
+- `lykn lint .` — exit 0, no findings.
+- `lykn build` — exit 0 for both workspace members.
+- `lykn dist` — exit 0 for both workspace members.
+
+Each command used the independent binary; build/dist used the external DENO_DIR. Exact stdout, stderr and exit files for each run are retained at `records/full-{fmt,check,lint,build,dist}.{stdout,stderr,exit}`. No stderr warnings were present for fmt/check/lint; build/dist retained their package-completion output. The full generated denominator is 29 build files plus 57 dist files, including hidden stamps. The all-workspace manifest covers 115 files: 29 inputs + 29 build + 57 dist. Its SHA-256 is recorded in `records/source-workspace-manifest.sha256`; all 115 entries verify against the accompanying manifest-check output. Build output compares byte-for-byte with the exact assembled candidate. Dist differs only at the two generated `.build-stamp` files; I left those values intact. No prior outputs or stamps were restored.
+
+## Fresh good consumer and broken control
+
+The original V4 `none.lykn`, `root.lykn`, `root-sse.lykn`, and good `deno.json` were copied unchanged (their expected hashes are in `records/consumer-inputs.sha256`). I staged the newly generated `htmx-feasibility` dist into the consumer for every mode. The pinned real compiler compiled all three consumer programs from that consumer cwd; each compile exited 0. For every mode, actual pinned Deno `info --json`, `run`, and direct `bundle --platform browser --format iife --sourcemap external` exited 0 with the consumer config, external lock, owned cache, `--no-remote`, and `--no-npm`.
+
+The actual resolver graphs contain 1 / 3 / 4 total modules for none / root / root+SSE, with package-subtree counts 0 / 2 / 3. The actual runtime outputs are `consumer:none`, `htmx-feasibility-root:real-sibling-helper`, and the root marker plus `htmx-feasibility-sse:real-sibling-helper`. I inspected each complete generated IIFE body: 72 bytes (none), 266 bytes (root), and 400 bytes (root+SSE), with separate source maps. The bodies include the expected reachable helper and export modules. Raw command triplets, compiled programs, bundles, and map files are retained in the new consumer tree/records.
+
+I independently rebuilt and staged the exact original broken sibling source/config, compiled the unchanged real `main.lykn`, and ran Deno info, runtime, and browser IIFE. Build, dist and compile exited 0. `info --json` exited 0 with a concrete `missing.js` error node. Runtime and IIFE exited 1 on the actual missing module. This is the real broken-wiring control and preserves the phase distinction; it is not a fake package or second resolver.
+
+## Declarations, package contents, and local ESM checks
+
+The freshly staged package has Deno exports `.` and `./sse`, but generated npm `package.json` exports only `.`. Its three declarations are one-line `export *` stubs. All three declaration hashes exactly match the previously reviewed CRC package. I copied the original CRC-owned `checkjs.deno.json` and surface-Lykn `bad-call.lykn` as the explicitly permitted declaration discriminator. With the same package/workspace mapping and `compilerOptions.checkJs: true`, actual Deno checks of freshly compiled root and root+SSE consumers exited 0. The bad-call consumer compiled with Lykn, then real Deno exited 1 with TS2349: imported root marker is a `String` and has no call signatures. This proves only narrow inferred string typing; it does not prove useful htmx API types or typed SSE event declarations.
+
+No README, LICENSE, or NOTICE file exists in the staged marker package. Upstream license/readme inputs remain external and unmodified; no legal or publication conclusion follows. The missing npm SSE subpath, richer declarations, typed SSE events, and notice distribution remain explicit delivery/Arc05-owned gaps, not silently credited as complete by this narrow package feasibility result.
+
+Pinned Deno `check` on the 19 supported generated module roots (three marker modules plus 16 supported fixture modules) exited 0. A separate direct check of the four browser-root ESM entrypoints exited 1 with TS2307 for `file:///upstream/htmx.esm.js` and `file:///assets/htmx.esm.js`. An additional exploratory 21-root check adding the two delivery ESM bridge modules also exited 1 on the browser-origin `/upstream/htmx.esm.js` import. These are local Deno resolution diagnostics for browser route URLs; no mirror, shimming, or generated edit was used, and they do not imply browser graph failure. The separately retained actual browser ESM observation remains separately bounded.
+
+## Native byte applicability and open rows
+
+The rebuilt source/build bytes are exact; this is applicability, not behavioral inference. The accepted candidate03 HF-02 `native-interop.lykn`, `server.lykn`, and generated `native-interop.js`/`server.js` compare byte-for-byte with the accepted source/output. The HF-01 A request/activation server-stageb, observer, classic and ESM source/build modules match their original frozen candidate01 bytes. All four C06 source/build stream modules match C06. D06 is byte-identical to the final B/D freeze. The full generated build tree is also byte-identical to the assembled candidate, establishing exact receipt-to-module applicability without combining server entrypoints.
+
+- **HF-03:** independently reproduced against this exact composed candidate. The real source member builds and stages; fresh root/SSE-shaped consumers resolve the real sibling helper; the actual broken-sibling consumer fails at its real resolver/runtime/bundle phase. The locked compiler identity is independently established. This is a CRC “reproduced/done” disposition for HF-03's stated technical gate; it does not close the S02 ledger or a larger HF/HB/Arc row automatically.
+- **HF-01:** remains open. A request/activation receipts are bounded positives. B has no native run and the unchanged emitted `serve-file` Promise guard prevents its asset path from serving. C06's single persistent click produced two initial null-cursor GETs and invalid cursor progression; no Drain/ESM completion is inherited. The finite-only C result is separate.
+- **HF-02:** remains accepted only for exact candidate03's four bounded specimens; byte applicability is confirmed. This replay did not rerun native behavior or expand the accepted claim.
+- **HF-04:** remains open. The fresh graph/runtime/IIFE and broken-control facts are reproduced, and D06 native observations apply to unchanged source. The source-level terminal ErrorEvent predicate gap remains in the independent guard; the actual D06 runs happened to satisfy the operator's strict per-run error scans, but those outcomes do not supply the missing source predicate. C/B gaps, cold-import limits, package-form/declaration/notice limits, and browser-route Deno diagnostics remain explicit. No stalled-body timeout runtime proof was performed.
+- **HB01–HB03 / Arc01:** this package replay does not close them. There is no combined router execution. A separate Arc CRC owns the actual receipt discriminator and composition/open-handoff disposition.
+
+The exact mapping of independent generated modules to routes and retained native receipts is in the unchanged author mapping `records/native-applicability-map.md` (author packet SHA-256 `e0b941101954cbb856b43369394e7e9f187a015d470851f537652d7ab5451bf1`). The relevant native receipt hashes are HF-02 `cf86cb6b93246625e8caced5b8180ea93def922ce98d42269f65d524e816a650`, A classic `84f635a06382a221daba96777247d7e44ebea1c0cf93eb40c9349021d8fb0c2f`, A ESM `152053a3ce36357419cd776564c741b28963873492b8acf6ff622e1fb7d93fe3`, C06 failed persistent `6365c96a59535df67e8494ed056a6c77b70acce258514a326d1dc4a789f3567a`, and D06 aggregate `1f6e7b79f14dd8547227cdda9741878b207146bcb87fe329c2f2361b6f78ab8e`. Their exact bounded limits remain in the independent/native records; no new server or browser was started.
+
+## Recordkeeping qualifications
+
+All actual command outputs/exits are retained in `records/`; complete source and consumer inventories/manifests are in the same directory. The source manifest SHA-256 is `95d4de3ddff4aa5eccd25fc7e47832ba1d700d2ef6b3870d5f0badfa5a43c85a`; the consumer/source-broken output manifest SHA-256 is `2dbbbbc9e340a66906b98465d18473d812279ddb242e6306db9de2a0d39d1473`. I attempted one first consumer compile with an incorrect relative log-redirection path; Bash rejected the redirections before the compiler ran. The corrected direct compile then exited 0 and is the retained acceptance invocation; the path error did not change source or output. I also retained an exploratory broad Deno check that added browser ESM bridges and failed on their browser URL; it is not counted as the 19-root supported-module check.

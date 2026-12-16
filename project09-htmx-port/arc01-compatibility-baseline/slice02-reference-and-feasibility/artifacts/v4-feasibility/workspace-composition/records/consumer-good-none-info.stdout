@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "roots": [
+    "file:///private/tmp/lykn-p09-v4-s02-final-workspace.20261216/consumer-good/target/lykn/none.js"
+  ],
+  "modules": [
+    {
+      "kind": "esm",
+      "local": "/private/tmp/lykn-p09-v4-s02-final-workspace.20261216/consumer-good/target/lykn/none.js",
+      "size": 30,
+      "mediaType": "JavaScript",
+      "specifier": "file:///private/tmp/lykn-p09-v4-s02-final-workspace.20261216/consumer-good/target/lykn/none.js"
+    }
+  ],
+  "redirects": {},
+  "npmPackages": {}
+}

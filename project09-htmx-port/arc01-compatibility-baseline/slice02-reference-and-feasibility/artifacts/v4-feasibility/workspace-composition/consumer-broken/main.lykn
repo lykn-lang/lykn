@@ -1,0 +1,2 @@
+(import "@fixture/htmx-broken-sibling-control" (broken-root-marker))
+(console:log broken-root-marker)

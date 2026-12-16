@@ -1,0 +1,101 @@
+(exports bounded-await bounded-json-body)
+
+(async
+  (func bounded-await
+    :args (:any pending :string stage :number milliseconds)
+    :returns :any
+    :body
+      (bind timer (cell null))
+      (bind timeout
+        (new Promise
+          (fn (:any resolve :any reject)
+            (reset! timer
+              (setTimeout
+                (fn ()
+                  (reject
+                    (new DOMException
+                      (template "timeout:" stage)
+                      "TimeoutError")))
+                milliseconds)))))
+      (try
+        (await (Promise:race #a(pending timeout)))
+        (finally (clearTimeout (express timer))))))
+
+(async
+  (func bounded-json-body
+    :args (:any request :string route-name)
+    :returns :any
+    :body
+      (bind body-stream request:body)
+      (if (not body-stream)
+        (throw (new TypeError (template route-name ": missing request body"))))
+      (bind reader (body-stream:getReader))
+      (bind decoder (new TextDecoder))
+      (bind text (cell ""))
+      (bind reading-done (cell false))
+      (bind parsed (cell null))
+      (bind read-error (cell null))
+      (bind cleanup-errors (array))
+      (bind timer (cell null))
+      (bind read-body
+        (async
+          (func read-body
+            :returns :string
+            :body
+              (while (not (express reading-done))
+                (bind next (await (reader:read)))
+                (if next:done
+                  (reset! reading-done true)
+                  (reset! text
+                    (+ (express text)
+                      (decoder:decode next:value (obj :stream true))))))
+              (reset! text (+ (express text) (decoder:decode)))
+              (express text))))
+      (bind deadline
+        (new Promise
+          (fn (:any resolve :any reject)
+            (reset! timer
+              (setTimeout
+                (fn ()
+                  (reject
+                    (new DOMException
+                      (template route-name ": receipt body deadline exceeded")
+                      "TimeoutError")))
+                5000)))))
+      (try
+        (reset! parsed
+          (JSON:parse
+            (await (Promise:race #a((read-body) deadline)))))
+        (catch error
+          (reset! read-error error)
+          (try
+            (await
+              (bounded-await
+                (reader:cancel error)
+                (template route-name " reader-cancel-settlement")
+                1000))
+            (catch cancel-error
+              (cleanup-errors:push
+                (obj :stage "reader-cancel" :name cancel-error:name
+                  :message cancel-error:message))))
+          null)
+        (finally
+          (clearTimeout (express timer))
+          (try
+            (reader:releaseLock)
+            (catch release-error
+              (cleanup-errors:push
+                (obj :stage "reader-release-lock" :name release-error:name
+                  :message release-error:message))))))
+      (if (express read-error)
+        (do
+          (Reflect:set (express read-error) "readerCleanupErrors" cleanup-errors)
+          (throw (express read-error)))
+        null)
+      (if (> cleanup-errors:length 0)
+        (throw
+          (new Error
+            (template route-name ": receipt reader cleanup failed: "
+              (JSON:stringify cleanup-errors))))
+        null)
+      (express parsed)))

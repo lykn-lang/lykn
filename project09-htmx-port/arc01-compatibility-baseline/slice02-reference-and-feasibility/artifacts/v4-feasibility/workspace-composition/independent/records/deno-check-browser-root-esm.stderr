@@ -1,0 +1,13 @@
+Check target/lykn/build/htmx-fixture/esm-entry.js
+Check target/lykn/build/htmx-fixture/delivery-esm-entry.js
+Check target/lykn/build/htmx-fixture/racehistory-esm-entry.js
+Check target/lykn/build/htmx-fixture/streams-esm-entry.js
+TS2307 [ERROR]: Cannot find module 'file:///upstream/htmx.esm.js'.
+    at file:///private/tmp/lykn-p09-v4-s02-crc-final-replay.20261216/source-workspace/target/lykn/build/htmx-fixture/esm-entry.js:2:18
+
+TS2307 [ERROR]: Cannot find module 'file:///assets/htmx.esm.js'.
+    at file:///private/tmp/lykn-p09-v4-s02-crc-final-replay.20261216/source-workspace/target/lykn/build/htmx-fixture/streams-esm-entry.js:1:18
+
+Found 2 errors.
+
+error: Type checking failed.

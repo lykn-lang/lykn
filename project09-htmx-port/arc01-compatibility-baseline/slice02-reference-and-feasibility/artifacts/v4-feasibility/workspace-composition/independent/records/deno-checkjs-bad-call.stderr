@@ -1,0 +1,8 @@
+Check target/lykn/bad-call.js
+TS2349 [ERROR]: This expression is not callable.
+  Type 'String' has no call signatures.
+rootMarker();
+~~~~~~~~~~
+    at file:///private/tmp/lykn-p09-v4-s02-crc-final-replay.20261216/consumer-good/target/lykn/bad-call.js:2:1
+
+error: Type checking failed.

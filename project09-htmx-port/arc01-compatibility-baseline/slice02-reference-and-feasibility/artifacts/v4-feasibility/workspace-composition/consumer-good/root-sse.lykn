@@ -1,0 +1,4 @@
+(import "@fixture/htmx-feasibility" (root-marker))
+(import "@fixture/htmx-feasibility/sse" (sse-marker))
+(console:log root-marker)
+(console:log sse-marker)

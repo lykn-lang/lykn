@@ -1,0 +1,4 @@
+{
+  "workspace": ["./target/packages/htmx-feasibility"],
+  "compilerOptions": {"checkJs": true}
+}

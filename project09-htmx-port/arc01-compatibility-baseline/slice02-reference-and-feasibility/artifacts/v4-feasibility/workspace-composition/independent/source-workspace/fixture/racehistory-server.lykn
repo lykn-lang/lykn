@@ -1,0 +1,383 @@
+(bind port 8115)
+(import
+  "./receipt-body-reader.js"
+  ((alias bounded-await bounded-await) (alias bounded-json-body bounded-receipt-json)))
+(bind upstream-root "/private/tmp/lykn-p09-v4-plan.O7fjWypm/upstream/dist")
+(bind receipts (array))
+(bind server-events (array))
+(bind sequence (cell 0))
+(bind release-a (cell null))
+(bind gate-state (cell "held"))
+(bind held-a (new Promise (fn (:any resolve) (reset! release-a resolve))))
+(bind resolve-late-attempt (cell null))
+(bind late-attempt-promise
+  (new Promise (fn (:any resolve) (reset! resolve-late-attempt resolve))))
+
+(func response
+  :args (:string body :string content-type :number status)
+  :returns :object
+  :body
+    (new Response body
+      (obj :status status
+        :headers (new Headers #a(
+          #a("Content-Type" content-type)
+          #a("Cache-Control" "no-store, max-age=0"))))))
+
+(func json-response
+  :args (:any value :number status)
+  :returns :object
+  :body (response (JSON:stringify value) "application/json; charset=utf-8" status))
+
+(func history-pane
+  :args (:string state :string flow-id :string mode)
+  :returns :string
+  :body
+    (if
+      (= state "one")
+      (template
+        "<main id=\"history-pane\" hx-history-elt><h2>history-one</h2><button id=\"history-to-two\" hx-get=\"/history/two?flowId="
+        flow-id
+        "&amp;mode="
+        mode
+        "\" hx-target=\"#history-pane\" hx-select=\"#history-pane\" hx-swap=\"outerHTML\" hx-push-url=\"true\">Open two</button></main>")
+      (template
+        "<main id=\"history-pane\" hx-history-elt><h2>history-two</h2><button id=\"history-to-one\" hx-get=\"/history/one?flowId="
+        flow-id
+        "&amp;mode="
+        mode
+        "\" hx-target=\"#history-pane\" hx-select=\"#history-pane\" hx-swap=\"outerHTML\" hx-push-url=\"true\">Open one</button></main>")))
+
+(func full-history-page
+  :args (:string state :string flow-id :string mode)
+  :returns :string
+  :body
+    (template
+      "<!doctype html><html><head><meta charset=\"utf-8\"><title>racehistory</title></head><body data-run-id=\""
+      flow-id
+      "\" data-mode=\""
+      mode
+      "\"><h1>History control</h1><nav><a href=\"/racehistory/"
+      mode
+      "?flowId="
+      flow-id
+      "\">Race</a></nav><p id=\"racehistory-status\">starting</p><p id=\"observer-status\">starting</p><pre id=\"racehistory-log\"></pre><aside id=\"history-sibling\">stable-history-sibling</aside>"
+      (history-pane state flow-id mode)
+      (if
+        (= mode "classic")
+        "<script type=\"module\" src=\"/browser/racehistory-classic-entry.js\"></script>"
+        "<script type=\"module\" src=\"/browser/racehistory-esm-entry.js\"></script>")
+      "</body></html>"))
+
+(func race-page
+  :args (:string mode :string flow-id)
+  :returns :string
+  :body
+    (template
+      "<!doctype html><html><head><meta charset=\"utf-8\"><title>racehistory</title></head><body data-run-id=\""
+      flow-id
+      "\" data-mode=\""
+      mode
+      "\"><h1>Replace race control</h1><nav><a href=\"/history/one?flowId="
+      flow-id
+      "&amp;mode="
+      mode
+      "\">History</a></nav><p id=\"racehistory-status\">starting</p><p id=\"observer-status\">starting</p><pre id=\"racehistory-log\"></pre><div id=\"race\"><button id=\"race-a\" hx-get=\"/racehistory/a?flowId="
+      flow-id
+      "&amp;requestId="
+      flow-id
+      "-a\" hx-sync=\"#race:replace\" hx-target=\"#race-result\">Request A</button><button id=\"race-b\" hx-get=\"/racehistory/b?flowId="
+      flow-id
+      "&amp;requestId="
+      flow-id
+      "-b\" hx-sync=\"#race:replace\" hx-target=\"#race-result\">Request B</button></div><section id=\"race-result\">race-before</section><aside id=\"race-sibling\">stable-race-sibling</aside>"
+      (if
+        (= mode "classic")
+        "<script type=\"module\" src=\"/browser/racehistory-classic-entry.js\"></script>"
+        "<script type=\"module\" src=\"/browser/racehistory-esm-entry.js\"></script>")
+      "</body></html>"))
+
+(func record
+  :args (:any request :any url)
+  :returns :object
+  :body
+    (swap! sequence (fn (:number value) (+ value 1)))
+    (bind entry
+          (obj :sequence (express sequence)
+               :method request:method
+               :path url:pathname
+               :query url:search
+               :flowId (url:searchParams:get "flowId")
+               :requestId (url:searchParams:get "requestId")
+               :hxRequest (request:headers:get "HX-Request")
+               :hxHistoryRestoreRequest
+                 (request:headers:get "HX-History-Restore-Request")
+               :hxRequestType (request:headers:get "HX-Request-Type")
+               :hxCurrentUrl (request:headers:get "HX-Current-URL")
+               :accept (request:headers:get "Accept")))
+    (server-events:push entry)
+    entry)
+
+(async
+  (func serve-file
+  :args (:string path :string content-type)
+  :returns :promise
+  :body
+    (response (await (Deno:readTextFile path)) content-type 200)))
+
+(func route-health
+  :args (:any request :any url :any entry)
+  :returns :object
+  :body (response "racehistory-ready" "text/plain; charset=utf-8" 200))
+
+(func route-root
+  :args (:any request :any url :any entry)
+  :returns :object
+  :body
+    (Reflect:set entry "responseStatus" 200)
+    (response
+      "<a href=\"/racehistory/classic\">classic race</a> <a href=\"/racehistory/esm\">esm race</a>"
+      "text/html; charset=utf-8"
+      200))
+
+(func route-classic
+  :args (:any request :any url :any entry)
+  :returns :object
+  :body
+    (response (race-page "classic" (crypto:randomUUID)) "text/html; charset=utf-8" 200))
+
+(func route-esm
+  :args (:any request :any url :any entry)
+  :returns :object
+  :body (response (race-page "esm" (crypto:randomUUID)) "text/html; charset=utf-8" 200))
+
+(func route-history-one
+  :args (:any request :any url :any entry)
+  :returns :object
+  :body
+    (Reflect:set entry "responseStatus" 200)
+    (response
+      (full-history-page
+        "one"
+        (?? (url:searchParams:get "flowId") (crypto:randomUUID))
+        (?? (url:searchParams:get "mode") "classic"))
+      "text/html; charset=utf-8"
+      200))
+
+(func route-history-two
+  :args (:any request :any url :any entry)
+  :returns :object
+  :body
+    (Reflect:set entry "responseStatus" 200)
+    (response
+      (full-history-page
+        "two"
+        (?? (url:searchParams:get "flowId") "missing-flow")
+        (?? (url:searchParams:get "mode") "classic"))
+      "text/html; charset=utf-8"
+      200))
+
+(async
+  (func route-race-a
+    :args (:any request :any url :any entry)
+    :returns :object
+    :body
+      (reset! gate-state "held")
+      (receipts:push (obj :kind "A-entered" :entry entry))
+      (bind timeout-id (setTimeout
+        (fn
+          ()
+          (if
+            (= (express gate-state) "held")
+            (do
+              (reset! gate-state "timeout-cleanup")
+              ((express release-a) "timeout-cleanup"))
+            null))
+        8000))
+      (bind release-result (await held-a))
+      (clearTimeout timeout-id)
+      (receipts:push (obj :kind "A-timeout-cleared" :gateState (express gate-state)))
+      (bind late-response
+        (if
+          (= release-result "released-by-browser-after-B-dom")
+          (response "A-response" "text/html; charset=utf-8" 200)
+          (response "A-gate-timeout-cleanup" "text/plain; charset=utf-8" 504)))
+      (Reflect:set entry "responseStatus" late-response:status)
+      (bind late-event
+        (obj
+          :kind "A-late-response-attempt"
+          :gateState (express gate-state)
+          :flowId entry:flowId
+          :requestId entry:requestId
+          :responseStatus late-response:status
+          :time (Date:now)))
+      (receipts:push (obj :lateAttempt late-event :entry entry))
+      ((express resolve-late-attempt) late-event)
+      late-response))
+
+(func route-race-b
+  :args (:any request :any url :any entry)
+  :returns :object
+  :body
+    (Reflect:set entry "responseStatus" 200)
+    (response "B-response" "text/html; charset=utf-8" 200))
+
+(func route-release-a
+  :args (:any request :any url :any entry)
+  :returns :object
+  :body
+    (if (= (express gate-state) "held")
+      (do
+        (reset! gate-state "released-by-browser-after-B-dom")
+        ((express release-a) "released-by-browser-after-B-dom"))
+      null)
+    (receipts:push (obj :kind "A-release" :entry entry))
+    (Reflect:set entry "responseStatus" 200)
+      (json-response
+      (obj
+        :ack true
+        :flowId (url:searchParams:get "flowId")
+        :gateState (express gate-state))
+      200))
+
+(async
+  (func route-race-late-attempt
+    :args (:any request :any url :any entry)
+    :returns :object
+    :body
+      (try
+        (bind late-event
+          (await
+              (bounded-await late-attempt-promise "A-late-attempt" 8000)))
+        (if (= late-event:flowId (url:searchParams:get "flowId"))
+          (do
+            (Reflect:set entry "responseStatus" 200)
+            (json-response (obj :ack true :lateAttempt late-event) 200))
+          (do
+            (Reflect:set entry "responseStatus" 409)
+            (json-response
+              (obj :ack false :reason "flow-id-mismatch" :lateAttempt late-event)
+              409)))
+        (catch error
+          (Reflect:set entry "responseStatus" 408)
+          (json-response
+            (obj
+              :ack false
+              :errorName error:name
+              :error error:message
+              :gateState (express gate-state))
+            408)))))
+
+(async
+  (func route-receipt
+  :args (:any request :any url :any entry)
+  :returns :object
+  :body
+    (try
+      (bind value (await (bounded-receipt-json request "racehistory-receipt")))
+      (receipts:push (obj :kind "browser" :value value :entry entry))
+      (Reflect:set entry "responseStatus" 200)
+      (json-response (obj :ack true :sequence (express sequence)) 200)
+      (catch error
+        (bind status (if (= error:name "TimeoutError") 408 400))
+        (receipts:push
+          (obj
+            :kind "browser-receipt-error"
+            :name error:name
+            :message error:message
+            :readerCleanupErrors (?? error:readerCleanupErrors null)
+            :entry entry))
+        (Reflect:set entry "responseStatus" status)
+        (json-response
+          (obj :ack false :errorName error:name :error error:message)
+          status)))))
+
+(func route-receipts
+  :args (:any request :any url :any entry)
+  :returns :object
+  :body
+    (Reflect:set entry "responseStatus" 200)
+    (json-response
+      (obj :events server-events :receipts receipts :sequence (express sequence))
+      200))
+
+(bind handlers
+      (obj :health route-health
+           :root route-root
+           :classic route-classic
+           :esm route-esm
+           :history-one route-history-one
+           :history-two route-history-two
+           :race-a route-race-a
+           :race-b route-race-b
+           :release-a route-release-a
+           :race-late-attempt route-race-late-attempt
+           :receipt route-receipt
+           :receipts route-receipts))
+
+(async
+  (func handle-request
+    :args (:any request)
+    :returns :object
+    :body
+      (bind url (new URL request:url))
+      (bind entry (record request url))
+      (bind path url:pathname)
+      (bind handler-key
+        (if
+          (= path "/health")
+          "health"
+          (if
+            (= path "/")
+            "root"
+            (if
+              (= path "/racehistory/classic")
+              "classic"
+              (if (= path "/racehistory/esm") "esm"
+          (if (= path "/history/one") "historyOne"
+            (if (= path "/history/two") "historyTwo"
+              (if (= path "/racehistory/a") "raceA"
+                (if (= path "/racehistory/b") "raceB"
+                  (if (= path "/racehistory/release-a") "releaseA"
+                    (if (= path "/racehistory/late-attempt") "raceLateAttempt"
+                      (if
+                        (= path "/racehistory/receipt")
+                        "receipt"
+                        (if
+                          (= path "/racehistory/receipts")
+                          "receipts"
+                          "asset")))))))))))))
+      (if (= handler-key "asset")
+        (if (= path "/upstream/htmx.js")
+          (await
+            (serve-file
+              (template upstream-root "/htmx.js")
+              "text/javascript; charset=utf-8"))
+          (if (= path "/upstream/htmx.esm.js")
+            (await
+              (serve-file
+                (template upstream-root "/htmx.esm.js")
+                "text/javascript; charset=utf-8"))
+            (if (= path "/upstream/hx-sse.js")
+              (await
+                (serve-file
+                  (template upstream-root "/ext/hx-sse.js")
+                  "text/javascript; charset=utf-8"))
+              (if (= path "/browser/racehistory-observer.js")
+                (await
+                  (serve-file
+                    "target/lykn/build/htmx-fixture/racehistory-observer.js"
+                    "text/javascript; charset=utf-8"))
+                (if (= path "/browser/racehistory-classic-entry.js")
+                  (await
+                    (serve-file
+                      "target/lykn/build/htmx-fixture/racehistory-classic-entry.js"
+                      "text/javascript; charset=utf-8"))
+                  (if (= path "/browser/racehistory-esm-entry.js")
+                    (await
+                      (serve-file
+                        "target/lykn/build/htmx-fixture/racehistory-esm-entry.js"
+                        "text/javascript; charset=utf-8"))
+                    (response "not found" "text/plain; charset=utf-8" 404)))))))
+        ((get handlers handler-key) request url entry))))
+
+(Deno:serve (obj :hostname "127.0.0.1" :port port) handle-request)

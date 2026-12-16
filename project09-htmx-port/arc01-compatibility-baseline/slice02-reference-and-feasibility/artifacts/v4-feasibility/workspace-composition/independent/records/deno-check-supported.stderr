@@ -1,0 +1,25 @@
+Check target/lykn/build/htmx-feasibility/helper.js
+Check target/lykn/build/htmx-feasibility/mod.js
+Check target/lykn/build/htmx-feasibility/sse.js
+Check target/lykn/build/htmx-fixture/browser-observer.js
+Check target/lykn/build/htmx-fixture/classic-entry.js
+Check target/lykn/build/htmx-fixture/delivery-classic-entry.js
+Check target/lykn/build/htmx-fixture/delivery-esm-bridge-a.js
+Check target/lykn/build/htmx-fixture/delivery-esm-bridge-b.js
+Check target/lykn/build/htmx-fixture/delivery-negative-entry.js
+Check target/lykn/build/htmx-fixture/delivery-observer.js
+Check target/lykn/build/htmx-fixture/delivery-server.js
+Check target/lykn/build/htmx-fixture/native-interop.js
+Check target/lykn/build/htmx-fixture/racehistory-classic-entry.js
+Check target/lykn/build/htmx-fixture/racehistory-observer.js
+Check target/lykn/build/htmx-fixture/racehistory-server.js
+Check target/lykn/build/htmx-fixture/receipt-body-reader.js
+Check target/lykn/build/htmx-fixture/server-stageb.js
+Check target/lykn/build/htmx-fixture/server-streams.js
+Check target/lykn/build/htmx-fixture/server.js
+Check target/lykn/build/htmx-fixture/streams-classic-entry.js
+Check target/lykn/build/htmx-fixture/streams-observer.js
+TS2307 [ERROR]: Cannot find module 'file:///upstream/htmx.esm.js'.
+    at file:///private/tmp/lykn-p09-v4-s02-crc-final-replay.20261216/source-workspace/target/lykn/build/htmx-fixture/delivery-esm-bridge-a.js:1:18
+
+error: Type checking failed.

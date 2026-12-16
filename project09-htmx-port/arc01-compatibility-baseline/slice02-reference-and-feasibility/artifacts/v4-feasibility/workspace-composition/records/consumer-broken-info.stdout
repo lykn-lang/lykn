@@ -1,0 +1,64 @@
+{
+  "version": 1,
+  "roots": [
+    "file:///private/tmp/lykn-p09-v4-s02-final-workspace.20261216/consumer-broken/target/lykn/main.js"
+  ],
+  "modules": [
+    {
+      "kind": "esm",
+      "dependencies": [
+        {
+          "specifier": "@fixture/htmx-broken-sibling-control",
+          "code": {
+            "specifier": "file:///private/tmp/lykn-p09-v4-s02-final-workspace.20261216/consumer-broken/target/packages/htmx-broken-sibling-control/mod.js",
+            "span": {
+              "start": {
+                "line": 0,
+                "character": 31
+              },
+              "end": {
+                "line": 0,
+                "character": 69
+              }
+            }
+          }
+        }
+      ],
+      "local": "/private/tmp/lykn-p09-v4-s02-final-workspace.20261216/consumer-broken/target/lykn/main.js",
+      "size": 102,
+      "mediaType": "JavaScript",
+      "specifier": "file:///private/tmp/lykn-p09-v4-s02-final-workspace.20261216/consumer-broken/target/lykn/main.js"
+    },
+    {
+      "specifier": "file:///private/tmp/lykn-p09-v4-s02-final-workspace.20261216/consumer-broken/target/packages/htmx-broken-sibling-control/missing.js",
+      "error": "Module not found \"file:///private/tmp/lykn-p09-v4-s02-final-workspace.20261216/consumer-broken/target/packages/htmx-broken-sibling-control/missing.js\"."
+    },
+    {
+      "kind": "esm",
+      "dependencies": [
+        {
+          "specifier": "./missing.js",
+          "code": {
+            "specifier": "file:///private/tmp/lykn-p09-v4-s02-final-workspace.20261216/consumer-broken/target/packages/htmx-broken-sibling-control/missing.js",
+            "span": {
+              "start": {
+                "line": 0,
+                "character": 28
+              },
+              "end": {
+                "line": 0,
+                "character": 42
+              }
+            }
+          }
+        }
+      ],
+      "local": "/private/tmp/lykn-p09-v4-s02-final-workspace.20261216/consumer-broken/target/packages/htmx-broken-sibling-control/mod.js",
+      "size": 123,
+      "mediaType": "JavaScript",
+      "specifier": "file:///private/tmp/lykn-p09-v4-s02-final-workspace.20261216/consumer-broken/target/packages/htmx-broken-sibling-control/mod.js"
+    }
+  ],
+  "redirects": {},
+  "npmPackages": {}
+}
