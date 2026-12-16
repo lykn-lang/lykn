@@ -1,6 +1,6 @@
 # Arc01 — Compiler control flow and references
 
-Status: active; version 1.2. S01 closed, S02 next under the execution authority below. Governed by the
+Status: active; version 1.3. S01 closed, S02 open under the execution authority below. Governed by the
 [project plan](../project-plan.md), [assessment](../artifacts/assessment-and-design.md)
 and [arc ledger](ledger.md). Source baseline: `release/0.6.x` at
 `c12e0da7373079be16b7f06a6cf45687a486242c`, assigned source home
@@ -24,7 +24,8 @@ baseline `28d1e050a36a82c6ee5f4fc3f08737a522fae30d`. CC exclusively owns both
 indexes during implementation, yielding stable committed candidates to CDC.
 CDC owns Project12 planning; unrelated shared planning edits are preserved.
 S01 assignment `slice01-abrupt-tail-completion/cc-prompt.md` is accepted at
-source dd3f45ad / Book222035bf. S02 will be issued after its complete open set.
+source dd3f45ad / Book222035bf, planning close2cab2701. Current assignment:
+`slice02-try-guard-roles/cc-prompt.md`, with those paired baselines.
 Candidate acceptance is distinct from integration/release. Later slice
 baselines are the paired accepted predecessor commits, revalidated at handoff.
 
@@ -108,6 +109,11 @@ on the same accepted compiler build. Retain independently verified Book passages
 and remaining broader-discovery owners before closing this arc.
 
 ## Version history
+
+- 2026-12-16 v1.3: Opened S02 with complete native classifier/emitter role
+  recipe, maintained-route and nested consumed negatives, six paired Book
+  pages including the explicit S01 receiving obligation, and proven tool
+  versions/permission requirements. Contract and endpoint unchanged.
 
 - 2026-12-16 v1.2: S01 independently closed8/8 at source dd3f45ad /
   Book222035bf. Native Book execution refined S02's source recipe to include
