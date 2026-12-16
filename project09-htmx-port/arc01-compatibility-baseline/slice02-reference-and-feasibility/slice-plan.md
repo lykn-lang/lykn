@@ -2,7 +2,7 @@
 project: project09-htmx-port
 arc: arc01-compatibility-baseline
 status: active
-version: "1.12"
+version: "1.13"
 depends-on: [slice01-upstream-contract]
 ---
 
@@ -128,9 +128,12 @@ inspect changed relative planning links and anchors directly.
 
 ## Autonomous execution preflight
 
-Current review: B iteration04 and C iteration05 are frozen with remaining
-static blockers. Original [delivery cells](cc-prompt-delivery-batch.md) are
-being authored; one final fifth refinement is held for consolidated correction.
+Current review: [final refinement06](cc-prompt-iteration06.md) is issued after
+B source, C05 persistent guard and initial D ESM native cleanup findings.
+A request/activation and isolated C05 finite observations remain positive;
+D classic and negative/recovery are positive, ESM is partial and failed cleanup.
+No HF/HB row closes through these partial results. Same approved authors own
+new disjoint B/D and C roots, preserving all prior attempts and the final cap.
 The Operator requested continuation “for the rest of the arc in the same
 Autonomous Mode with Sol 6.1/high and Luna 6/high.” Endpoint: independently
 reviewed Slice02 and Arc01 composition/closure/retrospectives; stop before
@@ -142,9 +145,9 @@ integration, push or publication. Existing five-refinement cap remains.
 | --- | --- | --- |
 | CDC | `/root/htmx_v4_cdc` | Requested GPT-6.1 Sol/high; canonical Project09 mutation/index owner |
 | CC, iterations01–02 | `/root/htmx_v4_cdc/v4_feasibility_cc` | Explicit GPT-6 Luna/high dispatch; now quiescent, prior roots preserved |
-| CC, request and race/history | `/root/htmx_v4_cdc/v4_feasibility_cc_fresh` | Explicit GPT-6 Luna/high dispatch; new owned iteration04 scratch; same model/effort approval |
-| CC, finite/persistent streams | `/root/htmx_v4_cdc/v4_streams_cc` | Explicit GPT-6 Luna/high fork-none dispatch; distinct owned iteration05 stream root; failed iteration04 frozen; no overlap or server authority |
-| CC, original delivery cells | `/root/htmx_v4_cdc/v4_delivery_cc` | Explicit GPT-6 Luna/high fork-none dispatch; distinct delivery root, no overlap or server/browser authority |
+| CC, B and D final refinement | `/root/htmx_v4_cdc/v4_feasibility_cc_fresh` | Explicit GPT-6 Luna/high dispatch; new owned bd.iteration06.20261216 root, no canonical/server/browser authority |
+| CC, finite/persistent streams | `/root/htmx_v4_cdc/v4_streams_cc` | Explicit GPT-6 Luna/high fork-none dispatch; new owned streams.iteration06.20261216 root, prior freezes preserved; no overlap or server authority |
+| CC, original delivery cells | `/root/htmx_v4_cdc/v4_delivery_cc` | Explicit GPT-6 Luna/high fork-none dispatch; original delivery freeze preserved, now quiescent; corrections assigned to B/D author |
 | CRC | `/root/htmx_v4_cdc/v4_feasibility_crc` | Explicit GPT-6 Luna/high dispatch; separate reviewer scratch and independent verification; no fixes |
 | Browser operator | `/root` | Exclusive fresh in-app-browser tabs, native observations and receipts |
 
@@ -364,3 +367,8 @@ HF-01/03/04 and HB rows remain open pending complete reconciliation/composition.
   are refinement passes, not planned batches: 02–05 consumed four after initial
   v4 issue01. No cap expansion. CRC separately released immutable C05 finite-only
   observation, never persistent/Drain or full-C acceptance; root owns IAB.
+
+- 2026-12-16 v1.13 — Issue final fifth refinement06 in separate B/D and C roots.
+  Preserve initial D native mixed disposition and all B/C source findings;
+  require exact native cleanup before terminal receipt/label and complete
+  before/after inventories with external metadata. No HF/HB status changes.

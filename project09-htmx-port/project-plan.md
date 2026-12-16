@@ -1,7 +1,7 @@
 ---
 project: project09-htmx-port
 status: active
-version: "1.48"
+version: "1.49"
 planned-release: null
 depends-on: []
 blocks: []
@@ -54,7 +54,7 @@ The retarget research inspected `release/0.6.x` at `6f1376ba`. The release
 worktree observed during reconciliation was at `c12e0da7373079be16b7f06a6cf45687a486242c`.
 Check ownership, current source state and compiler identity again before
 issuing implementation. **Arc01 Slice01 is statically closed; Slice02
-iteration04 is active after Stage B source rejection before runtime.** Its candidate03 native HF-02 four-specimen
+final refinement06 is active after independent source/native findings.** Its candidate03 native HF-02 four-specimen
 proof is independently accepted at local commit
 b35f62dfef0c5e5001bf50c5db1f16ad45544377. The actual upstream controls,
 final package/workspace proof and separate arc composition remain open.
