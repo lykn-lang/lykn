@@ -43,6 +43,49 @@ const fixture = (name) =>
     new URL(`../../crates/lykn-cli/tests/fixtures/${name}`, import.meta.url),
   );
 
+Deno.test("generator body redeclarations preserve hoisting and guard ownership", async (t) => {
+  const source = await fixture("generator-body-hoist.lykn");
+  const controls = await fixture("generator-body-hoist-controls.lykn");
+  for (const [name, compiler] of [["public", lykn], ["browser", browserCompileLykn]]) {
+    await t.step(name, async () => {
+      resetMacros();
+      try {
+        const generated = compiler(source);
+        assertStringIncludes(generated, "function* owned(rawArg");
+        const lines = (await execute(generated)).trimEnd().split("\n");
+        assertEquals(lines.slice(0, 6), [
+          'before-next ["setup"]',
+          'first {"value":[7,13,"receiver",1],"done":false}',
+          'second {"value":[19,17],"done":false}',
+          'simple [{"value":9,"done":false},{"value":21,"done":false}]',
+          'function {"value":["function",11],"done":false}',
+          'function-var {"value":[23,11],"done":false}',
+        ]);
+        assertEquals(lines[6], "invalid-error TypeError owned: arg 'branch' expected object, got string");
+        assertEquals(lines[7], 'invalid-events ["setup"]');
+        resetMacros();
+        const controlOutput = compiler(controls);
+        assertStringIncludes(controlOutput, "function* restVar(rawArg");
+        assertStringIncludes(controlOutput, "async function* asyncVar(rawArg");
+        assertEquals(
+          await execute(controlOutput),
+          [
+            'rest [{"value":[8,2],"done":false},{"value":12,"done":false}]',
+            'cancel {"value":77,"done":true}',
+            "throw stop",
+            'async-first {"value":[7,13],"done":false}',
+            'async-second {"value":[20,17],"done":false}',
+            'events ["setup","setup","setup","body"]',
+            "",
+          ].join("\n"),
+        );
+      } finally {
+        resetMacros();
+      }
+    });
+  }
+});
+
 Deno.test("generator typed object formals preserve call and resume boundaries", async (t) => {
   const source = await fixture("generator-formal-boundaries.lykn");
   const keySource = await fixture("generator-computed-key.lykn");
@@ -211,7 +254,8 @@ Deno.test("generator typed object formals preserve call and resume boundaries", 
         const holds = compiler(await fixture("generator-formal-holds.lykn"));
         assertStringIncludes(holds, "function* defaulted(rawArg");
         assertStringIncludes(holds, "function* withRest(rawArg");
-        for (const name of ["throughIterator", "bodyCollision"]) {
+        assertStringIncludes(holds, "function* bodyCollision(rawArg");
+        for (const name of ["throughIterator"]) {
           assertEquals(holds.includes(`function* ${name}(rawArg`), false);
         }
         assertEquals(
@@ -375,6 +419,28 @@ Deno.test("generator typed object fragment stages its original callable", async 
     assertEquals(
       await execute(restGenerated),
       '{"value":[7,[4,5],3],"done":false}\n',
+    );
+    resetMacros();
+    const hoistExpression = read(`(genfn
+      ((object (alias :object selection (object :number leaf)))
+       (default :function read-leaf (=> () leaf)))
+      (kernel:var leaf)
+      (yield (array leaf (read-leaf)))
+      (kernel:= leaf 12)
+      (yield (array leaf (read-leaf))))`)[0];
+    const hoistExpanded = expandExpr(hoistExpression, new Set(["selection"]));
+    const hoistForms = Array.isArray(hoistExpanded) ? [...hoistExpanded] : [hoistExpanded];
+    const hoistCallable = hoistForms.pop();
+    const hoistProgram = read(`(const selection 5)
+      (const read-hoist pending)
+      (const iterator (read-hoist (object (selection (object (leaf 7))))))
+      (console:log (JSON:stringify (array (iterator:next) (iterator:next))))`);
+    hoistProgram[1].values[2] = hoistCallable;
+    const hoistGenerated = compile([...hoistForms, ...hoistProgram]);
+    assertStringIncludes(hoistGenerated, "function* (rawArg");
+    assertEquals(
+      await execute(hoistGenerated),
+      '[{"value":[7,7],"done":false},{"value":[12,7],"done":false}]\n',
     );
     resetMacros();
     const discardExpression = read(`(genfn

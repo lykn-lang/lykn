@@ -509,7 +509,7 @@ function generatorHasRest(node) {
 }
 
 // Plan all edits against the original writer snapshot before changing any node.
-function liveGeneratorUses(callable, paramsIndex, projection, owner) {
+function liveGeneratorUses(callable, paramsIndex, projection, owner, bodyOwnedIds) {
   const ids = new Set(projection.bindings.filter((binding) => binding.region === owner.parameterRegion)
     .map((binding) => binding.id));
   const atSource = (path) => path.reduce((node, index) => node?.type === "list" ? node.values[index] : undefined, callable);
@@ -520,7 +520,8 @@ function liveGeneratorUses(callable, paramsIndex, projection, owner) {
     item.role === "value" && item.exactName === "eval")) return null;
   const grouped = new Map();
   for (const item of body) {
-    if (!ids.has(item.bindingId) || !["value", "write"].includes(item.role)) continue;
+    if (!ids.has(item.bindingId) || bodyOwnedIds.has(item.bindingId) ||
+      !["value", "write"].includes(item.role)) continue;
     const key = JSON.stringify(item.sourcePath);
     const group = grouped.get(key) ?? [];
     group.push(item);
@@ -567,6 +568,80 @@ function liveGeneratorUses(callable, paramsIndex, projection, owner) {
   return { ids, edits };
 }
 
+// Prove only scalar statement vars and unique direct functions. Keep their
+// declarations in the generator body so the engine performs hoisting.
+function generatorBodyOverlaps(callable, projection, owner, body, parameters) {
+  const byParameterKey = new Map();
+  for (const parameter of parameters) {
+    for (const declaration of parameter.declarations) {
+      if (declaration.declarationKind !== "parameter") continue;
+      const key = decodeIdentifierEscapes(declaration.emittedName);
+      const previous = byParameterKey.get(key);
+      byParameterKey.set(key, previous === undefined || previous === parameter ? parameter : null);
+    }
+  }
+  const byId = new Map(projection.bindings.map((binding) => [binding.id, binding]));
+  const atWriter = (path) => path?.reduce((node, part) => node?.[part], projection.writerAst);
+  const atSource = (path) => path?.reduce((node, part) =>
+    node?.type === "list" ? node.values[part] : undefined, callable);
+  const withinBody = (id) => {
+    let region = projection.regions[id];
+    while (region) {
+      if (region.id === body.id) return true;
+      region = region.parent === null ? null : projection.regions[region.parent];
+    }
+    return false;
+  };
+  const overlaps = new Map();
+  for (const declaration of projection.occurrences) {
+    if (declaration.role !== "declaration" || declaration.declarationKind === "parameter" ||
+      projection.regions[declaration.syntaxRegion]?.callable !== owner.id ||
+      !withinBody(declaration.syntaxRegion)) continue;
+    if (declaration.syntaxRegion !== body.id && declaration.declarationKind !== "var") continue;
+    const parameter = byParameterKey.get(decodeIdentifierEscapes(declaration.emittedName));
+    if (parameter === undefined) continue;
+    if (parameter === null) return null;
+    const binding = byId.get(declaration.bindingId);
+    if (!binding || declaration.exactName !== parameter.name ||
+      binding.id !== parameter.id && !(parameter.coupledWith ?? []).includes(binding.id)) return null;
+    const previous = overlaps.get(parameter.id);
+    if (previous && (previous.bindingId !== binding.id ||
+      previous.kinds.includes(declaration.declarationKind))) return null;
+    const name = atWriter(declaration.astPath);
+    const source = atSource(declaration.sourcePath);
+    if (name?.type !== "Identifier" || name.name !== declaration.emittedName ||
+      source?.type !== "atom" || source.value !== declaration.exactName) return null;
+    if (declaration.declarationKind === "var") {
+      const path = declaration.declaratorAstPath;
+      const declarator = path && atWriter(path);
+      if (!path || path.at(-2) !== "declarations" || declarator?.type !== "VariableDeclarator" ||
+        declarator.id !== name || !isDeclarationPosition(projection.writerAst, path.slice(0, -2))) return null;
+      const site = declaration.sourcePath.slice(0, -1);
+      const form = atSource(site);
+      if (site.length !== 1 || kernelHead(form) !== "var" || declaration.sourcePath.at(-1) !== 1 || form.values.length > 3) return null;
+      overlaps.set(parameter.id, {
+        kind: previous?.kind ?? "var", bindingId: binding.id,
+        kinds: [...(previous?.kinds ?? []), "var"],
+      });
+    } else if (declaration.declarationKind === "function-declaration") {
+      const path = declaration.astPath.slice(0, -1);
+      const fn = atWriter(path);
+      let sourcePath = declaration.sourcePath.slice(0, -1);
+      const sourceFn = atSource(sourcePath);
+      if (kernelHead(atSource(sourcePath.slice(0, -1))) === "async") sourcePath = sourcePath.slice(0, -1);
+      if (declaration.syntaxRegion !== body.id || fn?.type !== "FunctionDeclaration" ||
+        !isDeclarationPosition(projection.writerAst, path) ||
+        !["function", "function*"].includes(kernelHead(sourceFn)) ||
+        sourcePath.length !== 1 || !Number.isInteger(sourcePath[0])) return null;
+      overlaps.set(parameter.id, {
+        kind: "function", bindingId: binding.id,
+        kinds: [...(previous?.kinds ?? []), "function-declaration"],
+      });
+    } else return null;
+  }
+  return overlaps;
+}
+
 // Evaluate the ordered projection during parameter initialization. The rest
 // array owns `length`, and the frame owns every indexed value read on resume.
 function stageGeneratorCallable(callable, paramsIndex, generatedNames) {
@@ -603,27 +678,11 @@ function stageGeneratorCallable(callable, paramsIndex, generatedNames) {
     Array.isArray(item.sourcePath) && item.sourcePath[0] > paramsIndex
   ).map((item) => item.bindingId));
   const live = params.some((param) => generatorHasDefault(param) || generatorHasRest(param));
-  const parameterNames = new Set(projection.occurrences.filter((item) =>
-    item.role === "declaration" && item.declarationKind === "parameter" &&
-    item.ownerRegion === owner.parameterRegion
-  ).map((item) => decodeIdentifierEscapes(item.emittedName)));
-  const withinBody = (regionId) => {
-    let region = projection.regions[regionId];
-    while (region) {
-      if (region.id === body.id) return true;
-      region = region.parent === null ? null : projection.regions[region.parent];
-    }
-    return false;
-  };
-  if (projection.occurrences.some((item) =>
-    item.role === "declaration" && item.declarationKind !== "parameter" &&
-    parameterNames.has(decodeIdentifierEscapes(item.emittedName)) &&
-    (item.syntaxRegion === body.id || item.declarationKind === "var") &&
-    projection.regions[item.syntaxRegion]?.callable === owner.id &&
-    withinBody(item.syntaxRegion)
-  )) return;
-
-  const uses = live ? liveGeneratorUses(callable, paramsIndex, projection, owner) : null;
+  const overlaps = generatorBodyOverlaps(callable, projection, owner, body, parameters);
+  if (!overlaps) return;
+  const bodyOwnedIds = new Set([...overlaps].filter(([id, overlap]) => id === overlap.bindingId)
+    .map(([id]) => id));
+  const uses = live ? liveGeneratorUses(callable, paramsIndex, projection, owner, bodyOwnedIds) : null;
   if (live && (!uses || formalInitializerHasAwait(projection, true))) return;
   if (uses && [...guardedDiscardIds].some((id) =>
     !uses.edits.some(({ item }) => item.bindingId === id)
@@ -683,6 +742,7 @@ function stageGeneratorCallable(callable, paramsIndex, generatedNames) {
   });
   const captureValues = [...captures.values()];
   const names = stagedParameters.map((binding) => sym(binding.name));
+  const seedInitializers = [];
   let frame = array(sym("array"), ...captureValues, ...names);
   let restore;
   if (live) {
@@ -701,8 +761,16 @@ function stageGeneratorCallable(callable, paramsIndex, generatedNames) {
     };
     stagedParameters.forEach((binding) => accessor(slots.get(binding.id), sym(binding.name), written.has(binding.id)));
     captureValues.forEach((capture, index) => accessor(`capture${index}`, capture, false));
-    frame = array(sym("class-expr"), array(), ...accessors);
     restore = captureValues.map((name, index) => markKernel(array(sym("let"), name, member(rawValues[0], `capture${index}`))));
+    for (const binding of stagedParameters) {
+      if (overlaps.get(binding.id)?.kind !== "var") continue;
+      const seed = generatedNames.next("bodyVarSeed");
+      const slot = `bodySeed${seedInitializers.length}`;
+      seedInitializers.push(markKernel(array(sym("const"), seed, sym(binding.name))));
+      accessor(slot, seed, false);
+      restore.push(markKernel(array(sym("="), sym(binding.name), member(rawValues[0], slot))));
+    }
+    frame = array(sym("class-expr"), array(), ...accessors);
     for (const { path, item, keys } of uses.edits) {
       let replacement = member(rawValues[0], slots.get(item.bindingId));
       const bareWrite = item.role === "write" && !keys.length;
@@ -714,15 +782,23 @@ function stageGeneratorCallable(callable, paramsIndex, generatedNames) {
   }
   const setupBody = [...restSnapshot, ...initializers];
   if (restName) setupBody.push(array(sym("let"), restName.name, restName.value));
+  setupBody.push(...seedInitializers);
   setupBody.push(array(sym("return"), frame));
   const setup = array(array(sym("=>"), array(), ...setupBody));
   const key = array(sym("computed"), array(sym("seq"), array(sym("="), rawValues[0], setup),
     { type: "string", value: "length" }));
   const rest = array(sym("rest"), array(sym("object"),
     array(sym("alias"), key, generatedNames.next("restLength"))));
-  restore ??= [...captureValues, ...names].map((name, index) => markKernel(array(
-    sym("let"), name, array(sym("get"), rawValues[0], { type: "number", value: index }),
-  )));
+  if (!restore) {
+    restore = [];
+    [...captureValues, ...names].forEach((name, index) => {
+      const binding = stagedParameters[index - captureValues.length];
+      const overlap = binding && overlaps.get(binding.id);
+      if (overlap?.kind === "function") return;
+      const value = array(sym("get"), rawValues[0], { type: "number", value: index });
+      restore.push(markKernel(array(sym(overlap?.kind === "var" ? "=" : "let"), name, value)));
+    });
+  }
   function replaceGuard(node) {
     const capture = captures.get(ordinarySelectorMark(node));
     if (capture) return { ...capture };

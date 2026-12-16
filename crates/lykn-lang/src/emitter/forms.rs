@@ -6085,14 +6085,14 @@ fn stage_generator_live_callable(
     {
         return callable;
     }
-    match super::runtime_names::generator_formals_safe(&callable) {
-        Ok(true) => {}
-        Ok(false) => return callable,
+    let body_bindings = match super::runtime_names::generator_body_bindings(&callable) {
+        Ok(Some(bindings)) => bindings,
+        Ok(None) => return callable,
         Err(message) => {
             ctx.record_fatal(codegen_error(message, callable.span()));
             return callable;
         }
-    }
+    };
 
     let mut raw_formals = Vec::new();
     let mut initializers = Vec::new();
@@ -6272,15 +6272,19 @@ fn stage_generator_live_callable(
     probe.extend(checks);
     probe.extend_from_slice(&values[params_index + 1 + parameter_check_count..]);
     let probe = list(probe);
-    let (rewritten, writes) =
-        match super::runtime_names::rewrite_generator_live_bindings(&probe, &raw, &slots) {
-            Ok(Some(result)) => result,
-            Ok(None) => return callable,
-            Err(message) => {
-                ctx.record_fatal(codegen_error(message, callable.span()));
-                return callable;
-            }
-        };
+    let (rewritten, writes) = match super::runtime_names::rewrite_generator_live_bindings(
+        &probe,
+        &raw,
+        &slots,
+        &body_bindings,
+    ) {
+        Ok(Some(result)) => result,
+        Ok(None) => return callable,
+        Err(message) => {
+            ctx.record_fatal(codegen_error(message, callable.span()));
+            return callable;
+        }
+    };
 
     let mut members = vec![atom("class-expr"), list(Vec::new())];
     for name in &source_names {
@@ -6311,6 +6315,27 @@ fn stage_generator_live_callable(
             list(vec![atom("return"), selector.clone()]),
         ]);
         members.push(list(vec![atom("static"), getter]));
+    }
+    let mut body_seeds = Vec::new();
+    for (index, name) in body_bindings.copies.iter().enumerate() {
+        let seed = atom(&ctx.gensym.next("body_seed"));
+        initializers.push(list(vec![atom("const"), seed.clone(), atom(name)]));
+        let getter = list(vec![
+            atom("get"),
+            atom(&format!("b{index}")),
+            list(Vec::new()),
+            list(vec![atom("return"), seed]),
+        ]);
+        members.push(list(vec![atom("static"), getter]));
+        body_seeds.push(list(vec![
+            atom("="),
+            atom(name),
+            list(vec![
+                atom("get"),
+                raw.clone(),
+                str_lit(&format!("b{index}")),
+            ]),
+        ]));
     }
     initializers.push(list(vec![atom("return"), list(members)]));
     let initialize = list(vec![list(vec![
@@ -6350,6 +6375,7 @@ fn stage_generator_live_callable(
     let rewritten = rewritten.as_list().unwrap();
     let mut output = rewritten[..params_index].to_vec();
     output.push(list(raw_formals));
+    output.extend(body_seeds);
     for (index, selector) in selectors.into_iter().enumerate() {
         output.push(list(vec![
             atom("const"),
@@ -6425,14 +6451,14 @@ fn stage_generator_callable(
             return callable;
         }
     }
-    match super::runtime_names::generator_formals_safe(&callable) {
-        Ok(true) => {}
-        Ok(false) => return callable,
+    let body_bindings = match super::runtime_names::generator_body_bindings(&callable) {
+        Ok(Some(bindings)) => bindings,
+        Ok(None) => return callable,
         Err(message) => {
             ctx.record_fatal(codegen_error(message, callable.span()));
             return callable;
         }
-    }
+    };
 
     let mut raw_formals = Vec::new();
     let mut initializers = Vec::new();
@@ -6488,8 +6514,17 @@ fn stage_generator_callable(
     let mut output = values[..params_index].to_vec();
     output.push(list(raw_formals));
     for (index, name) in frame_names.into_iter().enumerate() {
+        let is_function = name
+            .as_atom()
+            .is_some_and(|name| body_bindings.functions.contains(name));
+        if is_function {
+            continue;
+        }
+        let is_copy = name
+            .as_atom()
+            .is_some_and(|name| body_bindings.copies.iter().any(|copy| copy == name));
         output.push(list(vec![
-            atom("let"),
+            atom(if is_copy { "=" } else { "let" }),
             name,
             list(vec![atom("get"), raw.clone(), num(index as f64)]),
         ]));

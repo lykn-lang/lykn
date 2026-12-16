@@ -1,0 +1,36 @@
+(bind events (array))
+(bind escaped (obj))
+(genfunc rest-var
+  :args ((object (alias :object selection (object :number leaf)))
+         (rest :any extras))
+  :body
+    (kernel:var leaf)
+    (yield (array leaf extras:length))
+    (kernel:= leaf 12)
+    (yield leaf))
+(async (genfunc async-var
+  :args ((object (alias :object selection (object :number leaf)))
+         (default :function read-leaf (do
+           (events:push "setup")
+           (kernel:= escaped:update (=> (next) (kernel:= leaf next)))
+           (=> () leaf))))
+  :body
+    (events:push "body")
+    (kernel:var leaf)
+    (yield (array leaf (read-leaf)))
+    (kernel:= leaf 20)
+    (yield (array leaf (read-leaf)))))
+(bind first (rest-var (obj :selection (obj :leaf 8)) 1 2))
+(console:log "rest" (JSON:stringify (array (first:next) (first:next))))
+(bind cancelled (async-var (obj :selection (obj :leaf 4))))
+(console:log "cancel" (JSON:stringify (await (cancelled:return 77))))
+(bind thrown (async-var (obj :selection (obj :leaf 5))))
+(try
+  (await (thrown:throw (Error "stop")))
+  (catch error (console:log "throw" error:message)))
+(bind running (async-var (obj :selection (obj :leaf 7))))
+(escaped:update 13)
+(console:log "async-first" (JSON:stringify (await (running:next))))
+(escaped:update 17)
+(console:log "async-second" (JSON:stringify (await (running:next))))
+(console:log "events" (JSON:stringify events))

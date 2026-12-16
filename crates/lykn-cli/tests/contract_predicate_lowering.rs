@@ -1812,6 +1812,12 @@ fn async_body_hoist_keeps_member_assignment_targets_rejected() {
 
 #[test]
 fn generator_formal_boundaries_survive_native_and_kernel_writer() {
+    const BODY_HOIST_CONTROLS: &str = r#"rest [{"value":[8,2],"done":false},{"value":12,"done":false}]
+cancel {"value":77,"done":true}
+throw stop
+async-first {"value":[7,13],"done":false}
+async-second {"value":[20,17],"done":false}
+events ["setup","setup","setup","body"]"#;
     const DENO_ARGS: &[&str] = &[
         "run",
         "--no-config",
@@ -1854,6 +1860,32 @@ fn generator_formal_boundaries_survive_native_and_kernel_writer() {
     let writer_config = prepare_public_kernel_writer(&root, temp.path(), &driver_js);
 
     let cases = [
+        (
+            "generator-body-hoist",
+            r#"before-next ["setup"]
+first {"value":[7,13,"receiver",1],"done":false}
+second {"value":[19,17],"done":false}
+simple [{"value":9,"done":false},{"value":21,"done":false}]
+function {"value":["function",11],"done":false}
+function-var {"value":[23,11],"done":false}
+invalid-error TypeError owned: arg 'branch' expected object, got string
+invalid-events ["setup"]"#,
+            r#"before-next ["setup"]
+first {"value":[7,13,"receiver",1],"done":false}
+second {"value":[19,17],"done":false}
+simple [{"value":9,"done":false},{"value":21,"done":false}]
+function {"value":["function",11],"done":false}
+function-var {"value":[23,11],"done":false}
+invalid-value {"value":[null,null,"invalid",1],"done":false}
+invalid-events ["setup","body"]"#,
+            true,
+        ),
+        (
+            "generator-body-hoist-controls",
+            BODY_HOIST_CONTROLS,
+            BODY_HOIST_CONTROLS,
+            true,
+        ),
         (
             "generator-rest-prototype-traps",
             r#"[{"value":["leaf",8,8,true,"undefined",true,true,true],"done":false},0]"#,
@@ -2078,6 +2110,14 @@ effects ["getter","first-created","getter","unopened-created","body","getter","a
                     "{name} unexpectedly staged:\n{generated}"
                 );
             }
+            if name == "generator-body-hoist" && !strip {
+                assert!(
+                    generated.contains("body_seed")
+                        && generated.contains("var item")
+                        && generated.contains("function item()"),
+                    "missing staged declarations:\n{generated}"
+                );
+            }
             if name.starts_with("generator-live-") && !strip {
                 assert!(
                     generated.contains("static get p"),
@@ -2122,7 +2162,11 @@ effects ["getter","first-created","getter","unopened-created","body","getter","a
                                 && generated.contains("rest_descriptors")
                         })
                         && generated.contains("throughIterator([")
-                        && generated.contains("bodyCollision({"),
+                        && (if strip {
+                            generated.contains("bodyCollision({")
+                        } else {
+                            generated.contains("bodyCollision(raw_arg")
+                        }),
                     "held signatures changed:\n{generated}"
                 );
             }

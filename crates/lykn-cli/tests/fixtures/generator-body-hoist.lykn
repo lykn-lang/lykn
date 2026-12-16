@@ -1,0 +1,44 @@
+(bind events (array))
+(bind escaped (obj))
+(genfunc owned
+  :args ((object (alias :object branch (object :any item)))
+         (default :function read-item (do
+           (events:push "setup")
+           (kernel:= escaped:update (=> (next) (kernel:= item next)))
+           (=> () item))))
+  :body
+    (events:push "body")
+    (yield (array item (read-item) this:context arguments:length))
+    (kernel:var item 19)
+    (yield (array item (read-item))))
+(genfunc simple
+  :args ((object (alias :object branch (object :number item))))
+  :body
+    (yield item)
+    (kernel:var item 21)
+    (yield item))
+(genfunc function-wins
+  :args ((object (alias :object branch (object :any item)))
+         (default :function read-item (=> () item)))
+  :body
+    (yield (array (item) (read-item)))
+    (kernel:var item 23)
+    (yield (array item (read-item)))
+    (kernel:function item () (return "function")))
+(bind iterator (owned:call (obj :context "receiver") (obj :branch (obj :item 7))))
+(console:log "before-next" (JSON:stringify events))
+(escaped:update 13)
+(console:log "first" (JSON:stringify (iterator:next)))
+(escaped:update 17)
+(console:log "second" (JSON:stringify (iterator:next)))
+(bind without-default (simple (obj :branch (obj :item 9))))
+(console:log "simple" (JSON:stringify (array (without-default:next) (without-default:next))))
+(bind with-function (function-wins (obj :branch (obj :item 11))))
+(console:log "function" (JSON:stringify (with-function:next)))
+(console:log "function-var" (JSON:stringify (with-function:next)))
+(events:splice 0)
+(bind invalid (owned:call (obj :context "invalid") (obj :branch "wrong")))
+(try
+  (console:log "invalid-value" (JSON:stringify (invalid:next)))
+  (catch error (console:log "invalid-error" error:name error:message)))
+(console:log "invalid-events" (JSON:stringify events))

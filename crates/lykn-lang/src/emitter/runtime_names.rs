@@ -196,6 +196,135 @@ pub(super) struct AsyncBodyVar {
     pub copies_parameter: bool,
 }
 
+#[derive(Debug, Clone, Default)]
+pub(super) struct GeneratorBodyBindings {
+    pub copies: Vec<String>,
+    pub functions: HashSet<String>,
+}
+
+/// Admit only direct scalar var declarations and unique direct functions
+/// whose emitted name is the exact projected parameter binding.
+pub(super) fn generator_body_bindings(
+    callable: &SExpr,
+) -> Result<Option<GeneratorBodyBindings>, String> {
+    let plan = NamePlan::build_lexical(std::slice::from_ref(callable))?;
+    let Some((params, body)) = plan.callable_regions.get(&[0][..]) else {
+        return Ok(None);
+    };
+    if !plan.opaque.is_empty() {
+        return Ok(None);
+    }
+    let mut result = GeneratorBodyBindings::default();
+    let parameter_names = &plan.scopes[params.0].bindings;
+    let mut seen = HashSet::new();
+    for (env, _, path, position) in &plan.var_declaration_sites {
+        if env != body {
+            continue;
+        }
+        let Some(values) =
+            sexpr_at_path(std::slice::from_ref(callable), path).and_then(SExpr::as_list)
+        else {
+            return Ok(None);
+        };
+        let pattern_path = child_path(path, 1);
+        let overlaps = plan
+            .bindings
+            .iter()
+            .filter(|binding| {
+                (binding.owner == *body || binding.owner == *params)
+                    && parameter_names.contains_key(&binding.raw)
+                    && binding
+                        .sites
+                        .iter()
+                        .any(|site| site.starts_with(&pattern_path))
+            })
+            .collect::<Vec<_>>();
+        if overlaps.is_empty() {
+            continue;
+        }
+        let Some(name) = values.get(1).and_then(SExpr::as_atom) else {
+            return Ok(None);
+        };
+        if *position != VarDeclarationPosition::Statement
+            || path.len() != 2
+            || path[0] != 0
+            || values.first().and_then(SExpr::as_form_head) != Some("var")
+            || !(2..=3).contains(&values.len())
+            || overlaps.len() != 1
+            || overlaps[0].raw != name
+            || !seen.insert(name.to_owned())
+        {
+            return Ok(None);
+        }
+        result.copies.push(name.to_owned());
+    }
+    for (scope, name, path) in &plan.body_function_declaration_sites {
+        if scope != body || !parameter_names.contains_key(name) {
+            continue;
+        }
+        let direct = path.len() == 3 && path[0] == 0 && path[2] == 1;
+        let wrapped = path.len() == 4 && path[0] == 0 && path[2..] == [1, 1];
+        let statement = (direct || wrapped)
+            .then(|| sexpr_at_path(std::slice::from_ref(callable), &path[..2]))
+            .flatten()
+            .and_then(SExpr::as_list);
+        let declaration = if wrapped {
+            statement
+                .filter(|parts| parts.first().and_then(SExpr::as_form_head) == Some("async"))
+                .and_then(|parts| parts.get(1))
+                .and_then(SExpr::as_list)
+        } else {
+            statement
+        };
+        if !declaration.is_some_and(|parts| {
+            matches!(
+                parts.first().and_then(SExpr::as_form_head),
+                Some("function" | "function*")
+            ) && parts.get(1).and_then(SExpr::as_atom) == Some(name.as_str())
+        }) || !result.functions.insert(name.clone())
+        {
+            return Ok(None);
+        }
+        // A direct function initializes the shared body binding in preference
+        // to a parameter copy. Any var initializer still runs at its site.
+        seen.insert(name.clone());
+        result.copies.retain(|copy| copy != name);
+    }
+    let keys = parameter_names
+        .keys()
+        .map(|name| (crate::codegen::names::emitted_identifier_key(name), name))
+        .collect::<HashMap<_, _>>();
+    for name in plan.scopes[body.0].bindings.keys() {
+        if let Some(parameter) = keys.get(&crate::codegen::names::emitted_identifier_key(name))
+            && *parameter != name
+        {
+            return Ok(None);
+        }
+    }
+    // A lexical declaration with the same spelling must retain its early error.
+    for (scope, path) in &plan.lexical_declaration_sites {
+        if plan.scopes[scope.0].var_env != *body {
+            continue;
+        }
+        for binding in &plan.bindings {
+            if binding.owner == *scope
+                && parameter_names.contains_key(&binding.raw)
+                && binding.sites.iter().any(|site| site.starts_with(path))
+                && *scope == *body
+            {
+                return Ok(None);
+            }
+        }
+    }
+    for name in parameter_names.keys() {
+        if plan.parameter_body_var_ids.contains(&parameter_names[name]) && !seen.contains(name) {
+            return Ok(None);
+        }
+    }
+    result.copies.sort();
+    Ok(Some(result))
+}
+
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum VarDeclarationPosition {
     Statement,
@@ -236,32 +365,6 @@ pub(super) fn parameter_body_copy_names(callable: &SExpr) -> Result<Vec<String>,
     Ok(names)
 }
 
-/// Moving generator parameter bindings to first entry is safe only when the
-/// original body cannot redeclare them or observe their initialization.
-pub(super) fn generator_formals_safe(callable: &SExpr) -> Result<bool, String> {
-    let plan = NamePlan::build_lexical(std::slice::from_ref(callable))?;
-    let Some((params, body)) = plan.callable_regions.get(&[0][..]) else {
-        return Ok(false);
-    };
-    if !plan.opaque.is_empty()
-        || plan
-            .parameter_body_var_ids
-            .iter()
-            .any(|id| plan.bindings[id.0].owner == *params)
-    {
-        return Ok(false);
-    }
-    let parameter_keys = plan.scopes[params.0]
-        .bindings
-        .keys()
-        .map(|name| crate::codegen::names::emitted_identifier_key(name))
-        .collect::<HashSet<_>>();
-    Ok(!plan.scopes[body.0]
-        .bindings
-        .keys()
-        .any(|name| parameter_keys.contains(&crate::codegen::names::emitted_identifier_key(name))))
-}
-
 /// Rewrite only references resolved to the original generator's parameters.
 /// The frame exposes own accessor properties. A bare call or tag must discard
 /// the property reference so the frame never becomes its receiver.
@@ -269,6 +372,7 @@ pub(super) fn rewrite_generator_live_bindings(
     callable: &SExpr,
     frame: &SExpr,
     slots: &HashMap<String, String>,
+    body_bindings: &GeneratorBodyBindings,
 ) -> Result<Option<(SExpr, HashSet<String>)>, String> {
     fn is_write_operator(head: Option<&str>) -> bool {
         matches!(
@@ -327,6 +431,14 @@ pub(super) fn rewrite_generator_live_bindings(
     for (path, binding) in &plan.resolved {
         let binding = &plan.bindings[binding.0];
         if binding.owner != *params || path.len() < 2 || path[0] != 0 || path[1] <= params_index {
+            continue;
+        }
+        // A simple parameter and its body var/function share an identity in
+        // the original callable. Body occurrences must use the actual body
+        // binding, while parameter defaults still use the live frame.
+        if body_bindings.copies.contains(&binding.raw)
+            || body_bindings.functions.contains(&binding.raw)
+        {
             continue;
         }
         let Some(atom) = sexpr_at_path(forms, path) else {
