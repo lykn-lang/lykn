@@ -1,0 +1,58 @@
+;; The retained source shape, including its non-tail guard.
+(func guard-in-try
+  :args (:boolean ok)
+  :returns :boolean
+  :body
+  (try
+    (if (not ok) (throw (new Error "Rejected")))
+    true
+    (catch error false)))
+
+(func same :args (:any actual :any expected) :returns :void :body
+  (if (not (= actual expected)) (throw (new Error "unexpected value"))))
+(same (guard-in-try true) true)
+(same (guard-in-try false) false)
+
+(bind trace #a())
+(func predicate :args (:string name :boolean value) :returns :boolean :body
+  (trace:push name) value)
+(func traced :args (:boolean ok) :returns :boolean
+  :post (do (trace:push "post") (= ~ ok))
+  :body
+  (try
+    (if (predicate "guard" (not ok))
+      (throw (new Error "Rejected")))
+    (trace:push "success")
+    true
+    (catch error
+      (if (predicate "catch-guard" true) (trace:push error:message))
+      false)
+    (finally
+      (if (predicate "finally-guard" true) (trace:push "cleanup"))
+      (trace:push "finally-end"))))
+(same (traced true) true)
+(same (traced false) false)
+(same (trace:join ",")
+  (if (= Deno:args:length 0)
+    "guard,success,finally-guard,cleanup,finally-end,post,guard,catch-guard,Rejected,finally-guard,cleanup,finally-end,post"
+    "guard,success,finally-guard,cleanup,finally-end,guard,catch-guard,Rejected,finally-guard,cleanup,finally-end"))
+
+;; A statement try's terminal catch and finally guards are statements.
+(trace:splice 0)
+(try
+  (throw (new Error "stop"))
+  (catch caught (if (= caught:message "stop") (trace:push "caught")))
+  (finally (if true (trace:push "finished"))))
+(same (trace:join ",") "caught,finished")
+
+;; The explicit kernel escape shares the statement and result grammar.
+(func kernel-guard :args (:boolean ok) :returns :number :body
+  (kernel:try
+    (if (not ok) (throw (new Error "kernel")))
+    7
+    (catch caught (if (= caught:message "kernel") (trace:push "kernel-catch")) 9)
+    (finally (if true (trace:push "kernel-finally")))))
+(same (kernel-guard true) 7)
+(same (kernel-guard false) 9)
+(same (trace:join ",") "caught,finished,kernel-finally,kernel-catch,kernel-finally")
+(console:log "guard roles passed")
