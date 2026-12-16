@@ -1073,3 +1073,98 @@ The actual native `named-check` DOM event observation did **not** see or cause a
 This timing qualification does not change the persistent failure or acceptance consequence: two initial GETs (attempts 0 and 1) with null Last-Event-ID preceded the named receipts; the second stream's café frame changed the shared target before the generic named handler completed its discriminator. The observed six-cursor sequence remained invalid and later retries were unexpected. The source-based duplicate-trigger explanation remains an inference consistent with these events; receipt arrival timestamps alone do not prove the native DOM callback execution time.
 
 Evidence: IAB receipt `/private/tmp/lykn-p09-v4-s02-iab.3aedx0zw/hf01-iteration06-classic-streams-iab-receipt.md`, SHA-256 `6365c96a59535df67e8494ed056a6c77b70acce258514a326d1dc4a789f3567a`; raw snapshot `/private/tmp/lykn-p09-v4-s02-cdc-runs.20261216/streams06-positive/classic-after-cutoff76.json`, SHA-256 `6036f229dba78310dee03dbbbcb253b126aa357719401cd7055124831201f21c`.
+
+## v4 iteration06 B/D source guard and scoped D native observations
+
+The [exact final B/D packet](artifacts/v4-feasibility/iteration06/bd-candidate/README.md)
+retains source/build/dist hashes, raw author commands, full archive and native
+receipts. CRC source guard e06606e5 blocks B asset serving because its awaited
+Response is checked as Promise. D source terminal ErrorEvent predicates remain
+incomplete; only independently guarded positive observations were released.
+No B server/browser action or post-freeze source repair occurred.
+
+Original aggregate D operator receipt SHA-256
+`1f6e7b79f14dd8547227cdda9741878b207146bcb87fe329c2f2361b6f78ab8e`
+and three actual server snapshots support classic, expected negative/recovery
+and ESM-plus-classic positives, with real cleanup before ACK and exact extra
+error/console gates. Candidate99 and record45 hashes and full inventory remain
+unchanged. Those positives do not repair D's terminal predicate or close HF04.
+The independent source report e06606e5 and separate runtime report d238ba31 are
+transported verbatim below. B/C/D acceptance gaps and the cap remain explicit;
+original full-workspace/package proof continues separately without fixes.
+
+# B/D iteration06 independent source/output guard (CRC)
+
+## Frozen identity
+
+- Candidate: /private/tmp/lykn-p09-v4-s02-bd.iteration06.20261216/source-workspace.
+- Source/build/dist manifest: records/bd06-freeze-manifest.sha256, SHA-256 d51d1f9cdf9e5afc395f024bbbb762e0cefbe7346abb27670d92a156cfb009e9, 99 entries. Verified successfully from the candidate root.
+- Sorted inventory: records/bd06-file-inventory.txt, SHA-256 99aed9431aa9e53756309b0a23e99d4e16cca9e06985949e9c471301009f6543, 99 files. find . -type f | sort matched the inventory exactly from the candidate root.
+- Freeze packet: records/bd06-freeze-packet.md, SHA-256 dbb2836b099bdff61e825a3908ce41bbeaf53e19398721674284417a6fa94137.
+- Captured command/evidence records: records/bd06-records-manifest.sha256, SHA-256 d7d58f449c3ab1fe4afba50b14bb0488b91777c6724dae1428ec4bf26e86edf4; its entries verify. This batch contains actual captured stdout/stderr/exit records. CRC did not rerun generation or Deno commands.
+- No server or browser run occurred in this frozen B/D root before this review.
+
+## B: blocker, no native release
+
+A definite emitted return-type guard prevents B's asset routes from working:
+
+- fixture/racehistory-server.lykn:120–125 declares serve-file as async with :returns :promise, but its body resolves Deno:readTextFile and constructs/returns a Response.
+- Emitted target/lykn/build/htmx-fixture/racehistory-server.js has async function serveFile(...); after constructing that Response, it checks that the resolved value is instanceof Promise. The response is an object, so the helper throws serveFile: return value expected promise, got object.
+- The route asset branches await serveFile for the pinned upstream scripts and generated B entry/observer modules. Both classic and ESM race/history pages require these routes; the B entry cannot load the core/SSE code and its module graph cannot become active. The recorded Deno check does not catch this runtime return guard.
+
+Therefore B is not eligible for native release from this frozen candidate. Its authored A/B event, retained context/request identity, late-attempt gate, history selectors and server receipt paths are otherwise source/output coherent, but they cannot be credited without served modules. No server/browser action is authorized for B; the browser-origin ESM TS2307 check remains a separate documented local-Deno limitation.
+
+If a separately authorized future run is ever performed on a valid candidate, the A/B clicks must be issued back-to-back in one browser automation batch, with no tool wait or human pause between them. The server holds A for only 8 seconds. Wait for the actual B DOM event and the correlated server late-attempt ACK/readback afterward; a client-side release request alone is not the late-attempt witness. This is operational guidance, not permission to retry this freeze.
+
+## D: terminal native ErrorEvent gap and scoped observation eligibility
+
+The D source/emitted paths correctly implement the actual registration wrapper (receiver-bound Reflect.apply with unchanged original arguments/result), same-URL ESM bridges and natural pre-assignment global comparison, later distinct classic host, real processed request/target/server headers, and cleanup after the mode outcome. The shared bounded-json-body is emitted as an actual body reader with a 5-second reader.read() deadline, bounded 1-second cancel settlement, timer clear and releaseLock() cleanup. D's server maps timeout/malformed receipt bodies to negative ACK responses. All three entry modes separate resultCell/failureCell, run cleanupDelivery in finally, append cleanup evidence before the final receipt, wait for receipt ACK, and only then set a terminal status. ESM resolves the cell to the actual button and binds its native .remove() receiver; classic/negative/ESM remove the exact request listener and restore the original registration method.
+
+One source-level terminal predicate gap remains: errorEvents is populated by a real global window ErrorEvent listener and included in the final receipt, but classic and ESM completion conditions do not require errorEvents.length === 0. loadScript resolves load on a native script load event even if that script also raised a runtime ErrorEvent. Thus an unhandled native runtime error can be recorded while the source still displays classic complete or esm/classic identity complete if the later request and cleanup predicates pass. Negative mode checks only that the first captured native event has errorName === ReferenceError; it does not require that it is the genuine early /upstream/hx-sse.js htmx is not defined event, exactly one expected pre-recovery error, or no subsequent native errors. Its failureCell catches thrown fixture errors, not unhandled native Window ErrorEvents. This leaves the issued keep the genuine early SSE ReferenceError separate from unexpected errors terminal criterion incomplete.
+
+This does not prevent a scoped root-owned observational run of D from producing useful actual browser evidence, but it cannot close D by source terminal status alone. The root operator must independently require all of the following from actual receipts, DOM and console before crediting a mode:
+
+- Classic and ESM: errorEvents is empty and there are no unexpected browser console errors, in addition to actual registration/identity/request/header/target checks and all cleanup flags/errors.
+- Negative: exactly one genuine native early ReferenceError from the upstream SSE script before core recovery, with the actual htmx is not defined source/message correlation; no further native ErrorEvents or unexpected console errors after that; actual recovery/request checks and all cleanup flags/errors.
+- Every mode: cleanup completed without errors, final receipt was acknowledged after cleanup, and the page's complete marker agrees with the receipt. If any criterion differs, the mode fails even if the page displays completion. No retry on this frozen candidate.
+
+Those manual checks are a bounded evidence-protection condition for an observation, not a claim that the source terminal predicate is correct. Full D acceptance/closure remains open at the final refinement cap.
+
+## Shared reader and package/local-check limits
+
+The emitted shared reader's successful and timeout branches were inspected: reader acquisition, read() deadline race, cancellation bounded to 1 second, timer clear and reader lock release occur; cleanup failures are preserved and rethrown. This closes the earlier client-timeout-versus-server-body-read gap for source shape, but CRC has not exercised a stalled/malformed HTTP body.
+
+Local Deno checks of both browser ESM entry graphs retain the recorded TS2307 file-URL failure for /upstream/htmx.esm.js; no generated mirror/rewrite was used. This is not evidence that the browser HTTP graph fails. Actual browser module routing remains unobserved. The full merged workspace build/dist, root-owned runtime receipts, and separate Arc01 composition/HB review remain mandatory. The unrelated C06 classic persistent failure and C06 body-reader cleanup blocker are not B/D evidence and remain separately recorded.
+# D06 native runtime reconciliation — bounded observations
+
+Review scope: independently reconcile the three iteration 06 delivery-mode browser/server observations against the immutable D06 candidate and the scoped source guard. This is a runtime reconciliation only; it does not revise the source guard or close D/HF04/Arc01.
+
+## Frozen and observed evidence
+
+- Candidate: `/private/tmp/lykn-p09-v4-s02-bd.iteration06.20261216/source-workspace`, 99-path manifest SHA-256 `d51d1f9cdf9e5afc395f024bbbb762e0cefbe7346abb27670d92a156cfb009e9`.
+- Independent scoped source guard: `/private/tmp/lykn-p09-v4-s02-crc.20261216/bd-iteration06-review.md`, SHA-256 `e06606e52eaaf9c344fca6eaad688c388f2deab2e9206a71733fdcaa201b679b`.
+- Operator aggregate: `/private/tmp/lykn-p09-v4-s02-iab.3aedx0zw/hf04-iteration06-delivery-iab-receipt.md`, SHA-256 `1f6e7b79f14dd8547227cdda9741878b207146bcb87fe329c2f2361b6f78ab8e`.
+- Independent server readbacks and their verified SHA-256 values:
+  - `delivery06-positive/classic-after-root-read.json` — `4215ffd198f9380a0ae70a1eb8634cd8c8c192f492db102ffc86c5b5da08ba0b`.
+  - `delivery06-positive/negative-after-root-read.json` — `6f74766da6d76833b4e79971c99d793c7a355b6d4aa7d3a77c5459652a6a3dfd`.
+  - `delivery06-positive/esm-after-root-read.json` — `a71c88b1e978e2e7e971e7bfe0f8c64ad96c845b7ec46d95e8a1647c26cb984d`.
+
+The three readbacks preserve cumulative server records: classic action sequence 1, negative/recovery action sequence 2, and ESM/classic action sequence 3. Each action is a real `GET /delivery/action`, with `Accept: text/html, text/event-stream`, `HX-Request: true`, `HX-Target: div#delivery-result`, the corresponding page's `HX-Current-URL`, and the expected mode-specific `HX-Source`. Run IDs in the browser receipts match the corresponding actual server records.
+
+## Mode outcomes
+
+- **Classic, tab 127 / run `73cc35c5-84f3-4ddd-9665-a0600bfcb9cf`:** one actual classic-host registration returned `undefined`; the repeated registration returned `false`. The browser recorded `htmx:finally:request` for `delivery-request` and read the changed target text `real-htmx-request-complete`. Native window errors and console warnings/errors were empty. The four emitted-fixture cleanup fields were true, cleanup errors were empty, and the receipt records cleanup before acknowledgement.
+- **Negative and recovery, tab 129 / run `342c3ad0-2dec-4b14-8a6e-dd368a6d75ad`:** the captured native error was exactly `ReferenceError: htmx is not defined` from `/upstream/hx-sse.js:370:5`, before that script's `load` and before core `load`. The same single error was captured in the browser console. A later real registration returned `undefined`, SSE loaded, and the actual request reached `htmx:finally:request` and the expected changed target. No later native or console errors were present. Cleanup flags were true with no cleanup errors before ACK.
+- **ESM plus classic, tab 131 / run `8a2c344a-2fab-4077-9f56-11a8ce083f80`:** actual bridge references were strictly equal to each other and to natural `window.htmx` before classic assignment. Loading classic created a different current global; both registrations then targeted that real current classic global and returned `undefined` then `false`, distinct from the retained ESM object. The actual `delivery-request-classic` request reached `htmx:finally:request` and changed target text. The transient control count was zero after removal; native and console error collections were empty. Cleanup flags were true with no cleanup errors before ACK.
+
+These observations agree with the receipt's fresh visible Chrome 158 tabs, one Start click per mode, and independent direct receipt reads after ACK. The three runs are positive bounded observations on the exact frozen candidate, not independent proof of every source predicate.
+
+## Verdict and limits
+
+The observed classic and ESM runs had no unexpected native or console errors; the negative run had the one expected early `ReferenceError` and no subsequent errors. Thus, these three actual runs satisfy the stricter error checks imposed by the operator for these individual observations.
+
+The source-level terminal ErrorEvent predicate gap in the independent guard remains: the fixture records/receipts errors, but the classic and ESM completion predicates do not require an empty terminal error collection, and the negative predicate does not enforce exactly one expected error with zero later/unexpected errors. The successful captures do not repair that missing source predicate. D/HF04/Arc01 therefore remain open.
+
+The runs exercised finite request payloads. They do not establish stalled or malformed request-body timeout, reader cancellation, or reader-release behavior at runtime. The browser-origin ESM graph did run in the browser in this bounded observation; the separate local Deno TS2307/file-URL check remains a distinct limitation. This evidence does not close the independent full-workspace package/build/dist reproduction. B had no browser run because of its separate static asset-serving blocker; C's failed stream observation is separate and is not contradicted by these D06 delivery observations.
+
+The operator reports the server was stopped with Ctrl-C (exit 1), and all 99 candidate plus 45 record hashes and the 99-file workspace inventory were rechecked without change; I did not operate that server or browser. These are attributed to the aggregate receipt, not independently rerun here.
