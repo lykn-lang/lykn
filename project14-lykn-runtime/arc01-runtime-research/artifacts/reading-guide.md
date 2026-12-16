@@ -24,6 +24,11 @@ we would be willing to maintain. Keep the answers for meeting seven.
 
 ## 2 · Read our own Rust first
 
+Read [the macro evaluator discussion](rusty-v8-macro-evaluator.md) alongside the
+source. Predict which of the seven operations the `twice` example needs.
+Revisit the engine diagram in meeting 4 and challenge the zero-`deno_core`
+hypothesis with an imported macro.
+
 Source pointers use `.worktrees/0.6.x`, branch `release/0.6.x`, commit
 `d7ab04f41c6e3b52706956a65ff3a0fb457fa457`. Refresh the baseline when we
 start and record differences from this snapshot. Treat later release branches

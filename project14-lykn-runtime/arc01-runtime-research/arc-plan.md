@@ -129,6 +129,11 @@ have to be invented. Record which choices keep the compiler usable on its own.
 
 #### One engine, two environments?
 
+Start with [Could Lykn's first runtime be its macro evaluator?](artifacts/rusty-v8-macro-evaluator.md).
+The discussion follows the existing seven evaluator operations through four
+diagrams and asks how far synchronous macro expansion could go on plain V8.
+Bring its open questions to the comparison below.
+
 Could the Rust compiler carry a small evaluator for user macros while
 applications run in a richer host selected through Project13? Explore this
 as a separate design choice across the five candidates. Sharing an engine
@@ -239,6 +244,9 @@ dissent and review date or trigger. Link the underlying notes. Review against
 the [arc ledger](ledger.md) with Duncan. No outcome starts development.
 
 ## Version history
+
+- 2026-12-16 v1.2 — Preserve the macro evaluator feasibility discussion and
+  diagrams for meetings 02 and 04. The research scope stays open.
 
 - 2026-12-16 v1.1 — Add the two-environment comparison to meeting 04 and
   separate host recommendations to meeting 07.
