@@ -1,0 +1,131 @@
+(import
+  "./delivery-observer.js"
+  (record!
+    load-script
+    install-registration-observer
+    receipt!
+    bounded
+    bounded-request
+    registration-events
+    dispose!))
+(import "./delivery-esm-bridge-a.js" ((alias htmx htmx-a)))
+(import "./delivery-esm-bridge-b.js" ((alias htmx htmx-b)))
+
+(bind status (document:getElementById "delivery-status"))
+(bind start (document:getElementById "delivery-start"))
+(bind esm-global-before window:htmx)
+(bind esm-equal-bridge-a-b (= htmx-a htmx-b))
+(bind esm-equal-natural-window-adapter (= htmx-a esm-global-before))
+(record! "esm-cache-and-natural-adapter-before-assignment"
+  (obj :strictBridgeEquality esm-equal-bridge-a-b
+       :strictWindowEquality esm-equal-natural-window-adapter
+       :version htmx-a:version))
+(bind start-listener (cell null))
+(bind request-listener (cell null))
+(bind registration-observer (cell null))
+(bind dynamic-request-button (cell null))
+
+(bind listener
+  (async
+    (func start-delivery
+      :args (:any event)
+      :returns :void
+      :body
+        (bind remove-start (js:bind start:removeEventListener start))
+        (remove-start "click" (express start-listener))
+        (set! start:disabled true)
+        (try
+          (bind esm-retained htmx-a)
+          (bind core-load (await (load-script "/upstream/htmx.js")))
+          (bind classic-global window:htmx)
+          (reset! registration-observer
+            (install-registration-observer
+              classic-global
+              "classic-global-after-esm-import"
+              esm-retained))
+          (bind first-sse (await (load-script "/upstream/hx-sse.js")))
+          (bind second-sse (await (load-script "/upstream/hx-sse.js")))
+          (bind original-register (get (express registration-observer) "original"))
+          (set! classic-global:registerExtension original-register)
+          (bind classic-request-button (document:createElement "button"))
+          (set! classic-request-button:id "delivery-request-classic")
+          (set! classic-request-button:type "button")
+          (set! classic-request-button:hidden true)
+          (classic-request-button:setAttribute
+            "hx-get"
+            (template "/delivery/action?runId=" document:body:dataset:runId))
+          (classic-request-button:setAttribute "hx-target" "#delivery-result")
+          (classic-request-button:setAttribute "hx-swap" "innerHTML")
+          (document:body:appendChild classic-request-button)
+          (reset! dynamic-request-button classic-request-button)
+          (classic-global:process classic-request-button)
+          (bind result-element (document:getElementById "delivery-result"))
+          (bind target-before result-element:textContent)
+          (bind request-promise
+            (new Promise
+              (fn (:any resolve)
+                (bind done
+                  (fn (:any request-event)
+                    (if (=
+                          request-event:detail:ctx:sourceElement:id
+                          "delivery-request-classic")
+                      (resolve request-event)
+                      null)))
+                (reset! request-listener done)
+                (bind add (js:bind document:body:addEventListener document:body))
+                (add "htmx:finally:request" done))))
+          (classic-request-button:click)
+          (bind
+            actual-request
+            (await
+              (bounded-request
+                classic-request-button
+                request-promise
+                "esm-classic-global-finally-request")))
+          (bind target-after result-element:textContent)
+          (if (= target-before target-after)
+            (throw (new Error "target did not change before finally:request"))
+            null)
+          (bind result
+                (obj :initialBridgeStrictEquality esm-equal-bridge-a-b
+                     :initialWindowStrictEquality esm-equal-natural-window-adapter
+                     :esmVersion esm-retained:version
+                     :coreLoad core-load
+                     :retainedEsmStillSameAsWindow (= esm-retained window:htmx)
+                     :classicGlobalEqualsEsm (= classic-global esm-retained)
+                     :globalHostVersion classic-global:version
+                     :firstSse first-sse
+                     :secondSse second-sse
+                     :requestEvent actual-request:type
+                     :requestSource actual-request:detail:ctx:sourceElement:id
+                     :targetText target-after
+                     :runId document:body:dataset:runId
+                     :registrationResults registration-events))
+          (await (receipt! "esm-cache-instance-and-classic-global" result))
+          (set!
+            status:textContent
+            (template "esm/classic identity complete: " (JSON:stringify result)))
+          (catch error
+            (record!
+              "esm-unexpected-error"
+              (obj :message error:message :name error:name))
+            (set! status:textContent (template "esm case failed: " error:message)))
+          (finally
+            (if (express request-listener)
+              (do
+                (bind
+                  remove-request
+                  (js:bind document:body:removeEventListener document:body))
+                (remove-request "htmx:finally:request" (express request-listener)))
+              null)
+            (if (express dynamic-request-button)
+              (dynamic-request-button:remove)
+              null)
+            (dispose!))))))
+
+(reset! start-listener listener)
+(bind add-start (js:bind start:addEventListener start))
+(add-start "click" listener)
+(record! "esm-ready" (obj :runId document:body:dataset:runId :mode "esm"))
+(set! status:textContent (template "ready:esm:" document:body:dataset:runId))
+(set! start:disabled false)
