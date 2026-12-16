@@ -15,6 +15,7 @@ Planning authority lives on branch `planning` in `.worktrees/planning`. Source d
 - [project10-surface-examples](project10-surface-examples/project-plan.md) — LFE-inspired surface examples and the reference corpus for formatter issue #10.
 - [project11-adt-research](project11-adt-research/project-plan.md) — ADT capability audit, deferred-work inventory and optional library research.
 - [project12-language-workflow-hardening](project12-language-workflow-hardening/project-plan.md) — full-stack language/toolchain feedback and a bounded related audit: four arcs, twelve planned delivery slices, with a Lykn Book update for every change. Implementation unopened; Mycelium retains app/renderer/Chapter39 ownership.
+- [project13-pluggable-runtimes](project13-pluggable-runtimes/project-plan.md) — design proposal for configuration/CLI runtime selection, Deno and Node backends, and an opt-in portable host API. Implementation unopened; release unassigned.
 
 - [Planning status dashboards](status/status.html)
 - [Cross-project backlog](backlog/README.md)
