@@ -73,6 +73,13 @@ const CONTROL_TRANSFER_HEADS = ["return", "throw", "break", "continue"];
 const ordinarySelectorMarks = new WeakMap();
 const ordinaryDiscardMarks = new WeakSet();
 const clauseIteratorMarks = new WeakMap();
+const sourceGenfuncMarks = new WeakSet();
+
+/** Mark a lowered callable as originating from the named Source `genfunc` form. */
+export function markSourceGenfunc(node) {
+  if (node?.type === "list" && node.values[0]) sourceGenfuncMarks.add(node.values[0]);
+  return node;
+}
 function ordinarySelectorMark(node) {
   return node && typeof node === "object" ? ordinarySelectorMarks.get(node) : undefined;
 }
@@ -86,6 +93,7 @@ function markOrdinarySelector(node, descriptor) {
 export function copyOrdinarySelectorMark(source, target, identities) {
   if (ordinaryDiscardMarks.has(source)) ordinaryDiscardMarks.add(target);
   if (clauseIteratorMarks.has(source)) clauseIteratorMarks.set(target, clauseIteratorMarks.get(source));
+  if (sourceGenfuncMarks.has(source)) sourceGenfuncMarks.add(target);
   const descriptor = ordinarySelectorMark(source);
   if (descriptor) {
     if (!identities.has(descriptor)) identities.set(descriptor, {});
@@ -160,7 +168,7 @@ export function stageOrdinaryFormals(forms, generatedNames) {
     if (head === "function*") {
       const generatorParams = node.values[1]?.type === "list" ? 1 : 2;
       if (node.values[generatorParams]?.type === "list") {
-        stageGeneratorCallable(node, generatorParams, generatedNames);
+        stageGeneratorCallable(node, generatorParams, generatedNames, asyncTarget);
       }
     }
     if (head === "object") {
@@ -190,7 +198,7 @@ function settleClauseIterator(block) {
   if (declarations.some((node) => kernelHead(node) !== "const")) return;
   const patterns = declarations.map((node) => node.values[1]);
   const iterator = callableIteratorProjection(patterns);
-  if (!iterator) return;
+  if (!iterator || iterator.selectors.length !== 1) return;
   const body = block.values.slice(1 + plan.prefixLength);
   const probe = array(sym("function"), plan.probeName, array(...patterns), ...body,
     array(sym("void"), { type: "number", value: 0 }));
@@ -578,19 +586,21 @@ function generatorHasRest(node) {
   return (head === "object" || head === "array") && node.values.slice(1).some(generatorHasRest);
 }
 
-// A single real iterator with one projected object element. Everything else
-// must be a scalar binding or a bare elision.
-function callableIteratorProjection(params) {
+// One real iterator with the requested number of projected object elements.
+// Everything else must be a scalar binding or a bare elision.
+function callableIteratorProjection(params, requiredSelections = 1) {
   const scalar = (node) => node?.type === "atom" && node.value !== "_" &&
     !ordinaryDiscardMarks.has(node);
   let plan = null;
+  const selectorKeys = new Set();
   for (const [index, param] of params.entries()) {
     if (scalar(param)) continue;
     if (plan || kernelHead(param) !== "array") return null;
+    const selectors = [];
     for (const [elementIndex, element] of param.values.slice(1).entries()) {
       if (scalar(element) || element?.type === "atom" && element.value === "_" &&
         !ordinaryDiscardMarks.has(element)) continue;
-      if (plan || kernelHead(element) !== "object" || element.values.length !== 2) return null;
+      if (kernelHead(element) !== "object" || element.values.length !== 2) return null;
       const alias = element.values[1];
       const key = alias?.values?.[1];
       const leaves = alias?.values?.[2];
@@ -598,9 +608,17 @@ function callableIteratorProjection(params) {
         !ordinarySelectorMark(alias.values[0]) || !["atom", "string"].includes(key?.type) ||
         kernelHead(leaves) !== "object" || leaves.values.length < 2 ||
         !leaves.values.slice(1).every(scalar)) return null;
-      plan = { index, elementIndex: elementIndex + 1, alias };
+      if (requiredSelections === 2) {
+        const selectorKey = key.type === "atom"
+          ? decodeIdentifierEscapes(toJsIdentifier(key.value))
+          : key.value;
+        if (selectorKeys.has(selectorKey)) return null;
+        selectorKeys.add(selectorKey);
+      }
+      selectors.push({ elementIndex: elementIndex + 1, alias });
     }
-    if (!plan) return null;
+    if (selectors.length !== requiredSelections) return null;
+    plan = { index, selectors };
   }
   return plan;
 }
@@ -623,25 +641,30 @@ function iteratorProjectionSafe(callable, projection, owner, overlaps) {
 }
 
 function buildIteratorProjection(param, plan, source, generatedNames, captures, initializers, selectedPattern = null) {
-  const capture = generatedNames.next("typedSelector");
-  const recorder = generatedNames.next("selectorRecorder");
-  const incoming = generatedNames.next("selectedValue");
-  const alias = plan.alias;
-  captures.set(ordinarySelectorMark(alias.values[0]), capture);
-  for (const element of param.values.slice(1)) {
-    const locals = kernelHead(element) === "object" ? alias.values[2].values.slice(1) : [element];
+  const selectors = plan.selectors;
+  const selectorsByIndex = new Map(selectors.map((selector) => [selector.elementIndex, selector]));
+  for (const [index, element] of param.values.slice(1).entries()) {
+    const selector = selectorsByIndex.get(index + 1);
+    const locals = selector ? selector.alias.values[2].values.slice(1) : [element];
     for (const local of locals) {
       if (local.value !== "_") initializers.push(markKernel(array(sym("let"), local)));
     }
   }
-  initializers.push(markKernel(array(sym("let"), capture)));
-  const setter = array(sym("static"), array(sym("set"), sym("value"), array(incoming),
-    markKernel(array(sym("="), capture, incoming)),
-    markKernel(array(sym("="), selectedPattern ?? alias.values[2], incoming))));
-  initializers.push(markKernel(array(sym("const"), recorder, array(sym("class-expr"), array(), setter))));
-  const target = array(sym("get"), recorder, { type: "string", value: "value" });
   const elements = [...param.values];
-  elements[plan.elementIndex] = array(sym("object"), array(sym("alias"), alias.values[1], target));
+  for (const [index, selector] of selectors.entries()) {
+    const capture = generatedNames.next("typedSelector");
+    const recorder = generatedNames.next("selectorRecorder");
+    const incoming = generatedNames.next("selectedValue");
+    const { alias, elementIndex } = selector;
+    initializers.push(markKernel(array(sym("let"), capture)));
+    captures.set(ordinarySelectorMark(alias.values[0]), capture);
+    const setter = array(sym("static"), array(sym("set"), sym("value"), array(incoming),
+      markKernel(array(sym("="), capture, incoming)),
+      markKernel(array(sym("="), index === 0 ? selectedPattern ?? alias.values[2] : alias.values[2], incoming))));
+    initializers.push(markKernel(array(sym("const"), recorder, array(sym("class-expr"), array(), setter))));
+    const target = array(sym("get"), recorder, { type: "string", value: "value" });
+    elements[elementIndex] = array(sym("object"), array(sym("alias"), alias.values[1], target));
+  }
   initializers.push(markKernel(array(sym("="), array(...elements), source)));
 }
 
@@ -781,12 +804,14 @@ function callableBodyOverlaps(callable, projection, owner, body, parameters) {
 
 // Evaluate the ordered projection during parameter initialization. The rest
 // array owns `length`, and the frame owns every indexed value read on resume.
-function stageGeneratorCallable(callable, paramsIndex, generatedNames) {
+function stageGeneratorCallable(callable, paramsIndex, generatedNames, asyncTarget = false) {
   const values = callable.values;
   const params = values[paramsIndex].values;
   const sourceRest = kernelHead(params.at(-1)) === "rest" ? params.at(-1) : null;
   const positionalParams = sourceRest ? params.slice(0, -1) : params;
-  const iteratorPlan = callableIteratorProjection(params);
+  const twoSelectionGenfunc = sourceGenfuncMarks.has(callable.values[0]) && !asyncTarget;
+  const iteratorPlan = callableIteratorProjection(params) ??
+    (twoSelectionGenfunc ? callableIteratorProjection(params, 2) : null);
   if (!iteratorPlan && (!params.some(objectFormalHasProjection) ||
     positionalParams.some((param) => generatorFormalBarrier(param) || hasIteratorProjection(param))) ||
     sourceRest && (sourceRest.values.length !== 2 || sourceRest.values[1]?.type !== "atom" ||

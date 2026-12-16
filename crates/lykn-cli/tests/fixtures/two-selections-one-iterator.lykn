@@ -1,0 +1,59 @@
+(bind trace (array))
+(bind left-parent (obj))
+(bind right-parent (obj))
+
+(func with-getter :args (:string key :string marker :any value) :returns :object
+  :body
+  (bind object-value (obj))
+  (Object:define-property object-value key
+    (obj :get (fn ()
+      (trace:push marker)
+      value)))
+  object-value)
+
+(func iterable :args (:any left-entry :any right-entry) :returns :object
+  :body
+  (bind source (obj))
+  (Object:define-property source Symbol:iterator
+    (obj :value (fn ()
+      (trace:push "iterator")
+      (bind count (cell 0))
+      (obj
+        :next (fn ()
+          (swap! count (fn (:number n) (+ n 1)))
+          (bind step count:value)
+          (trace:push (template "next-" step))
+          (obj :done false :value (? (= step 1) left-entry right-entry)))
+        :return (fn ()
+          (trace:push "close")
+          (obj :done true))))))
+  source)
+
+(genfunc read-two
+  :args ((array
+    (object (alias :object left-parent (object :any left)))
+    (object (alias :object right-parent (object :any right)))))
+  :body
+  (trace:push "body")
+  (yield left)
+  (yield right))
+
+(func inspect :args (:string name :any left :any right) :returns :any
+  :body
+  (trace:splice 0)
+  (try
+    (bind output
+      (read-two (iterable
+        (with-getter "leftParent" "select-left" left)
+        (with-getter "rightParent" "select-right" right))))
+    (bind setup (trace:slice))
+    (bind first (output:next))
+    (bind second (output:next))
+    (return (array name setup first:value second:value (trace:slice)))
+    (catch error (return (array name error:name (trace:slice))))))
+
+(bind left-value (with-getter "left" "read-left" "alpha"))
+(bind right-value (with-getter "right" "read-right" "beta"))
+(console:log (JSON:stringify (inspect "valid" left-value right-value)))
+(console:log (JSON:stringify (inspect "bad-left" "primitive" right-value)))
+(console:log (JSON:stringify (inspect "bad-right" left-value "primitive")))

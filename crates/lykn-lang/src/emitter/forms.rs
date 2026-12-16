@@ -517,7 +517,7 @@ fn emit_form_inner(
             clauses,
             span,
             ..
-        } => emit_genfunc(name, *name_span, clauses, *span, ctx, registry),
+        } => emit_genfunc(name, *name_span, clauses, *span, ctx, registry, true),
         SurfaceForm::Genfn {
             params,
             yields,
@@ -875,6 +875,13 @@ fn emit_form_inner_async_operand(
             registry,
             CallableStageMode::Asynchronous,
         ),
+        SurfaceForm::Genfunc {
+            name,
+            name_span,
+            clauses,
+            span,
+            ..
+        } => emit_genfunc(name, *name_span, clauses, *span, ctx, registry, false),
         _ => emit_form_inner(form, ctx, registry),
     }
 }
@@ -6512,7 +6519,17 @@ fn stage_generator_live_callable(
 /// Recognize the bounded callable iterator projection. The selected
 /// property must be static and its object pattern must contain flat leaves.
 fn callable_iterator_projection(params: &[ParamShape]) -> bool {
+    callable_iterator_projection_with_selection_count(params, 1)
+}
+
+/// Recognize the bounded iterator projection with an explicit selection count.
+/// Existing consumers keep their one-selection admission through the wrapper.
+fn callable_iterator_projection_with_selection_count(
+    params: &[ParamShape],
+    required_selections: usize,
+) -> bool {
     let mut arrays = 0;
+    let mut selector_keys = HashSet::new();
     for param in params {
         match param {
             ParamShape::Simple(tp)
@@ -6532,7 +6549,10 @@ fn callable_iterator_projection(params: &[ParamShape]) -> bool {
                             };
                             let [
                                 DestructuredField::Nested {
-                                    type_ann, pattern, ..
+                                    alias_name,
+                                    type_ann,
+                                    pattern,
+                                    ..
                                 },
                             ] = fields.as_slice()
                             else {
@@ -6553,12 +6573,17 @@ fn callable_iterator_projection(params: &[ParamShape]) -> bool {
                             {
                                 return false;
                             }
+                            if required_selections == 2
+                                && !selector_keys.insert(emitted_identifier_key(alias_name))
+                            {
+                                return false;
+                            }
                             selections += 1;
                         }
                         _ => return false,
                     }
                 }
-                if selections != 1 {
+                if selections != required_selections {
                     return false;
                 }
             }
@@ -6703,8 +6728,10 @@ fn stage_generator_callable(
     parameter_check_count: usize,
     ctx: &mut EmitterContext,
     func_name: &str,
+    allow_two_selections: bool,
 ) -> SExpr {
-    let iterator_projection = callable_iterator_projection(params);
+    let iterator_projection = callable_iterator_projection(params)
+        || allow_two_selections && callable_iterator_projection_with_selection_count(params, 2);
     if ctx.strip_assertions || !(ordinary_projection_eligible(params) || iterator_projection) {
         return callable;
     }
@@ -6855,6 +6882,7 @@ fn emit_genfunc(
     span: Span,
     ctx: &mut EmitterContext,
     registry: &TypeRegistry,
+    allow_two_selections: bool,
 ) -> Vec<SExpr> {
     if clauses.len() != 1 {
         ctx.record_fatal(codegen_error(
@@ -6863,7 +6891,13 @@ fn emit_genfunc(
         ));
         return Vec::new();
     }
-    vec![emit_genfunc_single(name, &clauses[0], ctx, registry)]
+    vec![emit_genfunc_single(
+        name,
+        &clauses[0],
+        ctx,
+        registry,
+        allow_two_selections,
+    )]
 }
 
 fn emit_genfunc_single(
@@ -6871,6 +6905,7 @@ fn emit_genfunc_single(
     clause: &GenfuncClause,
     ctx: &mut EmitterContext,
     registry: &TypeRegistry,
+    allow_two_selections: bool,
 ) -> SExpr {
     let saved_direct_region = ctx.direct_return_region;
     ctx.direct_return_region = false;
@@ -6939,6 +6974,7 @@ fn emit_genfunc_single(
         prepared.iter().map(|param| param.checks.len()).sum(),
         ctx,
         name,
+        allow_two_selections,
     )
 }
 
@@ -7005,6 +7041,7 @@ fn emit_genfn_expr(
         prepared.iter().map(|param| param.checks.len()).sum(),
         ctx,
         "anonymous",
+        false,
     )
 }
 

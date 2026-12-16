@@ -53,6 +53,7 @@ import {
   prepareMultiClauseParam,
   prepareMultiClauseIteratorParams,
   markClauseIteratorBlock,
+  markSourceGenfunc,
   prepareTypedParam,
   prepareTypedBind,
   lowerDiscardBindingPattern,
@@ -1577,12 +1578,12 @@ export function emitGenfuncMacro(args, { generatedNames } = {}) {
 
   bodyStmts.push(...instrumentedBody);
 
-  return array(
+  return markSourceGenfunc(array(
     sym("function*"),
     funcNameNode,
     array(...pNames),
     ...bodyStmts,
-  );
+  ));
 }
 
 // DD-37 M22: match and type macros extracted as top-level exports.
