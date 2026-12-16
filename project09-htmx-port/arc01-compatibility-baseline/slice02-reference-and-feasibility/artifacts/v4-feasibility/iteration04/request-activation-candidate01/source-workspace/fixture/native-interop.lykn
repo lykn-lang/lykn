@@ -1,0 +1,558 @@
+(bind trace-element (document:getElementById "trace"))
+(bind diagnostics-element (document:getElementById "diagnostics"))
+(bind references-button (document:getElementById "references"))
+(bind callback-button (document:getElementById "callback"))
+(bind abort-button (document:getElementById "abort"))
+(bind stream-button (document:getElementById "stream"))
+(bind handlers-ready-element (document:getElementById "handlers-ready"))
+(bind client-events (array))
+(bind client-sequence (cell 0))
+
+(set! diagnostics-element:textContent
+  (template
+    "candidate=iteration03 visibilityState="
+    document:visibilityState
+    " userAgent="
+    navigator:userAgent))
+
+(func log
+  :args (:any value)
+  :body
+  (set! trace-element:textContent
+    (+ trace-element:textContent "\n" (JSON:stringify value))))
+
+(func client-event
+  :args (:string request-id :string stage :any detail)
+  :returns :object
+  :body
+    (swap! client-sequence (fn (:number value) (+ value 1)))
+    (bind entry
+          (obj :requestId request-id
+               :stage stage
+               :sequence (express client-sequence)
+               :timestamp (Date:now)
+               :detail detail))
+    (client-events:push entry)
+    entry)
+
+(async
+  (func bounded-await
+    :args (:any pending :string stage)
+    :returns :any
+    :body
+      (bind timer-id (cell null))
+      (bind
+        timer-promise
+        (new
+          Promise
+          (fn
+            (:any resolve :any reject)
+            (reset!
+              timer-id
+              (setTimeout
+                (fn () (reject (new Error (template "timeout:" stage))))
+                10000)))))
+      (try
+        (await (Promise:race #a(pending timer-promise)))
+        (finally (clearTimeout (express timer-id))))))
+
+(async
+  (func bounded-fetch
+    :args (:string url :any options :string stage)
+    :returns :any
+    :body (await (bounded-await (fetch url options) stage))))
+
+(async
+  (func bounded-json
+    :args (:any response :string stage)
+    :returns :any
+    :body (await (bounded-await (response:json) stage))))
+
+(func request-url
+  :args (:string path :string request-id)
+  :returns :string
+  :body
+  (template path "?requestId=" request-id))
+
+(func mutate-references
+  :args (:any headers :any form)
+  :returns :object
+  :body
+  (headers:set "X-Interop" "changed")
+  (form:set "probe" "changed")
+  (obj :headers headers :form form))
+
+(async
+  (func run-references
+    :args (:string request-id)
+    :body
+      (bind headers (new Headers #a(#a("X-Interop" "initial"))))
+      (bind form (new FormData))
+      (form:set "probe" "initial")
+      (bind returned (mutate-references headers form))
+      (bind identity-result
+            (obj :same-headers (= headers returned:headers)
+                 :same-form (= form returned:form)))
+      (client-event request-id "references:mutated"
+    (obj
+      :sameHeaders identity-result:same-headers
+      :sameForm identity-result:same-form))
+      (bind response
+    (await
+      (bounded-fetch
+        (request-url "/interop/references" request-id)
+        (obj
+          :method "POST"
+          :headers headers
+          :body form
+          :signal (AbortSignal:timeout 10000))
+        "references-request")))
+      (bind server-result (await (bounded-json response "references-response-body")))
+      (client-event request-id "references:response"
+    (obj
+      :status response:status
+      :header (headers:get "X-Interop")
+      :form (form:get "probe")))
+      (log
+        (obj
+          :case "references"
+          :requestId request-id
+          :identity identity-result
+          :originalHeader (headers:get "X-Interop")
+          :originalForm (form:get "probe")
+          :server server-result
+          :clientEvents client-events))
+      (headers:delete "X-Interop")
+      (form:delete "probe")))
+
+(func callback-specimen
+  :args (:string request-id)
+  :body
+    (bind wrapper (document:createElement "div"))
+    (set! wrapper:id "interop-wrapper")
+    (bind child (document:createElement "button"))
+    (set! child:id "interop-child")
+    (set! child:textContent "child")
+    (wrapper:appendChild child)
+    (document:body:appendChild wrapper)
+    (bind calls (cell 0))
+    (bind observations (array))
+    (bind cleanup-errors (array))
+    (bind calls-after-first-click (cell null))
+    (bind calls-after-remove (cell null))
+    (bind
+      handler
+      (fn
+        (:any event)
+        (swap! calls (fn (:number count) (+ count 1)))
+        (observations:push
+          (obj
+            :requestId request-id
+            :sequence (express calls)
+            :timestamp (Date:now)
+            :currentTarget event:currentTarget:id
+            :target event:target:id))))
+    (bind listen (js:bind wrapper:addEventListener wrapper))
+    (bind remove-listener (js:bind wrapper:removeEventListener wrapper))
+    (try
+      (listen "click" handler)
+      (child:click)
+      (reset! calls-after-first-click (express calls))
+      (remove-listener "click" handler)
+      (child:click)
+      (reset! calls-after-remove (express calls))
+      (finally
+        (try
+          (remove-listener "click" handler)
+          (catch cleanup-error
+            (cleanup-errors:push (template "callback-remove:" cleanup-error:message))))
+        (wrapper:remove)))
+    (log
+      (obj
+        :case "callback"
+        :requestId request-id
+        :calls (express calls)
+        :callsAfterFirstClick (express calls-after-first-click)
+        :callsAfterRemove (express calls-after-remove)
+        :sameHandlerRemoved true
+        :wrapperRemoved (not wrapper:isConnected)
+        :childRemoved (not child:isConnected)
+        :cleanupErrors cleanup-errors
+        :events observations)))
+
+(async
+  (func await-pending-fetch
+    :args (:any pending :any trace :any pending-observed)
+    :returns :void
+    :body
+      (try
+        (await (bounded-await pending "pending-fetch-abort"))
+        (reset! pending-observed true)
+        (trace:push "unexpected-resolve")
+        (catch error
+          (if (not (= error:message "timeout:pending-fetch-abort"))
+            (reset! pending-observed true)
+            null)
+          (if (= error:name "AbortError")
+            (trace:push "reject:AbortError")
+            (trace:push
+              (template "reject:" error:name " stage:pending-fetch-abort"))))
+        (finally (trace:push "finally")))))
+
+(async
+  (func wait-for-held-entry
+    :args (:string request-id)
+    :returns :any
+    :body
+      (bind deadline (+ (Date:now) 10000))
+      (bind entered (cell false))
+      (while
+        (and (not (express entered)) (< (Date:now) deadline))
+        (bind
+          response
+          (await
+            (bounded-fetch
+              (request-url "/interop/held-seen" request-id)
+              (obj :signal (AbortSignal:timeout 10000))
+              "held-entry-poll")))
+        (bind state (await (bounded-json response "held-entry-poll-body")))
+        (reset! entered state:entered)
+        (if
+          (not (express entered))
+          (await
+            (bounded-await
+              (new Promise (fn (:any resolve) (setTimeout resolve 25)))
+              "held-entry-poll-delay"))))
+      (express entered)))
+
+(async
+  (func release-held-gate
+    :args (:string request-id)
+    :returns :any
+    :body
+      (bounded-fetch
+        (request-url "/interop/held-seen" request-id)
+        (obj :method "POST" :signal (AbortSignal:timeout 10000))
+        "held-gate-release")))
+
+(async
+  (func run-abort
+    :args (:string request-id)
+    :body
+      (bind controller (new AbortController))
+      (bind trace (array))
+      (bind
+        pending
+        (fetch
+          (request-url "/interop/held" request-id)
+          (obj :signal controller:signal)))
+      (bind pending-observed (cell false))
+      (try
+    (bind entered (await (wait-for-held-entry request-id)))
+    (client-event request-id "held-entry-confirmation" (obj :entered entered))
+    (if entered
+      (do
+        (controller:abort)
+        (await (await-pending-fetch pending trace pending-observed))
+        (trace:push "after-await")
+        (client-event request-id "abort-trace" (obj :trace trace)))
+      (do
+        (controller:abort)
+        (trace:push "inconclusive:held-entry-timeout")
+        (try
+          (await (bounded-await pending "pending-fetch-after-entry-timeout"))
+          (reset! pending-observed true)
+          (client-event
+            request-id
+            "cleanup:pending-fetch-unexpected-resolve"
+            (obj :stage "pending-fetch-after-entry-timeout"))
+          (catch cleanup-error
+            (if
+              (not
+                (= cleanup-error:message
+                   "timeout:pending-fetch-after-entry-timeout"))
+              (reset! pending-observed true))
+            (client-event
+              request-id
+              "cleanup:pending-fetch-settled"
+              (obj
+                :stage "pending-fetch-after-entry-timeout"
+                :error cleanup-error:message))))
+        (client-event
+          request-id
+          "abort-inconclusive"
+          (obj :stage "held-entry" :trace trace))))
+    (catch error
+      (trace:push (template "inconclusive:" error:message))
+      (client-event request-id "abort-error" (obj :error error:message :trace trace)))
+    (finally
+      (controller:abort)
+      (if (not (express pending-observed))
+        (try
+          (await (bounded-await pending "pending-fetch-final-cleanup"))
+          (client-event
+            request-id
+            "cleanup:pending-fetch-unexpected-resolve"
+            (obj :stage "pending-fetch-final-cleanup"))
+          (catch cleanup-error
+            (client-event
+              request-id
+              "cleanup:pending-fetch-settled"
+              (obj
+                :stage "pending-fetch-final-cleanup"
+                :error cleanup-error:message)))))
+      (try
+        (await (release-held-gate request-id))
+        (client-event request-id "cleanup:gate-released" (obj :status 204))
+        (catch cleanup-error
+          (client-event
+            request-id
+            "cleanup:gate-release-error"
+            (obj :error cleanup-error:message))))))
+      (bind
+        receipt-response
+        (await
+          (bounded-fetch
+            (request-url "/interop/receipts" request-id)
+            (obj :signal (AbortSignal:timeout 10000))
+            "abort-receipts-fetch")))
+      (bind receipts (await (bounded-json receipt-response "abort-receipts-body")))
+      (set! abort-button:disabled true)
+      (log
+        (obj
+          :case "abort"
+          :requestId request-id
+          :trace trace
+          :server receipts
+          :clientEvents client-events))))
+
+(async (genfunc read-chunks
+  :args (:any reader :string request-id)
+  :body
+  (while true
+    (bind result
+      (await (bounded-await (reader:read) "stream-reader-read")))
+    (if result:done (return))
+    (yield result:value))))
+
+(async
+  (func consume-stream
+    :args (:string request-id :any reader :any body :any decoder
+           :any chunks :any decoded :any client-trace :any index
+           :any stopped)
+    :body
+      (for-await-of chunk (read-chunks reader request-id)
+        (do
+        (bind bytes (Array:from chunk))
+        (chunks:push bytes)
+        (bind text (decoder:decode chunk (obj :stream true)))
+        (decoded:push text)
+        (bind first-chunk (= (express index) 0))
+        (client-event request-id
+          (if first-chunk "stream:first-read" "stream:second-read")
+          (obj :bytes bytes :locked body:locked :text text))
+        (if first-chunk
+          (if (and (= bytes:length 1) (= (get bytes 0) 195))
+            (do
+              (await
+                (bounded-fetch
+                  (request-url "/interop/ack-first" request-id)
+                  (obj :method "POST" :signal (AbortSignal:timeout 10000))
+                  "stream-first-ack"))
+              (client-trace:push "ack:first-read:C3"))
+            (do
+              (reset! stopped true)
+              (client-trace:push
+                (template "inconclusive:first-read-bytes:" (JSON:stringify bytes)))
+              (await
+                (bounded-await
+                  (reader:cancel "first chunk mismatch")
+                  "stream-cancel-first-mismatch"))
+              (await
+                (bounded-fetch
+                  (request-url "/interop/ack-first" request-id)
+                  (obj :method "POST" :signal (AbortSignal:timeout 10000))
+                  "stream-cleanup-ack"))))
+          (if (and (= bytes:length 1) (= (get bytes 0) 169))
+            (client-trace:push "read:second:A9")
+            (do
+              (reset! stopped true)
+              (client-trace:push
+                (template "inconclusive:second-read-bytes:" (JSON:stringify bytes)))
+              (await
+                (bounded-await
+                  (reader:cancel "second chunk mismatch")
+                  "stream-cancel-second-mismatch"))
+              (break))))
+        (swap! index (fn (:number value) (+ value 1)))
+        ))
+      null))
+
+(async
+  (func run-stream
+    :args (:string request-id :any controller)
+    :body
+      (bind
+        response
+        (await
+          (bounded-fetch
+            (request-url "/interop/utf8" request-id)
+            (obj :signal controller:signal)
+            "stream-response-headers")))
+      (bind body response:body)
+      (bind locked-before body:locked)
+      (bind reader (body:getReader))
+      (bind locked-after-acquire body:locked)
+      (bind decoder (new TextDecoder))
+      (bind chunks (array))
+      (bind decoded (array))
+      (bind client-trace (array))
+      (bind index (cell 0))
+      (bind stopped (cell false))
+      (bind cleanup-errors (array))
+      (try
+        (await
+          (consume-stream
+            request-id reader body decoder chunks decoded client-trace index stopped))
+    (catch error
+      (reset! stopped true)
+      (controller:abort)
+      (client-trace:push (template "inconclusive:" error:message))
+      (try
+        (await
+          (bounded-await
+            (reader:cancel error:message)
+            "stream-cancel-after-error"))
+        (catch cancel-error
+          (cleanup-errors:push (template "reader-cancel:" cancel-error:message)))))
+    (finally
+      (try
+        (reader:releaseLock)
+        (catch release-error
+          (cleanup-errors:push (template "reader-release:" release-error:message))))))
+  (bind locked-after-release body:locked)
+  (bind final-text (decoder:decode))
+  (bind decoded-second (if (> decoded:length 1) (get decoded 1) ""))
+  (bind
+    decoded-code-point
+    (if (= decoded-second "é") (decoded-second:charCodeAt 0) null))
+  (bind success
+    (and
+      (not (express stopped))
+      (= chunks:length 2)
+      (= (get decoded 0) "")
+      (= (get decoded 1) "é")
+      (= decoded-code-point 233)
+      (= final-text "")
+      (= locked-before false)
+      (= locked-after-acquire true)
+      (= locked-after-release false)
+      (= cleanup-errors:length 0)))
+  (bind receipt-response
+    (await
+      (bounded-fetch
+        (request-url "/interop/receipts" request-id)
+        (obj :signal (AbortSignal:timeout 10000))
+        "stream-receipts-fetch")))
+  (bind receipts (await (bounded-json receipt-response "stream-receipts-body")))
+  (log
+    (obj
+      :case "stream"
+      :requestId request-id
+      :success success
+      :chunks chunks
+      :decoded decoded
+      :decodedCodePoint decoded-code-point
+      :final final-text
+      :lockedBefore locked-before
+      :lockedAfterAcquire locked-after-acquire
+      :lockedAfterRelease locked-after-release
+      :cleanupErrors cleanup-errors
+      :trace client-trace
+      :server receipts
+      :clientEvents client-events))))
+
+(async
+  (func references-event
+    :body
+      (bind request-id (crypto:randomUUID))
+      (set! references-button:disabled true)
+      (try
+        (await (run-references request-id))
+        (catch error
+          (client-event
+            request-id
+            "references:failed"
+            (obj :stage "references-request-or-body" :error error:message))
+          (log
+            (obj
+              :case "references"
+              :requestId request-id
+              :failed error:message
+              :clientEvents client-events))))))
+(func callback-event
+  :body
+    (bind request-id (crypto:randomUUID))
+    (set! callback-button:disabled true)
+    (try
+    (callback-specimen request-id)
+    (catch error
+      (client-event
+        request-id
+        "callback:failed"
+        (obj :stage "callback-dispatch-and-removal" :error error:message))
+      (log
+        (obj
+          :case "callback"
+          :requestId request-id
+          :failed error:message
+          :clientEvents client-events)))))
+(async
+  (func abort-event
+    :body
+      (bind request-id (crypto:randomUUID))
+      (set! abort-button:disabled true)
+      (try
+        (await (run-abort request-id))
+        (catch error
+          (client-event
+            request-id
+            "abort:failed"
+            (obj :stage "abort-specimen" :error error:message))
+          (log
+            (obj
+              :case "abort"
+              :requestId request-id
+              :failed error:message
+              :clientEvents client-events))))))
+(async
+  (func stream-event
+    :body
+      (bind request-id (crypto:randomUUID))
+      (set! stream-button:disabled true)
+      (bind controller (new AbortController))
+      (try
+        (await (run-stream request-id controller))
+        (catch error
+          (controller:abort)
+          (client-event
+            request-id
+            "stream:failed"
+            (obj :stage "stream-specimen" :error error:message))
+          (log
+            (obj
+              :case "stream"
+              :requestId request-id
+              :failed error:message
+              :clientEvents client-events)))
+        (finally (controller:abort)))))
+
+(bind listen-references (js:bind references-button:addEventListener references-button))
+(bind listen-callback (js:bind callback-button:addEventListener callback-button))
+(bind listen-abort (js:bind abort-button:addEventListener abort-button))
+(bind listen-stream (js:bind stream-button:addEventListener stream-button))
+(listen-references "click" (fn () (references-event)))
+(listen-callback "click" (fn () (callback-event)))
+(listen-abort "click" (fn () (abort-event)))
+(listen-stream "click" (fn () (stream-event)))
+(set! handlers-ready-element:textContent "iteration03 handlers-ready")
