@@ -1,0 +1,63 @@
+(import "./racehistory-observer.js")
+
+(async
+  (func load-script
+    :args (:string path)
+    :returns :string
+    :body
+      (bind script (document:createElement "script"))
+      (set! script:src path)
+      (bind timer (cell null))
+      (bind load-listener (cell null))
+      (bind error-listener (cell null))
+      (bind result
+        (await
+          (new Promise
+            (fn (:any resolve)
+              (bind on-load (fn () (resolve "loaded")))
+              (bind on-error (fn () (resolve (template "load-error:" path))))
+              (reset! load-listener on-load)
+              (reset! error-listener on-error)
+              (bind listen (js:bind script:addEventListener script))
+              (listen "load" on-load)
+              (listen "error" on-error)
+              (document:head:appendChild script)
+              (reset! timer
+                (setTimeout
+                  (fn () (resolve (template "load-timeout:" path)))
+                  5000))))))
+      (clearTimeout (express timer))
+      (bind remove-listener (js:bind script:removeEventListener script))
+      (remove-listener "load" (express load-listener))
+      (remove-listener "error" (express error-listener))
+      (script:remove)
+      result))
+
+(async
+  (func activate
+    :returns :void
+    :body
+      (bind observer-status (document:getElementById "observer-status"))
+      (try
+        (bind core-result (await (load-script "/upstream/htmx.js")))
+        (bind actual-version
+          (if window:htmx window:htmx:version "missing"))
+        (if
+          (and window:htmx (= window:htmx:version "4.0.2"))
+          (do
+            (bind sse-result (await (load-script "/upstream/hx-sse.js")))
+            (if (= sse-result "loaded")
+              (do
+                (window:htmx:process document:body)
+                (set! observer-status:textContent
+                  (template "classic-active:core=" window:htmx:version
+                    ":sse-script=loaded")))
+              (set! observer-status:textContent sse-result)))
+          (set! observer-status:textContent
+            (template "classic-core-check-failed:load=" core-result
+              ":version=" actual-version)))
+        (catch error
+          (set! observer-status:textContent
+            (template "classic-activation-error:" error:message))))))
+
+(activate)

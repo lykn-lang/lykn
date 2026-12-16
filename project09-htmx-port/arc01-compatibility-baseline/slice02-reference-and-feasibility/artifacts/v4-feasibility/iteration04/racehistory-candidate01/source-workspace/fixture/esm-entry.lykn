@@ -1,0 +1,69 @@
+(import "/upstream/htmx.esm.js" htmx)
+(import "./browser-observer.js")
+
+(async
+  (func bounded-await
+  :args (:any pending :string stage)
+  :returns :any
+  :body
+    (bind timer (cell null))
+    (bind timeout
+      (new Promise
+        (fn (:any resolve)
+          (reset! timer
+            (setTimeout (fn () (resolve (template "timeout:" stage))) 5000)))))
+    (try
+      (bind result (await (Promise:race #a(pending timeout))))
+      result
+    (finally (clearTimeout (express timer))))))
+
+(async
+  (func load-sse
+    :returns :any
+    :body
+      (bind script (document:createElement "script"))
+      (set! script:src "/upstream/hx-sse.js")
+      (bind timer (cell null))
+      (bind load-listener (cell null))
+      (bind error-listener (cell null))
+      (bind loaded
+        (new Promise
+          (fn (:any resolve)
+            (bind on-load (fn () (resolve "loaded")))
+            (bind on-error (fn () (resolve "load-error")))
+            (reset! load-listener on-load)
+            (reset! error-listener on-error)
+            (bind listen (js:bind script:addEventListener script))
+            (listen "load" on-load)
+            (listen "error" on-error)
+            (document:head:appendChild script)
+            (reset! timer (setTimeout (fn () (resolve "load-timeout")) 5000)))))
+      (bind result (await loaded))
+      (clearTimeout (express timer))
+      (bind remove-listener (js:bind script:removeEventListener script))
+      (remove-listener "load" (express load-listener))
+      (remove-listener "error" (express error-listener))
+      result))
+
+(bind upstream-global window:htmx)
+(bind esm-global-identity (= upstream-global htmx))
+(bind observer-status (document:getElementById "observer-status"))
+(async
+  (func activate
+    :returns :void
+    :body
+      (if (and esm-global-identity (= htmx:version "4.0.2"))
+        (do
+          (bind loaded (await (bounded-await (load-sse) "sse-load")))
+          (if (= loaded "loaded")
+            (do
+              (htmx:process document:body)
+              (set! observer-status:textContent
+                (template "esm-active:version=" htmx:version
+                  ":global-identity=true:sse-loaded")))
+            (set! observer-status:textContent
+              (template "esm-sse-" loaded ":global-identity=true"))))
+        (set! observer-status:textContent
+          (template "esm-host-check-failed:version=" htmx:version
+            ":global-identity=" esm-global-identity)))))
+(activate)
