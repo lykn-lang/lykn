@@ -4,11 +4,11 @@
 (bind close-error (new Error "iterator close"))
 (bind accidental-read (new Error "the elision read its value"))
 
-(func make-source :args (:any selected :string mode) :returns :object
+(func make-source :args (:any selected-parent :string mode) :returns :object
   :body
   (bind first (obj))
   (Object:define-property first "selected"
-    (obj :get (fn () (events:push "selected") selected)))
+    (obj :get (fn () (events:push "selected") selected-parent)))
   (bind source (array))
   (Object:define-property source Symbol:iterator
     (obj :value (fn ()
