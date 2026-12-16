@@ -198,3 +198,210 @@ Candidate status is **ready for independent review, not accepted**. CRC should
 inspect identities, full case reverse map, all 128 reference paths and their
 stable IDs, planning links/anchors, source witnesses, preserved v2 bytes and
 the prepared open Slice02 rows. CDC imports or revises only after review.
+
+## Corrective pass 1 — append-only disposition (2026-12-15)
+
+This section records the issued iteration02 correction in the new scratch
+`/private/tmp/lykn-p09-v4-contract-cc.iteration02.20261215`. The preceding v2
+and first v4 candidate sections are preserved byte-for-byte. The earlier
+candidate's inaccurate statements about additive `V4-HF-*` rows, source-home
+build output, incomplete runtime skip/public inventory and invalid handoff link
+are first-return history only; the corrected material below supersedes those
+claims for review. No canonical plan, ledger, source file or index was changed.
+
+### F1–F10 correction walk
+
+- **F1 — corrected in handoff §Sentinel C.** Finite POST explicitly uses
+  ordinary-request `sse.releaseOn:end`, sends one unnamed HTML fragment while
+  the stream stays open, then `event: hx:release` with empty `data:` and a
+  terminating blank line; it observes `htmx:finally:request`, indicator and
+  control/queue release before EOF, sends a second fragment on the same open
+  response, then closes. It does not use `htmx:after:request` as the release
+  signal. The separate persistent GET uses Fetch/ReadableStream, not
+  EventSource. Source/test citations are explicit and are not outcomes.
+- **F2 — corrected in candidate S02 plan and ledger.** The living candidate
+  has only HF-01–HF-04, all `open`, with v4 scope and v2-lineage references.
+  It does not introduce parallel `V4-HF-*` IDs or let historical accepted v2
+  rows close v4 work. The immutable v2 planning input is commit
+  `de2887e21e4e5aac691347bd1ec2e509fea11df4`.
+- **F3 — corrected and checked.** The plan and prepared prompt point to
+  `../slice01-upstream-contract/artifacts/v4-feasibility-handoff.md`. That
+  exact target exists in the canonical planning tree. Other new relative
+  links in the candidate plan resolve to the full Slice01 manifest and matrix;
+  the historical v2 path is plain provenance at the immutable commit, not a
+  false sibling link. CDC/CRC should repeat the direct path check on import.
+- **F4 — corrected in handoff, plan and prompt.** The handoff pins all three
+  control asset paths and hashes, attributes cold ESM/browser.js/IIFE guidance
+  to the Lykn README at source commit `c12e0da7373079be16b7f06a6cf45687a486242c`,
+  and separates unmodified upstream behavior control from Lykn marker-package
+  compiler/module/graph evidence. The build recipe uses an owned archived
+  source snapshot and fixture-local `CARGO_TARGET_DIR`, gives exact Cargo,
+  build/dist and consumer outputs, cached-offline then locked normal retrieval
+  behavior, actual resolver/runtime/bundle commands, a broken-sibling control,
+  and Arc05 minimum acceptance cells. The real browser/build steps remain
+  proposed, not executed.
+- **F5 — corrected in `v4-contract-matrix.md`.** Public attributes, request and
+  response headers, typed event names/details, configuration members, APIs,
+  HxLive declaration surface, docs and 45 test-referenced source-only symbol
+  names resolve to stable `V4-*` rows. Named source/type/documentation
+  differences are preserved as differences rather than silently normalized.
+  HxLive runtime ownership remains Arc10; only required core hooks remain in
+  Arc09. This is an attested mapping for CRC's semantic audit, not an independent
+  closure.
+- **F6 — corrected in this record.** The indexes are direct native Git/tar/
+  `rg`/`sort`/`uniq`/`cmp`/hash query outputs. Markdown and Lykn artifacts were
+  authored with `apply_patch`; no reusable script or helper was created. A
+  failed patch-context match wrote nothing. One initial skip comparison ran
+  `rg` with an absolute search root and therefore emitted absolute prefixes;
+  the root-relative direct query was rerun from the pinned checkout and then
+  compared successfully. An earlier query started from the wrong working
+  directory and left two empty scratch query outputs; both were regenerated
+  from the pinned checkout before use. The initial faulty iteration01 query
+  that missed runtime skip calls is superseded by the recorded corrected
+  eight-site query. None of these scratch query errors touched canonical or
+  source paths.
+- **F7 — corrected.** `v4-runtime-skip-sites.md` identifies each of eight
+  `this.skip()` sites, enclosing case/title, line, reason/condition and owner/
+  re-entry. There are six conditional and two unconditional runtime calls,
+  distinct from two declaration-level `it.skip` sites and from 1,846 lexical
+  declaration starts. The two known two-alternative trigger loops are separate
+  possible expansions. A no-match registration query found no `.only`, `.todo`
+  or `.each` forms in its declared patterns; dynamic/unknown execution and
+  registration are not inferred closed. These are census facts, not test
+  outcomes.
+- **F8 — corrected.** The exact eight-file remainder after 88 configured,
+  27 manual and three support paths is retained and classified. The hx-live
+  benchmark is Arc10 non-conformance provenance; the web runner config is a
+  selector; test/test.html, test/debug.html and four test/scratch HTML files
+  are demo/manual inputs outside the runner/manual sets.
+- **F9 — corrected.** `v4-reference-paths.txt` contains all 128 Git-root-relative
+  `www/src/content/reference/...` paths. Direct `cmp` against pinned-tree
+  `git ls-files` succeeded, so the index self-resolves from repository root.
+  The 30 docs/extension/navigation inputs remain distinct from 28 content pages
+  plus docs.md and docs-nav.html.
+- **F10 — corrected.** There are 17 source extension basenames and 51 shipped
+  registry extension files (each `.js`, `.min.js`, `.min.js.map`); direct tar
+  listing counted 51. Brotli `.br` files are checkout assets and are not
+  registry members. The 73-file registry denominator and first CRC archive/hash
+  reproduction remain the applicable historical evidence; no rebuild occurred.
+
+### Actual correction checks and intake readback
+
+The upstream input remained detached at
+`b3ad39a947fe6ee48dd5e9958959e24964dac430`, with empty status. The Lykn source
+input remained at clean commit `c12e0da7373079be16b7f06a6cf45687a486242c`
+and `rust-toolchain.toml` specifies 1.97.0. Repeated direct checks from the
+upstream checkout gave:
+
+```text
+git ls-files 'www/src/content/reference/**' | cmp - /private/tmp/lykn-p09-v4-contract-cc.iteration02.20261215/v4-reference-paths.txt -> 0
+rg -n '^[[:space:]]*(it|test)(\.[[:alpha:]]+)?[[:space:]]*\(' test/tests -g '*.js' | wc -l -> 1846
+rg -n '\bit\.skip\s*\(' test/tests -g '*.js'                                   -> 2 declarations
+rg -n '\bthis\.skip\s*\(' test/tests -g '*.js' | cmp - /private/tmp/lykn-p09-v4-contract-cc.iteration02.20261215/v4-runtime-skip-query.txt -> 0
+rg -o --no-filename 'htmx\.__[[:alnum:]_]+' test/tests -g '*.js' | sort | uniq -c | sort -k2 | cmp - /private/tmp/lykn-p09-v4-contract-cc.iteration02.20261215/v4-private-symbol-frequency.txt -> 0
+comm -23 <(git ls-files 'test/**') <(cat /private/tmp/lykn-p09-v4-contract-cc.iteration02.20261215/v4-runner-paths.txt /private/tmp/lykn-p09-v4-contract-cc.iteration02.20261215/v4-manual-paths.txt /private/tmp/lykn-p09-v4-contract-cc.iteration02.20261215/v4-test-support-paths.txt | sort) | cmp - /private/tmp/lykn-p09-v4-contract-cc.iteration02.20261215/v4-test-out-of-scope-paths.txt -> 0
+rg -n '\.(only|todo|each)\b|\b(it|test)\s*\.\s*(only|todo|each)\b' test/tests -g '*.js' -> exit 1, no matches
+git ls-files 'test/**' | wc -l                                               -> 126
+git ls-files 'test/tests/**/*.js' | wc -l                                    -> 88
+git ls-files 'test/manual/**' | wc -l                                        -> 27
+git ls-files 'test/lib/**' | wc -l                                           -> 3
+git ls-files 'src/ext/**' | wc -l                                              -> 17
+tar -tzf registry.tgz | rg '^package/dist/ext/' | wc -l                        -> 51
+git ls-files docs/extensions/navigation population | wc -l                     -> 30 (28 pages)
+shasum -a 256 dist/htmx.js                                                     -> 2d0a5a6e4189173788d841e4ddd69426f129bf6f8434ca9c854f7b9e33c785d3
+shasum -a 256 dist/htmx.esm.js                                                 -> de983374dc39cdaa5e4d09638b3cb9953ee8e82406a824565b738aa4c3b32a83
+shasum -a 256 dist/ext/hx-sse.js                                               -> e5146b0ce7793f9ae53b36d1fae2ae9257f1b46c43a5cdaaa60cb55292c9ce39
+shasum -a 256 registry.tgz                                                     -> 4364721f369c5addcd305bb74f3ae48147e688cdcb02b004e0f9289abce5d1ae
+```
+
+The exact source request/header, extension takeover/release, declaration,
+documentation, hx-sync race, runtime skip bodies and complete SSE release tests
+were read back against the frozen tree. The first CRC completion record at
+`slice01-upstream-contract/crc-verification.md` independently reproduced the
+tag/tree/archive, all 73 registry checksums and path/byte correspondence, and
+counts including the 88 configured paths, 126 tracked test paths and all 128
+reference paths; its dated F5–F10 and qualification sections are the prior
+review evidence, not a new review of this correction. The v2 record at commit
+`de2887e...` remains historical, not a v4 run.
+
+Intake coverage: the full issued `cc-prompt-iteration02.md`, current Slice01
+`slice-plan.md` and `ledger.md`, CDC directive01, first iteration01 prompt,
+current S02 plan/ledger and the complete applicable v2 close/review/prompt
+sections were read. The complete 520-line Slice01 `crc-verification.md` was
+read, including first review, completion pass, all F1–F10 findings, six-HC
+walks, updated verdict and factual qualification. Project plan package and
+engineering direction plus compatibility decisions, Arc01 source build/dist
+gate, and the live source pin/README/package metadata were included. The full
+frozen release tree and registry input identities were rechecked; source reads
+covered exact core request/header/finalization and hx-sync paths, full SSE
+parser/release/reconnect/cleanup, declaration fields and interfaces, request/
+header/history/SSE references, the eight skip case bodies, and complete
+`test/tests/ext/hx-sse.js:1639–1765`. Closure intake followed the collaboration
+framework project-management README and closing-slices guide, work-verification
+evidence/row-closure/silent-drop/independent-review guidance, testing validation
+guidance, repository `AGENTS.md`, and Lykn source philosophy/module guidance.
+No opaque “all history” claim is made. Planning tree status was clean when
+checked. The active source
+worktree contained four pre-existing untracked `candidate-build.*` and
+`candidate-dist.*` files; they were neither read as evidence nor modified.
+
+### HC-01–HC-06 candidate disposition
+
+- **HC-01:** proposed attested done for static identity/archive/file accounting
+  after the F10 correction. Earlier CRC independently reproduced the exact
+  tag/tree/archive, 73 hashes and byte/path correspondence; source-to-dist
+  rebuild, browser/CDN and package execution remain absent. Fresh CRC must verify
+  the correction and record the prior evidence pin.
+- **HC-02:** proposed attested done for the corrected finite static inventory,
+  exact 126-path partition, 1,846 lexical declarations, distinct skip/loop
+  accounting, full 128-reference denominator, stable public/type/doc rows and
+  source-only seam names. Independent semantic/case reverse review remains for
+  CRC. No execution result is claimed.
+- **HC-03:** no-op; downstream application identity/migration remains Operator
+  owned and was not inspected.
+- **HC-04:** proposed attested done for a concrete bounded static handoff with
+  four sentinel families, exact assets, source-backed discriminators, real
+  build/dist/consumer route, Arc05 minimum cells and failure/re-entry ownership.
+  Per CRC factual qualification, future Slice02 runtime/build execution is not
+  itself a missing S01 proof once this handoff is independently accepted.
+- **HC-05:** retained-v2 mapping is present, with accepted v2 history anchored
+  to the immutable old records and no promotion into v4. The broad Arc02/Arc03
+  ownership/follow-up reconciliation was not newly re-executed; keep this
+  proposed and require CRC/CDC to confirm the crosswalk and current owners.
+- **HC-06:** proposed attested done for matrix-linked upstream assets, four
+  bounded sentinel plans, exact observation/failure signals, fixture layout and
+  Arc05 ownership. Static only; CRC's prior qualification says runtime is not
+  an S01 blocker once the recipe and oracles are sound.
+
+All six canonical HC rows remain **open** pending fresh CRC and CDC disposition.
+All four candidate Slice02 HF-01–HF-04 rows remain **open**. The candidate is
+prepared/unissued; Slice02 actions have not run.
+
+### Exact frozen candidate file set and remaining limits
+
+The freeze contains exactly these 25 authored/retained files:
+
+- `artifacts/v4-contract-matrix.md`, `artifacts/v4-feasibility-handoff.md`,
+  `artifacts/v4-release-manifest.md`
+- `candidate-slice02/cc-prompt-iteration01.md` (prepared, unissued),
+  `candidate-slice02/ledger.md`, `candidate-slice02/slice-plan.md`
+- `closing-report-v4-candidate.md` (v2 and first v4 prefixes preserved; this
+  correction appended)
+- `v4-all-test-paths.txt`, `v4-case-file-counts.txt`,
+  `v4-hidden-source-seams.txt`, `v4-manual-paths.txt`,
+  `v4-private-symbol-frequency.txt`, `v4-reference-paths.txt`,
+  `v4-registry-files.sha256`, `v4-registry-tar-list.txt`,
+  `v4-release-tree.tsv`, `v4-relevant-test-paths.txt`, `v4-runner-paths.txt`,
+  `v4-runtime-skip-query.txt`, `v4-runtime-skip-sites.md`,
+  `v4-skip-and-generation-query.txt`, `v4-static-case-census.txt`,
+  `v4-test-out-of-scope-paths.txt`, `v4-test-support-paths.txt`,
+  `v4-versioned-doc-paths.txt`
+
+The four native HTTP/browser/compiler/package sentinel families, actual v4
+runtime, Deno graph/runtime/bundle, current build/dist output, generated
+consumer, complete behavior parity, all-browser delivery, full useful typing,
+docs/book, maintainer and Operator acceptance remain future work under their
+named owners. There is no source helper/index logic, no Slice02 execution, and
+no full rebuild. No claim rests on an unavailable fake substrate. Candidate is
+**frozen for the same independent CRC, not accepted or canonically imported**;
+CDC owns import/commit and any numbered re-entry.
