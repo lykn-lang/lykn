@@ -120,8 +120,11 @@ published `d7ab04f4` with all six hosted jobs green.
 
 [Delivery 27](cc-prompt-iteration27.md) opens the fixed positional
 typed discard inside the ordinary iterator projection from
-published release `d7ab04f4`. Generator and selected-clause discard
-composition remain open.
+published release `d7ab04f4`.
+[Delivery 27 verification](artifacts/ordinary-typed-iterator-discard-delivery.md)
+accepts `c47022a7` on the published task branch. Generator and
+selected-clause discard composition and wider iterator shapes
+remain open under TB-02.
 
 | ID | Criterion | Verification | Status |
 | --- | --- | --- | --- |

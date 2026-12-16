@@ -3,7 +3,7 @@ project: project03-language-evolution
 arc: arc04-qualified-adts
 slice: slice10-typed-boundary-prerequisites
 status: active
-version: "1.50"
+version: "1.51"
 depends-on: [slice08-native-resolved-owner-case-unit, slice09-public-resolved-owner-case-unit]
 ---
 
@@ -261,6 +261,10 @@ published release `d7ab04f4`. It preserves the typed discard's value
 read, private identity and guard order. Bare elision still advances
 without reading the value. Luna 6 High implements and Sol 6.1 High
 independently reviews.
+[Delivery 27 verification](artifacts/ordinary-typed-iterator-discard-delivery.md)
+accepts `c47022a7` on the published task branch. Runtime evidence
+preserves private discard identity, guard order, async rejection
+and the existing held generator and selected-clause shapes.
 
 Luna completed the source and fixture intake. Sol independently checked
 the source and Book pins, existing predicate and assertion paths, and
@@ -426,6 +430,9 @@ lands. S11 supplies nominal examples and the broader audit remains with
 Arc06.
 
 ## Version history
+
+- 2026-12-16 v1.51. Record independent acceptance of one typed
+  positional discard in an ordinary iterator formal.
 
 - 2026-12-15 v1.48. Independently accept and publish the bounded
   selected-clause iterator checkpoint on its task branch.
