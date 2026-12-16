@@ -1012,6 +1012,19 @@ Outputs from deleted sources can remain in `target/lykn/build/`. When an
 authored `.js` file takes over a path previously compiled from Lykn, its
 bytes supply the staged output.
 
+Native modules with declarations include their real `.d.ts` files and a
+JavaScript `@ts-self-types` link for JSR type discovery. npm metadata points
+to the declarations for each available public export. Raw JavaScript without
+an explicit declaration does not advertise one. Disabling declaration
+emission removes generated declarations and their links.
+
+Package `deno.json` may supply `license`, `repository`, and `publish`.
+The staged JSR configuration retains `license` and the `publish` selection.
+The npm manifest retains `license` and `repository`, which may use the
+standard npm string or object form. Omitted fields remain omitted. Staging
+prefers package-local README and LICENSE files and falls back to the workspace
+root when they are absent.
+
 Example package `deno.json` with lykn metadata:
 
 ```json

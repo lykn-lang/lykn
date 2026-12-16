@@ -1,10 +1,9 @@
 ---
 source: crates/lykn-cli/src/dist.rs
-assertion_line: 876
+assertion_line: 2788
 expression: value
 ---
 {
-  "author": "Duncan McGreggor",
   "dependencies": {
     "astring": "^1.9.0"
   },
@@ -13,25 +12,14 @@ expression: value
   },
   "files": [
     "*.js",
-    "*.lykn",
-    "*.lyk",
+    "*.d.ts",
     "README.md",
     "LICENSE"
   ],
-  "keywords": [
-    "lisp",
-    "s-expression",
-    "lykn"
-  ],
-  "license": "Apache-2.0",
   "main": "./mod.js",
   "name": "@lykn/lang",
   "publishConfig": {
     "access": "public"
-  },
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/lykn-lang/lykn.git"
   },
   "type": "module",
   "version": "0.5.0"

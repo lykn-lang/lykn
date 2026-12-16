@@ -1,36 +1,30 @@
 ---
 source: crates/lykn-cli/src/dist.rs
-assertion_line: 898
+assertion_line: 2811
 expression: value
 ---
 {
-  "author": "Duncan McGreggor",
   "dependencies": {},
   "exports": {
-    ".": "./mod.js"
+    ".": {
+      "default": "./mod.js",
+      "types": "./mod.d.ts"
+    }
   },
   "files": [
     "*.js",
-    "*.lykn",
-    "*.lyk",
+    "*.d.ts",
     "README.md",
-    "LICENSE"
+    "LICENSE",
+    "*.lykn",
+    "*.lyk"
   ],
-  "keywords": [
-    "lisp",
-    "s-expression",
-    "lykn"
-  ],
-  "license": "Apache-2.0",
   "main": "./mod.js",
   "name": "@lykn/testing",
   "publishConfig": {
     "access": "public"
   },
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/lykn-lang/lykn.git"
-  },
   "type": "module",
+  "types": "./mod.d.ts",
   "version": "0.5.0"
 }

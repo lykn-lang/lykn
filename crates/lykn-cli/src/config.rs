@@ -400,6 +400,14 @@ pub struct PackageConfig {
     #[serde(default)]
     pub exports: serde_json::Value,
 
+    /// Optional SPDX license, npm repository descriptor and JSR publish policy.
+    #[serde(default)]
+    pub license: Option<String>,
+    #[serde(default)]
+    pub repository: Option<serde_json::Value>,
+    #[serde(default)]
+    pub publish: Option<serde_json::Value>,
+
     /// Import map entries.
     #[serde(default)]
     pub imports: IndexMap<String, String>,

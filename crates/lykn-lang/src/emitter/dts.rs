@@ -307,6 +307,16 @@ fn emit_bind_dts_with(
 /// Returns declaration text and any warnings generated while interpreting the
 /// file path and exported callable contracts.
 pub fn emit_dts_module(unit: &AnalyzedUnit, file_path: &str) -> (String, Vec<Diagnostic>) {
+    emit_dts_module_with_resolver(unit, file_path, None)
+        .expect("declaration emission without a resolver is infallible")
+}
+
+/// Emit declarations using the same module-path resolver as JavaScript output.
+pub fn emit_dts_module_with_resolver(
+    unit: &AnalyzedUnit,
+    file_path: &str,
+    resolver: Option<&crate::codegen::format::ModuleSpecifierResolver>,
+) -> Result<(String, Vec<Diagnostic>), crate::error::LyknError> {
     let forms = unit.forms();
     let mut out = String::new();
     let mut warnings = Vec::new();
@@ -341,6 +351,11 @@ pub fn emit_dts_module(unit: &AnalyzedUnit, file_path: &str) -> (String, Vec<Dia
             continue;
         }
         match form {
+            SurfaceForm::KernelPassthrough { raw, .. } => {
+                if let Some(declaration) = selective_reexport_dts(raw, resolver)? {
+                    out.push_str(&declaration);
+                }
+            }
             SurfaceForm::Exports { .. } => {}
             SurfaceForm::Export { inner, .. } => match inner.as_ref() {
                 SurfaceForm::Func { name, clauses, .. } => {
@@ -427,7 +442,63 @@ pub fn emit_dts_module(unit: &AnalyzedUnit, file_path: &str) -> (String, Vec<Dia
         out.push_str("export {};\n");
     }
 
-    (out, warnings)
+    Ok((out, warnings))
+}
+
+/// Recognize only the surface selective reexport form. Star exports remain
+/// governed by the existing language rules.
+fn selective_reexport_dts(
+    raw: &SExpr,
+    resolver: Option<&crate::codegen::format::ModuleSpecifierResolver>,
+) -> Result<Option<String>, crate::error::LyknError> {
+    let SExpr::List { values, .. } = raw else {
+        return Ok(None);
+    };
+    if values.first().and_then(SExpr::as_form_head) != Some("export") {
+        return Ok(None);
+    }
+    let Some(SExpr::String { value, span }) = values.get(1) else {
+        return Ok(None);
+    };
+    let Some(SExpr::List { values: names, .. }) = values.get(2) else {
+        return Ok(None);
+    };
+    if names.first().and_then(SExpr::as_atom) != Some("names") {
+        return Ok(None);
+    }
+    let mut specs = Vec::new();
+    for name in &names[1..] {
+        let spec = match name {
+            SExpr::Atom { .. } => name.as_atom().map(to_js_identifier),
+            SExpr::List { values, .. }
+                if values.first().and_then(SExpr::as_atom) == Some("alias") =>
+            {
+                values
+                    .get(1)
+                    .and_then(SExpr::as_atom)
+                    .zip(values.get(2).and_then(SExpr::as_atom))
+                    .map(|(local, exported)| {
+                        format!(
+                            "{} as {}",
+                            to_js_identifier(local),
+                            to_js_identifier(exported)
+                        )
+                    })
+            }
+            _ => None,
+        };
+        let Some(spec) = spec else { return Ok(None) };
+        specs.push(spec);
+    }
+    let path = match resolver {
+        Some(resolve) => resolve(value, *span)?.unwrap_or_else(|| value.clone()),
+        None => value.clone(),
+    };
+    Ok(Some(format!(
+        "export {{ {} }} from {};\n",
+        specs.join(", "),
+        serde_json::to_string(&path).expect("string serialization")
+    )))
 }
 
 fn emit_bind_pattern_dts(
@@ -820,6 +891,23 @@ mod tests {
         assert_eq!(
             dts,
             "export const count: unknown;\nexport const rest: unknown;\n"
+        );
+        assert!(warnings.is_empty());
+    }
+
+    #[test]
+    fn selective_reexports_preserve_names_and_aliases() {
+        let unit = analyzed(
+            "(export (bind VERSION \"0.1\"))\n\
+             (export \"./render.js\" (names html (alias render-node render-html)))\n",
+        );
+        let (declarations, warnings) = emit_dts_module(&unit, "mod.lykn");
+        assert_eq!(
+            declarations,
+            concat!(
+                "export const VERSION: string;\n",
+                "export { html, renderNode as renderHtml } from \"./render.js\";\n",
+            )
         );
         assert!(warnings.is_empty());
     }

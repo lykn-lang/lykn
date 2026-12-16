@@ -1185,7 +1185,7 @@ fn stage_runtime(
 
     let emit_dts = pkg_config.lykn.emit_dts.unwrap_or(true);
     compile_lykn_sources(&pkg_path, &build_dir, emit_dts, nested_members)?;
-    copy_js_to_build(&pkg_path, &build_dir, nested_members)?;
+    copy_js_to_build(&pkg_path, &build_dir, nested_members, emit_dts)?;
     if let Some((_, assets)) = &plugin_payload {
         copy_plugin_assets(&pkg_path, &build_dir, pkg_config, assets)?;
     }
@@ -1206,8 +1206,7 @@ fn stage_runtime(
     if let Some((exports, assets)) = &plugin_payload {
         verify_plugin_outputs(&dist_dir, pkg_config, exports, assets)?;
     }
-    generate_dts_stubs(&dist_dir)?;
-    copy_root_files(project_root, &dist_dir);
+    copy_package_docs(project_root, &pkg_path, &dist_dir)?;
     let normalized_exports = plugin_payload
         .as_ref()
         .map(|(exports, _)| normalized_plugin_exports(exports));
@@ -1219,7 +1218,7 @@ fn stage_runtime(
         normalized_exports.as_ref(),
         staged_imports,
     )?;
-    write_package_json(&dist_dir, pkg_config)?;
+    write_package_json(&dist_dir, pkg_config, normalized_exports.as_ref())?;
     if let (Some(plugin), Some((exports, _))) =
         (pkg_config.lykn.plugin.as_ref(), plugin_payload.as_ref())
     {
@@ -1254,11 +1253,20 @@ fn stage_macro_module(
 
     let stub = format!("export const VERSION = \"{}\";\n", pkg_config.version);
     write_text(&dist_dir.join("mod.js"), &stub)?;
-    generate_dts_stubs(&dist_dir)?;
+    if pkg_config.lykn.emit_dts.unwrap_or(true) {
+        write_text(
+            &dist_dir.join("mod.d.ts"),
+            "export const VERSION: string;\n",
+        )?;
+        write_text(
+            &dist_dir.join("mod.js"),
+            &format!("/* @ts-self-types=\"./mod.d.ts\" */\n{stub}"),
+        )?;
+    }
 
-    copy_root_files(project_root, &dist_dir);
+    copy_package_docs(project_root, &pkg_path, &dist_dir)?;
     write_deno_json(&dist_dir, pkg_config, Some(&pkg_config.lykn), None, None)?;
-    write_package_json(&dist_dir, pkg_config)?;
+    write_package_json(&dist_dir, pkg_config, Some(&serde_json::json!("./mod.js")))?;
     write_build_stamp(&dist_dir)?;
 
     Ok(())
@@ -1568,34 +1576,64 @@ fn compile_lykn_sources(
                         )),
                     }
                 });
-            let js = match lykn_lang::codegen::emit_module_js_with_resolver(&kernel, resolver) {
-                Ok(js) => js,
-                Err(source) => {
-                    let _ = fs::remove_dir_all(build_dir);
-                    return Err(DistError::Language {
-                        path: path.clone(),
-                        source,
-                    });
+            let js =
+                match lykn_lang::codegen::emit_module_js_with_resolver(&kernel, resolver.clone()) {
+                    Ok(js) => js,
+                    Err(source) => {
+                        let _ = fs::remove_dir_all(build_dir);
+                        return Err(DistError::Language {
+                            path: path.clone(),
+                            source,
+                        });
+                    }
+                };
+            let dts_path = js_path.with_extension("d.ts");
+            let dts = if emit_dts {
+                let file_str = path.display().to_string();
+                let (content, warnings) = lykn_lang::emitter::dts::emit_dts_module_with_resolver(
+                    &unit,
+                    &file_str,
+                    Some(&resolver),
+                )
+                .map_err(|source| DistError::Language {
+                    path: path.clone(),
+                    source,
+                })?;
+                for warning in warnings {
+                    eprintln!("{warning}");
                 }
+                (!content.is_empty()).then_some(content)
+            } else {
+                None
+            };
+            let js = if dts.is_some() {
+                let name = dts_path.file_name().unwrap().to_string_lossy();
+                format!("/* @ts-self-types=\"./{name}\" */\n{js}")
+            } else {
+                js
             };
             let output_changed = fs::read_to_string(&js_path)
                 .map(|existing| existing != js)
                 .unwrap_or(true);
             if needs_compile || output_changed {
                 write_text(&js_path, &js)?;
-
-                if emit_dts {
-                    let file_str = path.display().to_string();
-                    let (dts_content, dts_warnings) =
-                        lykn_lang::emitter::dts::emit_dts_module(&unit, &file_str);
-                    for w in &dts_warnings {
-                        eprintln!("{w}");
-                    }
-                    if !dts_content.is_empty() {
-                        let dts_path = js_path.with_extension("d.ts");
-                        write_text(&dts_path, &dts_content)?;
+            }
+            match dts {
+                Some(content) => {
+                    if fs::read_to_string(&dts_path).map_or(true, |old| old != content) {
+                        write_text(&dts_path, &content)?;
                     }
                 }
+                None => match fs::remove_file(&dts_path) {
+                    Ok(()) => {}
+                    Err(e) if e.kind() == std::io::ErrorKind::NotFound => {}
+                    Err(source) => {
+                        return Err(DistError::Io {
+                            path: dts_path,
+                            source,
+                        });
+                    }
+                },
             }
         }
     }
@@ -1610,6 +1648,7 @@ fn copy_js_to_build(
     pkg_path: &Path,
     build_dir: &Path,
     nested_members: &[NestedWorkspaceMember],
+    emit_dts: bool,
 ) -> Result<(), DistError> {
     fs::create_dir_all(build_dir).map_err(|e| DistError::Io {
         path: build_dir.to_path_buf(),
@@ -1643,6 +1682,39 @@ fn copy_js_to_build(
                 path: path.clone(),
                 source: e,
             })?;
+        }
+        // A raw JS source may replace a previously compiled Lykn module.
+        // Only an explicit source declaration can justify retaining its sidecar.
+        let declaration = path.with_extension("d.ts");
+        let target_declaration = target.with_extension("d.ts");
+        let bytes = if emit_dts {
+            fs::read(&declaration)
+        } else {
+            Err(std::io::Error::from(std::io::ErrorKind::NotFound))
+        };
+        match bytes {
+            Ok(bytes) => fs::write(&target_declaration, bytes).map_err(|source| DistError::Io {
+                path: target_declaration,
+                source,
+            })?,
+            Err(e) if e.kind() == std::io::ErrorKind::NotFound => {
+                match fs::remove_file(&target_declaration) {
+                    Ok(()) => {}
+                    Err(e) if e.kind() == std::io::ErrorKind::NotFound => {}
+                    Err(source) => {
+                        return Err(DistError::Io {
+                            path: target_declaration,
+                            source,
+                        });
+                    }
+                }
+            }
+            Err(source) => {
+                return Err(DistError::Io {
+                    path: declaration,
+                    source,
+                });
+            }
         }
     }
     Ok(())
@@ -1693,6 +1765,24 @@ fn copy_js_files(
             })?;
             let rewritten = rewrite_imports(&content, project_imports);
             write_text(&target, &rewritten)?;
+        }
+        let sidecar = path.with_extension("d.ts");
+        match fs::read_to_string(&sidecar) {
+            Ok(content) => {
+                let content = if preserve_bytes {
+                    content
+                } else {
+                    rewrite_imports(&content, project_imports)
+                };
+                write_text(&target.with_extension("d.ts"), &content)?;
+            }
+            Err(e) if e.kind() == std::io::ErrorKind::NotFound => {}
+            Err(source) => {
+                return Err(DistError::Io {
+                    path: sidecar,
+                    source,
+                });
+            }
         }
     }
     Ok(())
@@ -1758,29 +1848,35 @@ fn copy_all_files(
     Ok(())
 }
 
-/// Generate `.d.ts` stub files for each `.js` file in the dist directory.
-///
-/// Each stub contains `export * from "./file.js";` which tells TypeScript
-/// to infer types from the JS source. This satisfies JSR's requirement for
-/// type declarations on JavaScript entrypoints.
-fn generate_dts_stubs(dist_dir: &Path) -> Result<(), DistError> {
-    for path in package_files(dist_dir, |p| p.extension().is_some_and(|e| e == "js"))? {
-        if let Some(stem) = path.file_stem() {
-            let dts_name = format!("{}.d.ts", stem.to_string_lossy());
-            let js_name = path.file_name().unwrap().to_string_lossy();
-            write_text(
-                &path.with_file_name(&dts_name),
-                &format!("export * from \"./{js_name}\";\n"),
-            )?;
+/// Copy package documentation, falling back to the project root.
+fn copy_package_docs(
+    project_root: &Path,
+    package: &Path,
+    dist_dir: &Path,
+) -> Result<(), DistError> {
+    for name in ["README.md", "LICENSE"] {
+        for root in [package, project_root] {
+            let source = root.join(name);
+            match fs::read(&source) {
+                Ok(bytes) => {
+                    let target = dist_dir.join(name);
+                    fs::write(&target, bytes).map_err(|source| DistError::Io {
+                        path: target,
+                        source,
+                    })?;
+                    break;
+                }
+                Err(e) if e.kind() == std::io::ErrorKind::NotFound => {}
+                Err(error) => {
+                    return Err(DistError::Io {
+                        path: source,
+                        source: error,
+                    });
+                }
+            }
         }
     }
     Ok(())
-}
-
-/// Copy README.md and LICENSE from the project root into the dist package.
-fn copy_root_files(project_root: &Path, dist_dir: &Path) {
-    let _ = fs::copy(project_root.join("README.md"), dist_dir.join("README.md"));
-    let _ = fs::copy(project_root.join("LICENSE"), dist_dir.join("LICENSE"));
 }
 
 /// Write a text file to disk.
@@ -1942,6 +2038,12 @@ fn write_deno_json(
         pkg_config.exports.clone()
     };
     map.insert("exports".to_string(), exports);
+    if let Some(license) = &pkg_config.license {
+        map.insert("license".to_string(), serde_json::json!(license));
+    }
+    if let Some(publish) = &pkg_config.publish {
+        map.insert("publish".to_string(), publish.clone());
+    }
 
     if let Some(imports) = imports {
         map.insert("imports".to_string(), serde_json::to_value(imports)?);
@@ -1961,43 +2063,116 @@ fn write_deno_json(
     write_text(&dist_dir.join("deno.json"), &format!("{json}\n"))
 }
 
-/// Generate a `package.json` for npm publishing.
+#[derive(serde::Serialize)]
+#[serde(untagged)]
+enum NpmExport {
+    Typed { types: String, default: String },
+    Runtime(String),
+}
+
+#[derive(serde::Serialize)]
+struct NpmPackage<'a> {
+    name: &'a str,
+    version: &'a str,
+    #[serde(rename = "type")]
+    module_type: &'static str,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    main: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    types: Option<String>,
+    exports: BTreeMap<String, NpmExport>,
+    files: Vec<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    license: Option<&'a str>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    repository: Option<&'a serde_json::Value>,
+    #[serde(rename = "publishConfig")]
+    publish_config: serde_json::Value,
+    dependencies: BTreeMap<String, String>,
+}
+
+/// Generate npm metadata from the configured public exports and actual sidecars.
 fn write_package_json(
     dist_dir: &Path,
     pkg_config: &config::PackageConfig,
+    exports_override: Option<&serde_json::Value>,
 ) -> Result<(), DistError> {
-    let deps = config::extract_npm_deps(&pkg_config.imports, &pkg_config.version);
-
-    let mut deps_map = serde_json::Map::new();
-    for (name, version) in &deps {
-        deps_map.insert(name.clone(), serde_json::Value::String(version.clone()));
+    let configured = exports_override.unwrap_or(&pkg_config.exports);
+    let mut targets = BTreeMap::new();
+    if let Some(root) = configured.as_str() {
+        targets.insert(".".to_string(), root.to_string());
+    } else if let Some(exports) = configured.as_object() {
+        for (key, value) in exports {
+            if let Some(target) = value.as_str() {
+                targets.insert(key.clone(), target.to_string());
+            }
+        }
     }
-
-    let mut exports_map = serde_json::Map::new();
-    exports_map.insert(
-        ".".to_string(),
-        serde_json::Value::String("./mod.js".to_string()),
-    );
-
-    let package = serde_json::json!({
-        "name": pkg_config.name,
-        "version": pkg_config.version,
-        "type": "module",
-        "main": "./mod.js",
-        "exports": exports_map,
-        "files": ["*.js", "*.lykn", "*.lyk", "README.md", "LICENSE"],
-        "keywords": ["lisp", "s-expression", "lykn"],
-        "author": "Duncan McGreggor",
-        "license": "Apache-2.0",
-        "repository": {
-            "type": "git",
-            "url": "git+https://github.com/lykn-lang/lykn.git"
-        },
-        "publishConfig": {
-            "access": "public"
-        },
-        "dependencies": deps_map,
-    });
+    let main = targets.get(".").cloned();
+    let sidecar = |target: &str| {
+        let relative = target.strip_prefix("./")?;
+        let path = Path::new(relative);
+        if path.extension().is_none_or(|ext| ext != "js")
+            || path
+                .components()
+                .any(|c| matches!(c, std::path::Component::ParentDir))
+        {
+            return None;
+        }
+        let declaration = path.with_extension("d.ts");
+        dist_dir
+            .join(&declaration)
+            .is_file()
+            .then(|| format!("./{}", declaration.to_string_lossy().replace('\\', "/")))
+    };
+    let types = main.as_deref().and_then(sidecar);
+    let exports = targets
+        .into_iter()
+        .map(|(key, target)| {
+            let export = match sidecar(&target) {
+                Some(types) => NpmExport::Typed {
+                    types,
+                    default: target,
+                },
+                None => NpmExport::Runtime(target),
+            };
+            (key, export)
+        })
+        .collect();
+    let mut files = vec![
+        "*.js".into(),
+        "*.d.ts".into(),
+        "README.md".into(),
+        "LICENSE".into(),
+    ];
+    if pkg_config.lykn.kind == PackageKind::MacroModule {
+        files.extend(["*.lykn".into(), "*.lyk".into()]);
+    }
+    if let Some(plugin) = &pkg_config.lykn.plugin {
+        files.extend(plugin.assets.iter().cloned());
+        for path in package_files(dist_dir, |p| {
+            p.extension().is_some_and(|e| e == "js" || e == "ts")
+        })? {
+            if let Ok(relative) = path.strip_prefix(dist_dir) {
+                files.push(relative.to_string_lossy().replace('\\', "/"));
+            }
+        }
+    }
+    let package = NpmPackage {
+        name: &pkg_config.name,
+        version: &pkg_config.version,
+        module_type: "module",
+        main,
+        types,
+        exports,
+        files,
+        license: pkg_config.license.as_deref(),
+        repository: pkg_config.repository.as_ref(),
+        publish_config: serde_json::json!({"access": "public"}),
+        dependencies: config::extract_npm_deps(&pkg_config.imports, &pkg_config.version)
+            .into_iter()
+            .collect(),
+    };
 
     let json = serde_json::to_string_pretty(&package)?;
     write_text(&dist_dir.join("package.json"), &format!("{json}\n"))
@@ -2048,7 +2223,7 @@ pub fn build_project(project_root: &Path) -> Result<Vec<BuiltPackage>, DistError
 
         let emit_dts = package.config.lykn.emit_dts.unwrap_or(true);
         compile_lykn_sources(&package.source, &build_dir, emit_dts, &nested_members)?;
-        copy_js_to_build(&package.source, &build_dir, &nested_members)?;
+        copy_js_to_build(&package.source, &build_dir, &nested_members, emit_dts)?;
         if let Some((_, assets)) = &plugin_payload {
             copy_plugin_assets(&package.source, &build_dir, &package.config, assets)?;
             if let Some((exports, assets)) = &plugin_payload {
@@ -2485,7 +2660,8 @@ mod tests {
         assert_eq!(parsed["version"], "0.5.0");
         assert_eq!(parsed["type"], "module");
         assert_eq!(parsed["main"], "./mod.js");
-        assert_eq!(parsed["license"], "Apache-2.0");
+        assert!(parsed.get("license").is_none());
+        assert!(parsed.get("repository").is_none());
 
         // Check npm deps
         let deps = parsed["dependencies"].as_object().unwrap();
@@ -2502,6 +2678,110 @@ mod tests {
         assert!(root.join("target/lykn/dist/lang/LICENSE").exists());
         assert!(root.join("target/lykn/dist/browser/README.md").exists());
         assert!(root.join("target/lykn/dist/browser/LICENSE").exists());
+    }
+
+    #[test]
+    fn package_docs_prefer_local_and_propagate_io_errors() {
+        let tmp = setup_test_project();
+        let root = tmp.path();
+        fs::write(root.join("packages/lang/README.md"), "lang readme").unwrap();
+        fs::write(root.join("packages/browser/README.md"), "browser readme").unwrap();
+        build_dist(root).unwrap();
+        let dist = root.join("target/lykn/dist");
+        assert_eq!(
+            fs::read_to_string(dist.join("lang/README.md")).unwrap(),
+            "lang readme"
+        );
+        assert_eq!(
+            fs::read_to_string(dist.join("browser/README.md")).unwrap(),
+            "browser readme"
+        );
+        assert_eq!(
+            fs::read_to_string(dist.join("lang/LICENSE")).unwrap(),
+            "Apache-2.0\n"
+        );
+        fs::remove_file(root.join("packages/lang/README.md")).unwrap();
+        fs::create_dir(root.join("packages/lang/README.md")).unwrap();
+        assert!(copy_package_docs(root, &root.join("packages/lang"), &dist.join("lang")).is_err());
+    }
+
+    #[test]
+    fn declaration_lifecycle_and_metadata_follow_live_outputs() {
+        let tmp = tempfile::tempdir().unwrap();
+        let source = tmp.path().join("source");
+        let build = tmp.path().join("build");
+        fs::create_dir(&source).unwrap();
+        fs::write(source.join("mod.lykn"), "(export (bind VERSION \"1\"))\n").unwrap();
+        compile_lykn_sources(&source, &build, true, &[]).unwrap();
+        let js = fs::read_to_string(build.join("mod.js")).unwrap();
+        assert!(js.starts_with("/* @ts-self-types=\"./mod.d.ts\" */"));
+        fs::remove_file(build.join("mod.d.ts")).unwrap();
+        compile_lykn_sources(&source, &build, true, &[]).unwrap();
+        assert_eq!(fs::read_to_string(build.join("mod.js")).unwrap(), js);
+        assert_eq!(
+            fs::read_to_string(build.join("mod.d.ts")).unwrap(),
+            "export const VERSION: string;\n"
+        );
+        compile_lykn_sources(&source, &build, false, &[]).unwrap();
+        assert!(!build.join("mod.d.ts").exists());
+        assert!(
+            !fs::read_to_string(build.join("mod.js"))
+                .unwrap()
+                .contains("@ts-self-types")
+        );
+        fs::write(source.join("mod.lykn"), "(export (bind VERSION \"2\"))\n").unwrap();
+        compile_lykn_sources(&source, &build, true, &[]).unwrap();
+        fs::remove_file(source.join("mod.lykn")).unwrap();
+        fs::write(source.join("mod.js"), "export const raw = 1;\n").unwrap();
+        copy_js_to_build(&source, &build, &[], true).unwrap();
+        assert!(!build.join("mod.d.ts").exists());
+        fs::write(source.join("mod.d.ts"), "export const raw: number;\n").unwrap();
+        copy_js_to_build(&source, &build, &[], true).unwrap();
+        assert_eq!(
+            fs::read_to_string(build.join("mod.d.ts")).unwrap(),
+            "export const raw: number;\n"
+        );
+        copy_js_to_build(&source, &build, &[], false).unwrap();
+        assert!(!build.join("mod.d.ts").exists());
+        fs::remove_file(source.join("mod.js")).unwrap();
+        fs::remove_file(source.join("mod.d.ts")).unwrap();
+        fs::write(source.join("mod.lykn"), "(bind local-value 1)\n").unwrap();
+        compile_lykn_sources(&source, &build, true, &[]).unwrap();
+        assert!(!build.join("mod.d.ts").exists());
+        assert!(
+            !fs::read_to_string(build.join("mod.js"))
+                .unwrap()
+                .contains("@ts-self-types")
+        );
+    }
+
+    #[test]
+    fn metadata_preserves_configured_exports_and_only_real_types() {
+        let tmp = tempfile::tempdir().unwrap();
+        fs::write(tmp.path().join("entry.d.ts"), "export const x: string;\n").unwrap();
+        let config: PackageConfig = serde_json::from_str(r#"{
+            "name":"@example/pkg", "version":"1.0.0",
+            "exports":{".":"./entry.js","./raw":"./raw.js"},
+            "license":"Apache-2.0", "repository":{"type":"git","url":"git+https://example.org/pkg.git"},
+            "publish":{"include":["./*.js"]}
+        }"#).unwrap();
+        write_package_json(tmp.path(), &config, None).unwrap();
+        let text = fs::read_to_string(tmp.path().join("package.json")).unwrap();
+        let json: serde_json::Value = serde_json::from_str(&text).unwrap();
+        assert_eq!(json["exports"]["."]["types"], "./entry.d.ts");
+        assert_eq!(json["exports"]["./raw"], "./raw.js");
+        assert_eq!(json["types"], "./entry.d.ts");
+        assert_eq!(Some(&json["repository"]), config.repository.as_ref());
+        assert_eq!(json["license"], "Apache-2.0");
+        assert!(
+            text.contains("\"types\": \"./entry.d.ts\",\n      \"default\": \"./entry.js\""),
+            "{text}"
+        );
+        write_deno_json(tmp.path(), &config, None, None, None).unwrap();
+        let deno: serde_json::Value =
+            serde_json::from_str(&fs::read_to_string(tmp.path().join("deno.json")).unwrap())
+                .unwrap();
+        assert_eq!(deno["publish"], config.publish.unwrap());
     }
 
     #[test]

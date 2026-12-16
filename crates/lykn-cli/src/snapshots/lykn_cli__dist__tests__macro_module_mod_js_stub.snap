@@ -1,5 +1,7 @@
 ---
 source: crates/lykn-cli/src/dist.rs
+assertion_line: 2821
 expression: content
 ---
+/* @ts-self-types="./mod.d.ts" */
 export const VERSION = "0.5.0";

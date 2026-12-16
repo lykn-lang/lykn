@@ -669,10 +669,17 @@ fn inline_and_named_binding_exports_match_runtime_and_empty_module_rules() {
             "raw export compile {name} failed: {}",
             String::from_utf8_lossy(&raw_result.stderr)
         );
-        assert!(
-            !dts_path(&raw_output).exists(),
-            "unsupported export {name} was hidden by export {{}} marker"
-        );
+        if name.starts_with("reexport") {
+            assert_eq!(
+                fs::read_to_string(dts_path(&raw_output)).unwrap(),
+                "export { upstream } from \"./other.js\";\n"
+            );
+        } else {
+            assert!(
+                !dts_path(&raw_output).exists(),
+                "unsupported export {name} was hidden by export {{}} marker"
+            );
+        }
     }
 
     for (name, text) in [("empty", "(exports)\n"), ("wildcard", "(exports _)\n")] {

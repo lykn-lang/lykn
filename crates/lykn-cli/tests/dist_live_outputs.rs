@@ -113,7 +113,10 @@ fn assert_removed_module_is_not_staged(kind: &str) {
     assert!(!dist.join("removed.js").exists());
     assert!(!dist.join("removed.d.ts").exists());
     assert!(dist.join("stays.js").is_file());
-    assert!(dist.join("stays.d.ts").is_file());
+    assert!(
+        !dist.join("stays.d.ts").exists(),
+        "raw JS has no declaration input"
+    );
     assert!(fixture.root.join("target/lykn/dist/demo/main.js").is_file());
     assert!(fixture.staged_consumer().contains("current authored JS"));
 }
