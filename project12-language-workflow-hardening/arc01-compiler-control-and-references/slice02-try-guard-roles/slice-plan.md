@@ -1,12 +1,12 @@
 # S02 — Try guard roles
 
-Status: candidate implementation active; formal close held; version1.1;
+Status: first candidate returned; refinement01 issued; version1.2;
 2026-12-16. Project12 Arc01, Two-Contributor
-Autonomous Mode. Deliver independently accepted local paired candidates only;
-integration remains Duncan's decision. Source and Book task homes/branches are
-unchanged; their new baselines are accepted S01 source
-`dd3f45adb0c14695615571458ae610fe627db12f` and Book
-`222035bfb4ac32485006fb6c10ef4139932e0606`. Both are clean. CDC owns planning
+Autonomous Mode. Current delivery includes the Operator's authorized per-slice
+remote release/0.6.x, Book-main publication and planning synchronization below.
+Source and Book task homes/branches are unchanged; the current refinement inputs
+are rebased S02 source `38bae33c9af77285daa7ce08339d593e90594a65` and Book
+`38061f2eae7391f39743f17a2e896d40acf919b3`. Both are clean. CDC owns planning
 and independent review; selected CC `gpt-6-luna` high receives exclusive source/
 Book mutation/index ownership at dispatch. CDC is `gpt-6.1-sol` high; no
 substitution. The full Arc01-only authority/endpoint is in the arc preflight.
@@ -94,9 +94,14 @@ other worktrees/planning changes; no integration/external action authority.
 
 | Assignment | Date | Predecessor | Reason | Disposition |
 | --- | --- | --- | --- | --- |
-| `cc-prompt.md` | 2026-12-16 | none; accepted S01 is input | Initial try-role and paired Book implementation | issued; current assignment |
+| `cc-prompt.md` | 2026-12-16 | none; accepted S01 is input | Initial try-role and paired Book implementation | returned; preserved |
+| `cc-prompt-iteration01.md` | 2026-12-16 | initial candidate, mechanically rebased | Remove duplicate catch-binding grammar; reuse lexical_regions default projection | issued; current assignment |
 
-Refinement passes0/5. Version1.0 opens the exact roadmap slice after S01 acceptance.
+Refinement passes1/5 assigned; completion pending. The initial candidate added a
+recursive catch-pattern walker despite the arc's existing-machinery contract.
+CDC's initial recipe did not identify the canonical projection precisely;
+iteration01 supplies the source-cited repair without expanding semantics or Book
+scope. All initial observations and original commits remain preserved.
 
 Version1.1 Operator integration amendment: after candidate acceptance, new
 S02-09/10 require current remote lang main/release/0.6.x/planning and Book-main
