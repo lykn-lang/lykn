@@ -1,7 +1,7 @@
 ---
 project: project09-htmx-port
 status: active
-version: "1.11"
+version: "1.12"
 ---
 
 # Compatibility baseline
@@ -27,14 +27,19 @@ The initial authorized endpoint was reached by local Slice01 closure and the rev
 [prepared Slice02 handoff](slice01-upstream-contract/artifacts/v4-feasibility-handoff.md).
 On 2026-12-16 the Operator authorized continuation through the rest of Arc01 in
 the same Autonomous Mode/models. Slice01 was separately published at
-c00cb84a99b5d433c4bb2d08bf6265320c67737e. Slice02 final refinement06 is active after independent source and native findings;
-its [current preflight](slice02-reference-and-feasibility/slice-plan.md#autonomous-execution-preflight)
-records approved roles and root's exclusive in-app-browser operation. Its
-candidate03 HF-02 four-specimen native proof is independently accepted at
-b35f62dfef0c5e5001bf50c5db1f16ad45544377; HF-01/03/04 and all HB
-composition gates remain open. Continue to independent
-Arc01 composition review/closure and retrospective, then stop before Arc09.
-New planning records are local only; no source integration, push or publication.
+c00cb84a99b5d433c4bb2d08bf6265320c67737e. Slice02 reached its fifth-refinement
+cap with HF02 and independently reproduced HF03 done, HF01/HF04 open.
+The [current preflight](slice02-reference-and-feasibility/slice-plan.md#autonomous-execution-preflight)
+records actual approved roles and root's exclusive IAB operation. A fresh
+[independent arc composition review](artifacts/v4-arc01-composition-crc.md)
+accepts HB01 only at static source-accounting strength; HB02/HB03 remain open.
+The [open handoff](artifacts/v4-open-arc-handoff.md) states the four remaining
+fixture/oracle conditions and a narrow Operator remediation choice or pause.
+No v4 arc close is issued and no post-cap source repair is authorized.
+An external Project12 sync replayed earlier planning commits without changing
+Project09 bytes, verified at published ace823c7; original identities stay
+historical. This task's final evidence/handoff records after that verified sync
+remain local. No source integration, push/publication or Arc09 work is granted.
 
 The [research seed](slice01-upstream-contract/artifacts/htmx-4.0.2-retarget-research.md)
 provides exact-release source findings and selected hashes. It is retained
@@ -165,3 +170,7 @@ actual same-origin service per isolated probe from an unexecuted combined
 router, and records a dated local compiler tracking-ref observation without
 rewriting Slice01 history. Independent CRC must disposition this boundary with
 final native/package evidence. It does not close any HB row.
+
+- 2026-12-16 v1.12 — Record independent HF03 and separate HB01 acceptance at
+  their exact strengths, retain HF01/HF04/HB02/HB03 open at the cap, and issue
+  a concrete reviewed open handoff rather than a false closure.

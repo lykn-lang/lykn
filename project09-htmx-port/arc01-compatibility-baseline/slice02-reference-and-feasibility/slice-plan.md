@@ -2,7 +2,7 @@
 project: project09-htmx-port
 arc: arc01-compatibility-baseline
 status: active
-version: "1.13"
+version: "1.14"
 depends-on: [slice01-upstream-contract]
 ---
 
@@ -34,10 +34,12 @@ test CLI/module/package feasibility only. It must not implement a fake htmx
 host or fake SSE extension and must not be reported as the v4 port. The current
 release/0.6.x lib/htmx package remains root-only and v2-bounded.
 
-Current source candidate is the clean local release/0.6.x checkout at
-c12e0da7373079be16b7f06a6cf45687a486242c. This is a source pin, not a claim
-that an executable is already built. Actual compiler identity must be established
-by the assigned worker. Keep generated
+The compiler proof source is the exact release/0.6.x archive at
+c12e0da7373079be16b7f06a6cf45687a486242c, clean in the assigned home at intake.
+Both author and independent actual native compiler identities are established
+in the final HF03 record. A later live check found that home clean at
+d168061974993091fbe3a6ed19a96a2b2da74eac, containing c12e; no re-pin follows.
+Resolve source guidance at the immutable proof pin. Keep generated
 files and fixture inputs in their owned scratch/workspace homes. No product
 source edit, package install, publication, push, release, external consumer
 identity or private application data is in scope.
@@ -128,12 +130,12 @@ inspect changed relative planning links and anchors directly.
 
 ## Autonomous execution preflight
 
-Current review: [final refinement06](cc-prompt-iteration06.md) is issued after
-B source, C05 persistent guard and initial D ESM native cleanup findings.
-A request/activation and isolated C05 finite observations remain positive;
-D classic and negative/recovery are positive, ESM is partial and failed cleanup.
-No HF/HB row closes through these partial results. Same approved authors own
-new disjoint B/D and C roots, preserving all prior attempts and the final cap.
+Current review: final refinement06 is frozen and its cap is exhausted. HF02
+and independently reproduced HF03 are done; HF01/HF04 remain open because B
+assets cannot serve, persistent C failed and C reader/D error-oracle criteria
+remain unmet. The [open Arc01 handoff](../artifacts/v4-open-arc-handoff.md) records
+the four bounded re-entry conditions and exact independent dispositions. No
+post-cap repair is authorized; no close is inferred from package success.
 The Operator requested continuation “for the rest of the arc in the same
 Autonomous Mode with Sol 6.1/high and Luna 6/high.” Endpoint: independently
 reviewed Slice02 and Arc01 composition/closure/retrospectives; stop before
@@ -145,10 +147,11 @@ integration, push or publication. Existing five-refinement cap remains.
 | --- | --- | --- |
 | CDC | `/root/htmx_v4_cdc` | Requested GPT-6.1 Sol/high; canonical Project09 mutation/index owner |
 | CC, iterations01–02 | `/root/htmx_v4_cdc/v4_feasibility_cc` | Explicit GPT-6 Luna/high dispatch; now quiescent, prior roots preserved |
-| CC, B and D final refinement | `/root/htmx_v4_cdc/v4_feasibility_cc_fresh` | Explicit GPT-6 Luna/high dispatch; new owned bd.iteration06.20261216 root, no canonical/server/browser authority |
-| CC, finite/persistent streams | `/root/htmx_v4_cdc/v4_streams_cc` | Explicit GPT-6 Luna/high fork-none dispatch; new owned streams.iteration06.20261216 root, prior freezes preserved; no overlap or server authority |
+| CC, B/D and original full workspace | `/root/htmx_v4_cdc/v4_feasibility_cc_fresh` | Explicit GPT-6 Luna/high dispatch; B/D06 and separate final-workspace roots frozen; now quiescent, no source repair/server/browser authority |
+| CC, finite/persistent streams | `/root/htmx_v4_cdc/v4_streams_cc` | Explicit GPT-6 Luna/high fork-none dispatch; C06 frozen with open findings, now quiescent; prior roots preserved |
 | CC, original delivery cells | `/root/htmx_v4_cdc/v4_delivery_cc` | Explicit GPT-6 Luna/high fork-none dispatch; original delivery freeze preserved, now quiescent; corrections assigned to B/D author |
-| CRC | `/root/htmx_v4_cdc/v4_feasibility_crc` | Explicit GPT-6 Luna/high dispatch; separate reviewer scratch and independent verification; no fixes |
+| CRC, source/native/package | `/root/htmx_v4_cdc/v4_feasibility_crc` | Explicit GPT-6 Luna/high dispatch; independently reproduced HF03 in separate fresh root; findings/reproduction only, no fixes |
+| CRC, fresh Arc01 composition | `/root/htmx_v4_cdc/v4_arc01_crc` | Explicit GPT-6 Luna/high fork-none dispatch; independent forward/reverse/HB and open-handoff review; distinct scratch, no fixes |
 | Browser operator | `/root` | Exclusive fresh in-app-browser tabs, native observations and receipts |
 
 CDC browser preflight returned no browsers and `Browser is not available: iab`;
@@ -372,3 +375,27 @@ HF-01/03/04 and HB rows remain open pending complete reconciliation/composition.
   Preserve initial D native mixed disposition and all B/C source findings;
   require exact native cleanup before terminal receipt/label and complete
   before/after inventories with external metadata. No HF/HB status changes.
+
+### Final v4 execution disposition
+
+HF03 is independently reproduced for all 25 Lykn sources, 29 source/config
+inputs, 29 build and 57 dist files, plus fresh good/broken consumers and narrow
+typing controls. Build bytes match; two dist stamps differ. HF02 remains at
+exact candidate03 strength. HF01/HF04 are open. Fresh Arc01 review accepts HB01
+only at static composition strength; HB02/HB03 and the arc stay open.
+
+The five refinements (02–06 after initial issue01) are exhausted. Original
+full-workspace composition added no source fix and did not reset that cap.
+[Independent evidence](crc-verification.md#v4-final-workspace-and-package-reproduction)
+and the [four-condition handoff](../artifacts/v4-open-arc-handoff.md) distinguish
+current blockers from Arc05-owned product limitations. A narrow remedial pass
+or a pause requires the Operator's explicit choice; neither is enacted here.
+
+An external Project12 sync replayed prior commits onto published planning
+ace823c7 without changing the committed Project09 tree. Original issued/review
+IDs remain historical in the retained recovery history; current source hashes
+still verify. This task performs no push/rebase/reset or unrelated mutation.
+Final evidence/handoff commits after that verified sync are local.
+
+- 2026-12-16 v1.14 — Record independently accepted HF03, fresh Arc01 reviewer,
+  exact final cap and open re-entry handoff. No v4 slice or arc close is issued.

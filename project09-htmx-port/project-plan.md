@@ -1,7 +1,7 @@
 ---
 project: project09-htmx-port
 status: active
-version: "1.49"
+version: "1.50"
 planned-release: null
 depends-on: []
 blocks: []
@@ -52,12 +52,15 @@ contract.
 
 The retarget research inspected `release/0.6.x` at `6f1376ba`. The release
 worktree observed during reconciliation was at `c12e0da7373079be16b7f06a6cf45687a486242c`.
-Check ownership, current source state and compiler identity again before
-issuing implementation. **Arc01 Slice01 is statically closed; Slice02
-final refinement06 is active after independent source/native findings.** Its candidate03 native HF-02 four-specimen
-proof is independently accepted at local commit
-b35f62dfef0c5e5001bf50c5db1f16ad45544377. The actual upstream controls,
-final package/workspace proof and separate arc composition remain open.
+**Arc01 Slice01 is statically closed; Slice02 remains open at the exhausted
+five-refinement cap.** HF02 native interop and exact composed HF03 package proof
+are independently accepted. Fresh arc review accepts HB01 at static composition
+strength; HF01/HF04/HB02/HB03 remain open. The actual failed/unrun native gates,
+D terminal-error predicate and narrow post-cap choice are explicit in the
+[reviewed open handoff](arc01-compatibility-baseline/artifacts/v4-open-arc-handoff.md).
+No product source repair, source integration or Arc09 execution is authorized.
+Final evidence/handoff records remain local after the separately observed
+external planning synchronization; this CDC task does not push or rewrite history.
 
 ## Compatibility baseline and boundaries
 
@@ -281,3 +284,13 @@ remote Git actions remain separate decisions.
   compatibility remain open.
 - 2026-12-13 v1.0 — Open the planning project for the complete port. Record
   the recommended 2.x baseline, first-slice plan and package boundary.
+
+## v4 Arc01 execution cutoff
+
+On 2026-12-16 the bounded Autonomous run reached its five-refinement cap. The
+[independent arc composition](arc01-compatibility-baseline/artifacts/v4-arc01-composition-crc.md)
+and [open handoff](arc01-compatibility-baseline/artifacts/v4-open-arc-handoff.md)
+record completed static contract/HF03 technical gates separately from the open
+native/oracle criteria. Completion of these children does not close project
+HT rows. The Operator may explicitly authorize narrow fixture remediation and
+dependent gates, or pause the arc; no extra pass follows from this record.

@@ -31,3 +31,10 @@ and logging composition obligation.
 - 2026-12-15 — Retarget HT-01–04/06; explicitly discharge HT-05's internal
   application gate by Operator transfer, without claiming downstream application success; add
   HT-08 and the two milestone boundaries. Preserve all prior evidence links.
+
+- 2026-12-16 — The [independent Arc01 walk](arc01-compatibility-baseline/artifacts/v4-arc01-composition-crc.md)
+  accepts HB01 at static composition strength, and HF03's exact full-workspace/
+  fresh-consumer technical gate is independently reproduced. HF01/HF04/HB02/HB03
+  remain open at the five-refinement cap, with a concrete
+  [Operator re-entry choice](arc01-compatibility-baseline/artifacts/v4-open-arc-handoff.md).
+  These child/arc-row results do not close HT01/04/06 or the project.
