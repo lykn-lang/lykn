@@ -1,0 +1,859 @@
+test/tests/end2end/basic-history.js:156:            htmx.__restoreHistory({htmx: true}, '/restore-test');
+test/tests/end2end/basic-history.js:339:        htmx.__restoreHistory({htmx: true}, '/restore-test');
+test/tests/end2end/basic-history.js:385:        htmx.__pushUrlIntoHistory('/scroll-page-b');
+test/tests/end2end/basic-history.js:412:        htmx.__pushUrlIntoHistory('/scroll-page-b');
+test/tests/end2end/basic-history.js:452:        htmx.__pushUrlIntoHistory('/scroll-hxget');
+test/tests/end2end/basic-history.js:478:        htmx.__pushUrlIntoHistory('/scroll-narrow');
+test/tests/end2end/basic-history.js:525:        htmx.__restoreHistory({htmx: true}, '/restore-test');
+test/tests/end2end/basic-history.js:537:        htmx.__restoreHistory({htmx: true}, '/restore-test');
+test/tests/end2end/basic-history.js:546:        htmx.__restoreHistory({htmx: true}, '/restore-test');
+test/tests/end2end/basic-history.js:555:        htmx.__restoreHistory({htmx: true}, '/restore-test');
+test/tests/end2end/basic-history.js:573:        htmx.__pushUrlIntoHistory('/edge-b');
+test/tests/end2end/basic-history.js:574:        htmx.__pushUrlIntoHistory('/edge-c');
+test/tests/end2end/basic-history.js:596:        htmx.__pushUrlIntoHistory('/edge-next');
+test/tests/end2end/basic-history.js:597:        htmx.__replaceUrlInHistory('/edge-replaced');
+test/tests/end2end/basic-history.js:621:        htmx.__pushUrlIntoHistory('/edge-after');
+test/tests/attributes/hx-swap.js:12:        assert.equal(htmx.__parseSwapSpec('innerHTML').style, 'innerHTML')
+test/tests/attributes/hx-swap.js:13:        assert.equal(htmx.__parseSwapSpec('innerHTML').swap, undefined)
+test/tests/attributes/hx-swap.js:14:        assert.equal(htmx.__parseSwapSpec('innerHTML swap:10').swap, '10')
+test/tests/attributes/hx-swap.js:15:        assert.equal(htmx.__parseSwapSpec('innerHTML swap:0').swap, '0')
+test/tests/attributes/hx-swap.js:16:        assert.equal(htmx.__parseSwapSpec('innerHTML swap:0ms').swap, '0ms')
+test/tests/attributes/hx-swap.js:18:        assert.equal(htmx.__parseSwapSpec('swap:10').style, 'innerHTML')
+test/tests/attributes/hx-swap.js:19:        assert.equal(htmx.__parseSwapSpec('swap:10').swap, '10')
+test/tests/attributes/hx-swap.js:20:        assert.equal(htmx.__parseSwapSpec('swap:0').swap, '0')
+test/tests/attributes/hx-swap.js:21:        assert.equal(htmx.__parseSwapSpec('swap:0s').swap, '0s')
+test/tests/attributes/hx-swap.js:23:        assert.equal(htmx.__parseSwapSpec('transition:true').transition, true)
+test/tests/attributes/hx-swap.js:24:        assert.equal(htmx.__parseSwapSpec('strip:true').strip, true)
+test/tests/attributes/hx-swap.js:25:        assert.equal(htmx.__parseSwapSpec('target:"#table tbody"').target, '#table tbody')
+test/tests/attributes/hx-swap.js:26:        assert.equal(htmx.__parseSwapSpec('target:"#table tbody" swap:10s').target, '#table tbody')
+test/tests/attributes/hx-swap.js:27:        assert.equal(htmx.__parseSwapSpec('customstyle swap:10').style, 'customstyle')
+test/tests/ext/hx-sse.js:16:        htmx.__approvedExt = 'sse';
+test/tests/ext/hx-sse.js:25:        if (!htmx.__registeredExt.has('sse')) {
+test/tests/ext/hx-history-cache.js:10:        htmx.__approvedExt = 'history-cache';
+test/tests/ext/hx-history-cache.js:285:            htmx.__restoreHistory(history.state, cachedPath);
+test/tests/ext/hx-history-cache.js:312:        htmx.__restoreHistory(history.state, '/page1');
+test/tests/ext/hx-history-cache.js:341:            htmx.__restoreHistory(history.state, cachedPath);
+test/tests/ext/hx-history-cache.js:367:            htmx.__restoreHistory(history.state, cachedPath);
+test/tests/ext/hx-history-cache.js:384:        htmx.__restoreHistory(history.state, '/missing');
+test/tests/ext/hx-history-cache.js:403:        htmx.__restoreHistory(history.state, '/missing-reload');
+test/tests/ext/hx-history-cache.js:440:                htmx.__restoreHistory(history.state, cachedPath);
+test/tests/ext/hx-history-cache.js:468:            htmx.__restoreHistory(history.state, cachedPath);
+test/tests/ext/hx-history-cache.js:496:            htmx.__restoreHistory(history.state, cachedPath);
+test/tests/ext/hx-history-cache.js:645:            htmx.__restoreHistory(history.state, cachedPath);
+test/tests/ext/hx-ws.js:85:        htmx.__approvedExt = 'ws';
+test/tests/ext/hx-ws.js:94:        if (!htmx.__registeredExt.has('ws')) {
+test/tests/ext/hx-alpine-compat-history.js:10:        htmx.__approvedExt = 'history-cache,alpine-compat';
+test/tests/ext/hx-alpine-compat-history.js:81:            htmx.__restoreHistory(history.state, cachedPath);
+test/tests/ext/hx-alpine-compat-history.js:111:            htmx.__restoreHistory(history.state, cachedPath);
+test/tests/ext/hx-alpine-compat-history.js:141:            htmx.__restoreHistory(history.state, cachedPath);
+test/tests/ext/hx-alpine-compat-history.js:186:            htmx.__restoreHistory(history.state, cachedPath);
+test/tests/ext/hx-head.js:305:        htmx.__approvedExt = 'history-cache,hx-head';
+test/tests/ext/hx-head.js:361:            htmx.__restoreHistory(null, cachedPath);
+test/tests/ext/hx-live.js:17:        htmx.__approvedExt = 'hx-live';
+test/tests/ext/hx-live.js:124:        let elt = createProcessedHTML('<output hx-live="window.__liveCallCount = (window.__liveCallCount || 0) + 1"></output>');
+test/tests/ext/hx-live.js:125:        let initial = window.__liveCallCount;
+test/tests/ext/hx-live.js:131:        assert.isAtMost(window.__liveCallCount, initial + 1);
+test/tests/ext/hx-live.js:132:        delete window.__liveCallCount;
+test/tests/ext/hx-live.js:143:        window.__liveCount = 0;
+test/tests/ext/hx-live.js:144:        let elt = createProcessedHTML('<output hx-live="window.__liveCount++"></output>');
+test/tests/ext/hx-live.js:145:        let initial = window.__liveCount;
+test/tests/ext/hx-live.js:154:        let added = window.__liveCount - initial;
+test/tests/ext/hx-live.js:156:        delete window.__liveCount;
+test/tests/ext/hx-live.js:163:        window.__selfWriteCount = 0;
+test/tests/ext/hx-live.js:166:            <div :hidden="(window.__selfWriteCount++, q('#src').checked)">x</div>
+test/tests/ext/hx-live.js:170:        let initial = window.__selfWriteCount;
+test/tests/ext/hx-live.js:175:        let added = window.__selfWriteCount - initial;
+test/tests/ext/hx-live.js:177:        delete window.__selfWriteCount;
+test/tests/ext/hx-live.js:208:        window.__asyncEffectRuns = 0;
+test/tests/ext/hx-live.js:210:            <output hx-live="window.__asyncEffectRuns++; await timeout(1); this.textContent = 'done'"></output>
+test/tests/ext/hx-live.js:214:        let settledRuns = window.__asyncEffectRuns;
+test/tests/ext/hx-live.js:216:        window.__asyncEffectRuns.should.equal(settledRuns);
+test/tests/ext/hx-live.js:218:        delete window.__asyncEffectRuns;
+test/tests/ext/hx-live.js:222:        window.__multiStepEffectRuns = 0;
+test/tests/ext/hx-live.js:225:                window.__multiStepEffectRuns++;
+test/tests/ext/hx-live.js:236:        window.__multiStepEffectRuns.should.equal(1);
+test/tests/ext/hx-live.js:239:        delete window.__multiStepEffectRuns;
+test/tests/ext/hx-live.js:257:        window.__waitResultLive = null;
+test/tests/ext/hx-live.js:259:            `<output hx-live="!this.dataset.s && (this.dataset.s='1', (async()=>{ window.__waitResultLive = await forEvent('never', 5) })())"></output>`
+test/tests/ext/hx-live.js:262:        window.__waitResultLive.should.equal(5);
+test/tests/ext/hx-live.js:263:        delete window.__waitResultLive;
+test/tests/ext/hx-live.js:267:        window.__waitResultLive = null;
+test/tests/ext/hx-live.js:269:            `<output hx-live="!this.dataset.s && (this.dataset.s='1', (async()=>{ window.__waitResultLive = await forEvent(window, 'live-resize', 1000) })())"></output>`
+test/tests/ext/hx-live.js:274:        window.__waitResultLive.type.should.equal('live-resize');
+test/tests/ext/hx-live.js:275:        delete window.__waitResultLive;
+test/tests/ext/hx-live.js:287:        window.__liveFrameDone = false;
+test/tests/ext/hx-live.js:289:            <output hx-live="(async () => { await nextFrame(); window.__liveFrameDone = true; })()"></output>
+test/tests/ext/hx-live.js:293:        window.__liveFrameDone.should.equal(false);
+test/tests/ext/hx-live.js:295:        window.__liveFrameDone.should.equal(true);
+test/tests/ext/hx-live.js:296:        delete window.__liveFrameDone;
+test/tests/ext/hx-live.js:323:        window.__debounceCountLive = 0;
+test/tests/ext/hx-live.js:326:            <output hx-live="await debounce(20); window.__debounceCountLive++; q('#in').value;"></output>
+test/tests/ext/hx-live.js:336:        assert.isAtMost(window.__debounceCountLive, 2, 'debounce should have superseded most calls');
+test/tests/ext/hx-live.js:337:        delete window.__debounceCountLive;
+test/tests/ext/hx-live.js:341:        window.__debounceFnCountLive = 0;
+test/tests/ext/hx-live.js:344:            <output hx-live="debounce(20, () => { window.__debounceFnCountLive++; }); q('#in').value;"></output>
+test/tests/ext/hx-live.js:354:        assert.isAtMost(window.__debounceFnCountLive, 2, 'debounce(fn) should have superseded most calls');
+test/tests/ext/hx-live.js:355:        assert.isAtLeast(window.__debounceFnCountLive, 1, 'debounce(fn) should have run at least once');
+test/tests/ext/hx-live.js:356:        delete window.__debounceFnCountLive;
+test/tests/ext/hx-live.js:360:        window.__hxOnDebounceCountLive = 0;
+test/tests/ext/hx-live.js:362:            <button hx-on:click="debounce(30, () => { window.__hxOnDebounceCountLive++; })">go</button>
+test/tests/ext/hx-live.js:371:        window.__hxOnDebounceCountLive.should.equal(1);
+test/tests/ext/hx-live.js:372:        delete window.__hxOnDebounceCountLive;
+test/tests/ext/hx-live.js:376:        window.__chALive = 0;
+test/tests/ext/hx-live.js:377:        window.__chBLive = 0;
+test/tests/ext/hx-live.js:379:            <button id="a" hx-on:click="debounce(30, () => { window.__chALive++; })">A</button>
+test/tests/ext/hx-live.js:380:            <button id="b" hx-on:click="debounce(30, () => { window.__chBLive++; })">B</button>
+test/tests/ext/hx-live.js:387:        window.__chALive.should.equal(1);
+test/tests/ext/hx-live.js:388:        window.__chBLive.should.equal(1);
+test/tests/ext/hx-live.js:389:        delete window.__chALive;
+test/tests/ext/hx-live.js:390:        delete window.__chBLive;
+test/tests/ext/hx-live.js:395:        window.__debounceReturnLive = 'sentinel';
+test/tests/ext/hx-live.js:397:            <output hx-live="window.__debounceReturnLive = debounce(5, () => {});"></output>
+test/tests/ext/hx-live.js:400:        assert.isUndefined(window.__debounceReturnLive);
+test/tests/ext/hx-live.js:401:        delete window.__debounceReturnLive;
+test/tests/ext/hx-live.js:414:        window.__swapCountLive = 0;
+test/tests/ext/hx-live.js:417:            <output hx-live="window.__swapCountLive++"></output>
+test/tests/ext/hx-live.js:421:        let beforeSwap = window.__swapCountLive;
+test/tests/ext/hx-live.js:427:        let added = window.__swapCountLive - beforeSwap;
+test/tests/ext/hx-live.js:431:        delete window.__swapCountLive;
+test/tests/ext/hx-live.js:1131:        // Using a non-reactive external value: the expression reads window.__refreshSrcLive.
+test/tests/ext/hx-live.js:1134:        window.__refreshSrcLive = 'first';
+test/tests/ext/hx-live.js:1136:            '<output hx-live="this.dataset.v = window.__refreshSrcLive"></output>'
+test/tests/ext/hx-live.js:1140:        window.__refreshSrcLive = 'second';
+test/tests/ext/hx-live.js:1147:        delete window.__refreshSrcLive;
+test/tests/ext/hx-live.js:1353:            window.__bareClassMembers = [
+test/tests/ext/hx-live.js:1363:        window.__bareClassMembers.should.deep.equal([true, true, true, true]);
+test/tests/ext/hx-live.js:1365:        delete window.__bareClassMembers;
+test/tests/ext/hx-live.js:1371:            window.__classValue = [
+test/tests/ext/hx-live.js:1382:        window.__classValue.should.deep.equal([['active'], true, true, 4, 'object']);
+test/tests/ext/hx-live.js:1383:        delete window.__classValue;
+test/tests/ext/hx-live.js:1388:            window.__bareClassTemplates = [
+test/tests/ext/hx-live.js:1396:        window.__bareClassTemplates.should.deep.equal(['simple:true', 'nested:true']);
+test/tests/ext/hx-live.js:1397:        delete window.__bareClassTemplates;
+test/tests/ext/hx-live.js:1402:        let result = htmx.__executeJavaScript(button, {}, `({
+test/tests/ext/hx-live.js:1423:            window.__nativeClassSyntax = [
+test/tests/ext/hx-live.js:1438:        window.__nativeClassSyntax.should.deep.equal([
+test/tests/ext/hx-live.js:1443:        delete window.__nativeClassSyntax;
+test/tests/ext/hx-live.js:1465:                <button hx-on:click="window.__ownership = [
+test/tests/ext/hx-live.js:1474:        window.__ownership.should.deep.equal([false, undefined, false, 1, true, false, true, 1]);
+test/tests/ext/hx-live.js:1475:        delete window.__ownership;
+test/tests/ext/hx-live.js:1481:                <button hx-on:click="window.__scoped = [
+test/tests/ext/hx-live.js:1491:        window.__scoped.should.deep.equal([1, undefined, false, true, 1, 0]);
+test/tests/ext/hx-live.js:1492:        delete window.__scoped;
+test/tests/ext/hx-live.js:2128:        playground().innerHTML = '<input id="i" type="text" required hx-on:click="window.__matchesLive = matches(\':required\')">';
+test/tests/ext/hx-live.js:2131:        window.__matchesLive.should.equal(true);
+test/tests/ext/hx-live.js:2132:        delete window.__matchesLive;
+test/tests/ext/hx-live.js:2393:                    <button id="me" hx-on:click="window.__spreadDataLive = { ...data }">x</button>
+test/tests/ext/hx-live.js:2399:        window.__spreadDataLive.x.should.equal(1);
+test/tests/ext/hx-live.js:2400:        window.__spreadDataLive.y.should.equal(3);
+test/tests/ext/hx-live.js:2401:        window.__spreadDataLive.user.should.deep.equal({ name: 'alice' });
+test/tests/ext/hx-live.js:2402:        window.__spreadDataLive.should.not.have.property('htmxPowered');
+test/tests/ext/hx-live.js:2430:                        window.__keysDataLive = Object.keys(data);
+test/tests/ext/hx-live.js:2431:                        window.__valuesDataLive = Object.values(data);
+test/tests/ext/hx-live.js:2432:                        window.__entriesDataLive = Object.entries(data);
+test/tests/ext/hx-live.js:2439:        window.__keysDataLive.slice(0, 3).should.deep.equal(['y', 'z', 'x']);
+test/tests/ext/hx-live.js:2440:        window.__valuesDataLive.slice(0, 3).should.deep.equal([3, 4, 1]);
+test/tests/ext/hx-live.js:2441:        window.__entriesDataLive.slice(0, 3).should.deep.equal([['y', 3], ['z', 4], ['x', 1]]);
+test/tests/ext/hx-live.js:2442:        window.__keysDataLive.should.not.include('htmxPowered');
+test/tests/ext/hx-live.js:2450:                    window.__restDataLive = rest;
+test/tests/ext/hx-live.js:2456:        window.__restDataLive.y.should.equal(2);
+test/tests/ext/hx-live.js:2457:        window.__restDataLive.z.should.equal(3);
+test/tests/ext/hx-live.js:2458:        window.__restDataLive.should.not.have.property('x');
+test/tests/ext/hx-live.js:2459:        window.__restDataLive.should.not.have.property('htmxPowered');
+test/tests/ext/hx-live.js:2498:            htmx.__handleTriggerHeader('{"flash":{"target":"#flash", "level":"success", "message":"Saved"}}', source);
+test/tests/ext/hx-live.js:2968:        window.__liveCallCountSimple = 0;
+test/tests/ext/hx-live.js:2969:        playground().innerHTML = '<output :text="(window.__liveCallCountSimple = (window.__liveCallCountSimple||0) + 1, \'ok\')"></output>';
+test/tests/ext/hx-live.js:2971:        let countAfterFirst = window.__liveCallCountSimple;
+test/tests/ext/hx-live.js:2974:        window.__liveCallCountSimple.should.equal(countAfterFirst);
+test/tests/ext/hx-live.js:2975:        delete window.__liveCallCountSimple;
+test/tests/ext/hx-live.js:2985:            window.__morphLiveCount = 0;
+test/tests/ext/hx-live.js:2986:            playground().innerHTML = '<div id="wrap"><output id="o" hx-live="window.__morphLiveCount++"></output></div>';
+test/tests/ext/hx-live.js:2989:            let before = window.__morphLiveCount;
+test/tests/ext/hx-live.js:2995:                text: '<div id="wrap"><output id="o" hx-live="window.__morphLiveCount += 10"></output></div>',
+test/tests/ext/hx-live.js:3002:            let delta = window.__morphLiveCount - before;
+test/tests/ext/hx-live.js:3005:            delete window.__morphLiveCount;
+test/tests/ext/hx-live.js:3009:            window.__morphRemovedCount = 0;
+test/tests/ext/hx-live.js:3010:            playground().innerHTML = '<div id="wrap"><output id="o" hx-live="window.__morphRemovedCount++"></output></div>';
+test/tests/ext/hx-live.js:3022:            let countAfterMorph = window.__morphRemovedCount;
+test/tests/ext/hx-live.js:3029:            window.__morphRemovedCount.should.equal(countAfterMorph);
+test/tests/ext/hx-live.js:3030:            delete window.__morphRemovedCount;
+test/tests/ext/hx-live.js:3067:            window.__morphAttrCount = 0;
+test/tests/ext/hx-live.js:3068:            playground().innerHTML = '<div id="wrap"><output id="o" :data-v="(window.__morphAttrCount++, \'x\')"></output></div>';
+test/tests/ext/hx-live.js:3079:            let countAfterMorph = window.__morphAttrCount;
+test/tests/ext/hx-live.js:3085:            window.__morphAttrCount.should.equal(countAfterMorph);
+test/tests/ext/hx-live.js:3086:            delete window.__morphAttrCount;
+test/tests/ext/hx-live.js:3090:            window.__morphMultiCount = 0;
+test/tests/ext/hx-live.js:3091:            playground().innerHTML = '<div id="wrap"><output id="o" :data-v="(window.__morphMultiCount++, \'x\')"></output></div>';
+test/tests/ext/hx-live.js:3099:                    text: '<div id="wrap"><output id="o" :data-v="(window.__morphMultiCount++, \'x\')"></output></div>',
+test/tests/ext/hx-live.js:3106:            let baseline = window.__morphMultiCount;
+test/tests/ext/hx-live.js:3113:            let delta = window.__morphMultiCount - baseline;
+test/tests/ext/hx-live.js:3115:            delete window.__morphMultiCount;
+test/tests/ext/hx-multipart.js:14:        htmx.__approvedExt = 'hx-multipart';
+test/tests/ext/hx-multipart.js:23:        if (!htmx.__registeredExt.has('hx-multipart')) {
+test/tests/ext/hx-multipart.js:805:        let approvedExt = htmx.__approvedExt;
+test/tests/ext/hx-multipart.js:806:        htmx.__approvedExt = `${approvedExt},multipart-consumer-test`;
+test/tests/ext/hx-multipart.js:815:        htmx.__approvedExt = approvedExt;
+test/tests/unit/__queryEltAndDescendants.js:5:        let results = htmx.__queryEltAndDescendants(div, '.foo')
+test/tests/unit/__queryEltAndDescendants.js:12:        let results = htmx.__queryEltAndDescendants(div, '.foo')
+test/tests/unit/__queryEltAndDescendants.js:20:        let results = htmx.__queryEltAndDescendants(div, '.foo')
+test/tests/unit/__queryEltAndDescendants.js:27:        let results = htmx.__queryEltAndDescendants(div, '.foo')
+test/tests/unit/__queryEltAndDescendants.js:33:        let results = htmx.__queryEltAndDescendants(div, '.foo')
+test/tests/unit/__queryEltAndDescendants.js:39:        let results = htmx.__queryEltAndDescendants(div, '.foo')
+test/tests/unit/__queryEltAndDescendants.js:46:        let results = htmx.__queryEltAndDescendants(div, 'span')
+test/tests/unit/__queryEltAndDescendants.js:52:        let results = htmx.__queryEltAndDescendants(div, '[data-test]')
+test/tests/unit/__getRequestQueue.js:15:        let queue = htmx.__getRequestQueue(div)
+test/tests/unit/__getRequestQueue.js:22:        let queue = htmx.__getRequestQueue(div)
+test/tests/unit/__getRequestQueue.js:32:        let queue = htmx.__getRequestQueue(div)
+test/tests/unit/__getRequestQueue.js:42:        let queue = htmx.__getRequestQueue(div)
+test/tests/unit/__getRequestQueue.js:59:        let queue = htmx.__getRequestQueue(div)
+test/tests/unit/__getRequestQueue.js:71:        let queue = htmx.__getRequestQueue(div)
+test/tests/unit/__getRequestQueue.js:89:        let queue = htmx.__getRequestQueue(div)
+test/tests/unit/__getRequestQueue.js:103:        let queue = htmx.__getRequestQueue(div)
+test/tests/unit/__getRequestQueue.js:110:        let queue = htmx.__getRequestQueue(div)
+test/tests/unit/__getRequestQueue.js:120:        let queue = htmx.__getRequestQueue(div)
+test/tests/unit/__getRequestQueue.js:132:        let queue1 = htmx.__getRequestQueue(div)
+test/tests/unit/__getRequestQueue.js:133:        let queue2 = htmx.__getRequestQueue(div)
+test/tests/unit/__getRequestQueue.js:142:        let queue1 = htmx.__getRequestQueue(div1)
+test/tests/unit/__getRequestQueue.js:143:        let queue2 = htmx.__getRequestQueue(div2)
+test/tests/unit/__getRequestQueue.js:150:        let queue = htmx.__getRequestQueue(div)
+test/tests/unit/__getRequestQueue.js:152:        queue.admit(htmx.__determineSyncStrategy(div), noop, noop)
+test/tests/unit/__getRequestQueue.js:153:        let result = queue.admit(htmx.__determineSyncStrategy(div), noop, noop)
+test/tests/unit/__getRequestQueue.js:160:        let queue = htmx.__getRequestQueue(div)
+test/tests/unit/__getRequestQueue.js:163:        queue.admit(htmx.__determineSyncStrategy(div), noop, () => { aborted = true })
+test/tests/unit/__getRequestQueue.js:164:        let result = queue.admit(htmx.__determineSyncStrategy(div), noop, noop)
+test/tests/unit/__getRequestQueue.js:173:        assert.equal(htmx.__determineSyncStrategy(btn), 'drop')
+test/tests/unit/__getRequestQueue.js:181:        let queue1 = htmx.__getRequestQueue(btn1)
+test/tests/unit/__getRequestQueue.js:182:        let queue2 = htmx.__getRequestQueue(btn2)
+test/tests/unit/__getRequestQueue.js:192:        let queueA = htmx.__getRequestQueue(a)
+test/tests/unit/__getRequestQueue.js:193:        let queueB = htmx.__getRequestQueue(b)
+test/tests/unit/__getRequestQueue.js:197:        assert.equal(htmx.__htmxState(parent).rq, queueA)
+test/tests/unit/__getRequestQueue.js:198:        assert.equal(htmx.__determineSyncStrategy(a), 'replace')
+test/tests/unit/__getRequestQueue.js:203:        let queue = htmx.__getRequestQueue(div)
+test/tests/unit/__getRequestQueue.js:210:        let queue = htmx.__getRequestQueue(div)
+test/tests/unit/__getRequestQueue.js:222:        let queue = htmx.__getRequestQueue(div)
+test/tests/unit/__getRequestQueue.js:234:        let queue = htmx.__getRequestQueue(div)
+test/tests/unit/__getRequestQueue.js:246:        let queue = htmx.__getRequestQueue(div)
+test/tests/unit/__getRequestQueue.js:258:        let queue = htmx.__getRequestQueue(div)
+test/tests/unit/__getRequestQueue.js:270:        let queue = htmx.__getRequestQueue(div)
+test/tests/unit/__getRequestQueue.js:282:        let queue = htmx.__getRequestQueue(div)
+test/tests/unit/__getRequestQueue.js:295:            let queue = htmx.__getRequestQueue(div)
+test/tests/unit/__getRequestQueue.js:318:        assert.equal(htmx.__determineSyncStrategy(div), 'queue first')
+test/tests/unit/__getRequestQueue.js:323:        let queue = htmx.__getRequestQueue(div)
+test/tests/unit/__getRequestQueue.js:329:        assert.equal(htmx.__determineSyncStrategy(div), 'drop')
+test/tests/unit/__getRequestQueue.js:334:        assert.equal(htmx.__determineSyncStrategy(div), 'replace')
+test/tests/unit/__getRequestQueue.js:339:        assert.equal(htmx.__determineSyncStrategy(div), 'queue last')
+test/tests/unit/__getRequestQueue.js:345:        assert.equal(htmx.__determineSyncStrategy(btn), 'queue first')
+test/tests/unit/__getRequestQueue.js:347:        let queue = htmx.__getRequestQueue(btn)
+test/tests/unit/__getRequestQueue.js:348:        assert.equal(htmx.__htmxState(form).rq, queue)
+test/tests/unit/__getRequestQueue.js:354:        assert.equal(htmx.__determineSyncStrategy(btn), 'replace')
+test/tests/unit/__getRequestQueue.js:355:        let queue = htmx.__getRequestQueue(btn)
+test/tests/unit/__getRequestQueue.js:356:        assert.equal(htmx.__htmxState(form).rq, queue)
+test/tests/unit/__getRequestQueue.js:363:        assert.equal(htmx.__getRequestQueue(a), htmx.__getRequestQueue(b))
+test/tests/unit/__getRequestQueue.js:368:        let queue = htmx.__getRequestQueue(div)
+test/tests/unit/__collectFormData.js:35:        let formData = htmx.__collectFormData(form, form, null)
+test/tests/unit/__collectFormData.js:41:        let formData = htmx.__collectFormData(form, form, null)
+test/tests/unit/__collectFormData.js:48:        let formData = htmx.__collectFormData(form, form, null)
+test/tests/unit/__collectFormData.js:54:        let formData = htmx.__collectFormData(form, form, null)
+test/tests/unit/__collectFormData.js:60:        let formData = htmx.__collectFormData(form, form, null)
+test/tests/unit/__collectFormData.js:66:        let formData = htmx.__collectFormData(form, form, null)
+test/tests/unit/__collectFormData.js:72:        let formData = htmx.__collectFormData(form, form, null)
+test/tests/unit/__collectFormData.js:78:        let formData = htmx.__collectFormData(form, form, null)
+test/tests/unit/__collectFormData.js:84:        let formData = htmx.__collectFormData(form, form, null)
+test/tests/unit/__collectFormData.js:90:        let formData = htmx.__collectFormData(form, form, null)
+test/tests/unit/__collectFormData.js:97:        let formData = htmx.__collectFormData(form, form, null)
+test/tests/unit/__collectFormData.js:103:        let formData = htmx.__collectFormData(input, null, null)
+test/tests/unit/__collectFormData.js:109:        let formData = htmx.__collectFormData(input, null, null)
+test/tests/unit/__collectFormData.js:115:        let formData = htmx.__collectFormData(input, null, null)
+test/tests/unit/__collectFormData.js:121:        let formData = htmx.__collectFormData(input, null, null)
+test/tests/unit/__collectFormData.js:127:        let formData = htmx.__collectFormData(input, null, null)
+test/tests/unit/__collectFormData.js:136:        let formData = htmx.__collectFormData(select, null, null)
+test/tests/unit/__collectFormData.js:143:        let formData = htmx.__collectFormData(btn, null, null)
+test/tests/unit/__collectFormData.js:150:        let formData = htmx.__collectFormData(input, null, null)
+test/tests/unit/__collectFormData.js:160:        htmx.__addInputValues(blocked, included, formData)
+test/tests/unit/__collectFormData.js:161:        htmx.__addInputValues(active, included, formData)
+test/tests/unit/__collectFormData.js:169:        let formData = htmx.__collectFormData(form, form, submitter)
+test/tests/unit/__collectFormData.js:177:        let formData = htmx.__collectFormData(form, form, null)
+test/tests/unit/__collectFormData.js:186:        let formData = htmx.__collectFormData(form, form, null)
+test/tests/unit/__collectFormData.js:192:        let formData = htmx.__collectFormData(form, form, null)
+test/tests/unit/__collectFormData.js:198:        let formData = htmx.__collectFormData(div, null, null)
+test/tests/unit/__collectFormData.js:204:        let formData = htmx.__collectFormData(form, form, null);
+test/tests/unit/__collectFormData.js:210:        let formData = htmx.__collectFormData(form, form, null);
+test/tests/unit/__collectFormData.js:218:        let formData = htmx.__collectFormData(form, form, null);
+test/tests/unit/__collectFormData.js:227:        let formData = htmx.__collectFormData(form, form, null);
+test/tests/unit/__collectFormData.js:233:        let formData = htmx.__collectFormData(form, form, null);
+test/tests/unit/__collectFormData.js:239:        let formData = htmx.__collectFormData(elt, null, null);
+test/tests/unit/__collectFormData.js:245:        let formData = htmx.__collectFormData(elt, null, null, false, false);
+test/tests/unit/__collectFormData.js:296:        let formData = htmx.__collectFormData(elt, null, null, false, false);
+test/tests/unit/__collectFormData.js:305:        let formData = htmx.__collectFormData(btn, form, null)
+test/tests/unit/__collectFormData.js:313:        let formData = htmx.__collectFormData(form, form, btn)
+test/tests/unit/__collectFormData.js:320:        let formData = htmx.__collectFormData(btn, null, null)
+test/tests/unit/__collectFormData.js:328:        let fd1 = htmx.__collectFormData(save, form, null)
+test/tests/unit/__collectFormData.js:330:        let fd2 = htmx.__collectFormData(del, form, null)
+test/tests/unit/__collectFormData.js:337:        let formData = htmx.__collectFormData(submit, form, null)
+test/tests/unit/__collectFormData.js:345:        let formData = htmx.__collectFormData(btn, form, null)
+test/tests/unit/__collectFormData.js:353:        let formData = htmx.__collectFormData(btn, form, null)
+test/tests/unit/htmx.config.metaCharacter.js:29:        const result = htmx.__attributeValue(button, 'hx-vals');
+test/tests/unit/htmx.config.metaCharacter.js:42:        const result = htmx.__attributeValue(button, 'hx-vals');
+test/tests/unit/htmx.config.metaCharacter.js:51:        assert.equal(htmx.__attributeValue(div, 'hx-ws:connect'), '/ws');
+test/tests/unit/htmx.config.metaCharacter.js:52:        assert.equal(htmx.__attributeValue(div, 'hx-ws:send'), '');
+test/tests/unit/__handleHxHeadersAndMaybeReturnEarly.js:23:        let result = htmx.__handleHeadersAndMaybeReturnEarly(ctx)
+test/tests/unit/__handleHxHeadersAndMaybeReturnEarly.js:38:        let result = htmx.__handleHeadersAndMaybeReturnEarly(ctx)
+test/tests/unit/__handleHxHeadersAndMaybeReturnEarly.js:49:            let result = htmx.__handleHeadersAndMaybeReturnEarly({hx: {location: '/files/a,b'}})
+test/tests/unit/__handleHxHeadersAndMaybeReturnEarly.js:66:            let result = htmx.__handleHeadersAndMaybeReturnEarly({hx: {location: 'path:/search'}})
+test/tests/unit/__handleHxHeadersAndMaybeReturnEarly.js:135:        let result = htmx.__handleHeadersAndMaybeReturnEarly(ctx);
+test/tests/unit/__handleHxHeadersAndMaybeReturnEarly.js:150:        let result = htmx.__handleHeadersAndMaybeReturnEarly(ctx);
+test/tests/unit/__handleHxHeadersAndMaybeReturnEarly.js:169:        let result = htmx.__handleHeadersAndMaybeReturnEarly(ctx);
+test/tests/unit/__handleHxHeadersAndMaybeReturnEarly.js:191:            let result = htmx.__handleHeadersAndMaybeReturnEarly(ctx);
+test/tests/unit/__handleHxHeadersAndMaybeReturnEarly.js:218:            let result = htmx.__handleHeadersAndMaybeReturnEarly(ctx);
+test/tests/unit/__handleHxHeadersAndMaybeReturnEarly.js:246:            let result = htmx.__handleHeadersAndMaybeReturnEarly(ctx);
+test/tests/unit/__handleHxHeadersAndMaybeReturnEarly.js:271:            htmx.__handleHeadersAndMaybeReturnEarly(ctx);
+test/tests/unit/__extractFilter.js:4:        let [event, filter] = htmx.__extractFilter('click')
+test/tests/unit/__extractFilter.js:10:        let [event, filter] = htmx.__extractFilter('click[ctrlKey]')
+test/tests/unit/__extractFilter.js:16:        let [event, filter] = htmx.__extractFilter('click[]')
+test/tests/unit/__extractFilter.js:22:        let [event, filter] = htmx.__extractFilter('keydown[key==\'Enter\']')
+test/tests/unit/__extractFilter.js:28:        let [event, filter] = htmx.__extractFilter('click[foo][bar]')
+test/tests/unit/__extractFilter.js:34:        let [event, filter] = htmx.__extractFilter('my event[filter]')
+test/tests/unit/__extractFilter.js:40:        let [event, filter] = htmx.__extractFilter('click[a && b]')
+test/tests/unit/__extractFilter.js:46:        let [event, filter] = htmx.__extractFilter('click[')
+test/tests/unit/__extractFilter.js:52:        let [event, filter] = htmx.__extractFilter('click]')
+test/tests/unit/__extractFilter.js:58:        let [event, filter] = htmx.__extractFilter('')
+test/tests/unit/__findAllExt.js:5:        let results = htmx.__findAllExt(document, '.foo')
+test/tests/unit/__findAllExt.js:12:        let results = htmx.__findAllExt(document, '.foo,.bar')
+test/tests/unit/__findAllExt.js:18:        let results = htmx.__findAllExt(child, 'closest .parent')
+test/tests/unit/__findAllExt.js:26:        let results = htmx.__findAllExt(a, 'next')
+test/tests/unit/__findAllExt.js:34:        let results = htmx.__findAllExt(a, 'nextElementSibling')
+test/tests/unit/__findAllExt.js:42:        let results = htmx.__findAllExt(a, 'next .target')
+test/tests/unit/__findAllExt.js:50:        let results = htmx.__findAllExt(b, 'previous')
+test/tests/unit/__findAllExt.js:58:        let results = htmx.__findAllExt(b, 'previousElementSibling')
+test/tests/unit/__findAllExt.js:66:        let results = htmx.__findAllExt(a, 'previous .target')
+test/tests/unit/__findAllExt.js:73:        let results = htmx.__findAllExt(div, 'document')
+test/tests/unit/__findAllExt.js:80:        let results = htmx.__findAllExt(div, 'window')
+test/tests/unit/__findAllExt.js:87:        let results = htmx.__findAllExt(div, 'body')
+test/tests/unit/__findAllExt.js:94:        let results = htmx.__findAllExt(document, '<.foo/>')
+test/tests/unit/__findAllExt.js:101:        let results = htmx.__findAllExt(document, '<.foo,.bar/>')
+test/tests/unit/__findAllExt.js:108:        let results = htmx.__findAllExt(a, 'next,.foo')
+test/tests/unit/__findAllExt.js:117:        let results = htmx.__findAllExt(div, 'global .foo')
+test/tests/unit/__findAllExt.js:124:        let results = htmx.__findAllExt(document, '.nonexistent')
+test/tests/unit/__findAllExt.js:130:        let results = htmx.__findAllExt(div, '.foo')
+test/tests/unit/__findAllExt.js:137:        let results = htmx.__findAllExt('.foo')
+test/tests/unit/__findAllExt.js:144:        let results = htmx.__findAllExt(div, 'next')
+test/tests/unit/__findAllExt.js:151:        let results = htmx.__findAllExt(a, 'next,document')
+test/tests/unit/__findAllExt.js:159:        let results = htmx.__findAllExt(parent, 'find .target')
+test/tests/unit/__findAllExt.js:167:        let results = htmx.__findAllExt(parent, 'find .inside')
+test/tests/unit/__findAllExt.js:171:        let results2 = htmx.__findAllExt(parent, 'find .outside')
+test/tests/unit/__findAllExt.js:177:        let results = htmx.__findAllExt(parent, 'findAll .target')
+test/tests/unit/__findAllExt.js:185:        let results = htmx.__findAllExt(parent, 'findAll .inside')
+test/tests/unit/__findAllExt.js:188:        let results2 = htmx.__findAllExt(parent, 'findAll .outside')
+test/tests/unit/__findAllExt.js:194:        let results = htmx.__findAllExt(parent, 'find .nonexistent')
+test/tests/unit/__findAllExt.js:200:        let results = htmx.__findAllExt(parent, 'findAll .nonexistent')
+test/tests/unit/__findAllExt.js:208:        let results = htmx.__findAllExt(parent, 'find .x:not(.a, .b)')
+test/tests/unit/__findAllExt.js:215:        let results = htmx.__findAllExt(parent, 'findAll .x:not(.a, .b)')
+test/tests/unit/__findAllExt.js:222:        let results = htmx.__findAllExt(parent, 'findAll [data-list="a,b"]')
+test/tests/unit/__findAllExt.js:228:        let results = htmx.__findAllExt(target, 'closest .x:not(.skip, .ignore)')
+test/tests/unit/__findAllExt.js:236:        let results = htmx.__findAllExt(div, 'this');
+test/tests/unit/__findAllExt.js:245:        let results = htmx.__findAllExt(detached, '.doc-span');
+test/tests/unit/__findAllExt.js:256:        let results = htmx.__findAllExt(inner, 'host');
+test/tests/unit/__disableEnableElements.js:19:        htmx.__disableElements(makeCtx(container))
+test/tests/unit/__disableEnableElements.js:29:        htmx.__disableElements(ctx)
+test/tests/unit/__disableEnableElements.js:30:        htmx.__enableElements(ctx.disabledElements)
+test/tests/unit/__disableEnableElements.js:39:        htmx.__disableElements(makeCtx(container))
+test/tests/unit/__disableEnableElements.js:40:        htmx.__disableElements(makeCtx(container))
+test/tests/unit/__disableEnableElements.js:42:        assert.equal(htmx.__htmxState(button).dc, 2)
+test/tests/unit/__disableEnableElements.js:52:        htmx.__disableElements(ctx1)
+test/tests/unit/__disableEnableElements.js:53:        htmx.__disableElements(ctx2)
+test/tests/unit/__disableEnableElements.js:54:        htmx.__enableElements(ctx1.disabledElements)
+test/tests/unit/__disableEnableElements.js:56:        assert.equal(htmx.__htmxState(button).dc, 1)
+test/tests/unit/__disableEnableElements.js:66:        htmx.__disableElements(ctx1)
+test/tests/unit/__disableEnableElements.js:67:        htmx.__disableElements(ctx2)
+test/tests/unit/__disableEnableElements.js:68:        htmx.__enableElements(ctx1.disabledElements)
+test/tests/unit/__disableEnableElements.js:69:        htmx.__enableElements(ctx2.disabledElements)
+test/tests/unit/__disableEnableElements.js:72:        assert.isUndefined(htmx.__htmxState(button).dc)
+test/tests/unit/__disableEnableElements.js:80:        htmx.__disableElements(makeCtx(container))
+test/tests/unit/__disableEnableElements.js:90:        htmx.__disableElements(makeCtx(container))
+test/tests/unit/__disableEnableElements.js:98:        htmx.__disableElements(makeCtx(button))
+test/tests/unit/__disableEnableElements.js:107:        htmx.__enableElements([button])
+test/tests/unit/__disableEnableElements.js:110:        assert.isUndefined(htmx.__htmxState(button).dc)
+test/tests/unit/__disableEnableElements.js:119:        htmx.__disableElements(ctx)
+test/tests/unit/__disableEnableElements.js:124:        htmx.__enableElements(ctx.disabledElements)
+test/tests/unit/__disableEnableElements.js:135:        htmx.__disableElements(makeCtx(button.parentElement))
+test/tests/unit/__disableEnableElements.js:137:        htmx.__disableElements(makeCtx(button.parentElement))
+test/tests/unit/__disableEnableElements.js:139:        assert.equal(htmx.__htmxState(button).dc, 2)
+test/tests/unit/__disableEnableElements.js:140:        assert.equal(htmx.__htmxState(input).dc, 1)
+test/tests/unit/__disableEnableElements.js:147:        htmx.__disableElements(ctx);
+test/tests/unit/__disableEnableElements.js:158:        htmx.__disableElements(makeCtx(span));
+test/tests/unit/__disableEnableElements.js:169:        htmx.__disableElements(ctx);
+test/tests/unit/__disableEnableElements.js:181:        htmx.__disableElements(ctx);
+test/tests/unit/__disableEnableElements.js:192:        htmx.__disableElements(makeCtx(button));
+test/tests/unit/__parseSwapSpec.js:4:        assert.equal(htmx.__parseSwapSpec('innerHTML').style, 'innerHTML')
+test/tests/unit/__parseSwapSpec.js:5:        assert.equal(htmx.__parseSwapSpec('outerHTML').style, 'outerHTML')
+test/tests/unit/__parseSwapSpec.js:6:        assert.equal(htmx.__parseSwapSpec('beforebegin').style, 'beforebegin')
+test/tests/unit/__parseSwapSpec.js:7:        assert.equal(htmx.__parseSwapSpec('afterbegin').style, 'afterbegin')
+test/tests/unit/__parseSwapSpec.js:8:        assert.equal(htmx.__parseSwapSpec('beforeend').style, 'beforeend')
+test/tests/unit/__parseSwapSpec.js:9:        assert.equal(htmx.__parseSwapSpec('afterend').style, 'afterend')
+test/tests/unit/__parseSwapSpec.js:13:        assert.equal(htmx.__parseSwapSpec('prepend').style, 'afterbegin')
+test/tests/unit/__parseSwapSpec.js:14:        assert.equal(htmx.__parseSwapSpec('append').style, 'beforeend')
+test/tests/unit/__parseSwapSpec.js:15:        assert.equal(htmx.__parseSwapSpec('before').style, 'beforebegin')
+test/tests/unit/__parseSwapSpec.js:16:        assert.equal(htmx.__parseSwapSpec('after').style, 'afterend')
+test/tests/unit/__parseSwapSpec.js:20:        let spec = htmx.__parseSwapSpec('innerHTML swap:100ms')
+test/tests/unit/__parseSwapSpec.js:26:        assert.equal(htmx.__parseSwapSpec('innerHTML transition:true').transition, true)
+test/tests/unit/__parseSwapSpec.js:27:        assert.equal(htmx.__parseSwapSpec('innerHTML transition:false').transition, false)
+test/tests/unit/__parseSwapSpec.js:31:        assert.equal(htmx.__parseSwapSpec('innerHTML ignoreTitle:true').ignoreTitle, true)
+test/tests/unit/__parseSwapSpec.js:32:        assert.equal(htmx.__parseSwapSpec('innerHTML ignoreTitle:false').ignoreTitle, false)
+test/tests/unit/__parseSwapSpec.js:36:        assert.equal(htmx.__parseSwapSpec('innerHTML strip:true').strip, true)
+test/tests/unit/__parseSwapSpec.js:37:        assert.equal(htmx.__parseSwapSpec('innerHTML strip:false').strip, false)
+test/tests/unit/__parseSwapSpec.js:41:        assert.equal(htmx.__parseSwapSpec('innerHTML focusScroll:true').focusScroll, true)
+test/tests/unit/__parseSwapSpec.js:42:        assert.equal(htmx.__parseSwapSpec('innerHTML focusScroll:false').focusScroll, false)
+test/tests/unit/__parseSwapSpec.js:46:        assert.equal(htmx.__parseSwapSpec('innerHTML scroll:top').scroll, 'top')
+test/tests/unit/__parseSwapSpec.js:47:        assert.equal(htmx.__parseSwapSpec('innerHTML scroll:bottom').scroll, 'bottom')
+test/tests/unit/__parseSwapSpec.js:51:        assert.equal(htmx.__parseSwapSpec('innerHTML show:top').show, 'top')
+test/tests/unit/__parseSwapSpec.js:52:        assert.equal(htmx.__parseSwapSpec('innerHTML show:bottom').show, 'bottom')
+test/tests/unit/__parseSwapSpec.js:56:        assert.equal(htmx.__parseSwapSpec('innerHTML target:#foo').target, '#foo')
+test/tests/unit/__parseSwapSpec.js:60:        assert.equal(htmx.__parseSwapSpec('innerHTML target:"#foo .bar"').target, '#foo .bar')
+test/tests/unit/__parseSwapSpec.js:64:        let spec = htmx.__parseSwapSpec('innerHTML scroll:top scrollTarget:#container')
+test/tests/unit/__parseSwapSpec.js:70:        let spec = htmx.__parseSwapSpec('innerHTML show:bottom showTarget:.content')
+test/tests/unit/__parseSwapSpec.js:76:        let spec = htmx.__parseSwapSpec('innerHTML swap:100ms transition:true')
+test/tests/unit/__parseSwapSpec.js:83:        let spec = htmx.__parseSwapSpec('')
+test/tests/unit/__parseSwapSpec.js:88:        let spec = htmx.__parseSwapSpec('prepend swap:10ms')
+test/tests/unit/__handleTriggerEvent.js:13:        let ctx = htmx.__createRequestContext(div, new Event('click'))
+test/tests/unit/__handleTriggerEvent.js:15:        await htmx.__handleTriggerEvent(ctx)
+test/tests/unit/__handleTriggerEvent.js:23:        let ctx = htmx.__createRequestContext(link, evt)
+test/tests/unit/__handleTriggerEvent.js:24:        await htmx.__handleTriggerEvent(ctx)
+test/tests/unit/__handleTriggerEvent.js:31:        let ctx = htmx.__createRequestContext(div, evt)
+test/tests/unit/__handleTriggerEvent.js:32:        await htmx.__handleTriggerEvent(ctx)
+test/tests/unit/__handleTriggerEvent.js:41:        let ctx = htmx.__createRequestContext(link, evt)
+test/tests/unit/__handleTriggerEvent.js:42:        await htmx.__handleTriggerEvent(ctx)
+test/tests/unit/__handleTriggerEvent.js:49:        let ctx = htmx.__createRequestContext(button, new Event('click'))
+test/tests/unit/__handleTriggerEvent.js:50:        await htmx.__handleTriggerEvent(ctx)
+test/tests/unit/__handleTriggerEvent.js:57:        let ctx = htmx.__createRequestContext(button, new Event('click'))
+test/tests/unit/__handleTriggerEvent.js:58:        await htmx.__handleTriggerEvent(ctx)
+test/tests/unit/__handleTriggerEvent.js:64:        let ctx = htmx.__createRequestContext(div, new Event('click'))
+test/tests/unit/__handleTriggerEvent.js:65:        await htmx.__handleTriggerEvent(ctx)
+test/tests/unit/__handleTriggerEvent.js:72:        let ctx = htmx.__createRequestContext(div, new Event('click'))
+test/tests/unit/__handleTriggerEvent.js:74:        await htmx.__handleTriggerEvent(ctx)
+test/tests/unit/__handleTriggerEvent.js:82:        let ctx = htmx.__createRequestContext(button, new Event('click'))
+test/tests/unit/__handleTriggerEvent.js:84:        await htmx.__handleTriggerEvent(ctx)
+test/tests/unit/__handleTriggerEvent.js:90:        let ctx = htmx.__createRequestContext(div, new Event('click'))
+test/tests/unit/__handleTriggerEvent.js:91:        await htmx.__handleTriggerEvent(ctx)
+test/tests/unit/__handleTriggerEvent.js:97:        let ctx = htmx.__createRequestContext(div, new Event('click'))
+test/tests/unit/__handleTriggerEvent.js:98:        await htmx.__handleTriggerEvent(ctx)
+test/tests/unit/__handleTriggerEvent.js:105:        let ctx = htmx.__createRequestContext(div, new Event('click'))
+test/tests/unit/__handleTriggerEvent.js:106:        await htmx.__handleTriggerEvent(ctx)
+test/tests/unit/__handleTriggerEvent.js:112:        let ctx = htmx.__createRequestContext(div, new Event('click'))
+test/tests/unit/__handleTriggerEvent.js:113:        await htmx.__handleTriggerEvent(ctx)
+test/tests/unit/__handleTriggerEvent.js:120:        let ctx = htmx.__createRequestContext(div, new Event('click'))
+test/tests/unit/__handleTriggerEvent.js:121:        await htmx.__handleTriggerEvent(ctx)
+test/tests/unit/__handleTriggerEvent.js:129:        let ctx = htmx.__createRequestContext(form, new Event('submit'))
+test/tests/unit/__handleTriggerEvent.js:130:        await htmx.__handleTriggerEvent(ctx)
+test/tests/unit/__handleTriggerEvent.js:136:        let ctx = htmx.__createRequestContext(form, new Event('submit'))
+test/tests/unit/__handleTriggerEvent.js:137:        await htmx.__handleTriggerEvent(ctx)
+test/tests/unit/__handleTriggerEvent.js:145:        let ctx = htmx.__createRequestContext(button, new Event('click'))
+test/tests/unit/__handleTriggerEvent.js:146:        await htmx.__handleTriggerEvent(ctx)
+test/tests/unit/__handleTriggerEvent.js:154:        let ctx = htmx.__createRequestContext(button, new Event('click'))
+test/tests/unit/__handleTriggerEvent.js:155:        await htmx.__handleTriggerEvent(ctx)
+test/tests/unit/__handleTriggerEvent.js:162:        let ctx = htmx.__createRequestContext(form, new Event('submit'))
+test/tests/unit/__handleTriggerEvent.js:163:        await htmx.__handleTriggerEvent(ctx)
+test/tests/unit/__handleTriggerEvent.js:169:        let ctx = htmx.__createRequestContext(form, new Event('submit'))
+test/tests/unit/__handleTriggerEvent.js:170:        await htmx.__handleTriggerEvent(ctx)
+test/tests/unit/__handleTriggerEvent.js:178:        let ctx = htmx.__createRequestContext(button, new Event('click'))
+test/tests/unit/__handleTriggerEvent.js:179:        await htmx.__handleTriggerEvent(ctx)
+test/tests/unit/__handleTriggerEvent.js:186:        let ctx = htmx.__createRequestContext(button, new Event('click'))
+test/tests/unit/__handleTriggerEvent.js:187:        await htmx.__handleTriggerEvent(ctx)
+test/tests/unit/__handleTriggerEvent.js:194:        let ctx = htmx.__createRequestContext(button, new Event('click'))
+test/tests/unit/__handleTriggerEvent.js:195:        await htmx.__handleTriggerEvent(ctx)
+test/tests/unit/__handleTriggerEvent.js:202:        let ctx = htmx.__createRequestContext(button, new Event('click'))
+test/tests/unit/__handleTriggerEvent.js:205:        await htmx.__handleTriggerEvent(ctx)
+test/tests/unit/__handleTriggerEvent.js:212:        let ctx = htmx.__createRequestContext(button, new Event('click'))
+test/tests/unit/__handleTriggerEvent.js:213:        await htmx.__handleTriggerEvent(ctx)
+test/tests/unit/__handleTriggerEvent.js:220:        let ctx = htmx.__createRequestContext(button, new Event('click'))
+test/tests/unit/__handleTriggerEvent.js:221:        await htmx.__handleTriggerEvent(ctx)
+test/tests/unit/__handleTriggerEvent.js:229:        let ctx = htmx.__createRequestContext(button, evt)
+test/tests/unit/__handleTriggerEvent.js:230:        await htmx.__handleTriggerEvent(ctx)
+test/tests/unit/__handleTriggerEvent.js:237:        let ctx = htmx.__createRequestContext(button, new Event('click'))
+test/tests/unit/__handleTriggerEvent.js:238:        await htmx.__handleTriggerEvent(ctx)
+test/tests/unit/__handleTriggerEvent.js:245:        let ctx = htmx.__createRequestContext(button, new Event('click'))
+test/tests/unit/__handleTriggerEvent.js:247:        await htmx.__handleTriggerEvent(ctx)
+test/tests/unit/__handleTriggerEvent.js:253:        let ctx = htmx.__createRequestContext(div, new Event('click'))
+test/tests/unit/__handleTriggerEvent.js:254:        await htmx.__handleTriggerEvent(ctx)
+test/tests/unit/__handleTriggerEvent.js:260:        let ctx = htmx.__createRequestContext(form, new Event('submit'))
+test/tests/unit/__handleTriggerEvent.js:261:        await htmx.__handleTriggerEvent(ctx)
+test/tests/unit/__handleHistoryUpdate.js:29:        htmx.__handleHistoryUpdate(ctx)
+test/tests/unit/__handleHistoryUpdate.js:43:        htmx.__handleHistoryUpdate(ctx)
+test/tests/unit/__handleHistoryUpdate.js:57:        htmx.__handleHistoryUpdate(ctx)
+test/tests/unit/__handleHistoryUpdate.js:71:        htmx.__handleHistoryUpdate(ctx)
+test/tests/unit/__handleHistoryUpdate.js:88:        htmx.__handleHistoryUpdate(ctx)
+test/tests/unit/__handleHistoryUpdate.js:104:            htmx.__restoreHistory({ htmx: true });
+test/tests/unit/__resolveTarget.js:5:        let result = htmx.__resolveTarget(div, div);
+test/tests/unit/__resolveTarget.js:11:        let result = htmx.__resolveTarget(div, 'this');
+test/tests/unit/__resolveTarget.js:17:        let result = htmx.__resolveTarget(div, null);
+test/tests/unit/__resolveTarget.js:23:        let result = htmx.__resolveTarget(div, '#target');
+test/tests/unit/__handleTriggerHeader.js:16:        htmx.__handleTriggerHeader('myEvent', container)
+test/tests/unit/__handleTriggerHeader.js:31:        htmx.__handleTriggerHeader('event1, event2, event3', container)
+test/tests/unit/__handleTriggerHeader.js:43:        htmx.__handleTriggerHeader('  myEvent  ', container)
+test/tests/unit/__handleTriggerHeader.js:53:        htmx.__handleTriggerHeader('{"myEvent": {"key": "value", "num": 42}}', container)
+test/tests/unit/__handleTriggerHeader.js:65:        htmx.__handleTriggerHeader('{"myEvent": "simpleValue"}', container)
+test/tests/unit/__handleTriggerHeader.js:79:        htmx.__handleTriggerHeader('{"event1": {"data": "first"}, "event2": {"data": "second"}}', container)
+test/tests/unit/__handleTriggerHeader.js:92:        htmx.__handleTriggerHeader('{"myEvent": {"target": "#target", "data": "test"}}', container)
+test/tests/unit/__handleTriggerHeader.js:103:        htmx.__handleTriggerHeader('{"myEvent": {"target": "#nonexistent", "data": "test"}}', container)
+test/tests/unit/__handleTriggerHeader.js:115:            htmx.__handleTriggerHeader('myEvent', disconnectedElt)
+test/tests/unit/__handleTriggerHeader.js:127:        htmx.__handleTriggerHeader('{"myEvent": {"foo": "bar", "baz": 123}}', container)
+test/tests/unit/__handleTriggerHeader.js:139:        htmx.__handleTriggerHeader('{"myEvent": 42}', container)
+test/tests/unit/__handleTriggerHeader.js:154:        htmx.__handleTriggerHeader('myEvent', source)
+test/tests/unit/__handleTriggerHeader.js:169:        htmx.__handleTriggerHeader('{"notification":"Hello World"}', source)
+test/tests/unit/__handleTriggerHeader.js:184:        htmx.__handleTriggerHeader('{"notification":{"level":"info", "message":"Saved"}}', source)
+test/tests/unit/__handleTriggerHeader.js:200:        htmx.__handleTriggerHeader('{"notification":"Saved", "refreshList":true}', source)
+test/tests/unit/__handleTriggerHeader.js:216:        htmx.__handleTriggerHeader('{"notification":{"target":"#notifications", "message":"Saved"}}', source)
+test/tests/unit/__executeJavaScript.js:5:        htmx.__executeJavaScript(elt, { value: 41 }, 'value + 1', true, false).should.equal(42);
+test/tests/unit/__executeJavaScript.js:10:        let run = htmx.__executeJavaScript(elt, { value: 41 }, 'value + 1', true, false, true);
+test/tests/unit/__executeJavaScript.js:24:            htmx.__executeJavaScript(elt, { value: 21 }, 'value + 1', true, false).should.equal(42);
+test/tests/unit/HCON.js:1:const HCON = htmx.__HCON;
+test/tests/unit/__attributeValue.js:10:        const result = htmx.__attributeValue(button, 'hx-include');
+test/tests/unit/__attributeValue.js:16:        const result = htmx.__attributeValue(button, 'hx-include');
+test/tests/unit/__attributeValue.js:29:        const result = htmx.__attributeValue(button, 'hx-vals');
+test/tests/unit/__attributeValue.js:40:        const result = htmx.__attributeValue(button, 'hx-include');
+test/tests/unit/__attributeValue.js:51:        const result = htmx.__attributeValue(button, 'hx-include');
+test/tests/unit/__attributeValue.js:64:        const result = htmx.__attributeValue(button, 'hx-include');
+test/tests/unit/__attributeValue.js:75:        const result = htmx.__attributeValue(button, 'hx-include');
+test/tests/unit/__initializeTriggers.js:5:        htmx.__htmxProp(btn)
+test/tests/unit/__initializeTriggers.js:6:        htmx.__initializeTriggers(btn, callback)
+test/tests/unit/__initializeTriggers.js:12:        htmx.__htmxProp(elt)
+test/tests/unit/__initializeTriggers.js:13:        htmx.__initializeTriggers(elt, callback)
+test/tests/unit/__initializeTriggers.js:106:        htmx.__initializeTriggers(div, () => called++);
+test/tests/unit/__initializeTriggers.js:166:        htmx.__htmxProp(target)
+test/tests/unit/__initializeTriggers.js:168:        htmx.__initializeTriggers(target, () => called++);
+test/tests/unit/__initializeTriggers.js:222:        htmx.__htmxProp(div);
+test/tests/unit/__initializeTriggers.js:223:        htmx.__initializeTriggers(div, evt => called.push(evt.type));
+test/tests/unit/__initializeTriggers.js:240:        htmx.__initializeTriggers(div, () => called++);
+test/tests/unit/__initializeTriggers.js:248:        htmx.__initializeTriggers(div, () => called++);
+test/tests/unit/htmx.config.implicitInheritance.js:20:        const result = htmx.__attributeValue(button, 'hx-target');
+test/tests/unit/htmx.config.implicitInheritance.js:31:        const result = htmx.__attributeValue(button, 'hx-target');
+test/tests/unit/htmx.config.implicitInheritance.js:44:        const result = htmx.__attributeValue(button, 'hx-swap');
+test/tests/unit/htmx.config.implicitInheritance.js:55:        const result = htmx.__attributeValue(button, 'hx-vals');
+test/tests/unit/__parseTriggerSpecs.js:4:        let specs = htmx.__parseTriggerSpecs('click')
+test/tests/unit/__parseTriggerSpecs.js:10:        let specs = htmx.__parseTriggerSpecs('click, change')
+test/tests/unit/__parseTriggerSpecs.js:17:        let specs = htmx.__parseTriggerSpecs('click delay:100ms')
+test/tests/unit/__parseTriggerSpecs.js:24:        let specs = htmx.__parseTriggerSpecs('click once')
+test/tests/unit/__parseTriggerSpecs.js:31:        let specs = htmx.__parseTriggerSpecs('click delay:100ms throttle:200ms once')
+test/tests/unit/__parseTriggerSpecs.js:40:        let specs = htmx.__parseTriggerSpecs('click from:#other')
+test/tests/unit/__parseTriggerSpecs.js:47:        let specs = htmx.__parseTriggerSpecs('click target:.item')
+test/tests/unit/__parseTriggerSpecs.js:54:        let specs = htmx.__parseTriggerSpecs('click consume')
+test/tests/unit/__parseTriggerSpecs.js:61:        let specs = htmx.__parseTriggerSpecs('change changed')
+test/tests/unit/__parseTriggerSpecs.js:68:        let specs = htmx.__parseTriggerSpecs('click[ctrlKey]')
+test/tests/unit/__parseTriggerSpecs.js:74:        let specs = htmx.__parseTriggerSpecs('click[event.detail > 5]')
+test/tests/unit/__parseTriggerSpecs.js:80:        let specs = htmx.__parseTriggerSpecs('click[event.detail === "hello world"]')
+test/tests/unit/__parseTriggerSpecs.js:86:        let specs = htmx.__parseTriggerSpecs('click once, change delay:100ms')
+test/tests/unit/__parseTriggerSpecs.js:95:        let specs = htmx.__parseTriggerSpecs('every 1s')
+test/tests/unit/__parseTriggerSpecs.js:103:            let specs = htmx.__parseTriggerSpecs(spec)
+test/tests/unit/__parseTriggerSpecs.js:111:        let specs = htmx.__parseTriggerSpecs('')
+test/tests/unit/__parseTriggerSpecs.js:116:        let specs = htmx.__parseTriggerSpecs('   ')
+test/tests/unit/__parseTriggerSpecs.js:122:            htmx.__parseTriggerSpecs('click[ctrlKey')
+test/tests/unit/__parseTriggerSpecs.js:127:        let specs = htmx.__parseTriggerSpecs('click[myFunc(a,b)], keyup')
+test/tests/unit/__parseTriggerSpecs.js:134:        let specs = htmx.__parseTriggerSpecs('click[ctrlKey] delay:100ms throttle:200ms from:body target:.item once')
+test/tests/unit/__parseTriggerSpecs.js:147:        let specs = htmx.__parseTriggerSpecs('pointerenter from:".grid, .brick"')
+test/tests/unit/__parseTriggerSpecs.js:154:        let specs = htmx.__parseTriggerSpecs("pointerenter from:'.grid, .brick'")
+test/tests/unit/__parseTriggerSpecs.js:160:        let specs = htmx.__parseTriggerSpecs('pointerenter from:".a, .b" throttle:50ms')
+test/tests/unit/__parseTriggerSpecs.js:167:        let specs = htmx.__parseTriggerSpecs('click from:".a, .b", intersect')
+test/tests/unit/__parseTriggerSpecs.js:175:        let specs = htmx.__parseTriggerSpecs('click[event.x > 0] from:".a, .b"')
+test/tests/unit/__parseTriggerSpecs.js:182:        let specs = htmx.__parseTriggerSpecs('click from:".a, .b", change from:\'.c, .d\'')
+test/tests/unit/__parseTriggerSpecs.js:191:        let specs = htmx.__parseTriggerSpecs('click "from":body')
+test/tests/unit/__parseTriggerSpecs.js:196:        let specs = htmx.__parseTriggerSpecs("click 'from':body")
+test/tests/unit/__parseTriggerSpecs.js:201:        let specs = htmx.__parseTriggerSpecs('click "full name":alice')
+test/tests/unit/__parseTriggerSpecs.js:206:        let specs = htmx.__parseTriggerSpecs('click "user.id":42')
+test/tests/unit/__parseTriggerSpecs.js:212:        let specs = htmx.__parseTriggerSpecs("click 'user.id':42")
+test/tests/unit/__parseTriggerSpecs.js:218:        let specs = htmx.__parseTriggerSpecs('click user.id:42')
+test/tests/unit/__parseTriggerSpecs.js:225:        let specs = htmx.__parseTriggerSpecs('click[fn(a, b)], intersect')
+test/tests/unit/__parseTriggerSpecs.js:232:        let specs = htmx.__parseTriggerSpecs('click[{a:1, b:2}]')
+test/tests/unit/__parseTriggerSpecs.js:238:        let specs = htmx.__parseTriggerSpecs('click[/a,b/.test(c)]')
+test/tests/unit/__parseTriggerSpecs.js:246:        let specs = htmx.__parseTriggerSpecs(',click')
+test/tests/unit/__parseTriggerSpecs.js:252:        let specs = htmx.__parseTriggerSpecs('click,')
+test/tests/unit/__parseTriggerSpecs.js:258:        let specs = htmx.__parseTriggerSpecs('click,,,intersect')
+test/tests/unit/__parseTriggerSpecs.js:267:        let specs = htmx.__parseTriggerSpecs('click from:<ul > li/>')
+test/tests/unit/__parseTriggerSpecs.js:274:        let specs = htmx.__parseTriggerSpecs('click from:<:not(.a, .b)/>')
+test/tests/unit/__parseTriggerSpecs.js:281:        let specs = htmx.__parseTriggerSpecs("keydown[(ctrlKey || metaKey) && key=='Enter'] from:<#title,#body/>")
+test/tests/unit/__parseTriggerSpecs.js:288:        let specs = htmx.__parseTriggerSpecs("keydown[(ctrlKey || metaKey) && key=='Enter'] from:<#title, #body/>")
+test/tests/unit/__parseTriggerSpecs.js:295:        let specs = htmx.__parseTriggerSpecs('click from:<ul > li:not(.a, .b)/>, change')
+test/tests/unit/__parseTriggerSpecs.js:303:        let specs = htmx.__parseTriggerSpecs('click from:<ul > li/>, change from:<.a, .b/>')
+test/tests/unit/__issueRequest.js:13:        let ctx = htmx.__createRequestContext(div, new Event('click'))
+test/tests/unit/__issueRequest.js:25:        await htmx.__issueRequest(ctx)
+test/tests/unit/__issueRequest.js:31:        let ctx = htmx.__createRequestContext(div, new Event('click'))
+test/tests/unit/__issueRequest.js:43:        await htmx.__issueRequest(ctx)
+test/tests/unit/__issueRequest.js:49:        let ctx = htmx.__createRequestContext(div, new Event('click'))
+test/tests/unit/__issueRequest.js:63:        await htmx.__issueRequest(ctx)
+test/tests/unit/__issueRequest.js:72:        let ctx1 = htmx.__createRequestContext(div, new Event('click'))
+test/tests/unit/__issueRequest.js:74:        htmx.__issueRequest(ctx1) // don't await
+test/tests/unit/__issueRequest.js:77:        let ctx2 = htmx.__createRequestContext(div, new Event('click'))
+test/tests/unit/__issueRequest.js:84:        await htmx.__issueRequest(ctx2)
+test/tests/unit/__issueRequest.js:90:        let ctx1 = htmx.__createRequestContext(div, new Event('click'))
+test/tests/unit/__issueRequest.js:94:        let ctx2 = htmx.__createRequestContext(div, new Event('click'))
+test/tests/unit/__issueRequest.js:101:        let request1 = htmx.__issueRequest(ctx1)
+test/tests/unit/__issueRequest.js:102:        let request2 = htmx.__issueRequest(ctx2)
+test/tests/unit/__issueRequest.js:111:        let ctx1 = htmx.__createRequestContext(parent.querySelector('#first'), new Event('click'))
+test/tests/unit/__issueRequest.js:115:        let ctx2 = htmx.__createRequestContext(parent.querySelector('#second'), new Event('click'))
+test/tests/unit/__issueRequest.js:122:        let request1 = htmx.__issueRequest(ctx1)
+test/tests/unit/__issueRequest.js:123:        let request2 = htmx.__issueRequest(ctx2)
+test/tests/unit/__issueRequest.js:132:        let ctx = htmx.__createRequestContext(div, new Event('click'))
+test/tests/unit/__issueRequest.js:142:        await htmx.__issueRequest(ctx)
+test/tests/unit/__issueRequest.js:148:        let ctx = htmx.__createRequestContext(div, new Event('click'))
+test/tests/unit/__issueRequest.js:159:        await htmx.__issueRequest(ctx)
+test/tests/unit/__issueRequest.js:167:        let ctx = htmx.__createRequestContext(div, new Event('click'))
+test/tests/unit/__issueRequest.js:180:        await htmx.__issueRequest(ctx)
+test/tests/unit/__issueRequest.js:186:        let ctx = htmx.__createRequestContext(div, new Event('click'))
+test/tests/unit/__issueRequest.js:195:        await htmx.__issueRequest(ctx)
+test/tests/unit/__issueRequest.js:204:        let ctx = htmx.__createRequestContext(div, new Event('click'))
+test/tests/unit/__issueRequest.js:216:        await htmx.__issueRequest(ctx)
+test/tests/unit/__issueRequest.js:224:        let ctx = htmx.__createRequestContext(div, new Event('click'))
+test/tests/unit/__issueRequest.js:235:        await htmx.__issueRequest(ctx)
+test/tests/unit/__issueRequest.js:242:        let ctx = htmx.__createRequestContext(source, new Event('click'))
+test/tests/unit/__issueRequest.js:253:        await htmx.__issueRequest(ctx)
+test/tests/unit/__issueRequest.js:263:        let ctx = htmx.__createRequestContext(div, new Event('click'))
+test/tests/unit/__issueRequest.js:270:        await htmx.__issueRequest(ctx)
+test/tests/unit/__issueRequest.js:276:        let ctx = htmx.__createRequestContext(div, new Event('click'))
+test/tests/unit/__issueRequest.js:286:        await htmx.__issueRequest(ctx)
+test/tests/unit/__issueRequest.js:300:        let ctx1 = htmx.__createRequestContext(div, new Event('click'))
+test/tests/unit/__issueRequest.js:308:        let ctx2 = htmx.__createRequestContext(div, new Event('click'))
+test/tests/unit/__issueRequest.js:314:        let p1 = htmx.__issueRequest(ctx1)
+test/tests/unit/__issueRequest.js:316:        let p2 = htmx.__issueRequest(ctx2)
+test/tests/unit/__issueRequest.js:326:        let ctx = htmx.__createRequestContext(div, new Event('click'))
+test/tests/unit/__issueRequest.js:334:        await htmx.__issueRequest(ctx)
+test/tests/unit/__issueRequest.js:341:        let ctx1 = htmx.__createRequestContext(div, new Event('click'))
+test/tests/unit/__issueRequest.js:345:        let ctx2 = htmx.__createRequestContext(div, new Event('click'))
+test/tests/unit/__issueRequest.js:351:        await Promise.all([htmx.__issueRequest(ctx1), htmx.__issueRequest(ctx2)])
+test/tests/unit/__issueRequest.js:357:        let ctx = htmx.__createRequestContext(div, new Event('click'))
+test/tests/unit/__issueRequest.js:369:        await htmx.__issueRequest(ctx)
+test/tests/unit/__issueRequest.js:376:        let ctx = htmx.__createRequestContext(div, new Event('click'))
+test/tests/unit/__issueRequest.js:387:        await htmx.__issueRequest(ctx)
+test/tests/unit/__issueRequest.js:393:        let ctx = htmx.__createRequestContext(div, new Event('click'))
+test/tests/unit/__issueRequest.js:404:        await htmx.__issueRequest(ctx)
+test/tests/unit/__issueRequest.js:410:        let ctx = htmx.__createRequestContext(div, new Event('click'))
+test/tests/unit/__issueRequest.js:423:            await htmx.__issueRequest(ctx)
+test/tests/unit/__issueRequest.js:432:        let ctx = htmx.__createRequestContext(div, new Event('click'))
+test/tests/unit/__issueRequest.js:443:        await htmx.__issueRequest(ctx)
+test/tests/unit/__trigger.js:15:        htmx.__trigger(div, 'custom')
+test/tests/unit/__trigger.js:23:        htmx.__trigger(div, 'custom', {foo: 'bar'})
+test/tests/unit/__trigger.js:32:        htmx.__trigger(child, 'custom')
+test/tests/unit/__trigger.js:41:        htmx.__trigger(child, 'custom', {}, false)
+test/tests/unit/__trigger.js:47:        let result = htmx.__trigger(div, 'custom')
+test/tests/unit/__trigger.js:54:        let result = htmx.__trigger(div, 'custom')
+test/tests/unit/__trigger.js:62:        htmx.__trigger('#target', 'custom')
+test/tests/unit/__trigger.js:70:        htmx.__trigger(div, 'htmx:custom')
+test/tests/unit/__trigger.js:80:        htmx.__trigger(div, 'htmx:custom')
+test/tests/unit/__trigger.js:89:        htmx.__trigger(div, 'custom')
+test/tests/unit/__trigger.js:96:        htmx.__trigger(document, 'custom:doc')
+test/tests/unit/__trigger.js:112:        htmx.__trigger(div, 'custom', detail)
+test/tests/unit/__trigger.js:128:        htmx.__trigger(shadowChild, 'custom')
+test/tests/unit/__trigger.js:139:        htmx.__trigger(div, 'custom')
+test/tests/unit/__extractHxHeaders.js:24:        htmx.__extractHxHeaders(ctx)
+test/tests/unit/__extractHxHeaders.js:44:        htmx.__extractHxHeaders(ctx)
+test/tests/unit/__extractHxHeaders.js:60:        htmx.__extractHxHeaders(ctx)
+test/tests/unit/__extractHxHeaders.js:79:        htmx.__extractHxHeaders(ctx)
+test/tests/unit/__extractHxHeaders.js:100:        htmx.__extractHxHeaders(ctx)
+test/tests/unit/__extractHxHeaders.js:121:        htmx.__extractHxHeaders(ctx)
+test/tests/unit/headers.js:15:            let ctx = htmx.__createRequestContext(btn, new Event('click'));
+test/tests/unit/headers.js:21:            let ctx = htmx.__createRequestContext(btn, new Event('click'));
+test/tests/unit/headers.js:27:            let ctx = htmx.__createRequestContext(div, new Event('click'));
+test/tests/unit/headers.js:33:            let ctx = htmx.__createRequestContext(form, new Event('submit'));
+test/tests/unit/headers.js:44:            let ctx = htmx.__createRequestContext(btn, new Event('click'));
+test/tests/unit/headers.js:45:            await htmx.__handleTriggerEvent(ctx);
+test/tests/unit/headers.js:51:            let ctx = htmx.__createRequestContext(btn, new Event('click'));
+test/tests/unit/headers.js:52:            await htmx.__handleTriggerEvent(ctx);
+test/tests/unit/headers.js:58:            let ctx = htmx.__createRequestContext(btn, new Event('click'));
+test/tests/unit/headers.js:59:            await htmx.__handleTriggerEvent(ctx);
+test/tests/unit/headers.js:116:            htmx.__buildIdentifier(div).should.equal('div#test');
+test/tests/unit/headers.js:121:            htmx.__buildIdentifier(span).should.equal('span');
+test/tests/unit/headers.js:125:            htmx.__buildIdentifier(document.body).should.equal('body');
+test/tests/unit/headers.js:131:            htmx.__buildIdentifier(div).should.equal('div#%F0%9F%9A%80');
+test/tests/unit/ajax.js:458:        let original = htmx.__createRequestContext;
+test/tests/unit/ajax.js:459:        htmx.__createRequestContext = function() { throw new Error('context creation failed'); };
+test/tests/unit/ajax.js:466:            htmx.__createRequestContext = original;
+test/tests/unit/htmx.config.prefix.js:27:        assert.equal(htmx.__attr(btn, "hx-get"), "/custom");
+test/tests/unit/htmx.config.prefix.js:28:        assert.equal(htmx.__attr(btn, "hx-target"), null);
+test/tests/unit/htmx.config.prefix.js:38:        let getValue = htmx.__attributeValue(btn, "hx-get");
+test/tests/unit/htmx.config.prefix.js:41:        let targetValue = htmx.__attributeValue(btn, "hx-target");
+test/tests/unit/htmx.config.prefix.js:53:        htmx.__htmxProp(btn);
+test/tests/unit/htmx.config.prefix.js:54:        htmx.__initializeTriggers(btn, () => called++);
+test/tests/unit/htmx.config.prefix.js:66:        assert.equal(htmx.__attr(btn, "hx-get"), "/primary");
+test/tests/unit/htmx.config.prefix.js:73:        assert.equal(htmx.__attributeValue(btn, "hx-get"), "/primary");
+test/tests/unit/htmx.config.prefix.js:82:        assert.equal(htmx.__attributeValue(btn, "hx-get"), "/secondary");
+test/tests/unit/htmx.config.prefix.js:91:        assert.equal(htmx.__attributeValue(btn, "hx-get"), "/first");
+test/tests/unit/htmx.config.prefix.js:105:        assert.equal(htmx.__attributeValue(button, "hx-target"), "#output");
+test/tests/unit/htmx.config.prefix.js:119:        let targetValue = htmx.__attributeValue(button, "hx-target");
+test/tests/unit/__shouldCancel.js:6:        assert.equal(htmx.__shouldCancel(evt), true);
+test/tests/unit/__shouldCancel.js:12:        assert.equal(htmx.__shouldCancel(evt), true);
+test/tests/unit/__shouldCancel.js:17:        assert.equal(htmx.__shouldCancel(evt), false);
+test/tests/unit/__shouldCancel.js:22:        assert.equal(htmx.__shouldCancel(evt), false);
+test/tests/unit/__shouldCancel.js:27:        assert.equal(htmx.__shouldCancel(evt), true);
+test/tests/unit/__shouldCancel.js:33:        assert.equal(htmx.__shouldCancel(evt), true);
+test/tests/unit/__shouldCancel.js:39:        assert.equal(htmx.__shouldCancel(evt), true);
+test/tests/unit/__shouldCancel.js:45:        assert.equal(htmx.__shouldCancel(evt), true);
+test/tests/unit/__shouldCancel.js:51:        assert.equal(htmx.__shouldCancel(evt), true);
+test/tests/unit/__shouldCancel.js:57:        assert.equal(htmx.__shouldCancel(evt), false);
+test/tests/unit/__shouldCancel.js:63:        assert.equal(htmx.__shouldCancel(evt), false);
+test/tests/unit/__shouldCancel.js:70:            assert.equal(htmx.__shouldCancel(evt), true);
+test/tests/unit/__shouldCancel.js:80:            assert.equal(htmx.__shouldCancel(evt), true);
+test/tests/unit/__shouldCancel.js:90:            assert.equal(htmx.__shouldCancel(evt), false);
+test/tests/unit/__shouldCancel.js:100:            assert.equal(htmx.__shouldCancel(evt), false);
+test/tests/unit/__shouldCancel.js:108:        assert.equal(htmx.__shouldCancel(evt), false);
+test/tests/unit/__shouldCancel.js:114:        assert.equal(htmx.__shouldCancel(evt), false);
+test/tests/unit/__shouldCancel.js:119:        assert.equal(htmx.__shouldCancel(evt), false);
+test/tests/unit/__shouldCancel.js:124:        assert.equal(htmx.__shouldCancel(evt), false);
+test/tests/unit/__shouldCancel.js:130:        assert.equal(htmx.__shouldCancel(evt), true);
+test/tests/unit/__shouldCancel.js:136:        assert.equal(htmx.__shouldCancel(evt), true);
+test/tests/unit/__shouldCancel.js:142:        assert.equal(htmx.__shouldCancel(evt), true);
+test/tests/unit/__shouldCancel.js:148:        assert.equal(htmx.__shouldCancel(evt), true);
+test/tests/unit/__shouldCancel.js:155:            assert.equal(htmx.__shouldCancel(evt), true);
+test/tests/unit/__shouldCancel.js:165:            assert.equal(htmx.__shouldCancel(evt), true);
+test/tests/unit/__getAttributeObject.js:5:        let p = htmx.__getAttributeObject(elt, attr, obj => { result = obj; });
+test/tests/unit/__getAttributeObject.js:33:        assert.equal(htmx.__getAttributeObject(btn, 'hx-vals', () => {}), null)
+test/tests/unit/__determineMethodAndAction.js:13:        let result = htmx.__determineMethodAndAction(form, new Event('submit'))
+test/tests/unit/__determineMethodAndAction.js:19:        let result = htmx.__determineMethodAndAction(form, new Event('submit'))
+test/tests/unit/__determineMethodAndAction.js:25:        let result = htmx.__determineMethodAndAction(form, new Event('submit'))
+test/tests/unit/__determineMethodAndAction.js:31:        let result = htmx.__determineMethodAndAction(a, new Event('click'))
+test/tests/unit/__determineMethodAndAction.js:38:        let result = htmx.__determineMethodAndAction(div, new Event('click'))
+test/tests/unit/__determineMethodAndAction.js:45:        let result = htmx.__determineMethodAndAction(div, new Event('click'))
+test/tests/unit/__determineMethodAndAction.js:53:        let result = htmx.__determineMethodAndAction(btn, new Event('click'))
+test/tests/unit/__determineMethodAndAction.js:61:        let result = htmx.__determineMethodAndAction(btn, new Event('click'))
+test/tests/unit/logger.js:31:            htmx.__trigger(div, 'htmx:custom', { error: err });
+test/tests/unit/logger.js:48:            htmx.__trigger(div, 'htmx:custom', { warn: 'odd thing happened' });
+test/tests/unit/logger.js:63:            htmx.__trigger(div, 'htmx:custom', { foo: 1 });
+test/tests/unit/logger.js:75:            htmx.__trigger(div, 'htmx:custom', { foo: 1 });
+test/tests/unit/__makeFragment.js:4:        let {fragment} = htmx.__makeFragment('<div>Test</div>');
+test/tests/unit/__makeFragment.js:10:        let {fragment} = htmx.__makeFragment('<div>A</div><span>B</span>');
+test/tests/unit/__makeFragment.js:17:        let {title} = htmx.__makeFragment('<html><head><title>Test Title</title></head><body></body></html>');
+test/tests/unit/__makeFragment.js:22:        let {fragment} = htmx.__makeFragment('<html><body><div>Test</div></body></html>');
+test/tests/unit/__makeFragment.js:28:        let {fragment} = htmx.__makeFragment('<body><div>Test</div></body>');
+test/tests/unit/__makeFragment.js:34:        let {fragment} = htmx.__makeFragment('<hx-partial hx-target="#foo">Content</hx-partial>');
+test/tests/unit/__makeFragment.js:41:        let {fragment} = htmx.__makeFragment('<head><title>Title</title></head><div>Body</div>');
+test/tests/unit/__makeFragment.js:47:        let {fragment} = htmx.__makeFragment('<tr><td>Cell 1</td><td>Cell 2</td></tr>');
+test/tests/unit/__makeFragment.js:55:        let {fragment} = htmx.__makeFragment('<tr><td>A</td></tr><tr><td>B</td></tr>');
+test/tests/unit/__makeFragment.js:62:        let {fragment} = htmx.__makeFragment('<td>Cell Content</td>');
+test/tests/unit/__makeFragment.js:68:        let {fragment} = htmx.__makeFragment('<thead><tr><th>Header</th></tr></thead>');
+test/tests/unit/__makeFragment.js:74:        let {fragment} = htmx.__makeFragment('<tbody><tr><td>Data</td></tr></tbody>');
+test/tests/unit/__makeFragment.js:80:        let {fragment} = htmx.__makeFragment('<thead><tr><th>H</th></tr></thead><tbody><tr><td>D</td></tr></tbody>');
+test/tests/unit/__shouldBoost.js:16:            const result = htmx.__shouldBoost(link);
+test/tests/unit/__shouldBoost.js:22:            const result = htmx.__shouldBoost(link);
+test/tests/unit/__shouldBoost.js:28:            const result = htmx.__shouldBoost(link);
+test/tests/unit/__shouldBoost.js:35:            const result = htmx.__shouldBoost(link);
+test/tests/unit/__shouldBoost.js:41:            const result = htmx.__shouldBoost(link);
+test/tests/unit/__shouldBoost.js:47:            const result = htmx.__shouldBoost(link);
+test/tests/unit/__shouldBoost.js:53:            const result = htmx.__shouldBoost(link);
+test/tests/unit/__shouldBoost.js:59:            const result = htmx.__shouldBoost(link);
+test/tests/unit/__shouldBoost.js:65:            const result = htmx.__shouldBoost(link);
+test/tests/unit/__shouldBoost.js:71:            const result = htmx.__shouldBoost(link);
+test/tests/unit/__shouldBoost.js:77:            const result = htmx.__shouldBoost(link);
+test/tests/unit/__shouldBoost.js:83:            const result = htmx.__shouldBoost(link);
+test/tests/unit/__shouldBoost.js:89:            const result = htmx.__shouldBoost(link);
+test/tests/unit/__shouldBoost.js:96:            const result = htmx.__shouldBoost(link);
+test/tests/unit/__shouldBoost.js:106:            const result = htmx.__shouldBoost(form);
+test/tests/unit/__shouldBoost.js:112:            const result = htmx.__shouldBoost(form);
+test/tests/unit/__shouldBoost.js:119:            const result = htmx.__shouldBoost(form);
+test/tests/unit/__shouldBoost.js:125:            const result = htmx.__shouldBoost(form);
+test/tests/unit/__shouldBoost.js:131:            const result = htmx.__shouldBoost(form);
+test/tests/unit/__shouldBoost.js:137:            const result = htmx.__shouldBoost(form);
+test/tests/unit/__shouldBoost.js:143:            const result = htmx.__shouldBoost(form);
+test/tests/unit/__shouldBoost.js:149:            const result = htmx.__shouldBoost(form);
+test/tests/unit/__shouldBoost.js:159:            const result = htmx.__shouldBoost(div);
+test/tests/unit/__shouldBoost.js:165:            const result = htmx.__shouldBoost(button);
+test/tests/unit/__shouldBoost.js:171:            const result = htmx.__shouldBoost(input);
+test/tests/unit/__handleStatusCodes.js:21:        htmx.__handleStatusCodes(ctx)
+test/tests/unit/__handleStatusCodes.js:36:        htmx.__handleStatusCodes(ctx)
+test/tests/unit/__handleStatusCodes.js:51:        htmx.__handleStatusCodes(ctx)
+test/tests/unit/__handleStatusCodes.js:66:        htmx.__handleStatusCodes(ctx)
+test/tests/unit/__handleStatusCodes.js:81:        htmx.__handleStatusCodes(ctx)
+test/tests/unit/__handleStatusCodes.js:96:        htmx.__handleStatusCodes(ctx)
+test/tests/unit/__handleStatusCodes.js:111:        htmx.__handleStatusCodes(ctx)
+test/tests/unit/__handleStatusCodes.js:128:        htmx.__handleStatusCodes(ctx)
+test/tests/unit/__handleStatusCodes.js:147:        htmx.__handleStatusCodes(ctx)
+test/tests/unit/__handleStatusCodes.js:166:        htmx.__handleStatusCodes(ctx)
+test/tests/unit/bootstrap.js:3:        var result = htmx.__makeFragment("foo");
+test/tests/unit/bootstrap.js:9:        result = htmx.__makeFragment(`<template partial hx-target="#test">foo</template>`);
+test/tests/unit/bootstrap.js:16:        var result = htmx.__makeFragment(`
+test/tests/unit/bootstrap.js:28:        var result = htmx.__makeFragment(`
+test/tests/unit/bootstrap.js:35:        var result = htmx.__makeFragment(`<body><div>Content</div></body>`);
+test/tests/unit/bootstrap.js:42:        var result = htmx.__makeFragment(`<div>Fragment</div><span>More</span>`);
+test/tests/unit/bootstrap.js:51:        const result = htmx.__attributeValue(div, 'hx-get', 'default');
+test/tests/unit/bootstrap.js:57:        const result = htmx.__attributeValue(div, 'hx-get', 'default');
+test/tests/unit/bootstrap.js:63:        const result = htmx.__attributeValue(div, 'hx-get', 'default');
+test/tests/unit/bootstrap.js:70:        const result = htmx.__attributeValue(child, 'hx-get', 'default');
+test/tests/unit/bootstrap.js:76:        const result = htmx.__attributeValue(div, 'hx-get', 'default');
+test/tests/unit/bootstrap.js:81:        const result = htmx.__parseTriggerSpecs('click');
+test/tests/unit/bootstrap.js:88:        const result = htmx.__parseTriggerSpecs('click delay:500');
+test/tests/unit/bootstrap.js:96:        const result = htmx.__parseTriggerSpecs('click delay:500 throttle:100');
+test/tests/unit/bootstrap.js:105:        const result = htmx.__parseTriggerSpecs('click once changed');
+test/tests/unit/bootstrap.js:114:        const result = htmx.__parseTriggerSpecs('click delay:1s once changed');
+test/tests/unit/bootstrap.js:124:        const result = htmx.__parseTriggerSpecs('click, submit');
+test/tests/unit/bootstrap.js:132:        const result = htmx.__parseTriggerSpecs('click delay:500, keyup changed');
+test/tests/unit/bootstrap.js:142:        const result = htmx.__parseTriggerSpecs('click[ctrlKey]');
+test/tests/unit/bootstrap.js:149:        const result = htmx.__parseTriggerSpecs('click[target.value == "test"]');
+test/tests/unit/bootstrap.js:156:        const result = htmx.__parseTriggerSpecs('click from:body');
+test/tests/unit/bootstrap.js:165:            htmx.__parseTriggerSpecs('click[ctrlKey');
+test/tests/unit/bootstrap.js:170:        const result = htmx.__parseTriggerSpecs('keyup[target.value.length > 3] changed delay:500ms from:input');
+test/tests/unit/bootstrap.js:180:        const result = htmx.__parseTriggerSpecs('keyup[target.value == "hello world"] changed delay:500ms from:input');
+test/tests/unit/bootstrap.js:241:            assert.doesNotThrow(() => htmx.__initRequestIndicatorCss())
+test/tests/unit/__showHideIndicators.js:19:        htmx.__showIndicators(makeCtx(container))
+test/tests/unit/__showHideIndicators.js:29:        htmx.__showIndicators(ctx)
+test/tests/unit/__showHideIndicators.js:30:        htmx.__hideIndicators(ctx.indicators)
+test/tests/unit/__showHideIndicators.js:39:        htmx.__showIndicators(makeCtx(container))
+test/tests/unit/__showHideIndicators.js:40:        htmx.__showIndicators(makeCtx(container))
+test/tests/unit/__showHideIndicators.js:42:        assert.equal(htmx.__htmxState(span).rc, 2)
+test/tests/unit/__showHideIndicators.js:52:        htmx.__showIndicators(ctx1)
+test/tests/unit/__showHideIndicators.js:53:        htmx.__showIndicators(ctx2)
+test/tests/unit/__showHideIndicators.js:54:        htmx.__hideIndicators(ctx1.indicators)
+test/tests/unit/__showHideIndicators.js:56:        assert.equal(htmx.__htmxState(span).rc, 1)
+test/tests/unit/__showHideIndicators.js:66:        htmx.__showIndicators(ctx1)
+test/tests/unit/__showHideIndicators.js:67:        htmx.__showIndicators(ctx2)
+test/tests/unit/__showHideIndicators.js:68:        htmx.__hideIndicators(ctx1.indicators)
+test/tests/unit/__showHideIndicators.js:69:        htmx.__hideIndicators(ctx2.indicators)
+test/tests/unit/__showHideIndicators.js:72:        assert.isUndefined(htmx.__htmxState(span).rc)
+test/tests/unit/__showHideIndicators.js:80:        htmx.__showIndicators(makeCtx(container))
+test/tests/unit/__showHideIndicators.js:90:        htmx.__showIndicators(makeCtx(container))
+test/tests/unit/__showHideIndicators.js:100:        htmx.__showIndicators(ctx)
+test/tests/unit/__showHideIndicators.js:112:        htmx.__showIndicators(makeCtx(div))
+test/tests/unit/__showHideIndicators.js:121:        htmx.__hideIndicators([span])
+test/tests/unit/__showHideIndicators.js:124:        assert.isUndefined(htmx.__htmxState(span).rc)
+test/tests/unit/__showHideIndicators.js:133:        htmx.__showIndicators(ctx)
+test/tests/unit/__showHideIndicators.js:138:        htmx.__hideIndicators(ctx.indicators)
+test/tests/unit/__showHideIndicators.js:149:        htmx.__showIndicators(makeCtx(container))
+test/tests/unit/__showHideIndicators.js:151:        htmx.__showIndicators(makeCtx(container))
+test/tests/unit/__showHideIndicators.js:153:        assert.equal(htmx.__htmxState(span).rc, 2)
+test/tests/unit/__showHideIndicators.js:154:        assert.equal(htmx.__htmxState(div).rc, 1)
+test/tests/unit/__showHideIndicators.js:162:        htmx.__showIndicators(ctx);
+test/tests/unit/__showHideIndicators.js:174:        htmx.__showIndicators(ctx);
+test/tests/unit/__showHideIndicators.js:187:        htmx.__showIndicators(ctx);
+test/tests/unit/__showHideIndicators.js:199:        htmx.__showIndicators(ctx);
+test/tests/unit/__showHideIndicators.js:212:        htmx.__showIndicators(ctx);
+test/tests/unit/__resolveHistoryAction.js:14:        assert.isNull(htmx.__resolveHistoryAction(ctx))
+test/tests/unit/__resolveHistoryAction.js:20:        let action = htmx.__resolveHistoryAction(ctx)
+test/tests/unit/__resolveHistoryAction.js:28:        let action = htmx.__resolveHistoryAction(ctx)
+test/tests/unit/__resolveHistoryAction.js:36:        let action = htmx.__resolveHistoryAction(ctx)
+test/tests/unit/__resolveHistoryAction.js:44:        let action = htmx.__resolveHistoryAction(ctx)
+test/tests/unit/__resolveHistoryAction.js:52:        assert.isNull(htmx.__resolveHistoryAction(ctx))
+test/tests/unit/__resolveHistoryAction.js:58:        assert.isNull(htmx.__resolveHistoryAction(ctx))
+test/tests/unit/__resolveHistoryAction.js:64:        let action = htmx.__resolveHistoryAction(ctx)
+test/tests/unit/__resolveHistoryAction.js:72:        let action = htmx.__resolveHistoryAction(ctx)
+test/tests/unit/__resolveHistoryAction.js:85:        let action = htmx.__resolveHistoryAction(ctx)
+test/tests/unit/__resolveHistoryAction.js:98:        let action = htmx.__resolveHistoryAction(ctx)
+test/tests/unit/__resolveHistoryAction.js:106:        let action = htmx.__resolveHistoryAction(ctx)
+test/tests/unit/swap.js:5:        assert.equal(htmx.__parseSwapSpec('prepend').style, 'afterbegin')
+test/tests/unit/swap.js:9:        assert.equal(htmx.__parseSwapSpec('append').style, 'beforeend')
+test/tests/unit/swap.js:13:        assert.equal(htmx.__parseSwapSpec('before').style, 'beforebegin')
+test/tests/unit/swap.js:17:        assert.equal(htmx.__parseSwapSpec('after').style, 'afterend')
+test/tests/unit/swap.js:21:        assert.equal(htmx.__parseSwapSpec('prepend swap:10').style, 'afterbegin')
+test/tests/unit/swap.js:22:        assert.equal(htmx.__parseSwapSpec('prepend swap:10').swap, "10")
+test/tests/unit/swap.js:23:        assert.equal(htmx.__parseSwapSpec('append swap:20').style, 'beforeend')
+test/tests/unit/swap.js:24:        assert.equal(htmx.__parseSwapSpec('append swap:20').swap, "20")
+test/tests/unit/swap.js:718:        await htmx.__insertContent({target: find('#d1'), swapSpec: 'innerHTML', fragment})
+test/tests/unit/__normalizeSwapStyle.js:4:        assert.equal(htmx.__normalizeSwapStyle('before'), 'beforebegin')
+test/tests/unit/__normalizeSwapStyle.js:8:        assert.equal(htmx.__normalizeSwapStyle('after'), 'afterend')
+test/tests/unit/__normalizeSwapStyle.js:12:        assert.equal(htmx.__normalizeSwapStyle('prepend'), 'afterbegin')
+test/tests/unit/__normalizeSwapStyle.js:16:        assert.equal(htmx.__normalizeSwapStyle('append'), 'beforeend')
+test/tests/unit/__normalizeSwapStyle.js:20:        assert.equal(htmx.__normalizeSwapStyle('innerHTML'), 'innerHTML')
+test/tests/unit/__normalizeSwapStyle.js:24:        assert.equal(htmx.__normalizeSwapStyle('outerHTML'), 'outerHTML')
+test/tests/unit/__normalizeSwapStyle.js:28:        assert.equal(htmx.__normalizeSwapStyle('beforebegin'), 'beforebegin')
+test/tests/unit/__normalizeSwapStyle.js:32:        assert.equal(htmx.__normalizeSwapStyle('afterbegin'), 'afterbegin')
+test/tests/unit/__normalizeSwapStyle.js:36:        assert.equal(htmx.__normalizeSwapStyle('beforeend'), 'beforeend')
+test/tests/unit/__normalizeSwapStyle.js:40:        assert.equal(htmx.__normalizeSwapStyle('afterend'), 'afterend')
+test/tests/unit/__normalizeSwapStyle.js:44:        assert.equal(htmx.__normalizeSwapStyle('delete'), 'delete')
+test/tests/unit/__normalizeSwapStyle.js:48:        assert.equal(htmx.__normalizeSwapStyle('none'), 'none')
+test/tests/unit/__normalizeSwapStyle.js:52:        assert.equal(htmx.__normalizeSwapStyle('innerMorph'), 'innerMorph')
+test/tests/unit/__normalizeSwapStyle.js:56:        assert.equal(htmx.__normalizeSwapStyle('outerMorph'), 'outerMorph')
+test/tests/unit/__normalizeSwapStyle.js:60:        assert.equal(htmx.__normalizeSwapStyle('unknown'), 'unknown')
+test/tests/unit/__normalizeSwapStyle.js:61:        assert.equal(htmx.__normalizeSwapStyle('custom'), 'custom')

@@ -76,3 +76,65 @@ browser run from independently reproduced Deno package and comparator checks.
 The `.js` sibling spelling works for the staged Deno consumer. The generated
 npm-style package does not expose the SSE subpath. The callback emission
 finding has a working expression-form specimen for Arc02.
+
+## Prepared v4 amendment — unissued and unexecuted
+
+This appended proposal preserves the closed v2 assignment above verbatim. It is
+not a reopening, authorization, or claim that any v4 proof ran. Slice01 v4
+candidate inputs are `../artifacts/v4-release-manifest.md`,
+`../artifacts/v4-contract-matrix.md`, and
+`../artifacts/v4-feasibility-handoff.md`; CRC and CDC must review and issue
+this proposal before implementation. The frozen oracle is htmx v4.0.2 commit
+`b3ad39a947fe6ee48dd5e9958959e24964dac430`; the Lykn source home remains
+`release/0.6.x` commit `c12e0da7373079be16b7f06a6cf45687a486242c` unless the
+issued task explicitly repins it.
+
+Proposed bounded work is four independently discriminating sentinels, each
+using the same real loopback server and a visible in-app browser action:
+
+1. **Native request/context.** The server records method, URL, headers and body.
+   A config-request hook mutates live request context before encoding. Prove
+   the successful fragment target changes while a distinct sibling remains
+   untouched; then exercise cancellation and a genuine HTTP error. Record the
+   raw Response/body-consumption boundary and lifecycle order. No fake service
+   or mocked fetch is acceptance evidence.
+2. **Abort/race/history.** Hold an older real response, issue a replacement,
+   and prove the old response cannot overwrite the new DOM. Use browser back
+   and forward, with server receipts proving a refetch rather than cache-only
+   restoration. Keep history restoration distinct from ordinary request
+   cancellation.
+3. **Stream and ownership.** A finite POST stream must deliver a named message
+   before EOF while request ownership has already released; a persistent GET
+   SSE stream separately exercises a named message and an unnamed swap, cursor
+   propagation/reconnect, and terminal cleanup. Observe indicator/queue/finally
+   effects; ordinary `after:request` is not an assumed release signal because
+   core cancellation skips ordinary response processing while awaiting the SSE
+   extension promise.
+4. **Runtime/package interop.** Tiny Lykn specimens cover live mutable host
+   references, callback receiver behavior, Promise/finalization, ReadableStream
+   ownership and extension registration. Build the real `lib/htmx` source
+   workspace and stage `lykn build` and `lykn dist` outputs, then use a fresh
+   consumer to test no-import, root, root-plus-SSE, and an intentionally broken
+   sibling. Exercise guarded cold ESM, classic global, registration/order,
+   repeat imports and instance boundaries. Current source Deno metadata exports
+   only root `./mod.js`; existing accepted v2 root-plus-SSE scratch results are
+   historical and its npm descriptor omitted SSE. Any new binary must be built
+   from the pinned source. A bounded new fixture is not a source-home feature
+   claim.
+
+For every row, preserve original HF-01–04 and other v2 bytes as history; append
+new v4 ledger rows rather than rewriting v2 outcomes. Map all observations to
+stable V4-* rows and preserve the full denominators in the Slice01 matrix.
+Keep HxLive implementation Arc10-owned while retaining required core hooks.
+Use real native request/server evidence; mocks may be inspected only as test
+provenance and cannot close any sentinel. Keep failures, partial outputs and
+unrun checks. No external consumer identities/private paths, package install,
+publication, push, source product edit or runtime claim beyond the observed
+fixture is authorized. The Arc01 composition gate and all future application
+and human acceptance remain open.
+
+Do not run the prepared work until CDC issues the prompt and records the actual
+assigned model, tool identity/settings and review route. The source `make
+check-cited-paths` gate scans source documentation and AGENTS at committed HEAD;
+it does not validate planning packets. CRC must inspect candidate planning links
+and anchors directly. Planning has no Makefile.
