@@ -2,7 +2,7 @@
 project: project09-htmx-port
 arc: arc01-compatibility-baseline
 status: active
-version: "1.6"
+version: "1.7"
 depends-on: []
 ---
 
@@ -22,9 +22,10 @@ additional source evidence and names the remaining decisions.
   completed v2 inventory. Those outcomes and denominators remain v2 history.
 - 2026-12-15: Operator selected 4.0.2, core/SSE first, separate later hx-live;
   then took ownership of downstream application migration. This plan and ledger are amended.
-- **Current assignment:** [v4 iteration01](cc-prompt-iteration01.md), issued
-  2026-12-15 after the Operator requested the updated 4.0.2 plan be pushed and
-  Arc01 Slice01 run in Autonomous Mode. The plan was pushed at `d8327bb2`.
+- **Current assignment:** [v4 correction iteration02](cc-prompt-iteration02.md),
+  issued after the complete first independent review. Original v4 iteration01
+  was issued 2026-12-15 after the Operator requested the 4.0.2 plan push and
+  Autonomous Slice01. The plan push remains `d8327bb2`.
   This turn ends after an independently reviewed, locally committed Slice01
   close and prepared Slice02 handoff. No Slice02 execution or further push.
 
@@ -167,6 +168,10 @@ genuine HTTP/browser observations later for runtime acceptance.
 
 ## Version history
 
+- 2026-12-15 v1.7 — Preserve rejected first candidate095f350a and the fresh
+  CRC first/completion review; issue iteration02 for F1–F10 without source or
+  runtime work, acceptance reduction, push or Slice02 dispatch.
+
 - 2026-12-15 v1.6 — Issue the Operator-authorized v4 iteration01 under
   Autonomous Mode with separate CC/CRC scratch ownership, static evidence
   budget, local-only closure and unexecuted Slice02 handoff endpoint.
@@ -201,3 +206,30 @@ exact candidate, including those concerns, whole-set accounting and all six
 HC rows. Corrective work, if confirmed, requires a new S01 numbered prompt;
 the original issued prompt and first-return evidence remain preserved. CRC
 is requested as OpenAI GPT-6 Luna/high; no substitution is authorized.
+
+### First independent v4 review and correction — 2026-12-15
+
+Fresh `/root/htmx_v4_cdc/v4_contract_crc` accepted the explicit Luna/high dispatch.
+Its [v4 first review and completion](crc-verification.md#v4-first-independent-review-2026-12-15)
+rejects candidate095f350a. Independent native checks reproduce all973 release
+entries,73 registry file bytes/modes,88 runner paths and counts,1,846 lexical
+declarations,126 test paths,27 manual,3 support,128 references,30 versioned
+inputs and17 source extensions. Grouped runner mappings are valid. Static
+identity evidence and the high-level retained-v2 owners are reproduced; no
+runtime, compiler, build/dist, benchmark, install or source test ran.
+
+F1–F10 retain concrete stream stimulus/transport, current HF convention,
+link/attribution/package recipe, header inventory, runtime skips, out-of-glob
+paths, reference base and extension-count corrections. The CRC first pass was
+partial; completion supplied full native population checks and retained-v2
+witnesses. Its discarded awk attempt and factual qualifications remain recorded;
+no acceptance relies on that attempt. The correct original source skip census
+also needs eight this.skip call sites, separately from two declaration skips.
+
+**Current assignment:** [iteration02](cc-prompt-iteration02.md), the first v4
+corrective pass, issued after the complete independent review. Prior prompt,
+first candidate and failed review remain preserved. CC retains separate new
+scratch ownership; canonical mutation/index ownership stays with CDC. All v4
+HC rows remain open, HC-03 no-op retained, S02 prepared/unissued/unexecuted.
+No architecture/scope change is required. Same CRC reviews the exact corrected
+return; no iteration or evidence-strength reset.
