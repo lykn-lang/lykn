@@ -3,7 +3,7 @@ project: project03-language-evolution
 arc: arc04-qualified-adts
 slice: slice10-typed-boundary-prerequisites
 status: active
-version: "1.41"
+version: "1.42"
 depends-on: [slice08-native-resolved-owner-case-unit, slice09-public-resolved-owner-case-unit]
 ---
 
@@ -206,6 +206,16 @@ body var receives its call-time seed before the guards, and a unique
 direct function keeps its original precedence. Wider overlapping
 declaration sites, typed projection through iteration and other
 unproved binding roles remain open under TB-02.
+The [release promotion](artifacts/release-generator-body-hoist-promotion.md)
+published `b131ac88` with all six hosted jobs green.
+
+[Delivery 24](cc-prompt-iteration24.md) opens one bounded generator
+iterator crossing from published `b131ac88`, on
+`codex/adt-typed-boundaries-17`. Luna 6 High implements the native
+and public paths and Sol 6.1 High independently reviews. A native
+array assignment delivers the selected value to a private setter,
+with the original getter and iterator effects at call time and the
+selected-parent guard at first resume.
 
 Luna completed the source and fixture intake. Sol independently checked
 the source and Book pins, existing predicate and assertion paths, and

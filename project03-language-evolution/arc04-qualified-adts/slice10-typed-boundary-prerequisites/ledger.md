@@ -84,6 +84,10 @@ body vars, unique direct function winners and their composition.
 Overlapping destructured, loop-header, non-direct and duplicate sites,
 typed traversal through iterators and unproved binding roles remain
 open under TB-02.
+The [body-redeclaration release promotion](artifacts/release-generator-body-hoist-promotion.md)
+published `b131ac88` with all six hosted jobs green.
+[Delivery 24](cc-prompt-iteration24.md) opens one bounded typed
+iterator crossing in a generator formal.
 
 | ID | Criterion | Verification | Status |
 | --- | --- | --- | --- |
