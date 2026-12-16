@@ -9,6 +9,13 @@ CDC follow-through, 2026-12-16: independently accepted all8/8 rows; see
 The original CC attestation and provisional catch-tail interpretation below are
 preserved; CDC's verification records the factual correction and S02 receiver.
 
+Operator amendment after local acceptance: new S01-09/10 delivery rows require
+remote checks, authorized necessary rebase/reverification and fast-forward
+lang release/0.6.x, Book main and planning with normal pushes/readbacks and
+actual CI/Pages/rolling-EPUB outcomes. These are **pending catch-up**;
+the original8/8 implementation verdict below is not completion of this amended
+endpoint. Source/Book candidates and original evidence remain preserved.
+
 ## Candidates
 
 Source `codex/p12-a01-source` at

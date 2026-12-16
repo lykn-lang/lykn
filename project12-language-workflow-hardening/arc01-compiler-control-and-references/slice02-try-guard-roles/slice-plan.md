@@ -1,6 +1,7 @@
 # S02 — Try guard roles
 
-Status: open; version1.0; 2026-12-16. Project12 Arc01, Two-Contributor
+Status: candidate implementation active; formal close held; version1.1;
+2026-12-16. Project12 Arc01, Two-Contributor
 Autonomous Mode. Deliver independently accepted local paired candidates only;
 integration remains Duncan's decision. Source and Book task homes/branches are
 unchanged; their new baselines are accepted S01 source
@@ -96,3 +97,27 @@ other worktrees/planning changes; no integration/external action authority.
 | `cc-prompt.md` | 2026-12-16 | none; accepted S01 is input | Initial try-role and paired Book implementation | issued; current assignment |
 
 Refinement passes0/5. Version1.0 opens the exact roadmap slice after S01 acceptance.
+
+Version1.1 Operator integration amendment: after candidate acceptance, new
+S02-09/10 require current remote lang main/release/0.6.x/planning and Book-main
+checks, recovery/foreign-history preservation before necessary rebase,
+fast-forward lang release/0.6.x and Book main, normal pushes/readbacks and actual
+CI/Pages/rolling-EPUB outcomes, then reconciled planning push. Duncan explicitly
+corrected lang-main target and approved Book publication. Initial prompt unchanged:
+CC may finish its original eight candidate rows/local paired commits, then
+yield. CDC coordinates the new integration rows after root's read-only
+preflight/explicit synchronization handoff. **Formal close and S03 dispatch are
+held** until S01 catch-up and delivery baselines reconcile. CDC now owns all
+synchronization after root handoff. No remaining target/publication approval
+hold; no force push, merge commit, tag or language package release. Changed baselines require
+fresh affected/full verification. No refinement budget reset or concurrent Git
+mutation is authorized.
+
+Execution note, 2026-12-16: root briefly held planning writes while checking a
+reported pull failure. CC had made no planning mutation and retained intake in
+owned ignored source target meanwhile; source/Book work continued against the
+unchanged issued assignment. Root established a same-second fetch/local-commit
+race on macpro.local, distinct from the laptop checkout, and cleared the hold.
+CDC revalidated HEAD1f5d7ea8, clean status and exact prompt/plan/ledger equality
+to HEAD before resuming. No reset, removal, rebase, merge, push or synchronization
+was performed; remote divergence remains separately held for a controlled stop.

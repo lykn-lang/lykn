@@ -1,7 +1,7 @@
 ---
 project: project12-language-workflow-hardening
 status: active
-version: "1.1"
+version: "1.2"
 planned-release: null
 depends-on: []
 blocks: ["Mycelium Project07 supported full-stack workflow"]
@@ -9,6 +9,65 @@ related: [project02-language-toolchain-alignment, project03-language-evolution, 
 ---
 
 # Language workflow hardening
+
+## Slice-close integration amendment — 2026-12-16
+
+Duncan subsequently instructed: “Can you make sure that at the close of each
+slice we: 1) check for any updates on the remote in main and planning, rebase of
+need be 2) then ff the slice branch to main and push main, and 3) ff planning
+and push planning?” This **supersedes the local-candidate-only integration/push
+prohibition below for lang Arc01's slice closes**, including catching up accepted
+S01. After preflight, Duncan explicitly corrected the lang target to
+`release/0.6.x`, not lang main, and explicitly authorized normal Book-main
+pushes including public Pages deployment and rolling latest EPUB updates.
+The initial main wording is superseded for lang; Book publication approval is
+resolved. No force pushes/merge commits. Preserve every source/Book/planning change and
+foreign commit; record exact local/remote ancestry, owned recovery refs before
+any rebase, old/new candidates, validation and remote readback. Normal associated
+CI is authorized; inspect actual workflows for unintended publication effects
+before pushing. Book's normal Pages/rolling-EPUB effects are approved; a newly
+discovered different external effect must still be resolved. No language
+package release/publication or tag authority is inferred.
+
+New close endpoint, every slice: current remote lang main, release/0.6.x,
+planning and Book-main checks;
+authorized necessary rebase with recovery and verification; fast-forward lang
+release/0.6.x and Book main to their paired accepted candidates and normal
+push/readback, including actual CI and Book publication outcomes; fast-forward
+planning synchronization preserving its complete foreign history and normal
+push/readback. The planning orphan is never merged into source. Do not rewrite
+published history or force-push. Revalidate and rerun affected/full gates on a
+changed integration baseline; local acceptance does not transfer automatically
+over a rebase or conflict repair. Existing paired Book checks/independent review
+remain binding.
+
+CDC now owns synchronization/ref/index mutation after root's explicit handoff;
+root performs no concurrent Git mutations/fetches. Wait for active S02 CC to
+yield source/Book worktrees before ref operations there. Its original candidate
+assignment may finish unchanged. Formal S02 close/S03 dispatch wait for required
+S01 catch-up and reconciled baselines, not another target/publication approval.
+A new CC assignment, if needed, uses a preserved numbered prompt; original
+prompts and refinement budgets remain intact.
+
+Root's approved read-only fetch/preflight found lang github/main7f7da5ab and
+github/planningc00cb84a unchanged. Main has2 governance commits not in the task
+ancestry; the task has434 commits not in main (about491 files), so this is not
+an immediate fast-forward or a source-fix-only promotion. Duncan selected
+release/0.6.x explicitly; lang main stays unchanged. Book origin/main28d1e05
+was unchanged at preflight. The existing planning49-local/19-remote divergence
+needs history-preserving synchronization. CDC first fetches live release/0.6.x
+(not fetched in root's first preflight), checks target/dirty states and
+preserves recovery refs/uncommitted work. No integration/rebase/push is claimed
+by this amendment.
+
+S01's original implementation acceptance remains at source dd3f45ad /
+Book222035bf, planning close2cab2701, eight original rows reproduced. Its new
+integration/planning delivery rows are open; do not describe the amended close
+endpoint complete until their actual receipts and review exist. The same two
+delivery rows extend S02 and future S03 ledgers without erasing their original
+acceptance rows or resetting refinement budgets. Arc-level composition now
+includes integrated remote source and planning states, with paired Book state
+explicit, rather than a collection of local candidate pointers.
 
 ## Active Arc01 execution authority — 2026-12-16
 
@@ -232,6 +291,12 @@ claimed from HTTP checks. Closure cannot claim full application deployment from
 library metadata alone.
 
 ## Version history
+
+- 2026-12-16 v1.2: Recorded per-slice remote checks/rebase/fast-forward/push
+  authority, Duncan's explicit release/0.6.x correction and Book-main Pages/
+  rolling-EPUB approval, CDC synchronization ownership and S01 catch-up. Local
+  acceptance/foreign history remain preserved; no force/merge/tag or language
+  package release. Formal S02 close/S03 dispatch await actual catch-up.
 
 - 2026-12-16 v1.1: Recorded Duncan's Arc01-only Autonomous authorization,
   explicit CDC/CC models/settings, isolated paired candidate homes, independent
