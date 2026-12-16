@@ -1,7 +1,7 @@
 ---
 project: project09-htmx-port
 status: active
-version: "1.44"
+version: "1.45"
 planned-release: null
 depends-on: []
 blocks: []
@@ -32,9 +32,10 @@ issued. The Arc02 and Arc03 Autonomous assignments were for the v2 baseline.
 The Operator has now selected v4 Arc01 Slice01 in Autonomous Mode with
 GPT-6.1 Sol/high CDC and GPT-6 Luna/high CC plus fresh independent CRC.
 [The active preflight](arc01-compatibility-baseline/slice01-upstream-contract/slice-plan.md#autonomous-execution-preflight)
-records scope and ownership. This assignment ends at independently reviewed,
-locally committed Slice01 closure and a prepared Slice02 handoff; no Slice02
-execution or additional push is authorized. Existing independent review and
+records scope and ownership. The assignment completed its independently reviewed
+static Slice01 contract on 2026-12-16 at candidate3cc9f556, with local closure
+and a reviewed prepared Slice02 handoff. No Slice02 execution or additional
+push is authorized. Existing independent review and
 human acceptance gates apply.
 
 **Preserved v2 results.** [Arc02](arc02-core-request-and-swap/closing-report.md)
@@ -47,7 +48,8 @@ contract.
 The retarget research inspected `release/0.6.x` at `6f1376ba`. The release
 worktree observed during reconciliation was at `c12e0da7373079be16b7f06a6cf45687a486242c`.
 Check ownership, current source state and compiler identity again before
-issuing implementation. **Arc01 Slice01 is active.**
+issuing implementation. **Arc01 Slice01 is statically closed; Slice02 is prepared,
+unissued and unexecuted.** Actual compiler/browser/package proof remains open.
 
 ## Compatibility baseline and boundaries
 
@@ -158,7 +160,7 @@ consumer exercises ordinary traffic and lifecycle behavior on loopback.
 
 | Arc | Deliverable | Actual prerequisite | Status |
 | --- | --- | --- | --- |
-| [01 Compatibility baseline](arc01-compatibility-baseline/arc-plan.md) | Frozen 4.0.2 contract/test inventory, release-artifact mapping and bounded host/package proof | Selected release, existing Lykn package and retained v2 evidence | Open; retargeted, no v4 acceptance |
+| [01 Compatibility baseline](arc01-compatibility-baseline/arc-plan.md) | Frozen 4.0.2 contract/test inventory, release-artifact mapping and bounded host/package proof | Selected release, existing Lykn package and retained v2 evidence | Open; Slice01 static contract accepted, Slice02 runtime/host/package proof unissued |
 | [02 Core request and swap](arc02-core-request-and-swap/arc-plan.md) | Historical native request/swap subset against 2.0.11 | Historical source and oracles in close report | Complete only for recorded v2 scope; preserved |
 | [03 Full v2 core parity](arc03-full-core-parity/arc-plan.md) | Historical trigger, inheritance, request and DOM work on 2.0.11 | Original v2 control and source pins | Superseded for active delivery. Retain bounded acceptance and open observations. |
 | 04 v4 SSE | Complete 4.0.2 SSE, using the actual compatible extension/response/swap host | Accepted core hooks and request/context/swap/cleanup behavior used by SSE | Planned; can start when those bounded inputs are accepted |
@@ -187,8 +189,8 @@ must demonstrate both core/live and core/SSE/live.
 | Extension host and remaining core (Arc09) | Deliver actual request/response interception, lifecycle and cleanup used by SSE. Continue the full core census covering triggers, controls, synchronization, history, morphing, OOB/partials and public API. |
 | SSE opt-in and composition (Arc04/05) | The standalone example consumes staged core and SSE, exercises a streamed request and a persistent connection, and verifies named events, HTML swaps, reconnect/replay and cleanup. Check the core-only graph and all selected delivery forms. |
 
-Proceed with [Arc01 Slice01](arc01-compatibility-baseline/slice01-upstream-contract/slice-plan.md)
-as the next assignment. Its contract matrix distinguishes static evidence,
+The [Arc01 Slice01](arc01-compatibility-baseline/slice01-upstream-contract/slice-plan.md)
+static entrance is closed. Its contract matrix distinguishes static evidence,
 future native oracles and explicit owner decisions. Slice02 selects its
 bounded probes from those rows. Arc09 and Arc04 use the accepted inventory
 and feasibility evidence to write their first implementation slices.
@@ -228,6 +230,11 @@ Human project acceptance, release-version selection, registry publication and
 remote Git actions remain separate decisions.
 
 ## Version history
+
+- 2026-12-16 v1.45 — Arc01 Slice01 independently closes five static HC rows
+  and retains one no-op at3cc9f556. Record the prepared reviewed Slice02 handoff
+  and stop before execution. Full v4 runtime, arc/project and human acceptance
+  remain open; local/remote publication is a separate action.
 
 - 2026-12-15 v1.44 — Record the Operator's Autonomous v4 Slice01 assignment,
   approved role models/settings and independent-review/local-handoff endpoint.

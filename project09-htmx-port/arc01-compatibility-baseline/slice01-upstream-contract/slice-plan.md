@@ -1,8 +1,8 @@
 ---
 project: project09-htmx-port
 arc: arc01-compatibility-baseline
-status: active
-version: "1.8"
+status: closed
+version: "1.9"
 depends-on: []
 ---
 
@@ -22,8 +22,8 @@ additional source evidence and names the remaining decisions.
   completed v2 inventory. Those outcomes and denominators remain v2 history.
 - 2026-12-15: Operator selected 4.0.2, core/SSE first, separate later hx-live;
   then took ownership of downstream application migration. This plan and ledger are amended.
-- **Current assignment:** [v4 correction iteration03](cc-prompt-iteration03.md),
-  issued 2026-12-16 after independent rejection of a85b7e97. Original v4 iteration01
+- **Completed assignment:** [v4 correction iteration03](cc-prompt-iteration03.md),
+  independently accepted 2026-12-16 at candidate3cc9f556. Original v4 iteration01
   was issued 2026-12-15 after the Operator requested the 4.0.2 plan push and
   Autonomous Slice01. The plan push remains `d8327bb2`.
   This turn ends after an independently reviewed, locally committed Slice01
@@ -168,6 +168,11 @@ genuine HTTP/browser observations later for runtime acceptance.
 
 ## Version history
 
+- 2026-12-16 v1.9 — Close five HC rows at independently reproduced static
+  contract strength and retain HC-03 no-op after acceptance of3cc9f556.
+  Preserve both rejected returns/reviews and the v2 records. S02 is prepared,
+  independently reviewed, unissued and unexecuted; scope ends at local closure.
+
 - 2026-12-16 v1.8 — Preserve a85b7e97 and its failed correction review;
   issue iteration03 for the native HF-02 oracles, exact sibling-consumer
   layout, one private-symbol omission, query ordering and current handoff
@@ -269,3 +274,14 @@ redated after the environment rollover.
   reproduced inputs. CDC's disclosed reading/EOF/native-metadata qualifications
   are included in that candidate. No runtime, source, publication or broader
   planning work; accepted result proceeds only to compact closure and handoff.
+
+## Accepted endpoint — 2026-12-16
+
+Directive03's same independent CRC accepted exact3cc9f556 with no remaining
+static handoff defect. The ledger now has five done at reproduced strength
+(including explicitly retained prior independent proof) and HC-03 no-op.
+Latest authority is the accepted iteration03 close and CRC candidate/verdict/HC
+walk; older rejected sections remain provenance. The required CDC retrospective
+is complete. All future runtime/parity/Arc05/human gates remain open. S02's four
+HF rows are open and its reviewed prompt stays prepared/unissued/unexecuted.
+Local planning closure is the endpoint; no publication, sync or source action.
