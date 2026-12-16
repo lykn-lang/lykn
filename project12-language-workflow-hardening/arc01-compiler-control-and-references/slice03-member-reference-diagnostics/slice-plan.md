@@ -1,0 +1,112 @@
+# S03 — Member reference diagnostics
+
+Status: issued; implementation active; version1.0; 2026-12-16. Project12 Arc01
+Autonomous Mode. S02 closed10/10 with actual CI/publication success and final
+planning receipt504a9f93 pushed/read back. Selected CDC OpenAI gpt-6.1-sol high; CC gpt-6-luna high.
+No model substitution. Stop after Arc01; no Arc02 work.
+
+## Contract, inspected cause and readiness
+
+D-2609-UNUS/DX05: reading person:name uses the actual person receiver. Keep
+property names out of lexical references, preserve nearest existing lexical
+scope and genuine unused/shadowing diagnostics, with identical runtime output.
+Cover chained/method/computed/supported optional receiver forms. Broader raw
+binding/transformed research populations remain Project07-owned. No new ADT,
+reader, dependency/config/stager, application/renderer/Chapter39 or generic
+scope-analysis rewrite. Do not suppress warnings by exporting/prefixing the
+subject receiver or globally disabling the diagnostic.
+
+CDC inspected source97e959a4 in /private/tmp/lykn-p12-a01-source,
+codex/p12-a01-source: analysis/mod.rs Analyze::track_scope (365–643),
+track_references_in_expr (825–847), scope.rs ScopeTracker introduce/reference/
+exit/collect plus existing scope tests; codegen/names.rs emit_atom and
+emit_member_chain (404–444); sexpr.rs as_atom/atom_parts/as_form_head
+(403–439); classifier dispatch and classify_expr (980–1028); emitter's
+resolution-aware js interop dispatch and emit_js_interop (3202–3278).
+Queries covered every track_references_in_expr caller, member/colon/namespace
+handling in these owners, existing colon/get/some-threading tests, native CLI
+compile/check entrypoints and warning consumers, public lang and browser APIs.
+No public unused-binding analyzer exists in those APIs: runtime parity there
+is required, warning parity is not claimed.
+
+The inspected native walker passes the entire atom person:name to exact-name
+ScopeTracker::reference, so person remains unused. Codegen splits the receiver
+from properties. Reuse nearest-scope reference lookup; project the receiver
+only at actual member-read/call positions. Preserve resolution-aware form-head
+dispatch: js:typeof/call/bind/eval/eq are syntax heads, but a value-position
+js:field or unknown js:method fallback can be an actual member read/call.
+kernel: escapes likewise are syntax heads. Do not blanket-ignore prefixes or
+split every property segment into references. A small shared private head/use
+adapter is preferable to a new recursive binding grammar.
+
+Native KernelPassthrough currently does no reference tracking. Standalone
+member atoms and computed get operands need a bounded read adapter where
+necessary; do not turn all kernel structural/binding slots into references.
+Existing Func/Fn/Lambda/Let scopes already use ScopeTracker; demonstrate that
+an inner receiver marks only the nearest binding while the outer unused and
+shadowing warnings remain. HashMap warning order is not an oracle: inspect
+names/spans/counts. Do not silently claim the wider P07 raw-binding population.
+
+CDC independently replayed the exact retained member-reference.lykn using
+integrated S01d1680619: compile exit0 emits unused person at1:1; execution
+prints Ada. Repeated on exact S02 input97e959a4 with the same red result.
+Actual lykn check reports ok (2 forms), no warning. Inspection of
+compile.rs check_strict and compile_source_inner confirms successful check
+drops warnings while compile prints them. S03's Book CLI diagnostic therefore
+uses real lykn compile; no CLI behavior expansion is needed.
+
+Book38061f2e in /private/tmp/lykn-p12-a01-book, codex/p12-a01-book: CDC read
+both complete chapter12 lessons and all574 lines of chapter30 CLI (bounded
+reads), plus Book AGENTS/Makefile/config. Exact mandatory files:
+src/part3/chapter12/1-colon-syntax.md,
+src/part3/chapter12/2-get.md,
+src/part6/chapter30/4-lykn-cli.md. Preserve the explicit host-example rationale,
+useful existing lessons, long unrelated plugin section and navigation. Chapter33
+is conditional only if a changed compiler explanation actually requires it.
+
+Applied guidance: Rust AP-02/06 borrowed/private invariants and AP-05 explicit
+role dispatch; existing lexical grammar rather than a second walker. JS/Deno
+testing ID-01–04 requires awaited real route execution and explicit permissions.
+Testing proportionate proof requires real positive plus property/unused/shadow
+negatives, not a warning snapshot alone. Lykn philosophy keeps ordinary user
+workflows on lykn and generated outputs under target. No new resource or
+concurrency design is needed. The complete prompt carries intake, executable
+recipe, exact ownership and gates; no unresolved semantic choice is delegated.
+
+## Delivery and assignment
+
+Source input97e959a45bef05baa45c78f06f752f09a44f8e8f and Book input
+38061f2eae7391f39743f17a2e896d40acf919b3 must be revalidated clean after S02
+close. CC exclusively owns both task indexes/build outputs only after dispatch,
+then yields stable local paired commits to CDC. CDC owns planning, independent
+verification and all ref/integration operations. Other worktrees and shared
+Project09 planning files/index are protected.
+
+Ten ledger rows govern close: eight source/paired Book/local evidence criteria,
+then live lang main/release/0.6.x/planning and Book-main refresh, necessary
+rebase/reverification with preservation, FF-only release/0.6.x and Book main,
+normal pushes/readbacks and actual CI/Pages/rolling latest EPUB, followed by
+planning synchronization/push/readback. No force, merge commit, language package
+release or tag. Planning never merges into source. Existing Book publication
+authority is resolved; no routine reapproval is needed.
+
+Full make check includes docs; fresh bin/packages, committed citation and
+affected delivery/package gates remain required. All changed Book fences use
+candidate-local lykn test with repeated --docs and --fence lisp, nonzero actual
+counts; native positive/negative/default-strip commands, normal HTML/EPUB,
+test-build and rendered context/navigation. Keep warnings/failures/unruns and
+render-file versus visual-browser limits. Task-local mdbook/epub0.5.4 and
+Mermaid0.17.1, Deno2.9.6/cache and narrow loopback/image network flows are proven.
+
+No Python execution, npm/Node executable or Elixir. Authored helper/script/
+validator/JSON/evidence-processing/orchestration/command-construction logic must
+be Lykn. No generated JS/maps edits, auto snapshots or weakened gates.
+artifacts/cc-evidence.md is the actual intake/command/observation home for
+reproducibility; long output stays ignored target/p12-a01/s03/. Close records
+are written at actual return/review, not prefilled acceptance.
+
+| Assignment | Date | Predecessor | Reason | Disposition |
+| --- | --- | --- | --- | --- |
+| cc-prompt.md | 2026-12-16 | accepted paired S02; planning504a9f93 | Bounded receiver reference and paired Book delivery | issued; current assignment |
+
+Refinement0/5. Any real correction uses preserved numbered prompts; no reset.
