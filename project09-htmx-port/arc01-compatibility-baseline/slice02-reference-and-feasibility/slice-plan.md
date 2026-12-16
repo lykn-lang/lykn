@@ -2,7 +2,7 @@
 project: project09-htmx-port
 arc: arc01-compatibility-baseline
 status: active
-version: "1.7"
+version: "1.8"
 depends-on: [slice01-upstream-contract]
 ---
 
@@ -13,7 +13,7 @@ Autonomous assignment, including independent composition review and closure.
 The historical v2 assignment and evidence remain in the original S02 planning
 tree at immutable commit de2887e21e4e5aac691347bd1ec2e509fea11df4. The accepted
 v2 HF-01–04 results are historical;
-this amendment reuses the four HF IDs for current v4-open rows in the accompanying
+this amendment reuses the four HF IDs for v4 rows in the accompanying
 ledger.
 
 The exact v4 reference matrix, assets and static source constraints are in
@@ -189,7 +189,7 @@ or package acceptance. Actual compiler/browser proof requires fresh evidence.
 | Historical v2 | `cc-prompt.md` | Original v2 feasibility | Preserved historical acceptance only |
 | 2026-12-16 | `cc-prompt-iteration01.md` | V4 handoff independently accepted in Slice01; new Operator rest-of-Arc01 authority | Returned; native candidate failed startup; package/tool evidence retained only with explicit applicability |
 | 2026-12-16 | `cc-prompt-iteration02.md` | First v4 correction: source registration, bounded waits/cleanup/receipts, remaining original upstream work | Returned with partial native observations; emitted stream transition missing and distinct caller boundary unproved |
-| 2026-12-16 | `cc-prompt-iteration03.md` | Second v4 correction and fresh context: exact native repairs plus remaining original HF-01/HF-04 work | Active; all four HF rows open; no scope, model-setting or budget reset |
+| 2026-12-16 | `cc-prompt-iteration03.md` | Second v4 correction and fresh context: exact native repairs plus remaining original HF-01/HF-04 work | Active Stage B; HF-02 independently accepted for frozen candidate03, HF-01/03/04 open; no scope, model-setting or budget reset |
 
 Iteration01 native evidence is preserved under `artifacts/v4-feasibility/iteration01/`:
 source/config inputs reproduce the actual malformed registration; frozen manifest,
@@ -207,7 +207,8 @@ manifest, root primary receipt and read-only user-click qualification are under
 `artifacts/v4-feasibility/iteration02/`. This preserves the actual partial
 proof and reproduces the emitted stream defect without editing generated JS.
 Root captured references/callback positive observations and abort ordering at
-sequence21; the exact awaited-child/caller requirement remains open. The stream
+sequence21; the exact awaited-child/caller requirement remained open at that
+review, before candidate03 acceptance below. The stream
 was not invoked by root or present through that receipt cutoff; later user
 actions are not inferred. Subsequent read-only inspection found tab107's same
 three rows and no stream row, with only focus on the old inert tab105.
@@ -217,15 +218,16 @@ initial source-readiness pass; CRC independently confirmed both before any
 stream handoff or HF acceptance. Fresh CC is used after repeated prohibited
 shell-loop disclosure and the long context, with the same approved settings.
 The old server stopped on root release; its legacy request.signal warning is
-retained and no transport-disconnect inference is made. Native repair and
-upstream controls remain due, not excused by successful quality checks.
+retained and no transport-disconnect inference is made. These findings were
+not excused by successful quality checks; native repair is now independently
+accepted below, while upstream controls remain due.
 
 ### Candidate03 source-readiness clarification
 
 On 2026-12-16 CRC independently verified candidate03's 38-path manifest
 `3dc132a761722f76e38c4c1c731f9a3b2820b582a2776951e65af98262f2163d`,
 actual checks, emitted loop advance and distinct helper/caller await. Browser
-proof is still pending. CRC raised timeout-label clarity: a bounded Error
+proof was pending at that review and is now reconciled below. CRC raised timeout-label clarity: a bounded Error
 stage is not literally named inconclusive, and a cleanup-attempt event is
 named `cleanup:pending-fetch-settled`. CDC accepts source readiness with this
 explicit interpretation of the existing criterion: any timeout/Error or
@@ -241,7 +243,34 @@ agree on the emitted transition. Preserve that negative investigation result
 with its warnings and exact tested inputs; do not create a compiler claim from
 the unresolved earlier cause.
 
+### Candidate03 native acceptance and active Stage B
+
+HF-02 is independently accepted for candidate03 on 2026-12-16. Root's fresh
+visible IAB run exercised all four native controls once against the exact
+38-path source/output freeze; CRC reconciled source/served hashes, actual
+reference mutation and HTTP values, callback removal, distinct awaited child/
+caller finalization, and the acknowledged C3/A9 reads/decoder/reader-lock
+observations. The [current review](crc-verification.md#v4-iteration03-native-acceptance)
+and [primary receipt](artifacts/v4-feasibility/iteration03/hf02-iteration03-candidate03-iab-receipt.md)
+identify exact evidence and limits. The accepted source/config/manifest and
+command/control-probe records are in `artifacts/v4-feasibility/iteration03/`.
+Generated JS remains in owned target paths. The owned server stopped on root
+release with exit130; the legacy Deno signal warning is retained, not used as
+transport-disconnect proof.
+
+One of four HF rows is done; HF-01/03/04 and all three HB rows remain open.
+Current iteration03 Stage B owns separate
+`/private/tmp/lykn-p09-v4-s02-cc.iteration03-stageB.20261216/source-workspace`
+for original unmodified-upstream controls and browser delivery observations.
+The same fresh CC alone mutates that root; Stage A stays frozen. Final full
+workspace generation, retained package applicability and affected native
+composition checks remain required; this child acceptance is not an arc close.
+
 ## Version history
+
+- 2026-12-16 v1.8 — Record independent four-specimen HF-02 acceptance and
+  preserve exact native source/receipts, then continue original Stage B in a
+  separate root. Three HF and all higher-scale gates remain open.
 
 - 2026-12-16 v1.7 — Record independent candidate03 source readiness, bounded
   failure-label interpretation and disconfirmed broad compiler hypothesis.

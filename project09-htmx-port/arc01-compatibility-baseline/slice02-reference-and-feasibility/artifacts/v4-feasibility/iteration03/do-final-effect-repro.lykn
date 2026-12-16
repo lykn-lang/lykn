@@ -1,0 +1,11 @@
+(bind index (cell 0))
+
+(async
+  (func consume
+    :args (:any iterable)
+    :returns :void
+    :body
+      (for-await-of chunk iterable
+        (do
+          (bind observed chunk)
+          (swap! index (fn (:number value) (+ value 1)))))))
