@@ -1,6 +1,6 @@
 # Reference and feasibility acceptance — v4 active
 
-The v4 ledger was first issued 2026-12-16 in iteration01; iteration03 is now
+The v4 ledger was first issued 2026-12-16 in iteration01; iteration04 is now
 active. HF-02 is independently done for candidate03; HF-01/03/04 remain open.
 The four IDs remain HF-01–HF-04. The accepted v2 statuses are
 preserved in the original S02 ledger and its immutable planning history at
@@ -15,3 +15,12 @@ with clearly named v4 addenda. No v2 done result closes a v4 row.
 | HF-02 | Bounded surface-Lykn specimens prove actual compiler host-reference, callback, Promise/finalization, stream and module interop feasibility without claiming an htmx/SSE implementation. | Real pinned CLI and native browser/specimen observations, with actual tool identity and output. | correctness-grade | v4 V4-API / V4-PACKAGE-FORMS; lineage: historical v2 Lykn interop comparison, preserved in v2 close/review | done | [Independent native acceptance](crc-verification.md#v4-iteration03-native-acceptance); [actual IAB receipt](artifacts/v4-feasibility/iteration03/hf02-iteration03-candidate03-iab-receipt.md); [frozen identity](artifacts/v4-feasibility/iteration03/native-candidate03-manifest.sha256) | Candidate03 all four native probes pass; source/served hashes and actual HTTP/DOM/stream receipts independently reconciled. No transport-disconnect or htmx/SSE implementation claim. Prior failures remain preserved; later fixture changes require applicability review. |
 | HF-03 | A real workspace source member builds and stages from current pinned Lykn source; a fresh consumer resolves root/SSE-shaped exports and real helper, and a broken sibling control fails with its actual phase/output. | Locked Cargo compiler build identity, separate fixture workspace lykn build/dist, staged package, direct resolver/runtime outputs. | correctness-grade | v4 V4-PACKAGE-FORMS; lineage: historical v2 build/dist and staged-consumer row, preserved in v2 close/review | open | — | Build must use source c12e0da; expected output paths are relative to fixture root under target/lykn/build and target/lykn/dist. No historical binary substitution. |
 | HF-04 | No-import, root and root+SSE cases have distinct real resolver graphs, runtime markers and retained bodies, with broken wiring rejected; supported delivery forms/declarations/notices have explicit observations or owned gaps. | Actual Deno resolver, runtime and bundler when available; fresh staged consumer, cold/global ESM, classic, registration/load-order/repeat/instance, package content. | correctness-grade | v4 V4-PACKAGE-FORMS / V4-EXT-HOST; lineage: historical v2 import/retained-output and delivery-form rows, preserved in v2 close/review | open | — | Graph/output claims are bounded to marker fixture; Arc05 repeats on assembled core/SSE. Source maps alone do not prove retained contribution. |
+
+Iteration04 follows Stage B source rejection and a post-freeze overwrite before
+any Stage B server/browser run. HF-02 remains accepted at exact candidate03;
+no new HF row closes. See [directive04](cdc-directive04.md) and the
+[retained independent findings](artifacts/v4-feasibility/iteration04/stageb-candidate01-crc-findings.md).
+The first complete overwritten bytes were not separately retained; the
+[deviation record](artifacts/v4-feasibility/iteration04/freeze-deviation-record.md)
+preserves known identities and explicit loss. New root and independent guard
+retain all original criteria and iteration budget.

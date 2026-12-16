@@ -367,3 +367,39 @@ native candidate whose exact source and root-operated four-specimen receipts
 jointly satisfy this HF-02 scope. Broader upstream htmx/SSE behavior, final
 full-workspace delivery, declaration/package limitations and composition
 remain with their open owners and gates.
+
+## V4 iteration03 Stage B rejection, 2026-12-16
+
+CDC transport note: independent CRC returned the findings below after CDC
+stopped a changed freeze. No Stage B server or browser ran. Known first and
+revised manifest identifiers are not acceptance freezes; first complete bytes
+were not separately retained. The author deviation record and current rejected
+surface/config snapshot are preserved in `artifacts/v4-feasibility/iteration04/`.
+HF-02 candidate03 remains accepted separately; HF-01/03/04 stay open. This
+addendum preserves the preceding 26605 bytes unchanged.
+
+# CRC findings-only review — Stage B candidate01
+
+**Disposition: no Stage B candidate is accepted or ready for browser acceptance.** CDC ordered a stop after CC overwrote the candidate/manifest path post-freeze. The original manifest 546c9ce888a2c53e7f962199a7e8cb30ff1a8be05bad9695889d2a7c6be3b1cd and revised manifest bb75cc8abb2080350b0aace46d966154d18dc07989a9a93769bffb6069fb3868 are both historical identifiers only, not valid acceptance freezes after that overwrite. No Stage B server or browser run occurred in CRC. Stage A candidate03 and its accepted HF-02 evidence remain separate and unchanged.
+
+CRC inspected the first generated observer emission, reported its malformed detail/DOM field access, then inspected the revised bb75 snapshot after CC said it had corrected that defect. The revised snapshot fixed the request/source/target/detail bindings and actual DOM textContent reads, but other independent source blockers remained in that inspected state. No further candidate files were read after CDC's stop order.
+
+## Blocking source/emission findings in the inspected revised snapshot
+
+1. **Observer cannot initialize.** Generated target/lykn/build/htmx-fixture/browser-observer.js lines 49 and 84 contain unresolved calls each(eventName, ...). No each binding/import exists in that browser module. The first call occurs before setReady(), so normal browser module evaluation would throw ReferenceError before listener registration, observer readiness, and the release-A click handler. The classic and ESM pages both load this compiled observer. This is static emitted-output evidence; CRC did not execute it in a browser.
+
+2. **Handwritten JavaScript in the ESM document.** The source fixture/server.lykn embeds an inline module script in the HTML string with static import, window assignment, dynamic await import, and htmx.process(document.body). This authored JavaScript violates the active surface-Lykn-only logic policy and makes ESM activation a handwritten-JS path, not a Lykn-compiled observer/loader result. The classic page instead loads the pinned external scripts.
+
+3. **Observer receipts are not acknowledged or bounded.** browser-observer.lykn snapshot calls fetch without await, timeout, or rejection handling. Generated JS uses a plain-object header ContentType rather than Content-Type. The server parses raw text with JSON.parse, so missing JSON content type does not by itself prove the receipt route fails; however the browser cannot establish that every event POST completed before later steps or receipt reads. Asynchronous unhandled rejection and missing receipt remain unclassified.
+
+4. **Request oracle lacks body/parameter mutation and fragment discriminator.** The request probe is a bare button with hx-post and no form/input/body source. The Lykn observer mutates only X-Lykn-Probe in htmx:config:request; no actual request body/parameter value is mutated before encoding. The response is a full wrapper selected-target div and the before-response listener retargets to mutated-target; no selected-fragment plus decoy proves the requested selection boundary. The cancelled request and 418 route are present in source, but no runtime receipts exist.
+
+5. **Race/history recipes do not establish the full intended witnesses.** Race uses fixed request IDs A and B, a 10-second server gate, and a separate manual Release A button; the in-page observer does not automatically release after a recorded B response. This requires operator pause/order and does not provide unique run correlation for repeat attempts. The two history endpoints return only targeted history-content div fragments; they do not establish a full-resource refetch or a server-confirmed native Back/Forward history restore. No browser action exercised these routes.
+
+6. **Upstream asset scope is separate from the 35-path workspace manifest.** The server source names the external pinned upstream checkout and the readiness prose records classic/ESM/SSE asset digests, but the Stage B workspace manifest lists source/config/build/dist paths only. Runtime copies actually served remain unobserved. Any later browser claim needs the exact upstream asset identities joined to the same candidate/source-server record.
+
+The first snapshot's generated observer had additional mis-emitted request/source/target fields and passed an extra textContent argument to document.getElementById; the revised snapshot did correct those. Do not roll the corrected fields back into a candidate success claim: the revised snapshot was overwritten after its manifest was reported, so its identity is not frozen.
+
+## Remaining scope
+
+This Stage B candidate includes request/cancel/error, race and history routes but no runtime SSE probe. No browser/runtime outcome is claimed for classic or ESM activation, event order, actual cancellation absence, real error behavior, request/body mutation, retarget/swap outcome, race replacement/abort, history refetch or browser receipts. HF-01/HF-04 remain open, and HF-03 still needs CRC reproduction of the final full workspace. Any corrected work must live in a new CDC-issued owned root and arrive as an immutable source/output/upstream manifest before CRC review or root browser handoff. No fixes were made by CRC.
