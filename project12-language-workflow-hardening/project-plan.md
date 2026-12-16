@@ -1,7 +1,7 @@
 ---
 project: project12-language-workflow-hardening
-status: planned
-version: "1.0"
+status: active
+version: "1.1"
 planned-release: null
 depends-on: []
 blocks: ["Mycelium Project07 supported full-stack workflow"]
@@ -9,6 +9,50 @@ related: [project02-language-toolchain-alignment, project03-language-evolution, 
 ---
 
 # Language workflow hardening
+
+## Active Arc01 execution authority — 2026-12-16
+
+Duncan subsequently instructed: “Great, let's detail Arc01 and open the first
+slice with a complete CC prompt, including the paired Lykn Book updates and
+verification requirements. Let's do the whole arc uninterrupted (unless there
+are problems!) using Autonomous Mode with CDC running 6.1 Sol High and CC on
+6 Luna High”. This supersedes the planning-only/no-contributor/no-Autonomous
+statements below **for Arc01 only**; those statements retain the original
+planning provenance. All other arcs remain unopened and unauthorized.
+
+OpenAI Codex contributor contexts: CDC `gpt-6.1-sol`, high reasoning, owns
+design, coordination and independent slice review; CC `gpt-6-luna`, high
+reasoning, owns implementation and paired Book authorship. Root context is
+transport/UI coordination only. No model substitution is authorized. Two
+contributors, Autonomous Mode including Expedited Mode; five real refinement
+passes maximum per slice. A fresh independently assigned approved CDC context
+must review arc composition. Actual backend identities beyond tool-reported
+configuration remain unasserted. Mandatory model selection is satisfied by
+the quoted Operator instruction, without a repeated question.
+
+The usable delivery promise is independently accepted **local paired candidates**,
+not release integration. Source task home `/private/tmp/lykn-p12-a01-source`,
+branch `codex/p12-a01-source`, starts at `c12e0da7373079be16b7f06a6cf45687a486242c`.
+Book task home `/private/tmp/lykn-p12-a01-book`, branch `codex/p12-a01-book`,
+starts at `28d1e050a36a82c6ee5f4fc3f08737a522fae30d`. Existing release and Book
+main remain their owners' homes. Native Git created these dedicated worktrees
+after live ownership checks; no create_worktree tool was available.
+
+CDC owns only Project12 planning updates and narrowly necessary receiving
+records. CC receives exclusive mutation/index ownership of both task worktrees
+at dispatch and explicitly yields it for reviewer checks. Shared planning
+Project09 untracked work is protected. All local commits use explicit path lists
+and both required coauthor trailers. No merge, rebase, cherry-pick, push, remote
+CI, publication or release is authorized. Stop after Arc01 formal composition
+review, closure and retrospective; do not open Arc02. Consequential ambiguity,
+scope changes or exhausted correction budget return to Duncan via root.
+
+Every slice includes Book code/prose changes and complete applicable checks.
+No Python execution is permitted; authored helpers, validators, JSON and
+orchestration logic must be Lykn. No npm/Node executable or Elixir. The normal
+Book HTML/EPUB gate is required; initial PATH inspection found mdbook and
+mdbook-mermaid but no mdbook-epub, an execution prerequisite to resolve rather
+than a waived gate. Source/Deno caches must be assessed against actual checks.
 
 ## Outcome and authority
 
@@ -188,6 +232,11 @@ claimed from HTTP checks. Closure cannot claim full application deployment from
 library metadata alone.
 
 ## Version history
+
+- 2026-12-16 v1.1: Recorded Duncan's Arc01-only Autonomous authorization,
+  explicit CDC/CC models/settings, isolated paired candidate homes, independent
+  acceptance convention and endpoint. Earlier planning-only language is
+  superseded only within this scope; release target stays unassigned.
 
 - 2026-12-16 v1.0: Created the finite hardening mandate from nine full-stack
   obligations and three tightly related staging findings; mapped four arcs and
