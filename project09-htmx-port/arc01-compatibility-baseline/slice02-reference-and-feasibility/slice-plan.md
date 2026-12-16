@@ -2,7 +2,7 @@
 project: project09-htmx-port
 arc: arc01-compatibility-baseline
 status: active
-version: "1.6"
+version: "1.7"
 depends-on: [slice01-upstream-contract]
 ---
 
@@ -220,7 +220,32 @@ The old server stopped on root release; its legacy request.signal warning is
 retained and no transport-disconnect inference is made. Native repair and
 upstream controls remain due, not excused by successful quality checks.
 
+### Candidate03 source-readiness clarification
+
+On 2026-12-16 CRC independently verified candidate03's 38-path manifest
+`3dc132a761722f76e38c4c1c731f9a3b2820b582a2776951e65af98262f2163d`,
+actual checks, emitted loop advance and distinct helper/caller await. Browser
+proof is still pending. CRC raised timeout-label clarity: a bounded Error
+stage is not literally named inconclusive, and a cleanup-attempt event is
+named `cleanup:pending-fetch-settled`. CDC accepts source readiness with this
+explicit interpretation of the existing criterion: any timeout/Error or
+nonmatching abort trace is a failed/inconclusive specimen and cannot close
+HF-02; cleanup labels alone do not prove the raw fetch settled. Actual error
+message/stage governs that outcome. Only cleanup and evidence capture follow
+such a failure. This is no acceptance amendment or source-fix assignment.
+
+The minimal actual single-do final-effect probe emits its write, so no general
+compiler limitation is established by an earlier candidate-edit observation.
+Correct source nesting, direct compile and clean real workspace generation now
+agree on the emitted transition. Preserve that negative investigation result
+with its warnings and exact tested inputs; do not create a compiler claim from
+the unresolved earlier cause.
+
 ## Version history
+
+- 2026-12-16 v1.7 — Record independent candidate03 source readiness, bounded
+  failure-label interpretation and disconfirmed broad compiler hypothesis.
+  Actual browser and all higher-scale gates remain open.
 
 - 2026-12-16 v1.6 — Preserve candidate02 partial observations, emitted-loop and
   distinct-caller findings and user-click capture limits. Issue iteration03 to
