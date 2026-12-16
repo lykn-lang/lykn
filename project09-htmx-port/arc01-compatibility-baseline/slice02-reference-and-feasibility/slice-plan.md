@@ -2,7 +2,7 @@
 project: project09-htmx-port
 arc: arc01-compatibility-baseline
 status: active
-version: "1.3"
+version: "1.4"
 depends-on: [slice01-upstream-contract]
 ---
 
@@ -153,6 +153,30 @@ other-project commits/changes. The prepared handoff's exact routes, controls,
 oracles and complete required intake remain binding; issuance changes authority,
 not the acceptance criteria. No Python execution or parity exception.
 
+Durable supporting evidence goes under this slice's existing `artifacts/`
+home: surface fixture sources, exact reproduction instructions and actual
+command/browser receipts needed to review and repeat this proof. The scratch
+root remains CC-owned through freeze. Compiler snapshots and generated
+JS/packages/bundles remain under owned ignored `target/` paths; do not import
+bulk generated outputs into planning as authored source. Existing v2 artifacts
+remain unchanged and retain their original pins. The current fixture and native
+receipts serve HF-01–04 and the later distinct HB composition check.
+
+Author readiness carries the independently reviewed S01 iteration03 handoff's
+exact source/config/cwd design and its source-cited native oracles. Issuance
+refreshes ownership/authority and tool availability without changing that recipe.
+CDC reproduced clean upstream identity, three selected dist hashes, 973 release
+paths, 128 reference paths and eight sorted runtime-skip source sites on
+2026-12-16. CRC independently checked issue/handoff compatibility and source/
+hash/seam facts before runtime review. These are static checks, not execution
+or package acceptance. Actual compiler/browser proof requires fresh evidence.
+
+## Design handoff history
+
+| Date | Exchange | Status |
+| --- | --- | --- |
+| 2026-12-16 | [CDC directive01](cdc-directive01.md), initiating Operator rest-of-Arc01 authority | Active; CRC acknowledged complete issued intake and no current contract conflict after b3c0bf3a. Runtime review awaits frozen CC output. |
+
 ## Assignment history
 
 | Issue | Prompt | Predecessor / reason | Disposition |
@@ -161,6 +185,10 @@ not the acceptance criteria. No Python execution or parity exception.
 | 2026-12-16 | `cc-prompt-iteration01.md` | Current v4 handoff independently accepted in Slice01; new Operator rest-of-Arc01 authority | Active; HF-01–04 open |
 
 ## Version history
+
+- 2026-12-16 v1.4 — Record directive acknowledgment, inherited author readiness,
+  fresh static cross-checks and explicit durable artifact home; no prompt or
+  acceptance change.
 
 - 2026-12-16 v1.3 — Issue reviewed iteration01, record actual approved roles,
   exclusive IAB operator, isolated outputs, locked Cargo retrieval and Arc01
