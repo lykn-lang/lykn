@@ -1860,6 +1860,7 @@ events ["setup","setup","setup","body"]"#;
     let writer_config = prepare_public_kernel_writer(&root, temp.path(), &driver_js);
 
     let cases = [
+        ("ordinary-typed-iterator-discard", "", "", true),
         ("multi-clause-iterator-projection", "", "", true),
         ("ordinary-iterator-projection", "", "", true),
         ("generator-iterator-projection", "", "", true),
@@ -2042,8 +2043,11 @@ effects ["getter","first-created","getter","unopened-created","body","getter","a
         ),
     ];
     for (name, checked, stripped, expect_stage) in cases {
-        let fixture = if name == "multi-clause-iterator-projection" {
-            root.join("test/fixtures/multi-clause-iterator-projection.lykn")
+        let fixture = if matches!(
+            name,
+            "multi-clause-iterator-projection" | "ordinary-typed-iterator-discard"
+        ) {
+            root.join(format!("test/fixtures/{name}.lykn"))
         } else {
             fixture_root.join(format!("{name}.lykn"))
         };
@@ -2141,6 +2145,15 @@ effects ["getter","first-created","getter","unopened-created","body","getter","a
                     "missing ordinary iterator projection:\n{generated}"
                 );
             }
+            if name == "ordinary-typed-iterator-discard" && !strip {
+                assert!(
+                    generated.contains("function through(raw_arg")
+                        && generated.contains("async function throughAsync(raw_arg")
+                        && generated.contains("completionValue")
+                        && generated.contains("function held(["),
+                    "missing typed discard projection or held signature:\n{generated}"
+                );
+            }
             if name.starts_with("generator-live-") && !strip {
                 assert!(
                     generated.contains("static get p"),
@@ -2213,7 +2226,9 @@ effects ["getter","first-created","getter","unopened-created","body","getter","a
                     "{name} runtime stderr: {}",
                     String::from_utf8_lossy(&run.stderr)
                 );
-                if name == "multi-clause-iterator-projection" {
+                if name == "ordinary-typed-iterator-discard" {
+                    assert_typed_iterator_discard_output(&run.stdout, strip);
+                } else if name == "multi-clause-iterator-projection" {
                     assert_multi_iterator_projection_output(&run.stdout, strip);
                 } else if name == "ordinary-iterator-projection" {
                     assert_ordinary_iterator_projection_output(&run.stdout, strip);
@@ -2243,6 +2258,223 @@ effects ["getter","first-created","getter","unopened-created","body","getter","a
             .contains("'arguments' is forbidden as a strict-mode binding identifier"),
         "arguments-name early error changed: {}",
         String::from_utf8_lossy(&arguments_name.stderr)
+    );
+}
+
+fn assert_typed_iterator_discard_output(stdout: &[u8], strip: bool) {
+    let records = String::from_utf8_lossy(stdout)
+        .lines()
+        .map(|line| serde_json::from_str::<Value>(line).expect("discard observation is JSON"))
+        .collect::<Vec<_>>();
+    let start = json!([
+        "iterator",
+        ["next", 1],
+        ["value", 1],
+        ["next", 2],
+        ["next", 3],
+        ["value", 3],
+        "selected"
+    ]);
+    let mut complete = start.as_array().unwrap().clone();
+    complete.extend(
+        json!(["leaf", ["next", 4], ["value", 4], "close"])
+            .as_array()
+            .unwrap()
+            .clone(),
+    );
+    let mut wrong = start.as_array().unwrap().clone();
+    wrong.extend(
+        json!([["next", 4], ["value", 4], "close"])
+            .as_array()
+            .unwrap()
+            .clone(),
+    );
+    let getter = json!(["iterator", ["next", 1], ["value", 1]]);
+    let mut body = complete.clone();
+    if !strip {
+        body.push(json!("pre"));
+    }
+    body.push(json!("body"));
+    let wrong_parent = if strip {
+        let mut events = wrong.clone();
+        events.push(json!("body"));
+        json!([
+            "wrong-parent",
+            "returned",
+            [null, 6, "receiver", 1],
+            events,
+            1
+        ])
+    } else {
+        json!([
+            "wrong-parent",
+            "thrown",
+            "TypeError",
+            "through: arg 'selected' expected object, got string",
+            false,
+            false,
+            wrong
+        ])
+    };
+    let wrong_discard = if strip {
+        let mut events = wrong.clone();
+        events.push(json!("body"));
+        json!([
+            "wrong-discard",
+            "returned",
+            [null, 6, "receiver", 1],
+            events,
+            1
+        ])
+    } else {
+        json!([
+            "wrong-discard",
+            "thrown",
+            "TypeError",
+            "through: arg '_' expected number, got string",
+            false,
+            false,
+            wrong
+        ])
+    };
+    let first = json!([
+        ["valid", "returned", [7, 6, "receiver", 1], body, 1],
+        wrong_parent,
+        wrong_discard,
+        [
+            "getter",
+            "thrown",
+            "Error",
+            "discard value getter",
+            true,
+            false,
+            getter
+        ],
+        [
+            "close",
+            "thrown",
+            "Error",
+            "iterator close",
+            false,
+            true,
+            complete
+        ],
+        [
+            "both",
+            "thrown",
+            "Error",
+            "discard value getter",
+            true,
+            false,
+            getter
+        ],
+        [
+            "exhausted",
+            "thrown",
+            "TypeError",
+            "Cannot read properties of undefined (reading 'selected')",
+            false,
+            false,
+            ["iterator", ["next", 1], ["value", 1], ["next", 2]]
+        ]
+    ]);
+    let before = json!([
+        "iterator",
+        ["next", 1],
+        ["next", 2],
+        ["next", 3],
+        ["value", 3],
+        "selected"
+    ]);
+    let mut after = before.as_array().unwrap().clone();
+    after.extend(
+        json!(["leaf", ["next", 4], ["value", 4], "close"])
+            .as_array()
+            .unwrap()
+            .clone(),
+    );
+    let mut after_body = after.clone();
+    after_body.push(json!("body"));
+    let mut after_wrong = before.as_array().unwrap().clone();
+    after_wrong.extend(
+        json!([["next", 4], ["value", 4], "close"])
+            .as_array()
+            .unwrap()
+            .clone(),
+    );
+    let after_bad = if strip {
+        json!(["after-bad", "returned", 7, after_body])
+    } else {
+        json!([
+            "after-bad",
+            "thrown",
+            "TypeError",
+            "anonymous: arg '_' expected number, got string",
+            false,
+            false,
+            after
+        ])
+    };
+    let after_parent = if strip {
+        after_wrong.push(json!("body"));
+        json!(["after-wrong-parent", "returned", null, after_wrong])
+    } else {
+        json!([
+            "after-wrong-parent",
+            "thrown",
+            "TypeError",
+            "anonymous: arg 'selected' expected object, got string",
+            false,
+            false,
+            after_wrong
+        ])
+    };
+    let mut async_body = body.clone();
+    async_body.push(json!("returned-promise"));
+    let async_wrong = if strip {
+        let mut events = wrong.clone();
+        events.extend(
+            json!(["body", "returned-promise"])
+                .as_array()
+                .unwrap()
+                .clone(),
+        );
+        json!(["async-wrong", "fulfilled", [null, 6], events])
+    } else {
+        let mut events = wrong.clone();
+        events.push(json!("returned-promise"));
+        json!([
+            "async-wrong",
+            "rejected",
+            "TypeError",
+            "throughAsync: arg 'selected' expected object, got string",
+            false,
+            false,
+            events
+        ])
+    };
+    let mut async_getter = getter.as_array().unwrap().clone();
+    async_getter.push(json!("returned-promise"));
+    let second = json!([
+        ["after", "returned", 7, after_body],
+        after_bad,
+        after_parent,
+        ["async", "fulfilled", [7, 6], async_body],
+        async_wrong,
+        [
+            "async-getter",
+            "rejected",
+            "Error",
+            "discard value getter",
+            true,
+            false,
+            async_getter
+        ]
+    ]);
+    assert_eq!(
+        records,
+        [first, second],
+        "typed iterator discard strip={strip}"
     );
 }
 
