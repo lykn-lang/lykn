@@ -26,3 +26,175 @@ official repositories. Release ancestry stays unverified. The exact npm
 release remains the execution oracle.
 
 [Slice retrospective](cdc-retrospective.md)
+
+## v4.0.2 candidate close addendum — source accounting only
+
+**Candidate state:** CC has completed the bounded static contract and proposed
+handoff in its owned scratch directory. This addendum does not replace the
+historical v2 close above, alter the canonical planning ledger, close any
+runtime requirement, authorize Slice02, or claim independent reproduction.
+Fresh CRC and CDC disposition remain pending. The assigned objective for this
+candidate was identity, exhaustive static contract/test/doc accounting,
+crosswalk and a concrete unissued Slice02 handoff; all were completed here.
+
+### Intake, reading and readback
+
+The full durable iteration01 assignment was read at commit
+`de2887e21e4e5aac691347bd1ec2e509fea11df4`. Its required Slice01 plan/ledger,
+Arc01 plan, Project09 plan, original v2 close and source/retarget research,
+CRC close, API catalog, behavior matrix, case-file map, feasibility readback
+and all cited source inputs were read. On CDC instruction, the binding
+Project09 plan sections “Package and engineering direction” and
+“Compatibility decisions carried into delivery” were additionally read with
+the downstream ownership handoff. Arc02 follow-ups, Arc03 plan/ledger and
+historical work were read for retention and applicability. Required skills
+were loaded: collaboration-framework, agent-coordination entrypoint,
+work-verification plus its evidence-strength and row-closure guidance,
+testing validation gates, project-management plus its planning/closing/iteration
+guides. Source guidance was read from the explicitly named `release/0.6.x`
+worktree at `c12e0da7373079be16b7f06a6cf45687a486242c`: Lykn skill, philosophy,
+host contract, functions/closures, async/concurrency and CLI guides. No
+required intake component was unavailable.
+
+Full frozen upstream inputs were confirmed: clean detached checkout and v4.0.2
+tag commit `b3ad39a947fe6ee48dd5e9958959e24964dac430`; registry metadata
+`htmx.org@4.0.2` reports the same gitHead, 73 files, BSD-0-Clause, main
+`dist/htmx.js`, module `dist/htmx.esm.js`, types `dist/htmx.d.ts`, and no
+exports map. The acquired tarball SHA-256 is
+`4364721f369c5addcd305bb74f3ae48147e688cdcb02b004e0f9289abce5d1ae`; its
+computed SHA-512 SRI agrees with registry integrity. A direct recursive
+comparison of extracted package to checkout found all 73 shipped regular
+files byte-identical with no tar-only path. Whole-tree `git ls-tree` inventory
+retains 973 entries. Selected `src`, `dist`, tests and www subtree IDs and
+source/package hashes are in the candidate manifest. Input asset paths and
+outputs are archive/tree-relative; scratch persistence is not a reproducibility
+dependency.
+
+### Denominators and surface mapping
+
+The runner config selects 88 exact `test/tests/**/*.js` files. The independent
+static declaration query records 1,846 lexical starts: 1,844 non-skipped and
+two explicit `it.skip` declarations at `test/tests/attributes/hx-get.js:19`
+and `test/tests/end2end/basic-history.js:149`; no `.only` or `.todo` found.
+The two lexical declarations in `hx-trigger.js` at lines 76 and 140 each sit
+inside a loop with two alternatives, so possible additional registrations are
+separate from the lexical denominator. Assertions, dynamic runtime outcomes,
+and executions are not counted. All 88 paths and counts, plus every declaration
+path/line/title, are in the query outputs alongside a reverse map to stable
+V4-* rows.
+
+The inventory separately covers 27 manual paths; three `test/lib` support
+files; six out-of-glob HTML demo inputs (`test/test.html`, `test/debug.html`,
+and four `test/scratch/*.html`); the full 128-file `www/src/content/reference` declaration and
+index population; 30 docs/extension/navigation files (28 docs and extensions,
+plus `docs.md` and `docs-nav.html`); all 17 `src/ext` files; and 73 registry
+archive members. The first draft counted 28 guide pages without the reference
+tree; CDC identified this gap before freeze. The full reference tree now maps
+by attribute/header/event/config/method/tag semantics to finite stable matrix
+IDs. Core API/config/event/type inventories are recorded with their exact
+members; all live interfaces are Arc10-owned while core hook dependencies
+remain explicit. Other www content is excluded as release-site material, not
+silently omitted public declarations.
+
+The complete tracked test tree separately records unconfigured inputs and
+mocked upstream cases. Test helpers and the mock replay test are provenance,
+not acceptance evidence. CI and package recipes were inspected but not run.
+`ci.yml` invokes a root frozen Bun recipe, while the pinned tree has no root
+`bun.lock`; root `package-lock.json` and separate www lockfiles are tracked.
+The workflow's lock mismatch is recorded as an unresolved input limitation.
+
+### Static source readback and handoff
+
+The contract matrix preserves these discriminators: runtime extension
+registration returns false for denied/duplicate and undefined on success while
+the declaration says void; current ESM initialization uses document before a
+guarded window adapter; SSE cursor handles empty reset and NULL ignore; server
+replay remains server-owned; finite SSE takeover skips ordinary
+`after:request`, awaits extension promise, and releases request ownership before
+stream completion; root Lykn source metadata exports only `./mod.js`; accepted
+v2 root-plus-SSE scratch evidence is historical, and its npm descriptor omitted
+SSE. These are source/readback observations only, not browser or package results.
+
+Four candidate next-slice sentinels are prepared: native request/context with
+real server receipts and selected fragment/sibling control; held response
+abort/race plus browser history refetch; finite POST and persistent GET SSE with
+cursor/reconnect and correct release observables; actual Lykn build/dist and
+fresh staged no-import/root/root-plus-SSE/broken-sibling consumer cases. The
+handoff identifies each source discriminator, expected observable and owner,
+and explicitly leaves runtime behavior open. Actual generated artifacts, native
+network, history, SSE, host interop, package resolution, browser formats, CDN,
+complete parity, app adoption, guide/book and human acceptance remain unrun or
+separately owned.
+
+### Command record, row dispositions, and preserved state
+
+Only native read-only Git/tar/hash/find/rg/sed/wc/recursive-diff inspections and
+copy operations into the owned `/private/tmp/lykn-p09-v4-contract-cc.20261215`
+scratch area were used. Relevant outputs and exact path populations are retained
+there. Upstream checkout status was clean. The following direct checks were
+repeated from that exact checkout and exited 0:
+
+```text
+git ls-tree -r --name-only HEAD | wc -l                                  -> 973
+git ls-files 'test/tests/**/*.js' | wc -l                                -> 88
+rg -n '^[[:space:]]*(it|test)(\.[[:alpha:]]+)?[[:space:]]*\(' test/tests -g '*.js' | wc -l -> 1846
+git ls-files 'test/manual/**' | wc -l                                    -> 27
+git ls-files 'test/lib/**' | wc -l                                       -> 3
+git ls-files 'www/src/content/reference/**' | wc -l                      -> 128
+git ls-files 'www/src/content/docs/**' 'www/src/content/extensions/**' 'www/src/content/docs.md' 'www/src/content/docs-nav.html' | wc -l -> 30
+git ls-files 'src/ext/**' | wc -l                                        -> 17
+shasum -a 256 /private/tmp/lykn-p09-v4-plan.O7fjWypm/registry.tgz         -> 4364721f369c5addcd305bb74f3ae48147e688cdcb02b004e0f9289abce5d1ae
+```
+
+The registry path list has 73 entries; the extracted-file SHA-256 manifest has
+73 rows. Direct package/check-out comparison found no byte differences for
+shared paths and no package-only paths; the upstream checkout contains extra
+non-package files. There were no tests, browser, compiler, build,
+dist, install, external network call, CI, source gate or package recipe ran.
+There were no command failures in the completed inventory; one first attempt to
+construct a patch had a context mismatch and authored no files, then the patch
+was reapplied against the exact existing text. No canonical planning or source
+files were written.
+
+Candidate HC-01 disposition: **proposed attested done**, based on exact Git/tag,
+registry integrity, 73-file equality, whole-tree and selected hash accounting.
+Fresh CRC reproduction still pending. HC-02: **proposed attested done** for
+finite static surface, test, reference, manual, support and reverse mapping;
+no execution is implied. HC-03: **no-op**, preserving the Operator-owned
+application migration decision. HC-04: **proposed attested done** for four
+bounded sentinels, concrete evidence and owners; execution remains open. HC-05:
+**proposed attested done** for Arc02/Arc03 history applicability and preserved
+v2 rows. HC-06: **proposed attested done** for requirement-linked fixtures,
+signals, source bytes and handoff. All canonical v4 HC ledger rows remain open
+pending independent CRC and CDC disposition. There is no independently
+reproduced v4 runtime acceptance.
+
+The original v2 close bytes were copied exactly before this addendum; canonical
+v2 artifacts and HF-01–04 statuses were not changed. Candidate Slice02 files
+retain the v2 plan/ledger prefixes and append an unissued v4 amendment with
+V4-HF-01–04 open. A new prepared `cc-prompt-iteration01.md` repeats the Lykn
+logic policy, forbids Python, keeps the original v2 prompt intact, and requires
+fresh CRC. No Slice02 execution occurred. The source citation checker is
+inapplicable to planning; CRC must directly inspect candidate relative links
+and anchors. Planning has no Makefile.
+
+### Candidate artifact list
+
+- `artifacts/v4-release-manifest.md`
+- `artifacts/v4-contract-matrix.md`
+- `artifacts/v4-feasibility-handoff.md`
+- `v4-release-tree.tsv`, `v4-registry-tar-list.txt`,
+  `v4-registry-files.sha256`
+- `v4-runner-paths.txt`, `v4-case-file-counts.txt`,
+  `v4-static-case-census.txt`, `v4-all-test-paths.txt`,
+  `v4-manual-paths.txt`, `v4-test-support-paths.txt`,
+  `v4-relevant-test-paths.txt`, `v4-hidden-source-seams.txt`
+- `v4-versioned-doc-paths.txt`, `v4-reference-paths.txt`
+- `candidate-slice02/slice-plan.md`, `candidate-slice02/ledger.md`,
+  `candidate-slice02/cc-prompt-iteration01.md` (prepared/unissued)
+- `closing-report-v4-candidate.md` (this addendum follows byte-preserved v2)
+
+Candidate status is **ready for independent review, not accepted**. CRC should
+inspect identities, full case reverse map, all 128 reference paths and their
+stable IDs, planning links/anchors, source witnesses, preserved v2 bytes and
+the prepared open Slice02 rows. CDC imports or revises only after review.
