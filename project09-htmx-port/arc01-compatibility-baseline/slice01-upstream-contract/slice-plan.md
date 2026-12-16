@@ -263,3 +263,9 @@ all prior returns and both numbered assignments stay preserved. Same CC/CRC
 and scratch separation; five completion rows stay open, HC-03 no-op retained,
 S02 prepared/unissued/unexecuted. Existing dated December15 records are not
 redated after the environment rollover.
+
+- Directive03 (2026-12-16): same CRC receives exact iteration03 candidate
+  3cc9f556 for focused C1–C3/query/authority review, retaining unaffected
+  reproduced inputs. CDC's disclosed reading/EOF/native-metadata qualifications
+  are included in that candidate. No runtime, source, publication or broader
+  planning work; accepted result proceeds only to compact closure and handoff.
