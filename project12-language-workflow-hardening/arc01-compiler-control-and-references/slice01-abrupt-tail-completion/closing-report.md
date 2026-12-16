@@ -12,9 +12,11 @@ preserved; CDC's verification records the factual correction and S02 receiver.
 Operator amendment after local acceptance: new S01-09/10 delivery rows require
 remote checks, authorized necessary rebase/reverification and fast-forward
 lang release/0.6.x, Book main and planning with normal pushes/readbacks and
-actual CI/Pages/rolling-EPUB outcomes. These are **pending catch-up**;
+actual CI/Pages/rolling-EPUB outcomes. These are **completed10/10**;
 the original8/8 implementation verdict below is not completion of this amended
-endpoint. Source/Book candidates and original evidence remain preserved.
+endpoint by itself. The CDC delivery addendum records the mechanically rebased
+source, refreshed proof and successful remote endpoints. Source/Book original
+candidates and evidence remain preserved.
 
 ## Candidates
 

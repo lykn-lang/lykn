@@ -107,3 +107,65 @@ make no claim that no-else statement guards are forbidden; revisit their
 unnecessary alternatives once S02 corrects admission. This receiving obligation
 is recorded in the arc plan before S02 opens. No S01 source repair or new
 cross-project investigation is needed.
+
+## Operator-amended delivery addendum — 2026-12-16
+
+Independent implementation acceptance above remains pinned to the original
+dd3f45ad/222035bf pair. Duncan subsequently authorized necessary rebase,
+fast-forward release/0.6.x and Book main, normal pushes, actual source CI and
+Book public Pages/rolling latest EPUB, plus planning synchronization per slice.
+Lang main remains unchanged; no language package release or tag was requested.
+
+Live fetch found release d7ab04f41c6e3b52706956a65ff3a0fb457fa457 (12
+upstream commits after original c12), main7f7da5ab and planningc00cb84a. Recovery
+branches retain original source7e125d48 (including accepted S01dd3f45ad),
+releasec12, local planning1f068d3d and remote planningc00cb84a; Book recovery
+branches retain38061f2e and main28d1e050. The two source patches rebased cleanly
+onto d7; range-diff marks both equal. No substantive conflict repair was made.
+Rebased S01 is `d168061974993091fbe3a6ed19a96a2b2da74eac`; S02 input is
+38bae33c and remains a separate unaccepted checkpoint.
+
+CDC independently ran full make check at exact rebased S01: exit0,59 Rust
+result summaries (including1338 library tests),1757 Lykn tests/94 steps and486
+documentation blocks, zero failed. Focused abrupt/tailtry9/9 and paired five
+Book selectors16/16 pass with the new bin. Log homes are source
+target/p12-a01/s01-integration/{make-check.log,focused.log} and Book
+target/p12-a01/s01-integration-fences.log. The unchanged Book222035bf retains
+the independently reviewed normal HTML/EPUB,15 tool tests and rendered context
+above; actual publication additionally rebuilt its normal formats. Release-home
+make fresh-artifacts and actual release-home bin abrupt suite2/2 pass, logs
+in that checkout's target/p12-a01/s01-integration/. Counts differ from the
+original baseline because upstream tests were added; neither population is
+silently substituted for the other.
+
+FF-only local integration and normal pushes/readbacks establish remote
+lang release/0.6.x `d168061974993091fbe3a6ed19a96a2b2da74eac` and Book main
+`222035bfb4ac32485006fb6c10ef4139932e0606`.
+[Source CI49910575200](https://github.com/lykn-lang/lykn/actions/runs/49910575200)
+completed success at that exact source SHA.
+[Book publication49910577831](https://github.com/cnbbooks/lykn/actions/runs/49910577831)
+completed success at that exact Book SHA, including normal build, EPUB sanity,
+rolling latest update and Pages deploy. Latest asset lykn-latest.epub updated
+2026-12-16T21:36:05Z, SHA256
+7012cdb1da28e590e2370834b29aed19a1e3ce020ab000611fe8b72277957d0a.
+The release's original publishedAt is not this update time. Existing unrelated
+scheduled Deno-compat run49852513655 was already failed at upstream d7; it is
+not this successful push CI or a silently accepted candidate failure.
+
+Planning reconciliation was prepared in an isolated worktree before canonical
+adoption: remote c00 ancestry retained; all51 old local patches are equivalent
+in the result (git cherry all '-';11 duplicate patches skipped,40 replayed).
+Only17 newer Project03 planning files differ from the old local tree; no P09 or
+P12 content was discarded. After Operator's Project09 writer handoff, canonical
+planning was rebased onto the prepared ace823c7 without conflict. The foreign
+untracked workspace-composition directory initially matched its preserved copy
+byte-for-byte (diff -qr exit0). Subsequent P09 README/independent additions,
+crc-verification changes and staging occurred through its owner while the push
+ran; CDC never moved, staged or committed them. Normal push/readback verified
+remote planning `ace823c717739efb9da7ee9887ddfa78bb882c2c`; root released the
+writer pause promptly. This completed S01-10's synchronization; the present
+explicit-path close receipt is published as its follow-through metadata.
+
+S01-09/10 are done. All10/10 amended rows close; original8/8 acceptance and
+the S02 receiving obligation remain preserved. S02 refinement and S03 delivery
+remain open; no Arc01 composition acceptance is claimed here.

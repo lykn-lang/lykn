@@ -125,6 +125,14 @@ and remaining broader-discovery owners before closing this arc.
 
 ## Version history
 
+- 2026-12-16 delivery follow-through: S01 closes10/10 at remote source
+  d168061974993091fbe3a6ed19a96a2b2da74eac and Book222035bf, both actual
+  CI/publication success. Rebased-source full gate,9/9 focused and16/16 Book
+  selectors passed. Planning histories reconciled/pushed ace823c7 with51 old
+  local patches retained and foreign files preserved; see S01 CDC addendum.
+  S02 refinement01 removes duplicate catch grammar through the existing
+  lexical_regions projection, within the original reuse contract (pass1/5).
+
 - 2026-12-16 v1.4: Operator amended per-slice delivery to verified remote
   release/0.6.x, Book-main publication and planning synchronization, correcting
   initial lang-main wording. Added C06/C07 and two rows per affected slice;

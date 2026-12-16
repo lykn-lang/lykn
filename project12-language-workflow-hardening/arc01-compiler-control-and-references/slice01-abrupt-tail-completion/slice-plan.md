@@ -1,9 +1,11 @@
 # S01 — Abrupt tail completion
 
-Status: implementation accepted; amended integration close pending; version1.2;
+Status: closed10/10 including amended remote delivery; version1.3;
 2026-12-16. Owner: Project12 Arc01. Original delivery:
 independently reviewed local source/Book candidate commits, with integration
-reserved to Duncan. No release target is selected by this assignment.
+reserved to Duncan at issuance. The later explicit Operator amendment selected
+release/0.6.x and Book main; its completed delivery is recorded below and in CDC
+verification, without rewriting the original local checkpoint.
 
 ## Goal and scope
 

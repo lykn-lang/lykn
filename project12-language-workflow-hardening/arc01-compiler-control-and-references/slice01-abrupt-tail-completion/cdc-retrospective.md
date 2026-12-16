@@ -30,3 +30,15 @@ statement versus consumed roles, and retaining renderer-file review limits.
 CDC owns follow-through in those next prompts; arc retrospective will check
 whether those concrete changes helped. No framework change or new research is
 adopted by this record.
+
+The later per-slice integration amendment required an explicit target decision:
+lang main would promote the whole release lineage, so Duncan selected
+release/0.6.x, and explicitly approved Book Pages/latest EPUB effects. Clean
+rebase still warranted a new exact-checkpoint full gate and Book selectors;
+both actual remote workflows succeeded. Shared planning required isolated
+reconciliation plus a brief coordinated writer handoff; recovery refs and a
+foreign-directory copy/diff made preservation reviewable. The pause ended as
+soon as remote planning readback succeeded, without waiting for S02 checks.
+Subsequent closes should normally fast-forward planning and keep foreign staged
+work out through explicit-path commits. These are local observed improvements,
+not a license to rewrite shared work without ownership.
