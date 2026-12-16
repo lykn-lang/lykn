@@ -1,6 +1,6 @@
 # S01 — Abrupt tail completion
 
-Status: open; version 1.0; 2026-12-16. Owner: Project12 Arc01. Delivery:
+Status: closed; version 1.1; 2026-12-16. Owner: Project12 Arc01. Delivery:
 independently reviewed local source/Book candidate commits, with integration
 reserved to Duncan. No release target is selected by this assignment.
 
@@ -104,11 +104,16 @@ orchestration/command-construction logic must be Lykn. No npm/Node or Elixir.
 
 | Assignment | Date | Predecessor | Reason | Disposition |
 | --- | --- | --- | --- | --- |
-| `cc-prompt.md` | 2026-12-16 | none | Initial complete implementation and paired Book assignment | issued; current assignment |
+| `cc-prompt.md` | 2026-12-16 | none | Initial complete implementation and paired Book assignment | accepted; final current assignment |
 
 Actual refinement passes: 0/5. Initial implementation is not a refinement pass.
 
 ## Version history
+
+- 2026-12-16 v1.1: Independently accepted source dd3f45ad / Book222035bf,
+  eight/eight rows, full gates and paired rendered examples. [Verification](cdc-verification.md)
+  and [retrospective](cdc-retrospective.md) complete. S02 receives the exact
+  native legacy catch-role boundary; no scope reduction or refinement pass.
 
 - 2026-12-16 v1.0: Opened the bounded abrupt-tail/fallback slice under Arc01
   Autonomous authority with source-grounded recipe, eight-row ledger and paired
