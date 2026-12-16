@@ -3,7 +3,7 @@ project: project03-language-evolution
 arc: arc04-qualified-adts
 slice: slice10-typed-boundary-prerequisites
 status: active
-version: "1.37"
+version: "1.38"
 depends-on: [slice08-native-resolved-owner-case-unit, slice09-public-resolved-owner-case-unit]
 ---
 
@@ -177,6 +177,13 @@ named rest and intact nested array rest at the existing projection
 boundary. Checked guards still run at first resume. Generator discard
 staging, owned redeclarations, typed projection through iteration and
 unproved roles remain open under TB-02.
+The [release promotion](artifacts/release-generator-rest-promotion.md)
+published `3243dd68` with all six hosted jobs green.
+
+[Delivery 22](cc-prompt-iteration22.md) opens generator discard staging
+from the published D21 release on `codex/adt-typed-boundaries-15`.
+Luna 6 High implements the native and public paths. Sol 6.1 High
+independently verifies their composition in Autonomous Mode.
 
 Luna completed the source and fixture intake. Sol independently checked
 the source and Book pins, existing predicate and assertion paths, and

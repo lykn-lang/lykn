@@ -58,6 +58,10 @@ accepts `3243dd68` on the published task branch for named trailing
 rest and nested array rest with intact iteration. TB-02 remains open
 for generator discard staging, owned formal/body overlaps, typed
 projection through iteration and unproved binding roles.
+The [release promotion](artifacts/release-generator-rest-promotion.md)
+published `3243dd68` with all six hosted jobs green.
+[Delivery 22](cc-prompt-iteration22.md) opens generator discard staging
+on that baseline.
 
 | ID | Criterion | Verification | Status |
 | --- | --- | --- | --- |
