@@ -1,7 +1,7 @@
 ---
 project: project09-htmx-port
 status: active
-version: "1.43"
+version: "1.44"
 planned-release: null
 depends-on: []
 blocks: []
@@ -29,8 +29,13 @@ Planning remains branch `planning`, `.worktrees/planning`, under this project.
 Use the default Two-Contributor Workflow for future execution unless the
 Operator selects otherwise; assign actual contributor contexts when work is
 issued. The Arc02 and Arc03 Autonomous assignments were for the v2 baseline.
-Future v4 execution starts with an explicit assignment against the amended
-baseline. Existing independent review and human acceptance gates apply.
+The Operator has now selected v4 Arc01 Slice01 in Autonomous Mode with
+GPT-6.1 Sol/high CDC and GPT-6 Luna/high CC plus fresh independent CRC.
+[The active preflight](arc01-compatibility-baseline/slice01-upstream-contract/slice-plan.md#autonomous-execution-preflight)
+records scope and ownership. This assignment ends at independently reviewed,
+locally committed Slice01 closure and a prepared Slice02 handoff; no Slice02
+execution or additional push is authorized. Existing independent review and
+human acceptance gates apply.
 
 **Preserved v2 results.** [Arc02](arc02-core-request-and-swap/closing-report.md)
 completed its bounded 2.0.11 request/swap contract. [Arc03](arc03-full-core-parity/arc-plan.md)
@@ -42,7 +47,7 @@ contract.
 The retarget research inspected `release/0.6.x` at `6f1376ba`. The release
 worktree observed during reconciliation was at `c12e0da7373079be16b7f06a6cf45687a486242c`.
 Check ownership, current source state and compiler identity again before
-issuing implementation. **Arc01 is the next work.**
+issuing implementation. **Arc01 Slice01 is active.**
 
 ## Compatibility baseline and boundaries
 
@@ -223,6 +228,9 @@ Human project acceptance, release-version selection, registry publication and
 remote Git actions remain separate decisions.
 
 ## Version history
+
+- 2026-12-15 v1.44 — Record the Operator's Autonomous v4 Slice01 assignment,
+  approved role models/settings and independent-review/local-handoff endpoint.
 
 - 2026-12-15 v1.43 — Expand the 4.0.2 handoff from Arc01's planning assessment.
   Record the scoped registry comparison, browser/oracle decisions, actual
