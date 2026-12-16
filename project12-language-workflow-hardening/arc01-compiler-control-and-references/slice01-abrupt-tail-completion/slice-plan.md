@@ -1,6 +1,7 @@
 # S01 — Abrupt tail completion
 
-Status: closed; version 1.1; 2026-12-16. Owner: Project12 Arc01. Delivery:
+Status: implementation accepted; amended integration close pending; version1.2;
+2026-12-16. Owner: Project12 Arc01. Original delivery:
 independently reviewed local source/Book candidate commits, with integration
 reserved to Duncan. No release target is selected by this assignment.
 
@@ -109,6 +110,13 @@ orchestration/command-construction logic must be Lykn. No npm/Node or Elixir.
 Actual refinement passes: 0/5. Initial implementation is not a refinement pass.
 
 ## Version history
+
+- 2026-12-16 v1.2: Duncan added mandatory slice-close remote checks,
+  necessary rebase, fast-forward lang release/0.6.x, Book main and planning,
+  normal pushes and actual CI/Pages/rolling-EPUB outcomes. Original
+  eight-row local implementation acceptance remains valid; new S01-09/10 are
+  pending catch-up under the project's integration amendment. No new source
+  repair or refinement pass has occurred; target/publication approval is resolved.
 
 - 2026-12-16 v1.1: Independently accepted source dd3f45ad / Book222035bf,
   eight/eight rows, full gates and paired rendered examples. [Verification](cdc-verification.md)

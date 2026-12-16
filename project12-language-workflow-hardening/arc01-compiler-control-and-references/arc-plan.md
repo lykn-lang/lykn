@@ -1,12 +1,27 @@
 # Arc01 — Compiler control flow and references
 
-Status: active; version 1.3. S01 closed, S02 open under the execution authority below. Governed by the
+Status: active; version 1.4. S01 locally accepted with new delivery rows pending;
+S02 candidate work active, formal close/next dispatch held. Governed by the
 [project plan](../project-plan.md), [assessment](../artifacts/assessment-and-design.md)
 and [arc ledger](ledger.md). Source baseline: `release/0.6.x` at
 `c12e0da7373079be16b7f06a6cf45687a486242c`, assigned source home
 `/Users/oubiwann/lab/lykn/lang/.worktrees/0.6.x`.
 
 ## Execution authority and current preflight
+
+The [slice-close integration amendment](../project-plan.md#slice-close-integration-amendment--2026-12-16)
+supersedes this arc's earlier local-only/no-push endpoint: every slice must check
+remote lang main/release/0.6.x/planning and Book main, preserve recovery/foreign
+history before necessary authorized rebase, fast-forward paired source into
+lang release/0.6.x and Book main, normal push/readback and actual CI/Book
+publication, then reconcile/fast-forward planning and normal push/readback.
+Duncan corrected lang main to release/0.6.x after the2-versus434 ancestry
+preflight, and explicitly approved Book Pages/rolling-EPUB effects. No remaining
+Operator target/publication hold; no force, merge commit, tag or language package
+release. CDC owns synchronization; root makes no concurrent Git mutations/fetches.
+Catch up S01, then finish S02 closure and S03. Wait for CC's stable yield before
+ref operations there and reverify any changed integration baseline. Original
+local acceptance remains distinct from integration/publication.
 
 The [project's active authority](../project-plan.md#active-arc01-execution-authority--2026-12-16)
 records Duncan's complete Arc01-only Autonomous instruction and explicit OpenAI
@@ -109,6 +124,11 @@ on the same accepted compiler build. Retain independently verified Book passages
 and remaining broader-discovery owners before closing this arc.
 
 ## Version history
+
+- 2026-12-16 v1.4: Operator amended per-slice delivery to verified remote
+  release/0.6.x, Book-main publication and planning synchronization, correcting
+  initial lang-main wording. Added C06/C07 and two rows per affected slice;
+  original local acceptance remains distinct and CDC now owns synchronization.
 
 - 2026-12-16 v1.3: Opened S02 with complete native classifier/emitter role
   recipe, maintained-route and nested consumed negatives, six paired Book
