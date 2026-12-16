@@ -1,0 +1,174 @@
+(bind trace-element (document:getElementById "trace"))
+(bind diagnostics-element (document:getElementById "diagnostics"))
+(set! diagnostics-element:textContent
+  (template
+    "visibilityState="
+    document:visibilityState
+    " userAgent="
+    navigator:userAgent))
+
+(func log
+  :args (:any value)
+  :body
+  (set! trace-element:textContent
+    (+ trace-element:textContent "\n" (JSON:stringify value))))
+
+(func mutate-references
+  :args (:any headers :any form)
+  :returns :object
+  :body
+  (headers:set "X-Interop" "changed")
+  (form:set "probe" "changed")
+  (obj :headers headers :form form))
+
+(async
+  (func run-references
+    :body
+      (bind headers (new Headers #a(#a("X-Interop" "initial"))))
+      (bind form (new FormData))
+      (form:set "probe" "initial")
+      (bind returned (mutate-references headers form))
+      (bind identity-result
+            (obj :same-headers (= headers returned:headers)
+                 :same-form (= form returned:form)))
+      (bind
+        response
+        (await
+          (fetch
+            "/interop/references"
+            (obj :method "POST" :headers headers :body form))))
+      (bind server-result (await (response:json)))
+      (log
+        (obj
+          :case "references"
+          :identity identity-result
+          :original-header (headers:get "X-Interop")
+          :original-form (form:get "probe")
+          :server server-result))))
+
+(func callback-specimen
+  :body
+    (bind wrapper (document:createElement "div"))
+    (set! wrapper:id "interop-wrapper")
+    (bind child (document:createElement "button"))
+    (set! child:id "interop-child")
+    (set! child:textContent "child")
+    (wrapper:appendChild child)
+    (document:body:appendChild wrapper)
+    (bind calls (cell 0))
+    (bind observations (array))
+    (bind
+      handler
+      (fn
+        (:any event)
+        (swap! calls (fn (:number count) (+ count 1)))
+        (observations:push
+          (obj
+            :call (express calls)
+            :currentTarget event:currentTarget:id
+            :target event:target:id))))
+    (bind add-listener (js:bind wrapper:addEventListener wrapper))
+    (bind remove-listener (js:bind wrapper:removeEventListener wrapper))
+    (add-listener "click" handler)
+    (child:click)
+    (remove-listener "click" handler)
+    (child:click)
+    (wrapper:remove)
+    (log (obj :case "callback" :calls (express calls) :events observations)))
+
+(async
+  (func wait-for-held-entry
+    :returns :any
+    :body
+      (bind deadline (+ (Date:now) 10000))
+      (bind seen (cell false))
+      (while
+        (and (not (express seen)) (< (Date:now) deadline))
+        (bind response (await (fetch "/interop/held-seen")))
+        (bind state (await (response:json)))
+        (reset! seen state:entered)
+        (if
+          (not (express seen))
+          (await (new Promise (fn (:any resolve) (setTimeout resolve 25))))))
+      (express seen)))
+
+(async
+  (func run-abort
+    :body
+      (bind controller (new AbortController))
+      (bind trace (array))
+      (bind pending (fetch "/interop/held" (obj :signal controller:signal)))
+      (bind entered (await (wait-for-held-entry)))
+      (if
+        entered
+        (do
+          (controller:abort)
+          (try
+            (await pending)
+            (trace:push "unexpected-resolve")
+            (catch error (trace:push (template error:name)))
+            (finally (trace:push "finally")))
+          (trace:push "after-await")
+          (await (fetch "/interop/held-seen" (obj :method "POST")))
+          (bind receipt-response (await (fetch "/interop/receipts")))
+          (bind receipts (await (receipt-response:json)))
+          (log (obj :case "abort" :trace trace :server receipts)))
+        (do
+          (await (fetch "/interop/held-seen" (obj :method "POST")))
+          (log
+            (obj :case "abort" :result "10-second entry timeout; specimen stopped"))))))
+
+(async (genfunc read-chunks
+  :args (:any reader)
+  :body
+  (while true
+    (bind result (await (reader:read)))
+    (if result:done (return))
+    (yield result:value)))
+)
+
+(async
+  (func run-stream
+    :body
+      (bind response (await (fetch "/interop/utf8")))
+      (bind reader (response:body:getReader))
+      (bind decoder (new TextDecoder))
+      (bind chunks (array))
+      (bind decoded (array))
+      (bind index (cell 0))
+      (try
+        (for-await-of
+          chunk
+          (read-chunks reader)
+          (bind bytes (Array:from chunk))
+          (chunks:push bytes)
+          (decoded:push (decoder:decode chunk (obj :stream true)))
+          (if
+            (= (express index) 0)
+            (await (fetch "/interop/ack-first" (obj :method "POST"))))
+          (swap! index (fn (:number value) (+ value 1))))
+        (finally (reader:releaseLock)))
+      (bind final-text (decoder:decode))
+      (bind receipts-response (await (fetch "/interop/receipts")))
+      (bind receipts (await (receipts-response:json)))
+      (log
+        (obj
+          :case "stream"
+          :chunks chunks
+          :decoded decoded
+          :final final-text
+          :bodyLocked response:body:locked
+          :server receipts))))
+
+(document:getElementById
+  ("references")
+  :addEventListener
+  "click"
+  (fn () (run-references)))
+(document:getElementById
+  ("callback")
+  :addEventListener
+  "click"
+  (fn () (callback-specimen)))
+(document:getElementById ("abort") :addEventListener "click" (fn () (run-abort)))
+(document:getElementById ("stream") :addEventListener "click" (fn () (run-stream)))
