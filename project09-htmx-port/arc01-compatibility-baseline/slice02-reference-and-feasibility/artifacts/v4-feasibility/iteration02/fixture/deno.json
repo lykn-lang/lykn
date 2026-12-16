@@ -1,0 +1,8 @@
+{
+  "name": "@fixture/htmx-fixture",
+  "version": "0.0.1",
+  "exports": "./server.js",
+  "lykn": {
+    "kind": "runtime"
+  }
+}

@@ -2,7 +2,7 @@
 project: project09-htmx-port
 arc: arc01-compatibility-baseline
 status: active
-version: "1.5"
+version: "1.6"
 depends-on: [slice01-upstream-contract]
 ---
 
@@ -128,8 +128,9 @@ inspect changed relative planning links and anchors directly.
 
 ## Autonomous execution preflight
 
-Current assignment: [iteration02](cc-prompt-iteration02.md), issued 2026-12-16
-after the real iteration01 native startup failure and independent failed review.
+Current assignment: [iteration03](cc-prompt-iteration03.md), issued 2026-12-16
+after candidate02's partial native observations and two remaining source/oracle
+gaps. This is the second v4 correction; history and iteration limit continue.
 The Operator requested continuation “for the rest of the arc in the same
 Autonomous Mode with Sol 6.1/high and Luna 6/high.” Endpoint: independently
 reviewed Slice02 and Arc01 composition/closure/retrospectives; stop before
@@ -140,7 +141,8 @@ integration, push or publication. Existing five-refinement cap remains.
 | Role | Actual context | Approved model/settings and ownership |
 | --- | --- | --- |
 | CDC | `/root/htmx_v4_cdc` | Requested GPT-6.1 Sol/high; canonical Project09 mutation/index owner |
-| CC | `/root/htmx_v4_cdc/v4_feasibility_cc` | Explicit GPT-6 Luna/high dispatch; owned scratch fixtures/builds/evidence |
+| CC, iterations01–02 | `/root/htmx_v4_cdc/v4_feasibility_cc` | Explicit GPT-6 Luna/high dispatch; now quiescent, prior roots preserved |
+| CC, current | `/root/htmx_v4_cdc/v4_feasibility_cc_fresh` | Explicit GPT-6 Luna/high dispatch; new owned iteration03 scratch; same model/effort approval |
 | CRC | `/root/htmx_v4_cdc/v4_feasibility_crc` | Explicit GPT-6 Luna/high dispatch; separate reviewer scratch and independent verification; no fixes |
 | Browser operator | `/root` | Exclusive fresh in-app-browser tabs, native observations and receipts |
 
@@ -177,7 +179,8 @@ or package acceptance. Actual compiler/browser proof requires fresh evidence.
 | Date | Exchange | Status |
 | --- | --- | --- |
 | 2026-12-16 | [CDC directive01](cdc-directive01.md), initiating Operator rest-of-Arc01 authority | Superseded for current review by directive02 after the native failure; original intake and scope retained. |
-| 2026-12-16 | [CDC directive02](cdc-directive02.md), independent failed-native review and actual IAB failure | Current; repair in separate owned root, preserve iteration01; remaining original HF work stays open. |
+| 2026-12-16 | [CDC directive02](cdc-directive02.md), independent failed-native review and actual IAB failure | Superseded for current review by directive03 after candidate02 partial observations; original scope retained. |
+| 2026-12-16 | [CDC directive03](cdc-directive03.md), confirmed candidate02 stream and caller-boundary findings | Current; fresh same-model CC, same CRC, preserve partial browser observations and all earlier evidence. |
 
 ## Assignment history
 
@@ -185,7 +188,8 @@ or package acceptance. Actual compiler/browser proof requires fresh evidence.
 | --- | --- | --- | --- |
 | Historical v2 | `cc-prompt.md` | Original v2 feasibility | Preserved historical acceptance only |
 | 2026-12-16 | `cc-prompt-iteration01.md` | V4 handoff independently accepted in Slice01; new Operator rest-of-Arc01 authority | Returned; native candidate failed startup; package/tool evidence retained only with explicit applicability |
-| 2026-12-16 | `cc-prompt-iteration02.md` | First v4 correction: source registration, bounded waits/cleanup/receipts, remaining original upstream work | Active; HF-01–04 open; no acceptance reduction |
+| 2026-12-16 | `cc-prompt-iteration02.md` | First v4 correction: source registration, bounded waits/cleanup/receipts, remaining original upstream work | Returned with partial native observations; emitted stream transition missing and distinct caller boundary unproved |
+| 2026-12-16 | `cc-prompt-iteration03.md` | Second v4 correction and fresh context: exact native repairs plus remaining original HF-01/HF-04 work | Active; all four HF rows open; no scope, model-setting or budget reset |
 
 Iteration01 native evidence is preserved under `artifacts/v4-feasibility/iteration01/`:
 source/config inputs reproduce the actual malformed registration; frozen manifest,
@@ -198,7 +202,29 @@ the other 120 entries independently matched; do not call that entire freeze inta
 Correct direct native IIFEs and consumer proofs remain bounded evidence pending
 final full-workspace/source/package applicability review.
 
+Candidate02's source/config and actual source/build/server records, 35-path
+manifest, root primary receipt and read-only user-click qualification are under
+`artifacts/v4-feasibility/iteration02/`. This preserves the actual partial
+proof and reproduces the emitted stream defect without editing generated JS.
+Root captured references/callback positive observations and abort ordering at
+sequence21; the exact awaited-child/caller requirement remains open. The stream
+was not invoked by root or present through that receipt cutoff; later user
+actions are not inferred. Subsequent read-only inspection found tab107's same
+three rows and no stream row, with only focus on the old inert tab105.
+
+CDC found the missing emitted increment and caller-boundary gap after CRC's
+initial source-readiness pass; CRC independently confirmed both before any
+stream handoff or HF acceptance. Fresh CC is used after repeated prohibited
+shell-loop disclosure and the long context, with the same approved settings.
+The old server stopped on root release; its legacy request.signal warning is
+retained and no transport-disconnect inference is made. Native repair and
+upstream controls remain due, not excused by successful quality checks.
+
 ## Version history
+
+- 2026-12-16 v1.6 — Preserve candidate02 partial observations, emitted-loop and
+  distinct-caller findings and user-click capture limits. Issue iteration03 to
+  fresh approved Luna/high CC; maintain scope, reviewer and iteration budget.
 
 - 2026-12-16 v1.5 — Preserve the first real IAB startup failure and CRC findings,
   issue iteration02 in separate scratch, and retain package/method deviations
