@@ -66,6 +66,57 @@ fn dts_path(output: &Path) -> PathBuf {
 }
 
 #[test]
+fn member_diagnostics_follow_receivers_on_all_compile_routes() {
+    let temp = TempDir::new().expect("create member diagnostic fixture");
+    let source = write_source(
+        &temp,
+        "(bind person (obj :name \"Ada\"))\n(bind name 1)\n(console:log person:name)\n",
+    );
+    for kernel in [false, true] {
+        for file in [false, true] {
+            let output = temp
+                .path()
+                .join(if kernel { "output.json" } else { "output.js" });
+            let mut command = cli();
+            command.current_dir(temp.path()).arg("compile").arg(&source);
+            if kernel {
+                command.arg("--kernel-json");
+            }
+            if file {
+                command.arg("-o").arg(&output);
+            }
+            let result = execute(&mut command);
+            let stderr = String::from_utf8_lossy(&result.stderr);
+            eprintln!(
+                "MEMBER_DIAGNOSTICS kernel={kernel} file={file} status={:?} stderr={stderr:?}",
+                result.status.code()
+            );
+            assert!(result.status.success(), "{stderr}");
+            assert!(
+                stderr.contains("2:1: warning: unused binding 'name'"),
+                "{stderr}"
+            );
+            assert!(!stderr.contains("unused binding 'person'"), "{stderr}");
+            if file {
+                assert!(result.stdout.is_empty());
+                assert!(!fs::read(&output).expect("read emitted file").is_empty());
+            } else {
+                assert!(!result.stdout.is_empty());
+            }
+        }
+    }
+    let checked = execute(cli().current_dir(temp.path()).arg("check").arg(&source));
+    assert!(checked.status.success());
+    assert!(checked.stdout.is_empty());
+    let check_message = String::from_utf8_lossy(&checked.stderr);
+    assert!(
+        check_message.contains(": ok (3 top-level expressions)"),
+        "{check_message}"
+    );
+    assert!(!check_message.contains("unused binding"), "{check_message}");
+}
+
+#[test]
 fn stdout_and_file_routes_reject_the_same_validation_inputs() {
     let mut failures = Vec::new();
 

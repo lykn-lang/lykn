@@ -515,9 +515,24 @@ impl Analyze for SurfaceForm {
                 scope.exit_scope();
             }
             SurfaceForm::FunctionCall { head, args, .. } => {
-                track_references_in_expr(head, scope);
+                track_call_head(head, args, scope);
                 for arg in args {
                     track_references_in_expr(arg, scope);
+                }
+            }
+            SurfaceForm::KernelPassthrough { raw, .. } => {
+                // Standalone values and computed access have read operands. Other
+                // kernel forms contain binding and structural positions.
+                match raw {
+                    SExpr::Atom { .. } => track_references_in_expr(raw, scope),
+                    SExpr::List { values, .. }
+                        if values.first().and_then(SExpr::as_form_head) == Some("get") =>
+                    {
+                        for operand in &values[1..] {
+                            track_references_in_expr(operand, scope);
+                        }
+                    }
+                    _ => {}
                 }
             }
             SurfaceForm::IfLet {
@@ -634,7 +649,7 @@ impl Analyze for SurfaceForm {
             SurfaceForm::ClassExpr { members, .. } => {
                 track_class_member_scopes(members, scope);
             }
-            // Type, MacroDef, ImportMacros, KernelPassthrough — no user
+            // Type, MacroDef, ImportMacros — no user
             // references to track beyond what `collect` already handles.
             _ => {}
         }
@@ -822,18 +837,39 @@ fn track_class_member_scopes(members: &[ClassMemberForm], scope: &mut ScopeTrack
     }
 }
 
-/// Recursively walk an S-expression, recording every atom reference in the
-/// scope tracker. This is how usages of bindings are detected — each `Atom`
-/// node that matches an in-scope binding marks that binding as used.
+/// Track the receiver of a member chain through the same nearest-scope lookup
+/// used for a plain name. Property segments are data, never bindings.
+fn track_atom_read(atom: &SExpr, scope: &mut ScopeTracker) {
+    if let Some((value, span)) = atom.atom_parts() {
+        let receiver = value.split_once(':').map_or(value, |(first, _)| first);
+        scope.reference(receiver, span);
+    }
+}
+
+/// The emitter rewrites these unresolved heads as syntax. Bound names and
+/// unknown JavaScript member calls remain ordinary calls. The non-atom
+/// js:bind fallback also retains its call head.
+fn track_call_head(head: &SExpr, args: &[SExpr], scope: &mut ScopeTracker) {
+    if head.as_form_head().is_some_and(|name| {
+        name.starts_with("kernel:")
+            || matches!(name, "js:call" | "js:eval" | "js:eq" | "js:typeof")
+            || (name == "js:bind" && args.first().and_then(SExpr::as_atom).is_some())
+    }) {
+        return;
+    }
+    track_references_in_expr(head, scope);
+}
+
+/// Walk read positions in an expression, treating list heads separately.
 fn track_references_in_expr(expr: &SExpr, scope: &mut ScopeTracker) {
     match expr {
-        a @ SExpr::Atom { .. } => {
-            let (value, span) = a.atom_parts().unwrap();
-            scope.reference(value, span);
-        }
+        SExpr::Atom { .. } => track_atom_read(expr, scope),
         SExpr::List { values, .. } => {
-            for v in values {
-                track_references_in_expr(v, scope);
+            if let Some((head, args)) = values.split_first() {
+                track_call_head(head, args, scope);
+                for v in args {
+                    track_references_in_expr(v, scope);
+                }
             }
         }
         SExpr::Cons { car, cdr, .. } => {
@@ -857,6 +893,109 @@ mod tests {
 
     fn span() -> Span {
         Span::default()
+    }
+
+    fn member_diagnostics(source: &str) -> Vec<(String, u32, u32)> {
+        let parsed = crate::reader::read(source).expect("source reads");
+        let resolved = crate::resolver::resolve(&parsed);
+        let forms = crate::classifier::classify(&resolved).expect("source classifies");
+        let unit = analyze(forms).expect("source analyzes");
+        let mut diagnostics: Vec<_> = unit
+            .diagnostics()
+            .iter()
+            .map(|d| (d.message.clone(), d.span.start.line, d.span.start.column))
+            .collect();
+        diagnostics.sort();
+        diagnostics
+    }
+
+    #[test]
+    fn member_reads_use_receivers_and_computed_keys_only() {
+        for read in [
+            "person:name",
+            "person:profile:name",
+            "(person:describe)",
+            "(get person :name)",
+            "(get person \"name\")",
+            "(kernel:get person :name)",
+            "(some-> person (:name))",
+        ] {
+            let source = format!("(bind person (obj :name \"Ada\"))\n(bind name 1)\n{read}");
+            assert_eq!(
+                member_diagnostics(&source),
+                [("unused binding 'name'".into(), 2, 1)],
+                "{read}"
+            );
+        }
+        assert!(
+            member_diagnostics(
+                "(bind person (obj :name \"Ada\"))\n(bind key \"name\")\n(get person key)"
+            )
+            .is_empty()
+        );
+        assert!(
+            member_diagnostics(
+                "(bind person (obj :name \"Ada\"))\n(bind key \"name\")\n(kernel:get person key)"
+            )
+            .is_empty()
+        );
+    }
+
+    #[test]
+    fn member_reads_respect_nearest_scope() {
+        let source = "(bind person (obj :name \"outer\"))\n(func show :args (:object person) :body person:name)\n(exports show)";
+        assert_eq!(
+            member_diagnostics(source),
+            [
+                ("binding 'person' shadows an outer binding".into(), 2, 27),
+                ("unused binding 'person'".into(), 1, 1),
+            ]
+        );
+        let source =
+            "(bind person (obj :name \"outer\"))\n(let (person (obj :name \"inner\")) person:name)";
+        assert_eq!(
+            member_diagnostics(source),
+            [
+                ("binding 'person' shadows an outer binding".into(), 2, 7),
+                ("unused binding 'person'".into(), 1, 1),
+            ]
+        );
+    }
+
+    #[test]
+    fn interop_syntax_heads_do_not_use_namespace_bindings() {
+        for expression in [
+            "(js:typeof 1)",
+            "(js:eq 1 1)",
+            "(js:eval \"1\")",
+            "(js:call f)",
+            "(js:bind f)",
+            "(kernel:get (obj) :name)",
+            "(console:log (js:typeof 1))",
+        ] {
+            let source = format!("(bind js 1)\n(bind kernel 2)\n{expression}");
+            assert_eq!(
+                member_diagnostics(&source),
+                [
+                    ("unused binding 'js'".into(), 1, 1),
+                    ("unused binding 'kernel'".into(), 2, 1),
+                ],
+                "{expression}"
+            );
+        }
+        for expression in [
+            "js:field",
+            "(js:method)",
+            "(console:log js:field)",
+            "(console:log (js:method))",
+            "(js:bind (get obj :method) obj)",
+            "(console:log (js:bind (get obj :method) obj))",
+        ] {
+            assert!(
+                member_diagnostics(&format!("(bind js 1)\n{expression}")).is_empty(),
+                "{expression}"
+            );
+        }
     }
 
     // --- Cross-form reference tracking tests ---

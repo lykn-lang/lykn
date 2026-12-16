@@ -1,0 +1,18 @@
+;; Member access must preserve receiver identity and evaluation order.
+(bind trace #a())
+(bind person (obj :name "Ada" :profile (obj :name "Countess") :items #a("A" "B")
+  :describe (fn () (trace:push "method") person:name)))
+(func receiver :body (trace:push "receiver") person)
+(func key :body (trace:push "key") "name")
+(func same :args (:any actual :any expected) :returns :void :body
+  (if (not (= actual expected)) (throw (new Error "unexpected member value"))))
+(same person:name "Ada")
+(same person:profile:name "Countess")
+(same (get person :name) "Ada")
+(same (get (receiver) (key)) "Ada")
+(same (person:describe) "Ada")
+(same (person:items:join ",") "A,B")
+(same (some-> person (get :name)) "Ada")
+(same (some-> null (get :name)) null)
+(same (trace:join ",") "receiver,key,method")
+(console:log "member controls passed")
