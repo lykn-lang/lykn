@@ -1,0 +1,20 @@
+consl-a08-s01 fresh-consumer [ "left", 42, true ]
+consl-a08-s01 debug [ "left", 42 ]
+consl-a08-s01 info [ "left", 42 ]
+consl-a08-s01 warn [ "left", 42 ]
+consl-a08-s01 error [ "left", 42 ]
+{ label: "consl-a08-s01 dir", value: 42 }
+┌───────┬───────────────────────┐
+│ (idx) │ Values                │
+├───────┼───────────────────────┤
+│ label │ "consl-a08-s01 table" │
+│ value │ 42                    │
+└───────┴───────────────────────┘
+Trace: consl-a08-s01 trace [ "left", 42 ]
+    at file:///private/tmp/lykn-p09-consl-s02-cc-a08f6b4d/target/consumer/consl-consumer.js:9:7
+[1;1H[0Jconsl-a08-s01 dirxml [ "left", 42 ]
+consl-a08-s01 consumer count: 1
+consl-a08-s01 consumer group
+  consl-a08-s01 consumer collapsed
+consl-a08-s01 consumer timer: 0.016ms
+consl-a08-s01 consumer timer: 0.036ms

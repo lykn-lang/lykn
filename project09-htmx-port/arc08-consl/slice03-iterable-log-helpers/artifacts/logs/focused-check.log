@@ -1,0 +1,3 @@
+lib/consl/mod.lykn: ok (13 top-level expressions)
+test/lib/consl_test.lykn: ok (16 top-level expressions)
+test/lib/consl-lines_test.lykn: ok (10 top-level expressions)

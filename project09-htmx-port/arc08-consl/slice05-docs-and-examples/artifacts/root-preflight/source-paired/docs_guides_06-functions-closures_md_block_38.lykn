@@ -1,0 +1,11 @@
+;; Good — multi-clause: different behavior by arity/type
+(func greet
+  (:args (:string name)
+   :returns :string
+   :body (template "Hello, " name "!"))
+  (:args (:string greeting :string name)
+   :returns :string
+   :body (template greeting ", " name "!")))
+
+(console:log (greet "world"))
+(console:log (greet "Howdy" "world"))

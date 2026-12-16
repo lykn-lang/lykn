@@ -1,0 +1,85 @@
+(func ensure :args (:boolean passed :string label) :body
+  (if (not passed)
+    (throw (new Error label))))
+
+(func same-descriptor :args (:object left :object right) :body
+  (and (= left:configurable right:configurable)
+       (= left:enumerable right:enumerable)
+       (= left:writable right:writable)
+       (Object:is left:value right:value)
+       (= left:get right:get)
+       (= left:set right:set)))
+
+(bind key "indentLevel")
+(bind keys (Reflect:own-keys console))
+(bind before (Object:get-own-property-descriptors console))
+(bind native-descriptor (Reflect:get before key))
+(ensure (and (not (= native-descriptor undefined))
+             native-descriptor:writable
+             (= (js:typeof native-descriptor:value) "number"))
+  "The real host lacks a writable numeric indentLevel")
+
+(bind imported (await (dynamic-import "@lykn/consl")))
+(bind consl imported:default)
+(bind projected (Object:get-own-property-descriptor consl key))
+(ensure (and (Reflect:has consl key) (not (= projected undefined))
+             (= (js:typeof projected:get) "function"))
+  "Expected the real indentLevel as a projected live getter")
+(bind read-projected projected:get)
+(bind starting-value native-descriptor:value)
+(bind changed-value (+ starting-value 7))
+(ensure (and (Object:is (Reflect:get consl key) starting-value)
+             (Object:is (read-projected) starting-value))
+  "Initial proxy and captured getter must read the native value")
+
+;; Exercise the real existing host data slot in this standalone process.
+;; The import and facade operations leave the host alone. Restore the exact
+;; native descriptor even if the live-read assertion fails.
+(try
+  (do
+    (ensure (Reflect:set console key changed-value console)
+      "Native data property rejected the isolated write")
+    (ensure (and (Object:is (Reflect:get console key) changed-value)
+                 (Object:is (Reflect:get consl key) changed-value)
+                 (Object:is (read-projected) changed-value))
+      "Proxy and original descriptor getter must re-read changed native data"))
+  (finally
+    (Object:define-property console key native-descriptor)))
+
+(ensure (and (Object:is (Reflect:get consl key) starting-value)
+             (Object:is (read-projected) starting-value))
+  "Proxy and captured getter must follow restoration")
+(bind after (Object:get-own-property-descriptors console))
+(bind after-keys (Reflect:own-keys console))
+(ensure (= keys:length after-keys:length) "Host key count changed")
+(for-of host-key keys
+  (ensure (same-descriptor (Reflect:get before host-key) (Reflect:get after host-key))
+    (template "Host descriptor not restored: " (String host-key))))
+
+;; Compare an inherited accessor to the actual host result.
+;; The inherited native valueOf call separately proves receiver binding.
+(bind proto-key "__proto__")
+(bind native-proto-result (Reflect:get console proto-key console))
+(ensure
+  (and (Reflect:has console proto-key)
+       (Reflect:has consl proto-key)
+       (= (Object:get-own-property-descriptor consl proto-key) undefined)
+       (Object:is (Reflect:get consl proto-key consl) native-proto-result))
+  "Inherited accessor must preserve the native result without advertising an own key")
+
+(bind value-of (Reflect:get consl "valueOf" consl))
+(ensure (and (= (Object:get-own-property-descriptor consl "valueOf") undefined)
+             (Object:is (value-of) console))
+  "Inherited native method must return the actual console as receiver")
+(bind create-task (Reflect:get consl "createTask" consl))
+(bind task (create-task "consl-a08-s02 staged native task"))
+(bind task-result (task:run (fn () 42)))
+(ensure (= task-result 42) "Native task.run result changed")
+(console:log (JSON:stringify (obj
+  :runtime Deno:version:deno
+  :live-indent-levels (array starting-value changed-value starting-value)
+  :exact-host-descriptors-restored true
+  :inherited-accessor-matches true
+  :inherited-method-native-receiver true
+  :task-result task-result
+  :symbol-tag (Reflect:get consl Symbol:to-string-tag))))

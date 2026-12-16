@@ -1,0 +1,6 @@
+3:1: warning: unused binding 'manifest'
+  suggestion: prefix with underscore: _manifest
+8:1: warning: unused binding 'root-info'
+  suggestion: prefix with underscore: _root-info
+14:1: warning: unused binding 'consumer-manifest'
+  suggestion: prefix with underscore: _consumer-manifest

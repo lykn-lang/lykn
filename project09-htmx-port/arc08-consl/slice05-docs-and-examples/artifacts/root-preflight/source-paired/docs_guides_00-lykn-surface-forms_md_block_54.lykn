@@ -1,0 +1,9 @@
+(bind user (obj :name "Duncan" :age 42))
+(console:log user:name)
+(console:log user:age)
+
+(bind updated (assoc user :age 43))
+(console:log updated:age)
+
+(bind items #a(1 2 3))
+(console:log (conj items 4))

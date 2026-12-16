@@ -1,0 +1,4 @@
+(exports consumer-result)
+
+(bind consumer-result "no-entrypoint-imported")
+(console:log consumer-result)

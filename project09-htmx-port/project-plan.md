@@ -1,7 +1,7 @@
 ---
 project: project09-htmx-port
 status: active
-version: "1.2"
+version: "1.42"
 planned-release: null
 depends-on: []
 blocks: []
@@ -12,7 +12,7 @@ related: [project03-language-evolution, project07-core-library-research, canopy-
 
 Build a complete surface-Lykn port of **htmx 4.0.2 core and its same-release
 official SSE extension**, as an optional standard-library package. Deliver
-core and SSE first. Translate **hx-live in a separate, later Arc07**, with its
+core and SSE first. Translate **hx-live in a separate, later Arc10**, with its
 own opt-in entrypoint and acceptance. The upstream release defines behavior;
 Lykn owns source authoring, build and package delivery.
 
@@ -21,24 +21,29 @@ Lykn owns source authoring, build and package delivery.
 On 2026-12-15 the Operator authorized retargeting from core 2.0.11 plus
 SSE 2.2.4 to 4.0.2, core/SSE first and hx-live separately, and requested this
 research and planning update. The Operator then took ownership of Canopy's
-application migration. Canopy readiness is **not a dependency or acceptance
-gate for this port**. This turn authorizes planning edits and source research,
-not product implementation, integration, remote CI, publication or release.
+application migration. Canopy is an early adopter alongside the broader Lykn
+community. Arc05 uses a standalone application and exact package/browser
+controls so the port can ship independently of Canopy's rollout. The current
+assignment covers reconciliation and planning.
 
 Planning remains branch `planning`, `.worktrees/planning`, under this project.
 Use the default Two-Contributor Workflow for future execution unless the
 Operator selects otherwise; assign actual contributor contexts when work is
-issued. Historical Arc02 Autonomous Mode ended at that arc. It does not
-authorize v4 execution. Existing independent review and human acceptance gates
-remain. No new CC assignment is issued by this plan change.
+issued. The Arc02 and Arc03 Autonomous assignments were for the v2 baseline.
+Future v4 execution starts with an explicit assignment against the amended
+baseline. Existing independent review and human acceptance gates apply.
 
-**Preserved v2 result:** [Arc02](arc02-core-request-and-swap/closing-report.md)
-is complete for its bounded 2.0.11 request/swap contract. Its plans, prompts,
-reviews, failures and acceptance records remain unchanged. That acceptance
-does not establish v4 behavior. The current source inspected for this update
-is `release/0.6.x`, `.worktrees/0.6.x`, exact
-`6f1376bab66552972ce8e4a75d2811f081e75f3d`; re-pin before implementation.
-Arc01 remains open and is the next contract-preparation work.
+**Preserved v2 results.** [Arc02](arc02-core-request-and-swap/closing-report.md)
+completed its bounded 2.0.11 request/swap contract. [Arc03](arc03-full-core-parity/arc-plan.md)
+added locally verified core slices and left its full parity census open.
+Retain their source pins, prompts, failures and accepted observations as v2
+evidence. Arc01 owns the classification of that evidence against the 4.0.2
+contract.
+
+The retarget research inspected `release/0.6.x` at `6f1376ba`. The release
+worktree observed during reconciliation was at `c12e0da7373079be16b7f06a6cf45687a486242c`.
+Check ownership, current source state and compiler identity again before
+issuing implementation. **Arc01 is the next work.**
 
 ## Compatibility baseline and boundaries
 
@@ -61,8 +66,8 @@ Arc01 remains open and is the next contract-preparation work.
 - **SSE:** the complete same-release Fetch/ReadableStream extension, including
   response takeover, normal requests and persistent connections, incremental
   decoding, messages, retry/replay, visibility, release and cleanup semantics.
-- **hx-live:** complete same-release extension in Arc07, not a home-grown
-  signal system. Core must already preserve its scope, morph and lifecycle
+- **hx-live:** complete same-release extension in Arc10. Core must already
+  preserve its scope, morph and lifecycle
   hooks; the extension's runtime and effects remain optional.
 - **Other extensions:** translating WebSockets, multipart, history-cache,
   CSP, pending, compatibility and other extension packages is outside this
@@ -78,13 +83,19 @@ design; it is not a completed parity manifest or runtime acceptance report.
 **Superseded baseline:** v1.0/v1.1 proposed 2.0.11 at
 `fa978b24e75fb03c137bf2cdae4fef0e711cf8a1` plus official SSE 2.2.4 because
 Canopy used core 2.0.8/SSE 2.2.4. Keep those pins and Arc02 observations as
-historical controls. Current compatibility claims use 4.0.2.
+historical controls. Current compatibility claims use 4.0.2. The v4 core
+inventory tracks the upstream changes to parameter filtering and native
+prompt support. The v2 `hx-params` fix draft and the v2 prompt test
+remain with the historical slice. Under 4.0.2, parameter customization
+goes through `htmx:config:request`, and `hx-prompt` is an optional
+upstream extension outside the core/SSE translation.
+[Official v4 changes](https://four.htmx.org/docs/whats-new-in-htmx-4/)
 
 ## Package and engineering direction
 
 Keep `lib/htmx/`, proposed JSR name `@lykn/htmx`, stable named Lykn exports,
 an explicit ESM interface and classic browser delivery supplying the `htmx`
-global. Keep SSE at opt-in `./sse`; reserve `./live` for Arc07. An app importing
+global. Keep SSE at opt-in `./sse`; reserve `./live` for Arc10. An app importing
 neither acquires no payload. Core must import neither extension; SSE must not
 import live. Verify actual generated package exports, declarations, module
 graphs and effects rather than infer them from metadata.
@@ -126,17 +137,32 @@ the boundary demands them. Timing/race claims need discriminating observations.
 | --- | --- | --- | --- |
 | [01 Compatibility baseline](arc01-compatibility-baseline/arc-plan.md) | Frozen 4.0.2 contract/test inventory, release-artifact mapping and bounded host/package proof | Selected release, existing Lykn package and retained v2 evidence | Open; retargeted, no v4 acceptance |
 | [02 Core request and swap](arc02-core-request-and-swap/arc-plan.md) | Historical native request/swap subset against 2.0.11 | Historical source and oracles in close report | Complete only for recorded v2 scope; preserved |
-| 03 v4 core | Migrate the existing route to Fetch/context and deliver complete v4 core, including morphing, history, full API and extension host | Relevant frozen Arc01 rows and proven host/build inputs; reuse Arc02 cases with v4 expectations | Planned; detail useful slices before execution |
+| [03 Full v2 core parity](arc03-full-core-parity/arc-plan.md) | Historical trigger, inheritance, request and DOM work on 2.0.11 | Original v2 control and source pins | Superseded for active delivery. Retain bounded acceptance and open observations. |
 | 04 v4 SSE | Complete 4.0.2 SSE, using the actual compatible extension/response/swap host | Accepted core hooks and request/context/swap/cleanup behavior used by SSE | Planned; can start when those bounded inputs are accepted |
 | 05 Core/SSE package and composition | Complete remaining parity reconciliation, declarations/distributions, docs, reproducible builds and assembled real-browser acceptance | Accepted core and SSE candidates, applicable browser matrix and package contracts | Planned; core/SSE milestone, no Canopy/live dependency |
 | 06 Real Canopy acceptance (original roadmap) | Was: asset-only replacement in Canopy | Was: Arc05 and separate Canopy authority | Superseded 2026-12-15: application migration/adoption owned by Operator, outside port acceptance |
-| 07 hx-live | Complete opt-in 4.0.2 live bindings/helpers, scope, scheduling, morph/cleanup and package composition | Accepted core/SSE milestone; live-used core hooks; no Canopy dependency | Planned separately; detailed arc/slice plans when near |
+| [07 Exported ADT compatibility](arc07-exported-adt-compatibility/arc-plan.md) | Reuse verified compiler/package evidence on any v4 caller that actually needs an exported ADT | Chosen compiler and concrete call site | Existing evidence retained. Re-pin if a v4 caller depends on it. |
+| [08 Console standard library](arc08-consl/arc-plan.md) | Preserve the independent `@lykn/consl` package and evaluate a v4 logging caller against actual hooks | Exact v4 logging lifecycle and package composition | Existing package evidence retained. Logging adoption remains open. |
+| 09 v4 core | Move request and response handling to Fetch and the v4 context, then implement the complete core including morphing, history, full API and extension host | Relevant Arc01 rows and host/build proof | Next implementation arc after Arc01 entrance evidence. |
+| 10 hx-live | Complete opt-in 4.0.2 live bindings/helpers, scope, scheduling, morph/cleanup and package composition | Accepted core/SSE milestone and live-used core hooks | Later package and acceptance. |
 
-Do not pre-create distant slice packets. Arc03 starts with a usable migrated
-request/swap increment and grows capability while retaining full-core rows.
+Execution order is Arc01, the first usable Arc09 request/swap and extension
+host increment, Arc04 once the hooks it consumes are accepted, Arc05 once
+core/SSE are accepted, and Arc10 after that milestone. Arc09 grows capability
+while retaining the full-core rows. Draft individual assignments near delivery.
 Arc05 is a composition milestone, not a reason to postpone packaging, docs or
-verification for earlier increments. Arc07's first slice and final composition
+verification for earlier increments. Arc10's first slice and final composition
 must demonstrate both core/live and core/SSE/live.
+
+### First v4 delivery increments
+
+| Increment | Verification at delivery |
+| --- | --- |
+| Baseline manifest and behavior map (Arc01) | Exact published assets, license and notices, versioned source/tests, and public/extension scopes. Every retained v2 test family has a v4 owner and a disposition. |
+| Host and package entrance proof (Arc01) | The real upstream browser pair and bounded Lykn specimens exercise Fetch, abort, DOM swaps, readable streams, cold ESM import and opt-in registration. |
+| Usable core request and swap (Arc09) | A standalone Lykn example runs a native request using mutable v4 context, explicit inheritance and real response handling in the staged ESM and classic distributions. Include success, cancellation, default error swaps and the relevant headers. |
+| Extension host and remaining core (Arc09) | Deliver actual request/response interception, lifecycle and cleanup used by SSE. Continue the full core census covering triggers, controls, synchronization, history, morphing, OOB/partials and public API. |
+| SSE opt-in and composition (Arc04/05) | The standalone example consumes staged core and SSE, exercises a streamed request and a persistent connection, and verifies named events, HTML swaps, reconnect/replay and cleanup. Check the core-only graph and all selected delivery forms. |
 
 ## Canopy ownership and handoff
 
@@ -149,9 +175,11 @@ not an audit of current Canopy source or a new Canopy implementation assignment.
 
 If a migrated Canopy build becomes available, compare that same build with
 upstream 4.0.2 and the Lykn candidate to isolate translation differences.
-Treat old Canopy/2.x as migration context, not the v4 port's behavior oracle.
-Optional application findings get ordinary scope/disposition handling; Canopy
-adoption, rollback and account/data actions retain their own authority.
+Share the exact core/SSE asset pins, migration notes for explicit inheritance
+and revised events/headers, history refetch behavior, and named versus unnamed
+SSE message handling. The community acceptance example uses the same
+documented public contract. Canopy deployment, account and data actions,
+and rollback stay with the application.
 
 ## Definition of done
 
@@ -165,7 +193,7 @@ can reproduce the baseline, builds, update procedure and evidence. Canopy is
 not required. All applicable [ledger](ledger.md) rows remain honest and open
 until their own evidence exists.
 
-**Project completion:** additionally accept Arc07's full live contract and its
+**Project completion:** additionally accept Arc10's full live contract and its
 core/SSE/live composition, with no observer/effect leakage into core-only users.
 Core/SSE readiness can be reported before that; it is not full project closure.
 Human project acceptance, release-version selection, registry publication and
@@ -173,8 +201,14 @@ remote Git actions remain separate decisions.
 
 ## Version history
 
+- 2026-12-15 v1.42 — Reconcile the published 4.0.2 decision in `093528b9`
+  with the local v1.41 v2 lineage. Preserve existing Arc03, Arc07 and Arc08
+  numbers and evidence. Allocate new Arc09 to v4 core and Arc10 to hx-live.
+  Arc01 reopens the compatibility inventory, and Arc05 verifies the public
+  package independently of Canopy adoption. The original local plan history
+  remains at `6e14bdf5`.
 - 2026-12-15 v1.2 — Operator-directed retarget to exact 4.0.2 core/SSE;
-  add separate later hx-live Arc07, preserve accepted v2 Arc02, and replace
+  propose a separate later hx-live arc, preserve accepted v2 Arc02, and replace
   Canopy asset-only acceptance with Operator-owned external migration. Update
   Arc01 preparation and ledgers; retain exact-release research and selected
   hashes, with full manifest and runtime proofs still open. This is a

@@ -1,17 +1,15 @@
 ---
 project: project09-htmx-port
 status: preparation
-version: "1.1"
+version: "1.4"
 ---
 
 # Compatibility baseline
 
 Establish the finite **4.0.2 core/SSE** contract and the real comparison
 substrate needed for v4 delivery. Identify the same-release hx-live contract
-for later Arc07 without adding live implementation to this arc. The
-[project v1.2 decision](../project-plan.md#decision-authority-and-current-state)
-governs scope; Canopy migration belongs to the Operator and is not an input
-required to close this arc.
+for later Arc10. The [current project decision](../project-plan.md#decision-authority-and-current-state)
+governs scope. Canopy migration remains with the Operator.
 
 ## Current state and superseded preparation
 
@@ -32,7 +30,7 @@ browser feasibility requirements.
 
 | Slice | Outcome | Required input |
 | --- | --- | --- |
-| [01 Upstream contract](slice01-upstream-contract/slice-plan.md) | Frozen core/SSE release and test/distribution matrix; separately owned live inventory; v2 evidence applicability and host/package decisions | Exact 4.0.2 tree, research seed, current Lykn source and original Arc02 records |
+| [01 Upstream contract](slice01-upstream-contract/slice-plan.md) | Frozen core/SSE release and test/distribution matrix, live inventory, and decisions on v2 reuse, host APIs and package delivery | Exact 4.0.2 tree, research seed, current Lykn source and Arc02/03 records |
 | 02 Reference and feasibility proof | Actual upstream v4 reference plus bounded surface-Lykn Fetch/context/stream/registration/package specimens | Accepted relevant Slice01 rows; explicit runtime probe scope and allowed harness recipe |
 
 For Slice02, prove an ordinary same-origin native request, mutable v4 request
@@ -40,6 +38,14 @@ context, cancellation and DOM swap using real HTTP/browser APIs. Then prove a
 POST streaming response and a persistent GET connection, including cleanup and
 the request-release boundary. These are bounded entrance proofs, not a second
 implementation or a claim of complete core/SSE parity.
+
+Run the same frozen upstream core and same-release SSE assets through a
+small application fixture any Lykn user can reproduce. Observe cancellation,
+HTTP error swaps and full-resource history refetch on real requests. Keep SSE
+coverage for named events, unnamed swaps, reconnect and cursor handling.
+Use in-app as the first browser surface and record which requirements the
+actual surface can exercise. Map any unsupported in-scope host behavior to
+an explicit verification decision before claiming it.
 
 Exercise compiler support for async functions/generators and stream decoding,
 live host references, Promise finalization, bound callbacks and extension
@@ -59,8 +65,8 @@ observations must substantiate their respective boundary claims.
 
 Compose inventory, reference runs and host/package proof. Resolve supported
 delivery forms, useful declarations, browser matrix and test-reuse policy.
-Give Arc03 an explicit core contract, Arc04 the hooks and stream contract it
-consumes, and Arc07 a bounded live dependency inventory. Do not block a usable
+Give Arc09 an explicit core contract, Arc04 the hooks and stream contract it
+consumes, and Arc10 a bounded live dependency inventory. Do not block a usable
 increment on unrelated future extension investigations; unresolved requirements
 still block dependent claims and whole-core acceptance.
 
@@ -70,6 +76,10 @@ does not issue runtime probes or change product source.
 
 ## Version history
 
+- 2026-12-15 v1.4 — Reconcile the retarget with the local v2 acceptance history.
+  Use Arc09 for v4 core and Arc10 for live, and define the standalone browser
+  fixture as the entry point for community-ready evidence. Full v4 gates
+  remain open.
 - 2026-12-15 v1.1 — Apply project v1.2 Operator retarget: replace v2/EventSource
   preparation with 4.0.2 Fetch/context/stream proof, identify later live hooks,
   preserve original prompt/history, and remove Canopy as a required control.

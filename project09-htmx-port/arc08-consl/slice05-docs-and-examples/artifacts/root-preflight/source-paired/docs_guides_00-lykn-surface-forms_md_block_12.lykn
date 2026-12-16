@@ -1,0 +1,9 @@
+(bind x 42)
+(console:log x)
+
+(bind counter (cell 0))
+(console:log (express counter))
+(swap! counter (=> (n) (+ n 1)))
+(console:log (express counter))
+(reset! counter 99)
+(console:log (express counter))

@@ -1,0 +1,7 @@
+(bind city "TULSA")
+(bind missing-city undefined)
+(bind v 42)
+(console:log "city:" city)
+(console:log "missing:" missing-city)
+  (console:log "value present:" v)
+  (console:log "doubled:" (* v 2))

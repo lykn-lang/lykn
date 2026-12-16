@@ -1,6 +1,6 @@
 # Upstream contract acceptance
 
-Amended 2026-12-15 under project v1.2. Original IDs are retained; HC-03's
+Amended 2026-12-15 under [project plan v1.42](../../project-plan.md). Original IDs are retained; HC-03's
 Canopy audit is explicitly transferred, not reported as implemented.
 
 | ID | Criterion | Verify | Significance | Origin | Status | Evidence | Notes |

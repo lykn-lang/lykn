@@ -1,0 +1,892 @@
+source_repo	path	line	declaration
+core	test/core/class-cleanup.js	11	 it('removes empty class attribute after settling class is removed', function() {
+core	test/core/class-cleanup.js	26	 it('removes empty class attribute after swapping class is removed', function() {
+core	test/core/class-cleanup.js	40	 it('preserves existing classes and only removes htmx utility classes', function() {
+core	test/core/class-cleanup.js	54	 it('removes empty class attribute from indicators after request completes', function() {
+core	test/attributes/hx-disinherit.js	11	 it('basic inheritance sanity-check', function() {
+core	test/attributes/hx-disinherit.js	24	 it('disinherit exclude single attribute', function() {
+core	test/attributes/hx-disinherit.js	38	 it('disinherit exclude multiple attributes', function() {
+core	test/attributes/hx-disinherit.js	56	 it('disinherit exclude all attributes', function() {
+core	test/attributes/hx-disinherit.js	72	 it('same-element inheritance disable', function() {
+core	test/attributes/hx-disinherit.js	84	 it('same-element inheritance disable with child nodes', function() {
+core	test/attributes/hx-disinherit.js	100	 it('boosted element hx-disinherit sanity check', function() {
+core	test/attributes/hx-disinherit.js	117	 it('boosted element inheritance manual unset', function() {
+core	test/attributes/hx-disinherit.js	131	 it('nested htmx-node with boosting parent', function() {
+core	test/attributes/hx-sync.js	11	 it('can use drop strategy', function() {
+core	test/attributes/hx-sync.js	28	 it('defaults to the drop strategy', function() {
+core	test/attributes/hx-sync.js	45	 it('can use replace strategy', function() {
+core	test/attributes/hx-sync.js	62	 it('can use queue all strategy', function() {
+core	test/attributes/hx-sync.js	95	 it('can use queue last strategy', function() {
+core	test/attributes/hx-sync.js	128	 it('can use queue first strategy', function() {
+core	test/attributes/hx-sync.js	161	 it('can use abort strategy to end existing abortable request', function() {
+core	test/attributes/hx-sync.js	178	 it('can use abort strategy to drop abortable request when one is in flight', function() {
+core	test/attributes/hx-sync.js	195	 it('can abort a request programmatically', function() {
+core	test/core/parameters.js	12	 it('Input includes value', function() {
+core	test/core/parameters.js	18	 it('Input includes value on get', function() {
+core	test/core/parameters.js	24	 it('Input includes form', function() {
+core	test/core/parameters.js	32	 it('Input doesnt include form on get', function() {
+core	test/core/parameters.js	40	 it('non-input includes form', function() {
+core	test/core/parameters.js	47	 it('non-input doesnt include form on get', function() {
+core	test/core/parameters.js	54	 it('Basic form works on get', function() {
+core	test/core/parameters.js	61	 it('Basic form works on non-get', function() {
+core	test/core/parameters.js	68	 it('Double values are included as array', function() {
+core	test/core/parameters.js	75	 it('Double values are included as array in correct order', function() {
+core	test/core/parameters.js	82	 it('Double empty values are included as array in correct order', function() {
+core	test/core/parameters.js	88	 it('hx-include works with form', function() {
+core	test/core/parameters.js	96	 it('hx-include works with input', function() {
+core	test/core/parameters.js	104	 it('hx-include works with two inputs', function() {
+core	test/core/parameters.js	112	 it('hx-include works with two inputs, plus form', function() {
+core	test/core/parameters.js	120	 it('correctly URL escapes values', function() {
+core	test/core/parameters.js	127	 it('form includes last focused button', function(done) {
+core	test/core/parameters.js	144	 it('form includes last focused submit', function(done) {
+core	test/core/parameters.js	161	 it('form does not include button when focus is lost', function() {
+core	test/core/parameters.js	173	 it('form does not include button when focus is lost outside of form', function() {
+core	test/core/parameters.js	185	 it('form includes button name and value if button has nested elements when clicked', function() {
+core	test/core/parameters.js	193	 it('it puts GET params in the URL by default', function() {
+core	test/core/parameters.js	203	 it('it puts GET params in the body if methodsThatUseUrlParams is empty', function() {
+core	test/core/parameters.js	220	 it('it puts DELETE params in the body by default', function() {
+core	test/core/parameters.js	231	 it('it puts DELETE params in the URL if methodsThatUseUrlParams contains "delete"', function() {
+core	test/core/parameters.js	247	 it('Input within disabled fieldset is excluded', function() {
+core	test/core/parameters.js	254	 it('formdata works along web components', function() {
+core	test/core/parameters.js	284	 it('formdata works with null values', function() {
+core	test/core/parameters.js	292	 it('formdata can be used to construct a URLSearchParams instance', function() {
+core	test/core/parameters.js	300	 it('order of parameters follows order of input elements', function() {
+core	test/core/parameters.js	318	 it('order of parameters follows order of input elements with POST', function() {
+core	test/core/parameters.js	337	 it('file is correctly uploaded with file input', function() {
+core	test/core/parameters.js	365	 it('file is not uploaded with blank filename', function() {
+core	test/core/parameters.js	392	 it('file is correctly uploaded with htmx.ajax', function() {
+core	test/attributes/hx-confirm.js	14	 it('prompts using window.confirm when hx-confirm is set', function() {
+core	test/attributes/hx-confirm.js	24	 it('stops the request if confirm is cancelled', function() {
+core	test/attributes/hx-confirm.js	34	 it('uses the value of hx-confirm as the prompt', function() {
+core	test/attributes/hx-confirm.js	44	 it('should prompt when htmx:confirm handler calls issueRequest', function() {
+core	test/attributes/hx-confirm.js	58	 it('should include the question in htmx:confirm event', function() {
+core	test/attributes/hx-confirm.js	71	 it('should allow skipping built-in window.confirm when using issueRequest', function() {
+core	test/attributes/hx-confirm.js	89	 it('should allow htmx:confirm even when no hx-confirm is set', function() {
+core	test/core/tokenizer.js	19	 it('tokenizes properly', function() {
+core	test/core/tokenizer.js	34	 it('generates conditionals property', function() {
+core	test/attributes/hx-post.js	11	 it('issues a POST request with proper headers', function() {
+core	test/attributes/hx-post.js	23	 it('issues a POST request with proper headers  w/ data-* prefix', function() {
+core	test/core/api.js	11	 it('should find properly', function() {
+core	test/core/api.js	19	 it('should find properly from elt', function() {
+core	test/core/api.js	24	 it('should find all properly', function() {
+core	test/core/api.js	31	 it('should find all properly from elt', function() {
+core	test/core/api.js	38	 it('should find closest element properly', function() {
+core	test/core/api.js	44	 it('should remove element properly', function() {
+core	test/core/api.js	51	 it('remove element with delay properly', function(done) {
+core	test/core/api.js	62	 it('should remove element properly w/ selector', function() {
+core	test/core/api.js	69	 it('should add class properly', function() {
+core	test/core/api.js	76	 it('should add class properly w/ selector', function() {
+core	test/core/api.js	83	 it('should add class properly after delay', function(done) {
+core	test/core/api.js	94	 it('should remove class properly', function() {
+core	test/core/api.js	102	 it('should not error if you remove class from invalid element', function() {
+core	test/core/api.js	106	 it('should remove class properly w/ selector', function() {
+core	test/core/api.js	114	 it('should remove class properly after delay', function(done) {
+core	test/core/api.js	126	 it('should toggle class properly', function() {
+core	test/core/api.js	135	 it('should toggle class properly w/ selector', function() {
+core	test/core/api.js	144	 it('should take class properly', function() {
+core	test/core/api.js	172	 it('should take class properly w/ selector', function() {
+core	test/core/api.js	200	 it('eval can be suppressed', function() {
+core	test/core/api.js	215	 it('ajax api works', function() {
+core	test/core/api.js	223	 it('ajax api works by ID', function() {
+core	test/core/api.js	231	 it('ajax api does not fall back to body when target invalid', function() {
+core	test/core/api.js	239	 it('ajax api fails when target invalid', function(done) {
+core	test/core/api.js	253	 it('ajax api fails when target invalid even if source set', function(done) {
+core	test/core/api.js	270	 it('ajax api fails when source invalid and no target set', function(done) {
+core	test/core/api.js	286	 it('ajax api falls back to targeting source if target not set', function() {
+core	test/core/api.js	296	 it('ajax api falls back to targeting body if target and source not set', function() {
+core	test/core/api.js	308	 it('ajax api works with swapSpec', function() {
+core	test/core/api.js	316	 it('ajax api works with select', function() {
+core	test/core/api.js	324	 it('ajax api works with selectOOB', function() {
+core	test/core/api.js	334	 it('ajax api works with Hx-Select overrides select', function() {
+core	test/core/api.js	342	 it('ajax returns a promise', function(done) {
+core	test/core/api.js	358	 it('ajax api can pass parameters', function() {
+core	test/core/api.js	370	 it('ajax api Content-Type header is application/x-www-form-urlencoded', function() {
+core	test/core/api.js	383	 it('ajax api Content-Type header override to application/json', function() {
+core	test/core/api.js	405	 it('can re-init with new attributes', function() {
+core	test/core/api.js	423	 it('does not trigger load on re-init of an existing element', function() {
+core	test/core/api.js	434	 it('onLoad is called... onLoad', function() {
+core	test/core/api.js	454	 it('triggers properly', function() {
+core	test/core/api.js	468	 it('triggers properly w/ selector', function() {
+core	test/core/api.js	482	 it('triggers with no details properly', function() {
+core	test/core/api.js	492	 it('swaps content properly (basic)', function() {
+core	test/core/api.js	498	 it('swap works with a swap delay', function(done) {
+core	test/core/api.js	510	   it('swap works with a view transition', function(done) {
+core	test/core/api.js	521	 it('swaps content properly (with select)', function() {
+core	test/core/api.js	527	 it('swaps content properly (with oob)', function() {
+core	test/core/api.js	535	 it('swaps content properly (with select oob)', function() {
+core	test/core/api.js	543	 it('swap delete works when parent is removed', function() {
+core	test/core/api.js	555	 it('swap outerHTML works when parent is removed', function() {
+core	test/core/api.js	567	 it('values api returns formDataProxy with correct form data even if clicked button removed', function() {
+core	test/core/api.js	587	 it('tests for formDataProxy array updating and testing for loc coverage', function() {
+core	test/core/api.js	610	 it('logAll() and logNone() run without error', function() {
+core	test/core/api.js	617	 it('querySelectorExt internal extension api works with just string', function() {
+core	test/core/api.js	623	 it('ajax api with no context works', function() {
+core	test/core/api.js	640	 it('ajax api with can pass in custom handler and handle if it throws error', function() {
+core	test/core/api.js	667	 it('process api can process non elements fine', function() {
+core	test/core/api.js	672	 it('ajax api push Url should push an element into the cache when true', function() {
+core	test/core/api.js	687	 it('ajax api push Url should push an element into the cache when string', function() {
+core	test/core/api.js	702	 it('ajax api replace Url should replace an element into the cache when true', function() {
+core	test/core/api.js	717	 it('ajax api replace Url should replace an element into the cache when string', function() {
+core	test/attributes/hx-vars.js	11	 it('basic hx-vars works', function() {
+core	test/attributes/hx-vars.js	23	 it('hx-vars works with braces', function() {
+core	test/attributes/hx-vars.js	35	 it('multiple hx-vars works', function() {
+core	test/attributes/hx-vars.js	48	 it('hx-vars can be on parents', function() {
+core	test/attributes/hx-vars.js	61	 it('hx-vars can override parents', function() {
+core	test/attributes/hx-vars.js	74	 it('hx-vars overrides inputs', function() {
+core	test/attributes/hx-vars.js	87	 it('basic hx-vars can be unset', function() {
+core	test/attributes/hx-vars.js	104	 it('basic hx-vars with braces can be unset', function() {
+core	test/attributes/hx-vars.js	121	 it('multiple hx-vars can be unset', function() {
+core	test/attributes/hx-vars.js	138	 it('unsetting hx-vars maintains input values', function() {
+core	test/attributes/hx-vars.js	155	 it('is not evaluated when allowEval is false', function() {
+core	test/core/extensions.js	11	 it('should support event cancellation by returning false', function() {
+core	test/core/extensions.js	27	 it('should support event cancellation with preventDefault', function() {
+core	test/core/extensions.js	43	 it('withExtensions catches and logs any exceptions', function() {
+core	test/core/extensions.js	58	 it('encodeParameters works as expected', function() {
+core	test/core/extensions.js	77	 it('extensionBase return expected values', function() {
+core	test/attributes/hx-trigger.js	11	 it('non-default value works', function() {
+core	test/attributes/hx-trigger.js	20	 it('changed modifier works', function() {
+core	test/attributes/hx-trigger.js	43	 it('changed modifier works along from clause with single input', function() {
+core	test/attributes/hx-trigger.js	68	 it('changed modifier works along from clause with two inputs', function() {
+core	test/attributes/hx-trigger.js	111	 it('changed modifier counts each triggerspec separately', function() {
+core	test/attributes/hx-trigger.js	154	 it('separate changed modifier works along from clause with two inputs', function() {
+core	test/attributes/hx-trigger.js	196	 it('once modifier works', function() {
+core	test/attributes/hx-trigger.js	219	 it('once modifier works with multiple triggers', function() {
+core	test/attributes/hx-trigger.js	245	 it('polling works', function(complete) {
+core	test/attributes/hx-trigger.js	262	 it('non-default value works w/ data-* prefix', function() {
+core	test/attributes/hx-trigger.js	271	 it('works with multiple events', function() {
+core	test/attributes/hx-trigger.js	286	 it('parses spec strings', function() {
+core	test/attributes/hx-trigger.js	319	 it('sets default trigger for forms', function() {
+core	test/attributes/hx-trigger.js	325	 it('sets default trigger for form elements', function() {
+core	test/attributes/hx-trigger.js	331	 it('filters properly with false filter spec', function() {
+core	test/attributes/hx-trigger.js	342	 it('filters properly with true filter spec', function() {
+core	test/attributes/hx-trigger.js	354	 it('filters properly compound filter spec', function() {
+core	test/attributes/hx-trigger.js	368	 it('can refer to target element in condition', function() {
+core	test/attributes/hx-trigger.js	381	 it('can refer to target element in condition w/ equality', function() {
+core	test/attributes/hx-trigger.js	394	 it('negative condition', function() {
+core	test/attributes/hx-trigger.js	408	 it('global function call works', function() {
+core	test/attributes/hx-trigger.js	429	 it('global property event filter works', function() {
+core	test/attributes/hx-trigger.js	449	 it('global variable filter works', function() {
+core	test/attributes/hx-trigger.js	466	 it('can filter polling', function(complete) {
+core	test/attributes/hx-trigger.js	481	 it('bad condition issues error', function() {
+core	test/attributes/hx-trigger.js	499	 it('filters properly with true for empty condition', function() {
+core	test/attributes/hx-trigger.js	510	 it('syntax error in condition issues error', function() {
+core	test/attributes/hx-trigger.js	528	 it('filters properly with condition containing square backets', function() {
+core	test/attributes/hx-trigger.js	540	 it('from clause works', function() {
+core	test/attributes/hx-trigger.js	557	 it('from clause works with body selector', function() {
+core	test/attributes/hx-trigger.js	570	 it('from clause works with document selector', function() {
+core	test/attributes/hx-trigger.js	583	 it('from clause works with window selector', function() {
+core	test/attributes/hx-trigger.js	596	 it('from clause works with closest clause', function() {
+core	test/attributes/hx-trigger.js	610	 it('from clause works with find clause', function() {
+core	test/attributes/hx-trigger.js	624	 it('from clause works with next', function() {
+core	test/attributes/hx-trigger.js	638	 it('from clause works with previous', function() {
+core	test/attributes/hx-trigger.js	652	 it('event listeners on other elements are removed when an element is swapped out', function() {
+core	test/attributes/hx-trigger.js	684	 it('multiple triggers with from clauses mixed in work', function() {
+core	test/attributes/hx-trigger.js	701	 it('from clause works with multiple extended selectors', function() {
+core	test/attributes/hx-trigger.js	721	 it('event listeners can filter on target', function() {
+core	test/attributes/hx-trigger.js	755	 it('consume prevents event propagation', function() {
+core	test/attributes/hx-trigger.js	770	 it('throttle prevents multiple requests from happening', function(done) {
+core	test/attributes/hx-trigger.js	808	 it('A throttle of 0 does not prevent multiple requests from happening', function(done) {
+core	test/attributes/hx-trigger.js	839	 it('delay delays the request', function(done) {
+core	test/attributes/hx-trigger.js	874	 it('A 0 delay does not delay the request', function(done) {
+core	test/attributes/hx-trigger.js	904	 it('requests are queued with last one winning by default', function() {
+core	test/attributes/hx-trigger.js	927	 it('queue:all queues all requests', function() {
+core	test/attributes/hx-trigger.js	950	 it('queue:first queues first request', function() {
+core	test/attributes/hx-trigger.js	973	 it('queue:none queues no requests', function() {
+core	test/attributes/hx-trigger.js	996	 it('load event works w/ positive filters', function() {
+core	test/attributes/hx-trigger.js	1004	 it('load event works w/ negative filters', function() {
+core	test/attributes/hx-trigger.js	1012	 it('reveal event works on two elements', function() {
+core	test/attributes/hx-trigger.js	1026	 it('scrolling triggers revealed event', function(done) {
+core	test/attributes/hx-trigger.js	1042	   it('scrolling triggers intersect event', function(done) {
+core	test/attributes/hx-trigger.js	1059	 it('triggering revealed while component not yet inited still works', function(done) {
+core	test/attributes/hx-trigger.js	1080	 it('reveal event works when triggered by window', function() {
+core	test/attributes/hx-trigger.js	1088	 it('revealed can be paired w/ other events', function() {
+core	test/attributes/hx-trigger.js	1103	 it('revealed doesnt cause other events to trigger', function() {
+core	test/attributes/hx-trigger.js	1115	 it('fires the htmx:trigger event when an AJAX attribute is specified', function() {
+core	test/attributes/hx-trigger.js	1130	 it('fires the htmx:trigger event when no AJAX attribute is specified', function() {
+core	test/attributes/hx-trigger.js	1144	 it('fires the htmx:trigger event for delayed triggers', function(done) {
+core	test/attributes/hx-trigger.js	1161	 it('fires the htmx:trigger event when the trigger is a load', function(done) {
+core	test/attributes/hx-trigger.js	1183	 it('filters support "this" reference to the current element', function() {
+core	test/attributes/hx-trigger.js	1196	 it('correctly handles CSS descendant combinators', function() {
+core	test/attributes/hx-trigger.js	1225	 it('correctly handles CSS descendant combinators in modifier target', function() {
+core	test/attributes/hx-trigger.js	1240	 it('correctly handles CSS descendant combinators in modifier root', function() {
+core	test/attributes/hx-trigger.js	1256	 it('correctly handles intersect with modifier threshold', function() {
+core	test/attributes/hx-trigger.js	1272	 it('issues error with invalid trigger spec', function() {
+core	test/attributes/hx-trigger.js	1290	 it('uses trigger specs cache if defined', function() {
+core	test/attributes/hx-trigger.js	1322	 it('correctly reuses trigger specs from the cache if defined', function() {
+core	test/attributes/hx-trigger.js	1343	 it('handles spaces at the end of trigger specs', function() {
+core	test/attributes/hx-trigger.js	1358	 it('Removing polling trigger and processing node removes timeout', function(complete) {
+core	test/core/regressions.js	11	 it('SVGs process properly in IE11', function() {
+core	test/core/regressions.js	19	 it('Handles https://github.com/bigskysoftware/htmx/issues/4 properly', function() {
+core	test/core/regressions.js	37	 it('Handles https://github.com/bigskysoftware/htmx/issues/33 "empty values" properly', function() {
+core	test/core/regressions.js	51	 it('name=id doesnt cause an error', function() {
+core	test/core/regressions.js	59	 it('empty id doesnt cause an error', function() {
+core	test/core/regressions.js	67	 it('id with dot in value doesnt cause an error', function() {
+core	test/core/regressions.js	75	 it('@ symbol in attributes does not break requests', function() {
+core	test/core/regressions.js	83	 it('@ symbol in attributes does not break attribute settling requests', function() {
+core	test/core/regressions.js	91	 it('selected element with ID does not cause NPE when it disappears', function() {
+core	test/core/regressions.js	100	 it('does not submit with a false condition on a form', function() {
+core	test/core/regressions.js	112	 it('two elements can listen for the same event on another element', function() {
+core	test/core/regressions.js	128	 it('a form can reset based on the htmx:afterRequest event', function() {
+core	test/core/regressions.js	150	 it('supports image maps', function() {
+core	test/core/regressions.js	171	 it('supports unset on hx-select', function() {
+core	test/core/regressions.js	183	 it("can trigger swaps from fields that don't support setSelectionRange", function() {
+core	test/core/regressions.js	206	 it('script tags only execute once', function(done) {
+core	test/core/regressions.js	222	 it('script tags only execute once when nested', function(done) {
+core	test/core/regressions.js	238	 it('htmx.config.allowScriptTags properly disables script tags', function(done) {
+core	test/core/regressions.js	256	 it('htmx.config.allowScriptTags properly disables script tags when nested', function(done) {
+core	test/core/regressions.js	274	 it('a modified click trigger on a form does not prevent the default behaviour of other elements - https://github.com/bigskysoftware/htmx/issues/2755', function(done) {
+core	test/core/regressions.js	295	 it('swap=outerHTML clears htmx-swapping class when old node has a style attribute and no class', function(done) {
+core	test/core/regressions.js	310	 it('swap=outerHTML won\'t carry over user-defined classes when old node has a style attribute before the class attribute', function(done) {
+core	test/core/regressions.js	324	 it('a button clicked inside an htmx enabled link will prevent the link from navigating on click', function(done) {
+core	test/core/regressions.js	345	 it('a htmx enabled button clicked inside a link will prevent the link from navigating on click', function(done) {
+core	test/core/regressions.js	366	 it('a htmx enabled button containing sub elements will prevent the button submitting a form', function(done) {
+core	test/core/regressions.js	388	 it('a htmx enabled element inside a form button will prevent the button submitting a form', function(done) {
+core	test/core/regressions.js	410	 it('from: trigger on form prevents default form submission', function(done) {
+core	test/core/regressions.js	432	 it('from: trigger on button prevents default form submission', function(done) {
+core	test/core/regressions.js	454	 it('from: trigger on link prevents default navigation', function(done) {
+core	test/core/regressions.js	475	 it('check deleting button during click does not trigger exception error in getRelatedFormData when button can no longer find form', function() {
+core	test/attributes/hx-history.js	15	 it('history cache should not contain embargoed content', function() {
+core	test/core/validation.js	11	 it('HTML5 required validation error prevents request', function() {
+core	test/core/validation.js	28	 it('Novalidate skips form validation', function() {
+core	test/core/validation.js	41	 it('Validation skipped for indirect form submission', function() {
+core	test/core/validation.js	55	 it('Formnovalidate skips form validation', function() {
+core	test/core/validation.js	69	 it('HTML5 pattern validation error prevents request', function() {
+core	test/core/validation.js	87	 it('Custom validation error prevents request', function() {
+core	test/core/validation.js	105	 it('Custom validation error prevents request for unticked checkboxes', function() {
+core	test/core/validation.js	123	 it('Custom validation error prevents request for unselected radiogroups', function() {
+core	test/core/validation.js	141	 it('hyperscript validation error prevents request', function() {
+core	test/core/validation.js	161	 it('calls htmx:validation:failed on failure', function() {
+core	test/core/validation.js	179	 it('foucuses on first invalid input and reports error to user when reportValidityOfForms true', function() {
+core	test/core/validation.js	201	 it('no focus on first invalid input or report errors when reportValidityOfForms false', function() {
+core	test/core/validation.js	222	 it('can prevent reportValidity with preventDefault when reportValidityOfForms true', function() {
+core	test/core/validation.js	245	 it('calls htmx:validation:halted on failure', function() {
+core	test/core/validation.js	265	 it('hx-validate can prevent a single input from submitting', function() {
+core	test/attributes/hx-disabled-elt.js	11	 it('single element can be disabled w/ hx-disabled elts', function() {
+core	test/attributes/hx-disabled-elt.js	21	 it('single element can be disabled w/ data-hx-disabled elts', function() {
+core	test/attributes/hx-disabled-elt.js	31	 it('single element can be disabled w/ closest syntax', function() {
+core	test/attributes/hx-disabled-elt.js	42	 it('preserve pre-disabled elements', function() {
+core	test/attributes/hx-disabled-elt.js	54	 it('multiple requests with same disabled elt are handled properly', function() {
+core	test/attributes/hx-disabled-elt.js	77	 it('multiple elts can be disabled', function() {
+core	test/attributes/hx-disabled-elt.js	96	 it('load trigger does not prevent disabled element working', function() {
+core	test/attributes/hx-disabled-elt.js	108	 it('hx-disabled-elt supports multiple extended selectors', function() {
+core	test/attributes/hx-disabled-elt.js	127	 it('closest/find/next/previous handle nothing to find without exception', function() {
+core	test/attributes/hx-params.js	11	 it('none excludes all params', function() {
+core	test/attributes/hx-params.js	29	 it('"*" includes all params', function() {
+core	test/attributes/hx-params.js	47	 it('named includes works', function() {
+core	test/attributes/hx-params.js	65	 it('named exclude works', function() {
+core	test/attributes/hx-params.js	83	 it('named exclude works  w/ data-* prefix', function() {
+core	test/core/ajax.js	12	 it('issues a GET request on click and swaps content', function() {
+core	test/core/ajax.js	21	 it('processes inner content properly', function() {
+core	test/core/ajax.js	35	 it('handles swap outerHTML properly', function() {
+core	test/core/ajax.js	49	 it('handles beforebegin properly', function() {
+core	test/core/ajax.js	78	 it('handles afterbegin properly', function() {
+core	test/core/ajax.js	100	 it('handles afterbegin properly with no initial content', function() {
+core	test/core/ajax.js	122	 it('handles afterend properly', function() {
+core	test/core/ajax.js	151	 it('handles beforeend properly', function() {
+core	test/core/ajax.js	173	 it('handles beforeend properly with no initial content', function() {
+core	test/core/ajax.js	195	 it('handles hx-target properly', function() {
+core	test/core/ajax.js	206	 it('handles 204 NO CONTENT responses properly', function() {
+core	test/core/ajax.js	216	 it('handles 304 NOT MODIFIED responses properly', function() {
+core	test/core/ajax.js	245	 it('handles hx-trigger with non-default value', function() {
+core	test/core/ajax.js	255	 it('handles hx-trigger with load event', function() {
+core	test/core/ajax.js	263	 it('sets the content type of the request properly', function(done) {
+core	test/core/ajax.js	274	 it('issues two requests when clicked twice before response', function() {
+core	test/core/ajax.js	289	 it('issues two requests when clicked three times before response', function() {
+core	test/core/ajax.js	303	 it('properly handles hx-select for basic situation', function() {
+core	test/core/ajax.js	312	 it('properly handles hx-select for full html document situation', function() {
+core	test/core/ajax.js	320	 it('properly settles attributes on interior elements', function(done) {
+core	test/core/ajax.js	332	 it('properly settles attributes elements with single quotes in id', function(done) {
+core	test/core/ajax.js	344	 it('properly settles attributes elements with multiple single quotes in id', function(done) {
+core	test/core/ajax.js	356	 it('properly settles attributes elements with double quotes in id', function(done) {
+core	test/core/ajax.js	368	 it('properly handles multiple select input', function() {
+core	test/core/ajax.js	400	 it('properly handles multiple select input when "multiple" attribute is empty string', function() {
+core	test/core/ajax.js	432	 it('properly handles two multiple select inputs w/ same name', function() {
+core	test/core/ajax.js	472	 it('properly handles multiple email input', function() {
+core	test/core/ajax.js	498	 it('properly handles checkbox inputs', function() {
+core	test/core/ajax.js	574	 it('properly handles radio inputs', function() {
+core	test/core/ajax.js	602	 it('text nodes dont screw up settling via variable capture', function() {
+core	test/core/ajax.js	613	 it('script nodes evaluate', function() {
+core	test/core/ajax.js	629	 it('stand alone script nodes evaluate', function() {
+core	test/core/ajax.js	645	 it('script nodes can define global functions', function() {
+core	test/core/ajax.js	658	 it('child script nodes evaluate when children', function() {
+core	test/core/ajax.js	674	 it('child script nodes evaluate when first child', function() {
+core	test/core/ajax.js	690	 it('child script nodes evaluate when not explicitly marked javascript', function() {
+core	test/core/ajax.js	706	 it('script nodes do not evaluate when explicitly marked as something other than javascript', function() {
+core	test/core/ajax.js	722	 it('script nodes evaluate after swap', function() {
+core	test/core/ajax.js	739	 it('script node exceptions do not break rendering', function() {
+core	test/core/ajax.js	750	 it('allows empty verb values', function() {
+core	test/core/ajax.js	762	 it('allows blank verb values', function() {
+core	test/core/ajax.js	774	 it('input values are not settle swapped (causes flicker)', function() {
+core	test/core/ajax.js	783	 it('autofocus attribute works properly', function() {
+core	test/core/ajax.js	794	 it('autofocus attribute works properly w/ child', function() {
+core	test/core/ajax.js	805	 it('autofocus attribute works properly w/ true value', function() {
+core	test/core/ajax.js	816	 it('multipart/form-data encoding works', function() {
+core	test/core/ajax.js	832	 it('removed elements do not issue requests', function() {
+core	test/core/ajax.js	845	 it('title tags update title', function() {
+core	test/core/ajax.js	856	 it('svg title tags do not update title', function() {
+core	test/core/ajax.js	868	 it('first title tag outside svg title tags updates title', function() {
+core	test/core/ajax.js	881	 it('title update does not URL escape', function() {
+core	test/core/ajax.js	892	 it('by default 400 content is not swapped', function() {
+core	test/core/ajax.js	902	 it('400 content can be swapped if configured to do so', function() {
+core	test/core/ajax.js	919	 it('400 content can be retargeted if configured to do so', function() {
+core	test/core/ajax.js	938	 it('errors are triggered only on 400+', function() {
+core	test/core/ajax.js	959	 it('content can be modified if configured to do so', function() {
+core	test/core/ajax.js	977	 it('scripts w/ src attribute are properly loaded', function(done) {
+core	test/core/ajax.js	997	 it('should load tags with colon in their names', function() {
+core	test/core/ajax.js	1007	 it('falls back to DOMParser when parseHTMLUnsafe is not available', function() {
+core	test/core/ajax.js	1021	 it('properly handles clicked submit button with a value inside a htmx form', function() {
+core	test/core/ajax.js	1038	 it('properly handles clicked submit input with a value inside a htmx form', function() {
+core	test/core/ajax.js	1055	 it('properly handles clicked submit button with a value inside a non-htmx form', function() {
+core	test/core/ajax.js	1072	 it('properly handles clicked submit input with a value inside a non-htmx form', function() {
+core	test/core/ajax.js	1089	 it('properly handles clicked submit button with a value outside a htmx form', function() {
+core	test/core/ajax.js	1106	 it('properly handles clicked submit input with a value outside a htmx form', function() {
+core	test/core/ajax.js	1123	 it('properly handles clicked submit button with a value stacking with regular input', function() {
+core	test/core/ajax.js	1150	 it('properly handles clicked submit input with a value stacking with regular input', function() {
+core	test/core/ajax.js	1177	 it('properly handles clicked submit button with a value inside a form, referencing another form', function() {
+core	test/core/ajax.js	1197	 it('properly handles clicked submit input with a value inside a form, referencing another form', function() {
+core	test/core/ajax.js	1217	 it('sends referenced form values when a button referencing another form is clicked', function() {
+core	test/core/ajax.js	1238	 it('sends referenced form values when a submit input referencing another form is clicked', function() {
+core	test/core/ajax.js	1259	 it('properly handles inputs external to form', function() {
+core	test/core/ajax.js	1281	 it('properly handles buttons with formmethod=dialog', function() {
+core	test/core/ajax.js	1295	 it('can associate submit buttons from outside a form with the current version of the form after swap', function() {
+core	test/core/ajax.js	1324	 it('properly handles form reset behaviour with a htmx enabled reset button inside a form', function() {
+core	test/core/ajax.js	1342	 it('properly handles form reset behaviour with a htmx enabled reset button outside a form', function() {
+core	test/core/ajax.js	1360	 it('script tags get swapped in with nonce applied from inlineScriptNonce', function() {
+core	test/core/ajax.js	1379	 it('normalizeScriptTags logs error when insertBefore fails', function() {
+core	test/attributes/hx-inherit.js	13	 it('can disable inheritance', function() {
+core	test/attributes/hx-inherit.js	25	 it('can enable inheritance for all', function() {
+core	test/attributes/hx-inherit.js	39	 it('can enable inheritance by name', function() {
+core	test/attributes/hx-inherit.js	53	 it('can enable inheritance by name (bad name, no inheritance)', function() {
+core	test/attributes/hx-inherit.js	67	 it('can enable inheritance by name with multiple attributes', function() {
+core	test/attributes/hx-delete.js	11	 it('issues a DELETE request', function() {
+core	test/attributes/hx-delete.js	22	 it('issues a DELETE request w/ data-* prefix', function() {
+core	test/core/headers.js	14	 it('should include the HX-Request header', function() {
+core	test/core/headers.js	24	 it('should include the HX-Trigger header', function() {
+core	test/core/headers.js	34	 it('should include the HX-Trigger-Name header', function() {
+core	test/core/headers.js	44	 it('should include the HX-Target header', function() {
+core	test/core/headers.js	54	 it('should handle simple string HX-Trigger response header properly', function() {
+core	test/core/headers.js	67	 it('should handle dot path HX-Trigger response header properly', function() {
+core	test/core/headers.js	80	 it('should handle simple string HX-Trigger response header in different case properly', function() {
+core	test/core/headers.js	93	 it('should handle a namespaced HX-Trigger response header properly', function() {
+core	test/core/headers.js	106	 it('should handle basic JSON HX-Trigger response header properly', function() {
+core	test/core/headers.js	121	 it('should handle JSON with array arg HX-Trigger response header properly', function() {
+core	test/core/headers.js	136	 it('should handle JSON with object arg HX-Trigger response header properly', function() {
+core	test/core/headers.js	152	 it('should handle JSON with target array arg HX-Trigger response header properly', function() {
+core	test/core/headers.js	167	 it('should survive malformed JSON in HX-Trigger response header', function() {
+core	test/core/headers.js	175	 it('should handle simple string HX-Trigger response header properly w/ outerHTML swap', function() {
+core	test/core/headers.js	189	 it('should handle simple comma separated list HX-Trigger response header properly', function() {
+core	test/core/headers.js	207	 it('should handle simple comma separated list without space HX-Trigger response header properly', function() {
+core	test/core/headers.js	225	 it('should handle dot path in comma separated list HX-Trigger response header properly', function() {
+core	test/core/headers.js	243	 it('should handle a namespaced comma separated list HX-Trigger response header properly', function() {
+core	test/core/headers.js	261	 it('should handle HX-Retarget', function() {
+core	test/core/headers.js	272	 it('should handle HX-Retarget override back to this', function() {
+core	test/core/headers.js	283	 it('should handle report target:error when HX-Retarget invalid', function() {
+core	test/core/headers.js	303	 it('should handle HX-Reswap', function() {
+core	test/core/headers.js	312	 it('should handle HX-Reselect', function() {
+core	test/core/headers.js	322	 it('should handle HX-Reselect unset', function() {
+core	test/core/headers.js	332	 it('should handle simple string HX-Trigger-After-Swap response header properly w/ outerHTML swap', function() {
+core	test/core/headers.js	346	 it('should handle simple comma separated list HX-Trigger-After-Swap response header properly w/ outerHTML swap', function() {
+core	test/core/headers.js	366	 it('should handle simple string HX-Trigger-After-Settle response header properly w/ outerHTML swap', function() {
+core	test/core/headers.js	380	 it('should handle simple comma separated list HX-Trigger-After-Settle response header properly w/ outerHTML swap', function() {
+core	test/core/headers.js	400	 it('should change body content on HX-Location', function(done) {
+core	test/core/headers.js	413	 it('should push new Url on HX-Location', function(done) {
+core	test/core/headers.js	429	 it('should not push new Url on HX-Location if push Url false', function(done) {
+core	test/core/headers.js	445	 it('should push different Url on HX-Location if push Url is string', function(done) {
+core	test/core/headers.js	463	 it('should refresh page on HX-Refresh', function() {
+core	test/core/headers.js	474	 it('should update location.href on HX-Redirect', function() {
+core	test/core/headers.js	484	 it('request to restore history should include the HX-Request header when historyRestoreAsHxRequest true', function() {
+core	test/core/headers.js	493	 it('request to restore history should not include the HX-Request header when historyRestoreAsHxRequest false', function() {
+core	test/core/headers.js	504	 it('request history from server with error status code throws error event', function() {
+core	test/core/headers.js	519	 it('request to restore history should include the HX-History-Restore-Request header', function() {
+core	test/core/headers.js	528	 it('request to restore history should include the HX-Current-URL header', function() {
+core	test/core/headers.js	542	 it('does not crash or fire trigger when X-HX-Trigger header is present without HX-Trigger', function() {
+core	test/attributes/hx-headers.js	11	 it('basic hx-headers works', function() {
+core	test/attributes/hx-headers.js	22	 it('basic hx-headers works with braces', function() {
+core	test/attributes/hx-headers.js	33	 it('multiple hx-headers works', function() {
+core	test/attributes/hx-headers.js	45	 it('hx-headers can be on parents', function() {
+core	test/attributes/hx-headers.js	57	 it('hx-headers can override parents', function() {
+core	test/attributes/hx-headers.js	69	 it('hx-headers overrides inputs', function() {
+core	test/attributes/hx-headers.js	81	 it('basic hx-headers javascript: works', function() {
+core	test/attributes/hx-headers.js	92	 it('hx-headers works with braces', function() {
+core	test/attributes/hx-headers.js	103	 it('multiple hx-headers works with javascript', function() {
+core	test/attributes/hx-headers.js	115	 it('hx-headers can be on parents with javascript', function() {
+core	test/attributes/hx-headers.js	127	 it('hx-headers can override parents with javascript', function() {
+core	test/attributes/hx-headers.js	139	 it('hx-headers overrides inputs with javascript', function() {
+core	test/core/verbs.js	11	 it('handles basic posts properly', function() {
+core	test/core/verbs.js	19	 it('handles basic put properly', function() {
+core	test/core/verbs.js	27	 it('handles basic patch properly', function() {
+core	test/core/verbs.js	35	 it('handles basic delete properly', function() {
+core	test/attributes/hx-partial.js	11	 it('swaps partial with explicit hx-target', function() {
+core	test/attributes/hx-partial.js	20	 it('swaps partial with custom swap style', function() {
+core	test/attributes/hx-partial.js	29	 it('swaps main target and partial target when both present', function() {
+core	test/attributes/hx-partial.js	39	 it('does not swap main target when response contains only partial', function() {
+core	test/attributes/hx-partial.js	49	 it('does not swap main target when only whitespace and partial present', function() {
+core	test/attributes/hx-partial.js	59	 it('swaps both targets when empty element and partial present', function() {
+core	test/attributes/hx-partial.js	69	 it('swaps both targets when plain text and partial present', function() {
+core	test/attributes/hx-partial.js	79	 it('swaps partial to all elements matching a class selector', function() {
+core	test/attributes/hx-partial.js	90	 it('resolves closest selector relative to triggering element', function() {
+core	test/attributes/hx-partial.js	98	 it('executes script in partial', function() {
+core	test/attributes/hx-partial.js	109	 it('does not execute script in partial when allowScriptTags is false', function() {
+core	test/attributes/hx-partial.js	126	 it('template fallback form works identically', function() {
+core	test/attributes/hx-partial.js	135	 it('multiple partials in one response all execute', function() {
+core	test/attributes/hx-partial.js	147	 it('swaps partial using element id as implicit target', function() {
+core	test/attributes/hx-partial.js	156	 it('partial with no matching target does not throw', function() {
+core	test/attributes/hx-partial.js	164	 it('swaps partial content independently to each matched target', function() {
+core	test/attributes/hx-partial.js	180	 it('fires htmx:processTemplate for unknown hx-xxx tags allowing custom handling', function() {
+core	test/attributes/hx-partial.js	199	 it('partial initializes htmx attributes in swapped content', function() {
+core	test/core/internals.js	12	 it('makeFragment works with janky stuff', function() {
+core	test/core/internals.js	24	 it('makeFragment works with template wrapping', function() {
+core	test/core/internals.js	41	 it('makeFragment works with template wrapping and funky combos', function() {
+core	test/core/internals.js	52	 it('set header works with non-ASCII values', function() {
+core	test/core/internals.js	60	 it('handles parseInterval correctly', function() {
+core	test/core/internals.js	79	 it('tokenizes correctly', function() {
+core	test/core/internals.js	86	 it('tags respond correctly to shouldCancel', function() {
+core	test/core/internals.js	142	 it('unset properly unsets a given attribute', function() {
+core	test/core/internals.js	148	 it('unset properly unsets a given attribute on a parent', function() {
+core	test/core/internals.js	154	 it('unset does not unset a value below it in the hierarchy', function() {
+core	test/core/internals.js	160	 it('encoding values respects enctype on forms', function() {
+core	test/core/internals.js	166	 it('Calling onpopstate to trigger backup and restore of page triggers htmx:restored event', function() {
+core	test/core/internals.js	177	 it('scroll position is restored from history restore', function() {
+core	test/core/internals.js	184	 it('calling onpopstate with no htmx state not true calls original popstate', function() {
+core	test/core/internals.js	188	 it('getPathFromResponse returns paths when valid', function() {
+core	test/core/internals.js	195	 it('appendParam can process objects', function() {
+core	test/core/internals.js	204	 it('handleTitle falls back to setting document.title when no title head element', function() {
+core	test/core/internals.js	212	 it('without meta config getMetaConfig returns null', function() {
+core	test/core/internals.js	217	 it('internalAPI settleImmediately completes settle tasks', function() {
+core	test/attributes/hx-include.js	11	 it('By default an input includes itself', function() {
+core	test/attributes/hx-include.js	24	 it('non-GET includes closest form', function() {
+core	test/attributes/hx-include.js	37	 it('non-GET includes closest form and overrides values included that exist outside the form', function() {
+core	test/attributes/hx-include.js	53	 it('GET does not include closest form by default', function() {
+core	test/attributes/hx-include.js	66	 it('Single input not included twice when in form', function() {
+core	test/attributes/hx-include.js	79	 it('Two inputs are included twice when they have the same name', function() {
+core	test/attributes/hx-include.js	95	 it('Two inputs are included twice when in form when they have the same name', function() {
+core	test/attributes/hx-include.js	111	 it('Input not included twice when it explicitly refers to parent form', function() {
+core	test/attributes/hx-include.js	126	 it('Input can be referred to externally', function() {
+core	test/attributes/hx-include.js	139	 it('Input can be referred to externally and then via a form then it will only be included once', function() {
+core	test/attributes/hx-include.js	152	 it('checkbox can be referred to externally', function() {
+core	test/attributes/hx-include.js	165	 it('files input can be referred to externally', function() {
+core	test/attributes/hx-include.js	177	 it('properly handles multiple select input referred to externally', function() {
+core	test/attributes/hx-include.js	207	 it('properly handles multiple select input referred to externally and then via a form then it will only be included once', function() {
+core	test/attributes/hx-include.js	237	 it('Two inputs can be referred to externally', function() {
+core	test/attributes/hx-include.js	252	 it('A form can be referred to externally', function() {
+core	test/attributes/hx-include.js	269	 it('By default an input includes itself w/ data-* prefix', function() {
+core	test/attributes/hx-include.js	282	 it('If the element is not includeable, its descendant inputs are included', function() {
+core	test/attributes/hx-include.js	296	 it('The `closest` modifier can be used in the hx-include selector', function() {
+core	test/attributes/hx-include.js	311	 it('The `this` modifier can be used in the hx-include selector', function() {
+core	test/attributes/hx-include.js	326	 it('Multiple extended selectors can be used in hx-include', function() {
+core	test/attributes/hx-include.js	348	 it('hx-include processes extended selector in between standard selectors', function() {
+core	test/attributes/hx-include.js	370	 it('hx-include processes nested standard selectors correctly', function() {
+core	test/attributes/hx-include.js	394	 it('hx-include processes wrapped next/previous selectors correctly', function() {
+core	test/attributes/hx-include.js	418	 it('hx-include processes wrapped closest selector correctly', function() {
+core	test/attributes/hx-include.js	438	 it('`inherit` can be used to expand parent hx-include', function() {
+core	test/attributes/hx-include.js	456	 it('`inherit` can be used to expand multiple parents hx-include', function() {
+core	test/attributes/hx-include.js	478	 it('`inherit` chain breaks properly', function() {
+core	test/attributes/hx-include.js	500	 it('`inherit` syntax regex properly catches keyword', function() {
+core	test/core/config.js	12	 it('swaps normally with no config update', function() {
+core	test/core/config.js	49	 it('swap all config should swap everything', function() {
+core	test/core/config.js	93	 it('non mapped responseHandling config will not swap', function() {
+core	test/core/config.js	119	 it('can change the target of a given response code', function() {
+core	test/core/config.js	142	 it('throws targetError if you the target in responseHandling is invalid', function() {
+core	test/core/config.js	171	 it('can change the target to "this" in a given response code', function() {
+core	test/core/config.js	194	 it('can change the swap type of a given response code', function() {
+core	test/core/config.js	217	 it('can change the select of a given response code', function() {
+core	test/core/config.js	238	 it('can change if the title is ignored for a given response code', function() {
+core	test/core/config.js	261	 it('can change if error for a given response code', function() {
+core	test/core/config.js	288	 it('can trigger an event for a given response code', function() {
+core	test/core/extension-swap.js	34	 it('handleSwap: afterSwap and afterSettle triggered if extension defined on parent', function() {
+core	test/core/extension-swap.js	44	 it('handleSwap: new content is handled by htmx', function() {
+core	test/attributes/hx-swap.js	11	 it('swap innerHTML properly', function() {
+core	test/attributes/hx-swap.js	25	 it('swap textContent properly with HTML tags', function() {
+core	test/attributes/hx-swap.js	36	 it('swap textContent properly with HTML tags and text', function() {
+core	test/attributes/hx-swap.js	47	 it('swap textContent ignores OOB swaps', function() {
+core	test/attributes/hx-swap.js	61	 it('swap textContent properly with text', function() {
+core	test/attributes/hx-swap.js	72	 it('swap outerHTML properly', function() {
+core	test/attributes/hx-swap.js	86	 it('swap outerHTML on body falls back to innerHTML properly', function() {
+core	test/attributes/hx-swap.js	95	 it('swap beforebegin properly', function() {
+core	test/attributes/hx-swap.js	124	 it('swap afterbegin properly', function() {
+core	test/attributes/hx-swap.js	146	 it('swap afterbegin properly with no initial content', function() {
+core	test/attributes/hx-swap.js	168	 it('swap afterend properly', function() {
+core	test/attributes/hx-swap.js	197	 it('handles beforeend properly', function() {
+core	test/attributes/hx-swap.js	219	 it('handles beforeend properly with no initial content', function() {
+core	test/attributes/hx-swap.js	241	 it('properly parses various swap specifications', function() {
+core	test/attributes/hx-swap.js	291	 it('works with a swap delay', function(done) {
+core	test/attributes/hx-swap.js	303	 it('works immediately with no swap delay', function(done) {
+core	test/attributes/hx-swap.js	315	   it('works with transition:true', function(done) {
+core	test/attributes/hx-swap.js	329	 it('works with a settle delay', function(done) {
+core	test/attributes/hx-swap.js	341	 it('works with no settle delay', function(done) {
+core	test/attributes/hx-swap.js	359	 it('works with scroll:top', function(done) {
+core	test/attributes/hx-swap.js	383	 it('works with scroll:bottom', function(done) {
+core	test/attributes/hx-swap.js	407	 it('works with show:top', function(done) {
+core	test/attributes/hx-swap.js	423	 it('works with show:bottom', function(done) {
+core	test/attributes/hx-swap.js	439	 it('works with show:window:bottom', function(done) {
+core	test/attributes/hx-swap.js	454	 it('works with focus-scroll:true', function(done) {
+core	test/attributes/hx-swap.js	468	 it('swap outerHTML properly  w/ data-* prefix', function() {
+core	test/attributes/hx-swap.js	482	 it('swap none works properly', function() {
+core	test/attributes/hx-swap.js	491	 it('swap outerHTML does not trigger htmx:afterSwap on original element', function() {
+core	test/attributes/hx-swap.js	504	 it('swap delete works properly', function() {
+core	test/attributes/hx-swap.js	513	 it('in presence of bad swap spec, it uses the default swap strategy', function() {
+core	test/attributes/hx-swap.js	529	 it('hx-swap ignoreTitle works', function() {
+core	test/attributes/hx-swap.js	541	 it('swapError fires if swap throws exception', function() {
+core	test/core/perf.js	32	 it('history implementation should be fast', function() {
+core	test/core/perf.js	50	 it('history snapshot cleaning should be fast', function() {
+core	test/attributes/hx-history-elt.js	15	 it('content of hx-history-elt is used during history replacment', function() {
+core	test/attributes/hx-replace-url.js	21	 it('navigation should replace an element into the cache when true', function() {
+core	test/attributes/hx-replace-url.js	34	 it('should handle HX-Replace-Url response header', function() {
+core	test/core/shadowdom.js	58	 it('properly retrieves shadow root for extended selector', function() {
+core	test/core/shadowdom.js	66	 it('properly escapes shadow root for extended selector', function() {
+core	test/core/shadowdom.js	74	 it('properly retrives shadow root host for extended selector', function() {
+core	test/core/shadowdom.js	84	 it('issues a GET request on click and swaps content', function() {
+core	test/core/shadowdom.js	93	 it('processes inner content properly', function() {
+core	test/core/shadowdom.js	107	 it('handles swap outerHTML properly', function() {
+core	test/core/shadowdom.js	121	 it('handles beforebegin properly', function() {
+core	test/core/shadowdom.js	151	 it('handles afterbegin properly', function() {
+core	test/core/shadowdom.js	173	 it('handles afterbegin properly with no initial content', function() {
+core	test/core/shadowdom.js	195	 it('handles afterend properly', function() {
+core	test/core/shadowdom.js	225	 it('handles beforeend properly', function() {
+core	test/core/shadowdom.js	247	 it('handles beforeend properly with no initial content', function() {
+core	test/core/shadowdom.js	269	 it('handles hx-target properly', function() {
+core	test/core/shadowdom.js	280	 it('handles 204 NO CONTENT responses properly', function() {
+core	test/core/shadowdom.js	290	 it('handles 304 NOT MODIFIED responses properly', function() {
+core	test/core/shadowdom.js	319	 it('handles hx-trigger with non-default value', function() {
+core	test/core/shadowdom.js	329	 it('handles hx-trigger with load event', function() {
+core	test/core/shadowdom.js	337	 it('sets the content type of the request properly', function(done) {
+core	test/core/shadowdom.js	348	 it('issues two requests when clicked twice before response', function() {
+core	test/core/shadowdom.js	363	 it('issues two requests when clicked three times before response', function() {
+core	test/core/shadowdom.js	377	 it('properly handles hx-select for basic situation', function() {
+core	test/core/shadowdom.js	386	 it('properly handles hx-select for full html document situation', function() {
+core	test/core/shadowdom.js	394	 it('properly settles attributes on interior elements', function(done) {
+core	test/core/shadowdom.js	406	 it('properly settles attributes elements with single quotes in id', function(done) {
+core	test/core/shadowdom.js	418	 it('properly settles attributes elements with double quotes in id', function(done) {
+core	test/core/shadowdom.js	430	 it('properly handles multiple select input', function() {
+core	test/core/shadowdom.js	462	 it('properly handles multiple select input when "multiple" attribute is empty string', function() {
+core	test/core/shadowdom.js	494	 it('properly handles two multiple select inputs w/ same name', function() {
+core	test/core/shadowdom.js	534	 it('properly handles multiple email input', function() {
+core	test/core/shadowdom.js	560	 it('properly handles checkbox inputs', function() {
+core	test/core/shadowdom.js	636	 it('text nodes dont screw up settling via variable capture', function() {
+core	test/core/shadowdom.js	647	 it('script nodes evaluate', function() {
+core	test/core/shadowdom.js	663	 it('stand alone script nodes evaluate', function() {
+core	test/core/shadowdom.js	679	 it('script nodes can define global functions', function() {
+core	test/core/shadowdom.js	692	 it('child script nodes evaluate when children', function() {
+core	test/core/shadowdom.js	708	 it('child script nodes evaluate when first child', function() {
+core	test/core/shadowdom.js	724	 it('child script nodes evaluate when not explicitly marked javascript', function() {
+core	test/core/shadowdom.js	740	 it('script nodes do not evaluate when explicitly marked as something other than javascript', function() {
+core	test/core/shadowdom.js	756	 it('script nodes evaluate after swap', function() {
+core	test/core/shadowdom.js	773	 it('script node exceptions do not break rendering', function() {
+core	test/core/shadowdom.js	784	 it('allows empty verb values', function() {
+core	test/core/shadowdom.js	796	 it('allows blank verb values', function() {
+core	test/core/shadowdom.js	808	 it('input values are not settle swapped (causes flicker)', function() {
+core	test/core/shadowdom.js	817	 it('autofocus attribute works properly', function() {
+core	test/core/shadowdom.js	828	 it('autofocus attribute works properly w/ child', function() {
+core	test/core/shadowdom.js	839	 it('autofocus attribute works properly w/ true value', function() {
+core	test/core/shadowdom.js	850	 it('multipart/form-data encoding works', function() {
+core	test/core/shadowdom.js	866	 it('removed elements do not issue requests', function() {
+core	test/core/shadowdom.js	879	 it('title tags update title', function() {
+core	test/core/shadowdom.js	890	 it('svg title tags do not update title', function() {
+core	test/core/shadowdom.js	902	 it('first title tag outside svg title tags updates title', function() {
+core	test/core/shadowdom.js	915	 it('title update does not URL escape', function() {
+core	test/core/shadowdom.js	926	 it('by default 400 content is not swapped', function() {
+core	test/core/shadowdom.js	936	 it('400 content can be swapped if configured to do so', function() {
+core	test/core/shadowdom.js	953	 it('400 content can be retargeted if configured to do so', function() {
+core	test/core/shadowdom.js	972	 it('errors are triggered only on 400+', function() {
+core	test/core/shadowdom.js	993	 it('content can be modified if configured to do so', function() {
+core	test/core/shadowdom.js	1013	 it.skip('scripts w/ src attribute are properly loaded', function(done) {
+core	test/core/shadowdom.js	1029	 it('should load tags with colon in their names', function() {
+core	test/core/shadowdom.js	1039	 it('properly handles clicked submit button with a value inside a htmx form', function() {
+core	test/core/shadowdom.js	1056	 it('properly handles clicked submit input with a value inside a htmx form', function() {
+core	test/core/shadowdom.js	1073	 it('properly handles clicked submit button with a value inside a non-htmx form', function() {
+core	test/core/shadowdom.js	1090	 it('properly handles clicked submit input with a value inside a non-htmx form', function() {
+core	test/core/shadowdom.js	1107	 it('properly handles clicked submit button with a value outside a htmx form', function() {
+core	test/core/shadowdom.js	1124	 it('properly handles clicked submit input with a value outside a htmx form', function() {
+core	test/core/shadowdom.js	1141	 it('properly handles clicked submit button with a value stacking with regular input', function() {
+core	test/core/shadowdom.js	1168	 it('properly handles clicked submit input with a value stacking with regular input', function() {
+core	test/core/shadowdom.js	1195	 it('properly handles clicked submit button with a value inside a form, referencing another form', function() {
+core	test/core/shadowdom.js	1215	 it('properly handles clicked submit input with a value inside a form, referencing another form', function() {
+core	test/core/shadowdom.js	1235	 it('properly handles inputs external to form', function() {
+core	test/core/shadowdom.js	1257	 it('properly handles buttons with formmethod=dialog', function() {
+core	test/core/shadowdom.js	1271	 it('can associate submit buttons from outside a form with the current version of the form after swap', function() {
+core	test/core/shadowdom.js	1300	 it('can handle basic events w/ no other attributes', function() {
+core	test/core/shadowdom.js	1307	 it('can handle basic events w/ no other attributes in child', function() {
+core	test/core/shadowdom.js	1315	 it('can target shadow DOM Host and place content below web component', function() {
+core	test/core/shadowdom.js	1325	 it('can target global id outside shadow DOM and place content', function() {
+core	test/core/shadowdom.js	1335	 it('can target shadow DOM Host with outerHTML swap and replace it', function() {
+core	test/core/shadowdom.js	1345	 it('hx-sync works properly in shadow DOM', function() {
+core	test/core/shadowdom.js	1362	 it('can abort a request programmatically in shadow DOM', function() {
+core	test/core/shadowdom.js	1388	 it('hx-sync abort strategy works in shadow DOM', function() {
+core	test/attributes/hx-push-url.js	22	 it('navigation should push an element into the cache when true', function() {
+core	test/attributes/hx-push-url.js	35	 it('navigation should not push an element into the cache when false', function() {
+core	test/attributes/hx-push-url.js	48	 it('navigation should push an element into the cache when string', function() {
+core	test/attributes/hx-push-url.js	62	 it('restore should return old value', function() {
+core	test/attributes/hx-push-url.js	84	 it('history restore should not have htmx support classes in content', function() {
+core	test/attributes/hx-push-url.js	103	 it('cache should only store 10 entries', function() {
+core	test/attributes/hx-push-url.js	119	 it('cache miss should issue another GET', function() {
+core	test/attributes/hx-push-url.js	143	 it('cache miss should refresh when refreshOnHistoryMiss true', function() {
+core	test/attributes/hx-push-url.js	154	 it('navigation should push an element into the cache  w/ data-* prefix', function() {
+core	test/attributes/hx-push-url.js	165	 it('deals with malformed JSON in history cache when getting', function() {
+core	test/attributes/hx-push-url.js	171	 it('deals with malformed JSON in history cache when saving', function() {
+core	test/attributes/hx-push-url.js	178	 it('does not blow out cache when saving a URL twice', function() {
+core	test/attributes/hx-push-url.js	187	 it('setting history cache size to 0 clears cache', function() {
+core	test/attributes/hx-push-url.js	198	 it('history cache is LRU', function() {
+core	test/attributes/hx-push-url.js	211	 it('htmx:afterSettle is called when replacing outerHTML', function() {
+core	test/attributes/hx-push-url.js	229	 it('should include parameters on a get', function() {
+core	test/attributes/hx-push-url.js	248	 it('saveToHistoryCache should not throw', function() {
+core	test/attributes/hx-push-url.js	265	   it('when sessionStorage disabled history not saved fine', function() {
+core	test/attributes/hx-push-url.js	282	 it('normalizePath falls back to no normalization if path not valid URL', function() {
+core	test/attributes/hx-push-url.js	292	 it('history cache clears out disabled attribute', function() {
+core	test/attributes/hx-push-url.js	300	 it('ensure cache-busting parameter not pushed to history url', function() {
+core	test/attributes/hx-push-url.js	318	 it('ensure history pushState called', function() {
+core	test/attributes/hx-push-url.js	336	 it('should handle HX-Push response header', function() {
+core	test/attributes/hx-push-url.js	352	 it('should handle HX-Push-Url response header', function() {
+core	test/attributes/hx-push-url.js	368	 it('should ignore HX-Push-Url=false response header', function() {
+core	test/attributes/hx-push-url.js	384	 it('normalizes relative paths correctly', function() {
+core	test/attributes/hx-push-url.js	398	 it('normalizes paths with query strings correctly', function() {
+core	test/attributes/hx-push-url.js	408	 it('normalizes paths with trailing slashes', function() {
+core	test/attributes/hx-push-url.js	417	 it('boosted anchor should not push url when hx-push-url="false" on parent', function() {
+core	test/attributes/hx-push-url.js	434	 it('boosted anchor should not push url when hx-push-url="false" on parent with multiple links', function() {
+core	test/attributes/hx-push-url.js	454	 it('pushing url without anchor will retain the page anchor tag', function() {
+core	test/attributes/hx-put.js	11	 it('issues a PUT request', function() {
+core	test/attributes/hx-put.js	22	 it('issues a PUT request w/ data-* prefix', function() {
+core	test/core/events.js	12	 it('htmx:load fires properly', function() {
+core	test/core/events.js	29	 it('htmx:configRequest allows attribute addition', function() {
+core	test/core/events.js	48	 it('htmx:configRequest is also dispatched in kebab-case', function() {
+core	test/core/events.js	67	 it('events are only dispatched once if kebab and camel case match', function() {
+core	test/core/events.js	81	 it('events accept an options argument and the result works as expected', function() {
+core	test/core/events.js	96	 it('htmx:configRequest allows attribute removal', function() {
+core	test/core/events.js	115	 it('htmx:configRequest allows header tweaking', function() {
+core	test/core/events.js	134	 it('htmx:configRequest on form gives access to submit event', function() {
+core	test/core/events.js	164	 it('htmx:afterSwap is called when replacing outerHTML', function() {
+core	test/core/events.js	182	 it('htmx:afterSwap is called when replacing outerHTML, new line content', function() {
+core	test/core/events.js	200	 it('htmx:oobBeforeSwap is called before swap', function() {
+core	test/core/events.js	220	 it('htmx:oobBeforeSwap can abort a swap', function() {
+core	test/core/events.js	241	 it('htmx:oobBeforeSwap is not called on an oob miss', function() {
+core	test/core/events.js	259	 it('htmx:oobAfterSwap is called after swap', function() {
+core	test/core/events.js	279	 it('htmx:oobAfterSwap is not called on an oob miss', function() {
+core	test/core/events.js	297	 it('htmx:afterSettle is called once when replacing outerHTML', function() {
+core	test/core/events.js	315	 it('htmx:afterSettle is called once when replacing outerHTML with whitespace', function() {
+core	test/core/events.js	333	 it('htmx:afterSettle is called twice when replacing outerHTML with whitespace separated elements', function() {
+core	test/core/events.js	351	 it('htmx:afterSettle is called multiple times when doing OOB outerHTML swaps', function() {
+core	test/core/events.js	370	 it('htmx:afterRequest is called after a successful request', function() {
+core	test/core/events.js	388	 it('htmx:afterOnLoad is called after a successful request', function() {
+core	test/core/events.js	406	 it('htmx:afterRequest is called after a failed request', function() {
+core	test/core/events.js	424	 it('htmx:sendError is called after a failed request', function(done) {
+core	test/core/events.js	441	 it('htmx:afterRequest is called when replacing outerHTML', function() {
+core	test/core/events.js	459	 it('htmx:afterOnLoad is called when replacing outerHTML', function() {
+core	test/core/events.js	477	 it('htmx:beforeProcessNode is called when replacing outerHTML', function() {
+core	test/core/events.js	495	 it('htmx:beforeProcessNode allows htmx attribute tweaking', function() {
+core	test/core/events.js	514	 it('htmx:afterProcessNode is called after replacing outerHTML', function() {
+core	test/core/events.js	532	 it('htmx:afterRequest is called when targeting a parent div', function() {
+core	test/core/events.js	551	 it('adding an error in htmx:configRequest stops the request', function() {
+core	test/core/events.js	570	 it('preventDefault() in htmx:configRequest stops the request', function() {
+core	test/core/events.js	589	 it('preventDefault() in the htmx:beforeRequest event cancels the request', function() {
+core	test/core/events.js	608	 it('preventDefault() in the htmx:beforeOnLoad event cancels the swap', function() {
+core	test/core/events.js	628	 it("htmx:afterRequest event contains 'successful' and 'failed' properties indicating success after successful request", function() {
+core	test/core/events.js	649	 it("htmx:afterRequest event contains 'successful' and 'failed' properties indicating failure after failed request", function() {
+core	test/core/events.js	670	 it('htmx:confirm can cancel request', function() {
+core	test/core/events.js	694	 it('has updated target available when target set via htmx:beforeSwap', function() {
+core	test/core/events.js	719	 it('htmx:beforeSwap can override swap style using evt.detail.swapOverride and has final say on it', function() {
+core	test/core/events.js	743	 it('preventDefault() in htmx:historyCacheMiss stops the history request', function() {
+core	test/core/events.js	772	 it('htmx:historyCacheMissLoad event can update history swap', function() {
+core	test/core/events.js	807	 it('htmx:historyCacheMiss event can set custom request headers', function() {
+core	test/core/events.js	828	 it('preventDefault() in htmx:historyCacheHit stops the history action', function() {
+core	test/core/events.js	855	 it('htmx:historyCacheHit event can update history swap', function() {
+core	test/core/events.js	889	 it('htmx:targetError should include the hx-target value', function() {
+core	test/core/events.js	905	 it('htmx:targetError can include an inherited hx-target value', function() {
+core	test/attributes/hx-on-wildcard.js	11	 it('can handle basic events w/ no other attributes', function() {
+core	test/attributes/hx-on-wildcard.js	18	 it('can use dashes rather than colons', function() {
+core	test/attributes/hx-on-wildcard.js	25	 it('can modify a parameter via htmx:configRequest', function() {
+core	test/attributes/hx-on-wildcard.js	36	 it('can modify a parameter via htmx:configRequest with dashes', function() {
+core	test/attributes/hx-on-wildcard.js	47	 it('expands :: shorthand into htmx:', function() {
+core	test/attributes/hx-on-wildcard.js	58	 it('expands -- shorthand into htmx:', function() {
+core	test/attributes/hx-on-wildcard.js	69	 it('can cancel an event via preventDefault for htmx:config-request', function() {
+core	test/attributes/hx-on-wildcard.js	79	 it('can respond to data-hx-on', function() {
+core	test/attributes/hx-on-wildcard.js	90	 it('has the this symbol set to the element', function() {
+core	test/attributes/hx-on-wildcard.js	102	 it('can handle multi-line JSON', function() {
+core	test/attributes/hx-on-wildcard.js	116	 it('can handle multiple event handlers in the presence of multi-line JSON', function() {
+core	test/attributes/hx-on-wildcard.js	136	 it('should fire when triggered by load', function() {
+core	test/attributes/hx-on-wildcard.js	143	 it('should fire when triggered by revealed', function() {
+core	test/attributes/hx-on-wildcard.js	150	 it('de-initializes hx-on-* content properly', function() {
+core	test/attributes/hx-on-wildcard.js	176	 it('is not evaluated when allowEval is false', function() {
+core	test/attributes/hx-on-wildcard.js	194	 it('can handle being swapped using innerHTML', function() {
+core	test/attributes/hx-on-wildcard.js	222	 it('cleans up all handlers when the DOM updates', function() {
+core	test/core/security.js	11	 it('can disable a single elt', function() {
+core	test/core/security.js	20	 it('can disable a parent elt', function() {
+core	test/core/security.js	30	 it('can disable a child elt', function() {
+core	test/core/security.js	40	 it('can disable a single elt dynamically', function() {
+core	test/core/security.js	56	 it('can disable a single elt dynamically & enable it back', function() {
+core	test/core/security.js	78	 it('can disable a single a tag dynamically & enable it back with boost', function() {
+core	test/core/security.js	100	 it('can disable a single parent elt dynamically', function() {
+core	test/core/security.js	117	 it('can disable a single parent elt dynamically & enable it back', function() {
+core	test/core/security.js	140	 it('can make egress cross site requests when htmx.config.selfRequestsOnly is disabled', function(done) {
+core	test/core/security.js	155	 it('can make a real local data uri request when selfRequestOnly false', function(done) {
+core	test/core/security.js	173	 it('can disable hx-on on a single elt', function() {
+core	test/core/security.js	180	 it('can disable hx-on on a parent elt', function() {
+core	test/core/security.js	188	 it('can disable hx-on on a single elt dynamically', function() {
+core	test/core/security.js	201	 it('can disable hx-on on a parent elt dynamically', function() {
+core	test/core/security.js	215	 it("can't make egress cross site requests when htmx.config.selfRequestsOnly is true", function(done) {
+core	test/core/security.js	228	 it('can cancel egress request based on htmx:validateUrl event', function(done) {
+core	test/core/security.js	247	 it('can cancel egress request based on htmx:validateUrl event, sameHost is false', function(done) {
+core	test/core/security.js	268	 it('can cancel egress request based on htmx:validateUrl event and then allow a request', function(done) {
+core	test/core/security.js	292	 it('can disable script tag support with htmx.config.allowScriptTags', function() {
+core	test/attributes/hx-select-oob.js	11	 it('basic hx-select-oob works', function() {
+core	test/attributes/hx-select-oob.js	22	 it('multiple hx-select-oobs works', function() {
+core	test/attributes/hx-select-oob.js	38	 it('basic hx-select-oob ignores bad selector', function() {
+core	test/attributes/hx-request.js	11	 it('basic hx-request timeout works', function(done) {
+core	test/attributes/hx-request.js	28	 it('hx-request header works', function() {
+core	test/attributes/hx-indicator.js	11	 it('Indicator classes are properly put on element with no explicit indicator', function() {
+core	test/attributes/hx-indicator.js	20	 it('Indicator classes are properly put on element with explicit indicator', function() {
+core	test/attributes/hx-indicator.js	35	 it('Indicator classes are properly put on element with relative indicator', function() {
+core	test/attributes/hx-indicator.js	47	 it('Indicator classes are properly put on element with explicit indicator w/ data-* prefix', function() {
+core	test/attributes/hx-indicator.js	62	 it('allows closest syntax in hx-indicator', function() {
+core	test/attributes/hx-indicator.js	74	 it('is removed when initiating element is removed from the DOM', function() {
+core	test/attributes/hx-indicator.js	85	 it('allows this syntax in hx-indicator', function() {
+core	test/attributes/hx-indicator.js	97	 it('multiple requests with same indicator are handled properly', function() {
+core	test/attributes/hx-indicator.js	127	 it('`inherit` can be used to expand parent hx-indicator', function() {
+core	test/attributes/hx-indicator.js	145	 it('`inherit` can be used to expand multiple parents hx-indicator', function() {
+core	test/attributes/hx-indicator.js	168	 it('`inherit` chain breaks properly', function() {
+core	test/attributes/hx-get.js	11	 it('issues a GET request on click and swaps content', function() {
+core	test/attributes/hx-get.js	20	 it('GET does not include surrounding data by default', function() {
+core	test/attributes/hx-get.js	32	 it('GET on form includes its own data by default', function() {
+core	test/attributes/hx-get.js	43	 it('GET on form with existing parameters works properly', function() {
+core	test/attributes/hx-get.js	55	 it('GET on form with anchor works properly', function() {
+core	test/attributes/hx-get.js	67	 it('GET on form with anchor works properly and scrolls to anchor id', function() {
+core	test/attributes/hx-get.js	79	 it('issues a GET request on click and swaps content w/ data-* prefix', function() {
+core	test/attributes/hx-get.js	88	 it('does not include a cache-busting parameter when not enabled', function() {
+core	test/attributes/hx-get.js	105	 it('includes a cache-busting parameter when enabled w/ value "true" if no id on target', function() {
+core	test/attributes/hx-get.js	122	 it('includes a cache-busting parameter when enabled w/ the id of the target if there is one', function() {
+core	test/attributes/hx-boost.js	11	 it('handles basic anchor properly', function() {
+core	test/attributes/hx-boost.js	20	 it('handles basic form post properly', function() {
+core	test/attributes/hx-boost.js	29	 it('handles basic form post with button formaction properly', function() {
+core	test/attributes/hx-boost.js	38	 it('handles basic form post with button formmethod properly', function() {
+core	test/attributes/hx-boost.js	47	 it('handles basic form post properly w/ explicit action', function() {
+core	test/attributes/hx-boost.js	56	 it('handles basic form get properly', function() {
+core	test/attributes/hx-boost.js	65	 it('handles basic form with no explicit method property', function() {
+core	test/attributes/hx-boost.js	74	 it('does not boost forms with method="dialog"', function() {
+core	test/attributes/hx-boost.js	82	 it('handles basic anchor properly w/ data-* prefix', function() {
+core	test/attributes/hx-boost.js	91	 it('overriding default swap style does not effect boosting', function() {
+core	test/attributes/hx-boost.js	104	 it('anchors w/ explicit targets are not boosted', function() {
+core	test/attributes/hx-boost.js	110	 it('includes an HX-Boosted Header', function() {
+core	test/attributes/hx-boost.js	122	 it('form get w/ search params in action property excludes search params', function() {
+core	test/attributes/hx-boost.js	135	 it('form post w/ query params in action property uses full url', function() {
+core	test/attributes/hx-boost.js	147	 it('form get with an unset action properly submits', function() {
+core	test/attributes/hx-boost.js	159	 it('form get with no action properly clears existing parameters on submit', function() {
+core	test/attributes/hx-boost.js	184	 it('form get with an empty action properly clears existing parameters on submit', function() {
+core	test/attributes/hx-boost.js	210	   it('ctrlKey mouse click does not boost', function() {
+core	test/attributes/hx-swap-oob.js	15	 it('still finds an oob target still in the document when the triggering element is detached before the response arrives', function() {
+core	test/attributes/hx-swap-oob.js	27	   it('handles basic response properly with config ' + JSON.stringify(config), function() {
+core	test/attributes/hx-swap-oob.js	40	   it('oob swap works when the response has a body tag with config ' + JSON.stringify(config), function() {
+core	test/attributes/hx-swap-oob.js	53	   it('oob swap works when the response has html and body tags with config ' + JSON.stringify(config), function() {
+core	test/attributes/hx-swap-oob.js	66	   it('handles more than one oob swap properly with config ' + JSON.stringify(config), function() {
+core	test/attributes/hx-swap-oob.js	80	 it('handles remvoing hx-swap-oob tag', function() {
+core	test/attributes/hx-swap-oob.js	91	 it('handles remvoing data-hx-swap-oob tag', function() {
+core	test/attributes/hx-swap-oob.js	102	 it('handles no id match properly', function() {
+core	test/attributes/hx-swap-oob.js	110	 it('handles basic response properly w/ data-* prefix', function() {
+core	test/attributes/hx-swap-oob.js	120	 it('handles outerHTML response properly', function() {
+core	test/attributes/hx-swap-oob.js	131	 it('handles innerHTML response properly', function() {
+core	test/attributes/hx-swap-oob.js	142	 it('oob swaps can be nested in content with config {"allowNestedOobSwaps": true}', function() {
+core	test/attributes/hx-swap-oob.js	154	 it('oob swaps in nested content are ignored and stripped with config {"allowNestedOobSwaps": false}', function() {
+core	test/attributes/hx-swap-oob.js	165	 it('oob swaps can use selectors to match up', function() {
+core	test/attributes/hx-swap-oob.js	176	 it('swaps into all targets that match the selector (innerHTML)', function() {
+core	test/attributes/hx-swap-oob.js	189	 it('swaps into all targets that match the selector (outerHTML)', function() {
+core	test/attributes/hx-swap-oob.js	204	 it('oob swap delete works properly', function() {
+core	test/attributes/hx-swap-oob.js	213	 it('oob swap removes templates used for oob encapsulation only properly', function() {
+core	test/attributes/hx-swap-oob.js	225	 it('oob swap keeps templates not used for oob swap encapsulation', function() {
+core	test/attributes/hx-swap-oob.js	238	   it('oob swap supports table row in fragment along other oob swap elements with config ' + JSON.stringify(config), function() {
+core	test/attributes/hx-swap-oob.js	275	   it('handles oob target in web components with both inside shadow root and config ' + JSON.stringify(config), function() {
+core	test/attributes/hx-swap-oob.js	304	   it('handles oob target in web components with main target outside web component config ' + JSON.stringify(config), function() {
+core	test/attributes/hx-swap-oob.js	333	   it('handles global oob target in web components with main target inside web component config ' + JSON.stringify(config), function() {
+core	test/attributes/hx-swap-oob.js	362	 it('triggers htmx:oobErrorNoTarget when no targets found', function(done) {
+core	test/attributes/hx-swap-oob.js	379	 it('handles elements with IDs containing special characters properly', function() {
+core	test/attributes/hx-swap-oob.js	389	 it('handles one swap into multiple elements with the same ID properly', function() {
+core	test/attributes/hx-ext.js	71	 it('A simple extension is invoked properly', function() {
+core	test/attributes/hx-ext.js	82	 it('Extensions are merged properly', function() {
+core	test/attributes/hx-ext.js	103	 it('supports comma separated lists', function() {
+core	test/attributes/hx-ext.js	117	 it('A simple extension is invoked properly  w/ data-* prefix', function() {
+core	test/attributes/hx-ext.js	128	 it('A simple extension is invoked properly when an HX-Trigger event w/ a namespace fires', function() {
+core	test/attributes/hx-ext.js	139	 it('A simple extension is invoked properly for elements it specified in getSelectors', function() {
+core	test/attributes/hx-ext.js	151	 it('Extensions are ignored properly', function() {
+core	test/attributes/hx-ext.js	175	 it('oob swap via swap extension uses isInlineSwap correctly', function() {
+core	test/attributes/hx-ext.js	187	 it('isInlineSwap/handleSwap handling catches, logs and ignores exceptions in extension code', function() {
+core	test/attributes/hx-vals.js	11	 it('basic hx-vals works', function() {
+core	test/attributes/hx-vals.js	23	 it('basic hx-vals works with braces', function() {
+core	test/attributes/hx-vals.js	35	 it('multiple hx-vals works', function() {
+core	test/attributes/hx-vals.js	48	 it('Dynamic hx-vals using spread operator works', function() {
+core	test/attributes/hx-vals.js	65	 it('hx-vals can be on parents', function() {
+core	test/attributes/hx-vals.js	78	 it('hx-vals can override parents', function() {
+core	test/attributes/hx-vals.js	91	 it('hx-vals overrides inputs', function() {
+core	test/attributes/hx-vals.js	104	 it('hx-vals overrides hx-vars', function() {
+core	test/attributes/hx-vals.js	116	 it('basic hx-vals javascript: works', function() {
+core	test/attributes/hx-vals.js	128	 it('hx-vals works with braces', function() {
+core	test/attributes/hx-vals.js	140	 it('multiple hx-vals works with javascript', function() {
+core	test/attributes/hx-vals.js	153	 it('hx-vals can be on parents with javascript', function() {
+core	test/attributes/hx-vals.js	166	 it('hx-vals can override parents with javascript', function() {
+core	test/attributes/hx-vals.js	179	 it('hx-vals overrides inputs with javascript', function() {
+core	test/attributes/hx-vals.js	192	 it('hx-vals treats objects as JSON', function() {
+core	test/attributes/hx-vals.js	204	 it('basic hx-vals can be unset', function() {
+core	test/attributes/hx-vals.js	221	 it('basic hx-vals with braces can be unset', function() {
+core	test/attributes/hx-vals.js	238	 it('multiple hx-vals can be unset', function() {
+core	test/attributes/hx-vals.js	255	 it('unsetting hx-vals maintains input values', function() {
+core	test/attributes/hx-vals.js	272	 it('javascript: is not evaluated when allowEval is false', function() {
+core	test/attributes/hx-vals.js	295	 it('js: is not evaluated when allowEval is false', function() {
+core	test/attributes/hx-vals.js	318	 it('using js: with hx-vals has event available', function() {
+core	test/attributes/hx-vals.js	330	 it('using js: with hx-vals has event available when used with a delay', function(done) {
+core	test/attributes/hx-vals.js	344	 it('hx-vals works with null values', function() {
+core	test/attributes/hx-vals.js	356	 it('hx-vals works with object values', function() {
+core	test/attributes/hx-vals.js	368	 it('js: this refers to the element with the hx-vals attribute', function() {
+core	test/attributes/hx-prompt.js	11	 it('hx-prompt should set request header to prompt response', function() {
+core	test/attributes/hx-prompt.js	25	 it('hx-prompt that is cancled returns null and blocks the request', function() {
+core	test/attributes/hx-patch.js	11	 it('issues a PATCH request', function() {
+core	test/attributes/hx-patch.js	22	 it('issues a PATCH request w/ data-* prefix', function() {
+core	test/attributes/hx-target.js	11	 it('targets an adjacent element properly', function() {
+core	test/attributes/hx-target.js	20	 it('targets a parent element properly', function() {
+core	test/attributes/hx-target.js	29	 it('targets a `this` element properly', function() {
+core	test/attributes/hx-target.js	38	 it('targets a `closest` element properly', function() {
+core	test/attributes/hx-target.js	47	 it('targets a `closest` element properly w/ hyperscript syntax', function() {
+core	test/attributes/hx-target.js	56	 it('targets a `find` element properly', function() {
+core	test/attributes/hx-target.js	67	 it('targets a `find` element properly w/ hyperscript syntax', function() {
+core	test/attributes/hx-target.js	78	 it('targets an inner element properly', function() {
+core	test/attributes/hx-target.js	87	 it('targets an inner element properly w/ hyperscript syntax', function() {
+core	test/attributes/hx-target.js	96	 it('handles bad target gracefully', function() {
+core	test/attributes/hx-target.js	104	 it('targets an adjacent element properly w/ data-* prefix', function() {
+core	test/attributes/hx-target.js	113	 it('targets a `next` element properly', function() {
+core	test/attributes/hx-target.js	132	 it('targets a `next` element properly w/ hyperscript syntax', function() {
+core	test/attributes/hx-target.js	151	 it('targets a `previous` element properly', function() {
+core	test/attributes/hx-target.js	170	 it('targets a `previous` element properly w/ hyperscript syntax', function() {
+core	test/attributes/hx-target.js	189	 it('targets a `next` element properly without selector', function() {
+core	test/attributes/hx-target.js	208	 it('targets a `previous` element properly without selector', function() {
+core	test/attributes/hx-select.js	11	 it('properly handles a partial of HTML', function() {
+core	test/attributes/hx-select.js	20	 it('properly handles a full HTML document', function() {
+core	test/attributes/hx-select.js	29	 it('properly handles a full HTML document  w/ data-* prefix', function() {
+core	test/attributes/hx-preserve.js	11	 it('handles basic response properly', function() {
+core	test/attributes/hx-preserve.js	20	 it('handles preserved element that might not be existing', function() {
+core	test/attributes/hx-preserve.js	29	 it('preserved element should not be swapped if it lies outside of hx-select', function() {
+core	test/attributes/hx-preserve.js	38	 it('preserved element should not be swapped if it is part of a oob swap', function() {
+core	test/attributes/hx-preserve.js	49	 it('preserved element should not be swapped if it is part of a hx-select-oob swap', function() {
+core	test/attributes/hx-preserve.js	60	 it('preserved element should relocated unchanged if it is part of a oob swap targeting a different loction', function() {
+core	test/attributes/hx-preserve.js	72	 it('when moveBefore is disabled/missing preseved content is copied into fragment instead of pantry', function() {
+sse	src/sse/test/ext/sse.js	82	  it('correctly subscribes to events', function() {
+sse	src/sse/test/ext/sse.js	94	  it('correctly behaves when ignored', function() {
+sse	src/sse/test/ext/sse.js	106	  it('handles basic sse triggering', function() {
+sse	src/sse/test/ext/sse.js	127	  it('supports hx-trigger\'s multiple triggers syntax', function() {
+sse	src/sse/test/ext/sse.js	158	  it('does not trigger events that arent named', function() {
+sse	src/sse/test/ext/sse.js	179	  it('does not trigger events not on descendents', function() {
+sse	src/sse/test/ext/sse.js	199	  it('is closed after removal, hx-trigger', function() {
+sse	src/sse/test/ext/sse.js	215	  it('is closed after removal, hx-swap', function() {
+sse	src/sse/test/ext/sse.js	231	  it('is closed after removal with no close and activity, hx-trigger', function() {
+sse	src/sse/test/ext/sse.js	247	  it('is closed after close message from server', function() {
+sse	src/sse/test/ext/sse.js	261	  it('is closed after close message from server in nested content', function() {
+sse	src/sse/test/ext/sse.js	276	  it('is closed after close message from server, non-nested', function(){
+sse	src/sse/test/ext/sse.js	296	  it('is not listening for events after hx-swap element removed', function() {
+sse	src/sse/test/ext/sse.js	316	  it('is not listening for events after hx-trigger element removed', function() {
+sse	src/sse/test/ext/sse.js	340	  it('is closed after removal with no close and activity, sse-swap', function() {
+sse	src/sse/test/ext/sse.js	350	  it('swaps content properly on SSE swap', function() {
+sse	src/sse/test/ext/sse.js	366	  it('swaps swapped in content', function() {
+sse	src/sse/test/ext/sse.js	378	  it('works in a child of an hx-ext="sse" element', function() {
+sse	src/sse/test/ext/sse.js	388	  it('only adds sseEventSource to elements with sse-connect', function() {
+sse	src/sse/test/ext/sse.js	402	  it('triggers events with naked hx-trigger', function() {
+sse	src/sse/test/ext/sse.js	417	  it('initializes connections in swapped content', function() {
+sse	src/sse/test/ext/sse.js	433	  it('creates an eventsource on elements with sse-connect', function() {
+sse	src/sse/test/ext/sse.js	440	  it('raises htmx:sseBeforeMessage when receiving message from the server', function() {
+sse	src/sse/test/ext/sse.js	459	  it('cancels swap when htmx:sseBeforeMessage was cancelled', function() {
+sse	src/sse/test/ext/sse.js	481	  it('raises htmx:sseMessage when message was completely processed', function() {
+sse	src/sse/test/ext/sse.js	501	  it('handles sse reconnection', function() {
+sse	src/sse/test/ext/sse.js	540	  it('reconnection retry timeout properly increases over attempts', function() {
+sse	src/sse/test/ext/sse.js	647	  it('reconnection retry timeout properly resets on successful connection', function() {

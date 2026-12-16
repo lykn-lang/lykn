@@ -1,0 +1,10 @@
+;; Bad — const wrapper is invalid
+;; (for-of (const (array i v) (items:entries)) ...)
+;; Throws: "for-of requires binding, iterable, and body"
+
+;; Good — destructuring pattern directly
+(import "@lykn/consl" consl)
+
+(bind items #a("a" "b" "c"))
+(for-of (array i v) (items:entries)
+  (consl:log (template i ": " v)))

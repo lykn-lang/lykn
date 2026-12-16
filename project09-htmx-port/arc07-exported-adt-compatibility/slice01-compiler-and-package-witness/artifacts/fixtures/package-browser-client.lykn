@@ -1,0 +1,3 @@
+(import "@canopy/htmx-feasibility" (adt-witness))
+(bind result-element (document:get-element-by-id "adt-result"))
+(set! result-element:text-content (adt-witness))

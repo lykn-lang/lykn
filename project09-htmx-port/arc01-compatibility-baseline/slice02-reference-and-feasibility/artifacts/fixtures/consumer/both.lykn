@@ -1,0 +1,9 @@
+(import "@canopy/htmx-feasibility" (root-sentinel))
+(import "@canopy/htmx-feasibility/sse" (sse-sentinel))
+(exports consumer-result)
+
+(bind consumer-result (template "both-consumer:" root-sentinel ":" sse-sentinel))
+(if (and (= root-sentinel "root:sibling-helper-retained")
+         (= sse-sentinel "sse:sibling-helper-retained"))
+  (console:log consumer-result)
+  (throw (new Error "root, SSE, or sibling export mismatch")))

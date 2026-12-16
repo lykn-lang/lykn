@@ -1,0 +1,10 @@
+2:1: warning: unused binding 'x'
+  suggestion: prefix with underscore: _x
+import consl from "@lykn/consl";
+const x = 10;
+if (x > 5) {
+  const y = 20;
+  consl.log(x + y);
+} else {
+  consl.log(y);
+}

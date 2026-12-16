@@ -1,0 +1,5 @@
+{
+  "imports": {
+    "@lykn/consl": "./package/mod.js"
+  }
+}

@@ -1,0 +1,5 @@
+(import "@lykn/consl" consl)
+
+(bind counter (cell 0))
+(swap! counter (=> (n) (+ n 1)))
+(consl:log (express counter))  ;; → 1

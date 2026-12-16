@@ -1,0 +1,27 @@
+(bind cli-args Deno:args)
+(bind root (get cli-args 0))
+(bind port 8115)
+(bind esm-page
+  "<!doctype html><html><head><meta charset=\"utf-8\"><title>Lykn ADT ESM</title></head><body><main><h1>Lykn ADT ESM witness</h1><output id=\"adt-result\">waiting</output></main><script type=\"module\" src=\"/client-esm.js\"></script></body></html>")
+(bind classic-page
+  "<!doctype html><html><head><meta charset=\"utf-8\"><title>Lykn ADT classic</title></head><body><main><h1>Lykn ADT classic witness</h1><output id=\"adt-result\">waiting</output></main><script defer src=\"/client-classic.js\"></script></body></html>")
+
+(Deno:serve (obj :hostname "127.0.0.1" :port port)
+  (async (fn (:any request)
+    (bind url (new URL request:url))
+    (bind path url:pathname)
+    (cond
+      ((= path "/health") (new Response "ready"))
+      ((= path "/adt-esm")
+        (new Response esm-page
+          (obj :headers (new Headers #a(#a("content-type" "text/html; charset=utf-8"))))))
+      ((= path "/adt-classic")
+        (new Response classic-page
+          (obj :headers (new Headers #a(#a("content-type" "text/html; charset=utf-8"))))))
+      ((= path "/client-esm.js")
+        (new Response (await (Deno:read-text-file (template root "/target/consumer/adt-witness.esm.js")))
+          (obj :headers (new Headers #a(#a("content-type" "text/javascript; charset=utf-8"))))))
+      ((= path "/client-classic.js")
+        (new Response (await (Deno:read-text-file (template root "/target/consumer/adt-witness.classic.js")))
+          (obj :headers (new Headers #a(#a("content-type" "text/javascript; charset=utf-8"))))))
+      (:else (new Response "not found" (obj :status 404)))))))

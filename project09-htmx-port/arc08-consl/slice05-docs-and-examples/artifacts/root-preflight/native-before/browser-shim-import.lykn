@@ -1,0 +1,18 @@
+(import "browser/compiler.js" (run))
+
+(run "(console:log \"inline native baseline\")")
+
+(bind saw-module-error (cell false))
+(try
+  (run
+    "(import \"@lykn/consl\" consl)\n(consl:log \"unexpected inline import\")")
+  (catch error
+    (if (Object:is error:constructor SyntaxError)
+      (do
+        (reset! saw-module-error true)
+        (console:log error:message))
+      (throw error))))
+
+(if (not (express saw-module-error))
+  (throw (new Error "Expected the development shim to reject the static import."))
+  null)

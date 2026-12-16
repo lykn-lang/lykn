@@ -1,0 +1,9 @@
+(func double
+  :args (:number x)
+  :returns :number
+  :body (* x 2))
+(console:log (double 21))
+
+(bind items #a(1 2 3 4))
+(bind doubled (items:map (fn (:number x) (* x 2))))
+(console:log doubled)

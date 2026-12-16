@@ -1,0 +1,16 @@
+;; Bad — = is equality in surface lykn
+;; (class C ()
+;;   (constructor (x)
+;;     (= this:x x)))   ;; this === x, not this.x = x
+
+;; Good — assign for property assignment
+(import "@lykn/consl" consl)
+
+(class Counter ()
+  (constructor (initial)
+    (assign this:count initial))
+  (get-count ()
+    (return this:count)))
+
+(bind c (new Counter 42))
+(consl:log (c:get-count))

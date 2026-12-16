@@ -1,0 +1,20 @@
+2:1: warning: unused binding 'range'
+  suggestion: prefix with underscore: _range
+const lyknIntrinsicNumberIsNaN0 = Number.isNaN;
+const lyknIntrinsicTypeError0 = TypeError;
+import consl from "@lykn/consl";
+const range = function*(start, end) {
+  if (typeof start !== "number" || lyknIntrinsicNumberIsNaN0(start)) {
+    throw new lyknIntrinsicTypeError0("anonymous: arg 'start' expected number, got " + typeof start);
+  }
+  if (typeof end !== "number" || lyknIntrinsicNumberIsNaN0(end)) {
+    throw new lyknIntrinsicTypeError0("anonymous: arg 'end' expected number, got " + typeof end);
+  }
+  for (let i = start; i < end; i += 1) {
+    yield i;
+  }
+}
+;
+for (const n of range(0, 5)) {
+  consl.log(n);
+}

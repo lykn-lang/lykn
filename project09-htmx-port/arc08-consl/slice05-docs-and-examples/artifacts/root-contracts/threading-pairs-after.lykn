@@ -1,0 +1,12 @@
+(import "@lykn/consl" consl)
+(bind city "TULSA")
+(bind missing-city undefined)
+(bind v 42)
+(consl:log-lines
+  #a(
+    (template "city: " city)
+    (template "missing: " missing-city)))
+  (consl:log-lines
+    #a(
+      (template "value present: " v)
+      (template "doubled: " (* v 2))))

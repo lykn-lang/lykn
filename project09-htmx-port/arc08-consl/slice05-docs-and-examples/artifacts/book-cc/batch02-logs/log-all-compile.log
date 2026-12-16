@@ -1,0 +1,10 @@
+2:7: warning: unused binding 'log-all'
+  suggestion: prefix with underscore: _log-all
+const lyknIntrinsicTypeError0 = TypeError;
+import consl from "@lykn/consl";
+function logAll(level, ...messages) {
+  if (typeof level !== "string") {
+    throw new lyknIntrinsicTypeError0("logAll: arg 'level' expected string, got " + typeof level);
+  }
+  return consl.log(level, messages);
+}

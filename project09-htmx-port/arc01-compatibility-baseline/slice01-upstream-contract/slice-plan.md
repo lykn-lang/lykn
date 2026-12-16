@@ -2,14 +2,14 @@
 project: project09-htmx-port
 arc: arc01-compatibility-baseline
 status: preparation
-version: "1.1"
+version: "1.4"
 depends-on: []
 ---
 
 # Upstream contract
 
 Prepare a reproducible contract for **4.0.2 core and same-release SSE**, with
-hx-live's inputs and core dependencies identified separately for Arc07. Deliver
+hx-live's inputs and core dependencies identified separately for Arc10. Deliver
 the manifest/matrix and decisions needed to write bounded implementation
 assignments. The 2026-12-15 research/planning turn supplies a seed, not full
 slice completion or authority to run future feasibility experiments.
@@ -52,14 +52,22 @@ slice completion or authority to run future feasibility experiments.
    Separate later live inventory, including scope and morph hooks, from the
    core/SSE milestone. Do not turn excluded extension packages into translation
    obligations merely because their tests appear in the release tree.
-4. Map every retained Arc02 result/follow-up to v4 reuse, changed expectation,
-   removed v2-only behavior, or pending proof. Preserve compiler/ADT/consl
-   composition obligations at their original owners; no new mandatory consl
-   import or public ADT is inferred from retargeting.
+4. Map the Arc02 and Arc03 evidence and follow-ups to v4 reuse, changed
+   expectations, removed or separately extended behavior, or pending proof.
+   Include the v2 prompt environment limit and the absent-`hx-params` failure
+   in shadow roots. For v4, verify shadow-root form collection through the
+   real request context and inspect the optional prompt extension as a
+   possible extension-host control. Preserve the compiler, ADT and consl
+   obligations with their existing owners.
 5. Resolve package/API forms, cold imports, browser extension registration,
    useful declaration generation and tool-policy-compatible test reuse. Frame
    concrete host/compiler questions for Slice02. Existing useful fixtures can
    be adapted; avoid a new harness when the current one suffices.
+6. Define the standalone core/SSE consumer example and its exact acceptance
+   cells. Cover initialization and opt-in assets, a real request and fragment
+   swap, navigation refetch, ordinary error handling, and SSE connection
+   cleanup. Provide the corresponding template, header and event inventory to
+   Canopy's migration owner.
 
 Canopy work is an Operator-owned external migration. Keep the seed's handoff
 available without requiring a live Canopy audit, application edit or adoption
@@ -83,7 +91,10 @@ native CLI is direct invocation only; **no Python execution is authorized**.
 
 ## Version history
 
+- 2026-12-15 v1.4 — Retain Arc02/03 v2 evidence and pin v4 proof ownership.
+  Add a standalone public consumer example and classify the former prompt
+  and parameter-filter obligations against upstream 4.0.2.
 - 2026-12-15 v1.1 — Project v1.2 retarget, selected source research and
   release hashes, explicit original-draft supersession, external Canopy transfer
-  and separate Arc07 live inventory. No acceptance or execution inferred.
+  and separate live inventory (then proposed as Arc07).
 - 2026-12-13 v1.0 — Original 2.0.11/SSE 2.2.4/Canopy baseline preparation.

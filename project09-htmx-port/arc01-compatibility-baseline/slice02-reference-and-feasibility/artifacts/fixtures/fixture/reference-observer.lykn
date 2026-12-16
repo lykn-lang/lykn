@@ -1,0 +1,25 @@
+(bind body document:body)
+(bind http-status (document:get-element-by-id "http-status"))
+(bind sse-status (document:get-element-by-id "sse-status"))
+(bind sse-message (document:get-element-by-id "sse-message"))
+
+(body:add-event-listener "htmx:afterRequest"
+  (fn (:any _event)
+    (set! http-status:text-content "GET 200; waiting for selected swap")))
+
+(body:add-event-listener "htmx:afterSwap"
+  (fn (:any event)
+    (? (= event:detail:target:id "swap-target")
+      (set! http-status:text-content "GET 200; selected fragment swapped")
+      null)))
+
+(body:add-event-listener "htmx:sseOpen"
+  (fn (:any _event)
+    (set! sse-status:text-content "open")))
+
+(body:add-event-listener "htmx:sseClose"
+  (async (fn (:any event)
+    (bind observation-response (await (fetch "/observations-reference")))
+    (bind observations (await (observation-response:json)))
+    (set! sse-status:text-content
+      (template "closed; reason=" event:detail:type "; event requests=" observations:event-requests)))))

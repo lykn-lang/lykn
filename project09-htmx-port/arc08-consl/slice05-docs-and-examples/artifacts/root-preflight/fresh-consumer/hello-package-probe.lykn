@@ -1,0 +1,4 @@
+(import "@lykn/consl" consl)
+
+(bind greeting "Hello, World!")
+(consl:log greeting)

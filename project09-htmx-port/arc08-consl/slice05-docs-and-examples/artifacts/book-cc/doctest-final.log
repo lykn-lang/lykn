@@ -1,0 +1,65 @@
+Generated 16 test file(s) with 45 block(s) (0 skipped)
+running 6 tests from ./target/lykn/test/doctest/__Users__oubiwann__lab__cnbb__lykn-project09-arc08-slice05__src__part4__chapter18__3-object-methods_md.test.js
+/Users/oubiwann/lab/cnbb/lykn-project09-arc08-slice05/src/part4/chapter18/3-object-methods.md block 1 ... ok (7ms)
+/Users/oubiwann/lab/cnbb/lykn-project09-arc08-slice05/src/part4/chapter18/3-object-methods.md block 2 ... ok (1ms)
+/Users/oubiwann/lab/cnbb/lykn-project09-arc08-slice05/src/part4/chapter18/3-object-methods.md block 3 ... ok (498µs)
+/Users/oubiwann/lab/cnbb/lykn-project09-arc08-slice05/src/part4/chapter18/3-object-methods.md block 4 ... ok (543µs)
+/Users/oubiwann/lab/cnbb/lykn-project09-arc08-slice05/src/part4/chapter18/3-object-methods.md block 5 ... ok (541µs)
+/Users/oubiwann/lab/cnbb/lykn-project09-arc08-slice05/src/part4/chapter18/3-object-methods.md block 6 ... ok (515µs)
+running 2 tests from ./target/lykn/test/doctest/__Users__oubiwann__lab__cnbb__lykn-project09-arc08-slice05__src__part4__chapter18__4-prototypes_md.test.js
+/Users/oubiwann/lab/cnbb/lykn-project09-arc08-slice05/src/part4/chapter18/4-prototypes.md block 1 ... ok (6ms)
+/Users/oubiwann/lab/cnbb/lykn-project09-arc08-slice05/src/part4/chapter18/4-prototypes.md block 2 ... ok (2ms)
+running 4 tests from ./target/lykn/test/doctest/__Users__oubiwann__lab__cnbb__lykn-project09-arc08-slice05__src__part4__chapter19__5-iteration_md.test.js
+/Users/oubiwann/lab/cnbb/lykn-project09-arc08-slice05/src/part4/chapter19/5-iteration.md block 1 ... ok (6ms)
+/Users/oubiwann/lab/cnbb/lykn-project09-arc08-slice05/src/part4/chapter19/5-iteration.md block 2 ... ok (1ms)
+/Users/oubiwann/lab/cnbb/lykn-project09-arc08-slice05/src/part4/chapter19/5-iteration.md block 3 ... ok (1ms)
+/Users/oubiwann/lab/cnbb/lykn-project09-arc08-slice05/src/part4/chapter19/5-iteration.md block 4 ... ok (1ms)
+running 1 test from ./target/lykn/test/doctest/__Users__oubiwann__lab__cnbb__lykn-project09-arc08-slice05__src__part4__chapter21__1-iteration-protocol_md.test.js
+/Users/oubiwann/lab/cnbb/lykn-project09-arc08-slice05/src/part4/chapter21/1-iteration-protocol.md block 1 ... ok (6ms)
+running 3 tests from ./target/lykn/test/doctest/__Users__oubiwann__lab__cnbb__lykn-project09-arc08-slice05__src__part4__chapter21__4-genfn_md.test.js
+/Users/oubiwann/lab/cnbb/lykn-project09-arc08-slice05/src/part4/chapter21/4-genfn.md block 1 ... ok (8ms)
+/Users/oubiwann/lab/cnbb/lykn-project09-arc08-slice05/src/part4/chapter21/4-genfn.md block 2 ... ok (10ms)
+/Users/oubiwann/lab/cnbb/lykn-project09-arc08-slice05/src/part4/chapter21/4-genfn.md block 3 ... ok (2ms)
+running 5 tests from ./target/lykn/test/doctest/__Users__oubiwann__lab__cnbb__lykn-project09-arc08-slice05__src__part4__chapter22__1-map_md.test.js
+/Users/oubiwann/lab/cnbb/lykn-project09-arc08-slice05/src/part4/chapter22/1-map.md block 1 ... ok (6ms)
+/Users/oubiwann/lab/cnbb/lykn-project09-arc08-slice05/src/part4/chapter22/1-map.md block 2 ... ok (546µs)
+/Users/oubiwann/lab/cnbb/lykn-project09-arc08-slice05/src/part4/chapter22/1-map.md block 3 ... ok (1ms)
+/Users/oubiwann/lab/cnbb/lykn-project09-arc08-slice05/src/part4/chapter22/1-map.md block 4 ... ok (1ms)
+/Users/oubiwann/lab/cnbb/lykn-project09-arc08-slice05/src/part4/chapter22/1-map.md block 5 ... ok (1ms)
+running 4 tests from ./target/lykn/test/doctest/__Users__oubiwann__lab__cnbb__lykn-project09-arc08-slice05__src__part4__chapter22__2-set_md.test.js
+/Users/oubiwann/lab/cnbb/lykn-project09-arc08-slice05/src/part4/chapter22/2-set.md block 1 ... ok (6ms)
+/Users/oubiwann/lab/cnbb/lykn-project09-arc08-slice05/src/part4/chapter22/2-set.md block 2 ... ok (778µs)
+/Users/oubiwann/lab/cnbb/lykn-project09-arc08-slice05/src/part4/chapter22/2-set.md block 3 ... ok (1ms)
+/Users/oubiwann/lab/cnbb/lykn-project09-arc08-slice05/src/part4/chapter22/2-set.md block 4 ... ok (817µs)
+running 1 test from ./target/lykn/test/doctest/__Users__oubiwann__lab__cnbb__lykn-project09-arc08-slice05__src__part5__chapter24__6-lookaround_md.test.js
+/Users/oubiwann/lab/cnbb/lykn-project09-arc08-slice05/src/part5/chapter24/6-lookaround.md block 1 ... ok (8ms)
+running 1 test from ./target/lykn/test/doctest/__Users__oubiwann__lab__cnbb__lykn-project09-arc08-slice05__src__part5__chapter24__7-common-patterns_md.test.js
+/Users/oubiwann/lab/cnbb/lykn-project09-arc08-slice05/src/part5/chapter24/7-common-patterns.md block 1 ... ok (8ms)
+running 5 tests from ./target/lykn/test/doctest/__Users__oubiwann__lab__cnbb__lykn-project09-arc08-slice05__src__part5__chapter25__1-dates_md.test.js
+/Users/oubiwann/lab/cnbb/lykn-project09-arc08-slice05/src/part5/chapter25/1-dates.md block 1 ... ok (7ms)
+/Users/oubiwann/lab/cnbb/lykn-project09-arc08-slice05/src/part5/chapter25/1-dates.md block 2 ... ok (1ms)
+/Users/oubiwann/lab/cnbb/lykn-project09-arc08-slice05/src/part5/chapter25/1-dates.md block 3 ... ok (898µs)
+/Users/oubiwann/lab/cnbb/lykn-project09-arc08-slice05/src/part5/chapter25/1-dates.md block 4 ... ok (517µs)
+/Users/oubiwann/lab/cnbb/lykn-project09-arc08-slice05/src/part5/chapter25/1-dates.md block 5 ... ok (742µs)
+running 4 tests from ./target/lykn/test/doctest/__Users__oubiwann__lab__cnbb__lykn-project09-arc08-slice05__src__part5__chapter25__2-json_md.test.js
+/Users/oubiwann/lab/cnbb/lykn-project09-arc08-slice05/src/part5/chapter25/2-json.md block 1 ... ok (5ms)
+/Users/oubiwann/lab/cnbb/lykn-project09-arc08-slice05/src/part5/chapter25/2-json.md block 2 ... ok (4ms)
+/Users/oubiwann/lab/cnbb/lykn-project09-arc08-slice05/src/part5/chapter25/2-json.md block 3 ... ok (478µs)
+/Users/oubiwann/lab/cnbb/lykn-project09-arc08-slice05/src/part5/chapter25/2-json.md block 4 ... ok (1ms)
+running 1 test from ./target/lykn/test/doctest/__Users__oubiwann__lab__cnbb__lykn-project09-arc08-slice05__src__part5__chapter26__1-what-is-proxy_md.test.js
+/Users/oubiwann/lab/cnbb/lykn-project09-arc08-slice05/src/part5/chapter26/1-what-is-proxy.md block 1 ... ok (10ms)
+running 3 tests from ./target/lykn/test/doctest/__Users__oubiwann__lab__cnbb__lykn-project09-arc08-slice05__src__part5__chapter26__2-traps_md.test.js
+/Users/oubiwann/lab/cnbb/lykn-project09-arc08-slice05/src/part5/chapter26/2-traps.md block 1 ... ok (9ms)
+/Users/oubiwann/lab/cnbb/lykn-project09-arc08-slice05/src/part5/chapter26/2-traps.md block 2 ... ok (2ms)
+/Users/oubiwann/lab/cnbb/lykn-project09-arc08-slice05/src/part5/chapter26/2-traps.md block 3 ... ok (2ms)
+running 3 tests from ./target/lykn/test/doctest/__Users__oubiwann__lab__cnbb__lykn-project09-arc08-slice05__src__part5__chapter26__4-patterns_md.test.js
+/Users/oubiwann/lab/cnbb/lykn-project09-arc08-slice05/src/part5/chapter26/4-patterns.md block 1 ... ok (13ms)
+/Users/oubiwann/lab/cnbb/lykn-project09-arc08-slice05/src/part5/chapter26/4-patterns.md block 2 ... ok (1ms)
+/Users/oubiwann/lab/cnbb/lykn-project09-arc08-slice05/src/part5/chapter26/4-patterns.md block 3 ... ok (1ms)
+running 1 test from ./target/lykn/test/doctest/__Users__oubiwann__lab__cnbb__lykn-project09-arc08-slice05__src__part8__chapter36__5-cli_md.test.js
+/Users/oubiwann/lab/cnbb/lykn-project09-arc08-slice05/src/part8/chapter36/5-cli.md block 1 ... ok (23ms)
+running 1 test from ./target/lykn/test/doctest/__Users__oubiwann__lab__cnbb__lykn-project09-arc08-slice05__src__part8__chapter37__6-server_md.test.js
+/Users/oubiwann/lab/cnbb/lykn-project09-arc08-slice05/src/part8/chapter37/6-server.md block 1 ... ok (12ms)
+
+ok | 45 passed | 0 failed (763ms)
+

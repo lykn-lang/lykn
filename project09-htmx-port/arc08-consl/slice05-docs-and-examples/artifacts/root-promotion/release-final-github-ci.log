@@ -1,0 +1,644 @@
+Refreshing run status every 15 seconds. Press Ctrl+C to quit.
+
+* release/0.6.x CI · 49358274476
+Triggered via push about 1 minute ago
+
+JOBS
+* Rust + JS + lykn tests (ID 151897992891)
+  ✓ Set up job
+  ✓ Run actions/checkout@v5
+  ✓ Run dtolnay/rust-toolchain@1.97.0
+  ✓ Run denoland/setup-deno@v2
+  ✓ Run Swatinem/rust-cache@v2
+  ✓ Run make build
+  * Run make test
+  * Post Run Swatinem/rust-cache@v2
+  * Post Run denoland/setup-deno@v2
+  * Post Run actions/checkout@v5
+✓ Documentation tests in 1m2s (ID 151897993280)
+  ✓ Set up job
+  ✓ Run actions/checkout@v5
+  ✓ Run dtolnay/rust-toolchain@1.97.0
+  ✓ Run denoland/setup-deno@v2
+  ✓ Run Swatinem/rust-cache@v2
+  ✓ Run make build
+  ✓ Run make test-docs
+  ✓ Post Run Swatinem/rust-cache@v2
+  ✓ Post Run denoland/setup-deno@v2
+  ✓ Post Run actions/checkout@v5
+  ✓ Complete job
+✓ Lint in 47s (ID 151897993330)
+  ✓ Set up job
+  ✓ Run actions/checkout@v5
+  ✓ Run dtolnay/rust-toolchain@1.97.0
+  ✓ Run denoland/setup-deno@v2
+  ✓ Run Swatinem/rust-cache@v2
+  ✓ Run make build
+  ✓ Run make lint
+  ✓ Post Run Swatinem/rust-cache@v2
+  ✓ Post Run denoland/setup-deno@v2
+  ✓ Post Run actions/checkout@v5
+  ✓ Complete job
+* Layer 2: Rust integration tests (ID 151897993397)
+  ✓ Set up job
+  ✓ Run actions/checkout@v5
+  ✓ Run dtolnay/rust-toolchain@1.97.0
+  ✓ Run denoland/setup-deno@v2
+  ✓ Run Swatinem/rust-cache@v2
+  ✓ Run make fresh-artifacts
+  * Run cargo test --workspace --all-features -- --include-ignored
+  * Post Run Swatinem/rust-cache@v2
+  * Post Run denoland/setup-deno@v2
+  * Post Run actions/checkout@v5
+* Publishing pipeline tests (ID 151897993445)
+  ✓ Set up job
+  ✓ Run actions/checkout@v5
+  ✓ Run dtolnay/rust-toolchain@1.97.0
+  ✓ Run denoland/setup-deno@v2
+  ✓ Run Swatinem/rust-cache@v2
+  * Run make test-publishing
+  * Post Run Swatinem/rust-cache@v2
+  * Post Run denoland/setup-deno@v2
+  * Post Run actions/checkout@v5
+✓ Bundle size check (DD-37) in 20s (ID 151897993794)
+  ✓ Set up job
+  ✓ Run actions/checkout@v5
+  ✓ Run denoland/setup-deno@v2
+  ✓ Run make bundle-size-check
+  ✓ Post Run denoland/setup-deno@v2
+  ✓ Post Run actions/checkout@v5
+  ✓ Complete job
+Refreshing run status every 15 seconds. Press Ctrl+C to quit.
+
+* release/0.6.x CI · 49358274476
+Triggered via push about 1 minute ago
+
+JOBS
+* Rust + JS + lykn tests (ID 151897992891)
+  ✓ Set up job
+  ✓ Run actions/checkout@v5
+  ✓ Run dtolnay/rust-toolchain@1.97.0
+  ✓ Run denoland/setup-deno@v2
+  ✓ Run Swatinem/rust-cache@v2
+  ✓ Run make build
+  * Run make test
+  * Post Run Swatinem/rust-cache@v2
+  * Post Run denoland/setup-deno@v2
+  * Post Run actions/checkout@v5
+✓ Documentation tests in 1m2s (ID 151897993280)
+  ✓ Set up job
+  ✓ Run actions/checkout@v5
+  ✓ Run dtolnay/rust-toolchain@1.97.0
+  ✓ Run denoland/setup-deno@v2
+  ✓ Run Swatinem/rust-cache@v2
+  ✓ Run make build
+  ✓ Run make test-docs
+  ✓ Post Run Swatinem/rust-cache@v2
+  ✓ Post Run denoland/setup-deno@v2
+  ✓ Post Run actions/checkout@v5
+  ✓ Complete job
+✓ Lint in 47s (ID 151897993330)
+  ✓ Set up job
+  ✓ Run actions/checkout@v5
+  ✓ Run dtolnay/rust-toolchain@1.97.0
+  ✓ Run denoland/setup-deno@v2
+  ✓ Run Swatinem/rust-cache@v2
+  ✓ Run make build
+  ✓ Run make lint
+  ✓ Post Run Swatinem/rust-cache@v2
+  ✓ Post Run denoland/setup-deno@v2
+  ✓ Post Run actions/checkout@v5
+  ✓ Complete job
+* Layer 2: Rust integration tests (ID 151897993397)
+  ✓ Set up job
+  ✓ Run actions/checkout@v5
+  ✓ Run dtolnay/rust-toolchain@1.97.0
+  ✓ Run denoland/setup-deno@v2
+  ✓ Run Swatinem/rust-cache@v2
+  ✓ Run make fresh-artifacts
+  ✓ Run cargo test --workspace --all-features -- --include-ignored
+  ✓ Post Run Swatinem/rust-cache@v2
+  ✓ Post Run denoland/setup-deno@v2
+  * Post Run actions/checkout@v5
+✓ Publishing pipeline tests in 1m30s (ID 151897993445)
+  ✓ Set up job
+  ✓ Run actions/checkout@v5
+  ✓ Run dtolnay/rust-toolchain@1.97.0
+  ✓ Run denoland/setup-deno@v2
+  ✓ Run Swatinem/rust-cache@v2
+  ✓ Run make test-publishing
+  ✓ Post Run Swatinem/rust-cache@v2
+  ✓ Post Run denoland/setup-deno@v2
+  ✓ Post Run actions/checkout@v5
+  ✓ Complete job
+✓ Bundle size check (DD-37) in 20s (ID 151897993794)
+  ✓ Set up job
+  ✓ Run actions/checkout@v5
+  ✓ Run denoland/setup-deno@v2
+  ✓ Run make bundle-size-check
+  ✓ Post Run denoland/setup-deno@v2
+  ✓ Post Run actions/checkout@v5
+  ✓ Complete job
+Refreshing run status every 15 seconds. Press Ctrl+C to quit.
+
+* release/0.6.x CI · 49358274476
+Triggered via push about 2 minutes ago
+
+JOBS
+* Rust + JS + lykn tests (ID 151897992891)
+  ✓ Set up job
+  ✓ Run actions/checkout@v5
+  ✓ Run dtolnay/rust-toolchain@1.97.0
+  ✓ Run denoland/setup-deno@v2
+  ✓ Run Swatinem/rust-cache@v2
+  ✓ Run make build
+  * Run make test
+  * Post Run Swatinem/rust-cache@v2
+  * Post Run denoland/setup-deno@v2
+  * Post Run actions/checkout@v5
+✓ Documentation tests in 1m2s (ID 151897993280)
+  ✓ Set up job
+  ✓ Run actions/checkout@v5
+  ✓ Run dtolnay/rust-toolchain@1.97.0
+  ✓ Run denoland/setup-deno@v2
+  ✓ Run Swatinem/rust-cache@v2
+  ✓ Run make build
+  ✓ Run make test-docs
+  ✓ Post Run Swatinem/rust-cache@v2
+  ✓ Post Run denoland/setup-deno@v2
+  ✓ Post Run actions/checkout@v5
+  ✓ Complete job
+✓ Lint in 47s (ID 151897993330)
+  ✓ Set up job
+  ✓ Run actions/checkout@v5
+  ✓ Run dtolnay/rust-toolchain@1.97.0
+  ✓ Run denoland/setup-deno@v2
+  ✓ Run Swatinem/rust-cache@v2
+  ✓ Run make build
+  ✓ Run make lint
+  ✓ Post Run Swatinem/rust-cache@v2
+  ✓ Post Run denoland/setup-deno@v2
+  ✓ Post Run actions/checkout@v5
+  ✓ Complete job
+✓ Layer 2: Rust integration tests in 1m44s (ID 151897993397)
+  ✓ Set up job
+  ✓ Run actions/checkout@v5
+  ✓ Run dtolnay/rust-toolchain@1.97.0
+  ✓ Run denoland/setup-deno@v2
+  ✓ Run Swatinem/rust-cache@v2
+  ✓ Run make fresh-artifacts
+  ✓ Run cargo test --workspace --all-features -- --include-ignored
+  ✓ Post Run Swatinem/rust-cache@v2
+  ✓ Post Run denoland/setup-deno@v2
+  ✓ Post Run actions/checkout@v5
+  ✓ Complete job
+✓ Publishing pipeline tests in 1m30s (ID 151897993445)
+  ✓ Set up job
+  ✓ Run actions/checkout@v5
+  ✓ Run dtolnay/rust-toolchain@1.97.0
+  ✓ Run denoland/setup-deno@v2
+  ✓ Run Swatinem/rust-cache@v2
+  ✓ Run make test-publishing
+  ✓ Post Run Swatinem/rust-cache@v2
+  ✓ Post Run denoland/setup-deno@v2
+  ✓ Post Run actions/checkout@v5
+  ✓ Complete job
+✓ Bundle size check (DD-37) in 20s (ID 151897993794)
+  ✓ Set up job
+  ✓ Run actions/checkout@v5
+  ✓ Run denoland/setup-deno@v2
+  ✓ Run make bundle-size-check
+  ✓ Post Run denoland/setup-deno@v2
+  ✓ Post Run actions/checkout@v5
+  ✓ Complete job
+Refreshing run status every 15 seconds. Press Ctrl+C to quit.
+
+* release/0.6.x CI · 49358274476
+Triggered via push about 2 minutes ago
+
+JOBS
+* Rust + JS + lykn tests (ID 151897992891)
+  ✓ Set up job
+  ✓ Run actions/checkout@v5
+  ✓ Run dtolnay/rust-toolchain@1.97.0
+  ✓ Run denoland/setup-deno@v2
+  ✓ Run Swatinem/rust-cache@v2
+  ✓ Run make build
+  * Run make test
+  * Post Run Swatinem/rust-cache@v2
+  * Post Run denoland/setup-deno@v2
+  * Post Run actions/checkout@v5
+✓ Documentation tests in 1m2s (ID 151897993280)
+  ✓ Set up job
+  ✓ Run actions/checkout@v5
+  ✓ Run dtolnay/rust-toolchain@1.97.0
+  ✓ Run denoland/setup-deno@v2
+  ✓ Run Swatinem/rust-cache@v2
+  ✓ Run make build
+  ✓ Run make test-docs
+  ✓ Post Run Swatinem/rust-cache@v2
+  ✓ Post Run denoland/setup-deno@v2
+  ✓ Post Run actions/checkout@v5
+  ✓ Complete job
+✓ Lint in 47s (ID 151897993330)
+  ✓ Set up job
+  ✓ Run actions/checkout@v5
+  ✓ Run dtolnay/rust-toolchain@1.97.0
+  ✓ Run denoland/setup-deno@v2
+  ✓ Run Swatinem/rust-cache@v2
+  ✓ Run make build
+  ✓ Run make lint
+  ✓ Post Run Swatinem/rust-cache@v2
+  ✓ Post Run denoland/setup-deno@v2
+  ✓ Post Run actions/checkout@v5
+  ✓ Complete job
+✓ Layer 2: Rust integration tests in 1m44s (ID 151897993397)
+  ✓ Set up job
+  ✓ Run actions/checkout@v5
+  ✓ Run dtolnay/rust-toolchain@1.97.0
+  ✓ Run denoland/setup-deno@v2
+  ✓ Run Swatinem/rust-cache@v2
+  ✓ Run make fresh-artifacts
+  ✓ Run cargo test --workspace --all-features -- --include-ignored
+  ✓ Post Run Swatinem/rust-cache@v2
+  ✓ Post Run denoland/setup-deno@v2
+  ✓ Post Run actions/checkout@v5
+  ✓ Complete job
+✓ Publishing pipeline tests in 1m30s (ID 151897993445)
+  ✓ Set up job
+  ✓ Run actions/checkout@v5
+  ✓ Run dtolnay/rust-toolchain@1.97.0
+  ✓ Run denoland/setup-deno@v2
+  ✓ Run Swatinem/rust-cache@v2
+  ✓ Run make test-publishing
+  ✓ Post Run Swatinem/rust-cache@v2
+  ✓ Post Run denoland/setup-deno@v2
+  ✓ Post Run actions/checkout@v5
+  ✓ Complete job
+✓ Bundle size check (DD-37) in 20s (ID 151897993794)
+  ✓ Set up job
+  ✓ Run actions/checkout@v5
+  ✓ Run denoland/setup-deno@v2
+  ✓ Run make bundle-size-check
+  ✓ Post Run denoland/setup-deno@v2
+  ✓ Post Run actions/checkout@v5
+  ✓ Complete job
+Refreshing run status every 15 seconds. Press Ctrl+C to quit.
+
+* release/0.6.x CI · 49358274476
+Triggered via push about 2 minutes ago
+
+JOBS
+* Rust + JS + lykn tests (ID 151897992891)
+  ✓ Set up job
+  ✓ Run actions/checkout@v5
+  ✓ Run dtolnay/rust-toolchain@1.97.0
+  ✓ Run denoland/setup-deno@v2
+  ✓ Run Swatinem/rust-cache@v2
+  ✓ Run make build
+  * Run make test
+  * Post Run Swatinem/rust-cache@v2
+  * Post Run denoland/setup-deno@v2
+  * Post Run actions/checkout@v5
+✓ Documentation tests in 1m2s (ID 151897993280)
+  ✓ Set up job
+  ✓ Run actions/checkout@v5
+  ✓ Run dtolnay/rust-toolchain@1.97.0
+  ✓ Run denoland/setup-deno@v2
+  ✓ Run Swatinem/rust-cache@v2
+  ✓ Run make build
+  ✓ Run make test-docs
+  ✓ Post Run Swatinem/rust-cache@v2
+  ✓ Post Run denoland/setup-deno@v2
+  ✓ Post Run actions/checkout@v5
+  ✓ Complete job
+✓ Lint in 47s (ID 151897993330)
+  ✓ Set up job
+  ✓ Run actions/checkout@v5
+  ✓ Run dtolnay/rust-toolchain@1.97.0
+  ✓ Run denoland/setup-deno@v2
+  ✓ Run Swatinem/rust-cache@v2
+  ✓ Run make build
+  ✓ Run make lint
+  ✓ Post Run Swatinem/rust-cache@v2
+  ✓ Post Run denoland/setup-deno@v2
+  ✓ Post Run actions/checkout@v5
+  ✓ Complete job
+✓ Layer 2: Rust integration tests in 1m44s (ID 151897993397)
+  ✓ Set up job
+  ✓ Run actions/checkout@v5
+  ✓ Run dtolnay/rust-toolchain@1.97.0
+  ✓ Run denoland/setup-deno@v2
+  ✓ Run Swatinem/rust-cache@v2
+  ✓ Run make fresh-artifacts
+  ✓ Run cargo test --workspace --all-features -- --include-ignored
+  ✓ Post Run Swatinem/rust-cache@v2
+  ✓ Post Run denoland/setup-deno@v2
+  ✓ Post Run actions/checkout@v5
+  ✓ Complete job
+✓ Publishing pipeline tests in 1m30s (ID 151897993445)
+  ✓ Set up job
+  ✓ Run actions/checkout@v5
+  ✓ Run dtolnay/rust-toolchain@1.97.0
+  ✓ Run denoland/setup-deno@v2
+  ✓ Run Swatinem/rust-cache@v2
+  ✓ Run make test-publishing
+  ✓ Post Run Swatinem/rust-cache@v2
+  ✓ Post Run denoland/setup-deno@v2
+  ✓ Post Run actions/checkout@v5
+  ✓ Complete job
+✓ Bundle size check (DD-37) in 20s (ID 151897993794)
+  ✓ Set up job
+  ✓ Run actions/checkout@v5
+  ✓ Run denoland/setup-deno@v2
+  ✓ Run make bundle-size-check
+  ✓ Post Run denoland/setup-deno@v2
+  ✓ Post Run actions/checkout@v5
+  ✓ Complete job
+Refreshing run status every 15 seconds. Press Ctrl+C to quit.
+
+* release/0.6.x CI · 49358274476
+Triggered via push about 2 minutes ago
+
+JOBS
+* Rust + JS + lykn tests (ID 151897992891)
+  ✓ Set up job
+  ✓ Run actions/checkout@v5
+  ✓ Run dtolnay/rust-toolchain@1.97.0
+  ✓ Run denoland/setup-deno@v2
+  ✓ Run Swatinem/rust-cache@v2
+  ✓ Run make build
+  * Run make test
+  * Post Run Swatinem/rust-cache@v2
+  * Post Run denoland/setup-deno@v2
+  * Post Run actions/checkout@v5
+✓ Documentation tests in 1m2s (ID 151897993280)
+  ✓ Set up job
+  ✓ Run actions/checkout@v5
+  ✓ Run dtolnay/rust-toolchain@1.97.0
+  ✓ Run denoland/setup-deno@v2
+  ✓ Run Swatinem/rust-cache@v2
+  ✓ Run make build
+  ✓ Run make test-docs
+  ✓ Post Run Swatinem/rust-cache@v2
+  ✓ Post Run denoland/setup-deno@v2
+  ✓ Post Run actions/checkout@v5
+  ✓ Complete job
+✓ Lint in 47s (ID 151897993330)
+  ✓ Set up job
+  ✓ Run actions/checkout@v5
+  ✓ Run dtolnay/rust-toolchain@1.97.0
+  ✓ Run denoland/setup-deno@v2
+  ✓ Run Swatinem/rust-cache@v2
+  ✓ Run make build
+  ✓ Run make lint
+  ✓ Post Run Swatinem/rust-cache@v2
+  ✓ Post Run denoland/setup-deno@v2
+  ✓ Post Run actions/checkout@v5
+  ✓ Complete job
+✓ Layer 2: Rust integration tests in 1m44s (ID 151897993397)
+  ✓ Set up job
+  ✓ Run actions/checkout@v5
+  ✓ Run dtolnay/rust-toolchain@1.97.0
+  ✓ Run denoland/setup-deno@v2
+  ✓ Run Swatinem/rust-cache@v2
+  ✓ Run make fresh-artifacts
+  ✓ Run cargo test --workspace --all-features -- --include-ignored
+  ✓ Post Run Swatinem/rust-cache@v2
+  ✓ Post Run denoland/setup-deno@v2
+  ✓ Post Run actions/checkout@v5
+  ✓ Complete job
+✓ Publishing pipeline tests in 1m30s (ID 151897993445)
+  ✓ Set up job
+  ✓ Run actions/checkout@v5
+  ✓ Run dtolnay/rust-toolchain@1.97.0
+  ✓ Run denoland/setup-deno@v2
+  ✓ Run Swatinem/rust-cache@v2
+  ✓ Run make test-publishing
+  ✓ Post Run Swatinem/rust-cache@v2
+  ✓ Post Run denoland/setup-deno@v2
+  ✓ Post Run actions/checkout@v5
+  ✓ Complete job
+✓ Bundle size check (DD-37) in 20s (ID 151897993794)
+  ✓ Set up job
+  ✓ Run actions/checkout@v5
+  ✓ Run denoland/setup-deno@v2
+  ✓ Run make bundle-size-check
+  ✓ Post Run denoland/setup-deno@v2
+  ✓ Post Run actions/checkout@v5
+  ✓ Complete job
+Refreshing run status every 15 seconds. Press Ctrl+C to quit.
+
+* release/0.6.x CI · 49358274476
+Triggered via push about 3 minutes ago
+
+JOBS
+* Rust + JS + lykn tests (ID 151897992891)
+  ✓ Set up job
+  ✓ Run actions/checkout@v5
+  ✓ Run dtolnay/rust-toolchain@1.97.0
+  ✓ Run denoland/setup-deno@v2
+  ✓ Run Swatinem/rust-cache@v2
+  ✓ Run make build
+  * Run make test
+  * Post Run Swatinem/rust-cache@v2
+  * Post Run denoland/setup-deno@v2
+  * Post Run actions/checkout@v5
+✓ Documentation tests in 1m2s (ID 151897993280)
+  ✓ Set up job
+  ✓ Run actions/checkout@v5
+  ✓ Run dtolnay/rust-toolchain@1.97.0
+  ✓ Run denoland/setup-deno@v2
+  ✓ Run Swatinem/rust-cache@v2
+  ✓ Run make build
+  ✓ Run make test-docs
+  ✓ Post Run Swatinem/rust-cache@v2
+  ✓ Post Run denoland/setup-deno@v2
+  ✓ Post Run actions/checkout@v5
+  ✓ Complete job
+✓ Lint in 47s (ID 151897993330)
+  ✓ Set up job
+  ✓ Run actions/checkout@v5
+  ✓ Run dtolnay/rust-toolchain@1.97.0
+  ✓ Run denoland/setup-deno@v2
+  ✓ Run Swatinem/rust-cache@v2
+  ✓ Run make build
+  ✓ Run make lint
+  ✓ Post Run Swatinem/rust-cache@v2
+  ✓ Post Run denoland/setup-deno@v2
+  ✓ Post Run actions/checkout@v5
+  ✓ Complete job
+✓ Layer 2: Rust integration tests in 1m44s (ID 151897993397)
+  ✓ Set up job
+  ✓ Run actions/checkout@v5
+  ✓ Run dtolnay/rust-toolchain@1.97.0
+  ✓ Run denoland/setup-deno@v2
+  ✓ Run Swatinem/rust-cache@v2
+  ✓ Run make fresh-artifacts
+  ✓ Run cargo test --workspace --all-features -- --include-ignored
+  ✓ Post Run Swatinem/rust-cache@v2
+  ✓ Post Run denoland/setup-deno@v2
+  ✓ Post Run actions/checkout@v5
+  ✓ Complete job
+✓ Publishing pipeline tests in 1m30s (ID 151897993445)
+  ✓ Set up job
+  ✓ Run actions/checkout@v5
+  ✓ Run dtolnay/rust-toolchain@1.97.0
+  ✓ Run denoland/setup-deno@v2
+  ✓ Run Swatinem/rust-cache@v2
+  ✓ Run make test-publishing
+  ✓ Post Run Swatinem/rust-cache@v2
+  ✓ Post Run denoland/setup-deno@v2
+  ✓ Post Run actions/checkout@v5
+  ✓ Complete job
+✓ Bundle size check (DD-37) in 20s (ID 151897993794)
+  ✓ Set up job
+  ✓ Run actions/checkout@v5
+  ✓ Run denoland/setup-deno@v2
+  ✓ Run make bundle-size-check
+  ✓ Post Run denoland/setup-deno@v2
+  ✓ Post Run actions/checkout@v5
+  ✓ Complete job
+Refreshing run status every 15 seconds. Press Ctrl+C to quit.
+
+* release/0.6.x CI · 49358274476
+Triggered via push about 3 minutes ago
+
+JOBS
+* Rust + JS + lykn tests (ID 151897992891)
+  ✓ Set up job
+  ✓ Run actions/checkout@v5
+  ✓ Run dtolnay/rust-toolchain@1.97.0
+  ✓ Run denoland/setup-deno@v2
+  ✓ Run Swatinem/rust-cache@v2
+  ✓ Run make build
+  * Run make test
+  * Post Run Swatinem/rust-cache@v2
+  * Post Run denoland/setup-deno@v2
+  * Post Run actions/checkout@v5
+✓ Documentation tests in 1m2s (ID 151897993280)
+  ✓ Set up job
+  ✓ Run actions/checkout@v5
+  ✓ Run dtolnay/rust-toolchain@1.97.0
+  ✓ Run denoland/setup-deno@v2
+  ✓ Run Swatinem/rust-cache@v2
+  ✓ Run make build
+  ✓ Run make test-docs
+  ✓ Post Run Swatinem/rust-cache@v2
+  ✓ Post Run denoland/setup-deno@v2
+  ✓ Post Run actions/checkout@v5
+  ✓ Complete job
+✓ Lint in 47s (ID 151897993330)
+  ✓ Set up job
+  ✓ Run actions/checkout@v5
+  ✓ Run dtolnay/rust-toolchain@1.97.0
+  ✓ Run denoland/setup-deno@v2
+  ✓ Run Swatinem/rust-cache@v2
+  ✓ Run make build
+  ✓ Run make lint
+  ✓ Post Run Swatinem/rust-cache@v2
+  ✓ Post Run denoland/setup-deno@v2
+  ✓ Post Run actions/checkout@v5
+  ✓ Complete job
+✓ Layer 2: Rust integration tests in 1m44s (ID 151897993397)
+  ✓ Set up job
+  ✓ Run actions/checkout@v5
+  ✓ Run dtolnay/rust-toolchain@1.97.0
+  ✓ Run denoland/setup-deno@v2
+  ✓ Run Swatinem/rust-cache@v2
+  ✓ Run make fresh-artifacts
+  ✓ Run cargo test --workspace --all-features -- --include-ignored
+  ✓ Post Run Swatinem/rust-cache@v2
+  ✓ Post Run denoland/setup-deno@v2
+  ✓ Post Run actions/checkout@v5
+  ✓ Complete job
+✓ Publishing pipeline tests in 1m30s (ID 151897993445)
+  ✓ Set up job
+  ✓ Run actions/checkout@v5
+  ✓ Run dtolnay/rust-toolchain@1.97.0
+  ✓ Run denoland/setup-deno@v2
+  ✓ Run Swatinem/rust-cache@v2
+  ✓ Run make test-publishing
+  ✓ Post Run Swatinem/rust-cache@v2
+  ✓ Post Run denoland/setup-deno@v2
+  ✓ Post Run actions/checkout@v5
+  ✓ Complete job
+✓ Bundle size check (DD-37) in 20s (ID 151897993794)
+  ✓ Set up job
+  ✓ Run actions/checkout@v5
+  ✓ Run denoland/setup-deno@v2
+  ✓ Run make bundle-size-check
+  ✓ Post Run denoland/setup-deno@v2
+  ✓ Post Run actions/checkout@v5
+  ✓ Complete job
+✓ release/0.6.x CI · 49358274476
+Triggered via push about 3 minutes ago
+
+JOBS
+✓ Rust + JS + lykn tests in 3m30s (ID 151897992891)
+  ✓ Set up job
+  ✓ Run actions/checkout@v5
+  ✓ Run dtolnay/rust-toolchain@1.97.0
+  ✓ Run denoland/setup-deno@v2
+  ✓ Run Swatinem/rust-cache@v2
+  ✓ Run make build
+  ✓ Run make test
+  ✓ Post Run Swatinem/rust-cache@v2
+  ✓ Post Run denoland/setup-deno@v2
+  ✓ Post Run actions/checkout@v5
+  ✓ Complete job
+✓ Documentation tests in 1m2s (ID 151897993280)
+  ✓ Set up job
+  ✓ Run actions/checkout@v5
+  ✓ Run dtolnay/rust-toolchain@1.97.0
+  ✓ Run denoland/setup-deno@v2
+  ✓ Run Swatinem/rust-cache@v2
+  ✓ Run make build
+  ✓ Run make test-docs
+  ✓ Post Run Swatinem/rust-cache@v2
+  ✓ Post Run denoland/setup-deno@v2
+  ✓ Post Run actions/checkout@v5
+  ✓ Complete job
+✓ Lint in 47s (ID 151897993330)
+  ✓ Set up job
+  ✓ Run actions/checkout@v5
+  ✓ Run dtolnay/rust-toolchain@1.97.0
+  ✓ Run denoland/setup-deno@v2
+  ✓ Run Swatinem/rust-cache@v2
+  ✓ Run make build
+  ✓ Run make lint
+  ✓ Post Run Swatinem/rust-cache@v2
+  ✓ Post Run denoland/setup-deno@v2
+  ✓ Post Run actions/checkout@v5
+  ✓ Complete job
+✓ Layer 2: Rust integration tests in 1m44s (ID 151897993397)
+  ✓ Set up job
+  ✓ Run actions/checkout@v5
+  ✓ Run dtolnay/rust-toolchain@1.97.0
+  ✓ Run denoland/setup-deno@v2
+  ✓ Run Swatinem/rust-cache@v2
+  ✓ Run make fresh-artifacts
+  ✓ Run cargo test --workspace --all-features -- --include-ignored
+  ✓ Post Run Swatinem/rust-cache@v2
+  ✓ Post Run denoland/setup-deno@v2
+  ✓ Post Run actions/checkout@v5
+  ✓ Complete job
+✓ Publishing pipeline tests in 1m30s (ID 151897993445)
+  ✓ Set up job
+  ✓ Run actions/checkout@v5
+  ✓ Run dtolnay/rust-toolchain@1.97.0
+  ✓ Run denoland/setup-deno@v2
+  ✓ Run Swatinem/rust-cache@v2
+  ✓ Run make test-publishing
+  ✓ Post Run Swatinem/rust-cache@v2
+  ✓ Post Run denoland/setup-deno@v2
+  ✓ Post Run actions/checkout@v5
+  ✓ Complete job
+✓ Bundle size check (DD-37) in 20s (ID 151897993794)
+  ✓ Set up job
+  ✓ Run actions/checkout@v5
+  ✓ Run denoland/setup-deno@v2
+  ✓ Run make bundle-size-check
+  ✓ Post Run denoland/setup-deno@v2
+  ✓ Post Run actions/checkout@v5
+  ✓ Complete job

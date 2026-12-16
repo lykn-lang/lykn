@@ -1,0 +1,74 @@
+(bind port 8115)
+(bind root "/private/tmp/lykn-htmx-baseline.nAtBUK1S/feasibility")
+(bind upstream-core "/private/tmp/lykn-p09-inventory.oOHLoIhs/core/htmx.min.js")
+(bind upstream-sse "/private/tmp/lykn-p09-inventory.oOHLoIhs/sse/dist/sse.js")
+(bind reference-event-requests (cell 0))
+(bind lykn-event-requests (cell 0))
+
+(bind reference-page
+  "<!doctype html><html><head><meta charset=\"utf-8\"><title>HTMX reference</title><script src=\"/assets/htmx.min.js\"></script><script src=\"/assets/sse.js\"></script><script type=\"module\" src=\"/reference-observer.js\"></script></head><body><main><h1>Upstream reference</h1><button id=\"get-trigger\" hx-get=\"/fragment\" hx-target=\"#swap-target\" hx-select=\"#fragment-selected\" hx-swap=\"innerHTML\">Load fragment</button><output id=\"http-status\">idle</output><div id=\"swap-target\">initial target</div><aside id=\"swap-sibling\">sibling-untouched</aside><section hx-ext=\"sse\" sse-connect=\"/events-reference\" sse-close=\"terminal\"><output id=\"sse-status\">connecting</output><div id=\"sse-message\" sse-swap=\"sentinel\">waiting</div></section></main></body></html>")
+
+(bind lykn-page
+  "<!doctype html><html><head><meta charset=\"utf-8\"><title>Lykn interop</title><script type=\"module\" src=\"/client.js\"></script></head><body><main><h1>Lykn interop sentinel</h1><button id=\"get-trigger\">Load fragment</button><output id=\"http-status\">idle</output><div id=\"swap-target\">initial target</div><aside id=\"swap-sibling\">sibling-untouched</aside><section><output id=\"sse-status\">connecting</output><div id=\"sse-message\">waiting</div></section></main></body></html>")
+
+(bind lykn-classic-page
+  "<!doctype html><html><head><meta charset=\"utf-8\"><title>Lykn classic interop</title><script defer src=\"/client-classic.js\"></script></head><body><main><h1>Lykn classic interop sentinel</h1><button id=\"get-trigger\">Load fragment</button><output id=\"http-status\">idle</output><div id=\"swap-target\">initial target</div><aside id=\"swap-sibling\">sibling-untouched</aside><section><output id=\"sse-status\">connecting</output><div id=\"sse-message\">waiting</div></section></main></body></html>")
+
+(func events-response
+  :args (:any request-counter)
+  :returns :any
+  :body
+  (swap! request-counter (fn (:number count) (+ count 1)))
+  (console:log (template "EventSource request count: " (express request-counter)))
+  (new Response "event: sentinel\ndata: fixture-message-v1\n\nevent: terminal\ndata: terminal-close-v1\n\n"
+    (obj :headers (new Headers #a(#a("content-type" "text/event-stream; charset=utf-8") #a("cache-control" "no-cache"))))))
+
+(func observations-response
+  :args (:any request-counter)
+  :returns :any
+  :body
+  (new Response (JSON:stringify (obj :event-requests (express request-counter)))
+    (obj :headers (new Headers #a(#a("content-type" "application/json; charset=utf-8"))))))
+
+(Deno:serve (obj :hostname "127.0.0.1" :port port)
+  (async (fn (:any request)
+    (bind url (new URL request:url))
+    (bind path url:pathname)
+    (if (= path "/health")
+      (new Response "ready")
+      (if (= path "/reference")
+        (new Response reference-page
+          (obj :headers (new Headers #a(#a("content-type" "text/html; charset=utf-8")))))
+        (if (= path "/lykn")
+          (new Response lykn-page
+            (obj :headers (new Headers #a(#a("content-type" "text/html; charset=utf-8")))))
+          (if (= path "/lykn-classic")
+            (new Response lykn-classic-page
+              (obj :headers (new Headers #a(#a("content-type" "text/html; charset=utf-8")))))
+          (if (= path "/fragment")
+            (new Response "<div id=\"fragment-selected\">selected-fragment-v1</div><div id=\"fragment-decoy\">decoy-must-not-appear</div>"
+              (obj :headers (new Headers #a(#a("content-type" "text/html; charset=utf-8")))))
+            (if (= path "/events-reference")
+              (events-response reference-event-requests)
+              (if (= path "/events-lykn")
+                (events-response lykn-event-requests)
+                (if (= path "/observations-reference")
+                  (observations-response reference-event-requests)
+                  (if (= path "/observations-lykn")
+                    (observations-response lykn-event-requests)
+                (if (= path "/assets/htmx.min.js")
+                  (new Response (await (Deno:read-file upstream-core))
+                    (obj :headers (new Headers #a(#a("content-type" "text/javascript; charset=utf-8")))))
+                  (if (= path "/assets/sse.js")
+                    (new Response (await (Deno:read-file upstream-sse))
+                      (obj :headers (new Headers #a(#a("content-type" "text/javascript; charset=utf-8")))))
+                    (if (= path "/client.js")
+                      (new Response (await (Deno:read-text-file (template root "/target/lykn/build/htmx-fixture/browser.js")))
+                        (obj :headers (new Headers #a(#a("content-type" "text/javascript; charset=utf-8")))))
+                      (if (= path "/reference-observer.js")
+                        (new Response (await (Deno:read-text-file (template root "/target/lykn/build/htmx-fixture/reference-observer.js")))
+                          (obj :headers (new Headers #a(#a("content-type" "text/javascript; charset=utf-8")))))
+                        (if (= path "/client-classic.js")
+                          (new Response (await (Deno:read-text-file (template root "/evidence/bundles/browser-classic.iife.js")))
+                            (obj :headers (new Headers #a(#a("content-type" "text/javascript; charset=utf-8")))))
+                          (new Response "not found" (obj :status 404)))))))))))))))))))

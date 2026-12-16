@@ -1,0 +1,5 @@
+error: Uncaught (in promise) ReferenceError: notEQ is not defined
+  if (!notEQ(denominator, 0)) {
+  ^
+    at safeDivide (file:///private/tmp/lykn-arc08-doc-baseline.ZiaDZ0pw/target/root-native-before/contracts.js:34:3)
+    at file:///private/tmp/lykn-arc08-doc-baseline.ZiaDZ0pw/target/root-native-before/contracts.js:45:24

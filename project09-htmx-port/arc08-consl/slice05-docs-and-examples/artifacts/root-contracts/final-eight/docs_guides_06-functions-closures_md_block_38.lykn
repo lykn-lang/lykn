@@ -1,0 +1,13 @@
+;; Good — multi-clause: different behavior by arity/type
+(import "@lykn/consl" consl)
+
+(func greet
+  (:args (:string name)
+   :returns :string
+   :body (template "Hello, " name "!"))
+  (:args (:string greeting :string name)
+   :returns :string
+   :body (template greeting ", " name "!")))
+
+(consl:log (greet "world"))
+(consl:log (greet "Howdy" "world"))

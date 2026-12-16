@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "roots": [
+    "file:///private/tmp/lykn-htmx-baseline.nAtBUK1S/feasibility/consumer/out/none.js"
+  ],
+  "modules": [
+    {
+      "kind": "esm",
+      "local": "/private/tmp/lykn-htmx-baseline.nAtBUK1S/feasibility/consumer/out/none.js",
+      "size": 103,
+      "mediaType": "JavaScript",
+      "specifier": "file:///private/tmp/lykn-htmx-baseline.nAtBUK1S/feasibility/consumer/out/none.js"
+    }
+  ],
+  "redirects": {},
+  "npmPackages": {}
+}

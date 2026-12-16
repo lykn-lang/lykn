@@ -1,0 +1,4 @@
+2:1: warning: unused binding 'digits'
+  suggestion: prefix with underscore: _digits
+7:1: warning: unused binding 'date-rx'
+  suggestion: prefix with underscore: _date-rx

@@ -1,0 +1,8 @@
+(bind cli-args Deno:args)
+(bind expected (get cli-args 0))
+(bind actual-path (get cli-args 1))
+(bind actual (await (Deno:read-text-file actual-path)))
+(bind observed (actual:trim))
+(if (= observed expected)
+  (console:log "match")
+  (throw (new Error (template "expected '" expected "', observed '" observed "'"))))

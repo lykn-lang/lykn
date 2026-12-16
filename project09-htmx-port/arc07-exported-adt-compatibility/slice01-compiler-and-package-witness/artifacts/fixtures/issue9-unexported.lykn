@@ -1,0 +1,3 @@
+(type T (E :string a :number b))
+(func f :args (:any x) :body (match x ((E a b) (+ b 1))))
+(console:log (f (E "x" 41)))

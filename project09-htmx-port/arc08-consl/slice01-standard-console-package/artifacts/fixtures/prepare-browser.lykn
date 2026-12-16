@@ -1,0 +1,29 @@
+(bind
+  import-map
+  (await (Deno:read-text-file "./target/consumer/browser-import-map.json")))
+
+(bind
+  html
+  (template
+    "<!doctype html>\n"
+    "<html lang=\"en\">\n"
+    "<head>\n"
+    "<meta charset=\"utf-8\">\n"
+    "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n"
+    "<title>consl Arc08 Slice01 browser check</title>\n"
+    "<script type=\"importmap\">\n"
+    import-map
+    "\n</script>\n"
+    "</head>\n"
+    "<body>\n"
+    "<main>\n"
+    "<h1>consl-a08-s01 staged browser consumer</h1>\n"
+    "<p>Click Run checks after native console capture is ready.</p>\n"
+    "<button id=\"consl-run\" type=\"button\">Run checks</button>\n"
+    "<output id=\"consl-result\" aria-live=\"polite\">Ready: no calls have run.</output>\n"
+    "</main>\n"
+    "<script type=\"module\" src=\"/target/consumer/browser-client.js\"></script>\n"
+    "</body>\n"
+    "</html>\n"))
+
+(await (Deno:write-text-file "./target/consumer/index.html" html))

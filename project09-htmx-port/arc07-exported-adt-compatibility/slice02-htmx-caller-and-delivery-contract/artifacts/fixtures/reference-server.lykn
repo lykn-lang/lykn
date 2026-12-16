@@ -1,0 +1,58 @@
+(bind port 8116)
+(bind root "/private/tmp/lykn-p09-s02.yleHr9/target")
+(bind upstream-core (template root "/htmx.min.js"))
+(bind positive-requests (cell 0))
+(bind cancelled-requests (cell 0))
+
+(bind original-fragment
+  "<div id=\"fragment-selected\">original-selected-v1</div><div id=\"fragment-decoy\">original-decoy-must-not-appear</div>")
+
+(bind positive-page
+  "<!doctype html><html><head><meta charset=\"utf-8\"><title>htmx beforeSwap mutation oracle</title><script src=\"/assets/htmx.min.js\"></script><script type=\"module\" src=\"/assets/reference-observer.js\"></script></head><body><main><h1>htmx beforeSwap mutation oracle</h1><button id=\"run-response\" hx-get=\"/fragment-positive\" hx-target=\"#swap-target\" hx-select=\"#fragment-selected\" hx-swap=\"innerHTML swap:0ms settle:0ms\">Run response</button><output id=\"observer-status\">Loading observer</output><div id=\"swap-target\">initial-target</div><aside id=\"swap-sibling\">sibling-untouched</aside><h2>Final observation</h2><pre id=\"final-observation\">Waiting for one response</pre></main></body></html>")
+
+(bind cancelled-page
+  "<!doctype html><html><head><meta charset=\"utf-8\"><title>htmx beforeSwap cancellation oracle</title><script src=\"/assets/htmx.min.js\"></script><script type=\"module\" src=\"/assets/reference-observer.js\"></script></head><body><main><h1>htmx beforeSwap cancellation oracle</h1><button id=\"run-response\" hx-get=\"/fragment-cancelled\" hx-target=\"#swap-target\" hx-select=\"#fragment-selected\" hx-swap=\"innerHTML swap:0ms settle:0ms\">Run response</button><output id=\"observer-status\">Loading observer</output><div id=\"swap-target\">initial-target</div><aside id=\"swap-sibling\">sibling-untouched</aside><h2>Final observation</h2><pre id=\"final-observation\">Waiting for one response</pre></main></body></html>")
+
+(func html-response
+  :args (:string content)
+  :returns :object
+  :body
+  (new Response content
+    (obj :headers (new Headers #a(#a("content-type" "text/html; charset=utf-8"))))))
+
+(func json-response
+  :args (:any content)
+  :returns :object
+  :body
+  (new Response (JSON:stringify content)
+    (obj :headers (new Headers #a(#a("content-type" "application/json; charset=utf-8"))))))
+
+(Deno:serve (obj :hostname "127.0.0.1" :port port)
+  (async (fn (:any request)
+    (bind parsed-url (new URL request:url))
+    (bind path parsed-url:pathname)    (if (= path "/health")
+      (new Response "ready")
+      (if (= path "/positive")
+        (html-response positive-page)
+        (if (= path "/cancelled")
+          (html-response cancelled-page)
+          (if (= path "/assets/htmx.min.js")
+            (new Response (await (Deno:read-file upstream-core))
+              (obj :headers (new Headers #a(#a("content-type" "text/javascript; charset=utf-8")))))
+            (if (= path "/assets/reference-observer.js")
+              (new Response (await (Deno:read-text-file (template root "/reference-observer.js")))
+                (obj :headers (new Headers #a(#a("content-type" "text/javascript; charset=utf-8")))))
+              (if (= path "/fragment-positive")
+                (block
+                  (swap! positive-requests (fn (:number count) (+ count 1)))
+                  (return (new Response original-fragment
+                    (obj :headers (new Headers #a(#a("content-type" "text/html; charset=utf-8")))))))
+                (if (= path "/fragment-cancelled")
+                  (block
+                    (swap! cancelled-requests (fn (:number count) (+ count 1)))
+                    (return (new Response original-fragment
+                      (obj :headers (new Headers #a(#a("content-type" "text/html; charset=utf-8")))))))
+                  (if (= path "/counts")
+                    (json-response
+                      (obj :positive (express positive-requests) :cancelled (express cancelled-requests)))
+                    (new Response "not found" (obj :status 404)))))))))))))

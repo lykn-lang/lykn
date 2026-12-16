@@ -1,0 +1,4 @@
+error: Uncaught (in promise) ReferenceError: when is not defined
+when(true, console.log("it works"));
+^
+    at file:///private/tmp/lykn-arc08-doc-baseline.ZiaDZ0pw/target/lykn/run/target/root-native-before/paired/docs_guides_00-lykn-surface-forms_md_block_96.js:1:1

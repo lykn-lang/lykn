@@ -1,0 +1,10 @@
+;; test — boolean match
+(bind digits (regex "^\\d+$"))
+(console:log (digits:test "42"))
+(console:log (digits:test "hello"))
+
+;; exec — detailed match with groups
+(bind date-rx (regex "(\\d{4})-(\\d{2})-(\\d{2})"))
+(bind m (date-rx:exec "2026-04-15"))
+(console:log (get m 0))
+(console:log (get m 1))

@@ -1,0 +1,17 @@
+(import "@lykn/consl" consl)
+
+(consl:log "ready")
+(consl:warn "retrying" 2)
+(consl:log-lines #a("first" "second"))
+(func format-value
+  (:args (:string value)
+   :returns :string
+   :body (+ "\"" value "\""))
+  (:args (:number value)
+   :returns :string
+   :body (+ "" value))
+  (:args (:boolean value)
+   :returns :string
+   :body (if value "true" "false")))
+
+(consl:log-lines-with format-value #a("hello" 42 true))

@@ -1,0 +1,10 @@
+(import "@lykn/consl" consl)
+
+(bind user (obj :name "Duncan" :age 42))
+(consl:log-lines #a(user:name user:age))
+
+(bind updated (assoc user :age 43))
+(consl:log updated:age)
+
+(bind items #a(1 2 3))
+(consl:log (conj items 4))

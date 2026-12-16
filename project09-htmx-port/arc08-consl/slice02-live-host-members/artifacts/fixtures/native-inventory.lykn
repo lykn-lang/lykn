@@ -1,0 +1,12 @@
+(console:log "runtime" Deno:version:deno)
+(console:log "own-keys" (Reflect:own-keys console))
+(console:log "own-descriptors" (Object:get-own-property-descriptors console))
+(console:log "prototype" (Object:get-prototype-of console))
+(for-of key (array "__proto__" "toString" "valueOf" "indentLevel" "createTask" "absent-consl-a08-s02")
+  (console:log "lookup" key
+    (Reflect:has console key)
+    (Object:hasOwn console key)
+    (Reflect:get console key console)
+    (Reflect:get (Object:get-own-property-descriptors console) key)))
+(console:log "own-symbols" (Array:from (Reflect:own-keys console)
+  (fn (:any key) (if (= (js:typeof key) "symbol") (String key) undefined))))

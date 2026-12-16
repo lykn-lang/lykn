@@ -1,0 +1,27 @@
+consl-a08-s03 raw begin
+literal %s
+42
+true
+{ probe: 7 }
+consl-a08-s03 first physical line
+second physical line
+consl-a08-s03 raw end
+consl-a08-s03 formatted begin
+"hello"
+42
+true
+consl-a08-s03 formatted end
+consl-a08-s03 empty begin
+consl-a08-s03 empty end
+consl-a08-s03 yield alpha
+consl-a08-s03 format alpha
+consl-a08-s03 log alpha
+consl-a08-s03 yield beta
+consl-a08-s03 format beta
+consl-a08-s03 log beta
+consl-a08-s03 iteration done
+consl-a08-s03 formatter prior log
+consl-a08-s03 formatter iterator closed
+consl-a08-s03 iterator prior log
+consl-a08-s03 failing iterator closed
+PASS: both staged helpers; unary formatting; iterator order and cleanup; exact errors

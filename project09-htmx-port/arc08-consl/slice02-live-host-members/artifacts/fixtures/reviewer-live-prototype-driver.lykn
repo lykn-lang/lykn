@@ -1,0 +1,9 @@
+(bind prototype-before (Reflect:get-prototype-of console))
+(await (dynamic-import "./live-deno.js"))
+(bind prototype-after (Reflect:get-prototype-of console))
+(if (not (Object:is prototype-before prototype-after))
+  (throw (new Error "native console prototype changed across the live-data fixture")))
+(await
+  (Deno:write-text-file
+    "/private/tmp/lykn-p09-consl-s02-review-luna/live-prototype-result.txt"
+    "PASS: exact root live-data fixture restored data state and retained native console prototype"))

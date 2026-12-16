@@ -102,7 +102,7 @@ Hands-on plugin UAT is held by Duncan until the conversion/guidance are ready.
 | [#6 cache wrapper](https://github.com/lykn-lang/lykn/issues/6) | [Arc01 dependency lifecycle, DL-02](arc01-dependency-lifecycle/ledger.md): an explicit optional-wrapper disposition, and usable delivery if adopted | Accepted add-time cache preparation; lock interaction must be explicit |
 | [#7 project locks](https://github.com/lykn-lang/lykn/issues/7) | [Arc01 dependency lifecycle, DL-01](arc01-dependency-lifecycle/ledger.md): reproducible project dependency contract | Exact direct pins/deno.lock are inputs, not complete lifecycle proof |
 | [#9 exported ADT bindings](https://github.com/lykn-lang/lykn/issues/9) | [Slice03 exported ADT pattern bindings](slice03-exported-adt-pattern-bindings/slice-plan.md) | The regression is on `release/0.6.x` at `0ad98903`. The integrated local gate and all six GitHub CI jobs passed. GitHub closed the issue as completed. [Release and CI receipt](slice03-exported-adt-pattern-bindings/artifacts/reproduction-and-verification.md#release-integration-and-ci-2026-12-13) |
-| [#10 formatter layout](https://github.com/lykn-lang/lykn/issues/10) | [Slice05 formatter layout](slice05-formatter-layout/slice-plan.md): readable stable layouts and explicit width policy | Coordinate P07 authoring feedback; formatting policy not yet approved |
+| [#10 formatter layout](https://github.com/lykn-lang/lykn/issues/10) | [Slice05 formatter layout](slice05-formatter-layout/slice-plan.md): readable stable layouts and explicit width policy | Reviewed corpus and runtime baseline are pinned. Source preservation and width/configuration design remain open. Coordinate P07 authoring feedback. |
 | [#11 source imports](https://github.com/lykn-lang/lykn/issues/11) | [Slice04 source-module imports](slice04-source-module-imports/slice-plan.md) | Same-member source suffix resolution is integrated into `release/0.6.x` at `f0504067`. [Evidence](slice04-source-module-imports/cdc-verification.md) |
 | [#12 tail try](https://github.com/lykn-lang/lykn/issues/12) | [Slice06 tail-try contract](slice06-tail-try-contract/slice-plan.md): implicit function-tail values with bounded settled contract checks | Integrated/pushed release8f04d527; independent full gates and all six [CI jobs](https://github.com/lykn-lang/lykn/actions/runs/49461314485) passed; GitHub CLOSED/COMPLETED. Own planning published/verified, all5 TT rows done. [Evidence](slice06-tail-try-contract/cdc-verification.md) |
 | [#13 one-arm if in fn](https://github.com/lykn-lang/lykn/issues/13) | [Slice08 statement-only anonymous function bodies](slice08-fn-statement-body/slice-plan.md) | Integrated at `78ffea1d` on `release/0.6.x`. The integrated gate and all six CI jobs passed, and GitHub closed #13 as completed. [Release and CI receipt](slice08-fn-statement-body/artifacts/delivery-verification.md#release-integration-and-github-ci) |
@@ -116,6 +116,26 @@ published/verified. Separate book/package-release gates retain their owners.
 Arc01's optional-cache decision can proceed without implementing a new lock
 format. Arc02 is deliberately later than the 0.6.0 release; no date is promised.
 Numbers identify documents, not a mandatory execution sequence.
+
+## Parallel handoff for Project 09
+
+2026-12-13: the Operator asked to line up #11, #9 and #10 while Project 09
+starts its upstream inventory. The issue slices below own their existing
+acceptance contracts. [Project 09 ticket assessment and gate](../project09-htmx-port/project-plan.md#open-lykn-tickets-and-parallel-work)
+records where their results are consumed.
+
+| Issue | Prepared source lane | Isolate or coordinate |
+| --- | --- | --- |
+| #11 | [Source-module imports](slice04-source-module-imports/slice-plan.md#parallel-handoff-for-project-09) | Build, run and dist resolution. Own package-routing edits and stage tests in the assigned checkout. |
+| #9 | [Exported ADT pattern bindings](slice03-exported-adt-pattern-bindings/slice-plan.md#parallel-handoff-for-project-09) | Native/public compiler and paired pattern fixtures. Coordinate shared compiler work with Project 03 before dispatch. |
+| #10 | [Formatter layout](slice05-formatter-layout/slice-plan.md#parallel-handoff-for-project-09) | Formatter and golden tests. Settle layout/width policy and coordinate only the required shared CLI/config edits. |
+
+At dispatch, refresh the accepted source baseline and current worktrees, use
+separate non-default task branches and build directories, and assign one
+writer per lane. Choose one owner for any overlapping `main.rs`, config or
+crate-wide integration edits. Independently verify each candidate, then rerun
+affected build and fixture checks on the composed source. These are prepared
+handoffs. Issue assignments and source integration use their own scope.
 
 ## Delivery, verification and closure contract
 
@@ -160,6 +180,20 @@ current member sources, and replacement JavaScript supplies its authored
 bytes even with an older timestamp. The integrated head passed
 `make check` and all six GitHub CI jobs.
 [Release and CI receipt](slice07-live-dist-outputs/artifacts/reproduction-and-verification.md#release-integration-and-ci-2026-12-13)
+
+Build-cache pruning remains a separate policy. It must distinguish
+versioned inputs and explicitly compiled files if re-entered.
+
+Project 09's [v2 feasibility proof](../project09-htmx-port/arc01-compatibility-baseline/slice02-reference-and-feasibility/closing-report.md)
+verified the source specifier `./helper.js` and a fresh Deno consumer of
+root and `./sse`. Arc01 will recheck the package boundary for 4.0.2.
+
+## Same-module ADT field binding
+
+Slice03 verified typed-field matching for both inline exported and local
+ADT declarations. The regression protects native and public consumers.
+Qualified ADTs and the module-interface plans own their identity and
+cross-module contracts. [Slice03 close](slice03-exported-adt-pattern-bindings/closing-report.md)
 
 ## Intake and programme definition of done
 

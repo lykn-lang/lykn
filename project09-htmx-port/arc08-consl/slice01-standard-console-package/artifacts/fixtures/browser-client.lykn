@@ -1,0 +1,58 @@
+(import "@lykn/consl" consl)
+
+(bind result (document:get-element-by-id "consl-result"))
+
+(bind run-button (document:get-element-by-id "consl-run"))
+
+(func
+  run-checks
+  :body
+  (try
+    (do
+      (set! result:text-content "RUNNING: consl-a08-s01")
+      (consl:assert true "consl-a08-s01 browser assert")
+      (consl:clear)
+      (consl:debug "consl-a08-s01 browser debug" (array "left" 42))
+      (consl:error "consl-a08-s01 browser error" (array "left" 42))
+      (consl:info "consl-a08-s01 browser info" (array "left" 42))
+      (consl:log "consl-a08-s01 browser format" "left" 42 true)
+      (consl:table (obj :label "consl-a08-s01 browser table" :value 42))
+      (consl:trace "consl-a08-s01 browser trace" (array "left" 42))
+      (consl:warn "consl-a08-s01 browser warn" (array "left" 42))
+      (consl:dir (obj :label "consl-a08-s01 browser dir" :value 42))
+      (consl:dirxml "consl-a08-s01 browser dirxml" (array "left" 42))
+      (consl:count "consl-a08-s01 browser inventory")
+      (consl:count-reset "consl-a08-s01 browser inventory")
+      (consl:group "consl-a08-s01 browser group")
+      (consl:group-collapsed "consl-a08-s01 browser collapsed")
+      (consl:group-end)
+      (consl:group-end)
+      (consl:time "consl-a08-s01 browser inventory timer")
+      (consl:time-log "consl-a08-s01 browser inventory timer")
+      (consl:time-end "consl-a08-s01 browser inventory timer")
+      (console:count "consl-a08-s01 browser shared count")
+      (consl:count "consl-a08-s01 browser shared count")
+      (consl:count-reset "consl-a08-s01 browser shared count")
+      (console:count "consl-a08-s01 browser shared count")
+      (console:count-reset "consl-a08-s01 browser shared count")
+      (console:group "consl-a08-s01 browser shared group")
+      (consl:group "consl-a08-s01 browser nested group")
+      (consl:log "consl-a08-s01 browser nested formatting" "value" 42)
+      (console:group-end)
+      (consl:group-end)
+      (console:time "consl-a08-s01 browser shared timer")
+      (consl:time-log "consl-a08-s01 browser shared timer")
+      (consl:time-end "consl-a08-s01 browser shared timer")
+      (consl:time "consl-a08-s01 browser reverse timer")
+      (console:time-log "consl-a08-s01 browser reverse timer")
+      (console:time-end "consl-a08-s01 browser reverse timer")
+      (set!
+        result:text-content
+        "PASS: all 19 methods; shared count 1/2/1; timer and group state shared")
+      undefined)
+    (catch
+      err
+      (set! result:text-content (template "FAIL: " err:message))
+      (console:error "consl-a08-s01 browser failure" err))))
+
+(run-button:add-event-listener "click" (fn (:any _) (run-checks)))

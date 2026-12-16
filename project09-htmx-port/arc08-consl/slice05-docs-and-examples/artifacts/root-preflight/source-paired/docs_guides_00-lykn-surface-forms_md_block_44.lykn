@@ -1,0 +1,17 @@
+(type Option (Some :any value) None)
+
+(bind a (Some 42))
+(bind b None)
+
+(console:log (match a
+  ((Some v) v)
+  (None "nothing")))
+
+(console:log (match b
+  ((Some v) v)
+  (None "nothing")))
+
+(console:log (match 404
+  (200 "ok")
+  (404 "not found")
+  (_ "unknown")))

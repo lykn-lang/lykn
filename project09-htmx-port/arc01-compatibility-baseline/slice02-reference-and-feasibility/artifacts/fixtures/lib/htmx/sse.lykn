@@ -1,0 +1,4 @@
+(import "./helper.js" (helper-value))
+(exports sse-sentinel)
+
+(bind sse-sentinel (template "sse:" helper-value))

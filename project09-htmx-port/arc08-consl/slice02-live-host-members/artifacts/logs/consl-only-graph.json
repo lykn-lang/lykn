@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "roots": [
+    "file:///private/tmp/lykn-p09-consl-s02-cc-a08f6b4d/target/consumer/consl-consumer.js"
+  ],
+  "modules": [
+    {
+      "kind": "esm",
+      "dependencies": [
+        {
+          "specifier": "@lykn/consl",
+          "code": {
+            "specifier": "file:///private/tmp/lykn-p09-consl-s02-cc-a08f6b4d/target/consumer/package/mod.js",
+            "span": {
+              "start": {
+                "line": 0,
+                "character": 18
+              },
+              "end": {
+                "line": 0,
+                "character": 31
+              }
+            }
+          }
+        }
+      ],
+      "local": "/private/tmp/lykn-p09-consl-s02-cc-a08f6b4d/target/consumer/consl-consumer.js",
+      "size": 937,
+      "mediaType": "JavaScript",
+      "specifier": "file:///private/tmp/lykn-p09-consl-s02-cc-a08f6b4d/target/consumer/consl-consumer.js"
+    },
+    {
+      "kind": "esm",
+      "local": "/private/tmp/lykn-p09-consl-s02-cc-a08f6b4d/target/consumer/package/mod.js",
+      "size": 2406,
+      "mediaType": "JavaScript",
+      "specifier": "file:///private/tmp/lykn-p09-consl-s02-cc-a08f6b4d/target/consumer/package/mod.js"
+    }
+  ],
+  "redirects": {},
+  "npmPackages": {}
+}

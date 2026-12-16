@@ -1,0 +1,6 @@
+(bind counter (cell 0))
+(console:log (express counter))
+(swap! counter (fn (:number n) (+ n 1)))
+(console:log (express counter))
+(reset! counter 0)
+(console:log (express counter))

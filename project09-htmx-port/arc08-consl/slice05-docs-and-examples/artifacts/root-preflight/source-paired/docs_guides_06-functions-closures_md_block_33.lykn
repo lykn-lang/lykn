@@ -1,0 +1,6 @@
+(bind name "  Hello World  ")
+(bind result (-> name
+  (:trim)
+  (:to-lower-case)
+  (:replace (regex "\\s+" "g") "-")))
+(console:log result)

@@ -1,0 +1,12 @@
+clamp 15 to [0,10]: 10
+clamp -5 to [0,10]: 0
+clamp 5 to [0,10]: 5
+dividing 10 by 3
+result: 3.3333333333333335
+"hello"
+42
+true
+pi: 3.14159265
+timestamp: 1797265445838
+counter: 16
+log: [ "started", "processing", "done" ]

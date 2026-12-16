@@ -1,0 +1,15 @@
+;; Good — immutable bindings
+(bind max-retries 3)
+(bind users #a())
+(bind record (obj :email "a@example.test" :role "admin"))
+
+;; Good — keep values local when they feed one result
+(let (email record:email
+      role (?? record:role "member")
+      active? (?? record:active? true))
+  (obj :email email :role role :active active?))
+
+;; Good — controlled mutation via cell
+(bind counter (cell 0))
+(swap! counter (fn (:number n) (+ n 1)))
+(console:log (express counter))

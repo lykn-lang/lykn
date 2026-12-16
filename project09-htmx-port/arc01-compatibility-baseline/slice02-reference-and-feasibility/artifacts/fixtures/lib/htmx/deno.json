@@ -1,0 +1,11 @@
+{
+  "name": "@canopy/htmx-feasibility",
+  "version": "0.0.1",
+  "exports": {
+    ".": "./mod.js",
+    "./sse": "./sse.js"
+  },
+  "lykn": {
+    "kind": "runtime"
+  }
+}

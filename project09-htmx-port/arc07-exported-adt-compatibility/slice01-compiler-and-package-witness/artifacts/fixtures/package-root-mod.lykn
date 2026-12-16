@@ -1,0 +1,5 @@
+(import "./helper.js" (helper-value))
+(import "./adt-owner.js" (adt-witness))
+(exports root-sentinel adt-witness)
+
+(bind root-sentinel (template "root:" helper-value))

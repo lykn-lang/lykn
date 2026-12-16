@@ -421,6 +421,16 @@ discussion. **Logged so the pending conversation is durable, not to pre-empt it.
   compilers. See `D-2607-V8DM` — the row was transcribed, not re-run.)*
 - **Where:** `docs/guides/00-lykn-surface-forms.md:678` and `:697`;
   `examples/surface/threading.lykn:33-37`.
+- **2026-12-14 runtime confirmation:** Before the datum-last example
+  can run, `lykn run examples/surface/threading.lykn` exits 1 at the
+  first thread-first exercise with `ReferenceError: str is not defined`.
+  The generated line begins `const greeting = str.slice(str.toUpperCase(str.trim(...))`.
+  CDC reproduced the same failure with the real release CLI at
+  `fede5999b6b40bc4e35637e7edf95ae759445345` and the scoped-let
+  source candidate `b26a9877eae6f6bf3d20bf257d5c5fa713807b7b`.
+  The failing form is byte-identical in both versions. The scoped-let
+  slice retained the whole release example at final pin `92b9854d`.
+  This adds an earlier failure witness to the existing example debt.
 - **How found:** `dogfooding` — asked "where does `filter` come from?" while
   writing the first fold in `fences.lykn`.
 - **Guess:** High. Not stale — *never true*. Teaches Clojure muscle memory to
@@ -1070,6 +1080,27 @@ recorded the close evidence in
 `probe` . High . `bug` . **Status:** `closed`.
 
 ---
+
+### `D-2612-BSMI` — browser development run/load cannot execute static package imports
+
+During the consl documentation rollout, exact composed language source dcfed09d
+(unchanged by946f61ab) shows packages/browser/compiler.js:24–26 executing
+compiled code with indirect eval; scripts.js uses that route for text/lykn tags.
+Book Chapters27/34 teach the shim alongside browser snippets now acquiring an
+explicit @lykn/consl import. Root's actual built browser/compiler.js run in Deno
+logged the old inline-native specimen, then genuinely rejected static import with
+`SyntaxError: Cannot use import statement outside a module`. No fake DOM, logger
+or compiler was supplied. The actual in-app precompiled ESM consl consumer passes.
+
+`cdc-review` + `probe` · **Guess:** medium onboarding/integration gap · `gap` ·
+**Status:** `open`. Runtime module execution remains unimplemented, not repaired
+or accepted by a prose workaround. Future browser-module design owner is not yet
+assigned; no new arc is dispatched. Current documentation must distinguish the
+valid no-import development shim from supported compiled ESM + real import-map
+package execution. The concrete current documentation obligation lives in
+[Project09 Arc08 Slice05 iteration03](../project09-htmx-port/arc08-consl/slice05-docs-and-examples/cc-prompt-iteration03.md).
+Its real probe source/output are preserved in that slice's artifacts/root-preflight/
+native-before/. This scoped documentation repair does not close the runtime gap.
 
 ## Closed
 
@@ -1821,6 +1852,97 @@ compatibility evidence, not a claim that this semantic risk is repaired.
   promise explicitly; it does not waive the unchanged full gate or required
   space/Unicode creation.
 
+## D-2612-RSIF — native reset! value-if emits a statement in JavaScript expression position
+
+- **Discovered:**2026-12-14 during Project09 Arc03 S02 real package/IIFE work.
+- **How found:** dogfooding plus independent review. **Guess:** serious, because
+  accepted source can be staged with syntactically unusable generated output.
+  **Kind:** bug. **Status:** open.
+- **Where/pin:** actual native CLI from released opening
+  `fede5999b6b40bc4e35637e7edf95ae759445345`, binary SHA
+  `419ea3e2801ba68da853f63bc0b4b2095250d4a44be999afa6e6c30b4d656034`.
+  Source form is `reset!` whose value is an `if`; emitter cause/location is not
+  traced. This is not a reader diagnosis or a public/JS compiler matrix.
+- **Observed:** Project09's initial S02 working package built/dist-staged with
+  exit0, but real pinned Deno bundling rejected emitted `result.value = if ...`
+  at runtime.js:112:22. The vanished original Lykn working form is explicitly
+  reconstructed, not claimed as a committed exact source witness.
+- **Independent reproduction:** separate Luna reviewer compiled that labeled
+  reconstructed form in a fresh scratch module: native compile0, then pinned
+  Deno check1 with SyntaxError at compiler-candidate.js:3:16. A bind-with-if
+  value control compiled/checked0 as a ternary. This is an exact fresh
+  reproduction of the recorded form, with the original-input caveat retained.
+  [Source, generated excerpt, commands and attributed receipts](../project09-htmx-port/arc03-full-core-parity/slice02-dom-queries-and-inheritance/artifacts/reproduction.md#preserved-early-compiler-output-failure).
+- **Port disposition:** ordinary Lykn conditional branches with separate reset!
+  statements compile and bundle; generated JS was never hand-repaired. This
+  workaround does not repair or close the compiler finding and is not currently
+  an Arc03 blocker.
+- **Owner/destination:** retained at Project09 Arc03 S02 pending compiler
+  maintenance triage. No destination record yet contains an assigned repair, so
+  this row remains open, not routed. No compiler implementation, broader inquiry,
+  remote ticket or release action is authorized by this record. Before repair,
+  establish the intended expression-role contract and native/public applicability
+  with real receipts; preserve this narrow failure and its successful control.
+
+## D-2612-IFAR — extra if operands accepted while later fixture arms disappear
+
+- **Discovered:** 2026-12-14 during Project09 Arc03 S03 native wildcard/disable
+  verification. **How found:** dogfooding plus root generated-output inspection.
+  **Guess:** correctness-grade diagnostic gap: malformed source can compile
+  successfully while author-intended statements are absent. **Kind:** gap
+  candidate. **Status:** open; not a diagnosed compiler implementation defect.
+- **Exact input:** source branch codex/project09-arc03-core-parity-verified,
+  commit `74ab0828c58e6b0feb7678bb743fc5941559c501`,
+  `examples/htmx/arc03-config/observer.lykn:196–214`. A missing close leaves the
+  later innerHTML/static-security/dynamic-security conditionals inside the
+  earlier cleanup `if` as extra operands. The user-authored fixture shape is
+  erroneous; this candidate concerns its acceptance without an arity diagnostic.
+- **Observed evidence:** pinned native CLI SHA
+  `419ea3e2801ba68da853f63bc0b4b2095250d4a44be999afa6e6c30b4d656034`
+  compiled the fixture successfully. Root's real browser run reached the expected
+  static0/dynamic1 HTTP counts but eight guard actions timed out before Complete;
+  root inspected generated observer.js and found the later completion arms
+  missing. CC inspected the corrected generation, and CDC inspected the exact
+  frozen input. This is attributed actual-run evidence, not a fresh isolated
+  minimal reproduction, public-compiler matrix or emitter-cause diagnosis.
+  [Preserved failure and correction receipts](../project09-htmx-port/arc03-full-core-parity/slice03-configuration-and-startup/artifacts/reproduction.md#iteration02-observer-completion-arm-repair-current-native-batch-pending).
+- **Port disposition:** correctly close the independent conditionals in source;
+  never patch generated JS. Corrected fixture commit
+  `8fbb9b4e8217bed3c930ed03bc80e8aadc8c4d29` emits both guard branches and root's
+  fresh native guard sequences completed. This repairs the fixture, not the
+  compiler diagnostic candidate. It is not an Arc03 product blocker.
+- **Owner/destination:** retained in this register pending compiler-maintenance
+  triage; no committed destination assigns a repair, so not routed. Re-entry
+  needs the intended if-arity/diagnostic contract and a tiny real exact-pin
+  reproduction/control before deciding whether and where a diagnostic belongs.
+  No compiler implementation, broad inquiry, external ticket or release action
+  is authorized by this record.
+
+## D-2612-BEIL — Book EPUB retains unresolved Markdown chapter links
+
+- **Discovered:** 2026-12-14 in Project09 Arc08 Slice05 rendered Book review.
+  **How found:** producer disclosure, independently confirmed by root and the
+  distinct Luna reviewer on actual archives. **Kind:** Book delivery gap.
+  **Status:** open; no backend repair is assigned by this record.
+- **Observed boundary:** original Book c76ab71 EPUB already retains .md# hrefs
+  (for example the Chapter2 surface sidebar reference from 1-bind), contains
+  only corresponding .html chapter entries, and has no target section ids.
+  Candidate9e36/cacd likewise renders the newly added Installing/Browser .md#
+  references without resolving their archive targets. HTML output correctly
+  rewrites the links and supplies the expected anchors. This is observed output
+  of the real mdBook/EPUB0.5.4 toolchain with untouched Book config, not a mock
+  reader or a diagnosed preprocessor cause.
+- **Slice disposition:** root and reviewer agree to replace ONLY six newly
+  added references with exact chapter/section names reachable through the EPUB
+  TOC. Existing links remain a disclosed baseline limitation. Recipes, native
+  code, config/backend and source publication scope stay unchanged. See the
+  [preserved scoped disposition](../project09-htmx-port/arc08-consl/slice05-docs-and-examples/cc-prompt-iteration13.md).
+- **Owner/destination:** Book maintenance triage; not routed to a committed
+  repair arc. Re-entry needs an actual supported shared-format linking policy
+  and real HTML/EPUB archive/control checks before choosing source or backend
+  work. No new dependency, preprocessor, external ticket, other arc dispatch,
+  Book integration or publication is authorized here.
+
 ## D-2612-ADTT — payload tag overwrites the current ADT discriminant
 
 - **Discovered:** 2026-12-14 during Project03 Arc01 S25 closure-evidence scoping.
@@ -1901,3 +2023,34 @@ printed `7` in both positions using the same runtime.
 The Slice 10 observer binds the resolved iteration record before reading
 its property. A later compiler fix can use this independent example to
 verify grouping without involving generators.
+
+## D-2612-AROB — native zero-argument fn object body emits invalid arrow syntax
+
+- **Discovered:**2026-12-15, Project09 Arc03 Slice05 B08 actual full HTTP graph
+  preflight. **How found:**dogfooding. **Kind:**bug candidate.
+  **Guess:**correctness-grade, because successful native compilation can yield
+  JavaScript which the real browser bundler cannot parse. **Status:**open.
+- **Exact pin:**native CLI from compilerfede5999b6b40bc4e35637e7edf95ae759445345,
+  SHA419ea3e2801ba68da853f63bc0b4b2095250d4a44be999afa6e6c30b4d656034.
+  This records that pin, not current release or public compiler applicability.
+- **Input caveat:**the original uncommitted fixture callback excerpt is preserved
+  in the committed [B08 reproduction](../project09-htmx-port/arc03-full-core-parity/slice05-request-values-and-validation/artifacts/reproduction.md#preserved-preflight-failure-and-repair),
+  checkpoint92d26763. It is not claimed as an immutable original source commit:
+  `(set! window:foo (fn () (obj :v1 "test" :v2 42)))`.
+- **Observed:**CC's first actual served ESM5 and global3 graph links both failed
+  before any browser action. Emitted runner.js:211 was
+  `window.foo = () => { v1: "test", v2: 42 };`; pinned Deno2.9.6 reported
+  `SyntaxError: Expected ';', '}' or <eof>` at211:40. This is an attributed real
+  link failure, not an independently rerun minimal compiler probe or traced
+  emitter diagnosis. No claim about the single-property or typed-function
+  variant is inferred.
+- **Port disposition:**same object is returned through source-authored native
+  `Object:assign` call in the callback. Actual corrected fixture1e1c932d compiles
+  and links both complete HTTP graphs, then passes native B08 in all three
+  modes. Generated JavaScript was never hand-repaired. This workaround does
+  not repair the compiler finding and is not a current port blocker.
+- **Owner/destination:**unassigned compiler-maintenance triage; no committed
+  destination yet accepts a repair, so open/unrouted. This record authorizes no
+  compiler implementation, extra inquiry, remote ticket, integration or release.
+  Establish intended object-expression/function-body lowering and exact backend
+  applicability with real receipts before repair; retain original-input caveat.

@@ -1,0 +1,7 @@
+;; Good — Symbol key for internal metadata
+(bind META (Symbol "meta"))
+(bind item (obj :name "widget" :price 10))
+(set-symbol! item META (obj :version 1))
+
+(console:log (Object:keys item))
+(console:log (get item META))

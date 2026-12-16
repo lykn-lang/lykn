@@ -1,6 +1,6 @@
 # Compatibility baseline acceptance
 
-Amended 2026-12-15 under project plan v1.2. All v4 completion rows remain open.
+Amended 2026-12-15 under [project plan v1.42](../project-plan.md). All v4 completion rows remain open.
 
 | ID | Criterion | Verify | Significance | Origin | Status | Evidence | Notes |
 | --- | --- | --- | --- | --- | --- | --- | --- |

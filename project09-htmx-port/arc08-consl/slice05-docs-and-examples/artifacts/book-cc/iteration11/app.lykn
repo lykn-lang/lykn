@@ -1,0 +1,2 @@
+(import "@lykn/consl" consl)
+(consl:log "Hello from compiled ESM")

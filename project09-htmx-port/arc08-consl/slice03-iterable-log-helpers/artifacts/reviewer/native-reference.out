@@ -1,0 +1,1 @@
+PASS: actual native console propagated the caller-supplied error

@@ -1,0 +1,5 @@
+(console:log (= 1 1))
+(console:log (= "abc" "abc"))
+(console:log (= (obj) (obj)))
+(bind a (obj))
+(console:log (= a a))
