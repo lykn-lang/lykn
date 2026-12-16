@@ -116,6 +116,11 @@ accepts `d7ab04f4` on the published task branch, including competing
 dispatch and selected binding immutability. Wider geometry and
 unproved binding roles remain open under TB-02.
 
+[Delivery 27](cc-prompt-iteration27.md) opens the fixed positional
+typed discard inside the ordinary iterator projection from
+published release `d7ab04f4`. Generator and selected-clause discard
+composition remain open.
+
 | ID | Criterion | Verification | Status |
 | --- | --- | --- | --- |
 | TB-01 | The existing `:symbol`, `:bigint` and `:promise` builtin guards agree in native and public Source. | [Independent predicate verification](cdc-verification.md#initial-assignment--builtin-runtime-predicates) reproduces actual checked guards, accepted and rejected values, host hygiene and native stripping at `683a1cc4`. The separate overload-selection baseline remains recorded. | done |

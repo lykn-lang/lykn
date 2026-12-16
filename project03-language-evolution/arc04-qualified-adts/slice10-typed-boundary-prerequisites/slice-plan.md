@@ -3,7 +3,7 @@ project: project03-language-evolution
 arc: arc04-qualified-adts
 slice: slice10-typed-boundary-prerequisites
 status: active
-version: "1.48"
+version: "1.49"
 depends-on: [slice08-native-resolved-owner-case-unit, slice09-public-resolved-owner-case-unit]
 ---
 
@@ -251,6 +251,14 @@ accepts `d7ab04f4` on the published task branch. Independent replay
 confirms the captured guard value, selected-clause isolation,
 dispatch, and held shape controls. Wider iterator geometry and
 unproved binding roles remain open under TB-02.
+
+[Delivery 27](cc-prompt-iteration27.md) opens one fixed typed
+positional discard in the bounded iterator formal of an ordinary
+single-clause callable on `codex/adt-typed-boundaries-20`, from
+published release `d7ab04f4`. It preserves the typed discard's value
+read, private identity and guard order. Bare elision still advances
+without reading the value. Luna 6 High implements and Sol 6.1 High
+independently reviews.
 
 Luna completed the source and fixture intake. Sol independently checked
 the source and Book pins, existing predicate and assertion paths, and
