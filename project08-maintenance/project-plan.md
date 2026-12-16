@@ -10,6 +10,18 @@ related: [project01-mvp, project02-language-toolchain-alignment, project03-langu
 
 # Lykn maintenance
 
+## Full-stack hardening coordination — 2026-12-16
+
+[Project12](../project12-language-workflow-hardening/project-plan.md) owns the
+finite full-stack intake and tightly related staging audit requested by Duncan,
+with paired Lykn Book delivery for every change. Its Arc02 owns
+D-2612-ADCF explicit add/config preparation and D-2612-NAPI scoped native setup;
+Arc03 owns D-2612-DIST/PIMP/NDEP/NEXP staging corrections. The current plan does
+not close #5 reconciliation, #6/#7 lifecycle work, reopen accepted #12/#13 or
+assign another writer to their source paths. Coordinate shared config/stager
+changes before dispatch and consume only actual accepted revisions. No new
+source/integration/external authority is inherited by this maintenance programme.
+
 ## Purpose and lifetime
 
 Keep small and cross-project user-facing problems owned until their actual

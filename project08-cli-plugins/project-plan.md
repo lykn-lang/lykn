@@ -17,6 +17,17 @@ related:
 
 # Project 08 — CLI plugins
 
+## Generated-provider feedback owner — 2026-12-16
+
+D-2612-PTST now has the bounded [Project12 Arc04 S01 owner](../project12-language-workflow-hardening/arc04-verified-adopter-recipes/arc-plan.md).
+It verifies the generated provider's actual four tests and intended testing
+support before retaining/changing the pin, with a paired Lykn Book update.
+The fresh audit create/build passed but dependency loading blocked test execution;
+no compatibility defect or version bump is claimed. Generator architecture,
+conversion work and held human UAT remain in this project; coordinate shared
+template/Book edits before dispatch. This new intake authorizes no source work
+or restart of the stopped Arc08 execution.
+
 Enable independently authored developer tools to provide `lykn <command>`
 entrypoints without modifying Lykn's core command list or conflicting with
 core commands. Bitwig controller tooling is the first motivating consumer;

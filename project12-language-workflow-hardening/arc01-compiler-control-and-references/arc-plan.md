@@ -1,0 +1,72 @@
+# Arc01 — Compiler control flow and references
+
+Status: planned; no slice open, no implementation assignment. Governed by the
+[project plan](../project-plan.md), [assessment](../artifacts/assessment-and-design.md)
+and [arc ledger](ledger.md). Source baseline: `release/0.6.x` at
+`c12e0da7373079be16b7f06a6cf45687a486242c`, assigned source home
+`/Users/oubiwann/lab/lykn/lang/.worktrees/0.6.x`.
+
+## Capability and boundary
+
+Supported exceptional exits produce valid executable code, a non-tail try guard
+is admitted as a statement, and using a member receiver counts as a lexical use.
+Deliver fixes, discriminating native/public tests, relevant guide corrections
+and paired Book lessons. This is the first usable project increment.
+
+Own only the mapped JSCF abrupt-tail/value-match and UNUS receiver populations;
+reduce any further related specimen before expanding. Project07 retains wider
+constructor/control and research-binding findings. Project03 completion/checked
+exit, binding/hygiene and ADT policies remain authoritative where used. Preserve
+maintenance #12 implicit try tails and #13 statement-only anonymous bodies.
+Genuine consumed no-else `if` remains rejected under D-2608-W2HF. Do not change
+keyword mapping, ADT coverage, return types to disguise errors or generated JS.
+
+## Slice map
+
+Book paths are in the separate Book repo at the project-pinned revision. Each
+row delivers code/tests/guidance and its Book update together.
+
+| Planned slice | Source and useful result | Discriminating acceptance | Required Lykn Book delivery |
+| --- | --- | --- | --- |
+| `slice01-abrupt-tail-completion` | D-2609-JSCF / DX04: `crates/lykn-lang/src/emitter/forms.rs` and maintained public equivalent; preserve abrupt completion before result binding/check wrapping, including the already recorded throwing value-match fallback | Real caller catches the identical original Error; default/stripped and typed/any/postcondition controls execute; successful match arm executes when fallback throws; no `const = throw`/`return throw`; ordinary return checks and effects remain correct | `src/part2/chapter7/1-func.md`, `src/part2/chapter8/1-contracts.md`, `src/part2/chapter8/5-strip-assertions.md`, `src/part2/chapter9/5-exceptions.md`: concrete typed exit, caller observation and checked/stripped behavior. Update `src/part7/chapter33/4-three-phases.md` where compiler explanation changes |
+| `slice02-try-guard-roles` | D-2612-TGRD / DX03: `classifier/forms.rs` role traversal and maintained JS classifier path; walk try body/catch/finally with the actual statement/result-tail roles | Original true input returns true; false input is caught and returns false; guard effects once; non-tail guards in relevant catch/finally controls; true consumed no-else negative; existing tail-try/anonymous-body regression suites still pass | `src/part2/chapter9/5-exceptions.md`, `src/part2/chapter6/5-conditional.md`, `src/part7/chapter33/2-classifier.md`: explain non-tail guard versus consumed value with success and honest rejection examples |
+| `slice03-member-reference-diagnostics` | D-2609-UNUS / DX05: `analysis/mod.rs`, `analysis/scope.rs` and applicable public analysis; resolve actual receiver binding without treating property names as variable uses | Original person:name prints Ada without false warning; nested/method/computed/optional supported receiver shapes, lexical shadowing, genuinely unused binding and same-spelled property negative; runtime output unchanged | `src/part3/chapter12/1-colon-syntax.md`, `src/part3/chapter12/2-get.md`, `src/part6/chapter30/4-lykn-cli.md`: show member access as use and a genuinely unused diagnostic; describe compiler internals in chapter33 only if changed |
+
+S01 and S02 share completion infrastructure: serialize their edits and refresh
+the baseline between them. S03 can be detailed independently but shares analysis
+files with active compiler work. No whole Project03/07 closure is a prerequisite;
+consume only the exact accepted mechanisms actually needed. If S01's completion
+repair exceeds one context, split default/stripped or match adaptation by real
+dependency and preserve the single observable abrupt-exit contract.
+
+## Implementation and acceptance shape
+
+Reuse existing role/completion and lexical binding machinery rather than adding
+another recursive special-case walker. The audit points to try's inherited
+consumed role and exact-atom reference tracking; those are inspected causes,
+not accepted fixes. Before dispatch determine the public equivalent's actual
+behavior and own backend parity explicitly. Build fresh embedded/delivered
+payloads for tests that use those routes; source presence alone is insufficient.
+
+Extend existing `test/forms/tail-try_test.lykn`,
+`test/fixtures/tail-try-contract/`, compiler emitter/classifier/scope tests and public
+`test/forms/try-catch.test.js`, `test/forms/throw.test.js` plus relevant surface
+tests. Confirm filenames at slice opening rather than creating a duplicate
+harness. Run focused checks then source `make check` and applicable package/
+citation gates. Real thrown identity, evaluation order and checks are the oracle,
+not a generated-text snapshot alone.
+
+Every slice has a Book ledger row and the project's changed-fence/command,
+rendered-context and HTML/EPUB obligations. Pin paired source/Book revisions and
+independent reviewer before dispatch. No source or Book candidate is issued by
+this plan. Use Lykn for authored helpers; no Python execution is permitted.
+
+Arc composition replays all three original reproducers plus ordinary returns,
+true consumed-if rejection, normal unused warnings and throw/catch/finally effects
+on the same accepted compiler build. Retain independently verified Book passages
+and remaining broader-discovery owners before closing this arc.
+
+## Version history
+
+- 2026-12-16 v1.0: Mapped three compiler delivery slices with bounded historical
+  ownership and mandatory paired Book updates; all acceptance open.
