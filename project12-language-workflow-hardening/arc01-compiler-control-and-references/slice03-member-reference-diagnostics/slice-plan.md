@@ -1,6 +1,7 @@
 # S03 — Member reference diagnostics
 
-Status: issued; implementation active; version1.0; 2026-12-16. Project12 Arc01
+Status: initial attempt returned; S03-08 held; read-first correction required;
+version1.1; 2026-12-16. Project12 Arc01
 Autonomous Mode. S02 closed10/10 with actual CI/publication success and final
 planning receipt504a9f93 pushed/read back. Selected CDC OpenAI gpt-6.1-sol high; CC gpt-6-luna high.
 No model substitution. Stop after Arc01; no Arc02 work.
@@ -110,6 +111,32 @@ are written at actual return/review, not prefilled acceptance.
 | cc-prompt.md | 2026-12-16 | accepted paired S02; planning504a9f93 | Bounded receiver reference and paired Book delivery | issued; current assignment |
 
 Refinement0/5. Any real correction uses preserved numbered prompts; no reset.
+
+## Initial process nonconformance and corrective disposition
+
+Initial CC returned source5228bb2ce2de92c6d78ca829001e4079d32c1c13 /
+Bookc5f123d4a2e793409d74f47735225c942ca82701, clean and locally attested.
+It disclosed that required full guide/skill reads and truncation recovery were
+incomplete before implementation; written contract readback followed commits.
+Later reading/self-review cannot establish original pre-edit compliance.
+S03-08 is explicitly unsatisfied, not waived. The initial report was also
+misplaced at artifacts/closing-report.md before the canonical slice-root
+closing-report.md was supplied; preserve both as actual initial provenance.
+
+Under existing five-pass authority, root confirms fresh approved gpt-6-luna
+high/fork-none re-execution from accepted S0297e959a4 / Book38061f2e. Preserve
+the original task branches/commits and all logs; switch the same dedicated homes
+to new read-first branches without reset/rewrite. Iteration01 will require full
+manifest and written source-cited contract on clean S02 inputs, CDC-recorded
+intake checkpoint before implementation, independent reevaluation/reimplementation
+of both repositories (no wholesale patch replay), and every original gate.
+Count the real correction1/5 at dispatch. No scope or criterion is reduced.
+
+CDC independently reviews the corrected pair. Fresh selected CDC arc review
+must additionally assess S03-08's corrected-attempt disposition and the residual
+boundary before integration; final remote/CI/planning receipts then gate formal
+S03/arc closure. Original failure remains noncompliant history, never retroactive
+success. No Operator waiver is requested or assumed.
 
 ## Residual boundary review — 2026-12-16
 
