@@ -1,10 +1,38 @@
 # Arc01 — Compiler control flow and references
 
-Status: planned; no slice open, no implementation assignment. Governed by the
+Status: active; version 1.1. S01 open under the execution authority below. Governed by the
 [project plan](../project-plan.md), [assessment](../artifacts/assessment-and-design.md)
 and [arc ledger](ledger.md). Source baseline: `release/0.6.x` at
 `c12e0da7373079be16b7f06a6cf45687a486242c`, assigned source home
 `/Users/oubiwann/lab/lykn/lang/.worktrees/0.6.x`.
+
+## Execution authority and current preflight
+
+The [project's active authority](../project-plan.md#active-arc01-execution-authority--2026-12-16)
+records Duncan's complete Arc01-only Autonomous instruction and explicit OpenAI
+`gpt-6.1-sol` high CDC / `gpt-6-luna` high CC selection. CDC designs/reviews;
+CC implements source and Book; a fresh approved CDC context independently gates
+arc composition. No additional roles/models or substitutions are inferred.
+The three slices and all corrections/independent checks/local commits/closure/
+retrospectives are authorized. Stop before Arc02; integration and external
+actions remain unauthorized. Five refinement passes maximum per slice.
+
+Source mutation home is `/private/tmp/lykn-p12-a01-source`, branch
+`codex/p12-a01-source`, baseline `c12e0da7373079be16b7f06a6cf45687a486242c`;
+Book mutation home `/private/tmp/lykn-p12-a01-book`, `codex/p12-a01-book`,
+baseline `28d1e050a36a82c6ee5f4fc3f08737a522fae30d`. CC exclusively owns both
+indexes during implementation, yielding stable committed candidates to CDC.
+CDC owns Project12 planning; unrelated shared planning edits are preserved.
+Current assignment: `slice01-abrupt-tail-completion/cc-prompt.md`.
+Candidate acceptance is distinct from integration/release. Later slice
+baselines are the paired accepted predecessor commits, revalidated at handoff.
+
+All Book files in the slice map are mandatory inspected delivery surfaces;
+conditional wording is resolved during each source-grounded opening. S02 also
+needs chapter6 as already mapped. The roadmap's chapter30 compiler CLI lesson
+is delivered in S03. No source-only acceptance. Normal HTML/EPUB, changed fences,
+expected negatives and actual commands retain their gates even if infrastructure
+is unavailable. No Python execution is permitted.
 
 ## Capability and boundary
 
@@ -67,6 +95,10 @@ on the same accepted compiler build. Retain independently verified Book passages
 and remaining broader-discovery owners before closing this arc.
 
 ## Version history
+
+- 2026-12-16 v1.1: Opened S01 and recorded Operator-approved Arc01 Autonomous
+  staffing, dedicated source/Book branches, local candidate delivery state,
+  mutation ownership, independent composition and stop endpoint.
 
 - 2026-12-16 v1.0: Mapped three compiler delivery slices with bounded historical
   ownership and mandatory paired Book updates; all acceptance open.
