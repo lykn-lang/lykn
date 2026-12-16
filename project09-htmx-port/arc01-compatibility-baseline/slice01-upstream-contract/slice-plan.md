@@ -182,3 +182,22 @@ genuine HTTP/browser observations later for runtime acceptance.
   release hashes, explicit original-draft supersession, external downstream application transfer
   and separate live inventory (then proposed as Arc07).
 - 2026-12-13 v1.0 — Original 2.0.11/SSE 2.2.4/downstream application baseline preparation.
+
+### First v4 return and review assignment — 2026-12-15
+
+CC `/root/htmx_v4_cdc/v4_contract_cc` accepted the explicit Luna/high dispatch
+and returned the frozen first packet, now retained in local planning commit
+`095f350a324a973fc57827f776630f6fd4f29629`. It is unaccepted; all v4 HC work
+remains open and Slice02 remains prepared/unissued/unexecuted. The first return
+has 973 tracked release paths, 73 registry files, 88 configured test files,
+1,846 lexical declarations with two skips and separately recorded loop
+expansions, 27 manual paths, three support files, 128 reference files and
+30 guide/extension/navigation paths. These are CC-attested static counts.
+
+CDC found potential stream-oracle, transport-name, ledger-convention, link and
+handoff-specificity defects. CC stopped without rewriting the frozen return.
+[Directive01](cdc-directive01.md) assigns fresh independent CRC review of this
+exact candidate, including those concerns, whole-set accounting and all six
+HC rows. Corrective work, if confirmed, requires a new S01 numbered prompt;
+the original issued prompt and first-return evidence remain preserved. CRC
+is requested as OpenAI GPT-6 Luna/high; no substitution is authorized.
