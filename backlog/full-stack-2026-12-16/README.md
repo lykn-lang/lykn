@@ -197,3 +197,16 @@ stream-cleanup recipe are application/runtime guidance, not a new lang bug.
 The register's historical Trending census remains historical. This intake adds
 six dogfooding-origin discoveries and one probe-origin discovery, plus two
 probe supplements; no whole-register recount or independent acceptance is claimed.
+
+## Receiving plan — 2026-12-16
+
+Duncan subsequently requested a complete language hardening project, a tightly
+related audit and Lykn Book updates for every change. The concrete receiving
+home is [Project12 language workflow hardening](../../project12-language-workflow-hardening/project-plan.md),
+with four mapped arcs, twelve planned delivery slices and per-scale ledgers.
+The [assessment](../../project12-language-workflow-hardening/artifacts/assessment-and-design.md)
+adds three reduced staging findings: D-2612-PIMP, D-2612-NDEP and D-2612-NEXP.
+The original seven IDs and two supplements remain intact and are explicitly
+mapped there. This later Operator instruction permits the finite lang project;
+the original warning against duplicating Mycelium's app/renderer/Chapter39 is
+still respected. Planning receipt is not source repair or independent acceptance.

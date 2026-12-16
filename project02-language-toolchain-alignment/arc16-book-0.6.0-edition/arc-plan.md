@@ -9,6 +9,19 @@
 
 ## 1. Capability
 
+**New coordinated hardening plan, 2026-12-16:** Duncan requested
+[Project12 language workflow hardening](../../project12-language-workflow-hardening/project-plan.md)
+and explicitly required Lykn Book updates for **all changes**. Its four arc
+plans name Book lessons for all twelve delivery slices; code/template/CLI/
+diagnostic corrections must ship their Book update in the same slice, with
+paired source/Book revisions, executable fences/actual command checks, normal
+HTML/EPUB and rendered-context review. D-2612-BDIR and D-2612-HDRS have concrete
+delivery homes in [Project12 Arc04](../../project12-language-workflow-hardening/arc04-verified-adopter-recipes/arc-plan.md).
+Book content stays in the separate repository; planning stays in lang. Arc16
+receives the exact accepted outcomes, retains edition/human gates and its
+historical closed status; no new slice is opened here and historical acceptance
+is not extended by the existence of P12's plan. Mycelium retains Chapter39.
+
 **Coordinated extension2026-12-12, outside historical edition acceptance:**
 Project08 [Arc05 — book tooling plugins](../../project08-cli-plugins/arc05-book-tooling-plugins/arc-plan.md)
 is now authorized to extend the general tooling chapter against accepted local

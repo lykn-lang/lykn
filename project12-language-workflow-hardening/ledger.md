@@ -1,0 +1,17 @@
+# Project12 acceptance ledger
+
+All rows are open. Planning and audit completion do not discharge software,
+Book, integration or independent-review acceptance. Evidence begins as attested;
+`done` needs independent reproduction at the row's own scale.
+
+| ID | Criterion | Verify | Significance | Origin | Status | Evidence | Notes |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| P12-01 | Arc01 delivers dependable control flow and reference diagnostics | Independent child reviews and composed typed throw/try/member controls on maintained affected routes | correctness-grade | DX03–05 | open | — | Existing broader JSCF/UNUS findings retain residual owners |
+| P12-02 | Arc02 delivers explicit project configuration and scoped native setup | Conflicting/clean config controls, failed and passing native grants with resolved config/library paths | correctness-grade | DX01/07 | open | — | Native runtime success and setup guidance are distinct claims |
+| P12-03 | Arc03 stages faithful relocatable package metadata | Real out-of-ancestry Deno consumer, required root/member imports, valid npm dependency identities and declared exports/files | correctness-grade | DX02; PIMP/NDEP/NEXP audit | open | — | No publish required; application staging contract must be settled |
+| P12-04 | Arc04 delivers verified provider/header/deployment recipes | Fresh generated provider four named tests, literal Headers assertions, actual tutorial deployment command | correctness-grade | DX06/08/10 | open | — | Network setup failure does not prove dependency incompatibility |
+| P12-05 | Every delivery change has a paired accepted Lykn Book update | Walk all twelve planned slices and final changed files against Book revisions, fence/runtime/command and rendered evidence | correctness-grade | Duncan 2026-12-16 follow-up | open | — | No slice closes with Book delivery postponed |
+| P12-06 | Accepted arcs compose into the source-first adopter workflow | Original HTTP workflow with actual count, relocated staged execution, generated provider tests and complete command recipe on exact composed revisions | correctness-grade | Project DoD | open | — | Mycelium owns app/browser acceptance and Chapter39 |
+| P12-07 | Book lessons compose and edition/human gates remain explicit | Whole-book selection counts, expected negatives, normal HTML/EPUB, cross-chapter/render/navigation review, attributed human verdicts where required | correctness-grade | Book requirement; P02 Arc16 | open | — | Historical Arc16 closure is not this acceptance |
+| P12-08 | No finding or backend/release responsibility silently drops | Reconcile twelve mapped IDs, residual JSCF/UNUS populations, affected compiler routes, release applicability and receiving-owner records | serious | Intake; audit | open | — | Deferred work requires Operator disposition, owner and re-entry condition |
+| P12-09 | Accepted work reaches its agreed usable delivery state | Inspect exact candidate/integration/release/Book revisions and authorized propagation receipts; handoff records identify what Mycelium can use | correctness-grade | Delivery contract | open | — | No integration/push/release authority in initial planning |

@@ -2206,3 +2206,91 @@ here is a successful development command without equivalent relocated/runtime
 acceptance. Existing `D-2607-Z5KN` and `D-2607-3VXM` are relevant; no new
 systemic ID is needed. Mycelium findings remain with its Project06; DX09's
 Deno cancellation warning is app/runtime guidance, not a new lang bug.
+
+## Project12 receiving mandate and scoped audit — 2026-12-16
+
+Later Operator instruction requested a finite new lang hardening project and
+Lykn Book updates for every change. The [Project12 plan](../project12-language-workflow-hardening/project-plan.md)
+and four arc ledgers are the concrete receiving homes. This dated routing
+update supersedes the earlier full-stack intake's unassigned routing fields
+for the seven new IDs below once committed with those destinations. Routing is
+not repair, independent acceptance, release selection or permission to ship.
+The original intake, source pins and earlier discovery wording remain history.
+
+| Permanent ID | Current bounded destination | Disposition |
+| --- | --- | --- |
+| D-2612-TGRD | [Arc01 C02](../project12-language-workflow-hardening/arc01-compiler-control-and-references/ledger.md) | routed; non-tail try guard, preserving W2HF genuine expression rejection |
+| D-2612-ADCF | [Arc02 D01](../project12-language-workflow-hardening/arc02-dependency-config-and-native-setup/ledger.md) | routed; explicit add/config boundary, wider maintenance lifecycle stays owned there |
+| D-2612-NAPI | [Arc02 D02](../project12-language-workflow-hardening/arc02-dependency-config-and-native-setup/ledger.md) | routed; setup/guidance design gap, no adopted general doctor or runtime bug claim |
+| D-2612-DIST | [Arc03 S01](../project12-language-workflow-hardening/arc03-portable-staging/ledger.md) | routed; root runtime mappings and explicit package/app staging contract |
+| D-2612-PTST | [Arc04 R01](../project12-language-workflow-hardening/arc04-verified-adopter-recipes/ledger.md) | routed; verify actual provider tests/support before choosing a pin |
+| D-2612-HDRS | [Arc04 R02](../project12-language-workflow-hardening/arc04-verified-adopter-recipes/ledger.md) | routed; literal HTTP names, intended keyword mapping unchanged |
+| D-2612-BDIR | [Arc04 R03](../project12-language-workflow-hardening/arc04-verified-adopter-recipes/ledger.md) | routed; executable taught deployment recipe and P02 Arc16 coordination |
+| D-2609-JSCF DX04 and retained value-match supplement | [Arc01 C01](../project12-language-workflow-hardening/arc01-compiler-control-and-references/ledger.md) | bounded abrupt-tail/fallback subset routed; broader discovery remains open with Project07 Arc03 |
+| D-2609-UNUS DX05 supplement | [Arc01 C03](../project12-language-workflow-hardening/arc01-compiler-control-and-references/ledger.md) | member receiver subset routed; wider research references remain open with Project07 Arc03 |
+
+Mycelium Project07 retains the app and Chapter39, Project06 the renderer.
+Project02 Arc16 receives paired Book results without reopening historical
+edition acceptance. No source correction has been made by this routing.
+
+### `D-2612-PIMP` — ordinary dist drops package-local Deno imports
+
+- **What:** a package-local alias to a staged helper disappears from the
+  generated Deno config. Dist exits0; entry fails resolving local-helper, while
+  the relative-import control prints42, including after whole-dist relocation.
+- **Where:** source `release/0.6.x` at
+  `c12e0da7373079be16b7f06a6cf45687a486242c`,
+  `crates/lykn-cli/src/dist.rs:1214-1221,1946-1947,2079-2086`;
+  [reproducer](../project12-language-workflow-hardening/artifacts/repros/staging/packages/local-map/deno.json),
+  [audited cause and receipts](../project12-language-workflow-hardening/artifacts/assessment-and-design.md#d-2612-pimp--ordinary-staged-packages-lose-their-own-import-map).
+- **How found:** `audit`, followed by minimal native CLI/relocation replay.
+- **Guess:** High; a successfully staged alias-based package cannot run.
+- **Kind:** `bug` · **Status:** `routed`.
+- **Owner:** [Project12 Arc03 S02](../project12-language-workflow-hardening/arc03-portable-staging/ledger.md),
+  with paired Lykn Book delivery. Distinct from root-only DX02; no external
+  dependency/native addon required. Planner-attested, no repair or independent
+  acceptance; public/later-release runtime applicability untested.
+
+### `D-2612-NDEP` — npm prefix aliases become slash-suffixed dependency versions
+
+- **What:** package imports containing bare/prefix npm:astring@1.9.0 and
+  npm:astring@1.9.0/ generate dependencies as astring1.9.0/. The prefix row
+  overwrites the correct bare dependency after both are parsed as versions.
+- **Where:** same pinned source, `crates/lykn-cli/src/config.rs:470-476` and
+  `crates/lykn-cli/src/dist.rs:1969-1973`;
+  [reproducer](../project12-language-workflow-hardening/artifacts/repros/staging/packages/local-map/deno.json),
+  [cause/actual artifact observation](../project12-language-workflow-hardening/artifacts/assessment-and-design.md#d-2612-ndep--npm-prefix-aliases-overwrite-the-dependency-with-a-slash-version).
+- **How found:** `audit`, followed by actual native staging/metadata inspection.
+- **Guess:** High; generated consumer dependency identity/version is wrong.
+- **Kind:** `bug` · **Status:** `routed`.
+- **Owner:** [Project12 Arc03 S03](../project12-language-workflow-hardening/arc03-portable-staging/ledger.md),
+  with paired Lykn Book delivery. No npm/Node execution, publication or measured
+  registry rejection claimed. Planner-attested; independent repair verification
+  and scoped/subpath/conflict controls remain required.
+
+### `D-2612-NEXP` — npm metadata ignores non-mod and subpath exports
+
+- **What:** a package declares default entry.js and ./helper exports. Deno
+  exports and actual staged files preserve them; npm main/default is hardcoded
+  to absent mod.js, and ./helper is omitted, while dist exits0.
+- **Where:** same pinned source, `crates/lykn-cli/src/dist.rs:1976-1988`;
+  [reproducer](../project12-language-workflow-hardening/artifacts/repros/staging/packages/local-map/deno.json),
+  [cause/actual manifest and file observation](../project12-language-workflow-hardening/artifacts/assessment-and-design.md#d-2612-nexp--npm-exports-advertise-modjs-regardless-of-declared-entrypoints).
+- **How found:** `audit`, followed by actual native staging/metadata inspection.
+- **Guess:** High; advertised default entry is absent and public subpaths lost.
+- **Kind:** `bug` · **Status:** `routed`.
+- **Owner:** [Project12 Arc03 S04](../project12-language-workflow-hardening/arc03-portable-staging/ledger.md),
+  with paired Lykn Book delivery. No npm install/publish claimed; nested files
+  admission is a required follow-up boundary check, not another observed bug.
+  Planner-attested; later branches/runtime package-consumer proof remain open.
+
+### Scoped audit trend delta
+
+Within the explicitly bounded intake/audit population: original seven new IDs
+plus three audit-origin bug IDs now have concrete destinations; the two existing
+IDs retain supplementary bounded routes and their broader open populations.
+This adds three audit-origin findings, no traps and no new systemic ID. All
+three expose successful staging without equivalent consumer metadata/behavior;
+the existing Z5KN/3VXM structural observations remain relevant. The historical
+2026-07-25 whole-register census is not recomputed or relabelled current by
+this super-tight audit. No broader-register audit or defect-free claim follows.

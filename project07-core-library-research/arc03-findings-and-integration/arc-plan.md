@@ -1,5 +1,17 @@
 # Arc03 — Findings and integration
 
+## Bounded full-stack corrections — 2026-12-16
+
+[Project12 Arc01](../../project12-language-workflow-hardening/arc01-compiler-control-and-references/arc-plan.md)
+now owns the D-2609-JSCF typed abrupt-tail/recorded value-match-fallback subset
+and D-2609-UNUS member-receiver subset, with preserved permanent IDs and paired
+Lykn Book delivery. This is Duncan's requested finite hardening plan, not
+permission to restart research or silently close the original populations.
+Other composed constructor/control specimens, transformed-reference cases,
+research synthesis and all existing guide/Book/human gates remain here or with
+their already named source owners. Consume exact accepted P12 revisions when
+available; implementation and acceptance remain unopened there.
+
 ## Concrete formatter issue owner — 2026-12-13
 
 [GitHub #10](https://github.com/lykn-lang/lykn/issues/10) now has a dedicated

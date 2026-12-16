@@ -1,0 +1,195 @@
+---
+project: project12-language-workflow-hardening
+status: planned
+version: "1.0"
+planned-release: null
+depends-on: []
+blocks: ["Mycelium Project07 supported full-stack workflow"]
+related: [project02-language-toolchain-alignment, project03-language-evolution, project07-core-library-research, project08-maintenance, project08-cli-plugins, project09-htmx-port, "Mycelium Project06", "Mycelium Project07"]
+---
+
+# Language workflow hardening
+
+## Outcome and authority
+
+A developer can write, test and stage a source-only Lykn application using
+supported `lykn` commands, with dependable compiler diagnostics, explicit
+dependency configuration, faithful staged metadata and matching Lykn Book
+lessons. A successful stage must have the promised consumer behavior outside
+the source checkout; it must not merely have generated files.
+
+Duncan requested assessment of the [full-stack intake](../backlog/full-stack-2026-12-16/handoff.md),
+a tightly related language audit and, if justified, a complete new project
+roadmap on 2026-12-16. He additionally required **Lykn Book updates for all
+changes**. This authorizes this planning/audit work, not implementation,
+integration, pushing, remote CI, publication or release. No implementation
+contributor is assigned. The plan is prepared for review, not independently
+accepted software or an issued CC assignment.
+
+Reuse the repository's established `planning` branch and `.worktrees/planning`
+layout, under `project12-language-workflow-hardening/`, with `project-plan.md`,
+`arc-plan.md`, `slice-plan.md` and sibling `ledger.md` at each opened scale.
+Supporting evidence lives in the owning slice's `artifacts/` once opened.
+This initial project's `artifacts/` contains the bounded assessment and original
+audit reproducers because they establish this mandate before implementation.
+No new planning substrate or Book planning tree is introduced.
+
+The intake's request to avoid a competing full-stack project is preserved:
+this is finite **language/toolchain hardening**, not another app project.
+Mycelium Project07 owns the application, persistence/HTTP/browser acceptance
+and Chapter39 draft. Project06 owns renderer recovery/reactivity. Neither is
+absorbed here. [Assessment and design](artifacts/assessment-and-design.md)
+records source evidence, additional findings and consequential held choices.
+
+## Baselines and evidence limits
+
+- Source inspection and native replay: `/Users/oubiwann/lab/lykn/lang/.worktrees/0.6.x`,
+  `release/0.6.x`, commit `c12e0da7373079be16b7f06a6cf45687a486242c`.
+  Native binary hash matches the intake; source checkout was clean.
+- Separate Book: `/Users/oubiwann/lab/cnbb/lykn`, clean `main` at
+  `28d1e050a36a82c6ee5f4fc3f08737a522fae30d`. Book paths below are relative
+  to that repository, not to this planning tree.
+- Deno 2.9.6, macOS ARM64. New native replays are this planner's observations,
+  not independent acceptance of this plan or any fix. Original intake evidence
+  remains attributed to its authors and pinned revisions.
+- 0.7.x `74a90d51b853fc18fe2b7c6ee07417736e1ce464` and 0.8.x
+  `0f3c28ce78f127ec122334c22fd15b8b433905b7` differ substantially in the
+  affected compiler/stager paths. No runtime applicability or forward-port is
+  inferred. Planned release remains unassigned until the Operator selects it.
+- Public JavaScript/browser/embedded routes were inspected at their boundaries,
+  not replayed in this audit. Each compiler slice must test affected maintained
+  routes or document a source-grounded route exclusion before acceptance.
+
+## Mandate and permanent mapping
+
+There are nine intake obligations (seven new IDs and two supplements) plus
+three new audit findings. A row's presence here is ownership, not a fix.
+Broader historical discoveries retain their original scope and acceptance.
+
+| Finding | Deliverable and primary bounded owner | Existing responsibility preserved |
+| --- | --- | --- |
+| D-2609-JSCF / DX04 | Arc01 S01: correct abrupt completion for typed tail throw and the already recorded throwing value-match fallback | Project07 Arc03 retains other constructor/control specimens; Project03 completion/hygiene contracts remain prerequisites where actually shared |
+| D-2612-TGRD / DX03 | Arc01 S02: classify non-tail try-body guards as statements and verify both branches | D-2608-W2HF genuine value-position rejection; accepted maintenance #12/#13 behavior stays protected |
+| D-2609-UNUS / DX05 | Arc01 S03: member receiver reference tracking with useful unused diagnostics | Project07 retains its wider research-binding population and human authoring duties |
+| D-2612-ADCF / DX01 | Arc02 S01: add/cache uses the owning project's explicit configuration | Maintenance #5 reconciliation and Arc01 dependency/lock lifecycle retain their wider scope |
+| D-2612-NAPI / DX07 | Arc02 S02: supported native setup and scoped failure guidance, with minimum justified CLI diagnostics | No automatic permission grants, installation policy or general doctor subsystem is adopted |
+| D-2612-DIST / DX02 | Arc03 S01: required root imports survive the supported staging contract | Library staging versus app deployment is an explicit decision, not an implied deployment product |
+| D-2612-PIMP / new | Arc03 S02: ordinary package-local imports survive with correct path bases | Plugin staging's existing import rewriting/descriptor contracts remain protected |
+| D-2612-NDEP / new | Arc03 S03: npm dependency extraction normalizes aliases/prefixes to valid exact identities | No npm/Node executable or publication needed to validate generated metadata |
+| D-2612-NEXP / new | Arc03 S04: npm entry/subpath exports and file admission reflect declared outputs | Existing JSR/plugin source-export normalization remains protected |
+| D-2612-PTST / DX08 | Arc04 S01: verify generated provider's actual tests and retain or change the pin on evidence | CLI plugins project retains generator architecture, conversions and held human UAT |
+| D-2612-HDRS / DX06 | Arc04 S02: teach literal HTTP header keys and preserve keyword naming | No keyword spelling/compiler semantic change |
+| D-2612-BDIR / DX10 | Arc04 S03: teach and run a supported build/browser/deployment recipe | Project02 Arc16 retains historical edition acceptance; app and Chapter39 stay in Mycelium |
+
+## Arc roadmap and delivery order
+
+| Arc | Useful result and delivery home | Actual input dependencies | Planned slices |
+| --- | --- | --- | --- |
+| [01 Compiler control flow and references](arc01-compiler-control-and-references/arc-plan.md) | Correct abrupt exits, try guard admission and member-use warnings in maintained compiler routes; paired Book chapters7–9,12,33 | Pinned reproducers and existing completion/reference contracts; no dependency on dependency/staging work | 3 |
+| [02 Dependency configuration and native setup](arc02-dependency-config-and-native-setup/arc-plan.md) | `lykn add` prepares the right project and users can diagnose native dependencies without broad grants; CLI/guides and Book chapters28,30,37 | S01 uses config controls; S02 consumes S01 config selection and retained successful Turso recipe | 2 |
+| [03 Portable staging metadata](arc03-portable-staging/arc-plan.md) | Root/member runtime mappings and faithful npm metadata survive relocation; source stager/config tests, guides and Book chapters16,30,31,38 | Agreed ownership/precedence and package/application contract; compilation can proceed independently on minimal inputs; native app execution also needs Arc01/02 | 4 |
+| [04 Verified adopter recipes](arc04-verified-adopter-recipes/arc-plan.md) | Tested provider starter, correct HTTP header examples and executable deployment teaching; source templates/guides and separate Book | Provider/header slices can proceed independently; deployment slice consumes accepted relevant Arc02/03 behavior and Arc01 if the chosen example needs it | 3 |
+
+**First useful increment:** Arc01 S01 delivers valid typed abrupt exits plus its
+Book lesson and regressions. Arc02 S01 is independently useful and need not
+wait for all Arc01 work. Arc03 and Arc04 can consume accepted bounded revisions,
+not entire upstream projects. Numbers identify homes, not mandatory serial work.
+One writer owns overlapping compiler files; one owns shared CLI/config/staging
+files and one coordinates shared Book passages. Parallel implementation is not
+authorized by this roadmap.
+
+All four arcs are mapped with acceptance ledgers. No slice is opened or assigned
+yet; late detailing supplies its full open set and source-grounded implementation
+recipe before dispatch. This is a complete roadmap, not twelve speculative CC
+prompts. Amend and split a slice if detailed work cannot fit one context with
+review/correction headroom; preserve all mapped obligations.
+
+## Architecture and decisions
+
+Follow source-only authoring, `lykn`-only user operations and compiler-owned
+output quality. Never hand-repair generated JS or maps. Make the selected
+project config explicit at subprocess boundaries. Runtime staging should derive
+its dependency metadata and public outputs from one documented ownership model,
+with separate package and application promises. The assessed implementation
+shapes and unresolved choices are in [the design record](artifacts/assessment-and-design.md#design-direction-and-decision-gates).
+
+Before the affected slice opens, settle: target release; supported abrupt-completion
+positions and checked exits; root/member precedence and relative path bases;
+whether app relocation is part of `dist` or a separate supported recipe; npm/JSR
+export translations; native setup UX scope. These are concrete choices with
+recommendations in that record, not permission to invent a lock format, add
+`--package`, introduce a general doctor command or expand to all compiler forms.
+Ready unrelated slices can proceed under their own authorization while a choice
+is held. No new investigation-only tranche is implicit: an extension requires
+Operator-agreed usefulness, scope/resource bound, consumer and stopping condition.
+
+## Lykn Book delivery for every change
+
+This is a binding requirement from Duncan's follow-up. **Every source, CLI,
+template, diagnostic or recipe change carries its Book update in the same
+delivery slice.** A bug fix still teaches the corrected guarantee with a small
+complete example and a relevant rejection/failure control. A verified unchanged
+testing pin still yields an accurate compatibility/testing lesson. No generic
+"docs later" row discharges this obligation.
+
+Each arc's slice table names inspected Book files and reader outcomes. At slice
+opening, pin the actual Book branch/revision, files, author, independent reviewer
+and applicable language revision; expand the list if the implementation affects
+another lesson. Source user/developer docs and templates change where affected
+too. Book content stays in the Book repository; plans and evidence stay here.
+
+Each slice's ledger must include executable changed-fence checks through
+`lykn test --docs <changed paths> --fence lisp` (and `--fence lykn` if needed),
+explicit checks for expected diagnostics/runtime failures, actual CLI/deployment
+commands that fence extraction cannot exercise, and rendered passage review in
+context. Confirm nonzero selected-test counts; zero tests is not acceptance.
+Use the actual checkout-resident/pinned Lykn host and record compiler/config
+ancestry. Run normal Book HTML/EPUB and applicable link/navigation gates per
+Book instructions; no Python execution is permitted. Retain the separate
+edition-wide, integration, publication and designated human acceptance gates.
+
+Before project closure, run composed changed-example/whole-book checks and
+normal HTML/EPUB on the paired accepted language/Book revisions. Review the
+cross-chapter story, real shell commands and navigation; do not infer this from
+closed child slices. Project02 Arc16's earlier closed edition stays historical.
+Mycelium alone authors its Chapter39; hand it verified recipes and revision pins.
+
+## Verification, integration and exit criteria
+
+Default future implementation uses the Two-Contributor Workflow: assigned CC
+implements; a separate CDC independently verifies `cdc-verification.md`. No
+Autonomous/Expedited Mode or role/model assignment is inferred. This planner's
+audit observations are attested evidence; they do not independently accept its
+own plans. A slice closes only after its ledger walk, actual independent review
+and paired Book evidence, with dispositions bubbled to its arc.
+
+For a source change, run focused native/public tests plus repository-required
+`make check`, relevant citation/delivery/package checks and affected actual
+consumers. Record warnings, failures, selectors, exact revisions and unruns.
+Refresh delivered/embedded compiler payloads where affected. Preserve existing
+tail-try, source-import, stale-output, plugin descriptor and permission regressions.
+Use Lykn for authored helpers/validators/orchestration; no Python execution is
+permitted. Future initial and iteration prompts must repeat that policy.
+
+Implementation, release selection, dedicated source/Book homes and integration
+require a subsequent assignment. Before any propagation inspect divergence and
+local work; use the repository's authorized rebase/fast-forward-only process.
+Candidate acceptance, local integration, remote publication and released packages
+are distinct states. A target version in a plan is not authority to ship.
+
+The project is done when all twelve finding obligations are independently
+resolved or explicitly dispositioned by the Operator with a real receiving home,
+the four arc capabilities compose on the chosen integration baseline, every
+change has its accepted Book lesson, and Mycelium has a concrete recipe/revision
+handoff. Run the original HTTP workflow with its actual assertion denominator,
+the staged/relocated consumer and a fresh generated provider's four tests on
+the composed candidate. Browser DOM acceptance stays with Mycelium and cannot be
+claimed from HTTP checks. Closure cannot claim full application deployment from
+library metadata alone.
+
+## Version history
+
+- 2026-12-16 v1.0: Created the finite hardening mandate from nine full-stack
+  obligations and three tightly related staging findings; mapped four arcs and
+  twelve delivery slices, preserved existing owners and added mandatory paired
+  Lykn Book delivery for all changes. Implementation is unopened.

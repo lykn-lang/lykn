@@ -14,6 +14,7 @@ Planning authority lives on branch `planning` in `.worktrees/planning`. Source d
 - [project09-htmx-port](project09-htmx-port/project-plan.md) — htmx 4.0.2 core and SSE for Lykn users and downstream applications, with hx-live following in Arc10.
 - [project10-surface-examples](project10-surface-examples/project-plan.md) — LFE-inspired surface examples and the reference corpus for formatter issue #10.
 - [project11-adt-research](project11-adt-research/project-plan.md) — ADT capability audit, deferred-work inventory and optional library research.
+- [project12-language-workflow-hardening](project12-language-workflow-hardening/project-plan.md) — full-stack language/toolchain feedback and a bounded related audit: four arcs, twelve planned delivery slices, with a Lykn Book update for every change. Implementation unopened; Mycelium retains app/renderer/Chapter39 ownership.
 
 - [Planning status dashboards](status/status.html)
 - [Cross-project backlog](backlog/README.md)
