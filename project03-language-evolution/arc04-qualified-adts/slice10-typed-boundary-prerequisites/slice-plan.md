@@ -17,6 +17,10 @@ public origin-based plan support the bounded design in the issued prompt.
 The frozen witness, nearby holds, and resume/close controls discriminate
 the chosen implementation. Luna 6 High authors and Sol 6.1 High reviews.
 
+The [D28 delivery receipt](artifacts/two-selections-one-iterator-delivery.md)
+records the verified compiler `7c939a36`, Book `7f130e1`, and the remaining
+Slice 10 boundaries. Promotion is pending separate authority.
+
 2026-12-14. Opened from independently validated and published
 `release/0.6.x` at `7a5db68775731931c081119860bc5557715a4cdc`
 (tree `3533955391cfd259c95e7c7e3f5613b960f708fa`).

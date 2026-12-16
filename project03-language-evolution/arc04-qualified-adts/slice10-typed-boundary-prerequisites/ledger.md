@@ -5,6 +5,10 @@ for named synchronous generators and the paired Book §21.3 example.
 Acceptance requires replay of the [frozen witness](artifacts/two-selections-one-iterator-baseline.lykn)
 and the route and preservation checks in the delivery contract.
 
+The [D28 delivery](artifacts/two-selections-one-iterator-delivery.md)
+verifies the bounded two-selection lane and paired Book lesson locally.
+TB-02, TB-04 and TB-05 retain their open status.
+
 The [parallel D19 mechanism proof](artifacts/generator-live-binding-proof.md)
 independently accepted the fixed named synchronous witness on release
 `c12e0da7` with the `a1145d81` writers. Its exact inputs, correction and
