@@ -94,6 +94,10 @@ assignment preserves call-time advancement, getter order and
 closing, and the first-resume guard receives the same selected
 object. Wider generator and ordinary iterator projections remain
 open under TB-02.
+The [generator iterator release promotion](artifacts/release-generator-iterator-promotion.md)
+published `42149063` with all six hosted jobs green.
+[Delivery 25](cc-prompt-iteration25.md) opens the same bounded geometry
+for ordinary single-clause callables.
 
 | ID | Criterion | Verification | Status |
 | --- | --- | --- | --- |

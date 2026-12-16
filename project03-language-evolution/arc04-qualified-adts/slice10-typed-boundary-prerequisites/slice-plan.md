@@ -3,7 +3,7 @@ project: project03-language-evolution
 arc: arc04-qualified-adts
 slice: slice10-typed-boundary-prerequisites
 status: active
-version: "1.43"
+version: "1.44"
 depends-on: [slice08-native-resolved-owner-case-unit, slice09-public-resolved-owner-case-unit]
 ---
 
@@ -222,6 +222,15 @@ generator iterator crossing, including an anonymous async witness.
 Wider iterator geometry, defaults and rest among crossed formals,
 typed discards and overlapping body declarations on this new path,
 and ordinary callable iterator crossings remain open under TB-02.
+The [release promotion](artifacts/release-generator-iterator-promotion.md)
+published `42149063` with all six hosted jobs green.
+
+[Delivery 25](cc-prompt-iteration25.md) opens that same bounded shape
+for ordinary single-clause callables on `codex/adt-typed-boundaries-18`,
+from published `42149063`. Luna 6 High implements the native and
+public paths and Sol 6.1 High independently reviews. The ordinary
+callable runs setup and iterator closing before the selected-parent
+guard, precondition and body. Its async variant owns the rejection.
 
 Luna completed the source and fixture intake. Sol independently checked
 the source and Book pins, existing predicate and assertion paths, and
