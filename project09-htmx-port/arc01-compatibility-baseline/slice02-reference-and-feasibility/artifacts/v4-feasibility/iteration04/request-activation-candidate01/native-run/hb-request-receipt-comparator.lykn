@@ -1,0 +1,24 @@
+(async
+  (func main
+    :returns :void
+    :body
+      (bind expected (get Deno:args 0))
+      (bind raw
+        (Deno:read-text-file-sync
+          "/private/tmp/lykn-p09-v4-s02-cdc-runs.20261216/request-candidate01/esm-receipts-cutoff27.json"))
+      (bind packet (JSON:parse raw))
+      (bind requests (get packet "probeRequests"))
+      (bind receipt (get requests 1))
+      (bind actual (get receipt "probe"))
+      (bind accepted (= actual expected))
+      (console:log
+        (JSON:stringify
+          (obj
+            :receiptSha256 "3028b5b7bc3902e206826010598b238a3e9b1f97b71f572aeef8239f2683db57"
+            :runId (get receipt "runId")
+            :expected expected
+            :actual actual
+            :accepted accepted)))
+      (if accepted (Deno:exit 0) (Deno:exit 1))))
+
+(main)

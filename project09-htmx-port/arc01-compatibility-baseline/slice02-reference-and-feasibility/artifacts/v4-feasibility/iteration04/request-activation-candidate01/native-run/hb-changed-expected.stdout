@@ -1,0 +1,1 @@
+{"receiptSha256":"3028b5b7bc3902e206826010598b238a3e9b1f97b71f572aeef8239f2683db57","runId":"23c597d9-150b-45be-a847-d3bc9811219b","expected":"intentionally-different-expected-value","actual":"changed-by-config-event","accepted":false}

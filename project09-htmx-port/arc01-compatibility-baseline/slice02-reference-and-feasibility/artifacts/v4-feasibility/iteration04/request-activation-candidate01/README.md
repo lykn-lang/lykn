@@ -23,3 +23,21 @@ the browser-origin ESM import route. CRC guard, explicitly released real server,
 actual served graph and native IAB observations remain required before any
 runtime acceptance. Any later correction requires a distinct candidate/root;
 these first-freeze bytes must not be replaced.
+
+## Native run addendum, 2026-12-16
+
+The unchanged candidate subsequently ran both modes in root-owned IAB, three
+controls once per mode. Independent reconciliation supports only the bounded
+A request/activation portion; HF/HB rows remain open. Exact root cutoffs and
+subsequent raw native reads, source guard, runtime reconciliation, server
+command/HTTP graph/stop record and changed-expected predicate evidence are
+retained under native-run/. No direct cross-event object equality or native
+after:settle event was observed there. See its run/replay records for limits.
+
+Raw HTTP header captures retain CRLF protocol bytes in native gzip containers
+under native-run/. Their decompressed SHA-256 values are
+695caa95760a9420c8adcea85e19bb9eeb686638631ba562c2292c54628aab2b
+(classic) and 72a67aa872f228ed9a694d337b2e1fa5f0d9960c69c4ea8c0f0228d3af4f0b37
+(ESM), matching original native captures. Initial git diff --check flagged
+protocol CRLF as trailing whitespace; no raw bytes or whitespace rules were
+changed. Both native decompression/hash checks matched before staging archives.
