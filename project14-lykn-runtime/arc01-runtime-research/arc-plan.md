@@ -127,6 +127,39 @@ ESM and source maps in memory versus preserving an ordinary module graph and
 a process boundary. Pin what `lykn-lang` can already provide and what would
 have to be invented. Record which choices keep the compiler usable on its own.
 
+#### One engine, two environments?
+
+Could the Rust compiler carry a small evaluator for user macros while
+applications run in a richer host selected through Project13? Explore this
+as a separate design choice across the five candidates. Sharing an engine
+implementation, sharing a process and sharing live state are three independent
+decisions.
+
+| Question | Compile-time environment | Application environment |
+| --- | --- | --- |
+| What crosses the boundary? | Trace syntax, source locations, declared inputs, expanded forms and diagnostics. | Trace emitted ESM, source maps, application arguments, output and exit status. |
+| What can it access? | Which macros need files, environment variables, a clock or network access? Could the compiler supply declared inputs and handle acquisition separately? | Which operations come from the portable API and which require explicit host facilities and grants? |
+| How long does it live? | Compare fresh evaluation per build with reuse in a watch session. What must reset between projects, failures or cancellations? | Follow pending I/O and shutdown for a short CLI and a long-lived service. |
+
+Draw three arrangements on paper. Start with today's Deno evaluator and an
+independently selected application host. Then compare a common Rust engine
+with distinct isolates in one process against separate processes built from
+shared Rust components. Consider reusing module identity rules, source mapping
+and diagnostic formatting. For each arrangement mark who owns globals,
+module caches, open handles, permission decisions and recovery after failure.
+Identify the cost of duplicated machinery and what evidence would favour
+keeping a single host implementation.
+
+**A thought experiment for us.** An imported macro reads a schema and emits a
+parser. The application reads only a user's notes. Switch the application from
+Deno to Node, edit the schema, then rebuild a second project in the same
+session. Predict which changes should alter the expansion, which should
+invalidate cached inputs and which permissions belong to each phase. Could
+the application grant accidentally authorise the macro, or the macro's file
+contents leak into the shipped program? Repeat with a failed expansion.
+Distinguish deliberate target-dependent generation from accidental host
+dependence. Record any incompatibility with existing macros.
+
 ### 05 · What would a fork cost on an ordinary Tuesday?
 
 Compare tracking community Deno, carrying a small downstream patch set and
@@ -166,6 +199,13 @@ from 01 before reading the comparison. Each of us makes the strongest case for
 a different option. Record both views before agreeing on a recommendation or
 a bounded deferral. Include what evidence would reverse it.
 
+Give separate recommendations for macro evaluation and application execution.
+Identify which Rust components to share, which state must remain private,
+and whether the benefits justify two environments. Include the possibility
+that Lykn's first owned host serves only the compiler while users keep running
+applications on Node or Deno. Explain what each path would let users install
+or omit at build time and at deployment.
+
 ## Common comparison and stop rule
 
 Use the same required behaviours, input cases, platform assumptions and update
@@ -199,5 +239,8 @@ dissent and review date or trigger. Link the underlying notes. Review against
 the [arc ledger](ledger.md) with Duncan. No outcome starts development.
 
 ## Version history
+
+- 2026-12-16 v1.1 — Add the two-environment comparison to meeting 04 and
+  separate host recommendations to meeting 07.
 
 - 2026-12-16 v1.0 — Plan seven shared discussions and a research decision.

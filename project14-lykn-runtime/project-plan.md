@@ -1,7 +1,7 @@
 ---
 project: project14-lykn-runtime
 status: planned
-version: "1.0"
+version: "1.1"
 planned-release: null
 depends-on: []
 blocks: []
@@ -18,6 +18,12 @@ the boundary between compiler and host. We can ask how much of Deno Lykn uses,
 what we would gain from owning that boundary, and what we would be willing to
 maintain for years. Start with the [Arc01 research plan](arc01-runtime-research/arc-plan.md)
 and its [reading guide](arc01-runtime-research/artifacts/reading-guide.md).
+
+One possibility worth exploring is a small compile-time environment for
+user macros and a richer environment for applications. They could reuse Rust
+code while keeping different lifetimes, permissions and state. Arc01 will
+[compare the alternatives](arc01-runtime-research/arc-plan.md#one-engine-two-environments)
+and recommend a host for each job independently. Either could come first.
 
 ## Release ideas and division of work
 
@@ -63,5 +69,8 @@ Arc01 is read-only with respect to source. No fork, dependency changes, code,
 builds, benchmarks, release assignment or publication are part of this plan.
 
 ## Version history
+
+- 2026-12-16 v1.1 — Add Duncan's request to explore separate macro and
+  application environments, including what they could share.
 
 - 2026-12-16 v1.0 — Record the 2027 inquiry and Duncan's two release ideas.

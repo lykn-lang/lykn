@@ -84,6 +84,14 @@ as separate evidence if we consult them.
   and [modules](https://tc39.es/ecma262/multipage/ecmascript-language-scripts-and-modules.html).
   Which parts belong specifically to the Node model studied in the paper?
 
+**Read across the two environments.** Return to the evaluator command from
+meeting 2 with the V8 embedding example open beside it. For the
+[schema macro thought experiment](../arc-plan.md#one-engine-two-environments),
+draw the smallest set of inputs that could reproduce an expansion on another
+machine. Circle anything shared with the running application. Which circles
+represent reusable Rust code, and which represent live data or authority?
+Bring that drawing to the subprocess reading in meeting 5.
+
 ## 5 · Read like the next maintainer
 
 - Choose an entry from [Deno releases](https://github.com/denoland/deno/releases).
