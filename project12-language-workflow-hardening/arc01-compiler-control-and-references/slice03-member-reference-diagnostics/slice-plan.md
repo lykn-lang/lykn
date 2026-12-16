@@ -1,7 +1,7 @@
 # S03 — Member reference diagnostics
 
-Status: iteration02 returned; technical rows01–07 independently reproduced at
-c1b83f64/Book5359e91c; S03-08 held for retention exception; version1.5;
+Status: iteration03 conditional Book qualification issued; source rows01–05
+reproduced,06/07 reopened for classifier explanation; S03-08 held; version1.6;
 2026-12-16. Project12 Arc01
 Autonomous Mode. S02 closed10/10 with actual CI/publication success and final
 planning receipt504a9f93 pushed/read back. Selected CDC OpenAI gpt-6.1-sol high; CC gpt-6-luna high.
@@ -112,9 +112,23 @@ are written at actual return/review, not prefilled acceptance.
 | cc-prompt.md | 2026-12-16 | accepted paired S02; planning504a9f93 | Bounded receiver reference and paired Book delivery | returned; process noncompliant, preserved |
 | cc-prompt-iteration01.md | 2026-12-16 | preserved initial attempt; restart from accepted S02 | Fresh complete read-first execution with CDC-recorded pre-edit checkpoint | returned; technical gates attested, retention requirement breached |
 | cc-prompt-iteration02.md | 2026-12-16 | corrected source c1b83f64 / Book2946fd4a | Precise property-chain wording and honest retention inventory | returned; current executed assignment, technical wording resolved |
+| cc-prompt-iteration03.md | 2026-12-16 | source c1b83f64 / Book5359e91c | Qualify directly affected KernelPassthrough explanation under original conditional chapter33 scope | issued; current assignment |
 
-Refinement2/5 completed. Any further real correction uses
+Refinement3/5 assigned, completion pending. Any further real correction uses
 preserved numbered prompts; no budget reset.
+
+Fresh independent composition review at c1b/5359 reproduces10 coupled/retained
+runtime cases,37/37 changed-union fences and452/452 whole-Book fences with19
+existing exclusions. Its complete10-page prose review identified one additional
+directly affected statement: classifier.md13 says KernelPassthrough passes
+"without analysis", while S03 now inspects standalone/get reads and S02 role
+validation also applies. Original S03 prompt makes chapter33 conditional on such
+a changed explanation; iteration03 resolves that condition, not a new scope.
+The S03 Book set is now4 pages. Rows06/07 reopen until this qualification and
+affected Book proof pass; all prior3-page evidence remains valid at its pin.
+Unchanged source c1b full proof is retained. No other Book/source finding was
+identified in the fresh complete context review. S03-08 remains separately held
+for the historical preservation exception; no integration/close is inferred.
 
 Current exact pair: sourcec1b83f6447b218b747432f16ab1e0fb44c5e91d0 /
 Book5359e91c8ff0d4e85af7b4a315ff7eb8a3eb4c68, clean and yielded. CDC's
