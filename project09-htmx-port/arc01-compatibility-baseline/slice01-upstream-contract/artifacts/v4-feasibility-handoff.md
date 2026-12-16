@@ -199,107 +199,193 @@ subpath, and a real imported helper. Its root-plus-subpath markers establish
 module graph/output inclusion only. Do not define a fake htmx object, register
 a fake htmx extension, or report these markers as the v4 port or SSE host.
 
-### Clean compiler build and distinct fixture locations
+### HF-02 native interop specimens
 
-Compiler source home is the existing
-/Users/oubiwann/lab/lykn/lang/.worktrees/0.6.x checkout, branch
-release/0.6.x, clean commit c12e0da7373079be16b7f06a6cf45687a486242c.
-No current binary has been built from this pin. Its rust-toolchain.toml configures
-Rust 1.97.0. A future assigned worker first records the source HEAD/status and
-`rustup show active-toolchain`, `rustc --version`, `cargo --version`, and the
-compiler version. They create an owned source snapshot from that exact commit
-inside the disposable fixture workspace, leaving the shared release checkout
-untouched. From the fixture workspace root, after issuance:
+The marker package does not discharge HF-02. In the same `@fixture/htmx-fixture`
+workspace member, author only `fixture/native-interop.lykn` and the real
+`fixture/server.lykn`. The server serves `/` with one native test page and
+`GET /interop/native-interop.js` from its actual compiled Lykn module, then
+these bounded API routes: `POST /interop/references`,
+`GET /interop/held`, `GET /interop/held-seen`, `POST /interop/held-seen`,
+`GET /interop/utf8`, `POST /interop/ack-first`, and `GET /interop/receipts`.
+The `/interop` routes are one-use fixture controls, not production endpoints.
+Set a 10-second deadline on each explicit wait/ack; timeout records a bounded
+inconclusive result, stops the affected specimen and leaves HF-02 open. Record
+request ID, route, method, received header/form values, handler-entered time,
+held/ack/release times, response status, browser trace and error name in the
+receipt object. Do not infer transport cancellation solely from client state.
+
+| Specimen | Ordered Lykn action and real oracle | Wrong result rejected; cleanup and owner |
+|---|---|---|
+| Live host references | `native-interop.lykn` constructs actual `Headers` with `X-Interop: initial` and actual `FormData` with `probe=initial`. A typed function accepts both as `:any`, saves both references, mutates them in place to `changed`, and returns both. The caller compares returned/saved pairs with the source `js:eq` object-reference comparison, then passes those same objects to real `fetch` POST `/interop/references`. The route records `X-Interop=changed` and parsed `probe=changed`. | A cloned object, serialized ADT, stale ref, missed mutation or initial server value fails. The test page drops references and removes its form/control after receipt. HF-02; source/compiler mismatch returns through CDC to compiler/host owner. |
+| Callback identity and receiver | Create real DOM wrapper `#interop-wrapper`, bind it in Lykn as `el`, and create child button `#interop-child`. Use the source-proven `(js:bind el:addEventListener el)` shape and register one Lykn `fn` reference for `click`. One child click records exactly one callback, `currentTarget.id=interop-wrapper`, `target.id=interop-child`. Bind/remove with `removeEventListener` and the exact same handler value; a second child click leaves count unchanged. `fn` is an arrow with no own dynamic `this`; no receiver claim relies on surface `this`. | Wrong receiver, lost listener identity, duplicate call or continued call after removal fails. Remove the listener and page nodes in cleanup. HF-02; callback/compiler mismatch routes through CDC to compiler/host owner. Source precedent is `test/surface/js-interop_test.lykn:21–28`, not runtime proof. |
+| Abort and Promise finalization | Browser Lykn code starts `fetch` to `/interop/held` with an actual `AbortController.signal`. The server records handler entry but withholds response headers (the handler has not returned `Response`), so the fetch promise itself remains pending. After `GET /interop/held-seen` confirms entry, Lykn calls `controller:abort` with no reason. Use a source `try` / `catch` / `finally`: catch appends `reject:AbortError`, finally appends `finally` exactly once, and the calling async function appends `after-await` after the awaited handler; assert that exact order. Then POST `/interop/held-seen` to release the server gate; record its late response attempt separately. `/interop/receipts` returns both browser and server records. | A resolved fetch followed by body-read rejection, EOF substitute, custom abort reason, wrong order, skipped/double finalizer or missing held interval fails. Always release any server gate in `finally`; clear trace/controller after recording. HF-02; unsupported abort/disconnect signal remains explicitly unresolved for CDC/compiler-host re-entry. |
+| Async generator, incremental UTF-8 and lock | `GET /interop/utf8` returns `application/octet-stream`, writes byte `C3`, flushes, and withholds `A9`. Lykn acquires the real response body's reader and a surface async generator/`for-await` loop consumes its actual `Uint8Array` chunks. The first observed chunk must be exactly `[C3]`; only then the Lykn caller posts `POST /interop/ack-first`. The server records this ack before writing/flushing `[A9]` and closing. Decode each chunk with native `TextDecoder.decode(chunk, {stream:true})`: first result `""`, second result exactly U+00E9 (`é`), final `decoder.decode()` result `""`, with no U+FFFD. In `finally`, call the reader's real `releaseLock()` and observe `response.body.locked === false`. Record server write/ack timestamps and byte arrays, browser read byte arrays, decoded code points, final-flush text and locked-before/after values. | Coalesced/absent first-read boundary, wrong bytes/order, replacement character, dropped generator yield, non-streaming decode or still-locked body fails. The ack gate prevents the server sending A9 before first-read evidence; use a 10-second timeout and record inability to expose that read as inconclusive, never simulate it. Cancel/close the reader and clear page/server state in `finally`. HF-02; host/compiler mismatch returns through CDC to compiler/host owner. This checks Lykn/Web Streams interop only, not the upstream SSE parser or Arc04. |
+
+Use actual DOM, Fetch, Headers, FormData, AbortController, Promise, TextDecoder
+and Web Streams values; only explicit `:any` annotations mark host boundaries.
+The references/callback pattern is grounded in the pinned source-home
+`docs/guides/06-functions-closures.md` ID-16–19 and
+`test/surface/js-interop_test.lykn:21–28`; Promise, abort, async-generator,
+`for-await` and stream syntax are grounded in
+`docs/guides/07-async-concurrency.md` ID-19, 20, 23 and 27; source
+`try/catch/finally` cleanup is grounded in
+`docs/guides/03-error-handling.md` ID-11 and
+`docs/guides/00-lykn-surface-forms.md` “try / catch / finally.” These are
+authored specifications only: none of these routes has been served, compiled
+or run.
+
+### Owned compiler and exact workspace tree
+
+Compiler source is the clean
+`/Users/oubiwann/lab/lykn/lang/.worktrees/0.6.x` `release/0.6.x` commit
+`c12e0da7373079be16b7f06a6cf45687a486242c`; Rust is pinned by its
+`rust-toolchain.toml` to 1.97.0. A future S02 worker first records shared source
+HEAD/status, `rustup show active-toolchain`, `rustc --version`, `cargo
+--version`, actual Deno identity and the CLI version. This commit is locally
+available in that checkout, but no current GitHub tracking ref contains it.
+Maintainers outside this checkout need an accessible immutable source ref/
+artifact at c12e0da or a CDC/Operator-approved re-pin and source comparison
+before compiler proof; this note authorizes neither push nor re-pin.
+
+Use one disposable root, `/absolute/probe`, with this exact layout:
+
+```text
+/absolute/probe/
+  compiler-source/                         # archived exact c12e0da sources
+  source-workspace/
+    project.json                            # workspace: ./lib/htmx, ./fixture
+    lib/htmx/{deno.json,mod.lykn,sse.lykn,helper.lykn}
+    fixture/{deno.json,server.lykn,native-interop.lykn}
+    target/lykn/{build,dist}/htmx-fixture/
+  source-broken/
+    project.json                            # workspace: ./lib/htmx-broken-sibling-control
+    lib/htmx-broken-sibling-control/{deno.json,mod.lykn}
+    target/lykn/{build,dist}/htmx-broken-sibling-control/
+  consumer-good/
+    deno.json                                # workspace: ./target/packages/htmx-feasibility
+    none.lykn, root.lykn, root-sse.lykn
+    target/packages/htmx-feasibility/       # unmodified staged lykn dist output
+    target/lykn/{none,root,root-sse}.js
+  consumer-broken/
+    deno.json                                # workspace: ./target/packages/htmx-broken-sibling-control
+    main.lykn
+    target/packages/htmx-broken-sibling-control/
+    target/lykn/main.js
+  target/lykn/compiler-c12e0da/debug/lykn
+```
+
+`source-workspace/project.json` lists `./lib/htmx` and `./fixture` as Lykn
+workspace members. `lib/htmx/deno.json` is the proposed `@fixture/htmx-feasibility`
+runtime package with `. -> ./mod.js` and `./sse -> ./sse.js`; `helper.lykn` is
+imported with the proven `./helper.js` spelling. The fixture member is
+`@fixture/htmx-fixture` and owns both real source files. The two consumers are
+siblings of `source-workspace`, not directories inside it. This follows the
+old executed fixture's actual consumer `deno.json` shape (`workspace` array
+pointing to `./packages/htmx-feasibility`) while relocating the staged package
+under the explicitly ignored `target/packages/` subtree.
+
+From `/absolute/probe`, after S02 issuance, create the compiler snapshot and
+build to the owned target. The shared release source stays untouched:
 
     mkdir -p compiler-source
     git -C /Users/oubiwann/lab/lykn/lang/.worktrees/0.6.x archive --format=tar c12e0da7373079be16b7f06a6cf45687a486242c | tar -xf - -C compiler-source
-    CARGO_TARGET_DIR=/absolute/fixture/workspace/target/lykn/compiler-c12e0da cargo +1.97.0 build --offline --manifest-path compiler-source/Cargo.toml --locked -p lykn-cli --bin lykn
+    CARGO_TARGET_DIR=/absolute/probe/target/lykn/compiler-c12e0da cargo +1.97.0 build --offline --manifest-path compiler-source/Cargo.toml --locked -p lykn-cli --bin lykn
 
-The expected debug binary is
-target/lykn/compiler-c12e0da/debug/lykn; record its direct SHA-256 and
-`--version` output. Prefer the locked offline build. If Cargo reports a missing
-cached dependency, retain that exact result; after S02 issuance, the assigned
-worker may retry with
-`CARGO_TARGET_DIR=/absolute/fixture/workspace/target/lykn/compiler-c12e0da
-cargo +1.97.0 build --manifest-path compiler-source/Cargo.toml --locked -p
-lykn-cli --bin lykn`, allowing normal Cargo retrieval, and record the command
-and result. Do not install or
-switch toolchains to make it pass. If Rust 1.97.0, Cargo, locked dependencies or
-the binary cannot be used, retain the actual failure and return the affected
-V4-API/V4-PACKAGE-FORMS gate to CDC/Operator for toolchain provisioning or a
-numbered re-entry. The prior v2 CLI 0.6.0 binary and Deno 2.9.6 pin are
-historical observations, not current compiler evidence.
+The binary is `/absolute/probe/target/lykn/compiler-c12e0da/debug/lykn`.
+Record its SHA-256 and `--version`. Offline Cargo is the cached first route; if
+it reports a missing cached crate, preserve the exact result and, after S02
+issuance, retry the same locked command without `--offline` to permit normal
+Cargo retrieval. Do not install or switch toolchains. Missing pinned compiler
+tooling returns the affected HF row to CDC/Operator with the actual result and
+re-entry. The historical v2 CLI/Deno versions are not current compiler proof.
 
-Create a separate disposable source-Lykn fixture workspace with:
-- lib/htmx containing source-only module metadata, mod.lykn, sse.lykn and a
-  real helper.lykn sibling imported using the established ./helper.js spelling;
-- fixture/ containing three consumers and one broken-sibling consumer;
-- package name @fixture/htmx-feasibility with proposed root . -> ./mod.js and
-  ./sse -> ./sse.js exports.
+### Build, serve and stage from the specified cwd
 
-The module bodies contain only distinct root, sse and helper marker functions.
-The broken control imports a nonexistent generated sibling through Lykn source;
-never handwrite generated JavaScript or the generated package descriptor. This
-specimen tests source compiler, sibling import, package staging and resolver
-behavior, not htmx runtime semantics or published package behavior.
+From `/absolute/probe/source-workspace` run separately:
 
-From the fixture workspace root (not compiler-source), invoke the owned binary
-at target/lykn/compiler-c12e0da/debug/lykn and run the actual project commands
-individually, without loops:
+    /absolute/probe/target/lykn/compiler-c12e0da/debug/lykn build
+    /absolute/probe/target/lykn/compiler-c12e0da/debug/lykn dist
 
-    /absolute/fixture/workspace/target/lykn/compiler-c12e0da/debug/lykn build
-    /absolute/fixture/workspace/target/lykn/compiler-c12e0da/debug/lykn dist
+Inspect actual output and generated package files under
+`target/lykn/build/htmx-feasibility/`, `target/lykn/dist/htmx-feasibility/`,
+and `target/lykn/build/htmx-fixture/`; do not author generated JS or package
+descriptors. Run the real Lykn-authored fixture server from this same cwd with
+Deno after recording its binary identity. Bind only `127.0.0.1:8115`; grant
+network access only to that loopback address/port and read access only to the
+frozen upstream `dist/` plus
+`/absolute/probe/source-workspace/target/lykn/build/htmx-fixture/`. Its `GET /`
+page loads compiled `GET /interop/native-interop.js`; the source server serves
+the exact C1 `/interop/*` routes and the three frozen upstream assets for
+Sentinels A–C. Do not serve an invented htmx/SSE implementation. From
+`/absolute/probe/source-workspace`, the proposed server command uses only the
+required loopback and fixture/upstream read permissions:
 
-Expected outputs are under target/lykn/build/htmx-feasibility/ and
-target/lykn/dist/htmx-feasibility/ relative to the fixture workspace. Inspect
-the generated root/SSE exports and any generated declaration files by exact
-path/content. Current release/0.6.x lib/htmx/deno.json is root-only; the
-candidate fixture is a proposed isolated shape and any mismatch/failure stays
-open. Never copy historical output and call it current.
+    deno run --config ./project.json --allow-net=127.0.0.1:8115 --allow-read=/private/tmp/lykn-p09-v4-plan.O7fjWypm/upstream/dist,/absolute/probe/source-workspace/target/lykn/build/htmx-fixture target/lykn/build/htmx-fixture/server.js
 
-### Fresh staged consumer, actual resolver and failure control
+The C1 server lives in the `@fixture/htmx-fixture` workspace member, so `lykn
+build` generates it beneath `target/lykn/build/htmx-fixture/`. The source
+workspace's `lib/htmx/deno.json` remains only a proposed isolated shape; current
+release/0.6.x metadata exposes root `./mod.js` only. Any build, server, asset,
+or staging failure is retained at its actual phase; no output is copied from
+the v2 fixture.
 
-The third home is a fresh consumer under fixture/consumer. Stage the generated
-package under target/packages/htmx-feasibility/ with direct filesystem copy;
-keep that staged package present for no-import, root-only and root-plus-SSE
-cases. The authored consumer package configuration points to that staged path.
-Compile each source separately with the pinned binary, with outputs under
-target/lykn/consumer/:
+From `/absolute/probe/source-broken`, separately run the same pinned `lykn
+build` and `lykn dist`. Its member `@fixture/htmx-broken-sibling-control`
+contains a surface-Lykn root import to a deliberately absent generated sibling.
+Stage only its actual generated dist package into the independent
+`consumer-broken/target/packages/htmx-broken-sibling-control/`; if build or
+dist rejects the import earlier, retain that phase and do not synthesize a
+package. The good fixture/package remains intact.
 
-    /absolute/fixture/workspace/target/lykn/compiler-c12e0da/debug/lykn compile consumer/none.lykn -o target/lykn/consumer/none.js
-    /absolute/fixture/workspace/target/lykn/compiler-c12e0da/debug/lykn compile consumer/root.lykn -o target/lykn/consumer/root.js
-    /absolute/fixture/workspace/target/lykn/compiler-c12e0da/debug/lykn compile consumer/root-sse.lykn -o target/lykn/consumer/root-sse.js
-    /absolute/fixture/workspace/target/lykn/compiler-c12e0da/debug/lykn compile consumer/broken.lykn -o target/lykn/consumer/broken.js
+The source-broken cwd commands are:
 
-Use the available actual Deno graph/bundle/runtime route only after recording Deno
-version and binary identity; do not install it or rely on a historical binary.
-Per case, invoke actual resolver and runtime commands with the consumer config,
-for example:
+    /absolute/probe/target/lykn/compiler-c12e0da/debug/lykn build
+    /absolute/probe/target/lykn/compiler-c12e0da/debug/lykn dist
 
-    deno info --json --config consumer/deno.json --no-npm --no-remote target/lykn/consumer/none.js
-    deno run --config consumer/deno.json --no-npm --no-remote target/lykn/consumer/none.js
-    deno bundle --config consumer/deno.json --platform browser --format iife --sourcemap external --no-npm --no-remote -o target/lykn/consumer/none.iife.js target/lykn/consumer/none.js
-    deno info --json --config consumer/deno.json --no-npm --no-remote target/lykn/consumer/root.js
-    deno run --config consumer/deno.json --no-npm --no-remote target/lykn/consumer/root.js
-    deno bundle --config consumer/deno.json --platform browser --format iife --sourcemap external --no-npm --no-remote -o target/lykn/consumer/root.iife.js target/lykn/consumer/root.js
-    deno info --json --config consumer/deno.json --no-npm --no-remote target/lykn/consumer/root-sse.js
-    deno run --config consumer/deno.json --no-npm --no-remote target/lykn/consumer/root-sse.js
-    deno bundle --config consumer/deno.json --platform browser --format iife --sourcemap external --no-npm --no-remote -o target/lykn/consumer/root-sse.iife.js target/lykn/consumer/root-sse.js
+### Fresh sibling consumers, exact cwd/config and commands
 
-For the broken sibling, record both native outcomes separately, if the
-compiler emits the consumer file:
+Each consumer has an authored `deno.json` with the old fixture's `workspace`
+array shape: `consumer-good/deno.json` contains
+`{"workspace":["./target/packages/htmx-feasibility"]}` and
+`consumer-broken/deno.json` contains
+`{"workspace":["./target/packages/htmx-broken-sibling-control"]}`. Directly
+copy the actual generated dist package to the exact target path shown above.
+The good copy stays unchanged and present across no-import, root and root+SSE.
+The broken consumer imports `@fixture/htmx-broken-sibling-control` from
+`main.lykn`.
 
-    deno info --json --config consumer/deno.json --no-npm --no-remote target/lykn/consumer/broken.js
-    deno run --config consumer/deno.json --no-npm --no-remote target/lykn/consumer/broken.js
+Run all good-case commands from `/absolute/probe/consumer-good`; all paths are
+relative to that cwd and all Deno commands use `--config ./deno.json`:
 
-Repeat the graph, run and bundle invocation separately for root and root-sse,
-changing exact paths. Expected observation is no package modules/markers in the
-none output; root plus real helper markers only in root; root, SSE and helper
-markers in root-sse. Preserve package presence in all three. Inspect actual
-resolver graphs and bundled bodies as well as runtime output; a source-map
-filename alone proves neither absence nor retention. The broken-sibling graph
-or run must fail with the actual unresolved module, export, phase and exit. Do
-not predict a compiler/resolver error phase in advance or edit generated output.
+    /absolute/probe/target/lykn/compiler-c12e0da/debug/lykn compile none.lykn -o target/lykn/none.js
+    /absolute/probe/target/lykn/compiler-c12e0da/debug/lykn compile root.lykn -o target/lykn/root.js
+    /absolute/probe/target/lykn/compiler-c12e0da/debug/lykn compile root-sse.lykn -o target/lykn/root-sse.js
+    deno info --json --config ./deno.json --no-npm --no-remote target/lykn/none.js
+    deno run --config ./deno.json --no-npm --no-remote target/lykn/none.js
+    deno bundle --config ./deno.json --platform browser --format iife --sourcemap external --no-npm --no-remote -o target/lykn/none.iife.js target/lykn/none.js
+    deno info --json --config ./deno.json --no-npm --no-remote target/lykn/root.js
+    deno run --config ./deno.json --no-npm --no-remote target/lykn/root.js
+    deno bundle --config ./deno.json --platform browser --format iife --sourcemap external --no-npm --no-remote -o target/lykn/root.iife.js target/lykn/root.js
+    deno info --json --config ./deno.json --no-npm --no-remote target/lykn/root-sse.js
+    deno run --config ./deno.json --no-npm --no-remote target/lykn/root-sse.js
+    deno bundle --config ./deno.json --platform browser --format iife --sourcemap external --no-npm --no-remote -o target/lykn/root-sse.iife.js target/lykn/root-sse.js
+
+From `/absolute/probe/consumer-broken`, compile and invoke each actual outcome
+separately with its own config and exact `main.js` path:
+
+    /absolute/probe/target/lykn/compiler-c12e0da/debug/lykn compile main.lykn -o target/lykn/main.js
+    deno info --json --config ./deno.json --no-npm --no-remote target/lykn/main.js
+    deno run --config ./deno.json --no-npm --no-remote target/lykn/main.js
+    deno bundle --config ./deno.json --platform browser --format iife --sourcemap external --no-npm --no-remote -o target/lykn/main.iife.js target/lykn/main.js
+
+Record actual output and exit for every command, even when an earlier
+resolution step fails. The good case graph/bundle/runtime must distinguish no
+package modules/markers, root plus helper, and root+SSE+helper. The broken case
+must report its real missing module/export and actual rejection phase. Inspect
+complete bundled bodies; source-map names alone prove neither absence nor
+retention. Do not edit generated package/output files. No loops or helper
+scripts.
 
 Use the same unmodified-upstream-browser receipt as the behavior reference. Later
 format obligations are separate future assertions:
@@ -311,13 +397,21 @@ format obligations are separate future assertions:
 - presence/content of actual generated declaration/notices, while useful type
   quality remains Arc05-owned.
 
-The README attribution is Lykn source guidance, not upstream documentation:
-https://github.com/lykn-lang/lykn/blob/c12e0da7373079be16b7f06a6cf45687a486242c/lib/htmx/README.md
-This current README describes cold ESM browser-guarded activation, a distinct
+The README attribution is local Lykn source guidance, not upstream
+documentation: `lib/htmx/README.md` in the named
+`release/0.6.x` worktree at immutable commit
+`c12e0da7373079be16b7f06a6cf45687a486242c`. This current README describes cold ESM browser-guarded activation, a distinct
 browser.js global entry and a Deno --format iife classic recipe. Upstream forms
 are established only by the three exact htmx dist assets above. The accepted v2
 scratch fixture included root and SSE in a Deno shape but its npm descriptor
 omitted SSE; it is historical, not this compiler/package proof.
+
+Portability boundary: this local source commit is not currently contained by a
+GitHub tracking ref. A maintainer outside the named checkout must first obtain
+an accessible immutable source artifact/ref containing c12e0da, or obtain
+explicit CDC/Operator authority for a source re-pin and compare the relevant
+compiler/package sources before beginning compiler proof. No push or implicit
+re-pin is authorized.
 
 ## Arc05 standalone minimum acceptance cells
 

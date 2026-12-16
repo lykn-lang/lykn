@@ -27,7 +27,7 @@ The following sibling files are direct outputs of native Git/tar/rg/shasum inven
 - `v4-test-support-paths.txt`: all three tracked `test/lib/` support files.
 - `v4-versioned-doc-paths.txt`: 30 versioned docs/extension/navigation inputs: all 28 files under `www/src/content/docs/` and `www/src/content/extensions/`, plus `www/src/content/docs.md` and `docs-nav.html`.
 - `v4-reference-paths.txt`: all 128 exact files under `www/src/content/reference/`, including all versioned attribute, header, event, config, method and tag declaration pages plus indexes. Stable row mapping is in `v4-contract-matrix.md`.
-- `v4-runtime-skip-sites.md`: each of the eight `this.skip()` call sites with its enclosing declaration, condition/reason and re-entry owner; `v4-runtime-skip-query.txt` is the direct source query output.
+- `v4-runtime-skip-sites.md`: each of the eight `this.skip()` call sites with its enclosing declaration, condition/reason and re-entry owner; `v4-runtime-skip-query.txt` is the normalized, path-sorted direct source query output produced with `LC_ALL=C rg --no-heading -n '\bthis\.skip\s*\(' test/tests | LC_ALL=C sort` from the exact upstream root.
 - `v4-test-out-of-scope-paths.txt`: the eight tracked test files outside the configured runner, manual and support sets; their dispositions are in the matrix.
 - `v4-private-symbol-frequency.txt`: direct query output naming test-referenced `htmx.__*` symbols and occurrence counts; map to the source-only seam contract in the matrix.
 - The source extension tree is 17 `src/ext/` paths; the full tree index retains all. SSE and live are direct requirements; the other 15 remain consumer/exclusion inventory.
