@@ -530,3 +530,185 @@ output. I did not independently establish why it emitted no rows. Retain only
 the exact attempted invocation/result, its policy violation and discarded
 status; the native Git tree reproduction and direct comparisons replace it as
 evidence.
+
+## Independent correction review — iteration02 candidate (2026-12-16)
+
+Reviewed exact planning candidate `a85b7e97bb1bd5e23c8c4794c1ad5fea765d3d24`
+(tree `76db9b68e7ed10fc59ddebb895921b1cd9c0d076`) against CDC directive02
+`4495d9148b7cd46a91d2369b34b9447cdae11a63`. The candidate is committed on
+`planning`; worktree status was clean and `git diff --check` from its parent
+returned 0. I read the complete directive, changed feasibility handoff, matrix,
+release-manifest changes, iteration02 close addendum, current S02 plan/ledger/
+prepared prompt, and all changed population artifacts. No candidate or
+canonical files were modified. The four disclosed EOF blank normalizations in
+the handoff, S02 prompt, ledger and plan are included in the candidate; the
+candidate-wide whitespace check is clean.
+
+### Fresh checks and retained evidence
+
+Fresh native checks against frozen upstream checkout
+`/private/tmp/lykn-p09-v4-plan.O7fjWypm/upstream` at
+`b3ad39a947fe6ee48dd5e9958959e24964dac430`:
+
+- `git ls-files 'www/src/content/reference/**' | cmp - <candidate index>`
+  returned 0: all 128 reference paths now resolve repository-root-relative.
+- A direct `rg`/`sort`/`uniq` private-symbol query compared with
+  `v4-private-symbol-frequency.txt` returned 0: 45 distinct names and their
+  counts reproduce.
+- Subtracting the candidate's runner, manual and support indexes from tracked
+  `test/**`, then comparing with `v4-test-out-of-scope-paths.txt`, returned 0.
+  Direct counts remain 126 total = 88 configured + 27 manual + 3 support + 8
+  remainder.
+- Direct `rg -n '\bthis\.skip\s*\(' ...` finds the same eight sites as the
+  candidate query, but `cmp` returned 1 because the candidate orders
+  `unit/swap.js` before `unit/ajax.js`, while the direct path-sorted query emits
+  `unit/ajax.js` first. `diff -u` showed only that row-order difference; the
+  eight records and their text are otherwise identical. Thus skip coverage is
+  present, but the manifest's “direct source query output” wording is not
+  byte-reproducible from the ordinary direct `rg` invocation unless the
+  generation/order command is recorded or the artifact is normalized to that
+  output.
+- Source `src/htmx.js` lines 430–445 directly confirm `HX-Source` via the
+  lowercased tag/encoded identifier helper, the ordinary `HX-Request`,
+  `HX-Current-URL`, `Accept`, and conditional `HX-Boosted`; matrix row
+  V4-HTTP-HEADERS-STATUS now enumerates those fields and the conditional target,
+  history, request-type and SSE cases. This adequately repairs the previous
+  HC-02 header inventory gap.
+
+Identity, registry tar/hash and 73-file direct package correspondence, full
+88-path/case/per-file population comparison, source pin, prior v2 pin/receipt
+readback, semantic body witnesses, and six-HC historical context are retained
+from the first-review and completion records above, not represented as fresh
+runs here. Their inputs and criteria are unchanged. No tests, compiler, build,
+dist, package resolver, browser, runtime, install, CI, or Slice02 action ran.
+Current S02 remains a prepared, unissued draft with HF-01–HF-04 open.
+
+### F1–F10 disposition
+
+- **F1 — corrected.** Sentinel C now distinguishes finite POST from persistent
+  GET Fetch/ReadableStream. It specifies `sse.releaseOn:end`, an unnamed swap,
+  named `hx:release` frame with empty data and blank terminator, observable
+  request/indicator/queue release before EOF, a later second frame on the same
+  open response, and terminal close afterward. It rejects `after:request` as
+  the release oracle and cites the source/tests as provenance only.
+- **F2 — corrected.** Current candidate ledger uses the four HF-01–04 IDs,
+  all open; the S02 plan and prompt identify the immutable v2 lineage and do
+  not promote historical accepted v2 outcomes to v4 acceptance.
+- **F3 — corrected.** The changed S02 links resolve from S02 to the intended
+  Slice01 handoff, manifest, matrix, close and review files. Direct `realpath`
+  checks succeeded for those targets.
+- **F4 — mostly corrected; handoff remains incomplete as detailed below.** The
+  handoff pins classic, ESM and SSE assets with hashes, separates Lykn README
+  guidance from upstream controls, describes an owned archived compiler source
+  snapshot and fixture-local Cargo target, and defines graph/runtime/body
+  observations rather than trusting source-map names. Current source pin and
+  toolchain separation are consistent. The consumer path/config/cwd mismatch
+  remains unresolved.
+- **F5 — incomplete.** Header, event, configuration, API, documentation and
+  private-symbol inventories are materially improved. The 45-symbol query
+  reproduces. However, the matrix's `V4-SOURCE-SEAMS` named semantic mapping
+  omits `htmx.__buildIdentifier`, although it is one of those 45 names and is
+  used by `src/htmx.js:420,432–439` to construct `HX-Target` and `HX-Source`;
+  its unit cases are `test/tests/unit/headers.js:111–131`. The file-level
+  reverse group includes `headers.js`, but the promised per-symbol semantic
+  list does not assign this symbol. Add that explicit name to the request/header
+  source-seam mapping. Other private names are enumerated in the corrected
+  groups.
+- **F6 — corrected with a small artifact-precision note.** This candidate adds
+  no prohibited helper logic. The earlier discarded `awk` attempt is properly
+  qualified: its actual invocation/result and policy violation remain, with no
+  unsupported cause. The skip query contains the right eight source rows but
+  needs its direct-output ordering claim repaired as recorded above.
+- **F7 — corrected in substance.** All eight runtime skip sites, their
+  conditions/reasons, owners and re-entry guidance appear separately from two
+  `it.skip` declarations and 1,846 lexical starts. The two trigger loops are
+  kept separate. Only the query-output ordering precision remains.
+- **F8 — corrected.** The exact eight out-of-scope tracked paths are directly
+  reproduced and classified: benchmark as Arc10 non-conformance provenance,
+  runner config as selector, and the six demo HTML inputs.
+- **F9 — corrected.** Direct `cmp` confirms all 128 paths are
+  repository-root-relative.
+- **F10 — corrected.** The release-manifest correction states 17 extension
+  basenames and 51 shipped `.js`/`.min.js`/`.min.js.map` files; previous direct
+  tar/tree evidence for those counts and 73 total package files remains
+  applicable. Brotli files are correctly identified as checkout-only.
+
+### Remaining handoff findings
+
+**C1 — HF-02 has no bounded specimens or discriminators for its promised
+native interop.** The current S02 ledger says HF-02 must prove host-reference
+identity/mutation, callback receiver, Promise/finalization and stream
+ownership, but the handoff's Sentinel D and the prepared prompt describe only
+distinct marker modules, imports, package exports and package graph/effects.
+Those markers cannot establish any of the four host interop semantics, and no
+other sentinel supplies a surface-Lykn specimen plus exact expected observation
+and failure discriminator for each. Add a small real host interop fixture
+specification (without a fake htmx/SSE host) or narrow the HF-02 criterion
+through the proper numbered planning correction. Until then, the S01 packet
+does not provide the concrete HF-02 oracle it claims.
+
+**C2 — the consumer workspace paths are internally inconsistent.** The
+handoff first places consumers under `fixture/` and calls the third home
+`fixture/consumer`; the later commands, consumer config and compile paths use
+`consumer/none.lykn`, `consumer/deno.json` and `consumer/*.lykn` from the
+fixture-workspace root. The S02 plan/prompt further say `fixture/consumer` but
+put generated consumer outputs under root `target/lykn/consumer`. Since config
+resolution and staged-package-relative paths depend on this base, a future
+worker cannot follow the packet without choosing a directory layout. Declare
+one exact fixture tree, config file location and working directory, then make
+all source, config, stage, compile, graph, run and bundle paths relative to it.
+
+**C3 — the reverse-map semantics omit one named private symbol.** This is the
+`__buildIdentifier` omission under F5. The exact header behavior is otherwise
+mapped with the `headers.js` runner group and the direct source witness.
+
+### HC-01–HC-06 and bubble-up
+
+- **HC-01:** proposed attested done, using retained independent reproduction
+  of frozen tag/tree/archive, registry integrity and all 73 shipped paths and
+  bytes. The correction does not change those inputs; no rebuild or runtime
+  result is implied.
+- **HC-02:** keep open pending the explicit `__buildIdentifier` semantic
+  mapping and repair of the query's “direct output” provenance. The 126-path
+  partition, reference base, counts, header semantics and grouped 88-runner
+  mapping are otherwise accounted for; grouped mappings are acceptable when
+  membership and semantics are precise.
+- **HC-03:** no-op; Operator-owned application identity/migration remains
+  untouched.
+- **HC-04:** keep open because C1 and C2 leave the proposed static S02 handoff
+  incomplete. Lack of S02 runtime/build execution is not itself an S01 blocker;
+  the missing static recipe/oracles are.
+- **HC-05:** proposed attested done for retained v2 lineage and Arc02/Arc03
+  follow-up crosswalk under the immutable historical records already reviewed.
+  No v2 result is v4 evidence and no historical run was repeated.
+- **HC-06:** keep open pending C1/C2 because the future HF-02/HF-03/04 fixture
+  and observation route is not yet unambiguous. The Arc05 standalone minimum
+  table is present and clearly future-owned; no Arc05 gate is represented as
+  completed.
+
+No silent drop was found in the eight-file remainder or 128-reference
+population. The one specific semantic omission is `__buildIdentifier` in the
+source-only symbol mapping; the two static handoff omissions are the absent
+HF-02 native interop specimen/oracles and inconsistent consumer directory
+bases. HF-01–04 stay open and unissued. HC-01/03/05 dispositions above are
+bounded to static evidence; the rest of v4 parity, generated package behavior,
+browser/native proof, Arc05, documentation/book, maintainers and Operator
+acceptance remain open.
+
+**Verdict: return this candidate for a numbered correction; do not accept the
+Slice01 v4 close or issue/execute Slice02.** Correct C1–C3 and make the skip
+query provenance reproducible. No runtime work or scope expansion is needed
+for this static S01 correction.
+
+### Intake-authority clarification (2026-12-16)
+
+The prepared S02 prompt's bounded required-full list names the previously
+current CRC sections “Completion-pass additional findings and corrections,”
+“Updated verdict and row accounting,” and “Factual qualification before
+canonical import.” Those were appropriate when that prompt was drafted, but
+this correction review now supersedes them for the exact candidate under
+review. If CDC prepares another numbered corrective prompt, its intake must
+direct the worker to the latest accepted S01 close and current independent CRC
+verdict, while treating rejected review sections as provenance. The present
+candidate remains unissued, so this is a prompt-coherence correction for any
+re-entry; it does not create another review quota or require S02 execution.
