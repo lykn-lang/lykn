@@ -2,7 +2,7 @@
 
 2026-12-16; coordinating CDC gpt-6.1-sol high. Evidence: preserved initial
 and numbered prompts/returns, pre-edit checkpointbeb919e0, source c1b83f64 /
-Book5359e91c diffs and independent technical verification. This retrospective
+Book8fa1a55d diffs and independent technical verification. This retrospective
 does not accept S03-08 or the still-pending remote delivery rows.
 
 The initial contributor disclosed incomplete required reads/truncation recovery
@@ -52,6 +52,17 @@ through the Book-only correction, while all affected Book examples/formats and
 rendered context were checked. This kept evidence proportional without reducing
 the source or Book floor. Two real refinements2/5 were used; self-corrections
 and environment reruns are not extra review passes.
+
+Final current-pair addendum: the fresh independent ten-page review exposed a
+second prose issue in the conditional chapter33 surface: "without analysis"
+overstated raw-kernel passthrough. Preserved iteration03 qualified that one
+paragraph and passed affected Book/native/render gates. Three refinements3/5
+are now complete. The independent arc controls add a genuinely coupled
+throw/try/member case, rather than merely collecting child acceptance pointers;
+all current technical composition passes at c1b/8fa. Source proof was retained
+at its unchanged exact revision, while final rendered prose was freshly checked.
+This reinforces the need to inspect the complete mapped/conditional teaching
+context, including claims that executable fence checks cannot assess.
 
 For later authorized Project12 work, CDC owns carrying forward the pre-edit
 checkpoint and explicit per-attempt command/output destinations, checking actual
