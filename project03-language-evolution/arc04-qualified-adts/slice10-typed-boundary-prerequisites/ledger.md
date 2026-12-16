@@ -103,6 +103,8 @@ accepts `67f0e90d` on the published task branch for bounded named
 and anonymous ordinary callables, including their async forms.
 Wider crossed signatures, typed discards and body overlaps on the
 new path, and multi-clause iterator projection remain under TB-02.
+The [ordinary iterator release promotion](artifacts/release-ordinary-iterator-promotion.md)
+published `67f0e90d` with all six hosted jobs green.
 
 [Delivery 26](cc-prompt-iteration26.md) addresses bounded iterator
 projection in the selected clause from published `67f0e90d`.

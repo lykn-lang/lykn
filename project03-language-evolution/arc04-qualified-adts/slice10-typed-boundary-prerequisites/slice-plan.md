@@ -3,7 +3,7 @@ project: project03-language-evolution
 arc: arc04-qualified-adts
 slice: slice10-typed-boundary-prerequisites
 status: active
-version: "1.46"
+version: "1.47"
 depends-on: [slice08-native-resolved-owner-case-unit, slice09-public-resolved-owner-case-unit]
 ---
 
@@ -237,6 +237,8 @@ single-clause `func` and `fn` and their async forms through the shared
 iterator setup. Wider iterator geometry, defaults/rest and overlapping
 declarations on the crossed paths, and multi-clause iterator projection
 remain open under TB-02.
+The [release promotion](artifacts/release-ordinary-iterator-promotion.md)
+published `67f0e90d` with all six hosted jobs green.
 
 [Delivery 26](cc-prompt-iteration26.md) opens the same bounded iterator
 shape inside the winning clause of a multi-clause function, from
