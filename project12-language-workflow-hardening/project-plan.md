@@ -80,6 +80,16 @@ S02 receipt; S03 was issued at c1fa346c after that verified push/readback. Its
 delivery and independent arc composition remain open. Earlier preflight
 snapshots above are historical, not current pending permission requests.
 
+S03 corrective update: initial5228bb2c/Bookc5f123d4 is preserved but unaccepted
+because mandatory full reading/readback did not precede implementation. Under
+existing refinement authority, fresh selected CC iteration01 (416c500d) starts
+again from accepted S02 on new read-first branches, completing a CDC-recorded
+intake checkpoint before reimplementation and every gate. S03-08 stays held
+until corrected-attempt and fresh arc assessment; original chronology is never
+retroactively compliant and no Operator waiver is assumed. Top-level-if plain
+reference residual is concretely received by P07 Arc03 UNUS-IF-01/A3-04,
+without broadening the bounded receiver repair or weakening its controls.
+
 ## Active Arc01 execution authority — 2026-12-16
 
 Duncan subsequently instructed: “Great, let's detail Arc01 and open the first
