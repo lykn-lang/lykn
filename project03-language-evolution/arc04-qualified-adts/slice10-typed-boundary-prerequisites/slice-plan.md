@@ -3,7 +3,7 @@ project: project03-language-evolution
 arc: arc04-qualified-adts
 slice: slice10-typed-boundary-prerequisites
 status: active
-version: "1.42"
+version: "1.43"
 depends-on: [slice08-native-resolved-owner-case-unit, slice09-public-resolved-owner-case-unit]
 ---
 
@@ -216,6 +216,12 @@ and public paths and Sol 6.1 High independently reviews. A native
 array assignment delivers the selected value to a private setter,
 with the original getter and iterator effects at call time and the
 selected-parent guard at first resume.
+[Delivery 24 verification](artifacts/generator-iterator-projection-delivery.md)
+accepts `42149063` on the published task branch for one bounded
+generator iterator crossing, including an anonymous async witness.
+Wider iterator geometry, defaults and rest among crossed formals,
+typed discards and overlapping body declarations on this new path,
+and ordinary callable iterator crossings remain open under TB-02.
 
 Luna completed the source and fixture intake. Sol independently checked
 the source and Book pins, existing predicate and assertion paths, and
