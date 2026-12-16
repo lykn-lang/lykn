@@ -410,3 +410,68 @@ codex/p12-a01-s03-readfirst-book. Both have the required contiguous trailers.
 The first Book Git index attempt was denied by the sandbox, then the explicit
 local commit succeeded with tool approval for its shared Git metadata.
 No integration, push, publication, tag or release was performed.
+
+## Iteration02 intake before Book edit
+
+I read cc-prompt-iteration02.md, the current slice-plan and ledger, and
+cc-prompt-iteration01.md. I read both complete chapter12 lessons and all 592
+lines of chapter30/4-lykn-cli.md in contiguous ranges 1–100, 101–200,
+201–300, 301–400, 401–500 and 501–592. No range was truncated. The
+chapter12 sentence currently treats all later names as direct properties of
+the first receiver. In person:profile:name, person is the receiver binding,
+profile is selected from person, and name is selected from the resulting
+profile. I will revise that sentence only, preserving the complete example,
+other fences and the CLI lesson. The required source evidence remains the
+unchanged c1b83f64 pair's prior tests and CDC's independent source gate.
+
+Read-only status checks found source c1b83f6447b218b747432f16ab1e0fb44c5e91d0
+on codex/p12-a01-s03-readfirst-source clean, and Book
+2946fd4ac003a2f606b7e668103b4541c0d131fa on
+codex/p12-a01-s03-readfirst-book clean. Only the Book is assigned for edits.
+The phase1 checkpoint beb919e0 remains valid for iteration01 only. The
+original late intake and the iteration01 output overwrite remain historical
+exceptions. No initial rendered byte preservation or waiver is claimed.
+
+## Iteration02 Book-only correction and verification
+
+After the recorded intake, I corrected the chapter12 colon explanation only.
+Each later name selects a property of the preceding value. The complete
+example and all fences remain unchanged. The source remained CDC-owned at
+c1b83f6447b218b747432f16ab1e0fb44c5e91d0. I performed no source write,
+build, index or ref operation during this pass.
+
+Book commit 5359e91c8ff0d4e85af7b4a315ff7eb8a3eb4c68 is on
+codex/p12-a01-s03-readfirst-book. Its explicit-path commit has both required
+contiguous trailers. The Book tree and index are clean.
+
+From the new Book target/p12-a01/s03/reexecution02 directory, candidate-local
+`lykn test` with three repeated absolute changed-path `--docs` selectors and
+`--fence lisp` generated three files, selected 12 blocks, skipped 0 and passed
+12. Native compile checked/stripped and Deno execution passed for all three
+complete examples. Colon printed Ada with unused name at 2:1, get printed Ada
+three times without warnings, and the CLI example printed ready with unused
+at 1:1. Native check reported OK on stderr without the unused warning.
+
+`make build-mdbook PUBLISH_CONTENT=target/p12-a01/s03/reexecution02/book`
+passed using the required local renderers. `make test-build
+BOOK_TOOL_TARGET_DIR=target/p12-a01/s03/reexecution02/book-tools` passed with
+15 tool tests. Mermaid warned that it was built against mdBook 0.5.0 and
+called by 0.5.4. I inspected the new HTML and EPUB passage and navigation,
+including the next get lesson, and checked the other two rendered passages.
+This was rendered-file inspection without a browser screenshot. Logs and
+outputs are under the Book's ignored target/p12-a01/s03/reexecution02/.
+
+### Historical retention exception
+
+Iteration01 ran `make build-mdbook PUBLISH_CONTENT=target/p12-a01/s03/book`.
+That reused the initial rejected attempt's target/p12-a01/s03/book/html and
+book/epub output directories and overwrote the original rendered HTML/EPUB.
+I did not preserve a separate copy. The current files at those paths are
+iteration01 regenerated outputs, not the initial rendered bytes. The initial
+render.log, render-final.log, fence logs, test-build.log, book-controls files,
+source/Book refs, reports and witness remain. The original rendered byte
+identity and exact initial rendered passages cannot be established from those
+current files. Source-level reconstruction would not establish preservation.
+Iteration02 uses its new destination and preserves the existing outputs.
+S03-08 remains held for independent assessment and Operator disposition of
+this concrete exception. No waiver or retroactive compliance is claimed.
