@@ -2136,6 +2136,18 @@ also warns about referenced helper inputs while passing 22 comparisons.
 remains open with its existing proposed owner. Root cause is untraced; do not
 suppress the warnings by renaming used bindings or duplicate the discovery.
 
+**2026-12-16 P12 native Book-control residual:** the
+[retained four-line source](../project12-language-workflow-hardening/arc01-compiler-control-and-references/slice03-member-reference-diagnostics/artifacts/top-level-if-reference.lykn)
+reads person:profile:name into display-name, then reads that plain identifier
+only inside top-level if. CDC independently compiled/executed it with exact
+native97e959a4: compile0 warns person1:1 and display-name2:1; runtime0. P12 S03
+owns the receiver warning, while the separate structural plain-reference gap
+is concretely received by [P07 Arc03 UNUS-IF-01](../project07-core-library-research/arc03-findings-and-integration/ledger.md#dated-receiving-queue--2026-12-16)
+under A3-04, with source/Book assignment and regression re-entry trigger. It
+remains open; CC's S03 after observation is not yet independently accepted.
+This supplement preserves the wider D-2609-UNUS identity and does not imply
+that altered teaching examples repair the remaining structural defect.
+
 ### `D-2612-NAPI` — native dependency setup lacks a clear scoped diagnostic recipe
 
 - **What:** loader fallback noise obscures an actual scoped FFI denial; native

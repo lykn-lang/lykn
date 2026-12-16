@@ -2,6 +2,13 @@
 
 ## Bounded full-stack corrections — 2026-12-16
 
+Dated residual receipt: [UNUS-IF-01 in this arc's ledger](ledger.md#dated-receiving-queue--2026-12-16)
+retains the exact top-level-if plain-reference warning exposed by P12's native
+Book controls. Native S0297e959a4 independently reproduces it; P12's bounded
+receiver/get work does not own a general structural traversal repair. A3-04
+keeps the concrete witness/re-entry trigger. No research or source trial is
+restarted, and the original eight arc criteria remain unchanged.
+
 [Project12 Arc01](../../project12-language-workflow-hardening/arc01-compiler-control-and-references/arc-plan.md)
 now owns the D-2609-JSCF typed abrupt-tail/recorded value-match-fallback subset
 and D-2609-UNUS member-receiver subset, with preserved permanent IDs and paired
