@@ -756,10 +756,7 @@ fn emit_expr_inner_mode(
                     // lexically bound `switch` head (which never reaches here).
                     return emit_switch_children(values, *span, ctx, registry);
                 }
-                if head_name == "try"
-                    && ctx.direct_return_region
-                    && ctx.expr_context == ExprContext::Statement
-                {
+                if head_name == "try" && ctx.expr_context == ExprContext::Statement {
                     return emit_direct_try_children(values, *span, ctx, registry);
                 }
                 if head_name == "object" {
@@ -888,7 +885,7 @@ fn emit_kernel_root(expr: &SExpr, ctx: &mut EmitterContext, registry: &TypeRegis
     match values.first().and_then(SExpr::as_atom) {
         Some("object") => emit_kernel_object(values, *span, ctx, registry),
         Some("switch") => emit_switch_children(values, *span, ctx, registry),
-        Some("try") if ctx.direct_return_region && ctx.expr_context == ExprContext::Statement => {
+        Some("try") if ctx.expr_context == ExprContext::Statement => {
             emit_direct_try_children(values, *span, ctx, registry)
         }
         Some("return")

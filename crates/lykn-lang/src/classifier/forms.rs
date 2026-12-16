@@ -499,8 +499,9 @@ fn walk_no_else_if_expression(expr: &SExpr, position: ExprUse, out: &mut Vec<Dia
                 "class" => walk_class_args(values, true, out),
                 "class-expr" => walk_class_args(values, false, out),
                 "block" | "label" => walk_kernel_children(values, position, out),
-                "try" | "function" | "kernel:function" | "function*" | "=>" | "break"
-                | "continue" | "debugger" | "import" | "export" => {
+                "try" | "kernel:try" => walk_try_args(&values[1..], position, out),
+                "function" | "kernel:function" | "function*" | "=>" | "break" | "continue"
+                | "debugger" | "import" | "export" => {
                     walk_args(&values[1..], position, out);
                 }
                 "catch" => {
@@ -710,6 +711,85 @@ fn walk_do_args(args: &[SExpr], position: ExprUse, out: &mut Vec<Diagnostic>) {
     for (index, expr) in args.iter().enumerate() {
         let child_position = sequence_use(index, args.len(), position);
         walk_no_else_if_expression(expr, child_position, out);
+    }
+}
+
+// A try's clauses are grammar slots. Only the last protected or catch
+// expression can supply a result, and finally always performs cleanup.
+fn walk_try_args(args: &[SExpr], position: ExprUse, out: &mut Vec<Diagnostic>) {
+    let split = args
+        .iter()
+        .position(|arg| {
+            arg.as_list()
+                .and_then(|items| items.first())
+                .and_then(SExpr::as_atom)
+                .is_some_and(|head| matches!(head, "catch" | "finally"))
+        })
+        .unwrap_or(args.len());
+    walk_do_args(&args[..split], position, out);
+    for clause in &args[split..] {
+        let Some(items) = clause.as_list() else {
+            walk_no_else_if_expression(clause, ExprUse::Statement, out);
+            continue;
+        };
+        match items.first().and_then(SExpr::as_atom) {
+            Some("catch") => {
+                if let Some(binding) = items.get(1) {
+                    walk_catch_pattern_values(binding, out);
+                }
+                walk_do_args(items.get(2..).unwrap_or_default(), position, out);
+            }
+            Some("finally") => walk_args(&items[1..], ExprUse::Statement, out),
+            _ => walk_no_else_if_expression(clause, ExprUse::Statement, out),
+        }
+    }
+}
+
+// Catch patterns use the binding grammar. Defaults are expressions while
+// names and property keys are structural.
+fn walk_catch_pattern_values(pattern: &SExpr, out: &mut Vec<Diagnostic>) {
+    let Some(items) = pattern.as_list() else {
+        return;
+    };
+    match items.first().and_then(SExpr::as_atom) {
+        Some("default") => {
+            if let Some(nested) = items.get(1) {
+                walk_catch_pattern_values(nested, out);
+            }
+            if let Some(value) = items.get(2) {
+                walk_no_else_if_expression(value, ExprUse::Value, out);
+            }
+        }
+        Some("rest" | "spread") => {
+            if let Some(nested) = items.get(1) {
+                walk_catch_pattern_values(nested, out);
+            }
+        }
+        Some("alias") => {
+            if let Some(nested) = items.get(2) {
+                walk_catch_pattern_values(nested, out);
+            }
+            if let Some(value) = items.get(3) {
+                walk_no_else_if_expression(value, ExprUse::Value, out);
+            }
+        }
+        Some("array" | "object") => {
+            for member in &items[1..] {
+                if let Some(parts) = member.as_list() {
+                    match parts.first().and_then(SExpr::as_atom) {
+                        Some("default" | "rest" | "spread" | "alias" | "array" | "object") => {
+                            walk_catch_pattern_values(member, out);
+                        }
+                        _ => {
+                            if let Some(nested) = parts.get(1) {
+                                walk_catch_pattern_values(nested, out);
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        _ => {}
     }
 }
 
@@ -7689,6 +7769,31 @@ mod tests {
     fn test_no_else_if_expression_validation_allows_else_branch() {
         assert!(no_else_if_errs("(bind label (if cond \"yes\" \"no\"))").is_empty());
         assert!(no_else_if_errs("(return (if cond \"yes\" \"no\"))").is_empty());
+    }
+
+    #[test]
+    fn test_try_guard_roles_follow_protected_catch_and_cleanup_sequences() {
+        for src in [
+            "(func f :body (try (if cond (throw error)) true (catch e false)))",
+            "(func f :body (try 1 (catch e (if cond (log e)) 2) (finally (if cond (log 1)) (log 2))))",
+            "(try (work) (catch e (if cond (log e))) (finally (if cond (log 1))))",
+            "(func f :body (kernel:try (if cond (log 1)) 2 (catch e (if cond (log e)) 3)))",
+            "(bind result (try (if cond (log 1)) 2 (catch e 3)))",
+        ] {
+            assert!(no_else_if_errs(src).is_empty(), "valid try roles: {src}");
+        }
+        for src in [
+            "(func f :body (try (if cond 1) (catch e 2)))",
+            "(func f :body (try 1 (catch e (if cond 2))))",
+            "(func f :body (try (bind value (if true 7)) value (catch e 2)))",
+            "(func f :body (try (consume (if cond 1)) 2 (finally 3)))",
+            "(func f :body (kernel:try (bind value (if cond 1)) value (finally 3)))",
+            "(try 1 (catch (object (default x (if cond 1))) x))",
+        ] {
+            let diagnostics = no_else_if_errs(src);
+            assert_eq!(diagnostics.len(), 1, "consumed try value: {src}");
+            assert!(diagnostics[0].message.contains("requires an else branch"));
+        }
     }
 
     #[test]
