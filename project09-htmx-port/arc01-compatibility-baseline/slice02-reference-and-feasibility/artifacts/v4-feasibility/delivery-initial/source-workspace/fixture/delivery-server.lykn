@@ -1,0 +1,88 @@
+(bind delivery-events (array))
+(bind delivery-receipts (array))
+(bind delivery-sequence (cell 0))
+(bind delivery-root "/private/tmp/lykn-p09-v4-plan.O7fjWypm/upstream/dist")
+
+(func deliver
+  :args (:any request :number status :string content-type :string body)
+  :returns :object
+  :body
+    (new Response body
+      (obj :status status
+           :headers (new Headers #a(
+             #a("Content-Type" content-type)
+             #a("Cache-Control" "no-store, max-age=0"))))))
+
+(func page
+  :args (:string mode :string run-id)
+  :returns :string
+  :body
+    (template
+      "<!doctype html><html><head><meta charset=\"utf-8\"><title>Delivery order and instance probe</title></head><body data-run-id=\""
+      run-id
+      "\" data-mode=\""
+      mode
+      "\"><h1>Real htmx delivery probe</h1><p id=\"delivery-status\">starting</p><button id=\"delivery-start\" disabled type=\"button\">Start bounded delivery sequence</button><button id=\"delivery-request\" hidden type=\"button\" hx-get=\"/delivery/action?runId="
+      run-id
+      "\" hx-target=\"#delivery-result\" hx-swap=\"innerHTML\">Real htmx request</button><div id=\"delivery-result\">unchanged</div><pre id=\"delivery-trace\"></pre>"
+      (if
+        (= mode "classic")
+        "<script type=\"module\" src=\"/browser/delivery-classic-entry.js\"></script>"
+        (if
+          (= mode "negative")
+          "<script type=\"module\" src=\"/browser/delivery-negative-entry.js\"></script>"
+          "<script type=\"module\" src=\"/browser/delivery-esm-entry.js\"></script>"))
+      "</body></html>"))
+
+(bind
+  delivery-routes
+  (new
+    Map
+    #a(
+    #a("/delivery/receipt" (async (func receipt-route :args (:any request) :returns :object :body
+      (bind body (await (request:json)))
+      (delivery-receipts:push body)
+      (deliver request 200 "application/json; charset=utf-8"
+        (JSON:stringify (obj :ack true :count delivery-receipts:length))))))
+    #a("/delivery/action" (func action-route :args (:any request) :returns :object :body
+      (bind url (new URL request:url))
+      (swap! delivery-sequence (fn (:number n) (+ n 1)))
+      (delivery-events:push
+        (obj :sequence (express delivery-sequence)
+             :runId (url:searchParams:get "runId")
+             :method request:method :path url:pathname
+             :accept (request:headers:get "Accept")
+             :hxRequest (request:headers:get "HX-Request")
+             :hxSource (request:headers:get "HX-Source")
+             :hxCurrentUrl (request:headers:get "HX-Current-URL")
+             :hxTarget (request:headers:get "HX-Target")))
+      (deliver request 200 "text/html; charset=utf-8" "real-htmx-request-complete")))
+    #a("/delivery/receipts" (func receipts-route :args (:any request) :returns :object :body
+      (deliver request 200 "application/json; charset=utf-8"
+        (JSON:stringify (obj :events delivery-events :receipts delivery-receipts)))))
+    #a("/delivery/health" (func health-route :args (:any request) :returns :object :body (deliver request 200 "text/plain; charset=utf-8" "delivery ready")))
+    #a("/delivery/classic" (func classic-page-route :args (:any request) :returns :object :body (deliver request 200 "text/html; charset=utf-8" (page "classic" (crypto:randomUUID)))) )
+    #a("/delivery/negative" (func negative-page-route :args (:any request) :returns :object :body (deliver request 200 "text/html; charset=utf-8" (page "negative" (crypto:randomUUID)))) )
+    #a("/delivery/esm" (func esm-page-route :args (:any request) :returns :object :body (deliver request 200 "text/html; charset=utf-8" (page "esm" (crypto:randomUUID)))) )
+    #a("/upstream/htmx.js" (async (func classic-asset-route :args (:any request) :returns :object :body (deliver request 200 "text/javascript; charset=utf-8" (await (Deno:readTextFile (template delivery-root "/htmx.js")))))))
+    #a("/upstream/htmx.esm.js" (async (func esm-asset-route :args (:any request) :returns :object :body (deliver request 200 "text/javascript; charset=utf-8" (await (Deno:readTextFile (template delivery-root "/htmx.esm.js")))))))
+    #a("/upstream/hx-sse.js" (async (func sse-asset-route :args (:any request) :returns :object :body (deliver request 200 "text/javascript; charset=utf-8" (await (Deno:readTextFile (template delivery-root "/ext/hx-sse.js")))))))
+    #a("/browser/delivery-observer.js" (async (func observer-asset-route :args (:any request) :returns :object :body (deliver request 200 "text/javascript; charset=utf-8" (await (Deno:readTextFile "target/lykn/build/htmx-fixture/delivery-observer.js"))))))
+    #a("/browser/delivery-classic-entry.js" (async (func classic-entry-route :args (:any request) :returns :object :body (deliver request 200 "text/javascript; charset=utf-8" (await (Deno:readTextFile "target/lykn/build/htmx-fixture/delivery-classic-entry.js"))))))
+    #a("/browser/delivery-negative-entry.js" (async (func negative-entry-route :args (:any request) :returns :object :body (deliver request 200 "text/javascript; charset=utf-8" (await (Deno:readTextFile "target/lykn/build/htmx-fixture/delivery-negative-entry.js"))))))
+    #a("/browser/delivery-esm-entry.js" (async (func esm-entry-route :args (:any request) :returns :object :body (deliver request 200 "text/javascript; charset=utf-8" (await (Deno:readTextFile "target/lykn/build/htmx-fixture/delivery-esm-entry.js"))))))
+    #a("/browser/delivery-esm-bridge-a.js" (async (func bridge-a-route :args (:any request) :returns :object :body (deliver request 200 "text/javascript; charset=utf-8" (await (Deno:readTextFile "target/lykn/build/htmx-fixture/delivery-esm-bridge-a.js"))))))
+    #a("/browser/delivery-esm-bridge-b.js" (async (func bridge-b-route :args (:any request) :returns :object :body (deliver request 200 "text/javascript; charset=utf-8" (await (Deno:readTextFile "target/lykn/build/htmx-fixture/delivery-esm-bridge-b.js")))))))))
+
+(async
+  (func delivery-request
+    :args (:any request)
+    :returns :object
+    :body
+      (bind url (new URL request:url))
+      (bind handler (delivery-routes:get url:pathname))
+      (if handler
+        (await (handler request))
+        (deliver request 404 "text/plain; charset=utf-8" "not found"))))
+
+(Deno:serve (obj :hostname "127.0.0.1" :port 8115) delivery-request)

@@ -1,0 +1,7 @@
+# HF04 initial delivery — classic order/repeat in-app browser receipt
+
+- Candidate manifest SHA-256 `6768711c3797f90723a8ebf057048906dd4cd08294f601e1b79d726dba25d35c`, 119 entries. In-app Chromium `Chrome/158.0.0.0`, document visible, tab `119`.
+- Opened fresh `http://127.0.0.1:8115/delivery/classic`. Saw ready marker `ready:classic:e2ec8222-b724-4f35-8008-b6ab0a1b6832`, enabled Start and target `unchanged`. Clicked `Start bounded delivery sequence` once. No retry/reload. Zero browser error/warning logs.
+- The `classic complete` text reported actual core and both SSE script loads, 4.0.2, unchanged global object identity, first `sse` registration actual undefined and second actual boolean false on the same real classic host. At actual `htmx:finally:request` from `delivery-request`, the separately inspected DOM target showed `real-htmx-request-complete`.
+- Direct separate in-app `/delivery/receipts` showed one receipt and one server action, sequence 1, run `e2ec8222-b724-4f35-8008-b6ab0a1b6832`, `GET /delivery/action`, `Accept: text/html, text/event-stream` with one SSE entry, `HX-Request: true`, `HX-Source: button#delivery-request`, `HX-Target: div#delivery-result`, `HX-Current-URL: http://127.0.0.1:8115/delivery/classic`. Receipt kept a six-row ordered trace, empty errors and matching two real registration outcomes.
+- Positive upstream classic runtime observation with a finite JSON receipt. The server has no independent body-read deadline in this candidate. This run does not constitute whole HF04 acceptance or port proof.

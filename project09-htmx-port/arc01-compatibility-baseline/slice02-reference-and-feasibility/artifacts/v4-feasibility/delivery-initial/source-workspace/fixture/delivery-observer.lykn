@@ -1,0 +1,197 @@
+(exports
+  trace
+  error-events
+  registration-events
+  record!
+  load-script
+  install-registration-observer
+  receipt!
+  bounded
+  bounded-request
+  dispose!)
+
+(bind trace (array))
+(bind error-events (array))
+(bind registration-events (array))
+(bind trace-sequence (cell 0))
+(bind registration-sequence (cell 0))
+(bind error-listener-active (cell true))
+
+(func record!
+  :args (:string name :any value)
+  :returns :any
+  :body
+    (swap! trace-sequence (fn (:number n) (+ n 1)))
+    (bind row (obj :sequence (express trace-sequence) :name name :value value))
+    (trace:push row)
+    row)
+
+(async
+  (func bounded
+    :args (:any promise :string stage)
+    :returns :any
+    :body
+      (bind timer (cell null))
+      (bind timeout
+        (new Promise
+          (fn (:any resolve :any reject)
+            (reset! timer
+              (setTimeout
+                (fn () (reject (new Error (template "timeout:" stage))))
+                5000)))))
+      (try
+        (await (Promise:race #a(promise timeout)))
+        (finally (clearTimeout (express timer))))))
+
+(async
+  (func bounded-request
+    :args (:any source :any pending :string stage)
+    :returns :any
+    :body
+      (try
+        (await (bounded pending stage))
+        (catch error
+          (source:dispatchEvent (new Event "htmx:abort"))
+          (await (bounded pending (template stage "-abort-settlement")))
+          (throw error)))))
+
+(async
+  (func load-script
+    :args (:string path)
+    :returns :any
+    :body
+      (bind script (document:createElement "script"))
+      (bind timer (cell null))
+      (bind load-listener (cell null))
+      (bind error-listener (cell null))
+      (bind outcome (cell undefined))
+      (set! script:src path)
+      (try
+        (reset! outcome
+          (await
+            (new Promise
+              (fn (:any resolve :any reject)
+                (bind on-load (fn () (resolve "load")))
+                (bind on-error
+                  (fn () (reject (new Error (template "script-load-error:" path)))))
+                (reset! load-listener on-load)
+                (reset! error-listener on-error)
+                (bind add-listener (js:bind script:addEventListener script))
+                (add-listener "load" on-load)
+                (add-listener "error" on-error)
+                (document:head:appendChild script)
+                (reset! timer
+                  (setTimeout
+                    (fn () (reject (new Error (template "script-load-timeout:" path))))
+                    5000))))))
+        (finally
+          (clearTimeout (express timer))
+          (bind remove-listener (js:bind script:removeEventListener script))
+          (if
+            (express load-listener)
+            (remove-listener "load" (express load-listener))
+            null)
+          (if
+            (express error-listener)
+            (remove-listener "error" (express error-listener))
+            null)
+          (script:remove)))
+      (bind result (express outcome))
+      (record! "script-load" (obj :path path :result result))
+      result))
+
+(func install-registration-observer
+  :args (:any host :string label :any comparison-host)
+  :returns :any
+  :body
+    (bind original host:registerExtension)
+    (bind wrapper
+      (fn (:string name :any extension)
+        (swap! registration-sequence (fn (:number n) (+ n 1)))
+        (swap! trace-sequence (fn (:number n) (+ n 1)))
+        (bind result (Reflect:apply original host (array name extension)))
+        (bind entry
+              (obj :sequence (express registration-sequence)
+                   :hostLabel label
+                   :hostVersion host:version
+                   :hostEqualsCurrentWindow (= host window:htmx)
+                   :hostEqualsComparison
+                     (if comparison-host (= host comparison-host) null)
+                   :name name
+                   :returnType (typeof result)
+                   :returnIsUndefined (= result undefined)
+                   :returnIsFalse (= result false)
+                   :returnValue
+                     (if
+                       (= result false)
+                       "false"
+                       (if (= result undefined) "undefined" "other"))))
+        (registration-events:push entry)
+        (trace:push
+          (obj :sequence (express trace-sequence) :name "registration" :value entry))
+        result))
+    (set! host:registerExtension wrapper)
+    (obj :original original :wrapper wrapper :host host :label label))
+
+(async
+  (func receipt!
+    :args (:string case-name :any extra)
+    :returns :any
+    :body
+      (bind payload
+        (obj :runId document:body:dataset:runId
+             :case case-name
+             :mode document:body:dataset:mode
+             :visibilityState document:visibilityState
+             :userAgent navigator:userAgent
+             :trace trace
+             :errors error-events
+             :registrations registration-events
+             :extra extra))
+      (bind controller (new AbortController))
+      (try
+        (bind response
+          (await (bounded
+            (fetch "/delivery/receipt"
+              (obj :method "POST"
+                   :headers (new Headers #a(#a("Content-Type" "application/json")))
+                   :signal controller:signal
+                   :body (JSON:stringify payload)))
+            "receipt-post")))
+        (bind body (await (bounded (response:text) "receipt-body")))
+        (bind acknowledgement (JSON:parse body))
+        (if (and response:ok acknowledgement:ack)
+          (do
+            (record! "receipt-ack" (obj :status response:status :ack acknowledgement))
+            acknowledgement)
+          (throw (new Error "receipt acknowledgement failed")))
+        (catch error
+          (controller:abort)
+          (throw error))
+        (finally (controller:abort)))))
+
+(bind error-listener
+  (fn (:any event)
+    (swap! trace-sequence (fn (:number n) (+ n 1)))
+    (bind row
+          (obj :sequence (express trace-sequence)
+               :message event:message
+               :filename event:filename
+               :lineno event:lineno
+               :colno event:colno
+               :errorName (if event:error event:error:name null)))
+    (error-events:push row)
+    (trace:push
+      (obj :sequence (express trace-sequence) :name "window-error" :value row))))
+(bind add-window-listener (js:bind window:addEventListener window))
+(add-window-listener "error" error-listener)
+(bind remove-window-listener (js:bind window:removeEventListener window))
+
+(func dispose!
+  :returns :void
+  :body
+    (if (express error-listener-active)
+      (do
+        (remove-window-listener "error" error-listener)
+        (reset! error-listener-active false))
+      null))

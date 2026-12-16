@@ -1,0 +1,109 @@
+(import
+  "./delivery-observer.js"
+  (record!
+    load-script
+    install-registration-observer
+    receipt!
+    bounded
+    bounded-request
+    registration-events
+    error-events
+    dispose!))
+
+(bind status (document:getElementById "delivery-status"))
+(bind start (document:getElementById "delivery-start"))
+(bind request-button (document:getElementById "delivery-request"))
+(bind start-listener (cell null))
+(bind request-listener (cell null))
+(bind registration-observer (cell null))
+
+(bind listener
+  (async
+    (func start-delivery
+      :args (:any event)
+      :returns :void
+      :body
+        (bind remove-start (js:bind start:removeEventListener start))
+        (remove-start "click" (express start-listener))
+        (set! start:disabled true)
+        (try
+          (bind early-sse (await (load-script "/upstream/hx-sse.js")))
+          (bind errors-before-recovery error-events:length)
+          (bind core-load (await (load-script "/upstream/htmx.js")))
+          (bind recovered-host window:htmx)
+          (reset! registration-observer
+            (install-registration-observer
+              recovered-host
+              "negative-recovery-classic-host"
+              null))
+          (bind recovery-sse (await (load-script "/upstream/hx-sse.js")))
+          (bind original-register (get (express registration-observer) "original"))
+          (set! recovered-host:registerExtension original-register)
+          (recovered-host:process document:body)
+          (bind result-element (document:getElementById "delivery-result"))
+          (bind target-before result-element:textContent)
+          (bind request-promise
+            (new Promise
+              (fn (:any resolve)
+                (bind done
+                  (fn (:any request-event)
+                    (if (=
+                          request-event:detail:ctx:sourceElement:id
+                          "delivery-request")
+                      (resolve request-event)
+                      null)))
+                (reset! request-listener done)
+                (bind add (js:bind document:body:addEventListener document:body))
+                (add "htmx:finally:request" done))))
+          (request-button:click)
+          (bind
+            actual-request
+            (await
+              (bounded-request
+                request-button
+                request-promise
+                "negative-recovery-finally-request")))
+          (bind target-after result-element:textContent)
+          (if (= target-before target-after)
+            (throw (new Error "target did not change before finally:request"))
+            null)
+          (bind result
+                (obj :earlySseScriptLoadOutcome early-sse
+                     :realWindowErrors error-events
+                     :errorsBeforeRecovery errors-before-recovery
+                     :coreLoad core-load
+                     :recoverySseLoadOutcome recovery-sse
+                     :recoveredVersion recovered-host:version
+                     :requestEvent actual-request:type
+                     :requestSource actual-request:detail:ctx:sourceElement:id
+                     :targetText target-after
+                     :runId document:body:dataset:runId
+                     :registrationResults registration-events))
+          (await (receipt! "sse-before-core-then-recovery" result))
+          (set!
+            status:textContent
+            (template "negative/recovery complete: " (JSON:stringify result)))
+          (catch
+            error
+            (record!
+              "negative-unexpected-error"
+              (obj :message error:message :name error:name))
+            (set!
+              status:textContent
+              (template "negative case failed: " error:message)))
+          (finally
+            (if (express request-listener)
+              (do
+                (bind
+                  remove-request
+                  (js:bind document:body:removeEventListener document:body))
+                (remove-request "htmx:finally:request" (express request-listener)))
+              null)
+            (dispose!))))))
+
+(reset! start-listener listener)
+(bind add-start (js:bind start:addEventListener start))
+(add-start "click" listener)
+(record! "negative-ready" (obj :runId document:body:dataset:runId :mode "negative"))
+(set! status:textContent (template "ready:negative:" document:body:dataset:runId))
+(set! start:disabled false)
