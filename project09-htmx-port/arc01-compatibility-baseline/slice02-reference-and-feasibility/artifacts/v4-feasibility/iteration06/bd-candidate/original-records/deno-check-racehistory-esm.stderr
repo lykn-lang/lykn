@@ -1,0 +1,5 @@
+Check target/lykn/build/htmx-fixture/racehistory-esm-entry.js
+TS2307 [ERROR]: Cannot find module 'file:///upstream/htmx.esm.js'.
+    at file:///private/tmp/lykn-p09-v4-s02-bd.iteration06.20261216/source-workspace/target/lykn/build/htmx-fixture/racehistory-esm-entry.js:2:18
+
+error: Type checking failed.

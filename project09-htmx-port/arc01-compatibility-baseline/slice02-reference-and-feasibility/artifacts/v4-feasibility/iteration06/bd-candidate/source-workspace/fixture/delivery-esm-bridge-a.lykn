@@ -1,0 +1,2 @@
+(import "/upstream/htmx.esm.js" htmx)
+(exports htmx)
