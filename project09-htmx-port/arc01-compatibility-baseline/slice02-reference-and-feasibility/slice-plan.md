@@ -2,7 +2,7 @@
 project: project09-htmx-port
 arc: arc01-compatibility-baseline
 status: active
-version: "1.4"
+version: "1.5"
 depends-on: [slice01-upstream-contract]
 ---
 
@@ -128,7 +128,8 @@ inspect changed relative planning links and anchors directly.
 
 ## Autonomous execution preflight
 
-Current assignment: [iteration01](cc-prompt-iteration01.md), issued 2026-12-16.
+Current assignment: [iteration02](cc-prompt-iteration02.md), issued 2026-12-16
+after the real iteration01 native startup failure and independent failed review.
 The Operator requested continuation “for the rest of the arc in the same
 Autonomous Mode with Sol 6.1/high and Luna 6/high.” Endpoint: independently
 reviewed Slice02 and Arc01 composition/closure/retrospectives; stop before
@@ -175,16 +176,33 @@ or package acceptance. Actual compiler/browser proof requires fresh evidence.
 
 | Date | Exchange | Status |
 | --- | --- | --- |
-| 2026-12-16 | [CDC directive01](cdc-directive01.md), initiating Operator rest-of-Arc01 authority | Active; CRC acknowledged complete issued intake and no current contract conflict after b3c0bf3a. Runtime review awaits frozen CC output. |
+| 2026-12-16 | [CDC directive01](cdc-directive01.md), initiating Operator rest-of-Arc01 authority | Superseded for current review by directive02 after the native failure; original intake and scope retained. |
+| 2026-12-16 | [CDC directive02](cdc-directive02.md), independent failed-native review and actual IAB failure | Current; repair in separate owned root, preserve iteration01; remaining original HF work stays open. |
 
 ## Assignment history
 
 | Issue | Prompt | Predecessor / reason | Disposition |
 | --- | --- | --- | --- |
 | Historical v2 | `cc-prompt.md` | Original v2 feasibility | Preserved historical acceptance only |
-| 2026-12-16 | `cc-prompt-iteration01.md` | Current v4 handoff independently accepted in Slice01; new Operator rest-of-Arc01 authority | Active; HF-01–04 open |
+| 2026-12-16 | `cc-prompt-iteration01.md` | V4 handoff independently accepted in Slice01; new Operator rest-of-Arc01 authority | Returned; native candidate failed startup; package/tool evidence retained only with explicit applicability |
+| 2026-12-16 | `cc-prompt-iteration02.md` | First v4 correction: source registration, bounded waits/cleanup/receipts, remaining original upstream work | Active; HF-01–04 open; no acceptance reduction |
+
+Iteration01 native evidence is preserved under `artifacts/v4-feasibility/iteration01/`:
+source/config inputs reproduce the actual malformed registration; frozen manifest,
+real server-command record and root-authored IAB receipt identify the failed
+input/output. These files meet the failure-reproduction and independent-review
+need; generated JS remains in owned target paths. CRC's failed-native addendum
+is appended to the unchanged original v2 verification record. The separate
+package 121-path manifest has one later-mutated internal `.build-stamp`, with
+the other 120 entries independently matched; do not call that entire freeze intact.
+Correct direct native IIFEs and consumer proofs remain bounded evidence pending
+final full-workspace/source/package applicability review.
 
 ## Version history
+
+- 2026-12-16 v1.5 — Preserve the first real IAB startup failure and CRC findings,
+  issue iteration02 in separate scratch, and retain package/method deviations
+  with explicit applicability. All four HF and three higher-scale HB gates stay open.
 
 - 2026-12-16 v1.4 — Record directive acknowledgment, inherited author readiness,
   fresh static cross-checks and explicit durable artifact home; no prompt or

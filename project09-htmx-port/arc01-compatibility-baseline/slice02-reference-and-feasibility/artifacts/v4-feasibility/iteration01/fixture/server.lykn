@@ -1,0 +1,93 @@
+(bind port 8115)
+(bind receipts (new Map))
+(bind held-gate (Promise:withResolvers))
+(bind stream-gate (Promise:withResolvers))
+
+(func response
+  :args (:string body :string content-type)
+  :returns :object
+  :body
+  (new Response body
+    (obj :headers (new Headers #a(#a("content-type" content-type))))))
+
+(func page
+  :returns :string
+  :body
+    "<!doctype html><html><head><meta charset=\"utf-8\"><title>Lykn native interop</title></head><body><h1>Lykn native interop</h1><p id=\"diagnostics\"></p><button id=\"references\">Run references and mutation</button><button id=\"callback\">Run bound callback</button><button id=\"abort\">Run pending fetch abort</button><button id=\"stream\">Run UTF-8 stream</button><pre id=\"trace\"></pre><script type=\"module\" src=\"/interop/native-interop.js\"></script></body></html>")
+
+(func json-response
+  :args (:any value)
+  :returns :object
+  :body
+    (new Response (JSON:stringify value)
+    (obj
+      :headers (new Headers #a(#a("content-type" "application/json; charset=utf-8"))))))
+
+(async
+  (func handle-request
+    :args (:any request)
+    :returns :object
+    :body
+      (bind url (new URL request:url))
+      (bind path url:pathname)
+      (if (= path "/health")
+    (new Response "ready")
+    (if (= path "/")
+      (response (page) "text/html; charset=utf-8")
+      (if (= path "/interop/native-interop.js")
+        (response
+          (await
+            (Deno:read-text-file "target/lykn/build/htmx-fixture/native-interop.js"))
+          "text/javascript; charset=utf-8")
+        (if (= path "/interop/references")
+          (do
+            (bind form (await (request:formData)))
+            (bind receipt
+                  (obj :method request:method
+                       :url url:pathname
+                       :x-interop (request:headers:get "X-Interop")
+                       :probe (form:get "probe")))
+            (receipts:set "references" receipt)
+            (json-response receipt))
+          (if (= path "/interop/held")
+            (do
+              (receipts:set
+                "held-entry"
+                (obj :method request:method :url url:pathname))
+              (await (get held-gate "promise"))
+              (receipts:set "held-late-response-attempt" (obj :attempted true))
+              (new Response "late-held-response"))
+            (if (= path "/interop/held-seen")
+              (if (= request:method "POST")
+                (do
+                  (receipts:set "held-release" (obj :released true))
+                  ((get held-gate "resolve"))
+                  (new Response null (obj :status 204)))
+                (json-response
+                  (obj
+                    :entered (receipts:has "held-entry")
+                    :released (receipts:has "held-release"))))
+              (if (= path "/interop/utf8")
+                (new Response
+                  (new ReadableStream
+                    (obj :start
+                      (async (fn (:any controller)
+                        (controller:enqueue (Uint8Array:of 195))
+                        (receipts:set "utf8-first-write" (obj :bytes #a(195)))
+                        (await (get stream-gate "promise"))
+                        (controller:enqueue (Uint8Array:of 169))
+                        (receipts:set "utf8-second-write" (obj :bytes #a(169)))
+                        (controller:close)))))
+                  (obj
+                    :headers
+                    (new Headers #a(#a("content-type" "application/octet-stream")))))
+                (if (= path "/interop/ack-first")
+                  (do
+                    (receipts:set "utf8-ack" (obj :ack true))
+                    ((get stream-gate "resolve"))
+                    (new Response null (obj :status 204)))
+                  (if (= path "/interop/receipts")
+                    (json-response (Object:fromEntries receipts))
+                    (new Response "not found" (obj :status 404)))))))))))))
+
+(Deno:serve (obj :hostname "127.0.0.1" :port port) handle-request)
