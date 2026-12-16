@@ -1,7 +1,7 @@
 # S03 — Member reference diagnostics
 
-Status: iteration01 issued, read-first intake checkpoint pending; S03-08 held;
-version1.2; 2026-12-16. Project12 Arc01
+Status: iteration01 pre-edit intake checkpoint recorded; phase2 released;
+S03-08 held for corrected-attempt/fresh review; version1.3; 2026-12-16. Project12 Arc01
 Autonomous Mode. S02 closed10/10 with actual CI/publication success and final
 planning receipt504a9f93 pushed/read back. Selected CDC OpenAI gpt-6.1-sol high; CC gpt-6-luna high.
 No model substitution. Stop after Arc01; no Arc02 work.
@@ -122,6 +122,17 @@ grants only complete reading/intake evidence; implementation waits for CDC's
 committed checkpoint/internal release. All original technical/Book gates remain.
 
 ## Initial process nonconformance and corrective disposition
+
+Corrected phase1 checkpoint: fresh selected CC acknowledged full reading,
+recovered truncated ranges and independently wrote the source-cited readback
+in cc-evidence.md's iteration01 phase1 section. CDC reviewed all that coverage
+and the concrete contract against inspected S02 owners, then independently
+rechecked both task branches clean at exact97e959a4/38061f2e. CC explicitly
+stopped with no source/Book edit/build or old-patch inspection. This evidence
+and clean-state review are committed before internal phase2 release; they do
+not assert original-attempt compliance or discharge S03-08 by themselves.
+Fresh S02 baseline artifacts must now be rebuilt before implementation, with
+new reexecution01 logs and initial outputs preserved.
 
 Initial CC returned source5228bb2ce2de92c6d78ca829001e4079d32c1c13 /
 Bookc5f123d4a2e793409d74f47735225c942ca82701, clean and locally attested.
