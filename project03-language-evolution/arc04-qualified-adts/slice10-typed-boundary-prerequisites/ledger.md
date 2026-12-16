@@ -104,6 +104,10 @@ and anonymous ordinary callables, including their async forms.
 Wider crossed signatures, typed discards and body overlaps on the
 new path, and multi-clause iterator projection remain under TB-02.
 
+[Delivery 26](cc-prompt-iteration26.md) addresses bounded iterator
+projection in the selected clause from published `67f0e90d`.
+TB-02 stays open for independent verification and the wider geometry.
+
 | ID | Criterion | Verification | Status |
 | --- | --- | --- | --- |
 | TB-01 | The existing `:symbol`, `:bigint` and `:promise` builtin guards agree in native and public Source. | [Independent predicate verification](cdc-verification.md#initial-assignment--builtin-runtime-predicates) reproduces actual checked guards, accepted and rejected values, host hygiene and native stripping at `683a1cc4`. The separate overload-selection baseline remains recorded. | done |

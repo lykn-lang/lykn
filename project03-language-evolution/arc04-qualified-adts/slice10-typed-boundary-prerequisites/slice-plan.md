@@ -3,7 +3,7 @@ project: project03-language-evolution
 arc: arc04-qualified-adts
 slice: slice10-typed-boundary-prerequisites
 status: active
-version: "1.45"
+version: "1.46"
 depends-on: [slice08-native-resolved-owner-case-unit, slice09-public-resolved-owner-case-unit]
 ---
 
@@ -237,6 +237,13 @@ single-clause `func` and `fn` and their async forms through the shared
 iterator setup. Wider iterator geometry, defaults/rest and overlapping
 declarations on the crossed paths, and multi-clause iterator projection
 remain open under TB-02.
+
+[Delivery 26](cc-prompt-iteration26.md) opens the same bounded iterator
+shape inside the winning clause of a multi-clause function, from
+published release `67f0e90d`. Dispatch remains responsible for selecting
+the clause. Only the selected clause reads the iterator and checks the
+captured parent value. The original immutable clause bindings and
+contract order are part of the acceptance evidence.
 
 Luna completed the source and fixture intake. Sol independently checked
 the source and Book pins, existing predicate and assertion paths, and
