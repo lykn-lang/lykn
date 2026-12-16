@@ -12,3 +12,10 @@ All arc completion rows remain open pending their own composition/runtime proof.
 
 Application maintainers own downstream migration and adoption. Keep the old
 consumer's asset versions as historical context in Slice01.
+
+On 2026-12-16 Slice02 [final refinement06](slice02-reference-and-feasibility/cc-prompt-iteration06.md)
+was issued after independent source/native findings. HF02 stays accepted;
+remaining HF rows and all HB rows remain open. Positive request, isolated finite
+and delivery subobservations retain their bounded scope; D ESM cleanup failure
+is preserved. Final native and full-workspace/package/composition proof remains
+due under the unchanged cap and local-only publication state.

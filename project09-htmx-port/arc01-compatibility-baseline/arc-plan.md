@@ -1,7 +1,7 @@
 ---
 project: project09-htmx-port
 status: active
-version: "1.10"
+version: "1.11"
 ---
 
 # Compatibility baseline
@@ -27,7 +27,7 @@ The initial authorized endpoint was reached by local Slice01 closure and the rev
 [prepared Slice02 handoff](slice01-upstream-contract/artifacts/v4-feasibility-handoff.md).
 On 2026-12-16 the Operator authorized continuation through the rest of Arc01 in
 the same Autonomous Mode/models. Slice01 was separately published at
-c00cb84a99b5d433c4bb2d08bf6265320c67737e. Slice02 iteration04 is active after Stage B was rejected before runtime;
+c00cb84a99b5d433c4bb2d08bf6265320c67737e. Slice02 final refinement06 is active after independent source and native findings;
 its [current preflight](slice02-reference-and-feasibility/slice-plan.md#autonomous-execution-preflight)
 records approved roles and root's exclusive in-app-browser operation. Its
 candidate03 HF-02 four-specimen native proof is independently accepted at
@@ -157,3 +157,11 @@ issues only the reviewed bounded Slice02 probes; it does not change product sour
   preparation with 4.0.2 Fetch/context/stream proof, identify later live hooks,
   preserve original prompts and history, and use independent acceptance controls.
 - 2026-12-13 v1.0 — Original v2 core/SSE inventory and reference-proof plan.
+
+## v4 composition boundary clarification
+
+The [CDC scope decision](artifacts/v4-composition-scope.md) distinguishes the
+actual same-origin service per isolated probe from an unexecuted combined
+router, and records a dated local compiler tracking-ref observation without
+rewriting Slice01 history. Independent CRC must disposition this boundary with
+final native/package evidence. It does not close any HB row.

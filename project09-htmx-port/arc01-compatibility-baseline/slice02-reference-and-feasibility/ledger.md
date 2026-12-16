@@ -37,3 +37,12 @@ C05 finite-only evidence is preserved in
 Whole C remains blocked; no persistent/Drain/native named-event or café proof is
 inherited. Post-freeze HTTP-check lock metadata is explicitly qualified; all
 named hashes matched, not the entire inventory. No HF/HB status changes.
+
+Final refinement06 is issued in [its prompt](cc-prompt-iteration06.md) and
+[directive](cdc-directive06.md), with exact current ownership in the preflight.
+B remains unrun after its source guard. The initial D native packet has
+[explicit mixed disposition](artifacts/v4-feasibility/delivery-initial/README.md):
+classic and expected early SSE error/recovery are positive, while ESM cleanup
+fails after its positive identity/request witnesses and premature ACK/label.
+All attempts remain retained. The fifth refinement repairs B/C/D in new roots;
+no further refinement or HF/HB status change is implied.
