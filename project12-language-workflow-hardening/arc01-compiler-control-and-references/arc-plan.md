@@ -1,7 +1,8 @@
 # Arc01 — Compiler control flow and references
 
 Status: active; version 1.7. S01/S02 closed10/10 with verified remote delivery;
-S03 read-first correction01 active, intake checkpoint pending and S03-08 held.
+S03 read-first correction01 active, pre-edit checkpointbeb919e0 recorded and
+phase2 internally released; S03-08 remains held for corrected-attempt/fresh review.
 Initial process noncompliance is preserved, never waived. Governed by the
 [project plan](../project-plan.md), [assessment](../artifacts/assessment-and-design.md)
 and [arc ledger](ledger.md). Source baseline: `release/0.6.x` at
