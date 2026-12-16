@@ -1,7 +1,7 @@
 ---
 project: project09-htmx-port
 status: active
-version: "1.9"
+version: "1.10"
 ---
 
 # Compatibility baseline
@@ -27,7 +27,7 @@ The initial authorized endpoint was reached by local Slice01 closure and the rev
 [prepared Slice02 handoff](slice01-upstream-contract/artifacts/v4-feasibility-handoff.md).
 On 2026-12-16 the Operator authorized continuation through the rest of Arc01 in
 the same Autonomous Mode/models. Slice01 was separately published at
-c00cb84a99b5d433c4bb2d08bf6265320c67737e. Slice02 iteration03 Stage B is active;
+c00cb84a99b5d433c4bb2d08bf6265320c67737e. Slice02 iteration04 is active after Stage B was rejected before runtime;
 its [current preflight](slice02-reference-and-feasibility/slice-plan.md#autonomous-execution-preflight)
 records approved roles and root's exclusive in-app-browser operation. Its
 candidate03 HF-02 four-specimen native proof is independently accepted at
@@ -123,6 +123,10 @@ Lykn for helper/evidence logic; no Python execution is authorized. This update
 issues only the reviewed bounded Slice02 probes; it does not change product source.
 
 ## Version history
+
+- 2026-12-16 v1.10 — Reconcile iteration04 after source rejection and a changed
+  Stage B freeze. Native HF-02 stays independently accepted; remaining HF/HB
+  gates stay open. New immutable batches require independent guard before start.
 
 - 2026-12-16 v1.9 — Slice02 independently accepts the exact four-specimen
   native candidate03 and advances original upstream controls into separate

@@ -1,7 +1,7 @@
 ---
 project: project09-htmx-port
 status: active
-version: "1.47"
+version: "1.48"
 planned-release: null
 depends-on: []
 blocks: []
@@ -54,7 +54,7 @@ The retarget research inspected `release/0.6.x` at `6f1376ba`. The release
 worktree observed during reconciliation was at `c12e0da7373079be16b7f06a6cf45687a486242c`.
 Check ownership, current source state and compiler identity again before
 issuing implementation. **Arc01 Slice01 is statically closed; Slice02
-iteration03 Stage B is active.** Its candidate03 native HF-02 four-specimen
+iteration04 is active after Stage B source rejection before runtime.** Its candidate03 native HF-02 four-specimen
 proof is independently accepted at local commit
 b35f62dfef0c5e5001bf50c5db1f16ad45544377. The actual upstream controls,
 final package/workspace proof and separate arc composition remain open.
@@ -238,6 +238,10 @@ Human project acceptance, release-version selection, registry publication and
 remote Git actions remain separate decisions.
 
 ## Version history
+
+- 2026-12-16 v1.48 — Reconcile Arc01 Slice02 iteration04, preserving native
+  HF-02 acceptance and all open upstream/package/composition gates. Changed
+  Stage B freeze is retained as rejected provenance; new guard precedes start.
 
 - 2026-12-16 v1.47 — Bubble up Slice02 candidate03 independent native acceptance
   and active iteration03 Stage B. Keep upstream/package and higher-scale gates
