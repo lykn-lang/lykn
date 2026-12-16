@@ -1065,6 +1065,9 @@ lykn publish --npm
 lykn publish --jsr --dry-run
 lykn publish --npm --dry-run
 
+# Explicitly permit JSR slow types when needed
+lykn publish --jsr --dry-run --allow-slow-types
+
 # Skip staging (assume target/lykn/dist/ is already staged)
 lykn publish --jsr --no-build
 
@@ -1072,6 +1075,11 @@ lykn publish --jsr --no-build
 # with uncommitted changes
 lykn publish --jsr --allow-dirty
 ```
+
+JSR publishing performs Deno's strict public type analysis by default.
+`--allow-slow-types` opts into Deno's slow-type mode, which disables
+fast-check and Node declaration generation. Prefer real linked declarations
+for published JavaScript.
 
 ### Note: `target/lykn/dist/` and the JSR publishing flow
 

@@ -241,6 +241,9 @@ enum Commands {
         /// Proceed even if the working tree has uncommitted changes
         #[arg(long)]
         allow_dirty: bool,
+        /// Allow JSR slow types, disabling fast-check and Node declaration generation
+        #[arg(long)]
+        allow_slow_types: bool,
     },
     /// Inspect registered plugin commands
     Plugin {
@@ -397,7 +400,8 @@ fn dispatch(
             dry_run,
             no_build,
             allow_dirty,
-        } => cmd_publish(jsr, npm, dry_run, no_build, allow_dirty),
+            allow_slow_types,
+        } => cmd_publish(jsr, npm, dry_run, no_build, allow_dirty, allow_slow_types),
         Commands::Plugin {
             command:
                 PluginCommands::Add {
@@ -980,7 +984,14 @@ fn check_working_tree_clean() -> Result<(), String> {
     }
 }
 
-fn cmd_publish(jsr: bool, npm: bool, dry_run: bool, no_build: bool, allow_dirty: bool) {
+fn cmd_publish(
+    jsr: bool,
+    npm: bool,
+    dry_run: bool,
+    no_build: bool,
+    allow_dirty: bool,
+    allow_slow_types: bool,
+) {
     if !allow_dirty && let Err(dirty_files) = check_working_tree_clean() {
         eprintln!("error: lykn publish: working tree has uncommitted changes");
         eprintln!();
@@ -1017,7 +1028,10 @@ fn cmd_publish(jsr: bool, npm: bool, dry_run: bool, no_build: bool, allow_dirty:
 
     if do_jsr {
         let config = "target/lykn/dist/project.json".to_string();
-        let mut args = vec!["publish", "--config", &config, "--allow-slow-types"];
+        let mut args = vec!["publish", "--config", &config];
+        if allow_slow_types {
+            args.push("--allow-slow-types");
+        }
         if dry_run {
             args.push("--dry-run");
         }

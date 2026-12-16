@@ -9,6 +9,150 @@ use std::process::Command;
 
 use lykn_cli::dist::build_dist;
 
+#[test]
+fn cli_checks_public_types_unless_slow_types_explicitly_allowed() {
+    let tmp = tempfile::tempdir().expect("create isolated publish fixture");
+    let root = tmp.path();
+    fs::create_dir_all(root.join("packages/fixture")).unwrap();
+    fs::write(root.join(".gitignore"), "target/\n").unwrap();
+    fs::write(
+        root.join("project.json"),
+        r#"{"workspace":["./packages/fixture"]}"#,
+    )
+    .unwrap();
+    fs::write(
+        root.join("packages/fixture/deno.json"),
+        r#"{"name":"@fixture/slow-types","version":"0.0.1","license":"Apache-2.0","exports":"./mod.js","lykn":{"kind":"runtime"}}"#,
+    )
+    .unwrap();
+    fs::write(
+        root.join("packages/fixture/mod.js"),
+        "/* @ts-self-types=\"./mod.d.ts\" */\nexport function greet(name) { return String(name); }\n",
+    )
+    .unwrap();
+    fs::write(
+        root.join("packages/fixture/mod.d.ts"),
+        "export function greet(name: MissingType): string;\n",
+    )
+    .unwrap();
+    for args in [
+        vec!["init", "-q"],
+        vec![
+            "add",
+            "--",
+            ".gitignore",
+            "project.json",
+            "packages/fixture/deno.json",
+            "packages/fixture/mod.js",
+            "packages/fixture/mod.d.ts",
+        ],
+        vec![
+            "-c",
+            "user.name=Fixture",
+            "-c",
+            "user.email=fixture@example.invalid",
+            "commit",
+            "-qm",
+            "Fixture",
+        ],
+    ] {
+        let output = Command::new("git")
+            .args(args)
+            .current_dir(root)
+            .output()
+            .unwrap();
+        assert!(
+            output.status.success(),
+            "fixture git failed: {}",
+            String::from_utf8_lossy(&output.stderr)
+        );
+    }
+    let publish = |allow_slow: bool| {
+        let mut command = Command::new(env!("CARGO_BIN_EXE_lykn"));
+        command
+            .current_dir(root)
+            .args(["publish", "--jsr", "--dry-run"]);
+        if allow_slow {
+            command.arg("--allow-slow-types");
+        }
+        command.output().expect("run real lykn publish and Deno")
+    };
+    let strict = publish(false);
+    let strict_stderr = String::from_utf8_lossy(&strict.stderr);
+    assert!(
+        !strict.status.success(),
+        "strict publish unexpectedly passed: {strict_stderr}"
+    );
+    assert!(
+        strict_stderr.contains("MissingType"),
+        "expected missing public type diagnostic: {strict_stderr}"
+    );
+    assert!(strict_stderr.contains("TS2304"), "{strict_stderr}");
+    let invalid_allowed = publish(true);
+    let invalid_stderr = String::from_utf8_lossy(&invalid_allowed.stderr);
+    assert!(!invalid_allowed.status.success(), "{invalid_stderr}");
+    assert!(
+        invalid_stderr.contains("TS2304") && invalid_stderr.contains("MissingType"),
+        "{invalid_stderr}"
+    );
+
+    // Slow-type opt-in does not disable Deno's ordinary type checking.
+    fs::write(
+        root.join("packages/fixture/mod.d.ts"),
+        "export function greet(name: string): string;\n",
+    )
+    .unwrap();
+    let staged = Command::new("git")
+        .args(["add", "--", "packages/fixture/mod.d.ts"])
+        .current_dir(root)
+        .output()
+        .unwrap();
+    assert!(
+        staged.status.success(),
+        "{}",
+        String::from_utf8_lossy(&staged.stderr)
+    );
+    let commit = Command::new("git")
+        .args([
+            "-c",
+            "user.name=Fixture",
+            "-c",
+            "user.email=fixture@example.invalid",
+            "commit",
+            "-qm",
+            "Correct fixture declaration",
+        ])
+        .current_dir(root)
+        .output()
+        .unwrap();
+    assert!(
+        commit.status.success(),
+        "{}",
+        String::from_utf8_lossy(&commit.stderr)
+    );
+    let valid_strict = publish(false);
+    let valid_stderr = String::from_utf8_lossy(&valid_strict.stderr);
+    assert!(valid_strict.status.success(), "{valid_stderr}");
+    assert!(
+        valid_stderr.contains("Checking for slow types"),
+        "{valid_stderr}"
+    );
+    assert!(
+        !valid_stderr.contains("Warning Publishing a library with slow types"),
+        "{valid_stderr}"
+    );
+    let allowed = publish(true);
+    let allowed_stderr = String::from_utf8_lossy(&allowed.stderr);
+    assert!(
+        allowed.status.success(),
+        "explicit slow types failed: {allowed_stderr}"
+    );
+    assert!(
+        allowed_stderr.contains("slow type"),
+        "expected slow-type warning: {allowed_stderr}"
+    );
+}
+
 // ---------------------------------------------------------------------------
 // Helpers
 // ---------------------------------------------------------------------------
