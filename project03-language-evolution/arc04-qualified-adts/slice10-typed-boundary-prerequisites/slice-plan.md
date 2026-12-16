@@ -3,7 +3,7 @@ project: project03-language-evolution
 arc: arc04-qualified-adts
 slice: slice10-typed-boundary-prerequisites
 status: active
-version: "1.40"
+version: "1.41"
 depends-on: [slice08-native-resolved-owner-case-unit, slice09-public-resolved-owner-case-unit]
 ---
 
@@ -200,6 +200,12 @@ The call-time witness preserves each covered body var's initial value,
 including when a default closure changes the parameter before resume.
 The [parallel D19 binding proof](artifacts/generator-live-binding-proof.md)
 also records this discriminator for the fixed named synchronous witness.
+[Delivery 23 verification](artifacts/generator-body-hoist-delivery.md)
+accepts `b131ac88` on the published task branch. The original hoisted
+body var receives its call-time seed before the guards, and a unique
+direct function keeps its original precedence. Wider overlapping
+declaration sites, typed projection through iteration and other
+unproved binding roles remain open under TB-02.
 
 Luna completed the source and fixture intake. Sol independently checked
 the source and Book pins, existing predicate and assertion paths, and
