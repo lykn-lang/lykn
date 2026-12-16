@@ -405,3 +405,168 @@ named owners. There is no source helper/index logic, no Slice02 execution, and
 no full rebuild. No claim rests on an unavailable fake substrate. Candidate is
 **frozen for the same independent CRC, not accepted or canonically imported**;
 CDC owns import/commit and any numbered re-entry.
+
+## Corrective pass 2 — append-only disposition (2026-12-16)
+
+This addendum preserves the complete v2 close and first v4 correction above.
+It records the second bounded correction against the issued iteration03
+assignment. No source, canonical planning, upstream, or prior scratch file was
+modified. The owned candidate is
+`/private/tmp/lykn-p09-v4-contract-cc.iteration03.20261216`; the first two
+frozen candidates remain intact.
+
+### C1–C3 and source-precision walk
+
+- **C1 — native interop oracle completed in the handoff and prepared S02
+  prompt.** HF-02 now has four real native specimens: mutation and identity of
+  actual `Headers`/`FormData` values with a server POST receipt; DOM callback
+  `currentTarget`/`target` and exact handler-reference removal; pending Fetch
+  abort while the server has not returned response headers, asserting
+  `reject:AbortError` → `finally` → `after-await`; and ack-gated C3/A9
+  `ReadableStream` consumption through a Lykn async generator, incremental
+  `TextDecoder`, final flush and actual reader-lock release. Each has ordered
+  actions, wrong outcomes, timeout, receipt fields and cleanup. These are
+  specifications; none was executed. No fabricated host or mock is proposed.
+- **C2 — exact fixture layout and cwd/config completed.** The handoff, S02
+  plan and prompt share one `/absolute/probe` tree: exact compiler-source
+  snapshot, source workspace plus separate broken-sibling control, and good
+  and broken sibling consumers with their own `deno.json`, staged package,
+  compile outputs and commands. The future CLI uses owned
+  `CARGO_TARGET_DIR`; cached `--offline` is first, with ordinary `--locked`
+  dependency retrieval only if the offline cache is unavailable. No command
+  was run. The compiler/source and runtime evidence remain distinct from the
+  unmodified upstream behavior control.
+- **C3 — bounded intake and evidence precision completed.** The skip query is
+  regenerated as a locale-stable, path-sorted eight-line result; it does not
+  represent execution outcomes. The seam map and prepared prompt explicitly
+  retain the private `__buildIdentifier` source seam while assigning public
+  observation to `HX-Source` and `HX-Target`. The prompt's authority requires
+  accepted iteration03 close and CRC verdict at issuance; prior rejected
+  iteration01/02 reviews are reference-only. The four untracked candidate
+  build/dist files are correctly attributed to the unrelated desktop checkout;
+  their contents remain unread and they are not evidence. The newly needed
+  `try/catch/finally` source guidance is bounded to error-handling ID-11 and
+  the surface-forms guide section.
+
+### Six-HC walk and current ledger state
+
+- **HC-01:** prior identity/archive/checksum evidence remains pinned to the
+  exact upstream release/archive; this correction did not rebuild it. Prior
+  independent CRC evidence is retained as historical input, not represented as
+  fresh verification.
+- **HC-02:** the finite test/reference/public surface inventory and earlier
+  source seam map are retained. This correction addresses the omitted named
+  build identifier, but no behavioral execution or new independent census was
+  performed.
+- **HC-03:** no-op; application-specific downstream identity remains Operator
+  owned and outside this assignment.
+- **HC-04:** the concrete handoff now records C1 native specimens, C2
+  reproducible layout/cwd/config and exact compiler retrieval conditions, and
+  C3 source/query authority. It remains a proposal until fresh CRC review.
+- **HC-05:** v2-to-v4 lineage and HF-01–04 IDs remain intact; v2 outcomes are
+  historical and do not close current v4 rows. CDC/CRC retain cross-arc owner
+  reconciliation.
+- **HC-06:** four native upstream sentinel families and the separate native
+  interop/compiler/package fixture remain concretely specified. Arc05 minimum
+  cells and future browser/runtime/build gates remain open and unexecuted.
+
+The canonical Slice01 ledger still has five HC rows **open** and HC-03 **no-op**;
+there is no new closure attestation in this candidate. Current S02 HF-01–HF-04
+are all **open** in the prepared ledger. The S02 prompt remains unissued and no
+Slice02 action was performed.
+
+**F1–F10 dispositions:** all ten first-correction findings remain corrected as
+documented individually in the preserved “Corrective pass 1 — append-only
+disposition” walk above. This pass adds no contrary change: F1–F4 source/event,
+ID/link and evidence-separation corrections remain in force; F5–F10 static
+inventory, intake and HC qualifications remain as recorded. The fresh C1–C3
+findings are addressed above and await CRC confirmation.
+
+### Intake, direct checks and limits
+
+Read in full: issued `cc-prompt-iteration03.md`; current S01 plan/ledger and
+the complete latest CRC review/completion/qualification material; current v4
+handoff, manifest and matrix; prepared S02 plan, ledger and prompt; the exact
+local source README/config/build/interop specimens used for this correction;
+and the source sections cited in C1–C3, including error handling and surface
+forms. Prior prompts and review records were consulted only for bounded
+lineage, correction history and applicable dispositions. The exact source
+authority remains local `release/0.6.x` checkout at
+`c12e0da7373079be16b7f06a6cf45687a486242c`; no current GitHub tracking ref
+contains that commit. An external maintainer needs an accessible immutable
+source artifact/ref or CDC/Operator-approved re-pin plus comparison before
+compiler proof; no push or re-pin is authorized. The upstream behavior
+authority remains the pinned v4.0.2 release/archive described above.
+
+Direct read-only checks on the candidate:
+
+```text
+wc -l /private/tmp/lykn-p09-v4-contract-cc.iteration03.20261216/v4-runtime-skip-query.txt -> 8
+LC_ALL=C sort -c /private/tmp/lykn-p09-v4-contract-cc.iteration03.20261216/v4-runtime-skip-query.txt -> exit 0
+find /private/tmp/lykn-p09-v4-contract-cc.iteration03.20261216 -type f | wc -l -> 25
+find /private/tmp/lykn-p09-v4-contract-cc.iteration03.20261216 -type f -exec sh -c 'test -s "$1"' sh {} \; -> exit 0
+relative planning link targets (manifest, matrix, handoff) -> all exist at canonical paths
+rg '[[:blank:]]+$' over edited Markdown -> no matches (rg exit 1)
+last byte of handoff, prompt, plan and close -> 0a (newline)
+```
+
+The C1–C3 terms and source pin occur in their intended handoff/plan/prompt
+locations. The corrected prompt also directly names the added Lykn
+error-handling and surface-form sections. Earlier S01 native checksum, source
+readback, matrix, and corpus evidence is not repeated as a new check. No tests,
+compiler, build, dist, browser, runtime, Deno execution, install, or source
+mutation was performed. The planning `make check-cited-paths` gate cannot
+validate this packet; CRC should directly inspect changed relative planning
+links and anchors. Remaining behavior, output/package validity and all Arc05
+acceptance obligations stay open with their named future owners.
+
+### Frozen candidate file set
+
+Exactly these 25 files are frozen in this scratch:
+
+- `artifacts/v4-contract-matrix.md`
+- `artifacts/v4-feasibility-handoff.md`
+- `artifacts/v4-release-manifest.md`
+- `candidate-slice02/cc-prompt-iteration01.md` (prepared and unissued)
+- `candidate-slice02/ledger.md`
+- `candidate-slice02/slice-plan.md`
+- `closing-report-v4-candidate.md`
+- `v4-all-test-paths.txt`
+- `v4-case-file-counts.txt`
+- `v4-hidden-source-seams.txt`
+- `v4-manual-paths.txt`
+- `v4-private-symbol-frequency.txt`
+- `v4-reference-paths.txt`
+- `v4-registry-files.sha256`
+- `v4-registry-tar-list.txt`
+- `v4-release-tree.tsv`
+- `v4-relevant-test-paths.txt`
+- `v4-runner-paths.txt`
+- `v4-runtime-skip-query.txt`
+- `v4-runtime-skip-sites.md`
+- `v4-skip-and-generation-query.txt`
+- `v4-static-case-census.txt`
+- `v4-test-out-of-scope-paths.txt`
+- `v4-test-support-paths.txt`
+- `v4-versioned-doc-paths.txt`
+
+This candidate is frozen for the same independent CRC, not accepted or
+canonically imported. CDC owns import/commit and any further numbered
+re-entry.
+
+### CDC import qualification — 2026-12-16
+
+The iteration03 scratch remains frozen. On import CDC removed three extra EOF
+blank lines from handoff/S02 plan/prompt and corrected S02's reading-category
+metadata: whole binding artifacts are required-full, whereas current accepted
+S01 close/readback/HC and CRC verdict sections use explicit Slice01 relative
+paths and are required-section. No specimen or acceptance semantics changed;
+these CDC edits are included in the exact candidate for independent CRC review.
+
+The CC record above preserves its `find -exec sh -c 'test -s'` attempt. CDC does
+not rely on that command's exit zero to prove every predicate succeeded: find's
+aggregate exit does not establish that property. A fresh direct native
+`find <iteration03-scratch> -type f | wc -l` returned25, and
+`find <iteration03-scratch> -type f -empty` printed no paths. These are the
+actual metadata checks; no shell predicate or helper establishes acceptance.
+No runtime/compiler/browser/build/dist/install action occurred.
