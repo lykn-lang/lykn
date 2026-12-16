@@ -1,7 +1,7 @@
 ---
 project: project09-htmx-port
-status: preparation
-version: "1.5"
+status: active
+version: "1.6"
 ---
 
 # Compatibility baseline
@@ -17,8 +17,12 @@ This arc remains open. Its former 2.0.11/SSE 2.2.4 baseline is superseded for
 future execution by the Operator's 2026-12-15 decision. Preserve original
 prompts and v2 evidence. Arc02's bounded v2 completion is valid history, not
 proof of this arc's v4 rows. The prepared Slice01 `cc-prompt.md` is historical
-and belongs to the independently closed v2 inventory. There is no issued v4
-execution assignment.
+and belongs to the independently closed v2 inventory. The Operator has now
+authorized v4 Slice01 in Autonomous Mode; its current assignment is
+[iteration01](slice01-upstream-contract/cc-prompt-iteration01.md), with
+[role/scope preflight](slice01-upstream-contract/slice-plan.md#autonomous-execution-preflight).
+The authorized endpoint is independently reviewed local Slice01 closure and
+the prepared Slice02 handoff; Slice02 execution is held for a later assignment.
 
 The [research seed](slice01-upstream-contract/artifacts/htmx-4.0.2-retarget-research.md)
 provides exact-release source findings and selected hashes. It is retained
@@ -107,6 +111,10 @@ Lykn for helper/evidence logic; no Python execution is authorized. This update
 does not issue runtime probes or change product source.
 
 ## Version history
+
+- 2026-12-15 v1.6 — Start the Operator-authorized v4 Slice01 contract freeze,
+  retain all v2 evidence and stop at the independently reviewed Slice02
+  handoff without running feasibility probes.
 
 - 2026-12-15 v1.5 — Arc01 Slice01 assessment distinguishes the verified
   registry spot check from the complete manifest, restores the explicit real

@@ -1,8 +1,8 @@
 ---
 project: project09-htmx-port
 arc: arc01-compatibility-baseline
-status: preparation
-version: "1.5"
+status: active
+version: "1.6"
 depends-on: []
 ---
 
@@ -22,9 +22,57 @@ additional source evidence and names the remaining decisions.
   completed v2 inventory. Those outcomes and denominators remain v2 history.
 - 2026-12-15: Operator selected 4.0.2, core/SSE first, separate later hx-live;
   then took ownership of downstream application migration. This plan and ledger are amended.
-- **Current assignment:** no CC execution prompt issued. Prepare a distinct
-  `cc-prompt-iteration01.md` if/when this slice is assigned, preserving the
-  original prompt path. No runtime/source work follows merely from this plan.
+- **Current assignment:** [v4 iteration01](cc-prompt-iteration01.md), issued
+  2026-12-15 after the Operator requested the updated 4.0.2 plan be pushed and
+  Arc01 Slice01 run in Autonomous Mode. The plan was pushed at `d8327bb2`.
+  This turn ends after an independently reviewed, locally committed Slice01
+  close and prepared Slice02 handoff. No Slice02 execution or further push.
+
+## Autonomous execution preflight
+
+Three contributors: CDC coordination, CC evidence authoring, fresh CRC review.
+Operator-selected OpenAI models/settings are GPT-6.1 Sol/high for CDC and
+GPT-6 Luna/high for both CC and CRC; no substitutions authorized. Dispatch
+records below distinguish requested settings from tool-reported availability.
+CDC owns canonical planning mutations and Git index in `.worktrees/planning`,
+branch `planning`, starting clean at `d8327bb2`. CC and CRC each own separate
+scratch directories. They read frozen upstream and canonical inputs; CRC
+does not repair CC work. No product source is authored and thus no source
+task branch is opened. Local planning commits are authorized; external actions
+beyond the already completed plan push are not.
+
+The evidence-only budget is one exact release tree and matching registry
+artifact, the retained v2 Project09 records and one observed clean compiler
+candidate. Required artifact homes are the existing `artifacts/` directory;
+v4 machine indexes/helpers may be added only for the full population/identity
+checks. Canonical close/review/retrospective files retain their v2 bytes as
+prefix and gain clearly labelled v4 addenda; current v4 verdicts link back to
+the original v2 outcome. No duplicate current acceptance record is created.
+
+Observed source candidate: `.worktrees/0.6.x`, `release/0.6.x`, clean
+`c12e0da7373079be16b7f06a6cf45687a486242c`. Its remote tracking ref differs;
+this is a local source candidate, not current remote or actual compiler proof.
+The upstream scratch at `/private/tmp/lykn-p09-v4-plan.O7fjWypm/upstream`
+is clean at the exact release pin below, with its matching acquired registry
+metadata/tarball/extraction. Slice02 must establish real tool/browser identity
+and execution. Slice01 does static source/identity/accounting only.
+
+Author readiness: inspected exact runner, package build transforms, SSE case
+shape, input tree IDs, current package metadata, current plan/ledger and
+preserved v2 follow-ups. The numbered prompt supplies a bounded reading/data
+manifest, whole-set comparison and reverse-mapping recipe, a cursor-reset
+construction example, failure oracles and explicit ownership. Testing's
+proportionate-proof and work-verification's separation rules support static
+checks here; actual compiler, HTTP, stream, DOM and package proofs stay in
+Slice02. Material identity/oracle/policy ambiguity stops affected claims.
+
+### Assignment and role history
+
+- 2026-12-15: CDC `/root/htmx_v4_cdc` received the requested GPT-6.1 Sol/high
+  dispatch. The active prompt is `cc-prompt-iteration01.md`; the v2 prompt is
+  unchanged. CC/CRC tool context IDs and final candidate identity follow in
+  dated entries after dispatch. One v4 execution pass is issued; the normal
+  five-correction limit is retained and has not been reset by the retarget.
 
 ## Inputs
 
@@ -118,6 +166,10 @@ recipes are inspection inputs. Preserve source-only checks as such and use
 genuine HTTP/browser observations later for runtime acceptance.
 
 ## Version history
+
+- 2026-12-15 v1.6 — Issue the Operator-authorized v4 iteration01 under
+  Autonomous Mode with separate CC/CRC scratch ownership, static evidence
+  budget, local-only closure and unexecuted Slice02 handoff endpoint.
 
 - 2026-12-15 v1.5 — Detail the 4.0.2 execution sequence, explicit denominator
   and reverse mapping, evidence paths, native sentinel handoff and review.
