@@ -1,7 +1,7 @@
 # S03 — Member reference diagnostics
 
-Status: iteration01 pre-edit intake checkpoint recorded; phase2 released;
-S03-08 held for corrected-attempt/fresh review; version1.3; 2026-12-16. Project12 Arc01
+Status: iteration02 Book wording correction issued; source c1b independently
+passes full gate; S03-08 held for retention exception; version1.4; 2026-12-16. Project12 Arc01
 Autonomous Mode. S02 closed10/10 with actual CI/publication success and final
 planning receipt504a9f93 pushed/read back. Selected CDC OpenAI gpt-6.1-sol high; CC gpt-6-luna high.
 No model substitution. Stop after Arc01; no Arc02 work.
@@ -109,10 +109,40 @@ are written at actual return/review, not prefilled acceptance.
 | Assignment | Date | Predecessor | Reason | Disposition |
 | --- | --- | --- | --- | --- |
 | cc-prompt.md | 2026-12-16 | accepted paired S02; planning504a9f93 | Bounded receiver reference and paired Book delivery | returned; process noncompliant, preserved |
-| cc-prompt-iteration01.md | 2026-12-16 | preserved initial attempt; restart from accepted S02 | Fresh complete read-first execution with CDC-recorded pre-edit checkpoint | issued; current assignment |
+| cc-prompt-iteration01.md | 2026-12-16 | preserved initial attempt; restart from accepted S02 | Fresh complete read-first execution with CDC-recorded pre-edit checkpoint | returned; technical gates attested, retention requirement breached |
+| cc-prompt-iteration02.md | 2026-12-16 | corrected source c1b83f64 / Book2946fd4a | Precise property-chain wording and honest retention inventory | issued; current assignment |
 
-Refinement1/5 assigned, completion pending. Any further real correction uses
+Refinement2/5 assigned, completion pending. Any further real correction uses
 preserved numbered prompts; no budget reset.
+
+## Iteration01 review and retention exception
+
+Corrected pair c1b83f6447b218b747432f16ab1e0fb44c5e91d0 /
+Book2946fd4ac003a2f606b7e668103b4541c0d131fa returned clean. CDC independently
+rebuilt c1b and full make check passed1344 library,1763 corpus/94 steps,486
+docs. Actual remote refresh found selected targets unchanged at S02. Fresh
+independent CDC static review found no source defect in the bounded projection
+and confirms the original residual boundary, subject to runtime proof.
+It requires clearer chained-property prose in chapter12; iteration02 owns that
+one Book correction and affected Book gates, source unchanged.
+
+An additional irreversible preservation breach remains. Iteration01 required:
+"Preserve original target/p12-a01/s03 logs/controls/formats. New observations
+belong under target/p12-a01/s03/reexecution01/." Its actual normal Book command
+instead reused PUBLISH_CONTENT=target/p12-a01/s03/book. CC confirms initial
+rejected-attempt HTML/EPUB there were overwritten and no copy was retained.
+Known S03 artifact-home inspection finds only the current regenerated EPUB,
+original/fresh build logs and current HTML; no original c5 passage copy was
+found. Original c5 Book source/5228 source refs, logs/reports/witness remain;
+they allow source-level reconstruction, not proof of preserved original rendered
+bytes. No speculative recovery search or falsely labelled regeneration follows.
+
+S03-08 stays open. Fresh independent review agrees preservation was breached;
+current-pair source/Book/runtime/composition proof will be completed before
+surfacing the exact narrow historical exception for Operator disposition. No
+S03 close/integration or waiver is assumed. Original reading chronology remains
+noncompliant history; the fresh pre-edit checkpoint is separately valid and
+does not cure this later retention event.
 
 Current correction homes are unchanged, branches are now
 codex/p12-a01-s03-readfirst-source at97e959a4 and
