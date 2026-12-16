@@ -32,3 +32,18 @@ was fixed before freeze. Native event/close/cursor/order and cleanup eligibility
 is source/output review, not an executed pass count. Seven listener-removal
 fields count executed native removeEventListener calls with stable matching
 callbacks; they do not introspect the browser's remaining listener registry.
+
+## Classic native result after scoped release
+
+[The primary operator receipt](native-run/hf01-iteration06-classic-streams-iab-receipt.md)
+and later raw server snapshot are retained with full before/after integrity
+checks in `native-run/`. The independent runtime reconciliation585f69b2 and
+separate target-timing qualification528f156f preserve a valid finite specimen
+and FAILED persistent specimen. Native and generic initial named snapshots
+both show persistent-initial; a separate unnamed reader changes the target to
+café before the awaited comparison. No named-dispatch-caused swap is inferred.
+One Connect produced two initial null-ID requests, invalid cursor progression
+and automatic further retries. No Drain/Finish or ESM observation occurred.
+All61 named hashes and49-file inventory remained unchanged; the server stopped.
+Full C remains open for BOTH body-reader timeout cleanup and duplicate activation
+investigation/repair, requiring a scoped Operator decision beyond the cap.
