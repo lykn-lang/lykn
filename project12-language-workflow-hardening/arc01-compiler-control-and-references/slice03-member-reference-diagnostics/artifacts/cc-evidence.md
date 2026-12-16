@@ -162,3 +162,166 @@ The original draft exposed this gap before the final Book examples were
 chosen. Preserve the exact witness and before/after outputs. No wider fix was
 made. The intake sequencing defect remains open for fresh read-first execution
 under CDC's next assignment.
+
+## Iteration01 phase1 — fresh pre-edit intake and contract readback
+
+Assignment cc-prompt-iteration01.md at planning416c500d; current planning
+7e5ce76e includes the parent synopsis. Assigned OpenAI gpt-6-luna high CC,
+fork-none, gpt-6.1-sol high CDC, no substitution. Refinement1/5. Original
+5228bb2c/c5f123d4 remains unaccepted, with its original incomplete pre-edit
+chronology and both report locations preserved. No old candidate patch read.
+
+Coverage at source 97e959a45bef05baa45c78f06f752f09a44f8e8f and Book
+38061f2eae7391f39743f17a2e896d40acf919b3. All ranges below are inclusive.
+The initial combined plan read truncated; I recovered the full slice plan,
+ledger, evidence, both reports and witness in a separate read. The combined
+guide read elided part of guide07; I recovered 385–406 separately. An embedded
+source read elided its opening; I recovered 1–20 separately.
+
+- Full cc-prompt-iteration01.md 1–158 and cc-prompt.md 1–189, slice-plan.md
+  1–175, ledger.md 1–17, artifacts/cc-evidence.md original 1–164,
+  closing-report.md 1–54, artifacts/closing-report.md 1–56 and committed
+  artifacts/top-level-if-reference.lykn 1–4. Both task AGENTS.md in full.
+  Parent arc-plan.md and project-plan.md 13–136, 250–313, S02
+  cdc-verification.md and cdc-retrospective.md in full. P07 Arc03 ledger
+  UNUS-IF-01 row including exact witness and re-entry trigger.
+- Full installed collaboration-framework, work-verification, testing,
+  rust-guidelines, javascript-deno-guidelines, engineering-methods and
+  project-management SKILL.md, and source skills/lykn/SKILL.md 1–911.
+  Engineering methodology 85–105 and 330–585, prompt guide07 305–406,
+  work-verification guides01/02 full, testing guides01/03 full,
+  project-management guide04 full. Rust guide11 AP02/05/06/09/12/18
+  (33–59, 113–186, 247–281, 341–386, 568–613) and summary 2073–2165.
+  JS/Deno testing guide12-02 1–154 and error guide03 1–131 cover ID01–04.
+  Source docs/philosophy.md 12–88, 159–197, guide09 naming/member
+  conventions ID11/12/38/40/47, guide16 ID01–04 and 12–14 (17–165,
+  400–477). These support source-first CLI examples, borrowed private
+  projections, explicit negative tests, scoped permissions and awaited routes.
+- Source crates/lykn-lang/src/analysis/mod.rs analyze 179–254, track_scope
+  367–638, class-member scope 797–821 and walker 824–847, relevant existing
+  tests 855–1065, 1320–1490, 1530–1560; analysis/scope.rs full including
+  all tests. codegen/names.rs 404–444, ast/sexpr.rs 395–450,
+  classifier/forms.rs 44–79, 955–1038 and strict dispatch context,
+  classifier/mod.rs 68–145, classifier/dispatch.rs kernel dispatch.
+  emitter/forms.rs FunctionCall 582–620, nested dispatch 710–755,
+  member/get call planning 1801–1857, 2011–2058, js interop 3202–3278
+  and cell/get normalization 3645–3676. Conditional resolver.rs
+  1–80, 347–469, 784–910 read to establish name tags and lexical
+  sequence/let ownership. No resolver or binding grammar rewrite is planned.
+- CLI compile.rs 109–270 and main.rs cmd_check 577–620; public
+  packages/lang/mod.js and packages/browser/compiler.js full, including
+  browser imports of expander.js as distinct from the browser expander
+  used by the runtime harness. Source test/forms/colon-syntax_test.lykn,
+  get_test.lykn, tail-try_test.lykn, abrupt-tail_test.lykn,
+  test/surface/some-threading_test.lykn and all four
+  test/fixtures/tail-try-contract/{abrupt,guard-roles,macros,runtime}.lykn
+  read in full. Retained backlog member-reference.lykn read in full.
+  CLI tests/compile_validation_parity.rs full 1–236 and
+  macro_dependencies.rs M6 1000–1318 with helpers 1–145; native
+  expander/embedded.rs materialization/cache and expander/deno.rs 47–105.
+- Source Makefile 199–291, 295–319, 344–375, 379–413 and publishing
+  464–479, 529–561, project.json full 1–21. Book
+  src/part3/chapter12/{1-colon-syntax,2-get}.md full,
+  src/part6/chapter30/4-lykn-cli.md 1–574 in two contiguous reads,
+  Makefile and book.toml full. Preserve host examples and the long
+  plugin lesson in context.
+
+Queries were inspected separately from text reads. `rg -n
+'track_references_in_expr' crates/lykn-lang/src --glob '*.rs'` returned
+only mod.rs, all call sites from 374 through recursive 841, including
+class-member contexts. I inspected their enclosing track_scope and class
+arms. `rg -n 'js:|kernel:|"get"|member_call|member_chain|as_form_head|split_once\(.*:'
+crates/lykn-lang/src/emitter/forms.rs crates/lykn-lang/src/classifier/forms.rs
+crates/lykn-lang/src/codegen/names.rs` returned dispatch, normalization,
+planning and tests. Production dispatch is distinguished from tests and
+unrelated generated temporary get expressions. The member/get/namespace
+query in analysis/mod.rs, scope.rs, names.rs, sexpr.rs and classifier/dispatch.rs
+showed no dedicated receiver projection. The source/test receiver search
+covered those analysis owners, the three named receiver test files and
+compile_validation_parity.rs; existing tests prove emission shapes and
+ordinary unused/shadow behavior, not the retained false warning.
+The workspace Rust query for diagnostics(), collect_diagnostics(), unused
+binding and shadow warnings identified CLI compile.rs 220/257, check_strict
+and dist.rs 1531 as consumers, plus analysis/tests. Dist filters errors on
+its analysis failure path. No embedded mirrors or unrelated historical
+tests were treated as current native implementation owners. Queries exited
+0. The initial filename discovery glob for some-threading in test/forms
+failed because the file lives in test/surface; the correct file was read.
+No source/Book build or edit was performed.
+
+### Independent contract readback
+
+In codegen/names.rs:404–444, an atom is emitted as a receiver followed by
+property segments. analysis/mod.rs:828–847 currently passes the whole atom
+to scope.reference, so the retained person:name read cannot mark person.
+Project the first segment only at real read positions. scope.rs:81–133
+already detects shadowing and searches innermost-first. Preserve the
+introduce/exit/collect rules for exported, underscore and constructor
+bindings, spans and warning counts. A binding named name stays unused
+when only person:name is read. Typed function parameters and sequential
+Let bindings in mod.rs:390–435 must mark the nearest binding and leave an
+outer shadowed person unused.
+
+sexpr.rs:420–439 and resolver.rs:373–418 distinguish unresolved form
+heads from bound names. Emitter forms.rs:593–604, 723–735 and 3218–3274
+rewrite the five js: syntax heads and kernel: escapes. A value-position
+js:field or an unknown js:method fallback can still read js. Preserve
+ordinary calls for bound heads. Use a shared private head decision for
+top-level FunctionCall and recursive lists, retaining operand reads such
+as the receiver in js:bind. Do not mark namespace spellings as variables
+for actual syntax heads. The standalone KernelPassthrough arm in
+analysis/mod.rs:635 currently skips tracking. Add only the bounded
+standalone member/get read handling, including computed variable keys
+and normalized kernel:get where applicable. Keywords and strings are data.
+Threading steps already pass through the expression walker at 584–595.
+No second binding grammar or general traversal of kernel structural slots.
+The retained top-level-if-reference witness has an S03-owned receiver read
+in a binding initializer and a separate plain display-name read only in
+an untracked top-level if. P07 Arc03 UNUS-IF-01/A3-04 owns that remaining
+structural gap with its recorded re-entry trigger.
+
+compile.rs:120–151 prepares and analyzes the resolved unit. At 208–239
+compile prints warning diagnostics on stderr before either JS or kernel
+JSON output. check_strict:109–118 discards the successful unit and
+main.rs:577–613 reports ok. Exercise actual stdout/file/JSON routes and
+genuine unused controls, including check's successful silence about
+unused warnings. Public lang/mod.js and browser/compiler.js expose
+compilation/expansion without this native analyzer. The runtime harness
+uses browser expander plus compile and serialized expanded kernel.
+Exercise exact values and ordered effects, checked/stripped native and
+public/browser/JSON/cold materialized routes. M6 macro_dependencies.rs
+1000–1318 checks canonical/embedded/materialized bytes and executes
+cached-only public tests from a cold XDG cache. No public analyzer or
+generated JS edits are justified.
+
+The three Book pages must teach the receiver and computed-key distinction
+with complete examples and a genuine unused compile warning. Preserve the
+long CLI plugin lesson, existing host examples, and actual check behavior.
+Candidate-local repeated --docs selectors with --fence lisp need nonzero
+counts, native checked/stripped and diagnostic commands, normal HTML/EPUB,
+test-build and rendered-context/navigation inspection. Retain Mermaid
+version warning and distinguish file review from visual browser review.
+Source gates require fresh-artifacts, focused discriminating tests, full
+make check (including docs and package/delivery/M6), and committed
+check-cited-paths. Preserve S01/S02 effects, true consumed-if rejection
+and tail/anonymous controls. CC owns local paired commits with explicit
+paths and both trailers. CDC owns planning, independent review and all
+integration/remote actions. No external action, new dependency, reader,
+stager, broad research population, or Arc02 is assigned. All authored
+helper/validator/orchestration logic must be Lykn, with no Python,
+npm/Node executable or Elixir. Generated output stays ignored.
+
+### Phase1 checkpoint
+
+Rechecked worktree lists, branches, HEADs and clean indexes/worktrees.
+Source /private/tmp/lykn-p12-a01-source on
+codex/p12-a01-s03-readfirst-source at
+97e959a45bef05baa45c78f06f752f09a44f8e8f.
+Book /private/tmp/lykn-p12-a01-book on
+codex/p12-a01-s03-readfirst-book at
+38061f2eae7391f39743f17a2e896d40acf919b3.
+No implementation edits, builds, Git mutations or Book changes occurred.
+No required read remains identified. Conditional resolver/classifier and
+embedded materialization owners were read for the anticipated boundaries.
+Further dependent conditional reads will precede their use. CDC checkpoint
+review and explicit phase2 release are pending. CC stops here.
