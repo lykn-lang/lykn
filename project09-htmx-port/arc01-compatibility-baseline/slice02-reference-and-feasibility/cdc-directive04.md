@@ -44,3 +44,41 @@ with fork-none into its own iteration04 stream root. The first CC keeps request/
 activation and race/history. One writer per root, same independent CRC, same
 criteria/count and sole root IAB owner. No concurrent port ownership or server
 start before guard/release. This is planned remaining scope, not a repair retry.
+
+## Planned race/history batch ownership
+
+After immutable request candidate01 completed its positive classic/ESM IAB
+runs (independent runtime reconciliation remains due), the same request CC
+owns new `/private/tmp/lykn-p09-v4-s02-cc.iteration04-racehistory.20261216`.
+This is original Sentinel B, not a repair retry or budget reset. Copy source/
+config only from frozen request candidate01 into an empty owned workspace;
+keep every retained input unchanged. New server/observer/entrypoint filenames
+must use a distinct race-history namespace so final full two-member assembly
+can include every batch without overwriting accepted/frozen components.
+
+Read complete exact upstream queue/request/history paths and public hx-sync/
+history references, not v2 assumptions. Use a compact map of named Lykn route
+handlers. Two enabled distinct triggers explicitly share hx-sync=#race:replace,
+target one node, and carry unique flow IDs. Actually hold A, issue/complete B,
+automatically release A after native B completion, observe actual A signal,
+late server attempt and unchanged B DOM; do not manufacture enabled controls
+or infer Deno transport disconnect. Every gate/receipt/read has bounded failure
+and unconditional cleanup.
+
+History URLs return full HTML resources containing hx-history-elt. Keep
+observer/controls outside that pane and preserve identity through actual
+hx-target/select/push-url actions. Root alone uses native Back/Forward; driver
+must not invoke programmatic history navigation/state mutation. Record actual
+refetch path/headers/status/DOM/URL/sequence, including restore header present,
+HX-Request absent and full request type. Use real classic and ESM assets; all
+loader/observer logic surface Lykn, no manufactured window adapter identity.
+
+Same source/tool/asset pins, guard-before-start, immutable manifest and separate
+CRC apply. No active server is owned by CC; never bind port8115 without CDC
+release. Preserve all source/config, actual generation/check output and failures.
+No authored Python/JS/TS/Node or parity exception; all helper/validator/JSON/
+orchestration logic surface Lykn, native direct CLI/simple filesystem only,
+no shell loops/helpers, mocks/fake host/CLI/services, installs, generated edits,
+unsafe flags, source integration/push/publication or Arc09 work. Return source-
+cited architecture before edits and final immutable packet, then end turn for
+CRC. Final full build/dist/package/Arc01 composition gates stay open.
