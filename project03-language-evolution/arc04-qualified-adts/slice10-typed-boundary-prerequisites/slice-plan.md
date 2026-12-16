@@ -3,7 +3,7 @@ project: project03-language-evolution
 arc: arc04-qualified-adts
 slice: slice10-typed-boundary-prerequisites
 status: active
-version: "1.39"
+version: "1.40"
 depends-on: [slice08-native-resolved-owner-case-unit, slice09-public-resolved-owner-case-unit]
 ---
 
@@ -189,6 +189,17 @@ accepts `94d40c3b` on the published task branch. Scalar, object,
 array and rest discards preserve call-time setup and use their own
 first-resume checks. TB-02 is open for owned formal/body redeclarations,
 typed projection through iteration, and unproved binding roles.
+The [release promotion](artifacts/release-generator-discard-promotion.md)
+published `94d40c3b` with all six hosted jobs green.
+
+[Delivery 23](cc-prompt-iteration23.md) opens scalar body var and
+unique direct function redeclarations on the published `94d40c3b`
+baseline, on `codex/adt-typed-boundaries-16`. Luna 6 High implements
+the native and public paths and Sol 6.1 High reviews independently.
+The call-time witness preserves each covered body var's initial value,
+including when a default closure changes the parameter before resume.
+The [parallel D19 binding proof](artifacts/generator-live-binding-proof.md)
+also records this discriminator for the fixed named synchronous witness.
 
 Luna completed the source and fixture intake. Sol independently checked
 the source and Book pins, existing predicate and assertion paths, and

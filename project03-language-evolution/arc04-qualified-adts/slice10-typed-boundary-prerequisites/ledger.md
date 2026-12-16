@@ -74,6 +74,10 @@ accepts `94d40c3b` on the published task branch. Its checked scalar,
 object, array and rest discard oracles pass. Owned formal/body
 redeclarations, typed traversal through iterators, and unproved
 binding roles remain open under TB-02.
+The [discard release promotion](artifacts/release-generator-discard-promotion.md)
+published `94d40c3b` with all six hosted jobs green.
+[Delivery 23](cc-prompt-iteration23.md) opens generator body redeclarations
+with call-time copies of the initialized formal values.
 
 | ID | Criterion | Verification | Status |
 | --- | --- | --- | --- |
