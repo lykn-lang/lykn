@@ -1,0 +1,73 @@
+(bind events (array))
+(bind selected "wrong-outer-name")
+(bind leaf-error (new Error "leaf getter"))
+(bind close-error (new Error "iterator close"))
+(bind accidental-read (new Error "the elision read its value"))
+
+(func make-source :args (:any selected :string mode) :returns :object
+  :body
+  (bind first (obj))
+  (Object:define-property first "selected"
+    (obj :get (fn () (events:push "selected") selected)))
+  (bind source (obj))
+  (Object:define-property source Symbol:iterator
+    (obj :value (fn ()
+      (events:push "iterator")
+      (bind index (cell 0))
+      (obj :next (fn ()
+        (swap! index (fn (:number i) (+ i 1)))
+        (bind step index:value)
+        (events:push (array "next" step))
+        (if (and (= mode "exhausted") (= step 3))
+          (return (obj :done true)))
+        (bind result (obj :done false))
+        (Object:define-property result "value"
+          (obj :get (fn ()
+            (events:push (array "value" step))
+            (if (= step 1) (throw accidental-read))
+            (? (= step 2) first 6))))
+        result)
+        :return (fn ()
+          (events:push "close")
+          (if (or (= mode "close") (= mode "both")) (throw close-error))
+          (obj :done true))))))
+  source)
+
+(func make-leaf :args (:boolean fail) :returns :object
+  :body
+  (bind parent (obj))
+  (Object:define-property parent "leaf"
+    (obj :get (fn ()
+      (events:push "leaf")
+      (if fail (throw leaf-error))
+      7)))
+  parent)
+
+(genfunc through
+  :args ((array _ (object (alias :object selected (object :any leaf))) :any tail))
+  :body
+  (events:push "body")
+  (yield (array leaf tail this:marker arguments:length)))
+
+(func observe :args (:string mode :any parent) :returns :any
+  :body
+  (events:splice 0)
+  (try
+    (bind run (through:call (obj :marker "receiver") (make-source parent mode)))
+    (bind setup (events:slice))
+    (try
+      (bind result (? (= mode "cancel") (run:return "stop") (run:next)))
+      (return (array mode setup result (events:slice) through:length
+                      (=== (Object:get-prototype-of run) through:prototype)))
+      (catch error (return (array mode setup error:name (events:slice)))))
+    (catch error (return (array mode error:name (= error leaf-error)
+                                (= error close-error) (events:slice))))))
+
+(console:log (JSON:stringify
+  (array (observe "valid" (make-leaf false))
+         (observe "wrong" "primitive")
+         (observe "cancel" "primitive")
+         (observe "leaf" (make-leaf true))
+         (observe "close" (make-leaf false))
+         (observe "both" (make-leaf true))
+         (observe "exhausted" (make-leaf false)))))

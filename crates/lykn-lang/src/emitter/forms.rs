@@ -6391,6 +6391,163 @@ fn stage_generator_live_callable(
     list(output)
 }
 
+/// Recognize the bounded generator-only iterator projection. The selected
+/// property must be static and its object pattern must contain flat leaves.
+fn generator_iterator_projection(params: &[ParamShape]) -> bool {
+    let mut arrays = 0;
+    for param in params {
+        match param {
+            ParamShape::Simple(tp)
+                if tp.name != "_" && !tp.is_rest && tp.default_value.is_none() => {}
+            ParamShape::DestructuredArray { elements, .. } => {
+                arrays += 1;
+                let mut selections = 0;
+                for element in elements {
+                    match element {
+                        ArrayParamElement::Skip(_) => {}
+                        ArrayParamElement::Typed(tp)
+                            if tp.name != "_" && !tp.is_rest && tp.default_value.is_none() => {}
+                        ArrayParamElement::Nested { pattern, .. } => {
+                            let ParamShape::DestructuredObject { fields, .. } = pattern.as_ref()
+                            else {
+                                return false;
+                            };
+                            let [
+                                DestructuredField::Nested {
+                                    type_ann, pattern, ..
+                                },
+                            ] = fields.as_slice()
+                            else {
+                                return false;
+                            };
+                            if type_ann.name == "any" {
+                                return false;
+                            }
+                            let ParamShape::DestructuredObject { fields, .. } = pattern.as_ref()
+                            else {
+                                return false;
+                            };
+                            if fields.is_empty()
+                                || !fields.iter().all(|field| {
+                                    matches!(field, DestructuredField::Simple(tp)
+                                    if tp.name != "_" && !tp.is_rest && tp.default_value.is_none())
+                                })
+                            {
+                                return false;
+                            }
+                            selections += 1;
+                        }
+                        _ => return false,
+                    }
+                }
+                if selections != 1 {
+                    return false;
+                }
+            }
+            _ => return false,
+        }
+    }
+    arrays == 1
+}
+
+/// Project the selected object while the original iterator is still active.
+/// A setter lets the engine perform all iterator operations and their
+/// abrupt-completion handling, including IteratorClose.
+fn prepare_generator_iterator_projection(
+    param: &ParamShape,
+    raw: SExpr,
+    ctx: &mut EmitterContext,
+    func_name: &str,
+) -> PreparedMultiClauseParam {
+    let ParamShape::DestructuredArray { elements, .. } = param else {
+        unreachable!("validated iterator projection")
+    };
+    let mut initializers = Vec::new();
+    let mut checks = Vec::new();
+    let mut assignment = vec![atom("array")];
+    for element in elements {
+        match element {
+            ArrayParamElement::Skip(span) => assignment.push(SExpr::atom("_", *span)),
+            ArrayParamElement::Typed(tp) => {
+                let (name, leaf_checks) = prepare_typed_param(tp, ctx, func_name, "arg");
+                initializers.push(list(vec![atom("let"), name.clone()]));
+                assignment.push(name);
+                checks.extend(leaf_checks);
+            }
+            ArrayParamElement::Nested { pattern, .. } => {
+                let ParamShape::DestructuredObject { fields, .. } = pattern.as_ref() else {
+                    unreachable!("validated iterator object")
+                };
+                let [
+                    DestructuredField::Nested {
+                        alias_name,
+                        alias_name_span,
+                        type_ann,
+                        pattern,
+                        ..
+                    },
+                ] = fields.as_slice()
+                else {
+                    unreachable!("validated iterator selection")
+                };
+                let prepared = prepare_param(pattern, ctx, func_name, "arg");
+                let flat_pattern = param_pattern_node(PreparedParam {
+                    pattern: prepared.pattern,
+                    checks: Vec::new(),
+                });
+                let selected = atom(&ctx.gensym.next("selected_parent"));
+                let recorder = atom(&ctx.gensym.next("selector_recorder"));
+                let incoming = atom(&ctx.gensym.next("selected_value"));
+                initializers.push(list(vec![atom("let"), selected.clone()]));
+                for site in binding_names_in_pattern(&flat_pattern, BindingKind::Bind) {
+                    initializers.push(list(vec![atom("let"), SExpr::atom(site.name, site.span)]));
+                }
+                let setter = list(vec![
+                    atom("set"),
+                    atom("value"),
+                    list(vec![incoming.clone()]),
+                    list(vec![atom("="), selected.clone(), incoming.clone()]),
+                    list(vec![atom("="), flat_pattern, incoming]),
+                ]);
+                initializers.push(list(vec![
+                    atom("const"),
+                    recorder.clone(),
+                    list(vec![
+                        atom("class-expr"),
+                        list(Vec::new()),
+                        list(vec![atom("static"), setter]),
+                    ]),
+                ]));
+                assignment.push(list(vec![
+                    atom("object"),
+                    list(vec![
+                        atom("alias"),
+                        atom(alias_name),
+                        list(vec![atom("get"), recorder, str_lit("value")]),
+                    ]),
+                ]));
+                checks.extend(prepared.checks);
+                if let Some(check) = emit_type_check_value(
+                    &selected,
+                    alias_name,
+                    &type_ann.name,
+                    func_name,
+                    "arg",
+                    *alias_name_span,
+                ) {
+                    checks.push(check);
+                }
+            }
+            _ => unreachable!("validated iterator element"),
+        }
+    }
+    initializers.push(list(vec![atom("="), list(assignment), raw]));
+    PreparedMultiClauseParam {
+        initializers,
+        checks,
+    }
+}
+
 /// Initialize the source formals at call time using the rest array's own
 /// length as the computed key. The generator retains its own body and resume
 /// behavior. Defaults and body overlaps need a separate binding environment.
@@ -6401,7 +6558,8 @@ fn stage_generator_callable(
     ctx: &mut EmitterContext,
     func_name: &str,
 ) -> SExpr {
-    if ctx.strip_assertions || !ordinary_projection_eligible(params) {
+    let iterator_projection = generator_iterator_projection(params);
+    if ctx.strip_assertions || !(ordinary_projection_eligible(params) || iterator_projection) {
         return callable;
     }
     if params.iter().any(generator_parameter_has_default_or_rest)
@@ -6459,6 +6617,11 @@ fn stage_generator_callable(
             return callable;
         }
     };
+    if iterator_projection
+        && (!body_bindings.copies.is_empty() || !body_bindings.functions.is_empty())
+    {
+        return callable;
+    }
 
     let mut raw_formals = Vec::new();
     let mut initializers = Vec::new();
@@ -6466,7 +6629,12 @@ fn stage_generator_callable(
     for param in params {
         let raw = atom(&ctx.gensym.next("raw_arg"));
         raw_formals.push(raw.clone());
-        let projected = prepare_multi_clause_param(param, raw, ctx, func_name);
+        let projected =
+            if iterator_projection && matches!(param, ParamShape::DestructuredArray { .. }) {
+                prepare_generator_iterator_projection(param, raw, ctx, func_name)
+            } else {
+                prepare_multi_clause_param(param, raw, ctx, func_name)
+            };
         initializers.extend(projected.initializers);
         checks.extend(projected.checks);
     }

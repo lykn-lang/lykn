@@ -8,6 +8,10 @@
 (genfunc through-iterator
   :args ((array (object (alias :object selection (object :number leaf)))))
   :body (yield leaf))
+(genfunc through-iterator-default
+  :args ((array (object (alias :object selection (object :number leaf))))
+         (default :number extra 3))
+  :body (yield leaf))
 (genfunc body-collision
   :args ((object (alias :object selection (object :number leaf))))
   :body (kernel:var leaf 9) (yield leaf))

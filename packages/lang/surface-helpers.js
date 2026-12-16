@@ -508,6 +508,33 @@ function generatorHasRest(node) {
   return (head === "object" || head === "array") && node.values.slice(1).some(generatorHasRest);
 }
 
+// A single real iterator with one projected object element. Everything else
+// must be a scalar binding or a bare elision.
+function generatorIteratorProjection(params) {
+  const scalar = (node) => node?.type === "atom" && node.value !== "_" &&
+    !ordinaryDiscardMarks.has(node);
+  let plan = null;
+  for (const [index, param] of params.entries()) {
+    if (scalar(param)) continue;
+    if (plan || kernelHead(param) !== "array") return null;
+    for (const [elementIndex, element] of param.values.slice(1).entries()) {
+      if (scalar(element) || element?.type === "atom" && element.value === "_" &&
+        !ordinaryDiscardMarks.has(element)) continue;
+      if (plan || kernelHead(element) !== "object" || element.values.length !== 2) return null;
+      const alias = element.values[1];
+      const key = alias?.values?.[1];
+      const leaves = alias?.values?.[2];
+      if (kernelHead(alias) !== "alias" || alias.values.length !== 3 ||
+        !ordinarySelectorMark(alias.values[0]) || !["atom", "string"].includes(key?.type) ||
+        kernelHead(leaves) !== "object" || leaves.values.length < 2 ||
+        !leaves.values.slice(1).every(scalar)) return null;
+      plan = { index, elementIndex: elementIndex + 1, alias };
+    }
+    if (!plan) return null;
+  }
+  return plan;
+}
+
 // Plan all edits against the original writer snapshot before changing any node.
 function liveGeneratorUses(callable, paramsIndex, projection, owner, bodyOwnedIds) {
   const ids = new Set(projection.bindings.filter((binding) => binding.region === owner.parameterRegion)
@@ -649,8 +676,9 @@ function stageGeneratorCallable(callable, paramsIndex, generatedNames) {
   const params = values[paramsIndex].values;
   const sourceRest = kernelHead(params.at(-1)) === "rest" ? params.at(-1) : null;
   const positionalParams = sourceRest ? params.slice(0, -1) : params;
-  if (!params.some(objectFormalHasProjection) ||
-    positionalParams.some((param) => generatorFormalBarrier(param) || hasIteratorProjection(param)) ||
+  const iteratorPlan = generatorIteratorProjection(params);
+  if (!iteratorPlan && (!params.some(objectFormalHasProjection) ||
+    positionalParams.some((param) => generatorFormalBarrier(param) || hasIteratorProjection(param))) ||
     sourceRest && (sourceRest.values.length !== 2 || sourceRest.values[1]?.type !== "atom" ||
       generatorFormalBarrier(sourceRest.values[1]))) return;
   if (values.slice(paramsIndex + 1).some((node) => node?.type === "string" && node.value === "use strict")) return;
@@ -665,6 +693,16 @@ function stageGeneratorCallable(callable, paramsIndex, generatedNames) {
   );
   if (!owner || !body) return;
   const parameters = projection.bindings.filter((binding) => binding.region === owner.parameterRegion);
+  if (iteratorPlan) {
+    const parameterKeys = new Set();
+    for (const occurrence of projection.occurrences) {
+      if (occurrence.role !== "declaration" || occurrence.declarationKind !== "parameter" ||
+        occurrence.ownerRegion !== owner.parameterRegion) continue;
+      const key = decodeIdentifierEscapes(occurrence.emittedName);
+      if (parameterKeys.has(key)) return;
+      parameterKeys.add(key);
+    }
+  }
   if (sourceRest && parameters.some((binding) =>
     decodeIdentifierEscapes(toJsIdentifier(binding.name)) === "arguments")) return;
   const sourceAtPath = (path) => path.reduce((node, index) =>
@@ -679,7 +717,10 @@ function stageGeneratorCallable(callable, paramsIndex, generatedNames) {
   ).map((item) => item.bindingId));
   const live = params.some((param) => generatorHasDefault(param) || generatorHasRest(param));
   const overlaps = generatorBodyOverlaps(callable, projection, owner, body, parameters);
-  if (!overlaps) return;
+  if (!overlaps || iteratorPlan && (overlaps.size || projection.occurrences.some((item) =>
+    ["opaque", "unsupported-binding-slot"].includes(item.role) ||
+    item.role === "value" && item.exactName === "eval"
+  ))) return;
   const bodyOwnedIds = new Set([...overlaps].filter(([id, overlap]) => id === overlap.bindingId)
     .map(([id]) => id));
   const uses = live ? liveGeneratorUses(callable, paramsIndex, projection, owner, bodyOwnedIds) : null;
@@ -728,6 +769,30 @@ function stageGeneratorCallable(callable, paramsIndex, generatedNames) {
   let firstDefault = true;
   positionalParams.forEach((param, index) => {
     const source = rawValues[index];
+    if (iteratorPlan?.index === index) {
+      const capture = generatedNames.next("typedSelector");
+      const recorder = generatedNames.next("selectorRecorder");
+      const incoming = generatedNames.next("selectedValue");
+      const alias = iteratorPlan.alias;
+      captures.set(ordinarySelectorMark(alias.values[0]), capture);
+      for (const element of param.values.slice(1)) {
+        const locals = kernelHead(element) === "object" ? alias.values[2].values.slice(1) : [element];
+        for (const local of locals) {
+          if (local.value !== "_") initializers.push(markKernel(array(sym("let"), local)));
+        }
+      }
+      initializers.push(markKernel(array(sym("let"), capture)));
+      const setter = array(sym("static"), array(sym("set"), sym("value"), array(incoming),
+        array(sym("="), capture, incoming),
+        array(sym("="), alias.values[2], incoming)));
+      initializers.push(markKernel(array(sym("const"), recorder, array(sym("class-expr"), array(), setter))));
+      const target = array(sym("get"), recorder, { type: "string", value: "value" });
+      const elements = [...param.values];
+      elements[iteratorPlan.elementIndex] = array(sym("object"),
+        array(sym("alias"), alias.values[1], target));
+      initializers.push(markKernel(array(sym("="), array(...elements), source)));
+      return;
+    }
     if (kernelHead(param) === "default") {
       if (firstDefault) {
         raw[index] = array(sym("default"), source, array(sym("void"), { type: "number", value: 0 }));

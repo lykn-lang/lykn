@@ -1860,6 +1860,7 @@ events ["setup","setup","setup","body"]"#;
     let writer_config = prepare_public_kernel_writer(&root, temp.path(), &driver_js);
 
     let cases = [
+        ("generator-iterator-projection", "", "", true),
         (
             "generator-body-hoist",
             r#"before-next ["setup"]
@@ -2161,7 +2162,13 @@ effects ["getter","first-created","getter","unopened-created","body","getter","a
                             generated.contains("function* withRest(raw_arg")
                                 && generated.contains("rest_descriptors")
                         })
-                        && generated.contains("throughIterator([")
+                        && (if strip {
+                            generated.contains("throughIterator([")
+                        } else {
+                            generated.contains("throughIterator(raw_arg")
+                                && generated.contains("static set value(")
+                                && generated.contains("throughIteratorDefault([")
+                        })
                         && (if strip {
                             generated.contains("bodyCollision({")
                         } else {
@@ -2184,12 +2191,16 @@ effects ["getter","first-created","getter","unopened-created","body","getter","a
                     "{name} runtime stderr: {}",
                     String::from_utf8_lossy(&run.stderr)
                 );
-                assert_eq!(
-                    String::from_utf8_lossy(&run.stdout).trim(),
-                    if strip { stripped } else { checked },
-                    "{name} {} strip={strip}",
-                    path.display()
-                );
+                if name == "generator-iterator-projection" {
+                    assert_iterator_projection_output(&run.stdout, strip);
+                } else {
+                    assert_eq!(
+                        String::from_utf8_lossy(&run.stdout).trim(),
+                        if strip { stripped } else { checked },
+                        "{name} {} strip={strip}",
+                        path.display()
+                    );
+                }
             }
         }
     }
@@ -2207,6 +2218,56 @@ effects ["getter","first-created","getter","unopened-created","body","getter","a
         "arguments-name early error changed: {}",
         String::from_utf8_lossy(&arguments_name.stderr)
     );
+}
+
+fn assert_iterator_projection_output(stdout: &[u8], strip: bool) {
+    let actual: Value = serde_json::from_slice(stdout).expect("iterator observations are JSON");
+    let prefix = json!([
+        "iterator",
+        ["next", 1],
+        ["next", 2],
+        ["value", 2],
+        "selected"
+    ]);
+    let mut full = prefix.as_array().unwrap().clone();
+    full.extend(
+        json!(["leaf", ["next", 3], ["value", 3], "close"])
+            .as_array()
+            .unwrap()
+            .clone(),
+    );
+    let mut wrong = prefix.as_array().unwrap().clone();
+    wrong.extend(
+        json!([["next", 3], ["value", 3], "close"])
+            .as_array()
+            .unwrap()
+            .clone(),
+    );
+    let mut failed = prefix.as_array().unwrap().clone();
+    failed.extend(json!(["leaf", "close"]).as_array().unwrap().clone());
+    let mut exhausted = prefix.as_array().unwrap().clone();
+    exhausted.extend(json!(["leaf", ["next", 3]]).as_array().unwrap().clone());
+    let mut full_body = full.clone();
+    full_body.push(json!("body"));
+    let mut exhausted_body = exhausted.clone();
+    exhausted_body.push(json!("body"));
+    let wrong_row = if strip {
+        let mut body = wrong.clone();
+        body.push(json!("body"));
+        json!(["wrong", wrong, {"value": [null, 6, "receiver", 1], "done": false}, body, 1, true])
+    } else {
+        json!(["wrong", wrong, "TypeError", wrong])
+    };
+    let expected = json!([
+        ["valid", full, {"value": [7, 6, "receiver", 1], "done": false}, full_body, 1, true],
+        wrong_row,
+        ["cancel", wrong, {"value": "stop", "done": true}, wrong, 1, true],
+        ["leaf", "Error", true, false, failed],
+        ["close", "Error", false, true, full],
+        ["both", "Error", true, false, failed],
+        ["exhausted", exhausted, {"value": [7, null, "receiver", 1], "done": false}, exhausted_body, 1, true]
+    ]);
+    assert_eq!(actual, expected, "iterator projection strip={strip}");
 }
 
 fn prepare_public_kernel_writer(

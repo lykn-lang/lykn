@@ -43,9 +43,10 @@ const fixture = (name) =>
     new URL(`../../crates/lykn-cli/tests/fixtures/${name}`, import.meta.url),
   );
 
-Deno.test("generator body redeclarations preserve hoisting and guard ownership", async (t) => {
+Deno.test("generator body redeclarations and iterator projections preserve ownership", async (t) => {
   const source = await fixture("generator-body-hoist.lykn");
   const controls = await fixture("generator-body-hoist-controls.lykn");
+  const iteratorSource = await fixture("generator-iterator-projection.lykn");
   for (const [name, compiler] of [["public", lykn], ["browser", browserCompileLykn]]) {
     await t.step(name, async () => {
       resetMacros();
@@ -79,6 +80,24 @@ Deno.test("generator body redeclarations preserve hoisting and guard ownership",
             "",
           ].join("\n"),
         );
+        resetMacros();
+        const iteratorOutput = compiler(iteratorSource);
+        assertStringIncludes(iteratorOutput, "function* through(rawArg");
+        assertStringIncludes(iteratorOutput, "static set value(");
+        const prefix = ["iterator", ["next", 1], ["next", 2], ["value", 2], "selected"];
+        const full = [...prefix, "leaf", ["next", 3], ["value", 3], "close"];
+        const wrong = [...prefix, ["next", 3], ["value", 3], "close"];
+        const failed = [...prefix, "leaf", "close"];
+        const exhausted = [...prefix, "leaf", ["next", 3]];
+        assertEquals(JSON.parse(await execute(iteratorOutput)), [
+          ["valid", full, { value: [7, 6, "receiver", 1], done: false }, [...full, "body"], 1, true],
+          ["wrong", wrong, "TypeError", wrong],
+          ["cancel", wrong, { value: "stop", done: true }, wrong, 1, true],
+          ["leaf", "Error", true, false, failed],
+          ["close", "Error", false, true, full],
+          ["both", "Error", true, false, failed],
+          ["exhausted", exhausted, { value: [7, null, "receiver", 1], done: false }, [...exhausted, "body"], 1, true],
+        ]);
       } finally {
         resetMacros();
       }
@@ -255,7 +274,8 @@ Deno.test("generator typed object formals preserve call and resume boundaries", 
         assertStringIncludes(holds, "function* defaulted(rawArg");
         assertStringIncludes(holds, "function* withRest(rawArg");
         assertStringIncludes(holds, "function* bodyCollision(rawArg");
-        for (const name of ["throughIterator"]) {
+        assertStringIncludes(holds, "function* throughIterator(rawArg");
+        for (const name of ["throughIteratorDefault"]) {
           assertEquals(holds.includes(`function* ${name}(rawArg`), false);
         }
         assertEquals(
@@ -375,6 +395,22 @@ Deno.test("generator typed object fragment stages its original callable", async 
       await execute(generated),
       '{"value":"fragment","done":false}\n',
     );
+    resetMacros();
+    const iteratorExpression = read(`(genfn
+      ((array _ (object (alias :object selection (object :number leaf)))))
+      (yield leaf))`)[0];
+    const iteratorExpanded = expandExpr(iteratorExpression, new Set(["selection"]));
+    const iteratorForms = Array.isArray(iteratorExpanded) ? [...iteratorExpanded] : [iteratorExpanded];
+    const iteratorCallable = iteratorForms.pop();
+    const iteratorProgram = read(`(const selection 5)
+      (const read-iterator pending)
+      (const iterator (read-iterator (array 0 (object (selection (object (leaf 8)))))))
+      (console:log (JSON:stringify (iterator:next)))`);
+    iteratorProgram[1].values[2] = iteratorCallable;
+    const iteratorGenerated = compile([...iteratorForms, ...iteratorProgram]);
+    assertStringIncludes(iteratorGenerated, "function* (rawArg");
+    assertStringIncludes(iteratorGenerated, "static set value(");
+    assertEquals(await execute(iteratorGenerated), '{"value":8,"done":false}\n');
     resetMacros();
     const liveExpression = read(`(genfn
       ((object (alias :object selection (object :number leaf)))
