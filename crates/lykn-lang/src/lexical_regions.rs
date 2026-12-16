@@ -551,6 +551,16 @@ pub(crate) fn binding_default_values(params: &SExpr) -> Vec<(Vec<usize>, &SExpr)
         .collect()
 }
 
+/// Project executable defaults from a single raw binding pattern.
+pub(crate) fn pattern_default_values(pattern: &SExpr) -> Vec<&SExpr> {
+    let mut paths = Vec::new();
+    collect_default_paths(pattern, &[], false, &mut paths);
+    paths
+        .iter()
+        .filter_map(|path| at_path(pattern, path))
+        .collect()
+}
+
 /// Resolve a path against the original tree without node-identity guessing.
 pub(crate) fn at_path<'a>(root: &'a SExpr, path: &OccurrencePath) -> Option<&'a SExpr> {
     path.0.iter().try_fold(root, |node, index| match node {
@@ -563,6 +573,19 @@ pub(crate) fn at_path<'a>(root: &'a SExpr, path: &OccurrencePath) -> Option<&'a 
 mod tests {
     use super::*;
     use crate::reader;
+
+    #[test]
+    fn raw_pattern_defaults_project_nested_alias_rest_and_spread() {
+        let forms = reader::read(
+            "(spread (object (alias key (array (rest (default x (inner)))) (outer)) (default y (fallback))))",
+        )
+        .expect("raw pattern parses");
+        let values = pattern_default_values(&forms[0])
+            .into_iter()
+            .map(ToString::to_string)
+            .collect::<Vec<_>>();
+        assert_eq!(values, ["(inner)", "(outer)", "(fallback)"]);
+    }
 
     #[test]
     fn untyped_spread_defaults_retain_nested_value_paths() {

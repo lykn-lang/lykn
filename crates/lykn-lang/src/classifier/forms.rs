@@ -735,61 +735,15 @@ fn walk_try_args(args: &[SExpr], position: ExprUse, out: &mut Vec<Diagnostic>) {
         match items.first().and_then(SExpr::as_atom) {
             Some("catch") => {
                 if let Some(binding) = items.get(1) {
-                    walk_catch_pattern_values(binding, out);
+                    for value in crate::lexical_regions::pattern_default_values(binding) {
+                        walk_no_else_if_expression(value, ExprUse::Value, out);
+                    }
                 }
                 walk_do_args(items.get(2..).unwrap_or_default(), position, out);
             }
             Some("finally") => walk_args(&items[1..], ExprUse::Statement, out),
             _ => walk_no_else_if_expression(clause, ExprUse::Statement, out),
         }
-    }
-}
-
-// Catch patterns use the binding grammar. Defaults are expressions while
-// names and property keys are structural.
-fn walk_catch_pattern_values(pattern: &SExpr, out: &mut Vec<Diagnostic>) {
-    let Some(items) = pattern.as_list() else {
-        return;
-    };
-    match items.first().and_then(SExpr::as_atom) {
-        Some("default") => {
-            if let Some(nested) = items.get(1) {
-                walk_catch_pattern_values(nested, out);
-            }
-            if let Some(value) = items.get(2) {
-                walk_no_else_if_expression(value, ExprUse::Value, out);
-            }
-        }
-        Some("rest" | "spread") => {
-            if let Some(nested) = items.get(1) {
-                walk_catch_pattern_values(nested, out);
-            }
-        }
-        Some("alias") => {
-            if let Some(nested) = items.get(2) {
-                walk_catch_pattern_values(nested, out);
-            }
-            if let Some(value) = items.get(3) {
-                walk_no_else_if_expression(value, ExprUse::Value, out);
-            }
-        }
-        Some("array" | "object") => {
-            for member in &items[1..] {
-                if let Some(parts) = member.as_list() {
-                    match parts.first().and_then(SExpr::as_atom) {
-                        Some("default" | "rest" | "spread" | "alias" | "array" | "object") => {
-                            walk_catch_pattern_values(member, out);
-                        }
-                        _ => {
-                            if let Some(nested) = parts.get(1) {
-                                walk_catch_pattern_values(nested, out);
-                            }
-                        }
-                    }
-                }
-            }
-        }
-        _ => {}
     }
 }
 
@@ -7794,6 +7748,20 @@ mod tests {
             assert_eq!(diagnostics.len(), 1, "consumed try value: {src}");
             assert!(diagnostics[0].message.contains("requires an else branch"));
         }
+    }
+
+    #[test]
+    fn try_catch_nested_binding_defaults_are_consumed_values() {
+        let valid = "(try 1 (catch (spread (object (alias key (array (rest (default x (if cond 1 2)))) (if cond 3 4)))) x))";
+        assert!(no_else_if_errs(valid).is_empty());
+        let invalid = "(try 1 (catch (spread (object (alias key (array (rest (default x (if cond 1)))) (if cond 3)))) x))";
+        let diagnostics = no_else_if_errs(invalid);
+        assert_eq!(diagnostics.len(), 2);
+        assert!(
+            diagnostics
+                .iter()
+                .all(|diagnostic| diagnostic.message.contains("requires an else branch"))
+        );
     }
 
     #[test]
