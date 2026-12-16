@@ -160,3 +160,34 @@ performed. Detailed commands and observations are in artifacts/cc-evidence.md.
 No source changes, integration, publication or waiver occurred in this pass.
 I yield the clean Book tree, index and build outputs. No further writes or
 builds will be performed during independent review.
+
+## Iteration03 proposed Book-only return — 2026-12-16
+
+Assignment cc-prompt-iteration03.md, refinement 3/5, OpenAI gpt-6-luna high.
+Source remains c1b83f6447b218b747432f16ab1e0fb44c5e91d0 on
+codex/p12-a01-s03-readfirst-source, owned by the reviewer. Book is
+8fa1a55dc674a17c0eeb6069ce3cb2b8faed0199 on
+codex/p12-a01-s03-readfirst-book. The conditional chapter33 classifier
+paragraph now describes raw structure and supported native validation/read
+analysis. No code fences or unrelated passages changed. The intake and detailed
+observations are appended in artifacts/cc-evidence.md.
+
+| Row | Current disposition |
+| --- | --- |
+| S03-01 | Retain independently reproduced original warning and Ada evidence at c1b. |
+| S03-02 | Retain independently reproduced receiver/runtime route evidence at c1b. |
+| S03-03 | Retain independently reproduced native scope, key and namespace controls at c1b. |
+| S03-04 | Retain independently reproduced composition and negative controls at c1b. |
+| S03-05 | Retain CDC's full c1b source gate and committed citation evidence. No CC source build in this pass. |
+| S03-06 | Proposed. Four complete lessons reviewed, with the classifier qualification and prior three-page teaching intact. |
+| S03-07 | Proposed. Fresh 14/14 fences, 0 skipped, positive checked/stripped and true negative exit 1 without output, normal HTML/EPUB and 15 tool tests passed. Prior three-page native controls retained. Rendered passages and navigation inspected as files. |
+| S03-08 | HELD. Initial rendered HTML/EPUB were overwritten in iteration01. No original copy is known. Operator disposition and independent assessment remain pending. |
+| S03-09 | Pending CDC integration, push/readback and actual CI/publication. |
+| S03-10 | Pending CDC planning synchronization and remote readback. |
+
+The original render exception remains unresolved. Existing original logs,
+controls, refs and reports survive. Iteration03 outputs are isolated under the
+Book's target/p12-a01/s03/reexecution03. Mermaid's version warning remains.
+No browser visual review, waiver, source modification or integration occurred.
+I yield the clean Book tree, index and build outputs now and will make no
+further writes or builds during independent review.

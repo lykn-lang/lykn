@@ -475,3 +475,56 @@ current files. Source-level reconstruction would not establish preservation.
 Iteration02 uses its new destination and preserves the existing outputs.
 S03-08 remains held for independent assessment and Operator disposition of
 this concrete exception. No waiver or retroactive compliance is claimed.
+
+## Iteration03 intake before Book edit
+
+I read the current assignment, plan, ledger, prior iteration prompts and the
+new independent finding recorded in cdc-verification.md and slice-plan.md.
+I read the complete classifier and three-phases lessons, both chapter12
+lessons and all 592 lines of the CLI lesson in contiguous 100-line ranges.
+Read-only checks found Book 5359e91c and source c1b83f64 clean at the
+assigned branches. The source remains reviewer-owned.
+
+The immutable source analysis/mod.rs:523–535 retains raw kernel structure
+and tracks standalone atom and get operand reads. Classifier forms.rs:240–248
+and 441 onward validates supported expression roles, including consumed
+no-else conditionals. The classifier lesson's blanket "without analysis"
+therefore overstates the passthrough. I will qualify that paragraph to describe
+retention for later handling/emission and supported native validation/read
+analysis. The surrounding three-phases lesson already distinguishes analysis
+and emission. No general kernel walker or public warning analyzer is implied.
+The earlier read-first checkpoint remains valid for iteration01 and the
+historical render overwrite remains unresolved.
+
+## Iteration03 Book qualification and verification
+
+I changed only the paragraph in src/part7/chapter33/2-classifier.md. It now
+explains that KernelPassthrough retains raw structure for later handling and
+emission while native validation checks supported expression roles and
+analysis tracks supported reads such as standalone members and get operands.
+No general kernel walker or public warning analyzer is promised. The complete
+three S03 lessons and surrounding three-phases lesson remain unchanged.
+
+From the isolated Book target/p12-a01/s03/reexecution03 directory, the
+candidate-local `lykn test` used four repeated changed-path `--docs` selectors
+and `--fence lisp`. It generated 4 files and selected 14 blocks, skipped 0,
+and passed 14. Native checked and stripped classifier examples compiled and
+ran with exit 0, each reporting the deliberately unused result at 7:1. The
+exact compile-fail example exited 1 with `if in expression position requires
+an else branch` at 2:20. No rejected JS or declarations were written.
+The prior three-page native examples and warning/check proof remain valid at
+the unchanged source c1b; no source rebuild was performed in this pass.
+
+`make build-mdbook PUBLISH_CONTENT=target/p12-a01/s03/reexecution03/book`
+passed. `make test-build BOOK_TOOL_TARGET_DIR=target/p12-a01/s03/reexecution03/book-tools`
+passed formatting, Clippy and 15 tool tests. Mermaid retained the warning that
+it was built against mdBook 0.5.0 and called by 0.5.4. I inspected the new
+classifier HTML/EPUB passage, surrounding text, previous/next destinations
+and EPUB navigation, and the three other changed HTML passages. This was
+rendered-file inspection without a browser screenshot. All new outputs are
+under the Book's ignored reexecution03 directory.
+
+Book 8fa1a55dc674a17c0eeb6069ce3cb2b8faed0199 on
+codex/p12-a01-s03-readfirst-book is clean with both required trailers.
+Source c1b83f6447b218b747432f16ab1e0fb44c5e91d0 remains reviewer-owned and
+unchanged. The historical initial HTML/EPUB overwrite remains unresolved.

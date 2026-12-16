@@ -1,8 +1,10 @@
 # Arc01 — Compiler control flow and references
 
-Status: active; version 1.7. S01/S02 closed10/10 with verified remote delivery;
-S03 read-first correction01 active, pre-edit checkpointbeb919e0 recorded and
-phase2 internally released; S03-08 remains held for corrected-attempt/fresh review.
+Status: active, acceptance held; version 1.8. S01/S02 closed10/10 with verified
+remote delivery. S03 rows01–07 and independent arc technical composition pass at
+sourcec1b83f64 / Book8fa1a55d. S03-08 remains held for explicit Operator
+disposition of irrecoverable initial rejected-attempt HTML/EPUB loss; delivery
+rows09/10 and formal arc acceptance are pending.
 Initial process noncompliance is preserved, never waived. Governed by the
 [project plan](../project-plan.md), [assessment](../artifacts/assessment-and-design.md)
 and [arc ledger](ledger.md). Source baseline: `release/0.6.x` at
@@ -44,13 +46,18 @@ CDC owns Project12 planning; unrelated shared planning edits are preserved.
 S01 assignment `slice01-abrupt-tail-completion/cc-prompt.md` is accepted at
 source dd3f45ad / Book222035bf, original planning close2cab2701. Its amended
 delivery is source d1680619 / Book222035bf with successful remote workflows,
-planning receipt09f46da8 pushed. Current assignment:
-`slice03-member-reference-diagnostics/cc-prompt-iteration01.md`, source97e959a4 /
-Book38061f2e on new codex/p12-a01-s03-readfirst-source/book branches. Original
+planning receipt09f46da8 pushed. Current executed assignment:
+`slice03-member-reference-diagnostics/cc-prompt-iteration03.md`, sourcec1b83f64 /
+Book8fa1a55d on new codex/p12-a01-s03-readfirst-source/book branches. Original
 S03 branches preserve unaccepted5228bb2c/c5f123d4 and actual late-intake history.
-Fresh selected CC must complete all reading/readback on clean inputs before
-CDC's recorded checkpoint releases implementation; all technical/Book gates
-remain unchanged. S02 and initial S03 prompts/candidates remain preserved.
+Fresh selected CC completed all reading/readback on clean inputs before
+CDC's committed checkpointbeb919e0 released implementation; all technical/Book
+gates remained unchanged. Three refinements3/5 are complete. S02 and initial
+S03 prompts/candidates remain preserved. Fresh independent arc verification
+reproduces the composed runtime/native/Book capability and final formats; its
+technical PASS does not waive the preservation requirement or pending delivery.
+See [independent arc verification](cdc-verification.md) and S03's
+[held inventory](slice03-member-reference-diagnostics/artifacts/held-state.md).
 Candidate acceptance is distinct from integration/release. Later slice
 baselines are the paired accepted predecessor commits, revalidated at handoff.
 
@@ -134,6 +141,15 @@ on the same accepted compiler build. Retain independently verified Book passages
 and remaining broader-discovery owners before closing this arc.
 
 ## Version history
+
+- 2026-12-16 v1.8: Completed S03 corrected source and three Book refinements,
+  including the original conditional classifier-page obligation. Rows01–07
+  and actual independent arc composition pass at c1b/8fa, with37 changed and452
+  whole-Book selected fences/19 existing exclusions and fresh final formats.
+  Initial late intake remains noncompliant; exact rejected initial rendered
+  HTML/EPUB were overwritten despite explicit preservation. S03-08 awaits
+  Operator disposition of that precise historical evidence loss. No S03
+  integration/publication/formal close or Arc02 work occurred.
 
 - 2026-12-16 v1.7: S03 initial CC disclosed incomplete pre-edit full reading
   and late written readback; S03-08 remains unsatisfied. Preserve its5228bb2c /

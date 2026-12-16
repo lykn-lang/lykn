@@ -4,9 +4,10 @@
 Current clean pair: source codex/p12-a01-s03-readfirst-source
 `c1b83f6447b218b747432f16ab1e0fb44c5e91d0`, Book
 codex/p12-a01-s03-readfirst-book
-`5359e91c8ff0d4e85af7b4a315ff7eb8a3eb4c68`.
+`8fa1a55dc674a17c0eeb6069ce3cb2b8faed0199`.
 S03-01–07 are independently reproduced below. S03-08 remains open for the
-irrecoverable historical-render preservation exception and fresh review;
+irrecoverable historical-render preservation exception; fresh independent
+technical/composition review now passes with no remaining technical finding;
 09/10 remain pending. This is not slice acceptance or integration authority.
 
 ## Actual chronology and distinct attempts
@@ -147,6 +148,44 @@ is silently waived. Integration/publication remains held.
 | S03-09 | pending: no S03 remote integration/push/CI/Book publication yet |
 | S03-10 | pending: no S03 final planning close/push receipt yet |
 
-Fresh independent CDC now assesses actual whole-arc composition and this
-process/residual disposition on the stable pair. No additional capability was
+The chronological observations above retain their actual execution revisions.
+They are not relabelled as final-Book executions. No additional capability was
 dropped or added; wider P07 findings and project Arc02–04 remain open.
+
+## Final current-pair addendum — c1b83f64 / Book8fa1a55d
+
+Fresh independent arc review found the original conditional chapter33 obligation
+applicable: the blanket KernelPassthrough "without analysis" sentence was
+inaccurate for supported role validation and standalone member/get reads.
+Preserved iteration03/e3670dfe corrected exactly that prose paragraph. The
+source, fences, tags, headings, Book tools/config and other lessons are unchanged.
+Three real refinements3/5 are complete; iteration02's chain correction remains.
+
+CDC independently ran all four final S03 paths with the actual c1b candidate:
+14/14 lisp fences passed, zero skipped, in Book
+target/p12-a01/s03/cdc-fences-final.log. Inspected the exact final paragraph in
+the new iteration03 HTML and EPUB. It describes retained raw structure and
+supported native validation/read analysis accurately, without promising a
+general kernel walker or public native-warning analyzer. Prior three-page
+native controls and unchanged c1b full source proof remain applicable. Source
+docs486 passed with15 existing skipped blocks; no zero-exclusion claim is made.
+
+Fresh approved CDC's separate [arc verification](../cdc-verification.md)
+independently reproduces10 retained/coupled runtime tests across six maintained
+routes,28 labelled native observations and the four-route CLI matrix. Its
+actual5359 Book executions pass37/37 ten-page fences and452/452 whole-Book
+fences,19 existing exclusions; the explicit prose-only diff preserves that
+selected population at8fa. It freshly executes final8fa classifier checked/
+stripped positives and the real consumed-if negative, normally rebuilds HTML/
+EPUB in a new arc-independent destination, and inspects all ten passages,
+40 previous/next link occurrences and ten EPUB navigation entries. It retains
+the applicable unchanged tool proof honestly. No technical finding remains.
+
+Rows01–07 are done. S03-08 remains HELD solely for explicit Operator disposition
+of the disclosed historical original-render loss, not for an uncorrected
+technical or current Book issue. Original late intake remains noncompliant
+history. Rows09/10 and formal slice/arc acceptance remain pending; source/Book
+integration/publication has not occurred. Both task trees/indexes are clean,
+all authors/reviewers stopped, and mutation/output ownership is yielded to CDC.
+See [held state and resume inventory](artifacts/held-state.md) for exact pins,
+surviving/missing evidence and the required remaining sequence.
