@@ -1,7 +1,8 @@
 # S03 — Member reference diagnostics
 
-Status: iteration02 Book wording correction issued; source c1b independently
-passes full gate; S03-08 held for retention exception; version1.4; 2026-12-16. Project12 Arc01
+Status: iteration02 returned; technical rows01–07 independently reproduced at
+c1b83f64/Book5359e91c; S03-08 held for retention exception; version1.5;
+2026-12-16. Project12 Arc01
 Autonomous Mode. S02 closed10/10 with actual CI/publication success and final
 planning receipt504a9f93 pushed/read back. Selected CDC OpenAI gpt-6.1-sol high; CC gpt-6-luna high.
 No model substitution. Stop after Arc01; no Arc02 work.
@@ -110,10 +111,17 @@ are written at actual return/review, not prefilled acceptance.
 | --- | --- | --- | --- | --- |
 | cc-prompt.md | 2026-12-16 | accepted paired S02; planning504a9f93 | Bounded receiver reference and paired Book delivery | returned; process noncompliant, preserved |
 | cc-prompt-iteration01.md | 2026-12-16 | preserved initial attempt; restart from accepted S02 | Fresh complete read-first execution with CDC-recorded pre-edit checkpoint | returned; technical gates attested, retention requirement breached |
-| cc-prompt-iteration02.md | 2026-12-16 | corrected source c1b83f64 / Book2946fd4a | Precise property-chain wording and honest retention inventory | issued; current assignment |
+| cc-prompt-iteration02.md | 2026-12-16 | corrected source c1b83f64 / Book2946fd4a | Precise property-chain wording and honest retention inventory | returned; current executed assignment, technical wording resolved |
 
-Refinement2/5 assigned, completion pending. Any further real correction uses
+Refinement2/5 completed. Any further real correction uses
 preserved numbered prompts; no budget reset.
+
+Current exact pair: sourcec1b83f6447b218b747432f16ab1e0fb44c5e91d0 /
+Book5359e91c8ff0d4e85af7b4a315ff7eb8a3eb4c68, clean and yielded. CDC's
+independent source and current Book gates, native controls and rendered-context
+review pass; see cdc-verification.md. Fresh independent CDC receives stable
+outputs for whole-arc composition/process assessment. No S03 integration or
+close precedes the explicit retention-exception disposition.
 
 ## Iteration01 review and retention exception
 
