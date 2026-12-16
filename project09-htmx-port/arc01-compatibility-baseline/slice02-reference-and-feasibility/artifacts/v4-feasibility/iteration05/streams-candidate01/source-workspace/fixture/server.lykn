@@ -1,0 +1,306 @@
+(bind port 8115)
+(bind events (array))
+(bind event-sequence (cell 0))
+(bind held-gates (new Map))
+(bind held-seen-ids (new Set))
+(bind held-released-ids (new Set))
+(bind stream-gates (new Map))
+
+(func record-event
+  :args (:string request-id :string name :any detail)
+  :returns :object
+  :body
+    (swap! event-sequence (fn (:number value) (+ value 1)))
+    (bind entry
+          (obj :requestId request-id
+               :event name
+               :sequence (express event-sequence)
+               :timestamp (Date:now)
+               :detail detail))
+    (events:push entry)
+    entry)
+
+(async
+  (func bounded-server-wait
+    :args (:any pending :string stage)
+    :returns :any
+    :body
+      (bind timer-id (cell null))
+      (bind
+        timer-promise
+        (new
+          Promise
+          (fn
+            (:any resolve)
+            (reset!
+              timer-id
+              (setTimeout (fn () (resolve (template "timeout:" stage))) 10000)))))
+      (try
+        (await (Promise:race #a(pending timer-promise)))
+        (finally (clearTimeout (express timer-id))))))
+
+(func get-request-id
+  :args (:any url)
+  :returns :string
+  :body
+  (?? (url:searchParams:get "requestId") (crypto:randomUUID)))
+
+(func response
+  :args (:string body :string content-type :number status)
+  :returns :object
+  :body
+  (new Response body
+    (obj
+      :status status
+      :headers
+      (new Headers
+        #a
+          (#a("content-type" content-type)
+           #a("cache-control" "no-store, max-age=0"))))))
+
+(func json-response
+  :args (:any value :number status)
+  :returns :object
+  :body
+  (response (JSON:stringify value) "application/json; charset=utf-8" status))
+
+(func page
+  :returns :string
+  :body
+    "<!doctype html><html><head><meta charset=\"utf-8\"><title>Lykn HF-02 iteration03</title></head><body><h1>Lykn native interop — iteration03</h1><p id=\"diagnostics\"></p><p id=\"handlers-ready\">starting</p><button id=\"references\">Run references and mutation</button><button id=\"callback\">Run bound callback</button><button id=\"abort\">Run pending fetch abort</button><button id=\"stream\">Run UTF-8 stream</button><pre id=\"trace\"></pre><script type=\"module\" src=\"/interop/native-interop.js\"></script></body></html>")
+
+(async
+  (func handle-request
+    :args (:any request)
+    :returns :object
+    :body
+      (bind url (new URL request:url))
+      (bind path url:pathname)
+      (bind request-id (get-request-id url))
+      (record-event request-id "request" (obj :method request:method :route path))
+      (if
+        (= path "/health")
+        (do
+          (record-event request-id "response" (obj :status 200))
+          (response "ready" "text/plain; charset=utf-8" 200))
+        (if
+          (= path "/")
+          (do
+            (record-event request-id "response" (obj :status 200))
+            (response (page) "text/html; charset=utf-8" 200))
+          (if
+            (= path "/interop/native-interop.js")
+            (do
+          (bind module-source
+            (await
+              (bounded-server-wait
+                (Deno:read-text-file
+                  "target/lykn/build/htmx-fixture/native-interop.js")
+                "native-module-read")))
+          (if (= module-source "timeout:native-module-read")
+            (do
+              (record-event
+                request-id
+                "native-module-read-timeout"
+                (obj :stage "native-module-read"))
+              (record-event request-id "response" (obj :status 504))
+              (response
+                "native module read timeout"
+                "text/plain; charset=utf-8"
+                504))
+            (do
+              (record-event request-id "response" (obj :status 200))
+              (response module-source "text/javascript; charset=utf-8" 200))))
+            (if
+              (= path "/interop/references")
+              (do
+                (bind
+                  form-result
+                  (await
+                    (bounded-server-wait
+                      (request:formData)
+                      "references-form-data")))
+                (if (= form-result "timeout:references-form-data")
+              (do
+                (record-event
+                  request-id
+                  "references-form-data-timeout"
+                  (obj :stage "references-form-data"))
+                (record-event request-id "response" (obj :status 408))
+                (response
+                  "references body timeout"
+                  "text/plain; charset=utf-8"
+                  408))
+              (do
+                (bind received
+                      (obj :method request:method
+                           :route path
+                           :xInterop (request:headers:get "X-Interop")
+                           :probe (form-result:get "probe")))
+                (record-event request-id "references-received" received)
+                (record-event request-id "response" (obj :status 200))
+                (json-response received 200))))
+                (if
+                  (= path "/interop/held")
+                  (do
+              (held-seen-ids:add request-id)
+              (bind gate (Promise:withResolvers))
+              (held-gates:set request-id gate)
+              (record-event
+                request-id
+                "held-entry"
+                (obj :method request:method :route path :status "withheld"))
+              (if (held-released-ids:has request-id)
+                ((get gate "resolve") "released-before-entry"))
+              (bind gate-result
+                (await
+                  (bounded-server-wait
+                    (get gate "promise")
+                    "held-response-gate")))
+              (held-gates:delete request-id)
+              (if (= gate-result "timeout:held-response-gate")
+                (do
+                  (record-event
+                    request-id
+                    "held-gate-timeout"
+                    (obj :stage "held-response-gate"))
+                  (record-event request-id "response" (obj :status 504))
+                  (response "held gate timeout" "text/plain; charset=utf-8" 504))
+                (do
+                  (record-event
+                    request-id
+                    "held-late-response-attempt"
+                    (obj
+                      :clientDisconnected request:signal:aborted
+                      :gate gate-result))
+                  (record-event request-id "response" (obj :status 200))
+                  (response
+                    "late-held-response"
+                    "text/plain; charset=utf-8"
+                    200))))
+                  (if
+                    (= path "/interop/held-seen")
+                    (if (= request:method "POST")
+                (do
+                  (held-released-ids:add request-id)
+                  (bind gate (held-gates:get request-id))
+                  (if gate ((get gate "resolve") "released"))
+                  (record-event
+                    request-id
+                    "held-gate-release"
+                    (obj :method request:method :status 204))
+                  (new Response null
+                    (obj
+                      :status 204
+                      :headers
+                      (new
+                        Headers
+                        #a(#a("cache-control" "no-store, max-age=0"))))))
+                (do
+                  (bind entered (held-seen-ids:has request-id))
+                  (record-event
+                    request-id
+                    "held-entry-poll"
+                    (obj :method request:method :entered entered :status 200))
+                  (json-response (obj :entered entered) 200)))
+                    (if
+                      (= path "/interop/utf8")
+                      (do
+                        (bind gate (Promise:withResolvers))
+                        (stream-gates:set request-id gate)
+                        (record-event
+                          request-id
+                          "stream-response-open"
+                          (obj :method request:method :status 200))
+                        (new
+                          Response
+                          (new
+                            ReadableStream
+                            (obj
+                              :start
+                              (async (fn (:any controller)
+                          (controller:enqueue (Uint8Array:of 195))
+                          (record-event
+                            request-id
+                            "stream-first-write"
+                            (obj :bytes #a(195)))
+                          (bind gate-result
+                            (await
+                              (bounded-server-wait
+                                (get gate "promise")
+                                "stream-first-read-ack")))
+                          (stream-gates:delete request-id)
+                          (if (=
+                                gate-result
+                                "timeout:stream-first-read-ack")
+                            (do
+                              (record-event
+                                request-id
+                                "stream-gate-timeout"
+                                (obj :stage "stream-first-read-ack"))
+                              (controller:error
+                                (new
+                                  Error
+                                  "stream acknowledgement timeout")))
+                            (do
+                              (controller:enqueue (Uint8Array:of 169))
+                              (record-event
+                                request-id
+                                "stream-second-write"
+                                (obj :bytes #a(169) :after gate-result))
+                              (controller:close)))))
+                              :cancel
+                              (fn
+                                (:any reason)
+                                (record-event
+                                  request-id
+                                  "stream-client-cancel"
+                                  (obj :reason reason)))))
+                        (obj
+                          :headers
+                          (new
+                            Headers
+                            #a
+                          (#a("content-type" "application/octet-stream")
+                           #a("cache-control" "no-store, max-age=0"))))))
+                      (if
+                        (= path "/interop/ack-first")
+                        (do
+                    (bind gate (stream-gates:get request-id))
+                    (if gate ((get gate "resolve") "acknowledged"))
+                    (record-event
+                      request-id
+                      "stream-first-read-ack"
+                      (obj :method request:method :status 204))
+                    (stream-gates:delete request-id)
+                    (new Response null
+                      (obj
+                        :status 204
+                        :headers
+                        (new
+                          Headers
+                          #a(#a("cache-control" "no-store, max-age=0"))))))
+                        (if
+                          (= path "/interop/receipts")
+                          (do
+                      (record-event
+                        request-id
+                        "receipts-read"
+                        (obj :method request:method :status 200))
+                      (record-event request-id "response" (obj :status 200))
+                      (json-response
+                        (obj
+                          :events events
+                          :lastSequence (express event-sequence))
+                        200))
+                          (do
+                            (record-event
+                              request-id
+                              "response"
+                              (obj :status 404))
+                            (response
+                              "not found"
+                              "text/plain; charset=utf-8"
+                              404)))))))))))))
+
+(Deno:serve (obj :hostname "127.0.0.1" :port port) handle-request)

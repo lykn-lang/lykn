@@ -1,0 +1,439 @@
+(bind trace (document:getElementById "trace"))
+(bind ready (document:getElementById "ready"))
+(bind finite-result (document:getElementById "finite-result"))
+(bind finite-button (document:getElementById "finite"))
+(bind finite-control (document:getElementById "finite-control"))
+(bind indicator (document:getElementById "finite-indicator"))
+(bind persistent-button (document:getElementById "persistent"))
+(bind persistent-result (document:getElementById "persistent-result"))
+(bind persistent-initial-text persistent-result:textContent)
+(bind persistent-last-text (cell persistent-initial-text))
+(bind close-button (document:getElementById "close-persistent"))
+(bind run-id (document:body:getAttribute "data-run-id"))
+(bind events (array))
+(bind pending (array))
+(bind failures (array))
+(bind sequence (cell 0))
+(bind current-mode (cell "classic"))
+(bind finite-state (cell "idle"))
+(bind persistent-state (cell "idle"))
+(bind reconnect-count (cell 0))
+(bind finite-connection (cell null))
+(bind finite-source-finally-count (cell 0))
+(bind terminal-close-count (cell 0))
+(bind close-resolver (cell null))
+(bind close-promise (new Promise (fn (:any resolve) (reset! close-resolver resolve))))
+(bind finite-close-resolver (cell null))
+(bind
+  finite-close-promise
+  (new Promise (fn (:any resolve) (reset! finite-close-resolver resolve))))
+(bind close-running (cell false))
+
+(func log
+  :args (:string kind :any detail)
+  :returns :any
+  :body
+    (swap! sequence (fn (:number n) (+ n 1)))
+    (bind item
+          (obj :runId run-id
+               :mode (express current-mode)
+               :kind kind
+               :sequence (express sequence)
+               :timestamp (Date:now)
+               :visibility document:visibilityState
+               :userAgent navigator:userAgent
+               :detail detail))
+    (events:push item)
+    (set! trace:textContent (+ trace:textContent "\n" (JSON:stringify item)))
+    item)
+
+(func track
+  :args (:any promise :string stage)
+  :returns :void
+  :body
+    (bind handled (promise:catch (fn (:any error)
+      (bind failure (obj :stage stage :error error:message :timestamp (Date:now)))
+      (failures:push failure)
+      (log "async-failure" failure))))
+    (if (!= stage "close-stream") (pending:push handled)))
+
+(async
+  (func bounded-await
+    :args (:any pending-promise :string stage)
+    :returns :any
+    :body
+      (bind timer (cell null))
+      (bind timeout (new Promise (fn
+                                   (:any resolve)
+                                   (reset!
+                                     timer
+                                     (setTimeout
+                                       (fn () (resolve (template "timeout:" stage)))
+                                       10000)))))
+      (try
+        (bind value (await (Promise:race #a(pending-promise timeout))))
+        (if (= value (template "timeout:" stage)) (throw (new Error value)) value)
+        (finally (clearTimeout (express timer))))))
+
+(async
+  (func receipt
+    :args (:string kind :any detail)
+    :returns :any
+    :body
+      (bind
+        response
+        (await
+          (fetch
+            "/streams/receipt"
+            (obj
+              :method "POST"
+              :headers (new Headers #a(#a("Content-Type" "application/json")))
+              :body (JSON:stringify (log kind detail))
+              :signal (AbortSignal:timeout 10000)))))
+      (if
+        (not response:ok)
+        (throw (new Error (template "receipt:" kind ":" response:status))))
+      (bind
+        result
+        (await
+          (bounded-await (response:json) (template "receipt-response-body:" kind))))
+      (if
+        (!= result:acknowledged true)
+        (throw (new Error (template "receipt-not-acknowledged:" kind))))
+      result))
+
+(async
+  (func acknowledge
+    :args (:string stage :any detail)
+    :returns :any
+    :body
+      (await (receipt "gate-ack" (assoc detail :stage stage)))
+      (bind
+        response
+        (await
+          (fetch
+            "/streams/ack"
+            (obj
+              :method "POST"
+              :headers (new Headers #a(#a("Content-Type" "application/json")))
+              :body
+              (JSON:stringify (obj :runId run-id :stage stage :detail detail))
+              :signal (AbortSignal:timeout 10000)))))
+      (if (not response:ok) (throw (new Error (template "ack:" stage))))
+      (bind
+        result
+        (await (bounded-await (response:json) (template "ack-response-body:" stage))))
+      (if
+        (!= result:acknowledged true)
+        (throw (new Error (template "ack-not-acknowledged:" stage))))
+      result))
+
+(func settled?
+  :args ()
+  :returns :boolean
+  :body (and (not finite-control:disabled)
+             (not (indicator:classList:contains "htmx-request"))))
+
+(async
+  (func wait-settled
+    :args (:string stage)
+    :returns :void
+    :body
+      (bind end (+ (Date:now) 10000))
+      (while (and (not (settled?)) (< (Date:now) end))
+        (await (new Promise (fn (:any resolve) (setTimeout resolve 20)))))
+      (if (not (settled?)) (throw (new Error (template "timeout:" stage))))))
+
+(async
+  (func finite-message
+    :args (:any event)
+    :returns :void
+    :body
+      (bind connection event:detail:connection)
+      (if
+        (= (express finite-state) "idle")
+        (do
+          (reset! finite-connection connection)
+          (reset! finite-state "first-swapped")
+          (if
+            (and (= finite-result:textContent "finite-one")
+                 finite-control:disabled
+                 (indicator:classList:contains "htmx-request"))
+            (await (acknowledge
+              "finite-first-swap"
+              (obj
+                :text finite-result:textContent
+                :sourceDisabled finite-button:disabled
+                :heldControlDisabled finite-control:disabled
+                :indicator indicator:className)))
+            (throw (new Error "first finite swap missing"))))
+        (if
+          (= (express finite-state) "released")
+          (do
+            (if (!= connection (express finite-connection))
+              (throw (new Error "finite frames used different connections")))
+            (reset! finite-state "second-swapped")
+            (if
+              (= finite-result:textContent "finite-two")
+              (await (acknowledge
+                "finite-second-swap"
+                (obj
+                  :text finite-result:textContent
+                  :sameConnection (= connection (express finite-connection))
+                  :sourceDisabled finite-button:disabled
+                  :heldControlDisabled finite-control:disabled
+                  :indicator indicator:className)))
+              (throw (new Error "second finite swap missing"))))
+          null))))
+
+(async
+  (func request-finally
+    :args (:any event)
+    :returns :void
+    :body
+      (if (= event:target finite-button)
+        (do
+          (swap! finite-source-finally-count (fn (:number count) (+ count 1)))
+          (await (receipt "finite-source-finally"
+            (obj :count (express finite-source-finally-count)
+                 :state (express finite-state)
+                 :sourceDisabled finite-button:disabled
+                 :heldControlDisabled finite-control:disabled
+                 :indicator indicator:className)))
+          (if (!= (express finite-source-finally-count) 1)
+            (throw (new Error "finite source finalized more than once")))
+          (if
+            (= (express finite-state) "first-swapped")
+            (do
+              (await (wait-settled "finite-release-settle"))
+              (if
+                (or
+                  finite-control:disabled
+                  (indicator:classList:contains "htmx-request"))
+                (throw (new Error "finite release did not settle controls")))
+              (reset! finite-state "released")
+              (await
+                (acknowledge
+                  "finite-release-observed"
+                  (obj
+                    :sourceDisabled finite-button:disabled
+                    :heldControlDisabled finite-control:disabled
+                    :indicator indicator:className
+                    :text finite-result:textContent))))
+            (throw
+              (new
+                Error
+                (template "finite finally in state:" (express finite-state))))))
+        null)))
+
+(async
+  (func persistent-message
+    :args (:any event)
+    :returns :void
+    :body
+      (bind message event:detail:message)
+      (if
+        message:event
+        (do
+          (if (and (= persistent-result:textContent (express persistent-last-text))
+                   (= (document:getElementById "persistent-result") persistent-result))
+            null (throw (new Error "named event changed persistent target")))
+          (await (receipt "persistent-named-no-swap" (obj
+                                                       :event message:event
+                                                       :text
+                                                       persistent-result:textContent
+                                                       :previousText
+                                                       (express persistent-last-text)
+                                                       :sameNode
+                                                       (=
+                                                         (document:getElementById
+                                                           "persistent-result")
+                                                         persistent-result)
+                                                       :id message:id)))
+          (if (= message:event "named-check")
+            (await (acknowledge "persistent-named"
+              (obj :text persistent-result:textContent :id message:id)))
+            (if (!= message:event "close-me")
+              (throw (new Error (template "unexpected named event:" message:event))))))
+        (do
+          (swap! reconnect-count (fn (:number count) (+ count 1)))
+          (bind observation
+                (obj :event message:event
+                     :text persistent-result:textContent
+                     :id message:id
+                     :reconnectCount (express reconnect-count)
+                     :sameNode
+                       (=
+                         (document:getElementById "persistent-result")
+                         persistent-result)
+                     :cafeRendered (= persistent-result:textContent "café")))
+          (if (and (= (express reconnect-count) 2)
+                   (!= persistent-result:textContent "café"))
+            (throw (new Error "cafe stream text mismatch")))
+          (reset! persistent-last-text persistent-result:textContent)
+          (await (receipt "persistent-unnamed-swap" observation))
+          (bind stage (cond
+            ((= (express reconnect-count) 1) "persistent-unnamed-1")
+            ((= (express reconnect-count) 2) "persistent-unnamed-2")
+            ((= (express reconnect-count) 3) "persistent-unnamed-3")
+            (:else "persistent-extra-message")))
+          (if
+            (> (express reconnect-count) 3)
+            (throw (new Error "unexpected extra unnamed event")))
+          (await (acknowledge stage observation))))))
+
+(async
+  (func persistent-close-observed
+    :args (:any event)
+    :returns :void
+    :body
+      (await
+        (receipt
+          "persistent-close"
+          (obj
+            :reason event:detail:reason
+            :aborted event:detail:connection:abortController:signal:aborted)))
+      ((express close-resolver) event:detail)
+      (set! close-button:disabled false)
+      (set! ready:textContent "finish-armed persistent-close=message")))
+
+(async
+  (func close-stream
+    :args ()
+    :returns :void
+    :body
+      (bind close (await (bounded-await close-promise "persistent-close")))
+      (if
+        (!= close:reason "message")
+        (throw (new Error (template "unexpected persistent close:" close:reason))))
+      (bind
+        finite-close
+        (await (bounded-await finite-close-promise "finite-terminal-close")))
+      (if
+        (!= finite-close:reason "ended")
+        (throw (new Error (template "unexpected finite close:" finite-close:reason))))
+      (persistent-button:remove)
+      (bind drained (await (bounded-await (Promise:all pending) "receipt-drain")))
+      (if
+        (> failures:length 0)
+        (throw (new Error (template "async-failures:" (JSON:stringify failures)))))
+      (if
+        (!= close:connection:abortController:signal:aborted true)
+        (throw (new Error "persistent close did not abort")))
+      (if
+        (!= (express terminal-close-count) 1)
+        (throw
+          (new
+            Error
+            (template
+              "finite terminal close count:"
+              (express terminal-close-count)))))
+      (if
+        (!= (express finite-source-finally-count) 1)
+        (throw (new Error "finite source finally count was not exactly one")))
+      (if
+        (!= (express finite-state) "second-swapped")
+        (throw (new Error (template "finite state at close:" (express finite-state)))))
+      (bind
+        completed
+        (await
+          (receipt
+            "streams-complete"
+            (obj
+              :connected persistent-button:isConnected
+              :close close
+              :finiteClose finite-close
+              :drained pending:length
+              :failures failures
+              :finiteTerminalCloseCount (express terminal-close-count)))))
+      (set!
+        ready:textContent
+        (template
+          "streams-complete "
+          completed:acknowledged
+          " drained="
+          pending:length))))
+
+(exports initialize)
+(async
+  (func initialize
+    :args (:any htmx :string mode)
+    :returns :void
+    :body
+      (reset! current-mode mode)
+      (set! close-button:disabled true)
+      (persistent-button:setAttribute
+        "hx-sse:connect"
+        (template "/streams/persistent?run=" run-id))
+      (finite-button:setAttribute "hx-post" (template "/streams/finite?run=" run-id))
+      (finite-button:setAttribute "hx-disable" "#finite-control")
+      (finite-button:setAttribute
+        "hx-config"
+        "sse.releaseOn:end sse.pauseOnBackground:false")
+      (bind listen (js:bind htmx:on htmx))
+      (listen
+        document
+        "htmx:sse:after:message"
+        (fn
+          (:any event)
+          (if
+            (= event:target persistent-button)
+            (track (persistent-message event) "persistent-message")
+            (if (= event:target finite-button)
+              (track (finite-message event) "finite-message")
+              (track (Promise:reject (new Error "unexpected SSE message source"))
+                "unexpected-message-source")))))
+      (listen
+        document
+        "htmx:finally:request"
+        (fn (:any event) (track (request-finally event) "finite-finally")))
+      (bind
+        persistent-close-listen
+        (js:bind persistent-button:addEventListener persistent-button))
+      (persistent-close-listen "htmx:sse:close" (fn (:any event)
+        (track (persistent-close-observed event) "close-receipt")))
+      (bind
+        finite-close-listen
+        (js:bind finite-button:addEventListener finite-button))
+      (finite-close-listen
+        "htmx:sse:close"
+        (fn
+          (:any event)
+          (do
+            (swap! terminal-close-count (fn (:number count) (+ count 1)))
+            (track
+              (receipt
+                "finite-terminal-close"
+                (obj
+                  :reason event:detail:reason
+                  :aborted event:detail:connection:abortController:signal:aborted
+                  :terminalCount (express terminal-close-count)
+                  :sourceFinallyCount (express finite-source-finally-count)
+                  :state (express finite-state)))
+              "finite-close-receipt")
+            ((express finite-close-resolver) event:detail))))
+      (bind close-listen (js:bind close-button:addEventListener close-button))
+      (close-listen "click" (fn ()
+        (if (not (express close-running))
+          (do
+            (reset! close-running true)
+            (set! close-button:disabled true)
+            (track (close-stream) "close-stream")))))
+      (htmx:process document:body)
+      (await
+        (receipt
+          "handlers-ready"
+          (obj
+            :mode mode
+            :visibility document:visibilityState
+            :userAgent navigator:userAgent
+            :runId run-id)))
+      (set!
+        ready:textContent
+        (template
+          "handlers-ready "
+          run-id
+          " visibility="
+          document:visibilityState
+          " ua="
+          navigator:userAgent))))

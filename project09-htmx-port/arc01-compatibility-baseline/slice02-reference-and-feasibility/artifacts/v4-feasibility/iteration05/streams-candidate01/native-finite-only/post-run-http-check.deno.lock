@@ -1,0 +1,8 @@
+{
+  "version": "5",
+  "remote": {
+    "http://127.0.0.1:8115/assets/htmx.esm.js": "de983374dc39cdaa5e4d09638b3cb9953ee8e82406a824565b738aa4c3b32a83",
+    "http://127.0.0.1:8115/browser/streams-esm-entry.js": "adf575296b4c81340c243dc5d2731bb03366732ec5c2cb8247d1400bf926f637",
+    "http://127.0.0.1:8115/browser/streams-observer.js": "bd44d44c7fc0b70a06fd5910bfd1d175f500e5e1e11e38aa935e4401df2847da"
+  }
+}
