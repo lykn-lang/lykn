@@ -1,7 +1,7 @@
 # S03 — Member reference diagnostics
 
-Status: initial attempt returned; S03-08 held; read-first correction required;
-version1.1; 2026-12-16. Project12 Arc01
+Status: iteration01 issued, read-first intake checkpoint pending; S03-08 held;
+version1.2; 2026-12-16. Project12 Arc01
 Autonomous Mode. S02 closed10/10 with actual CI/publication success and final
 planning receipt504a9f93 pushed/read back. Selected CDC OpenAI gpt-6.1-sol high; CC gpt-6-luna high.
 No model substitution. Stop after Arc01; no Arc02 work.
@@ -108,9 +108,18 @@ are written at actual return/review, not prefilled acceptance.
 
 | Assignment | Date | Predecessor | Reason | Disposition |
 | --- | --- | --- | --- | --- |
-| cc-prompt.md | 2026-12-16 | accepted paired S02; planning504a9f93 | Bounded receiver reference and paired Book delivery | issued; current assignment |
+| cc-prompt.md | 2026-12-16 | accepted paired S02; planning504a9f93 | Bounded receiver reference and paired Book delivery | returned; process noncompliant, preserved |
+| cc-prompt-iteration01.md | 2026-12-16 | preserved initial attempt; restart from accepted S02 | Fresh complete read-first execution with CDC-recorded pre-edit checkpoint | issued; current assignment |
 
-Refinement0/5. Any real correction uses preserved numbered prompts; no reset.
+Refinement1/5 assigned, completion pending. Any further real correction uses
+preserved numbered prompts; no budget reset.
+
+Current correction homes are unchanged, branches are now
+codex/p12-a01-s03-readfirst-source at97e959a4 and
+codex/p12-a01-s03-readfirst-book at38061f2e, both clean. Original branches retain
+5228bb2c/c5f123d4 and ignored initial logs; no reset/rewrite occurred. Phase1
+grants only complete reading/intake evidence; implementation waits for CDC's
+committed checkpoint/internal release. All original technical/Book gates remain.
 
 ## Initial process nonconformance and corrective disposition
 
