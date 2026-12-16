@@ -110,3 +110,30 @@ are written at actual return/review, not prefilled acceptance.
 | cc-prompt.md | 2026-12-16 | accepted paired S02; planning504a9f93 | Bounded receiver reference and paired Book delivery | issued; current assignment |
 
 Refinement0/5. Any real correction uses preserved numbered prompts; no reset.
+
+## Residual boundary review — 2026-12-16
+
+Native execution of an initial Book control exposed the existing top-level-if
+structural traversal gap. The exact four-line
+[reduced witness](artifacts/top-level-if-reference.lykn) is retained because
+the receiving owner needs a committed reproducible input rather than an ignored
+draft path. CDC independently compiled it with the separate freshly rebuilt
+release-home S02 compiler97e959a4: exit0, unused person at1:1 and unused
+display-name at2:1; emitted execution exits0. CC's S03 observation removes the
+person warning but retains display-name; independent after proof is pending.
+
+The receiver read occurs in the binding initializer and is S03-owned. The
+remaining warning concerns a plain identifier read solely inside a top-level
+KernelPassthrough if, whose structural traversal was explicitly outside this
+member/get projection. S03-01/02 original/nested receiver controls and S03-03
+property/nearest tracked shadow/namespace requirements remain unchanged. No
+row is softened by using a natural direct-print Book example. Preserve the
+initial draft/failure, teach only the concrete validated examples, and do not
+claim that all structural reference analysis is repaired. Broader walker work
+needs its own explicit assignment.
+
+Concrete receiving queue: Project07 Arc03 ledger UNUS-IF-01 under existing
+A3-04/D-2609-UNUS, with the exact witness, source pins and re-entry trigger.
+CDC owns that narrow dated receiving/discovery update. The fresh arc reviewer
+must assess this boundary and teaching accuracy before Arc01 acceptance; any
+actual contradiction with promised S03 rows must be surfaced before close.
