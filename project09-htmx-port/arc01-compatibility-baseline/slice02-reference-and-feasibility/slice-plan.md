@@ -1,18 +1,19 @@
 ---
 project: project09-htmx-port
 arc: arc01-compatibility-baseline
-status: draft-unissued
-version: "1.2-candidate"
+status: active
+version: "1.3"
 depends-on: [slice01-upstream-contract]
 ---
 
-# Reference and feasibility proof — prepared v4 amendment
+# Reference and feasibility proof — active v4 amendment
 
-This is a proposed, unissued Slice02 amendment. It does not authorize execution.
+The Operator issued this Slice02 on 2026-12-16 within the rest-of-Arc01
+Autonomous assignment, including independent composition review and closure.
 The historical v2 assignment and evidence remain in the original S02 planning
 tree at immutable commit de2887e21e4e5aac691347bd1ec2e509fea11df4. The accepted
 v2 HF-01–04 results are historical;
-this draft reuses the four HF IDs for current v4-open rows in the accompanying
+this amendment reuses the four HF IDs for current v4-open rows in the accompanying
 ledger.
 
 The exact v4 reference matrix, assets and static source constraints are in
@@ -35,8 +36,8 @@ release/0.6.x lib/htmx package remains root-only and v2-bounded.
 
 Current source candidate is the clean local release/0.6.x checkout at
 c12e0da7373079be16b7f06a6cf45687a486242c. This is a source pin, not a claim
-that an executable is already built. A new worker, actual compiler identity,
-and review context must be recorded when CDC issues this draft. Keep generated
+that an executable is already built. Actual compiler identity must be established
+by the assigned worker. Keep generated
 files and fixture inputs in their owned scratch/workspace homes. No product
 source edit, package install, publication, push, release, external consumer
 identity or private application data is in scope.
@@ -102,7 +103,7 @@ invocation, expected output paths and failure route. The source README guidance
 for cold ESM, browser.js global and Deno IIFE is local
 `lib/htmx/README.md` in `/Users/oubiwann/lab/lykn/lang/.worktrees/0.6.x` at
 commit `c12e0da7373079be16b7f06a6cf45687a486242c`, not upstream documentation.
-No current GitHub tracking ref contains c12e0da. An external maintainer needs
+At Slice01 close no GitHub tracking ref contained c12e0da. An external maintainer needs
 an accessible immutable source artifact/ref or a CDC/Operator-approved re-pin
 and source comparison before compiler proof; this plan authorizes neither push
 nor implicit re-pin. Upstream behavior controls use only the frozen dist files
@@ -115,12 +116,52 @@ exact asset hashes, server receipts and generated paths. Stop the affected HF
 row when a required tool/host/API or supported output is unavailable. Record
 owner and concrete re-entry; do not substitute mocks, hand-written JavaScript,
 copied binaries or a simpler success criterion. No install or permission
-broadening is authorized. Full core/SSE parity, useful declaration quality,
+broadening is authorized. Normal locked Cargo dependency retrieval after a
+preserved offline attempt is specifically authorized; no npm install or
+toolchain replacement. Full core/SSE parity, useful declaration quality,
 all package formats, full browser matrix, docs/book, maintainer and Operator
 acceptance remain open for their owning arcs/gates.
 
 Planning has no Makefile. The source check-cited-paths target only scans source
 docs/AGENTS at committed source HEAD and does not validate planning. CRC must
-inspect changed relative planning links and anchors directly. This draft and
-its iteration01 prompt are prepared only; CDC must issue a reviewed assignment
-before any Slice02 action.
+inspect changed relative planning links and anchors directly.
+
+## Autonomous execution preflight
+
+Current assignment: [iteration01](cc-prompt-iteration01.md), issued 2026-12-16.
+The Operator requested continuation “for the rest of the arc in the same
+Autonomous Mode with Sol 6.1/high and Luna 6/high.” Endpoint: independently
+reviewed Slice02 and Arc01 composition/closure/retrospectives; stop before
+Arc09. Local planning commits only; Slice01 publication was separately
+completed at c00cb84a99b5d433c4bb2d08bf6265320c67737e. No new source
+integration, push or publication. Existing five-refinement cap remains.
+
+| Role | Actual context | Approved model/settings and ownership |
+| --- | --- | --- |
+| CDC | `/root/htmx_v4_cdc` | Requested GPT-6.1 Sol/high; canonical Project09 mutation/index owner |
+| CC | `/root/htmx_v4_cdc/v4_feasibility_cc` | Explicit GPT-6 Luna/high dispatch; owned scratch fixtures/builds/evidence |
+| CRC | `/root/htmx_v4_cdc/v4_feasibility_crc` | Explicit GPT-6 Luna/high dispatch; separate reviewer scratch and independent verification; no fixes |
+| Browser operator | `/root` | Exclusive fresh in-app-browser tabs, native observations and receipts |
+
+CDC browser preflight returned no browsers and `Browser is not available: iab`;
+no final run was opened. Root confirmed available IAB and will use only exact
+fixture URLs supplied by CC. The unrelated localhost user tab stays untouched.
+Canonical planning was clean at e33412c797a80830f272e918cade0e40f590a868.
+Source remains clean c12e0da as above. Immutable compiler archive, owned Cargo
+target and sibling consumers avoid shared-source/output mutation. Preserve all
+other-project commits/changes. The prepared handoff's exact routes, controls,
+oracles and complete required intake remain binding; issuance changes authority,
+not the acceptance criteria. No Python execution or parity exception.
+
+## Assignment history
+
+| Issue | Prompt | Predecessor / reason | Disposition |
+| --- | --- | --- | --- |
+| Historical v2 | `cc-prompt.md` | Original v2 feasibility | Preserved historical acceptance only |
+| 2026-12-16 | `cc-prompt-iteration01.md` | Current v4 handoff independently accepted in Slice01; new Operator rest-of-Arc01 authority | Active; HF-01–04 open |
+
+## Version history
+
+- 2026-12-16 v1.3 — Issue reviewed iteration01, record actual approved roles,
+  exclusive IAB operator, isolated outputs, locked Cargo retrieval and Arc01
+  endpoint. Preserve original v2 prompt/close/review and all four obligations.

@@ -1,13 +1,42 @@
-# Prepared Slice02 CC prompt — v4 feasibility
+# Issued Slice02 CC prompt — v4 feasibility, iteration01
 
-**Prepared, unissued and unexecuted.** CDC must issue after CRC approves this
-candidate. Do not begin until issuance; this prompt preserves the S02 v2 prompt
-and does not authorize external actions. It assigns a bounded real-substrate
-feasibility proof, not full htmx translation.
+**Issued 2026-12-16.** The Operator authorized the rest of Arc01 after the
+independently accepted Slice01 handoff. This preserves the S02 v2 prompt and
+assigns bounded real-substrate feasibility, not full htmx translation.
+Predecessor: historical `cc-prompt.md`; current rows: HF-01–HF-04.
+
+## Current assignment and authority
+
+The Operator instructed: “Let’s push the Slice01 close and handoff, then kick
+off the next slice and continue, uninterrupted, for the rest of the arc in the
+same Autonomous Mode with Sol 6.1/high and Luna 6/high.” Slice01 was separately
+published at c00cb84a99b5d433c4bb2d08bf6265320c67737e. No further push,
+source integration, publication or Arc09 execution is authorized.
+
+- CDC/canonical index owner: `/root/htmx_v4_cdc`, requested GPT-6.1 Sol/high.
+- CC/owned scratch implementer: `/root/htmx_v4_cdc/v4_feasibility_cc`, explicitly
+  dispatched GPT-6 Luna/high.
+- Independent CRC/reviewer scratch: `/root/htmx_v4_cdc/v4_feasibility_crc`,
+  explicitly dispatched GPT-6 Luna/high; no implementation repair authority.
+- Browser operator: `/root`, exclusively using fresh in-app-browser tabs.
+  CDC CUA returned `browsers:[]` and `Browser is not available: iab`; no final
+  run was opened. Send exact starting URL, button order, expected fields,
+  candidate hash/receipt paths, timeouts/stops and resets to CDC for transport.
+
+Use an owned `/private/tmp` compiler archive/fixture root. Shared source is
+immutable. Canonical planning is branch `planning`, worktree
+`/Users/oubiwann/lab/lykn/lang/.worktrees/planning`, observed clean at
+e33412c797a80830f272e918cade0e40f590a868 before issue. Preserve unrelated
+history. CDC imports reviewed evidence and commits explicit Project09 paths;
+CC/CRC do not mutate the canonical index. If a mutable source Git checkout is
+needed, use a dedicated non-default scratch task branch. The immutable exact
+compiler archive requires no product changes or integration. Record actual
+tool/model reports without inventing backend identity. Five refinement passes
+remain the existing cap. Return frozen evidence to CRC through CDC.
 
 ## Objective and ownership
 
-Perform the four open v4 rows HF-01–HF-04 in the current draft ledger. Use the
+Perform the four open v4 rows HF-01–HF-04 in the current ledger. Use the
 exact v4.0.2 upstream release and a separate Lykn marker-package feasibility
 fixture. The unmodified upstream browser assets establish actual htmx behavior.
 Marker exports establish compiler/module/graph behavior only; do not implement
@@ -15,7 +44,9 @@ a fake htmx extension host or claim that marker SSE is the v4 SSE host. Actual
 Arc09 core and Arc04 SSE implementation remain future work; Arc05 repeats
 acceptance on the assembled package.
 
-Use only a CDC-issued scratch and the in-app browser for native HTTP/browser
+CC owns `/private/tmp/lykn-p09-v4-s02-cc.20261216` (create only if absent or
+confirm its existing ownership); CRC owns a separate reviewer folder. Use only
+this assigned scratch and the in-app browser for native HTTP/browser
 observations. Capture real server requests, responses, DOM and event receipts,
 actual tool/compiler identity, command, exit and generated paths. Preserve
 failures and leave unsupported HF rows open. No source product edits, package
@@ -75,9 +106,10 @@ not the clean release/0.6.x compiler source. Their contents are not evidence;
 do not inspect, edit or clean them.
 
 Record exact intake coverage, source-cited readback and query provenance before
-dependent work. No runtime, browser, compiler, build, dist or install action is
-authorized by this prepared prompt. Missing future substrate stays an open
-HF owner/re-entry; do not install, substitute or weaken a criterion.
+dependent work. Runtime, in-app browser, compiler, build, dist and normal locked
+Cargo retrieval are now authorized within this scope. No npm install or
+toolchain replacement. Missing substrate stays an open HF owner/re-entry;
+do not substitute or weaken a criterion.
 
 ## Exact upstream controls
 
@@ -196,8 +228,8 @@ interop specimens” section; follow them without inventing new semantics:
 
 These are native Fetch/Web Streams/compiler interop, not a second SSE parser.
 Unsupported compiler/host behavior returns through CDC to its compiler/host
-owner; a server/browser limitation retains an open HF-02 re-entry. No source
-code is compiled or executed in this S01 correction.
+owner; a server/browser limitation retains an open HF-02 re-entry. No shared
+release source may be changed by this assignment.
 
 ## Current compiler and marker package recipe (HF-02–HF-04)
 
@@ -268,7 +300,9 @@ not contained in a current GitHub tracking ref. An external maintainer needs an
 accessible immutable source artifact/ref or explicit CDC/Operator re-pin and
 source comparison before compiler proof; no push/re-pin is authorized here.
 The historical v2 scratch binary and Deno 2.9.6 outputs do not satisfy current
-pins. Useful type quality remains Arc05-owned.
+pins. The real Deno at `/private/tmp/lykn-p09-s01-tools.ehSZ5Z/deno` may be
+selected after fresh version/hash verification; preserve actual cache/network
+failures. Useful type quality remains Arc05-owned.
 
 ## Arc05 minimum cells
 
@@ -290,11 +324,15 @@ JSON/command-construction logic. Native shell/CLI is for direct invocation and
 simple filesystem lifecycle only. No Python execution or parity exception,
 handwritten JS/Node, npm/package install, fake server/service/CLI/harness, mock
 acceptance, browser/runtime permission broadening, unsafe flags, publication,
-push, source edit or release. Keep failures, warnings and unrun checks. No
+push, product source edit or release. Locked Cargo retrieval above is the
+specific dependency exception; no npm/package install. Keep failures, warnings and unrun checks. No
 external consumer identity. Do not claim actual Lykn htmx/SSE host behavior
 from marker modules.
 
 Record intake coverage, source-cited readback, exact file list and HF-01–04
 walk. Stop unsupported rows with owner/re-entry. CRC independently reviews the
-frozen exact output. CDC owns planning/index/import. This prompt remains
-prepared and unissued until CDC records actual assignment configuration.
+frozen exact output. CDC owns planning/index/import. Current assignment is
+iteration01, issued above; preserve it once committed. Return intake/readback,
+exact authored file list/hashes, command/exits/output logs, native server and
+browser receipts, generated package graph/body evidence and proposed four-row
+dispositions in an owned frozen scratch packet.
