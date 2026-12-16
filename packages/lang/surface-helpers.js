@@ -580,14 +580,19 @@ function generatorHasRest(node) {
 
 // A single real iterator with one projected object element. Everything else
 // must be a scalar binding or a bare elision.
-function callableIteratorProjection(params) {
+function callableIteratorProjection(params, { typedDiscard = false } = {}) {
   const scalar = (node) => node?.type === "atom" && node.value !== "_" &&
     !ordinaryDiscardMarks.has(node);
   let plan = null;
+  let discardCount = 0;
   for (const [index, param] of params.entries()) {
     if (scalar(param)) continue;
     if (plan || kernelHead(param) !== "array") return null;
     for (const [elementIndex, element] of param.values.slice(1).entries()) {
+      if (typedDiscard && element?.type === "atom" && ordinaryDiscardMarks.has(element)) {
+        if (++discardCount > 1) return null;
+        continue;
+      }
       if (scalar(element) || element?.type === "atom" && element.value === "_" &&
         !ordinaryDiscardMarks.has(element)) continue;
       if (plan || kernelHead(element) !== "object" || element.values.length !== 2) return null;
@@ -954,7 +959,7 @@ function stageGeneratorCallable(callable, paramsIndex, generatedNames) {
 function stageCallable(callable, paramsIndex, generatedNames, asyncMode = false) {
   const values = callable.values;
   const params = values[paramsIndex].values;
-  const iteratorPlan = callableIteratorProjection(params);
+  const iteratorPlan = callableIteratorProjection(params, { typedDiscard: true });
   if (!iteratorPlan && (!params.some(objectFormalHasProjection) || params.some((param) => hasIteratorProjection(param)))) return;
   const projection = projectWriterBindings(callable, {
     observation: true,

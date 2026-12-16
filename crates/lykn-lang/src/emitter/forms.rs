@@ -4637,7 +4637,7 @@ fn stage_ordinary_callable(
         return callable;
     }
 
-    let iterator_projection = callable_iterator_projection(params);
+    let iterator_projection = ordinary_iterator_projection(params);
     if iterator_projection {
         if !source_params.iter().all(static_formal_pattern_safe)
             || body_has_use_strict_directive(values.get(body_start..).unwrap_or_default())
@@ -5398,7 +5398,7 @@ fn emit_fn_expr_mode(
     let callable = list(items);
     if !ctx.strip_assertions
         && !hold_async_defaults
-        && (ordinary_projection_eligible(params) || callable_iterator_projection(params))
+        && (ordinary_projection_eligible(params) || ordinary_iterator_projection(params))
     {
         stage_ordinary_callable(
             callable,
@@ -5670,7 +5670,7 @@ fn emit_func_single_mode(
     if !ctx.strip_assertions
         && !hold_async_defaults
         && (ordinary_projection_eligible(&lowered_params)
-            || callable_iterator_projection(&lowered_params))
+            || ordinary_iterator_projection(&lowered_params))
     {
         stage_ordinary_callable(
             callable,
@@ -6521,6 +6521,16 @@ fn stage_generator_live_callable(
 /// Recognize the bounded callable iterator projection. The selected
 /// property must be static and its object pattern must contain flat leaves.
 fn callable_iterator_projection(params: &[ParamShape]) -> bool {
+    bounded_iterator_projection(params, false)
+}
+
+/// Ordinary single-clause callables additionally admit one typed positional
+/// discard. Other projection routes retain the original geometry.
+fn ordinary_iterator_projection(params: &[ParamShape]) -> bool {
+    bounded_iterator_projection(params, true)
+}
+
+fn bounded_iterator_projection(params: &[ParamShape], allow_typed_discard: bool) -> bool {
     let mut arrays = 0;
     for param in params {
         match param {
@@ -6529,11 +6539,20 @@ fn callable_iterator_projection(params: &[ParamShape]) -> bool {
             ParamShape::DestructuredArray { elements, .. } => {
                 arrays += 1;
                 let mut selections = 0;
+                let mut typed_discards = 0;
                 for element in elements {
                     match element {
                         ArrayParamElement::Skip(_) => {}
                         ArrayParamElement::Typed(tp)
-                            if tp.name != "_" && !tp.is_rest && tp.default_value.is_none() => {}
+                            if !tp.is_rest && tp.default_value.is_none() =>
+                        {
+                            if tp.name == "_" {
+                                typed_discards += 1;
+                                if !allow_typed_discard || typed_discards > 1 {
+                                    return false;
+                                }
+                            }
+                        }
                         ArrayParamElement::Nested { pattern, .. } => {
                             let ParamShape::DestructuredObject { fields, .. } = pattern.as_ref()
                             else {

@@ -1,0 +1,96 @@
+(bind events (array))
+(bind selected "outer sentinel")
+(bind discard-error (new Error "discard value getter"))
+(bind close-error (new Error "iterator close"))
+
+(func source :args (:any candidate :any ignored :string mode) :returns :object :body
+  (bind record (obj))
+  (Object:define-property record "selected"
+    (obj :get (fn () (events:push "selected") candidate)))
+  (bind iterable (obj))
+  (Object:define-property iterable Symbol:iterator (obj :value (fn ()
+    (events:push "iterator")
+    (bind position (cell 0))
+    (obj :next (fn ()
+      (swap! position (fn (:number n) (+ n 1)))
+      (bind step position:value)
+      (events:push (array "next" step))
+      (if (and (= step 2) (= mode "exhausted")) (return (obj :done true)))
+      (bind entry (obj :done false))
+      (Object:define-property entry "value"
+        (obj :get (fn ()
+          (events:push (array "value" step))
+          (if (or (= step 2) (and (= step 1) (or (= mode "getter") (= mode "both"))))
+            (throw discard-error))
+          (? (and (= step 4) (= mode "after-bad")) "bad"
+            (? (= step 1) ignored (? (= step 3) record 6))))))
+      entry)
+      :return (fn ()
+        (events:push "close")
+        (if (or (= mode "close") (= mode "both")) (throw close-error))
+        (obj :done true))))))
+  iterable)
+
+(func through
+  :args ((array :number _ _ (object (alias :object selected (object :any leaf))) :any tail))
+  :pre (do (events:push "pre") true)
+  :body (events:push "body") (array leaf tail this:context arguments:length))
+
+(func observe :args (:string tag :any candidate :any ignored :string mode) :returns :array
+  :body
+  (events:splice 0)
+  (try
+    (bind result (through:call (obj :context "receiver") (source candidate ignored mode)))
+    (return (array tag "returned" result (events:slice) through:length))
+    (catch failure
+      (return (array tag "thrown" failure:name failure:message
+        (= failure discard-error) (= failure close-error) (events:slice))))))
+
+(bind valid (obj))
+(Object:define-property valid "leaf" (obj :get (fn () (events:push "leaf") 7)))
+(console:log (JSON:stringify (array
+  (observe "valid" valid 1 "valid")
+  (observe "wrong-parent" "primitive" 1 "valid")
+  (observe "wrong-discard" "primitive" "wrong" "valid")
+  (observe "getter" valid 1 "getter")
+  (observe "close" valid 1 "close")
+  (observe "both" valid 1 "both")
+  (observe "exhausted" valid 1 "exhausted"))))
+
+(bind through-after
+  (fn ((array _ _ (object (alias :object selected (object :any leaf))) :number _))
+    (events:push "body")
+    leaf))
+(async (func through-async
+  :args ((array :any _ _ (object (alias :object selected (object :any leaf))) :any tail))
+  :pre (do (events:push "pre") true)
+  :body (events:push "body") (await (Promise:resolve (array leaf tail)))))
+(func held
+  :args ((array :number _ _ (object (alias :object selected (object :any leaf))) :number _))
+  :body leaf)
+
+(func observe-call :args (:string tag :function callable :any candidate :any ignored :string mode)
+  :returns :array :body
+  (events:splice 0)
+  (try
+    (bind result (callable (source candidate ignored mode)))
+    (return (array tag "returned" result (events:slice)))
+    (catch failure (return (array tag "thrown" failure:name failure:message
+      (= failure discard-error) (= failure close-error) (events:slice))))))
+(async (func observe-async :args (:string tag :any candidate :any ignored :string mode)
+  :returns :array :body
+  (events:splice 0)
+  (bind pending (through-async (source candidate ignored mode)))
+  (events:push "returned-promise")
+  (try
+    (bind result (await pending))
+    (return (array tag "fulfilled" result (events:slice)))
+    (catch failure (return (array tag "rejected" failure:name failure:message
+      (= failure discard-error) (= failure close-error) (events:slice)))))))
+(console:log (JSON:stringify (array
+  (observe-call "after" through-after valid 1 "valid")
+  (observe-call "after-bad" through-after valid 1 "after-bad")
+  (observe-call "after-wrong-parent" through-after "primitive" 1 "valid")
+  (await (observe-async "async" valid "ignored" "valid"))
+  (await (observe-async "async-wrong" "primitive" "ignored" "valid"))
+  (await (observe-async "async-getter" valid "ignored" "getter")))))

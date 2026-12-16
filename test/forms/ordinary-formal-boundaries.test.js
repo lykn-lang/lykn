@@ -103,6 +103,38 @@ Deno.test("ordinary formal boundary fixture runs through public and browser comp
           (console:log (JSON:stringify
             (composed 1 5 (array 2 (obj :selected-parent (obj :leaf 3)) 4))))`;
         await assertOutput(compiler(composed), "[1,2,3,4,5]\n");
+        resetMacros();
+        const discardSource = await Deno.readTextFile(
+          `${Deno.cwd()}/test/fixtures/ordinary-typed-iterator-discard.lykn`,
+        );
+        const start = ["iterator", ["next", 1], ["value", 1], ["next", 2], ["next", 3], ["value", 3], "selected"];
+        const complete = [...start, "leaf", ["next", 4], ["value", 4], "close"];
+        const discardWrong = [...start, ["next", 4], ["value", 4], "close"];
+        const getter = ["iterator", ["next", 1], ["value", 1]];
+        const before = ["iterator", ["next", 1], ["next", 2], ["next", 3], ["value", 3], "selected"];
+        const after = [...before, "leaf", ["next", 4], ["value", 4], "close"];
+        const afterWrong = [...before, ["next", 4], ["value", 4], "close"];
+        await assertOutput(compiler(discardSource), [
+          JSON.stringify([
+            ["valid", "returned", [7, 6, "receiver", 1], [...complete, "pre", "body"], 1],
+            ["wrong-parent", "thrown", "TypeError", "through: arg 'selected' expected object, got string", false, false, discardWrong],
+            ["wrong-discard", "thrown", "TypeError", "through: arg '_' expected number, got string", false, false, discardWrong],
+            ["getter", "thrown", "Error", "discard value getter", true, false, getter],
+            ["close", "thrown", "Error", "iterator close", false, true, complete],
+            ["both", "thrown", "Error", "discard value getter", true, false, getter],
+            ["exhausted", "thrown", "TypeError", "Cannot read properties of undefined (reading 'selected')", false, false,
+              ["iterator", ["next", 1], ["value", 1], ["next", 2]]],
+          ]),
+          JSON.stringify([
+            ["after", "returned", 7, [...after, "body"]],
+            ["after-bad", "thrown", "TypeError", "anonymous: arg '_' expected number, got string", false, false, after],
+            ["after-wrong-parent", "thrown", "TypeError", "anonymous: arg 'selected' expected object, got string", false, false, afterWrong],
+            ["async", "fulfilled", [7, 6], [...complete, "pre", "body", "returned-promise"]],
+            ["async-wrong", "rejected", "TypeError", "throughAsync: arg 'selected' expected object, got string", false, false,
+              [...discardWrong, "returned-promise"]],
+            ["async-getter", "rejected", "Error", "discard value getter", true, false, [...getter, "returned-promise"]],
+          ]),
+        ].join("\n") + "\n");
       } finally {
         resetMacros();
       }
@@ -210,6 +242,17 @@ Deno.test("ordinary projection retains public lexical duplicate and async bounda
                (default :number extra 3))
         :body name)`);
     assert(!generated.includes("static set value("));
+    for (const source of [
+      `(func held :args ((array :number _ (object (alias :object selected (object :number leaf))) :number _))
+          :body leaf)`,
+      `(genfunc held :args ((array :number _ (object (alias :object selected (object :number leaf)))))
+          :body (yield leaf))`,
+      `(func held
+          (:args (:number tag (array :number _ (object (alias :object selected (object :number leaf))))) :body leaf)
+          (:args (:string tag :any input) :body tag))`,
+    ]) {
+      assert(!lykn(source).includes("static set value("));
+    }
   });
 });
 
