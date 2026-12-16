@@ -1,7 +1,7 @@
 # S03 — Member reference diagnostics
 
-Status: iteration03 conditional Book qualification issued; source rows01–05
-reproduced,06/07 reopened for classifier explanation; S03-08 held; version1.6;
+Status: iteration03 returned and independently verified; rows01–07 reproduced
+at sourcec1b83f64 / Book8fa1a55d; S03-08 held for Operator disposition; version1.7;
 2026-12-16. Project12 Arc01
 Autonomous Mode. S02 closed10/10 with actual CI/publication success and final
 planning receipt504a9f93 pushed/read back. Selected CDC OpenAI gpt-6.1-sol high; CC gpt-6-luna high.
@@ -111,10 +111,10 @@ are written at actual return/review, not prefilled acceptance.
 | --- | --- | --- | --- | --- |
 | cc-prompt.md | 2026-12-16 | accepted paired S02; planning504a9f93 | Bounded receiver reference and paired Book delivery | returned; process noncompliant, preserved |
 | cc-prompt-iteration01.md | 2026-12-16 | preserved initial attempt; restart from accepted S02 | Fresh complete read-first execution with CDC-recorded pre-edit checkpoint | returned; technical gates attested, retention requirement breached |
-| cc-prompt-iteration02.md | 2026-12-16 | corrected source c1b83f64 / Book2946fd4a | Precise property-chain wording and honest retention inventory | returned; current executed assignment, technical wording resolved |
-| cc-prompt-iteration03.md | 2026-12-16 | source c1b83f64 / Book5359e91c | Qualify directly affected KernelPassthrough explanation under original conditional chapter33 scope | issued; current assignment |
+| cc-prompt-iteration02.md | 2026-12-16 | corrected source c1b83f64 / Book2946fd4a | Precise property-chain wording and honest retention inventory | returned; technical wording resolved |
+| cc-prompt-iteration03.md | 2026-12-16 | source c1b83f64 / Book5359e91c | Qualify directly affected KernelPassthrough explanation under original conditional chapter33 scope | returned; current executed assignment, independently verified at Book8fa1a55d |
 
-Refinement3/5 assigned, completion pending. Any further real correction uses
+Refinement3/5 complete. Any further real correction uses
 preserved numbered prompts; no budget reset.
 
 Fresh independent composition review at c1b/5359 reproduces10 coupled/retained
@@ -124,18 +124,28 @@ directly affected statement: classifier.md13 says KernelPassthrough passes
 "without analysis", while S03 now inspects standalone/get reads and S02 role
 validation also applies. Original S03 prompt makes chapter33 conditional on such
 a changed explanation; iteration03 resolves that condition, not a new scope.
-The S03 Book set is now4 pages. Rows06/07 reopen until this qualification and
-affected Book proof pass; all prior3-page evidence remains valid at its pin.
+The S03 Book set is now4 pages. Rows06/07 reopened for this qualification and
+now pass at final8fa; all prior3-page evidence remains valid at its pin.
 Unchanged source c1b full proof is retained. No other Book/source finding was
 identified in the fresh complete context review. S03-08 remains separately held
 for the historical preservation exception; no integration/close is inferred.
 
 Current exact pair: sourcec1b83f6447b218b747432f16ab1e0fb44c5e91d0 /
-Book5359e91c8ff0d4e85af7b4a315ff7eb8a3eb4c68, clean and yielded. CDC's
+Book8fa1a55dc674a17c0eeb6069ce3cb2b8faed0199, clean and yielded. CDC's
 independent source and current Book gates, native controls and rendered-context
-review pass; see cdc-verification.md. Fresh independent CDC receives stable
-outputs for whole-arc composition/process assessment. No S03 integration or
+review pass; see cdc-verification.md. Fresh independent CDC has completed
+whole-arc technical composition with no remaining technical findings, including
+the exact final classifier prose/native/format proof. S03-08's historical
+preservation exception still requires explicit Operator disposition. No S03 integration or
 close precedes the explicit retention-exception disposition.
+
+Current pause is a required-input boundary, not completion or a paused goal:
+all commands have stopped, source/Book mutation and outputs are CDC-owned,
+and rows09/10 have not begun. Exact evidence inventory and safe remaining
+sequence are in [held state](artifacts/held-state.md). The observations below
+retain their original chronology; references to phase1/baselines/pending proof
+in those historical sections are superseded by this current-pair status and
+the independent verification addenda, never retroactively rewritten as success.
 
 ## Iteration01 review and retention exception
 

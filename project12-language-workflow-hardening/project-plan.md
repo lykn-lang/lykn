@@ -90,6 +90,19 @@ retroactively compliant and no Operator waiver is assumed. Top-level-if plain
 reference residual is concretely received by P07 Arc03 UNUS-IF-01/A3-04,
 without broadening the bounded receiver repair or weakening its controls.
 
+Current Arc01 cutoff: corrected S03 rows01–07 and fresh independent arc
+technical composition pass at sourcec1b83f6447b218b747432f16ab1e0fb44c5e91d0 /
+Book8fa1a55dc674a17c0eeb6069ce3cb2b8faed0199 after three real refinements.
+The compliant corrected-attempt intake checkpoint predates edits; the initial
+late reading remains noncompliant history. During iteration01 the initial
+rejected-attempt rendered HTML/EPUB were overwritten despite explicit retention
+instructions. No original rendered copy is known; refs/source/logs/reports/
+native controls survive. S03-08 requires explicit Operator disposition of only
+that historical loss. All current technical/Book gates pass; S03 remote
+integration/publication/planning close and final arc acceptance remain pending.
+See the arc independent verification and S03 held-state inventory. No waiver
+or further-arc authorization is inferred.
+
 ## Active Arc01 execution authority — 2026-12-16
 
 Duncan subsequently instructed: “Great, let's detail Arc01 and open the first
