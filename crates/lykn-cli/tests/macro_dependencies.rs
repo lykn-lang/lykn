@@ -1283,7 +1283,7 @@ fn m6_embedded_compiler_payload_matches_canonical_and_runs_from_cold_cache() {
         (
             "m6-generator-formals-materialized",
             &generator_formals_test,
-            "ok | 3 passed (4 steps)",
+            "ok | 5 passed (8 steps)",
         ),
     ] {
         let mut command = Command::new(&deno);

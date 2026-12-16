@@ -105,6 +105,250 @@ Deno.test("generator body redeclarations and iterator projections preserve owner
   }
 });
 
+Deno.test("two iterator projections are limited to named synchronous genfuncs", async (t) => {
+  const frozenWitness = await fixture("two-selections-one-iterator.lykn");
+  const expected = [
+    '["valid",["iterator","next-1","select-left","read-left","next-2","select-right","read-right","close"],"alpha","beta",["iterator","next-1","select-left","read-left","next-2","select-right","read-right","close","body"]]',
+    '["bad-left","TypeError",["iterator","next-1","select-left","next-2","select-right","read-right","close"]]',
+    '["bad-right","TypeError",["iterator","next-1","select-left","read-left","next-2","select-right","close"]]',
+    "",
+  ].join("\n");
+  const controls = `
+(genfunc one-selection :args ((array (object (alias :object parent (object :any leaf))))) :body (yield leaf))
+(genfunc held-three :args ((array (object (alias :object first (object :any a)))
+                              (object (alias :object second (object :any b)))
+                              (object (alias :object third (object :any c)))))
+  :body (yield (array a b c)))
+(genfunc same-selector :args ((array (object (alias :object selected (object :any left)))
+                                    (object (alias :object selected (object :any right)))))
+  :body (yield (array left right)))
+(genfunc normalized-selector-collision
+  :args ((array (object (alias :object a-b (object :any left)))
+                (object (alias :object a--b (object :any right)))))
+  :body (yield (array left right)))
+(bind anonymous-two (genfn ((array (object (alias :object left-parent (object :any left)))
+                                  (object (alias :object right-parent (object :any right)))))
+  (yield (array left right))))
+(async (genfunc async-two
+  :args ((array (object (alias :object left-parent (object :any left)))
+                (object (alias :object right-parent (object :any right)))))
+  :body (yield (array left right))))
+(func ordinary-two
+  :args ((array (object (alias :object left-parent (object :any left)))
+                (object (alias :object right-parent (object :any right)))))
+  :body (array left right))
+(async (func async-container :args () :body
+  (genfunc nested-sync-two
+    :args ((array (object (alias :object left-parent (object :any left)))
+                  (object (alias :object right-parent (object :any right)))))
+    :body (yield (array left right)))))
+(exports exported-two)
+(genfunc exported-two
+  :args ((array (object (alias :object left-parent (object :any left)))
+                (object (alias :object right-parent (object :any right)))))
+  :body (yield (array left right)))
+`;
+
+  for (
+    const [name, compiler] of [["public", lykn], [
+      "browser",
+      browserCompileLykn,
+    ]]
+  ) {
+    await t.step(name, async () => {
+      resetMacros();
+      try {
+        assertEquals(await execute(compiler(frozenWitness)), expected);
+        resetMacros();
+        const generated = compiler(controls);
+        assertStringIncludes(generated, "function* oneSelection(rawArg");
+        assertStringIncludes(generated, "function* nestedSyncTwo(rawArg");
+        assertStringIncludes(generated, "export {exportedTwo};");
+        assertStringIncludes(generated, "function* exportedTwo(rawArg");
+        assertEquals(generated.includes("function* heldThree(rawArg"), false);
+        assertEquals(
+          generated.includes("function* sameSelector(rawArg"),
+          false,
+        );
+        assertEquals(
+          generated.includes("function* normalizedSelectorCollision(rawArg"),
+          false,
+        );
+        assertEquals(
+          generated.includes("function* anonymousTwo(rawArg"),
+          false,
+        );
+        assertEquals(
+          generated.includes("async function* asyncTwo(rawArg"),
+          false,
+        );
+        assertEquals(generated.includes("function ordinaryTwo(rawArg"), false);
+      } finally {
+        resetMacros();
+      }
+    });
+  }
+});
+
+Deno.test("two iterator projections preserve elision, close and resume ordering", async (t) => {
+  const source = await fixture("generator-two-selection-controls.lykn");
+  for (
+    const [name, compiler] of [["public", lykn], [
+      "browser",
+      browserCompileLykn,
+    ]]
+  ) {
+    await t.step(name, async () => {
+      resetMacros();
+      try {
+        assertEquals(JSON.parse(await execute(compiler(source))), [
+          [
+            "valid",
+            [
+              "iterator",
+              "next-1",
+              "value-1",
+              "select-left",
+              "read-left",
+              "next-2",
+              "value-2",
+              "select-right",
+              "read-right",
+              "next-3",
+              "close",
+            ],
+            ["alpha", "beta", "receiver", 1],
+            [
+              "iterator",
+              "next-1",
+              "value-1",
+              "select-left",
+              "read-left",
+              "next-2",
+              "value-2",
+              "select-right",
+              "read-right",
+              "next-3",
+              "close",
+              "body",
+            ],
+            1,
+            true,
+          ],
+          [
+            "both-bad",
+            "TypeError",
+            "readTwo: arg 'leftParent' expected object, got string",
+            false,
+            false,
+            [
+              "iterator",
+              "next-1",
+              "value-1",
+              "select-left",
+              "next-2",
+              "value-2",
+              "select-right",
+              "next-3",
+              "close",
+            ],
+          ],
+          [
+            "unopened",
+            [
+              "iterator",
+              "next-1",
+              "value-1",
+              "select-left",
+              "read-left",
+              "next-2",
+              "value-2",
+              "select-right",
+              "read-right",
+              "next-3",
+              "close",
+            ],
+            { value: "stop", done: true },
+            [
+              "iterator",
+              "next-1",
+              "value-1",
+              "select-left",
+              "read-left",
+              "next-2",
+              "value-2",
+              "select-right",
+              "read-right",
+              "next-3",
+              "close",
+            ],
+            1,
+            true,
+          ],
+          ["right-leaf", "Error", "right leaf", true, false, [
+            "iterator",
+            "next-1",
+            "value-1",
+            "select-left",
+            "read-left",
+            "next-2",
+            "value-2",
+            "select-right",
+            "read-right",
+            "close",
+          ]],
+          ["close", "Error", "iterator close", false, true, [
+            "iterator",
+            "next-1",
+            "value-1",
+            "select-left",
+            "read-left",
+            "next-2",
+            "value-2",
+            "select-right",
+            "read-right",
+            "next-3",
+            "close",
+          ]],
+          [
+            "exhausted",
+            [
+              "iterator",
+              "next-1",
+              "value-1",
+              "select-left",
+              "read-left",
+              "next-2",
+              "value-2",
+              "select-right",
+              "read-right",
+              "next-3",
+            ],
+            ["alpha", "beta", "receiver", 1],
+            [
+              "iterator",
+              "next-1",
+              "value-1",
+              "select-left",
+              "read-left",
+              "next-2",
+              "value-2",
+              "select-right",
+              "read-right",
+              "next-3",
+              "body",
+            ],
+            1,
+            true,
+          ],
+        ]);
+      } finally {
+        resetMacros();
+      }
+    });
+  }
+});
+
 Deno.test("generator typed object formals preserve call and resume boundaries", async (t) => {
   const source = await fixture("generator-formal-boundaries.lykn");
   const keySource = await fixture("generator-computed-key.lykn");

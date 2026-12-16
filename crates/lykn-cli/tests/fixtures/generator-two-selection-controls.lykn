@@ -1,0 +1,91 @@
+(bind trace (array))
+(bind leaf-error (new Error "right leaf"))
+(bind close-error (new Error "iterator close"))
+(bind elision-error (new Error "elision value was read"))
+
+(func parent-with-leaf :args (:string key :string marker :any value :boolean fail) :returns :object
+  :body
+  (bind parent (obj))
+  (Object:define-property parent key
+    (obj :get (fn ()
+      (trace:push marker)
+      (if fail (throw leaf-error))
+      value)))
+  parent)
+
+(func entry :args (:string key :string marker :any value) :returns :object
+  :body
+  (bind result (obj))
+  (Object:define-property result key
+    (obj :get (fn ()
+      (trace:push marker)
+      value)))
+  result)
+
+(func iterable :args (:any first :any second :string mode) :returns :object
+  :body
+  (bind source (obj))
+  (Object:define-property source Symbol:iterator
+    (obj :value (fn ()
+      (trace:push "iterator")
+      (bind index (cell 0))
+      (obj
+        :next (fn ()
+          (swap! index (fn (:number n) (+ n 1)))
+          (bind step index:value)
+          (trace:push (template "next-" step))
+          (if (and (= mode "exhausted") (= step 3))
+            (return (obj :done true)))
+          (bind result (obj :done false))
+          (Object:define-property result "value"
+            (obj :get (fn ()
+              (trace:push (template "value-" step))
+              (if (= step 3) (throw elision-error))
+              (? (= step 1) first second))))
+          result)
+        :return (fn ()
+          (trace:push "close")
+          (if (or (= mode "close") (= mode "right-leaf")) (throw close-error))
+          (obj :done true))))))
+  source)
+
+(genfunc read-two
+  :args ((array
+    (object (alias :object left-parent (object :any left)))
+    (object (alias :object right-parent (object :any right)))
+    _))
+  :body
+  (trace:push "body")
+  (yield (array left right this:marker arguments:length)))
+
+(func inspect :args (:string mode :any left :any right) :returns :any
+  :body
+  (trace:splice 0)
+  (try
+    (bind output (read-two:call (obj :marker "receiver")
+      (iterable
+        (entry "leftParent" "select-left" left)
+        (entry "rightParent" "select-right" right)
+        mode)))
+    (bind setup (trace:slice))
+    (if (= mode "unopened")
+      (return (array mode setup (output:return "stop") (trace:slice)
+        read-two:length (=== (Object:get-prototype-of output) read-two:prototype)))
+      (do
+        (bind first (output:next))
+        (return (array mode setup first:value (trace:slice)
+          read-two:length (=== (Object:get-prototype-of output) read-two:prototype)))))
+    (catch error
+      (return (array mode error:name error:message (= error leaf-error)
+        (= error close-error) (trace:slice))))))
+
+(bind left-value (parent-with-leaf "left" "read-left" "alpha" false))
+(bind right-value (parent-with-leaf "right" "read-right" "beta" false))
+(bind throwing-right (parent-with-leaf "right" "read-right" "unused" true))
+(console:log (JSON:stringify (array
+  (inspect "valid" left-value right-value)
+  (inspect "both-bad" "primitive" "primitive")
+  (inspect "unopened" left-value right-value)
+  (inspect "right-leaf" left-value throwing-right)
+  (inspect "close" left-value right-value)
+  (inspect "exhausted" left-value right-value))))
