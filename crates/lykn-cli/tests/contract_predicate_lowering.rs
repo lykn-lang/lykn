@@ -594,6 +594,75 @@ fn builtin_type_boundary_fixture_passes_checked_and_stripped_native_cli() {
 }
 
 #[test]
+fn named_synchronous_generator_two_selection_witness_preserves_resume_boundary() {
+    const DENO_ARGS: &[&str] = &[
+        "run",
+        "--no-config",
+        "--cached-only",
+        "--no-npm",
+        "--no-remote",
+        "--deny-net",
+        "--no-prompt",
+    ];
+    const CHECKED: &str = concat!(
+        "[\"valid\",[\"iterator\",\"next-1\",\"select-left\",\"read-left\",\"next-2\",\"select-right\",\"read-right\",\"close\"],\"alpha\",\"beta\",[\"iterator\",\"next-1\",\"select-left\",\"read-left\",\"next-2\",\"select-right\",\"read-right\",\"close\",\"body\"]]\n",
+        "[\"bad-left\",\"TypeError\",[\"iterator\",\"next-1\",\"select-left\",\"next-2\",\"select-right\",\"read-right\",\"close\"]]\n",
+        "[\"bad-right\",\"TypeError\",[\"iterator\",\"next-1\",\"select-left\",\"read-left\",\"next-2\",\"select-right\",\"close\"]]\n",
+    );
+    const STRIPPED: &str = concat!(
+        "[\"valid\",[\"iterator\",\"next-1\",\"select-left\",\"read-left\",\"next-2\",\"select-right\",\"read-right\",\"close\"],\"alpha\",\"beta\",[\"iterator\",\"next-1\",\"select-left\",\"read-left\",\"next-2\",\"select-right\",\"read-right\",\"close\",\"body\"]]\n",
+        "[\"bad-left\",[\"iterator\",\"next-1\",\"select-left\",\"next-2\",\"select-right\",\"read-right\",\"close\"],null,\"beta\",[\"iterator\",\"next-1\",\"select-left\",\"next-2\",\"select-right\",\"read-right\",\"close\",\"body\"]]\n",
+        "[\"bad-right\",[\"iterator\",\"next-1\",\"select-left\",\"read-left\",\"next-2\",\"select-right\",\"close\"],\"alpha\",null,[\"iterator\",\"next-1\",\"select-left\",\"read-left\",\"next-2\",\"select-right\",\"close\",\"body\"]]\n",
+    );
+    let source_path = Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("tests/fixtures/two-selections-one-iterator.lykn");
+
+    for (name, strip_assertions, expected) in
+        [("checked", false, CHECKED), ("stripped", true, STRIPPED)]
+    {
+        let temp = TempDir::new().expect("create two-selection generator fixture");
+        let output_path = temp.path().join("two-selections-one-iterator.js");
+        let mut compile = Command::new(env!("CARGO_BIN_EXE_lykn"));
+        compile.current_dir(temp.path()).arg("compile");
+        if strip_assertions {
+            compile.arg("--strip-assertions");
+        }
+        let compiled = execute(compile.arg(&source_path).arg("-o").arg(&output_path))
+            .unwrap_or_else(|error| panic!("{name} native compile did not start: {error}"));
+        assert_eq!(
+            compiled.status.code(),
+            Some(0),
+            "{name} native compile failed: {}",
+            String::from_utf8_lossy(&compiled.stderr)
+        );
+
+        let run = execute(
+            Command::new("deno")
+                .current_dir(temp.path())
+                .args(DENO_ARGS)
+                .arg(&output_path),
+        )
+        .unwrap_or_else(|error| panic!("{name} Deno runtime did not start: {error}"));
+        assert_eq!(
+            run.status.code(),
+            Some(0),
+            "{name} Deno runtime failed: {}",
+            String::from_utf8_lossy(&run.stderr)
+        );
+        assert!(
+            run.stderr.is_empty(),
+            "{name} Deno stderr: {:?}",
+            run.stderr
+        );
+        assert_eq!(
+            String::from_utf8_lossy(&run.stdout),
+            expected,
+            "{name} runtime"
+        );
+    }
+}
+
+#[test]
 fn nested_clause_boundary_fixture_preserves_selection_order_and_stripping() {
     const DENO_ARGS: &[&str] = &[
         "run",
@@ -1865,6 +1934,16 @@ events ["setup","setup","setup","body"]"#;
         ("multi-clause-iterator-projection", "", "", true),
         ("ordinary-iterator-projection", "", "", true),
         ("generator-iterator-projection", "", "", true),
+        (
+            "two-selections-one-iterator",
+            r#"["valid",["iterator","next-1","select-left","read-left","next-2","select-right","read-right","close"],"alpha","beta",["iterator","next-1","select-left","read-left","next-2","select-right","read-right","close","body"]]
+["bad-left","TypeError",["iterator","next-1","select-left","next-2","select-right","read-right","close"]]
+["bad-right","TypeError",["iterator","next-1","select-left","read-left","next-2","select-right","close"]]"#,
+            r#"["valid",["iterator","next-1","select-left","read-left","next-2","select-right","read-right","close"],"alpha","beta",["iterator","next-1","select-left","read-left","next-2","select-right","read-right","close","body"]]
+["bad-left",["iterator","next-1","select-left","next-2","select-right","read-right","close"],null,"beta",["iterator","next-1","select-left","next-2","select-right","read-right","close","body"]]
+["bad-right",["iterator","next-1","select-left","read-left","next-2","select-right","close"],"alpha",null,["iterator","next-1","select-left","read-left","next-2","select-right","close","body"]]"#,
+            true,
+        ),
         (
             "generator-body-hoist",
             r#"before-next ["setup"]
