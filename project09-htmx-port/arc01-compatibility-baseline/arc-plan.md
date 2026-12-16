@@ -1,7 +1,7 @@
 ---
 project: project09-htmx-port
 status: active
-version: "1.6"
+version: "1.7"
 ---
 
 # Compatibility baseline
@@ -17,12 +17,16 @@ This arc remains open. Its former 2.0.11/SSE 2.2.4 baseline is superseded for
 future execution by the Operator's 2026-12-15 decision. Preserve original
 prompts and v2 evidence. Arc02's bounded v2 completion is valid history, not
 proof of this arc's v4 rows. The prepared Slice01 `cc-prompt.md` is historical
-and belongs to the independently closed v2 inventory. The Operator has now
-authorized v4 Slice01 in Autonomous Mode; its current assignment is
-[iteration01](slice01-upstream-contract/cc-prompt-iteration01.md), with
+and belongs to the independently closed v2 inventory. The Operator's Autonomous
+v4 Slice01 assignment is now independently accepted at static-contract strength
+on 2026-12-16, candidate `3cc9f5569aa200d1dbd4f98f5f4f504cbc23f010`.
+The completed assignment is
+[iteration03](slice01-upstream-contract/cc-prompt-iteration03.md), with
 [role/scope preflight](slice01-upstream-contract/slice-plan.md#autonomous-execution-preflight).
-The authorized endpoint is independently reviewed local Slice01 closure and
-the prepared Slice02 handoff; Slice02 execution is held for a later assignment.
+The authorized endpoint is reached by local Slice01 closure and the reviewed
+[prepared Slice02 handoff](slice01-upstream-contract/artifacts/v4-feasibility-handoff.md).
+Slice02 remains unissued/unexecuted. Its four HF rows and all arc composition/
+runtime gates remain open; no source or publication action follows this close.
 
 The [research seed](slice01-upstream-contract/artifacts/htmx-4.0.2-retarget-research.md)
 provides exact-release source findings and selected hashes. It is retained
@@ -34,7 +38,7 @@ browser feasibility requirements.
 
 | Slice | Outcome | Required input |
 | --- | --- | --- |
-| [01 Upstream contract](slice01-upstream-contract/slice-plan.md) | Frozen core/SSE release and test/distribution matrix, live inventory, and decisions on v2 reuse, host APIs and package delivery | Exact 4.0.2 tree, research seed, current Lykn source and Arc02/03 records |
+| [01 Upstream contract](slice01-upstream-contract/slice-plan.md) | Closed static contract: five independently accepted HC rows plus one no-op; frozen release/matrix, v2 crosswalk and native/package handoff | Exact 4.0.2 tree/package and local compiler source pin; [CRC acceptance](slice01-upstream-contract/crc-verification.md) at3cc9f556 |
 | [02 Reference and feasibility proof](slice02-reference-and-feasibility/slice-plan.md) | Actual upstream v4 reference plus bounded surface-Lykn Fetch/context/stream/registration/package specimens | Accepted relevant Slice01 rows; explicit runtime probe scope and allowed harness recipe. Linked closure is v2 history. |
 
 The [assessment](slice01-upstream-contract/artifacts/htmx-4.0.2-plan-assessment.md)
@@ -111,6 +115,11 @@ Lykn for helper/evidence logic; no Python execution is authorized. This update
 does not issue runtime probes or change product source.
 
 ## Version history
+
+- 2026-12-16 v1.7 — Slice01 closes its static inventory/handoff after fresh
+  CRC acceptance of3cc9f556. Eight runtime skips, explicit release/interop
+  oracles and isolated consumer layout are now accounted for; no roadmap or
+  acceptance reduction. Slice02 is prepared, not issued; arc proof stays open.
 
 - 2026-12-15 v1.6 — Start the Operator-authorized v4 Slice01 contract freeze,
   retain all v2 evidence and stop at the independently reviewed Slice02

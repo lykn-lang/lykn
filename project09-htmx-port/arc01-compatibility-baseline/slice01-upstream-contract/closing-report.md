@@ -570,3 +570,76 @@ aggregate exit does not establish that property. A fresh direct native
 `find <iteration03-scratch> -type f -empty` printed no paths. These are the
 actual metadata checks; no shell predicate or helper establishes acceptance.
 No runtime/compiler/browser/build/dist/install action occurred.
+
+## Accepted v4 iteration03 close — 2026-12-16
+
+**Current disposition: closed at static-contract strength.** Independent CRC
+`/root/htmx_v4_cdc/v4_contract_crc` accepted exact candidate
+`3cc9f5569aa200d1dbd4f98f5f4f504cbc23f010` (tree
+`30238e4750b2c19ce0a713a81186f3e50bfca004`) in the appended
+[iteration03 review](crc-verification.md). CDC imported that verdict and closed
+five completion rows; HC-03 retains its Operator-owned application no-op.
+The rejected first/correction candidates and reviews above remain history.
+
+| Row | Final disposition | Evidence strength and limit |
+| --- | --- | --- |
+| HC-01 | done | Retained-reproduced release/archive/input identity and all 73 package bytes/modes; no rebuild/runtime. |
+| HC-02 | done | Retained-reproduced complete static population plus fresh sorted skip/45-symbol checks and semantic map; no executed case claim. |
+| HC-03 | no-op | Recorded Operator transfer of application migration; no application audit performed. |
+| HC-04 | done | Fresh independent static review of accountable tool/browser/package questions, isolated recipes and re-entry. |
+| HC-05 | done | Retained-reproduced v2 lineage/applicability/owners; no v2 result promoted to v4. |
+| HC-06 | done | Fresh independent static review of real upstream/native/package oracles and Arc05 cells; all actual probes remain future. |
+
+The artifact inventory is the 21 `artifacts/v4-*` files: manifest, matrix,
+handoff and their lossless release/package/case/reference/skip/seam indexes.
+First-class prompts/directives, close/review/retrospective and S02's three
+prepared documents are separate. All original v2 prompts, close/review records
+and artifacts remain preserved. The v4 input is upstream
+b3ad39a947fe6ee48dd5e9958959e24964dac430; registry SHA-256 is
+4364721f369c5addcd305bb74f3ae48147e688cdcb02b004e0f9289abce5d1ae.
+
+The static populations are 973 tracked release paths, 73 registry files,
+17 extension basenames/51 shipped extension files, 88 configured files and
+1,846 lexical declarations, two declaration skips, eight runtime skip sites
+(six conditional/two unconditional), two two-alternative declaration loops,
+126 test paths partitioned 88/27/3/8, 128 references and 30 guide/extension/
+navigation inputs. Assertions, registrations, executed skips and passing cases
+are different populations and have no execution count here.
+
+### Bubble-up and stop
+
+Slice01 delivered its assigned frozen core/SSE contract, live inventory, v2
+crosswalk and independently reviewed S02 handoff. The current S02 HF-01–04
+rows are open; its iteration01 prompt is prepared, unissued and unexecuted.
+Arc01/project status now reflects this input without inheriting runtime or
+higher-scale composition acceptance. No structural roadmap change or scope
+reduction was needed; explicit stream-release/native-interop/consumer recipes
+and runtime-skip accounting repaired the incomplete handoffs.
+
+The silent-drop walk accounts for all six HC IDs. Source translation, actual
+compiler/browser/HTTP/build/dist/generated package proof, full parity, broader
+browser support, useful full typing, Arc05, book/docs and human/project gates
+remain with their existing owners. c12e0da is a clean locally available source
+candidate, not a built/current-public compiler; external source availability or
+approved re-pin/comparison has explicit re-entry. No product source changed.
+No runtime, compiler/build, install, upstream suite, source make gate, CI or
+Slice02 action ran. Planning has no Makefile; changed links and query inputs
+were checked directly. Initial EOF warnings and discarded method attempts
+remain disclosed rather than counted as successful verification.
+
+The updated 4.0.2 plan was published at d8327bb2. This closure is local only;
+concurrent unrelated Project03 remote commits create a publication/sync state,
+not a proof blocker. No push, rebase, merge or release is authorized or performed.
+The required [CDC retrospective](cdc-retrospective.md) completes this bounded
+Autonomous assignment. Stop at the prepared Slice02 handoff.
+
+CDC final metadata checks: `git diff --check` passed; the seven reviewed
+substantive artifact/S02 paths have zero diff from accepted `3cc9f556`. The v2
+S01 close/CRC/retrospective prefixes compare byte-for-byte (1,579/1,437/840
+bytes, each cmp exit 0), and the original S01/S02 prompts plus S02 v2 close/CRC
+have zero diff from published planning `d8327bb2`. Ledger counts are six HC IDs,
+five done and one no-op; four S02 HF rows remain open; 21 v4 supporting files
+are tracked. The clean local source candidate remains release/0.6.x at `c12e0da`.
+No merge commits were added in the local post-d832 history; the tracking remote
+still contains d832; its remote-side changes since the common base contain no
+Project09 paths. Publication remains held.
