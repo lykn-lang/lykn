@@ -98,3 +98,31 @@ repair plus S01 receiving obligation. No broader try semantics, ADT/reader,
 dependency/config/stager, app/renderer/Chapter39 or Project07 population was
 silently included or closed. C02's implementation/Book capability is accepted;
 formal slice close and next dispatch wait for09/10 actual delivery.
+
+## Verified remote delivery — 2026-12-16
+
+All required live refs were fetched after local acceptance. Main stayed
+7f7da5ab, release/0.6.x d1680619, Book main222035bf, and remote planning09f46da8;
+each selected target was an ancestor of its accepted candidate, so no additional
+rebase or substantive composition repair was needed. Original/rebased checkpoints
+and S01 recovery refs remain intact. Clean release and Book-main homes were
+FF-only integrated, normally pushed and read back at exact accepted pair
+`97e959a45bef05baa45c78f06f752f09a44f8e8f` /
+`38061f2eae7391f39743f17a2e896d40acf919b3`.
+
+[Source CI49914705605](https://github.com/lykn-lang/lykn/actions/runs/49914705605)
+completed success at97e959a4, including Rust integration, Rust/JS/Lykn,
+documentation, lint, publishing tests and bundle-size jobs.
+[Book publication49914720501](https://github.com/cnbbooks/lykn/actions/runs/49914720501)
+completed success at38061f2e, covering normal formats/latest EPUB and Pages
+deployment under the approved workflow. No language package was released.
+The actual integrated release-home bin/packages were freshly rebuilt; its
+abrupt/guard suite passes6/6 (target/p12-a01/s02-integration/{fresh,installed-route}.log).
+
+Normal planning push/readback succeeded at
+`0ec51ce7e672df7d078efe8fd23e49daf7a173da`, retaining the Project09 foreign
+commit8d46e0ff and complete prior histories. Concurrent P09 dirty paths/index
+were neither staged nor included by CDC. This final close receipt follows in
+an explicit-path planning commit/normal push. S02-09/10 now done; all10/10
+close. S03 may be issued after this receipt reaches remote planning. Arc
+composition remains independently open.

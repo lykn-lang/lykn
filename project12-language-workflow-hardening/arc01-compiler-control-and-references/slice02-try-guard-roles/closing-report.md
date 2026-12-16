@@ -1,5 +1,12 @@
 # S02 CC closing report
 
+CDC final disposition: independently accepted corrected pair97e959a4 /
+Book38061f2e and all10/10 amended rows, including verified remote targets,
+successful source CI49914705605 and Book publication49914720501, and planning
+push/readback0ec51ce7. See cdc-verification.md and cdc-retrospective.md.
+The original and iteration CC attestations below remain preserved as attested
+history; their pending delivery statements have been discharged by CDC receipts.
+
 ## Assignment and disposition
 
 The initial `cc-prompt.md` assigned S02 try guard roles to OpenAI gpt-6-luna

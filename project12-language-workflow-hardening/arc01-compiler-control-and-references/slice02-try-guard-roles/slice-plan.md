@@ -1,11 +1,11 @@
 # S02 — Try guard roles
 
-Status: implementation/Book accepted8/8; remote delivery pending; version1.3;
+Status: closed10/10 with verified remote delivery; version1.4;
 2026-12-16. Project12 Arc01, Two-Contributor
 Autonomous Mode. Current delivery includes the Operator's authorized per-slice
 remote release/0.6.x, Book-main publication and planning synchronization below.
 Source and Book task homes/branches are unchanged; the current refinement inputs
-are rebased S02 source `38bae33c9af77285daa7ce08339d593e90594a65` and Book
+were rebased S02 source `38bae33c9af77285daa7ce08339d593e90594a65` and Book
 `38061f2eae7391f39743f17a2e896d40acf919b3`. Both are clean. CDC owns planning
 and independent review; selected CC `gpt-6-luna` high receives exclusive source/
 Book mutation/index ownership at dispatch. CDC is `gpt-6.1-sol` high; no

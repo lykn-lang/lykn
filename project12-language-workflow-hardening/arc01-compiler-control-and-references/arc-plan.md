@@ -1,7 +1,7 @@
 # Arc01 — Compiler control flow and references
 
-Status: active; version 1.5. S01 closed10/10 with verified remote delivery;
-S02 refinement01 active, independent acceptance/next dispatch pending. Governed by the
+Status: active; version 1.6. S01/S02 closed10/10 with verified remote delivery;
+S03 open set prepared for issuance after S02 final planning receipt. Governed by the
 [project plan](../project-plan.md), [assessment](../artifacts/assessment-and-design.md)
 and [arc ledger](ledger.md). Source baseline: `release/0.6.x` at
 `c12e0da7373079be16b7f06a6cf45687a486242c`, assigned source home
@@ -128,6 +128,11 @@ on the same accepted compiler build. Retain independently verified Book passages
 and remaining broader-discovery owners before closing this arc.
 
 ## Version history
+
+- 2026-12-16 v1.6: S02 independently closes10/10 after one canonical-grammar
+  refinement, source97e959a4 / Book38061f2e, actual CI/publication success and
+  normal planning synchronization. S03 full source-grounded open set prepared;
+  formal issuance follows the published close receipt. Arc composition open.
 
 - 2026-12-16 delivery follow-through: S01 closes10/10 at remote source
   d168061974993091fbe3a6ed19a96a2b2da74eac and Book222035bf, both actual

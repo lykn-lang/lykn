@@ -72,10 +72,11 @@ acceptance rows or resetting refinement budgets. Arc-level composition now
 includes integrated remote source and planning states, with paired Book state
 explicit, rather than a collection of local candidate pointers.
 
-Current Arc01 execution: S02 iteration01 is issued at e1eab7b9 to remove its
-duplicate catch-default grammar through the canonical lexical_regions
-projection; original candidate/rebase/evidence remain preserved. Independent
-S02 acceptance and S03 delivery/composition remain open. Earlier preflight
+Current Arc01 execution: S02 iteration01 reused the canonical lexical_regions
+projection and closes10/10 at source97e959a4 / Book38061f2e, both remote
+workflows successful and planning0ec51ce7 pushed/read back. Original candidate/
+rebase/evidence remain preserved. S03 is prepared for dispatch after the final
+S02 receipt; its delivery and independent arc composition remain open. Earlier preflight
 snapshots above are historical, not current pending permission requests.
 
 ## Active Arc01 execution authority — 2026-12-16
