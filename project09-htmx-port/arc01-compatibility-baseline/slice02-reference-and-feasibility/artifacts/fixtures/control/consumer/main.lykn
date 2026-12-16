@@ -1,2 +1,2 @@
-(import "@canopy/htmx-broken-sibling-control" (control-value))
+(import "@fixture/htmx-broken-sibling-control" (control-value))
 (console:log control-value)

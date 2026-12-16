@@ -1,5 +1,5 @@
-(import "@canopy/htmx-feasibility" (root-sentinel))
-(import "@canopy/htmx-feasibility/sse" (sse-sentinel))
+(import "@fixture/htmx-feasibility" (root-sentinel))
+(import "@fixture/htmx-feasibility/sse" (sse-sentinel))
 (exports consumer-result)
 
 (bind consumer-result (template "both-consumer:" root-sentinel ":" sse-sentinel))

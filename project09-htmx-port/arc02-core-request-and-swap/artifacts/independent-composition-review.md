@@ -2,7 +2,7 @@
 
 ## Verdict and exact candidate
 
-**No blocking composition or source-design finding at exact candidate `b1c16c1c27cc9656d3dd2fb7a31ed8cba28501ff`. Recommend CR-01–CR-05 done for the approved bounded Arc02 capability, subject to CDC's formal arc close and retrospective.** This does not claim full htmx compatibility, complete Project09 acceptance, licensing/publication, release or Canopy acceptance.
+**No blocking composition or source-design finding at exact candidate `b1c16c1c27cc9656d3dd2fb7a31ed8cba28501ff`. Recommend CR-01–CR-05 done for the approved bounded Arc02 capability, subject to CDC's formal arc close and retrospective.** This does not claim full htmx compatibility, complete Project09 acceptance, licensing/publication, release or downstream application acceptance.
 
 Compiler remains `7c61da5c94f96a2a4323e43602ffdaa422357e1f`; upstream is htmx 2.0.11 commit `fa978b24e75fb03c137bf2cdae4fef0e711cf8a1`. Accepted predecessor source pins are S01 `2be042c59ba734c06871f02f0596a1f307762fb7` and S02 `880cb7289aacf26875c759b7d074eeb075345b3d`; S03 final is `b1c16c1c27cc9656d3dd2fb7a31ed8cba28501ff`. The source task branch is `codex/project09-arc02-core-request-swap`.
 
@@ -99,7 +99,7 @@ multipart/files, sync/abort, history/redirects, OOB/partials, advanced swap
 options, full configuration/error/event/API/extension parity and remaining
 inventory. Arc04 owns actual SSE. Arc05 owns full adapters, useful staged
 typings, licensing and release. Arc07 product composition, Arc08 console
-integration, whole-core compatibility, project/Canopy acceptance and release
+integration, whole-core compatibility, project or downstream application acceptance and release
 remain open. No hidden scope drops or new owners were found in the Arc02
 plan/child dispositions; no source blocker remains within this arc's approved
 subset.

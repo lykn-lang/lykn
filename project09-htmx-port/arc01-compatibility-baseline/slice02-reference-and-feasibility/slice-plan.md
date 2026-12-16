@@ -52,14 +52,14 @@ are part of the deliverable.
 The artifact home is `artifacts/`. Preserve the source fixture recipes, real
 tool outputs, sanitized browser evidence, relevant hashes and reviewer
 dispositions. Record failures and corrections with their evidence. Reconcile
-Canopy's frozen versions as source inputs, without issuing requests as a Canopy
+the consumer's frozen asset versions as source inputs, without issuing requests as an application
 principal during this baseline.
 
 ### Dispatch boundary
 
 The independently checked source identities, case corpus and upstream
 request/swap/SSE control already supply the inputs for this bounded proof.
-S01's remaining source-surface and Canopy crosswalk review continues alongside
+S01's remaining source-surface and downstream application crosswalk review continues alongside
 the proof. The narrow proof uses the frozen inputs above. S01 acceptance and
 the complete Arc01 composition gate still stand.
 

@@ -18,5 +18,5 @@ S03 proceeds immediately from this predecessor under existing whole-arc
 authority; its conditional preparation is now fully admitted. Arc02 still
 needs actual style/settlement and whole-product composition proof. Broader
 Arc03 behavior, Arc07 product composition, actual SSE, useful typing/adapters,
-licensing/release and project/Canopy acceptance remain open. No integration,
+licensing/release and project or downstream application acceptance remain open. No integration,
 push, publication, new license or other-arc product work occurred.

@@ -11,7 +11,7 @@ Planning authority lives on branch `planning` in `.worktrees/planning`. Source d
 - [project07-core-library-research](project07-core-library-research/project-plan.md): JSON, YAML, Deno, and Lykn authoring research; Expedited Mode.
 - [project08-cli-plugins](project08-cli-plugins/project-plan.md): [Arc08 CLOSED9/9](project08-cli-plugins/arc08-developer-command-plugins/closing-report.md), children24/24; native lint/New/Test deliveredc659, fresh finalPASS/Ubuntu6of6/canonical own-bin workflow0. Project12done21open33; P08-18/remaining conversions/book/humanUAT stay open/held, Arc04 open. Stop08.
 - [project08-maintenance](project08-maintenance/project-plan.md): ongoing small/cross-project maintenance; finite issue slices, dependency lifecycle/source-map arcs and [Arc03 CLI-cleanup intake](project08-maintenance/arc03-cli-cleanup/arc-plan.md). [Issue ownership map](project08-maintenance/project-plan.md#issue-ownership-and-roadmap); CLI conversion delivery belongs to the CLI plugins project.
-- [project09-htmx-port](project09-htmx-port/project-plan.md) — htmx 4.0.2 core and SSE first, with hx-live following in Arc10. Canopy migration is owned by the Operator.
+- [project09-htmx-port](project09-htmx-port/project-plan.md) — htmx 4.0.2 core and SSE for Lykn users and downstream applications, with hx-live following in Arc10.
 - [project10-surface-examples](project10-surface-examples/project-plan.md) — LFE-inspired surface examples and the reference corpus for formatter issue #10.
 - [project11-adt-research](project11-adt-research/project-plan.md) — ADT capability audit, deferred-work inventory and optional library research.
 

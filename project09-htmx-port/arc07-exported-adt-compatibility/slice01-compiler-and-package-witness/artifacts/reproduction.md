@@ -257,8 +257,8 @@ lykn build
 lykn dist
 ```
 
-Both passes reported `@canopy/htmx-feasibility` and
-`@canopy/htmx-fixture` built/staged successfully. The scratch package source
+Both passes reported `@fixture/htmx-feasibility` and
+`@fixture/htmx-fixture` built/staged successfully. The scratch package source
 contains no compiler edits. The compiler-generated/staged `lib/htmx` paths are
 `mod.js`, `adt-owner.js`, `helper.js`, `sse.js` and same-basename `.d.ts`
 files. The generated declarations are small forwarding shims:

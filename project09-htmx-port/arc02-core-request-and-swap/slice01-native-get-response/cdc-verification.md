@@ -46,4 +46,4 @@ complete construction/event contract. Staged declarations are forwarding shims,
 not useful signature proof. Current classic bundling is contributor verification;
 normal user-facing packaging adapters remain Arc05. Existing Apache metadata
 and upstream notice were observed, with no new license/publication decision.
-SSE, full core, Canopy, human project acceptance and release remain open.
+SSE, full core, downstream application, human project acceptance and release remain open.

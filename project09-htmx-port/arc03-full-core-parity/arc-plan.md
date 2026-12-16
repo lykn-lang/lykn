@@ -127,7 +127,7 @@ proven at the opening pin, but every changed candidate still takes real build/di
 fresh generated-manifest consumer and browser artifact checks.
 
 Actual official SSE translation/native EventSource remains Arc04. Full supported
-adapters/declarations/licensing/reproduction remain Arc05, and Canopy adoption and
+adapters/declarations/licensing/reproduction remain Arc05, and downstream application adoption and
 explicit human project acceptance remain Arc06/project. These are not excuses to
 defer their required core interfaces. Arc07's historical ADT claims and Arc08's
 independent library lane retain separate owners; no artificial ADT dependency.

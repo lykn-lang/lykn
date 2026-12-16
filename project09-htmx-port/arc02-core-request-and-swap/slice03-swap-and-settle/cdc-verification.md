@@ -50,5 +50,5 @@ BODY outerHTML is a source-inspected branch delegating to native-tested
 innerHTML; all named styles were directly exercised on ordinary targets.
 Upstream initial BODY load absent in the port and matching-ID attributesToSettle
 transitions remain Arc03, separate from the inserted-load/lifecycle class claims.
-Full API/core/SSE/typing/adapters/licensing/Canopy/project acceptance remain
+Full API/core/SSE/typing/adapters/licensing/downstream application or project acceptance remain
 open as [retained follow-ups](../artifacts/full-core-follow-ups.md).

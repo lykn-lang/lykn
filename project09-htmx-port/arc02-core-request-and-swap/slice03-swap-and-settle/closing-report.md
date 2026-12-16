@@ -16,5 +16,5 @@ the [root receipts](artifacts/root-ui-receipts.md) and
 All Arc02 children are now accepted. The arc's separate ledger/close records
 reconcile the integrated scenario, actual package and remaining owners. Full
 core, initial BODY-load parity, matching-ID transitions, actual SSE, useful
-typing/adapters, licensing/release and project/Canopy acceptance remain open.
+typing/adapters, licensing/release and project or downstream application acceptance remain open.
 Source is clean and owned fixture stopped; work remains local and unintegrated.

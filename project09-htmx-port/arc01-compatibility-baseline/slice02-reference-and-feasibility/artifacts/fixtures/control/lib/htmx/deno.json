@@ -1,5 +1,5 @@
 {
-  "name": "@canopy/htmx-broken-sibling-control",
+  "name": "@fixture/htmx-broken-sibling-control",
   "version": "0.0.1",
   "exports": "./mod.js",
   "lykn": {

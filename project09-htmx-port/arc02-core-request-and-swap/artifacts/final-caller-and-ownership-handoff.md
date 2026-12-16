@@ -20,5 +20,5 @@ and whole actual product/pin/composition reconciliation retain their recorded
 owners and source pins; Arc02 does not silently mark those rows complete or
 invent current-pin public ADT proof. Arc08 logging adoption is also separate;
 the native core has no consl prerequisite/import. Full-core, actual SSE,
-typing/adapters/licensing/release and Canopy work remains registered in
+typing/adapters/licensing/release and downstream application work remains registered in
 [retained follow-ups](full-core-follow-ups.md) and the project ledger.

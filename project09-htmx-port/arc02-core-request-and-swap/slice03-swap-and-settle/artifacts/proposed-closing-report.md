@@ -54,7 +54,7 @@ package edits. Exact asset batches and root's raw observations are preserved in
 - Matching-ID `attributesToSettle` preservation for class/style/width/height,
   full title/focus/scroll behavior, extended modifiers, OOB/partials/history,
   redirects, extension hosts, broader configuration, SSE, published typings,
-  licensing/release, and whole-core/Canopy acceptance remain outside S03.
+  licensing/release, and whole-core/downstream application acceptance remain outside S03.
 - `BODY` outerHTML's delegation to innerHTML was checked in pinned source and
   candidate source; direct BODY behavior remains source-only, not browser-proven.
 - S03 evidence alone does not establish the whole arc: Arc02 closes through

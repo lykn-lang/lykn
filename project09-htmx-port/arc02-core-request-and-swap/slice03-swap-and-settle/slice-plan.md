@@ -116,6 +116,6 @@ orchestration/JSON/command logic remains Lykn; no Python or substitute scripts.
 Close SW rows and CR-01–05 only after independent exact-state reproduction,
 root's real UI/full gates, CC close, CDC verification/retrospective and parent
 ledger walk. Preserve all HT project obligations, Arc03 remainder, actual SSE,
-useful typings/adapters/licensing/release/Canopy and Arc07 composition handoff.
+useful typings/adapters/licensing/release/downstream application and Arc07 composition handoff.
 Arc02 completion is not full-core or project acceptance. A real blocker needs
 minimal source/pin/failed recipe/owner; continue independent authorized work.

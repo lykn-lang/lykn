@@ -4,7 +4,7 @@
 [htmx 2.0.11 at fa978b24e75fb03c137bf2cdae4fef0e711cf8a1](https://github.com/bigskysoftware/htmx/tree/fa978b24e75fb03c137bf2cdae4fef0e711cf8a1).
 SSE is the official [2.2.4 package archive](https://registry.npmjs.org/htmx-ext-sse/-/htmx-ext-sse-2.2.4.tgz).
 Lykn 0.6.x was inspected at `2d0470ea3ecddfe63bad77eeb062815021bf7314` and
-Canopy on `sse+htmx/finx-api-explorer` at `8385f2888f60b9203c43b6b3a7e421941b679eac`.
+an early downstream application using htmx 2.0.8 and SSE 2.2.4.
 
 ## Source receipt
 
@@ -20,12 +20,12 @@ Canopy on `sse+htmx/finx-api-explorer` at `8385f2888f60b9203c43b6b3a7e421941b679
 | SSE `sse.js` and `dist/sse.js` | `3b5992a541619babefc4c169505af474df5c3039da51e59b96ccf9241ecd61d2` |
 | SSE `LICENSE` | `a17d224ce9afdc21ec9491b76a2f5d036d19aa641ac4f85ca29c21f9f7e54fdf` |
 | SSE `package.json` | `2bdc5206df4fa0b782461819fe86f221357f96c8f9f07e56d0737e7b199e11a4` |
-| Canopy core 2.0.8 `services/canopy-web/static/htmx.min.js` | `22283ef68cb7545914f0a88a1bdedc7256a703d1d580c1d255217d0a50d31313` |
+| Downstream application's core 2.0.8 script | `22283ef68cb7545914f0a88a1bdedc7256a703d1d580c1d255217d0a50d31313` |
 
 The GitHub [recursive tree response](https://api.github.com/repos/bigskysoftware/htmx/git/trees/fa978b24e75fb03c137bf2cdae4fef0e711cf8a1?recursive=1)
 reported `truncated: false`. The two SSE package script paths have identical
 bytes. Direct `cmp` matched the package distribution script and license against
-Canopy's checked-in copies. The full source archive timed out in transit.
+the downstream application's checked-in copies. The full source archive timed out in transit.
 Individual immutable files and the tree listing supplied this receipt.
 
 ## Inventory map
@@ -36,7 +36,7 @@ Individual immutable files and the tree listing supplied this receipt.
 | Core JS, configuration and lifecycle | `src/htmx.js` declares the JS API, config, extension interface, startup and popstate hook. The tree has 17 JS files under `test/core/`, including API, events, headers, extensions, security, validation, shadow DOM and regressions. | Reconcile exports with docs and declarations, separate extension API from private hooks, enumerate outcome assertions and missing runtime cases. |
 | Test runners and manual cases | `web-test-runner.config.mjs` loads both JS file families through recursive globs. `test/index.html` is the separate browser entrypoint. The tree contains 68 HTML files under `test/manual/`, including supporting pages and fixtures. | Map executable test cases and their control inputs, identify referenced fixture pages and account for runners, skips and platform-specific cases. File counts are raw source denominators. |
 | Browser distributions | Core tree exposes classic JS, minified and gzip forms, ESM, AMD, CJS and an ESM declaration file. SSE distribution has classic JS, minified/gzip and ESM forms. | Finish checksums and correlate each form and startup shape with the selected Lykn delivery contract. |
-| SSE extension and Canopy | Official script registers through `defineExtension`, provides the EventSource factory, discovers `sse-connect` and `sse-swap`, attaches `sse:` triggers, and emits open/error/message/close lifecycle events. Canopy uses named auth-end and the corresponding lifecycle and swap hooks on protected pages. | Map cleanup, retry, close, cancellation, reconnect and late swaps through real streams. Separate Canopy's pinned 2.0.8 behavior from the upstream 2.0.11 comparison. |
+| SSE extension and downstream application | Official script registers through `defineExtension`, provides the EventSource factory, discovers `sse-connect` and `sse-swap`, attaches `sse:` triggers, and emits open/error/message/close lifecycle events. downstream application uses named auth-end and the corresponding lifecycle and swap hooks on protected pages. | Map cleanup, retry, close, cancellation, reconnect and late swaps through real streams. Separate the downstream application's pinned 2.0.8 behavior from the upstream 2.0.11 comparison. |
 
 This is source and artifact evidence. The individual upstream cases, remaining
 distribution digests, public surface matrix and runnable reference baseline

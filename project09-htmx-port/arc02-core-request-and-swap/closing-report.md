@@ -26,7 +26,7 @@ and evidence attribution. Accepted children:
 The [retrospective](cdc-retrospective.md) and
 [retained follow-ups](artifacts/full-core-follow-ups.md) preserve the remaining
 work, including initial BODY load, matching-ID transition attributes, full
-core API, actual SSE, useful typing/adapters, licensing/release and Canopy.
+core API, actual SSE, useful typing/adapters, licensing, release and downstream adoption.
 
 This is local task-branch completion, not full htmx/project acceptance or an
 integration/publication/release. No separate Arc03 product work was started.

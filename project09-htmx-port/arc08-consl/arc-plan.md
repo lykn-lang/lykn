@@ -336,7 +336,7 @@ SSE work. Slice04 consumes an actual approved htmx logging caller. The
 dependency applies to the logging adoption path and its delivery evidence.
 Arc05 composes the verified dependency with the chosen htmx package and
 browser formats. The [existing lib/htmx gate](../arc01-compatibility-baseline/arc-plan.md#real-libhtmx-build-and-dist-gate)
-and the project-level htmx, SSE and Canopy parity checks also apply.
+and the project-level htmx, SSE and downstream application parity checks also apply.
 
 Use the [arc ledger](ledger.md) to close the package and adoption claims.
 Preserve source, compiler, host, generated artifact and consumer identities.

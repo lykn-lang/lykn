@@ -27,7 +27,7 @@ manifest has only the root export. Arc05 owns final distribution, declaration,
 global API and build verification and should consider that observed difference.
 
 The compared flow is one real browser interaction, plus a local package
-proof. Browser evidence covers the in-app surface. Canopy policies,
+proof. Browser evidence covers the in-app surface. Downstream application policies,
 extension registration against a ported core, release browser coverage, and
 upstream suite execution remain in the later parity and consumer gates. No
-source, registry or live Canopy change is part of this slice.
+source, registry or live downstream application change is part of this slice.

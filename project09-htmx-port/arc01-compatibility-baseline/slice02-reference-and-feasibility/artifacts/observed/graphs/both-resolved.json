@@ -8,7 +8,7 @@
       "kind": "esm",
       "dependencies": [
         {
-          "specifier": "@canopy/htmx-feasibility",
+          "specifier": "@fixture/htmx-feasibility",
           "code": {
             "specifier": "file:///private/tmp/lykn-htmx-baseline.nAtBUK1S/feasibility/consumer/packages/htmx-feasibility/mod.js",
             "span": {
@@ -24,7 +24,7 @@
           }
         },
         {
-          "specifier": "@canopy/htmx-feasibility/sse",
+          "specifier": "@fixture/htmx-feasibility/sse",
           "code": {
             "specifier": "file:///private/tmp/lykn-htmx-baseline.nAtBUK1S/feasibility/consumer/packages/htmx-feasibility/sse.js",
             "span": {

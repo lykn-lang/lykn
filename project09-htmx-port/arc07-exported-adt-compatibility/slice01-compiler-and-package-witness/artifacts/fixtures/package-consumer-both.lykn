@@ -1,5 +1,5 @@
-(import "@canopy/htmx-feasibility" (root-sentinel adt-witness))
-(import "@canopy/htmx-feasibility/sse" (sse-sentinel))
+(import "@fixture/htmx-feasibility" (root-sentinel adt-witness))
+(import "@fixture/htmx-feasibility/sse" (sse-sentinel))
 (exports consumer-result)
 
 (bind witness (adt-witness))

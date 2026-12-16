@@ -56,6 +56,6 @@ coercion, last-focused/programmatic submitter policy, validation/multipart,
 advanced trigger/configuration/network/error/extension behavior remain Arc03.
 Ordinary additional styles/settlement are S03; matching-ID attributesToSettle
 transitions stay Arc03. Actual SSE, useful staged signatures, full adapters,
-licensing/release and Canopy/project acceptance remain separately open.
+licensing/release and downstream application or project acceptance remain separately open.
 Forwarding declarations and inherited Apache metadata are observations, not
 typing/publication or licensing acceptance.

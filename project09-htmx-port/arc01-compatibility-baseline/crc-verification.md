@@ -15,5 +15,5 @@ upstream/ESM server and later classic server have distinct recorded hashes.
 
 The evidence is sufficient for the verified compatibility baseline. Deno's
 staged export map resolves both entrypoints. The npm-style map exposes only
-root. Full upstream test execution, a release browser matrix and Canopy
+root. Full upstream test execution, a release browser matrix and downstream application
 adoption remain downstream project gates.

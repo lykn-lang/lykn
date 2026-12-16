@@ -5,13 +5,13 @@ the first core port increment. Both slices are closed.
 
 | Slice | Outcome |
 | --- | --- |
-| [01 Upstream contract](slice01-upstream-contract/closing-report.md) | Frozen core 2.0.11, official SSE 2.2.4 and Canopy's 2.0.8/SSE 2.2.4 baseline. Independent source reconciliation covers 862 ordinary core declarations, one skipped core declaration and 28 SSE declarations. The inventory preserves the upstream denominator and Canopy-specific oracles. |
+| [01 Upstream contract](slice01-upstream-contract/closing-report.md) | Frozen core 2.0.11, official SSE 2.2.4 and the downstream application's 2.0.8/SSE 2.2.4 baseline. Independent source reconciliation covers 862 ordinary core declarations, one skipped core declaration and 28 SSE declarations. The inventory preserves the upstream denominator and consumer-specific oracles. |
 | [02 Reference and feasibility](slice02-reference-and-feasibility/closing-report.md) | The pinned assets, generated Lykn ESM and generated classic IIFE performed the same GET/fragment and named-SSE interaction in-app. A real Lykn package built and staged and Deno resolved and ran its two entrypoints in a fresh consumer. |
 
 ## Composition
 
 - **HB-01 done.** The reviewed release artifacts, source/test mappings,
-  compatibility families and Canopy crosswalk define the parity target.
+  compatibility families and downstream application crosswalk define the parity target.
   The SSE source/test commit has identical runtime bytes to the published
   package. Its relationship to the inaccessible registry gitHead is unresolved.
 - **HB-02 done.** The official reference and both Lykn delivery forms exercised
@@ -39,7 +39,7 @@ retain their prior reviewed scope.
 The compatibility contract and checked feasibility path satisfy the Arc01
 roadmap and HT-01. Keep core ESM and an opt-in SSE subpath in the same package
 for the planned JSR package, and build classic browser artifacts as the
-Canopy delivery target. Core alone excludes SSE. Arc02 may use `.js`
+downstream application delivery target. Core alone excludes SSE. Arc02 may use `.js`
 relative specifiers with the current CLI, leaving #11 in its existing
 maintenance lane.
 
@@ -50,5 +50,5 @@ replays are owned by those arcs and the Arc05 reconciliation. Arc05 also
 owns supported browser versions, declarations, minification, license notices,
 the classic global API, and the release disposition of inventoried AMD and
 CommonJS forms. The npm-style output's missing SSE export is a fact for
-that disposition. Arc06 owns actual Canopy parity. The compiler callback
+that disposition. Arc06 owns actual downstream application parity. The compiler callback
 case is available to Project08 for diagnosis if needed by implementation.

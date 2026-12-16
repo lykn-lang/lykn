@@ -19,14 +19,13 @@ still need an explicit public-surface reconciliation.
 
 SSE package `htmx-ext-sse@2.2.4` has a shipped BSD Zero Clause LICENSE, but no
 `license` metadata field. Its runtime source and `dist/sse.js` are byte-identical
-to Canopy's SSE file. Registry `gitHead`
+to the downstream application's SSE file. Registry `gitHead`
 `5f10b3bf036455162009df5394ba82837e034085` could not be fetched from the
 reported official repositories; the available official source/test commit
 `82db5bce51d2a255f0bcc6b93da5dd35130a296d` has byte-identical runtime code and
 28 declared test cases. This supports runtime identity, not git ancestry.
 
-Canopy's exact control is commit
-`8385f2888f60b9203c43b6b3a7e421941b679eac`. It loads classic deferred
+The historical downstream application control loads classic deferred
 `/htmx.min.js` then `/sse.js`, responds to `HX-Request`, sends `HX-Redirect`,
 uses `hx-select`/targets/swap/history/sync and a custom request header, and
 configures its protected pages with `allowEval:false`, `allowScriptTags:false`,
@@ -44,7 +43,7 @@ inventory.
 
 Treat core and SSE as separately selectable packages, with SSE an opt-in
 extension depending on the compatible core contract. Preserve classic script
-delivery and a global `htmx` API plus extension registration as a Canopy
+delivery and a global `htmx` API plus extension registration as a downstream application
 compatibility requirement. ESM may be a separate entrypoint if the real Lykn
 dist gate proves it. Generate artifacts from Lykn source through Lykn's package
 staging workflow; do not hand-author compiled JavaScript or generated
@@ -66,7 +65,7 @@ are settled.
    API visibility, script order, extension registration and startup. Use a real
    browser/EventSource endpoint for behavior evidence; static case declarations
    and upstream tests' harness mocks are not evidence for this gate.
-4. Exercise Canopy constraints with real emitted code: eval/scripts disabled,
+4. Exercise downstream application constraints with real emitted code: eval/scripts disabled,
    same-origin-only requests, history opt-out, custom status response handling,
    fragment routing, private history and SSE auth-end behavior.
 5. Decide package entrypoints, generated typings, source maps, minified/gzip
@@ -81,8 +80,8 @@ are settled.
 | Upstream test accounting | `case-index.tsv` has 862 ordinary core + 1 skipped core + 28 SSE declarations; `test-file-behavior-map.md` maps 50 core files + 1 SSE file to families | Independent reviewer checks counts, full case declaration index, family reverse mapping and remaining case-level claim limits. No tests ran. |
 | Public API and declarations | Core API/config/types/attributes/headers/events cataloged in `api-contract-catalog.md`; `_` identified as internal | Independent reviewer checks catalog against exact source and `.d.ts`; downstream design decides supported API and extension notification contract. |
 | License metadata/notices | Core 0BSD; SSE BSD Zero Clause notice shipped but no metadata license field | Carry notice in any distribution; owning package/release review sets metadata and scope. |
-| Browser global vs ESM package shape | Canopy classic-script consumer; core upstream ships multiple forms; Lykn source workflow ESM-oriented | Slice02 real Lykn build/dist/browser gate; no package form selected here. |
-| Canopy core version delta | Exact old artifact hash/version and selected v2.0.11 source pinned | Review old/new source changes and add consumer regression cases. No local semantic patch claimed. |
+| Browser global vs ESM package shape | downstream application classic-script consumer; core upstream ships multiple forms; Lykn source workflow ESM-oriented | Slice02 real Lykn build/dist/browser gate; no package form selected here. |
+| downstream application core version delta | Exact old artifact hash/version and selected v2.0.11 source pinned | Review old/new source changes and add consumer regression cases. No local semantic patch claimed. |
 | Runtime/browser compatibility | Static inventory only | Slice02; no compatibility claim from this slice. |
 
 ## Exact source inputs and commands
@@ -97,7 +96,7 @@ Inputs:
 - `/private/tmp/lykn-htmx-baseline.nAtBUK1S/sse-registry.json`.
 - `/private/tmp/lykn-htmx-baseline.nAtBUK1S/sse-compatible-tree.json` and
   `/private/tmp/lykn-htmx-baseline.nAtBUK1S/upstream-sse-tests/{ext/sse.js,index.html,util.js}`.
-- Canopy worktree at `8385f2888f60b9203c43b6b3a7e421941b679eac`.
+- Historical downstream htmx 2.0.8 and SSE 2.2.4 assets, identified in the manifest.
 - Lykn `release/0.6.x` at `2d0470ea3ecddfe63bad77eeb062815021bf7314`,
   `skills/lykn/SKILL.md`.
 

@@ -16,6 +16,6 @@ evidence and corrected findings. Failed/intermediate attempts remain in
 The [actual caller handoff](artifacts/arc07-caller-handoff.md) records the
 owner-local boolean decision and concrete source identity. Full requestConfig,
 forms/config events and status matrix are Slice02; Arc07 product composition,
-complete core, SSE, useful typing, Canopy and release remain open. No integration,
+complete core, SSE, useful typing, downstream application and release remain open. No integration,
 push, publication or licensing choice occurred. Continue immediately to
 [Slice02](../slice02-request-construction/slice-plan.md) under existing authority.

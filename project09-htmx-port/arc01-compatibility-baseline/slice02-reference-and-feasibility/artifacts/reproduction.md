@@ -1,5 +1,9 @@
 # Reference and feasibility reproduction
 
+The public fixture and accompanying graph receipts use a neutral
+`@fixture/` namespace. Historical build digests identify the original
+outputs at the historical planning revision.
+
 The [inventory](../../slice01-upstream-contract/artifacts/manifest.md) pins
 the upstream runtime and license inputs. These are comparison fixtures written
 in surface Lykn. They exercise a deliberately small subset of the inventory.
@@ -28,7 +32,7 @@ in surface Lykn. They exercise a deliberately small subset of the inventory.
 
 Copy [fixtures](fixtures/) to a clean scratch directory, work from that
 directory, and put the pinned `lykn` and `deno` on PATH. The fixture uses
-`./lib/htmx` and a scratch package name, `@canopy/htmx-feasibility`.
+`./lib/htmx` and a scratch package name, `@fixture/htmx-feasibility`.
 
 ```sh
 lykn build

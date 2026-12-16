@@ -19,7 +19,7 @@ slice completion or authority to run future feasibility experiments.
 - Original `cc-prompt.md`: prepared v2 contract draft, awaiting issue; retained
   unchanged. Superseded as an execution assignment by project plan v1.2.
 - 2026-12-15: Operator selected 4.0.2, core/SSE first, separate later hx-live;
-  then took ownership of Canopy migration. This plan and ledger are amended.
+  then took ownership of downstream application migration. This plan and ledger are amended.
 - **Current assignment:** no CC execution prompt issued. Prepare a distinct
   `cc-prompt-iteration01.md` if/when this slice is assigned, preserving the
   original draft path. No runtime/source work follows merely from this plan.
@@ -32,7 +32,7 @@ slice completion or authority to run future feasibility experiments.
 | Research seed | [Retarget research](artifacts/htmx-4.0.2-retarget-research.md); selected hashes reproduced locally, full inventory/runtime acceptance still open |
 | Lykn implementation inspected | `.worktrees/0.6.x`, `release/0.6.x`, exact `6f1376bab66552972ce8e4a75d2811f081e75f3d`; re-pin at execution |
 | Retained v2 core | 2.0.11 `fa978b24e75fb03c137bf2cdae4fef0e711cf8a1`; official SSE 2.2.4; original Arc02 proof revisions stay as recorded |
-| Historical Canopy context | Inspected during original planning: revision `8385f2888f60b9203c43b6b3a7e421941b679eac`, core 2.0.8 and SSE 2.2.4. Original asset SHA-256 values: core `22283ef68cb7545914f0a88a1bdedc7256a703d1d580c1d255217d0a50d31313`; SSE `3b5992a541619babefc4c169505af474df5c3039da51e59b96ccf9241ecd61d2`. Historical only, not re-inspected or required as a v4 control. |
+| Historical downstream application context | The original consumer used core 2.0.8 and SSE 2.2.4. Asset hashes and comparison limits are in the [v2 manifest](artifacts/manifest.md). The active control is the frozen 4.0.2 release. |
 
 ## Work and evidence
 
@@ -67,11 +67,11 @@ slice completion or authority to run future feasibility experiments.
    cells. Cover initialization and opt-in assets, a real request and fragment
    swap, navigation refetch, ordinary error handling, and SSE connection
    cleanup. Provide the corresponding template, header and event inventory to
-   Canopy's migration owner.
+   downstream maintainers that use the package.
 
-Canopy work is an Operator-owned external migration. Keep the seed's handoff
-available without requiring a live Canopy audit, application edit or adoption
-result. Reference the [approved package direction](../../../project07-core-library-research/project-plan.md).
+Downstream maintainers can use the research handoff to check their own
+migrations. Arc01 verifies the inventory and standalone contract.
+See the [approved package direction](../../../project07-core-library-research/project-plan.md).
 
 ## Artifacts, verification and stop conditions
 
@@ -95,6 +95,6 @@ native CLI is direct invocation only; **no Python execution is authorized**.
   Add a standalone public consumer example and classify the former prompt
   and parameter-filter obligations against upstream 4.0.2.
 - 2026-12-15 v1.1 — Project v1.2 retarget, selected source research and
-  release hashes, explicit original-draft supersession, external Canopy transfer
+  release hashes, explicit original-draft supersession, external downstream application transfer
   and separate live inventory (then proposed as Arc07).
-- 2026-12-13 v1.0 — Original 2.0.11/SSE 2.2.4/Canopy baseline preparation.
+- 2026-12-13 v1.0 — Original 2.0.11/SSE 2.2.4/downstream application baseline preparation.

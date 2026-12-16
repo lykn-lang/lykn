@@ -8,5 +8,5 @@ Amended 2026-12-15 under [project plan v1.42](../project-plan.md). All v4 comple
 | HB-02 | Real comparison substrate distinguishes wrong output while preserving v4 browser behavior | Reproduce upstream request/context/swap and Fetch-stream lifecycles on pinned browsers; demonstrate rejection of a changed expected result | correctness-grade | HT-02/03 | open | | Native EventSource proof was the superseded v2 approach; real v4 streams now required. |
 | HB-03 | Planned surface-Lykn interop and package shape are executable | Bounded async/stream/context/receiver specimens, actual staged cold imports and browser ESM/global registration, graph and declaration checks | serious | HT-04 | open | | Route concrete compiler/package blockers; old Arc02 delivery proves only its original bounded v2 candidate. |
 
-Canopy migration/adoption is external Operator work and not an additional
-arc gate. Keep the old consumer pin as historical context in Slice01.
+Application maintainers own downstream migration and adoption. Keep the old
+consumer's asset versions as historical context in Slice01.

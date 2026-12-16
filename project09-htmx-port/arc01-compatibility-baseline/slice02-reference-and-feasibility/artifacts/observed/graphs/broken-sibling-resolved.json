@@ -8,7 +8,7 @@
       "kind": "esm",
       "dependencies": [
         {
-          "specifier": "@canopy/htmx-broken-sibling-control",
+          "specifier": "@fixture/htmx-broken-sibling-control",
           "code": {
             "specifier": "file:///private/tmp/lykn-htmx-baseline.nAtBUK1S/feasibility/control/consumer/packages/htmx-broken-sibling-control/mod.js",
             "span": {

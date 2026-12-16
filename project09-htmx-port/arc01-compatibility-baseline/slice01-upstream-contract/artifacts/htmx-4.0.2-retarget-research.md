@@ -10,10 +10,10 @@ it does not independently accept them.
 ## Decision and research boundary
 
 The Operator selected 4.0.2 core/SSE first, with hx-live as a separate later
-arc, then took ownership of Canopy's migration. This research covers that
+arc, then confirmed that application maintainers own their migrations. This research covers that
 release's architecture, migration contracts, tests/distributions and Lykn
 implications. It ends with a revised plan and named remaining proofs. It does
-not expand into implementing the port, migrating Canopy, benchmarking competing
+not expand into implementing the port, migrating downstream applications, benchmarking competing
 frameworks or translating other extensions.
 
 Framework routes used: project-management's canonical layout, top-down/late
@@ -230,10 +230,10 @@ decoder chunks, and core/SSE/live interoperation. Do not execute upstream
 Python or add npm/Node tooling without an explicit policy-compatible decision.
 No new helper/validator logic is authored outside surface Lykn.
 
-## Canopy migration handoff
+## Downstream application migration handoff
 
 Owner: **Operator**, outside Project09 implementation and acceptance. These
-are migration considerations, not findings from current Canopy source:
+are migration considerations for applications adopting htmx 4.x:
 
 | Boundary to check | Application implication |
 | --- | --- |
@@ -245,11 +245,11 @@ are migration considerations, not findings from current Canopy source:
 | SSE | Replace v2 connect/swap/close attributes; named messages now dispatch events, unnamed messages swap; review replay, visibility, release and terminal auth handling |
 | Assets/extensions | Pin core and SSE together at 4.0.2; legacy `sse-*` aliases are removed in 4.0.2; optional v2-compat is an application choice, not a port prerequisite |
 
-Project09 can provide this contract and a candidate without waiting for Canopy.
+Project09 can provide this contract and a candidate before downstream adoption.
 If the Operator later supplies a migrated build, compare upstream 4.0.2 and
 Lykn assets against that same application and separate application migration
 failures from translation failures. No asset-only replacement of the old v2
-application is claimed. Canopy deployment, account/data actions and rollback
+application is claimed. Deployment, account and data actions, and rollback
 remain under its own authorization.
 
 ## Remaining proofs and next ownership
@@ -258,6 +258,6 @@ Slice01: complete manifest/registry-dist reconciliation, full public/test matrix
 v2 applicability mapping, browser and harness/tool policy, adapters and useful
 declaration decisions. Slice02: bounded real upstream and Lykn host/package
 proofs under an issued assignment. Arc03/04: implementation and fresh v4
-comparison. Arc05: assembled core/SSE acceptance without Canopy/live. Arc07:
+comparison. Arc05: standalone core/SSE acceptance. The later live arc:
 separate full live acceptance and composition. All corresponding ledger rows
 remain open; this source research does not close an implementation gate.

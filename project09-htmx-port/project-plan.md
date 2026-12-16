@@ -5,7 +5,7 @@ version: "1.42"
 planned-release: null
 depends-on: []
 blocks: []
-related: [project03-language-evolution, project07-core-library-research, canopy-sse-htmx]
+related: [project03-language-evolution, project07-core-library-research]
 ---
 
 # htmx port to Lykn
@@ -20,11 +20,10 @@ Lykn owns source authoring, build and package delivery.
 
 On 2026-12-15 the Operator authorized retargeting from core 2.0.11 plus
 SSE 2.2.4 to 4.0.2, core/SSE first and hx-live separately, and requested this
-research and planning update. The Operator then took ownership of Canopy's
-application migration. Canopy is an early adopter alongside the broader Lykn
-community. Arc05 uses a standalone application and exact package/browser
-controls so the port can ship independently of Canopy's rollout. The current
-assignment covers reconciliation and planning.
+research and planning update. The package serves Lykn users and third-party
+applications that depend on `@lykn/htmx`. Arc05 uses a standalone example
+and exact package and browser controls so acceptance is independent of any
+consumer's rollout.
 
 Planning remains branch `planning`, `.worktrees/planning`, under this project.
 Use the default Two-Contributor Workflow for future execution unless the
@@ -82,7 +81,7 @@ design; it is not a completed parity manifest or runtime acceptance report.
 
 **Superseded baseline:** v1.0/v1.1 proposed 2.0.11 at
 `fa978b24e75fb03c137bf2cdae4fef0e711cf8a1` plus official SSE 2.2.4 because
-Canopy used core 2.0.8/SSE 2.2.4. Keep those pins and Arc02 observations as
+an early downstream consumer used core 2.0.8/SSE 2.2.4. Keep those pins and Arc02 observations as
 historical controls. Current compatibility claims use 4.0.2. The v4 core
 inventory tracks the upstream changes to parameter filtering and native
 prompt support. The v2 `hx-params` fix draft and the v2 prompt test
@@ -139,8 +138,8 @@ the boundary demands them. Timing/race claims need discriminating observations.
 | [02 Core request and swap](arc02-core-request-and-swap/arc-plan.md) | Historical native request/swap subset against 2.0.11 | Historical source and oracles in close report | Complete only for recorded v2 scope; preserved |
 | [03 Full v2 core parity](arc03-full-core-parity/arc-plan.md) | Historical trigger, inheritance, request and DOM work on 2.0.11 | Original v2 control and source pins | Superseded for active delivery. Retain bounded acceptance and open observations. |
 | 04 v4 SSE | Complete 4.0.2 SSE, using the actual compatible extension/response/swap host | Accepted core hooks and request/context/swap/cleanup behavior used by SSE | Planned; can start when those bounded inputs are accepted |
-| 05 Core/SSE package and composition | Complete remaining parity reconciliation, declarations/distributions, docs, reproducible builds and assembled real-browser acceptance | Accepted core and SSE candidates, applicable browser matrix and package contracts | Planned; core/SSE milestone, no Canopy/live dependency |
-| 06 Real Canopy acceptance (original roadmap) | Was: asset-only replacement in Canopy | Was: Arc05 and separate Canopy authority | Superseded 2026-12-15: application migration/adoption owned by Operator, outside port acceptance |
+| 05 Core/SSE package and composition | Complete remaining parity reconciliation, declarations/distributions, docs, reproducible builds and assembled real-browser acceptance | Accepted core and SSE candidates, applicable browser matrix and package contracts | Planned core/SSE milestone |
+| 06 Downstream adoption (original roadmap) | Originally an asset-only replacement in an early downstream application | Arc05 and separate application authority | Superseded 2026-12-15. Application maintainers own adoption. |
 | [07 Exported ADT compatibility](arc07-exported-adt-compatibility/arc-plan.md) | Reuse verified compiler/package evidence on any v4 caller that actually needs an exported ADT | Chosen compiler and concrete call site | Existing evidence retained. Re-pin if a v4 caller depends on it. |
 | [08 Console standard library](arc08-consl/arc-plan.md) | Preserve the independent `@lykn/consl` package and evaluate a v4 logging caller against actual hooks | Exact v4 logging lifecycle and package composition | Existing package evidence retained. Logging adoption remains open. |
 | 09 v4 core | Move request and response handling to Fetch and the v4 context, then implement the complete core including morphing, history, full API and extension host | Relevant Arc01 rows and host/build proof | Next implementation arc after Arc01 entrance evidence. |
@@ -164,22 +163,21 @@ must demonstrate both core/live and core/SSE/live.
 | Extension host and remaining core (Arc09) | Deliver actual request/response interception, lifecycle and cleanup used by SSE. Continue the full core census covering triggers, controls, synchronization, history, morphing, OOB/partials and public API. |
 | SSE opt-in and composition (Arc04/05) | The standalone example consumes staged core and SSE, exercises a streamed request and a persistent connection, and verifies named events, HTML swaps, reconnect/replay and cleanup. Check the core-only graph and all selected delivery forms. |
 
-## Canopy ownership and handoff
+## Downstream application ownership and handoff
 
-The Operator will migrate Canopy's port of its original React application from
-htmx 2.x to 4.x. Project09 does not edit, migrate or release Canopy and does not
-wait for it. The old requirement for an unchanged asset-only replacement is
-explicitly retired; template, event, header and SSE-protocol changes may be
-needed in that application. The research record includes a concise handoff,
-not an audit of current Canopy source or a new Canopy implementation assignment.
+Maintainers own migration and deployment for applications that use
+`@lykn/htmx`. A migration from 2.x to 4.x may change templates, events,
+headers and SSE handling. Publish the exact core and SSE asset pins alongside
+the migration notes for those boundaries. The standalone community example
+uses the same public contract.
 
-If a migrated Canopy build becomes available, compare that same build with
+Use generic downstream references in public plans, fixtures and receipts.
+Keep private application identifiers, source paths and custom protocol names
+with the application maintainers.
+
+When a maintainer supplies a migrated build, compare the same build with
 upstream 4.0.2 and the Lykn candidate to isolate translation differences.
-Share the exact core/SSE asset pins, migration notes for explicit inheritance
-and revised events/headers, history refetch behavior, and named versus unnamed
-SSE message handling. The community acceptance example uses the same
-documented public contract. Canopy deployment, account and data actions,
-and rollback stay with the application.
+Deployment, rollback, account and data actions stay with the application.
 
 ## Definition of done
 
@@ -189,8 +187,8 @@ composition covers native requests, errors, races/abort, all swaps/morphing,
 navigation/history, extension response takeover, stream reconnect/replay and
 terminal cleanup. The core and SSE packages, actual browser assets, declarations,
 initialization and optional graphs meet their recorded contracts. Maintainers
-can reproduce the baseline, builds, update procedure and evidence. Canopy is
-not required. All applicable [ledger](ledger.md) rows remain honest and open
+can reproduce the baseline, builds, update procedure and evidence.
+All applicable [ledger](ledger.md) rows remain open
 until their own evidence exists.
 
 **Project completion:** additionally accept Arc10's full live contract and its
@@ -205,11 +203,11 @@ remote Git actions remain separate decisions.
   with the local v1.41 v2 lineage. Preserve existing Arc03, Arc07 and Arc08
   numbers and evidence. Allocate new Arc09 to v4 core and Arc10 to hx-live.
   Arc01 reopens the compatibility inventory, and Arc05 verifies the public
-  package independently of Canopy adoption. The original local plan history
+  package independently of downstream application adoption. The original local plan history
   remains at `6e14bdf5`.
 - 2026-12-15 v1.2 — Operator-directed retarget to exact 4.0.2 core/SSE;
   propose a separate later hx-live arc, preserve accepted v2 Arc02, and replace
-  Canopy asset-only acceptance with Operator-owned external migration. Update
+  downstream application asset-only acceptance with Operator-owned external migration. Update
   Arc01 preparation and ledgers; retain exact-release research and selected
   hashes, with full manifest and runtime proofs still open. This is a
   project-level decision, not a child-arc acceptance.

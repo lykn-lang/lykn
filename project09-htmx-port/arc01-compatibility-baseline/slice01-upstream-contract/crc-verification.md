@@ -1,10 +1,10 @@
 # Independent static verification
 
 Luna/high reviewer `/root/htmx_baseline_review` independently verified the
-source tree identities, case declarations and Canopy hash pins and reviewed
+source tree identities, case declarations and downstream application hash pins and reviewed
 the static catalog and version-aware crosswalk. The implementation inventory
 was authored by `/root/htmx_inventory_cc` (Luna/high); the coordinator authored
-the separate Canopy patch crosswalk.
+the separate downstream application patch crosswalk.
 
 - HC-01: The official core commit and release files are pinned. The SSE
   package and shipped browser script are verified by bytes. Matching official

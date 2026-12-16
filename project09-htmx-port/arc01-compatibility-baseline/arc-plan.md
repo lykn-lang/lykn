@@ -9,7 +9,7 @@ version: "1.4"
 Establish the finite **4.0.2 core/SSE** contract and the real comparison
 substrate needed for v4 delivery. Identify the same-release hx-live contract
 for later Arc10. The [current project decision](../project-plan.md#decision-authority-and-current-state)
-governs scope. Canopy migration remains with the Operator.
+governs scope. Application maintainers own downstream migrations.
 
 ## Current state and superseded preparation
 
@@ -82,5 +82,5 @@ does not issue runtime probes or change product source.
   remain open.
 - 2026-12-15 v1.1 — Apply project v1.2 Operator retarget: replace v2/EventSource
   preparation with 4.0.2 Fetch/context/stream proof, identify later live hooks,
-  preserve original prompt/history, and remove Canopy as a required control.
+  preserve original prompts and history, and use independent acceptance controls.
 - 2026-12-13 v1.0 — Original v2 core/SSE inventory and reference-proof plan.

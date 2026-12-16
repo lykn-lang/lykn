@@ -12,7 +12,7 @@ behavioral compatibility result.
 |---|---|---|---|
 | htmx core | v2.0.11, commit `fa978b24e75fb03c137bf2cdae4fef0e711cf8a1` | `https://github.com/bigskysoftware/htmx/commit/fa978b24e75fb03c137bf2cdae4fef0e711cf8a1`; Git tree receipt `core-tree.json` reports this SHA and `truncated:false`, 775 entries | Exact commit is the version oracle; see archive caveat. |
 | htmx SSE | npm `htmx-ext-sse@2.2.4` | `https://registry.npmjs.org/htmx-ext-sse/2.2.4`; package tar `htmx-sse.tgz` SHA-256 `90b46f5ab915ba2f64e6348448c8dba509277a47e15c125ffb65754eb4f6b5dc` | Package metadata reports 2.2.4 and repository `bigskysoftware/htmx-extensions`. |
-| Canopy control | branch `sse+htmx/finx-api-explorer`, commit `8385f2888f60b9203c43b6b3a7e421941b679eac` | local worktree; `git status --short --branch` clean | Exact currently pinned control. |
+| Historical downstream consumer | htmx 2.0.8 and SSE 2.2.4 | Static inspection of an application checkout | The asset hashes below identify the observed scripts. |
 | Lykn read-only input | branch `release/0.6.x`, commit `2d0470ea3ecddfe63bad77eeb062815021bf7314` | `/Users/oubiwann/lab/lykn/lang/.worktrees/0.6.x`; skill `skills/lykn/SKILL.md` | The exact source pin comes from the planning input; this inventory did not execute Lykn. |
 
 ## Core files and distributions
@@ -66,14 +66,14 @@ no `test/` directory or declaration file is listed in the package. Its repo test
 therefore sourced separately from the official byte-matching repository commit below. The pinned extension
 runtime gitHead is reported by registry metadata but inaccessible; an official byte-matching source commit is identified below.
 
-## Canopy byte control
+## Historical downstream asset hashes
 
-| Local path | SHA-256 | Identity observed |
+| Asset | SHA-256 | Identity observed |
 |---|---|---|
-| `services/canopy-web/static/htmx.min.js` | `22283ef68cb7545914f0a88a1bdedc7256a703d1d580c1d255217d0a50d31313` | htmx 2.0.8, branch/commit above |
-| `services/canopy-web/static/sse.js` | `3b5992a541619babefc4c169505af474df5c3039da51e59b96ccf9241ecd61d2` | Byte-identical to npm package `2.2.4`'s `dist/sse.js` and package root `sse.js` |
+| Core script | `22283ef68cb7545914f0a88a1bdedc7256a703d1d580c1d255217d0a50d31313` | htmx 2.0.8 |
+| SSE script | `3b5992a541619babefc4c169505af474df5c3039da51e59b96ccf9241ecd61d2` | Byte-identical to npm package `2.2.4`'s `dist/sse.js` and package root `sse.js` |
 
-The Canopy control's old core version is older than the selected v2.0.11 core.
+The downstream application control's old core version is older than the selected v2.0.11 core.
 The exact byte identity was reproduced; no runtime compatibility was inferred.
 
 ## Recovered immutable repository source and case populations
@@ -98,7 +98,7 @@ from either official repository and remains a provenance discrepancy. The
 official extension repository commit
 `82db5bce51d2a255f0bcc6b93da5dd35130a296d` is independently available; its
 `src/sse/sse.js` is byte-identical to the package's `sse.js` and `dist/sse.js`
-and Canopy's script (SHA-256 above). The matching commit's test source receipt
+and the downstream application's script (SHA-256 above). The matching commit's test source receipt
 is `upstream-sse-tests/{ext/sse.js,index.html,util.js}` with tree receipt
 `sse-compatible-tree.json` (`truncated:false`, 354 entries). The test file has
 28 `it(` case declarations, no detected skip. This supports source-to-test

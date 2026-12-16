@@ -86,7 +86,7 @@ defaults. The type namespace is `htmx.config`.
 
 Meta configuration is the source-preferred page setting mechanism (source
 comments at `:71–75`); runtime overrides and DOM meta behavior are distinct
-inputs. Canopy's `allowEval:false`, `allowScriptTags:false` and
+inputs. The downstream application's `allowEval:false`, `allowScriptTags:false` and
 `selfRequestsOnly:true` override three defaults, while private `hx-history` and
 custom `responseHandling` are DOM/page-level consumer constraints.
 
@@ -174,4 +174,4 @@ SSE source/test inventory.
 - The file-to-test-family map and complete case declaration index are separate
   companions. They establish source populations and navigable case titles, not
   assertion execution, exhaustive event-payload semantics, browser support or
-  Canopy compatibility.
+  downstream application compatibility.

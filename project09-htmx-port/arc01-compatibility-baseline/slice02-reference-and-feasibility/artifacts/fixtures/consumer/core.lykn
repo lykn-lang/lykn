@@ -1,4 +1,4 @@
-(import "@canopy/htmx-feasibility" (root-sentinel))
+(import "@fixture/htmx-feasibility" (root-sentinel))
 (exports consumer-result)
 
 (bind consumer-result (template "core-consumer:" root-sentinel))
