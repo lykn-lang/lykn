@@ -1,7 +1,7 @@
 ---
 project: project09-htmx-port
 status: active
-version: "1.42"
+version: "1.43"
 planned-release: null
 depends-on: []
 blocks: []
@@ -78,6 +78,10 @@ The [retarget research](arc01-compatibility-baseline/slice01-upstream-contract/a
 records the source findings, migration questions, verification ownership and
 evidence limits. It serves the baseline decision and next implementation
 design; it is not a completed parity manifest or runtime acceptance report.
+The [planning assessment](arc01-compatibility-baseline/slice01-upstream-contract/artifacts/htmx-4.0.2-plan-assessment.md)
+records the registry spot check and allocates remaining research. Use this
+roadmap for current arc ownership where the research seed records earlier
+numbering.
 
 **Superseded baseline:** v1.0/v1.1 proposed 2.0.11 at
 `fa978b24e75fb03c137bf2cdae4fef0e711cf8a1` plus official SSE 2.2.4 because
@@ -130,6 +134,21 @@ test/build recipes are inventory inputs, not authority to execute them under
 Lykn's tooling policy. Real HTTP, DOM, history and streams are required where
 the boundary demands them. Timing/race claims need discriminating observations.
 
+### Compatibility decisions carried into delivery
+
+| Decision | Evidence required before depending on it |
+| --- | --- |
+| Which bytes define the contract | Arc01 ties exact Git source, release dist and registry files to the intended delivery mode. Runtime controls use verified upstream artifacts. Vendor/CDN paths get their own evidence when claimed. Source, declarations and docs disagreements get explicit dispositions. |
+| When a core increment is usable | Arc09's first increment goes through public HTML/API entry points and actual staged ESM/classic assets. It verifies the native request, mutable context, inheritance and response lifecycle inside a standalone application. Add applicable docs and parity rows at each increment. |
+| When the SSE lane can proceed | Arc04 needs accepted core proofs of registration and handler scope, an unread Fetch response at takeover, async event/task completion, request release, the actual swap host and cleanup ownership. Arc09 may continue independent core families once those interfaces are stable. Satisfying the SSE entrance leaves the remaining full-core rows open. |
+| Which browsers and package forms are supported | Arc01 identifies upstream runner targets and candidate environments. Start with the in-app surface, recording what it can actually observe. Support claims and broader engine runs require explicit coverage and recorded permission where applicable. Arc01's [real build/dist gate](arc01-compatibility-baseline/arc-plan.md#real-libhtmx-build-and-dist-gate) establishes actual generated entrypoints and import/effect boundaries. |
+| What needs a compiler change | Reproduce it on the chosen real compiler and through the relevant staged consumer before opening or reviving a dependency. Keep exported ADT and console adoption conditional on actual v4 call sites. Scope pure source inspection, compiler witnesses and cross-browser evidence separately. |
+
+The public contract includes host-observable safety defaults, including
+expression/script settings, request-origin policy and history behavior.
+Keep those rows connected to their actual browser observations. The standalone
+consumer exercises ordinary traffic and lifecycle behavior on loopback.
+
 ## Roadmap
 
 | Arc | Deliverable | Actual prerequisite | Status |
@@ -162,6 +181,12 @@ must demonstrate both core/live and core/SSE/live.
 | Usable core request and swap (Arc09) | A standalone Lykn example runs a native request using mutable v4 context, explicit inheritance and real response handling in the staged ESM and classic distributions. Include success, cancellation, default error swaps and the relevant headers. |
 | Extension host and remaining core (Arc09) | Deliver actual request/response interception, lifecycle and cleanup used by SSE. Continue the full core census covering triggers, controls, synchronization, history, morphing, OOB/partials and public API. |
 | SSE opt-in and composition (Arc04/05) | The standalone example consumes staged core and SSE, exercises a streamed request and a persistent connection, and verifies named events, HTML swaps, reconnect/replay and cleanup. Check the core-only graph and all selected delivery forms. |
+
+Proceed with [Arc01 Slice01](arc01-compatibility-baseline/slice01-upstream-contract/slice-plan.md)
+as the next assignment. Its contract matrix distinguishes static evidence,
+future native oracles and explicit owner decisions. Slice02 selects its
+bounded probes from those rows. Arc09 and Arc04 use the accepted inventory
+and feasibility evidence to write their first implementation slices.
 
 ## Downstream application ownership and handoff
 
@@ -198,6 +223,11 @@ Human project acceptance, release-version selection, registry publication and
 remote Git actions remain separate decisions.
 
 ## Version history
+
+- 2026-12-15 v1.43 — Expand the 4.0.2 handoff from Arc01's planning assessment.
+  Record the scoped registry comparison, browser/oracle decisions, actual
+  package gate and explicit Arc09-to-Arc04 entry conditions. Detail the next
+  inventory slice while preserving the historical v2 close records.
 
 - 2026-12-15 v1.42 — Reconcile the published 4.0.2 decision in `093528b9`
   with the local v1.41 v2 lineage. Preserve existing Arc03, Arc07 and Arc08

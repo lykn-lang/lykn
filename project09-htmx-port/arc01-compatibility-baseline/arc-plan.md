@@ -1,7 +1,7 @@
 ---
 project: project09-htmx-port
 status: preparation
-version: "1.4"
+version: "1.5"
 ---
 
 # Compatibility baseline
@@ -17,8 +17,8 @@ This arc remains open. Its former 2.0.11/SSE 2.2.4 baseline is superseded for
 future execution by the Operator's 2026-12-15 decision. Preserve original
 prompts and v2 evidence. Arc02's bounded v2 completion is valid history, not
 proof of this arc's v4 rows. The prepared Slice01 `cc-prompt.md` is historical
-and not the current execution assignment; a new prompt is required before CC
-starts under the revised contract.
+and belongs to the independently closed v2 inventory. There is no issued v4
+execution assignment.
 
 The [research seed](slice01-upstream-contract/artifacts/htmx-4.0.2-retarget-research.md)
 provides exact-release source findings and selected hashes. It is retained
@@ -31,7 +31,13 @@ browser feasibility requirements.
 | Slice | Outcome | Required input |
 | --- | --- | --- |
 | [01 Upstream contract](slice01-upstream-contract/slice-plan.md) | Frozen core/SSE release and test/distribution matrix, live inventory, and decisions on v2 reuse, host APIs and package delivery | Exact 4.0.2 tree, research seed, current Lykn source and Arc02/03 records |
-| 02 Reference and feasibility proof | Actual upstream v4 reference plus bounded surface-Lykn Fetch/context/stream/registration/package specimens | Accepted relevant Slice01 rows; explicit runtime probe scope and allowed harness recipe |
+| [02 Reference and feasibility proof](slice02-reference-and-feasibility/slice-plan.md) | Actual upstream v4 reference plus bounded surface-Lykn Fetch/context/stream/registration/package specimens | Accepted relevant Slice01 rows; explicit runtime probe scope and allowed harness recipe. Linked closure is v2 history. |
+
+The [assessment](slice01-upstream-contract/artifacts/htmx-4.0.2-plan-assessment.md)
+narrows the key unknowns to complete input identity, public-oracle coverage,
+browser reach, and package and compiler interop. Slice01 freezes the
+requirements and proposes the exact probes. Slice02 exercises a representative
+set and reports any host/compiler blocker with its affected rows.
 
 For Slice02, prove an ordinary same-origin native request, mutable v4 request
 context, cancellation and DOM swap using real HTTP/browser APIs. Then prove a
@@ -56,10 +62,36 @@ compiler/package finding with owner and re-entry condition.
 
 Use the same frozen upstream assets and fixtures on the agreed browser matrix.
 The exact release's source-level unit tests expose internal methods hidden by
-its distribution build; decide a public-equivalent mapping rather than require
-the Lykn runtime to publish those private test seams. Existing fetch-mocked
-tests remain useful algorithmic oracles; real network/DOM/history/stream
-observations must substantiate their respective boundary claims.
+its distribution build. Map them to public observations where feasible and
+retain any irreducible invariant with an explicit owner. Tests that substitute
+Fetch inform the contract by source inspection. Boundary evidence comes from
+real network, DOM, history and stream observations. Choose the smallest
+discriminating set for Slice02 and retain the unexercised rows with their owners.
+
+## Real lib/htmx build and dist gate
+
+Slice02 re-establishes this gate for the selected v4 compiler and package
+shape. Pin the clean compiler revision, actual binary identity and tool
+versions. Exercise real `lykn build` and `lykn dist` on a bounded source
+member at `lib/htmx`. Record actual artifact paths, exports and declarations.
+From a fresh consumer, resolve the generated package and its sibling modules
+using the intended entrypoints. Keep a staged package present in the no-import,
+root-only and root/SSE comparisons. Inspect resolved graphs, retained output
+where applicable, and runtime effects. Use an isolated broken sibling or
+export as a discriminating resolution check. Extend the live graph only in
+Arc10.
+
+Show root ESM can be imported without browser globals, then observe actual
+browser activation and the classic global separately. Compare extension load
+order and repeated registration on the chosen package forms, including whether
+both forms address the same host instance when mixed loading is supported.
+Use real staged/browser assets and declaration consumers. A working scratch
+import or a manifest spelling alone leaves the corresponding gate open.
+
+The [historical v2 reproduction](slice02-reference-and-feasibility/artifacts/reproduction.md)
+is a reusable recipe and records its own distribution limitations. Carry those
+limitations forward as questions on the selected compiler and package forms.
+Arc05 repeats the gate for the assembled delivery, and Arc10 extends it to live.
 
 ## Exit and downstream contract
 
@@ -75,6 +107,10 @@ Lykn for helper/evidence logic; no Python execution is authorized. This update
 does not issue runtime probes or change product source.
 
 ## Version history
+
+- 2026-12-15 v1.5 — Arc01 Slice01 assessment distinguishes the verified
+  registry spot check from the complete manifest, restores the explicit real
+  build/dist gate, and defines the inventory-to-native-proof handoff.
 
 - 2026-12-15 v1.4 — Reconcile the retarget with the local v2 acceptance history.
   Use Arc09 for v4 core and Arc10 for live, and define the standalone browser

@@ -8,6 +8,11 @@ depends-on: [slice01-upstream-contract]
 
 # Reference and feasibility proof
 
+This is the closed v2 assignment. For the reopened Arc01, the
+[current arc plan](../arc-plan.md) defines the v4 feasibility boundary and
+[Slice01](../slice01-upstream-contract/slice-plan.md) supplies the next
+inventory and probe handoff. A v4 Slice02 amendment follows that inventory.
+
 Exercise the upstream core and SSE scripts and a small Lykn interop specimen
 against the same real loopback server in the in-app browser. Independently
 prove that a real `lib/htmx` source package can be built, staged and consumed.

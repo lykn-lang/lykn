@@ -2,7 +2,7 @@
 project: project09-htmx-port
 arc: arc01-compatibility-baseline
 status: preparation
-version: "1.4"
+version: "1.5"
 depends-on: []
 ---
 
@@ -10,19 +10,21 @@ depends-on: []
 
 Prepare a reproducible contract for **4.0.2 core and same-release SSE**, with
 hx-live's inputs and core dependencies identified separately for Arc10. Deliver
-the manifest/matrix and decisions needed to write bounded implementation
-assignments. The 2026-12-15 research/planning turn supplies a seed, not full
-slice completion or authority to run future feasibility experiments.
+the manifest, crosswalk and probe handoff that let Slice02 select a real
+reference substrate and let later arcs implement against a stable contract.
+The [planning assessment](artifacts/htmx-4.0.2-plan-assessment.md) supplies
+additional source evidence and names the remaining decisions.
 
 ## Decision and assignment history
 
-- Original `cc-prompt.md`: prepared v2 contract draft, awaiting issue; retained
-  unchanged. Superseded as an execution assignment by project plan v1.2.
+- Original `cc-prompt.md`: preserved v2 prompt. The [v2 closing report](closing-report.md)
+  and [independent static verification](crc-verification.md) record the
+  completed v2 inventory. Those outcomes and denominators remain v2 history.
 - 2026-12-15: Operator selected 4.0.2, core/SSE first, separate later hx-live;
   then took ownership of downstream application migration. This plan and ledger are amended.
 - **Current assignment:** no CC execution prompt issued. Prepare a distinct
   `cc-prompt-iteration01.md` if/when this slice is assigned, preserving the
-  original draft path. No runtime/source work follows merely from this plan.
+  original prompt path. No runtime/source work follows merely from this plan.
 
 ## Inputs
 
@@ -30,44 +32,61 @@ slice completion or authority to run future feasibility experiments.
 | --- | --- |
 | Active upstream | [4.0.2 exact tree](https://github.com/bigskysoftware/htmx/tree/b3ad39a947fe6ee48dd5e9958959e24964dac430): core, `src/ext/hx-sse.js`, later `src/ext/hx-live.js`, dist, declarations, notice, docs and tests |
 | Research seed | [Retarget research](artifacts/htmx-4.0.2-retarget-research.md); selected hashes reproduced locally, full inventory/runtime acceptance still open |
+| Published package | [Exact registry metadata](https://registry.npmjs.org/htmx.org/4.0.2) and tarball `dist.integrity`. [Planning byte check](artifacts/htmx-4.0.2-plan-assessment.md#what-the-assessment-verified) covers 14 selected files. |
 | Lykn implementation inspected | `.worktrees/0.6.x`, `release/0.6.x`, exact `6f1376bab66552972ce8e4a75d2811f081e75f3d`; re-pin at execution |
 | Retained v2 core | 2.0.11 `fa978b24e75fb03c137bf2cdae4fef0e711cf8a1`; official SSE 2.2.4; original Arc02 proof revisions stay as recorded |
 | Historical downstream application context | The original consumer used core 2.0.8 and SSE 2.2.4. Asset hashes and comparison limits are in the [v2 manifest](artifacts/manifest.md). The active control is the frozen 4.0.2 release. |
 
 ## Work and evidence
 
-1. Complete the release manifest: identity and SHA-256 of applicable sources,
-   built assets, declarations, notices, docs and tests; resolve source-to-dist
-   build transformations and release-tree versus published-package differences.
-   Selected release-tree hashes are already in the seed; do not report package
-   byte identity until compared. Pin browser/harness inputs for later runs.
-2. Reconcile required public behavior and upstream tests in both directions.
-   Include HCON/aliases/inheritance; native triggers and full grammar; controls,
-   encoding/validation; mutable context and callback receivers; concurrency,
-   abort/timeouts; headers/statuses; swaps/morph/preservation; OOB/partials;
-   history/boost; initialization, cleanup, scripts and extension API.
-3. Map SSE response interception, parser, event/replay/retry, visibility,
-   release and cleanup cases to actual core inputs and Arc04 ownership. Mark
-   whether observations are mocked, source-only or real browser/network.
-   Separate later live inventory, including scope and morph hooks, from the
-   core/SSE milestone. Do not turn excluded extension packages into translation
-   obligations merely because their tests appear in the release tree.
-4. Map the Arc02 and Arc03 evidence and follow-ups to v4 reuse, changed
-   expectations, removed or separately extended behavior, or pending proof.
-   Include the v2 prompt environment limit and the absent-`hx-params` failure
-   in shadow roots. For v4, verify shadow-root form collection through the
-   real request context and inspect the optional prompt extension as a
-   possible extension-host control. Preserve the compiler, ADT and consl
-   obligations with their existing owners.
-5. Resolve package/API forms, cold imports, browser extension registration,
-   useful declaration generation and tool-policy-compatible test reuse. Frame
-   concrete host/compiler questions for Slice02. Existing useful fixtures can
-   be adapted; avoid a new harness when the current one suffices.
-6. Define the standalone core/SSE consumer example and its exact acceptance
-   cells. Cover initialization and opt-in assets, a real request and fragment
-   swap, navigation refetch, ordinary error handling, and SSE connection
-   cleanup. Provide the corresponding template, header and event inventory to
-   downstream maintainers that use the package.
+| Order and rows | Deliverable | Required content |
+| --- | --- | --- |
+| 1 · HC-01 | `artifacts/v4-release-manifest.md` | Record the tag/peeled commit, tarball SRI and SHA-256, license/notices, exact source and installed/browser artifacts, declaration and metadata inputs, runner configuration, lockfiles, fixtures, and versioned docs. Group large sets by Git tree identity with a reproducible path list. For each relevant dist file, record path, mode, hash and comparison against the registry, or explain the missing comparison. Record the source-to-dist recipe and any static differences, including the classic/private rewrite, ESM default/global adapter, extension copy/minification, and declaration forwarding. Separate out release contents outside selected scope. |
+| 2 · HC-02 and HC-05 | `artifacts/v4-contract-matrix.md` with a reproducible case index if needed | Assign stable requirement IDs. For each, record upstream locator, observable contract, type/docs alignment, case IDs, proof needed, target arc and status. Map each configured and applicable manual case back to a requirement or exclusion. Include source-only internal seams and substitute-Fetch cases with their public/native analog or a specific open question. Record retained Arc02/03 fixtures and follow-ups as reusable with a new oracle, changed, removed, separately owned, or unresolved. |
+| 3 · HC-04 and HC-06 | `artifacts/v4-feasibility-handoff.md` | Choose representative Slice02 sentinels from the matrix, with exact upstream assets, observation and failure discriminator. Propose an in-app browser route, current compiler candidate, real build/dist commands, import and registration variants, viable fixture reuse, and an owner/re-entry condition for each open decision. Supply the generic standalone consumer's minimum acceptance cells to Arc05. |
+
+The matrix covers HCON, aliases and explicit inheritance; trigger grammar and
+native events; form controls, encoding, validation and shadow DOM; mutable
+context and event phases; concurrency and abort/timeout; headers and status
+defaults; swaps, morph/preservation, OOB and partials; boost/history refetch;
+initialization, cleanup, script policy, and the public and extension APIs.
+For SSE include ordinary request streams and persistent connections, response
+takeover/release, parser boundaries, async handlers, retry/replay and visibility
+and cleanup. Capture live's interface, tests and core hook dependencies under
+Arc10. Account for other extensions in the upstream corpus and identify useful
+unmodified host controls. Give excluded translations an explicit scope reason.
+
+Derive the corpus from the pinned runner and tracked tree, then account for
+runner support and relevant manual flows separately. Reconcile, per population,
+every path and each statically enumerated case with its recorded disposition.
+List skips, generated/conditional cases and ambiguous nested observations
+explicitly. Give unresolved dynamic populations a locator and how their
+denominator will be established. Retain the distinction between declarations,
+assertions and executed outcomes. Check both that every requirement has an
+oracle or an owned gap and that every scoped case has a reverse disposition.
+
+Label evidence as source inspection, an already recorded runtime observation,
+or a proposed runtime probe. For conflicting sources, name each versioned
+witness and the needed decision. Prefer verified dist for runtime outcomes,
+frozen source and runner for implementation/test provenance, and versioned
+types/docs for the declared interface. Record the conflict instead of
+silently porting a behavior from the current website.
+
+Use these four families to size the handoff. The frozen matrix determines
+exact assertions and which modes exercise each family.
+
+| Sentinel for Slice02 | Observable discriminator |
+| --- | --- |
+| Native request and response | A listener mutates the live request context before encode, a real server records the changed request, and the selected fragment swaps while a sibling stays put. Include cancellation and a real error response. |
+| Abort and history refetch | Hold an older HTTP response while a replacement proceeds. Observe actual cancellation and that the late response cannot overwrite it. Use browser navigation and server records to distinguish full resource refetch from a cached or fragment-only result. |
+| Stream and ownership | In a finite streamed request, observe a message before EOF and distinguish request release from transport completion. In a persistent connection, observe named dispatch versus unnamed swap, cursor/reconnect behavior, and termination after removal or close. |
+| Runtime and package interop | Compile small Lykn specimens for mutable host references, callback receivers, promises/finalization and a readable stream. Exercise cold ESM, classic global, browser registration and a miswired package control through the [real build/dist gate](../arc-plan.md#real-libhtmx-build-and-dist-gate). |
+
+Carry over the v2 prompt limitation as environment history because v4 prompt
+is an optional extension outside translation scope. Carry over the old
+shadow-root filter failure as a v4 native form-collection/context question.
+Forward relevant compiler, ADT and consl dependencies to their existing owners
+with a concrete v4 caller or triggering condition.
 
 Downstream maintainers can use the research handoff to check their own
 migrations. Arc01 verifies the inventory and standalone contract.
@@ -75,21 +94,34 @@ See the [approved package direction](../../../project07-core-library-research/pr
 
 ## Artifacts, verification and stop conditions
 
-Use this slice's established `artifacts/` home. The retained research seed
-serves the retarget decision and implementation design; the eventual manifest
-and matrix serve complete parity reconciliation. Reuse existing records and
-upstream paths instead of duplicating payloads. A manifest/matrix may be
-combined when traceability stays clear.
+Use the existing `artifacts/` home and preserve v2 receipts, prompts and
+checklists. Return the three deliverables with a ledger walk and the exact
+reproduction inputs. An independent reviewer reruns identity/hash checks,
+reconciles both population directions, and traces representative core, SSE,
+live and excluded-extension rows into the matrix and probe handoff. Inspect
+every unresolved applicability or oracle decision before opening dependent
+work. A planning or filesystem check does not execute the upstream suite.
 
-An independent reviewer rechecks release identities, inventory population,
-ownership and unresolved decisions against the [ledger](ledger.md). Stop a
-dependent assignment on conflicting identities, a missing oracle or unresolved
-tool/host policy; record the exact owner and re-entry condition. No slice close
-is claimed by this update. Runtime probes and source translation need their
-own issued scope. Research helper/JSON/validator logic must be surface Lykn;
-native CLI is direct invocation only; **no Python execution is authorized**.
+Proposed execution scope is one frozen release tree and one matching
+registry package, the retained Project09 v2 records and a clean Lykn source
+pin. Use read-only inspection and repeatable identity/accounting commands.
+Stop affected rows on conflicting release identities, a missing required
+oracle or an unresolved tool/host policy. Log the exact evidence, owner,
+dependent work and re-entry condition. Unrelated rows can proceed. Keep
+separate permission for runtime experiments, alternate browsers and source
+translation. The slice produces plans and research evidence only.
+
+Use surface Lykn for any new helper, JSON, orchestration, validation or
+evidence-processing logic. Native shell/CLI is for direct invocation and
+simple filesystem lifecycle. No Python execution is permitted. Upstream
+recipes are inspection inputs. Preserve source-only checks as such and use
+genuine HTTP/browser observations later for runtime acceptance.
 
 ## Version history
+
+- 2026-12-15 v1.5 — Detail the 4.0.2 execution sequence, explicit denominator
+  and reverse mapping, evidence paths, native sentinel handoff and review.
+  Correct the status of the preserved v2 close. No v4 prompt has been issued.
 
 - 2026-12-15 v1.4 — Retain Arc02/03 v2 evidence and pin v4 proof ownership.
   Add a standalone public consumer example and classify the former prompt
