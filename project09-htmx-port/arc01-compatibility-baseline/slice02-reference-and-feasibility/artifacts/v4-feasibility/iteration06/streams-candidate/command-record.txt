@@ -1,0 +1,33 @@
+Iteration06 C stream fixture preparation record
+
+Owned candidate: /private/tmp/lykn-p09-v4-s02-streams.iteration06.20261216/source-workspace
+Compiler: /private/tmp/lykn-p09-v4-s02-cc.20261216/target/lykn/compiler-c12e0da/debug/lykn
+Compiler SHA-256: 0691ccafa38fbfdd188d7b1f70c8a7f76f9d0ec5ff3a379d06d2542b317d3dbc
+Deno: /private/tmp/lykn-p09-s01-tools.ehSZ5Z/deno (Deno 2.9.6)
+Deno SHA-256: b3ac3bd206e48c26026cadd80c1367e96c149f9c66130952382a642b09fa8a71
+DENO_DIR: /private/tmp/lykn-p09-v4-s02-streams.iteration06-deno-cache
+
+Commands in candidate cwd (full executable paths):
+1. /private/tmp/lykn-p09-v4-s02-cc.20261216/target/lykn/compiler-c12e0da/debug/lykn fmt -w fixture/streams-observer.lykn fixture/server-streams.lykn — exit 0; both formatted.
+2. /private/tmp/lykn-p09-v4-s02-cc.20261216/target/lykn/compiler-c12e0da/debug/lykn check fixture/streams-observer.lykn — exit 0; 65 top-level expressions.
+3. /private/tmp/lykn-p09-v4-s02-cc.20261216/target/lykn/compiler-c12e0da/debug/lykn check fixture/server-streams.lykn — exit 0; 27 top-level expressions.
+4. /private/tmp/lykn-p09-v4-s02-cc.20261216/target/lykn/compiler-c12e0da/debug/lykn lint fixture/ — exit 0; no findings (6 files).
+5. rm -rf target/lykn/build target/lykn/dist — exit 0; only owned candidate output trees removed.
+6. /private/tmp/lykn-p09-v4-s02-cc.20261216/target/lykn/compiler-c12e0da/debug/lykn build — exit 0; htmx-feasibility and htmx-fixture built.
+7. /private/tmp/lykn-p09-v4-s02-cc.20261216/target/lykn/compiler-c12e0da/debug/lykn dist — exit 0; htmx-feasibility and htmx-fixture staged.
+8. /private/tmp/lykn-p09-s01-tools.ehSZ5Z/deno check --lock=/private/tmp/lykn-p09-v4-s02-streams.iteration06.deno.lock target/lykn/build/htmx-fixture/server-streams.js — exit 0.
+9. Same deno check command for target/lykn/build/htmx-fixture/streams-observer.js — exit 0.
+10. Same deno check command for target/lykn/build/htmx-fixture/streams-classic-entry.js — exit 0.
+11. Same deno check command for target/lykn/build/htmx-fixture/streams-esm-entry.js — exit 1, TS2307: browser-origin import file:///assets/htmx.esm.js is not a local filesystem module.
+12–15. Same four deno check commands for target/lykn/dist/htmx-fixture — server-streams, observer and classic exit 0; ESM entry exit 1 with the same TS2307 browser-origin filesystem-resolution limitation.
+
+No Deno lock file was created in the candidate or at the explicit external lock path. No server or browser was started. No authored JavaScript, TypeScript, Python, Node program, shell helper, mock or fake host was used. Exact upstream assets remain external and unmodified.
+
+Emission review inspected generated observer, entries, and server-streams. Confirmed close-stream is excluded from pending before drain (no self-deadlock); release order comparison dereferences releaseAfterOrder.value; deadline sentinels are checked; named-check and hx:release native target/detail/order are correlated before generic event acknowledgement; cursor/Accept observations are checked before Finish enable; event receipt/ACK work is tracked and drained; cleanup checks seven actual removals and disconnected source before completion ACK; route Map has exact method/path mappings and explicit 404; server frames are real ReadableStream writes, including separate C3/A9 cafe bytes and the NUL-containing id frame. Generated dist was checked to preserve compiled server/observer/entries and package metadata.
+
+The ESM TS2307 result is an explicitly retained local-Deno limitation, not evidence of browser module-load success. Served-HTTP module URL and all live behavior remain for independent CRC/released browser review.
+
+Earlier preparation observations retained for provenance:
+- An initial observer source check found an unterminated form at source line 575; it was repaired before the final formatting/check/build/dist sequence above.
+- An attempted Deno invocation with --lock-write exited 1 because this pinned Deno has no such flag. The supported --lock=<path> form was then used; it created no lock file.
+- A read-only check of the iteration05 candidate manifest was once run from iteration06's source cwd, so its relative paths failed to resolve. It made no changes. The final manifest checks above run from the correct iteration06 source cwd.
