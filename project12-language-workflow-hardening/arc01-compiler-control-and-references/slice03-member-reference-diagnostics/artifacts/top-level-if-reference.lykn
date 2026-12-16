@@ -1,0 +1,4 @@
+(bind person (obj :profile (obj :name "Ada")))
+(bind display-name person:profile:name)
+(if (not (= display-name "Ada"))
+  (throw (new Error "Unexpected name")))

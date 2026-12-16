@@ -1,5 +1,15 @@
 # Arc03 ledger
 
+## Dated receiving queue — 2026-12-16
+
+This is a concrete residual under existing A3-04/D-2609-UNUS, received from
+Project12 Arc01 S03 Book controls. It opens no implementation/research trial,
+adds no generic walker authority and changes none of the eight arc criteria.
+
+| Queue ID | Residual and retained input | Evidence/state | Re-entry trigger | Status |
+| --- | --- | --- | --- | --- |
+| UNUS-IF-01 | Plain binding read only inside top-level if is still reported unused; [exact four-line witness](../../project12-language-workflow-hardening/arc01-compiler-control-and-references/slice03-member-reference-diagnostics/artifacts/top-level-if-reference.lykn) | CDC independently reproduced on native97e959a4: compile0, unused person1:1 and display-name2:1, execution0. P12's receiver repair removes person only (CC attested; final independent after proof owed). [P12 boundary review](../../project12-language-workflow-hardening/arc01-compiler-control-and-references/slice03-member-reference-diagnostics/slice-plan.md#residual-boundary-review--2026-12-16) | Before claiming wider UNUS repaired, reproduce exact source on pinned current native compiler, design grammar-owned top-level structural reference traversal with binding/property/nearest-scope negatives, and obtain a bounded source/Book assignment plus independent full verification. Do not suppress/rename the used binding. | open; A3-04 retains ownership |
+
 2026-09-14 CDC: [Slice08 partial review](slice08-document-route-design/cdc-verification.md)
 verifies DR-02/03/05. DR-01/04 and A3-08 remain open for licence and final
 bootstrap-scope/authority review. All arc rows are unchanged; no route proof,
