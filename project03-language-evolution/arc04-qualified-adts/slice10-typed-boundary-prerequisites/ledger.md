@@ -115,6 +115,8 @@ projection in the selected clause from published `67f0e90d`.
 accepts `d7ab04f4` on the published task branch, including competing
 dispatch and selected binding immutability. Wider geometry and
 unproved binding roles remain open under TB-02.
+The [selected-clause release promotion](artifacts/release-multi-clause-iterator-promotion.md)
+published `d7ab04f4` with all six hosted jobs green.
 
 [Delivery 27](cc-prompt-iteration27.md) opens the fixed positional
 typed discard inside the ordinary iterator projection from

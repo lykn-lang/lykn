@@ -3,7 +3,7 @@ project: project03-language-evolution
 arc: arc04-qualified-adts
 slice: slice10-typed-boundary-prerequisites
 status: active
-version: "1.49"
+version: "1.50"
 depends-on: [slice08-native-resolved-owner-case-unit, slice09-public-resolved-owner-case-unit]
 ---
 
@@ -251,6 +251,8 @@ accepts `d7ab04f4` on the published task branch. Independent replay
 confirms the captured guard value, selected-clause isolation,
 dispatch, and held shape controls. Wider iterator geometry and
 unproved binding roles remain open under TB-02.
+The [release promotion](artifacts/release-multi-clause-iterator-promotion.md)
+published `d7ab04f4` with all six hosted jobs green.
 
 [Delivery 27](cc-prompt-iteration27.md) opens one fixed typed
 positional discard in the bounded iterator formal of an ordinary
