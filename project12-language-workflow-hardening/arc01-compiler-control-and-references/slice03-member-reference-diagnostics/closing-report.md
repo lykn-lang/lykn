@@ -127,3 +127,36 @@ publication or integration was added. The broader UNUS population remains open.
 CDC owns independent review, integration and all remote receipts. I yield both
 task trees, indexes and build outputs clean at the commits above and will make
 no further writes or builds during review.
+
+## Iteration02 proposed Book-only return — 2026-12-16
+
+Assignment cc-prompt-iteration02.md, refinement 2/5, OpenAI gpt-6-luna high.
+The complete three Book lessons, current plan/ledger and iteration01 were read
+before the recorded intake and edit. Source remains the CDC-owned
+c1b83f6447b218b747432f16ab1e0fb44c5e91d0. Book is now
+5359e91c8ff0d4e85af7b4a315ff7eb8a3eb4c68 on
+codex/p12-a01-s03-readfirst-book. Both are clean at yield. Only the colon
+lesson's description of successive property selection changed in this pass.
+
+| Row | Current disposition |
+| --- | --- |
+| S03-01 | Retained iteration01 native original and Ada execution evidence at unchanged c1b. |
+| S03-02 | Retained native and public/browser/JSON/cold receiver-route evidence at c1b. |
+| S03-03 | Retained native property, key, scope and namespace controls at c1b. |
+| S03-04 | Retained full composition checks, independently rerun by CDC at c1b. |
+| S03-05 | Retained source gates and committed citation, with CDC's fresh full source gate. No source rebuild by CC in iteration02. |
+| S03-06 | Fresh precise chain explanation reviewed with the complete three-page context. Other Book teaching is unchanged. |
+| S03-07 | Fresh 12/12 fences, zero skipped, six native checked/stripped runs and genuine warning/check controls. Normal HTML/EPUB and 15 Book tool tests passed. Rendered files and navigation inspected. |
+| S03-08 | HELD. The initial late intake remains historical. Iteration01 overwrote the initial rendered HTML/EPUB at target/p12-a01/s03/book. No original rendered copy is known. Operator disposition and independent assessment remain pending. |
+| S03-09 | Pending CDC integration, normal push/readback and actual CI/publication. |
+| S03-10 | Pending CDC planning synchronization and remote readback. |
+
+The initial logs, controls, refs, reports and witness remain. Current s03/book
+contains iteration01 regenerated output. Original rendered byte identity is
+unestablished. Iteration02 outputs are isolated under target/p12-a01/s03/
+reexecution02/, with the normal formats under its book directory. Mermaid
+reported its 0.5.0 build against mdBook 0.5.4. No browser visual review was
+performed. Detailed commands and observations are in artifacts/cc-evidence.md.
+No source changes, integration, publication or waiver occurred in this pass.
+I yield the clean Book tree, index and build outputs. No further writes or
+builds will be performed during independent review.
