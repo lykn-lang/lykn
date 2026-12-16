@@ -2,7 +2,7 @@
 project: project09-htmx-port
 arc: arc01-compatibility-baseline
 status: active
-version: "1.7"
+version: "1.8"
 depends-on: []
 ---
 
@@ -22,8 +22,8 @@ additional source evidence and names the remaining decisions.
   completed v2 inventory. Those outcomes and denominators remain v2 history.
 - 2026-12-15: Operator selected 4.0.2, core/SSE first, separate later hx-live;
   then took ownership of downstream application migration. This plan and ledger are amended.
-- **Current assignment:** [v4 correction iteration02](cc-prompt-iteration02.md),
-  issued after the complete first independent review. Original v4 iteration01
+- **Current assignment:** [v4 correction iteration03](cc-prompt-iteration03.md),
+  issued 2026-12-16 after independent rejection of a85b7e97. Original v4 iteration01
   was issued 2026-12-15 after the Operator requested the 4.0.2 plan push and
   Autonomous Slice01. The plan push remains `d8327bb2`.
   This turn ends after an independently reviewed, locally committed Slice01
@@ -168,6 +168,11 @@ genuine HTTP/browser observations later for runtime acceptance.
 
 ## Version history
 
+- 2026-12-16 v1.8 — Preserve a85b7e97 and its failed correction review;
+  issue iteration03 for the native HF-02 oracles, exact sibling-consumer
+  layout, one private-symbol omission, query ordering and current handoff
+  authority. No runtime or source scope added, no evidence/budget reset.
+
 - 2026-12-15 v1.7 — Preserve rejected first candidate095f350a and the fresh
   CRC first/completion review; issue iteration02 for F1–F10 without source or
   runtime work, acceptance reduction, push or Slice02 dispatch.
@@ -245,3 +250,16 @@ return; no iteration or evidence-strength reset.
   independent review too. All HC work remains open pending the verdict; S02 is
   prepared/unissued/unexecuted. The untracked candidate-build/dist files belong
   to the unrelated desktop checkout; release/0.6.x remains clean at c12e0da.
+
+### Correction re-entry — 2026-12-16
+
+CRC independently rejected a85b7e97 under directive02. F1–F10 are largely
+repaired, with unchanged identity/corpus/v2 evidence explicitly retained;
+C1 native HF-02 recipes, C2 consumer cwd/config/source coherence, C3 missing
+__buildIdentifier mapping and skip-query ordering keep HC-02/04/06 open.
+The full correction review and current-versus-historical intake clarification
+remain in crc-verification.md. Iteration03 is the second v4 corrective pass;
+all prior returns and both numbered assignments stay preserved. Same CC/CRC
+and scratch separation; five completion rows stay open, HC-03 no-op retained,
+S02 prepared/unissued/unexecuted. Existing dated December15 records are not
+redated after the environment rollover.
