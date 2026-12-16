@@ -1,0 +1,2 @@
+(import "../htmx.esm.js" htmx)
+(console:log htmx:version)

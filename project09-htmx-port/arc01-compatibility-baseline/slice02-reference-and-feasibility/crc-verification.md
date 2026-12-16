@@ -403,3 +403,24 @@ The first snapshot's generated observer had additional mis-emitted request/sourc
 ## Remaining scope
 
 This Stage B candidate includes request/cancel/error, race and history routes but no runtime SSE probe. No browser/runtime outcome is claimed for classic or ESM activation, event order, actual cancellation absence, real error behavior, request/body mutation, retarget/swap outcome, race replacement/abort, history refetch or browser receipts. HF-01/HF-04 remain open, and HF-03 still needs CRC reproduction of the final full workspace. Any corrected work must live in a new CDC-issued owned root and arrive as an immutable source/output/upstream manifest before CRC review or root browser handoff. No fixes were made by CRC.
+
+## V4 iteration04 independent cold-import limitation
+
+CRC independently compiled a surface-Lykn default import/version read against
+an exact copied upstream ESM asset, using the verified real CC compiler and
+Deno2.9.6 without globals or shims. Compilation exited0; actual Deno import
+exited1 with ReferenceError window is not defined at upstream initializer136,
+before the version read. The first wrong relative-path attempt was separately
+preserved and is not the cold-import observation. This does not contradict the
+passing marker-package cold import or prove browser ESM failure.
+
+The unchanged [reviewer report](artifacts/v4-feasibility/iteration04/cold-upstream-esm/cold-esm-source-home-check.md)
+(SHA-256 77a6cbd97c98dedb9ab8df08f44f6821d7c76c95cfe6923ae3f2654dac112b99)
+contains exact source/tool/asset IDs, cwd/commands and actual error. Surface
+sources, both actual stderr/exit pairs, corrected compile exit and original
+scratch manifest are retained beside it. The manifest describes its original
+scratch context, not a portable canonical bundle; generated JS, copied asset,
+empty stdout and version files remain there. CDC independently verified all
+23 listed manifest entries. HF-04 stays open for browser/package cells; this
+observed cold-upstream limit is owned by Arc05 delivery design/re-entry with
+unshimmed actual package proof, not an upstream or compiler fix assignment.
