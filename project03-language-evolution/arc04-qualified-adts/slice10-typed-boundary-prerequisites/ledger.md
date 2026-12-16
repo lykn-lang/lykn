@@ -7,6 +7,9 @@ output remain with that evidence. The mechanism proof covers the tested live
 leaf binding and call-time body-var seed. The published generator delivery
 and remaining TB-02 obligations are recorded below.
 
+The [published-release replay](artifacts/release-generator-live-binding-replay.md)
+matches the fixed mechanism and binding oracles on both emitters at `b131ac88`.
+
 Opened 2026-12-14 from published release `7a5db687`.
 [Plan](slice-plan.md) · [Initial CC prompt](cc-prompt.md)
 
