@@ -2,7 +2,7 @@
 project: project09-htmx-port
 arc: arc01-compatibility-baseline
 status: active
-version: "1.9"
+version: "1.10"
 depends-on: [slice01-upstream-contract]
 ---
 
@@ -142,7 +142,8 @@ integration, push or publication. Existing five-refinement cap remains.
 | --- | --- | --- |
 | CDC | `/root/htmx_v4_cdc` | Requested GPT-6.1 Sol/high; canonical Project09 mutation/index owner |
 | CC, iterations01–02 | `/root/htmx_v4_cdc/v4_feasibility_cc` | Explicit GPT-6 Luna/high dispatch; now quiescent, prior roots preserved |
-| CC, current | `/root/htmx_v4_cdc/v4_feasibility_cc_fresh` | Explicit GPT-6 Luna/high dispatch; new owned iteration04 scratch; same model/effort approval |
+| CC, request and race/history | `/root/htmx_v4_cdc/v4_feasibility_cc_fresh` | Explicit GPT-6 Luna/high dispatch; new owned iteration04 scratch; same model/effort approval |
+| CC, finite/persistent streams | `/root/htmx_v4_cdc/v4_streams_cc` | Explicit GPT-6 Luna/high fork-none dispatch; distinct owned iteration04 stream root; no overlap or server authority |
 | CRC | `/root/htmx_v4_cdc/v4_feasibility_crc` | Explicit GPT-6 Luna/high dispatch; separate reviewer scratch and independent verification; no fixes |
 | Browser operator | `/root` | Exclusive fresh in-app-browser tabs, native observations and receipts |
 
@@ -191,6 +192,7 @@ or package acceptance. Actual compiler/browser proof requires fresh evidence.
 | 2026-12-16 | `cc-prompt-iteration02.md` | First v4 correction: source registration, bounded waits/cleanup/receipts, remaining original upstream work | Returned with partial native observations; emitted stream transition missing and distinct caller boundary unproved |
 | 2026-12-16 | `cc-prompt-iteration03.md` | Second v4 correction and fresh context: exact native repairs plus remaining original HF-01/HF-04 work | Returned: Stage B rejected before runtime after freeze overwrite; HF-02 independently accepted for frozen candidate03, HF-01/03/04 open; no scope, model-setting or budget reset |
 | 2026-12-16 | `cc-prompt-iteration04.md` | Third v4 correction: immutable roots, pure Lykn startup and complete native request/race/history/stream witnesses | Active; independent guard before server start; no scope/model/budget reset |
+| 2026-12-16 | `cc-prompt-iteration04-streams.md` | Planned parallel remaining stream batch under iteration04; independent writer/root and same approved model | Active; same refinement budget and CRC; first CC retains request/activation and race/history |
 
 Iteration01 native evidence is preserved under `artifacts/v4-feasibility/iteration01/`:
 source/config inputs reproduce the actual malformed registration; frozen manifest,
@@ -322,3 +324,9 @@ workspace/applicability and separate Arc01 composition gates remain due.
 
 - 2026-12-16 v1.9 — Reject overwritten Stage B before runtime, preserve current
   bytes plus explicit first-byte loss, and issue immutable-batch iteration04.
+
+- 2026-12-16 v1.10 — Dispatch the planned finite/persistent stream batch to
+  distinct approved Luna/high CC in [its explicit prompt](cc-prompt-iteration04-streams.md).
+  Existing CC retains request/activation and race/history; sole CRC remains
+  independent, root alone operates IAB, and no server starts before guard/release.
+  Parallel planned scope does not reset refinement count or reduce acceptance.

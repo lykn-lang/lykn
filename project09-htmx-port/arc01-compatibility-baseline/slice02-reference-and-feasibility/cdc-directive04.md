@@ -35,3 +35,12 @@ ctx.request.body is actual FormData before encoding. Native Headers remains
 appropriate for the observer's own receipt POST with literal Content-Type,
 as separately proved by HF-02. CC and CRC received this correction before the
 first batch source edit. The issued prompt is preserved; no criterion changes.
+
+## Planned parallel stream ownership
+
+The [stream batch prompt](cc-prompt-iteration04-streams.md), locally issued at
+198b34a1, dispatches `/root/htmx_v4_cdc/v4_streams_cc` explicitly GPT-6 Luna/high
+with fork-none into its own iteration04 stream root. The first CC keeps request/
+activation and race/history. One writer per root, same independent CRC, same
+criteria/count and sole root IAB owner. No concurrent port ownership or server
+start before guard/release. This is planned remaining scope, not a repair retry.
