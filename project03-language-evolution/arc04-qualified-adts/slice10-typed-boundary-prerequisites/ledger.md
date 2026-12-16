@@ -1,5 +1,10 @@
 # Typed guard and boundary prerequisites ledger
 
+[Delivery 28](cc-prompt-iteration28.md) opens the two-selection geometry
+for named synchronous generators and the paired Book §21.3 example.
+Acceptance requires replay of the [frozen witness](artifacts/two-selections-one-iterator-baseline.lykn)
+and the route and preservation checks in the delivery contract.
+
 The [parallel D19 mechanism proof](artifacts/generator-live-binding-proof.md)
 independently accepted the fixed named synchronous witness on release
 `c12e0da7` with the `a1145d81` writers. Its exact inputs, correction and
