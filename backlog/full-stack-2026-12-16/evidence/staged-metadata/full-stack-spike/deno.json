@@ -1,0 +1,12 @@
+{
+  "exports": "./mod.js",
+  "lint": {
+    "rules": {
+      "exclude": [
+        "no-slow-types"
+      ]
+    }
+  },
+  "name": "@full-stack-spike/full-stack-spike",
+  "version": "0.1.0"
+}

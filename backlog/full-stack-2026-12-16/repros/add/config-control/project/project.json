@@ -1,0 +1,7 @@
+{
+  "nodeModulesDir": "auto",
+  "imports": {
+    "@tursodatabase/database": "npm:@tursodatabase/database@0.8.4",
+    "@tursodatabase/database/": "npm:@tursodatabase/database@0.8.4/"
+  }
+}

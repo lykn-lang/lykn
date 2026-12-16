@@ -1,0 +1,7 @@
+3:1: warning: unused binding 'original'
+  suggestion: prefix with underscore: _original
+60:1: warning: unused binding 'manifest'
+  suggestion: prefix with underscore: _manifest
+67:1: warning: unused binding 'copies'
+  suggestion: prefix with underscore: _copies
+PASS preservation: 22 matching files and configuration symlink

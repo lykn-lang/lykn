@@ -1,0 +1,46 @@
+{
+  "workspace": [
+    "./packages/full-stack-spike"
+  ],
+  "nodeModulesDir": "auto",
+  "imports": {
+    "full-stack-spike/": "./target/lykn/build/full-stack-spike/",
+    "@tursodatabase/database": "npm:@tursodatabase/database@0.8.4",
+    "@tursodatabase/database/": "npm:@tursodatabase/database@0.8.4/"
+  },
+  "lint": {
+    "rules": {
+      "exclude": [
+        "no-slow-types"
+      ]
+    }
+  },
+  "tasks": {
+    "build": "./bin/lykn build",
+    "lint": "./bin/lykn lint packages/full-stack-spike",
+    "check": "./bin/lykn build && ./bin/lykn lint packages/full-stack-spike"
+  },
+  "lykn": {
+    "plugins": {
+      "version": 1,
+      "commands": [
+        {
+          "name": "pipeline-tools",
+          "summary": "Greet a person",
+          "provider": {
+            "kind": "lykn-project",
+            "project": "../pipeline-tools",
+            "package": "@your-scope/pipeline-tools",
+            "entrypoint": "./cli",
+            "runtimeArgs": [
+              "--no-prompt",
+              "--allow-env=LYKN,LYKN_PLUGIN_CONTEXT",
+              "--allow-read=../pipeline-tools/target/lykn/build/pipeline-tools/templates/greeting.txt"
+            ],
+            "buildPolicy": "existing"
+          }
+        }
+      ]
+    }
+  }
+}

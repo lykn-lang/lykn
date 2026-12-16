@@ -1,0 +1,7 @@
+2:1: warning: unused binding 'literal-headers'
+  suggestion: prefix with underscore: _literal-headers
+1:1: warning: unused binding 'keyword-headers'
+  suggestion: prefix with underscore: _keyword-headers
+keyword content-type: null
+keyword contenttype: text/plain
+literal content-type: text/plain

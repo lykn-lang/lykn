@@ -1,0 +1,2 @@
+../evidence/failures/minimal-guard-in-try.lykn: error: 6:5: error: if in expression position requires an else branch
+  suggestion: add an else branch, or restructure as a statement

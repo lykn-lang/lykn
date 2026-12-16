@@ -1,0 +1,5 @@
+error: SyntaxError: Expression expected
+  |
+3 |   const result__gensym0 = throw error;
+  |                           ~~~~~
+    at file:///Users/oubiwann/lab/lykn/mycelium/.worktrees/planning/project07-full-stack/artifacts/tools/target/lykn/spikes/02-full-stack/evidence/failures/minimal-tail-throw.js:3:27

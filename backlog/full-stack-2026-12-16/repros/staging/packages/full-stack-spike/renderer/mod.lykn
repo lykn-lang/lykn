@@ -1,0 +1,4 @@
+;; @lykn/mycl-html — server-side Hiccup-to-HTML renderer.
+
+(export (bind VERSION "0.1.1"))
+(export "./render.js" (names html))

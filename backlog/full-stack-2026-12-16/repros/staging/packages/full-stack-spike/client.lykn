@@ -1,0 +1,73 @@
+;; Browser-only entrypoint: no database, server, filesystem or secret imports.
+(bind form (document:query-selector "#note-form"))
+(bind input (document:query-selector "#title"))
+(bind list (document:query-selector "#notes"))
+(bind status (document:query-selector "#status"))
+(bind count (document:query-selector "#count"))
+(bind notes (cell #a()))
+
+(func show-error
+  :args (:any error)
+  :body (set! status:text-content (template "Request failed: " error:message)))
+
+(func require-ok
+  :args (:object response)
+  :returns :object
+  :body
+  (if (not response:ok) (throw (new Error "Request failed")))
+  response)
+
+(func render
+  :args ()
+  :body
+  (list:replace-children)
+  (for-of note (express notes)
+    (bind item (document:create-element "li"))
+    (set! item:text-content note:title)
+    (list:append item))
+  (bind current (express notes))
+  (set! count:text-content (template current:length " notes")))
+
+(async
+  (func refresh
+    :args ()
+    :body
+      (bind response (await (fetch "/api/notes")))
+      (require-ok response)
+      (reset! notes (await (response:json)))
+      (render)))
+
+(func request-refresh
+  :args ()
+  :body
+  (bind pending (refresh))
+  (pending:catch show-error))
+
+(async
+  (func submit-note
+    :args (:object event)
+    :returns :boolean
+    :body
+      (event:prevent-default)
+      (set! status:text-content "Saving…")
+      (try
+    (bind response (await (fetch "/api/notes"
+      (obj
+        :method "POST"
+        :headers (new Headers #a(#a("content-type" "application/json")))
+        :body (JSON:stringify (obj :title input:value))))))
+    (require-ok response)
+    (await (refresh))
+    (set! input:value "")
+    (set! status:text-content "Saved")
+    true
+    (catch error
+      (show-error error)
+      false))))
+
+(form:add-event-listener "submit" submit-note)
+
+(bind events (new EventSource "/events"))
+(events:add-event-listener "note" request-refresh)
+(window:add-event-listener "pagehide" (fn () (events:close)) (obj :once true))
+(request-refresh)

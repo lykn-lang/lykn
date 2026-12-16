@@ -1,0 +1,5 @@
+(bind keyword-headers (new Headers (obj :content-type "text/plain")))
+(bind literal-headers (new Headers #a(#a("Content-Type" "text/plain"))))
+(console:log "keyword content-type:" (keyword-headers:get "content-type"))
+(console:log "keyword contenttype:" (keyword-headers:get "contenttype"))
+(console:log "literal content-type:" (literal-headers:get "content-type"))
