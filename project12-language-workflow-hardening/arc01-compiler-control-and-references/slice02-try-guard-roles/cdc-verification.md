@@ -4,8 +4,8 @@
 implemented both repositories and yielded clean indexes/build outputs before
 CDC execution. Accepted local pair: source codex/p12-a01-source
 `97e959a45bef05baa45c78f06f752f09a44f8e8f`, Book codex/p12-a01-book
-`38061f2eae7391f39743f17a2e896d40acf919b3`. Integration rows09/10 remain
-pending until their actual receipts. This record distinguishes reproduction
+`38061f2eae7391f39743f17a2e896d40acf919b3`. All10/10 rows now close, with
+actual09/10 delivery receipts in the final addendum below. This record distinguishes reproduction
 from the preserved CC attestation in artifacts/cc-evidence.md.
 
 ## Review and correction
