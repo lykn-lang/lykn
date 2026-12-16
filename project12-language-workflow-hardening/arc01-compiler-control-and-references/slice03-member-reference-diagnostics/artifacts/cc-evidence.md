@@ -325,3 +325,88 @@ No required read remains identified. Conditional resolver/classifier and
 embedded materialization owners were read for the anticipated boundaries.
 Further dependent conditional reads will precede their use. CDC checkpoint
 review and explicit phase2 release are pending. CC stops here.
+
+## Iteration01 phase2 implementation and verification
+
+CDC released phase2 after the committed clean-S02 intake checkpoint beb919e0.
+I freshly ran `make fresh-artifacts` from source 97e959a4 before any source or
+Book edit. The original retained member-reference compiled with exit 0,
+warning `1:1: unused binding 'person'`, and ran as `Ada`. `check` reported OK
+on stderr with exit 0. `baseline-fresh.log`, `baseline-compile.stderr`,
+`baseline-check.stderr`, `baseline-runtime.stdout` and `baseline.js` preserve
+this observation in the source's ignored target/p12-a01/s03/reexecution01/.
+
+I independently implemented the private read projection in analysis/mod.rs.
+It uses ScopeTracker.reference for the first member segment, keeps plain
+names and spans, and separates unresolved syntax heads with as_form_head.
+The shared head adapter handles js:call/bind/eval/eq/typeof and kernel escapes.
+The js:bind non-atom fallback retains the ordinary js receiver, matching
+emit_js_interop. Standalone atoms and get operands are bounded to the actual
+read positions. No general kernel binding walker or runtime emitter changed.
+The source tests cover property-name negatives, computed keys, standalone
+and kernel get, optional threading, typed and sequential Let shadow spans,
+namespace syntax, actual js values/methods and the js:bind fallback. Native
+CLI coverage checks JS and kernel JSON stdout/file diagnostics and check's
+successful stderr OK without unused warnings. Runtime fixture verifies exact
+values, receiver/key/method trace order and array method receiver behavior.
+The Lykn harness exercises native checked/stripped, public, browser,
+serialized JSON and cold materialized compiler routes. The public compiler
+has no native unused analyzer, so the public routes verify runtime behavior.
+
+The retained original now compiles without stderr and prints `Ada`.
+The preserved top-level-if-reference witness now warns only about
+`display-name` at 2:1 and exits 0 at runtime. This is the existing raw
+structural-if gap assigned to P07 Arc03 UNUS-IF-01/A3-04. Its recorded
+re-entry trigger remains with CDC. The original Book draft and failure stay
+preserved. No broader structural repair or example substitution was used to
+hide the residual.
+
+Focused `cargo test -p lykn-lang --lib analysis::tests::member_` passed 2/2,
+and the interop test passed 1/1. `cargo test -p lykn-cli --test
+compile_validation_parity member_diagnostics -- --nocapture` passed 1/1 with
+four compile routes. Initial focused failures exposed an invalid Let fixture
+and an incorrect expectation that check prints on stdout. Both test inputs or
+assertions were corrected. An early runtime fixture used lexical `this` in
+an emitted arrow function and failed; the final fixture uses an ordinary
+receiver read and a built-in array method to test receiver identity. These
+failures and outputs remain in the ignored logs where captured. No compiler
+runtime emitter changes were made.
+
+`make check` initially failed formatting, then the sandbox denied a compiler
+subprocess with EPERM. An approved native rerun exposed the repository's
+mtime guard on stale release/debug executable copies after test-file edits.
+Scoped Cargo clean/rebuild of lykn release and lykn-cli debug restored actual
+fresh executable lineage. After tightening exact Let spans and kernel:get
+coverage, I ran cargo fmt, rebuilt debug with `cargo build -p lykn-cli --bin
+lykn`, then `make fresh-artifacts`. Final `make check` passed with 1,344
+language-library tests, 1,763 corpus tests (94 steps), 486 docs and the M6 cold
+embedded test. It includes the S01 abrupt, S02 guard, anonymous/tailtry and
+consumed-negative controls. `make test-publishing` passed against the final
+candidate. After the source commit, `make check-cited-paths` passed on 64
+documents with 601 historical citations. See make-check-last.log,
+test-publishing-last.log, fresh-final.log and cited-committed.log.
+
+The three Book lessons teach receiver versus property, variable versus data
+keys, and genuine compile warnings versus successful check. Candidate `lykn
+test --docs` with all three paths and `--fence lisp` selected 12 blocks across
+3 files, 0 skipped, 12 passed. Native checked/stripped example runs produced
+Ada twice for colon, Ada on each of three lines twice for get, and ready twice
+for CLI. Compile warned about name and unused respectively, and check
+reported OK without the unused warning. Normal `make build-mdbook
+PUBLISH_CONTENT=target/p12-a01/s03/book` and `make test-build` passed, with
+15 Book tool tests. Mermaid reported its build against mdBook 0.5.0 while
+running 0.5.4. I inspected the changed HTML and EPUB passages and navigation
+links/entries as rendered files. No browser screenshot or visual inspection
+was performed. Book logs and example outputs are under its ignored
+`target/p12-a01/s03/reexecution01/`.
+
+I used the original prompt, phase1 owners and retained evidence as inputs.
+I did not inspect or replay the old candidate patch. Original source 5228bb2c
+and Book c5f123d4 remain protected on their old branches. Source commit
+c1b83f6447b218b747432f16ab1e0fb44c5e91d0 is on
+codex/p12-a01-s03-readfirst-source. Book commit
+2946fd4ac003a2f606b7e668103b4541c0d131fa is on
+codex/p12-a01-s03-readfirst-book. Both have the required contiguous trailers.
+The first Book Git index attempt was denied by the sandbox, then the explicit
+local commit succeeded with tool approval for its shared Git metadata.
+No integration, push, publication, tag or release was performed.
