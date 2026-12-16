@@ -2054,3 +2054,155 @@ verify grouping without involving generators.
   compiler implementation, extra inquiry, remote ticket, integration or release.
   Establish intended object-expression/function-body lowering and exact backend
   applicability with real receipts before repair; retain original-input caveat.
+
+## Full-stack intake — 2026-12-16
+
+From Mycelium Project07, planning commit `c578864`. Native lang baseline:
+`release/0.6.x` at `c12e0da7373079be16b7f06a6cf45687a486242c`, Deno 2.9.6,
+macOS ARM64, Turso 0.8.4. [Handoff](full-stack-2026-12-16/handoff.md),
+[repros and evidence](full-stack-2026-12-16/README.md),
+[provenance and limits](full-stack-2026-12-16/provenance.md),
+[rerun exits](full-stack-2026-12-16/receipts.tsv).
+These are author reruns and preserved observations, not independent acceptance
+or repairs. No npm/Node executables or Elixir were used.
+
+### `D-2612-ADCF` — add's cache subprocess can select a different project config
+
+- **What:** `lykn add` edits root `project.json` but its `deno info` child does
+  not select that config. With the owning project set to `nodeModulesDir: auto`
+  and a deliberately constructed parent `deno.json` set to manual, add writes
+  the pins then exits 1. A local discovery symlink makes the same command pass.
+  The clean cached case also passes without a symlink; this is conditional.
+- **Where:** pinned source `crates/lykn-cli/src/add.rs:152-153`;
+  [controlled repro](full-stack-2026-12-16/repros/add/config-control/project/project.json)
+  and [failure](full-stack-2026-12-16/evidence/add-conflicting-discovery.log).
+- **How found:** `dogfooding`, followed by explicit config-selection controls.
+- **Guess:** Medium onboarding failure for native npm dependencies.
+- **Kind:** `bug` · **Status:** `open`.
+- **Owner:** unassigned CLI maintenance; select a concrete destination before
+  routing. DX01. The original failing stderr was not retained; the intake's
+  controlled failure is new evidence, not a relabelled original run.
+
+### `D-2612-DIST` — root-only runtime dependency mappings are absent after dist
+
+- **What:** the app uses a root Turso import added through `lykn add`;
+  `lykn dist` exits 0 but staged Deno imports omit Turso and npm dependencies
+  are empty. Running the entire relocated output fails resolving Turso before
+  native loading. The retained source workflow passed 35 assertions.
+- **Where:** pinned `crates/lykn-cli/src/dist.rs:1969,2079-2086`;
+  [source root](full-stack-2026-12-16/repros/staging/project.json),
+  [staged metadata](full-stack-2026-12-16/evidence/staged-metadata/project.json),
+  [relocated rerun](full-stack-2026-12-16/evidence/relocated-dist-recheck.log).
+- **How found:** `dogfooding`.
+- **Guess:** High for deployability of this successful development configuration.
+- **Kind:** `gap` · **Status:** `open`.
+- **Owner:** unassigned CLI/dependency-staging maintenance. DX02. Resolve package
+  versus app staging and root/package import ownership before choosing a repair;
+  no claim that all dist configurations fail or that native deployment is solved.
+
+### `D-2612-TGRD` — a non-tail no-else guard inside try is rejected as an expression
+
+- **What:** native check rejects `(if (not ok) (throw ...))` inside `try`, even
+  with a following `true` result and a catch returning false. Preserve the
+  intended statement/try contract while deciding whether this rejection is wrong.
+- **Where:** [six-line guard location](full-stack-2026-12-16/repros/compiler/minimal-guard-in-try.lykn)
+  line 6; [check rerun](full-stack-2026-12-16/evidence/guard-recheck.log).
+- **How found:** `probe`, reduced from application authoring failure.
+- **Guess:** Medium control-flow authoring obstacle.
+- **Kind:** `bug` candidate · **Status:** `open`.
+- **Owner:** unassigned compiler maintenance. DX03. Related `D-2608-W2HF`
+  concerns a genuinely expression-position no-else case, not automatically
+  this non-tail statement classification. No new repair assignment is inferred.
+
+### Supplement to `D-2609-JSCF` — typed tail throw, DX04
+
+At the intake's native baseline, the reduced
+[typed function](full-stack-2026-12-16/repros/compiler/minimal-tail-throw.lykn)
+ends in `(throw error)`. Its generated result assertion declares
+`const result__gensym0 = throw error;`; `lykn run` exits 1 with a syntax error
+before the intended Error can be thrown. [Original generated witness](full-stack-2026-12-16/evidence/minimal-tail-throw.generated.js.txt),
+[rerun](full-stack-2026-12-16/evidence/tail-throw-recheck.log).
+**How found:** `probe`. **Guess:** High correctness impact. Retain the existing
+open bug/owner; this is additional reduced evidence, not a duplicate ID or fix.
+
+### Supplement to `D-2609-UNUS` — member receiver false warning, DX05
+
+[Two-line source](full-stack-2026-12-16/repros/compiler/member-reference.lykn)
+binds person, then prints `person:name`. Native `lykn run` exits 0, warns person
+unused and prints Ada. [Log](full-stack-2026-12-16/evidence/member-reference.log).
+The original [preservation log](full-stack-2026-12-16/evidence/preservation-check.log)
+also warns about referenced helper inputs while passing 22 comparisons.
+**How found:** `probe`. **Guess:** Medium diagnostic trust impact. Existing bug
+remains open with its existing proposed owner. Root cause is untraced; do not
+suppress the warnings by renaming used bindings or duplicate the discovery.
+
+### `D-2612-NAPI` — native dependency setup lacks a clear scoped diagnostic recipe
+
+- **What:** loader fallback noise obscures an actual scoped FFI denial; native
+  resolution paths depend on effective config. The final workflow passes with
+  appropriate grants. Consider explaining resolved native library/config paths,
+  platform and missing grants before suggesting a generic package reinstall.
+- **Where:** [failed app attempt](full-stack-2026-12-16/evidence/workflow-attempt02.log)
+  includes `NotCapable` for the actual library; [passing workflow](full-stack-2026-12-16/evidence/workflow-validated.log).
+- **How found:** `dogfooding`.
+- **Guess:** Medium onboarding friction.
+- **Kind:** `gap` · **Status:** `open`.
+- **Owner:** unassigned CLI doctor/setup design. DX07. Third-party loader text
+  recommends npm; that was neither followed nor adopted. No Lykn native-runtime
+  bug, automatic permission grant, lifecycle-script policy or implemented doctor
+  feature is claimed. Distinct historical paths do not establish binary causation.
+
+### `D-2612-PTST` — generated plugin provider's testing pin needs compatibility evidence
+
+- **What:** the 0.6.0 host generates testing imports pinned to 0.5.2.
+  Creation/build/consumer dispatch pass; provider tests were not run.
+- **Where:** pinned source
+  `crates/lykn-cli/bundled/plugin-create/packages/plugin-create/templates/project.json:6-7`;
+  [generated config](full-stack-2026-12-16/repros/plugin/project.json).
+- **How found:** `dogfooding`.
+- **Guess:** Low until intended compatibility and actual provider tests are checked.
+- **Kind:** `gap` · **Status:** `open`.
+- **Owner:** unassigned CLI plugin-template maintenance. DX08. Treat this as a
+  verification question, not proof of incompatibility or authority to bump a pin.
+
+### `D-2612-BDIR` — book deployment page passes a directory to single-file compile
+
+- **What:** book chapter38 teaches `lykn compile --strip-assertions
+  packages/shortn-ui/ -o dist/`; same input shape exits 1, `Is a directory`.
+- **Where:** book commit `28d1e050a36a82c6ee5f4fc3f08737a522fae30d`,
+  `src/part8/chapter38/6-deploy.md:4`, [copied page](full-stack-2026-12-16/evidence/book-ch38-deploy.md);
+  [repro package](full-stack-2026-12-16/repros/book/packages/shortn-ui/mod.lykn),
+  [log](full-stack-2026-12-16/evidence/book-directory-compile.log).
+- **How found:** `dogfooding`, followed by minimal command replay.
+- **Guess:** Medium tutorial deployment blocker.
+- **Kind:** `bug` · **Status:** `open`.
+- **Owner:** proposed existing Project02 Arc16 / separate book owner, pending
+  concrete committed assignment. DX10. Verify the replacement recipe; no broad
+  chapter validation or new book project is implied.
+
+### `D-2612-HDRS` — document literal HTTP header names instead of keyword object keys
+
+- **What:** keyword `:content-type` intentionally becomes `contentType`;
+  Headers then lacks `content-type`. Literal string pairs preserve the name.
+  The book's analogous CORS keyword object deserves clarification; the shown
+  response helper also sets literal headers, so no live server failure is claimed.
+- **Where:** book commit `28d1e050a36a82c6ee5f4fc3f08737a522fae30d`,
+  `src/part8/chapter37/5-routes.md:8-11`;
+  [probe](full-stack-2026-12-16/repros/book/headers.lykn),
+  [output](full-stack-2026-12-16/evidence/header-spelling.log).
+- **How found:** `dogfooding`.
+- **Guess:** Low documentation trap; chapter38 already has a correct recipe.
+- **Kind:** `trap` · **Status:** `open`.
+- **Owner:** proposed existing Project02 Arc16 / separate book owner, pending
+  concrete committed assignment. DX06. This is not a keyword compiler defect.
+
+### Scoped trending update
+
+This intake adds seven IDs: six dogfooding-origin discoveries (one trap) and
+one probe-origin discovery, plus probe supplements to two existing IDs. The
+earlier Trending table explicitly remains the historical 2026-07-25 census;
+this delta is not a current whole-register count. The concrete repeated shape
+here is a successful development command without equivalent relocated/runtime
+acceptance. Existing `D-2607-Z5KN` and `D-2607-3VXM` are relevant; no new
+systemic ID is needed. Mycelium findings remain with its Project06; DX09's
+Deno cancellation warning is app/runtime guidance, not a new lang bug.

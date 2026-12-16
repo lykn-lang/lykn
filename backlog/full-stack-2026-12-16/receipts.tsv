@@ -1,0 +1,11 @@
+phase	cwd (relative to intake unless absolute)	command	exit	log
+intake	repros/add	lykn add npm:@tursodatabase/database@0.8.4	0	evidence/add-with-project-config.log
+intake	repros/add/config-control/project (no local deno.json)	lykn add npm:@tursodatabase/database@0.8.4	1	evidence/add-conflicting-discovery.log
+intake	repros/add/config-control/project (local deno.json -> project.json)	lykn add npm:@tursodatabase/database@0.8.4	0	evidence/add-discovery-symlink-control.log
+intake	repros/compiler	lykn check minimal-guard-in-try.lykn	1	evidence/guard-recheck.log
+intake	repros/compiler	lykn run minimal-tail-throw.lykn	1	evidence/tail-throw-recheck.log
+intake	repros/compiler	lykn run member-reference.lykn	0	evidence/member-reference.log
+intake	repros/staging	lykn dist	0	evidence/dist-recheck.log
+intake	/private/tmp/lykn-full-stack-dist-relocation-2026-12-16	lykn run full-stack-spike/workflow-checks.js	1	evidence/relocated-dist-recheck.log
+intake	repros/book	lykn compile --strip-assertions packages/shortn-ui/ -o target/dist/	1	evidence/book-directory-compile.log
+intake	repros/book	lykn run headers.lykn	0	evidence/header-spelling.log

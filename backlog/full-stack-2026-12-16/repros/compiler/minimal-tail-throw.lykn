@@ -1,0 +1,6 @@
+(func rethrow
+  :args (:any error)
+  :returns :object
+  :body (throw error))
+
+(rethrow (new Error "Expected runtime exception, not a generated syntax error"))

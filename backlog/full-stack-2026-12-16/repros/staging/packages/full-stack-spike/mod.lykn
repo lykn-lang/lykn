@@ -1,0 +1,12 @@
+(import "./storage.lykn" (connect))
+(import "./app.lykn" (create-app))
+
+(bind path (?? (get Deno:args 0) "target/full-stack.db"))
+(bind port (Number (?? (get Deno:args 1) "8080")))
+(bind db (await (connect path)))
+(bind app (await (create-app db)))
+(bind server (Deno:serve (obj :hostname "127.0.0.1" :port port) app:handler))
+(Deno:add-signal-listener "SIGTERM" (async (fn ()
+  (app:dispose)
+  (await (server:shutdown))
+  (await (db:close)))))

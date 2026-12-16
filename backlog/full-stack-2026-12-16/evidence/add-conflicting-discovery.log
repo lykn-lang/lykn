@@ -1,0 +1,2 @@
+warning: added npm:@tursodatabase/database@0.8.4 to project.json, but it did not resolve: error: Resolving npm specifier entrypoints this way is currently not supported with "nodeModules": "manual". In the meantime, try with --node-modules-dir=auto instead
+fix the specifier or re-run `lykn add`.

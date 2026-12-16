@@ -1,0 +1,198 @@
+(import "./storage.lykn" (connect migrate list-notes))
+(import "./app.lykn" (create-app))
+
+(bind checks (cell 0))
+(func expect
+  :args (:boolean condition :string description)
+  :returns :boolean
+  :body
+  (if (not condition) (throw (new Error description)))
+  (swap! checks (fn (:number n) (+ n 1)))
+  (console:log "PASS" description)
+  true)
+
+(async
+  (func pause
+    :args ()
+    :body (await (new Promise (fn (:function resolve) (set-timeout resolve 10))))))
+
+(bind path (template "target/workflow-" (crypto:random-UUID) ".db"))
+(console:log "Runtime:" Deno:version "Database:" path)
+(bind db (await (connect path)))
+(await (migrate db 1))
+(await
+  (db:run "INSERT INTO notes (id, title) VALUES (?, ?)" "legacy" "Before migration"))
+(await (migrate db 2))
+(await (migrate db 2))
+(bind
+  versions
+  (await (db:all "SELECT version FROM schema_migrations ORDER BY version")))
+(expect (= versions:length 2) "two migrations applied once each")
+(bind legacy (await (db:get "SELECT title, done FROM notes WHERE id = ?" "legacy")))
+(expect (and (= legacy:title "Before migration") (= legacy:done 0))
+  "schema upgrade preserves existing data and adds its default")
+
+(bind rolled-back (cell false))
+(await (db:exec "BEGIN IMMEDIATE"))
+(try
+  (await
+    (db:run
+      "INSERT INTO notes (id, title) VALUES (?, ?)"
+      "rollback-candidate"
+      "Must disappear"))
+  (await (db:run "INSERT INTO notes (id, title) VALUES (?, ?)" "legacy" "Duplicate"))
+  (await (db:exec "COMMIT"))
+  (catch error
+    (await (db:exec "ROLLBACK"))
+    (reset! rolled-back true)
+    (console:log "Expected transaction error:" error:message)))
+(expect (express rolled-back) "duplicate key aborts the transaction")
+(bind absent (await (db:get "SELECT id FROM notes WHERE id = ?" "rollback-candidate")))
+(expect (= absent undefined) "rollback removes the preceding write")
+
+(bind app (await (create-app db)))
+(bind server (Deno:serve
+  (obj :hostname "127.0.0.1" :port 0 :onListen (fn (:object address) undefined))
+  app:handler))
+(bind base (template "http://127.0.0.1:" server:addr:port))
+
+(async
+  (func post-title
+    :args (:string title)
+    :returns :object
+    :body
+      (await (fetch (template base "/api/notes")
+    (obj
+      :method "POST"
+      :signal (AbortSignal:timeout 5000)
+      :headers
+      (new Headers #a(#a("content-type" "application/json") #a("origin" base)))
+      :body (JSON:stringify (obj :title title)))))))
+
+(try
+  (bind home (await (fetch base)))
+  (expect (= home:status 200) "real HTTP server returns server-rendered HTML")
+  (bind initial-html (await (home:text)))
+  (expect (and (initial-html:includes "Before migration")
+               (initial-html:includes "action=\"/notes\""))
+    "rendered page includes saved data and a native HTML form")
+  (expect (not (= (home:headers:get "content-security-policy") null))
+    "page declares a same-origin content security policy")
+
+  (bind created (await (post-title "A real HTTP note")))
+  (expect (= created:status 201) "valid JSON POST returns 201")
+  (bind note (await (created:json)))
+  (expect (= note:title "A real HTTP note") "POST returns the stored value")
+  (bind listed-response (await (fetch (template base "/api/notes"))))
+  (bind listed (await (listed-response:json)))
+  (expect (listed:some (fn (:object row) (= row:id note:id)))
+    "subsequent HTTP GET sees the inserted row")
+
+  (bind malformed (await (fetch (template base "/api/notes")
+    (obj :method "POST" :headers (new Headers #a(#a("content-type" "application/json"))) :body "{"))))
+  (expect (= malformed:status 400) "malformed JSON returns 400")
+  (await (malformed:text))
+  (bind invalid (await (post-title "   ")))
+  (expect (= invalid:status 422) "blank title returns 422")
+  (await (invalid:text))
+  (bind letter "x")
+  (bind oversized (await (post-title (letter:repeat 5000))))
+  (expect (= oversized:status 413) "bounded streaming body reader returns 413")
+  (await (oversized:text))
+  (bind wrong-type (await (fetch (template base "/api/notes")
+    (obj :method "POST" :headers (new Headers #a(#a("content-type" "text/plain"))) :body "ignored"))))
+  (expect (= wrong-type:status 415) "unsupported content type returns 415")
+  (await (wrong-type:text))
+  (bind forbidden (await (fetch (template base "/api/notes")
+    (obj :method "POST" :headers (new Headers #a(#a("content-type" "application/json") #a("origin" "https://elsewhere.example")))
+      :body (JSON:stringify (obj :title "Must not insert"))))))
+  (expect (= forbidden:status 403) "cross-origin mutation returns 403")
+  (await (forbidden:text))
+  (bind missing (await (fetch (template base "/absent"))))
+  (expect (= missing:status 404) "unregistered route returns 404")
+  (await (missing:text))
+
+  (bind titles #a("Concurrent 1" "Concurrent 2" "Concurrent 3" "Concurrent 4" "Concurrent 5"))
+  (bind writes (await (Promise:all (titles:map post-title))))
+  (for-of result writes
+    (expect (= result:status 201) "concurrent HTTP write commits")
+    (await (result:text)))
+  (bind after-concurrent (await (list-notes db)))
+  (expect (= after-concurrent:length 7) "five concurrent writes lose no rows; rejected inputs add none")
+
+  (bind hostile-title "<script>alert('x')</script>")
+  (bind hostile (await (post-title hostile-title)))
+  (expect (= hostile:status 201) "markup-shaped input is stored as text")
+  (await (hostile:text))
+  (bind escaped-response (await (fetch base)))
+  (bind escaped-html (await (escaped-response:text)))
+  (expect (and (escaped-html:includes "&lt;script&gt;")
+               (not (escaped-html:includes hostile-title)))
+    "actual Mycelium renderer escapes saved text in HTML")
+
+  (bind form-response (await (fetch (template base "/notes")
+    (obj :method "POST" :redirect "manual"
+      :headers (new Headers #a(#a("content-type" "application/x-www-form-urlencoded") #a("origin" base)))
+      :body "title=From+a+plain+form"))))
+  (expect (and (= form-response:status 303) (= (form-response:headers:get "location") "/"))
+    "native form submission redirects after saving without client JavaScript")
+  (await (form-response:text))
+
+  (bind asset (await (fetch (template base "/assets/client.js"))))
+  (bind browser-code (await (asset:text)))
+  (expect (and (= asset:status 200)
+               (= (asset:headers:get "content-type") "text/javascript; charset=utf-8"))
+    "Lykn-built browser module is served with JavaScript MIME type")
+  (expect (and (browser-code:includes "document.querySelector")
+               (not (browser-code:includes "@tursodatabase"))
+               (not (browser-code:includes "Deno.")))
+    "browser module contains DOM code and excludes server/database imports")
+
+  (bind events (await (fetch (template base "/events") (obj :signal (AbortSignal:timeout 5000)))))
+  (expect (= (events:headers:get "content-type") "text/event-stream") "SSE content type is correct")
+  (bind reader (events:body:get-reader))
+  (bind decoder (new TextDecoder))
+  (bind first-event (await (reader:read)))
+  (bind first-text (decoder:decode first-event:value))
+  (expect (first-text:includes "event: ready") "SSE subscription receives a ready event")
+  (bind event-write (await (post-title "An eventful note")))
+  (await (event-write:text))
+  (bind next-event (await (reader:read)))
+  (bind next-text (decoder:decode next-event:value))
+  (expect (next-text:includes "An eventful note")
+    "committed HTTP mutation arrives on a live SSE connection")
+  (await (reader:cancel))
+  (reader:release-lock)
+  (for-of _ #a(1 2 3 4 5 6 7 8 9 10)
+    (if (= app:subscribers:size 0) (break))
+    (await (pause)))
+  (expect (= app:subscribers:size 0) "disconnect removes the server subscription")
+
+  (bind shutdown-events (await (fetch (template base "/events"))))
+  (bind shutdown-reader (shutdown-events:body:get-reader))
+  (await (shutdown-reader:read))
+  (app:dispose)
+  (bind end (await (shutdown-reader:read)))
+  (expect end:done "application disposal ends a still-open SSE response")
+  (expect (= app:subscribers:size 0) "application disposal releases remaining subscriptions")
+  (shutdown-reader:release-lock)
+
+  ;; This is an intentional non-reactivity control, not a signals implementation.
+  (bind value (cell 1))
+  (bind derived (* 2 (express value)))
+  (reset! value 3)
+  (expect (= derived 2) "ordinary Lykn cell mutation does not recompute a prior derived value")
+  (finally
+    (app:dispose)
+    (await (server:shutdown))
+    (await (db:close))))
+
+(bind reopened (await (connect path (obj :readonly true :fileMustExist true))))
+(try
+  (bind saved (await (list-notes reopened)))
+  (expect
+    (= saved:length 10)
+    "all ten committed rows survive HTTP server shutdown and database reopen")
+  (finally (await (reopened:close))))
+(console:log "RESULT" (obj :passed (express checks) :database path
+  :browserExecution "not-run: no installed headless browser"))

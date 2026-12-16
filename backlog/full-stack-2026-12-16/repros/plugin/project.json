@@ -1,0 +1,14 @@
+{
+  "workspace": ["./packages/pipeline-tools"],
+  "imports": {
+    "@your-scope/pipeline-tools": "./target/lykn/build/pipeline-tools/mod.js",
+    "@your-scope/pipeline-tools/": "./target/lykn/build/pipeline-tools/",
+    "testing": "jsr:@lykn/testing@0.5.2",
+    "testing/": "jsr:@lykn/testing@0.5.2/"
+  },
+  "tasks": {
+    "build": "lykn build",
+    "test": "lykn build && lykn test",
+    "dist": "lykn dist"
+  }
+}

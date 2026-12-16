@@ -1,0 +1,21 @@
+;; HTML escaping for text content and attribute values.
+
+(export (func escape-text
+  :args (:string text)
+  :returns :string
+  :body
+  (-> text
+    (:replace (regex "&" "g") "&amp;")
+    (:replace (regex "<" "g") "&lt;")
+    (:replace (regex ">" "g") "&gt;"))))
+
+(export (func escape-attr
+  :args (:string value)
+  :returns :string
+  :body
+  (-> value
+    (:replace (regex "&" "g") "&amp;")
+    (:replace (regex "<" "g") "&lt;")
+    (:replace (regex ">" "g") "&gt;")
+    (:replace (regex "\"" "g") "&quot;")
+    (:replace (regex "'" "g") "&#39;"))))

@@ -1,0 +1,151 @@
+(import "./storage.lykn" (migrate list-notes insert-note))
+(import "./renderer/mod.lykn" (html))
+
+(func page
+  :args (:array notes)
+  :returns :string
+  :body
+  (template "<!doctype html>"
+    (html #a(:html (obj :lang "en")
+      #a(:head #a(:meta (obj :charset "utf-8"))
+        #a(:title "Lykn field notes")
+        #a(:script (obj :type "module" :src "/assets/client.js")))
+      #a(:body #a(:h1 "Lykn field notes")
+        #a(:form (obj :id "note-form" :method "post" :action "/notes")
+          #a(:label (obj :for "title") "A small observation")
+          #a(:input (obj :id "title" :name "title" :required true :maxlength 120))
+          #a(:button (obj :type "submit") "Save note"))
+        #a(:p (obj :id "status" :role "status") "Ready")
+        #a(:p (obj :id "count") (template notes:length " notes"))
+        #a(:ul (obj :id "notes")
+          (notes:map (fn (:object note) #a(:li note:title)))))))))
+
+(async
+  (func read-body
+    :args (:object request)
+    :returns :string
+    :body
+      (if (= request:body null) (return ""))
+      (bind reader (request:body:get-reader))
+      (bind decoder (new TextDecoder))
+      (bind size (cell 0))
+      (bind chunks (cell #a()))
+      (try
+        (while
+          true
+          (bind chunk (await (reader:read)))
+          (if chunk:done (break))
+          (swap! size (fn (:number n) (+ n chunk:value:byte-length)))
+          (if
+            (> (express size) 4096)
+            (block
+              (await (reader:cancel))
+              (throw (new RangeError "Request body exceeds 4096 bytes"))))
+          (swap!
+            chunks
+            (fn
+              (:array parts)
+              (conj parts (decoder:decode chunk:value (obj :stream true))))))
+        (bind parts (express chunks))
+        (template (parts:join "") (decoder:decode))
+        (finally (reader:release-lock)))))
+
+(func error-response
+  :args (:any error)
+  :returns :object
+  :body
+  (if (not (or (instanceof error SyntaxError) (instanceof error RangeError)))
+    (throw error))
+  (bind malformed (instanceof error SyntaxError))
+  (Response:json (obj :error (? malformed "Malformed JSON" error:message))
+    (obj :status (? malformed 400 413))))
+
+(async (func create-app
+  :args (:object db)
+  :returns :object
+  :body
+  (await (migrate db 2))
+  (bind subscribers (new Set))
+  (bind encoder (new TextEncoder))
+  (func dispose
+    :args ()
+    :returns :void
+    :body
+    (for-of controller subscribers (controller:close))
+    (subscribers:clear))
+  (func emit
+    :args (:object controller :string event :object data)
+    :body
+    (controller:enqueue (encoder:encode
+      (template "event: " event "\ndata: " (JSON:stringify data) "\n\n"))))
+  (func broadcast
+    :args (:object note)
+    :body
+    (for-of controller subscribers
+      (try (emit controller "note" note)
+        (catch error
+          ;; A disconnected receiver must not fail a committed mutation.
+          (subscribers:delete controller)
+          (console:warn "Removed disconnected event subscriber:" error:message)))))
+  (async (func handle-request
+    :args (:object request)
+    :returns :object
+    :body
+    (bind url (new URL request:url))
+    (bind path url:pathname)
+    (bind method request:method)
+    (if (and (= method "GET") (= path "/"))
+      (return (new Response (page (await (list-notes db)))
+        (obj :headers (new Headers #a(#a("content-type" "text/html; charset=utf-8")
+          #a("content-security-policy" "default-src 'self'; script-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'")))))))
+    (if (and (= method "GET") (= path "/assets/client.js"))
+      (return (new Response
+        (await (Deno:read-text-file (new URL "./client.js" import:meta:url)))
+        (obj :headers (new Headers #a(#a("content-type" "text/javascript; charset=utf-8")))))))
+    (if (and (= method "GET") (= path "/api/notes"))
+      (return (Response:json (await (list-notes db)))))
+    (if (and (= method "GET") (= path "/events"))
+      (block
+        (bind current (cell null))
+        (bind stream (new ReadableStream
+          (obj :start (fn (:object controller)
+                 (reset! current controller)
+                 (subscribers:add controller)
+                 (emit controller "ready" (obj :version 2)))
+               :cancel (fn () (subscribers:delete (express current))))))
+        (return (new Response stream
+          (obj :headers (new Headers #a(#a("content-type" "text/event-stream")
+            #a("cache-control" "no-store"))))))))
+    (if (and (= method "POST") (or (= path "/api/notes") (= path "/notes")))
+      (block
+        (bind origin (request:headers:get "origin"))
+        (if (and origin (not (= origin url:origin)))
+          (return (Response:json (obj :error "Origin rejected") (obj :status 403))))
+        (bind content-type (?? (request:headers:get "content-type") ""))
+        (bind is-json (content-type:starts-with "application/json"))
+        (bind is-form (content-type:starts-with "application/x-www-form-urlencoded"))
+        (if (not (or is-json is-form))
+          (return (Response:json (obj :error "Unsupported content type") (obj :status 415))))
+        (try
+          (bind body (await (read-body request)))
+          (bind parameters (new URLSearchParams body))
+          (bind payload (? is-json (JSON:parse body)
+            (obj :title (parameters:get "title"))))
+          (if (or (= payload null) (not (= (js:typeof payload) "object"))
+                  (Array:is-array payload))
+            (return (Response:json (obj :error "Expected an object") (obj :status 422))))
+          (if (not (= (js:typeof payload:title) "string"))
+            (return (Response:json (obj :error "Title must be a string") (obj :status 422))))
+          (bind title (payload:title:trim))
+          (if (or (= title:length 0) (> title:length 120))
+            (return (Response:json (obj :error "Title must contain 1 to 120 characters") (obj :status 422))))
+          (bind note (await (insert-note db title)))
+          (broadcast note)
+          (if (= path "/notes")
+            (return (new Response null (obj :status 303 :headers (obj :location "/")))))
+          (return (Response:json note (obj :status 201)))
+          (catch error (return (error-response error))))))
+    (Response:json (obj :error "Not found") (obj :status 404))))
+  (obj :handler handle-request :subscribers subscribers :dispose dispose)))
+
+(exports create-app page)

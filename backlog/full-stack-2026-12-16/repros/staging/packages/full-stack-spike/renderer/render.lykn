@@ -1,0 +1,84 @@
+;; Hiccup-to-HTML renderer.
+
+(import "./escape.js" (escape-text escape-attr))
+(import "./void-elements.js" (is-void-element))
+
+(bind TAG-RE (regex "^[a-zA-Z][a-zA-Z0-9-]*$" ""))
+(bind ATTR-RE (regex "^[a-zA-Z][a-zA-Z0-9-]*$" ""))
+
+(func validate-tag
+  :args (:string tag)
+  :returns :void
+  :body
+  (if (not (TAG-RE:test tag))
+    (throw (new Error (template "invalid tag name: \"" tag "\"")))))
+
+(func validate-attr-name
+  :args (:string name)
+  :returns :void
+  :body
+  (if (not (ATTR-RE:test name))
+    (throw (new Error (template "invalid attribute name: \"" name "\"")))))
+
+(func render-attrs
+  :args (:object attrs)
+  :returns :string
+  :body
+  (bind parts (cell #a()))
+  (for-of (array name value) (Object:entries attrs)
+    (validate-attr-name name)
+    (if (= value true)
+      (swap! parts (fn (:array p) (conj p (template " " name))))
+      (if (or (= value false) (js:eq value null))
+        undefined
+        (if (or (= (js:typeof value) "string") (= (js:typeof value) "number"))
+          (swap! parts (fn (:array p)
+            (conj p (template " " name "=\"" (escape-attr (String value)) "\""))))
+          (throw (new Error
+            (template "invalid attribute value for \"" name
+              "\": expected string, number, boolean, or null")))))))
+  (bind result (express parts))
+  (result:join ""))
+
+(func render-node
+  :args (:any node)
+  :returns :string
+  :body
+  (if (js:eq node null) (return ""))
+  (if (= (js:typeof node) "string") (return (escape-text node)))
+  (if (= (js:typeof node) "number") (return (escape-text (String node))))
+  (if (not (Array:isArray node))
+    (throw (new Error (template "invalid node type: " (js:typeof node)))))
+  (if (= node:length 0) (return ""))
+  (if (= (js:typeof (get node 0)) "string")
+    (return (render-element node)))
+  (bind mapped (node:map render-node))
+  (mapped:join ""))
+
+(func render-element
+  :args (:array el)
+  :returns :string
+  :body
+  (bind tag (get el 0))
+  (validate-tag tag)
+  (bind has-attrs (and
+    (> el:length 1)
+    (not (js:eq (get el 1) null))
+    (= (js:typeof (get el 1)) "object")
+    (not (Array:isArray (get el 1)))))
+  (bind attrs-str (? has-attrs (render-attrs (get el 1)) ""))
+  (bind children-start (? has-attrs 2 1))
+  (bind children (el:slice children-start))
+  (if (is-void-element tag)
+    (block
+      (if (> children:length 0)
+        (throw (new Error (template "void element `" tag "` cannot have children"))))
+      (return (template "<" tag attrs-str ">"))))
+  (bind mapped (children:map render-node))
+  (bind rendered-children (mapped:join ""))
+  (template "<" tag attrs-str ">" rendered-children "</" tag ">"))
+
+(export (func html
+  :args (:any hiccup)
+  :returns :string
+  :body (render-node hiccup)))

@@ -1,0 +1,54 @@
+(import "@tursodatabase/database" (connect))
+
+(async
+  (func migrate
+    :args (:object db :number target)
+    :returns :number
+    :body
+      (await
+        (db:exec
+          "CREATE TABLE IF NOT EXISTS schema_migrations (version INTEGER PRIMARY KEY)"))
+      (bind
+        row
+        (await
+          (db:get
+            "SELECT COALESCE(MAX(version), 0) AS version FROM schema_migrations")))
+      (if
+        (> row:version target)
+        (throw (new Error "Database schema is newer than this application")))
+      (for-of version #a(1 2)
+    (if (and (> version row:version) (<= version target))
+      (block
+        (await (db:exec "BEGIN IMMEDIATE"))
+        (try
+          (if (= version 1)
+            (await
+              (db:exec
+                "CREATE TABLE notes (id TEXT PRIMARY KEY, title TEXT NOT NULL)"))
+            (await
+              (db:exec
+                "ALTER TABLE notes ADD COLUMN done INTEGER NOT NULL DEFAULT 0")))
+          (await
+            (db:run "INSERT INTO schema_migrations (version) VALUES (?)" version))
+          (await (db:exec "COMMIT"))
+          (catch error
+            (await (db:exec "ROLLBACK"))
+            (throw error))))))
+      target))
+
+(async
+  (func list-notes
+    :args (:object db)
+    :returns :array
+    :body (await (db:all "SELECT id, title, done FROM notes ORDER BY rowid"))))
+
+(async
+  (func insert-note
+    :args (:object db :string title)
+    :returns :object
+    :body
+      (bind id (crypto:random-UUID))
+      (await (db:run "INSERT INTO notes (id, title) VALUES (?, ?)" id title))
+      (obj :id id :title title :done 0)))
+
+(exports connect migrate list-notes insert-note)

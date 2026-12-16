@@ -1,0 +1,6 @@
+Created source plugin project: /Users/oubiwann/lab/lykn/mycelium/.worktrees/planning/project07-full-stack/artifacts/spikes/02-full-stack/pipeline-tools
+Next steps (from the project directory):
+  lykn build
+  lykn test
+  lykn dist
+See README.md for more usage and publishing guidance.

@@ -1,0 +1,2 @@
+(bind person (obj :name "Ada"))
+(console:log person:name)

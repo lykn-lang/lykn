@@ -1,0 +1,10 @@
+(func guard-in-try
+  :args (:boolean ok)
+  :returns :boolean
+  :body
+  (try
+    (if (not ok) (throw (new Error "Rejected")))
+    true
+    (catch error false)))
+
+(guard-in-try true)

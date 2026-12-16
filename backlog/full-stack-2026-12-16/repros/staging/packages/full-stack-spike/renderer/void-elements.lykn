@@ -1,0 +1,10 @@
+;; HTML void elements per the HTML Living Standard.
+
+(bind VOID-ELEMENTS (new Set #a(
+  "area" "base" "br" "col" "embed" "hr" "img"
+  "input" "link" "meta" "source" "track" "wbr")))
+
+(export (func is-void-element
+  :args (:string tag)
+  :returns :boolean
+  :body (VOID-ELEMENTS:has tag)))

@@ -1,0 +1,3 @@
+1:1: warning: unused binding 'person'
+  suggestion: prefix with underscore: _person
+Ada

@@ -1,0 +1,7 @@
+58:1: warning: unused binding 'errors'
+  suggestion: prefix with underscore: _errors
+1:1: warning: unused binding 'root'
+  suggestion: prefix with underscore: _root
+5:1: warning: unused binding 'ignored'
+  suggestion: prefix with underscore: _ignored
+PASS document links: 5 documents, 38 local links
