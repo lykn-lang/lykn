@@ -1,0 +1,63 @@
+(bind effects #a())
+(func same :args (:any actual :any expected) :returns :void :body
+  (if (not (= actual expected)) (throw (new Error "unexpected value"))))
+(func checked-post :args (:any value) :body
+  (effects:push (template "post:" value)) true)
+(bind original (new Error "original"))
+(func operand :args () :body (effects:push "operand") original)
+(func rethrow :args (:any error) :returns :object :post (checked-post ~) :body
+  (effects:push "before")
+  (throw (do (same error original) (operand))))
+(try
+  (rethrow original)
+  (throw (new Error "expected throw"))
+  (catch caught (same caught original) (effects:push "caught")))
+(same (effects:join ",") "before,operand,caught")
+
+(func inspect :args (:any value) :returns :number
+  :body (match value
+    ((obj :code code) code)
+    (_ (throw (new Error "inspect: unexpected value")))))
+(same (inspect (obj :code 7)) 7)
+(try (inspect null) (throw (new Error "expected fallback"))
+  (catch caught (same caught:message "inspect: unexpected value")))
+
+(effects:splice 0)
+(func selected :args (:boolean ok :any value) :returns :number
+  :post (checked-post ~)
+  :body (if ok value (throw original)))
+(same (selected true 7) 7)
+(if (= Deno:args:length 0)
+  (try (selected true "wrong") (throw (new Error "expected type failure"))
+    (catch caught (same (instanceof caught TypeError) true)))
+  (same (selected true "wrong") "wrong"))
+(try (selected false 0) (throw (new Error "expected original"))
+  (catch caught (same caught original)))
+(same (effects:join ",") (if (= Deno:args:length 0) "post:7" ""))
+
+(func any-tail :args (:any error) :returns :any :body (throw error))
+(bind anonymous (fn (:any error) (throw error)))
+(bind unnamed (lambda (:any error) (throw error)))
+(func dispatch
+  (:args (:number n) :returns :number :post (checked-post ~)
+   :body (if (> n 0) n (throw original)))
+  (:args (:string s) :returns :string :body s))
+(same (dispatch 7) 7)
+(same (dispatch "ok") "ok")
+(for-of callable #a(any-tail anonymous unnamed)
+  (try (callable original) (throw (new Error "expected original"))
+    (catch caught (same caught original))))
+(try (dispatch 0) (throw (new Error "expected original"))
+  (catch caught (same caught original)))
+
+(effects:splice 0)
+(func settled :args () :returns :number :post (checked-post ~) :body
+  (try 7 (finally (effects:push "cleanup"))))
+(same (settled) 7)
+(same (effects:join ",") (if (= Deno:args:length 0) "cleanup,post:7" "cleanup"))
+(func throwing-operand :args () :returns :number :post (checked-post ~)
+  :body (throw (do (effects:push "throw-operand") original)))
+(try (throwing-operand) (throw (new Error "expected original"))
+  (catch caught (same caught original)))
+(same (effects:at -1) "throw-operand")
+(console:log "abrupt controls passed")

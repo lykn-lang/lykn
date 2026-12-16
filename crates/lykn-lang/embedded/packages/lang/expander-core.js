@@ -2097,7 +2097,9 @@ function captureExit(node, pending, value, nextName) {
 function expandDeferredExitBody(specification, env) {
   const { prefix, tail } = expandChildrenTail(cloneDeferredOccurrenceSyntax(specification.body), env, "DirectStatement", "ReturnOperand");
   const body = [...prefix, ...directResultStatements(tail, "ReturnOperand")];
-  const affected = containsTailTry(tail);
+  // A result region or transfer already owns its returns. Capturing it as
+  // an initializer would turn a statement such as throw into an expression.
+  const affected = containsTailTry(tail) || directResultBlocks.has(tail) || isDirectTransfer(tail);
   if (!affected) {
     // Retain the ordinary checked tail's existing capture boundary. The body
     // plan is already expanded; no source macro is executed by this adapter.

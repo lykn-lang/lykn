@@ -2687,7 +2687,10 @@ fn emit_direct_tail(
     };
 
     match head {
-        "cond" if matches!(destination, DirectDestination::Return) && has_tail_try(expr) => {
+        "cond"
+            if matches!(destination, DirectDestination::Return)
+                && has_direct_completion_tail(expr) =>
+        {
             if let Ok(SurfaceForm::Cond { clauses, .. }) = crate::classifier::classify_expr(expr) {
                 let mut chain = list(vec![atom("do")]);
                 for clause in clauses.iter().rev() {
@@ -2703,7 +2706,8 @@ fn emit_direct_tail(
             }
         }
         "if-let" | "when-let"
-            if matches!(destination, DirectDestination::Return) && has_tail_try(expr) =>
+            if matches!(destination, DirectDestination::Return)
+                && has_direct_completion_tail(expr) =>
         {
             match crate::classifier::classify_expr(expr) {
                 Ok(SurfaceForm::IfLet {
@@ -4937,16 +4941,18 @@ fn stage_ordinary_callable(
 
 /// Only result-tail routes participate; expression arguments and nested callables
 /// are intentionally not searched.
-fn has_tail_try(expr: &SExpr) -> bool {
+// Follow result positions only. Calls and nested callables own their own exits.
+fn has_direct_completion_tail(expr: &SExpr) -> bool {
     let Some(v) = expr.as_list() else {
         return false;
     };
     match v.first().and_then(SExpr::as_form_head) {
-        Some("try") => true,
-        Some("return") => v.get(1).is_some_and(has_tail_try),
-        Some("and" | "or" | "&&" | "||" | "??") => {
-            v.last().filter(|_| v.len() >= 3).is_some_and(has_tail_try)
-        }
+        Some("try" | "throw" | "kernel:throw") => true,
+        Some("return") => v.get(1).is_some_and(has_direct_completion_tail),
+        Some("and" | "or" | "&&" | "||" | "??") => v
+            .last()
+            .filter(|_| v.len() >= 3)
+            .is_some_and(has_direct_completion_tail),
         Some(
             "kernel:if" | "kernel:?" | "kernel:try" | "kernel:return" | "kernel:&&" | "kernel:||"
             | "kernel:??",
@@ -4954,23 +4960,28 @@ fn has_tail_try(expr: &SExpr) -> bool {
             let head = v[0].as_form_head().and_then(|h| h.strip_prefix("kernel:"));
             match head {
                 Some("try") => true,
-                Some("if" | "?") => v.iter().skip(2).any(has_tail_try),
-                Some("return") => v.get(1).is_some_and(has_tail_try),
-                _ => v.last().filter(|_| v.len() >= 3).is_some_and(has_tail_try),
+                Some("if" | "?") => v.iter().skip(2).any(has_direct_completion_tail),
+                Some("return") => v.get(1).is_some_and(has_direct_completion_tail),
+                _ => v
+                    .last()
+                    .filter(|_| v.len() >= 3)
+                    .is_some_and(has_direct_completion_tail),
             }
         }
-        Some("if" | "?") => v.iter().skip(2).any(has_tail_try),
-        Some("do" | "let") => v.last().is_some_and(has_tail_try),
-        Some("match") => v
-            .iter()
-            .skip(2)
-            .any(|c| c.as_list().and_then(|c| c.last()).is_some_and(has_tail_try)),
-        Some("cond") => v
-            .iter()
-            .skip(1)
-            .any(|c| c.as_list().and_then(|c| c.get(1)).is_some_and(has_tail_try)),
-        Some("if-let") => v.iter().skip(2).any(has_tail_try),
-        Some("when-let") => v.last().is_some_and(has_tail_try),
+        Some("if" | "?") => v.iter().skip(2).any(has_direct_completion_tail),
+        Some("do" | "let") => v.last().is_some_and(has_direct_completion_tail),
+        Some("match") => v.iter().skip(2).any(|c| {
+            c.as_list()
+                .and_then(|c| c.last())
+                .is_some_and(has_direct_completion_tail)
+        }),
+        Some("cond") => v.iter().skip(1).any(|c| {
+            c.as_list()
+                .and_then(|c| c.get(1))
+                .is_some_and(has_direct_completion_tail)
+        }),
+        Some("if-let") => v.iter().skip(2).any(has_direct_completion_tail),
+        Some("when-let") => v.last().is_some_and(has_direct_completion_tail),
         _ => false,
     }
 }
@@ -5067,7 +5078,8 @@ fn tail_normal(expr: &SExpr) -> TailNormal {
         }
         Some("return")
             if v.get(1).is_some_and(|operand| {
-                has_tail_try(operand) && matches!(tail_normal(operand), TailNormal::NoValue)
+                has_direct_completion_tail(operand)
+                    && matches!(tail_normal(operand), TailNormal::NoValue)
             }) =>
         {
             TailNormal::NoValue
@@ -5359,7 +5371,7 @@ fn emit_fn_expr_mode(
     // When type checks are present, the arrow gets a block body, so we must
     // wrap the last body expression in (return ...) to preserve the return value.
     // DD-50.7: fn body children are statements, not expressions
-    let emitted_body = if body.last().is_some_and(has_tail_try) {
+    let emitted_body = if body.last().is_some_and(has_direct_completion_tail) {
         ctx.direct_return_region = true;
         emit_direct_function_body(body, ctx, registry)
     } else {
@@ -5513,7 +5525,7 @@ fn emit_func_single_mode(
     let body_start = items.len();
 
     // Determine return handling
-    if clause.body.last().is_some_and(has_tail_try)
+    if clause.body.last().is_some_and(has_direct_completion_tail)
         && !clause.returns.as_ref().is_some_and(|r| r.name == "void")
     {
         items.extend(emit_tail_try_function_body(name, clause, ctx, registry));
@@ -5851,7 +5863,7 @@ fn emit_func_multi(
         }
 
         // DD-50.7: func body children are statements, not expressions
-        if clause.body.last().is_some_and(has_tail_try)
+        if clause.body.last().is_some_and(has_direct_completion_tail)
             && !clause.returns.as_ref().is_some_and(|r| r.name == "void")
         {
             block_items.extend(emit_tail_try_function_body(name, clause, ctx, registry));
