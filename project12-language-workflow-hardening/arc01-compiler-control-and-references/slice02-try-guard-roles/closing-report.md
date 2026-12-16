@@ -80,3 +80,51 @@ retrospective and authorized integration remain outstanding as recorded above.
 Both source and Book worktrees, indexes and mutable build outputs are clean and
 are yielded to CDC. No further writes or builds will be performed by this CC
 unless CDC issues a correction assignment. Planning files remain uncommitted.
+
+## Iteration01 current CC attestation
+
+This section supersedes the earlier candidate pin and disposition for review.
+The executed assignment is `cc-prompt-iteration01.md`, following
+`cc-prompt.md`. Refinement passes 1/5. CDC acceptance remains pending.
+
+Source `codex/p12-a01-source` is now
+`97e959a45bef05baa45c78f06f752f09a44f8e8f`, following rebased S02
+`38bae33c9af77285daa7ce08339d593e90594a65`. The correction changes
+`crates/lykn-lang/src/classifier/forms.rs` and
+`crates/lykn-lang/src/lexical_regions.rs`. Both required co-author trailers
+are present. Book remains `codex/p12-a01-book` at
+`38061f2eae7391f39743f17a2e896d40acf919b3`. Its six paths are listed above.
+No new Book commit was required. Both worktrees and indexes are clean.
+
+| Row | Current CC disposition | Fresh evidence |
+| --- | --- | --- |
+| S02-01 | done, proposed | Original guard runs both outcomes with exact effects on six routes. |
+| S02-02 | done, proposed | Canonical lexical projection replaces the duplicate catch walker. Nested alias/rest/default projection and valid/invalid classifier tests pass. |
+| S02-03 | done, proposed | Nested consumed defaults reject, alongside the five native and twelve public-route negative combinations from the original harness. |
+| S02-04 | done, proposed | Abrupt and tail-try selections pass 13 tests. Semantic-role selection passes 16 tests with 46 steps, including anonymous statement bodies. |
+| S02-05 | done, proposed | Fresh artifacts, focused classifier/projection 1 each, emitter 206 and CLI 3 pass. Full make check passes 1341 Rust library tests, 1761 Deno tests in 94 steps and 486 docs tests. Committed citation gate passes 64 documents and 601 historical citations. |
+| S02-06 | done, proposed | The six mapped Book files are unchanged and retain the statement/result teaching. |
+| S02-07 | done, proposed | New candidate passes 22 Book fences, 14 checked/stripped runs of seven examples, three expected rejections, normal HTML/EPUB build and 15 test-build tests. Six rendered passages and navigation inspected in files. |
+| S02-08 | done, proposed | Exact pins and fresh intake, tests and scope accounting are recorded. CDC independent verification and retrospective remain pending. |
+| S02-09 | pending CDC | Authorized release/0.6.x and Book-main delivery, normal pushes and CI/publication checks remain CDC-owned. |
+| S02-10 | pending CDC | Planning synchronization and normal push remain CDC-owned. |
+
+`artifacts/cc-evidence.md` preserves original evidence and records iteration01
+intake, readback, commands, failures, warnings and results. Initial focused
+execution needed approved loopback access. Mermaid retains its mdBook version
+warning. Render review used files and navigation, without a browser screenshot.
+
+### Bubble-up to the arc
+
+The assigned try-guard correction and paired teaching remain in the candidates.
+The correction now uses the shared lexical grammar, avoiding a second binding
+walker. The original behavioral scope and Book text remain unchanged in this
+pass. No new semantic slice is indicated. Delivery and independent acceptance
+remain with CDC under the Operator amendment. The only outstanding work is the
+independent review, retrospective and authorized integration recorded above.
+
+### Ownership return
+
+Both task worktrees, indexes and mutable build outputs are yielded to CDC at the
+pins above. No further writes or builds will be performed by this CC without a
+new correction assignment. Planning evidence and this report remain uncommitted.

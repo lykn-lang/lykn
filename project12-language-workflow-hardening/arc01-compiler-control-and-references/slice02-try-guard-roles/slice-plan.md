@@ -1,6 +1,6 @@
 # S02 — Try guard roles
 
-Status: first candidate returned; refinement01 issued; version1.2;
+Status: implementation/Book accepted8/8; remote delivery pending; version1.3;
 2026-12-16. Project12 Arc01, Two-Contributor
 Autonomous Mode. Current delivery includes the Operator's authorized per-slice
 remote release/0.6.x, Book-main publication and planning synchronization below.
@@ -95,9 +95,9 @@ other worktrees/planning changes; no integration/external action authority.
 | Assignment | Date | Predecessor | Reason | Disposition |
 | --- | --- | --- | --- | --- |
 | `cc-prompt.md` | 2026-12-16 | none; accepted S01 is input | Initial try-role and paired Book implementation | returned; preserved |
-| `cc-prompt-iteration01.md` | 2026-12-16 | initial candidate, mechanically rebased | Remove duplicate catch-binding grammar; reuse lexical_regions default projection | issued; current assignment |
+| `cc-prompt-iteration01.md` | 2026-12-16 | initial candidate, mechanically rebased | Remove duplicate catch-binding grammar; reuse lexical_regions default projection | accepted; current executed assignment |
 
-Refinement passes1/5 assigned; completion pending. The initial candidate added a
+Refinement passes1/5 completed. The initial candidate added a
 recursive catch-pattern walker despite the arc's existing-machinery contract.
 CDC's initial recipe did not identify the canonical projection precisely;
 iteration01 supplies the source-cited repair without expanding semantics or Book

@@ -124,3 +124,83 @@ command and focused CLI command lacked Deno on PATH and failed. Both passed
 with the documented runtime PATH. Earlier focused execution also required
 correct imports and approved loopback access. No generated output was repaired
 and no gate was skipped. No Python, npm/Node or Elixir was executed.
+
+## Iteration01 intake and contract readback
+
+Assignment `cc-prompt-iteration01.md` at planning e1eab7b9, refinement 1/5,
+OpenAI gpt-6-luna high. Source clean at 38bae33c9af77285daa7ce08339d593e90594a65
+on codex/p12-a01-source, Book clean at 38061f2eae7391f39743f17a2e896d40acf919b3
+on codex/p12-a01-book. Both worktree lists, HEADs, branches and statuses checked.
+Planning contains unrelated concurrent Project09 index/worktree changes, which
+were left untouched. Original prompt, slice plan, ledger, evidence and report
+read again. Original intake receipts above remain applicable to the unchanged
+contract. Project-management guide03 lines 202–259 read for iteration
+preservation. The initial prompt and observations remain preserved.
+
+Additional source read in full for the named symbols, with caller search across
+`crates` for collect_default_paths, binding_default_paths, binding_default_values,
+raw_binding_default_paths and at_path. lexical_regions.rs lines 315–402 and
+517–563, classifier/forms.rs lines 719–792 and 7775–7800, existing
+lexical_regions tests 565–590 and relevant lexical_owners call sites
+1273–1285 and 1497 onward inspected. All query hits were reviewed, including
+internal recursive collector calls and existing parameter-list consumers.
+
+`collect_default_paths` (lexical_regions.rs:339) owns raw binding structure and
+uses typed=false for kernel defaults, rest/spread, nested arrays/objects and
+aliases. `binding_default_values` (543) projects a parameter list, so passing
+an isolated catch binding to it would walk the wrong shape. Add a crate-private
+single-pattern borrowed projection using the same collector and `at_path`
+(555), then visit each returned default as Value in `walk_try_args` (719).
+Delete the duplicate recursive classifier grammar. Protected and catch bodies
+retain sequence roles, finally remains Statement, structural names and keys
+remain unvisited. No changes to emitter or Book text are needed. Add projection
+and classifier boundary tests for nested alias/rest/default and consumed
+no-else rejection with valid defaults. Repeat fresh native/public/browser/JSON/
+cold proof, full source gates and all paired Book gates using the new binary.
+Only the local source correction and the two assigned planning records are
+mutable here. CDC owns integration and acceptance.
+
+## Iteration01 execution and fresh evidence
+
+The duplicate `walk_catch_pattern_values` was removed. The new crate-private
+`pattern_default_values` in lexical_regions.rs projects borrowed values through
+`collect_default_paths` and `at_path`. The classifier visits them in Value role.
+No emitter, public compiler, embedded mirror or Book text changed in this pass.
+The new projection test covers nested spread, alias, array, rest and defaults.
+The classifier test accepts complete conditionals and rejects both nested
+no-else default expressions with two diagnostics.
+
+`cargo fmt --all` and `git diff --check` passed. `make fresh-artifacts` rebuilt
+the release candidate and packages. Focused Rust classifier and projection tests
+passed 1 each, emitter selection passed 206, and CLI parity passed 3.
+`bin/lykn test` selected abrupt-tail and tail-try, 13 passed. The separate
+`deno test --config project.json -A test/forms/semantic-roles.test.js` passed
+16 tests with 46 steps, including the anonymous statement-body fixture.
+The first focused run lacked loopback permission and had 12 passed, 1 failed
+with OS error 1. The narrow approved rerun passed all 13.
+
+Full `make check` passed with 1341 Rust library tests, 1761 Deno tests in 94
+steps and 486 docs tests. M6 cold materialization, publishing, CLI and existing
+negative contracts passed in the gate. Post-commit `make check-cited-paths`
+passed 64 documents and 601 historical citations. Source logs are in
+`target/p12-a01/s02/iteration01-*.log`. The source correction is
+`97e959a45bef05baa45c78f06f752f09a44f8e8f` on `codex/p12-a01-source`,
+committed with `git commit --only` for classifier/forms.rs and lexical_regions.rs
+and the two required trailers. Source is clean.
+
+The unchanged Book remains `38061f2eae7391f39743f17a2e896d40acf919b3`
+on `codex/p12-a01-book`. Six repeated `--docs` selectors with `--fence lisp`
+passed 22 blocks using the new binary. Seven extracted positives compiled and
+ran with and without `--strip-assertions`. Three negatives each exited 1 with
+the expected no-else diagnostic and no output file. Initial chained Deno run
+failed with exit 127 because PATH was assigned to its first command only.
+Exporting PATH resolved it and all 14 runs passed.
+
+`make build-mdbook PUBLISH_CONTENT=target/p12-a01/s02/iteration01-book`
+passed with approved renderer network. The existing Mermaid warning about
+mdBook 0.5.0 versus 0.5.4 remains. `make test-build` passed 15. All six HTML and
+EPUB passages and EPUB navigation entries were inspected in rendered files.
+No visual browser inspection was performed. Book logs and output are under
+`target/p12-a01/s02/iteration01-*`. Book is clean and no new commit was needed.
+No integration/ref synchronization or external action was performed. No Python,
+npm/Node or Elixir was executed. No generated JS/maps were repaired.
