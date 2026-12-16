@@ -9,6 +9,14 @@ depends-on: [slice08-native-resolved-owner-case-unit, slice09-public-resolved-ow
 
 # Typed guard and boundary prerequisites
 
+[Delivery 28](cc-prompt-iteration28.md) is open for the approved two
+selections from one iterator in named synchronous generators, from
+published `d7ab04f4`. The source and Book have dedicated task worktrees.
+D27 remains separately owned. The native per-element preparation and
+public origin-based plan support the bounded design in the issued prompt.
+The frozen witness, nearby holds, and resume/close controls discriminate
+the chosen implementation. Luna 6 High authors and Sol 6.1 High reviews.
+
 2026-12-14. Opened from independently validated and published
 `release/0.6.x` at `7a5db68775731931c081119860bc5557715a4cdc`
 (tree `3533955391cfd259c95e7c7e3f5613b960f708fa`).
