@@ -129,6 +129,20 @@ and remaining broader-discovery owners before closing this arc.
 
 ## Version history
 
+Composition preflight, 2026-12-16: while S03 CC owned its task trees, CDC used
+the separate stable integrated release/Book-main homes at source97e959a4 /
+Book38061f2e to run Book AGENTS' whole src/lisp gate. Exit0:182 generated
+test files,449 selected blocks passed,0 failed,19 reported skipped.
+Skip provenance: doctest.rs testable_count excludes explicit skip/fragment
+annotations; a complete src query finds16 lisp,skip and3 lisp,fragment blocks,
+outside the Arc01 changed pages. No new skip annotation was introduced.
+The AGENTS
+warning that stale examples are expected to fail is historical; this actual
+population passed. Log: Book-main target/p12-a01/s02-integration/whole-book-baseline.log.
+The final independent S03/arc sweep must retain actual selection/skips and
+changed-page/native/format gates; this pre-S03 observation is not whole-arc
+acceptance or a claim that all Book commands/runtime/human edition gates passed.
+
 - 2026-12-16 v1.6: S02 independently closes10/10 after one canonical-grammar
   refinement, source97e959a4 / Book38061f2e, actual CI/publication success and
   normal planning synchronization. S03 full source-grounded open set prepared;
