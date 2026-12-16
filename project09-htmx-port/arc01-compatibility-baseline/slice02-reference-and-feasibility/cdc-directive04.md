@@ -23,3 +23,15 @@ distinct root, never mutating accepted or frozen inputs. Full workspace and
 separate Arc01 composition/design checks remain due. No Python/parity
 exception, non-Lykn logic, shell loops, mocked acceptance, product integration,
 push/publication or Arc09 execution.
+
+## Source-shape clarification before implementation
+
+CDC rechecked pinned `src/htmx.js:438–454`: __createCoreHeaders returns an
+ordinary object literal, and __handleHxHeaders assigns string values by key.
+Iteration04's phrase “FormData and Headers” must not be read as a native
+Headers type for ctx.request.headers. Mutate that actual live header mapping
+using supported literal-key/property access, never an assumed .set method.
+ctx.request.body is actual FormData before encoding. Native Headers remains
+appropriate for the observer's own receipt POST with literal Content-Type,
+as separately proved by HF-02. CC and CRC received this correction before the
+first batch source edit. The issued prompt is preserved; no criterion changes.
