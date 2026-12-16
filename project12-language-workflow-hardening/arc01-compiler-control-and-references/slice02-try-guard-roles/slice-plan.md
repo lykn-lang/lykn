@@ -13,6 +13,11 @@ substitution. The full Arc01-only authority/endpoint is in the arc preflight.
 
 ## Outcome, design and scope
 
+Final delivered pair: source97e959a45bef05baa45c78f06f752f09a44f8e8f /
+Book38061f2eae7391f39743f17a2e896d40acf919b3, both remote workflows successful,
+final planning receipt504a9f93 pushed/read back. Earlier baseline/hold text
+below records the execution history; no current approval or delivery hold remains.
+
 D-2612-TGRD: non-tail guards in try/catch execute as statements, and finally
 cleanup statements keep statement roles. Original guard true returns true,
 false throws/catches and returns false, with exact once-only effects. Consumed

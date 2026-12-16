@@ -76,7 +76,8 @@ Current Arc01 execution: S02 iteration01 reused the canonical lexical_regions
 projection and closes10/10 at source97e959a4 / Book38061f2e, both remote
 workflows successful and planning0ec51ce7 pushed/read back. Original candidate/
 rebase/evidence remain preserved. S03 is prepared for dispatch after the final
-S02 receipt; its delivery and independent arc composition remain open. Earlier preflight
+S02 receipt; S03 was issued at c1fa346c after that verified push/readback. Its
+delivery and independent arc composition remain open. Earlier preflight
 snapshots above are historical, not current pending permission requests.
 
 ## Active Arc01 execution authority — 2026-12-16
