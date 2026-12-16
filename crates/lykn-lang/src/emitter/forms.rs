@@ -5,7 +5,7 @@ use crate::ast::surface::{
     FuncClause, GenfuncClause, MatchClause, ParamShape, Pattern, SurfaceForm, ThreadingStep,
     TypeAnnotation,
 };
-use crate::binding::{BindingKind, binding_names_in_pattern};
+use crate::binding::{BindingKind, binding_names_in_pattern, binding_occurrences_in_pattern};
 use crate::codegen::names::{emitted_identifier_key, reserve_emitted_atom_names, to_js_identifier};
 use crate::diagnostics::{Diagnostic, Severity};
 use crate::error::LyknError;
@@ -5943,6 +5943,24 @@ fn contains_named_atom(expr: &SExpr, name: &str) -> bool {
             .is_some_and(|values| values.iter().any(|value| contains_named_atom(value, name)))
 }
 
+fn completion_ids_in(expr: &SExpr, ids: &mut HashSet<CompletionValueId>) {
+    if let Some(id) = expr.completion_value_id() {
+        ids.insert(id);
+    }
+    match expr {
+        SExpr::List { values, .. } => {
+            for value in values {
+                completion_ids_in(value, ids);
+            }
+        }
+        SExpr::Cons { car, cdr, .. } => {
+            completion_ids_in(car, ids);
+            completion_ids_in(cdr, ids);
+        }
+        _ => {}
+    }
+}
+
 // Source parameter aliases have static names. Refuse any executable key in
 // the prepared pattern, since moving its evaluation would change its scope.
 fn generator_source_pattern_safe(pattern: &SExpr) -> bool {
@@ -5974,7 +5992,7 @@ fn generator_live_pattern_safe(pattern: &SExpr) -> bool {
         Some("object" | "array") => values.iter().skip(1).all(generator_live_pattern_safe),
         Some("default") if values.len() == 3 => generator_live_pattern_safe(&values[1]),
         Some("rest") if values.len() == 2 => generator_live_pattern_safe(&values[1]),
-        Some("alias") if values.len() == 3 => {
+        Some("alias") if matches!(values.len(), 3 | 4) => {
             let static_key = matches!(&values[1], SExpr::Atom(_) | SExpr::String { .. })
                 || matches!(&values[1], SExpr::Number { value, .. } if !value.is_sign_negative());
             static_key && generator_live_pattern_safe(&values[2])
@@ -6016,13 +6034,6 @@ fn stage_generator_live_callable(
     func_name: &str,
 ) -> SExpr {
     let source_rest = generator_top_level_source_rest(params);
-    if params
-        .iter()
-        .flat_map(ParamShape::typed_params)
-        .any(|param| param.name == "_")
-    {
-        return callable;
-    }
     let Some(values) = callable.as_list() else {
         return callable;
     };
@@ -6057,8 +6068,11 @@ fn stage_generator_live_callable(
             })
             .and_then(|parts| parts.get(1))
             .unwrap_or(pattern);
-        binding_names_in_pattern(target, BindingKind::Bind)
+        binding_occurrences_in_pattern(target, BindingKind::Bind)
+            .into_iter()
+            .filter(|occurrence| occurrence.atom.completion_value_id().is_none())
     }) {
+        let site = site.project();
         if !source_keys.insert(emitted_identifier_key(&site.name)) {
             return callable;
         }
@@ -6083,13 +6097,22 @@ fn stage_generator_live_callable(
     let mut raw_formals = Vec::new();
     let mut initializers = Vec::new();
     let mut checks = Vec::new();
+    let mut rest_binding = None;
     let fixed_parameter_count = params.len() - usize::from(source_rest.is_some());
     for (index, param) in params.iter().enumerate() {
         if source_rest.is_some() && index == fixed_parameter_count {
             let ParamShape::Simple(rest_param) = param else {
                 unreachable!("top-level rest is a simple parameter")
             };
-            let (_, rest_checks) = prepare_typed_param(rest_param, ctx, func_name, "arg");
+            let (rest_pattern, rest_checks) =
+                prepare_typed_param(rest_param, ctx, func_name, "arg");
+            rest_binding = Some(
+                rest_pattern
+                    .as_list()
+                    .and_then(|parts| parts.get(1))
+                    .cloned()
+                    .unwrap_or(rest_pattern),
+            );
             checks.extend(rest_checks);
             continue;
         }
@@ -6107,8 +6130,12 @@ fn stage_generator_live_callable(
         if let ParamShape::Simple(tp) = param
             && let Some(default) = &tp.default_value
         {
-            let (_, param_checks) = prepare_typed_param(tp, ctx, func_name, "arg");
-            let name = parameter_name(tp, ctx);
+            let (prepared, param_checks) = prepare_typed_param(tp, ctx, func_name, "arg");
+            let name = prepared
+                .as_list()
+                .and_then(|parts| parts.get(1))
+                .cloned()
+                .unwrap_or(prepared);
             let carrier = list(vec![
                 atom("object"),
                 list(vec![atom("alias"), str_lit("value"), name, default.clone()]),
@@ -6134,7 +6161,6 @@ fn stage_generator_live_callable(
         .cloned()
         .unwrap_or_else(|| raw_formals[0].clone());
 
-    let rest_binding = source_rest.map(|param| parameter_name(param, ctx));
     let mut setup = Vec::new();
     let mut argument_snapshot = None;
     if let Some(rest_binding) = &rest_binding {
@@ -6209,18 +6235,35 @@ fn stage_generator_live_callable(
         .enumerate()
         .map(|(index, name)| (name.clone(), format!("p{index}")))
         .collect();
-    let mut selectors = Vec::new();
+    let mut selectors = Vec::<SExpr>::new();
+    let mut checked_completion_ids = HashSet::new();
+    for check in &checks {
+        completion_ids_in(check, &mut checked_completion_ids);
+    }
+    let mut captured_completion_ids = HashSet::new();
     for init in &initializers {
         if let Some(pattern) = init.as_list().and_then(|parts| parts.get(1)) {
-            for site in binding_names_in_pattern(pattern, BindingKind::Bind) {
+            for occurrence in binding_occurrences_in_pattern(pattern, BindingKind::Bind) {
+                // A discard crosses into the body only when a guard reads
+                // this same private destination. Preserve the marker until
+                // the whole-unit name finalizer gives it a spelling.
+                if let Some(id) = occurrence.atom.completion_value_id() {
+                    if checked_completion_ids.contains(&id) && captured_completion_ids.insert(id) {
+                        selectors.push(occurrence.atom.clone());
+                    }
+                    continue;
+                }
+                let site = occurrence.project();
                 if !site.name.is_empty()
                     && !slots.contains_key(&site.name)
                     && checks
                         .iter()
                         .any(|check| contains_named_atom(check, &site.name))
-                    && !selectors.contains(&site.name)
+                    && !selectors
+                        .iter()
+                        .any(|selector| selector.as_atom() == Some(site.name.as_str()))
                 {
-                    selectors.push(site.name);
+                    selectors.push(occurrence.atom.clone());
                 }
             }
         }
@@ -6260,12 +6303,12 @@ fn stage_generator_live_callable(
             members.push(list(vec![atom("static"), setter]));
         }
     }
-    for (index, name) in selectors.iter().enumerate() {
+    for (index, selector) in selectors.iter().enumerate() {
         let getter = list(vec![
             atom("get"),
             atom(&format!("s{index}")),
             list(Vec::new()),
-            list(vec![atom("return"), atom(name)]),
+            list(vec![atom("return"), selector.clone()]),
         ]);
         members.push(list(vec![atom("static"), getter]));
     }
@@ -6307,10 +6350,10 @@ fn stage_generator_live_callable(
     let rewritten = rewritten.as_list().unwrap();
     let mut output = rewritten[..params_index].to_vec();
     output.push(list(raw_formals));
-    for (index, name) in selectors.iter().enumerate() {
+    for (index, selector) in selectors.into_iter().enumerate() {
         output.push(list(vec![
             atom("const"),
-            atom(name),
+            selector,
             list(vec![
                 atom("get"),
                 raw.clone(),
@@ -6335,7 +6378,12 @@ fn stage_generator_callable(
     if ctx.strip_assertions || !ordinary_projection_eligible(params) {
         return callable;
     }
-    if params.iter().any(generator_parameter_has_default_or_rest) {
+    if params.iter().any(generator_parameter_has_default_or_rest)
+        || params
+            .iter()
+            .flat_map(ParamShape::typed_params)
+            .any(|param| param.name == "_")
+    {
         return stage_generator_live_callable(
             callable,
             params,

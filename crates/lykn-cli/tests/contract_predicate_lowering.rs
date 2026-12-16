@@ -1981,6 +1981,30 @@ effects ["getter","first-created","getter","unopened-created","body","getter","a
             r#"[{"value":"empty","done":false},{"value":null,"done":false}]"#,
             true,
         ),
+        (
+            "generator-discard-setup",
+            r#"[[["discard-property","branch"],{"value":1,"done":false},["discard-property","branch","body-plain"]],[["discard-property","branch"],"TypeError","plain: arg '_' expected number, got string",["discard-property","branch"]],[["default-scalar","discard-property","default-property","branch"],{"value":2,"done":false},["default-scalar","discard-property","default-property","branch","body-staged"]],[["default-scalar","discard-property","default-property","branch"],"TypeError","staged: arg 'branch' expected object, got string",["default-scalar","discard-property","default-property","branch"]],[["default-scalar","discard-property","default-property","branch"],"TypeError","staged: rest arg '_' expected number, got string",["default-scalar","discard-property","default-property","branch"]]]"#,
+            r#"[[["discard-property","branch"],{"value":1,"done":false},["discard-property","branch","body-plain"]],[["discard-property","branch"],{"value":1,"done":false},["discard-property","branch","body-plain"]],[["default-scalar","discard-property","default-property","branch"],{"value":2,"done":false},["default-scalar","discard-property","default-property","branch","body-staged"]],[["default-scalar","discard-property","default-property","branch"],{"done":false},["default-scalar","discard-property","default-property","branch","body-staged"]],[["default-scalar","discard-property","default-property","branch"],{"value":2,"done":false},["default-scalar","discard-property","default-property","branch","body-staged"]]]"#,
+            true,
+        ),
+        (
+            "generator-discard-iterator",
+            r#"[[["iterator",["next",1],["next",2],["value",2],["next",3],["value",3],"close"],{"value":42,"done":false},["iterator",["next",1],["next",2],["value",2],["next",3],["value",3],"close","body"]],[["iterator",["next",1],["next",2],["value",2],["next",3],["value",3],"close"],"TypeError",["iterator",["next",1],["next",2],["value",2],["next",3],["value",3],"close"]]]"#,
+            r#"[[["iterator",["next",1],["next",2],["value",2],["next",3],["value",3],"close"],{"value":42,"done":false},["iterator",["next",1],["next",2],["value",2],["next",3],["value",3],"close","body"]],[["iterator",["next",1],["next",2],["value",2],["next",3],["value",3],"close"],{"value":42,"done":false},["iterator",["next",1],["next",2],["value",2],["next",3],["value",3],"close","body"]]]"#,
+            true,
+        ),
+        (
+            "generator-discard-async",
+            "valid {\"value\":8,\"done\":false}\ninvalid-error TypeError asyncDiscard: arg '_' expected number, got string",
+            "valid {\"value\":8,\"done\":false}\ninvalid {\"value\":9,\"done\":false}",
+            true,
+        ),
+        (
+            "generator-discard-outer",
+            r#"{"value":[41,41,42,7],"done":false}"#,
+            r#"{"value":[41,41,42,7],"done":false}"#,
+            true,
+        ),
     ];
     for (name, checked, stripped, expect_stage) in cases {
         let fixture = fixture_root.join(format!("{name}.lykn"));
@@ -2076,16 +2100,16 @@ effects ["getter","first-created","getter","unopened-created","body","getter","a
                         && generated.contains("function* inferName({")
                         && generated.contains("function* inferLogical({")
                         && generated.contains("function* loopTarget(raw_arg")
-                        && generated.contains("function* emptySlots({")
+                        && generated.contains("function* emptySlots(raw_arg")
                         && generated.contains("static get s0"),
                     "eligibility must preserve held roles and stage proven selectors:\n{generated}"
                 );
             }
             if name == "generator-live-rest" && !strip {
                 assert!(
-                    generated.contains("function* heldDiscardRest({")
-                        && !generated.contains("function* heldDiscardRest(raw_arg"),
-                    "discard-bearing source rest must retain the original signature:\n{generated}"
+                    generated.contains("function* heldDiscardRest(raw_arg")
+                        && generated.contains("static get s0"),
+                    "discard-bearing source rest must use the live frame:\n{generated}"
                 );
             }
             if name == "generator-formal-holds" {

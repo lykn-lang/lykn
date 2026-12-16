@@ -1,0 +1,15 @@
+(async (genfunc async-discard
+  :args ((object (alias :object branch (object :any leaf)))
+         (array :number _))
+  :body
+  (await (Promise:resolve null))
+  (yield leaf)))
+
+(bind valid (async-discard (obj :branch (obj :leaf 8)) (array 5)))
+(bind invalid (async-discard (obj :branch (obj :leaf 9)) (array "wrong")))
+(try
+  (console:log "valid" (JSON:stringify (await (valid:next))))
+  (catch error (console:log "valid-error" error:name error:message)))
+(try
+  (console:log "invalid" (JSON:stringify (await (invalid:next))))
+  (catch error (console:log "invalid-error" error:name error:message)))

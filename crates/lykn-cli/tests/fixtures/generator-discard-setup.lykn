@@ -1,0 +1,37 @@
+(bind events (array))
+(func input :args (:any value :any ignored) :returns :object
+  :body
+  (bind owner (obj))
+  (Object:define-property owner "branch"
+    (obj :get (fn () (events:push "branch") value)))
+  (Object:define-property owner "_"
+    (obj :get (fn () (events:push "discard-property") ignored)))
+  owner)
+(genfunc plain
+  :args (:number _ (object :number _ (alias :object branch (object :any leaf))))
+  :body (events:push "body-plain") (yield leaf))
+(genfunc staged
+  :args ((default :number _
+           (do
+             (events:push "default-scalar")
+             (kernel:= (get arguments 2) "mutated")
+             (kernel:= arguments:length 0)
+             8))
+         (object (default :number _ (do (events:push "default-property") 7))
+                 (alias :object branch (object :any leaf)))
+         (rest :number _))
+  :body (events:push "body-staged") (yield leaf))
+(func attempt :args (:function generator :any parent :any property :any scalar :any tail) :returns :any
+  :body
+  (kernel:= events:length 0)
+  (bind iterator (generator scalar (input parent property) tail))
+  (bind at-call (events:slice))
+  (try
+    (return (array at-call (iterator:next) (events:slice)))
+    (catch error (return (array at-call error:name error:message (events:slice))))))
+(console:log (JSON:stringify
+ (array (attempt plain (obj :leaf 1) 2 3 4)
+        (attempt plain (obj :leaf 1) "discard-wrong" 3 4)
+        (attempt staged (obj :leaf 2) undefined undefined 5)
+        (attempt staged "parent-wrong" undefined undefined 5)
+        (attempt staged (obj :leaf 2) undefined undefined "tail-wrong"))))

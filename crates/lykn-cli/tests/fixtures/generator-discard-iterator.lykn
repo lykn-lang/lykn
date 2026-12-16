@@ -1,0 +1,34 @@
+(bind events (array))
+(bind cursor (obj :index 0))
+(func tracked-array :args (:any ignored) :returns :array
+  :body
+  (bind source (array))
+  (Object:define-property source Symbol:iterator
+    (obj :value
+      (fn ()
+        (events:push "iterator")
+        (obj :next
+          (fn ()
+            (kernel:++ cursor:index)
+            (bind which cursor:index)
+            (events:push (array "next" which))
+            (bind step (obj :done false))
+            (Object:define-property step "value"
+              (obj :get (fn () (events:push (array "value" which))
+                                (if (=== which 2) ignored 42))))
+            step)
+          :return (fn () (events:push "close") (obj :done true))))))
+  source)
+(genfunc items
+  :args ((object (alias :array branch (array _ :number _ :any item))))
+  :body (events:push "body") (yield item))
+(func observe :args (:any ignored) :returns :any
+  :body
+  (kernel:= cursor:index 0)
+  (kernel:= events:length 0)
+  (bind run (items (obj :branch (tracked-array ignored))))
+  (bind at-call (events:slice))
+  (try
+    (return (array at-call (run:next) (events:slice)))
+    (catch error (return (array at-call error:name (events:slice))))))
+(console:log (JSON:stringify (array (observe 5) (observe "invalid"))))

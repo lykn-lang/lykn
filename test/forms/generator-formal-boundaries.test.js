@@ -185,7 +185,6 @@ Deno.test("generator typed object formals preserve call and resume boundaries", 
             "evalBody",
             "inferName",
             "inferLogical",
-            "emptySlots",
           ]
         ) {
           assertEquals(
@@ -194,6 +193,15 @@ Deno.test("generator typed object formals preserve call and resume boundaries", 
             name,
           );
         }
+        assertStringIncludes(eligibility, "function* emptySlots(rawArg");
+        const emptyStart = eligibility.indexOf("function* emptySlots");
+        const emptyEnd = eligibility.indexOf("\n}", emptyStart);
+        assertEquals(
+          eligibility.slice(emptyStart, emptyEnd).includes(
+            "static get slot1()",
+          ),
+          false,
+        );
         assertStringIncludes(eligibility, "function* loopTarget(rawArg");
         assertEquals(
           await execute(eligibility),
@@ -214,7 +222,7 @@ Deno.test("generator typed object formals preserve call and resume boundaries", 
         const rest = compiler(await fixture("generator-live-rest.lykn"));
         assertStringIncludes(rest, "function* liveRest(rawArg");
         assertStringIncludes(rest, "async function* liveAsyncRest(rawArg");
-        assertEquals(rest.includes("function* heldDiscardRest(rawArg"), false);
+        assertStringIncludes(rest, "function* heldDiscardRest(rawArg");
         assertStringIncludes(rest, "ObjectDefineProperties");
         assertEquals(
           await execute(rest),
@@ -252,6 +260,45 @@ Deno.test("generator typed object formals preserve call and resume boundaries", 
         assertEquals(
           await execute(prototypeTraps),
           '[{"value":["leaf",8,8,true,"undefined",true,true,true],"done":false},0]\n',
+        );
+        resetMacros();
+        const discardSetup = compiler(
+          await fixture("generator-discard-setup.lykn"),
+        );
+        assertStringIncludes(discardSetup, "function* staged(rawArg");
+        assertEquals(
+          await execute(discardSetup),
+          '[[["discard-property","branch"],{"value":1,"done":false},["discard-property","branch","body-plain"]],[["discard-property","branch"],"TypeError","plain: arg \'_\' expected number, got string",["discard-property","branch"]],[["default-scalar","discard-property","default-property","branch"],{"value":2,"done":false},["default-scalar","discard-property","default-property","branch","body-staged"]],[["default-scalar","discard-property","default-property","branch"],"TypeError","staged: arg \'branch\' expected object, got string",["default-scalar","discard-property","default-property","branch"]],[["default-scalar","discard-property","default-property","branch"],"TypeError","staged: rest arg \'_\' expected number, got string",["default-scalar","discard-property","default-property","branch"]]]\n',
+        );
+        resetMacros();
+        const discardIterator = compiler(
+          await fixture("generator-discard-iterator.lykn"),
+        );
+        assertStringIncludes(discardIterator, "function* items(rawArg");
+        assertEquals(
+          await execute(discardIterator),
+          '[[["iterator",["next",1],["next",2],["value",2],["next",3],["value",3],"close"],{"value":42,"done":false},["iterator",["next",1],["next",2],["value",2],["next",3],["value",3],"close","body"]],[["iterator",["next",1],["next",2],["value",2],["next",3],["value",3],"close"],"TypeError",["iterator",["next",1],["next",2],["value",2],["next",3],["value",3],"close"]]]\n',
+        );
+        resetMacros();
+        const discardAsync = compiler(
+          await fixture("generator-discard-async.lykn"),
+        );
+        assertStringIncludes(
+          discardAsync,
+          "async function* asyncDiscard(rawArg",
+        );
+        assertEquals(
+          await execute(discardAsync),
+          'valid {"value":8,"done":false}\ninvalid-error TypeError asyncDiscard: arg \'_\' expected number, got string\n',
+        );
+        resetMacros();
+        const discardOuter = compiler(
+          await fixture("generator-discard-outer.lykn"),
+        );
+        assertStringIncludes(discardOuter, "function* outerDiscard(rawArg");
+        assertEquals(
+          await execute(discardOuter),
+          '{"value":[41,41,42,7],"done":false}\n',
         );
         resetMacros();
         const own = compiler(await fixture("generator-own-property.lykn"));
@@ -328,6 +375,30 @@ Deno.test("generator typed object fragment stages its original callable", async 
     assertEquals(
       await execute(restGenerated),
       '{"value":[7,[4,5],3],"done":false}\n',
+    );
+    resetMacros();
+    const discardExpression = read(`(genfn
+      ((object (alias :object selection (object :any leaf)))
+       (array :number _))
+      (yield leaf))`)[0];
+    const discardExpanded = expandExpr(
+      discardExpression,
+      new Set(["selection"]),
+    );
+    const discardForms = Array.isArray(discardExpanded)
+      ? [...discardExpanded]
+      : [discardExpanded];
+    const discardCallable = discardForms.pop();
+    const discardProgram = read(`(const selection 5)
+      (const read-discard pending)
+      (const valid (read-discard (object (selection (object (leaf 8)))) (array 4)))
+      (console:log (JSON:stringify (valid:next)))`);
+    discardProgram[1].values[2] = discardCallable;
+    const discardGenerated = compile([...discardForms, ...discardProgram]);
+    assertStringIncludes(discardGenerated, "function* (rawArg");
+    assertEquals(
+      await execute(discardGenerated),
+      '{"value":8,"done":false}\n',
     );
   } finally {
     resetMacros();

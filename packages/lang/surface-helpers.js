@@ -14,7 +14,7 @@ import {
 import { formHead, toJsIdentifier } from "./compiler.js";
 import { decodeIdentifierEscapes } from "./identifier.js";
 import { markKernel } from "./kernel-mark.js";
-import { compilerPrivateAtomInfo, markHostReference } from "./compiler-private-atoms.js";
+import { markHostReference } from "./compiler-private-atoms.js";
 import { classRegionLayout, functionRegionLayout } from "./lexical-regions.js";
 import { isDeclarationPosition, projectWriterBindings } from "./binding-projection.js";
 // Param-shape sub-parsers (still in surface.js, not in this extraction set);
@@ -508,14 +508,6 @@ function generatorHasRest(node) {
   return (head === "object" || head === "array") && node.values.slice(1).some(generatorHasRest);
 }
 
-function generatorHasDiscard(node) {
-  if (node?.type === "atom") return node.value === "_" || ordinaryDiscardMarks.has(node) || !!compilerPrivateAtomInfo(node);
-  const head = kernelHead(node);
-  if (head === "alias") return generatorHasDiscard(node.values[2]);
-  if (["default", "rest", "spread"].includes(head)) return generatorHasDiscard(node.values[1]);
-  return (head === "object" || head === "array") && node.values.slice(1).some(generatorHasDiscard);
-}
-
 // Plan all edits against the original writer snapshot before changing any node.
 function liveGeneratorUses(callable, paramsIndex, projection, owner) {
   const ids = new Set(projection.bindings.filter((binding) => binding.region === owner.parameterRegion)
@@ -586,8 +578,6 @@ function stageGeneratorCallable(callable, paramsIndex, generatedNames) {
     positionalParams.some((param) => generatorFormalBarrier(param) || hasIteratorProjection(param)) ||
     sourceRest && (sourceRest.values.length !== 2 || sourceRest.values[1]?.type !== "atom" ||
       generatorFormalBarrier(sourceRest.values[1]))) return;
-  const live = params.some((param) => generatorHasDefault(param) || generatorHasRest(param));
-  if ((live || sourceRest) && params.some(generatorHasDiscard)) return;
   if (values.slice(paramsIndex + 1).some((node) => node?.type === "string" && node.value === "use strict")) return;
   const projection = projectWriterBindings(callable, {
     observation: true,
@@ -602,6 +592,17 @@ function stageGeneratorCallable(callable, paramsIndex, generatedNames) {
   const parameters = projection.bindings.filter((binding) => binding.region === owner.parameterRegion);
   if (sourceRest && parameters.some((binding) =>
     decodeIdentifierEscapes(toJsIdentifier(binding.name)) === "arguments")) return;
+  const sourceAtPath = (path) => path.reduce((node, index) =>
+    node?.type === "list" ? node.values[index] : undefined, callable);
+  const discardIds = new Set(projection.occurrences.filter((item) =>
+    item.role === "declaration" && item.ownerRegion === owner.parameterRegion &&
+    Array.isArray(item.sourcePath) && ordinaryDiscardMarks.has(sourceAtPath(item.sourcePath))
+  ).map((item) => item.bindingId));
+  const guardedDiscardIds = new Set(projection.occurrences.filter((item) =>
+    discardIds.has(item.bindingId) && ["value", "write"].includes(item.role) &&
+    Array.isArray(item.sourcePath) && item.sourcePath[0] > paramsIndex
+  ).map((item) => item.bindingId));
+  const live = params.some((param) => generatorHasDefault(param) || generatorHasRest(param));
   const parameterNames = new Set(projection.occurrences.filter((item) =>
     item.role === "declaration" && item.declarationKind === "parameter" &&
     item.ownerRegion === owner.parameterRegion
@@ -624,6 +625,12 @@ function stageGeneratorCallable(callable, paramsIndex, generatedNames) {
 
   const uses = live ? liveGeneratorUses(callable, paramsIndex, projection, owner) : null;
   if (live && (!uses || formalInitializerHasAwait(projection, true))) return;
+  if (uses && [...guardedDiscardIds].some((id) =>
+    !uses.edits.some(({ item }) => item.bindingId === id)
+  )) return;
+  const stagedParameters = parameters.filter((binding) =>
+    !discardIds.has(binding.id) || guardedDiscardIds.has(binding.id)
+  );
   const rawValues = positionalParams.map(() => generatedNames.next("rawArg"));
   const raw = [...rawValues];
   const initializers = [];
@@ -675,11 +682,11 @@ function stageGeneratorCallable(callable, paramsIndex, generatedNames) {
     }
   });
   const captureValues = [...captures.values()];
-  const names = parameters.map((binding) => sym(binding.name));
+  const names = stagedParameters.map((binding) => sym(binding.name));
   let frame = array(sym("array"), ...captureValues, ...names);
   let restore;
   if (live) {
-    const slots = new Map(parameters.map((binding, index) => [binding.id, `slot${index}`]));
+    const slots = new Map(stagedParameters.map((binding, index) => [binding.id, `slot${index}`]));
     const written = new Set(uses.edits.filter(({ item }) => item.role === "write" && !item.memberSuffix &&
       !item.spelling.includes(":")).map(({ item }) => item.bindingId));
     const member = (base, key) => array(sym("get"), base, { type: "string", value: key });
@@ -692,7 +699,7 @@ function stageGeneratorCallable(callable, paramsIndex, generatedNames) {
           array(sym("="), { ...value }, argument))));
       }
     };
-    parameters.forEach((binding) => accessor(slots.get(binding.id), sym(binding.name), written.has(binding.id)));
+    stagedParameters.forEach((binding) => accessor(slots.get(binding.id), sym(binding.name), written.has(binding.id)));
     captureValues.forEach((capture, index) => accessor(`capture${index}`, capture, false));
     frame = array(sym("class-expr"), array(), ...accessors);
     restore = captureValues.map((name, index) => markKernel(array(sym("let"), name, member(rawValues[0], `capture${index}`))));

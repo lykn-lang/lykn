@@ -1,0 +1,10 @@
+(Object:define-property globalThis "_" (obj :value 41 :configurable true))
+(bind _value 42)
+(genfunc outer-discard
+  :args (:number _
+         (object (alias :object selection (object :any leaf)))
+         (default :function read-outer (=> () _)))
+  :body (yield (array (read-outer) _ _value leaf)))
+(bind iterator (outer-discard 5 (obj :selection (obj :leaf 7))))
+(console:log (JSON:stringify (iterator:next)))
+(delete globalThis:_)
