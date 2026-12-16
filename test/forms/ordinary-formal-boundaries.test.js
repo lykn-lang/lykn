@@ -66,6 +66,43 @@ Deno.test("ordinary formal boundary fixture runs through public and browser comp
       resetMacros();
       try {
         await assertOutput(compiler(source), expected);
+        resetMacros();
+        const iteratorSource = await Deno.readTextFile(
+          `${Deno.cwd()}/crates/lykn-cli/tests/fixtures/ordinary-iterator-projection.lykn`,
+        );
+        const prefix = ["iterator", ["next", 1], ["next", 2], ["value", 2], "selected"];
+        const full = [...prefix, "leaf", ["next", 3], ["value", 3], "close"];
+        const wrong = [...prefix, ["next", 3], ["value", 3], "close"];
+        const failed = [...prefix, "leaf", "close"];
+        const exhausted = [...prefix, "leaf", ["next", 3]];
+        const checked = [
+          ["valid", "returned", [7, 6, "receiver", 1], [...full, "pre", "body"], 1],
+          ["wrong", "thrown", "TypeError", false, false, wrong],
+          ["leaf", "thrown", "Error", true, false, failed],
+          ["close", "thrown", "Error", false, true, full],
+          ["both", "thrown", "Error", true, false, failed],
+          ["exhausted", "returned", [7, null, "receiver", 1], [...exhausted, "pre", "body"], 1],
+          ["fn", "returned", [7, 6], [...full, "body"], 1],
+          ["fn-wrong", "thrown", "TypeError", false, false, wrong],
+          ["constructor", true, [7, 6, 1], 1, [...full, "body"]],
+          ["async", "fulfilled", [7, 6, "async-receiver", 1], [...full, "pre", "body", "returned-promise"], 1],
+          ["async-wrong", "rejected", "TypeError", false, false, [...wrong, "returned-promise"]],
+          ["async-leaf", "rejected", "Error", true, false, [...failed, "returned-promise"]],
+          ["async-fn", "fulfilled", [7, 6], [...full, "body", "returned-promise"], 1],
+          ["async-fn-wrong", "rejected", "TypeError", false, false, [...wrong, "returned-promise"]],
+        ];
+        await assertOutput(compiler(iteratorSource), JSON.stringify(checked) + "\n");
+        resetMacros();
+        const composed = `
+          (func composed
+            :args (:number left :number right
+                   (array :number before
+                     (object (alias :object selected-parent (object :number leaf)))
+                     :number after))
+            :body (array left before leaf after right))
+          (console:log (JSON:stringify
+            (composed 1 5 (array 2 (obj :selected-parent (obj :leaf 3)) 4))))`;
+        await assertOutput(compiler(composed), "[1,2,3,4,5]\n");
       } finally {
         resetMacros();
       }
@@ -85,6 +122,18 @@ Deno.test("ordinary anonymous fragment keeps typed nested selection", async () =
     (console:log (JSON:stringify (read-contact (object (contact (object (name "Ada")))))))`);
   program[1].values[2] = callable;
   await assertOutput(compile([...forms, ...program]), '["Ada",5]\n');
+  resetMacros();
+  const iteratorExpression = read(`(fn
+    ((array _ (object (alias :object contact (object :number name)))))
+    name)`)[0];
+  const iteratorExpanded = expandExpr(iteratorExpression, new Set(["contact"]));
+  const iteratorForms = Array.isArray(iteratorExpanded) ? [...iteratorExpanded] : [iteratorExpanded];
+  const iteratorCallable = iteratorForms.pop();
+  const iteratorProgram = read(`(const contact 5)
+    (const read-contact pending)
+    (console:log (read-contact (array 0 (object (contact (object (name 8)))))))`);
+  iteratorProgram[1].values[2] = iteratorCallable;
+  await assertOutput(compile([...iteratorForms, ...iteratorProgram]), "8\n");
 });
 
 Deno.test("ordinary staged defaults preserve function names and forward-reference TDZ", async (t) => {
@@ -153,6 +202,14 @@ Deno.test("ordinary projection retains public lexical duplicate and async bounda
         (await (Promise:resolve name)))))
       (console:log (await (check (obj :contact (obj :name "async")))))`;
     await assertOutput(lykn(source), "async\n");
+  });
+  await t.step("iterator projection with a default stays on the existing path", () => {
+    const generated = lykn(`
+      (func held
+        :args ((array (object (alias :object contact (object :number name))))
+               (default :number extra 3))
+        :body name)`);
+    assert(!generated.includes("static set value("));
   });
 });
 

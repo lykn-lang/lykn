@@ -1273,7 +1273,7 @@ fn m6_embedded_compiler_payload_matches_canonical_and_runs_from_cold_cache() {
         (
             "m6-ordinary-formals-materialized",
             &ordinary_formals_test,
-            "ok | 6 passed (7 steps)",
+            "ok | 6 passed (8 steps)",
         ),
         (
             "m6-async-formals-materialized",

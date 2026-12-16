@@ -4636,6 +4636,32 @@ fn stage_ordinary_callable(
         return callable;
     }
 
+    let iterator_projection = callable_iterator_projection(params);
+    if iterator_projection {
+        if !source_params.iter().all(static_formal_pattern_safe)
+            || body_has_use_strict_directive(values.get(body_start..).unwrap_or_default())
+        {
+            return callable;
+        }
+        let mut source_keys = HashSet::new();
+        for site in source_params
+            .iter()
+            .flat_map(|pattern| binding_names_in_pattern(pattern, BindingKind::Bind))
+        {
+            if !source_keys.insert(emitted_identifier_key(&site.name)) {
+                return callable;
+            }
+        }
+        match super::runtime_names::projected_body_bindings(&callable) {
+            Ok(Some(bindings)) if bindings.copies.is_empty() && bindings.functions.is_empty() => {}
+            Ok(_) => return callable,
+            Err(message) => {
+                ctx.record_fatal(codegen_error(message, callable.span()));
+                return callable;
+            }
+        }
+    }
+
     let async_body_hoists = if mode == CallableStageMode::Asynchronous {
         let body_after_formals = values.get(params_index + 1..).unwrap_or_default();
         if body_has_use_strict_directive(body_after_formals) {
@@ -4688,6 +4714,13 @@ fn stage_ordinary_callable(
             raw.clone()
         };
         raw_formals.push(raw_formal);
+
+        if iterator_projection && matches!(param, ParamShape::DestructuredArray { .. }) {
+            let projected = prepare_callable_iterator_projection(param, raw, ctx, func_name);
+            initializers.extend(projected.initializers);
+            checks.extend(projected.checks);
+            continue;
+        }
 
         if object_projection_needed(param) {
             let mut projected = prepare_multi_clause_param(param, raw, ctx, func_name);
@@ -5354,7 +5387,10 @@ fn emit_fn_expr_mode(
     }
     ctx.direct_return_region = saved_direct_region;
     let callable = list(items);
-    if !ctx.strip_assertions && !hold_async_defaults && ordinary_projection_eligible(params) {
+    if !ctx.strip_assertions
+        && !hold_async_defaults
+        && (ordinary_projection_eligible(params) || callable_iterator_projection(params))
+    {
         stage_ordinary_callable(
             callable,
             params,
@@ -5624,7 +5660,8 @@ fn emit_func_single_mode(
     let callable = list(items);
     if !ctx.strip_assertions
         && !hold_async_defaults
-        && ordinary_projection_eligible(&lowered_params)
+        && (ordinary_projection_eligible(&lowered_params)
+            || callable_iterator_projection(&lowered_params))
     {
         stage_ordinary_callable(
             callable,
@@ -5963,7 +6000,7 @@ fn completion_ids_in(expr: &SExpr, ids: &mut HashSet<CompletionValueId>) {
 
 // Source parameter aliases have static names. Refuse any executable key in
 // the prepared pattern, since moving its evaluation would change its scope.
-fn generator_source_pattern_safe(pattern: &SExpr) -> bool {
+fn static_formal_pattern_safe(pattern: &SExpr) -> bool {
     if pattern.is_atom() {
         return true;
     }
@@ -5971,11 +6008,11 @@ fn generator_source_pattern_safe(pattern: &SExpr) -> bool {
         return false;
     };
     match values.first().and_then(SExpr::as_atom) {
-        Some("object" | "array") => values.iter().skip(1).all(generator_source_pattern_safe),
+        Some("object" | "array") => values.iter().skip(1).all(static_formal_pattern_safe),
         Some("alias") if values.len() == 3 => {
             let static_key = matches!(&values[1], SExpr::Atom(_) | SExpr::String { .. })
                 || matches!(&values[1], SExpr::Number { value, .. } if !value.is_sign_negative());
-            static_key && generator_source_pattern_safe(&values[2])
+            static_key && static_formal_pattern_safe(&values[2])
         }
         _ => false,
     }
@@ -6085,7 +6122,7 @@ fn stage_generator_live_callable(
     {
         return callable;
     }
-    let body_bindings = match super::runtime_names::generator_body_bindings(&callable) {
+    let body_bindings = match super::runtime_names::projected_body_bindings(&callable) {
         Ok(Some(bindings)) => bindings,
         Ok(None) => return callable,
         Err(message) => {
@@ -6391,9 +6428,9 @@ fn stage_generator_live_callable(
     list(output)
 }
 
-/// Recognize the bounded generator-only iterator projection. The selected
+/// Recognize the bounded callable iterator projection. The selected
 /// property must be static and its object pattern must contain flat leaves.
-fn generator_iterator_projection(params: &[ParamShape]) -> bool {
+fn callable_iterator_projection(params: &[ParamShape]) -> bool {
     let mut arrays = 0;
     for param in params {
         match param {
@@ -6453,7 +6490,7 @@ fn generator_iterator_projection(params: &[ParamShape]) -> bool {
 /// Project the selected object while the original iterator is still active.
 /// A setter lets the engine perform all iterator operations and their
 /// abrupt-completion handling, including IteratorClose.
-fn prepare_generator_iterator_projection(
+fn prepare_callable_iterator_projection(
     param: &ParamShape,
     raw: SExpr,
     ctx: &mut EmitterContext,
@@ -6558,7 +6595,7 @@ fn stage_generator_callable(
     ctx: &mut EmitterContext,
     func_name: &str,
 ) -> SExpr {
-    let iterator_projection = generator_iterator_projection(params);
+    let iterator_projection = callable_iterator_projection(params);
     if ctx.strip_assertions || !(ordinary_projection_eligible(params) || iterator_projection) {
         return callable;
     }
@@ -6588,7 +6625,7 @@ fn stage_generator_callable(
         return callable;
     };
     if source_params.len() != params.len()
-        || !source_params.iter().all(generator_source_pattern_safe)
+        || !source_params.iter().all(static_formal_pattern_safe)
         || body_has_use_strict_directive(
             values
                 .get(params_index + 1 + parameter_check_count..)
@@ -6609,7 +6646,7 @@ fn stage_generator_callable(
             return callable;
         }
     }
-    let body_bindings = match super::runtime_names::generator_body_bindings(&callable) {
+    let body_bindings = match super::runtime_names::projected_body_bindings(&callable) {
         Ok(Some(bindings)) => bindings,
         Ok(None) => return callable,
         Err(message) => {
@@ -6631,7 +6668,7 @@ fn stage_generator_callable(
         raw_formals.push(raw.clone());
         let projected =
             if iterator_projection && matches!(param, ParamShape::DestructuredArray { .. }) {
-                prepare_generator_iterator_projection(param, raw, ctx, func_name)
+                prepare_callable_iterator_projection(param, raw, ctx, func_name)
             } else {
                 prepare_multi_clause_param(param, raw, ctx, func_name)
             };

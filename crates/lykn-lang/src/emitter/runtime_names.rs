@@ -197,16 +197,16 @@ pub(super) struct AsyncBodyVar {
 }
 
 #[derive(Debug, Clone, Default)]
-pub(super) struct GeneratorBodyBindings {
+pub(super) struct ProjectedBodyBindings {
     pub copies: Vec<String>,
     pub functions: HashSet<String>,
 }
 
 /// Admit only direct scalar var declarations and unique direct functions
 /// whose emitted name is the exact projected parameter binding.
-pub(super) fn generator_body_bindings(
+pub(super) fn projected_body_bindings(
     callable: &SExpr,
-) -> Result<Option<GeneratorBodyBindings>, String> {
+) -> Result<Option<ProjectedBodyBindings>, String> {
     let plan = NamePlan::build_lexical(std::slice::from_ref(callable))?;
     let Some((params, body)) = plan.callable_regions.get(&[0][..]) else {
         return Ok(None);
@@ -214,7 +214,7 @@ pub(super) fn generator_body_bindings(
     if !plan.opaque.is_empty() {
         return Ok(None);
     }
-    let mut result = GeneratorBodyBindings::default();
+    let mut result = ProjectedBodyBindings::default();
     let parameter_names = &plan.scopes[params.0].bindings;
     let mut seen = HashSet::new();
     for (env, _, path, position) in &plan.var_declaration_sites {
@@ -372,7 +372,7 @@ pub(super) fn rewrite_generator_live_bindings(
     callable: &SExpr,
     frame: &SExpr,
     slots: &HashMap<String, String>,
-    body_bindings: &GeneratorBodyBindings,
+    body_bindings: &ProjectedBodyBindings,
 ) -> Result<Option<(SExpr, HashSet<String>)>, String> {
     fn is_write_operator(head: Option<&str>) -> bool {
         matches!(

@@ -1860,6 +1860,7 @@ events ["setup","setup","setup","body"]"#;
     let writer_config = prepare_public_kernel_writer(&root, temp.path(), &driver_js);
 
     let cases = [
+        ("ordinary-iterator-projection", "", "", true),
         ("generator-iterator-projection", "", "", true),
         (
             "generator-body-hoist",
@@ -2119,6 +2120,15 @@ effects ["getter","first-created","getter","unopened-created","body","getter","a
                     "missing staged declarations:\n{generated}"
                 );
             }
+            if name == "ordinary-iterator-projection" && !strip {
+                assert!(
+                    generated.contains("function through(raw_arg")
+                        && generated.contains("async function throughAsync(raw_arg")
+                        && generated.contains("static set value(")
+                        && generated.contains("selected_parent"),
+                    "missing ordinary iterator projection:\n{generated}"
+                );
+            }
             if name.starts_with("generator-live-") && !strip {
                 assert!(
                     generated.contains("static get p"),
@@ -2191,7 +2201,9 @@ effects ["getter","first-created","getter","unopened-created","body","getter","a
                     "{name} runtime stderr: {}",
                     String::from_utf8_lossy(&run.stderr)
                 );
-                if name == "generator-iterator-projection" {
+                if name == "ordinary-iterator-projection" {
+                    assert_ordinary_iterator_projection_output(&run.stdout, strip);
+                } else if name == "generator-iterator-projection" {
                     assert_iterator_projection_output(&run.stdout, strip);
                 } else {
                     assert_eq!(
@@ -2217,6 +2229,133 @@ effects ["getter","first-created","getter","unopened-created","body","getter","a
             .contains("'arguments' is forbidden as a strict-mode binding identifier"),
         "arguments-name early error changed: {}",
         String::from_utf8_lossy(&arguments_name.stderr)
+    );
+}
+
+fn assert_ordinary_iterator_projection_output(stdout: &[u8], strip: bool) {
+    let actual: Value =
+        serde_json::from_slice(stdout).expect("ordinary iterator observations are JSON");
+    let prefix = json!([
+        "iterator",
+        ["next", 1],
+        ["next", 2],
+        ["value", 2],
+        "selected"
+    ]);
+    let mut full = prefix.as_array().unwrap().clone();
+    full.extend(
+        json!(["leaf", ["next", 3], ["value", 3], "close"])
+            .as_array()
+            .unwrap()
+            .clone(),
+    );
+    let mut wrong = prefix.as_array().unwrap().clone();
+    wrong.extend(
+        json!([["next", 3], ["value", 3], "close"])
+            .as_array()
+            .unwrap()
+            .clone(),
+    );
+    let mut failed = prefix.as_array().unwrap().clone();
+    failed.extend(json!(["leaf", "close"]).as_array().unwrap().clone());
+    let mut exhausted = prefix.as_array().unwrap().clone();
+    exhausted.extend(json!(["leaf", ["next", 3]]).as_array().unwrap().clone());
+    let mut body = full.clone();
+    if !strip {
+        body.push(json!("pre"));
+    }
+    body.push(json!("body"));
+    let mut plain_body = full.clone();
+    plain_body.push(json!("body"));
+    let mut exhausted_body = exhausted.clone();
+    if !strip {
+        exhausted_body.push(json!("pre"));
+    }
+    exhausted_body.push(json!("body"));
+    let mut async_body = body.clone();
+    async_body.push(json!("returned-promise"));
+    let mut async_plain = plain_body.clone();
+    async_plain.push(json!("returned-promise"));
+    let mut async_wrong = wrong.clone();
+    if strip {
+        async_wrong.push(json!("body"));
+    }
+    async_wrong.push(json!("returned-promise"));
+    let mut async_failed = failed.clone();
+    async_failed.push(json!("returned-promise"));
+    let mut wrong_body = wrong.clone();
+    wrong_body.push(json!("body"));
+    let wrong_named = if strip {
+        json!(["wrong", "returned", [null, 6, "receiver", 1], wrong_body, 1])
+    } else {
+        json!(["wrong", "thrown", "TypeError", false, false, wrong])
+    };
+    let wrong_fn = if strip {
+        json!(["fn-wrong", "returned", [null, 6], wrong_body, 1])
+    } else {
+        json!(["fn-wrong", "thrown", "TypeError", false, false, wrong])
+    };
+    let async_wrong_named = if strip {
+        json!([
+            "async-wrong",
+            "fulfilled",
+            [null, 6, "async-receiver", 1],
+            async_wrong,
+            1
+        ])
+    } else {
+        json!([
+            "async-wrong",
+            "rejected",
+            "TypeError",
+            false,
+            false,
+            async_wrong
+        ])
+    };
+    let async_wrong_fn = if strip {
+        json!(["async-fn-wrong", "fulfilled", [null, 6], async_wrong, 1])
+    } else {
+        json!([
+            "async-fn-wrong",
+            "rejected",
+            "TypeError",
+            false,
+            false,
+            async_wrong
+        ])
+    };
+    let expected = json!([
+        ["valid", "returned", [7, 6, "receiver", 1], body, 1],
+        wrong_named,
+        ["leaf", "thrown", "Error", true, false, failed],
+        ["close", "thrown", "Error", false, true, full],
+        ["both", "thrown", "Error", true, false, failed],
+        [
+            "exhausted",
+            "returned",
+            [7, null, "receiver", 1],
+            exhausted_body,
+            1
+        ],
+        ["fn", "returned", [7, 6], plain_body, 1],
+        wrong_fn,
+        ["constructor", true, [7, 6, 1], 1, plain_body],
+        [
+            "async",
+            "fulfilled",
+            [7, 6, "async-receiver", 1],
+            async_body,
+            1
+        ],
+        async_wrong_named,
+        ["async-leaf", "rejected", "Error", true, false, async_failed],
+        ["async-fn", "fulfilled", [7, 6], async_plain, 1],
+        async_wrong_fn
+    ]);
+    assert_eq!(
+        actual, expected,
+        "ordinary iterator projection strip={strip}"
     );
 }
 
