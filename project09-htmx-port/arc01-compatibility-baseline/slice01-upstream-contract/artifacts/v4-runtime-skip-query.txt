@@ -1,0 +1,8 @@
+test/tests/end2end/basic-history.js:378:        if (!hasNavigationAPI) this.skip();
+test/tests/end2end/basic-history.js:405:        if (!hasNavigationAPI) this.skip();
+test/tests/end2end/basic-history.js:439:        if (!hasNavigationAPI) this.skip();
+test/tests/end2end/basic-history.js:472:        if (!hasNavigationAPI) this.skip();
+test/tests/end2end/basic-history.js:505:        if (!hasNavigationAPI) this.skip();
+test/tests/unit/swap.js:274:        this.skip(); //fails on firefox for some reason
+test/tests/unit/swap.js:385:            this.skip();
+test/tests/unit/ajax.js:208:        this.skip() // We can't test this as it will replace the body and nuke the test UI lol

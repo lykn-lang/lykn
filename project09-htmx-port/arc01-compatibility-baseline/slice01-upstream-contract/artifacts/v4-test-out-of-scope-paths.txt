@@ -1,0 +1,8 @@
+test/benchmarks/hx-live.mjs
+test/debug.html
+test/scratch/browser-indicator.html
+test/scratch/demo.html
+test/scratch/fragment.html
+test/scratch/transition.html
+test/test.html
+test/web-test-runner.config.mjs

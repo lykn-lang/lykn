@@ -1,21 +1,15 @@
-# Reference and feasibility acceptance
+# Reference and feasibility acceptance — v4 draft
 
-| ID | Criterion | Verify | Significance | Origin | Status | Evidence | Notes |
+This is the current proposed v4 ledger and is unissued/unexecuted. The four
+current IDs remain HF-01–HF-04 and each is open. The accepted v2 statuses are
+preserved in the original S02 ledger and its immutable planning history at
+de2887e21e4e5aac691347bd1ec2e509fea11df4; the v2
+[closing report](closing-report.md), [independent review](crc-verification.md)
+and [prompt](cc-prompt.md) are unchanged. No v2 done result closes a v4 row.
+
+| ID | Criterion | Verify | Significance | Origin/history | Status | Evidence | Notes |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| HF-01 | The pinned upstream pair performs native GET selection and a real named SSE lifecycle | In-app browser and loopback server evidence, including actual streamed message and terminal closure | correctness-grade | HB-02 | done | [Verified](crc-verification.md) | Official source binaries must match S01 identities. |
-| HF-02 | The pinned Lykn CLI produces a working browser interop sentinel and its distribution boundary is observed | Actual guard, target selection, swap and SSE comparison, plus compiled artifacts and classic-script result or identified prerequisite | correctness-grade | HB-03 | done | [Verified](crc-verification.md) | Scope is one comparison, with exact compiler/tool receipts. |
-| HF-03 | A real `lib/htmx` workspace builds and stages all required entrypoints | Actual Lykn build/dist, workspace-native fresh consumer, distinct root/SSE and sibling outputs, failing control | correctness-grade | HB-04 | done | [Verified](crc-verification.md) | Source sibling starts with the established `./helper.js` spelling. |
-| HF-04 | Import and retained contribution differ correctly in all three cases | Real resolver graph plus exact fixture output and bundled-body/runtime checks for none, core only, and both | correctness-grade | HB-04 | done | [Verified](crc-verification.md) | Attribution is bounded to the staged specimen. |
-
-## Prepared v4 rows — open, unissued, unexecuted
-
-The HF-01–04 rows above remain the accepted v2 ledger exactly as recorded.
-These proposed rows do not inherit or reuse their done statuses. See the
-unissued v4 amendment in `slice-plan.md` and Slice01 candidate handoff.
-
-| ID | Criterion | Verify | Significance | Origin | Status | Evidence | Notes |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| V4-HF-01 | Native request/context, mutable pre-encoding hook, selected fragment, sibling preservation, cancellation and real error | Real browser plus shared loopback receipts, DOM and event order | correctness-grade | V4-REQUEST-CONTEXT / V4-DOM-SWAP | open | — | No mocked fetch or synthetic service; retain Response consumption boundary. |
-| V4-HF-02 | Superseded request cannot overwrite; browser history restoration refetches | Held real response, replacement receipt, back/forward DOM and server log | correctness-grade | V4-HISTORY / V4-TRIGGERS | open | — | Separate abort from history-cache behavior. |
-| V4-HF-03 | Finite POST stream releases request ownership before EOF; persistent GET covers named/unnamed behavior, cursor and cleanup | Real streamed bytes and server-observed reconnect headers; indicator/queue/finally evidence | correctness-grade | V4-SSE-TAKEOVER / V4-SSE-CURSOR / V4-SSE-ASYNC-CLEANUP | open | — | Do not infer release from `after:request`; see source control-flow witness. |
-| V4-HF-04 | Lykn host interop and staged package behavior match bounded root/SSE fixtures and fail the broken-sibling control | Real lykn build/dist, generated consumer resolution/output and native runtime observations | correctness-grade | V4-API / V4-EXT-HOST / V4-PACKAGE-FORMS | open | — | Use current pinned source; preserve guarded ESM/classic distinction; no historical binary substitution. |
+| HF-01 | Unmodified pinned v4 core/SSE performs the real native request, error/cancel, replace race/history refetch, and separate finite POST/persistent GET Fetch-stream sentinels. | In-app browser and real same-origin loopback server receipts; DOM, event, status, header, reconnect and cleanup observations. | correctness-grade | v4 V4-REQUEST-CONTEXT, V4-HTTP-HEADERS-STATUS, V4-HISTORY, V4-SSE-*; lineage: accepted v2 native upstream control, preserved in v2 close/review | open | — | Verify dist/htmx.js, dist/htmx.esm.js and dist/ext/hx-sse.js against exact Slice01 hashes. Runtime is unrun. |
+| HF-02 | Bounded surface-Lykn specimens prove actual compiler host-reference, callback, Promise/finalization, stream and module interop feasibility without claiming an htmx/SSE implementation. | Real pinned CLI and native browser/specimen observations, with actual tool identity and output. | correctness-grade | v4 V4-API / V4-PACKAGE-FORMS; lineage: historical v2 Lykn interop comparison, preserved in v2 close/review | open | — | Marker exports are package/compiler feasibility only; no fake extension host or v4 port. |
+| HF-03 | A real workspace source member builds and stages from current pinned Lykn source; a fresh consumer resolves root/SSE-shaped exports and real helper, and a broken sibling control fails with its actual phase/output. | Locked Cargo compiler build identity, separate fixture workspace lykn build/dist, staged package, direct resolver/runtime outputs. | correctness-grade | v4 V4-PACKAGE-FORMS; lineage: historical v2 build/dist and staged-consumer row, preserved in v2 close/review | open | — | Build must use source c12e0da; expected output paths are relative to fixture root under target/lykn/build and target/lykn/dist. No historical binary substitution. |
+| HF-04 | No-import, root and root+SSE cases have distinct real resolver graphs, runtime markers and retained bodies, with broken wiring rejected; supported delivery forms/declarations/notices have explicit observations or owned gaps. | Actual Deno resolver, runtime and bundler when available; fresh staged consumer, cold/global ESM, classic, registration/load-order/repeat/instance, package content. | correctness-grade | v4 V4-PACKAGE-FORMS / V4-EXT-HOST; lineage: historical v2 import/retained-output and delivery-form rows, preserved in v2 close/review | open | — | Graph/output claims are bounded to marker fixture; Arc05 repeats on assembled core/SSE. Source maps alone do not prove retained contribution. |

@@ -1,140 +1,150 @@
 ---
 project: project09-htmx-port
 arc: arc01-compatibility-baseline
-status: closed
-version: "1.1"
+status: draft-unissued
+version: "1.2-candidate"
 depends-on: [slice01-upstream-contract]
 ---
 
-# Reference and feasibility proof
+# Reference and feasibility proof — prepared v4 amendment
 
-This is the closed v2 assignment. For the reopened Arc01, the
-[current arc plan](../arc-plan.md) defines the v4 feasibility boundary and
-[Slice01](../slice01-upstream-contract/slice-plan.md) supplies the next
-inventory and probe handoff. A v4 Slice02 amendment follows that inventory.
+This is a proposed, unissued Slice02 amendment. It does not authorize execution.
+The historical v2 assignment and evidence remain in the original S02 planning
+tree at immutable commit de2887e21e4e5aac691347bd1ec2e509fea11df4. The accepted
+v2 HF-01–04 results are historical;
+this draft reuses the four HF IDs for current v4-open rows in the accompanying
+ledger.
 
-Exercise the upstream core and SSE scripts and a small Lykn interop specimen
-against the same real loopback server in the in-app browser. Independently
-prove that a real `lib/htmx` source package can be built, staged and consumed.
-This slice establishes feasibility and a reusable comparison, with the complete
-port remaining on the later roadmap.
+The exact v4 reference matrix, assets and static source constraints are in
+[Slice01 artifacts](../slice01-upstream-contract/artifacts/v4-release-manifest.md),
+[contract matrix](../slice01-upstream-contract/artifacts/v4-contract-matrix.md)
+and
+[corrected feasibility handoff](../slice01-upstream-contract/artifacts/v4-feasibility-handoff.md).
+That handoff is the source for the four sentinel routes. Slice01's issued
+iteration01 and corrective iteration02, first rejected candidate and CRC
+findings remain preserved history.
 
-The operator authorized the full arc in Autonomous Mode with Sol/high
-coordination and Luna/high implementation and review. The coordinator owns the
-in-app browser. `/root/htmx_feasibility_cc` owns the scratch implementation.
-`/root/htmx_baseline_review` independently reproduces selected package cases and
-inspects exact browser receipts. Authoring and generated outputs live in an
-owned disposable workspace. Source for the native CLI build is the exact
-`release/0.6.x` tree `2d0470ea3ecddfe63bad77eeb062815021bf7314`. Use the
-observed Deno 2.9.6 runtime. Record the exact binaries, configured Rust version
-and the actual installed Rust version used to build. No product source edits
-are part of the deliverable.
+## Scope and ownership
 
-## Same substrate and discriminating checks
+The pinned upstream behavior control is the unmodified htmx 4.0.2 core/SSE
+distribution. The actual htmx behavior work is a real same-origin HTTP and
+in-app-browser control. A separate bounded Lykn source fixture uses markers to
+test CLI/module/package feasibility only. It must not implement a fake htmx
+host or fake SSE extension and must not be reported as the v4 port. The current
+release/0.6.x lib/htmx package remains root-only and v2-bounded.
 
-- Serve both pages and exact asset bytes from one real loopback Deno server,
-  authored in surface Lykn. Use a shared fragment response with a selected
-  target and a distinct sibling that must stay outside the replacement.
-  A visible native click performs the same GET and selection on each page.
-- Use real browser EventSource and a named message followed by a terminal close.
-  Each page shows the received message and a closed state. Observe the request
-  and exact terminal result. Exercise a callback receiver or event target,
-  lifecycle cleanup, and a classic-script delivery proof or concrete tooling
-  gap. The Lykn specimen is an independent bounded implementation for
-  feasibility. The original upstream scripts remain the behavior control.
-- Satisfy the [real package gate](../arc-plan.md#real-libhtmx-build-and-dist-gate).
-  Use `lykn build` and `lykn dist` against `./lib/htmx`. Exercise the
-  generated sibling and both distinct exports from a fresh staged consumer
-  using real package resolution and the generated export map. Use an isolated
-  broken-export or unresolved-sibling control.
-- Keep the staged package present for no-import, core-only and both-entrypoint
-  cases. Compare the actual resolved graph, compiled or bundled retained
-  bodies, and runtime results. A source-map source name alone establishes
-  neither dead nor retained output. Record a blocker if the available build
-  tools cannot expose an adequate retained-output observation. Do not infer
-  general tree-shaking support from the bounded fixture.
+Current source candidate is the clean local release/0.6.x checkout at
+c12e0da7373079be16b7f06a6cf45687a486242c. This is a source pin, not a claim
+that an executable is already built. A new worker, actual compiler identity,
+and review context must be recorded when CDC issues this draft. Keep generated
+files and fixture inputs in their owned scratch/workspace homes. No product
+source edit, package install, publication, push, release, external consumer
+identity or private application data is in scope.
 
-The artifact home is `artifacts/`. Preserve the source fixture recipes, real
-tool outputs, sanitized browser evidence, relevant hashes and reviewer
-dispositions. Record failures and corrections with their evidence. Reconcile
-the consumer's frozen asset versions as source inputs, without issuing requests as an application
-principal during this baseline.
+## Four bounded sentinel families
 
-### Dispatch boundary
+HF-01 — upstream native reference controls. Exercise real ordinary request
+context, request headers, cancellation, status/error, selected fragment and
+sibling control (Sentinel A); v4 hx-sync replace abort race and native history
+back/forward refetch (Sentinel B); finite POST and persistent GET Fetch/
+ReadableStream dispatch, cursor/reconnect and cleanup (Sentinel C). Use the
+exact release assets and one real Lykn-authored loopback server. Capture actual
+server receipts and browser DOM/event state.
 
-The independently checked source identities, case corpus and upstream
-request/swap/SSE control already supply the inputs for this bounded proof.
-S01's remaining source-surface and downstream application crosswalk review continues alongside
-the proof. The narrow proof uses the frozen inputs above. S01 acceptance and
-the complete Arc01 composition gate still stand.
+HF-02 — bounded Lykn interop feasibility. Use small surface-Lykn specimens
+for live host references, callback receiver, Promise/finalization, stream
+ownership and marker module imports. This proves only current compiler/module
+feasibility; it proves no htmx runtime or SSE host behavior.
 
-## v1.1 closure — 2026-12-13
+HF-03 — real build/dist and fresh package consumer. Build the CLI from the
+exact source pin with locked Cargo and actual configured toolchain. In a
+separate fixture workspace containing lib/htmx, run actual lykn build and
+lykn dist. Stage that generated package in a third fresh consumer and exercise
+root and SSE-shaped marker exports, a real sibling helper, and a broken-sibling
+control. Keep package staged for all import comparisons.
 
-The [closing report](closing-report.md) and [independent review](crc-verification.md)
-confirm HF-01–04. Reproduction evidence distinguishes the actual in-app
-browser run from independently reproduced Deno package and comparator checks.
-The `.js` sibling spelling works for the staged Deno consumer. The generated
-npm-style package does not expose the SSE subpath. The callback emission
-finding has a working expression-form specimen for Arc02.
+HF-04 — retained contribution and delivery forms. Compare no-import, root and
+root-plus-SSE marker outputs with actual resolver graph, runtime markers and
+bundled bodies. Test broken wiring, cold ESM, actual browser ESM/classic
+activation, upstream SSE registration/load order, duplicate/repeat/instance
+boundaries and generated declaration/notice contents. These remain bounded
+fixture feasibility cells; Arc05 repeats the gate for the assembled product.
 
-## Prepared v4 amendment — unissued and unexecuted
+The four precise actions, sequences, exact upstream hashes, wrong behaviors
+rejected, source witnesses and Arc05 minimum cells are in the corrected Slice01
+handoff. The table in the current ledger maps these families to HF-01–04.
+Do not weaken those criteria if a tool, browser behavior, compiler or fixture
+fails.
 
-This appended proposal preserves the closed v2 assignment above verbatim. It is
-not a reopening, authorization, or claim that any v4 proof ran. Slice01 v4
-candidate inputs are `../artifacts/v4-release-manifest.md`,
-`../artifacts/v4-contract-matrix.md`, and
-`../artifacts/v4-feasibility-handoff.md`; CRC and CDC must review and issue
-this proposal before implementation. The frozen oracle is htmx v4.0.2 commit
-`b3ad39a947fe6ee48dd5e9958959e24964dac430`; the Lykn source home remains
-`release/0.6.x` commit `c12e0da7373079be16b7f06a6cf45687a486242c` unless the
-issued task explicitly repins it.
+## Concrete homes and commands proposed for later issuance
 
-Proposed bounded work is four independently discriminating sentinels, each
-using the same real loopback server and a visible in-app browser action:
+1. **Owned compiler source/build home:** first confirm shared source
+   /Users/oubiwann/lab/lykn/lang/.worktrees/0.6.x remains clean at exact commit
+   c12e0da7373079be16b7f06a6cf45687a486242c. From the disposable fixture root,
+   archive that exact commit into owned `compiler-source/`; this leaves the
+   concurrent release checkout untouched. Its rust-toolchain.toml pins 1.97.0.
+   Record `rustup show active-toolchain`, `rustc --version` and `cargo
+   --version`, then after issuance build with an owned Cargo target:
 
-1. **Native request/context.** The server records method, URL, headers and body.
-   A config-request hook mutates live request context before encoding. Prove
-   the successful fragment target changes while a distinct sibling remains
-   untouched; then exercise cancellation and a genuine HTTP error. Record the
-   raw Response/body-consumption boundary and lifecycle order. No fake service
-   or mocked fetch is acceptance evidence.
-2. **Abort/race/history.** Hold an older real response, issue a replacement,
-   and prove the old response cannot overwrite the new DOM. Use browser back
-   and forward, with server receipts proving a refetch rather than cache-only
-   restoration. Keep history restoration distinct from ordinary request
-   cancellation.
-3. **Stream and ownership.** A finite POST stream must deliver a named message
-   before EOF while request ownership has already released; a persistent GET
-   SSE stream separately exercises a named message and an unnamed swap, cursor
-   propagation/reconnect, and terminal cleanup. Observe indicator/queue/finally
-   effects; ordinary `after:request` is not an assumed release signal because
-   core cancellation skips ordinary response processing while awaiting the SSE
-   extension promise.
-4. **Runtime/package interop.** Tiny Lykn specimens cover live mutable host
-   references, callback receiver behavior, Promise/finalization, ReadableStream
-   ownership and extension registration. Build the real `lib/htmx` source
-   workspace and stage `lykn build` and `lykn dist` outputs, then use a fresh
-   consumer to test no-import, root, root-plus-SSE, and an intentionally broken
-   sibling. Exercise guarded cold ESM, classic global, registration/order,
-   repeat imports and instance boundaries. Current source Deno metadata exports
-   only root `./mod.js`; existing accepted v2 root-plus-SSE scratch results are
-   historical and its npm descriptor omitted SSE. Any new binary must be built
-   from the pinned source. A bounded new fixture is not a source-home feature
-   claim.
+       mkdir -p compiler-source
+       git -C /Users/oubiwann/lab/lykn/lang/.worktrees/0.6.x archive --format=tar c12e0da7373079be16b7f06a6cf45687a486242c | tar -xf - -C compiler-source
+       CARGO_TARGET_DIR=/absolute/fixture/workspace/target/lykn/compiler-c12e0da cargo +1.97.0 build --offline --manifest-path compiler-source/Cargo.toml --locked -p lykn-cli --bin lykn
 
-For every row, preserve original HF-01–04 and other v2 bytes as history; append
-new v4 ledger rows rather than rewriting v2 outcomes. Map all observations to
-stable V4-* rows and preserve the full denominators in the Slice01 matrix.
-Keep HxLive implementation Arc10-owned while retaining required core hooks.
-Use real native request/server evidence; mocks may be inspected only as test
-provenance and cannot close any sentinel. Keep failures, partial outputs and
-unrun checks. No external consumer identities/private paths, package install,
-publication, push, source product edit or runtime claim beyond the observed
-fixture is authorized. The Arc01 composition gate and all future application
-and human acceptance remain open.
+   Expected binary is
+   target/lykn/compiler-c12e0da/debug/lykn. If offline Cargo reports an
+   uncached dependency, record it and after issuance retry the same locked build
+   with normal Cargo retrieval. Record direct SHA-256 and `lykn --version`. Do
+   not install or switch toolchains; preserve any failure and return toolchain
+   provisioning/re-entry to CDC/Operator.
 
-Do not run the prepared work until CDC issues the prompt and records the actual
-assigned model, tool identity/settings and review route. The source `make
-check-cited-paths` gate scans source documentation and AGENTS at committed HEAD;
-it does not validate planning packets. CRC must inspect candidate planning links
-and anchors directly. Planning has no Makefile.
+2. **Separate source fixture workspace:** owned scratch fixture root with
+   lib/htmx source package and fixture consumer tree. Use package name
+   @fixture/htmx-feasibility, source mod.lykn, sse.lykn and helper.lykn, and
+   proposed exports . → ./mod.js and ./sse → ./sse.js. Source imports its
+   real helper with the established ./helper.js spelling. Root/SSE files expose
+   distinct marker functions only. The broken control imports a missing
+   generated sibling from Lykn source; generated JS and package descriptor
+   are compiler-owned. From this fixture workspace root run separately:
+
+   /absolute/fixture/workspace/target/lykn/compiler-c12e0da/debug/lykn build
+   /absolute/fixture/workspace/target/lykn/compiler-c12e0da/debug/lykn dist
+
+   Inspect outputs under target/lykn/build/htmx-feasibility/ and
+   target/lykn/dist/htmx-feasibility/, including exports and declarations.
+   The source package currently has only root ./mod.js; this fixture does not
+   change that source feature or prove v4 host behavior.
+
+3. **Fresh consumer home:** fixture/consumer with authored package resolver
+   configuration pointing at a direct staged copy under
+   target/packages/htmx-feasibility/. Keep it present for no-import,
+   root-only and root-plus-SSE consumers. Compile each Lykn source to its own
+   target/lykn/consumer/*.js path with the pinned CLI. Invoke the actual
+   available Deno resolver, runtime and browser bundler separately for each
+   case, after recording Deno version/binary identity and confirming the
+   command exists. Do not install Deno. Required observations are actual graph,
+   runtime markers, complete bundle bodies and a broken-sibling resolution/
+   execution failure with phase and output, not source-map filenames alone.
+   No shell loops or non-Lykn processing helpers are allowed.
+
+The current source guidance for the existing cold ESM, browser.js global and
+Deno --format iife recipe is
+[lib/htmx/README.md at the assigned source commit](https://github.com/lykn-lang/lykn/blob/c12e0da7373079be16b7f06a6cf45687a486242c/lib/htmx/README.md).
+Do not attribute these Lykn delivery forms to upstream README. Upstream browser
+controls are the actual frozen dist files listed in the Slice01 handoff.
+
+## Stop and return rules
+
+Keep failed and incomplete attempts, command exits, actual tool/browser identity,
+exact asset hashes, server receipts and generated paths. Stop the affected HF
+row when a required tool/host/API or supported output is unavailable. Record
+owner and concrete re-entry; do not substitute mocks, hand-written JavaScript,
+copied binaries or a simpler success criterion. No install or permission
+broadening is authorized. Full core/SSE parity, useful declaration quality,
+all package formats, full browser matrix, docs/book, maintainer and Operator
+acceptance remain open for their owning arcs/gates.
+
+Planning has no Makefile. The source check-cited-paths target only scans source
+docs/AGENTS at committed source HEAD and does not validate planning. CRC must
+inspect changed relative planning links and anchors directly. This draft and
+its iteration01 prompt are prepared only; CDC must issue a reviewed assignment
+before any Slice02 action.
