@@ -79,12 +79,13 @@ function allocatorFor(syntax, generatedNames, rawGensym = gensym) {
 }
 
 // Detection reads syntax only. Macro execution remains owned by the expander.
+// The deferred exit adapter handles try and throw in result positions.
 export function mayHaveTailTry(node) {
   if (node?.type !== "list") return false;
   const rawHead = node.values[0]?.value;
-  const head = ["kernel:if", "kernel:?", "kernel:try", "kernel:return", "kernel:&&", "kernel:||", "kernel:??"].includes(rawHead)
+  const head = ["kernel:if", "kernel:?", "kernel:try", "kernel:throw", "kernel:return", "kernel:&&", "kernel:||", "kernel:??"].includes(rawHead)
     ? rawHead.slice("kernel:".length) : rawHead;
-  if (head === "try" || macroEnv.has(head)) return true;
+  if (head === "try" || head === "throw" || macroEnv.has(head)) return true;
   if (head === "return") return mayHaveTailTry(node.values[1]);
   if (["and", "or", "&&", "||", "??"].includes(head)) return node.values.length >= 3 && mayHaveTailTry(node.values.at(-1));
   if (["if", "?"].includes(head)) return node.values.slice(2).some(mayHaveTailTry);
