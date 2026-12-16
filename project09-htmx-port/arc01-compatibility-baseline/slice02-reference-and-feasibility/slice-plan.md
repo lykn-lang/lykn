@@ -2,7 +2,7 @@
 project: project09-htmx-port
 arc: arc01-compatibility-baseline
 status: active
-version: "1.8"
+version: "1.9"
 depends-on: [slice01-upstream-contract]
 ---
 
@@ -128,9 +128,9 @@ inspect changed relative planning links and anchors directly.
 
 ## Autonomous execution preflight
 
-Current assignment: [iteration03](cc-prompt-iteration03.md), issued 2026-12-16
-after candidate02's partial native observations and two remaining source/oracle
-gaps. This is the second v4 correction; history and iteration limit continue.
+Current assignment: [iteration04](cc-prompt-iteration04.md), issued 2026-12-16
+after Stage B source rejection and a post-freeze overwrite before runtime.
+This is the third v4 correction; history and iteration limit continue.
 The Operator requested continuation “for the rest of the arc in the same
 Autonomous Mode with Sol 6.1/high and Luna 6/high.” Endpoint: independently
 reviewed Slice02 and Arc01 composition/closure/retrospectives; stop before
@@ -142,7 +142,7 @@ integration, push or publication. Existing five-refinement cap remains.
 | --- | --- | --- |
 | CDC | `/root/htmx_v4_cdc` | Requested GPT-6.1 Sol/high; canonical Project09 mutation/index owner |
 | CC, iterations01–02 | `/root/htmx_v4_cdc/v4_feasibility_cc` | Explicit GPT-6 Luna/high dispatch; now quiescent, prior roots preserved |
-| CC, current | `/root/htmx_v4_cdc/v4_feasibility_cc_fresh` | Explicit GPT-6 Luna/high dispatch; new owned iteration03 scratch; same model/effort approval |
+| CC, current | `/root/htmx_v4_cdc/v4_feasibility_cc_fresh` | Explicit GPT-6 Luna/high dispatch; new owned iteration04 scratch; same model/effort approval |
 | CRC | `/root/htmx_v4_cdc/v4_feasibility_crc` | Explicit GPT-6 Luna/high dispatch; separate reviewer scratch and independent verification; no fixes |
 | Browser operator | `/root` | Exclusive fresh in-app-browser tabs, native observations and receipts |
 
@@ -189,7 +189,8 @@ or package acceptance. Actual compiler/browser proof requires fresh evidence.
 | Historical v2 | `cc-prompt.md` | Original v2 feasibility | Preserved historical acceptance only |
 | 2026-12-16 | `cc-prompt-iteration01.md` | V4 handoff independently accepted in Slice01; new Operator rest-of-Arc01 authority | Returned; native candidate failed startup; package/tool evidence retained only with explicit applicability |
 | 2026-12-16 | `cc-prompt-iteration02.md` | First v4 correction: source registration, bounded waits/cleanup/receipts, remaining original upstream work | Returned with partial native observations; emitted stream transition missing and distinct caller boundary unproved |
-| 2026-12-16 | `cc-prompt-iteration03.md` | Second v4 correction and fresh context: exact native repairs plus remaining original HF-01/HF-04 work | Active Stage B; HF-02 independently accepted for frozen candidate03, HF-01/03/04 open; no scope, model-setting or budget reset |
+| 2026-12-16 | `cc-prompt-iteration03.md` | Second v4 correction and fresh context: exact native repairs plus remaining original HF-01/HF-04 work | Returned: Stage B rejected before runtime after freeze overwrite; HF-02 independently accepted for frozen candidate03, HF-01/03/04 open; no scope, model-setting or budget reset |
+| 2026-12-16 | `cc-prompt-iteration04.md` | Third v4 correction: immutable roots, pure Lykn startup and complete native request/race/history/stream witnesses | Active; independent guard before server start; no scope/model/budget reset |
 
 Iteration01 native evidence is preserved under `artifacts/v4-feasibility/iteration01/`:
 source/config inputs reproduce the actual malformed registration; frozen manifest,
@@ -291,3 +292,33 @@ composition checks remain required; this child acceptance is not an arc close.
 - 2026-12-16 v1.3 — Issue reviewed iteration01, record actual approved roles,
   exclusive IAB operator, isolated outputs, locked Cargo retrieval and Arc01
   endpoint. Preserve original v2 prompt/close/review and all four obligations.
+
+### Iteration04: Stage B rejected before runtime
+
+The current assignment is [iteration04](cc-prompt-iteration04.md), under
+[directive04](cdc-directive04.md), issued 2026-12-16. It supersedes the active
+Stage B phase described above. This third correction/fourth execution pass
+retains all original criteria, approved role contexts and the existing
+five-refinement cap. HF-02 candidate03 remains independently done; HF-01/03/04
+and all HB rows remain open.
+
+CRC found actual unbound emitted startup calls, handwritten inline ESM logic,
+unacknowledged receipt posts and incomplete body/selection/race/history
+witnesses. CC edited observer/output and overwrote the manifest after freeze;
+CDC stopped before any Stage B server or browser run. The first complete
+manifest/source/output bytes were not separately retained. The
+[deviation record](artifacts/v4-feasibility/iteration04/freeze-deviation-record.md)
+records known first/revised hashes and that loss. The current rejected snapshot,
+manifest and readiness prose are preserved under
+`artifacts/v4-feasibility/iteration04/`; neither manifest is an acceptance input.
+The [independent findings](artifacts/v4-feasibility/iteration04/stageb-candidate01-crc-findings.md)
+remain unchanged. Accepted Stage A is separate and untouched.
+
+Same CC owns a fresh iteration04 root, same CRC reviews without fixes, and root
+alone operates IAB. All source-Lykn startup and route bindings need independent
+emission review before a server starts. Each proof batch freezes in a distinct
+root; further generation requires another candidate directory. Later full
+workspace/applicability and separate Arc01 composition gates remain due.
+
+- 2026-12-16 v1.9 — Reject overwritten Stage B before runtime, preserve current
+  bytes plus explicit first-byte loss, and issue immutable-batch iteration04.

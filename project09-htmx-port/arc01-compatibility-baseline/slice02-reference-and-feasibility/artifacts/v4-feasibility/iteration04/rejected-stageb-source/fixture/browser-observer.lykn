@@ -1,0 +1,147 @@
+(bind trace (array))
+(bind trace-sequence (cell 0))
+(bind trace-element (document:getElementById "stageb-trace"))
+(bind status-element (document:getElementById "stageb-status"))
+(bind sibling-node (document:getElementById "sibling"))
+
+(func snapshot
+  :args (:string name :any detail)
+  :returns :object
+  :body
+    (swap! trace-sequence (fn (:number value) (+ value 1)))
+    (bind entry
+          (obj :name name
+               :sequence (express trace-sequence)
+               :time (Date:now)
+               :detail detail))
+    (trace:push entry)
+    (set! trace-element:textContent (JSON:stringify trace null 2))
+    (fetch "/stageb/observer-receipt"
+      (obj :method "POST"
+           :headers (obj :Content-Type "application/json")
+           :body (JSON:stringify entry)))
+    entry)
+
+(func event-listener
+  :args (:string name :any event)
+  :body
+    (bind detail event:detail)
+    (bind ctx (get detail "ctx"))
+    (bind request (if ctx (get ctx "request") null))
+    (bind source (if ctx (get ctx "sourceElement") null))
+    (bind elt (get detail "elt"))
+    (bind target (get detail "target"))
+    (bind response (if ctx (get ctx "response") null))
+    (bind raw (if response (get response "raw") null))
+    (bind selected-element (document:getElementById "selected-target"))
+    (bind mutated-element (document:getElementById "mutated-target"))
+    (bind sibling-element (document:getElementById "sibling"))
+    (snapshot name
+      (obj
+        :type event:type
+        :target (if event:target event:target:id null)
+        :source (if source source:id null)
+        :element (if elt elt:id null)
+        :method (if request request:method null)
+        :action (if request request:action null)
+        :status (if raw (get raw "status") null)
+        :bodyUsed (if raw (get raw "bodyUsed") null)
+        :targetId (if target target:id null)
+        :headers (if request request:headers null)
+        :dom
+        (obj
+          :selectedText selected-element:textContent
+          :mutatedText mutated-element:textContent
+          :siblingText sibling-element:textContent
+          :siblingSame
+          (if
+            sibling-node
+            (= sibling-node sibling-element)
+            false)))))
+
+(func global-listener
+  :args (:any event)
+  :body
+    (event-listener event:type event))
+
+(bind listen (js:bind document:body:addEventListener document:body))
+(each event-name
+  #a("htmx:config:request"
+     "htmx:before:request"
+     "htmx:before:response"
+     "htmx:before:swap"
+     "htmx:after:swap"
+     "htmx:after:request"
+     "htmx:finally:request"
+     "htmx:response:error"
+     "htmx:error"
+     "htmx:sse:before:connection"
+     "htmx:sse:after:connection"
+     "htmx:sse:message"
+     "htmx:sse:close"
+     "htmx:sse:error")
+  (listen event-name global-listener))
+
+(func conditional-listener
+  :args (:string name :any event)
+  :body
+    (bind detail event:detail)
+    (bind ctx (get detail "ctx"))
+    (bind source (if ctx (get ctx "sourceElement") null))
+    (if (and source (or (= source:id "request-probe") (= source:id "cancel-probe")))
+      (if (and (= name "htmx:config:request") (= source:id "request-probe"))
+        (do
+          (bind request (get ctx "request"))
+          (bind headers (get request "headers"))
+          (Object:assign
+            headers
+            (JSON:parse "{\"X-Lykn-Probe\":\"iteration03-mutated\"}"))
+          (snapshot "probe:config-mutated"
+            (obj :action request:action
+                 :method request:method
+                 :headers request:headers)))
+        (if (and (= name "htmx:before:response") (= source:id "request-probe"))
+          (do
+            (bind response (get ctx "response"))
+            (bind raw (get response "raw"))
+            (set! ctx:target (document:getElementById "mutated-target"))
+            (snapshot "probe:target-mutated-before-swap"
+              (obj
+                :target ctx:target:id
+                :rawBodyUsed (get raw "bodyUsed"))))
+          (if (and (= name "htmx:before:request") (= source:id "cancel-probe"))
+          (do
+            (event:preventDefault)
+            (bind request (get ctx "request"))
+            (snapshot "probe:before-request-cancelled"
+              (obj :source source:id :action request:action)))
+          null)))))
+
+(func conditional-wrapper
+  :args (:any event)
+  :body (conditional-listener event:type event))
+
+(each event-name #a("htmx:config:request" "htmx:before:request" "htmx:before:response")
+  (listen event-name conditional-wrapper))
+
+(func set-ready
+  :body
+    (set! status-element:textContent
+      (template "ready; visibility=" document:visibilityState
+                 "; ua=" navigator:userAgent))
+    (snapshot "observer:ready"
+      (obj :htmx (if (get window "htmx") true false)
+           :visibility document:visibilityState
+           :userAgent navigator:userAgent)))
+
+(set-ready)
+
+(async
+  (func release-race-a
+    :body
+      (await (fetch "/race/release-a" (obj :method "POST")))
+      (snapshot "race:release-a-clicked" (obj :time (Date:now)))))
+
+(bind release-button (document:getElementById "release-a"))
+(bind listen-release (js:bind release-button:addEventListener release-button))
+(listen-release "click" (fn () (release-race-a)))
