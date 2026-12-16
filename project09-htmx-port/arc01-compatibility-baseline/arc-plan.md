@@ -1,7 +1,7 @@
 ---
 project: project09-htmx-port
 status: active
-version: "1.8"
+version: "1.9"
 ---
 
 # Compatibility baseline
@@ -27,10 +27,12 @@ The initial authorized endpoint was reached by local Slice01 closure and the rev
 [prepared Slice02 handoff](slice01-upstream-contract/artifacts/v4-feasibility-handoff.md).
 On 2026-12-16 the Operator authorized continuation through the rest of Arc01 in
 the same Autonomous Mode/models. Slice01 was separately published at
-c00cb84a99b5d433c4bb2d08bf6265320c67737e. Slice02 iteration01 is issued;
+c00cb84a99b5d433c4bb2d08bf6265320c67737e. Slice02 iteration03 Stage B is active;
 its [current preflight](slice02-reference-and-feasibility/slice-plan.md#autonomous-execution-preflight)
-records approved roles and root's exclusive in-app-browser operation. Four HF
-rows and all HB composition/runtime gates remain open. Continue to independent
+records approved roles and root's exclusive in-app-browser operation. Its
+candidate03 HF-02 four-specimen native proof is independently accepted at
+b35f62dfef0c5e5001bf50c5db1f16ad45544377; HF-01/03/04 and all HB
+composition gates remain open. Continue to independent
 Arc01 composition review/closure and retrospective, then stop before Arc09.
 New planning records are local only; no source integration, push or publication.
 
@@ -121,6 +123,10 @@ Lykn for helper/evidence logic; no Python execution is authorized. This update
 issues only the reviewed bounded Slice02 probes; it does not change product source.
 
 ## Version history
+
+- 2026-12-16 v1.9 — Slice02 independently accepts the exact four-specimen
+  native candidate03 and advances original upstream controls into separate
+  Stage B. Final package and arc composition remain open; no inherited close.
 
 - 2026-12-16 v1.8 — Issue Slice02 under new rest-of-Arc01 Autonomous authority,
   with distinct Luna/high CC/CRC and root IAB owner. Preserve four HF and three

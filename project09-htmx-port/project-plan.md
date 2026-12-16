@@ -1,7 +1,7 @@
 ---
 project: project09-htmx-port
 status: active
-version: "1.46"
+version: "1.47"
 planned-release: null
 depends-on: []
 blocks: []
@@ -53,8 +53,11 @@ contract.
 The retarget research inspected `release/0.6.x` at `6f1376ba`. The release
 worktree observed during reconciliation was at `c12e0da7373079be16b7f06a6cf45687a486242c`.
 Check ownership, current source state and compiler identity again before
-issuing implementation. **Arc01 Slice01 is statically closed; Slice02 iteration01
-is issued and active.** Actual compiler/browser/package proof remains open.
+issuing implementation. **Arc01 Slice01 is statically closed; Slice02
+iteration03 Stage B is active.** Its candidate03 native HF-02 four-specimen
+proof is independently accepted at local commit
+b35f62dfef0c5e5001bf50c5db1f16ad45544377. The actual upstream controls,
+final package/workspace proof and separate arc composition remain open.
 
 ## Compatibility baseline and boundaries
 
@@ -165,7 +168,7 @@ consumer exercises ordinary traffic and lifecycle behavior on loopback.
 
 | Arc | Deliverable | Actual prerequisite | Status |
 | --- | --- | --- | --- |
-| [01 Compatibility baseline](arc01-compatibility-baseline/arc-plan.md) | Frozen 4.0.2 contract/test inventory, release-artifact mapping and bounded host/package proof | Selected release, existing Lykn package and retained v2 evidence | Active; Slice01 static accepted, Slice02 iteration01 issued; composition remains open |
+| [01 Compatibility baseline](arc01-compatibility-baseline/arc-plan.md) | Frozen 4.0.2 contract/test inventory, release-artifact mapping and bounded host/package proof | Selected release, existing Lykn package and retained v2 evidence | Active; Slice01 static and Slice02 bounded native HF-02 accepted; upstream/package/composition proof remains open |
 | [02 Core request and swap](arc02-core-request-and-swap/arc-plan.md) | Historical native request/swap subset against 2.0.11 | Historical source and oracles in close report | Complete only for recorded v2 scope; preserved |
 | [03 Full v2 core parity](arc03-full-core-parity/arc-plan.md) | Historical trigger, inheritance, request and DOM work on 2.0.11 | Original v2 control and source pins | Superseded for active delivery. Retain bounded acceptance and open observations. |
 | 04 v4 SSE | Complete 4.0.2 SSE, using the actual compatible extension/response/swap host | Accepted core hooks and request/context/swap/cleanup behavior used by SSE | Planned; can start when those bounded inputs are accepted |
@@ -235,6 +238,10 @@ Human project acceptance, release-version selection, registry publication and
 remote Git actions remain separate decisions.
 
 ## Version history
+
+- 2026-12-16 v1.47 — Bubble up Slice02 candidate03 independent native acceptance
+  and active iteration03 Stage B. Keep upstream/package and higher-scale gates
+  open; no source integration or publication change.
 
 - 2026-12-16 v1.46 — Record Operator rest-of-Arc01 Autonomous authority,
   Slice01 publication, actual Slice02 dispatch, exclusive IAB owner and local

@@ -1,6 +1,6 @@
 # htmx port acceptance ledger
 
-Effective contract: [project plan v1.43](project-plan.md), Operator decision
+Effective 4.0.2 contract: [current project plan](project-plan.md), Operator decision
 2026-12-15. HT-01–04/06 now use 4.0.2. Previous v2 evidence retains only its
 original scope. HT-05's original downstream application obligation is preserved below with its
 explicit transfer. HT-08 adds live. HT-07 retains the original console-package
@@ -8,7 +8,7 @@ and logging composition obligation.
 
 | ID | Criterion | Verify | Significance | Origin | Status | Evidence | Notes |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| HT-01 | The 4.0.2 core/SSE contract and separately owned live scope have frozen inputs, owners and oracles | Reconcile release source, published artifacts, declarations, notices, docs/test inventory and version discrepancies | correctness-grade | Full port; 2026-12-15 retarget | open | [Planning assessment](arc01-compatibility-baseline/slice01-upstream-contract/artifacts/htmx-4.0.2-plan-assessment.md) (attested spot check) | The full manifest, corpus and oracle mapping remain open. |
+| HT-01 | The 4.0.2 core/SSE contract and separately owned live scope have frozen inputs, owners and oracles | Reconcile release source, published artifacts, declarations, notices, docs/test inventory and version discrepancies | correctness-grade | Full port; 2026-12-15 retarget | open | [Accepted static inventory and handoff](arc01-compatibility-baseline/slice01-upstream-contract/crc-verification.md); [current arc gate](arc01-compatibility-baseline/ledger.md) | Full static input/corpus/oracle accounting is independently accepted in Slice01. Arc/project reconciliation remains open; it is not inferred from child closure. |
 | HT-02 | Surface-Lykn core matches the complete frozen 4.0.2 core contract | Reconciled upstream tests and paired real-browser cases, including context mutations, cancellation, races, morphing/history and extension hooks | correctness-grade | Full port | open | [Historical v2 Arc02](arc02-core-request-and-swap/closing-report.md) (reproduced only at its original pins) | Reuse applicable fixtures; all v4 claims require v4 oracles. |
 | HT-03 | Surface-Lykn SSE matches the same-release v4 SSE contract and compatible core host | Real Fetch/ReadableStream HTTP fixtures, parser boundaries, response takeover/release, replay/retry/visibility/cleanup and unmodified extension controls | correctness-grade | Full port; v4 retarget | open | | Supersedes native EventSource/SSE 2.2.4 as the required mechanism. |
 | HT-04 | Actual packages/assets preserve exports, initialization and selective imports | Stage/import package and declarations; real ESM/classic controls; inspect no-import, core, core/SSE, core/live, core/SSE/live graphs and effects as each scope lands | correctness-grade | Stdlib direction | open | [Historical Arc02 delivery](arc02-core-request-and-swap/cdc-verification.md) | Arc05 verifies core and SSE delivery. The live graphs also gate Arc10 and project completion. |
@@ -18,6 +18,10 @@ and logging composition obligation.
 | HT-08 | Complete opt-in hx-live matches frozen 4.0.2 and composes with accepted core/SSE | Reconcile live inventory/tests; real binding/helper, mutation/morph, async scheduling and observer/timer cleanup cases; demonstrate core/live and core/SSE/live | correctness-grade | Operator 2026-12-15, separate later arc | open | | Arc10 follows the core/SSE milestone. |
 
 ## Amendment history
+
+- 2026-12-16 — Replace the superseded spot-check-only status with accepted
+  Slice01 static accounting; retain the higher-scale HT-01 reconciliation gate.
+  Slice02 native HF-02 is accepted, with upstream/package/composition work open.
 
 - 2026-12-15 — Link the scoped registry check and restore the real package
   gate as Arc01 feasibility evidence carried into HT-04. Keep the v4 rows open.
