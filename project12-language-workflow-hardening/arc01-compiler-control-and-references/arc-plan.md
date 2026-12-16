@@ -1,7 +1,7 @@
 # Arc01 — Compiler control flow and references
 
 Status: active; version 1.6. S01/S02 closed10/10 with verified remote delivery;
-S03 open set prepared for issuance after S02 final planning receipt. Governed by the
+S03 issued after S02 final planning receipt504a9f93 pushed/read back. Governed by the
 [project plan](../project-plan.md), [assessment](../artifacts/assessment-and-design.md)
 and [arc ledger](ledger.md). Source baseline: `release/0.6.x` at
 `c12e0da7373079be16b7f06a6cf45687a486242c`, assigned source home
@@ -43,8 +43,8 @@ S01 assignment `slice01-abrupt-tail-completion/cc-prompt.md` is accepted at
 source dd3f45ad / Book222035bf, original planning close2cab2701. Its amended
 delivery is source d1680619 / Book222035bf with successful remote workflows,
 planning receipt09f46da8 pushed. Current assignment:
-`slice02-try-guard-roles/cc-prompt-iteration01.md`, source38bae33c /
-Book38061f2e at dispatch; initial prompt/candidate remain preserved.
+`slice03-member-reference-diagnostics/cc-prompt.md`, source97e959a4 /
+Book38061f2e at dispatch; S02 prompts/candidates remain preserved.
 Candidate acceptance is distinct from integration/release. Later slice
 baselines are the paired accepted predecessor commits, revalidated at handoff.
 
