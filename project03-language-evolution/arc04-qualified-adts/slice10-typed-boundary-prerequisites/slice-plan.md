@@ -3,7 +3,7 @@ project: project03-language-evolution
 arc: arc04-qualified-adts
 slice: slice10-typed-boundary-prerequisites
 status: active
-version: "1.38"
+version: "1.39"
 depends-on: [slice08-native-resolved-owner-case-unit, slice09-public-resolved-owner-case-unit]
 ---
 
@@ -184,6 +184,11 @@ published `3243dd68` with all six hosted jobs green.
 from the published D21 release on `codex/adt-typed-boundaries-15`.
 Luna 6 High implements the native and public paths. Sol 6.1 High
 independently verifies their composition in Autonomous Mode.
+[Delivery 22 verification](artifacts/generator-discard-delivery.md)
+accepts `94d40c3b` on the published task branch. Scalar, object,
+array and rest discards preserve call-time setup and use their own
+first-resume checks. TB-02 is open for owned formal/body redeclarations,
+typed projection through iteration, and unproved binding roles.
 
 Luna completed the source and fixture intake. Sol independently checked
 the source and Book pins, existing predicate and assertion paths, and
