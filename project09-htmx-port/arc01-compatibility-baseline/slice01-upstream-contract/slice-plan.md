@@ -233,3 +233,15 @@ scratch ownership; canonical mutation/index ownership stays with CDC. All v4
 HC rows remain open, HC-03 no-op retained, S02 prepared/unissued/unexecuted.
 No architecture/scope change is required. Same CRC reviews the exact corrected
 return; no iteration or evidence-strength reset.
+
+## Design handoff history
+
+- Directive01: fresh CRC acknowledged, independently returned first candidate
+  095f350a for correction and completed missing first-pass checks. Its failed
+  review, completion and factual qualification are preserved. No scope amendment.
+- Directive02: issued to the same CRC for exact correction candidate
+  `a85b7e97bb1bd5e23c8c4794c1ad5fea765d3d24`. CC's correction scratch remains
+  frozen; CDC's only import edits removed four extra EOF blank lines, now under
+  independent review too. All HC work remains open pending the verdict; S02 is
+  prepared/unissued/unexecuted. The untracked candidate-build/dist files belong
+  to the unrelated desktop checkout; release/0.6.x remains clean at c12e0da.
