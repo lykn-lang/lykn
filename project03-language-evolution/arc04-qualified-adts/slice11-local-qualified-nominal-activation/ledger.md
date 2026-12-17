@@ -34,6 +34,14 @@ exact source selection and stripped controls. The paired §10.2 lesson adds
 evidence to LQ-05. The temporary activation bridge, corpus migration, and
 S12 export composition keep the final ledger open.
 
+The [joined verification](artifacts/d08-d10-joined-verification.md) and
+[independent review](artifacts/d08-d10-independent-review.md) verify
+D08 source examples and paired Book lessons, and D10 directly owned
+private fixtures. LQ-05 keeps the real DD-37 size condition open
+(84,362 gzip bytes versus 81,920). The [activation disposition](artifacts/d09-activation-disposition.md)
+keeps LQ-06 open for exact export provenance, strict-kernel behavior
+and S12 composition.
+
 | ID | Criterion | Reproduction required | Origin | Status |
 | --- | --- | --- | --- | --- |
 | LQ-01 | Local ownership, aliasing, constructor/pattern arity and name diagnostics agree in native and public Source. | Positive same-unit, inline-export declaration and lowercase immutable alias cases. Negative unknown qualified case, direct zero call, short/long call or pattern, mixed root owner, unsupported nested declaration and duplicate/reserved/normalized name. Preserve computed and ordinary methods and repeat/fail/recover in one compiler process. Run checked, stripped and native check as applicable. | LC-02, LC-03/04, S08/S09 | open |

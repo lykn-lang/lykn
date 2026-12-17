@@ -3,7 +3,7 @@ project: project03-language-evolution
 arc: arc04-qualified-adts
 slice: slice11-local-qualified-nominal-activation
 status: active
-version: "1.16"
+version: "1.17"
 depends-on: [slice08-native-resolved-owner-case-unit, slice09-public-resolved-owner-case-unit, slice10-typed-boundary-prerequisites]
 ---
 
@@ -146,8 +146,13 @@ Result snippet correction at `48a05c9b`. The
 the migrated examples and the separate pre-existing threading failure.
 The [D09 probe and disposition](artifacts/d09-activation-disposition.md)
 record the remaining activation boundaries and browser budget.
-Delivery 10 is the current private source fixture assignment while
-Delivery 08 finishes the paired Book.
+The [joined verification](artifacts/d08-d10-joined-verification.md) and
+[independent review](artifacts/d08-d10-independent-review.md) accept
+D08 and D10 at private compiler `85dbb482` and Book `385e35fa`. Both
+were composed and verified in scratch against the refreshed upstream
+tips. Qualified-use activation remains in place. The exact export and
+strict-kernel boundary, browser budget, and S12 composition keep the
+full slice open. Promotion remains on hold.
 
 ## Outcome
 
@@ -291,6 +296,9 @@ criteria. No new syntax, deep freeze, anti-forgery promise, runtime
 dependency, inferred generic support or bundle-layout winner follows.
 
 ## Version history
+
+- 2026-12-17 v1.17. Accept the verified private example, fixture and Book
+  migration and preserve the remaining default-activation and size gates.
 
 - 2026-12-17 v1.16. Record the committed source examples, the reviewed
   inline Result correction and measured default-activation boundaries.
