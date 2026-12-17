@@ -56,6 +56,31 @@ Deno.test("grouped async operands use callable async context", async () => {
   assertEquals(result, 8);
 });
 
+Deno.test("checked function prefixes accept grouped statements", async () => {
+  const { result } = await run(`
+    (exports result)
+    (bind box (obj :x 0))
+    (func build :args () :returns :array :body
+      (multi-set! ((box:x 4)))
+      #a(box:x "ready"))
+    (bind result (build))`);
+  assertEquals(result, [4, "ready"]);
+});
+
+Deno.test("checked loop bodies accept grouped statements", async () => {
+  const { result } = await run(`
+    (exports result)
+    (bind box (obj :x 0))
+    (func build :args () :returns :array :body
+      (bind index (cell 0))
+      (while (< (express index) 1)
+        (multi-set! ((box:x (+ box:x 1))))
+        (swap! index (fn (:number n) (+ n 1))))
+      #a(box:x))
+    (bind result (build))`);
+  assertEquals(result, [1]);
+});
+
 Deno.test("grouped mutation rejects malformed clauses", async () => {
   await assertRejects(() => Promise.resolve().then(() => expand(read("(multi-set! ((x 1)))"))), Error, "property path");
   await assertRejects(() => Promise.resolve().then(() => expand(read("(multi-swap! ((c)))"))), Error, "at least 2");
@@ -63,7 +88,11 @@ Deno.test("grouped mutation rejects malformed clauses", async () => {
 });
 
 Deno.test("grouped statement cannot be consumed and sole callback body yields undefined", async () => {
-  await assertRejects(() => Promise.resolve().then(() => expand(read("(bind value (multi-set! ((box:x 1))))"))), Error, "statement form");
+  await assertRejects(
+    () => Promise.resolve().then(() => compileLykn("(bind value (multi-set! ((box:x 1))))")),
+    Error,
+    "statement form",
+  );
   const { result, callback } = await run(`
     (exports result callback)
     (bind box (obj :x 0))
@@ -97,6 +126,21 @@ Deno.test("browser compiler accepts grouped statements and rejects value positio
   );
   await assertRejects(
     () => Promise.resolve().then(() => compileLykn("(func f :args () :body (return (multi-set! ((box:x 2)))))")),
+    Error,
+    "statement form",
+  );
+  await assertRejects(
+    () => Promise.resolve().then(() => compileLykn("(func f :args () :returns :number :body (bind value (multi-set! ((box:x 2)))) 1)")),
+    Error,
+    "statement form",
+  );
+  await assertRejects(
+    () => Promise.resolve().then(() => compileLykn("(func f :args () :returns :number :body (return (multi-swap! ((counter inc)))) )")),
+    Error,
+    "statement form",
+  );
+  await assertRejects(
+    () => Promise.resolve().then(() => compileLykn("(func f :args () :returns :array :body (if true (multi-set! ((box:x 2))) #a()))")),
     Error,
     "statement form",
   );

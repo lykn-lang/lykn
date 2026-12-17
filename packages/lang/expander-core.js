@@ -38,6 +38,7 @@ import {
 import { atOccurrencePath } from './lexical-regions.js';
 import { createGeneratedNameAllocator, physicalIdentifierKeys } from './identifier.js';
 import { consumeFunctionBody, deferredFunctionBody, deferFunctionBody } from './deferred-function-body.js';
+import { markGroupedMutationStatement } from './grouped-mutation-statement.js';
 
 // --- AST Node API ---
 
@@ -2463,7 +2464,7 @@ function expandExprInner(form, env, use = "Legacy", computedMemberCallRequest = 
     const astNode = classifySurfaceForm(surfaceHead, form.values.slice(1));
     if (astNode) {
       if ((astNode.type === "MultiSet" || astNode.type === "MultiSwap") &&
-          use !== "Statement" && use !== "DirectStatement") {
+          !["Statement", "DirectStatement", "Protected", "Legacy"].includes(use)) {
         throw new Error(`${surfaceHead} is a statement form and has no value`);
       }
       if (astNode.type === "Bind") {
@@ -2610,6 +2611,9 @@ function expandExprInner(form, env, use = "Legacy", computedMemberCallRequest = 
         return kernel.map(k => expandAt(markKernel(k), childEnv, kernelUse));
       }
       const expandedKernel = expandAt(markKernel(kernel), childEnv, kernelUse);
+      if (astNode.type === "MultiSet" || astNode.type === "MultiSwap") {
+        markGroupedMutationStatement(expandedKernel);
+      }
       if (astNode.type === "Fn" && expandedKernel?.type === "list" &&
           expandedKernel.values.length === 3 &&
           formHead(expandedKernel.values[0]) === "=>") {
