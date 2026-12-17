@@ -1,5 +1,16 @@
 # Slice02 request configuration and forms ledger
 
+**Current gate, 2026-12-17:** all eight RF rows remain open after the fifth/final
+refinement. The [blocked handoff](artifacts/refinement05-blocked-handoff.md)
+and [independent exact finding](artifacts/refinement05-independent-finding.md)
+record source `408960e4`, its identical-tree full gate, fresh owned-lock staged
+proof and actual upstream ESM stop at row9. Seven prior application/ACK cases
+passed; the eighth real request returned200 but its ACK409 rejected the fixture's
+wrong expected target. Three sibling target omissions are static-only findings.
+Candidate/native profiles remain unrun. The server is stopped, source clean,
+and no sixth pass or S03 activation follows without Operator disposition.
+Historical checkpoints below retain their original evidence and limits.
+
 2026-12-17 activation: root verified publication of the accepted opening at
 61672363 and released renewed whole-Arc09 continuous execution. Fresh explicitly
 selected Luna/high CC and distinct CRC are in required intake, with sole CC
