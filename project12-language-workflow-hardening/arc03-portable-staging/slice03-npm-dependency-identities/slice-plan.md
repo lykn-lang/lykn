@@ -1,6 +1,6 @@
 # Slice03 — Faithful npm dependency identities
 
-Version1.4,2026-12-17. Status: paired technical acceptance; delivered endpoint pending.
+Version1.5,2026-12-17. Status: source/Book delivered and verified; planning receipt pending.
 First executed slice of Arc03: **S03→S01→S02→S04**. Original IDs retained.
 Read [arc plan](../arc-plan.md), [ledger](ledger.md), [complete prompt](cc-prompt.md).
 
@@ -143,6 +143,9 @@ for independent verification/retrospective; no additional generic inventory.
 
 ## Version history
 
+- 2026-12-17 v1.5: exact source/Book FF pushes, hosted success, actual public
+  Pages/latest EPUB and fresh integrated route verified; retrospective complete,
+  nine rows done. Final normal planning push/readback remains the close gate.
 - 2026-12-17 v1.4: actual corrected pair passes independent affected native,
   Book fences/tools/normal formats/prose/href review; full executable proof
   retained at0dc1 with comment-only applicability. Remote/closing rows pending.

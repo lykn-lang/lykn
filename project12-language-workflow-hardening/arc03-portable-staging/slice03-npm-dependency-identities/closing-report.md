@@ -1,5 +1,31 @@
 # Slice03 — CC proposed close
 
+Current CDC delivery disposition2026-12-17: source8510de1e / Bookf7454257
+accepted and published, N01–N09 independently done; N10 final planning receipt
+pending. Earlier CC proposed-close sections below remain historical attestation.
+Current [CDC verification](cdc-verification.md) and
+[retrospective](cdc-retrospective.md) account for the actual results and breach.
+
+## Current CDC delivery addendum
+
+No target drift/rebase: clean source release0.6 and Bookmain FF to the accepted
+pair, normal pushes and live readbacks match. Source50106972289 passes6/6 jobs;
+Book50106987555 build/deploy and rolling latest update succeed on exact f745.
+Both public chapter pages return200 and byte-match reviewed HTML. Downloaded
+asset896827516 matches GitHub digest181e5435fe2e63a610ad9ab54055d54a1bf04e7b7624bba05996fdb204b014f6;
+ZIP integrity and actual published chapter bytes checked. Integrated fresh native
+e4fa…46faec/five package manifests, new complete metadata consumer0 and Book8/8
+pass. Raw receipts live in source integration target/p12-a03/s03/integrated01.
+
+N01–N09 are independently met with exact limits in verification. N10 alone
+awaits publication of this close checkpoint and actual readback; no future hash
+or planning acceptance is assumed. Two conditional local npm checks remain
+unrun per suite. Original noncompliant launches and rejected claims/formats are
+preserved; no retrospective compliance, pack/cold-install/platform/edition-wide
+claim. PIMP/S02 retains the exact generator failure and must repair it later.
+
+### Historical CC proposed close and attempts
+
 Assignment cc-prompt.md (392199d7), pre-edit correction
 cc-prompt-iteration01.md (0d6316c2), and gate correction
 cc-prompt-iteration02.md (09370103). One executed correction pass of five.

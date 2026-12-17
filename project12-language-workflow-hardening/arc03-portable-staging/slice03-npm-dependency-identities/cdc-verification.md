@@ -1,9 +1,9 @@
 # CDC verification — Slice03
 
 CDC OpenAI gpt-6.1-sol high; independent of CC source/Book authorship.
-Current verdict2026-12-17 Review02: **technical acceptance at8510de1e / f7454257**;
-remote/publication/planning endpoints and final closing retrospective remain
-pending. Review01's held result below remains historical. Ten opening rows retained.
+Current verdict2026-12-17: **source/Book delivery accepted at8510de1e / f7454257**;
+N01–N09 independently satisfied, N10 planning publication pending. Review01's
+held and Review02's technical-only results below remain historical. Ten rows retained.
 
 ## Review01: exact0dc1cd23 / Book4b63c1ab
 
@@ -143,7 +143,7 @@ Read complete changed rendered passages in HTML and unpacked EPUB. Actual h2
 contexts, complete program/config/commands and declared runtime-map limitation
 agree. Structure chapter's literal4-lykn-cli.html link resolves to the actual
 chapter in both formats; EPUB nav.xhtml/toc.ncx list both real chapter targets.
-Current EPUB chapter payloads byte-match CC03's independently generated chapters;
+Current EPUB chapter payloads byte-match CC03's separate author build;
 HTML hashes match CC03. No graphical reader/edition-wide human acceptance claim.
 All own Book artifacts under target/p12-a03/s03/cdc01, successful book02 and
 epub-unpacked01. Own EPUB SHA256
@@ -161,3 +161,50 @@ retains generator0dc1/4b63 stage0/run1 and requires its actual later repair.
 No npm pack, cold installation, all-platform, source-only Book-delayed or past
 uninterrupted-compliance claim. Proceed with already authorized fresh-ref
 composition/safe delivery, then complete the remaining rows and close.
+
+## Delivery review — exact pushed pair, 2026-12-17
+
+Fresh GitHub refs showed zero target drift: release124945c1 and Bookmaina830
+were ancestors of the accepted two-commit task ranges. main7f7da5ab unchanged;
+planning61672363 was an ancestor of canonical planning. No rebase was necessary.
+Four scoped local refs under refs/recovery/p12-a03/s03 retain both old targets
+and accepted pairs. Clean release/0.6.x and Bookmain fast-forwarded without merge
+commits, then normal explicit branch pushes succeeded. Subsequent live ls-remote
+readback confirms source8510de1eae6b72c888e7b26dcd583d61675cd5b6 and
+Bookf745425741aa2d160ca338d4f7a09e910e89f9cd; no force/tag/registry release.
+
+Independently retrieved exact-SHA source
+[CI50106972289](https://github.com/lykn-lang/lykn/actions/runs/50106972289): all
+six jobs success, first attempt. Exact Book
+[50106987555](https://github.com/cnbbooks/lykn/actions/runs/50106987555): build
+and deploy success; Update rolling latest release step success, tagged-release
+step correctly skipped on main. Existing hosted Node action effects are within
+the explicit publication authority, not evidence of local no-Node compliance.
+
+Integrated release home rebuilt its own bin/five packages and staged five
+packages under verified restricted PATH. Native/release SHA256 both equal
+e4fa2e300f3c43c51407c62af1fec84eca2943adbd465a1cbcd36d03f046faec; five manifest
+hashes equal the accepted values in cc-evidence. A new producer and whole unedited
+external integrated-consumer01 stage0/run0 through generated astring1.9.0 metadata,
+with owning empty-import config and warm cache. Actual Bookmain files tested by
+this integrated bin pass8/8; generated doctest outputs retained. These are fresh
+integrated route checks, not an installed-binary/version-label inference.
+
+Both actual public Chapter30 pages returned HTTP200 and byte-match the reviewed
+HTML hashes above. The actual chapter link resolves. Rolling EPUB asset896827516
+was created/updated16:56:14–19UTC within this exact Book run's update step.
+Downloaded through its immutable asset endpoint: SHA256
+181e5435fe2e63a610ad9ab54055d54a1bf04e7b7624bba05996fdb204b014f6 equals GitHub's
+reported digest. Full ZIP integrity passes. Both actual published chapter payloads
+byte-match the independently reviewed EPUB chapters, including the corrected
+alias limitation and cache wording. nav.xhtml/toc.ncx targets retained.
+Raw CI/release JSON, public HTML/headers, downloaded archive/extraction, own-bin,
+stage/run/fence logs and hashes are retained under integration source
+target/p12-a03/s03/integrated01. No actual publication claim comes solely from
+a workflow badge or an old latest tag pointer.
+
+Read the complete CC03 closing walk and actual diff; no missing source/Book
+paths or silent scope drops. [Retrospective](cdc-retrospective.md) now addresses
+the gate breach, read-first chronology, actual consumer/Book findings and retained
+failures. N08 and N09 satisfied; N10 remains pending real normal planning push /
+readback. No next-slice dispatch before that receipt.

@@ -1,7 +1,7 @@
 ---
 project: project12-language-workflow-hardening
 status: active
-version: "1.12"
+version: "1.13"
 planned-release: null
 depends-on: []
 blocks: ["Mycelium Project07 supported full-stack workflow"]
@@ -37,13 +37,17 @@ propagation. Shared rewrites require actual writer handoff; ordinary own-path
 commits preserve foreign dirty/staged/untracked work. Planning never merges
 into source. Existing publication effects are approved, not a new permission gate.
 
-Fresh fetched inputs remain source124945c1fa4e97d4cd25981ed5a0ddd17e6d7afb /
+Historical Arc03 opening inputs were source124945c1fa4e97d4cd25981ed5a0ddd17e6d7afb /
 Booka83053c500fed491f9fe17c513179dd235c55ac9; source main7f7da5ab is unchanged.
-New dedicated non-default Arc03 homes/branches will be
+Dedicated non-default Arc03 homes/branches were created after ownership checks:
 /private/tmp/lykn-p12-a03-source (codex/p12-a03-source) and
-/private/tmp/lykn-p12-a03-book (codex/p12-a03-book), after ownership checks.
+/private/tmp/lykn-p12-a03-book (codex/p12-a03-book).
 Tool metadata again has no create_worktree/update_running_summary; native
-Git is the supported fallback. No source/Book implementation has begun.
+Git is the supported fallback. The opening observation of no implementation
+was historical: S03 now delivers source8510de1e and Bookf7454257, FF-pushed to
+release0.6/Bookmain with exact source CI50106972289 and Book50106987555 success,
+actual public Pages/latest EPUB and integrated own-bin/consumer checked. Its
+last planning receipt remains pending at this checkpoint; S01 is not issued.
 
 Authored helper/script/validator/JSON/orchestration logic is Lykn; no Python,
 npm/Node executable or Elixir. Every concrete render command uses a new literal
@@ -52,12 +56,14 @@ formats/attempt evidence; no Arc01 historical-loss exception extends. Paired
 Book examples, real relocated consumers, normal HTML/EPUB and actual useful
 href/destination/context/navigation checks remain mandatory. Edition/designated
 human gates stay separate. P07/P08 residual owners remain open. Current work is
-source-grounded arc design and first useful S03 npm-identity delivery. Actual
+S03 final planning close followed by S01 opening. Actual
 source dependency orders existing slices S03→S01→S02→S04; root propagation
 must consume the correct shared normalizer. All names/IDs remain; shared
-S01/S02 interactions are finalized before their dispatch. The complete first
-S03 prompt is issued intake-only; CDC's committed pre-edit release still gates
-dependent implementation.
+S01/S02 contract is adopted in Arc03v1.4; accepted S03 API and concrete controls
+still ground each packet. S03's initial/numbered intake checkpoints and repairs
+are preserved. The actual local npm/Node gate breach remains noncompliant
+history; fresh restricted-PATH proof and explicit two conditional unrun npm
+checks govern current acceptance. No historical exception is extended.
 
 ## Historical Arc02 authority and completed execution — 2026-12-17
 
@@ -454,6 +460,10 @@ library metadata alone.
 
 ## Version history
 
+- 2026-12-17 v1.13: S03 delivers the shared normalizer first with exact paired
+  CI/publication/integrated proof; distinguish opening inputs/intake from current
+  state, record gate-policy correction and keep final planning receipt/remaining
+  three slices/composition open. Joint root/member contract remains mandatory.
 - 2026-12-17 v1.12: explicit whole-Arc03 authorization carries selected models,
   paired Book and standing per-slice remote/publication cadence through four
   staging slices and independent closure. Shared root/member+app/library design
