@@ -1,5 +1,11 @@
 # Slice02 request configuration and forms ledger
 
+**Current assignment, 2026-12-17:** [Operator-authorized static44-case audit](cc-prompt-iteration07.md)
+and one consolidated fixture-only diff, with independent all-row review, precede
+an explicit approval gate before source application or IAB. Source c1fd1b50 is
+read-only; no server/test/browser/S03/push. This is audit/proposal authority, not
+another applied correction or reset of5+1. All eight RF rows remain open.
+
 **Current gate, 2026-12-17:** the [single post-cap pass stopped at row13](artifacts/refinement06-blocked-handoff.md).
 Source c1fd1b50 contains only the four authorized targets. Eleven upstream ESM
 requests matched; late-config's intended POST/query/target/phase/DOM passed but

@@ -2,7 +2,7 @@
 project: project09-htmx-port
 arc: arc09-v4-core
 status: active
-version: "1.7"
+version: "1.8"
 depends-on: [arc01-compatibility-baseline]
 blocks: [arc04-v4-sse, arc05-package-and-composition]
 ---
@@ -15,6 +15,12 @@ XHR request route with native Fetch and the mutable v4 context. Later slices
 complete every core family, and their actual assembled package/browser behavior
 must compose before this arc closes. SSE and live translation retain Arc04/10
 ownership; their core interfaces belong here.
+
+**Current assignment, 2026-12-17:** Operator approved [a finite44-case S2 fixture audit and consolidated proposed diff](slice02-request-configuration-and-forms/cc-prompt-iteration07.md),
+independently reviewed before approval to apply/rerun. No source mutation,
+browser/server/test, S03 or publication follows yet. The prior5+1 history,
+eleven bounded upstream observations, query-oracle failure and all open rows
+remain unchanged. Existing Sol/Luna roles and source c1fd1b50 stay pinned.
 
 **Current gate, 2026-12-17:** [the one post-cap S2 pass stopped on a query oracle](slice02-request-configuration-and-forms/artifacts/refinement06-blocked-handoff.md).
 Four HTML targets landed at c1fd1b50, with unchanged package inputs and fresh
@@ -160,6 +166,10 @@ released or published. Preserve Project09 HT rows until their own composition
 and Operator obligations are met. No unapproved inquiry or extra archival exercise.
 
 ## Version history
+
+- 2026-12-17 v1.8 — Operator authorizes all41 default/three profile static
+  fixture review and a consolidated scratch patch; explicit approval remains
+  before application/native rerun. No source execution, cap reset or S03.
 
 - 2026-12-17 v1.7 — S2's one post-cap HTML pass delivered four targets, then
   actual upstream ESM stopped on an independent query-oracle contradiction.

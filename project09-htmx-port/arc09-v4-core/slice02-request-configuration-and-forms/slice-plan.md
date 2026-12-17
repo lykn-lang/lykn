@@ -3,10 +3,26 @@ project: project09-htmx-port
 arc: arc09-v4-core
 slice: slice02-request-configuration-and-forms
 status: active
-version: "1.14"
+version: "1.15"
 ---
 
 # Request configuration and forms
+
+## Current assignment — static44-case audit and proposed diff only
+
+2026-12-17: Operator explicitly authorized review of all41 default cases and
+three startup profiles, followed by one consolidated fixture-only patch for
+approval BEFORE any rerun. [Iteration07](cc-prompt-iteration07.md) assigns the
+existing explicit Luna/high CC/CRC independent full44-case accounting and
+scratch-only proposal. Source remains read-only at c1fd1b50. This does not
+authorize applying another repair, running a server/browser/test, or starting
+S03. Original5+1 history and all eight open RFs remain intact.
+
+Confirmed defects, source-proven ordering gaps and possible timing/evidence
+risks must remain separate. Audit complete stimulus/config→server predicate→
+observer/ACK/cutoff chains, not field names alone. CDC will present the actual
+reviewed diff for Operator approval after the deliverable exists; no speculative
+permission request or new source change precedes that review.
 
 ## Current gate — post-cap pass stopped at query oracle
 
@@ -531,6 +547,11 @@ CC runs focused checks, then the canonical complete source `make check` once on 
 - Slice ledger RFs receive independent per-row decisions and known limits; CDC records bubble-up. No Arc09 closure, source integration, publication, release or next-arc work is inferred.
 
 ## Version history
+
+- 2026-12-17 v1.15 — Operator approves finite44-case static audit and one
+  consolidated scratch fixture diff for review before any application/rerun.
+  Record distinct all-row CC/CRC responsibilities; no source/test/browser work
+  or cap reset, all acceptance and prior failure records preserved.
 
 - 2026-12-17 v1.14 — Preserve completed four-target source c1fd1b50 and actual
   upstream ESM row13 query-oracle stop after eleven matched requests. Retain
