@@ -1526,7 +1526,12 @@ fn compile_lykn_sources(
                     path: path.clone(),
                     source: lykn_lang::error::LyknError::Classify(diags.remove(0)),
                 })?;
-            let unit = lykn_lang::analysis::analyze(classified).map_err(|failure| {
+            let analysis = if classify_opts.strict && !classify_opts.kernel_only {
+                lykn_lang::analysis::analyze_strict_source(classified)
+            } else {
+                lykn_lang::analysis::analyze(classified)
+            };
+            let unit = analysis.map_err(|failure| {
                 let msg = failure
                     .diagnostics()
                     .iter()

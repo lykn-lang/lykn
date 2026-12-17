@@ -51,7 +51,7 @@ pub(crate) fn classify_kernel_escape(
     if dispatch::is_kernel_form(kernel_form) {
         let root_span = original_values.first().map(SExpr::span).unwrap_or(span);
         let mut stripped_values = Vec::with_capacity(original_values.len());
-        stripped_values.push(SExpr::atom(kernel_form, root_span));
+        stripped_values.push(SExpr::atom(kernel_form, root_span).mark_kernel_escape());
         stripped_values.extend(original_values.iter().skip(1).cloned());
         return Ok(SExpr::List {
             values: stripped_values,

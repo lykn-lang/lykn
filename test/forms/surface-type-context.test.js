@@ -802,3 +802,129 @@ Deno.test("a caller-bound export spelling stays on the ordinary fragment route",
   );
   assertEquals(ownerRequest?.resolution, null);
 });
+
+Deno.test("strict Source validates direct qualified owner calls after expansion", async () => {
+  const owner = `(type Label Absent (Text-case :string value))`;
+  assertThrows(
+    () => lykn(`${owner} (bind missing (Label:Missing "x"))`),
+    Error,
+    "unknown case 'Missing' for type 'Label'",
+  );
+  assertThrows(
+    () => lykn(`${owner} (bind absent (Label:Absent))`),
+    Error,
+    "zero-field case 'Label:Absent' is a value and cannot be called",
+  );
+  assertThrows(
+    () => lykn(`${owner} (bind short (Label:Text-case))`),
+    Error,
+    "case 'Label:Text-case' expects 1 argument(s), got 0",
+  );
+  assertThrows(
+    () => lykn(`${owner} (bind long (Label:Text-case "x" "extra"))`),
+    Error,
+    "case 'Label:Text-case' expects 1 argument(s), got 2",
+  );
+  assertThrows(
+    () => lykn(`${owner} (bind missing (Label:Missing (kernel:spread #a("x"))))`),
+    Error,
+    "unknown case 'Missing' for type 'Label'",
+  );
+  assertThrows(
+    () => lykn(`${owner} (bind absent (Label:Absent (kernel:spread #a("x"))))`),
+    Error,
+    "zero-field case 'Label:Absent' is a value and cannot be called",
+  );
+
+  const valid = lykn(`
+    ${owner}
+    (bind case-owner Label)
+    (bind number Label)
+    (bind first (case-owner:Text-case "one"))
+    (bind second (number:Text-case "two"))
+  `);
+  assertEquals(valid.includes("caseOwner.TextCase"), true);
+  assertEquals(valid.includes("number.TextCase"), true);
+
+  const spreadOwner = `(type Pair (Both :number left :number right))`;
+  const macroSpread = lykn(`
+    ${spreadOwner}
+    (macro s11-d03-expand-spread (items)
+      \`(kernel:spread ,items))
+    (bind spread-value (Pair:Both (s11-d03-expand-spread #a(1 2))))
+  `);
+  assertEquals(macroSpread.includes("Pair.Both(...[1, 2])"), true);
+
+  const bareSpread = lykn(`${spreadOwner} (Pair:Both (spread #a(1 2)))`);
+  assertEquals(bareSpread.includes("Pair.Both(...[1, 2])"), true);
+  const macroBareSpread = lykn(`
+    ${spreadOwner}
+    (macro s11-d03-bare-spread (values) \`(spread ,values))
+    (Pair:Both (s11-d03-bare-spread #a(1 2)))
+  `);
+  assertEquals(macroBareSpread.includes("Pair.Both(...[1, 2])"), true);
+  assertThrows(
+    () => lykn(`
+      ${spreadOwner}
+      (bind spread (fn (:array items) items))
+      (Pair:Both (spread #a(1 2)))
+    `),
+    Error,
+    "case 'Pair:Both' expects 2 argument(s), got 1",
+  );
+
+  assertEquals(
+    typeof lykn(`${owner} (kernel:const escaped (Label:Missing "raw"))`),
+    "string",
+  );
+  assertEquals(
+    typeof lykn(`${owner} (kernel:+ (Label:Missing "raw") 0)`),
+    "string",
+  );
+  assertThrows(
+    () => lykn(`${owner} (+ (Label:Missing "raw") 0)`),
+    Error,
+    "unknown case 'Missing' for type 'Label'",
+  );
+  assertEquals(
+    typeof lykn(`${owner} (bind lax (Label:Missing "raw"))`, { strict: false }),
+    "string",
+  );
+  assertEquals(typeof compile(read(`${owner} (Label:Missing "raw")`)), "string");
+  assertEquals(
+    typeof prepareExprExpansionUnit(read(`(Label:Missing "raw")`)[0]).result,
+    "object",
+  );
+
+  const ordinary = `
+    (type Label (Text :string value))
+    (func ordinary-member :args (:object Label) :returns :any
+      :body (Label:Missing 37))
+    (bind receiver (obj :Missing (fn (:number n) (+ n 5))))
+    (bind wrapper (obj :nested receiver))
+    (bind detached receiver:Missing)
+    (console:log
+      (ordinary-member receiver)
+      (wrapper:nested:Missing 37)
+      ((get receiver "Missing") 37)
+      (detached 37 99))
+  `;
+  await assertOutput(lykn(ordinary), "42 42 42 42\n", "lykn-d03-ordinary-");
+  await assertOutput(compileLykn(ordinary), "42 42 42 42\n", "lykn-d03-ordinary-browser-");
+
+  const macroName = "s11-d03-scope-expansion";
+  assertThrows(
+    () => lykn(`
+      (type Label Absent (Text-case :string value))
+      (type Author (Name :string value))
+      (bind case-owner Label)
+      (macro ${macroName} (value) \`(case-owner:Text-case ,value))
+      (func via-label :args () :returns :any :body (${macroName} "ok"))
+      (func via-author :args () :returns :any :body
+        (bind case-owner Author)
+        (${macroName} "missing"))
+    `),
+    Error,
+    "unknown case 'Text-case' for type 'Author'",
+  );
+});

@@ -1,4 +1,4 @@
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 
 use crate::{
     ast::{
@@ -6,7 +6,11 @@ use crate::{
         surface::{ArrayParamElement, DestructuredField, ParamShape, SurfaceForm, TypeAnnotation},
     },
     binding::{BindingKind, binding_names_in_pattern, binding_occurrences, kernel_param_names},
-    classifier, resolver,
+    classifier,
+    codegen::names::direct_member_call_parts,
+    diagnostics::{Diagnostic, Severity},
+    reader::source_loc::Span,
+    resolver,
 };
 
 use super::{
@@ -88,6 +92,18 @@ pub(super) struct LexicalOwners {
     function_headers: HashMap<FunctionLocator, HashMap<String, OwnerRef>>,
     forward_owners: HashMap<String, OwnerRef>,
     visible: HashMap<String, Option<OwnerRef>>,
+    capture_qualified_calls: bool,
+    qualified_calls: Vec<QualifiedCall>,
+    observed_qualified_calls: HashSet<FunctionLocator>,
+}
+
+#[derive(Debug)]
+struct QualifiedCall {
+    owner: OwnerRef,
+    case_spelling: String,
+    argument_count: usize,
+    has_spread: bool,
+    span: Span,
 }
 
 #[derive(Debug, Default)]
@@ -98,14 +114,94 @@ pub(super) struct OwnerFacts {
 }
 
 impl LexicalOwners {
-    pub(super) fn new(forward_owners: HashMap<String, OwnerRef>) -> Self {
+    pub(super) fn new(
+        forward_owners: HashMap<String, OwnerRef>,
+        capture_qualified_calls: bool,
+    ) -> Self {
         Self {
             fields: HashMap::new(),
             module_bindings: HashMap::new(),
             function_headers: HashMap::new(),
             forward_owners,
             visible: HashMap::new(),
+            capture_qualified_calls,
+            qualified_calls: Vec::new(),
+            observed_qualified_calls: HashSet::new(),
         }
+    }
+
+    pub(super) fn validate_qualified_calls(
+        &self,
+        local_types: &LocalTypes,
+        forms: &[SurfaceForm],
+    ) -> Vec<Diagnostic> {
+        let mut diagnostics = Vec::new();
+        for call in &self.qualified_calls {
+            let Some(owner_name) = local_types.owner_name(&call.owner, forms) else {
+                continue;
+            };
+            let Some(case) = local_types.case_for_owner(&call.owner, &call.case_spelling, forms)
+            else {
+                diagnostics.push(qualified_call_diagnostic(
+                    format!(
+                        "unknown case '{}' for type '{owner_name}'",
+                        call.case_spelling
+                    ),
+                    call.span,
+                ));
+                continue;
+            };
+            let Some(field_count) = local_types.case_field_count(case, forms) else {
+                continue;
+            };
+            if field_count == 0 {
+                diagnostics.push(qualified_call_diagnostic(
+                    format!(
+                        "zero-field case '{owner_name}:{}' is a value and cannot be called",
+                        call.case_spelling
+                    ),
+                    call.span,
+                ));
+            } else if !call.has_spread && call.argument_count != field_count {
+                diagnostics.push(qualified_call_diagnostic(
+                    format!(
+                        "case '{owner_name}:{}' expects {field_count} argument(s), got {}",
+                        call.case_spelling, call.argument_count
+                    ),
+                    call.span,
+                ));
+            }
+        }
+        diagnostics
+    }
+
+    fn observe_qualified_call(
+        &mut self,
+        head: &SExpr,
+        args: &[SExpr],
+        span: Span,
+        scope: &HashMap<String, Option<OwnerRef>>,
+        locator: &FunctionLocator,
+    ) {
+        if !self.capture_qualified_calls {
+            return;
+        }
+        let Some((owner_name, case_spelling)) = direct_member_call_parts(head) else {
+            return;
+        };
+        let Some(owner) = lookup_owner(owner_name, scope, &self.forward_owners) else {
+            return;
+        };
+        if !self.observed_qualified_calls.insert(locator.clone()) {
+            return;
+        }
+        self.qualified_calls.push(QualifiedCall {
+            owner,
+            case_spelling: case_spelling.to_owned(),
+            argument_count: args.len(),
+            has_spread: args.iter().any(is_spread_argument),
+            span,
+        });
     }
 
     pub(super) fn observe_form(
@@ -492,10 +588,26 @@ impl LexicalOwners {
         scope: &HashMap<String, Option<OwnerRef>>,
         locator: &FunctionLocator,
     ) {
-        if let Some(classified) = classifier::classify_nested_statement(expression)
-            && !matches!(classified, SurfaceForm::KernelPassthrough { .. })
-            && self.observe_classified(&classified, Some(expression), scope, locator)
+        if let Some(classified) = classifier::classify_nested_statement(expression) {
+            if let SurfaceForm::KernelPassthrough { raw, .. } = &classified {
+                if is_marked_kernel_escape(raw) {
+                    self.observe_raw_kernel_expression(raw, scope, locator);
+                } else {
+                    self.observe_raw_expression(raw, scope, locator);
+                }
+                return;
+            }
+            if self.observe_classified(&classified, Some(expression), scope, locator) {
+                return;
+            }
+        }
+        if expression
+            .as_list()
+            .and_then(|values| values.first())
+            .and_then(SExpr::as_form_head)
+            .is_some_and(|head| head.starts_with("kernel:"))
         {
+            self.observe_raw_kernel_expression(expression, scope, locator);
             return;
         }
         self.observe_raw_expression(expression, scope, locator);
@@ -516,9 +628,16 @@ impl LexicalOwners {
             | SurfaceForm::Genfn { .. }
             | SurfaceForm::Lambda { .. } => {}
             SurfaceForm::KernelPassthrough { raw, .. } => {
-                self.observe_raw_expression(raw, scope, locator);
+                if is_marked_kernel_escape(raw) {
+                    self.observe_raw_kernel_expression(raw, scope, locator);
+                } else {
+                    self.observe_raw_expression(raw, scope, locator);
+                }
             }
-            SurfaceForm::FunctionCall { head, args, .. } => {
+            SurfaceForm::FunctionCall {
+                head, args, span, ..
+            } => {
+                self.observe_qualified_call(head, args, *span, scope, locator);
                 self.observe_expr(head, scope, &locator.nested(FunctionPathStep::Child(0)));
                 for (index, argument) in args.iter().enumerate() {
                     self.observe_expr(
@@ -786,6 +905,20 @@ impl LexicalOwners {
 
     /// Classify genuine nested surface heads first, then follow only the
     /// resolver and writer's actual raw expression roles.
+    fn observe_raw_kernel_expression(
+        &mut self,
+        expression: &SExpr,
+        scope: &HashMap<String, Option<OwnerRef>>,
+        locator: &FunctionLocator,
+    ) {
+        // Raw kernel/escape regions still need lexical scope observations, but
+        // their calls are not authenticated Source applications. Keep the
+        // role gate active across every recursive observation of this tree.
+        let capture_qualified_calls = std::mem::replace(&mut self.capture_qualified_calls, false);
+        self.observe_raw_expression(expression, scope, locator);
+        self.capture_qualified_calls = capture_qualified_calls;
+    }
+
     fn observe_raw_expression(
         &mut self,
         expression: &SExpr,
@@ -1066,7 +1199,17 @@ impl LexicalOwners {
                 }
                 return;
             }
-            resolver::ScopePlan::Call => {}
+            resolver::ScopePlan::Call => {
+                if let Some(head) = values.first() {
+                    self.observe_qualified_call(
+                        head,
+                        &values[1..],
+                        expression.span(),
+                        scope,
+                        locator,
+                    );
+                }
+            }
             resolver::ScopePlan::SourceFunction(None) | resolver::ScopePlan::Class(None) => return,
             resolver::ScopePlan::Class(Some(_)) => return,
             resolver::ScopePlan::Match { .. } => return,
@@ -1706,6 +1849,30 @@ impl FunctionLocator {
             source_ordinal: self.source_ordinal,
             path,
         }
+    }
+}
+
+fn is_spread_argument(argument: &SExpr) -> bool {
+    argument
+        .as_list()
+        .and_then(|values| values.first())
+        .and_then(SExpr::as_form_head)
+        .is_some_and(|head| matches!(head, "spread" | "kernel:spread"))
+}
+
+fn is_marked_kernel_escape(expression: &SExpr) -> bool {
+    expression
+        .as_list()
+        .and_then(|values| values.first())
+        .is_some_and(SExpr::is_kernel_escape)
+}
+
+fn qualified_call_diagnostic(message: String, span: Span) -> Diagnostic {
+    Diagnostic {
+        severity: Severity::Error,
+        message,
+        span,
+        suggestion: None,
     }
 }
 

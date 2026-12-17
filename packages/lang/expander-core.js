@@ -748,13 +748,15 @@ const dispatchTable = Object.assign(Object.create(null), {
 /** Shared empty environment (never mutated — `extendEnv` copies). */
 const EMPTY_ENV = new Set();
 
-function createExpansionEnvironment(bindings, typeContext, generatedNames) {
+function createExpansionEnvironment(bindings, typeContext, generatedNames,
+  qualifiedCallValidation = false) {
   const names = new Set(bindings);
   return {
     bindings: names,
     typeContext,
     ownerScope: typeContext.extendScope(typeContext.rootScope, names),
     generatedNames,
+    qualifiedCallValidation,
   };
 }
 
@@ -764,6 +766,7 @@ function extendEnv(env, names, ownerUpdates = new Map()) {
     typeContext: env.typeContext,
     ownerScope: env.typeContext.extendScope(env.ownerScope, names, ownerUpdates),
     generatedNames: env.generatedNames,
+    qualifiedCallValidation: env.qualifiedCallValidation,
   };
 }
 
@@ -1744,9 +1747,24 @@ function directMemberCallParts(head) {
   return { base, property };
 }
 
+function isExpandedSpreadArgument(argument, env) {
+  const head = argument?.type === "list" ? argument.values[0] : null;
+  if (head?.type !== "atom" || head.value !== "spread") return false;
+  if (isKernel(argument)) return true;
+  return head.binding !== "ref" && !env.bindings.has("spread") &&
+    !macroEnv.has("spread");
+}
+
 function expandDirectMemberCall(form, env, use, memberParts) {
   const { base, property } = memberParts;
   const plans = form.values.slice(1).map(argument => expandDirectCallArgument(argument, env));
+  if (env.qualifiedCallValidation) {
+    env.typeContext.captureQualifiedCallRequest(base, property, env.ownerScope, {
+      occurrence: form,
+      argumentCount: plans.length,
+      hasSpread: plans.some((plan) => plan.kind === "spread"),
+    });
+  }
   const argumentPlan = planDirectCallArguments(plans);
   if (argumentPlan.kind === "unlifted") {
     return { type: "list", values: [form.values[0], ...argumentPlan.values] };
@@ -2406,8 +2424,11 @@ function expandExprInner(form, env, use = "Legacy", computedMemberCallRequest = 
       values: [{ type: 'atom', value: kernelForm }, ...form.values.slice(1)],
     });
     markKernel(stripped);
+    const kernelEnv = env.qualifiedCallValidation
+      ? { ...env, qualifiedCallValidation: false }
+      : env;
     if (kernelForm === "spread" && directCallArgumentRequest) {
-      return expandDirectSpreadArgument(stripped, env, directCallArgumentRequest);
+      return expandDirectSpreadArgument(stripped, kernelEnv, directCallArgumentRequest);
     }
     if ((kernelForm === "=" || kernelForm === "+=") &&
       (use === "DirectStatement" || isResultOperandUse(use)) &&
@@ -2416,7 +2437,7 @@ function expandExprInner(form, env, use = "Legacy", computedMemberCallRequest = 
         stripped.values[1],
         stripped.values[2],
         kernelForm,
-        env,
+        kernelEnv,
         use,
       );
       if (assignment !== null) return assignment;
@@ -2424,7 +2445,7 @@ function expandExprInner(form, env, use = "Legacy", computedMemberCallRequest = 
     if (computedMemberCallRequest) {
       computedMemberCallRequest.explicitEscape = true;
     }
-    return expandAt(stripped, env, use, computedMemberCallRequest, directCallArgumentRequest);
+    return expandAt(stripped, kernelEnv, use, computedMemberCallRequest, directCallArgumentRequest);
   }
 
   // Resolution gate (DD-60 D1 / DD-61 §A3). A head atom that is lexically bound
@@ -2868,7 +2889,25 @@ function expandExprInner(form, env, use = "Legacy", computedMemberCallRequest = 
   // introduced binding over exactly the child positions where it is lexically
   // visible (never an initializer / iterable / scrutinee) and hoists enclosing
   // declarations across siblings — the kernel-level half of resolution.
-  return { type: 'list', values: expandChildrenPlan(form, env, use) };
+  const expandedChildren = expandChildrenPlan(form, env, use);
+  if (env.qualifiedCallValidation && !isKernel(form)) {
+    const qualified = directMemberCallParts(head);
+    if (qualified) {
+      env.typeContext.captureQualifiedCallRequest(
+        qualified.base,
+        qualified.property,
+        env.ownerScope,
+        {
+          occurrence: form,
+          argumentCount: form.values.length - 1,
+          hasSpread: expandedChildren.slice(1).some((argument) =>
+            isExpandedSpreadArgument(argument, env)
+          ),
+        },
+      );
+    }
+  }
+  return { type: 'list', values: expandedChildren };
 }
 
 /**
@@ -2969,14 +3008,19 @@ function findSymbolRefs(forms, names) {
  * @param {*[]} forms - Forms after Pass 1 (macros removed)
  * @returns {*[]} Fully expanded forms
  */
-function pass2ExpandAll(forms, generatedNames) {
+function pass2ExpandAll(forms, generatedNames, qualifiedCallValidation = false) {
   const result = [];
   const compilerPrivateAtomsAtStart = compilerPrivateAtomCount;
   // Top-level forms are a sibling SEQUENCE: a `bind`/`import` at top level is in
   // scope for the following top-level forms (mirror of Rust's outermost
   // `resolve_seq`), so a later `(array 987)` after `(bind array 0)` resolves to
   // the binding.
-  let env = createExpansionEnvironment(EMPTY_ENV, createSurfaceTypeContext(), generatedNames);
+  let env = createExpansionEnvironment(
+    EMPTY_ENV,
+    createSurfaceTypeContext(),
+    generatedNames,
+    qualifiedCallValidation,
+  );
   for (const form of forms) {
     const expanded = expandAt(form, env, "Statement", null, null, RESULT_SLOT.SEQUENCE);
     const siblings = Array.isArray(expanded) ? expanded : [expanded];
@@ -3135,7 +3179,7 @@ function expandWithMacroImportsPrepared(forms, context = {}, processImports) {
   const afterPass0 = processImports(ownedForms, { filePath, compilationStack });
   reserveOwnedGeneratedNames(generatedNames, afterPass0);
   const afterPass1 = pass1RegisterMacros(afterPass0);
-  const prepared = pass2ExpandAll(afterPass1, generatedNames);
+  const prepared = pass2ExpandAll(afterPass1, generatedNames, strict && !kernelDialect);
   let expanded = prepared.result;
   expanded = stageOrdinaryFormals(expanded, generatedNames);
   validateReservedNames(expanded);
@@ -3147,6 +3191,7 @@ function expandWithMacroImportsPrepared(forms, context = {}, processImports) {
   if (strict) {
     enforceStrictTopLevel(expanded);
   }
+  if (strict && !kernelDialect) prepared.typeContext.validateQualifiedCalls();
   // The lax whole-unit entry is the established physical kernel/coherence
   // route (not Source binding projection). Strict Source admission and the
   // fragment API use the exact resolver transport.

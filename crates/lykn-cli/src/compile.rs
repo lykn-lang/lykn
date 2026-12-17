@@ -141,7 +141,12 @@ fn prepare_source(
         )
     })?;
 
-    analysis::analyze(classified).map_err(|failure| CompileError::Analysis(failure.to_string()))
+    let analyzed = if classify_opts.strict && !classify_opts.kernel_only {
+        analysis::analyze_strict_source(classified)
+    } else {
+        analysis::analyze(classified)
+    };
+    analyzed.map_err(|failure| CompileError::Analysis(failure.to_string()))
 }
 
 /// Compile lykn source text through the full pipeline.
@@ -1227,5 +1232,47 @@ mod tests {
         assert!(without_assertions.len() <= with_assertions.len());
         assert!(compile_source_lax("(var raw 1)", None, false, true).is_ok());
         assert!(compile_source("(var raw 1)", None, false, true).is_err());
+    }
+
+    #[test]
+    fn strict_check_and_stripped_compile_validate_before_emission_but_lax_routes_do_not() {
+        let source = "(type Label (Text :string value))\n(Label:Missing \"value\")";
+        let strict_path = Path::new("qualified-call.lykn");
+        for strip_assertions in [false, true] {
+            let error = compile_source(source, Some(strict_path), strip_assertions, true)
+                .expect_err("strict compile rejects an unknown local case");
+            assert!(
+                error
+                    .to_string()
+                    .contains("unknown case 'Missing' for type 'Label'"),
+                "unexpected strict compile error: {error}"
+            );
+        }
+
+        let first_failure = compile_source(source, Some(strict_path), false, true)
+            .expect_err("first invalid compile fails");
+        compile_source(
+            "(type Label (Text :string value))\n(Label:Text \"valid\")",
+            Some(strict_path),
+            false,
+            true,
+        )
+        .expect("valid compile recovers after a prior failure");
+        let second_failure = compile_source(source, Some(strict_path), false, true)
+            .expect_err("later invalid compile remains invalid");
+        assert_eq!(first_failure.to_string(), second_failure.to_string());
+
+        let error = check_strict(source, strict_path)
+            .expect_err("lykn check shares strict semantic validation");
+        assert!(
+            error
+                .to_string()
+                .contains("unknown case 'Missing' for type 'Label'")
+        );
+
+        compile_source_lax(source, Some(strict_path), false, true)
+            .expect("explicit lax route preserves legacy member behavior");
+        compile_source(source, Some(Path::new("qualified-call.lyk")), false, true)
+            .expect("legacy .lyk route preserves its exempt behavior");
     }
 }

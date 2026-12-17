@@ -6,7 +6,9 @@ use crate::ast::surface::{
     TypeAnnotation,
 };
 use crate::binding::{BindingKind, binding_names_in_pattern, binding_occurrences_in_pattern};
-use crate::codegen::names::{emitted_identifier_key, reserve_emitted_atom_names, to_js_identifier};
+use crate::codegen::names::{
+    direct_member_call_parts, emitted_identifier_key, reserve_emitted_atom_names, to_js_identifier,
+};
 use crate::diagnostics::{Diagnostic, Severity};
 use crate::error::LyknError;
 use crate::reader::source_loc::Span;
@@ -1803,35 +1805,6 @@ fn is_direct_lexical_call_head(head: &SExpr) -> bool {
     }
     let emitted_name = to_js_identifier(name);
     !matches!(emitted_name.as_str(), "eval" | "super" | "new")
-}
-
-fn direct_member_call_parts(head: &SExpr) -> Option<(&str, &str)> {
-    let name = head.as_atom()?;
-    if name.starts_with("js:") || name.starts_with("kernel:") {
-        return None;
-    }
-    let (base, property) = name.split_once(':')?;
-    if base.is_empty()
-        || property.is_empty()
-        || property.contains(':')
-        || base.contains(':')
-        || matches!(to_js_identifier(base).as_str(), "this" | "super")
-        || property.starts_with('-')
-        || property.as_bytes()[0].is_ascii_digit()
-        || !is_ordinary_member_identifier(&to_js_identifier(base))
-        || !is_ordinary_member_identifier(&to_js_identifier(property))
-    {
-        return None;
-    }
-    Some((base, property))
-}
-
-fn is_ordinary_member_identifier(value: &str) -> bool {
-    let mut chars = value.chars();
-    chars
-        .next()
-        .is_some_and(|first| first.is_ascii_alphabetic() || matches!(first, '_' | '$'))
-        && chars.all(|ch| ch.is_ascii_alphanumeric() || matches!(ch, '_' | '$'))
 }
 
 fn is_direct_member_call_head(head: &SExpr) -> bool {

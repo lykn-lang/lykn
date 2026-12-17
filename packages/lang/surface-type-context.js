@@ -57,7 +57,8 @@ export function createSurfaceTypeContext() {
   const makeRequest = (rawName, scope, metadata = {}) => {
     requireOpen();
     if (!isLexicalOwnerName(rawName) ||
-        (metadata.kind !== "bind-rhs" && BUILTIN_TYPES.has(rawName)) ||
+        (metadata.kind !== "bind-rhs" && metadata.kind !== "qualified-call" &&
+          BUILTIN_TYPES.has(rawName)) ||
         !scopeFacts.has(scope)) return null;
     const handle = Object.freeze(Object.create(null));
     const metadataSnapshot = Object.freeze({
@@ -162,6 +163,16 @@ export function createSurfaceTypeContext() {
     /** Capture an exact source type-name query at this lexical occurrence. */
     captureOwnerRequest(rawName, scope, metadata = {}) {
       return makeRequest(rawName, scope, metadata);
+    },
+
+    /** Capture a strict Source direct case call in its actual value scope. */
+    captureQualifiedCallRequest(rawOwnerName, rawCaseName, scope, metadata = {}) {
+      if (!isLexicalOwnerName(rawCaseName)) return null;
+      return makeRequest(rawOwnerName, scope, {
+        ...metadata,
+        kind: "qualified-call",
+        caseName: rawCaseName,
+      });
     },
 
     /** Capture an immutable scalar source Bind alias from its incoming scope. */
@@ -307,6 +318,11 @@ export function createSurfaceTypeContext() {
           slot: fact.metadata.slot ?? null,
           clauseIndex: fact.metadata.clauseIndex ?? null,
           callable: fact.metadata.callable ?? null,
+          caseName: fact.metadata.caseName ?? null,
+          ownerResolution: fact.ownerResolution ?? null,
+          caseResolution: fact.caseResolution ?? null,
+          argumentCount: fact.metadata.argumentCount ?? null,
+          hasSpread: fact.metadata.hasSpread ?? null,
           resolution: fact.resolution ?? null,
         });
       }));
@@ -324,7 +340,14 @@ export function createSurfaceTypeContext() {
       for (const request of requests) {
         const fact = requestFacts.get(request);
         if (!fact) continue;
-        if (fact.metadata.kind === "case") {
+        if (fact.metadata.kind === "qualified-call") {
+          fact.ownerResolution = resolveRequest(request) ?? null;
+          const caseHandle = ownerFacts.get(fact.ownerResolution)?.casesByRawName.get(
+            fact.metadata.caseName,
+          );
+          fact.caseResolution = caseFacts.get(caseHandle) ?? null;
+          fact.resolution = fact.caseResolution;
+        } else if (fact.metadata.kind === "case") {
           const selected = caseFacts.get(fact.metadata.selectedHandle);
           fact.resolution = selected?.prelude ? null : selected ?? null;
         } else {
@@ -332,6 +355,35 @@ export function createSurfaceTypeContext() {
         }
       }
       sealed = true;
+    },
+
+    /** Consume all strict Source direct-call facts after whole-unit settlement. */
+    validateQualifiedCalls() {
+      if (!sealed) throw new TypeError("surface type context is not sealed");
+      for (const request of requests) {
+        const fact = requestFacts.get(request);
+        if (fact?.metadata.kind !== "qualified-call" || !fact.ownerResolution) continue;
+        const ownerFact = ownerFacts.get(fact.ownerResolution);
+        const rawCaseName = fact.metadata.caseName;
+        const qualifiedName = `${ownerFact.rawName}:${rawCaseName}`;
+        const caseFact = fact.caseResolution;
+        let message = null;
+        if (!caseFact) {
+          message = `unknown case '${rawCaseName}' for type '${ownerFact.rawName}'`;
+        } else if (caseFact.fields.length === 0) {
+          message = `zero-field case '${qualifiedName}' is a value and cannot be called`;
+        } else if (!fact.metadata.hasSpread &&
+            fact.metadata.argumentCount !== caseFact.fields.length) {
+          message = `case '${qualifiedName}' expects ${caseFact.fields.length} argument(s), got ${fact.metadata.argumentCount}`;
+        }
+        if (message) {
+          const error = new Error(message);
+          if (fact.metadata.occurrence?.span !== undefined) {
+            error.span = fact.metadata.occurrence.span;
+          }
+          throw error;
+        }
+      }
     },
 
     /** Record a fully parsed declaration from the actual Pass-2 emitter. */
