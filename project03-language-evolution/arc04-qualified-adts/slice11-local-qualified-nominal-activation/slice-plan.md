@@ -3,7 +3,7 @@ project: project03-language-evolution
 arc: arc04-qualified-adts
 slice: slice11-local-qualified-nominal-activation
 status: active
-version: "1.17"
+version: "1.18"
 depends-on: [slice08-native-resolved-owner-case-unit, slice09-public-resolved-owner-case-unit, slice10-typed-boundary-prerequisites]
 ---
 
@@ -296,6 +296,11 @@ criteria. No new syntax, deep freeze, anti-forgery promise, runtime
 dependency, inferred generic support or bundle-layout winner follows.
 
 ## Version history
+
+- 2026-12-17 v1.18. Operator authorizes export provenance and real
+  consumer checks, then two separate browser size experiments.
+  [Delivery 11](cc-prompt-iteration11.md) is active. The legacy-to-v1
+  transition, default activation and promotion remain held.
 
 - 2026-12-17 v1.17. Accept the verified private example, fixture and Book
   migration and preserve the remaining default-activation and size gates.
