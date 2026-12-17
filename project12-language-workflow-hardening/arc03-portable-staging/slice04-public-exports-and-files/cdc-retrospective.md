@@ -42,3 +42,6 @@ Next is fresh independent four-fix composition/wholeBook/normalformats and final
 actual receipt/closure assessment. Two local npm bodies, platform/cache/native
 trust and designated human/edition limits remain explicit. P07/P08 findings are
 not repaired or closed by this retrospective. Stop before Arc04.
+
+Actual closure receipt6ad54af776e6cb044601169ddd68cd0822212b8b is normally
+published/read back; the pending-at-analysis observation above is historical.

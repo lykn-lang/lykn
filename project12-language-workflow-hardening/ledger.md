@@ -28,6 +28,9 @@ Current S04 final4bd/51ae product delivery accepted with exact source50168897141
 all6/Book50168910927 Pages/latest success, public bytes/digest/integrated proof;
 E01–E09done, actual complete planning close E10 pending. Fresh assembled Arc03
 acceptance, not child pointers, still owns P12-03 closure.
+Actual S04 complete planning publication/readback6ad54af776e6cb044601169ddd68cd0822212b8b
+closes all40 Arc03 child rows. Fresh assembled arc and final actual receipt/
+retrospective assessment remain open; P12-03 is not yet done.
 Planning and audit completion do not discharge software,
 Book, integration or independent-review acceptance. Evidence begins as attested;
 `done` needs independent reproduction at the row's own scale.

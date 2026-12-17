@@ -1,7 +1,7 @@
 # Arc03 — Portable staging metadata
 
-Status: active; S03/S01/S02 closed10/10 each; S04 product delivered9/10, planning receipt pending.
-Version1.19. Read [project plan](../project-plan.md),
+Status: active; all four children closed10/10 each; fresh assembled arc acceptance/closure open.
+Version1.20. Read [project plan](../project-plan.md),
 [assessment/design](../artifacts/assessment-and-design.md), [ledger](ledger.md).
 Historical opening source home `/Users/oubiwann/lab/lykn/lang/.worktrees/0.6.x`,
 `release/0.6.x` at `124945c1fa4e97d4cd25981ed5a0ddd17e6d7afb`; paired Book
@@ -69,6 +69,9 @@ and Book50168910927 Pages/latest SUCCESS; three actual public HTML/EPUB payloads
 asset898060547 digest and integrated own-bin public42/7/private proof pass.
 E01–E09done, actual planning receipt E10 pending. [S04 current close](slice04-public-exports-and-files/closing-report.md).
 Fresh different selected CDC assembled arc assessment remains mandatory/open.
+Actual complete S04 close/retro/bubble-up normally published/read back
+6ad54af776e6cb044601169ddd68cd0822212b8b closes E10. All40 child rows done;
+arcS05–S08 remain open for their own assembled capability/receipt scale.
 
 Historical [S01 complete assignment](slice01-root-runtime-imports/cc-prompt.md)
 issued25934129 pinned accepted8510/f745 after fresh target fetch. Initially

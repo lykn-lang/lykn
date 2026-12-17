@@ -1,7 +1,7 @@
 ---
 project: project12-language-workflow-hardening
 status: active
-version: "1.26"
+version: "1.27"
 planned-release: null
 depends-on: []
 blocks: ["Mycelium Project07 supported full-stack workflow"]
@@ -85,6 +85,10 @@ normalformats independently pass and reach FF normal release0.6/Bookmain targets
 exact source50168897141 all6 and Book50168910927 Pages/latest SUCCESS. Actual
 public HTML/EPUB digest/payloads and integrated own-bin route pass. E01–E09done,
 actual complete planning close receipt E10 pending; fresh assembled arc open.
+Actual normal complete close/retro/bubble-up publication/readback6ad54af776e6cb044601169ddd68cd0822212b8b
+now closes S04 ten rows; all40 Arc03 child rows done. Fresh independent assembled
+capability/wholeBook/formats/actual receipt/retro assessment remains open before
+P12-03 can close. No Arc04 assignment is issued.
 EC-01 confirmed same-version embedded reuse is received open by P08, not repaired
 here; current proof uses fresh verified materialization. S02/S04 and independent
 assembled arc remain open; no future scope or runtime success is inferred.

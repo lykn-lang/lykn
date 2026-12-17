@@ -1,9 +1,13 @@
-# Arc03 fresh independent CDC packet — PREPARED, NOT ISSUED
+# Arc03 fresh independent CDC packet — ISSUED
 
-Prepared during S04 author implementation using accepted90c/adf source facts.
-No reviewer dispatched, execution ownership or final S04 pin is implied.
-CDC must replace this preparation header with exact stable paired handoff and
-committed issuance before dispatch. Preserve the issued form thereafter.
+Issued2026-12-17 after all40 child rows close with actual S04 complete planning
+publication/readback6ad54af776e6cb044601169ddd68cd0822212b8b. This replaces the
+unissued preparation header; that draft remains in Git history. Preserve this
+issued form thereafter. Actual immutable source4bd75e45b7dea4abb7a06ebde0183b8b158ac8c7 /
+Book51ae10d9b8454d318ef01663be4bca8c68844326 are clean, FF-pushed/read back equal
+at release0.6/Bookmain. Exact source50168897141 all6 and Book50168910927 Pages/
+latest SUCCESS, public asset898060547 digest/payloads and integrated own-bin
+route accepted. Local child success/delivery does not close assembled arc rows.
 
 Selected fresh reviewer OpenAI gpt-6.1-sol/high/fork-none, different context from
 coordinating CDC, all CCs and prior a03_s04_readiness lookup. User authorized
@@ -19,9 +23,12 @@ BOOK=/private/tmp/lykn-p12-a03-book, codex/p12-a03-book.
 PLAN=/private/tmp/lykn-p12-a03-planning-sync01,
 codex/p12-a03-planning-sync01 (planning tree; public target github/planning).
 ARC=project12-language-workflow-hardening/arc03-portable-staging.
-Current preparation inputs90c0a9a6bc436c348019ff4b9d32701f6a1bbe8c /
-adf82b6a9302060fb37c091bf0217aec997b557a are S02, NOT final S04 acceptance.
-Final immutable pair/execution release must be supplied at actual issuance.
+Actual final immutable pair is4bd75e45b7dea4abb7a06ebde0183b8b158ac8c7 /
+51ae10d9b8454d318ef01663be4bca8c68844326. S04 production/test bodies remain
+af2021e9249a65106f591bb210a63ab6413752c0; later source commit changes only five
+guide lines, Book commit adds two filename-limit lines. Parent current full/
+public/native proof is ataf/binf2a6 with exact diff applicability, not an
+invented full rerun at4bd. Current Book19/tools15/normalformats independently pass.
 Canonical shared planning contains other writers' P09 work; do not mutate it.
 
 Read plans/actual code/Book/evidence before execution. Confirm clean exact
@@ -31,6 +38,10 @@ acceptance. Report findings to parent for selected CC correction; never fix
 implementation then self-verify it. Reviewer may author Lykn-only independent
 controls under unique ignored target homes and write the one canonical review
 record ARC/artifacts/independent-composition.md. Parent commits planning.
+Initial phase is read-only intake: fully load required scope, recover truncation,
+write actual source-cited contract/oracle plan/clean pins to that record and
+yield. No helper edit/build/test/render until parent reviews and commits the
+verification execution release. This is an internal checkpoint, no new user gate.
 
 ## Full reading and independent source assessment
 

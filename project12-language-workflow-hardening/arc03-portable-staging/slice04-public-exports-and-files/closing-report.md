@@ -1,9 +1,10 @@
-# S04 close — product delivered9/10, planning receipt pending
+# S04 close — accepted and published10/10
 
 Independent accepted pair source4bd75e45b7dea4abb7a06ebde0183b8b158ac8c7 /
 Book51ae10d9b8454d318ef01663be4bca8c68844326 is FF-integrated, normally pushed
-and read back equal at release0.6/Bookmain. Main7f7 unchanged. E01–E09 done;
-E10 actual planning close publication/readback pending. All four child fixes
+and read back equal at release0.6/Bookmain. Main7f7 unchanged. Complete close/
+retro/bubble-up normally published/read back6ad54af776e6cb044601169ddd68cd0822212b8b;
+E01–E10 done. All four child fixes
 are product-delivered, but fresh assembled arc acceptance/closure remains open.
 
 Ordinary explicit public source paths now normalize to owned emitted JS in both
