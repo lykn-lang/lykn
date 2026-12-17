@@ -403,3 +403,18 @@ limits, linking durable evidence, and receiving CDC's independent higher-scale
 verification on the same exact tree. No unresolved Arc01 ledger criterion
 remains in this CRC review. This does not close Project09 or waive any project,
 operator, publication, or downstream gate.
+
+## V4 iteration07 final committed-tree acceptance
+
+2026-12-16. The distinct fresh GPT-6 Luna/high Arc CRC context
+`/root/htmx_v4_cdc/v4_arc01_close_crc` independently accepted exact canonical
+close candidate `3137ca6384ae4e0d3c872ad23d13b87d8ea3c993` with no blocking
+findings. Its [final durable-tree review](artifacts/v4-iteration07-durable-close-crc.md)
+is preserved byte-for-byte, SHA-256
+`684969849f3b40f7e5bab2280069f33ee09e0a198e4d1c6c5f4d2142cbf0faa7`.
+The review verifies archive reconstruction, recorded output applicability,
+links and historical prefixes on that committed tree; it performs no new
+runtime, generation or browser work. CDC adopts this verdict for the bounded
+Arc01 close. All four HF and three HB rows are accepted at their recorded
+strengths. Project09 remains active, its HT rows remain open, and this final
+receipt adds no integration, publication or next-arc authority.
