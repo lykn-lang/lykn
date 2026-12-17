@@ -3,7 +3,7 @@ project: project03-language-evolution
 arc: arc04-qualified-adts
 slice: slice11-local-qualified-nominal-activation
 status: active
-version: "1.5"
+version: "1.6"
 depends-on: [slice08-native-resolved-owner-case-unit, slice09-public-resolved-owner-case-unit, slice10-typed-boundary-prerequisites]
 ---
 
@@ -70,6 +70,15 @@ ordinary, source-spread and explicit kernel controls. The
 establishes the frontier for local namespace and owner-token emission.
 No final construction, match, guard or Book migration ledger row is
 closed by D03.
+
+[Delivery 04](cc-prompt-iteration04.md) implements strict local runtime
+namespaces and fresh owner tokens on the existing task branches. Native
+and public compiler legs may proceed together because their emitters
+have distinct ownership. Sol 6.1 High reviews the composed result and
+Luna 6 High authors the compiler legs. Pair the constructor lesson and
+verify runtime behavior before starting qualified dispatch or membership
+guards. The assignment records the temporary construction boundary and
+the existing S12 integration hold.
 
 ## Outcome
 
@@ -214,6 +223,8 @@ dependency, inferred generic support or bundle-layout winner follows.
 
 ## Version history
 
+- 2026-12-17 v1.6. Open private constructor emission and the paired
+  Lykn Book constructor lesson with independent verification.
 - 2026-12-17 v1.5. Record the strict Source direct-call candidate and
   the construction preflight. Keep the full paired slice open.
 - 2026-12-17 v1.4. Record the non-emitting compiler and Chapter 38
