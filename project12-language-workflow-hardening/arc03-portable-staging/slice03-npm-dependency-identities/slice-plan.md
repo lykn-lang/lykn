@@ -1,6 +1,6 @@
 # Slice03 — Faithful npm dependency identities
 
-Version1.3,2026-12-17. Status: bounded prose/API documentation repair released; acceptance open.
+Version1.4,2026-12-17. Status: paired technical acceptance; delivered endpoint pending.
 First executed slice of Arc03: **S03→S01→S02→S04**. Original IDs retained.
 Read [arc plan](../arc-plan.md), [ledger](ledger.md), [complete prompt](cc-prompt.md).
 
@@ -128,10 +128,10 @@ yield. All rows remain open; no source/Book integration or acceptance yet.
 | 2026-12-17 | cc-prompt.md,392199d7 | Initial complete S03 first-executed intake assignment | Preserved; contract supplemented by01 while intake active |
 | 2026-12-17 | cc-prompt-iteration01.md | Initial §3.2 internal-space/range ambiguity; preserve opaque version text, reject edge whitespace/controls | Intake reviewed; phase2 released by dated committed checkpoint |
 | 2026-12-17 | cc-prompt-iteration02.md | Actual inherited-PATH local npm/Node execution inside two full gates; preserve original evidence, fresh restricted-PATH full proof with conditional npm bodies explicitly unrun | Executed/returned stable pair for review; historical launches remain noncompliant |
-| 2026-12-17 | cc-prompt-iteration03.md | Independent Review01: generator staged runtime claim, cache preparation wording, ordinary heading context and required public # Errors docs | Intake reviewed/citation corrected; bounded phase2 released by dated committed checkpoint |
+| 2026-12-17 | cc-prompt-iteration03.md | Independent Review01: generator staged runtime claim, cache preparation wording, ordinary heading context and required public # Errors docs | Returned clean8510/f745; independently technically accepted Review02, remote/planning close pending |
 
-Completed implementation refinement passes:1/5 (02 compliant gate correction);
-03 assigns second real pass, initially readback only. Follow-up01 corrected the
+Completed implementation refinement passes:2/5 (02 gate correction,03 prose/API
+documentation). Follow-up01 corrected the
 pre-edit contract while intake was underway.
 The original intake chronology, noncompliant later launches and all raw proof
 remain preserved; fresh proof cannot erase historical execution. No historical
@@ -143,6 +143,9 @@ for independent verification/retrospective; no additional generic inventory.
 
 ## Version history
 
+- 2026-12-17 v1.4: actual corrected pair passes independent affected native,
+  Book fences/tools/normal formats/prose/href review; full executable proof
+  retained at0dc1 with comment-only applicability. Remote/closing rows pending.
 - 2026-12-17 v1.3: independent actual consumer/prose inspection exposes bounded
   documentation findings; preserve current pair/witnesses and issue03 intake
   before comment/Book repair. Existing PIMP/S02 capability is not silently added.

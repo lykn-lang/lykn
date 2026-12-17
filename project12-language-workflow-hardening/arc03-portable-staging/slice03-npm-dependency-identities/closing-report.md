@@ -74,3 +74,50 @@ retain their assigned work.
 The specified local metadata and paired lessons are present. Independent
 acceptance, remote publication and planning delivery remain pending.
 No npm pack, cold-install, universal platform or package-ready claim is made.
+
+## Follow-up03 proposed close — 2026-12-17
+
+This section supersedes the candidate pins and affected prose claims in
+the earlier proposed close, which remains historical. Review01 held the
+original pair for inaccurate alias/runtime and cache statements, heading
+context and missing Rustdoc. Follow-up03's intake and committed release
+preceded the bounded repairs. Two implementation refinement passes
+(02 and03) have executed of five. The initial local npm/Node incident
+remains recorded.
+
+Source 8510de1eae6b72c888e7b26dcd583d61675cd5b6 changes only
+crates/lykn-cli/src/config.rs documentation. Book
+f745425741aa2d160ca338d4f7a09e910e89f9cd changes only
+src/part6/chapter30/4-lykn-cli.md and
+src/part6/chapter30/5-project-structure.md. Both clean, with required
+trailers. See artifacts/cc-evidence.md for exact output paths and hashes.
+
+| Row | Current CC disposition |
+| --- | --- |
+| N01 | proposed done; executable parser unchanged from independently checked0dc1 |
+| N02 | proposed done; deterministic conflict behavior unchanged |
+| N03 | proposed done; existing compatibility and error paths unchanged |
+| N04 | proposed done; final binary canonical relocated run01 exit0, prior negative and generator counterexample retained |
+| N05 | proposed done with limits; source diff Rustdoc only, safe-PATH full gates at0dc1 retained, two conditional npm bodies unrun per suite; final fmt, fresh bin/five packages and committed citation passed |
+| N06 | proposed done; ordinary staging alias limitation, Deno auto preparation, heading and public Errors documented |
+| N07 | proposed done; fresh 8/8 compilation checks, unchanged tool15/15, new normal HTML/EPUB and actual links reviewed |
+| N08 | proposed done for CC work; all intake, failures, policy incident, review and repair retained; independent review/retro pending |
+| N09 | pending CDC integrated source/Book CI, public Pages/latest EPUB and fresh integrated artifact proof |
+| N10 | pending CDC planning publication/readback and formal close |
+
+The cc02 source and Book output homes contain the new logs, fixtures,
+fence outputs, HTML, EPUB and extraction. The external consumer is
+/private/tmp/lykn-p12-a03-consumer-cc02. Earlier cc01/cdc01 and raw
+incident artifacts remain intact. The original native lesson and tool
+configuration are unchanged. No new executable behavior or runtime
+alias capability is claimed.
+
+### Bubble-up to the arc
+
+The metadata capability remains the S03 contribution. Independent
+review demonstrated that a correct registry dependency does not preserve
+an arbitrary source alias in ordinary staged runtime imports. The Book
+now states that boundary and uses the working canonical import. The
+existing PIMP work remains with its assigned owner. No change to the
+arc sequence or acceptance scope is proposed. Delivery and independent
+acceptance remain CDC-owned.

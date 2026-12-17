@@ -1,8 +1,9 @@
 # CDC verification — Slice03
 
 CDC OpenAI gpt-6.1-sol high; independent of CC source/Book authorship.
-Current verdict2026-12-17: **held for bounded prose/API documentation repair**,
-not implementation acceptance or remote delivery. Ten opening rows retained.
+Current verdict2026-12-17 Review02: **technical acceptance at8510de1e / f7454257**;
+remote/publication/planning endpoints and final closing retrospective remain
+pending. Review01's held result below remains historical. Ten opening rows retained.
 
 ## Review01: exact0dc1cd23 / Book4b63c1ab
 
@@ -104,3 +105,59 @@ This is macOS ARM64/Deno2.9.6/warm-cache proof, not cold install or pack readine
 Original CC report and failed claims remain historical, not silently upgraded.
 Follow-up03 will carry this bounded repair; all ledger rows stay open until
 actual independent acceptance and standing delivered endpoints.
+
+## Review02: exact8510de1e / Bookf7454257 — technical acceptance
+
+Independently inspected the full correction diff: exactly seven Rustdoc lines
+over0dc1; all executable source/tests/guides unchanged. Public # Errors states
+the real Invalid/Conflict contract. Both Book additions now explicitly disclose
+ordinary staged alias omission, distinguish Deno auto package preparation from
+separate npm execution, retain the runnable complete canonical example and
+compile-only generator counterexample, and use appropriate ordinary h2 context.
+All four Review01 findings are resolved by CC-authored changes; CDC made no
+product repair. Current source8510de1eae6b72c888e7b26dcd583d61675cd5b6 and
+Bookf745425741aa2d160ca338d4f7a09e910e89f9cd independently clean; both commits'
+contiguous trailers checked.
+
+Retain independently reproduced full source check/publishing at0dc1 (above),
+explicitly not a claim that full suites reran at8510. Comment-only applicability
+is checked from the actual diff. New SOURCE cdc02 own fresh artifacts exit0,
+native/release SHA256e4fa2e300f3c43c51407c62af1fec84eca2943adbd465a1cbcd36d03f046faec;
+committed citation gate exit0/64 documents/601 historical census. Native which
+again confirms no npm/node on explicit local PATH. Fresh canonical producer/
+whole unedited external consumer02 stages0/runs0 with empty consumer imports,
+auto policy and owned warm cache copy. Prior expected assertion-negative and
+generator missing-map controls remain applicable to unchanged executable code.
+
+Own changed Book fence gate exit0, **8/8** (7 CLI,1 structure;0 skipped), actual
+SOURCE config-parent doctest outputs copied to BOOK cdc01/fences01 before any
+subsequent overwrite. These are compile checks; actual runtime is separate.
+Own Book make test-build passes fmt/clippy and15/15 tests with restricted native
+tool PATH. Normal render01 failed existing Creative Commons image DNS download;
+failed book01/render01 retained. Root performed four separate immediate absence
+checks for fresh book02/render02, all0; unchanged narrow-network-escalated normal
+render02 passed actual HTML and EPUB, retaining only existing Mermaid0.5.0 versus
+mdBook0.5.4 warning. No config/image/tool fix or product permission change.
+
+Read complete changed rendered passages in HTML and unpacked EPUB. Actual h2
+contexts, complete program/config/commands and declared runtime-map limitation
+agree. Structure chapter's literal4-lykn-cli.html link resolves to the actual
+chapter in both formats; EPUB nav.xhtml/toc.ncx list both real chapter targets.
+Current EPUB chapter payloads byte-match CC03's independently generated chapters;
+HTML hashes match CC03. No graphical reader/edition-wide human acceptance claim.
+All own Book artifacts under target/p12-a03/s03/cdc01, successful book02 and
+epub-unpacked01. Own EPUB SHA256
+d348f5696a359f3acdb384c1c940b36c033be7199561c1203abd00b4f888b70d;
+HTML CLI2748592979e005577d4c9a2f5f584051279721da773bed7ceb6bdfc1e29c692a,
+structuree744a6565adf148a16a849f95390ad88cb8d35780129159998eb15d0b4eff8ac.
+Archive hashes differ from author build; actual changed EPUB chapter bytes and
+source Book pin are checked, not inferred from equal ZIP bytes.
+
+N01–N07 are independently reproduced with these bounds. N08 has actual reviewed
+intake/handovers/history and retained policy breach; final closing retrospective
+still pending. N09/N10 remain open: technical acceptance is not integration,
+CI/publication or planning publication. Existing PIMP/S02 receiver explicitly
+retains generator0dc1/4b63 stage0/run1 and requires its actual later repair.
+No npm pack, cold installation, all-platform, source-only Book-delayed or past
+uninterrupted-compliance claim. Proceed with already authorized fresh-ref
+composition/safe delivery, then complete the remaining rows and close.

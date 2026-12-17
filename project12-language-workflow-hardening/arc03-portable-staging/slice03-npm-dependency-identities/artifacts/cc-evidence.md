@@ -385,3 +385,54 @@ error construction at :528–533 and :545–555. The previous :482 and
 belongs immediately before the public function at :521. This correction
 was made after the initial readback and before any product edit or
 build. The substantive finding remains unchanged.
+
+## Follow-up03, documentation repair pass 2/5
+
+After the citation correction above, CDC committed the dated 16:35 UTC
+phase2 release at86c96e46. I read the checkpoint before edits. The only
+source delta from0dc1 to8510 is seven Rustdoc comment lines in config.rs.
+The public # Errors section documents Invalid and Conflict. No executable
+source, tests or dependencies changed. The two Book lessons now distinguish
+metadata aliases from ordinary staged runtime resolution, describe Deno
+auto preparation, and give the metadata lesson its own h2. Existing native
+lesson and grants remain untouched.
+
+Native which npm node with the exact02 restricted PATH returned exit1
+and no output. All new local source gates used that PATH without a suffix.
+Source target/p12-a03/s03/cc02 contains fmt01.log exit0, fresh01.log
+exit0, stage01.log exit0 and run01.log exit0 for the canonical relocated
+consumer /private/tmp/lykn-p12-a03-consumer-cc02. The own binary reported
+Initialize astring@1.9.0. Its staged payload is unedited. The warm cache
+was copied into cc02/deno-cache01. The prior generator failure and
+negative assertion remain at cdc01/cc01 respectively and still apply to
+unchanged executable behavior. No alias workaround was added.
+
+Source commit 8510de1eae6b72c888e7b26dcd583d61675cd5b6.
+Committed citations01.log exit0, 64 documents/601 historical citations.
+Post-commit fresh02.log and workspace-dist02.log exit0. Own bin/lykn and
+target/release/lykn SHA256 e4fa2e300f3c43c51407c62af1fec84eca2943adbd465a1cbcd36d03f046faec.
+Five package.json SHA256 values match the five values recorded above.
+The prior full executable source gates and independent reproduction at0dc1
+remain applicable because the source delta is only Rustdoc. Those gates
+had two conditional npm bodies unrun per suite. The initial local
+npm/Node incident remains noncompliant historical evidence.
+
+book-fences01.log exit0, 8/8 compile checks, 7 CLI and 1 structure,
+0 skipped. Actual generated output retained in Book cc02/fences01.
+The generator fence checks compilation only. Canonical astring runtime
+was separately exercised above. Book tool/config files did not change
+from4b63; book-test01's 15 tests plus fmt/clippy remain applicable.
+After CDC's immediate absence checks and release, the exact prescribed
+make build-mdbook PUBLISH_CONTENT=target/p12-a03/s03/cc02/book01
+ran with the restricted Book PATH. render01.log exit0, HTML and EPUB
+complete with the mdbook-mermaid 0.5.0/0.5.4 warning. Extracted to
+Book cc02/epub-unpacked01. Inspected both complete changed passages,
+heading hierarchy, actual 4-lykn-cli.html relative link and destination
+in HTML and EPUB, and EPUB navigation entries. EPUB SHA256
+630681075bcfc7ac9af568ba815adc675d74634ab48d62e99f9dbd722cb17b3e;
+HTML CLI 2748592979e005577d4c9a2f5f584051279721da773bed7ceb6bdfc1e29c692a,
+structure e744a6565adf148a16a849f95390ad88cb8d35780129159998eb15d0b4eff8ac.
+
+Book commit f745425741aa2d160ca338d4f7a09e910e89f9cd.
+Both commits have the required contiguous trailers. Exact clean pair
+yielded to CDC for independent review and delivery.
