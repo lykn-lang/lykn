@@ -1,5 +1,12 @@
 # Qualified ADTs arc ledger
 
+2026-12-17. [S10 closes its bounded handoff](slice10-typed-boundary-prerequisites/closing-report.md)
+at compiler `04e89752` on published `2f15f7cb` and Book `1161cce6`.
+TB-01 and TB-03 retain their accepted dispositions. TB-04 and TB-05 close
+on the measured compiler/Book composition and exact handoff. TB-02's
+remaining geometries are deferred under Arc04. The S11–S13, LC-04/05 and
+Arc06 obligations retain their recorded owners and evidence requirements.
+
 2026-12-15. [S10 void admission](slice10-typed-boundary-prerequisites/artifacts/release-void-promotion.md)
 closes TB-03 at release `c12e0da7` and Book `28d1e050`. Checked and stripped
 admission and explicit-return preservation passed independent verification.
