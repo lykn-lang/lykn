@@ -336,6 +336,15 @@ aliases in the owning `project.json`.
 (import "@shared/strings.js" (slugify))
 ```
 
+For staged npm metadata, declare the npm target in the member's
+`deno.json` imports. The alias can differ from the registry name.
+An exact alias and its slash prefix for `npm:astring@1.9.0` and
+`npm:astring@1.9.0/` yield one `astring` dependency at `1.9.0`.
+Subpaths do not become part of the dependency name or version. Different
+literal versions for the same identity cause staging to fail. Root
+development imports remain owned by the root configuration.
+See ID-04d in the CLI guide for the staging rules and limits.
+
 ---
 
 ## ID-14: Separate Pure Logic from I/O

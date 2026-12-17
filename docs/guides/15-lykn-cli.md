@@ -1053,6 +1053,28 @@ Example package `deno.json` with lykn metadata:
 accepted in 0.6.x for migration, but new docs and workflows should use
 `lykn dist`.
 
+The npm dependency metadata is derived from each member's own
+`deno.json` imports. For example, aliases `generator` and `generator/`
+pointing to `npm:astring@1.9.0` and `npm:astring@1.9.0/` produce one
+`astring: "1.9.0"` dependency in the generated `package.json`.
+The alias is the source import name. The registry identity and explicit
+version come from the target, excluding any subpath. Scoped identities
+such as `npm:@scope/pkg@^2.0.0/subpath` retain `@scope/pkg`.
+
+Identical literal versions coalesce. Different versions for one identity
+fail staging with the package and alias context. Version text, including
+internal ASCII spaces in ranges, is preserved without resolving it.
+Missing versions, malformed identities and unsupported target shapes
+fail. JSR and web imports do not become npm dependencies. Legacy
+`./packages/` prefix imports retain their `@lykn/` caret conversion.
+The source configuration stays unchanged. A failed stage can leave
+partial output, since staging proceeds package by package.
+
+Root `project.json` imports used for development are not automatically
+copied into member npm metadata. Declare the dependency in the member
+whose generated metadata should contain it. A subpath must also be
+exported by the actual registry package for a consumer to use it.
+
 ---
 
 ## ID-04e: `lykn publish` — Publish Packages

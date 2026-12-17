@@ -6,7 +6,7 @@
 
 use indexmap::IndexMap;
 use serde::{Deserialize, Serialize};
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
 
 // ---------------------------------------------------------------------------
@@ -455,32 +455,108 @@ pub fn workspace_members(config: &ProjectConfig) -> Vec<String> {
         .collect()
 }
 
-/// Extract npm dependency pairs from a package's import map.
+/// An npm dependency cannot be represented faithfully in package metadata.
+#[derive(Debug, PartialEq, Eq, thiserror::Error)]
+pub enum NpmDependencyError {
+    /// The target lacks a supported package identity or explicit version.
+    #[error("unsupported npm target {target:?} for alias {alias:?}")]
+    Invalid { alias: String, target: String },
+    /// Two aliases request different literal versions of the same package.
+    #[error(
+        "conflicting versions for {package}: {alias_a:?} requests {version_a:?}, {alias_b:?} requests {version_b:?}"
+    )]
+    Conflict {
+        package: String,
+        alias_a: String,
+        version_a: String,
+        alias_b: String,
+        version_b: String,
+    },
+}
+
+fn npm_identity_and_version(spec: &str) -> Option<(&str, &str)> {
+    let (name, rest) = if let Some(scoped) = spec.strip_prefix('@') {
+        let (scope, remainder) = scoped.split_once('/')?;
+        if !valid_npm_name_part(scope) {
+            return None;
+        }
+        let (name, rest) = remainder.split_once('@')?;
+        if !valid_npm_name_part(name) {
+            return None;
+        }
+        let name_end = 1 + scope.len() + 1 + name.len();
+        (&spec[..name_end], rest)
+    } else {
+        let (name, rest) = spec.split_once('@')?;
+        if !valid_npm_name_part(name) {
+            return None;
+        }
+        (name, rest)
+    };
+    let (version, subpath) = rest.split_once('/').unwrap_or((rest, ""));
+    if version.is_empty()
+        || version.starts_with(char::is_whitespace)
+        || version.ends_with(char::is_whitespace)
+        || version
+            .chars()
+            .any(|c| c.is_control() || (c.is_whitespace() && c != ' ') || "@:\\?#%".contains(c))
+        || subpath.chars().any(|c| c.is_control() || c.is_whitespace())
+    {
+        return None;
+    }
+    Some((name, version))
+}
+
+fn valid_npm_name_part(part: &str) -> bool {
+    !part.is_empty()
+        && !part
+            .chars()
+            .any(|c| c.is_control() || c.is_whitespace() || "@/\\:?#%".contains(c))
+}
+
+/// Extract unique npm dependency pairs from a package's import map.
 ///
-/// Handles two kinds of entries:
-/// - `"npm:pkg@^1.0"` style npm specifiers are parsed into `(pkg, ^1.0)`.
-/// - Workspace imports like `"lang/": "./packages/lang/"` become
-///   `("@lykn/lang", "^<version>")`.
+/// Registry subpaths do not change the package identity or version. Legacy
+/// workspace prefixes become `@lykn/<alias>` with the package's caret version.
 pub fn extract_npm_deps(
     imports: &IndexMap<String, String>,
     version: &str,
-) -> Vec<(String, String)> {
-    let mut deps = Vec::new();
-    for (key, value) in imports {
+) -> Result<Vec<(String, String)>, NpmDependencyError> {
+    let mut deps: BTreeMap<String, BTreeSet<(String, String)>> = BTreeMap::new();
+    let ordered: BTreeMap<_, _> = imports.iter().collect();
+    for (key, value) in ordered {
         if let Some(npm_spec) = value.strip_prefix("npm:") {
-            // npm:astring@^1.9.0 -> ("astring", "^1.9.0")
-            if let Some(at) = npm_spec.rfind('@') {
-                let npm_name = &npm_spec[..at];
-                let npm_ver = &npm_spec[at + 1..];
-                deps.push((npm_name.to_string(), npm_ver.to_string()));
-            }
+            let (name, version) =
+                npm_identity_and_version(npm_spec).ok_or_else(|| NpmDependencyError::Invalid {
+                    alias: key.clone(),
+                    target: value.clone(),
+                })?;
+            deps.entry(name.to_string())
+                .or_default()
+                .insert((version.to_string(), key.clone()));
         } else if key.ends_with('/') && value.starts_with("./packages/") {
-            // Workspace import: "lang/": "./packages/lang/" -> ("@lykn/lang", "^0.5.0")
             let pkg_name = key.trim_end_matches('/');
-            deps.push((format!("@lykn/{pkg_name}"), format!("^{version}")));
+            deps.entry(format!("@lykn/{pkg_name}"))
+                .or_default()
+                .insert((format!("^{version}"), key.clone()));
         }
     }
-    deps
+    let mut result = Vec::with_capacity(deps.len());
+    for (package, requests) in deps {
+        let mut requests = requests.into_iter();
+        let (version_a, alias_a) = requests.next().expect("nonempty dependency requests");
+        if let Some((version_b, alias_b)) = requests.find(|(v, _)| v != &version_a) {
+            return Err(NpmDependencyError::Conflict {
+                package,
+                alias_a,
+                version_a,
+                alias_b,
+                version_b,
+            });
+        }
+        result.push((package, version_a));
+    }
+    Ok(result)
 }
 
 /// Strip the `@scope/` prefix from a package name.
@@ -794,7 +870,7 @@ mod tests {
     fn test_extract_npm_deps_npm_specifier() {
         let mut imports = IndexMap::new();
         imports.insert("astring".to_string(), "npm:astring@^1.9.0".to_string());
-        let deps = extract_npm_deps(&imports, "0.5.0");
+        let deps = extract_npm_deps(&imports, "0.5.0").unwrap();
         assert_eq!(deps, vec![("astring".to_string(), "^1.9.0".to_string())]);
     }
 
@@ -805,7 +881,7 @@ mod tests {
             "@scope/pkg".to_string(),
             "npm:@scope/pkg@^2.0.0".to_string(),
         );
-        let deps = extract_npm_deps(&imports, "1.0.0");
+        let deps = extract_npm_deps(&imports, "1.0.0").unwrap();
         assert_eq!(deps, vec![("@scope/pkg".to_string(), "^2.0.0".to_string())]);
     }
 
@@ -813,7 +889,7 @@ mod tests {
     fn test_extract_npm_deps_workspace_import() {
         let mut imports = IndexMap::new();
         imports.insert("lang/".to_string(), "./packages/lang/".to_string());
-        let deps = extract_npm_deps(&imports, "0.5.0");
+        let deps = extract_npm_deps(&imports, "0.5.0").unwrap();
         assert_eq!(deps, vec![("@lykn/lang".to_string(), "^0.5.0".to_string())]);
     }
 
@@ -822,7 +898,7 @@ mod tests {
         let mut imports = IndexMap::new();
         imports.insert("lang/".to_string(), "./packages/lang/".to_string());
         imports.insert("astring".to_string(), "npm:astring@^1.9.0".to_string());
-        let deps = extract_npm_deps(&imports, "0.5.0");
+        let deps = extract_npm_deps(&imports, "0.5.0").unwrap();
         assert_eq!(deps.len(), 2);
         assert!(deps.contains(&("@lykn/lang".to_string(), "^0.5.0".to_string())));
         assert!(deps.contains(&("astring".to_string(), "^1.9.0".to_string())));
@@ -831,7 +907,7 @@ mod tests {
     #[test]
     fn test_extract_npm_deps_empty() {
         let imports = IndexMap::new();
-        let deps = extract_npm_deps(&imports, "0.5.0");
+        let deps = extract_npm_deps(&imports, "0.5.0").unwrap();
         assert!(deps.is_empty());
     }
 
@@ -842,8 +918,109 @@ mod tests {
             "some-alias".to_string(),
             "https://example.com/mod.ts".to_string(),
         );
-        let deps = extract_npm_deps(&imports, "0.5.0");
+        let deps = extract_npm_deps(&imports, "0.5.0").unwrap();
         assert!(deps.is_empty());
+    }
+
+    #[test]
+    fn test_extract_npm_deps_identity_and_literal_versions() {
+        let imports = IndexMap::from([
+            ("custom".into(), "npm:astring@1.9.0".into()),
+            ("custom/".into(), "npm:astring@1.9.0/".into()),
+            ("path".into(), "npm:astring@1.9.0/lib/@other/file".into()),
+            ("scoped".into(), "npm:@scope/pkg@>=1.0.0 <2.0.0".into()),
+            ("scoped/".into(), "npm:@scope/pkg@>=1.0.0 <2.0.0/".into()),
+            ("tag".into(), "npm:other@next".into()),
+            ("jsr".into(), "jsr:@scope/pkg@1".into()),
+            ("web".into(), "https://example.com/mod.js".into()),
+        ]);
+        assert_eq!(
+            extract_npm_deps(&imports, "0.5.0").unwrap(),
+            vec![
+                ("@scope/pkg".into(), ">=1.0.0 <2.0.0".into()),
+                ("astring".into(), "1.9.0".into()),
+                ("other".into(), "next".into()),
+            ]
+        );
+    }
+
+    #[test]
+    fn test_extract_npm_deps_conflicts_are_order_independent() {
+        for (first, second) in [
+            (
+                "npm:@scope/pkg@>=1.0.0 <2.0.0",
+                "npm:@scope/pkg@>=1.0.0  <2.0.0",
+            ),
+            ("npm:astring@1.9.0", "npm:astring@2.0.0"),
+        ] {
+            let entries = [("a", first), ("b", second)];
+            let forward = entries
+                .iter()
+                .map(|(k, v)| (k.to_string(), v.to_string()))
+                .collect();
+            let reverse = entries
+                .iter()
+                .rev()
+                .map(|(k, v)| (k.to_string(), v.to_string()))
+                .collect();
+            let error = extract_npm_deps(&forward, "0.5.0").unwrap_err();
+            assert!(
+                matches!(&error, NpmDependencyError::Conflict { alias_a, alias_b, .. }
+                if (alias_a == "a" && alias_b == "b") || (alias_a == "b" && alias_b == "a"))
+            );
+            assert_eq!(error, extract_npm_deps(&reverse, "0.5.0").unwrap_err());
+        }
+        let imports = IndexMap::from([
+            ("lang/".into(), "./packages/lang/".into()),
+            ("explicit".into(), "npm:@lykn/lang@2.0.0".into()),
+        ]);
+        assert!(matches!(
+            extract_npm_deps(&imports, "0.5.0"),
+            Err(NpmDependencyError::Conflict { package, .. }) if package == "@lykn/lang"
+        ));
+        let equal = IndexMap::from([
+            ("lang/".into(), "./packages/lang/".into()),
+            ("explicit".into(), "npm:@lykn/lang@^0.5.0/".into()),
+        ]);
+        assert_eq!(
+            extract_npm_deps(&equal, "0.5.0").unwrap(),
+            vec![("@lykn/lang".into(), "^0.5.0".into())]
+        );
+    }
+
+    #[test]
+    fn test_extract_npm_deps_rejects_unsupported_targets() {
+        for target in [
+            "npm:",
+            "npm:pkg",
+            "npm:pkg@",
+            "npm:pkg@/sub",
+            "npm:@scope",
+            "npm:@/pkg@1",
+            "npm:@scope/@1",
+            "npm:@scope/pkg",
+            "npm:bad name@1",
+            "npm:pkg@ 1",
+            "npm:pkg@1 ",
+            "npm:pkg@1\t2",
+            "npm:pkg@1\n2",
+            "npm:pkg@1\u{a0}2",
+            "npm:pkg@https:foo",
+            "npm:pkg@1\\2",
+            "npm:pkg@1?x",
+            "npm:pkg@1#x",
+            "npm:pkg@1%20",
+            "npm:pkg@1@2",
+        ] {
+            let imports = IndexMap::from([("alias".into(), target.into())]);
+            assert_eq!(
+                extract_npm_deps(&imports, "0.5.0").unwrap_err(),
+                NpmDependencyError::Invalid {
+                    alias: "alias".into(),
+                    target: target.into()
+                }
+            );
+        }
     }
 
     #[test]

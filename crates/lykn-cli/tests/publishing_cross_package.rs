@@ -89,7 +89,8 @@ fn consumer_resolves_workspace_import_map_entry() {
 
     // Verify import map entries can be extracted for npm deps
     // (even if the consumer has no imports, the function should not panic)
-    let deps = config::extract_npm_deps(&project_config.imports, "0.0.1");
+    let deps = config::extract_npm_deps(&project_config.imports, "0.0.1")
+        .expect("consumer imports should be representable");
     // Consumer-local has empty imports, so no deps
     assert!(
         deps.is_empty(),

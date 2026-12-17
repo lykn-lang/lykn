@@ -60,6 +60,14 @@ pub enum DistError {
     /// A source module edge cannot be represented safely in the staged ESM graph.
     #[error("invalid source module import in {}: {message}", importer.display())]
     SourceModuleImport { importer: PathBuf, message: String },
+
+    /// A package's import map cannot be represented in npm metadata.
+    #[error("invalid npm dependencies for {package}: {source}")]
+    NpmDependencies {
+        package: String,
+        #[source]
+        source: Box<config::NpmDependencyError>,
+    },
 }
 
 // ---------------------------------------------------------------------------
@@ -1966,7 +1974,13 @@ fn write_package_json(
     dist_dir: &Path,
     pkg_config: &config::PackageConfig,
 ) -> Result<(), DistError> {
-    let deps = config::extract_npm_deps(&pkg_config.imports, &pkg_config.version);
+    let deps =
+        config::extract_npm_deps(&pkg_config.imports, &pkg_config.version).map_err(|source| {
+            DistError::NpmDependencies {
+                package: pkg_config.name.clone(),
+                source: Box::new(source),
+            }
+        })?;
 
     let mut deps_map = serde_json::Map::new();
     for (name, version) in &deps {
