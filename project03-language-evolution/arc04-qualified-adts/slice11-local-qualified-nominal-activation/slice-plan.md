@@ -3,7 +3,7 @@ project: project03-language-evolution
 arc: arc04-qualified-adts
 slice: slice11-local-qualified-nominal-activation
 status: active
-version: "1.18"
+version: "1.19"
 depends-on: [slice08-native-resolved-owner-case-unit, slice09-public-resolved-owner-case-unit, slice10-typed-boundary-prerequisites]
 ---
 
@@ -154,6 +154,15 @@ tips. Qualified-use activation remains in place. The exact export and
 strict-kernel boundary, browser budget, and S12 composition keep the
 full slice open. Promotion remains on hold.
 
+[Delivery 11](cc-prompt-iteration11.md) is independently verified on
+the private compiler branch at `fcb4717d`. The
+[verification receipt](artifacts/d11-export-provenance-verification.md)
+records the genuine consumer baseline, native/Public behavior and
+passing composed compiler gate. The [public transition proposal](artifacts/legacy-to-v1-transition-proposal.md)
+awaits operator approval. [Delivery 12](cc-prompt-iteration12.md)
+measures two independent browser compiler treatments against one
+immutable D11 composition.
+
 ## Outcome
 
 In one Lykn source unit, a reader can declare a local type, construct a
@@ -296,6 +305,10 @@ criteria. No new syntax, deep freeze, anti-forgery promise, runtime
 dependency, inferred generic support or bundle-layout winner follows.
 
 ## Version history
+
+- 2026-12-17 v1.19. Verify the private D11 export guard and real
+  consumers, propose the explicit S12 v1 producer, and issue two
+  scratch-only size experiments on the pinned composition.
 
 - 2026-12-17 v1.18. Operator authorizes export provenance and real
   consumer checks, then two separate browser size experiments.

@@ -42,6 +42,12 @@ private fixtures. LQ-05 keeps the real DD-37 size condition open
 keeps LQ-06 open for exact export provenance, strict-kernel behavior
 and S12 composition.
 
+The [D11 export receipt](artifacts/d11-export-provenance-verification.md)
+adds exact expanded binding and real JS/TypeScript consumer evidence
+toward LQ-06. The [v1 proposal](artifacts/legacy-to-v1-transition-proposal.md)
+awaits approval. [Delivery 12](cc-prompt-iteration12.md) measures the
+LQ-05 size blocker against the D11 baseline (84,789 gzip bytes).
+
 | ID | Criterion | Reproduction required | Origin | Status |
 | --- | --- | --- | --- | --- |
 | LQ-01 | Local ownership, aliasing, constructor/pattern arity and name diagnostics agree in native and public Source. | Positive same-unit, inline-export declaration and lowercase immutable alias cases. Negative unknown qualified case, direct zero call, short/long call or pattern, mixed root owner, unsupported nested declaration and duplicate/reserved/normalized name. Preserve computed and ordinary methods and repeat/fail/recover in one compiler process. Run checked, stripped and native check as applicable. | LC-02, LC-03/04, S08/S09 | open |
