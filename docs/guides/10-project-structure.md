@@ -568,6 +568,9 @@ from payload membership. Macro modules retain their generated `VERSION` stub
 and source-copy behavior. This local staging metadata does not establish a
 registry publication or npm pack result.
 
+Each entry must be a clean UTF-8 relative path. Paths containing any of
+`* ? [ ] { } !` are rejected as literal payload entries.
+
 ## ID-26: The lykn Compilation Pipeline
 
 **Strength**: MUST

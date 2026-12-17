@@ -1069,6 +1069,8 @@ staged. Private JavaScript can be present in `files` while absent from the
 public export map. The metadata accompanies the payload automatically.
 Inspect both fields and exercise a local consumer to check the boundary.
 Local resolution alone does not establish npm packing or registry publication.
+Each `files` entry must be a clean UTF-8 relative path. The characters
+`* ? [ ] { } !` are rejected in literal payload paths.
 
 For an ordinary workspace, runtime and tooling package metadata includes
 root external npm defaults. A member's `deno.json` imports override
