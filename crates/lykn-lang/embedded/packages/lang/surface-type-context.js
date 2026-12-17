@@ -5,7 +5,7 @@
 
 import { toJsIdentifier } from "./identifier.js";
 import { clearCompilerPrivateAtom, compilerPrivateAtomInfo } from "./compiler-private-atoms.js";
-import { markKernel } from "./kernel-mark.js";
+import { isKernel, markKernel } from "./kernel-mark.js";
 
 const PRELUDE_CASES = [
   ["Some", ["value"]],
@@ -44,6 +44,8 @@ export function createSurfaceTypeContext() {
   const sourceBindingEvents = new WeakMap();
   const outputBindingEvents = new WeakMap();
   const outputOwnerBindings = new WeakMap();
+  const emittedCaseOutputOwners = new WeakMap();
+  const sourceExportOutputs = new WeakMap();
   const caseFieldOwners = new WeakMap();
   const caseFieldTypes = new WeakMap();
   const activeOwnerTokens = new WeakMap();
@@ -53,6 +55,8 @@ export function createSurfaceTypeContext() {
   const emissions = [];
   const exportedOwners = new WeakSet();
   const moduleOwners = new WeakSet();
+  const moduleBindingsByName = new Map();
+  const moduleExports = [];
   const activeNamespaceNames = new Map();
   const requests = [];
   const annotationChecksByPrefix = new Map();
@@ -259,9 +263,27 @@ export function createSurfaceTypeContext() {
       requireOpen();
       const event = form && typeof form === "object" ? sourceBindingEvents.get(form) : null;
       if (event) linkEventToResult(event, result);
+      if (form?.type === "list" && form.values?.[0]?.type === "atom" &&
+          form.values[0].value === "exports" && form.values[0].binding !== "ref" &&
+          !isKernel(form)) {
+        const outputs = Array.isArray(result) ? result : [result];
+        const output = outputs.find((candidate) => candidate?.type === "list" &&
+          candidate.values?.[0]?.type === "atom" && candidate.values[0].value === "export" &&
+          candidate.values[1]?.type === "list" &&
+          candidate.values[1].values?.[0]?.type === "atom" &&
+          candidate.values[1].values[0].value === "names");
+        if (output) {
+          const entries = form.values.slice(1).filter((name) => name?.type === "atom")
+            .map((name) => ({ rawName: name.value, occurrence: name }));
+          sourceExportOutputs.set(output, entries);
+        }
+      }
       const owner = form && typeof form === "object" ? declarationOwners.get(form) : null;
       if (owner) {
         const outputs = Array.isArray(result) ? result : [result];
+        for (const output of outputs) {
+          if (output && typeof output === "object") emittedCaseOutputOwners.set(output, owner);
+        }
         const output = outputs.find((candidate) => candidate && typeof candidate === "object");
         if (output) outputOwnerBindings.set(output, owner);
         const emission = emissions.find((candidate) => candidate.owner === owner);
@@ -300,18 +322,31 @@ export function createSurfaceTypeContext() {
     },
 
     /** Admit only an actual Pass-2 root sibling to the forward owner pool. */
-    observeModuleOutput(output) {
+    observeModuleOutput(output, rootSites = null) {
       requireOpen();
       if (!output || typeof output !== "object") return;
       const owner = outputOwnerBindings.get(output);
-      if (!owner || publishedModuleOwners.has(owner)) return;
-      publishedModuleOwners.add(owner);
-      const ownerFact = ownerFacts.get(owner);
-      if (!ownerFact) return;
-      moduleOwners.add(owner);
-      const declarations = declarationsByName.get(ownerFact.rawName) ?? [];
-      declarations.push(owner);
-      declarationsByName.set(ownerFact.rawName, declarations);
+      if (owner && !publishedModuleOwners.has(owner)) {
+        publishedModuleOwners.add(owner);
+        const ownerFact = ownerFacts.get(owner);
+        if (ownerFact) {
+          moduleOwners.add(owner);
+          const declarations = declarationsByName.get(ownerFact.rawName) ?? [];
+          declarations.push(owner);
+          declarationsByName.set(ownerFact.rawName, declarations);
+        }
+      }
+      if (Array.isArray(rootSites)) {
+        for (const site of rootSites) {
+          if (typeof site?.name !== "string") continue;
+          const bindings = moduleBindingsByName.get(site.name) ?? [];
+          bindings.push({ owner: emittedCaseOutputOwners.get(output) ?? null });
+          moduleBindingsByName.set(site.name, bindings);
+        }
+        for (const entry of sourceExportOutputs.get(output) ?? []) {
+          moduleExports.push(entry);
+        }
+      }
     },
 
     captureCaseRequest(rawName, scope, selectedHandle, metadata = {}) {
@@ -676,6 +711,32 @@ export function createSurfaceTypeContext() {
       }
       const replacements = new Map();
       const skipped = new Set();
+      const replacedOwners = new Set(emissions.filter(({ owner }) =>
+        active.has(owner) && moduleOwners.has(owner) && !exportedOwners.has(owner)
+      ).map(({ owner }) => owner));
+      const replacementNamespaceNames = new Set([...replacedOwners].map((owner) =>
+        ownerFacts.get(owner)?.rawName
+      ).filter((name) => typeof name === "string"));
+      for (const exported of moduleExports) {
+        const bindings = moduleBindingsByName.get(exported.rawName) ?? [];
+        for (const binding of bindings) {
+          if (binding.owner && replacedOwners.has(binding.owner)) {
+            const bindingRemains = bindings.some((candidate) =>
+              !candidate.owner || !replacedOwners.has(candidate.owner)
+            ) || replacementNamespaceNames.has(exported.rawName);
+            if (!bindingRemains) {
+              const ownerName = ownerFacts.get(binding.owner)?.rawName ?? "<unknown>";
+              const error = new Error(
+                `legacy case export '${exported.rawName}' cannot be emitted for active ADT '${ownerName}'`,
+              );
+              if (exported.occurrence?.span !== undefined) {
+                error.span = exported.occurrence.span;
+              }
+              throw error;
+            }
+          }
+        }
+      }
       for (const emission of emissions) {
         const { owner, output, activeOutput } = emission;
         if (!active.has(owner) || !moduleOwners.has(owner) || exportedOwners.has(owner)) continue;
